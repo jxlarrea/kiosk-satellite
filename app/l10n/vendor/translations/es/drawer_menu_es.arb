@@ -15,6 +15,8 @@
   "drawerLockdown": "Modo de bloqueo",
   "drawerHoldOff": "Desactivar modo de pausa",
   "drawerHoldOn": "Activar modo de pausa",
+  "drawerBatterySaverOff": "Desactivar modo de ahorro de batería",
+  "drawerBatterySaverOn": "Activar modo de ahorro de batería",
   "drawerApps": "Aplicaciones",
   "drawerClearCache": "Borrar caché web",
   "drawerRestartDevice": "Reiniciar dispositivo",

@@ -15,6 +15,8 @@
   "drawerLockdown": "Блокування",
   "drawerHoldOff": "Вимкнути утримання",
   "drawerHoldOn": "Увімкнути утримання",
+  "drawerBatterySaverOff": "Вимкнути режим енергозбереження",
+  "drawerBatterySaverOn": "Увімкнути режим енергозбереження",
   "drawerApps": "Застосунки",
   "drawerClearCache": "Очистити кеш",
   "drawerRestartDevice": "Перезавантажити пристрій",

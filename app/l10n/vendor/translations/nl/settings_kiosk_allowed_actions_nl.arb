@@ -20,6 +20,8 @@
   "settingKioskAllowHoldDescription": "Zet de wachtstand aan of uit.",
   "settingKioskAllowLockdownTitle": "Vergrendelingsmodus",
   "settingKioskAllowLockdownDescription": "Vergrendel het scherm totdat het afsluitgebaar wordt gebruikt of het scherm op afstand wordt ontgrendeld.",
+  "settingKioskAllowBatterySaverTitle": "Batterijbesparing",
+  "settingKioskAllowBatterySaverDescription": "Zet batterijbesparing aan of uit.",
   "settingKioskAllowThemeTitle": "Themakiezer",
   "settingKioskAllowThemeDescription": "Schakelen tussen de lichte en donkere thema's.",
   "settingKioskAllowAppsTitle": "Apps",

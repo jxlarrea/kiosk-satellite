@@ -1092,6 +1092,7 @@ class AnalyticsManager extends Manager {
       'announcements': s.get(defs.announcementsEnabled),
       'announcements_chime': s.get(defs.announcementsChime),
       'remote_admin': s.get(defs.remoteEnabled),
+      'battery_saver': s.get(defs.batterySaverEnabled),
       'fleet_role': fleetRole(),
       'shizuku': shizuku,
       'shizuku_updates': s.get(defs.shizukuInstallUpdates),

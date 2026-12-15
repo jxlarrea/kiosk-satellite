@@ -75,6 +75,8 @@ export const SEARCH_EXTRAS = [
     desc: 'Needs the Kiosk Satellite music blueprint and an LLM conversation agent in Home Assistant.', anchor: 'x:library_voice' },
   { tab: 'sendspin', title: 'Pairing token', sub: 'Sendspin Player',
     desc: 'Paste into Reconfigure Player in Music Assistant to pair this player.', anchor: 'x:sendspin_pairing_token' },
+  { tab: 'device', title: 'Battery Saver Mode guide',
+    desc: 'Read how each lock and background option behaves across Android manufacturers.', sub: 'Battery Saver Mode', anchor: 'x:battery_saver_docs' },
   { tab: 'device', title: 'Learn how we process your data',
     desc: 'What Kiosk Satellite Analytics sends and what it never sends.', sub: 'Kiosk Satellite Analytics', anchor: 'x:analytics_docs' },
   { tab: 'device', title: 'Install from file',

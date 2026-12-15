@@ -143,7 +143,9 @@ class NoiseLevelManager extends Manager {
 
   /// Whether this manager should hold the capture open itself.
   bool get _holdWanted =>
-      (settings?.get(defs.adaptiveVolume) ?? false) && !_wakeMuted;
+      (settings?.get(defs.adaptiveVolume) ?? false) &&
+      !_wakeMuted &&
+      !(settings?.batterySaverState.pauseBackgroundAudio ?? false);
 
   bool get held => available && (_busy || _held);
 
@@ -175,6 +177,9 @@ class NoiseLevelManager extends Manager {
           _sync();
           if (muted) unawaited(_syncHold());
         }),
+      )
+      ..add(
+        bus.on<BatterySaverChanged>().listen((_) => unawaited(_syncHold())),
       )
       ..add(
         bus.on<SettingChanged>().listen((e) {

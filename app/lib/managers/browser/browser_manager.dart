@@ -367,6 +367,9 @@ class BrowserManager extends Manager with WidgetsBindingObserver {
     // When the panel last woke, for the screenshot command: a capture
     // racing a fresh wake lands before the first real redraw and comes
     // back all black, so it waits the transition out (see the handler).
+    bus.on<BatterySaverChanged>().listen((_) {
+      unawaited(_syncBatterySaverWebView());
+    });
     bus.on<ScreenStateChanged>().listen((e) {
       if (e.on) _screenOnAt = DateTime.now();
       _screenIsOn = e.on;
@@ -378,6 +381,7 @@ class BrowserManager extends Manager with WidgetsBindingObserver {
       // _wantFrozen for why a frozen page cannot survive a dark panel),
       // freeze again when it lights back up under a screensaver.
       _scheduleFreezeSync();
+      unawaited(_syncBatterySaverWebView());
     });
     // An overlay page is an opaque full-screen surface over the dashboard —
     // a tapped link, a rotation excursion, the Music Assistant shortcut — so
@@ -1249,7 +1253,29 @@ class BrowserManager extends Manager with WidgetsBindingObserver {
   /// What the last sync wanted, so the next one can tell a thaw edge from
   /// a steady "not frozen" (see _syncFreeze).
   bool _wantedFrozen = false;
+  bool _batterySaverWebViewPaused = false;
   Timer? _freezeDelay;
+
+  Future<void> _syncBatterySaverWebView() async {
+    final want = _settings.batterySaverState.pauseWebView;
+    if (want == _batterySaverWebViewPaused) return;
+    final prefix = _origin(_currentUrl) ?? 'http';
+    if (want) {
+      _batterySaverWebViewPaused = true;
+      await WebViewFreeze.setHidden(hidden: true, urlPrefix: prefix);
+      await WebViewFreeze.setPaused(paused: true, urlPrefix: prefix);
+      log.info(name, 'dashboard WebView paused for Battery Saver Mode');
+    } else {
+      _batterySaverWebViewPaused = false;
+      await WebViewFreeze.setPaused(paused: false, urlPrefix: prefix);
+      if (!_wantFrozen) {
+        await WebViewFreeze.setHidden(hidden: false, urlPrefix: prefix);
+      }
+      log.info(name, 'dashboard WebView resumed after Battery Saver Mode');
+      _lastNetworkRepair = DateTime.fromMillisecondsSinceEpoch(0);
+      unawaited(onNetworkAvailable());
+    }
+  }
 
   /// Whether the dashboard should be hidden right now: covered by a
   /// screensaver overlay with the freeze optimization on, or covered by an

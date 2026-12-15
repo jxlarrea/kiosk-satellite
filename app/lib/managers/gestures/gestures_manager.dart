@@ -98,6 +98,7 @@ class GesturesManager extends Manager {
   StreamSubscription<PluginTriggerFired>? _pluginSub;
   StreamSubscription<Uint8List>? _micSub;
   StreamSubscription<SettingChanged>? _settingsSub;
+  StreamSubscription<BatterySaverChanged>? _batterySaverSub;
   StreamSubscription<WakeWordStateChanged>? _wakeStateSub;
   StreamSubscription<ScreenStateChanged>? _screenSub;
   StreamSubscription<FaceInViewChanged>? _facesSub;
@@ -204,6 +205,10 @@ class GesturesManager extends Manager {
       if (!e.on) _resetHand();
     });
 
+    _batterySaverSub = bus.on<BatterySaverChanged>().listen((_) {
+      _syncClapper();
+    });
+
     _facesSub = bus.on<FaceInViewChanged>().listen((e) {
       _inView = {for (final p in e.people) p.id, ?e.id};
     });
@@ -215,6 +220,7 @@ class GesturesManager extends Manager {
   Future<void> dispose() async {
     _micRetry?.cancel();
     await _settingsSub?.cancel();
+    await _batterySaverSub?.cancel();
     await _wakeStateSub?.cancel();
     await _screensaverSub?.cancel();
     await _screenSub?.cancel();
@@ -306,6 +312,7 @@ class GesturesManager extends Manager {
   bool get _clapsWanted =>
       _detectorTargets().isNotEmpty &&
       !_wakeMuted &&
+      !_settings.batterySaverState.pauseBackgroundAudio &&
       !_settings.get(defs.lockdownEnabled) &&
       !(_settings.get(defs.kioskEnabled) &&
           _settings.get(defs.kioskDisableGestures));

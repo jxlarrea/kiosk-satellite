@@ -182,6 +182,7 @@ internal class BleScanEngine(
     // the next app version starts beside an orphaned scan. Keep demand while
     // the installer owns the process, but stop the callback before it commits.
     private var packageReplacementPaused = false
+    private var batterySaverPaused = false
     private var mode = ScannerMode.PASSIVE
     // While > 0 the scan stays down: GATT connection establishment and a
     // LOW_LATENCY scan fight over the radio, and on shared-antenna chips
@@ -285,6 +286,27 @@ internal class BleScanEngine(
         }
     }
 
+    /** Pause or resume scanning for Battery Saver Mode. */
+    fun setBatterySaverPaused(paused: Boolean) {
+        handler.post {
+            if (paused == batterySaverPaused) return@post
+            batterySaverPaused = paused
+            if (paused) {
+                handler.removeCallbacks(watchdog)
+                handler.removeCallbacks(rotation)
+                if (scanning) stopScanInternal(ScannerState.IDLE)
+            } else {
+                if (receiverRegistered) {
+                    handler.removeCallbacks(watchdog)
+                    handler.removeCallbacks(rotation)
+                    handler.postDelayed(watchdog, WATCHDOG_INTERVAL_MS)
+                    handler.postDelayed(rotation, ROTATION_MS)
+                }
+                if (demanded && !scanning) startScanIfNeeded("battery saver off")
+            }
+        }
+    }
+
     fun requestStop() {
         handler.post {
             demanded = false
@@ -324,6 +346,7 @@ internal class BleScanEngine(
         handler.post {
             demanded = false
             packageReplacementPaused = false
+            batterySaverPaused = false
             stopScanInternal(ScannerState.STOPPED)
             if (receiverRegistered) {
                 receiverRegistered = false
@@ -427,7 +450,7 @@ internal class BleScanEngine(
 
     @SuppressLint("MissingPermission")
     private fun startScanIfNeeded(reason: String) {
-        if (scanning || !demanded || gattHolds > 0 || packageReplacementPaused) return
+        if (scanning || !demanded || gattHolds > 0 || packageReplacementPaused || batterySaverPaused) return
         if (!receiverRegistered) {
             receiverRegistered = true
             context.registerReceiver(

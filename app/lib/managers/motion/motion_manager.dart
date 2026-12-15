@@ -846,6 +846,7 @@ class MotionManager extends Manager {
     });
     // The postpone leg follows the panel: a screen someone turned off has
     // no screensaver worth holding back, so the camera goes with it.
+    bus.on<BatterySaverChanged>().listen((_) => _sync());
     bus.on<ScreenStateChanged>().listen((e) {
       _selfLit();
       _screenOn = e.on;
@@ -1051,16 +1052,18 @@ class MotionManager extends Manager {
       !_scannerHeld &&
       ((_rtspDemand && _rtspEnabled) ||
           (_intercomVideo != null && _settings.get(defs.cameraEnabled)) ||
-          _plugin != null ||
-          _enrolling ||
-          _sensorEnabled ||
-          (_wantPalms && !_handsHeld) ||
-          _previewHolding ||
-          (_recognize && _screenOn) ||
-          _presenceSensors ||
-          (_screensaverActive
-              ? enabled || faceEnabled
-              : (_postponeEnabled || _postponeFaceEnabled) && _screenOn));
+          (!_settings.batterySaverState.pauseCamera &&
+              (_plugin != null ||
+                  _enrolling ||
+                  _sensorEnabled ||
+                  (_wantPalms && !_handsHeld) ||
+                  _previewHolding ||
+                  (_recognize && _screenOn) ||
+                  _presenceSensors ||
+                  (_screensaverActive
+                      ? enabled || faceEnabled
+                      : (_postponeEnabled || _postponeFaceEnabled) &&
+                            _screenOn))));
 
   void _sync() {
     if (_disposed) return;

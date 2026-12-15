@@ -53,6 +53,7 @@ class FrameWatchdog {
 
   final AppContainer _container;
   Timer? _timer;
+  StreamSubscription<ScreenStateChanged>? _screenSub;
   int _strikes = 0;
   DateTime? _firstStrikeAt;
   bool _checking = false;
@@ -74,11 +75,27 @@ class FrameWatchdog {
     } catch (_) {
       // No binding (a bare test): the count simply stays at zero.
     }
-    _timer = Timer.periodic(_interval, (_) => _check());
+    _screenSub = _container.bus.on<ScreenStateChanged>().listen((e) {
+      if (e.on) {
+        _clear();
+        _renderStrikes = 0;
+        _firstRenderStrikeAt = null;
+        _timer ??= Timer.periodic(_interval, (_) => _check());
+      } else {
+        _timer?.cancel();
+        _timer = null;
+      }
+    });
+    if (_container.screen.isScreenOn) {
+      _timer = Timer.periodic(_interval, (_) => _check());
+    }
   }
 
   void stop() {
+    _screenSub?.cancel();
+    _screenSub = null;
     _timer?.cancel();
+    _timer = null;
   }
 
   /// One probe at a time, and strikes paced by the clock rather than the

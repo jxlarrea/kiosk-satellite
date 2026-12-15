@@ -11,7 +11,9 @@ import java.net.InetAddress
 import java.net.Inet4Address
 import java.net.MulticastSocket
 import java.net.NetworkInterface
+import me.jxl.kiosk_satellite.BatterySaverLocks
 import me.jxl.kiosk_satellite.BoundedWorker
+import me.jxl.kiosk_satellite.ManagedMulticastLock
 
 /**
  * Announces the proxy as `<name>._esphomelib._tcp.local` so Home Assistant's
@@ -50,9 +52,16 @@ internal class MdnsAnnouncer(
 
     private val handler = Handler(Looper.getMainLooper())
     private var socket: MulticastSocket? = null
-    private var multicastLock: WifiManager.MulticastLock? = null
+    private var multicastLock: ManagedMulticastLock? = null
     private var running = false
     private var generation = 0L
+    private val idleListener: (Boolean) -> Unit = { idle ->
+        handler.post {
+            if (!running || socket == null) return@post
+            handler.removeCallbacks(announcer)
+            if (!idle) handler.post(announcer)
+        }
+    }
     // Logged on change only: announcements repeat every 30 seconds and the
     // ring log holds 50 lines. Which address Home Assistant is told to
     // connect to is THE question when discovery finds a device that then
@@ -63,7 +72,7 @@ internal class MdnsAnnouncer(
 
     private val announcer = object : Runnable {
         override fun run() {
-            if (!running) return
+            if (!running || BatterySaverLocks.multicastIdle) return
             sendAnnouncement(ttl = 4500, hostTtl = 120)
             handler.postDelayed(this, ANNOUNCE_INTERVAL_MS)
         }
@@ -72,12 +81,8 @@ internal class MdnsAnnouncer(
     fun start() {
         if (running) return
         running = true
-        runCatching {
-            multicastLock = (context.applicationContext
-                .getSystemService(Context.WIFI_SERVICE) as WifiManager)
-                .createMulticastLock("ks:btproxy-mdns")
-                .also { it.setReferenceCounted(false); it.acquire() }
-        }
+        BatterySaverLocks.addMulticastIdleListener(idleListener)
+        multicastLock = ManagedMulticastLock(context, "ks:btproxy-mdns").also { it.acquire() }
         val run = ++generation
         if (!io.execute {
             val opened = runCatching { openSocket(MDNS_PORT) }
@@ -96,11 +101,15 @@ internal class MdnsAnnouncer(
                     return@post
                 }
                 socket = opened
-                handler.post(announcer)
-                for (delay in listOf(1_000L, 2_000L)) {
-                    handler.postDelayed({
-                        if (running && generation == run) sendAnnouncement(4500, 120)
-                    }, delay)
+                if (!BatterySaverLocks.multicastIdle) {
+                    handler.post(announcer)
+                    for (delay in listOf(1_000L, 2_000L)) {
+                        handler.postDelayed({
+                            if (running && generation == run && !BatterySaverLocks.multicastIdle) {
+                                sendAnnouncement(4500, 120)
+                            }
+                        }, delay)
+                    }
                 }
             }
         }) {
@@ -112,6 +121,7 @@ internal class MdnsAnnouncer(
     fun stop() {
         if (!running) return
         running = false
+        BatterySaverLocks.removeMulticastIdleListener(idleListener)
         ++generation
         handler.removeCallbacks(announcer)
         sendAnnouncement(ttl = 0, hostTtl = 0)
@@ -122,7 +132,7 @@ internal class MdnsAnnouncer(
             handler.postDelayed(close, 300)
             if (!io.execute { close.run(); handler.removeCallbacks(close) }) close.run()
         }
-        multicastLock?.let { runCatching { if (it.isHeld) it.release() } }
+        multicastLock?.release()
         multicastLock = null
     }
 

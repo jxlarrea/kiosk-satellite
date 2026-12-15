@@ -453,6 +453,7 @@ document.addEventListener('ks-settings', (e) => {
   if (!onOverview()) return;
   paintHealth({ filter: (e.detail || []).includes('browser.ws_filter') });
   paintSnapshotTile();
+  paintBatterySaverTile();
 });
 
 let haStatusRevision = 0;
@@ -1014,6 +1015,56 @@ document.addEventListener('ks-event', (e) => {
   if (e.detail.data && typeof e.detail.data === 'object') paintDndTile(e.detail.data);
 });
 
+function paintBatterySaverTile() {
+  const tile = $('#tileBatterySaver');
+  if (!tile) return;
+  if (isHeadless()) { tile.classList.add('hidden'); return; }
+  const on = settingOn('battery_saver.enabled');
+  tile.classList.toggle('active', on);
+  overviewLabel(tile.querySelector('.disc + span'), on ? 'Battery Saver on' : 'Battery Saver');
+}
+$('#tileBatterySaver')?.addEventListener('click', async () => {
+  const tile = $('#tileBatterySaver');
+  const on = settingOn('battery_saver.enabled');
+  if (!on) {
+    const wifi = settingVal('battery_saver.wifi_lock') !== false;
+    const cpu = settingVal('battery_saver.cpu_lock') !== false;
+    if (wifi || cpu) {
+      const message = wifi && cpu
+        ? 'Wi-Fi lock and CPU wake lock are enabled in Battery Saver Mode. Remote Administration may become unavailable while the screen is off because Wi-Fi can disconnect or the processor can enter deep sleep.'
+        : wifi
+          ? 'Wi-Fi lock is enabled in Battery Saver Mode. Remote Administration may become unavailable while the screen is off because Wi-Fi can enter power saving or disconnect.'
+          : 'CPU wake lock is enabled in Battery Saver Mode. Remote Administration may become unavailable while the screen is off because the processor can enter deep sleep.';
+      const choice = await messageBox({
+        title: 'Enable Battery Saver Mode',
+        message,
+        buttons: ['Cancel', 'Enable'],
+      });
+      if (choice !== 'Enable') return;
+    }
+  }
+  tile.disabled = true;
+  try {
+    const next = !on;
+    const res = await api('/api/settings', {
+      method: 'PATCH',
+      body: JSON.stringify({ 'battery_saver.enabled': next }),
+    }).catch(() => null);
+    const result = res ? await res.json().catch(() => ({})) : null;
+    if (!res || !res.ok || result?.ok === false || result?.rejected?.includes('battery_saver.enabled')) {
+      showToast({
+        title: overviewText('Battery Saver'),
+        message: (result && result.error) || overviewText('The device did not answer.'),
+        kind: 'error',
+      });
+      return;
+    }
+    const cached = (state.settings || []).find((s) => s.key === 'battery_saver.enabled');
+    if (cached) cached.value = next;
+    paintBatterySaverTile();
+  } finally { tile.disabled = false; }
+});
+
 /* ---- Alarm banner ----
    While an alarm rings, is snoozed or runs its sunrise, a banner over
    everything else on the page with Snooze (while ringing) and Stop.
@@ -1143,6 +1194,7 @@ export function overviewShown() {
   refreshVolume();
   paintShotBadge();
   paintSnapshotTile();
+  paintBatterySaverTile();
   paintRestartDeviceTile();
   refreshDndTile();
   refreshAlarmBanner();
@@ -1159,6 +1211,7 @@ export async function initOverview() {
   paintShotMode();
   paintShotBadge();
   paintSnapshotTile();
+  paintBatterySaverTile();
   await Promise.all([refreshHealth(), refreshVolume(), paintRestartDeviceTile(), refreshDndTile(), refreshAlarmBanner(), readMetricHistory()]);
 }
 
@@ -1167,5 +1220,6 @@ document.addEventListener('ks-settings-cached', () => {
   // A language change: the banner's words, from the status already held.
   paintAlarmBanner(alarmState);
   paintShotMode();
+  paintBatterySaverTile();
   renderQuickControls();
 });

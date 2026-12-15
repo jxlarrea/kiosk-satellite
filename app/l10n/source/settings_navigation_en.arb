@@ -785,6 +785,16 @@
       ]
     }
   },
+  "compassBatterySaver": "Battery Saver Mode",
+  "@compassBatterySaver": {
+    "context": "Device:Compass",
+    "description": "Name of the Battery Saver Mode switch in the Quick Controls view.",
+    "x-locations": {
+      "device": [
+        "Compass navigation > Menu"
+      ]
+    }
+  },
   "settingsMenuGroundControl": "Ground Control",
   "@settingsMenuGroundControl": {
     "context": "Settings:Menu",

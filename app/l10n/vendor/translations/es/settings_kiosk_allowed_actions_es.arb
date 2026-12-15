@@ -20,6 +20,8 @@
   "settingKioskAllowHoldDescription": "Activa o desactiva el modo de pausa.",
   "settingKioskAllowLockdownTitle": "Modo de bloqueo",
   "settingKioskAllowLockdownDescription": "Bloquea la pantalla hasta usar el gesto de salida o desbloquearla de forma remota.",
+  "settingKioskAllowBatterySaverTitle": "Modo de ahorro de batería",
+  "settingKioskAllowBatterySaverDescription": "Activa o desactiva el modo de ahorro de batería.",
   "settingKioskAllowThemeTitle": "Selector de tema",
   "settingKioskAllowThemeDescription": "Cambia entre los temas claro y oscuro.",
   "settingKioskAllowAppsTitle": "Aplicaciones",

@@ -101,6 +101,7 @@ import 'managers/ground_control/mine.dart';
 import 'managers/ground_control/recognition_cards.dart';
 import 'managers/voice_timers/shared_timers_manager.dart';
 import 'managers/companion/companion_manager.dart';
+import 'managers/battery_saver/battery_saver_manager.dart';
 import 'managers/voice_timers/voice_timer_manager.dart';
 import 'managers/wake_word/wake_word_manager.dart';
 
@@ -112,6 +113,14 @@ class AppContainer {
     settings = SettingsManager(bus, commands, log);
     device = DeviceManager(bus, commands, log, settings);
     screen = ScreenManager(bus, commands, log, settings);
+    batterySaver = BatterySaverManager(
+      bus,
+      commands,
+      log,
+      settings,
+      readBattery: device.batteryStatus,
+      readScreenOn: () => screen.isScreenOn,
+    );
     service = ServiceManager(bus, commands, log, settings);
     proxy = ProxyManager(bus, commands, log, settings);
     browser = BrowserManager(bus, commands, log, settings);
@@ -499,6 +508,7 @@ class AppContainer {
   late final DeviceManager device;
   late final AdaptiveLightManager adaptiveLight;
   late final ScreenManager screen;
+  late final BatterySaverManager batterySaver;
   late final ServiceManager service;
   late final ProxyManager proxy;
   late final BrowserManager browser;
@@ -790,6 +800,7 @@ class AppContainer {
     // adaptive brightness from its reading.
     adaptiveLight,
     screen,
+    batterySaver,
     service,
     proxy,
     browser,

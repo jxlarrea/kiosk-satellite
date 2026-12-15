@@ -4057,6 +4057,26 @@
       ]
     }
   },
+  "drawerBatterySaverOff": "Выключить режим энергосбережения",
+  "@drawerBatterySaverOff": {
+    "context": "Device:Drawer",
+    "description": "Turns off Battery Saver Mode so system locks and background features resume.",
+    "x-locations": {
+      "device": [
+        "Swipe from the left edge > drawer menu"
+      ]
+    }
+  },
+  "drawerBatterySaverOn": "Включить режим энергосбережения",
+  "@drawerBatterySaverOn": {
+    "context": "Device:Drawer",
+    "description": "Turns on Battery Saver Mode using the options configured in Settings > Device > Battery Saver Mode.",
+    "x-locations": {
+      "device": [
+        "Swipe from the left edge > drawer menu"
+      ]
+    }
+  },
   "drawerApps": "Приложения",
   "@drawerApps": {
     "context": "Device:Drawer",
@@ -18748,6 +18768,72 @@
       ]
     }
   },
+  "overviewBatterySaver": "Энергосбережение",
+  "@overviewBatterySaver": {
+    "context": "Remote admin > Overview > Quick controls",
+    "description": "Quick control tile label when Battery Saver Mode is off.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Overview > Quick controls"
+      ]
+    }
+  },
+  "overviewBatterySaverOn": "Энергосбережение включено",
+  "@overviewBatterySaverOn": {
+    "context": "Remote admin > Overview > Quick controls",
+    "description": "Quick control tile label when Battery Saver Mode is on.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Overview > Quick controls"
+      ]
+    }
+  },
+  "overviewBatterySaverEnable": "Включить",
+  "@overviewBatterySaverEnable": {
+    "context": "Remote admin > Overview > Quick controls",
+    "description": "Button that confirms enabling Battery Saver Mode from Remote Administration.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Overview > Quick controls"
+      ]
+    }
+  },
+  "overviewBatterySaverWarnBoth": "Удержание Wi-Fi и wake lock ЦП включены в режиме энергосбережения. Удалённое управление может стать недоступным при выключенном экране, так как Wi-Fi может отключиться или процессор перейдёт в глубокий сон.",
+  "@overviewBatterySaverWarnBoth": {
+    "context": "Remote admin > Overview > Quick controls",
+    "description": "Confirmation message before turning on Battery Saver Mode remotely when both Wi-Fi lock and CPU wake lock release are enabled.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Overview > Quick controls"
+      ]
+    }
+  },
+  "overviewBatterySaverWarnWifi": "Удержание Wi-Fi включено в режиме энергосбережения. Удалённое управление может стать недоступным при выключенном экране, так как Wi-Fi может перейти в энергосбережение или отключиться.",
+  "@overviewBatterySaverWarnWifi": {
+    "context": "Remote admin > Overview > Quick controls",
+    "description": "Confirmation message before turning on Battery Saver Mode remotely when Wi-Fi lock release is enabled.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Overview > Quick controls"
+      ]
+    }
+  },
+  "overviewBatterySaverWarnCpu": "Wake lock ЦП включён в режиме энергосбережения. Удалённое управление может стать недоступным при выключенном экране, так как процессор может перейти в глубокий сон.",
+  "@overviewBatterySaverWarnCpu": {
+    "context": "Remote admin > Overview > Quick controls",
+    "description": "Confirmation message before turning on Battery Saver Mode remotely when CPU wake lock release is enabled.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Overview > Quick controls"
+      ]
+    }
+  },
   "overviewSnapshot": "Сделать снимок",
   "@overviewSnapshot": {
     "context": "Remote admin > Overview > Quick controls",
@@ -25040,6 +25126,448 @@
       ],
       "remoteAdmin": [
         "Device > Kiosk Satellite Analytics"
+      ]
+    }
+  },
+  "settingBatterySaverEnabledTitle": "Включить режим энергосбережения",
+  "@settingBatterySaverEnabledTitle": {
+    "context": "Settings:Device:Battery Saver Mode",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Battery Saver Mode"
+      ],
+      "remoteAdmin": [
+        "Device > Battery Saver Mode"
+      ]
+    }
+  },
+  "settingBatterySaverEnabledDescription": "Применять выбранные ниже параметры экономии заряда батареи.",
+  "@settingBatterySaverEnabledDescription": {
+    "context": "Settings:Device:Battery Saver Mode",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Battery Saver Mode"
+      ],
+      "remoteAdmin": [
+        "Device > Battery Saver Mode"
+      ]
+    }
+  },
+  "settingBatterySaverDisableWhenPluggedTitle": "Отключать при питании от сети",
+  "@settingBatterySaverDisableWhenPluggedTitle": {
+    "context": "Settings:Device:Battery Saver Mode",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Battery Saver Mode"
+      ],
+      "remoteAdmin": [
+        "Device > Battery Saver Mode"
+      ]
+    }
+  },
+  "settingBatterySaverDisableWhenPluggedDescription": "Выключать режим энергосбережения, пока устройство подключено к внешнему питанию и заряжено не ниже указанного уровня.",
+  "@settingBatterySaverDisableWhenPluggedDescription": {
+    "context": "Settings:Device:Battery Saver Mode",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Battery Saver Mode"
+      ],
+      "remoteAdmin": [
+        "Device > Battery Saver Mode"
+      ]
+    }
+  },
+  "settingBatterySaverPluggedMinLevelTitle": "Минимальный уровень заряда",
+  "@settingBatterySaverPluggedMinLevelTitle": {
+    "context": "Settings:Device:Battery Saver Mode",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Battery Saver Mode"
+      ],
+      "remoteAdmin": [
+        "Device > Battery Saver Mode"
+      ]
+    }
+  },
+  "settingBatterySaverPluggedMinLevelDescription": "Процент заряда батареи при подключении к питанию, начиная с которого режим энергосбережения выключается.",
+  "@settingBatterySaverPluggedMinLevelDescription": {
+    "context": "Settings:Device:Battery Saver Mode",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Battery Saver Mode"
+      ],
+      "remoteAdmin": [
+        "Device > Battery Saver Mode"
+      ]
+    }
+  },
+  "settingBatterySaverMulticastLockTitle": "Удержание multicast",
+  "@settingBatterySaverMulticastLockTitle": {
+    "context": "Settings:Device:Battery Saver Mode",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Battery Saver Mode"
+      ],
+      "remoteAdmin": [
+        "Device > Battery Saver Mode"
+      ]
+    }
+  },
+  "settingBatterySaverMulticastLockDescription": "Освобождает multicast-блокировки Wi-Fi и приостанавливает mDNS-объявления при выключенном экране. Останавливает объявления в парке устройств, разрешение адресов .local и автообнаружение ESPHome, AirPlay, Sendspin и ONVIF на большинстве устройств Android.",
+  "@settingBatterySaverMulticastLockDescription": {
+    "context": "Settings:Device:Battery Saver Mode",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Battery Saver Mode"
+      ],
+      "remoteAdmin": [
+        "Device > Battery Saver Mode"
+      ]
+    }
+  },
+  "settingBatterySaverWifiLockTitle": "Удержание Wi-Fi",
+  "@settingBatterySaverWifiLockTitle": {
+    "context": "Settings:Device:Battery Saver Mode",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Battery Saver Mode"
+      ],
+      "remoteAdmin": [
+        "Device > Battery Saver Mode"
+      ]
+    }
+  },
+  "settingBatterySaverWifiLockDescription": "Освобождает высокопроизводительную блокировку Wi-Fi. В зависимости от производителя при выключенном экране Wi-Fi может переходить в энергосбережение или разрывать соединение, прерывая работу Home Assistant, ESPHome и удаленного управления.",
+  "@settingBatterySaverWifiLockDescription": {
+    "context": "Settings:Device:Battery Saver Mode",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Battery Saver Mode"
+      ],
+      "remoteAdmin": [
+        "Device > Battery Saver Mode"
+      ]
+    }
+  },
+  "settingBatterySaverCpuLockTitle": "Wake lock ЦП",
+  "@settingBatterySaverCpuLockTitle": {
+    "context": "Settings:Device:Battery Saver Mode",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Battery Saver Mode"
+      ],
+      "remoteAdmin": [
+        "Device > Battery Saver Mode"
+      ]
+    }
+  },
+  "settingBatterySaverCpuLockDescription": "Освобождает частичный wake lock ЦП при выключенном экране, позволяя процессору уходить в глубокий сон. На многих устройствах таймеры проверки связи замирают во сне, из-за чего соединение ESPHome или Home Assistant может обрываться до пробуждения.",
+  "@settingBatterySaverCpuLockDescription": {
+    "context": "Settings:Device:Battery Saver Mode",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Battery Saver Mode"
+      ],
+      "remoteAdmin": [
+        "Device > Battery Saver Mode"
+      ]
+    }
+  },
+  "settingBatterySaverAudioLockTitle": "Блокировка аудио",
+  "@settingBatterySaverAudioLockTitle": {
+    "context": "Settings:Device:Battery Saver Mode",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Battery Saver Mode"
+      ],
+      "remoteAdmin": [
+        "Device > Battery Saver Mode"
+      ]
+    }
+  },
+  "settingBatterySaverAudioLockDescription": "Закрывает микрофон при выключенном экране или поверх открытом другом приложении, снимая системный wake lock AudioIn. Останавливает фоновое прослушивание для Voice Satellite, жестов хлопками и адаптивной громкости.",
+  "@settingBatterySaverAudioLockDescription": {
+    "context": "Settings:Device:Battery Saver Mode",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Battery Saver Mode"
+      ],
+      "remoteAdmin": [
+        "Device > Battery Saver Mode"
+      ]
+    }
+  },
+  "settingBatterySaverBluetoothScanTitle": "Сканирование Bluetooth",
+  "@settingBatterySaverBluetoothScanTitle": {
+    "context": "Settings:Device:Battery Saver Mode",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Battery Saver Mode"
+      ],
+      "remoteAdmin": [
+        "Device > Battery Saver Mode"
+      ]
+    }
+  },
+  "settingBatterySaverBluetoothScanDescription": "Приостанавливает сканирование Bluetooth-прокси при выключенном экране. Ближайшие Bluetooth-устройства не обновляются через этот киоск до включения экрана.",
+  "@settingBatterySaverBluetoothScanDescription": {
+    "context": "Settings:Device:Battery Saver Mode",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Battery Saver Mode"
+      ],
+      "remoteAdmin": [
+        "Device > Battery Saver Mode"
+      ]
+    }
+  },
+  "settingBatterySaverLocationTitle": "Геолокация GPS",
+  "@settingBatterySaverLocationTitle": {
+    "context": "Settings:Device:Battery Saver Mode",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Battery Saver Mode"
+      ],
+      "remoteAdmin": [
+        "Device > Battery Saver Mode"
+      ]
+    }
+  },
+  "settingBatterySaverLocationDescription": "Приостанавливает обновление координат GPS при выключенном экране. Home Assistant сохраняет последние переданные координаты до пробуждения экрана.",
+  "@settingBatterySaverLocationDescription": {
+    "context": "Settings:Device:Battery Saver Mode",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Battery Saver Mode"
+      ],
+      "remoteAdmin": [
+        "Device > Battery Saver Mode"
+      ]
+    }
+  },
+  "settingBatterySaverWebviewTitle": "WebView панели",
+  "@settingBatterySaverWebviewTitle": {
+    "context": "Settings:Device:Battery Saver Mode",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Battery Saver Mode"
+      ],
+      "remoteAdmin": [
+        "Device > Battery Saver Mode"
+      ]
+    }
+  },
+  "settingBatterySaverWebviewDescription": "Приостанавливает отрисовку панели и таймеры JavaScript при выключенном экране. Веб-панели и интеграция Voice Satellite приостанавливаются до пробуждения экрана.",
+  "@settingBatterySaverWebviewDescription": {
+    "context": "Settings:Device:Battery Saver Mode",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Battery Saver Mode"
+      ],
+      "remoteAdmin": [
+        "Device > Battery Saver Mode"
+      ]
+    }
+  },
+  "settingBatterySaverCameraTitle": "Обнаружение камерой",
+  "@settingBatterySaverCameraTitle": {
+    "context": "Settings:Device:Battery Saver Mode",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Battery Saver Mode"
+      ],
+      "remoteAdmin": [
+        "Device > Battery Saver Mode"
+      ]
+    }
+  },
+  "settingBatterySaverCameraDescription": "Приостанавливает захват с камеры при выключенном экране. Распознавание движения, лиц и жестов рукой прекращается в темноте и не может разбудить экран.",
+  "@settingBatterySaverCameraDescription": {
+    "context": "Settings:Device:Battery Saver Mode",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Battery Saver Mode"
+      ],
+      "remoteAdmin": [
+        "Device > Battery Saver Mode"
+      ]
+    }
+  },
+  "settingBatterySaverEsphomeTitle": "Соединение ESPHome",
+  "@settingBatterySaverEsphomeTitle": {
+    "context": "Settings:Device:Battery Saver Mode",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Battery Saver Mode"
+      ],
+      "remoteAdmin": [
+        "Device > Battery Saver Mode"
+      ]
+    }
+  },
+  "settingBatterySaverEsphomeDescription": "Останавливает сервер ESPHome при выключенном экране, чтобы пинги Home Assistant не будили радиомодуль. До пробуждения экрана соединения ESPHome с Home Assistant не будет.",
+  "@settingBatterySaverEsphomeDescription": {
+    "context": "Settings:Device:Battery Saver Mode",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Battery Saver Mode"
+      ],
+      "remoteAdmin": [
+        "Device > Battery Saver Mode"
+      ]
+    }
+  },
+  "deviceBatterySaverPage": "Режим энергосбережения",
+  "@deviceBatterySaverPage": {
+    "context": "Settings:Device:Battery Saver Mode",
+    "description": "Subpage title on Settings > Device.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Battery Saver Mode"
+      ],
+      "remoteAdmin": [
+        "Device > Battery Saver Mode"
+      ]
+    }
+  },
+  "deviceBatterySaverHint": "Освобождать блокировки и приостанавливать фоновую работу для экономии батареи",
+  "@deviceBatterySaverHint": {
+    "context": "Settings:Device",
+    "description": "Subpage subtitle on Settings > Device for Battery Saver Mode.",
+    "x-locations": {
+      "device": [
+        "Settings > Device"
+      ],
+      "remoteAdmin": [
+        "Device"
+      ]
+    }
+  },
+  "deviceBatterySaverStatus": "Состояние энергосбережения",
+  "@deviceBatterySaverStatus": {
+    "context": "Settings:Device:Battery Saver Mode",
+    "description": "Status row label on Battery Saver Mode.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Battery Saver Mode"
+      ],
+      "remoteAdmin": [
+        "Device > Battery Saver Mode"
+      ]
+    }
+  },
+  "deviceBatterySaverActive": "Активен",
+  "@deviceBatterySaverActive": {
+    "context": "Settings:Device:Battery Saver Mode",
+    "description": "Status badge when Battery Saver Mode is active.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Battery Saver Mode"
+      ],
+      "remoteAdmin": [
+        "Device > Battery Saver Mode"
+      ]
+    }
+  },
+  "deviceBatterySaverPaused": "Приостановлен",
+  "@deviceBatterySaverPaused": {
+    "context": "Settings:Device:Battery Saver Mode",
+    "description": "Status badge when Battery Saver Mode is paused on external power.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Battery Saver Mode"
+      ],
+      "remoteAdmin": [
+        "Device > Battery Saver Mode"
+      ]
+    }
+  },
+  "deviceBatterySaverActiveHelp": "Активен. Выбранные блокировки и фоновые функции подчиняются режиму энергосбережения.",
+  "@deviceBatterySaverActiveHelp": {
+    "context": "Settings:Device:Battery Saver Mode",
+    "description": "Explanation below Battery Saver status while active.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Battery Saver Mode"
+      ],
+      "remoteAdmin": [
+        "Device > Battery Saver Mode"
+      ]
+    }
+  },
+  "deviceBatterySaverPausedHelp": "Приостановлен при подключении к питанию с уровнем заряда не ниже минимального.",
+  "@deviceBatterySaverPausedHelp": {
+    "context": "Settings:Device:Battery Saver Mode",
+    "description": "Explanation below Battery Saver status while paused on external power.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Battery Saver Mode"
+      ],
+      "remoteAdmin": [
+        "Device > Battery Saver Mode"
+      ]
+    }
+  },
+  "deviceBatterySaverGuide": "Руководство по энергосбережению",
+  "@deviceBatterySaverGuide": {
+    "context": "Settings:Device:Battery Saver Mode",
+    "description": "Documentation link title on Battery Saver Mode.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Battery Saver Mode"
+      ],
+      "remoteAdmin": [
+        "Device > Battery Saver Mode"
+      ]
+    }
+  },
+  "deviceBatterySaverGuideHelp": "Узнайте, как каждая блокировка и фоновая опция работает у разных производителей Android.",
+  "@deviceBatterySaverGuideHelp": {
+    "context": "Settings:Device:Battery Saver Mode",
+    "description": "Documentation link subtitle on Battery Saver Mode.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Battery Saver Mode"
+      ],
+      "remoteAdmin": [
+        "Device > Battery Saver Mode"
+      ]
+    }
+  },
+  "deviceLockReleasedByBatterySaver": "Выкл.: освобождено режимом энергосбережения.",
+  "@deviceLockReleasedByBatterySaver": {
+    "context": "Settings:Device:Kiosk Satellite Service",
+    "description": "Shown on Kiosk Satellite Service status when Battery Saver Mode releases a lock.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Kiosk Satellite Service"
+      ],
+      "remoteAdmin": [
+        "Device > Kiosk Satellite Service"
       ]
     }
   },
@@ -37619,6 +38147,32 @@
       ]
     }
   },
+  "settingKioskAllowBatterySaverTitle": "Режим энергосбережения",
+  "@settingKioskAllowBatterySaverTitle": {
+    "context": "Settings > Kiosk Mode > Allowed Actions",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Kiosk Mode > Allowed Actions > Battery Saver Mode"
+      ],
+      "remoteAdmin": [
+        "Kiosk Mode > Allowed Actions > Battery Saver Mode"
+      ]
+    }
+  },
+  "settingKioskAllowBatterySaverDescription": "Включить или выключить режим энергосбережения.",
+  "@settingKioskAllowBatterySaverDescription": {
+    "context": "Settings > Kiosk Mode > Allowed Actions",
+    "description": "Help below this setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Kiosk Mode > Allowed Actions > Battery Saver Mode"
+      ],
+      "remoteAdmin": [
+        "Kiosk Mode > Allowed Actions > Battery Saver Mode"
+      ]
+    }
+  },
   "settingKioskAllowThemeTitle": "Выбор темы",
   "@settingKioskAllowThemeTitle": {
     "context": "Settings > Kiosk Mode > Allowed Actions",
@@ -44092,6 +44646,16 @@
   "@compassHoldMode": {
     "context": "Device:Compass",
     "description": "Name of the Hold Mode switch in the Quick Controls view. Use the same term as the drawer menu's Turn On Hold Mode.",
+    "x-locations": {
+      "device": [
+        "Compass navigation > Menu"
+      ]
+    }
+  },
+  "compassBatterySaver": "Режим энергосбережения",
+  "@compassBatterySaver": {
+    "context": "Device:Compass",
+    "description": "Name of the Battery Saver Mode switch in the Quick Controls view.",
     "x-locations": {
       "device": [
         "Compass navigation > Menu"

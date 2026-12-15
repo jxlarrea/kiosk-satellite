@@ -137,6 +137,8 @@ class HeadlessSettings {
         return const {'Appearance', 'Conversation'}.contains(def.subpage);
       case 'Timers':
         return def.subpage == 'Pills';
+      case 'Device':
+        return def.subpage == 'Battery Saver Mode';
     }
     return false;
   }
@@ -144,6 +146,7 @@ class HeadlessSettings {
   /// Settings that hold one value here, whatever was stored.
   static final Map<defs.SettingDef<Object>, Object> _pinned = {
     defs.remoteEnabled: true,
+    defs.batterySaverEnabled: false,
     defs.screensaverEnabled: false,
     defs.kioskEnabled: false,
     defs.lockdownEnabled: false,

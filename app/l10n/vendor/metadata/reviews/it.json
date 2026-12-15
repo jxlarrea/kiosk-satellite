@@ -35469,5 +35469,275 @@
     "translation": "8d27048db0a0f8cee16a51de578c8aef79b75d257364391e136a2e38bc7ea23d",
     "author": "Xavier Larrea",
     "ownerAuthored": true
+  },
+  "settingBatterySaverCpuLockDescription": {
+    "source": "f31b9a6eef73260562f57437018d38bec5ef72101653761ffdd3066c58b79209",
+    "translation": "ea7a430ef366615fb8de4bea0c05b7a7457c32d2362d676581f8411dc5d86b98",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "settingBatterySaverCpuLockTitle": {
+    "source": "b229e84bfda87a3093b0863fe6830f46382315c8ed164d44009188c7c7a29133",
+    "translation": "b7e96ad5f6fe998270a261e82aa1fa063510c3f25fad4dd647e47fe9aaeb96ac",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "deviceBatterySaverGuide": {
+    "source": "c4e31048eb47436ceaf4b6aeddc361b64c9215056c52976bcafff4516f117344",
+    "translation": "02f780f7027a483cc9c6de6be17ac3f5ea4bdda6e58b6b581238b573eb7595cc",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "settingBatterySaverPluggedMinLevelDescription": {
+    "source": "e34468c03e2365de8c4cb5178877f3dbc2e2ef63a214e19774dade0e852a7de3",
+    "translation": "aafa88282ca21ea3249815f5de63bbb6344700f7672e21b55f9443ac612ff114",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "settingBatterySaverEsphomeDescription": {
+    "source": "6726deb443140db1369e8f81c0a5bb13b9fb0b25d88861813946214af94f3ba2",
+    "translation": "c22ebfd1408683227fabf7485bb71825a3eab858896d87081baeeaccda3f8125",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "settingBatterySaverLocationDescription": {
+    "source": "ae78d953ee9ae33141ce3fdad4c6816de743222b8471bfcf5d053bf25eee5a68",
+    "translation": "c341823843f3be48f95d20985258dd441706b9b4017370d22ef4b784c454e044",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "settingBatterySaverWifiLockDescription": {
+    "source": "7aab0863996a322c4bef3869e6f01547c4a4add2fdf952a2ae6bc9fd4b61a4ae",
+    "translation": "c3c291cf95abf029cbe0f6763f3f6ef60b0cf3625b10c4eb1bd7a3f0986677c4",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "deviceBatterySaverStatus": {
+    "source": "1ee4ff9a78c99482d7abc74a95d85bc619eef356af8579a629398989e2515fe5",
+    "translation": "e9efc0a537c7ba999273c59ccd0522899a22875153ecbaf40f22b7a79855ab8a",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "settingBatterySaverCameraTitle": {
+    "source": "eeb60c5fa090af2cd9700bdfc1cd5aff3e5bcef6240e3a325f11760b9d7f6105",
+    "translation": "48203bc865fc2886c27b38f39d37ce39ac83206edc0ef274e59836468e295cac",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "settingBatterySaverDisableWhenPluggedTitle": {
+    "source": "12e275575c78df6216ff98bdedc16414dba088d2321104ae4df0ed5c75274eaa",
+    "translation": "71bd04bcd26fbc0534edab7e5b66fa8eb383e97919834a02dc1ea9ff0d67bb11",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "deviceBatterySaverHint": {
+    "source": "33096b03bc89783240d6ec0c328d1fcdab87df808591739dc67dacb12330039c",
+    "translation": "8a0c9f033ed091871fbd6d58e3998e7fd324d4cd5afc0eba5646881da657a140",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "deviceBatterySaverPausedHelp": {
+    "source": "390b425469cd5fd60a7e3ce393deab26e3725880078289d7e74b1fa2096c2f0e",
+    "translation": "a54343206d985dc003ad46cda51868895ca060f1664b7aef1d941060246119a7",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "settingBatterySaverDisableWhenPluggedDescription": {
+    "source": "3ea6419e7b73ef65e557ae335cd4df43fab6993710b014e14a4e7631263b1470",
+    "translation": "d000a1cb9c44fd33cf1878e5d8a80e92dec0dddbc636807cf944659322b8f23b",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "settingBatterySaverLocationTitle": {
+    "source": "0dbe6014b80c778eeb32e67224a2ffa39ec9dc59e7980716ae31bc31916bf9bd",
+    "translation": "29f7472a520496c1a501dc2a63291b4808a5d30f877ef3edc4cf82d699e409f4",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "deviceLockReleasedByBatterySaver": {
+    "source": "af14e3c2121a61ec5330937d64fd135f3bdad3211dab9e1412cbaf45ab8d77dd",
+    "translation": "c89ef538b017550f9ea8f217ff95143a62028d1733f4fa891331c10c8e7e8585",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "settingBatterySaverBluetoothScanTitle": {
+    "source": "b77bcbe107f90da2ef0662575bfbcd8d39e8a78e57e51bcf98d8182a597d06d8",
+    "translation": "d0693385238d4d3d1e04fc9bd77a6e413bdb792d83635e907b112537192df878",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "deviceBatterySaverActiveHelp": {
+    "source": "e971cfd33ea639da21c2f41e8e26320f47d1c82f377c4a9ac780059eeb3dca8c",
+    "translation": "9dde8b2bdf8e1a74a826e1b8fd4db847bc19fc05b4077bd9ff5347effc7d8e2f",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "settingBatterySaverAudioLockTitle": {
+    "source": "f546a069a9b1ddcfbe607406df46faecd7750b12300753009653af050b678501",
+    "translation": "6a92c6b46570a7f56731ee64d6f776676482ba43ddc981b8526f9b5752739cbb",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "settingBatterySaverCameraDescription": {
+    "source": "8efb5b08f81c479d540a863a8fe30e46f9100384f3f6193e2fd39a363718dbd6",
+    "translation": "5e0cc14f910d4889633cf2a31cfd118022b588f9ff811d368a5e9ad2ae9e3a49",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "settingBatterySaverPluggedMinLevelTitle": {
+    "source": "4060509ef9f5d048fa4681157c38d1d83625fd6d955814b4aaeffa7ce0cf5f41",
+    "translation": "12290f38d7b19805281b3eb6657e2db41f5ff672473e68de02e51fb9f8aa245b",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "deviceBatterySaverPage": {
+    "source": "7bcad7d65971ce91aecd52ff3032184949be3652118c364855ba75a0a4e08582",
+    "translation": "5003d0f43bdea6dfafc0779ea4ccf387ccb8bf44e72bff6c618513815c665617",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "settingBatterySaverEsphomeTitle": {
+    "source": "859e4bc913dd24593f0ec766d6336173c759f8576fe068cde710095728d0915f",
+    "translation": "3c6e4d35eb242d8cbac189717b3af1484fc0943293061ca18f5c827359f09b9a",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "settingBatterySaverWifiLockTitle": {
+    "source": "c0f350b5b20a1d8246af164b07086daa6e657bc04019f59b79260dcaf42cd26c",
+    "translation": "da07c9babb0305534de5c90d87d51e9357d0c189d71ac974fe87df47379f9eec",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "deviceBatterySaverPaused": {
+    "source": "c2eda2b41da7d403b508a3c16df3a8c2250f0a5968fe45a01a31c6eba5b50785",
+    "translation": "2f4e01b4c978ee835b1ef03ba7fab859aeb2bcef106f04c3f86f233eea689d3e",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "settingBatterySaverWebviewDescription": {
+    "source": "986681ec5f3c5e0d40558ba586b927fb1d0244553bb5ec11a7f2fbe8b0539198",
+    "translation": "890757dd76e7d233954eaafb8a06bf32da68cf363b8fc515998a4b3c55470121",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "deviceBatterySaverGuideHelp": {
+    "source": "55ed1df4180e9ca72d95b5051579346c8b6e15d500bca93be250447ee45c70bb",
+    "translation": "d6b0ddf45ae1f5bfc179ee097a6e5cce3b16685a67117acc32c52b797f32f7a6",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "settingBatterySaverEnabledDescription": {
+    "source": "4acd586ca4722a595d49cd04f7073e04e32b510d7c7cf3460081bc1cda06d3f8",
+    "translation": "078fe64506e969ef563f3bc35bd108535498f3078f363736714ccfbdf78bb2bc",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "settingBatterySaverAudioLockDescription": {
+    "source": "7988cbdd06e894c232cec3f1d87b753be3fd8d093fd1179f479658e73b5300de",
+    "translation": "2e80cd5e95a6b752d7eabd5198c23d93135becc180917e20972769360a90aed9",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "deviceBatterySaverActive": {
+    "source": "c99c50eeeead2132e8c36a3922c833bc126f6747b23a7e37f901872c8f8884f0",
+    "translation": "c8cfaa196b24fbaf97fb6a15c0e9f238a650f7f3e591662cc0c8fcd8bfe2b9d2",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "settingBatterySaverEnabledTitle": {
+    "source": "d948b0bc092dda6ff1d5e7de5214ca916293bc038784a95e5f5e2c7cdac2d03b",
+    "translation": "19f9cfdd06e275822e487ea18286c18615437f9770bb1613ffcf4310e97159cd",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "settingBatterySaverWebviewTitle": {
+    "source": "6585087b176ff813aaa2cc27eca7768bdebda5f957868610b3ca7cf17c6256bc",
+    "translation": "96f328f8042b93a8f83226ea105929e81a706bd5a7c8e4a07d69c0fad5c9eb9b",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "settingBatterySaverMulticastLockTitle": {
+    "source": "28bfa0a2ad0e3f7973ade93479088e19d20c064e10b9eefb3daa21d4507582a4",
+    "translation": "57ba156a265549a51672e1ad4c84f5d31946206557568d655cd2f5d6d6ca9788",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "settingBatterySaverMulticastLockDescription": {
+    "source": "3ddb020f555559f9106f4969eac9477b021469def47fdc708beeb48e62bd4a45",
+    "translation": "8735f188d18de476df024c58e0361cbaf16c79a838d4a8b766e92213b83ab6b9",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "settingBatterySaverBluetoothScanDescription": {
+    "source": "9b86db52fd4552588d11568d5b806de15216061d82f2e982e99ba12d9f0a6827",
+    "translation": "c6724166621668b71cceaa7c4f66f6be5a6b69f4059eef8449278bd112800441",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "drawerBatterySaverOff": {
+    "source": "1b6a5e0c05feafe9e07c33716130453134e95e36b3519748f76f04edf87ad536",
+    "translation": "b5b5baa00f384f040af2a1a168851be42bdd7016646120bbaba0cc1e0df4c284",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "drawerBatterySaverOn": {
+    "source": "4327e4b1704bd0527bcf1344d443f7f6f8910ab989873169caf164804857b333",
+    "translation": "19f9cfdd06e275822e487ea18286c18615437f9770bb1613ffcf4310e97159cd",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "compassBatterySaver": {
+    "source": "5dc3dac1a5b0ffa7a4a4fce9249f2bcb6aa7c39c02347d181b27a90c6ddf8e24",
+    "translation": "01c9c3fe17ef7315ff4d44a77e7986e2cd4dc87fd7ee76c7857ec6bf2c357037",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "settingKioskAllowBatterySaverTitle": {
+    "source": "f4d1fef98c5b0f87e938823be0af15b534d9ed210875d127a95da5ddf915526c",
+    "translation": "01c9c3fe17ef7315ff4d44a77e7986e2cd4dc87fd7ee76c7857ec6bf2c357037",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "settingKioskAllowBatterySaverDescription": {
+    "source": "d43e894e83a3b5d2702363db6b70cd7c87bea16d50a763d229909e48e446c6b5",
+    "translation": "c43dd17140725feab63900b90d0bc2344b0648a18f35eadfbbf1e172777d9ff4",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "overviewBatterySaver": {
+    "source": "15e2bebb393e72cfcfba10fd617ced8b01af99695afa83b55540a7bde07e5362",
+    "translation": "01c9c3fe17ef7315ff4d44a77e7986e2cd4dc87fd7ee76c7857ec6bf2c357037",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "overviewBatterySaverOn": {
+    "source": "10f42e1d786d85ebc8d753062607985eeb899b4420a47d639ed8d267a9513b10",
+    "translation": "a8bb1a9cd831c7b2b3694bb9fea547ff506bb825e09c6f323c4d68a03ad216f7",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "overviewBatterySaverEnable": {
+    "source": "58c7f16c94d5142874bc8b2214a4fc2a03a4f898eb1d33b93662ab11685419bb",
+    "translation": "c8cfaa196b24fbaf97fb6a15c0e9f238a650f7f3e591662cc0c8fcd8bfe2b9d2",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "overviewBatterySaverWarnBoth": {
+    "source": "07b994d905c6666aedf51d5e38e123c6322a2b2f677eace8f1365a92f3c504f7",
+    "translation": "79a4969acb22c716fd7a8fc120227a0b6d7e98fe5024421bd5cc739b1941e246",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "overviewBatterySaverWarnWifi": {
+    "source": "10941daf2badf0d446e9fda770d495e8f8ef461e9db83c8a055a8ce075bf026b",
+    "translation": "094dce9d698fd910d7a84d3af1cd9ebe2c424b4ef109164c210505ca0cabf837",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "overviewBatterySaverWarnCpu": {
+    "source": "55936f7eda775837010883a56bdbfefe429328430656d2122b6afafa7c8be568",
+    "translation": "8e2b6baad9d02feea6786901beb206e894e053bf2f313b4f9cffcd460359e2f5",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
   }
 }

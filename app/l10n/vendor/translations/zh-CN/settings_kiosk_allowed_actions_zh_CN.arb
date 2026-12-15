@@ -20,6 +20,8 @@
   "settingKioskAllowHoldDescription": "开启或关闭页面保持模式。",
   "settingKioskAllowLockdownTitle": "锁定模式",
   "settingKioskAllowLockdownDescription": "锁定屏幕，直到使用退出手势或远程解锁。",
+  "settingKioskAllowBatterySaverTitle": "省电模式",
+  "settingKioskAllowBatterySaverDescription": "开启或关闭省电模式。",
   "settingKioskAllowThemeTitle": "主题选择器",
   "settingKioskAllowThemeDescription": "在浅色和深色主题之间切换。",
   "settingKioskAllowAppsTitle": "应用",

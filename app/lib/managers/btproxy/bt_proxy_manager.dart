@@ -90,6 +90,11 @@ class BtProxyManager extends Manager {
   static const _channel = MethodChannel('kiosk_satellite/bluetooth_proxy');
 
   StreamSubscription<SettingChanged>? _settingsSub;
+  StreamSubscription<BatterySaverChanged>? _batterySaverSub;
+  StreamSubscription<VoiceInteractionChanged>? _voiceInteractionSub;
+  final Set<String> _activeVoiceReasons = {};
+  bool _esphomePaused = false;
+  bool _scanPaused = false;
   StreamSubscription<ShizukuStateChanged>? _shizukuSub;
   StreamSubscription<DeviceOwnerChanged>? _ownerSub;
   StreamSubscription<DeviceSensorAppeared>? _sensorSub;
@@ -579,8 +584,61 @@ class BtProxyManager extends Manager {
         handler: (_) async => CommandResult.ok((await bleSupport()).toJson()),
       ),
     );
+    _voiceInteractionSub = bus.on<VoiceInteractionChanged>().listen((e) {
+      if (e.active) {
+        _activeVoiceReasons.add(e.reason);
+      } else {
+        _activeVoiceReasons.remove(e.reason);
+        if (_activeVoiceReasons.isEmpty) unawaited(_syncBatterySaver());
+      }
+    });
+    _batterySaverSub = bus.on<BatterySaverChanged>().listen((_) {
+      unawaited(_syncBatterySaver());
+    });
     if (_settings.get(defs.esphomeEnabled)) {
-      _transition = _transition.then((_) => _start());
+      if (_settings.batterySaverState.pauseEsphome) {
+        _esphomePaused = true;
+      } else {
+        _transition = _transition.then((_) async {
+          await _start();
+          await _syncBatterySaver();
+        });
+      }
+    }
+  }
+
+  Future<void> _syncBatterySaver() async {
+    final bs = _settings.batterySaverState;
+    final wantScanPaused = bs.pauseBluetoothScan;
+    if (wantScanPaused != _scanPaused) {
+      _scanPaused = wantScanPaused;
+      try {
+        await _channel.invokeMethod<void>('batterySaverPaused', {
+          'paused': wantScanPaused,
+        });
+      } catch (_) {}
+    }
+    final wantEsphomePaused = bs.pauseEsphome && _activeVoiceReasons.isEmpty;
+    if (wantEsphomePaused == _esphomePaused) return;
+    _esphomePaused = wantEsphomePaused;
+    if (wantEsphomePaused) {
+      _transition = _transition.then((_) async {
+        if (!_esphomePaused) return;
+        await _stop();
+        log.info(name, 'stopped for Battery Saver Mode');
+      });
+    } else if (_settings.get(defs.esphomeEnabled)) {
+      _transition = _transition.then((_) async {
+        if (_esphomePaused || !_settings.get(defs.esphomeEnabled)) return;
+        await _start();
+        if (_scanPaused) {
+          try {
+            await _channel.invokeMethod<void>('batterySaverPaused', {
+              'paused': true,
+            });
+          } catch (_) {}
+        }
+      });
     }
   }
 
@@ -689,6 +747,10 @@ class BtProxyManager extends Manager {
     _ouiMigration = null;
     await _settingsSub?.cancel();
     _settingsSub = null;
+    await _batterySaverSub?.cancel();
+    _batterySaverSub = null;
+    await _voiceInteractionSub?.cancel();
+    _voiceInteractionSub = null;
     await _shizukuSub?.cancel();
     _shizukuSub = null;
     await _ownerSub?.cancel();
@@ -724,7 +786,16 @@ class BtProxyManager extends Manager {
 
   Future<void> _restart() async {
     await _stop();
-    if (_settings.get(defs.esphomeEnabled)) await _start();
+    if (_settings.get(defs.esphomeEnabled) && !_esphomePaused) {
+      await _start();
+      if (_scanPaused) {
+        try {
+          await _channel.invokeMethod<void>('batterySaverPaused', {
+            'paused': true,
+          });
+        } catch (_) {}
+      }
+    }
   }
 
   /// The native answer on Bluetooth LE, asked once. A failed or missing

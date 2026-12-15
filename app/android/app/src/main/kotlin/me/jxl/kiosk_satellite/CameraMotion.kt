@@ -380,7 +380,7 @@ class CameraMotion(
     private val rtspChannel = MethodChannel(messenger, "kiosk_satellite/camera/rtsp")
     private var rtsp: CameraRtspServer? = null
     private var onvifDiscovery: CameraOnvifDiscovery? = null
-    private var onvifMulticastLock: android.net.wifi.WifiManager.MulticastLock? = null
+    private var onvifMulticastLock: ManagedMulticastLock? = null
     private var onvifDiscoveryError: String? = null
     // Motion events for ONVIF clients (issue #1098): kept here, outside the
     // stream config, so they reach each new listener without restarting it.
@@ -844,12 +844,11 @@ class CameraMotion(
 
     private fun startOnvifDiscovery(deviceId: String, port: Int, deviceName: String, tls: Boolean) {
         try {
-            val wifi = context.applicationContext.getSystemService(android.content.Context.WIFI_SERVICE) as? android.net.wifi.WifiManager
-            onvifMulticastLock = wifi?.createMulticastLock("camera-onvif")?.apply { setReferenceCounted(false); acquire() }
+            onvifMulticastLock = ManagedMulticastLock(context, "camera-onvif").apply { acquire() }
             onvifDiscovery = CameraOnvifDiscovery(deviceId, port, deviceName, tls).also { it.start() }
             onvifDiscoveryError = onvifDiscovery?.error
             if (onvifDiscoveryError != null) {
-                onvifMulticastLock?.let { if (it.isHeld) it.release() }
+                onvifMulticastLock?.release()
                 onvifMulticastLock = null
             }
         } catch (e: Exception) {
@@ -861,7 +860,7 @@ class CameraMotion(
     private fun stopOnvifDiscovery() {
         onvifDiscovery?.close()
         onvifDiscovery = null
-        onvifMulticastLock?.let { if (it.isHeld) it.release() }
+        onvifMulticastLock?.release()
         onvifMulticastLock = null
         onvifDiscoveryError = null
     }

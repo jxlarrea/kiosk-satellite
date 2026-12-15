@@ -15,6 +15,7 @@ import java.io.File
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.util.concurrent.atomic.AtomicBoolean
+import me.jxl.kiosk_satellite.BatterySaverLocks
 
 /**
  * One native-engine SendSpin session: a sendspin-cpp client (Noise KKpsk2
@@ -103,6 +104,15 @@ class NativeSendspinSession(
 
     private val feedbackWake = Any()
     private val destroyed = AtomicBoolean(false)
+    @Volatile private var wifiWanted = false
+    private val wifiSaverListener: (Boolean) -> Unit = {
+        syncWifiLock()
+    }
+
+    init {
+        BatterySaverLocks.ensureInitialized(appContext)
+        BatterySaverLocks.addWifiListener(wifiSaverListener)
+    }
     @Volatile private var handle = 0L
     @Volatile private var provisionedClientId = ""
     @Volatile private var provisionedPairingToken = ""
@@ -415,6 +425,7 @@ class NativeSendspinSession(
 
     fun destroy() {
         if (!destroyed.compareAndSet(false, true)) return
+        BatterySaverLocks.removeWifiListener(wifiSaverListener)
         controlHandler.removeCallbacksAndMessages(null)
         wakeFeedback()
         feedbackThread?.interrupt()
@@ -438,18 +449,29 @@ class NativeSendspinSession(
         }
     }
 
+    @Synchronized
     private fun acquireWifiLock() {
-        runCatching {
-            val lock = wifiLock ?: return
-            if (!lock.isHeld) lock.acquire()
-        }.onFailure { Log.w(TAG, "Failed to acquire WifiLock", it) }
+        wifiWanted = true
+        syncWifiLock()
     }
 
+    @Synchronized
     private fun releaseWifiLock() {
+        wifiWanted = false
+        syncWifiLock()
+    }
+
+    @Synchronized
+    private fun syncWifiLock() {
+        val shouldHold = wifiWanted && !BatterySaverLocks.wifiLockSuppressed && !destroyed.get()
         runCatching {
             val lock = wifiLock ?: return
-            if (lock.isHeld) lock.release()
-        }.onFailure { Log.w(TAG, "Failed to release WifiLock", it) }
+            if (shouldHold) {
+                if (!lock.isHeld) lock.acquire()
+            } else {
+                if (lock.isHeld) lock.release()
+            }
+        }.onFailure { Log.w(TAG, "Failed to sync WifiLock", it) }
     }
 
     private fun scheduleReconnect() {

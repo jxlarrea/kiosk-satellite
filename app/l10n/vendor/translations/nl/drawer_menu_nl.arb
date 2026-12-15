@@ -15,6 +15,8 @@
   "drawerLockdown": "Vergrendelingsmodus",
   "drawerHoldOff": "Wachtstand uitschakelen",
   "drawerHoldOn": "Wachtstand inschakelen",
+  "drawerBatterySaverOff": "Batterijbesparing uitschakelen",
+  "drawerBatterySaverOn": "Batterijbesparing inschakelen",
   "drawerApps": "Apps",
   "drawerClearCache": "Webcache wissen",
   "drawerRestartDevice": "Apparaat herstarten",

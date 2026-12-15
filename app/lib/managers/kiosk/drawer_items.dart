@@ -33,6 +33,7 @@ const drawerItemOrder = [
   'screensaver',
   'lockdown',
   'hold',
+  'battery_saver',
   'apps',
   'clear_cache',
   'restart',
@@ -42,7 +43,13 @@ const drawerItemOrder = [
 
 /// The rows a kiosk starts without: the ones whose own "Show in the kiosk
 /// menu" switch used to default to off.
-const drawerItemsOffByDefault = {'lockdown', 'hold', 'player', 'now_playing'};
+const drawerItemsOffByDefault = {
+  'lockdown',
+  'hold',
+  'battery_saver',
+  'player',
+  'now_playing',
+};
 
 /// The rows that leave or restart the app. The menu sets them apart with a
 /// rule when they close the list, as they do by default.
@@ -66,6 +73,7 @@ const drawerItemLinks = {
   'sendspin.player_shortcut': 'player',
   'sendspin.fullscreen_shortcut': 'now_playing',
   'ha.hold_menu': 'hold',
+  'battery_saver.menu': 'battery_saver',
   'launcher.menu': 'apps',
 };
 

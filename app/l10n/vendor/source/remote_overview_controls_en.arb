@@ -121,6 +121,72 @@
       ]
     }
   },
+  "overviewBatterySaver": "Battery Saver",
+  "@overviewBatterySaver": {
+    "context": "Remote admin > Overview > Quick controls",
+    "description": "Quick control tile label when Battery Saver Mode is off.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Overview > Quick controls"
+      ]
+    }
+  },
+  "overviewBatterySaverOn": "Battery Saver on",
+  "@overviewBatterySaverOn": {
+    "context": "Remote admin > Overview > Quick controls",
+    "description": "Quick control tile label when Battery Saver Mode is on.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Overview > Quick controls"
+      ]
+    }
+  },
+  "overviewBatterySaverEnable": "Enable",
+  "@overviewBatterySaverEnable": {
+    "context": "Remote admin > Overview > Quick controls",
+    "description": "Button that confirms enabling Battery Saver Mode from Remote Administration.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Overview > Quick controls"
+      ]
+    }
+  },
+  "overviewBatterySaverWarnBoth": "Wi-Fi lock and CPU wake lock are enabled in Battery Saver Mode. Remote Administration may become unavailable while the screen is off because Wi-Fi can disconnect or the processor can enter deep sleep.",
+  "@overviewBatterySaverWarnBoth": {
+    "context": "Remote admin > Overview > Quick controls",
+    "description": "Confirmation message before turning on Battery Saver Mode remotely when both Wi-Fi lock and CPU wake lock release are enabled.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Overview > Quick controls"
+      ]
+    }
+  },
+  "overviewBatterySaverWarnWifi": "Wi-Fi lock is enabled in Battery Saver Mode. Remote Administration may become unavailable while the screen is off because Wi-Fi can enter power saving or disconnect.",
+  "@overviewBatterySaverWarnWifi": {
+    "context": "Remote admin > Overview > Quick controls",
+    "description": "Confirmation message before turning on Battery Saver Mode remotely when Wi-Fi lock release is enabled.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Overview > Quick controls"
+      ]
+    }
+  },
+  "overviewBatterySaverWarnCpu": "CPU wake lock is enabled in Battery Saver Mode. Remote Administration may become unavailable while the screen is off because the processor can enter deep sleep.",
+  "@overviewBatterySaverWarnCpu": {
+    "context": "Remote admin > Overview > Quick controls",
+    "description": "Confirmation message before turning on Battery Saver Mode remotely when CPU wake lock release is enabled.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Overview > Quick controls"
+      ]
+    }
+  },
   "overviewSnapshot": "Take snapshot",
   "@overviewSnapshot": {
     "context": "Remote admin > Overview > Quick controls",

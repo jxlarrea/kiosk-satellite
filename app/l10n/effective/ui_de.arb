@@ -4057,6 +4057,26 @@
       ]
     }
   },
+  "drawerBatterySaverOff": "Energiesparmodus deaktivieren",
+  "@drawerBatterySaverOff": {
+    "context": "Device:Drawer",
+    "description": "Turns off Battery Saver Mode so system locks and background features resume.",
+    "x-locations": {
+      "device": [
+        "Swipe from the left edge > drawer menu"
+      ]
+    }
+  },
+  "drawerBatterySaverOn": "Energiesparmodus aktivieren",
+  "@drawerBatterySaverOn": {
+    "context": "Device:Drawer",
+    "description": "Turns on Battery Saver Mode using the options configured in Settings > Device > Battery Saver Mode.",
+    "x-locations": {
+      "device": [
+        "Swipe from the left edge > drawer menu"
+      ]
+    }
+  },
   "drawerApps": "Apps",
   "@drawerApps": {
     "context": "Device:Drawer",
@@ -18748,6 +18768,72 @@
       ]
     }
   },
+  "overviewBatterySaver": "Energiesparmodus",
+  "@overviewBatterySaver": {
+    "context": "Remote admin > Overview > Quick controls",
+    "description": "Quick control tile label when Battery Saver Mode is off.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Overview > Quick controls"
+      ]
+    }
+  },
+  "overviewBatterySaverOn": "Energiesparmodus aktiviert",
+  "@overviewBatterySaverOn": {
+    "context": "Remote admin > Overview > Quick controls",
+    "description": "Quick control tile label when Battery Saver Mode is on.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Overview > Quick controls"
+      ]
+    }
+  },
+  "overviewBatterySaverEnable": "Aktivieren",
+  "@overviewBatterySaverEnable": {
+    "context": "Remote admin > Overview > Quick controls",
+    "description": "Button that confirms enabling Battery Saver Mode from Remote Administration.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Overview > Quick controls"
+      ]
+    }
+  },
+  "overviewBatterySaverWarnBoth": "WLAN-Wake-Lock und CPU-Wake-Lock sind im Energiesparmodus aktiviert. Die Fernverwaltung ist bei ausgeschaltetem Bildschirm möglicherweise nicht erreichbar, weil sich das WLAN trennen oder der Prozessor in den Tiefschlaf wechseln kann.",
+  "@overviewBatterySaverWarnBoth": {
+    "context": "Remote admin > Overview > Quick controls",
+    "description": "Confirmation message before turning on Battery Saver Mode remotely when both Wi-Fi lock and CPU wake lock release are enabled.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Overview > Quick controls"
+      ]
+    }
+  },
+  "overviewBatterySaverWarnWifi": "Der WLAN-Wake-Lock ist im Energiesparmodus aktiviert. Die Fernverwaltung ist bei ausgeschaltetem Bildschirm möglicherweise nicht erreichbar, weil das WLAN in den Energiesparmodus wechseln oder die Verbindung trennen kann.",
+  "@overviewBatterySaverWarnWifi": {
+    "context": "Remote admin > Overview > Quick controls",
+    "description": "Confirmation message before turning on Battery Saver Mode remotely when Wi-Fi lock release is enabled.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Overview > Quick controls"
+      ]
+    }
+  },
+  "overviewBatterySaverWarnCpu": "Der CPU-Wake-Lock ist im Energiesparmodus aktiviert. Die Fernverwaltung ist bei ausgeschaltetem Bildschirm möglicherweise nicht erreichbar, weil der Prozessor in den Tiefschlaf wechseln kann.",
+  "@overviewBatterySaverWarnCpu": {
+    "context": "Remote admin > Overview > Quick controls",
+    "description": "Confirmation message before turning on Battery Saver Mode remotely when CPU wake lock release is enabled.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Overview > Quick controls"
+      ]
+    }
+  },
   "overviewSnapshot": "Schnappschuss aufnehmen",
   "@overviewSnapshot": {
     "context": "Remote admin > Overview > Quick controls",
@@ -25040,6 +25126,448 @@
       ],
       "remoteAdmin": [
         "Device > Kiosk Satellite Analytics"
+      ]
+    }
+  },
+  "settingBatterySaverEnabledTitle": "Energiesparmodus aktivieren",
+  "@settingBatterySaverEnabledTitle": {
+    "context": "Settings:Device:Battery Saver Mode",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Battery Saver Mode"
+      ],
+      "remoteAdmin": [
+        "Device > Battery Saver Mode"
+      ]
+    }
+  },
+  "settingBatterySaverEnabledDescription": "Wendet die unten ausgewählten Energiesparoptionen an.",
+  "@settingBatterySaverEnabledDescription": {
+    "context": "Settings:Device:Battery Saver Mode",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Battery Saver Mode"
+      ],
+      "remoteAdmin": [
+        "Device > Battery Saver Mode"
+      ]
+    }
+  },
+  "settingBatterySaverDisableWhenPluggedTitle": "Am Netzteil deaktivieren",
+  "@settingBatterySaverDisableWhenPluggedTitle": {
+    "context": "Settings:Device:Battery Saver Mode",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Battery Saver Mode"
+      ],
+      "remoteAdmin": [
+        "Device > Battery Saver Mode"
+      ]
+    }
+  },
+  "settingBatterySaverDisableWhenPluggedDescription": "Schaltet den Energiesparmodus aus, solange das Gerät extern mit Strom versorgt wird und mindestens den unten festgelegten Akkustand erreicht.",
+  "@settingBatterySaverDisableWhenPluggedDescription": {
+    "context": "Settings:Device:Battery Saver Mode",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Battery Saver Mode"
+      ],
+      "remoteAdmin": [
+        "Device > Battery Saver Mode"
+      ]
+    }
+  },
+  "settingBatterySaverPluggedMinLevelTitle": "Minimaler Akkustand",
+  "@settingBatterySaverPluggedMinLevelTitle": {
+    "context": "Settings:Device:Battery Saver Mode",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Battery Saver Mode"
+      ],
+      "remoteAdmin": [
+        "Device > Battery Saver Mode"
+      ]
+    }
+  },
+  "settingBatterySaverPluggedMinLevelDescription": "Erforderlicher Akkustand in Prozent am Netzteil, bevor der Energiesparmodus abgeschaltet wird.",
+  "@settingBatterySaverPluggedMinLevelDescription": {
+    "context": "Settings:Device:Battery Saver Mode",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Battery Saver Mode"
+      ],
+      "remoteAdmin": [
+        "Device > Battery Saver Mode"
+      ]
+    }
+  },
+  "settingBatterySaverMulticastLockTitle": "Multicast-Wake-Lock",
+  "@settingBatterySaverMulticastLockTitle": {
+    "context": "Settings:Device:Battery Saver Mode",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Battery Saver Mode"
+      ],
+      "remoteAdmin": [
+        "Device > Battery Saver Mode"
+      ]
+    }
+  },
+  "settingBatterySaverMulticastLockDescription": "Gibt WLAN-Multicast-Sperren frei und pausiert mDNS-Ankündigungen bei ausgeschaltetem Bildschirm. Beendet auf den meisten Android-Geräten die Flottenankündigung, die .local-Namensauflösung und die automatische Erkennung für ESPHome, AirPlay, Sendspin und ONVIF.",
+  "@settingBatterySaverMulticastLockDescription": {
+    "context": "Settings:Device:Battery Saver Mode",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Battery Saver Mode"
+      ],
+      "remoteAdmin": [
+        "Device > Battery Saver Mode"
+      ]
+    }
+  },
+  "settingBatterySaverWifiLockTitle": "WLAN-Wake-Lock",
+  "@settingBatterySaverWifiLockTitle": {
+    "context": "Settings:Device:Battery Saver Mode",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Battery Saver Mode"
+      ],
+      "remoteAdmin": [
+        "Device > Battery Saver Mode"
+      ]
+    }
+  },
+  "settingBatterySaverWifiLockDescription": "Gibt den Hochleistungs-WLAN-Wake-Lock frei. Je nach Hersteller wechselt das WLAN bei ausgeschaltetem Bildschirm in den Stromsparmodus oder trennt die Verbindung, wodurch Home Assistant, ESPHome und die Fernverwaltung unterbrochen werden.",
+  "@settingBatterySaverWifiLockDescription": {
+    "context": "Settings:Device:Battery Saver Mode",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Battery Saver Mode"
+      ],
+      "remoteAdmin": [
+        "Device > Battery Saver Mode"
+      ]
+    }
+  },
+  "settingBatterySaverCpuLockTitle": "CPU-Wake-Lock",
+  "@settingBatterySaverCpuLockTitle": {
+    "context": "Settings:Device:Battery Saver Mode",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Battery Saver Mode"
+      ],
+      "remoteAdmin": [
+        "Device > Battery Saver Mode"
+      ]
+    }
+  },
+  "settingBatterySaverCpuLockDescription": "Gibt den partiellen CPU-Wake-Lock bei ausgeschaltetem Bildschirm frei, damit der Prozessor in den Tiefschlaf wechseln kann. Keepalive-Timer pausieren auf vielen Geräten im Schlafzustand, wodurch die Verbindung zu ESPHome oder Home Assistant bis zum Aufwachen abbrechen kann.",
+  "@settingBatterySaverCpuLockDescription": {
+    "context": "Settings:Device:Battery Saver Mode",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Battery Saver Mode"
+      ],
+      "remoteAdmin": [
+        "Device > Battery Saver Mode"
+      ]
+    }
+  },
+  "settingBatterySaverAudioLockTitle": "Audio-Wake-Lock",
+  "@settingBatterySaverAudioLockTitle": {
+    "context": "Settings:Device:Battery Saver Mode",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Battery Saver Mode"
+      ],
+      "remoteAdmin": [
+        "Device > Battery Saver Mode"
+      ]
+    }
+  },
+  "settingBatterySaverAudioLockDescription": "Schließt das Mikrofon, solange der Bildschirm aus ist oder eine andere App im Vordergrund liegt, und gibt den Android-Wake-Lock AudioIn frei. Beendet das Mithören im Hintergrund für Voice Satellite, Klatschgesten und die adaptive Lautstärke.",
+  "@settingBatterySaverAudioLockDescription": {
+    "context": "Settings:Device:Battery Saver Mode",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Battery Saver Mode"
+      ],
+      "remoteAdmin": [
+        "Device > Battery Saver Mode"
+      ]
+    }
+  },
+  "settingBatterySaverBluetoothScanTitle": "Bluetooth-Suche",
+  "@settingBatterySaverBluetoothScanTitle": {
+    "context": "Settings:Device:Battery Saver Mode",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Battery Saver Mode"
+      ],
+      "remoteAdmin": [
+        "Device > Battery Saver Mode"
+      ]
+    }
+  },
+  "settingBatterySaverBluetoothScanDescription": "Pausiert den Bluetooth-Proxy-Scan bei ausgeschaltetem Bildschirm. Bluetooth-Geräte in der Nähe werden über diesen Kiosk erst wieder aktualisiert, wenn der Bildschirm angeht.",
+  "@settingBatterySaverBluetoothScanDescription": {
+    "context": "Settings:Device:Battery Saver Mode",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Battery Saver Mode"
+      ],
+      "remoteAdmin": [
+        "Device > Battery Saver Mode"
+      ]
+    }
+  },
+  "settingBatterySaverLocationTitle": "GPS-Standort",
+  "@settingBatterySaverLocationTitle": {
+    "context": "Settings:Device:Battery Saver Mode",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Battery Saver Mode"
+      ],
+      "remoteAdmin": [
+        "Device > Battery Saver Mode"
+      ]
+    }
+  },
+  "settingBatterySaverLocationDescription": "Pausiert GPS-Standortaktualisierungen bei ausgeschaltetem Bildschirm. Home Assistant behält die zuletzt gemeldeten Koordinaten bis zum Aufwachen.",
+  "@settingBatterySaverLocationDescription": {
+    "context": "Settings:Device:Battery Saver Mode",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Battery Saver Mode"
+      ],
+      "remoteAdmin": [
+        "Device > Battery Saver Mode"
+      ]
+    }
+  },
+  "settingBatterySaverWebviewTitle": "Dashboard-WebView",
+  "@settingBatterySaverWebviewTitle": {
+    "context": "Settings:Device:Battery Saver Mode",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Battery Saver Mode"
+      ],
+      "remoteAdmin": [
+        "Device > Battery Saver Mode"
+      ]
+    }
+  },
+  "settingBatterySaverWebviewDescription": "Pausiert das Dashboard-Rendering und JavaScript-Timer bei ausgeschaltetem Bildschirm. Web-Dashboards und die Voice-Satellite-Integration pausieren bis zum Aufwachen.",
+  "@settingBatterySaverWebviewDescription": {
+    "context": "Settings:Device:Battery Saver Mode",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Battery Saver Mode"
+      ],
+      "remoteAdmin": [
+        "Device > Battery Saver Mode"
+      ]
+    }
+  },
+  "settingBatterySaverCameraTitle": "Kameraerkennung",
+  "@settingBatterySaverCameraTitle": {
+    "context": "Settings:Device:Battery Saver Mode",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Battery Saver Mode"
+      ],
+      "remoteAdmin": [
+        "Device > Battery Saver Mode"
+      ]
+    }
+  },
+  "settingBatterySaverCameraDescription": "Pausiert die Kameraaufnahme bei ausgeschaltetem Bildschirm. Bewegungs-, Gesichts- und Handerkennung stoppen im Dunkeln und können den Bildschirm nicht aufwecken.",
+  "@settingBatterySaverCameraDescription": {
+    "context": "Settings:Device:Battery Saver Mode",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Battery Saver Mode"
+      ],
+      "remoteAdmin": [
+        "Device > Battery Saver Mode"
+      ]
+    }
+  },
+  "settingBatterySaverEsphomeTitle": "ESPHome-Verbindung",
+  "@settingBatterySaverEsphomeTitle": {
+    "context": "Settings:Device:Battery Saver Mode",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Battery Saver Mode"
+      ],
+      "remoteAdmin": [
+        "Device > Battery Saver Mode"
+      ]
+    }
+  },
+  "settingBatterySaverEsphomeDescription": "Stoppt den ESPHome-Server bei ausgeschaltetem Bildschirm, damit Pings von Home Assistant das Funkmodul nicht wecken. Bis zum Aufwachen besteht keine ESPHome-Verbindung zu Home Assistant.",
+  "@settingBatterySaverEsphomeDescription": {
+    "context": "Settings:Device:Battery Saver Mode",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Battery Saver Mode"
+      ],
+      "remoteAdmin": [
+        "Device > Battery Saver Mode"
+      ]
+    }
+  },
+  "deviceBatterySaverPage": "Energiesparmodus",
+  "@deviceBatterySaverPage": {
+    "context": "Settings:Device:Battery Saver Mode",
+    "description": "Subpage title on Settings > Device.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Battery Saver Mode"
+      ],
+      "remoteAdmin": [
+        "Device > Battery Saver Mode"
+      ]
+    }
+  },
+  "deviceBatterySaverHint": "Sperren freigeben und Hintergrundaufgaben pausieren, um Akku zu sparen",
+  "@deviceBatterySaverHint": {
+    "context": "Settings:Device",
+    "description": "Subpage subtitle on Settings > Device for Battery Saver Mode.",
+    "x-locations": {
+      "device": [
+        "Settings > Device"
+      ],
+      "remoteAdmin": [
+        "Device"
+      ]
+    }
+  },
+  "deviceBatterySaverStatus": "Status des Energiesparmodus",
+  "@deviceBatterySaverStatus": {
+    "context": "Settings:Device:Battery Saver Mode",
+    "description": "Status row label on Battery Saver Mode.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Battery Saver Mode"
+      ],
+      "remoteAdmin": [
+        "Device > Battery Saver Mode"
+      ]
+    }
+  },
+  "deviceBatterySaverActive": "Aktiv",
+  "@deviceBatterySaverActive": {
+    "context": "Settings:Device:Battery Saver Mode",
+    "description": "Status badge when Battery Saver Mode is active.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Battery Saver Mode"
+      ],
+      "remoteAdmin": [
+        "Device > Battery Saver Mode"
+      ]
+    }
+  },
+  "deviceBatterySaverPaused": "Pausiert",
+  "@deviceBatterySaverPaused": {
+    "context": "Settings:Device:Battery Saver Mode",
+    "description": "Status badge when Battery Saver Mode is paused on external power.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Battery Saver Mode"
+      ],
+      "remoteAdmin": [
+        "Device > Battery Saver Mode"
+      ]
+    }
+  },
+  "deviceBatterySaverActiveHelp": "Aktiv. Ausgewählte Sperren und Hintergrundfunktionen folgen dem Energiesparmodus.",
+  "@deviceBatterySaverActiveHelp": {
+    "context": "Settings:Device:Battery Saver Mode",
+    "description": "Explanation below Battery Saver status while active.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Battery Saver Mode"
+      ],
+      "remoteAdmin": [
+        "Device > Battery Saver Mode"
+      ]
+    }
+  },
+  "deviceBatterySaverPausedHelp": "Pausiert, solange das Gerät am Netzteil hängt und mindestens den minimalen Akkustand hat.",
+  "@deviceBatterySaverPausedHelp": {
+    "context": "Settings:Device:Battery Saver Mode",
+    "description": "Explanation below Battery Saver status while paused on external power.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Battery Saver Mode"
+      ],
+      "remoteAdmin": [
+        "Device > Battery Saver Mode"
+      ]
+    }
+  },
+  "deviceBatterySaverGuide": "Anleitung zum Energiesparmodus",
+  "@deviceBatterySaverGuide": {
+    "context": "Settings:Device:Battery Saver Mode",
+    "description": "Documentation link title on Battery Saver Mode.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Battery Saver Mode"
+      ],
+      "remoteAdmin": [
+        "Device > Battery Saver Mode"
+      ]
+    }
+  },
+  "deviceBatterySaverGuideHelp": "Nachlesen, wie sich die einzelnen Sperren und Hintergrundoptionen bei verschiedenen Android-Herstellern verhalten.",
+  "@deviceBatterySaverGuideHelp": {
+    "context": "Settings:Device:Battery Saver Mode",
+    "description": "Documentation link subtitle on Battery Saver Mode.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Battery Saver Mode"
+      ],
+      "remoteAdmin": [
+        "Device > Battery Saver Mode"
+      ]
+    }
+  },
+  "deviceLockReleasedByBatterySaver": "Aus: durch den Energiesparmodus freigegeben.",
+  "@deviceLockReleasedByBatterySaver": {
+    "context": "Settings:Device:Kiosk Satellite Service",
+    "description": "Shown on Kiosk Satellite Service status when Battery Saver Mode releases a lock.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Kiosk Satellite Service"
+      ],
+      "remoteAdmin": [
+        "Device > Kiosk Satellite Service"
       ]
     }
   },
@@ -37619,6 +38147,32 @@
       ]
     }
   },
+  "settingKioskAllowBatterySaverTitle": "Energiesparmodus",
+  "@settingKioskAllowBatterySaverTitle": {
+    "context": "Settings > Kiosk Mode > Allowed Actions",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Kiosk Mode > Allowed Actions > Battery Saver Mode"
+      ],
+      "remoteAdmin": [
+        "Kiosk Mode > Allowed Actions > Battery Saver Mode"
+      ]
+    }
+  },
+  "settingKioskAllowBatterySaverDescription": "Aktiviert oder deaktiviert den Energiesparmodus.",
+  "@settingKioskAllowBatterySaverDescription": {
+    "context": "Settings > Kiosk Mode > Allowed Actions",
+    "description": "Help below this setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Kiosk Mode > Allowed Actions > Battery Saver Mode"
+      ],
+      "remoteAdmin": [
+        "Kiosk Mode > Allowed Actions > Battery Saver Mode"
+      ]
+    }
+  },
   "settingKioskAllowThemeTitle": "Designauswahl",
   "@settingKioskAllowThemeTitle": {
     "context": "Settings > Kiosk Mode > Allowed Actions",
@@ -44092,6 +44646,16 @@
   "@compassHoldMode": {
     "context": "Device:Compass",
     "description": "Name of the Hold Mode switch in the Quick Controls view. Use the same term as the drawer menu's Turn On Hold Mode.",
+    "x-locations": {
+      "device": [
+        "Compass navigation > Menu"
+      ]
+    }
+  },
+  "compassBatterySaver": "Energiesparmodus",
+  "@compassBatterySaver": {
+    "context": "Device:Compass",
+    "description": "Name of the Battery Saver Mode switch in the Quick Controls view.",
     "x-locations": {
       "device": [
         "Compass navigation > Menu"

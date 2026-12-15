@@ -174,6 +174,8 @@ export const SUBPAGE_ICONS = {
   'TLS': svg('<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><path d="M12 14v3"/>'),
   'Remote Administration': svg('<rect x="3" y="4" width="18" height="12" rx="2"/>'
     + '<path d="M8 20h8m-4-4v4"/>'),
+  'Battery Saver Mode': svg('<rect x="6" y="4" width="12" height="18" rx="2"/>'
+    + '<path d="M10 2h4M12 10v6m-3-3h6"/>'),
   'Updates': svg('<path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v5h-5"/>'
     + '<path d="M12 7v5l3 2"/>'),
   'Shizuku': svg('<path d="M12 3 4 6v6c0 5 8 9 8 9s8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/>'),

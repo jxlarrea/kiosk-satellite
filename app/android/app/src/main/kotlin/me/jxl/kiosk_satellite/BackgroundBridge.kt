@@ -147,6 +147,16 @@ class BackgroundBridge(
                         context, reasons, call.argument<Boolean>("cpuAwake") ?: true)
                     result.success(null)
                 }
+                "setBatterySaverLocks" -> {
+                    BatterySaverLocks.apply(
+                        context,
+                        multicast = call.argument<Boolean>("multicastLock") ?: false,
+                        wifi = call.argument<Boolean>("wifiLock") ?: false,
+                        cpu = call.argument<Boolean>("cpuLock") ?: false,
+                        screenOn = call.argument<Boolean>("screenOn"),
+                    )
+                    result.success(null)
+                }
                 "serviceStatus" -> result.success(KioskSatelliteService.status(context))
                 // A real quit, not SystemNavigator.pop (which only finishes the
                 // Activity and leaves the foreground service holding the process

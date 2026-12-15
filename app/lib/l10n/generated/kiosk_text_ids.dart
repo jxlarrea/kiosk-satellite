@@ -95,6 +95,8 @@ const kioskTextMessageIds = <String, String>{
   "Turn hold mode on or off.": "settingKioskAllowHoldDescription",
   "Lockdown Mode": "settingKioskAllowLockdownTitle",
   "Lock the screen until the exit gesture or a remote unlock.": "settingKioskAllowLockdownDescription",
+  "Battery Saver Mode": "settingKioskAllowBatterySaverTitle",
+  "Turn Battery Saver Mode on or off.": "settingKioskAllowBatterySaverDescription",
   "Theme picker": "settingKioskAllowThemeTitle",
   "Switch between the light and dark themes.": "settingKioskAllowThemeDescription",
   "Apps": "settingKioskAllowAppsTitle",

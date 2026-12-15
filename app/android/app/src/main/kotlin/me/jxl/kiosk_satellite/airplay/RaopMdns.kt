@@ -13,7 +13,9 @@ import java.net.InetAddress
 import java.net.InetSocketAddress
 import java.net.MulticastSocket
 import java.net.NetworkInterface
+import me.jxl.kiosk_satellite.BatterySaverLocks
 import me.jxl.kiosk_satellite.BoundedWorker
+import me.jxl.kiosk_satellite.ManagedMulticastLock
 import me.jxl.kiosk_satellite.fleet.MdnsPackets
 import me.jxl.kiosk_satellite.fleet.MdnsPackets.DnsReader
 import me.jxl.kiosk_satellite.fleet.MdnsPackets.lengthPrefixed
@@ -53,7 +55,14 @@ internal class RaopMdns(
     @Volatile private var socket: MulticastSocket? = null
     @Volatile private var running = false
     @Volatile private var generation = 0L
-    private var multicastLock: WifiManager.MulticastLock? = null
+    private var multicastLock: ManagedMulticastLock? = null
+    private val idleListener: (Boolean) -> Unit = { idle ->
+        handler.post {
+            if (!running || socket == null) return@post
+            handler.removeCallbacks(announcer)
+            if (!idle) handler.post(announcer)
+        }
+    }
     private val receiver = BoundedWorker("airplay-mdns-rx", capacity = 1)
     private val joined = HashSet<String>()
     @Volatile private var name = ""
@@ -79,7 +88,7 @@ internal class RaopMdns(
 
     private val announcer = object : Runnable {
         override fun run() {
-            if (!running) return
+            if (!running || BatterySaverLocks.multicastIdle) return
             joinGroups()
             send(buildAnswer(TTL, HOST_TTL))
             handler.postDelayed(this, ANNOUNCE_INTERVAL_MS)
@@ -90,16 +99,12 @@ internal class RaopMdns(
         this.name = name
         this.port = port
         if (running) {
-            send(buildAnswer(TTL, HOST_TTL))
+            if (!BatterySaverLocks.multicastIdle) send(buildAnswer(TTL, HOST_TTL))
             return
         }
         running = true
-        runCatching {
-            multicastLock = (context.applicationContext
-                .getSystemService(Context.WIFI_SERVICE) as WifiManager)
-                .createMulticastLock("ks:airplay-mdns")
-                .also { it.setReferenceCounted(false); it.acquire() }
-        }
+        BatterySaverLocks.addMulticastIdleListener(idleListener)
+        multicastLock = ManagedMulticastLock(context, "ks:airplay-mdns").also { it.acquire() }
         val run = ++generation
         if (!io.execute {
             var canListen = true
@@ -124,11 +129,15 @@ internal class RaopMdns(
                 socket = s
                 joinGroups()
                 if (canListen) receiver.execute { receiveLoop(s, run) }
-                handler.post(announcer)
-                for (delay in listOf(1_000L, 3_000L)) {
-                    handler.postDelayed({
-                        if (running && generation == run) send(buildAnswer(TTL, HOST_TTL))
-                    }, delay)
+                if (!BatterySaverLocks.multicastIdle) {
+                    handler.post(announcer)
+                    for (delay in listOf(1_000L, 3_000L)) {
+                        handler.postDelayed({
+                            if (running && generation == run && !BatterySaverLocks.multicastIdle) {
+                                send(buildAnswer(TTL, HOST_TTL))
+                            }
+                        }, delay)
+                    }
                 }
             }
         }) {
@@ -140,6 +149,7 @@ internal class RaopMdns(
         if (!running) return
         send(buildAnswer(0, 0))
         running = false
+        BatterySaverLocks.removeMulticastIdleListener(idleListener)
         ++generation
         receiver.discardPending()
         handler.removeCallbacks(announcer)
@@ -150,7 +160,7 @@ internal class RaopMdns(
             val close = Runnable { runCatching { old.close() } }
             handler.postDelayed(close, 300)
         }
-        multicastLock?.let { runCatching { if (it.isHeld) it.release() } }
+        multicastLock?.release()
         multicastLock = null
     }
 

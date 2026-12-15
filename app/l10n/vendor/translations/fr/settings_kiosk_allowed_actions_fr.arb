@@ -20,6 +20,8 @@
   "settingKioskAllowHoldDescription": "Activer ou désactiver le mode maintien.",
   "settingKioskAllowLockdownTitle": "Mode verrouillage",
   "settingKioskAllowLockdownDescription": "Verrouiller l'écran jusqu'au geste de sortie ou à un déverrouillage à distance.",
+  "settingKioskAllowBatterySaverTitle": "Mode économie d'énergie",
+  "settingKioskAllowBatterySaverDescription": "Activer ou désactiver le mode économie d'énergie.",
   "settingKioskAllowThemeTitle": "Sélecteur de thème",
   "settingKioskAllowThemeDescription": "Basculer entre les thèmes clair et sombre.",
   "settingKioskAllowAppsTitle": "Applications",

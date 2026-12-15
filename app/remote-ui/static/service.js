@@ -68,16 +68,20 @@ export function renderServicePage(panel) {
       deviceText('What the service declares to Android for the features it holds up.'),
       types.length ? types.join(', ') : deviceText('none')));
     statusCard.appendChild(readOnlyRow(deviceText('CPU wake lock'),
-      st.cpuAwake === false
-        ? deviceText('Off: the setting below is off.')
-        : st.cpuLockHeld
-          ? deviceText('Held: the screen is off.')
-          : st.screenInteractive
-            ? deviceText('Released while the screen is on.')
-            : deviceText('Not held.'),
+      st.cpuLockSuppressed
+        ? deviceText('Off: released by Battery Saver Mode.')
+        : st.cpuAwake === false
+          ? deviceText('Off: the setting below is off.')
+          : st.cpuLockHeld
+            ? deviceText('Held: the screen is off.')
+            : st.screenInteractive
+              ? deviceText('Released while the screen is on.')
+              : deviceText('Not held.'),
       st.cpuLockHeld ? deviceText('Held') : deviceText('Released')));
     statusCard.appendChild(readOnlyRow(deviceText('Wi-Fi lock'),
-      deviceText('Keeps the radio out of power saving through screen-off.'),
+      st.wifiLockSuppressed
+        ? deviceText('Off: released by Battery Saver Mode.')
+        : deviceText('Keeps the radio out of power saving through screen-off.'),
       st.wifiLockHeld ? deviceText('Held') : deviceText('Released')));
     statusCard.appendChild(readOnlyRow(deviceText('Notification'),
       st.notificationsEnabled === false

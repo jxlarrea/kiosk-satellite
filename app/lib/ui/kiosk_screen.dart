@@ -4305,6 +4305,7 @@ class _CompassMenu extends StatelessWidget {
         k == defs.uiTheme.key ||
         k == defs.haKioskMode.key ||
         k == defs.haHoldMode.key ||
+        k == defs.batterySaverEnabled.key ||
         k == defs.lockdownEnabled.key ||
         k == defs.kioskEnabled.key ||
         k.startsWith('kiosk.allow_') ||

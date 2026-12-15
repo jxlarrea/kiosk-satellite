@@ -112,7 +112,7 @@ The service holds two system locks while the screen is off:
 1. A high-performance Wi-Fi lock to maintain network connectivity (see the Android 14 note below).
 2. A CPU wake lock while the display is dark, ensuring keepalive timers fire on schedule rather than waiting for OS interrupts.
 
-The CPU wake lock is managed by a single setting: **Keep the CPU awake while the screen is off** (enabled by default). You should only disable this option on devices running strictly on battery power.
+The CPU wake lock is managed by **Keep the CPU awake while the screen is off** (enabled by default). If your device runs on battery power, use [Battery Saver Mode](battery-saver.md) under **Settings > Device > Battery Saver Mode** to release multicast, Wi-Fi, CPU and audio locks and pause background features when idle.
 
 Navigating to **Settings > Device > Kiosk Satellite Service** displays live service diagnostics both on the device and in the remote admin. This page indicates whether the service is running, details its foreground exemption status, lists its active foreground service types, tracks both system locks, and displays which permissions are currently required:
 * **Unrestricted battery** (always required)

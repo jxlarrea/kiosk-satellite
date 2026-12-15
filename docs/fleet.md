@@ -167,6 +167,7 @@ Certain settings remain unique to each kiosk regardless of the profile configura
 | Shizuku | `shizuku.install_updates` |
 | Interface language | `ui.language` |
 | Remote admin & fleet | `remote.enabled`, `remote.port`, `remote.tls`, `remote.password`, `remote.fleet_discovery`, `remote.admin_url`, `fleet.*` |
+| Battery Saver Mode | `battery_saver.enabled`, `battery_saver.disable_when_plugged`, `battery_saver.plugged_min_level`, `battery_saver.multicast_lock`, `battery_saver.wifi_lock`, `battery_saver.cpu_lock`, `battery_saver.audio_lock`, `battery_saver.bluetooth_scan`, `battery_saver.location`, `battery_saver.webview`, `battery_saver.camera`, `battery_saver.esphome` |
 | Intercom encryption, hang up button, call buttons and camera on auto answer | `intercom.tls`, `intercom.hangup_key`, `intercom.hangup_key_ringing`, `intercom.call_buttons`, `intercom.auto_answer_camera` |
 | Alarms | `alarms.list`, `alarms.runtime` |
 | Shared timers | `voice.timers_share_with` |

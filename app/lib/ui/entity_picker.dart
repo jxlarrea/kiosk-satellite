@@ -395,6 +395,10 @@ PickSpec drawerItemSpec(BuildContext context, AppContainer container) {
       kioskAllowHold.localizedTitle(context),
       'mdi:pause-circle-outline',
     ),
+    'battery_saver': (
+      kioskAllowBatterySaver.localizedTitle(context),
+      'mdi:battery-plus-variant',
+    ),
     'apps': (strings.drawerApps, 'mdi:apps'),
     'clear_cache': (strings.drawerClearCache, 'mdi:broom'),
     'restart': (strings.drawerRestartDevice, 'mdi:restart'),

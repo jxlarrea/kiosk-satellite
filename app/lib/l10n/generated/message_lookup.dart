@@ -288,6 +288,8 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'drawerLockdown': (s) => s.drawerLockdown,
   'drawerHoldOff': (s) => s.drawerHoldOff,
   'drawerHoldOn': (s) => s.drawerHoldOn,
+  'drawerBatterySaverOff': (s) => s.drawerBatterySaverOff,
+  'drawerBatterySaverOn': (s) => s.drawerBatterySaverOn,
   'drawerApps': (s) => s.drawerApps,
   'drawerClearCache': (s) => s.drawerClearCache,
   'drawerRestartDevice': (s) => s.drawerRestartDevice,
@@ -1340,6 +1342,12 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'overviewSaverPostpone': (s) => s.overviewSaverPostpone,
   'overviewDnd': (s) => s.overviewDnd,
   'overviewDndOn': (s) => s.overviewDndOn,
+  'overviewBatterySaver': (s) => s.overviewBatterySaver,
+  'overviewBatterySaverOn': (s) => s.overviewBatterySaverOn,
+  'overviewBatterySaverEnable': (s) => s.overviewBatterySaverEnable,
+  'overviewBatterySaverWarnBoth': (s) => s.overviewBatterySaverWarnBoth,
+  'overviewBatterySaverWarnWifi': (s) => s.overviewBatterySaverWarnWifi,
+  'overviewBatterySaverWarnCpu': (s) => s.overviewBatterySaverWarnCpu,
   'overviewSnapshot': (s) => s.overviewSnapshot,
   'overviewCheckUpdates': (s) => s.overviewCheckUpdates,
   'overviewRestartApp': (s) => s.overviewRestartApp,
@@ -1841,6 +1849,57 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'deviceAnalyticsIntro': (s) => s.deviceAnalyticsIntro,
   'deviceAnalyticsLearn': (s) => s.deviceAnalyticsLearn,
   'deviceAnalyticsLearnHelp': (s) => s.deviceAnalyticsLearnHelp,
+  'settingBatterySaverEnabledTitle': (s) => s.settingBatterySaverEnabledTitle,
+  'settingBatterySaverEnabledDescription': (s) =>
+      s.settingBatterySaverEnabledDescription,
+  'settingBatterySaverDisableWhenPluggedTitle': (s) =>
+      s.settingBatterySaverDisableWhenPluggedTitle,
+  'settingBatterySaverDisableWhenPluggedDescription': (s) =>
+      s.settingBatterySaverDisableWhenPluggedDescription,
+  'settingBatterySaverPluggedMinLevelTitle': (s) =>
+      s.settingBatterySaverPluggedMinLevelTitle,
+  'settingBatterySaverPluggedMinLevelDescription': (s) =>
+      s.settingBatterySaverPluggedMinLevelDescription,
+  'settingBatterySaverMulticastLockTitle': (s) =>
+      s.settingBatterySaverMulticastLockTitle,
+  'settingBatterySaverMulticastLockDescription': (s) =>
+      s.settingBatterySaverMulticastLockDescription,
+  'settingBatterySaverWifiLockTitle': (s) => s.settingBatterySaverWifiLockTitle,
+  'settingBatterySaverWifiLockDescription': (s) =>
+      s.settingBatterySaverWifiLockDescription,
+  'settingBatterySaverCpuLockTitle': (s) => s.settingBatterySaverCpuLockTitle,
+  'settingBatterySaverCpuLockDescription': (s) =>
+      s.settingBatterySaverCpuLockDescription,
+  'settingBatterySaverAudioLockTitle': (s) =>
+      s.settingBatterySaverAudioLockTitle,
+  'settingBatterySaverAudioLockDescription': (s) =>
+      s.settingBatterySaverAudioLockDescription,
+  'settingBatterySaverBluetoothScanTitle': (s) =>
+      s.settingBatterySaverBluetoothScanTitle,
+  'settingBatterySaverBluetoothScanDescription': (s) =>
+      s.settingBatterySaverBluetoothScanDescription,
+  'settingBatterySaverLocationTitle': (s) => s.settingBatterySaverLocationTitle,
+  'settingBatterySaverLocationDescription': (s) =>
+      s.settingBatterySaverLocationDescription,
+  'settingBatterySaverWebviewTitle': (s) => s.settingBatterySaverWebviewTitle,
+  'settingBatterySaverWebviewDescription': (s) =>
+      s.settingBatterySaverWebviewDescription,
+  'settingBatterySaverCameraTitle': (s) => s.settingBatterySaverCameraTitle,
+  'settingBatterySaverCameraDescription': (s) =>
+      s.settingBatterySaverCameraDescription,
+  'settingBatterySaverEsphomeTitle': (s) => s.settingBatterySaverEsphomeTitle,
+  'settingBatterySaverEsphomeDescription': (s) =>
+      s.settingBatterySaverEsphomeDescription,
+  'deviceBatterySaverPage': (s) => s.deviceBatterySaverPage,
+  'deviceBatterySaverHint': (s) => s.deviceBatterySaverHint,
+  'deviceBatterySaverStatus': (s) => s.deviceBatterySaverStatus,
+  'deviceBatterySaverActive': (s) => s.deviceBatterySaverActive,
+  'deviceBatterySaverPaused': (s) => s.deviceBatterySaverPaused,
+  'deviceBatterySaverActiveHelp': (s) => s.deviceBatterySaverActiveHelp,
+  'deviceBatterySaverPausedHelp': (s) => s.deviceBatterySaverPausedHelp,
+  'deviceBatterySaverGuide': (s) => s.deviceBatterySaverGuide,
+  'deviceBatterySaverGuideHelp': (s) => s.deviceBatterySaverGuideHelp,
+  'deviceLockReleasedByBatterySaver': (s) => s.deviceLockReleasedByBatterySaver,
   'deviceExportConfig': (s) => s.deviceExportConfig,
   'deviceExportConfigDashboardsHelp': (s) => s.deviceExportConfigDashboardsHelp,
   'deviceExportConfigDashboardsRemoteHelp': (s) =>
@@ -2893,6 +2952,10 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'settingKioskAllowLockdownTitle': (s) => s.settingKioskAllowLockdownTitle,
   'settingKioskAllowLockdownDescription': (s) =>
       s.settingKioskAllowLockdownDescription,
+  'settingKioskAllowBatterySaverTitle': (s) =>
+      s.settingKioskAllowBatterySaverTitle,
+  'settingKioskAllowBatterySaverDescription': (s) =>
+      s.settingKioskAllowBatterySaverDescription,
   'settingKioskAllowThemeTitle': (s) => s.settingKioskAllowThemeTitle,
   'settingKioskAllowThemeDescription': (s) =>
       s.settingKioskAllowThemeDescription,
@@ -3534,6 +3597,7 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'compassStateOn': (s) => s.compassStateOn,
   'compassStateOff': (s) => s.compassStateOff,
   'compassHoldMode': (s) => s.compassHoldMode,
+  'compassBatterySaver': (s) => s.compassBatterySaver,
   'settingsMenuGroundControl': (s) => s.settingsMenuGroundControl,
   'settingsMenuGroundControlFeatures': (s) =>
       s.settingsMenuGroundControlFeatures,

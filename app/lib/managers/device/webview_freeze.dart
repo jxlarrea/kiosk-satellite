@@ -47,6 +47,22 @@ class WebViewFreeze {
     }
   }
 
+  /// Suspend or resume Chromium's task queues and timers for Battery Saver Mode.
+  static Future<int> setPaused({
+    required bool paused,
+    required String urlPrefix,
+  }) async {
+    try {
+      return await _channel.invokeMethod<int>('setPaused', {
+            'paused': paused,
+            'urlPrefix': urlPrefix,
+          }) ??
+          0;
+    } catch (_) {
+      return 0;
+    }
+  }
+
   /// Suppress or restore the dashboard's native scrollbars — the carousel
   /// hides them around a drag, where drift and the parked preview's widened
   /// content extent awaken bars over an animation that is not a scroll.

@@ -20,6 +20,8 @@
   "settingKioskAllowHoldDescription": "Включить или выключить режим удержания.",
   "settingKioskAllowLockdownTitle": "Режим блокировки",
   "settingKioskAllowLockdownDescription": "Заблокировать экран до жеста выхода или удалённой разблокировки.",
+  "settingKioskAllowBatterySaverTitle": "Режим энергосбережения",
+  "settingKioskAllowBatterySaverDescription": "Включить или выключить режим энергосбережения.",
   "settingKioskAllowThemeTitle": "Выбор темы",
   "settingKioskAllowThemeDescription": "Переключать светлую и тёмную темы.",
   "settingKioskAllowAppsTitle": "Приложения",

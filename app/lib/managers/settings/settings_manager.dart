@@ -9,6 +9,7 @@ import '../../core/events.dart';
 import '../../core/headless.dart';
 import '../../core/tls_identity.dart';
 import '../../core/manager.dart';
+import '../battery_saver/battery_saver_state.dart';
 import '../device_camera/camera_resolutions.dart';
 import '../kiosk/drawer_items.dart';
 import '../wake_word/pryon/pryon_catalog.dart';
@@ -104,6 +105,9 @@ class SettingsManager extends Manager {
       if (launcherDisplayMissing) current,
     ];
   }
+
+  /// Latest Battery Saver Mode snapshot, updated by BatterySaverManager.
+  BatterySaverState batterySaverState = BatterySaverState.inactive;
 
   /// Each realtime provider's models and voices: fetched from it when the
   /// kiosk talks to it directly, else the ones built in (VoiceManager).

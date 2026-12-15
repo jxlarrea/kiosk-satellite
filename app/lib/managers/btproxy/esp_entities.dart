@@ -1647,7 +1647,8 @@ class EspEntitySurface {
   bool get _timersNative => _voiceNative && _settings.get(defs.timersEnabled);
 
   List<Map<String, Object?>> buildServices() => [
-    ..._services,
+    for (final s in _services)
+      if (!Headless.active || s['name'] != 'set_battery_saver') s,
     if (_voiceNative) ..._voiceServices,
     if (_timersNative) ..._timerServices,
   ];
@@ -1910,6 +1911,13 @@ class EspEntitySurface {
         {'name': 'brightness', 'type': 'float'},
       ],
     },
+    {
+      'name': 'set_battery_saver',
+      'supportsResponse': true,
+      'args': [
+        {'name': 'enabled', 'type': 'bool'},
+      ],
+    },
   ];
 
   /// An action call from Home Assistant landed (via the native hub). The
@@ -2039,6 +2047,22 @@ class EspEntitySurface {
           'level': brightness / 100.0,
         });
         if (!result.ok) throw StateError(result.error ?? 'brightness not set');
+        return const {};
+      case 'set_battery_saver':
+        if (Headless.active) {
+          throw StateError(
+            'Battery Saver Mode is not available on headless devices',
+          );
+        }
+        final enabled = args['enabled'];
+        if (enabled is! bool) {
+          throw StateError('enabled must be true or false');
+        }
+        await _settings.set(
+          defs.batterySaverEnabled,
+          enabled,
+          source: 'esphome',
+        );
         return const {};
       case 'notification':
         final result = await commands.execute('showNotification', {

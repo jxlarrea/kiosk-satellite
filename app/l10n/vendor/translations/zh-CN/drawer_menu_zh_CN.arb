@@ -15,6 +15,8 @@
   "drawerLockdown": "锁定模式",
   "drawerHoldOff": "关闭页面保持模式",
   "drawerHoldOn": "开启页面保持模式",
+  "drawerBatterySaverOff": "关闭省电模式",
+  "drawerBatterySaverOn": "开启省电模式",
   "drawerApps": "应用",
   "drawerClearCache": "清除网页缓存",
   "drawerRestartDevice": "重启设备",

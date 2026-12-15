@@ -363,6 +363,7 @@ const Map<String, String> subpageHints = {
   'Kiosk Satellite Service':
       'Status, what keeps it running, required permissions',
   'Remote Administration': 'Manage this kiosk from a browser on your network',
+  'Battery Saver Mode': 'Release locks and pause background work to save battery',
   'TLS': 'Connection encryption and certificates',
   'Updates': 'Where the app looks for new releases',
   'Shizuku': 'Connection, Android permissions and setup',
@@ -1459,6 +1460,18 @@ const kioskAllowLockdown = SettingDef<bool>(
   defaultValue: true,
   title: 'Lockdown Mode',
   description: 'Lock the screen until the exit gesture or a remote unlock.',
+  category: 'Kiosk',
+  section: 'Allowed Actions',
+  subpage: 'Allowed Actions',
+  dependsOn: 'kiosk.allow_drawer',
+);
+
+const kioskAllowBatterySaver = SettingDef<bool>(
+  key: 'kiosk.allow_battery_saver',
+  type: SettingType.boolean,
+  defaultValue: true,
+  title: 'Battery Saver Mode',
+  description: 'Turn Battery Saver Mode on or off.',
   category: 'Kiosk',
   section: 'Allowed Actions',
   subpage: 'Allowed Actions',
@@ -13777,6 +13790,207 @@ const remoteAdminUrl = SettingDef<String>(
   perDevice: true,
 );
 
+// ── Battery Saver Mode (issue #1941) ───────────────────────────────────
+// Optional power-saving controls for battery-powered kiosks and remotes. All
+// settings stay perDevice so Fleet sync never applies battery trade-offs to
+// wall-mounted kiosks or clears them from a handheld.
+
+const batterySaverEnabled = SettingDef<bool>(
+  key: 'battery_saver.enabled',
+  type: SettingType.boolean,
+  defaultValue: false,
+  title: 'Enable Battery Saver Mode',
+  description: 'Apply the battery saving options selected below.',
+  category: 'Device',
+  section: 'Battery Saver Mode',
+  subpage: 'Battery Saver Mode',
+  perDevice: true,
+);
+
+const batterySaverMenu = SettingDef<bool>(
+  key: 'battery_saver.menu',
+  type: SettingType.boolean,
+  defaultValue: false,
+  title: 'Show in the kiosk menu',
+  description: 'Choose the items the drawer menu shows and their order.',
+  category: 'Device',
+  section: 'Battery Saver Mode',
+  subpage: 'Battery Saver Mode',
+  linksTo: 'ui.drawer_items',
+);
+
+const batterySaverDisableWhenPlugged = SettingDef<bool>(
+  key: 'battery_saver.disable_when_plugged',
+  type: SettingType.boolean,
+  defaultValue: false,
+  title: 'Disable when plugged in',
+  description:
+      'Turn off Battery Saver Mode while connected to external power at or '
+      'above the battery level below.',
+  category: 'Device',
+  section: 'Battery Saver Mode',
+  subpage: 'Battery Saver Mode',
+  dependsOn: 'battery_saver.enabled',
+  perDevice: true,
+);
+
+const batterySaverPluggedMinLevel = SettingDef<num>(
+  key: 'battery_saver.plugged_min_level',
+  type: SettingType.number,
+  defaultValue: 80,
+  min: 0,
+  max: 100,
+  step: 5,
+  unit: '%',
+  title: 'Minimum battery level',
+  description:
+      'Battery percentage required while plugged in before Battery Saver Mode '
+      'turns off.',
+  category: 'Device',
+  section: 'Battery Saver Mode',
+  subpage: 'Battery Saver Mode',
+  dependsOn: 'battery_saver.disable_when_plugged',
+  perDevice: true,
+);
+
+const batterySaverMulticastLock = SettingDef<bool>(
+  key: 'battery_saver.multicast_lock',
+  type: SettingType.boolean,
+  defaultValue: true,
+  title: 'Multicast lock',
+  description:
+      'Release Wi-Fi multicast locks and pause mDNS broadcasts while the '
+      'screen is off. Stops fleet advertising, .local address resolution and '
+      'automatic discovery for ESPHome, AirPlay, Sendspin and ONVIF on most '
+      'Android devices.',
+  category: 'Device',
+  section: 'Settings',
+  subpage: 'Battery Saver Mode',
+  perDevice: true,
+);
+
+const batterySaverWifiLock = SettingDef<bool>(
+  key: 'battery_saver.wifi_lock',
+  type: SettingType.boolean,
+  defaultValue: true,
+  title: 'Wi-Fi lock',
+  description:
+      'Release the high-performance Wi-Fi lock. Depending on the '
+      'manufacturer, Wi-Fi may enter power saving or lose connection while '
+      'the screen is off, interrupting Home Assistant, ESPHome and Remote '
+      'Administration.',
+  category: 'Device',
+  section: 'Settings',
+  subpage: 'Battery Saver Mode',
+  perDevice: true,
+);
+
+const batterySaverCpuLock = SettingDef<bool>(
+  key: 'battery_saver.cpu_lock',
+  type: SettingType.boolean,
+  defaultValue: true,
+  title: 'CPU wake lock',
+  description:
+      'Release the partial CPU wake lock while the screen is off so the '
+      'processor can enter deep sleep. Keepalive timers pause during sleep '
+      'on many devices, which can drop the ESPHome or Home Assistant '
+      'connection until wake.',
+  category: 'Device',
+  section: 'Settings',
+  subpage: 'Battery Saver Mode',
+  perDevice: true,
+);
+
+const batterySaverAudioLock = SettingDef<bool>(
+  key: 'battery_saver.audio_lock',
+  type: SettingType.boolean,
+  defaultValue: true,
+  title: 'Audio lock',
+  description:
+      'Close the microphone while the screen is off or another app is in '
+      'front, releasing the Android AudioIn wake lock. Stops background '
+      'microphone listening for Voice Satellite, clap gestures and adaptive '
+      'volume.',
+  category: 'Device',
+  section: 'Settings',
+  subpage: 'Battery Saver Mode',
+  perDevice: true,
+);
+
+const batterySaverBluetoothScan = SettingDef<bool>(
+  key: 'battery_saver.bluetooth_scan',
+  type: SettingType.boolean,
+  defaultValue: true,
+  title: 'Bluetooth scanning',
+  description:
+      'Pause Bluetooth proxy scanning while the screen is off. Nearby '
+      'Bluetooth devices stop updating through this kiosk until the screen '
+      'turns on.',
+  category: 'Device',
+  section: 'Settings',
+  subpage: 'Battery Saver Mode',
+  perDevice: true,
+);
+
+const batterySaverLocation = SettingDef<bool>(
+  key: 'battery_saver.location',
+  type: SettingType.boolean,
+  defaultValue: true,
+  title: 'GPS location',
+  description:
+      'Pause GPS location updates while the screen is off. Home Assistant '
+      'keeps the last reported coordinates until the screen wakes.',
+  category: 'Device',
+  section: 'Settings',
+  subpage: 'Battery Saver Mode',
+  perDevice: true,
+);
+
+const batterySaverWebview = SettingDef<bool>(
+  key: 'battery_saver.webview',
+  type: SettingType.boolean,
+  defaultValue: true,
+  title: 'Dashboard WebView',
+  description:
+      'Pause dashboard rendering and JavaScript timers while the screen is '
+      'off. Web dashboards and the Voice Satellite integration pause until '
+      'the screen wakes.',
+  category: 'Device',
+  section: 'Settings',
+  subpage: 'Battery Saver Mode',
+  perDevice: true,
+);
+
+const batterySaverCamera = SettingDef<bool>(
+  key: 'battery_saver.camera',
+  type: SettingType.boolean,
+  defaultValue: false,
+  title: 'Camera detection',
+  description:
+      'Pause camera capture while the screen is off. Motion detection, face '
+      'detection and hand gestures stop in the dark and cannot wake the '
+      'screen.',
+  category: 'Device',
+  section: 'Settings',
+  subpage: 'Battery Saver Mode',
+  perDevice: true,
+);
+
+const batterySaverEsphome = SettingDef<bool>(
+  key: 'battery_saver.esphome',
+  type: SettingType.boolean,
+  defaultValue: false,
+  title: 'ESPHome connection',
+  description:
+      'Stop the ESPHome server while the screen is off so Home Assistant '
+      'pings cannot wake the radio. There is no ESPHome connection to Home '
+      'Assistant until the screen wakes.',
+  category: 'Device',
+  section: 'Settings',
+  subpage: 'Battery Saver Mode',
+  perDevice: true,
+);
+
 // ── Updates ────────────────────────────────────────────────────────────
 // Where releases come from. GitHub is the default and the only source
 // until now; a custom repository is a folder on the user's own web server
@@ -16963,6 +17177,7 @@ const List<SettingDef<Object>> allSettings = [
   kioskAllowScreensaver,
   kioskAllowHold,
   kioskAllowLockdown,
+  kioskAllowBatterySaver,
   kioskAllowTheme,
   kioskAllowApps,
   kioskAllowedApps,
@@ -17709,6 +17924,19 @@ const List<SettingDef<Object>> allSettings = [
   remotePassword,
   remoteFleetDiscovery,
   remoteAdminUrl,
+  batterySaverEnabled,
+  batterySaverMenu,
+  batterySaverDisableWhenPlugged,
+  batterySaverPluggedMinLevel,
+  batterySaverMulticastLock,
+  batterySaverWifiLock,
+  batterySaverCpuLock,
+  batterySaverAudioLock,
+  batterySaverBluetoothScan,
+  batterySaverLocation,
+  batterySaverWebview,
+  batterySaverCamera,
+  batterySaverEsphome,
   updateSource,
   updateSourceUrl,
   androidUpdatePolicy,

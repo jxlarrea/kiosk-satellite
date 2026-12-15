@@ -6,6 +6,8 @@ library;
 
 import 'dart:typed_data';
 
+import '../managers/battery_saver/battery_saver_state.dart';
+
 sealed class AppEvent {
   const AppEvent();
 
@@ -293,6 +295,20 @@ class LocationChanged extends AppEvent {
 class PowerChanged extends AppEvent {
   const PowerChanged({required this.charging});
   final bool charging;
+}
+
+/// External power or battery charge percentage changed. Emitted on startup
+/// and whenever Android broadcasts a battery update that moves either value.
+class BatteryStateUpdated extends AppEvent {
+  const BatteryStateUpdated({required this.charging, required this.level});
+  final bool charging;
+  final int? level;
+}
+
+/// Battery Saver Mode's effective state changed.
+class BatterySaverChanged extends AppEvent {
+  const BatterySaverChanged(this.state);
+  final BatterySaverState state;
 }
 
 // ── Network ────────────────────────────────────────────────────────────

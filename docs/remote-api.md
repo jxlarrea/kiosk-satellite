@@ -179,7 +179,9 @@ result says whether anything stepped),
 focusedCameraId}`), `cameraGetConfig`, `restartApp`, `rebootDevice`
 (restart the whole device; only as device owner or through a granted
 Shizuku connection, which `getDeviceRebootSupport` reports as
-`{supported, route, reason}`), `tts {text}`,
+`{supported, route, reason}`), `getBatterySaverStatus` (`{enabled, active,
+disableWhenPlugged, minPluggedLevel, pausedWhilePlugged, charging,
+batteryLevel, screenOn, onScreen, suppressed}` for [Battery Saver Mode](battery-saver.md)), `tts {text}`,
 `launchApp {package, display}` (open another Android app over the kiosk;
 the optional `display` is a `key` from `displays`, the name of the display,
 and without it the app opens on the display picked for it under

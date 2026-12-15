@@ -199,6 +199,75 @@ function renderUploadInstall(panel) {
   }).catch(() => {});
 }
 
+/* ---- Battery Saver Mode ---- */
+export const BATTERY_SAVER_DOCS_URL =
+  'https://kiosksatellite.com/docs/battery-saver/';
+
+let stopBatterySaverWatch = null;
+
+export function renderBatterySaverPage(panel) {
+  stopBatterySaverWatch?.();
+  stopBatterySaverWatch = null;
+  if (!panel) return;
+
+  const masterRow = panel.querySelector('[data-key="battery_saver.enabled"]');
+  const topCard = masterRow?.closest('.card');
+  const statusCard = document.createElement('div');
+  statusCard.className = 'card';
+  statusCard.style.display = 'none';
+  if (topCard) topCard.after(statusCard);
+
+  const docsCard = document.createElement('div');
+  docsCard.className = 'card';
+  const docs = readOnlyRow(
+    deviceText('Battery Saver Mode guide'),
+    deviceText('Read how each lock and background option behaves across Android manufacturers.'),
+    '',
+  );
+  docs.querySelector('span').remove();
+  docs.dataset.searchId = 'x:battery_saver_docs';
+  const link = document.createElement('a');
+  link.className = 'btn-ghost';
+  link.textContent = deviceText('Open guide');
+  link.href = BATTERY_SAVER_DOCS_URL;
+  link.target = '_blank';
+  link.rel = 'noreferrer';
+  docs.appendChild(link);
+  docsCard.appendChild(docs);
+  panel.appendChild(docsCard);
+
+  const paintStatus = (st) => {
+    if (!st || !st.enabled) {
+      statusCard.style.display = 'none';
+      statusCard.replaceChildren();
+      return;
+    }
+    statusCard.style.display = '';
+    const paused = st.pausedWhilePlugged === true;
+    const levelSuffix = st.batteryLevel != null ? ` (${st.batteryLevel}%)` : '';
+    const row = readOnlyRow(
+      `${deviceText('Battery Saver status')}${levelSuffix}`,
+      paused
+        ? deviceText('Paused while plugged in at or above the minimum battery level.')
+        : deviceText('Active. Selected locks and background features follow Battery Saver Mode.'),
+      paused ? deviceText('Paused') : deviceText('Active'),
+    );
+    statusCard.replaceChildren(row);
+  };
+
+  const refresh = async () => {
+    try {
+      const r = await cmd('getBatterySaverStatus');
+      paintStatus(r?.ok ? r.data : null);
+    } catch (_) {
+      paintStatus(null);
+    }
+  };
+
+  stopBatterySaverWatch = watchUpdates(['batterySaver', 'settings'], refresh, { owner: panel });
+  refresh();
+}
+
 /* ---- Device Info ---- */
 // What this device is and what it is doing, read fresh each time the tab is
 // opened. Everything here comes from the device itself; nothing is inferred

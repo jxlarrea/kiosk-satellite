@@ -20,6 +20,8 @@
   "settingKioskAllowHoldDescription": "Bật hoặc tắt chế độ giữ.",
   "settingKioskAllowLockdownTitle": "Chế độ khóa chặt",
   "settingKioskAllowLockdownDescription": "Khóa màn hình cho đến khi dùng cử chỉ thoát hoặc mở khóa từ xa.",
+  "settingKioskAllowBatterySaverTitle": "Chế độ tiết kiệm pin",
+  "settingKioskAllowBatterySaverDescription": "Bật hoặc tắt chế độ tiết kiệm pin.",
   "settingKioskAllowThemeTitle": "Bộ chọn giao diện",
   "settingKioskAllowThemeDescription": "Chuyển đổi giữa giao diện sáng và tối.",
   "settingKioskAllowAppsTitle": "Ứng dụng",

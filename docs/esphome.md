@@ -402,6 +402,18 @@ data:
 
 The action saves the level without enabling **Screensaver brightness**. When that switch is on, the level applies to content screensavers and updates one already showing. Dim and Black keep their own brightness behavior and schedule entries with their own brightness keep that override. Default brightness stays unchanged.
 
+## Set Battery Saver Mode
+
+`esphome.<node name>_set_battery_saver` turns **Enable Battery Saver Mode** on or off from a Home Assistant automation or script. Enable **Expose kiosk entities** under **Settings > ESPHome** to make the action available.
+
+```yaml
+action: esphome.kitchen_tablet_set_battery_saver
+data:
+  enabled: true
+```
+
+Replace `kitchen_tablet` with your kiosk's node name, using underscores in place of hyphens. `enabled` is a required boolean (`true` or `false`). If **ESPHome connection**, **Wi-Fi lock** or **CPU wake lock** is enabled in [Battery Saver Mode](battery-saver.md), the ESPHome connection can drop once the screen turns off, so Home Assistant cannot send `enabled: false` until the screen wakes or external power pauses Battery Saver Mode.
+
 ## Media player actions
 
 Three actions work with the player the kiosk follows from an automation. Two do what the Media Player page's Player source and Player rows do by hand and the third moves that player's music to another speaker. All three come with **Expose kiosk entities**, under the same device as the notification action.

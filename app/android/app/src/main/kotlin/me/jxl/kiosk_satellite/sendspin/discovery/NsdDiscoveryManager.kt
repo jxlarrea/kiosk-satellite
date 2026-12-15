@@ -3,7 +3,7 @@ package me.jxl.kiosk_satellite.sendspin.discovery
 import android.content.Context
 import android.net.nsd.NsdManager
 import android.net.nsd.NsdServiceInfo
-import android.net.wifi.WifiManager
+import me.jxl.kiosk_satellite.ManagedMulticastLock
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
@@ -60,7 +60,7 @@ class NsdDiscoveryManager(
 
     private var nsdManager: NsdManager? = null
     private var discoveryListener: NsdManager.DiscoveryListener? = null
-    private var multicastLock: WifiManager.MulticastLock? = null
+    private var multicastLock: ManagedMulticastLock? = null
 
     // Shared executor for API 34+ ServiceInfoCallback dispatch. One executor
     // per manager instead of one per resolve; lazy so browse sessions that
@@ -420,10 +420,7 @@ class NsdDiscoveryManager(
     private fun acquireMulticastLock() {
         synchronized(multicastLockGuard) {
             if (multicastLock == null) {
-                val wifiManager = context.applicationContext
-                    .getSystemService(Context.WIFI_SERVICE) as WifiManager
-                multicastLock = wifiManager.createMulticastLock("KioskSatellite_NSD").apply {
-                    setReferenceCounted(true)
+                multicastLock = ManagedMulticastLock(context, "KioskSatellite_NSD").apply {
                     acquire()
                 }
                 Log.d(TAG, "Multicast lock acquired")
@@ -435,15 +432,8 @@ class NsdDiscoveryManager(
         synchronized(multicastLockGuard) {
             val lock = multicastLock ?: return
             multicastLock = null
-            try {
-                if (lock.isHeld) {
-                    lock.release()
-                    Log.d(TAG, "Multicast lock released")
-                }
-            } catch (e: RuntimeException) {
-                // Already released underneath us; nothing is held either way.
-                Log.w(TAG, "Multicast lock release skipped: ${e.message}")
-            }
+            lock.release()
+            Log.d(TAG, "Multicast lock released")
         }
     }
 

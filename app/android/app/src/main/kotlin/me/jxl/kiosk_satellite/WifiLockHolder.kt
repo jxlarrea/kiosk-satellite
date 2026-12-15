@@ -36,37 +36,63 @@ import android.net.wifi.WifiManager
  * showed the radio napping at minute 12 without it and staying up with it.
  */
 object WifiLockHolder {
+    private var appContext: Context? = null
     private var lock: WifiManager.WifiLock? = null
     private var refs = 0
+    private var suppressed = false
 
     /** Whether the radio is currently being held, for the status page. */
     val isHeld: Boolean
         get() = synchronized(this) { lock?.isHeld == true }
 
+    /** Whether Battery Saver Mode is holding the Wi-Fi lock off. */
+    val isSuppressed: Boolean
+        get() = synchronized(this) { suppressed }
+
     @Synchronized
     fun acquire(context: Context) {
+        val app = context.applicationContext ?: context
+        appContext = app
+        BatterySaverLocks.ensureInitialized(app)
+        suppressed = BatterySaverLocks.wifiLockSuppressed
         refs++
-        if (lock != null) return
-        try {
-            @Suppress("DEPRECATION")
-            lock = (context.applicationContext
-                .getSystemService(Context.WIFI_SERVICE) as WifiManager)
-                .createWifiLock(
-                    WifiManager.WIFI_MODE_FULL_HIGH_PERF, "ks:screen-off-wifi")
-                .also {
-                    it.setReferenceCounted(false)
-                    it.acquire()
-                }
-        } catch (_: Exception) {
-            // No Wi-Fi service (ethernet-only hardware): nothing to hold.
-        }
+        syncLocked()
     }
 
     @Synchronized
     fun release() {
         if (refs > 0) refs--
-        if (refs > 0) return
-        lock?.let { if (it.isHeld) it.release() }
-        lock = null
+        syncLocked()
+    }
+
+    @Synchronized
+    fun setSuppressed(context: Context, value: Boolean) {
+        appContext = context.applicationContext ?: context
+        suppressed = value
+        syncLocked()
+    }
+
+    @Synchronized
+    private fun syncLocked() {
+        val shouldHold = refs > 0 && !suppressed
+        if (shouldHold) {
+            if (lock != null) return
+            val ctx = appContext ?: return
+            try {
+                @Suppress("DEPRECATION")
+                lock = (ctx.getSystemService(Context.WIFI_SERVICE) as WifiManager)
+                    .createWifiLock(
+                        WifiManager.WIFI_MODE_FULL_HIGH_PERF, "ks:screen-off-wifi")
+                    .also {
+                        it.setReferenceCounted(false)
+                        it.acquire()
+                    }
+            } catch (_: Exception) {
+                // No Wi-Fi service (ethernet-only hardware): nothing to hold.
+            }
+        } else {
+            lock?.let { runCatching { if (it.isHeld) it.release() } }
+            lock = null
+        }
     }
 }

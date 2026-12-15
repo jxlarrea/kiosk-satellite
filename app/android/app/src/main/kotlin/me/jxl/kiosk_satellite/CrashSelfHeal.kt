@@ -246,6 +246,11 @@ class CrashHeartbeatReceiver : BroadcastReceiver() {
         val prefs = context.getSharedPreferences(
             "FlutterSharedPreferences", Context.MODE_PRIVATE)
         if (!prefs.getBoolean("flutter.ks.crash.was_foreground", false)) return
+        val pm = context.getSystemService(Context.POWER_SERVICE) as? android.os.PowerManager
+        if (pm?.isInteractive == false && BatterySaverLocks.isCpuSuppressed(context)) {
+            CrashSelfHeal.maybeRelaunch(context)
+            return
+        }
         CrashSelfHeal.scheduleHeartbeat(context)
         CrashSelfHeal.maybeRelaunch(context)
     }

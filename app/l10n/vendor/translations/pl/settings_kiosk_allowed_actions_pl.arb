@@ -20,6 +20,8 @@
   "settingKioskAllowHoldDescription": "Włącz lub wyłącz tryb wstrzymania.",
   "settingKioskAllowLockdownTitle": "Tryb blokady",
   "settingKioskAllowLockdownDescription": "Zablokuj ekran do czasu wykonania gestu wyjścia lub zdalnego odblokowania.",
+  "settingKioskAllowBatterySaverTitle": "Tryb oszczędzania baterii",
+  "settingKioskAllowBatterySaverDescription": "Włącz lub wyłącz tryb oszczędzania baterii.",
   "settingKioskAllowThemeTitle": "Wybór motywu",
   "settingKioskAllowThemeDescription": "Przełączaj między jasnym a ciemnym motywem.",
   "settingKioskAllowAppsTitle": "Aplikacje",

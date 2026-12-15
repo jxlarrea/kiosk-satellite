@@ -20,6 +20,8 @@
   "settingKioskAllowHoldDescription": "Aktiviert oder deaktiviert den Pausenmodus.",
   "settingKioskAllowLockdownTitle": "Sperrmodus",
   "settingKioskAllowLockdownDescription": "Sperrt den Bildschirm, bis die Exit-Geste verwendet oder er remote entsperrt wird.",
+  "settingKioskAllowBatterySaverTitle": "Energiesparmodus",
+  "settingKioskAllowBatterySaverDescription": "Aktiviert oder deaktiviert den Energiesparmodus.",
   "settingKioskAllowThemeTitle": "Designauswahl",
   "settingKioskAllowThemeDescription": "Wechselt zwischen hellem und dunklem Design.",
   "settingKioskAllowAppsTitle": "Apps",

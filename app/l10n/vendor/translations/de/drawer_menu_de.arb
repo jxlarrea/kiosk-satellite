@@ -15,6 +15,8 @@
   "drawerLockdown": "Sperrmodus",
   "drawerHoldOff": "Pausenmodus deaktivieren",
   "drawerHoldOn": "Pausenmodus aktivieren",
+  "drawerBatterySaverOff": "Energiesparmodus deaktivieren",
+  "drawerBatterySaverOn": "Energiesparmodus aktivieren",
   "drawerApps": "Apps",
   "drawerClearCache": "Web-Cache löschen",
   "drawerRestartDevice": "Gerät neu starten",

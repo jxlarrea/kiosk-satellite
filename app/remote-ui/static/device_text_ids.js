@@ -425,5 +425,16 @@ export const deviceTextMessageIds = {
   "Music Library": "deviceToastMusicLibrary",
   "Intercom": "deviceToastIntercom",
   "App Launcher": "deviceToastAppLauncher",
-  "Plugin actions": "deviceToastPlugins"
+  "Plugin actions": "deviceToastPlugins",
+  "Settings": "commonSettings",
+  "Battery Saver Mode": "deviceBatterySaverPage",
+  "Release locks and pause background work to save battery": "deviceBatterySaverHint",
+  "Battery Saver status": "deviceBatterySaverStatus",
+  "Active": "deviceBatterySaverActive",
+  "Paused": "deviceBatterySaverPaused",
+  "Active. Selected locks and background features follow Battery Saver Mode.": "deviceBatterySaverActiveHelp",
+  "Paused while plugged in at or above the minimum battery level.": "deviceBatterySaverPausedHelp",
+  "Battery Saver Mode guide": "deviceBatterySaverGuide",
+  "Read how each lock and background option behaves across Android manufacturers.": "deviceBatterySaverGuideHelp",
+  "Off: released by Battery Saver Mode.": "deviceLockReleasedByBatterySaver"
 };

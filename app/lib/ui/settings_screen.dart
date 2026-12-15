@@ -165,8 +165,10 @@ List<Widget> _sectionedCards(
             subpage: def.subpage!,
           ),
         );
-        if (def.category == 'Device' &&
-            def.subpage == 'Remote Administration') {
+        final tlsAfter = container.settings.visible(batterySaverEnabled)
+            ? 'Battery Saver Mode'
+            : 'Remote Administration';
+        if (def.category == 'Device' && def.subpage == tlsAfter) {
           flush();
           buffer.add(
             _SubpageEntryTile(
@@ -249,6 +251,7 @@ const _voiceMusicDocsUrl =
 const _updateDocsUrl =
     'https://kiosksatellite.com/docs/updates/'
     '#custom-repository';
+const _batterySaverDocsUrl = 'https://kiosksatellite.com/docs/battery-saver/';
 
 /// (defs category, page title, icon, subtitle)
 // The icon is a Material [IconData], or the path of an SVG asset for a
@@ -4220,6 +4223,49 @@ class _CategoryContentState extends State<_CategoryContent> {
 
     if (widget.category == 'Device' && subpage == 'TLS') {
       return [TlsSettingsPanel(container: container)];
+    }
+
+    if (widget.category == 'Device' && subpage == 'Battery Saver Mode') {
+      final pageDefs = [
+        for (final def in _defsFor(widget.category))
+          if (def.subpage == subpage) def,
+      ];
+      return [
+        ...sectioned([
+          for (final def in pageDefs)
+            if (def.section == 'Battery Saver Mode') def,
+        ]),
+        if (container.settings.get(batterySaverEnabled))
+          _BatterySaverStatusCard(container: container),
+        ...sectioned([
+          for (final def in pageDefs)
+            if (def.section != 'Battery Saver Mode') def,
+        ]),
+        SettingsCard(
+          children: [
+            SearchLandingTarget(
+              id: 'x:battery_saver_docs',
+              child: ListTile(
+                title: Text(deviceText(context, 'Battery Saver Mode guide')),
+                subtitle: Text(
+                  deviceText(
+                    context,
+                    'Read how each lock and background option behaves across '
+                    'Android manufacturers.',
+                  ),
+                ),
+                trailing: const Icon(Icons.open_in_new),
+                onTap: () {
+                  Navigator.of(context).popUntil((route) => route.isFirst);
+                  container.commands.execute('showLinkPage', {
+                    'url': _batterySaverDocsUrl,
+                  });
+                },
+              ),
+            ),
+          ],
+        ),
+      ];
     }
 
     if (widget.category == 'Device' && subpage == 'Remote Administration') {
@@ -10303,7 +10349,9 @@ class _ServiceStatusTileState extends State<_ServiceStatusTile> {
         ),
         _row(
           deviceText(context, 'CPU wake lock'),
-          st['cpuAwake'] == false
+          st['cpuLockSuppressed'] == true
+              ? deviceText(context, 'Off: released by Battery Saver Mode.')
+              : st['cpuAwake'] == false
               ? deviceText(context, 'Off: the setting below is off.')
               : st['cpuLockHeld'] == true
               ? deviceText(context, 'Held: the screen is off.')
@@ -10313,7 +10361,9 @@ class _ServiceStatusTileState extends State<_ServiceStatusTile> {
         ),
         _row(
           deviceText(context, 'Wi-Fi lock'),
-          st['wifiLockHeld'] == true
+          st['wifiLockSuppressed'] == true
+              ? deviceText(context, 'Off: released by Battery Saver Mode.')
+              : st['wifiLockHeld'] == true
               ? deviceText(
                   context,
                   'Held: the radio stays out of power saving.',
@@ -10334,6 +10384,64 @@ class _ServiceStatusTileState extends State<_ServiceStatusTile> {
                 ),
         ),
       ]),
+    );
+  }
+}
+
+/// Live status card for Battery Saver Mode when enabled.
+class _BatterySaverStatusCard extends StatefulWidget {
+  const _BatterySaverStatusCard({required this.container});
+
+  final AppContainer container;
+
+  @override
+  State<_BatterySaverStatusCard> createState() =>
+      _BatterySaverStatusCardState();
+}
+
+class _BatterySaverStatusCardState extends State<_BatterySaverStatusCard> {
+  StreamSubscription<Object?>? _sub;
+
+  @override
+  void initState() {
+    super.initState();
+    _sub = widget.container.bus.on<BatterySaverChanged>().listen((_) {
+      if (mounted) setState(() {});
+    });
+  }
+
+  @override
+  void dispose() {
+    _sub?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final st = widget.container.batterySaver.state;
+    final paused = st.pausedWhilePlugged;
+    final levelSuffix = st.batteryLevel != null ? ' (${st.batteryLevel}%)' : '';
+    return SettingsCard(
+      children: [
+        ListTile(
+          leading: Icon(
+            paused ? Icons.power_outlined : Icons.battery_saver_outlined,
+          ),
+          title: Text(
+            '${deviceText(context, 'Battery Saver status')}$levelSuffix',
+          ),
+          subtitle: Text(
+            deviceText(
+              context,
+              paused
+                  ? 'Paused while plugged in at or above the minimum battery '
+                        'level.'
+                  : 'Active. Selected locks and background features follow '
+                        'Battery Saver Mode.',
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

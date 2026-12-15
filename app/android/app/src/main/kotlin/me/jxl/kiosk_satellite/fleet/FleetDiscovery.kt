@@ -14,7 +14,9 @@ import java.net.InetAddress
 import java.net.InetSocketAddress
 import java.net.NetworkInterface
 import java.net.MulticastSocket
+import me.jxl.kiosk_satellite.BatterySaverLocks
 import me.jxl.kiosk_satellite.BoundedWorker
+import me.jxl.kiosk_satellite.ManagedMulticastLock
 import me.jxl.kiosk_satellite.fleet.MdnsPackets.DnsReader
 import me.jxl.kiosk_satellite.fleet.MdnsPackets.buildHostAnswer
 import me.jxl.kiosk_satellite.fleet.MdnsPackets.hostRecords
@@ -170,8 +172,15 @@ class FleetDiscovery(
     @Volatile private var socket: MulticastSocket? = null
     @Volatile private var generation = 0L
     private val receiver = BoundedWorker("fleet-mdns-rx", capacity = 1)
-    private var multicastLock: WifiManager.MulticastLock? = null
+    private var multicastLock: ManagedMulticastLock? = null
     @Volatile private var running = false
+    private val idleListener: (Boolean) -> Unit = { idle ->
+        handler.post {
+            if (!running || socket == null) return@post
+            handler.removeCallbacks(announcer)
+            if (!idle) handler.post(announcer)
+        }
+    }
 
     /** Whether the socket got port 5353, which is what receiving takes. */
     var listening = false
@@ -225,7 +234,7 @@ class FleetDiscovery(
 
     private val announcer = object : Runnable {
         override fun run() {
-            if (!running) return
+            if (!running || BatterySaverLocks.multicastIdle) return
             refreshOffMain()
             if (expire()) publish()
             handler.postDelayed(this, ANNOUNCE_INTERVAL_MS)
@@ -274,12 +283,8 @@ class FleetDiscovery(
             return
         }
         running = true
-        runCatching {
-            multicastLock = (context.applicationContext
-                .getSystemService(Context.WIFI_SERVICE) as WifiManager)
-                .createMulticastLock("ks:fleet-mdns")
-                .also { it.setReferenceCounted(false); it.acquire() }
-        }
+        BatterySaverLocks.addMulticastIdleListener(idleListener)
+        multicastLock = ManagedMulticastLock(context, "ks:fleet-mdns").also { it.acquire() }
         val run = ++generation
         if (!io.execute {
             var canListen = true
@@ -311,14 +316,18 @@ class FleetDiscovery(
                     stop()
                     return@post
                 }
-                handler.post(announcer)
-                // Startup bursts belong only to this socket generation.
-                for (delay in listOf(1_000L, 2_000L)) {
-                    handler.postDelayed({
-                        if (running && generation == run) sendAnnouncement(RECORD_TTL, HOST_TTL)
-                    }, delay)
+                if (!BatterySaverLocks.multicastIdle) {
+                    handler.post(announcer)
+                    // Startup bursts belong only to this socket generation.
+                    for (delay in listOf(1_000L, 2_000L)) {
+                        handler.postDelayed({
+                            if (running && generation == run && !BatterySaverLocks.multicastIdle) {
+                                sendAnnouncement(RECORD_TTL, HOST_TTL)
+                            }
+                        }, delay)
+                    }
+                    if (fleet) sendQuery()
                 }
-                if (fleet) sendQuery()
                 publish()
             }
         }) {
@@ -330,6 +339,7 @@ class FleetDiscovery(
     fun stop() {
         if (!running) return
         running = false
+        BatterySaverLocks.removeMulticastIdleListener(idleListener)
         ++generation
         receiver.discardPending()
         handler.removeCallbacks(announcer)
@@ -345,7 +355,7 @@ class FleetDiscovery(
             handler.postDelayed(close, 300)
             if (!io.execute { close.run(); handler.removeCallbacks(close) }) close.run()
         }
-        multicastLock?.let { runCatching { if (it.isHeld) it.release() } }
+        multicastLock?.release()
         multicastLock = null
         synchronized(peers) { peers.clear() }
         hostClash = ""

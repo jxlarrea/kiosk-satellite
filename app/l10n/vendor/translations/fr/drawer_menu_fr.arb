@@ -15,6 +15,8 @@
   "drawerLockdown": "Mode verrouillage",
   "drawerHoldOff": "Désactiver le mode maintien",
   "drawerHoldOn": "Activer le mode maintien",
+  "drawerBatterySaverOff": "Désactiver le mode économie d'énergie",
+  "drawerBatterySaverOn": "Activer le mode économie d'énergie",
   "drawerApps": "Applications",
   "drawerClearCache": "Vider le cache web",
   "drawerRestartDevice": "Redémarrer l'appareil",

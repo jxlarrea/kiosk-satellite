@@ -52,6 +52,15 @@ class WebViewFreeze(
                         result.success(setHidden(hidden, prefix))
                     }
                 }
+                "setPaused" -> {
+                    val paused = call.argument<Boolean>("paused") ?: false
+                    val prefix = call.argument<String>("urlPrefix") ?: ""
+                    if (prefix.isEmpty()) {
+                        result.success(0)
+                    } else {
+                        result.success(setPaused(paused, prefix))
+                    }
+                }
                 "setScrollBars" -> {
                     val hidden = call.argument<Boolean>("hidden") ?: false
                     val prefix = call.argument<String>("urlPrefix") ?: ""
@@ -117,6 +126,8 @@ class WebViewFreeze(
          */
         private val hiddenHere: MutableSet<WebView> =
             Collections.newSetFromMap(WeakHashMap())
+        private val pausedHere: MutableSet<WebView> =
+            Collections.newSetFromMap(WeakHashMap())
     }
 
     /** Runs [action] on every WebView under the decor whose URL matches
@@ -177,6 +188,32 @@ class WebViewFreeze(
         // On some Android 12 ROMs the gesture bar stayed up over the
         // dashboard until the drawer was opened (issue #728).
         if (!hidden && changed > 0) SystemBars.reassertOnFocus(activity)
+        return changed
+    }
+
+    /**
+     * Suspend or resume dashboard WebViews for Battery Saver Mode while the
+     * screen is off. Pauses Chromium's task queues and timers in addition to
+     * hiding the view.
+     */
+    private fun setPaused(paused: Boolean, prefix: String): Int {
+        val changed = forEachWebView(prefix, also = { !paused && it in pausedHere }) { view ->
+            if (paused) {
+                if (pausedHere.add(view)) {
+                    runCatching { view.onPause() }
+                    runCatching { view.pauseTimers() }
+                }
+            } else {
+                if (pausedHere.remove(view)) {
+                    runCatching { view.resumeTimers() }
+                    runCatching { view.onResume() }
+                }
+            }
+        }
+        if (!paused && pausedHere.isEmpty()) {
+            // Ensure global WebView timers are resumed even if the view rebuilt.
+            forEachWebView("http") { view -> runCatching { view.resumeTimers() } }
+        }
         return changed
     }
 

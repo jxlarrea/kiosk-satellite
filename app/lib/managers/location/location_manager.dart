@@ -143,6 +143,7 @@ class LocationManager extends Manager {
       _settings.get(defs.esphomeEnabled) &&
       _settings.get(defs.esphomeEntities) &&
       _settings.get(defs.locationEnabled) &&
+      !_settings.batterySaverState.pauseLocation &&
       !locationKnownUnsupported;
 
   /// The most recent fix, from this run or the last one; null before the
@@ -164,6 +165,7 @@ class LocationManager extends Manager {
   @override
   Future<void> init() async {
     _last = LocationFix.fromMap(_readPersisted());
+    bus.on<BatterySaverChanged>().listen((_) => _sync());
     bus.on<SettingChanged>().listen((e) {
       if (e.key != defs.locationEnabled.key &&
           e.key != defs.locationInterval.key &&

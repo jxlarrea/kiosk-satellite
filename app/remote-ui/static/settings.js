@@ -14,7 +14,7 @@ import {
 } from './audio.js';
 import { MIC_GROUP_NOTE, cameraAction, cameraIcon, exportFileName } from './cameras.js';
 import { $, api, cacheSettings, cmd, depSatisfied, state, syncOffRows } from './core.js';
-import { readOnlyRow, renderAnalyticsIntro, renderUpdateHelper, renderUpdateSourceDocs } from './device.js';
+import { readOnlyRow, renderAnalyticsIntro, renderBatterySaverPage, renderUpdateHelper, renderUpdateSourceDocs } from './device.js';
 import { adbHint, permissionSpecs } from './permissions.js';
 import { renderServicePage } from './service.js';
 import { renderShizukuPage } from './shizuku.js';
@@ -739,9 +739,10 @@ async function renderSettings({ cached = false } = {}) {
     const panels = render(document.getElementById(tabId), tabCats, tabOpts);
     if (tabId === 'device-settings') {
       renderShizukuPage(panels.get('Shizuku'));
-      const adminEntry = document.querySelector('#device-pages [data-subpage-entry="Remote Administration"]');
+      const afterAdmin = document.querySelector('#device-pages [data-subpage-entry="Battery Saver Mode"]')
+        || document.querySelector('#device-pages [data-subpage-entry="Remote Administration"]');
       const tlsEntry = document.querySelector('#device-pages [data-subpage-entry="TLS"]');
-      if (adminEntry && tlsEntry) adminEntry.closest('.card').after(tlsEntry.closest('.card'));
+      if (afterAdmin && tlsEntry) afterAdmin.closest('.card').after(tlsEntry.closest('.card'));
 
       // Kiosk Satellite Analytics closes the Device page, after the grants,
       // as on the device: its entry row moves out of the gathered pages
@@ -754,6 +755,7 @@ async function renderSettings({ cached = false } = {}) {
         if (entry) analyticsRoot.appendChild(entry.closest('.card'));
       }
       renderAnalyticsIntro(panels.get('Kiosk Satellite Analytics'));
+      renderBatterySaverPage(panels.get('Battery Saver Mode'));
       renderUpdateSourceDocs(panels.get('Updates'));
     }
     if (helperPage) renderUpdateHelper(panels.get('Optional update helper'), helperStatus);

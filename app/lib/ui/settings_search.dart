@@ -218,6 +218,15 @@ const List<SettingsSearchEntry> handBuiltSearchEntries = [
   ),
   SettingsSearchEntry(
     category: "Device",
+    title: "Battery Saver Mode guide",
+    description:
+        "Read how each lock and background option behaves across Android "
+        "manufacturers.",
+    subpage: "Battery Saver Mode",
+    anchorId: "x:battery_saver_docs",
+  ),
+  SettingsSearchEntry(
+    category: "Device",
     title: "Learn how we process your data",
     description:
         "What Kiosk Satellite Analytics sends and what it never sends.",
