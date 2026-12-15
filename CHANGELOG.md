@@ -2,6 +2,12 @@
 
 All notable changes to Kiosk Satellite are documented here. Full release notes for each version are available on the [releases page](https://github.com/jxlarrea/kiosk-satellite/releases).
 
+## Unreleased
+
+### Fixed
+- **Empty bands where a plugin card hides a block.** In a native dashboard card template, a `row` or a `column` with a `gap` kept the gap before a child with `visible` false and a hidden child with `flex` kept its share of the room. A card with optional blocks showed empty bands unless its template wrapped every child in a padded box. Hidden children now take no gap and no room. The same goes for hidden items of a `repeat`. See [Blocks](https://github.com/jxlarrea/kiosk-satellite-plugins/blob/main/docs/dashboard-cards.md#blocks).
+- **Day counts in plugin cards across a daylight saving change.** `days_until` in a native dashboard card template measured the time between two local midnights, which is an hour short across the change to summer time. A date two days away counted as 1, so a card that words due dates showed **Tomorrow** a day early and an item due the next day as due today. Dates in the past were off the same way. `days_until` now counts calendar days.
+
 ## v2026.12.21 - 2026-12-15
 
 ### Added

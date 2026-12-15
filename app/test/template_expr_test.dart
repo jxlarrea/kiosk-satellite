@@ -181,4 +181,44 @@ void main() {
     // A scope that does not ask still reads null.
     expect(TemplateValue('=x ?? {}').of(scope), isNull);
   });
+
+  test('calendarDaysBetween counts dates, not hours', () {
+    // The times of day do not matter.
+    expect(
+      calendarDaysBetween(
+        DateTime(2026, 12, 15, 23, 30),
+        DateTime(2026, 12, 16, 0, 15),
+      ),
+      1,
+    );
+    expect(
+      calendarDaysBetween(
+        DateTime(2026, 12, 16, 0, 15),
+        DateTime(2026, 12, 15, 23, 30),
+      ),
+      -1,
+    );
+    expect(
+      calendarDaysBetween(
+        DateTime(2026, 12, 15, 8),
+        DateTime(2026, 12, 15, 22),
+      ),
+      0,
+    );
+    expect(
+      calendarDaysBetween(DateTime(2026, 12, 31), DateTime(2027, 1, 1)),
+      1,
+    );
+    // Every day of a year against the days around it. In a time zone with
+    // summer time one local day has 23 hours and another 25, so run this
+    // with TZ=America/Chicago to cover both. The difference of two local
+    // midnights gave a day less across the short one.
+    for (var day = 1; day <= 365; day++) {
+      final from = DateTime(2027, 1, day, 9);
+      for (final span in [-7, -2, -1, 0, 1, 2, 7]) {
+        final to = DateTime(2027, 1, day + span, 18);
+        expect(calendarDaysBetween(from, to), span, reason: '$from to $to');
+      }
+    }
+  });
 }

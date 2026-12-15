@@ -9666,6 +9666,121 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('a hidden block takes no gap and no room in a row, a column '
+        'or a repeat', (tester) async {
+      Map<String, Object?> cell(String name, {Object? visible, int? flex}) => {
+        'type': 'box',
+        'width': 20,
+        'height': 20,
+        'visible': ?visible,
+        'flex': ?flex,
+        'child': {'type': 'text', 'text': name, 'size': 10},
+      };
+      final card = PluginCard.fromManifest(
+        'gaps',
+        {'key': 'gaps', 'name': 'Gaps'},
+        {
+          'type': 'column',
+          'gap': 10,
+          'align': 'start',
+          'children': [
+            cell('first', visible: '=data.first'),
+            cell('a'),
+            cell('b', visible: '=data.show'),
+            cell('c'),
+            {
+              'type': 'row',
+              'gap': 10,
+              'fill': true,
+              'children': [
+                cell('r1', visible: '=data.show'),
+                cell('r2'),
+                cell('r3', visible: '=data.show', flex: 1),
+                cell('r4'),
+              ],
+            },
+            {
+              'type': 'repeat',
+              'items': '=data.items',
+              'gap': 10,
+              'template': {
+                'type': 'row',
+                'visible': '=item.on',
+                'children': [
+                  {'type': 'text', 'text': '=item.name', 'size': 10},
+                ],
+              },
+            },
+          ],
+        },
+      )!;
+      dashboardPluginCards.replaceAll({card.type: card});
+      addTearDown(() => dashboardPluginCards.replaceAll(const {}));
+      addTearDown(() => pluginCardData.set('gaps', const {}));
+      void publish({required bool show}) => pluginCardData.set('gaps', {
+        'first': false,
+        'show': show,
+        'items': [
+          {'name': 'x', 'on': true},
+          {'name': 'y', 'on': show},
+          {'name': 'z', 'on': true},
+        ],
+      });
+      publish(show: true);
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildTheme(Brightness.dark),
+          home: Builder(
+            builder: (c) => Center(
+              child: SizedBox(
+                width: 300,
+                height: 400,
+                child: DashboardCardView(
+                  card: DashboardCard.fromJson({'type': card.type}, 'card'),
+                  scope: CardScope(
+                    manager,
+                    DashboardTheme.of(c, id: 'default'),
+                    DashboardMetrics.of(ScreenClass.regular),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump(const Duration(seconds: 1));
+      expect(tester.takeException(), isNull);
+      double down(String from, String to) =>
+          tester.getCenter(find.text(to)).dy -
+          tester.getCenter(find.text(from)).dy;
+      double across(String from, String to) =>
+          tester.getCenter(find.text(to)).dx -
+          tester.getCenter(find.text(from)).dx;
+      final rowLeft = tester.getCenter(find.text('r1')).dx;
+      final rowRight = tester.getCenter(find.text('r4')).dx;
+
+      // Everything shows: a gap between each two.
+      expect(down('a', 'b'), 30);
+      expect(down('b', 'c'), 30);
+      expect(across('r1', 'r2'), 30);
+      expect(rowRight - rowLeft, greaterThan(100));
+      expect(down('x', 'y'), down('y', 'z'));
+      final step = down('x', 'y');
+
+      // Hidden: the ones after move up by the block and its gap, a hidden
+      // first child leaves no gap and a hidden child with `flex` no room.
+      publish(show: false);
+      await tester.pump(const Duration(seconds: 1));
+      expect(tester.takeException(), isNull);
+      expect(find.text('b'), findsNothing);
+      expect(find.text('first'), findsNothing);
+      expect(down('a', 'c'), 30);
+      expect(tester.getCenter(find.text('r2')).dx, rowLeft);
+      expect(across('r2', 'r4'), 30);
+      expect(find.text('y'), findsNothing);
+      expect(down('x', 'z'), step);
+    });
+
     testWidgets('a checkbox block is drawn by the skin and runs its action', (
       tester,
     ) async {

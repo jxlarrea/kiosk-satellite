@@ -103,6 +103,15 @@ class TemplateValue {
 
 // ── Values ─────────────────────────────────────────────────────────
 
+/// Whole days from the date of [from] to the date of [to], counted on the
+/// calendar. The time between two local midnights is an hour short across
+/// a change to summer time, which would count a day less.
+int calendarDaysBetween(DateTime from, DateTime to) => DateTime.utc(
+  to.year,
+  to.month,
+  to.day,
+).difference(DateTime.utc(from.year, from.month, from.day)).inDays;
+
 /// [v] as a number, or null: numbers, numeric strings and booleans.
 num? toNum(Object? v) => switch (v) {
   num n => n,
