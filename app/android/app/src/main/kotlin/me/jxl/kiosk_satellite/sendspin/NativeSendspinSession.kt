@@ -64,7 +64,7 @@ class NativeSendspinSession(
         // 150 ms max chunk at 48 kHz stereo 32-bit + soft-sync headroom (~58 KiB).
         private const val PCM_STAGING_BYTES = 65_536
 
-        private const val FEEDBACK_INTERVAL_MS = 5L
+        private const val FEEDBACK_INTERVAL_MS = 10L
         private const val POSITION_PUSH_INTERVAL_MS = 5_000L
 
         // How long a stream start waits for its music to play, and a seek
@@ -484,6 +484,7 @@ class NativeSendspinSession(
     private fun startFeedbackLoop() {
         val thread = Thread {
             Process.setThreadPriority(Process.THREAD_PRIORITY_URGENT_AUDIO)
+            val progressOut = LongArray(2)
             while (!destroyed.get()) {
                 if (!output.isStarted) {
                     @Suppress("PLATFORM_CLASS_MAPPED_TO_KOTLIN")
@@ -500,16 +501,16 @@ class NativeSendspinSession(
                 }
                 val h = handle
                 if (h != 0L && output.isStarted) {
-                    val progress = output.takePresentedFramesDelta()
+                    val hasProgress = output.takePresentedFramesDelta(progressOut)
                     if (output.takeAudioStarted()) {
                         val at = SystemClock.elapsedRealtime()
                         controlHandler.post { onAudible(at) }
                     }
-                    if (progress != null) {
+                    if (hasProgress) {
                         NativeSendspin.nativeNotifyAudioPlayed(
                             h,
-                            progress.frames.toInt(),
-                            progress.sampledAtUs - syncOffsetMs * 1000,
+                            progressOut[0].toInt(),
+                            progressOut[1] - syncOffsetMs * 1000,
                         )
                     }
                 }

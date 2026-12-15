@@ -168,12 +168,51 @@ internal class NoiseResponder(
  * TCP delivers in order or not at all, so a counter mismatch can only mean
  * corruption or a wrong key: both are session-fatal, never recoverable.
  */
-internal class NoiseCipher(private val key: ByteArray) {
+internal class NoiseCipher(key: ByteArray) {
+    private val cipher = ChaCha20Poly1305()
+    private val keyParam = KeyParameter(key)
+    private val nonce = ByteArray(12)
+    private val emptyAd = ByteArray(0)
     private var n: Long = 0
 
-    fun encrypt(plaintext: ByteArray): ByteArray = chaChaPoly(true, key, n++, ByteArray(0), plaintext)
+    private fun prepare(encrypt: Boolean) {
+        val counter = n++
+        for (i in 0 until 8) nonce[4 + i] = ((counter ushr (8 * i)) and 0xFF).toByte()
+        cipher.init(encrypt, AEADParameters(keyParam, 128, nonce, emptyAd))
+    }
 
-    fun decrypt(ciphertext: ByteArray): ByteArray = chaChaPoly(false, key, n++, ByteArray(0), ciphertext)
+    fun encrypt(plaintext: ByteArray): ByteArray {
+        prepare(true)
+        val out = ByteArray(cipher.getOutputSize(plaintext.size))
+        encryptBody(plaintext, plaintext.size, out, 0)
+        return out
+    }
+
+    fun encryptInto(plaintext: ByteArray, plainLen: Int, dst: ByteArray, dstOffset: Int): Int {
+        prepare(true)
+        return encryptBody(plaintext, plainLen, dst, dstOffset)
+    }
+
+    private fun encryptBody(plaintext: ByteArray, plainLen: Int, dst: ByteArray, dstOffset: Int): Int {
+        val len = cipher.processBytes(plaintext, 0, plainLen, dst, dstOffset)
+        return try {
+            len + cipher.doFinal(dst, dstOffset + len)
+        } catch (e: Exception) {
+            throw NoiseHandshakeException("AEAD failure: ${e.message}")
+        }
+    }
+
+    fun decrypt(ciphertext: ByteArray): ByteArray {
+        prepare(false)
+        val out = ByteArray(cipher.getOutputSize(ciphertext.size))
+        val len = cipher.processBytes(ciphertext, 0, ciphertext.size, out, 0)
+        try {
+            cipher.doFinal(out, len)
+        } catch (e: Exception) {
+            throw NoiseHandshakeException("AEAD failure: ${e.message}")
+        }
+        return out
+    }
 }
 
 internal class NoiseHandshakeException(message: String) : Exception(message)

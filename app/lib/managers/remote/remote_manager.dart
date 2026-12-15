@@ -126,6 +126,9 @@ class RemoteManager extends Manager {
   String? _indexHtml;
   Uint8List? _indexGzip;
   Future<void>? _adminBundle;
+  Timer? _bundleIdleTimer;
+
+  static const _bundleIdleDuration = Duration(minutes: 5);
 
   /// The SPA's stylesheet and ES modules, keyed by file name under
   /// `assets/remote-ui/static/`, discovered from the asset manifest so a
@@ -528,6 +531,9 @@ class RemoteManager extends Manager {
     _syncObservers();
     _updatesTimer?.cancel();
     _updatesTimer = null;
+    _bundleIdleTimer?.cancel();
+    _bundleIdleTimer = null;
+    _evictAdminBundle();
     _pendingSettings.clear();
     _pendingTopics.clear();
     // Released before the close, and forced: turning remote management off
@@ -1412,6 +1418,7 @@ class RemoteManager extends Manager {
         _wsTopics.remove(channel);
         _subscribedClients.remove(channel);
         _syncObservers();
+        if (_wsClients.isEmpty && _adminBundle != null) _armBundleIdleTimer();
       }
 
       channel.stream.listen(
@@ -1652,7 +1659,26 @@ class RemoteManager extends Manager {
 
   /// API traffic never loads the admin assets. Overlapping page and static
   /// requests share one load, including the existing missing-asset fallback.
-  Future<void> _ensureAdminBundle() => _adminBundle ??= _loadAdminBundle();
+  Future<void> _ensureAdminBundle() {
+    _armBundleIdleTimer();
+    return _adminBundle ??= _loadAdminBundle();
+  }
+
+  void _armBundleIdleTimer() {
+    _bundleIdleTimer?.cancel();
+    _bundleIdleTimer = Timer(_bundleIdleDuration, () {
+      _bundleIdleTimer = null;
+      if (_wsClients.isEmpty) _evictAdminBundle();
+    });
+  }
+
+  void _evictAdminBundle() {
+    _adminBundle = null;
+    _indexHtml = null;
+    _indexGzip = null;
+    _staticFiles.clear();
+    _staticGzip.clear();
+  }
 
   Future<void> _loadAdminBundle() async {
     // The admin SPA: index.html plus the ES modules and stylesheet under
@@ -1873,6 +1899,7 @@ class RemoteManager extends Manager {
   Future<void> dispose() async {
     _tlsRestart?.cancel();
     _certificateCheck?.cancel();
+    _bundleIdleTimer?.cancel();
     await _syncQueue;
     _statsTimer?.cancel();
     _observations.dispose();

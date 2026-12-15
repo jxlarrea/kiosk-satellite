@@ -258,7 +258,14 @@ class FaceDetector(private val context: Context) {
         if (failed) return null
         return try {
             val model = mapModel()
-            val engine = Interpreter(model, Interpreter.Options().setNumThreads(THREADS))
+            val engine = try {
+                Interpreter(
+                    model,
+                    Interpreter.Options().setNumThreads(THREADS).setUseXNNPACK(true),
+                )
+            } catch (_: Throwable) {
+                Interpreter(model, Interpreter.Options().setNumThreads(THREADS))
+            }
             // The two outputs are told apart by shape, not by the order
             // the converter happened to emit them in.
             for (i in 0 until engine.outputTensorCount) {

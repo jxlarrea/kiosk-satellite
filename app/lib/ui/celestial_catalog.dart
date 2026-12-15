@@ -102,14 +102,39 @@ class CelestialCatalog {
   int get starCount => magnitudes.length;
 
   static Future<CelestialCatalog>? _loading;
+  static int _generation = 0;
 
-  /// Loads once per process. The images stay in memory, about 10 MB of
-  /// texture between them.
-  static Future<CelestialCatalog> load() =>
-      _loading ??= _load().catchError((Object error) {
-        _loading = null;
-        throw error;
-      });
+  /// Loads on demand and reclaims its ~10 MB of textures when [evict] runs
+  /// after the screensaver closes.
+  static Future<CelestialCatalog> load() => _loading ??= () async {
+    final gen = _generation;
+    try {
+      final cat = await _load();
+      if (gen != _generation) {
+        cat.dispose();
+        return load();
+      }
+      return cat;
+    } catch (error) {
+      if (gen == _generation) _loading = null;
+      rethrow;
+    }
+  }();
+
+  static void evict() {
+    final pending = _loading;
+    if (pending == null) return;
+    _generation++;
+    _loading = null;
+    unawaited(
+      pending.then((cat) => cat.dispose(), onError: (Object _) {}),
+    );
+  }
+
+  void dispose() {
+    milkyWay.dispose();
+    moon.dispose();
+  }
 
   static Future<CelestialCatalog> _load() async {
     final bin = await rootBundle.load('assets/celestial/stars.bin');

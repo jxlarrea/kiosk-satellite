@@ -285,6 +285,22 @@ Future<void> preloadCelestial({String terrain = 'hills'}) async {
 
 final _grounds = <String, Future<(CelestialTerrain, ui.Image)>>{};
 
+/// Releases the ~10 MB star catalog, sprite sheet and terrain textures once
+/// the Celestial screensaver closes.
+void evictCelestialTextures() {
+  CelestialCatalog.evict();
+  final sprites = _Sprites._loading;
+  _Sprites._loading = null;
+  if (sprites != null) {
+    unawaited(sprites.then((s) => s.image.dispose(), onError: (Object _) {}));
+  }
+  final grounds = _grounds.values.toList();
+  _grounds.clear();
+  for (final g in grounds) {
+    unawaited(g.then((pair) => pair.$2.dispose(), onError: (Object _) {}));
+  }
+}
+
 /// One ground per style per run, about 32 KB of texture each.
 Future<(CelestialTerrain, ui.Image)> _groundImage(String style) =>
     _grounds[style] ??= () async {

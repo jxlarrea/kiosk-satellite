@@ -153,6 +153,12 @@ class _FlareSim {
   /// The scene's blurred sprites, built on the first frame at its size.
   _FlareSprites? sprites;
 
+  /// Reusable per-tier vertex buffers (6 vertices = 12 floats / 6 colors per quad).
+  final posBufs = [for (final _ in _tiers) Float32List(12 * 96)];
+  final uvBufs = [for (final _ in _tiers) Float32List(12 * 96)];
+  final colBufs = [for (final _ in _tiers) Int32List(6 * 96)];
+  final vertCounts = List<int>.filled(_tiers.length, 0);
+
   _FlareSim() {
     _build();
   }
@@ -494,9 +500,17 @@ class _FlarePainter extends CustomPainter {
       regions.add(r);
       top = r.bottom + 2;
     }
-    final positions = [for (final _ in _tiers) <double>[]];
-    final coords = [for (final _ in _tiers) <double>[]];
-    final colors = [for (final _ in _tiers) <int>[]];
+    for (var t = 0; t < _tiers.length; t++) {
+      sim.vertCounts[t] = 0;
+    }
+    void ensureCap(int t, int nextVerts) {
+      if (nextVerts * 2 <= sim.posBufs[t].length) return;
+      final newVerts = nextVerts * 2;
+      sim.posBufs[t] = Float32List(newVerts * 2)..setAll(0, sim.posBufs[t]);
+      sim.uvBufs[t] = Float32List(newVerts * 2)..setAll(0, sim.uvBufs[t]);
+      sim.colBufs[t] = Int32List(newVerts)..setAll(0, sim.colBufs[t]);
+    }
+
     // Adds shape [index] at [alpha], its box centered on (cx, cy) in
     // canvas pixels and stretched vertically by [stretch], once per tier.
     void quads(int index, double alpha, double cx, double cy, double stretch) {
@@ -512,15 +526,41 @@ class _FlarePainter extends CustomPainter {
         final halfW = r.width / 2;
         final halfH = r.height / 2 * stretch;
         final l = x - halfW, rt = x + halfW, tp = y - halfH, b = y + halfH;
-        positions[t].addAll([l, tp, rt, tp, rt, b, l, tp, rt, b, l, b]);
-        coords[t].addAll([
-          r.left, r.top, r.right, r.top, r.right, r.bottom, //
-          r.left, r.top, r.right, r.bottom, r.left, r.bottom,
-        ]);
-        final color = Color.fromRGBO(255, 255, 255, a).toARGB32();
+        final vc = sim.vertCounts[t];
+        ensureCap(t, vc + 6);
+        final p = sim.posBufs[t];
+        final pOff = vc * 2;
+        p[pOff] = l;
+        p[pOff + 1] = tp;
+        p[pOff + 2] = rt;
+        p[pOff + 3] = tp;
+        p[pOff + 4] = rt;
+        p[pOff + 5] = b;
+        p[pOff + 6] = l;
+        p[pOff + 7] = tp;
+        p[pOff + 8] = rt;
+        p[pOff + 9] = b;
+        p[pOff + 10] = l;
+        p[pOff + 11] = b;
+        final uv = sim.uvBufs[t];
+        uv[pOff] = r.left;
+        uv[pOff + 1] = r.top;
+        uv[pOff + 2] = r.right;
+        uv[pOff + 3] = r.top;
+        uv[pOff + 4] = r.right;
+        uv[pOff + 5] = r.bottom;
+        uv[pOff + 6] = r.left;
+        uv[pOff + 7] = r.top;
+        uv[pOff + 8] = r.right;
+        uv[pOff + 9] = r.bottom;
+        uv[pOff + 10] = r.left;
+        uv[pOff + 11] = r.bottom;
+        final color = (((a * 255.0).round().clamp(0, 255) << 24) | 0x00FFFFFF);
+        final col = sim.colBufs[t];
         for (var v = 0; v < 6; v++) {
-          colors[t].add(color);
+          col[vc + v] = color;
         }
+        sim.vertCounts[t] = vc + 6;
       }
     }
 
@@ -564,12 +604,13 @@ class _FlarePainter extends CustomPainter {
       ..blendMode = BlendMode.plus
       ..shader = sprites.shader;
     for (var t = 0; t < _tiers.length; t++) {
-      if (positions[t].isEmpty) continue;
+      final vc = sim.vertCounts[t];
+      if (vc == 0) continue;
       final vertices = ui.Vertices.raw(
         VertexMode.triangles,
-        Float32List.fromList(positions[t]),
-        textureCoordinates: Float32List.fromList(coords[t]),
-        colors: Int32List.fromList(colors[t]),
+        Float32List.sublistView(sim.posBufs[t], 0, vc * 2),
+        textureCoordinates: Float32List.sublistView(sim.uvBufs[t], 0, vc * 2),
+        colors: Int32List.sublistView(sim.colBufs[t], 0, vc),
       );
       offscreen
         ..save()

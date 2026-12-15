@@ -354,8 +354,13 @@ class NativeAudioOutput {
      * a frozen or retrograde HAL timestamp).
      */
     fun takePresentedFramesDelta(): Progress? {
+        val out = LongArray(2)
+        return if (takePresentedFramesDelta(out)) Progress(out[0], out[1]) else null
+    }
+
+    fun takePresentedFramesDelta(out: LongArray): Boolean {
         synchronized(lock) {
-            if (!started) return null
+            if (!started) return false
             val sampledAtNs = System.nanoTime()
             val sampledAtUs = NativeSendspin.nativeMonotonicTimeUs()
             val presented = presentedFramesLocked(sampledAtNs)
@@ -364,10 +369,12 @@ class NativeAudioOutput {
                 audioStarted.set(true)
             }
             val delta = (presented - lastReportedFrames).coerceAtLeast(0)
-            if (delta <= 0) return null
+            if (delta <= 0) return false
             lastReportedFrames = presented
             lastFeedbackNs = sampledAtNs
-            return Progress(delta, sampledAtUs)
+            out[0] = delta
+            out[1] = sampledAtUs
+            return true
         }
     }
 
@@ -470,16 +477,28 @@ class NativeAudioOutput {
     /** Frames presented since the stream (re)started, for the echo canceller. */
     private fun presentedFrames(): Long = synchronized(lock) { presentedFramesLocked() }
 
+    private var lastTimestampPollNs = 0L
+
     private fun presentedFramesLocked(nowNs: Long = System.nanoTime()): Long {
         val t = track ?: return 0
         if (t.state != AudioTrack.STATE_INITIALIZED) return 0
         val written = framesWritten.get()
+        // Once AudioTimestamp has locked, extrapolate along its presentation
+        // line between 40 ms (25 Hz) Binder samples instead of polling
+        // audioserver twice on every feedback tick.
+        val fastPath = presentationClock.source == "timestamp" &&
+            lastTimestampPollNs != 0L &&
+            nowNs - lastTimestampPollNs < 40_000_000L
+        if (fastPath) {
+            return presentationClock.position(nowNs, 0L, written, sampleRate, null, null)
+        }
         val head = headClock.position(
             t.playbackHeadPosition.toLong(), nowNs, written, sampleRate,
             halBufferUs * sampleRate / 1_000_000,
         )
         val valid = presentationClock.canPollTimestamp &&
             runCatching { t.getTimestamp(audioTimestamp) }.getOrDefault(false)
+        lastTimestampPollNs = nowNs
         val previousSource = presentationClock.source
         val previousMoves = presentationClock.moves
         val presented = presentationClock.position(
@@ -512,6 +531,7 @@ class NativeAudioOutput {
         presentationClock.reset(System.nanoTime(), sinkLatencyUs)
         lastReportedFrames = 0
         lastFeedbackNs = 0
+        lastTimestampPollNs = 0
         audioStartFrame = -1
         audioStarted.set(false)
     }

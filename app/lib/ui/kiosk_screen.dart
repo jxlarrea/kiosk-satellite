@@ -29,6 +29,8 @@ import '../app_container.dart';
 import '../l10n/messages.dart';
 import '../l10n/gesture_messages.dart';
 import 'screensaver_view.dart';
+import 'celestial_renderer.dart' show evictCelestialTextures;
+import 'weather_mood_renderer.dart' show evictWeatherMoodTextures;
 import '../core/events.dart';
 import '../managers/native_dashboards/dashboard_model.dart'
     show NativeDashboard;
@@ -1118,7 +1120,8 @@ class _KioskScreenState extends State<KioskScreen>
     c.sendspin.nowPlaying.addListener(_syncVolumeKeys);
     c.pageState.pageDark.addListener(_pageDarkChanged);
     c.homeAssistant.dashboardDark.addListener(_haDarkChanged);
-    c.screensaver.activeView.addListener(_syncVolumeKeys);
+    c.screensaver.activeView.addListener(_onScreensaverViewChanged);
+    _lastScreensaverView = c.screensaver.activeView.value;
     c.screensaver.dashboardShowing.addListener(_applyKioskMode);
     // Native key routing and fullscreen dismissal follow these surfaces;
     // each overlay builds from its own ValueListenableBuilder without
@@ -1661,6 +1664,28 @@ class _KioskScreenState extends State<KioskScreen>
     unawaited(c.kiosk.setNavCapture(capture));
   }
 
+  String? _lastScreensaverView;
+
+  void _onScreensaverViewChanged() {
+    _syncVolumeKeys();
+    final prev = _lastScreensaverView;
+    final next = c.screensaver.activeView.value;
+    _lastScreensaverView = next;
+    if (prev == null || prev == next) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || _settingsOpen || c.screensaver.activeView.value == prev) {
+        return;
+      }
+      if (prev == 'celestial') {
+        evictCelestialTextures();
+      } else if (prev == 'weather_mood') {
+        evictWeatherMoodTextures();
+      } else if (prev == 'local' || prev == 'immich' || prev == 'gallery') {
+        PaintingBinding.instance.imageCache.clear();
+      }
+    });
+  }
+
   /// Push whether the hardware volume keys steer the followed media
   /// player right now (issue #544): the setting's mode against what is
   /// on screen and playing. Diffed like the nav capture.
@@ -1950,7 +1975,7 @@ class _KioskScreenState extends State<KioskScreen>
     c.sendspin.nowPlaying.removeListener(_syncVolumeKeys);
     c.pageState.pageDark.removeListener(_pageDarkChanged);
     c.homeAssistant.dashboardDark.removeListener(_haDarkChanged);
-    c.screensaver.activeView.removeListener(_syncVolumeKeys);
+    c.screensaver.activeView.removeListener(_onScreensaverViewChanged);
     c.screensaver.dashboardShowing.removeListener(_applyKioskMode);
     c.browser.overlayUrl.removeListener(_onOverlayChanged);
     c.launcher.visible.removeListener(_onOverlayChanged);

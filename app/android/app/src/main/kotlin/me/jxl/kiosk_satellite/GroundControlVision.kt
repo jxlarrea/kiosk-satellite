@@ -188,6 +188,9 @@ class GroundControlVision {
         handIntervalNs = if (hands != null && hands > 0) (1e9 / hands).toLong() else 0L
     }
 
+    private var nv21Scratch: ByteArray? = null
+    private val jpegOut = ByteArrayOutputStream(48 * 1024)
+
     /**
      * Analyzer thread: encode [image] for a look and say which. Returns the
      * event for the Dart side, or null when the frame can't be encoded.
@@ -195,11 +198,11 @@ class GroundControlVision {
     fun prepare(image: ImageProxy, face: Boolean, hands: Boolean, now: Long): Map<String, Any>? {
         val started = System.nanoTime()
         val bytes = try {
-            val nv21 = PluginCameraFrames.copy(image, true)
-            val out = ByteArrayOutputStream(48 * 1024)
+            val nv21 = PluginCameraFrames.copy(image, true, nv21Scratch).also { nv21Scratch = it }
+            jpegOut.reset()
             YuvImage(nv21, ImageFormat.NV21, image.width, image.height, null)
-                .compressToJpeg(Rect(0, 0, image.width, image.height), JPEG_QUALITY, out)
-            out.toByteArray()
+                .compressToJpeg(Rect(0, 0, image.width, image.height), JPEG_QUALITY, jpegOut)
+            jpegOut.toByteArray()
         } catch (e: Exception) {
             android.util.Log.w("GroundControlVision", "frame not encoded: $e")
             return null

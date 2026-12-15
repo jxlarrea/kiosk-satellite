@@ -128,48 +128,26 @@ internal class BleScanEngine(
          * the list in software (see [scanFilters]).
          */
         const val MATCH_ALL_FILTER_COUNT = 256
+
+        val SINGLE_EMPTY_FILTER: List<ScanFilter> by lazy {
+            listOf(ScanFilter.Builder().build())
+        }
+
+        val MATCH_ALL_FILTERS: List<ScanFilter> by lazy {
+            val anyByte = byteArrayOf(0)
+            List(MATCH_ALL_FILTER_COUNT) {
+                val type = MATCH_ALL_AD_TYPES[it % MATCH_ALL_AD_TYPES.size]
+                val tag = byteArrayOf((it / MATCH_ALL_AD_TYPES.size).toByte())
+                ScanFilter.Builder().setAdvertisingDataTypeWithData(type, tag, anyByte).build()
+            }
+        }
     }
 
-    /**
-     * Filters that match every advertisement but still count as a filtered
-     * scan, which Android requires for scanning while the screen is off.
-     *
-     * One criteria-less filter is enough on most stacks. Some treat it as
-     * no filter at all and suspend the scan at screen-off ("Cannot start
-     * unfiltered scan in screen-off" on a Tab S8 with Android 16, which
-     * rejects even an empty filter listed next to a real one). With the
-     * screen-off scan on (Android 13+), each filter instead asks for one
-     * advertising data type, which matches any advertisement that carries
-     * the type.
-     *
-     * Those filters must never reach the controller: the Tab S8's
-     * controller has no data type filtering ("AD type filter isn't
-     * supported") and delivered nothing with them while the screen was
-     * off. The list is
-     * made longer than any controller's filter table, which makes the stack
-     * use its all-pass hardware filter and apply the list in software, where
-     * data type matching always works. The stack drops duplicate filters,
-     * so each one carries a different first byte under a zero mask: it
-     * matches any value, and the filters stay distinct. The most common
-     * types come first, so most advertisements match on the first filter
-     * or two.
-     *
-     * Software matching costs the Bluetooth process CPU on every
-     * advertisement, which is why the list is opt-in. Older releases and
-     * the minimal tier keep the single empty filter: no data type filter
-     * exists before 13, and a stack that refuses refinements gets the
-     * plainest request.
-     */
     private fun scanFilters(): List<ScanFilter> {
         if (!screenOffFilters || Build.VERSION.SDK_INT < 33 || minimalSettings) {
-            return listOf(ScanFilter.Builder().build())
+            return SINGLE_EMPTY_FILTER
         }
-        val anyByte = byteArrayOf(0)
-        return List(MATCH_ALL_FILTER_COUNT) {
-            val type = MATCH_ALL_AD_TYPES[it % MATCH_ALL_AD_TYPES.size]
-            val tag = byteArrayOf((it / MATCH_ALL_AD_TYPES.size).toByte())
-            ScanFilter.Builder().setAdvertisingDataTypeWithData(type, tag, anyByte).build()
-        }
+        return MATCH_ALL_FILTERS
     }
 
     private val handler = Handler(Looper.getMainLooper())
@@ -651,15 +629,40 @@ internal class BleScanEngine(
         }
         if (index == 0) return null
         val limit = index.coerceAtMost(62)
-        val address = result.device.address
-            .replace(":", "")
-            .toLongOrNull(16) ?: return null
+        val address = parseMac48(result.device.address)
+        if (address < 0L) return null
         return BleAdvertisement(
             address = address,
             rssi = result.rssi,
-            addressType = addressTypeOf(result),
+            addressType = addressTypeOf(result, address),
             data = raw.copyOfRange(0, limit),
         )
+    }
+
+    /**
+     * Parses "XX:XX:XX:XX:XX:XX" into a 48-bit integer without allocating
+     * intermediate Strings on the UI looper. Returns -1L if malformed.
+     */
+    private fun parseMac48(s: String?): Long {
+        if (s == null || s.length != 17) return -1L
+        var out = 0L
+        var i = 0
+        while (i < 17) {
+            val hi = hexDigit(s[i])
+            val lo = hexDigit(s[i + 1])
+            if (hi < 0 || lo < 0) return -1L
+            if (i < 15 && s[i + 2] != ':') return -1L
+            out = (out shl 8) or ((hi shl 4) or lo).toLong()
+            i += 3
+        }
+        return out
+    }
+
+    private fun hexDigit(c: Char): Int = when (c) {
+        in '0'..'9' -> c - '0'
+        in 'A'..'F' -> c - 'A' + 10
+        in 'a'..'f' -> c - 'a' + 10
+        else -> -1
     }
 
     /**
@@ -668,14 +671,14 @@ internal class BleScanEngine(
      * random, 0b01 = resolvable private): imperfect for exotic public OUIs
      * but right for the phones and beacons that matter for presence.
      */
-    private fun addressTypeOf(result: ScanResult): Int {
+    private fun addressTypeOf(result: ScanResult, mac48: Long): Int {
         if (Build.VERSION.SDK_INT >= 35) {
             runCatching {
                 return if (result.device.addressType ==
                     android.bluetooth.BluetoothDevice.ADDRESS_TYPE_RANDOM) 1 else 0
             }
         }
-        val msb = result.device.address.substringBefore(":").toIntOrNull(16) ?: return 0
+        val msb = ((mac48 ushr 40) and 0xFFL).toInt()
         return if (msb and 0xC0 == 0xC0 || msb and 0xC0 == 0x40) 1 else 0
     }
 }

@@ -312,19 +312,70 @@ internal object ApiCodec {
     /**
      * BluetoothLERawAdvertisementsResponse: repeated advertisements(1), each
      * 1=address (uint64), 2=rssi (sint32), 3=address_type, 4=data (<=62 B).
+     * Encoded directly into a single pre-sized ByteArray to avoid allocating
+     * 17 ByteArrayOutputStreams every flush tick.
      */
     fun rawAdvertisementsResponse(batch: List<BleAdvertisement>): ByteArray {
-        val out = ProtoWriter()
+        if (batch.isEmpty()) return ByteArray(0)
+        var total = 0
         for (adv in batch) {
-            out.message(1, ProtoWriter().run {
-                varint(1, adv.address)
-                sint32(2, adv.rssi)
-                varint(3, adv.addressType)
-                bytes(4, adv.data)
-                toByteArray()
-            })
+            val sub = advEncodedSize(adv)
+            total += 1 + uvarintSize(sub.toLong()) + sub
         }
-        return out.toByteArray()
+        val out = ByteArray(total)
+        var pos = 0
+        for (adv in batch) {
+            val sub = advEncodedSize(adv)
+            out[pos++] = 0x0A // field 1, length-delimited
+            pos = putUvarint(out, pos, sub.toLong())
+            if (adv.address != 0L) {
+                out[pos++] = 0x08 // field 1, varint
+                pos = putUvarint(out, pos, adv.address)
+            }
+            val zzRssi = ((adv.rssi shl 1) xor (adv.rssi shr 31)).toLong() and 0xFFFF_FFFFL
+            if (zzRssi != 0L) {
+                out[pos++] = 0x10 // field 2, varint
+                pos = putUvarint(out, pos, zzRssi)
+            }
+            val addrType = adv.addressType.toLong() and 0xFFFF_FFFFL
+            if (addrType != 0L) {
+                out[pos++] = 0x18 // field 3, varint
+                pos = putUvarint(out, pos, addrType)
+            }
+            out[pos++] = 0x22 // field 4, length-delimited
+            pos = putUvarint(out, pos, adv.data.size.toLong())
+            adv.data.copyInto(out, pos)
+            pos += adv.data.size
+        }
+        return out
+    }
+
+    private fun advEncodedSize(adv: BleAdvertisement): Int {
+        var n = 0
+        if (adv.address != 0L) n += 1 + uvarintSize(adv.address)
+        val zzRssi = ((adv.rssi shl 1) xor (adv.rssi shr 31)).toLong() and 0xFFFF_FFFFL
+        if (zzRssi != 0L) n += 1 + uvarintSize(zzRssi)
+        val addrType = adv.addressType.toLong() and 0xFFFF_FFFFL
+        if (addrType != 0L) n += 1 + uvarintSize(addrType)
+        n += 1 + uvarintSize(adv.data.size.toLong()) + adv.data.size
+        return n
+    }
+
+    private fun uvarintSize(v: Long): Int =
+        if (v == 0L) 1 else (64 - v.countLeadingZeroBits() + 6) / 7
+
+    private fun putUvarint(buf: ByteArray, start: Int, v: Long): Int {
+        var value = v
+        var i = start
+        while (true) {
+            val bits = (value and 0x7F).toInt()
+            value = value ushr 7
+            if (value == 0L) {
+                buf[i++] = bits.toByte()
+                return i
+            }
+            buf[i++] = (bits or 0x80).toByte()
+        }
     }
 }
 

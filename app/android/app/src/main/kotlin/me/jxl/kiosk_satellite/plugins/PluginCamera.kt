@@ -106,16 +106,19 @@ object PluginCameraFrames {
         try { target(image, front) } catch (e: Exception) { Log.w("PluginCamera", "frame dropped: $e") }
     }
 
+    private val rowScratch = ThreadLocal.withInitial { ByteArray(2560) }
+
     /**
      * The frame's pixels, packed without row padding: the Y plane, then for
      * NV21 the V and U samples interleaved at half resolution. Copied, since
      * the image goes back to the camera as soon as the analyzer returns.
      */
-    fun copy(image: ImageProxy, nv21: Boolean): ByteArray {
+    fun copy(image: ImageProxy, nv21: Boolean, reuse: ByteArray? = null): ByteArray {
         val width = image.width
         val height = image.height
         val size = width * height
-        val out = ByteArray(if (nv21) size + 2 * ((width + 1) / 2) * ((height + 1) / 2) else size)
+        val needed = if (nv21) size + 2 * ((width + 1) / 2) * ((height + 1) / 2) else size
+        val out = if (reuse != null && reuse.size == needed) reuse else ByteArray(needed)
         val y = image.planes[0]
         copyPlane(y.buffer, y.rowStride, y.pixelStride, width, height, out, 0, 1)
         if (nv21) {
@@ -131,9 +134,15 @@ object PluginCameraFrames {
 
     internal fun copyPlane(buffer: java.nio.ByteBuffer, rowStride: Int, pixelStride: Int, width: Int, height: Int,
                           out: ByteArray, offset: Int, step: Int) {
+        if (width <= 0 || height <= 0) return
         val source = buffer.duplicate()
         var target = offset
         if (pixelStride == 1 && step == 1) {
+            if (rowStride == width) {
+                source.position(0)
+                source.get(out, offset, width * height)
+                return
+            }
             for (row in 0 until height) {
                 source.position(row * rowStride)
                 source.get(out, target, width)
@@ -141,10 +150,19 @@ object PluginCameraFrames {
             }
             return
         }
+        val rowBytes = (width - 1) * pixelStride + 1
+        var scratch = rowScratch.get()!!
+        if (scratch.size < rowBytes) {
+            scratch = ByteArray(rowBytes)
+            rowScratch.set(scratch)
+        }
         for (row in 0 until height) {
-            val start = row * rowStride
+            source.position(row * rowStride)
+            source.get(scratch, 0, rowBytes)
+            var srcAt = 0
             for (column in 0 until width) {
-                out[target] = source.get(start + column * pixelStride)
+                out[target] = scratch[srcAt]
+                srcAt += pixelStride
                 target += step
             }
         }

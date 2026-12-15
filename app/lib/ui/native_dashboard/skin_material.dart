@@ -167,7 +167,7 @@ class SkinMaterialPainter extends CustomPainter {
   /// plugin skin worn at once ([skins]). One budget for two skins had
   /// each push the other's shadows out, baked again every time its
   /// dashboard took the screen.
-  static int get _bakeBudget => (small ? 12 : 32) * 1024 * 1024 * skins;
+  static int get _bakeBudget => (small ? 6 : 16) * 1024 * 1024 * skins;
 
   /// How many plugin skins the dashboards wear at once, 1 at least. Set by
   /// the skins worn.
@@ -258,9 +258,9 @@ class SkinMaterialPainter extends CustomPainter {
     }
   }
 
-  /// The outer shadows from an image drawn once per key and size: a soft
-  /// shadow loses nothing at half the screen's resolution, so the image is
-  /// that size, a quarter of the memory. A sharp one keeps full resolution.
+  /// The outer shadows from an image drawn once per key: standard rounded
+  /// rectangles bake a small 9-slice patch shared across all card sizes of
+  /// that radius, while squircles and tiny pills bake at their exact size.
   void _bakedShadows(
     Canvas canvas,
     Size size,
@@ -269,6 +269,59 @@ class SkinMaterialPainter extends CustomPainter {
   ) {
     final reach = _reach.ceilToDouble();
     final scale = ratio * (outer.every((s) => s.blur >= 4) ? .5 : 1);
+    final maxCorner = [
+      radii.topLeft.x,
+      radii.topLeft.y,
+      radii.topRight.x,
+      radii.topRight.y,
+      radii.bottomLeft.x,
+      radii.bottomLeft.y,
+      radii.bottomRight.x,
+      radii.bottomRight.y,
+    ].fold<double>(0, math.max);
+    final inner = (maxCorner + reach).ceilToDouble();
+    const flat = 8.0;
+    if (!m.squircle &&
+        size.width >= inner * 2 + flat &&
+        size.height >= inner * 2 + flat) {
+      final patchCard = inner * 2 + flat;
+      final id = '$key|nine|$scale|${radii.hashCode}';
+      var image = _bakes.remove(id);
+      if (image == null) {
+        final recorder = ui.PictureRecorder();
+        final c = Canvas(recorder)
+          ..scale(scale)
+          ..translate(reach, reach);
+        _drawShadows(c, Size(patchCard, patchCard), outer);
+        final picture = recorder.endRecording();
+        final px = ((patchCard + reach * 2) * scale).ceil();
+        image = picture.toImageSync(px, px);
+        picture.dispose();
+        _evictToBudget(image);
+      }
+      _bakes[id] = image;
+      final cStart = ((reach + inner + 2) * scale).ceilToDouble();
+      final cEnd = math.max(
+        cStart + 1,
+        ((reach + inner + flat - 2) * scale).floorToDouble(),
+      );
+      canvas
+        ..save()
+        ..scale(1 / scale)
+        ..drawImageNine(
+          image,
+          Rect.fromLTRB(cStart, cStart, cEnd, cEnd),
+          Rect.fromLTWH(
+            -reach * scale,
+            -reach * scale,
+            (size.width + reach * 2) * scale,
+            (size.height + reach * 2) * scale,
+          ),
+          Paint()..filterQuality = FilterQuality.low,
+        )
+        ..restore();
+      return;
+    }
     final id =
         '$key|${size.width.toStringAsFixed(1)}x'
         '${size.height.toStringAsFixed(1)}|$scale|${radii.hashCode}';
@@ -285,12 +338,7 @@ class SkinMaterialPainter extends CustomPainter {
         ((size.height + reach * 2) * scale).ceil(),
       );
       picture.dispose();
-      _bakeBytes += _bytes(image);
-      while (_bakeBytes > _bakeBudget && _bakes.isNotEmpty) {
-        final old = _bakes.remove(_bakes.keys.first)!;
-        _bakeBytes -= _bytes(old);
-        old.dispose();
-      }
+      _evictToBudget(image);
     }
     _bakes[id] = image;
     canvas.drawImageRect(
@@ -299,6 +347,15 @@ class SkinMaterialPainter extends CustomPainter {
       Rect.fromLTWH(-reach, -reach, image.width / scale, image.height / scale),
       Paint()..filterQuality = FilterQuality.medium,
     );
+  }
+
+  static void _evictToBudget(ui.Image added) {
+    _bakeBytes += _bytes(added);
+    while (_bakeBytes > _bakeBudget && _bakes.isNotEmpty) {
+      final old = _bakes.remove(_bakes.keys.first)!;
+      _bakeBytes -= _bytes(old);
+      old.dispose();
+    }
   }
 
   void _drawShadows(Canvas canvas, Size size, List<SkinShadow> outer) {

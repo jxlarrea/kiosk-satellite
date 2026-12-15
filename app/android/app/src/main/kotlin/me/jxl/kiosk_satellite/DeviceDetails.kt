@@ -36,6 +36,7 @@ import android.view.WindowManager
 import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodChannel
 import java.io.File
+import java.io.FileInputStream
 import java.net.NetworkInterface
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
@@ -913,11 +914,16 @@ class DeviceDetails(
         )
         // Field diagnosis for devices that report no temperature (issue
         // #138): what the thermal directory actually looks like from this
-        // app's sandbox, carried only while the answer is null so the Dart
-        // side can put it in the app logs a reporter pastes.
-        if (temp == null) out["thermalZones"] = thermalZoneDump()
+        // app's sandbox, carried once when the first read is null so the Dart
+        // side can log it without re-walking every thermal zone on every poll.
+        if (temp == null && !thermalZonesReported) {
+            thermalZonesReported = true
+            out["thermalZones"] = thermalZoneDump()
+        }
         return out
     }
+
+    private var thermalZonesReported = false
 
     /** Every thermal zone's type (with "?" for an unreadable type and a
      *  "!" suffix when its temp file cannot be read), or ["unlisted"] when
@@ -944,10 +950,40 @@ class DeviceDetails(
     private var procStatBlocked = false
     private var halBlocked = false
 
+    private class SysfsCore(
+        val name: String,
+        val online: File,
+        val curFreq: File,
+        val idleStates: List<Pair<File, File>>,
+    )
+
+    private val sysfsCores: List<SysfsCore> by lazy {
+        val dir = File("/sys/devices/system/cpu")
+        val cores = dir.listFiles { f -> isCpuDirName(f.name) } ?: emptyArray()
+        cores.map { core ->
+            val states = File(core, "cpuidle")
+                .listFiles { f -> f.name.startsWith("state") }
+                ?.map { state -> File(state, "time") to File(state, "usage") }
+                ?: emptyList()
+            SysfsCore(
+                name = core.name,
+                online = File(core, "online"),
+                curFreq = File(core, "cpufreq/scaling_cur_freq"),
+                idleStates = states,
+            )
+        }
+    }
+
+    private fun isCpuDirName(name: String): Boolean {
+        if (name.length < 4 || !name.startsWith("cpu")) return false
+        for (i in 3 until name.length) {
+            if (name[i] !in '0'..'9') return false
+        }
+        return true
+    }
+
     private val cpuCores: Int by lazy {
-        File("/sys/devices/system/cpu")
-            .listFiles { f -> f.name.matches(Regex("cpu[0-9]+")) }?.size
-            ?: Runtime.getRuntime().availableProcessors()
+        sysfsCores.size.takeIf { it > 0 } ?: Runtime.getRuntime().availableProcessors()
     }
 
     private val ticksPerSecond: Long by lazy {
@@ -1018,21 +1054,19 @@ class DeviceDetails(
     }
 
     private fun idleSnapshot(): CpuIdleSnapshot? {
-        val cores = File("/sys/devices/system/cpu")
-            .listFiles { f -> f.name.matches(Regex("cpu[0-9]+")) } ?: return null
-        val idle = HashMap<String, Long>()
-        val entries = HashMap<String, Long>()
-        val online = HashMap<String, Boolean>()
-        for (core in cores) {
-            val states = File(core, "cpuidle")
-                .listFiles { f -> f.name.startsWith("state") } ?: continue
+        if (sysfsCores.isEmpty()) return null
+        val idle = HashMap<String, Long>(sysfsCores.size * 2)
+        val entries = HashMap<String, Long>(sysfsCores.size * 2)
+        val online = HashMap<String, Boolean>(sysfsCores.size * 2)
+        for (core in sysfsCores) {
+            if (core.idleStates.isEmpty()) continue
             var timeSum = 0L
             var usageSum = 0L
             var any = false
-            for (state in states) {
-                val t = readLong(File(state, "time")) ?: continue
+            for ((timeFile, usageFile) in core.idleStates) {
+                val t = readSysfsLong(timeFile) ?: continue
                 timeSum += t
-                usageSum += readLong(File(state, "usage")) ?: 0L
+                usageSum += readSysfsLong(usageFile) ?: 0L
                 any = true
             }
             if (!any) continue
@@ -1040,7 +1074,7 @@ class DeviceDetails(
             entries[core.name] = usageSum
             // No `online` file (cpu0 on most kernels) means not unpluggable,
             // so online.
-            online[core.name] = readLong(File(core, "online"))?.let { it != 0L } ?: true
+            online[core.name] = readSysfsLong(core.online)?.let { it != 0L } ?: true
         }
         if (idle.isEmpty()) return null
         // Android's System.nanoTime uses CLOCK_MONOTONIC, which excludes
@@ -1085,12 +1119,11 @@ class DeviceDetails(
      * have no cpufreq to read and are left out.
      */
     private fun cpuClock(): Double? {
-        val cores = File("/sys/devices/system/cpu")
-            .listFiles { f -> f.name.matches(Regex("cpu[0-9]+")) } ?: return null
+        if (sysfsCores.isEmpty()) return null
         var sum = 0L
         var n = 0
-        for (core in cores) {
-            val khz = readLong(File(core, "cpufreq/scaling_cur_freq")) ?: continue
+        for (core in sysfsCores) {
+            val khz = readSysfsLong(core.curFreq) ?: continue
             if (khz <= 0) continue
             sum += khz
             n++
@@ -1098,22 +1131,33 @@ class DeviceDetails(
         return if (n == 0) null else sum / n / 1000.0
     }
 
-    /** The hottest CPU thermal zone in °C, see [pickCpuTemp]. When the
-     *  policy denies the thermal directory, the thermal HAL's CPU readings
-     *  instead, see [halCpuTemp]. */
-    private fun cpuTemp(): Double? {
-        if (thermalBlocked) return halCpuTemp()
+    /** Cached candidate CPU/SoC thermal zone `(lowercasedType, tempFile)` pairs. */
+    private val cachedThermalZones: List<Pair<String, File>>? by lazy {
+        if (thermalBlocked) return@lazy null
         val zones = File("/sys/class/thermal")
             .listFiles { f -> f.name.startsWith("thermal_zone") }
         if (zones == null) {
             thermalBlocked = true
-            return halCpuTemp()
+            return@lazy null
         }
+        val discovered = zones.mapNotNull { z ->
+            val type = readText(File(z, "type"))?.lowercase() ?: return@mapNotNull null
+            if (NOT_CPU_ZONE.any { type.contains(it) }) return@mapNotNull null
+            type to File(z, "temp")
+        }
+        val cpuOnly = discovered.filter { it.first.contains("cpu") }
+        if (cpuOnly.isNotEmpty()) cpuOnly
+        else discovered.filter { z -> SOC_ZONE_HINTS.any { z.first.contains(it) } }
+    }
+
+    /** The hottest CPU thermal zone in °C, see [pickCpuTemp]. When the
+     *  policy denies the thermal directory, the thermal HAL's CPU readings
+     *  instead, see [halCpuTemp]. */
+    private fun cpuTemp(): Double? {
+        val zones = cachedThermalZones ?: return halCpuTemp()
+        if (zones.isEmpty()) return null
         return pickCpuTemp(
-            zones.mapNotNull { z ->
-                val type = readText(File(z, "type"))?.lowercase() ?: return@mapNotNull null
-                ThermalZone(type, readLong(File(z, "temp")))
-            },
+            zones.map { (type, tempFile) -> ThermalZone(type, readSysfsLong(tempFile)) },
         )
     }
 
@@ -1149,6 +1193,44 @@ class DeviceDetails(
     }
 
     private var halTempBlocked = false
+
+    private val sysfsBuf = ByteArray(64)
+
+    /** Reads an integer sysfs node on `ks-cpu` without allocating an 8 KB reader buffer. */
+    private fun readSysfsLong(file: File): Long? {
+        val n = try {
+            FileInputStream(file).use { it.read(sysfsBuf) }
+        } catch (_: Exception) {
+            return null
+        }
+        if (n <= 0) return null
+        var i = 0
+        while (i < n && sysfsBuf[i].toInt().toChar().isWhitespace()) i++
+        if (i >= n) return null
+        var neg = false
+        if (sysfsBuf[i] == '-'.code.toByte()) {
+            neg = true
+            i++
+        } else if (sysfsBuf[i] == '+'.code.toByte()) {
+            i++
+        }
+        var digits = 0
+        var acc = 0L
+        while (i < n) {
+            val c = sysfsBuf[i].toInt()
+            if (c in '0'.code..'9'.code) {
+                acc = acc * 10L + (c - '0'.code)
+                digits++
+                i++
+            } else if (c.toChar().isWhitespace()) {
+                break
+            } else {
+                return null
+            }
+        }
+        if (digits == 0) return null
+        return if (neg) -acc else acc
+    }
 
     private fun readText(file: File): String? = try {
         if (file.canRead()) file.readText().trim() else null

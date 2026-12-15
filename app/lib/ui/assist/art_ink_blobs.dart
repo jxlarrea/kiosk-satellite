@@ -295,6 +295,11 @@ class _InkSim {
   double _spawn = 0;
   double _smoothLevel = 0;
   double _seed = 0;
+  final _passPaint = Paint()..blendMode = BlendMode.src;
+  final _splatVelUniforms = List<double>.filled(18, 0);
+  final _dyeUniforms = List<double>.filled(31, 0);
+  final _twoUniforms = List<double>.filled(2, 0);
+  final _oneUniform = List<double>.filled(1, 0);
 
   double get _aspect => size.width / size.height;
 
@@ -340,9 +345,7 @@ class _InkSim {
     final recorder = ui.PictureRecorder();
     Canvas(recorder).drawRect(
       Rect.fromLTWH(0, 0, w.toDouble(), h.toDouble()),
-      Paint()
-        ..shader = shader
-        ..blendMode = BlendMode.src,
+      _passPaint..shader = shader,
     );
     final picture = recorder.endRecording();
     try {
@@ -397,7 +400,7 @@ class _InkSim {
       _spawnJet(eff, palette);
     }
     _seed = (_seed + 1.618) % 1000;
-    final (velocityJets, points, colors) = _jetUniforms(dt);
+    _fillJetUniforms(dt);
     // splat velocity
     if (_jets.isNotEmpty) {
       velocity = _swap(
@@ -406,7 +409,7 @@ class _InkSim {
           'splat_velocity',
           simW,
           simH,
-          [_aspect, _splatRadius, ...velocityJets],
+          _splatVelUniforms,
           [(velocity, false)],
         ),
       );
@@ -414,13 +417,15 @@ class _InkSim {
     // curl
     final curlField = _pass('curl', simW, simH, const [], [(velocity, false)]);
     // vorticity
+    _twoUniforms[0] = curl;
+    _twoUniforms[1] = dt;
     velocity = _swap(
       velocity,
       _pass(
         'vorticity',
         simW,
         simH,
-        [curl, dt],
+        _twoUniforms,
         [(velocity, false), (curlField, false)],
       ),
     );
@@ -432,59 +437,58 @@ class _InkSim {
     // The 20 Jacobi iterations, four to a pass, the first starting from
     // the last pressure times the script's PRESSURE (its clear pass).
     for (var i = 0; i < 20; i += 4) {
+      _oneUniform[0] = i == 0 ? _pressure : 1.0;
       pressure = _swap(
         pressure,
         _pass(
           'pressure4',
           simW,
           simH,
-          [i == 0 ? _pressure : 1.0],
+          _oneUniform,
           [(pressure, false), (divergence, false)],
         ),
       );
     }
     divergence.dispose();
     // gradient subtract and advect velocity
+    _twoUniforms[0] = dt;
+    _twoUniforms[1] = _velocityDissipation;
     velocity = _swap(
       velocity,
       _pass(
         'advect_velocity',
         simW,
         simH,
-        [dt, _velocityDissipation],
+        _twoUniforms,
         [(velocity, false), (pressure, false)],
       ),
     );
     // splat and advect dye
+    _dyeUniforms[0] = dt;
+    _dyeUniforms[1] = _densityDissipation;
+    _dyeUniforms[2] = simW.toDouble();
+    _dyeUniforms[3] = simH.toDouble();
+    _dyeUniforms[4] = _seed;
+    _dyeUniforms[5] = _aspect;
+    _dyeUniforms[6] = _splatRadius;
     dye = _swap(
       dye,
       _pass(
         'advect_dye',
         dyeW,
         dyeH,
-        [
-          dt,
-          _densityDissipation,
-          simW.toDouble(),
-          simH.toDouble(),
-          _seed,
-          _aspect,
-          _splatRadius,
-          ...points,
-          ...colors,
-        ],
+        _dyeUniforms,
         [(velocity, false), (dye, true)],
       ),
     );
   }
 
-  /// Each jet streams force and dye for its life, on a sine envelope: the
-  /// splat uniforms for up to four of them (there are rarely more than two
-  /// at once), idle slots far off screen.
-  (List<double>, List<double>, List<double>) _jetUniforms(double dt) {
-    final velocityJets = <double>[];
-    final points = <double>[];
-    final colors = <double>[];
+  /// Populates [_splatVelUniforms] and [_dyeUniforms] in place without per-step
+  /// list allocations.
+  void _fillJetUniforms(double dt) {
+    _splatVelUniforms[0] = _aspect;
+    _splatVelUniforms[1] = _splatRadius;
+    var slot = 0;
     for (var i = _jets.length - 1; i >= 0; i--) {
       final j = _jets[i];
       j.age += dt;
@@ -493,24 +497,40 @@ class _InkSim {
         _jets.removeAt(i);
         continue;
       }
-      if (points.length == 8) continue;
+      if (slot == 4) continue;
       final env = math.sin(tt * math.pi);
-      velocityJets.addAll([
-        j.x,
-        j.y,
-        j.dir * j.force * env,
-        j.vy * j.force * env,
-      ]);
-      points.addAll([j.x, j.y]);
+      final vBase = 2 + slot * 4;
+      _splatVelUniforms[vBase] = j.x;
+      _splatVelUniforms[vBase + 1] = j.y;
+      _splatVelUniforms[vBase + 2] = j.dir * j.force * env;
+      _splatVelUniforms[vBase + 3] = j.vy * j.force * env;
+      final pBase = 7 + slot * 2;
+      _dyeUniforms[pBase] = j.x;
+      _dyeUniforms[pBase + 1] = j.y;
       final a = _dyeRate * dt * env * j.dyeMul;
-      colors.addAll([j.color[0] * a, j.color[1] * a, j.color[2] * a, a]);
+      final cBase = 15 + slot * 4;
+      _dyeUniforms[cBase] = j.color[0] * a;
+      _dyeUniforms[cBase + 1] = j.color[1] * a;
+      _dyeUniforms[cBase + 2] = j.color[2] * a;
+      _dyeUniforms[cBase + 3] = a;
+      slot++;
     }
-    while (points.length < 8) {
-      velocityJets.addAll([-10, -10, 0, 0]);
-      points.addAll([-10, -10]);
-      colors.addAll([0, 0, 0, 0]);
+    while (slot < 4) {
+      final vBase = 2 + slot * 4;
+      _splatVelUniforms[vBase] = -10;
+      _splatVelUniforms[vBase + 1] = -10;
+      _splatVelUniforms[vBase + 2] = 0;
+      _splatVelUniforms[vBase + 3] = 0;
+      final pBase = 7 + slot * 2;
+      _dyeUniforms[pBase] = -10;
+      _dyeUniforms[pBase + 1] = -10;
+      final cBase = 15 + slot * 4;
+      _dyeUniforms[cBase] = 0;
+      _dyeUniforms[cBase + 1] = 0;
+      _dyeUniforms[cBase + 2] = 0;
+      _dyeUniforms[cBase + 3] = 0;
+      slot++;
     }
-    return (velocityJets, points, colors);
   }
 
   void dispose() {

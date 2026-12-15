@@ -308,6 +308,7 @@ public:
     std::atomic<bool> connected{false};
     std::atomic<bool> paired{false};
     std::atomic<bool> time_synced{false};
+    std::atomic<bool> stream_active{false};
     std::atomic<int> progress_ms{0};
     std::atomic<int> duration_ms{0};
 
@@ -448,10 +449,13 @@ public:
             // always reflects the active session's pairing status.
             bool now_paired = this->client->is_paired();
             bool now_connected = this->client->is_connected();
+            bool now_synced = this->client->is_time_synced();
+            bool now_active = this->stream_active.load(std::memory_order_relaxed);
             this->connected.store(now_connected, std::memory_order_relaxed);
             this->paired.store(now_connected && now_paired, std::memory_order_relaxed);
-            this->time_synced.store(this->client->is_time_synced(), std::memory_order_relaxed);
-            if (this->metadata != nullptr) {
+            this->time_synced.store(now_synced, std::memory_order_relaxed);
+            if (this->metadata != nullptr &&
+                (now_active || (this->report && this->report->speed != 0))) {
                 this->progress_ms.store(this->corrected_progress_ms(), std::memory_order_relaxed);
                 this->duration_ms.store(static_cast<int>(this->metadata->get_track_duration_ms()),
                                         std::memory_order_relaxed);
@@ -472,20 +476,18 @@ public:
                 // server_information() can lag is_connected() by one loop() tick,
                 // so poll it while connected and emit again once the name arrives.
                 auto info = this->client->server_information();
-                std::string current_name =
-                    info ? std::string(info->name) : std::string{};
+                std::string_view current_name =
+                    info ? std::string_view(info->name) : std::string_view{};
                 if (!last_connected || now_paired != last_paired ||
                     (!current_name.empty() && current_name != last_server_name)) {
                     last_connected = true;
                     last_paired = now_paired;
-                    if (!current_name.empty()) last_server_name = current_name;
+                    if (!current_name.empty()) last_server_name.assign(current_name);
                     JNIEnv* env = get_env();
                     if (env != nullptr) {
-                        const std::string& reported_name =
-                            !current_name.empty() ? current_name : last_server_name;
-                        jstring server_name = reported_name.empty()
+                        jstring server_name = last_server_name.empty()
                                                   ? nullptr
-                                                  : env->NewStringUTF(reported_name.c_str());
+                                                  : env->NewStringUTF(last_server_name.c_str());
                         env->CallVoidMethod(this->callbacks, this->mid_connection_changed,
                                             JNI_TRUE, static_cast<jboolean>(now_paired),
                                             server_name);
@@ -502,9 +504,12 @@ public:
                 }
             }
 
+            // Stay at 10 ms while syncing clocks or streaming audio, and relax
+            // to 50 ms once idle and time-synced (100 ms while disconnected).
+            const int sleep_ms = !now_connected ? 100 : ((now_active || !now_synced) ? 10 : 50);
             std::unique_lock<std::mutex> lock(this->queue_mutex);
             this->queue_cv.wait_for(
-                lock, std::chrono::milliseconds(now_connected ? 10 : 25), [this] {
+                lock, std::chrono::milliseconds(sleep_ms), [this] {
                     return !this->running.load(std::memory_order_acquire) || !this->queue.empty();
                 });
         }
@@ -573,7 +578,9 @@ public:
     void on_stream_start() override {
         const auto info = this->player->stream_info();
         this->silence_buffer = nullptr;
+        this->stream_active.store(true, std::memory_order_release);
         this->audio_start_pending.store(true, std::memory_order_release);
+        this->queue_cv.notify_one();
         JNIEnv* env = get_env();
         if (env == nullptr) return;
         const int sr = info && info->sample_rate > 0 ? static_cast<int>(info->sample_rate) : 48000;
@@ -585,6 +592,7 @@ public:
     }
 
     void on_stream_end() override {
+        this->stream_active.store(false, std::memory_order_release);
         JNIEnv* env = get_env();
         if (env == nullptr) return;
         env->CallVoidMethod(this->callbacks, this->mid_stream_end);
@@ -619,6 +627,11 @@ public:
 
     void on_track_metadata(const sendspin::TrackMetadata& md) override {
         this->track_report(md);
+        if (md.progress) {
+            this->progress_ms.store(this->corrected_progress_ms(), std::memory_order_relaxed);
+            this->duration_ms.store(static_cast<int>(md.progress->track_duration),
+                                    std::memory_order_relaxed);
+        }
         JNIEnv* env = get_env();
         if (env == nullptr) return;
         jstring title = to_jstring(env, md.title);

@@ -43,6 +43,7 @@ class HandTracker(
         private const val TAG = "HandTracker"
         private const val MODEL = "hand_landmarker.task"
         private const val TRACE_EVERY = 100
+        private const val MAX_BITMAP_EDGE = 256
     }
 
     private var landmarker: HandLandmarker? = null
@@ -54,6 +55,16 @@ class HandTracker(
     private var lastFeedNs = 0L
     private var avgMs = 0f
     private val inFlight = AtomicBoolean(false)
+
+    // Reusable downscaled bitmaps and buffers, safe because [inFlight] ensures
+    // at most one frame is inside MediaPipe at any instant.
+    private var fullBitmap: Bitmap? = null
+    private var cropBitmap: Bitmap? = null
+    private var argbScratch = IntArray(0)
+    private var yBytes = ByteArray(0)
+    private var uBytes = ByteArray(0)
+    private var vBytes = ByteArray(0)
+    private var xMap = IntArray(MAX_BITMAP_EDGE)
 
     /** Running average of the graph's own latency (feed to result),
      *  milliseconds; the caller paces by it. */
@@ -84,25 +95,7 @@ class HandTracker(
         // paying for a conversion the graph cannot use.
         if (!inFlight.compareAndSet(false, true)) return true
         return try {
-            var bmp = image.toBitmap()
-            // The bitmap is in sensor orientation; the crop is given in
-            // upright terms, so map it back through the rotation.
-            if (cropSide > 0f) {
-                val turned = rotation == 90 || rotation == 270
-                val rw = if (turned) bmp.height else bmp.width
-                val rh = if (turned) bmp.width else bmp.height
-                val side = (cropSide * rh).toInt().coerceIn(32, minOf(rw, rh))
-                val ux = (cropU * rw - side / 2f).toInt().coerceIn(0, rw - side)
-                val uy = (cropV * rh - side / 2f).toInt().coerceIn(0, rh - side)
-                // Upright (ux, uy, side) -> sensor coordinates.
-                val (sx, sy) = when (rotation) {
-                    90 -> Pair(uy, rw - side - ux)
-                    180 -> Pair(rw - side - ux, rh - side - uy)
-                    270 -> Pair(rh - side - uy, ux)
-                    else -> Pair(ux, uy)
-                }
-                bmp = Bitmap.createBitmap(bmp, sx, sy, side, side)
-            }
+            val bmp = buildRoiBitmap(image, rotation, cropU, cropV, cropSide)
             val turned = rotation == 90 || rotation == 270
             aspect = if (turned) bmp.width.toFloat() / bmp.height else bmp.height.toFloat() / bmp.width
             val options = ImageProcessingOptions.builder().setRotationDegrees(rotation).build()
@@ -115,6 +108,121 @@ class HandTracker(
             Log.w(TAG, "feed failed: $e")
             false
         }
+    }
+
+    /**
+     * Converts only the requested sensor-space ROI from YUV_420_888 directly
+     * into a reusable ARGB_8888 Bitmap capped at [MAX_BITMAP_EDGE], avoiding a
+     * full-frame 1.2 MB `image.toBitmap()` plus crop allocation on every look.
+     */
+    private fun buildRoiBitmap(
+        image: ImageProxy,
+        rotation: Int,
+        cropU: Float,
+        cropV: Float,
+        cropSide: Float,
+    ): Bitmap {
+        val imgW = image.width
+        val imgH = image.height
+        val turned = rotation == 90 || rotation == 270
+        val sx: Int
+        val sy: Int
+        val sw: Int
+        val sh: Int
+        if (cropSide > 0f) {
+            val rw = if (turned) imgH else imgW
+            val rh = if (turned) imgW else imgH
+            val side = (cropSide * rh).toInt().coerceIn(32, minOf(rw, rh))
+            val ux = (cropU * rw - side / 2f).toInt().coerceIn(0, rw - side)
+            val uy = (cropV * rh - side / 2f).toInt().coerceIn(0, rh - side)
+            when (rotation) {
+                90 -> { sx = uy; sy = rw - side - ux }
+                180 -> { sx = rw - side - ux; sy = rh - side - uy }
+                270 -> { sx = rh - side - uy; sy = ux }
+                else -> { sx = ux; sy = uy }
+            }
+            sw = side
+            sh = side
+        } else {
+            sx = 0
+            sy = 0
+            sw = imgW
+            sh = imgH
+        }
+        val longer = max(sw, sh)
+        val scale = if (longer > MAX_BITMAP_EDGE) longer.toFloat() / MAX_BITMAP_EDGE else 1f
+        val dstW = (sw / scale).toInt().coerceIn(1, MAX_BITMAP_EDGE)
+        val dstH = (sh / scale).toInt().coerceIn(1, MAX_BITMAP_EDGE)
+
+        val bmp = if (cropSide > 0f) {
+            val cur = cropBitmap
+            if (cur != null && cur.width == dstW && cur.height == dstH && !cur.isRecycled) cur
+            else Bitmap.createBitmap(dstW, dstH, Bitmap.Config.ARGB_8888).also { cropBitmap = it }
+        } else {
+            val cur = fullBitmap
+            if (cur != null && cur.width == dstW && cur.height == dstH && !cur.isRecycled) cur
+            else Bitmap.createBitmap(dstW, dstH, Bitmap.Config.ARGB_8888).also { fullBitmap = it }
+        }
+
+        val yPlane = image.planes[0]
+        val uPlane = image.planes[1]
+        val vPlane = image.planes[2]
+        val yBuf = yPlane.buffer.duplicate()
+        val uBuf = uPlane.buffer.duplicate()
+        val vBuf = vPlane.buffer.duplicate()
+        val yLimit = yBuf.remaining()
+        val uLimit = uBuf.remaining()
+        val vLimit = vBuf.remaining()
+        if (yBytes.size < yLimit) yBytes = ByteArray(yLimit)
+        if (uBytes.size < uLimit) uBytes = ByteArray(uLimit)
+        if (vBytes.size < vLimit) vBytes = ByteArray(vLimit)
+        yBuf.get(yBytes, 0, yLimit)
+        uBuf.get(uBytes, 0, uLimit)
+        vBuf.get(vBytes, 0, vLimit)
+
+        val pixels = dstW * dstH
+        if (argbScratch.size < pixels) argbScratch = IntArray(pixels)
+        if (xMap.size < dstW) xMap = IntArray(dstW)
+        for (dx in 0 until dstW) {
+            xMap[dx] = (sx + ((dx + 0.5f) * scale).toInt()).coerceIn(0, imgW - 1)
+        }
+
+        val yRow = yPlane.rowStride
+        val yPix = yPlane.pixelStride
+        val uRow = uPlane.rowStride
+        val uPix = uPlane.pixelStride
+        val vRow = vPlane.rowStride
+        val vPix = vPlane.pixelStride
+        var outIdx = 0
+        for (dy in 0 until dstH) {
+            val py = (sy + ((dy + 0.5f) * scale).toInt()).coerceIn(0, imgH - 1)
+            val cy = py shr 1
+            val yRowBase = py * yRow
+            val uRowBase = cy * uRow
+            val vRowBase = cy * vRow
+            for (dx in 0 until dstW) {
+                val px = xMap[dx]
+                val cx = px shr 1
+                val yIdx = yRowBase + px * yPix
+                val uIdx = uRowBase + cx * uPix
+                val vIdx = vRowBase + cx * vPix
+                if (yIdx < yLimit && uIdx < uLimit && vIdx < vLimit) {
+                    val yv = (yBytes[yIdx].toInt() and 0xFF) - 16
+                    val uv = (uBytes[uIdx].toInt() and 0xFF) - 128
+                    val vv = (vBytes[vIdx].toInt() and 0xFF) - 128
+                    val yl = 298 * yv + 128
+                    val r = ((yl + 409 * vv) shr 8).coerceIn(0, 255)
+                    val g = ((yl - 208 * vv - 100 * uv) shr 8).coerceIn(0, 255)
+                    val b = ((yl + 516 * uv) shr 8).coerceIn(0, 255)
+                    argbScratch[outIdx] = -0x1000000 or (r shl 16) or (g shl 8) or b
+                } else {
+                    argbScratch[outIdx] = -0x1000000
+                }
+                outIdx++
+            }
+        }
+        bmp.setPixels(argbScratch, 0, dstW, 0, 0, dstW, dstH)
+        return bmp
     }
 
     private fun onLandmarks(result: HandLandmarkerResult, atNs: Long) {
@@ -177,6 +285,10 @@ class HandTracker(
     fun close() {
         try { landmarker?.close() } catch (_: Exception) {}
         landmarker = null
+        fullBitmap?.recycle()
+        fullBitmap = null
+        cropBitmap?.recycle()
+        cropBitmap = null
         inFlight.set(false)
     }
 }

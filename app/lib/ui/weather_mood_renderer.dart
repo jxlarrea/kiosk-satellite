@@ -84,6 +84,21 @@ Uint8List weatherMoodNoisePixels() {
   return pixels;
 }
 
+/// Releases the cached Weather Mood moon and noise GPU textures once the
+/// screensaver closes.
+void evictWeatherMoodTextures() {
+  final entries = _Programs._cache.values.toList();
+  _Programs._cache.clear();
+  for (final f in entries) {
+    unawaited(
+      f.then((p) {
+        p.noise.dispose();
+        p.moon.dispose();
+      }, onError: (Object _) {}),
+    );
+  }
+}
+
 class _Programs {
   _Programs(
     this.sky,

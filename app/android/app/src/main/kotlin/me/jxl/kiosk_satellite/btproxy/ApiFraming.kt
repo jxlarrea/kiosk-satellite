@@ -118,6 +118,8 @@ internal class NoiseTransport(
     private val outStream = BufferedOutputStream(output, 4096)
     private var encryptCipher: NoiseCipher? = null
     private var decryptCipher: NoiseCipher? = null
+    private var writePlain = ByteArray(1536)
+    private var writeWire = ByteArray(1536 + 3 + 16)
 
     override fun handshake() {
         // The prologue commits both sides to the "NoiseAPIInit" context; the
@@ -178,13 +180,33 @@ internal class NoiseTransport(
 
     override fun writeFrame(type: Int, payload: ByteArray) {
         val cipher = encryptCipher ?: throw IOException("write before handshake")
-        val plain = ByteArray(4 + payload.size)
+        val plainLen = 4 + payload.size
+        // Reuse session buffers for normal BLE, entity and voice frames while
+        // avoiding permanent retention when a large camera snapshot passes by.
+        val plain: ByteArray
+        val wire: ByteArray
+        if (plainLen <= 8192) {
+            if (writePlain.size < plainLen) {
+                writePlain = ByteArray(plainLen)
+                writeWire = ByteArray(3 + plainLen + 16)
+            }
+            plain = writePlain
+            wire = writeWire
+        } else {
+            plain = ByteArray(plainLen)
+            wire = ByteArray(3 + plainLen + 16)
+        }
         plain[0] = ((type ushr 8) and 0xFF).toByte()
         plain[1] = (type and 0xFF).toByte()
         plain[2] = ((payload.size ushr 8) and 0xFF).toByte()
         plain[3] = (payload.size and 0xFF).toByte()
         payload.copyInto(plain, 4)
-        writeRawFrame(cipher.encrypt(plain))
+        val cipherLen = cipher.encryptInto(plain, plainLen, wire, 3)
+        wire[0] = 0x01
+        wire[1] = ((cipherLen ushr 8) and 0xFF).toByte()
+        wire[2] = (cipherLen and 0xFF).toByte()
+        outStream.write(wire, 0, 3 + cipherLen)
+        outStream.flush()
     }
 
     private fun readRawFrame(): ByteArray? {
