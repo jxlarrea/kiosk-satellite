@@ -2,7 +2,7 @@
 
 All notable changes to Kiosk Satellite are documented here. Full release notes for each version are available on the [releases page](https://github.com/jxlarrea/kiosk-satellite/releases).
 
-## Unreleased
+## v2026.12.21 - 2026-12-15
 
 ### Added
 - **24-hour clock for the camera stream's date and time (#1953).** The date and time drawn on the RTSP and ONVIF stream only followed Android's 12/24-hour setting, so a stream with AM/PM could not show a 24-hour time without changing the clock of the whole device. A new **24-hour clock** switch under Settings > Camera > RTSP & ONVIF Streaming > Overlays picks the format for the stream alone and changes it without dropping connected viewers. It starts from Android's clock on the first start after the update, so existing streams keep the format they showed.
