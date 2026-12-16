@@ -2,7 +2,7 @@
 
 All notable changes to Kiosk Satellite are documented here. Full release notes for each version are available on the [releases page](https://github.com/jxlarrea/kiosk-satellite/releases).
 
-## Unreleased
+## v2026.12.22 - 2026-12-15
 
 ### Added
 - **To-do lists.** Home Assistant's to-do lists had no place on the kiosk outside a Home Assistant dashboard. The new **To-do** view shows every to-do list Home Assistant has, such as Local To-do, Shopping List, Google Tasks, Todoist or Bring!, with no setup: check items off with **Undo**, add items, set due dates and times, edit notes, drag items into order and clear the completed ones. **Today** and **Upcoming** collect the dated items of every list, due dates read in words and an overdue item is marked. A shopping list offers the items bought before under **Add again**. On a tablet the lists stand in a rail, and on the Echo Show 5, a phone and a tablet in portrait they are chips over the items. **Settings > To-do** orders the lists, switches them off, gives each a name, a color, an icon and a person whose picture it wears and hides a list on one kiosk with **Hide on this kiosk**. Open it from the kiosk menu, an **Open the to-do lists** gesture, a `ks://todo` link or a Compass view. With Ground Control, **Focus on who is at the kiosk** opens the view on the list of the person recognized at the kiosk, moves an open view to it and shows the **To-do focused** action card. The lists travel with the new To-do fleet category. **Manage to-do lists using Voice Satellite** on the same page opens the steps for the to-do blueprint, which an LLM conversation agent needs to read and change the lists by voice. Mirrored in the remote admin. See [To-do](https://github.com/jxlarrea/kiosk-satellite/blob/main/docs/todo.md).
