@@ -329,12 +329,16 @@ Shows the next [alarm](alarms.md) set on the kiosk when it rings within 24 hours
 
 Shows what is still to come on the [calendar](calendar.md), over any mode except Calendar and Camera Streams: the picture of the person linked to each event's calendar, the start time and the title. A calendar with no person linked shows its initial on its color, and a shared event shows everyone on it. Calendars hidden with their chips are left out. The corner stays empty once nothing else is on in the days shown. A tap on the widget opens the calendar on the Schedule view. Times follow **Settings > Calendar > 24-hour clock**.
 
+Turn on **Show to-do items** to add one line for the [to-do lists](todo.md) under the events, such as **6 to do today · 1 overdue**. It counts the items due today, the overdue ones included, and shows the marks of the lists they are on: a person's picture or the list's icon. Items with no due date and lists hidden on the kiosk are left out. The line goes away once nothing is due. A tap on it opens the To-do view on **Today**. Turn off **Show calendar events** for a widget with that line alone. One of the two always stays on.
+
 | Setting | Default | Notes |
 | --- | --- | --- |
 | Corner | First free corner | Displays in the first available corner. |
 | Color | White | Applies to the times and titles. |
 | Events shown | 3 | How many coming events it lists, 1 to 5. |
 | Days shown | Today | How far ahead it looks: Today, Today and tomorrow or Next 7 days. |
+| Show calendar events | On | Lists the coming events of the calendar. |
+| Show to-do items | Off | Adds a line with how many to-do items are due today and overdue. |
 | Show all-day events | On | Turn this off to list only events with a start time. |
 | Colored dots | Off | Marks each event with a small dot in its calendar's color instead of the pictures. Night mode always uses the dots. |
 

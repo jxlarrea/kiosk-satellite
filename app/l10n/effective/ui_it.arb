@@ -2091,6 +2091,61 @@
       ]
     }
   },
+  "calendarWidgetShowEvents": "Mostra gli eventi del calendario",
+  "@calendarWidgetShowEvents": {
+    "context": "Screensaver > Widgets > Up next",
+    "description": "Switch of the Up next screensaver widget: it lists the coming calendar events.",
+    "x-locations": {
+      "device": [
+        "Settings > Screensaver > Widgets > Up next"
+      ],
+      "remoteAdmin": [
+        "Screensaver > Widgets > Up next"
+      ]
+    }
+  },
+  "calendarWidgetShowTodos": "Mostra le cose da fare",
+  "@calendarWidgetShowTodos": {
+    "context": "Screensaver > Widgets > Up next",
+    "description": "Switch of the Up next screensaver widget: it adds one line that says how many to-do items from the Home Assistant to-do lists are due today.",
+    "x-locations": {
+      "device": [
+        "Settings > Screensaver > Widgets > Up next"
+      ],
+      "remoteAdmin": [
+        "Screensaver > Widgets > Up next"
+      ]
+    }
+  },
+  "calendarWidgetShowTodosHint": "Una riga con quante cose da fare ci sono per oggi e quante sono in ritardo.",
+  "@calendarWidgetShowTodosHint": {
+    "context": "Screensaver > Widgets > Up next",
+    "description": "Help text under the Show to-do items switch: the widget gets one more line with the number of to-do items due today and the number of overdue ones.",
+    "x-locations": {
+      "device": [
+        "Settings > Screensaver > Widgets > Up next"
+      ],
+      "remoteAdmin": [
+        "Screensaver > Widgets > Up next"
+      ]
+    }
+  },
+  "calendarWidgetTodoToday": "{count} da fare oggi",
+  "@calendarWidgetTodoToday": {
+    "context": "Screensaver > Up next widget",
+    "description": "The line of the Up next screensaver widget that says how many to-do items are due today, the overdue ones counted in. Followed by a dot and the overdue count when there is one.",
+    "x-locations": {
+      "device": [
+        "Screensaver > Up next widget"
+      ]
+    },
+    "placeholders": {
+      "count": {
+        "type": "String",
+        "description": "How many items are due today."
+      }
+    }
+  },
   "calendarVoiceSection": "Calendario vocale",
   "@calendarVoiceSection": {
     "context": "Settings > Calendar",

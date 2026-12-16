@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart';
 import '../../core/command_registry.dart';
 import '../../core/events.dart';
 import '../../core/manager.dart';
+import '../analytics/usage_counters.dart';
 import '../calendar/calendar_model.dart' show decodeHidden;
 import '../ground_control/mine.dart';
 import '../settings/definitions.dart' as defs;
@@ -287,6 +288,7 @@ class TodoManager extends Manager {
     await commands.execute('screenOn', const {});
     await commands.execute('bringToFront', const {});
     await commands.execute('stopScreensaver', const {});
+    unawaited(UsageCounters.bump(_settings, 'todo_opens'));
     opening = list;
     if (visible.value) reopened.value++;
     visible.value = true;
@@ -440,14 +442,17 @@ class TodoManager extends Manager {
     DateTime? due,
     DateTime? at,
     String description = '',
-  }) => _service(entity, 'add_item', {
-    'item': summary.trim(),
-    if (at != null)
-      'due_datetime': _stamp(at)
-    else if (due != null)
-      'due_date': _day(due),
-    if (description.trim().isNotEmpty) 'description': description.trim(),
-  });
+  }) async {
+    await _service(entity, 'add_item', {
+      'item': summary.trim(),
+      if (at != null)
+        'due_datetime': _stamp(at)
+      else if (due != null)
+        'due_date': _day(due),
+      if (description.trim().isNotEmpty) 'description': description.trim(),
+    });
+    unawaited(UsageCounters.bump(_settings, 'todo_adds'));
+  }
 
   /// Checks [item] off or opens it again. The row answers at once and
   /// Home Assistant's list follows.
@@ -463,6 +468,7 @@ class TodoManager extends Manager {
         'item': item.uid,
         'status': done ? 'completed' : 'needs_action',
       });
+      if (done) unawaited(UsageCounters.bump(_settings, 'todo_checks'));
     } catch (_) {
       _patch(
         entity,

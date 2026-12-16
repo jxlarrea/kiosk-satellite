@@ -37575,5 +37575,35 @@
     "translation": "e6d49daa3f8228cc730299be80ee02d243f2fd51453e2928ae7fa0a7dca69a35",
     "author": "Xavier Larrea",
     "ownerAuthored": true
+  },
+  "calendarWidgetItems": {
+    "source": "2653ab32a34e77e296c7ded7b6cc6903eb9a37de07e819a340f2e059bff865d0",
+    "translation": "113c5acc0c0fa5d4615bdf6653a45318ba3a8d200904b6d665a64a3ed878a467",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "calendarWidgetShowTodosHint": {
+    "source": "bda34b73c0cb32cb161bffa3d3db55b3ba27f33377e42a3015667fe3880b8cc1",
+    "translation": "dd85dcab0c02b39a8b3c9d0a564cbe150b2fff80b5b58d97cea39e552ffa7bbf",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "calendarWidgetShowTodos": {
+    "source": "31d6a4089636270511ac7dc3c0bb20c54035e5f073178747412b185b3aec9f22",
+    "translation": "f82f1fc4a46d4bd7c8ff474ced6efe4cecbeff045bd1010332c7c35937d95d7a",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "calendarWidgetShowEvents": {
+    "source": "f88d0547753006177be5875de1cf821d21aef8d1f150569b6e6c448c99922412",
+    "translation": "641f0ea3004cd96a6e6f061cc779f168772e4ce0892f635a9cb54dbbb37acafc",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "calendarWidgetTodoToday": {
+    "source": "07941de8a2c25ea3020b38a174eeea3533d6a18c69d3fc0b21784be6aed412d1",
+    "translation": "fe2e6d726865d160a78d6fdeb25910b633fc7c02100281d19eee5b188ff4715e",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
   }
 }

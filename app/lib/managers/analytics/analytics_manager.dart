@@ -447,6 +447,7 @@ class AnalyticsManager extends Manager {
 
     // Screensaver widgets: which kinds sit in the corners.
     var widgetCount = 0;
+    var upNextTodos = false;
     final widgets = <String>{};
     try {
       final raw = jsonDecode(s.get(defs.screensaverWidgets));
@@ -454,6 +455,11 @@ class AnalyticsManager extends Manager {
         widgetCount = raw.length;
         for (final w in raw) {
           if (w is Map && w['type'] is String) widgets.add(w['type'] as String);
+          // An Up next widget with Show to-do items on.
+          if (w is Map && w['type'] == 'calendar') {
+            final config = w['config'];
+            if (config is Map && config['todos'] == true) upNextTodos = true;
+          }
         }
       }
     } catch (_) {}
@@ -563,6 +569,14 @@ class AnalyticsManager extends Manager {
             calendarStatus.data is Map
         ? (calendarStatus.data as Map)['source']
         : null;
+    // To-do: the lists as Home Assistant has them now, for their counts.
+    final todoRead = await commands.execute('todoLists', const {});
+    final todoLists = [
+      if (todoRead.ok && todoRead.data is Map)
+        if ((todoRead.data as Map)['lists'] case final List lists)
+          for (final l in lists)
+            if (l is Map && l['known'] == true) l,
+    ];
     final counts = UsageCounters.read(s);
     // Native dashboards: counts and the kinds of card, as the manager
     // gives them.
@@ -584,6 +598,8 @@ class AnalyticsManager extends Manager {
       if (rules.isNotEmpty)
         'url_filter_blocked': counts['url_filter_blocked'] ?? 0,
       if (calendars.isNotEmpty) 'calendar_opens': counts['calendar_opens'] ?? 0,
+      if (todoLists.isNotEmpty)
+        for (final k in todoActivity) k: counts[k] ?? 0,
       for (final k in libraryActivity) k: counts[k] ?? 0,
       if (nativeCount > 0)
         for (final k in nativeDashboardActivity) k: counts[k] ?? 0,
@@ -834,6 +850,9 @@ class AnalyticsManager extends Manager {
             groundControl['vision_match_calendar_focus'] = s.get(
               defs.calendarFaceFocus,
             );
+            groundControl['vision_match_todo_focus'] = s.get(
+              defs.todoFaceFocus,
+            );
             groundControl['vision_match_glance_actions'] = s.get(
               defs.screensaverGlanceFaceWho,
             );
@@ -884,6 +903,7 @@ class AnalyticsManager extends Manager {
       'glance': s.get(defs.screensaverGlanceEnabled),
       'widgets': widgets.toList()..sort(),
       'widget_count': widgetCount,
+      if (widgets.contains('calendar')) 'up_next_todos': upNextTodos,
       'wake_on_motion': s.get(defs.screensaverDismissOnMotion),
       'wake_on_face': s.get(defs.screensaverDismissOnFace),
       'wake_on_person': s.get(defs.screensaverDismissOnPerson),
@@ -957,6 +977,29 @@ class AnalyticsManager extends Manager {
         'calendar_opens': UsageCounters.bucket(
           _reportedCounts['calendar_opens'] ?? 0,
         ),
+      },
+      // To-do: counts and picks only, never the lists, their names, the
+      // people or the items.
+      'todo_lists': todoLists
+          .where((l) => l['on'] != false && l['hidden'] != true)
+          .length,
+      if (todoLists.isNotEmpty) ...{
+        'todo_lists_off': todoLists.where((l) => l['on'] == false).length,
+        'todo_lists_hidden': todoLists
+            .where((l) => l['on'] != false && l['hidden'] == true)
+            .length,
+        'todo_people': todoLists.where((l) => l['person'] is String).length,
+        'todo_open_on': s.get(defs.todoOpenOn),
+        'todo_sort': s.get(defs.todoSort),
+        'todo_show_completed': s.get(defs.todoShowCompleted),
+        'todo_add_again': s.get(defs.todoAddAgain),
+        'todo_allow_edit': s.get(defs.todoAllowEdit),
+        'todo_allow_delete': s.get(defs.todoAllowDelete),
+        'todo_menu': drawer.shows('todo'),
+        'todo_kiosk_allowed': s.get(defs.kioskAllowTodo),
+        'todo_idle_close_minutes': s.get(defs.todoIdleCloseMinutes),
+        for (final k in todoActivity)
+          k: UsageCounters.bucket(_reportedCounts[k] ?? 0),
       },
       // Music Library: switches and picks, and how often it was opened,
       // played from, searched and steered since the last report. Never
@@ -1234,6 +1277,11 @@ class AnalyticsManager extends Manager {
   /// source and Play next or Add to queue, tapped or asked for by voice,
   /// typed searches, queue edits from any player and requests through the
   /// music voice blueprint.
+  /// What the To-do counters cover since the last report: the view opened,
+  /// items checked off and items added on the kiosk's screen. Changes made
+  /// by voice or in Home Assistant are not counted.
+  static const todoActivity = ['todo_opens', 'todo_checks', 'todo_adds'];
+
   static const libraryActivity = [
     'library_opens',
     'library_plays_ma',

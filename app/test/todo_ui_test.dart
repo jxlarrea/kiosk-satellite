@@ -12,7 +12,11 @@ import 'package:kiosk_satellite/managers/todo/todo_manager.dart';
 import 'package:kiosk_satellite/managers/todo/todo_model.dart';
 import 'package:kiosk_satellite/ui/compass/compass_touch_claims.dart';
 import 'package:kiosk_satellite/ui/entity_picker.dart' show PickField;
+import 'package:kiosk_satellite/managers/screensaver/screensaver_widgets.dart';
+import 'package:kiosk_satellite/ui/calendar_overlay.dart' show CalendarBands;
 import 'package:kiosk_satellite/ui/kit.dart' show ControlBox;
+import 'package:kiosk_satellite/ui/screensaver_view.dart'
+    show CalendarWidgetOverlay;
 import 'package:kiosk_satellite/ui/settings_screen.dart';
 import 'package:kiosk_satellite/ui/theme.dart';
 import 'package:kiosk_satellite/ui/todo_overlay.dart';
@@ -355,6 +359,101 @@ void main() {
     sees('m1', 'Mia');
     await tester.pump(const Duration(milliseconds: 100));
     expect(tester.takeException(), isNull);
+    await letGo(tester, c);
+  });
+
+  testWidgets('Up next adds one line for the to-do items due today', (
+    tester,
+  ) async {
+    final c = await container();
+    tester.view.physicalSize = const Size(1280, 800);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    Future<void> show(Map<String, Object?> config, {Color? night}) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: CalendarWidgetOverlay(
+              // A new key each time, so the widget starts over.
+              key: UniqueKey(),
+              container: c,
+              spec: ScreensaverWidget(
+                position: 'top_left',
+                type: 'calendar',
+                config: {...screensaverWidgetDefaults('calendar'), ...config},
+              ),
+              nightColor: night,
+            ),
+          ),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 50));
+      c.todo.feed(lists: _lists, items: _items());
+      await tester.pump(const Duration(milliseconds: 50));
+      expect(tester.takeException(), isNull);
+    }
+
+    // Before 11 PM Feed Biscuit is still due and only the recycling is
+    // late. After it both are.
+    final late = DateTime.now().hour >= 23 ? 2 : 1;
+    final line = find.textContaining('5 to do today', findRichText: true);
+    final dots = find.byWidgetPredicate(
+      (w) => w is CustomPaint && w.painter is CalendarBands,
+    );
+    // Off until asked for: a widget saved before the switch has no line.
+    await show(const {});
+    expect(line, findsNothing);
+
+    // On: one line with what is due today, the overdue ones counted in,
+    // and the marks of the lists those are on. No item is named.
+    await show(const {'todos': true});
+    expect(line, findsOneWidget);
+    expect(
+      find.textContaining('$late overdue', findRichText: true),
+      findsOneWidget,
+    );
+    expect(find.text('Take out the recycling'), findsNothing);
+    // Chores, Leo and Mia have something due today. Groceries has not.
+    expect(find.byType(TodoDisc), findsNWidgets(3));
+
+    // A list hidden on this kiosk is left out of the count and the marks.
+    await c.todo.setHidden('todo.leo_s_tasks', true);
+    await show(const {'todos': true});
+    expect(find.textContaining('4 to do today', findRichText: true), findsOne);
+    expect(find.byType(TodoDisc), findsNWidgets(2));
+    await c.todo.setHidden('todo.leo_s_tasks', false);
+
+    // Colored dots and night mode draw one dot in the lists' colors.
+    await show(const {'todos': true, 'dots': true});
+    expect(find.byType(TodoDisc), findsNothing);
+    expect(dots, findsOneWidget);
+    await show(const {'todos': true}, night: const Color(0xFF822222));
+    expect(find.byType(TodoDisc), findsNothing);
+    expect(line, findsOneWidget);
+
+    // Nothing due today and nothing overdue: no line.
+    c.todo.feed(
+      lists: _lists,
+      items: {'todo.groceries': _items()['todo.groceries']!},
+    );
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(
+      find.textContaining('to do today', findRichText: true),
+      findsNothing,
+    );
+
+    // Both switches off is a widget of events, never an empty one.
+    await show(const {'todos': false, 'events': false});
+    expect(line, findsNothing);
+
+    // A tap on the line opens the To-do view on Today.
+    await show(const {'todos': true, 'events': false});
+    await tester.tap(line);
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(c.todo.visible.value, isTrue);
+    expect(c.todo.opening, todoSmartToday);
+
+    await tester.pumpWidget(const SizedBox());
     await letGo(tester, c);
   });
 

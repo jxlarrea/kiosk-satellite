@@ -421,6 +421,96 @@ void main() {
     expect(basic.keys.where((k) => '$k'.startsWith('brightness_')), isEmpty);
   });
 
+  test('to-do lists report counts and picks, never the lists or their '
+      'items', () async {
+    await build({
+      'ks.voice.runtime': 'dashboard',
+      'ks.todo.sort': 'due',
+      'ks.todo.allow_delete': false,
+      'ks.screensaver.widgets':
+          '[{"position":"top_left","type":"calendar","config":{"todos":true}}]',
+    });
+    commands.register(
+      Command(
+        name: 'todoLists',
+        description: 'stub',
+        handler: (_) async => const CommandResult.ok({
+          'lists': [
+            {
+              'entity': 'todo.sam_s_tasks',
+              'name': 'Sam',
+              'person': 'person.sam',
+              'personName': 'Sam',
+              'on': true,
+              'hidden': false,
+              'known': true,
+            },
+            {
+              'entity': 'todo.shopping_list',
+              'name': 'Shopping List',
+              'on': true,
+              'hidden': true,
+              'known': true,
+            },
+            {
+              'entity': 'todo.chores',
+              'name': 'Chores',
+              'on': false,
+              'hidden': false,
+              'known': true,
+            },
+            // Saved on the kiosk and gone from Home Assistant: not counted.
+            {
+              'entity': 'todo.old',
+              'name': 'Old',
+              'on': true,
+              'hidden': false,
+              'known': false,
+            },
+          ],
+        }),
+      ),
+    );
+    for (var i = 0; i < 7; i++) {
+      await UsageCounters.bump(settings, 'todo_opens');
+    }
+    await UsageCounters.bump(settings, 'todo_checks');
+    await pump();
+    final body = sent.single.body;
+    final usage = bodyOf(sent.single)['usage'] as Map;
+    expect(usage['todo_lists'], 1);
+    expect(usage['todo_lists_off'], 1);
+    expect(usage['todo_lists_hidden'], 1);
+    expect(usage['todo_people'], 1);
+    expect(usage['todo_open_on'], 'today');
+    expect(usage['todo_sort'], 'due');
+    expect(usage['todo_show_completed'], isTrue);
+    expect(usage['todo_add_again'], isTrue);
+    expect(usage['todo_allow_edit'], isTrue);
+    expect(usage['todo_allow_delete'], isFalse);
+    expect(usage['todo_kiosk_allowed'], isTrue);
+    expect(usage['todo_opens'], UsageCounters.bucket(7));
+    expect(usage['todo_checks'], '1-5');
+    expect(usage['todo_adds'], UsageCounters.bucket(0));
+    // The Up next widget lists to-do items.
+    expect(usage['up_next_todos'], isTrue);
+    // Nothing that names a list, a person or an item leaves the kiosk.
+    for (final secret in ['sam', 'Sam', 'shopping', 'Shopping', 'chores']) {
+      expect(body, isNot(contains(secret)), reason: secret);
+    }
+    // Sent counts start over.
+    expect(UsageCounters.read(settings)['todo_opens'] ?? 0, 0);
+  });
+
+  test('a kiosk with no to-do lists reports the count alone', () async {
+    await build({'ks.voice.runtime': 'dashboard'});
+    await pump();
+    final usage = bodyOf(sent.single)['usage'] as Map;
+    expect(usage['todo_lists'], 0);
+    expect(usage.keys.where((k) => '$k'.startsWith('todo_')), ['todo_lists']);
+    expect(usage.containsKey('up_next_todos'), isFalse);
+  });
+
   test('the calendar reports counts and picks, never its calendars', () async {
     await build({
       'ks.voice.runtime': 'dashboard',

@@ -26,8 +26,11 @@ import 'calendar_overlay.dart'
         CalendarPaint,
         CalendarScreen,
         calendarTime;
+import 'todo_widgets.dart' show TodoDisc;
 import '../managers/calendar/calendar_manager.dart';
 import '../managers/calendar/calendar_model.dart' as cal_model;
+import '../managers/todo/todo_manager.dart';
+import '../managers/todo/todo_model.dart' as todo_model;
 import '../app_container.dart';
 import '../l10n/messages.dart';
 import '../core/events.dart';
@@ -2284,6 +2287,10 @@ class _AlarmWidgetOverlayState extends State<AlarmWidgetOverlay> {
 /// day, those listed first) and the title. Empty once nothing more is on
 /// today, so the corner stays clear.
 /// A tap opens the calendar, the alarm widget's twin.
+///
+/// With Show to-do items on, one more line says how many to-do items are
+/// due today and how many of those are overdue, with the marks of the
+/// lists they are on. A tap on it opens the To-do view on Today.
 class CalendarWidgetOverlay extends StatefulWidget {
   const CalendarWidgetOverlay({
     super.key,
@@ -2305,6 +2312,14 @@ class _CalendarWidgetOverlayState extends State<CalendarWidgetOverlay> {
   Offset _offset = Offset.zero;
 
   CalendarManager get _cal => widget.container.calendar;
+  TodoManager get _todo => widget.container.todo;
+
+  /// Show to-do items, off until asked for.
+  bool get _todos => widget.spec.config['todos'] == true;
+
+  /// Show calendar events. On unless switched off, and on with both off,
+  /// so the widget's own switches never leave it empty.
+  bool get _events => widget.spec.config['events'] != false || !_todos;
 
   @override
   void initState() {
@@ -2330,7 +2345,16 @@ class _CalendarWidgetOverlayState extends State<CalendarWidgetOverlay> {
 
   void _watchToday() {
     final today = cal_model.dateOnly(DateTime.now());
-    _cal.watch(this, today, cal_model.addDays(today, _days));
+    if (_events) {
+      _cal.watch(this, today, cal_model.addDays(today, _days));
+    } else {
+      _cal.unwatch(this);
+    }
+    if (_todos) {
+      _todo.watch(this);
+    } else {
+      _todo.unwatch(this);
+    }
   }
 
   @override
@@ -2349,7 +2373,16 @@ class _CalendarWidgetOverlayState extends State<CalendarWidgetOverlay> {
   void dispose() {
     _shift?.cancel();
     _cal.unwatch(this);
+    _todo.unwatch(this);
     super.dispose();
+  }
+
+  Color _listColor(todo_model.TodoList list) {
+    final rgb = cal_model.parseRgb(list.color);
+    final base = rgb == null
+        ? const Color(0xFF6C9B9F)
+        : Color.fromARGB(255, rgb.$1, rgb.$2, rgb.$3);
+    return Color.lerp(base, Colors.white, .3)!;
   }
 
   Color _dotColor(String entity) {
@@ -2369,26 +2402,54 @@ class _CalendarWidgetOverlayState extends State<CalendarWidgetOverlay> {
   );
 
   Widget _upNext(BuildContext context) => ListenableBuilder(
-    listenable: Listenable.merge([_cal.snapshot, _cal.hidden, _cal.calendars]),
+    listenable: Listenable.merge([
+      _cal.snapshot,
+      _cal.hidden,
+      _cal.calendars,
+      _todo.items,
+      _todo.lists,
+      _todo.pictures,
+    ]),
     builder: (context, _) {
       final now = DateTime.now();
       final count = ((widget.spec.config['count'] as num?)?.toInt() ?? 3).clamp(
         1,
         5,
       );
-      final coming = cal_model
-          .upNext(
-            cal_model.visibleEvents(
-              _cal.snapshot.value.events,
-              _cal.hidden.value,
-            ),
-            now,
-            allDay: widget.spec.config['all_day'] != false,
-            days: _days,
-          )
-          .take(count)
-          .toList();
-      if (coming.isEmpty) return const SizedBox.shrink();
+      final coming = !_events
+          ? const <cal_model.CalendarEvent>[]
+          : cal_model
+                .upNext(
+                  cal_model.visibleEvents(
+                    _cal.snapshot.value.events,
+                    _cal.hidden.value,
+                  ),
+                  now,
+                  allDay: widget.spec.config['all_day'] != false,
+                  days: _days,
+                )
+                .take(count)
+                .toList();
+      // The to-do line: what is due today on the lists this kiosk shows,
+      // the overdue items counted in, and the lists those are on.
+      final due = !_todos
+          ? null
+          : todo_model.todayEntries(
+              [for (final l in _todo.shown) l.entity],
+              _todo.items.value,
+              now,
+            );
+      final overdue = due?.overdue.length ?? 0;
+      final toDo = overdue + (due?.today.length ?? 0);
+      final onLists = {
+        if (due != null)
+          for (final e in [...due.overdue, ...due.today]) e.entity,
+      };
+      final marks = [
+        for (final l in _todo.shown)
+          if (onLists.contains(l.entity)) l,
+      ].take(3).toList();
+      if (coming.isEmpty && toDo == 0) return const SizedBox.shrink();
       final corner = _cornerAlignment(widget.spec.position);
       final color =
           widget.nightColor ?? _widgetRgb(widget.spec.config['color']);
@@ -2434,20 +2495,24 @@ class _CalendarWidgetOverlayState extends State<CalendarWidgetOverlay> {
           : l10n(context).calendarHappeningNow;
       // The times share the widest one's width, so the titles line up.
       final timeStyle = style(textSize, alpha: .72);
-      final timeWidth = coming
-          .map(
-            (e) => (TextPainter(
-              text: TextSpan(
-                text: when(e),
-                // What the Text below draws with: the theme's
-                // family under the widget's own style.
-                style: DefaultTextStyle.of(context).style.merge(timeStyle),
-              ),
-              textDirection: Directionality.of(context),
-              textScaler: MediaQuery.textScalerOf(context),
-            )..layout()).width,
-          )
-          .reduce(max);
+      final timeWidth = coming.isEmpty
+          ? 0.0
+          : coming
+                .map(
+                  (e) => (TextPainter(
+                    text: TextSpan(
+                      text: when(e),
+                      // What the Text below draws with: the theme's
+                      // family under the widget's own style.
+                      style: DefaultTextStyle.of(
+                        context,
+                      ).style.merge(timeStyle),
+                    ),
+                    textDirection: Directionality.of(context),
+                    textScaler: MediaQuery.textScalerOf(context),
+                  )..layout()).width,
+                )
+                .reduce(max);
       // Each event's calendars as their people's pictures (the initial on
       // the calendar's color without one), or the colored dot when the
       // widget asks for it. Night mode keeps to the dots, so a bright
@@ -2457,12 +2522,15 @@ class _CalendarWidgetOverlayState extends State<CalendarWidgetOverlay> {
       final avatarSize = textSize * 1.1;
       final avatarPaint = CalendarPaint(context, _cal, dark: true);
       // The pictures' slot takes the widest stack, so the times line up.
+      // The to-do line's marks count as one more stack.
+      final widest = [
+        for (final e in coming) e.calendars.length,
+        marks.length,
+        1,
+      ].reduce(max);
       final leadWidth = dots
           ? textSize * .42
-          : avatarSize +
-                4 +
-                (avatarSize - 7) *
-                    (coming.map((e) => e.calendars.length).reduce(max) - 1);
+          : avatarSize + 4 + (avatarSize - 7) * (widest - 1);
       Widget lead(cal_model.CalendarEvent e) => dots
           ? SizedBox(
               width: textSize * .42,
@@ -2527,6 +2595,108 @@ class _CalendarWidgetOverlayState extends State<CalendarWidgetOverlay> {
           ),
         ],
       ];
+      if (toDo > 0) {
+        // One line for everything to do: the lists' marks, how many items
+        // are due today and how many of them are overdue.
+        const ring = Color(0xFF1A1B1E);
+        final step = avatarSize - 7;
+        final lead = dots
+            ? SizedBox(
+                width: textSize * .42,
+                height: textSize * .42,
+                child: CustomPaint(
+                  painter: CalendarBands([
+                    for (final l in marks) _listColor(l),
+                  ], circle: true),
+                ),
+              )
+            : SizedBox(
+                width: leadWidth,
+                child: Align(
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: SizedBox(
+                    width: avatarSize + 4 + step * (marks.length - 1),
+                    height: avatarSize + 4,
+                    child: Stack(
+                      children: [
+                        for (final (i, l) in marks.indexed)
+                          Positioned(
+                            left: i * step,
+                            top: 0,
+                            child: Container(
+                              padding: const EdgeInsets.all(2),
+                              decoration: const BoxDecoration(
+                                color: ring,
+                                shape: BoxShape.circle,
+                              ),
+                              child: TodoDisc(
+                                container: widget.container,
+                                list: l,
+                                size: avatarSize,
+                                dark: true,
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+              );
+        // Night mode draws in one color, so the count carries the warning.
+        final late = widget.nightColor ?? const Color(0xFFE08A63);
+        final strings = l10n(context);
+        rows.add(
+          Padding(
+            padding: EdgeInsets.only(top: rows.isEmpty ? 0 : textSize * .4),
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () => widget.container.commands.execute('openTodo', const {
+                'list': todoSmartToday,
+              }),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  lead,
+                  SizedBox(width: textSize * .55),
+                  ConstrainedBox(
+                    // As wide as an event's time and title together.
+                    constraints: BoxConstraints(
+                      maxWidth: timeWidth + textSize * .55 + size.width * .32,
+                    ),
+                    child: Text.rich(
+                      TextSpan(
+                        children: [
+                          TextSpan(
+                            text: strings.calendarWidgetTodoToday('$toDo'),
+                          ),
+                          if (overdue > 0) ...[
+                            TextSpan(
+                              text: ' · ',
+                              style: TextStyle(
+                                color: color.withValues(alpha: .62),
+                              ),
+                            ),
+                            TextSpan(
+                              text: strings.todoOverdueShort('$overdue'),
+                              style: TextStyle(
+                                color: late,
+                                fontWeight: font.weight ?? FontWeight.w400,
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: style(textSize, weight: FontWeight.w500),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      }
       return Stack(
         fit: StackFit.expand,
         children: [
@@ -2541,10 +2711,14 @@ class _CalendarWidgetOverlayState extends State<CalendarWidgetOverlay> {
                 offset: _offset,
                 child: GestureDetector(
                   behavior: HitTestBehavior.opaque,
-                  onTap: () => widget.container.commands.execute(
-                    'openCalendar',
-                    const {'view': 'schedule'},
-                  ),
+                  onTap: () => _events
+                      ? widget.container.commands.execute(
+                          'openCalendar',
+                          const {'view': 'schedule'},
+                        )
+                      : widget.container.commands.execute('openTodo', const {
+                          'list': todoSmartToday,
+                        }),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: right

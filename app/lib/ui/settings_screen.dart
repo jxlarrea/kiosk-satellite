@@ -6937,6 +6937,31 @@ class _WidgetsEditorState extends State<_WidgetsEditor> {
                               setDialogState(() => config['days'] = d ?? 1),
                         ),
                       ),
+                      // What it lists. One of the two stays on: switching
+                      // the last one off switches the other on.
+                      SwitchListTile(
+                        contentPadding: EdgeInsets.zero,
+                        title: Text(l10n(context).calendarWidgetShowEvents),
+                        value:
+                            config['events'] != false ||
+                            config['todos'] != true,
+                        onChanged: (v) => setDialogState(() {
+                          config['events'] = v;
+                          if (!v) config['todos'] = true;
+                        }),
+                      ),
+                      SwitchListTile(
+                        contentPadding: EdgeInsets.zero,
+                        title: Text(l10n(context).calendarWidgetShowTodos),
+                        subtitle: Text(
+                          l10n(context).calendarWidgetShowTodosHint,
+                        ),
+                        value: config['todos'] == true,
+                        onChanged: (v) => setDialogState(() {
+                          config['todos'] = v;
+                          if (!v) config['events'] = true;
+                        }),
+                      ),
                       SwitchListTile(
                         contentPadding: EdgeInsets.zero,
                         title: Text(l10n(context).calendarWidgetAllDay),

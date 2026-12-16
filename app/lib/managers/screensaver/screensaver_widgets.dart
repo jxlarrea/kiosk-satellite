@@ -182,7 +182,9 @@ Map<String, Object?> screensaverWidgetDefaults(String type) => switch (type) {
   // starting today, each marked with its calendars' pictures, or with a
   // dot in their colors when [dots] is on (issue #1285). [all_day] off
   // lists only timed events (issue #1312). A widget saved before it reads
-  // as on.
+  // as on. [todos] adds one line with how many to-do items are due today
+  // and overdue, and [events] off leaves the calendar out. A widget saved
+  // before them reads as events alone.
   'calendar' => {
     'color': '250,250,250',
     'scale': screensaverWidgetScaleDefault,
@@ -192,6 +194,8 @@ Map<String, Object?> screensaverWidgetDefaults(String type) => switch (type) {
     'days': 1,
     'all_day': true,
     'dots': false,
+    'events': true,
+    'todos': false,
   },
   'entity' => {
     'entity': '',

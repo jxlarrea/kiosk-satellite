@@ -303,6 +303,10 @@ class UiStrings {
   String get calendarWidgetAllDay => _msg('calendarWidgetAllDay');
   String get calendarWidgetDots => _msg('calendarWidgetDots');
   String get calendarWidgetDotsHint => _msg('calendarWidgetDotsHint');
+  String get calendarWidgetShowEvents => _msg('calendarWidgetShowEvents');
+  String get calendarWidgetShowTodos => _msg('calendarWidgetShowTodos');
+  String get calendarWidgetShowTodosHint => _msg('calendarWidgetShowTodosHint');
+  String calendarWidgetTodoToday(String count) => _fmt('calendarWidgetTodoToday', <String, String>{'count': count});
   String get calendarVoiceSection => _msg('calendarVoiceSection');
   String get calendarVoiceManage => _msg('calendarVoiceManage');
   String get calendarVoiceHint => _msg('calendarVoiceHint');
