@@ -138,6 +138,10 @@ class TodoManager extends Manager {
   Timer? _close;
   DateTime? _updatedAt;
   ({String id, String name})? _atKiosk;
+
+  /// How many times Home Assistant has given the lists, so a read can
+  /// tell a fresh answer from the one before it.
+  int _directoryReads = 0;
   Timer? _leaving;
 
   @override
@@ -254,13 +258,19 @@ class TodoManager extends Manager {
   /// The lists read from Home Assistant now, for a caller that draws
   /// nothing: the ones already here when Home Assistant does not answer.
   Future<List<TodoList>> readLists() async {
+    // The lists are followed right now: what is here is current.
+    // Otherwise the lists here are from the last time something followed
+    // them, and Home Assistant may have made or removed one since.
+    final followed = _directoryEnd != null && link.value == TodoLink.live;
+    final seen = _directoryReads;
     final holder = Object();
     watch(holder, entities: const {});
     try {
-      final until = _clock().add(const Duration(seconds: 8));
-      while (directory.value == null &&
+      final waited = Stopwatch()..start();
+      while (!followed &&
+          _directoryReads == seen &&
           link.value != TodoLink.offline &&
-          _clock().isBefore(until)) {
+          waited.elapsed < const Duration(seconds: 8)) {
         await Future<void>.delayed(const Duration(milliseconds: 100));
       }
     } finally {
@@ -755,6 +765,7 @@ class TodoManager extends Manager {
       }
     }
     if (data is! Map) return;
+    _directoryReads++;
     final rawLists = data['lists'];
     directory.value = [
       if (rawLists is List)

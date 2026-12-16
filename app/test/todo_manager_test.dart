@@ -215,6 +215,34 @@ void main() {
     expect(socket.ended, containsAll(['template', 'todo.groceries']));
   });
 
+  test('the lists command asks Home Assistant again when nothing is on '
+      'screen', () async {
+    await build();
+    List<String> read(CommandResult? r) => [
+      for (final l in (r!.data as Map)['lists'] as List)
+        if ((l as Map)['known'] == true) '${l['entity']}',
+    ];
+    final first = await commands.execute('todoLists', const {});
+    expect(read(first), isNot(contains('todo.shopping_list')));
+    // Nothing follows the lists any more.
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    expect(todo.link.value, TodoLink.idle);
+    // A list made in Home Assistant and one removed while nothing on the
+    // kiosk follows the lists.
+    socket.lists
+      ..add({
+        'e': 'todo.shopping_list',
+        'n': 'Shopping List',
+        's': '0',
+        'f': 127,
+      })
+      ..removeWhere((l) => l['e'] == 'todo.groceries');
+    final second = await commands.execute('todoLists', const {});
+    expect(read(second), contains('todo.shopping_list'));
+    expect(read(second), isNot(contains('todo.groceries')));
+    expect(socket.templates, hasLength(2));
+  });
+
   test('a card watches its own list and Settings none', () async {
     await build();
     final settingsPage = Object(), card = Object();
