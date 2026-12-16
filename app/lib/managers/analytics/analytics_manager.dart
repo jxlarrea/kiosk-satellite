@@ -225,9 +225,13 @@ class AnalyticsManager extends Manager {
     try {
       final body = await buildSnapshot();
       if (body == null) return false;
-      final ok = await _post(body);
-      if (ok) {
-        await UsageCounters.consume(_settings, _reportedCounts);
+      final outcome = await _post(body);
+      final ok = outcome == _Post.sent;
+      if (ok) await UsageCounters.consume(_settings, _reportedCounts);
+      // A snapshot the receiver refuses for what it holds would be refused
+      // again in an hour: the next one waits a day too, and the counts
+      // stay for it.
+      if (ok || outcome == _Post.refused) {
         await _settings.setInternal(
           _lastSnapshotKey,
           '${_now().toUtc().millisecondsSinceEpoch}',
@@ -266,24 +270,7 @@ class AnalyticsManager extends Manager {
     final app = await _appInfo();
     final android = await _androidInfo();
     var any = false;
-    for (final (fp, e) in pending) {
-      final body = {
-        'schema': schema,
-        'kind': 'crash',
-        'install_id': await _ensureInstallId(),
-        'sent_at': _now().toUtc().toIso8601String(),
-        // The version that crashed, when the journal says; the running
-        // one is only a fallback for a headerless entry.
-        'app': {...app, if (e.appVersion != null) 'version': e.appVersion},
-        'android': android,
-        if (e.recordedAt != null) 'recorded_at': e.recordedAt,
-        'cause': e.watchdog ? 'watchdog' : 'exception',
-        'crash': clipDiagnostics(scrubDiagnostics(e.text)),
-      };
-      if (!await _post(body)) {
-        break;
-      }
-      any = true;
+    Future<void> remember(String fp) async {
       sent.add(fp);
       await _settings.setInternal(
         _sentCrashesKey,
@@ -295,6 +282,36 @@ class AnalyticsManager extends Manager {
             )
             .join(','),
       );
+    }
+
+    for (final (fp, e) in pending) {
+      final text = stripControl(e.text);
+      // An entry that was nothing but control characters, or a header with
+      // its trace lost to them, says nothing: never looked at again.
+      if (CrashEntry(text: text).headline.isEmpty) {
+        await remember(fp);
+        continue;
+      }
+      final body = {
+        'schema': schema,
+        'kind': 'crash',
+        'install_id': await _ensureInstallId(),
+        'sent_at': _now().toUtc().toIso8601String(),
+        // The version that crashed, when the journal says; the running
+        // one is only a fallback for a headerless entry.
+        'app': {...app, if (e.appVersion != null) 'version': e.appVersion},
+        'android': android,
+        if (e.recordedAt != null) 'recorded_at': e.recordedAt,
+        'cause': e.watchdog ? 'watchdog' : 'exception',
+        'crash': clipDiagnostics(scrubDiagnostics(text)),
+      };
+      final outcome = await _post(body);
+      // Offline or the server is down: the next tick tries again.
+      if (outcome == _Post.failed) break;
+      // Sent, or refused for what it holds, which no retry changes: either
+      // way this entry is done, and the ones after it get their turn.
+      if (outcome == _Post.sent) any = true;
+      await remember(fp);
     }
     return any;
   }
@@ -1446,7 +1463,9 @@ class AnalyticsManager extends Manager {
     }
   }
 
-  Future<bool> _post(Map<String, Object?> body) async {
+  /// How a report fared: taken, refused for what it holds (a 4xx other
+  /// than a timeout or a rate limit), or not delivered.
+  Future<_Post> _post(Map<String, Object?> body) async {
     final client = clientFactory();
     try {
       final res = await client
@@ -1456,17 +1475,20 @@ class AnalyticsManager extends Manager {
             body: jsonEncode(body),
           )
           .timeout(const Duration(seconds: 20));
-      if (res.statusCode >= 200 && res.statusCode < 300) {
-        log.debug(name, 'sent ${body['kind']} (${res.statusCode})');
-        return true;
+      final code = res.statusCode;
+      if (code >= 200 && code < 300) {
+        log.debug(name, 'sent ${body['kind']} ($code)');
+        return _Post.sent;
       }
-      log.debug(name, '${body['kind']} refused: HTTP ${res.statusCode}');
-      return false;
+      log.debug(name, '${body['kind']} refused: HTTP $code');
+      return code >= 400 && code < 500 && code != 408 && code != 429
+          ? _Post.refused
+          : _Post.failed;
     } catch (e) {
       // Offline, DNS-blocked, or the server is down: all fine, and none of
       // them worth more than a debug line. The next tick tries again.
       log.debug(name, '${body['kind']} not sent: $e');
-      return false;
+      return _Post.failed;
     } finally {
       client.close();
     }
@@ -1488,3 +1510,5 @@ String dockEdge(String position) {
   if (v.isEmpty && h.isEmpty) return 'center';
   return [v, h].where((e) => e.isNotEmpty).join('_');
 }
+
+enum _Post { sent, refused, failed }

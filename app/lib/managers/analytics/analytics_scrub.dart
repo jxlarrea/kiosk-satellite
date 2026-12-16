@@ -77,6 +77,15 @@ String scrubDiagnostics(String text) => text
     .replaceAll(_email, '<email>')
     .replaceAll(_entity, '<entity>');
 
+final _control = RegExp(r'[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]+');
+
+/// [text] without its control characters, line breaks and tabs kept. A
+/// crash journal whose write a power cut interrupted holds blocks of NUL
+/// bytes. JSON writes each one as six characters, so a trace clipped to
+/// its length still made a report several times the size the receiver
+/// takes, which it refused every hour.
+String stripControl(String text) => text.replaceAll(_control, '');
+
 /// [text] cut to [max] characters, keeping the start: the first lines of a
 /// trace name the exception and where it was thrown, which is the part that
 /// tells crashes apart.
