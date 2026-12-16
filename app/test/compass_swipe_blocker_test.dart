@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kiosk_satellite/app_container.dart';
+import 'package:kiosk_satellite/managers/dlna/dlna_manager.dart';
 import 'package:kiosk_satellite/managers/settings/definitions.dart' as defs;
 import 'package:kiosk_satellite/ui/compass/compass_controller.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -47,5 +48,29 @@ void main() {
     c.calendar.visible.value = false;
     c.browser.overlayUrl.value = 'https://example.com';
     expect(compass.swipeBlocker, 'a link page is open');
+  });
+
+  test('DLNA blocks swipes only while covering the screen', () async {
+    final (c, compass) = await setUpCompass();
+    c.dlna.media.value = const DlnaMedia(
+      uri: 'http://example.test/song.mp3',
+      kind: 'audio',
+      metadata: '',
+    );
+    c.dlna.transportState.value = 'PLAYING';
+    expect(compass.swipeBlocker, 'DLNA media is playing');
+
+    await c.settings.set(defs.dlnaAudioBackground, true);
+    expect(compass.swipeBlocker, isNull);
+
+    c.dlna.media.value = const DlnaMedia(
+      uri: 'http://example.test/movie.mkv',
+      kind: 'video',
+      metadata: '',
+    );
+    expect(compass.swipeBlocker, 'DLNA media is playing');
+
+    c.dlna.transportState.value = 'STOPPED';
+    expect(compass.swipeBlocker, isNull);
   });
 }

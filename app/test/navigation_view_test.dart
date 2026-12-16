@@ -3,6 +3,7 @@ import 'package:flutter/animation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kiosk_satellite/app_container.dart';
 import 'package:kiosk_satellite/core/events.dart';
+import 'package:kiosk_satellite/managers/dlna/dlna_manager.dart';
 import 'package:kiosk_satellite/managers/native_dashboards/dashboard_model.dart';
 import 'package:kiosk_satellite/managers/settings/definitions.dart' as defs;
 import 'package:kiosk_satellite/ui/compass/compass_controller.dart';
@@ -206,6 +207,16 @@ void main() {
     compass.overlaysHidden.value = true;
     expect(tracker.viewsLayerHidden.value, isTrue);
     compass.overlaysHidden.value = false;
+    expect(tracker.viewsLayerHidden.value, isFalse);
+
+    c.dlna.media.value = const DlnaMedia(
+      uri: 'http://example.test/movie.mkv',
+      kind: 'video',
+      metadata: '',
+    );
+    c.dlna.transportState.value = 'PLAYING';
+    expect(tracker.viewsLayerHidden.value, isTrue);
+    c.dlna.stopPlayback();
     expect(tracker.viewsLayerHidden.value, isFalse);
   });
 }

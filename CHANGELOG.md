@@ -2,6 +2,11 @@
 
 All notable changes to Kiosk Satellite are documented here. Full release notes for each version are available on the [releases page](https://github.com/jxlarrea/kiosk-satellite/releases).
 
+## Unreleased
+
+### Fixed
+- **DLNA media playing behind native dashboards and Compass views (#1957).** Media pushed over DLNA was drawn underneath Compass views, native dashboards, popups and link pages, so video played behind an opaque dashboard with sound only or flickered inside a live WebRTC camera card while both video surfaces stayed active at once. Tapping the screen also hit the dashboard instead of stopping playback. The DLNA overlay now shows on top of Compass views, native dashboards, popups and full-screen pages while pausing covered dashboards and releasing live camera card streams until playback stops. Tapping the screen or pressing Back or Home stops DLNA first without closing hidden dialogs underneath. A camera view opened over DLNA, such as a doorbell, still shows on top.
+
 ## v2026.12.22 - 2026-12-15
 
 ### Added

@@ -12,8 +12,10 @@ void main() {
     bool overlayUp = false,
     bool overlayOnTop = false,
     bool cameraViewUp = false,
+    bool compassCameraView = false,
     bool cameraFocused = false,
     bool screensaverActive = false,
+    bool dlnaCovers = false,
     bool lockdown = false,
     bool locked = false,
     bool quickMenuAvailable = false,
@@ -24,8 +26,10 @@ void main() {
     overlayUp: overlayUp,
     overlayOnTop: overlayOnTop,
     cameraViewUp: cameraViewUp,
+    compassCameraView: compassCameraView,
     cameraFocused: cameraFocused,
     screensaverActive: screensaverActive,
+    dlnaCovers: dlnaCovers,
     lockdown: lockdown,
     locked: locked,
     quickMenuAvailable: quickMenuAvailable,
@@ -91,6 +95,32 @@ void main() {
 
     test('under lockdown the screensaver is left alone, as before', () {
       expect(decide(lockdown: true, screensaverActive: true), BackAction.back);
+    });
+
+    test('DLNA media covering the screen stops on back before pages under it', () {
+      expect(decide(dlnaCovers: true), BackAction.stopDlna);
+      expect(
+        decide(dlnaCovers: true, drawerOpen: true, launcherVisible: true),
+        BackAction.stopDlna,
+      );
+      expect(
+        decide(dlnaCovers: true, overlayUp: true, overlayOnTop: true),
+        BackAction.stopDlna,
+      );
+      expect(
+        decide(dlnaCovers: true, cameraViewUp: true, compassCameraView: true),
+        BackAction.stopDlna,
+      );
+      // A camera view opened over DLNA (such as a doorbell) closes first.
+      expect(
+        decide(dlnaCovers: true, cameraViewUp: true),
+        BackAction.hideCameraView,
+      );
+      expect(
+        decide(dlnaCovers: true, cameraViewUp: true, cameraFocused: true),
+        BackAction.unfocusCamera,
+      );
+      expect(decide(lockdown: true, dlnaCovers: true), BackAction.back);
     });
 
     test('covering surfaces keep their old jobs, one layer at a time', () {

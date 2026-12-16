@@ -18,16 +18,22 @@ import '../../managers/camera/kiosk_cameras.dart';
 /// the library's own default, and every camera then carried candidates
 /// on 127.0.0.1 that no server can reach, each one pinged and failing for
 /// as long as the stream plays.
-Future<void> cameraWebRtcReady() => _webRtcReady ??= WebRTC.initialize(
-  options: {
-    'logSeverity': 'none',
-    'networkIgnoreMask': ['adapterTypeLoopback'],
-    'androidAudioConfiguration': {
-      'androidAudioAttributesUsageType': 'media',
-      'androidAudioAttributesContentType': 'movie',
+Future<void> cameraWebRtcReady() async {
+  if (_webRtcInitialized) return;
+  await (_webRtcReady ??= WebRTC.initialize(
+    options: {
+      'logSeverity': 'none',
+      'networkIgnoreMask': ['adapterTypeLoopback'],
+      'androidAudioConfiguration': {
+        'androidAudioAttributesUsageType': 'media',
+        'androidAudioAttributesContentType': 'movie',
+      },
     },
-  },
-);
+  ).whenComplete(() => _webRtcReady = null));
+  _webRtcInitialized = true;
+}
+
+bool _webRtcInitialized = false;
 Future<void>? _webRtcReady;
 
 /// How long a connection has to show its first frame before it counts as

@@ -8,22 +8,84 @@ import '../app_container.dart';
 import '../managers/camera/models.dart';
 import 'camera_player/native_camera_player.dart';
 
-class CameraViewOverlay extends StatelessWidget {
+class CameraViewOverlay extends StatefulWidget {
   const CameraViewOverlay({super.key, required this.container});
 
   final AppContainer container;
 
   @override
-  Widget build(BuildContext context) => ValueListenableBuilder<String?>(
-    valueListenable: container.camera.activeViewId,
-    builder: (context, viewId, _) {
-      // A saved view, or the view of one camera a dashboard card opened.
-      final view = viewId == null ? null : container.camera.activeView;
-      return Positioned.fill(
-        child: ClosingCameraPlayer(container: container, view: view),
-      );
-    },
-  );
+  State<CameraViewOverlay> createState() => _CameraViewOverlayState();
+}
+
+class _CameraViewOverlayState extends State<CameraViewOverlay> {
+  final _paused = ValueNotifier<bool>(false);
+  late Listenable _inputs;
+
+  AppContainer get _c => widget.container;
+
+  bool get _underDlna =>
+      _c.camera.showingCompassView && _c.dlna.coversScreen;
+
+  Listenable _buildInputs(AppContainer c) => Listenable.merge([
+    c.camera.activeViewId,
+    c.camera.compassViewId,
+    c.dlna.media,
+    c.dlna.transportState,
+    c.dlna.pending,
+    c.voice.covers,
+  ]);
+
+  @override
+  void initState() {
+    super.initState();
+    _inputs = _buildInputs(_c)..addListener(_sync);
+    _sync();
+  }
+
+  @override
+  void didUpdateWidget(CameraViewOverlay old) {
+    super.didUpdateWidget(old);
+    if (old.container != widget.container) {
+      _inputs.removeListener(_sync);
+      _inputs = _buildInputs(_c)..addListener(_sync);
+      _sync();
+    }
+  }
+
+  @override
+  void dispose() {
+    _inputs.removeListener(_sync);
+    _paused.dispose();
+    super.dispose();
+  }
+
+  void _sync() {
+    _paused.value = _underDlna || _c.voice.covers.value;
+    if (mounted) setState(() {});
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final viewId = _c.camera.activeViewId.value;
+    // A saved view or the view of one camera a dashboard card opened.
+    final view = viewId == null ? null : _c.camera.activeView;
+    // As a Compass view it steps aside under DLNA like a native dashboard.
+    // Another view opened over it (such as a doorbell) stays on top.
+    final off = _underDlna;
+    return Positioned.fill(
+      child: Offstage(
+        offstage: off,
+        child: TickerMode(
+          enabled: !off,
+          child: ClosingCameraPlayer(
+            container: _c,
+            view: view,
+            paused: _paused,
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 /// Renders [view], and when it goes away keeps the player mounted offstage

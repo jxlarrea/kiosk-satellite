@@ -191,7 +191,7 @@ class _CameraCardState extends State<CameraCard> {
     _leave?.cancel();
     _refresh?.cancel();
     _retry?.cancel();
-    _stop();
+    _stop(refresh: false);
     super.dispose();
   }
 
@@ -304,7 +304,7 @@ class _CameraCardState extends State<CameraCard> {
     _again(const Duration(seconds: 10));
   }
 
-  void _stop() {
+  void _stop({bool refresh = true}) {
     final video = _video, stream = _stream;
     _video = null;
     _stream = null;
@@ -315,7 +315,7 @@ class _CameraCardState extends State<CameraCard> {
       unawaited(video.dispose());
     }
     stream?.dispose();
-    if ((video != null || stream != null) && mounted) {
+    if (refresh && (video != null || stream != null) && mounted) {
       // A fresh picture under the next try.
       _freshPicture();
       setState(() {});

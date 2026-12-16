@@ -276,6 +276,7 @@ class CompassController {
     c.launcher.compassView.value = kind == 'app_launcher';
     c.intercom.compassView.value = kind == 'intercom';
     c.camera.compassView.value = kind == 'camera';
+    c.camera.compassViewId.value = kind == 'camera' ? currentView.id : null;
     c.nativeDashboards.compassPath.value = kind == 'native_dashboard'
         ? currentView.path
         : null;
@@ -427,7 +428,7 @@ class CompassController {
     if (c.plugins.windows.value.isNotEmpty && currentView.isDashboard) {
       return 'a plugin window is open';
     }
-    if (c.dlna.media.value != null) return 'DLNA media is playing';
+    if (c.dlna.coversScreen) return 'DLNA media is playing';
     final phase = c.alarms.status.value.phase;
     if (phase == AlarmPhase.ringing || phase == AlarmPhase.sunrise) {
       return 'an alarm is ringing';

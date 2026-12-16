@@ -47,6 +47,9 @@ class NavigationViewTracker {
     c.screensaver.activeView,
     c.screensaver.nowPlayingCovers,
     c.sendspin.fullscreenLayout,
+    c.dlna.media,
+    c.dlna.transportState,
+    c.dlna.pending,
     compass.menuVisible,
     compass.current,
     compass.overlaysHidden,
@@ -128,6 +131,7 @@ class NavigationViewTracker {
     if (compass.overlaysHidden.value) return true;
     if (now.view == 'menu') return true;
     if (drawer.status != AnimationStatus.dismissed) return true;
+    if (c.dlna.coversScreen) return true;
     if (!c.screensaver.isActive) return false;
     return !(compass.enabled &&
         now.view == 'now_playing' &&

@@ -21,6 +21,10 @@ enum BackAction {
   /// else — it must not also close or step something invisible behind it.
   stopScreensaver,
 
+  /// Media pushed over DLNA is covering the screen: stop it, as a tap on
+  /// its overlay does, without touching anything hidden behind it.
+  stopDlna,
+
   /// The menu is open (an edge swipe opened it, or the double-back window
   /// has lapsed): close it, nothing more.
   closeDrawer,
@@ -69,13 +73,23 @@ BackAction decideBack({
   required bool overlayUp,
   bool overlayOnTop = false,
   required bool cameraViewUp,
+  bool compassCameraView = false,
   required bool cameraFocused,
   required bool screensaverActive,
+  bool dlnaCovers = false,
   required bool lockdown,
   required bool locked,
   required bool quickMenuAvailable,
 }) {
   if (screensaverActive && !lockdown) return BackAction.stopScreensaver;
+  if (dlnaCovers && !lockdown) {
+    if (cameraViewUp && !compassCameraView) {
+      return cameraFocused
+          ? BackAction.unfocusCamera
+          : BackAction.hideCameraView;
+    }
+    return BackAction.stopDlna;
+  }
   if (drawerOpen) {
     return armed ? BackAction.closeDrawerAndBack : BackAction.closeDrawer;
   }

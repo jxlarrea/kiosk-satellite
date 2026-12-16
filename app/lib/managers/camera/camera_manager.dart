@@ -47,6 +47,16 @@ class CameraManager extends Manager {
   /// then decides when it goes (Return to center), so Auto-dismiss stands
   /// down. Live cameras still hold the screensaver off.
   final compassView = ValueNotifier<bool>(false);
+
+  /// The id of the camera view Compass rests on right now or null. Another
+  /// view opened over it (such as a doorbell) does not match and stays on top
+  /// of DLNA.
+  final compassViewId = ValueNotifier<String?>(null);
+
+  /// Whether the open camera view is the Compass view in hand rather than
+  /// one opened over it.
+  bool get showingCompassView =>
+      activeViewId.value != null && activeViewId.value == compassViewId.value;
   final focusedCameraId = ValueNotifier<String?>(null);
 
   /// True while the opened view fills the screen: slid all the way in and
@@ -134,7 +144,7 @@ class CameraManager extends Manager {
     _autoDismiss = null;
     if (activeViewId.value == null) return;
     // As a Compass view, Return to center decides when it goes.
-    if (compassView.value) return;
+    if (showingCompassView) return;
     final seconds = _settings.get(defs.cameraAutoDismissSeconds).toInt();
     if (seconds <= 0) return;
     _autoDismiss = Timer(Duration(seconds: seconds), () {
@@ -150,6 +160,7 @@ class CameraManager extends Manager {
     activeViewId.addListener(_armAutoDismiss);
     focusedCameraId.addListener(_armAutoDismiss);
     compassView.addListener(_armAutoDismiss);
+    compassViewId.addListener(_armAutoDismiss);
     _settingsSub = bus.on<SettingChanged>().listen((event) {
       if (event.key == defs.cameraAutoDismissSeconds.key) {
         // A changed duration re-times an already-open view from now.
@@ -368,7 +379,9 @@ class CameraManager extends Manager {
     await _relayServer?.close(force: true);
     _relayServer = null;
     compassView.removeListener(_armAutoDismiss);
+    compassViewId.removeListener(_armAutoDismiss);
     compassView.dispose();
+    compassViewId.dispose();
     viewCovers.dispose();
     activeViewId.dispose();
     focusedCameraId.dispose();
