@@ -1079,6 +1079,12 @@ bool badgeShowsIcon(
   _ => card['show_icon'] != false,
 };
 
+/// Whether a Badges card draws each badge as a chip, on unless
+/// `show_background` is off. Off, a badge is its icon and its text on the
+/// page, as Home Assistant's heading badges are.
+bool badgesShowBackground(Map<String, Object?> card) =>
+    card['show_background'] != false;
+
 /// The card types whose color rules color each entity of their list.
 const rowRuledCardTypes = {'entities', 'glance', 'badges'};
 

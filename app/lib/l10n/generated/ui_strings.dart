@@ -3782,6 +3782,7 @@ class UiStrings {
   String get nativeDashboardsInfoLastChanged => _msg('nativeDashboardsInfoLastChanged');
   String get nativeDashboardsShowEntityPicture => _msg('nativeDashboardsShowEntityPicture');
   String get nativeDashboardsShowState => _msg('nativeDashboardsShowState');
+  String get nativeDashboardsShowBadgeBackground => _msg('nativeDashboardsShowBadgeBackground');
   String get nativeDashboardsShowName => _msg('nativeDashboardsShowName');
   String get nativeDashboardsGraphHeight => _msg('nativeDashboardsGraphHeight');
   String get nativeDashboardsGraphSoftBounds => _msg('nativeDashboardsGraphSoftBounds');

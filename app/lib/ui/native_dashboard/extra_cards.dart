@@ -454,21 +454,42 @@ double badgesHeight(
   bool Function(Object? visibility)? shows,
 }) {
   // A badge with no name and no state is a circle around its icon, and
-  // many more of those fit on a line.
+  // many more of those fit on a line. With no background a badge is as
+  // wide as its icon and its text.
+  final chips = badgesShowBackground(card.config);
+  final h = chips ? badgeHeight(m) : plainBadgeHeight(m);
+  final gap = chips ? 8.0 : plainBadgeSpacing;
   var lines = 1;
   var used = 0.0;
   for (final row in card.shownBadges(shows)) {
-    final text =
-        badgeShowsName(card.config, row) || badgeShowsState(card.config, row);
-    final slot = (text ? badgeWidth(m) : badgeHeight(m)) + 8;
+    final names = badgeShowsName(card.config, row);
+    final states = badgeShowsState(card.config, row);
+    final slot =
+        (chips
+            ? (names || states ? badgeWidth(m) : h)
+            : badgeIconSize(m) +
+                  (names && states
+                      ? 180
+                      : names || states
+                      ? 110
+                      : 0)) +
+        gap;
     if (used > 0 && used + slot > width) {
       lines++;
       used = 0;
     }
     used += slot;
   }
-  return lines * badgeHeight(m) + (lines - 1) * 8 + 4;
+  return lines * h + (lines - 1) * (chips ? 8 : plainBadgeRunSpacing) + 4;
 }
+
+/// A badge with no background: a line as tall as a Heading card's, less
+/// the room the card keeps above and below it, so a line of badges next
+/// to a heading in a horizontal stack is as tall as the heading.
+double plainBadgeHeight(DashboardMetrics m) =>
+    m.headingHeight - 4 + _badgeGrowth(m);
+const plainBadgeSpacing = 16.0;
+const plainBadgeRunSpacing = 4.0;
 
 /// A badge's icon and the picture that can take its place, at the card's
 /// own Icon scale.
@@ -495,7 +516,9 @@ double badgeWidth(DashboardMetrics m) =>
 /// badge can set what it shows, its own tap and hold actions and its own
 /// visibility conditions, else it takes the card's. A badge can have a
 /// background color of its own too, over the card's. A tap opens more info
-/// unless one of them says otherwise. The editor shows every badge.
+/// unless one of them says otherwise. The editor shows every badge. With
+/// `show_background` off a badge is its icon and its text with no chip, to
+/// sit next to a Heading card in a horizontal stack.
 class BadgesCard extends StatelessWidget {
   const BadgesCard({
     super.key,
@@ -534,6 +557,7 @@ class BadgesCard extends StatelessWidget {
   }
 
   Widget _chips(BuildContext context, List<Map<String, Object?>> rows) {
+    final chips = badgesShowBackground(card.config);
     return Align(
       alignment: switch (card.config['alignment']) {
         'start' => Alignment.topLeft,
@@ -543,8 +567,8 @@ class BadgesCard extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.only(top: 2),
         child: Wrap(
-          spacing: 8,
-          runSpacing: 8,
+          spacing: chips ? 8 : plainBadgeSpacing,
+          runSpacing: chips ? 8 : plainBadgeRunSpacing,
           alignment: switch (card.config['alignment']) {
             'start' => WrapAlignment.start,
             'end' => WrapAlignment.end,
@@ -618,9 +642,16 @@ class _Badge extends StatelessWidget {
 
   Widget _draw(BuildContext context, RuledColors ruled) {
     // The badge's own background color over the card's, or the one a color
-    // rule gives it, with text and an icon that read on it.
-    final fill = plain.namedColor(ruled.background ?? row['background_color']);
-    final scope = fill == null
+    // rule gives it, with text and an icon that read on it. With no
+    // background the badge lies on the page in the theme the card was
+    // given, and no background color reaches it.
+    final chips = badgesShowBackground(card.config);
+    final fill = chips
+        ? plain.namedColor(ruled.background ?? row['background_color'])
+        : null;
+    final scope = !chips
+        ? this.scope.withTheme(plain)
+        : fill == null
         ? this.scope
         : this.scope.withTheme(plain.onCard(fill));
     final m = scope.metrics, t = scope.theme;
@@ -666,6 +697,27 @@ class _Badge extends StatelessWidget {
         final picture = pictures && row['icon'] == null
             ? entityPictureOf(s)
             : null;
+        if (!chips) {
+          return _plain(
+            scope,
+            icon: icons
+                ? picture != null
+                      ? EntityPicture(
+                          scope: scope,
+                          picture: picture,
+                          size: pictureSize,
+                          fallback: glyph,
+                        )
+                      : glyph
+                : null,
+            // The name and the state on one line, as Home Assistant joins
+            // a heading badge's.
+            name: names ? name : null,
+            state: states ? state : null,
+            onTap: runCardAction(scope, action('tap_action'), id),
+            onLongPress: runCardAction(scope, action('hold_action'), id),
+          );
+        }
         // With no name and no state the chip is a circle around its icon
         // or picture.
         final around = (h - (picture != null ? pictureSize : glyphSize)) / 2;
@@ -764,6 +816,71 @@ class _Badge extends StatelessWidget {
               )
             : chip;
       },
+    );
+  }
+
+  /// A badge with no background: its icon and its text on the page, in
+  /// the muted color a Heading card's subtitle has.
+  Widget _plain(
+    CardScope scope, {
+    required Widget? icon,
+    required String? name,
+    required String? state,
+    required VoidCallback? onTap,
+    required VoidCallback? onLongPress,
+  }) {
+    final m = scope.metrics;
+    final style = TextStyle(
+      fontSize: m.name,
+      fontWeight: FontWeight.w500,
+      color: scope.theme.headingColor(subtitle: true),
+    );
+    final text = name != null || state != null;
+    return Material(
+      type: MaterialType.transparency,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(8),
+        onTap: onTap,
+        onLongPress: onLongPress,
+        child: SizedBox(
+          height: plainBadgeHeight(m),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 2),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                ?icon,
+                if (icon != null && text) const SizedBox(width: 6),
+                // A long name is cut short and the state after it stays.
+                if (text)
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 260),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (name != null)
+                          Flexible(
+                            child: Text(
+                              name,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: style,
+                            ),
+                          ),
+                        if (state != null)
+                          Text(
+                            name != null ? ' · $state' : state,
+                            maxLines: 1,
+                            style: style,
+                          ),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

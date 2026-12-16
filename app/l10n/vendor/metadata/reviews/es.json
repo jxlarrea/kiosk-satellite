@@ -31433,5 +31433,10 @@
     "source": "7a04353e85e2f3b7706358c221802efb7936c85b8d4c1cf7f72c98e23b16d2d3",
     "translation": "a08f34bdf3d96e2131dfe2b5aed57f59328a12eab70e42731437e71baafb627c",
     "author": "Xavier Larrea"
+  },
+  "nativeDashboardsShowBadgeBackground": {
+    "source": "f91eb3f8501f73fc56b205d949214ede9d62a0c22e0d1dd6b3baf44abbc9e36d",
+    "translation": "7e7210cf017d4e777956db595c7abcaad2af6ccadaea1a90e68ad9cfe2e951ce",
+    "author": "Xavier Larrea"
   }
 }

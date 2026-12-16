@@ -3199,6 +3199,17 @@
       "remoteAdmin": []
     }
   },
+  "nativeDashboardsShowBadgeBackground": "Show background",
+  "@nativeDashboardsShowBadgeBackground": {
+    "context": "Native Dashboards:Editor",
+    "description": "A switch in the Badges card's settings, on by default. On, each badge is a rounded chip with a background. Off, each badge is only its icon and its text, with no chip behind them.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
   "nativeDashboardsShowName": "Show name",
   "@nativeDashboardsShowName": {
     "context": "Native Dashboards:Editor",

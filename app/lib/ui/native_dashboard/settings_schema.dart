@@ -1771,6 +1771,13 @@ List<SettingGroup> cardSettings(
         on: card['show_state'] != false,
         store: (v) => v ? null : false,
       ),
+      // Off, each badge is its icon and its text with no chip.
+      toggle(
+        'show_background',
+        l.nativeDashboardsShowBadgeBackground,
+        on: badgesShowBackground(card),
+        store: (v) => v ? null : false,
+      ),
       SettingRow(
         id: 'alignment',
         kind: 'choice',
@@ -2182,8 +2189,9 @@ List<SettingGroup> cardSettings(
       ],
     ],
     // Any card's own background over the theme's, but a Heading's, which
-    // has none.
-    if (!const {'heading', 'separator', 'popup'}.contains(type))
+    // has none, and a Badges card's with its background off.
+    if (!const {'heading', 'separator', 'popup'}.contains(type) &&
+        (type != 'badges' || badgesShowBackground(card)))
       SettingRow(
         id: 'background_color',
         kind: 'color',
@@ -3007,7 +3015,9 @@ List<SettingGroup> cardSettings(
     options: [
       if (const {'tile', 'button', 'cover', 'pill'}.contains(type) || rowsRuled)
         ('color', l.nativeDashboardsIconColor),
-      if (type != 'entities' && type != 'glance')
+      if (type != 'entities' &&
+          type != 'glance' &&
+          (type != 'badges' || badgesShowBackground(card)))
         ('background_color', l.nativeDashboardsCardBackground),
     ],
     subject: ruleSubject,
@@ -4403,14 +4413,16 @@ List<SettingGroup> badgeSettings(
           value: textOf(badge['color']),
           apply: (v) => set('color', v),
         ),
-        // The badge's own background over the card's.
-        SettingRow(
-          id: 'background_color',
-          kind: 'color',
-          title: l.nativeDashboardsCardBackground,
-          value: textOf(badge['background_color']),
-          apply: (v) => set('background_color', v),
-        ),
+        // The badge's own background over the card's, while the card
+        // draws one.
+        if (badgesShowBackground(card))
+          SettingRow(
+            id: 'background_color',
+            kind: 'color',
+            title: l.nativeDashboardsCardBackground,
+            value: textOf(badge['background_color']),
+            apply: (v) => set('background_color', v),
+          ),
         // The card's when it sets one. Else the name shows in the place
         // of a hidden state, and what is picked here is kept either way.
         if (card['show_name'] is bool)
@@ -4475,7 +4487,8 @@ List<SettingGroup> badgeSettings(
           badge['color_rules'],
           options: [
             ('color', l.nativeDashboardsIconColor),
-            ('background_color', l.nativeDashboardsCardBackground),
+            if (badgesShowBackground(card))
+              ('background_color', l.nativeDashboardsCardBackground),
           ],
           subject: entity.isEmpty ? null : entity,
           placeholder: l.nativeDashboardsBadgeEntity,

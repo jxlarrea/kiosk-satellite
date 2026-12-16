@@ -3837,6 +3837,8 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'nativeDashboardsShowEntityPicture': (s) =>
       s.nativeDashboardsShowEntityPicture,
   'nativeDashboardsShowState': (s) => s.nativeDashboardsShowState,
+  'nativeDashboardsShowBadgeBackground': (s) =>
+      s.nativeDashboardsShowBadgeBackground,
   'nativeDashboardsShowName': (s) => s.nativeDashboardsShowName,
   'nativeDashboardsGraphHeight': (s) => s.nativeDashboardsGraphHeight,
   'nativeDashboardsGraphSoftBounds': (s) => s.nativeDashboardsGraphSoftBounds,

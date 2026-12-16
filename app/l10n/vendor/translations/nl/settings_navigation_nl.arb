@@ -261,6 +261,7 @@
   "nativeDashboardsInfoLastChanged": "Laatst gewijzigd",
   "nativeDashboardsShowEntityPicture": "Entiteitsafbeelding tonen",
   "nativeDashboardsShowState": "Status tonen",
+  "nativeDashboardsShowBadgeBackground": "Achtergrond tonen",
   "nativeDashboardsShowName": "Naam tonen",
   "nativeDashboardsGraphHeight": "Grafiekhoogte",
   "nativeDashboardsGraphSoftBounds": "Meegroeien met metingen",

@@ -261,6 +261,7 @@
   "nativeDashboardsInfoLastChanged": "Ultima modifica",
   "nativeDashboardsShowEntityPicture": "Mostra immagine dell'entità",
   "nativeDashboardsShowState": "Mostra stato",
+  "nativeDashboardsShowBadgeBackground": "Mostra lo sfondo",
   "nativeDashboardsShowName": "Mostra nome",
   "nativeDashboardsGraphHeight": "Altezza del grafico",
   "nativeDashboardsGraphSoftBounds": "Estendi in base alle letture",

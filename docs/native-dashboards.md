@@ -214,6 +214,8 @@ A dashboard written by hand keeps the list as `color_rules` on the card:
 
 A **Badges** card shows a row of small chips, each with an entity's icon and state, as the badges at the top of a Home Assistant view do. **Show name**, **Show icon**, **Show entity picture** and **Show state** apply to every badge. **Show entity picture** shows a person's photo in place of the icon. With **Show state** off, a badge shows its name in the state's place and **Show name** reads on. Turn **Show name** off as well to leave only the icon or the picture in a round badge. A tap opens the entity's more info and a hold does nothing, unless **Tap** and **Hold** under **Actions** pick another action for all the card's badges.
 
+Turn off **Show background** to drop the chips and leave each badge as its icon and its text, as the badges of a Home Assistant heading look. The name and the state then share one line. A line of these badges is as tall as a Heading card, so a Heading card and a Badges card side by side in a **Horizontal stack** line up as a title with its badges. Background colors do not apply while it is off.
+
 Tap a badge in the card's **Entities** list to open its own settings, with **Back** to return to the card:
 
 - **General** sets its entity, name, icon, icon color and background color, and whether it shows its name, icon, entity picture and state. These start as the card's and follow it until the badge sets its own. A **Background color** makes one badge stand out from the rest, such as a red one for a warning, while the others keep the card's. Its name, state and icon stay readable on the color in every skin.

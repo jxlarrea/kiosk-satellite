@@ -256,6 +256,7 @@ The keys of each card type, besides those of every card.
 | `show_state` | `true` or `false` |
 | `show_icon` | `true` or `false` |
 | `show_entity_picture` | `true` or `false` |
+| `show_background` | `true` or `false` |
 | `color_when_off` | `true` or `false` |
 | `icon_scale` | whole number, 50 to 400 |
 | `tap_action` | an [action](#actions) |

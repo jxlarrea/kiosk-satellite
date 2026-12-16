@@ -557,6 +557,7 @@ final Map<String, Map<String, Field>> cardFields = {
     'show_state': _flag,
     'show_icon': _flag,
     'show_entity_picture': _flag,
+    'show_background': _flag,
     'color_when_off': _flag,
     'icon_scale': _ownIconScale,
     ..._tapAndHold,
