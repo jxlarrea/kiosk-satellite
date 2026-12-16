@@ -57,6 +57,7 @@ import 'package:kiosk_satellite/ui/native_dashboard/more_info.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/native_dashboard_overlay.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/extra_cards.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/light_card.dart';
+import 'package:kiosk_satellite/ui/native_dashboard/media_card.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/navigation_card.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/settings_schema.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/statistic_card.dart';
@@ -3703,6 +3704,80 @@ void main() {
       });
       await tester.pump();
       expect(find.text('Nothing playing'), findsOneWidget);
+      // None of these players can be turned on or off, so no power button.
+      expect(find.bySemanticsLabel('Turn on'), findsNothing);
+      expect(find.bySemanticsLabel('Turn off'), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a Mini media player turns a Home Assistant media player on '
+        'and off', (tester) async {
+      manager.media = _FakeMedia();
+      Future<void> show(Map<String, Object> card) async {
+        final doc = officeDoc();
+        final view = (doc['views'] as List).first as Map;
+        ((view['sections'] as List).first as Map)['cards'] = [
+          <String, Object>{'type': 'mini-media-player', ...card},
+        ];
+        await tester.runAsync(() => manager.put(doc));
+      }
+
+      // Turn on 128 and turn off 256, with pause and play.
+      void tv(String state, {int power = 128 | 256}) =>
+          manager.entities.applyCompressed({
+            'a': {
+              'media_player.den': {
+                's': state,
+                'a': {
+                  'friendly_name': 'Den TV',
+                  'supported_features': 1 | 16384 | power,
+                  if (state == 'playing') 'media_title': 'Teardrop',
+                },
+              },
+            },
+          });
+      await show({'entity': 'media_player.den'});
+      expect(manager.open('office'), isTrue);
+      seedStates();
+      tv('off');
+      await pumpScreen(tester, const Size(1280, 800));
+      // Off, the button turns it on, in the top right corner of the card.
+      expect(find.text('Nothing playing'), findsOneWidget);
+      final card = tester.getRect(find.byType(MiniMediaPlayerCard));
+      final button = tester.getRect(find.bySemanticsLabel('Turn on'));
+      final words = tester.getRect(find.text('Nothing playing'));
+      expect(button.left, greaterThan(words.right));
+      expect(card.right - button.right, closeTo(button.top - card.top, .5));
+      expect(button.center.dy, lessThan(card.center.dy));
+      await tester.tap(find.bySemanticsLabel('Turn on'));
+      await tester.pump();
+      expect(socket.calls, ['media_player.turn_on media_player.den']);
+      // On, it turns it off. A tap on it does not open the more info.
+      tv('playing');
+      await tester.pump();
+      socket.calls.clear();
+      await tester.tap(find.bySemanticsLabel('Turn off'));
+      await tester.pump();
+      expect(socket.calls, ['media_player.turn_off media_player.den']);
+      expect(manager.moreInfo.value, isNull);
+      // In standby it turns on again.
+      tv('standby');
+      await tester.pump();
+      expect(find.bySemanticsLabel('Turn on'), findsOneWidget);
+      // A player that only turns off keeps the button while it is off,
+      // with nothing to tap.
+      tv('off', power: 256);
+      await tester.pump();
+      socket.calls.clear();
+      await tester.tap(find.bySemanticsLabel('Turn on'));
+      await tester.pump();
+      expect(socket.calls, isEmpty);
+      // Power button off in the card's settings, the card has none.
+      tv('playing');
+      await show({'entity': 'media_player.den', 'show_power': false});
+      await pumpScreen(tester, const Size(1280, 800));
+      expect(find.text('Teardrop'), findsOneWidget);
+      expect(find.bySemanticsLabel('Turn off'), findsNothing);
       expect(tester.takeException(), isNull);
     });
 

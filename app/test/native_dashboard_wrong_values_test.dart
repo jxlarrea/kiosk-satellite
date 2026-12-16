@@ -479,6 +479,7 @@ final _samples = <String, Map<String, Object?>>{
     'artwork': 'cover',
     'show_volume': true,
     'show_library': true,
+    'show_power': true,
   },
   'timers': {
     'title': 'Timers',

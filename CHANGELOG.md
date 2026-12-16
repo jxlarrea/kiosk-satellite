@@ -4,6 +4,9 @@ All notable changes to Kiosk Satellite are documented here. Full release notes f
 
 ## Unreleased
 
+### Added
+- **Power button on the Mini media player card (#1965).** A Mini media player card showing a Home Assistant media player had no way to turn the player on or off, so a TV or a receiver needed a second card for its power. The card now has a power button in its top right corner for a player that Home Assistant can turn on or off. A tap turns the player on while it is off or in standby and off the rest of the time. The button is filled in while the player is on. **Power button** under **Appearance** in the card's settings hides it. The `show_power` key does the same in the code editor. Mirrored in the remote admin. See [Native Dashboards](https://github.com/jxlarrea/kiosk-satellite/blob/main/docs/native-dashboards.md#cards).
+
 ### Fixed
 - **Alarm ringing with no Snooze and Stop after the screensaver changed (#1961).** A sunrise or a ring showing on the Clock or Weather Mood screensaver stayed tied to that screensaver when the schedule, a plugin or the screensaver mode setting put another one up, such as a schedule going from Clock to Immich Media halfway through the sunrise. The alarm then rang over a screensaver with no Snooze and Stop buttons, touches did not dismiss it and the sunrise glow was missing. The alarm now moves to its own full screen view when the new screensaver does not show alarms and stays on the screensaver when the new one does.
 

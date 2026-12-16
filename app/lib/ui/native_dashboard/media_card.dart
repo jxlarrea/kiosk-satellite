@@ -57,7 +57,8 @@ double miniPlayerHeight(DashboardCard card, DashboardMetrics m) =>
 /// the one the kiosk follows. Its controls call the player's actions, a
 /// tap on the artwork or the title opens its more info and the Music
 /// Library button stays hidden, since the library plays on the kiosk's
-/// player.
+/// player. A player Home Assistant can turn on or off gets a power button
+/// in the card's top right corner (`show_power`), lit while it is on.
 class MiniMediaPlayerCard extends StatefulWidget {
   const MiniMediaPlayerCard({
     super.key,
@@ -332,6 +333,24 @@ class _MiniMediaPlayerCardState extends State<MiniMediaPlayerCard> {
     // A Home Assistant media player mutes only when it says it can.
     final mutes =
         volume && (!ha || features & HaRemotePlayer.featureVolumeMute != 0);
+    // A Home Assistant media player's power: on from off or standby, off
+    // from anything else, each where the player takes it. The button
+    // stays while the player takes neither now, so the title keeps its
+    // width as the player turns on and off.
+    final off = entity?.state == 'off';
+    final asleep = off || entity?.state == 'standby';
+    final power =
+        ha &&
+        config['show_power'] != false &&
+        features &
+                (HaRemotePlayer.featureTurnOn |
+                    HaRemotePlayer.featureTurnOff) !=
+            0;
+    final powerAction = asleep && features & HaRemotePlayer.featureTurnOn != 0
+        ? 'turn_on'
+        : !off && features & HaRemotePlayer.featureTurnOff != 0
+        ? 'turn_off'
+        : null;
     final ctl = t.controls;
     final art = _art;
     // mini-media-player's artwork: cover lays it over the whole card as
@@ -366,23 +385,44 @@ class _MiniMediaPlayerCardState extends State<MiniMediaPlayerCard> {
     // The theme's rim, on a round button.
     final rim = ctl.shape(Size.square(z.controls)).side;
 
-    Widget button(IconData glyph, String label, VoidCallback? onTap) {
+    // [lit] is for the power button while its player is on. It takes the
+    // skin's fill for a control that is on and a stronger white on the
+    // artwork.
+    Widget button(
+      IconData glyph,
+      String label,
+      VoidCallback? onTap, {
+      bool? lit,
+    }) {
       final size = Size.square(z.controls);
+      final on = lit ?? false;
+      final ink = on && !behind ? ctl.onIcon(t.primary) : icon;
       return Semantics(
         button: true,
+        toggled: lit,
         label: label,
         child: SizedBox.fromSize(
           size: size,
           child: Material(
-            color: buttonFill,
-            shape: CircleBorder(side: behind ? BorderSide.none : rim),
+            color: !on
+                ? buttonFill
+                : behind
+                ? Colors.white.withValues(alpha: .34)
+                : ctl.onFill(t.primary),
+            shape: CircleBorder(
+              side: behind
+                  ? BorderSide.none
+                  : on
+                  ? ctl.shape(size, on: true, accent: t.primary).side
+                  : rim,
+            ),
             clipBehavior: Clip.antiAlias,
             child: InkWell(
               onTap: onTap == null ? null : scope.tapped(onTap),
               child: Icon(
                 glyph,
                 size: z.controls * .6,
-                color: onTap == null ? icon.withValues(alpha: .35) : icon,
+                color: onTap == null ? ink.withValues(alpha: .35) : ink,
               ),
             ),
           ),
@@ -397,87 +437,121 @@ class _MiniMediaPlayerCardState extends State<MiniMediaPlayerCard> {
         children: [
           SizedBox(
             height: z.art,
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: open,
-              child: Row(
-                children: [
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(
-                      (m.radius * .6).clamp(4, 14),
-                    ),
-                    child: SizedBox.square(
-                      dimension: z.art,
-                      child: art != null
-                          ? allowAnimatedImage(
-                              context,
-                              Image(
-                                image: resizedMemoryImage(art, width: cache),
-                                fit: BoxFit.cover,
-                                gaplessPlayback: true,
-                              ),
-                            )
-                          : ColoredBox(
-                              color: t.box,
-                              child: Icon(
-                                Icons.music_note,
-                                size: z.art * .45,
-                                color: t.muted,
-                              ),
-                            ),
-                    ),
-                  ),
-                  SizedBox(width: m.inset),
-                  Expanded(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      crossAxisAlignment: CrossAxisAlignment.start,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: open,
+                    child: Row(
                       children: [
-                        Text(
-                          now == null ? l.libraryNothingPlaying : title,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: now == null
-                              ? scope.bodyText.copyWith(color: muted)
-                              : scope.titleText.copyWith(color: text),
-                        ),
-                        if (artist.isNotEmpty) ...[
-                          const SizedBox(height: 3),
-                          Text(
-                            artist,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: scope.secondaryText.copyWith(color: muted),
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(
+                            (m.radius * .6).clamp(4, 14),
                           ),
-                        ],
-                        if (player.isNotEmpty) ...[
-                          const SizedBox(height: 3),
-                          Row(
+                          child: SizedBox.square(
+                            dimension: z.art,
+                            child: art != null
+                                ? allowAnimatedImage(
+                                    context,
+                                    Image(
+                                      image: resizedMemoryImage(
+                                        art,
+                                        width: cache,
+                                      ),
+                                      fit: BoxFit.cover,
+                                      gaplessPlayback: true,
+                                    ),
+                                  )
+                                : ColoredBox(
+                                    color: t.box,
+                                    child: Icon(
+                                      Icons.music_note,
+                                      size: z.art * .45,
+                                      color: t.muted,
+                                    ),
+                                  ),
+                          ),
+                        ),
+                        SizedBox(width: m.inset),
+                        Expanded(
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Icon(
-                                Icons.speaker_outlined,
-                                size: m.state + 2,
-                                color: muted,
+                              Text(
+                                now == null ? l.libraryNothingPlaying : title,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: now == null
+                                    ? scope.bodyText.copyWith(color: muted)
+                                    : scope.titleText.copyWith(color: text),
                               ),
-                              const SizedBox(width: 4),
-                              Flexible(
-                                child: Text(
-                                  player,
+                              if (artist.isNotEmpty) ...[
+                                const SizedBox(height: 3),
+                                Text(
+                                  artist,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: scope.secondaryText.copyWith(
                                     color: muted,
                                   ),
                                 ),
-                              ),
+                              ],
+                              if (player.isNotEmpty) ...[
+                                const SizedBox(height: 3),
+                                Row(
+                                  children: [
+                                    Icon(
+                                      Icons.speaker_outlined,
+                                      size: m.state + 2,
+                                      color: muted,
+                                    ),
+                                    const SizedBox(width: 4),
+                                    Flexible(
+                                      child: Text(
+                                        player,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: scope.secondaryText.copyWith(
+                                          color: muted,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ],
                             ],
                           ),
-                        ],
+                        ),
                       ],
                     ),
                   ),
+                ),
+                // The power button in the card's top right corner.
+                if (power) ...[
+                  SizedBox(width: m.gap),
+                  button(
+                    Icons.power_settings_new,
+                    asleep
+                        ? scope.manager.serviceName(
+                            'media_player',
+                            'turn_on',
+                            'Turn on',
+                          )
+                        : scope.manager.serviceName(
+                            'media_player',
+                            'turn_off',
+                            'Turn off',
+                          ),
+                    powerAction == null
+                        ? null
+                        : () => unawaited(_call(powerAction)),
+                    lit: !asleep,
+                  ),
                 ],
-              ),
+              ],
             ),
           ),
           SizedBox(height: z.controlsGap),

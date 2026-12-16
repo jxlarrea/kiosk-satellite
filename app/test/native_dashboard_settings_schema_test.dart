@@ -131,6 +131,11 @@ void main() {
       'The player Now Playing shows on this kiosk.',
     );
     expect(row(groups, 'show_library').value, isTrue);
+    // The kiosk's own player has no power to switch.
+    expect(
+      groups.expand((g) => g.rows).map((r) => r.id),
+      isNot(contains('show_power')),
+    );
     // A Home Assistant media player has no Music Library button and no
     // note about the kiosk's player.
     final den = player.apply!('media_player.den');
@@ -139,6 +144,22 @@ void main() {
     final ids = groups.expand((g) => g.rows).map((r) => r.id);
     expect(ids, isNot(contains('show_library')));
     expect(ids, isNot(contains('player_note')));
+    // It gets a power button instead, under Appearance, on until it is
+    // turned off.
+    final appearance = groups.firstWhere((g) => g.key == 'appearance');
+    final power = appearance.rows.firstWhere((r) => r.id == 'show_power');
+    expect(power.title, 'Power button');
+    expect(power.value, isTrue);
+    final hidden = power.apply!(false);
+    expect(hidden['show_power'], isFalse);
+    expect(
+      row(cardSettings(context, hidden, h24: false), 'show_power').value,
+      isFalse,
+    );
+    expect(
+      row(cardSettings(context, hidden, h24: false), 'show_power').apply!(true),
+      den,
+    );
     // This kiosk's player picked again, the card follows the kiosk.
     expect(row(groups, 'entity').apply!(null), card);
   });

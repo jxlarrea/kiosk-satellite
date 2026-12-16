@@ -638,6 +638,7 @@ Takes any other key too, for its templates to read as `config`.
 | `artwork` | `cover` |
 | `show_volume` | `true` or `false` |
 | `show_library` | `true` or `false` |
+| `show_power` | `true` or `false` |
 
 ### Timers
 

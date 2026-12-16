@@ -1464,6 +1464,15 @@ List<SettingGroup> cardSettings(
           l.nativeDashboardsLibraryButton,
           on: card['show_library'] != false,
           store: (v) => v ? null : false,
+        )
+      // A Home Assistant media player's power button, where it can be
+      // turned on or off. The kiosk's own player has no power to switch.
+      else
+        toggle(
+          'show_power',
+          l.nativeDashboardsPowerButton,
+          on: card['show_power'] != false,
+          store: (v) => v ? null : false,
         ),
     ] else if (type == 'calendar') ...[
       // How the card lays its events out.

@@ -55,6 +55,8 @@ class HaRemotePlayer implements RemotePlayer {
   static const featureVolumeMute = 8;
   static const featurePrevious = 16;
   static const featureNext = 32;
+  static const featureTurnOn = 128;
+  static const featureTurnOff = 256;
   static const featureStop = 4096;
   static const featurePlay = 16384;
   static const featureShuffle = 32768;

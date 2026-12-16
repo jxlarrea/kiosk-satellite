@@ -816,6 +816,7 @@ final Map<String, Map<String, Field>> cardFields = {
     'artwork': Field('s', values: ['cover']),
     'show_volume': _flag,
     'show_library': _flag,
+    'show_power': _flag,
   },
   'timers': const {
     'title': _textOrNumber,
