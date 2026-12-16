@@ -492,6 +492,7 @@ const _climateFeatures = Field(
 final Map<String, Map<String, Field>> cardFields = {
   'heading': const {
     'heading': _textOrNumber,
+    'icon': _icon,
     'heading_style': Field('s', values: ['title', 'subtitle']),
     'alignment': _ends,
   },

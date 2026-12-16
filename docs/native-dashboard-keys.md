@@ -114,6 +114,7 @@ The keys of each card type, besides those of every card.
 | Key | Value |
 | --- | --- |
 | `heading` | text or number |
+| `icon` | icon |
 | `heading_style` | `title`, `subtitle` |
 | `alignment` | `start`, `center`, `end` |
 

@@ -519,6 +519,14 @@ List<SettingGroup> cardSettings(
         merge: true,
         apply: (v) => set('heading', '${v ?? ''}'),
       ),
+      // Home Assistant's icon, before the heading.
+      SettingRow(
+        id: 'icon',
+        kind: 'icon',
+        title: l.intercomCallButtonIcon,
+        value: textOf(card['icon']),
+        apply: (v) => set('icon', v),
+      ),
       // Home Assistant's heading_style: a title, or a smaller subtitle in
       // the secondary text color.
       SettingRow(

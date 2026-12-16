@@ -1620,6 +1620,15 @@ class _HeadingCard extends StatelessWidget {
     // and in the secondary text color.
     final subtitle = card.config['heading_style'] == 'subtitle';
     final align = card.config['alignment'];
+    final size = scope.metrics.title * (subtitle ? .8 : 1);
+    final color = scope.theme.headingColor(subtitle: subtitle);
+    final text = '${card.config['heading'] ?? ''}';
+    // Home Assistant's icon: before the text, a little larger than it and
+    // in its color.
+    final icon = switch (textOf(card.config['icon'])?.trim()) {
+      final String name when name.isNotEmpty => name,
+      _ => null,
+    };
     return Align(
       alignment: align == 'center'
           ? Alignment.center
@@ -1628,15 +1637,31 @@ class _HeadingCard extends StatelessWidget {
           : Alignment.centerLeft,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 4),
-        child: Text(
-          '${card.config['heading'] ?? ''}',
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(
-            fontSize: scope.metrics.title * (subtitle ? .8 : 1),
-            fontWeight: subtitle ? FontWeight.w500 : FontWeight.w600,
-            color: scope.theme.headingColor(subtitle: subtitle),
-          ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (icon != null) ...[
+              MdiIcon(
+                name: icon,
+                size: size * 1.15,
+                color: color,
+                fallback: Icons.circle_outlined,
+              ),
+              if (text.isNotEmpty) SizedBox(width: size * .45),
+            ],
+            Flexible(
+              child: Text(
+                text,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: size,
+                  fontWeight: subtitle ? FontWeight.w500 : FontWeight.w600,
+                  color: color,
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );
