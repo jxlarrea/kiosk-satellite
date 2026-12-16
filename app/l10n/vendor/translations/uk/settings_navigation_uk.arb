@@ -124,6 +124,7 @@
   "nativeDashboardsStateSize": "Розмір значення",
   "nativeDashboardsAspectRatio": "Співвідношення сторін",
   "nativeDashboardsIconSize": "Розмір значків",
+  "nativeDashboardsIconScale": "Масштаб значків",
   "nativeDashboardsStack": "Стос",
   "nativeDashboardsStackHint": "Картки одна під одною або поруч, зібрані в одну картку.",
   "nativeDashboardsStackFrame": "Показувати як одну картку",

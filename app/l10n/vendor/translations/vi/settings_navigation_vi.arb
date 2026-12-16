@@ -124,6 +124,7 @@
   "nativeDashboardsStateSize": "Kích thước trạng thái",
   "nativeDashboardsAspectRatio": "Tỷ lệ khung hình",
   "nativeDashboardsIconSize": "Kích thước biểu tượng",
+  "nativeDashboardsIconScale": "Tỷ lệ biểu tượng",
   "nativeDashboardsStack": "Ngăn xếp",
   "nativeDashboardsStackHint": "Các thẻ xếp trên dưới hoặc cạnh nhau, gộp lại thành một thẻ.",
   "nativeDashboardsStackFrame": "Hiển thị như một thẻ",

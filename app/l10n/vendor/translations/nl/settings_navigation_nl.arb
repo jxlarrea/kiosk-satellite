@@ -124,6 +124,7 @@
   "nativeDashboardsStateSize": "Grootte van de waarde",
   "nativeDashboardsAspectRatio": "Beeldverhouding",
   "nativeDashboardsIconSize": "Pictogramgrootte",
+  "nativeDashboardsIconScale": "Pictogramschaal",
   "nativeDashboardsStack": "Stapel",
   "nativeDashboardsStackHint": "Kaarten onder of naast elkaar, samen als één kaart.",
   "nativeDashboardsStackFrame": "Als één kaart tonen",

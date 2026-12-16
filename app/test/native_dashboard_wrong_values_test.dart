@@ -68,6 +68,7 @@ final _samples = <String, Map<String, Object?>>{
     'alignment': 'center',
   },
   'button': {
+    'icon_scale': 150,
     'entity': 'light.a',
     'layout': 'horizontal',
     'show_icon': true,
@@ -88,6 +89,7 @@ final _samples = <String, Map<String, Object?>>{
     'hold_action': _hold,
   },
   'entities': {
+    'icon_scale': 150,
     'title': 'Rooms',
     'entities': [
       {..._row, 'show_name': false},
@@ -96,6 +98,7 @@ final _samples = <String, Map<String, Object?>>{
     'color_when_off': true,
   },
   'tile': {
+    'icon_scale': 150,
     'entity': 'light.a',
     'vertical': false,
     'show_name': true,
@@ -129,6 +132,7 @@ final _samples = <String, Map<String, Object?>>{
     'hold_action': _hold,
   },
   'glance': {
+    'icon_scale': 150,
     'title': 'Glance',
     'entities': [
       {..._row, 'tap_action': _tap},
@@ -141,6 +145,7 @@ final _samples = <String, Map<String, Object?>>{
     'color_when_off': true,
   },
   'badges': {
+    'icon_scale': 150,
     'entities': [
       {
         ..._row,
@@ -203,6 +208,7 @@ final _samples = <String, Map<String, Object?>>{
     'refresh_interval': 5,
   },
   'template': {
+    'icon_scale': 150,
     'entity': 'light.a',
     'primary': 'Hello',
     'secondary': 'There',
@@ -423,6 +429,7 @@ final _samples = <String, Map<String, Object?>>{
     'tap_action': _tap,
   },
   'swipe': {
+    'icon_scale': 150,
     'cards': [
       {'type': 'tile', 'entity': 'light.a'},
       {'type': 'clock'},
@@ -432,6 +439,7 @@ final _samples = <String, Map<String, Object?>>{
     'loop': true,
   },
   'tabs': {
+    'icon_scale': 150,
     'cards': [
       {'type': 'tile', 'entity': 'light.a', 'tab_name': 'One'},
       {'type': 'clock', 'tab_icon': 'mdi:clock'},
@@ -440,6 +448,7 @@ final _samples = <String, Map<String, Object?>>{
     'alignment': 'center',
   },
   'grid': {
+    'icon_scale': 150,
     'cards': [
       {'type': 'tile', 'entity': 'light.a'},
       {'type': 'clock'},
@@ -449,6 +458,7 @@ final _samples = <String, Map<String, Object?>>{
     'square': true,
   },
   'vertical-stack': {
+    'icon_scale': 150,
     'cards': [
       {'type': 'tile', 'entity': 'light.a'},
       {'type': 'clock'},
@@ -456,6 +466,7 @@ final _samples = <String, Map<String, Object?>>{
     'frame': true,
   },
   'horizontal-stack': {
+    'icon_scale': 150,
     'cards': [
       {'type': 'tile', 'entity': 'light.a'},
       {'type': 'clock'},

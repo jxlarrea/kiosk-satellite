@@ -1564,6 +1564,19 @@
       "remoteAdmin": []
     }
   },
+  "nativeDashboardsIconScale": "Icon scale",
+  "@nativeDashboardsIconScale": {
+    "context": "Native Dashboards:Editor",
+    "description": "Setting in a card's Size group: how large the card draws the icon of its entity, in percent of the usual size. Default or Custom, as Text scale next to it.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
   "nativeDashboardsStack": "Stack",
   "@nativeDashboardsStack": {
     "context": "Native Dashboards:Editor",

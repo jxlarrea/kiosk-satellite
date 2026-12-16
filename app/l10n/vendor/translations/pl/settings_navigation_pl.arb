@@ -124,6 +124,7 @@
   "nativeDashboardsStateSize": "Rozmiar wartości",
   "nativeDashboardsAspectRatio": "Proporcje obrazu",
   "nativeDashboardsIconSize": "Rozmiar ikon",
+  "nativeDashboardsIconScale": "Skala ikon",
   "nativeDashboardsStack": "Stos",
   "nativeDashboardsStackHint": "Karty jedna pod drugą lub obok siebie, połączone w jedną kartę.",
   "nativeDashboardsStackFrame": "Pokaż jako jedną kartę",

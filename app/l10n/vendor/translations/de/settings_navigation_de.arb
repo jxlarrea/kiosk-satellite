@@ -124,6 +124,7 @@
   "nativeDashboardsStateSize": "Größe des Werts",
   "nativeDashboardsAspectRatio": "Seitenverhältnis",
   "nativeDashboardsIconSize": "Symbolgröße",
+  "nativeDashboardsIconScale": "Symbolskalierung",
   "nativeDashboardsStack": "Stapel",
   "nativeDashboardsStackHint": "Karten unter- oder nebeneinander, zusammengehalten als eine Karte.",
   "nativeDashboardsStackFrame": "Als eine Karte zeigen",

@@ -124,6 +124,7 @@
   "nativeDashboardsStateSize": "Dimensione del valore",
   "nativeDashboardsAspectRatio": "Proporzioni",
   "nativeDashboardsIconSize": "Dimensione icone",
+  "nativeDashboardsIconScale": "Scala delle icone",
   "nativeDashboardsStack": "Pila",
   "nativeDashboardsStackHint": "Schede una sotto l'altra o affiancate, riunite in un'unica scheda.",
   "nativeDashboardsStackFrame": "Mostra come un'unica scheda",

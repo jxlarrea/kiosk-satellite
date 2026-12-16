@@ -124,6 +124,7 @@
   "nativeDashboardsStateSize": "Taille de la valeur",
   "nativeDashboardsAspectRatio": "Format d'image",
   "nativeDashboardsIconSize": "Taille des icônes",
+  "nativeDashboardsIconScale": "Échelle des icônes",
   "nativeDashboardsStack": "Pile",
   "nativeDashboardsStackHint": "Des cartes les unes sous les autres ou côte à côte, réunies en une seule carte.",
   "nativeDashboardsStackFrame": "Afficher comme une seule carte",

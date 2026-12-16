@@ -50,6 +50,7 @@ class DashboardMetrics {
     required this.big,
     this.spread = 0,
     this.textScale = 1,
+    this.iconScale = 1,
   });
 
   factory DashboardMetrics.of(ScreenClass c) => switch (c) {
@@ -115,6 +116,12 @@ class DashboardMetrics {
   /// the sizes of the screen class as they are.
   final double textScale;
 
+  /// The Icon scale of the card these metrics are for, 1 for icons at
+  /// their usual size. Only the cards that take an `icon_scale` read it
+  /// ([DashboardCard.iconScaleTypes]): [disc] and the other sizes stay as
+  /// they are, so a control sized by them keeps its size.
+  final double iconScale;
+
   /// The room [view] keeps from the screen's edge on [side], its own margin
   /// or the usual room, with edit mode's spread.
   double edge(DashboardView view, String side) => switch (view.margin(side)) {
@@ -158,15 +165,48 @@ class DashboardMetrics {
       big: big * by,
       spread: spread,
       textScale: scale,
+      iconScale: iconScale,
     );
   }
 
-  /// These metrics for [card]: with its own Text scale when it has one
-  /// ([DashboardCard.textScale]), else as they are.
-  DashboardMetrics forCard(DashboardCard card) => switch (card.textScale) {
-    final double scale => withTextScale(scale),
-    null => this,
-  };
+  /// These metrics with icons at [scale], a card's own Icon scale. The
+  /// scale takes the place of the one before it and never adds to it.
+  DashboardMetrics withIconScale(double scale) => scale == iconScale
+      ? this
+      : DashboardMetrics._(
+          rowHeight: rowHeight,
+          gap: gap,
+          padding: padding,
+          sectionGap: sectionGap,
+          columnGap: columnGap,
+          headingHeight: headingHeight,
+          radius: radius,
+          disc: disc,
+          featureHeight: featureHeight,
+          inset: inset,
+          title: title,
+          name: name,
+          state: state,
+          ring: ring,
+          big: big,
+          spread: spread,
+          textScale: textScale,
+          iconScale: scale,
+        );
+
+  /// These metrics for [card]: with its own Text scale and its own Icon
+  /// scale when it has them ([DashboardCard.textScale] and
+  /// [DashboardCard.iconScale]), else as they are.
+  DashboardMetrics forCard(DashboardCard card) {
+    final text = switch (card.textScale) {
+      final double scale => withTextScale(scale),
+      null => this,
+    };
+    return switch (card.iconScale) {
+      final double scale => text.withIconScale(scale),
+      null => text,
+    };
+  }
 
   /// These metrics with cards of corner [radius], as a theme sets it.
   DashboardMetrics withRadius(double radius) => DashboardMetrics._(
@@ -187,6 +227,7 @@ class DashboardMetrics {
     big: big,
     spread: spread,
     textScale: textScale,
+    iconScale: iconScale,
   );
 
   /// The grid in edit mode, as Home Assistant spreads it: the outlines
@@ -210,6 +251,7 @@ class DashboardMetrics {
     ring: ring,
     big: big,
     textScale: textScale,
+    iconScale: iconScale,
   );
 }
 

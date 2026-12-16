@@ -124,6 +124,7 @@
   "nativeDashboardsStateSize": "Tamaño del valor",
   "nativeDashboardsAspectRatio": "Relación de aspecto",
   "nativeDashboardsIconSize": "Tamaño del icono",
+  "nativeDashboardsIconScale": "Escala del icono",
   "nativeDashboardsStack": "Pila",
   "nativeDashboardsStackHint": "Tarjetas una sobre otra o una al lado de otra, juntas como una sola tarjeta.",
   "nativeDashboardsStackFrame": "Mostrar como una sola tarjeta",

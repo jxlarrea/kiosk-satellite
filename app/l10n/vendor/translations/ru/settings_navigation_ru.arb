@@ -124,6 +124,7 @@
   "nativeDashboardsStateSize": "Размер значения",
   "nativeDashboardsAspectRatio": "Соотношение сторон",
   "nativeDashboardsIconSize": "Размер значков",
+  "nativeDashboardsIconScale": "Масштаб значков",
   "nativeDashboardsStack": "Стопка",
   "nativeDashboardsStackHint": "Карточки одна под другой или рядом, собранные в одну карточку.",
   "nativeDashboardsStackFrame": "Показывать как одну карточку",

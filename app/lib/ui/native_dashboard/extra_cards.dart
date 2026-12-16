@@ -27,7 +27,8 @@ int glanceColumns(DashboardCard card, double width, DashboardMetrics m) {
   return math.max(1, math.min(asked, room));
 }
 
-/// The narrowest a Glance entity gets: room for a short name.
+/// The narrowest a Glance entity gets: room for a short name, and for its
+/// icon at the most its card's own Icon scale makes it.
 double glanceItemWidth(DashboardMetrics m) => m.rowHeight * 2.2;
 
 /// A Glance card's height at [width]: its title and a line of entities for
@@ -50,12 +51,15 @@ double _glanceLine(DashboardMetrics m) => (m.state * 1.3).ceilToDouble();
 const _glanceNameGap = 12.0;
 const _glanceGap = 6.0;
 
+/// A Glance entity's icon, at the card's own Icon scale.
+double glanceIconSize(DashboardMetrics m) => 24 * m.iconScale;
+
 /// One entity of a Glance card, as tall as what it shows.
 double glanceItemHeight(DashboardCard card, DashboardMetrics m) {
   final name = card.config['show_name'] != false;
   final parts = [
     if (name) _glanceLine(m),
-    if (card.config['show_icon'] != false) 24.0,
+    if (card.config['show_icon'] != false) glanceIconSize(m),
     if (card.config['show_state'] != false) _glanceLine(m),
   ];
   final gaps = math.max(0, parts.length - 1);
@@ -204,6 +208,7 @@ class _GlanceItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = scope.theme;
     final id = row['entity'] as String;
+    final size = glanceIconSize(scope.metrics);
     return ValueListenableBuilder<EntityState?>(
       valueListenable: scope.manager.entities.watch(id),
       builder: (context, s, _) => Material(
@@ -242,10 +247,10 @@ class _GlanceItem extends StatelessWidget {
                       EntityPicture(
                         scope: scope,
                         picture: entityPictureOf(s)!,
-                        size: 24,
+                        size: size,
                         fallback: MdiIcon(
                           name: s?.icon ?? domainIcon(s),
-                          size: 24,
+                          size: size,
                           color: rowIconColor(
                             scope.theme,
                             card.config,
@@ -259,7 +264,7 @@ class _GlanceItem extends StatelessWidget {
                     else
                       MdiIcon(
                         name: textOf(row['icon']) ?? s?.icon ?? domainIcon(s),
-                        size: 24,
+                        size: size,
                         color: rowIconColor(
                           scope.theme,
                           card.config,
@@ -459,8 +464,23 @@ double badgesHeight(
   return lines * badgeHeight(m) + (lines - 1) * 8 + 4;
 }
 
-double badgeHeight(DashboardMetrics m) => m.rowHeight < 56 ? 38 : 44;
-double badgeWidth(DashboardMetrics m) => m.rowHeight < 56 ? 140 : 170;
+/// A badge's icon and the picture that can take its place, at the card's
+/// own Icon scale.
+double badgeIconSize(DashboardMetrics m) =>
+    (m.rowHeight < 56 ? 20 : 22) * m.iconScale;
+double badgePictureSize(DashboardMetrics m) =>
+    (m.rowHeight < 56 ? 26 : 30) * m.iconScale;
+
+/// What an Icon scale over 100% adds to a badge's height and width, so a
+/// larger icon or picture keeps the room it had around it. A smaller one
+/// leaves the badge its size.
+double _badgeGrowth(DashboardMetrics m) =>
+    math.max(0, m.iconScale - 1) * (m.rowHeight < 56 ? 26 : 30);
+
+double badgeHeight(DashboardMetrics m) =>
+    (m.rowHeight < 56 ? 38 : 44) + _badgeGrowth(m);
+double badgeWidth(DashboardMetrics m) =>
+    (m.rowHeight < 56 ? 140 : 170) + _badgeGrowth(m);
 
 /// A row of Home Assistant's entity badges: chips with an entity's icon
 /// and its state (and name when asked), wrapping onto more lines when they
@@ -623,8 +643,8 @@ class _Badge extends StatelessWidget {
       builder: (context, s, _) {
         final name = textOf(row['name']) ?? scope.nameOf(s) ?? id;
         final state = stateText(scope, s);
-        final glyphSize = m.rowHeight < 56 ? 20.0 : 22.0;
-        final pictureSize = m.rowHeight < 56 ? 26.0 : 30.0;
+        final glyphSize = badgeIconSize(m);
+        final pictureSize = badgePictureSize(m);
         final glyph = MdiIcon(
           name: textOf(row['icon']) ?? s?.icon ?? domainIcon(s),
           size: glyphSize,

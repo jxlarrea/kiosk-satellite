@@ -317,12 +317,14 @@ Map<String, Object?> withCardEntity(Map<String, Object?> card, String? id) {
 /// [h24] is the device's own clock format, for a Clock and weather card
 /// that sets none. [textScale] is the Text scale the card has with none
 /// of its own, in percent: its view's, or that of a card that holds it.
-/// A scale of the card's own starts from it.
+/// A scale of the card's own starts from it. [iconScale] is the same for
+/// its Icon scale: that of a card that holds it, or 100.
 List<SettingGroup> cardSettings(
   BuildContext context,
   Map<String, Object?> card, {
   required bool h24,
   int textScale = 100,
+  int iconScale = 100,
   List<DashboardView> views = const [],
   NativeDashboardManager? manager,
   // The type of the card this one is inside, such as `tabs` for a tab's
@@ -3147,6 +3149,41 @@ List<SettingGroup> cardSettings(
               step: 5,
               parent: 'text_scale',
               apply: (v) => set('text_scale', v),
+            ),
+        ],
+        // The card's own Icon scale, on the cards that draw an entity's
+        // icon at a size of its own and on the cards that hold others.
+        // Default writes nothing, so the icons keep their usual size or
+        // take the scale of the card that holds this one.
+        if (DashboardCard.iconScaleTypes.contains(type)) ...[
+          SettingRow(
+            id: 'icon_scale',
+            kind: 'select',
+            title: l.nativeDashboardsIconScale,
+            value: ownIconScalePercent(card['icon_scale']) == null ? '' : 'own',
+            options: [
+              ('', l.nativeDashboardsThemeDefault),
+              ('own', l.calendarColorCustom),
+            ],
+            apply: (v) => set(
+              'icon_scale',
+              v == 'own'
+                  ? ownIconScalePercent(card['icon_scale']) ?? iconScale
+                  : null,
+            ),
+          ),
+          if (ownIconScalePercent(card['icon_scale']) case final own?)
+            SettingRow(
+              id: 'icon_scale_value',
+              kind: 'step',
+              title: l.screensaverOverlayScale,
+              value: own,
+              shown: '$own %',
+              min: ownScaleLeast,
+              max: ownIconScaleMost,
+              step: 10,
+              parent: 'icon_scale',
+              apply: (v) => set('icon_scale', v),
             ),
         ],
       ]),

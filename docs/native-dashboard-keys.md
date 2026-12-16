@@ -128,6 +128,7 @@ The keys of each card type, besides those of every card.
 | `show_icon` | `true` or `false` |
 | `show_name` | `true` or `false` |
 | `show_state` | `true` or `false` |
+| `icon_scale` | whole number, 50 to 400 |
 | `tap_action` | an [action](#actions) |
 | `hold_action` | an [action](#actions) |
 
@@ -175,6 +176,7 @@ The keys of each card type, besides those of every card.
 | `entities[].color` | color |
 | `entities[].show_name` | `true` or `false` |
 | `color_when_off` | `true` or `false` |
+| `icon_scale` | whole number, 50 to 400 |
 
 ### Tile
 
@@ -201,6 +203,7 @@ The keys of each card type, besides those of every card.
 | `features[].confirmation.text` | text or number |
 | `features[].modes` | list of `armed_home`, `armed_away`, `armed_night`, `armed_vacation`, `armed_custom_bypass`, `disarmed` |
 | `features_position` | `bottom`, `inline` |
+| `icon_scale` | whole number, 50 to 400 |
 | `tap_action` | an [action](#actions) |
 | `hold_action` | an [action](#actions) |
 
@@ -222,6 +225,7 @@ The keys of each card type, besides those of every card.
 | `show_icon` | `true` or `false` |
 | `show_state` | `true` or `false` |
 | `color_when_off` | `true` or `false` |
+| `icon_scale` | whole number, 50 to 400 |
 
 ### Badges
 
@@ -252,6 +256,7 @@ The keys of each card type, besides those of every card.
 | `show_icon` | `true` or `false` |
 | `show_entity_picture` | `true` or `false` |
 | `color_when_off` | `true` or `false` |
+| `icon_scale` | whole number, 50 to 400 |
 | `tap_action` | an [action](#actions) |
 | `hold_action` | an [action](#actions) |
 
@@ -322,6 +327,7 @@ Takes any other key too, for its templates to read as `config`.
 | `layout` | `horizontal`, `vertical` |
 | `multiline_secondary` | `true` or `false` |
 | `refresh_interval` | whole number, 1 to 60 |
+| `icon_scale` | whole number, 50 to 400 |
 | `double_tap_action` | an [action](#actions) |
 | `tap_action` | an [action](#actions) |
 | `hold_action` | an [action](#actions) |
@@ -575,6 +581,7 @@ Takes any other key too, for its templates to read as `config`.
 | `autoplay` | number, 1 to 86400 |
 | `show_dots` | `true` or `false` |
 | `loop` | `true` or `false` |
+| `icon_scale` | whole number, 50 to 400 |
 
 ### Tabs
 
@@ -585,6 +592,7 @@ Takes any other key too, for its templates to read as `config`.
 | `cards` | list of cards |
 | `default_tab` | whole number, at least 0 |
 | `alignment` | `start`, `center`, `end` |
+| `icon_scale` | whole number, 50 to 400 |
 
 ### Grid
 
@@ -595,6 +603,7 @@ Takes any other key too, for its templates to read as `config`.
 | `cards` | list of cards |
 | `columns` | whole number, 1 to 6 |
 | `square` | `true` or `false` |
+| `icon_scale` | whole number, 50 to 400 |
 
 ### Vertical stack
 
@@ -604,6 +613,7 @@ Takes any other key too, for its templates to read as `config`.
 | --- | --- |
 | `cards` | list of cards |
 | `frame` | `true` or `false` |
+| `icon_scale` | whole number, 50 to 400 |
 
 ### Horizontal stack
 
@@ -613,6 +623,7 @@ Takes any other key too, for its templates to read as `config`.
 | --- | --- |
 | `cards` | list of cards |
 | `frame` | `true` or `false` |
+| `icon_scale` | whole number, 50 to 400 |
 
 ### Navigation
 

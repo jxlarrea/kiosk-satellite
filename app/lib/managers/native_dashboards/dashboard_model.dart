@@ -346,6 +346,17 @@ int? ownScalePercent(Object? raw) => raw is num && raw.isFinite
     ? raw.round().clamp(ownScaleLeast, ownScaleMost)
     : null;
 
+/// The most a card's own `icon_scale` can be, in percent. It goes further
+/// than a Text scale, since an icon alone on a card of several rows has
+/// room for four times its size.
+const ownIconScaleMost = 400;
+
+/// A card's own `icon_scale` ([raw]) as a whole percent from
+/// [ownScaleLeast] to [ownIconScaleMost], or null when it has none.
+int? ownIconScalePercent(Object? raw) => raw is num && raw.isFinite
+    ? raw.round().clamp(ownScaleLeast, ownIconScaleMost)
+    : null;
+
 /// The least and the most seconds a Markdown or Template card's own
 /// `refresh_interval` can be. Home Assistant renders a template that
 /// reads the time once a minute by itself.
@@ -709,6 +720,33 @@ class DashboardCard {
   double? get textScale => switch (ownScalePercent(config['text_scale'])) {
     final int percent => percent / 100,
     null => null,
+  };
+
+  /// The Icon scale of this card alone as a fraction, from its
+  /// `icon_scale` in percent: how large it draws the icon of its entity,
+  /// or of each of its entities. The cards a stack, a Swipe or a Tabs
+  /// card holds take it too, unless they have their own. Null takes the
+  /// scale of the card it is in, or the usual size.
+  double? get iconScale => switch (ownIconScalePercent(config['icon_scale'])) {
+    final int percent => percent / 100,
+    null => null,
+  };
+
+  /// The card types that take an `icon_scale`: the ones that draw an
+  /// entity's icon at a size of its own, and the ones that hold cards and
+  /// pass theirs on.
+  static const iconScaleTypes = {
+    'button',
+    'tile',
+    'template',
+    'glance',
+    'entities',
+    'badges',
+    'vertical-stack',
+    'horizontal-stack',
+    'grid',
+    'swipe',
+    'tabs',
   };
   String? get icon => _string(config['icon']);
 

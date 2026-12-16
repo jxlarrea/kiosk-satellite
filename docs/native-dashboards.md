@@ -80,6 +80,15 @@ Tap a card to select it and open its settings beside the picture. Drag a selecte
 - A stack, a Swipe card or a Tabs card passes its Text scale to the cards it holds. A card inside with a Text scale of its own keeps it.
 - In a dashboard's file it is `text_scale` on the card, in percent.
 
+**Icon scale** under **Size** gives a card's icon a size of its own. Use it for a large button that shows only its icon. Button, Tile, Template, Glance, Entities and Badges cards have it. It starts at **Default**, the usual size. Pick **Custom** and set **Scale** from 50% to 400%.
+
+- A Button, a Glance, an Entities or a Badges card with **Fit content** on grows with its icons.
+- A Tile, a Template card and any card with a set number of **Rows** keep their height. The icon is drawn as large as fits, so give the card more rows for a larger one.
+- An icon beside a name takes at most half the card's width.
+- A person's picture shown in place of an icon follows the scale too.
+- A stack, a Swipe card or a Tabs card passes its Icon scale to the cards it holds. A card inside with an Icon scale of its own keeps it.
+- In a dashboard's file it is `icon_scale` on the card, in percent.
+
 A setting with a number has a minus and a plus button around it. Tap the number to type it instead. It is set when you tap **Done** on the keyboard, press Enter or tap anywhere else. A number the setting does not take becomes the closest one it does, so 500 typed where the most is 60 gives 60.
 
 ### Cards

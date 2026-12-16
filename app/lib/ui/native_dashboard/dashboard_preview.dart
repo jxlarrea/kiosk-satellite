@@ -185,6 +185,7 @@ class _DashboardPreviewHostState extends State<DashboardPreviewHost> {
               textScale:
                   heldTextScale(picked, path) ??
                   (widget.manager.textScaleOf(view) * 100).round(),
+              iconScale: heldIconScale(picked, path) ?? 100,
               views: d.views,
               manager: widget.manager,
               holder: holder is String ? holder : null,

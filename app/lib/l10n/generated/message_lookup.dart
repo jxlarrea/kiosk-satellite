@@ -3673,6 +3673,7 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'nativeDashboardsStateSize': (s) => s.nativeDashboardsStateSize,
   'nativeDashboardsAspectRatio': (s) => s.nativeDashboardsAspectRatio,
   'nativeDashboardsIconSize': (s) => s.nativeDashboardsIconSize,
+  'nativeDashboardsIconScale': (s) => s.nativeDashboardsIconScale,
   'nativeDashboardsStack': (s) => s.nativeDashboardsStack,
   'nativeDashboardsStackHint': (s) => s.nativeDashboardsStackHint,
   'nativeDashboardsStackFrame': (s) => s.nativeDashboardsStackFrame,

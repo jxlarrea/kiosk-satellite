@@ -266,7 +266,7 @@ void main() {
       for (final r in groups.firstWhere((g) => g.key == 'size').rows) r.id,
     ];
     // Default to begin with, with no number to set.
-    expect(size(), ['columns', 'rows', 'text_scale']);
+    expect(size(), ['columns', 'rows', 'text_scale', 'icon_scale']);
     final scale = row(groups, 'text_scale')!;
     expect(scale.kind, 'select');
     expect(scale.title, 'Text scale');
@@ -277,7 +277,13 @@ void main() {
     expect(own['text_scale'], 90);
 
     groups = of(own);
-    expect(size(), ['columns', 'rows', 'text_scale', 'text_scale_value']);
+    expect(size(), [
+      'columns',
+      'rows',
+      'text_scale',
+      'text_scale_value',
+      'icon_scale',
+    ]);
     expect(row(groups, 'text_scale')!.value, 'own');
     final step = row(groups, 'text_scale_value')!;
     expect(step.kind, 'step');

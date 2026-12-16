@@ -3632,6 +3632,7 @@ class UiStrings {
   String get nativeDashboardsStateSize => _msg('nativeDashboardsStateSize');
   String get nativeDashboardsAspectRatio => _msg('nativeDashboardsAspectRatio');
   String get nativeDashboardsIconSize => _msg('nativeDashboardsIconSize');
+  String get nativeDashboardsIconScale => _msg('nativeDashboardsIconScale');
   String get nativeDashboardsStack => _msg('nativeDashboardsStack');
   String get nativeDashboardsStackHint => _msg('nativeDashboardsStackHint');
   String get nativeDashboardsStackFrame => _msg('nativeDashboardsStackFrame');

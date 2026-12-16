@@ -258,7 +258,7 @@ double cardAutoHeight(
     'separator' => separatorHeight(card, m),
     'swipe' => swipeHeight(card, width, m, shows: shows),
     'tabs' => tabsHeight(card, width, m, shows: shows),
-    'button' => buttonHeight(card, m),
+    'button' => buttonHeight(card, m, width),
     'mini-graph' => miniGraphHeight(card, width, m),
     'clock-weather' => clockWeatherHeight(card, m),
     'picture-entity' || 'picture' => width / pictureAspectRatio(card),
