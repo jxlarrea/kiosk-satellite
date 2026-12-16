@@ -8337,6 +8337,72 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets(
+      'a camera card serving an animated GIF fetches unresized and refreshes once a minute',
+      (tester) async {
+        final gif = base64Decode(
+          'R0lGODlhQABAAIEAAP8AAAAAAAAAAAAAACH/C05FVFNDQVBFMi4wAwEAAAAh+QQACg'
+          'AAACwAAAAAQABAAAAIaQABCBxIsKDBgwgTKlzIsKHDhxAjSpxIsaLFixgzatzIsaPH'
+          'jyBDihxJsqTJkyhTqlzJsqXLlzBjypxJs6bNmzhz6tzJs6fPn0CDCh1KtKjRo0iTKl'
+          '3KtKnTp1CjSp1KtarVq1izagUQEAAh+QQBCgABACwAAAAAQABAAIEAgP8AAAAAAAAA'
+          'AAAIaQABCBxIsKDBgwgTKlzIsKHDhxAjSpxIsaLFixgzatzIsaPHjyBDihxJsqTJky'
+          'hTqlzJsqXLlzBjypxJs6bNmzhz6tzJs6fPn0CDCh1KtKjRo0iTKl3KtKnTp1CjSp1K'
+          'tarVq1izagUQEAA7',
+        );
+        final prevFetch = SizedImage.fetch;
+        final asked = <String>[];
+        SizedImage.fetch = (url, headers) async {
+          asked.add(url);
+          return gif;
+        };
+        addTearDown(() {
+          SizedImage.fetch = prevFetch;
+          SizedImage.resetAnimationState();
+          PaintingBinding.instance.imageCache.clear();
+        });
+        manager.cameraSnapshot = (id) => (
+          uri: Uri.parse('http://ha.local/api/camera_proxy/$id'),
+          token: 't',
+        );
+        manager.entities.applyCompressed({
+          'a': {
+            'camera.radar': {
+              's': 'idle',
+              'a': {'friendly_name': 'Radar'},
+            },
+          },
+        });
+        await pumpCard(tester, {
+          'type': 'picture-entity',
+          'entity': 'camera.radar',
+          'show_state': false,
+        });
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 40)),
+        );
+        await tester.pump();
+        expect(asked, ['http://ha.local/api/camera_proxy/camera.radar?ks=1']);
+
+        // Five 10-second ticks pass without cutting the animation loop short.
+        for (var i = 0; i < 5; i++) {
+          await tester.pump(const Duration(seconds: 10));
+        }
+        expect(asked, ['http://ha.local/api/camera_proxy/camera.radar?ks=1']);
+
+        // At 60 seconds the animated camera refreshes, still without width/height.
+        await tester.pump(const Duration(seconds: 10));
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 40)),
+        );
+        await tester.pump();
+        expect(asked, [
+          'http://ha.local/api/camera_proxy/camera.radar?ks=1',
+          'http://ha.local/api/camera_proxy/camera.radar?ks=2',
+        ]);
+        expect(tester.takeException(), isNull);
+      },
+    );
+
     testWidgets('a vertical tile stacks its icon over its name', (
       tester,
     ) async {

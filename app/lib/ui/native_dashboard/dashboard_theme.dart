@@ -8,6 +8,7 @@ import '../../managers/settings/definitions.dart' show isClockBackgroundUrl;
 
 import '../../managers/native_dashboards/dashboard_model.dart';
 import '../../managers/native_dashboards/entity_store.dart';
+import 'card_picture.dart' show allowAnimatedImage;
 import 'dashboard_skins.dart';
 import 'skin_material.dart';
 import 'wood_material.dart';
@@ -1074,11 +1075,14 @@ class DashboardBackdrop extends StatelessWidget {
         fit: StackFit.expand,
         children: [
           fallback,
-          Image(
-            image: source,
-            fit: BoxFit.cover,
-            gaplessPlayback: true,
-            errorBuilder: (_, _, _) => const SizedBox.shrink(),
+          allowAnimatedImage(
+            context,
+            Image(
+              image: source,
+              fit: BoxFit.cover,
+              gaplessPlayback: true,
+              errorBuilder: (_, _, _) => const SizedBox.shrink(),
+            ),
           ),
         ],
       ),

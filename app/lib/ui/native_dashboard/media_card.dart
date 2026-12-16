@@ -10,6 +10,7 @@ import '../../managers/native_dashboards/dashboard_media.dart';
 import '../../managers/native_dashboards/dashboard_model.dart';
 import '../../managers/native_dashboards/entity_store.dart';
 import '../../managers/sendspin/ha_remote_player.dart';
+import 'card_picture.dart' show allowAnimatedImage;
 import 'dashboard_cards.dart';
 import 'dashboard_theme.dart';
 import '../resized_image.dart';
@@ -408,10 +409,13 @@ class _MiniMediaPlayerCardState extends State<MiniMediaPlayerCard> {
                     child: SizedBox.square(
                       dimension: z.art,
                       child: art != null
-                          ? Image(
-                              image: resizedMemoryImage(art, width: cache),
-                              fit: BoxFit.cover,
-                              gaplessPlayback: true,
+                          ? allowAnimatedImage(
+                              context,
+                              Image(
+                                image: resizedMemoryImage(art, width: cache),
+                                fit: BoxFit.cover,
+                                gaplessPlayback: true,
+                              ),
                             )
                           : ColoredBox(
                               color: t.box,

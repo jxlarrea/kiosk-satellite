@@ -161,6 +161,103 @@ Future<(int, int)> imageUprightSize(Uint8List bytes) async {
 bool _isJpeg(Uint8List bytes) =>
     bytes.length > 2 && bytes[0] == 0xFF && bytes[1] == 0xD8;
 
+/// Whether [bytes] holds a multi-frame GIF, an animated WebP or an APNG.
+/// Reads headers and block lengths only, without decoding pixels.
+@visibleForTesting
+bool isAnimatedImage(Uint8List bytes) {
+  if (bytes.length >= 13 &&
+      bytes[0] == 0x47 &&
+      bytes[1] == 0x49 &&
+      bytes[2] == 0x46 &&
+      bytes[3] == 0x38 &&
+      (bytes[4] == 0x37 || bytes[4] == 0x39) &&
+      bytes[5] == 0x61) {
+    return _hasMultipleGifFrames(bytes);
+  }
+  if (bytes.length >= 21 &&
+      bytes[0] == 0x52 &&
+      bytes[1] == 0x49 &&
+      bytes[2] == 0x46 &&
+      bytes[3] == 0x46 &&
+      bytes[8] == 0x57 &&
+      bytes[9] == 0x45 &&
+      bytes[10] == 0x42 &&
+      bytes[11] == 0x50 &&
+      bytes[12] == 0x56 &&
+      bytes[13] == 0x50 &&
+      bytes[14] == 0x38 &&
+      bytes[15] == 0x58) {
+    return (bytes[20] & 0x02) != 0;
+  }
+  if (bytes.length >= 33 &&
+      bytes[0] == 0x89 &&
+      bytes[1] == 0x50 &&
+      bytes[2] == 0x4E &&
+      bytes[3] == 0x47 &&
+      bytes[4] == 0x0D &&
+      bytes[5] == 0x0A &&
+      bytes[6] == 0x1A &&
+      bytes[7] == 0x0A) {
+    return _isApng(bytes);
+  }
+  return false;
+}
+
+bool _hasMultipleGifFrames(Uint8List bytes) {
+  var i = 13;
+  final packed = bytes[10];
+  if ((packed & 0x80) != 0) {
+    i += 3 * (1 << ((packed & 0x07) + 1));
+  }
+  var frames = 0;
+  while (i < bytes.length) {
+    final introducer = bytes[i];
+    if (introducer == 0x3B) return false;
+    if (introducer == 0x21) {
+      i += 2;
+      while (i < bytes.length && bytes[i] != 0) {
+        i += 1 + bytes[i];
+      }
+      i++;
+    } else if (introducer == 0x2C) {
+      frames++;
+      if (frames > 1) return true;
+      if (i + 10 > bytes.length) return false;
+      final localPacked = bytes[i + 9];
+      i += 10;
+      if ((localPacked & 0x80) != 0) {
+        i += 3 * (1 << ((localPacked & 0x07) + 1));
+      }
+      if (i >= bytes.length) return false;
+      i++; // LZW minimum code size.
+      while (i < bytes.length && bytes[i] != 0) {
+        i += 1 + bytes[i];
+      }
+      i++;
+    } else {
+      return false;
+    }
+  }
+  return false;
+}
+
+bool _isApng(Uint8List bytes) {
+  final view = ByteData.sublistView(bytes);
+  var i = 8;
+  while (i + 12 <= bytes.length) {
+    final length = view.getUint32(i);
+    if (length < 0 || i + 12 + length > bytes.length) return false;
+    final type = view.getUint32(i + 4);
+    // acTL (0x6163544C) appears before the first IDAT (0x49444154).
+    if (type == 0x6163544C) {
+      return length >= 8 && view.getUint32(i + 8) > 1;
+    }
+    if (type == 0x49444154 || type == 0x49454E44) return false;
+    i += 12 + length;
+  }
+  return false;
+}
+
 /// The smallest size the JPEG decoder produces by itself that covers
 /// [width] x [height], or null when none comes close enough.
 ///
@@ -290,6 +387,9 @@ Future<ui.Codec> _decode(
   } finally {
     buffer.dispose();
   }
+  if (isAnimatedImage(bytes)) {
+    return descriptor.instantiateCodec();
+  }
   final (requestedWidth, requestedHeight) = target(
     descriptor.width,
     descriptor.height,
@@ -409,9 +509,14 @@ class _CpuResizedImage extends ImageProvider<_CpuResizedImage> {
 /// camera. Where [GpuResize.risky], the scaling stays off the GPU.
 @immutable
 class SizedImage extends ImageProvider<SizedImage> {
-  /// The picture at the address [source], fetched with [headers].
+  /// The picture at the address [source], fetched with [headers]. When
+  /// [unresizedSource] is given for a Home Assistant `/api/camera_proxy/`
+  /// still, the first fetch for that camera checks [unresizedSource] so an
+  /// animated camera (GIF, animated WebP or APNG) keeps all its frames while
+  /// a static camera uses the server-scaled [source] from then on.
   const SizedImage.network(
     this.source, {
+    this.unresizedSource,
     this.headers = const {},
     required this.width,
     required this.height,
@@ -426,10 +531,12 @@ class SizedImage extends ImageProvider<SizedImage> {
     required this.height,
     this.cover = true,
   }) : file = true,
+       unresizedSource = null,
        headers = const {},
        fetchCount = 0;
 
   final String source;
+  final String? unresizedSource;
   final bool file;
   final Map<String, String> headers;
   final int width;
@@ -449,6 +556,43 @@ class SizedImage extends ImageProvider<SizedImage> {
   @visibleForTesting
   static Future<Uint8List> Function(String url, Map<String, String> headers)
   fetch = _fetch;
+
+  static const int _maxTrackedUrls = 128;
+
+  /// Whether each `/api/camera_proxy/<entity>` endpoint serves an animated
+  /// image (`true`) or a static still (`false`).
+  static final Map<String, bool> _cameraProxyAnimated = <String, bool>{};
+
+  /// Whether the last decoded picture for a camera proxy base or URL had
+  /// multiple frames.
+  static final Map<String, bool> _animatedUrls = <String, bool>{};
+
+  static String? _cameraProxyBase(String url) {
+    final uri = Uri.tryParse(url);
+    if (uri == null || !uri.path.contains('/api/camera_proxy/')) return null;
+    return uri.replace(query: '', fragment: '').toString();
+  }
+
+  static void _putBounded(Map<String, bool> map, String key, bool value) {
+    map.remove(key);
+    if (map.length >= _maxTrackedUrls) {
+      map.remove(map.keys.first);
+    }
+    map[key] = value;
+  }
+
+  /// Whether the last decoded picture for [url] (or its camera proxy entity)
+  /// had multiple frames.
+  static bool wasAnimated(String? url) {
+    if (url == null || url.isEmpty) return false;
+    return _animatedUrls[_cameraProxyBase(url) ?? url] ?? false;
+  }
+
+  @visibleForTesting
+  static void resetAnimationState() {
+    _cameraProxyAnimated.clear();
+    _animatedUrls.clear();
+  }
 
   static Future<Uint8List> _fetch(
     String url,
@@ -497,19 +641,44 @@ class SizedImage extends ImageProvider<SizedImage> {
 
   Future<ui.Codec> _load(SizedImage key) async {
     try {
+      final full = unresizedSource;
+      final proxyBase = full == null ? null : _cameraProxyBase(full);
+      final fetchUrl =
+          !file && full != null && _cameraProxyAnimated[proxyBase] != false
+          ? full
+          : source;
       final bytes = file
           ? await File(source).readAsBytes()
-          : await fetch(source, headers);
-      if (GpuResize.risky) return await _decode(bytes, target);
-      final buffer = await ui.ImmutableBuffer.fromUint8List(bytes);
-      final ui.ImageDescriptor descriptor;
-      try {
-        descriptor = await ui.ImageDescriptor.encoded(buffer);
-      } finally {
-        buffer.dispose();
+          : await fetch(fetchUrl, headers);
+      final ui.Codec codec;
+      if (GpuResize.risky) {
+        codec = await _decode(bytes, target);
+      } else {
+        final buffer = await ui.ImmutableBuffer.fromUint8List(bytes);
+        final ui.ImageDescriptor descriptor;
+        try {
+          descriptor = await ui.ImageDescriptor.encoded(buffer);
+        } finally {
+          buffer.dispose();
+        }
+        final (w, h) = target(descriptor.width, descriptor.height);
+        codec = await descriptor.instantiateCodec(
+          targetWidth: w,
+          targetHeight: h,
+        );
       }
-      final (w, h) = target(descriptor.width, descriptor.height);
-      return await descriptor.instantiateCodec(targetWidth: w, targetHeight: h);
+      final animated = codec.frameCount > 1;
+      if (proxyBase != null) {
+        _putBounded(_cameraProxyAnimated, proxyBase, animated);
+      }
+      if (!file) {
+        _putBounded(
+          _animatedUrls,
+          _cameraProxyBase(source) ?? source,
+          animated,
+        );
+      }
+      return codec;
     } catch (_) {
       // A failed load is asked for again the next time, not kept.
       scheduleMicrotask(() => PaintingBinding.instance.imageCache.evict(key));

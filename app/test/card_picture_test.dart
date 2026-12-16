@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
@@ -19,9 +20,20 @@ Future<Uint8List> _png(int width, int height) async {
   return data!.buffer.asUint8List();
 }
 
+/// A two-frame 64x64 GIF89a, 100 ms per frame.
+final Uint8List _twoFrameGif = base64Decode(
+  'R0lGODlhQABAAIEAAP8AAAAAAAAAAAAAACH/C05FVFNDQVBFMi4wAwEAAAAh+QQACgAAACwA'
+  'AAAAQABAAAAIaQABCBxIsKDBgwgTKlzIsKHDhxAjSpxIsaLFixgzatzIsaPHjyBDihxJsqTJ'
+  'kyhTqlzJsqXLlzBjypxJs6bNmzhz6tzJs6fPn0CDCh1KtKjRo0iTKl3KtKnTp1CjSp1KtarV'
+  'q1izagUQEAAh+QQBCgABACwAAAAAQABAAIEAgP8AAAAAAAAAAAAIaQABCBxIsKDBgwgTKlzI'
+  'sKHDhxAjSpxIsaLFixgzatzIsaPHjyBDihxJsqTJkyhTqlzJsqXLlzBjypxJs6bNmzhz6tzJ'
+  's6fPn0CDCh1KtKjRo0iTKl3KtKnTp1CjSp1KtarVq1izagUQEAA7',
+);
+
 void main() {
   tearDown(() {
     SizedImage.fetch = (url, headers) => throw StateError(url);
+    SizedImage.resetAnimationState();
     PaintingBinding.instance.imageCache.clear();
   });
 
@@ -94,4 +106,57 @@ void main() {
     expect(find.text('failed'), findsNothing);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets(
+    'plays animated GIFs when Android transition animations are off and pauses when TickerMode is off',
+    (tester) async {
+      SizedImage.fetch = (url, headers) async => _twoFrameGif;
+
+      Future<int> framesShown({required bool tickerEnabled}) async {
+        PaintingBinding.instance.imageCache.clear();
+        SizedImage.resetAnimationState();
+        await tester.pumpWidget(
+          MediaQuery(
+            data: const MediaQueryData(
+              size: Size(400, 300),
+              disableAnimations: true,
+            ),
+            child: Directionality(
+              textDirection: TextDirection.ltr,
+              child: TickerMode(
+                enabled: tickerEnabled,
+                child: Center(
+                  child: SizedBox(
+                    width: 24,
+                    height: 24,
+                    child: CardPicture(
+                      url: 'http://ha.local/api/camera_proxy/camera.radar?ks=0',
+                      errorBuilder: (_, _, _) => const Text('failed'),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        final seen = <ui.Image>{};
+        for (var i = 0; i < 4; i++) {
+          await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 30)),
+          );
+          await tester.pump(const Duration(milliseconds: 120));
+          final raw = tester
+              .widgetList<RawImage>(find.byType(RawImage))
+              .firstOrNull;
+          if (raw?.image != null) seen.add(raw!.image!);
+        }
+        await tester.pumpWidget(const SizedBox.shrink());
+        return seen.length;
+      }
+
+      expect(await framesShown(tickerEnabled: true), greaterThan(1));
+      expect(await framesShown(tickerEnabled: false), 1);
+      expect(tester.takeException(), isNull);
+    },
+  );
 }

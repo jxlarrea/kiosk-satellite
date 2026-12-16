@@ -10,6 +10,7 @@ import '../../managers/native_dashboards/entity_store.dart';
 import '../../managers/native_dashboards/native_dashboard_manager.dart';
 import '../camera_player/camera_stream.dart';
 import '../camera_player/camera_stream_picture.dart';
+import '../resized_image.dart';
 import '../video_surface.dart';
 import 'dashboard_cards.dart';
 import 'card_picture.dart';
@@ -65,6 +66,7 @@ class _CameraCardState extends State<CameraCard> {
   Timer? _refresh;
   Timer? _retry;
   int _frame = 0;
+  int _ticks = 0;
   bool _shown = true;
   bool _starting = false;
 
@@ -96,12 +98,25 @@ class _CameraCardState extends State<CameraCard> {
   bool get _playing =>
       (_stream?.live ?? false) || (_video?.value.isInitialized ?? false);
 
+  bool get _animatedStill {
+    if (_kiosk) return SizedImage.wasAnimated(_snapshot);
+    final entity = _entity;
+    if (entity == null) return false;
+    final target = widget.scope.manager.cameraSnapshot?.call(entity);
+    return SizedImage.wasAnimated(target?.uri.toString());
+  }
+
   @override
   void initState() {
     super.initState();
-    // A fresh picture every ten seconds, as Home Assistant's own card.
+    // A fresh picture every ten seconds for a still camera or every minute
+    // when the camera serves an animated image so a multi-frame loop plays
+    // through without being cut short.
     _refresh = Timer.periodic(const Duration(seconds: 10), (_) {
-      if (mounted && _shown && _inView && !_playing) _freshPicture();
+      if (!mounted || !_shown || !_inView || _playing) return;
+      _ticks++;
+      if (_animatedStill && _ticks % 6 != 0) return;
+      _freshPicture();
     });
     widget.scope.manager.editor.addListener(_follow);
     _freshPicture();
@@ -109,6 +124,7 @@ class _CameraCardState extends State<CameraCard> {
 
   /// A new picture: a new link for a kiosk camera, which fetches anew.
   void _freshPicture() {
+    _ticks = 0;
     final id = _cameraId;
     if (id == null) {
       if (_kiosk) return;

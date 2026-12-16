@@ -23,6 +23,18 @@ String sizedCameraStill(String url, int width, int height) {
       .toString();
 }
 
+/// Lets [child] play multi-frame images even when Android's transition
+/// animation scale is zero ([MediaQueryData.disableAnimations]), which kiosk
+/// setup guides often turn off. [TickerMode] still pauses them while a
+/// dashboard or view is offscreen.
+Widget allowAnimatedImage(BuildContext context, Widget child) =>
+    MediaQuery.disableAnimationsOf(context)
+    ? MediaQuery(
+        data: MediaQuery.of(context).copyWith(disableAnimations: false),
+        child: child,
+      )
+    : child;
+
 /// A picture from the network on a card, decoded at the size of its box in
 /// device pixels rather than its own, so it takes the memory of what is
 /// drawn. When [url] changes, as a camera's still does every few seconds,
@@ -63,8 +75,10 @@ class _CardPictureState extends State<CardPicture> {
             ((box.hasBoundedHeight ? box.maxHeight : screen.height) * ratio)
                 .ceil()
                 .clamp(1, 8192);
+        final sized = sizedCameraStill(widget.url, width, height);
         final image = SizedImage.network(
-          sizedCameraStill(widget.url, width, height),
+          sized,
+          unresizedSource: sized == widget.url ? null : widget.url,
           headers: widget.headers,
           width: width,
           height: height,
@@ -75,11 +89,14 @@ class _CardPictureState extends State<CardPicture> {
           PaintingBinding.instance.imageCache.evict(last);
         }
         _last = image;
-        return Image(
-          image: image,
-          fit: widget.fit,
-          gaplessPlayback: true,
-          errorBuilder: widget.errorBuilder,
+        return allowAnimatedImage(
+          context,
+          Image(
+            image: image,
+            fit: widget.fit,
+            gaplessPlayback: true,
+            errorBuilder: widget.errorBuilder,
+          ),
         );
       },
     );

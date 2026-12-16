@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'dart:typed_data';
+import 'dart:convert';
 import 'dart:ui' as ui;
 
 import 'package:flutter/painting.dart';
@@ -47,11 +47,46 @@ Future<ImageInfo> _first(ImageStream stream) {
   return done.future;
 }
 
+/// A two-frame 64x64 GIF89a, red then blue.
+final Uint8List _twoFrameGif = base64Decode(
+  'R0lGODlhQABAAIEAAP8AAAAAAAAAAAAAACH/C05FVFNDQVBFMi4wAwEAAAAh+QQACgAAACwA'
+  'AAAAQABAAAAIaQABCBxIsKDBgwgTKlzIsKHDhxAjSpxIsaLFixgzatzIsaPHjyBDihxJsqTJ'
+  'kyhTqlzJsqXLlzBjypxJs6bNmzhz6tzJs6fPn0CDCh1KtKjRo0iTKl3KtKnTp1CjSp1KtarV'
+  'q1izagUQEAAh+QQBCgABACwAAAAAQABAAIEAgP8AAAAAAAAAAAAIaQABCBxIsKDBgwgTKlzI'
+  'sKHDhxAjSpxIsaLFixgzatzIsaPHjyBDihxJsqTJkyhTqlzJsqXLlzBjypxJs6bNmzhz6tzJ'
+  's6fPn0CDCh1KtKjRo0iTKl3KtKnTp1CjSp1KtarVq1izagUQEAA7',
+);
+
+/// A single-frame 64x64 GIF87a.
+final Uint8List _oneFrameGif = base64Decode(
+  'R0lGODdhQABAAIEAAP8AAAAAAAAAAAAAACwAAAAAQABAAEAIaQABCBxIsKDBgwgTKlzIsKHD'
+  'hxAjSpxIsaLFixgzatzIsaPHjyBDihxJsqTJkyhTqlzJsqXLlzBjypxJs6bNmzhz6tzJs6fP'
+  'n0CDCh1KtKjRo0iTKl3KtKnTp1CjSp1KtarVq1izagUQEAA7',
+);
+
+/// A two-frame 64x64 animated WebP.
+final Uint8List _animatedWebp = base64Decode(
+  'UklGRgIBAABXRUJQVlA4WAoAAAACAAAAPwAAPwAAQU5JTQYAAAAAAAAAAABBTk1GagAAAAAA'
+  'AAAAAD8AAD8AAGQAAAJWUDggUgAAALAEAJ0BKkAAQAA+bTaZSSQjIqEiCACADYlpBigAmQH4'
+  'AAiBktlWJj2n15tXQAAA/vCbQ//+QXLC65Gv//yA/5Af8gP/5AflTZnMXkaKqgnwgABBTk1G'
+  'ZAAAAAAAAAAAAD8AAD8AAGQAAABWUDggTAAAABQEAJ0BKkAAQAA+bTKSSQIgAADYlpAHYA/A'
+  'D8AARdujKDCO06j8mrdgAP7p7P//9pZCFdf9Br//69DhdlfjAfxIXRn/BEP1t7aEAAA=',
+);
+
+/// A two-frame 16x16 APNG.
+final Uint8List _apng = base64Decode(
+  'iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAACGFjVEwAAAACAAAAAPONk3AA'
+  'AAAaZmNUTAAAAAAAAAAQAAAAEAAAAAAAAAAAAAEACgAAY0bPJQAAABdJREFUeJxj/M9AGmAi'
+  'Uf2ohlENQ0gDAEAuAR9m40ZzAAAAGmZjVEwAAAABAAAAEAAAABAAAAAAAAAAAAABAAoAAPg1'
+  'JfEAAAAdZmRBVAAAAAJ4nGNkaPjPQApgIkn1qIZRDUNKAwDFPwGfXc1VFgAAAABJRU5ErkJggg==',
+);
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   tearDown(() {
     GpuResize.risky = false;
+    SizedImage.resetAnimationState();
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(_channel, null);
     PaintingBinding.instance.imageCache.clear();
@@ -378,5 +413,132 @@ void main() {
         expect(asks, 2);
       });
     });
+
+    testWidgets('recognizes multi-frame GIF, animated WebP and APNG', (
+      tester,
+    ) async {
+      await tester.runAsync(() async {
+        final png = await _png(32, 32);
+        expect(isAnimatedImage(_twoFrameGif), isTrue);
+        // A GIF87a header with two frames, as morgenwirdes.de serves.
+        final gif87a = Uint8List.fromList(_twoFrameGif)..[4] = 0x37;
+        expect(isAnimatedImage(gif87a), isTrue);
+        expect(isAnimatedImage(_oneFrameGif), isFalse);
+        expect(isAnimatedImage(_animatedWebp), isTrue);
+        expect(isAnimatedImage(_apng), isTrue);
+        expect(isAnimatedImage(png), isFalse);
+        expect(
+          isAnimatedImage(Uint8List.fromList([0xFF, 0xD8, 0xFF])),
+          isFalse,
+        );
+      });
+    });
+
+    testWidgets('with the risk skips Android downscale and keeps GIF frames', (
+      tester,
+    ) async {
+      await tester.runAsync(() async {
+        var downscaleCalled = false;
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+            .setMockMethodCallHandler(_channel, (call) async {
+              downscaleCalled = true;
+              return {
+                'width': 16,
+                'height': 16,
+                'pixels': Uint8List(16 * 16 * 4),
+              };
+            });
+        GpuResize.risky = true;
+        final codec = await instantiateResizedCodec(
+          _twoFrameGif,
+          targetWidth: 16,
+          targetHeight: 16,
+        );
+        expect(codec.frameCount, 2);
+        expect(downscaleCalled, isFalse);
+        codec.dispose();
+      });
+    });
+
+    testWidgets(
+      'asks Home Assistant unresized for animated cameras and resized after probing static ones',
+      (tester) async {
+        late final Uint8List png;
+        await tester.runAsync(() async => png = await _png(400, 200));
+        final asked = <String>[];
+        SizedImage.fetch = (url, headers) async {
+          asked.add(url);
+          if (url.contains('camera.radar')) return _twoFrameGif;
+          return png;
+        };
+
+        Future<(int, int)> resolveSize(ImageProvider provider) async {
+          final stream = provider.resolve(ImageConfiguration.empty);
+          final future = _first(stream);
+          await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 40)),
+          );
+          await tester.pump();
+          final info = await future;
+          final size = (info.image.width, info.image.height);
+          info.dispose();
+          return size;
+        }
+
+        // Animated camera: probed without width/height, then kept unresized.
+        const radar0 = SizedImage.network(
+          'http://ha.local/api/camera_proxy/camera.radar?ks=0&width=20&height=20',
+          unresizedSource: 'http://ha.local/api/camera_proxy/camera.radar?ks=0',
+          width: 20,
+          height: 20,
+        );
+        expect(await resolveSize(radar0), (64, 64));
+        expect(
+          SizedImage.wasAnimated(
+            'http://ha.local/api/camera_proxy/camera.radar?ks=0',
+          ),
+          isTrue,
+        );
+
+        const radar1 = SizedImage.network(
+          'http://ha.local/api/camera_proxy/camera.radar?ks=1&width=20&height=20',
+          unresizedSource: 'http://ha.local/api/camera_proxy/camera.radar?ks=1',
+          width: 20,
+          height: 20,
+        );
+        expect(await resolveSize(radar1), (64, 64));
+
+        // Static camera: probed once (still decoded at card size), then
+        // fetched with width and height on every refresh after.
+        const door0 = SizedImage.network(
+          'http://ha.local/api/camera_proxy/camera.door?ks=0&width=100&height=100',
+          unresizedSource: 'http://ha.local/api/camera_proxy/camera.door?ks=0',
+          width: 100,
+          height: 100,
+        );
+        expect(await resolveSize(door0), (200, 100));
+        expect(
+          SizedImage.wasAnimated(
+            'http://ha.local/api/camera_proxy/camera.door?ks=0',
+          ),
+          isFalse,
+        );
+
+        const door1 = SizedImage.network(
+          'http://ha.local/api/camera_proxy/camera.door?ks=1&width=100&height=100',
+          unresizedSource: 'http://ha.local/api/camera_proxy/camera.door?ks=1',
+          width: 100,
+          height: 100,
+        );
+        expect(await resolveSize(door1), (200, 100));
+
+        expect(asked, [
+          'http://ha.local/api/camera_proxy/camera.radar?ks=0',
+          'http://ha.local/api/camera_proxy/camera.radar?ks=1',
+          'http://ha.local/api/camera_proxy/camera.door?ks=0',
+          'http://ha.local/api/camera_proxy/camera.door?ks=1&width=100&height=100',
+        ]);
+      },
+    );
   });
 }

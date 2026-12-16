@@ -240,7 +240,7 @@ class ImageScaler(context: Context, messenger: BinaryMessenger) {
         }
     }
 
-    /** GIF, or a WebP carrying an animation chunk. */
+    /** GIF, an animated WebP or an APNG. */
     private fun isAnimated(bytes: ByteArray): Boolean {
         if (bytes.size >= 4 && bytes[0] == 'G'.code.toByte() && bytes[1] == 'I'.code.toByte() &&
             bytes[2] == 'F'.code.toByte()
@@ -252,6 +252,22 @@ class ImageScaler(context: Context, messenger: BinaryMessenger) {
             String(bytes, 12, 4, Charsets.US_ASCII) == "VP8X"
         ) {
             return bytes[20].toInt() and 0x02 != 0
+        }
+        if (bytes.size >= 33 && bytes[0] == 0x89.toByte() && bytes[1] == 0x50.toByte() &&
+            bytes[2] == 0x4E.toByte() && bytes[3] == 0x47.toByte() &&
+            bytes[4] == 0x0D.toByte() && bytes[5] == 0x0A.toByte() &&
+            bytes[6] == 0x1A.toByte() && bytes[7] == 0x0A.toByte()
+        ) {
+            val view = ByteBuffer.wrap(bytes)
+            var i = 8
+            while (i + 12 <= bytes.size) {
+                val length = view.getInt(i)
+                if (length < 0 || i + 12L + length > bytes.size) return false
+                val type = view.getInt(i + 4)
+                if (type == 0x6163544C) return length >= 8 && view.getInt(i + 8) > 1
+                if (type == 0x49444154 || type == 0x49454E44) return false
+                i += 12 + length
+            }
         }
         return false
     }

@@ -253,15 +253,18 @@ class MarkdownCard extends StatelessWidget {
       builder: (context) {
         final ratio = MediaQuery.devicePixelRatioOf(context);
         final screen = MediaQuery.sizeOf(context) * ratio;
-        return Image(
-          image: SizedImage.network(
-            at.uri.toString(),
-            headers: at.headers,
-            width: screen.width.ceil(),
-            height: screen.height.ceil(),
-            cover: false,
+        return allowAnimatedImage(
+          context,
+          Image(
+            image: SizedImage.network(
+              at.uri.toString(),
+              headers: at.headers,
+              width: screen.width.ceil(),
+              height: screen.height.ceil(),
+              cover: false,
+            ),
+            errorBuilder: (_, _, _) => Text(alt ?? ''),
           ),
-          errorBuilder: (_, _, _) => Text(alt ?? ''),
         );
       },
     );
