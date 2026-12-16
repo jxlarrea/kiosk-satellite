@@ -949,6 +949,44 @@ void main() {
       });
     });
 
+    test('a track the follower only holds waits off the card', () async {
+      await build();
+      fake!.onSnapshot({
+        'title': 'Hit List',
+        'playing': false,
+        'held': true,
+        'volume': 30,
+        'muted': true,
+        'supportedCommands': ['play', 'volume'],
+      });
+      // No card and no view, and the track a play would start is there
+      // for a dashboard's player card with its volume.
+      expect(sendspin.nowPlaying.value, isNull);
+      expect(sendspin.fullscreenActive.value, isFalse);
+      expect(sendspin.queued.value?['title'], 'Hit List');
+      expect(sendspin.volumeAvailable, isTrue);
+      expect(sendspin.volumeLevel, 30);
+      expect(sendspin.muted, isTrue);
+      expect(await sendspin.control('play'), isTrue);
+      expect(fake!.sent, ['play']);
+      // Playing, it is on show and no longer waiting.
+      fake!.onSnapshot({'title': 'Hit List', 'playing': true});
+      expect(sendspin.nowPlaying.value?['playing'], isTrue);
+      expect(sendspin.queued.value, isNull);
+    });
+
+    test('opening Now Playing shows the held track paused', () async {
+      await build();
+      fake!.onSnapshot({'title': 'Hit List', 'playing': false, 'held': true});
+      await sendspin.showFullscreen();
+      expect(sendspin.nowPlaying.value, {
+        'title': 'Hit List',
+        'playing': false,
+      });
+      expect(sendspin.queued.value, isNull);
+      expect(fake!.revealed, isTrue);
+    });
+
     test('the follower runs without the local player enabled', () async {
       await build(enabled: false);
       expect(fake, isNotNull);

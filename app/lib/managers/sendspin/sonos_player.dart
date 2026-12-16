@@ -205,6 +205,22 @@ class SonosPlayer implements RemotePlayer {
         }
         _actions = null;
         await _readActions(co);
+      } else if (trackUri.isEmpty && _ticks % 5 == 0) {
+        // A speaker gives up a station's track a while after it stops
+        // and keeps the station it was given, which a play starts again.
+        // The station names what the speaker holds then. A speaker left
+        // with an empty queue has none.
+        _mediaFor = '';
+        try {
+          final media = await co.mediaInfo();
+          final currentUri = (media['CurrentURI'] ?? '').trim();
+          _inQueue = currentUri.startsWith('x-rincon-queue:');
+          _appSession = appSession(currentUri);
+          _onBluetooth = bluetooth(currentUri);
+          _station = stationFrom(media, co.host);
+        } catch (_) {
+          // No media info: what was read last stands.
+        }
       }
       // The play mode and the volume change rarely and cost a call each:
       // read them at the start, then every few ticks.
@@ -325,7 +341,7 @@ class SonosPlayer implements RemotePlayer {
   }
 
   void _publish(Map<String, String> transport, Map<String, String> position) {
-    final snap = snapshotFrom(
+    Map<String, Object?>? read({required bool sawPlayback}) => snapshotFrom(
       transport: transport,
       position: position,
       host: _coordinator.host,
@@ -333,7 +349,7 @@ class SonosPlayer implements RemotePlayer {
       repeat: _repeat,
       volume: _volume,
       muted: _muted,
-      sawPlayback: _sawPlayback,
+      sawPlayback: sawPlayback,
       station: _station,
       inQueue: _inQueue,
       appSession: _appSession,
@@ -343,9 +359,18 @@ class SonosPlayer implements RemotePlayer {
       showInputs: showInputs,
       showBluetooth: showBluetooth,
     );
+    var snap = read(sawPlayback: _sawPlayback);
     _playing = snap?['playing'] == true;
     if (_playing) _sawPlayback = true;
     queueEmpty = snap == null;
+    // A stopped speaker's track or station before anything played here,
+    // as after an app restart: a play starts it, so it is reported as
+    // held. Held, it brings up no card and no view, and a dashboard's
+    // player card shows it with its controls.
+    if (snap == null && !_sawPlayback) {
+      final held = read(sawPlayback: true);
+      if (held != null) snap = {...held, 'held': true};
+    }
     if (snap != null) _preferPublicArt(snap);
     // A poll that changed nothing stays quiet: the surfaces extrapolate
     // the position from the last report, and a fresh map every second
@@ -656,6 +681,7 @@ class SonosPlayer implements RemotePlayer {
     'trackNumber',
     'stream',
     'favorite',
+    'held',
   ];
 
   static bool _differs(Map<String, Object?>? old, Map<String, Object?>? now) {

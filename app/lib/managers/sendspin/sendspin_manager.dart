@@ -913,8 +913,12 @@ class SendspinManager extends Manager {
   /// that reports volume among its commands.
   bool get volumeAvailable =>
       _deviceVolume ||
-      ((nowPlaying.value?['supportedCommands'] as List?)?.contains('volume') ??
+      ((_followedTrack?['supportedCommands'] as List?)?.contains('volume') ??
           false);
+
+  /// A followed player's track: the one on show, or the one it only holds
+  /// while nothing has played yet.
+  Map<String, Object?>? get _followedTrack => nowPlaying.value ?? queued.value;
 
   /// Whether the shown player plays out of this device, so its volume is
   /// the device's media volume: the local player, another app's media
@@ -947,7 +951,7 @@ class SendspinManager extends Manager {
           ? (_status['volume'] as num?)?.toInt()
           : _deviceVolume
           ? _settings.get(defs.mediaVolume).toInt()
-          : (nowPlaying.value?['volume'] as num?)?.toInt());
+          : (_followedTrack?['volume'] as num?)?.toInt());
 
   /// Whether the local player's volume is this device's master volume
   /// rather than the media fader (issue #1267). The native side then
@@ -1187,6 +1191,15 @@ class SendspinManager extends Manager {
     if (nowPlaying.value == null && _remote == null && queued.value != null) {
       _uiPlaying = false;
       _setNowPlaying({..._status, 'playing': false});
+    } else if (nowPlaying.value == null && queued.value != null) {
+      // A followed player's held track: show it paused, and have the
+      // follower report it as on show from here on.
+      _setNowPlaying({
+        for (final e in queued.value!.entries)
+          if (e.key != 'held') e.key: e.value,
+      });
+      queued.value = null;
+      _remote?.reveal();
     }
     final now = nowPlaying.value;
     if (now == null) return;
@@ -2991,6 +3004,7 @@ class SendspinManager extends Manager {
     if (!want) return;
     // The local card hands the screen over to the remote one.
     _setNowPlaying(null);
+    queued.value = null;
     lyrics.value = const [];
     _lyricsKey = '';
     late final RemotePlayer remote;
@@ -3103,11 +3117,20 @@ class SendspinManager extends Manager {
       favorite.value = snapshot?['favorite'] as bool?;
     }
     final normalVolume = _remoteDucker?.volume;
-    _setNowPlaying(
-      snapshot == null || normalVolume == null
-          ? snapshot
-          : {...snapshot, 'volume': normalVolume},
-    );
+    final shown = snapshot == null || normalVolume == null
+        ? snapshot
+        : {...snapshot, 'volume': normalVolume};
+    // A track the player only holds, with nothing played yet: the one a
+    // play would start, so it goes where the local player's waiting track
+    // goes and no card or view comes up. Whichever gets the track is set
+    // first, so a surface that reads both never sees neither.
+    if (shown?['held'] == true) {
+      queued.value = shown;
+      _setNowPlaying(null);
+    } else {
+      _setNowPlaying(shown);
+      queued.value = null;
+    }
     _syncQueuePoll();
     unawaited(_refreshLyrics());
   }
@@ -4213,7 +4236,7 @@ class SendspinManager extends Manager {
       ? (nowPlaying.value?['groupMuted'] == true)
       : _deviceVolume
       ? _localMuteLevel != null
-      : (nowPlaying.value?['muted'] == true);
+      : (_followedTrack?['muted'] == true);
 
   /// Mute or unmute the shown player: the view's speaker button beside
   /// the volume slider.
@@ -4335,9 +4358,7 @@ class SendspinManager extends Manager {
           await _settings.set(defs.sendspinIdentityState, snap);
         }
       }
-      if (startedId != null &&
-          startedId.isNotEmpty &&
-          startedId != clientId) {
+      if (startedId != null && startedId.isNotEmpty && startedId != clientId) {
         await _settings.set(defs.sendspinClientId, startedId);
       }
       _running = true;

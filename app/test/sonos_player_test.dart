@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kiosk_satellite/core/logging.dart';
 import 'package:kiosk_satellite/managers/sendspin/sonos_client.dart';
 import 'package:kiosk_satellite/managers/sendspin/sonos_player.dart';
 
@@ -29,6 +30,52 @@ const _queueDidl =
     '<dc:creator>The Porter&apos;s Gate</dc:creator><upnp:album>Neighbor Songs</upnp:album></item>'
     '<item id="Q:0/2" parentID="Q:0" restricted="true"><res duration="0:04:01">x-sonos-spotify:spotify%3atrack%3a2</res><dc:title>Second</dc:title><dc:creator>Someone</dc:creator></item>'
     '</DIDL-Lite>';
+
+/// A stopped speaker as the follower polls it.
+class _StoppedSpeaker extends SonosClient {
+  _StoppedSpeaker(super.host, {required this.position, required this.media});
+
+  final Map<String, String> position;
+  final Map<String, String> media;
+
+  @override
+  Future<Map<String, String>> transportInfo() async => const {
+    'CurrentTransportState': 'STOPPED',
+  };
+  @override
+  Future<Map<String, String>> positionInfo() async => position;
+  @override
+  Future<Map<String, String>> mediaInfo() async => media;
+  @override
+  Future<Map<String, String>> transportSettings() async => const {
+    'PlayMode': 'NORMAL',
+  };
+  @override
+  Future<Set<String>> transportActions() async => const {'Set', 'Play'};
+  @override
+  Future<List<Map<String, String>>> browseFavorites() async => const [];
+  @override
+  Future<int?> volume() async => 50;
+  @override
+  Future<bool?> mute() async => false;
+  @override
+  Future<List<SonosGroup>> zoneGroups() async => const [
+    SonosGroup(
+      coordinator: 'a',
+      members: [SonosMember(uuid: 'a', host: 'a.local', name: 'Living Room')],
+    ),
+  ];
+}
+
+// A stopped speaker with no track, as an Era 100 SL answered on 2026-12-16
+// a day after Sonos Radio's Hit List stopped.
+const _noTrack = {
+  'Track': '0',
+  'TrackDuration': '0:00:00',
+  'TrackMetaData': '',
+  'TrackURI': '',
+  'RelTime': '0:00:00',
+};
 
 void main() {
   group('SonosClient parsers', () {
@@ -723,6 +770,95 @@ void main() {
         ),
         isNull,
       );
+    });
+  });
+  group('SonosPlayer held track', () {
+    Future<List<Map<String, Object?>?>> follow(
+      Map<String, String> position,
+      Map<String, String> media, {
+      bool reveal = false,
+    }) async {
+      final seen = <Map<String, Object?>?>[];
+      final player = SonosPlayer(
+        host: 'a.local',
+        uuid: 'a',
+        onSnapshot: seen.add,
+        log: Logger(),
+        clientFactory: (host) =>
+            _StoppedSpeaker(host, position: position, media: media),
+      );
+      player.start();
+      await pumpEventQueue();
+      if (reveal) {
+        player.reveal();
+        await pumpEventQueue();
+      }
+      await player.stop();
+      return seen;
+    }
+
+    const hitList = {
+      'NrTracks': '0',
+      'CurrentURI': 'x-sonosapi-radio:sonos%3a2997?sid=303&flags=0&sn=1',
+      'CurrentURIMetaData':
+          '<DIDL-Lite xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:upnp="urn:schemas-upnp-org:metadata-1-0/upnp/" xmlns:r="urn:schemas-rinconnetworks-com:metadata-1-0/" xmlns="urn:schemas-upnp-org:metadata-1-0/DIDL-Lite/">'
+          '<item id="000c0000sonos%3a2997" parentID="-1" restricted="true"><dc:title>Hit List</dc:title><upnp:class>object.item.audioItem.audioBroadcast</upnp:class>'
+          '<upnp:albumArtURI>https://sonosradio.imgix.net/station-images/hit.jpeg</upnp:albumArtURI></item></DIDL-Lite>',
+    };
+
+    test('a stopped station with no track is held, not shown', () async {
+      // The speaker gave up the station's track and a play starts the
+      // station again. Nothing played since the app started, so it brings
+      // up no card, and it is there for a dashboard's player card.
+      final seen = await follow(_noTrack, hitList);
+      expect(seen, hasLength(1));
+      final held = seen.single!;
+      expect(held['held'], isTrue);
+      expect(held['title'], 'Hit List');
+      expect(held['playing'], isFalse);
+      expect(held['volume'], 50);
+      expect(
+        held['artworkUrl'],
+        'https://sonosradio.imgix.net/station-images/hit.jpeg',
+      );
+      final commands = held['supportedCommands'] as List;
+      expect(commands, containsAll(['play', 'volume']));
+      expect(commands, isNot(contains('next')));
+    });
+
+    test('a reveal shows the held station', () async {
+      final seen = await follow(_noTrack, hitList, reveal: true);
+      expect(seen, hasLength(2));
+      expect(seen.first!['held'], isTrue);
+      expect(seen.last!['title'], 'Hit List');
+      expect(seen.last!.containsKey('held'), isFalse);
+    });
+
+    test('a stopped track in the queue is held', () async {
+      final seen = await follow(
+        {
+          'Track': '3',
+          'TrackDuration': '0:03:20',
+          'TrackMetaData': _trackMeta,
+          'TrackURI': 'x-sonos-http:track%3a1.mp4?sid=204&flags=8232&sn=2',
+          'RelTime': '0:00:00',
+        },
+        const {'NrTracks': '12', 'CurrentURI': 'x-rincon-queue:a#0'},
+      );
+      final held = seen.single!;
+      expect(held['held'], isTrue);
+      expect('${held['title']}', isNotEmpty);
+      expect(held['supportedCommands'], containsAll(['play', 'next']));
+    });
+
+    test('an empty queue holds nothing', () async {
+      // As the same speaker answered with its queue cleared.
+      final seen = await follow(_noTrack, const {
+        'NrTracks': '0',
+        'CurrentURI': 'x-rincon-queue:a#0',
+        'CurrentURIMetaData': '',
+      });
+      expect(seen, isEmpty);
     });
   });
 }
