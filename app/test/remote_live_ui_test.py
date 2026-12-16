@@ -432,10 +432,12 @@ with sync_playwright() as playwright:
     assert not errors, errors
 
     # TLS has its own Device page and uses the shared copy control and dialog.
+    # It follows Remote Administration and Battery Saver Mode.
     page.locator('#tabs button[data-tab="device"]').click()
     entries = page.locator('#device-pages [data-subpage-entry]').evaluate_all(
         '(nodes) => nodes.map(node => node.dataset.subpageEntry)')
-    assert entries[entries.index('Remote Administration') + 1] == 'TLS', entries
+    after_remote = entries.index('Remote Administration') + 1
+    assert entries[after_remote:after_remote + 2] == ['Battery Saver Mode', 'TLS'], entries
     page.locator('#device-pages [data-subpage-entry="TLS"]').click()
     expect(page).to_have_url(base + '/#device/tls')
     tls = page.locator('#tab-device .subpage[data-subpage="TLS"]')
