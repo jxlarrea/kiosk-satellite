@@ -76,5 +76,28 @@ internal data class BrightnessScale(val min: Int, val max: Int) {
         fun overstates(max: Int?, manufacturer: String?, sdk: Int): Boolean =
             max != null && max > default.max && sdk >= TIRAMISU &&
                 manufacturer.equals("Xiaomi", ignoreCase = true)
+
+        /**
+         * The scale of a phone whose brightness slider in Android covers
+         * only a part of what its constants report, or null for every
+         * other device. On the Pixel 9 phones the integer constants hold
+         * the stock 10 and 255 while Android goes by the float ones. The
+         * floor there is 0.0, which the setting stores as 1. A level set
+         * by hand stops where the sunlight boost starts: 0.61 of the range
+         * on the Pixel 9 Pro and the Pixel 9 Pro XL, stored as 156, and
+         * 0.67 on the Pixel 9, stored as 171. A Pixel 9 Pro at 0% was at
+         * 10, which is 40% of Android's own slider, and every write above
+         * 156 was put back to 156 (issue #1970). Android's adaptive
+         * brightness stores values above the maximum in sunlight, and
+         * those read as a full level.
+         */
+        fun known(manufacturer: String?, model: String?): BrightnessScale? {
+            if (!manufacturer.equals("Google", ignoreCase = true)) return null
+            return when (model) {
+                "Pixel 9 Pro", "Pixel 9 Pro XL" -> BrightnessScale(1, 156)
+                "Pixel 9" -> BrightnessScale(1, 171)
+                else -> null
+            }
+        }
     }
 }

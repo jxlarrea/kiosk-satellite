@@ -109,4 +109,39 @@ class BrightnessScaleTest {
         assertFalse(BrightnessScale.overstates(2047, "Xiaomi", 32))
         assertFalse(BrightnessScale.overstates(4095, null, 36))
     }
+
+    @Test
+    fun aPixel9UsesTheRangeOfAndroidsOwnSlider() {
+        // Pixel 9 Pro (issue #1970): the constants say 10..255, Android's
+        // slider runs from 1 to 156 and a write above 156 is put back.
+        val pro = BrightnessScale.known("Google", "Pixel 9 Pro")
+        assertEquals(BrightnessScale(1, 156), pro)
+        assertEquals(1, pro!!.toRaw(0.0))
+        assertEquals(79, pro.toRaw(0.5))
+        assertEquals(156, pro.toRaw(1.0))
+        assertEquals(
+            BrightnessScale(1, 156), BrightnessScale.known("google", "Pixel 9 Pro XL"),
+        )
+        // The sunlight boost of the Pixel 9 starts higher, at 0.67.
+        assertEquals(BrightnessScale(1, 171), BrightnessScale.known("Google", "Pixel 9"))
+    }
+
+    @Test
+    fun aPixel9InSunlightReadsAsFull() {
+        // Android's adaptive brightness stores up to 255 in sunlight.
+        val pro = BrightnessScale.known("Google", "Pixel 9 Pro")!!
+        assertEquals(1.0, pro.toLevel(255))
+        assertEquals(1.0, pro.toLevel(156))
+        assertEquals(0.0, pro.toLevel(1))
+    }
+
+    @Test
+    fun otherDevicesHaveNoKnownScale() {
+        assertNull(BrightnessScale.known("Google", "Pixel 8 Pro"))
+        assertNull(BrightnessScale.known("Google", "Pixel 9a"))
+        assertNull(BrightnessScale.known("Google", "Pixel 9 Pro Fold"))
+        assertNull(BrightnessScale.known("samsung", "SM-X700"))
+        assertNull(BrightnessScale.known("Xiaomi", "Pixel 9 Pro"))
+        assertNull(BrightnessScale.known(null, null))
+    }
 }

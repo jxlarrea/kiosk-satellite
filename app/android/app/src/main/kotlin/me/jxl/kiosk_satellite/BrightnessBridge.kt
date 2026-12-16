@@ -55,11 +55,14 @@ class BrightnessBridge(
     private var reportedMax: Int? = null
     private var frameworkMax: Int? = null
 
-    // The reported maximum is one this Android does not use, see
-    // [BrightnessScale.overstates]. The scale stops at 255 and does not
-    // grow: the setting can still hold a value this app wrote with the
-    // wide scale before an update, and that is not the panel talking.
-    private var overstated = false
+    // The scale in use is not the one the device reports, see
+    // [BrightnessScale.overstates] and [BrightnessScale.known], and it does
+    // not grow from the value in the setting. On the Xiaomi tablets the
+    // setting can still hold a value this app wrote with the wide scale
+    // before an update. On the Pixel 9 phones Android's adaptive brightness
+    // stores values above the maximum in sunlight. Neither one is the panel
+    // showing a wider scale.
+    private var fixed = false
 
     private val prefs =
         context.getSharedPreferences("brightness_bridge", Context.MODE_PRIVATE)
@@ -121,7 +124,7 @@ class BrightnessBridge(
         val raw = Settings.System.getInt(
             context.contentResolver, Settings.System.SCREEN_BRIGHTNESS,
         )
-        if (!overstated) {
+        if (!fixed) {
             scale.widenedTo(raw)?.let {
                 scale = it
                 pushScale()
@@ -150,10 +153,12 @@ class BrightnessBridge(
     init {
         reportedMax = configInt("config_screenBrightnessSettingMaximum")
         frameworkMax = frameworkInt("BRIGHTNESS_ON")
-        overstated = BrightnessScale.overstates(
+        val known = BrightnessScale.known(Build.MANUFACTURER, Build.MODEL)
+        val overstated = BrightnessScale.overstates(
             reportedMax, Build.MANUFACTURER, Build.VERSION.SDK_INT,
         )
-        scale = BrightnessScale.of(
+        fixed = known != null || overstated
+        scale = known ?: BrightnessScale.of(
             configInt("config_screenBrightnessSettingMinimum"),
             if (overstated) BrightnessScale.default.max else reportedMax,
         )
