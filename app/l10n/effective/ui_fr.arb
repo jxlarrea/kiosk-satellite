@@ -29912,6 +29912,58 @@
       ]
     }
   },
+  "settingUpdateCheckIntervalTitle": "Vérifier les mises à jour",
+  "@settingUpdateCheckIntervalTitle": {
+    "context": "Settings:Device:Updates",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Updates"
+      ],
+      "remoteAdmin": [
+        "Device > Updates"
+      ]
+    }
+  },
+  "settingUpdateCheckIntervalDescription": "À quelle fréquence l'application recherche une nouvelle version.",
+  "@settingUpdateCheckIntervalDescription": {
+    "context": "Settings:Device:Updates",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Updates"
+      ],
+      "remoteAdmin": [
+        "Device > Updates"
+      ]
+    }
+  },
+  "settingUpdateCheckOnStartTitle": "Vérifier au démarrage de l'application",
+  "@settingUpdateCheckOnStartTitle": {
+    "context": "Settings:Device:Updates",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Updates"
+      ],
+      "remoteAdmin": [
+        "Device > Updates"
+      ]
+    }
+  },
+  "settingUpdateCheckOnStartDescription": "Recherche une nouvelle version à chaque démarrage de l'application.",
+  "@settingUpdateCheckOnStartDescription": {
+    "context": "Settings:Device:Updates",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Updates"
+      ],
+      "remoteAdmin": [
+        "Device > Updates"
+      ]
+    }
+  },
   "deviceUpdatesPage": "Mises à jour",
   "@deviceUpdatesPage": {
     "context": "Settings:Device:Updates",
@@ -29940,6 +29992,58 @@
   },
   "deviceUpdateCustom": "Dépôt personnalisé",
   "@deviceUpdateCustom": {
+    "context": "Settings:Device:Updates",
+    "description": "Label or explanation on this Device settings page.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Updates"
+      ],
+      "remoteAdmin": [
+        "Device > Updates"
+      ]
+    }
+  },
+  "deviceUpdateEvery12Hours": "Toutes les 12 heures",
+  "@deviceUpdateEvery12Hours": {
+    "context": "Settings:Device:Updates",
+    "description": "Label or explanation on this Device settings page.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Updates"
+      ],
+      "remoteAdmin": [
+        "Device > Updates"
+      ]
+    }
+  },
+  "deviceUpdateEvery24Hours": "Toutes les 24 heures",
+  "@deviceUpdateEvery24Hours": {
+    "context": "Settings:Device:Updates",
+    "description": "Label or explanation on this Device settings page.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Updates"
+      ],
+      "remoteAdmin": [
+        "Device > Updates"
+      ]
+    }
+  },
+  "deviceUpdateEvery3Days": "Tous les 3 jours",
+  "@deviceUpdateEvery3Days": {
+    "context": "Settings:Device:Updates",
+    "description": "Label or explanation on this Device settings page.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Updates"
+      ],
+      "remoteAdmin": [
+        "Device > Updates"
+      ]
+    }
+  },
+  "deviceUpdateOnceAWeek": "Une fois par semaine",
+  "@deviceUpdateOnceAWeek": {
     "context": "Settings:Device:Updates",
     "description": "Label or explanation on this Device settings page.",
     "x-locations": {

@@ -9,6 +9,7 @@ import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/command_registry.dart';
 import '../../core/events.dart';
@@ -42,6 +43,35 @@ class UpdateInfo {
 
   /// The release's GitHub page, linked from the HA update entity.
   final String releaseUrl;
+
+  /// What the manager keeps across restarts, see [UpdateInfo.fromJson].
+  Map<String, Object?> toJson() => {
+    'version': version,
+    'apkUrl': apkUrl,
+    'notes': notes,
+    'releaseUrl': releaseUrl,
+    'apkSize': apkSize,
+  };
+
+  /// Null when [json] is not a release [toJson] wrote.
+  static UpdateInfo? fromJson(Object? json) {
+    if (json is! Map) return null;
+    final version = json['version'];
+    final apkUrl = json['apkUrl'];
+    final releaseUrl = json['releaseUrl'];
+    final notes = json['notes'];
+    final apkSize = json['apkSize'];
+    if (version is! String || version.isEmpty) return null;
+    if (apkUrl is! String || apkUrl.isEmpty) return null;
+    if (releaseUrl is! String) return null;
+    return UpdateInfo(
+      version: version,
+      apkUrl: apkUrl,
+      notes: notes is String ? notes : '',
+      releaseUrl: releaseUrl,
+      apkSize: apkSize is int ? apkSize : null,
+    );
+  }
 }
 
 /// An APK the remote admin uploaded, inspected and waiting to be installed
@@ -72,7 +102,8 @@ class UploadedApk {
 /// and hands it to the Android package installer.
 ///
 /// A wall tablet has no Play Store nudging it, so the app checks on its own:
-/// once shortly after start and then twice a day. The result feeds the
+/// once shortly after start and then on a schedule, twice a day unless
+/// Settings > Device > Updates says otherwise (#1967). The result feeds the
 /// drawer's notice and the Home Assistant update entity (over ESPHome); nothing
 /// downloads or installs until a tap in either place asks for it.
 class UpdateManager extends Manager {
@@ -82,6 +113,8 @@ class UpdateManager extends Manager {
     super.log, {
     this.useShizuku = _shizukuDisabled,
     this.customSource = _noCustomSource,
+    this.checkInterval = _twiceADay,
+    this.checkOnStart = _atStart,
   });
 
   final bool Function() useShizuku;
@@ -97,6 +130,32 @@ class UpdateManager extends Manager {
   /// reach anyway.
   final String? Function() customSource;
   static String? _noCustomSource() => null;
+
+  /// How long the app waits after a check before it checks again on its
+  /// own, the Check for updates setting (#1967). Read on every tick, so a
+  /// change takes effect within [_tickEvery].
+  final Duration Function() checkInterval;
+  static Duration _twiceADay() => _retryAfter;
+
+  /// Whether the app also checks shortly after it starts, the Check on app
+  /// start setting. Off leaves the schedule alone to decide, see
+  /// [startCheck].
+  final bool Function() checkOnStart;
+  static bool _atStart() => true;
+
+  /// How often the schedule looks at the clock. A tick that compares wall
+  /// time against the last check, not one timer as long as the wait: the
+  /// last check is kept across restarts, so a week between checks holds on
+  /// a kiosk that restarts every night, and a timer does not advance while
+  /// the device sleeps.
+  static const _tickEvery = Duration(minutes: 15);
+
+  /// The longest a check that got no answer waits for the next try. Also
+  /// the wait between checks before it could be set.
+  static const _retryAfter = Duration(hours: 12);
+
+  /// Where the last check is kept, beside the settings and outside them.
+  static const _stateKey = 'update.check_state';
 
   /// The releases list rather than `/releases/latest`: one request either
   /// way, but the list also carries the bodies of releases the device
@@ -235,6 +294,42 @@ class UpdateManager extends Manager {
   Timer? _firstCheck;
   Timer? _timer;
 
+  /// When a check last got an answer from the source, kept across restarts
+  /// with the release it found. What the schedule counts from.
+  DateTime? _lastCheck;
+
+  /// When a check was last tried, answered or not. Not kept: a restart is
+  /// reason enough to try again.
+  DateTime? _lastAttempt;
+
+  /// Coalesces the writes of one check into one, see [_remember].
+  bool _rememberQueued = false;
+  bool _restoring = false;
+
+  /// The clock the schedule reads. Swapped in tests.
+  @visibleForTesting
+  DateTime Function() now = DateTime.now;
+
+  /// Reads and writes what [_remember] keeps. Swapped in tests.
+  @visibleForTesting
+  Future<String?> Function() readState = _readStored;
+  @visibleForTesting
+  Future<void> Function(String state) writeState = _writeStored;
+
+  static Future<String?> _readStored() async {
+    try {
+      return (await SharedPreferences.getInstance()).getString(_stateKey);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  static Future<void> _writeStored(String state) async {
+    try {
+      await (await SharedPreferences.getInstance()).setString(_stateKey, state);
+    } catch (_) {}
+  }
+
   /// Last whole percent pushed onto the bus; keeps the progress stream from
   /// flooding listeners (the ESPHome entity republishes every event it hears).
   int _lastPercent = -1;
@@ -280,7 +375,9 @@ class UpdateManager extends Manager {
     available.addListener(() {
       _lastPercent = -1;
       bus.publish(const UpdateStateChanged());
+      _remember();
     });
+    await _restore();
     progress.addListener(() {
       final p = progress.value;
       final percent = p == null ? -1 : (p * 100).floor();
@@ -360,7 +457,8 @@ class UpdateManager extends Manager {
           name: 'checkUpdateNow',
           description:
               'Query GitHub for the latest release immediately (the '
-              'periodic check runs only twice a day) and report the result '
+              'scheduled check runs every 12 hours to once a week, as set '
+              'in update.check_interval) and report the result '
               'in getUpdateStatus shape, plus reachable=false when GitHub '
               'could not be queried',
           handler: (_) async {
@@ -473,11 +571,11 @@ class UpdateManager extends Manager {
       );
     // Not immediately: at boot the network may still be settling, and the
     // check is never urgent.
-    _firstCheck = Timer(const Duration(seconds: 20), () => unawaited(check()));
-    _timer = Timer.periodic(
-      const Duration(hours: 12),
-      (_) => unawaited(check()),
+    _firstCheck = Timer(
+      const Duration(seconds: 20),
+      () => unawaited(startCheck()),
     );
+    _timer = Timer.periodic(_tickEvery, (_) => unawaited(scheduledCheck()));
   }
 
   @override
@@ -487,12 +585,97 @@ class UpdateManager extends Manager {
   }
 
   /// Returns whether GitHub answered; the outcome itself lands in
-  /// [available] either way.
+  /// [available] either way. Every answered check restarts the schedule's
+  /// wait, a manual one included.
   Future<bool> check() async {
+    _lastAttempt = now();
     final latest = await _fetchLatest();
     if (!latest.reachable) return false;
+    _lastCheck = now();
     available.value = latest.info;
+    _remember();
     return true;
+  }
+
+  /// The check shortly after the app starts. With Check on app start off
+  /// it only runs when the schedule is due anyway, which includes a first
+  /// start with no check on record.
+  @visibleForTesting
+  Future<void> startCheck() async {
+    if (checkOnStart() || checkDue) {
+      await check();
+      return;
+    }
+    final last = _lastCheck;
+    if (last == null) return;
+    log.info(
+      name,
+      'no release check at start: the last one was '
+      '${now().difference(last).inHours} h ago and the schedule is every '
+      '${checkInterval().inHours} h',
+    );
+  }
+
+  /// One tick of the schedule: checks when the wait is over.
+  @visibleForTesting
+  Future<void> scheduledCheck() async {
+    if (checkDue) await check();
+  }
+
+  /// Whether the schedule wants a check now: [checkInterval] has passed
+  /// since the last answered check, and a check that got no answer is not
+  /// tried again before [_retryAfter], or the interval when that is
+  /// shorter. A time in the future is a clock that was set back since, and
+  /// counts as passed.
+  @visibleForTesting
+  bool get checkDue {
+    final at = now();
+    bool passed(DateTime? since, Duration wait) =>
+        since == null || since.isAfter(at) || at.difference(since) >= wait;
+    final interval = checkInterval();
+    return passed(_lastCheck, interval) &&
+        passed(_lastAttempt, interval < _retryAfter ? interval : _retryAfter);
+  }
+
+  /// Keeps the time of the last answered check and the release it found
+  /// for the next start. One write for the several changes of one check.
+  void _remember() {
+    if (_restoring || _rememberQueued) return;
+    _rememberQueued = true;
+    scheduleMicrotask(() {
+      _rememberQueued = false;
+      unawaited(
+        writeState(
+          jsonEncode({
+            'checkedAt': _lastCheck?.millisecondsSinceEpoch,
+            'available': available.value?.toJson(),
+          }),
+        ),
+      );
+    });
+  }
+
+  /// Brings back what [_remember] kept. The release goes back on the
+  /// notice when it is still newer than the running version: with Check
+  /// on app start off nothing else would show it again until the next
+  /// scheduled check, up to a week later.
+  Future<void> _restore() async {
+    try {
+      final raw = await readState();
+      if (raw == null) return;
+      final state = jsonDecode(raw);
+      if (state is! Map) return;
+      final at = state['checkedAt'];
+      if (at is int) _lastCheck = DateTime.fromMillisecondsSinceEpoch(at);
+      final info = UpdateInfo.fromJson(state['available']);
+      if (info == null || !_isNewer(info.version, _currentVersion)) return;
+      _restoring = true;
+      available.value = info;
+    } catch (e) {
+      log.warn(name, 'could not read the last release check: $e');
+    } finally {
+      _restoring = false;
+    }
   }
 
   /// Asks GitHub for the newest releases. `reachable` is false when the
@@ -750,8 +933,8 @@ class UpdateManager extends Manager {
     _downloadClient = client;
     try {
       if (useShizukuUpdates) await _needsConfirmation(shizuku: true);
-      // The notice can be half a day old (the periodic check runs twice a
-      // day) and stays up until it is acted on, so a release cut in the
+      // The notice can be days old (the scheduled check runs twice a day
+      // to once a week) and stays up until it is acted on, so a release cut in the
       // meantime would install the version that was current when the notice
       // appeared and leave another update waiting right behind it. Ask
       // GitHub once more and take whatever is newest now; when GitHub cannot

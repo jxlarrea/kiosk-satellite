@@ -29912,6 +29912,58 @@
       ]
     }
   },
+  "settingUpdateCheckIntervalTitle": "检查更新",
+  "@settingUpdateCheckIntervalTitle": {
+    "context": "Settings:Device:Updates",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Updates"
+      ],
+      "remoteAdmin": [
+        "Device > Updates"
+      ]
+    }
+  },
+  "settingUpdateCheckIntervalDescription": "应用查找新版本的频率。",
+  "@settingUpdateCheckIntervalDescription": {
+    "context": "Settings:Device:Updates",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Updates"
+      ],
+      "remoteAdmin": [
+        "Device > Updates"
+      ]
+    }
+  },
+  "settingUpdateCheckOnStartTitle": "应用启动时检查",
+  "@settingUpdateCheckOnStartTitle": {
+    "context": "Settings:Device:Updates",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Updates"
+      ],
+      "remoteAdmin": [
+        "Device > Updates"
+      ]
+    }
+  },
+  "settingUpdateCheckOnStartDescription": "每次应用启动时查找新版本。",
+  "@settingUpdateCheckOnStartDescription": {
+    "context": "Settings:Device:Updates",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Updates"
+      ],
+      "remoteAdmin": [
+        "Device > Updates"
+      ]
+    }
+  },
   "deviceUpdatesPage": "更新",
   "@deviceUpdatesPage": {
     "context": "Settings:Device:Updates",
@@ -29940,6 +29992,58 @@
   },
   "deviceUpdateCustom": "自定义仓库",
   "@deviceUpdateCustom": {
+    "context": "Settings:Device:Updates",
+    "description": "Label or explanation on this Device settings page.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Updates"
+      ],
+      "remoteAdmin": [
+        "Device > Updates"
+      ]
+    }
+  },
+  "deviceUpdateEvery12Hours": "每 12 小时",
+  "@deviceUpdateEvery12Hours": {
+    "context": "Settings:Device:Updates",
+    "description": "Label or explanation on this Device settings page.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Updates"
+      ],
+      "remoteAdmin": [
+        "Device > Updates"
+      ]
+    }
+  },
+  "deviceUpdateEvery24Hours": "每 24 小时",
+  "@deviceUpdateEvery24Hours": {
+    "context": "Settings:Device:Updates",
+    "description": "Label or explanation on this Device settings page.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Updates"
+      ],
+      "remoteAdmin": [
+        "Device > Updates"
+      ]
+    }
+  },
+  "deviceUpdateEvery3Days": "每 3 天",
+  "@deviceUpdateEvery3Days": {
+    "context": "Settings:Device:Updates",
+    "description": "Label or explanation on this Device settings page.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Updates"
+      ],
+      "remoteAdmin": [
+        "Device > Updates"
+      ]
+    }
+  },
+  "deviceUpdateOnceAWeek": "每周一次",
+  "@deviceUpdateOnceAWeek": {
     "context": "Settings:Device:Updates",
     "description": "Label or explanation on this Device settings page.",
     "x-locations": {

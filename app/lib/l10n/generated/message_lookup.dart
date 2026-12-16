@@ -2259,9 +2259,19 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'settingUpdateSourceUrlTitle': (s) => s.settingUpdateSourceUrlTitle,
   'settingUpdateSourceUrlDescription': (s) =>
       s.settingUpdateSourceUrlDescription,
+  'settingUpdateCheckIntervalTitle': (s) => s.settingUpdateCheckIntervalTitle,
+  'settingUpdateCheckIntervalDescription': (s) =>
+      s.settingUpdateCheckIntervalDescription,
+  'settingUpdateCheckOnStartTitle': (s) => s.settingUpdateCheckOnStartTitle,
+  'settingUpdateCheckOnStartDescription': (s) =>
+      s.settingUpdateCheckOnStartDescription,
   'deviceUpdatesPage': (s) => s.deviceUpdatesPage,
   'deviceUpdateGithub': (s) => s.deviceUpdateGithub,
   'deviceUpdateCustom': (s) => s.deviceUpdateCustom,
+  'deviceUpdateEvery12Hours': (s) => s.deviceUpdateEvery12Hours,
+  'deviceUpdateEvery24Hours': (s) => s.deviceUpdateEvery24Hours,
+  'deviceUpdateEvery3Days': (s) => s.deviceUpdateEvery3Days,
+  'deviceUpdateOnceAWeek': (s) => s.deviceUpdateOnceAWeek,
   'deviceUpdateGuide': (s) => s.deviceUpdateGuide,
   'deviceUpdateGuideHelp': (s) => s.deviceUpdateGuideHelp,
   'deviceInstallFile': (s) => s.deviceInstallFile,

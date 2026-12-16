@@ -29912,6 +29912,58 @@
       ]
     }
   },
+  "settingUpdateCheckIntervalTitle": "Kiểm tra bản cập nhật",
+  "@settingUpdateCheckIntervalTitle": {
+    "context": "Settings:Device:Updates",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Updates"
+      ],
+      "remoteAdmin": [
+        "Device > Updates"
+      ]
+    }
+  },
+  "settingUpdateCheckIntervalDescription": "Tần suất ứng dụng tìm kiếm bản phát hành mới.",
+  "@settingUpdateCheckIntervalDescription": {
+    "context": "Settings:Device:Updates",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Updates"
+      ],
+      "remoteAdmin": [
+        "Device > Updates"
+      ]
+    }
+  },
+  "settingUpdateCheckOnStartTitle": "Kiểm tra khi ứng dụng khởi động",
+  "@settingUpdateCheckOnStartTitle": {
+    "context": "Settings:Device:Updates",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Updates"
+      ],
+      "remoteAdmin": [
+        "Device > Updates"
+      ]
+    }
+  },
+  "settingUpdateCheckOnStartDescription": "Tìm kiếm bản phát hành mới mỗi khi ứng dụng khởi động.",
+  "@settingUpdateCheckOnStartDescription": {
+    "context": "Settings:Device:Updates",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Updates"
+      ],
+      "remoteAdmin": [
+        "Device > Updates"
+      ]
+    }
+  },
   "deviceUpdatesPage": "Cập nhật",
   "@deviceUpdatesPage": {
     "context": "Settings:Device:Updates",
@@ -29940,6 +29992,58 @@
   },
   "deviceUpdateCustom": "Kho lưu trữ tùy chỉnh",
   "@deviceUpdateCustom": {
+    "context": "Settings:Device:Updates",
+    "description": "Label or explanation on this Device settings page.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Updates"
+      ],
+      "remoteAdmin": [
+        "Device > Updates"
+      ]
+    }
+  },
+  "deviceUpdateEvery12Hours": "Mỗi 12 giờ",
+  "@deviceUpdateEvery12Hours": {
+    "context": "Settings:Device:Updates",
+    "description": "Label or explanation on this Device settings page.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Updates"
+      ],
+      "remoteAdmin": [
+        "Device > Updates"
+      ]
+    }
+  },
+  "deviceUpdateEvery24Hours": "Mỗi 24 giờ",
+  "@deviceUpdateEvery24Hours": {
+    "context": "Settings:Device:Updates",
+    "description": "Label or explanation on this Device settings page.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Updates"
+      ],
+      "remoteAdmin": [
+        "Device > Updates"
+      ]
+    }
+  },
+  "deviceUpdateEvery3Days": "Mỗi 3 ngày",
+  "@deviceUpdateEvery3Days": {
+    "context": "Settings:Device:Updates",
+    "description": "Label or explanation on this Device settings page.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Updates"
+      ],
+      "remoteAdmin": [
+        "Device > Updates"
+      ]
+    }
+  },
+  "deviceUpdateOnceAWeek": "Mỗi tuần một lần",
+  "@deviceUpdateOnceAWeek": {
     "context": "Settings:Device:Updates",
     "description": "Label or explanation on this Device settings page.",
     "x-locations": {

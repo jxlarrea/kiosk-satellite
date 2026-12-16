@@ -29912,6 +29912,58 @@
       ]
     }
   },
+  "settingUpdateCheckIntervalTitle": "Перевіряти оновлення",
+  "@settingUpdateCheckIntervalTitle": {
+    "context": "Settings:Device:Updates",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Updates"
+      ],
+      "remoteAdmin": [
+        "Device > Updates"
+      ]
+    }
+  },
+  "settingUpdateCheckIntervalDescription": "Як часто застосунок шукає новий випуск.",
+  "@settingUpdateCheckIntervalDescription": {
+    "context": "Settings:Device:Updates",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Updates"
+      ],
+      "remoteAdmin": [
+        "Device > Updates"
+      ]
+    }
+  },
+  "settingUpdateCheckOnStartTitle": "Перевіряти під час запуску застосунку",
+  "@settingUpdateCheckOnStartTitle": {
+    "context": "Settings:Device:Updates",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Updates"
+      ],
+      "remoteAdmin": [
+        "Device > Updates"
+      ]
+    }
+  },
+  "settingUpdateCheckOnStartDescription": "Шукати новий випуск під час кожного запуску застосунку.",
+  "@settingUpdateCheckOnStartDescription": {
+    "context": "Settings:Device:Updates",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Updates"
+      ],
+      "remoteAdmin": [
+        "Device > Updates"
+      ]
+    }
+  },
   "deviceUpdatesPage": "Оновлення",
   "@deviceUpdatesPage": {
     "context": "Settings:Device:Updates",
@@ -29940,6 +29992,58 @@
   },
   "deviceUpdateCustom": "Власний репозиторій",
   "@deviceUpdateCustom": {
+    "context": "Settings:Device:Updates",
+    "description": "Label or explanation on this Device settings page.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Updates"
+      ],
+      "remoteAdmin": [
+        "Device > Updates"
+      ]
+    }
+  },
+  "deviceUpdateEvery12Hours": "Кожні 12 годин",
+  "@deviceUpdateEvery12Hours": {
+    "context": "Settings:Device:Updates",
+    "description": "Label or explanation on this Device settings page.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Updates"
+      ],
+      "remoteAdmin": [
+        "Device > Updates"
+      ]
+    }
+  },
+  "deviceUpdateEvery24Hours": "Кожні 24 години",
+  "@deviceUpdateEvery24Hours": {
+    "context": "Settings:Device:Updates",
+    "description": "Label or explanation on this Device settings page.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Updates"
+      ],
+      "remoteAdmin": [
+        "Device > Updates"
+      ]
+    }
+  },
+  "deviceUpdateEvery3Days": "Кожні 3 дні",
+  "@deviceUpdateEvery3Days": {
+    "context": "Settings:Device:Updates",
+    "description": "Label or explanation on this Device settings page.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Updates"
+      ],
+      "remoteAdmin": [
+        "Device > Updates"
+      ]
+    }
+  },
+  "deviceUpdateOnceAWeek": "Раз на тиждень",
+  "@deviceUpdateOnceAWeek": {
     "context": "Settings:Device:Updates",
     "description": "Label or explanation on this Device settings page.",
     "x-locations": {

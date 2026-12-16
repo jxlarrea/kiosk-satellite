@@ -37688,5 +37688,53 @@
     "translation": "9c2403be3386ca2bbfb1ac02e99e18d2c40065d1b1a0f708ce129f7a78fad40b",
     "author": "Xavier Larrea",
     "ownerAuthored": true
+  },
+  "settingUpdateCheckOnStartTitle": {
+    "source": "9d67edd3c1b829de48ae486a37c471c70cedad404e8d3386d903b548a44ae35d",
+    "translation": "4d06015a6a59d0b3b7bab570b69bbd7f196d3204e7bfa4c83ef2a69585aefd28",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "settingUpdateCheckIntervalTitle": {
+    "source": "7de003d25644318ca6a279c3ab79c5ddc74eed40f665e871d61b0e57952afde6",
+    "translation": "bbfdb9f43099b20cd1cea035ccf3bca025e8137e9abd4716ca5d5ca9bc8b8acb",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "settingUpdateCheckOnStartDescription": {
+    "source": "f1d9c672cf5f58fe669d902dbc97c1a589f18396db3b77fb87c6e4d9f903b333",
+    "translation": "61bd48d9df32db1ee4958f3e16a96cc113d49da2eccbb26d1216f7dd795e65a5",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "deviceUpdateEvery3Days": {
+    "source": "ee99f6e1089c0481b186445ee3e44e9aae32432b84a9315f95a8e772b65ffaae",
+    "translation": "306e6d31daef8aa831e8f8470eb29acba8c3ee154d1c32be0e98334a9c388109",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "deviceUpdateEvery12Hours": {
+    "source": "c87157e878219f3a9947216c92952b4b00aac71650531444112ab1c83dd155a3",
+    "translation": "2a334f7c47966243a0798d272a1a39d8baccc1c7b66feac2562a1565436603e8",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "settingUpdateCheckIntervalDescription": {
+    "source": "3e6c2c990378fb5629a9304818de81997d2969610a46ce50981041fcccb70b1f",
+    "translation": "3117cd7547296980d0330647b61ce7cdc91137af55232d54940da84081fded87",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "deviceUpdateOnceAWeek": {
+    "source": "d2545d20d6a46afb135f9a44ed94382d37544b9892eb20eecab05751664d343d",
+    "translation": "965a47cc70233a7b685ef414a4795bc791d9596da5aad60f3a7b69e8b5dfd9d1",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "deviceUpdateEvery24Hours": {
+    "source": "dcfabe0decab6e7a37e85ebfcbac559dd713c79cc19b00bdf6915a4f111368c5",
+    "translation": "3a46edc4275e9f8ba1215ea4e61485c56b607d91f53b8d682c3290982600533e",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
   }
 }

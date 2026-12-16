@@ -61,11 +61,12 @@ void main() {
       expect(defs.allSettings, contains(def));
     }
     expect(defs.subpageHints, contains('Updates'));
-    // The certificate page is inserted between these definition groups.
+    // The certificate page is inserted between these definition groups,
+    // and Battery Saver Mode sits between them.
     final keys = defs.allSettings.map((d) => d.key).toList();
     expect(
       keys.indexOf(defs.updateSource.key),
-      keys.indexOf(defs.remoteAdminUrl.key) + 1,
+      keys.indexOf(defs.batterySaverEsphome.key) + 1,
     );
   });
 }

@@ -2448,9 +2448,17 @@ class UiStrings {
   String get settingUpdateSourceDescription => _msg('settingUpdateSourceDescription');
   String get settingUpdateSourceUrlTitle => _msg('settingUpdateSourceUrlTitle');
   String get settingUpdateSourceUrlDescription => _msg('settingUpdateSourceUrlDescription');
+  String get settingUpdateCheckIntervalTitle => _msg('settingUpdateCheckIntervalTitle');
+  String get settingUpdateCheckIntervalDescription => _msg('settingUpdateCheckIntervalDescription');
+  String get settingUpdateCheckOnStartTitle => _msg('settingUpdateCheckOnStartTitle');
+  String get settingUpdateCheckOnStartDescription => _msg('settingUpdateCheckOnStartDescription');
   String get deviceUpdatesPage => _msg('deviceUpdatesPage');
   String get deviceUpdateGithub => _msg('deviceUpdateGithub');
   String get deviceUpdateCustom => _msg('deviceUpdateCustom');
+  String get deviceUpdateEvery12Hours => _msg('deviceUpdateEvery12Hours');
+  String get deviceUpdateEvery24Hours => _msg('deviceUpdateEvery24Hours');
+  String get deviceUpdateEvery3Days => _msg('deviceUpdateEvery3Days');
+  String get deviceUpdateOnceAWeek => _msg('deviceUpdateOnceAWeek');
   String get deviceUpdateGuide => _msg('deviceUpdateGuide');
   String get deviceUpdateGuideHelp => _msg('deviceUpdateGuideHelp');
   String get deviceInstallFile => _msg('deviceInstallFile');

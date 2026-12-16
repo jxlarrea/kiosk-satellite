@@ -31368,5 +31368,45 @@
     "source": "a757434ef963d4d03e59695620e5117140c6c10d808f8cad967161ad64845f66",
     "translation": "a54bb2bafd6f7c355884664ac78a08519f9eb4315a9509c707df3b1fbb451f82",
     "author": "Xavier Larrea"
+  },
+  "settingUpdateCheckIntervalTitle": {
+    "source": "7de003d25644318ca6a279c3ab79c5ddc74eed40f665e871d61b0e57952afde6",
+    "translation": "c3551f01ed5565df953588867455665a0aa39c7002fec182d69861d1d9d43b70",
+    "author": "Xavier Larrea"
+  },
+  "deviceUpdateOnceAWeek": {
+    "source": "d2545d20d6a46afb135f9a44ed94382d37544b9892eb20eecab05751664d343d",
+    "translation": "5fa72f1225bd8278092ae1778e514e5d1d3f9323cd5e9774302e7cf9c53c0dbb",
+    "author": "Xavier Larrea"
+  },
+  "deviceUpdateEvery24Hours": {
+    "source": "dcfabe0decab6e7a37e85ebfcbac559dd713c79cc19b00bdf6915a4f111368c5",
+    "translation": "e491d1496ce8b17d2e1e168c014f56d126ab0cb7edb926a386d5f3125cea0011",
+    "author": "Xavier Larrea"
+  },
+  "settingUpdateCheckIntervalDescription": {
+    "source": "3e6c2c990378fb5629a9304818de81997d2969610a46ce50981041fcccb70b1f",
+    "translation": "b7b0aaa25ca96ce1fe09cebfd5ac526940980ec9468c8acf0ec6fc597ebcc3ef",
+    "author": "Xavier Larrea"
+  },
+  "settingUpdateCheckOnStartDescription": {
+    "source": "f1d9c672cf5f58fe669d902dbc97c1a589f18396db3b77fb87c6e4d9f903b333",
+    "translation": "4266b3a2691fdc67f3e5214c6a8cb42b2fb1c229a2eb59b159b8d10bf52aab92",
+    "author": "Xavier Larrea"
+  },
+  "settingUpdateCheckOnStartTitle": {
+    "source": "9d67edd3c1b829de48ae486a37c471c70cedad404e8d3386d903b548a44ae35d",
+    "translation": "dd00368a2795ffb88c813cea0434b72524862e29c18019aa3f9420fc284c63cf",
+    "author": "Xavier Larrea"
+  },
+  "deviceUpdateEvery3Days": {
+    "source": "ee99f6e1089c0481b186445ee3e44e9aae32432b84a9315f95a8e772b65ffaae",
+    "translation": "650c66d9bf999fb9abcf67a6b182944ead879462048473f2d303e0867f61296e",
+    "author": "Xavier Larrea"
+  },
+  "deviceUpdateEvery12Hours": {
+    "source": "c87157e878219f3a9947216c92952b4b00aac71650531444112ab1c83dd155a3",
+    "translation": "a1a2359c4ff4ff0fcfb2c964a7efad1c10532c619c6e35edaf6995e9a5fe55d4",
+    "author": "Xavier Larrea"
   }
 }

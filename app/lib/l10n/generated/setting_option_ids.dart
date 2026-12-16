@@ -9,6 +9,12 @@ const settingOptionMessageIds = <String, Map<String, String>>{
     "github": "deviceUpdateGithub",
     "custom": "deviceUpdateCustom"
   },
+  "update.check_interval": {
+    "12": "deviceUpdateEvery12Hours",
+    "24": "deviceUpdateEvery24Hours",
+    "72": "deviceUpdateEvery3Days",
+    "168": "deviceUpdateOnceAWeek"
+  },
   "android_update.policy": {
     "ask": "deviceAndroidUpdateAsk",
     "automatic": "deviceAndroidUpdateAutomatic",

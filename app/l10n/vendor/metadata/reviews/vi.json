@@ -36010,5 +36010,53 @@
     "translation": "f96aabbf3bc309151f4ced9c8763a74c14d342ae19515e4f106dde39e0214a7e",
     "author": "Xavier Larrea",
     "ownerAuthored": true
+  },
+  "deviceUpdateEvery12Hours": {
+    "source": "c87157e878219f3a9947216c92952b4b00aac71650531444112ab1c83dd155a3",
+    "translation": "330b041c8c92e093e8c1bd20e53add3b043e5391eb8ee32111d990e9e82a2094",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "deviceUpdateEvery3Days": {
+    "source": "ee99f6e1089c0481b186445ee3e44e9aae32432b84a9315f95a8e772b65ffaae",
+    "translation": "3eebdb6afa62f8379756ab0393d3d98e93ec3e1c64604303ffd6bd7c0babd6ec",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "deviceUpdateEvery24Hours": {
+    "source": "dcfabe0decab6e7a37e85ebfcbac559dd713c79cc19b00bdf6915a4f111368c5",
+    "translation": "8b3ee28483413371b937d0323bb014aa463fad6e51206ea41c5c7e78358bbc21",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "settingUpdateCheckOnStartTitle": {
+    "source": "9d67edd3c1b829de48ae486a37c471c70cedad404e8d3386d903b548a44ae35d",
+    "translation": "8934236179db5f6e85961db69b3c0c903d02b1ee29797167856667d9f1083cf1",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "settingUpdateCheckIntervalDescription": {
+    "source": "3e6c2c990378fb5629a9304818de81997d2969610a46ce50981041fcccb70b1f",
+    "translation": "e9d4ac7120a91c2cc35c455ba30f2bfd315aebf8617e804d8892f646bb39d9e6",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "settingUpdateCheckIntervalTitle": {
+    "source": "7de003d25644318ca6a279c3ab79c5ddc74eed40f665e871d61b0e57952afde6",
+    "translation": "0b253abbe921f83cb0f83985ded48ed2385d04d1631ca6a25eb45d95baa2ad3f",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "deviceUpdateOnceAWeek": {
+    "source": "d2545d20d6a46afb135f9a44ed94382d37544b9892eb20eecab05751664d343d",
+    "translation": "e85114a5a3a2792bb7d39122ecd622a4f820b2f40694fc89e9838b6674ee5a7f",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "settingUpdateCheckOnStartDescription": {
+    "source": "f1d9c672cf5f58fe669d902dbc97c1a589f18396db3b77fb87c6e4d9f903b333",
+    "translation": "0186e01245c320f598f05943cb5b9fefd2cd0db7f43d6789cd49a9b0a09fcef9",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
   }
 }

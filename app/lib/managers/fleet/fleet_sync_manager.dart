@@ -2407,7 +2407,7 @@ class FleetSyncManager extends Manager {
         skipped[f.name] = 'offline';
         continue;
       }
-      // Ask afresh: the follower's own check runs twice a day.
+      // Ask afresh: the follower's own check runs twice a day at most.
       final check = _jsonOf(
         await _post('${f.url}/api/commands/checkUpdateNow', {}, token: f.token),
       );

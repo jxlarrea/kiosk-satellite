@@ -330,9 +330,9 @@ class KioskDrawer extends StatelessWidget {
                   builder: (context, info, _) => Padding(
                     padding: const EdgeInsets.fromLTRB(12, 10, 12, 0),
                     child: info == null
-                        // Tappable: a manual "check now" — the periodic check
-                        // runs only twice a day, and the wall is where "did my
-                        // update land?" gets asked.
+                        // Tappable: a manual "check now" — the scheduled check
+                        // runs twice a day at most, and the wall is where "did
+                        // my update land?" gets asked.
                         ? InkWell(
                             borderRadius: BorderRadius.circular(
                               Ks.radiusControl,

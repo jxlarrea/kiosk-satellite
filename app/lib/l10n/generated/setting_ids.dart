@@ -108,6 +108,14 @@ const settingMessageIds = <String, Map<String, String>>{
     "title": "settingUpdateSourceUrlTitle",
     "description": "settingUpdateSourceUrlDescription",
   },
+  "update.check_interval": {
+    "title": "settingUpdateCheckIntervalTitle",
+    "description": "settingUpdateCheckIntervalDescription",
+  },
+  "update.check_on_start": {
+    "title": "settingUpdateCheckOnStartTitle",
+    "description": "settingUpdateCheckOnStartDescription",
+  },
   "android_update.policy": {
     "title": "settingAndroidUpdatePolicyTitle",
     "description": "settingAndroidUpdatePolicyDescription",

@@ -262,6 +262,9 @@ class AppContainer {
       customSource: () => settings.get(updateSource) == 'custom'
           ? settings.get(updateSourceUrl).trim()
           : null,
+      checkInterval: () =>
+          updateCheckIntervalOf(settings.get(updateCheckInterval)),
+      checkOnStart: () => settings.get(updateCheckOnStart),
     );
     systemUpdate = SystemUpdateManager(bus, commands, log);
     androidUpdates = AndroidUpdatePolicyManager(bus, commands, log, settings);

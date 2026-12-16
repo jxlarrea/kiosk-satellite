@@ -906,8 +906,8 @@ export async function loadAboutInfo() {
 
   // Which build this is decides where its logs go: a release build reports
   // to this page and stays silent on logcat.
-  // The version doubles as a manual "check now" (the periodic check runs
-  // only twice a day): tap it, the tab re-renders with the outcome.
+  // The version doubles as a manual "check now" (the scheduled check runs
+  // twice a day at most): tap it, the tab re-renders with the outcome.
   const versionEl = document.createElement('a');
   versionEl.textContent = `${or(info?.appVersion)} (${or(info?.buildNumber, '-')})`;
   versionEl.href = '#';

@@ -14070,6 +14070,54 @@ const updateSourceUrl = SettingDef<String>(
   normalizer: normalizeUpdateSourceUrlSetting,
 );
 
+// How often the app asks the source for a newer release (issue #1967).
+// The values are hours, see updateCheckIntervalOf. 12 is what the app did
+// before the setting existed. Not perDevice: a fleet checks on one
+// schedule.
+
+const updateCheckInterval = SettingDef<String>(
+  key: 'update.check_interval',
+  type: SettingType.select,
+  defaultValue: '12',
+  options: ['12', '24', '72', '168'],
+  optionLabels: {
+    '12': 'Every 12 hours',
+    '24': 'Every 24 hours',
+    '72': 'Every 3 days',
+    '168': 'Once a week',
+  },
+  title: 'Check for updates',
+  description: 'How often the app looks for a new release.',
+  category: 'Device',
+  section: 'Kiosk Satellite Updates',
+  subpage: 'Updates',
+);
+
+/// The wait between two release checks for a stored [updateCheckInterval]
+/// value. An unknown value checks every 12 hours.
+Duration updateCheckIntervalOf(String value) {
+  final hours = int.tryParse(value);
+  return Duration(
+    hours: hours != null && updateCheckInterval.options!.contains(value)
+        ? hours
+        : 12,
+  );
+}
+
+// On by default, as before the setting existed. With it off the app only
+// checks on the schedule above, which carries on across restarts.
+
+const updateCheckOnStart = SettingDef<bool>(
+  key: 'update.check_on_start',
+  type: SettingType.boolean,
+  defaultValue: true,
+  title: 'Check on app start',
+  description: 'Look for a new release each time the app starts.',
+  category: 'Device',
+  section: 'Kiosk Satellite Updates',
+  subpage: 'Updates',
+);
+
 // ── Android System Updates (issue #1292) ───────────────────────────────
 // Android's own updates, the ones the device maker ships, not Kiosk
 // Satellite's or the Echo image's. Android asks to restart for them in the
@@ -18155,6 +18203,8 @@ const List<SettingDef<Object>> allSettings = [
   batterySaverEsphome,
   updateSource,
   updateSourceUrl,
+  updateCheckInterval,
+  updateCheckOnStart,
   androidUpdatePolicy,
   androidUpdateWindowStart,
   androidUpdateWindowEnd,
