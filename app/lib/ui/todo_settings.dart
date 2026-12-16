@@ -193,19 +193,19 @@ class _TodoListsCardState extends State<TodoListsCard> {
         : c.todo.personNames.value[list.person] ??
               todoNameFromEntity(list.person);
     final dim = !list.on || !list.known;
+    final alpha = dim ? .5 : 1.0;
+    final mutedInk = dim
+        ? scheme.onSurfaceVariant.withValues(alpha: .5)
+        : scheme.onSurfaceVariant;
     final Widget under;
-    final muted = TextStyle(fontSize: 13.5, color: scheme.onSurfaceVariant);
+    final muted = TextStyle(fontSize: 13.5, color: mutedInk);
     if (!list.known) {
       under = Text(s.todoNotInHa, style: muted);
     } else if (list.hiddenHere) {
       under = Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(
-            Icons.visibility_off_outlined,
-            size: 15,
-            color: scheme.onSurfaceVariant,
-          ),
+          Icon(Icons.visibility_off_outlined, size: 15, color: mutedInk),
           const SizedBox(width: 5),
           Flexible(
             child: Text(
@@ -243,32 +243,35 @@ class _TodoListsCardState extends State<TodoListsCard> {
             else
               const SizedBox(width: 12),
             const SizedBox(width: 6),
-            Opacity(
-              opacity: dim ? .5 : 1,
-              child: TodoDisc(container: c, list: list),
+            TodoDisc(
+              container: c,
+              list: list,
+              alpha: alpha,
+              pictureUrl: list.person.isEmpty
+                  ? null
+                  : c.todo.pictures.value[list.person],
             ),
             const SizedBox(width: 12),
             Expanded(
-              child: Opacity(
-                opacity: dim ? .5 : 1,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  spacing: 2,
-                  children: [
-                    Text(
-                      list.name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w500,
-                        color: scheme.onSurface,
-                      ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                spacing: 2,
+                children: [
+                  Text(
+                    list.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w500,
+                      color: dim
+                          ? scheme.onSurface.withValues(alpha: .5)
+                          : scheme.onSurface,
                     ),
-                    under,
-                  ],
-                ),
+                  ),
+                  under,
+                ],
               ),
             ),
             if (arrows) ...[

@@ -1,8 +1,8 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart' show listEquals, visibleForTesting;
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 
 import '../../l10n/generated/ui_strings.dart';
 import '../../l10n/messages.dart';
@@ -13,8 +13,9 @@ import '../../managers/native_dashboards/native_dashboard_manager.dart'
     show TouchFeedback;
 import '../../managers/todo/todo_model.dart';
 import '../mdi_icon.dart';
+import '../resized_image.dart';
 import '../toast.dart';
-import '../todo_widgets.dart' show todoTime;
+import '../todo_widgets.dart' show todoDateFormat, todoTime;
 import 'dashboard_cards.dart';
 import 'dashboard_layout.dart' show measuredCardHeights;
 import 'dashboard_theme.dart';
@@ -80,11 +81,46 @@ class TodoCard extends StatefulWidget {
   State<TodoCard> createState() => _TodoCardState();
 }
 
+class _CardSnapshot {
+  const _CardSnapshot({
+    required this.offline,
+    required this.allowEdit,
+    required this.lists,
+    required this.itemLists,
+    required this.pictures,
+  });
+
+  final bool offline;
+  final bool allowEdit;
+  final List<TodoList?> lists;
+  final List<List<TodoItem>?> itemLists;
+  final List<String?> pictures;
+
+  bool sameAs(_CardSnapshot other) {
+    if (offline != other.offline ||
+        allowEdit != other.allowEdit ||
+        !listEquals(lists, other.lists) ||
+        !listEquals(pictures, other.pictures) ||
+        itemLists.length != other.itemLists.length) {
+      return false;
+    }
+    for (var i = 0; i < itemLists.length; i++) {
+      if (!identical(itemLists[i], other.itemLists[i]) &&
+          !listEquals(itemLists[i], other.itemLists[i])) {
+        return false;
+      }
+    }
+    return true;
+  }
+}
+
 class _TodoCardState extends State<TodoCard> {
   DashboardTodo? get _source => widget.scope.manager.todo;
   DashboardTodo? _listened;
   Timer? _tick;
   bool _shown = true;
+  bool _dirtyOffstage = false;
+  _CardSnapshot? _drawn;
 
   @override
   void initState() {
@@ -95,8 +131,13 @@ class _TodoCardState extends State<TodoCard> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    final wasShown = _shown;
     _shown = TickerMode.valuesOf(context).enabled;
     _follow();
+    if (!wasShown && _shown && _dirtyOffstage) {
+      _dirtyOffstage = false;
+      setState(() {});
+    }
   }
 
   @override
@@ -120,15 +161,80 @@ class _TodoCardState extends State<TodoCard> {
     _listened?.changes.removeListener(_changed);
     _listened?.unwatch(this);
     _listened = source;
+    _drawn = null;
     source?.changes.addListener(_changed);
   }
 
-  void _changed() {
-    if (mounted) setState(() {});
+  _CardSnapshot? _captureSnapshot() {
+    final src = _source;
+    if (src == null) return null;
+    final config = widget.card.config;
+    final layout = todoLayoutOf(config);
+    if (todoCardOneList.contains(layout)) {
+      final entity = todoEntityOf(config);
+      final list = entity == null ? null : src.list(entity);
+      return _CardSnapshot(
+        offline: src.offline,
+        allowEdit: src.allowEdit,
+        lists: [list],
+        itemLists: [list == null ? null : src.items(list.entity)],
+        pictures: [list == null ? null : src.picture(list.entity)?.url],
+      );
+    }
+    final lists = todoCardLists(src.lists, todoPickOf(config));
+    return _CardSnapshot(
+      offline: src.offline,
+      allowEdit: src.allowEdit,
+      lists: lists,
+      itemLists: [for (final l in lists) src.items(l.entity)],
+      pictures: [for (final l in lists) src.picture(l.entity)?.url],
+    );
   }
 
-  /// While the card shows it keeps its lists' items coming and redraws at
-  /// each minute's turn, so due dates turn over. Offstage it lets them go.
+  Iterable<TodoItem> _watchedItems() sync* {
+    final src = _source;
+    if (src == null) return;
+    final config = widget.card.config;
+    if (todoCardOneList.contains(todoLayoutOf(config))) {
+      final entity = todoEntityOf(config);
+      final items = entity == null ? null : src.items(entity);
+      if (items != null) yield* items;
+      return;
+    }
+    for (final l in todoCardLists(src.lists, todoPickOf(config))) {
+      final items = src.items(l.entity);
+      if (items != null) yield* items;
+    }
+  }
+
+  void _changed() {
+    if (!mounted) return;
+    if (!_shown) {
+      _dirtyOffstage = true;
+      return;
+    }
+    final next = _captureSnapshot();
+    if (_drawn != null && next != null && _drawn!.sameAs(next)) {
+      return;
+    }
+    _scheduleTick();
+    setState(() {});
+  }
+
+  void _scheduleTick() {
+    _tick?.cancel();
+    _tick = null;
+    if (!_shown || _listened == null) return;
+    final wait = nextTodoRollover(_watchedItems(), todoCardClock());
+    _tick = Timer(wait, () {
+      if (!mounted) return;
+      _scheduleTick();
+      setState(() {});
+    });
+  }
+
+  /// While the card shows it keeps its lists' items coming and schedules
+  /// the next due rollover. Offstage it lets them go.
   void _follow() {
     final source = _listened;
     _tick?.cancel();
@@ -146,19 +252,12 @@ class _TodoCardState extends State<TodoCard> {
       final pick = todoPickOf(config);
       source.watch(this, entities: pick?.toSet());
     }
-    final now = todoCardClock();
-    _tick = Timer(
-      Duration(seconds: 60 - now.second, milliseconds: 5 - now.millisecond),
-      () {
-        if (!mounted) return;
-        setState(() {});
-        _follow();
-      },
-    );
+    _scheduleTick();
   }
 
   @override
   Widget build(BuildContext context) {
+    _drawn = _captureSnapshot();
     final scope = widget.scope, card = widget.card;
     final layout = todoLayoutOf(card.config);
     final body = Material(
@@ -205,35 +304,42 @@ class _TodoBody extends StatelessWidget {
   DashboardMetrics get m => scope.metrics;
   TodoSizes get z => TodoSizes(m);
 
-  Color get _red => t.dark ? const Color(0xFFF28B82) : const Color(0xFFC5221F);
-  Color get _amber =>
-      t.dark ? const Color(0xFFFCC934) : const Color(0xFFB06000);
+  bool get _offline => source?.offline ?? false;
+  Color _fade(Color c) => _offline ? c.withValues(alpha: c.a * .6) : c;
+  Color get _ink => _fade(t.text);
+  Color get _muted => _fade(t.muted);
 
-  TextStyle get _name => scope.bodyText.copyWith(height: 1.3);
-  TextStyle get _second => scope.secondaryText.copyWith(height: 1.3);
+  Color get _red =>
+      _fade(t.dark ? const Color(0xFFF28B82) : const Color(0xFFC5221F));
+  Color get _amber =>
+      _fade(t.dark ? const Color(0xFFFCC934) : const Color(0xFFB06000));
+
+  TextStyle get _name => scope.bodyText.copyWith(height: 1.3, color: _ink);
+  TextStyle get _second =>
+      scope.secondaryText.copyWith(height: 1.3, color: _muted);
   TextStyle get _label => TextStyle(
     fontSize: z.label,
     fontWeight: FontWeight.w600,
     letterSpacing: .8,
     height: 1.4,
-    color: t.muted,
+    color: _muted,
   );
 
   /// A list's color, lifted a step on a dark card as the To-do view lifts
   /// it.
   Color _color(TodoList list) {
     // Glass is one tint all over: a color of its own would not read on it.
-    if (t.glass) return t.text;
+    if (t.glass) return _ink;
     final rgb = parseRgb(list.color);
     final color = rgb == null
         ? t.primary
         : Color.fromARGB(255, rgb.$1, rgb.$2, rgb.$3);
-    return t.dark ? Color.lerp(color, Colors.white, .3)! : color;
+    return _fade(t.dark ? Color.lerp(color, Colors.white, .3)! : color);
   }
 
   /// A list's mark: its person's picture or initial on its color, or its
   /// icon on a tint of it.
-  Widget _disc(TodoList list, double size) {
+  Widget _disc(BuildContext context, TodoList list, double size) {
     final color = _color(list);
     if (list.person.isEmpty) {
       return Container(
@@ -242,7 +348,7 @@ class _TodoBody extends StatelessWidget {
         alignment: Alignment.center,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          color: color.withValues(alpha: .2),
+          color: color.withValues(alpha: color.a * .2),
         ),
         child: MdiIcon(
           name: list.icon.isEmpty ? todoDefaultIcon : list.icon,
@@ -252,16 +358,18 @@ class _TodoBody extends StatelessWidget {
         ),
       );
     }
+    final initialInk = t.dark ? const Color(0xFF1A1B1E) : Colors.white;
     final initial = Text(
       list.initial,
       style: TextStyle(
         fontSize: size * .42,
         fontWeight: FontWeight.w600,
         height: 1,
-        color: t.dark ? const Color(0xFF1A1B1E) : Colors.white,
+        color: _fade(initialInk),
       ),
     );
     final picture = source?.picture(list.entity);
+    final px = (size * MediaQuery.devicePixelRatioOf(context)).ceil();
     return Container(
       width: size,
       height: size,
@@ -270,12 +378,17 @@ class _TodoBody extends StatelessWidget {
       child: picture == null
           ? initial
           : ClipOval(
-              child: Image.network(
-                picture.url,
+              child: Image(
+                image: SizedImage.network(
+                  picture.url,
+                  headers: picture.headers,
+                  width: px,
+                  height: px,
+                ),
                 width: size,
                 height: size,
                 fit: BoxFit.cover,
-                headers: picture.headers,
+                opacity: _offline ? const AlwaysStoppedAnimation(.6) : null,
                 errorBuilder: (_, _, _) => Center(child: initial),
               ),
             ),
@@ -287,7 +400,7 @@ class _TodoBody extends StatelessWidget {
     padding: const EdgeInsets.symmetric(horizontal: 10),
     alignment: Alignment.center,
     decoration: BoxDecoration(
-      color: t.primary.withValues(alpha: t.dark ? .22 : .12),
+      color: _fade(t.primary.withValues(alpha: t.dark ? .22 : .12)),
       borderRadius: BorderRadius.circular(z.pill / 2),
     ),
     child: Text(
@@ -297,7 +410,7 @@ class _TodoBody extends StatelessWidget {
         fontSize: z.label,
         fontWeight: FontWeight.w600,
         height: 1.2,
-        color: t.primary,
+        color: _fade(t.primary),
       ),
     ),
   );
@@ -310,7 +423,7 @@ class _TodoBody extends StatelessWidget {
     TodoItem item,
   ) {
     final due = item.due;
-    if (due == null) return (text: '', color: t.muted, strong: false);
+    if (due == null) return (text: '', color: _muted, strong: false);
     final at = item.at;
     switch (todoDue(item, now)) {
       case TodoDue.overdue:
@@ -322,19 +435,19 @@ class _TodoBody extends StatelessWidget {
           strong: true,
         );
       case TodoDue.tomorrow:
-        return (text: l.todoDueTomorrow, color: t.muted, strong: false);
+        return (text: l.todoDueTomorrow, color: _muted, strong: false);
       case TodoDue.thisWeek:
         return (
-          text: DateFormat.E().format(due),
-          color: t.muted,
+          text: todoDateFormat('E').format(due),
+          color: _muted,
           strong: false,
         );
       default:
         return (
           text: due.year == now.year
-              ? DateFormat.MMMd().format(due)
-              : DateFormat.yMMMd().format(due),
-          color: t.muted,
+              ? todoDateFormat('MMMd').format(due)
+              : todoDateFormat('yMMMd').format(due),
+          color: _muted,
           strong: false,
         );
     }
@@ -455,8 +568,9 @@ class _TodoBody extends StatelessWidget {
     final l = l10n(context);
     final when = due && !item.done
         ? _due(context, l, item)
-        : (text: '', color: t.muted, strong: false);
+        : (text: '', color: _muted, strong: false);
     return SizedBox(
+      key: ValueKey(item.uid),
       height: z.row,
       child: Row(
         children: [
@@ -469,9 +583,9 @@ class _TodoBody extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: _name.copyWith(
                 fontWeight: FontWeight.w400,
-                color: item.done ? t.muted : t.text,
+                color: item.done ? _muted : _ink,
                 decoration: item.done ? TextDecoration.lineThrough : null,
-                decorationColor: t.muted,
+                decorationColor: _muted,
               ),
             ),
           ),
@@ -539,7 +653,7 @@ class _TodoBody extends StatelessWidget {
       height: z.head,
       child: Row(
         children: [
-          _disc(list, z.disc),
+          _disc(context, list, z.disc),
           const SizedBox(width: 10),
           Expanded(
             child: Column(
@@ -579,7 +693,7 @@ class _TodoBody extends StatelessWidget {
                   child: Icon(
                     Icons.add_rounded,
                     size: z.disc * .56,
-                    color: t.muted,
+                    color: _muted,
                   ),
                 ),
               ),
@@ -639,23 +753,15 @@ class _TodoBody extends StatelessWidget {
       final list = entity == null ? null : src.list(entity);
       if (list == null || !list.known) return _noList(context);
       final items = src.items(list.entity);
-      return Opacity(
-        opacity: src.offline ? .6 : 1,
-        child: switch (layout) {
-          'chips' => _chips(context, list, items),
-          'compact' => _compact(context, list, items),
-          'count' => _count(context, list, items),
-          _ => _list(context, list, items),
-        },
-      );
+      return switch (layout) {
+        'chips' => _chips(context, list, items),
+        'compact' => _compact(context, list, items),
+        'count' => _count(context, list, items),
+        _ => _list(context, list, items),
+      };
     }
     final lists = todoCardLists(src.lists, todoPickOf(card.config));
-    return Opacity(
-      opacity: src.offline ? .6 : 1,
-      child: layout == 'today'
-          ? _today(context, lists)
-          : _lists(context, lists),
-    );
+    return layout == 'today' ? _today(context, lists) : _lists(context, lists);
   }
 
   EdgeInsets get _padding =>
@@ -723,6 +829,7 @@ class _TodoBody extends StatelessWidget {
             children: [
               for (final i in shown)
                 Semantics(
+                  key: ValueKey(i.uid),
                   label: l.todoMarkDone(i.summary),
                   button: true,
                   child: GestureDetector(
@@ -737,7 +844,7 @@ class _TodoBody extends StatelessWidget {
                         end: 13,
                       ),
                       decoration: BoxDecoration(
-                        color: t.box,
+                        color: _fade(t.box),
                         borderRadius: radius,
                       ),
                       child: Row(
@@ -773,7 +880,9 @@ class _TodoBody extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 12),
                   decoration: BoxDecoration(
                     borderRadius: radius,
-                    border: Border.all(color: t.muted.withValues(alpha: .4)),
+                    border: Border.all(
+                      color: _muted.withValues(alpha: _muted.a * .4),
+                    ),
                   ),
                   child: Center(
                     widthFactor: 1,
@@ -872,6 +981,7 @@ class _TodoBody extends StatelessWidget {
                       ? ''
                       : todoTime(context, at);
                   return SizedBox(
+                    key: ValueKey('${e.entity}/${e.item.uid}'),
                     height: z.row,
                     child: Row(
                       children: [
@@ -893,7 +1003,7 @@ class _TodoBody extends StatelessWidget {
                             when,
                             maxLines: 1,
                             style: _second.copyWith(
-                              color: late ? _red : t.muted,
+                              color: late ? _red : _muted,
                               fontWeight: late
                                   ? FontWeight.w500
                                   : FontWeight.w400,
@@ -914,26 +1024,34 @@ class _TodoBody extends StatelessWidget {
 
   /// What a list has coming, in a line: how many are overdue, or its next
   /// item and when that is due.
-  InlineSpan _next(BuildContext context, UiStrings l, List<TodoItem>? items) {
+  InlineSpan _next(
+    BuildContext context,
+    UiStrings l,
+    List<TodoItem>? items, {
+    ({int open, int overdue})? counts,
+  }) {
     if (items == null) return TextSpan(text: l.commonLoading);
-    final counts = todoCounts(items, now);
-    if (counts.open == 0) {
+    final c = counts ?? todoCounts(items, now);
+    if (c.open == 0) {
       return TextSpan(text: items.isEmpty ? l.todoEmpty : l.todoAllDone);
     }
-    if (counts.overdue > 0) {
+    if (c.overdue > 0) {
       return TextSpan(
-        text: l.todoOverdueShort('${counts.overdue}'),
+        text: l.todoOverdueShort('${c.overdue}'),
         style: TextStyle(color: _red, fontWeight: FontWeight.w500),
       );
     }
-    final next = openItems(items, TodoSort.due).first;
+    final next = nextOpenItem(items)!;
     // Nothing dated, as on a shopping list: the first few names.
     if (next.due == null) {
-      return TextSpan(
-        text: [
-          for (final i in openItems(items, TodoSort.manual).take(4)) i.summary,
-        ].join(', '),
-      );
+      final firstFour = <String>[];
+      for (final i in items) {
+        if (!i.done) {
+          firstFour.add(i.summary);
+          if (firstFour.length == 4) break;
+        }
+      }
+      return TextSpan(text: firstFour.join(', '));
     }
     final when = _due(context, l, next);
     return TextSpan(
@@ -956,10 +1074,22 @@ class _TodoBody extends StatelessWidget {
   Widget _lists(BuildContext context, List<TodoList> lists) {
     final l = l10n(context);
     final src = source!;
+    final perList =
+        <
+          ({
+            TodoList list,
+            List<TodoItem>? items,
+            ({int open, int overdue})? counts,
+            int open,
+          })
+        >[];
     var open = 0;
     for (final list in lists) {
       final items = src.items(list.entity);
-      open += items == null ? list.open ?? 0 : todoCounts(items, now).open;
+      final counts = items == null ? null : todoCounts(items, now);
+      final listOpen = counts == null ? list.open ?? 0 : counts.open;
+      open += listOpen;
+      perList.add((list: list, items: items, counts: counts, open: listOpen));
     }
     final title = '${card.config['title'] ?? ''}'.trim();
     return Padding(
@@ -992,56 +1122,56 @@ class _TodoBody extends StatelessWidget {
                 child: Text(l.todoNoLists, style: _second),
               ),
             ),
-          for (final list in lists)
-            () {
-              final items = src.items(list.entity);
-              final count = items == null
-                  ? list.open ?? 0
-                  : todoCounts(items, now).open;
-              return InkWell(
-                borderRadius: BorderRadius.circular(m.radius * .6),
-                onTap: runCardAction(scope, {
-                  'action': 'navigate',
-                  'navigation_path': 'ks://todo/${list.entity}',
-                }, null),
-                child: SizedBox(
-                  height: z.row + 4,
-                  child: Row(
-                    children: [
-                      _disc(list, z.small),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              list.name,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: _name,
+          for (final entry in perList)
+            InkWell(
+              key: ValueKey(entry.list.entity),
+              borderRadius: BorderRadius.circular(m.radius * .6),
+              onTap: runCardAction(scope, {
+                'action': 'navigate',
+                'navigation_path': 'ks://todo/${entry.list.entity}',
+              }, null),
+              child: SizedBox(
+                height: z.row + 4,
+                child: Row(
+                  children: [
+                    _disc(context, entry.list, z.small),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            entry.list.name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: _name,
+                          ),
+                          Text.rich(
+                            _next(
+                              context,
+                              l,
+                              entry.items,
+                              counts: entry.counts,
                             ),
-                            Text.rich(
-                              _next(context, l, items),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: _second,
-                            ),
-                          ],
-                        ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: _second,
+                          ),
+                        ],
                       ),
-                      const SizedBox(width: 10),
-                      Text(
-                        '$count',
-                        style: _name.copyWith(
-                          fontFeatures: const [FontFeature.tabularFigures()],
-                        ),
+                    ),
+                    const SizedBox(width: 10),
+                    Text(
+                      '${entry.open}',
+                      style: _name.copyWith(
+                        fontFeatures: const [FontFeature.tabularFigures()],
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
-              );
-            }(),
+              ),
+            ),
         ],
       ),
     );
@@ -1050,7 +1180,8 @@ class _TodoBody extends StatelessWidget {
   Widget _compact(BuildContext context, TodoList list, List<TodoItem>? items) {
     final l = l10n(context);
     final title = '${card.config['title'] ?? ''}'.trim();
-    final open = items == null ? list.open ?? 0 : todoCounts(items, now).open;
+    final counts = items == null ? null : todoCounts(items, now);
+    final open = counts == null ? list.open ?? 0 : counts.open;
     return Padding(
       padding: EdgeInsetsDirectional.only(start: m.inset - 2, end: m.inset),
       child: LayoutBuilder(
@@ -1059,7 +1190,7 @@ class _TodoBody extends StatelessWidget {
           final wide = box.maxWidth >= 240;
           return Row(
             children: [
-              _disc(list, z.disc),
+              _disc(context, list, z.disc),
               const SizedBox(width: 10),
               Expanded(
                 child: Column(
@@ -1074,7 +1205,7 @@ class _TodoBody extends StatelessWidget {
                     ),
                     Text.rich(
                       wide
-                          ? _next(context, l, items)
+                          ? _next(context, l, items, counts: counts)
                           : TextSpan(text: l.todoOpenCount('$open')),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -1111,7 +1242,7 @@ class _TodoBody extends StatelessWidget {
         children: [
           Row(
             children: [
-              _disc(list, z.small - 4),
+              _disc(context, list, z.small - 4),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
@@ -1132,7 +1263,7 @@ class _TodoBody extends StatelessWidget {
                   fontSize: m.title * 1.9,
                   fontWeight: FontWeight.w400,
                   height: 1,
-                  color: t.text,
+                  color: _ink,
                 ),
               ),
               const SizedBox(width: 8),
@@ -1148,7 +1279,7 @@ class _TodoBody extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: _second.copyWith(
-                      color: counts.overdue > 0 ? _red : t.muted,
+                      color: counts.overdue > 0 ? _red : _muted,
                       fontWeight: counts.overdue > 0
                           ? FontWeight.w500
                           : FontWeight.w400,

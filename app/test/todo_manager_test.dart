@@ -460,4 +460,31 @@ void main() {
     expect((status['lists'] as List).first['entity'], 'todo.leo_s_tasks');
     expect(status['link'], 'live');
   });
+
+  test('identical item and directory echoes do not notify again', () async {
+    await build();
+    todo.watch(Object());
+    await settle();
+    var itemNotifications = 0;
+    var listNotifications = 0;
+    todo.items.addListener(() => itemNotifications++);
+    todo.lists.addListener(() => listNotifications++);
+
+    final milk = todo.items.value['todo.groceries']!.first;
+    await todo.setDone('todo.groceries', milk, true);
+    expect(itemNotifications, 1);
+
+    // Home Assistant echoes the same completed state back on the subscription.
+    socket.items['todo.groceries']![0] = {
+      'uid': 'g1',
+      'summary': 'Milk',
+      'status': 'completed',
+    };
+    socket.pushItems('todo.groceries');
+    expect(itemNotifications, 1);
+
+    // Repeating an unchanged directory result notifies neither directory nor lists.
+    socket.pushLists();
+    expect(listNotifications, 0);
+  });
 }

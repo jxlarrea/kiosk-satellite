@@ -143,7 +143,10 @@ class TodoManager extends Manager {
   /// How many times Home Assistant has given the lists, so a read can
   /// tell a fresh answer from the one before it.
   int _directoryReads = 0;
+  final _readWaiters = <Completer<void>>[];
   Timer? _leaving;
+
+  static final _trailingSlashes = RegExp(r'/+$');
 
   @override
   String get name => 'todo';
@@ -177,17 +180,29 @@ class TodoManager extends Manager {
             sources.value = decodeTodoSources(_settings.get(defs.todoLists));
             _resolve();
             _requestSync();
-          } else if (e.key == defs.todoHidden.key) {
+            return;
+          }
+          if (e.key == defs.todoHidden.key) {
             hidden.value = decodeHidden(_settings.get(defs.todoHidden));
             _resolve();
             _requestSync();
-          } else if (e.key == defs.haUrl.key || e.key == defs.haToken.key) {
+            return;
+          }
+          if (e.key == defs.haUrl.key || e.key == defs.haToken.key) {
             unawaited(_socket.close());
             _requestSync(force: true);
-          } else if (e.key == defs.kioskAllowTodo.key && e.value != true) {
-            visible.value = false;
+            return;
           }
-          _refreshFocus();
+          if (e.key == defs.kioskAllowTodo.key && e.value != true) {
+            visible.value = false;
+            return;
+          }
+          if (e.key == defs.todoFaceFocus.key ||
+              e.key.startsWith('vision_match.') ||
+              e.key.startsWith('ground_control.') ||
+              e.key.startsWith('camera.')) {
+            _refreshFocus();
+          }
         }),
       )
       ..add(bus.on<FaceInViewChanged>().listen(_onFace))
@@ -210,6 +225,10 @@ class TodoManager extends Manager {
     }
     await _endAll();
     await _socket.close();
+    for (final waiter in _readWaiters) {
+      if (!waiter.isCompleted) waiter.complete();
+    }
+    _readWaiters.clear();
     visible.dispose();
     compassView.dispose();
     reopened.dispose();
@@ -225,11 +244,8 @@ class TodoManager extends Manager {
   }
 
   void _resolve() {
-    lists.value = resolveTodoLists(
-      sources.value,
-      directory.value,
-      hidden.value,
-    );
+    final next = resolveTodoLists(sources.value, directory.value, hidden.value);
+    if (!listEquals(next, lists.value)) lists.value = next;
     _refreshFocus();
   }
 
@@ -263,16 +279,30 @@ class TodoManager extends Manager {
     // Otherwise the lists here are from the last time something followed
     // them, and Home Assistant may have made or removed one since.
     final followed = _directoryEnd != null && link.value == TodoLink.live;
+    if (followed) return lists.value;
     final seen = _directoryReads;
     final holder = Object();
     watch(holder, entities: const {});
     try {
-      final waited = Stopwatch()..start();
-      while (!followed &&
-          _directoryReads == seen &&
-          link.value != TodoLink.offline &&
-          waited.elapsed < const Duration(seconds: 8)) {
-        await Future<void>.delayed(const Duration(milliseconds: 100));
+      if (_directoryReads == seen && link.value != TodoLink.offline) {
+        final waiter = Completer<void>();
+        _readWaiters.add(waiter);
+        void onLink() {
+          if (link.value == TodoLink.offline && !waiter.isCompleted) {
+            waiter.complete();
+          }
+        }
+
+        link.addListener(onLink);
+        try {
+          await waiter.future.timeout(
+            const Duration(seconds: 8),
+            onTimeout: () {},
+          );
+        } finally {
+          link.removeListener(onLink);
+          _readWaiters.remove(waiter);
+        }
       }
     } finally {
       unwatch(holder);
@@ -744,7 +774,7 @@ class TodoManager extends Manager {
       },
       (event) {
         if (generation != _generation) return;
-        _onDirectory(event['result']);
+        _onDirectory(event['result'], live: first.isCompleted);
         if (!first.isCompleted) first.complete();
       },
     );
@@ -761,7 +791,7 @@ class TodoManager extends Manager {
     );
   }
 
-  void _onDirectory(Object? raw) {
+  void _onDirectory(Object? raw, {bool live = true}) {
     Object? data = raw;
     if (data is String) {
       try {
@@ -772,11 +802,26 @@ class TodoManager extends Manager {
     }
     if (data is! Map) return;
     _directoryReads++;
+    for (final waiter in _readWaiters) {
+      if (!waiter.isCompleted) waiter.complete();
+    }
+    _readWaiters.clear();
     final rawLists = data['lists'];
-    directory.value = [
+    final nextDirectory = [
       if (rawLists is List)
         for (final item in rawLists) ?TodoDirectoryEntry.fromJson(item),
     ];
+    final prevDirectory = directory.value;
+    final entitiesChanged =
+        prevDirectory == null ||
+        prevDirectory.length != nextDirectory.length ||
+        !setEquals(
+          {for (final d in prevDirectory) d.entity},
+          {for (final d in nextDirectory) d.entity},
+        );
+    if (prevDirectory == null || !listEquals(nextDirectory, prevDirectory)) {
+      directory.value = nextDirectory;
+    }
     final rawPeople = data['people'];
     final found = <String, String>{};
     final names = <String, String>{};
@@ -794,8 +839,8 @@ class TodoManager extends Manager {
     if (!mapEquals(found, pictures.value)) pictures.value = found;
     if (!mapEquals(names, personNames.value)) personNames.value = names;
     _resolve();
-    // A list came or went: the item subscriptions follow.
-    _requestSync();
+    // Only reconcile item subscriptions when a list actually came or went.
+    if (live && entitiesChanged) _requestSync();
   }
 
   /// Starts the item subscriptions that are wanted and ends the others.
@@ -855,13 +900,12 @@ class TodoManager extends Manager {
   void _onItems(int generation, String entity, Object? raw) {
     if (generation != _generation) return;
     _updatedAt = _clock();
-    items.value = {
-      ...items.value,
-      entity: [
-        if (raw is List)
-          for (final item in raw) ?parseHaTodoItem(item),
-      ],
-    };
+    final next = [
+      if (raw is List)
+        for (final item in raw) ?parseHaTodoItem(item),
+    ];
+    if (listEquals(items.value[entity], next)) return;
+    items.value = {...items.value, entity: next};
   }
 
   /// A dropped socket ends its subscriptions without a word: notice and
@@ -880,7 +924,7 @@ class TodoManager extends Manager {
     final base = _settings
         .get(defs.haUrl)
         .trim()
-        .replaceFirst(RegExp(r'/+$'), '');
+        .replaceFirst(_trailingSlashes, '');
     return '$base${path.startsWith('/') ? '' : '/'}$path';
   }
 

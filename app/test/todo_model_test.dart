@@ -176,5 +176,45 @@ void main() {
     expect(validateTodoSources('[{"entity":"todo.a"}]'), isNull);
     expect(validateTodoSources('[{"entity":"light.a"}]'), isNotNull);
     expect(validateTodoSources('{}'), isNotNull);
+    expect(
+      const TodoDirectoryEntry(entity: 'todo.a', name: 'A', open: 2),
+      const TodoDirectoryEntry(entity: 'todo.a', name: 'A', open: 2),
+    );
+    expect(
+      resolveTodoLists(saved, directory, {'todo.groceries'}),
+      resolveTodoLists(saved, directory, {'todo.groceries'}),
+    );
   });
+
+  test(
+    'smart counts, next open item and rollover intervals match due rules',
+    () {
+      final items = {
+        'todo.chores': [
+          item('Recycling', due: '2026-12-14'),
+          item('Feed Biscuit', due: '2026-12-15T18:00:00'),
+          item('Plants', due: '2026-12-15'),
+          item('Vacuum', due: '2026-12-16'),
+        ],
+        'todo.groceries': [item('Milk'), item('Eggs')],
+      };
+      expect(smartTodoCounts(['todo.chores', 'todo.groceries'], items, now), (
+        today: 3,
+        late: true,
+        upcoming: 1,
+      ));
+      expect(nextOpenItem(items['todo.chores']!)!.summary, 'Recycling');
+      expect(nextOpenItem(items['todo.groceries']!)!.summary, 'Milk');
+      // Timed item due at 18:00 wakes right after 18:00, undated items wait
+      // until midnight.
+      expect(
+        nextTodoRollover(items['todo.chores']!, now),
+        const Duration(hours: 5, milliseconds: 5),
+      );
+      expect(
+        nextTodoRollover(items['todo.groceries']!, now),
+        const Duration(hours: 11, milliseconds: 5),
+      );
+    },
+  );
 }

@@ -3,7 +3,6 @@ import 'dart:math' as math;
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 
 import '../app_container.dart';
 import '../core/events.dart';
@@ -83,10 +82,19 @@ class _TodoScreenState extends State<TodoScreen> {
 
   late String _list;
   Timer? _idle;
-  Timer? _minute;
+  Timer? _rollover;
   StreamSubscription<SettingChanged>? _settingsSub;
   final _add = TextEditingController();
   final _addFocus = FocusNode();
+  bool _shown = true;
+  bool _shortLayout = false;
+
+  late final Listenable _dataChanges = Listenable.merge([
+    todo.lists,
+    todo.items,
+    todo.link,
+    todo.directory,
+  ]);
 
   /// The list a new item on Today goes on.
   String? _addTo;
@@ -113,31 +121,62 @@ class _TodoScreenState extends State<TodoScreen> {
     // A list that was asked for is nobody's face at work.
     if (asked == null) _announceFocus();
     todo.focus.addListener(_onFace);
+    todo.items.addListener(_scheduleRollover);
     todo.watch(this);
     todo.reopened.addListener(_reopen);
     _addFocus.addListener(_onFocus);
-    _add.addListener(_rebuild);
     _armIdle();
-    // Due dates turn over with the clock, with nobody touching the view.
-    _minute = Timer.periodic(const Duration(minutes: 1), (_) => _rebuild());
+    _scheduleRollover();
     _settingsSub = c.bus.on<SettingChanged>().listen((e) {
       if (e.key.startsWith('todo.')) _rebuild();
     });
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final shown = TickerMode.valuesOf(context).enabled;
+    if (shown == _shown) return;
+    _shown = shown;
+    if (shown) {
+      todo.watch(this);
+      _scheduleRollover();
+    } else {
+      _rollover?.cancel();
+      _rollover = null;
+      todo.unwatch(this);
+    }
+  }
+
+  @override
   void dispose() {
     _idle?.cancel();
-    _minute?.cancel();
+    _rollover?.cancel();
     _settingsSub?.cancel();
     _hearDialogs(false);
     _touchHold?.cancel();
     todo.focus.removeListener(_onFace);
+    todo.items.removeListener(_scheduleRollover);
     todo.reopened.removeListener(_reopen);
+    _addFocus.removeListener(_onFocus);
     todo.unwatch(this);
     _add.dispose();
     _addFocus.dispose();
     super.dispose();
+  }
+
+  void _scheduleRollover() {
+    _rollover?.cancel();
+    _rollover = null;
+    if (!_shown) return;
+    final wait = nextTodoRollover([
+      for (final list in todo.items.value.values) ...list,
+    ], DateTime.now());
+    _rollover = Timer(wait, () {
+      if (!mounted) return;
+      _scheduleRollover();
+      _rebuild();
+    });
   }
 
   void _rebuild() {
@@ -196,7 +235,8 @@ class _TodoScreenState extends State<TodoScreen> {
 
   void _onFocus() {
     _armIdle();
-    _rebuild();
+    // Only the short layout swaps its header row when the add field focuses.
+    if (_shortLayout) _rebuild();
   }
 
   void _armIdle() {
@@ -372,6 +412,7 @@ class _TodoScreenState extends State<TodoScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final layout = todoLayout(MediaQuery.sizeOf(context));
+    _shortLayout = layout == CalendarLayout.short;
     final s = l10n(context);
     final compact = layout != CalendarLayout.roomy;
     return Listener(
@@ -387,48 +428,45 @@ class _TodoScreenState extends State<TodoScreen> {
         child: Material(
           color: calendarGround(theme),
           child: SafeArea(
-            child: ListenableBuilder(
-              listenable: Listenable.merge([
-                todo.lists,
-                todo.items,
-                todo.link,
-                todo.directory,
-              ]),
-              builder: (context, _) => Stack(
-                children: [
-                  Positioned.fill(child: _body(context, layout)),
-                  Positioned(
-                    top: compact ? 12 : 20,
-                    left: compact ? 16 : 28,
-                    child: KsEyebrow(label: s.todoTitle, compact: compact),
+            child: Stack(
+              children: [
+                Positioned.fill(
+                  child: ListenableBuilder(
+                    listenable: _dataChanges,
+                    builder: (context, _) => _body(context, layout),
                   ),
-                  Positioned(
-                    top: compact ? 0 : 8,
-                    right: compact ? 4 : 8,
-                    // Left out while the view is the Compass center, where
-                    // closing it would only open it again.
-                    child: CompassCenterHides(
-                      container: c,
-                      kind: 'todo',
-                      child: IconButton(
-                        tooltip: s.commonClose,
-                        iconSize: 28,
-                        constraints: const BoxConstraints.tightFor(
-                          width: 48,
-                          height: 48,
-                        ),
-                        color: theme.colorScheme.onSurfaceVariant,
-                        icon: const Icon(Icons.close_rounded),
-                        onPressed: () => compassClose(
-                          c,
-                          'todo',
-                          () => todo.visible.value = false,
-                        ),
+                ),
+                Positioned(
+                  top: compact ? 12 : 20,
+                  left: compact ? 16 : 28,
+                  child: KsEyebrow(label: s.todoTitle, compact: compact),
+                ),
+                Positioned(
+                  top: compact ? 0 : 8,
+                  right: compact ? 4 : 8,
+                  // Left out while the view is the Compass center, where
+                  // closing it would only open it again.
+                  child: CompassCenterHides(
+                    container: c,
+                    kind: 'todo',
+                    child: IconButton(
+                      tooltip: s.commonClose,
+                      iconSize: 28,
+                      constraints: const BoxConstraints.tightFor(
+                        width: 48,
+                        height: 48,
+                      ),
+                      color: theme.colorScheme.onSurfaceVariant,
+                      icon: const Icon(Icons.close_rounded),
+                      onPressed: () => compassClose(
+                        c,
+                        'todo',
+                        () => todo.visible.value = false,
                       ),
                     ),
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
         ),
@@ -469,7 +507,6 @@ class _TodoScreenState extends State<TodoScreen> {
     final now = DateTime.now();
     final view = _View.of(c, s, current, shown, now, doneOpen: _doneOpen);
     final addRow = _addRow(context, view, layout);
-    final again = _againRow(view);
     final offline = todo.link.value == TodoLink.offline;
     final sections = _Sections(
       state: this,
@@ -480,6 +517,7 @@ class _TodoScreenState extends State<TodoScreen> {
     );
     switch (layout) {
       case CalendarLayout.roomy:
+        final again = _againRow(view, bottomGap: 16);
         return Padding(
           padding: EdgeInsets.fromLTRB(28, 68, 56, keyboard),
           child: Row(
@@ -491,6 +529,7 @@ class _TodoScreenState extends State<TodoScreen> {
                   container: c,
                   lists: shown,
                   selected: current,
+                  smart: view.smartCounts,
                   now: now,
                   onSelect: _select,
                 ),
@@ -504,10 +543,15 @@ class _TodoScreenState extends State<TodoScreen> {
                       const _OfflineBanner(),
                       const SizedBox(height: 12),
                     ],
-                    _Header(view: view, layout: layout, menu: _menu(view)),
+                    _Header(
+                      view: view,
+                      layout: layout,
+                      now: now,
+                      menu: _menu(view),
+                    ),
                     const SizedBox(height: 16),
                     if (addRow != null) ...[addRow, const SizedBox(height: 16)],
-                    if (again != null) ...[again, const SizedBox(height: 16)],
+                    ?again,
                     Expanded(child: sections),
                   ],
                 ),
@@ -517,6 +561,7 @@ class _TodoScreenState extends State<TodoScreen> {
         );
       case CalendarLayout.short:
         final adding = _addFocus.hasFocus && addRow != null;
+        final again = adding ? _againRow(view, topGap: 8) : null;
         return Stack(
           children: [
             if (!adding)
@@ -529,6 +574,7 @@ class _TodoScreenState extends State<TodoScreen> {
                   container: c,
                   lists: shown,
                   selected: current,
+                  smart: view.smartCounts,
                   now: now,
                   onSelect: _select,
                 ),
@@ -560,6 +606,7 @@ class _TodoScreenState extends State<TodoScreen> {
                                   child: _Header(
                                     view: view,
                                     layout: layout,
+                                    now: now,
                                     menu: null,
                                   ),
                                 ),
@@ -576,10 +623,7 @@ class _TodoScreenState extends State<TodoScreen> {
                       const SizedBox(height: 6),
                       const _OfflineBanner(dense: true),
                     ],
-                    if (adding && again != null) ...[
-                      const SizedBox(height: 8),
-                      again,
-                    ],
+                    ?again,
                     const SizedBox(height: 8),
                     Expanded(child: sections),
                   ],
@@ -589,6 +633,7 @@ class _TodoScreenState extends State<TodoScreen> {
           ],
         );
       case CalendarLayout.narrow:
+        final again = _againRow(view, bottomGap: 12);
         return Stack(
           children: [
             Positioned(
@@ -600,6 +645,7 @@ class _TodoScreenState extends State<TodoScreen> {
                 container: c,
                 lists: shown,
                 selected: current,
+                smart: view.smartCounts,
                 now: now,
                 onSelect: _select,
                 inset: 16,
@@ -620,12 +666,13 @@ class _TodoScreenState extends State<TodoScreen> {
                       child: _Header(
                         view: view,
                         layout: layout,
+                        now: now,
                         menu: _menu(view),
                       ),
                     ),
                     const SizedBox(height: 12),
                     if (addRow != null) ...[addRow, const SizedBox(height: 12)],
-                    if (again != null) ...[again, const SizedBox(height: 12)],
+                    ?again,
                     Expanded(child: sections),
                   ],
                 ),
@@ -685,19 +732,23 @@ class _TodoScreenState extends State<TodoScreen> {
   }
 
   /// Add again: the completed items of the list in hand, narrowed to what
-  /// is typed.
-  Widget? _againRow(_View view) {
+  /// is typed without rebuilding the rest of the screen on keystrokes.
+  Widget? _againRow(_View view, {double topGap = 0, double bottomGap = 0}) {
     final list = view.list;
+    final items = view.items;
     if (list == null ||
+        items == null ||
         !todo.allowEdit ||
         !c.settings.get(defs.todoAddAgain) ||
-        !list.allows(TodoFeature.update)) {
+        !list.allows(TodoFeature.update) ||
+        addAgainItems(items).isEmpty) {
       return null;
     }
-    final offered = addAgainItems(view.items ?? const [], typed: _add.text);
-    if (offered.isEmpty) return null;
-    return _AgainRow(
-      items: offered,
+    return _AgainStrip(
+      controller: _add,
+      items: items,
+      topGap: topGap,
+      bottomGap: bottomGap,
       onTap: (item) => unawaited(_again(list.entity, item)),
     );
   }
@@ -787,6 +838,7 @@ class _View {
   _View({
     required this.title,
     required this.sections,
+    required this.smartCounts,
     this.smart,
     this.list,
     this.items,
@@ -807,6 +859,7 @@ class _View {
   final String? subtitle;
   final int open, overdue, done;
   final List<_Section> sections;
+  final ({int today, bool late, int upcoming}) smartCounts;
 
   /// Shown in place of the rows: nothing here, all done, nothing due.
   final ({IconData icon, String title, String hint, bool listColor})? message;
@@ -822,6 +875,7 @@ class _View {
     final todo = c.todo;
     final all = todo.items.value;
     final order = [for (final l in shown) l.entity];
+    final countsAll = smartTodoCounts(order, all, now);
     if (current == todoSmartToday) {
       final t = todayEntries(order, all, now);
       final count = t.overdue.length + t.today.length;
@@ -831,6 +885,11 @@ class _View {
         subtitle: s.todoToDoCount('$count'),
         open: count,
         overdue: t.overdue.length,
+        smartCounts: (
+          today: count,
+          late: t.overdue.isNotEmpty,
+          upcoming: countsAll.upcoming,
+        ),
         sections: [
           if (t.overdue.isNotEmpty)
             _Section(
@@ -862,13 +921,18 @@ class _View {
         title: s.todoUpcoming,
         subtitle: s.todoToDoCount('$count'),
         open: count,
+        smartCounts: (
+          today: countsAll.today,
+          late: countsAll.late,
+          upcoming: count,
+        ),
         sections: [
           for (final d in days)
             _Section(
               rows: d.entries,
               heading: todoDaysBetween(now, d.day) == 1
                   ? s.todoDueTomorrow
-                  : DateFormat.MMMEd().format(d.day),
+                  : todoDateFormat('MMMEd').format(d.day),
             ),
         ],
         message: count > 0
@@ -884,7 +948,12 @@ class _View {
     final list = shown.firstWhere((l) => l.entity == current);
     final items = all[current];
     if (items == null) {
-      return _View(list: list, title: list.name, sections: const []);
+      return _View(
+        list: list,
+        title: list.name,
+        sections: const [],
+        smartCounts: countsAll,
+      );
     }
     final sort = TodoSort.parse(c.settings.get(defs.todoSort));
     final open = openItems(items, sort);
@@ -903,6 +972,7 @@ class _View {
       open: open.length,
       overdue: counts.overdue,
       done: done.length,
+      smartCounts: countsAll,
       sections: [
         if (open.isNotEmpty)
           _Section(
@@ -955,10 +1025,16 @@ BoxDecoration _cardDecoration(BuildContext context, {double radius = 24}) {
 
 /// The title of the list in hand with its counts under or beside it.
 class _Header extends StatelessWidget {
-  const _Header({required this.view, required this.layout, this.menu});
+  const _Header({
+    required this.view,
+    required this.layout,
+    required this.now,
+    this.menu,
+  });
 
   final _View view;
   final CalendarLayout layout;
+  final DateTime now;
   final Widget? menu;
 
   @override
@@ -968,10 +1044,9 @@ class _Header extends StatelessWidget {
     final muted = TextStyle(fontSize: 14, color: scheme.onSurfaceVariant);
     final InlineSpan sub;
     if (view.smart != null) {
-      final now = DateTime.now();
-      final date = layout == CalendarLayout.roomy
-          ? DateFormat.MMMMEEEEd().format(now)
-          : DateFormat.MMMEd().format(now);
+      final date = todoDateFormat(
+        layout == CalendarLayout.roomy ? 'MMMMEEEEd' : 'MMMEd',
+      ).format(now);
       sub = TextSpan(
         text: view.smart == todoSmartToday
             ? '$date · ${view.subtitle}'
@@ -1074,16 +1149,9 @@ class _AddField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final focused = focusNode.hasFocus;
     final base = _cardDecoration(context, radius: dense ? 14 : 16);
-    return Container(
-      height: dense ? 46 : 56,
-      padding: EdgeInsets.only(left: dense ? 12 : 16, right: 6),
-      decoration: base.copyWith(
-        border: focused
-            ? Border.all(color: scheme.primary, width: 2)
-            : Border.all(color: scheme.outlineVariant),
-      ),
+    return ListenableBuilder(
+      listenable: focusNode,
       child: Row(
         children: [
           Icon(Icons.add_rounded, size: dense ? 22 : 24, color: scheme.primary),
@@ -1114,6 +1182,16 @@ class _AddField extends StatelessWidget {
           ),
           ?trailing,
         ],
+      ),
+      builder: (context, row) => Container(
+        height: dense ? 46 : 56,
+        padding: EdgeInsets.only(left: dense ? 12 : 16, right: 6),
+        decoration: base.copyWith(
+          border: focusNode.hasFocus
+              ? Border.all(color: scheme.primary, width: 2)
+              : Border.all(color: scheme.outlineVariant),
+        ),
+        child: row,
       ),
     );
   }
@@ -1153,6 +1231,68 @@ class _PickBox extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _AgainStrip extends StatefulWidget {
+  const _AgainStrip({
+    required this.controller,
+    required this.items,
+    required this.onTap,
+    this.topGap = 0,
+    this.bottomGap = 0,
+  });
+
+  final TextEditingController controller;
+  final List<TodoItem> items;
+  final ValueChanged<TodoItem> onTap;
+  final double topGap;
+  final double bottomGap;
+
+  @override
+  State<_AgainStrip> createState() => _AgainStripState();
+}
+
+class _AgainStripState extends State<_AgainStrip> {
+  late String _typed = widget.controller.text.trim().toLowerCase();
+
+  @override
+  void initState() {
+    super.initState();
+    widget.controller.addListener(_onText);
+  }
+
+  @override
+  void didUpdateWidget(_AgainStrip old) {
+    super.didUpdateWidget(old);
+    if (old.controller != widget.controller) {
+      old.controller.removeListener(_onText);
+      widget.controller.addListener(_onText);
+      _typed = widget.controller.text.trim().toLowerCase();
+    }
+  }
+
+  @override
+  void dispose() {
+    widget.controller.removeListener(_onText);
+    super.dispose();
+  }
+
+  void _onText() {
+    final next = widget.controller.text.trim().toLowerCase();
+    if (next != _typed && mounted) {
+      setState(() => _typed = next);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final offered = addAgainItems(widget.items, typed: _typed);
+    if (offered.isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: EdgeInsets.only(top: widget.topGap, bottom: widget.bottomGap),
+      child: _AgainRow(items: offered, onTap: widget.onTap),
     );
   }
 }
@@ -1344,22 +1484,6 @@ class _Message extends StatelessWidget {
   return (open: counts.open, late: counts.overdue > 0);
 }
 
-({int today, bool late, int upcoming}) _smartCounts(
-  AppContainer c,
-  List<TodoList> lists,
-  DateTime now,
-) {
-  final order = [for (final l in lists) l.entity];
-  final all = c.todo.items.value;
-  final t = todayEntries(order, all, now);
-  final coming = upcomingEntries(order, all, now);
-  return (
-    today: t.overdue.length + t.today.length,
-    late: t.overdue.isNotEmpty,
-    upcoming: coming.fold<int>(0, (n, d) => n + d.entries.length),
-  );
-}
-
 class _Count extends StatelessWidget {
   const _Count({required this.count, required this.late, required this.color});
 
@@ -1438,6 +1562,7 @@ class _Rail extends StatelessWidget {
     required this.container,
     required this.lists,
     required this.selected,
+    required this.smart,
     required this.now,
     required this.onSelect,
   });
@@ -1445,6 +1570,7 @@ class _Rail extends StatelessWidget {
   final AppContainer container;
   final List<TodoList> lists;
   final String selected;
+  final ({int today, bool late, int upcoming}) smart;
   final DateTime now;
   final ValueChanged<String> onSelect;
 
@@ -1503,7 +1629,6 @@ class _Rail extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = l10n(context);
     final scheme = Theme.of(context).colorScheme;
-    final smart = _smartCounts(container, lists, now);
     return EdgeFade(
       child: ListView(
         padding: const EdgeInsets.only(bottom: 24),
@@ -1567,6 +1692,7 @@ class _Chips extends StatefulWidget {
     required this.container,
     required this.lists,
     required this.selected,
+    required this.smart,
     required this.now,
     required this.onSelect,
     this.inset = 0,
@@ -1575,6 +1701,7 @@ class _Chips extends StatefulWidget {
   final AppContainer container;
   final List<TodoList> lists;
   final String selected;
+  final ({int today, bool late, int upcoming}) smart;
   final DateTime now;
   final ValueChanged<String> onSelect;
   final double inset;
@@ -1666,7 +1793,7 @@ class _ChipsState extends State<_Chips> {
   @override
   Widget build(BuildContext context) {
     final s = l10n(context);
-    final smart = _smartCounts(widget.container, widget.lists, widget.now);
+    final smart = widget.smart;
     return EdgeFade(
       axis: Axis.horizontal,
       child: SingleChildScrollView(
@@ -1760,6 +1887,7 @@ class _Sections extends StatelessWidget {
       now: now,
       first: first,
       tagged: view.smart != null,
+      offline: offline,
       handle: handle,
       minHeight: _rowHeight,
       onToggle: canCheck ? () => unawaited(state._toggle(e)) : null,
@@ -1858,9 +1986,26 @@ class _Sections extends StatelessWidget {
     final body = layout == CalendarLayout.short
         ? _columns(context, message)
         : _scroll(context, message);
-    return IgnorePointer(
-      ignoring: false,
-      child: Opacity(opacity: offline ? .6 : 1, child: body),
+    if (!offline) return body;
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    Color fade(Color c) => c.withValues(alpha: c.a * .6);
+    return Theme(
+      data: theme.copyWith(
+        colorScheme: scheme.copyWith(
+          primary: fade(scheme.primary),
+          onSurface: fade(scheme.onSurface),
+          onSurfaceVariant: fade(scheme.onSurfaceVariant),
+          outline: fade(scheme.outline),
+          outlineVariant: fade(scheme.outlineVariant),
+          error: fade(scheme.error),
+          errorContainer: fade(scheme.errorContainer),
+          onErrorContainer: fade(scheme.onErrorContainer),
+          tertiaryContainer: fade(scheme.tertiaryContainer),
+          onTertiaryContainer: fade(scheme.onTertiaryContainer),
+        ),
+      ),
+      child: body,
     );
   }
 
@@ -1923,84 +2068,128 @@ class _Sections extends StatelessWidget {
   }
 
   /// A short screen: the rows flow down two columns, the first filled to
-  /// the screen's height before the second takes any.
+  /// the screen's height before the second takes any, built lazily so long
+  /// lists do not lay out and repaint offscreen items.
   Widget _columns(BuildContext context, Widget? message) {
     if (message != null) {
-      final rest = [
+      final rest = _cells([
         for (final section in view.sections)
           if (section.done) section,
-      ];
-      return LayoutBuilder(
-        builder: (context, box) => SingleChildScrollView(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(child: message),
-              const SizedBox(width: 12),
-              Expanded(
-                child: rest.isEmpty
-                    ? const SizedBox.shrink()
-                    : _columnCard(context, _flat(context, rest)),
-              ),
-            ],
+      ]);
+      return CustomScrollView(
+        slivers: [
+          SliverPadding(
+            padding: const EdgeInsets.only(bottom: 16),
+            sliver: SliverCrossAxisGroup(
+              slivers: [
+                SliverCrossAxisExpanded(
+                  flex: 1,
+                  sliver: SliverToBoxAdapter(child: message),
+                ),
+                const SliverConstrainedCrossAxis(
+                  maxExtent: 12,
+                  sliver: SliverToBoxAdapter(child: SizedBox.shrink()),
+                ),
+                SliverCrossAxisExpanded(
+                  flex: 1,
+                  sliver: rest.isEmpty
+                      ? const SliverToBoxAdapter(child: SizedBox.shrink())
+                      : _columnSliver(context, rest),
+                ),
+              ],
+            ),
           ),
-        ),
+        ],
       );
     }
-    final cells = _flat(context, view.sections);
+    final cells = _cells(view.sections);
     return LayoutBuilder(
       builder: (context, box) {
         final fit = math.max(1, ((box.maxHeight - 16) / _rowHeight).floor());
         var per = math.max(fit, (cells.length / 2).ceil());
         // A heading goes over with its rows rather than end the column.
-        if (per > 1 && per < cells.length && cells[per - 1] is SizedBox) {
+        if (per > 1 && per < cells.length && cells[per - 1].section != null) {
           per--;
         }
-        final left = cells.take(per).toList();
-        final right = cells.skip(per).toList();
+        final left = cells.sublist(0, math.min(per, cells.length));
+        final right = per < cells.length
+            ? cells.sublist(per)
+            : const <({_Section? section, _Entry? entry, bool first})>[];
         return EdgeFade(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.only(bottom: 16),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(child: _columnCard(context, left)),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: right.isEmpty
-                      ? const SizedBox.shrink()
-                      : _columnCard(context, right),
+          child: CustomScrollView(
+            slivers: [
+              SliverPadding(
+                padding: const EdgeInsets.only(bottom: 16),
+                sliver: SliverCrossAxisGroup(
+                  slivers: [
+                    SliverCrossAxisExpanded(
+                      flex: 1,
+                      sliver: _columnSliver(context, left),
+                    ),
+                    const SliverConstrainedCrossAxis(
+                      maxExtent: 12,
+                      sliver: SliverToBoxAdapter(child: SizedBox.shrink()),
+                    ),
+                    SliverCrossAxisExpanded(
+                      flex: 1,
+                      sliver: right.isEmpty
+                          ? const SliverToBoxAdapter(child: SizedBox.shrink())
+                          : _columnSliver(context, right),
+                    ),
+                  ],
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         );
       },
     );
   }
 
-  /// Every heading and row of [sections] as one run of cells.
-  List<Widget> _flat(BuildContext context, List<_Section> sections) {
-    final cells = <Widget>[];
+  List<({_Section? section, _Entry? entry, bool first})> _cells(
+    List<_Section> sections,
+  ) {
+    final cells = <({_Section? section, _Entry? entry, bool first})>[];
     for (final section in sections) {
       if (section.heading != null) {
-        cells.add(
-          SizedBox(height: _rowHeight, child: _heading(context, section)),
-        );
+        cells.add((section: section, entry: null, first: false));
       }
       for (final (i, e) in section.rows.indexed) {
-        cells.add(_tile(context, e, first: i == 0 && section.heading == null));
+        cells.add((
+          section: null,
+          entry: e,
+          first: i == 0 && section.heading == null,
+        ));
       }
     }
     return cells;
   }
 
-  Widget _columnCard(BuildContext context, List<Widget> cells) => Container(
+  Widget _columnSliver(
+    BuildContext context,
+    List<({_Section? section, _Entry? entry, bool first})> cells,
+  ) => DecoratedSliver(
     decoration: _cardDecoration(context, radius: 20),
-    padding: const EdgeInsets.symmetric(vertical: 4),
-    child: Column(mainAxisSize: MainAxisSize.min, children: cells),
+    sliver: SliverPadding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      sliver: SliverList.builder(
+        itemCount: cells.length,
+        itemBuilder: (context, i) {
+          final cell = cells[i];
+          if (cell.section case final section?) {
+            return SizedBox(
+              height: _rowHeight,
+              child: _heading(context, section),
+            );
+          }
+          return _tile(context, cell.entry!, first: cell.first);
+        },
+      ),
+    ),
   );
 }
+
+final _whitespace = RegExp(r'\s+');
 
 /// One item: its checkbox, name and note, the list it is on in Today and
 /// Upcoming, its due date and the handle that drags it.
@@ -2015,6 +2204,7 @@ class _ItemTile extends StatelessWidget {
     required this.first,
     required this.tagged,
     required this.minHeight,
+    this.offline = false,
     this.handle,
     this.onToggle,
     this.onOpen,
@@ -2027,6 +2217,7 @@ class _ItemTile extends StatelessWidget {
   final DateTime now;
   final bool first;
   final bool tagged;
+  final bool offline;
   final double minHeight;
   final int? handle;
   final VoidCallback? onToggle;
@@ -2046,7 +2237,10 @@ class _ItemTile extends StatelessWidget {
         : tagged
         ? todoDueBrief(context, item, now)
         : todoDueText(context, s, item, now, short: narrow || short);
-    final color = list == null ? null : todoColor(context, list!.color);
+    final baseColor = list == null ? null : todoColor(context, list!.color);
+    final color = baseColor == null || !offline
+        ? baseColor
+        : baseColor.withValues(alpha: baseColor.a * .6);
 
     // A narrow row keeps the width for the name: the list and the due date
     // move under it.
@@ -2081,7 +2275,7 @@ class _ItemTile extends StatelessWidget {
         );
       }
     } else if (!short && item.description.isNotEmpty) {
-      under = TextSpan(text: item.description.replaceAll(RegExp(r'\s+'), ' '));
+      under = TextSpan(text: item.description.replaceAll(_whitespace, ' '));
     }
     final name = Text(
       item.summary,

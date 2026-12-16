@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 
 import '../app_container.dart';
 import '../l10n/generated/ui_strings.dart';
@@ -61,6 +60,7 @@ class _TodoEditorState extends State<_TodoEditor> {
   late TimeOfDay? _time = widget.item.at == null
       ? null
       : TimeOfDay.fromDateTime(widget.item.at!);
+  late bool _hasName = widget.item.summary.trim().isNotEmpty;
   bool _saving = false;
 
   TodoList? get _list => c.todo.list(widget.entity);
@@ -168,11 +168,13 @@ class _TodoEditorState extends State<_TodoEditor> {
     final now = DateTime.now();
     final days = todoDaysBetween(now, due);
     final date = due.year == now.year
-        ? DateFormat.MMMEd().format(due)
-        : DateFormat.yMMMEd().format(due);
-    if (days == 0) return '${s.todoDueToday}, ${DateFormat.MMMd().format(due)}';
+        ? todoDateFormat('MMMEd').format(due)
+        : todoDateFormat('yMMMEd').format(due);
+    if (days == 0) {
+      return '${s.todoDueToday}, ${todoDateFormat('MMMd').format(due)}';
+    }
     if (days == 1) {
-      return '${s.todoDueTomorrow}, ${DateFormat.MMMd().format(due)}';
+      return '${s.todoDueTomorrow}, ${todoDateFormat('MMMd').format(due)}';
     }
     return date;
   }
@@ -260,7 +262,10 @@ class _TodoEditorState extends State<_TodoEditor> {
             labelText: s.todoSortName,
             counterText: '',
           ),
-          onChanged: (_) => setState(() {}),
+          onChanged: (v) {
+            final has = v.trim().isNotEmpty;
+            if (has != _hasName) setState(() => _hasName = has);
+          },
         ),
         if (_allows(TodoFeature.description))
           TextField(
@@ -327,9 +332,7 @@ class _TodoEditorState extends State<_TodoEditor> {
       ],
     );
     final save = FilledButton(
-      onPressed: _saving || _name.text.trim().isEmpty
-          ? null
-          : () => unawaited(_save()),
+      onPressed: _saving || !_hasName ? null : () => unawaited(_save()),
       child: Text(s.commonSave),
     );
     final delete = canDelete

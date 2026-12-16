@@ -210,8 +210,30 @@ class _KioskScreenState extends State<KioskScreen>
     c.screensaver.nowPlayingCovers,
     c.sendspin.fullscreenActive,
     c.screensaver.dashboardShowing,
+    c.screensaver.activeView,
     c.camera.viewCovers,
   ]);
+
+  /// Opaque full-screen pages that sit over the start and opened native
+  /// dashboards.
+  late final Listenable _fullPages = Listenable.merge([
+    c.musicLibrary.visible,
+    c.calendar.visible,
+    c.todo.visible,
+    c.alarms.visible,
+    c.voiceTimers.visible,
+    c.launcher.visible,
+    c.intercom.rosterVisible,
+  ]);
+
+  bool _fullPageCovers() =>
+      c.musicLibrary.visible.value ||
+      c.calendar.visible.value ||
+      c.todo.visible.value ||
+      c.alarms.visible.value ||
+      c.voiceTimers.visible.value ||
+      c.launcher.visible.value ||
+      c.intercom.rosterVisible.value;
 
   /// What the native dashboard's [_HiddenUnder] reads: the pages' covers
   /// and the screensaver's view.
@@ -220,15 +242,22 @@ class _KioskScreenState extends State<KioskScreen>
     c.screensaver.activeView,
   ]);
 
-  /// The calendar and the music library are drawn under a voice turn whose
-  /// backdrop hides the screen, and the library under Now Playing, which
-  /// it stays open beneath. Impeller keeps no raster cache, so each frame
-  /// would draw them again for nothing. An opened camera view covers them
-  /// the same way, and every frame of its cameras is a frame.
+  late final Listenable _openedDashboardCover = Listenable.merge([
+    _dashboardCover,
+    _fullPages,
+  ]);
+
+  /// The calendar, to-do lists and music library are drawn under a voice
+  /// turn whose backdrop hides the screen, under an opaque screensaver
+  /// while Compass holds them and under Now Playing. Impeller keeps no
+  /// raster cache, so each frame would draw them again for nothing. An
+  /// opened camera view covers them the same way and every frame of its
+  /// cameras is a frame.
   bool _pagesHidden() =>
       c.voice.covers.value ||
       _nowPlayingCovers ||
       _underDashboardSaver() ||
+      screensaverHidesDashboard(c.screensaver.activeView.value) ||
       c.camera.viewCovers.value;
 
   /// What [_underCover] reads.
@@ -2106,13 +2135,17 @@ class _KioskScreenState extends State<KioskScreen>
                 c.screensaver.activeView,
                 c.nativeDashboards.current,
                 c.camera.viewCovers,
+                _pagesCover,
+                _fullPages,
               ]),
               child: NativeDashboardHome(manager: c.nativeDashboards),
               builder: (context, home) {
                 final off =
                     screensaverHidesDashboard(c.screensaver.activeView.value) ||
                     c.nativeDashboards.current.value != null ||
-                    c.camera.viewCovers.value;
+                    c.camera.viewCovers.value ||
+                    _pagesHidden() ||
+                    _fullPageCovers();
                 return Offstage(
                   offstage: off,
                   child: TickerMode(enabled: !off, child: home!),
@@ -2189,9 +2222,10 @@ class _KioskScreenState extends State<KioskScreen>
               // over it. It also stops drawing under a screensaver that
               // covers it, so animated cards cost nothing there.
               final openedDashboard = _HiddenUnder(
-                listenable: _dashboardCover,
+                listenable: _openedDashboardCover,
                 hidden: () =>
                     _pagesHidden() ||
+                    _fullPageCovers() ||
                     screensaverHidesDashboard(c.screensaver.activeView.value),
                 child: Stack(
                   fit: StackFit.expand,

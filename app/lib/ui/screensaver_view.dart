@@ -2403,12 +2403,8 @@ class _CalendarWidgetOverlayState extends State<CalendarWidgetOverlay> {
 
   Widget _upNext(BuildContext context) => ListenableBuilder(
     listenable: Listenable.merge([
-      _cal.snapshot,
-      _cal.hidden,
-      _cal.calendars,
-      _todo.items,
-      _todo.lists,
-      _todo.pictures,
+      if (_events) ...[_cal.snapshot, _cal.hidden, _cal.calendars],
+      if (_todos) ...[_todo.items, _todo.lists, _todo.pictures],
     ]),
     builder: (context, _) {
       final now = DateTime.now();
@@ -2634,6 +2630,9 @@ class _CalendarWidgetOverlayState extends State<CalendarWidgetOverlay> {
                                 list: l,
                                 size: avatarSize,
                                 dark: true,
+                                pictureUrl: l.person.isEmpty
+                                    ? null
+                                    : _todo.pictures.value[l.person],
                               ),
                             ),
                           ),

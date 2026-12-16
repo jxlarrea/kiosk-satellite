@@ -17,6 +17,7 @@ import 'package:kiosk_satellite/ui/native_dashboard/dashboard_cards.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/dashboard_theme.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/settings_schema.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/todo_card.dart';
+import 'package:kiosk_satellite/ui/resized_image.dart';
 import 'package:kiosk_satellite/ui/theme.dart';
 import 'package:kiosk_satellite/ui/toast.dart';
 
@@ -453,10 +454,59 @@ void main() {
     todo.offline = true;
     await show(tester, cell(chores, 400));
     expect(find.text('Home Assistant is unreachable.'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(TodoCard),
+        matching: find.byType(Opacity),
+      ),
+      findsNothing,
+    );
     await tester.tap(find.byType(DashboardCheckbox).first, warnIfMissed: false);
     await tester.pump(const Duration(milliseconds: 100));
     expect(todo.checked, isEmpty);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a single-list card skips rebuilds for other lists and sizes '
+      'person avatars', (tester) async {
+    final prevFetch = SizedImage.fetch;
+    SizedImage.fetch = (url, headers) => throw StateError(url);
+    addTearDown(() => SizedImage.fetch = prevFetch);
+    var builds = 0;
+    await show(
+      tester,
+      Builder(
+        builder: (context) => SizedBox(
+          width: 400,
+          child: DashboardCardView(
+            card: DashboardCard.fromJson(const {
+              'type': 'todo',
+              'entity': 'todo.leo',
+            }, 'c'),
+            scope: CardScope(
+              manager,
+              DashboardTheme.of(context),
+              DashboardMetrics.of(ScreenClass.regular).withRadius(18),
+            ),
+          ),
+        ),
+      ),
+    );
+    tester.element(find.byType(TodoCard)).visitChildren((child) {
+      builds++;
+    });
+    expect(builds, 1);
+
+    // Changing another list leaves todo.leo's card untouched.
+    var cardDirty = false;
+    final cardElement = tester.element(find.byType(TodoCard));
+    await todo.setDone(
+      'todo.groceries',
+      todo.data['todo.groceries']!.first,
+      true,
+    );
+    cardDirty = cardElement.dirty;
+    expect(cardDirty, isFalse);
   });
 
   test('a card\'s tap opens the To-do view on its list', () {

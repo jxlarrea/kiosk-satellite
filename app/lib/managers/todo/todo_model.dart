@@ -164,6 +164,17 @@ class TodoDirectoryEntry {
       features: features is num ? features.toInt() : 0,
     );
   }
+
+  @override
+  bool operator ==(Object other) =>
+      other is TodoDirectoryEntry &&
+      other.entity == entity &&
+      other.name == name &&
+      other.open == open &&
+      other.features == features;
+
+  @override
+  int get hashCode => Object.hash(entity, name, open, features);
 }
 
 /// Home Assistant's TodoListEntityFeature bits.
@@ -225,6 +236,34 @@ class TodoList {
     if (trimmed.isEmpty) return '?';
     return String.fromCharCode(trimmed.runes.first).toUpperCase();
   }
+
+  @override
+  bool operator ==(Object other) =>
+      other is TodoList &&
+      other.entity == entity &&
+      other.name == name &&
+      other.color == color &&
+      other.icon == icon &&
+      other.person == person &&
+      other.on == on &&
+      other.hiddenHere == hiddenHere &&
+      other.features == features &&
+      other.open == open &&
+      other.known == known;
+
+  @override
+  int get hashCode => Object.hash(
+    entity,
+    name,
+    color,
+    icon,
+    person,
+    on,
+    hiddenHere,
+    features,
+    open,
+    known,
+  );
 }
 
 /// The icon of a list with none of its own.
@@ -427,16 +466,12 @@ enum TodoSort {
   };
 }
 
-int _byName(TodoItem a, TodoItem b) =>
-    a.summary.toLowerCase().compareTo(b.summary.toLowerCase());
-
 /// The time an item is due for sorting: its time, or the end of its day
 /// for one due that day at no time, so a timed item comes first.
 DateTime? _dueMoment(TodoItem i) =>
     i.at ?? i.due?.add(const Duration(hours: 24));
 
-int _byDue(TodoItem a, TodoItem b) {
-  final x = _dueMoment(a), y = _dueMoment(b);
+int _compareMoments(DateTime? x, DateTime? y) {
   if (x == null && y == null) return 0;
   if (x == null) return 1;
   if (y == null) return -1;
@@ -450,14 +485,41 @@ List<TodoItem> openItems(List<TodoItem> items, TodoSort sort) {
     for (final i in items)
       if (!i.done) i,
   ];
-  if (sort == TodoSort.manual) return open;
-  final place = {for (final (n, i) in open.indexed) i: n};
-  final by = sort == TodoSort.due ? _byDue : _byName;
-  open.sort((a, b) {
-    final c = by(a, b);
-    return c != 0 ? c : place[a]!.compareTo(place[b]!);
+  if (open.length < 2 || sort == TodoSort.manual) return open;
+  if (sort == TodoSort.due) {
+    final keyed = [for (final (n, i) in open.indexed) (n, _dueMoment(i), i)];
+    keyed.sort((a, b) {
+      final c = _compareMoments(a.$2, b.$2);
+      return c != 0 ? c : a.$1.compareTo(b.$1);
+    });
+    return [for (final (_, _, i) in keyed) i];
+  }
+  final keyed = [
+    for (final (n, i) in open.indexed) (n, i.summary.toLowerCase(), i),
+  ];
+  keyed.sort((a, b) {
+    final c = a.$2.compareTo(b.$2);
+    return c != 0 ? c : a.$1.compareTo(b.$1);
   });
-  return open;
+  return [for (final (_, _, i) in keyed) i];
+}
+
+/// The earliest-due open item of [items] or the first open item when none
+/// has a due date. Null when no item is open.
+TodoItem? nextOpenItem(List<TodoItem> items) {
+  TodoItem? firstOpen;
+  TodoItem? bestDated;
+  DateTime? bestMoment;
+  for (final i in items) {
+    if (i.done) continue;
+    firstOpen ??= i;
+    final m = _dueMoment(i);
+    if (m != null && (bestMoment == null || m.isBefore(bestMoment))) {
+      bestMoment = m;
+      bestDated = i;
+    }
+  }
+  return bestDated ?? firstOpen;
 }
 
 List<TodoItem> doneItems(List<TodoItem> items) => [
@@ -468,6 +530,18 @@ List<TodoItem> doneItems(List<TodoItem> items) => [
 /// An item with the list it is on, for the views that draw several lists.
 typedef TodoEntry = ({String entity, TodoItem item});
 
+List<TodoEntry> _sortEntriesByDue(List<TodoEntry> entries) {
+  if (entries.length < 2) return entries;
+  final keyed = [
+    for (final (n, e) in entries.indexed) (n, _dueMoment(e.item), e),
+  ];
+  keyed.sort((a, b) {
+    final c = _compareMoments(a.$2, b.$2);
+    return c != 0 ? c : a.$1.compareTo(b.$1);
+  });
+  return [for (final (_, _, e) in keyed) e];
+}
+
 /// The open items due today or before, the overdue ones first, each group
 /// by when it is due and then by the order of [lists].
 ({List<TodoEntry> overdue, List<TodoEntry> today}) todayEntries(
@@ -477,7 +551,8 @@ typedef TodoEntry = ({String entity, TodoItem item});
 ) {
   final overdue = <TodoEntry>[], today = <TodoEntry>[];
   for (final entity in lists) {
-    for (final item in openItems(items[entity] ?? const [], TodoSort.due)) {
+    for (final item in items[entity] ?? const <TodoItem>[]) {
+      if (item.done || item.due == null) continue;
       switch (todoDue(item, now)) {
         case TodoDue.overdue:
           overdue.add((entity: entity, item: item));
@@ -487,8 +562,35 @@ typedef TodoEntry = ({String entity, TodoItem item});
       }
     }
   }
-  int byDue(TodoEntry a, TodoEntry b) => _byDue(a.item, b.item);
-  return (overdue: _stable(overdue, byDue), today: _stable(today, byDue));
+  return (overdue: _sortEntriesByDue(overdue), today: _sortEntriesByDue(today));
+}
+
+/// Counts for the Today and Upcoming smart lists without sorting or
+/// grouping entries.
+({int today, bool late, int upcoming}) smartTodoCounts(
+  List<String> lists,
+  Map<String, List<TodoItem>> items,
+  DateTime now, {
+  int days = 7,
+}) {
+  var today = 0, overdue = 0, upcoming = 0;
+  for (final entity in lists) {
+    for (final item in items[entity] ?? const <TodoItem>[]) {
+      if (item.done || item.due == null) continue;
+      final ahead = todoDaysBetween(now, item.due!);
+      if (ahead < 0) {
+        overdue++;
+        today++;
+      } else if (ahead == 0) {
+        today++;
+        final at = item.at;
+        if (at != null && at.isBefore(now)) overdue++;
+      } else if (ahead <= days) {
+        upcoming++;
+      }
+    }
+  }
+  return (today: today, late: overdue > 0, upcoming: upcoming);
 }
 
 /// The open items due after today and within [days] days, by day.
@@ -506,7 +608,7 @@ List<({DateTime day, List<TodoEntry> entries})> upcomingEntries(
       if (ahead >= 1 && ahead <= days) all.add((entity: entity, item: item));
     }
   }
-  final sorted = _stable(all, (a, b) => _byDue(a.item, b.item));
+  final sorted = _sortEntriesByDue(all);
   final out = <({DateTime day, List<TodoEntry> entries})>[];
   for (final e in sorted) {
     if (out.isEmpty || out.last.day != e.item.due) {
@@ -518,13 +620,25 @@ List<({DateTime day, List<TodoEntry> entries})> upcomingEntries(
   return out;
 }
 
-List<T> _stable<T>(List<T> list, int Function(T, T) by) {
-  final indexed = [for (final (n, v) in list.indexed) (n, v)];
-  indexed.sort((a, b) {
-    final c = by(a.$2, b.$2);
-    return c != 0 ? c : a.$1.compareTo(b.$1);
-  });
-  return [for (final (_, v) in indexed) v];
+/// How long until any open item in [items] changes its due state or until
+/// local midnight when date labels turn over.
+Duration nextTodoRollover(Iterable<TodoItem> items, DateTime now) {
+  var next = DateTime(
+    now.year,
+    now.month,
+    now.day + 1,
+  ).add(const Duration(milliseconds: 5));
+  for (final item in items) {
+    if (item.done || item.at == null) continue;
+    final turn = item.at!.add(const Duration(milliseconds: 5));
+    if (turn.isAfter(now) && turn.isBefore(next)) {
+      next = turn;
+    }
+  }
+  final wait = next.difference(now);
+  return wait < const Duration(milliseconds: 50)
+      ? const Duration(milliseconds: 50)
+      : wait;
 }
 
 /// How many of [items] are open and how many of those are overdue.

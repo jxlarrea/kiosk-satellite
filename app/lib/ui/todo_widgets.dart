@@ -9,6 +9,35 @@ import '../managers/settings/definitions.dart' as defs;
 import '../managers/todo/todo_model.dart';
 import 'calendar_overlay.dart' show CalendarLayout;
 import 'mdi_icon.dart';
+import 'resized_image.dart';
+
+final _dateFormatCache = <(String, String), DateFormat>{};
+final _twelveHourCache = <(String, bool), DateFormat>{};
+
+/// Cached [DateFormat] for [skeleton] in the current date locale.
+DateFormat todoDateFormat(String skeleton) {
+  final locale = Intl.getCurrentLocale();
+  final key = (locale, skeleton);
+  final cached = _dateFormatCache[key];
+  if (cached != null) return cached;
+  if (_dateFormatCache.length >= 32) _dateFormatCache.clear();
+  DateFormat built;
+  try {
+    built = DateFormat(skeleton);
+  } catch (_) {
+    built = DateFormat(skeleton, 'en_US');
+  }
+  return _dateFormatCache[key] = built;
+}
+
+DateFormat _cachedTwelveHour({bool short = false}) {
+  final locale = Intl.getCurrentLocale();
+  final key = (locale, short);
+  final cached = _twelveHourCache[key];
+  if (cached != null) return cached;
+  if (_twelveHourCache.length >= 16) _twelveHourCache.clear();
+  return _twelveHourCache[key] = twelveHourFormat(short: short);
+}
 
 /// The layout the To-do view takes: short on a panel under 600 tall like
 /// the Echo Show 5, narrow on a phone and on a tablet in portrait, where
@@ -35,8 +64,8 @@ Color todoColor(BuildContext context, String rgb, {bool? dark}) {
 /// A time as Android's clock reads it: 16:00, or 4:00 PM.
 String todoTime(BuildContext context, DateTime t) =>
     MediaQuery.alwaysUse24HourFormatOf(context)
-    ? DateFormat.Hm().format(t)
-    : twelveHourFormat().format(t);
+    ? todoDateFormat('Hm').format(t)
+    : _cachedTwelveHour().format(t);
 
 /// An item's due date in words: Today, Tomorrow, a weekday for the coming
 /// week, else the date, with the time for an item due at one. An overdue
@@ -56,11 +85,11 @@ String todoDueText(
     if (days == 0) return s.todoDueToday;
     if (days == 1) return s.todoDueTomorrow;
     if (days > 1 && days < 7) {
-      return (short ? DateFormat.E() : DateFormat.EEEE()).format(due);
+      return todoDateFormat(short ? 'E' : 'EEEE').format(due);
     }
-    if (days < 0 && days > -7) return DateFormat.E().format(due);
-    if (due.year != now.year) return DateFormat.yMMMd().format(due);
-    return (short ? DateFormat.MMMd() : DateFormat.MMMEd()).format(due);
+    if (days < 0 && days > -7) return todoDateFormat('E').format(due);
+    if (due.year != now.year) return todoDateFormat('yMMMd').format(due);
+    return todoDateFormat(short ? 'MMMd' : 'MMMEd').format(due);
   }
 
   switch (todoDue(item, now)) {
@@ -87,10 +116,10 @@ String todoDueBrief(BuildContext context, TodoItem item, DateTime now) {
   final at = item.at;
   final days = todoDaysBetween(now, due);
   if (days < 0) {
-    if (days > -7) return DateFormat.E().format(due);
+    if (days > -7) return todoDateFormat('E').format(due);
     return due.year != now.year
-        ? DateFormat.yMMMd().format(due)
-        : DateFormat.MMMd().format(due);
+        ? todoDateFormat('yMMMd').format(due)
+        : todoDateFormat('MMMd').format(due);
   }
   return at == null ? '' : todoTime(context, at);
 }
@@ -104,6 +133,8 @@ class TodoDisc extends StatelessWidget {
     required this.list,
     this.size = 36,
     this.dark,
+    this.alpha = 1,
+    this.pictureUrl,
   });
 
   final AppContainer container;
@@ -113,9 +144,19 @@ class TodoDisc extends StatelessWidget {
   /// Overrides the theme's brightness, for a card on a skin of its own.
   final bool? dark;
 
+  /// Scales the disc's ink and image opacity without a saveLayer when 1.
+  final double alpha;
+
+  /// Optional pre-read picture URL when the caller already listens to
+  /// [TodoManager.pictures].
+  final String? pictureUrl;
+
   @override
   Widget build(BuildContext context) {
-    final color = todoColor(context, list.color, dark: dark);
+    final baseColor = todoColor(context, list.color, dark: dark);
+    final color = alpha < 1
+        ? baseColor.withValues(alpha: baseColor.a * alpha)
+        : baseColor;
     final isDark = dark ?? Theme.of(context).brightness == Brightness.dark;
     if (list.person.isEmpty) {
       return Container(
@@ -124,7 +165,7 @@ class TodoDisc extends StatelessWidget {
         alignment: Alignment.center,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          color: color.withValues(alpha: .2),
+          color: baseColor.withValues(alpha: .2 * alpha),
         ),
         child: MdiIcon(
           name: list.icon.isEmpty ? todoDefaultIcon : list.icon,
@@ -134,41 +175,47 @@ class TodoDisc extends StatelessWidget {
         ),
       );
     }
+    final initialInk = isDark ? const Color(0xFF1A1B1E) : Colors.white;
     final initial = Text(
       list.initial,
       style: TextStyle(
         fontSize: size * .42,
         fontWeight: FontWeight.w600,
         height: 1,
-        color: isDark ? const Color(0xFF1A1B1E) : Colors.white,
+        color: alpha < 1 ? initialInk.withValues(alpha: alpha) : initialInk,
       ),
     );
+    final px = (size * MediaQuery.devicePixelRatioOf(context)).ceil();
+    Widget discFor(String? picture) => Container(
+      width: size,
+      height: size,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(shape: BoxShape.circle, color: color),
+      child: picture == null
+          ? initial
+          : ClipOval(
+              child: Image(
+                image: SizedImage.network(
+                  picture,
+                  headers: {
+                    'Authorization':
+                        'Bearer ${container.settings.get(defs.haToken)}',
+                  },
+                  width: px,
+                  height: px,
+                ),
+                width: size,
+                height: size,
+                fit: BoxFit.cover,
+                opacity: alpha < 1 ? AlwaysStoppedAnimation(alpha) : null,
+                errorBuilder: (_, _, _) => Center(child: initial),
+              ),
+            ),
+    );
+    if (pictureUrl != null) return discFor(pictureUrl);
     return ValueListenableBuilder<Map<String, String>>(
       valueListenable: container.todo.pictures,
-      builder: (context, pictures, _) {
-        final picture = pictures[list.person];
-        return Container(
-          width: size,
-          height: size,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(shape: BoxShape.circle, color: color),
-          child: picture == null
-              ? initial
-              : ClipOval(
-                  child: Image.network(
-                    picture,
-                    width: size,
-                    height: size,
-                    fit: BoxFit.cover,
-                    headers: {
-                      'Authorization':
-                          'Bearer ${container.settings.get(defs.haToken)}',
-                    },
-                    errorBuilder: (_, _, _) => Center(child: initial),
-                  ),
-                ),
-        );
-      },
+      builder: (context, pictures, _) => discFor(pictures[list.person]),
     );
   }
 }
