@@ -3821,6 +3821,7 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'nativeDashboardsShowState': (s) => s.nativeDashboardsShowState,
   'nativeDashboardsShowName': (s) => s.nativeDashboardsShowName,
   'nativeDashboardsGraphHeight': (s) => s.nativeDashboardsGraphHeight,
+  'nativeDashboardsGraphSoftBounds': (s) => s.nativeDashboardsGraphSoftBounds,
   'nativeDashboardsLineWidth': (s) => s.nativeDashboardsLineWidth,
   'nativeDashboardsDecimals': (s) => s.nativeDashboardsDecimals,
   'nativeDashboardsAuto': (s) => s.nativeDashboardsAuto,

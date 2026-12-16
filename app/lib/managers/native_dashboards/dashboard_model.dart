@@ -357,6 +357,28 @@ int? ownIconScalePercent(Object? raw) => raw is num && raw.isFinite
     ? raw.round().clamp(ownScaleLeast, ownIconScaleMost)
     : null;
 
+/// A Mini graph's `lower_bound` or `upper_bound` ([raw]), as
+/// mini-graph-card reads it: a number fixes that end of the value scale
+/// and `~` before one makes it soft, so a reading past it widens the
+/// scale. Null when it has none or it reads as neither.
+({double value, bool soft})? graphBound(Object? raw) {
+  if (raw is num) {
+    return raw.isFinite ? (value: raw.toDouble(), soft: false) : null;
+  }
+  if (raw is! String) return null;
+  final text = raw.trim();
+  final soft = text.startsWith('~');
+  final value = double.tryParse((soft ? text.substring(1) : text).trim());
+  return value != null && value.isFinite ? (value: value, soft: soft) : null;
+}
+
+/// A Mini graph bound as its config keeps it: a whole number or a
+/// number, or for a soft one `~` and the number.
+Object graphBoundValue(double value, {required bool soft}) {
+  final num n = value == value.roundToDouble() ? value.round() : value;
+  return soft ? '~$n' : n;
+}
+
 /// The least and the most seconds a Markdown or Template card's own
 /// `refresh_interval` can be. Home Assistant renders a template that
 /// reads the time once a minute by itself.

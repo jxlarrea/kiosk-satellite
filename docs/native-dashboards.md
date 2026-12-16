@@ -402,6 +402,8 @@ A **Mini graph** draws the history of one or more sensors over **Hours to show**
 
 A dashboard with mini-graph-card's `show: labels: true` shows the value labels.
 
+**Min** and **Max** fix the ends of the value scale. Left at **Auto**, the scale follows the readings, so a battery that sat at 15% all day fills the whole graph. With Min at 0 and Max at 100, 15% fills 15% of the graph. A reading past a fixed end is cut off at the edge. Turn on **Stretch to fit readings** to widen the scale for those readings instead, so Min and Max set the least range the graph shows. In the code editor these are mini-graph-card's `lower_bound` and `upper_bound`, and `~` before a number, such as `lower_bound: ~0`, makes only that end stretch.
+
 ### Maps
 
 **Map** under **Information** shows people, trackers and zones on a street map, as Home Assistant's map card does. Add the entities under **Entities**: any `person`, `device_tracker` or `zone` with a position. A zone draws as a circle with its icon in the middle. Tap a person or tracker for its more info.

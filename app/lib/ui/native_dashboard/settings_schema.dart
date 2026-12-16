@@ -2423,6 +2423,60 @@ List<SettingGroup> cardSettings(
       step: 10,
       apply: (v) => set('height', v == 150 ? null : v),
     ),
+    // mini-graph-card's lower_bound and upper_bound: empty follows the
+    // readings. A number typed with `~` makes that end soft.
+    for (final (key, title) in [
+      ('lower_bound', l.nativeDashboardsGraphMin),
+      ('upper_bound', l.nativeDashboardsGraphMax),
+    ])
+      SettingRow(
+        id: key,
+        kind: 'text',
+        title: title,
+        value: switch (graphBound(card[key])?.value) {
+          final double n when n == n.roundToDouble() => '${n.round()}',
+          final double n => '$n',
+          null => '',
+        },
+        placeholder: l.nativeDashboardsAuto,
+        merge: true,
+        apply: (v) {
+          final typed = graphBound('${v ?? ''}');
+          if (typed == null) return set(key, null);
+          // A bound keeps its softness while its number is retyped, and a
+          // new one takes the other's.
+          final other = graphBound(
+            card[key == 'lower_bound' ? 'upper_bound' : 'lower_bound'],
+          );
+          final soft =
+              typed.soft || (graphBound(card[key]) ?? other)?.soft == true;
+          return set(key, graphBoundValue(typed.value, soft: soft));
+        },
+      ),
+    if (graphBound(card['lower_bound']) != null ||
+        graphBound(card['upper_bound']) != null)
+      SettingRow(
+        id: 'soft_bounds',
+        kind: 'switch',
+        title: l.nativeDashboardsGraphSoftBounds,
+        value: [
+          for (final key in const ['lower_bound', 'upper_bound'])
+            ?graphBound(card[key]),
+        ].every((b) => b.soft),
+        apply: (v) {
+          var next = card;
+          for (final key in const ['lower_bound', 'upper_bound']) {
+            if (graphBound(card[key]) case final b?) {
+              next = withField(
+                next,
+                key,
+                graphBoundValue(b.value, soft: v == true),
+              );
+            }
+          }
+          return next;
+        },
+      ),
     SettingRow(
       id: 'line_width',
       kind: 'step',

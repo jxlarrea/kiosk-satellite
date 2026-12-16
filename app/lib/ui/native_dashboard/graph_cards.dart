@@ -765,6 +765,8 @@ class _MiniGraphCardState extends State<MiniGraphCard> {
                           ],
                         ),
                         gridColor: t.muted.withValues(alpha: .18),
+                        lowerBound: graphBound(_config['lower_bound']),
+                        upperBound: graphBound(_config['upper_bound']),
                       ),
                       child: const SizedBox.expand(),
                     ),
@@ -897,7 +899,15 @@ class GraphPainter extends CustomPainter {
     this.valueRow = 0,
     this.labelStyle,
     this.gridColor,
+    this.lowerBound,
+    this.upperBound,
   });
+
+  /// mini-graph-card's `lower_bound` and `upper_bound`: a fixed end of the
+  /// value scale, or a soft one that a reading past it widens. Null for
+  /// an end that follows the readings.
+  final ({double value, bool soft})? lowerBound;
+  final ({double value, bool soft})? upperBound;
 
   /// mini-graph-card's `show.labels`: values at even steps up the left
   /// edge over faint lines across, on a scale stretched to the steps.
@@ -933,7 +943,10 @@ class GraphPainter extends CustomPainter {
   /// A round step near [raw]: 1, 2 or 5 times a power of ten.
   static double niceStep(double raw) {
     if (raw <= 0 || !raw.isFinite) return 1;
-    final power = math.pow(10, (math.log(raw) / math.ln10).floor()).toDouble();
+    // A double power: an int one overflows past 1e18.
+    final power = math
+        .pow(10.0, (math.log(raw) / math.ln10).floor())
+        .toDouble();
     final f = raw / power;
     final n = f < 1.5
         ? 1
@@ -1027,7 +1040,27 @@ class GraphPainter extends CustomPainter {
     if (totalPoints < 2) return;
     // The time labels take a row under the lines.
     final size = Size(full.width, full.height - timeRow);
-    if (hi - lo < 1e-6) {
+    // The bounds, as mini-graph-card takes them: a fixed one is the end,
+    // a soft one the end unless a reading goes past it. Bounds that leave
+    // no room between them are left out.
+    final lower = lowerBound, upper = upperBound;
+    final least = switch (lower) {
+      null => lo,
+      (value: final v, soft: true) => math.min(v, lo),
+      (value: final v, soft: false) => v,
+    };
+    final most = switch (upper) {
+      null => hi,
+      (value: final v, soft: true) => math.max(v, hi),
+      (value: final v, soft: false) => v,
+    };
+    final bounded =
+        (lower != null || upper != null) &&
+        most - least >= 1e-6 &&
+        (most - least).isFinite;
+    if (bounded) {
+      (lo, hi) = (least, most);
+    } else if (hi - lo < 1e-6) {
       lo -= 1;
       hi += 1;
     }
@@ -1046,7 +1079,11 @@ class GraphPainter extends CustomPainter {
     final stroke = math.max(1.0, width * size.width / 500);
     final inner = math.max(1.0, size.height - valueRow * 2);
     final top = valueRow + stroke + 2;
-    final bottom = valueRow + inner * .12;
+    // A lower bound is the bottom itself, so 15 out of 100 stands at 15%
+    // of the height.
+    final bottom = bounded && lower != null
+        ? valueRow + stroke / 2
+        : valueRow + inner * .12;
     // Labeled values, on the scale the lines have without them: round
     // steps inside the readings' range, as many as have room, else the
     // highest and lowest readings at the top and bottom, as
@@ -1059,7 +1096,7 @@ class GraphPainter extends CustomPainter {
       // lowest stands over its line.
       final gap = text('0').height * 1.4;
       valueStep = niceStep((hi - lo) / 3);
-      while (valueStep / (hi - lo) * room < gap) {
+      while (valueStep.isFinite && valueStep / (hi - lo) * room < gap) {
         valueStep = niceStep(valueStep * 2);
       }
       for (
@@ -1173,6 +1210,10 @@ class GraphPainter extends CustomPainter {
       }
     }
 
+    // Readings past a fixed bound stay inside the graph.
+    canvas
+      ..save()
+      ..clipRect(Offset.zero & size);
     // Fills first, so every line draws over them.
     final maxPts = math.max(120, (size.width * .8).ceil());
     final paths = <(Color, Shader?, Path)>[];
@@ -1235,6 +1276,7 @@ class GraphPainter extends CustomPainter {
           ..strokeJoin = StrokeJoin.round,
       );
     }
+    canvas.restore();
     for (final (t, at) in labels) {
       t.paint(canvas, at);
       t.dispose();
@@ -1251,6 +1293,8 @@ class GraphPainter extends CustomPainter {
         valueRow != old.valueRow ||
         gridColor != old.gridColor ||
         labelStyle != old.labelStyle ||
+        lowerBound != old.lowerBound ||
+        upperBound != old.upperBound ||
         (valueLabel == null) != (old.valueLabel == null) ||
         (timeLabel == null) != (old.timeLabel == null) ||
         lines.length != old.lines.length) {

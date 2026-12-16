@@ -3221,6 +3221,17 @@
       "remoteAdmin": []
     }
   },
+  "nativeDashboardsGraphSoftBounds": "Stretch to fit readings",
+  "@nativeDashboardsGraphSoftBounds": {
+    "context": "Native Dashboards:Editor",
+    "description": "Mini graph setting, under its Min and Max: when on, a reading below Min or above Max widens the graph's value scale to show it. When off, Min and Max stay fixed.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
   "nativeDashboardsLineWidth": "Line width",
   "@nativeDashboardsLineWidth": {
     "context": "Native Dashboards:Editor",
@@ -7646,6 +7657,22 @@
   "@nativeDashboardsCodeBadTime": {
     "context": "Native Dashboards:Remote editor",
     "description": "Problem found in typed dashboard code: the after or before of a time condition is no time of day. {key} is the key.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    },
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
+  "nativeDashboardsCodeBadBound": "\"{key}\" must be a number such as 0 or ~0.",
+  "@nativeDashboardsCodeBadBound": {
+    "context": "Native Dashboards:Remote editor",
+    "description": "Problem found in typed dashboard code: a Mini graph's lower_bound or upper_bound is neither a number nor ~ and a number. {key} is the key. Keep 0 and ~0 as they are.",
     "x-locations": {
       "device": [],
       "remoteAdmin": [

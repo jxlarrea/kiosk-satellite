@@ -3771,6 +3771,7 @@ class UiStrings {
   String get nativeDashboardsShowState => _msg('nativeDashboardsShowState');
   String get nativeDashboardsShowName => _msg('nativeDashboardsShowName');
   String get nativeDashboardsGraphHeight => _msg('nativeDashboardsGraphHeight');
+  String get nativeDashboardsGraphSoftBounds => _msg('nativeDashboardsGraphSoftBounds');
   String get nativeDashboardsLineWidth => _msg('nativeDashboardsLineWidth');
   String get nativeDashboardsDecimals => _msg('nativeDashboardsDecimals');
   String get nativeDashboardsAuto => _msg('nativeDashboardsAuto');
@@ -4114,6 +4115,7 @@ class UiStrings {
   String nativeDashboardsCodeWrongDomain(String type, String domains) => _fmt('nativeDashboardsCodeWrongDomain', <String, String>{'type': type, 'domains': domains});
   String nativeDashboardsCodeBadService(String value) => _fmt('nativeDashboardsCodeBadService', <String, String>{'value': value});
   String nativeDashboardsCodeBadTime(String key) => _fmt('nativeDashboardsCodeBadTime', <String, String>{'key': key});
+  String nativeDashboardsCodeBadBound(String key) => _fmt('nativeDashboardsCodeBadBound', <String, String>{'key': key});
   String nativeDashboardsCodeUnknownColor(String value) => _fmt('nativeDashboardsCodeUnknownColor', <String, String>{'value': value});
   String nativeDashboardsCodeBadIcon(String value) => _fmt('nativeDashboardsCodeBadIcon', <String, String>{'value': value});
   String nativeDashboardsCodeBadMediaQuery(String key) => _fmt('nativeDashboardsCodeBadMediaQuery', <String, String>{'key': key});

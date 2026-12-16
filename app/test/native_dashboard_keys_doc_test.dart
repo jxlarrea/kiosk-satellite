@@ -81,6 +81,7 @@ String _value(Field f, String key) {
     'time' => 'time such as `08:30`',
     'service' => 'action such as `light.turn_on`',
     'path' => 'view path, `#popup` or link',
+    'bound' => '`~` and a number for a soft bound',
     _ => 'text',
   };
   final parts = <String>[];

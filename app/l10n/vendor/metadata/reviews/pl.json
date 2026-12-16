@@ -36500,5 +36500,17 @@
     "translation": "cd5492f9f8f13809c83cd8b8db0037cd5702ac204bce1fce8414b8d4d25c5442",
     "author": "Xavier Larrea",
     "ownerAuthored": true
+  },
+  "nativeDashboardsGraphSoftBounds": {
+    "source": "ce4c81d8c866b2dcebab48212d642309d2b962c79feef435602b4fbbdca55f98",
+    "translation": "7899984ecfb80b8060b25f8eda210a1b640c524f24bfd47781295d1044bee322",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "nativeDashboardsCodeBadBound": {
+    "source": "a757434ef963d4d03e59695620e5117140c6c10d808f8cad967161ad64845f66",
+    "translation": "8ab3014c79e8d357d37300cb58c3c8afa9707e677414cdb2d5a55c5b911c18b7",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
   }
 }

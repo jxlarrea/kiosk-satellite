@@ -304,6 +304,8 @@ final _samples = <String, Map<String, Object?>>{
     'align_state': 'center',
     'smoothing': true,
     'height': 120,
+    'lower_bound': 0,
+    'upper_bound': '~100',
     'show': {
       'name': true,
       'icon': true,

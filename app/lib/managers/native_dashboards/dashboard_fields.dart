@@ -660,6 +660,9 @@ final Map<String, Map<String, Field>> cardFields = {
     'align_state': const Field('s', values: ['left', 'center', 'right']),
     'smoothing': _flag,
     'height': const Field('n', min: 24, max: 400),
+    // The value scale's ends: a number, or `~` and one for a soft end.
+    'lower_bound': const Field('ns', format: 'bound'),
+    'upper_bound': const Field('ns', format: 'bound'),
     'show': const Field(
       'm',
       shape: {
@@ -1837,6 +1840,16 @@ class _Checker {
         }
       case 'path':
         _link(value, at, where);
+      case 'bound':
+        if (graphBound(value) == null) {
+          _add(
+            'badBound',
+            '"$key" must be a number such as 0 or ~0.',
+            at,
+            where,
+            args: {'key': key},
+          );
+        }
     }
   }
 
