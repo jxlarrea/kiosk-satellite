@@ -3681,6 +3681,34 @@ void main() {
       await tester.pump();
       expect(find.text('Spotify'), findsNothing);
       expect(find.text('Nothing playing'), findsOneWidget);
+      // Idle with no track, as a Sonos is a while after a station stops,
+      // it still takes play and its volume, and nothing else.
+      manager.entities.applyCompressed({
+        'a': {
+          'media_player.den': {
+            's': 'idle',
+            'a': {
+              'friendly_name': 'Den speaker',
+              'supported_features': 1 | 4 | 8 | 16 | 32 | 16384,
+              'volume_level': .5,
+              'is_volume_muted': true,
+            },
+          },
+        },
+      });
+      await tester.pump();
+      expect(find.text('Nothing playing'), findsOneWidget);
+      expect(find.bySemanticsLabel('Volume'), findsOneWidget);
+      expect(tester.getSemantics(find.bySemanticsLabel('Volume')).value, '50%');
+      socket.calls.clear();
+      await tester.tap(find.bySemanticsLabel('Next track'));
+      await tester.tap(find.bySemanticsLabel('Play'));
+      await tester.tap(find.bySemanticsLabel('Unmute'));
+      await tester.pump();
+      expect(socket.calls, [
+        'media_player.media_play media_player.den',
+        'media_player.volume_mute media_player.den {is_volume_muted: false}',
+      ]);
       // Idle with its track still there, as a Music Assistant player is a
       // while after a pause, it keeps the track and play starts it again.
       manager.entities.applyCompressed({
@@ -3693,17 +3721,26 @@ void main() {
       await tester.tap(find.bySemanticsLabel('Play'));
       await tester.pump();
       expect(socket.calls, ['media_player.media_play media_player.den']);
-      // Off, it says nothing plays.
+      // Off, it says nothing plays and takes no play.
       manager.entities.applyCompressed({
         'a': {
           'media_player.den': {
             's': 'off',
-            'a': {'friendly_name': 'Den speaker'},
+            'a': {
+              'friendly_name': 'Den speaker',
+              'supported_features': 1 | 4 | 16384,
+              'volume_level': .5,
+            },
           },
         },
       });
       await tester.pump();
       expect(find.text('Nothing playing'), findsOneWidget);
+      expect(find.bySemanticsLabel('Volume'), findsNothing);
+      socket.calls.clear();
+      await tester.tap(find.bySemanticsLabel('Play'));
+      await tester.pump();
+      expect(socket.calls, isEmpty);
       // None of these players can be turned on or off, so no power button.
       expect(find.bySemanticsLabel('Turn on'), findsNothing);
       expect(find.bySemanticsLabel('Turn off'), findsNothing);

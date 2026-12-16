@@ -58,7 +58,8 @@ double miniPlayerHeight(DashboardCard card, DashboardMetrics m) =>
 /// tap on the artwork or the title opens its more info and the Music
 /// Library button stays hidden, since the library plays on the kiosk's
 /// player. A player Home Assistant can turn on or off gets a power button
-/// in the card's top right corner (`show_power`), lit while it is on.
+/// in the card's top right corner (`show_power`), lit while it is on. A
+/// player that is on with no track keeps play and its volume.
 class MiniMediaPlayerCard extends StatefulWidget {
   const MiniMediaPlayerCard({
     super.key,
@@ -293,12 +294,26 @@ class _MiniMediaPlayerCardState extends State<MiniMediaPlayerCard> {
     final supported =
         (now?['supportedCommands'] as List?)?.map((e) => '$e').toSet() ??
         const <String>{};
-    // A Home Assistant media player names all it takes, so none is none.
-    bool has(String command) =>
-        now != null &&
-        ((supported.isEmpty && !ha) || supported.contains(command));
     final features =
         (entity?.attributes['supported_features'] as num?)?.toInt() ?? 0;
+    // A Home Assistant media player that is on with no track still takes
+    // play and its volume. A Sonos drops a station's track a while after
+    // it stops and goes idle with no title, and play starts the station
+    // again.
+    final resting =
+        ha &&
+        now == null &&
+        const {'idle', 'paused', 'on'}.contains(entity?.state);
+    // A Home Assistant media player names all it takes, so none is none.
+    bool has(String command) => now == null
+        ? resting &&
+              command == 'play' &&
+              features & HaRemotePlayer.featurePlay != 0
+        : (supported.isEmpty && !ha) || supported.contains(command);
+    final restingVolume =
+        resting && features & HaRemotePlayer.featureVolumeSet != 0
+        ? entity?.attributes['volume_level'] as num?
+        : null;
     Future<void> control(String command) => ha
         ? _call(switch (command) {
             'previous' => 'media_previous_track',
@@ -322,14 +337,24 @@ class _MiniMediaPlayerCardState extends State<MiniMediaPlayerCard> {
         (media?.libraryAvailable ?? false);
     final volume =
         config['show_volume'] != false &&
-        now != null &&
-        (ha
+        (now == null
+            ? restingVolume != null
+            : ha
             ? has('volume') && now['volume'] is num
             : media?.volumeAvailable ?? false);
-    final volumeLevel = ha
-        ? (now?['volume'] as num?)?.toInt()
-        : media?.volumeLevel;
-    final silenced = ha ? (now?['muted']) == true : media?.muted ?? false;
+    final volumeLevel = !ha
+        ? media?.volumeLevel
+        : now == null
+        ? restingVolume == null
+              ? null
+              : (restingVolume * 100).round()
+        : (now['volume'] as num?)?.toInt();
+    final silenced = !ha
+        ? media?.muted ?? false
+        : (now == null
+                  ? entity?.attributes['is_volume_muted']
+                  : now['muted']) ==
+              true;
     // A Home Assistant media player mutes only when it says it can.
     final mutes =
         volume && (!ha || features & HaRemotePlayer.featureVolumeMute != 0);
