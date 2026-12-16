@@ -2,7 +2,7 @@
 
 All notable changes to Kiosk Satellite are documented here. Full release notes for each version are available on the [releases page](https://github.com/jxlarrea/kiosk-satellite/releases).
 
-## Unreleased
+## v2026.12.23 - 2026-12-16
 
 ### Fixed
 - **Animated GIFs, WebPs and APNGs showing only the first frame in native dashboard Picture and Camera cards (#1958).** Turning off Android's transition animation scale on a kiosk tablet sets `MediaQueryData.disableAnimations`, which makes Flutter's `Image` widget stop multi-frame images after the first frame. For Camera cards and Picture cards pointing to a camera entity, adding `width` and `height` to `/api/camera_proxy/` also caused Home Assistant to convert the image into a single-frame JPEG while the 10-second refresh cut longer radar loops short. Native dashboard images now play multi-frame GIFs, animated WebPs and APNGs while on screen and still pause under `TickerMode` when offscreen. `SizedImage` skips CPU downscaling for multi-frame images without copying them over the platform channel and probes `/api/camera_proxy/` without dimensions so animated cameras keep all their frames while static cameras continue using server-scaled stills on later refreshes. Camera cards also refresh animated stills once per minute instead of every 10 seconds.
