@@ -305,7 +305,7 @@ A **To-do** card, under **Information** in **Add card**, shows the [to-do lists]
 | Compact | One list on one row, the size of a Tile card: what is next on it and its count. A card half a section wide shows the count alone. |
 | Count | One list's number of open items in large text, with how many are overdue and a ring that fills as items are completed. It starts half a section wide and two rows tall. |
 
-- **To-do list** picks the list for List, Chips, Compact and Count. **Lists** picks the ones Today and Lists keep to, all of them at first.
+- **To-do list**, under **General**, picks the list for List, Chips, Compact and Count. **Lists**, under **Appearance**, picks the ones Today and Lists keep to, all of them at first.
 - **Items to show** sets the most items listed, from 1 to 30. It starts at 5, and at 8 in Chips. The rest are counted in a line such as **+3 more**.
 - **Completed items** also lists up to five completed items under the open ones of a List card.
 - **Due dates** off leaves the due dates out of a List card.

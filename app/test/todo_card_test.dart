@@ -15,6 +15,7 @@ import 'package:kiosk_satellite/managers/native_dashboards/native_dashboard_mana
 import 'package:kiosk_satellite/managers/todo/todo_model.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/dashboard_cards.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/dashboard_theme.dart';
+import 'package:kiosk_satellite/ui/native_dashboard/settings_schema.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/todo_card.dart';
 import 'package:kiosk_satellite/ui/theme.dart';
 import 'package:kiosk_satellite/ui/toast.dart';
@@ -479,6 +480,40 @@ void main() {
 
   // Set KS_TODO_REVIEW_DIR to keep a picture of every layout in each
   // theme and on the Glass skin.
+  testWidgets('the editor has the list under General and the rest under '
+      'Appearance', (tester) async {
+    late BuildContext context;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (c) {
+            context = c;
+            return const SizedBox();
+          },
+        ),
+      ),
+    );
+    Map<String, List<String>> groups(Map<String, Object?> card) => {
+      for (final g in cardSettings(
+        context,
+        {'type': 'todo', ...card},
+        h24: false,
+        manager: manager,
+      ))
+        g.key: [for (final r in g.rows) r.id],
+    };
+    // One list is what the card is about, as an entity is for other cards.
+    final list = groups({'entity': 'todo.chores'});
+    expect(list['general'], ['entity', 'title']);
+    expect(list['appearance'], containsAll(['layout', 'items', 'show_due']));
+    expect(list['appearance'], isNot(contains('entity')));
+    expect(groups({'layout': 'count'})['general'], ['entity', 'title']);
+    // Today and Lists keep to a pick of lists, which stays with the layout.
+    final today = groups({'layout': 'today'});
+    expect(today['general'], ['title']);
+    expect(today['appearance'], containsAll(['layout', 'lists']));
+  });
+
   testWidgets('review pictures', skip: review == null, (tester) async {
     tester.view.physicalSize = const Size(1720, 660);
     tester.view.devicePixelRatio = 1;

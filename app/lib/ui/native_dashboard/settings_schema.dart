@@ -547,6 +547,21 @@ List<SettingGroup> cardSettings(
         apply: (v) => set('alignment', v == 'start' ? null : v),
       ),
     ],
+    // The list a To-do card shows, for the layouts that draw one: what the
+    // card is about, as the entity of any other card is.
+    if (type == 'todo' && todoCardOneList.contains(todoLayoutOf(card)))
+      if (manager?.todo?.lists case final lists? when lists.isNotEmpty)
+        SettingRow(
+          id: 'entity',
+          kind: 'select',
+          title: l.todoCardList,
+          value: todoEntityOf(card) ?? '',
+          options: [
+            if (todoEntityOf(card) == null) ('', l.todoNone),
+            for (final list in lists) (list.entity, list.name),
+          ],
+          apply: (v) => set('entity', v == '' ? null : v),
+        ),
     if (type == 'glance' ||
         type == 'clock' ||
         type == 'map' ||
@@ -1542,22 +1557,10 @@ List<SettingGroup> cardSettings(
         apply: (v) =>
             withField(set('layout', v == 'list' ? null : v), 'items', null),
       ),
-      // One list for the layouts that draw one, a pick of them for Today
-      // and Lists: all of them until some are taken out.
+      // The pick of lists Today and Lists keep to: all of them until some
+      // are taken out. The one list of the other layouts is under General.
       if (manager?.todo?.lists case final lists? when lists.isNotEmpty)
-        if (todoCardOneList.contains(todoLayoutOf(card)))
-          SettingRow(
-            id: 'entity',
-            kind: 'select',
-            title: l.todoCardList,
-            value: todoEntityOf(card) ?? '',
-            options: [
-              if (todoEntityOf(card) == null) ('', l.todoNone),
-              for (final list in lists) (list.entity, list.name),
-            ],
-            apply: (v) => set('entity', v == '' ? null : v),
-          )
-        else
+        if (!todoCardOneList.contains(todoLayoutOf(card)))
           SettingRow(
             id: 'lists',
             kind: 'chips',
@@ -1585,8 +1588,10 @@ List<SettingGroup> cardSettings(
           value: todoItemsOf(card),
           min: 1,
           max: 30,
-          apply: (v) =>
-              set('items', v == todoDefaultItems(todoLayoutOf(card)) ? null : v),
+          apply: (v) => set(
+            'items',
+            v == todoDefaultItems(todoLayoutOf(card)) ? null : v,
+          ),
         ),
       if (todoLayoutOf(card) == 'list') ...[
         toggle(
