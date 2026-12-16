@@ -370,6 +370,29 @@ void main() {
       expect(samplesIn(engine.isolateAudio), before + 1280);
     });
 
+    test('a pause with no detection tells the isolate, once', () async {
+      // An intercom call pauses detection with no wake word heard. With
+      // the stop word armed the audio keeps reaching the isolate, which
+      // must stop scoring the wake words on it (issue #1976).
+      engine.payload = WakeModelPayload(
+          models: engine.payload!.models, hasStopModel: true);
+      await start();
+      await engine.setStopWordActive(true);
+      await engine.pauseDetection();
+      await engine.pauseDetection();
+      await settle();
+      expect(engine.control.where((m) => m['type'] == WakeMsg.pause),
+          hasLength(1));
+
+      final before = samplesIn(engine.isolateAudio);
+      await feed(1280);
+      expect(samplesIn(engine.isolateAudio), before + 1280);
+
+      await engine.resumeDetection();
+      await settle();
+      expect(engine.control.last['type'], WakeMsg.resume);
+    });
+
     test('the audio stream opens with pre-roll trimmed to the wake end',
         () async {
       await start();

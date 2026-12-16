@@ -14493,6 +14493,30 @@ const intercomHangupKeyRinging = SettingDef<String>(
   perDevice: true,
 );
 
+/// A word that ends the call (issue #1976): the stop word, the wake word
+/// or either. Off by default, since the call pauses detection for a
+/// reason: the talk of a call sets both words off. Each room decides for
+/// itself, so it starts out of a fleet profile ([fleetDefaultExcluded]).
+const intercomHangupVoice = SettingDef<String>(
+  key: 'intercom.hangup_voice',
+  type: SettingType.select,
+  defaultValue: 'off',
+  title: 'Hang up call by saying',
+  description:
+      'The stop word and the wake word will most likely trigger during a '
+      'regular conversation and end the call. Only enable if truly needed.',
+  category: 'Intercom',
+  section: 'Talk',
+  options: ['off', 'stop_word', 'wake_word', 'both'],
+  optionLabels: {
+    'off': 'Disabled',
+    'stop_word': 'Stop word',
+    'wake_word': 'Wake word',
+    'both': 'Stop word or wake word',
+  },
+  dependsOn: 'intercom.enabled',
+);
+
 /// Buttons this kiosk puts on the screen of the kiosk it calls (issue
 /// #1504), such as Open gate on a kiosk by the gate. A JSON list of
 /// `{label, icon, action}`, the action a gesture action object. A tap on
@@ -15410,6 +15434,8 @@ const fleetDefaultExcluded = {
   'intercom.ring_volume',
   // The answer mode carries Do not disturb, which each room sets for itself.
   'intercom.answer_mode',
+  // A word that ends the call is for the room that needs it.
+  'intercom.hangup_voice',
   // Voice Satellite's mute is the room's, and every room plays its sounds
   // on its own speaker.
   'voice.mute',
@@ -15997,6 +16023,62 @@ const fleetFormerDefaultExcluded = <Set<String>>[
     'screensaver.clock_background',
     'notifications.chime_file',
     'launcher.apps',
+    'motion.sensitivity',
+    'motion.fps',
+    'face.sensitivity',
+    'camera.snapshot_resolution',
+    'motion.use_entity',
+    'motion.entity',
+    'browser.cutout_mode',
+    'screen.orientation',
+    'intercom.volume',
+    'intercom.ring_volume',
+    'intercom.answer_mode',
+    'voice.mute',
+    'voice.tts_output',
+    'voice.tts_output_volume',
+    'dashboards.ui_scale',
+    'dashboards.text_scale',
+    'browser.render_scale',
+  },
+  // Before the word that hangs up an intercom call joined (issue #1976).
+  {
+    'browser.zoom',
+    'screensaver.website_zoom',
+    'screensaver.clock_scale',
+    'screensaver.widget_scale',
+    'screensaver.immich_metadata_scale',
+    'screensaver.glance_scale',
+    'face.preview_scale',
+    'sendspin.player_size',
+    'screen.default_brightness',
+    'screen.adaptive_min_brightness',
+    'screen.adaptive_max_brightness',
+    'screen.adaptive_dark_lux',
+    'screen.adaptive_bright_lux',
+    'screen.adaptive_use_entity',
+    'screen.adaptive_light_entity',
+    'screensaver.brightness_level',
+    'screensaver.dim_level',
+    'audio.media_volume',
+    'audio.assistant_volume',
+    'notifications.volume',
+    'ha.tap_sound_volume',
+    'voice_chimes.wake_volume',
+    'voice_chimes.done_volume',
+    'voice_chimes.error_volume',
+    'voice_chimes.alert_volume',
+    'voice_chimes.announce_volume',
+    'audio.adaptive_volume_assistant',
+    'audio.adaptive_volume_media',
+    'audio.adaptive_volume_intercom',
+    'audio.adaptive_volume_curve',
+    'screensaver.gallery_items',
+    'screensaver.local_folder',
+    'screensaver.clock_background',
+    'notifications.chime_file',
+    'launcher.apps',
+    'launcher.display',
     'motion.sensitivity',
     'motion.fps',
     'face.sensitivity',
@@ -18240,6 +18322,7 @@ const List<SettingDef<Object>> allSettings = [
   intercomMaxCallMinutes,
   intercomHangupKey,
   intercomHangupKeyRinging,
+  intercomHangupVoice,
   intercomCallButtons,
   intercomVideo,
   intercomVideoQuality,

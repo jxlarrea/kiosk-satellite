@@ -42,5 +42,10 @@
   "intercomOptionVideoHigh": "Alta",
   "intercomVideoSection": "Video",
   "settingIntercomAutoAnswerCameraTitle": "Rispondi con la fotocamera attiva",
-  "settingIntercomAutoAnswerCameraDescription": "Le videochiamate con risposta automatica si aprono con la fotocamera attiva."
+  "settingIntercomAutoAnswerCameraDescription": "Le videochiamate con risposta automatica si aprono con la fotocamera attiva.",
+  "settingIntercomHangupVoiceTitle": "Termina la chiamata dicendo",
+  "settingIntercomHangupVoiceDescription": "La parola di arresto e la parola di attivazione si attiveranno molto probabilmente durante una normale conversazione e termineranno la chiamata. Abilita solo se davvero necessario.",
+  "intercomOptionHangupVoiceStopWord": "Parola di arresto",
+  "intercomOptionHangupVoiceWakeWord": "Parola di attivazione",
+  "intercomOptionHangupVoiceBoth": "Parola di arresto o di attivazione"
 }

@@ -42,5 +42,10 @@
   "intercomOptionVideoHigh": "Висока",
   "intercomVideoSection": "Відео",
   "settingIntercomAutoAnswerCameraTitle": "Відповідати з увімкненою камерою",
-  "settingIntercomAutoAnswerCameraDescription": "Відеовиклики з автоматичною відповіддю відкриваються з увімкненою камерою."
+  "settingIntercomAutoAnswerCameraDescription": "Відеовиклики з автоматичною відповіддю відкриваються з увімкненою камерою.",
+  "settingIntercomHangupVoiceTitle": "Завершувати виклик голосом",
+  "settingIntercomHangupVoiceDescription": "Стоп-слово та слово активації, найімовірніше, спрацюють під час звичайної розмови й завершать виклик. Вмикайте, лише якщо це справді потрібно.",
+  "intercomOptionHangupVoiceStopWord": "Стоп-слово",
+  "intercomOptionHangupVoiceWakeWord": "Слово активації",
+  "intercomOptionHangupVoiceBoth": "Стоп-слово або слово активації"
 }

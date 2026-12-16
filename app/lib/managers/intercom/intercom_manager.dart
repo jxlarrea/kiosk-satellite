@@ -705,6 +705,8 @@ class IntercomManager extends Manager {
         } else if (e.key == defs.intercomHangupKey.key ||
             e.key == defs.intercomHangupKeyRinging.key) {
           _syncHangupKey();
+        } else if (e.key == defs.intercomHangupVoice.key) {
+          _syncVoiceHangup();
         } else if (e.key == defs.intercomVolume.key) {
           unawaited(audio.setVolume(_playbackGain()));
         } else if (e.key == defs.intercomTalkMode.key) {
@@ -3457,6 +3459,9 @@ class IntercomManager extends Manager {
         );
       }
     }
+    // After the hold: the wake word reads both to tell a call that keeps
+    // it listening from one that pauses it.
+    _syncVoiceHangup();
     _syncScreenShown();
     if (notify) _changed();
   }
@@ -3470,6 +3475,27 @@ class IntercomManager extends Manager {
     'broadcasting',
     'listening',
   };
+
+  /// Which words the wake word manager was last told end the call.
+  (bool, bool) _voiceHangup = (false, false);
+
+  /// Hang up call by saying: the words listen in the states the hang up
+  /// button ends, and not under an announcement from Home Assistant, a
+  /// clip of speech that would set them off by itself.
+  void _syncVoiceHangup() {
+    final pick = _hangupStates.contains(_state) && !_fromHomeAssistant(_call)
+        ? _settings.get(defs.intercomHangupVoice)
+        : 'off';
+    final words = (
+      pick == 'wake_word' || pick == 'both',
+      pick == 'stop_word' || pick == 'both',
+    );
+    if (words == _voiceHangup) return;
+    _voiceHangup = words;
+    bus.publish(
+      IntercomVoiceHangupChanged(wakeWord: words.$1, stopWord: words.$2),
+    );
+  }
 
   void _syncHangupKey() {
     final armed =

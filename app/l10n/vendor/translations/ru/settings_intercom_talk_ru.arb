@@ -42,5 +42,10 @@
   "intercomOptionVideoHigh": "Высокое",
   "intercomVideoSection": "Видео",
   "settingIntercomAutoAnswerCameraTitle": "Отвечать с включенной камерой",
-  "settingIntercomAutoAnswerCameraDescription": "Видеозвонки с автоответом открываются с включенной камерой."
+  "settingIntercomAutoAnswerCameraDescription": "Видеозвонки с автоответом открываются с включенной камерой.",
+  "settingIntercomHangupVoiceTitle": "Завершать звонок голосом",
+  "settingIntercomHangupVoiceDescription": "Стоп-слово и слово пробуждения, скорее всего, сработают во время обычного разговора и завершат звонок. Включайте, только если это действительно необходимо.",
+  "intercomOptionHangupVoiceStopWord": "Стоп-слово",
+  "intercomOptionHangupVoiceWakeWord": "Слово пробуждения",
+  "intercomOptionHangupVoiceBoth": "Стоп-слово или слово пробуждения"
 }

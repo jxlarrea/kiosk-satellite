@@ -971,7 +971,7 @@ void main() {
             'categories': [],
             'credentials': ['ha.token', 'bogus'],
           })!.describe(),
-          'Categories: 0 of 24. Credentials: 1 of 10. Excluded: 53.',
+          'Categories: 0 of 24. Credentials: 1 of 10. Excluded: 54.',
         );
         expect(
           withCreds['browser.start_url'],
@@ -2453,9 +2453,15 @@ void main() {
     // volumes too (issue #998).
     // The native dashboards' sizing joined after it, the render scale
     // after that (issue #1846), then the announcement volume (issue
-    // #1882) and the App Launcher's display last (issue #1942).
-    final all = defs.fleetFormerDefaultExcluded;
-    expect(all.last, defs.fleetDefaultExcluded.difference({'launcher.display'}));
+    // #1882), the App Launcher's display (issue #1942) and the word that
+    // hangs up an intercom call last (issue #1976).
+    final every = defs.fleetFormerDefaultExcluded;
+    expect(
+      every.last,
+      defs.fleetDefaultExcluded.difference({'intercom.hangup_voice'}),
+    );
+    final all = every.sublist(0, every.length - 1);
+    expect(all.last, every.last.difference({'launcher.display'}));
     final formers = all.sublist(0, all.length - 1);
     expect(formers.last, all.last.difference({'voice.tts_output_volume'}));
     expect(

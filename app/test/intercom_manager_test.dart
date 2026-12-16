@@ -1322,6 +1322,103 @@ void main() {
       expect(armed, [164]);
     });
 
+    group('Hang up call by saying', () {
+      // Issue #1976: the words that end the call going on reach the wake
+      // word manager as (wake word, stop word).
+      late List<(bool, bool)> words;
+
+      Future<void> ring() async {
+        words = [];
+        bus.on<IntercomVoiceHangupChanged>().listen(
+          (e) => words.add((e.wakeWord, e.stopWord)),
+        );
+        answers['POST /api/intercom/call/c1'] = (_) => {'ok': true};
+        await commands.execute('intercomIncoming', {
+          'call': 'c1',
+          'kind': 'call',
+          'from': {'id': 'kitchen', 'name': 'Kitchen', 'port': 2324},
+          'address': '192.168.1.70',
+          'token': tokenFor('c1'),
+        });
+        await pumpEventQueue();
+      }
+
+      test('Disabled, the default, names no word', () async {
+        await build();
+        expect(settings.get(defs.intercomHangupVoice), 'off');
+        await ring();
+        await commands.execute('intercomAnswer', const {});
+        await pumpEventQueue();
+        expect(intercom.state, 'in_call');
+        bus.publish(const IntercomHangupRequested());
+        await settle(20);
+        expect(intercom.state, 'ended');
+        expect(words, isEmpty);
+      });
+
+      for (final (pick, live) in [
+        ('stop_word', (false, true)),
+        ('wake_word', (true, false)),
+        ('both', (true, true)),
+      ]) {
+        test('$pick listens from the answer to the end of the call', () async {
+          await build(prefs: {'ks.intercom.hangup_voice': pick});
+          await ring();
+          // A ringing call is answered or declined, not hung up.
+          expect(intercom.state, 'ringing');
+          expect(words, isEmpty);
+          await commands.execute('intercomAnswer', const {});
+          await pumpEventQueue();
+          expect(words, [live]);
+          // What the wake word manager publishes for either word.
+          bus.publish(const IntercomHangupRequested());
+          await settle(20);
+          expect(intercom.state, 'ended');
+          expect(words, [live, (false, false)]);
+        });
+      }
+
+      test('a word picked or dropped during a call applies at once', () async {
+        await build();
+        await ring();
+        await commands.execute('intercomAnswer', const {});
+        await pumpEventQueue();
+        await settings.set(defs.intercomHangupVoice, 'wake_word');
+        await pumpEventQueue();
+        expect(words, [(true, false)]);
+        await settings.set(defs.intercomHangupVoice, 'both');
+        await pumpEventQueue();
+        expect(words.last, (true, true));
+        await settings.set(defs.intercomHangupVoice, 'off');
+        await pumpEventQueue();
+        expect(words.last, (false, false));
+      });
+
+      test('an announcement from Home Assistant names no word', () async {
+        await build(
+          prefs: {
+            'ks.ha.url': 'http://ha.local:8123',
+            'ks.ha.token': 'tkn',
+            'ks.announcements.chime': false,
+            'ks.intercom.hangup_voice': 'both',
+          },
+        );
+        words = [];
+        bus.on<IntercomVoiceHangupChanged>().listen(
+          (e) => words.add((e.wakeWord, e.stopWord)),
+        );
+        answers['GET /a.mp3'] = (_) => http.Response.bytes([9], 200);
+        final r = await commands.execute('announce', {
+          'url': 'http://sounds.local/a.mp3',
+        });
+        expect(r.ok, isTrue, reason: r.error);
+        expect(intercom.state, 'listening');
+        await settle(1500);
+        expect(intercom.state, isNot('listening'));
+        expect(words, isEmpty);
+      });
+    });
+
     test('the ESPHome actions answer and decline a ringing call', () async {
       await build();
       answers['POST /api/intercom/call/c1'] = (_) => {'ok': true};

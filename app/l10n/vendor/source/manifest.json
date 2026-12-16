@@ -1,7 +1,7 @@
 {
   "schema": 2,
   "repository": "https://github.com/jxlarrea/kiosk-satellite",
-  "revision": "d9e40a2da7b36e506fa3ff508c9b4b8c5e9bfc49",
+  "revision": "cddd6f226a6c2c95be6f4c4a9f1bc07417de0ab6",
   "workingTree": true,
   "files": {
     "about_identity_en.arb": "dd006567f69f846e2e3b73f09ad13784f0022d282ea3101fa9be7fc95175ec2d",
@@ -126,7 +126,7 @@
     "settings_intercom_answer_en.arb": "59118996cc16690318a3b0a59c3c6455808f7b405606c1ece8491b6b049a8c7d",
     "settings_intercom_general_en.arb": "3a1d3535b855b5658be40b64a8e04c759bb6a1690a28d3283befaeda2c829d29",
     "settings_intercom_kiosks_en.arb": "135b6b4da593ab57a523e70d84494c604d036d6da47d869407d3c03a20ba072e",
-    "settings_intercom_talk_en.arb": "8217c2816880d610609554ef8be56e8bbd4d34b3be65fb1ea5397c70d21ff582",
+    "settings_intercom_talk_en.arb": "b42c62a7b588ed83ed78efec2c8a05f0517496d20e33831bcb6303f6385feb6a",
     "settings_kiosk_allowed_actions_en.arb": "c4318b257628ff46bce57f446f0d06e19cf1bec30fec8df65c3f9b3205bca5cb",
     "settings_kiosk_general_en.arb": "169984036601e7c5576a962c65b030f6e57e93cffb67032a9c2b9f040488d5bc",
     "settings_kiosk_permissions_en.arb": "686c9c49e03d50ec06070dbbf9717bccf2916fc68464d2ac12c4de3cd7f2e337",

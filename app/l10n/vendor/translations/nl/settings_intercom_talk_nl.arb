@@ -42,5 +42,10 @@
   "intercomOptionVideoHigh": "Hoog",
   "intercomVideoSection": "Video",
   "settingIntercomAutoAnswerCameraTitle": "Opnemen met camera aan",
-  "settingIntercomAutoAnswerCameraDescription": "Automatisch opgenomen video-oproepen starten met de camera aan."
+  "settingIntercomAutoAnswerCameraDescription": "Automatisch opgenomen video-oproepen starten met de camera aan.",
+  "settingIntercomHangupVoiceTitle": "Gesprek beëindigen door te zeggen",
+  "settingIntercomHangupVoiceDescription": "Bij gewoon praten worden het stopwoord en het wekwoord zeer waarschijnlijk herkend, waarna het gesprek wordt beëindigd. Schakel dit alleen in als het echt nodig is.",
+  "intercomOptionHangupVoiceStopWord": "Stopwoord",
+  "intercomOptionHangupVoiceWakeWord": "Wekwoord",
+  "intercomOptionHangupVoiceBoth": "Stopwoord of wekwoord"
 }

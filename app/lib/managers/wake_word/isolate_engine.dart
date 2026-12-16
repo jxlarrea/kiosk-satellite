@@ -484,6 +484,10 @@ abstract class IsolateWakeEngine extends WakeWordEngine {
   Future<void> pauseDetection() async {
     if (_detectionPaused) return;
     _detectionPaused = true;
+    // An armed stop word keeps the audio going to the isolate, which
+    // would score the wake words on it too: a call or a turn that paused
+    // them pays for the stop word alone.
+    _isolatePort?.send({'type': WakeMsg.pause});
     log.info(tag, 'detection paused (mic stays open)');
   }
 

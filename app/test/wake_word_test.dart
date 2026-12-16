@@ -94,6 +94,51 @@ class _StopEngine extends _FakeEngine {
   Future<void> setStopWordActive(bool active) async => armed = active;
 }
 
+/// A stop word engine that keeps what an intercom call does to it: whether
+/// detection is paused and the callbacks a detection comes back through.
+class _CallEngine extends _StopEngine {
+  bool paused = false;
+  DetectionCallback? onDetection;
+  StopDetectionCallback? onStop;
+
+  @override
+  Future<void> start({
+    required WakeWordConfig config,
+    required DetectionCallback onDetection,
+    StopDetectionCallback? onStopDetection,
+    EngineFailureCallback? onFailure,
+  }) async {
+    await super.start(
+      config: config,
+      onDetection: onDetection,
+      onStopDetection: onStopDetection,
+      onFailure: onFailure,
+    );
+    paused = false;
+    this.onDetection = onDetection;
+    onStop = onStopDetection;
+  }
+
+  @override
+  Future<void> pauseDetection() async => paused = true;
+
+  @override
+  Future<void> resumeDetection() async => paused = false;
+
+  /// A wake word heard, the way the real engines report one: detection
+  /// paused first.
+  Future<void> hear() async {
+    paused = true;
+    await onDetection!(
+      const WakeWordModelRef(
+        id: 'okay_nabu',
+        wakeWord: 'Okay Nabu',
+        manifestUrl: '',
+      ),
+    );
+  }
+}
+
 /// An engine whose start takes a while, as a real one loading models does,
 /// counting how many starts overlap.
 class _SlowEngine extends _FakeEngine {
@@ -477,6 +522,155 @@ void main() {
       expect(engine.armed, isTrue);
       await commands.execute('setWakeWordConfig', config('okay_nabu'));
       expect(engine.armed, isFalse);
+    });
+  });
+
+  group('Hang up call by saying', () {
+    // Issue #1976: an intercom call pauses detection, so nothing said
+    // could end it. The intercom names the words that end the call going
+    // on (IntercomVoiceHangupChanged) and the wake word manager listens
+    // for them, without a voice turn.
+    late _CallEngine engine;
+    late List<AppEvent> events;
+
+    Future<void> settle() async {
+      for (var i = 0; i < 10; i++) {
+        await Future<void>.delayed(Duration.zero);
+      }
+    }
+
+    void call(bool active) => bus.publish(
+      VoiceInteractionChanged(
+        active: active,
+        reason: 'intercom',
+        source: InteractionSource.command,
+      ),
+    );
+
+    setUp(() async {
+      await wakeWord.dispose();
+      await bus.dispose();
+      bus = EventBus();
+      commands = CommandRegistry(log);
+      settings = SettingsManager(bus, commands, log);
+      await settings.init();
+      engine = _CallEngine();
+      wakeWord = WakeWordManager(
+        bus,
+        commands,
+        log,
+        settings,
+        engines: {WakeWordEngineType.microWakeWord: engine},
+      );
+      await wakeWord.init();
+      await commands.execute('setWakeWordConfig', vsConfig);
+      await settle();
+      events = [];
+      bus.on<IntercomHangupRequested>().listen(events.add);
+      bus.on<WakeWordDetected>().listen(events.add);
+      bus.on<StopWordDetected>().listen(events.add);
+    });
+
+    test(
+      'a call with no word picked pauses detection and arms nothing',
+      () async {
+        call(true);
+        await settle();
+        expect(engine.paused, isTrue);
+        expect(engine.armed, isFalse);
+        call(false);
+        await settle();
+        expect(engine.paused, isFalse);
+      },
+    );
+
+    test(
+      'the wake word keeps listening, ends the call and starts no turn',
+      () async {
+        call(true);
+        bus.publish(
+          const IntercomVoiceHangupChanged(wakeWord: true, stopWord: false),
+        );
+        await settle();
+        expect(engine.paused, isFalse);
+        expect(engine.armed, isFalse);
+
+        await engine.hear();
+        await settle();
+        expect(events.whereType<IntercomHangupRequested>(), hasLength(1));
+        expect(events.whereType<WakeWordDetected>(), isEmpty);
+        // No turn took the microphone: detection is back for a call that
+        // did not end, and for the room once it has.
+        expect(engine.paused, isFalse);
+
+        bus.publish(
+          const IntercomVoiceHangupChanged(wakeWord: false, stopWord: false),
+        );
+        await settle();
+        expect(engine.paused, isTrue, reason: 'the call still holds it');
+        call(false);
+        await settle();
+        expect(engine.paused, isFalse);
+        await engine.hear();
+        await settle();
+        expect(events.whereType<WakeWordDetected>(), hasLength(1));
+        expect(events.whereType<IntercomHangupRequested>(), hasLength(1));
+      },
+    );
+
+    test('the stop word listens for the call alone and ends it', () async {
+      call(true);
+      bus.publish(
+        const IntercomVoiceHangupChanged(wakeWord: false, stopWord: true),
+      );
+      await settle();
+      expect(engine.paused, isTrue, reason: 'the wake word stays out of it');
+      expect(engine.armed, isTrue);
+
+      await engine.onStop!();
+      await settle();
+      expect(events.whereType<StopWordDetected>(), hasLength(1));
+      expect(events.whereType<IntercomHangupRequested>(), hasLength(1));
+
+      bus.publish(
+        const IntercomVoiceHangupChanged(wakeWord: false, stopWord: false),
+      );
+      await settle();
+      expect(engine.armed, isFalse);
+    });
+
+    test('a ringing timer takes the stop word before the call', () async {
+      call(true);
+      bus.publish(
+        const IntercomVoiceHangupChanged(wakeWord: false, stopWord: true),
+      );
+      await wakeWord.setStopWordArmed(true, holder: 'timer');
+      await settle();
+      // The timer lets go of the stop word the moment it hears it, as the
+      // voice manager does when it dismisses one.
+      final dismiss = bus.on<StopWordDetected>().listen(
+        (_) => wakeWord.setStopWordArmed(false, holder: 'timer'),
+      );
+
+      await engine.onStop!();
+      await settle();
+      expect(events.whereType<StopWordDetected>(), hasLength(1));
+      expect(events.whereType<IntercomHangupRequested>(), isEmpty);
+
+      // The timer is dismissed: the next one is the call's.
+      await dismiss.cancel();
+      expect(engine.armed, isTrue);
+      await engine.onStop!();
+      await settle();
+      expect(events.whereType<IntercomHangupRequested>(), hasLength(1));
+    });
+
+    test('a stop word outside a call ends no call', () async {
+      await wakeWord.setStopWordArmed(true);
+      await engine.onStop!();
+      await settle();
+      expect(events.whereType<StopWordDetected>(), hasLength(1));
+      expect(events.whereType<IntercomHangupRequested>(), isEmpty);
     });
   });
 

@@ -926,6 +926,19 @@ class WakeWordManager extends Manager
       log.info(name, e.active ? 'paused for $what' : 'resumed after $what');
       _sync();
     });
+    bus.on<IntercomVoiceHangupChanged>().listen((e) {
+      if (e.wakeWord != _intercomWakeHangup) {
+        _intercomWakeHangup = e.wakeWord;
+        log.info(
+          name,
+          e.wakeWord
+              ? 'listening for the wake word to end the intercom call'
+              : 'the wake word no longer ends an intercom call',
+        );
+        _sync();
+      }
+      unawaited(setStopWordArmed(e.stopWord, holder: _intercomHolder));
+    });
     bus.on<BatterySaverChanged>().listen((_) => _sync());
     bus.on<SettingChanged>().listen((e) {
       if ((e.key == defs.wakeWordBackground.key ||
@@ -1542,6 +1555,14 @@ class WakeWordManager extends Manager
   /// Whether an intercom call holds detection (see _sync).
   bool _intercomHold = false;
 
+  /// Whether the wake word ends the intercom call going on (Hang up call
+  /// by saying): the call then leaves detection running, and a detection
+  /// hangs up and starts no turn.
+  bool _intercomWakeHangup = false;
+
+  /// The stop word's holder for an intercom call that it ends.
+  static const _intercomHolder = 'intercom';
+
   /// Run [config]: what Voice Satellite pushes from the page, or what the
   /// native satellite builds from its own settings ([source] says which, for
   /// the log). A genuinely new config (a different wake word, the stop word
@@ -1791,8 +1812,9 @@ class WakeWordManager extends Manager
     }
     if (_engine.running) {
       // An intercom call holds detection too: the far voice and the near
-      // one both stay out of the assistant, and the page never asked.
-      if (_active && !_intercomHold) {
+      // one both stay out of the assistant, and the page never asked. A
+      // call the wake word ends keeps it listening.
+      if (_active && (!_intercomHold || _intercomWakeHangup)) {
         await _engine.resumeDetection();
       } else {
         await _engine.pauseDetection();
@@ -1813,7 +1835,18 @@ class WakeWordManager extends Manager
   Future<void> _onStopDetection() async {
     log.info(name, 'stop word detected');
     _recordStopActivation();
+    // Armed for the intercom call alone, it ends the call. A ringing
+    // timer or alarm or an answer that wanted it too takes it first. Read
+    // before the event goes out: whoever acts on it lets go of the stop
+    // word on the spot.
+    final endsCall =
+        _stopWordHolders.length == 1 &&
+        _stopWordHolders.contains(_intercomHolder);
     bus.publish(const StopWordDetected());
+    if (endsCall) {
+      log.info(name, 'the stop word ends the intercom call');
+      bus.publish(const IntercomHangupRequested());
+    }
   }
 
   /// Bring the app to the front when the wake word arrived while we were
@@ -1853,6 +1886,16 @@ class WakeWordManager extends Manager
     WakeWordModelRef model, {
     bool simulated = false,
   }) async {
+    if (_intercomWakeHangup) {
+      // Heard during an intercom call that it ends: no turn, no chime and
+      // no arbitration, the call just closes. The engine paused itself on
+      // the way here, so the sync puts detection back.
+      log.info(name, 'detected "${model.id}", ending the intercom call');
+      _recordActivation(model, simulated: simulated);
+      bus.publish(const IntercomHangupRequested());
+      unawaited(_sync());
+      return;
+    }
     // The engine has already paused detection and kept the mic — it is the
     // audio source for the turn the page is about to run.
     _active = false;

@@ -33,6 +33,11 @@ class WakeMsg {
   // main -> isolate (control; audio arrives as a bare Uint8List)
   static const init = 'init';
   static const stop = 'stop';
+
+  /// Wake word scoring stops until [resume], as it does after a detection:
+  /// main paused detection without one (an intercom call), and audio only
+  /// keeps coming for an armed stop word.
+  static const pause = 'pause';
   static const resume = 'resume';
   static const armStop = 'armStop';
 

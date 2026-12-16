@@ -190,13 +190,15 @@ void main() {
     test('is the device\'s own in a fleet, as its apps are', () {
       expect(defs.fleetDefaultExcluded, contains(defs.launcherDisplay.key));
       // A profile still on the list from before the setting moves to the
-      // list that added it.
-      expect(
-        defs.fleetDefaultExcluded.difference(
-          defs.fleetFormerDefaultExcluded.last,
-        ),
-        {defs.launcherDisplay.key},
+      // list that added it, which is that list plus the setting.
+      final formers = defs.fleetFormerDefaultExcluded;
+      final joinedAt = formers.indexWhere(
+        (former) => former.contains(defs.launcherDisplay.key),
       );
+      expect(joinedAt, greaterThan(0));
+      expect(formers[joinedAt].difference(formers[joinedAt - 1]), {
+        defs.launcherDisplay.key,
+      });
     });
   });
 

@@ -89,6 +89,13 @@ During a call the kiosk holds the screensaver, the dashboard rotation and the re
 
 **Hang up button while ringing** shows once a button is picked and sets what the button does while a call rings here: **Accept** answers the call, **Decline** declines it and **Ignore**, the default, leaves the button its usual job until the call is live. With Accept, a single button handles the whole call: press to answer, press again to hang up. A button only works when Android sees it: `adb shell getevent -l` lists the keys a device reports, and a key the device's key layout leaves unmapped never reaches the app.
 
+**Hang up call by saying** ends a call with a word: **Stop word**, **Wake word** or **Stop word or wake word**. It is **Disabled** by default. Saying the picked word ends a call being placed, a live call and either end of an announcement. During a call the wake word only ends the call and starts no voice command. A ringing call and a spoken announcement from Home Assistant are left alone.
+
+> [!WARNING]
+> The stop word and the wake word will most likely trigger during a regular conversation and end the call. Two people talk near an open microphone for the whole call, and the other side's voice plays on the speaker beside it. Only enable this if you truly need to hang up by voice. A [clap or a hand gesture](gestures.md) and a hardware button end a call without false triggers.
+
+Both words need wake word detection running on the kiosk, and the stop word also needs **Stop word interruption** on under **Settings > Voice Satellite > Wake Word**. **Stop word** is the lighter pick for an Echo Show 5 or an Echo Dot: only the stop word model runs during the call, while **Wake word** keeps the wake word models running. With a timer or an alarm ringing, the stop word dismisses it and the call stays. Each room decides for itself, so Fleet Management leaves the setting out of a new profile.
+
 Voice is raw 16 kHz audio over one WebSocket per call, about 256 kbit/s each way on the local network, and reaches the other kiosk in roughly a quarter of a second.
 
 ## Call buttons
@@ -175,7 +182,7 @@ The built-in **Home Assistant** conversation agent does not work for this, since
 
 Name the kiosk the way you think of it: its name, the name its device has in Home Assistant or the area Home Assistant puts it in. "Call the master bedroom" finds the kiosk in the Master Bedroom area. The kiosk checks the other kiosk first, and the agent tells you when it is on Do not disturb, has its intercom off or cannot be reached. When the name fits several kiosks, like two kiosks in one room, the agent asks which one, and "which kiosks can I call?" lists them with their areas. The call rings once the agent has finished its answer, so the reply is never cut off. A [realtime conversation](voice-satellite.md#realtime-conversations) ends right after its answer instead of waiting out its closing silence.
 
-Wake word detection pauses for the whole call, so the kiosk cannot hear "hang up". To end a call without touching the screen, map claps or Show fingers to the **End the intercom call** [gesture action](gestures.md), or pick a hardware button under **Hang up call when pressing this button**. The **Accept intercom call** and **Decline intercom call** gesture actions answer a ringing call the same way.
+Wake word detection pauses for the whole call, so the kiosk cannot hear "hang up". To end a call without touching the screen, map claps or Show fingers to the **End the intercom call** [gesture action](gestures.md), or pick a hardware button under **Hang up call when pressing this button**. **Hang up call by saying** ends a call with the stop word or the wake word. Read the warning under [In a call](#in-a-call) before turning it on. The **Accept intercom call** and **Decline intercom call** gesture actions answer a ringing call the same way.
 
 The call goes out from the kiosk you are talking to. A request typed into Home Assistant's own chat reaches no kiosk until it names the one that should call, as in "call the kitchen from the bedroom kiosk", which matches the kiosk's device name or ESPHome name.
 
@@ -192,7 +199,7 @@ response_variable: result
 
 ## Fleet Management
 
-The Intercom category syncs like the others. The key travels only as a credential, on by default in new profiles, so a fleet shares one key without anyone typing it. The intercom volume stays out of new profiles like the other volumes. So does the answer mode, so Do not disturb on one kiosk never mutes the rest of the fleet. Add **Answer mode** back to a profile to share it.
+The Intercom category syncs like the others. The key travels only as a credential, on by default in new profiles, so a fleet shares one key without anyone typing it. The intercom volume stays out of new profiles like the other volumes. So does the answer mode, so Do not disturb on one kiosk never mutes the rest of the fleet. Add **Answer mode** back to a profile to share it. **Hang up call by saying** stays out of new profiles too, since it belongs on the kiosks that need it.
 
 ## Remote API
 

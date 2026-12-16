@@ -42,5 +42,10 @@
   "intercomOptionVideoHigh": "Cao",
   "intercomVideoSection": "Video",
   "settingIntercomAutoAnswerCameraTitle": "Trả lời với camera bật",
-  "settingIntercomAutoAnswerCameraDescription": "Cuộc gọi video được trả lời tự động sẽ mở với camera đang bật."
+  "settingIntercomAutoAnswerCameraDescription": "Cuộc gọi video được trả lời tự động sẽ mở với camera đang bật.",
+  "settingIntercomHangupVoiceTitle": "Ngắt cuộc gọi bằng cách nói",
+  "settingIntercomHangupVoiceDescription": "Từ dừng và từ đánh thức rất có thể sẽ bị kích hoạt trong lúc trò chuyện bình thường và kết thúc cuộc gọi. Chỉ bật khi thật sự cần.",
+  "intercomOptionHangupVoiceStopWord": "Từ dừng",
+  "intercomOptionHangupVoiceWakeWord": "Từ đánh thức",
+  "intercomOptionHangupVoiceBoth": "Từ dừng hoặc từ đánh thức"
 }

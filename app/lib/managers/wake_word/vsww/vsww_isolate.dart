@@ -34,6 +34,8 @@ void vswwIsolateEntry(SendPort mainPort) {
       switch (msg['type']) {
         case WakeMsg.init:
           worker.init(msg);
+        case WakeMsg.pause:
+          worker.pauseDetection();
         case WakeMsg.resume:
           worker.resumeDetection(msg['absSample'] as int?);
         case WakeMsg.armStop:
@@ -642,6 +644,14 @@ class _IsolateWorker {
       _log('warn', 'inference error for "${k.id}": $e');
       return null;
     }
+  }
+
+  /// Main paused detection with no wake word heard (an intercom call):
+  /// the wake words stop being scored, as after a detection, and an armed
+  /// stop word is all that still runs until [resumeDetection].
+  void pauseDetection() {
+    if (_stopped) return;
+    _detected = true;
   }
 
   /// Re-arm after a voice turn. Keeps the loaded ONNX sessions (resuming must

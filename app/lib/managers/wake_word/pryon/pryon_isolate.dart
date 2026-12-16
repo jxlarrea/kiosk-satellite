@@ -27,6 +27,8 @@ void pryonIsolateEntry(SendPort mainPort) {
       switch (msg['type']) {
         case WakeMsg.init:
           unawaited(worker.init(msg));
+        case WakeMsg.pause:
+          worker.pauseDetection();
         case WakeMsg.resume:
           worker.resumeDetection(msg['absSample'] as int?);
         case WakeMsg.armStop:
@@ -292,6 +294,14 @@ class _PryonWorker {
     _absSamples += samples;
     _frame('A', bytes);
     _sent += samples;
+  }
+
+  /// Main paused detection with no wake word heard (an intercom call):
+  /// the wake words stop being scored, as after a detection, and an armed
+  /// stop word is all that still runs until [resumeDetection].
+  void pauseDetection() {
+    if (_stopped) return;
+    _detected = true;
   }
 
   void resumeDetection(int? absSample) {

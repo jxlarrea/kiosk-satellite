@@ -42,5 +42,10 @@
   "intercomOptionVideoHigh": "Alta",
   "intercomVideoSection": "Video",
   "settingIntercomAutoAnswerCameraTitle": "Responder con la cámara encendida",
-  "settingIntercomAutoAnswerCameraDescription": "Las videollamadas contestadas automáticamente se abren con la cámara encendida."
+  "settingIntercomAutoAnswerCameraDescription": "Las videollamadas contestadas automáticamente se abren con la cámara encendida.",
+  "settingIntercomHangupVoiceTitle": "Colgar la llamada al decir",
+  "settingIntercomHangupVoiceDescription": "Es muy probable que la palabra de parada y la palabra de activación se detecten durante una conversación normal y terminen la llamada. Actívalo solo si de verdad lo necesitas.",
+  "intercomOptionHangupVoiceStopWord": "Palabra de parada",
+  "intercomOptionHangupVoiceWakeWord": "Palabra de activación",
+  "intercomOptionHangupVoiceBoth": "Palabra de parada o de activación"
 }

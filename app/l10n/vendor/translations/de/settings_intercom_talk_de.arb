@@ -42,5 +42,10 @@
   "intercomOptionVideoHigh": "Hoch",
   "intercomVideoSection": "Video",
   "settingIntercomAutoAnswerCameraTitle": "Mit eingeschalteter Kamera annehmen",
-  "settingIntercomAutoAnswerCameraDescription": "Automatisch angenommene Videoanrufe starten mit eingeschalteter Kamera."
+  "settingIntercomAutoAnswerCameraDescription": "Automatisch angenommene Videoanrufe starten mit eingeschalteter Kamera.",
+  "settingIntercomHangupVoiceTitle": "Anruf beenden mit",
+  "settingIntercomHangupVoiceDescription": "Das Stoppwort und das Aktivierungswort werden in einem normalen Gespräch sehr wahrscheinlich ausgelöst und beenden dann den Anruf. Nur aktivieren, wenn es wirklich nötig ist.",
+  "intercomOptionHangupVoiceStopWord": "Stoppwort",
+  "intercomOptionHangupVoiceWakeWord": "Aktivierungswort",
+  "intercomOptionHangupVoiceBoth": "Stoppwort oder Aktivierungswort"
 }

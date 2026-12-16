@@ -42,5 +42,10 @@
   "intercomOptionVideoHigh": "高",
   "intercomVideoSection": "视频",
   "settingIntercomAutoAnswerCameraTitle": "接听时打开摄像头",
-  "settingIntercomAutoAnswerCameraDescription": "自动接听的视频通话会打开摄像头。"
+  "settingIntercomAutoAnswerCameraDescription": "自动接听的视频通话会打开摄像头。",
+  "settingIntercomHangupVoiceTitle": "说出以下词语挂断通话",
+  "settingIntercomHangupVoiceDescription": "停止词和唤醒词很可能在正常交谈中被误触发并结束通话。仅在确有需要时启用。",
+  "intercomOptionHangupVoiceStopWord": "停止词",
+  "intercomOptionHangupVoiceWakeWord": "唤醒词",
+  "intercomOptionHangupVoiceBoth": "停止词或唤醒词"
 }

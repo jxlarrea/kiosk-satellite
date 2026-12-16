@@ -3037,6 +3037,11 @@ class UiStrings {
   String get intercomOptionHangupRingingAnswer => _msg('intercomOptionHangupRingingAnswer');
   String get intercomOptionHangupRingingDecline => _msg('intercomOptionHangupRingingDecline');
   String get intercomOptionHangupRingingIgnore => _msg('intercomOptionHangupRingingIgnore');
+  String get settingIntercomHangupVoiceTitle => _msg('settingIntercomHangupVoiceTitle');
+  String get settingIntercomHangupVoiceDescription => _msg('settingIntercomHangupVoiceDescription');
+  String get intercomOptionHangupVoiceStopWord => _msg('intercomOptionHangupVoiceStopWord');
+  String get intercomOptionHangupVoiceWakeWord => _msg('intercomOptionHangupVoiceWakeWord');
+  String get intercomOptionHangupVoiceBoth => _msg('intercomOptionHangupVoiceBoth');
   String get settingIntercomCallButtonsTitle => _msg('settingIntercomCallButtonsTitle');
   String get settingIntercomCallButtonsDescription => _msg('settingIntercomCallButtonsDescription');
   String get intercomCallButtonsAdd => _msg('intercomCallButtonsAdd');

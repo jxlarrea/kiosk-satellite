@@ -364,6 +364,71 @@
       ]
     }
   },
+  "settingIntercomHangupVoiceTitle": "Hang up call by saying",
+  "@settingIntercomHangupVoiceTitle": {
+    "context": "Settings > Intercom > Talk",
+    "description": "Setting label, followed by the picked option: Disabled, Stop word, Wake word or Stop word or wake word.",
+    "x-locations": {
+      "device": [
+        "Settings > Intercom > Talk"
+      ],
+      "remoteAdmin": [
+        "Intercom > Talk"
+      ]
+    }
+  },
+  "settingIntercomHangupVoiceDescription": "The stop word and the wake word will most likely trigger during a regular conversation and end the call. Only enable if truly needed.",
+  "@settingIntercomHangupVoiceDescription": {
+    "context": "Settings > Intercom > Talk",
+    "description": "Help below this setting. A warning: ordinary talk during an intercom call sets off the stop word or the wake word by mistake, and the call ends.",
+    "x-locations": {
+      "device": [
+        "Settings > Intercom > Talk"
+      ],
+      "remoteAdmin": [
+        "Intercom > Talk"
+      ]
+    }
+  },
+  "intercomOptionHangupVoiceStopWord": "Stop word",
+  "@intercomOptionHangupVoiceStopWord": {
+    "context": "Settings > Intercom > Talk",
+    "description": "Visible option, saying the stop word ends the call. Its stored value stays unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Intercom > Talk"
+      ],
+      "remoteAdmin": [
+        "Intercom > Talk"
+      ]
+    }
+  },
+  "intercomOptionHangupVoiceWakeWord": "Wake word",
+  "@intercomOptionHangupVoiceWakeWord": {
+    "context": "Settings > Intercom > Talk",
+    "description": "Visible option, saying the wake word ends the call. Its stored value stays unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Intercom > Talk"
+      ],
+      "remoteAdmin": [
+        "Intercom > Talk"
+      ]
+    }
+  },
+  "intercomOptionHangupVoiceBoth": "Stop word or wake word",
+  "@intercomOptionHangupVoiceBoth": {
+    "context": "Settings > Intercom > Talk",
+    "description": "Visible option, saying either the stop word or the wake word ends the call. Its stored value stays unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Intercom > Talk"
+      ],
+      "remoteAdmin": [
+        "Intercom > Talk"
+      ]
+    }
+  },
   "settingIntercomCallButtonsTitle": "Call buttons",
   "@settingIntercomCallButtonsTitle": {
     "context": "Settings > Intercom > Call buttons",

@@ -320,6 +320,12 @@
     "decline": "intercomOptionHangupRingingDecline",
     "ignore": "intercomOptionHangupRingingIgnore"
   },
+  "intercom.hangup_voice": {
+    "off": "intercomOptionHangupOff",
+    "stop_word": "intercomOptionHangupVoiceStopWord",
+    "wake_word": "intercomOptionHangupVoiceWakeWord",
+    "both": "intercomOptionHangupVoiceBoth"
+  },
   "kiosk.exit_gesture": {
     "taps5": "kioskGestureTaps5",
     "taps7": "kioskGestureTaps7",

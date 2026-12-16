@@ -808,6 +808,20 @@ class IntercomHangupRequested extends AppEvent {
   final bool button;
 }
 
+/// Which words end the intercom call going on, from Hang up call by
+/// saying: both false outside a call and with the option off. With
+/// [wakeWord] the call no longer pauses wake word detection, and a wake
+/// word ends the call and starts no voice turn. With [stopWord] the stop
+/// word listens for the call and ends it when nothing else wanted it.
+class IntercomVoiceHangupChanged extends AppEvent {
+  const IntercomVoiceHangupChanged({
+    required this.wakeWord,
+    required this.stopWord,
+  });
+  final bool wakeWord;
+  final bool stopWord;
+}
+
 /// The intercom wants the microphone the page holds, or is done with it.
 /// A page that captures the microphone itself, such as Voice Satellite
 /// streaming to Home Assistant for its wake word, lets go for the call

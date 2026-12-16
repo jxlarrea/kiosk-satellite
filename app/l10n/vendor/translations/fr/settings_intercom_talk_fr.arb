@@ -42,5 +42,10 @@
   "intercomOptionVideoHigh": "Haute",
   "intercomVideoSection": "Vidéo",
   "settingIntercomAutoAnswerCameraTitle": "Répondre avec la caméra activée",
-  "settingIntercomAutoAnswerCameraDescription": "Les appels vidéo pris automatiquement s'ouvrent avec la caméra activée."
+  "settingIntercomAutoAnswerCameraDescription": "Les appels vidéo pris automatiquement s'ouvrent avec la caméra activée.",
+  "settingIntercomHangupVoiceTitle": "Raccrocher en disant",
+  "settingIntercomHangupVoiceDescription": "Le mot d'arrêt et le mot de réveil se déclencheront très probablement pendant une conversation normale et mettront fin à l'appel. À n'activer qu'en cas de réel besoin.",
+  "intercomOptionHangupVoiceStopWord": "Mot d'arrêt",
+  "intercomOptionHangupVoiceWakeWord": "Mot de réveil",
+  "intercomOptionHangupVoiceBoth": "Mot d'arrêt ou mot de réveil"
 }

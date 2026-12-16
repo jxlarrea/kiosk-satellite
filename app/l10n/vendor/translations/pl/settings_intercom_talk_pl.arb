@@ -42,5 +42,10 @@
   "intercomOptionVideoHigh": "Wysoka",
   "intercomVideoSection": "Wideo",
   "settingIntercomAutoAnswerCameraTitle": "Odbieraj z włączoną kamerą",
-  "settingIntercomAutoAnswerCameraDescription": "Automatycznie odbierane połączenia wideo zaczynają się z włączoną kamerą."
+  "settingIntercomAutoAnswerCameraDescription": "Automatycznie odbierane połączenia wideo zaczynają się z włączoną kamerą.",
+  "settingIntercomHangupVoiceTitle": "Zakończ połączenie głosem",
+  "settingIntercomHangupVoiceDescription": "Słowo zatrzymujące i słowo wybudzające najprawdopodobniej zadziałają podczas zwykłej rozmowy i zakończą połączenie. Włącz tylko wtedy, gdy jest to naprawdę potrzebne.",
+  "intercomOptionHangupVoiceStopWord": "Słowo zatrzymujące",
+  "intercomOptionHangupVoiceWakeWord": "Słowo wybudzające",
+  "intercomOptionHangupVoiceBoth": "Słowo zatrzymujące lub wybudzające"
 }

@@ -1544,6 +1544,10 @@ const settingMessageIds = <String, Map<String, String>>{
     "title": "settingIntercomHangupKeyRingingTitle",
     "description": "settingIntercomHangupKeyRingingDescription",
   },
+  "intercom.hangup_voice": {
+    "title": "settingIntercomHangupVoiceTitle",
+    "description": "settingIntercomHangupVoiceDescription",
+  },
   "intercom.call_buttons": {
     "title": "settingIntercomCallButtonsTitle",
     "description": "settingIntercomCallButtonsDescription",

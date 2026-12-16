@@ -2915,6 +2915,14 @@ late final _testMessages = <String, String Function(UiStrings)>{
       s.intercomOptionHangupRingingDecline,
   'intercomOptionHangupRingingIgnore': (s) =>
       s.intercomOptionHangupRingingIgnore,
+  'settingIntercomHangupVoiceTitle': (s) => s.settingIntercomHangupVoiceTitle,
+  'settingIntercomHangupVoiceDescription': (s) =>
+      s.settingIntercomHangupVoiceDescription,
+  'intercomOptionHangupVoiceStopWord': (s) =>
+      s.intercomOptionHangupVoiceStopWord,
+  'intercomOptionHangupVoiceWakeWord': (s) =>
+      s.intercomOptionHangupVoiceWakeWord,
+  'intercomOptionHangupVoiceBoth': (s) => s.intercomOptionHangupVoiceBoth,
   'settingIntercomCallButtonsTitle': (s) => s.settingIntercomCallButtonsTitle,
   'settingIntercomCallButtonsDescription': (s) =>
       s.settingIntercomCallButtonsDescription,

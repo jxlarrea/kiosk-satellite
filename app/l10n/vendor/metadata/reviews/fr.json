@@ -37740,5 +37740,35 @@
     "translation": "71e2695911d212df9fefb22847d6e3b8c7e94f03300bfcd81efcb8126336c0e4",
     "author": "Xavier Larrea",
     "ownerAuthored": true
+  },
+  "intercomOptionHangupVoiceStopWord": {
+    "source": "ae18102e18da2db94a6343dad814a59ccb471847380014f93cab1877371e9458",
+    "translation": "e7b231f9bfccfd322953d45120a94b11829ff5a1a913147762078b0962c71d33",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "settingIntercomHangupVoiceDescription": {
+    "source": "7a04353e85e2f3b7706358c221802efb7936c85b8d4c1cf7f72c98e23b16d2d3",
+    "translation": "18a246e0668f3b39cee0aef5c4afc4087276cffb7eb0734e39b2ab3552e46d3b",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "settingIntercomHangupVoiceTitle": {
+    "source": "e5a4cfba39679ae7b5751d4565f8ee0c30d48c641a0f43056e9b7685e0193fee",
+    "translation": "7ae74da1cd3491adb2fac5f1439b54e2a6b581f1042f1197a97d09ff3ba4506d",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "intercomOptionHangupVoiceWakeWord": {
+    "source": "d796d6cf33e360f41354ba80a2dbba21d73bc239eba7dfb98059ca01753b0838",
+    "translation": "66ef26a8f33be1df16d76810f482ef00d616cd10776ce0d9567e5f55e582f2c2",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "intercomOptionHangupVoiceBoth": {
+    "source": "569ffc6b31253adf85a9d1182bec353352ee4ae980aaf6b5962cdc0e895cd126",
+    "translation": "bacd361601dfdf6582b5cdb911c335af9158c1753009483e931b66171814b7ff",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
   }
 }
