@@ -8,7 +8,7 @@ import { cmd, state, syncOffRows } from './core.js';
 import { modalShell } from './widgets.js';
 import { dashboardField, loadDashboards, cachedDashboards, matchDashboard } from './dashboard_picker.js';
 
-const KINDS = ['dashboard', 'native_dashboard', 'menu', 'music_library', 'calendar', 'alarms', 'timers',
+const KINDS = ['dashboard', 'native_dashboard', 'menu', 'music_library', 'calendar', 'todo', 'alarms', 'timers',
   'now_playing', 'camera', 'app_launcher', 'intercom'];
 // Kinds a layout holds several of, each path once.
 const MANY = new Set(['dashboard', 'native_dashboard']);
@@ -21,6 +21,7 @@ const ICONS = {
   native_dashboard: '<rect x="3" y="3" width="8" height="10" rx="1.5"/><rect x="13" y="3" width="8" height="6" rx="1.5"/><rect x="3" y="15" width="8" height="6" rx="1.5"/><path d="M17 13v8M13 17h8"/>',
   music_library: '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
   calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  todo: '<path d="M3 6.5l1.5 1.5L7.5 5M3 12.5l1.5 1.5 3-3M3 18.5l1.5 1.5 3-3M11 7h10M11 13h10M11 19h10"/>',
   alarms: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M5 3 2 6M19 3l3 3"/>',
   timers: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9.5 2h5M12 2v3"/>',
   now_playing: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/>',
@@ -179,6 +180,7 @@ function viewLabel(v) {
     }
     case 'music_library': return t('libraryTitle', {}, 'Music Library');
     case 'calendar': return t('calendarTitle', {}, 'Calendar');
+    case 'todo': return t('todoTitle', {}, 'To-do');
     case 'alarms': return t('alarmsTitle', {}, 'Alarms');
     case 'timers': return t('voiceTimersViewTitle', {}, 'Timers');
     case 'now_playing': return t('drawerNowPlaying', {}, 'Now Playing');

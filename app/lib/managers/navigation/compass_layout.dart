@@ -30,6 +30,7 @@ const compassViewKinds = [
   'menu',
   'music_library',
   'calendar',
+  'todo',
   'alarms',
   'timers',
   'now_playing',

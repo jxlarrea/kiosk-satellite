@@ -40,6 +40,7 @@ class HeadlessSettings {
     'Home',
     'Launcher',
     'Calendar',
+    'To-do',
   };
 
   /// Single settings on pages that otherwise stay.
@@ -74,6 +75,7 @@ class HeadlessSettings {
     defs.visionMatchLinkGestureWho.key,
     defs.visionMatchLinkGlanceWho.key,
     defs.visionMatchLinkCalendarFocus.key,
+    defs.visionMatchLinkTodoFocus.key,
     defs.visionMatchHandGestures.key,
     // Voice: listening never leaves the foreground, there is none.
     defs.wakeWordBackground.key,

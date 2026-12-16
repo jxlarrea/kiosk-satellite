@@ -87,7 +87,7 @@ A setting with a number has a minus and a plus button around it. Tap the number 
 | Group | Cards |
 | --- | --- |
 | Controls | Tile, Pill, Light, Thermostat, Cover, Button and Mini media player |
-| Information | Sensor, Statistic, Gauge, Entities, Mini graph, Clock and weather, Digital clock, Calendar, Energy flow, Camera, Glance, Badges, Map and Template |
+| Information | Sensor, Statistic, Gauge, Entities, Mini graph, Clock and weather, Digital clock, Calendar, To-do, Energy flow, Camera, Glance, Badges, Map and Template |
 | Layout | Heading, Separator, Navigation, Picture, Markdown, Stack, Grid, Swipe, Tabs and Popup |
 
 Cards from plugins join the group their plugin picks. Each card's settings follow Home Assistant's card of the same name where there is one. A Tile card has the same features as Home Assistant's, such as brightness or cover buttons. It also has the same **Vertical** layout.
@@ -289,6 +289,35 @@ A **Calendar** card, under **Information** in **Add card**, shows the coming eve
 **Tap** under **Actions** starts at **Default (Open the calendar)**. **Calendar view** under it picks the view the calendar opens on: **Default view**, **Day**, **Week**, **Month** or **Schedule**. Any other [action](#tap-and-hold) takes its place.
 
 In a dashboard's code the card is `type: calendar` with `layout` (`agenda`, `up-next`, `week` or `compact`), `calendars`, `days`, `events`, `show_location`, `title` and `calendar_view`.
+
+### To-do card
+
+A **To-do** card, under **Information** in **Add card**, shows the [to-do lists](todo.md) of Home Assistant as **Settings > To-do** names and colors them. A checkbox on the card checks an item off. A tap anywhere else opens the [To-do](todo.md) view on the card's list.
+
+**Layout** picks what the card shows:
+
+| Layout | What it shows |
+| --- | --- |
+| List | One list: its name with its count of open and overdue items, then the items with their checkboxes and due dates. |
+| Chips | One list's items as small pills, a tap on one checks it off. It suits a shopping list. |
+| Today | The overdue items and the ones due today from every list, each with a dot in its list's color. |
+| Lists | One row for each list with what is next on it and its count. A tap on a row opens that list. |
+| Compact | One list on one row, the size of a Tile card: what is next on it and its count. A card half a section wide shows the count alone. |
+| Count | One list's number of open items in large text, with how many are overdue and a ring that fills as items are completed. It starts half a section wide and two rows tall. |
+
+- **To-do list** picks the list for List, Chips, Compact and Count. **Lists** picks the ones Today and Lists keep to, all of them at first.
+- **Items to show** sets the most items listed, from 1 to 30. It starts at 5, and at 8 in Chips. The rest are counted in a line such as **+3 more**.
+- **Completed items** also lists up to five completed items under the open ones of a List card.
+- **Due dates** off leaves the due dates out of a List card.
+- **Add button** off takes away the plus, which asks for a name and adds it to the list. The plus also goes with **Allow adding and editing items** off under **Settings > To-do** and on a list that takes no new items.
+- **Ask before checking off** asks before an item is checked off. Off, the item is checked at once and a toast offers **Undo** for a few seconds.
+- **Title** replaces the list's name, or the heading of Today and Lists.
+- List, Chips, Today and Lists are as tall as what they show. Compact is always one row and Count two.
+- A card whose list was never picked or is gone says **No list picked**. While Home Assistant is unreachable the card dims, says so and nothing can be checked.
+
+**Tap** under **Actions** starts at **Default (Open the to-do lists)**. Any other [action](#tap-and-hold) takes its place.
+
+In a dashboard's code the card is `type: todo` with `layout` (`list`, `chips`, `today`, `lists`, `compact` or `count`), `entity`, `lists`, `items`, `show_completed`, `show_due`, `add_button`, `confirm` and `title`.
 
 ### Energy flow card
 

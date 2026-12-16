@@ -134,6 +134,9 @@ Map<String, Object?>? kioskLinkAction(String url) {
         'schedule' => {'type': 'calendar', 'view': arg},
         _ => null,
       };
+    case 'todo':
+      // The view, or one of its lists: today, upcoming or a to-do entity.
+      return arg == null ? const {'type': 'todo'} : {'type': 'todo', 'list': arg};
     case 'music-library':
       return arg == null ? const {'type': 'music_library'} : null;
     case 'voice':

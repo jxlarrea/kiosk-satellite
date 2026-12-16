@@ -1,0 +1,18 @@
+{
+  "@@locale": "vi",
+  "settingTodoOpenOnTitle": "Danh sách khi mở",
+  "settingTodoOpenOnDescription": "Danh sách mà chế độ xem hiển thị đầu tiên.",
+  "todoOpenOnFirst": "Danh sách đầu tiên",
+  "todoOpenOnLast": "Danh sách mở gần nhất",
+  "settingTodoAddAgainDescription": "Gợi ý các mục đã hoàn thành trước đây khi thêm mục.",
+  "settingTodoAllowEditTitle": "Cho phép thêm và sửa mục",
+  "settingTodoAllowEditDescription": "Thêm ô nhập mục mới và trình sửa mục.",
+  "settingTodoAllowDeleteTitle": "Cho phép xóa mục",
+  "settingTodoAllowDeleteDescription": "Thêm tùy chọn Xóa và Xóa mục đã hoàn thành.",
+  "settingTodoFaceFocusDescription": "Mở danh sách của người được nhận diện tại kiosk.",
+  "settingKioskAllowTodoDescription": "Mở danh sách việc cần làm từ menu kiosk.",
+  "settingsMenuTodoSummary": "Danh sách việc cần làm từ Home Assistant",
+  "fleetTheListsHiddenOnAKiosk": "các danh sách bị ẩn trên một kiosk",
+  "settingVisionMatchLinkTodoFocusDescription": "Việc cần làm > Ground Control Vision Match",
+  "gestureOpenTodo": "Mở danh sách việc cần làm"
+}

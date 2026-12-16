@@ -1,0 +1,198 @@
+{
+  "@@locale": "en",
+  "settingTodoOpenOnTitle": "Open on",
+  "@settingTodoOpenOnTitle": {
+    "context": "Settings > To-do",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > To-do > Open on"
+      ],
+      "remoteAdmin": [
+        "To-do > Open on"
+      ]
+    }
+  },
+  "settingTodoOpenOnDescription": "The list the view starts with.",
+  "@settingTodoOpenOnDescription": {
+    "context": "Settings > To-do",
+    "description": "Setting description.",
+    "x-locations": {
+      "device": [
+        "Settings > To-do > Open on"
+      ],
+      "remoteAdmin": [
+        "To-do > Open on"
+      ]
+    }
+  },
+  "todoOpenOnFirst": "The first list",
+  "@todoOpenOnFirst": {
+    "context": "Settings > To-do > Open on",
+    "description": "Choice: the view starts on the first list of Settings.",
+    "x-locations": {
+      "device": [
+        "Settings > To-do > Open on"
+      ],
+      "remoteAdmin": [
+        "To-do > Open on"
+      ]
+    }
+  },
+  "todoOpenOnLast": "The list open last",
+  "@todoOpenOnLast": {
+    "context": "Settings > To-do > Open on",
+    "description": "Choice: the view starts on the list it showed last.",
+    "x-locations": {
+      "device": [
+        "Settings > To-do > Open on"
+      ],
+      "remoteAdmin": [
+        "To-do > Open on"
+      ]
+    }
+  },
+  "settingTodoAddAgainDescription": "Offers items completed before while adding.",
+  "@settingTodoAddAgainDescription": {
+    "context": "Settings > To-do",
+    "description": "Setting description.",
+    "x-locations": {
+      "device": [
+        "Settings > To-do > Add again"
+      ],
+      "remoteAdmin": [
+        "To-do > Add again"
+      ]
+    }
+  },
+  "settingTodoAllowEditTitle": "Allow adding and editing items",
+  "@settingTodoAllowEditTitle": {
+    "context": "Settings > To-do",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > To-do > Allow adding and editing items"
+      ],
+      "remoteAdmin": [
+        "To-do > Allow adding and editing items"
+      ]
+    }
+  },
+  "settingTodoAllowEditDescription": "Adds the add field and the item editor.",
+  "@settingTodoAllowEditDescription": {
+    "context": "Settings > To-do",
+    "description": "Setting description.",
+    "x-locations": {
+      "device": [
+        "Settings > To-do > Allow adding and editing items"
+      ],
+      "remoteAdmin": [
+        "To-do > Allow adding and editing items"
+      ]
+    }
+  },
+  "settingTodoAllowDeleteTitle": "Allow deleting items",
+  "@settingTodoAllowDeleteTitle": {
+    "context": "Settings > To-do",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > To-do > Allow deleting items"
+      ],
+      "remoteAdmin": [
+        "To-do > Allow deleting items"
+      ]
+    }
+  },
+  "settingTodoAllowDeleteDescription": "Adds Delete and Clear completed.",
+  "@settingTodoAllowDeleteDescription": {
+    "context": "Settings > To-do",
+    "description": "Setting description.",
+    "x-locations": {
+      "device": [
+        "Settings > To-do > Allow deleting items"
+      ],
+      "remoteAdmin": [
+        "To-do > Allow deleting items"
+      ]
+    }
+  },
+  "settingTodoFaceFocusDescription": "Opens on the list of the person recognized at the kiosk.",
+  "@settingTodoFaceFocusDescription": {
+    "context": "Settings > To-do",
+    "description": "Setting description.",
+    "x-locations": {
+      "device": [
+        "Settings > To-do > Focus on who is at the kiosk"
+      ],
+      "remoteAdmin": [
+        "To-do > Focus on who is at the kiosk"
+      ]
+    }
+  },
+  "settingKioskAllowTodoDescription": "Open the to-do lists from the kiosk menu.",
+  "@settingKioskAllowTodoDescription": {
+    "context": "Settings > Kiosk Mode > Allowed Actions",
+    "description": "Setting description.",
+    "x-locations": {
+      "device": [
+        "Settings > Kiosk Mode > Allowed Actions > To-do"
+      ],
+      "remoteAdmin": [
+        "Kiosk Mode > Allowed Actions > To-do"
+      ]
+    }
+  },
+  "settingsMenuTodoSummary": "To-do lists from Home Assistant",
+  "@settingsMenuTodoSummary": {
+    "context": "Settings menu",
+    "description": "What the To-do settings page holds, under its name in the settings menu.",
+    "x-locations": {
+      "device": [
+        "Settings"
+      ],
+      "remoteAdmin": [
+        "To-do"
+      ]
+    }
+  },
+  "fleetTheListsHiddenOnAKiosk": "the lists hidden on a kiosk",
+  "@fleetTheListsHiddenOnAKiosk": {
+    "context": "Fleet Management > a profile",
+    "description": "What the To-do category leaves on each kiosk, in the list of what stays local.",
+    "x-locations": {
+      "device": [
+        "Settings > Fleet Management"
+      ],
+      "remoteAdmin": [
+        "Fleet Management"
+      ]
+    }
+  },
+  "settingVisionMatchLinkTodoFocusDescription": "To-do > Ground Control Vision Match",
+  "@settingVisionMatchLinkTodoFocusDescription": {
+    "context": "Settings > Ground Control > Vision Match > Used in other settings",
+    "description": "Where the setting is, as a path of page names. Use the translated name of the To-do page. Ground Control and Vision Match are names: keep them unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Ground Control > Vision Match > Used in other settings"
+      ],
+      "remoteAdmin": [
+        "Ground Control > Vision Match > Used in other settings"
+      ]
+    }
+  },
+  "gestureOpenTodo": "Open the to-do lists",
+  "@gestureOpenTodo": {
+    "context": "Gestures > an action",
+    "description": "Gesture action that opens the To-do view.",
+    "x-locations": {
+      "device": [
+        "Settings > Gestures"
+      ],
+      "remoteAdmin": [
+        "Gestures"
+      ]
+    }
+  }
+}

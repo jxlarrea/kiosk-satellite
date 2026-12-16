@@ -80,6 +80,7 @@ class CompassController {
   bool keepsPlaneOut(CompassView view) => switch (view.kind) {
     'music_library' ||
     'calendar' ||
+    'todo' ||
     'menu' ||
     'native_dashboard' ||
     'alarms' ||
@@ -139,6 +140,7 @@ class CompassController {
   late final List<Listenable> _watched = [
     c.musicLibrary.visible,
     c.calendar.visible,
+    c.todo.visible,
     c.alarms.visible,
     c.voiceTimers.visible,
     // Now Playing on screen is a screensaver session with its view.
@@ -268,6 +270,7 @@ class CompassController {
     final kind = enabled ? currentView.kind : '';
     c.musicLibrary.compassView.value = kind == 'music_library';
     c.calendar.compassView.value = kind == 'calendar';
+    c.todo.compassView.value = kind == 'todo';
     c.alarms.compassView.value = kind == 'alarms';
     c.voiceTimers.compassView.value = kind == 'timers';
     c.launcher.compassView.value = kind == 'app_launcher';
@@ -379,6 +382,7 @@ class CompassController {
       'alarms' => allowed(defs.kioskAllowAlarms),
       'timers' => allowed(defs.kioskAllowTimers),
       'calendar' => allowed(defs.kioskAllowCalendar),
+      'todo' => allowed(defs.kioskAllowTodo),
       'music_library' => allowed(defs.kioskAllowMusicLibrary),
       'now_playing' => allowed(defs.kioskAllowSendspinPlayer),
       _ => true,
@@ -462,6 +466,7 @@ class CompassController {
     final up = <String, bool>{
       'music_library': c.musicLibrary.visible.value,
       'calendar': c.calendar.visible.value,
+      'todo': c.todo.visible.value,
       'alarms': c.alarms.visible.value,
       'timers': c.voiceTimers.visible.value,
       'now_playing': _nowPlayingUp,
@@ -631,6 +636,7 @@ class CompassController {
     return (native != null && !(view.isNative && view.path == native.path)) ||
         other(c.musicLibrary.visible.value, 'music_library') ||
         other(c.calendar.visible.value, 'calendar') ||
+        other(c.todo.visible.value, 'todo') ||
         other(c.alarms.visible.value, 'alarms') ||
         other(c.voiceTimers.visible.value, 'timers') ||
         other(_nowPlayingUp, 'now_playing') ||
@@ -668,6 +674,8 @@ class CompassController {
         await c.commands.execute('openMusicLibrary', const {});
       case 'calendar':
         await c.commands.execute('openCalendar', const {});
+      case 'todo':
+        await c.commands.execute('openTodo', const {});
       case 'alarms':
         await c.commands.execute('openAlarms', const {});
       case 'timers':
@@ -696,6 +704,9 @@ class CompassController {
     }
     if (view.kind != 'calendar' && c.calendar.visible.value) {
       await c.commands.execute('hideCalendar', const {});
+    }
+    if (view.kind != 'todo' && c.todo.visible.value) {
+      await c.commands.execute('hideTodo', const {});
     }
     if (view.kind != 'alarms' && c.alarms.visible.value) {
       await c.commands.execute('hideAlarms', const {});
@@ -738,6 +749,8 @@ class CompassController {
         await c.commands.execute('hideMusicLibrary', const {});
       case 'calendar':
         await c.commands.execute('hideCalendar', const {});
+      case 'todo':
+        await c.commands.execute('hideTodo', const {});
       case 'alarms':
         await c.commands.execute('hideAlarms', const {});
       case 'timers':
@@ -1093,6 +1106,7 @@ class CompassController {
   bool get _anythingUp =>
       c.musicLibrary.visible.value ||
       c.calendar.visible.value ||
+      c.todo.visible.value ||
       c.alarms.visible.value ||
       c.voiceTimers.visible.value ||
       _nowPlayingUp ||
@@ -1105,6 +1119,7 @@ class CompassController {
   bool _isUp(CompassView view) => switch (view.kind) {
     'music_library' => c.musicLibrary.visible.value,
     'calendar' => c.calendar.visible.value,
+    'todo' => c.todo.visible.value,
     'alarms' => c.alarms.visible.value,
     'timers' => c.voiceTimers.visible.value,
     'now_playing' => _nowPlayingUp,
@@ -1495,7 +1510,7 @@ class CompassTile {
 /// the Sendspin player, a camera a camera view, the App Launcher its
 /// apps and the intercom the intercom.
 bool compassKindConfigurable(AppContainer c, String kind) => switch (kind) {
-  'dashboard' || 'menu' || 'calendar' || 'alarms' => true,
+  'dashboard' || 'menu' || 'calendar' || 'todo' || 'alarms' => true,
   'timers' => c.settings.get(defs.timersEnabled),
   'music_library' => c.musicLibrary.available.isNotEmpty,
   'now_playing' => c.settings.get(defs.sendspinPlayerActive),
@@ -1520,6 +1535,7 @@ IconData compassViewIcon(CompassView view) => switch (view.kind) {
   'dashboard' => Icons.dashboard_outlined,
   'music_library' => Icons.library_music_outlined,
   'calendar' => Icons.calendar_month_outlined,
+  'todo' => Icons.checklist_rounded,
   'alarms' => Icons.alarm,
   'timers' => Icons.timer_outlined,
   'now_playing' => Icons.album_outlined,
@@ -1555,6 +1571,8 @@ String compassViewLabel(
       return strings.libraryTitle;
     case 'calendar':
       return strings.calendarTitle;
+    case 'todo':
+      return strings.todoTitle;
     case 'alarms':
       return strings.alarmsTitle;
     case 'timers':

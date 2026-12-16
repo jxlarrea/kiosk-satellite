@@ -1,0 +1,18 @@
+{
+  "@@locale": "ru",
+  "settingTodoOpenOnTitle": "Начальный список",
+  "settingTodoOpenOnDescription": "Список, с которого открывается вид.",
+  "todoOpenOnFirst": "Первый список",
+  "todoOpenOnLast": "Последний открытый список",
+  "settingTodoAddAgainDescription": "Предлагает ранее выполненные элементы при добавлении.",
+  "settingTodoAllowEditTitle": "Разрешить добавлять и изменять элементы",
+  "settingTodoAllowEditDescription": "Добавляет поле добавления и редактор элементов.",
+  "settingTodoAllowDeleteTitle": "Разрешить удалять элементы",
+  "settingTodoAllowDeleteDescription": "Добавляет действия Удалить и Очистить выполненные.",
+  "settingTodoFaceFocusDescription": "Открывает список человека, распознанного у киоска.",
+  "settingKioskAllowTodoDescription": "Открывать списки дел из меню киоска.",
+  "settingsMenuTodoSummary": "Списки дел из Home Assistant",
+  "fleetTheListsHiddenOnAKiosk": "списки, скрытые на киоске",
+  "settingVisionMatchLinkTodoFocusDescription": "Списки дел > Ground Control Vision Match",
+  "gestureOpenTodo": "Открыть списки дел"
+}

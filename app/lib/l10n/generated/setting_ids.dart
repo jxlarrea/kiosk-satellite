@@ -3168,6 +3168,10 @@ const settingMessageIds = <String, Map<String, String>>{
     "title": "settingCalendarFaceFocusTitle",
     "description": "settingVisionMatchLinkCalendarFocusDescription",
   },
+  "vision_match.link_todo_focus": {
+    "title": "settingCalendarFaceFocusTitle",
+    "description": "settingVisionMatchLinkTodoFocusDescription",
+  },
   "voice.companion_mode": {
     "title": "settingVoiceCompanionModeTitle",
     "description": "settingVoiceCompanionModeDescription",
@@ -3247,5 +3251,37 @@ const settingMessageIds = <String, Map<String, String>>{
   "battery_saver.esphome": {
     "title": "settingBatterySaverEsphomeTitle",
     "description": "settingBatterySaverEsphomeDescription",
+  },
+  "todo.open_on": {
+    "title": "settingTodoOpenOnTitle",
+    "description": "settingTodoOpenOnDescription",
+  },
+  "todo.add_again": {
+    "title": "todoAddAgain",
+    "description": "settingTodoAddAgainDescription",
+  },
+  "todo.allow_edit": {
+    "title": "settingTodoAllowEditTitle",
+    "description": "settingTodoAllowEditDescription",
+  },
+  "todo.allow_delete": {
+    "title": "settingTodoAllowDeleteTitle",
+    "description": "settingTodoAllowDeleteDescription",
+  },
+  "todo.face_focus": {
+    "title": "settingCalendarFaceFocusTitle",
+    "description": "settingTodoFaceFocusDescription",
+  },
+  "todo.menu": {
+    "title": "settingShowInKioskMenuTitle",
+    "description": "settingUiDrawerItemsDescription",
+  },
+  "todo.idle_close_minutes": {
+    "title": "settingCalendarIdleCloseMinutesTitle",
+    "description": "settingIdleCloseCompassDescription",
+  },
+  "kiosk.allow_todo": {
+    "title": "todoTitle",
+    "description": "settingKioskAllowTodoDescription",
   },
 };

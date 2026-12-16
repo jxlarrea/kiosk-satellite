@@ -382,6 +382,7 @@ PickSpec drawerItemSpec(BuildContext context, AppContainer container) {
     'alarms': (strings.alarmsTitle, 'mdi:alarm'),
     'timers': (strings.voiceTimersViewTitle, 'mdi:timer-outline'),
     'calendar': (strings.calendarTitle, 'mdi:calendar-month-outline'),
+    'todo': (strings.todoTitle, 'mdi:format-list-checks'),
     'music_library': (strings.libraryTitle, 'mdi:music-box-multiple-outline'),
     'music_assistant': (strings.drawerMusicAssistant, 'mdi:music'),
     'player': (
@@ -2355,12 +2356,18 @@ class PickRow extends StatefulWidget {
     this.fallbackLabel,
     this.flagMissing = true,
     this.emptyIsPick = false,
+    this.stacked = false,
   });
 
   final String title;
   final String? description;
   final PickSpec spec;
   final String value;
+
+  /// In a dialog: the name, the field across the dialog and the
+  /// description under it, with no inset of its own. A dialog is narrow
+  /// on any screen, so the field never sits beside the text.
+  final bool stacked;
 
   /// The picked id, or null when Clear was pressed.
   final ValueChanged<String?> onPick;
@@ -2425,6 +2432,48 @@ class _PickRowState extends State<PickRow> {
           enabled: widget.enabled,
           onTap: _open,
         );
+        if (widget.stacked) {
+          final theme = Theme.of(context);
+          final tiles = theme.listTileTheme;
+          return Padding(
+            padding: const EdgeInsets.symmetric(vertical: 13),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  widget.title,
+                  style: tiles.titleTextStyle ?? theme.textTheme.bodyLarge,
+                ),
+                const SizedBox(height: 6),
+                SizedBox(width: double.infinity, child: field),
+                if (gone || widget.description != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: DefaultTextStyle.merge(
+                      style:
+                          tiles.subtitleTextStyle ?? theme.textTheme.bodyMedium,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          if (gone)
+                            Text(
+                              widget.missingText ??
+                                  haText(
+                                    context,
+                                    'This entity is gone from Home Assistant. Choose another.',
+                                  ),
+                              style: TextStyle(color: error),
+                            ),
+                          if (widget.description != null)
+                            Text(widget.description!),
+                        ],
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          );
+        }
         final tight = tightPane(context);
         return SettingsRow(
           title: Text(widget.title),

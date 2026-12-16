@@ -213,5 +213,6 @@ const gestureTextMessageIds = <String, String>{
   "Open the alarm list": "gestureOpenAlarmList",
   "Open the timers": "gestureOpenTimers",
   "Open the next alarm": "gestureOpenNextAlarm",
-  "Ground Control Vision Match": "gestureGroundControlVisionMatch"
+  "Ground Control Vision Match": "gestureGroundControlVisionMatch",
+  "Open the to-do lists": "gestureOpenTodo"
 };

@@ -633,6 +633,9 @@ class GesturesManager extends Manager {
         return _run('openCalendar', {
           if (a['view'] is String) 'view': a['view'],
         });
+      case 'todo':
+        // Opened by a ks://todo link, on the list the link names.
+        return _run('openTodo', {if (a['list'] is String) 'list': a['list']});
       case 'music_library':
         // Like the calendar, not behind the kiosk menu's switches. It
         // fails with nothing to browse: no source is set up.

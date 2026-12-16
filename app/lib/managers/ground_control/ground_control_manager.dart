@@ -87,6 +87,14 @@ class GroundControlManager extends Manager {
   /// What Home Assistant says of the person entities Ground Control's
   /// people are linked to (their Person under What's theirs), by entity id,
   /// looked up once per people list. Null for an entity it doesn't have.
+  /// What "my [thing]" is for a speaker Ground Control keeps none for, set
+  /// by the composition root: the to-do list Settings > To-do links to
+  /// their person or names after them.
+  String? Function(String thing, Speaking speaker)? mineFallback;
+
+  /// Whether someone in the home has a [thing] of their own that way.
+  bool Function(String thing)? mineOthers;
+
   final _haPersons = <String, Future<HaPerson?>>{};
 
   /// The lookups already answered, for the states read synchronously.
@@ -484,13 +492,20 @@ class GroundControlManager extends Manager {
         params: const {'thing': 'todo_list, calendar, playlist or person'},
         // The voice requests manager logs each one with its outcome.
         quiet: true,
-        handler: (p) async => CommandResult.ok(
-          resolveMine(
-            '${p['thing'] ?? ''}'.trim(),
-            p.containsKey('speaking') ? Speaking.from(p['speaking']) : speaking,
-            people,
-          ),
-        ),
+        handler: (p) async {
+          final thing = '${p['thing'] ?? ''}'.trim();
+          return CommandResult.ok(
+            resolveMine(
+              thing,
+              p.containsKey('speaking')
+                  ? Speaking.from(p['speaking'])
+                  : speaking,
+              people,
+              fallback: (speaker) => mineFallback?.call(thing, speaker),
+              othersHave: mineOthers?.call(thing) ?? false,
+            ),
+          );
+        },
       ),
     );
     await _apply();

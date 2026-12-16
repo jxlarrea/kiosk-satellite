@@ -2590,6 +2590,7 @@ class EspEntitySurface {
             : const [
                 'hideCameraView',
                 'hideCalendar',
+                'hideTodo',
                 'hideMusicLibrary',
                 'hideAlarms',
                 'hideAppLauncher',

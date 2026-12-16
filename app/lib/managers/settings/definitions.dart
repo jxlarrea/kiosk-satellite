@@ -16,6 +16,7 @@ import '../btproxy/node_name.dart';
 import '../music_library/library_hidden.dart';
 import '../music_library/music_pick.dart';
 import '../navigation/compass_layout.dart';
+import '../todo/todo_model.dart' show validateTodoSources;
 
 enum SettingType { string, boolean, number, select, password }
 
@@ -1388,6 +1389,18 @@ const kioskAllowCalendar = SettingDef<bool>(
   defaultValue: true,
   title: 'Calendar',
   description: 'Open the family calendar from the kiosk menu.',
+  category: 'Kiosk',
+  section: 'Allowed Actions',
+  subpage: 'Allowed Actions',
+  dependsOn: 'kiosk.allow_drawer',
+);
+
+const kioskAllowTodo = SettingDef<bool>(
+  key: 'kiosk.allow_todo',
+  type: SettingType.boolean,
+  defaultValue: true,
+  title: 'To-do',
+  description: 'Open the to-do lists from the kiosk menu.',
   category: 'Kiosk',
   section: 'Allowed Actions',
   subpage: 'Allowed Actions',
@@ -9355,6 +9368,19 @@ const visionMatchLinkCalendarFocus = SettingDef<String>(
   linksTo: 'calendar.face_focus',
 );
 
+const visionMatchLinkTodoFocus = SettingDef<String>(
+  key: 'vision_match.link_todo_focus',
+  type: SettingType.string,
+  defaultValue: '',
+  title: 'Focus on who is at the kiosk',
+  description: 'To-do > Ground Control Vision Match',
+  category: 'Ground Control',
+  subpage: 'Vision Match',
+  section: 'Used in other settings',
+  dependsOn: 'vision_match.face_recognition',
+  linksTo: 'todo.face_focus',
+);
+
 /// The People setting each Chosen people option lists, for the values on
 /// Vision Match > Used in other settings.
 const groundControlPeopleOf = {
@@ -14958,6 +14984,177 @@ const calendarIdleCloseMinutes = SettingDef<String>(
   },
 );
 
+// ── To-do ───────────────────────────────────────────────────────────────
+// Home Assistant's to-do lists as a full screen view and a dashboard card.
+// The lists are hand-edited on both surfaces (the Lists card in Settings >
+// To-do, the To-do page on the remote); the rest renders from these
+// definitions.
+
+/// What Settings changed about the to-do lists, a JSON array of
+/// `{entity, name, color: "r,g,b", icon, person, on}` in the order the
+/// rail and the chips take. Every to-do list in Home Assistant shows
+/// without being added, so a list missing here comes after these, on. A
+/// household shares its lists, so they travel with the To-do fleet
+/// category.
+const todoLists = SettingDef<String>(
+  key: 'todo.lists',
+  type: SettingType.string,
+  defaultValue: '[]',
+  title: 'Lists',
+  description: 'The Home Assistant to-do lists as this kiosk shows them.',
+  category: 'To-do',
+  hidden: true,
+  validator: validateTodoSources,
+);
+
+/// The lists hidden on this kiosk, a JSON array of entity ids. The kitchen
+/// can hide a list the hall shows.
+const todoHidden = SettingDef<String>(
+  key: 'todo.hidden',
+  type: SettingType.string,
+  defaultValue: '[]',
+  title: 'Hidden lists',
+  description: 'The to-do lists hidden on this kiosk.',
+  category: 'To-do',
+  hidden: true,
+  perDevice: true,
+);
+
+/// The order of a list's open items, set from the view's menu.
+const todoSort = SettingDef<String>(
+  key: 'todo.sort',
+  type: SettingType.select,
+  defaultValue: 'manual',
+  title: 'Sort by',
+  description: 'The order of the open items.',
+  category: 'To-do',
+  hidden: true,
+  perDevice: true,
+  options: ['manual', 'due', 'name'],
+  optionLabels: {'manual': 'My order', 'due': 'Due date', 'name': 'Name'},
+);
+
+/// The Completed section under a list's open items, set from the view's
+/// menu.
+const todoShowCompleted = SettingDef<bool>(
+  key: 'todo.show_completed',
+  type: SettingType.boolean,
+  defaultValue: true,
+  title: 'Show completed',
+  description: 'Shows the completed items under the open ones.',
+  category: 'To-do',
+  hidden: true,
+  perDevice: true,
+);
+
+/// The list the view had open last, for [todoOpenOn] `last`.
+const todoLastList = SettingDef<String>(
+  key: 'todo.last_list',
+  type: SettingType.string,
+  defaultValue: '',
+  title: 'Last list',
+  description: 'The list the To-do view had open last.',
+  category: 'To-do',
+  hidden: true,
+  perDevice: true,
+);
+
+const todoOpenOn = SettingDef<String>(
+  key: 'todo.open_on',
+  type: SettingType.select,
+  defaultValue: 'today',
+  title: 'Open on',
+  description: 'The list the view starts with.',
+  category: 'To-do',
+  section: 'Display',
+  options: ['today', 'first', 'last'],
+  optionLabels: {
+    'today': 'Today',
+    'first': 'The first list',
+    'last': 'The list open last',
+  },
+);
+
+/// The Add again row: the items completed before, offered while adding.
+const todoAddAgain = SettingDef<bool>(
+  key: 'todo.add_again',
+  type: SettingType.boolean,
+  defaultValue: true,
+  title: 'Add again',
+  description: 'Offers items completed before while adding.',
+  category: 'To-do',
+  section: 'Display',
+);
+
+/// The add field and the item editor. Off leaves checking items off.
+const todoAllowEdit = SettingDef<bool>(
+  key: 'todo.allow_edit',
+  type: SettingType.boolean,
+  defaultValue: true,
+  title: 'Allow adding and editing items',
+  description: 'Adds the add field and the item editor.',
+  category: 'To-do',
+  section: 'Editing',
+);
+
+/// Delete on an item and Clear completed, apart from [todoAllowEdit] so a
+/// shared kiosk can take new items without losing any.
+const todoAllowDelete = SettingDef<bool>(
+  key: 'todo.allow_delete',
+  type: SettingType.boolean,
+  defaultValue: true,
+  title: 'Allow deleting items',
+  description: 'Adds Delete and Clear completed.',
+  category: 'To-do',
+  section: 'Editing',
+);
+
+/// To-do > Ground Control Vision Match: the view opens on the list of the
+/// person Face Recognition names at the kiosk.
+const todoFaceFocus = SettingDef<bool>(
+  key: 'todo.face_focus',
+  type: SettingType.boolean,
+  defaultValue: true,
+  title: 'Focus on who is at the kiosk',
+  description: 'Opens on the list of the person recognized at the kiosk.',
+  category: 'To-do',
+  section: 'Ground Control Vision Match',
+  alsoDependsOn: 'vision_match.face_recognition',
+  groundControl: 'vision',
+);
+
+/// A link to Drawer menu items, which decides every row of the kiosk menu.
+const todoMenu = SettingDef<bool>(
+  key: 'todo.menu',
+  type: SettingType.boolean,
+  defaultValue: true,
+  title: 'Show in the kiosk menu',
+  description: 'Choose the items the drawer menu shows and their order.',
+  category: 'To-do',
+  section: 'Kiosk',
+  linksTo: 'ui.drawer_items',
+);
+
+const todoIdleCloseMinutes = SettingDef<String>(
+  key: 'todo.idle_close_minutes',
+  type: SettingType.select,
+  defaultValue: '2',
+  title: 'Close when idle',
+  description:
+      'Returns to the dashboard after no touch for this long. In the '
+      'Compass layout, Return to center applies instead.',
+  category: 'To-do',
+  section: 'Kiosk',
+  options: ['0', '1', '2', '5', '10'],
+  optionLabels: {
+    '0': 'Never',
+    '1': '1 minute',
+    '2': '2 minutes',
+    '5': '5 minutes',
+    '10': '10 minutes',
+  },
+);
+
 /// The calendars must decode, or the list is refused rather than stored:
 /// a bad write over the API would otherwise drop every calendar.
 String? validateCalendarList(Object? value) {
@@ -15016,6 +15213,7 @@ const fleetSyncCategories = <(String, String, String)>[
   ('Intercom', 'Intercom', 'the key, unless synced as a credential'),
   ('Alarms', 'Alarms', 'the alarms themselves'),
   ('Calendar', 'Calendar', 'the calendars hidden with their chips'),
+  ('To-do', 'To-do', 'the lists hidden on a kiosk'),
   ('Timers', 'Timers', 'the kiosks picked in Share with, the timer sound'),
   (
     'Device',
@@ -17186,6 +17384,7 @@ const List<SettingDef<Object>> allSettings = [
   kioskAllowAlarms,
   kioskAllowTimers,
   kioskAllowCalendar,
+  kioskAllowTodo,
   kioskAllowMusicLibrary,
   kioskAllowMusic,
   kioskAllowSendspinPlayer,
@@ -17685,6 +17884,7 @@ const List<SettingDef<Object>> allSettings = [
   visionMatchLinkGestureWho,
   visionMatchLinkGlanceWho,
   visionMatchLinkCalendarFocus,
+  visionMatchLinkTodoFocus,
   voiceWakeWordSensitivity,
   voiceWakeWordFineTune,
   voiceNoiseGate,
@@ -18023,4 +18223,16 @@ const List<SettingDef<Object>> allSettings = [
   calendarFaceFocus,
   calendarIdleCloseMinutes,
   calendarMenu,
+  todoLists,
+  todoHidden,
+  todoSort,
+  todoShowCompleted,
+  todoLastList,
+  todoOpenOn,
+  todoAddAgain,
+  todoAllowEdit,
+  todoAllowDelete,
+  todoFaceFocus,
+  todoIdleCloseMinutes,
+  todoMenu,
 ];

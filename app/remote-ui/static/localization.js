@@ -121,6 +121,7 @@ export function settingsPageText(category, english) {
     : category === 'Timers' || category === 'timers' ? timersPageText(english)
     // Its groups reuse the sidebar's group names.
     : category === 'Calendar' || category === 'calendar' ? calendarPageText(english)
+    : category === 'To-do' || category === 'todo' ? todoPageText(english)
     : category === 'Browser' || category === 'browser' ? browserPageText(english)
     : category === 'Sendspin' || category === 'sendspin' ? mediaText(english) : english;
 }
@@ -158,6 +159,22 @@ const CALENDAR_PAGE_TEXT = {
   'Voice Calendar': 'calendarVoiceSection',
   'Manage the calendar using Voice Satellite': 'calendarVoiceManage',
   'Needs the Kiosk Satellite calendar blueprint and an LLM conversation agent in Home Assistant.': 'calendarVoiceHint',
+};
+
+// The To-do page's groups are named as the Calendar page's are.
+function todoPageText(english) {
+  if (english === 'Display' || english === 'Kiosk') return navigationText(english);
+  if (english === 'Ground Control Vision Match') return kioskText(english);
+  if (english === 'Editing') return t('calendarEditingSection', {}, english);
+  const id = TODO_PAGE_TEXT[english];
+  return id ? t(id, {}, english) : english;
+}
+
+// The To-do page's hand-built rows that search finds.
+const TODO_PAGE_TEXT = {
+  'Voice To-do': 'todoVoiceSection',
+  'Manage to-do lists using Voice Satellite': 'todoVoiceManage',
+  'Needs the Kiosk Satellite to-do blueprint and an LLM conversation agent in Home Assistant.': 'todoVoiceHint',
 };
 
 function calendarPageText(english) {

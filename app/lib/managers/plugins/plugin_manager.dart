@@ -392,6 +392,10 @@ class PluginManager extends Manager implements FleetPluginHost {
   /// app container before [init].
   PluginCalendarFeed? calendar;
 
+  /// Home Assistant's to-do lists, for getTodoLists. Set by the app
+  /// container before [init].
+  PluginTodoFeed? todo;
+
   /// The device camera for the camera and barcode capabilities. Set by the
   /// app container before [init].
   PluginCamera? camera;
@@ -540,6 +544,7 @@ class PluginManager extends Manager implements FleetPluginHost {
       screensaver: screensaverFeed,
       player: player,
       calendar: calendar,
+      todo: todo,
     );
     channel.setMethodCallHandler((call) async {
       if (_disposed) return null;

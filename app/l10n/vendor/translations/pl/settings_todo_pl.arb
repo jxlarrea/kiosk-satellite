@@ -1,0 +1,18 @@
+{
+  "@@locale": "pl",
+  "settingTodoOpenOnTitle": "Po otwarciu",
+  "settingTodoOpenOnDescription": "Lista, od której zaczyna się widok.",
+  "todoOpenOnFirst": "Pierwsza lista",
+  "todoOpenOnLast": "Ostatnio otwarta lista",
+  "settingTodoAddAgainDescription": "Podpowiada wcześniej ukończone pozycje podczas dodawania.",
+  "settingTodoAllowEditTitle": "Zezwalaj na dodawanie i edytowanie pozycji",
+  "settingTodoAllowEditDescription": "Dodaje pole dodawania i edytor pozycji.",
+  "settingTodoAllowDeleteTitle": "Zezwalaj na usuwanie pozycji",
+  "settingTodoAllowDeleteDescription": "Dodaje przyciski „Usuń” i „Wyczyść ukończone”.",
+  "settingTodoFaceFocusDescription": "Otwiera listę osoby rozpoznanej przy kiosku.",
+  "settingKioskAllowTodoDescription": "Otwieraj listy zadań z menu kiosku.",
+  "settingsMenuTodoSummary": "Listy zadań z Home Assistant",
+  "fleetTheListsHiddenOnAKiosk": "listy ukryte na kiosku",
+  "settingVisionMatchLinkTodoFocusDescription": "Listy zadań > Ground Control Vision Match",
+  "gestureOpenTodo": "Otwórz listy zadań"
+}

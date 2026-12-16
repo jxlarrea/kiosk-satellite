@@ -23,6 +23,8 @@ import 'package:kiosk_satellite/managers/native_dashboards/dashboard_fields.dart
 import 'package:kiosk_satellite/managers/native_dashboards/dashboard_model.dart';
 import 'package:kiosk_satellite/managers/voice_timers/voice_timer_manager.dart';
 import 'package:kiosk_satellite/managers/native_dashboards/dashboard_timers.dart';
+import 'package:kiosk_satellite/managers/native_dashboards/dashboard_todo.dart';
+import 'package:kiosk_satellite/managers/todo/todo_model.dart';
 import 'package:kiosk_satellite/managers/native_dashboards/dashboard_socket.dart';
 import 'package:kiosk_satellite/managers/native_dashboards/entity_store.dart';
 import 'package:kiosk_satellite/managers/native_dashboards/native_dashboard_manager.dart';
@@ -11215,6 +11217,126 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('a plugin card lists the kiosk\'s to-do lists', (tester) async {
+      final card = PluginCard.fromManifest(
+        'chores',
+        {'key': 'chores', 'name': 'Chores'},
+        {
+          'type': 'column',
+          'children': [
+            {'type': 'text', 'text': '="Lists " + len(todo_lists)'},
+            // The example of docs/dashboard-cards.md in the plugins repo.
+            {
+              'type': 'repeat',
+              'items': '=filter(todo_lists, l => !l.hidden)',
+              'template': {
+                'type': 'row',
+                'gap': 8,
+                'tap': {
+                  'action': 'navigate',
+                  'navigation_path': "='ks://todo/' + item.entity",
+                },
+                'children': [
+                  {
+                    'type': 'icon',
+                    'icon': '=item.icon',
+                    'color': '=item.color',
+                  },
+                  {'type': 'text', 'text': '="Row " + item.name', 'flex': 1},
+                  {'type': 'text', 'text': "=item.open ?? ''"},
+                ],
+              },
+            },
+            {
+              'type': 'repeat',
+              'items': '=todo_lists',
+              'template': {
+                'type': 'text',
+                'text':
+                    '=item.name + " " + item.entity + " " + item.color + " " + '
+                    'item.icon + " " + (item.person ?? "nobody") + " " + '
+                    'item.open + (item.hidden ? " hidden" : "")',
+              },
+            },
+          ],
+        },
+      )!;
+      dashboardPluginCards.replaceAll({card.type: card});
+      addTearDown(() => dashboardPluginCards.replaceAll(const {}));
+      Future<void> draw() async {
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: buildTheme(Brightness.light),
+            home: Builder(
+              builder: (c) => Center(
+                child: SizedBox(
+                  width: 400,
+                  height: 600,
+                  child: DashboardCardView(
+                    card: DashboardCard.fromJson({'type': card.type}, 'card'),
+                    scope: CardScope(
+                      manager,
+                      DashboardTheme.of(c),
+                      DashboardMetrics.of(ScreenClass.regular),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pump();
+      }
+
+      // A kiosk without the lists has none.
+      await draw();
+      expect(find.text('Lists 0'), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+      final todo = _FakeTemplateTodo();
+      manager.todo = todo;
+      addTearDown(() => manager.todo = null);
+      await draw();
+      expect(find.text('Lists 2'), findsOneWidget);
+      expect(
+        find.text('Leo todo.leo #4c6fa5 mdi:format-list-checks person.leo 3'),
+        findsOneWidget,
+      );
+      expect(
+        find.text('Groceries todo.groceries #488284 mdi:cart-outline nobody 9'),
+        findsOneWidget,
+      );
+      expect(find.text('Row Leo'), findsOneWidget);
+      expect(find.text('Row Groceries'), findsOneWidget);
+      expect(find.text('9'), findsOneWidget);
+      // The card keeps the lists read from Home Assistant, with no items.
+      expect(todo.watching.values.single, isEmpty);
+      // It follows the count of open items and a list hidden on the kiosk.
+      todo.all = [
+        todo.all.first,
+        const TodoList(
+          entity: 'todo.groceries',
+          name: 'Groceries',
+          color: '72,130,132',
+          icon: 'mdi:cart-outline',
+          hiddenHere: true,
+          open: 8,
+        ),
+      ];
+      todo.changed();
+      await tester.pump();
+      expect(
+        find.text(
+          'Groceries todo.groceries #488284 mdi:cart-outline nobody 8 hidden',
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('Row Groceries'), findsNothing);
+      // A card off the screen lets go of the lists.
+      await tester.pumpWidget(const SizedBox());
+      expect(todo.watching, isEmpty);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('a plugin card lists the player\'s queue and plays from it', (
       tester,
     ) async {
@@ -12111,6 +12233,44 @@ class _FakeTimers implements DashboardTimers {
 
 /// The calendars of Settings > Calendar as a plugin card's template reads
 /// them, Home with no person.
+class _FakeTemplateTodo extends ChangeNotifier implements DashboardTodo {
+  @override
+  Listenable get changes => this;
+
+  @override
+  List<TodoList> all = const [
+    TodoList(
+      entity: 'todo.leo',
+      name: 'Leo',
+      color: '76,111,165',
+      person: 'person.leo',
+      open: 3,
+    ),
+    TodoList(
+      entity: 'todo.groceries',
+      name: 'Groceries',
+      color: '72,130,132',
+      icon: 'mdi:cart-outline',
+      open: 9,
+    ),
+    TodoList(entity: 'todo.work', name: 'Work', color: '0,0,0', on: false),
+  ];
+
+  final watching = <Object, Set<String>?>{};
+
+  @override
+  void watch(Object holder, {Set<String>? entities}) =>
+      watching[holder] = entities;
+
+  @override
+  void unwatch(Object holder) => watching.remove(holder);
+
+  void changed() => notifyListeners();
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
 class _FakeTemplateCalendar extends ChangeNotifier
     implements DashboardCalendar {
   @override

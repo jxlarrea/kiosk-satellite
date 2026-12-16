@@ -15,6 +15,7 @@ import 'alarm_ring_overlay.dart';
 import 'alarms_overlay.dart';
 import 'timers_overlay.dart';
 import 'calendar_overlay.dart';
+import 'todo_overlay.dart';
 import 'native_dashboard/dashboard_editor.dart' show kioskActionField;
 import 'native_dashboard/dashboard_preview.dart';
 import 'native_dashboard/native_dashboard_overlay.dart';
@@ -161,6 +162,7 @@ class _KioskScreenState extends State<KioskScreen>
     c.voice.covers,
     c.musicLibrary.visible,
     c.calendar.visible,
+    c.todo.visible,
     c.alarms.visible,
     c.voiceTimers.visible,
     c.launcher.visible,
@@ -191,6 +193,7 @@ class _KioskScreenState extends State<KioskScreen>
         c.voice.covers.value ||
         c.musicLibrary.visible.value ||
         c.calendar.visible.value ||
+        c.todo.visible.value ||
         c.alarms.visible.value ||
         c.voiceTimers.visible.value ||
         c.launcher.visible.value ||
@@ -385,6 +388,7 @@ class _KioskScreenState extends State<KioskScreen>
         !c.alarms.visible.value &&
         !c.voiceTimers.visible.value &&
         !c.calendar.visible.value &&
+        !c.todo.visible.value &&
         !c.musicLibrary.visible.value &&
         c.nativeDashboards.current.value == null &&
         c.camera.activeViewId.value == null &&
@@ -412,6 +416,7 @@ class _KioskScreenState extends State<KioskScreen>
           c.alarms.visible.value ||
           c.voiceTimers.visible.value ||
           c.calendar.visible.value ||
+          c.todo.visible.value ||
           c.musicLibrary.visible.value ||
           c.nativeDashboards.current.value != null,
       overlayUp: c.browser.overlayUrl.value != null,
@@ -458,6 +463,7 @@ class _KioskScreenState extends State<KioskScreen>
         c.alarms.visible.value = false;
         c.voiceTimers.visible.value = false;
         c.calendar.visible.value = false;
+        c.todo.visible.value = false;
         c.musicLibrary.visible.value = false;
         c.nativeDashboards.close();
       case BackAction.dismissOverlay:
@@ -851,6 +857,7 @@ class _KioskScreenState extends State<KioskScreen>
         c.alarms.visible.value = false;
         c.voiceTimers.visible.value = false;
         c.calendar.visible.value = false;
+        c.todo.visible.value = false;
         c.musicLibrary.visible.value = false;
       }
       return;
@@ -879,6 +886,7 @@ class _KioskScreenState extends State<KioskScreen>
         e.key == defs.kioskAllowAlarms.key ||
         e.key == defs.kioskAllowTimers.key ||
         e.key == defs.kioskAllowCalendar.key ||
+        e.key == defs.kioskAllowTodo.key ||
         e.key == defs.kioskAllowMusicLibrary.key ||
         e.key == defs.remoteEnabled.key ||
         e.key == defs.remoteFleetDiscovery.key) {
@@ -1106,6 +1114,7 @@ class _KioskScreenState extends State<KioskScreen>
       c.alarms.visible.value = false;
       c.voiceTimers.visible.value = false;
       c.calendar.visible.value = false;
+      c.todo.visible.value = false;
       c.musicLibrary.visible.value = false;
       if (c.camera.activeViewId.value != null) {
         c.camera.hideView(returnToPreviousApp: false);
@@ -1132,6 +1141,7 @@ class _KioskScreenState extends State<KioskScreen>
     c.alarms.visible.addListener(_onOverlayChanged);
     c.voiceTimers.visible.addListener(_onOverlayChanged);
     c.calendar.visible.addListener(_onOverlayChanged);
+    c.todo.visible.addListener(_onOverlayChanged);
     c.musicLibrary.visible.addListener(_onOverlayChanged);
     c.plugins.windows.addListener(_onOverlayChanged);
     _compass.menuVisible.addListener(_onOverlayChanged);
@@ -1654,6 +1664,7 @@ class _KioskScreenState extends State<KioskScreen>
         c.alarms.visible.value ||
         c.voiceTimers.visible.value ||
         c.calendar.visible.value ||
+        c.todo.visible.value ||
         c.musicLibrary.visible.value ||
         _compass.menuVisible.value ||
         c.nativeDashboards.current.value != null ||
@@ -1793,6 +1804,7 @@ class _KioskScreenState extends State<KioskScreen>
           c.alarms.visible.value ||
           c.voiceTimers.visible.value ||
           c.calendar.visible.value ||
+          c.todo.visible.value ||
           c.musicLibrary.visible.value ||
           _compass.menuVisible.value ||
           c.nativeDashboards.current.value != null ||
@@ -1983,6 +1995,7 @@ class _KioskScreenState extends State<KioskScreen>
     c.alarms.visible.removeListener(_onOverlayChanged);
     c.voiceTimers.visible.removeListener(_onOverlayChanged);
     c.calendar.visible.removeListener(_onOverlayChanged);
+    c.todo.visible.removeListener(_onOverlayChanged);
     c.musicLibrary.visible.removeListener(_onOverlayChanged);
     c.plugins.windows.removeListener(_onOverlayChanged);
     c.plugins.installed.removeListener(_onDrawerItemsChanged);
@@ -2005,6 +2018,7 @@ class _KioskScreenState extends State<KioskScreen>
         c.alarms.visible.value ||
         c.voiceTimers.visible.value ||
         c.calendar.visible.value ||
+        c.todo.visible.value ||
         c.musicLibrary.visible.value ||
         _compass.menuVisible.value ||
         c.nativeDashboards.current.value != null ||
@@ -2377,6 +2391,12 @@ class _KioskScreenState extends State<KioskScreen>
                       listenable: _pagesCover,
                       hidden: _pagesHidden,
                       child: CalendarOverlay(container: c),
+                    ),
+                    // The to-do lists, the same kind of page.
+                    _HiddenUnder(
+                      listenable: _pagesCover,
+                      hidden: _pagesHidden,
+                      child: TodoOverlay(container: c),
                     ),
                     // The music library, the same kind of page: full
                     // screen, below the screensaver, so Now Playing opened

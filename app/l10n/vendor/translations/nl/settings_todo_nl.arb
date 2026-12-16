@@ -1,0 +1,18 @@
+{
+  "@@locale": "nl",
+  "settingTodoOpenOnTitle": "Bij openen",
+  "settingTodoOpenOnDescription": "De lijst waarmee de weergave opent.",
+  "todoOpenOnFirst": "De eerste lijst",
+  "todoOpenOnLast": "De laatst geopende lijst",
+  "settingTodoAddAgainDescription": "Biedt bij het toevoegen eerder voltooide items aan.",
+  "settingTodoAllowEditTitle": "Items toevoegen en bewerken toestaan",
+  "settingTodoAllowEditDescription": "Voegt het invoerveld en de itemeditor toe.",
+  "settingTodoAllowDeleteTitle": "Items verwijderen toestaan",
+  "settingTodoAllowDeleteDescription": "Voegt Verwijderen en Voltooide wissen toe.",
+  "settingTodoFaceFocusDescription": "Opent met de lijst van de persoon die bij de kiosk is herkend.",
+  "settingKioskAllowTodoDescription": "Open de takenlijsten vanuit het kioskmenu.",
+  "settingsMenuTodoSummary": "Takenlijsten uit Home Assistant",
+  "fleetTheListsHiddenOnAKiosk": "de lijsten die op een kiosk zijn verborgen",
+  "settingVisionMatchLinkTodoFocusDescription": "Takenlijsten > Ground Control Vision Match",
+  "gestureOpenTodo": "Takenlijsten openen"
+}

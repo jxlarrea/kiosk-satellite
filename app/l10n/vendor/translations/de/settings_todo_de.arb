@@ -1,0 +1,18 @@
+{
+  "@@locale": "de",
+  "settingTodoOpenOnTitle": "Beim Öffnen",
+  "settingTodoOpenOnDescription": "Die Liste, mit der die Ansicht startet.",
+  "todoOpenOnFirst": "Die erste Liste",
+  "todoOpenOnLast": "Die zuletzt geöffnete Liste",
+  "settingTodoAddAgainDescription": "Bietet beim Hinzufügen früher erledigte Einträge an.",
+  "settingTodoAllowEditTitle": "Einträge hinzufügen und bearbeiten erlauben",
+  "settingTodoAllowEditDescription": "Fügt das Eingabefeld und den Editor für Einträge hinzu.",
+  "settingTodoAllowDeleteTitle": "Einträge löschen erlauben",
+  "settingTodoAllowDeleteDescription": "Fügt Löschen und Erledigte löschen hinzu.",
+  "settingTodoFaceFocusDescription": "Öffnet mit der Liste der am Kiosk erkannten Person.",
+  "settingKioskAllowTodoDescription": "Die To-do-Listen über das Kiosk-Menü öffnen.",
+  "settingsMenuTodoSummary": "To-do-Listen aus Home Assistant",
+  "fleetTheListsHiddenOnAKiosk": "die auf einem Kiosk ausgeblendeten Listen",
+  "settingVisionMatchLinkTodoFocusDescription": "To-do-Listen > Ground Control Vision Match",
+  "gestureOpenTodo": "To-do-Listen öffnen"
+}

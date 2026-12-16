@@ -667,6 +667,24 @@ Takes any other key too, for its templates to read as `config`.
 | `tap_action` | an [action](#actions) |
 | `hold_action` | an [action](#actions) |
 
+### To-do
+
+`type: todo`
+
+| Key | Value |
+| --- | --- |
+| `title` | text or number |
+| `layout` | `list`, `chips`, `today`, `lists`, `compact`, `count` |
+| `entity` | entity ID |
+| `lists` | list of texts |
+| `items` | whole number, 1 to 30 |
+| `show_completed` | `true` or `false` |
+| `show_due` | `true` or `false` |
+| `add_button` | `true` or `false` |
+| `confirm` | `true` or `false` |
+| `tap_action` | an [action](#actions) |
+| `hold_action` | an [action](#actions) |
+
 ### Energy flow
 
 `type: energy-flow`

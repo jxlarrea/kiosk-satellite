@@ -61,6 +61,8 @@
 ///  - timers:           open the full screen timers view
 ///  - calendar:         open the calendar, on view? (day, week, month,
 ///                      schedule) when a ks:// link names one
+///  - todo:             open the To-do view, on list? (today, upcoming or
+///                      a to-do entity) when a ks:// link names one
 ///  - music_library:    open the Music Library
 ///  - voice_wake:       start a voice command, as if the wake word fired
 ///  - voice_stop:       dismiss a ringing timer, else end the voice turn
@@ -350,6 +352,8 @@ String describeGestureAction(Map<String, Object?> action) {
       return 'Open the timers';
     case 'calendar':
       return 'Open the calendar';
+    case 'todo':
+      return 'Open the to-do lists';
     case 'music_library':
       return 'Open Music Library';
     case 'ha_service':

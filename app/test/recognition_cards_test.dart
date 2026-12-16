@@ -196,6 +196,20 @@ void main() {
     });
   });
 
+  test('the to-do list shown for a face shows the action card', () {
+    fakeAsync((async) {
+      build(async, {'ks.vision_match.show_arrivals': false});
+      see(async, [ana]);
+      bus.publish(const FaceTodoFocused(id: 'ana', name: 'Ana'));
+      async.flushMicrotasks();
+      expect(cards.card.value?.action, FaceAction.todoFocused);
+      expect(cards.card.value?.name, 'Ana');
+      expect(cards.card.value?.color, '#56814F');
+      pass(async, RecognitionCards.actionSpan);
+      expect(cards.card.value, isNull);
+    });
+  });
+
   test('a tap action Face Recognition allowed shows the action card', () {
     fakeAsync((async) {
       build(async, {'ks.vision_match.show_arrivals': false});

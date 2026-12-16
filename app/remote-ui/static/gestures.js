@@ -48,7 +48,7 @@ const HEADLESS_TRIGGERS = new Set(['button', 'claps', 'plugin']);
 const DISPLAY_ACTIONS = new Set([
   'navigate', 'refresh', 'url', 'camera_view', 'sendspin_player', 'now_playing',
   'music_assistant', 'app_launcher', 'intercom_open', 'screensaver', 'screensaver_stop',
-  'hold_mode', 'ha_kiosk', 'launch_app', 'open_uri', 'android_settings', 'calendar',
+  'hold_mode', 'ha_kiosk', 'launch_app', 'open_uri', 'android_settings', 'calendar', 'todo',
   'music_library', 'alarms', 'alarm_next', 'timers',
 ]);
 // The buttons that reach the app. The Echo Dot's LineageOS build keeps the
@@ -81,6 +81,7 @@ export const GESTURE_ACTION_GROUPS = [
     ['alarm_next', 'Open the next alarm', 'alarmOn'],
     ['timers', 'Open the timers', 'timer'],
     ['calendar', 'Open the calendar', 'calendar'],
+    ['todo', 'Open the to-do lists', 'checklist'],
     ['voice_wake', 'Start a voice command', 'mic'],
     ['voice_stop', 'Stop the voice assistant', 'stop'],
     ['voice_mute', 'Mute or unmute Voice Satellite', 'micOff'],
@@ -189,6 +190,7 @@ export function describeGestureAction(a) {
     case 'alarm_next': return gestureText('Open the next alarm');
     case 'timers': return gestureText('Open the timers');
     case 'calendar': return gestureText('Open the calendar');
+    case 'todo': return gestureText('Open the to-do lists');
     case 'music_library': return gestureText('Open Music Library');
     case 'voice_wake': return gestureText('Start a voice command');
     case 'voice_stop': return gestureText('Stop the voice assistant');
@@ -558,7 +560,7 @@ export async function pickGestureAction(current, { toggle = false } = {}) {
     case 'ha_kiosk': case 'now_playing': case 'music_assistant':
     case 'media_play_pause': case 'intercom_open': case 'intercom_hangup':
     case 'intercom_answer': case 'intercom_decline':
-    case 'alarm_stop': case 'alarm_snooze': case 'calendar': case 'refresh':
+    case 'alarm_stop': case 'alarm_snooze': case 'calendar': case 'todo': case 'refresh':
     case 'alarms': case 'alarm_next': case 'timers':
     case 'music_library':
     case 'voice_wake': case 'voice_stop': case 'voice_mute':
@@ -964,6 +966,7 @@ export const CATEGORY_TABS = [
   ['tab-intercom', ['Intercom']],
   ['tab-alarms', ['Alarms']],
   ['tab-calendar', ['Calendar']],
+  ['tab-todo', ['To-do']],
   ['tab-timers', ['Timers']],
   ['tab-esphome', ['ESPHome']],
   ['tab-leds', ['LED Control']],

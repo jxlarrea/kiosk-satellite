@@ -173,5 +173,6 @@ export const fleetTextMessageIds = {
   "No plugins installed on this kiosk": "fleetNoPluginsInstalledOnThisKiosk",
   "Kiosks on this profile install these and take their settings from this kiosk.": "fleetKiosksOnThisProfileInstallTheseAndTakeTheir",
   "the calendars hidden with their chips": "fleetTheCalendarsHiddenWithTheirChips",
-  "the kiosks picked in Share with, the timer sound": "fleetTheKiosksPickedInShareWithTheTimerSound"
+  "the kiosks picked in Share with, the timer sound": "fleetTheKiosksPickedInShareWithTheTimerSound",
+  "the lists hidden on a kiosk": "fleetTheListsHiddenOnAKiosk"
 };

@@ -7,6 +7,7 @@ import 'package:intl/intl.dart';
 
 import '../compass/compass_touch_claims.dart';
 import '../../managers/native_dashboards/dashboard_calendar.dart';
+import '../../managers/native_dashboards/dashboard_todo.dart';
 import '../../managers/native_dashboards/dashboard_conditions.dart';
 import '../../managers/native_dashboards/dashboard_model.dart';
 import '../../managers/native_dashboards/entity_store.dart';
@@ -14,6 +15,7 @@ import '../../managers/native_dashboards/native_dashboard_manager.dart';
 import '../../managers/native_dashboards/plugin_cards.dart';
 import '../mdi_icon.dart';
 import 'calendar_card.dart';
+import 'todo_card.dart';
 import 'camera_card.dart';
 import 'card_picture.dart';
 import 'clock_card.dart';
@@ -304,6 +306,7 @@ class DashboardCardView extends StatelessWidget {
     'mini-media-player' => MiniMediaPlayerCard(card: card, scope: scope),
     'timers' => TimersCard(card: card, scope: scope),
     'calendar' => CalendarCard(card: card, scope: scope),
+    'todo' => TodoCard(card: card, scope: scope),
     'energy-flow' => EnergyFlowCard(card: card, scope: scope),
     'markdown' => MarkdownCard(card: card, scope: scope),
     'template' => TemplateCard(card: card, scope: scope),
@@ -676,6 +679,11 @@ Map<String, Object?>? tapAction(DashboardCard card, String? entity) {
     'calendar' => {
       'action': 'navigate',
       'navigation_path': calendarCardLink(card.config),
+    },
+    // The To-do view, on the card's list.
+    'todo' => {
+      'action': 'navigate',
+      'navigation_path': todoCardLink(card.config),
     },
     // Its plugin's popup, with the card's settings. The card drawn in
     // that popup has none to open.

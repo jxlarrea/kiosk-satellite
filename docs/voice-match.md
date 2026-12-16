@@ -119,7 +119,7 @@ Plugins that declare the `voice.match` capability can read who is talking as soo
 
 ## Personal Commands
 
-"Add milk to my list" goes on Ana's list when Ana says it and on Leo's list when Leo does. Set each person's to-do list, calendar and playlist on the People page of the Ground Control app. The kiosk gets them with the voices, so "my" is known on the kiosk with no extra trip to Ground Control. Anyone without a list of their own uses the shared list.
+"Add milk to my list" goes on Ana's list when Ana says it and on Leo's list when Leo does. Set each person's to-do list, calendar and playlist on the People page of the Ground Control app. The kiosk gets them with the voices, so "my" is known on the kiosk with no extra trip to Ground Control. Anyone without a list of their own uses the shared list. A person with no to-do list set on Ground Control gets the list linked to their person under [Settings, To-do](todo.md#people) on the kiosk.
 
 > [!NOTE]
 > These use the same events as the calendar and music blueprints, so the long-lived token under **Settings, Home Assistant** must belong to a Home Assistant administrator.
@@ -150,6 +150,6 @@ Add your own wording under the blueprint's **More sentences** fields. Those are 
 2. Create a script from it and pick the shared list.
 3. Expose the script to Assist under **Settings, Voice assistants, Expose**.
 
-The agent can then add to, read, check off and remove items. The [calendar](calendar.md#managing-the-calendar-by-voice) and [music](music-library.md#playing-music-by-voice) blueprints take "my calendar" and "my playlist" the same way. Every answer these blueprints get from the kiosk names the person talking in `speaking`.
+The agent can then add to, read, check off and remove items. A list named in the request is the one used: "add milk to the shopping list" goes on the shopping list whoever says it, and "add a haircut to Leo's list" on Leo's. "My list" and a request that names no list go by the voice. If the script was created before this was added, import the blueprint again to get the **List** field. The [calendar](calendar.md#managing-the-calendar-by-voice) and [music](music-library.md#playing-music-by-voice) blueprints take "my calendar" and "my playlist" the same way. Every answer these blueprints get from the kiosk names the person talking in `speaking`.
 
 When someone in the home has a list of their own but the voice is not recognized, the kiosk says it doesn't know who is speaking, so an item never lands on the wrong list.

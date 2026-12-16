@@ -8,6 +8,7 @@ import 'package:flutter/scheduler.dart';
 import '../../managers/native_dashboards/dashboard_model.dart';
 import '../../managers/native_dashboards/plugin_cards.dart';
 import 'calendar_card.dart';
+import 'todo_card.dart';
 import 'camera_card.dart';
 import 'clock_card.dart';
 import 'cover_card.dart';
@@ -269,6 +270,7 @@ double cardAutoHeight(
     'mini-media-player' => miniPlayerHeight(card, m),
     'timers' => timersCardHeight(card, width, m),
     'calendar' => calendarCardHeight(card, width, m),
+    'todo' => todoCardHeight(card, width, m),
     'energy-flow' => energyFlowCardHeight(card, width, m),
     'badges' => badgesHeight(card, width, m, shows: shows),
     'markdown' => markdownCardHeight(card, width, m),

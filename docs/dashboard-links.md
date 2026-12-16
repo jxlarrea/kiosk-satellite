@@ -36,6 +36,8 @@ A `ks://` link runs the same action a [gesture](gestures.md) can, with the same 
 | `ks://timers` | Opens the full screen [timers](timers.md) view. |
 | `ks://calendar` | Opens the [calendar](calendar.md) on its default view. |
 | `ks://calendar/<view>` | Opens the calendar on `day`, `week`, `month` or `schedule`. |
+| `ks://todo` | Opens the [to-do lists](todo.md) on the list set under **Open on**. |
+| `ks://todo/<list>` | Opens the to-do lists on `today`, `upcoming` or a to-do list by its entity, such as `ks://todo/todo.shopping_list`. |
 | `ks://music-library` | Opens the [Music Library](music-library.md). It does nothing until a source is set up. |
 | `ks://dashboard/<path>` | Opens that [native dashboard](native-dashboards.md). **Copy link** in the dashboard's menu copies it. |
 | `ks://dashboard/<path>/<view>` | Opens that native dashboard on that view. |

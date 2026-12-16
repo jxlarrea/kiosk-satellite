@@ -13,6 +13,7 @@ enum FaceAction {
   lockdownOff,
   voiceConfirmed,
   calendarFocused,
+  todoFocused,
   glanceActionAllowed,
 }
 
@@ -93,6 +94,11 @@ class RecognitionCards extends Manager {
       ..add(
         bus.on<FaceCalendarFocused>().listen(
           (e) => _act(e.id, e.name, FaceAction.calendarFocused),
+        ),
+      )
+      ..add(
+        bus.on<FaceTodoFocused>().listen(
+          (e) => _act(e.id, e.name, FaceAction.todoFocused),
         ),
       )
       ..add(

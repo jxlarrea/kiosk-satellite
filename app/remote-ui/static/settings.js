@@ -51,6 +51,7 @@ import { applyManagedBanners, renderFleetPage } from './fleetsync.js';
 import { decorateAnnouncementsPage, renderIntercomPage } from './intercom.js';
 import { renderAlarmsPage } from './alarms.js';
 import { renderCalendarPage } from './calendar.js';
+import { refreshTodoPage, renderTodoPage } from './todo.js';
 import { renderTimersPage } from './timers.js';
 import { renderCustomPagesPage } from './custom_pages.js';
 import { renderUrlFilterPage } from './url_filter.js';
@@ -239,6 +240,8 @@ const runtimeStateSettings = new Set([
   'alarms.list', 'alarms.runtime',
   // The Calendar page redraws its Calendars card itself.
   'calendar.calendars', 'calendar.hidden',
+  // The To-do page redraws its Lists card itself.
+  'todo.lists', 'todo.hidden', 'todo.sort', 'todo.show_completed', 'todo.last_list',
 ]);
 // The Announcements and Alarms text to speech rows and Voice Satellite's
 // Play sounds on, each a picker that repaints itself (intercom.js,
@@ -285,6 +288,7 @@ async function flushSettingsUpdates() {
     renderedSettings.set(setting.key, JSON.stringify(setting));
     if (runtimeStateSettings.has(setting.key)) {
       if (setting.key === 'calendar.calendars') renderCalendarPage();
+      if (setting.key === 'todo.lists' || setting.key === 'todo.hidden') refreshTodoPage();
       continue;
     }
     const shapeChanged = JSON.stringify({ ...previous, value: null })
@@ -1823,6 +1827,9 @@ kioskText('Lockdown Mode makes the dashboard non-interactive, arms every ' +
   // The Calendar tab: Open on the kiosk and the Calendars card over the
   // Display and Kiosk rows.
   renderCalendarPage();
+  // The To-do tab: the Lists card over the Display, Editing and Kiosk
+  // rows.
+  renderTodoPage();
   // The Timers tab: the timers themselves over the definition rows and
   // the Voice timers group under them.
   await renderTimersPage();

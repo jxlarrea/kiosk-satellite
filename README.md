@@ -74,6 +74,8 @@
 
 &bull; **Calendar:** Show your Home Assistant calendars as a family [calendar](https://kiosksatellite.com/docs/calendar/) with Day, Week, Month and Schedule views. Each person gets a color, and an event shared by several people is split between their colors.
 
+&bull; **To-do:** Show your Home Assistant [to-do lists](https://kiosksatellite.com/docs/todo/) on the kiosk and on native dashboard cards. Check items off, add new ones, set due dates and see what is due today across every list.
+
 <p align="center">
   <a href="assets/screenshots/calendar-day.png"><img src="assets/screenshots/calendar-day.png" alt="Calendar Days" width="320" /></a>
   <a href="assets/screenshots/calendar_schedule.png"><img src="assets/screenshots/calendar_schedule.png" alt="Calendar Schedule" width="320" /></a>

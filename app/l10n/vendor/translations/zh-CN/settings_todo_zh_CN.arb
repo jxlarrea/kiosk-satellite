@@ -1,0 +1,18 @@
+{
+  "@@locale": "zh_CN",
+  "settingTodoOpenOnTitle": "打开时显示",
+  "settingTodoOpenOnDescription": "打开视图时最先显示的清单。",
+  "todoOpenOnFirst": "第一个清单",
+  "todoOpenOnLast": "上次打开的清单",
+  "settingTodoAddAgainDescription": "添加时提供以前完成过的事项。",
+  "settingTodoAllowEditTitle": "允许添加和编辑事项",
+  "settingTodoAllowEditDescription": "提供添加输入框和事项编辑器。",
+  "settingTodoAllowDeleteTitle": "允许删除事项",
+  "settingTodoAllowDeleteDescription": "添加“删除”和“清除已完成”。",
+  "settingTodoFaceFocusDescription": "打开时显示在 Kiosk 前识别到的人的清单。",
+  "settingKioskAllowTodoDescription": "从 Kiosk 菜单打开待办事项清单。",
+  "settingsMenuTodoSummary": "来自 Home Assistant 的待办事项清单",
+  "fleetTheListsHiddenOnAKiosk": "在 Kiosk 上隐藏的清单",
+  "settingVisionMatchLinkTodoFocusDescription": "待办事项 > Ground Control Vision Match",
+  "gestureOpenTodo": "打开待办事项清单"
+}

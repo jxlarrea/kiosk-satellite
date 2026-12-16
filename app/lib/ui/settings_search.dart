@@ -167,6 +167,20 @@ const List<SettingsSearchEntry> handBuiltSearchEntries = [
     anchorId: "x:plugins:create",
   ),
   SettingsSearchEntry(
+    category: "To-do",
+    title: "Open To-do",
+    description: "Show the lists on this kiosk.",
+    anchorId: "x:todo_open",
+  ),
+  SettingsSearchEntry(
+    category: "To-do",
+    title: "Manage to-do lists using Voice Satellite",
+    description:
+        "Needs the Kiosk Satellite to-do blueprint and an LLM conversation "
+        "agent in Home Assistant.",
+    anchorId: "x:todo_voice",
+  ),
+  SettingsSearchEntry(
     category: "Calendar",
     title: "Open calendar",
     description: "Show the calendar on this kiosk.",
@@ -776,6 +790,7 @@ List<SettingsSearchEntry> buildSettingsSearchIndex(
   String Function(String)? alarmsTextFor,
   String Function(String)? timersTextFor,
   String Function(String)? calendarTextFor,
+  String Function(String)? todoTextFor,
   String Function(String)? mediaTextFor,
   String Function(String)? cameraStreamsTextFor,
   String Function(String)? cameraTextFor,
@@ -870,6 +885,8 @@ List<SettingsSearchEntry> buildSettingsSearchIndex(
         ? timersTextFor
         : textCategory == 'Calendar'
         ? calendarTextFor
+        : textCategory == 'To-do'
+        ? todoTextFor
         : textCategory == 'Sendspin'
         ? mediaTextFor
         : textCategory == 'Cameras'

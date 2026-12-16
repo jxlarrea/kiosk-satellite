@@ -5,12 +5,14 @@ blueprint:
     Lets an LLM conversation agent add to, read, check off and remove items
     from a to-do or shopping list by voice, in any language the agent
     speaks. Create a script from this blueprint and expose it to Assist.
-    With Ground Control's Voice Match, "my list" is the list of the person
-    talking, as set on Ground Control's People page, so the agent never
-    needs to know whose list is whose. Anyone without a list of their own,
-    and every request without Voice Match, uses the shared list picked
-    here. The kiosk needs its Home Assistant address and a token from an
-    administrator.
+    A list named in the request, like the shopping list or Leo's list, is
+    the one used. With Ground Control's Voice Match, "my list" is the list
+    of the person talking: the one set on Ground Control's People page, or
+    else the one linked to their person under Settings > To-do on the
+    kiosk, so the agent never needs to know whose list is whose. Anyone
+    without a list of their own, and every request without Voice Match
+    that names no list, uses the shared list picked here. The kiosk needs
+    its Home Assistant address and a token from an administrator.
   domain: script
   homeassistant:
     min_version: "2024.10.0"
@@ -30,13 +32,15 @@ mode: parallel
 max: 10
 
 description: >-
-  Adds to, reads, checks off and removes items on the user's to-do or
-  shopping list. Use it for any request about "my list", "the list" or
-  "the shopping list". It already knows whose list to use, from the voice
-  of the person talking, so never ask whose list it is. The response says
-  what happened and which list was used. Tell the user in their language.
-  When it says nobody was recognized, say you don't know who is speaking.
-  When an item was not found, offer the items it lists.
+  Adds to, reads, checks off and removes items on a to-do or shopping
+  list. Use it for any request about "my list", "the list", "the shopping
+  list" or a list named after a person or a purpose. When the user names a
+  list, pass that name as list_name. For "my list" or no list at all,
+  leave list_name empty: it already knows whose list to use, from the
+  voice of the person talking, so never ask whose list it is. The response
+  says what happened and which list was used. Tell the user in their
+  language. When it says nobody was recognized, say you don't know who is
+  speaking. When a list or an item was not found, offer the ones it lists.
 
 fields:
   action:
@@ -59,6 +63,14 @@ fields:
       (milk, call the plumber).
     selector:
       text:
+  list_name:
+    name: List
+    description: >-
+      Leave empty for "my list" and when the user names no list. When the
+      user names one, like the shopping list, the chores or Leo's list,
+      its name, as close to a to-do list in Home Assistant as you can.
+    selector:
+      text:
   kiosk:
     name: Kiosk
     description: >-
@@ -72,6 +84,37 @@ sequence:
       request: "{{ now().timestamp() }}-{{ range(10000) | random }}"
       shared: !input shared_list
       wanted: "{{ item | default('') | trim }}"
+      # The list the user named, without the words that only say "list".
+      asked: >-
+        {%- set raw = list_name | default('') | trim | lower -%}
+        {%- set raw = raw | regex_replace("^(the|my|our)\\s+", "") | regex_replace("\\s+(list|lists)$", "") | regex_replace("'s$", "") | trim -%}
+        {{ '' if raw in ['', 'my', 'mine', 'me', 'list', 'to-do', 'todo', 'to do'] else raw }}
+      lists: >-
+        {{ states.todo | map(attribute='name') | list }}
+      # The list named exactly, or else the first whose name holds the
+      # words or is held by them.
+      named: >-
+        {%- set ns = namespace(exact='', part='') -%}
+        {%- if asked -%}
+        {%- for s in states.todo -%}
+        {%- set n = s.name | lower | regex_replace("\\s+(list|lists)$", "") | trim -%}
+        {%- set key = asked | replace(' ', '_') -%}
+        {%- if not ns.exact and (n == asked or s.object_id == key) %}{% set ns.exact = s.entity_id %}{% endif -%}
+        {%- if not ns.part and (asked in n or n in asked or key in s.object_id) %}{% set ns.part = s.entity_id %}{% endif -%}
+        {%- endfor -%}
+        {%- endif -%}
+        {{ ns.exact or ns.part }}
+  - if:
+      - condition: template
+        value_template: "{{ asked != '' and named == '' }}"
+    then:
+      - variables:
+          result:
+            ok: false
+            error: "no to-do list by that name"
+            lists: "{{ lists }}"
+      - stop: No such list
+        response_variable: result
   - event: kiosk_satellite_mine
     event_data:
       id: "{{ request }}"
@@ -82,19 +125,20 @@ sequence:
         event_type: kiosk_satellite_mine_result
         event_data:
           id: "{{ request }}"
-    timeout: 2
+    # A named list needs no answer about whose list is whose.
+    timeout: "{{ 0 if named else 2 }}"
   # No kiosk answered: a request from outside a kiosk's voice turn, so the
   # shared list.
   - variables:
       mine: "{{ wait.trigger.event.data if wait.trigger else {'status': 'none'} }}"
-      list: "{{ mine.entity if mine.status == 'own' else shared }}"
+      list: "{{ named if named else (mine.entity if mine.status == 'own' else shared) }}"
       base:
         list: "{{ state_attr(list, 'friendly_name') or list }}"
-        whose: "{{ mine.speaking if mine.status == 'own' else 'shared' }}"
+        whose: "{{ 'named' if named else (mine.speaking if mine.status == 'own' else 'shared') }}"
         speaking: "{{ mine.speaking }}"
   - if:
       - condition: template
-        value_template: "{{ mine.status == 'no_speaker' }}"
+        value_template: "{{ not named and mine.status == 'no_speaker' }}"
     then:
       - variables:
           result:

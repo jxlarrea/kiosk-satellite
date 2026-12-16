@@ -9,9 +9,11 @@ import 'package:intl/intl.dart';
 import '../../managers/calendar/calendar_model.dart';
 import '../../managers/native_dashboards/dashboard_media.dart';
 import '../../managers/native_dashboards/dashboard_model.dart';
+import '../../managers/native_dashboards/dashboard_todo.dart';
 import '../../managers/native_dashboards/entity_store.dart';
 import '../../managers/native_dashboards/native_dashboard_manager.dart';
 import '../../managers/native_dashboards/plugin_cards.dart';
+import '../../managers/todo/todo_model.dart';
 import '../compass/compass_touch_claims.dart';
 import '../mdi_icon.dart';
 import 'dashboard_cards.dart';
@@ -96,6 +98,11 @@ class _TemplateCardViewState extends State<TemplateCardView> {
   Listenable? _calendars;
   String? _calendarsDrawn;
 
+  /// Home Assistant's to-do lists, read while the template reads
+  /// `todo_lists`, and the list last drawn. Their items move it too.
+  DashboardTodo? _todo;
+  String? _todoDrawn;
+
   /// The first expression that did not work in the last draw, with why,
   /// which edit mode shows over the card.
   final _failure = ValueNotifier<String?>(null);
@@ -151,6 +158,7 @@ class _TemplateCardViewState extends State<TemplateCardView> {
     _view?.removeListener(_changed);
     _player?.removeListener(_changed);
     _calendars?.removeListener(_calendarsChanged);
+    _releaseTodo();
     _releaseQueue();
     _tick?.cancel();
     _failure.dispose();
@@ -176,6 +184,21 @@ class _TemplateCardViewState extends State<TemplateCardView> {
   String _calendarList() {
     final cal = widget.scope.manager.calendar;
     return cal == null ? '' : '${pluginCalendars(cal.calendars, cal.hidden)}';
+  }
+
+  void _todoChanged() {
+    if (_todoList() != _todoDrawn) _changed();
+  }
+
+  String _todoList() {
+    final todo = widget.scope.manager.todo;
+    return todo == null ? '' : '${pluginTodoLists(todo.all)}';
+  }
+
+  void _releaseTodo() {
+    _todo?.changes.removeListener(_todoChanged);
+    _todo?.unwatch(this);
+    _todo = null;
   }
 
   /// Follows what the build just read: its entities, the time and the
@@ -217,6 +240,15 @@ class _TemplateCardViewState extends State<TemplateCardView> {
       _calendars = calendars?..addListener(_calendarsChanged);
     }
     if (calendars != null) _calendarsDrawn = _calendarList();
+    final todo = s.todo ? widget.scope.manager.todo : null;
+    if (todo != _todo) {
+      _releaseTodo();
+      // The lists and none of their items.
+      _todo = todo
+        ?..changes.addListener(_todoChanged)
+        ..watch(this, entities: const {});
+    }
+    if (todo != null) _todoDrawn = _todoList();
     final queueOf = s.queue ? widget.scope.manager.media : null;
     if (queueOf != _queueOf) {
       _releaseQueue();
@@ -430,6 +462,7 @@ class _Scope implements TemplateScope, TemplateFailures {
   bool player = false;
   bool queue = false;
   bool calendars = false;
+  bool todo = false;
   String? forecastOf;
 
   /// The expressions that did not work in this draw, each with why: the
@@ -578,6 +611,10 @@ class _Scope implements TemplateScope, TemplateFailures {
         return cal == null
             ? const []
             : pluginCalendars(cal.calendars, cal.hidden);
+      case 'todo_lists':
+        _root.todo = true;
+        final todo = card.manager.todo;
+        return todo == null ? const [] : pluginTodoLists(todo.all);
     }
     return null;
   }

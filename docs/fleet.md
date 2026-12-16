@@ -172,6 +172,7 @@ Certain settings remain unique to each kiosk regardless of the profile configura
 | Alarms | `alarms.list`, `alarms.runtime` |
 | Shared timers | `voice.timers_share_with` |
 | Calendar | `calendar.hidden` |
+| To-do | `todo.hidden`, `todo.sort`, `todo.show_completed`, `todo.last_list` |
 | Hold mode and Lockdown Mode | `ha.hold_mode`, `lockdown.enabled` |
 | Flashlight | `camera.flashlight` |
 | Face light | `screensaver.face_light`, `screensaver.face_light_source`, `screensaver.face_light_brightness`, `screensaver.face_light_fade` |
@@ -198,6 +199,8 @@ The Voice Satellite selects Home Assistant keeps for each kiosk travel with the 
 The Alarms category carries the alarm defaults (the volume, the tone, snooze, Silence after and sunrise lengths). The [alarms](alarms.md) themselves, and a ring or snooze in progress, stay on each kiosk.
 
 The Calendar category carries the [calendars](calendar.md) with their names, colors and people, and the Display and Kiosk settings. The calendars hidden with their chips stay on each kiosk.
+
+The To-do category carries the [to-do lists](todo.md) with their order, names, colors, icons, people and switches, and the Display, Editing and Kiosk settings. The lists hidden with **Hide on this kiosk**, the sort order, **Show completed** and the list that was open last stay on each kiosk.
 
 The Timers category carries the [timer settings](timers.md#timer-settings): Enable timers, Show timers as, the pill settings, what a finished timer does, Share timers and Show shared timers. The kiosks picked in Share with and the timer sound stay on each kiosk. These settings used to sync with Voice Satellite, so add Timers to a profile that should keep pushing them.
 

@@ -709,6 +709,23 @@ const settingOptionMessageIds = <String, Map<String, String>>{
     "color": "calendarEditColor",
     "image": "nativeDashboardsBackgroundImage",
     "image_url": "screensaverModeUrl"
+  },
+  "todo.open_on": {
+    "today": "todoToday",
+    "first": "todoOpenOnFirst",
+    "last": "todoOpenOnLast"
+  },
+  "todo.idle_close_minutes": {
+    "0": "calendarIdleNever",
+    "1": "calendarIdle1Minute",
+    "2": "calendarIdle2Minutes",
+    "5": "alarmsOption5Minutes",
+    "10": "alarmsOption10Minutes"
+  },
+  "todo.sort": {
+    "manual": "todoSortManual",
+    "due": "todoSortDue",
+    "name": "todoSortName"
   }
 };
 const settingPlaceholderMessageIds = <String, String>{

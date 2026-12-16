@@ -1230,6 +1230,16 @@
     display: grid; place-items: center; color: #ffffff; font-size: 16px;
     font-weight: 700; margin-right: 14px; }
   .calendar-row .camera-row-main { display: flex; align-items: center; }
+  /* To-do (todo.js): a list's icon on a tint of its color, a list that is
+     off or gone dimmed, and the editor's icon button and Hide row. */
+  .todo-mark { display: grid; place-items: center; font-size: 0; }
+  .todo-picture { overflow: hidden; padding: 0; }
+  .todo-picture img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .todo-row.todo-off .calendar-avatar, .todo-row.todo-off .info { opacity: .5; }
+  .todo-row .order-handle { margin-right: 4px; }
+  .todo-icon-pick { width: 56px; height: 44px; padding: 0; display: grid; place-items: center;
+    align-self: flex-start; }
+  .modal-form .todo-hide-row { padding: 4px 0 0; border: 0; }
   .calendar-swatches { display: flex; flex-wrap: wrap; gap: 2px; }
   .calendar-swatch { width: 38px; height: 38px; padding: 3px; border: 2px solid transparent;
     border-radius: 50%; background: transparent; display: grid; place-items: center; }

@@ -39,6 +39,7 @@ const nativeCardTypes = {
   'mini-media-player',
   'timers',
   'calendar',
+  'todo',
   'energy-flow',
   'markdown',
   'template',
@@ -770,6 +771,7 @@ class DashboardCard {
     'mini-media-player',
     'timers',
     'calendar',
+    'todo',
     'energy-flow',
     'markdown',
   };
@@ -830,6 +832,13 @@ class DashboardCard {
     // The kiosk's calendars across the section, as tall as the events
     // they list, or one row for the next event alone.
     'calendar' => (12, config['layout'] == 'compact' ? 1 : 3),
+    // Home Assistant's to-do lists across the section, as tall as what
+    // they list, one row for Compact and half the section for a Count.
+    'todo' => switch (config['layout']) {
+      'compact' => (12, 1),
+      'count' => (6, 2),
+      _ => (12, 3),
+    },
     // Live power across the section, as tall as its diagram or its rows,
     // or one row for the home alone.
     'energy-flow' => (12, config['layout'] == 'compact' ? 1 : 6),
@@ -1042,7 +1051,7 @@ bool fitsInside(String holder, String type) => switch (holder) {
 
 /// What a tap on a card runs when it sets no `tap_action`: `toggle`, `run`
 /// (a script or scene), `press` (a button), `more-info`, `calendar` (the
-/// Calendar view), `fullscreen` (a Camera card's camera over the whole
+/// Calendar view), `todo` (the To-do view), `fullscreen` (a Camera card's camera over the whole
 /// screen), or null for nothing. Light and Thermostat cards open more info, as their controls
 /// are on the card. The cards run it and the editor names it, so the two
 /// never part.
@@ -1051,6 +1060,8 @@ String? defaultTapKind(String type, String? entity) {
   if (type == 'badges') return 'more-info';
   // A Calendar card opens the Calendar view.
   if (type == 'calendar') return 'calendar';
+  // A To-do card opens the To-do view.
+  if (type == 'todo') return 'todo';
   // A Camera card opens its camera full screen, a kiosk camera too.
   if (type == 'picture-entity') return 'fullscreen';
   // An Energy flow card opens more info for the sensor of what is tapped.

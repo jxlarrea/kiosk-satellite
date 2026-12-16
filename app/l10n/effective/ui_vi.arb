@@ -65539,6 +65539,201 @@
       ]
     }
   },
+  "settingTodoOpenOnTitle": "Danh sách khi mở",
+  "@settingTodoOpenOnTitle": {
+    "context": "Settings > To-do",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > To-do > Open on"
+      ],
+      "remoteAdmin": [
+        "To-do > Open on"
+      ]
+    }
+  },
+  "settingTodoOpenOnDescription": "Danh sách mà chế độ xem hiển thị đầu tiên.",
+  "@settingTodoOpenOnDescription": {
+    "context": "Settings > To-do",
+    "description": "Setting description.",
+    "x-locations": {
+      "device": [
+        "Settings > To-do > Open on"
+      ],
+      "remoteAdmin": [
+        "To-do > Open on"
+      ]
+    }
+  },
+  "todoOpenOnFirst": "Danh sách đầu tiên",
+  "@todoOpenOnFirst": {
+    "context": "Settings > To-do > Open on",
+    "description": "Choice: the view starts on the first list of Settings.",
+    "x-locations": {
+      "device": [
+        "Settings > To-do > Open on"
+      ],
+      "remoteAdmin": [
+        "To-do > Open on"
+      ]
+    }
+  },
+  "todoOpenOnLast": "Danh sách mở gần nhất",
+  "@todoOpenOnLast": {
+    "context": "Settings > To-do > Open on",
+    "description": "Choice: the view starts on the list it showed last.",
+    "x-locations": {
+      "device": [
+        "Settings > To-do > Open on"
+      ],
+      "remoteAdmin": [
+        "To-do > Open on"
+      ]
+    }
+  },
+  "settingTodoAddAgainDescription": "Gợi ý các mục đã hoàn thành trước đây khi thêm mục.",
+  "@settingTodoAddAgainDescription": {
+    "context": "Settings > To-do",
+    "description": "Setting description.",
+    "x-locations": {
+      "device": [
+        "Settings > To-do > Add again"
+      ],
+      "remoteAdmin": [
+        "To-do > Add again"
+      ]
+    }
+  },
+  "settingTodoAllowEditTitle": "Cho phép thêm và sửa mục",
+  "@settingTodoAllowEditTitle": {
+    "context": "Settings > To-do",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > To-do > Allow adding and editing items"
+      ],
+      "remoteAdmin": [
+        "To-do > Allow adding and editing items"
+      ]
+    }
+  },
+  "settingTodoAllowEditDescription": "Thêm ô nhập mục mới và trình sửa mục.",
+  "@settingTodoAllowEditDescription": {
+    "context": "Settings > To-do",
+    "description": "Setting description.",
+    "x-locations": {
+      "device": [
+        "Settings > To-do > Allow adding and editing items"
+      ],
+      "remoteAdmin": [
+        "To-do > Allow adding and editing items"
+      ]
+    }
+  },
+  "settingTodoAllowDeleteTitle": "Cho phép xóa mục",
+  "@settingTodoAllowDeleteTitle": {
+    "context": "Settings > To-do",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > To-do > Allow deleting items"
+      ],
+      "remoteAdmin": [
+        "To-do > Allow deleting items"
+      ]
+    }
+  },
+  "settingTodoAllowDeleteDescription": "Thêm tùy chọn Xóa và Xóa mục đã hoàn thành.",
+  "@settingTodoAllowDeleteDescription": {
+    "context": "Settings > To-do",
+    "description": "Setting description.",
+    "x-locations": {
+      "device": [
+        "Settings > To-do > Allow deleting items"
+      ],
+      "remoteAdmin": [
+        "To-do > Allow deleting items"
+      ]
+    }
+  },
+  "settingTodoFaceFocusDescription": "Mở danh sách của người được nhận diện tại kiosk.",
+  "@settingTodoFaceFocusDescription": {
+    "context": "Settings > To-do",
+    "description": "Setting description.",
+    "x-locations": {
+      "device": [
+        "Settings > To-do > Focus on who is at the kiosk"
+      ],
+      "remoteAdmin": [
+        "To-do > Focus on who is at the kiosk"
+      ]
+    }
+  },
+  "settingKioskAllowTodoDescription": "Mở danh sách việc cần làm từ menu kiosk.",
+  "@settingKioskAllowTodoDescription": {
+    "context": "Settings > Kiosk Mode > Allowed Actions",
+    "description": "Setting description.",
+    "x-locations": {
+      "device": [
+        "Settings > Kiosk Mode > Allowed Actions > To-do"
+      ],
+      "remoteAdmin": [
+        "Kiosk Mode > Allowed Actions > To-do"
+      ]
+    }
+  },
+  "settingsMenuTodoSummary": "Danh sách việc cần làm từ Home Assistant",
+  "@settingsMenuTodoSummary": {
+    "context": "Settings menu",
+    "description": "What the To-do settings page holds, under its name in the settings menu.",
+    "x-locations": {
+      "device": [
+        "Settings"
+      ],
+      "remoteAdmin": [
+        "To-do"
+      ]
+    }
+  },
+  "fleetTheListsHiddenOnAKiosk": "các danh sách bị ẩn trên một kiosk",
+  "@fleetTheListsHiddenOnAKiosk": {
+    "context": "Fleet Management > a profile",
+    "description": "What the To-do category leaves on each kiosk, in the list of what stays local.",
+    "x-locations": {
+      "device": [
+        "Settings > Fleet Management"
+      ],
+      "remoteAdmin": [
+        "Fleet Management"
+      ]
+    }
+  },
+  "settingVisionMatchLinkTodoFocusDescription": "Việc cần làm > Ground Control Vision Match",
+  "@settingVisionMatchLinkTodoFocusDescription": {
+    "context": "Settings > Ground Control > Vision Match > Used in other settings",
+    "description": "Where the setting is, as a path of page names. Use the translated name of the To-do page. Ground Control and Vision Match are names: keep them unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Ground Control > Vision Match > Used in other settings"
+      ],
+      "remoteAdmin": [
+        "Ground Control > Vision Match > Used in other settings"
+      ]
+    }
+  },
+  "gestureOpenTodo": "Mở danh sách việc cần làm",
+  "@gestureOpenTodo": {
+    "context": "Gestures > an action",
+    "description": "Gesture action that opens the To-do view.",
+    "x-locations": {
+      "device": [
+        "Settings > Gestures"
+      ],
+      "remoteAdmin": [
+        "Gestures"
+      ]
+    }
+  },
   "voiceAppearanceHint": "Giao diện trang trí lớp phủ, chủ đề, thanh hoạt động, kích thước chữ",
   "@voiceAppearanceHint": {
     "context": "Settings > Voice Satellite > Appearance",
@@ -72624,6 +72819,1077 @@
         "Intercom > Answer > Ring sound",
         "ESPHome > Notifications > Notification sound",
         "ESPHome > Announcements > Chime sound"
+      ]
+    }
+  },
+  "todoTitle": "Việc cần làm",
+  "@todoTitle": {
+    "context": "To-do",
+    "description": "Name of the to-do feature: the kiosk menu entry, the view's eyebrow and the settings page.",
+    "x-locations": {
+      "device": [
+        "Kiosk menu > To-do",
+        "Settings > To-do"
+      ],
+      "remoteAdmin": [
+        "To-do"
+      ]
+    }
+  },
+  "todoToday": "Hôm nay",
+  "@todoToday": {
+    "context": "To-do view",
+    "description": "The list of every item due today or overdue, and the card layout that shows it.",
+    "x-locations": {
+      "device": [
+        "Kiosk menu > To-do"
+      ]
+    }
+  },
+  "todoUpcoming": "Sắp tới",
+  "@todoUpcoming": {
+    "context": "To-do view",
+    "description": "The list of every item due in the next seven days.",
+    "x-locations": {
+      "device": [
+        "Kiosk menu > To-do"
+      ]
+    }
+  },
+  "todoLists": "Danh sách",
+  "@todoLists": {
+    "context": "To-do view",
+    "description": "Heading over the household's to-do lists in the view, and the section of Settings > To-do that holds them.",
+    "x-locations": {
+      "device": [
+        "Kiosk menu > To-do",
+        "Settings > To-do"
+      ],
+      "remoteAdmin": [
+        "To-do"
+      ]
+    }
+  },
+  "todoAddItem": "Thêm mục",
+  "@todoAddItem": {
+    "context": "To-do view",
+    "description": "Placeholder of the field that adds an item to the list in hand.",
+    "x-locations": {
+      "device": [
+        "Kiosk menu > To-do"
+      ]
+    }
+  },
+  "todoAddForToday": "Thêm mục cho hôm nay",
+  "@todoAddForToday": {
+    "context": "To-do view",
+    "description": "Placeholder of the add field on the Today list. The new item is due today.",
+    "x-locations": {
+      "device": [
+        "Kiosk menu > To-do"
+      ]
+    }
+  },
+  "todoAddListLabel": "Danh sách cho mục mới",
+  "@todoAddListLabel": {
+    "context": "To-do view",
+    "description": "Accessibility label of the dropdown beside the add field that picks which list a new item goes on.",
+    "x-locations": {
+      "device": [
+        "Kiosk menu > To-do"
+      ]
+    }
+  },
+  "todoAddAgain": "Thêm lại",
+  "@todoAddAgain": {
+    "context": "To-do view",
+    "description": "Label before the names of items completed before, which a tap adds again. Also the setting that turns the row on.",
+    "x-locations": {
+      "device": [
+        "Kiosk menu > To-do",
+        "Settings > To-do > Add again"
+      ],
+      "remoteAdmin": [
+        "To-do > Add again"
+      ]
+    }
+  },
+  "todoCompletedCount": "Đã hoàn thành · {count}",
+  "@todoCompletedCount": {
+    "context": "To-do view",
+    "description": "Heading over the completed items of a list.",
+    "x-locations": {
+      "device": [
+        "Kiosk menu > To-do"
+      ]
+    },
+    "placeholders": {
+      "count": {
+        "type": "String",
+        "description": "How many items are completed."
+      }
+    }
+  },
+  "todoOverdueCount": "Quá hạn · {count}",
+  "@todoOverdueCount": {
+    "context": "To-do view",
+    "description": "Heading over the items whose due date has passed.",
+    "x-locations": {
+      "device": [
+        "Kiosk menu > To-do"
+      ]
+    },
+    "placeholders": {
+      "count": {
+        "type": "String",
+        "description": "How many items are overdue."
+      }
+    }
+  },
+  "todoDueTodayCount": "Đến hạn hôm nay · {count}",
+  "@todoDueTodayCount": {
+    "context": "To-do view",
+    "description": "Heading over the items due today.",
+    "x-locations": {
+      "device": [
+        "Kiosk menu > To-do"
+      ]
+    },
+    "placeholders": {
+      "count": {
+        "type": "String",
+        "description": "How many items are due today."
+      }
+    }
+  },
+  "todoOpenCount": "{count} chưa xong",
+  "@todoOpenCount": {
+    "context": "To-do view",
+    "description": "How many items of a list are not completed yet, under its name.",
+    "x-locations": {
+      "device": [
+        "Kiosk menu > To-do"
+      ]
+    },
+    "placeholders": {
+      "count": {
+        "type": "String",
+        "description": "How many items are open."
+      }
+    }
+  },
+  "todoOverdueShort": "{count} quá hạn",
+  "@todoOverdueShort": {
+    "context": "To-do view",
+    "description": "How many open items are past their due date, after the open count.",
+    "x-locations": {
+      "device": [
+        "Kiosk menu > To-do"
+      ]
+    },
+    "placeholders": {
+      "count": {
+        "type": "String",
+        "description": "How many items are overdue."
+      }
+    }
+  },
+  "todoToDoCount": "{count} việc cần làm",
+  "@todoToDoCount": {
+    "context": "To-do view",
+    "description": "How many items the Today list holds, under its name and on the Today card.",
+    "x-locations": {
+      "device": [
+        "Kiosk menu > To-do"
+      ]
+    },
+    "placeholders": {
+      "count": {
+        "type": "String",
+        "description": "How many items are left today."
+      }
+    }
+  },
+  "todoAllDone": "Đã xong hết",
+  "@todoAllDone": {
+    "context": "To-do view",
+    "description": "A list whose items are all completed, under its name and as the message in place of the items.",
+    "x-locations": {
+      "device": [
+        "Kiosk menu > To-do"
+      ]
+    }
+  },
+  "todoAllDoneHint": "Không còn mục nào trong danh sách này.",
+  "@todoAllDoneHint": {
+    "context": "To-do view",
+    "description": "Under All done, in place of the open items.",
+    "x-locations": {
+      "device": [
+        "Kiosk menu > To-do"
+      ]
+    }
+  },
+  "todoEmpty": "Trống",
+  "@todoEmpty": {
+    "context": "To-do view",
+    "description": "Under the name of a list that has no items at all.",
+    "x-locations": {
+      "device": [
+        "Kiosk menu > To-do"
+      ]
+    }
+  },
+  "todoEmptyTitle": "Chưa có gì ở đây",
+  "@todoEmptyTitle": {
+    "context": "To-do view",
+    "description": "Message in a list with no items.",
+    "x-locations": {
+      "device": [
+        "Kiosk menu > To-do"
+      ]
+    }
+  },
+  "todoEmptyHint": "Thêm mục ở trên hoặc yêu cầu trợ lý giọng nói.",
+  "@todoEmptyHint": {
+    "context": "To-do view",
+    "description": "Under Nothing here yet, in a list that takes new items.",
+    "x-locations": {
+      "device": [
+        "Kiosk menu > To-do"
+      ]
+    }
+  },
+  "todoNothingDue": "Không có mục nào đến hạn",
+  "@todoNothingDue": {
+    "context": "To-do view",
+    "description": "Message on the Today and Upcoming lists when no item has a date in their span.",
+    "x-locations": {
+      "device": [
+        "Kiosk menu > To-do"
+      ]
+    }
+  },
+  "todoNothingDueHint": "Các mục có ngày đến hạn sẽ hiển thị ở đây.",
+  "@todoNothingDueHint": {
+    "context": "To-do view",
+    "description": "Under Nothing due.",
+    "x-locations": {
+      "device": [
+        "Kiosk menu > To-do"
+      ]
+    }
+  },
+  "todoNoLists": "Chưa có danh sách việc cần làm nào",
+  "@todoNoLists": {
+    "context": "To-do view",
+    "description": "Message when Home Assistant has no to-do list, or all are hidden on this kiosk.",
+    "x-locations": {
+      "device": [
+        "Kiosk menu > To-do"
+      ]
+    }
+  },
+  "todoNoListsHint": "Tạo danh sách việc cần làm trong Home Assistant và danh sách sẽ hiển thị ở đây.",
+  "@todoNoListsHint": {
+    "context": "To-do view",
+    "description": "Under No to-do lists yet.",
+    "x-locations": {
+      "device": [
+        "Kiosk menu > To-do"
+      ]
+    }
+  },
+  "todoOfflineTitle": "Không thể kết nối tới Home Assistant.",
+  "@todoOfflineTitle": {
+    "context": "To-do view",
+    "description": "Bold start of the banner while the lists cannot be read.",
+    "x-locations": {
+      "device": [
+        "Kiosk menu > To-do"
+      ]
+    }
+  },
+  "todoOfflineHint": "Đây là các mục nhận được gần nhất.",
+  "@todoOfflineHint": {
+    "context": "To-do view",
+    "description": "Rest of the banner while Home Assistant is unreachable.",
+    "x-locations": {
+      "device": [
+        "Kiosk menu > To-do"
+      ]
+    }
+  },
+  "todoDueToday": "Hôm nay",
+  "@todoDueToday": {
+    "context": "To-do due dates",
+    "description": "An item due today.",
+    "x-locations": {
+      "device": [
+        "Kiosk menu > To-do"
+      ]
+    }
+  },
+  "todoDueTomorrow": "Ngày mai",
+  "@todoDueTomorrow": {
+    "context": "To-do due dates",
+    "description": "An item due tomorrow.",
+    "x-locations": {
+      "device": [
+        "Kiosk menu > To-do"
+      ]
+    }
+  },
+  "todoDueTodayAt": "Hôm nay {time}",
+  "@todoDueTodayAt": {
+    "context": "To-do due dates",
+    "description": "An item due today at a time of day.",
+    "x-locations": {
+      "device": [
+        "Kiosk menu > To-do"
+      ]
+    },
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "description": "A time like 6:00 PM."
+      }
+    }
+  },
+  "todoDueOverdue": "Quá hạn · {date}",
+  "@todoDueOverdue": {
+    "context": "To-do due dates",
+    "description": "An item whose due date has passed. {date} is a weekday for the last week, else a date.",
+    "x-locations": {
+      "device": [
+        "Kiosk menu > To-do"
+      ]
+    },
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "description": "A day like Mon or Dec 3."
+      }
+    }
+  },
+  "todoDueDateAt": "{date} {time}",
+  "@todoDueDateAt": {
+    "context": "To-do due dates",
+    "description": "A due date with its time of day.",
+    "x-locations": {
+      "device": [
+        "Kiosk menu > To-do"
+      ]
+    },
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "description": "A day like Sat, Dec 19."
+      },
+      "time": {
+        "type": "String",
+        "description": "A time like 6:00 PM."
+      }
+    }
+  },
+  "todoMore": "Tùy chọn khác",
+  "@todoMore": {
+    "context": "To-do view",
+    "description": "Accessibility label of the view's menu button.",
+    "x-locations": {
+      "device": [
+        "Kiosk menu > To-do"
+      ]
+    }
+  },
+  "todoSortBy": "Sắp xếp theo",
+  "@todoSortBy": {
+    "context": "To-do menu",
+    "description": "Heading over the three orders in the view's menu.",
+    "x-locations": {
+      "device": [
+        "Kiosk menu > To-do"
+      ]
+    }
+  },
+  "todoSortManual": "Thứ tự của tôi",
+  "@todoSortManual": {
+    "context": "To-do menu",
+    "description": "The order the items have in Home Assistant, which dragging changes.",
+    "x-locations": {
+      "device": [
+        "Kiosk menu > To-do"
+      ]
+    }
+  },
+  "todoSortDue": "Ngày đến hạn",
+  "@todoSortDue": {
+    "context": "To-do menu",
+    "description": "Order by due date, the soonest first. Also the due date row of the item editor.",
+    "x-locations": {
+      "device": [
+        "Kiosk menu > To-do"
+      ]
+    }
+  },
+  "todoSortName": "Tên",
+  "@todoSortName": {
+    "context": "To-do menu",
+    "description": "Order by name. Also the name field of the item editor and of a list in Settings.",
+    "x-locations": {
+      "device": [
+        "Kiosk menu > To-do",
+        "Settings > To-do"
+      ],
+      "remoteAdmin": [
+        "To-do"
+      ]
+    }
+  },
+  "todoShowCompleted": "Hiện mục đã hoàn thành",
+  "@todoShowCompleted": {
+    "context": "To-do menu",
+    "description": "Switch for the Completed section under the open items.",
+    "x-locations": {
+      "device": [
+        "Kiosk menu > To-do"
+      ]
+    }
+  },
+  "todoClearCompleted": "Xóa mục đã hoàn thành",
+  "@todoClearCompleted": {
+    "context": "To-do menu",
+    "description": "Removes every completed item of the list. Also the title of the question that asks first.",
+    "x-locations": {
+      "device": [
+        "Kiosk menu > To-do"
+      ]
+    }
+  },
+  "todoClearCompletedConfirm": "Xóa {count} mục đã hoàn thành?",
+  "@todoClearCompletedConfirm": {
+    "context": "To-do menu",
+    "description": "Asked before the completed items are removed.",
+    "x-locations": {
+      "device": [
+        "Kiosk menu > To-do"
+      ]
+    },
+    "placeholders": {
+      "count": {
+        "type": "String",
+        "description": "How many items are removed."
+      }
+    }
+  },
+  "todoMarkedDone": "Đã đánh dấu hoàn thành",
+  "@todoMarkedDone": {
+    "context": "To-do view",
+    "description": "Under the item's name in the toast shown after it is checked off.",
+    "x-locations": {
+      "device": [
+        "Kiosk menu > To-do"
+      ]
+    }
+  },
+  "todoUndo": "Hoàn tác",
+  "@todoUndo": {
+    "context": "To-do view",
+    "description": "Button on the toast that opens the item again.",
+    "x-locations": {
+      "device": [
+        "Kiosk menu > To-do"
+      ]
+    }
+  },
+  "todoChangeFailed": "Home Assistant không nhận thay đổi",
+  "@todoChangeFailed": {
+    "context": "To-do view",
+    "description": "Toast when adding, checking, editing, moving or removing an item fails.",
+    "x-locations": {
+      "device": [
+        "Kiosk menu > To-do"
+      ]
+    }
+  },
+  "todoMarkDone": "Đánh dấu {name} là đã hoàn thành",
+  "@todoMarkDone": {
+    "context": "To-do view",
+    "description": "Accessibility label of an open item's checkbox.",
+    "x-locations": {
+      "device": [
+        "Kiosk menu > To-do"
+      ]
+    },
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "description": "The item's name."
+      }
+    }
+  },
+  "todoReopen": "Mở lại {name}",
+  "@todoReopen": {
+    "context": "To-do view",
+    "description": "Accessibility label of a completed item's checkbox.",
+    "x-locations": {
+      "device": [
+        "Kiosk menu > To-do"
+      ]
+    },
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "description": "The item's name."
+      }
+    }
+  },
+  "todoEditItem": "Sửa mục",
+  "@todoEditItem": {
+    "context": "To-do editor",
+    "description": "Title of the dialog or page that edits one item.",
+    "x-locations": {
+      "device": [
+        "Kiosk menu > To-do"
+      ]
+    }
+  },
+  "todoFieldNotes": "Ghi chú",
+  "@todoFieldNotes": {
+    "context": "To-do editor",
+    "description": "Field for the item's description.",
+    "x-locations": {
+      "device": [
+        "Kiosk menu > To-do"
+      ]
+    }
+  },
+  "todoFieldTime": "Thời gian",
+  "@todoFieldTime": {
+    "context": "To-do editor",
+    "description": "Row for the time of day an item is due.",
+    "x-locations": {
+      "device": [
+        "Kiosk menu > To-do"
+      ]
+    }
+  },
+  "todoOptional": "Không bắt buộc",
+  "@todoOptional": {
+    "context": "To-do editor",
+    "description": "Under Time: the item can be due on its day with no time.",
+    "x-locations": {
+      "device": [
+        "Kiosk menu > To-do"
+      ]
+    }
+  },
+  "todoNone": "Không có",
+  "@todoNone": {
+    "context": "To-do editor",
+    "description": "Shown in the date or time box of an item with none, and for a list with no person.",
+    "x-locations": {
+      "device": [
+        "Kiosk menu > To-do",
+        "Settings > To-do"
+      ],
+      "remoteAdmin": [
+        "To-do"
+      ]
+    }
+  },
+  "todoRemoveDueDate": "Xóa ngày đến hạn",
+  "@todoRemoveDueDate": {
+    "context": "To-do editor",
+    "description": "Accessibility label of the button that clears the due date.",
+    "x-locations": {
+      "device": [
+        "Kiosk menu > To-do"
+      ]
+    }
+  },
+  "todoRemoveTime": "Xóa thời gian",
+  "@todoRemoveTime": {
+    "context": "To-do editor",
+    "description": "Accessibility label of the button that clears the time.",
+    "x-locations": {
+      "device": [
+        "Kiosk menu > To-do"
+      ]
+    }
+  },
+  "todoDeleteTitle": "Xóa mục này?",
+  "@todoDeleteTitle": {
+    "context": "To-do editor",
+    "description": "Title of the question before an item is deleted.",
+    "x-locations": {
+      "device": [
+        "Kiosk menu > To-do"
+      ]
+    }
+  },
+  "todoDeleteMessage": "{name} sẽ bị xóa khỏi danh sách.",
+  "@todoDeleteMessage": {
+    "context": "To-do editor",
+    "description": "Body of the question before an item is deleted.",
+    "x-locations": {
+      "device": [
+        "Kiosk menu > To-do"
+      ]
+    },
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "description": "The item's name."
+      }
+    }
+  },
+  "todoEditColor": "Màu sắc",
+  "@todoEditColor": {
+    "context": "Settings > To-do > a list",
+    "description": "Label over the color swatches of a list.",
+    "x-locations": {
+      "device": [
+        "Settings > To-do"
+      ],
+      "remoteAdmin": [
+        "To-do"
+      ]
+    }
+  },
+  "todoEditIcon": "Biểu tượng",
+  "@todoEditIcon": {
+    "context": "Settings > To-do > a list",
+    "description": "Row that picks the list's icon.",
+    "x-locations": {
+      "device": [
+        "Settings > To-do"
+      ],
+      "remoteAdmin": [
+        "To-do"
+      ]
+    }
+  },
+  "todoEditIconHint": "Dùng cho danh sách không gắn với người nào",
+  "@todoEditIconHint": {
+    "context": "Settings > To-do > a list",
+    "description": "Under Icon: a list with a person shows their picture instead.",
+    "x-locations": {
+      "device": [
+        "Settings > To-do"
+      ],
+      "remoteAdmin": [
+        "To-do"
+      ]
+    }
+  },
+  "todoEditPerson": "Người",
+  "@todoEditPerson": {
+    "context": "Settings > To-do > a list",
+    "description": "Row that links the list to a Home Assistant person. Also the title of the picker it opens.",
+    "x-locations": {
+      "device": [
+        "Settings > To-do"
+      ],
+      "remoteAdmin": [
+        "To-do"
+      ]
+    }
+  },
+  "todoEditPersonHint": "Hiển thị ảnh của họ",
+  "@todoEditPersonHint": {
+    "context": "Settings > To-do > a list",
+    "description": "Under Person.",
+    "x-locations": {
+      "device": [
+        "Settings > To-do"
+      ],
+      "remoteAdmin": [
+        "To-do"
+      ]
+    }
+  },
+  "todoEditHide": "Ẩn trên kiosk này",
+  "@todoEditHide": {
+    "context": "Settings > To-do > a list",
+    "description": "Switch that hides the list on this kiosk only.",
+    "x-locations": {
+      "device": [
+        "Settings > To-do"
+      ],
+      "remoteAdmin": [
+        "To-do"
+      ]
+    }
+  },
+  "todoEditHideHint": "Vẫn hiển thị trên các kiosk khác",
+  "@todoEditHideHint": {
+    "context": "Settings > To-do > a list",
+    "description": "Under Hide on this kiosk.",
+    "x-locations": {
+      "device": [
+        "Settings > To-do"
+      ],
+      "remoteAdmin": [
+        "To-do"
+      ]
+    }
+  },
+  "todoHiddenHere": "Đã ẩn trên kiosk này",
+  "@todoHiddenHere": {
+    "context": "Settings > To-do > Lists",
+    "description": "Under a list's name in place of its entity, when it is hidden on this kiosk.",
+    "x-locations": {
+      "device": [
+        "Settings > To-do"
+      ],
+      "remoteAdmin": [
+        "To-do"
+      ]
+    }
+  },
+  "todoNotInHa": "Không có trong Home Assistant",
+  "@todoNotInHa": {
+    "context": "Settings > To-do > Lists",
+    "description": "Under the name of a saved list that Home Assistant no longer has.",
+    "x-locations": {
+      "device": [
+        "Settings > To-do"
+      ],
+      "remoteAdmin": [
+        "To-do"
+      ]
+    }
+  },
+  "todoOpenRow": "Mở Việc cần làm",
+  "@todoOpenRow": {
+    "context": "Settings > To-do",
+    "description": "Row that opens the To-do view on this kiosk.",
+    "x-locations": {
+      "device": [
+        "Settings > To-do"
+      ]
+    }
+  },
+  "todoOpenRowHint": "Hiển thị các danh sách trên kiosk này.",
+  "@todoOpenRowHint": {
+    "context": "Settings > To-do",
+    "description": "Under Open To-do.",
+    "x-locations": {
+      "device": [
+        "Settings > To-do"
+      ]
+    }
+  },
+  "todoShowList": "Hiển thị {name}",
+  "@todoShowList": {
+    "context": "Settings > To-do > Lists",
+    "description": "Accessibility label of a list's switch.",
+    "x-locations": {
+      "device": [
+        "Settings > To-do"
+      ],
+      "remoteAdmin": [
+        "To-do"
+      ]
+    },
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "description": "The list's name."
+      }
+    }
+  },
+  "recognitionCardTodoFocused": "Đã ưu tiên việc cần làm",
+  "@recognitionCardTodoFocused": {
+    "context": "Kiosk screen > recognition card",
+    "description": "Next to the person's picture on the small card on the kiosk screen: the To-do view showed the person's list because their face was recognized (Settings > To-do > Focus on who is at the kiosk). Keep it to two or three words.",
+    "x-locations": {
+      "device": [
+        "Kiosk screen > recognition card"
+      ]
+    }
+  },
+  "todoVoiceSection": "Việc cần làm bằng giọng nói",
+  "@todoVoiceSection": {
+    "context": "Settings > To-do",
+    "description": "Heading of the group about managing the to-do lists by voice.",
+    "x-locations": {
+      "device": [
+        "Settings > To-do"
+      ],
+      "remoteAdmin": [
+        "To-do"
+      ]
+    }
+  },
+  "todoVoiceManage": "Quản lý danh sách việc cần làm bằng Voice Satellite",
+  "@todoVoiceManage": {
+    "context": "Settings > To-do",
+    "description": "Row that opens the guide to adding, reading and checking off to-do items by voice. Keep Voice Satellite unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > To-do"
+      ],
+      "remoteAdmin": [
+        "To-do"
+      ]
+    }
+  },
+  "todoVoiceHint": "Cần bản thiết kế việc cần làm Kiosk Satellite và tác nhân hội thoại LLM trong Home Assistant.",
+  "@todoVoiceHint": {
+    "context": "Settings > To-do",
+    "description": "Description under that row. Keep Kiosk Satellite and Home Assistant unchanged. A blueprint is a Home Assistant template for a script.",
+    "x-locations": {
+      "device": [
+        "Settings > To-do"
+      ],
+      "remoteAdmin": [
+        "To-do"
+      ]
+    }
+  },
+  "todoOverdue": "Quá hạn",
+  "@todoOverdue": {
+    "context": "To-do card",
+    "description": "An item past its due date, beside its name on a card.",
+    "x-locations": {
+      "device": [
+        "Native dashboard > To-do card"
+      ]
+    }
+  },
+  "todoOpenLabel": "chưa xong",
+  "@todoOpenLabel": {
+    "context": "To-do card",
+    "description": "After the large number of a Count card: how many items are open. Lower case, it follows a number.",
+    "x-locations": {
+      "device": [
+        "Native dashboard > To-do card"
+      ]
+    }
+  },
+  "todoAddTo": "Thêm vào {name}",
+  "@todoAddTo": {
+    "context": "To-do card",
+    "description": "Title of the dialog a card's plus opens to type a new item.",
+    "x-locations": {
+      "device": [
+        "Native dashboard > To-do card"
+      ]
+    },
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "description": "The list's name."
+      }
+    }
+  },
+  "todoConfirmDone": "Đánh dấu {name} là đã hoàn thành?",
+  "@todoConfirmDone": {
+    "context": "To-do card",
+    "description": "Asked before an item is checked off on a card set to ask first.",
+    "x-locations": {
+      "device": [
+        "Native dashboard > To-do card"
+      ]
+    },
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "description": "The item's name."
+      }
+    }
+  },
+  "todoConfirmReopen": "Mở lại {name}?",
+  "@todoConfirmReopen": {
+    "context": "To-do card",
+    "description": "Asked before a completed item is opened again on a card set to ask first.",
+    "x-locations": {
+      "device": [
+        "Native dashboard > To-do card"
+      ]
+    },
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "description": "The item's name."
+      }
+    }
+  },
+  "todoCardNoList": "Chưa chọn danh sách nào",
+  "@todoCardNoList": {
+    "context": "To-do card",
+    "description": "A card whose list was never picked or is gone.",
+    "x-locations": {
+      "device": [
+        "Native dashboard > To-do card"
+      ]
+    }
+  },
+  "todoCardNoListHint": "Chọn danh sách trong cài đặt thẻ",
+  "@todoCardNoListHint": {
+    "context": "To-do card",
+    "description": "Under No list picked.",
+    "x-locations": {
+      "device": [
+        "Native dashboard > To-do card"
+      ]
+    }
+  },
+  "todoCardNothing": "Chưa có gì ở đây",
+  "@todoCardNothing": {
+    "context": "To-do card",
+    "description": "In place of the items of an empty list on a card.",
+    "x-locations": {
+      "device": [
+        "Native dashboard > To-do card"
+      ]
+    }
+  },
+  "todoAddItemTo": "Thêm mục vào {name}",
+  "@todoAddItemTo": {
+    "context": "To-do card",
+    "description": "Accessibility label of a card's plus button.",
+    "x-locations": {
+      "device": [
+        "Native dashboard > To-do card"
+      ]
+    },
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "description": "The list's name."
+      }
+    }
+  },
+  "nativeDashboardsTodoHint": "Danh sách việc cần làm của Home Assistant kèm hộp kiểm",
+  "@nativeDashboardsTodoHint": {
+    "context": "Native dashboard editor > Add card",
+    "description": "What the To-do card is, under its name in the list of cards.",
+    "x-locations": {
+      "device": [
+        "Native dashboard editor > Add card"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > the editor > Add card"
+      ]
+    }
+  },
+  "todoLayoutList": "Danh sách",
+  "@todoLayoutList": {
+    "context": "Native dashboard editor > To-do > Layout",
+    "description": "Layout: one list with its checkboxes and due dates.",
+    "x-locations": {
+      "device": [
+        "Native dashboard editor > To-do"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > the editor > To-do"
+      ]
+    }
+  },
+  "todoLayoutChips": "Thẻ nhỏ",
+  "@todoLayoutChips": {
+    "context": "Native dashboard editor > To-do > Layout",
+    "description": "Layout: one list's items as small pills, for a shopping list.",
+    "x-locations": {
+      "device": [
+        "Native dashboard editor > To-do"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > the editor > To-do"
+      ]
+    }
+  },
+  "todoLayoutCount": "Số lượng",
+  "@todoLayoutCount": {
+    "context": "Native dashboard editor > To-do > Layout",
+    "description": "Layout: one list's number of open items, large.",
+    "x-locations": {
+      "device": [
+        "Native dashboard editor > To-do"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > the editor > To-do"
+      ]
+    }
+  },
+  "todoCardList": "Danh sách việc cần làm",
+  "@todoCardList": {
+    "context": "Native dashboard editor > To-do",
+    "description": "Row that picks the list a card shows.",
+    "x-locations": {
+      "device": [
+        "Native dashboard editor > To-do"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > the editor > To-do"
+      ]
+    }
+  },
+  "todoCardItems": "Số mục hiển thị",
+  "@todoCardItems": {
+    "context": "Native dashboard editor > To-do",
+    "description": "How many items a card lists before it counts the rest as more.",
+    "x-locations": {
+      "device": [
+        "Native dashboard editor > To-do"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > the editor > To-do"
+      ]
+    }
+  },
+  "todoCardCompleted": "Mục đã hoàn thành",
+  "@todoCardCompleted": {
+    "context": "Native dashboard editor > To-do",
+    "description": "Switch: a List card also shows completed items, under the open ones.",
+    "x-locations": {
+      "device": [
+        "Native dashboard editor > To-do"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > the editor > To-do"
+      ]
+    }
+  },
+  "todoCardDue": "Ngày đến hạn",
+  "@todoCardDue": {
+    "context": "Native dashboard editor > To-do",
+    "description": "Switch: a List card shows each item's due date.",
+    "x-locations": {
+      "device": [
+        "Native dashboard editor > To-do"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > the editor > To-do"
+      ]
+    }
+  },
+  "todoCardAdd": "Nút thêm",
+  "@todoCardAdd": {
+    "context": "Native dashboard editor > To-do",
+    "description": "Switch: the plus that adds an item.",
+    "x-locations": {
+      "device": [
+        "Native dashboard editor > To-do"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > the editor > To-do"
+      ]
+    }
+  },
+  "todoCardConfirm": "Hỏi trước khi đánh dấu",
+  "@todoCardConfirm": {
+    "context": "Native dashboard editor > To-do",
+    "description": "Switch: a check asks first. Off, the item is checked at once and a toast offers Undo.",
+    "x-locations": {
+      "device": [
+        "Native dashboard editor > To-do"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > the editor > To-do"
       ]
     }
   },

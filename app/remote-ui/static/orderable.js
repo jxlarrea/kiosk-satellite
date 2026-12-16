@@ -69,7 +69,8 @@ export function orderable(row, handle, index, move) {
   row.addEventListener('pointerdown', (e) => {
     if (drag || e.button !== 0) return;
     const finger = e.pointerType !== 'mouse';
-    if (finger ? !handle.contains(e.target) : e.target.closest('button, input, a')) return;
+    // A press on a switch lands on its slider, not on its input.
+    if (finger ? !handle.contains(e.target) : e.target.closest('button, input, a, .switch')) return;
     const rows = [...row.parentElement.children]
       .filter((el) => el.classList.contains('order-row'));
     const boxes = rows.map((el) => el.getBoundingClientRect());

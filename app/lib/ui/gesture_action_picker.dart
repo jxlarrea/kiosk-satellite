@@ -40,6 +40,7 @@ const _actionGroups = <(String, List<(String, String, IconData)>)>[
       ('alarm_next', 'Open the next alarm', Icons.alarm_on_outlined),
       ('timers', 'Open the timers', Icons.timer_outlined),
       ('calendar', 'Open the calendar', Icons.calendar_month_outlined),
+      ('todo', 'Open the to-do lists', Icons.checklist_rounded),
       ('voice_wake', 'Start a voice command', Icons.mic_none_outlined),
       ('voice_stop', 'Stop the voice assistant', Icons.stop_circle_outlined),
       ('voice_mute', 'Mute or unmute Voice Satellite', Icons.mic_off_outlined),
@@ -188,6 +189,7 @@ class GestureActionPicker {
       'alarm_next' ||
       'timers' ||
       'calendar' ||
+      'todo' ||
       'music_library' ||
       'voice_wake' ||
       'voice_stop' ||

@@ -134,6 +134,8 @@ export const CAMERA_ICONS = {
   snooze: '<circle cx="12" cy="13" r="8"/><path d="M5 3 2 6M19 3l3 3M9.5 10h5l-5 6h5"/>',
   // A stopwatch: Open the timers.
   timer: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9.5 2h5M12 2v3"/>',
+  // A list of ticked lines: Open the to-do lists.
+  checklist: '<path d="M3 6.5l1.5 1.5L7.5 5M3 12.5l1.5 1.5 3-3M3 18.5l1.5 1.5 3-3M11 7h10M11 13h10M11 19h10"/>',
   // A page of a calendar: Open the calendar.
   calendar: '<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 10h18M8 2v4M16 2v4"/>',
   // A list with a note: Open Music Library.

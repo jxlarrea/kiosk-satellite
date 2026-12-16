@@ -1,0 +1,18 @@
+{
+  "@@locale": "fr",
+  "settingTodoOpenOnTitle": "Ouvrir sur",
+  "settingTodoOpenOnDescription": "La liste à l'ouverture de la vue.",
+  "todoOpenOnFirst": "La première liste",
+  "todoOpenOnLast": "La dernière liste ouverte",
+  "settingTodoAddAgainDescription": "Propose les éléments déjà terminés pendant l'ajout.",
+  "settingTodoAllowEditTitle": "Autoriser l'ajout et la modification d'éléments",
+  "settingTodoAllowEditDescription": "Ajoute le champ d'ajout et l'éditeur d'élément.",
+  "settingTodoAllowDeleteTitle": "Autoriser la suppression d'éléments",
+  "settingTodoAllowDeleteDescription": "Ajoute Supprimer et Effacer les terminés.",
+  "settingTodoFaceFocusDescription": "S'ouvre sur la liste de la personne reconnue au kiosque.",
+  "settingKioskAllowTodoDescription": "Ouvrir les listes de tâches depuis le menu du kiosque.",
+  "settingsMenuTodoSummary": "Listes de tâches de Home Assistant",
+  "fleetTheListsHiddenOnAKiosk": "les listes masquées sur un kiosque",
+  "settingVisionMatchLinkTodoFocusDescription": "Tâches > Ground Control Vision Match",
+  "gestureOpenTodo": "Ouvrir les listes de tâches"
+}

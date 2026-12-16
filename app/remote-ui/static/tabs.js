@@ -9,6 +9,7 @@ import { fleetShown } from './fleetsync.js';
 import { intercomShown } from './intercom.js';
 import { alarmsShown } from './alarms.js';
 import { calendarShown } from './calendar.js';
+import { refreshTodoPage } from './todo.js';
 import { timersShown } from './timers.js';
 import { loadGestures } from './gestures.js';
 import { subpageIcon } from './icons.js';
@@ -29,7 +30,7 @@ import {
 // and #settings can be bookmarked or handed to someone. Everything is served
 // from one root, so without this a reload always dumped you on the dashboard.
 export const TABS = ['dashboard', 'nativedashboards', 'navigation', 'groundcontrol', 'homeassistant', 'esphome', 'voicesatellite', 'browser', 'kiosk', 'lockdown', 'home', 'launcher', 'screenaudio', 'screensaver',
-  'camera', 'sendspin', 'cameras', 'dlna', 'intercom', 'alarms', 'calendar', 'timers', 'files', 'gestures', 'leds', 'device', 'fleet', 'plugins', 'about', 'logs'];
+  'camera', 'sendspin', 'cameras', 'dlna', 'intercom', 'alarms', 'calendar', 'todo', 'timers', 'files', 'gestures', 'leds', 'device', 'fleet', 'plugins', 'about', 'logs'];
 // A page's title, by what is left on it on a device without a screen.
 export function tabTitle(tab) {
   return isHeadless() && tab === 'screenaudio' ? 'Audio' : TAB_TITLES[tab];
@@ -45,7 +46,7 @@ export const TAB_TITLES = {
   voicesatellite: 'Voice Satellite',
   cameras: 'Camera Streams',
   sendspin: 'Media Player',
-  dlna: 'DLNA Renderer', intercom: 'Intercom', alarms: 'Alarms', calendar: 'Calendar', timers: 'Timers', esphome: 'ESPHome',
+  dlna: 'DLNA Renderer', intercom: 'Intercom', alarms: 'Alarms', calendar: 'Calendar', todo: 'To-do', timers: 'Timers', esphome: 'ESPHome',
   files: 'File Manager', gestures: 'Gestures', leds: 'LED Control',
   device: 'Device', fleet: 'Fleet Management', plugins: 'Plugin Manager', about: 'About', logs: 'Logs',
 };
@@ -220,6 +221,8 @@ export function showTab(name, { push = true, refresh = true } = {}) {
   // The alarms move on the kiosk too (a ring, a snooze): re-read on a visit.
   if (tab === 'alarms') alarmsShown();
   if (tab === 'calendar') calendarShown();
+  // The lists are Home Assistant's: read again on a visit.
+  if (tab === 'todo') refreshTodoPage();
   if (tab === 'timers') timersShown();
   if (tab === 'plugins' && refresh && !sameTab) loadPlugins();
 

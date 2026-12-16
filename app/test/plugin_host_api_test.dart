@@ -16,6 +16,7 @@ import 'package:kiosk_satellite/managers/plugins/plugin_host_api.dart';
 import 'package:kiosk_satellite/managers/sendspin/plugin_ma_socket.dart';
 import 'package:kiosk_satellite/managers/settings/definitions.dart' as defs;
 import 'package:kiosk_satellite/managers/settings/settings_manager.dart';
+import 'package:kiosk_satellite/managers/todo/todo_model.dart';
 import 'package:kiosk_satellite/managers/voice/assist_view.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -2678,6 +2679,146 @@ void main() {
         'capabilities': ['host.read'],
       });
       expect((await read('getCalendars'))['ok'], isFalse);
+    });
+  });
+
+  group('To-do lists', () {
+    late ValueNotifier<List<TodoList>> lists;
+    late Set<Object> following;
+    var reads = 0;
+
+    setUp(() async {
+      await api.dispose();
+      reads = 0;
+      following = {};
+      lists = ValueNotifier(const [
+        TodoList(
+          entity: 'todo.leo',
+          name: 'Leo',
+          color: '76,111,165',
+          person: 'person.leo',
+          open: 3,
+        ),
+        TodoList(
+          entity: 'todo.groceries',
+          name: 'Groceries',
+          color: '72,130,132',
+          icon: 'mdi:cart-outline',
+          hiddenHere: true,
+          open: 9,
+        ),
+        TodoList(
+          entity: 'todo.work',
+          name: 'Work',
+          color: '192,97,58',
+          on: false,
+        ),
+        // Saved in Settings and gone from Home Assistant.
+        TodoList(
+          entity: 'todo.old',
+          name: 'Old',
+          color: '168,122,31',
+          known: false,
+        ),
+      ]);
+      api = PluginHostApi(
+        commands,
+        bus,
+        (event) async => sent.add(event),
+        todo: PluginTodoFeed(
+          lists: lists,
+          read: () async {
+            reads++;
+            return lists.value;
+          },
+          follow: following.add,
+          unfollow: following.remove,
+        ),
+      );
+      api.open({
+        ...session,
+        'capabilities': ['host.read'],
+      });
+    });
+
+    test('getTodoLists reads the ones that are on, in order', () async {
+      expect((await read('getTodoLists'))['data'], {
+        'lists': [
+          {
+            'entity': 'todo.leo',
+            'name': 'Leo',
+            'color': '#4c6fa5',
+            'icon': 'mdi:format-list-checks',
+            'person': 'person.leo',
+            'hidden': false,
+            'open': 3,
+          },
+          {
+            'entity': 'todo.groceries',
+            'name': 'Groceries',
+            'color': '#488284',
+            'icon': 'mdi:cart-outline',
+            'person': null,
+            'hidden': true,
+            'open': 9,
+          },
+        ],
+      });
+      // Read from Home Assistant for the call.
+      expect(reads, 1);
+      final api = (await read('getHostApi'))['data'] as Map;
+      expect(api['commands'], contains('getTodoLists'));
+      expect(api['events'], contains('todo.state'));
+    });
+
+    test('todo.state follows the lists and their counts, once', () async {
+      // The lists stay read from Home Assistant while a plugin follows.
+      expect(following, isEmpty);
+      subscribe('todo.state');
+      expect(following, hasLength(1));
+      TodoList leo({int open = 3, String color = '76,111,165'}) => TodoList(
+        entity: 'todo.leo',
+        name: 'Leo',
+        color: color,
+        person: 'person.leo',
+        open: open,
+      );
+      lists.value = [leo(open: 2), ...lists.value.skip(1)];
+      await Future<void>.delayed(const Duration(milliseconds: 180));
+      expect(sent.single['event'], 'todo.state');
+      final list = (sent.single['payload'] as Map)['lists'] as List;
+      expect(list.map((l) => (l as Map)['open']), [2, 9]);
+      sent.clear();
+      // The same lists again send nothing.
+      lists.value = [leo(open: 2), ...lists.value.skip(1)];
+      await Future<void>.delayed(const Duration(milliseconds: 180));
+      expect(sent, isEmpty);
+      // A new color does.
+      lists.value = [leo(open: 2, color: '0,0,0'), ...lists.value.skip(1)];
+      await Future<void>.delayed(const Duration(milliseconds: 180));
+      final first =
+          ((sent.single['payload'] as Map)['lists'] as List).first as Map;
+      expect(first['color'], '#000000');
+      // A plugin that stops following lets go of the lists.
+      subscribe('todo.state', subscribed: false);
+      expect(following, isEmpty);
+    });
+
+    test('a closed plugin lets go of the lists', () async {
+      subscribe('todo.state');
+      expect(following, hasLength(1));
+      api.close(session);
+      expect(following, isEmpty);
+    });
+
+    test('without the lists the read fails', () async {
+      await api.dispose();
+      api = PluginHostApi(commands, bus, (event) async => sent.add(event));
+      api.open({
+        ...session,
+        'capabilities': ['host.read'],
+      });
+      expect((await read('getTodoLists'))['ok'], isFalse);
     });
   });
 

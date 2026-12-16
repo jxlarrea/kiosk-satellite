@@ -1,7 +1,7 @@
 {
   "schema": 2,
   "repository": "https://github.com/jxlarrea/kiosk-satellite",
-  "revision": "d813e723e60e217b3b3f85837c9fcd79e5a63730",
+  "revision": "ffc77d6fa614adf4b0988e5569bbcd0f29a289cc",
   "workingTree": true,
   "files": {
     "about_identity_en.arb": "dd006567f69f846e2e3b73f09ad13784f0022d282ea3101fa9be7fc95175ec2d",
@@ -185,6 +185,7 @@
     "settings_screensaver_widgets_en.arb": "72c3c03334f1b97710d888db92f956279a7aab737d9793178582bdb6c973e7e0",
     "settings_search_en.arb": "d8ea2b418814f507a28a47cfda97d656d3fdf00962a2817f7f390450a49b5a67",
     "settings_search_extras_en.arb": "ae28087a2f70e754cdbd3baeea29e0d7e917be47cbbcf9bcbcd7b97580e67486",
+    "settings_todo_en.arb": "2ffed66ceb25207adc793eff77ff8372ced34b7a1643e9c5b65de38b4950b3d3",
     "settings_voice_satellite_appearance_en.arb": "5bd319af7ecb7f52c25baeb8c152e49f02b3729f084f4151071c1eef32d4bc4c",
     "settings_voice_satellite_assistant_en.arb": "b9e659c5add42205e23fd239413c5b16e9dcb47ccf102bdd65e315d5ad066435",
     "settings_voice_satellite_chimes_en.arb": "7ec11667982cd78a137f9c2120c2051d84baa323dc47b018af133b9ab1e8d059",
@@ -214,6 +215,7 @@
     "setup_voice_satellite_en.arb": "20e2901b8e7b60e02da4b87a5c2989e3bed0fd674dfb8085bf079423f9221485",
     "setup_welcome_en.arb": "a26a34d1e8f30df984627884b880f4fda8f410e1ad3a21a9b3399499c4d7be50",
     "sound_picker_en.arb": "3287a30c9f51f864354862d1208ec5b79e87026b6a5521939f71c944b02bb626",
+    "todo_en.arb": "d36a9193c8ab7ea85df7f757130a970fa1674d8234243de0f7dc12ff74b4953c",
     "voice_match_enrollment_en.arb": "ff2aa08754f8980780a51ea0e9abd2dd6b39bc89fc504795b93f6686c94e7848",
     "voice_notices_en.arb": "6f7246b1e310900388131a547cfe7045d8e34e8260318e6e62c1bc1808f08abc",
     "voice_results_en.arb": "cf33c193dc7a294f22c5858ca1d19d74436ac0a41737cd5b3723b7bd54e8bb7f",

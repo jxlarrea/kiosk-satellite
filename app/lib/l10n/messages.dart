@@ -456,6 +456,21 @@ String settingsPageText(
   // Its groups are named after the pages of the features they light up.
   'LED Control' => navigationText(context, english),
   'Kiosk' || 'Home' || 'Lockdown' => kioskText(context, english),
+  // Its groups are named as the Calendar page's are.
+  'To-do' => switch (english) {
+    'Display' || 'Kiosk' => navigationText(context, english),
+    'Editing' => l10n(context).calendarEditingSection,
+    'Ground Control Vision Match' => kioskText(context, english),
+    // The hand-built row search finds.
+    'Open To-do' => l10n(context).todoOpenRow,
+    'Show the lists on this kiosk.' => l10n(context).todoOpenRowHint,
+    'Voice To-do' => l10n(context).todoVoiceSection,
+    'Manage to-do lists using Voice Satellite' => l10n(context).todoVoiceManage,
+    'Needs the Kiosk Satellite to-do blueprint and an LLM conversation '
+        'agent in Home Assistant.' =>
+      l10n(context).todoVoiceHint,
+    _ => english,
+  },
   // Its groups reuse the settings rail's group names.
   'Calendar' => switch (english) {
     'Display' || 'Kiosk' => navigationText(context, english),

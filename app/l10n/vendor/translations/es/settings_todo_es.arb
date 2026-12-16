@@ -1,0 +1,18 @@
+{
+  "@@locale": "es",
+  "settingTodoOpenOnTitle": "Abrir en",
+  "settingTodoOpenOnDescription": "La lista con la que se abre la vista.",
+  "todoOpenOnFirst": "La primera lista",
+  "todoOpenOnLast": "La última lista abierta",
+  "settingTodoAddAgainDescription": "Sugiere elementos ya completados al añadir.",
+  "settingTodoAllowEditTitle": "Permitir añadir y editar elementos",
+  "settingTodoAllowEditDescription": "Añade el campo para añadir y el editor de elementos.",
+  "settingTodoAllowDeleteTitle": "Permitir eliminar elementos",
+  "settingTodoAllowDeleteDescription": "Añade Eliminar y Borrar completados.",
+  "settingTodoFaceFocusDescription": "Se abre en la lista de la persona reconocida en el kiosko.",
+  "settingKioskAllowTodoDescription": "Abrir las listas de tareas desde el menú del kiosko.",
+  "settingsMenuTodoSummary": "Listas de tareas de Home Assistant",
+  "fleetTheListsHiddenOnAKiosk": "las listas ocultas en un kiosko",
+  "settingVisionMatchLinkTodoFocusDescription": "Tareas > Ground Control Vision Match",
+  "gestureOpenTodo": "Abrir las listas de tareas"
+}

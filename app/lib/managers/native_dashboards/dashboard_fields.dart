@@ -834,6 +834,21 @@ final Map<String, Map<String, Field>> cardFields = {
     'calendar_view': Field('s', values: ['day', 'week', 'month', 'schedule']),
     ..._tapAndHold,
   },
+  'todo': const {
+    'title': _textOrNumber,
+    'layout': Field(
+      's',
+      values: ['list', 'chips', 'today', 'lists', 'compact', 'count'],
+    ),
+    'entity': Field('s', format: 'entity'),
+    'lists': Field('l', items: Field('s', format: 'entity')),
+    'items': Field('i', min: 1, max: 30),
+    'show_completed': _flag,
+    'show_due': _flag,
+    'add_button': _flag,
+    'confirm': _flag,
+    ..._tapAndHold,
+  },
   // Each part of the diagram is an object of its own, with its sensor
   // under `entity`.
   'energy-flow': const {

@@ -1004,6 +1004,16 @@ class FaceCalendarFocused extends AppEvent {
   final String name;
 }
 
+/// To-do > Focus on who is at the kiosk showed [name]'s list: the view
+/// opened on it or moved to it for them, for the first time since it
+/// opened or since someone else was the person at the kiosk. [id] is their
+/// Ground Control person id, for the action card.
+class FaceTodoFocused extends AppEvent {
+  const FaceTodoFocused({required this.id, required this.name});
+  final String id;
+  final String name;
+}
+
 /// At a Glance > Detect faces on Chosen people let a tap action run
 /// because this person is recognized at the kiosk. The recognition cards
 /// show it as an action.

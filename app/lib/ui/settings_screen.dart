@@ -1,5 +1,6 @@
 import 'alarms_overlay.dart' show AlarmMusicSettingTile, AlarmsManageCard;
 import 'calendar_settings.dart';
+import 'todo_settings.dart';
 import '../l10n/fleet_messages.dart';
 import 'dart:async';
 import 'dart:convert';
@@ -239,6 +240,8 @@ const _voiceAlarmsDocsUrl =
     'https://kiosksatellite.com/docs/alarms/#setting-alarms-by-voice';
 const _voiceCalendarDocsUrl =
     'https://kiosksatellite.com/docs/calendar/#managing-the-calendar-by-voice';
+const _voiceTodoDocsUrl =
+    'https://kiosksatellite.com/docs/todo/#managing-lists-by-voice';
 const _voiceTimersDocsUrl =
     'https://kiosksatellite.com/docs/timers/#setting-timers-by-voice';
 const _voiceMusicDocsUrl =
@@ -340,6 +343,12 @@ const _categories = <(String, String, Object, String)>[
     'Calendar',
     Icons.calendar_month_outlined,
     'Family calendars from Home Assistant',
+  ),
+  (
+    'To-do',
+    'To-do',
+    Icons.checklist_rounded,
+    'To-do lists from Home Assistant',
   ),
   (
     'Timers',
@@ -596,6 +605,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         alarmsTextFor: (text) => settingsPageText(context, 'Alarms', text),
         timersTextFor: (text) => settingsPageText(context, 'Timers', text),
         calendarTextFor: (text) => settingsPageText(context, 'Calendar', text),
+        todoTextFor: (text) => settingsPageText(context, 'To-do', text),
         mediaTextFor: (text) => mediaText(context, text),
         cameraStreamsTextFor: (text) => cameraStreamsText(context, text),
         cameraTextFor: (text) => cameraText(context, text),
@@ -2545,6 +2555,42 @@ class _CategoryContentState extends State<_CategoryContent> {
             () => setState(() {}),
             replace: _rowReplacements(container),
             after: _rowExtras(container),
+          ),
+        ] else if (widget.category == 'To-do') ...[
+          // Open To-do, then the lists themselves (hand-built), then
+          // Display, Editing and Kiosk from the definitions, then Voice
+          // To-do. Mirrored on the remote's To-do page.
+          TodoOpenCard(container: container),
+          SectionHeading(l10n(context).todoLists),
+          TodoListsCard(container: container),
+          ..._sectionedCards(
+            container,
+            _inlineDefsFor('To-do'),
+            () => setState(() {}),
+            replace: _rowReplacements(container),
+            after: _rowExtras(container),
+          ),
+          // The lists by voice live in Home Assistant (the blueprint), so
+          // this group only points at the guide, as Voice Calendar does.
+          SectionHeading(l10n(context).todoVoiceSection),
+          SettingsCard(
+            children: [
+              SearchLandingTarget(
+                id: 'x:todo_voice',
+                child: SettingsRow(
+                  leading: const Icon(Icons.record_voice_over_outlined),
+                  title: Text(l10n(context).todoVoiceManage),
+                  subtitle: Text(l10n(context).todoVoiceHint),
+                  trailing: const Icon(Icons.open_in_new),
+                  onTap: () {
+                    Navigator.of(context).popUntil((route) => route.isFirst);
+                    container.commands.execute('showLinkPage', {
+                      'url': _voiceTodoDocsUrl,
+                    });
+                  },
+                ),
+              ),
+            ],
           ),
         ] else if (widget.category == 'Calendar') ...[
           // Open calendar, then the calendars themselves (hand-built, the

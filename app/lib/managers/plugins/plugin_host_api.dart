@@ -18,6 +18,7 @@ import '../kiosk/kiosk_link.dart';
 import '../sendspin/plugin_ma_socket.dart';
 import '../settings/definitions.dart' as defs;
 import '../settings/settings_manager.dart';
+import '../todo/todo_model.dart';
 import '../voice/assist_view.dart';
 import '../voice_timers/voice_timer_manager.dart';
 
@@ -42,6 +43,27 @@ class PluginCalendarFeed {
 
   final ValueListenable<List<CalendarSource>> calendars;
   final ValueListenable<Set<String>> hidden;
+}
+
+/// Home Assistant's to-do lists as Settings > To-do names, colors and
+/// orders them, for getTodoLists and todo.state.
+class PluginTodoFeed {
+  const PluginTodoFeed({
+    required this.lists,
+    required this.read,
+    required this.follow,
+    required this.unfollow,
+  });
+
+  /// The lists as the kiosk last read them.
+  final ValueListenable<List<TodoList>> lists;
+
+  /// Reads the lists from Home Assistant now.
+  final Future<List<TodoList>> Function() read;
+
+  /// Keeps [lists] read from Home Assistant while a holder follows them.
+  final void Function(Object holder) follow;
+  final void Function(Object holder) unfollow;
 }
 
 /// The screensaver mode plugins with the screensaver.mode capability read
@@ -109,6 +131,7 @@ class PluginHostApi {
     this.screensaver,
     this.player,
     this.calendar,
+    this.todo,
   }) {
     _events = bus.stream.listen(_onEvent);
     ha?.emit = _onHaEvent;
@@ -127,6 +150,8 @@ class PluginHostApi {
     calendar?.calendars.addListener(_onCalendars);
     calendar?.hidden.addListener(_onCalendars);
     _calendarsSent = jsonEncode(_calendars());
+    todo?.lists.addListener(_onTodo);
+    _todoSent = jsonEncode(_todoLists(todo?.lists.value));
   }
 
   final CommandRegistry commands;
@@ -155,6 +180,9 @@ class PluginHostApi {
 
   /// The calendars, for getCalendars and calendars.state.
   final PluginCalendarFeed? calendar;
+
+  /// The to-do lists, for getTodoLists and todo.state.
+  final PluginTodoFeed? todo;
   late final StreamSubscription<AppEvent> _events;
   final _sessions = <String, _HostSession>{};
   bool _disposed = false;
@@ -208,6 +236,7 @@ class PluginHostApi {
     'getCardSettings',
     'getTimers',
     'getCalendars',
+    'getTodoLists',
   ];
 
   /// The player Now Playing shows and its queue, read and steered here
@@ -516,6 +545,7 @@ class PluginHostApi {
     'dashboard.cards',
     'cards.settings',
     'calendars.state',
+    'todo.state',
   ];
 
   /// The controls that run an alarm command. They answer with the reason
@@ -849,6 +879,7 @@ class PluginHostApi {
   void _closeSession(_HostSession session) {
     session.close();
     player?.releaseQueue(session);
+    todo?.unfollow(session);
     unawaited(
       commands.execute('haPluginUnwatchEntity', {'owner': session.owner}),
     );
@@ -898,6 +929,8 @@ class PluginHostApi {
       session.subscriptions.add(name);
       // A plugin that follows the queue keeps it fetched meanwhile.
       if (name == 'player.queue') player?.holdQueue(session);
+      // The to-do lists come from Home Assistant, read while followed.
+      if (name == 'todo.state') todo?.follow(session);
       if (name == 'dashboard.cards') {
         _cardsSent[session.token] = jsonEncode(cardState(session.id));
       }
@@ -916,6 +949,7 @@ class PluginHostApi {
       session.subscriptions.remove(name);
       session.pending.remove(name);
       if (name == 'player.queue') player?.releaseQueue(session);
+      if (name == 'todo.state') todo?.unfollow(session);
       if (entityId != null) {
         unawaited(
           commands.execute('haPluginUnwatchEntity', {
@@ -1049,6 +1083,19 @@ class PluginHostApi {
           'KS could not complete this command. The feature may be unavailable.',
         ).toJson();
       }
+      if (utf8.encode(jsonEncode(state)).length > 32768) {
+        return const CommandResult.fail('Read response is too large').toJson();
+      }
+      return CommandResult.ok(state).toJson();
+    }
+    if (name == 'getTodoLists') {
+      final feed = todo;
+      if (feed == null) {
+        return const CommandResult.fail(
+          'KS could not complete this command. The feature may be unavailable.',
+        ).toJson();
+      }
+      final state = _todoLists(await feed.read())!;
       if (utf8.encode(jsonEncode(state)).length > 32768) {
         return const CommandResult.fail('Read response is too large').toJson();
       }
@@ -2074,6 +2121,33 @@ class PluginHostApi {
     }
   }
 
+  /// What getTodoLists gives, or null without the lists.
+  Map<String, Object?>? _todoLists(List<TodoList>? lists) =>
+      lists == null ? null : {'lists': pluginTodoLists(lists)};
+
+  String? _todoSent;
+
+  /// A to-do list was added, renamed, recolored, turned off or hidden on
+  /// this kiosk, or its count of open items changed.
+  void _onTodo() {
+    final state = _todoLists(todo?.lists.value);
+    if (state == null) return;
+    final sig = jsonEncode(state);
+    if (sig == _todoSent) return;
+    _todoSent = sig;
+    if (utf8.encode(sig).length > 30000) return;
+    for (final session in _sessions.values) {
+      if (!session.canRead || !session.subscriptions.contains('todo.state')) {
+        continue;
+      }
+      session.pending['todo.state'] = {
+        ...state,
+        'time': DateTime.now().toUtc().toIso8601String(),
+      };
+      _schedule(session);
+    }
+  }
+
   String? _queueSent;
 
   /// The queue changed while a plugin holds it.
@@ -2385,8 +2459,10 @@ class PluginHostApi {
     dashboardPluginCards.removeListener(_onCardSettings);
     calendar?.calendars.removeListener(_onCalendars);
     calendar?.hidden.removeListener(_onCalendars);
+    todo?.lists.removeListener(_onTodo);
     for (final session in _sessions.values) {
       player?.releaseQueue(session);
+      todo?.unfollow(session);
     }
     await _events.cancel();
   }

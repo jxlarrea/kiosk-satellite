@@ -77,22 +77,34 @@ Map<String, String> thingsOf(String? id, List<Map<String, Object?>> people) {
 ///   rather than guess.
 /// - `not_theirs`: the speaker is known but has none. Use the normal
 ///   target.
+///
+/// [fallback] finds the speaker's own when Ground Control keeps none for
+/// them, such as the to-do list Settings > To-do links to their person.
+/// [othersHave] says someone in the home has one that way. It only counts
+/// in a home where voices are placed at all: with no people from Ground
+/// Control nobody can be recognized, so nothing is refused for it.
 Map<String, Object?> resolveMine(
   String thing,
   Speaking? speaking,
-  List<Map<String, Object?>> people,
-) {
+  List<Map<String, Object?>> people, {
+  String? Function(Speaking speaker)? fallback,
+  bool othersHave = false,
+}) {
   if (!mineThings.contains(thing)) {
     return {
       'ok': false,
       'error': 'thing must be one of ${mineThings.join(', ')}',
     };
   }
-  final anyone = people.any((p) {
-    final things = p['things'];
-    return things is Map && '${things[thing] ?? ''}'.trim().isNotEmpty;
-  });
-  final own = speaking?.things[thing];
+  final anyone =
+      (othersHave && people.isNotEmpty) ||
+      people.any((p) {
+        final things = p['things'];
+        return things is Map && '${things[thing] ?? ''}'.trim().isNotEmpty;
+      });
+  final own =
+      speaking?.things[thing] ??
+      (speaking == null ? null : fallback?.call(speaking));
   final status = own != null
       ? 'own'
       : !anyone

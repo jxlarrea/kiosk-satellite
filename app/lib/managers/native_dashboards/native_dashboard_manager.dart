@@ -17,6 +17,7 @@ import '../kiosk/kiosk_link.dart';
 import '../camera/kiosk_cameras.dart';
 import 'dashboard_builder.dart';
 import 'dashboard_calendar.dart';
+import 'dashboard_todo.dart';
 import 'dashboard_conditions.dart';
 import 'dashboard_editing.dart';
 import 'dashboard_energy.dart';
@@ -735,6 +736,13 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
     return question._answer.future;
   }
 
+  /// Asks [text] in the dialog a `confirmation` shows, for a built-in card
+  /// that asks before it acts. True on Confirm. False in edit mode, where
+  /// no dialog shows.
+  Future<bool> ask(String text) => _confirmed({
+    'confirmation': {'text': text},
+  });
+
   /// Asks for the code an alarm or a lock wants before it arms, disarms,
   /// locks or unlocks, in the dialog a `confirmation` shows: a keypad for
   /// a code of [digits], else a text field. [title] names what the code
@@ -830,6 +838,10 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
 
   /// The kiosk's calendars, for the Calendar card. Set by the container.
   DashboardCalendar? calendar;
+
+  /// Home Assistant's to-do lists, for the To-do card. Set by the
+  /// container.
+  DashboardTodo? todo;
 
   /// Plays the feedback for a touch with the theme's [sound]: set by the
   /// container to follow Settings > Native Dashboards.

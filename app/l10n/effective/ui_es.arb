@@ -65539,6 +65539,201 @@
       ]
     }
   },
+  "settingTodoOpenOnTitle": "Abrir en",
+  "@settingTodoOpenOnTitle": {
+    "context": "Settings > To-do",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > To-do > Open on"
+      ],
+      "remoteAdmin": [
+        "To-do > Open on"
+      ]
+    }
+  },
+  "settingTodoOpenOnDescription": "La lista con la que se abre la vista.",
+  "@settingTodoOpenOnDescription": {
+    "context": "Settings > To-do",
+    "description": "Setting description.",
+    "x-locations": {
+      "device": [
+        "Settings > To-do > Open on"
+      ],
+      "remoteAdmin": [
+        "To-do > Open on"
+      ]
+    }
+  },
+  "todoOpenOnFirst": "La primera lista",
+  "@todoOpenOnFirst": {
+    "context": "Settings > To-do > Open on",
+    "description": "Choice: the view starts on the first list of Settings.",
+    "x-locations": {
+      "device": [
+        "Settings > To-do > Open on"
+      ],
+      "remoteAdmin": [
+        "To-do > Open on"
+      ]
+    }
+  },
+  "todoOpenOnLast": "La última lista abierta",
+  "@todoOpenOnLast": {
+    "context": "Settings > To-do > Open on",
+    "description": "Choice: the view starts on the list it showed last.",
+    "x-locations": {
+      "device": [
+        "Settings > To-do > Open on"
+      ],
+      "remoteAdmin": [
+        "To-do > Open on"
+      ]
+    }
+  },
+  "settingTodoAddAgainDescription": "Sugiere elementos ya completados al añadir.",
+  "@settingTodoAddAgainDescription": {
+    "context": "Settings > To-do",
+    "description": "Setting description.",
+    "x-locations": {
+      "device": [
+        "Settings > To-do > Add again"
+      ],
+      "remoteAdmin": [
+        "To-do > Add again"
+      ]
+    }
+  },
+  "settingTodoAllowEditTitle": "Permitir añadir y editar elementos",
+  "@settingTodoAllowEditTitle": {
+    "context": "Settings > To-do",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > To-do > Allow adding and editing items"
+      ],
+      "remoteAdmin": [
+        "To-do > Allow adding and editing items"
+      ]
+    }
+  },
+  "settingTodoAllowEditDescription": "Añade el campo para añadir y el editor de elementos.",
+  "@settingTodoAllowEditDescription": {
+    "context": "Settings > To-do",
+    "description": "Setting description.",
+    "x-locations": {
+      "device": [
+        "Settings > To-do > Allow adding and editing items"
+      ],
+      "remoteAdmin": [
+        "To-do > Allow adding and editing items"
+      ]
+    }
+  },
+  "settingTodoAllowDeleteTitle": "Permitir eliminar elementos",
+  "@settingTodoAllowDeleteTitle": {
+    "context": "Settings > To-do",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > To-do > Allow deleting items"
+      ],
+      "remoteAdmin": [
+        "To-do > Allow deleting items"
+      ]
+    }
+  },
+  "settingTodoAllowDeleteDescription": "Añade Eliminar y Borrar completados.",
+  "@settingTodoAllowDeleteDescription": {
+    "context": "Settings > To-do",
+    "description": "Setting description.",
+    "x-locations": {
+      "device": [
+        "Settings > To-do > Allow deleting items"
+      ],
+      "remoteAdmin": [
+        "To-do > Allow deleting items"
+      ]
+    }
+  },
+  "settingTodoFaceFocusDescription": "Se abre en la lista de la persona reconocida en el kiosko.",
+  "@settingTodoFaceFocusDescription": {
+    "context": "Settings > To-do",
+    "description": "Setting description.",
+    "x-locations": {
+      "device": [
+        "Settings > To-do > Focus on who is at the kiosk"
+      ],
+      "remoteAdmin": [
+        "To-do > Focus on who is at the kiosk"
+      ]
+    }
+  },
+  "settingKioskAllowTodoDescription": "Abrir las listas de tareas desde el menú del kiosko.",
+  "@settingKioskAllowTodoDescription": {
+    "context": "Settings > Kiosk Mode > Allowed Actions",
+    "description": "Setting description.",
+    "x-locations": {
+      "device": [
+        "Settings > Kiosk Mode > Allowed Actions > To-do"
+      ],
+      "remoteAdmin": [
+        "Kiosk Mode > Allowed Actions > To-do"
+      ]
+    }
+  },
+  "settingsMenuTodoSummary": "Listas de tareas de Home Assistant",
+  "@settingsMenuTodoSummary": {
+    "context": "Settings menu",
+    "description": "What the To-do settings page holds, under its name in the settings menu.",
+    "x-locations": {
+      "device": [
+        "Settings"
+      ],
+      "remoteAdmin": [
+        "To-do"
+      ]
+    }
+  },
+  "fleetTheListsHiddenOnAKiosk": "las listas ocultas en un kiosko",
+  "@fleetTheListsHiddenOnAKiosk": {
+    "context": "Fleet Management > a profile",
+    "description": "What the To-do category leaves on each kiosk, in the list of what stays local.",
+    "x-locations": {
+      "device": [
+        "Settings > Fleet Management"
+      ],
+      "remoteAdmin": [
+        "Fleet Management"
+      ]
+    }
+  },
+  "settingVisionMatchLinkTodoFocusDescription": "Tareas > Ground Control Vision Match",
+  "@settingVisionMatchLinkTodoFocusDescription": {
+    "context": "Settings > Ground Control > Vision Match > Used in other settings",
+    "description": "Where the setting is, as a path of page names. Use the translated name of the To-do page. Ground Control and Vision Match are names: keep them unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Ground Control > Vision Match > Used in other settings"
+      ],
+      "remoteAdmin": [
+        "Ground Control > Vision Match > Used in other settings"
+      ]
+    }
+  },
+  "gestureOpenTodo": "Abrir las listas de tareas",
+  "@gestureOpenTodo": {
+    "context": "Gestures > an action",
+    "description": "Gesture action that opens the To-do view.",
+    "x-locations": {
+      "device": [
+        "Settings > Gestures"
+      ],
+      "remoteAdmin": [
+        "Gestures"
+      ]
+    }
+  },
   "voiceAppearanceHint": "Estilo del asistente, tema, barra de actividad, tamaño del texto",
   "@voiceAppearanceHint": {
     "context": "Settings > Voice Satellite > Appearance",
@@ -72624,6 +72819,1077 @@
         "Intercom > Answer > Ring sound",
         "ESPHome > Notifications > Notification sound",
         "ESPHome > Announcements > Chime sound"
+      ]
+    }
+  },
+  "todoTitle": "Tareas",
+  "@todoTitle": {
+    "context": "To-do",
+    "description": "Name of the to-do feature: the kiosk menu entry, the view's eyebrow and the settings page.",
+    "x-locations": {
+      "device": [
+        "Kiosk menu > To-do",
+        "Settings > To-do"
+      ],
+      "remoteAdmin": [
+        "To-do"
+      ]
+    }
+  },
+  "todoToday": "Hoy",
+  "@todoToday": {
+    "context": "To-do view",
+    "description": "The list of every item due today or overdue, and the card layout that shows it.",
+    "x-locations": {
+      "device": [
+        "Kiosk menu > To-do"
+      ]
+    }
+  },
+  "todoUpcoming": "Próximamente",
+  "@todoUpcoming": {
+    "context": "To-do view",
+    "description": "The list of every item due in the next seven days.",
+    "x-locations": {
+      "device": [
+        "Kiosk menu > To-do"
+      ]
+    }
+  },
+  "todoLists": "Listas",
+  "@todoLists": {
+    "context": "To-do view",
+    "description": "Heading over the household's to-do lists in the view, and the section of Settings > To-do that holds them.",
+    "x-locations": {
+      "device": [
+        "Kiosk menu > To-do",
+        "Settings > To-do"
+      ],
+      "remoteAdmin": [
+        "To-do"
+      ]
+    }
+  },
+  "todoAddItem": "Añadir un elemento",
+  "@todoAddItem": {
+    "context": "To-do view",
+    "description": "Placeholder of the field that adds an item to the list in hand.",
+    "x-locations": {
+      "device": [
+        "Kiosk menu > To-do"
+      ]
+    }
+  },
+  "todoAddForToday": "Añadir un elemento para hoy",
+  "@todoAddForToday": {
+    "context": "To-do view",
+    "description": "Placeholder of the add field on the Today list. The new item is due today.",
+    "x-locations": {
+      "device": [
+        "Kiosk menu > To-do"
+      ]
+    }
+  },
+  "todoAddListLabel": "Lista para el nuevo elemento",
+  "@todoAddListLabel": {
+    "context": "To-do view",
+    "description": "Accessibility label of the dropdown beside the add field that picks which list a new item goes on.",
+    "x-locations": {
+      "device": [
+        "Kiosk menu > To-do"
+      ]
+    }
+  },
+  "todoAddAgain": "Añadir de nuevo",
+  "@todoAddAgain": {
+    "context": "To-do view",
+    "description": "Label before the names of items completed before, which a tap adds again. Also the setting that turns the row on.",
+    "x-locations": {
+      "device": [
+        "Kiosk menu > To-do",
+        "Settings > To-do > Add again"
+      ],
+      "remoteAdmin": [
+        "To-do > Add again"
+      ]
+    }
+  },
+  "todoCompletedCount": "Completados · {count}",
+  "@todoCompletedCount": {
+    "context": "To-do view",
+    "description": "Heading over the completed items of a list.",
+    "x-locations": {
+      "device": [
+        "Kiosk menu > To-do"
+      ]
+    },
+    "placeholders": {
+      "count": {
+        "type": "String",
+        "description": "How many items are completed."
+      }
+    }
+  },
+  "todoOverdueCount": "Con retraso · {count}",
+  "@todoOverdueCount": {
+    "context": "To-do view",
+    "description": "Heading over the items whose due date has passed.",
+    "x-locations": {
+      "device": [
+        "Kiosk menu > To-do"
+      ]
+    },
+    "placeholders": {
+      "count": {
+        "type": "String",
+        "description": "How many items are overdue."
+      }
+    }
+  },
+  "todoDueTodayCount": "Para hoy · {count}",
+  "@todoDueTodayCount": {
+    "context": "To-do view",
+    "description": "Heading over the items due today.",
+    "x-locations": {
+      "device": [
+        "Kiosk menu > To-do"
+      ]
+    },
+    "placeholders": {
+      "count": {
+        "type": "String",
+        "description": "How many items are due today."
+      }
+    }
+  },
+  "todoOpenCount": "{count} sin completar",
+  "@todoOpenCount": {
+    "context": "To-do view",
+    "description": "How many items of a list are not completed yet, under its name.",
+    "x-locations": {
+      "device": [
+        "Kiosk menu > To-do"
+      ]
+    },
+    "placeholders": {
+      "count": {
+        "type": "String",
+        "description": "How many items are open."
+      }
+    }
+  },
+  "todoOverdueShort": "{count} con retraso",
+  "@todoOverdueShort": {
+    "context": "To-do view",
+    "description": "How many open items are past their due date, after the open count.",
+    "x-locations": {
+      "device": [
+        "Kiosk menu > To-do"
+      ]
+    },
+    "placeholders": {
+      "count": {
+        "type": "String",
+        "description": "How many items are overdue."
+      }
+    }
+  },
+  "todoToDoCount": "{count} por hacer",
+  "@todoToDoCount": {
+    "context": "To-do view",
+    "description": "How many items the Today list holds, under its name and on the Today card.",
+    "x-locations": {
+      "device": [
+        "Kiosk menu > To-do"
+      ]
+    },
+    "placeholders": {
+      "count": {
+        "type": "String",
+        "description": "How many items are left today."
+      }
+    }
+  },
+  "todoAllDone": "Todo hecho",
+  "@todoAllDone": {
+    "context": "To-do view",
+    "description": "A list whose items are all completed, under its name and as the message in place of the items.",
+    "x-locations": {
+      "device": [
+        "Kiosk menu > To-do"
+      ]
+    }
+  },
+  "todoAllDoneHint": "No queda nada en esta lista.",
+  "@todoAllDoneHint": {
+    "context": "To-do view",
+    "description": "Under All done, in place of the open items.",
+    "x-locations": {
+      "device": [
+        "Kiosk menu > To-do"
+      ]
+    }
+  },
+  "todoEmpty": "Vacía",
+  "@todoEmpty": {
+    "context": "To-do view",
+    "description": "Under the name of a list that has no items at all.",
+    "x-locations": {
+      "device": [
+        "Kiosk menu > To-do"
+      ]
+    }
+  },
+  "todoEmptyTitle": "Aún no hay nada aquí",
+  "@todoEmptyTitle": {
+    "context": "To-do view",
+    "description": "Message in a list with no items.",
+    "x-locations": {
+      "device": [
+        "Kiosk menu > To-do"
+      ]
+    }
+  },
+  "todoEmptyHint": "Añade un elemento arriba o pídeselo a tu asistente de voz.",
+  "@todoEmptyHint": {
+    "context": "To-do view",
+    "description": "Under Nothing here yet, in a list that takes new items.",
+    "x-locations": {
+      "device": [
+        "Kiosk menu > To-do"
+      ]
+    }
+  },
+  "todoNothingDue": "Nada pendiente",
+  "@todoNothingDue": {
+    "context": "To-do view",
+    "description": "Message on the Today and Upcoming lists when no item has a date in their span.",
+    "x-locations": {
+      "device": [
+        "Kiosk menu > To-do"
+      ]
+    }
+  },
+  "todoNothingDueHint": "Aquí se muestran los elementos con fecha límite.",
+  "@todoNothingDueHint": {
+    "context": "To-do view",
+    "description": "Under Nothing due.",
+    "x-locations": {
+      "device": [
+        "Kiosk menu > To-do"
+      ]
+    }
+  },
+  "todoNoLists": "Aún no hay listas de tareas",
+  "@todoNoLists": {
+    "context": "To-do view",
+    "description": "Message when Home Assistant has no to-do list, or all are hidden on this kiosk.",
+    "x-locations": {
+      "device": [
+        "Kiosk menu > To-do"
+      ]
+    }
+  },
+  "todoNoListsHint": "Crea una lista de tareas en Home Assistant y aparecerá aquí.",
+  "@todoNoListsHint": {
+    "context": "To-do view",
+    "description": "Under No to-do lists yet.",
+    "x-locations": {
+      "device": [
+        "Kiosk menu > To-do"
+      ]
+    }
+  },
+  "todoOfflineTitle": "No se puede conectar con Home Assistant.",
+  "@todoOfflineTitle": {
+    "context": "To-do view",
+    "description": "Bold start of the banner while the lists cannot be read.",
+    "x-locations": {
+      "device": [
+        "Kiosk menu > To-do"
+      ]
+    }
+  },
+  "todoOfflineHint": "Estos son los últimos elementos recibidos.",
+  "@todoOfflineHint": {
+    "context": "To-do view",
+    "description": "Rest of the banner while Home Assistant is unreachable.",
+    "x-locations": {
+      "device": [
+        "Kiosk menu > To-do"
+      ]
+    }
+  },
+  "todoDueToday": "Hoy",
+  "@todoDueToday": {
+    "context": "To-do due dates",
+    "description": "An item due today.",
+    "x-locations": {
+      "device": [
+        "Kiosk menu > To-do"
+      ]
+    }
+  },
+  "todoDueTomorrow": "Mañana",
+  "@todoDueTomorrow": {
+    "context": "To-do due dates",
+    "description": "An item due tomorrow.",
+    "x-locations": {
+      "device": [
+        "Kiosk menu > To-do"
+      ]
+    }
+  },
+  "todoDueTodayAt": "Hoy {time}",
+  "@todoDueTodayAt": {
+    "context": "To-do due dates",
+    "description": "An item due today at a time of day.",
+    "x-locations": {
+      "device": [
+        "Kiosk menu > To-do"
+      ]
+    },
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "description": "A time like 6:00 PM."
+      }
+    }
+  },
+  "todoDueOverdue": "Con retraso · {date}",
+  "@todoDueOverdue": {
+    "context": "To-do due dates",
+    "description": "An item whose due date has passed. {date} is a weekday for the last week, else a date.",
+    "x-locations": {
+      "device": [
+        "Kiosk menu > To-do"
+      ]
+    },
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "description": "A day like Mon or Dec 3."
+      }
+    }
+  },
+  "todoDueDateAt": "{date} {time}",
+  "@todoDueDateAt": {
+    "context": "To-do due dates",
+    "description": "A due date with its time of day.",
+    "x-locations": {
+      "device": [
+        "Kiosk menu > To-do"
+      ]
+    },
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "description": "A day like Sat, Dec 19."
+      },
+      "time": {
+        "type": "String",
+        "description": "A time like 6:00 PM."
+      }
+    }
+  },
+  "todoMore": "Más",
+  "@todoMore": {
+    "context": "To-do view",
+    "description": "Accessibility label of the view's menu button.",
+    "x-locations": {
+      "device": [
+        "Kiosk menu > To-do"
+      ]
+    }
+  },
+  "todoSortBy": "Ordenar por",
+  "@todoSortBy": {
+    "context": "To-do menu",
+    "description": "Heading over the three orders in the view's menu.",
+    "x-locations": {
+      "device": [
+        "Kiosk menu > To-do"
+      ]
+    }
+  },
+  "todoSortManual": "Mi orden",
+  "@todoSortManual": {
+    "context": "To-do menu",
+    "description": "The order the items have in Home Assistant, which dragging changes.",
+    "x-locations": {
+      "device": [
+        "Kiosk menu > To-do"
+      ]
+    }
+  },
+  "todoSortDue": "Fecha límite",
+  "@todoSortDue": {
+    "context": "To-do menu",
+    "description": "Order by due date, the soonest first. Also the due date row of the item editor.",
+    "x-locations": {
+      "device": [
+        "Kiosk menu > To-do"
+      ]
+    }
+  },
+  "todoSortName": "Nombre",
+  "@todoSortName": {
+    "context": "To-do menu",
+    "description": "Order by name. Also the name field of the item editor and of a list in Settings.",
+    "x-locations": {
+      "device": [
+        "Kiosk menu > To-do",
+        "Settings > To-do"
+      ],
+      "remoteAdmin": [
+        "To-do"
+      ]
+    }
+  },
+  "todoShowCompleted": "Mostrar completados",
+  "@todoShowCompleted": {
+    "context": "To-do menu",
+    "description": "Switch for the Completed section under the open items.",
+    "x-locations": {
+      "device": [
+        "Kiosk menu > To-do"
+      ]
+    }
+  },
+  "todoClearCompleted": "Borrar completados",
+  "@todoClearCompleted": {
+    "context": "To-do menu",
+    "description": "Removes every completed item of the list. Also the title of the question that asks first.",
+    "x-locations": {
+      "device": [
+        "Kiosk menu > To-do"
+      ]
+    }
+  },
+  "todoClearCompletedConfirm": "¿Quitar los elementos completados ({count})?",
+  "@todoClearCompletedConfirm": {
+    "context": "To-do menu",
+    "description": "Asked before the completed items are removed.",
+    "x-locations": {
+      "device": [
+        "Kiosk menu > To-do"
+      ]
+    },
+    "placeholders": {
+      "count": {
+        "type": "String",
+        "description": "How many items are removed."
+      }
+    }
+  },
+  "todoMarkedDone": "Marcado como completado",
+  "@todoMarkedDone": {
+    "context": "To-do view",
+    "description": "Under the item's name in the toast shown after it is checked off.",
+    "x-locations": {
+      "device": [
+        "Kiosk menu > To-do"
+      ]
+    }
+  },
+  "todoUndo": "Deshacer",
+  "@todoUndo": {
+    "context": "To-do view",
+    "description": "Button on the toast that opens the item again.",
+    "x-locations": {
+      "device": [
+        "Kiosk menu > To-do"
+      ]
+    }
+  },
+  "todoChangeFailed": "Home Assistant no aceptó el cambio",
+  "@todoChangeFailed": {
+    "context": "To-do view",
+    "description": "Toast when adding, checking, editing, moving or removing an item fails.",
+    "x-locations": {
+      "device": [
+        "Kiosk menu > To-do"
+      ]
+    }
+  },
+  "todoMarkDone": "Marcar {name} como completado",
+  "@todoMarkDone": {
+    "context": "To-do view",
+    "description": "Accessibility label of an open item's checkbox.",
+    "x-locations": {
+      "device": [
+        "Kiosk menu > To-do"
+      ]
+    },
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "description": "The item's name."
+      }
+    }
+  },
+  "todoReopen": "Reabrir {name}",
+  "@todoReopen": {
+    "context": "To-do view",
+    "description": "Accessibility label of a completed item's checkbox.",
+    "x-locations": {
+      "device": [
+        "Kiosk menu > To-do"
+      ]
+    },
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "description": "The item's name."
+      }
+    }
+  },
+  "todoEditItem": "Editar elemento",
+  "@todoEditItem": {
+    "context": "To-do editor",
+    "description": "Title of the dialog or page that edits one item.",
+    "x-locations": {
+      "device": [
+        "Kiosk menu > To-do"
+      ]
+    }
+  },
+  "todoFieldNotes": "Notas",
+  "@todoFieldNotes": {
+    "context": "To-do editor",
+    "description": "Field for the item's description.",
+    "x-locations": {
+      "device": [
+        "Kiosk menu > To-do"
+      ]
+    }
+  },
+  "todoFieldTime": "Hora",
+  "@todoFieldTime": {
+    "context": "To-do editor",
+    "description": "Row for the time of day an item is due.",
+    "x-locations": {
+      "device": [
+        "Kiosk menu > To-do"
+      ]
+    }
+  },
+  "todoOptional": "Opcional",
+  "@todoOptional": {
+    "context": "To-do editor",
+    "description": "Under Time: the item can be due on its day with no time.",
+    "x-locations": {
+      "device": [
+        "Kiosk menu > To-do"
+      ]
+    }
+  },
+  "todoNone": "Ninguna",
+  "@todoNone": {
+    "context": "To-do editor",
+    "description": "Shown in the date or time box of an item with none, and for a list with no person.",
+    "x-locations": {
+      "device": [
+        "Kiosk menu > To-do",
+        "Settings > To-do"
+      ],
+      "remoteAdmin": [
+        "To-do"
+      ]
+    }
+  },
+  "todoRemoveDueDate": "Quitar la fecha límite",
+  "@todoRemoveDueDate": {
+    "context": "To-do editor",
+    "description": "Accessibility label of the button that clears the due date.",
+    "x-locations": {
+      "device": [
+        "Kiosk menu > To-do"
+      ]
+    }
+  },
+  "todoRemoveTime": "Quitar la hora",
+  "@todoRemoveTime": {
+    "context": "To-do editor",
+    "description": "Accessibility label of the button that clears the time.",
+    "x-locations": {
+      "device": [
+        "Kiosk menu > To-do"
+      ]
+    }
+  },
+  "todoDeleteTitle": "¿Eliminar este elemento?",
+  "@todoDeleteTitle": {
+    "context": "To-do editor",
+    "description": "Title of the question before an item is deleted.",
+    "x-locations": {
+      "device": [
+        "Kiosk menu > To-do"
+      ]
+    }
+  },
+  "todoDeleteMessage": "{name} se quita de la lista.",
+  "@todoDeleteMessage": {
+    "context": "To-do editor",
+    "description": "Body of the question before an item is deleted.",
+    "x-locations": {
+      "device": [
+        "Kiosk menu > To-do"
+      ]
+    },
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "description": "The item's name."
+      }
+    }
+  },
+  "todoEditColor": "Color",
+  "@todoEditColor": {
+    "context": "Settings > To-do > a list",
+    "description": "Label over the color swatches of a list.",
+    "x-locations": {
+      "device": [
+        "Settings > To-do"
+      ],
+      "remoteAdmin": [
+        "To-do"
+      ]
+    }
+  },
+  "todoEditIcon": "Icono",
+  "@todoEditIcon": {
+    "context": "Settings > To-do > a list",
+    "description": "Row that picks the list's icon.",
+    "x-locations": {
+      "device": [
+        "Settings > To-do"
+      ],
+      "remoteAdmin": [
+        "To-do"
+      ]
+    }
+  },
+  "todoEditIconHint": "Para una lista sin persona",
+  "@todoEditIconHint": {
+    "context": "Settings > To-do > a list",
+    "description": "Under Icon: a list with a person shows their picture instead.",
+    "x-locations": {
+      "device": [
+        "Settings > To-do"
+      ],
+      "remoteAdmin": [
+        "To-do"
+      ]
+    }
+  },
+  "todoEditPerson": "Persona",
+  "@todoEditPerson": {
+    "context": "Settings > To-do > a list",
+    "description": "Row that links the list to a Home Assistant person. Also the title of the picker it opens.",
+    "x-locations": {
+      "device": [
+        "Settings > To-do"
+      ],
+      "remoteAdmin": [
+        "To-do"
+      ]
+    }
+  },
+  "todoEditPersonHint": "Muestra su foto",
+  "@todoEditPersonHint": {
+    "context": "Settings > To-do > a list",
+    "description": "Under Person.",
+    "x-locations": {
+      "device": [
+        "Settings > To-do"
+      ],
+      "remoteAdmin": [
+        "To-do"
+      ]
+    }
+  },
+  "todoEditHide": "Ocultar en este kiosko",
+  "@todoEditHide": {
+    "context": "Settings > To-do > a list",
+    "description": "Switch that hides the list on this kiosk only.",
+    "x-locations": {
+      "device": [
+        "Settings > To-do"
+      ],
+      "remoteAdmin": [
+        "To-do"
+      ]
+    }
+  },
+  "todoEditHideHint": "Sigue en los demás kioskos",
+  "@todoEditHideHint": {
+    "context": "Settings > To-do > a list",
+    "description": "Under Hide on this kiosk.",
+    "x-locations": {
+      "device": [
+        "Settings > To-do"
+      ],
+      "remoteAdmin": [
+        "To-do"
+      ]
+    }
+  },
+  "todoHiddenHere": "Oculta en este kiosko",
+  "@todoHiddenHere": {
+    "context": "Settings > To-do > Lists",
+    "description": "Under a list's name in place of its entity, when it is hidden on this kiosk.",
+    "x-locations": {
+      "device": [
+        "Settings > To-do"
+      ],
+      "remoteAdmin": [
+        "To-do"
+      ]
+    }
+  },
+  "todoNotInHa": "No está en Home Assistant",
+  "@todoNotInHa": {
+    "context": "Settings > To-do > Lists",
+    "description": "Under the name of a saved list that Home Assistant no longer has.",
+    "x-locations": {
+      "device": [
+        "Settings > To-do"
+      ],
+      "remoteAdmin": [
+        "To-do"
+      ]
+    }
+  },
+  "todoOpenRow": "Abrir Tareas",
+  "@todoOpenRow": {
+    "context": "Settings > To-do",
+    "description": "Row that opens the To-do view on this kiosk.",
+    "x-locations": {
+      "device": [
+        "Settings > To-do"
+      ]
+    }
+  },
+  "todoOpenRowHint": "Muestra las listas en este kiosko.",
+  "@todoOpenRowHint": {
+    "context": "Settings > To-do",
+    "description": "Under Open To-do.",
+    "x-locations": {
+      "device": [
+        "Settings > To-do"
+      ]
+    }
+  },
+  "todoShowList": "Mostrar {name}",
+  "@todoShowList": {
+    "context": "Settings > To-do > Lists",
+    "description": "Accessibility label of a list's switch.",
+    "x-locations": {
+      "device": [
+        "Settings > To-do"
+      ],
+      "remoteAdmin": [
+        "To-do"
+      ]
+    },
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "description": "The list's name."
+      }
+    }
+  },
+  "recognitionCardTodoFocused": "Tareas destacadas",
+  "@recognitionCardTodoFocused": {
+    "context": "Kiosk screen > recognition card",
+    "description": "Next to the person's picture on the small card on the kiosk screen: the To-do view showed the person's list because their face was recognized (Settings > To-do > Focus on who is at the kiosk). Keep it to two or three words.",
+    "x-locations": {
+      "device": [
+        "Kiosk screen > recognition card"
+      ]
+    }
+  },
+  "todoVoiceSection": "Tareas por voz",
+  "@todoVoiceSection": {
+    "context": "Settings > To-do",
+    "description": "Heading of the group about managing the to-do lists by voice.",
+    "x-locations": {
+      "device": [
+        "Settings > To-do"
+      ],
+      "remoteAdmin": [
+        "To-do"
+      ]
+    }
+  },
+  "todoVoiceManage": "Gestionar las listas de tareas con Voice Satellite",
+  "@todoVoiceManage": {
+    "context": "Settings > To-do",
+    "description": "Row that opens the guide to adding, reading and checking off to-do items by voice. Keep Voice Satellite unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > To-do"
+      ],
+      "remoteAdmin": [
+        "To-do"
+      ]
+    }
+  },
+  "todoVoiceHint": "Requiere el blueprint de tareas de Kiosk Satellite y un agente de conversación LLM en Home Assistant.",
+  "@todoVoiceHint": {
+    "context": "Settings > To-do",
+    "description": "Description under that row. Keep Kiosk Satellite and Home Assistant unchanged. A blueprint is a Home Assistant template for a script.",
+    "x-locations": {
+      "device": [
+        "Settings > To-do"
+      ],
+      "remoteAdmin": [
+        "To-do"
+      ]
+    }
+  },
+  "todoOverdue": "Con retraso",
+  "@todoOverdue": {
+    "context": "To-do card",
+    "description": "An item past its due date, beside its name on a card.",
+    "x-locations": {
+      "device": [
+        "Native dashboard > To-do card"
+      ]
+    }
+  },
+  "todoOpenLabel": "sin completar",
+  "@todoOpenLabel": {
+    "context": "To-do card",
+    "description": "After the large number of a Count card: how many items are open. Lower case, it follows a number.",
+    "x-locations": {
+      "device": [
+        "Native dashboard > To-do card"
+      ]
+    }
+  },
+  "todoAddTo": "Añadir a {name}",
+  "@todoAddTo": {
+    "context": "To-do card",
+    "description": "Title of the dialog a card's plus opens to type a new item.",
+    "x-locations": {
+      "device": [
+        "Native dashboard > To-do card"
+      ]
+    },
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "description": "The list's name."
+      }
+    }
+  },
+  "todoConfirmDone": "¿Marcar {name} como completado?",
+  "@todoConfirmDone": {
+    "context": "To-do card",
+    "description": "Asked before an item is checked off on a card set to ask first.",
+    "x-locations": {
+      "device": [
+        "Native dashboard > To-do card"
+      ]
+    },
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "description": "The item's name."
+      }
+    }
+  },
+  "todoConfirmReopen": "¿Reabrir {name}?",
+  "@todoConfirmReopen": {
+    "context": "To-do card",
+    "description": "Asked before a completed item is opened again on a card set to ask first.",
+    "x-locations": {
+      "device": [
+        "Native dashboard > To-do card"
+      ]
+    },
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "description": "The item's name."
+      }
+    }
+  },
+  "todoCardNoList": "Ninguna lista elegida",
+  "@todoCardNoList": {
+    "context": "To-do card",
+    "description": "A card whose list was never picked or is gone.",
+    "x-locations": {
+      "device": [
+        "Native dashboard > To-do card"
+      ]
+    }
+  },
+  "todoCardNoListHint": "Elige una en la configuración de la tarjeta",
+  "@todoCardNoListHint": {
+    "context": "To-do card",
+    "description": "Under No list picked.",
+    "x-locations": {
+      "device": [
+        "Native dashboard > To-do card"
+      ]
+    }
+  },
+  "todoCardNothing": "Aún no hay nada aquí",
+  "@todoCardNothing": {
+    "context": "To-do card",
+    "description": "In place of the items of an empty list on a card.",
+    "x-locations": {
+      "device": [
+        "Native dashboard > To-do card"
+      ]
+    }
+  },
+  "todoAddItemTo": "Añadir un elemento a {name}",
+  "@todoAddItemTo": {
+    "context": "To-do card",
+    "description": "Accessibility label of a card's plus button.",
+    "x-locations": {
+      "device": [
+        "Native dashboard > To-do card"
+      ]
+    },
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "description": "The list's name."
+      }
+    }
+  },
+  "nativeDashboardsTodoHint": "Las listas de tareas de Home Assistant con casillas",
+  "@nativeDashboardsTodoHint": {
+    "context": "Native dashboard editor > Add card",
+    "description": "What the To-do card is, under its name in the list of cards.",
+    "x-locations": {
+      "device": [
+        "Native dashboard editor > Add card"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > the editor > Add card"
+      ]
+    }
+  },
+  "todoLayoutList": "Lista",
+  "@todoLayoutList": {
+    "context": "Native dashboard editor > To-do > Layout",
+    "description": "Layout: one list with its checkboxes and due dates.",
+    "x-locations": {
+      "device": [
+        "Native dashboard editor > To-do"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > the editor > To-do"
+      ]
+    }
+  },
+  "todoLayoutChips": "Fichas",
+  "@todoLayoutChips": {
+    "context": "Native dashboard editor > To-do > Layout",
+    "description": "Layout: one list's items as small pills, for a shopping list.",
+    "x-locations": {
+      "device": [
+        "Native dashboard editor > To-do"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > the editor > To-do"
+      ]
+    }
+  },
+  "todoLayoutCount": "Contador",
+  "@todoLayoutCount": {
+    "context": "Native dashboard editor > To-do > Layout",
+    "description": "Layout: one list's number of open items, large.",
+    "x-locations": {
+      "device": [
+        "Native dashboard editor > To-do"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > the editor > To-do"
+      ]
+    }
+  },
+  "todoCardList": "Lista de tareas",
+  "@todoCardList": {
+    "context": "Native dashboard editor > To-do",
+    "description": "Row that picks the list a card shows.",
+    "x-locations": {
+      "device": [
+        "Native dashboard editor > To-do"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > the editor > To-do"
+      ]
+    }
+  },
+  "todoCardItems": "Elementos a mostrar",
+  "@todoCardItems": {
+    "context": "Native dashboard editor > To-do",
+    "description": "How many items a card lists before it counts the rest as more.",
+    "x-locations": {
+      "device": [
+        "Native dashboard editor > To-do"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > the editor > To-do"
+      ]
+    }
+  },
+  "todoCardCompleted": "Elementos completados",
+  "@todoCardCompleted": {
+    "context": "Native dashboard editor > To-do",
+    "description": "Switch: a List card also shows completed items, under the open ones.",
+    "x-locations": {
+      "device": [
+        "Native dashboard editor > To-do"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > the editor > To-do"
+      ]
+    }
+  },
+  "todoCardDue": "Fechas límite",
+  "@todoCardDue": {
+    "context": "Native dashboard editor > To-do",
+    "description": "Switch: a List card shows each item's due date.",
+    "x-locations": {
+      "device": [
+        "Native dashboard editor > To-do"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > the editor > To-do"
+      ]
+    }
+  },
+  "todoCardAdd": "Botón Añadir",
+  "@todoCardAdd": {
+    "context": "Native dashboard editor > To-do",
+    "description": "Switch: the plus that adds an item.",
+    "x-locations": {
+      "device": [
+        "Native dashboard editor > To-do"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > the editor > To-do"
+      ]
+    }
+  },
+  "todoCardConfirm": "Preguntar antes de marcar",
+  "@todoCardConfirm": {
+    "context": "Native dashboard editor > To-do",
+    "description": "Switch: a check asks first. Off, the item is checked at once and a toast offers Undo.",
+    "x-locations": {
+      "device": [
+        "Native dashboard editor > To-do"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > the editor > To-do"
       ]
     }
   },

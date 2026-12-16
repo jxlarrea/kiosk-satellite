@@ -1,0 +1,18 @@
+{
+  "@@locale": "uk",
+  "settingTodoOpenOnTitle": "Початковий список",
+  "settingTodoOpenOnDescription": "Список, з якого відкривається вигляд.",
+  "todoOpenOnFirst": "Перший список",
+  "todoOpenOnLast": "Останній відкритий список",
+  "settingTodoAddAgainDescription": "Пропонує раніше виконані елементи під час додавання.",
+  "settingTodoAllowEditTitle": "Дозволити додавати й редагувати елементи",
+  "settingTodoAllowEditDescription": "Додає поле додавання та редактор елементів.",
+  "settingTodoAllowDeleteTitle": "Дозволити видаляти елементи",
+  "settingTodoAllowDeleteDescription": "Додає дії Видалити й Очистити виконані.",
+  "settingTodoFaceFocusDescription": "Відкриває список особи, впізнаної біля кіоска.",
+  "settingKioskAllowTodoDescription": "Відкривати списки справ з меню кіоска.",
+  "settingsMenuTodoSummary": "Списки справ з Home Assistant",
+  "fleetTheListsHiddenOnAKiosk": "списки, приховані на кіоску",
+  "settingVisionMatchLinkTodoFocusDescription": "Списки справ > Ground Control Vision Match",
+  "gestureOpenTodo": "Відкрити списки справ"
+}

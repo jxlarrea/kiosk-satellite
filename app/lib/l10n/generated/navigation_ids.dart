@@ -81,5 +81,7 @@ const navigationMessageIds = <String, String>{
   "Voice Match and Vision Match": "settingsMenuGroundControlFeatures",
   "Flashlight": "cameraFlashlightHeading",
   "Native Dashboards": "settingsMenuNativeDashboards",
-  "Dashboards and user interface": "settingsMenuNativeDashboardsSummary"
+  "Dashboards and user interface": "settingsMenuNativeDashboardsSummary",
+  "To-do": "todoTitle",
+  "To-do lists from Home Assistant": "settingsMenuTodoSummary"
 };

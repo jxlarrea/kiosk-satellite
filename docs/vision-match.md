@@ -139,7 +139,7 @@ With Face Recognition on, cards on the kiosk screen show who was recognized and 
 | Setting | What it does |
 | --- | --- |
 | Show arrivals | On by default. Shows a card with the person's picture and name for 4 seconds when someone is recognized at the kiosk. It shows again for the same person only after they have been away for a minute. When several people are in view, the card is for the person with the highest score. |
-| Show face actions | On by default. Shows a small card for 3 seconds with the person's picture and what happened: **PIN skipped**, **Lockdown Mode off**, **Voice confirmed**, **Calendar focused** or **Tap action allowed**. If the arrival card for the same person is up, the action shows on that card instead. |
+| Show face actions | On by default. Shows a small card for 3 seconds with the person's picture and what happened: **PIN skipped**, **Lockdown Mode off**, **Voice confirmed**, **Calendar focused**, **To-do focused** or **Tap action allowed**. If the arrival card for the same person is up, the action shows on that card instead. |
 | Card position | The corner where both cards show. Bottom left by default. |
 
 The picture is the person's Home Assistant picture when they are linked to a Home Assistant person on Ground Control's People page. Otherwise the card shows the first letter of their name in their color. While the camera preview shows, the cards show next to it in the preview's corner instead and a ring in the person's color appears around the preview.

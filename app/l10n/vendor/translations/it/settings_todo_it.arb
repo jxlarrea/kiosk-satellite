@@ -1,0 +1,18 @@
+{
+  "@@locale": "it",
+  "settingTodoOpenOnTitle": "Apri su",
+  "settingTodoOpenOnDescription": "La lista con cui si apre la vista.",
+  "todoOpenOnFirst": "La prima lista",
+  "todoOpenOnLast": "L'ultima lista aperta",
+  "settingTodoAddAgainDescription": "Propone gli elementi già completati mentre aggiungi.",
+  "settingTodoAllowEditTitle": "Consenti di aggiungere e modificare elementi",
+  "settingTodoAllowEditDescription": "Aggiunge il campo di inserimento e l'editor degli elementi.",
+  "settingTodoAllowDeleteTitle": "Consenti di eliminare elementi",
+  "settingTodoAllowDeleteDescription": "Aggiunge Elimina e Cancella completati.",
+  "settingTodoFaceFocusDescription": "Si apre sulla lista della persona riconosciuta al kiosk.",
+  "settingKioskAllowTodoDescription": "Apre le liste di cose da fare dal menu del kiosk.",
+  "settingsMenuTodoSummary": "Liste di cose da fare da Home Assistant",
+  "fleetTheListsHiddenOnAKiosk": "le liste nascoste su un kiosk",
+  "settingVisionMatchLinkTodoFocusDescription": "Cose da fare > Ground Control Vision Match",
+  "gestureOpenTodo": "Apri le liste di cose da fare"
+}
