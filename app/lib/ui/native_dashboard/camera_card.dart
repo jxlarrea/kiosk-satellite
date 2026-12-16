@@ -495,6 +495,9 @@ class _FullscreenButton extends StatelessWidget {
 
   final VoidCallback onTap;
 
+  /// The room the button keeps around its icon.
+  static const around = 5.0;
+
   @override
   Widget build(BuildContext context) => Semantics(
     button: true,
@@ -503,7 +506,7 @@ class _FullscreenButton extends StatelessWidget {
       onTap: onTap,
       radius: 22,
       child: const Padding(
-        padding: EdgeInsets.all(5),
+        padding: EdgeInsets.all(around),
         child: Icon(Icons.fullscreen, color: Colors.white, size: 24),
       ),
     ),
@@ -570,10 +573,12 @@ class _Footer extends StatelessWidget {
           : scope.manager.entities.watch(id),
       builder: (context, s, _) => Container(
         color: const Color(0x4D000000),
+        // The name and the button's icon stand where a card's words do:
+        // the button keeps room of its own around its icon.
         padding: EdgeInsets.fromLTRB(
-          m.inset,
+          m.pad,
           fullscreen == null ? 10 : 4,
-          fullscreen == null ? m.inset : m.inset - 6,
+          fullscreen == null ? m.pad : m.pad - _FullscreenButton.around,
           fullscreen == null ? 10 : 4,
         ),
         child: DefaultTextStyle.merge(

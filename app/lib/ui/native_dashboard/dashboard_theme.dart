@@ -43,6 +43,7 @@ class DashboardMetrics {
     required this.disc,
     required this.featureHeight,
     required this.inset,
+    required this.pad,
     required this.title,
     required this.name,
     required this.state,
@@ -64,7 +65,8 @@ class DashboardMetrics {
       radius: 20,
       disc: 30,
       featureHeight: 34,
-      inset: 10,
+      inset: 9,
+      pad: 12,
       title: 16.5,
       name: 13.5,
       state: 12,
@@ -81,7 +83,8 @@ class DashboardMetrics {
       radius: 24,
       disc: 36,
       featureHeight: 40,
-      inset: 14,
+      inset: 10,
+      pad: 16,
       title: 20,
       name: 14.5,
       state: 12.5,
@@ -92,6 +95,9 @@ class DashboardMetrics {
 
   final double rowHeight;
   final double gap;
+
+  /// The room a view keeps from the screen's sides. A card's own room
+  /// around what it shows is [inset] or [pad].
   final double padding;
   final double sectionGap;
   final double columnGap;
@@ -99,7 +105,17 @@ class DashboardMetrics {
   final double radius;
   final double disc;
   final double featureHeight;
+
+  /// The room every card keeps around what it shows, the same on its four
+  /// sides. [inset] is for a disc, a control, a dial or a picture: what is
+  /// left of a row beside its disc, halved, so the disc of a card one row
+  /// tall stands as far from the card's side as from its top and bottom.
+  /// [pad] is for words, plain icons, charts and lists, which need more
+  /// room from the card's rounded corners. Inside a card that keeps
+  /// [inset], words standing alone are set in by the difference, so the
+  /// words of every card start on the same line.
   final double inset;
+  final double pad;
   final double title;
   final double name;
   final double state;
@@ -158,6 +174,7 @@ class DashboardMetrics {
       disc: disc,
       featureHeight: featureHeight,
       inset: inset,
+      pad: pad,
       title: title * by,
       name: name * by,
       state: state * by,
@@ -184,6 +201,7 @@ class DashboardMetrics {
           disc: disc,
           featureHeight: featureHeight,
           inset: inset,
+          pad: pad,
           title: title,
           name: name,
           state: state,
@@ -220,6 +238,7 @@ class DashboardMetrics {
     disc: disc,
     featureHeight: featureHeight,
     inset: inset,
+    pad: pad,
     title: title,
     name: name,
     state: state,
@@ -245,6 +264,7 @@ class DashboardMetrics {
     disc: disc,
     featureHeight: featureHeight,
     inset: inset,
+    pad: pad,
     title: title,
     name: name,
     state: state,

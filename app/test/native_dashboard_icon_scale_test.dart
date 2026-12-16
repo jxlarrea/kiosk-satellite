@@ -299,7 +299,7 @@ void main() {
     expect(tall({...beside, 'icon_scale': 50}), m.rowHeight);
     expect(
       tall({...beside, 'icon_scale': 300}),
-      closeTo(3 * icon + 2 * (m.inset - 6) + m.gap, 1e-9),
+      closeTo(3 * icon + 2 * m.inset + m.gap, 1e-9),
     );
     // A narrow Button grows only for the icon its width has room for:
     // all of it over the name, and half of it beside the name.
@@ -310,7 +310,7 @@ void main() {
     expect(cardAutoHeight(card(button), 40, m), plain);
     expect(
       cardAutoHeight(card({...beside, 'icon_scale': 400}), 128, m),
-      closeTo((128 - 2 * m.inset) / 2 + 2 * (m.inset - 6) + m.gap, 1e-9),
+      closeTo((128 - 2 * m.pad) / 2 + 2 * m.inset + m.gap, 1e-9),
     );
 
     // A Glance entity's icon, on each of its lines.
@@ -336,9 +336,16 @@ void main() {
     expect(entityLineHeight(m), m.rowHeight * .9);
     expect(entityLineHeight(m.withIconScale(.5)), m.rowHeight * .9);
     expect(entityLineHeight(m.withIconScale(2)), 60 + m.gap);
+    // The card keeps less room over a line that leaves less around its
+    // icon, so a larger icon is still as far from the top as from the side.
     expect(
       tall({...entities, 'icon_scale': 200}),
-      closeTo(tall(entities) + 3 * (60 + m.gap - m.rowHeight * .9), 1e-9),
+      closeTo(
+        tall(entities) +
+            3 * (60 + m.gap - m.rowHeight * .9) +
+            2 * (entitiesEdge(m.withIconScale(2)) - entitiesEdge(m)),
+        1e-9,
+      ),
     );
 
     // A badge keeps the room it had around a larger icon.

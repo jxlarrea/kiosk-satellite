@@ -194,7 +194,7 @@ class MarkdownCard extends StatelessWidget {
           values['content']!,
         ).replaceAllMapped(_haIcon, (match) => '![](${match[1]})');
         final body = Padding(
-          padding: EdgeInsets.all(m.inset),
+          padding: EdgeInsets.all(m.pad),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisSize: MainAxisSize.min,
@@ -440,7 +440,7 @@ double markdownCardHeight(
   final content = markdownText('${card.config['content'] ?? ''}');
   final lines = content.isEmpty ? 1 : '\n'.allMatches(content).length + 1;
   final title = card.config['title'] is String ? m.title + m.gap : 0.0;
-  return 2 * m.inset + title + lines * m.name * 1.4;
+  return 2 * m.pad + title + lines * m.name * 1.4;
 }
 
 /// Mushroom's Template card: an icon, a primary and a secondary line, an
@@ -585,7 +585,7 @@ class TemplateCard extends StatelessWidget {
         Widget row(double d) => Row(
           children: [
             if (hasArt) artAt(d),
-            if (hasArt && lines.isNotEmpty) SizedBox(width: m.inset - 2),
+            if (hasArt && lines.isNotEmpty) SizedBox(width: m.inset),
             Expanded(
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -640,7 +640,11 @@ class TemplateCard extends StatelessWidget {
                     )
                   : null,
               child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: m.inset),
+                // Words alone keep more room from the card's side than
+                // a disc does.
+                padding: EdgeInsets.symmetric(
+                  horizontal: hasArt ? m.inset : m.pad,
+                ),
                 child: content,
               ),
             ),

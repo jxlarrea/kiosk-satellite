@@ -69,7 +69,7 @@ class TimersSizes {
 
   final DashboardMetrics m;
 
-  double get pad => m.inset;
+  double get pad => m.pad;
   double get header => m.disc;
   double get badge => m.disc;
   double get row => m.rowHeight;

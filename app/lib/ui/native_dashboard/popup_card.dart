@@ -44,7 +44,7 @@ class PopupPlaceholder extends StatelessWidget {
     return CardShell(
       scope: scope,
       child: Padding(
-        padding: EdgeInsets.symmetric(horizontal: m.inset),
+        padding: EdgeInsets.symmetric(horizontal: m.pad),
         child: Row(
           children: [
             MdiIcon(

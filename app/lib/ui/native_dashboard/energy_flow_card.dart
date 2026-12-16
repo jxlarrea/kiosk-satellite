@@ -28,7 +28,7 @@ class EnergySizes {
   bool get compact => m.rowHeight < 56;
   double get _k => m.rowHeight / 56;
 
-  double get pad => m.inset + 2;
+  double get pad => m.pad;
 
   /// A circle's name, over or under it.
   double get labelText => m.state * .92;
@@ -1467,8 +1467,10 @@ class _EnergyBody extends StatelessWidget {
       if (f.hasBattery && f.level != null)
         mini(_partIcon('battery'), _batteryColor(c), _level(f.level!)),
     ];
-    final disc = z.compact ? 30.0 : 36.0;
-    final start = z.compact ? 8.0 : 10.0, end = z.compact ? 12.0 : 14.0;
+    // The disc keeps the card's inset, as a tile's, and the numbers at
+    // the other end the room words keep.
+    final disc = m.disc;
+    final start = m.inset, end = m.pad;
     // Home's name and number keep this much, and the sources take what
     // is left, the first ones first.
     var room = width - start - end - disc - 10 - 64 * m.textScale;

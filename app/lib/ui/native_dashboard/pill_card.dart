@@ -379,7 +379,8 @@ class _PillBodyState extends State<_PillBody> {
               ),
               SizedBox(width: pad * 1.5),
             ] else
-              SizedBox(width: m.inset),
+              // With no disc the name stands where a card's words do.
+              SizedBox(width: math.max(0, m.pad - pad)),
             Expanded(
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,

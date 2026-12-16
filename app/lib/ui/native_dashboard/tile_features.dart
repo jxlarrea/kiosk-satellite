@@ -123,17 +123,11 @@ Future<void> _protected(
   });
 }
 
-/// A row of buttons as wide as each other.
+/// A row of buttons as wide as each other. Its ends stand where a
+/// slider's do.
 Widget _buttons(List<Widget> buttons) => Row(
-  children: [
-    for (final b in buttons)
-      Expanded(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 3),
-          child: b,
-        ),
-      ),
-  ],
+  spacing: featureButtonGap,
+  children: [for (final b in buttons) Expanded(child: b)],
 );
 
 double? _number(EntityState? s, String key) {

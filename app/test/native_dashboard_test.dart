@@ -1240,7 +1240,7 @@ void main() {
     expect(card.autoHeight, isTrue);
     expect(
       cardAutoHeight(card, 400, m),
-      2 * (m.inset - 6) + 3 * entityLineHeight(m),
+      2 * entitiesEdge(m) + 3 * entityLineHeight(m),
     );
     final fixed = DashboardCard.fromJson({
       'type': 'entities',
@@ -5882,9 +5882,11 @@ void main() {
 
       final plain = await sheet('plain');
       // The first time it opens, the sheet fits the measured card, not the
-      // guess, as it does the next time.
+      // guess, as it does the next time: with no text the card is its
+      // padding alone, a gap under the heading.
       final first = await sheet('measured');
-      expect(first, lessThan(plain + 40));
+      final m = DashboardMetrics.of(ScreenClass.regular);
+      expect(first, lessThanOrEqualTo(plain + m.gap + 2 * m.pad));
       expect(await sheet('measured'), first);
       manager.close();
       expect(tester.takeException(), isNull);
@@ -7873,7 +7875,8 @@ void main() {
         ];
       }
 
-      final inset = DashboardMetrics.of(ScreenClass.regular).inset;
+      // A card of words keeps the metrics' pad from its sides.
+      final inset = DashboardMetrics.of(ScreenClass.regular).pad;
       for (final alignment in [null, 'center']) {
         final [card, ...rows] = await lines(alignment);
         for (final r in rows) {
@@ -8779,6 +8782,9 @@ void main() {
           {'entity': 'scene.read', 'name': 'Read'},
         ],
       };
+      // The card is the first of the view, so its power button stands in
+      // the corner the dashboard's close button floats over.
+      doc['close_button'] = false;
       await tester.runAsync(() => manager.put(doc));
       manager.open('dials');
       seedDials();

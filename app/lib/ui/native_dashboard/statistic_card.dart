@@ -152,7 +152,7 @@ class _StatisticCardState extends State<StatisticCard> {
               onTap: runCardAction(scope, tapAction(_card, id), id),
               onLongPress: runCardAction(scope, holdAction(_card, id), id),
               child: Padding(
-                padding: EdgeInsets.all(m.inset),
+                padding: EdgeInsets.all(m.pad),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [

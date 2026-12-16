@@ -566,6 +566,7 @@ class _Scope implements TemplateScope, TemplateFailures {
           'state': m.state,
           'disc': m.disc,
           'inset': m.inset,
+          'pad': m.pad,
           'gap': m.gap,
           'radius': m.radius,
           'row': m.rowHeight,

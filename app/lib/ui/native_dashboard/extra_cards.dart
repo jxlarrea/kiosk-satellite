@@ -23,7 +23,7 @@ int glanceColumns(DashboardCard card, double width, DashboardMetrics m) {
     final int n when n >= 1 && n <= 8 => n,
     _ => card.entityRows.length.clamp(1, 5),
   };
-  final room = ((width - 2 * (m.inset - 4)) / glanceItemWidth(m)).floor();
+  final room = ((width - 2 * glanceEdge(m)) / glanceItemWidth(m)).floor();
   return math.max(1, math.min(asked, room));
 }
 
@@ -40,8 +40,17 @@ double glanceHeight(DashboardCard card, double width, DashboardMetrics m) {
       .clamp(1, 40);
   return (title is String && title.trim().isNotEmpty ? m.rowHeight * .7 : 0) +
       lines * glanceItemHeight(card, m) +
-      2 * (m.inset - 4);
+      2 * glanceEdge(m);
 }
+
+/// The room a Glance card keeps around its entities: with what each
+/// keeps around its own words, they stand as far from the card's edge as
+/// the words of any card.
+double glanceEdge(DashboardMetrics m) => m.pad - _glanceAround / 2;
+
+/// The room a Glance entity has over and under what it shows, half of it
+/// each.
+const _glanceAround = 14.0;
 
 /// A line of Glance text: the secondary size at its line height.
 double _glanceLine(DashboardMetrics m) => (m.state * 1.3).ceilToDouble();
@@ -67,7 +76,7 @@ double glanceItemHeight(DashboardCard card, DashboardMetrics m) {
       (name && gaps > 0
           ? _glanceNameGap + (gaps - 1) * _glanceGap
           : gaps * _glanceGap) +
-      14;
+      _glanceAround;
 }
 
 /// The icon color of an entity row of an Entities, Glance or Badges
@@ -130,10 +139,7 @@ class GlanceCard extends StatelessWidget {
         builder: (context, box) {
           final columns = glanceColumns(card, box.maxWidth, m);
           return Padding(
-            padding: EdgeInsets.symmetric(
-              horizontal: m.inset - 4,
-              vertical: m.inset - 4,
-            ),
+            padding: EdgeInsets.all(glanceEdge(m)),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -143,7 +149,7 @@ class GlanceCard extends StatelessWidget {
                     child: Align(
                       alignment: Alignment.centerLeft,
                       child: Padding(
-                        padding: const EdgeInsets.only(left: 4),
+                        padding: const EdgeInsets.only(left: _glanceAround / 2),
                         child: Text(
                           title,
                           maxLines: 1,
@@ -414,7 +420,7 @@ class _PictureFooter extends StatelessWidget {
         final state = s == null ? '' : stateText(scope, s);
         return Container(
           color: const Color(0x4D000000),
-          padding: EdgeInsets.symmetric(horizontal: m.inset, vertical: 10),
+          padding: EdgeInsets.symmetric(horizontal: m.pad, vertical: 10),
           child: DefaultTextStyle.merge(
             style: TextStyle(
               fontSize: m.name,

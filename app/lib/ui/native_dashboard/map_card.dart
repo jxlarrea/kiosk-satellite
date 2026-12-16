@@ -613,12 +613,7 @@ class MapCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Padding(
-                  padding: EdgeInsets.fromLTRB(
-                    m.inset,
-                    m.inset - 4,
-                    m.inset,
-                    8,
-                  ),
+                  padding: EdgeInsets.fromLTRB(m.pad, m.pad - 4, m.pad, 8),
                   child: Text(
                     title.trim(),
                     maxLines: 1,

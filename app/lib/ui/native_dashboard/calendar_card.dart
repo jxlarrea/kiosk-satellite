@@ -32,7 +32,7 @@ class CalendarSizes {
   /// much smaller as its grid.
   double get _k => m.rowHeight / 56;
 
-  double get pad => m.inset + 2;
+  double get pad => m.pad;
   double get gap => 12 * _k;
 
   /// An Agenda's date column, and the tile today's number stands on.
@@ -898,7 +898,9 @@ class _CalendarBody extends StatelessWidget {
         : dateOnly(next.start);
     return LayoutBuilder(
       builder: (context, box) => Padding(
-        padding: EdgeInsetsDirectional.only(start: m.inset - 4, end: m.inset),
+        // The disc keeps the card's inset, as a tile's, and the words at
+        // the other end the room words keep.
+        padding: EdgeInsetsDirectional.only(start: m.inset, end: m.pad),
         child: Row(
           children: [
             SizedBox(
@@ -924,7 +926,7 @@ class _CalendarBody extends StatelessWidget {
                 ),
               ),
             ),
-            SizedBox(width: m.inset - 4),
+            SizedBox(width: m.inset),
             Expanded(
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,

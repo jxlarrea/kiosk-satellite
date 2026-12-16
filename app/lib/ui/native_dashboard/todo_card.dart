@@ -36,7 +36,7 @@ class TodoSizes {
   /// much smaller as its grid.
   double get _k => m.rowHeight / 56;
 
-  double get pad => m.inset + 2;
+  double get pad => m.pad;
   double get row => (44 * _k).roundToDouble();
   double get head => (44 * _k).roundToDouble();
   double get disc => (36 * _k).roundToDouble();
@@ -764,6 +764,9 @@ class _TodoBody extends StatelessWidget {
     return layout == 'today' ? _today(context, lists) : _lists(context, lists);
   }
 
+  /// The card's padding around a list. Its head and its last row are
+  /// taller than what they show, so less room over and under them leaves
+  /// the list's disc as far from the card's top as from its side.
   EdgeInsets get _padding =>
       EdgeInsets.fromLTRB(z.pad, z.pad - 4, z.pad, z.pad - 2);
 
@@ -1183,7 +1186,9 @@ class _TodoBody extends StatelessWidget {
     final counts = items == null ? null : todoCounts(items, now);
     final open = counts == null ? list.open ?? 0 : counts.open;
     return Padding(
-      padding: EdgeInsetsDirectional.only(start: m.inset - 2, end: m.inset),
+      // The disc keeps the card's inset, as a tile's, and the words at
+      // the other end the room words keep.
+      padding: EdgeInsetsDirectional.only(start: m.inset, end: m.pad),
       child: LayoutBuilder(
         builder: (context, box) {
           // Half a section wide: the count moves under the name.
@@ -1235,7 +1240,7 @@ class _TodoBody extends StatelessWidget {
     final total = counts.open + done;
     final color = _color(list);
     return Padding(
-      padding: EdgeInsets.all(z.pad - 2),
+      padding: EdgeInsets.all(z.pad),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisAlignment: MainAxisAlignment.spaceBetween,

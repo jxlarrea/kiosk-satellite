@@ -60,7 +60,8 @@ List<Map<String, Object?>> lightScenes(DashboardCard card) => [
 /// The height of a Light card: its header, its slider and its scene chips.
 double lightCardHeight(DashboardCard card, DashboardMetrics m) {
   final scenes = lightScenes(card).isNotEmpty;
-  return 2 * m.inset +
+  return 2 * m.inset -
+      _headerAround(m) +
       _headerHeight(m) +
       m.gap * 1.5 +
       m.rowHeight +
@@ -68,6 +69,14 @@ double lightCardHeight(DashboardCard card, DashboardMetrics m) {
 }
 
 double _headerHeight(DashboardMetrics m) => m.rowHeight * .85;
+
+/// A header button's share of the header's height, and the room the
+/// header leaves over and under one. The card keeps that much less room
+/// over its header, so a button stands as far from the card's top as from
+/// its side.
+const _headerButton = .8;
+double _headerAround(DashboardMetrics m) =>
+    _headerHeight(m) * (1 - _headerButton) / 2;
 double _chipHeight(DashboardMetrics m) => m.rowHeight * .68;
 
 class LightCard extends StatefulWidget {
@@ -213,7 +222,7 @@ class _LightCardState extends State<LightCard> {
         }) {
           // The header's power and extra buttons a little smaller than
           // the header, their icons the size of the slider's buttons'.
-          final d = size ?? (circle ? header * .8 : header);
+          final d = size ?? (circle ? header * _headerButton : header);
           final box = Size.square(d);
           return Semantics(
             button: true,
@@ -265,7 +274,12 @@ class _LightCardState extends State<LightCard> {
             on: on,
             unavailable: unavailable,
             child: Padding(
-              padding: EdgeInsets.all(m.inset),
+              padding: EdgeInsets.fromLTRB(
+                m.inset,
+                m.inset - _headerAround(m),
+                m.inset,
+                m.inset,
+              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -292,6 +306,10 @@ class _LightCardState extends State<LightCard> {
                               ),
                               child: Row(
                                 children: [
+                                  // The controls keep the card's inset.
+                                  // The plain icon stands where words
+                                  // do, a little further in.
+                                  SizedBox(width: m.pad - m.inset),
                                   MdiIcon(
                                     name:
                                         card.icon ??
@@ -301,7 +319,7 @@ class _LightCardState extends State<LightCard> {
                                     color: t.text,
                                     fallback: Icons.lightbulb_outline,
                                   ),
-                                  SizedBox(width: m.inset - 2),
+                                  SizedBox(width: m.inset),
                                   Expanded(
                                     // No name with Show name off or a
                                     // `name` of no text. The buttons

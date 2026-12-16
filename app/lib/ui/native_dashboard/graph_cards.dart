@@ -785,6 +785,10 @@ class _MiniGraphCardState extends State<MiniGraphCard> {
 /// the graph under them, whose height is mini-graph-card's `height` (150
 /// by default) at the card's width, as its 500 wide drawing scales.
 class MiniGraphSizes {
+  /// The room the name's row has over and under its icon, half of it
+  /// each.
+  static const _titleAround = 12.0;
+
   MiniGraphSizes(DashboardCard card, this.m)
     : scale =
           (card.config['font_size'] is num
@@ -848,11 +852,15 @@ class MiniGraphSizes {
   /// so the lines keep their height.
   double get valueRow => valueAxis ? axisFont * 1.5 : 0;
 
-  double get side => m.inset + 2;
-  double get top => m.inset;
+  double get side => m.pad;
+
+  /// The room over the first row. The name's row is taller than its icon,
+  /// so less room over it leaves the icon as far from the card's top as
+  /// from its side.
+  double get top => titleShown ? m.pad - _titleAround / 2 : m.pad;
   double get titleFont => m.name + 1;
   double get iconSize => m.disc * .66;
-  double get titleRow => titleShown ? iconSize + 12 : 0;
+  double get titleRow => titleShown ? iconSize + _titleAround : 0;
   double get valueFont => m.title * 1.7 * scale;
   double get unitFont => valueFont * .48;
   double get stateRow => stateShown ? valueFont * 1.6 : 0;
@@ -1750,10 +1758,7 @@ class _ClockWeatherCardState extends State<ClockWeatherCard> {
                 _entity,
               ),
               child: Padding(
-                padding: EdgeInsets.symmetric(
-                  horizontal: z.side,
-                  vertical: z.pad,
-                ),
+                padding: EdgeInsets.all(z.pad),
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
@@ -1947,8 +1952,7 @@ class ClockWeatherSizes {
   /// The time and the weather now share the top, which goes when both do.
   bool get top => clock || weather;
 
-  double get pad => m.inset;
-  double get side => m.inset + 4;
+  double get pad => m.pad;
   double get timeFont => m.title * 2.5;
   double get header => m.title * 5.2;
   double get iconSize => header * .92;

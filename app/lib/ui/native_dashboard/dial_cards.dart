@@ -544,15 +544,8 @@ class _ThermostatCardState extends State<ThermostatCard> {
     Widget row(List<Widget> buttons) => SizedBox(
       height: scope.metrics.featureHeight,
       child: Row(
-        children: [
-          for (final b in buttons)
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 3),
-                child: b,
-              ),
-            ),
-        ],
+        spacing: featureButtonGap,
+        children: [for (final b in buttons) Expanded(child: b)],
       ),
     );
     VoidCallback? send(String service, String field, String value) => off
@@ -741,7 +734,7 @@ class _ThermostatCardState extends State<ThermostatCard> {
                     color: color,
                     active: s?.state != null && s?.state != 'off',
                   ),
-                  SizedBox(width: m.inset - 2),
+                  SizedBox(width: m.inset),
                   Expanded(
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
@@ -824,7 +817,7 @@ class _ThermostatCardState extends State<ThermostatCard> {
         final compact = card.config['layout'] == 'compact';
         final step = ClimateTargetDraft.step(s);
         final setName = climateTargetName(mgr, key);
-        final pad = m.inset - 2;
+        final pad = m.inset;
         // The compact card's room over and under its rows. It gives way
         // when the rows need it: a card with no features is one row of the
         // grid tall, which leaves less than the card's own padding.
@@ -886,11 +879,21 @@ class _ThermostatCardState extends State<ThermostatCard> {
                     ),
                   )
                 else ...[
-                  Text(
-                    name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: scope.titleText,
+                  // The name stands where words do, further in than the
+                  // controls under it.
+                  Padding(
+                    padding: EdgeInsets.fromLTRB(
+                      m.pad - pad,
+                      m.pad - pad,
+                      m.pad - pad,
+                      0,
+                    ),
+                    child: Text(
+                      name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: scope.titleText,
+                    ),
                   ),
                   Expanded(
                     child: LayoutBuilder(

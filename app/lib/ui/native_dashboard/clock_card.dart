@@ -26,7 +26,7 @@ class ClockSizes {
   final bool titled;
   final bool dated;
 
-  double get pad => m.inset;
+  double get pad => m.pad;
   double get timeFont => switch (size) {
     'small' => m.title * 1.6,
     'large' => m.title * 3.8,

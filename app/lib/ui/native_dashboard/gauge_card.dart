@@ -207,7 +207,7 @@ class GaugeCard extends StatelessWidget {
             card.entity,
           ),
           child: Padding(
-            padding: EdgeInsets.all(m.inset * .75),
+            padding: EdgeInsets.all(m.inset),
             // The value moves to a new reading rather than jumping.
             child: TweenAnimationBuilder<double>(
               tween: Tween(end: fraction),
@@ -572,7 +572,9 @@ class _Bar extends StatelessWidget {
     final m = scope.metrics;
     final thickness = (m.gap * 1.5).clamp(10.0, 16.0);
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: m.inset * .25),
+      // A bar under its name stands where a card's words do, further in
+      // than a dial.
+      padding: EdgeInsets.symmetric(horizontal: m.pad - m.inset),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         crossAxisAlignment: CrossAxisAlignment.stretch,

@@ -32,17 +32,19 @@ List<String> coverControls(DashboardCard card, EntityState? s) {
 
 /// The height of a Cover card sized to its content: its icon, name and
 /// state, and a row of controls when it shows any, as mushroom-cover-card
-/// stands.
+/// stands. Its icon beside its name is a row of the grid, as a tile's, so
+/// the disc stands as far from the card's top as from its side.
 double coverHeight(DashboardCard card, DashboardMetrics m) {
   final vertical = card.config['layout'] == 'vertical';
   final info = card.config['secondary_info'] != 'none';
-  final head = vertical
-      ? m.disc + m.gap + m.name * 1.35 + (info ? m.state * 1.4 : 0)
-      : m.disc;
   final controls =
       card.config['show_buttons_control'] == true ||
       card.config['show_position_control'] == true ||
       card.config['show_tilt_position_control'] == true;
+  if (!vertical) {
+    return m.rowHeight + (controls ? m.featureHeight + m.inset : 0);
+  }
+  final head = m.disc + m.gap + m.name * 1.35 + (info ? m.state * 1.4 : 0);
   return 2 * m.inset + head + (controls ? m.gap + m.featureHeight : 0);
 }
 
@@ -196,7 +198,7 @@ class _CoverCardState extends State<CoverCard> {
         : Row(
             children: [
               disc,
-              SizedBox(width: m.inset - 2),
+              SizedBox(width: m.inset),
               Expanded(
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -231,13 +233,32 @@ class _CoverCardState extends State<CoverCard> {
                 ),
               ),
               Padding(
-                padding: EdgeInsets.all(m.inset),
+                // Beside its name the disc is centered in a row of the
+                // grid, which already leaves the card's inset over and
+                // under it.
+                padding: vertical
+                    ? EdgeInsets.all(m.inset)
+                    : EdgeInsets.fromLTRB(
+                        m.inset,
+                        0,
+                        m.inset,
+                        mode == null ? 0 : m.inset,
+                      ),
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    IgnorePointer(child: head),
+                    IgnorePointer(
+                      child: vertical
+                          ? head
+                          : ConstrainedBox(
+                              constraints: BoxConstraints(
+                                minHeight: m.rowHeight,
+                              ),
+                              child: head,
+                            ),
+                    ),
                     if (mode != null) ...[
-                      SizedBox(height: m.gap),
+                      if (vertical) SizedBox(height: m.gap),
                       SizedBox(
                         height: m.featureHeight,
                         child: Row(
@@ -309,6 +330,7 @@ class _CoverCardState extends State<CoverCard> {
     final fullyOpen = position != null ? position >= 100 : state == 'open';
     final fullyClosed = position != null ? position <= 0 : state == 'closed';
     return Row(
+      spacing: featureButtonGap,
       children: [
         if (has(_open))
           _CoverButton(
@@ -355,23 +377,20 @@ class _CoverButton extends StatelessWidget {
     final ctl = scope.theme.controls;
     final size = Size.square(scope.metrics.featureHeight);
     return Expanded(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 3),
-        child: Material(
-          color: ctl.fill,
-          shape: ctl.shape(size),
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            onTap: scope.tapped(onTap),
-            child: Center(
-              child: MdiIcon(
-                name: icon,
-                size: 22,
-                color: onTap == null
-                    ? ctl.mutedIcon.withValues(alpha: .45)
-                    : ctl.icon,
-                fallback: Icons.circle_outlined,
-              ),
+      child: Material(
+        color: ctl.fill,
+        shape: ctl.shape(size),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: scope.tapped(onTap),
+          child: Center(
+            child: MdiIcon(
+              name: icon,
+              size: 22,
+              color: onTap == null
+                  ? ctl.mutedIcon.withValues(alpha: .45)
+                  : ctl.icon,
+              fallback: Icons.circle_outlined,
             ),
           ),
         ),
