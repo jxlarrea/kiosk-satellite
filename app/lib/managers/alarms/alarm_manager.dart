@@ -314,6 +314,13 @@ class AlarmManager extends Manager {
             _publish();
           }
         }),
+      )
+      ..add(
+        // The schedule, a plugin or a setting put another screensaver up
+        // under a sunrise or a ring.
+        bus.on<ScreensaverViewChanged>().listen(
+          (_) => unawaited(screensaversChanged()),
+        ),
       );
     _tick = Timer.periodic(const Duration(seconds: 15), (_) => _check());
     await _check();
@@ -700,10 +707,12 @@ class AlarmManager extends Manager {
       next: _s.next,
     );
     _alarmEvent('sunrise', ids);
+    // The takeover is read again from here on: the screensaver can change
+    // under these waits and hand the alarm back to its own view.
     await _comeForward();
-    await _hold(native: takeover != null);
+    await _hold(native: _s.takeover != null);
     await _setFullscreen(true);
-    if (takeover != null && !await _takeover('sunrise')) {
+    if (_s.takeover != null && !await _takeover('sunrise')) {
       status.value = _copy(takeover: () => null);
       await _hold(native: false);
     }
@@ -775,7 +784,7 @@ class AlarmManager extends Manager {
     }
     final fromSunrise =
         _s.phase == AlarmPhase.sunrise && listEquals(_s.ids, known);
-    var takeover = fromSunrise ? _s.takeover : _takeoverMode();
+    final takeover = fromSunrise ? _s.takeover : _takeoverMode();
     for (final id in known) {
       _handled[id] = at.millisecondsSinceEpoch;
     }
@@ -796,11 +805,12 @@ class AlarmManager extends Manager {
     );
     _alarmEvent('ringing', known);
     visible.value = false;
+    // The takeover is read again from here on: the screensaver can change
+    // under these waits and hand the alarm back to its own view.
     await _comeForward();
-    await _hold(native: takeover != null);
+    await _hold(native: _s.takeover != null);
     await _setFullscreen(true);
-    if (takeover != null && !await _takeover('ringing')) {
-      takeover = null;
+    if (_s.takeover != null && !await _takeover('ringing')) {
       status.value = _copy(takeover: () => null);
       await _hold(native: false);
     }
@@ -1428,19 +1438,27 @@ class AlarmManager extends Manager {
     };
   }
 
-  /// The plugins' screensavers changed. A sunrise or a ring showing on one
-  /// that is gone, or that no longer takes alarms, moves to the alarm's
-  /// own view: nothing would draw its Snooze and Stop otherwise.
+  /// The screensaver in force changed: the schedule moved on, a plugin
+  /// took or dropped the mode, the mode was set or a plugin screensaver
+  /// went. A sunrise or a ring showing on one that no longer shows stays on
+  /// the screensaver when the one in its place takes alarms. Otherwise it
+  /// moves to the alarm's own view: nothing would draw its Snooze and Stop
+  /// (issue #1961).
   Future<void> screensaversChanged() async {
-    final mode = _s.takeover;
-    if (mode == null ||
-        !defs.isPluginScreensaver(mode) ||
-        screensaverTakesAlarms(mode)) {
+    final was = _s.takeover;
+    if (was == null) return;
+    final mode = _takeoverMode();
+    if (mode == was) return;
+    if (mode != null) {
+      // The session carries on and the new face draws the buttons.
+      log.info(name, 'the alarm moves to the $mode screensaver');
+      status.value = _copy(takeover: () => mode);
+      _publish();
       return;
     }
-    log.info(name, 'the $mode screensaver is gone, showing the alarm itself');
+    log.info(name, 'the $was screensaver is gone, showing the alarm itself');
     await _takeover(null);
-    if (_s.takeover != mode) return;
+    if (_s.takeover != was) return;
     status.value = _copy(takeover: () => null);
     await _hold(native: false);
     _publish();

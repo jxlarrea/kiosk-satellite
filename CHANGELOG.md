@@ -2,6 +2,11 @@
 
 All notable changes to Kiosk Satellite are documented here. Full release notes for each version are available on the [releases page](https://github.com/jxlarrea/kiosk-satellite/releases).
 
+## Unreleased
+
+### Fixed
+- **Alarm ringing with no Snooze and Stop after the screensaver changed (#1961).** A sunrise or a ring showing on the Clock or Weather Mood screensaver stayed tied to that screensaver when the schedule, a plugin or the screensaver mode setting put another one up, such as a schedule going from Clock to Immich Media halfway through the sunrise. The alarm then rang over a screensaver with no Snooze and Stop buttons, touches did not dismiss it and the sunrise glow was missing. The alarm now moves to its own full screen view when the new screensaver does not show alarms and stays on the screensaver when the new one does.
+
 ## v2026.12.23 - 2026-12-16
 
 ### Fixed

@@ -363,6 +363,110 @@ void main() {
     expect(alarms.status.value.takeover, 'clock');
   });
 
+  group('The screensaver changes under an alarm (#1961)', () {
+    // Clock overnight, Immich from 06:50, with a sunrise from 06:30 to its
+    // ring at 07:00.
+    Future<void> sunriseOnClock() async {
+      takeoverOk = true;
+      now = DateTime(2026, 10, 2, 6, 45);
+      await build(
+        [daily('07:00', sunrise: true)],
+        extra: {
+          'ks.screensaver.enabled': true,
+          'ks.screensaver.mode': 'clock',
+          'ks.screensaver.schedule_enabled': true,
+          'ks.screensaver.schedule':
+              '[{"at":"00:00","mode":"clock"},{"at":"06:50","mode":"immich"}]',
+        },
+      );
+      expect(alarms.status.value.phase, AlarmPhase.sunrise);
+      expect(alarms.status.value.takeover, 'clock');
+    }
+
+    test('a sunrise on Clock moves to the own view when the schedule '
+        'puts Immich up and its ring stays there', () async {
+      await sunriseOnClock();
+      now = DateTime(2026, 10, 2, 6, 50, 1);
+      bus.publish(const ScreensaverViewChanged(view: 'immich'));
+      await pumpEventQueue();
+      var s = alarms.status.value;
+      expect(s.phase, AlarmPhase.sunrise);
+      expect(s.takeover, isNull);
+      expect(s.ownView, isTrue);
+      expect(named('alarmTakeover').last, '{"phase":null}');
+      expect(holds.last.active, isTrue);
+      expect(holds.last.source, InteractionSource.command);
+      // The own view dismissing the screensaver does not end the sunrise.
+      bus.publish(const ScreensaverStateChanged(active: false));
+      await pumpEventQueue();
+      expect(alarms.status.value.phase, AlarmPhase.sunrise);
+      calls.clear();
+      now = DateTime(2026, 10, 2, 7, 0, 1);
+      await alarms.check();
+      s = alarms.status.value;
+      expect(s.phase, AlarmPhase.ringing);
+      expect(s.takeover, isNull);
+      expect(s.ownView, isTrue);
+      expect(named('alarmTakeover'), isEmpty);
+    });
+
+    test('a ring on Clock moves to the own view when the schedule puts '
+        'Immich up', () async {
+      takeoverOk = true;
+      now = DateTime(2026, 10, 2, 6, 49, 5);
+      await build(
+        [daily('06:49')],
+        extra: {
+          'ks.screensaver.enabled': true,
+          'ks.screensaver.mode': 'clock',
+          'ks.screensaver.schedule_enabled': true,
+          'ks.screensaver.schedule':
+              '[{"at":"00:00","mode":"clock"},{"at":"06:50","mode":"immich"}]',
+        },
+      );
+      expect(alarms.status.value.phase, AlarmPhase.ringing);
+      expect(alarms.status.value.takeover, 'clock');
+      now = DateTime(2026, 10, 2, 6, 50, 1);
+      bus.publish(const ScreensaverViewChanged(view: 'immich'));
+      await pumpEventQueue();
+      final s = alarms.status.value;
+      expect(s.phase, AlarmPhase.ringing);
+      expect(s.takeover, isNull);
+      expect(s.ownView, isTrue);
+      expect(named('alarmTakeover').last, '{"phase":null}');
+      expect(holds.last.source, InteractionSource.command);
+    });
+
+    test('a view change that keeps Clock in force changes nothing', () async {
+      await sunriseOnClock();
+      bus.publish(const ScreensaverViewChanged(view: 'clock'));
+      bus.publish(const ScreensaverViewChanged(view: 'blank'));
+      await pumpEventQueue();
+      expect(alarms.status.value.takeover, 'clock');
+      expect(named('alarmTakeover'), isNot(contains('{"phase":null}')));
+      expect(holds.last.source, InteractionSource.native);
+    });
+
+    test('a ring on Clock carries on on Weather Mood when it takes alarms '
+        'too', () async {
+      takeoverOk = true;
+      now = DateTime(2026, 10, 2, 7, 0, 5);
+      await build(
+        [daily('07:00')],
+        extra: {'ks.screensaver.enabled': true, 'ks.screensaver.mode': 'clock'},
+      );
+      expect(alarms.status.value.takeover, 'clock');
+      await settings.set(defs.screensaverMode, 'weather_mood');
+      bus.publish(const ScreensaverViewChanged(view: 'weather_mood'));
+      await pumpEventQueue();
+      final s = alarms.status.value;
+      expect(s.phase, AlarmPhase.ringing);
+      expect(s.takeover, 'weather_mood');
+      expect(named('alarmTakeover'), isNot(contains('{"phase":null}')));
+      expect(holds.last.source, InteractionSource.native);
+    });
+  });
+
   test('a sunrise alarm brightens ahead and rings at full', () async {
     now = DateTime(2026, 10, 2, 6, 45);
     await build([daily('07:00', sunrise: true)]);
