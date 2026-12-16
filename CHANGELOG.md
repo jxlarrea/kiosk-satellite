@@ -2,7 +2,7 @@
 
 All notable changes to Kiosk Satellite are documented here. Full release notes for each version are available on the [releases page](https://github.com/jxlarrea/kiosk-satellite/releases).
 
-## Unreleased
+## v2026.12.24 - 2026-12-16
 
 ### Added
 - **Badges with no background (#1974).** Each badge of a native dashboard's Badges card was a chip, so a Badges card next to a Heading card did not look like the badges of a Home Assistant heading. The card now has **Show background** in its settings, on by default. Turn it off to show each badge as its icon and its text with no chip, with the name and the state on one line. A line of these badges is as tall as a Heading card, so the two line up side by side in a horizontal stack. Background colors do not apply while it is off. The `show_background` key does the same in the code editor. Mirrored in the remote admin.
