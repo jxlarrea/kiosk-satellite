@@ -45458,6 +45458,50 @@
       ]
     }
   },
+  "nativeDashboardsVacuumCleanRooms": "Прибрати кімнати",
+  "@nativeDashboardsVacuumCleanRooms": {
+    "context": "Native Dashboards:Editor",
+    "description": "One of the buttons a Vacuum card or a Tile card's Vacuum commands feature can show, and the title of the dialog it opens: pick which rooms the robot vacuum cleans.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode",
+        "Native dashboard > Vacuum rooms dialog"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsVacuumStartCleaning": "Почати прибирання",
+  "@nativeDashboardsVacuumStartCleaning": {
+    "context": "Native Dashboards:Dashboards",
+    "description": "Button of the Clean rooms dialog of a robot vacuum: it starts cleaning the rooms picked. The count of rooms picked follows it in brackets.",
+    "x-locations": {
+      "device": [
+        "Native dashboard > Vacuum rooms dialog"
+      ]
+    }
+  },
+  "nativeDashboardsVacuumRoomsOrder": "Кімнати прибираються в тому порядку, у якому ви їх вибираєте.",
+  "@nativeDashboardsVacuumRoomsOrder": {
+    "context": "Native Dashboards:Dashboards",
+    "description": "Hint under the rooms in the Clean rooms dialog of a robot vacuum.",
+    "x-locations": {
+      "device": [
+        "Native dashboard > Vacuum rooms dialog"
+      ]
+    }
+  },
+  "nativeDashboardsVacuumNoRooms": "Для цього пилососа не налаштовано кімнат. Зіставте його кімнати з приміщеннями в налаштуваннях пилососа в Home Assistant.",
+  "@nativeDashboardsVacuumNoRooms": {
+    "context": "Native Dashboards:Dashboards",
+    "description": "Shown in the Clean rooms dialog of a robot vacuum that has no room mapped to a Home Assistant area yet.",
+    "x-locations": {
+      "device": [
+        "Native dashboard > Vacuum rooms dialog"
+      ]
+    }
+  },
   "nativeDashboardsControls": "Керування",
   "@nativeDashboardsControls": {
     "context": "Native Dashboards:Editor",

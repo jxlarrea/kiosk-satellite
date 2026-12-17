@@ -20,6 +20,7 @@ import 'wood_material.dart';
 import 'light_more_info.dart';
 import 'map_card.dart';
 import 'vacuum_card.dart';
+import 'vacuum_rooms.dart';
 
 export 'light_more_info.dart' show kelvinColor;
 
@@ -931,11 +932,14 @@ class _MoreInfoDialogState extends State<MoreInfoDialog> {
                       theme: t,
                       icon: c.icon,
                       label: m.serviceName('vacuum', c.service, c.fallback),
-                      onTap: c.enabled
-                          ? () => unawaited(
+                      onTap: !c.enabled
+                          ? null
+                          // Rooms are picked first.
+                          : c.name == 'clean_area'
+                          ? () => unawaited(showVacuumRooms(context, scope, id))
+                          : () => unawaited(
                               m.runAction(call('vacuum.${c.service}')),
-                            )
-                          : null,
+                            ),
                     ),
                   ),
               ],

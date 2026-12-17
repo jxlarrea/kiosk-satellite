@@ -39,6 +39,10 @@ bool screensaverHidesDashboard(String? view) =>
 /// something, or a drag crossing a step.
 enum TouchFeedback { tap, tick }
 
+/// A room a vacuum can clean: a Home Assistant area, with its icon when
+/// it has one.
+typedef VacuumRoom = ({String id, String name, String? icon});
+
 /// Native Dashboards: Home Assistant dashboards Kiosk Satellite draws itself,
 /// with no WebView. This manager keeps the stored dashboards, the one that is
 /// open, the entity states its cards read and the Home Assistant connection
@@ -2777,6 +2781,33 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
       }();
 
   final _entryRequests = <String, Future<Map<String, Object?>?>>{};
+
+  /// The rooms the vacuum [entityId] can be sent to clean with
+  /// `vacuum.clean_area`: the areas mapped to its segments in its settings
+  /// in Home Assistant (the entity's `options.vacuum.area_mapping`), in the
+  /// order Home Assistant lists its areas. None for a vacuum with no area
+  /// mapped, and null when Home Assistant cannot be asked.
+  Future<List<VacuumRoom>?> vacuumRooms(String entityId) async {
+    final entry = await registryEntry(entityId);
+    if (entry == null) return null;
+    final mapped = switch (entry['options']) {
+      {'vacuum': {'area_mapping': final Map mapping}} => mapping,
+      _ => const <Object?, Object?>{},
+    };
+    if (mapped.isEmpty) return const [];
+    final list = await socket.call({'type': 'config/area_registry/list'});
+    final areas = list?['success'] == false ? null : list?['result'];
+    if (areas is! List) return null;
+    return [
+      for (final a in areas)
+        if (a is Map && mapped.containsKey(a['area_id']))
+          (
+            id: '${a['area_id']}',
+            name: '${a['name'] ?? a['area_id']}',
+            icon: a['icon'] is String ? a['icon'] as String : null,
+          ),
+    ];
+  }
 
   /// Which of [entityIds] are hidden in Home Assistant, by the person or
   /// by an integration, as a group's members are when it hides them. None

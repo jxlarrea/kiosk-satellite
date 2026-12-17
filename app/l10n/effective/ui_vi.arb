@@ -45458,6 +45458,50 @@
       ]
     }
   },
+  "nativeDashboardsVacuumCleanRooms": "Làm sạch phòng",
+  "@nativeDashboardsVacuumCleanRooms": {
+    "context": "Native Dashboards:Editor",
+    "description": "One of the buttons a Vacuum card or a Tile card's Vacuum commands feature can show, and the title of the dialog it opens: pick which rooms the robot vacuum cleans.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode",
+        "Native dashboard > Vacuum rooms dialog"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsVacuumStartCleaning": "Bắt đầu làm sạch",
+  "@nativeDashboardsVacuumStartCleaning": {
+    "context": "Native Dashboards:Dashboards",
+    "description": "Button of the Clean rooms dialog of a robot vacuum: it starts cleaning the rooms picked. The count of rooms picked follows it in brackets.",
+    "x-locations": {
+      "device": [
+        "Native dashboard > Vacuum rooms dialog"
+      ]
+    }
+  },
+  "nativeDashboardsVacuumRoomsOrder": "Các phòng được làm sạch theo thứ tự bạn chọn.",
+  "@nativeDashboardsVacuumRoomsOrder": {
+    "context": "Native Dashboards:Dashboards",
+    "description": "Hint under the rooms in the Clean rooms dialog of a robot vacuum.",
+    "x-locations": {
+      "device": [
+        "Native dashboard > Vacuum rooms dialog"
+      ]
+    }
+  },
+  "nativeDashboardsVacuumNoRooms": "Chưa có phòng nào được thiết lập cho robot hút bụi này. Hãy ánh xạ các phòng của nó với khu vực trong phần cài đặt của robot trong Home Assistant.",
+  "@nativeDashboardsVacuumNoRooms": {
+    "context": "Native Dashboards:Dashboards",
+    "description": "Shown in the Clean rooms dialog of a robot vacuum that has no room mapped to a Home Assistant area yet.",
+    "x-locations": {
+      "device": [
+        "Native dashboard > Vacuum rooms dialog"
+      ]
+    }
+  },
   "nativeDashboardsControls": "Điều khiển",
   "@nativeDashboardsControls": {
     "context": "Native Dashboards:Editor",

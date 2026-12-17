@@ -4,6 +4,11 @@ All notable changes to Kiosk Satellite are documented here. Full release notes f
 
 ## Unreleased
 
+### Added
+- **Clean by room on native dashboards.** A vacuum that cleans by area could only be started for the whole home from a native dashboard. The Vacuum card, the **Vacuum commands** feature of a Tile card and a vacuum's more info now have a **Clean rooms** button for a vacuum that can clean by area. It opens the rooms mapped to the vacuum in Home Assistant. Tap the rooms in the order to clean them, then **Start cleaning**. The Vacuum card's **Buttons** setting lists it with the other commands.
+- **Entities on the Vacuum card.** The Vacuum card only showed the vacuum's state and battery. **Entities** in its settings lists up to four entities to show under the name, each as a reading over its name, such as the cleaning progress, the current room or whether the vacuum is charging. A charging sensor that is on turns the battery of the **Large** layout into a charging icon. The entities do not show in the **Compact** layout. The `entities` key does the same in the code editor. Mirrored in the remote admin.
+- **Full screen pictures on native dashboards.** A Picture card could only open more info or run an action on a tap. **Tap** and **Hold** of a Picture card now have **Full screen**, which opens the picture over the whole screen with pinch and double tap to zoom. The picture of an image entity keeps updating while it is open, so a vacuum's map can be watched as the vacuum moves. Mirrored in the remote admin.
+
 ### Changed
 - **Higher far-field recall and lower TV false triggers on built-in vsWakeWord models.** Built-in INT8 models for **Alexa**, **Okay Nabu**, **Okay Nova**, **Okay Computer**, **Hey Home Assistant** and **Okay Stop** are now exported with folded-BatchNorm quantization-aware training against the FP32 graph, recovering quiet 2 m to 3 m across-the-room utterances whose confidence previously fell below the gate after post-training INT8 quantization. Per-token competitor logit margins and leading-phoneme confidence floors are also checked during CTC matching and the **Hey Jarvis** manifest sets both gates to block broadband TV ties and loud `"jarvis"` suffixes preceded by weak onset vowels without reducing recall on real recordings.
 

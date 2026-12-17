@@ -217,7 +217,7 @@ The keys of each card type, besides those of every card.
 | `features[].confirmation.open` | `true` or `false` |
 | `features[].confirmation.close` | `true` or `false` |
 | `features[].confirmation.text` | text or number |
-| `features[].commands` | list of `start_pause`, `stop`, `clean_spot`, `locate`, `return_home` |
+| `features[].commands` | list of `start_pause`, `stop`, `clean_spot`, `clean_area`, `locate`, `return_home` |
 | `features[].modes` | list of `armed_home`, `armed_away`, `armed_night`, `armed_vacation`, `armed_custom_bypass`, `disarmed` |
 | `features_position` | `bottom`, `inline` |
 | `icon_scale` | whole number, 50 to 400 |
@@ -421,7 +421,12 @@ Takes any other key too, for its templates to read as `config`.
 | `entity` | entity ID |
 | `layout` | `horizontal`, `vertical`, `compact`, `large` |
 | `secondary_info` | `state`, `last-changed`, `none` |
-| `commands` | list of `start_pause`, `stop`, `clean_spot`, `locate`, `return_home` |
+| `commands` | list of `start_pause`, `stop`, `clean_spot`, `clean_area`, `locate`, `return_home` |
+| `entities` | list of entity IDs or objects. Needs `entity`. |
+| `entities[].entity` | entity ID |
+| `entities[].name` | text |
+| `entities[].icon` | icon |
+| `entities[].color` | color |
 | `show_fan_speed` | `true` or `false` |
 | `battery_entity` | entity ID |
 | `icon_animation` | `true` or `false` |
@@ -850,7 +855,7 @@ What `tap_action`, `hold_action` and `double_tap_action` hold. Each action uses 
 
 | Key | Value |
 | --- | --- |
-| `action` | `toggle`, `perform-action`, `call-service`, `kiosk-action`, `player`, `more-info`, `popup`, `navigate`, `none` |
+| `action` | `toggle`, `perform-action`, `call-service`, `kiosk-action`, `player`, `more-info`, `popup`, `navigate`, `fullscreen`, `none` |
 | `confirmation` | `true` or `false` or object |
 | `confirmation.text` | text or number |
 | `perform_action` | action such as `light.turn_on` |

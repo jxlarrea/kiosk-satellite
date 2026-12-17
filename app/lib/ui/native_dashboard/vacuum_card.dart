@@ -11,20 +11,27 @@ import 'dashboard_cards.dart';
 import 'dashboard_theme.dart';
 import 'dial_cards.dart';
 import 'more_info.dart';
+import 'vacuum_rooms.dart';
 
 /// Home Assistant's vacuum features, by their `supported_features` bits.
 const _pause = 4, _stop = 8, _returnHome = 16, _fanSpeed = 32;
-const _locate = 512, _cleanSpot = 1024, _start = 8192;
+const _locate = 512, _cleanSpot = 1024, _start = 8192, _cleanArea = 16384;
 
 /// The commands a vacuum takes from a card, as Home Assistant's
 /// vacuum-commands tile feature names them and in the order it draws them.
+/// `clean_area` is the kiosk's own: it opens the vacuum's rooms to pick
+/// which to clean, as the button in Home Assistant's more info does.
 const vacuumCommandNames = [
   'start_pause',
   'stop',
   'clean_spot',
+  'clean_area',
   'locate',
   'return_home',
 ];
+
+/// The most entities a Vacuum card shows of its `entities`.
+const vacuumEntitiesMost = 4;
 
 /// The layouts of a Vacuum card: `horizontal`, the icon beside the name as
 /// mushroom-vacuum-card, `vertical`, the icon over the name, `compact`,
@@ -40,7 +47,8 @@ String vacuumLayoutOf(Map<String, Object?> config) =>
 
 /// One of a vacuum's commands as a button: the service it calls, its icon,
 /// its name in English until Home Assistant's words are in, and whether it
-/// has anything to do now.
+/// has anything to do now. `clean_area` calls its service once the rooms
+/// are picked.
 typedef VacuumCommand = ({
   String name,
   String service,
@@ -94,6 +102,14 @@ List<VacuumCommand> vacuumCommands(EntityState? s, [Object? wanted]) {
         fallback: 'Clean spot',
         enabled: up,
       ),
+    if (asked('clean_area') && has(_cleanArea))
+      (
+        name: 'clean_area',
+        service: 'clean_area',
+        icon: 'mdi:texture-box',
+        fallback: 'Clean rooms',
+        enabled: up,
+      ),
     if (asked('locate') && has(_locate))
       (
         name: 'locate',
@@ -134,6 +150,35 @@ double? vacuumBattery(EntityState? s, EntityState? sensor) {
   final own = s?.attributes['battery_level'];
   return own is num ? own.clamp(0, 100).toDouble() : null;
 }
+
+/// Whether the vacuum charges, by the entities a card shows beside it:
+/// one of them is a charging sensor (`battery_charging`) that is on.
+bool vacuumCharging(Iterable<EntityState?> shown) => shown.any(
+  (s) =>
+      s != null &&
+      s.attributes['device_class'] == 'battery_charging' &&
+      s.state == 'on',
+);
+
+/// The icon of a battery that charges at [level], as Home Assistant picks
+/// it: a tenth of the charge a step.
+String batteryChargingIcon(double level) {
+  final step = ((level / 10).round() * 10).clamp(0, 100);
+  return step == 0
+      ? 'mdi:battery-charging-outline'
+      : 'mdi:battery-charging-$step';
+}
+
+/// The entities a Vacuum card shows under its name, from its `entities`:
+/// its cleaning progress, the room it is in or whether it charges. None
+/// on a compact card, which has no room for them.
+List<Map<String, Object?>> vacuumEntities(DashboardCard card) =>
+    vacuumLayoutOf(card.config) == 'compact'
+    ? const []
+    : card.entityRows.take(vacuumEntitiesMost).toList();
+
+/// The height of a Vacuum card's entities: a reading over its name.
+double _entitiesHeight(DashboardMetrics m) => (m.name + m.state) * 1.5;
 
 /// Calls the vacuum service [service] on [entity], with [data].
 void callVacuum(
@@ -177,40 +222,50 @@ const _leastButton = 28.0;
 const _leastName = 48.0;
 
 /// The height of a Vacuum card sized to its content: its icon, name and
-/// state, a row of buttons unless it shows none and a row for the fan
-/// speed when it shows it. A compact one is one row of the grid, and a
-/// large one stands its large icon under the battery and the fan speed.
+/// state, its entities when it lists any, a row of buttons unless it shows
+/// none and a row for the fan speed when it shows it. A compact one is one
+/// row of the grid, and a large one stands its large icon under the
+/// battery and the fan speed.
 double vacuumHeight(DashboardCard card, DashboardMetrics m) {
   final config = card.config;
   final layout = vacuumLayoutOf(config);
   final info = config['secondary_info'] != 'none';
   final commands = _showsCommands(config);
   if (layout == 'compact') return m.rowHeight;
+  final entities = vacuumEntities(card).isNotEmpty;
   if (layout == 'large') {
     return 2 * m.inset +
         _largeHeader(m) +
         _largeDisc(m) +
         m.gap +
         _wordsHeight(m, info) +
+        (entities ? m.gap + _entitiesHeight(m) : 0) +
         (commands ? m.gap + m.featureHeight : 0);
   }
-  final rows = (commands ? 1 : 0) + (config['show_fan_speed'] == true ? 1 : 0);
+  // What stands under the name, each with a gap before the next.
+  final parts = [
+    if (entities) _entitiesHeight(m),
+    if (commands) m.featureHeight,
+    if (config['show_fan_speed'] == true) m.featureHeight,
+  ];
+  final under = parts.fold(0.0, (a, b) => a + b);
   if (layout == 'vertical') {
     final head = m.disc + m.gap + _wordsHeight(m, info);
-    return 2 * m.inset + head + rows * (m.gap + m.featureHeight);
+    return 2 * m.inset + head + under + parts.length * m.gap;
   }
   return m.rowHeight +
-      rows * m.featureHeight +
-      (rows > 1 ? m.gap : 0) +
-      (rows > 0 ? m.inset : 0);
+      under +
+      (parts.length > 1 ? (parts.length - 1) * m.gap : 0) +
+      (parts.isNotEmpty ? m.inset : 0);
 }
 
 /// A Vacuum card: the vacuum's icon in a disc tinted while it works, its
 /// name and its state or when it last changed (or nothing), its battery,
 /// and its controls: a button for each command the vacuum supports, each
 /// off while it has nothing to do, and its fan speed. `layout` picks one
-/// of [vacuumLayouts]. With `icon_animation` the icon sways while the
-/// vacuum cleans and fades in and out on its way back.
+/// of [vacuumLayouts]. Its `entities` show under the name, each a reading
+/// over its name, as vacuum-card's stats. With `icon_animation` the icon
+/// sways while the vacuum cleans and fades in and out on its way back.
 class VacuumCard extends StatelessWidget {
   const VacuumCard({super.key, required this.card, required this.scope});
 
@@ -221,17 +276,23 @@ class VacuumCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final store = scope.manager.entities;
     final id = card.entity;
-    final sensor = textOf(card.config['battery_entity']);
-    return ValueListenableBuilder<EntityState?>(
-      valueListenable: id == null
-          ? ValueNotifier<EntityState?>(null)
-          : store.watch(id),
-      builder: (context, s, _) => sensor == null || sensor.isEmpty
-          ? _build(context, s, null)
-          : ValueListenableBuilder<EntityState?>(
-              valueListenable: store.watch(sensor),
-              builder: (context, b, _) => _build(context, s, b),
-            ),
+    final sensor = switch (textOf(card.config['battery_entity'])) {
+      final String e when e.isNotEmpty => e,
+      _ => null,
+    };
+    // The card follows its vacuum, its battery and the entities it shows.
+    return ListenableBuilder(
+      listenable: Listenable.merge([
+        if (id != null) store.watch(id),
+        if (sensor != null) store.watch(sensor),
+        for (final row in vacuumEntities(card))
+          store.watch(row['entity'] as String),
+      ]),
+      builder: (context, _) => _build(
+        context,
+        id == null ? null : store[id],
+        sensor == null ? null : store[sensor],
+      ),
     );
   }
 
@@ -250,6 +311,10 @@ class VacuumCard extends StatelessWidget {
         ? vacuumFanSpeeds(s)
         : const <String>[];
     final battery = vacuumBattery(s, sensor);
+    final rows = vacuumEntities(card);
+    final shown = [
+      for (final row in rows) scope.manager.entities[row['entity'] as String],
+    ];
     // The battery follows the state, but on a large card, which has a
     // line of its own for it.
     final inWords = layout != 'large';
@@ -302,7 +367,30 @@ class VacuumCard extends StatelessWidget {
           );
     final charge = battery == null || inWords
         ? null
-        : _Battery(scope: scope, level: battery);
+        : _Battery(
+            scope: scope,
+            level: battery,
+            charging: vacuumCharging(shown),
+          );
+    final entities = rows.isEmpty
+        ? null
+        : IgnorePointer(
+            child: SizedBox(
+              height: _entitiesHeight(m),
+              child: Row(
+                children: [
+                  for (final (i, row) in rows.indexed)
+                    Expanded(
+                      child: _Reading(
+                        scope: scope,
+                        state: shown[i],
+                        name: textOf(row['name']),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          );
     Widget buttons() =>
         VacuumButtons(scope: scope, entity: id, commands: commands);
     Widget fan({bool chip = false}) => _FanSpeed(
@@ -395,6 +483,7 @@ class VacuumCard extends StatelessWidget {
                 children: [name, ?info],
               ),
             ),
+            if (entities != null) ...[SizedBox(height: m.gap), entities],
             if (commands.isNotEmpty) ...[
               SizedBox(height: m.gap),
               SizedBox(height: m.featureHeight, child: buttons()),
@@ -411,7 +500,9 @@ class VacuumCard extends StatelessWidget {
                 m.inset,
                 0,
                 m.inset,
-                commands.isEmpty && speeds.isEmpty ? 0 : m.inset,
+                commands.isEmpty && speeds.isEmpty && entities == null
+                    ? 0
+                    : m.inset,
               ),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -438,14 +529,17 @@ class VacuumCard extends StatelessWidget {
                       ),
                     ),
             ),
-            if (commands.isNotEmpty) ...[
-              if (layout == 'vertical') SizedBox(height: m.gap),
-              SizedBox(height: m.featureHeight, child: buttons()),
-            ],
-            if (speeds.isNotEmpty) ...[
-              if (layout == 'vertical' || commands.isNotEmpty)
-                SizedBox(height: m.gap),
-              SizedBox(height: m.featureHeight, child: fan()),
+            // Each with a gap before it, but the first under a name
+            // that stands beside its icon.
+            for (final (i, part) in [
+              ?entities,
+              if (commands.isNotEmpty)
+                SizedBox(height: m.featureHeight, child: buttons()),
+              if (speeds.isNotEmpty)
+                SizedBox(height: m.featureHeight, child: fan()),
+            ].indexed) ...[
+              if (layout == 'vertical' || i > 0) SizedBox(height: m.gap),
+              part,
             ],
           ],
         ),
@@ -503,7 +597,12 @@ class VacuumButtons extends StatelessWidget {
     final id = entity;
     Widget button(VacuumCommand c) {
       final onTap = c.enabled && id != null
-          ? scope.tapped(() => callVacuum(scope, id, c.service))
+          ? scope.tapped(
+              // Rooms are picked first.
+              () => c.name == 'clean_area'
+                  ? unawaited(showVacuumRooms(context, scope, id))
+                  : callVacuum(scope, id, c.service),
+            )
           : null;
       return Semantics(
         button: true,
@@ -644,10 +743,15 @@ class _FanSpeed extends StatelessWidget {
 
 /// A vacuum's charge: a battery at its level and the percent.
 class _Battery extends StatelessWidget {
-  const _Battery({required this.scope, required this.level});
+  const _Battery({
+    required this.scope,
+    required this.level,
+    this.charging = false,
+  });
 
   final CardScope scope;
   final double level;
+  final bool charging;
 
   @override
   Widget build(BuildContext context) => Row(
@@ -655,7 +759,7 @@ class _Battery extends StatelessWidget {
     mainAxisSize: MainAxisSize.min,
     children: [
       MdiIcon(
-        name: batteryIcon(level),
+        name: charging ? batteryChargingIcon(level) : batteryIcon(level),
         size: scope.metrics.state * 1.3,
         color: scope.theme.muted,
         fallback: Icons.battery_std,
@@ -664,6 +768,40 @@ class _Battery extends StatelessWidget {
       Text('${level.round()}%', maxLines: 1, style: scope.secondaryText),
     ],
   );
+}
+
+/// One of a Vacuum card's entities: its state over its name, each on a
+/// line of its own and centered in its share of the card.
+class _Reading extends StatelessWidget {
+  const _Reading({required this.scope, required this.state, this.name});
+
+  final CardScope scope;
+  final EntityState? state;
+  final String? name;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = state;
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Text(
+          s == null || s.unavailable ? '-' : stateText(scope, s),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          textAlign: TextAlign.center,
+          style: scope.bodyText.copyWith(fontWeight: FontWeight.w600),
+        ),
+        Text(
+          name ?? scope.nameOf(s) ?? '',
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          textAlign: TextAlign.center,
+          style: scope.secondaryText,
+        ),
+      ],
+    );
+  }
 }
 
 enum _SwayMode { still, cleaning, returning }

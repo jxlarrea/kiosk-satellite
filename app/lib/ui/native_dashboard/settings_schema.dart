@@ -2371,6 +2371,7 @@ List<SettingGroup> cardSettings(
               'start_pause' => l.nativeDashboardsVacuumStartPause,
               'stop' => l.nativeDashboardsVacuumStop,
               'clean_spot' => l.nativeDashboardsVacuumCleanSpot,
+              'clean_area' => l.nativeDashboardsVacuumCleanRooms,
               'locate' => l.nativeDashboardsVacuumLocate,
               _ => l.nativeDashboardsVacuumReturn,
             },
@@ -2413,6 +2414,26 @@ List<SettingGroup> cardSettings(
               l.nativeDashboardsFanSpeed,
               on: card['show_fan_speed'] == true,
               store: (v) => v ? true : null,
+            ),
+          // What else the card shows of the vacuum, such as its cleaning
+          // progress, the room it is in or whether it charges: the first
+          // few, each a reading over its name. A compact card has no room
+          // for them.
+          if (vacuumLayoutOf(card) != 'compact')
+            SettingRow(
+              id: 'entities',
+              kind: 'entities',
+              title: l.settingScreensaverGlanceEntitiesTitle,
+              value: [
+                for (final row in listOf(card['entities']))
+                  if (row is Map)
+                    row.cast<String, Object?>()
+                  else
+                    {'entity': '$row'},
+              ],
+              options: entityNames(card['entities']),
+              apply: (v) =>
+                  set('entities', v is List && v.isNotEmpty ? v : null),
             ),
           // The vacuum's battery, a sensor of its own in Home Assistant.
           SettingRow(
@@ -4330,8 +4351,11 @@ List<SettingRow> actionRows(
     'call-service' => 'perform-action',
     final a => '$a',
   };
-  const known = {
+  // A Picture card can open its picture over the whole screen.
+  final fullscreen = type == 'picture';
+  final known = {
     'default',
+    if (fullscreen) 'fullscreen',
     'toggle',
     'more-info',
     'perform-action',
@@ -4417,6 +4441,7 @@ List<SettingRow> actionRows(
         ),
         ('toggle', l.gestureToggleEntity),
         ('more-info', l.nativeDashboardsMoreInfo),
+        if (fullscreen) ('fullscreen', l.nativeDashboardsFullScreen),
         ('perform-action', l.nativeDashboardsPerformAction),
         ('navigate', l.nativeDashboardsNavigate),
         ('kiosk-action', l.nativeDashboardsKioskAction),

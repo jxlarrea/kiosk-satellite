@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -310,7 +311,8 @@ class _GlanceItem extends StatelessWidget {
 /// With an `entity` it is Home Assistant's Picture entity card: a band
 /// across the picture's foot has the entity's name and state, unless
 /// `show_name` and `show_state` turn them off, and a tap opens its more
-/// info.
+/// info. A tap or a hold set to `fullscreen` opens the picture over the
+/// whole screen ([showFullscreenPicture]).
 class PictureCard extends StatelessWidget {
   const PictureCard({super.key, required this.card, required this.scope});
 
@@ -359,13 +361,28 @@ class PictureCard extends StatelessWidget {
               ),
             ),
     );
+    // The picture over the whole screen is the card's own to open: the
+    // other actions are the manager's.
+    VoidCallback? act(Map<String, Object?>? action) =>
+        action?['action'] == 'fullscreen'
+        ? scope.tapped(
+            () => unawaited(
+              showFullscreenPicture(
+                context,
+                scope,
+                entity: entity,
+                image: textOf(card.config['image']),
+              ),
+            ),
+          )
+        : runCardAction(scope, action, about);
     return CardShell(
       scope: scope,
       child: Material(
         type: MaterialType.transparency,
         child: InkWell(
-          onTap: runCardAction(scope, tapAction(card, shown), about),
-          onLongPress: runCardAction(scope, holdAction(card, shown), about),
+          onTap: act(tapAction(card, shown)),
+          onLongPress: act(holdAction(card, shown)),
           child: showName || showState
               ? Stack(
                   fit: StackFit.expand,
@@ -387,6 +404,140 @@ class PictureCard extends StatelessWidget {
                 )
               : image,
         ),
+      ),
+    );
+  }
+}
+
+/// A Picture card's picture over the whole screen, on black: the picture
+/// of [entity], which follows it as it changes, as a vacuum's map does
+/// while it cleans, else the one at [image]. Pinch or double tap to zoom
+/// and drag to pan. The button and back close it.
+Future<void> showFullscreenPicture(
+  BuildContext context,
+  CardScope scope, {
+  String? entity,
+  String? image,
+}) => Navigator.of(context, rootNavigator: true).push<void>(
+  PageRouteBuilder<void>(
+    // The picture covers the dashboard, which is not drawn under it.
+    opaque: true,
+    transitionDuration: const Duration(milliseconds: 180),
+    reverseTransitionDuration: const Duration(milliseconds: 180),
+    pageBuilder: (route, _, _) =>
+        _FullscreenPicture(scope: scope, entity: entity, image: image),
+    transitionsBuilder: (_, animation, _, child) =>
+        FadeTransition(opacity: animation, child: child),
+  ),
+);
+
+class _FullscreenPicture extends StatefulWidget {
+  const _FullscreenPicture({required this.scope, this.entity, this.image});
+
+  final CardScope scope;
+  final String? entity;
+  final String? image;
+
+  @override
+  State<_FullscreenPicture> createState() => _FullscreenPictureState();
+}
+
+class _FullscreenPictureState extends State<_FullscreenPicture> {
+  final _zoom = TransformationController();
+  Offset _at = Offset.zero;
+
+  @override
+  void dispose() {
+    _zoom.dispose();
+    super.dispose();
+  }
+
+  /// A double tap zooms in on where it landed, or back out.
+  void _toggleZoom() {
+    if (_zoom.value.getMaxScaleOnAxis() > 1.01) {
+      _zoom.value = Matrix4.identity();
+      return;
+    }
+    const scale = 2.5;
+    _zoom.value = Matrix4.identity()
+      ..translateByDouble(-_at.dx * (scale - 1), -_at.dy * (scale - 1), 0, 1)
+      ..scaleByDouble(scale, scale, 1, 1);
+  }
+
+  Widget _picture(String? src) {
+    final at = widget.scope.manager.haImage(src);
+    const missing = Center(
+      child: Icon(Icons.broken_image_outlined, size: 48, color: Colors.white54),
+    );
+    if (at == null) return missing;
+    // At its own size, so a zoom shows what the picture has.
+    return allowAnimatedImage(
+      context,
+      Image.network(
+        at.uri.toString(),
+        headers: at.headers,
+        fit: BoxFit.contain,
+        gaplessPlayback: true,
+        errorBuilder: (_, _, _) => missing,
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final entity = widget.entity;
+    return Material(
+      color: Colors.black,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          GestureDetector(
+            onDoubleTapDown: (d) => _at = d.localPosition,
+            onDoubleTap: _toggleZoom,
+            child: InteractiveViewer(
+              transformationController: _zoom,
+              minScale: 1,
+              maxScale: 8,
+              child: SizedBox.expand(
+                child: entity == null
+                    ? _picture(widget.image)
+                    : ValueListenableBuilder<EntityState?>(
+                        valueListenable: widget.scope.manager.entities.watch(
+                          entity,
+                        ),
+                        builder: (context, s, _) => _picture(
+                          s?.attributes['entity_picture'] as String? ??
+                              widget.image,
+                        ),
+                      ),
+              ),
+            ),
+          ),
+          Positioned(
+            top: 0,
+            right: 0,
+            child: SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: Material(
+                  color: const Color(0x99000000),
+                  shape: const CircleBorder(),
+                  clipBehavior: Clip.antiAlias,
+                  child: IconButton(
+                    key: const ValueKey('picture-close'),
+                    tooltip: MaterialLocalizations.of(context).closeButtonLabel,
+                    icon: const Icon(Icons.close, color: Colors.white),
+                    iconSize: 26,
+                    padding: const EdgeInsets.all(11),
+                    onPressed: widget.scope.tapped(
+                      () => Navigator.of(context).maybePop(),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

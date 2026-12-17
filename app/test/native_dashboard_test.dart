@@ -245,6 +245,11 @@ class _FakeSocket extends DashboardHaSocket {
   /// lock's default code.
   Map<String, Object?>? registryOptions;
 
+  /// The areas Home Assistant lists, in its order.
+  List<Map<String, Object?>> areas = [
+    {'area_id': 'office', 'name': 'Study'},
+  ];
+
   @override
   Future<Map?> call(
     Map<String, Object?> message, {
@@ -264,12 +269,7 @@ class _FakeSocket extends DashboardHaSocket {
         {'id': 'desk', 'area_id': 'office'},
       ],
     },
-    'config/area_registry/list' => {
-      'success': true,
-      'result': [
-        {'area_id': 'office', 'name': 'Study'},
-      ],
-    },
+    'config/area_registry/list' => {'success': true, 'result': areas},
     // Two readings an hour apart for each entity asked about.
     'history/history_during_period' => {
       'success': true,
@@ -5191,6 +5191,58 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('a Picture card opens its picture full screen where asked', (
+      tester,
+    ) async {
+      manager.entities.applyCompressed({
+        'a': {
+          'image.robo_map': {
+            's': '2026-12-17T10:00:00+00:00',
+            'a': {
+              'friendly_name': 'Robo Map',
+              'entity_picture': '/api/image_proxy/image.robo_map?token=a',
+            },
+          },
+        },
+      });
+      Finder full() => find.byKey(const ValueKey('picture-close'));
+      // A tap, with the action set on the card.
+      await pumpCard(tester, {
+        'type': 'picture',
+        'image_entity': 'image.robo_map',
+        'tap_action': {'action': 'fullscreen'},
+      });
+      expect(full(), findsNothing);
+      await tester.tap(find.byType(PictureCard));
+      await tester.pumpAndSettle();
+      expect(full(), findsOneWidget);
+      expect(find.byType(InteractiveViewer), findsOneWidget);
+      // No more info, and nothing sent to Home Assistant.
+      expect(manager.moreInfo.value, isNull);
+      expect(socket.calls, isEmpty);
+      // The button closes it.
+      await tester.tap(full());
+      await tester.pumpAndSettle();
+      expect(full(), findsNothing);
+      // A hold can open it too, with the tap left as it was, and back
+      // closes it.
+      await pumpCard(tester, {
+        'type': 'picture',
+        'image': '/local/plan.png',
+        'hold_action': {'action': 'fullscreen'},
+      });
+      await tester.tap(find.byType(PictureCard));
+      await tester.pumpAndSettle();
+      expect(full(), findsNothing);
+      await tester.longPress(find.byType(PictureCard));
+      await tester.pumpAndSettle();
+      expect(full(), findsOneWidget);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(full(), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
     test('a configuration backup carries the dashboards back', () async {
       final docs = manager.backup();
       expect(docs.map((d) => d['id']), contains('office'));
@@ -8511,7 +8563,7 @@ void main() {
         expect(services(busy, const <Object?>[]), isEmpty);
         // Before the vacuum is known, all of them, none to tap.
         expect(vacuumCommands(null).map((c) => c.enabled), everyElement(false));
-        expect(vacuumCommands(null), hasLength(5));
+        expect(vacuumCommands(null), hasLength(6));
         expect(vacuumFanSpeeds(robo), ['quiet', 'standard', 'turbo']);
         expect(vacuumFanSpeeds(plain), isEmpty);
         expect(vacuumBattery(busy, null), 54);
@@ -8715,6 +8767,202 @@ void main() {
         await pumpCard(tester, {'type': 'vacuum', 'entity': 'vacuum.robo'});
         await tester.pump(const Duration(milliseconds: 400));
         expect(moving(), isFalse);
+      });
+
+      testWidgets('card cleans the rooms picked, in the order picked', (
+        tester,
+      ) async {
+        vacuums();
+        // One that cleans by area too (16384).
+        manager.entities.applyCompressed({
+          'a': {
+            'vacuum.rooms': {
+              's': 'docked',
+              'a': {'friendly_name': 'Rooms', 'supported_features': 30268},
+            },
+          },
+        });
+        final areas = socket.areas;
+        addTearDown(() {
+          socket.areas = areas;
+          socket.registryOptions = null;
+        });
+        socket.areas = [
+          {'area_id': 'kitchen', 'name': 'Kitchen', 'icon': 'mdi:stove'},
+          {'area_id': 'office', 'name': 'Study'},
+          {'area_id': 'garage', 'name': 'Garage'},
+        ];
+        socket.registryOptions = {
+          'vacuum': {
+            'area_mapping': {
+              'office': ['3'],
+              'kitchen': ['1', '2'],
+            },
+          },
+        };
+        // Only a vacuum that cleans by area has the button.
+        await pumpCard(tester, {'type': 'vacuum', 'entity': 'vacuum.robo'});
+        expect(buttons(tester), isNot(contains('clean_area')));
+        await pumpCard(tester, {'type': 'vacuum', 'entity': 'vacuum.rooms'});
+        expect(buttons(tester), contains('clean_area'));
+        await tester.tap(button('clean_area'));
+        await tester.pumpAndSettle();
+        // The rooms mapped to it, in Home Assistant's order, and nothing
+        // to start yet.
+        expect(find.text('Clean rooms'), findsOneWidget);
+        expect(find.text('Kitchen'), findsOneWidget);
+        expect(find.text('Study'), findsOneWidget);
+        expect(find.text('Garage'), findsNothing);
+        expect(
+          tester.getTopLeft(find.text('Kitchen')).dx,
+          lessThan(tester.getTopLeft(find.text('Study')).dx),
+        );
+        final start = find.byKey(const ValueKey('vacuum-rooms-start'));
+        expect(tester.widget<FilledButton>(start).onPressed, isNull);
+        expect(socket.calls, isEmpty);
+        // The study first, then the kitchen: each shows its place.
+        await tester.tap(find.text('Study'));
+        await tester.tap(find.text('Kitchen'));
+        await tester.pump();
+        expect(find.text('Start cleaning (2)'), findsOneWidget);
+        expect(
+          find.descendant(
+            of: find.byKey(const ValueKey('vacuum-room-office')),
+            matching: find.text('1'),
+          ),
+          findsOneWidget,
+        );
+        await tester.tap(start);
+        await tester.pumpAndSettle();
+        expect(socket.calls, [
+          'vacuum.clean_area vacuum.rooms '
+              '{cleaning_area_id: [office, kitchen]}',
+        ]);
+        expect(find.text('Clean rooms'), findsNothing);
+        // Cancel starts nothing, and a room tapped twice is not picked.
+        socket.calls.clear();
+        await tester.tap(button('clean_area'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Kitchen'));
+        await tester.tap(find.text('Kitchen'));
+        await tester.pump();
+        expect(tester.widget<FilledButton>(start).onPressed, isNull);
+        await tester.tap(find.text('Cancel'));
+        await tester.pumpAndSettle();
+        expect(socket.calls, isEmpty);
+        // A vacuum with no room mapped says so.
+        socket.registryOptions = null;
+        await tester.tap(button('clean_area'));
+        await tester.pumpAndSettle();
+        expect(find.textContaining('No rooms are set up'), findsOneWidget);
+        expect(tester.widget<FilledButton>(start).onPressed, isNull);
+        await tester.tap(find.text('Cancel'));
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+      });
+
+      testWidgets('card shows its entities, and a battery that charges', (
+        tester,
+      ) async {
+        vacuums();
+        manager.entities.applyCompressed({
+          'a': {
+            'sensor.robo_progress': {
+              's': '45',
+              'a': {
+                'friendly_name': 'Robo Cleaning progress',
+                'unit_of_measurement': '%',
+              },
+            },
+            'sensor.robo_room': {
+              's': 'Kitchen',
+              'a': {'friendly_name': 'Robo Current room'},
+            },
+            'binary_sensor.robo_charging': {
+              's': 'on',
+              'a': {
+                'friendly_name': 'Robo Charging',
+                'device_class': 'battery_charging',
+              },
+            },
+          },
+        });
+        Map<String, Object?> config(String layout) => {
+          'type': 'vacuum',
+          'entity': 'vacuum.robo',
+          'layout': layout,
+          'battery_entity': 'sensor.robo_battery',
+          'show_fan_speed': true,
+          'entities': [
+            'sensor.robo_progress',
+            {'entity': 'sensor.robo_room', 'name': 'Room'},
+            'binary_sensor.robo_charging',
+          ],
+        };
+        List<String> icons() => [
+          for (final i in tester.widgetList<MdiIcon>(find.byType(MdiIcon)))
+            i.name,
+        ];
+        for (final layout in ['horizontal', 'vertical', 'large']) {
+          for (final width in [190.0, 400.0]) {
+            final c = config(layout);
+            await pumpCard(tester, c, width: width, height: heightOf(c));
+            expect(tester.takeException(), isNull, reason: '$layout $width');
+          }
+          // Each a reading over its name, the name its row gives first.
+          expect(find.text('45 %'), findsOneWidget, reason: layout);
+          expect(find.text('Kitchen'), findsOneWidget, reason: layout);
+          expect(find.text('Room'), findsOneWidget, reason: layout);
+          // Taller by their line and the gap before it.
+          expect(
+            heightOf(config(layout)),
+            greaterThan(heightOf({...config(layout), 'entities': null})),
+            reason: layout,
+          );
+        }
+        // On a large card the battery shows that it charges.
+        expect(icons(), contains('mdi:battery-charging-80'));
+        manager.entities.applyCompressed({
+          'c': {
+            'binary_sensor.robo_charging': {
+              '+': {'s': 'off'},
+            },
+          },
+        });
+        await tester.pump();
+        expect(icons(), contains('mdi:battery-80'));
+        expect(icons(), isNot(contains('mdi:battery-charging-80')));
+        // A reading follows its entity.
+        manager.entities.applyCompressed({
+          'c': {
+            'sensor.robo_progress': {
+              '+': {'s': '80'},
+            },
+          },
+        });
+        await tester.pump();
+        expect(find.text('80 %'), findsOneWidget);
+        // A compact card has no room for them, and is one row as before.
+        await pumpCard(
+          tester,
+          config('compact'),
+          height: heightOf(config('compact')),
+        );
+        expect(find.text('Room'), findsNothing);
+        expect(heightOf(config('compact')), metrics.rowHeight);
+        // No more than four show.
+        expect(
+          vacuumEntities(
+            DashboardCard.fromJson({
+              'type': 'vacuum',
+              'entities': [for (var i = 0; i < 6; i++) 'sensor.s$i'],
+            }, 'card'),
+          ),
+          hasLength(4),
+        );
+        expect(batteryChargingIcon(3), 'mdi:battery-charging-outline');
+        expect(batteryChargingIcon(100), 'mdi:battery-charging-100');
+        expect(tester.takeException(), isNull);
       });
 
       testWidgets('tile shows the Vacuum commands feature', (tester) async {

@@ -3671,6 +3671,11 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'nativeDashboardsVacuumCleanSpot': (s) => s.nativeDashboardsVacuumCleanSpot,
   'nativeDashboardsVacuumLocate': (s) => s.nativeDashboardsVacuumLocate,
   'nativeDashboardsVacuumReturn': (s) => s.nativeDashboardsVacuumReturn,
+  'nativeDashboardsVacuumCleanRooms': (s) => s.nativeDashboardsVacuumCleanRooms,
+  'nativeDashboardsVacuumStartCleaning': (s) =>
+      s.nativeDashboardsVacuumStartCleaning,
+  'nativeDashboardsVacuumRoomsOrder': (s) => s.nativeDashboardsVacuumRoomsOrder,
+  'nativeDashboardsVacuumNoRooms': (s) => s.nativeDashboardsVacuumNoRooms,
   'nativeDashboardsControls': (s) => s.nativeDashboardsControls,
   'nativeDashboardsCoverButtons': (s) => s.nativeDashboardsCoverButtons,
   'nativeDashboardsCoverPosition': (s) => s.nativeDashboardsCoverPosition,

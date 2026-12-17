@@ -3626,6 +3626,10 @@ class UiStrings {
   String get nativeDashboardsVacuumCleanSpot => _msg('nativeDashboardsVacuumCleanSpot');
   String get nativeDashboardsVacuumLocate => _msg('nativeDashboardsVacuumLocate');
   String get nativeDashboardsVacuumReturn => _msg('nativeDashboardsVacuumReturn');
+  String get nativeDashboardsVacuumCleanRooms => _msg('nativeDashboardsVacuumCleanRooms');
+  String get nativeDashboardsVacuumStartCleaning => _msg('nativeDashboardsVacuumStartCleaning');
+  String get nativeDashboardsVacuumRoomsOrder => _msg('nativeDashboardsVacuumRoomsOrder');
+  String get nativeDashboardsVacuumNoRooms => _msg('nativeDashboardsVacuumNoRooms');
   String get nativeDashboardsControls => _msg('nativeDashboardsControls');
   String get nativeDashboardsCoverButtons => _msg('nativeDashboardsCoverButtons');
   String get nativeDashboardsCoverPosition => _msg('nativeDashboardsCoverPosition');

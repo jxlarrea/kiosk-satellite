@@ -38271,5 +38271,29 @@
     "translation": "ba56d94c63175597a6d295398f062a6e8d28b46f8ae8c8a04d1877e38732d082",
     "author": "Xavier Larrea",
     "ownerAuthored": true
+  },
+  "nativeDashboardsVacuumStartCleaning": {
+    "source": "1dfb8c5f5412d367b332316f207b81865d29a18c3c4398d3f1e577e257995502",
+    "translation": "7ddc0c110f7f9bc50f89de07fa3cd5b1e42687de860562464f8a9f48d744f8fb",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "nativeDashboardsVacuumNoRooms": {
+    "source": "2da536a8cc63f1b790042a7dde34a509730167bf1cf8a7b671e46057779d8c6e",
+    "translation": "108e6e2fe684cd7c9a434161b28e7c653eeb57b8aec5bbd6e4ac9ebe5bf02ca6",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "nativeDashboardsVacuumRoomsOrder": {
+    "source": "04c2a5e57eb1e7d82080ab65da0ec7a10c87514294da7263f12d18a30995b687",
+    "translation": "756cff8d43f99e44180cbc56f63b5513d6527841b615ecadba0d37e8e59404fc",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "nativeDashboardsVacuumCleanRooms": {
+    "source": "9f4cfb26b5118c807ee55aa84e14e3b099cbb37087aced1204c270c44b64c18d",
+    "translation": "e7b4a488c21739bc40f59e517b4f8fe9b3d5c1dd4161c165eb84f708d113acf9",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
   }
 }

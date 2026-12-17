@@ -168,6 +168,7 @@ const actionFields = <String, Field>{
       'more-info',
       'popup',
       'navigate',
+      'fullscreen',
       'none',
     ],
   ),
@@ -436,7 +437,14 @@ const _vacuumCommands = Field(
   'l',
   items: Field(
     's',
-    values: ['start_pause', 'stop', 'clean_spot', 'locate', 'return_home'],
+    values: [
+      'start_pause',
+      'stop',
+      'clean_spot',
+      'clean_area',
+      'locate',
+      'return_home',
+    ],
   ),
 );
 
@@ -677,14 +685,15 @@ final Map<String, Map<String, Field>> cardFields = {
     'confirmation': _coverConfirmation,
     ..._tapAndHold,
   },
-  'vacuum': const {
+  'vacuum': {
     'entity': _entity,
-    'layout': Field(
+    'layout': const Field(
       's',
       values: ['horizontal', 'vertical', 'compact', 'large'],
     ),
-    'secondary_info': Field('s', values: ['state', 'last-changed', 'none']),
+    'secondary_info': const Field('s', values: ['state', 'last-changed', 'none']),
     'commands': _vacuumCommands,
+    'entities': _rows(),
     'show_fan_speed': _flag,
     'battery_entity': _entity,
     'icon_animation': _flag,
@@ -913,7 +922,7 @@ final Map<String, Map<String, Field>> cardFields = {
   },
   'todo': const {
     'title': _textOrNumber,
-    'layout': Field(
+    'layout': const Field(
       's',
       values: ['list', 'chips', 'today', 'lists', 'compact', 'count'],
     ),

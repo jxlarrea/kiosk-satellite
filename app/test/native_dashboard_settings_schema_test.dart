@@ -989,10 +989,23 @@ void main() {
         'secondary_info',
         'icon_animation',
         'commands',
+        'entities',
         'show_fan_speed',
         'battery_entity',
       ]),
     );
+    // What else it shows of the vacuum, not on a compact card.
+    final entities = of(card, 'entities');
+    expect((entities.kind, entities.title), ('entities', 'Entities'));
+    expect(
+      entities.apply!([
+        {'entity': 'sensor.robo_progress'},
+      ])['entities'],
+      [
+        {'entity': 'sensor.robo_progress'},
+      ],
+    );
+    expect(ids({...card, 'layout': 'compact'}), isNot(contains('entities')));
     expect(of(card, 'entity').domains, ['vacuum']);
     // Horizontal unless set, and only another layout is kept.
     final layout = of(card, 'layout');
@@ -1029,6 +1042,7 @@ void main() {
       ('start_pause', 'Start / Pause'),
       ('stop', 'Stop'),
       ('clean_spot', 'Clean spot'),
+      ('clean_area', 'Clean rooms'),
       ('locate', 'Locate'),
       ('return_home', 'Return to dock'),
     ]);
@@ -1042,6 +1056,19 @@ void main() {
       row(cardSettings(context, card, h24: false), 'color_rules').options,
       contains(('color', 'Icon color')),
     );
+
+    // A Picture card can open its picture full screen on a tap or a hold.
+    // No other card offers it.
+    List<String> actions(String type, String key) => [
+      for (final o in of({'type': type}, key).options) o.$1,
+    ];
+    expect(actions('picture', 'tap_action'), contains('fullscreen'));
+    expect(actions('picture', 'hold_action'), contains('fullscreen'));
+    expect(actions('tile', 'tap_action'), isNot(contains('fullscreen')));
+    final picture = of({'type': 'picture'}, 'tap_action');
+    final opened = picture.apply!('fullscreen');
+    expect(opened['tap_action'], {'action': 'fullscreen'});
+    expect(of(opened, 'tap_action').value, 'fullscreen');
 
     // A Tile of a vacuum offers Vacuum commands, with the same buttons.
     const f = 'vacuum-commands';
