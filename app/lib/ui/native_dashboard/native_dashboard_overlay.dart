@@ -24,12 +24,8 @@ import 'glass_material.dart';
 import 'skins_worn.dart';
 import 'texture_view.dart';
 
-/// Whether the screensaver's view [view] covers a native dashboard, which
-/// then stops drawing and animating until it ends. Dim only lowers the
-/// backlight and Home Assistant Dashboard mode shows the page itself, so the
-/// dashboard stays visible under both.
-bool screensaverHidesDashboard(String? view) =>
-    view != null && view != 'dim' && view != 'dashboard';
+export '../../managers/native_dashboards/native_dashboard_manager.dart'
+    show screensaverHidesDashboard;
 
 /// A native dashboard over the kiosk, shown while
 /// [NativeDashboardManager.current] holds one. Opened by a `ks://dashboard`

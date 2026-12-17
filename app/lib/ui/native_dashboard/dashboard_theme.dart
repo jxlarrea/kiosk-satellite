@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 
 import '../../managers/calendar/calendar_model.dart' show parseRgb;
 import '../../managers/settings/definitions.dart' show isClockBackgroundUrl;
@@ -10,6 +11,7 @@ import '../../managers/native_dashboards/dashboard_model.dart';
 import '../../managers/native_dashboards/entity_store.dart';
 import 'card_picture.dart' show allowAnimatedImage;
 import 'dashboard_skins.dart';
+import 'glass_material.dart' show GlassScene;
 import 'skin_material.dart';
 import 'wood_material.dart';
 import '../resized_image.dart';
@@ -1277,35 +1279,159 @@ class DashboardBackdrop extends StatelessWidget {
             fetchCount: fetch,
           )
         : SizedImage.file(o.value, width: width, height: height);
-    // The fetch before is no longer drawn once this one shows.
-    if (fetch > 0 && isClockBackgroundUrl(o.value)) {
-      PaintingBinding.instance.imageCache.evict(
-        SizedImage.network(
-          o.value,
-          headers: headers,
-          width: width,
-          height: height,
-          fetchCount: fetch - 1,
-        ),
-        includeLive: false,
-      );
+    final picture = Stack(
+      fit: StackFit.expand,
+      children: [
+        fallback,
+        _BackdropImage(source: source),
+      ],
+    );
+    // Under GlassSource its boundary is already right above this and an
+    // inner one would keep async image loads from repainting GlassSource.
+    return GlassScene.maybeOf(context) != null
+        ? picture
+        : RepaintBoundary(child: picture);
+  }
+}
+
+/// Draws a background [source] and crossfades from the previous image once a
+/// refreshed one decodes. Offstage behind a screensaver it swaps immediately
+/// without animating so the new picture is already settled when woken.
+class _BackdropImage extends StatefulWidget {
+  const _BackdropImage({required this.source});
+
+  final ImageProvider source;
+
+  static const fadeDuration = Duration(milliseconds: 450);
+
+  @override
+  State<_BackdropImage> createState() => _BackdropImageState();
+}
+
+class _BackdropImageState extends State<_BackdropImage>
+    with SingleTickerProviderStateMixin {
+  ImageProvider? _previous;
+  late ImageProvider _current = widget.source;
+  bool _currentLoaded = false;
+  bool _tickersEnabled = true;
+  late final AnimationController _fade;
+  late final Animation<double> _opacity;
+
+  @override
+  void initState() {
+    super.initState();
+    _fade = AnimationController(
+      vsync: this,
+      duration: _BackdropImage.fadeDuration,
+      value: 1,
+    )..addStatusListener(_onFadeStatus);
+    _opacity = CurvedAnimation(parent: _fade, curve: Curves.easeInOut);
+  }
+
+  static void _evictLater(ImageProvider? provider) {
+    if (provider is! SizedImage || provider.file) return;
+    SchedulerBinding.instance.addPostFrameCallback((_) {
+      PaintingBinding.instance.imageCache.evict(provider, includeLive: false);
+    });
+  }
+
+  void _onFadeStatus(AnimationStatus status) {
+    if (status == AnimationStatus.completed) _dropPrevious();
+  }
+
+  void _dropPrevious() {
+    final old = _previous;
+    if (old == null) return;
+    _previous = null;
+    if (mounted) setState(() {});
+    _evictLater(old);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _tickersEnabled = TickerMode.valuesOf(context).enabled;
+    if (_previous != null && _currentLoaded && !_tickersEnabled) {
+      _fade.stop();
+      _fade.value = 1;
+      final old = _previous;
+      _previous = null;
+      _evictLater(old);
     }
-    return RepaintBoundary(
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          fallback,
-          allowAnimatedImage(
-            context,
-            Image(
-              image: source,
-              fit: BoxFit.cover,
-              gaplessPlayback: true,
-              errorBuilder: (_, _, _) => const SizedBox.shrink(),
-            ),
-          ),
-        ],
+  }
+
+  @override
+  void didUpdateWidget(_BackdropImage old) {
+    super.didUpdateWidget(old);
+    if (widget.source == old.source) return;
+    if (_currentLoaded) {
+      _evictLater(_previous);
+      _previous = _current;
+    } else {
+      _evictLater(_current);
+    }
+    _current = widget.source;
+    _currentLoaded = false;
+    _fade.stop();
+    _fade.value = _previous == null ? 1 : 0;
+  }
+
+  @override
+  void dispose() {
+    _fade.dispose();
+    _evictLater(_previous);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final prev = _previous;
+    final top = allowAnimatedImage(
+      context,
+      Image(
+        key: ValueKey(_current),
+        image: _current,
+        fit: BoxFit.cover,
+        frameBuilder: (context, child, frame, sync) {
+          if (frame == null) return const SizedBox.shrink();
+          if (!_currentLoaded) {
+            _currentLoaded = true;
+            if (_previous != null) {
+              final animate = !sync && _tickersEnabled;
+              SchedulerBinding.instance.addPostFrameCallback((_) {
+                if (!mounted || _previous == null || !_currentLoaded) return;
+                if (animate && _tickersEnabled) {
+                  _fade.forward(from: 0);
+                } else {
+                  _fade.value = 1;
+                  _dropPrevious();
+                }
+              });
+              if (!animate) return child;
+            }
+          }
+          return _previous == null
+              ? child
+              : FadeTransition(opacity: _opacity, child: child);
+        },
+        errorBuilder: (_, _, _) => const SizedBox.shrink(),
       ),
+    );
+    if (prev == null) return top;
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        allowAnimatedImage(
+          context,
+          Image(
+            key: ValueKey(prev),
+            image: prev,
+            fit: BoxFit.cover,
+            errorBuilder: (_, _, _) => const SizedBox.shrink(),
+          ),
+        ),
+        top,
+      ],
     );
   }
 }

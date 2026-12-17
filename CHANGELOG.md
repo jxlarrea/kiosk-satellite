@@ -2,6 +2,11 @@
 
 All notable changes to Kiosk Satellite are documented here. Full release notes for each version are available on the [releases page](https://github.com/jxlarrea/kiosk-satellite/releases).
 
+## Unreleased
+
+### Fixed
+- **Image URL background not refreshing on native start dashboards (#1987).** **Refresh image** under **Settings > Native Dashboards > User Interface** only counted a dashboard as visible when one was opened over the kiosk, so a native dashboard set as the start URL in Classic mode, a dashboard under the Dim screensaver or the Native Dashboard screensaver never fetched a new background image on its interval. Refreshes now run whenever a start dashboard, an opened dashboard or the Native Dashboard screensaver is visible on screen, crossfading to the new image over 450 ms once decoded and updating frosted Glass cards when it loads. While a covering screensaver hides the dashboard, at most one image is preloaded behind it so the fresh picture is already on screen when woken without flickering or polling in the dark. A full refresh interval starts from wake.
+
 ## v2026.12.25 - 2026-12-17
 
 ### Added

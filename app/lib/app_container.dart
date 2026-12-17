@@ -737,8 +737,19 @@ class AppContainer {
     );
   }
 
-  /// Fetches an Image URL background again every Refresh image minutes,
-  /// while a native dashboard is on screen with no screensaver over it.
+  /// Whether a native dashboard is visible on screen: the Native Dashboard
+  /// screensaver when Now Playing does not fill the screen or an opened or
+  /// start dashboard with no covering screensaver over it.
+  bool _dashboardBackgroundSeen() =>
+      (nativeDashboards.screensaver.value != null &&
+          !screensaver.nowPlayingCovers.value) ||
+      ((nativeDashboards.current.value != null ||
+              nativeDashboards.home.value != null) &&
+          !screensaverHidesDashboard(screensaver.activeView.value));
+
+  /// Fetches an Image URL background again every Refresh image minutes while
+  /// a native dashboard is visible on screen and once behind a covering
+  /// screensaver so the next picture is ready on wake.
   /// Nothing with 0, another kind of background or no address.
   void _armDashboardBackgroundRefresh() {
     final minutes = settings.get(nativeDashboardsBackgroundRefresh).round();
@@ -747,9 +758,34 @@ class AppContainer {
         settings.get(nativeDashboardsBackgroundUrl).trim().isNotEmpty;
     nativeDashboards.refreshBackgroundEvery(
       on ? minutes : 0,
-      seen: () =>
-          nativeDashboards.current.value != null && !screensaver.isActive,
+      seen: _dashboardBackgroundSeen,
     );
+  }
+
+  /// Keeps [nativeDashboards]'s background and its refresh timer in step with
+  /// Settings and with what covers the dashboard.
+  @visibleForTesting
+  void watchDashboardBackground() {
+    _followDashboardBackground();
+    _armDashboardBackgroundRefresh();
+    // Once a covering screensaver or Now Playing clears, restart the refresh
+    // interval from wake if a picture was preloaded behind it.
+    screensaver.activeView.addListener(nativeDashboards.backgroundShown);
+    screensaver.nowPlayingCovers.addListener(nativeDashboards.backgroundShown);
+    bus.on<ScreensaverStateChanged>().listen((e) {
+      if (!e.active) nativeDashboards.backgroundShown();
+    });
+    bus.on<SettingChanged>().listen((e) {
+      if (!e.key.startsWith('dashboards.background')) return;
+      _followDashboardBackground();
+      // Writing the address fetches it again, the same address included,
+      // as the clock screensaver's URL background: how Home Assistant
+      // asks for a new picture.
+      if (e.key == nativeDashboardsBackgroundUrl.key) {
+        nativeDashboards.backgroundFetch.value++;
+      }
+      _armDashboardBackgroundRefresh();
+    });
   }
 
   void _followDashboardBackground() {
@@ -1057,12 +1093,7 @@ class AppContainer {
         followCarousel();
       }
     });
-    _followDashboardBackground();
-    _armDashboardBackgroundRefresh();
-    // A refresh missed under the screensaver happens once it ends.
-    bus.on<ScreensaverStateChanged>().listen((e) {
-      if (!e.active) nativeDashboards.backgroundShown();
-    });
+    watchDashboardBackground();
     _followDashboardConditions();
     _holdScreensaverWhileEditing();
     commands.register(
@@ -1232,16 +1263,6 @@ class AppContainer {
         // memory: a dashboard with a skin of its own keeps wearing it.
         skinsWorn.sweep();
       }
-      if (e.key.startsWith('dashboards.background')) {
-        _followDashboardBackground();
-        // Writing the address fetches it again, the same address included,
-        // as the clock screensaver's URL background: how Home Assistant
-        // asks for a new picture.
-        if (e.key == nativeDashboardsBackgroundUrl.key) {
-          nativeDashboards.backgroundFetch.value++;
-        }
-        _armDashboardBackgroundRefresh();
-      }
       // Home Assistant's words on the native dashboards follow the app's
       // language.
       if (e.key == uiLanguage.key) {
@@ -1274,6 +1295,10 @@ class AppContainer {
   }
 
   Future<void> dispose() async {
+    screensaver.activeView.removeListener(nativeDashboards.backgroundShown);
+    screensaver.nowPlayingCovers.removeListener(
+      nativeDashboards.backgroundShown,
+    );
     for (final manager in _ordered.reversed) {
       await manager.dispose();
     }

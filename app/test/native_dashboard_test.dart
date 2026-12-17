@@ -5213,16 +5213,21 @@ void main() {
       var seen = false;
       manager.refreshBackgroundEvery(5, seen: () => seen);
       addTearDown(() => manager.refreshBackgroundEvery(0, seen: () => false));
-      // Nobody sees the background: nothing is downloaded.
+      // Hidden: one step runs so an offstage dashboard preloads the picture
+      // behind a screensaver, then further ticks wait until someone sees it.
       await tester.pump(const Duration(minutes: 5));
-      expect(manager.backgroundFetch.value, 0);
-      // The refresh missed runs once a dashboard opens, and only once.
+      expect(manager.backgroundFetch.value, 1);
+      await tester.pump(const Duration(minutes: 15));
+      expect(manager.backgroundFetch.value, 1);
+      // Opening shows the preloaded picture with no wake-time refetch and
+      // starts a full interval from wake.
+      await tester.pump(const Duration(minutes: 4));
       seen = true;
       expect(manager.open('office'), isTrue);
       expect(manager.backgroundFetch.value, 1);
-      manager.backgroundShown();
+      await tester.pump(const Duration(minutes: 2));
       expect(manager.backgroundFetch.value, 1);
-      await tester.pump(const Duration(minutes: 5));
+      await tester.pump(const Duration(minutes: 3));
       expect(manager.backgroundFetch.value, 2);
       // 0 stops it.
       manager.refreshBackgroundEvery(0, seen: () => true);
@@ -5230,6 +5235,38 @@ void main() {
       manager.backgroundShown();
       expect(manager.backgroundFetch.value, 2);
       manager.close();
+
+      // A start dashboard and the Native Dashboard screensaver also unlock
+      // the next preload once shown, with current still null.
+      manager.refreshBackgroundEvery(
+        5,
+        seen: () =>
+            manager.current.value != null ||
+            manager.home.value != null ||
+            manager.screensaver.value != null,
+      );
+      await tester.pump(const Duration(minutes: 5));
+      expect(manager.backgroundFetch.value, 3);
+      await tester.pump(const Duration(minutes: 5));
+      expect(manager.backgroundFetch.value, 3);
+      manager.setHomeLink('ks://dashboard/office');
+      expect(manager.current.value, isNull);
+      expect(manager.home.value?.path, 'office');
+      expect(manager.backgroundFetch.value, 3);
+      await tester.pump(const Duration(minutes: 5));
+      expect(manager.backgroundFetch.value, 4);
+      manager.setHomeLink('');
+      expect(manager.home.value, isNull);
+      await tester.pump(const Duration(minutes: 5));
+      expect(manager.backgroundFetch.value, 5);
+      await tester.pump(const Duration(minutes: 5));
+      expect(manager.backgroundFetch.value, 5);
+      manager.screensaver.value = manager.byPath('office');
+      expect(manager.backgroundFetch.value, 5);
+      await tester.pump(const Duration(minutes: 5));
+      expect(manager.backgroundFetch.value, 6);
+      manager.screensaver.value = null;
+      manager.refreshBackgroundEvery(0, seen: () => false);
 
       // Each fetch asks for the address again, under a new cache key.
       await tester.pumpWidget(

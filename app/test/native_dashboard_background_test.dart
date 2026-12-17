@@ -1,10 +1,18 @@
+import 'dart:async';
+import 'dart:typed_data';
+import 'dart:ui' as ui;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kiosk_satellite/app_container.dart';
 import 'package:kiosk_satellite/managers/native_dashboards/dashboard_editing.dart';
 import 'package:kiosk_satellite/managers/native_dashboards/dashboard_model.dart';
+import 'package:kiosk_satellite/managers/settings/definitions.dart' as defs;
 import 'package:kiosk_satellite/ui/native_dashboard/dashboard_theme.dart';
+import 'package:kiosk_satellite/ui/native_dashboard/glass_material.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/settings_schema.dart';
 import 'package:kiosk_satellite/ui/resized_image.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 /// A dashboard and each of its views can have a background of their own
 /// (issue #1851): the view's, else the dashboard's, else the one under
@@ -290,6 +298,294 @@ void main() {
       'home',
     );
     expect(fill(), const Color(0xFF112233));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Image URL background refreshes on a start dashboard and '
+      'respects screensaver coverage (issue #1987)', (tester) async {
+    SharedPreferences.setMockInitialValues({
+      'ks.dashboards.background': 'image_url',
+      'ks.dashboards.background_url': 'https://picsum.photos/1024/768',
+      'ks.dashboards.background_refresh': 5,
+    });
+    final c = AppContainer();
+    await c.settings.init();
+    c.watchDashboardBackground();
+    addTearDown(() async {
+      c.screensaver.activeView.removeListener(
+        c.nativeDashboards.backgroundShown,
+      );
+      c.screensaver.nowPlayingCovers.removeListener(
+        c.nativeDashboards.backgroundShown,
+      );
+      await c.nativeDashboards.dispose();
+      await c.bus.dispose();
+    });
+
+    // NativeDashboardManager.init wires home, current and screensaver to
+    // backgroundShown. Wire them here since init is skipped without disk.
+    for (final n in [
+      c.nativeDashboards.home,
+      c.nativeDashboards.current,
+      c.nativeDashboards.screensaver,
+    ]) {
+      n.addListener(c.nativeDashboards.backgroundShown);
+    }
+    final hall = NativeDashboard.fromJson(doc());
+    c.nativeDashboards.dashboards.value = {'d': hall};
+
+    // Start dashboard loaded in home with current left null: refreshes run.
+    c.nativeDashboards.setHomeLink('ks://dashboard/d');
+    expect(c.nativeDashboards.current.value, isNull);
+    expect(c.nativeDashboards.home.value, same(hall));
+    expect(c.nativeDashboards.backgroundFetch.value, 0);
+
+    await tester.pump(const Duration(minutes: 5));
+    expect(c.nativeDashboards.backgroundFetch.value, 1);
+
+    // Dim leaves the start dashboard visible on screen, so refreshes keep
+    // running.
+    c.screensaver.activeView.value = 'dim';
+    await tester.pump(const Duration(minutes: 5));
+    expect(c.nativeDashboards.backgroundFetch.value, 2);
+
+    // A covering screensaver preloads once behind it, then pauses further
+    // fetches and gives a full interval once woken with no wake refetch.
+    c.screensaver.activeView.value = 'clock';
+    await tester.pump(const Duration(minutes: 5));
+    expect(c.nativeDashboards.backgroundFetch.value, 3);
+    await tester.pump(const Duration(minutes: 19));
+    expect(c.nativeDashboards.backgroundFetch.value, 3);
+    c.screensaver.activeView.value = null;
+    expect(c.nativeDashboards.backgroundFetch.value, 3);
+    await tester.pump(const Duration(minutes: 4));
+    expect(c.nativeDashboards.backgroundFetch.value, 3);
+    await tester.pump(const Duration(minutes: 1));
+    expect(c.nativeDashboards.backgroundFetch.value, 4);
+
+    // With no start or opened dashboard, the Native Dashboard screensaver
+    // refreshes while visible and preloads at most once under Now Playing.
+    c.nativeDashboards.setHomeLink('http://ha.local:8123/lovelace/0');
+    expect(c.nativeDashboards.home.value, isNull);
+    c.screensaver.activeView.value = 'native_dashboard';
+    c.nativeDashboards.screensaver.value = hall;
+    await tester.pump(const Duration(minutes: 5));
+    expect(c.nativeDashboards.backgroundFetch.value, 5);
+
+    c.screensaver.nowPlayingCovers.value = true;
+    await tester.pump(const Duration(minutes: 5));
+    expect(c.nativeDashboards.backgroundFetch.value, 6);
+    await tester.pump(const Duration(minutes: 15));
+    expect(c.nativeDashboards.backgroundFetch.value, 6);
+    c.screensaver.nowPlayingCovers.value = false;
+    expect(c.nativeDashboards.backgroundFetch.value, 6);
+    await tester.pump(const Duration(minutes: 5));
+    expect(c.nativeDashboards.backgroundFetch.value, 7);
+
+    // Changing the setting to 0 disarms the timer.
+    await c.settings.set(defs.nativeDashboardsBackgroundRefresh, 0);
+    await tester.pump();
+    await tester.pump(const Duration(minutes: 10));
+    expect(c.nativeDashboards.backgroundFetch.value, 7);
+  });
+
+  testWidgets('DashboardBackdrop crossfades live refreshes and swaps without '
+      'animating while offstage behind a screensaver', (tester) async {
+    Future<Uint8List> solidPng(Color color) async {
+      final recorder = ui.PictureRecorder();
+      Canvas(
+        recorder,
+      ).drawRect(const Rect.fromLTWH(0, 0, 4, 4), Paint()..color = color);
+      final picture = recorder.endRecording();
+      final image = await picture.toImage(4, 4);
+      picture.dispose();
+      final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
+      image.dispose();
+      return bytes!.buffer.asUint8List();
+    }
+
+    final red = (await tester.runAsync(
+      () => solidPng(const Color(0xFFFF0000)),
+    ))!;
+    final blue = (await tester.runAsync(
+      () => solidPng(const Color(0xFF0000FF)),
+    ))!;
+    final green = (await tester.runAsync(
+      () => solidPng(const Color(0xFF00FF00)),
+    ))!;
+
+    var body = red;
+    final prevFetch = SizedImage.fetch;
+    SizedImage.fetch = (_, _) async => body;
+    addTearDown(() => SizedImage.fetch = prevFetch);
+
+    final fetch = ValueNotifier<int>(0);
+    final off = ValueNotifier<bool>(false);
+    addTearDown(fetch.dispose);
+    addTearDown(off.dispose);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: ListenableBuilder(
+          listenable: Listenable.merge([fetch, off]),
+          builder: (context, _) => Offstage(
+            offstage: off.value,
+            child: TickerMode(
+              enabled: !off.value,
+              child: DashboardBackdrop(
+                theme: DashboardTheme.of(context),
+                own: const (
+                  kind: 'image',
+                  value: 'https://picsum.photos/1024/768',
+                ),
+                fetch: fetch.value,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    for (var i = 0; i < 4; i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 20)),
+      );
+      await tester.pump();
+    }
+    expect(find.byType(Image, skipOffstage: false), findsOneWidget);
+
+    // Live refresh: keeps the previous Image underneath while fading the new
+    // one in, then drops the previous Image once the fade completes.
+    body = blue;
+    fetch.value = 1;
+    await tester.pump();
+    for (var i = 0; i < 4; i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 20)),
+      );
+      await tester.pump();
+    }
+    final backdropFade = find.descendant(
+      of: find.byType(DashboardBackdrop, skipOffstage: false),
+      matching: find.byType(FadeTransition, skipOffstage: false),
+      skipOffstage: false,
+    );
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(find.byType(Image), findsNWidgets(2));
+    final fade = tester.widget<FadeTransition>(backdropFade);
+    expect(fade.opacity.value, greaterThan(0));
+    expect(fade.opacity.value, lessThan(1));
+
+    await tester.pump(const Duration(milliseconds: 350));
+    expect(find.byType(Image), findsOneWidget);
+    expect(backdropFade, findsNothing);
+
+    // Offstage behind a screensaver: swaps immediately with no fade so the
+    // new picture is already settled on frame 1 when woken.
+    off.value = true;
+    await tester.pump();
+    body = green;
+    fetch.value = 2;
+    await tester.pump();
+    for (var i = 0; i < 4; i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 20)),
+      );
+      await tester.pump();
+    }
+    expect(find.byType(Image, skipOffstage: false), findsOneWidget);
+    expect(backdropFade, findsNothing);
+
+    off.value = false;
+    await tester.pump();
+    expect(find.byType(Image), findsOneWidget);
+    expect(
+      (tester.widget<Image>(find.byType(Image)).image as SizedImage).fetchCount,
+      2,
+    );
+  });
+
+  testWidgets('DashboardBackdrop avoids a nested RepaintBoundary inside '
+      'GlassScene so async image loads repaint GlassSource', (tester) async {
+    Future<Uint8List> solidPng(Color color) async {
+      final recorder = ui.PictureRecorder();
+      Canvas(
+        recorder,
+      ).drawRect(const Rect.fromLTWH(0, 0, 4, 4), Paint()..color = color);
+      final picture = recorder.endRecording();
+      final image = await picture.toImage(4, 4);
+      picture.dispose();
+      final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
+      image.dispose();
+      return bytes!.buffer.asUint8List();
+    }
+
+    var reply = Completer<Uint8List>();
+    final prevFetch = SizedImage.fetch;
+    SizedImage.fetch = (_, _) => reply.future;
+    addTearDown(() => SizedImage.fetch = prevFetch);
+
+    GlassPlate? plate;
+    Widget buildBackdrop({required bool glass, int count = 0}) => MaterialApp(
+      home: GlassScene(
+        enabled: glass,
+        child: Builder(
+          builder: (context) {
+            plate = GlassScene.maybeOf(context);
+            return GlassSource(
+              child: DashboardBackdrop(
+                theme: DashboardTheme.of(
+                  context,
+                  id: glass ? 'glass' : 'default',
+                ),
+                own: const (
+                  kind: 'image',
+                  value: 'https://picsum.photos/1024/768',
+                ),
+                fetch: count,
+              ),
+            );
+          },
+        ),
+      ),
+    );
+
+    await tester.pumpWidget(buildBackdrop(glass: false));
+    await tester.pump();
+    expect(
+      find.ancestor(
+        of: find.byType(Image),
+        matching: find.byType(RepaintBoundary),
+      ),
+      findsAtLeastNWidgets(1),
+    );
+
+    reply = Completer<Uint8List>();
+    await tester.pumpWidget(buildBackdrop(glass: true));
+    await tester.pump();
+    // Only MaterialApp's root boundary lies above Image, none inside
+    // DashboardBackdrop between GlassSource and Image.
+    expect(
+      find.descendant(
+        of: find.byType(GlassSource),
+        matching: find.ancestor(
+          of: find.byType(Image),
+          matching: find.byType(RepaintBoundary),
+        ),
+      ),
+      findsNothing,
+    );
+
+    var notifications = 0;
+    plate!.addListener(() => notifications++);
+    final red = await tester.runAsync(() => solidPng(const Color(0xFFFF0000)));
+    reply.complete(red!);
+    for (var i = 0; i < 6; i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 50)),
+      );
+      await tester.pump();
+    }
+    expect(notifications, greaterThan(0));
     expect(tester.takeException(), isNull);
   });
 }
