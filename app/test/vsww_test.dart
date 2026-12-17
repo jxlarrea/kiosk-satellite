@@ -1,12 +1,15 @@
+import 'dart:convert';
+import 'dart:io';
 import 'dart:math' as math;
 import 'dart:typed_data';
 
-import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_test/flutter_test.dart' hide StreamMatcher;
 import 'package:kiosk_satellite/managers/wake_word/near_miss.dart';
 import 'package:kiosk_satellite/managers/wake_word/vsww/ctc_decoder.dart';
 import 'package:kiosk_satellite/managers/wake_word/vsww/detection_gate.dart';
 import 'package:kiosk_satellite/managers/wake_word/vsww/log_mel.dart';
 import 'package:kiosk_satellite/managers/wake_word/vsww/manifest.dart';
+import 'package:kiosk_satellite/managers/wake_word/vsww/stream_matcher.dart';
 
 // Feature config matching the ok_nabu manifest.
 final _feature = VswwFeatureConfig(
@@ -399,15 +402,239 @@ void main() {
       expect(g(gate, true, 0), isTrue); // 3 → fire
     });
 
-    test('high-confidence bypass fires before required_hits reached', () {
-      final gate = DetectionGate(rt(requiredHits: 5, bypass: 6.8));
-      // one very confident match bypasses the 5-hit requirement
-      expect(
+      test('high-confidence bypass fires before required_hits reached', () {
+        final gate = DetectionGate(rt(requiredHits: 5, bypass: 6.8));
+        // one very confident match bypasses the 5-hit requirement
+        expect(
+            gate.update(
+                matched: true, matchedConfidence: 7.0, targetIndex: 0, nowMs: 0),
+            isTrue);
+      });
+
+      test('groups streaks across variants in the same target group', () {
+        final gate = DetectionGate(rt(requiredHits: 2));
+        expect(
           gate.update(
-              matched: true, matchedConfidence: 7.0, targetIndex: 0, nowMs: 0),
-          isTrue);
+            matched: true,
+            matchedConfidence: 5.0,
+            targetIndex: 0,
+            targetGroupIndex: 0,
+            nowMs: 0,
+          ),
+          isFalse,
+        );
+        expect(
+          gate.update(
+            matched: true,
+            matchedConfidence: 5.0,
+            targetIndex: 1,
+            targetGroupIndex: 0,
+            nowMs: 80,
+          ),
+          isTrue,
+        );
+      });
+
+      test('enforces target_required_hits and raises bypass min hits when stricter than global', () {
+        final cfg = VswwRuntimeConfig(
+          requiredHits: 1,
+          cooldownMs: 2000,
+          highConfidenceBypass: 6.8,
+          highConfidenceBypassMinHits: 1,
+          streamMatch: true,
+          streamBufferMs: 2500,
+          streamLagFrames: 20,
+          targetRequiredHits: [2, 1],
+        );
+        final gate = DetectionGate(cfg);
+        // Target 0 requires 2 hits even above bypass because 2 > requiredHits(1).
+        expect(
+          gate.update(
+            matched: true,
+            matchedConfidence: 9.0,
+            targetIndex: 0,
+            nowMs: 0,
+          ),
+          isFalse,
+        );
+        expect(
+          gate.update(
+            matched: true,
+            matchedConfidence: 9.0,
+            targetIndex: 0,
+            nowMs: 80,
+          ),
+          isTrue,
+        );
+      });
     });
-  });
+
+    group('Manifest parity, anchors, margin/prefix gates and StreamMatcher', () {
+      test('parses anchors and groups across all shipped vswakeword manifests', () {
+        final dir = Directory('assets/wake_words/vswakeword');
+        final files = dir
+            .listSync()
+            .whereType<File>()
+            .where((f) => f.path.endsWith('.json'))
+            .toList();
+        expect(files, isNotEmpty);
+        for (final f in files) {
+          final m = VswwManifest.fromJson(
+            jsonDecode(f.readAsStringSync()) as Map<String, dynamic>,
+          );
+          expect(m.ctc.wakeWordTargets, isNotEmpty);
+          expect(m.ctc.targetAnchors.length, m.ctc.wakeWordTargets.length);
+          expect(m.ctc.targetGroupIds.length, m.ctc.wakeWordTargets.length);
+        }
+      });
+
+      test('targetAnchors reject substitution on an anchored phoneme while keeping non-anchor edits', () {
+        final anchored = VswwCtcConfig(
+          vocabSize: 52,
+          blankId: 1,
+          padId: 0,
+          wordSepId: 2,
+          wakeWordTargets: [
+            [27, 9, 15, 2, 49, 5, 3, 36, 41, 15, 38],
+          ],
+          maxEditDistance: 1,
+          trailTolerance: 0,
+          minMatchedConfidence: 3.2,
+          targetMaxEditDistance: [1],
+          targetMinMatchedConfidence: [3.2],
+          inventory: [],
+          targetPhonemes: [],
+          targetAnchors: [
+            [4, 8], // dZ (index 4 = id 49) and v (index 8 = id 41)
+          ],
+        );
+        final dec = CtcDecoder(anchored);
+
+        // Non-anchor vowel edit (index 1: 9 -> 10) still matches at ed=1.
+        final okEdit = [27, 10, 15, 2, 49, 5, 3, 36, 41, 15, 38];
+        expect(
+          dec.match(dec.decode(_logitsFor(okEdit, 64, 52, logit: 8.0), 64, 52)).matched,
+          isTrue,
+        );
+
+        // Substitution on anchor v (index 8: 41 -> 23, e.g. "hey jarbis") is rejected.
+        final badAnchor = [27, 9, 15, 2, 49, 5, 3, 36, 23, 15, 38];
+        expect(
+          dec.match(dec.decode(_logitsFor(badAnchor, 64, 52, logit: 8.0), 64, 52)).matched,
+          isFalse,
+        );
+      });
+
+      test('minMarginMean rejects flat competitor ties and accepts crisp peaks', () {
+        final cfg = VswwCtcConfig(
+          vocabSize: 52,
+          blankId: 1,
+          padId: 0,
+          wordSepId: 2,
+          wakeWordTargets: [
+            [6, 30, 10, 29, 38, 12],
+          ],
+          maxEditDistance: 0,
+          trailTolerance: 0,
+          minMatchedConfidence: 5.0,
+          targetMaxEditDistance: [0],
+          targetMinMatchedConfidence: [5.0],
+          inventory: [],
+          targetPhonemes: [],
+          minMarginMean: 2.2,
+        );
+        final dec = CtcDecoder(cfg);
+        final target = cfg.wakeWordTargets.first;
+
+        // Build logits where top1 is 9.0 and runner-up competitor is 8.0 (margin = 1.0 < 2.2).
+        final tieBuf = _logitsFor(target, 64, 52, logit: 9.0);
+        for (var k = 0; k < target.length; k++) {
+          final frame = k * 2;
+          final runnerUp = target[k] == 4 ? 5 : 4;
+          tieBuf[frame * 52 + runnerUp] = 8.0;
+        }
+        expect(dec.match(dec.decode(tieBuf, 64, 52)).matched, isFalse);
+
+        // Crisp peak (top1 = 9.0, runner-up = -10.0 -> margin = 19.0 >= 2.2) matches.
+        final crispBuf = _logitsFor(target, 64, 52, logit: 9.0);
+        expect(dec.match(dec.decode(crispBuf, 64, 52)).matched, isTrue);
+      });
+
+      test('minPrefixConfidence blocks weak hallucinated prefix carried by loud suffix', () {
+        final cfg = VswwCtcConfig(
+          vocabSize: 52,
+          blankId: 1,
+          padId: 0,
+          wordSepId: 2,
+          wakeWordTargets: [
+            [27, 9, 15, 2, 49, 5, 3, 36, 41, 15, 38],
+          ],
+          maxEditDistance: 0,
+          trailTolerance: 0,
+          minMatchedConfidence: 9.5,
+          targetMaxEditDistance: [0],
+          targetMinMatchedConfidence: [9.5],
+          inventory: [],
+          targetPhonemes: [],
+          minPrefixConfidence: 7.2,
+        );
+        final dec = CtcDecoder(cfg);
+        final target = cfg.wakeWordTargets.first;
+        // Weak prefix [5.8, 6.2] + strong suffix [16.0...] -> whole mean ~14.2 >= 9.5, prefix mean 6.0 < 7.2.
+        final weakPrefixConf = [5.8, 6.2, ...List.filled(target.length - 2, 16.0)];
+        expect(dec.match(CtcDecode(target, weakPrefixConf)).matched, isFalse);
+
+        final strongPrefixConf = [8.0, 8.4, ...List.filled(target.length - 2, 12.0)];
+        expect(dec.match(CtcDecode(target, strongPrefixConf)).matched, isTrue);
+      });
+
+      test('StreamMatcher does not synthesize extra hits across trailing blank chunks', () {
+        final manifest = VswwManifest(
+          name: 'test_word',
+          format: 'vs-wake-word-ctc-v1',
+          recommendedThreshold: 0.5,
+          inputShape: [1, 128, 40],
+          outputShape: [1, 64, 52],
+          feature: _feature,
+          ctc: _ctc,
+          runtime: const VswwRuntimeConfig(
+            requiredHits: 2,
+            cooldownMs: 2000,
+            highConfidenceBypass: null,
+            highConfidenceBypassMinHits: 1,
+            streamMatch: true,
+            streamBufferMs: 2500,
+            streamLagFrames: 20,
+          ),
+          windowMs: 1300,
+        );
+        final dec = CtcDecoder(manifest.ctc, runtime: manifest.runtime);
+        final stream = StreamMatcher(manifest, dec);
+        final gate = DetectionGate(manifest.runtime);
+
+        // Chunk 0 carries the wake word in frames 0..22 (inside edge = 44).
+        final d0 = dec.decode(_logitsFor(_ctc.wakeWordTargets[0], 64, 52, logit: 6.0), 64, 52);
+        stream.update(d0, 1280);
+        final m0 = stream.analyze();
+        expect(m0.matched, isTrue);
+        expect(
+          gate.update(
+            matched: m0.matched,
+            matchedConfidence: m0.matchedConfidence,
+            targetIndex: m0.targetIndex,
+            targetGroupIndex: m0.targetGroupIndex,
+            nowMs: 0,
+          ),
+          isFalse,
+        );
+
+        // Chunk 1 carries only blanks: StreamMatcher must return miss, NOT re-fire!
+        final dBlank = dec.decode(_logitsFor(const [], 64, 52, logit: 6.0), 64, 52);
+        stream.update(dBlank, 1280);
+        final m1 = stream.analyze();
+        expect(m1.matched, isFalse);
+      });
+    });
 }
 
 bool g(DetectionGate gate, bool matched, int target) => gate.update(

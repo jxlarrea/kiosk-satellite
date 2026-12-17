@@ -207,9 +207,13 @@ class _IsolateWorker {
           _ => throw ArgumentError('Invalid ONNX buffer: ${rawOnnx.runtimeType}'),
         };
         final session = loader.load(onnxBytes);
-        // The card's Sensitivity setting, already resolved to a multiplier.
+        // Sensitivity setting resolved to a multiplier.
         final scale = (md['confidenceScale'] as num?)?.toDouble() ?? 1.0;
-        final decoder = CtcDecoder(manifest.ctc, confidenceScale: scale);
+        final decoder = CtcDecoder(
+          manifest.ctc,
+          confidenceScale: scale,
+          runtime: manifest.runtime,
+        );
         final isStop = md['stop'] == true;
         _kws.add(
           _Kw(
@@ -427,6 +431,7 @@ class _IsolateWorker {
         matched: matched,
         matchedConfidence: combined.matchedConfidence,
         targetIndex: combined.targetIndex,
+        targetGroupIndex: combined.targetGroupIndex,
         nowMs: nowMs,
       );
       // What to report: the match on a hit, otherwise the window's closest
@@ -497,6 +502,7 @@ class _IsolateWorker {
       // meter's telemetry must never eat a real wake word.
       if (fired && _tester) continue;
       if (fired) {
+        k.stream.consumeMatch();
         if (k.isStop) {
           _log(
             'info',

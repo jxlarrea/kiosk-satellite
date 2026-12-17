@@ -34,17 +34,17 @@ class StreamMatcher {
 
   final List<int> _ids = [];
   final List<double> _logits = [];
+  final List<double> _margins = [];
   int _sampleAcc = 0;
   bool _bootstrapped = false;
   bool _dirtySinceAnalyze = false;
   int _matchStreak = 0;
-  MatchResult _lastVerdict = MatchResult.miss;
   int _lastMatchSamplesBack = 0;
 
-  /// How many samples before the *current inference window's end* the last
+  /// How many samples before the current inference window's end the last
   /// matched wake word finished. The stitched buffer is sampled `lag` frames
   /// behind the window edge, so even its newest frame is already that far in
-  /// the past; anything earlier adds on top.
+  /// the past. Anything earlier adds on top.
   int get lastMatchSamplesBack => _lastMatchSamplesBack;
 
   static int _clamp(int v, int hi) => v < 0 ? 0 : (v > hi ? hi : v);
@@ -52,20 +52,31 @@ class StreamMatcher {
   void reset() {
     _ids.clear();
     _logits.clear();
+    _margins.clear();
     _sampleAcc = 0;
     _bootstrapped = false;
     _dirtySinceAnalyze = false;
     _matchStreak = 0;
-    _lastVerdict = MatchResult.miss;
     _lastMatchSamplesBack = 0;
+  }
+
+  /// Clear matched phoneme history after a confirmed detection so the same
+  /// utterance cannot fire again once cooldown expires.
+  void consumeMatch() {
+    _ids.clear();
+    _logits.clear();
+    _margins.clear();
+    _dirtySinceAnalyze = false;
+    _matchStreak = 0;
   }
 
   /// Feed one inference window's greedy decode plus the number of new audio
   /// samples since the previous update. The decoder already found each frame's
-  /// winning token, so repeating the full vocabulary scan here is pure waste.
+  /// winning token, so repeating the full vocabulary scan here is unnecessary.
   void update(CtcDecode decode, int newSamples) {
     final frameIds = decode.frameIds;
     final frameLogits = decode.frameLogits;
+    final frameMargins = decode.frameMargins;
     if (frameIds == null || frameLogits == null) {
       throw StateError('stream matching requires per-frame decode data');
     }
@@ -77,6 +88,9 @@ class StreamMatcher {
       final id = frameIds[t];
       _ids.add(id);
       _logits.add(frameLogits[t]);
+      _margins.add(
+        (frameMargins != null && t < frameMargins.length) ? frameMargins[t] : 0.0,
+      );
       if (id != blank && id != pad) _dirtySinceAnalyze = true;
     }
 
@@ -101,13 +115,16 @@ class StreamMatcher {
     if (overflow > 0) {
       _ids.removeRange(0, overflow);
       _logits.removeRange(0, overflow);
+      _margins.removeRange(0, overflow);
     }
   }
 
   /// Run the matcher over the current stitched buffer.
   MatchResult analyze() {
-    // Throttle: nothing new and last time was a miss → reuse.
-    if (!_dirtySinceAnalyze && !_lastVerdict.matched) return _lastVerdict;
+    // Only re-evaluate when at least one non-blank phoneme arrived since the
+    // previous check. Otherwise trailing blank chunks would re-match the same
+    // buffered tokens and synthesize multiple consecutive hits from one chunk.
+    if (!_dirtySinceAnalyze) return MatchResult.miss;
     _dirtySinceAnalyze = false;
 
     // Collapse consecutive duplicates, drop blank/pad, average logits.
@@ -115,25 +132,32 @@ class StreamMatcher {
     final pad = manifest.ctc.padId;
     final ids = <int>[];
     final conf = <double>[];
+    final margins = <double>[];
     final endFrames = <int>[];
     var i = 0;
     while (i < _ids.length) {
       final tok = _ids[i];
       var j = i;
       var sum = 0.0;
+      var maxMar = 0.0;
       while (j < _ids.length && _ids[j] == tok) {
         sum += _logits[j];
+        final m = _margins[j];
+        if (m > maxMar) maxMar = m;
         j++;
       }
       if (tok != blank && tok != pad) {
         ids.add(tok);
         conf.add(sum / (j - i));
+        margins.add(maxMar);
         endFrames.add(j - 1);
       }
       i = j;
     }
 
-    final result = _decoder.match(CtcDecode(ids, conf, endFrames));
+    final result = _decoder.match(
+      CtcDecode(ids, conf, endFrames, null, null, margins),
+    );
     if (result.matched) {
       // Translate the buffer-relative end frame into samples behind the
       // current window edge, the one timeline the caller can anchor to.
@@ -144,12 +168,12 @@ class StreamMatcher {
         // one utterance shouldn't re-fire after cooldown
         _ids.clear();
         _logits.clear();
+        _margins.clear();
         _matchStreak = 0;
       }
     } else {
       _matchStreak = 0;
     }
-    _lastVerdict = result;
     return result;
   }
 }

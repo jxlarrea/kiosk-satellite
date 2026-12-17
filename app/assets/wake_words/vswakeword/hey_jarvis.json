@@ -345,6 +345,16 @@
       3.2,
       9.0,
       11.3
+    ],
+    "min_margin_mean": 2.0,
+    "target_min_prefix_confidence": [
+      7.2,
+      7.2,
+      7.2,
+      7.2,
+      3.0,
+      6.5,
+      7.2
     ]
   },
   "runtime": {

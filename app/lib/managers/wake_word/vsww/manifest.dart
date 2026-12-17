@@ -1,7 +1,8 @@
 /// Parsed `vs-wake-word-ctc-v1` manifest (the JSON that ships beside each
-/// vsWakeWord `.onnx`). Mirrors the fields the Voice Satellite runtime reads;
-/// see the port spec in the wake-word docs.
+/// vsWakeWord `.onnx`). Mirrors the fields the vsWakeWord runtime reads.
 library;
+
+import 'dart:math' as math;
 
 class VswwFeatureConfig {
   const VswwFeatureConfig({
@@ -58,6 +59,13 @@ class VswwCtcConfig {
     required this.targetMinMatchedConfidence,
     required this.inventory,
     required this.targetPhonemes,
+    this.targetAnchors = const [],
+    this.targetGroupIds = const [],
+    this.minMarginMean = 0.0,
+    this.targetMinMarginMean = const [],
+    this.minPrefixConfidence = double.negativeInfinity,
+    this.targetMinPrefixConfidence = const [],
+    this.prefixTokens = 2,
   });
 
   final int vocabSize;
@@ -103,37 +111,155 @@ class VswwCtcConfig {
   final List<int> targetMaxEditDistance;
   final List<double> targetMinMatchedConfidence;
 
-  int maxEditFor(int targetIndex) => targetIndex < targetMaxEditDistance.length
+  /// Sorted target indices per wake-word target that must match literally
+  /// in order during fuzzy edit-distance alignment.
+  final List<List<int>> targetAnchors;
+
+  /// Streak-grouping id per target so consecutive windows matching variants
+  /// of the same phrase count toward one hit streak.
+  final List<int> targetGroupIds;
+
+  /// Minimum mean (top1 - top2) competitor margin across matched tokens.
+  final double minMarginMean;
+  final List<double?> targetMinMarginMean;
+
+  /// Minimum mean raw logit across the leading [prefixTokens] matched tokens.
+  final double minPrefixConfidence;
+  final List<double?> targetMinPrefixConfidence;
+  final int prefixTokens;
+
+  int maxEditFor(int targetIndex) =>
+      (targetIndex >= 0 && targetIndex < targetMaxEditDistance.length)
       ? targetMaxEditDistance[targetIndex]
       : maxEditDistance;
 
   double minConfidenceFor(int targetIndex) =>
-      targetIndex < targetMinMatchedConfidence.length
+      (targetIndex >= 0 && targetIndex < targetMinMatchedConfidence.length)
       ? targetMinMatchedConfidence[targetIndex]
       : minMatchedConfidence;
 
+  List<int> anchorsFor(int targetIndex) =>
+      (targetIndex >= 0 && targetIndex < targetAnchors.length)
+      ? targetAnchors[targetIndex]
+      : const [];
+
+  int groupIdFor(int targetIndex) {
+    if (targetIndex >= 0 && targetIndex < targetGroupIds.length) {
+      return targetGroupIds[targetIndex];
+    }
+    if (targetIndex >= 0 && targetIndex < wakeWordTargets.length) {
+      // Group variants that differ only by word-separator placement when
+      // wake_word_target_groups was not explicitly constructed.
+      final target = wakeWordTargets[targetIndex];
+      for (var i = 0; i < targetIndex; i++) {
+        if (_sameStripped(wakeWordTargets[i], target, wordSepId)) return i;
+      }
+    }
+    return targetIndex;
+  }
+
+  double minMarginMeanFor(int targetIndex) {
+    if (targetIndex >= 0 && targetIndex < targetMinMarginMean.length) {
+      final v = targetMinMarginMean[targetIndex];
+      if (v != null) return v;
+    }
+    return minMarginMean;
+  }
+
+  double minPrefixConfidenceFor(int targetIndex) {
+    if (targetIndex >= 0 && targetIndex < targetMinPrefixConfidence.length) {
+      final v = targetMinPrefixConfidence[targetIndex];
+      if (v != null) return v;
+    }
+    return minPrefixConfidence;
+  }
+
+  static bool _sameStripped(List<int> a, List<int> b, int sep) {
+    var ia = 0, ib = 0;
+    while (true) {
+      while (ia < a.length && a[ia] == sep) {
+        ia++;
+      }
+      while (ib < b.length && b[ib] == sep) {
+        ib++;
+      }
+      if (ia >= a.length && ib >= b.length) return true;
+      if (ia >= a.length || ib >= b.length) return false;
+      if (a[ia] != b[ib]) return false;
+      ia++;
+      ib++;
+    }
+  }
+
+  static List<int> _parseTargetGroups(
+    Object? rawGroups,
+    List<List<int>> targets,
+    int wordSepId,
+  ) {
+    final labelToId = <String, int>{};
+    int idFor(String key) => labelToId.putIfAbsent(key, () => labelToId.length);
+    if (rawGroups is List && rawGroups.length >= targets.length) {
+      return [
+        for (var i = 0; i < targets.length; i++)
+          rawGroups[i] == null ? i : idFor('${rawGroups[i]}'),
+      ];
+    }
+    final out = <int>[];
+    for (var i = 0; i < targets.length; i++) {
+      final stripped = targets[i].where((t) => t != wordSepId).join(',');
+      out.add(idFor(stripped.isEmpty ? 'target:$i' : stripped));
+    }
+    return out;
+  }
+
   factory VswwCtcConfig.fromJson(Map<String, dynamic> j) {
-    List<List<int>> targets = ((j['wake_word_targets'] as List?) ?? const [])
+    final targets = ((j['wake_word_targets'] as List?) ?? const [])
         .map((t) => (t as List).map((e) => (e as num).toInt()).toList())
         .toList();
+    final wordSepId = (j['word_sep_id'] as num?)?.toInt() ?? 2;
+    final defaultMaxEd = (j['max_edit_distance'] as num?)?.toInt() ?? 1;
+    final defaultMinConf =
+        (j['min_matched_confidence'] as num?)?.toDouble() ??
+        double.negativeInfinity;
+
+    final rawAnchors = j['wake_word_target_anchors'];
+    final anchors = <List<int>>[];
+    if (rawAnchors is List) {
+      for (var ti = 0; ti < targets.length; ti++) {
+        final tlen = targets[ti].length;
+        final item = ti < rawAnchors.length ? rawAnchors[ti] : null;
+        if (item is List) {
+          final parsed =
+              item
+                  .whereType<num>()
+                  .map((e) => e.toInt())
+                  .where((idx) => idx >= 0 && idx < tlen)
+                  .toSet()
+                  .toList()
+                ..sort();
+          anchors.add(parsed);
+        } else {
+          anchors.add(const []);
+        }
+      }
+    }
+
     return VswwCtcConfig(
       vocabSize: (j['vocab_size'] as num).toInt(),
       blankId: (j['blank_id'] as num?)?.toInt() ?? 1,
       padId: (j['pad_id'] as num?)?.toInt() ?? 0,
-      wordSepId: (j['word_sep_id'] as num?)?.toInt() ?? 2,
+      wordSepId: wordSepId,
       wakeWordTargets: targets,
-      maxEditDistance: (j['max_edit_distance'] as num?)?.toInt() ?? 1,
+      maxEditDistance: defaultMaxEd,
       trailTolerance: (j['wake_word_trail_tolerance'] as num?)?.toInt() ?? -1,
-      minMatchedConfidence:
-          (j['min_matched_confidence'] as num?)?.toDouble() ??
-          double.negativeInfinity,
+      minMatchedConfidence: defaultMinConf,
       targetMaxEditDistance:
           ((j['target_max_edit_distance'] as List?) ?? const [])
-              .map((e) => (e as num).toInt())
+              .map((e) => e == null ? defaultMaxEd : math.max(0, (e as num).toInt()))
               .toList(),
       targetMinMatchedConfidence:
           ((j['target_min_matched_confidence'] as List?) ?? const [])
-              .map((e) => (e as num).toDouble())
+              .map((e) => e == null ? defaultMinConf : (e as num).toDouble())
               .toList(),
       inventory: ((j['inventory'] as List?) ?? const [])
           .map((e) => '$e')
@@ -141,6 +267,25 @@ class VswwCtcConfig {
       targetPhonemes: ((j['wake_word_target_phonemes'] as List?) ?? const [])
           .map((t) => (t as List).map((e) => '$e').toList())
           .toList(),
+      targetAnchors: anchors,
+      targetGroupIds: _parseTargetGroups(
+        j['wake_word_target_groups'],
+        targets,
+        wordSepId,
+      ),
+      minMarginMean: (j['min_margin_mean'] as num?)?.toDouble() ?? 0.0,
+      targetMinMarginMean:
+          ((j['target_min_margin_mean'] as List?) ?? const [])
+              .map((e) => (e as num?)?.toDouble())
+              .toList(),
+      minPrefixConfidence:
+          (j['min_prefix_confidence'] as num?)?.toDouble() ??
+          double.negativeInfinity,
+      targetMinPrefixConfidence:
+          ((j['target_min_prefix_confidence'] as List?) ?? const [])
+              .map((e) => (e as num?)?.toDouble())
+              .toList(),
+      prefixTokens: math.max(1, (j['prefix_tokens'] as num?)?.toInt() ?? 2),
     );
   }
 }
@@ -154,28 +299,55 @@ class VswwRuntimeConfig {
     required this.streamMatch,
     required this.streamBufferMs,
     required this.streamLagFrames,
+    this.targetRequiredHits = const [],
   });
 
   final int requiredHits;
   final int cooldownMs;
 
-  /// Raw-logit threshold; null = disabled.
+  /// Raw-logit threshold, or null when disabled.
   final double? highConfidenceBypass;
   final int highConfidenceBypassMinHits;
   final bool streamMatch;
   final int streamBufferMs;
   final int streamLagFrames;
+  final List<int?> targetRequiredHits;
+
+  int requiredHitsFor(int targetIndex) {
+    if (targetIndex >= 0 && targetIndex < targetRequiredHits.length) {
+      final v = targetRequiredHits[targetIndex];
+      if (v != null && v > 0) return v;
+    }
+    return math.max(1, requiredHits);
+  }
+
+  int bypassMinHitsFor(int targetIndex, int resolvedRequiredHits) {
+    final baseMin = math.max(1, highConfidenceBypassMinHits);
+    if (targetIndex >= 0 && targetIndex < targetRequiredHits.length) {
+      final v = targetRequiredHits[targetIndex];
+      if (v != null && v > requiredHits) {
+        return math.max(baseMin, resolvedRequiredHits);
+      }
+    }
+    return baseMin;
+  }
 
   factory VswwRuntimeConfig.fromJson(Map<String, dynamic> j) {
     return VswwRuntimeConfig(
-      requiredHits: (j['required_hits'] as num?)?.toInt() ?? 1,
+      requiredHits: math.max(1, (j['required_hits'] as num?)?.toInt() ?? 1),
       cooldownMs: (j['cooldown_ms'] as num?)?.toInt() ?? 2000,
       highConfidenceBypass: (j['high_confidence_bypass'] as num?)?.toDouble(),
       highConfidenceBypassMinHits:
-          (j['high_confidence_bypass_min_hits'] as num?)?.toInt() ?? 1,
+          math.max(1, (j['high_confidence_bypass_min_hits'] as num?)?.toInt() ?? 1),
       streamMatch: (j['stream_match'] as bool?) ?? true,
       streamBufferMs: (j['stream_buffer_ms'] as num?)?.toInt() ?? 2500,
       streamLagFrames: (j['stream_lag_frames'] as num?)?.toInt() ?? 20,
+      targetRequiredHits: ((j['target_required_hits'] as List?) ?? const [])
+          .map((e) {
+            final v = (e as num?)?.toInt();
+            return (v != null && v > 0) ? v : null;
+          })
+          .toList(),
     );
   }
 }
