@@ -277,7 +277,7 @@ double cardAutoHeight(
     // A plugin's card sized to its content: what its template measured
     // once drawn, and two rows until then.
     final type when isPluginCardType(type) =>
-      measuredCardHeights.of(card, width) ?? 2 * m.rowHeight + m.gap,
+      measuredCardHeights.of(card, width) ?? 2 * m.rowHeight + m.cardGap,
     _ => m.rowHeight,
   };
 }
@@ -292,7 +292,7 @@ double stackedHeight(DashboardCard card, double width, DashboardMetrics m) {
   }
   if (card.autoHeight) return cardAutoHeight(card, width, m);
   final rows = card.grid.rows;
-  return rows * m.rowHeight + (rows - 1) * m.gap;
+  return rows * m.rowHeight + (rows - 1) * m.cardGap;
 }
 
 /// Where the cards of [stack] stand at [width], from its top left corner,
@@ -314,7 +314,7 @@ double stackedHeight(DashboardCard card, double width, DashboardMetrics m) {
       if (c.showsWith(shows)) c,
   ];
   if (cards.isEmpty) return (cards: const [], height: m.rowHeight);
-  final gap = stack.framed ? 0.0 : m.gap;
+  final gap = stack.framed ? 0.0 : m.cardGap;
   final out = <(DashboardCard, Rect)>[];
   if (stack.type == 'grid') {
     final columns = stack.gridColumns;
@@ -418,7 +418,7 @@ int measureKey(DashboardCard card) =>
   DashboardMetrics m, {
   bool Function(Object? visibility)? shows,
 }) {
-  final cell = (sectionWidth - 11 * m.gap) / 12;
+  final cell = (sectionWidth - 11 * m.cardGap) / 12;
   // Rows: each track's height, heading rows shorter, and a row of cards
   // sized to their content as tall as the tallest of them.
   final tracks = <double>[];
@@ -451,7 +451,7 @@ int measureKey(DashboardCard card) =>
         headings.add(r);
         if (card.config['heading_style'] != 'subtitle') titles.add(r);
       } else if (auto) {
-        final width = w * cell + (w - 1) * m.gap;
+        final width = w * cell + (w - 1) * m.cardGap;
         autoTall[r] = math.max(
           autoTall[r] ?? 0,
           cardAutoHeight(card, width, m, shows: shows),
@@ -481,21 +481,21 @@ int measureKey(DashboardCard card) =>
   var acc = 0.0;
   for (final t in tracks) {
     trackTop.add(acc);
-    acc += t + m.gap;
+    acc += t + m.cardGap;
   }
   final cards = [
     for (final (card, r, c, w, h) in placed)
       CardPlacement(
         card,
         Rect.fromLTRB(
-          c * (cell + m.gap),
+          c * (cell + m.cardGap),
           trackTop[r],
-          c * (cell + m.gap) + w * cell + (w - 1) * m.gap,
+          c * (cell + m.cardGap) + w * cell + (w - 1) * m.cardGap,
           trackTop[r + h - 1] + tracks[r + h - 1],
         ),
       ),
   ];
-  return (cards: cards, height: tracks.isEmpty ? 0.0 : acc - m.gap);
+  return (cards: cards, height: tracks.isEmpty ? 0.0 : acc - m.cardGap);
 }
 
 /// Where one dock stands: its place in the dashboard's docks, the edge it

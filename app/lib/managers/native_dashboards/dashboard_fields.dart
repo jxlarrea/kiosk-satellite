@@ -268,6 +268,16 @@ const _ownBackground = Field(
   },
 );
 
+/// The room a dashboard or a view keeps between its cards and between
+/// its sections, in logical pixels.
+const _spacing = Field(
+  'm',
+  shape: {
+    'cards': Field('n', min: 0, max: spacingMost),
+    'sections': Field('n', min: 0, max: spacingMost),
+  },
+);
+
 /// A view's own UI scale or Text scale, in percent.
 const _ownScale = Field('i', min: ownScaleLeast, max: ownScaleMost);
 
@@ -294,6 +304,7 @@ const dashboardFields = <String, Field>{
   'popup_position': Field('s', values: ['bottom', 'center']),
   'short_names': _flag,
   'skin': Field('s', format: 'skin'),
+  'spacing': _spacing,
   'background': _ownBackground,
   'created_size': Field(
     'm',
@@ -324,6 +335,7 @@ const viewFields = <String, Field>{
       'right': _margin,
     },
   ),
+  'spacing': _spacing,
   'max_columns': Field('i', min: 1, max: 4),
   'column_widths': Field('l', items: Field('n', min: 0.001)),
   'background': _ownBackground,

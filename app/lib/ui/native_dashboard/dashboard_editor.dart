@@ -1313,7 +1313,9 @@ class DashboardEditCanvasState extends State<DashboardEditCanvas> {
   @override
   Widget build(BuildContext context) {
     final l = l10n(context);
-    final scope = widget.scope, m = scope.metrics;
+    // The docks keep the usual room between cards. The view's cards take
+    // its own, once the view drawn is known.
+    final dockScope = widget.scope, dockMetrics = dockScope.metrics;
     final scheme = Theme.of(context).colorScheme;
     final v = _viewIndex;
     // While a section is dragged the view shows it where it would land,
@@ -1361,6 +1363,7 @@ class DashboardEditCanvasState extends State<DashboardEditCanvas> {
     final baseView = identical(doc, editor.doc)
         ? view
         : _drawnView(editor.doc, v);
+    final scope = dockScope.forView(view), m = scope.metrics;
     // Where each drawn card is, and which section each Add card slot
     // closes.
     ({Map<DashboardCard, CardAt> cards, Map<DashboardCard, int> slots}) places(
@@ -1458,7 +1461,7 @@ class DashboardEditCanvasState extends State<DashboardEditCanvas> {
           docksNow,
           laid,
           screen,
-          m,
+          dockMetrics,
           endSlot: _dockEnd,
         ).taller(extra);
         _baseDocks = identical(docksNow, editor.dashboard.docks)
@@ -1467,7 +1470,7 @@ class DashboardEditCanvasState extends State<DashboardEditCanvas> {
                 editor.dashboard.docks,
                 laid,
                 screen,
-                m,
+                dockMetrics,
                 endSlot: _dockEnd,
               ).taller(extra).docks;
         final free = docks.free;
@@ -1998,7 +2001,7 @@ class DashboardEditCanvasState extends State<DashboardEditCanvas> {
                           at: at,
                           hidden: _hiddenNow(card, at),
                           selected: at == selected,
-                          scope: d.dock.flat ? scope.square : scope,
+                          scope: d.dock.flat ? dockScope.square : dockScope,
                           onTap: editor.select,
                         ),
                       ),
@@ -2009,7 +2012,7 @@ class DashboardEditCanvasState extends State<DashboardEditCanvas> {
                 Positioned.fromRect(
                   rect: r,
                   child: DockMoreButton(
-                    scope: d.dock.flat ? scope.square : scope,
+                    scope: d.dock.flat ? dockScope.square : dockScope,
                     onTap: () => unawaited(_pickFolded(docks.folded, docksNow)),
                   ),
                 ),
@@ -4192,23 +4195,31 @@ class _DashboardSettingsPanelState extends State<DashboardSettingsPanel> {
       : 'idle_return';
 
   @override
-  Widget build(BuildContext context) => _PanelShell(
-    title: l10n(context).nativeDashboardsDashboardSettings,
-    onClose: widget.onClose,
-    child: ListenableBuilder(
-      listenable: editor,
-      builder: (context, _) => _SchemaGroups(
-        groups: dashboardSettings(context, editor.dashboard),
-        open: _open,
-        onToggle: (key) => setState(() => _open = _open == key ? '' : key),
-        manager: widget.manager,
-        onChanged: (row, value, merge) => editor.apply(
-          row.applyDoc!(editor.doc, value),
-          merge: merge ? 'dashboard:${row.id}' : null,
+  Widget build(BuildContext context) {
+    final m = DashboardMetrics.of(screenClassOf(MediaQuery.sizeOf(context)));
+    return _PanelShell(
+      title: l10n(context).nativeDashboardsDashboardSettings,
+      onClose: widget.onClose,
+      child: ListenableBuilder(
+        listenable: editor,
+        builder: (context, _) => _SchemaGroups(
+          groups: dashboardSettings(
+            context,
+            editor.dashboard,
+            cardGap: m.cardGap.round(),
+            sectionGap: m.columnGap.round(),
+          ),
+          open: _open,
+          onToggle: (key) => setState(() => _open = _open == key ? '' : key),
+          manager: widget.manager,
+          onChanged: (row, value, merge) => editor.apply(
+            row.applyDoc!(editor.doc, value),
+            merge: merge ? 'dashboard:${row.id}' : null,
+          ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 /// The settings of the view at [view]: its name, icon and how many
@@ -4260,6 +4271,8 @@ class _ViewSettingsPanelState extends State<ViewSettingsPanel> {
               context,
               view,
               edges: (side) => m.edge(view, side).round(),
+              cardGap: m.forView(editor.dashboard, null).cardGap.round(),
+              sectionGap: m.forView(editor.dashboard, null).columnGap.round(),
               uiScale: (widget.manager.uiScale.value * 100).round(),
               textScale: (widget.manager.textScale.value * 100).round(),
             ),

@@ -128,6 +128,23 @@ class CardScope {
           );
   }
 
+  /// This scope for the cards of [view]: with the room between cards and
+  /// between sections the view or its dashboard sets
+  /// ([DashboardMetrics.forView]). The docks keep this scope as it is.
+  CardScope forView(DashboardView? view) {
+    final own = metrics.forView(dashboard, view);
+    return identical(own, metrics)
+        ? this
+        : CardScope(
+            manager,
+            theme,
+            own,
+            preview: preview,
+            dashboard: dashboard,
+            viewPath: viewPath,
+          );
+  }
+
   /// This scope with square cards, for a flat dock.
   CardScope get square => CardScope(
     manager,

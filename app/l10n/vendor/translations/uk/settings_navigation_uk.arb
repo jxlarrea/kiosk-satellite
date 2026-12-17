@@ -187,6 +187,8 @@
   "nativeDashboardsFeaturesInline": "В один рядок",
   "nativeDashboardsMarginBottom": "Знизу",
   "nativeDashboardsMarginRight": "Справа",
+  "nativeDashboardsSpaceBetweenCards": "Відстань між картками",
+  "nativeDashboardsSpaceBetweenSections": "Відстань між розділами",
   "nativeDashboardsVisibilityHint": "Показується, коли виконано всі умови.",
   "nativeDashboardsAddCondition": "Додати умову",
   "nativeDashboardsConditionState": "Стан сутності",

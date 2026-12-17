@@ -3708,6 +3708,8 @@ class UiStrings {
   String get nativeDashboardsFeaturesInline => _msg('nativeDashboardsFeaturesInline');
   String get nativeDashboardsMarginBottom => _msg('nativeDashboardsMarginBottom');
   String get nativeDashboardsMarginRight => _msg('nativeDashboardsMarginRight');
+  String get nativeDashboardsSpaceBetweenCards => _msg('nativeDashboardsSpaceBetweenCards');
+  String get nativeDashboardsSpaceBetweenSections => _msg('nativeDashboardsSpaceBetweenSections');
   String get nativeDashboardsVisibilityHint => _msg('nativeDashboardsVisibilityHint');
   String get nativeDashboardsAddCondition => _msg('nativeDashboardsAddCondition');
   String get nativeDashboardsConditionState => _msg('nativeDashboardsConditionState');

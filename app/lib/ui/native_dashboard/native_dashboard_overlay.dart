@@ -1147,10 +1147,14 @@ class _NativeDashboardScreenState extends State<NativeDashboardScreen>
                                           return const SizedBox.shrink();
                                         }
                                       }
+                                      // The view's own room between
+                                      // cards and between sections, else
+                                      // its dashboard's.
+                                      final own = scope.forView(v);
                                       final layout = layoutView(
                                         v,
                                         box.maxWidth,
-                                        m,
+                                        own.metrics,
                                         shows: shows,
                                       );
                                       // The same dashboard, theme, words,
@@ -1163,6 +1167,7 @@ class _NativeDashboardScreenState extends State<NativeDashboardScreen>
                                         Theme.of(context).brightness,
                                         cardRadius,
                                         m.name,
+                                        own.metrics.cardGap,
                                         widget.manager.words.value,
                                         widget.manager.precisions.value,
                                         box.maxWidth,
@@ -1198,7 +1203,7 @@ class _NativeDashboardScreenState extends State<NativeDashboardScreen>
                                                           p.card.id,
                                                         ),
                                                         card: p.card,
-                                                        scope: scope,
+                                                        scope: own,
                                                       ),
                                                     ),
                                                 ],

@@ -61,7 +61,7 @@ class TodoSizes {
 double todoCardHeight(DashboardCard card, double width, DashboardMetrics m) {
   final layout = todoLayoutOf(card.config);
   if (layout == 'compact') return m.rowHeight;
-  if (layout == 'count') return 2 * m.rowHeight + m.gap;
+  if (layout == 'count') return 2 * m.rowHeight + m.cardGap;
   return measuredCardHeights.of(card, width) ??
       TodoSizes(m).estimate(layout, todoItemsOf(card.config));
 }

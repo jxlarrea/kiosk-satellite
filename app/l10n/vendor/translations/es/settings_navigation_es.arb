@@ -187,6 +187,8 @@
   "nativeDashboardsFeaturesInline": "En línea",
   "nativeDashboardsMarginBottom": "Inferior",
   "nativeDashboardsMarginRight": "Derecho",
+  "nativeDashboardsSpaceBetweenCards": "Espacio entre tarjetas",
+  "nativeDashboardsSpaceBetweenSections": "Espacio entre secciones",
   "nativeDashboardsVisibilityHint": "Se muestra cuando se cumplen todas las condiciones.",
   "nativeDashboardsAddCondition": "Añadir condición",
   "nativeDashboardsConditionState": "Estado de la entidad",

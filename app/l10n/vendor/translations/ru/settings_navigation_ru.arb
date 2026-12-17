@@ -187,6 +187,8 @@
   "nativeDashboardsFeaturesInline": "В одну строку",
   "nativeDashboardsMarginBottom": "Снизу",
   "nativeDashboardsMarginRight": "Справа",
+  "nativeDashboardsSpaceBetweenCards": "Расстояние между карточками",
+  "nativeDashboardsSpaceBetweenSections": "Расстояние между разделами",
   "nativeDashboardsVisibilityHint": "Показывается, когда выполнены все условия.",
   "nativeDashboardsAddCondition": "Добавить условие",
   "nativeDashboardsConditionState": "Состояние сущности",

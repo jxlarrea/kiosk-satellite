@@ -187,6 +187,8 @@
   "nativeDashboardsFeaturesInline": "Cùng hàng",
   "nativeDashboardsMarginBottom": "Dưới",
   "nativeDashboardsMarginRight": "Phải",
+  "nativeDashboardsSpaceBetweenCards": "Khoảng cách giữa các thẻ",
+  "nativeDashboardsSpaceBetweenSections": "Khoảng cách giữa các phần",
   "nativeDashboardsVisibilityHint": "Hiển thị khi đáp ứng mọi điều kiện.",
   "nativeDashboardsAddCondition": "Thêm điều kiện",
   "nativeDashboardsConditionState": "Trạng thái thực thể",

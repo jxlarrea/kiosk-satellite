@@ -625,6 +625,39 @@ Map<String, Object?> withSkin(Map<String, Object?> doc, String? skin) {
   return next;
 }
 
+/// [spacing], a dashboard's or a view's `spacing`, with [value] logical
+/// pixels [between] its `cards` or its `sections`, or with the usual room
+/// there again with null. Null when nothing is left to write, so a part
+/// that sets no spacing keeps none in its document.
+Map<String, Object?>? spacingWith(Object? spacing, String between, num? value) {
+  final next = <String, Object?>{
+    if (spacing case final Map old) ...old.cast<String, Object?>(),
+  };
+  if (value == null) {
+    next.remove(between);
+  } else {
+    next[between] = value;
+  }
+  return next.isEmpty ? null : next;
+}
+
+/// [doc] with [value] logical pixels [between] the `cards` or the
+/// `sections` of its views, or the usual room there again with null.
+Map<String, Object?> withDashboardSpacing(
+  Map<String, Object?> doc,
+  String between,
+  num? value,
+) {
+  final next = copyDashboardDoc(doc);
+  final spacing = spacingWith(next['spacing'], between, value);
+  if (spacing == null) {
+    next.remove('spacing');
+  } else {
+    next['spacing'] = spacing;
+  }
+  return next;
+}
+
 /// [doc] with its popups in the middle of the screen or against the bottom
 /// edge. Only the middle is written (`popup_position: center`), so a
 /// dashboard that never changed it keeps its document.

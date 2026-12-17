@@ -228,6 +228,8 @@ class _DashboardPreviewHostState extends State<DashboardPreviewHost> {
               context,
               view,
               edges: (side) => m.edge(view, side).round(),
+              cardGap: m.forView(d, null).cardGap.round(),
+              sectionGap: m.forView(d, null).columnGap.round(),
               uiScale: (widget.manager.uiScale.value * 100).round(),
               textScale: (widget.manager.textScale.value * 100).round(),
             ),
@@ -236,8 +238,23 @@ class _DashboardPreviewHostState extends State<DashboardPreviewHost> {
           );
         // The whole dashboard: every row changes its document.
         case 'dashboard':
+          final m = DashboardMetrics.of(
+            screenClassOf(
+              Size(
+                (p['width'] as num?)?.toDouble() ??
+                    MediaQuery.sizeOf(context).width,
+                (p['height'] as num?)?.toDouble() ??
+                    MediaQuery.sizeOf(context).height,
+              ),
+            ),
+          );
           return (
-            groups: dashboardSettings(context, d),
+            groups: dashboardSettings(
+              context,
+              d,
+              cardGap: m.cardGap.round(),
+              sectionGap: m.columnGap.round(),
+            ),
             part: doc,
             title: l.nativeDashboardsDashboardSettings,
           );

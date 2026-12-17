@@ -294,6 +294,12 @@ class NativeDashboard {
   /// `position` of its own opens there ([DashboardCard.popupCentered]).
   bool get popupsCentered => raw['popup_position'] == 'center';
 
+  /// The room the dashboard's views keep between their cards ([between]
+  /// `cards`) or between their sections (`sections`) in logical pixels,
+  /// from its `spacing`. A view's own goes over it
+  /// ([DashboardView.spacing]). Null keeps the usual room.
+  double? spacing(String between) => ownSpacing(raw['spacing'], between);
+
   /// The background of this dashboard alone, from its `background`, in
   /// place of the one under Settings > Native Dashboards. A view's own
   /// goes over it ([DashboardView.background]). Null takes the one of
@@ -477,6 +483,11 @@ class DashboardView {
     },
     _ => null,
   };
+
+  /// The room the view keeps between its cards ([between] `cards`) or
+  /// between its sections (`sections`) in logical pixels, from its
+  /// `spacing`. Null takes its dashboard's ([NativeDashboard.spacing]).
+  double? spacing(String between) => ownSpacing(raw['spacing'], between);
 
   /// Sections side by side at most. Home Assistant's default is 4.
   int get maxColumns => switch (raw['max_columns']) {
@@ -1032,6 +1043,24 @@ const maxHistoryHours = 24 * 366;
 /// The room a view keeps from the screen's edge at most, and a dock's
 /// least and most size, in logical pixels.
 const viewMarginMost = 400;
+
+/// The room a dashboard or a view sets between its cards or between its
+/// sections at most, in logical pixels.
+const spacingMost = 64;
+
+/// What [raw], a dashboard's or a view's `spacing`, sets [between] its
+/// `cards` or its `sections` in logical pixels, from 0 to [spacingMost],
+/// or null when it sets nothing there.
+double? ownSpacing(Object? raw, String between) => switch (raw) {
+  final Map m => switch (m[between]) {
+    final num v when v.isFinite && v >= 0 => v.toDouble().clamp(
+      0,
+      spacingMost.toDouble(),
+    ),
+    _ => null,
+  },
+  _ => null,
+};
 const dockSizeLeast = 24;
 const dockSizeMost = 640;
 

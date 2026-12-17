@@ -187,6 +187,8 @@
   "nativeDashboardsFeaturesInline": "Op één regel",
   "nativeDashboardsMarginBottom": "Onder",
   "nativeDashboardsMarginRight": "Rechts",
+  "nativeDashboardsSpaceBetweenCards": "Ruimte tussen kaarten",
+  "nativeDashboardsSpaceBetweenSections": "Ruimte tussen secties",
   "nativeDashboardsVisibilityHint": "Getoond als aan alle voorwaarden is voldaan.",
   "nativeDashboardsAddCondition": "Voorwaarde toevoegen",
   "nativeDashboardsConditionState": "Entiteitsstatus",

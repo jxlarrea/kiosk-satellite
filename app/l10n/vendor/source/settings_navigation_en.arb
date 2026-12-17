@@ -2369,6 +2369,28 @@
       "remoteAdmin": []
     }
   },
+  "nativeDashboardsSpaceBetweenCards": "Space between cards",
+  "@nativeDashboardsSpaceBetweenCards": {
+    "context": "Native Dashboards:Editor",
+    "description": "Dashboard settings and View settings row under Layout: the room between two cards of a section, with the choices Default or Dashboard default and Custom. Custom shows a Spacing row in pixels under it.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsSpaceBetweenSections": "Space between sections",
+  "@nativeDashboardsSpaceBetweenSections": {
+    "context": "Native Dashboards:Editor",
+    "description": "Dashboard settings and View settings row under Layout: the room between two sections of a view, side by side and one under the other, with the choices Default or Dashboard default and Custom. Custom shows a Spacing row in pixels under it.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
   "nativeDashboardsVisibilityHint": "Shown when every condition is met.",
   "@nativeDashboardsVisibilityHint": {
     "context": "Native Dashboards:Editor",

@@ -49,10 +49,11 @@ class DashboardMetrics {
     required this.state,
     required this.ring,
     required this.big,
+    double? cardGap,
     this.spread = 0,
     this.textScale = 1,
     this.iconScale = 1,
-  });
+  }) : cardGap = cardGap ?? gap;
 
   factory DashboardMetrics.of(ScreenClass c) => switch (c) {
     ScreenClass.compact => const DashboardMetrics._(
@@ -94,7 +95,17 @@ class DashboardMetrics {
   };
 
   final double rowHeight;
+
+  /// The room a card keeps between the parts of what it shows, and what
+  /// the docks and the edit outlines are sized by. The room between two
+  /// cards is [cardGap].
   final double gap;
+
+  /// The room between the cards of a section, of a stack and of a popup,
+  /// which a dashboard or a view sets with its `spacing`: [gap] until
+  /// then. A card some rows tall is that many [rowHeight]s and the
+  /// [cardGap]s between them.
+  final double cardGap;
 
   /// The room a view keeps from the screen's sides. A card's own room
   /// around what it shows is [inset] or [pad].
@@ -166,6 +177,7 @@ class DashboardMetrics {
     return DashboardMetrics._(
       rowHeight: rowHeight,
       gap: gap,
+      cardGap: cardGap,
       padding: padding,
       sectionGap: sectionGap,
       columnGap: columnGap,
@@ -193,6 +205,7 @@ class DashboardMetrics {
       : DashboardMetrics._(
           rowHeight: rowHeight,
           gap: gap,
+          cardGap: cardGap,
           padding: padding,
           sectionGap: sectionGap,
           columnGap: columnGap,
@@ -226,10 +239,52 @@ class DashboardMetrics {
     };
   }
 
+  /// These metrics with [cards] logical pixels between cards and
+  /// [sections] between sections, side by side and one under the other.
+  /// Null keeps the room as it is.
+  DashboardMetrics withSpacing({double? cards, double? sections}) =>
+      (cards == null || cards == cardGap) &&
+          (sections == null ||
+              (sections == sectionGap && sections == columnGap))
+      ? this
+      : DashboardMetrics._(
+          rowHeight: rowHeight,
+          gap: gap,
+          cardGap: cards ?? cardGap,
+          padding: padding,
+          sectionGap: sections ?? sectionGap,
+          columnGap: sections ?? columnGap,
+          headingHeight: headingHeight,
+          radius: radius,
+          disc: disc,
+          featureHeight: featureHeight,
+          inset: inset,
+          pad: pad,
+          title: title,
+          name: name,
+          state: state,
+          ring: ring,
+          big: big,
+          spread: spread,
+          textScale: textScale,
+          iconScale: iconScale,
+        );
+
+  /// These metrics for [view] of [dashboard]: with the room between cards
+  /// and between sections the view sets, else its dashboard
+  /// ([DashboardView.spacing] and [NativeDashboard.spacing]), else as they
+  /// are. The docks belong to no view and keep the usual room.
+  DashboardMetrics forView(NativeDashboard? dashboard, DashboardView? view) =>
+      withSpacing(
+        cards: view?.spacing('cards') ?? dashboard?.spacing('cards'),
+        sections: view?.spacing('sections') ?? dashboard?.spacing('sections'),
+      );
+
   /// These metrics with cards of corner [radius], as a theme sets it.
   DashboardMetrics withRadius(double radius) => DashboardMetrics._(
     rowHeight: rowHeight,
     gap: gap,
+    cardGap: cardGap,
     padding: padding,
     sectionGap: sectionGap,
     columnGap: columnGap,
@@ -255,6 +310,7 @@ class DashboardMetrics {
   DashboardMetrics get editing => DashboardMetrics._(
     rowHeight: rowHeight,
     gap: gap,
+    cardGap: cardGap,
     padding: padding + editInset / 2,
     spread: spread + editInset / 2,
     sectionGap: sectionGap + 2 * editInset + editTab,

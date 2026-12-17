@@ -187,6 +187,8 @@
   "nativeDashboardsFeaturesInline": "In einer Zeile",
   "nativeDashboardsMarginBottom": "Unten",
   "nativeDashboardsMarginRight": "Rechts",
+  "nativeDashboardsSpaceBetweenCards": "Abstand zwischen Karten",
+  "nativeDashboardsSpaceBetweenSections": "Abstand zwischen Abschnitten",
   "nativeDashboardsVisibilityHint": "Wird angezeigt, wenn alle Bedingungen erfüllt sind.",
   "nativeDashboardsAddCondition": "Bedingung hinzufügen",
   "nativeDashboardsConditionState": "Entitätsstatus",

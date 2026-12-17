@@ -162,13 +162,14 @@ class _PopupSheetState extends State<_PopupSheet>
     final t = DashboardTheme.of(context, id: m.skinOnScreen);
     final radius = t.cardRadius;
     final dashboard = m.current.value ?? m.home.value;
+    // The popup's cards keep the room between them its view's cards keep.
     final scope = CardScope(
       m,
       t,
       radius == null ? metrics : metrics.withRadius(radius),
       dashboard: dashboard,
       viewPath: m.current.value != null ? m.viewPath : m.homeViewPath,
-    );
+    ).forView(m.viewOnScreen);
     final card = widget.card;
     final round = t.sketch
         ? 6.0
@@ -217,7 +218,7 @@ class _PopupSheetState extends State<_PopupSheet>
         final packed = packCards(
           card.stackCards,
           inner,
-          metrics,
+          scope.metrics,
           shows: (v) => visibilityMet(v, inputs),
         );
         return SizedBox(

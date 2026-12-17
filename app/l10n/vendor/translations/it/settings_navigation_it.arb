@@ -187,6 +187,8 @@
   "nativeDashboardsFeaturesInline": "In linea",
   "nativeDashboardsMarginBottom": "Inferiore",
   "nativeDashboardsMarginRight": "Destro",
+  "nativeDashboardsSpaceBetweenCards": "Spazio tra le schede",
+  "nativeDashboardsSpaceBetweenSections": "Spazio tra le sezioni",
   "nativeDashboardsVisibilityHint": "Mostrato quando tutte le condizioni sono soddisfatte.",
   "nativeDashboardsAddCondition": "Aggiungi condizione",
   "nativeDashboardsConditionState": "Stato dell'entità",

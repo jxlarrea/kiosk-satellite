@@ -552,7 +552,7 @@ A view takes the same conditions in **View settings**. While they are not met, N
 
 ### Views
 
-**View settings** has the view's name and icon, **Max number of sections wide**, the column widths, the margins around the view and a **Background** of its own, as described under [Dashboard settings](#dashboard-settings). Each view also has a **Header** and a **Footer**, full width rows of cards above and below its sections.
+**View settings** has the view's name and icon, **Max number of sections wide**, the column widths, the margins around the view and a **Background** of its own, as described under [Dashboard settings](#dashboard-settings). **Layout** also has **Space between cards** and **Space between sections** for the view alone, described there too. Each view also has a **Header** and a **Footer**, full width rows of cards above and below its sections.
 
 **Sizing** in **View settings** gives the view a **UI scale** and a **Text scale** of its own, in place of the two under [User Interface](#user-interface). Use it to fit more controls on one view or to make another readable from across the room. Both start at **Default**, which follows those settings. Pick **Custom** and set **Scale** from 50% to 200%. It starts at the value of the setting, so nothing changes until you set it.
 
@@ -597,6 +597,16 @@ A view takes the same conditions in **View settings**. While they are not met, N
 - A popup that a plugin card brings follows the dashboard's setting.
 - Each dashboard has its own setting, and it is shared with the dashboard in a fleet.
 - More info opens as before.
+
+**Layout** has **Space between cards** and **Space between sections**, which set how far apart the cards and the sections of every view are. Both start at **Default**: cards are 8 px apart, a section is 12 px from the one under it and columns are 16 px apart. On a small screen they are 6, 10 and 12 px. Pick **Custom** and set **Spacing** from 0 to 64 px. It starts at 8 px between cards and 16 px between sections. On a small screen it starts at 6 and 12 px.
+
+- **Space between cards** applies to the cards of a section, of a stack and of a popup. A card two rows tall is two rows and the space between them, so cards side by side still line up.
+- **Space between sections** is one value for the space between columns and the space between a section and the one under it.
+- Each view has the same two settings under **Layout** in **View settings**. They start at **Dashboard default**. A view with a space of its own uses it in place of the dashboard's.
+- For the same space everywhere, set both to the same value and set the view's **Margins** to it too.
+- The docks keep their own spacing.
+- The spacing is part of the dashboard, so it is shared with the dashboard in a fleet.
+- In a dashboard's file it is `spacing` on the dashboard or on a view, with `cards` and `sections` in pixels.
 
 **Skin** gives the dashboard a skin of its own, in place of the one under [User Interface](#user-interface). It starts at **Same as Settings**, which follows that setting. Pick **Default**, **Glass**, **Notebook**, **Wood** or a plugin's skin and the dashboard keeps it when the setting changes. Use it to give one dashboard another look, such as a plain skin for the dashboard that is the [screensaver](screensavers.md) while the dashboard of controls stays on Glass.
 

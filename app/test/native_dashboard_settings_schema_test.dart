@@ -633,6 +633,7 @@ void main() {
       'close_button',
       'entity_names',
       'popup',
+      'layout',
       'skin',
       'background',
     ]);
@@ -647,6 +648,7 @@ void main() {
       'close_button',
       'entity_names',
       'popup',
+      'layout',
       'skin',
       'background',
     ]);
@@ -1039,6 +1041,8 @@ void main() {
       'short_names',
       'short_names_note',
       'popup_position',
+      'spacing:cards',
+      'spacing:sections',
       'skin',
       'background',
     ]);

@@ -63,10 +63,13 @@ String _value(Field f, String key) {
   if (f.items?.ref == 'condition') {
     return 'list of [conditions](#visibility-conditions)';
   }
-  if (key == 'cards') return 'list of cards';
+  // A list by its name. The `cards` and `sections` of a `spacing` are
+  // numbers.
+  final list = f.kinds.contains('l');
+  if (list && key == 'cards') return 'list of cards';
   if (key == 'views') return 'list of [views](#view)';
   if (key == 'docks') return 'list of [docks](#dock)';
-  if (key == 'sections') return 'list of [sections](#section)';
+  if (list && key == 'sections') return 'list of [sections](#section)';
   if (key == 'header' || key == 'footer') return 'a [section](#section)';
   String plain(num n) => n == n.roundToDouble() ? '${n.round()}' : '$n';
   final range = f.min != null && f.max != null
