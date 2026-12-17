@@ -207,7 +207,7 @@ The keys of each card type, besides those of every card.
 | `state_content` | text or list of texts |
 | `show_entity_picture` | `true` or `false` |
 | `features` | list of objects. Needs `type`. |
-| `features[].type` | `light-brightness`, `light-color-temp`, `cover-open-close`, `cover-position`, `select-options`, `fan-speed`, `toggle`, `climate-hvac-modes`, `target-temperature`, `lock-commands`, `alarm-modes`, `numeric-input`, `media-player-volume-slider` |
+| `features[].type` | `light-brightness`, `light-color-temp`, `cover-open-close`, `cover-position`, `select-options`, `fan-speed`, `toggle`, `climate-hvac-modes`, `target-temperature`, `lock-commands`, `vacuum-commands`, `alarm-modes`, `numeric-input`, `media-player-volume-slider` |
 | `features[].style` | `icons`, `dropdown`, `buttons`, `slider` |
 | `features[].min_value` | number, 0 to 100 |
 | `features[].max_value` | number, 0 to 100 |
@@ -217,6 +217,7 @@ The keys of each card type, besides those of every card.
 | `features[].confirmation.open` | `true` or `false` |
 | `features[].confirmation.close` | `true` or `false` |
 | `features[].confirmation.text` | text or number |
+| `features[].commands` | list of `start_pause`, `stop`, `clean_spot`, `locate`, `return_home` |
 | `features[].modes` | list of `armed_home`, `armed_away`, `armed_night`, `armed_vacation`, `armed_custom_bypass`, `disarmed` |
 | `features_position` | `bottom`, `inline` |
 | `icon_scale` | whole number, 50 to 400 |
@@ -408,6 +409,22 @@ Takes any other key too, for its templates to read as `config`.
 | `confirmation.open` | `true` or `false` |
 | `confirmation.close` | `true` or `false` |
 | `confirmation.text` | text or number |
+| `tap_action` | an [action](#actions) |
+| `hold_action` | an [action](#actions) |
+
+### Vacuum
+
+`type: vacuum`
+
+| Key | Value |
+| --- | --- |
+| `entity` | entity ID |
+| `layout` | `horizontal`, `vertical`, `compact`, `large` |
+| `secondary_info` | `state`, `last-changed`, `none` |
+| `commands` | list of `start_pause`, `stop`, `clean_spot`, `locate`, `return_home` |
+| `show_fan_speed` | `true` or `false` |
+| `battery_entity` | entity ID |
+| `icon_animation` | `true` or `false` |
 | `tap_action` | an [action](#actions) |
 | `hold_action` | an [action](#actions) |
 

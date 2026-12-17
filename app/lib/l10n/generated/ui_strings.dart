@@ -3616,6 +3616,15 @@ class UiStrings {
   String get nativeDashboardsAddCard => _msg('nativeDashboardsAddCard');
   String get nativeDashboardsCover => _msg('nativeDashboardsCover');
   String get nativeDashboardsCoverHint => _msg('nativeDashboardsCoverHint');
+  String get nativeDashboardsVacuum => _msg('nativeDashboardsVacuum');
+  String get nativeDashboardsVacuumHint => _msg('nativeDashboardsVacuumHint');
+  String get nativeDashboardsVacuumBattery => _msg('nativeDashboardsVacuumBattery');
+  String get nativeDashboardsVacuumAnimateIcon => _msg('nativeDashboardsVacuumAnimateIcon');
+  String get nativeDashboardsVacuumStartPause => _msg('nativeDashboardsVacuumStartPause');
+  String get nativeDashboardsVacuumStop => _msg('nativeDashboardsVacuumStop');
+  String get nativeDashboardsVacuumCleanSpot => _msg('nativeDashboardsVacuumCleanSpot');
+  String get nativeDashboardsVacuumLocate => _msg('nativeDashboardsVacuumLocate');
+  String get nativeDashboardsVacuumReturn => _msg('nativeDashboardsVacuumReturn');
   String get nativeDashboardsControls => _msg('nativeDashboardsControls');
   String get nativeDashboardsCoverButtons => _msg('nativeDashboardsCoverButtons');
   String get nativeDashboardsCoverPosition => _msg('nativeDashboardsCoverPosition');
@@ -3833,6 +3842,7 @@ class UiStrings {
   String get nativeDashboardsFeatureToggle => _msg('nativeDashboardsFeatureToggle');
   String get nativeDashboardsFeatureTargetTemperature => _msg('nativeDashboardsFeatureTargetTemperature');
   String get nativeDashboardsFeatureLockCommands => _msg('nativeDashboardsFeatureLockCommands');
+  String get nativeDashboardsFeatureVacuumCommands => _msg('nativeDashboardsFeatureVacuumCommands');
   String get nativeDashboardsFeatureAlarmModes => _msg('nativeDashboardsFeatureAlarmModes');
   String get nativeDashboardsFeatureNumericInput => _msg('nativeDashboardsFeatureNumericInput');
   String get nativeDashboardsFeatureVolumeSlider => _msg('nativeDashboardsFeatureVolumeSlider');

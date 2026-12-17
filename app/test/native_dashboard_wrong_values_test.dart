@@ -287,6 +287,17 @@ final _samples = <String, Map<String, Object?>>{
     'tap_action': _tap,
     'hold_action': _hold,
   },
+  'vacuum': {
+    'entity': 'vacuum.a',
+    'layout': 'large',
+    'secondary_info': 'last-changed',
+    'commands': ['start_pause', 'stop', 'clean_spot', 'locate', 'return_home'],
+    'show_fan_speed': true,
+    'battery_entity': 'sensor.a',
+    'icon_animation': true,
+    'tap_action': _tap,
+    'hold_action': _hold,
+  },
   'mini-graph': {
     'entities': [
       {..._row, 'show_state': true},

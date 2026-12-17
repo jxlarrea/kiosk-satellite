@@ -95,7 +95,7 @@ A setting with a number has a minus and a plus button around it. Tap the number 
 
 | Group | Cards |
 | --- | --- |
-| Controls | Tile, Pill, Light, Thermostat, Cover, Button and Mini media player |
+| Controls | Tile, Pill, Light, Thermostat, Cover, Vacuum, Button and Mini media player |
 | Information | Sensor, Statistic, Gauge, Entities, Mini graph, Clock and weather, Digital clock, Calendar, To-do, Energy flow, Camera, Glance, Badges, Map and Template |
 | Layout | Heading, Separator, Navigation, Picture, Markdown, Stack, Grid, Swipe, Tabs and Popup |
 
@@ -110,6 +110,7 @@ Cards from plugins join the group their plugin picks. Each card's settings follo
 | Fan | **Fan speed** and **Toggle** |
 | Thermostat | **HVAC modes** and **Target temperature** |
 | Lock | **Lock commands** |
+| Vacuum | **Vacuum commands** |
 | Alarm | **Alarm modes** |
 | Number and input number | **Numeric input** |
 | Media player | **Media player volume slider** |
@@ -122,6 +123,7 @@ Cards from plugins join the group their plugin picks. Each card's settings follo
 - **Toggle** shows an off button and an on button.
 - **HVAC modes** shows the thermostat's modes as a dropdown or as buttons, and **Modes** picks which ones. **Target temperature** shows the target between a step down and a step up. A thermostat that holds a range, as in heat and cool, shows its low and its high target side by side.
 - **Lock commands** shows a lock button and an unlock button.
+- **Vacuum commands** shows a button for each command the vacuum supports: start or pause, stop, clean spot, locate and return to dock. **Buttons** under it picks which ones. The [Vacuum card](#vacuum-card) describes how each button behaves.
 - **Alarm modes** shows a button for each mode the alarm arms in and one to disarm it. **Modes** picks which ones.
 - **Numeric input** shows the value between a step down and a step up. Set **Style** to **Slider** for a bar across the number's range.
 - **Media player volume slider** is a bar from 0% to 100%. **Min** and **Max** under it set the part of the volume the bar covers, in percent, such as up to 50% for a loud speaker. A volume set past either end elsewhere shows at that end and stays as it is until the bar is moved.
@@ -395,6 +397,27 @@ A tap on a circle or a row opens more info for its sensor. A **Tap** action of t
 
 In a dashboard's code the card is `type: energy-flow` with `layout` (`flow`, `list` or `compact`), `title`, `period` (written as the Statistic card's, such as `calendar: {period: day}` for today, and left out for now), `source` (`energy` for Home Assistant's Energy settings, left out for the card's own sensors), the objects `grid`, `solar`, `battery`, `home`, `low_carbon`, `gas` and `water`, the list `devices`, and `dots`, `idle_lines`, `line_width`, `circle_width`, `sort_devices`, `kilo_from`, `kw_decimals` and `max_power`. Each part's sensor is its `entity`.
 
+### Vacuum card
+
+A Vacuum card shows a robot vacuum's icon, name and state with a button for each command the vacuum supports. Its settings follow Mushroom's vacuum card, with the battery and the fan speed of vacuum-card.
+
+| Layout | What it shows |
+| --- | --- |
+| Horizontal | The icon beside the name, with the buttons in a row under them. |
+| Vertical | The icon over the name, with the buttons under them. |
+| Compact | One row, with the buttons beside the name. A new compact card spans the section. On a narrow card the buttons that do not fit are left out from the end. |
+| Large | A large icon with the fan speed and the battery above it, the name and the state under it and the buttons along the bottom. |
+
+- **Buttons** picks which commands show: **Start / Pause**, **Stop**, **Clean spot**, **Locate** and **Return to dock**. Only the commands the vacuum supports are listed. Start turns into Pause while the vacuum cleans. Stop is dimmed while the vacuum is docked or idle. Return to dock is dimmed while the vacuum is docked or on its way back.
+- **Fan speed** shows the vacuum's fan speed. Tap it to pick another. It is not available in the Compact layout.
+- **Battery sensor** picks the sensor that reports the vacuum's charge. In Home Assistant a vacuum's battery is a sensor of its own, so the card needs to know which one. The charge shows after the state, or at the top of the Large layout. If the vacuum still reports its own battery level, the card shows it with no sensor picked.
+- **Animate icon** moves the icon while the vacuum cleans or returns to its dock. It is off unless you turn it on.
+- **Secondary info** picks what shows under the name: the state, when it last changed or nothing.
+
+The icon is tinted while the vacuum cleans or returns to its dock and red when the vacuum reports an error. A tap on the card opens the vacuum's more info. In a dashboard's code the keys are `layout`, `commands`, `show_fan_speed`, `battery_entity`, `icon_animation` and `secondary_info`.
+
+A vacuum also works on the Tile, Button, Pill, Entities, Glance and Badges cards. Each one shows the vacuum icon and the vacuum's state, lit while it cleans or returns to its dock.
+
 ### Mini graphs
 
 A **Mini graph** draws the history of one or more sensors over **Hours to show**, all on one value scale. Two choices under **Show** add axes, both off by default:
@@ -503,8 +526,8 @@ Each card's **Tap** and **Hold** pick what it does:
 
 | Action | What it does |
 | --- | --- |
-| Default | What the card does on its own, shown in brackets. A light toggles on a tap and opens more info on a hold. A Clock and weather card opens its weather's more info. A Calendar card opens the calendar. A Camera card opens its camera full screen, so you can turn off **Show full screen button** on a small card. An Energy flow card opens more info for the sensor of the part tapped. |
-| Toggle | Turns the entity on or off. |
+| Default | What the card does on its own, shown in brackets. A light toggles on a tap and opens more info on a hold. A vacuum opens more info, so a stray tap does not start it. A Clock and weather card opens its weather's more info. A Calendar card opens the calendar. A Camera card opens its camera full screen, so you can turn off **Show full screen button** on a small card. An Energy flow card opens more info for the sensor of the part tapped. |
+| Toggle | Turns the entity on or off. A vacuum starts cleaning, and a vacuum that is cleaning returns to its dock. |
 | More info | Opens the entity's details, with its controls. |
 | Perform action | Runs a Home Assistant action, with its target and data. |
 | Navigate | Goes to another view of the dashboard. |
@@ -529,6 +552,8 @@ A light's more info works as Home Assistant's does:
 - The buttons under the slider pick what it sets. **Brightness** is the one it starts on. **Color** shows a color wheel with every hue around it and white in the middle. Touch or drag anywhere on it to pick a color. **Color temperature** shows a slider from warm at the top to cool at the bottom. A light shows the buttons for what it supports.
 - The round swatches are the light's favorite colors, the ones saved for it in Home Assistant. A light with none saved shows Home Assistant's defaults. A tap sets the color. To add, change or remove a favorite, edit it in Home Assistant's own more info. The dialog reads them each time it opens.
 - A light group lists its lights under its own controls. Each row has the light's name, its state and its brightness slider, or a switch when the light does not dim. A tap on a row's icon turns that light on or off. A tap on the row opens that light's own more info, with its color controls, and the arrow at the top goes back to the group. Lights hidden in Home Assistant are left out, as in Home Assistant's dialog.
+
+A vacuum's more info has a button for each command the vacuum supports and its fan speed, which opens the list of the others.
 
 A person or a device tracker with a position shows on a map in its more info, as in Home Assistant's dialog, with its state under the map. Drag the map to pan, pinch or double tap to zoom and tap the full screen button to open it over the whole screen. The map moves with the person while the dialog is open. A person or a tracker with no position, such as one that is home by a router alone, shows only its state. The map comes from Home Assistant, as the [Map card](#maps)'s does.
 

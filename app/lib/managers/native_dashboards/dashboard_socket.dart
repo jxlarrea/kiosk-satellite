@@ -60,6 +60,7 @@ class DashboardHaSocket {
     'button',
     'input_button',
     'automation',
+    'vacuum',
   };
 
   /// Whether a `services` translation key is a name the dialog shows: the

@@ -43,6 +43,7 @@ import 'package:kiosk_satellite/ui/native_dashboard/dashboard_editor.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/dashboard_layout.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/dashboard_skins.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/dashboard_theme.dart';
+import 'package:kiosk_satellite/ui/native_dashboard/vacuum_card.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/glass_material.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/dial_cards.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/pill_card.dart';
@@ -8415,6 +8416,363 @@ void main() {
       await tester.pump();
       expect(find.byType(FeatureSlider), findsOneWidget);
       expect(tester.takeException(), isNull);
+    });
+
+    group('a vacuum', () {
+      // Start, state, clean spot, locate, fan speed, return home, stop and
+      // pause, as a template vacuum with every action reports them.
+      const all = 13884;
+      void vacuums() => manager.entities.applyCompressed({
+        'a': {
+          'vacuum.robo': {
+            's': 'docked',
+            'a': {
+              'friendly_name': 'Robo',
+              'supported_features': all,
+              'fan_speed': 'standard',
+              'fan_speed_list': ['quiet', 'standard', 'turbo'],
+            },
+          },
+          'vacuum.busy': {
+            's': 'cleaning',
+            'a': {
+              'friendly_name': 'Busy',
+              'supported_features': all,
+              'battery_level': 54,
+            },
+          },
+          // Starts, stops and returns, and nothing else.
+          'vacuum.plain': {
+            's': 'error',
+            'a': {'friendly_name': 'Plain', 'supported_features': 8216},
+          },
+          'sensor.robo_battery': {
+            's': '78',
+            'a': {'device_class': 'battery', 'unit_of_measurement': '%'},
+          },
+        },
+      });
+      List<String> buttons(WidgetTester tester) => [
+        for (final m in tester.widgetList<Material>(
+          find.byWidgetPredicate(
+            (w) => w is Material && '${w.key}'.contains('vacuum-'),
+          ),
+        ))
+          '${(m.key! as ValueKey).value}'.substring(7),
+      ];
+      Finder button(String service) => find.byKey(ValueKey('vacuum-$service'));
+      final metrics = DashboardMetrics.of(ScreenClass.regular);
+      double heightOf(Map<String, Object?> config) =>
+          vacuumHeight(DashboardCard.fromJson(config, 'card'), metrics);
+
+      test('counts as on while it works, by Home Assistant\'s rule', () {
+        EntityState at(String state) =>
+            EntityState(entityId: 'vacuum.x', state: state);
+        for (final state in ['cleaning', 'returning', 'error']) {
+          expect(entityIsActive(at(state)), isTrue, reason: state);
+        }
+        for (final state in ['docked', 'idle', 'paused', 'unavailable']) {
+          expect(entityIsActive(at(state)), isFalse, reason: state);
+        }
+        expect(domainIcon(at('docked')), 'mdi:robot-vacuum');
+      });
+
+      test('shows the commands it supports, of those asked for', () {
+        vacuums();
+        final robo = manager.entities['vacuum.robo'];
+        final busy = manager.entities['vacuum.busy'];
+        final plain = manager.entities['vacuum.plain'];
+        List<String> services(EntityState? s, [Object? wanted]) => [
+          for (final c in vacuumCommands(s, wanted))
+            '${c.service}${c.enabled ? '' : ' off'}',
+        ];
+        // Docked: nothing to stop and nowhere to return to.
+        expect(services(robo), [
+          'start',
+          'stop off',
+          'clean_spot',
+          'locate',
+          'return_to_base off',
+        ]);
+        // Start is Pause while it cleans.
+        expect(services(busy), [
+          'pause',
+          'stop',
+          'clean_spot',
+          'locate',
+          'return_to_base',
+        ]);
+        expect(services(plain), ['start', 'stop', 'return_to_base']);
+        // In Home Assistant's order, whatever the list's.
+        expect(services(busy, ['return_home', 'start_pause']), [
+          'pause',
+          'return_to_base',
+        ]);
+        expect(services(busy, const <Object?>[]), isEmpty);
+        // Before the vacuum is known, all of them, none to tap.
+        expect(vacuumCommands(null).map((c) => c.enabled), everyElement(false));
+        expect(vacuumCommands(null), hasLength(5));
+        expect(vacuumFanSpeeds(robo), ['quiet', 'standard', 'turbo']);
+        expect(vacuumFanSpeeds(plain), isEmpty);
+        expect(vacuumBattery(busy, null), 54);
+        expect(
+          vacuumBattery(robo, manager.entities['sensor.robo_battery']),
+          78,
+        );
+        expect(vacuumBattery(robo, null), isNull);
+      });
+
+      testWidgets('card runs its commands', (tester) async {
+        vacuums();
+        await pumpCard(tester, {'type': 'vacuum', 'entity': 'vacuum.robo'});
+        expect(find.text('Robo'), findsOneWidget);
+        expect(find.text('Docked'), findsOneWidget);
+        expect(buttons(tester), [
+          'start',
+          'stop',
+          'clean_spot',
+          'locate',
+          'return_to_base',
+        ]);
+        // Stop and Return to dock do nothing on a docked vacuum.
+        await tester.tap(button('stop'));
+        await tester.tap(button('return_to_base'));
+        await tester.tap(button('start'));
+        await tester.tap(button('locate'));
+        await tester.pump();
+        expect(socket.calls, [
+          'vacuum.start vacuum.robo',
+          'vacuum.locate vacuum.robo',
+        ]);
+        socket.calls.clear();
+        await pumpCard(tester, {
+          'type': 'vacuum',
+          'entity': 'vacuum.busy',
+          'commands': ['start_pause', 'return_home'],
+        });
+        expect(buttons(tester), ['pause', 'return_to_base']);
+        // Its own battery level follows the state.
+        expect(find.text('Cleaning · 54%'), findsOneWidget);
+        await tester.tap(button('pause'));
+        await tester.tap(button('return_to_base'));
+        await tester.pump();
+        expect(socket.calls, [
+          'vacuum.pause vacuum.busy',
+          'vacuum.return_to_base vacuum.busy',
+        ]);
+        expect(tester.takeException(), isNull);
+      });
+
+      testWidgets('card fits each layout at the height it asks for', (
+        tester,
+      ) async {
+        vacuums();
+        for (final layout in vacuumLayouts) {
+          for (final entity in ['vacuum.robo', 'vacuum.plain']) {
+            for (final extras in [false, true]) {
+              for (final width in [150.0, 190.0, 400.0]) {
+                final config = <String, Object?>{
+                  'type': 'vacuum',
+                  'entity': entity,
+                  'layout': layout,
+                  if (extras) ...{
+                    'show_fan_speed': true,
+                    'battery_entity': 'sensor.robo_battery',
+                  } else ...{
+                    'commands': const <String>[],
+                    'secondary_info': 'none',
+                  },
+                };
+                await pumpCard(
+                  tester,
+                  config,
+                  width: width,
+                  height: heightOf(config),
+                );
+                expect(
+                  tester.takeException(),
+                  isNull,
+                  reason: '$layout $entity $extras $width',
+                );
+              }
+            }
+          }
+        }
+        // A compact card is one row of the grid, a large one the tallest.
+        expect(
+          heightOf({'type': 'vacuum', 'layout': 'compact'}),
+          metrics.rowHeight,
+        );
+        expect(
+          heightOf({'type': 'vacuum', 'layout': 'large'}),
+          greaterThan(heightOf({'type': 'vacuum', 'layout': 'vertical'})),
+        );
+        // No row for the buttons once the card lists none.
+        expect(
+          heightOf({'type': 'vacuum', 'commands': const <String>[]}),
+          metrics.rowHeight,
+        );
+      });
+
+      testWidgets('compact card leaves out the buttons that do not fit', (
+        tester,
+      ) async {
+        vacuums();
+        final config = {
+          'type': 'vacuum',
+          'entity': 'vacuum.robo',
+          'layout': 'compact',
+          'battery_entity': 'sensor.robo_battery',
+        };
+        await pumpCard(tester, config, width: 420, height: metrics.rowHeight);
+        expect(buttons(tester), hasLength(5));
+        expect(find.text('Docked · 78%'), findsOneWidget);
+        // Narrower, they narrow before any is left out.
+        await pumpCard(tester, config, width: 340, height: metrics.rowHeight);
+        expect(buttons(tester), hasLength(5));
+        expect(tester.getSize(button('start')).width, lessThan(34));
+        await pumpCard(tester, config, width: 190, height: metrics.rowHeight);
+        expect(buttons(tester), ['start', 'stop']);
+        expect(find.text('Robo'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      });
+
+      testWidgets('card sets the fan speed, from a row or a large card', (
+        tester,
+      ) async {
+        vacuums();
+        for (final layout in ['horizontal', 'large']) {
+          final config = {
+            'type': 'vacuum',
+            'entity': 'vacuum.robo',
+            'layout': layout,
+            'show_fan_speed': true,
+            'battery_entity': 'sensor.robo_battery',
+          };
+          await pumpCard(tester, config, height: heightOf(config));
+          expect(find.text('Standard'), findsOneWidget, reason: layout);
+          // A large card has the battery on its top line.
+          expect(
+            find.byKey(const ValueKey('vacuum-battery')),
+            layout == 'large' ? findsOneWidget : findsNothing,
+          );
+          await tester.tap(find.byKey(const ValueKey('vacuum-fan-speed')));
+          await tester.pumpAndSettle();
+          await tester.tap(find.text('Turbo').last);
+          await tester.pumpAndSettle();
+          expect(
+            socket.calls.last,
+            'vacuum.set_fan_speed vacuum.robo {fan_speed: turbo}',
+            reason: layout,
+          );
+        }
+        // A vacuum with no speeds shows no row for them.
+        await pumpCard(tester, {
+          'type': 'vacuum',
+          'entity': 'vacuum.plain',
+          'show_fan_speed': true,
+        });
+        expect(find.byKey(const ValueKey('vacuum-fan-speed')), findsNothing);
+        expect(tester.takeException(), isNull);
+      });
+
+      testWidgets('card moves its icon only while the vacuum works', (
+        tester,
+      ) async {
+        vacuums();
+        void state(String s) => manager.entities.applyCompressed({
+          'c': {
+            'vacuum.robo': {
+              '+': {'s': s},
+            },
+          },
+        });
+        bool moving() => tester.binding.transientCallbackCount > 0;
+        final config = {
+          'type': 'vacuum',
+          'entity': 'vacuum.robo',
+          'icon_animation': true,
+        };
+        await pumpCard(tester, config);
+        expect(moving(), isFalse);
+        // Cleaning, back to its dock, and at work again: the icon starts
+        // over each time.
+        for (final (s, moves) in [
+          ('cleaning', true),
+          ('returning', true),
+          ('docked', false),
+          ('cleaning', true),
+          ('paused', false),
+        ]) {
+          state(s);
+          await tester.pump();
+          await tester.pump(const Duration(milliseconds: 400));
+          expect(moving(), moves, reason: s);
+          expect(tester.takeException(), isNull, reason: s);
+        }
+        // Still without the switch, whatever the vacuum does.
+        state('cleaning');
+        await pumpCard(tester, {'type': 'vacuum', 'entity': 'vacuum.robo'});
+        await tester.pump(const Duration(milliseconds: 400));
+        expect(moving(), isFalse);
+      });
+
+      testWidgets('tile shows the Vacuum commands feature', (tester) async {
+        vacuums();
+        await pumpCard(tester, {
+          'type': 'tile',
+          'entity': 'vacuum.busy',
+          'features': [
+            {
+              'type': 'vacuum-commands',
+              'commands': ['start_pause', 'stop'],
+            },
+          ],
+        });
+        expect(buttons(tester), ['pause', 'stop']);
+        await tester.tap(button('stop'));
+        await tester.pump();
+        expect(socket.calls, ['vacuum.stop vacuum.busy']);
+        // All it supports unless the feature lists any.
+        await pumpCard(tester, {
+          'type': 'tile',
+          'entity': 'vacuum.plain',
+          'features': [
+            {'type': 'vacuum-commands'},
+          ],
+        });
+        expect(buttons(tester), ['start', 'stop', 'return_to_base']);
+        expect(tester.takeException(), isNull);
+      });
+
+      test(
+        'starts at a toggle, and returns to its dock from cleaning',
+        () async {
+          vacuums();
+          Future<String> toggled(String entity) async {
+            socket.calls.clear();
+            await manager.runAction({'action': 'toggle'}, entity: entity);
+            return socket.calls.single;
+          }
+
+          expect(await toggled('vacuum.robo'), 'vacuum.start vacuum.robo');
+          expect(await toggled('vacuum.plain'), 'vacuum.start vacuum.plain');
+          expect(
+            await toggled('vacuum.busy'),
+            'vacuum.return_to_base vacuum.busy',
+          );
+          // One that cannot return stops.
+          manager.entities.applyCompressed({
+            'a': {
+              'vacuum.old': {
+                's': 'cleaning',
+                'a': {'supported_features': 8200},
+              },
+            },
+          });
+          expect(await toggled('vacuum.old'), 'vacuum.stop vacuum.old');
+        },
+      );
     });
 
     testWidgets('an inverted position slider fills as the cover closes', (

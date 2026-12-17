@@ -1241,6 +1241,119 @@
       "remoteAdmin": []
     }
   },
+  "nativeDashboardsVacuum": "Vacuum",
+  "@nativeDashboardsVacuum": {
+    "context": "Native Dashboards:Editor",
+    "description": "Card type in the Add card picker: a robot vacuum with its buttons, as the mushroom-vacuum-card for Home Assistant.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsVacuumHint": "A vacuum with its buttons, battery and fan speed",
+  "@nativeDashboardsVacuumHint": {
+    "context": "Native Dashboards:Editor",
+    "description": "Line under Vacuum in the Add card picker.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsVacuumBattery": "Battery sensor",
+  "@nativeDashboardsVacuumBattery": {
+    "context": "Native Dashboards:Editor",
+    "description": "Vacuum card setting: the sensor that reports the robot vacuum's battery charge.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsVacuumAnimateIcon": "Animate icon",
+  "@nativeDashboardsVacuumAnimateIcon": {
+    "context": "Native Dashboards:Editor",
+    "description": "Vacuum card switch: the icon moves while the robot vacuum cleans or returns to its dock.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsVacuumStartPause": "Start / Pause",
+  "@nativeDashboardsVacuumStartPause": {
+    "context": "Native Dashboards:Editor",
+    "description": "One of the buttons a Vacuum card or a Tile card's Vacuum commands feature can show: it starts the robot vacuum, and pauses it while it cleans.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsVacuumStop": "Stop",
+  "@nativeDashboardsVacuumStop": {
+    "context": "Native Dashboards:Editor",
+    "description": "One of the buttons a Vacuum card or a Tile card's Vacuum commands feature can show: it stops the robot vacuum.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsVacuumCleanSpot": "Clean spot",
+  "@nativeDashboardsVacuumCleanSpot": {
+    "context": "Native Dashboards:Editor",
+    "description": "One of the buttons a Vacuum card or a Tile card's Vacuum commands feature can show: the robot vacuum cleans the spot it is on.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsVacuumLocate": "Locate",
+  "@nativeDashboardsVacuumLocate": {
+    "context": "Native Dashboards:Editor",
+    "description": "One of the buttons a Vacuum card or a Tile card's Vacuum commands feature can show: the robot vacuum makes a sound so it can be found.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsVacuumReturn": "Return to dock",
+  "@nativeDashboardsVacuumReturn": {
+    "context": "Native Dashboards:Editor",
+    "description": "One of the buttons a Vacuum card or a Tile card's Vacuum commands feature can show: it sends the robot vacuum back to its dock.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
   "nativeDashboardsControls": "Controls",
   "@nativeDashboardsControls": {
     "context": "Native Dashboards:Editor",
@@ -3765,6 +3878,19 @@
   "@nativeDashboardsFeatureLockCommands": {
     "context": "Native Dashboards:Editor",
     "description": "Tile feature: a lock button and an unlock button, as Home Assistant calls it.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsFeatureVacuumCommands": "Vacuum commands",
+  "@nativeDashboardsFeatureVacuumCommands": {
+    "context": "Native Dashboards:Editor",
+    "description": "Tile feature: buttons that start, pause, stop, locate and dock a robot vacuum, as Home Assistant calls it.",
     "x-locations": {
       "device": [
         "Native dashboard in edit mode"

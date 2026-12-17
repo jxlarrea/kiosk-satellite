@@ -8,6 +8,7 @@ import '../mdi_icon.dart';
 import 'dashboard_cards.dart';
 import 'dial_cards.dart';
 import 'light_more_info.dart';
+import 'vacuum_card.dart';
 import 'volume_range.dart';
 
 /// A Tile card's features this file draws, each as Home Assistant's tile
@@ -20,6 +21,7 @@ const tileFeatureWidgets = {
   'target-temperature',
   'cover-position',
   'lock-commands',
+  'vacuum-commands',
   'alarm-modes',
   'light-color-temp',
   'numeric-input',
@@ -60,6 +62,13 @@ Widget tileFeature(
       entity,
       s,
       color,
+    ),
+    // Vacuum commands: a button for each command the feature lists, all
+    // of them unless it lists any, of those the vacuum supports.
+    'vacuum-commands' when domain == 'vacuum' => VacuumButtons(
+      scope: scope,
+      entity: entity,
+      commands: vacuumCommands(s, feature['commands']),
     ),
     'alarm-modes' when domain == 'alarm_control_panel' => _AlarmModesFeature(
       scope,

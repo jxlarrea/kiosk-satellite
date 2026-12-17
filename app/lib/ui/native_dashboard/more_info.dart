@@ -19,6 +19,7 @@ import 'glass_material.dart';
 import 'wood_material.dart';
 import 'light_more_info.dart';
 import 'map_card.dart';
+import 'vacuum_card.dart';
 
 export 'light_more_info.dart' show kelvinColor;
 
@@ -907,6 +908,51 @@ class _MoreInfoDialogState extends State<MoreInfoDialog> {
               ),
             ],
           ),
+        ];
+      // A vacuum's commands, as a Vacuum card's buttons, and its fan speed
+      // under them.
+      case 'vacuum':
+        final commands = vacuumCommands(s);
+        final speeds = vacuumFanSpeeds(s);
+        final speed = s?.attributes['fan_speed'];
+        return [
+          if (commands.isNotEmpty)
+            Wrap(
+              alignment: WrapAlignment.center,
+              spacing: 12,
+              runSpacing: 12,
+              children: [
+                for (final c in commands)
+                  // Faded while it has nothing to do, as on the card.
+                  Opacity(
+                    opacity: c.enabled ? 1 : .45,
+                    child: _CtrlButton(
+                      feel: scope.feedback,
+                      theme: t,
+                      icon: c.icon,
+                      label: m.serviceName('vacuum', c.service, c.fallback),
+                      onTap: c.enabled
+                          ? () => unawaited(
+                              m.runAction(call('vacuum.${c.service}')),
+                            )
+                          : null,
+                    ),
+                  ),
+              ],
+            ),
+          if (speeds.isNotEmpty)
+            ModeDropdown(
+              scope: scope,
+              modes: speeds,
+              current: speed is String && speed.isNotEmpty ? speed : null,
+              label: (o) => m.attributeWord('vacuum', 'fan_speed', o),
+              title: m.attributeName('vacuum', 'fan_speed', 'Fan speed'),
+              featureIcon: 'mdi:fan',
+              onPick: (o) => unawaited(
+                m.runAction(call('vacuum.set_fan_speed', {'fan_speed': o})),
+              ),
+              enabled: !off,
+            ),
         ];
       case 'climate':
         final modes = s?.attributes['hvac_modes'];

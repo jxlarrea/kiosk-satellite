@@ -31,6 +31,7 @@ const nativeCardTypes = {
   'clock-weather',
   'picture-entity',
   'cover',
+  'vacuum',
   'navigation',
   'glance',
   'picture',
@@ -861,6 +862,7 @@ class DashboardCard {
     'clock-weather',
     'picture-entity',
     'cover',
+    'vacuum',
     'glance',
     'picture',
     'badges',
@@ -944,6 +946,9 @@ class DashboardCard {
     // A picture across the section, as Home Assistant's.
     'picture-entity' => (12, 4),
     'cover' => (6, 2),
+    // A compact one is a row across the section, its buttons beside its
+    // name.
+    'vacuum' => (config['layout'] == 'compact' ? 12 : 6, 2),
     // A bar of buttons across a section.
     'navigation' => (12, 2),
     // Entities side by side, a picture across the section, and a row of
@@ -1020,6 +1025,8 @@ class DashboardCard {
     ?entity,
     ?_string(config['image_entity']),
     ?_string(config['toggle_entity']),
+    // A Vacuum card's battery sensor.
+    if (type == 'vacuum') ?_string(config['battery_entity']),
     // A Clock and weather card's temperature now, and the sun, which
     // tells day from night for its weather now.
     if (type == 'clock-weather') ...[
@@ -1201,8 +1208,9 @@ String? defaultTapKind(String type, String? entity) {
   if (type == 'picture') return 'more-info';
   if (type == 'markdown') return null;
   if (type == 'template') return 'more-info';
-  // A Cover card's own buttons move it: a tap opens its more info.
-  if (type == 'light' || type == 'thermostat' || type == 'cover') {
+  // A Cover card's own buttons move it, and a Vacuum card's start it: a
+  // tap opens its more info.
+  if (const {'light', 'thermostat', 'cover', 'vacuum'}.contains(type)) {
     return 'more-info';
   }
   switch (entity.split('.').first) {

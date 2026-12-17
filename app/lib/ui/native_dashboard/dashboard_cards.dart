@@ -28,6 +28,7 @@ import 'map_card.dart';
 import 'holder_cards.dart';
 import 'popup_card.dart';
 import 'separator_card.dart';
+import 'vacuum_card.dart';
 import 'graph_cards.dart';
 import 'more_info.dart';
 import 'navigation_card.dart';
@@ -455,6 +456,7 @@ class _DashboardCardViewState extends State<DashboardCardView> {
     'clock-weather' => ClockWeatherCard(card: card, scope: scope),
     'picture-entity' => CameraCard(card: card, scope: scope),
     'cover' => CoverCard(card: card, scope: scope),
+    'vacuum' => VacuumCard(card: card, scope: scope),
     'navigation' => NavigationCard(card: card, scope: scope),
     'glance' => GlanceCard(card: card, scope: scope),
     'picture' => PictureCard(card: card, scope: scope),

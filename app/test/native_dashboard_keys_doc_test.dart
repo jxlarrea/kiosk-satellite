@@ -26,6 +26,7 @@ const _cardNames = {
   'light': 'Light',
   'thermostat': 'Thermostat',
   'cover': 'Cover',
+  'vacuum': 'Vacuum',
   'mini-graph': 'Mini graph',
   'clock-weather': 'Clock and weather',
   'clock': 'Clock',

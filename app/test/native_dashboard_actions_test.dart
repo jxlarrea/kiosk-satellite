@@ -206,6 +206,10 @@ void main() {
     'a Cover card opens its more info, the way it says the cover opens',
     () async {
       expect(defaultTapKind('cover', 'cover.blinds'), 'more-info');
+      // A Vacuum card too, and a tile of a vacuum, which a stray tap must
+      // not start.
+      expect(defaultTapKind('vacuum', 'vacuum.robo'), 'more-info');
+      expect(defaultTapKind('tile', 'vacuum.robo'), 'more-info');
       // A tile of a cover still toggles it.
       expect(defaultTapKind('tile', 'cover.blinds'), 'toggle');
       expect(coverOpens(null), 'left');

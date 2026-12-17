@@ -981,6 +981,8 @@ class DashboardTheme {
         _ => _stateRed,
       },
       'cover' => dark ? const Color(0xFFB9A0E6) : const Color(0xFF6B4FA3),
+      // A vacuum in trouble is red.
+      'vacuum' when s?.state == 'error' => _stateRed,
       _ => primary,
     };
   }
@@ -1734,6 +1736,7 @@ Color _googleHomeStateColor(EntityState? s, _Palette p) {
       >= 30 => p.orange,
       _ => p.red,
     },
+    'vacuum' when state == 'error' => p.red,
     'vacuum' || 'lawn_mower' => p.teal,
     'person' || 'device_tracker' => state == 'home' ? p.green : p.blue,
     'siren' => p.red,
@@ -1825,6 +1828,9 @@ bool entityIsActive(EntityState? s) {
     'lock' => s.state == 'unlocked',
     'climate' => s.state != 'off',
     'media_player' => s.state == 'playing',
+    // A vacuum at work, on its way back or in trouble, as Home Assistant
+    // counts it: all but docked, idle and paused.
+    'vacuum' => !const {'docked', 'idle', 'paused', 'off'}.contains(s.state),
     _ => s.state == 'on' || s.state == 'home',
   };
 }
@@ -1879,6 +1885,7 @@ String domainIcon(EntityState? s, {String? fallbackDomain}) {
     'media_player' => 'mdi:speaker',
     'camera' => 'mdi:cctv',
     'person' => 'mdi:account',
+    'vacuum' => 'mdi:robot-vacuum',
     // A binary sensor by what it senses, as Home Assistant draws it.
     'binary_sensor' => switch (s?.attributes['device_class']) {
       'door' => active ? 'mdi:door-open' : 'mdi:door-closed',

@@ -5,6 +5,7 @@ import 'package:kiosk_satellite/managers/native_dashboards/dashboard_model.dart'
 import 'package:kiosk_satellite/ui/native_dashboard/dashboard_skins.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/dashboard_theme.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/settings_schema.dart';
+import 'package:kiosk_satellite/ui/native_dashboard/vacuum_card.dart';
 
 void main() {
   Future<BuildContext> contextOf(WidgetTester tester) async {
@@ -965,6 +966,102 @@ void main() {
       {'type': 'cover-position'},
     ]);
     expect(of(tileAsks, 'confirm_close:$f').apply!(false), feature);
+  });
+
+  testWidgets('a Vacuum card picks its layout, buttons, fan speed and battery, '
+      'and a Tile its Vacuum commands', (tester) async {
+    final context = await contextOf(tester);
+    List<String> ids(Map<String, Object?> card) => [
+      for (final g in cardSettings(context, card, h24: false))
+        for (final r in g.rows) r.id,
+    ];
+    SettingRow of(Map<String, Object?> card, String id) =>
+        row(cardSettings(context, card, h24: false), id);
+
+    final card = <String, Object?>{'type': 'vacuum', 'entity': 'vacuum.robo'};
+    expect(
+      ids(card),
+      containsAll([
+        'entity',
+        'icon',
+        'color',
+        'layout',
+        'secondary_info',
+        'icon_animation',
+        'commands',
+        'show_fan_speed',
+        'battery_entity',
+      ]),
+    );
+    expect(of(card, 'entity').domains, ['vacuum']);
+    // Horizontal unless set, and only another layout is kept.
+    final layout = of(card, 'layout');
+    expect((layout.kind, layout.value), ('select', 'horizontal'));
+    expect(layout.options, [
+      ('horizontal', 'Horizontal'),
+      ('vertical', 'Vertical'),
+      ('compact', 'Compact'),
+      ('large', 'Large'),
+    ]);
+    final large = layout.apply!('large');
+    expect(large['layout'], 'large');
+    expect(of(large, 'layout').apply!('horizontal'), card);
+    // A compact card has no row for the fan speed.
+    expect(ids(layout.apply!('compact')), isNot(contains('show_fan_speed')));
+    expect(of(card, 'show_fan_speed').apply!(true)['show_fan_speed'], isTrue);
+    expect(of(card, 'icon_animation').title, 'Animate icon');
+    expect(of(card, 'icon_animation').apply!(true)['icon_animation'], isTrue);
+    final battery = of(card, 'battery_entity');
+    expect(
+      (battery.kind, battery.title, battery.allowClear),
+      ('entity', 'Battery sensor', true),
+    );
+    expect(battery.domains, ['sensor']);
+    expect(
+      battery.apply!('sensor.robo_battery')['battery_entity'],
+      'sensor.robo_battery',
+    );
+    // Every button until some are left out, in Home Assistant's order.
+    final commands = of(card, 'commands');
+    expect((commands.kind, commands.title), ('chips', 'Buttons'));
+    expect(commands.value, vacuumCommandNames);
+    expect(commands.options, [
+      ('start_pause', 'Start / Pause'),
+      ('stop', 'Stop'),
+      ('clean_spot', 'Clean spot'),
+      ('locate', 'Locate'),
+      ('return_home', 'Return to dock'),
+    ]);
+    final two = commands.apply!(['return_home', 'start_pause']);
+    expect(two['commands'], ['start_pause', 'return_home']);
+    expect(of(two, 'commands').value, ['start_pause', 'return_home']);
+    expect(of(two, 'commands').apply!(vacuumCommandNames), card);
+    expect(commands.apply!(const <String>[])['commands'], isEmpty);
+    // Its icon takes a color by state, as a Tile's.
+    expect(
+      row(cardSettings(context, card, h24: false), 'color_rules').options,
+      contains(('color', 'Icon color')),
+    );
+
+    // A Tile of a vacuum offers Vacuum commands, with the same buttons.
+    const f = 'vacuum-commands';
+    final tile = <String, Object?>{'type': 'tile', 'entity': 'vacuum.robo'};
+    expect(tileFeaturesFor('vacuum.robo'), [f]);
+    expect(of(tile, 'feature:$f').title, 'Vacuum commands');
+    expect(ids(tile), isNot(contains('commands:$f')));
+    final feature = of(tile, 'feature:$f').apply!(true);
+    expect(feature['features'], [
+      {'type': f},
+    ]);
+    final chips = of(feature, 'commands:$f');
+    expect((chips.kind, chips.parent), ('chips', 'feature:$f'));
+    expect(chips.value, vacuumCommandNames);
+    expect(chips.apply!(['stop'])['features'], [
+      {
+        'type': f,
+        'commands': ['stop'],
+      },
+    ]);
   });
 
   testWidgets('Dashboard settings put a dashboard\'s popups at the bottom or '

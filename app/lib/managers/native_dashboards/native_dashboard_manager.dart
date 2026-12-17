@@ -2908,6 +2908,17 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
             : state[0].toUpperCase() + state.substring(1).replaceAll('_', ' '));
   }
 
+  /// The service a toggle calls on a vacuum in state [s]: `start`, or for
+  /// one that cleans `return_to_base`, or `stop` when it supports no
+  /// return (Home Assistant's RETURN_HOME bit, 16).
+  static String _vacuumToggle(EntityState? s) {
+    if (s?.state != 'cleaning' && s?.state != 'on') return 'start';
+    final features = s?.attributes['supported_features'];
+    return features is num && features.toInt() & 16 == 0
+        ? 'stop'
+        : 'return_to_base';
+  }
+
   /// Runs a card action: Home Assistant's `tap_action` shapes, `ks://`
   /// links for navigate and url, and `kiosk-action`, which runs the
   /// Kiosk Satellite action in `kiosk_action` as a gesture does.
@@ -2930,6 +2941,9 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
             entities[entity]?.state == 'locked'
                 ? ('lock', 'unlock')
                 : ('lock', 'lock'),
+          // A vacuum has no toggle in Home Assistant: it starts, and one
+          // that cleans goes back to its dock, or stops where it has none.
+          'vacuum' => ('vacuum', _vacuumToggle(entities[entity])),
           _ => ('homeassistant', 'toggle'),
         };
         final ok = await socket.callService(
