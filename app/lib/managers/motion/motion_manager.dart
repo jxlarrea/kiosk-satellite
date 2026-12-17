@@ -88,6 +88,7 @@ class MotionManager extends Manager {
     this._selfLightQuiet = const Duration(milliseconds: 2500),
     this._retryFloor = const Duration(seconds: 5),
     this._pauseCeiling = const Duration(minutes: 3),
+    this._maxStartFailures = 4,
   });
 
   final SettingsManager _settings;
@@ -515,6 +516,28 @@ class MotionManager extends Manager {
   /// ceiling. Injectable for tests only.
   final Duration _retryFloor;
   static const _retryCeiling = Duration(seconds: 60);
+
+  /// Consecutive starts that failed without delivering a single frame before
+  /// retries pause until camera settings change.
+  final int _maxStartFailures;
+  int _startFailures = 0;
+  bool _sessionFramed = false;
+
+  /// True once the selected camera failed [_maxStartFailures] times in a row
+  /// without delivering any frames. Shown in Camera settings and cleared when
+  /// frames arrive or camera settings change.
+  final cameraFailed = ValueNotifier<bool>(false);
+
+  void _setCameraFailed(bool value) {
+    if (cameraFailed.value == value) return;
+    cameraFailed.value = value;
+    bus.publish(const RemoteStatusChanged('camera-analysis'));
+  }
+
+  void _resetCameraFailure() {
+    _startFailures = 0;
+    _setCameraFailed(false);
+  }
 
   /// A voice interaction is running (see the class comment). Mirrors the
   /// wake-word manager's suspended state, entered a beat earlier on the
@@ -961,10 +984,23 @@ class MotionManager extends Manager {
           e.key == defs.lockdownEnabled.key ||
           e.key == defs.kioskEnabled.key ||
           e.key == defs.kioskDisableGestures.key;
-      if (!handGate) _stop();
+      if (!handGate) {
+        _resetCameraFailure();
+        _stop();
+      }
       _sync();
       _syncHandsHeld();
     });
+
+    commands.register(
+      Command(
+        name: 'getCameraAnalysisStatus',
+        description:
+            'Whether the selected camera stopped retrying after failing to '
+            'deliver detection frames.',
+        handler: (_) async => CommandResult.ok({'failed': cameraFailed.value}),
+      ),
+    );
 
     commands.register(
       Command(
@@ -1075,6 +1111,9 @@ class MotionManager extends Manager {
       _stop();
       return;
     }
+    if (cameraFailed.value && _rtspDemand == false && _intercomVideo == null) {
+      return;
+    }
     // A preview in progress keeps the session it is drawn from as it
     // is; the hold's end runs this again and settles it.
     if (_previewHolding &&
@@ -1158,6 +1197,7 @@ class MotionManager extends Manager {
       _streamIntercom = _intercomVideo;
       _streamPlugin = plugin;
       _boundBlind = !_screenOn;
+      _sessionFramed = false;
       log.info(
         name,
         'camera on (fps=$fps sensitivity=$sensitivity cam=$camera'
@@ -1205,8 +1245,11 @@ class MotionManager extends Manager {
             (tick) {
               // Frames flowing again: the session is healthy, forget any
               // accumulated rebind backoff and any blind-bind suspicion.
+              _sessionFramed = true;
+              _resetCameraFailure();
               _retryDelay = _retryFloor;
               _boundBlind = false;
+              if (tick.isReady) return;
               // A frame for Ground Control (Vision Match): every look gets
               // an answer, a failed one during a voice turn.
               if (tick.isVision) {
@@ -1299,10 +1342,12 @@ class MotionManager extends Manager {
               if (_intercomVideo != null) {
                 bus.publish(const IntercomCameraLost());
               }
+              final details = e is PlatformException ? e.details : null;
+              final transient = details is Map && details['transient'] == true;
               // The plugin hears it and decides whether to open again;
               // the other legs rebind on the backoff.
               _losePlugin('camera_failed');
-              _onCameraLost();
+              _onCameraLost(transient: transient);
             },
           );
     } finally {
@@ -1317,8 +1362,10 @@ class MotionManager extends Manager {
   /// when the panel is off — rebinding under a dark panel is refused the
   /// same way the eviction happened, so the ScreenStateChanged listener
   /// owns that case.
-  void _onCameraLost({bool detached = false}) {
+  void _onCameraLost({bool detached = false, bool transient = false}) {
     final dead = _camera;
+    final framed = _sessionFramed;
+    _sessionFramed = false;
     if (dead == null) return;
     _camera = null;
     _setFacePosition(null);
@@ -1328,6 +1375,20 @@ class MotionManager extends Manager {
     if (!_screenOn) {
       log.info(name, 'camera revoked with the screen off; rebinding on wake');
       return;
+    }
+    if (framed) {
+      _startFailures = 0;
+    } else if (!transient) {
+      _startFailures++;
+      if (_startFailures >= _maxStartFailures) {
+        _setCameraFailed(true);
+        log.warn(
+          name,
+          'camera failed $_startFailures times in a row without delivering '
+          'a frame; pausing retries until camera settings change',
+        );
+        return;
+      }
     }
     final delay = _retryDelay;
     final doubled = _retryDelay * 2;
@@ -1728,6 +1789,7 @@ class MotionManager extends Manager {
     _retry = null;
     _retryDelay = _retryFloor;
     _boundBlind = false;
+    _sessionFramed = false;
     // A session torn down under a preview (the camera switched off, a
     // tuning change) takes the preview with it: its frames are gone. So
     // does the tester's reading: the hand it described is unseen now.
@@ -1833,6 +1895,7 @@ class MotionManager extends Manager {
     facePreview.dispose();
     previewComing.dispose();
     handTest.dispose();
+    cameraFailed.dispose();
     _presence.dispose();
   }
 }

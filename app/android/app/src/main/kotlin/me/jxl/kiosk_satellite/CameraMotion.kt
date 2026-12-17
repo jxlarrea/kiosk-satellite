@@ -395,9 +395,12 @@ class CameraMotion(
     @Volatile private var diagnosticSession = CameraDiagnostics.session("camera")
     private var listenerSession = CameraDiagnostics.session("rtsp")
     private val capturePolicy = CameraCapturePolicy()
+    private val legacyAnalysis by lazy { CameraLegacyAnalysis.of(context) }
     private var captureCameraId: String? = null
     private var closingCamera: CameraInfo? = null
     private var closingEncoder: CameraRtspEncoder? = null
+    private var previewAnalysis: CameraPreviewAnalysis? = null
+    private var closingPreviewAnalysis: CameraPreviewAnalysis? = null
     private var boundRtsp = false
     private var boundRtspServer: CameraRtspServer? = null
     private var boundVideoConfig: Map<*, *>? = null
@@ -1156,17 +1159,19 @@ class CameraMotion(
             val cameraClosed = closingCamera == null ||
                 closingCamera?.cameraState?.value?.type == CameraState.Type.CLOSED
             val encoderClosed = closingEncoder == null || closingEncoder?.isClosed == true
-            if (cameraClosed && encoderClosed) {
-                if (closingCamera != null || closingEncoder != null) {
+            val previewClosed = closingPreviewAnalysis == null || closingPreviewAnalysis?.isClosed == true
+            if (cameraClosed && encoderClosed && previewClosed) {
+                if (closingCamera != null || closingEncoder != null || closingPreviewAnalysis != null) {
                     CameraDiagnostics.record(diagnosticId, "previous session closed", "waitMs=${SystemClock.elapsedRealtime() - startedAt}")
                 }
                 closingCamera = null
                 closingEncoder = null
+                closingPreviewAnalysis = null
                 bindCamera(facing, sink, mySession)
             } else if (SystemClock.elapsedRealtime() >= deadline) {
                 sink.error("camera", "previous camera session has not finished closing: " +
                     "cameraClosed=$cameraClosed, cameraState=${closingCamera?.cameraState?.value?.type}, " +
-                    "encoderClosed=$encoderClosed, waitMs=${SystemClock.elapsedRealtime() - startedAt}", null)
+                    "encoderClosed=$encoderClosed, previewClosed=$previewClosed, waitMs=${SystemClock.elapsedRealtime() - startedAt}", null)
             } else mainHandler.postDelayed(awaitClose, 50L)
         }
         awaitClose.run()
@@ -1187,6 +1192,51 @@ class CameraMotion(
         activeFacing = facing
         start(facing, sink)
         return true
+    }
+
+    private fun retryLegacyPreviewAnalysis(
+        facing: CameraSelector,
+        sink: EventChannel.EventSink,
+        cameraId: String,
+        reason: String,
+    ): Boolean {
+        if (!legacyAnalysis.remember(cameraId)) return false
+        val wasRtsp = boundRtsp
+        val intercom = boundIntercom
+        val server = boundRtspServer
+        Log.w(TAG, "camera $cameraId could not start ImageAnalysis; switching to SurfaceTexture preview analysis: $reason")
+        CameraDiagnostics.record(
+            diagnosticSession,
+            "legacy analysis fallback",
+            "camera=$cameraId, switching to SurfaceTexture preview: $reason",
+        )
+        releaseCamera(keepPendingRtspClients = true)
+        boundRtsp = wasRtsp
+        boundRtspServer = server
+        boundIntercom = intercom
+        activeFacing = facing
+        start(facing, sink)
+        return true
+    }
+
+    private fun shouldSamplePreviewFrame(now: Long, waitingFirstFrame: Boolean): Boolean {
+        if (waitingFirstFrame) return true
+        if (deviceCamera?.hasPendingAnalysisSnapshot() == true) return true
+        if (!motionWanted && !facesWanted && !fingersWanted && !previewWanted && pluginFrames == null && !enrollFrames) {
+            return false
+        }
+        if (enrollFrames) {
+            return !paused && now - lastEnrollNs >= ENROLL_INTERVAL_NS && !groundControl.busy(now)
+        }
+        if (pluginFrames != null && !paused) return true
+        if (previewUntilNs > now && !paused && now - lastPreviewNs >= previewIntervalNs) return true
+        if (remoteFaces && facesWanted && !paused && !(remoteHands && fingersWanted && !handsHeld) &&
+            groundControl.hurried(now)
+        ) {
+            val every = max(GroundControlVision.UNNAMED_INTERVAL_NS, groundControl.faceIntervalNs)
+            if (now - lastVisionRunNs >= every && !groundControl.busy(now)) return true
+        }
+        return lastProcessedNs == 0L || now - lastProcessedNs >= frameIntervalNs
     }
 
     /** A new session for a call's video, at the shape the device turned to. */
@@ -1308,28 +1358,14 @@ class CameraMotion(
                 snapshotTarget?.takeIf { jpegHung && includeAnalysis && captureLevel < 2 },
             ).maxBy { it.width * it.height }
             val resolution = streamAnalysisResolutionSelector(analysisSize)
+            val usePreviewAnalysis = legacyCamera && legacyAnalysis.marked(cameraId)
+            val videoServer = if (boundRtsp) rtsp else null
+            val videoConfig = if (videoServer != null) rtspConfig else boundIntercom
 
-            val analysisBuilder = ImageAnalysis.Builder()
-                .setResolutionSelector(resolution)
-                .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
-            if (boundVideo) applyStreamingExposure(analysisBuilder, cameraProvider, selector)
-            else applyLowLightExposure(analysisBuilder, cameraProvider, selector)
-            val imageAnalysis = analysisBuilder.build()
-            // The frames' rotationDegrees is relative to this. Left unset,
-            // CameraX took ROTATION_0 on a tablet held in landscape whose
-            // natural orientation is portrait (Tab S8: front sensor at 270,
-            // display at ROTATION_90), so upright frames came labeled 270
-            // and every reader of the label turned them on their side: the
-            // face and hand models, the camera preview and Ground Control.
-            // It follows the display for the whole session too: a session
-            // bound as the app starts can meet the display still in its
-            // natural orientation, before the Activity turns it.
-            imageAnalysis.targetRotation = currentDisplayRotation()
-            followDisplayRotation(mySession, imageAnalysis)
-            var firstFrame = true
+            val firstFrame = java.util.concurrent.atomic.AtomicBoolean(true)
+            var imageAnalysis: ImageAnalysis? = null
             val analyzer = ImageAnalysis.Analyzer { image ->
-                if (session == mySession && firstFrame) {
-                    firstFrame = false
+                if (session == mySession && firstFrame.compareAndSet(true, false)) {
                     streamPause = LegacyStreamPause()
                     prevGrid = null
                     recentGrids.clear()
@@ -1341,20 +1377,156 @@ class CameraMotion(
                     // The shim's thread exists only once a camera is open, so
                     // the first frame is the earliest a HAL1 device shows.
                     LegacyCameraShim.of(context).markIfShim()
-                    Log.i(TAG, "camera $cameraId first frame ${image.width}x${image.height}, " +
+                    val sourceKind = if (usePreviewAnalysis) "SurfaceTexture" else "ImageAnalysis"
+                    Log.i(TAG, "camera $cameraId first frame ${image.width}x${image.height} ($sourceKind), " +
                         "capture fallback=$captureLevel, RTSP=$boundRtsp")
                     CameraDiagnostics.record(diagnosticId, if (captureLevel > 0) "analysis recovered" else "first analysis frame", "camera=$cameraId, " +
-                        "actual=${image.width}x${image.height}, rotation=${image.imageInfo.rotationDegrees}, extraRotation=${CameraRotation.extraDegrees}, " +
+                        "source=$sourceKind, actual=${image.width}x${image.height}, rotation=${image.imageInfo.rotationDegrees}, extraRotation=${CameraRotation.extraDegrees}, " +
                         "fallback=$captureLevel, RTSP=$boundRtsp")
+                    mainHandler.post {
+                        if (session == mySession) sink.success(mapOf("ready" to true))
+                    }
                 }
                 analyze(image, sink, mySession)
-                if (legacyStream) stopStreamUntilNextSlot(imageAnalysis, mySession, cameraId)
+                val boundAnalysis = imageAnalysis
+                if (legacyStream && boundAnalysis != null) stopStreamUntilNextSlot(boundAnalysis, mySession, cameraId)
             }
-            imageAnalysis.setAnalyzer(analysisExecutor, analyzer)
-            analysis = if (includeAnalysis) imageAnalysis else null
 
-            val videoServer = if (boundRtsp) rtsp else null
-            val videoConfig = if (videoServer != null) rtspConfig else boundIntercom
+            if (includeAnalysis && !usePreviewAnalysis) {
+                val analysisBuilder = ImageAnalysis.Builder()
+                    .setResolutionSelector(resolution)
+                    .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
+                if (boundVideo) applyStreamingExposure(analysisBuilder, cameraProvider, selector)
+                else applyLowLightExposure(analysisBuilder, cameraProvider, selector)
+                imageAnalysis = analysisBuilder.build().also { built ->
+                    // The frames' rotationDegrees is relative to this. Left unset,
+                    // CameraX took ROTATION_0 on a tablet held in landscape whose
+                    // natural orientation is portrait (Tab S8: front sensor at 270,
+                    // display at ROTATION_90), so upright frames came labeled 270
+                    // and every reader of the label turned them on their side: the
+                    // face and hand models, the camera preview and Ground Control.
+                    // It follows the display for the whole session too: a session
+                    // bound as the app starts can meet the display still in its
+                    // natural orientation, before the Activity turns it.
+                    built.targetRotation = currentDisplayRotation()
+                    built.setAnalyzer(analysisExecutor, analyzer)
+                }
+            }
+            analysis = imageAnalysis
+
+            val standaloneAnalysisPreview = if (includeAnalysis && usePreviewAnalysis && videoConfig == null) {
+                val previewBuilder = androidx.camera.core.Preview.Builder()
+                    .setResolutionSelector(resolution)
+                applyLowLightExposure(previewBuilder, cameraProvider, selector)
+                previewBuilder.build().also { preview ->
+                    preview.targetRotation = currentDisplayRotation()
+                    val executor = ContextCompat.getMainExecutor(context)
+                    preview.setSurfaceProvider(executor) { request ->
+                        if (session != mySession) {
+                            request.willNotProvideSurface()
+                            return@setSurfaceProvider
+                        }
+                        var finished = false
+                        var prepared: CameraPreviewAnalysis? = null
+                        var preparing = false
+                        var latestRawTransform: RtspVideoTransform? = null
+                        var latestRotation = 0
+                        val scaled = videoPictureSize(
+                            analysisSize.width to analysisSize.height,
+                            request.resolution.width to request.resolution.height,
+                        ).let { (w, h) -> Size(w, h) }
+                        fun finishRequest() {
+                            finished = true
+                            request.clearTransformationInfoListener()
+                        }
+                        request.addRequestCancellationListener(executor) { finishRequest() }
+                        request.setTransformationInfoListener(executor) { info ->
+                            if (finished) return@setTransformationInfoListener
+                            if (session != mySession) {
+                                request.willNotProvideSurface()
+                                finishRequest()
+                                return@setTransformationInfoListener
+                            }
+                            val rawTransform = RtspVideoTransform(
+                                info.rotationDegrees,
+                                cameraInfo.sensorRotationDegrees,
+                                cameraInfo.lensFacing == CameraSelector.LENS_FACING_FRONT,
+                                info.hasCameraTransform(),
+                            )
+                            val existing = prepared
+                            if (existing != null) {
+                                existing.updateTransform(rawTransform, info.rotationDegrees)
+                                return@setTransformationInfoListener
+                            }
+                            latestRawTransform = rawTransform
+                            latestRotation = info.rotationDegrees
+                            if (preparing) return@setTransformationInfoListener
+                            preparing = true
+                            val bridge = CameraPreviewAnalysis(
+                                request.resolution,
+                                scaled,
+                                rawTransform,
+                                info.rotationDegrees,
+                                shouldSample = { nowNs -> shouldSamplePreviewFrame(nowNs, firstFrame.get()) },
+                                analysisExecutor = analysisExecutor,
+                                diagnosticSession = diagnosticId,
+                                onAlive = {
+                                    if (session == mySession) lastFrameAtMs = SystemClock.elapsedRealtime()
+                                },
+                                onError = { message ->
+                                    mainHandler.post {
+                                        if (session == mySession) sink.error("camera", message, null)
+                                    }
+                                },
+                                onFrame = { image -> analyzer.analyze(image) },
+                            )
+                            kotlin.concurrent.thread(name = "camera-preview-setup") {
+                                val made = try {
+                                    Result.success(bridge.surface())
+                                } catch (e: Exception) {
+                                    Result.failure(e)
+                                }
+                                executor.execute {
+                                    preparing = false
+                                    val surface = made.getOrElse { e ->
+                                        request.willNotProvideSurface()
+                                        if (!finished) finishRequest()
+                                        CameraDiagnostics.record(
+                                            diagnosticId, "preview analysis surface failure",
+                                            "requested=$analysisSize, actual=${request.resolution}", true, e,
+                                        )
+                                        if (session == mySession) {
+                                            sink.error("camera", "could not start camera preview analysis: ${e.message}", null)
+                                        }
+                                        return@execute
+                                    }
+                                    if (finished || session != mySession) {
+                                        request.willNotProvideSurface()
+                                        if (!finished) finishRequest()
+                                        kotlin.concurrent.thread(name = "camera-preview-release") { bridge.close() }
+                                        return@execute
+                                    }
+                                    prepared = bridge
+                                    previewAnalysis = bridge
+                                    val latest = latestRawTransform
+                                    if (latest != null && (latest != rawTransform || latestRotation != info.rotationDegrees)) {
+                                        bridge.updateTransform(latest, latestRotation)
+                                    }
+                                    request.provideSurface(surface, executor) {
+                                        finishRequest()
+                                        if (previewAnalysis === bridge) previewAnalysis = null
+                                        kotlin.concurrent.thread(name = "camera-preview-release") { bridge.close() }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            } else null
+            if (videoConfig == null) {
+                followDisplayRotation(mySession, imageAnalysis, standaloneAnalysisPreview)
+            }
+
             val videoPreview = videoConfig?.let { config ->
                 val height = if (captureLevel >= 2) 480 else (config["height"] as? Number)?.toInt() ?: 480
                 val width = if (captureLevel >= 2) 640 else (config["width"] as? Number)?.toInt() ?: 640
@@ -1367,7 +1539,7 @@ class CameraMotion(
                 val previewBuilder = androidx.camera.core.Preview.Builder()
                     .setTargetRotation(displayRotation())
                     .setResolutionSelector(videoResolutionSelector(Size(width, height), exact = captureLevel < 2))
-                if (!includeAnalysis) applyStreamingPreviewExposure(previewBuilder, cameraProvider, selector)
+                if (!includeAnalysis || usePreviewAnalysis) applyStreamingPreviewExposure(previewBuilder, cameraProvider, selector)
                 previewBuilder.build().also { preview ->
                         val executor = ContextCompat.getMainExecutor(context)
                         preview.setSurfaceProvider(executor) { request ->
@@ -1377,17 +1549,23 @@ class CameraMotion(
                             var prepared: CameraRtspEncoder? = null
                             var preparing = false
                             var latestTransform: RtspVideoTransform? = null
+                            var latestRawTransform: RtspVideoTransform? = null
+                            var latestRawRotation = 0
                             // The camera can hand over more than it was asked for.
                             val scaled = videoPictureSize(width to height,
                                 request.resolution.width to request.resolution.height)
                                 .let { (scaledWidth, scaledHeight) -> Size(scaledWidth, scaledHeight) }
+                            val analysisScaled = videoPictureSize(
+                                analysisSize.width to analysisSize.height,
+                                request.resolution.width to request.resolution.height,
+                            ).let { (w, h) -> Size(w, h) }
                             val listener = object : DisplayManager.DisplayListener {
                                 override fun onDisplayAdded(id: Int) {}
                                 override fun onDisplayRemoved(id: Int) {}
                                 override fun onDisplayChanged(id: Int) {
                                     if (!finished && session == mySession) {
                                         val rotation = displayRotation()
-                                        imageAnalysis.targetRotation = rotation
+                                        imageAnalysis?.targetRotation = rotation
                                         preview.targetRotation = rotation
                                     }
                                 }
@@ -1406,10 +1584,15 @@ class CameraMotion(
                                     finishRequest()
                                     return@setTransformationInfoListener
                                 }
-                                val transform = RtspVideoTransform(CameraRotation.turned(info.rotationDegrees),
+                                val rawTransform = RtspVideoTransform(
+                                    info.rotationDegrees,
                                     cameraInfo.sensorRotationDegrees,
                                     cameraInfo.lensFacing == CameraSelector.LENS_FACING_FRONT,
-                                    info.hasCameraTransform())
+                                    info.hasCameraTransform(),
+                                )
+                                val transform = rawTransform.copy(
+                                    rotationDegrees = CameraRotation.turned(info.rotationDegrees),
+                                )
                                 val existing = prepared
                                 if (existing != null) {
                                     // An encoder's size is fixed, so a turned
@@ -1425,18 +1608,31 @@ class CameraMotion(
                                         return@setTransformationInfoListener
                                     }
                                     existing.updateTransform(transform)
+                                    existing.updateAnalysisTransform(rawTransform, info.rotationDegrees)
                                     return@setTransformationInfoListener
                                 }
                                 latestTransform = transform
+                                latestRawTransform = rawTransform
+                                latestRawRotation = info.rotationDegrees
                                 if (preparing) return@setTransformationInfoListener
                                 preparing = true
+                                val analysisTap = if (includeAnalysis && usePreviewAnalysis) {
+                                    GlAnalysisTap(
+                                        analysisScaled,
+                                        rawTransform,
+                                        info.rotationDegrees,
+                                        shouldSample = { nowNs -> shouldSamplePreviewFrame(nowNs, firstFrame.get()) },
+                                        analysisExecutor = analysisExecutor,
+                                        onFrame = { image -> analyzer.analyze(image) },
+                                    )
+                                } else null
                                 val encoder = CameraRtspEncoder(fps, bitrate,
                                     { units -> if (session == mySession) {
                                         videoServer?.config(units)
                                         IntercomVideoHub.config(units)
                                     } },
                                     { units, time -> if (session == mySession) {
-                                        if (!includeAnalysis) lastFrameAtMs = SystemClock.elapsedRealtime()
+                                        if (!includeAnalysis || usePreviewAnalysis) lastFrameAtMs = SystemClock.elapsedRealtime()
                                         videoServer?.frame(units, time)
                                         IntercomVideoHub.frame(units, time)
                                     } },
@@ -1458,7 +1654,7 @@ class CameraMotion(
                                 // so the whole setup can happen here.
                                 kotlin.concurrent.thread(name = "camera-rtsp-setup") {
                                     val made = try {
-                                        Result.success(encoder.surface(request.resolution, transform, scaled))
+                                        Result.success(encoder.surface(request.resolution, transform, scaled, analysisTap))
                                     } catch (e: Exception) {
                                         Result.failure(e)
                                     }
@@ -1486,6 +1682,10 @@ class CameraMotion(
                                         IntercomVideoHub.attach(encoder)
                                         if (!includeAnalysis) deviceCamera?.sharedVideoSnapshot = encoder::snapshot
                                         latestTransform?.takeIf { it != transform }?.let(encoder::updateTransform)
+                                        val latestRaw = latestRawTransform
+                                        if (latestRaw != null && (latestRaw != rawTransform || latestRawRotation != info.rotationDegrees)) {
+                                            encoder.updateAnalysisTransform(latestRaw, latestRawRotation)
+                                        }
                                         request.provideSurface(surface, executor) {
                                             finishRequest()
                                             IntercomVideoHub.detach(encoder)
@@ -1510,56 +1710,68 @@ class CameraMotion(
                 if (target != null) it.buildCapture(target) else it.buildCapture()
             }
             // A video stream keeps the repeating request running whatever
-            // the analyzer does, so there is nothing to stop.
-            legacyStream = legacyCamera && videoPreview == null
+            // the analyzer does, so there is nothing to stop. SurfaceTexture
+            // preview analysis already skips readback between slots itself.
+            legacyStream = legacyCamera && videoPreview == null && !usePreviewAnalysis
             streamRestartedAtMs = 0L
             streamRestartNs = 0L
-            streamRestart = Runnable {
-                if (session != mySession) return@Runnable
-                streamRestartedAtMs = SystemClock.elapsedRealtime()
-                streamRestartNs = System.nanoTime()
-                imageAnalysis.setAnalyzer(analysisExecutor, analyzer)
+            streamRestart = imageAnalysis?.let { boundAnalysis ->
+                Runnable {
+                    if (session != mySession) return@Runnable
+                    streamRestartedAtMs = SystemClock.elapsedRealtime()
+                    streamRestartNs = System.nanoTime()
+                    boundAnalysis.setAnalyzer(analysisExecutor, analyzer)
+                }
             }
+            val analysisUseCase: androidx.camera.core.UseCase? = imageAnalysis ?: standaloneAnalysisPreview
             try {
                 cameraProvider.unbindAll()
                 val camera = if (videoPreview != null) {
                     try {
                         val uses = mutableListOf<androidx.camera.core.UseCase>(videoPreview)
-                        if (includeAnalysis) uses.add(imageAnalysis)
+                        if (imageAnalysis != null) uses.add(imageAnalysis)
                         if (imageCapture != null) uses.add(imageCapture)
                         cameraProvider.bindToLifecycle(owner, selector, *uses.toTypedArray())
                             .also { deviceCamera?.sharedCapture = imageCapture }
                     } catch (e: Exception) {
                         CameraDiagnostics.record(diagnosticId, "bind failure", "camera=$cameraId, fallback=$captureLevel", true, e)
+                        if (legacyCamera && includeAnalysis && !usePreviewAnalysis &&
+                            retryLegacyPreviewAnalysis(facing, sink, cameraId, e.message ?: "capture binding failed")
+                        ) return@addListener
                         if (retryRtsp(facing, sink, e.message ?: "capture binding failed")) return@addListener
                         throw e
                     }
                 } else if (imageCapture != null) {
+                    val primary = checkNotNull(analysisUseCase)
                     try {
                         cameraProvider.bindToLifecycle(
-                            owner, selector, imageAnalysis, imageCapture)
+                            owner, selector, primary, imageCapture)
                             .also { deviceCamera.sharedCapture = imageCapture }
                     } catch (e: Exception) {
                         // Reuse an analysis frame for snapshots if this camera
                         // cannot provide a separate JPEG output.
                         Log.w(TAG, "no capture alongside analysis: ${e.message}")
                         CameraDiagnostics.record(diagnosticId, "snapshot output rejected", "camera=$cameraId, using analysis snapshots", true, e)
-                        cameraProvider.bindToLifecycle(owner, selector, imageAnalysis)
+                        cameraProvider.bindToLifecycle(owner, selector, primary)
                     }
                 } else {
-                    cameraProvider.bindToLifecycle(owner, selector, imageAnalysis)
+                    cameraProvider.bindToLifecycle(owner, selector, checkNotNull(analysisUseCase))
                 }
                 boundCamera = camera
                 Flashlight.attach(camera, owner)
                 deviceCamera?.sharedCaptureCamera = camera.cameraInfo
                 deviceCamera?.sharedAnalysis = includeAnalysis && deviceCamera?.sharedCapture == null
                 deviceCamera?.sharedDiagnosticSession = diagnosticId
+                val actualAnalysisResolution = imageAnalysis?.resolutionInfo?.resolution
+                    ?: standaloneAnalysisPreview?.resolutionInfo?.resolution
                 CameraDiagnostics.record(diagnosticId, "bound", "camera=$cameraId, fallback=$captureLevel, " +
-                    "analysisRequested=$analysisSize, analysisActual=${imageAnalysis.resolutionInfo?.resolution}, " +
+                    "analysisSource=${if (!includeAnalysis) "none" else if (usePreviewAnalysis) "SurfaceTexture" else "ImageAnalysis"}, " +
+                    "analysisRequested=$analysisSize, analysisActual=$actualAnalysisResolution, " +
                     "snapshotRequested=$snapshotTarget, snapshotActual=${imageCapture?.resolutionInfo?.resolution}, " +
                     "snapshotMode=${if (!includeAnalysis) "video" else if (deviceCamera?.sharedAnalysis == true) "analysis" else "JPEG"}, " +
                     "videoActual=${videoPreview?.resolutionInfo?.resolution}")
-                Log.i(TAG, "camera $cameraId capture fallback=$captureLevel, analysis=$analysisSize, " +
+                Log.i(TAG, "camera $cameraId capture fallback=$captureLevel, analysis=$analysisSize" +
+                    (if (usePreviewAnalysis) " (SurfaceTexture)" else "") + ", " +
                     "snapshot=${if (deviceCamera?.sharedAnalysis == true) "analysis" else "JPEG"}, RTSP=$boundRtsp")
                 boundFront = try {
                     camera.cameraInfo.lensFacing != CameraSelector.LENS_FACING_BACK
@@ -1602,14 +1814,24 @@ class CameraMotion(
                     Log.w(TAG, "camera lost: $reason", err.cause)
                     CameraDiagnostics.record(diagnosticId, "camera state failure", "camera=$cameraId, " +
                         "state=${state.type}, fallback=$captureLevel: $reason", true, err.cause)
+                    if (legacyCamera && includeAnalysis && !usePreviewAnalysis && firstFrame.get() &&
+                        (err.code == CameraState.ERROR_OTHER_RECOVERABLE_ERROR ||
+                            err.code == CameraState.ERROR_STREAM_CONFIG ||
+                            err.code == CameraState.ERROR_CAMERA_FATAL_ERROR) &&
+                        retryLegacyPreviewAnalysis(facing, sink, cameraId, reason)
+                    ) return@observe
                     if ((err.code == CameraState.ERROR_STREAM_CONFIG || err.code == CameraState.ERROR_CAMERA_FATAL_ERROR ||
                             err.code == CameraState.ERROR_OTHER_RECOVERABLE_ERROR) &&
                         retryRtsp(facing, sink, reason)) return@observe
+                    val transient = err.code == CameraState.ERROR_CAMERA_IN_USE ||
+                        err.code == CameraState.ERROR_MAX_CAMERAS_IN_USE ||
+                        err.code == CameraState.ERROR_CAMERA_DISABLED ||
+                        err.code == CameraState.ERROR_DO_NOT_DISTURB_MODE_ENABLED
                     sink.error(
                         "camera",
                         "camera revoked by the OS: " +
                             "${cameraStateErrorName(err.code)} (error ${err.code})",
-                        null,
+                        if (transient) mapOf("transient" to true) else null,
                     )
                 }
                 Log.i(
@@ -1619,9 +1841,13 @@ class CameraMotion(
                         "faces=$facesWanted" +
                         (if (facesWanted) " minWidth=${"%.2f".format(faceMinWidth)}" else "") +
                         ", palms=$palmsWanted, fingers=$fingersWanted" +
-                        (if (previewWanted) ", preview" else "") + ")",
+                        (if (previewWanted) ", preview" else "") +
+                        (if (usePreviewAnalysis) ", surfaceTexture" else "") + ")",
                 )
-                armSuspendWatchdog(mySession, sink)
+                armSuspendWatchdog(mySession, sink) {
+                    legacyCamera && includeAnalysis && !usePreviewAnalysis && firstFrame.get() &&
+                        retryLegacyPreviewAnalysis(facing, sink, cameraId, "no analysis frames")
+                }
             } catch (e: Exception) {
                 // Nothing bound: drop the owner so the eventual cancel has
                 // nothing to tear down (its registry never left INITIALIZED).
@@ -1631,6 +1857,9 @@ class CameraMotion(
                 deviceCamera?.clearSharedAnalysis()
                 deviceCamera?.motionSessionActive = false
                 CameraDiagnostics.record(diagnosticId, "open failure", "camera=$cameraId, fallback=$captureLevel", true, e)
+                if (legacyCamera && includeAnalysis && !usePreviewAnalysis &&
+                    retryLegacyPreviewAnalysis(facing, sink, cameraId, e.message ?: "open failed")
+                ) return@addListener
                 sink.error("camera", "could not open camera: ${e.message}", null)
             }
         }, ContextCompat.getMainExecutor(context))
@@ -1653,7 +1882,11 @@ class CameraMotion(
      * check dies with its session: every rebind and cancel bumps
      * [session], and a stale runnable returns without rescheduling.
      */
-    private fun armSuspendWatchdog(mySession: Int, sink: EventChannel.EventSink) {
+    private fun armSuspendWatchdog(
+        mySession: Int,
+        sink: EventChannel.EventSink,
+        legacyFallback: () -> Boolean = { false },
+    ) {
         lastFrameAtMs = SystemClock.elapsedRealtime()
         val power = context.getSystemService(Context.POWER_SERVICE) as PowerManager
         lateinit var check: Runnable
@@ -1666,6 +1899,7 @@ class CameraMotion(
                     CameraDiagnostics.record(diagnosticSession, "frame timeout", "screenOn=true, noFramesMs=$quiet", true)
                     val reopen = reopen@{
                         if (session != mySession) return@reopen
+                        if (legacyFallback()) return@reopen
                         val facing = activeFacing
                         if (facing != null && retryRtsp(facing, sink, "no camera frames")) return@reopen
                         sink.error(
@@ -2033,18 +2267,29 @@ class CameraMotion(
     /** Updates the session's analysis rotation as the display turns. Main thread. */
     private var rotationListener: DisplayManager.DisplayListener? = null
 
-    private fun followDisplayRotation(mySession: Int, imageAnalysis: ImageAnalysis) {
+    private fun followDisplayRotation(
+        mySession: Int,
+        imageAnalysis: ImageAnalysis?,
+        analysisPreview: androidx.camera.core.Preview? = null,
+    ) {
         stopFollowingDisplayRotation()
+        if (imageAnalysis == null && analysisPreview == null) return
         val listener = object : DisplayManager.DisplayListener {
             override fun onDisplayAdded(id: Int) {}
             override fun onDisplayRemoved(id: Int) {}
             override fun onDisplayChanged(id: Int) {
                 if (session != mySession) return
                 val rotation = currentDisplayRotation()
-                if (imageAnalysis.targetRotation != rotation) {
+                var updated = false
+                if (imageAnalysis != null && imageAnalysis.targetRotation != rotation) {
                     imageAnalysis.targetRotation = rotation
-                    Log.i(TAG, "analysis rotation follows the display: $rotation")
+                    updated = true
                 }
+                if (analysisPreview != null && analysisPreview.targetRotation != rotation) {
+                    analysisPreview.targetRotation = rotation
+                    updated = true
+                }
+                if (updated) Log.i(TAG, "analysis rotation follows the display: $rotation")
             }
         }
         try {
@@ -2460,6 +2705,8 @@ class CameraMotion(
         // The teardown half of onCancel; start() bumps the session, so
         // callbacks of the torn-down bind die on their session checks.
         boundCamera?.let { closingCamera = it.cameraInfo }
+        previewAnalysis?.let { closingPreviewAnalysis = it }
+        previewAnalysis = null
         boundCamera = null
         deviceCamera?.sharedCapture = null
         deviceCamera?.sharedVideoSnapshot = null
@@ -2501,7 +2748,7 @@ class CameraMotion(
      */
     @OptIn(ExperimentalCamera2Interop::class)
     private fun applyLowLightExposure(
-        builder: ImageAnalysis.Builder,
+        builder: androidx.camera.core.ExtendableBuilder<*>,
         cameraProvider: ProcessCameraProvider,
         selector: CameraSelector,
     ) {
@@ -2692,6 +2939,7 @@ class CameraMotion(
         session++
         boundCamera?.let { closingCamera = it.cameraInfo }
         rtspEncoder?.let { closingEncoder = it }
+        previewAnalysis?.let { closingPreviewAnalysis = it }
         if (boundRtsp && boundRtspServer?.demand == true) {
             boundRtspServer?.resetVideo(keepPendingRtspClients)
         }
@@ -2709,6 +2957,7 @@ class CameraMotion(
         lifecycle = null
         provider?.unbindAll()
         analysis = null
+        previewAnalysis = null
         rtspEncoder = null
         boundRtsp = false
         boundRtspServer = null

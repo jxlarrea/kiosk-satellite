@@ -141,6 +141,7 @@ export const cameraTextMessageIds = {
   "Blocked. Android will not ask again, so allow it in the app settings.": "cameraCameraBlocked",
   "Without this the camera cannot be used.": "cameraCameraNeeded",
   "App settings": "cameraAppSettings",
+  "No frames received from the selected camera. Motion, face and hand detection are paused.": "cameraAnalysisPaused",
   "Latest snapshot": "cameraLatest",
   "No snapshot yet.": "cameraNoSnapshot",
   "Latest camera snapshot": "cameraImageAlt",

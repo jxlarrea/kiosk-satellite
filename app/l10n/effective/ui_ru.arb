@@ -21736,6 +21736,19 @@
       ]
     }
   },
+  "cameraAnalysisPaused": "От выбранной камеры не поступают кадры. Определение движения, лиц и рук приостановлено.",
+  "@cameraAnalysisPaused": {
+    "context": "Settings > Camera > Enable camera",
+    "description": "Warning shown under Enable camera when the selected camera stops retrying after failing to deliver detection frames.",
+    "x-locations": {
+      "device": [
+        "Settings > Camera > Enable camera"
+      ],
+      "remoteAdmin": [
+        "Camera > Enable camera"
+      ]
+    }
+  },
   "settingPersonSensorTitle": "Включить датчик присутствия",
   "@settingPersonSensorTitle": {
     "context": "Settings > Camera > Person Sensor",

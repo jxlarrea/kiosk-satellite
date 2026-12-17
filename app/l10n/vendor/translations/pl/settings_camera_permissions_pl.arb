@@ -7,5 +7,6 @@
   "cameraGrantOnDevice": "Przyznaj na urządzeniu",
   "cameraCameraBlocked": "Zablokowano. Android nie zapyta ponownie, więc przyznaj uprawnienie w ustawieniach aplikacji.",
   "cameraCameraNeeded": "Bez tego uprawnienia nie można używać kamery.",
-  "cameraAppSettings": "Ustawienia aplikacji"
+  "cameraAppSettings": "Ustawienia aplikacji",
+  "cameraAnalysisPaused": "Nie odebrano klatek z wybranej kamery. Wykrywanie ruchu, twarzy i dłoni jest wstrzymywane."
 }

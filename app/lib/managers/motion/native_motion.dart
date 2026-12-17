@@ -176,6 +176,7 @@ class NativeMotionTick {
     this.vision,
     this.facePosition,
     this.faceGone = false,
+    this.isReady = false,
   });
 
   /// Extended fingers on the largest hand, when the landmark stage judged
@@ -200,6 +201,7 @@ class NativeMotionTick {
   /// was reported has left.
   final FacePosition? facePosition;
   final bool faceGone;
+  final bool isReady;
 
   bool get isFace => faceWidth != null;
   bool get isPalms => palms != null;
@@ -212,6 +214,9 @@ class NativeMotionTick {
   /// original null events.
   static NativeMotionTick fromNative(Object? raw) {
     if (raw is Map) {
+      if (raw['ready'] == true) {
+        return const NativeMotionTick._(null, null, null, isReady: true);
+      }
       final face = raw['face'];
       if (face is num) {
         return NativeMotionTick._(face.toDouble(), null, null);

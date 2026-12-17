@@ -44,20 +44,22 @@ void main() {
   });
 
   late EventBus bus;
+  late CommandRegistry commands;
   late SettingsManager settings;
   late MotionManager motion;
 
   Future<void> build(
     Map<String, Object> initial, {
     Duration selfLightQuiet = const Duration(milliseconds: 2500),
-    Duration retryFloor = const Duration(milliseconds: 100),
+    Duration retryFloor = const Duration(milliseconds: 20),
+    int maxStartFailures = 4,
   }) async {
     listens = 0;
     sink = null;
     SharedPreferences.setMockInitialValues(initial);
     bus = EventBus();
     final log = Logger();
-    final commands = CommandRegistry(log);
+    commands = CommandRegistry(log);
     settings = SettingsManager(bus, commands, log);
     await settings.init();
     motion = MotionManager(
@@ -67,6 +69,7 @@ void main() {
       settings,
       selfLightQuiet: selfLightQuiet,
       retryFloor: retryFloor,
+      maxStartFailures: maxStartFailures,
     );
     await motion.init();
   }
@@ -365,5 +368,92 @@ void main() {
     await settings.set(defs.motionFps, 5);
     await pump();
     expect(listens, 2);
+  });
+
+  test('the first-frame ready signal clears blind-bind suspicion without '
+      'emitting motion', () async {
+    await build({'ks.camera.enabled': true}, selfLightQuiet: Duration.zero);
+    await pump();
+    var detected = 0;
+    bus.on<MotionDetected>().listen((_) => detected++);
+
+    bus.publish(const ScreenStateChanged(on: false));
+    await pump();
+    await settings.set(defs.motionSensor, true);
+    await pump();
+    expect(listens, 1);
+
+    sink!.success({'ready': true});
+    await pump();
+    expect(detected, 0);
+    bus.publish(const ScreenStateChanged(on: true));
+    await pump();
+    expect(listens, 1, reason: 'a session whose first frame arrived stays up');
+  });
+
+  test('repeated zero-frame failures pause retries and surface cameraFailed '
+      'until camera settings change', () async {
+    await build({
+      'ks.camera.enabled': true,
+      'ks.motion.sensor': true,
+    }, maxStartFailures: 3);
+    await pump();
+    expect(listens, 1);
+    expect(motion.cameraFailed.value, isFalse);
+
+    // Attempt 1 fails with no frames -> schedules retry 1 (20ms).
+    sink!.error(code: 'camera', message: 'recoverable camera error (error 3)');
+    await pump();
+    expect(motion.cameraFailed.value, isFalse);
+    await Future<void>.delayed(const Duration(milliseconds: 40));
+    await pump();
+    expect(listens, 2);
+
+    // Attempt 2 fails with no frames -> schedules retry 2 (40ms).
+    sink!.error(code: 'camera', message: 'recoverable camera error (error 3)');
+    await pump();
+    expect(motion.cameraFailed.value, isFalse);
+    await Future<void>.delayed(const Duration(milliseconds: 60));
+    await pump();
+    expect(listens, 3);
+
+    // Attempt 3 hits maxStartFailures -> stops retrying and flags cameraFailed.
+    sink!.error(code: 'camera', message: 'recoverable camera error (error 3)');
+    await pump();
+    expect(motion.cameraFailed.value, isTrue);
+    final status = await commands.execute('getCameraAnalysisStatus', const {});
+    expect(status.data, {'failed': true});
+    await Future<void>.delayed(const Duration(milliseconds: 120));
+    await pump();
+    expect(listens, 3, reason: 'no further retries after hitting failure cap');
+
+    // Switching cameras clears the failure state and tries the new camera.
+    await settings.set(defs.cameraDevice, 'back');
+    await pump();
+    expect(motion.cameraFailed.value, isFalse);
+    expect(listens, 4);
+  });
+
+  test('transient camera-in-use errors keep retrying without tripping '
+      'cameraFailed', () async {
+    await build({
+      'ks.camera.enabled': true,
+      'ks.motion.sensor': true,
+    }, maxStartFailures: 2);
+    await pump();
+    expect(listens, 1);
+
+    for (var i = 0; i < 3; i++) {
+      sink!.error(
+        code: 'camera',
+        message: 'camera in use (error 2)',
+        details: {'transient': true},
+      );
+      await pump();
+      expect(motion.cameraFailed.value, isFalse);
+      await Future<void>.delayed(const Duration(milliseconds: 120));
+      await pump();
+    }
+    expect(listens, 4);
   });
 }

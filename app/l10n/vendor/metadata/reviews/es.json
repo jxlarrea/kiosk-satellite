@@ -31503,5 +31503,10 @@
     "source": "1c5a72054676fddefa008568093e5928ff81a8ea71d4f8c416f2239e1b2881e9",
     "translation": "d8e837edd3be39b6cf17a1c0b913e7ef67e531f63c148654a1fd647e520405e2",
     "author": "Xavier Larrea"
+  },
+  "cameraAnalysisPaused": {
+    "source": "07a35fb74197dc844737f8cfe111c23b878964fdb78bd7e084b122df6d6b71b7",
+    "translation": "501b1087a9f36c980837c736f84f208edd28b672209b91d0f3a48f6e5e7e1143",
+    "author": "Xavier Larrea"
   }
 }

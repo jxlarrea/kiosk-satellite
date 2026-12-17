@@ -1818,6 +1818,7 @@ class UiStrings {
   String get cameraCameraBlocked => _msg('cameraCameraBlocked');
   String get cameraCameraNeeded => _msg('cameraCameraNeeded');
   String get cameraAppSettings => _msg('cameraAppSettings');
+  String get cameraAnalysisPaused => _msg('cameraAnalysisPaused');
   String get settingPersonSensorTitle => _msg('settingPersonSensorTitle');
   String get settingPersonSensorDescription => _msg('settingPersonSensorDescription');
   String get cameraPersonPage => _msg('cameraPersonPage');

@@ -21736,6 +21736,19 @@
       ]
     }
   },
+  "cameraAnalysisPaused": "Geen frames ontvangen van de geselecteerde camera. Bewegings-, gezichts- en handdetectie zijn gepauzeerd.",
+  "@cameraAnalysisPaused": {
+    "context": "Settings > Camera > Enable camera",
+    "description": "Warning shown under Enable camera when the selected camera stops retrying after failing to deliver detection frames.",
+    "x-locations": {
+      "device": [
+        "Settings > Camera > Enable camera"
+      ],
+      "remoteAdmin": [
+        "Camera > Enable camera"
+      ]
+    }
+  },
   "settingPersonSensorTitle": "Persoonssensor inschakelen",
   "@settingPersonSensorTitle": {
     "context": "Settings > Camera > Person Sensor",

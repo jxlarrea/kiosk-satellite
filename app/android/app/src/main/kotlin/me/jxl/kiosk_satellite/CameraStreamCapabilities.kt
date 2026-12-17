@@ -59,6 +59,10 @@ internal class CameraStreamCapabilities(
                     ?: throw IllegalStateException("No usable camera is available")
                 val info = selector.filter(provider.availableCameraInfos).first()
                 val camera2 = Camera2CameraInfo.from(info)
+                val previewAnalysis = android.os.Build.VERSION.SDK_INT <= android.os.Build.VERSION_CODES.R &&
+                    camera2.getCameraCharacteristic(CameraCharacteristics.INFO_SUPPORTED_HARDWARE_LEVEL) ==
+                        CameraCharacteristics.INFO_SUPPORTED_HARDWARE_LEVEL_LEGACY &&
+                    CameraLegacyAnalysis.of(context).marked(camera2.cameraId)
                 val sizes = camera2.getCameraCharacteristic(CameraCharacteristics.SCALER_STREAM_CONFIGURATION_MAP)
                     ?.getOutputSizes(android.graphics.SurfaceTexture::class.java).orEmpty()
                     .filter { it.width > 0 && it.height > 0 }.distinct()
@@ -88,7 +92,7 @@ internal class CameraStreamCapabilities(
                         }
                         val size = candidates[index++]
                         for (analysis in listOf(true, false)) {
-                            if (accepts(provider, selector, size, snapshotSize, rotation, analysis)) {
+                            if (accepts(provider, selector, size, snapshotSize, rotation, analysis, previewAnalysis)) {
                                 (if (analysis) withAnalysis else withoutAnalysis).add(size.toString())
                             }
                         }
@@ -108,7 +112,11 @@ internal class CameraStreamCapabilities(
     }
 
     private fun accepts(provider: ProcessCameraProvider, selector: CameraSelector, size: Size,
-                        snapshotSize: Size, rotation: Int, analysis: Boolean): Boolean {
+                        snapshotSize: Size, rotation: Int, analysis: Boolean): Boolean =
+        accepts(provider, selector, size, snapshotSize, rotation, analysis, previewAnalysis = false)
+
+    private fun accepts(provider: ProcessCameraProvider, selector: CameraSelector, size: Size,
+                        snapshotSize: Size, rotation: Int, analysis: Boolean, previewAnalysis: Boolean): Boolean {
         val owner = object : LifecycleOwner {
             val registry = LifecycleRegistry(this).apply { currentState = Lifecycle.State.CREATED }
             override val lifecycle: Lifecycle get() = registry
@@ -118,9 +126,11 @@ internal class CameraStreamCapabilities(
         val uses = mutableListOf<UseCase>(preview)
         if (analysis) {
             uses.add(snapshot(snapshotSize))
-            uses.add(ImageAnalysis.Builder()
-                .setResolutionSelector(streamAnalysisResolutionSelector(Size(640, 480)))
-                .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST).build())
+            if (!previewAnalysis) {
+                uses.add(ImageAnalysis.Builder()
+                    .setResolutionSelector(streamAnalysisResolutionSelector(Size(640, 480)))
+                    .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST).build())
+            }
         }
         return try {
             // CREATED never opens the sensor or suspends the active streaming owner.

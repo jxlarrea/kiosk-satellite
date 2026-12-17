@@ -7,5 +7,6 @@
   "cameraGrantOnDevice": "在设备上授权",
   "cameraCameraBlocked": "摄像头权限被拒绝，系统不会再次弹出请求。请在 Android 应用设置中开启此权限。",
   "cameraCameraNeeded": "没有此权限，无法使用摄像头。",
-  "cameraAppSettings": "应用设置"
+  "cameraAppSettings": "应用设置",
+  "cameraAnalysisPaused": "未从所选摄像头收到画面帧。运动、人脸和手部检测已暂停。"
 }

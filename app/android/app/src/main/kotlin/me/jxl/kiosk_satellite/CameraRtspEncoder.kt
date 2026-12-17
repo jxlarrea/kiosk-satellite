@@ -93,7 +93,12 @@ class CameraRtspEncoder(
      * picture to encode before the transform turns it, for a camera that
      * hands over more than was asked for (see [videoPictureSize]).
      */
-    internal fun surface(inputSize: Size, transform: RtspVideoTransform, scaled: Size = inputSize): Surface {
+    internal fun surface(
+        inputSize: Size,
+        transform: RtspVideoTransform,
+        scaled: Size = inputSize,
+        analysisTap: GlAnalysisTap? = null,
+    ): Surface {
         check(codec == null)
         val (width, height) = transform.outputDimensions(scaled.width, scaled.height)
         val picture = Size(width, height)
@@ -114,8 +119,9 @@ class CameraRtspEncoder(
                 encoder.configure(h264SurfaceFormat(size, fps, bitrate), null, null, MediaCodec.CONFIGURE_FLAG_ENCODE)
                 val output = encoder.createInputSurface().also { attemptSurface = it }
                 encoder.start()
-                val bridge = CameraRtspGlBridge(output, inputSize, size, transform, fps, diagnosticSession, onError)
-                    .also { attemptGraphics = it }
+                val bridge = CameraRtspGlBridge(
+                    output, inputSize, size, transform, fps, diagnosticSession, analysisTap, onError,
+                ).also { attemptGraphics = it }
                 val cameraInput = bridge.surface()
                 bridge.updateOverlay(overlayContext, dateTime, dateTimeBackground, dateTime24Hour)
                 codec = encoder
@@ -151,6 +157,10 @@ class CameraRtspEncoder(
 
     internal fun updateTransform(transform: RtspVideoTransform) {
         graphics?.updateTransform(transform)
+    }
+
+    internal fun updateAnalysisTransform(transform: RtspVideoTransform, reportedRotationDegrees: Int) {
+        graphics?.updateAnalysisTransform(transform, reportedRotationDegrees)
     }
 
     internal fun setPreview(surface: Surface?) {

@@ -7,5 +7,6 @@
   "cameraGrantOnDevice": "Autoriser sur l'appareil",
   "cameraCameraBlocked": "Bloqué. Android ne redemandera pas l'autorisation : autorisez la caméra dans les paramètres de l'application.",
   "cameraCameraNeeded": "Sans cela, la caméra ne peut pas être utilisée.",
-  "cameraAppSettings": "Paramètres de l'application"
+  "cameraAppSettings": "Paramètres de l'application",
+  "cameraAnalysisPaused": "Aucune image reçue de la caméra sélectionnée. La détection de mouvement, de visage et de main est suspendue."
 }

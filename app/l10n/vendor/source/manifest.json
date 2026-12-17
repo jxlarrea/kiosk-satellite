@@ -1,7 +1,7 @@
 {
   "schema": 2,
   "repository": "https://github.com/jxlarrea/kiosk-satellite",
-  "revision": "9adc7cbfdc104da0c489b3f1a1b01a0308290150",
+  "revision": "1af50787ec43473b38b5d85376ec18bc9fc78c75",
   "workingTree": true,
   "files": {
     "about_identity_en.arb": "dd006567f69f846e2e3b73f09ad13784f0022d282ea3101fa9be7fc95175ec2d",
@@ -76,7 +76,7 @@
     "settings_calendar_en.arb": "1ee950b531c31ebf0c57b4df5097eccde89f09a8c5461ac0c30872412fd0967c",
     "settings_camera_general_en.arb": "6b4e4347728a223d4edcb727f266ddb6bde330736fa87b73d0c4158843e273dc",
     "settings_camera_motion_en.arb": "39ebe3fdcb6b7912976e889bba488426f16aeced9e2ef111fd7cc5b1319e82b1",
-    "settings_camera_permissions_en.arb": "af1f4abccaf91497313d69f836cf52fad5396437ee97554c472c4949e7462cbb",
+    "settings_camera_permissions_en.arb": "c911db5cd2127cf59ca79cefcf87988331ca8d8791df8356ada71af43fec68cd",
     "settings_camera_person_en.arb": "b0299cd3595782796067d5dcbe53ef5504a53a71e1772e5bc5d10bb99df6823f",
     "settings_camera_snapshot_en.arb": "df01d8263c7598d75619263228b9259db6823d2d0f744bc1c392bdbc32b2972e",
     "settings_camera_status_en.arb": "a82c1661ece636cba1c7bfe091e73627932b2005ce1fd3401097441a88fdb6ef",

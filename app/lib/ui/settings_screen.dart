@@ -3679,8 +3679,21 @@ class _CategoryContentState extends State<_CategoryContent> {
       cameraEnabled.key: Column(
         children: [
           _NoCameraRow(container: container),
-          if (container.deviceCamera.effectiveEnabled)
+          if (container.deviceCamera.effectiveEnabled) ...[
             _CameraGrantRow(key: UniqueKey()),
+            ValueListenableBuilder<bool>(
+              valueListenable: container.motion.cameraFailed,
+              builder: (context, failed, _) => failed
+                  ? WarnRow(
+                      cameraText(
+                        context,
+                        'No frames received from the selected camera. Motion, '
+                        'face and hand detection are paused.',
+                      ),
+                    )
+                  : const SizedBox.shrink(),
+            ),
+          ],
         ],
       ),
     // Where the tuning rows used to be: camera pick, frame rate

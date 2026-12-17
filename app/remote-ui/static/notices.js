@@ -118,6 +118,36 @@ export async function updateCameraGrantNotice() {
   anchor.insertAdjacentElement('afterend', row);
 }
 
+export async function updateCameraAnalysisNotice() {
+  const tab = document.getElementById('tab-camera');
+  if (!tab) return;
+  tab.querySelector('.camera-analysis-notice')?.remove();
+  if (state.cameraPresent === false) return;
+  const anchor = tab.querySelector('[data-key="camera.enabled"]');
+  if (!anchor) return;
+  const refresh = async () => {
+    tab.querySelector('.camera-analysis-notice')?.remove();
+    const cameraEnabled = (state.settings || [])
+      .find((s) => s.key === 'camera.enabled');
+    if (!cameraEnabled || cameraEnabled.value !== true) return;
+    let failed = false;
+    try {
+      const res = await (await api('/api/commands/getCameraAnalysisStatus', {
+        method: 'POST', body: '{}' })).json();
+      failed = !!(res.data || {}).failed;
+    } catch (_) { return; }
+    if (!failed || !anchor.isConnected) return;
+    const row = hintRow(
+      cameraText('No frames received from the selected camera. Motion, face and hand detection are paused.'),
+      { warn: true, className: 'camera-analysis-notice' },
+    );
+    const after = tab.querySelector('.camera-grant-notice') || anchor;
+    after.insertAdjacentElement('afterend', row);
+  };
+  await refresh();
+  watchUpdates(['camera-analysis'], refresh, { owner: anchor });
+}
+
 /* Latest snapshot preview (remote admin only): the newest frame the device
    published, in its own group at the end of the Camera page (so the Motion
    Detection group is not buried under the image), with how long ago it was

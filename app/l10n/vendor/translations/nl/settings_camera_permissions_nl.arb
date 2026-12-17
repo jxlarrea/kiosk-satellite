@@ -7,5 +7,6 @@
   "cameraGrantOnDevice": "Toestaan op apparaat",
   "cameraCameraBlocked": "Geblokkeerd. Android vraagt niet opnieuw om toestemming. Sta cameratoegang toe via de app-instellingen.",
   "cameraCameraNeeded": "Zonder deze toestemming kan de camera niet worden gebruikt.",
-  "cameraAppSettings": "App-instellingen"
+  "cameraAppSettings": "App-instellingen",
+  "cameraAnalysisPaused": "Geen frames ontvangen van de geselecteerde camera. Bewegings-, gezichts- en handdetectie zijn gepauzeerd."
 }

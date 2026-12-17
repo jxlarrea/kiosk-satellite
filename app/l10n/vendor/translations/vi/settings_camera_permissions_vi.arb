@@ -7,5 +7,6 @@
   "cameraGrantOnDevice": "Cấp quyền trên thiết bị",
   "cameraCameraBlocked": "Đã bị chặn. Android sẽ không hỏi lại, vì vậy hãy cho phép trong cài đặt ứng dụng.",
   "cameraCameraNeeded": "Nếu không có quyền này, không thể sử dụng camera.",
-  "cameraAppSettings": "Cài đặt ứng dụng"
+  "cameraAppSettings": "Cài đặt ứng dụng",
+  "cameraAnalysisPaused": "Không nhận được khung hình từ camera đã chọn. Phát hiện chuyển động, khuôn mặt và bàn tay đang tạm dừng."
 }

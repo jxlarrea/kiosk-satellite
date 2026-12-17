@@ -21736,6 +21736,19 @@
       ]
     }
   },
+  "cameraAnalysisPaused": "Von der ausgewählten Kamera wurden keine Bilder empfangen. Die Bewegungs-, Gesichts- und Handerkennung ist pausiert.",
+  "@cameraAnalysisPaused": {
+    "context": "Settings > Camera > Enable camera",
+    "description": "Warning shown under Enable camera when the selected camera stops retrying after failing to deliver detection frames.",
+    "x-locations": {
+      "device": [
+        "Settings > Camera > Enable camera"
+      ],
+      "remoteAdmin": [
+        "Camera > Enable camera"
+      ]
+    }
+  },
   "settingPersonSensorTitle": "Personensensor aktivieren",
   "@settingPersonSensorTitle": {
     "context": "Settings > Camera > Person Sensor",

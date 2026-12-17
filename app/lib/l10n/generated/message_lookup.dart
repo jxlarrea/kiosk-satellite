@@ -1603,6 +1603,7 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'cameraCameraBlocked': (s) => s.cameraCameraBlocked,
   'cameraCameraNeeded': (s) => s.cameraCameraNeeded,
   'cameraAppSettings': (s) => s.cameraAppSettings,
+  'cameraAnalysisPaused': (s) => s.cameraAnalysisPaused,
   'settingPersonSensorTitle': (s) => s.settingPersonSensorTitle,
   'settingPersonSensorDescription': (s) => s.settingPersonSensorDescription,
   'cameraPersonPage': (s) => s.cameraPersonPage,

@@ -7,5 +7,6 @@
   "cameraGrantOnDevice": "Concedi sul dispositivo",
   "cameraCameraBlocked": "Bloccata. Android non la chiederà più, quindi consentila nelle impostazioni dell'app.",
   "cameraCameraNeeded": "Senza questa autorizzazione la fotocamera non può essere usata.",
-  "cameraAppSettings": "Impostazioni dell'app"
+  "cameraAppSettings": "Impostazioni dell'app",
+  "cameraAnalysisPaused": "Nessun fotogramma ricevuto dalla fotocamera selezionata. Il rilevamento del movimento, dei volti e delle mani è sospeso."
 }

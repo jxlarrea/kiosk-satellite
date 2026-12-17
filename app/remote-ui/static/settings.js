@@ -25,6 +25,7 @@ import {
   updateAdaptiveVolumeRows,
   updateCameraFacingsRow,
   updateCameraGrantNotice,
+  updateCameraAnalysisNotice,
   updateCameraSnapshotPanel,
   updateClockNightRows,
   updateDimModeNotice,
@@ -1797,7 +1798,8 @@ kioskText('Lockdown Mode makes the dashboard non-interactive, arms every ' +
   // Awaited: the panels below read state.cameraPresent from it.
   await updateNoCameraNotice();
   await updateCameraFacingsRow();
-  updateCameraGrantNotice();
+  await updateCameraGrantNotice();
+  updateCameraAnalysisNotice();
   updateCameraSnapshotPanel();
   updateMotionCameraRows();
   updateFaceRows();

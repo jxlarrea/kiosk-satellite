@@ -103,5 +103,18 @@
         "Camera > Enable camera"
       ]
     }
+  },
+  "cameraAnalysisPaused": "No frames received from the selected camera. Motion, face and hand detection are paused.",
+  "@cameraAnalysisPaused": {
+    "context": "Settings > Camera > Enable camera",
+    "description": "Warning shown under Enable camera when the selected camera stops retrying after failing to deliver detection frames.",
+    "x-locations": {
+      "device": [
+        "Settings > Camera > Enable camera"
+      ],
+      "remoteAdmin": [
+        "Camera > Enable camera"
+      ]
+    }
   }
 }

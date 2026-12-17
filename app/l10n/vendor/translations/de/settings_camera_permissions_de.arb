@@ -7,5 +7,6 @@
   "cameraGrantOnDevice": "Auf dem Gerät erteilen",
   "cameraCameraBlocked": "Blockiert. Android wird nicht erneut nachfragen. Erteile die Berechtigung in den App-Einstellungen.",
   "cameraCameraNeeded": "Ohne diese Berechtigung kann die Kamera nicht verwendet werden.",
-  "cameraAppSettings": "App-Einstellungen"
+  "cameraAppSettings": "App-Einstellungen",
+  "cameraAnalysisPaused": "Von der ausgewählten Kamera wurden keine Bilder empfangen. Die Bewegungs-, Gesichts- und Handerkennung ist pausiert."
 }
