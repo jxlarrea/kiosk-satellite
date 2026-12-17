@@ -18,6 +18,7 @@ import '../analytics/usage_counters.dart';
 import '../home_assistant/ha_tts.dart';
 import '../settings/definitions.dart' as defs;
 import '../settings/settings_manager.dart';
+import '../voice_timers/voice_timer_manager.dart';
 import '../wake_word/engine.dart';
 import '../wake_word/pryon/pryon_catalog.dart';
 import '../wake_word/vsww/native_mic.dart';
@@ -306,7 +307,7 @@ class VoiceManager extends Manager implements CompanionVoice {
   /// The timers with their alert up, by id.
   final _ringing = <String>{};
 
-  static const timerEntity = 'native';
+  static const timerEntity = VoiceTimerManager.nativeEntity;
 
   Timer? _previewTimer;
 

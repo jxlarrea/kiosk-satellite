@@ -129,6 +129,11 @@ class VoiceTimerManager extends Manager {
   @override
   String get name => 'voice_timers';
 
+  /// The entity native Voice Satellite hands its timers over with. Those
+  /// timers live in the app. Any other entity is the Voice Satellite
+  /// integration in the dashboard page, whose timers go with the page.
+  static const nativeEntity = 'native';
+
   /// This kiosk's timers, then the ones other kiosks share.
   final timers = ValueNotifier<List<VoiceTimer>>(const []);
   final alerts = ValueNotifier<List<VoiceTimer>>(const []);
@@ -213,6 +218,10 @@ class VoiceTimerManager extends Manager {
   @override
   Future<void> init() async {
     _clearSub = bus.on<VoiceTimersCleared>().listen((_) {
+      // A new page takes none of native Voice Satellite's timers along.
+      // Cleared here, a running timer stayed off the screen until its next
+      // event, which for a lone timer is the finish (issue #1995).
+      if (_entity == nativeEntity) return;
       _clearLocalAlert();
       _entity = '';
       _localTimers = const [];

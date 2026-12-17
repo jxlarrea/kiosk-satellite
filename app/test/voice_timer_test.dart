@@ -139,6 +139,37 @@ void main() {
     },
   );
 
+  test(
+    'a new page keeps native Voice Satellite timers and their alert',
+    () async {
+      const native = VoiceTimerManager.nativeEntity;
+      expect(
+        (await c.commands.execute('setVoiceTimers', {
+          'entityId': native,
+          'timers': [timer('one')],
+        })).ok,
+        true,
+      );
+      expect(
+        (await c.commands.execute('setVoiceTimerAlert', {
+          'entityId': native,
+          'timers': [timer('two')],
+        })).ok,
+        true,
+      );
+      c.bus.publish(const VoiceTimersCleared());
+      await Future<void>.delayed(Duration.zero);
+      expect(c.voiceTimers.timers.value.map((t) => t.id), ['one']);
+      expect(c.voiceTimers.alerts.value.map((t) => t.id), ['two']);
+      // The integration's timers still go with the page that held them.
+      expect((await alert(const [])).ok, true);
+      expect((await snapshot([timer('three')])).ok, true);
+      c.bus.publish(const VoiceTimersCleared());
+      await Future<void>.delayed(Duration.zero);
+      expect(c.voiceTimers.timers.value, isEmpty);
+    },
+  );
+
   testWidgets(
     'single tap pauses, paused tap resumes and double tap only cancels',
     (tester) async {
