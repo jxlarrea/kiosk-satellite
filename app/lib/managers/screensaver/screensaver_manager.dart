@@ -2995,7 +2995,7 @@ class ScreensaverManager extends Manager with WidgetsBindingObserver {
     captionFootprint.value = 0;
     mediaSlide.value = null;
     _slides = null;
-    bus.publish(const ScreensaverStateChanged(active: false));
+    bus.publish(ScreensaverStateChanged(active: false, nowPlaying: nowPlaying));
   }
 
   /// One-time carry-over for the small clock's own 24-hour switch (issue

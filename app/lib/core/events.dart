@@ -88,8 +88,9 @@ class ScreensaverStateChanged extends AppEvent {
   });
   final bool active;
 
-  /// The session starts with Now Playing up, so the return to the dashboard
-  /// can make way for the Now Playing dismissal target (issue #899).
+  /// Whether the session is showing Now Playing when it starts or ends, so
+  /// the return to the dashboard can make way for the Now Playing dismissal
+  /// target (issue #899).
   final bool nowPlaying;
 
   @override

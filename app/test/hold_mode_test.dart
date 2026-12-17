@@ -110,14 +110,20 @@ void main() {
         log,
         settings,
         holdReleaseUnit: const Duration(milliseconds: 10),
+        returnHomeUnit: const Duration(milliseconds: 4),
       );
       await ha.init();
+      addTearDown(ha.dispose);
     }
 
     test('no behind-the-cover return while hold is on', () async {
-      await build({'ks.ha.return_home_enabled': true, 'ks.ha.hold_mode': true});
+      await build({
+        'ks.ha.return_home_enabled': true,
+        'ks.ha.return_home_seconds': 10,
+        'ks.ha.hold_mode': true,
+      });
       bus.publish(const ScreensaverStateChanged(active: true));
-      await pumpEventQueue();
+      await Future<void>.delayed(const Duration(milliseconds: 110));
       expect(
         evalCalls,
         isEmpty,

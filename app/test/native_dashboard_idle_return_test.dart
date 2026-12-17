@@ -90,13 +90,26 @@ void main() {
     },
   );
 
-  test('a dashboard with no idle_return stays on the view it is on', () async {
+  test('a dashboard with no idle_return stays on the view and dashboard it '
+      'is on across screensaver start and stop', () async {
     final manager = await start();
     await manager.put(_doc('wall', back: null));
+    await manager.put(_doc('media', back: null));
     manager.setHomeLink('ks://dashboard/wall');
     manager.open('wall', view: 'energy');
+    bus.publish(const ScreensaverStateChanged(active: true));
     await _idle();
+    bus.publish(const ScreensaverStateChanged(active: false));
+    await _moment();
     expect(manager.homeViewPath.value, 'energy');
+
+    manager.open('media', view: 'lights');
+    bus.publish(const ScreensaverStateChanged(active: true));
+    await _idle();
+    bus.publish(const ScreensaverStateChanged(active: false));
+    await _moment();
+    expect(manager.current.value?.path, 'media');
+    expect(manager.viewPath.value, 'lights');
   });
 
   test(
@@ -211,28 +224,56 @@ void main() {
     expect(manager.viewPath.value, 'home');
   });
 
-  test('a screensaver that starts first takes the dashboard back at once, '
-      'unless Now Playing keeps the view', () async {
+  test('the screensaver honors the return timeout whether it stays up or is '
+      'dismissed early and Now Playing Last view keeps the view', () async {
     final manager = await start();
-    await manager.put(_doc('wall', seconds: 60));
+    await manager.put(_doc('wall', seconds: 25));
+    manager.open('wall', view: 'energy');
+    await Future<void>.delayed(const Duration(milliseconds: 25));
+    // Screensaver starts before the 100 ms timeout and is dismissed by
+    // motion before it runs out: the view stays and the remaining time
+    // runs out on schedule.
+    bus.publish(const ScreensaverStateChanged(active: true));
+    await Future<void>.delayed(const Duration(milliseconds: 25));
+    expect(manager.viewPath.value, 'energy');
+    bus.publish(const ScreensaverStateChanged(active: false));
+    await pumpEventQueue();
+    expect(manager.viewPath.value, 'energy');
+    await Future<void>.delayed(const Duration(milliseconds: 70));
+    expect(manager.viewPath.value, 'home');
+
+    // When the timeout runs out while the screensaver is up, the dashboard
+    // returns behind it.
+    await manager.put(_doc('wall', seconds: 10));
     manager.open('wall', view: 'energy');
     bus.publish(const ScreensaverStateChanged(active: true));
     await _moment();
+    expect(manager.viewPath.value, 'energy');
+    await _idle();
     expect(manager.viewPath.value, 'home');
     bus.publish(const ScreensaverStateChanged(active: false));
     await _moment();
 
-    // Now Playing with After dismissing set to Last view: it stays, and
-    // the clock starts when the screensaver ends.
+    // Now Playing with After dismissing set to Last view: it stays even
+    // past the timeout and the clock starts over once Now Playing ends.
     manager.keepsViewUnderNowPlaying = () => true;
     manager.open('wall', view: 'energy');
     bus.publish(const ScreensaverStateChanged(active: true, nowPlaying: true));
+    await _idle();
+    expect(manager.viewPath.value, 'energy');
+    bus.publish(const ScreensaverStateChanged(active: false, nowPlaying: true));
     await _moment();
     expect(manager.viewPath.value, 'energy');
-    // Another screensaver still takes it back.
+    await _idle();
+    expect(manager.viewPath.value, 'home');
+
+    // Music ending mid-session (screensaver ends as a regular one) goes
+    // back once the timeout has expired.
+    manager.open('wall', view: 'energy');
+    bus.publish(const ScreensaverStateChanged(active: true, nowPlaying: true));
+    await _idle();
+    expect(manager.viewPath.value, 'energy');
     bus.publish(const ScreensaverStateChanged(active: false));
-    await _moment();
-    bus.publish(const ScreensaverStateChanged(active: true));
     await _moment();
     expect(manager.viewPath.value, 'home');
   });

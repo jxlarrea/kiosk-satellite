@@ -35,6 +35,7 @@ void main() {
       'ks.screensaver.enabled': true,
       'ks.screensaver.mode': 'dashboard',
       'ks.screensaver.dashboard_view': 'wall/clock',
+      'ks.ha.return_home_seconds': 10,
       ...extra,
     });
     bus = EventBus();
@@ -84,7 +85,13 @@ void main() {
         handler: (_) async => const CommandResult.ok(0.8),
       ),
     );
-    ha = HomeAssistantManager(bus, commands, log, settings);
+    ha = HomeAssistantManager(
+      bus,
+      commands,
+      log,
+      settings,
+      returnHomeUnit: const Duration(milliseconds: 4),
+    );
     await ha.init();
     saver = ScreensaverManager(bus, commands, log, settings);
     await saver.init();
@@ -135,15 +142,27 @@ void main() {
     expect(pathname, '/lovelace/cameras');
   });
 
-  test('Return to the dashboard lands home on the way out', () async {
-    await build({'ks.ha.return_home_enabled': true});
-    await saver.start();
-    await pumpEventQueue();
-    // The start-time return stood down: the screensaver's view shows.
-    expect(pathname, '/wall/clock');
-    await saver.stop();
-    expect(pushes, ['wall/clock', 'lovelace/home']);
-  });
+  test(
+    'Return to the dashboard keeps the previous view before the timeout '
+    'and lands home once it expires',
+    () async {
+      await build({'ks.ha.return_home_enabled': true});
+      await saver.start();
+      await pumpEventQueue();
+      expect(pathname, '/wall/clock');
+      await saver.stop();
+      expect(pushes, ['wall/clock', 'lovelace/lights']);
+      expect(pathname, '/lovelace/lights');
+
+      pushes.clear();
+      await saver.start();
+      await Future<void>.delayed(const Duration(milliseconds: 110));
+      // Still showing the screensaver's view until it ends.
+      expect(pathname, '/wall/clock');
+      await saver.stop();
+      expect(pushes, ['wall/clock', 'lovelace/home']);
+    },
+  );
 
   test('without a chosen view the page is left alone', () async {
     await build({'ks.screensaver.dashboard_view': ''});

@@ -11186,11 +11186,11 @@ String? _validateRotationFadeSeconds(Object? value) {
 
 /// Return to the configured dashboard after inactivity (issue #83): the
 /// Fully Kiosk "Return to Start URL" for people who wander to a lights
-/// page and walk away. Runs its own idle clock, independent of the
-/// screensaver's; when the screensaver fires first, the return happens
-/// quietly behind it at start. Stands down entirely — and is forced off —
-/// while dashboard view rotation is on: rotation owns navigation on an
-/// idle kiosk.
+/// page and walk away. Runs its own idle clock independent of the
+/// screensaver's and keeps counting while the screensaver is up so the
+/// return happens quietly behind it once the timeout expires. Stands down
+/// and is forced off while dashboard view rotation is on, since rotation
+/// owns navigation on an idle kiosk.
 const haReturnHomeEnabled = SettingDef<bool>(
   key: 'ha.return_home_enabled',
   type: SettingType.boolean,

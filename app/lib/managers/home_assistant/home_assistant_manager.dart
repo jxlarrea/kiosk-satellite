@@ -38,6 +38,7 @@ class HomeAssistantManager extends Manager {
     super.log,
     this._settings, {
     this._holdReleaseUnit = const Duration(minutes: 1),
+    this._returnHomeUnit = const Duration(seconds: 1),
   });
 
   final SettingsManager _settings;
@@ -74,6 +75,9 @@ class HomeAssistantManager extends Manager {
   /// One "minute" of the hold auto-release clock; injectable so tests can
   /// shrink it (the screensaver's screenOffUnit pattern).
   final Duration _holdReleaseUnit;
+
+  /// One "second" of the return-home clock; injectable so tests can shrink it.
+  final Duration _returnHomeUnit;
 
   @override
   String get name => 'home_assistant';
@@ -998,8 +1002,6 @@ class HomeAssistantManager extends Manager {
     bus.on<ScreensaverStateChanged>().listen((e) {
       _screensaverActive = e.active;
       if (e.active) {
-        _returnHomeTimer?.cancel();
-        _returnHomeTimer = null;
         unawaited(_onScreensaverStart(nowPlaying: e.nowPlaying));
       } else {
         // The touch that dismissed the screensaver gets its grace window
@@ -1012,7 +1014,11 @@ class HomeAssistantManager extends Manager {
             DateTime.now().difference(touched) < _dismissTouchWindow) {
           _pauseRotationForTouch();
         }
-        _configureReturnHome();
+      }
+    });
+    bus.on<FullscreenViewChanged>().listen((e) {
+      if (_screensaverActive && e.view == 'nowPlaying' && e.shown) {
+        _saverNowPlaying = true;
       }
     });
     // Touch pauses rotation for the configured window so the current view
@@ -1028,12 +1034,20 @@ class HomeAssistantManager extends Manager {
           _pauseRotationForTouch();
         }
       }
+      _saverHomeHeld = false;
       _configureReturnHome();
     });
     // Any navigation counts as activity for the return-home clock: the
     // user moving through views is exactly the "in use" it must not
     // interrupt (our own return resets it too, harmlessly).
-    bus.on<UrlChanged>().listen((_) => _configureReturnHome());
+    bus.on<UrlChanged>().listen((e) {
+      if (_saverInternalNavPath != null &&
+          _matchesNavPath(e.url, _saverInternalNavPath!)) {
+        _saverInternalNavPath = null;
+        return;
+      }
+      _configureReturnHome();
+    });
     // A voice interaction pauses rotation for its whole duration: Voice
     // Satellite drives VoiceInteractionChanged on both edges of the turn.
     // Media playback is not one: music from Sendspin or the page plays
@@ -1258,10 +1272,10 @@ class HomeAssistantManager extends Manager {
 
   // ── Return to the dashboard (issue #83) ─────────────────────────────
   // An independent idle clock, deliberately not the screensaver's: it must
-  // work with the screensaver off or set long. Reset by touch, navigation
-  // and voice; held while a voice turn or camera view runs; and handed to
-  // the screensaver when that fires first (the return then happens behind
-  // the cover at start). Stands down while view rotation is on — rotation
+  // work with the screensaver off, set long or already showing. Reset by
+  // touch, navigation and voice. Held while a voice turn, camera view or
+  // Hold mode runs. Honored on its own timeout whether the screensaver
+  // is up or not. Stands down while view rotation is on, since rotation
   // owns navigation on an idle kiosk.
 
   Timer? _returnHomeTimer;
@@ -1278,12 +1292,13 @@ class HomeAssistantManager extends Manager {
   String? homeViewPath() {
     final start = _settings.get(defs.startUrl);
     final uri = Uri.tryParse(start);
-    if (uri == null) return null;
+    if (uri == null || (uri.scheme != 'http' && uri.scheme != 'https')) {
+      return null;
+    }
     // A start page on another server is one of the custom pages, or no
     // view at all.
     if (baseUrl.isNotEmpty && !start.startsWith('$baseUrl/')) {
-      final external = externalPageNavPath(start, customPages);
-      if (external != null) return external;
+      return externalPageNavPath(start, customPages);
     }
     final path = landingPathOfUri(uri);
     return path.isEmpty ? null : path;
@@ -1313,21 +1328,41 @@ class HomeAssistantManager extends Manager {
     _returnHomeTimer = null;
     // No page, nothing to return.
     if (!_returnHomeConfigured || !pageInUse()) return;
-    if (_screensaverActive ||
-        _voiceInteracting ||
-        _cameraViewActive ||
-        _holdActive) {
+    if (_voiceInteracting || _cameraViewActive || _holdActive) {
       return;
     }
     final seconds = _settings
         .get(defs.haReturnHomeSeconds)
         .toInt()
         .clamp(10, 86400);
-    _returnHomeTimer = Timer(Duration(seconds: seconds), () {
+    _returnHomeTimer = Timer(_returnHomeUnit * seconds, () {
       _returnHomeTimer = null;
-      log.info(name, 'idle: returning to the dashboard');
-      unawaited(_returnHome());
+      unawaited(_onReturnHomeDue());
     });
+  }
+
+  Future<void> _onReturnHomeDue() async {
+    if (!_returnHomeConfigured || !pageInUse() || _holdActive) return;
+    if (_saverDashboardPath != null || _saverDashboardUp) {
+      _saverHomeHeld = true;
+      return;
+    }
+    if (_screensaverActive) {
+      if (_saverNowPlaying && _nowPlayingTarget() != null) {
+        _saverHomeHeld = true;
+        return;
+      }
+      if (_settings.get(defs.sendspinFullscreenReturn) == 'last' &&
+          _saverStartPath == null) {
+        _saverStartPath = await _currentViewPath();
+        if (!_screensaverActive || !_returnHomeConfigured || _holdActive) {
+          return;
+        }
+      }
+      _saverWentHome = true;
+    }
+    log.info(name, 'idle: returning to the dashboard');
+    await _returnHome();
   }
 
   // ── Hold mode (issue #266) ──────────────────────────────────────────
@@ -1371,16 +1406,16 @@ class HomeAssistantManager extends Manager {
   }
 
   // ── Where a screensaver dismissal lands ─────────────────────────────
-  // The screensaver reaching idle first does the return to the dashboard
-  // at its start, quietly behind the cover, so the wake reveals the home
-  // view with no visible navigation. Only rendering is frozen under the
-  // pause optimization (JS pushed from Dart still executes), so this works
-  // with the dashboard WebView hidden. Now Playing can ask for another
-  // landing (issue #899): the view the kiosk showed as the screensaver
-  // started, or a chosen one. A session that starts on Now Playing holds
-  // the return home back, and the dismissal settles the page while the
-  // overlay still covers it: the Now Playing target when the session ends
-  // on it, home otherwise.
+  // The return-home timer keeps running while the screensaver is up and
+  // navigates home quietly behind the cover once its timeout expires, so
+  // waking after that reveals the home view with no visible navigation.
+  // Only rendering is frozen under the pause optimization (JS pushed from
+  // Dart still executes), so this works with the dashboard WebView hidden.
+  // Now Playing can ask for another landing (issue #899): the view the
+  // kiosk showed as the screensaver started or a chosen one. A session
+  // showing Now Playing holds a due return home back. Dismissal
+  // settles the page while the overlay still covers it: the Now Playing
+  // target when the session ends on it, home otherwise.
 
   /// Counts screensaver starts and dismissals, so a start still reading the
   /// page when its dismissal lands stands down.
@@ -1390,35 +1425,39 @@ class HomeAssistantManager extends Manager {
   /// only.
   String? _saverStartPath;
 
-  /// The session's start moved the page home.
+  /// The return-home timer moved the page home during this session.
   bool _saverWentHome = false;
 
-  /// The session's start held the return home back for Now Playing.
+  /// The return-home timer came due during this session while Now Playing
+  /// or the Home Assistant Dashboard screensaver held it back.
   bool _saverHomeHeld = false;
+
+  /// The session has shown Now Playing.
+  bool _saverNowPlaying = false;
+
+  /// Navigation path pushed by the Home Assistant Dashboard screensaver on
+  /// its way in or out, so its own UrlChanged does not reset the idle clock.
+  String? _saverInternalNavPath;
+
+  bool _matchesNavPath(String url, String navPath) {
+    final external = externalPageNavPath(url, customPages);
+    if (external != null) return external == navPath;
+    final uri = Uri.tryParse(url);
+    return uri != null && landingPathOfUri(uri) == navPath;
+  }
 
   Future<void> _onScreensaverStart({required bool nowPlaying}) async {
     final seq = ++_saverSeq;
     _saverStartPath = null;
     _saverWentHome = false;
-    _saverHomeHeld = false;
+    if (!_saverDashboardUp) _saverHomeHeld = false;
+    _saverNowPlaying = nowPlaying;
     if (_settings.get(defs.sendspinFullscreenReturn) == 'last') {
       // The Home Assistant Dashboard screensaver has already moved the
       // page, and kept where it was.
       _saverStartPath = _saverDashboardReturn ?? await _currentViewPath();
       if (seq != _saverSeq) return;
     }
-    // The Home Assistant Dashboard screensaver has just moved the page to
-    // its own view, which is what must show now. The return lands on its
-    // way out instead (leaveScreensaver).
-    if (!_returnHomeConfigured || _holdActive || _saverDashboardPath != null) {
-      return;
-    }
-    if (nowPlaying && _nowPlayingTarget() != null) {
-      _saverHomeHeld = true;
-      return;
-    }
-    _saverWentHome = true;
-    await _returnHome();
   }
 
   /// Where a dismissal that ends on Now Playing takes the page, or null to
@@ -1448,21 +1487,30 @@ class HomeAssistantManager extends Manager {
     _saverStartPath = null;
     _saverWentHome = false;
     _saverHomeHeld = false;
+    _saverNowPlaying = false;
     if (_saverDashboardPath != null) {
-      await leaveScreensaverDashboard(to: target);
+      await leaveScreensaverDashboard(to: target, homeDue: homeHeld);
+      if (target != null &&
+          (_settings.get(defs.sendspinFullscreenReturn) != 'last' ||
+              wentHome ||
+              homeHeld)) {
+        _configureReturnHome();
+      }
       return;
     }
     _saverDashboardUp = false;
     _saverDashboardReturn = null;
     if (!configured) return;
     if (target != null) {
-      // Last view moves only a page the start moved: otherwise it is
+      // Last view moves only a page the session moved: otherwise it is
       // still where it was, and a link overlay up there stays.
       if (_settings.get(defs.sendspinFullscreenReturn) == 'last' && !wentHome) {
+        if (homeHeld) _configureReturnHome();
         return;
       }
       log.info(name, 'Now Playing dismissed; to "$target"');
       await navigateToViewPath(target, awaitSelfHeal: false);
+      _configureReturnHome();
       return;
     }
     if (homeHeld && _returnHomeConfigured && !_holdActive) {
@@ -1544,26 +1592,32 @@ class HomeAssistantManager extends Manager {
     log.info(name, 'screensaver shows "$viewPath"');
     // Awaited up to the navigation itself, not the seconds-long self-heal
     // after it, which the screensaver's start must not wait out.
-    await navigateToViewPath(viewPath, awaitSelfHeal: false);
+    _saverInternalNavPath = viewPath;
+    final moved = await navigateToViewPath(viewPath, awaitSelfHeal: false);
+    if (moved != 'navigated') _saverInternalNavPath = null;
   }
 
   /// Take the page back as the screensaver ends: to [to] when Now Playing
   /// asks for a landing, else to the dashboard's home view when Return to
-  /// the dashboard is on (its return was handed to this moment), otherwise
-  /// to where it was. Only while the page still shows the screensaver's
-  /// view: a navigation from Home Assistant in the meantime (browser_mod,
-  /// a card) is where the person should land.
-  Future<void> leaveScreensaverDashboard({String? to}) async {
+  /// the dashboard came due while the screensaver was up, otherwise to
+  /// where it was. Only while the page still shows the screensaver's view:
+  /// a navigation from Home Assistant in the meantime (browser_mod, a card)
+  /// is where the person should land.
+  Future<void> leaveScreensaverDashboard({
+    String? to,
+    bool homeDue = false,
+  }) async {
     _saverDashboardUp = false;
     final shown = _saverDashboardPath;
     final previous = _saverDashboardReturn;
     _saverDashboardPath = null;
     _saverDashboardReturn = null;
     if (shown == null || previous == null) return;
-    final back =
-        to ??
-        (_returnHomeConfigured && !_holdActive ? _returnHomePath() : null) ??
-        previous;
+    final goHome =
+        to == null && homeDue && _returnHomeConfigured && !_holdActive
+        ? _returnHomePath()
+        : null;
+    final back = to ?? goHome ?? previous;
     final base = await _pageBase();
     final still = await _evalJs({
       'code':
@@ -1586,7 +1640,12 @@ class HomeAssistantManager extends Manager {
     });
     if (!still.ok || '${still.data}' != 'true') return;
     log.info(name, 'screensaver ended; back to "$back"');
-    await navigateToViewPath(back, awaitSelfHeal: false);
+    final restoringPrevious = to == null && goHome == null;
+    if (restoringPrevious) _saverInternalNavPath = back;
+    final moved = await navigateToViewPath(back, awaitSelfHeal: false);
+    if (restoringPrevious && moved != 'navigated') {
+      _saverInternalNavPath = null;
+    }
   }
 
   /// Monotonic navigation stamp: the delayed self-heal check in

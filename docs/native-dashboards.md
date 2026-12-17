@@ -600,7 +600,7 @@ A view takes the same conditions in **View settings**. While they are not met, N
 - Each dashboard has its own setting. A dashboard opened over another one follows its own and stays open.
 - The time starts again with every touch and every change of view. It waits during a voice turn, while a camera view is open, in **Hold mode** and while the dashboard is edited.
 - More info and popups left open close when the dashboard goes back.
-- When the screensaver starts first, the dashboard goes back right then, so the view is there when the screen wakes. With Now Playing's **After dismissing** set to **Last view**, a screensaver that starts on Now Playing leaves the dashboard where it is.
+- The countdown keeps running while the screensaver is up and returns the dashboard to its chosen view behind the screensaver once the time runs out, so that view is shown on wake. Dismissing the screensaver before then leaves the dashboard where it was. With Now Playing's **After dismissing** set to **Last view**, a session that ends on Now Playing keeps the view that was up when the screensaver started.
 - The view is kept by its path, so it stays the same view when the views change places. Removing that view turns **Return when idle** off, and so does replacing the dashboard from a file that does not have it. Turned on again, it starts with the first view.
 - A view whose [visibility](#visibility) conditions are not met still opens, as it does from a link that names it.
 
