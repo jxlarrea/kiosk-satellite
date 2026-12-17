@@ -3367,12 +3367,14 @@ SettingRow _visibility(BuildContext context, Map<String, Object?> part) =>
     );
 
 /// The settings of the section [section] of [view], as the section
-/// settings panel groups them.
+/// settings panel groups them. [cardGap] is the room the section takes
+/// from its view between cards, which a room of its own starts from.
 List<SettingGroup> sectionSettings(
   BuildContext context,
   DashboardView view,
-  Map<String, Object?> section,
-) {
+  Map<String, Object?> section, {
+  int cardGap = 8,
+}) {
   final l = l10n(context);
   final max = view.maxColumns;
   final span = switch (section['column_span']) {
@@ -3398,6 +3400,19 @@ List<SettingGroup> sectionSettings(
         title: l.nativeDashboardsSectionWidthHint,
       ),
     ]),
+    // The section's own room between its cards, in place of its view's.
+    // The room between sections is the view's alone.
+    SettingGroup(
+      'layout',
+      l.nativeDashboardsLayout,
+      spacingRows(
+        context,
+        section['spacing'],
+        inherit: l.nativeDashboardsSpacingViewDefault,
+        cardGap: cardGap,
+        part: (spacing) => withField(section, 'spacing', spacing),
+      ),
+    ),
     SettingGroup('visibility', l.nativeDashboardsVisibility, [
       _visibility(context, section),
     ]),
@@ -3560,14 +3575,16 @@ List<SettingGroup> viewSettings(
 /// The rows of a dashboard's or a view's own room between cards and
 /// between sections ([raw], its `spacing`): for each a choice of
 /// [inherit] or Custom, and with Custom the room in pixels. Custom starts
-/// at [cardGap] or [sectionGap], what the part takes until then. A view
-/// writes its part with [part], a dashboard its document with [doc].
+/// at [cardGap] or [sectionGap], what the part takes until then. A
+/// section has the room between its cards alone, with no [sectionGap]. A
+/// view or a section writes its part with [part], a dashboard its
+/// document with [doc].
 List<SettingRow> spacingRows(
   BuildContext context,
   Object? raw, {
   required String inherit,
   required int cardGap,
-  required int sectionGap,
+  int? sectionGap,
   Map<String, Object?> Function(Map<String, Object?>? spacing)? part,
   Map<String, Object?> Function(
     Map<String, Object?> doc,
@@ -3580,7 +3597,8 @@ List<SettingRow> spacingRows(
   return [
     for (final (between, title, usual) in [
       ('cards', l.nativeDashboardsSpaceBetweenCards, cardGap),
-      ('sections', l.nativeDashboardsSpaceBetweenSections, sectionGap),
+      if (sectionGap != null)
+        ('sections', l.nativeDashboardsSpaceBetweenSections, sectionGap),
     ]) ...[
       SettingRow(
         id: 'spacing:$between',

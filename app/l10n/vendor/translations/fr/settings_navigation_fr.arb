@@ -189,6 +189,7 @@
   "nativeDashboardsMarginRight": "Droite",
   "nativeDashboardsSpaceBetweenCards": "Espace entre les cartes",
   "nativeDashboardsSpaceBetweenSections": "Espace entre les sections",
+  "nativeDashboardsSpacingViewDefault": "Comme la vue",
   "nativeDashboardsVisibilityHint": "Affiché lorsque toutes les conditions sont remplies.",
   "nativeDashboardsAddCondition": "Ajouter une condition",
   "nativeDashboardsConditionState": "État de l'entité",

@@ -189,6 +189,7 @@
   "nativeDashboardsMarginRight": "Справа",
   "nativeDashboardsSpaceBetweenCards": "Відстань між картками",
   "nativeDashboardsSpaceBetweenSections": "Відстань між розділами",
+  "nativeDashboardsSpacingViewDefault": "Як у поданні",
   "nativeDashboardsVisibilityHint": "Показується, коли виконано всі умови.",
   "nativeDashboardsAddCondition": "Додати умову",
   "nativeDashboardsConditionState": "Стан сутності",

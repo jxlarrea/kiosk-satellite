@@ -1203,7 +1203,9 @@ class _NativeDashboardScreenState extends State<NativeDashboardScreen>
                                                           p.card.id,
                                                         ),
                                                         card: p.card,
-                                                        scope: own,
+                                                        scope: own.forSection(
+                                                          p.section,
+                                                        ),
                                                       ),
                                                     ),
                                                 ],

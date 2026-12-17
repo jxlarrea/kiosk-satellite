@@ -196,8 +196,21 @@ class _DashboardPreviewHostState extends State<DashboardPreviewHost> {
         case 'section':
           final view = d.views[at('view')];
           final raw = view.sections[at('section')].raw;
+          final size = Size(
+            (p['width'] as num?)?.toDouble() ??
+                MediaQuery.sizeOf(context).width,
+            (p['height'] as num?)?.toDouble() ??
+                MediaQuery.sizeOf(context).height,
+          );
           return (
-            groups: sectionSettings(context, view, raw),
+            groups: sectionSettings(
+              context,
+              view,
+              raw,
+              cardGap: DashboardMetrics.of(
+                screenClassOf(size),
+              ).forView(d, view).cardGap.round(),
+            ),
             part: raw,
             title: l.nativeDashboardsSectionSettings,
           );

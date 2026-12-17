@@ -71,6 +71,8 @@ A view's `header` and `footer` take the same keys.
 | `cards` | list of cards |
 | `column` | whole number, 0 to 3 |
 | `column_span` | whole number, 1 to 4 |
+| `spacing` | object |
+| `spacing.cards` | number, 0 to 64 |
 | `visibility` | list of [conditions](#visibility-conditions) |
 
 ## Dock

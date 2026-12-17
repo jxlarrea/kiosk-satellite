@@ -486,7 +486,9 @@ class DashboardView {
 
   /// The room the view keeps between its cards ([between] `cards`) or
   /// between its sections (`sections`) in logical pixels, from its
-  /// `spacing`. Null takes its dashboard's ([NativeDashboard.spacing]).
+  /// `spacing`. Null takes its dashboard's ([NativeDashboard.spacing]). A
+  /// section's own room between cards goes over the view's
+  /// ([DashboardSection.cardSpacing]).
   double? spacing(String between) => ownSpacing(raw['spacing'], between);
 
   /// Sections side by side at most. Home Assistant's default is 4.
@@ -635,6 +637,12 @@ class DashboardSection {
     final int n when n >= 1 && n <= 4 => n,
     _ => 1,
   };
+
+  /// The room the section keeps between its cards in logical pixels, from
+  /// the `cards` of its `spacing`. Null takes its view's
+  /// ([DashboardView.spacing]). The room between sections is the view's
+  /// alone.
+  double? get cardSpacing => ownSpacing(raw['spacing'], 'cards');
 }
 
 class DashboardCard {

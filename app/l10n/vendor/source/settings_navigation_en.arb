@@ -2391,6 +2391,17 @@
       "remoteAdmin": []
     }
   },
+  "nativeDashboardsSpacingViewDefault": "View default",
+  "@nativeDashboardsSpacingViewDefault": {
+    "context": "Native Dashboards:Editor",
+    "description": "First choice of Space between cards in a section's settings, before Custom: the section keeps the space between cards its view has.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
   "nativeDashboardsVisibilityHint": "Shown when every condition is met.",
   "@nativeDashboardsVisibilityHint": {
     "context": "Native Dashboards:Editor",

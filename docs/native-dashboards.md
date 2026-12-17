@@ -603,10 +603,11 @@ A view takes the same conditions in **View settings**. While they are not met, N
 - **Space between cards** applies to the cards of a section, of a stack and of a popup. A card two rows tall is two rows and the space between them, so cards side by side still line up.
 - **Space between sections** is one value for the space between columns and the space between a section and the one under it.
 - Each view has the same two settings under **Layout** in **View settings**. They start at **Dashboard default**. A view with a space of its own uses it in place of the dashboard's.
+- Each section has **Space between cards** under **Layout** in **Section settings**. It starts at **View default**. A section with a space of its own uses it for its cards and for the stacks in it, in place of the view's. The space between sections stays the view's.
 - For the same space everywhere, set both to the same value and set the view's **Margins** to it too.
 - The docks keep their own spacing.
 - The spacing is part of the dashboard, so it is shared with the dashboard in a fleet.
-- In a dashboard's file it is `spacing` on the dashboard or on a view, with `cards` and `sections` in pixels.
+- In a dashboard's file it is `spacing` on the dashboard or on a view, with `cards` and `sections` in pixels. A section takes `spacing` with `cards` alone.
 
 **Skin** gives the dashboard a skin of its own, in place of the one under [User Interface](#user-interface). It starts at **Same as Settings**, which follows that setting. Pick **Default**, **Glass**, **Notebook**, **Wood** or a plugin's skin and the dashboard keeps it when the setting changes. Use it to give one dashboard another look, such as a plain skin for the dashboard that is the [screensaver](screensavers.md) while the dashboard of controls stays on Glass.
 

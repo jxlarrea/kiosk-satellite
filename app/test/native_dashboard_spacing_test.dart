@@ -34,13 +34,19 @@ Map<String, Object?> _tile(String name, {int? rows}) => {
 
 /// Two columns: a section of four cards in the first, the third of them
 /// two rows tall, and two sections one under the other in the second.
-Map<String, Object?> _view(String path, {Map<String, Object?>? spacing}) => {
+Map<String, Object?> _view(
+  String path, {
+  Map<String, Object?>? spacing,
+  Map<String, Object?>? first,
+  Map<String, Object?>? stacked,
+}) => {
   'path': path,
   'title': path,
   'max_columns': 2,
   'spacing': ?spacing,
   'sections': [
     {
+      'spacing': ?first,
       'cards': [
         _tile('a-$path'),
         _tile('b-$path'),
@@ -52,6 +58,7 @@ Map<String, Object?> _view(String path, {Map<String, Object?>? spacing}) => {
       'cards': [_tile('e-$path')],
     },
     {
+      'spacing': ?stacked,
       'cards': [
         {
           'type': 'horizontal-stack',
@@ -84,7 +91,12 @@ Map<String, Object?> _doc(
       ],
     },
   ],
-  'views': [_view('home'), _view('own', spacing: own)],
+  'views': [
+    _view('home'),
+    _view('own', spacing: own),
+    // Sections with a room of their own between cards.
+    _view('parts', first: {'cards': 20}, stacked: {'cards': 0}),
+  ],
 };
 
 class _FakeSocket extends DashboardHaSocket {
@@ -206,7 +218,11 @@ void main() {
     final stack = layout.cards.firstWhere(
       (p) => p.card.type == 'horizontal-stack',
     );
-    final inner = stackLayout(stack.card, stack.rect.width, m).cards;
+    final inner = stackLayout(
+      stack.card,
+      stack.rect.width,
+      m.forSection(stack.section),
+    ).cards;
     return (
       beside: at('b').left - at('a').right,
       under: at('c').top - at('a').bottom,
@@ -249,6 +265,15 @@ void main() {
     expect(view({'cards': '4'}).spacing('cards'), isNull);
     expect(view({'cards': double.nan}).spacing('cards'), isNull);
     expect(view(8).spacing('cards'), isNull);
+    // A section has the room between its cards alone.
+    DashboardSection section(Object? spacing) => DashboardSection.fromJson({
+      'cards': <Object?>[],
+      'spacing': spacing,
+    }, 's');
+    expect(section(null).cardSpacing, isNull);
+    expect(section({'cards': 20}).cardSpacing, 20);
+    expect(section({'cards': 900}).cardSpacing, 64);
+    expect(section({'sections': 20}).cardSpacing, isNull);
   });
 
   test('a view takes its own spacing, else its dashboard, else the usual', () {
@@ -336,6 +361,31 @@ void main() {
         )),
       );
     }
+    // A section's own room between its cards goes over its view's and
+    // its dashboard's: the first section's cards and the last one's stack.
+    // The sections stay as far apart as the dashboard says.
+    expect(
+      rooms(spaced, 'parts'),
+      closeRooms((
+        beside: 20,
+        under: 20,
+        twoRows: 2 * 56 + 20,
+        columns: 20,
+        sections: 20,
+        stack: 0,
+      )),
+    );
+    expect(
+      rooms(usual, 'parts'),
+      closeRooms((
+        beside: 20,
+        under: 20,
+        twoRows: 2 * 56 + 20,
+        columns: 16,
+        sections: 12,
+        stack: 0,
+      )),
+    );
     // No room at all: the cards and the sections touch.
     final none = NativeDashboard.fromJson(
       _doc('none', spacing: {'cards': 0, 'sections': 0}),
@@ -530,6 +580,44 @@ void main() {
     expect(back['max_columns'], 2);
   });
 
+  testWidgets('Section settings has the space between its cards', (
+    tester,
+  ) async {
+    final context = await contextOf(tester);
+    final view = DashboardView.fromJson(_view('v'), 0);
+    final plain = <String, Object?>{'cards': <Object?>[], 'column_span': 2};
+    var groups = sectionSettings(context, view, plain, cardGap: 12);
+    expect([for (final g in groups) g.key], ['size', 'layout', 'visibility']);
+    final layout = groups.firstWhere((g) => g.key == 'layout');
+    expect(layout.title, 'Layout');
+    // Between its cards alone: the room between sections is the view's.
+    expect([for (final r in layout.rows) r.id], ['spacing:cards']);
+    final cards = row(groups, 'spacing:cards')!;
+    expect(cards.title, 'Space between cards');
+    expect(cards.value, '');
+    expect(cards.options, [('', 'View default'), ('own', 'Custom')]);
+    // Custom starts at what the section takes from its view.
+    final own = cards.apply!('own');
+    expect(own['spacing'], {'cards': 12});
+    expect(own['column_span'], 2);
+
+    groups = sectionSettings(context, view, own, cardGap: 12);
+    expect(
+      [for (final r in groups.firstWhere((g) => g.key == 'layout').rows) r.id],
+      ['spacing:cards', 'spacing:cards_value'],
+    );
+    final step = row(groups, 'spacing:cards_value')!;
+    expect(step.title, 'Spacing');
+    expect(step.value, 12);
+    expect(step.shown, '12 px');
+    expect(step.parent, 'spacing:cards');
+    expect((step.least, step.most, step.step), (0, 64, 2));
+    expect(step.apply!(30)['spacing'], {'cards': 30});
+    final back = row(groups, 'spacing:cards')!.apply!('');
+    expect(back.containsKey('spacing'), isFalse);
+    expect(back['column_span'], 2);
+  });
+
   test('the code editor takes the spacing of a dashboard and of a view', () {
     List<String> wrong(CodeScope scope, Map<String, Object?> part) => [
       for (final i in checkDashboardCode(scope, part))
@@ -550,6 +638,16 @@ void main() {
       }),
       isEmpty,
     );
+    Map<String, Object?> withSection(Map<String, Object?> spacing) => {
+      'path': 'a',
+      'sections': [
+        {'cards': <Object?>[], 'spacing': spacing},
+      ],
+    };
+    expect(wrong(CodeScope.view, withSection({'cards': 20})), isEmpty);
+    // A section sets nothing between sections.
+    expect(wrong(CodeScope.view, withSection({'sections': 20})), isNotEmpty);
+    expect(wrong(CodeScope.view, withSection({'cards': 65})), isNotEmpty);
     // Past the most, a word and an entry it does not have.
     for (final spacing in [
       {'cards': 65},
@@ -676,6 +774,20 @@ void main() {
       )),
     );
     expect(dock(tester), docked);
+    // Sections with a room of their own, a stack in one of them too.
+    await show(tester, 'parts');
+    expect(
+      drawn(tester, 'parts'),
+      closeRooms((
+        beside: 20,
+        under: 20,
+        twoRows: 132,
+        columns: 20,
+        sections: 20,
+        stack: 0,
+      )),
+    );
+    expect(dock(tester), docked);
     await show(tester, 'home');
     expect(drawn(tester, 'home').beside, closeTo(4, .01));
     expect(tester.takeException(), isNull);
@@ -757,6 +869,34 @@ void main() {
     await tester.pump();
     await tester.pump();
     expect(drawn(tester, 'home').columns, closeTo(apart + 40 - 16, .01));
+    expect(dock(tester), docked);
+    // A section's own: its cards alone move, and the stack in the last
+    // section when that one has its own.
+    Map<String, Object?> section(int i) =>
+        ((((editor.doc['views'] as List).first as Map)['sections'] as List)[i]
+                as Map)
+            .cast<String, Object?>();
+    editor.apply(
+      replaceSection(editor.doc, 0, 0, {
+        ...section(0),
+        'spacing': {'cards': 30},
+      }),
+    );
+    await tester.pump();
+    await tester.pump();
+    expect(drawn(tester, 'home').beside, closeTo(30, .01));
+    expect(drawn(tester, 'home').twoRows, closeTo(142, .01));
+    expect(drawn(tester, 'home').stack, closeTo(2, .01));
+    editor.apply(
+      replaceSection(editor.doc, 0, 2, {
+        ...section(2),
+        'spacing': {'cards': 18},
+      }),
+    );
+    await tester.pump();
+    await tester.pump();
+    expect(drawn(tester, 'home').stack, closeTo(18, .01));
+    expect(drawn(tester, 'home').beside, closeTo(30, .01));
     expect(dock(tester), docked);
     // Nothing is stored until the edit is saved.
     expect(manager.dashboards.value['usual']!.spacing('cards'), isNull);
@@ -849,6 +989,24 @@ void main() {
       }
       final home = manager.dashboards.value['usual']!.view('home');
       expect(home.raw['spacing'], {'cards': 4, 'sections': 16});
+
+      // A section starts at its view's.
+      const part = {'target': 'section', 'view': 0, 'section': 1};
+      expect([for (final r in await rows(part)) r['id']], ['spacing:cards']);
+      await run(tester, 'dashboardSetting', {
+        ...part,
+        'rev': rev(),
+        'row': 'spacing:cards',
+        'value': 'own',
+      });
+      expect(
+        manager.dashboards.value['usual']!.view('home').sections[1].raw,
+        containsPair('spacing', {'cards': 4}),
+      );
+      expect(
+        [for (final r in await rows(part)) r['id']],
+        ['spacing:cards', 'spacing:cards_value'],
+      );
       expect(tester.takeException(), isNull);
     });
 

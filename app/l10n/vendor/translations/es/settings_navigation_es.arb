@@ -189,6 +189,7 @@
   "nativeDashboardsMarginRight": "Derecho",
   "nativeDashboardsSpaceBetweenCards": "Espacio entre tarjetas",
   "nativeDashboardsSpaceBetweenSections": "Espacio entre secciones",
+  "nativeDashboardsSpacingViewDefault": "Según la vista",
   "nativeDashboardsVisibilityHint": "Se muestra cuando se cumplen todas las condiciones.",
   "nativeDashboardsAddCondition": "Añadir condición",
   "nativeDashboardsConditionState": "Estado de la entidad",

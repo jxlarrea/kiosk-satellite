@@ -3758,6 +3758,8 @@ late final _testMessages = <String, String Function(UiStrings)>{
       s.nativeDashboardsSpaceBetweenCards,
   'nativeDashboardsSpaceBetweenSections': (s) =>
       s.nativeDashboardsSpaceBetweenSections,
+  'nativeDashboardsSpacingViewDefault': (s) =>
+      s.nativeDashboardsSpacingViewDefault,
   'nativeDashboardsVisibilityHint': (s) => s.nativeDashboardsVisibilityHint,
   'nativeDashboardsAddCondition': (s) => s.nativeDashboardsAddCondition,
   'nativeDashboardsConditionState': (s) => s.nativeDashboardsConditionState,

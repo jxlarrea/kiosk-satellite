@@ -189,6 +189,7 @@
   "nativeDashboardsMarginRight": "Prawy",
   "nativeDashboardsSpaceBetweenCards": "Odstęp między kartami",
   "nativeDashboardsSpaceBetweenSections": "Odstęp między sekcjami",
+  "nativeDashboardsSpacingViewDefault": "Jak w widoku",
   "nativeDashboardsVisibilityHint": "Wyświetlane, gdy spełnione są wszystkie warunki.",
   "nativeDashboardsAddCondition": "Dodaj warunek",
   "nativeDashboardsConditionState": "Stan encji",

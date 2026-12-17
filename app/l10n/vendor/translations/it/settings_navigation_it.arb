@@ -189,6 +189,7 @@
   "nativeDashboardsMarginRight": "Destro",
   "nativeDashboardsSpaceBetweenCards": "Spazio tra le schede",
   "nativeDashboardsSpaceBetweenSections": "Spazio tra le sezioni",
+  "nativeDashboardsSpacingViewDefault": "Come la vista",
   "nativeDashboardsVisibilityHint": "Mostrato quando tutte le condizioni sono soddisfatte.",
   "nativeDashboardsAddCondition": "Aggiungi condizione",
   "nativeDashboardsConditionState": "Stato dell'entità",

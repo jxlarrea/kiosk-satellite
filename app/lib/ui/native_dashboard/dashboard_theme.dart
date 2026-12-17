@@ -280,6 +280,12 @@ class DashboardMetrics {
         sections: view?.spacing('sections') ?? dashboard?.spacing('sections'),
       );
 
+  /// These metrics for the cards of [section]: with the room between
+  /// cards the section sets ([DashboardSection.cardSpacing]), else as they
+  /// are, which is its view's.
+  DashboardMetrics forSection(DashboardSection? section) =>
+      withSpacing(cards: section?.cardSpacing);
+
   /// These metrics with cards of corner [radius], as a theme sets it.
   DashboardMetrics withRadius(double radius) => DashboardMetrics._(
     rowHeight: rowHeight,

@@ -1840,7 +1840,9 @@ class DashboardEditCanvasState extends State<DashboardEditCanvas> {
                                                   selected:
                                                       cardAtOf[p.card] ==
                                                       selected,
-                                                  scope: scope,
+                                                  scope: scope.forSection(
+                                                    p.section,
+                                                  ),
                                                   onTap: editor.select,
                                                 ),
                                               ),
@@ -4115,7 +4117,14 @@ class _SectionSettingsPanelState extends State<SectionSettingsPanel> {
           }
           final raw = views[view].sections[section].raw;
           return _SchemaGroups(
-            groups: sectionSettings(context, views[view], raw),
+            groups: sectionSettings(
+              context,
+              views[view],
+              raw,
+              cardGap: DashboardMetrics.of(
+                screenClassOf(MediaQuery.sizeOf(context)),
+              ).forView(editor.dashboard, views[view]).cardGap.round(),
+            ),
             open: _open,
             onToggle: (key) => setState(() => _open = _open == key ? '' : key),
             manager: widget.manager,

@@ -24,11 +24,14 @@ import 'separator_card.dart';
 import 'template_cards.dart';
 import 'timers_card.dart';
 
-/// Where one card sits, in its view's coordinates.
+/// Where one card sits, in its view's coordinates, and the section it is
+/// in: the view's header or footer or one of its sections. Null for a
+/// card that is in none, as a popup's.
 class CardPlacement {
-  const CardPlacement(this.card, this.rect);
+  const CardPlacement(this.card, this.rect, {this.section});
   final DashboardCard card;
   final Rect rect;
+  final DashboardSection? section;
 }
 
 /// A laid out view: every card's rectangle and the height they need, and
@@ -161,9 +164,16 @@ ViewLayout layoutView(
   if (header != null &&
       !hidden(header.raw['visibility']) &&
       shown(header).isNotEmpty) {
-    final packed = _packSection(shown(header), inner, m, shows: shows);
+    final packed = _packSection(
+      shown(header),
+      inner,
+      m.forSection(header),
+      shows: shows,
+    );
     for (final p in packed.cards) {
-      cards.add(CardPlacement(p.card, p.rect.shift(Offset(left, 0))));
+      cards.add(
+        CardPlacement(p.card, p.rect.shift(Offset(left, 0)), section: header),
+      );
     }
     headerRect = Rect.fromLTWH(left, 0, inner, packed.height);
   }
@@ -196,9 +206,15 @@ ViewLayout layoutView(
     final sectionWidth =
         lefts[target + span - 1] + widths[target + span - 1] - lefts[target];
     final origin = Offset(lefts[target], best + (best > 0 ? m.sectionGap : 0));
-    final packed = _packSection(sectionCards, sectionWidth, m, shows: shows);
+    // The section's own room between its cards, else the view's.
+    final packed = _packSection(
+      sectionCards,
+      sectionWidth,
+      m.forSection(section),
+      shows: shows,
+    );
     for (final p in packed.cards) {
-      cards.add(CardPlacement(p.card, p.rect.shift(origin)));
+      cards.add(CardPlacement(p.card, p.rect.shift(origin), section: section));
     }
     sections.add(
       Rect.fromLTWH(origin.dx, origin.dy, sectionWidth, packed.height),
@@ -217,9 +233,16 @@ ViewLayout layoutView(
       !hidden(footer.raw['visibility']) &&
       shown(footer).isNotEmpty) {
     final y = bottom + belowColumns + (bottom > 0 ? m.sectionGap : 0);
-    final packed = _packSection(shown(footer), inner, m, shows: shows);
+    final packed = _packSection(
+      shown(footer),
+      inner,
+      m.forSection(footer),
+      shows: shows,
+    );
     for (final p in packed.cards) {
-      cards.add(CardPlacement(p.card, p.rect.shift(Offset(left, y))));
+      cards.add(
+        CardPlacement(p.card, p.rect.shift(Offset(left, y)), section: footer),
+      );
     }
     footerRect = Rect.fromLTWH(left, y, inner, packed.height);
     bottom = footerRect.bottom;

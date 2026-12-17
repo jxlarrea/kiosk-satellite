@@ -189,6 +189,7 @@
   "nativeDashboardsMarginRight": "右",
   "nativeDashboardsSpaceBetweenCards": "卡片间距",
   "nativeDashboardsSpaceBetweenSections": "分区间距",
+  "nativeDashboardsSpacingViewDefault": "跟随视图",
   "nativeDashboardsVisibilityHint": "满足所有条件时显示。",
   "nativeDashboardsAddCondition": "添加条件",
   "nativeDashboardsConditionState": "实体状态",

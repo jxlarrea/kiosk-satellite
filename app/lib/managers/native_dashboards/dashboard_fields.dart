@@ -350,6 +350,8 @@ const sectionFields = <String, Field>{
   'cards': Field('l'),
   'column': Field('i', min: 0, max: 3),
   'column_span': Field('i', min: 1, max: 4),
+  // Between its cards alone: the room between sections is the view's.
+  'spacing': Field('m', shape: {'cards': Field('n', min: 0, max: spacingMost)}),
   'visibility': _conditions,
 };
 

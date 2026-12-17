@@ -968,6 +968,7 @@ void main() {
             'id': 'one',
             'column': 0,
             'column_span': 1,
+            'spacing': {'cards': 6},
             'visibility': [_state],
             'cards': [
               {'type': 'heading', 'heading': 'Lights'},

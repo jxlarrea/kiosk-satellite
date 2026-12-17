@@ -189,6 +189,7 @@
   "nativeDashboardsMarginRight": "Rechts",
   "nativeDashboardsSpaceBetweenCards": "Ruimte tussen kaarten",
   "nativeDashboardsSpaceBetweenSections": "Ruimte tussen secties",
+  "nativeDashboardsSpacingViewDefault": "Zoals de weergave",
   "nativeDashboardsVisibilityHint": "Getoond als aan alle voorwaarden is voldaan.",
   "nativeDashboardsAddCondition": "Voorwaarde toevoegen",
   "nativeDashboardsConditionState": "Entiteitsstatus",

@@ -189,6 +189,7 @@
   "nativeDashboardsMarginRight": "Phải",
   "nativeDashboardsSpaceBetweenCards": "Khoảng cách giữa các thẻ",
   "nativeDashboardsSpaceBetweenSections": "Khoảng cách giữa các phần",
+  "nativeDashboardsSpacingViewDefault": "Theo chế độ xem",
   "nativeDashboardsVisibilityHint": "Hiển thị khi đáp ứng mọi điều kiện.",
   "nativeDashboardsAddCondition": "Thêm điều kiện",
   "nativeDashboardsConditionState": "Trạng thái thực thể",
