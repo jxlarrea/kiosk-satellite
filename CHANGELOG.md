@@ -5,6 +5,7 @@ All notable changes to Kiosk Satellite are documented here. Full release notes f
 ## Unreleased
 
 ### Fixed
+- **Day names cut short on the Clock and weather card.** The forecast rows of a native dashboard's Clock and weather card kept a fixed width for the day name, sized for the default font size. With Android's font size set to 130% or more, a wide name lost its last letter, so Wednesday showed as **We** and Monday as **Mo**. The Polish **niedz.** lost its period at the default font size. The day column is now as wide as the widest day name the card shows, and it keeps its usual width when every name fits.
 - **Fan speeds skipped on native dashboards (#1982).** The **Fan speed** feature of a Tile card and the speed bar in a fan's more info sent each speed rounded to the nearest percent, such as 17% for the first of six speeds and 67% for the fourth. Home Assistant reports those speeds as 16% and 66%, and a fan takes the next speed up for a percentage past one of its own. Speeds 1 and 4 of a six speed fan set speeds 2 and 5 and the second speed of a three speed fan set the third. Each speed is now sent rounded down, as Home Assistant's own fan controls send it, and the buttons and the bar show the same percentages Home Assistant does.
 
 ## v2026.12.24 - 2026-12-16

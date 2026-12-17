@@ -7686,6 +7686,58 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('a clock and weather card draws a wide day label whole', (
+      tester,
+    ) async {
+      // A system font size of 130%, where "Mon" and "Wed" are wider than
+      // the day column's usual 2.6 times the row's font.
+      tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      manager.entities.applyCompressed({
+        'a': {
+          'weather.home': {
+            's': 'cloudy',
+            'a': {'temperature': 34, 'temperature_unit': '°F'},
+          },
+        },
+      });
+      await pumpCard(tester, {
+        'type': 'clock-weather',
+        'entity': 'weather.home',
+      });
+      // A Monday, a Tuesday and a Wednesday.
+      final days = [for (var i = 0; i < 3; i++) DateTime(2030, 1, 7 + i)];
+      expect(days.first.weekday, DateTime.monday);
+      socket.forecastEvents!({
+        'type': 'daily',
+        'forecast': [
+          for (final (i, day) in days.indexed)
+            {
+              'datetime': day.toIso8601String(),
+              'condition': 'sunny',
+              'temperature': 54,
+              'templow': 31 + i,
+            },
+        ],
+      });
+      await tester.pump();
+      final lefts = <double>{}, lows = <double>{};
+      for (final (i, day) in days.indexed) {
+        final label = find.text(shortWeekdayName(day));
+        expect(label, findsOneWidget);
+        final drawn = tester.renderObject<RenderParagraph>(label);
+        // Every letter is on the one line the row shows.
+        expect(drawn.didExceedMaxLines, isFalse, reason: '$day');
+        lefts.add(tester.getTopLeft(label).dx);
+        lows.add(tester.getTopRight(find.text('${31 + i}°F')).dx);
+      }
+      // The rows keep their columns: the labels start on one line and the
+      // lows end on one.
+      expect(lefts, hasLength(1));
+      expect(lows, hasLength(1));
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('a clock and weather card lists a twice daily forecast', (
       tester,
     ) async {
