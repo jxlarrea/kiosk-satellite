@@ -2,7 +2,7 @@
 
 All notable changes to Kiosk Satellite are documented here. Full release notes for each version are available on the [releases page](https://github.com/jxlarrea/kiosk-satellite/releases).
 
-## Unreleased
+## v2026.12.26 - 2026-12-17
 
 ### Added
 - **Vacuum card on native dashboards (#1990).** A robot vacuum had no card of its own, so showing its state and running it took a Tile card and a Button card for each command. The Add card picker now has a **Vacuum** card under **Controls**, modeled on Mushroom's vacuum card. It shows the vacuum's icon, name and state with a button for each command the vacuum supports: start or pause, stop, clean spot, locate and return to dock. **Buttons** in its settings picks which ones show. Start turns into Pause while the vacuum cleans, Stop is dimmed while the vacuum is docked or idle and Return to dock is dimmed while it is docked or on its way back. **Layout** has **Horizontal**, **Vertical**, **Compact** with the buttons beside the name in one row and **Large** with a large icon under the fan speed and the battery, in the style of vacuum-card. **Fan speed** shows the vacuum's fan speed and a tap on it picks another. **Battery sensor** picks the sensor that reports the vacuum's charge, shown after the state or at the top of the Large layout. **Animate icon** moves the icon while the vacuum cleans or returns to its dock and is off by default. A tap on the card opens the vacuum's more info. Mirrored in the remote admin.
