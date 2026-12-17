@@ -1049,21 +1049,29 @@ class DashboardEditCanvasState extends State<DashboardEditCanvas> {
   /// card slot, a card of its own the layout places like any other. So no
   /// section is empty, and the layout's sections line up with the view's.
   DashboardView _drawnView(Map<String, Object?> doc, int v) {
-    final drawn = copyDashboardDoc(doc);
-    final drawnView = ((drawn['views'] as List)[v] as Map);
-    final sections = (drawnView['sections'] as List?) ?? const [];
-    // The header and footer show in edit mode even when empty, with their
-    // own slot, so cards can be added to them.
-    for (final key in const ['header', 'footer']) {
-      drawnView[key] ??= <String, Object?>{'cards': <Object?>[]};
+    const addSlot = <String, Object?>{
+      'type': '_add',
+      'grid_options': <String, Object?>{'columns': 12, 'rows': 1},
+    };
+    Map<String, Object?> withAdd(Object? band) {
+      final map = band is Map
+          ? band.cast<String, Object?>()
+          : const <String, Object?>{};
+      final cards = (map['cards'] as List?) ?? const [];
+      return {
+        ...map,
+        'cards': <Object?>[...cards, addSlot],
+      };
     }
-    for (final s in [drawnView['header'], ...sections, drawnView['footer']]) {
-      (((s as Map)['cards'] ??= <Object?>[]) as List).add({
-        'type': '_add',
-        'grid_options': {'columns': 12, 'rows': 1},
-      });
-    }
-    return NativeDashboard.fromJson(drawn).views[v];
+
+    final rawView = ((doc['views'] as List)[v] as Map).cast<String, Object?>();
+    final sections = (rawView['sections'] as List?) ?? const [];
+    return DashboardView.fromJson({
+      ...rawView,
+      'header': withAdd(rawView['header']),
+      'footer': withAdd(rawView['footer']),
+      'sections': [for (final s in sections) withAdd(s)],
+    }, v);
   }
 
   /// Scrolls the canvas while a drag nears its top or bottom edge.

@@ -335,6 +335,53 @@ class DashboardMetrics {
     textScale: textScale,
     iconScale: iconScale,
   );
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is DashboardMetrics &&
+          rowHeight == other.rowHeight &&
+          gap == other.gap &&
+          cardGap == other.cardGap &&
+          padding == other.padding &&
+          sectionGap == other.sectionGap &&
+          columnGap == other.columnGap &&
+          headingHeight == other.headingHeight &&
+          radius == other.radius &&
+          disc == other.disc &&
+          featureHeight == other.featureHeight &&
+          inset == other.inset &&
+          pad == other.pad &&
+          title == other.title &&
+          name == other.name &&
+          state == other.state &&
+          ring == other.ring &&
+          big == other.big &&
+          spread == other.spread &&
+          textScale == other.textScale &&
+          iconScale == other.iconScale;
+
+  @override
+  int get hashCode => Object.hash(
+    rowHeight,
+    gap,
+    cardGap,
+    padding,
+    sectionGap,
+    columnGap,
+    headingHeight,
+    radius,
+    disc,
+    featureHeight,
+    inset,
+    pad,
+    title,
+    name,
+    state,
+    ring,
+    big,
+    Object.hash(spread, textScale, iconScale),
+  );
 }
 
 /// A native dashboard's look. Cards never pick their own colors, they ask
@@ -953,6 +1000,55 @@ class DashboardTheme {
     if (glass) return color.withValues(alpha: (k * 1.7 + .08).clamp(0, .72));
     return Color.lerp(card, color, k)!;
   }
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is DashboardTheme &&
+          id == other.id &&
+          dark == other.dark &&
+          daylight == other.daylight &&
+          glass == other.glass &&
+          sketch == other.sketch &&
+          wood == other.wood &&
+          haColors == other.haColors &&
+          tapSound == other.tapSound &&
+          fontFamily == other.fontFamily &&
+          cardRadius == other.cardRadius &&
+          background == other.background &&
+          card == other.card &&
+          cardBorder == other.cardBorder &&
+          box == other.box &&
+          text == other.text &&
+          muted == other.muted &&
+          primary == other.primary &&
+          fill == other.fill &&
+          dialog == other.dialog &&
+          inactive == other.inactive &&
+          ownFill == other.ownFill &&
+          identical(skin, other.skin);
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    dark,
+    daylight,
+    glass,
+    sketch,
+    wood,
+    haColors,
+    tapSound,
+    fontFamily,
+    cardRadius,
+    background,
+    card,
+    cardBorder,
+    box,
+    text,
+    muted,
+    primary,
+    Object.hash(fill, dialog, inactive, ownFill, identityHashCode(skin)),
+  );
 }
 
 /// [base] with the dashboard theme's font and text shadow in every text

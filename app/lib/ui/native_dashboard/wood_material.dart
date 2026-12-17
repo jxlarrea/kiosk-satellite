@@ -162,6 +162,10 @@ class WoodBoards extends ChangeNotifier {
   final _drawing = <(WoodSpec, int, int)>{};
   var _forgotten = 0;
 
+  /// Whether a shader load, board or shadow is still on its way from `toImage`.
+  bool get busy =>
+      _loading || _drawing.isNotEmpty || _WoodShadow._drawing.isNotEmpty;
+
   /// The boards kept, the newest last: a page and a sheet for the screen
   /// and for the remote admin's preview.
   static const _keep = 6;

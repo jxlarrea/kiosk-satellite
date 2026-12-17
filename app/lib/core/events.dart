@@ -1778,8 +1778,9 @@ class WebViewMissing extends AppEvent {
 /// A manager has new diagnostic state for subscribed remote viewers.
 /// The topic contains no settings or sensor payload.
 class RemoteStatusChanged extends AppEvent {
-  const RemoteStatusChanged(this.topic);
+  const RemoteStatusChanged(this.topic, [this.results]);
   final String topic;
+  final Map<String, Object?>? results;
 }
 
 /// The union of topics currently requested by remote viewers.

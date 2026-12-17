@@ -55,6 +55,27 @@ class ImageScaler(context: Context, messenger: BinaryMessenger) {
         }.apply { name = "ks-imageScaler"; isDaemon = true }
     }
 
+    // Interactive preview encoding for the remote dashboard editor: runs at
+    // normal app priority so big.LITTLE devices schedule it on a fast core,
+    // and keeps one mutable Bitmap and output stream while the editor is active.
+    private val encodePool = ThreadPoolExecutor(
+        0, 1, 60, TimeUnit.SECONDS, LinkedBlockingQueue(),
+    ) { runnable ->
+        Thread {
+            Process.setThreadPriority(Process.THREAD_PRIORITY_DEFAULT)
+            runnable.run()
+        }.apply { name = "ks-previewEncode"; isDaemon = true }
+    }
+    private var encodeBitmap: Bitmap? = null
+    private var encodeStream: java.io.ByteArrayOutputStream? = null
+    private val releaseEncodeBuffers = Runnable {
+        encodePool.execute {
+            encodeBitmap?.recycle()
+            encodeBitmap = null
+            encodeStream = null
+        }
+    }
+
     init {
         MethodChannel(messenger, "kiosk_satellite/image").setMethodCallHandler { call, result ->
             when (call.method) {
@@ -94,15 +115,27 @@ class ImageScaler(context: Context, messenger: BinaryMessenger) {
                         result.success(null)
                         return@setMethodCallHandler
                     }
-                    pool.execute {
+                    main.removeCallbacks(releaseEncodeBuffers)
+                    main.postDelayed(releaseEncodeBuffers, 90_000L)
+                    encodePool.execute {
                         val value = try {
-                            val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
-                            bitmap.copyPixelsFromBuffer(java.nio.ByteBuffer.wrap(bytes, 0, width * height * 4))
-                            val out = java.io.ByteArrayOutputStream(width * height / 4)
+                            var bitmap = encodeBitmap
+                            if (bitmap == null || bitmap.isRecycled || bitmap.width != width || bitmap.height != height) {
+                                bitmap?.recycle()
+                                bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+                                encodeBitmap = bitmap
+                            }
+                            bitmap.copyPixelsFromBuffer(ByteBuffer.wrap(bytes, 0, width * height * 4))
+                            val out = encodeStream?.apply { reset() }
+                                ?: java.io.ByteArrayOutputStream(minOf(width * height / 4, 2_000_000)).also {
+                                    encodeStream = it
+                                }
                             bitmap.compress(Bitmap.CompressFormat.JPEG, quality, out)
-                            bitmap.recycle()
                             out.toByteArray()
                         } catch (e: Throwable) {
+                            encodeBitmap?.recycle()
+                            encodeBitmap = null
+                            encodeStream = null
                             Log.w(TAG, "encodeJpeg failed: ${e.javaClass.simpleName}")
                             null
                         }

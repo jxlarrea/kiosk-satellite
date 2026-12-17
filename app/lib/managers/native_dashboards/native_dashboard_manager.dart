@@ -893,7 +893,13 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
     }
     // A remote editor open on a dashboard follows changes made elsewhere.
     _changes.addListener(() {
-      bus.publish(const RemoteStatusChanged('dashboards'));
+      bus.publish(
+        RemoteStatusChanged('dashboards', {
+          'revs': {
+            for (final d in dashboards.value.values) d.id: dashboardRev(d),
+          },
+        }),
+      );
       bus.publish(const NativeDashboardsChanged());
     });
     // The Dashboard view select follows the native view on screen.
@@ -3397,10 +3403,19 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
                 return const CommandResult.fail('the id stays');
               }
               final saved = await put(r.doc);
+              final preview = switch (p['preview']) {
+                final Map m => await commands.execute('dashboardPreview', {
+                  ...m.cast<String, Object?>(),
+                  'id': saved.id,
+                }),
+                _ => null,
+              };
               return CommandResult.ok({
                 'rev': dashboardRev(saved),
                 'doc': saved.toJson(),
                 ...r.landed,
+                if (preview != null && preview.ok) 'preview': preview.data,
+                if (preview?.error == 'superseded') 'previewSuperseded': true,
               });
             } on FormatException catch (e) {
               return CommandResult.fail(e.message);

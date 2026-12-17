@@ -399,10 +399,20 @@ class MeasuredHeights extends ChangeNotifier {
     _scheduled = true;
     // Reported while a frame lays out: the views lay out again after it.
     SchedulerBinding.instance.addPostFrameCallback((_) {
+      if (!_scheduled) return;
       _scheduled = false;
       notifyListeners();
     });
     SchedulerBinding.instance.ensureVisualUpdate();
+  }
+
+  /// Delivers any height reported during an offscreen layout right away,
+  /// without waiting for the screen's next frame.
+  bool flushPending() {
+    if (!_scheduled) return false;
+    _scheduled = false;
+    notifyListeners();
+    return true;
   }
 }
 

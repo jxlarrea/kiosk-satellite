@@ -112,6 +112,7 @@ class RemoteManager extends Manager {
   final _subscribedClients = <WebSocketChannel>{};
   final _pendingSettings = <String>{};
   final _pendingTopics = <String>{};
+  final _pendingTopicResults = <String, Map<String, Object?>>{};
   Timer? _updatesTimer;
   bool _statsReading = false;
   Set<String> _observedTopics = {};
@@ -1625,6 +1626,11 @@ class RemoteManager extends Manager {
       _ => const <String>{},
     };
     _pendingTopics.addAll(topics.where(_hasTopic));
+    if (event is RemoteStatusChanged &&
+        event.results != null &&
+        _hasTopic(event.topic)) {
+      _pendingTopicResults[event.topic] = event.results!;
+    }
     if (event is SettingChanged && _hasTopic('settings')) {
       _pendingSettings.add(event.key);
     }
@@ -1648,7 +1654,12 @@ class RemoteManager extends Manager {
         if (RemoteObservations.covers(topic)) {
           _observations.poke(topic);
         } else {
-          _broadcast({'type': 'update', 'topic': topic}, topic: topic);
+          final results = _pendingTopicResults.remove(topic);
+          _broadcast({
+            'type': 'update',
+            'topic': topic,
+            'results': ?results,
+          }, topic: topic);
         }
       }
       _pendingTopics.clear();

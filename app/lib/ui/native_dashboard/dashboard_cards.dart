@@ -245,35 +245,143 @@ class StepTicks {
   }
 }
 
+/// Deep structural equality for parsed dashboard JSON values.
+bool _jsonEquals(Object? a, Object? b) {
+  if (identical(a, b)) return true;
+  if (a is List && b is List) {
+    if (a.length != b.length) return false;
+    for (var i = 0; i < a.length; i++) {
+      if (!_jsonEquals(a[i], b[i])) return false;
+    }
+    return true;
+  }
+  if (a is Map && b is Map) {
+    if (a.length != b.length) return false;
+    for (final e in a.entries) {
+      if (!b.containsKey(e.key) || !_jsonEquals(e.value, b[e.key])) {
+        return false;
+      }
+    }
+    return true;
+  }
+  return a == b;
+}
+
+bool _sameDashboardForCards(NativeDashboard? a, NativeDashboard? b) {
+  if (identical(a, b)) return true;
+  if (a == null || b == null) return false;
+  if (a.shortNames != b.shortNames ||
+      a.popupsCentered != b.popupsCentered ||
+      a.spacing('cards') != b.spacing('cards') ||
+      a.spacing('sections') != b.spacing('sections') ||
+      a.views.length != b.views.length) {
+    return false;
+  }
+  for (var i = 0; i < a.views.length; i++) {
+    final va = a.views[i], vb = b.views[i];
+    if (va.path != vb.path ||
+        va.title != vb.title ||
+        va.icon != vb.icon ||
+        !_jsonEquals(va.raw['visibility'], vb.raw['visibility'])) {
+      return false;
+    }
+  }
+  return true;
+}
+
+bool _sameCardScope(CardScope a, CardScope b) =>
+    identical(a, b) ||
+    (identical(a.manager, b.manager) &&
+        a.preview == b.preview &&
+        identical(a.viewPath, b.viewPath) &&
+        a.theme == b.theme &&
+        a.metrics == b.metrics &&
+        _sameDashboardForCards(a.dashboard, b.dashboard));
+
+bool _sameCard(DashboardCard a, DashboardCard b) =>
+    identical(a, b) ||
+    (a.id == b.id && a.ruled == b.ruled && _jsonEquals(a.config, b.config));
+
 /// One card of a native dashboard, by its type. Types this app does not
 /// draw yet show their type name, so nothing on a dashboard goes missing
 /// without a trace.
-class DashboardCardView extends StatelessWidget {
+class DashboardCardView extends StatefulWidget {
   const DashboardCardView({super.key, required this.card, required this.scope});
 
   final DashboardCard card;
   final CardScope scope;
 
+  /// Incremented each time a card builds a fresh widget subtree, for tests.
+  @visibleForTesting
+  static int debugSubtreeBuilds = 0;
+
+  @override
+  State<DashboardCardView> createState() => _DashboardCardViewState();
+}
+
+class _DashboardCardViewState extends State<DashboardCardView> {
+  Widget? _built;
+  PluginCard? _pluginCard;
+  Map<String, String>? _words;
+  Map<String, int>? _precisions;
+
+  PluginCard? _currentPlugin(DashboardCard card) =>
+      isPluginCardType(card.type) ? dashboardPluginCards[card.type] : null;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _built = null;
+  }
+
+  @override
+  void didUpdateWidget(DashboardCardView old) {
+    super.didUpdateWidget(old);
+    final plugin = _currentPlugin(widget.card);
+    final m = widget.scope.manager;
+    if (!identical(plugin, _pluginCard) ||
+        !identical(m.words.value, _words) ||
+        !identical(m.precisions.value, _precisions) ||
+        !_sameCard(old.card, widget.card) ||
+        !_sameCardScope(old.scope, widget.scope)) {
+      _built = null;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    final card = widget.card;
+    final m = widget.scope.manager;
+    final plugin = _currentPlugin(card);
+    if (!identical(plugin, _pluginCard) ||
+        !identical(m.words.value, _words) ||
+        !identical(m.precisions.value, _precisions)) {
+      _built = null;
+    }
+    if (_built case final kept?) return kept;
+    _pluginCard = plugin;
+    _words = m.words.value;
+    _precisions = m.precisions.value;
+    DashboardCardView.debugSubtreeBuilds++;
     // A card of its own Text scale draws its words at it.
-    final scope = this.scope.forCard(card);
+    final scope = widget.scope.forCard(card);
     // Its color rules pick its colors first, as what they read changes.
     if (card.ruled == null && card.colorRules.isNotEmpty) {
-      return _ColorRuled(card: card, scope: scope);
+      return _built = _ColorRuled(card: card, scope: scope);
     }
     // A card of its own background color draws on a theme made for it.
     final color = scope.theme.namedColor(card.config['background_color']);
     final view = _byType(
+      card,
       color == null ? scope : scope.withTheme(scope.theme.onCard(color)),
     );
-    return RepaintBoundary(
+    return _built = RepaintBoundary(
       // A Wood card is cut from its own place on the sheet.
       child: scope.theme.wood ? WoodGrain.of(card.id, child: view) : view,
     );
   }
 
-  Widget _byType(CardScope scope) {
+  Widget _byType(DashboardCard card, CardScope scope) {
     // A plugin skin's own look for this type of card, drawn from its
     // template with the card's tap and hold kept.
     final skin = scope.theme.skin;
@@ -303,10 +411,10 @@ class DashboardCardView extends StatelessWidget {
         );
       }
     }
-    return _builtIn(scope);
+    return _builtIn(card, scope);
   }
 
-  Widget _builtIn(CardScope scope) => switch (card.type) {
+  Widget _builtIn(DashboardCard card, CardScope scope) => switch (card.type) {
     'vertical-stack' ||
     'horizontal-stack' ||
     'grid' => StackCard(card: card, scope: scope),
@@ -334,7 +442,7 @@ class DashboardCardView extends StatelessWidget {
     'picture' => PictureCard(card: card, scope: scope),
     // A badge of its own background color starts over from the theme the
     // card was given, not from one made for the card's own color.
-    'badges' => BadgesCard(card: card, scope: scope, plain: this.scope.theme),
+    'badges' => BadgesCard(card: card, scope: scope, plain: widget.scope.theme),
     'clock' => DigitalClockCard(card: card, scope: scope),
     'mini-media-player' => MiniMediaPlayerCard(card: card, scope: scope),
     'timers' => TimersCard(card: card, scope: scope),

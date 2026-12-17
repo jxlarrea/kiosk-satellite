@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
-import 'package:flutter/foundation.dart' show mapEquals;
+import 'package:flutter/foundation.dart' show listEquals, mapEquals;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -25,6 +25,7 @@ import '../build_failure.dart';
 import '../theme.dart';
 import 'dashboard_cards.dart';
 import 'dashboard_editor.dart';
+import 'dashboard_layout.dart' show measuredCardHeights;
 import 'dashboard_skins.dart';
 import 'dashboard_template.dart';
 import 'dashboard_theme.dart';
@@ -32,6 +33,7 @@ import 'glass_material.dart';
 import 'home_template.dart';
 import 'settings_schema.dart';
 import 'skins_worn.dart';
+import 'wood_material.dart' show woodBoards;
 
 /// The tallest picture drawn, in logical pixels, so a long view cannot ask
 /// for an image without end.
@@ -368,10 +370,19 @@ class _DashboardPreviewHostState extends State<DashboardPreviewHost> {
         if (now >= 0) asked = {...p, 'view': now};
       }
       final again = mounted ? _describe(asked, saved) : null;
+      final preview = switch (p['preview']) {
+        final Map m => await widget.commands.execute('dashboardPreview', {
+          ...m.cast<String, Object?>(),
+          'id': saved.id,
+        }),
+        _ => null,
+      };
       return CommandResult.ok({
         'rev': NativeDashboardManager.dashboardRev(saved),
         'doc': saved.toJson(),
         if (again != null) 'groups': [for (final g in again.groups) g.toJson()],
+        if (preview != null && preview.ok) 'preview': preview.data,
+        if (preview?.error == 'superseded') 'previewSuperseded': true,
       });
     } on FormatException catch (e) {
       return CommandResult.fail(e.message);
@@ -1152,14 +1163,21 @@ class _DashboardPreviewHostState extends State<DashboardPreviewHost> {
       );
     }
     session.used = DateTime.now();
+    final entities = {...view.entityIds, ...d.dockEntityIds};
     // The view's entities live while it is drawn, as on the kiosk's screen.
-    manager.previewEntities({...view.entityIds, ...d.dockEntityIds});
+    manager.previewEntities(entities);
     final failures = <Map<String, String>>[];
     final live = session;
     final report = await _watching(
       failures,
       // Code is drawn from nothing, so a card that fails says so each time.
-      () => live.draw(d.toJson(), view.path, fresh: fresh, anew: drafted),
+      () => live.draw(
+        d.toJson(),
+        view.path,
+        entities: entities,
+        fresh: fresh,
+        anew: drafted,
+      ),
     );
     final drawn = watch.elapsedMilliseconds;
     // The picture's pixels within what the device's memory tier encodes
@@ -1269,13 +1287,14 @@ class _PreviewSession {
       focusManager: FocusManager(),
       onBuildScheduled: () => _dirty = true,
     );
+    height = screen;
     _renderView = RenderView(
       view: View.of(host),
       child: RenderPositionedBox(
         alignment: Alignment.topLeft,
         child: _boundary,
       ),
-      configuration: _config(_maxPreviewHeight),
+      configuration: _config(screen),
     );
     _pipeline.rootNode = _renderView;
     _renderView.prepareInitialFrame();
@@ -1359,6 +1378,9 @@ class _PreviewSession {
 
   /// The height of the picture: the view's parts, at least a screen.
   double height = 0;
+  String? _lastPath;
+  List<String>? _asyncCards;
+  Set<String> _entities = const {};
 
   ViewConfiguration _config(double h) => ViewConfiguration(
     logicalConstraints: BoxConstraints.tight(Size(width, h)),
@@ -1366,15 +1388,57 @@ class _PreviewSession {
     devicePixelRatio: ratio,
   );
 
-  void _frame() {
+  void _layout() {
     _dirty = false;
     _build.buildScope(_root);
     _build.finalizeTree();
+    _pipeline.flushLayout();
+  }
+
+  void _paint() {
     _pipeline
-      ..flushLayout()
       ..flushCompositingBits()
       ..flushPaint();
   }
+
+  void _frame() {
+    _layout();
+    _paint();
+  }
+
+  /// Lays out the tree, settles any auto-height cards and resizes the
+  /// surface only when the view's height changed, then paints once.
+  void _pump() {
+    _layout();
+    if (measuredCardHeights.flushPending()) {
+      _layout();
+    }
+    final report = _report;
+    if (report != null) {
+      final next = math.min(math.max(report.height, screen), _maxPreviewHeight);
+      if ((next - height).abs() > 0.01) {
+        height = next;
+        _renderView.configuration = _config(height);
+        _layout();
+        if (measuredCardHeights.flushPending()) {
+          _layout();
+        }
+      }
+    }
+    _paint();
+  }
+
+  Future<void> _drainMicrotasks() async {
+    for (var i = 0; i < 4; i++) {
+      await Future<void>.delayed(Duration.zero);
+      if (!_dirty && !measuredCardHeights.flushPending()) break;
+      _pump();
+    }
+  }
+
+  bool _assetsBusy() =>
+      PaintingBinding.instance.imageCache.pendingImageCount > 0 ||
+      woodBoards.busy;
 
   /// Draws [doc]'s view [path], sized to its parts, and gives what loads
   /// later a moment: until nothing changed for a while, longer for a fresh
@@ -1382,36 +1446,56 @@ class _PreviewSession {
   Future<EditCanvasReport> draw(
     Map<String, Object?> doc,
     String path, {
+    Set<String> entities = const {},
     required bool fresh,
     bool anew = false,
   }) async {
     if (_disposed) throw StateError('session closed');
     if (anew) clear();
-    // Laid out tall first to learn how tall the parts are, then cut to
-    // them.
-    _renderView.configuration = _config(_maxPreviewHeight);
     _input.value = _Input(doc, path);
-    _frame();
+    _pump();
     final report = _report;
     if (report == null) throw StateError('nothing drawn');
-    height = math.min(math.max(report.height, screen), _maxPreviewHeight);
-    _renderView.configuration = _config(height);
-    _frame();
-    final quiet = fresh ? 350 : 70;
-    final cap = fresh ? 1500 : 500;
-    final start = DateTime.now();
-    var last = start;
-    while (true) {
-      await Future<void>.delayed(const Duration(milliseconds: 35));
-      final now = DateTime.now();
-      if (_dirty) {
-        _frame();
-        last = now;
+    await _drainMicrotasks();
+    final nextAsync = _asyncCardList(doc, path, skin);
+    final asyncChanged =
+        _lastPath != path ||
+        _asyncCards == null ||
+        !listEquals(_asyncCards, nextAsync);
+    final missingEntity =
+        manager.socket.connected.value &&
+        entities.difference(_entities).any((id) => manager.entities[id] == null);
+    _lastPath = path;
+    _asyncCards = nextAsync;
+    _entities = entities;
+    final wait = fresh || anew;
+    if (wait || asyncChanged || missingEntity) {
+      final quiet = wait ? 350 : 70;
+      final cap = wait ? 1500 : 500;
+      final step = wait ? 25 : 15;
+      final start = DateTime.now();
+      var last = start;
+      while (true) {
+        await Future<void>.delayed(Duration(milliseconds: step));
+        final now = DateTime.now();
+        if (_dirty || measuredCardHeights.flushPending()) {
+          _pump();
+          last = now;
+        }
+        if ((!_assetsBusy() &&
+                now.difference(last).inMilliseconds >= quiet) ||
+            now.difference(start).inMilliseconds >= cap) {
+          break;
+        }
       }
-      if (now.difference(last).inMilliseconds >= quiet ||
-          now.difference(start).inMilliseconds >= cap) {
-        break;
+    } else if (_assetsBusy()) {
+      final start = DateTime.now();
+      while (_assetsBusy() &&
+          DateTime.now().difference(start).inMilliseconds < 500) {
+        await Future<void>.delayed(const Duration(milliseconds: 15));
+        if (_dirty || measuredCardHeights.flushPending()) _pump();
       }
+      await _drainMicrotasks();
     }
     return _report ?? report;
   }
@@ -1421,17 +1505,19 @@ class _PreviewSession {
     if (_disposed || _input.value == null) return;
     _input.value = null;
     _report = null;
+    _lastPath = null;
+    _asyncCards = null;
+    _entities = const {};
     _frame();
   }
 
-  /// Builds and lays out [doc]'s view [path] once, from nothing, with no
-  /// picture taken: enough to learn whether every part of it builds.
+  /// Builds, lays out and paints [doc]'s view [path] once, from nothing,
+  /// with no picture taken: enough to learn whether every part of it draws.
   void check(Map<String, Object?> doc, String path) {
     if (_disposed) throw StateError('session closed');
     clear();
-    _renderView.configuration = _config(_maxPreviewHeight);
     _input.value = _Input(doc, path);
-    _frame();
+    _pump();
   }
 
   /// The picture as JPEG from Android's encoder, or PNG where that is not
@@ -1500,9 +1586,76 @@ class _Input {
   final String path;
 }
 
+/// Cards on [path] and the docks that ask Home Assistant for history,
+/// statistics, forecasts or rendered templates after they mount.
+List<String> _asyncCardList(
+  Map<String, Object?> doc,
+  String path,
+  String skin,
+) {
+  const asyncTypes = {
+    'mini-graph',
+    'statistic',
+    'clock-weather',
+    'markdown',
+    'template',
+  };
+  final skinCards = isPluginDashboardSkin(skin)
+      ? dashboardSkins[skin]?.of(dark: false).cards.keys.toSet() ?? const {}
+      : const <String>{};
+  final out = <String>[];
+  void visit(Object? raw) {
+    if (raw is! Map) return;
+    final type = '${raw['type'] ?? 'tile'}';
+    if (asyncTypes.contains(type) ||
+        isPluginCardType(type) ||
+        skinCards.contains(type)) {
+      out.add(jsonEncode(raw));
+    }
+    if (raw['cards'] case final List nested) {
+      for (final c in nested) {
+        visit(c);
+      }
+    }
+  }
+
+  if (doc['docks'] case final List docks) {
+    for (final d in docks) {
+      if (d case {'cards': final List cards}) {
+        for (final c in cards) {
+          visit(c);
+        }
+      }
+    }
+  }
+  if (doc['views'] case final List views) {
+    Map? picked;
+    for (final v in views) {
+      if (v is Map && (picked == null || v['path'] == path)) {
+        picked = v;
+        if (v['path'] == path) break;
+      }
+    }
+    if (picked != null) {
+      for (final band in [
+        picked['header'],
+        ...?picked['sections'] as List?,
+        picked['footer'],
+      ]) {
+        if (band case {'cards': final List cards}) {
+          for (final c in cards) {
+            visit(c);
+          }
+        }
+      }
+    }
+  }
+  return out;
+}
+
 /// A view in edit mode as the kiosk's editor draws it, over the theme's
 /// background, without the edit bar.
-class _EditPicture extends StatelessWidget {
+class _EditPicture extends StatefulWidget {
   const _EditPicture({
     required this.manager,
     required this.input,
@@ -1516,14 +1669,30 @@ class _EditPicture extends StatelessWidget {
   final void Function(EditCanvasReport) onReport;
 
   @override
+  State<_EditPicture> createState() => _EditPictureState();
+}
+
+class _EditPictureState extends State<_EditPicture> {
+  final _viewPath = ValueNotifier<String?>(null);
+
+  @override
+  void dispose() {
+    _viewPath.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final editor = DashboardEditor(input.doc);
+    final manager = widget.manager;
+    final screen = widget.screen;
+    final editor = DashboardEditor(widget.input.doc);
     // In the skin of the dashboard drawn, its own or the one of Settings.
     final theme = DashboardTheme.of(
       context,
       id: editor.dashboard.skin ?? manager.themeId.value,
     );
-    final view = editor.dashboard.view(input.path);
+    final view = editor.dashboard.view(widget.input.path);
+    _viewPath.value = view.path;
     final m0 = DashboardMetrics.of(
       screenClassOf(screen),
     ).withTextScale(manager.textScaleOf(view));
@@ -1534,7 +1703,7 @@ class _EditPicture extends StatelessWidget {
       theme,
       m,
       preview: true,
-    ).on(editor.dashboard, ValueNotifier(view.path));
+    ).on(editor.dashboard, _viewPath);
     final inputs = manager.visibilityInputs(screen.width);
     final inset = theme.pageInset(screen.width);
     return Theme(
@@ -1567,15 +1736,22 @@ class _EditPicture extends StatelessWidget {
               ),
               child: Padding(
                 padding: EdgeInsets.only(left: inset),
-                child: DashboardEditCanvas(
-                  editor: editor,
-                  manager: manager,
-                  view: view,
-                  viewPath: ValueNotifier(view.path),
-                  scope: scope,
-                  shows: (v) => visibilityMet(v, inputs),
-                  onReport: (r) =>
-                      onReport(inset == 0 ? r : r.shifted(Offset(inset, 0))),
+                child: ListenableBuilder(
+                  listenable: Listenable.merge([
+                    manager.words,
+                    manager.precisions,
+                  ]),
+                  builder: (context, _) => DashboardEditCanvas(
+                    editor: editor,
+                    manager: manager,
+                    view: view,
+                    viewPath: _viewPath,
+                    scope: scope,
+                    shows: (v) => visibilityMet(v, inputs),
+                    onReport: (r) => widget.onReport(
+                      inset == 0 ? r : r.shifted(Offset(inset, 0)),
+                    ),
+                  ),
                 ),
               ),
             ),

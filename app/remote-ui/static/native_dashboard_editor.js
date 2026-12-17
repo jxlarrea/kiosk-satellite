@@ -1074,14 +1074,26 @@ export async function openDashboardEditor(d, { onClose } = {}) {
   // An empty section at the end of the view, with its Add card slot.
   const addSection = () => edit('section.add', { view: viewIndex() });
 
-  // One edit, saved on the kiosk, then drawn again.
-  async function edit(op, args) {
+  // One edit, saved and drawn on the kiosk in one trip.
+  async function edit(op, args, { withPreview = true } = {}) {
     if (s.busy) return null;
     s.busy = true;
     const before = s.doc;
+    const ticket = withPreview ? ++s.asked : s.asked;
+    if (withPreview) {
+      status.textContent = '';
+      root.classList.add('loading');
+    }
     try {
-      const r = await track(cmd('dashboardEdit', { id: s.id, rev: s.rev, op, ...args }));
+      const r = await track(cmd('dashboardEdit', {
+        id: s.id,
+        rev: s.rev,
+        op,
+        ...args,
+        ...(withPreview ? { preview: pictureParams() } : {}),
+      }));
       if (!r?.ok) {
+        if (withPreview && ticket === s.asked) root.classList.remove('loading');
         // Changed elsewhere: take the kiosk's copy and draw it.
         if (changedElsewhere(r)) { if (fleetChanged(r)) say(r); await load(); return null; }
         say(r);
@@ -1097,8 +1109,20 @@ export async function openDashboardEditor(d, { onClose } = {}) {
       else if (r.data.dock != null) s.selected = { kind: 'dock', dock: r.data.dock };
       else if (r.data.section != null) s.selected = { kind: 'section', view: viewIndex(), section: r.data.section };
       else s.selected = null;
-      await render();
       afterEdit();
+      if (withPreview) {
+        if (r.data.preview) {
+          if (ticket === s.asked) root.classList.remove('loading');
+          await showPicture(r.data.preview, ticket);
+        } else if (!r.data.previewSuperseded) {
+          await render();
+        } else if (ticket === s.asked) {
+          root.classList.remove('loading');
+          paintBar();
+        }
+      } else {
+        paintBar();
+      }
       return r.data;
     } finally {
       s.busy = false;
@@ -1109,16 +1133,32 @@ export async function openDashboardEditor(d, { onClose } = {}) {
     const doc = from.pop();
     if (!doc || s.busy) return;
     s.busy = true;
+    const ticket = ++s.asked;
+    status.textContent = '';
+    root.classList.add('loading');
     try {
-      const r = await cmd('dashboardEdit', { id: s.id, rev: s.rev, op: 'doc', doc });
-      if (!r?.ok) { from.push(doc); say(r); return; }
+      const r = await cmd('dashboardEdit', { id: s.id, rev: s.rev, op: 'doc', doc, preview: pictureParams() });
+      if (!r?.ok) {
+        if (ticket === s.asked) root.classList.remove('loading');
+        from.push(doc);
+        say(r);
+        return;
+      }
       to.push(s.doc);
       s.doc = r.data.doc;
       s.rev = r.data.rev;
       s.mine.add(s.rev);
       s.selected = null;
-      await render();
       afterEdit();
+      if (r.data.preview) {
+        if (ticket === s.asked) root.classList.remove('loading');
+        await showPicture(r.data.preview, ticket);
+      } else if (!r.data.previewSuperseded) {
+        await render();
+      } else if (ticket === s.asked) {
+        root.classList.remove('loading');
+        paintBar();
+      }
     } finally {
       s.busy = false;
     }
@@ -1398,7 +1438,7 @@ export async function openDashboardEditor(d, { onClose } = {}) {
   // kiosk.
   async function newView() {
     const count = s.doc?.views?.length || 0;
-    const made = await edit('view.add', { title: `${t('libraryView')} ${count + 1}` });
+    const made = await edit('view.add', { title: `${t('libraryView')} ${count + 1}` }, { withPreview: false });
     if (!made?.path) return;
     s.view = made.path;
     await render();
@@ -1406,7 +1446,7 @@ export async function openDashboardEditor(d, { onClose } = {}) {
   }
 
   // One setting changed in a panel: saved on the kiosk, one undo step (a
-  // name typed is one step), the picture drawn again shortly after.
+  // name typed is one step) and the picture drawn right away.
   async function setting(p, row, value) {
     const before = s.doc;
     const r = await track(cmd('dashboardSetting', { id: s.id, rev: s.rev, ...target(p), row: row.id, value }));
@@ -1423,8 +1463,7 @@ export async function openDashboardEditor(d, { onClose } = {}) {
     s.rev = r.data.rev;
     s.mine.add(s.rev);
     clearTimeout(s.drawTimer);
-    s.drawTimer = setTimeout(() => render(), 120);
-    paintBar();
+    render();
     return r.data.groups ? { groups: r.data.groups } : null;
   }
 
@@ -1465,6 +1504,20 @@ export async function openDashboardEditor(d, { onClose } = {}) {
     return { ok: true, failures: r.data.failures || [] };
   }
 
+  // The new picture shows once decoded, so the old one never blinks out.
+  async function showPicture(data, ticket) {
+    const next = new Image();
+    next.src = `data:image/${data.format || 'png'};base64,${data.image}`;
+    try { await next.decode(); } catch (_) {}
+    if (ticket !== s.asked) return;
+    s.preview = data;
+    s.view = data.view;
+    img.src = next.src;
+    stage.classList.remove('waiting');
+    paintBar();
+    paintLayer();
+  }
+
   async function render() {
     paintBar();
     const ticket = ++s.asked;
@@ -1500,17 +1553,7 @@ export async function openDashboardEditor(d, { onClose } = {}) {
         if (g?.ok) { s.doc = g.data; s.rev = r.data.rev; s.mine.add(s.rev); changedHere(); }
       }
     }
-    // The new picture shows once decoded, so the old one never blinks out.
-    const next = new Image();
-    next.src = `data:image/${r.data.format || 'png'};base64,${r.data.image}`;
-    try { await next.decode(); } catch (_) {}
-    if (ticket !== s.asked) return;
-    s.preview = r.data;
-    s.view = r.data.view;
-    img.src = next.src;
-    stage.classList.remove('waiting');
-    paintBar();
-    paintLayer();
+    await showPicture(r.data, ticket);
   }
 
   // The dashboard changed elsewhere during this edit session, on this
@@ -1540,14 +1583,13 @@ export async function openDashboardEditor(d, { onClose } = {}) {
     await render();
   }
 
-  // Live follow: the kiosk says when a dashboard is saved, and a change
-  // made elsewhere, on the kiosk or another kiosk of the fleet, is drawn
-  // here at once. Each word asks only the revision, so a change of this
-  // page, already drawn, costs one small command and no picture. A press
-  // held down, as in a drag, and a change of this page on its way are
-  // waited out first.
+  // Live follow: the kiosk says when a dashboard is saved, with each
+  // dashboard's revision, and a change made elsewhere, on the kiosk or
+  // another kiosk of the fleet, is drawn here at once. A change of this
+  // page is already in s.mine and costs no command. A press held down, as
+  // in a drag, and a change of this page on its way are waited out first.
   // Hoisted, as close() may run before this point is reached.
-  var pressed = false, waiting = false;
+  var pressed = false, waiting = false, pendingRevs = null;
   function released() {
     if (!pressed) return;
     pressed = false;
@@ -1560,12 +1602,22 @@ export async function openDashboardEditor(d, { onClose } = {}) {
     waiting = true;
     if (!pressed) setTimeout(() => { if (waiting) follow(); }, 300);
   };
-  async function follow() {
+  async function follow(results) {
+    if (results?.revs) pendingRevs = results.revs;
     waiting = false;
     if (closing || s.rev == null) return;
+    const known = pendingRevs && Object.prototype.hasOwnProperty.call(pendingRevs, s.id)
+      ? pendingRevs[s.id]
+      : undefined;
+    if (known !== undefined && (known == null || known === s.rev || s.mine.has(known))) {
+      pendingRevs = null;
+      return;
+    }
     if (pressed || s.busy || saving.size) { later(); return; }
-    const r = await cmd('dashboardRev', { id: s.id }).catch(() => null);
-    const rev = r?.ok ? r.data.rev : null;
+    pendingRevs = null;
+    const rev = known !== undefined
+      ? known
+      : (await cmd('dashboardRev', { id: s.id }).catch(() => null))?.data?.rev ?? null;
     if (closing || rev == null || rev === s.rev || s.mine.has(rev)) return;
     if (pressed || s.busy || saving.size) { later(); return; }
     const before = s.doc;
