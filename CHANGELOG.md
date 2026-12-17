@@ -2,7 +2,7 @@
 
 All notable changes to Kiosk Satellite are documented here. Full release notes for each version are available on the [releases page](https://github.com/jxlarrea/kiosk-satellite/releases).
 
-## Unreleased
+## v2026.12.25 - 2026-12-17
 
 ### Added
 - **Spacing between cards and sections on native dashboards.** The cards of a native dashboard were always 8 px apart, with 12 px between a section and the one under it and 16 px between columns, so the gaps around a card could not be made equal. **Dashboard settings** now has **Layout** with **Space between cards** and **Space between sections**, both **Default** or **Custom** with **Spacing** from 0 to 64 px. **Space between sections** is one value for the space between columns and between a section and the one under it. Each view has the same two settings under **Layout** in **View settings**, which start at **Dashboard default**. Each section has **Space between cards** under **Layout** in **Section settings**, which starts at **View default**. Cards in stacks and popups follow **Space between cards** and the docks keep their own spacing. Existing dashboards look as before until a value is set. The `spacing` key with `cards` and `sections` does the same in the code editor. Mirrored in the remote admin.
