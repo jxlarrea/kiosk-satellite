@@ -402,6 +402,13 @@ class _TabsCardState extends State<TabsCard> {
                   ),
                   child: AnimatedSwitcher(
                     duration: const Duration(milliseconds: 180),
+                    // As tall as the tab's card is set to be: a card that
+                    // is as tall as what it lists, such as a Calendar or
+                    // To-do card, would otherwise shrink to that.
+                    layoutBuilder: (current, previous) => Stack(
+                      fit: StackFit.expand,
+                      children: [...previous, ?current],
+                    ),
                     child: KeyedSubtree(
                       key: ValueKey(card.id),
                       child: DashboardCardView(card: card, scope: scope),

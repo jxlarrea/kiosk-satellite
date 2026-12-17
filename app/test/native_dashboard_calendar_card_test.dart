@@ -322,6 +322,50 @@ void main() {
       await tester.pump();
     }
 
+    testWidgets('a card of set rows is that tall on a page and on a tab', (
+      tester,
+    ) async {
+      final m = DashboardMetrics.of(ScreenClass.regular);
+      // One day with two events, far less than seven rows of them.
+      for (final holder in ['swipe', 'tabs']) {
+        final card = DashboardCard.fromJson({
+          'type': holder,
+          'cards': [
+            {
+              'type': 'calendar',
+              'tab_name': 'Calendar',
+              'days': 1,
+              'grid_options': {'rows': 7},
+            },
+          ],
+        }, 'h');
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: buildTheme(Brightness.light),
+            home: Builder(
+              builder: (context) => Align(
+                alignment: Alignment.topCenter,
+                child: SizedBox(
+                  width: 400,
+                  height: 700,
+                  child: DashboardCardView(
+                    card: card,
+                    scope: CardScope(manager, DashboardTheme.of(context), m),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pump();
+        await tester.pump();
+        final shown = tester.getRect(find.byType(CalendarCard));
+        expect(shown.height, 7 * m.rowHeight + 6 * m.cardGap, reason: holder);
+        expect(shown.width, 400, reason: holder);
+        expect(tester.takeException(), isNull, reason: holder);
+      }
+    });
+
     testWidgets('an agenda lists the days with their dates', (tester) async {
       await pumpCard(tester, {});
       // Today and the two days after it, the market over.
