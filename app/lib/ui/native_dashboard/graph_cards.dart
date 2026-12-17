@@ -1741,6 +1741,9 @@ class _ClockWeatherCardState extends State<ClockWeatherCard> {
               );
         final style = TextStyle(fontSize: z.rowFont, color: t.text);
         final dayLabels = [for (final d in days) shortWeekdayName(d.day!)];
+        final temperatures = [
+          for (final d in days) ...[deg(d.low), deg(d.high)],
+        ];
         return CardShell(
           scope: scope,
           child: Material(
@@ -1853,16 +1856,31 @@ class _ClockWeatherCardState extends State<ClockWeatherCard> {
                         child: LayoutBuilder(
                           builder: (context, box) {
                             final roomy = box.maxWidth >= z.rowFont * 19;
-                            final temp = z.rowFont * (roomy ? 3.6 : 2.9);
                             final gap = z.rowFont * (roomy ? .9 : .5);
-                            // The day column is as wide as its widest
-                            // label when one is wider than usual, as at a
-                            // large system font size or in a language with
-                            // long day names, so no label loses its last
-                            // letters.
+                            // The day column and the temperature columns
+                            // are as wide as their widest text when one is
+                            // wider than usual, as at a large system font
+                            // size or in a language with long day names,
+                            // so none loses its last letters.
                             final day = math.max(
                               z.rowFont * 2.6,
                               _widestDrawn(context, dayLabels, style),
+                            );
+                            // The temperatures only widen while the bar
+                            // keeps room between them.
+                            final usual = z.rowFont * (roomy ? 3.6 : 2.9);
+                            final spare =
+                                box.maxWidth -
+                                day -
+                                (roomy ? z.rowFont * 1.9 : 0) -
+                                2 * gap -
+                                z.rowFont * 2;
+                            final temp = math.max(
+                              usual,
+                              math.min(
+                                _widestDrawn(context, temperatures, style),
+                                spare / 2,
+                              ),
                             );
                             return Row(
                               children: [

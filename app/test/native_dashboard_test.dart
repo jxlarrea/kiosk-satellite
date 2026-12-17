@@ -7738,6 +7738,59 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('a clock and weather card draws a wide temperature whole', (
+      tester,
+    ) async {
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      manager.entities.applyCompressed({
+        'a': {
+          'weather.home': {
+            's': 'sunny',
+            'a': {'temperature': 98, 'temperature_unit': '°F'},
+          },
+        },
+      });
+      Future<void> pumpAt(double scale, double width) async {
+        tester.platformDispatcher.textScaleFactorTestValue = scale;
+        await pumpCard(tester, {
+          'type': 'clock-weather',
+          'entity': 'weather.home',
+        }, width: width);
+        socket.forecastEvents!({
+          'type': 'daily',
+          'forecast': [
+            for (var i = 0; i < 3; i++)
+              {
+                'datetime': DateTime(2030, 1, 7 + i).toIso8601String(),
+                'condition': 'sunny',
+                'temperature': 100,
+                'templow': -10,
+              },
+          ],
+        });
+        await tester.pump();
+      }
+
+      // A system font size of 130% on a narrow card, where "-10°F" and
+      // "100°F" are wider than the temperature columns' usual 2.9 times
+      // the row's font.
+      await pumpAt(1.3, 260);
+      for (final shown in ['-10°F', '100°F']) {
+        expect(find.text(shown), findsNWidgets(3));
+        for (final drawn in tester.renderObjectList<RenderParagraph>(
+          find.text(shown),
+        )) {
+          expect(drawn.didExceedMaxLines, isFalse, reason: shown);
+        }
+      }
+      expect(tester.takeException(), isNull);
+      // With no room for wider columns the bar keeps its place and the
+      // row stays inside the card.
+      await pumpAt(1.5, 200);
+      expect(find.text('100°F'), findsNWidgets(3));
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('a clock and weather card lists a twice daily forecast', (
       tester,
     ) async {
