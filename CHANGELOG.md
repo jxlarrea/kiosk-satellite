@@ -2,6 +2,11 @@
 
 All notable changes to Kiosk Satellite are documented here. Full release notes for each version are available on the [releases page](https://github.com/jxlarrea/kiosk-satellite/releases).
 
+## Unreleased
+
+### Fixed
+- **Bluetooth proxy losing unbonded devices such as August Smart Locks during GATT service discovery (#1991).** When connecting to an unbonded BLE peripheral, Android starts its own over-the-air GATT discovery on link-up and parks `requestMtu` in a single-command slot until that pass finishes. On devices or weak links where that pass took longer than the 1.5-second MTU wait, such as an August Wi-Fi Smart Lock (4th gen) taking around 2 seconds, `discoverServices()` ran while `requestMtu` still held that slot and Android's Fluoride stack dropped the discovery call without firing a callback. The link then sat idle until the peripheral closed it with status 19 or discovery timed out. The MTU wait is now 5 seconds, discovered services are snapshotted on the callback thread and a late `onMtuChanged` arriving after the fallback timer starts service discovery again once the cache is ready.
+
 ## v2026.12.26 - 2026-12-17
 
 ### Added

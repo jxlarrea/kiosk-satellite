@@ -7,6 +7,7 @@ import android.bluetooth.BluetoothGatt
 import android.bluetooth.BluetoothGattCallback
 import android.bluetooth.BluetoothGattCharacteristic
 import android.bluetooth.BluetoothGattDescriptor
+import android.bluetooth.BluetoothGattService
 import android.bluetooth.BluetoothManager
 import android.bluetooth.BluetoothProfile
 import android.content.BroadcastReceiver
@@ -61,7 +62,14 @@ internal class GattEngine(
     private companion object {
         const val TAG = "KsBtProxy"
         const val CONNECT_TIMEOUT_MS = 10_000L
-        const val MTU_TIMEOUT_MS = 1_500L
+        // Unbonded peripherals have no GATT cache on disk, so Android's
+        // bta_gattc starts full over-the-air discovery on link-up and parks
+        // requestMtu in its single-slot command pointer behind it. A short
+        // fallback fires mid-discovery on slower devices like August locks
+        // (~2s) and Fluoride drops discoverServices() without a callback
+        // while requestMtu holds that slot (issue #1991).
+        const val MTU_TIMEOUT_MS = 5_000L
+        const val LATE_MTU_REDISCOVER_DELAY_MS = 100L
         const val DISCOVER_TIMEOUT_MS = 10_000L
         const val OPERATION_TIMEOUT_MS = 10_000L
         const val DISCONNECT_WATCHDOG_MS = 4_000L
@@ -148,7 +156,7 @@ internal class GattEngine(
         val handleToDescriptor = HashMap<Int, BluetoothGattDescriptor>()
         val characteristicToHandle = HashMap<BluetoothGattCharacteristic, Int>()
         var timeout: Runnable? = null
-        var opTimeout: Runnable? = null
+        var rediscover: Runnable? = null
 
         fun armTimeout(ms: Long, onExpiry: () -> Unit) {
             timeout?.let(handler::removeCallbacks)
@@ -158,6 +166,8 @@ internal class GattEngine(
         fun clearTimeout() {
             timeout?.let(handler::removeCallbacks)
             timeout = null
+            rediscover?.let(handler::removeCallbacks)
+            rediscover = null
         }
     }
 
@@ -378,6 +388,8 @@ internal class GattEngine(
 
     @SuppressLint("MissingPermission")
     private fun startDiscovery(connection: Connection) {
+        connection.rediscover?.let(handler::removeCallbacks)
+        connection.rediscover = null
         connection.state = State.DISCOVERING
         connection.armTimeout(DISCOVER_TIMEOUT_MS) {
             Log.w(TAG, "discovery timeout for ${formatAddress(connection.address)}")
@@ -562,11 +574,31 @@ internal class GattEngine(
             handler.post {
                 if (connections[connection.address] !== connection) return@post
                 if (status == 0) connection.mtu = mtu
-                if (connection.state == State.MTU_WAIT) afterMtuPhase(connection)
+                when (connection.state) {
+                    State.MTU_WAIT -> afterMtuPhase(connection)
+                    State.DISCOVERING -> {
+                        // MTU finished after MTU_TIMEOUT_MS already started
+                        // discovery. If Android was still in initial discovery
+                        // with requestMtu occupying p_q_cmd, Fluoride dropped
+                        // that earlier discoverServices() call. Wait briefly in
+                        // case an accepted search is already delivering its
+                        // callback, then ask again against the now-warm cache.
+                        connection.rediscover?.let(handler::removeCallbacks)
+                        connection.rediscover = Runnable {
+                            connection.rediscover = null
+                            if (connections[connection.address] === connection &&
+                                connection.state == State.DISCOVERING) {
+                                startDiscovery(connection)
+                            }
+                        }.also { handler.postDelayed(it, LATE_MTU_REDISCOVER_DELAY_MS) }
+                    }
+                    else -> Unit
+                }
             }
         }
 
         override fun onServicesDiscovered(gatt: BluetoothGatt, status: Int) {
+            val services = if (status == 0) ArrayList(gatt.services) else emptyList()
             handler.post {
                 if (connections[connection.address] !== connection) return@post
                 if (connection.state != State.DISCOVERING) return@post
@@ -574,7 +606,7 @@ internal class GattEngine(
                     failConnect(connection, status)
                     return@post
                 }
-                buildServiceTree(connection, gatt)
+                buildServiceTree(connection, services)
                 becomeReady(connection)
             }
         }
@@ -697,13 +729,16 @@ internal class GattEngine(
         startDiscovery(connection)
     }
 
-    private fun buildServiceTree(connection: Connection, gatt: BluetoothGatt) {
+    private fun buildServiceTree(
+        connection: Connection,
+        services: List<BluetoothGattService>,
+    ) {
         connection.handleToCharacteristic.clear()
         connection.handleToDescriptor.clear()
         connection.characteristicToHandle.clear()
         var nextHandle = 1
         val tree = ArrayList<GattService>()
-        for (service in gatt.services) {
+        for (service in services) {
             val serviceHandle = nextHandle++
             val characteristics = ArrayList<GattCharacteristic>()
             for (characteristic in service.characteristics) {
