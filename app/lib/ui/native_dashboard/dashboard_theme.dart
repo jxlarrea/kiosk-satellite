@@ -1656,9 +1656,12 @@ int fanSpeedCount(EntityState? s) {
 }
 
 /// The speeds a fan with [count] of them takes, as percentages with off
-/// first: 0, 33, 67 and 100 for three.
+/// first: 0, 33, 66 and 100 for three. Each is rounded down, as Home
+/// Assistant's own speed buttons send it and as a fan reports it. A fan
+/// takes the next speed up for a percentage past one of its own, so 17
+/// would set the second of six speeds and 67 the third of three.
 List<int> fanSpeeds(int count) => [
-  for (var i = 0; i <= count; i++) (i * 100 / count).round(),
+  for (var i = 0; i <= count; i++) i * 100 ~/ count,
 ];
 
 /// A fan's speed now, from 0 to 100: 0 while it is off and 100 while one

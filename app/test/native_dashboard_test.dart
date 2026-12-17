@@ -6887,16 +6887,18 @@ void main() {
       expect(find.byType(ModeButton), findsNWidgets(4));
       expect(
         [
-          for (final p in [0, 33, 67, 100]) button(p).on,
+          for (final p in [0, 33, 66, 100]) button(p).on,
         ],
         [false, true, false, false],
       );
       expect(button(0).icon, 'mdi:fan-off');
       expect(button(100).icon, 'mdi:fan-speed-3');
-      await tester.tap(find.byKey(const ValueKey('fan-speed-67')));
+      // The second of three speeds goes out as 66, rounded down: a fan
+      // takes the third for 67.
+      await tester.tap(find.byKey(const ValueKey('fan-speed-66')));
       expect(
         socket.calls.last,
-        'fan.set_percentage fan.bedroom {percentage: 67}',
+        'fan.set_percentage fan.bedroom {percentage: 66}',
       );
       await tester.tap(find.byKey(const ValueKey('fan-speed-0')));
       expect(socket.calls.last, 'fan.turn_off fan.bedroom');
@@ -6933,6 +6935,40 @@ void main() {
         socket.calls.last,
         'fan.set_percentage fan.bedroom {percentage: 70}',
       );
+
+      // A fan with six speeds reports 16 at its first and 66 at its
+      // fourth. The bar sends the same and not 17 and 67, which the fan
+      // takes as its second and its fifth.
+      manager.entities.applyCompressed({
+        'c': {
+          'fan.bedroom': {
+            '+': {
+              'a': {'percentage': 16, 'percentage_step': 16.666666666666668},
+            },
+          },
+        },
+      });
+      await tester.pump();
+      expect(
+        tester.widget<FeatureSlider>(find.byType(FeatureSlider)).value,
+        .16,
+      );
+      for (final (at, percentage) in [
+        (.15, 16),
+        (.35, 33),
+        (.5, 50),
+        (.68, 66),
+        (.85, 83),
+        (1.0, 100),
+      ]) {
+        await tester.tapAt(
+          Offset(bar.left + (bar.width - 1) * at, bar.center.dy),
+        );
+        expect(
+          socket.calls.last,
+          'fan.set_percentage fan.bedroom {percentage: $percentage}',
+        );
+      }
 
       // A fan in a preset mode, such as an air purifier on auto, is on
       // and reports no speed: none of its buttons is picked.
@@ -7096,9 +7132,9 @@ void main() {
       await tester.pump();
       expect(
         socket.calls.last,
-        'fan.set_percentage fan.bedroom {percentage: 67}',
+        'fan.set_percentage fan.bedroom {percentage: 66}',
       );
-      expect(find.text('67%', findRichText: true), findsOneWidget);
+      expect(find.text('66%', findRichText: true), findsOneWidget);
       // The bottom of the bar is off.
       await tester.tapAt(Offset(bar.center.dx, bar.bottom - 4));
       await tester.pump();
