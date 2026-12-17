@@ -541,6 +541,7 @@ class DockPlacement {
     required this.dock,
     required this.edge,
     required this.rect,
+    required this.inner,
     required this.cards,
     this.end,
     this.more,
@@ -550,6 +551,9 @@ class DockPlacement {
   final DashboardDock dock;
   final String edge;
   final Rect rect;
+
+  /// The room its cards stand in: [rect] less the dock's margins.
+  final Rect inner;
   final List<({int card, Rect rect})> cards;
   final Rect? end;
 
@@ -558,12 +562,22 @@ class DockPlacement {
 
   bool get vertical => edge == 'left' || edge == 'right';
 
+  /// The room the dock keeps between its cards and its edge on [side]
+  /// (`top`, `left`, `bottom` or `right`), its own or the usual one.
+  double margin(String side) => switch (side) {
+    'top' => inner.top - rect.top,
+    'left' => inner.left - rect.left,
+    'bottom' => rect.bottom - inner.bottom,
+    _ => rect.right - inner.right,
+  };
+
   /// This placement moved by [by].
   DockPlacement shifted(Offset by) => DockPlacement(
     index: index,
     dock: dock,
     edge: edge,
     rect: rect.shift(by),
+    inner: inner.shift(by),
     cards: [for (final c in cards) (card: c.card, rect: c.rect.shift(by))],
     end: end?.shift(by),
     more: more?.shift(by),
@@ -604,8 +618,44 @@ double defaultDockSize(String edge, ScreenClass screen) {
   return side ? (compact ? 80 : 100) : (compact ? 66 : 80);
 }
 
-/// The room between a dock's cards and its edges.
+/// The usual room between a dock's cards, and between them and the
+/// screen's edges. A dock sets its own with its `margins` and `spacing`.
 double dockPadding(DashboardMetrics m) => m.gap * 1.5;
+
+/// The room the dock at [index] of [docks] keeps on each side and between
+/// its cards on a screen of [size], as its settings show them: its own, or
+/// the usual ones where it stands. A dock that does not fit on the screen
+/// is taken to stand alone on its edge.
+({double Function(String side) margin, double cardGap}) dockRooms(
+  List<DashboardDock> docks,
+  int index,
+  Size size,
+  ScreenClass screen,
+  DashboardMetrics m,
+) {
+  final p = dockPadding(m);
+  final dock = docks[index];
+  final placed = layoutDocks(
+    docks,
+    size,
+    screen,
+    m,
+  ).docks.where((d) => d.index == index).firstOrNull;
+  // The side that faces the view keeps half the room.
+  final facing = switch (dock.edge) {
+    'left' => 'right',
+    'right' => 'left',
+    'top' => 'bottom',
+    _ => 'top',
+  };
+  return (
+    margin: (side) =>
+        dock.margin(side) ??
+        placed?.margin(side) ??
+        (side == facing ? p / 2 : p),
+    cardGap: dock.cardSpacing ?? p,
+  );
+}
 
 /// How long each of [cards] is along a dock with [room] for them and [gap]
 /// between them. A card takes its own length from its size: its rows down
@@ -644,6 +694,9 @@ List<double> dockCardLengths(
   final shrink = usable / total;
   return [for (final l in lengths) l * shrink];
 }
+
+/// The least of a dock's width and height its margins leave its cards.
+const _dockCardLeast = 16.0;
 
 /// Lays out [docks] in their order on a screen of [size]: each takes its
 /// edge out of the room the docks before it left, so the first runs the
@@ -717,14 +770,35 @@ DocksLayout layoutDocks(
     final side = band.edge == 'left' || band.edge == 'right';
     // A flat dock's cards fill it, with no room around or between them.
     final p = dock.flat ? 0.0 : dockPadding(m);
-    // A full room from the screen's edges, half of it from the view and
-    // from the docks around it.
-    double pad(bool atScreen) => atScreen ? p : p / 2;
+    // Between its cards: its own room, else the usual one.
+    final gap = dock.flat ? 0.0 : dock.cardSpacing ?? p;
+    // Its own margin on each side. Without one, a full room from the
+    // screen's edges and half of it from the view and from the docks
+    // around it.
+    double pad(String side, bool atScreen) =>
+        dock.flat ? 0.0 : dock.margin(side) ?? (atScreen ? p : p / 2);
+    var left = pad('left', rect.left <= 0);
+    var top = pad('top', rect.top <= 0);
+    var right = pad('right', rect.right >= size.width);
+    var bottom = pad('bottom', rect.bottom >= size.height);
+    // Margins never take the whole dock: its cards keep a strip of it.
+    final widest = math.max(0.0, rect.width - _dockCardLeast);
+    if (left + right > widest) {
+      final fit = widest / (left + right);
+      left *= fit;
+      right *= fit;
+    }
+    final tallest = math.max(0.0, rect.height - _dockCardLeast);
+    if (top + bottom > tallest) {
+      final fit = tallest / (top + bottom);
+      top *= fit;
+      bottom *= fit;
+    }
     final inner = Rect.fromLTRB(
-      rect.left + pad(rect.left <= 0),
-      rect.top + pad(rect.top <= 0),
-      rect.right - pad(rect.right >= size.width),
-      rect.bottom - pad(rect.bottom >= size.height),
+      rect.left + left,
+      rect.top + top,
+      rect.right - right,
+      rect.bottom - bottom,
     );
     final shown = [
       for (final (c, card) in dock.cards.indexed)
@@ -741,7 +815,7 @@ DocksLayout layoutDocks(
     final lengths = dockCardLengths(
       [for (final c in shown) dock.cards[c]],
       room,
-      p,
+      gap,
       side: side,
       m: m,
     );
@@ -751,7 +825,8 @@ DocksLayout layoutDocks(
     // runs the width of the screen centers its cards on the screen, as
     // near to it as More and the edit buttons allow.
     final taken =
-        lengths.fold(0.0, (a, b) => a + b) + p * math.max(0, shown.length - 1);
+        lengths.fold(0.0, (a, b) => a + b) +
+        gap * math.max(0, shown.length - 1);
     final spare = math.max(0.0, room - taken);
     var from = switch (dock.alignment) {
       'center' => ((length - taken) / 2).clamp(0.0, spare),
@@ -766,7 +841,7 @@ DocksLayout layoutDocks(
             ? Rect.fromLTWH(inner.left, inner.top + from, inner.width, each)
             : Rect.fromLTWH(inner.left + from, inner.top, each, inner.height),
       ));
-      from += each + p;
+      from += each + gap;
     }
     // Along the dock: its cards, then More, then in edit mode its buttons.
     final moreFrom = length - (editing ? end + p : 0) - more;
@@ -776,6 +851,7 @@ DocksLayout layoutDocks(
         dock: dock,
         edge: band.edge,
         rect: rect,
+        inner: inner,
         cards: cards,
         more: hasMore
             ? (side

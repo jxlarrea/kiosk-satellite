@@ -1068,9 +1068,7 @@ class _NativeDashboardScreenState extends State<NativeDashboardScreen>
                                             Positioned.fromRect(
                                               rect: r,
                                               child: DockMoreButton(
-                                                scope: d.dock.flat
-                                                    ? scope.square
-                                                    : scope,
+                                                scope: scope.forDock(d.dock),
                                                 onTap: () => unawaited(
                                                   showFoldedDocks(
                                                     context,
@@ -1098,9 +1096,7 @@ class _NativeDashboardScreenState extends State<NativeDashboardScreen>
                                                 24,
                                                 DashboardCardView(
                                                   card: d.dock.cards[c.card],
-                                                  scope: d.dock.flat
-                                                      ? scope.square
-                                                      : scope,
+                                                  scope: scope.forDock(d.dock),
                                                 ),
                                               ),
                                             ),

@@ -252,6 +252,184 @@ void main() {
     expect(cards.last.rect, const Rect.fromLTWH(640, 720, 640, 80));
   });
 
+  test('a dock reads its margins and the room between its cards', () {
+    DashboardDock read(Map<String, Object?> more) =>
+        DashboardDock.fromJson({...dock('left'), ...more}, 0);
+    expect(read({}).margin('left'), isNull);
+    expect(read({}).cardSpacing, isNull);
+    final own = read({
+      'margins': {'left': 4, 'top': 0, 'right': 20.5},
+      'spacing': {'cards': 2},
+    });
+    expect(own.margin('left'), 4);
+    expect(own.margin('top'), 0);
+    expect(own.margin('right'), 20.5);
+    expect(own.margin('bottom'), isNull);
+    expect(own.cardSpacing, 2);
+    // Held to 0 to 64, and nothing but a number is a room.
+    expect(
+      read({
+        'margins': {'left': 900},
+      }).margin('left'),
+      64,
+    );
+    expect(
+      read({
+        'margins': {'left': -1},
+      }).margin('left'),
+      isNull,
+    );
+    expect(
+      read({
+        'margins': {'left': '4'},
+      }).margin('left'),
+      isNull,
+    );
+    expect(read({'margins': 4}).margin('left'), isNull);
+    expect(
+      read({
+        'spacing': {'cards': 900},
+      }).cardSpacing,
+      64,
+    );
+    expect(
+      read({
+        'spacing': {'sections': 8},
+      }).cardSpacing,
+      isNull,
+    );
+  });
+
+  test('a floating dock keeps its own margins and room between cards', () {
+    DocksLayout laid(Map<String, Object?> more, {String edge = 'left'}) =>
+        layoutDocks(
+          dashboard([
+            {...dock(edge, cards: 2), ...more},
+          ]).docks,
+          tablet,
+          ScreenClass.regular,
+          m,
+        );
+    double between(DockPlacement d) => d.vertical
+        ? d.cards[1].rect.top - d.cards[0].rect.bottom
+        : d.cards[1].rect.left - d.cards[0].rect.right;
+    // The usual room: 12 from the screen's edges, 6 toward the view and
+    // 12 between its cards.
+    final usual = laid({}).docks.single;
+    expect(usual.rect, const Rect.fromLTWH(0, 0, 100, 800));
+    expect(usual.inner, const Rect.fromLTRB(12, 12, 94, 788));
+    expect(
+      [
+        for (final s in ['top', 'left', 'bottom', 'right']) usual.margin(s),
+      ],
+      [12, 12, 12, 6],
+    );
+    expect(between(usual), closeTo(12, .01));
+    expect(usual.cards.first.rect.topLeft, const Offset(12, 12));
+
+    // Its own on three sides, the usual one on the fourth.
+    final own = laid({
+      'margins': {'left': 4, 'top': 0, 'right': 20},
+      'spacing': {'cards': 2},
+    }).docks.single;
+    // The dock takes the room it took: the margins are inside it.
+    expect(own.rect, usual.rect);
+    expect(own.inner, const Rect.fromLTRB(4, 0, 80, 788));
+    expect(between(own), closeTo(2, .01));
+    expect(own.cards.first.rect.topLeft, const Offset(4, 0));
+    expect(own.cards.first.rect.width, 76);
+    expect(own.cards.last.rect.bottom, closeTo(788, .01));
+
+    // No room at all: the cards fill the dock and touch.
+    final none = laid({
+      'margins': {'left': 0, 'top': 0, 'right': 0, 'bottom': 0},
+      'spacing': {'cards': 0},
+    }).docks.single;
+    expect(none.inner, none.rect);
+    expect(between(none), closeTo(0, .01));
+
+    // A bar along the bottom the same way.
+    final bar = laid({
+      'margins': {'bottom': 0, 'left': 40},
+      'spacing': {'cards': 30},
+    }, edge: 'bottom').docks.single;
+    expect(bar.rect, const Rect.fromLTWH(0, 720, 1280, 80));
+    expect(bar.inner, const Rect.fromLTRB(40, 726, 1268, 800));
+    expect(between(bar), closeTo(30, .01));
+
+    // A flat dock's cards fill it whatever it says.
+    final flat = laid({
+      'style': 'flat',
+      'margins': {'left': 20, 'top': 20},
+      'spacing': {'cards': 20},
+    }).docks.single;
+    expect(flat.inner, flat.rect);
+    expect(between(flat), 0);
+
+    // Margins wider than the dock leave its cards a strip of it.
+    final slim = laid({
+      'size': 40,
+      'margins': {'left': 30, 'right': 30},
+    }).docks.single;
+    expect(slim.rect.width, 40);
+    expect(slim.inner.width, closeTo(16, .01));
+    expect(slim.inner.left, closeTo(12, .01));
+    // With More and in edit mode the cards and the buttons still fit.
+    final editing = layoutDocks(
+      dashboard([
+        {
+          ...dock('left', cards: 2),
+          'spacing': {'cards': 0},
+        },
+      ]).docks,
+      tablet,
+      ScreenClass.regular,
+      m,
+      endSlot: 96,
+    ).docks.single;
+    expect(between(editing), closeTo(0, .01));
+    expect(editing.cards.last.rect.bottom, lessThan(editing.end!.top));
+  });
+
+  test("a dock's settings start at the room it keeps where it stands", () {
+    final d = dashboard([
+      dock('left'),
+      dock('top'),
+      {
+        ...dock('bottom'),
+        'margins': {'bottom': 2},
+        'spacing': {'cards': 4},
+      },
+      dock('right', size: 600),
+    ]);
+    List<double> rooms(int i) {
+      final r = dockRooms(d.docks, i, tablet, ScreenClass.regular, m);
+      return [
+        for (final s in ['top', 'left', 'bottom', 'right']) r.margin(s),
+        r.cardGap,
+      ];
+    }
+
+    // Alone on its edge: half the room toward the view.
+    expect(rooms(0), [12, 12, 12, 6, 12]);
+    // Beside the left dock: half the room toward it too.
+    expect(rooms(1), [12, 6, 6, 12, 12]);
+    // Its own where it says, the usual room elsewhere.
+    expect(rooms(2), [6, 6, 2, 12, 4]);
+    // Folded into More: as if it stood alone on its edge.
+    expect(rooms(3), [12, 6, 12, 12, 12]);
+    final compact = DashboardMetrics.of(ScreenClass.compact);
+    final small = dockRooms(
+      d.docks,
+      0,
+      const Size(960, 480),
+      ScreenClass.compact,
+      compact,
+    );
+    expect((small.margin('left'), small.margin('right')), (9, 4.5));
+    expect(small.cardGap, 9);
+  });
+
   test('own buttons keep their colors and drop hidden views', () {
     final d = dashboard([dock('left')]);
     final card = DashboardCard.fromJson({

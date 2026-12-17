@@ -593,6 +593,26 @@ class DashboardDock {
     'end' => 'end',
     _ => 'start',
   };
+
+  /// The room the dock keeps between its cards and its own edge on [side]
+  /// (`top`, `left`, `bottom` or `right` of the screen) in logical pixels,
+  /// from its `margins`. Null keeps the usual room. A flat dock keeps
+  /// none.
+  double? margin(String side) => switch (raw['margins']) {
+    final Map m => switch (m[side]) {
+      final num v when v.isFinite && v >= 0 => v.toDouble().clamp(
+        0,
+        dockMarginMost.toDouble(),
+      ),
+      _ => null,
+    },
+    _ => null,
+  };
+
+  /// The room the dock keeps between its cards in logical pixels, from the
+  /// `cards` of its `spacing`. Null keeps the usual room. A flat dock
+  /// keeps none.
+  double? get cardSpacing => ownSpacing(raw['spacing'], 'cards');
 }
 
 class DashboardSection {
@@ -1071,6 +1091,10 @@ double? ownSpacing(Object? raw, String between) => switch (raw) {
 };
 const dockSizeLeast = 24;
 const dockSizeMost = 640;
+
+/// The room a dock keeps between its cards and one of its edges at most,
+/// in logical pixels.
+const dockMarginMost = 64;
 
 /// Whether a badge of a Badges card shows its state: its own `show_state`,
 /// else the card's, on unless turned off.

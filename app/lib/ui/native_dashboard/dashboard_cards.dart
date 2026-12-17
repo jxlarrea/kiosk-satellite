@@ -161,6 +161,24 @@ class CardScope {
           );
   }
 
+  /// This scope for the cards of [dock]: square for a flat dock, and for
+  /// a floating one with the room between cards the dock sets, which the
+  /// stacks in it keep too.
+  CardScope forDock(DashboardDock dock) {
+    if (dock.flat) return square;
+    final own = metrics.withSpacing(cards: dock.cardSpacing);
+    return identical(own, metrics)
+        ? this
+        : CardScope(
+            manager,
+            theme,
+            own,
+            preview: preview,
+            dashboard: dashboard,
+            viewPath: viewPath,
+          );
+  }
+
   /// This scope with square cards, for a flat dock.
   CardScope get square => CardScope(
     manager,

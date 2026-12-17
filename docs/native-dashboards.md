@@ -605,7 +605,7 @@ A view takes the same conditions in **View settings**. While they are not met, N
 - Each view has the same two settings under **Layout** in **View settings**. They start at **Dashboard default**. A view with a space of its own uses it in place of the dashboard's.
 - Each section has **Space between cards** under **Layout** in **Section settings**. It starts at **View default**. A section with a space of its own uses it for its cards and for the stacks in it, in place of the view's. The space between sections stays the view's.
 - For the same space everywhere, set both to the same value and set the view's **Margins** to it too.
-- The docks keep their own spacing.
+- The docks keep their own spacing, set in each dock's settings. See [Docks](#docks).
 - The spacing is part of the dashboard, so it is shared with the dashboard in a fleet.
 - In a dashboard's file it is `spacing` on the dashboard or on a view, with `cards` and `sections` in pixels. A section takes `spacing` with `cards` alone.
 
@@ -628,6 +628,14 @@ In a dashboard's file the return setting is `idle_return`, with the view's path 
 ### Docks
 
 A dock holds cards on an edge of the screen, the same on every view, such as a navigation bar at the bottom or a rail on the left. **Add dock** adds one with a Navigation card for the dashboard's views. In its settings pick the **Edge**, its size and its style: **Floating** cards sit apart, **Flat** cards fill the dock edge to edge. **Alignment** sets where the dock's cards go when they do not fill it: **Left**, **Center** or **Right** along a top or bottom dock and **Top**, **Center** or **Bottom** down a left or right one. A Navigation card fills its dock until it is given a size of its own, so give it a width such as 6 of 12 columns to center it. A Navigation card's **Buttons** can each go to a view, open one of the dashboard's popups or follow a link. **Go to** lists the views and popups, and a button with no name takes the view's or popup's name.
+
+A floating dock has two more groups in its settings. A flat dock has neither, since its cards fill it.
+
+- **Margins** has **Top**, **Left**, **Bottom** and **Right**, the space between the dock's cards and each edge of the dock, from 0 to 64 px. Each side starts at the space it has: 12 px from an edge of the screen and 6 px toward the view or another dock. On a small screen they are 9 and 4.5 px.
+- **Layout** has **Space between cards**, **Default** or **Custom** with **Spacing** from 0 to 64 px. **Default** is 12 px. On a small screen it is 9 px. The stacks in the dock use the same space between their cards.
+- The dock keeps its **Width** or **Height**. Wider margins leave its cards less room and do not make the dock larger.
+- For a dock that lines up with the view, set its margins to the view's **Margins** and its space between cards to the view's. See [Dashboard settings](#dashboard-settings).
+- In a dashboard's file they are `margins` with `top`, `left`, `bottom` and `right` and `spacing` with `cards` on the dock, in pixels.
 
 ## Editing as code
 

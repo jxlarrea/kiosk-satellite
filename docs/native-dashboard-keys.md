@@ -84,6 +84,13 @@ A view's `header` and `footer` take the same keys.
 | `size` | number, 24 to 640 |
 | `style` | `floating`, `flat` |
 | `alignment` | `start`, `center`, `end` |
+| `margins` | object |
+| `margins.top` | number, 0 to 64 |
+| `margins.left` | number, 0 to 64 |
+| `margins.bottom` | number, 0 to 64 |
+| `margins.right` | number, 0 to 64 |
+| `spacing` | object |
+| `spacing.cards` | number, 0 to 64 |
 | `cards` | list of cards |
 | `visibility` | list of [conditions](#visibility-conditions) |
 

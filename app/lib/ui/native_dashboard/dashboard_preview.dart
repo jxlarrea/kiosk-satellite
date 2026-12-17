@@ -25,7 +25,7 @@ import '../build_failure.dart';
 import '../theme.dart';
 import 'dashboard_cards.dart';
 import 'dashboard_editor.dart';
-import 'dashboard_layout.dart' show measuredCardHeights;
+import 'dashboard_layout.dart' show dockRooms, measuredCardHeights;
 import 'dashboard_skins.dart';
 import 'dashboard_template.dart';
 import 'dashboard_theme.dart';
@@ -224,8 +224,21 @@ class _DashboardPreviewHostState extends State<DashboardPreviewHost> {
             (p['height'] as num?)?.toDouble() ??
                 MediaQuery.sizeOf(context).height,
           );
+          final rooms = dockRooms(
+            d.docks,
+            at('dock'),
+            size,
+            screenClassOf(size),
+            DashboardMetrics.of(screenClassOf(size)),
+          );
           return (
-            groups: dockSettings(context, raw, screenClassOf(size)),
+            groups: dockSettings(
+              context,
+              raw,
+              screenClassOf(size),
+              edges: (side) => rooms.margin(side).round(),
+              cardGap: rooms.cardGap.round(),
+            ),
             part: raw,
             title: l.nativeDashboardsDock,
           );
@@ -1464,7 +1477,9 @@ class _PreviewSession {
         !listEquals(_asyncCards, nextAsync);
     final missingEntity =
         manager.socket.connected.value &&
-        entities.difference(_entities).any((id) => manager.entities[id] == null);
+        entities
+            .difference(_entities)
+            .any((id) => manager.entities[id] == null);
     _lastPath = path;
     _asyncCards = nextAsync;
     _entities = entities;
@@ -1482,8 +1497,7 @@ class _PreviewSession {
           _pump();
           last = now;
         }
-        if ((!_assetsBusy() &&
-                now.difference(last).inMilliseconds >= quiet) ||
+        if ((!_assetsBusy() && now.difference(last).inMilliseconds >= quiet) ||
             now.difference(start).inMilliseconds >= cap) {
           break;
         }

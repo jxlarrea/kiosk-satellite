@@ -4,6 +4,9 @@ All notable changes to Kiosk Satellite are documented here. Full release notes f
 
 ## Unreleased
 
+### Added
+- **Margins and spacing for floating docks on native dashboards.** A floating dock always kept 12 px between its cards and the edges of the screen, 6 px toward the view and 12 px between its cards, so a dock could not be lined up with a view whose spacing or margins were changed. A floating dock's settings now have two more groups. **Margins** has **Top**, **Left**, **Bottom** and **Right** from 0 to 64 px. **Layout** has **Space between cards**, **Default** or **Custom** with **Spacing** from 0 to 64 px. Each margin starts at the space the dock has on that side, so existing docks look as before. The dock keeps its width or height and its cards take the room the margins leave. The stacks in a dock use its space between cards. A flat dock has neither group, since its cards fill it. The `margins` and `spacing` keys do the same in the code editor. Mirrored in the remote admin.
+
 ### Fixed
 - **Image URL background not refreshing on native start dashboards (#1987).** **Refresh image** under **Settings > Native Dashboards > User Interface** only counted a dashboard as visible when one was opened over the kiosk, so a native dashboard set as the start URL in Classic mode, a dashboard under the Dim screensaver or the Native Dashboard screensaver never fetched a new background image on its interval. Refreshes now run whenever a start dashboard, an opened dashboard or the Native Dashboard screensaver is visible on screen, crossfading to the new image over 450 ms once decoded and updating frosted Glass cards when it loads. While a covering screensaver hides the dashboard, at most one image is preloaded behind it so the fresh picture is already on screen when woken without flickering or polling in the dark. A full refresh interval starts from wake.
 

@@ -318,6 +318,7 @@ const dashboardFields = <String, Field>{
 const dashboardOwnKeys = {'schema', 'id', 'path'};
 
 const _margin = Field('n', min: 0, max: viewMarginMost);
+const _dockMargin = Field('n', min: 0, max: dockMarginMost);
 
 const viewFields = <String, Field>{
   'path': _text,
@@ -361,6 +362,17 @@ const dockFields = <String, Field>{
   'size': Field('n', min: dockSizeLeast, max: dockSizeMost),
   'style': Field('s', values: ['floating', 'flat']),
   'alignment': Field('s', values: ['start', 'center', 'end']),
+  'margins': Field(
+    'm',
+    shape: {
+      'top': _dockMargin,
+      'left': _dockMargin,
+      'bottom': _dockMargin,
+      'right': _dockMargin,
+    },
+  ),
+  // Between its cards alone.
+  'spacing': Field('m', shape: {'cards': Field('n', min: 0, max: spacingMost)}),
   'cards': Field('l'),
   'visibility': _conditions,
 };

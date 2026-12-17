@@ -3998,11 +3998,17 @@ SettingRow navigationButtonsRow(
 }
 
 /// The settings of the dock [dock], as its settings panel groups them.
+/// [edges] gives the room the dock keeps on each side where it stands and
+/// [cardGap] the usual room between its cards on this screen, which a
+/// room of its own starts from. Without them the dock is taken to stand
+/// alone on its edge of a regular screen.
 List<SettingGroup> dockSettings(
   BuildContext context,
   Map<String, Object?> dock,
-  ScreenClass screen,
-) {
+  ScreenClass screen, {
+  int Function(String side)? edges,
+  int? cardGap,
+}) {
   final l = l10n(context);
   Map<String, Object?> set(String key, Object? value) =>
       withField(dock, key, value);
@@ -4016,6 +4022,17 @@ List<SettingGroup> dockSettings(
     final num v when v > 0 => v.round(),
     _ => usual,
   };
+  final flat = dock['style'] == 'flat';
+  final room = dockPadding(DashboardMetrics.of(screen));
+  // The side that faces the view keeps half the usual room.
+  final facing = switch (edge) {
+    'left' => 'right',
+    'right' => 'left',
+    'top' => 'bottom',
+    _ => 'top',
+  };
+  int margin(String side) =>
+      edges?.call(side) ?? (side == facing ? room / 2 : room).round();
   return [
     SettingGroup('general', l.voiceGeneral, [
       SettingRow(
@@ -4087,6 +4104,44 @@ List<SettingGroup> dockSettings(
         title: l.nativeDashboardsDockOrderHint,
       ),
     ]),
+    // A floating dock's own room between its cards and around them. A
+    // flat dock's cards fill it, so it has neither.
+    if (!flat) ...[
+      SettingGroup(
+        'layout',
+        l.nativeDashboardsLayout,
+        spacingRows(
+          context,
+          dock['spacing'],
+          inherit: l.nativeDashboardsThemeDefault,
+          cardGap: cardGap ?? room.round(),
+          part: (spacing) => set('spacing', spacing),
+        ),
+      ),
+      SettingGroup('margins', l.nativeDashboardsMargins, [
+        for (final (side, title) in [
+          ('top', l.nativeDashboardsMarginTop),
+          ('left', l.nativeDashboardsMarginLeft),
+          ('bottom', l.nativeDashboardsMarginBottom),
+          ('right', l.nativeDashboardsMarginRight),
+        ])
+          SettingRow(
+            id: 'margin:$side',
+            kind: 'step',
+            title: title,
+            value: margin(side),
+            shown: '${margin(side)} px',
+            min: 0,
+            max: dockMarginMost,
+            step: 2,
+            apply: (v) => set('margins', {
+              if (dock['margins'] case final Map old)
+                ...old.cast<String, Object?>(),
+              side: v,
+            }),
+          ),
+      ]),
+    ],
     SettingGroup('visibility', l.nativeDashboardsVisibility, [
       _visibility(context, dock),
     ]),

@@ -618,6 +618,86 @@ void main() {
     expect(back['column_span'], 2);
   });
 
+  testWidgets('Dock settings has its margins and the space between its '
+      'cards', (tester) async {
+    final context = await contextOf(tester);
+    final plain = <String, Object?>{'edge': 'left', 'cards': <Object?>[]};
+    List<SettingGroup> of(Map<String, Object?> dock) => dockSettings(
+      context,
+      dock,
+      ScreenClass.regular,
+      edges: (side) => side == 'right' ? 6 : 12,
+      cardGap: 12,
+    );
+    var groups = of(plain);
+    expect(
+      [for (final g in groups) g.key],
+      ['general', 'layout', 'margins', 'visibility'],
+    );
+    final layout = groups.firstWhere((g) => g.key == 'layout');
+    expect(layout.title, 'Layout');
+    expect([for (final r in layout.rows) r.id], ['spacing:cards']);
+    final cards = row(groups, 'spacing:cards')!;
+    expect(cards.title, 'Space between cards');
+    expect(cards.value, '');
+    expect(cards.options, [('', 'Default'), ('own', 'Custom')]);
+    // Custom starts at the usual room between a dock's cards.
+    final spaced = cards.apply!('own');
+    expect(spaced['spacing'], {'cards': 12});
+
+    final margins = groups.firstWhere((g) => g.key == 'margins');
+    expect(margins.title, 'Margins');
+    expect(
+      [for (final r in margins.rows) (r.id, r.title, r.value, r.shown)],
+      [
+        ('margin:top', 'Top', 12, '12 px'),
+        ('margin:left', 'Left', 12, '12 px'),
+        ('margin:bottom', 'Bottom', 12, '12 px'),
+        ('margin:right', 'Right', 6, '6 px'),
+      ],
+    );
+    final left = row(groups, 'margin:left')!;
+    expect(left.kind, 'step');
+    expect((left.least, left.most, left.step), (0, 64, 2));
+    expect(left.cleaned(900), 64);
+    // One side is written and the others keep the usual room.
+    final own = left.apply!(4);
+    expect(own['margins'], {'left': 4});
+    expect(own['edge'], 'left');
+    groups = of({...own, 'spacing': spaced['spacing']});
+    expect(row(groups, 'margin:top')!.apply!(0)['margins'], {
+      'left': 4,
+      'top': 0,
+    });
+    final step = row(groups, 'spacing:cards_value')!;
+    expect(step.title, 'Spacing');
+    expect(step.shown, '12 px');
+    expect(step.apply!(2)['spacing'], {'cards': 2});
+    expect(
+      row(groups, 'spacing:cards')!.apply!('').containsKey('spacing'),
+      isFalse,
+    );
+
+    // With nothing passed the dock is taken to stand alone on its edge.
+    final alone = dockSettings(context, {
+      'edge': 'bottom',
+      'cards': <Object?>[],
+    }, ScreenClass.compact);
+    expect(
+      [
+        for (final r in alone.firstWhere((g) => g.key == 'margins').rows)
+          r.value,
+      ],
+      [5, 9, 9, 9],
+    );
+    // A flat dock's cards fill it: it has neither group, and keeps what
+    // it had for when it floats again.
+    final flat = of({...own, 'style': 'flat'});
+    expect([for (final g in flat) g.key], ['general', 'visibility']);
+    final back = row(flat, 'style')!.apply!('floating');
+    expect(back['margins'], {'left': 4});
+  });
+
   test('the code editor takes the spacing of a dashboard and of a view', () {
     List<String> wrong(CodeScope scope, Map<String, Object?> part) => [
       for (final i in checkDashboardCode(scope, part))
@@ -648,6 +728,40 @@ void main() {
     // A section sets nothing between sections.
     expect(wrong(CodeScope.view, withSection({'sections': 20})), isNotEmpty);
     expect(wrong(CodeScope.view, withSection({'cards': 65})), isNotEmpty);
+    // A dock takes margins on its four sides and the room between its
+    // cards.
+    List<String> dockWrong(Map<String, Object?> more) =>
+        wrong(CodeScope.dashboard, {
+          'title': 'D',
+          'docks': [
+            {'edge': 'left', 'cards': <Object?>[], ...more},
+          ],
+        });
+    expect(
+      dockWrong({
+        'margins': {'top': 0, 'left': 4, 'bottom': 64, 'right': 6.5},
+        'spacing': {'cards': 2},
+      }),
+      isEmpty,
+    );
+    expect(
+      dockWrong({
+        'margins': {'left': 65},
+      }),
+      isNotEmpty,
+    );
+    expect(
+      dockWrong({
+        'margins': {'inner': 4},
+      }),
+      isNotEmpty,
+    );
+    expect(
+      dockWrong({
+        'spacing': {'sections': 4},
+      }),
+      isNotEmpty,
+    );
     // Past the most, a word and an entry it does not have.
     for (final spacing in [
       {'cards': 65},
@@ -844,6 +958,73 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('a dock is drawn with its own margins and room between '
+      'cards', (tester) async {
+    expect(manager.open('usual', view: 'home'), isTrue);
+    await pumpOpened(tester);
+    // The usual room: 12 from the screen's left and bottom, 6 from the
+    // view above it and 12 between its two cards.
+    final usual = dock(tester);
+    expect(usual[0].left, closeTo(12, .01));
+    expect(800 - usual[2].bottom, closeTo(12, .01));
+    expect(usual[2].top - (800 - 80), closeTo(6, .01));
+    expect(usual[2].left - usual[1].right, closeTo(12, .01));
+    final home = drawn(tester, 'home');
+    manager.close();
+    await tester.pump();
+
+    final doc = _doc('docked');
+    await tester.runAsync(
+      () => manager.put({
+        ...doc,
+        'docks': [
+          {
+            ...((doc['docks'] as List).single as Map).cast<String, Object?>(),
+            'margins': {'left': 40, 'bottom': 0, 'top': 20},
+            'spacing': {'cards': 30},
+          },
+        ],
+      }),
+    );
+    expect(manager.open('docked', view: 'home'), isTrue);
+    await tester.pump();
+    await tester.pump();
+    final own = dock(tester);
+    expect(own[0].left, closeTo(40, .01));
+    expect(800 - own[2].bottom, closeTo(0, .01));
+    expect(own[2].top - (800 - 80), closeTo(20, .01));
+    expect(own[2].left - own[1].right, closeTo(30, .01));
+    // The stack in the dock keeps the dock's room between its cards, and
+    // the view is where it was: the dock takes the room it took.
+    expect(usual[1].left - usual[0].right, closeTo(8, .01));
+    expect(own[1].left - own[0].right, closeTo(30, .01));
+    expect(drawn(tester, 'home'), closeRooms(home));
+    expect(card(tester, 'a-home').topLeft, isNot(own[0].topLeft));
+
+    // And in edit mode, changed there.
+    manager.close();
+    await tester.pump();
+    expect(manager.edit('docked', view: 'home'), isTrue);
+    await tester.pump();
+    await tester.pump();
+    final editor = manager.editor.value!;
+    expect(dock(tester)[0].left, closeTo(40, .01));
+    expect(dock(tester)[2].left - dock(tester)[1].right, closeTo(30, .01));
+    editor.apply(
+      replaceDock(editor.doc, 0, {
+        ...dockAt(editor.doc, 0),
+        'margins': {'left': 2},
+        'spacing': {'cards': 0},
+      }),
+    );
+    await tester.pump();
+    await tester.pump();
+    expect(dock(tester)[0].left, closeTo(2, .01));
+    expect(dock(tester)[2].left - dock(tester)[1].right, closeTo(0, .01));
+    expect(dock(tester)[1].left - dock(tester)[0].right, closeTo(0, .01));
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('a spacing changed in edit mode shows at once', (tester) async {
     expect(manager.edit('usual', view: 'home'), isTrue);
     await pumpOpened(tester);
@@ -1007,6 +1188,42 @@ void main() {
         [for (final r in await rows(part)) r['id']],
         ['spacing:cards', 'spacing:cards_value'],
       );
+
+      // A dock: the room it keeps where it stands, then its own.
+      const bar = {'target': 'dock', 'dock': 0};
+      final described = await run(tester, 'dashboardSettings', bar);
+      final groups = (described['groups'] as List).cast<Map>();
+      expect(
+        [for (final g in groups) g['key']],
+        ['general', 'layout', 'margins', 'visibility'],
+      );
+      final margins =
+          (groups.firstWhere((g) => g['key'] == 'margins')['rows'] as List)
+              .cast<Map>();
+      expect(
+        [for (final r in margins) (r['id'], r['value'])],
+        [
+          ('margin:top', 6),
+          ('margin:left', 12),
+          ('margin:bottom', 12),
+          ('margin:right', 12),
+        ],
+      );
+      await run(tester, 'dashboardSetting', {
+        ...bar,
+        'rev': rev(),
+        'row': 'margin:left',
+        'value': 4,
+      });
+      await run(tester, 'dashboardSetting', {
+        ...bar,
+        'rev': rev(),
+        'row': 'spacing:cards',
+        'value': 'own',
+      });
+      final saved = manager.dashboards.value['usual']!.docks.single;
+      expect(saved.margin('left'), 4);
+      expect(saved.raw['spacing'], {'cards': 12});
       expect(tester.takeException(), isNull);
     });
 
