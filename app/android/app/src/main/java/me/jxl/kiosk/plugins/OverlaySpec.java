@@ -51,6 +51,7 @@ public final class OverlaySpec {
     private boolean closeOnBack = true;
     private String layer = LAYER_DASHBOARD;
     private boolean touchable = true;
+    private boolean opaque;
 
     /** A wrapped overlay at one of the anchor constants. */
     public static OverlaySpec at(String anchor) { return new OverlaySpec().anchor(anchor); }
@@ -93,6 +94,12 @@ public final class OverlaySpec {
     }
     /** Off makes the overlay visual only: every touch passes through to whatever is under it. On by default. */
     public OverlaySpec touchable(boolean touchable) { this.touchable = touchable; return this; }
+    /**
+     * The view fills a full screen overlay with opaque pixels from its first frame, so nothing under it shows.
+     * A voice skin sets it on a full screen look with an opaque background. While the turn shows, KS stops
+     * drawing the dashboard under it, as it does under its own opaque skins. Needs FILL sides and no insets. Off by default.
+     */
+    public OverlaySpec opaque(boolean opaque) { this.opaque = opaque; return this; }
 
     public String anchor() { return anchor; }
     public int width() { return width; }
@@ -114,4 +121,5 @@ public final class OverlaySpec {
     public String layer() { return layer; }
     public boolean onTop() { return LAYER_TOP.equals(layer); }
     public boolean touchable() { return touchable; }
+    public boolean opaque() { return opaque; }
 }

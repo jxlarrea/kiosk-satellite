@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart' show PlatformViewHitTestBehavior;
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 
 import '../managers/plugins/plugin_manager.dart';
@@ -218,6 +219,7 @@ class _PluginNativeOverlaysState extends State<PluginNativeOverlays> {
             CompassClaimTouches(
               key: ValueKey('${overlay.id}@$_epoch'),
               child: _NativeOverlay(
+                plugins: widget.plugins,
                 overlay: overlay,
                 theme: theme,
                 leaving: _leaving.contains(overlay.id),
@@ -262,6 +264,7 @@ class _OutsideTouch extends StatelessWidget {
 
 class _NativeOverlay extends StatefulWidget {
   const _NativeOverlay({
+    required this.plugins,
     required this.overlay,
     required this.theme,
     required this.leaving,
@@ -269,6 +272,7 @@ class _NativeOverlay extends StatefulWidget {
     required this.onLeft,
     this.onTouch,
   });
+  final PluginManager plugins;
   final PluginNativeOverlay overlay;
   final Map<String, Object?> theme;
   final bool hybrid;
@@ -320,6 +324,19 @@ class _NativeOverlayState extends State<_NativeOverlay>
   );
   bool _entered = false;
 
+  /// The platform view on screen, once Android has built it, and the
+  /// Scale UI factor it was built at.
+  int? _viewId;
+  double? _viewScale;
+
+  /// Whether the layer this overlay is in shows: off under a Compass
+  /// swipe and while a native dashboard is edited.
+  bool _layerShows = true;
+
+  /// What [_syncShown] last settled on, and its turn.
+  bool _shown = false;
+  int _shownGen = 0;
+
   PluginNativeOverlay get overlay => widget.overlay;
 
   // Until Android has measured a wrapped view it is laid out at one pixel
@@ -329,7 +346,20 @@ class _NativeOverlayState extends State<_NativeOverlay>
   @override
   void initState() {
     super.initState();
+    if (overlay.opaque) {
+      _motion.addStatusListener(_onShownInput);
+      widget.plugins.overlayViewsDrawn.addListener(_syncShown);
+    }
     _enter();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!overlay.opaque) return;
+    // Both of the layer's covers turn its tickers off with it.
+    _layerShows = TickerMode.valuesOf(context).enabled;
+    _syncShown();
   }
 
   @override
@@ -341,6 +371,54 @@ class _NativeOverlayState extends State<_NativeOverlay>
     } else if (!widget.leaving) {
       _enter();
     }
+    _syncShown();
+  }
+
+  void _onShownInput(AnimationStatus _) => _syncShown();
+
+  /// Android built the platform view [id].
+  void _viewCreated(int id) {
+    if (!overlay.opaque || !mounted) return;
+    final old = _viewId;
+    _viewId = id;
+    if (old != null && old != id) widget.plugins.forgetOverlayView(old);
+    _syncShown();
+  }
+
+  /// Tells the manager whether an opaque overlay is on screen in full:
+  /// its view has drawn, the enter transition has ended, it is not
+  /// leaving and its layer shows. The dashboard leaves the frame under a
+  /// voice skin's ([PluginManager.voiceSkinCovers]), so "shown" waits two
+  /// frames for the view's first one to reach the screen. Both reports go
+  /// out after the frame at hand: this runs during builds too, and the
+  /// listeners rebuild the kiosk screen.
+  void _syncShown() {
+    if (!overlay.opaque) return;
+    final view = _viewId;
+    final shown =
+        mounted &&
+        !widget.leaving &&
+        _entered &&
+        _motion.status == AnimationStatus.completed &&
+        _layerShows &&
+        view != null &&
+        widget.plugins.overlayViewsDrawn.value.contains(view);
+    if (shown == _shown) return;
+    _shown = shown;
+    final gen = ++_shownGen;
+    final plugins = widget.plugins;
+    final id = overlay.id;
+    if (!shown) {
+      scheduleMicrotask(() {
+        if (gen == _shownGen) plugins.setOpaqueOverlayShown(id, false);
+      });
+      return;
+    }
+    unawaited(() async {
+      await SchedulerBinding.instance.endOfFrame;
+      await SchedulerBinding.instance.endOfFrame;
+      if (gen == _shownGen) plugins.setOpaqueOverlayShown(id, true);
+    }());
   }
 
   /// The enter transition starts once the view has its size.
@@ -352,6 +430,13 @@ class _NativeOverlayState extends State<_NativeOverlay>
 
   @override
   void dispose() {
+    if (overlay.opaque) {
+      widget.plugins.overlayViewsDrawn.removeListener(_syncShown);
+      final view = _viewId;
+      _viewId = null;
+      if (view != null) widget.plugins.forgetOverlayView(view);
+      _syncShown();
+    }
     _motion.dispose();
     super.dispose();
   }
@@ -398,6 +483,7 @@ class _NativeOverlayState extends State<_NativeOverlay>
         creationParams: params,
         creationParamsCodec: const StandardMessageCodec(),
         gestureRecognizers: _recognizers,
+        onPlatformViewCreated: _viewCreated,
       );
     }
     return PlatformViewLink(
@@ -419,6 +505,7 @@ class _NativeOverlayState extends State<_NativeOverlay>
               onFocus: () => link.onFocusChanged(true),
             )
             ..addOnPlatformViewCreatedListener(link.onPlatformViewCreated)
+            ..addOnPlatformViewCreatedListener(_viewCreated)
             ..create(),
     );
   }
@@ -431,6 +518,16 @@ class _NativeOverlayState extends State<_NativeOverlay>
     // logical pixels and its pixel ratio are the unscaled ones.
     final scale = UiScaleScope.of(context);
     final ratio = MediaQuery.devicePixelRatioOf(context) / scale;
+    // A new factor builds the view again: the one that drew is going.
+    if (_viewScale != scale) {
+      final old = _viewScale != null ? _viewId : null;
+      _viewScale = scale;
+      if (old != null) {
+        _viewId = null;
+        widget.plugins.forgetOverlayView(old);
+        _syncShown();
+      }
+    }
     return Padding(
       padding: overlay.insets * scale,
       child: LayoutBuilder(
@@ -485,6 +582,7 @@ class _NativeOverlayState extends State<_NativeOverlay>
                             overlay.insets.bottom.round(),
                           ],
                           'scale': scale,
+                          'opaque': overlay.opaque,
                           'theme': widget.theme,
                         },
                       ),

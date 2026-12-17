@@ -3,6 +3,7 @@ package me.jxl.kiosk_satellite.plugins
 import android.content.Context
 import android.content.res.AssetManager
 import android.content.res.Configuration
+import android.graphics.Canvas
 import android.graphics.Path
 import android.graphics.Typeface
 import android.os.Build
@@ -39,6 +40,8 @@ internal class PluginOverlayViews(
     private val failed: (id: String, session: String, error: Throwable) -> Unit,
     /** A wrapped overlay measured a new size, in physical pixels. */
     private val measured: (Map<String, Any>) -> Unit,
+    /** An opaque overlay's view drew its first frame. The number is the platform view's id. */
+    private val drawn: (Int) -> Unit,
 ) : PlatformViewFactory(StandardMessageCodec.INSTANCE) {
     companion object {
         const val VIEW_TYPE = "kiosk_satellite/plugin_overlay"
@@ -86,6 +89,8 @@ internal class PluginOverlayViews(
         val frame = OverlayFrame(context, wrapWidth, wrapHeight, insets, scale) { width, height ->
             measured(mapOf("id" to id, "session" to session, "key" to key, "generation" to generation, "width" to width, "height" to height))
         }
+        // Dart hides the dashboard under an opaque overlay only once its view is on screen.
+        if (params["opaque"] == true) frame.onDrawn = { drawn(viewId) }
         val factory = lookup(id, session, key, generation, params["kind"] == "screensaver")
             // Hidden or replaced between Dart building it and this request.
             ?: return object : PlatformView {
@@ -177,6 +182,15 @@ internal class PluginOverlayViews(
         private val onMeasured: (Int, Int) -> Unit,
     ) : FrameLayout(context) {
         private var reported: Pair<Int, Int>? = null
+
+        /** Called once, after the first frame the plugin's view is drawn in. */
+        var onDrawn: (() -> Unit)? = null
+
+        override fun dispatchDraw(canvas: Canvas) {
+            super.dispatchDraw(canvas)
+            if (childCount == 0 || width == 0 || height == 0) return
+            onDrawn?.also { onDrawn = null }?.invoke()
+        }
 
         override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
             val child = getChildAt(0)

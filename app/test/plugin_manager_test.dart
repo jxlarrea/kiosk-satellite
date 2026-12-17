@@ -1334,6 +1334,7 @@ void main() {
     String enter = 'none',
     String exit = 'none',
     int duration = 200,
+    bool opaque = false,
   }) => {
     'key': key,
     'generation': generation,
@@ -1351,6 +1352,7 @@ void main() {
     'enter': enter,
     'exit': exit,
     'duration': duration,
+    'opaque': opaque,
   };
   Future<void> overlays(String token, List<Map<String, Object?>> list) =>
       native('overlays', {
@@ -2490,6 +2492,131 @@ void main() {
     expect(ignoring(0), isFalse);
     expect(ignoring(2), isTrue);
   });
+  testWidgets(
+    'an opaque overlay is shown once its view has drawn and it has entered',
+    (tester) async {
+      tester.view.physicalSize = const Size(800, 600);
+      tester.view.devicePixelRatio = 2;
+      addTearDown(tester.view.reset);
+      final created = <int>[];
+      messenger.setMockMethodCallHandler(SystemChannels.platform_views, (
+        call,
+      ) async {
+        final args = call.arguments;
+        if (call.method == 'create') created.add((args as Map)['id'] as int);
+        return switch (call.method) {
+          'create' => 0,
+          'resize' => {
+            'width': (args as Map)['width'],
+            'height': args['height'],
+          },
+          _ => null,
+        };
+      });
+      addTearDown(
+        () => messenger.setMockMethodCallHandler(
+          SystemChannels.platform_views,
+          null,
+        ),
+      );
+      const skin = 'plugin:hello-world';
+      final hidden = ValueNotifier(false);
+      addTearDown(hidden.dispose);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: ValueListenableBuilder<bool>(
+            valueListenable: hidden,
+            builder: (context, hidden, child) => Offstage(
+              offstage: hidden,
+              child: TickerMode(enabled: !hidden, child: child!),
+            ),
+            child: PluginNativeOverlays(
+              plugins: plugins,
+              layer: PluginOverlayLayer.top,
+            ),
+          ),
+        ),
+      );
+      plugins.enabled.value = true;
+      plugins.installed.value = [
+        {
+          'id': 'hello-world',
+          'running': true,
+          'capabilities': ['overlay', 'host.read', 'voice.skin'],
+        },
+      ];
+      await overlaySession('first');
+      Map<String, Object?> full(int generation, {bool opaque = true}) =>
+          overlay(
+            'skin',
+            generation,
+            width: PluginNativeOverlay.fill,
+            height: PluginNativeOverlay.fill,
+            layer: 'top',
+            touchable: false,
+            enter: 'fade',
+            exit: 'fade',
+            opaque: opaque,
+          );
+      Future<void> frames() async {
+        await tester.pump();
+        await tester.pump();
+        await tester.pump();
+      }
+
+      await overlays('first', [full(1)]);
+      await tester.pump();
+      final id = plugins.overlays.value.single.id;
+      expect(plugins.overlays.value.single.opaque, isTrue);
+      expect(created, hasLength(1));
+      // Entered, but the view has not drawn: the dashboard stays.
+      await tester.pump(const Duration(milliseconds: 250));
+      await frames();
+      expect(plugins.opaqueOverlaysShown.value, isEmpty);
+      expect(plugins.voiceSkinCovers(skin), isFalse);
+      // The first frame reaches the screen two frames later.
+      await native('overlayDrawn', {'view': created.single});
+      expect(plugins.opaqueOverlaysShown.value, isEmpty);
+      await frames();
+      expect(plugins.opaqueOverlaysShown.value, {id});
+      expect(plugins.voiceSkinCovers(skin), isTrue);
+      expect(plugins.voiceSkinCovers('plugin:other'), isFalse);
+
+      // The layer steps aside, for a Compass swipe or the dashboard editor.
+      hidden.value = true;
+      await frames();
+      expect(plugins.voiceSkinCovers(skin), isFalse);
+      hidden.value = false;
+      await frames();
+      expect(plugins.voiceSkinCovers(skin), isTrue);
+
+      // A stopped plugin covers nothing.
+      plugins.enabled.value = false;
+      expect(plugins.voiceSkinCovers(skin), isFalse);
+      plugins.enabled.value = true;
+
+      // Hidden: it stops covering as its exit starts, not when it ends.
+      await overlays('first', []);
+      expect(plugins.voiceSkinCovers(skin), isFalse);
+      await tester.pump();
+      expect(find.byType(AndroidView), findsOneWidget);
+      await tester.pump(const Duration(milliseconds: 250));
+      await frames();
+      expect(find.byType(AndroidView), findsNothing);
+      expect(plugins.opaqueOverlaysShown.value, isEmpty);
+      expect(plugins.overlayViewsDrawn.value, isEmpty);
+
+      // A see-through overlay never covers, drawn or not.
+      await overlays('first', [full(2, opaque: false)]);
+      await tester.pump();
+      await native('overlayDrawn', {'view': created.last});
+      await tester.pump(const Duration(milliseconds: 250));
+      await frames();
+      expect(plugins.opaqueOverlaysShown.value, isEmpty);
+      expect(plugins.voiceSkinCovers(skin), isFalse);
+      expect(tester.takeException(), isNull);
+    },
+  );
   testWidgets('each layer draws only its own overlays', (tester) async {
     tester.view.physicalSize = const Size(800, 600);
     tester.view.devicePixelRatio = 2;

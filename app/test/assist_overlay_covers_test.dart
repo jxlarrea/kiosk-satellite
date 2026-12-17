@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kiosk_satellite/app_container.dart';
+import 'package:kiosk_satellite/managers/plugins/plugin_manager.dart';
 import 'package:kiosk_satellite/managers/settings/definitions.dart' as defs;
 import 'package:kiosk_satellite/managers/voice/assist_view.dart';
 import 'package:kiosk_satellite/ui/assist/assist_overlay.dart';
@@ -189,4 +190,103 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
     await tester.pumpWidget(const SizedBox.shrink());
   });
+
+  testWidgets(
+    'a plugin skin covers while its opaque full screen overlay shows',
+    (tester) async {
+      const skin = 'plugin:luna';
+      PluginNativeOverlay overlay({
+        int generation = 1,
+        bool opaque = true,
+        PluginOverlayLayer layer = PluginOverlayLayer.top,
+        int height = PluginNativeOverlay.fill,
+      }) => PluginNativeOverlay(
+        pluginId: 'luna',
+        session: 's',
+        key: 'skin',
+        generation: generation,
+        anchor: 'center',
+        width: PluginNativeOverlay.fill,
+        height: height,
+        insets: EdgeInsets.zero,
+        closeOnBack: false,
+        layer: layer,
+        touchable: false,
+        opaque: opaque,
+      );
+      c.plugins.enabled.value = true;
+      c.plugins.installed.value = [
+        {
+          'id': 'luna',
+          'running': true,
+          'capabilities': ['overlay', 'host.read', 'voice.skin'],
+        },
+      ];
+      await c.settings.set(defs.voiceSkin, skin);
+      await pumpOverlay(tester);
+
+      // The plugin draws the turn over the live screen until its overlay
+      // is on screen in full.
+      c.voice.view.value = const AssistView(phase: AssistPhase.listening);
+      c.plugins.overlays.value = [overlay()];
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(c.voice.covers.value, isFalse);
+      c.plugins.setOpaqueOverlayShown(overlay().id, true);
+      expect(c.voice.covers.value, isTrue);
+
+      // The docked look replaces it: the dashboard is back at once.
+      c.plugins.overlays.value = [
+        overlay(generation: 2, opaque: false, height: 140),
+      ];
+      expect(c.voice.covers.value, isFalse);
+      c.plugins.setOpaqueOverlayShown(overlay().id, false);
+
+      // An overlay under the views, a see-through one and one that leaves
+      // part of the screen in view cover nothing.
+      for (final other in [
+        overlay(generation: 3, layer: PluginOverlayLayer.views),
+        overlay(generation: 4, opaque: false),
+        overlay(generation: 5, height: 400),
+      ]) {
+        c.plugins.overlays.value = [other];
+        c.plugins.setOpaqueOverlayShown(other.id, true);
+        expect(c.voice.covers.value, isFalse, reason: other.id);
+      }
+
+      // Docked, the overlay cannot hide the screen whatever it says.
+      c.plugins.overlays.value = [overlay(generation: 6)];
+      c.plugins.setOpaqueOverlayShown(overlay(generation: 6).id, true);
+      expect(c.voice.covers.value, isTrue);
+      c.voice.view.value = const AssistView(
+        phase: AssistPhase.listening,
+        docked: true,
+      );
+      await tester.pump();
+      expect(c.voice.covers.value, isFalse);
+      c.voice.view.value = const AssistView(phase: AssistPhase.listening);
+      await tester.pump();
+      expect(c.voice.covers.value, isTrue);
+
+      // The plugin stops: the Kiosk Satellite skin draws the rest of the
+      // turn, and covers only with an opaque backdrop of its own.
+      await c.settings.set(defs.voiceBackgroundOpacity, 60);
+      await tester.pump();
+      expect(c.voice.covers.value, isTrue);
+      final installed = c.plugins.installed.value;
+      c.plugins.installed.value = [];
+      expect(c.voice.covers.value, isFalse);
+      c.plugins.installed.value = installed;
+      expect(c.voice.covers.value, isTrue);
+
+      // The turn ends before the plugin takes its overlay down.
+      c.voice.view.value = AssistView.hidden;
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 200));
+      await tester.pump();
+      expect(c.voice.covers.value, isFalse);
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.pumpWidget(const SizedBox.shrink());
+    },
+  );
 }

@@ -658,6 +658,7 @@ class PluginBridge(private val context: Context, messenger: BinaryMessenger) {
                     listOf(spec.insetLeft(), spec.insetTop(), spec.insetRight(), spec.insetBottom()),
                     spec.offsetX(), spec.offsetY(), spec.closeOnBack(), spec.layer() ?: "", spec.touchable(),
                     spec.closeOnOutsideTouch(), spec.passOutsideTouch(), spec.enter() ?: "", spec.exit() ?: "", spec.transitionDuration(),
+                    spec.opaque(),
                 ), factory)
                 notifyOverlays()
             }
@@ -939,6 +940,7 @@ class PluginBridge(private val context: Context, messenger: BinaryMessenger) {
             }
         },
         measured = { size -> emit("overlaySize", size) },
+        drawn = { view -> emit("overlayDrawn", mapOf("view" to view)) },
     )
 
     /** Flutter's textures, set by the application once its engine is up. */

@@ -158,13 +158,15 @@ class _AssistOverlayState extends State<AssistOverlay>
   );
 
   /// Whether the backdrop hides the screen under it: opaque, or blurred
-  /// once the capture is in place. Lens Flares and the plugin skins draw
-  /// over the live screen, and a docked bubble sits on it.
+  /// once the capture is in place. Lens Flares draws over the live screen
+  /// and a docked bubble sits on it. A plugin skin draws over the live
+  /// screen too, unless its full screen overlay says it is opaque and is
+  /// on screen in full (issue #1999).
   bool _backdropCovers(AssistView view) {
-    if (view.docked || _pluginSkin(view)) return false;
-    final skin = assistSkinById(
-      c.settings.get(defs.voiceSkinOf(view.assistant)),
-    );
+    if (view.docked) return false;
+    final id = c.settings.get(defs.voiceSkinOf(view.assistant));
+    if (c.plugins.voiceSkinRunning(id)) return c.plugins.voiceSkinCovers(id);
+    final skin = assistSkinById(id);
     final chosen = c.settings.get(defs.voiceBackgroundOpacity).toDouble();
     final opacity = chosen < 0 ? skin.light.opacity : chosen / 100;
     return opacity >= 0.99 || (skin.blur > 0 && _frozen != null);
@@ -235,6 +237,8 @@ class _AssistOverlayState extends State<AssistOverlay>
     c.voice.view.addListener(_onView);
     c.plugins.installed.addListener(_onPlugins);
     c.plugins.enabled.addListener(_onPlugins);
+    c.plugins.overlays.addListener(_syncCovers);
+    c.plugins.opaqueOverlaysShown.addListener(_syncCovers);
     _readDockPosition();
     _settingsSub = c.bus.on<SettingChanged>().listen((e) {
       if (!e.key.startsWith('voice.') || !mounted) return;
@@ -252,6 +256,8 @@ class _AssistOverlayState extends State<AssistOverlay>
     c.voice.view.removeListener(_onView);
     c.plugins.installed.removeListener(_onPlugins);
     c.plugins.enabled.removeListener(_onPlugins);
+    c.plugins.overlays.removeListener(_syncCovers);
+    c.plugins.opaqueOverlaysShown.removeListener(_syncCovers);
     _watchFrames(false);
     _fadedIn = false;
     _syncCovers();

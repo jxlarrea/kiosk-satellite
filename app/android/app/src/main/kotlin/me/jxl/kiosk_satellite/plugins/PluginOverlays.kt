@@ -25,6 +25,8 @@ internal class PluginOverlays<F : Any>(private val clock: () -> Long = System::n
         val enter: String = NONE,
         val exit: String = NONE,
         val duration: Int = 200,
+        /** The view hides everything under a full screen overlay. */
+        val opaque: Boolean = false,
     )
 
     private val entries = linkedMapOf<String, Entry<F>>()
@@ -46,6 +48,7 @@ internal class PluginOverlays<F : Any>(private val clock: () -> Long = System::n
         require(p.enter in TRANSITIONS && p.exit in TRANSITIONS) { "Unknown overlay transition" }
         require(p.duration in 50..1000) { "Overlay transitions must last 50 to 1000 ms" }
         require(p.closeOnOutsideTouch || !p.passOutsideTouch) { "passOutsideTouch needs closeOnOutsideTouch" }
+        require(!p.opaque || (p.width == FILL && p.height == FILL && p.insets.all { it == 0 })) { "opaque needs a full screen overlay with no insets" }
         val now = clock()
         if (now - window >= 1_000_000_000L) { window = now; changes = 0 }
         check(changes < 8) { "At most eight overlay changes per second are supported" }
@@ -55,7 +58,7 @@ internal class PluginOverlays<F : Any>(private val clock: () -> Long = System::n
             "offsetX" to p.offsetX, "offsetY" to p.offsetY,
             "closeOnBack" to p.closeOnBack, "layer" to p.layer, "touchable" to p.touchable,
             "closeOnOutsideTouch" to p.closeOnOutsideTouch, "passOutsideTouch" to p.passOutsideTouch,
-            "enter" to p.enter, "exit" to p.exit, "duration" to p.duration,
+            "enter" to p.enter, "exit" to p.exit, "duration" to p.duration, "opaque" to p.opaque,
         ), factory, ++generation)
         // A replacement moves to the top, like a new overlay.
         entries.remove(key)

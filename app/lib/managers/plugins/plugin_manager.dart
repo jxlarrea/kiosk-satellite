@@ -74,6 +74,7 @@ class PluginNativeOverlay {
     this.enter = 'none',
     this.exit = 'none',
     this.duration = const Duration(milliseconds: 200),
+    this.opaque = false,
     this.measured,
   });
 
@@ -106,6 +107,11 @@ class PluginNativeOverlay {
   final String enter;
   final String exit;
   final Duration duration;
+
+  /// The plugin says its view hides everything under it: a full screen
+  /// overlay whose every pixel is opaque. Under a voice skin's, the
+  /// dashboard leaves the frame ([PluginManager.voiceSkinCovers]).
+  final bool opaque;
   final Size? measured;
 
   /// A replaced overlay is a new view, so the generation is part of it. Each
@@ -113,6 +119,10 @@ class PluginNativeOverlay {
   String get id => '$pluginId/$session/$key/$generation';
 
   bool get wraps => width == wrap || height == wrap;
+
+  /// Fills the kiosk area from edge to edge.
+  bool get fullScreen =>
+      width == fill && height == fill && insets == EdgeInsets.zero;
 
   PluginNativeOverlay withMeasured(Size size) => PluginNativeOverlay(
     pluginId: pluginId,
@@ -132,6 +142,7 @@ class PluginNativeOverlay {
     enter: enter,
     exit: exit,
     duration: duration,
+    opaque: opaque,
     measured: size,
   );
 }
@@ -154,7 +165,9 @@ class PluginManager extends Manager implements FleetPluginHost {
     PluginRepository? repository,
     PluginDirectory? directory,
   }) : repository = repository ?? PluginRepository(),
-       directory = directory ?? PluginDirectory();
+       directory = directory ?? PluginDirectory() {
+    overlays.addListener(_pruneOpaqueOverlays);
+  }
 
   final PluginRepository repository;
   final PluginDirectory directory;
@@ -291,6 +304,22 @@ class PluginManager extends Manager implements FleetPluginHost {
             (p['capabilities'] as List? ?? const []).contains('voice.skin'),
       );
 
+  /// Whether the plugin skin [skin] hides the screen under a full screen
+  /// turn: the plugin runs and one of its overlays in the voice overlay's
+  /// slot is full screen, declared opaque and on screen in full
+  /// ([opaqueOverlaysShown]). An overlay that is hidden, replaced or closed
+  /// leaves [overlays] at once, so this turns false as its exit starts.
+  bool voiceSkinCovers(String skin) =>
+      voiceSkinRunning(skin) &&
+      overlays.value.any(
+        (o) =>
+            skin == 'plugin:${o.pluginId}' &&
+            o.opaque &&
+            o.fullScreen &&
+            o.layer == PluginOverlayLayer.top &&
+            opaqueOverlaysShown.value.contains(o.id),
+      );
+
   final windows = ValueNotifier<List<PluginWindow>>(const []);
   // Bottom to top across plugins: a new or replaced overlay goes on top.
   final overlays = ValueNotifier<List<PluginNativeOverlay>>(const []);
@@ -298,6 +327,44 @@ class PluginManager extends Manager implements FleetPluginHost {
   // to the old Activity. A new epoch rebuilds every overlay view on the new
   // one, so plugins get a live context and the old Activity can go.
   final overlayEpoch = ValueNotifier<int>(0);
+
+  /// The platform views of opaque overlays that have drawn a frame, by
+  /// platform view id. Native reports the first frame of each.
+  final overlayViewsDrawn = ValueNotifier<Set<int>>(const {});
+
+  /// The opaque overlays on screen in full, by [PluginNativeOverlay.id]:
+  /// the view has drawn, the enter transition has ended and the layer
+  /// shows. The overlay's widget reports it.
+  final opaqueOverlaysShown = ValueNotifier<Set<String>>(const {});
+
+  void setOpaqueOverlayShown(String id, bool shown) {
+    if (_disposed || opaqueOverlaysShown.value.contains(id) == shown) return;
+    opaqueOverlaysShown.value = shown
+        ? {...opaqueOverlaysShown.value, id}
+        : opaqueOverlaysShown.value.difference({id});
+  }
+
+  /// The platform view [view] is gone.
+  void forgetOverlayView(int view) {
+    if (_disposed || !overlayViewsDrawn.value.contains(view)) return;
+    overlayViewsDrawn.value = overlayViewsDrawn.value.difference({view});
+  }
+
+  /// Overlays that left take their reports with them, whatever their
+  /// widgets got to say.
+  void _pruneOpaqueOverlays() {
+    final live = {
+      for (final overlay in overlays.value)
+        if (overlay.opaque) overlay.id,
+    };
+    final shown = opaqueOverlaysShown.value.intersection(live);
+    if (shown.length != opaqueOverlaysShown.value.length) {
+      opaqueOverlaysShown.value = shown;
+    }
+    if (live.isEmpty && overlayViewsDrawn.value.isNotEmpty) {
+      overlayViewsDrawn.value = const {};
+    }
+  }
 
   /// The space running plugins asked the dashboard to keep clear, in dp:
   /// the largest per edge. Zero when none asked.
@@ -754,6 +821,12 @@ class PluginManager extends Manager implements FleetPluginHost {
               for (final overlay in overlays.value)
                 overlay.id == id ? overlay.withMeasured(size) : overlay,
             ];
+          }
+        case 'overlayDrawn':
+          final view = ((call.arguments as Map)['view'] as num).toInt();
+          // A frame from an overlay that has left since says nothing.
+          if (overlays.value.any((overlay) => overlay.opaque)) {
+            overlayViewsDrawn.value = {...overlayViewsDrawn.value, view};
           }
         case 'shizukuState':
           shizuku.value = Map<String, Object?>.from(call.arguments as Map);
@@ -1962,6 +2035,7 @@ class PluginManager extends Manager implements FleetPluginHost {
               duration: Duration(
                 milliseconds: (raw['duration'] as num? ?? 200).toInt(),
               ),
+              opaque: raw['opaque'] == true,
             ),
           ])
             overlay.id: overlay,
@@ -2185,6 +2259,8 @@ class PluginManager extends Manager implements FleetPluginHost {
     windows.dispose();
     overlays.dispose();
     overlayEpoch.dispose();
+    overlayViewsDrawn.dispose();
+    opaqueOverlaysShown.dispose();
     contentInsets.dispose();
     shizuku.dispose();
     status.dispose();

@@ -24,7 +24,7 @@ class PluginOverlaysTest {
             "anchor" to "center", "width" to PluginOverlays.FILL, "height" to PluginOverlays.FILL, "insets" to listOf(0, 8, 0, 96),
             "offsetX" to -40, "offsetY" to 12, "closeOnBack" to false, "layer" to "views", "touchable" to false,
             "closeOnOutsideTouch" to true, "passOutsideTouch" to true, "enter" to "slide", "exit" to "fade", "duration" to 300,
-            "key" to "full", "generation" to entry.generation,
+            "opaque" to false, "key" to "full", "generation" to entry.generation,
         )), overlays.snapshot())
         assertEquals("factory", overlays.get("full", entry.generation)?.factory)
     }
@@ -46,6 +46,12 @@ class PluginOverlaysTest {
         rejects { overlays.placed(PluginOverlays.Placement("top", wrap, wrap, duration = 49)) }
         rejects { overlays.placed(PluginOverlays.Placement("top", wrap, wrap, duration = 1001)) }
         rejects { overlays.placed(PluginOverlays.Placement("top", wrap, wrap, passOutsideTouch = true)) }
+        // Only an overlay that fills the kiosk area can hide what is under it.
+        val fill = PluginOverlays.FILL
+        rejects { overlays.placed(PluginOverlays.Placement("center", wrap, wrap, opaque = true)) }
+        rejects { overlays.placed(PluginOverlays.Placement("center", fill, 400, opaque = true)) }
+        rejects { overlays.placed(PluginOverlays.Placement("center", fill, fill, listOf(0, 0, 0, 8), opaque = true)) }
+        assertEquals(true, overlays.placed(PluginOverlays.Placement("center", fill, fill, layer = "top", opaque = true)).placement["opaque"])
         overlays.bar(width = 4096)
         overlays.placed(PluginOverlays.Placement("bottom-left", wrap, wrap, listOf(0, 0, 0, 4096), offsetX = -4096, offsetY = 4096,
             closeOnOutsideTouch = true, passOutsideTouch = true, enter = "scale", exit = "slide", duration = 1000))
