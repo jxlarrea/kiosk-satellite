@@ -3323,6 +3323,163 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('a color rule gives a card and each row of a card of rows '
+        'its icon by state', (tester) async {
+      final doc = officeDoc();
+      final view = (doc['views'] as List).first as Map;
+      const shut = 'mdi:window-closed-variant',
+          open = 'mdi:window-open-variant';
+      // An icon while closed, an icon and a color while open, and nothing
+      // for another state.
+      final rules = [
+        {
+          'conditions': [
+            {'condition': 'state', 'state': 'off'},
+          ],
+          'icon': shut,
+        },
+        {
+          'conditions': [
+            {'condition': 'state', 'state': 'on'},
+          ],
+          'icon': open,
+          'color': '#ffab00',
+        },
+      ];
+      final rows = [
+        {'entity': 'binary_sensor.window', 'name': 'Window'},
+        // An icon of its own, which shows while no rule is met.
+        {'entity': 'binary_sensor.door', 'name': 'Door', 'icon': 'mdi:door'},
+      ];
+      List<Object?> named(String suffix) => [
+        for (final r in rows) {...r, 'name': '${r['name']} $suffix'},
+      ];
+      view['header'] = {
+        'cards': [
+          {
+            'type': 'badges',
+            'show_state': false,
+            'entities': [
+              ...named('badge'),
+              // Its own rule first, then the card's.
+              {
+                'entity': 'binary_sensor.door',
+                'name': 'Own badge',
+                'color_rules': [
+                  {
+                    'conditions': [
+                      {'condition': 'state', 'state': 'on'},
+                    ],
+                    'icon': 'mdi:door-open',
+                  },
+                ],
+              },
+            ],
+            'color_rules': rules,
+          },
+        ],
+      };
+      ((view['sections'] as List).first as Map)['cards'] = [
+        {
+          'type': 'tile',
+          'entity': 'binary_sensor.window',
+          'name': 'Window tile',
+          'icon': 'mdi:window-maximize',
+          'color_rules': rules,
+        },
+        {
+          'type': 'button',
+          'entity': 'binary_sensor.door',
+          'name': 'Door button',
+          'color_rules': rules,
+        },
+        {
+          'type': 'light',
+          'entity': 'light.office_cove_lights',
+          'name': 'Cove',
+          'color_rules': [
+            {
+              'conditions': [
+                {
+                  'condition': 'state',
+                  'entity': 'binary_sensor.window',
+                  'state': 'on',
+                },
+              ],
+              'icon': 'mdi:lightbulb-alert',
+            },
+          ],
+        },
+        {'type': 'entities', 'entities': named('row'), 'color_rules': rules},
+        {'type': 'glance', 'entities': named('glance'), 'color_rules': rules},
+      ];
+      await tester.runAsync(() => manager.put(doc));
+      expect(manager.open('office'), isTrue);
+      seedStates();
+      setState('binary_sensor.window', 'off');
+      setState('binary_sensor.door', 'unknown');
+      manager.themeId.value = 'default';
+      await pumpScreen(tester, const Size(1280, 800));
+      // The icons drawn in the card, the row or the badge named [name].
+      List<String> iconsOf(String name, [Type within = InkWell]) => [
+        for (final i in tester.widgetList<MdiIcon>(
+          find.descendant(
+            of: find
+                .ancestor(of: find.text(name), matching: find.byType(within))
+                .first,
+            matching: find.byType(MdiIcon),
+          ),
+        ))
+          i.name,
+      ];
+      // The window is closed: the rule's icon in place of the tile's own.
+      expect(iconsOf('Window tile', DashboardCardView), contains(shut));
+      expect(
+        iconsOf('Window tile', DashboardCardView),
+        isNot(contains('mdi:window-maximize')),
+      );
+      // No rule names the door's state: the button draws the entity's.
+      expect(iconsOf('Door button', DashboardCardView), isNot(contains(shut)));
+      expect(iconsOf('Door button', DashboardCardView), isNot(contains(open)));
+      expect(
+        iconsOf('Cove', DashboardCardView),
+        isNot(contains('mdi:lightbulb-alert')),
+      );
+      // Each row by its own entity, and a row's own icon while no rule is
+      // met.
+      for (final kind in ['row', 'glance', 'badge']) {
+        expect(iconsOf('Window $kind'), [shut], reason: kind);
+        expect(iconsOf('Door $kind'), ['mdi:door'], reason: kind);
+      }
+      expect(iconsOf('Own badge'), isNot(contains('mdi:door-open')));
+
+      // The icons follow the state.
+      setState('binary_sensor.window', 'on');
+      setState('binary_sensor.door', 'on');
+      await tester.pump();
+      expect(iconsOf('Window tile', DashboardCardView), contains(open));
+      expect(iconsOf('Door button', DashboardCardView), contains(open));
+      // A rule about another entity, on a card with no icon color to rule.
+      expect(
+        iconsOf('Cove', DashboardCardView),
+        contains('mdi:lightbulb-alert'),
+      );
+      for (final kind in ['row', 'glance', 'badge']) {
+        expect(iconsOf('Window $kind'), [open], reason: kind);
+        // The rule's icon over the row's own.
+        expect(iconsOf('Door $kind'), [open], reason: kind);
+      }
+      // A badge's own rule before its card's.
+      expect(iconsOf('Own badge'), ['mdi:door-open']);
+
+      setState('binary_sensor.door', 'off');
+      await tester.pump();
+      expect(iconsOf('Door button', DashboardCardView), contains(shut));
+      // The badge's own rule is not met: the card's gives the icon.
+      expect(iconsOf('Own badge'), [shut]);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('a color rule can name a color of the skin, on a card and '
         'on a row (issue #1881)', (tester) async {
       final doc = officeDoc();
@@ -3416,8 +3573,8 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('Colors by state adds a color under the state the card\'s '
-        'entity has', (tester) async {
+    testWidgets('Colors and icons by state adds a color or an icon under '
+        'the state the card\'s entity has', (tester) async {
       manager.edit('office');
       seedStates();
       await pumpEditor(tester);
@@ -3425,11 +3582,15 @@ void main() {
       await tester.pump();
       await tester.tap(find.byTooltip('Card settings'));
       await tester.pumpAndSettle();
-      await tester.ensureVisible(find.text('Colors by state'));
-      await tester.tap(find.text('Colors by state'));
+      // A tile draws its entity's icon, so its rules give an icon too.
+      expect(find.text('Colors by state'), findsNothing);
+      await tester.ensureVisible(find.text('Colors and icons by state'));
+      await tester.tap(find.text('Colors and icons by state'));
       await tester.pumpAndSettle();
       expect(
-        find.text('The first color whose conditions are met shows.'),
+        find.text(
+          'The first color and the first icon whose conditions are met show.',
+        ),
         findsOneWidget,
       );
       CardAt at() => manager.editor.value!.selected!;
@@ -3442,8 +3603,9 @@ void main() {
           .sections[at().section]
           .cards[at().card]
           .config;
-      await tester.ensureVisible(find.text('Add color'));
-      await tester.tap(find.text('Add color'));
+      expect(find.text('Add color'), findsNothing);
+      await tester.ensureVisible(find.text('Add color or icon'));
+      await tester.tap(find.text('Add color or icon'));
       await tester.pumpAndSettle();
       // The cove lights are on.
       expect(config()['color_rules'], [
@@ -3453,9 +3615,38 @@ void main() {
           ],
         },
       ]);
-      // The colors a tile's rule can give, and a condition about the
-      // card's own entity until it names another.
+      // The icon and the colors a tile's rule can give, and a condition
+      // about the card's own entity until it names another.
       final panel = find.byType(CardSettingsPanel);
+      final iconField = find.descendant(
+        of: panel,
+        matching: find.byType(IconField),
+      );
+      expect(iconField, findsOneWidget);
+      // No icon yet: the card's own shows.
+      expect(
+        find.descendant(of: iconField, matching: find.text('Default')),
+        findsOneWidget,
+      );
+      // An icon picked goes on the rule, and taken away leaves it as it
+      // was.
+      tester.widget<IconField>(iconField).onChanged('mdi:lightbulb-on');
+      await tester.pumpAndSettle();
+      expect(config()['color_rules'], [
+        {
+          'conditions': [
+            {'condition': 'state', 'state': 'on'},
+          ],
+          'icon': 'mdi:lightbulb-on',
+        },
+      ]);
+      tester.widget<IconField>(iconField).onChanged(null);
+      await tester.pumpAndSettle();
+      expect((config()['color_rules'] as List).single, {
+        'conditions': [
+          {'condition': 'state', 'state': 'on'},
+        ],
+      });
       expect(
         find.descendant(of: panel, matching: find.text('Icon color')),
         findsOneWidget,

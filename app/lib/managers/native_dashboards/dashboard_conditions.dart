@@ -204,44 +204,52 @@ Set<String> conditionEntities(Object? conditions, {String? subject}) => {
       ],
 };
 
-/// The colors a card's color rules give it: its icon's and its
-/// background's, as `color` and `background_color` name them. Null for a
-/// color no rule gives.
-typedef RuledColors = ({String? color, String? background});
+/// What a card's color rules give it: its icon's color, its background's
+/// and its icon, as `color`, `background_color` and `icon` name them. Null
+/// for one no rule gives.
+typedef RuledColors = ({String? color, String? background, String? icon});
+
+/// What a card with no color rules is given, and one whose rules are not
+/// met.
+const RuledColors unruled = (color: null, background: null, icon: null);
 
 /// A card's `color_rules`: each a `conditions` list, as `visibility`
-/// takes, with the `color` and the `background_color` the card wears while
-/// they are met.
+/// takes, with the `color`, the `background_color` and the `icon` the card
+/// wears while they are met.
 List<Map<String, Object?>> colorRulesOf(Object? rules) => [
   if (rules is List)
     for (final r in rules)
       if (r is Map) r.cast<String, Object?>(),
 ];
 
-/// The colors [rules] give a card or a row about [entity]: each from the
-/// first rule that names it and whose conditions are met. A rule with no
-/// conditions is always met, so it gives the colors when no rule before
-/// it does.
+/// The colors and the icon [rules] give a card or a row about [entity]:
+/// each from the first rule that names it and whose conditions are met. A
+/// rule with no conditions is always met, so it gives them when no rule
+/// before it does.
 RuledColors ruledColors(
   List<Map<String, Object?>> rules,
   String? entity,
   VisibilityInputs inputs,
 ) {
-  String? color, background;
-  if (rules.isEmpty) return (color: null, background: null);
+  String? color, background, icon;
+  if (rules.isEmpty) return unruled;
   final about = inputs.about(entity);
   for (final rule in rules) {
     final c = _colorName(rule['color']);
     final b = _colorName(rule['background_color']);
-    if ((color != null || c == null) && (background != null || b == null)) {
+    final g = _iconName(rule['icon']);
+    if ((color != null || c == null) &&
+        (background != null || b == null) &&
+        (icon != null || g == null)) {
       continue;
     }
     if (!visibilityMet(rule['conditions'], about)) continue;
     color ??= c;
     background ??= b;
-    if (color != null && background != null) break;
+    icon ??= g;
+    if (color != null && background != null && icon != null) break;
   }
-  return (color: color, background: background);
+  return (color: color, background: background, icon: icon);
 }
 
 /// [conditions] with each `state` condition that has no state yet under
@@ -272,6 +280,11 @@ List<Object?> withStartStates(
 ];
 
 String? _colorName(Object? v) => v is String && v.isNotEmpty ? v : null;
+
+String? _iconName(Object? v) => switch (v) {
+  final String name when name.trim().isNotEmpty => name.trim(),
+  _ => null,
+};
 
 /// The entity the condition [c] reads: its own, else [subject]. With no
 /// subject an empty name is still its own, as before there were subjects.

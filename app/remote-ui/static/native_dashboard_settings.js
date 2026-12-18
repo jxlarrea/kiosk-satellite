@@ -922,12 +922,15 @@ function thresholds(row, send) {
 // A card's colors by state, as the kiosk's panel lists them: each a box
 // with the colors it gives, of the row's options, over the conditions it
 // shows under, then Add color. The kiosk starts a new one under the state
-// the card's entity has now.
+// the card's entity has now. Where the options have icon a box has an icon
+// to give too, and the row is the card's colors and icons by state.
 function colorRules(row, data, send) {
   const rules = row.value || [];
+  const icons = (row.options || []).some(([key]) => key === 'icon');
   const extras = { ...data, rule: true, subject: row.shown || null, ownEntity: row.placeholder || null };
   const wrap = el('div', 'nds-conditions');
-  wrap.appendChild(el('div', 'nds-note', t('nativeDashboardsColorRulesHint')));
+  wrap.appendChild(el('div', 'nds-note',
+    t(icons ? 'nativeDashboardsColorIconRulesHint' : 'nativeDashboardsColorRulesHint')));
   rules.forEach((rule, i) => {
     const set = (next) => send(rules.map((x, j) => (j === i ? next : x)));
     const box = el('div', 'nds-condition nds-color-rule');
@@ -937,6 +940,17 @@ function colorRules(row, data, send) {
     box.appendChild(head);
     (row.options || []).forEach(([key, title]) => {
       const value = rule[key] || null;
+      if (key === 'icon') {
+        box.appendChild(rowShell(title, {
+          child: iconField({
+            value: value || '',
+            title,
+            placeholder: t('fleetDefault'),
+            onPick: (picked) => set(withKey(rule, key, picked || null)),
+          }).el,
+        }));
+        return;
+      }
       box.appendChild(rowShell(title, {
         trailing: colorField({ value, title, rgb: row.rgbs?.[value] }, (c) => set(withKey(rule, key, c))),
       }));
@@ -946,7 +960,8 @@ function colorRules(row, data, send) {
   });
   const add = el('button', 'btn-text nds-add-btn');
   add.type = 'button';
-  add.append(icon(PLUS), el('span', null, t('nativeDashboardsAddColor')));
+  add.append(icon(PLUS), el('span', null,
+    t(icons ? 'nativeDashboardsAddColorOrIcon' : 'nativeDashboardsAddColor')));
   add.addEventListener('click', () => send([...rules, { conditions: [{ condition: 'state' }] }]));
   const adder = el('div', 'nds-add');
   adder.appendChild(add);

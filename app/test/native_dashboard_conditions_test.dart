@@ -267,18 +267,25 @@ void main() {
       expect(ruledColors(window, 'binary_sensor.window', i), (
         color: null,
         background: 'green',
+        icon: null,
       ));
       expect(ruledColors(window, 'binary_sensor.door', i), (
         color: null,
         background: 'amber',
+        icon: null,
       ));
       // An entity Home Assistant has not given meets none of them.
       expect(ruledColors(window, 'binary_sensor.gone', i), (
         color: null,
         background: null,
+        icon: null,
       ));
       // Nor does a card with no entity of its own.
-      expect(ruledColors(window, null, i), (color: null, background: null));
+      expect(ruledColors(window, null, i), (
+        color: null,
+        background: null,
+        icon: null,
+      ));
       // Visibility conditions name theirs, and one that does not is met as
       // before.
       expect(
@@ -324,20 +331,93 @@ void main() {
       expect(ruledColors(rules, 'sensor.room', i), (
         color: 'amber',
         background: 'purple',
+        icon: null,
       ));
       // A state that is no number meets neither, and the alarm gives both.
       expect(ruledColors(rules, 'binary_sensor.window', i), (
         color: 'purple',
         background: 'purple',
+        icon: null,
       ));
       expect(ruledColors(rules.sublist(3), 'sensor.room', i), (
         color: 'blue',
         background: 'blue',
+        icon: null,
       ));
       expect(ruledColors(const [], 'sensor.room', i), (
         color: null,
         background: null,
+        icon: null,
       ));
+    });
+
+    test('the icon comes from the first rule that is met and gives one', () {
+      final rules = colorRulesOf([
+        {
+          'conditions': [
+            {'condition': 'state', 'state': 'on'},
+          ],
+          'color': 'amber',
+        },
+        {
+          'conditions': [
+            {'condition': 'state', 'state': 'on'},
+          ],
+          'icon': 'mdi:window-open',
+          'color': 'red',
+        },
+        {
+          'conditions': [
+            {'condition': 'state', 'state': 'off'},
+          ],
+          'icon': ' mdi:window-closed ',
+        },
+        // An icon of no text gives none.
+        {'icon': ' ', 'background_color': 'blue'},
+        {'icon': 'mdi:help'},
+      ]);
+      // Open: the color of the first rule, the icon of the second, which
+      // is the first to give one.
+      expect(ruledColors(rules, 'binary_sensor.door', i), (
+        color: 'amber',
+        background: 'blue',
+        icon: 'mdi:window-open',
+      ));
+      expect(ruledColors(rules, 'binary_sensor.window', i), (
+        color: null,
+        background: 'blue',
+        icon: 'mdi:window-closed',
+      ));
+      // What is left when no rule before it gave an icon.
+      expect(ruledColors(rules, 'binary_sensor.gone', i).icon, 'mdi:help');
+      expect(ruledColors(rules.sublist(0, 1), 'binary_sensor.door', i), (
+        color: 'amber',
+        background: null,
+        icon: null,
+      ));
+
+      // A card wears the icon in place of its own, and one of rows keeps
+      // its own: the rules are for its rows.
+      final tile = DashboardCard.fromJson({
+        'type': 'tile',
+        'entity': 'binary_sensor.door',
+        'icon': 'mdi:door',
+        'color_rules': rules,
+      }, 'c');
+      final worn = tile.withRuled(ruledColors(rules, tile.entity, i));
+      expect(worn.icon, 'mdi:window-open');
+      expect(worn.config['color'], 'amber');
+      expect(tile.withRuled(unruled).icon, 'mdi:door');
+      final glance = DashboardCard.fromJson({
+        'type': 'glance',
+        'icon': 'mdi:door',
+        'entities': ['binary_sensor.door'],
+        'color_rules': rules,
+      }, 'g');
+      expect(
+        glance.withRuled(ruledColors(rules, 'binary_sensor.door', i)).icon,
+        'mdi:door',
+      );
     });
 
     test('the entities they read are subscribed and watched', () {
@@ -404,7 +484,11 @@ void main() {
       // No rule gave an icon color: the card's own, shown as before.
       expect(closed.config['color'], 'blue');
       expect(closed.holdsColor, isFalse);
-      final gone = card.withRuled((color: 'red', background: '#7f1d1d'));
+      final gone = card.withRuled((
+        color: 'red',
+        background: '#7f1d1d',
+        icon: null,
+      ));
       expect(gone.config['color'], 'red');
       expect(gone.holdsColor, isTrue);
       // A card of rows keeps its own colors: its rules are for its rows.
@@ -415,7 +499,11 @@ void main() {
         'color_rules': window,
       }, 'b');
       expect(badges.rulesColorRows, isTrue);
-      final worn = badges.withRuled((color: 'red', background: 'red'));
+      final worn = badges.withRuled((
+        color: 'red',
+        background: 'red',
+        icon: null,
+      ));
       expect(worn.config['background_color'], 'white');
       expect(worn.config.containsKey('color'), isFalse);
       expect(worn.holdsColor, isFalse);

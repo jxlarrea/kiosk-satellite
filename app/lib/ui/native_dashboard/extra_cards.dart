@@ -218,89 +218,99 @@ class _GlanceItem extends StatelessWidget {
     final size = glanceIconSize(scope.metrics);
     return ValueListenableBuilder<EntityState?>(
       valueListenable: scope.manager.entities.watch(id),
-      builder: (context, s, _) => Material(
-        type: MaterialType.transparency,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(12),
-          onTap: runCardAction(
-            scope,
-            row['tap_action'] is Map
-                ? (row['tap_action'] as Map).cast<String, Object?>()
-                : const {'action': 'more-info'},
-            id,
-          ),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 4),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                for (final (i, part) in [
-                  if (names)
-                    Text(
-                      textOf(row['name']) ?? scope.nameOf(s) ?? id,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      textAlign: TextAlign.center,
-                      style: scope.secondaryText.copyWith(
-                        color: t.text,
-                        height: 1.3,
+      builder: (context, s, _) {
+        // What the card's color rules give this entity.
+        final ruled = scope.rowColors(context, card, id);
+        return Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(12),
+            onTap: runCardAction(
+              scope,
+              row['tap_action'] is Map
+                  ? (row['tap_action'] as Map).cast<String, Object?>()
+                  : const {'action': 'more-info'},
+              id,
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  for (final (i, part) in [
+                    if (names)
+                      Text(
+                        textOf(row['name']) ?? scope.nameOf(s) ?? id,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        textAlign: TextAlign.center,
+                        style: scope.secondaryText.copyWith(
+                          color: t.text,
+                          height: 1.3,
+                        ),
                       ),
-                    ),
-                  if (icons)
-                    // A person's photo in place of the icon, as Home
-                    // Assistant's glance, unless the entity has an icon
-                    // of its own.
-                    if (row['icon'] == null && entityPictureOf(s) != null)
-                      EntityPicture(
-                        scope: scope,
-                        picture: entityPictureOf(s)!,
-                        size: size,
-                        fallback: MdiIcon(
-                          name: s?.icon ?? domainIcon(s),
+                    if (icons)
+                      // A person's photo in place of the icon, as Home
+                      // Assistant's glance, unless the entity has an icon
+                      // of its own or a color rule gives it one.
+                      if (row['icon'] == null &&
+                          ruled.icon == null &&
+                          entityPictureOf(s) != null)
+                        EntityPicture(
+                          scope: scope,
+                          picture: entityPictureOf(s)!,
+                          size: size,
+                          fallback: MdiIcon(
+                            name: s?.icon ?? domainIcon(s),
+                            size: size,
+                            color: rowIconColor(
+                              scope.theme,
+                              card.config,
+                              row,
+                              s,
+                              ruled: ruled.color,
+                            ),
+                            fallback: Icons.circle_outlined,
+                          ),
+                        )
+                      else
+                        MdiIcon(
+                          name:
+                              ruled.icon ??
+                              textOf(row['icon']) ??
+                              s?.icon ??
+                              domainIcon(s),
                           size: size,
                           color: rowIconColor(
                             scope.theme,
                             card.config,
                             row,
                             s,
-                            ruled: scope.rowColors(context, card, id).color,
+                            ruled: ruled.color,
                           ),
                           fallback: Icons.circle_outlined,
                         ),
-                      )
-                    else
-                      MdiIcon(
-                        name: textOf(row['icon']) ?? s?.icon ?? domainIcon(s),
-                        size: size,
-                        color: rowIconColor(
-                          scope.theme,
-                          card.config,
-                          row,
-                          s,
-                          ruled: scope.rowColors(context, card, id).color,
-                        ),
-                        fallback: Icons.circle_outlined,
+                    if (states)
+                      Text(
+                        stateText(scope, s),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        textAlign: TextAlign.center,
+                        style: scope.secondaryText.copyWith(height: 1.3),
                       ),
-                  if (states)
-                    Text(
-                      stateText(scope, s),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      textAlign: TextAlign.center,
-                      style: scope.secondaryText.copyWith(height: 1.3),
-                    ),
-                ].indexed) ...[
-                  if (i > 0)
-                    SizedBox(
-                      height: i == 1 && names ? _glanceNameGap : _glanceGap,
-                    ),
-                  part,
+                  ].indexed) ...[
+                    if (i > 0)
+                      SizedBox(
+                        height: i == 1 && names ? _glanceNameGap : _glanceGap,
+                      ),
+                    part,
+                  ],
                 ],
-              ],
+              ),
             ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 }
@@ -758,11 +768,12 @@ class _Badge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // The badge's own color rules give it its colors, then the card's, by
-    // the badge's entity. Each color is the first one a rule gives.
+    // The badge's own color rules give it its colors and its icon, then
+    // the card's, by the badge's entity. Each is the first one a rule
+    // gives.
     final own = colorRulesOf(row['color_rules']);
     if (card.colorRules.isEmpty && own.isEmpty) {
-      return _draw(context, const (color: null, background: null));
+      return _draw(context, unruled);
     }
     final id = row['entity'] as String;
     final manager = scope.manager;
@@ -786,6 +797,7 @@ class _Badge extends StatelessWidget {
         return _draw(context, (
           color: mine.color ?? cards.color,
           background: mine.background ?? cards.background,
+          icon: mine.icon ?? cards.icon,
         ));
       },
     );
@@ -834,7 +846,7 @@ class _Badge extends StatelessWidget {
         final glyphSize = badgeIconSize(m);
         final pictureSize = badgePictureSize(m);
         final glyph = MdiIcon(
-          name: textOf(row['icon']) ?? s?.icon ?? domainIcon(s),
+          name: ruled.icon ?? textOf(row['icon']) ?? s?.icon ?? domainIcon(s),
           size: glyphSize,
           color: rowIconColor(
             scope.theme,
@@ -845,7 +857,8 @@ class _Badge extends StatelessWidget {
           ),
           fallback: Icons.circle_outlined,
         );
-        final picture = pictures && row['icon'] == null
+        // A color rule's icon shows in place of the photo too.
+        final picture = pictures && row['icon'] == null && ruled.icon == null
             ? entityPictureOf(s)
             : null;
         if (!chips) {

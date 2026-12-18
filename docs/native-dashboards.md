@@ -137,7 +137,7 @@ A Thermostat card shows the target temperature on a ring, with a step down and a
 
 A fan's Tile card can show **Fan speed** under its name. A fan with four speeds or fewer gets a button for off and one for each speed, with the speed it runs at filled in. A fan with more speeds gets a bar to drag, which stops at the nearest speed. Each speed is sent as the percentage Home Assistant reports for it, rounded down, such as 16% for the first of six speeds. A fan's more info has the same bar and a power button. A fan with no speed control keeps its on and off toggle.
 
-A lock shows its state's color whether it is locked or not: green while locked, red while unlocked or jammed and orange while it locks or unlocks. A battery sensor is green from 70%, orange from 30% and red under that, and its icon follows the charge. Both apply in every theme and on Tile, Pill, Entities, Glance and Badges cards. [Colors by state](#colors-by-state) replaces these colors with others.
+A lock shows its state's color whether it is locked or not: green while locked, red while unlocked or jammed and orange while it locks or unlocks. A battery sensor is green from 70%, orange from 30% and red under that, and its icon follows the charge. Both apply in every theme and on Tile, Pill, Entities, Glance and Badges cards. [Colors and icons by state](#colors-and-icons-by-state) replaces these colors with others.
 
 The Mini media player card shows and controls the player the kiosk follows, the same one as the floating player and Now Playing. That is the kiosk's own player or an [external player](sendspin.md#following-another-player), such as a Music Assistant player, a Home Assistant media player or a Sonos speaker. It follows one player at a time. A stopped Sonos speaker that still holds a track or a station shows it on the card with the play button and the volume, also right after the app starts, and the floating player and Now Playing do not come up until the music plays.
 
@@ -185,18 +185,19 @@ A dashboard written by hand can give a color by name, such as `red`, `amber` or 
 
 Use them as the `color` and `background_color` of a card, of an entity in an Entities, Glance or Badges card and of an entry of `color_rules`. To keep an icon dark on a light skin and light on a dark one, use `text`. `black` stays black on both.
 
-### Colors by state
+### Colors and icons by state
 
-**Colors by state** in a card's settings changes the card's colors with the state of its entity. A window's card can be green while the window is closed, amber while it is open and red while Home Assistant cannot reach it.
+**Colors and icons by state** in a card's settings changes the card's icon and colors with the state of its entity. A window's card can be green while the window is closed, amber while it is open and red while Home Assistant cannot reach it. A washer's card can show one icon while it runs and another once it is done. On a card that has no entity icon to change the group is **Colors by state**.
 
-Tap **Add color**, pick an **Icon color**, a **Background color** or both and set the conditions it shows under. A new color starts with an **Entity state** condition on the state the entity is in now. The conditions are the ones [Visibility](#visibility) has, so a color can also follow a number, the time or who is at the kiosk.
+Tap **Add color or icon**, pick an **Icon**, an **Icon color**, a **Background color** or any of them together and set the conditions they show under. A new entry starts with an **Entity state** condition on the state the entity is in now. The conditions are the ones [Visibility](#visibility) has, so a color or an icon can also follow a number, the time or who is at the kiosk.
 
 - A condition with no entity picked reads the card's own entity. Pick an entity to read another one, such as an alarm that turns a card red.
-- The colors are checked in order. The icon takes the first color that has an **Icon color** and whose conditions are met, and the background takes the first that has a **Background color**. While none is met, the card keeps its own colors.
+- The entries are checked in order. The icon is the first **Icon** whose conditions are met, the icon's color is the first **Icon color** and the background is the first **Background color**. While none is met, the card keeps its own icon and colors.
 - An icon color from this list shows whatever the state, also while the entity is off.
-- Tile, Button, Cover and Pill cards take both colors. Other cards that have a **Background color** take only that one.
-- On an Entities, Glance or Badges card, the colors apply to each entity of the list by its own state, so one list covers every window on a Badges card. Entities and Glance cards color the icon. A badge takes a background color too.
-- A badge also has **Colors by state** of its own in its settings, for one badge that follows other colors than the rest. They are checked before the card's, and a condition with no entity picked reads the badge's entity.
+- An icon from this list shows in place of the card's own icon. Where the card shows entity pictures, it shows in place of a person's photo too.
+- Tile, Button, Cover, Vacuum and Pill cards take an icon and both colors. Light, Statistic and Mini graph cards take an icon and a background color. So does a Thermostat card with **Compact style** on, since its dial has no icon. Other cards that have a **Background color** take only that one.
+- On an Entities, Glance or Badges card, the list applies to each entity by its own state, so one list covers every window on a Badges card. Entities and Glance cards change the icon and its color. A badge takes a background color too.
+- A badge also has **Colors and icons by state** of its own in its settings, for one badge that follows other colors or icons than the rest. They are checked before the card's. A condition with no entity picked reads the badge's entity.
 
 A dashboard written by hand keeps the list as `color_rules` on the card:
 
@@ -205,8 +206,8 @@ A dashboard written by hand keeps the list as `color_rules` on the card:
   "type": "tile",
   "entity": "binary_sensor.kitchen_window",
   "color_rules": [
-    { "conditions": [{ "condition": "state", "state": "off" }], "background_color": "green" },
-    { "conditions": [{ "condition": "state", "state": "on" }], "background_color": "amber" },
+    { "conditions": [{ "condition": "state", "state": "off" }], "icon": "mdi:window-closed-variant", "background_color": "green" },
+    { "conditions": [{ "condition": "state", "state": "on" }], "icon": "mdi:window-open-variant", "background_color": "amber" },
     { "conditions": [{ "condition": "state", "state": "unavailable" }], "color": "red", "background_color": "#7f1d1d" }
   ]
 }
@@ -222,7 +223,7 @@ Tap a badge in the card's **Entities** list to open its own settings, with **Bac
 
 - **General** sets its entity, name, icon, icon color and background color, and whether it shows its name, icon, entity picture and state. These start as the card's and follow it until the badge sets its own. A **Background color** makes one badge stand out from the rest, such as a red one for a warning, while the others keep the card's. Its name, state and icon stay readable on the color in every skin.
 - **Actions** sets what a tap and a hold on the badge run, such as a script or a view. **Default** runs the card's action.
-- **Colors by state** changes the badge's icon color and background color with its state, as described under [Colors by state](#colors-by-state).
+- **Colors and icons by state** changes the badge's icon, icon color and background color with its state, as described under [Colors and icons by state](#colors-and-icons-by-state).
 - **Visibility** shows the badge only while its conditions are met, such as a garage door badge only while the door is open or a weather alert badge only while an alert is active. The badges around it close the gap. When none of the card's badges show, the card takes no room.
 
 The editor shows every badge, its conditions met or not.

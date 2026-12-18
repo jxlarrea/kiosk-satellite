@@ -3648,6 +3648,9 @@ class UiStrings {
   String get nativeDashboardsAddColor => _msg('nativeDashboardsAddColor');
   String get nativeDashboardsColorRules => _msg('nativeDashboardsColorRules');
   String get nativeDashboardsColorRulesHint => _msg('nativeDashboardsColorRulesHint');
+  String get nativeDashboardsColorIconRules => _msg('nativeDashboardsColorIconRules');
+  String get nativeDashboardsColorIconRulesHint => _msg('nativeDashboardsColorIconRulesHint');
+  String get nativeDashboardsAddColorOrIcon => _msg('nativeDashboardsAddColorOrIcon');
   String get nativeDashboardsCardEntity => _msg('nativeDashboardsCardEntity');
   String get nativeDashboardsEachEntity => _msg('nativeDashboardsEachEntity');
   String get nativeDashboardsPointsPerHour => _msg('nativeDashboardsPointsPerHour');

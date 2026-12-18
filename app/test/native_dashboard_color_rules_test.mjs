@@ -5,7 +5,8 @@ import vm from 'node:vm';
 
 // Colors by state in the remote dashboard editor's card settings: a list
 // of colors, each with the conditions it shows under, as the kiosk's own
-// panel draws it (issue #1813).
+// panel draws it (issue #1813). On a card that draws its entity's icon a
+// rule gives an icon too.
 const source = readFileSync(new URL('../remote-ui/static/native_dashboard_settings.js', import.meta.url), 'utf8')
   .replace(/^import .*$/gm, '')
   .replace(/^export /gm, '');
@@ -38,6 +39,7 @@ function all(node, out = []) {
 function load({ color = '0,200,83', picked = null } = {}) {
   const asked = [];
   const fields = [];
+  const icons = [];
   const document = {
     createElement: (tag) => new Element(tag),
     createElementNS: (_, tag) => new Element(tag),
@@ -54,15 +56,17 @@ function load({ color = '0,200,83', picked = null } = {}) {
     pickEntity: async () => picked,
     pinnedItem: (p) => (p ? { id: '', ...p } : null),
     pickColor: async () => color,
+    iconField: (o) => { icons.push(o); const el = new Element('button'); el.icon = o; return { el }; },
     groundControlTag: () => new Element('span'),
   });
   vm.runInContext(`${source}\nglobalThis.api = { colorRules, conditionsEditor };`, context);
-  return { ...context.api, asked, fields };
+  return { ...context.api, asked, fields, icons };
 }
 
 const settle = () => new Promise((resolve) => setImmediate(resolve));
 const plain = (v) => JSON.parse(JSON.stringify(v));
-const tileRow = (value) => ({
+// A card whose rules give colors alone.
+const colorsRow = (value) => ({
   id: 'color_rules',
   kind: 'color_rules',
   title: 'Colors by state',
@@ -71,12 +75,18 @@ const tileRow = (value) => ({
   shown: 'binary_sensor.window',
   placeholder: "The card's entity",
 });
+// A tile: its rules give an icon too.
+const tileRow = (value) => ({
+  ...colorsRow(value),
+  title: 'Colors and icons by state',
+  options: [['icon', 'Icon'], ['color', 'Icon color'], ['background_color', 'Background color']],
+});
 const closed = { conditions: [{ condition: 'state', state: 'off' }], background_color: '#00c853' };
 const open = { conditions: [{ condition: 'state', state: 'on' }], color: 'amber' };
 
 test('each rule is a box with its colors over its conditions', async () => {
   const { colorRules, asked, fields } = load();
-  const wrap = colorRules({ ...tileRow([closed, open]), rgbs: { amber: '255,193,7' } }, {}, () => {});
+  const wrap = colorRules({ ...colorsRow([closed, open]), rgbs: { amber: '255,193,7' } }, {}, () => {});
   await settle();
   const nodes = all(wrap);
   // Its own hint, not the one that says when a part shows.
@@ -102,7 +112,7 @@ test('each rule is a box with its colors over its conditions', async () => {
 test('a color, a condition and a rule each send the whole list', async () => {
   const { colorRules } = load({ color: '213,0,0' });
   const sent = [];
-  const wrap = colorRules(tileRow([closed, open]), {}, (v) => sent.push(plain(v)));
+  const wrap = colorRules(colorsRow([closed, open]), {}, (v) => sent.push(plain(v)));
   await settle();
   const boxes = all(wrap).filter((n) => n.className.includes('nds-color-rule'));
   // The second rule's background color, picked.
@@ -131,10 +141,43 @@ test('a color, a condition and a rule each send the whole list', async () => {
   assert.equal(sent.length, 0);
 });
 
+test('a rule gives an icon where the card draws one', async () => {
+  const { colorRules, icons } = load();
+  const sent = [];
+  const running = { ...open, icon: 'mdi:window-open' };
+  const wrap = colorRules(tileRow([closed, running]), {}, (v) => sent.push(plain(v)));
+  await settle();
+  const nodes = all(wrap);
+  // The hint and the button name the icon too.
+  const notes = nodes.filter((n) => n.className === 'nds-note').map((n) => n.textContent);
+  assert.deepEqual(notes, ['nativeDashboardsColorIconRulesHint']);
+  const add = nodes.filter((n) => n.className.includes('nds-add-btn'));
+  assert.deepEqual(
+    all(add[add.length - 1]).map((n) => n.textContent).filter(Boolean), ['nativeDashboardsAddColorOrIcon']);
+  // The icon over the colors in each box, with the icon the rule has.
+  const boxes = nodes.filter((n) => n.className.includes('nds-color-rule'));
+  const titles = all(boxes[0]).filter((n) => n.className === 'nds-row-title').map((n) => n.textContent);
+  assert.deepEqual(titles.slice(0, 3), ['Icon', 'Icon color', 'Background color']);
+  assert.deepEqual(icons.map((i) => [i.value, i.title, i.placeholder]), [
+    ['', 'Icon', 'fleetDefault'],
+    ['mdi:window-open', 'Icon', 'fleetDefault'],
+  ]);
+  // An icon picked goes on its rule, and one taken away leaves the rest.
+  icons[0].onPick('mdi:window-closed');
+  assert.deepEqual(sent.pop(), [{ ...closed, icon: 'mdi:window-closed' }, running]);
+  icons[1].onPick('');
+  assert.deepEqual(sent.pop(), [closed, open]);
+  // A card with no icon to give keeps its colors alone.
+  const plainCard = load();
+  plainCard.colorRules(colorsRow([closed]), {}, () => {});
+  await settle();
+  assert.equal(plainCard.icons.length, 0);
+});
+
 test('a condition names another entity and goes back to the card\'s own', async () => {
   const there = load({ picked: { id: 'binary_sensor.door' } });
   const sent = [];
-  there.colorRules(tileRow([closed]), {}, (v) => sent.push(plain(v)));
+  there.colorRules(colorsRow([closed]), {}, (v) => sent.push(plain(v)));
   await settle();
   assert.equal(there.fields[0].value, '');
   await there.fields[0].onClick();
@@ -144,7 +187,7 @@ test('a condition names another entity and goes back to the card\'s own', async 
   // With an entity named, its states are asked for and it can be cleared.
   const back = load({ picked: { id: null } });
   const named = { ...closed, conditions: [{ condition: 'state', entity: 'binary_sensor.door', state: 'off' }] };
-  back.colorRules(tileRow([named]), {}, (v) => sent.push(plain(v)));
+  back.colorRules(colorsRow([named]), {}, (v) => sent.push(plain(v)));
   await settle();
   assert.deepEqual(plain(back.asked), [['dashboardEntityStates', { entity: 'binary_sensor.door' }]]);
   await back.fields[0].onClick();

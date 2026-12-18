@@ -45,6 +45,7 @@ const _common = <String, Object?>{
     {
       'color': 'green',
       'background_color': 'blue',
+      'icon': 'mdi:window-open',
       'conditions': [_state],
     },
   ],
@@ -159,6 +160,7 @@ final _samples = <String, Map<String, Object?>>{
           {
             'color': 'green',
             'background_color': 'blue',
+            'icon': 'mdi:door-open',
             'conditions': [_state],
           },
         ],

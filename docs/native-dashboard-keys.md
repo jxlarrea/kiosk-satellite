@@ -111,6 +111,7 @@ A card with no `type` is a Tile. `tab_name` and `tab_icon` name a card on a tab 
 | `color_rules[].conditions` | list of [conditions](#visibility-conditions) |
 | `color_rules[].color` | color |
 | `color_rules[].background_color` | color |
+| `color_rules[].icon` | icon |
 | `grid_options` | object |
 | `grid_options.columns` | whole number, 1 to 12 |
 | `grid_options.rows` | whole number, 1 to 12 or `auto` |
@@ -265,6 +266,7 @@ The keys of each card type, besides those of every card.
 | `entities[].color_rules[].conditions` | list of [conditions](#visibility-conditions) |
 | `entities[].color_rules[].color` | color |
 | `entities[].color_rules[].background_color` | color |
+| `entities[].color_rules[].icon` | icon |
 | `entities[].tap_action` | an [action](#actions) |
 | `entities[].hold_action` | an [action](#actions) |
 | `alignment` | `start`, `center`, `end` |

@@ -105,6 +105,7 @@ List<Object?> _probes(SettingRow row) {
         {
           'color': 'red',
           'background_color': 'blue',
+          'icon': 'mdi:window-open',
           'conditions': [state],
         },
       ],
@@ -595,6 +596,7 @@ type: tile
 entity: light.a
 color_rules:
   - color: red
+    icon: mdi:lightbulb-on
     conditions:
       - condition: state
         state: "on"

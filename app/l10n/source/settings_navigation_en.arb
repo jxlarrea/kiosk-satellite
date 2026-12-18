@@ -1600,6 +1600,39 @@
       "remoteAdmin": []
     }
   },
+  "nativeDashboardsColorIconRules": "Colors and icons by state",
+  "@nativeDashboardsColorIconRules": {
+    "context": "Native Dashboards:Editor",
+    "description": "Group in the settings of a native dashboard card that draws an entity's icon: a list of rules, each with an icon, colors and conditions such as an entity's state. The card wears the icon and the colors while their conditions are met, for example a washer's card with a running icon in blue while it runs and a check mark in green once it is done.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsColorIconRulesHint": "The first color and the first icon whose conditions are met show.",
+  "@nativeDashboardsColorIconRulesHint": {
+    "context": "Native Dashboards:Editor",
+    "description": "Hint at the top of Colors and icons by state in a native dashboard card's settings. The rules are checked in order. The card wears the color of the first rule that has a color and whose conditions are met, and the icon of the first rule that has an icon and whose conditions are met.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsAddColorOrIcon": "Add color or icon",
+  "@nativeDashboardsAddColorOrIcon": {
+    "context": "Native Dashboards:Editor",
+    "description": "Button under Colors and icons by state in a native dashboard card's settings that adds another rule: an icon, a color or both, with the conditions they show under.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
   "nativeDashboardsCardEntity": "The card's entity",
   "@nativeDashboardsCardEntity": {
     "context": "Native Dashboards:Editor",

@@ -52,10 +52,11 @@ class SettingGroup {
 /// `color` (Default or a color), `chips` (several on or off), `entities`
 /// (a list of entities, with line colors when [colors]), `list` (rows of a
 /// plugin card's own fields, described by [list]), `visibility`
-/// (conditions), `color_rules` (colors, each with the conditions it shows
-/// under: [options] are the colors a rule can give, [shown] the entity a
-/// condition that names none is about and [placeholder] what its Entity
-/// field says then), `columns` (column widths in percent) or `note` (a
+/// (conditions), `color_rules` (colors and an icon, each with the
+/// conditions it shows under: [options] are the colors a rule can give,
+/// with `icon` where it can give an icon, [shown] the entity a condition
+/// that names none is about and [placeholder] what its Entity field says
+/// then), `columns` (column widths in percent) or `note` (a
 /// line of text). [apply] takes the new value and gives the part with it.
 class SettingRow {
   const SettingRow({
@@ -3169,10 +3170,11 @@ List<SettingGroup> cardSettings(
     return what == null ? kind : '$kind · $what';
   }
 
-  // The colors the card wears while conditions are met, in place of its
-  // own: its icon's where the card has one to color, and its background's.
-  // On a card of rows they color each row by its own entity, and a
-  // condition that names no entity is about the card's, or the row's.
+  // The colors and the icon the card wears while conditions are met, in
+  // place of its own: its icon and its color where the card draws its
+  // entity's icon, and its background's. On a card of rows they color each
+  // row by its own entity, and a condition that names no entity is about
+  // the card's, or the row's.
   final rowsRuled = rowRuledCardTypes.contains(type);
   final ruleSubject = rowsRuled
       ? entityNames(card['entities']).firstOrNull?.$1
@@ -3184,6 +3186,7 @@ List<SettingGroup> cardSettings(
     context,
     card['color_rules'],
     options: [
+      if (cardDrawsRuledIcon(card)) ('icon', l.intercomCallButtonIcon),
       if (const {'tile', 'button', 'cover', 'vacuum', 'pill'}.contains(type) ||
           rowsRuled)
         ('color', l.nativeDashboardsIconColor),
@@ -3319,7 +3322,7 @@ List<SettingGroup> cardSettings(
       ]),
     // Any card with a background or an icon to color.
     if (!const {'heading', 'separator', 'popup'}.contains(type))
-      SettingGroup('colors', l.nativeDashboardsColorRules, [colorRules]),
+      SettingGroup('colors', colorRules.title, [colorRules]),
     // A popup is never drawn in its section, so it has no place to size
     // or hide.
     if (!popup)
@@ -4591,11 +4594,40 @@ List<SettingRow> actionRows(
   ];
 }
 
+/// The cards whose color rules can give an icon: the ones that draw their
+/// entity's icon, and the ones that draw one for each entity of a list.
+const ruledIconCardTypes = {
+  'tile',
+  'button',
+  'cover',
+  'vacuum',
+  'pill',
+  'light',
+  'statistic',
+  'thermostat',
+  'mini-graph',
+  ...rowRuledCardTypes,
+};
+
+/// Whether [card] draws an icon its color rules can give. A Thermostat
+/// card draws one in its compact layout alone: its dial has none.
+bool cardDrawsRuledIcon(Map<String, Object?> card) =>
+    switch (card['type'] ?? 'tile') {
+      'thermostat' => card['layout'] == 'compact',
+      final type => ruledIconCardTypes.contains(type),
+    };
+
+/// Whether the rules of a `color_rules` row can give an icon too, by its
+/// [options]. The row is then Colors and icons by state.
+bool rulesGiveIcon(List<(String, String)> options) =>
+    options.any((o) => o.$1 == 'icon');
+
 /// The Colors by state row of a card or a badge: [rules], its
-/// `color_rules`, each a color or two with the conditions it shows under.
-/// [options] are the colors a rule can give, [subject] the entity a
-/// condition that names none is about and [placeholder] what its Entity
-/// field says then. [set] gives the part with the new rules.
+/// `color_rules`, each an icon, a color or two with the conditions it
+/// shows under. [options] are the colors a rule can give, with `icon`
+/// where it can give an icon, [subject] the entity a condition that names
+/// none is about and [placeholder] what its Entity field says then. [set]
+/// gives the part with the new rules.
 SettingRow colorRulesRow(
   BuildContext context,
   Object? rules, {
@@ -4607,7 +4639,9 @@ SettingRow colorRulesRow(
 }) => SettingRow(
   id: 'color_rules',
   kind: 'color_rules',
-  title: l10n(context).nativeDashboardsColorRules,
+  title: rulesGiveIcon(options)
+      ? l10n(context).nativeDashboardsColorIconRules
+      : l10n(context).nativeDashboardsColorRules,
   value: colorRulesOf(rules),
   options: options,
   shown: subject,
@@ -4627,7 +4661,7 @@ SettingRow colorRulesRow(
                       subject,
                       (id) => manager.entities[id],
                     ),
-            for (final key in const ['color', 'background_color'])
+            for (final key in const ['icon', 'color', 'background_color'])
               if (rule[key] case final String c when c.isNotEmpty) key: c,
           },
   ]),
@@ -4834,16 +4868,17 @@ List<SettingGroup> badgeSettings(
           ),
       ]),
     ),
-    // The badge's own colors by state, before its card's: each color is
-    // the first one a rule of either gives.
+    // The badge's own colors and icons by state, before its card's: each
+    // is the first one a rule of either gives.
     SettingGroup(
       'colors',
-      l.nativeDashboardsColorRules,
+      l.nativeDashboardsColorIconRules,
       wrap([
         colorRulesRow(
           context,
           badge['color_rules'],
           options: [
+            ('icon', l.intercomCallButtonIcon),
             ('color', l.nativeDashboardsIconColor),
             if (badgesShowBackground(card))
               ('background_color', l.nativeDashboardsCardBackground),

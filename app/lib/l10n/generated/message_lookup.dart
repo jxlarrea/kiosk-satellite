@@ -3696,6 +3696,10 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'nativeDashboardsAddColor': (s) => s.nativeDashboardsAddColor,
   'nativeDashboardsColorRules': (s) => s.nativeDashboardsColorRules,
   'nativeDashboardsColorRulesHint': (s) => s.nativeDashboardsColorRulesHint,
+  'nativeDashboardsColorIconRules': (s) => s.nativeDashboardsColorIconRules,
+  'nativeDashboardsColorIconRulesHint': (s) =>
+      s.nativeDashboardsColorIconRulesHint,
+  'nativeDashboardsAddColorOrIcon': (s) => s.nativeDashboardsAddColorOrIcon,
   'nativeDashboardsCardEntity': (s) => s.nativeDashboardsCardEntity,
   'nativeDashboardsEachEntity': (s) => s.nativeDashboardsEachEntity,
   'nativeDashboardsPointsPerHour': (s) => s.nativeDashboardsPointsPerHour,

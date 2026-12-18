@@ -205,8 +205,9 @@ class CardScope {
   /// video and nothing that runs.
   final bool preview;
 
-  /// The colors [card]'s color rules give the row about [entity] now, on a
-  /// card whose rules color its rows. None on another card.
+  /// The colors and the icon [card]'s color rules give the row about
+  /// [entity] now, on a card whose rules color its rows. None on another
+  /// card.
   RuledColors rowColors(
     BuildContext context,
     DashboardCard card,
@@ -217,7 +218,7 @@ class CardScope {
           entity,
           manager.visibilityInputs(MediaQuery.sizeOf(context).width),
         )
-      : const (color: null, background: null);
+      : unruled;
 
   /// The haptics and the theme's sound for a touch, as Settings > Native
   /// Dashboards asks.
@@ -480,9 +481,10 @@ class _DashboardCardViewState extends State<DashboardCardView> {
   };
 }
 
-/// A card with color rules: drawn wearing the colors they give now, and
-/// again when what they read changes. A card whose rules color its rows is
-/// drawn as it is, and each row asks [CardScope.rowColors].
+/// A card with color rules: drawn wearing the colors and the icon they
+/// give now, and again when what they read changes. A card whose rules
+/// color its rows is drawn as it is, and each row asks
+/// [CardScope.rowColors].
 class _ColorRuled extends StatefulWidget {
   const _ColorRuled({required this.card, required this.scope});
 
@@ -518,7 +520,7 @@ class _ColorRuledState extends State<_ColorRuled> {
       listenable: _changes,
       builder: (context, _) {
         final colors = card.rulesColorRows
-            ? const (color: null, background: null)
+            ? unruled
             : ruledColors(
                 card.colorRules,
                 card.entity,
@@ -1989,6 +1991,8 @@ class _EntitiesCard extends StatelessWidget {
                     'fan',
                   }.contains(s?.domain);
                   final id = row['entity'] as String;
+                  // What the card's color rules give this row.
+                  final ruled = scope.rowColors(context, card, id);
                   return Row(
                     children: [
                       // The icon and name open more info, as a row does in
@@ -2005,8 +2009,10 @@ class _EntitiesCard extends StatelessWidget {
                               children: [
                                 // A person's photo in place of the icon,
                                 // as Home Assistant's row shows it, unless
-                                // the row has an icon of its own.
+                                // the row has an icon of its own or a
+                                // color rule gives it one.
                                 if (row['icon'] == null &&
+                                    ruled.icon == null &&
                                     entityPictureOf(s) != null)
                                   fit(
                                     EntityPicture(
@@ -2021,9 +2027,7 @@ class _EntitiesCard extends StatelessWidget {
                                           card.config,
                                           row,
                                           s,
-                                          ruled: scope
-                                              .rowColors(context, card, id)
-                                              .color,
+                                          ruled: ruled.color,
                                         ),
                                         fallback: Icons.circle_outlined,
                                       ),
@@ -2033,6 +2037,7 @@ class _EntitiesCard extends StatelessWidget {
                                   fit(
                                     MdiIcon(
                                       name:
+                                          ruled.icon ??
                                           textOf(row['icon']) ??
                                           s?.icon ??
                                           domainIcon(s),
@@ -2042,9 +2047,7 @@ class _EntitiesCard extends StatelessWidget {
                                         card.config,
                                         row,
                                         s,
-                                        ruled: scope
-                                            .rowColors(context, card, id)
-                                            .color,
+                                        ruled: ruled.color,
                                       ),
                                       fallback: Icons.circle_outlined,
                                     ),

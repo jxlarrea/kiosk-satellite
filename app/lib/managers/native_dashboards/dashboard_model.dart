@@ -680,12 +680,13 @@ class DashboardCard {
   final Map<String, Object?> config;
   final String id;
 
-  /// The colors the card's color rules give it now, once they were
-  /// checked: [withRuled] made this card. Null on a card as it is stored.
+  /// The colors and the icon the card's color rules give it now, once they
+  /// were checked: [withRuled] made this card. Null on a card as it is
+  /// stored.
   final RuledColors? ruled;
 
-  /// The card's `color_rules`: the colors it wears while their conditions
-  /// are met, in place of its own.
+  /// The card's `color_rules`: the colors and the icon it wears while
+  /// their conditions are met, in place of its own.
   late final List<Map<String, Object?>> colorRules = colorRulesOf(
     config['color_rules'],
   );
@@ -696,8 +697,8 @@ class DashboardCard {
   bool get rulesColorRows => rowRuledCardTypes.contains(type);
 
   /// This card with its color rules checked: wearing [colors] as its
-  /// `color` and `background_color` where they give one. A card whose
-  /// rules color its rows keeps its own.
+  /// `color`, `background_color` and `icon` where they give one. A card
+  /// whose rules color its rows keeps its own.
   DashboardCard withRuled(RuledColors colors) => DashboardCard._(
     rulesColorRows
         ? config
@@ -705,6 +706,7 @@ class DashboardCard {
             ...config,
             'color': ?colors.color,
             'background_color': ?colors.background,
+            'icon': ?colors.icon,
           }),
     id,
     ruled: colors,

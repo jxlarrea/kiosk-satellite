@@ -228,6 +228,7 @@ const _colorRules = Field(
       'conditions': _conditions,
       'color': _color,
       'background_color': _color,
+      'icon': _icon,
     },
   ),
 );
@@ -691,7 +692,10 @@ final Map<String, Map<String, Field>> cardFields = {
       's',
       values: ['horizontal', 'vertical', 'compact', 'large'],
     ),
-    'secondary_info': const Field('s', values: ['state', 'last-changed', 'none']),
+    'secondary_info': const Field(
+      's',
+      values: ['state', 'last-changed', 'none'],
+    ),
     'commands': _vacuumCommands,
     'entities': _rows(),
     'show_fan_speed': _flag,

@@ -4555,7 +4555,8 @@ class _Thresholds extends StatelessWidget {
 /// A card's colors by state: each a box with the colors it gives, of the
 /// row's [SettingRow.options], over the conditions it shows under, then
 /// Add color. The first whose conditions are met gives the card each
-/// color.
+/// color. Where the options have `icon` a box has an icon to give too, and
+/// the row is the card's colors and icons by state.
 class _ColorRules extends StatelessWidget {
   const _ColorRules({
     required this.row,
@@ -4575,6 +4576,7 @@ class _ColorRules extends StatelessWidget {
       for (final r in row.value as List? ?? const [])
         (r as Map).cast<String, Object?>(),
     ];
+    final icons = rulesGiveIcon(row.options);
     void write(int i, Map<String, Object?> rule, {bool merge = false}) =>
         onChanged([
           for (final (j, x) in rules.indexed) j == i ? rule : x,
@@ -4585,7 +4587,9 @@ class _ColorRules extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.only(bottom: 8),
           child: Text(
-            l.nativeDashboardsColorRulesHint,
+            icons
+                ? l.nativeDashboardsColorIconRulesHint
+                : l.nativeDashboardsColorRulesHint,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
               fontSize: 12.5,
               color: scheme.onSurfaceVariant,
@@ -4620,11 +4624,18 @@ class _ColorRules extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       for (final (key, title) in row.options)
-                        IconColorField(
-                          value: rule[key] as String?,
-                          title: title,
-                          onChanged: (c) => write(i, withField(rule, key, c)),
-                        ),
+                        if (key == 'icon')
+                          IconField(
+                            value: textOf(rule[key]),
+                            placeholder: l.fleetDefault,
+                            onChanged: (v) => write(i, withField(rule, key, v)),
+                          )
+                        else
+                          IconColorField(
+                            value: rule[key] as String?,
+                            title: title,
+                            onChanged: (c) => write(i, withField(rule, key, c)),
+                          ),
                       VisibilityRows(
                         conditions: rule['conditions'],
                         manager: manager,
@@ -4657,7 +4668,11 @@ class _ColorRules extends StatelessWidget {
               },
             ]),
             icon: const Icon(Icons.add),
-            label: Text(l.nativeDashboardsAddColor),
+            label: Text(
+              icons
+                  ? l.nativeDashboardsAddColorOrIcon
+                  : l.nativeDashboardsAddColor,
+            ),
           ),
         ),
       ],
