@@ -31,5 +31,7 @@
   "settingAdaptiveUseEntityTitle": "Використовувати сутність Home Assistant",
   "settingAdaptiveUseEntityDescription": "Отримує рівень освітленості кімнати з датчика Home Assistant.",
   "settingAdaptiveLightEntityTitle": "Сутність датчика освітленості",
-  "settingAdaptiveLightEntityDescription": "Датчик Home Assistant, що повідомляє рівень освітленості в люксах."
+  "settingAdaptiveLightEntityDescription": "Датчик Home Assistant, що повідомляє рівень освітленості в люксах.",
+  "settingAdaptiveResponseDelayTitle": "Затримка відгуку",
+  "settingAdaptiveResponseDelayDescription": "Чекати цей час після зниження освітленості перед зменшенням яскравості екрана, щоб випадкові тіні її не зменшували. Встановіть 0, щоб зменшувати одразу."
 }

@@ -31,5 +31,7 @@
   "screenAudioCurveLightLevel": "Livello di luce (lx)",
   "screenAudioCurveBrightness": "Luminosità (%)",
   "screenAudioCurveLuxRange": "Inserisci un livello di luce tra {low} e {high} lx",
-  "screenAudioCurveLevelRange": "Inserisci una luminosità da {low}% a {high}%"
+  "screenAudioCurveLevelRange": "Inserisci una luminosità da {low}% a {high}%",
+  "settingAdaptiveResponseDelayTitle": "Ritardo di risposta",
+  "settingAdaptiveResponseDelayDescription": "Attende questo tempo dopo un calo di luce prima di ridurre la luminosità dello schermo, così le ombre di passaggio non lo attenuano. Imposta 0 per attenuare subito."
 }

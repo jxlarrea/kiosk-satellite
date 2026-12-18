@@ -31,5 +31,7 @@
   "screenAudioCurveLightLevel": "Poziom światła (lx)",
   "screenAudioCurveBrightness": "Jasność (%)",
   "screenAudioCurveLuxRange": "Wpisz poziom światła od {low} do {high} lx",
-  "screenAudioCurveLevelRange": "Wpisz jasność od {low}% do {high}%"
+  "screenAudioCurveLevelRange": "Wpisz jasność od {low}% do {high}%",
+  "settingAdaptiveResponseDelayTitle": "Opóźnienie reakcji",
+  "settingAdaptiveResponseDelayDescription": "Czeka przez określony czas po spadku natężenia światła przed przyciemnieniem ekranu, aby chwilowe cienie go nie przyciemniały. Ustaw 0, aby przyciemniać od razu."
 }

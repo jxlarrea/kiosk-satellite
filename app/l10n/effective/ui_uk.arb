@@ -52531,6 +52531,32 @@
       ]
     }
   },
+  "settingAdaptiveResponseDelayTitle": "Затримка відгуку",
+  "@settingAdaptiveResponseDelayTitle": {
+    "context": "Settings:Screen & Audio:Adaptive brightness",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Screen & Audio > Adaptive brightness"
+      ],
+      "remoteAdmin": [
+        "Screen & Audio > Adaptive brightness"
+      ]
+    }
+  },
+  "settingAdaptiveResponseDelayDescription": "Чекати цей час після зниження освітленості перед зменшенням яскравості екрана, щоб випадкові тіні її не зменшували. Встановіть 0, щоб зменшувати одразу.",
+  "@settingAdaptiveResponseDelayDescription": {
+    "context": "Settings:Screen & Audio:Adaptive brightness",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Screen & Audio > Adaptive brightness"
+      ],
+      "remoteAdmin": [
+        "Screen & Audio > Adaptive brightness"
+      ]
+    }
+  },
   "settingAdaptiveMinBrightnessTitle": "Мінімальна яскравість",
   "@settingAdaptiveMinBrightnessTitle": {
     "context": "Settings:Screen & Audio:Adaptive brightness",

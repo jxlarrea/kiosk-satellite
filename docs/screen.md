@@ -29,6 +29,7 @@ Navigate to **Settings > Screen & Audio > Adaptive brightness**. The light level
 | Ambient light | live | Displays the device sensor's real time reading in lux (lx). |
 | Use Home Assistant entity | off | Reads the light level from a Home Assistant sensor instead of the device's own. |
 | Light sensor entity | none | The Home Assistant sensor that reports the light level in lux, shown with its live reading. Appears while Use Home Assistant entity is on. |
+| Response delay | 4s | How long a drop in light must last before dimming the screen, so passing shadows do not dim it. Touching the screen or pressing a hardware button also holds dimming back while using the device's sensor. Brightening applies right away. Set to 0 to dim right away. |
 | Brightness curve | see below | Four points that set the screen brightness for each light level. |
 
 While Home Assistant automations can map the kiosk's ambient light sensor back to its Screen light entity, that mechanism relies on an active network connection. Kiosk Satellite's native Adaptive brightness processes these adjustments directly on the device, ensuring continuous operation even during network outages.

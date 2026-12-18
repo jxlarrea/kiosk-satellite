@@ -31,5 +31,7 @@
   "settingAdaptiveUseEntityTitle": "Использовать сущность Home Assistant",
   "settingAdaptiveUseEntityDescription": "Получать освещённость комнаты от датчика Home Assistant.",
   "settingAdaptiveLightEntityTitle": "Сущность датчика освещённости",
-  "settingAdaptiveLightEntityDescription": "Датчик Home Assistant, сообщающий освещённость в люксах."
+  "settingAdaptiveLightEntityDescription": "Датчик Home Assistant, сообщающий освещённость в люксах.",
+  "settingAdaptiveResponseDelayTitle": "Задержка отклика",
+  "settingAdaptiveResponseDelayDescription": "Выжидать это время после снижения освещённости перед затемнением экрана, чтобы случайные тени его не затемняли. 0: затемнять сразу."
 }

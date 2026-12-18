@@ -31,5 +31,7 @@
   "screenAudioCurveLightLevel": "Mức ánh sáng (lx)",
   "screenAudioCurveBrightness": "Độ sáng (%)",
   "screenAudioCurveLuxRange": "Nhập mức ánh sáng từ {low} đến {high} lx",
-  "screenAudioCurveLevelRange": "Nhập độ sáng từ {low}% đến {high}%"
+  "screenAudioCurveLevelRange": "Nhập độ sáng từ {low}% đến {high}%",
+  "settingAdaptiveResponseDelayTitle": "Độ trễ phản hồi",
+  "settingAdaptiveResponseDelayDescription": "Chờ khoảng thời gian này sau khi ánh sáng giảm trước khi giảm độ sáng màn hình, để bóng thoáng qua không làm tối màn hình. Đặt thành 0 để giảm độ sáng ngay."
 }

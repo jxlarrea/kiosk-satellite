@@ -564,6 +564,14 @@ class ActivityDetected extends AppEvent {
   final String source; // 'touch' | 'motion' | 'remote' | 'page'
 }
 
+/// Physical touch or hardware button input observed at the device window,
+/// including volume keys and WebView scrolls that do not count as
+/// screensaver dismissal activity. Internal: adaptive brightness holds
+/// darkening back while a hand is at the device.
+class UserInputObserved extends AppEvent {
+  const UserInputObserved();
+}
+
 /// The owner whose interactions end together when it is replaced.
 /// Who reported an interaction: the dashboard page (the Voice Satellite
 /// integration), Sendspin, a command, or the native voice satellite.

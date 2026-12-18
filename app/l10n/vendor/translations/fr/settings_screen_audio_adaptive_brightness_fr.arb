@@ -31,5 +31,7 @@
   "settingAdaptiveUseEntityTitle": "Utiliser une entité Home Assistant",
   "settingAdaptiveUseEntityDescription": "Lire le niveau de lumière de la pièce depuis un capteur Home Assistant.",
   "settingAdaptiveLightEntityTitle": "Entité du capteur de lumière",
-  "settingAdaptiveLightEntityDescription": "Le capteur Home Assistant qui indique le niveau de lumière en lux."
+  "settingAdaptiveLightEntityDescription": "Le capteur Home Assistant qui indique le niveau de lumière en lux.",
+  "settingAdaptiveResponseDelayTitle": "Délai de réponse",
+  "settingAdaptiveResponseDelayDescription": "Attendre cette durée après une baisse de lumière avant d'assombrir l'écran, afin que les ombres passagères ne l'assombrissent pas. Réglez sur 0 pour assombrir aussitôt."
 }

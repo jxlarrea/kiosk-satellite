@@ -200,6 +200,7 @@ class KioskLock(private val activity: Activity, messenger: BinaryMessenger) {
 
     private var tapCount = 0
     private var lastTapAt = 0L
+    private var lastUserInputAt = 0L
     private var exitHold: Runnable? = null
     private var exitHoldX = 0f
     private var exitHoldY = 0f
@@ -373,6 +374,11 @@ class KioskLock(private val activity: Activity, messenger: BinaryMessenger) {
 
     /** Forwarded from MainActivity.dispatchKeyEvent. True = consumed. */
     fun onKey(event: KeyEvent): Boolean {
+        if (event.action == KeyEvent.ACTION_DOWN) {
+            noteUserInput(force = event.repeatCount == 0)
+        } else if (event.action == KeyEvent.ACTION_UP) {
+            noteUserInput(force = true)
+        }
         if (hangupKey != 0 && event.keyCode == hangupKey) {
             // The whole press is swallowed and fires once, however long
             // the button is held.
@@ -441,6 +447,12 @@ class KioskLock(private val activity: Activity, messenger: BinaryMessenger) {
      * a hold. An early lift keeps the chain, so the next fast tap re-arms.
      */
     fun onTouch(event: MotionEvent) {
+        when (event.actionMasked) {
+            MotionEvent.ACTION_DOWN,
+            MotionEvent.ACTION_UP,
+            MotionEvent.ACTION_CANCEL -> noteUserInput(force = true)
+            MotionEvent.ACTION_MOVE -> noteUserInput(force = false)
+        }
         gestures.onTouch(event)
         val needed = gestureTaps
         if (needed <= 0) return
@@ -481,6 +493,18 @@ class KioskLock(private val activity: Activity, messenger: BinaryMessenger) {
     private fun cancelExitHold() {
         exitHold?.let { main.removeCallbacks(it) }
         exitHold = null
+    }
+
+    /**
+     * Tell Dart a hand is at the screen or hardware buttons, throttled to
+     * once per second during a drag or held key and always sent on press and
+     * release so adaptive brightness knows when the hand left.
+     */
+    private fun noteUserInput(force: Boolean) {
+        val now = SystemClock.elapsedRealtime()
+        if (!force && now - lastUserInputAt < 1_000L) return
+        lastUserInputAt = now
+        main.post { channel.invokeMethod("userInput", null) }
     }
 
     /**

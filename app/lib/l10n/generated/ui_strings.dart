@@ -4187,6 +4187,8 @@ class UiStrings {
   String get settingAdaptiveUseEntityDescription => _msg('settingAdaptiveUseEntityDescription');
   String get settingAdaptiveLightEntityTitle => _msg('settingAdaptiveLightEntityTitle');
   String get settingAdaptiveLightEntityDescription => _msg('settingAdaptiveLightEntityDescription');
+  String get settingAdaptiveResponseDelayTitle => _msg('settingAdaptiveResponseDelayTitle');
+  String get settingAdaptiveResponseDelayDescription => _msg('settingAdaptiveResponseDelayDescription');
   String get settingAdaptiveMinBrightnessTitle => _msg('settingAdaptiveMinBrightnessTitle');
   String get settingAdaptiveMinBrightnessDescription => _msg('settingAdaptiveMinBrightnessDescription');
   String get settingAdaptiveMaxBrightnessTitle => _msg('settingAdaptiveMaxBrightnessTitle');

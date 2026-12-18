@@ -31,5 +31,7 @@
   "settingAdaptiveUseEntityTitle": "使用 Home Assistant 实体",
   "settingAdaptiveUseEntityDescription": "从 Home Assistant 传感器读取房间的光照强度。",
   "settingAdaptiveLightEntityTitle": "光照传感器实体",
-  "settingAdaptiveLightEntityDescription": "以勒克斯为单位报告光照强度的 Home Assistant 传感器。"
+  "settingAdaptiveLightEntityDescription": "以勒克斯为单位报告光照强度的 Home Assistant 传感器。",
+  "settingAdaptiveResponseDelayTitle": "响应延迟",
+  "settingAdaptiveResponseDelayDescription": "光照减弱后等待此时长再调暗屏幕，避免短暂阴影导致屏幕变暗。设为 0 时立即调暗。"
 }

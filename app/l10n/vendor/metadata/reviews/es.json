@@ -31573,5 +31573,15 @@
     "source": "f5d327ca52e0a530fec34a6f193a61ef75cc49194fef9e5f787e897f265685f2",
     "translation": "ebce1861d2ad51550f6b4c77999dfd58aacb0d7203961fdbf81e0392fc18f98b",
     "author": "Xavier Larrea"
+  },
+  "settingAdaptiveResponseDelayTitle": {
+    "source": "f56dbff98e5f5ad4eb962f56ac48a796473caaf1226f451bfb7bbbe45fc9485f",
+    "translation": "762501efb9fa706d485f76ff48ba65c130f2f8bce3e91b03438d8ba3eb86739d",
+    "author": "Xavier Larrea"
+  },
+  "settingAdaptiveResponseDelayDescription": {
+    "source": "b2cf5172d0afcd7eaa02d3bb2021bcdf410fe4a03aef7df49286cacb4f5d245e",
+    "translation": "61181ae9d24729aa00862cb8b1e08179e6251b637e9485f1567310267858a8a6",
+    "author": "Xavier Larrea"
   }
 }

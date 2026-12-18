@@ -31,5 +31,7 @@
   "settingAdaptiveUseEntityTitle": "Home Assistant-Entität verwenden",
   "settingAdaptiveUseEntityDescription": "Liest die Lichtstärke des Raums von einem Home Assistant-Sensor.",
   "settingAdaptiveLightEntityTitle": "Lichtsensor-Entität",
-  "settingAdaptiveLightEntityDescription": "Der Home Assistant-Sensor, der die Lichtstärke in Lux meldet."
+  "settingAdaptiveLightEntityDescription": "Der Home Assistant-Sensor, der die Lichtstärke in Lux meldet.",
+  "settingAdaptiveResponseDelayTitle": "Reaktionsverzögerung",
+  "settingAdaptiveResponseDelayDescription": "Wartet nach einem Lichtabfall so lange mit dem Abdunkeln des Bildschirms, damit vorüberziehende Schatten ihn nicht abdunkeln. Bei 0 wird sofort abgedunkelt."
 }

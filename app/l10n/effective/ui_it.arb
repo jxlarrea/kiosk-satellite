@@ -52531,6 +52531,32 @@
       ]
     }
   },
+  "settingAdaptiveResponseDelayTitle": "Ritardo di risposta",
+  "@settingAdaptiveResponseDelayTitle": {
+    "context": "Settings:Screen & Audio:Adaptive brightness",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Screen & Audio > Adaptive brightness"
+      ],
+      "remoteAdmin": [
+        "Screen & Audio > Adaptive brightness"
+      ]
+    }
+  },
+  "settingAdaptiveResponseDelayDescription": "Attende questo tempo dopo un calo di luce prima di ridurre la luminosità dello schermo, così le ombre di passaggio non lo attenuano. Imposta 0 per attenuare subito.",
+  "@settingAdaptiveResponseDelayDescription": {
+    "context": "Settings:Screen & Audio:Adaptive brightness",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Screen & Audio > Adaptive brightness"
+      ],
+      "remoteAdmin": [
+        "Screen & Audio > Adaptive brightness"
+      ]
+    }
+  },
   "settingAdaptiveMinBrightnessTitle": "Luminosità minima",
   "@settingAdaptiveMinBrightnessTitle": {
     "context": "Settings:Screen & Audio:Adaptive brightness",

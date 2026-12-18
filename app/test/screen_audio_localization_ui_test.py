@@ -15,7 +15,8 @@ spanish = {'screenAudioAutomatic': 'TEST automatic', 'screenAudioDevices': 'TEST
  'screenAudioMicrophoneSettings': 'TEST microphone settings', 'screenAudioMicrophoneLevel': 'TEST meter',
  'screenAudioNoSensor': 'TEST no sensor', 'screenAudioAlwaysOnClock': 'TEST always on',
  'screenAudioBrightnessFallback': 'TEST fallback', 'screenAudioLuxLast': '{lux} TEST last lux',
- 'settingAdaptiveBrightnessTitle': 'TEST adaptive', 'screenAudioReversePortrait': 'TEST reverse portrait'}
+ 'settingAdaptiveBrightnessTitle': 'TEST adaptive', 'settingAdaptiveResponseDelayTitle': 'TEST response delay',
+ 'screenAudioReversePortrait': 'TEST reverse portrait'}
 settings = []
 def setting(key, value, kind='boolean', subpage=None, **extra):
  settings.append(dict(key=key, value=value, type=kind, category='Screen & Audio', title=key,
@@ -30,6 +31,9 @@ setting('screen.adaptive_brightness', True, subpage='Adaptive brightness', title
 setting('screen.adaptive_use_entity', True, subpage='Adaptive brightness', dependsOn='screen.adaptive_brightness')
 setting('screen.adaptive_light_entity', 'sensor.hallway_illuminance', 'string', subpage='Adaptive brightness',
  dependsOn='screen.adaptive_use_entity')
+setting('screen.adaptive_response_delay', 4, 'number', subpage='Adaptive brightness',
+ dependsOn='screen.adaptive_brightness', min=0, max=15, step=1, unit='s',
+ titleMessageId='settingAdaptiveResponseDelayTitle')
 setting('screen.default_brightness', .5, 'number', section='Screen', min=0, max=1)
 setting('audio.media_volume', .5, 'number', section='Audio Volume', min=0, max=1)
 setting('audio.mic_gain_db', 0, 'number', 'Microphone settings', min=-24, max=24, step=1, unit=' dB')
@@ -105,6 +109,9 @@ try:
         root.locator('[data-subpage-entry="Adaptive brightness"]').click()
         expect(page.locator('#pageTitle')).to_contain_text('TEST adaptive')
         expect(root.get_by_text('12 TEST last lux',exact=True)).to_be_visible()
+        delay_row=root.locator('[data-key="screen.adaptive_response_delay"]')
+        expect(delay_row.get_by_text('TEST response delay',exact=True)).to_be_visible()
+        expect(delay_row.locator('input[type="range"]')).to_have_value('4')
         assert page.evaluate("(async () => (await import('/static/search.js')).searchSettingsIndex('TEST microphone settings').some(row => row.entry === 'Microphone settings'))()")
         # The entity's reading sits in its own row; Ambient light stays the
         # device sensor's (issue #911).

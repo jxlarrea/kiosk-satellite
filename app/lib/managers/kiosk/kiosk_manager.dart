@@ -932,6 +932,8 @@ class KioskManager extends Manager with WidgetsBindingObserver {
         // like the keys and touches Flutter sees itself.
         case 'pageKey':
           bus.publish(const ActivityDetected(source: 'key'));
+        case 'userInput':
+          bus.publish(const UserInputObserved());
       }
       return null;
     });

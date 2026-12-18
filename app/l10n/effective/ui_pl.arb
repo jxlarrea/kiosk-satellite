@@ -52531,6 +52531,32 @@
       ]
     }
   },
+  "settingAdaptiveResponseDelayTitle": "Opóźnienie reakcji",
+  "@settingAdaptiveResponseDelayTitle": {
+    "context": "Settings:Screen & Audio:Adaptive brightness",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Screen & Audio > Adaptive brightness"
+      ],
+      "remoteAdmin": [
+        "Screen & Audio > Adaptive brightness"
+      ]
+    }
+  },
+  "settingAdaptiveResponseDelayDescription": "Czeka przez określony czas po spadku natężenia światła przed przyciemnieniem ekranu, aby chwilowe cienie go nie przyciemniały. Ustaw 0, aby przyciemniać od razu.",
+  "@settingAdaptiveResponseDelayDescription": {
+    "context": "Settings:Screen & Audio:Adaptive brightness",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Screen & Audio > Adaptive brightness"
+      ],
+      "remoteAdmin": [
+        "Screen & Audio > Adaptive brightness"
+      ]
+    }
+  },
   "settingAdaptiveMinBrightnessTitle": "Minimalna jasność",
   "@settingAdaptiveMinBrightnessTitle": {
     "context": "Settings:Screen & Audio:Adaptive brightness",

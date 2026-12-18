@@ -50,8 +50,12 @@ void main() {
     Map<String, Object> initial, {
     bool sensor = true,
     double? startLux = 5,
+    bool startLive = false,
     double startPanel = 0.5,
     Duration gap = Duration.zero,
+    Duration delayUnit = Duration.zero,
+    Duration interactionHold = Duration.zero,
+    DateTime Function()? now,
   }) async {
     panel = startPanel;
     writes = [];
@@ -85,14 +89,23 @@ void main() {
         handler: (_) async => CommandResult.ok({
           'source': present ? 'sensor' : 'none',
           'lux': present ? lux : null,
-          'live': false,
+          'live': present && startLive,
         }),
       ),
     );
     settings = SettingsManager(bus, commands, log);
     await settings.init();
     bus.on<BrightnessChanged>().listen(published.add);
-    screen = ScreenManager(bus, commands, log, settings, adaptiveWriteGap: gap);
+    screen = ScreenManager(
+      bus,
+      commands,
+      log,
+      settings,
+      adaptiveWriteGap: gap,
+      adaptiveDelayUnit: delayUnit,
+      adaptiveInteractionHold: interactionHold,
+      now: now,
+    );
     await screen.init();
     // The bus delivers on a microtask: let init's publishes land.
     await settle();
@@ -555,5 +568,163 @@ void main() {
     expect(writes.last, 0.7);
     await commands.execute('alarmBrightness', const {'level': null});
     expect(writes.last, closeTo(0.1, 0.001));
+  });
+
+  // Discussion #2004: passing bezel shadows and hands at the screen or
+  // buttons must not pump the panel down and back up.
+  test('a brief shadow clears inside the default 4s response delay with '
+      'no panel write, while brightening still applies at once', () async {
+    await build(
+      on,
+      startLux: 500,
+      startLive: true,
+      delayUnit: const Duration(milliseconds: 30),
+    );
+    expect(settings.get(defs.adaptiveResponseDelay), 4);
+    expect(writes, [closeTo(0.8, 0.001)]);
+    // A hand shades the bezel sensor for 60ms (< 4 * 30ms = 120ms), then
+    // moves away.
+    bus.publish(light(2));
+    await Future<void>.delayed(const Duration(milliseconds: 60));
+    expect(writes, hasLength(1));
+    bus.publish(light(500));
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+    expect(writes, hasLength(1));
+
+    // Lights really go out and stay out past 120ms: the panel dims, and
+    // turning the lights back on brightens at once without waiting 120ms.
+    bus.publish(light(2));
+    await Future<void>.delayed(const Duration(milliseconds: 160));
+    expect(writes.last, closeTo(0.2, 0.001));
+    bus.publish(light(500));
+    await settle();
+    expect(writes.last, closeTo(0.8, 0.001));
+  });
+
+  test('the first live reading of a session dims at once even with a '
+      'response delay configured', () async {
+    await build(
+      {...on, 'ks.screen.adaptive_response_delay': 10},
+      startLux: 500,
+      startLive: false,
+      delayUnit: const Duration(seconds: 1),
+    );
+    expect(writes, [closeTo(0.8, 0.001)]);
+    // First live sample says the room is actually dark: no 10s wait.
+    bus.publish(light(2));
+    await settle();
+    expect(writes.last, closeTo(0.2, 0.001));
+  });
+
+  test('dark-end sensor jitter does not starve dimming, and a late hand '
+      'shadow cannot ride in on an earlier small dip', () async {
+    var clock = DateTime(2026, 12, 18, 12);
+    await build(
+      on,
+      startLux: 500,
+      startLive: true,
+      delayUnit: const Duration(milliseconds: 40),
+      now: () => clock,
+    );
+    expect(writes, [closeTo(0.8, 0.001)]);
+
+    // Lights go off and the sensor jitters between 2 lx and 10 lx inside
+    // the 160ms (4 * 40ms) window: it still dims on schedule to the 10 lx
+    // high-water mark instead of resetting the clock forever.
+    bus.publish(light(2));
+    await settle();
+    clock = clock.add(const Duration(milliseconds: 60));
+    bus.publish(light(10));
+    await settle();
+    clock = clock.add(const Duration(milliseconds: 50));
+    bus.publish(light(3));
+    await settle();
+    clock = clock.add(const Duration(milliseconds: 50));
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+    final levelAt10 = AdaptiveCurve.fromSettings(
+      minLevel: 0.2,
+      maxLevel: 0.8,
+      darkLux: 5,
+      brightLux: 500,
+      point2Position: 1 / 3,
+      point2Level: 1 / 3,
+      point3Position: 2 / 3,
+      point3Level: 2 / 3,
+    ).levelAt(10);
+    expect(writes.last, closeTo(levelAt10, 0.005));
+
+    // Reset back to bright, then dip slightly (150 lx) and cast a deep
+    // hand shadow (2 lx) right before the 160ms window closes.
+    bus.publish(light(500));
+    await settle();
+    final before = writes.length;
+    bus.publish(light(150));
+    await settle();
+    clock = clock.add(const Duration(milliseconds: 130));
+    bus.publish(light(2));
+    await settle();
+    clock = clock.add(const Duration(milliseconds: 30));
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+    expect(writes.length, greaterThan(before));
+    // Panel stepped only to ~150 lx, never all the way down to 0.2.
+    expect(writes.last, greaterThan(0.5));
+    // Hand moves away back to 150 lx before the 2 lx sample matures.
+    bus.publish(light(150));
+    await settle();
+    clock = clock.add(const Duration(milliseconds: 200));
+    await Future<void>.delayed(const Duration(milliseconds: 180));
+    expect(writes.last, greaterThan(0.5));
+  });
+
+  test('touches and hardware button presses hold darkening back on the '
+      'device sensor, while a Home Assistant entity is unaffected', () async {
+    await build(
+      on,
+      startLux: 500,
+      startLive: true,
+      delayUnit: const Duration(milliseconds: 25),
+      interactionHold: const Duration(milliseconds: 120),
+    );
+    expect(writes, [closeTo(0.8, 0.001)]);
+
+    // Tapping and pressing volume repeatedly shades the sensor past the
+    // 100ms (4 * 25ms) response delay, yet the interaction hold keeps the
+    // panel steady until the hand leaves and 500 lx returns.
+    bus.publish(const UserInputObserved());
+    bus.publish(light(2));
+    for (var i = 0; i < 3; i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 60));
+      bus.publish(const VolumeKeyPressed(direction: 'up'));
+    }
+    expect(writes, hasLength(1));
+    // Hand moves away before the 120ms interaction hold expires.
+    await Future<void>.delayed(const Duration(milliseconds: 40));
+    bus.publish(light(500));
+    await Future<void>.delayed(const Duration(milliseconds: 150));
+    expect(writes, hasLength(1));
+
+    // Following a Home Assistant entity: touching the tablet does not
+    // hold the room entity back past the 100ms response delay.
+    bus.publish(light(500, source: 'entity'));
+    await settle();
+    bus.publish(const ActivityDetected(source: 'touch'));
+    bus.publish(light(2, source: 'entity'));
+    await Future<void>.delayed(const Duration(milliseconds: 140));
+    expect(writes.last, closeTo(0.2, 0.001));
+  });
+
+  test('setting response delay to 0 applies a waiting drop at once', () async {
+    await build(
+      {...on, 'ks.screen.adaptive_response_delay': 10},
+      startLux: 500,
+      startLive: true,
+      delayUnit: const Duration(seconds: 1),
+    );
+    bus.publish(light(2));
+    await settle();
+    expect(writes, hasLength(1));
+    await settings.set(defs.adaptiveResponseDelay, 0);
+    await settle();
+    expect(writes.last, closeTo(0.2, 0.001));
   });
 }

@@ -31,5 +31,7 @@
   "settingAdaptiveUseEntityTitle": "Usar entidad de Home Assistant",
   "settingAdaptiveUseEntityDescription": "Lee el nivel de luz de la habitación desde un sensor de Home Assistant.",
   "settingAdaptiveLightEntityTitle": "Entidad del sensor de luz",
-  "settingAdaptiveLightEntityDescription": "El sensor de Home Assistant que informa el nivel de luz en lux."
+  "settingAdaptiveLightEntityDescription": "El sensor de Home Assistant que informa el nivel de luz en lux.",
+  "settingAdaptiveResponseDelayTitle": "Retardo de respuesta",
+  "settingAdaptiveResponseDelayDescription": "Espera este tiempo tras bajar la luz antes de atenuar la pantalla, para que las sombras pasajeras no la atenúen. Con 0, se atenúa enseguida."
 }

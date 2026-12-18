@@ -312,6 +312,10 @@ const settingMessageIds = <String, Map<String, String>>{
     "title": "settingAdaptiveLightEntityTitle",
     "description": "settingAdaptiveLightEntityDescription",
   },
+  "screen.adaptive_response_delay": {
+    "title": "settingAdaptiveResponseDelayTitle",
+    "description": "settingAdaptiveResponseDelayDescription",
+  },
   "screen.adaptive_min_brightness": {
     "title": "settingAdaptiveMinBrightnessTitle",
     "description": "settingAdaptiveMinBrightnessDescription",

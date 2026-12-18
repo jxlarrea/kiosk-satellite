@@ -1,6 +1,13 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart' show visibleForTesting;
+import 'package:flutter/gestures.dart'
+    show
+        PointerCancelEvent,
+        PointerDownEvent,
+        PointerEvent,
+        PointerMoveEvent,
+        PointerUpEvent;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart'
     show AppLifecycleState, WidgetsBinding, WidgetsBindingObserver;
@@ -50,9 +57,13 @@ class ScreenManager extends Manager with WidgetsBindingObserver {
     this._wakeSettle = const Duration(milliseconds: 700),
     this._activitySettle = const Duration(milliseconds: 1500),
     this._adaptiveWriteGap = const Duration(seconds: 2),
-  });
+    this._adaptiveDelayUnit = const Duration(seconds: 1),
+    this._adaptiveInteractionHold = const Duration(seconds: 4),
+    DateTime Function()? now,
+  }) : _now = now ?? DateTime.now;
 
   final SettingsManager _settings;
+  final DateTime Function() _now;
 
   /// How long a wake lock, then a wake Activity, get to light the panel
   /// before [_confirmWake] looks; injectable so tests need not wait.
@@ -66,6 +77,12 @@ class ScreenManager extends Manager with WidgetsBindingObserver {
   /// within milliseconds of each other are what wedge the Android 14
   /// brightness synchronizer; an adaptive step can wait.
   final Duration _adaptiveWriteGap;
+
+  /// One second of [defs.adaptiveResponseDelay], and how long after a
+  /// physical touch or button press darkening stays held on the device
+  /// sensor; injectable for tests.
+  final Duration _adaptiveDelayUnit;
+  final Duration _adaptiveInteractionHold;
 
   @override
   String get name => 'screen';
@@ -135,6 +152,8 @@ class ScreenManager extends Manager with WidgetsBindingObserver {
     // self-heal, config change) starts without it. Both cases end with a
     // resume, which is the retry.
     WidgetsBinding.instance.addObserver(this);
+    WidgetsBinding.instance.pointerRouter.addGlobalRoute(_onPointer);
+    _pointerRouteAdded = true;
 
     // The panel's real state, however it got there. Without this the flag
     // below only ever moved when this app itself turned the screen on or
@@ -222,6 +241,11 @@ class ScreenManager extends Manager with WidgetsBindingObserver {
     // dimmed.
     await _probeLight();
     bus.on<AdaptiveLightChanged>().listen(_onLight);
+    bus.on<UserInputObserved>().listen((_) => _noteUserInput());
+    bus.on<VolumeKeyPressed>().listen((_) => _noteUserInput());
+    bus.on<ActivityDetected>().listen((e) {
+      if (e.source == 'touch' || e.source == 'key') _noteUserInput();
+    });
     bus.on<ScreensaverStateChanged>().listen((e) => _onScreensaver(e.active));
     bus.on<FullscreenViewChanged>().listen((e) async {
       if (e.view == 'alarm' && e.shown != _alarmHold) {
@@ -267,12 +291,16 @@ class ScreenManager extends Manager with WidgetsBindingObserver {
         await _onAdaptiveSwitch();
       } else if (e.key == defs.adaptiveMaxBrightness.key && _adaptiveOn) {
         // The factor is the curve over Maximum, so it moves too.
+        _resetDarkening();
         final lux = _lastLux;
         if (lux != null) _factor = _curve.factor(lux);
         await _applyKnob();
       } else if (_curveKeys.contains(e.key) && _adaptiveOn) {
+        _resetDarkening();
         final lux = _lastLux;
         if (lux != null) await _moveFactor(_curve.factor(lux), force: true);
+      } else if (e.key == defs.adaptiveResponseDelay.key && _adaptiveOn) {
+        _evaluateDarkening();
       }
     });
 
@@ -477,6 +505,11 @@ class ScreenManager extends Manager with WidgetsBindingObserver {
   @override
   Future<void> dispose() async {
     _adaptiveRetry?.cancel();
+    _darkeningTimer?.cancel();
+    if (_pointerRouteAdded) {
+      WidgetsBinding.instance.pointerRouter.removeGlobalRoute(_onPointer);
+      _pointerRouteAdded = false;
+    }
     WidgetsBinding.instance.removeObserver(this);
   }
 
@@ -579,6 +612,24 @@ class ScreenManager extends Manager with WidgetsBindingObserver {
   /// the adaptive light manager for an entity still connecting).
   bool _luxLive = false;
 
+  /// Which source [_lastLux] came from (`sensor`, `entity` or `none`).
+  String _lightSource = 'none';
+
+  /// Readings waiting out [defs.adaptiveResponseDelay] before dimming the
+  /// panel, and the factor the latest one asked for. Keeping the window's
+  /// samples lets the panel dim to the highest factor seen across the
+  /// window: a passing shadow clears with no write, while dark-end sensor
+  /// jitter still dims on schedule instead of resetting the clock forever.
+  final List<({DateTime at, double factor})> _darkeningSamples = [];
+  double? _desiredFactor;
+  Timer? _darkeningTimer;
+
+  /// Physical touches and button presses at the device hold darkening back
+  /// on the device sensor while a hand is near the bezel.
+  bool _pointerRouteAdded = false;
+  final Set<int> _downPointers = {};
+  DateTime? _interactionUntil;
+
   /// The level this manager last wrote to the panel, whichever layer asked
   /// for it. Tells the observer's echo of this app's own write from a
   /// change made elsewhere, and is what an adaptive step compares against.
@@ -659,7 +710,7 @@ class ScreenManager extends Manager with WidgetsBindingObserver {
       final at = _ceilingWrittenAt;
       _ceilingWrittenAt = null;
       _screensaverOwnsPanel =
-          at != null && DateTime.now().difference(at) < _ownershipWindow;
+          at != null && _now().difference(at) < _ownershipWindow;
       return;
     }
     _screensaverOwnsPanel = false;
@@ -730,18 +781,125 @@ class ScreenManager extends Manager with WidgetsBindingObserver {
       final data = res.data as Map;
       _lastLux = (data['lux'] as num?)?.toDouble();
       _luxLive = data['live'] == true;
+      if (data['source'] is String) _lightSource = data['source'] as String;
     } catch (_) {}
+  }
+
+  Duration get _responseDelay {
+    final seconds = _settings.get(defs.adaptiveResponseDelay).toDouble();
+    if (seconds <= 0) return Duration.zero;
+    return Duration(
+      microseconds: (_adaptiveDelayUnit.inMicroseconds * seconds).round(),
+    );
+  }
+
+  void _onPointer(PointerEvent event) {
+    if (event is PointerDownEvent || event is PointerMoveEvent) {
+      _downPointers.add(event.pointer);
+      _noteUserInput();
+    } else if (event is PointerUpEvent || event is PointerCancelEvent) {
+      _downPointers.remove(event.pointer);
+      _noteUserInput();
+    }
+  }
+
+  void _noteUserInput() {
+    _interactionUntil = _now().add(_adaptiveInteractionHold);
+  }
+
+  void _resetDarkening() {
+    _darkeningTimer?.cancel();
+    _darkeningTimer = null;
+    _darkeningSamples.clear();
+    _desiredFactor = null;
   }
 
   /// A new reading, or a new source. A source with nothing to report yet
   /// (an entity just picked) leaves the screen where it is until it does.
+  /// The first live reading, a source switch and any brightening step apply
+  /// at once; dimming waits out [_responseDelay] and any active hand
+  /// interaction on the device sensor.
   void _onLight(AdaptiveLightChanged e) {
     final lux = e.lux;
     if (lux == null) return;
+    final immediate =
+        _lastLux == null || (!_luxLive && e.live) || e.source != _lightSource;
     _lastLux = lux;
     _luxLive = e.live;
+    _lightSource = e.source;
     if (!_adaptiveOn) return;
-    unawaited(_moveFactor(_curve.factor(lux)));
+    final next = _curve.factor(lux);
+    if (immediate || next >= _factor || _responseDelay <= Duration.zero) {
+      _resetDarkening();
+      unawaited(_moveFactor(next));
+      return;
+    }
+    _desiredFactor = next;
+    _darkeningSamples.add((at: _now(), factor: next));
+    _evaluateDarkening();
+  }
+
+  void _evaluateDarkening() {
+    _darkeningTimer?.cancel();
+    _darkeningTimer = null;
+    final desired = _desiredFactor;
+    if (!_adaptiveOn || desired == null || _darkeningSamples.isEmpty) {
+      _resetDarkening();
+      return;
+    }
+    final delay = _responseDelay;
+    if (delay <= Duration.zero) {
+      _resetDarkening();
+      unawaited(_moveFactor(desired));
+      return;
+    }
+    final now = _now();
+    if (_lightSource == 'sensor') {
+      if (_downPointers.isNotEmpty) _noteUserInput();
+      final holdUntil = _interactionUntil;
+      if (holdUntil != null && now.isBefore(holdUntil)) {
+        _darkeningTimer = Timer(holdUntil.difference(now), _evaluateDarkening);
+        return;
+      }
+    }
+    final windowStart = now.subtract(delay);
+    if (!windowStart.isBefore(_darkeningSamples.first.at)) {
+      var startIdx = 0;
+      while (startIdx + 1 < _darkeningSamples.length &&
+          !_darkeningSamples[startIdx + 1].at.isAfter(windowStart)) {
+        startIdx++;
+      }
+      if (startIdx > 0) _darkeningSamples.removeRange(0, startIdx);
+      var highWater = _darkeningSamples.first.factor;
+      for (var i = 1; i < _darkeningSamples.length; i++) {
+        if (_darkeningSamples[i].factor > highWater) {
+          highWater = _darkeningSamples[i].factor;
+        }
+      }
+      if (highWater < _factor) {
+        if (desired >= highWater) _resetDarkening();
+        unawaited(_moveFactor(highWater));
+        if (_desiredFactor == null) return;
+      }
+    }
+    var blocker = -1;
+    for (var i = _darkeningSamples.length - 1; i >= 0; i--) {
+      if (_darkeningSamples[i].factor >= _factor) {
+        blocker = i;
+        break;
+      }
+    }
+    final nextIdx = blocker + 1;
+    if (nextIdx >= _darkeningSamples.length) {
+      _resetDarkening();
+      return;
+    }
+    final due = _darkeningSamples[nextIdx].at.add(delay);
+    final wait = due.difference(now);
+    _darkeningTimer = Timer(
+      wait.isNegative ? Duration.zero : wait,
+      _evaluateDarkening,
+    );
   }
 
   /// Change the factor. The ceiling is read off the panel first where
@@ -750,8 +908,9 @@ class ScreenManager extends Manager with WidgetsBindingObserver {
   /// never was (a panel at 70% under no dimming, read after the factor
   /// dropped to 0.15, would make the ceiling 100%).
   Future<void> _moveFactor(double next, {bool force = false}) async {
-    await _seedCeiling();
+    final previous = _factor;
     _factor = next;
+    await _seedCeiling(previous);
     await _applyFactor(force: force);
   }
 
@@ -759,6 +918,7 @@ class ScreenManager extends Manager with WidgetsBindingObserver {
   /// is. Off: the factor goes, and the panel goes back to Default
   /// brightness where that is set, else stays at the ceiling undimmed.
   Future<void> _onAdaptiveSwitch() async {
+    _resetDarkening();
     _adaptiveRetry?.cancel();
     _adaptiveRetry = null;
     if (_adaptiveOn) {
@@ -781,12 +941,13 @@ class ScreenManager extends Manager with WidgetsBindingObserver {
 
   /// The ceiling, read off the panel when nothing has set one yet: the
   /// current panel level undone by the current factor.
-  Future<double?> _seedCeiling() async {
+  Future<double?> _seedCeiling([double? atFactor]) async {
     final known = _ceiling;
     if (known != null) return known;
     final panel = await _readPanel();
     if (panel == null) return null;
-    final seeded = (_factor > 0 ? panel / _factor : panel).clamp(0.0, 1.0);
+    final factor = atFactor ?? _factor;
+    final seeded = (factor > 0 ? panel / factor : panel).clamp(0.0, 1.0);
     _ceiling = seeded;
     return seeded;
   }
@@ -807,7 +968,7 @@ class ScreenManager extends Manager with WidgetsBindingObserver {
     final lastAt = _lastWriteAt;
     final since = lastAt == null
         ? _adaptiveWriteGap
-        : DateTime.now().difference(lastAt);
+        : _now().difference(lastAt);
     if (since < _adaptiveWriteGap) {
       _adaptiveRetry = Timer(
         _adaptiveWriteGap - since,
@@ -898,7 +1059,7 @@ class ScreenManager extends Manager with WidgetsBindingObserver {
       if (_screensaverActive) {
         _screensaverOwnsPanel = true;
       } else {
-        _ceilingWrittenAt = DateTime.now();
+        _ceilingWrittenAt = _now();
       }
       return _setCeiling(clamped);
     }
@@ -966,7 +1127,7 @@ class ScreenManager extends Manager with WidgetsBindingObserver {
     }
     final clamped = level.clamp(0.0, 1.0);
     _lastWritten = clamped;
-    _lastWriteAt = DateTime.now();
+    _lastWriteAt = _now();
     // The real thing first: write the system setting, so the value every
     // other surface reads (quick settings, the ESPHome state) moves too.
     // Needs the "Modify system settings" grant; false without it.

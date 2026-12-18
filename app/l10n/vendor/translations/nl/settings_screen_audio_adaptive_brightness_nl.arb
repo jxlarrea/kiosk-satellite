@@ -31,5 +31,7 @@
   "settingAdaptiveUseEntityTitle": "Home Assistant-entiteit gebruiken",
   "settingAdaptiveUseEntityDescription": "Lees het lichtniveau van de kamer uit een Home Assistant-sensor.",
   "settingAdaptiveLightEntityTitle": "Lichtsensor-entiteit",
-  "settingAdaptiveLightEntityDescription": "De Home Assistant-sensor die het lichtniveau in lux meldt."
+  "settingAdaptiveLightEntityDescription": "De Home Assistant-sensor die het lichtniveau in lux meldt.",
+  "settingAdaptiveResponseDelayTitle": "Reactievertraging",
+  "settingAdaptiveResponseDelayDescription": "Wacht zo lang nadat het licht afneemt voordat het scherm wordt gedimd, zodat voorbijtrekkende schaduwen het niet dimmen. Stel 0 in om direct te dimmen."
 }

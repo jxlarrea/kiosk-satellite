@@ -335,4 +335,20 @@ void main() {
     expect(find.text('40 lx'), findsOneWidget);
     expect(find.text('12 lx (last known)'), findsOneWidget);
   });
+
+  testWidgets('Response delay slider is gated on the adaptive brightness '
+      'switch and defaults to 4s', (tester) async {
+    final container = await open(tester, {
+      'ks.screen.adaptive_brightness': true,
+    });
+    await tab(tester, 'Screen & Audio');
+    await tab(tester, 'Adaptive brightness');
+    expect(find.text('Response delay'), findsOneWidget);
+    expect(find.text('4s'), findsOneWidget);
+    await container.settings.setFromJson('screen.adaptive_brightness', false);
+    for (var i = 0; i < 5; i++) {
+      await tester.pump(const Duration(milliseconds: 120));
+    }
+    expect(find.text('Response delay'), findsNothing);
+  });
 }

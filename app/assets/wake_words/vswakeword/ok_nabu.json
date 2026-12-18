@@ -36,7 +36,7 @@
     "n_mels": 40,
     "f_min": 80.0,
     "f_max": 7600.0,
-    "log_floor": 1e-06,
+    "log_floor": 1e-10,
     "window_cmn": true,
     "window_samples": 20800,
     "frame_samples": 400,
@@ -45,7 +45,7 @@
   },
   "model": {
     "architecture": "ctc",
-    "backbone": "tcresnet",
+    "backbone": "tcresnet_relu6",
     "conv_channels": [
       20,
       40,

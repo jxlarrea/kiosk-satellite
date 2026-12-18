@@ -4262,6 +4262,10 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'settingAdaptiveLightEntityTitle': (s) => s.settingAdaptiveLightEntityTitle,
   'settingAdaptiveLightEntityDescription': (s) =>
       s.settingAdaptiveLightEntityDescription,
+  'settingAdaptiveResponseDelayTitle': (s) =>
+      s.settingAdaptiveResponseDelayTitle,
+  'settingAdaptiveResponseDelayDescription': (s) =>
+      s.settingAdaptiveResponseDelayDescription,
   'settingAdaptiveMinBrightnessTitle': (s) =>
       s.settingAdaptiveMinBrightnessTitle,
   'settingAdaptiveMinBrightnessDescription': (s) =>

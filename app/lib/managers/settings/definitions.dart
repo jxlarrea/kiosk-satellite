@@ -364,7 +364,8 @@ const Map<String, String> subpageHints = {
   'Kiosk Satellite Service':
       'Status, what keeps it running, required permissions',
   'Remote Administration': 'Manage this kiosk from a browser on your network',
-  'Battery Saver Mode': 'Release locks and pause background work to save battery',
+  'Battery Saver Mode':
+      'Release locks and pause background work to save battery',
   'TLS': 'Connection encryption and certificates',
   'Updates': 'Where the app looks for new releases',
   'Shizuku': 'Connection, Android permissions and setup',
@@ -2056,6 +2057,28 @@ const adaptiveLightEntity = SettingDef<String>(
   subpage: 'Adaptive brightness',
   section: 'Adaptive brightness',
   dependsOn: 'screen.adaptive_use_entity',
+);
+
+// A hand reaching for a button or tapping the screen shades a bezel light
+// sensor for a second or two (discussion #2004). Waiting before dimming
+// lets passing shadows clear without moving the panel, while brightening
+// still happens right away when room lights come on.
+const adaptiveResponseDelay = SettingDef<num>(
+  key: 'screen.adaptive_response_delay',
+  type: SettingType.number,
+  defaultValue: 4,
+  min: 0,
+  max: 15,
+  step: 1,
+  unit: 's',
+  title: 'Response delay',
+  description:
+      'Wait this long after the light drops before dimming the screen, so '
+      'passing shadows do not dim it. Set to 0 to dim right away.',
+  category: 'Screen & Audio',
+  subpage: 'Adaptive brightness',
+  section: 'Adaptive brightness',
+  dependsOn: 'screen.adaptive_brightness',
 );
 
 const adaptiveMinBrightness = SettingDef<num>(
@@ -17624,6 +17647,7 @@ const List<SettingDef<Object>> allSettings = [
   adaptiveBrightness,
   adaptiveUseEntity,
   adaptiveLightEntity,
+  adaptiveResponseDelay,
   adaptiveMinBrightness,
   adaptiveMaxBrightness,
   adaptiveDarkLux,
