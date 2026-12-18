@@ -995,11 +995,25 @@ class _TileCard extends StatelessWidget {
     final inline = card.featuresInline && features.isNotEmpty;
     // What shows under the name, as Home Assistant's tile `hide_state`
     // and `state_content`: the state, when it last changed, or nothing.
-    final secondary = runs || card.config['hide_state'] == true
+    final Widget? info = runs || card.config['hide_state'] == true
         ? null
         : card.config['state_content'] == 'last_changed'
-        ? (s?.lastChanged == null ? '' : changedAgo(context, s!.lastChanged!))
-        : stateText(scope, s);
+        ? ChangedAgoBuilder(
+            since: s?.lastChanged,
+            preview: scope.preview,
+            builder: (context, ago) => Text(
+              ago,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: scope.secondaryText,
+            ),
+          )
+        : Text(
+            stateText(scope, s),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: scope.secondaryText,
+          );
     // Show entity picture: a person's photo in place of the icon, as Home
     // Assistant's tile, unless the card has an icon of its own.
     final picture =
@@ -1042,14 +1056,6 @@ class _TileCard extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: scope.titleText,
-          );
-    final info = secondary == null
-        ? null
-        : Text(
-            secondary,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: scope.secondaryText,
           );
     // A vertical tile stacks its icon over its name, centered across
     // the card, as Home Assistant's tile with `vertical`.

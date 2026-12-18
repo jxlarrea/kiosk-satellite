@@ -421,8 +421,9 @@ class _MoreInfoDialogState extends State<MoreInfoDialog> {
     );
     // The state and how long it has held, under a line, with as much room
     // above the line as under the words.
-    final line = _stateLine(context, scope, s);
-    final footer = line.isEmpty
+    final word = _stateWord(scope, s);
+    final since = s?.lastChanged;
+    final footer = s == null || (word.isEmpty && since == null)
         ? const SizedBox(height: 8)
         : Container(
             margin: const EdgeInsets.only(top: _footGap),
@@ -434,12 +435,23 @@ class _MoreInfoDialogState extends State<MoreInfoDialog> {
                 top: BorderSide(color: t.text.withValues(alpha: .1)),
               ),
             ),
-            child: Text(
-              line,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontSize: 13.5, color: t.muted),
-            ),
+            child: since == null
+                ? Text(
+                    word,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: 13.5, color: t.muted),
+                  )
+                : ChangedAgoBuilder(
+                    since: since,
+                    preview: scope.preview,
+                    builder: (context, ago) => Text(
+                      '$word · $ago',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontSize: 13.5, color: t.muted),
+                    ),
+                  ),
           );
     // Stacked, in Home Assistant's order: the header, the tall control,
     // the buttons, then the state.
@@ -470,20 +482,16 @@ class _MoreInfoDialogState extends State<MoreInfoDialog> {
     );
   }
 
-  /// "On · 12 minutes ago": the state in Home Assistant's words and how
-  /// long it has held.
-  String _stateLine(BuildContext context, CardScope scope, EntityState? s) {
+  /// The state of [s] in Home Assistant's words for the dialog footer.
+  String _stateWord(CardScope scope, EntityState? s) {
     if (s == null) return '';
-    final word = s.domain == 'light' || s.domain == 'cover'
+    return s.domain == 'light' || s.domain == 'cover'
         ? scope.manager.stateWord(
             s.domain,
             s.state,
             deviceClass: s.attributes['device_class'] as String?,
           )
         : stateText(scope, s);
-    final since = s.lastChanged;
-    if (since == null) return word;
-    return '$word · ${changedAgo(context, since)}';
   }
 
   Widget? _big(
@@ -1073,11 +1081,15 @@ bool coverHasPosition(EntityState? s) {
   return f is num && (f.toInt() & 4) != 0;
 }
 
+/// The time [changedAgo] goes by. Tests set their own.
+@visibleForTesting
+DateTime Function() changedAgoClock = DateTime.now;
+
 /// How long ago [since] was, in the app's words: "just now",
 /// "12 minutes ago".
 String changedAgo(BuildContext context, DateTime since) {
   final l = l10n(context);
-  final s = DateTime.now().difference(since).inSeconds;
+  final s = changedAgoClock().difference(since).inSeconds;
   if (s < 10) return cameraText(context, 'just now');
   if (s < 60) return l.cameraSecondsAgo('$s');
   final min = s ~/ 60;
@@ -1092,6 +1104,205 @@ String changedAgo(BuildContext context, DateTime since) {
   }
   final d = h ~/ 24;
   return d == 1 ? cameraText(context, '1 day ago') : l.cameraDaysAgo('$d');
+}
+
+/// Identifies the [changedAgo] bucket for [since] at [now] without reading
+/// localizations. Two moments share a bucket if and only if [changedAgo]
+/// produces the same text for them.
+int changedAgoBucket(DateTime since, [DateTime? now]) {
+  final s = (now ?? changedAgoClock()).difference(since).inSeconds;
+  if (s < 10) return 0;
+  if (s < 60) return s;
+  if (s < 3600) return 60 + s ~/ 60;
+  if (s < 86400) return 3600 + s ~/ 3600;
+  return 86400 + s ~/ 86400;
+}
+
+/// How long from [now] until [changedAgo] for [since] changes to its next
+/// step: 10 seconds after [since], each second up to a minute, then each
+/// minute, hour and day.
+Duration changedAgoNextDelay(DateTime since, [DateTime? now]) {
+  final elapsed = (now ?? changedAgoClock()).difference(since);
+  final s = elapsed.inSeconds;
+  final nextStep = s < 10
+      ? const Duration(seconds: 10)
+      : s < 60
+      ? Duration(seconds: s + 1)
+      : s < 3600
+      ? Duration(minutes: s ~/ 60 + 1)
+      : s < 86400
+      ? Duration(hours: s ~/ 3600 + 1)
+      : Duration(days: s ~/ 86400 + 1);
+  final wait = nextStep - elapsed + const Duration(milliseconds: 5);
+  return wait < const Duration(milliseconds: 5)
+      ? const Duration(milliseconds: 5)
+      : wait;
+}
+
+class _AppResumeNotifier extends ChangeNotifier with WidgetsBindingObserver {
+  int _listeners = 0;
+
+  @override
+  void addListener(VoidCallback listener) {
+    if (_listeners == 0) WidgetsBinding.instance.addObserver(this);
+    _listeners++;
+    super.addListener(listener);
+  }
+
+  @override
+  void removeListener(VoidCallback listener) {
+    super.removeListener(listener);
+    _listeners--;
+    if (_listeners == 0) WidgetsBinding.instance.removeObserver(this);
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) notifyListeners();
+  }
+}
+
+/// Fires when the app resumes from background or hardware sleep so visible
+/// relative timestamps catch up after monotonic timers were paused.
+final Listenable changedAgoResumed = _AppResumeNotifier();
+
+/// Builds [builder] with [changedAgo] for [since] and updates only at the
+/// boundaries where that text changes while on screen. Under a covering
+/// screensaver, on an offstage view or in an editor preview ([preview]), no
+/// timer runs and the text catches up as soon as [TickerMode] enables again.
+class ChangedAgoBuilder extends StatefulWidget {
+  const ChangedAgoBuilder({
+    super.key,
+    required this.since,
+    this.preview = false,
+    required this.builder,
+  });
+
+  final DateTime? since;
+  final bool preview;
+  final Widget Function(BuildContext context, String ago) builder;
+
+  @visibleForTesting
+  static int debugActiveTimers = 0;
+
+  @override
+  State<ChangedAgoBuilder> createState() => _ChangedAgoBuilderState();
+}
+
+class _ChangedAgoBuilderState extends State<ChangedAgoBuilder> {
+  Timer? _tick;
+  bool _shown = false;
+  bool _listeningResume = false;
+  int? _drawnBucket;
+  int _earlyRetries = 0;
+
+  void _setListeningResume(bool want) {
+    if (want == _listeningResume) return;
+    _listeningResume = want;
+    if (want) {
+      changedAgoResumed.addListener(_onResumed);
+    } else {
+      changedAgoResumed.removeListener(_onResumed);
+    }
+  }
+
+  void _clearTick() {
+    if (_tick != null) {
+      _tick!.cancel();
+      _tick = null;
+      ChangedAgoBuilder.debugActiveTimers--;
+    }
+  }
+
+  void _arm(DateTime since, DateTime now, {Duration minWait = Duration.zero}) {
+    _clearTick();
+    var wait = changedAgoNextDelay(since, now);
+    if (wait < minWait) wait = minWait;
+    ChangedAgoBuilder.debugActiveTimers++;
+    _tick = Timer(wait, _onTick);
+  }
+
+  void _onTick() {
+    if (_tick != null) {
+      _tick = null;
+      ChangedAgoBuilder.debugActiveTimers--;
+    }
+    if (!mounted || !_shown || widget.since == null) return;
+    final since = widget.since!;
+    final now = changedAgoClock();
+    if (changedAgoBucket(since, now) != _drawnBucket) {
+      _earlyRetries = 0;
+      setState(() {});
+    } else {
+      _earlyRetries++;
+      _arm(
+        since,
+        now,
+        minWait: Duration(milliseconds: 16 << _earlyRetries.clamp(0, 12)),
+      );
+    }
+  }
+
+  void _onResumed() {
+    if (!mounted || !_shown || widget.since == null) return;
+    _clearTick();
+    _earlyRetries = 0;
+    final since = widget.since!;
+    final now = changedAgoClock();
+    if (changedAgoBucket(since, now) != _drawnBucket) {
+      setState(() {});
+    } else {
+      _arm(since, now);
+    }
+  }
+
+  void _syncVisibility() {
+    final active = !widget.preview && TickerMode.valuesOf(context).enabled;
+    _shown = active;
+    _setListeningResume(active && widget.since != null);
+    if (!active || widget.since == null) {
+      _clearTick();
+      _earlyRetries = 0;
+    }
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _syncVisibility();
+  }
+
+  @override
+  void didUpdateWidget(ChangedAgoBuilder old) {
+    super.didUpdateWidget(old);
+    if (old.since != widget.since || old.preview != widget.preview) {
+      _clearTick();
+      _earlyRetries = 0;
+    }
+    _syncVisibility();
+  }
+
+  @override
+  void dispose() {
+    _clearTick();
+    _setListeningResume(false);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final since = widget.since;
+    if (since == null) {
+      _drawnBucket = null;
+      return widget.builder(context, '');
+    }
+    final now = changedAgoClock();
+    _drawnBucket = changedAgoBucket(since, now);
+    if (_shown && _tick == null) {
+      _arm(since, now);
+    }
+    return widget.builder(context, changedAgo(context, since));
+  }
 }
 
 /// A tall slider: brightness or position. It follows the finger and

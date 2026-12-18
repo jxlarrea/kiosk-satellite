@@ -318,17 +318,10 @@ class VacuumCard extends StatelessWidget {
     // The battery follows the state, but on a large card, which has a
     // line of its own for it.
     final inWords = layout != 'large';
-    final secondary = [
-      ...switch (config['secondary_info']) {
-        'none' => const <String>[],
-        'last-changed' => [
-          if (s?.lastChanged != null) changedAgo(context, s!.lastChanged!),
-        ],
-        _ => [stateText(scope, s)],
-      },
-      if (inWords && battery != null && config['secondary_info'] != 'none')
-        '${battery.round()}%',
-    ].where((w) => w.isNotEmpty).join(' · ');
+    final batteryWord =
+        inWords && battery != null && config['secondary_info'] != 'none'
+        ? '${battery.round()}%'
+        : null;
     final centered = layout == 'vertical' || layout == 'large';
 
     Widget disc(double size) => _Sway(
@@ -356,15 +349,30 @@ class VacuumCard extends StatelessWidget {
       textAlign: centered ? TextAlign.center : TextAlign.start,
       style: scope.titleText,
     );
-    final info = config['secondary_info'] == 'none'
-        ? null
-        : Text(
-            secondary,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            textAlign: centered ? TextAlign.center : TextAlign.start,
-            style: scope.secondaryText,
-          );
+    final Widget? info = switch (config['secondary_info']) {
+      'none' => null,
+      'last-changed' => ChangedAgoBuilder(
+        since: s?.lastChanged,
+        preview: scope.preview,
+        builder: (context, ago) => Text(
+          [if (ago.isNotEmpty) ago, ?batteryWord].join(' · '),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          textAlign: centered ? TextAlign.center : TextAlign.start,
+          style: scope.secondaryText,
+        ),
+      ),
+      _ => Text(
+        [
+          stateText(scope, s),
+          ?batteryWord,
+        ].where((w) => w.isNotEmpty).join(' · '),
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        textAlign: centered ? TextAlign.center : TextAlign.start,
+        style: scope.secondaryText,
+      ),
+    };
     final charge = battery == null || inWords
         ? null
         : _Battery(

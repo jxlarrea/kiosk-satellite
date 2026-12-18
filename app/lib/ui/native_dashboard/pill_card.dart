@@ -13,7 +13,7 @@ import '../mdi_icon.dart';
 import 'dashboard_cards.dart';
 import 'dashboard_theme.dart';
 import 'light_card.dart' show lightColor;
-import 'more_info.dart' show changedAgo;
+import 'more_info.dart' show ChangedAgoBuilder;
 import 'volume_range.dart';
 
 /// What a Pill card is, by its `button_type`:
@@ -304,7 +304,7 @@ class _PillBodyState extends State<_PillBody> {
 
     // What shows under the name: the level while it is dragged, else the
     // state and when it last changed, as asked.
-    String? info;
+    Widget? infoLine;
     if (_dragging != null && level != null) {
       final v = level.valueAt(_dragging!);
       final unit = s?.attributes['unit_of_measurement'];
@@ -314,18 +314,44 @@ class _PillBodyState extends State<_PillBody> {
         'media_player',
         'fan',
       }.contains(s?.domain);
-      info = s?.domain == 'media_player'
+      final info = s?.domain == 'media_player'
           ? VolumeRange.of(_config).textAt(_dragging!)
           : pct
           ? '${(_dragging! * 100).round()}%'
           : '${NumberFormat.decimalPattern().format(v)}'
                 '${unit is String ? ' $unit' : ''}';
+      if (info.isNotEmpty) {
+        infoLine = Text(
+          info,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: scope.secondaryText,
+        );
+      }
     } else if (s != null) {
-      info = [
-        if (showState == true) stateText(scope, s),
-        if (_config['show_last_changed'] == true && s.lastChanged != null)
-          changedAgo(context, s.lastChanged!),
-      ].where((x) => x.isNotEmpty).join(' · ');
+      final stateWord = showState == true ? stateText(scope, s) : '';
+      if (_config['show_last_changed'] == true && s.lastChanged != null) {
+        infoLine = ChangedAgoBuilder(
+          since: s.lastChanged,
+          preview: scope.preview,
+          builder: (context, ago) => Text(
+            [
+              if (stateWord.isNotEmpty) stateWord,
+              if (ago.isNotEmpty) ago,
+            ].join(' · '),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: scope.secondaryText,
+          ),
+        );
+      } else if (stateWord.isNotEmpty) {
+        infoLine = Text(
+          stateWord,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: scope.secondaryText,
+        );
+      }
     }
     final name = card.name ?? scope.nameOf(s) ?? card.entity ?? '';
     final icon =
@@ -393,13 +419,7 @@ class _PillBodyState extends State<_PillBody> {
                       overflow: TextOverflow.ellipsis,
                       style: scope.titleText,
                     ),
-                  if (info != null && info.isNotEmpty)
-                    Text(
-                      info,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: scope.secondaryText,
-                    ),
+                  ?infoLine,
                 ],
               ),
             ),

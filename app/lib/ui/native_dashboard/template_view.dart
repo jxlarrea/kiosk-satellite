@@ -19,7 +19,8 @@ import '../mdi_icon.dart';
 import 'dashboard_cards.dart';
 import 'dashboard_skins.dart';
 import 'dashboard_theme.dart';
-import 'more_info.dart' show changedAgo;
+import 'more_info.dart'
+    show changedAgo, changedAgoBucket, changedAgoNextDelay, changedAgoResumed;
 import 'template_cards.dart';
 import 'template_expr.dart';
 import 'texture_view.dart';
@@ -74,8 +75,13 @@ class _TemplateCardViewState extends State<TemplateCardView> {
   /// The entities the last build read, listened to and kept subscribed.
   final _watched = <String, ValueListenable<EntityState?>>{};
   Timer? _tick;
+  bool _shown = true;
+  bool _listeningResume = false;
   bool _seconds = false;
   bool _minutes = false;
+  List<DateTime> _agos = const [];
+  String _drawnTimeSig = '';
+  int _earlyRetries = 0;
   String? _forecastOf;
   ValueListenable<List<Map>?>? _forecast;
 
@@ -123,18 +129,24 @@ class _TemplateCardViewState extends State<TemplateCardView> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    _shown = !widget.scope.preview && TickerMode.valuesOf(context).enabled;
     _presence();
+    _syncClock();
   }
 
   void _presence() {
     final type = widget.card.type;
     if (!isPluginCardType(type) || widget.scope.preview) return;
-    pluginCardPresence.shown(this, type, TickerMode.valuesOf(context).enabled);
+    pluginCardPresence.shown(this, type, _shown);
   }
 
   @override
   void didUpdateWidget(TemplateCardView old) {
     super.didUpdateWidget(old);
+    if (old.scope.preview != widget.scope.preview) {
+      _shown = !widget.scope.preview && TickerMode.valuesOf(context).enabled;
+      _syncClock();
+    }
     if (old.card.type != widget.card.type) {
       pluginCardPresence.shown(this, old.card.type, false);
       _presence();
@@ -160,6 +172,7 @@ class _TemplateCardViewState extends State<TemplateCardView> {
     _calendars?.removeListener(_calendarsChanged);
     _releaseTodo();
     _releaseQueue();
+    _setListeningResume(false);
     _tick?.cancel();
     _failure.dispose();
     for (final w in _watched.values) {
@@ -215,13 +228,18 @@ class _TemplateCardViewState extends State<TemplateCardView> {
       _watched[id] = w;
     }
     widget.scope.manager.holdEntities(this, ids);
-    if (s.seconds != _seconds || s.minutes != _minutes) {
+    if (s.seconds != _seconds ||
+        s.minutes != _minutes ||
+        !listEquals(s.agos, _agos)) {
       _seconds = s.seconds;
       _minutes = s.minutes;
+      _agos = List.unmodifiable(s.agos);
+      _earlyRetries = 0;
       _tick?.cancel();
       _tick = null;
-      if (_seconds || _minutes) _schedule();
     }
+    _drawnTimeSig = _timeSignature();
+    _syncClock();
     final view = s.views ? widget.scope.viewPath : null;
     if (view != _view) {
       _view?.removeListener(_changed);
@@ -311,15 +329,88 @@ class _TemplateCardViewState extends State<TemplateCardView> {
     _queueOf = null;
   }
 
-  void _schedule() {
+  void _setListeningResume(bool want) {
+    if (want == _listeningResume) return;
+    _listeningResume = want;
+    if (want) {
+      changedAgoResumed.addListener(_onResumed);
+    } else {
+      changedAgoResumed.removeListener(_onResumed);
+    }
+  }
+
+  String _timeSignature() {
     final now = DateTime.now();
-    final wait = _seconds
-        ? Duration(milliseconds: 1000 - now.millisecond)
-        : Duration(seconds: 60 - now.second, milliseconds: -now.millisecond);
-    _tick = Timer(wait + const Duration(milliseconds: 5), () {
-      if (!mounted) return;
+    return [
+      if (_seconds) 's:${now.second}',
+      if (_minutes)
+        'm:${now.year}-${now.month}-${now.day}-${now.hour}-${now.minute}',
+      for (final t in _agos) 'a:${changedAgoBucket(t)}',
+    ].join('|');
+  }
+
+  void _onResumed() {
+    if (!mounted || !_shown) return;
+    _tick?.cancel();
+    _tick = null;
+    _earlyRetries = 0;
+    if (_timeSignature() != _drawnTimeSig) {
       setState(() {});
-      _schedule();
+    } else {
+      _syncClock();
+    }
+  }
+
+  void _syncClock() {
+    final active = _shown && (_seconds || _minutes || _agos.isNotEmpty);
+    _setListeningResume(active);
+    if (!active) {
+      _tick?.cancel();
+      _tick = null;
+      _earlyRetries = 0;
+      return;
+    }
+    if (_tick == null) _schedule();
+  }
+
+  void _schedule() {
+    _tick?.cancel();
+    _tick = null;
+    if (!_shown || (!_seconds && !_minutes && _agos.isEmpty)) return;
+    Duration? wait;
+    void pick(Duration d) {
+      if (wait == null || d < wait!) wait = d;
+    }
+
+    final now = DateTime.now();
+    if (_seconds) {
+      pick(Duration(milliseconds: 1000 - now.millisecond + 5));
+    }
+    if (_minutes) {
+      pick(
+        Duration(seconds: 60 - now.second, milliseconds: -now.millisecond + 5),
+      );
+    }
+    if (_agos.isNotEmpty) {
+      for (final t in _agos) {
+        pick(changedAgoNextDelay(t));
+      }
+    }
+    if (wait == null) return;
+    if (_earlyRetries > 0) {
+      final minWait = Duration(milliseconds: 16 << _earlyRetries.clamp(0, 12));
+      if (wait! < minWait) wait = minWait;
+    }
+    _tick = Timer(wait!, () {
+      _tick = null;
+      if (!mounted || !_shown) return;
+      if (_timeSignature() != _drawnTimeSig) {
+        _earlyRetries = 0;
+        setState(() {});
+      } else {
+        _earlyRetries++;
+        _schedule();
+      }
     });
   }
 
@@ -458,6 +549,7 @@ class _Scope implements TemplateScope, TemplateFailures {
   final entities = <String>{};
   bool seconds = false;
   bool minutes = false;
+  final agos = <DateTime>[];
   bool views = false;
   bool player = false;
   bool queue = false;
@@ -670,7 +762,7 @@ class _Scope implements TemplateScope, TemplateFailures {
         return DateFormat(h24 ? 'HH:mm' : 'h:mm a', _locale()).format(t);
       case 'ago':
         final t = _time(a.isEmpty ? null : a[0]);
-        _root.minutes = true;
+        if (t != null) _root.agos.add(t);
         return t == null ? '' : changedAgo(context, t);
       case 'minutes_until' || 'hours_until' || 'days_until':
         final t = _time(a.isEmpty ? null : a[0]);

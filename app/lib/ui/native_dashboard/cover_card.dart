@@ -156,12 +156,6 @@ class _CoverCardState extends State<CoverCard> {
     final vertical = card.config['layout'] == 'vertical';
     final controls = coverControls(card, s);
     final mode = controls.isEmpty ? null : controls[_mode % controls.length];
-    final secondary = switch (card.config['secondary_info']) {
-      'none' => null,
-      'last-changed' =>
-        s?.lastChanged == null ? '' : changedAgo(context, s!.lastChanged!),
-      _ => stateText(scope, s),
-    };
     final disc = CardDisc(
       scope: scope,
       icon: card.icon ?? s?.icon ?? domainIcon(s, fallbackDomain: 'cover'),
@@ -176,15 +170,27 @@ class _CoverCardState extends State<CoverCard> {
       textAlign: vertical ? TextAlign.center : TextAlign.start,
       style: scope.titleText,
     );
-    final info = secondary == null
-        ? null
-        : Text(
-            secondary,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            textAlign: vertical ? TextAlign.center : TextAlign.start,
-            style: scope.secondaryText,
-          );
+    final Widget? info = switch (card.config['secondary_info']) {
+      'none' => null,
+      'last-changed' => ChangedAgoBuilder(
+        since: s?.lastChanged,
+        preview: scope.preview,
+        builder: (context, ago) => Text(
+          ago,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          textAlign: vertical ? TextAlign.center : TextAlign.start,
+          style: scope.secondaryText,
+        ),
+      ),
+      _ => Text(
+        stateText(scope, s),
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        textAlign: vertical ? TextAlign.center : TextAlign.start,
+        style: scope.secondaryText,
+      ),
+    };
     final head = vertical
         ? Column(
             mainAxisSize: MainAxisSize.min,
