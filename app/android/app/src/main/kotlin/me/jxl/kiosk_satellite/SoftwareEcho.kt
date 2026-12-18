@@ -49,16 +49,17 @@ object SoftwareEcho {
 
     /**
      * LocalVQE models shipped as assets and copied to app storage on first use:
-     * 200K echo-only model on fast 64-bit ABIs (NEON FP32 + runtime ARMv8.2
-     * FP16 native engine: 0.69 ms/hop on Tab S8, 1.83 ms on Fire HD 10 A76,
-     * 5.70 ms on A55), with automatic startup + runtime fallback to 49K
-     * GTCRN-AEC on slow 64-bit CPUs or 32-bit ARMv7.
+     * 200K echo-only model on 64-bit ABIs and quad-core 32-bit ARMv7 (NEON FP32
+     * + runtime ARMv8.2 FP16 native engine: 0.69 ms/hop on Tab S8, 1.83 ms on
+     * Fire HD 10 A76, 5.70 ms on A55, 7.7 ms on Echo Show 5 Cortex-A53 across
+     * 2 threads), with automatic startup and runtime fallback to 49K GTCRN-AEC
+     * on slower CPUs.
      */
     private const val VQE_MODEL_200K = "localvqe-v1.4-aec-200K-f32.gguf"
     private const val VQE_MODEL_49K = "localvqe-pi-aec-v1-49k-f32.gguf"
 
-    /** Median hop budget (us) for accepting 200K at first load (50% of 16 ms hop). */
-    private const val VQE_200K_MAX_BENCH_US = 8_000
+    /** Hop budget (us) for accepting 200K at first load (62.5% of 16 ms hop). */
+    private const val VQE_200K_MAX_BENCH_US = 10_000
     /** Consecutive active chunks exceeding 75% real-time before stepping down 200K -> 49K. */
     private const val VQE_200K_SLOW_CHUNKS = 20
 
@@ -215,6 +216,8 @@ object SoftwareEcho {
             val sorted = room.copyOf(roomCount).also { it.sort() }
             return sorted[roomCount / 5]
         }
+
+        fun roomFloor(): Int? = roomLevel()
 
         /**
          * A frame the speaker played: [AEC3] once [STRIKES] stretches in a
@@ -440,6 +443,7 @@ object SoftwareEcho {
     private var streamsVersion = -1
 
     private val residualGate = ResidualEchoGate()
+    private var vqe49kHangover = 0
 
     /**
      * Each player owns its processing request. Stopping one cannot disable
@@ -493,10 +497,10 @@ object SoftwareEcho {
     @Volatile var onFastSettle: ((Boolean) -> Unit)? = null
 
     /**
-     * True only while the verified 64-bit LocalVQE 200K model is actively running
-     * with a locked acoustic delay on the current output. False for AEC3, 32-bit
-     * 49K GTCRN, vendor/hardware AEC, Automatic testing, cold boot, and right after
-     * an output change.
+     * True only while the verified LocalVQE 200K model is actively running
+     * with a locked acoustic delay on the current output. False for AEC3,
+     * 49K GTCRN, vendor/hardware AEC, Automatic testing, cold boot and right
+     * after an output change.
      */
     fun isFastSettle(): Boolean =
         enabled &&
@@ -606,6 +610,7 @@ object SoftwareEcho {
                 streams.clear()
                 streamsVersion = -1
                 residualGate.reset()
+                vqe49kHangover = 0
                 updateFastSettle()
                 report("echo cancellation: ${if (wasVqe) "GTCRN" else "AEC3"} off")
             }
@@ -760,11 +765,24 @@ object SoftwareEcho {
                     nativeCapture(h, chunk, at)
                 }
                 levels[f] = MicLevels.meanSquare(chunk, at)
-                // ResidualEchoGate is for WebRTC AEC3 only: LocalVQE's neural mask
-                // already suppresses residual echo without hard-zeroing soft barge-in
-                // consonant onsets.
-                if (vqe == 0L && residualGate.suppress(heard, played, meanAbs(chunk, at), subtractionOnly = usesPrototype)) {
+                // LocalVQE 200K suppresses single-talk echo by 40-50 dB without
+                // gating. WebRTC AEC3 uses ResidualEchoGate, and any slow CPU
+                // that falls back to 49K attenuates single-talk residual echo
+                // toward the measured room floor during realtime answers while
+                // opening immediately on double talk.
+                val left = meanAbs(chunk, at)
+                if (vqe == 0L && residualGate.suppress(heard, played, left, subtractionOnly = usesPrototype)) {
                     java.util.Arrays.fill(chunk, at, at + FRAME_BYTES, 0)
+                } else if (vqe != 0L && vqeModelName == VQE_MODEL_49K && residualGate.realtime) {
+                    if (vqe49kHangover > 0) vqe49kHangover--
+                    if (played >= 100 && heard >= 60) {
+                        val floor = (EchoCheck.roomFloor() ?: 15).coerceAtLeast(10)
+                        if (left >= maxOf(heard * 0.22, floor * 3.0)) {
+                            vqe49kHangover = 20
+                        } else if (vqe49kHangover == 0 && left > floor) {
+                            attenuateFrame(chunk, at, floor.toFloat() / left.toFloat())
+                        }
+                    }
                 }
                 at += FRAME_BYTES
             }
@@ -873,6 +891,17 @@ object SoftwareEcho {
         return sum / FRAME
     }
 
+    /** Scales the 10 ms PCM16 frame at [at] in place by [scale] (0..1). */
+    private fun attenuateFrame(pcm: ByteArray, at: Int, scale: Float) {
+        for (i in 0 until FRAME) {
+            val idx = at + i * 2
+            val raw = ((pcm[idx].toInt() and 0xFF) or (pcm[idx + 1].toInt() shl 8)).toShort().toInt()
+            val out = (raw * scale).toInt().coerceIn(-32768, 32767)
+            pcm[idx] = out.toByte()
+            pcm[idx + 1] = (out shr 8).toByte()
+        }
+    }
+
     /** Frame [f] of this chunk from every source, read at its cursor and summed into [mix]. */
     private fun mixFrame(f: Int) {
         java.util.Arrays.fill(mix, 0)
@@ -914,6 +943,7 @@ object SoftwareEcho {
         if (!working) return
         working = false
         residualGate.reset()
+        vqe49kHangover = 0
         for (stream in streams.values) {
             stream.length = 0
             stream.endNs = 0L

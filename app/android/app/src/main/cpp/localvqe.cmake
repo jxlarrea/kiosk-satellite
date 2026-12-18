@@ -7,12 +7,12 @@
 #   - localvqe-ggml-armv7.patch: ggml's CPU backend made fast on 32-bit ARM
 #     (NEON paths that need VFPv4, 32-bit indexing, small mat-mul and conv
 #     kernels),
-#   - localvqe-armv7.patch: LocalVQE's echo front-end and GTCRN transforms in
-#     NEON, native ARM NEON (FP32 + runtime ARMv8.2 FP16) streaming engine for
-#     the v1.4 200K model, an echo delay kept only after 4 s of playing
-#     reference (upstream keeps the estimate it has 3.5 s in, silence
-#     included), shift-preserving delay updates with 16 ms causal margin,
-#     fast-attack GTCRN RMS gain, localvqe_resume / localvqe_relock /
+#   - localvqe-armv7.patch: LocalVQE's echo front-end, FFT and GTCRN transforms
+#     in NEON, native ARM NEON (FP32 + runtime ARMv8.2 FP16 + 2-thread ARMv7)
+#     streaming engine for the v1.4 200K model, an echo delay kept only after
+#     4 s of playing reference (upstream keeps the estimate it has 3.5 s in,
+#     silence included), shift-preserving delay updates with 16 ms causal
+#     margin, fast-attack GTCRN RMS gain, localvqe_resume / localvqe_relock /
 #     localvqe_seed_delay / localvqe_echo_delay and its companions in its C
 #     API, and its static single-library ggml build on every Android ABI.
 # A local checkout can stand in with -DFETCHCONTENT_SOURCE_DIR_LOCALVQE=<dir>.

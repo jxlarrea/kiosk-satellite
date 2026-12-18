@@ -351,7 +351,7 @@ class TrackClock(private val track: AudioTrack) {
      */
     private var measuredLatencyUs = measuredByRate[rate] ?: -1L
 
-    private companion object {
+    internal companion object {
         /** The last measured latency per sample rate, for the next track at that rate. */
         val measuredByRate = java.util.concurrent.ConcurrentHashMap<Int, Long>()
 
@@ -392,6 +392,17 @@ class TrackClock(private val track: AudioTrack) {
         synchronized(lock) {
             headBase = head()
             headClock.reset()
+            settled = false
+        }
+    }
+
+    /**
+     * The track drained and sat idle past [FRESH_NS] without a flush: keep
+     * [headBase] and [measuredLatencyUs], and require a fresh timestamp before
+     * the next sound starts.
+     */
+    fun markIdle() {
+        synchronized(lock) {
             settled = false
         }
     }
@@ -456,6 +467,18 @@ class TrackTap(
 
     /** See [TrackClock.settled]. */
     val settled: Boolean get() = clock != null || trackClock.settled
+
+    /** Polls the track's timestamp so [settled] updates between capture reads. */
+    fun pollSettled(): Boolean {
+        if (settled) return true
+        presented()
+        return settled
+    }
+
+    /** Marks the clock unsettled after the track drained and sat idle. */
+    fun afterIdleGap() {
+        if (clock == null) trackClock.markIdle()
+    }
 
     init {
         EchoReference.add(this)

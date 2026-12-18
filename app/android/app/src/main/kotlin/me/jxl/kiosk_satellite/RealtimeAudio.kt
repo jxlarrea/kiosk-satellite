@@ -85,6 +85,9 @@ class RealtimeAudio(context: Context, messenger: BinaryMessenger) {
     /** Answer frames of the pieces already played and dropped from [pieces]. */
     private var answerDone = 0L
 
+    /** Monotonic timestamp of the last accepted track write, 0 before the first. */
+    @Volatile private var lastWriteNs = 0L
+
     private val volumeListener: () -> Unit = { applyVolume() }
 
     init {
@@ -165,6 +168,7 @@ class RealtimeAudio(context: Context, messenger: BinaryMessenger) {
             streamWritten = 0L
             answerWritten = 0L
             answerDone = 0L
+            lastWriteNs = 0L
             pieces.clear()
         }
         track = newTrack
@@ -222,6 +226,7 @@ class RealtimeAudio(context: Context, messenger: BinaryMessenger) {
             }
             if (track !== t) break
             if (chunk != null) {
+                if (!leadIn(t, pending, chunk)) continue
                 // Equalized as a whole before any of it is written, so the
                 // tap below hands the canceller what the speaker plays.
                 equalizer.process(chunk.pcm, 0, chunk.pcm.size)
@@ -239,6 +244,7 @@ class RealtimeAudio(context: Context, messenger: BinaryMessenger) {
                                 tap?.wrote(pcm, offset, accepted)
                                 pieces.addLast(longArrayOf(streamWritten, accepted / 2L))
                                 streamWritten += accepted / 2
+                                lastWriteNs = System.nanoTime()
                             }
                             accepted
                         }
@@ -260,6 +266,59 @@ class RealtimeAudio(context: Context, messenger: BinaryMessenger) {
                 continue
             }
         }
+    }
+
+    /**
+     * Feeds short silent steps ahead of an answer until [TrackTap.pollSettled]
+     * confirms a live AudioTrack timestamp (at most [LeadInProcessor.MAX_MS]),
+     * matching Media3's [LeadInProcessor] without feeding continuous silence
+     * between turns. Returns false if [chunk] was flushed while settling.
+     */
+    private fun leadIn(t: AudioTrack, pending: PlaybackPcmQueue, chunk: PlaybackPcmQueue.Chunk): Boolean {
+        val tapNow = tap ?: return true
+        val last = lastWriteNs
+        if (last != 0L && System.nanoTime() - last > TrackClock.FRESH_NS) {
+            val drained = synchronized(lock) { streamPlayed() >= streamWritten }
+            if (drained) tapNow.afterIdleGap()
+        }
+        if (!SoftwareEcho.enabled || tapNow.pollSettled()) return true
+        val stepBytes = maxOf(2, rate / 100 * 2)
+        val silence = ByteArray(stepBytes)
+        var remaining = LeadInProcessor.MAX_MS / 10
+        var cushion = 2
+        while (remaining > 0 && track === t && !tapNow.pollSettled()) {
+            val n = try {
+                pending.write(chunk) {
+                    if (track !== t) return@write -1
+                    val accepted = t.write(silence, 0, stepBytes, AudioTrack.WRITE_NON_BLOCKING)
+                    if (accepted > 0) {
+                        tapNow.wrote(silence, 0, accepted)
+                        streamWritten += accepted / 2
+                        lastWriteNs = System.nanoTime()
+                    }
+                    accepted
+                }
+            } catch (e: Exception) {
+                Log.w(TAG, "lead-in write failed: ${e.message}")
+                -1
+            }
+            if (n == null) return false
+            if (n < 0) return true
+            if (n > 0) {
+                remaining--
+                if (cushion > 0) {
+                    cushion--
+                    continue
+                }
+            }
+            try {
+                Thread.sleep(10)
+            } catch (_: InterruptedException) {
+                Thread.currentThread().interrupt()
+                return false
+            }
+        }
+        return true
     }
 
     /**
@@ -288,6 +347,7 @@ class RealtimeAudio(context: Context, messenger: BinaryMessenger) {
             headBefore = stream
             streamWritten = stream
             answerWritten = heard
+            lastWriteNs = 0L
             runCatching { t.play() }
             headOffset = head(t)
             tap?.flushed()

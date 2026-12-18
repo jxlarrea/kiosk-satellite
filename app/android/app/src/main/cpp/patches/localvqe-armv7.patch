@@ -24,122 +24,335 @@ index be703e7..5159cd5 100644
  
 diff --git a/ggml/daf_fft.h b/ggml/daf_fft.h
 new file mode 100644
-index 0000000..28a13c0
+index 0000000..4cfcc5f
 --- /dev/null
 +++ b/ggml/daf_fft.h
-@@ -0,0 +1,107 @@
+@@ -0,0 +1,320 @@
 +#pragma once
-+// Real FFT shared by the DAF front-end and the GTCRN STFT (header-only, each
-+// translation unit gets its own copies and plan cache).
++// Real FFT shared by the DAF front-end, GTCRN STFT, and native_engine.
 +#include <cmath>
-+#include <map>
++#include <cstring>
++#include <atomic>
++#include <condition_variable>
++#include <memory>
++#include <mutex>
++#include <thread>
 +#include <vector>
 +#include <algorithm>
++#if defined(__ARM_NEON) || defined(__aarch64__)
++#include <arm_neon.h>
++#endif
 +
-+// ── real FFT ───────────────────────────────────────────────────────────────
-+// An n-point real transform runs as an n/2-point complex FFT of the packed
-+// signal (even samples real, odd samples imaginary) plus one split pass.
-+// Twiddles come from per-size tables (computed in double, stored as float).
++// Lightweight 1-helper-thread task runner shared across a single 16 ms hop
++// by daf_frontend and native_engine when n_threads >= 2. Sleeps on cv_go with
++// 0% CPU between hops; spins across back-to-back splits inside [begin_hop, end_hop].
++struct daf_pool {
++    std::mutex mu;
++    std::condition_variable cv_go;
++    std::atomic<uint32_t> job_seq{0};
++    std::atomic<uint32_t> done_seq{0};
++    std::atomic<bool> hop_open{false};
++    bool stop = false;
++
++    void (*worker_fn)(void*) = nullptr;
++    void* worker_arg = nullptr;
++    std::thread th;
++
++    daf_pool() : th([this]() { loop(); }) {}
++
++    ~daf_pool() {
++        {
++            std::lock_guard<std::mutex> lk(mu);
++            stop = true;
++            hop_open.store(false, std::memory_order_release);
++        }
++        cv_go.notify_one();
++        if (th.joinable()) th.join();
++    }
++
++    void begin_hop() {
++        if (!hop_open.load(std::memory_order_relaxed)) {
++            {
++                std::lock_guard<std::mutex> lk(mu);
++                hop_open.store(true, std::memory_order_release);
++            }
++            cv_go.notify_one();
++        }
++    }
++
++    void end_hop() {
++        hop_open.store(false, std::memory_order_release);
++    }
++
++    template <typename F0, typename F1>
++    void run2(F0&& f0, F1&& f1) {
++        using T1 = typename std::remove_reference<F1>::type;
++        const bool auto_hop = !hop_open.load(std::memory_order_relaxed);
++        if (auto_hop) begin_hop();
++        worker_fn = [](void* p) { (*static_cast<T1*>(p))(); };
++        worker_arg = &f1;
++        const uint32_t next = job_seq.load(std::memory_order_relaxed) + 1;
++        job_seq.store(next, std::memory_order_release);
++        f0();
++        while (done_seq.load(std::memory_order_acquire) != next) {
++#if defined(__ARM_NEON) || defined(__aarch64__)
++            __asm__ __volatile__("yield" ::: "memory");
++#endif
++        }
++        if (auto_hop) end_hop();
++    }
++
++    void loop() {
++        uint32_t seen = 0;
++        for (;;) {
++            {
++                std::unique_lock<std::mutex> lk(mu);
++                cv_go.wait(lk, [&]() {
++                    return stop || hop_open.load(std::memory_order_acquire) ||
++                           job_seq.load(std::memory_order_acquire) != seen;
++                });
++                if (stop) break;
++            }
++            for (;;) {
++                const uint32_t cur = job_seq.load(std::memory_order_acquire);
++                if (cur != seen) {
++                    seen = cur;
++                    worker_fn(worker_arg);
++                    done_seq.store(seen, std::memory_order_release);
++                    continue;
++                }
++                if (!hop_open.load(std::memory_order_acquire)) break;
++#if defined(__ARM_NEON) || defined(__aarch64__)
++                __asm__ __volatile__("yield" ::: "memory");
++#endif
++            }
++        }
++    }
++};
++
 +struct daf_fft_plan {
 +    int n = 0;                     // complex size (half the real size)
 +    std::vector<int> rev;          // bit reversal
 +    std::vector<float> wr, wi;     // exp(-2 pi i k / n), k < n/2
++    std::vector<float> st_wr;      // contiguous per-stage twiddles for len >= 8
++    std::vector<float> st_wi;      // sum_{len=8..n} (len/2) = n - 4 floats
 +    std::vector<float> sr, si;     // exp(-2 pi i k / 2n), k <= n (real split)
 +};
 +
-+static const daf_fft_plan& daf_fft_plan_for(int n) {
-+    static thread_local std::map<int, daf_fft_plan> plans;
-+    daf_fft_plan& p = plans[n];
-+    if (p.n == n) return p;
++static inline void daf_fft_build_plan(daf_fft_plan& p, int n, int bits) {
 +    p.n = n;
-+    int bits = 0; while ((1 << bits) < n) bits++;
 +    p.rev.resize(n);
 +    for (int i = 0; i < n; i++) {
-+        int r = 0; for (int b = 0; b < bits; b++) if (i & (1 << b)) r |= 1 << (bits - 1 - b);
++        int r = 0;
++        for (int b = 0; b < bits; b++) if (i & (1 << b)) r |= 1 << (bits - 1 - b);
 +        p.rev[i] = r;
 +    }
-+    p.wr.resize(n / 2); p.wi.resize(n / 2);
++    p.wr.resize(std::max(1, n / 2));
++    p.wi.resize(std::max(1, n / 2));
 +    for (int k = 0; k < n / 2; k++) {
 +        const double a = -2.0 * M_PI * (double)k / (double)n;
-+        p.wr[k] = (float)cos(a); p.wi[k] = (float)sin(a);
++        p.wr[k] = (float)cos(a);
++        p.wi[k] = (float)sin(a);
 +    }
-+    p.sr.resize(n + 1); p.si.resize(n + 1);
++    if (n >= 8) {
++        p.st_wr.resize(n - 4);
++        p.st_wi.resize(n - 4);
++        size_t off = 0;
++        for (int len = 8, step = n / 8; len <= n; len <<= 1, step >>= 1) {
++            const int h = len / 2;
++            for (int k = 0; k < h; k++) {
++                p.st_wr[off + k] = p.wr[(size_t)k * step];
++                p.st_wi[off + k] = p.wi[(size_t)k * step];
++            }
++            off += h;
++        }
++    }
++    p.sr.resize(n + 1);
++    p.si.resize(n + 1);
 +    for (int k = 0; k <= n; k++) {
 +        const double a = -M_PI * (double)k / (double)n;
-+        p.sr[k] = (float)cos(a); p.si[k] = (float)sin(a);
++        p.sr[k] = (float)cos(a);
++        p.si[k] = (float)sin(a);
 +    }
 +    p.sr[0] = 1.0f; p.si[0] = 0.0f; p.sr[n] = -1.0f; p.si[n] = 0.0f;
 +    if (n % 2 == 0) { p.sr[n / 2] = 0.0f; p.si[n / 2] = -1.0f; }
-+    return p;
 +}
 +
-+// in-place complex FFT (inverse: conjugate twiddles, no scaling)
-+static void daf_cfft(const daf_fft_plan& p, float* re, float* im, bool inv) {
++static inline const daf_fft_plan& daf_fft_plan_for(int n) {
++    // Only small power-of-two sizes are used (128, 256, 512, ..., 16384).
++    // Static once-initialized slots avoid std::map and emulated TLS on ARMv7.
++    static daf_fft_plan slots[16];
++    static std::once_flag flags[16];
++    int idx = 0;
++    while ((1 << idx) < n && idx < 15) idx++;
++    if ((1 << idx) == n) {
++        std::call_once(flags[idx], [idx, n]() {
++            daf_fft_build_plan(slots[idx], n, idx);
++        });
++        return slots[idx];
++    }
++    static std::mutex fallback_mu;
++    static std::vector<daf_fft_plan> fallback;
++    std::lock_guard<std::mutex> lk(fallback_mu);
++    for (const auto& p : fallback) if (p.n == n) return p;
++    fallback.emplace_back();
++    int bits = 0; while ((1 << bits) < n) bits++;
++    daf_fft_build_plan(fallback.back(), n, bits);
++    return fallback.back();
++}
++
++static inline void daf_cfft(const daf_fft_plan& p, float* re, float* im, bool inv) {
 +    const int n = p.n;
++    const int* rev = p.rev.data();
 +    for (int i = 0; i < n; i++) {
-+        const int j = p.rev[i];
++        const int j = rev[i];
 +        if (i < j) { std::swap(re[i], re[j]); std::swap(im[i], im[j]); }
 +    }
 +    const float sg = inv ? -1.0f : 1.0f;
-+    for (int len = 2, step = n / 2; len <= n; len <<= 1, step >>= 1) {
++    if (n >= 2) {
++        // len = 2: twiddle is (1, 0)
++        int i = 0;
++#if defined(__ARM_NEON) || defined(__aarch64__)
++        for (; i + 8 <= n; i += 8) {
++            float32x4x2_t r = vld2q_f32(re + i);
++            float32x4x2_t m = vld2q_f32(im + i);
++            float32x4x2_t ro, mo;
++            ro.val[0] = vaddq_f32(r.val[0], r.val[1]);
++            ro.val[1] = vsubq_f32(r.val[0], r.val[1]);
++            mo.val[0] = vaddq_f32(m.val[0], m.val[1]);
++            mo.val[1] = vsubq_f32(m.val[0], m.val[1]);
++            vst2q_f32(re + i, ro);
++            vst2q_f32(im + i, mo);
++        }
++#endif
++        for (; i < n; i += 2) {
++            const float vr = re[i + 1], vi = im[i + 1];
++            re[i + 1] = re[i] - vr; im[i + 1] = im[i] - vi;
++            re[i] += vr;            im[i] += vi;
++        }
++    }
++    if (n >= 4) {
++        // len = 4: k=0 twiddle (1, 0), k=1 twiddle (0, -sg)
++        const float wi1 = -sg;
++        for (int i = 0; i < n; i += 4) {
++            const float vr0 = re[i + 2], vi0 = im[i + 2];
++            re[i + 2] = re[i] - vr0; im[i + 2] = im[i] - vi0;
++            re[i] += vr0;            im[i] += vi0;
++            const float vr1 = -im[i + 3] * wi1, vi1 = re[i + 3] * wi1;
++            re[i + 3] = re[i + 1] - vr1; im[i + 3] = im[i + 1] - vi1;
++            re[i + 1] += vr1;            im[i + 1] += vi1;
++        }
++    }
++    size_t off = 0;
++    const float* st_wr = p.st_wr.data();
++    const float* st_wi = p.st_wi.data();
++#if defined(__ARM_NEON) || defined(__aarch64__)
++    const float32x4_t vsg = vdupq_n_f32(sg);
++#endif
++    for (int len = 8; len <= n; len <<= 1) {
 +        const int h = len / 2;
-+        for (int k = 0; k < h; k++) {
-+            const float wr = p.wr[(size_t)k * step], wi = sg * p.wi[(size_t)k * step];
-+            for (int i = k; i < n; i += len) {
-+                const int b = i + h;
++        const float* wrp = st_wr + off;
++        const float* wip = st_wi + off;
++        for (int i = 0; i < n; i += len) {
++            int k = 0;
++#if defined(__ARM_NEON) || defined(__aarch64__)
++            for (; k + 4 <= h; k += 4) {
++                const float32x4_t wr = vld1q_f32(wrp + k);
++                const float32x4_t wi = vmulq_f32(vsg, vld1q_f32(wip + k));
++                const float32x4_t rb = vld1q_f32(re + i + h + k);
++                const float32x4_t ib = vld1q_f32(im + i + h + k);
++                const float32x4_t ri = vld1q_f32(re + i + k);
++                const float32x4_t ii = vld1q_f32(im + i + k);
++                const float32x4_t vr = vsubq_f32(vmulq_f32(rb, wr), vmulq_f32(ib, wi));
++                const float32x4_t vi = vaddq_f32(vmulq_f32(rb, wi), vmulq_f32(ib, wr));
++                vst1q_f32(re + i + h + k, vsubq_f32(ri, vr));
++                vst1q_f32(im + i + h + k, vsubq_f32(ii, vi));
++                vst1q_f32(re + i + k,     vaddq_f32(ri, vr));
++                vst1q_f32(im + i + k,     vaddq_f32(ii, vi));
++            }
++#endif
++            for (; k < h; k++) {
++                const int b = i + k + h;
++                const float wr = wrp[k], wi = sg * wip[k];
 +                const float vr = re[b]*wr - im[b]*wi, vi = re[b]*wi + im[b]*wr;
-+                re[b] = re[i] - vr; im[b] = im[i] - vi;
-+                re[i] += vr;        im[i] += vi;
++                re[b] = re[i + k] - vr; im[b] = im[i + k] - vi;
++                re[i + k] += vr;        im[i + k] += vi;
 +            }
 +        }
++        off += h;
 +    }
 +}
 +
-+// rfft of x (n real) -> nb = n/2+1 bins
-+static void rfft(const float* x, int n, float* outr, float* outi) {
++static inline void rfft(const float* x, int n, float* outr, float* outi) {
 +    const int h = n / 2;
 +    const daf_fft_plan& p = daf_fft_plan_for(h);
-+    static thread_local std::vector<float> zr, zi;
-+    zr.resize(h); zi.resize(h);
-+    for (int m = 0; m < h; m++) { zr[m] = x[2*m]; zi[m] = x[2*m + 1]; }
-+    daf_cfft(p, zr.data(), zi.data(), false);
-+    for (int k = 0; k <= h; k++) {
-+        const int a = k % h, b = (h - k) % h;
-+        const float Zr = zr[a], Zi = zi[a], Cr = zr[b], Ci = -zi[b];
++    float stack_r[2048], stack_i[2048];
++    std::vector<float> heap_r, heap_i;
++    float* zr = stack_r; float* zi = stack_i;
++    if (h > 2048) { heap_r.resize(h); heap_i.resize(h); zr = heap_r.data(); zi = heap_i.data(); }
++    int m = 0;
++#if defined(__ARM_NEON) || defined(__aarch64__)
++    for (; m + 4 <= h; m += 4) {
++        float32x4x2_t v = vld2q_f32(x + 2 * m);
++        vst1q_f32(zr + m, v.val[0]);
++        vst1q_f32(zi + m, v.val[1]);
++    }
++#endif
++    for (; m < h; m++) { zr[m] = x[2*m]; zi[m] = x[2*m + 1]; }
++    daf_cfft(p, zr, zi, false);
++    outr[0] = zr[0] + zi[0]; outi[0] = 0.0f;
++    outr[h] = zr[0] - zi[0]; outi[h] = 0.0f;
++    const float* sr = p.sr.data(); const float* si = p.si.data();
++    for (int k = 1; k < h; k++) {
++        const int b = h - k;
++        const float Zr = zr[k], Zi = zi[k], Cr = zr[b], Ci = -zi[b];
 +        const float Er = 0.5f * (Zr + Cr), Ei = 0.5f * (Zi + Ci);
 +        const float Or = 0.5f * (Zi - Ci), Oi = -0.5f * (Zr - Cr);
-+        const float wr = p.sr[k], wi = p.si[k];
++        const float wr = sr[k], wi = si[k];
 +        outr[k] = Er + (Or*wr - Oi*wi);
 +        outi[k] = Ei + (Or*wi + Oi*wr);
 +    }
 +}
 +
-+// irfft: nb = n/2+1 bins (hermitian) -> n real samples. Like a full complex
-+// inverse that keeps only the real part, it ignores Im of bins 0 and n/2.
-+static void irfft(const float* br, const float* bi, int n, float* out) {
++static inline void irfft(const float* br, const float* bi, int n, float* out) {
 +    const int h = n / 2;
 +    const daf_fft_plan& p = daf_fft_plan_for(h);
-+    static thread_local std::vector<float> zr, zi;
-+    zr.resize(h); zi.resize(h);
-+    for (int k = 0; k < h; k++) {
++    float stack_r[2048], stack_i[2048];
++    std::vector<float> heap_r, heap_i;
++    float* zr = stack_r; float* zi = stack_i;
++    if (h > 2048) { heap_r.resize(h); heap_i.resize(h); zr = heap_r.data(); zi = heap_i.data(); }
++    zr[0] = 0.5f * (br[0] + br[h]);
++    zi[0] = 0.5f * (br[0] - br[h]);
++    const float* sr = p.sr.data(); const float* si = p.si.data();
++    for (int k = 1; k < h; k++) {
 +        const int c = h - k;
-+        const float Xr = br[k], Xi = k == 0 ? 0.0f : bi[k];
-+        const float Cr = br[c], Ci = c == h ? 0.0f : -bi[c];
++        const float Xr = br[k], Xi = bi[k];
++        const float Cr = br[c], Ci = -bi[c];
 +        const float Er = 0.5f * (Xr + Cr), Ei = 0.5f * (Xi + Ci);
 +        const float Dr = 0.5f * (Xr - Cr), Di = 0.5f * (Xi - Ci);
-+        const float ur = p.sr[k], ui = -p.si[k];          // exp(+2 pi i k / n)
++        const float ur = sr[k], ui = -si[k];
 +        const float Or = Dr*ur - Di*ui, Oi = Dr*ui + Di*ur;
 +        zr[k] = Er - Oi; zi[k] = Ei + Or;
 +    }
-+    daf_cfft(p, zr.data(), zi.data(), true);
++    daf_cfft(p, zr, zi, true);
 +    const float s = 1.0f / (float)h;
-+    for (int m = 0; m < h; m++) { out[2*m] = zr[m] * s; out[2*m + 1] = zi[m] * s; }
++    int m = 0;
++#if defined(__ARM_NEON) || defined(__aarch64__)
++    const float32x4_t vs = vdupq_n_f32(s);
++    for (; m + 4 <= h; m += 4) {
++        float32x4x2_t v;
++        v.val[0] = vmulq_f32(vld1q_f32(zr + m), vs);
++        v.val[1] = vmulq_f32(vld1q_f32(zi + m), vs);
++        vst2q_f32(out + 2 * m, v);
++    }
++#endif
++    for (; m < h; m++) { out[2*m] = zr[m] * s; out[2*m + 1] = zi[m] * s; }
 +}
 diff --git a/ggml/daf_frontend.cpp b/ggml/daf_frontend.cpp
-index 23ad059..9618ebc 100644
+index 23ad059..ba97ff3 100644
 --- a/ggml/daf_frontend.cpp
 +++ b/ggml/daf_frontend.cpp
-@@ -3,55 +3,186 @@
+@@ -3,55 +3,225 @@
  #include <cstring>
  #include <cstdio>
  #include <algorithm>
@@ -243,6 +456,45 @@ index 23ad059..9618ebc 100644
 +static inline float32x4_t daf_tanh4(float32x4_t x) {
 +    const float32x4_t s = daf_rcp4(vaddq_f32(vdupq_n_f32(1.0f), daf_exp4(vmulq_f32(vdupq_n_f32(-2.0f), x))));
 +    return vsubq_f32(vaddq_f32(s, s), vdupq_n_f32(1.0f));
++}
++static inline float32x4_t daf_sqrt4(float32x4_t x) {
++#if defined(__aarch64__)
++    return vsqrtq_f32(x);
++#else
++    const uint32x4_t nz = vcgtq_f32(x, vdupq_n_f32(0.0f));
++    float32x4_t r = vrsqrteq_f32(x);
++    r = vmulq_f32(r, vrsqrtsq_f32(vmulq_f32(x, r), r));
++    r = vmulq_f32(r, vrsqrtsq_f32(vmulq_f32(x, r), r));
++    return vreinterpretq_f32_u32(vandq_u32(vreinterpretq_u32_f32(vmulq_f32(x, r)), nz));
++#endif
++}
++static inline float32x4_t daf_log10e4(float32x4_t v) {
++    float32x4_t x = vaddq_f32(v, vdupq_n_f32(1e-10f));
++    int32x4_t ux = vreinterpretq_s32_f32(x);
++    int32x4_t exp_i = vsubq_s32(vshrq_n_s32(ux, 23), vdupq_n_s32(127));
++    ux = vorrq_s32(vandq_s32(ux, vdupq_n_s32(0x007fffff)), vdupq_n_s32(0x3f800000));
++    float32x4_t m = vreinterpretq_f32_s32(ux);
++    uint32x4_t gt = vcgtq_f32(m, vdupq_n_f32(1.41421356237f));
++    m = vbslq_f32(gt, vmulq_f32(m, vdupq_n_f32(0.5f)), m);
++    exp_i = vsubq_s32(exp_i, vreinterpretq_s32_u32(gt));
++    float32x4_t f = vsubq_f32(m, vdupq_n_f32(1.0f));
++    float32x4_t f2 = vmulq_f32(f, f);
++    float32x4_t f3 = vmulq_f32(f2, f);
++    float32x4_t p = vdupq_n_f32(7.0376836292E-2f);
++    p = vmlaq_f32(vdupq_n_f32(-1.1514610310E-1f), p, f);
++    p = vmlaq_f32(vdupq_n_f32(1.1676998740E-1f), p, f);
++    p = vmlaq_f32(vdupq_n_f32(-1.2420140846E-1f), p, f);
++    p = vmlaq_f32(vdupq_n_f32(1.4249322787E-1f), p, f);
++    p = vmlaq_f32(vdupq_n_f32(-1.6668057665E-1f), p, f);
++    p = vmlaq_f32(vdupq_n_f32(2.0000714765E-1f), p, f);
++    p = vmlaq_f32(vdupq_n_f32(-2.4999993993E-1f), p, f);
++    p = vmlaq_f32(vdupq_n_f32(3.3333331174E-1f), p, f);
++    float32x4_t ef = vcvtq_f32_s32(exp_i);
++    float32x4_t y = vmlaq_f32(vmulq_f32(ef, vdupq_n_f32(-2.12194440e-4f)), p, f3);
++    y = vsubq_f32(y, vmulq_f32(vdupq_n_f32(0.5f), f2));
++    y = vaddq_f32(f, y);
++    y = vmlaq_f32(y, ef, vdupq_n_f32(0.693359375f));
++    return vmulq_f32(y, vdupq_n_f32(0.4342944819032518f));
 +}
 +#endif
 +
@@ -366,7 +618,7 @@ index 23ad059..9618ebc 100644
  
  // ── weight loading ─────────────────────────────────────────────────────────
  static bool fetchw(const dvqe_graph_model& m, const char* name, std::vector<float>& v) {
-@@ -145,6 +276,7 @@ void daf_reset(daf_frontend& fe) {
+@@ -145,6 +315,7 @@ void daf_reset(daf_frontend& fe) {
      fe.P.assign((size_t)N*NB + 16, daf_frontend::P_INIT);
      fe.x_old.assign(M, 0);
      fe.p_idx = 0;
@@ -374,7 +626,7 @@ index 23ad059..9618ebc 100644
      fe.hg.assign(8, 0);
      fe.hb.assign((size_t)NB*16, 0);
      fe.hp.assign((size_t)N*8, 0);
-@@ -152,15 +284,39 @@ void daf_reset(daf_frontend& fe) {
+@@ -152,13 +323,54 @@ void daf_reset(daf_frontend& fe) {
      fe.gcc_Si.assign(daf_frontend::G_NFFT/2 + 1, 0);
      fe.mic_ring.assign(daf_frontend::G_WIN, 0);
      fe.ref_ring.assign(daf_frontend::G_WIN, 0);
@@ -388,8 +640,25 @@ index 23ad059..9618ebc 100644
 +    fe.gcc_lag = -1;
      fe.ref_dline.assign(daf_frontend::G_MAXLAG + daf_frontend::M, 0);
      fe.ref_dpos = 0;
- }
- 
++    const int NF = daf_frontend::NFFT;
++    constexpr int SB = (daf_frontend::NB + 3) & ~3;
++    constexpr int SP = daf_frontend::N;
++    fe.xn.resize(NF); fe.Xr_.resize(NB); fe.Xi_.resize(NB);
++    fe.Yr.resize(NB); fe.Yi.resize(NB); fe.buf.resize(NF);
++    fe.Er.resize(NB); fe.Ei.resize(NB); fe.Dr.resize(NB); fe.Di.resize(NB); fe.X2.resize(NB);
++    fe.fb.resize(10); fe.fbn.resize(18); fe.fg.resize(10); fe.gi.resize(48); fe.gh.resize(48);
++    fe.gbin.resize(SB); fe.spart.resize(N); fe.mu.resize((size_t)N * NB);
++    fe.meanP.resize(NB); fe.fbins.resize((size_t)NB * 10); fe.Rt.resize(NB);
++    fe.xb.resize((size_t)18 * SB); fe.hbS.resize((size_t)16 * SB);
++    fe.gib.resize((size_t)48 * SB); fe.ghb.resize((size_t)48 * SB);
++    fe.xp.resize((size_t)10 * SP); fe.hpS.resize((size_t)8 * SP);
++    fe.gip.resize((size_t)24 * SP); fe.ghp.resize((size_t)24 * SP);
++    fe.zb.resize(SB); fe.zp.resize(SP); fe.ph2.resize(N); fe.ppm.resize(N);
++    fe.E2r.resize(NB); fe.E2i.resize(NB);
++    fe.kz_r.resize(NB); fe.kz_i.resize(NB);
++    fe.yr1.resize(NB); fe.yi1.resize(NB); fe.x2_1.resize(NB); fe.psum1.resize(NB);
++}
++
 +void daf_resume(daf_frontend& fe) {
 +    std::fill(fe.Xr_r.begin(), fe.Xr_r.end(), 0.0f);
 +    std::fill(fe.Xr_i.begin(), fe.Xr_i.end(), 0.0f);
@@ -409,12 +678,10 @@ index 23ad059..9618ebc 100644
 +    fe.gcc_lag = -1;
 +    fe.cur_shift = 0;
 +    fe.gcc_locked = false;
-+}
-+
+ }
+ 
  // torch GRUCell: gates [r,z,n]; h' = (1-z)*n + z*h
- static void gru_cell(const float* x, int nin, float* h, int nh,
-                      const float* wih, const float* whh,
-@@ -177,9 +333,9 @@ static void gru_cell(const float* x, int nin, float* h, int nh,
+@@ -177,9 +389,9 @@ static void gru_cell(const float* x, int nin, float* h, int nh,
          gh[g] = t;
      }
      for (int i = 0; i < nh; i++) {
@@ -427,7 +694,7 @@ index 23ad059..9618ebc 100644
          h[i] = (1.0f - z) * n + z * h[i];
      }
  }
-@@ -200,21 +356,77 @@ static void cos_ln(const float* in, float* out, const float* w, const float* b,
+@@ -200,21 +412,83 @@ static void cos_ln(const float* in, float* out, const float* w, const float* b,
  static inline float log10e(float x) { return log10f(x + 1e-10f); }
  
  // ── GCC-PHAT (gated growing sum); updates fe.cur_shift every hop ───────────
@@ -482,8 +749,8 @@ index 23ad059..9618ebc 100644
  static void gcc_update(daf_frontend& fe) {
      if (fe.gcc_locked) return;
      const int W = daf_frontend::G_WIN, NF = daf_frontend::G_NFFT;
-     static thread_local std::vector<float> Xr(NF/2+1), Xi(NF/2+1), Dr(NF/2+1), Di(NF/2+1);
-     static thread_local std::vector<float> pad(NF), c(NF);
+-    static thread_local std::vector<float> Xr(NF/2+1), Xi(NF/2+1), Dr(NF/2+1), Di(NF/2+1);
+-    static thread_local std::vector<float> pad(NF), c(NF);
      float rms = 0;
 -    for (int i = 0; i < W; i++) rms += fe.ref_ring[i] * fe.ref_ring[i];
 +    // the rings are circular from ring_pos: read them oldest first
@@ -499,6 +766,14 @@ index 23ad059..9618ebc 100644
 +        rms > fe.gcc_maxrms * powf(10.0f, -daf_frontend::G_GATE_DB / 20.0f);
 +    // A window that adds nothing leaves the estimate where it was.
 +    if (!keep) return;
++    if (fe.gcc_Xr.size() < (size_t)(NF / 2 + 1)) {
++        fe.gcc_Xr.resize(NF / 2 + 1); fe.gcc_Xi.resize(NF / 2 + 1);
++        fe.gcc_Dr.resize(NF / 2 + 1); fe.gcc_Di.resize(NF / 2 + 1);
++        fe.gcc_pad.resize(NF); fe.gcc_c.resize(NF);
++    }
++    auto& Xr = fe.gcc_Xr; auto& Xi = fe.gcc_Xi;
++    auto& Dr = fe.gcc_Dr; auto& Di = fe.gcc_Di;
++    auto& pad = fe.gcc_pad; auto& c = fe.gcc_c;
 +    {
 +        std::memcpy(pad.data(), fe.ref_ring.data() + r0, n1 * sizeof(float));
 +        std::memcpy(pad.data() + n1, fe.ref_ring.data(), r0 * sizeof(float));
@@ -510,7 +785,7 @@ index 23ad059..9618ebc 100644
          std::memset(pad.data() + W, 0, (NF - W) * sizeof(float));
          rfft(pad.data(), NF, Dr.data(), Di.data());
          for (int k = 0; k <= NF/2; k++) {
-@@ -225,6 +437,7 @@ static void gcc_update(daf_frontend& fe) {
+@@ -225,6 +499,7 @@ static void gcc_update(daf_frontend& fe) {
              fe.gcc_Si[k] += si / mag;
          }
      }
@@ -518,7 +793,7 @@ index 23ad059..9618ebc 100644
      irfft(fe.gcc_Sr.data(), fe.gcc_Si.data(), NF, c.data());
      int best = 0; float peak = c[0], asum = 0;
      for (int l = 0; l < daf_frontend::G_MAXLAG; l++) {
-@@ -233,22 +446,275 @@ static void gcc_update(daf_frontend& fe) {
+@@ -233,22 +508,320 @@ static void gcc_update(daf_frontend& fe) {
      }
      const float conf = peak / (asum / daf_frontend::G_MAXLAG + 1e-12f);
      fe.gcc_conf = conf;
@@ -588,13 +863,14 @@ index 23ad059..9618ebc 100644
 +// read of H, X and P. The partition sums run four partitions at a time, one
 +// per vector lane (a 4x4 transpose turns rows into lanes), so no sum is
 +// reordered.
-+static void block_stats(const daf_frontend& fe, float* yr, float* yi, float* x2, float* psum,
-+                        float* h2, float* pm) {
-+    const int N = daf_frontend::N, NB = daf_frontend::NB;
++static void block_stats_range(const daf_frontend& fe, int p_beg, int p_end,
++                              float* yr, float* yi, float* x2, float* psum,
++                              float* h2, float* pm) {
++    const int NB = daf_frontend::NB;
 +#if DAF_NEON
 +    std::fill(yr, yr + NB, 0.0f); std::fill(yi, yi + NB, 0.0f);
 +    std::fill(x2, x2 + NB, 0.0f); std::fill(psum, psum + NB, 0.0f);
-+    for (int p = 0; p < N; p += 4) {
++    for (int p = p_beg; p < p_end; p += 4) {
 +        const float *xr[4], *xi[4], *pp[4], *hr[4], *hi[4];
 +        for (int j = 0; j < 4; j++) {
 +            const size_t o = (size_t)(p + j) * NB, ox = xrow(fe, p + j);
@@ -637,29 +913,43 @@ index 23ad059..9618ebc 100644
 +        for (int j = 0; j < 4; j++) { h2[p + j] = th[j]; pm[p + j] = tp[j]; }
 +    }
 +#else
-+    predict_echo(fe, yr, yi);
-+    for (int k0 = 0; k0 < NB; k0 += 16) {
-+        const int kn = std::min(16, NB - k0);
-+        float a2[16] = {0}, am[16] = {0};
-+        for (int p = 0; p < N; p++) {
-+            const float* __restrict xr = &fe.Xr_r[xrow(fe, p)] + k0;
-+            const float* __restrict xi = &fe.Xr_i[xrow(fe, p)] + k0;
-+            const float* __restrict pp = &fe.P[(size_t)p*NB] + k0;
-+            for (int k = 0; k < 16; k++) {
-+                a2[k] += xr[k]*xr[k] + xi[k]*xi[k];
-+                am[k] += pp[k];
-+            }
-+        }
-+        for (int k = 0; k < kn; k++) { x2[k0+k] = a2[k]; psum[k0+k] = am[k]; }
-+    }
-+    for (int p = 0; p < N; p++) {
++    std::fill(yr, yr + NB, 0.0f); std::fill(yi, yi + NB, 0.0f);
++    std::fill(x2, x2 + NB, 0.0f); std::fill(psum, psum + NB, 0.0f);
++    for (int p = p_beg; p < p_end; p++) {
 +        float s2 = 0, sm = 0;
 +        const float* hr = &fe.Hr[(size_t)p*NB]; const float* hi = &fe.Hi[(size_t)p*NB];
++        const float* xr = &fe.Xr_r[xrow(fe, p)]; const float* xi = &fe.Xr_i[xrow(fe, p)];
 +        const float* pp = &fe.P[(size_t)p*NB];
-+        for (int k = 0; k < NB; k++) { s2 += hr[k]*hr[k] + hi[k]*hi[k]; sm += pp[k]; }
++        for (int k = 0; k < NB; k++) {
++            yr[k] += hr[k]*xr[k] - hi[k]*xi[k];
++            yi[k] += hr[k]*xi[k] + hi[k]*xr[k];
++            x2[k] += xr[k]*xr[k] + xi[k]*xi[k];
++            psum[k] += pp[k];
++            s2 += hr[k]*hr[k] + hi[k]*hi[k];
++            sm += pp[k];
++        }
 +        h2[p] = s2; pm[p] = sm;
 +    }
 +#endif
++}
++
++static void block_stats(daf_frontend& fe, float* yr, float* yi, float* x2, float* psum,
++                        float* h2, float* pm) {
++    const int N = daf_frontend::N, NB = daf_frontend::NB;
++    if (fe.pool) {
++        const int mid = N / 2;
++        float* yr1 = fe.yr1.data(); float* yi1 = fe.yi1.data();
++        float* x2_1 = fe.x2_1.data(); float* ps1 = fe.psum1.data();
++        fe.pool->run2(
++            [&]() { block_stats_range(fe, 0, mid, yr, yi, x2, psum, h2, pm); },
++            [&]() { block_stats_range(fe, mid, N, yr1, yi1, x2_1, ps1, h2, pm); });
++        for (int k = 0; k < NB; k++) {
++            yr[k] += yr1[k]; yi[k] += yi1[k];
++            x2[k] += x2_1[k]; psum[k] += ps1[k];
++        }
++        return;
++    }
++    block_stats_range(fe, 0, N, yr, yi, x2, psum, h2, pm);
 +}
 +
 +// One Kalman element: mu and the new P from the old P and H.
@@ -680,22 +970,18 @@ index 23ad059..9618ebc 100644
 +// H += mu E conj(X), then (yr set) the next data-reuse repeat's echo
 +// prediction from the new H. Same per-element order as running the Kalman
 +// loop, the update loop and predict_echo one after another.
-+static void kalman_update(daf_frontend& fe, const float* er, const float* ei, const float* x2_,
-+                          const float* Rt, const float* gb_, const float* spart, float* mu,
-+                          float* yr, float* yi) {
-+    const int N = daf_frontend::N, NB = daf_frontend::NB;
++static void kalman_update_range(daf_frontend& fe, int p_beg, int p_end,
++                                const float* er, const float* ei, const float* x2_,
++                                const float* Rt, const float* gb_, const float* spart, float* mu,
++                                float* yr, float* yi) {
++    const int NB = daf_frontend::NB;
 +#if DAF_NEON
 +    const float A2 = daf_frontend::A_DECAY * daf_frontend::A_DECAY;
 +    const float32x4_t half = vdupq_n_f32(0.5f), one = vdupq_n_f32(1.0f), two = vdupq_n_f32(2.0f),
 +        zero = vdupq_n_f32(0.0f), eps = vdupq_n_f32(1e-10f), pmin = vdupq_n_f32(1e-12f),
 +        a2 = vdupq_n_f32(A2), a2c = vdupq_n_f32(1.0f - A2);
-+    // Partition-major: every array streams through memory in order (a
-+    // bin-tiled walk down the partitions fetched each cache line twice). The
-+    // prediction sums live in yr/yi in L1, each bin still summing p in order.
-+    static thread_local std::vector<float> zr, zi;
-+    if (!yr) { zr.resize(NB); zi.resize(NB); yr = zr.data(); yi = zi.data(); }
 +    std::fill(yr, yr + NB, 0.0f); std::fill(yi, yi + NB, 0.0f);
-+    for (int p = 0; p < N; p++) {
++    for (int p = p_beg; p < p_end; p++) {
 +        const size_t o = (size_t)p*NB, ox = xrow(fe, p);
 +        float* pp = &fe.P[o]; float* hr = &fe.Hr[o]; float* hi = &fe.Hi[o]; float* mp = mu + o;
 +        const float* xr = &fe.Xr_r[ox]; const float* xi = &fe.Xr_i[ox];
@@ -735,12 +1021,13 @@ index 23ad059..9618ebc 100644
 +        }
 +    }
 +#else
-+    for (int p = 0; p < N; p++)
++    std::fill(yr, yr + NB, 0.0f); std::fill(yi, yi + NB, 0.0f);
++    for (int p = p_beg; p < p_end; p++)
 +        for (int k = 0; k < NB; k++) {
 +            const size_t o = (size_t)p*NB + k;
 +            mu[o] = kalman_elem(fe.P[o], fe.Hr[o], fe.Hi[o], x2_[k], Rt[k], gb_[k], spart[p]);
 +        }
-+    for (int p = 0; p < N; p++) {
++    for (int p = p_beg; p < p_end; p++) {
 +        float* __restrict hr = &fe.Hr[(size_t)p*NB];
 +        float* __restrict hi = &fe.Hi[(size_t)p*NB];
 +        const float* __restrict xr = &fe.Xr_r[xrow(fe, p)];
@@ -749,16 +1036,35 @@ index 23ad059..9618ebc 100644
 +        for (int k = 0; k < NB; k++) {
 +            hr[k] += mp[k] * (er[k]*xr[k] + ei[k]*xi[k]);
 +            hi[k] += mp[k] * (ei[k]*xr[k] - er[k]*xi[k]);
++            yr[k] += hr[k]*xr[k] - hi[k]*xi[k];
++            yi[k] += hr[k]*xi[k] + hi[k]*xr[k];
 +        }
 +    }
-+    if (yr) predict_echo(fe, yr, yi);
 +#endif
 +}
 +
-+// ── H += mu E conj(X) over all partitions and bins ─────────────────────────
-+static void update_filter(daf_frontend& fe, const float* er, const float* ei, const float* mu) {
++static void kalman_update(daf_frontend& fe, const float* er, const float* ei, const float* x2_,
++                          const float* Rt, const float* gb_, const float* spart, float* mu,
++                          float* yr, float* yi) {
 +    const int N = daf_frontend::N, NB = daf_frontend::NB;
-+    for (int p = 0; p < N; p++) {
++    if (!yr) { yr = fe.kz_r.data(); yi = fe.kz_i.data(); }
++    if (fe.pool) {
++        const int mid = N / 2;
++        float* yr1 = fe.yr1.data(); float* yi1 = fe.yi1.data();
++        fe.pool->run2(
++            [&]() { kalman_update_range(fe, 0, mid, er, ei, x2_, Rt, gb_, spart, mu, yr, yi); },
++            [&]() { kalman_update_range(fe, mid, N, er, ei, x2_, Rt, gb_, spart, mu, yr1, yi1); });
++        for (int k = 0; k < NB; k++) { yr[k] += yr1[k]; yi[k] += yi1[k]; }
++        return;
++    }
++    kalman_update_range(fe, 0, N, er, ei, x2_, Rt, gb_, spart, mu, yr, yi);
++}
++
++// ── H += mu E conj(X) over all partitions and bins ─────────────────────────
++static void update_filter_range(daf_frontend& fe, int p_beg, int p_end,
++                                const float* er, const float* ei, const float* mu) {
++    const int NB = daf_frontend::NB;
++    for (int p = p_beg; p < p_end; p++) {
 +        float* __restrict hr = &fe.Hr[(size_t)p*NB];
 +        float* __restrict hi = &fe.Hi[(size_t)p*NB];
 +        const float* __restrict xr = &fe.Xr_r[xrow(fe, p)];
@@ -774,11 +1080,22 @@ index 23ad059..9618ebc 100644
 +        }
 +#endif
 +        for (; k < NB; k++) {
-+            // E * mu * conj(X)
 +            hr[k] += mp[k] * (er[k]*xr[k] + ei[k]*xi[k]);
 +            hi[k] += mp[k] * (ei[k]*xr[k] - er[k]*xi[k]);
 +        }
 +    }
++}
++
++static void update_filter(daf_frontend& fe, const float* er, const float* ei, const float* mu) {
++    const int N = daf_frontend::N;
++    if (fe.pool) {
++        const int mid = N / 2;
++        fe.pool->run2(
++            [&]() { update_filter_range(fe, 0, mid, er, ei, mu); },
++            [&]() { update_filter_range(fe, mid, N, er, ei, mu); });
++        return;
++    }
++    update_filter_range(fe, 0, N, er, ei, mu);
 +}
 +
  // ── one M-sample filter block ──────────────────────────────────────────────
@@ -786,21 +1103,26 @@ index 23ad059..9618ebc 100644
                        float* e_out) {
      const int M = daf_frontend::M, N = daf_frontend::N, NB = daf_frontend::NB,
                NF = daf_frontend::NFFT;
-+    constexpr int SB = (daf_frontend::NB + 3) & ~3;   // bin stride for the batched GRU
-+    constexpr int SP = daf_frontend::N;                // partition stride (multiple of 4)
-     static thread_local std::vector<float> xn(NF), Xr_(NB), Xi_(NB),
-         Yr(NB), Yi(NB), buf(NF), Er(NB), Ei(NB), Dr(NB), Di(NB), X2(NB),
+-    static thread_local std::vector<float> xn(NF), Xr_(NB), Xi_(NB),
+-        Yr(NB), Yi(NB), buf(NF), Er(NB), Ei(NB), Dr(NB), Di(NB), X2(NB),
 -        fb(10), fbn(18), fg(10), gi(48), gh(48), gbin(NB), spart(N),
 -        mu((size_t)N*NB), meanP(NB), fbins((size_t)NB*10);
-+        fb(10), fbn(18), fg(10), gi(48), gh(48), gbin(SB), spart(N),
-+        mu((size_t)N*NB), meanP(NB), fbins((size_t)NB*10), Rt(NB),
-+        xb((size_t)18*SB), hbS((size_t)16*SB), gib((size_t)48*SB), ghb((size_t)48*SB),
-+        xp((size_t)10*SP), hpS((size_t)8*SP), gip((size_t)24*SP), ghp((size_t)24*SP),
-+        zb(SB), zp(SP), ph2(N), ppm(N), E2r(NB), E2i(NB);
++    constexpr int SB = (daf_frontend::NB + 3) & ~3;   // bin stride for the batched GRU
++    constexpr int SP = daf_frontend::N;                // partition stride (multiple of 4)
++    auto& xn = fe.xn; auto& Xr_ = fe.Xr_; auto& Xi_ = fe.Xi_;
++    auto& Yr = fe.Yr; auto& Yi = fe.Yi; auto& buf = fe.buf;
++    auto& Er = fe.Er; auto& Ei = fe.Ei; auto& Dr = fe.Dr; auto& Di = fe.Di; auto& X2 = fe.X2;
++    auto& fb = fe.fb; auto& fbn = fe.fbn; auto& fg = fe.fg; auto& gi = fe.gi; auto& gh = fe.gh;
++    auto& gbin = fe.gbin; auto& spart = fe.spart; auto& mu = fe.mu;
++    auto& meanP = fe.meanP; auto& fbins = fe.fbins; auto& Rt = fe.Rt;
++    auto& xb = fe.xb; auto& hbS = fe.hbS; auto& gib = fe.gib; auto& ghb = fe.ghb;
++    auto& xp = fe.xp; auto& hpS = fe.hpS; auto& gip = fe.gip; auto& ghp = fe.ghp;
++    auto& zb = fe.zb; auto& zp = fe.zp; auto& ph2 = fe.ph2; auto& ppm = fe.ppm;
++    auto& E2r = fe.E2r; auto& E2i = fe.E2i;
  
      // analysis
      std::memcpy(xn.data(), fe.x_old.data(), M * sizeof(float));
-@@ -256,32 +722,13 @@ static void daf_block(daf_frontend& fe, const float* d_cur, const float* x_cur,
+@@ -256,76 +829,93 @@ static void daf_block(daf_frontend& fe, const float* d_cur, const float* x_cur,
      std::memcpy(fe.x_old.data(), x_cur, M * sizeof(float));
      rfft(xn.data(), NF, Xr_.data(), Xi_.data());
  
@@ -839,10 +1161,12 @@ index 23ad059..9618ebc 100644
      irfft(Yr.data(), Yi.data(), NF, buf.data());
      for (int i = 0; i < M; i++) e_out[i] = d_cur[i] - buf[M + i];
  
-@@ -291,25 +738,6 @@ static void daf_block(daf_frontend& fe, const float* d_cur, const float* x_cur,
-     rfft(xn.data(), NF, Er.data(), Ei.data());
-     std::memcpy(xn.data() + M, d_cur, M * sizeof(float));
-     rfft(xn.data(), NF, Dr.data(), Di.data());
+     // spectra of e and d (zero-padded first half)
+-    std::memset(xn.data(), 0, M * sizeof(float));
+-    std::memcpy(xn.data() + M, e_out, M * sizeof(float));
+-    rfft(xn.data(), NF, Er.data(), Ei.data());
+-    std::memcpy(xn.data() + M, d_cur, M * sizeof(float));
+-    rfft(xn.data(), NF, Dr.data(), Di.data());
 -
 -    // X2 + meanP — k-tiled like the echo prediction.
 -    {
@@ -861,19 +1185,104 @@ index 23ad059..9618ebc 100644
 -            }
 -            for (int k = 0; k < kn; k++) { x2[k0+k] = a2[k]; mp_[k0+k] = am[k]; }
 -        }
--    }
++    if (fe.pool) {
++        fe.pool->run2(
++            [&]() {
++                float p0[daf_frontend::NFFT];
++                std::memset(p0, 0, M * sizeof(float));
++                std::memcpy(p0 + M, e_out, M * sizeof(float));
++                rfft(p0, NF, Er.data(), Ei.data());
++            },
++            [&]() {
++                float p1[daf_frontend::NFFT];
++                std::memset(p1, 0, M * sizeof(float));
++                std::memcpy(p1 + M, d_cur, M * sizeof(float));
++                rfft(p1, NF, Dr.data(), Di.data());
++            });
++    } else {
++        std::memset(xn.data(), 0, M * sizeof(float));
++        std::memcpy(xn.data() + M, e_out, M * sizeof(float));
++        rfft(xn.data(), NF, Er.data(), Ei.data());
++        std::memcpy(xn.data() + M, d_cur, M * sizeof(float));
++        rfft(xn.data(), NF, Dr.data(), Di.data());
+     }
      for (int k = 0; k < NB; k++) meanP[k] /= (float)N;
  
      // ── controller features ──
-@@ -336,95 +764,58 @@ static void daf_block(daf_frontend& fe, const float* d_cur, const float* x_cur,
+     const float ce = 1e-9f;
+-    for (int k = 0; k < NB; k++) {
+-        const float Xa = sqrtf(Xr_[k]*Xr_[k] + Xi_[k]*Xi_[k]);
+-        const float Ea = sqrtf(Er[k]*Er[k] + Ei[k]*Ei[k]);
+-        const float Ya = sqrtf(Yr[k]*Yr[k] + Yi[k]*Yi[k]);
+-        const float Da = sqrtf(Dr[k]*Dr[k] + Di[k]*Di[k]);
+-        float* f = &fbins[(size_t)k*10];
+-        f[0] = log10e(Xa*Xa); f[1] = log10e(X2[k]); f[2] = log10e(Da*Da);
+-        f[3] = log10e(Ea*Ea); f[4] = log10e(Ya*Ya); f[5] = log10e(meanP[k]);
+-        f[6] = (Er[k]*Dr[k] + Ei[k]*Di[k]) / (Ea*Da + ce);
+-        f[7] = (Dr[k]*Yr[k] + Di[k]*Yi[k]) / (Da*Ya + ce);
+-        f[8] = (Er[k]*Yr[k] + Ei[k]*Yi[k]) / (Ea*Ya + ce);
+-        f[9] = (Xr_[k]*Dr[k] + Xi_[k]*Di[k]) / (Xa*Da + ce);
++    auto feat_range = [&](int k_beg, int k_end) {
++        int fk = k_beg;
++#if DAF_NEON
++        const float32x4_t vce = vdupq_n_f32(ce);
++        for (; fk + 4 <= k_end; fk += 4) {
++            const float32x4_t xr = vld1q_f32(Xr_.data() + fk), xi = vld1q_f32(Xi_.data() + fk);
++            const float32x4_t er = vld1q_f32(Er.data() + fk),  ei = vld1q_f32(Ei.data() + fk);
++            const float32x4_t yr = vld1q_f32(Yr.data() + fk),  yi = vld1q_f32(Yi.data() + fk);
++            const float32x4_t dr = vld1q_f32(Dr.data() + fk),  di = vld1q_f32(Di.data() + fk);
++            const float32x4_t Xa2 = vmlaq_f32(vmulq_f32(xr, xr), xi, xi);
++            const float32x4_t Ea2 = vmlaq_f32(vmulq_f32(er, er), ei, ei);
++            const float32x4_t Ya2 = vmlaq_f32(vmulq_f32(yr, yr), yi, yi);
++            const float32x4_t Da2 = vmlaq_f32(vmulq_f32(dr, dr), di, di);
++            const float32x4_t Xa = daf_sqrt4(Xa2), Ea = daf_sqrt4(Ea2), Ya = daf_sqrt4(Ya2), Da = daf_sqrt4(Da2);
++            const float32x4_t f0 = daf_log10e4(Xa2);
++            const float32x4_t f1 = daf_log10e4(vld1q_f32(X2.data() + fk));
++            const float32x4_t f2 = daf_log10e4(Da2);
++            const float32x4_t f3 = daf_log10e4(Ea2);
++            const float32x4_t f4 = daf_log10e4(Ya2);
++            const float32x4_t f5 = daf_log10e4(vld1q_f32(meanP.data() + fk));
++            const float32x4_t f6 = daf_div(vmlaq_f32(vmulq_f32(er, dr), ei, di), vaddq_f32(vmulq_f32(Ea, Da), vce));
++            const float32x4_t f7 = daf_div(vmlaq_f32(vmulq_f32(dr, yr), di, yi), vaddq_f32(vmulq_f32(Da, Ya), vce));
++            const float32x4_t f8 = daf_div(vmlaq_f32(vmulq_f32(er, yr), ei, yi), vaddq_f32(vmulq_f32(Ea, Ya), vce));
++            const float32x4_t f9 = daf_div(vmlaq_f32(vmulq_f32(xr, dr), xi, di), vaddq_f32(vmulq_f32(Xa, Da), vce));
++            float t[10][4];
++            vst1q_f32(t[0], f0); vst1q_f32(t[1], f1); vst1q_f32(t[2], f2); vst1q_f32(t[3], f3); vst1q_f32(t[4], f4);
++            vst1q_f32(t[5], f5); vst1q_f32(t[6], f6); vst1q_f32(t[7], f7); vst1q_f32(t[8], f8); vst1q_f32(t[9], f9);
++            for (int c = 0; c < 4; c++) {
++                float* dst = &fbins[(size_t)(fk + c) * 10];
++                for (int j = 0; j < 10; j++) dst[j] = t[j][c];
++            }
++        }
++#endif
++        for (; fk < k_end; fk++) {
++            const float Xa = sqrtf(Xr_[fk]*Xr_[fk] + Xi_[fk]*Xi_[fk]);
++            const float Ea = sqrtf(Er[fk]*Er[fk] + Ei[fk]*Ei[fk]);
++            const float Ya = sqrtf(Yr[fk]*Yr[fk] + Yi[fk]*Yi[fk]);
++            const float Da = sqrtf(Dr[fk]*Dr[fk] + Di[fk]*Di[fk]);
++            float* f = &fbins[(size_t)fk*10];
++            f[0] = log10e(Xa*Xa); f[1] = log10e(X2[fk]); f[2] = log10e(Da*Da);
++            f[3] = log10e(Ea*Ea); f[4] = log10e(Ya*Ya); f[5] = log10e(meanP[fk]);
++            f[6] = (Er[fk]*Dr[fk] + Ei[fk]*Di[fk]) / (Ea*Da + ce);
++            f[7] = (Dr[fk]*Yr[fk] + Di[fk]*Yi[fk]) / (Da*Ya + ce);
++            f[8] = (Er[fk]*Yr[fk] + Ei[fk]*Yi[fk]) / (Ea*Ya + ce);
++            f[9] = (Xr_[fk]*Dr[fk] + Xi_[fk]*Di[fk]) / (Xa*Da + ce);
++        }
++    };
++    if (fe.pool) {
++        fe.pool->run2([&]() { feat_range(0, 64); }, [&]() { feat_range(64, NB); });
++    } else {
++        feat_range(0, NB);
+     }
+     // global branch: fg = mean over bins, LN6+raw -> GRU(10->8)
+     std::fill(fg.begin(), fg.end(), 0.0f);
+@@ -336,95 +926,64 @@ static void daf_block(daf_frontend& fe, const float* d_cur, const float* x_cur,
      gru_cell(fb.data(), 10, fe.hg.data(), 8,
               fe.g_wih.data(), fe.g_whh.data(), fe.g_bih.data(), fe.g_bhh.data(),
               gi.data(), gh.data());
 -    // per-bin backbone: [LN6(f)|cos|ctx8] -> GRU(18->16) -> g = 2σ(head)
-+    // per-bin backbone: [LN6(f)|cos|ctx8] -> GRU(18->16) -> g = 2σ(head),
-+    // all bins at once (structure of arrays, bins along the vector lanes)
-     for (int k = 0; k < NB; k++) {
-         cos_ln(&fbins[(size_t)k*10], fbn.data(), fe.b_ln_w.data(), fe.b_ln_b.data(), 10);
+-    for (int k = 0; k < NB; k++) {
+-        cos_ln(&fbins[(size_t)k*10], fbn.data(), fe.b_ln_w.data(), fe.b_ln_b.data(), 10);
 -        std::memcpy(fbn.data() + 10, fe.hg.data(), 8 * sizeof(float));
 -        gru_cell(fbn.data(), 18, &fe.hb[(size_t)k*16], 16,
 -                 fe.b_wih.data(), fe.b_whh.data(), fe.b_bih.data(), fe.b_bhh.data(),
@@ -881,31 +1290,17 @@ index 23ad059..9618ebc 100644
 -        float z = fe.head_b[0];
 -        for (int i = 0; i < 16; i++) z += fe.head_w[i] * fe.hb[(size_t)k*16 + i];
 -        gbin[k] = 2.0f / (1.0f + expf(-z));
-+        for (int i = 0; i < 10; i++) xb[(size_t)i*SB + k] = fbn[i];
-+        for (int i = 0; i < 8; i++) xb[(size_t)(10+i)*SB + k] = fe.hg[i];
-+        for (int i = 0; i < 16; i++) hbS[(size_t)i*SB + k] = fe.hb[(size_t)k*16 + i];
-+    }
-+    gru_batch(xb.data(), 18, hbS.data(), 16, SB, NB,
-+              fe.b_wih.data(), fe.b_whh.data(), fe.b_bih.data(), fe.b_bhh.data(),
-+              gib.data(), ghb.data());
-+    lane_dot(hbS.data(), 16, SB, NB, fe.head_w.data(), fe.head_b[0], zb.data());
-+    for (int k = 0; k < NB; k++) {
-+        for (int i = 0; i < 16; i++) fe.hb[(size_t)k*16 + i] = hbS[(size_t)i*SB + k];
-     }
+-    }
 -    // per-partition branch: [LN2(logH2,logP)|ctx8] -> GRU(10->8) -> s = 2σ
-+    daf_sigmoid2_lanes(zb.data(), NB, gbin.data());
-+    // per-partition branch: [LN2(logH2,logP)|ctx8] -> GRU(10->8) -> s = 2σ,
-+    // all partitions at once like the bins
-     for (int p = 0; p < N; p++) {
+-    for (int p = 0; p < N; p++) {
 -        float h2 = 0, pm = 0;
 -        const float* hr = &fe.Hr[(size_t)p*NB]; const float* hi = &fe.Hi[(size_t)p*NB];
 -        const float* pp = &fe.P[(size_t)p*NB];
 -        for (int k = 0; k < NB; k++) { h2 += hr[k]*hr[k] + hi[k]*hi[k]; pm += pp[k]; }
-+        const float h2 = ph2[p], pm = ppm[p];
-         float f2[2] = { log10e(h2 / NB), log10e(pm / NB) };
-         float mean = 0.5f*(f2[0]+f2[1]);
-         float var = 0.5f*((f2[0]-mean)*(f2[0]-mean) + (f2[1]-mean)*(f2[1]-mean));
-         const float inv = 1.0f / sqrtf(var + 1e-5f);
+-        float f2[2] = { log10e(h2 / NB), log10e(pm / NB) };
+-        float mean = 0.5f*(f2[0]+f2[1]);
+-        float var = 0.5f*((f2[0]-mean)*(f2[0]-mean) + (f2[1]-mean)*(f2[1]-mean));
+-        const float inv = 1.0f / sqrtf(var + 1e-5f);
 -        float in10[10];
 -        in10[0] = (f2[0]-mean)*inv*fe.p_ln_w[0] + fe.p_ln_b[0];
 -        in10[1] = (f2[1]-mean)*inv*fe.p_ln_w[1] + fe.p_ln_b[1];
@@ -916,26 +1311,19 @@ index 23ad059..9618ebc 100644
 -        float z = fe.p_head_b[0];
 -        for (int i = 0; i < 8; i++) z += fe.p_head_w[i] * fe.hp[(size_t)p*8 + i];
 -        spart[p] = 2.0f / (1.0f + expf(-z));
-+        xp[p] = (f2[0]-mean)*inv*fe.p_ln_w[0] + fe.p_ln_b[0];
-+        xp[(size_t)SP + p] = (f2[1]-mean)*inv*fe.p_ln_w[1] + fe.p_ln_b[1];
-+        for (int i = 0; i < 8; i++) xp[(size_t)(2+i)*SP + p] = fe.hg[i];
-+        for (int i = 0; i < 8; i++) hpS[(size_t)i*SP + p] = fe.hp[(size_t)p*8 + i];
-     }
+-    }
 -
 -    // ── Kalman update ──
 -    const float A2 = daf_frontend::A_DECAY * daf_frontend::A_DECAY;
-+    gru_batch(xp.data(), 10, hpS.data(), 8, SP, N,
-+              fe.p_wih.data(), fe.p_whh.data(), fe.p_bih.data(), fe.p_bhh.data(),
-+              gip.data(), ghp.data());
-+    lane_dot(hpS.data(), 8, SP, N, fe.p_head_w.data(), fe.p_head_b[0], zp.data());
-     for (int p = 0; p < N; p++) {
+-    for (int p = 0; p < N; p++) {
 -        float* __restrict pp = &fe.P[(size_t)p*NB];
 -        const float* __restrict hr = &fe.Hr[(size_t)p*NB];
 -        const float* __restrict hi = &fe.Hi[(size_t)p*NB];
 -        float* __restrict mp = &mu[(size_t)p*NB];
 -        const float* __restrict er_ = Er.data(); const float* __restrict ei_ = Ei.data();
 -        const float* __restrict x2_ = X2.data(); const float* __restrict gb_ = gbin.data();
--        for (int k = 0; k < NB; k++) {
++    auto run_bins = [&]() {
+         for (int k = 0; k < NB; k++) {
 -            const float Rt = (er_[k]*er_[k] + ei_[k]*ei_[k]) / (float)N;
 -            const float Pe = 0.5f * pp[k] * x2_[k] + Rt;
 -            float m_ = pp[k] / (Pe + 1e-10f);
@@ -946,9 +1334,12 @@ index 23ad059..9618ebc 100644
 -            pp[k] = std::max(A2 * fac * pp[k] + (1.0f - A2) * (hr[k]*hr[k] + hi[k]*hi[k]),
 -                             1e-12f);
 -            mp[k] = m_;
--        }
-+        for (int i = 0; i < 8; i++) fe.hp[(size_t)p*8 + i] = hpS[(size_t)i*SP + p];
-     }
++            cos_ln(&fbins[(size_t)k*10], fbn.data(), fe.b_ln_w.data(), fe.b_ln_b.data(), 10);
++            for (int i = 0; i < 10; i++) xb[(size_t)i*SB + k] = fbn[i];
++            for (int i = 0; i < 8; i++) xb[(size_t)(10+i)*SB + k] = fe.hg[i];
++            for (int i = 0; i < 16; i++) hbS[(size_t)i*SB + k] = fe.hb[(size_t)k*16 + i];
+         }
+-    }
 -    // H += E * mu * conj(Xr)   (+ K_ITER-1 data-reuse repeats with refreshed E)
 -    for (int it = 0; it < daf_frontend::K_ITER; it++) {
 -        const float* er = Er.data(); const float* ei = Ei.data();
@@ -969,8 +1360,17 @@ index 23ad059..9618ebc 100644
 -            for (int i = 0; i < M; i++) xn[M + i] = d_cur[i] - buf[M + i];
 -            rfft(xn.data(), NF, E2r.data(), E2i.data());
 -            er = E2r.data(); ei = E2i.data();
--        }
--        for (int p = 0; p < N; p++) {
++        gru_batch(xb.data(), 18, hbS.data(), 16, SB, NB,
++                  fe.b_wih.data(), fe.b_whh.data(), fe.b_bih.data(), fe.b_bhh.data(),
++                  gib.data(), ghb.data());
++        lane_dot(hbS.data(), 16, SB, NB, fe.head_w.data(), fe.head_b[0], zb.data());
++        for (int k = 0; k < NB; k++) {
++            for (int i = 0; i < 16; i++) fe.hb[(size_t)k*16 + i] = hbS[(size_t)i*SB + k];
+         }
++        daf_sigmoid2_lanes(zb.data(), NB, gbin.data());
++    };
++    auto run_parts = [&]() {
+         for (int p = 0; p < N; p++) {
 -            float* __restrict hr = &fe.Hr[(size_t)p*NB];
 -            float* __restrict hi = &fe.Hi[(size_t)p*NB];
 -            const float* __restrict xr = &fe.Xr_r[(size_t)p*NB];
@@ -982,8 +1382,31 @@ index 23ad059..9618ebc 100644
 -                hr[k] += mp[k] * (err[k]*xr[k] + eii[k]*xi[k]);
 -                hi[k] += mp[k] * (eii[k]*xr[k] - err[k]*xi[k]);
 -            }
--        }
-+    daf_sigmoid2_lanes(zp.data(), N, spart.data());
++            const float h2 = ph2[p], pm = ppm[p];
++            float f2[2] = { log10e(h2 / NB), log10e(pm / NB) };
++            float mean = 0.5f*(f2[0]+f2[1]);
++            float var = 0.5f*((f2[0]-mean)*(f2[0]-mean) + (f2[1]-mean)*(f2[1]-mean));
++            const float inv = 1.0f / sqrtf(var + 1e-5f);
++            xp[p] = (f2[0]-mean)*inv*fe.p_ln_w[0] + fe.p_ln_b[0];
++            xp[(size_t)SP + p] = (f2[1]-mean)*inv*fe.p_ln_w[1] + fe.p_ln_b[1];
++            for (int i = 0; i < 8; i++) xp[(size_t)(2+i)*SP + p] = fe.hg[i];
++            for (int i = 0; i < 8; i++) hpS[(size_t)i*SP + p] = fe.hp[(size_t)p*8 + i];
+         }
++        gru_batch(xp.data(), 10, hpS.data(), 8, SP, N,
++                  fe.p_wih.data(), fe.p_whh.data(), fe.p_bih.data(), fe.p_bhh.data(),
++                  gip.data(), ghp.data());
++        lane_dot(hpS.data(), 8, SP, N, fe.p_head_w.data(), fe.p_head_b[0], zp.data());
++        for (int p = 0; p < N; p++) {
++            for (int i = 0; i < 8; i++) fe.hp[(size_t)p*8 + i] = hpS[(size_t)i*SP + p];
++        }
++        daf_sigmoid2_lanes(zp.data(), N, spart.data());
++    };
++    if (fe.pool) {
++        fe.pool->run2(run_bins, run_parts);
++    } else {
++        run_bins();
++        run_parts();
++    }
 +
 +    // ── Kalman update, then H += E * mu * conj(Xr) (+ K_ITER-1 data-reuse
 +    // repeats with refreshed E). Each update but the last also forms the next
@@ -1002,7 +1425,13 @@ index 23ad059..9618ebc 100644
      }
      // round-robin overlap-save constraint
      {
-@@ -442,10 +833,10 @@ void daf_process(daf_frontend& fe, const float* mic, const float* ref,
+@@ -438,14 +997,16 @@ static void daf_block(daf_frontend& fe, const float* d_cur, const float* x_cur,
+ 
+ void daf_process(daf_frontend& fe, const float* mic, const float* ref,
+                  int hop, float* e_out, float* yhat_out) {
++    const bool own_hop = fe.pool && !fe.pool->hop_open.load(std::memory_order_relaxed);
++    if (own_hop) fe.pool->begin_hop();
+     const int M = daf_frontend::M, W = daf_frontend::G_WIN;
      const int DL = (int)fe.ref_dline.size();
      for (int o = 0; o < hop; o += M) {
          // GCC rings + hop cadence
@@ -1017,7 +1446,15 @@ index 23ad059..9618ebc 100644
          // ref delay line (linear ring)
          for (int i = 0; i < M; i++)
              fe.ref_dline[(fe.ref_dpos + i) % DL] = ref[o + i];
-@@ -479,10 +870,10 @@ void daf_prime_delay(daf_frontend& fe, const float* mic, const float* ref, int n
+@@ -465,6 +1026,7 @@ void daf_process(daf_frontend& fe, const float* mic, const float* ref,
+     }
+     if (yhat_out)
+         for (int i = 0; i < hop; i++) yhat_out[i] = mic[i] - e_out[i];
++    if (own_hop) fe.pool->end_hop();
+ }
+ 
+ void daf_prime_delay(daf_frontend& fe, const float* mic, const float* ref, int n) {
+@@ -479,10 +1041,10 @@ void daf_prime_delay(daf_frontend& fe, const float* mic, const float* ref, int n
      int best_shift = 0;
      float best_conf = 0.0f;
      for (int o = 0; o + M <= n; o += M) {
@@ -1033,10 +1470,26 @@ index 23ad059..9618ebc 100644
          if (fe.n_seen >= W && ((fe.n_seen - W) % daf_frontend::G_HOP) < M) {
              gcc_update(fe);
 diff --git a/ggml/daf_frontend.h b/ggml/daf_frontend.h
-index f86c597..bef1eb0 100644
+index f86c597..21aa91a 100644
 --- a/ggml/daf_frontend.h
 +++ b/ggml/daf_frontend.h
-@@ -48,6 +48,7 @@ struct daf_frontend {
+@@ -13,11 +13,15 @@
+  */
+ 
+ #include "localvqe_graph.h"
++#include <memory>
+ #include <vector>
+ 
++struct daf_pool;
++
+ struct daf_frontend {
+     bool loaded = false;
+     bool enable_prealign = true;  // off => cur_shift stays 0 (parity tests)
++    std::shared_ptr<daf_pool> pool;
+ 
+     // ---- filter constants ----
+     static constexpr int M = 128;          // block (8 ms)
+@@ -48,6 +52,7 @@ struct daf_frontend {
      std::vector<float> P;                  // (N, NB)
      std::vector<float> x_old;              // (M)
      int p_idx = 0;
@@ -1044,7 +1497,7 @@ index f86c597..bef1eb0 100644
  
      // controller state
      std::vector<float> hg;                 // (8)
-@@ -56,16 +57,29 @@ struct daf_frontend {
+@@ -56,23 +61,40 @@ struct daf_frontend {
  
      // GCC state
      std::vector<float> gcc_Sr, gcc_Si;     // (G_NFFT/2+1)
@@ -1079,7 +1532,20 @@ index f86c597..bef1eb0 100644
  
      // ref delay line for shift application
      std::vector<float> ref_dline;          // G_MAXLAG + M
-@@ -91,6 +105,23 @@ bool daf_init_tensors(daf_frontend& fe, const std::map<std::string, NpyArray>& t
+     size_t ref_dpos = 0;
+ 
+-    // scratch
+-    std::vector<float> scratch;
++    // per-instance scratch (avoids emulated thread_local overhead on ARMv7)
++    std::vector<float> xn, Xr_, Xi_, Yr, Yi, buf, Er, Ei, Dr, Di, X2;
++    std::vector<float> fb, fbn, fg, gi, gh, gbin, spart, mu, meanP, fbins, Rt;
++    std::vector<float> xb, hbS, gib, ghb, xp, hpS, gip, ghp, zb, zp, ph2, ppm, E2r, E2i;
++    std::vector<float> kz_r, kz_i, yr1, yi1, x2_1, psum1;
++    std::vector<float> gcc_Xr, gcc_Xi, gcc_Dr, gcc_Di, gcc_pad, gcc_c;
+ };
+ 
+ /// Load daf.* tensors from the model. Returns false (and leaves
+@@ -91,6 +113,23 @@ bool daf_init_tensors(daf_frontend& fe, const std::map<std::string, NpyArray>& t
  /// Reset all online state (new utterance).
  void daf_reset(daf_frontend& fe);
  
@@ -1292,11 +1758,14 @@ index dcb4aea..6ff7bda 100644
      cp.mem_size = (size_t)n_op * (ggml_tensor_overhead() + 32) + ggml_graph_overhead_custom(n_op, false);
      cp.mem_buffer = nullptr;
 diff --git a/ggml/localvqe_api.cpp b/ggml/localvqe_api.cpp
-index 7feffba..957b957 100644
+index 7feffba..520e6f3 100644
 --- a/ggml/localvqe_api.cpp
 +++ b/ggml/localvqe_api.cpp
-@@ -10,6 +10,9 @@
+@@ -8,8 +8,12 @@
+  */
+ 
  #include "localvqe_api.h"
++#include "daf_fft.h"
  #include "daf_frontend.h"
  #include "localvqe_graph.h"
 +#include "localvqe_model.h"
@@ -1305,7 +1774,7 @@ index 7feffba..957b957 100644
  #include "noise_gate.h"
  #include "gguf.h"
  
-@@ -45,6 +48,32 @@ static std::string gguf_architecture(const char* path) {
+@@ -45,6 +49,32 @@ static std::string gguf_architecture(const char* path) {
      return gguf_str_kv(path, "general.architecture");
  }
  
@@ -1338,7 +1807,7 @@ index 7feffba..957b957 100644
  // ── Internal context ─────────────────────────────────────────────────────────
  
  struct localvqe_ctx {
-@@ -56,6 +85,8 @@ struct localvqe_ctx {
+@@ -56,6 +86,8 @@ struct localvqe_ctx {
  
      dvqe_graph_model graph_model;
      dvqe_stream_graph stream_graph;
@@ -1347,7 +1816,7 @@ index 7feffba..957b957 100644
      std::string last_error;
  
      // Compact / low-power line (arch="gtcrn"): the DAF front-end above runs on
-@@ -268,6 +299,39 @@ static localvqe_ctx_t make_ctx(const char* model_path,
+@@ -268,6 +300,40 @@ static localvqe_ctx_t make_ctx(const char* model_path,
      (void)frontend_path;
  #endif
  
@@ -1357,8 +1826,9 @@ index 7feffba..957b957 100644
 +            return 0;
 +        }
 +        localvqe_model tmp;
-+        if (load_model(model_path, tmp, false) && ne_init(ctx->native_eng, tmp)) {
++        if (load_model(model_path, tmp, false) && ne_init(ctx->native_eng, tmp, n_threads > 0 ? n_threads : 1)) {
 +            bool daf_ok = daf_init_npy(ctx->daf, tmp);
++            ctx->daf.pool = ctx->native_eng.pool;
 +            auto& dst_hp = ctx->graph_model.hparams;
 +            dst_hp.n_fft       = tmp.hparams.n_fft;
 +            dst_hp.hop_length  = tmp.hparams.hop_length;
@@ -1387,7 +1857,7 @@ index 7feffba..957b957 100644
      if (!load_graph_model_ex(model_path, ctx->graph_model,
                               backend_name, device_index, true, n_threads)) {
          delete ctx;
-@@ -415,8 +479,10 @@ LOCALVQE_API void localvqe_free(localvqe_ctx_t handle) {
+@@ -415,8 +481,10 @@ LOCALVQE_API void localvqe_free(localvqe_ctx_t handle) {
          return;
      }
  #endif
@@ -1400,7 +1870,16 @@ index 7feffba..957b957 100644
      delete ctx;
  }
  
-@@ -467,9 +533,15 @@ static void stream_one_frame(localvqe_ctx* ctx, const float* mic,
+@@ -458,6 +526,8 @@ static void stream_one_frame(localvqe_ctx* ctx, const float* mic,
+         return;
+     }
+ 
++    daf_pool* pool = ctx->use_native ? ctx->native_eng.pool.get() : nullptr;
++    if (pool) pool->begin_hop();
+     if (ctx->daf.loaded) {
+         daf_process(ctx->daf, mic, ref, hop,
+                     ctx->daf_e.data(), ctx->daf_yhat.data());
+@@ -467,9 +537,16 @@ static void stream_one_frame(localvqe_ctx* ctx, const float* mic,
      build_window(ctx->pcm_hist_mic, mic, hop, ctx->mic_window.data());
      build_window(ctx->pcm_hist_ref, ref, hop, ctx->ref_window.data());
  
@@ -1416,10 +1895,11 @@ index 7feffba..957b957 100644
 +                            ctx->mic_window.data(), ctx->ref_window.data(),
 +                            ctx->enh_window.data());
 +    }
++    if (pool) pool->end_hop();
  
      // OLA scale below: v1's DCT codec has no analysis window so the two
      // overlapping frame contributions must be halved; v1.1's sqrt-Hann²
-@@ -575,11 +647,15 @@ static int process_gtcrn_frame(localvqe_ctx* ctx, const float* mic,
+@@ -575,11 +652,15 @@ static int process_gtcrn_frame(localvqe_ctx* ctx, const float* mic,
      double p = 0.0;
      for (int i = 0; i < H; ++i) p += (double)e[i] * e[i];
      p /= H;
@@ -1439,7 +1919,7 @@ index 7feffba..957b957 100644
  
      // 3. slide the 512-sample analysis buffers, append this hop RAW. The gain is
      //    applied uniformly to the whole window below, so a frame is never split
-@@ -593,8 +669,7 @@ static int process_gtcrn_frame(localvqe_ctx* ctx, const float* mic,
+@@ -593,8 +674,7 @@ static int process_gtcrn_frame(localvqe_ctx* ctx, const float* mic,
      float winE[512], winY[512];
      for (int n = 0; n < N; ++n) { winE[n] = bE[n] * gain; winY[n] = bY[n] * gain; }
      float re_e[257], im_e[257], re_y[257], im_y[257], spe[514], spy[514], osp[514];
@@ -1449,7 +1929,7 @@ index 7feffba..957b957 100644
      for (int f = 0; f < 257; ++f) {
          spe[f * 2] = re_e[f]; spe[f * 2 + 1] = im_e[f];
          spy[f * 2] = re_y[f]; spy[f * 2 + 1] = im_y[f];
-@@ -646,7 +721,9 @@ LOCALVQE_API int localvqe_process_f32(localvqe_ctx_t handle,
+@@ -646,7 +726,9 @@ LOCALVQE_API int localvqe_process_f32(localvqe_ctx_t handle,
          return -2;
      }
  
@@ -1460,7 +1940,7 @@ index 7feffba..957b957 100644
          reset_stream_graph(ctx->stream_graph, ctx->graph_model);
      if (ctx->daf.loaded) daf_reset(ctx->daf);
      // Standalone front-end: the whole clip is available here (callers pass the
-@@ -790,6 +867,68 @@ LOCALVQE_API void localvqe_reset(localvqe_ctx_t handle) {
+@@ -790,6 +872,68 @@ LOCALVQE_API void localvqe_reset(localvqe_ctx_t handle) {
      // policy, not stream state.
  }
  
@@ -1603,17 +2083,21 @@ index e9188e9..b6f5d75 100644
      FILE* f = fopen(path, "rb");
      if (!f) {
 diff --git a/ggml/native_engine.cpp b/ggml/native_engine.cpp
-index 4ed5f95..8d16144 100644
+index 4ed5f95..c45b03d 100644
 --- a/ggml/native_engine.cpp
 +++ b/ggml/native_engine.cpp
-@@ -1,4 +1,5 @@
+@@ -1,43 +1,22 @@
  #include "native_engine.h"
 +#include "daf_fft.h"
  #include <cmath>
  #include <cstring>
  #include <cstdio>
-@@ -6,38 +7,12 @@
+ #include <algorithm>
++#include <atomic>
++#include <condition_variable>
++#include <mutex>
  #include <string>
++#include <thread>
  #ifdef __AVX512F__
  #include <immintrin.h>
 +#elif defined(__ARM_NEON) || defined(__aarch64__)
@@ -1656,10 +2140,11 @@ index 4ed5f95..8d16144 100644
  
  static bool g_taps_on = false;
  static std::vector<std::pair<std::string, std::vector<float>>> g_taps;
-@@ -47,6 +22,18 @@ static void tap(const char* nm, const float* d, size_t n) {
+@@ -47,7 +26,20 @@ static void tap(const char* nm, const float* d, size_t n) {
      if (g_taps_on) g_taps.emplace_back(nm, std::vector<float>(d, d + n));
  }
  
+-// ── helpers ────────────────────────────────────────────────────────────────
 +static bool cpu_has_asimdhp() {
 +#if defined(__aarch64__) && defined(__linux__)
 +#ifdef HWCAP_ASIMDHP
@@ -1672,16 +2157,17 @@ index 4ed5f95..8d16144 100644
 +#endif
 +}
 +
- // ── helpers ────────────────────────────────────────────────────────────────
++// Worker pool lives in daf_fft.h (struct daf_pool).
++
  static const std::vector<float>& W(const localvqe_model& m, const std::string& n) {
      auto it = m.tensors.find(n);
-@@ -60,20 +47,115 @@ static const std::vector<float>& W(const localvqe_model& m, const std::string& n
+     if (it == m.tensors.end()) {
+@@ -60,247 +52,517 @@ static const std::vector<float>& W(const localvqe_model& m, const std::string& n
  
  static inline float silu(float x) { return x / (1.0f + expf(-x)); }
  
+-// CausalGroupNorm over (C, F): x -> (x - mean)/sqrt(var+eps) * g[c] + b[c]
 +#if defined(__ARM_NEON) || defined(__aarch64__)
-+// Fast accurate 4-wide NEON expf (Cephes range reduction + degree-5 minimax,
-+// max relative error < 2e-7 across [-87, 88]).
 +static inline float32x4_t vexpq_f32_fast(float32x4_t x) {
 +    const float32x4_t lo = vdupq_n_f32(-87.33654475f);
 +    const float32x4_t hi = vdupq_n_f32(88.37626266f);
@@ -1689,7 +2175,6 @@ index 4ed5f95..8d16144 100644
 +    const float32x4_t log2e = vdupq_n_f32(1.44269504088896341f);
 +    const float32x4_t ln2_hi = vdupq_n_f32(0.693359375f);
 +    const float32x4_t ln2_lo = vdupq_n_f32(-2.12194440e-4f);
-+    // round to nearest integer via +0.5/-0.5 + trunc
 +    float32x4_t fx = vmulq_f32(x, log2e);
 +    float32x4_t half = vbslq_f32(vcgeq_f32(fx, vdupq_n_f32(0.0f)),
 +                                 vdupq_n_f32(0.5f), vdupq_n_f32(-0.5f));
@@ -1697,7 +2182,6 @@ index 4ed5f95..8d16144 100644
 +    float32x4_t fn = vcvtq_f32_s32(n);
 +    float32x4_t r = vfmsq_f32(x, fn, ln2_hi);
 +    r = vfmsq_f32(r, fn, ln2_lo);
-+    // Horner polynomial for exp(r) on [-ln2/2, ln2/2]
 +    float32x4_t p = vdupq_n_f32(1.9875691500e-4f);
 +    p = vfmaq_f32(vdupq_n_f32(1.3981999507e-3f), p, r);
 +    p = vfmaq_f32(vdupq_n_f32(8.3334519073e-3f), p, r);
@@ -1706,7 +2190,6 @@ index 4ed5f95..8d16144 100644
 +    p = vfmaq_f32(vdupq_n_f32(5.0000001201e-1f), p, r);
 +    p = vfmaq_f32(r, p, vmulq_f32(r, r));
 +    p = vaddq_f32(p, vdupq_n_f32(1.0f));
-+    // multiply by 2^n
 +    int32x4_t pow2n = vshlq_n_s32(vaddq_s32(n, vdupq_n_s32(127)), 23);
 +    return vmulq_f32(p, vreinterpretq_f32_s32(pow2n));
 +}
@@ -1720,6 +2203,33 @@ index 4ed5f95..8d16144 100644
 +    r = vmulq_f32(r, vrecpsq_f32(v, r));
 +    return r;
 +#endif
++}
++
++static inline float32x4_t vlogq_f32_exact(float32x4_t x) {
++    int32x4_t ux = vreinterpretq_s32_f32(x);
++    int32x4_t exp_i = vsubq_s32(vshrq_n_s32(ux, 23), vdupq_n_s32(127));
++    ux = vorrq_s32(vandq_s32(ux, vdupq_n_s32(0x007fffff)), vdupq_n_s32(0x3f800000));
++    float32x4_t m = vreinterpretq_f32_s32(ux);
++    uint32x4_t gt = vcgtq_f32(m, vdupq_n_f32(1.41421356237f));
++    m = vbslq_f32(gt, vmulq_f32(m, vdupq_n_f32(0.5f)), m);
++    exp_i = vsubq_s32(exp_i, vreinterpretq_s32_u32(gt));
++    float32x4_t f = vsubq_f32(m, vdupq_n_f32(1.0f));
++    float32x4_t f2 = vmulq_f32(f, f);
++    float32x4_t f3 = vmulq_f32(f2, f);
++    float32x4_t p = vdupq_n_f32(7.0376836292E-2f);
++    p = vfmaq_f32(vdupq_n_f32(-1.1514610310E-1f), p, f);
++    p = vfmaq_f32(vdupq_n_f32(1.1676998740E-1f), p, f);
++    p = vfmaq_f32(vdupq_n_f32(-1.2420140846E-1f), p, f);
++    p = vfmaq_f32(vdupq_n_f32(1.4249322787E-1f), p, f);
++    p = vfmaq_f32(vdupq_n_f32(-1.6668057665E-1f), p, f);
++    p = vfmaq_f32(vdupq_n_f32(2.0000714765E-1f), p, f);
++    p = vfmaq_f32(vdupq_n_f32(-2.4999993993E-1f), p, f);
++    p = vfmaq_f32(vdupq_n_f32(3.3333331174E-1f), p, f);
++    float32x4_t ef = vcvtq_f32_s32(exp_i);
++    float32x4_t y = vfmaq_f32(vmulq_f32(ef, vdupq_n_f32(-2.12194440e-4f)), p, f3);
++    y = vfmsq_f32(y, vdupq_n_f32(0.5f), f2);
++    y = vaddq_f32(f, y);
++    return vfmaq_f32(y, ef, vdupq_n_f32(0.693359375f));
 +}
 +
 +static void silu_inplace(float* x, int n) {
@@ -1753,7 +2263,6 @@ index 4ed5f95..8d16144 100644
 +}
 +#endif
 +
- // CausalGroupNorm over (C, F): x -> (x - mean)/sqrt(var+eps) * g[c] + b[c]
  static void norm_cf(const float* x, float* y, int C, int F,
                      const float* g, const float* b) {
 -    double s = 0.0, s2 = 0.0;
@@ -1794,10 +2303,10 @@ index 4ed5f95..8d16144 100644
      }
  }
  
-@@ -83,17 +165,171 @@ static inline uint16_t f32_bf16(float f) {
-     return (uint16_t)((u + r) >> 16);
- }
- 
+-static inline uint16_t f32_bf16(float f) {
+-    uint32_t u; std::memcpy(&u, &f, 4);
+-    const uint32_t r = ((u >> 16) & 1) + 0x7FFF;
+-    return (uint16_t)((u + r) >> 16);
 +#if defined(__aarch64__) && defined(__linux__)
 +__attribute__((target("fp16")))
 +static void f32_to_f16_buf(const float* src, uint16_t* dst, size_t n) {
@@ -1809,26 +2318,40 @@ index 4ed5f95..8d16144 100644
 +        vst1q_f16(d + i, vcombine_f16(lo, hi));
 +    }
 +    for (; i < n; i++) d[i] = (__fp16)src[i];
-+}
-+
+ }
+ 
+-static void conv_setup(ne_conv& cv, const std::vector<float>& w,
+-                       const std::vector<float>& b, int C_out, int C_in,
+-                       int kh, int kw, int F_in, int sF) {
+-    cv.C_in = C_in; cv.C_out = C_out; cv.kh = kh; cv.kw = kw; cv.sF = sF;
+-    cv.F_in = F_in; cv.Fp = F_in + kw - 1;
+-    cv.F_out = (cv.Fp - kw) / sF + 1;
+-    cv.w = w; cv.b = b;
+-    cv.win.assign((size_t)C_in * kh * cv.Fp + 64, 0.0f);
+-#ifdef __AVX512BF16__
+-    // r-pair-interleaved bf16 weights: for tap s, one uint32 packs
+-    // (w[2p][s], w[2p+1][s]) so a single vdpbf16ps accumulates both rows.
+-    const int np = kh / 2;
+-    cv.wbf.assign((size_t)C_out * C_in * np * kw, 0);
+-    for (int o = 0; o < C_out; o++)
+-        for (int ci = 0; ci < C_in; ci++)
+-            for (int p = 0; p < np; p++)
+-                for (int s = 0; s < kw; s++) {
+-                    const float w0 = w[(((size_t)o * C_in + ci) * kh + 2*p) * kw + s];
+-                    const float w1 = w[(((size_t)o * C_in + ci) * kh + 2*p + 1) * kw + s];
+-                    cv.wbf[(((size_t)o * C_in + ci) * np + p) * kw + s] =
+-                        (uint32_t)f32_bf16(w0) | ((uint32_t)f32_bf16(w1) << 16);
 +__attribute__((target("fp16")))
-+static void conv_run_f16(const ne_conv& cv, const float* dei_f32, int half, float* y) {
++static void conv_slice_f16(const ne_conv& cv, const uint16_t* in16, int half,
++                           int o_begin, int o_end, float* y) {
 +    const int FO = cv.F_out, sF = cv.sF;
 +    const int L = (sF == 1) ? cv.Fp : half;
-+    // Convert input rows (C_in * kh * (sF==1 ? 1 : 2) * L) from f32 -> f16 once
-+    static thread_local std::vector<uint16_t> in16;
-+    const size_t n_in = (sF == 1) ? (size_t)cv.C_in * cv.kh * cv.Fp
-+                                  : (size_t)cv.C_in * cv.kh * 2 * half;
-+    in16.resize(n_in + 32);
-+    f32_to_f16_buf((sF == 1) ? cv.win.data() : dei_f32, in16.data(), n_in);
-+    const __fp16* inp = reinterpret_cast<const __fp16*>(in16.data());
++    const __fp16* inp = reinterpret_cast<const __fp16*>(in16);
 +    const __fp16* wp = reinterpret_cast<const __fp16*>(cv.wf16.data());
 +    const size_t w_stride = (size_t)cv.C_in * cv.kh * cv.kw;
 +
-+    int o = 0;
-+    // 8 output channels x 8 freq bins (8 float16x8_t = 64 outputs, fits in V0..V31 with zero spills)
-+    // or 8 output channels x 16 freq bins (16 float16x8_t = 128 outputs!)
-+    for (; o + 8 <= cv.C_out; o += 8) {
++    int o = o_begin;
++    for (; o + 8 <= o_end; o += 8) {
 +        float* ys[8];
 +        const __fp16* wos[8];
 +        float16x8_t bs[8];
@@ -1840,28 +2363,22 @@ index 4ed5f95..8d16144 100644
 +        for (int ft = 0; ft < FO; ft += 16) {
 +            const int tn = std::min(16, FO - ft);
 +            if (tn >= 16) {
-+                float16x8_t a00 = bs[0], a01 = bs[0];
-+                float16x8_t a10 = bs[1], a11 = bs[1];
-+                float16x8_t a20 = bs[2], a21 = bs[2];
-+                float16x8_t a30 = bs[3], a31 = bs[3];
-+                float16x8_t a40 = bs[4], a41 = bs[4];
-+                float16x8_t a50 = bs[5], a51 = bs[5];
-+                float16x8_t a60 = bs[6], a61 = bs[6];
-+                float16x8_t a70 = bs[7], a71 = bs[7];
-+                for (int c = 0; c < cv.C_in; c++) {
++                float16x8_t a00 = bs[0], a01 = bs[0], a10 = bs[1], a11 = bs[1];
++                float16x8_t a20 = bs[2], a21 = bs[2], a30 = bs[3], a31 = bs[3];
++                float16x8_t a40 = bs[4], a41 = bs[4], a50 = bs[5], a51 = bs[5];
++                float16x8_t a60 = bs[6], a61 = bs[6], a70 = bs[7], a71 = bs[7];
++                for (int c = 0; c < cv.C_in; c++)
 +                    for (int r = 0; r < cv.kh; r++) {
 +                        const size_t woff = ((size_t)c * cv.kh + r) * cv.kw;
 +                        const __fp16* r0 = wos[0] + woff; const __fp16* r1 = wos[1] + woff;
 +                        const __fp16* r2 = wos[2] + woff; const __fp16* r3 = wos[3] + woff;
 +                        const __fp16* r4 = wos[4] + woff; const __fp16* r5 = wos[5] + woff;
 +                        const __fp16* r6 = wos[6] + woff; const __fp16* r7 = wos[7] + woff;
-+                        const __fp16* base = (sF == 1)
-+                            ? inp + ((size_t)c * cv.kh + r) * cv.Fp + ft : nullptr;
++                        const __fp16* base = (sF == 1) ? inp + ((size_t)c * cv.kh + r) * cv.Fp + ft : nullptr;
 +                        for (int s = 0; s < cv.kw; s++) {
 +                            const __fp16* rs = (sF == 1) ? base + s
 +                                : inp + (((size_t)c * cv.kh + r) * 2 + (s & 1)) * L + ft + (s >> 1);
-+                            const float16x8_t x0 = vld1q_f16(rs);
-+                            const float16x8_t x1 = vld1q_f16(rs + 8);
++                            const float16x8_t x0 = vld1q_f16(rs), x1 = vld1q_f16(rs + 8);
 +                            a00 = vfmaq_n_f16(a00, x0, r0[s]); a01 = vfmaq_n_f16(a01, x1, r0[s]);
 +                            a10 = vfmaq_n_f16(a10, x0, r1[s]); a11 = vfmaq_n_f16(a11, x1, r1[s]);
 +                            a20 = vfmaq_n_f16(a20, x0, r2[s]); a21 = vfmaq_n_f16(a21, x1, r2[s]);
@@ -1872,7 +2389,6 @@ index 4ed5f95..8d16144 100644
 +                            a70 = vfmaq_n_f16(a70, x0, r7[s]); a71 = vfmaq_n_f16(a71, x1, r7[s]);
 +                        }
 +                    }
-+                }
 +                float16x8_t s0[8] = {a00, a10, a20, a30, a40, a50, a60, a70};
 +                float16x8_t s1[8] = {a01, a11, a21, a31, a41, a51, a61, a71};
 +                for (int k = 0; k < 8; k++) {
@@ -1880,20 +2396,19 @@ index 4ed5f95..8d16144 100644
 +                    vst1q_f32(ys[k] + ft +  4, vcvt_f32_f16(vget_high_f16(s0[k])));
 +                    vst1q_f32(ys[k] + ft +  8, vcvt_f32_f16(vget_low_f16(s1[k])));
 +                    vst1q_f32(ys[k] + ft + 12, vcvt_f32_f16(vget_high_f16(s1[k])));
-+                }
+                 }
+-#endif
 +            } else {
-+                // F_out == 8 (dec5/enc5) or tail < 16: single 8-lane pass
 +                float16x8_t a0 = bs[0], a1 = bs[1], a2 = bs[2], a3 = bs[3];
 +                float16x8_t a4 = bs[4], a5 = bs[5], a6 = bs[6], a7 = bs[7];
-+                for (int c = 0; c < cv.C_in; c++) {
++                for (int c = 0; c < cv.C_in; c++)
 +                    for (int r = 0; r < cv.kh; r++) {
 +                        const size_t woff = ((size_t)c * cv.kh + r) * cv.kw;
 +                        const __fp16* r0 = wos[0] + woff; const __fp16* r1 = wos[1] + woff;
 +                        const __fp16* r2 = wos[2] + woff; const __fp16* r3 = wos[3] + woff;
 +                        const __fp16* r4 = wos[4] + woff; const __fp16* r5 = wos[5] + woff;
 +                        const __fp16* r6 = wos[6] + woff; const __fp16* r7 = wos[7] + woff;
-+                        const __fp16* base = (sF == 1)
-+                            ? inp + ((size_t)c * cv.kh + r) * cv.Fp + ft : nullptr;
++                        const __fp16* base = (sF == 1) ? inp + ((size_t)c * cv.kh + r) * cv.Fp + ft : nullptr;
 +                        for (int s = 0; s < cv.kw; s++) {
 +                            const __fp16* rs = (sF == 1) ? base + s
 +                                : inp + (((size_t)c * cv.kh + r) * 2 + (s & 1)) * L + ft + (s >> 1);
@@ -1904,7 +2419,6 @@ index 4ed5f95..8d16144 100644
 +                            a6 = vfmaq_n_f16(a6, x0, r6[s]); a7 = vfmaq_n_f16(a7, x0, r7[s]);
 +                        }
 +                    }
-+                }
 +                float16x8_t s0[8] = {a0, a1, a2, a3, a4, a5, a6, a7};
 +                if (tn == 8) {
 +                    for (int k = 0; k < 8; k++) {
@@ -1922,7 +2436,7 @@ index 4ed5f95..8d16144 100644
 +            }
 +        }
 +    }
-+    for (; o < cv.C_out; o++) {
++    for (; o < o_end; o++) {
 +        float* yr = y + (size_t)o * FO;
 +        const __fp16* wo = wp + (size_t)o * w_stride;
 +        const float16x8_t bv = vdupq_n_f16((__fp16)cv.b[o]);
@@ -1932,8 +2446,7 @@ index 4ed5f95..8d16144 100644
 +            for (int c = 0; c < cv.C_in; c++)
 +                for (int r = 0; r < cv.kh; r++) {
 +                    const __fp16* wr = wo + ((size_t)c * cv.kh + r) * cv.kw;
-+                    const __fp16* base = (sF == 1)
-+                        ? inp + ((size_t)c * cv.kh + r) * cv.Fp + ft : nullptr;
++                    const __fp16* base = (sF == 1) ? inp + ((size_t)c * cv.kh + r) * cv.Fp + ft : nullptr;
 +                    for (int s = 0; s < cv.kw; s++) {
 +                        const __fp16* rs = (sF == 1) ? base + s
 +                            : inp + (((size_t)c * cv.kh + r) * 2 + (s & 1)) * L + ft + (s >> 1);
@@ -1951,69 +2464,93 @@ index 4ed5f95..8d16144 100644
 +            }
 +        }
 +    }
-+}
+ }
 +#endif
-+
- static void conv_setup(ne_conv& cv, const std::vector<float>& w,
-                        const std::vector<float>& b, int C_out, int C_in,
--                       int kh, int kw, int F_in, int sF) {
-+                       int kh, int kw, int F_in, int sF, bool prep_fp16) {
-     cv.C_in = C_in; cv.C_out = C_out; cv.kh = kh; cv.kw = kw; cv.sF = sF;
-     cv.F_in = F_in; cv.Fp = F_in + kw - 1;
-     cv.F_out = (cv.Fp - kw) / sF + 1;
-     cv.w = w; cv.b = b;
-     cv.win.assign((size_t)C_in * kh * cv.Fp + 64, 0.0f);
- #ifdef __AVX512BF16__
--    // r-pair-interleaved bf16 weights: for tap s, one uint32 packs
--    // (w[2p][s], w[2p+1][s]) so a single vdpbf16ps accumulates both rows.
-     const int np = kh / 2;
-     cv.wbf.assign((size_t)C_out * C_in * np * kw, 0);
-     for (int o = 0; o < C_out; o++)
-@@ -106,18 +342,24 @@ static void conv_setup(ne_conv& cv, const std::vector<float>& w,
-                         (uint32_t)f32_bf16(w0) | ((uint32_t)f32_bf16(w1) << 16);
-                 }
- #endif
+ 
+-// Write the current frame (C_in, F_in) into the window's last row at the
+-// causal-pad column offset, run the direct conv, producing (C_out, F_out).
+-static void conv_run(ne_conv& cv, const float* x, float* y) {
+-    const int pad_l = (cv.kw - 1) / 2;
+-    for (int c = 0; c < cv.C_in; c++)
+-        std::memcpy(&cv.win[((size_t)c * cv.kh + (cv.kh - 1)) * cv.Fp + pad_l],
+-                    x + (size_t)c * cv.F_in, cv.F_in * sizeof(float));
++static void conv_slice(const ne_conv& cv, const float* dei, const uint16_t* in16,
++                       int half, int o_begin, int o_end, float* y, bool use_fp16) {
 +#if defined(__aarch64__) && defined(__linux__)
-+    if (prep_fp16) {
-+        cv.wf16.resize(w.size());
-+        f32_to_f16_buf(w.data(), cv.wf16.data(), w.size());
++    if (use_fp16 && in16 && !cv.wf16.empty()) {
++        conv_slice_f16(cv, in16, half, o_begin, o_end, y);
++        return;
 +    }
 +#else
-+    (void)prep_fp16;
++    (void)in16; (void)use_fp16;
 +#endif
- }
- 
- // Write the current frame (C_in, F_in) into the window's last row at the
- // causal-pad column offset, run the direct conv, producing (C_out, F_out).
--static void conv_run(ne_conv& cv, const float* x, float* y) {
-+static void conv_run(ne_conv& cv, const float* x, float* y, bool use_fp16) {
-     const int pad_l = (cv.kw - 1) / 2;
-     for (int c = 0; c < cv.C_in; c++)
-         std::memcpy(&cv.win[((size_t)c * cv.kh + (cv.kh - 1)) * cv.Fp + pad_l],
-                     x + (size_t)c * cv.F_in, cv.F_in * sizeof(float));
      const int FO = cv.F_out, sF = cv.sF;
 -    // De-interleave stride-2 rows once per (c, r) per frame so the FMA inner
 -    // loops are unit-stride for both stride cases.
-     static thread_local std::vector<float> dei;   // (C_in*kh, 2, half) + slack
-     const int half = cv.Fp / 2 + 2;
-     if (sF == 2) {
-@@ -128,170 +370,238 @@ static void conv_run(ne_conv& cv, const float* x, float* y) {
-                 float* ev = &dei[(((size_t)c * cv.kh + r) * 2 + 0) * half];
-                 float* od = &dei[(((size_t)c * cv.kh + r) * 2 + 1) * half];
-                 const int nh = cv.Fp / 2;
+-    static thread_local std::vector<float> dei;   // (C_in*kh, 2, half) + slack
+-    const int half = cv.Fp / 2 + 2;
+-    if (sF == 2) {
+-        dei.resize((size_t)cv.C_in * cv.kh * 2 * half + 64);
+-        for (int c = 0; c < cv.C_in; c++)
+-            for (int r = 0; r < cv.kh; r++) {
+-                const float* row = &cv.win[((size_t)c * cv.kh + r) * cv.Fp];
+-                float* ev = &dei[(((size_t)c * cv.kh + r) * 2 + 0) * half];
+-                float* od = &dei[(((size_t)c * cv.kh + r) * 2 + 1) * half];
+-                const int nh = cv.Fp / 2;
 -                for (int i = 0; i < nh; i++) { ev[i] = row[2*i]; od[i] = row[2*i+1]; }
-+                int i = 0;
-+#if defined(__ARM_NEON) || defined(__aarch64__)
-+                for (; i + 4 <= nh; i += 4) {
-+                    float32x4x2_t d = vld2q_f32(row + 2 * i);
-+                    vst1q_f32(ev + i, d.val[0]);
-+                    vst1q_f32(od + i, d.val[1]);
+-                ev[nh] = (2*nh < cv.Fp) ? row[2*nh] : 0.0f;
+-                od[nh] = 0.0f; ev[nh+1] = 0.0f; od[nh+1] = 0.0f;
++    const size_t w_stride = (size_t)cv.C_in * cv.kh * cv.kw;
++
++#if defined(__aarch64__)
++    int o = o_begin;
++    for (; o + 8 <= o_end; o += 8) {
++        float* ys[8]; const float* wos[8]; float32x4_t bs[8];
++        for (int k = 0; k < 8; k++) {
++            ys[k] = y + (size_t)(o + k) * FO;
++            wos[k] = &cv.w[(size_t)(o + k) * w_stride];
++            bs[k] = vdupq_n_f32(cv.b[o + k]);
++        }
++        for (int ft = 0; ft < FO; ft += 8) {
++            const int tn = std::min(8, FO - ft);
++            float32x4_t a00 = bs[0], a01 = bs[0], a10 = bs[1], a11 = bs[1];
++            float32x4_t a20 = bs[2], a21 = bs[2], a30 = bs[3], a31 = bs[3];
++            float32x4_t a40 = bs[4], a41 = bs[4], a50 = bs[5], a51 = bs[5];
++            float32x4_t a60 = bs[6], a61 = bs[6], a70 = bs[7], a71 = bs[7];
++            for (int c = 0; c < cv.C_in; c++)
++                for (int r = 0; r < cv.kh; r++) {
++                    const size_t woff = ((size_t)c * cv.kh + r) * cv.kw;
++                    const float* r0 = wos[0] + woff; const float* r1 = wos[1] + woff;
++                    const float* r2 = wos[2] + woff; const float* r3 = wos[3] + woff;
++                    const float* r4 = wos[4] + woff; const float* r5 = wos[5] + woff;
++                    const float* r6 = wos[6] + woff; const float* r7 = wos[7] + woff;
++                    const float* base = (sF == 1) ? &cv.win[((size_t)c * cv.kh + r) * cv.Fp] + ft : nullptr;
++                    for (int s = 0; s < cv.kw; s++) {
++                        const float* rs = (sF == 1) ? base + s
++                            : &dei[(((size_t)c * cv.kh + r) * 2 + (s & 1)) * half] + ft + (s >> 1);
++                        const float32x4_t x0 = vld1q_f32(rs), x1 = vld1q_f32(rs + 4);
++                        a00 = vfmaq_n_f32(a00, x0, r0[s]); a01 = vfmaq_n_f32(a01, x1, r0[s]);
++                        a10 = vfmaq_n_f32(a10, x0, r1[s]); a11 = vfmaq_n_f32(a11, x1, r1[s]);
++                        a20 = vfmaq_n_f32(a20, x0, r2[s]); a21 = vfmaq_n_f32(a21, x1, r2[s]);
++                        a30 = vfmaq_n_f32(a30, x0, r3[s]); a31 = vfmaq_n_f32(a31, x1, r3[s]);
++                        a40 = vfmaq_n_f32(a40, x0, r4[s]); a41 = vfmaq_n_f32(a41, x1, r4[s]);
++                        a50 = vfmaq_n_f32(a50, x0, r5[s]); a51 = vfmaq_n_f32(a51, x1, r5[s]);
++                        a60 = vfmaq_n_f32(a60, x0, r6[s]); a61 = vfmaq_n_f32(a61, x1, r6[s]);
++                        a70 = vfmaq_n_f32(a70, x0, r7[s]); a71 = vfmaq_n_f32(a71, x1, r7[s]);
++                    }
 +                }
-+#endif
-+                for (; i < nh; i++) { ev[i] = row[2*i]; od[i] = row[2*i+1]; }
-                 ev[nh] = (2*nh < cv.Fp) ? row[2*nh] : 0.0f;
-                 od[nh] = 0.0f; ev[nh+1] = 0.0f; od[nh+1] = 0.0f;
++            float32x4_t s0[8] = {a00, a10, a20, a30, a40, a50, a60, a70};
++            float32x4_t s1[8] = {a01, a11, a21, a31, a41, a51, a61, a71};
++            if (tn >= 8) {
++                for (int k = 0; k < 8; k++) { vst1q_f32(ys[k] + ft, s0[k]); vst1q_f32(ys[k] + ft + 4, s1[k]); }
++            } else {
++                float tmp[8];
++                for (int k = 0; k < 8; k++) {
++                    vst1q_f32(tmp, s0[k]); vst1q_f32(tmp + 4, s1[k]);
++                    std::memcpy(ys[k] + ft, tmp, tn * sizeof(float));
++                }
              }
++        }
      }
 -#ifdef __AVX512BF16__
 -    // BF16 path (vdpbf16ps): one uint32 lane carries an r-pair of bf16
@@ -2033,68 +2570,108 @@ index 4ed5f95..8d16144 100644
 -                    uint32_t* d = &rp[((size_t)ci * np + p) * L];
 -                    for (int i = 0; i < cv.Fp; i++)
 -                        d[i] = (uint32_t)f32_bf16(r0[i]) | ((uint32_t)f32_bf16(r1[i]) << 16);
--                } else {
++    for (; o < o_end; o++) {
++        float* yr = y + (size_t)o * FO;
++        const float* wo = &cv.w[(size_t)o * w_stride];
++        const float32x4_t bv = vdupq_n_f32(cv.b[o]);
++        for (int ft = 0; ft < FO; ft += 8) {
++            const int tn = std::min(8, FO - ft);
++            float32x4_t a0 = bv, a1 = bv;
++            for (int c = 0; c < cv.C_in; c++)
++                for (int r = 0; r < cv.kh; r++) {
++                    const float* wr = wo + ((size_t)c * cv.kh + r) * cv.kw;
++                    const float* base = (sF == 1) ? &cv.win[((size_t)c * cv.kh + r) * cv.Fp] + ft : nullptr;
++                    for (int s = 0; s < cv.kw; s++) {
++                        const float* rs = (sF == 1) ? base + s
++                            : &dei[(((size_t)c * cv.kh + r) * 2 + (s & 1)) * half] + ft + (s >> 1);
++                        a0 = vfmaq_n_f32(a0, vld1q_f32(rs), wr[s]);
++                        a1 = vfmaq_n_f32(a1, vld1q_f32(rs + 4), wr[s]);
++                    }
++                }
++            if (tn >= 8) { vst1q_f32(yr + ft, a0); vst1q_f32(yr + ft + 4, a1); }
++            else {
++                float tmp[8]; vst1q_f32(tmp, a0); vst1q_f32(tmp + 4, a1);
++                std::memcpy(yr + ft, tmp, tn * sizeof(float));
++            }
++        }
++    }
++#elif defined(__ARM_NEON)
++    // ARMv7 NEON F32: specialized kw==4 path using vld1q_f32 + vmlaq_lane_f32
++    // (native 1-cycle VMLA.F32 Qd, Qn, Dm[lane] on Cortex-A53/A73 with zero
++    // scalar-duplicate loads and zero inner-loop address multiplies).
++    int o = o_begin;
++    if (cv.kw == 4) {
++        for (; o + 4 <= o_end; o += 4) {
++            float* y0 = y + (size_t)(o + 0) * FO; float* y1 = y + (size_t)(o + 1) * FO;
++            float* y2 = y + (size_t)(o + 2) * FO; float* y3 = y + (size_t)(o + 3) * FO;
++            const float* wo0 = &cv.w[(size_t)(o + 0) * w_stride];
++            const float* wo1 = &cv.w[(size_t)(o + 1) * w_stride];
++            const float* wo2 = &cv.w[(size_t)(o + 2) * w_stride];
++            const float* wo3 = &cv.w[(size_t)(o + 3) * w_stride];
++            for (int ft = 0; ft < FO; ft += 8) {
++                const int tn = std::min(8, FO - ft);
++                float32x4_t a00 = vdupq_n_f32(cv.b[o + 0]), a01 = a00;
++                float32x4_t a10 = vdupq_n_f32(cv.b[o + 1]), a11 = a10;
++                float32x4_t a20 = vdupq_n_f32(cv.b[o + 2]), a21 = a20;
++                float32x4_t a30 = vdupq_n_f32(cv.b[o + 3]), a31 = a30;
++                const int ncr = cv.C_in * cv.kh;
++                for (int cr = 0; cr < ncr; cr++) {
++                    const size_t woff = (size_t)cr * 4;
++                    const float32x4_t w0 = vld1q_f32(wo0 + woff);
++                    const float32x4_t w1 = vld1q_f32(wo1 + woff);
++                    const float32x4_t w2 = vld1q_f32(wo2 + woff);
++                    const float32x4_t w3 = vld1q_f32(wo3 + woff);
++                    const float* rs0; const float* rs1; const float* rs2; const float* rs3;
++                    if (sF == 1) {
++                        const float* base = &cv.win[(size_t)cr * cv.Fp] + ft;
++                        rs0 = base; rs1 = base + 1; rs2 = base + 2; rs3 = base + 3;
++                    } else {
++                        const float* ev = &dei[(size_t)(cr * 2 + 0) * half] + ft;
++                        const float* od = &dei[(size_t)(cr * 2 + 1) * half] + ft;
++                        rs0 = ev; rs1 = od; rs2 = ev + 1; rs3 = od + 1;
++                    }
++                    float32x4_t x0 = vld1q_f32(rs0), x1 = vld1q_f32(rs0 + 4);
++                    a00 = vmlaq_lane_f32(a00, x0, vget_low_f32(w0), 0); a01 = vmlaq_lane_f32(a01, x1, vget_low_f32(w0), 0);
++                    a10 = vmlaq_lane_f32(a10, x0, vget_low_f32(w1), 0); a11 = vmlaq_lane_f32(a11, x1, vget_low_f32(w1), 0);
++                    a20 = vmlaq_lane_f32(a20, x0, vget_low_f32(w2), 0); a21 = vmlaq_lane_f32(a21, x1, vget_low_f32(w2), 0);
++                    a30 = vmlaq_lane_f32(a30, x0, vget_low_f32(w3), 0); a31 = vmlaq_lane_f32(a31, x1, vget_low_f32(w3), 0);
++
++                    x0 = vld1q_f32(rs1); x1 = vld1q_f32(rs1 + 4);
++                    a00 = vmlaq_lane_f32(a00, x0, vget_low_f32(w0), 1); a01 = vmlaq_lane_f32(a01, x1, vget_low_f32(w0), 1);
++                    a10 = vmlaq_lane_f32(a10, x0, vget_low_f32(w1), 1); a11 = vmlaq_lane_f32(a11, x1, vget_low_f32(w1), 1);
++                    a20 = vmlaq_lane_f32(a20, x0, vget_low_f32(w2), 1); a21 = vmlaq_lane_f32(a21, x1, vget_low_f32(w2), 1);
++                    a30 = vmlaq_lane_f32(a30, x0, vget_low_f32(w3), 1); a31 = vmlaq_lane_f32(a31, x1, vget_low_f32(w3), 1);
++
++                    x0 = vld1q_f32(rs2); x1 = vld1q_f32(rs2 + 4);
++                    a00 = vmlaq_lane_f32(a00, x0, vget_high_f32(w0), 0); a01 = vmlaq_lane_f32(a01, x1, vget_high_f32(w0), 0);
++                    a10 = vmlaq_lane_f32(a10, x0, vget_high_f32(w1), 0); a11 = vmlaq_lane_f32(a11, x1, vget_high_f32(w1), 0);
++                    a20 = vmlaq_lane_f32(a20, x0, vget_high_f32(w2), 0); a21 = vmlaq_lane_f32(a21, x1, vget_high_f32(w2), 0);
++                    a30 = vmlaq_lane_f32(a30, x0, vget_high_f32(w3), 0); a31 = vmlaq_lane_f32(a31, x1, vget_high_f32(w3), 0);
++
++                    x0 = vld1q_f32(rs3); x1 = vld1q_f32(rs3 + 4);
++                    a00 = vmlaq_lane_f32(a00, x0, vget_high_f32(w0), 1); a01 = vmlaq_lane_f32(a01, x1, vget_high_f32(w0), 1);
++                    a10 = vmlaq_lane_f32(a10, x0, vget_high_f32(w1), 1); a11 = vmlaq_lane_f32(a11, x1, vget_high_f32(w1), 1);
++                    a20 = vmlaq_lane_f32(a20, x0, vget_high_f32(w2), 1); a21 = vmlaq_lane_f32(a21, x1, vget_high_f32(w2), 1);
++                    a30 = vmlaq_lane_f32(a30, x0, vget_high_f32(w3), 1); a31 = vmlaq_lane_f32(a31, x1, vget_high_f32(w3), 1);
++                }
++                if (tn >= 8) {
++                    vst1q_f32(y0 + ft, a00); vst1q_f32(y0 + ft + 4, a01);
++                    vst1q_f32(y1 + ft, a10); vst1q_f32(y1 + ft + 4, a11);
++                    vst1q_f32(y2 + ft, a20); vst1q_f32(y2 + ft + 4, a21);
++                    vst1q_f32(y3 + ft, a30); vst1q_f32(y3 + ft + 4, a31);
+                 } else {
 -                    for (int par = 0; par < 2; par++) {
 -                        const float* r0 = &dei[(((size_t)ci * cv.kh + 2*p) * 2 + par) * half];
 -                        const float* r1 = &dei[(((size_t)ci * cv.kh + 2*p + 1) * 2 + par) * half];
 -                        uint32_t* d = &rp[(((size_t)ci * np + p) * 2 + par) * L];
 -                        for (int i = 0; i < half; i++)
 -                            d[i] = (uint32_t)f32_bf16(r0[i]) | ((uint32_t)f32_bf16(r1[i]) << 16);
-+#if defined(__aarch64__) && defined(__linux__)
-+    if (use_fp16 && !cv.wf16.empty()) {
-+        conv_run_f16(cv, dei.data(), half, y);
-+        return;
-+    }
-+#else
-+    (void)use_fp16;
-+#endif
-+
-+#if defined(__aarch64__)
-+    // ARM64 NEON F32: 8 output channels x 8 freq bins (16 Q-regs accumulators,
-+    // fits in V0..V31 with zero spills, 8x input load reuse).
-+    const size_t w_stride = (size_t)cv.C_in * cv.kh * cv.kw;
-+    int o = 0;
-+    for (; o + 8 <= cv.C_out; o += 8) {
-+        float* ys[8];
-+        const float* wos[8];
-+        float32x4_t bs[8];
-+        for (int k = 0; k < 8; k++) {
-+            ys[k] = y + (size_t)(o + k) * FO;
-+            wos[k] = &cv.w[(size_t)(o + k) * w_stride];
-+            bs[k] = vdupq_n_f32(cv.b[o + k]);
-+        }
-+        for (int ft = 0; ft < FO; ft += 8) {
-+            const int tn = std::min(8, FO - ft);
-+            float32x4_t a00 = bs[0], a01 = bs[0];
-+            float32x4_t a10 = bs[1], a11 = bs[1];
-+            float32x4_t a20 = bs[2], a21 = bs[2];
-+            float32x4_t a30 = bs[3], a31 = bs[3];
-+            float32x4_t a40 = bs[4], a41 = bs[4];
-+            float32x4_t a50 = bs[5], a51 = bs[5];
-+            float32x4_t a60 = bs[6], a61 = bs[6];
-+            float32x4_t a70 = bs[7], a71 = bs[7];
-+            for (int c = 0; c < cv.C_in; c++) {
-+                for (int r = 0; r < cv.kh; r++) {
-+                    const size_t woff = ((size_t)c * cv.kh + r) * cv.kw;
-+                    const float* r0 = wos[0] + woff; const float* r1 = wos[1] + woff;
-+                    const float* r2 = wos[2] + woff; const float* r3 = wos[3] + woff;
-+                    const float* r4 = wos[4] + woff; const float* r5 = wos[5] + woff;
-+                    const float* r6 = wos[6] + woff; const float* r7 = wos[7] + woff;
-+                    const float* base = (sF == 1)
-+                        ? &cv.win[((size_t)c * cv.kh + r) * cv.Fp] + ft : nullptr;
-+                    for (int s = 0; s < cv.kw; s++) {
-+                        const float* rs = (sF == 1) ? base + s
-+                            : &dei[(((size_t)c * cv.kh + r) * 2 + (s & 1)) * half] + ft + (s >> 1);
-+                        const float32x4_t x0 = vld1q_f32(rs);
-+                        const float32x4_t x1 = vld1q_f32(rs + 4);
-+                        a00 = vfmaq_n_f32(a00, x0, r0[s]); a01 = vfmaq_n_f32(a01, x1, r0[s]);
-+                        a10 = vfmaq_n_f32(a10, x0, r1[s]); a11 = vfmaq_n_f32(a11, x1, r1[s]);
-+                        a20 = vfmaq_n_f32(a20, x0, r2[s]); a21 = vfmaq_n_f32(a21, x1, r2[s]);
-+                        a30 = vfmaq_n_f32(a30, x0, r3[s]); a31 = vfmaq_n_f32(a31, x1, r3[s]);
-+                        a40 = vfmaq_n_f32(a40, x0, r4[s]); a41 = vfmaq_n_f32(a41, x1, r4[s]);
-+                        a50 = vfmaq_n_f32(a50, x0, r5[s]); a51 = vfmaq_n_f32(a51, x1, r5[s]);
-+                        a60 = vfmaq_n_f32(a60, x0, r6[s]); a61 = vfmaq_n_f32(a61, x1, r6[s]);
-+                        a70 = vfmaq_n_f32(a70, x0, r7[s]); a71 = vfmaq_n_f32(a71, x1, r7[s]);
++                    float tmp[8];
++                    float* ys[4] = {y0 + ft, y1 + ft, y2 + ft, y3 + ft};
++                    float32x4_t as0[4] = {a00, a10, a20, a30}, as1[4] = {a01, a11, a21, a31};
++                    for (int k = 0; k < 4; k++) {
++                        vst1q_f32(tmp, as0[k]); vst1q_f32(tmp + 4, as1[k]);
++                        std::memcpy(ys[k], tmp, tn * sizeof(float));
                      }
                  }
              }
@@ -2134,51 +2711,41 @@ index 4ed5f95..8d16144 100644
 -                                        (__m512bh)_mm512_loadu_si512(rs + 16));
 -                            }
 -                        }
-+            float32x4_t s0[8] = {a00, a10, a20, a30, a40, a50, a60, a70};
-+            float32x4_t s1[8] = {a01, a11, a21, a31, a41, a51, a61, a71};
-+            if (tn >= 8) {
-+                for (int k = 0; k < 8; k++) {
-+                    vst1q_f32(ys[k] + ft, s0[k]);
-+                    vst1q_f32(ys[k] + ft + 4, s1[k]);
-+                }
-+            } else {
-+                float tmp[8];
-+                for (int k = 0; k < 8; k++) {
-+                    vst1q_f32(tmp, s0[k]); vst1q_f32(tmp + 4, s1[k]);
-+                    std::memcpy(ys[k] + ft, tmp, tn * sizeof(float));
-+                }
-+            }
 +        }
-+    }
-+    for (; o + 4 <= cv.C_out; o += 4) {
-+        float* y0 = y + (size_t)(o + 0) * FO; float* y1 = y + (size_t)(o + 1) * FO;
-+        float* y2 = y + (size_t)(o + 2) * FO; float* y3 = y + (size_t)(o + 3) * FO;
-+        const float* wo0 = &cv.w[(size_t)(o + 0) * w_stride];
-+        const float* wo1 = &cv.w[(size_t)(o + 1) * w_stride];
-+        const float* wo2 = &cv.w[(size_t)(o + 2) * w_stride];
-+        const float* wo3 = &cv.w[(size_t)(o + 3) * w_stride];
-+        const float32x4_t b0 = vdupq_n_f32(cv.b[o + 0]), b1 = vdupq_n_f32(cv.b[o + 1]);
-+        const float32x4_t b2 = vdupq_n_f32(cv.b[o + 2]), b3 = vdupq_n_f32(cv.b[o + 3]);
-+        for (int ft = 0; ft < FO; ft += 8) {
-+            const int tn = std::min(8, FO - ft);
-+            float32x4_t a00 = b0, a01 = b0, a10 = b1, a11 = b1;
-+            float32x4_t a20 = b2, a21 = b2, a30 = b3, a31 = b3;
-+            for (int c = 0; c < cv.C_in; c++)
-+                for (int r = 0; r < cv.kh; r++) {
-+                    const size_t woff = ((size_t)c * cv.kh + r) * cv.kw;
-+                    const float* r0 = wo0 + woff; const float* r1 = wo1 + woff;
-+                    const float* r2 = wo2 + woff; const float* r3 = wo3 + woff;
-+                    const float* base = (sF == 1)
-+                        ? &cv.win[((size_t)c * cv.kh + r) * cv.Fp] + ft : nullptr;
-+                    for (int s = 0; s < cv.kw; s++) {
-+                        const float* rs = (sF == 1) ? base + s
-+                            : &dei[(((size_t)c * cv.kh + r) * 2 + (s & 1)) * half] + ft + (s >> 1);
-+                        const float32x4_t x0 = vld1q_f32(rs), x1 = vld1q_f32(rs + 4);
-+                        a00 = vfmaq_n_f32(a00, x0, r0[s]); a01 = vfmaq_n_f32(a01, x1, r0[s]);
-+                        a10 = vfmaq_n_f32(a10, x0, r1[s]); a11 = vfmaq_n_f32(a11, x1, r1[s]);
-+                        a20 = vfmaq_n_f32(a20, x0, r2[s]); a21 = vfmaq_n_f32(a21, x1, r2[s]);
-+                        a30 = vfmaq_n_f32(a30, x0, r3[s]); a31 = vfmaq_n_f32(a31, x1, r3[s]);
++        for (; o + 2 <= o_end; o += 2) {
++            float* y0 = y + (size_t)(o + 0) * FO; float* y1 = y + (size_t)(o + 1) * FO;
++            const float* wo0 = &cv.w[(size_t)(o + 0) * w_stride];
++            const float* wo1 = &cv.w[(size_t)(o + 1) * w_stride];
++            for (int ft = 0; ft < FO; ft += 8) {
++                const int tn = std::min(8, FO - ft);
++                float32x4_t a00 = vdupq_n_f32(cv.b[o + 0]), a01 = a00;
++                float32x4_t a10 = vdupq_n_f32(cv.b[o + 1]), a11 = a10;
++                const int ncr = cv.C_in * cv.kh;
++                for (int cr = 0; cr < ncr; cr++) {
++                    const size_t woff = (size_t)cr * 4;
++                    const float32x4_t w0 = vld1q_f32(wo0 + woff);
++                    const float32x4_t w1 = vld1q_f32(wo1 + woff);
++                    const float* rs0; const float* rs1; const float* rs2; const float* rs3;
++                    if (sF == 1) {
++                        const float* base = &cv.win[(size_t)cr * cv.Fp] + ft;
++                        rs0 = base; rs1 = base + 1; rs2 = base + 2; rs3 = base + 3;
++                    } else {
++                        const float* ev = &dei[(size_t)(cr * 2 + 0) * half] + ft;
++                        const float* od = &dei[(size_t)(cr * 2 + 1) * half] + ft;
++                        rs0 = ev; rs1 = od; rs2 = ev + 1; rs3 = od + 1;
                      }
++                    float32x4_t x0 = vld1q_f32(rs0), x1 = vld1q_f32(rs0 + 4);
++                    a00 = vmlaq_lane_f32(a00, x0, vget_low_f32(w0), 0); a01 = vmlaq_lane_f32(a01, x1, vget_low_f32(w0), 0);
++                    a10 = vmlaq_lane_f32(a10, x0, vget_low_f32(w1), 0); a11 = vmlaq_lane_f32(a11, x1, vget_low_f32(w1), 0);
++                    x0 = vld1q_f32(rs1); x1 = vld1q_f32(rs1 + 4);
++                    a00 = vmlaq_lane_f32(a00, x0, vget_low_f32(w0), 1); a01 = vmlaq_lane_f32(a01, x1, vget_low_f32(w0), 1);
++                    a10 = vmlaq_lane_f32(a10, x0, vget_low_f32(w1), 1); a11 = vmlaq_lane_f32(a11, x1, vget_low_f32(w1), 1);
++                    x0 = vld1q_f32(rs2); x1 = vld1q_f32(rs2 + 4);
++                    a00 = vmlaq_lane_f32(a00, x0, vget_high_f32(w0), 0); a01 = vmlaq_lane_f32(a01, x1, vget_high_f32(w0), 0);
++                    a10 = vmlaq_lane_f32(a10, x0, vget_high_f32(w1), 0); a11 = vmlaq_lane_f32(a11, x1, vget_high_f32(w1), 0);
++                    x0 = vld1q_f32(rs3); x1 = vld1q_f32(rs3 + 4);
++                    a00 = vmlaq_lane_f32(a00, x0, vget_high_f32(w0), 1); a01 = vmlaq_lane_f32(a01, x1, vget_high_f32(w0), 1);
++                    a10 = vmlaq_lane_f32(a10, x0, vget_high_f32(w1), 1); a11 = vmlaq_lane_f32(a11, x1, vget_high_f32(w1), 1);
                  }
 -                const __m512 bv = _mm512_set1_ps(bo);
 -                __m512 s0 = _mm512_add_ps(_mm512_add_ps(a0[0], a0[1]),
@@ -2195,20 +2762,14 @@ index 4ed5f95..8d16144 100644
 -                    if (tn > 16)
 -                        _mm512_mask_storeu_ps(yr + ft + 16,
 -                                              (__mmask16)((1u << (tn - 16)) - 1), s1);
--                } else {
++                if (tn >= 8) {
++                    vst1q_f32(y0 + ft, a00); vst1q_f32(y0 + ft + 4, a01);
++                    vst1q_f32(y1 + ft, a10); vst1q_f32(y1 + ft + 4, a11);
+                 } else {
 -                    _mm512_mask_storeu_ps(yr + ft, (__mmask16)((1u << tn) - 1), s0);
-+            if (tn >= 8) {
-+                vst1q_f32(y0 + ft, a00); vst1q_f32(y0 + ft + 4, a01);
-+                vst1q_f32(y1 + ft, a10); vst1q_f32(y1 + ft + 4, a11);
-+                vst1q_f32(y2 + ft, a20); vst1q_f32(y2 + ft + 4, a21);
-+                vst1q_f32(y3 + ft, a30); vst1q_f32(y3 + ft + 4, a31);
-+            } else {
-+                float tmp[8];
-+                float* ys[4] = {y0 + ft, y1 + ft, y2 + ft, y3 + ft};
-+                float32x4_t as0[4] = {a00, a10, a20, a30}, as1[4] = {a01, a11, a21, a31};
-+                for (int k = 0; k < 4; k++) {
-+                    vst1q_f32(tmp, as0[k]); vst1q_f32(tmp + 4, as1[k]);
-+                    std::memcpy(ys[k], tmp, tn * sizeof(float));
++                    float tmp[8];
++                    vst1q_f32(tmp, a00); vst1q_f32(tmp + 4, a01); std::memcpy(y0 + ft, tmp, tn * sizeof(float));
++                    vst1q_f32(tmp, a10); vst1q_f32(tmp + 4, a11); std::memcpy(y1 + ft, tmp, tn * sizeof(float));
                  }
              }
          }
@@ -2220,7 +2781,7 @@ index 4ed5f95..8d16144 100644
 -    // full (c, r, s) reduction; masked tail stores; buffers carry slack for
 -    // lane over-reads (discarded by the mask).
 -    for (int o = 0; o < cv.C_out; o++) {
-+    for (; o < cv.C_out; o++) {
++    for (; o < o_end; o++) {
          float* yr = y + (size_t)o * FO;
 -        const float bo = cv.b[o];
 -        const float* wo = &cv.w[((size_t)o * cv.C_in) * cv.kh * cv.kw];
@@ -2272,8 +2833,7 @@ index 4ed5f95..8d16144 100644
 -                                a0[s] = _mm512_fmadd_ps(wv, _mm512_loadu_ps(rs), a0[s]);
 -                            }
 -                        }
-+                    const float* base = (sF == 1)
-+                        ? &cv.win[((size_t)c * cv.kh + r) * cv.Fp] + ft : nullptr;
++                    const float* base = (sF == 1) ? &cv.win[((size_t)c * cv.kh + r) * cv.Fp] + ft : nullptr;
 +                    for (int s = 0; s < cv.kw; s++) {
 +                        const float* rs = (sF == 1) ? base + s
 +                            : &dei[(((size_t)c * cv.kh + r) * 2 + (s & 1)) * half] + ft + (s >> 1);
@@ -2281,11 +2841,7 @@ index 4ed5f95..8d16144 100644
 +                        a1 = vfmaq_n_f32(a1, vld1q_f32(rs + 4), wr[s]);
                      }
                  }
-+            if (tn >= 8) { vst1q_f32(yr + ft, a0); vst1q_f32(yr + ft + 4, a1); }
-+            else {
-+                float tmp[8]; vst1q_f32(tmp, a0); vst1q_f32(tmp + 4, a1);
-+                std::memcpy(yr + ft, tmp, tn * sizeof(float));
-             }
+-            }
 -            const __m512 bv = _mm512_set1_ps(bo);
 -            __m512 s0 = _mm512_add_ps(_mm512_add_ps(a0[0], a0[1]),
 -                                      _mm512_add_ps(a0[2], a0[3]));
@@ -2301,78 +2857,8 @@ index 4ed5f95..8d16144 100644
 -                if (tn > 16)
 -                    _mm512_mask_storeu_ps(yr + ft + 16,
 -                                          (__mmask16)((1u << (tn - 16)) - 1), s1);
-+        }
-+    }
-+#elif defined(__ARM_NEON)
-+    // ARMv7 NEON F32: 4 output channels x 8 freq bins (8 Q-regs accumulators, fits in Q0..Q15).
-+    const size_t w_stride = (size_t)cv.C_in * cv.kh * cv.kw;
-+    int o = 0;
-+    for (; o + 4 <= cv.C_out; o += 4) {
-+        float* y0 = y + (size_t)(o + 0) * FO; float* y1 = y + (size_t)(o + 1) * FO;
-+        float* y2 = y + (size_t)(o + 2) * FO; float* y3 = y + (size_t)(o + 3) * FO;
-+        const float* wo0 = &cv.w[(size_t)(o + 0) * w_stride];
-+        const float* wo1 = &cv.w[(size_t)(o + 1) * w_stride];
-+        const float* wo2 = &cv.w[(size_t)(o + 2) * w_stride];
-+        const float* wo3 = &cv.w[(size_t)(o + 3) * w_stride];
-+        const float32x4_t b0 = vdupq_n_f32(cv.b[o + 0]), b1 = vdupq_n_f32(cv.b[o + 1]);
-+        const float32x4_t b2 = vdupq_n_f32(cv.b[o + 2]), b3 = vdupq_n_f32(cv.b[o + 3]);
-+        for (int ft = 0; ft < FO; ft += 8) {
-+            const int tn = std::min(8, FO - ft);
-+            float32x4_t a00 = b0, a01 = b0, a10 = b1, a11 = b1;
-+            float32x4_t a20 = b2, a21 = b2, a30 = b3, a31 = b3;
-+            for (int c = 0; c < cv.C_in; c++)
-+                for (int r = 0; r < cv.kh; r++) {
-+                    const size_t woff = ((size_t)c * cv.kh + r) * cv.kw;
-+                    const float* r0 = wo0 + woff; const float* r1 = wo1 + woff;
-+                    const float* r2 = wo2 + woff; const float* r3 = wo3 + woff;
-+                    const float* base = (sF == 1)
-+                        ? &cv.win[((size_t)c * cv.kh + r) * cv.Fp] + ft : nullptr;
-+                    for (int s = 0; s < cv.kw; s++) {
-+                        const float* rs = (sF == 1) ? base + s
-+                            : &dei[(((size_t)c * cv.kh + r) * 2 + (s & 1)) * half] + ft + (s >> 1);
-+                        const float32x4_t x0 = vld1q_f32(rs), x1 = vld1q_f32(rs + 4);
-+                        a00 = vfmaq_n_f32(a00, x0, r0[s]); a01 = vfmaq_n_f32(a01, x1, r0[s]);
-+                        a10 = vfmaq_n_f32(a10, x0, r1[s]); a11 = vfmaq_n_f32(a11, x1, r1[s]);
-+                        a20 = vfmaq_n_f32(a20, x0, r2[s]); a21 = vfmaq_n_f32(a21, x1, r2[s]);
-+                        a30 = vfmaq_n_f32(a30, x0, r3[s]); a31 = vfmaq_n_f32(a31, x1, r3[s]);
-+                    }
-+                }
-+            if (tn >= 8) {
-+                vst1q_f32(y0 + ft, a00); vst1q_f32(y0 + ft + 4, a01);
-+                vst1q_f32(y1 + ft, a10); vst1q_f32(y1 + ft + 4, a11);
-+                vst1q_f32(y2 + ft, a20); vst1q_f32(y2 + ft + 4, a21);
-+                vst1q_f32(y3 + ft, a30); vst1q_f32(y3 + ft + 4, a31);
-             } else {
+-            } else {
 -                _mm512_mask_storeu_ps(yr + ft, (__mmask16)((1u << tn) - 1), s0);
-+                float tmp[8];
-+                float* ys[4] = {y0 + ft, y1 + ft, y2 + ft, y3 + ft};
-+                float32x4_t as0[4] = {a00, a10, a20, a30}, as1[4] = {a01, a11, a21, a31};
-+                for (int k = 0; k < 4; k++) {
-+                    vst1q_f32(tmp, as0[k]); vst1q_f32(tmp + 4, as1[k]);
-+                    std::memcpy(ys[k], tmp, tn * sizeof(float));
-+                }
-+            }
-+        }
-+    }
-+    for (; o < cv.C_out; o++) {
-+        float* yr = y + (size_t)o * FO;
-+        const float* wo = &cv.w[(size_t)o * w_stride];
-+        const float32x4_t bv = vdupq_n_f32(cv.b[o]);
-+        for (int ft = 0; ft < FO; ft += 8) {
-+            const int tn = std::min(8, FO - ft);
-+            float32x4_t a0 = bv, a1 = bv;
-+            for (int c = 0; c < cv.C_in; c++)
-+                for (int r = 0; r < cv.kh; r++) {
-+                    const float* wr = wo + ((size_t)c * cv.kh + r) * cv.kw;
-+                    const float* base = (sF == 1)
-+                        ? &cv.win[((size_t)c * cv.kh + r) * cv.Fp] + ft : nullptr;
-+                    for (int s = 0; s < cv.kw; s++) {
-+                        const float* rs = (sF == 1) ? base + s
-+                            : &dei[(((size_t)c * cv.kh + r) * 2 + (s & 1)) * half] + ft + (s >> 1);
-+                        a0 = vfmaq_n_f32(a0, vld1q_f32(rs), wr[s]);
-+                        a1 = vfmaq_n_f32(a1, vld1q_f32(rs + 4), wr[s]);
-+                    }
-+                }
 +            if (tn >= 8) { vst1q_f32(yr + ft, a0); vst1q_f32(yr + ft + 4, a1); }
 +            else {
 +                float tmp[8]; vst1q_f32(tmp, a0); vst1q_f32(tmp + 4, a1);
@@ -2380,7 +2866,118 @@ index 4ed5f95..8d16144 100644
              }
          }
      }
-@@ -330,7 +640,6 @@ static void conv_shift(ne_conv& cv) {
+ #else
+     constexpr int TF = 32;
+-    for (int o = 0; o < cv.C_out; o++) {
++    for (int o = o_begin; o < o_end; o++) {
+         float* __restrict yr = y + (size_t)o * FO;
+         const float bo = cv.b[o];
+-        const float* wo = &cv.w[((size_t)o * cv.C_in) * cv.kh * cv.kw];
++        const float* wo = &cv.w[(size_t)o * w_stride];
+         for (int ft = 0; ft < FO; ft += TF) {
+             const int tn = std::min(TF, FO - ft);
+             float acc[TF];
+@@ -308,8 +570,7 @@ static void conv_run(ne_conv& cv, const float* x, float* y) {
+             for (int c = 0; c < cv.C_in; c++)
+                 for (int r = 0; r < cv.kh; r++) {
+                     const float* wr = wo + ((size_t)c * cv.kh + r) * cv.kw;
+-                    const float* base = (sF == 1)
+-                        ? &cv.win[((size_t)c * cv.kh + r) * cv.Fp] + ft : nullptr;
++                    const float* base = (sF == 1) ? &cv.win[((size_t)c * cv.kh + r) * cv.Fp] + ft : nullptr;
+                     for (int s = 0; s < cv.kw; s++) {
+                         const float wv = wr[s];
+                         const float* rs = (sF == 1) ? base + s
+@@ -323,6 +584,89 @@ static void conv_run(ne_conv& cv, const float* x, float* y) {
+ #endif
+ }
+ 
++static void conv_setup(ne_conv& cv, const std::vector<float>& w,
++                       const std::vector<float>& b, int C_out, int C_in,
++                       int kh, int kw, int F_in, int sF, bool prep_fp16) {
++    cv.C_in = C_in; cv.C_out = C_out; cv.kh = kh; cv.kw = kw; cv.sF = sF;
++    cv.F_in = F_in; cv.Fp = F_in + kw - 1;
++    cv.F_out = (cv.Fp - kw) / sF + 1;
++    cv.w = w; cv.b = b;
++    cv.win.assign((size_t)C_in * kh * cv.Fp + 64, 0.0f);
++#if defined(__aarch64__) && defined(__linux__)
++    if (prep_fp16) {
++        cv.wf16.resize(w.size());
++        f32_to_f16_buf(w.data(), cv.wf16.data(), w.size());
++    }
++#else
++    (void)prep_fp16;
++#endif
++}
++
++static void conv_run_ex(ne_conv& cv, const float* x, float* y,
++                        std::vector<float>& dei_buf, std::vector<uint16_t>& in16_buf,
++                        bool use_fp16, daf_pool* pool) {
++    const int pad_l = (cv.kw - 1) / 2;
++    for (int c = 0; c < cv.C_in; c++)
++        std::memcpy(&cv.win[((size_t)c * cv.kh + (cv.kh - 1)) * cv.Fp + pad_l],
++                    x + (size_t)c * cv.F_in, cv.F_in * sizeof(float));
++    const int sF = cv.sF;
++    const int half = cv.Fp / 2 + 2;
++    if (sF == 2) {
++        const size_t need = (size_t)cv.C_in * cv.kh * 2 * half + 64;
++        if (dei_buf.size() < need) dei_buf.resize(need);
++        float* dei = dei_buf.data();
++        for (int c = 0; c < cv.C_in; c++)
++            for (int r = 0; r < cv.kh; r++) {
++                const float* row = &cv.win[((size_t)c * cv.kh + r) * cv.Fp];
++                float* ev = &dei[(((size_t)c * cv.kh + r) * 2 + 0) * half];
++                float* od = &dei[(((size_t)c * cv.kh + r) * 2 + 1) * half];
++                const int nh = cv.Fp / 2;
++                int i = 0;
++#if defined(__ARM_NEON) || defined(__aarch64__)
++                for (; i + 4 <= nh; i += 4) {
++                    float32x4x2_t d = vld2q_f32(row + 2 * i);
++                    vst1q_f32(ev + i, d.val[0]);
++                    vst1q_f32(od + i, d.val[1]);
++                }
++#endif
++                for (; i < nh; i++) { ev[i] = row[2*i]; od[i] = row[2*i+1]; }
++                ev[nh] = (2*nh < cv.Fp) ? row[2*nh] : 0.0f;
++                od[nh] = 0.0f; ev[nh+1] = 0.0f; od[nh+1] = 0.0f;
++            }
++    }
++    const uint16_t* in16_ptr = nullptr;
++#if defined(__aarch64__) && defined(__linux__)
++    if (use_fp16 && !cv.wf16.empty()) {
++        const size_t n_in = (sF == 1) ? (size_t)cv.C_in * cv.kh * cv.Fp
++                                      : (size_t)cv.C_in * cv.kh * 2 * half;
++        if (in16_buf.size() < n_in + 32) in16_buf.resize(n_in + 32);
++        f32_to_f16_buf((sF == 1) ? cv.win.data() : dei_buf.data(), in16_buf.data(), n_in);
++        in16_ptr = in16_buf.data();
++    }
++#else
++    (void)in16_buf;
++#endif
++    const float* dei_ptr = dei_buf.data();
++    if (pool && cv.C_out >= 8) {
++#if defined(__aarch64__)
++        const int mid = ((cv.C_out / 2) + 3) & ~3;
++#else
++        const int mid = ((cv.C_out / 2) + 1) & ~1;
++#endif
++        if (mid > 0 && mid < cv.C_out) {
++            pool->run2(
++                [&]() { conv_slice(cv, dei_ptr, in16_ptr, half, 0, mid, y, use_fp16); },
++                [&]() { conv_slice(cv, dei_ptr, in16_ptr, half, mid, cv.C_out, y, use_fp16); });
++            return;
++        }
++    }
++    conv_slice(cv, dei_ptr, in16_ptr, half, 0, cv.C_out, y, use_fp16);
++}
++
++static void conv_run(native_engine& ne, ne_conv& cv, const float* x, float* y) {
++    conv_run_ex(cv, x, y, ne.dei, ne.in16, ne.use_fp16, ne.pool.get());
++}
++
+ static void conv_shift(ne_conv& cv) {
+     for (int c = 0; c < cv.C_in; c++) {
+         float* base = &cv.win[(size_t)c * cv.kh * cv.Fp];
+@@ -330,7 +674,6 @@ static void conv_shift(ne_conv& cv) {
      }
  }
  
@@ -2388,31 +2985,54 @@ index 4ed5f95..8d16144 100644
  static void win_write(std::vector<float>& w, int C, int rows, int L,
                        const float* cur, int L0, int col_off) {
      for (int c = 0; c < C; c++)
-@@ -344,22 +653,51 @@ static void win_shift(std::vector<float>& w, int C, int rows, int L) {
+@@ -344,41 +687,90 @@ static void win_shift(std::vector<float>& w, int C, int rows, int L) {
      }
  }
  
+-// ── init ───────────────────────────────────────────────────────────────────
 +static void mat1x1(const float* x, const float* w, const float* b,
 +                   float* y, int C_in, int C_out, int F) {
-+    for (int o = 0; o < C_out; o++) {
++    int o = 0;
++#if defined(__ARM_NEON) || defined(__aarch64__)
++    for (; o + 4 <= C_out; o += 4) {
++        float* y0 = y + (size_t)(o + 0) * F; float* y1 = y + (size_t)(o + 1) * F;
++        float* y2 = y + (size_t)(o + 2) * F; float* y3 = y + (size_t)(o + 3) * F;
++        const float* w0 = w + (size_t)(o + 0) * C_in; const float* w1 = w + (size_t)(o + 1) * C_in;
++        const float* w2 = w + (size_t)(o + 2) * C_in; const float* w3 = w + (size_t)(o + 3) * C_in;
++        int f = 0;
++        for (; f + 8 <= F; f += 8) {
++            float32x4_t a00 = vdupq_n_f32(b[o+0]), a01 = a00;
++            float32x4_t a10 = vdupq_n_f32(b[o+1]), a11 = a10;
++            float32x4_t a20 = vdupq_n_f32(b[o+2]), a21 = a20;
++            float32x4_t a30 = vdupq_n_f32(b[o+3]), a31 = a30;
++            for (int c = 0; c < C_in; c++) {
++                const float* xr = x + (size_t)c * F + f;
++                const float32x4_t x0 = vld1q_f32(xr), x1 = vld1q_f32(xr + 4);
++                a00 = vfmaq_n_f32(a00, x0, w0[c]); a01 = vfmaq_n_f32(a01, x1, w0[c]);
++                a10 = vfmaq_n_f32(a10, x0, w1[c]); a11 = vfmaq_n_f32(a11, x1, w1[c]);
++                a20 = vfmaq_n_f32(a20, x0, w2[c]); a21 = vfmaq_n_f32(a21, x1, w2[c]);
++                a30 = vfmaq_n_f32(a30, x0, w3[c]); a31 = vfmaq_n_f32(a31, x1, w3[c]);
++            }
++            vst1q_f32(y0 + f, a00); vst1q_f32(y0 + f + 4, a01);
++            vst1q_f32(y1 + f, a10); vst1q_f32(y1 + f + 4, a11);
++            vst1q_f32(y2 + f, a20); vst1q_f32(y2 + f + 4, a21);
++            vst1q_f32(y3 + f, a30); vst1q_f32(y3 + f + 4, a31);
++        }
++        for (; f < F; f++) {
++            float s0 = b[o+0], s1 = b[o+1], s2 = b[o+2], s3 = b[o+3];
++            for (int c = 0; c < C_in; c++) {
++                const float xv = x[(size_t)c * F + f];
++                s0 += w0[c] * xv; s1 += w1[c] * xv; s2 += w2[c] * xv; s3 += w3[c] * xv;
++            }
++            y0[f] = s0; y1[f] = s1; y2[f] = s2; y3[f] = s3;
++        }
++    }
++#endif
++    for (; o < C_out; o++) {
 +        float* yr = y + (size_t)o * F;
 +        const float bo = b[o];
 +        const float* wr = w + (size_t)o * C_in;
-+        int f = 0;
-+#if defined(__ARM_NEON) || defined(__aarch64__)
-+        const float32x4_t bv = vdupq_n_f32(bo);
-+        for (; f + 8 <= F; f += 8) {
-+            float32x4_t a0 = bv, a1 = bv;
-+            for (int c = 0; c < C_in; c++) {
-+                const float* xr = x + (size_t)c * F + f;
-+                a0 = vfmaq_n_f32(a0, vld1q_f32(xr), wr[c]);
-+                a1 = vfmaq_n_f32(a1, vld1q_f32(xr + 4), wr[c]);
-+            }
-+            vst1q_f32(yr + f, a0);
-+            vst1q_f32(yr + f + 4, a1);
-+        }
-+#endif
-+        for (; f < F; f++) {
++        for (int f = 0; f < F; f++) {
 +            float s = bo;
 +            for (int c = 0; c < C_in; c++) s += wr[c] * x[(size_t)c * F + f];
 +            yr[f] = s;
@@ -2420,7 +3040,6 @@ index 4ed5f95..8d16144 100644
 +    }
 +}
 +
- // ── init ───────────────────────────────────────────────────────────────────
  static void load_block(ne_block& bl, const localvqe_model& m, const std::string& p,
 -                       int C_in, int C_out, int kh, int kw, int F_in, int sF) {
 +                       int C_in, int C_out, int kh, int kw, int F_in, int sF, bool fp16) {
@@ -2436,14 +3055,20 @@ index 4ed5f95..8d16144 100644
 +               C_out, C_out, kh, kw, bl.c1.F_out, 1, fp16);
  }
  
- bool ne_init(native_engine& ne, const localvqe_model& m) {
+-bool ne_init(native_engine& ne, const localvqe_model& m) {
++bool ne_init(native_engine& ne, const localvqe_model& m, int n_threads) {
      const auto& hp = m.hparams;
      ne.F = hp.n_freq_bins; ne.dmax = hp.dmax; ne.power_c = hp.power_law_c;
+-    const auto& mc = hp.mic_channels;   // [2,16,20,20,20,20]
+-    const auto& fc = hp.far_channels;   // [2,16,20]
 +    ne.use_fp16 = cpu_has_asimdhp();
-     const auto& mc = hp.mic_channels;   // [2,16,20,20,20,20]
-     const auto& fc = hp.far_channels;   // [2,16,20]
++    ne.n_threads = std::max(1, n_threads);
++    const auto& mc = hp.mic_channels;
++    const auto& fc = hp.far_channels;
      const int kh = hp.kernel_size_h, kw = hp.kernel_size_w;
-@@ -368,17 +706,14 @@ bool ne_init(native_engine& ne, const localvqe_model& m) {
+     int F = ne.F;
++    (void)daf_fft_plan_for(256);
+     ne.win512.resize(512);
      for (int n = 0; n < 512; n++)
          ne.win512[n] = sqrtf(0.5f - 0.5f * cosf(2.0f * (float)M_PI * (n + 0.5f) / 512.0f));
  
@@ -2469,7 +3094,7 @@ index 4ed5f95..8d16144 100644
      ne.Hal = hp.align_hidden;
      ne.pmw = W(m, "align.pconv_mic.weight"); ne.pmb = W(m, "align.pconv_mic.bias");
      ne.prw = W(m, "align.pconv_ref.weight"); ne.prb = W(m, "align.pconv_ref.bias");
-@@ -387,7 +722,6 @@ bool ne_init(native_engine& ne, const localvqe_model& m) {
+@@ -387,7 +779,6 @@ bool ne_init(native_engine& ne, const localvqe_model& m) {
      ne.ref_win.assign((size_t)fc[2] * ne.dmax * (F/4), 0.0f);
      ne.S_win.assign((size_t)ne.Hal * 5 * (ne.dmax + 2), 0.0f);
  
@@ -2477,7 +3102,7 @@ index 4ed5f95..8d16144 100644
      ne.s4d_inw = W(m, "bottleneck.input_proj.weight");
      ne.s4d_inb = W(m, "bottleneck.input_proj.bias");
      ne.s4d_outw = W(m, "bottleneck.output_proj.weight");
-@@ -398,7 +732,6 @@ bool ne_init(native_engine& ne, const localvqe_model& m) {
+@@ -398,7 +789,6 @@ bool ne_init(native_engine& ne, const localvqe_model& m) {
      ne.s4d_D  = W(m, "bottleneck.D");
      ne.bn_h = (int)ne.s4d_ar.size();
  
@@ -2485,7 +3110,7 @@ index 4ed5f95..8d16144 100644
      const char* dn[5] = {"dec5", "dec4", "dec3", "dec2", "dec1"};
      int Fd = F / 32;
      int Cd = mc[5];
-@@ -412,12 +745,12 @@ bool ne_init(native_engine& ne, const localvqe_model& m) {
+@@ -412,12 +802,12 @@ bool ne_init(native_engine& ne, const localvqe_model& m) {
          d.res_n.g = W(m, p + ".resblock.norm.weight");
          d.res_n.b = W(m, p + ".resblock.norm.bias");
          conv_setup(d.res, W(m, p + ".resblock.conv.weight"),
@@ -2500,100 +3125,177 @@ index 4ed5f95..8d16144 100644
          Cd = C_next; Fd *= 2;
      }
  
-@@ -448,61 +781,60 @@ void ne_reset(native_engine& ne) {
+@@ -425,7 +815,22 @@ bool ne_init(native_engine& ne, const localvqe_model& m) {
+     ne.s4d_hr.assign(ne.bn_h, 0.0f); ne.s4d_hi.assign(ne.bn_h, 0.0f);
+     size_t mx = (size_t)64 * 512;
+     ne.t0.resize(mx); ne.t1.resize(mx); ne.t2.resize(mx); ne.t3.resize(mx); ne.t4.resize(mx);
++    ne.r0.resize(mx); ne.r1.resize(mx);
+     for (auto& s : ne.skipsave) s.resize(mx);
++    ne.dei.resize((size_t)40 * kh * (F + 8) + 64);
++    ne.dei_far.resize((size_t)40 * kh * (F + 8) + 64);
++    ne.dbuf1.resize(mx); ne.dbuf2.resize(mx);
++    ne.Q.resize((size_t)ne.Hal * (F / 4));
++    ne.Kc.resize((size_t)ne.Hal * (F / 4));
++    ne.sim.resize((size_t)ne.dmax * ne.Hal);
++    ne.attn.resize(ne.dmax);
++    ne.aligned.resize((size_t)fc[2] * (F / 4));
++    ne.cat.resize((size_t)(fc[2] * 2) * (F / 4));
++    ne.s4d_v.resize(ne.bn_h);
++    ne.s4d_ybn.resize(ne.bn_h);
++    ne.s4d_out.resize((size_t)mc[5] * (F / 32));
++    if (ne.n_threads >= 2) ne.pool = std::make_shared<daf_pool>();
++    else ne.pool.reset();
+     ne.loaded = !ne.s4d_ar.empty() && !ne.enc[0].c1.w.empty();
+     ne_reset(ne);
+     return ne.loaded;
+@@ -448,83 +853,105 @@ void ne_reset(native_engine& ne) {
      std::fill(ne.s4d_hi.begin(), ne.s4d_hi.end(), 0.0f);
  }
  
 -// run one encoder-style block: y = silu(conv1(norm1(x))); out = silu(conv2(norm2(y))) + y
 -static void run_block(ne_block& bl, const float* x, float* tmp, float* y, float* out) {
-+static void run_block(ne_block& bl, const float* x, float* tmp, float* y, float* out, bool fp16) {
++static void run_block_single(ne_block& bl, const float* x, float* tmp, float* y, float* out,
++                             std::vector<float>& dei_buf, std::vector<uint16_t>& in16_buf, bool use_fp16) {
++    norm_cf(x, tmp, bl.c1.C_in, bl.c1.F_in, bl.n1.g.data(), bl.n1.b.data());
++    conv_run_ex(bl.c1, tmp, y, dei_buf, in16_buf, use_fp16, nullptr);
++    const int n1 = bl.c1.C_out * bl.c1.F_out;
++    silu_inplace(y, n1);
++    norm_cf(y, tmp, bl.c2.C_in, bl.c2.F_in, bl.n2.g.data(), bl.n2.b.data());
++    conv_run_ex(bl.c2, tmp, out, dei_buf, in16_buf, use_fp16, nullptr);
++    silu_add_inplace(out, y, n1);
++}
++
++static void run_block(native_engine& ne, ne_block& bl, const float* x, float* tmp, float* y, float* out) {
      norm_cf(x, tmp, bl.c1.C_in, bl.c1.F_in, bl.n1.g.data(), bl.n1.b.data());
 -    conv_run(bl.c1, tmp, y);
-+    conv_run(bl.c1, tmp, y, fp16);
++    conv_run(ne, bl.c1, tmp, y);
      const int n1 = bl.c1.C_out * bl.c1.F_out;
 -    for (int i = 0; i < n1; i++) y[i] = silu(y[i]);
 +    silu_inplace(y, n1);
      norm_cf(y, tmp, bl.c2.C_in, bl.c2.F_in, bl.n2.g.data(), bl.n2.b.data());
 -    conv_run(bl.c2, tmp, out);
 -    for (int i = 0; i < n1; i++) out[i] = silu(out[i]) + y[i];
-+    conv_run(bl.c2, tmp, out, fp16);
++    conv_run(ne, bl.c2, tmp, out);
 +    silu_add_inplace(out, y, n1);
  }
  
  void ne_process_frame(native_engine& ne, const float* mic_win,
                        const float* ref_win, float* out_win) {
-     g_taps.clear();
+-    g_taps.clear();
++    if (g_taps_on) g_taps.clear();
      const int F = ne.F;
 -    static thread_local std::vector<float> re(512), im(512);
 -    static thread_local std::vector<float> micS(2 * 256), refS(2 * 256);
-+    const bool fp16 = ne.use_fp16;
-+    float wbuf[512], re[257], im[257];
 +    float micS[2 * 256], refS[2 * 256];
++    float micF[2 * 256], refF[2 * 256];
  
 -    auto analysis = [&](const float* w, float* spec) {  // spec (2, F): [re|im]
 -        for (int n = 0; n < 512; n++) { re[n] = w[n] * ne.win512[n]; im[n] = 0.0f; }
 -        fft_ip(re, im, false);
 -        for (int k = 0; k < F; k++) { spec[k] = re[k + 1]; spec[F + k] = im[k + 1]; }
-+    auto analysis = [&](const float* w, float* spec) {
+-    };
+-    analysis(mic_win, micS.data());
+-    analysis(ref_win, refS.data());
+-
+-    // FE power-law: x / (mag^(1-c)) with mag = sqrt(re^2+im^2+1e-12)
+-    static thread_local std::vector<float> micF(2 * 256), refF(2 * 256);
+-    auto fe = [&](const float* s, float* d) {
+-        for (int f = 0; f < F; f++) {
+-            const float m2 = s[f]*s[f] + s[F+f]*s[F+f] + 1e-12f;
+-            const float sc = 1.0f / (powf(sqrtf(m2), 1.0f - ne.power_c) + 1e-12f);
+-            d[f] = s[f] * sc; d[F + f] = s[F + f] * sc;
++    auto analysis_fe = [&](const float* w, float* spec, float* d) {
++        float wbuf[512], re[257], im[257];
 +        for (int n = 0; n < 512; n++) wbuf[n] = w[n] * ne.win512[n];
 +        rfft(wbuf, 512, re, im);
 +        std::memcpy(spec,     re + 1, (size_t)F * sizeof(float));
 +        std::memcpy(spec + F, im + 1, (size_t)F * sizeof(float));
-     };
--    analysis(mic_win, micS.data());
--    analysis(ref_win, refS.data());
-+    analysis(mic_win, micS);
-+    analysis(ref_win, refS);
- 
--    // FE power-law: x / (mag^(1-c)) with mag = sqrt(re^2+im^2+1e-12)
--    static thread_local std::vector<float> micF(2 * 256), refF(2 * 256);
-+    float micF[2 * 256], refF[2 * 256];
-     auto fe = [&](const float* s, float* d) {
 +        const float exp_p = 0.5f * (1.0f - ne.power_c);
-         for (int f = 0; f < F; f++) {
-             const float m2 = s[f]*s[f] + s[F+f]*s[F+f] + 1e-12f;
--            const float sc = 1.0f / (powf(sqrtf(m2), 1.0f - ne.power_c) + 1e-12f);
++        int f = 0;
++#if defined(__ARM_NEON) || defined(__aarch64__)
++        const float32x4_t vexp = vdupq_n_f32(exp_p);
++        const float32x4_t veps = vdupq_n_f32(1e-12f);
++        for (; f + 4 <= F; f += 4) {
++            const float32x4_t sr = vld1q_f32(spec + f), si = vld1q_f32(spec + F + f);
++            const float32x4_t m2 = vfmaq_f32(vfmaq_f32(veps, sr, sr), si, si);
++            const float32x4_t pw = vexpq_f32_fast(vmulq_f32(vexp, vlogq_f32_exact(m2)));
++            const float32x4_t sc = vrecipq_f32_exact(vaddq_f32(pw, veps));
++            vst1q_f32(d + f, vmulq_f32(sr, sc));
++            vst1q_f32(d + F + f, vmulq_f32(si, sc));
++        }
++#endif
++        for (; f < F; f++) {
++            const float m2 = spec[f]*spec[f] + spec[F+f]*spec[F+f] + 1e-12f;
 +            const float sc = 1.0f / (powf(m2, exp_p) + 1e-12f);
-             d[f] = s[f] * sc; d[F + f] = s[F + f] * sc;
++            d[f] = spec[f] * sc; d[F + f] = spec[F + f] * sc;
          }
      };
 -    fe(micS.data(), micF.data());
 -    fe(refS.data(), refF.data());
 -    tap("fe_mic", micF.data(), 2 * F);
 -    tap("fe_far", refF.data(), 2 * F);
-+    fe(micS, micF);
-+    fe(refS, refF);
-+    tap("fe_mic", micF, 2 * F);
-+    tap("fe_far", refF, 2 * F);
  
      float* t0 = ne.t0.data(); float* t1 = ne.t1.data(); float* t2 = ne.t2.data();
 -    float* t3 = ne.t3.data(); float* t4 = ne.t4.data();
-+    float* t3 = ne.t3.data();
- 
+-
 -    // mic enc1/enc2
 -    run_block(ne.enc[0], micF.data(), t0, t1, ne.skipsave[1].data());   // mic_e1
-+    run_block(ne.enc[0], micF, t0, t1, ne.skipsave[1].data(), fp16);
-     tap("mic_e1", ne.skipsave[1].data(), ne.enc[0].c1.C_out * ne.enc[0].c1.F_out);
+-    tap("mic_e1", ne.skipsave[1].data(), ne.enc[0].c1.C_out * ne.enc[0].c1.F_out);
 -    run_block(ne.enc[1], ne.skipsave[1].data(), t0, t1, ne.skipsave[2].data()); // mic_e2
-+    run_block(ne.enc[1], ne.skipsave[1].data(), t0, t1, ne.skipsave[2].data(), fp16);
-     tap("mic_e2", ne.skipsave[2].data(), ne.enc[1].c1.C_out * ne.enc[1].c1.F_out);
+-    tap("mic_e2", ne.skipsave[2].data(), ne.enc[1].c1.C_out * ne.enc[1].c1.F_out);
 -    // far enc1/enc2
 -    run_block(ne.enc[2], refF.data(), t0, t1, t2);                      // far_e1
-+    run_block(ne.enc[2], refF, t0, t1, t2, fp16);
-     tap("far_e1", t2, ne.enc[2].c1.C_out * ne.enc[2].c1.F_out);
+-    tap("far_e1", t2, ne.enc[2].c1.C_out * ne.enc[2].c1.F_out);
 -    run_block(ne.enc[3], t2, t0, t1, t3);                               // far_e2
-+    run_block(ne.enc[3], t2, t0, t1, t3, fp16);
-     tap("far_e2", t3, ne.enc[3].c1.C_out * ne.enc[3].c1.F_out);
- 
+-    tap("far_e2", t3, ne.enc[3].c1.C_out * ne.enc[3].c1.F_out);
+-
 -    // ── align: Q/K 1x1 projections, lag attention, smooth, weighted sum ──
-+    // ── align ──
++    float* t3 = ne.t3.data();
      const int F2 = F / 4, H = ne.Hal, C2 = ne.enc[1].c1.C_out, dmax = ne.dmax;
++    float* Q = ne.Q.data(); float* Kc = ne.Kc.data();
++    float* sim = ne.sim.data(); float* attn = ne.attn.data(); float* aligned = ne.aligned.data();
++
++    const bool own_hop = ne.pool && !ne.pool->hop_open.load(std::memory_order_relaxed);
++    if (own_hop) ne.pool->begin_hop();
++
++    if (ne.pool && !g_taps_on) {
++        ne.pool->run2(
++            [&]() {
++                analysis_fe(mic_win, micS, micF);
++                run_block_single(ne.enc[0], micF, t0, t1, ne.skipsave[1].data(), ne.dei, ne.in16, ne.use_fp16);
++                run_block_single(ne.enc[1], ne.skipsave[1].data(), t0, t1, ne.skipsave[2].data(), ne.dei, ne.in16, ne.use_fp16);
++                mat1x1(ne.skipsave[2].data(), ne.pmw.data(), ne.pmb.data(), Q, C2, H, F2);
++            },
++            [&]() {
++                analysis_fe(ref_win, refS, refF);
++                run_block_single(ne.enc[2], refF, ne.r0.data(), ne.r1.data(), t2, ne.dei_far, ne.in16_far, ne.use_fp16);
++                run_block_single(ne.enc[3], t2, ne.r0.data(), ne.r1.data(), t3, ne.dei_far, ne.in16_far, ne.use_fp16);
++                mat1x1(t3, ne.prw.data(), ne.prb.data(), Kc, C2, H, F2);
++            });
++    } else {
++        analysis_fe(mic_win, micS, micF);
++        analysis_fe(ref_win, refS, refF);
++        tap("fe_mic", micF, 2 * F);
++        tap("fe_far", refF, 2 * F);
++        run_block(ne, ne.enc[0], micF, t0, t1, ne.skipsave[1].data());
++        tap("mic_e1", ne.skipsave[1].data(), ne.enc[0].c1.C_out * ne.enc[0].c1.F_out);
++        run_block(ne, ne.enc[1], ne.skipsave[1].data(), t0, t1, ne.skipsave[2].data());
++        tap("mic_e2", ne.skipsave[2].data(), ne.enc[1].c1.C_out * ne.enc[1].c1.F_out);
++        run_block(ne, ne.enc[2], refF, t0, t1, t2);
++        tap("far_e1", t2, ne.enc[2].c1.C_out * ne.enc[2].c1.F_out);
++        run_block(ne, ne.enc[3], t2, t0, t1, t3);
++        tap("far_e2", t3, ne.enc[3].c1.C_out * ne.enc[3].c1.F_out);
++        mat1x1(ne.skipsave[2].data(), ne.pmw.data(), ne.pmb.data(), Q, C2, H, F2);
++        mat1x1(t3, ne.prw.data(), ne.prb.data(), Kc, C2, H, F2);
++    }
++
++    // ── align ──
      const float* mic_e2 = ne.skipsave[2].data();
      const float* far_e2 = t3;
-@@ -510,20 +842,8 @@ void ne_process_frame(native_engine& ne, const float* mic_win,
-     Q.resize((size_t)H * F2); Kc.resize((size_t)H * F2);
-     sim.resize((size_t)dmax * H); attn.resize(dmax);
-     aligned.resize((size_t)C2 * F2);
+-    static thread_local std::vector<float> Q, Kc, sim, attn, aligned;
+-    Q.resize((size_t)H * F2); Kc.resize((size_t)H * F2);
+-    sim.resize((size_t)dmax * H); attn.resize(dmax);
+-    aligned.resize((size_t)C2 * F2);
 -    auto p1x1 = [&](const float* x, const std::vector<float>& w,
 -                    const std::vector<float>& b, float* y) {
 -        for (int h = 0; h < H; h++) {
@@ -2608,12 +3310,12 @@ index 4ed5f95..8d16144 100644
 -    };
 -    p1x1(mic_e2, ne.pmw, ne.pmb, Q.data());
 -    p1x1(far_e2, ne.prw, ne.prb, Kc.data());
-+    mat1x1(mic_e2, ne.pmw.data(), ne.pmb.data(), Q.data(),  C2, H, F2);
-+    mat1x1(far_e2, ne.prw.data(), ne.prb.data(), Kc.data(), C2, H, F2);
-     win_write(ne.K_win, H, dmax, F2, Kc.data(), F2, 0);
+-    win_write(ne.K_win, H, dmax, F2, Kc.data(), F2, 0);
++    win_write(ne.K_win, H, dmax, F2, Kc, F2, 0);
      win_write(ne.ref_win, C2, dmax, F2, far_e2, F2, 0);
      const float scl = 1.0f / sqrtf((float)F2);
-@@ -532,15 +852,20 @@ void ne_process_frame(native_engine& ne, const float* mic_win,
+     for (int d = 0; d < dmax; d++)
+@@ -532,15 +959,20 @@ void ne_process_frame(native_engine& ne, const float* mic_win,
              const float* kr = &ne.K_win[((size_t)h * dmax + d) * F2];
              const float* qr = &Q[(size_t)h * F2];
              float s = 0;
@@ -2638,7 +3340,7 @@ index 4ed5f95..8d16144 100644
      for (int d = 0; d < dmax; d++) {
          float acc = ne.sb[0];
          for (int h = 0; h < H; h++)
-@@ -562,21 +887,25 @@ void ne_process_frame(native_engine& ne, const float* mic_win,
+@@ -562,84 +994,143 @@ void ne_process_frame(native_engine& ne, const float* mic_win,
          for (int d = 0; d < dmax; d++) {
              const float a = attn[d];
              const float* rr = &ne.ref_win[((size_t)c * dmax + d) * F2];
@@ -2651,61 +3353,140 @@ index 4ed5f95..8d16144 100644
 +            for (; f < F2; f++) ar[f] += a * rr[f];
          }
      }
-     tap("aligned", aligned.data(), (size_t)C2 * F2);
+-    tap("aligned", aligned.data(), (size_t)C2 * F2);
++    tap("aligned", aligned, (size_t)C2 * F2);
  
 -    // concat (mic_e2, aligned) -> enc3/4/5
-     static thread_local std::vector<float> cat;
-     cat.resize((size_t)(C2 * 2) * F2);
-     std::memcpy(cat.data(), mic_e2, (size_t)C2 * F2 * sizeof(float));
-     std::memcpy(cat.data() + (size_t)C2 * F2, aligned.data(), (size_t)C2 * F2 * sizeof(float));
+-    static thread_local std::vector<float> cat;
+-    cat.resize((size_t)(C2 * 2) * F2);
+-    std::memcpy(cat.data(), mic_e2, (size_t)C2 * F2 * sizeof(float));
+-    std::memcpy(cat.data() + (size_t)C2 * F2, aligned.data(), (size_t)C2 * F2 * sizeof(float));
 -    run_block(ne.enc[4], cat.data(), t0, t1, ne.skipsave[3].data());    // mic_e3
-+    run_block(ne.enc[4], cat.data(), t0, t1, ne.skipsave[3].data(), fp16);
++    float* cat = ne.cat.data();
++    std::memcpy(cat, mic_e2, (size_t)C2 * F2 * sizeof(float));
++    std::memcpy(cat + (size_t)C2 * F2, aligned, (size_t)C2 * F2 * sizeof(float));
++    run_block(ne, ne.enc[4], cat, t0, t1, ne.skipsave[3].data());
      tap("mic_e3", ne.skipsave[3].data(), ne.enc[4].c1.C_out * ne.enc[4].c1.F_out);
 -    run_block(ne.enc[5], ne.skipsave[3].data(), t0, t1, ne.skipsave[4].data()); // mic_e4
-+    run_block(ne.enc[5], ne.skipsave[3].data(), t0, t1, ne.skipsave[4].data(), fp16);
++    run_block(ne, ne.enc[5], ne.skipsave[3].data(), t0, t1, ne.skipsave[4].data());
      tap("mic_e4", ne.skipsave[4].data(), ne.enc[5].c1.C_out * ne.enc[5].c1.F_out);
 -    run_block(ne.enc[6], ne.skipsave[4].data(), t0, t1, ne.skipsave[5].data()); // mic_e5
-+    run_block(ne.enc[6], ne.skipsave[4].data(), t0, t1, ne.skipsave[5].data(), fp16);
++    run_block(ne, ne.enc[6], ne.skipsave[4].data(), t0, t1, ne.skipsave[5].data());
      tap("mic_e5", ne.skipsave[5].data(), ne.enc[6].c1.C_out * ne.enc[6].c1.F_out);
  
      // ── S4D bottleneck ──
-@@ -584,11 +913,18 @@ void ne_process_frame(native_engine& ne, const float* mic_win,
+     const int C5 = ne.enc[6].c1.C_out, F5 = ne.enc[6].c1.F_out;
      const int IS = C5 * F5, Hb = ne.bn_h;
-     static thread_local std::vector<float> v, ybn, bnout;
-     v.resize(Hb); ybn.resize(Hb); bnout.resize(IS);
+-    static thread_local std::vector<float> v, ybn, bnout;
+-    v.resize(Hb); ybn.resize(Hb); bnout.resize(IS);
 -    const float* u = ne.skipsave[5].data();   // (C5, F5) == (c f) flatten
-+    const float* u = ne.skipsave[5].data();
-     for (int h = 0; h < Hb; h++) {
-         float s = ne.s4d_inb[h];
-         const float* wr = &ne.s4d_inw[(size_t)h * IS];
+-    for (int h = 0; h < Hb; h++) {
+-        float s = ne.s4d_inb[h];
+-        const float* wr = &ne.s4d_inw[(size_t)h * IS];
 -        for (int i = 0; i < IS; i++) s += wr[i] * u[i];
-+        int i = 0;
-+#if defined(__ARM_NEON) || defined(__aarch64__)
-+        float32x4_t vs = vdupq_n_f32(0.0f);
-+        for (; i + 4 <= IS; i += 4) vs = vfmaq_f32(vs, vld1q_f32(wr + i), vld1q_f32(u + i));
-+        float ts[4]; vst1q_f32(ts, vs);
-+        s += ts[0] + ts[1] + ts[2] + ts[3];
-+#endif
-+        for (; i < IS; i++) s += wr[i] * u[i];
-         v[h] = s;
-     }
-     for (int h = 0; h < Hb; h++) {
-@@ -600,14 +936,19 @@ void ne_process_frame(native_engine& ne, const float* mic_win,
-     for (int i = 0; i < IS; i++) {
-         float s = ne.s4d_outb[i];
-         const float* wr = &ne.s4d_outw[(size_t)i * Hb];
+-        v[h] = s;
+-    }
+-    for (int h = 0; h < Hb; h++) {
+-        const float hr = ne.s4d_ar[h]*ne.s4d_hr[h] - ne.s4d_ai[h]*ne.s4d_hi[h] + ne.s4d_Br[h]*v[h];
+-        const float hi = ne.s4d_ar[h]*ne.s4d_hi[h] + ne.s4d_ai[h]*ne.s4d_hr[h] + ne.s4d_Bi[h]*v[h];
+-        ne.s4d_hr[h] = hr; ne.s4d_hi[h] = hi;
+-        ybn[h] = ne.s4d_Cr[h]*hr - ne.s4d_Ci[h]*hi;
+-    }
+-    for (int i = 0; i < IS; i++) {
+-        float s = ne.s4d_outb[i];
+-        const float* wr = &ne.s4d_outw[(size_t)i * Hb];
 -        for (int h = 0; h < Hb; h++) s += wr[h] * ybn[h];
-+        int h = 0;
+-        bnout[i] = s + ne.s4d_D[i] * u[i];
+-    }
+-    tap("bottleneck", bnout.data(), IS);
++    float* v = ne.s4d_v.data(); float* ybn = ne.s4d_ybn.data(); float* bnout = ne.s4d_out.data();
++    const float* u = ne.skipsave[5].data();
++    auto s4d_in_range = [&](int h_beg, int h_end) {
++        int h = h_beg;
 +#if defined(__ARM_NEON) || defined(__aarch64__)
-+        float32x4_t vs = vdupq_n_f32(0.0f);
-+        for (; h + 4 <= Hb; h += 4) vs = vfmaq_f32(vs, vld1q_f32(wr + h), vld1q_f32(ybn.data() + h));
-+        float ts[4]; vst1q_f32(ts, vs);
-+        s += ts[0] + ts[1] + ts[2] + ts[3];
++        for (; h + 4 <= h_end; h += 4) {
++            const float* w0 = &ne.s4d_inw[(size_t)(h + 0) * IS]; const float* w1 = &ne.s4d_inw[(size_t)(h + 1) * IS];
++            const float* w2 = &ne.s4d_inw[(size_t)(h + 2) * IS]; const float* w3 = &ne.s4d_inw[(size_t)(h + 3) * IS];
++            float32x4_t vs0 = vdupq_n_f32(0.0f), vs1 = vs0, vs2 = vs0, vs3 = vs0;
++            int i = 0;
++            for (; i + 4 <= IS; i += 4) {
++                const float32x4_t uv = vld1q_f32(u + i);
++                vs0 = vfmaq_f32(vs0, vld1q_f32(w0 + i), uv);
++                vs1 = vfmaq_f32(vs1, vld1q_f32(w1 + i), uv);
++                vs2 = vfmaq_f32(vs2, vld1q_f32(w2 + i), uv);
++                vs3 = vfmaq_f32(vs3, vld1q_f32(w3 + i), uv);
++            }
++            float t0s[4], t1s[4], t2s[4], t3s[4];
++            vst1q_f32(t0s, vs0); vst1q_f32(t1s, vs1); vst1q_f32(t2s, vs2); vst1q_f32(t3s, vs3);
++            float s0 = ne.s4d_inb[h+0] + t0s[0]+t0s[1]+t0s[2]+t0s[3];
++            float s1 = ne.s4d_inb[h+1] + t1s[0]+t1s[1]+t1s[2]+t1s[3];
++            float s2 = ne.s4d_inb[h+2] + t2s[0]+t2s[1]+t2s[2]+t2s[3];
++            float s3 = ne.s4d_inb[h+3] + t3s[0]+t3s[1]+t3s[2]+t3s[3];
++            for (; i < IS; i++) { s0 += w0[i]*u[i]; s1 += w1[i]*u[i]; s2 += w2[i]*u[i]; s3 += w3[i]*u[i]; }
++            v[h+0] = s0; v[h+1] = s1; v[h+2] = s2; v[h+3] = s3;
++        }
 +#endif
-+        for (; h < Hb; h++) s += wr[h] * ybn[h];
-         bnout[i] = s + ne.s4d_D[i] * u[i];
-     }
-     tap("bottleneck", bnout.data(), IS);
++        for (; h < h_end; h++) {
++            float s = ne.s4d_inb[h];
++            const float* wr = &ne.s4d_inw[(size_t)h * IS];
++            for (int i = 0; i < IS; i++) s += wr[i] * u[i];
++            v[h] = s;
++        }
++    };
++    if (ne.pool) {
++        const int hm = (Hb / 2) & ~3;
++        ne.pool->run2([&]() { s4d_in_range(0, hm); }, [&]() { s4d_in_range(hm, Hb); });
++    } else {
++        s4d_in_range(0, Hb);
++    }
++    for (int hh = 0; hh < Hb; hh++) {
++        const float hr = ne.s4d_ar[hh]*ne.s4d_hr[hh] - ne.s4d_ai[hh]*ne.s4d_hi[hh] + ne.s4d_Br[hh]*v[hh];
++        const float hi = ne.s4d_ar[hh]*ne.s4d_hi[hh] + ne.s4d_ai[hh]*ne.s4d_hr[hh] + ne.s4d_Bi[hh]*v[hh];
++        ne.s4d_hr[hh] = hr; ne.s4d_hi[hh] = hi;
++        ybn[hh] = ne.s4d_Cr[hh]*hr - ne.s4d_Ci[hh]*hi;
++    }
++    auto s4d_out_range = [&](int i_beg, int i_end) {
++        int si = i_beg;
++#if defined(__ARM_NEON) || defined(__aarch64__)
++        for (; si + 4 <= i_end; si += 4) {
++            const float* w0 = &ne.s4d_outw[(size_t)(si + 0) * Hb]; const float* w1 = &ne.s4d_outw[(size_t)(si + 1) * Hb];
++            const float* w2 = &ne.s4d_outw[(size_t)(si + 2) * Hb]; const float* w3 = &ne.s4d_outw[(size_t)(si + 3) * Hb];
++            float32x4_t vs0 = vdupq_n_f32(0.0f), vs1 = vs0, vs2 = vs0, vs3 = vs0;
++            int hh = 0;
++            for (; hh + 4 <= Hb; hh += 4) {
++                const float32x4_t yv = vld1q_f32(ybn + hh);
++                vs0 = vfmaq_f32(vs0, vld1q_f32(w0 + hh), yv);
++                vs1 = vfmaq_f32(vs1, vld1q_f32(w1 + hh), yv);
++                vs2 = vfmaq_f32(vs2, vld1q_f32(w2 + hh), yv);
++                vs3 = vfmaq_f32(vs3, vld1q_f32(w3 + hh), yv);
++            }
++            float t0s[4], t1s[4], t2s[4], t3s[4];
++            vst1q_f32(t0s, vs0); vst1q_f32(t1s, vs1); vst1q_f32(t2s, vs2); vst1q_f32(t3s, vs3);
++            float s0 = ne.s4d_outb[si+0] + t0s[0]+t0s[1]+t0s[2]+t0s[3];
++            float s1 = ne.s4d_outb[si+1] + t1s[0]+t1s[1]+t1s[2]+t1s[3];
++            float s2 = ne.s4d_outb[si+2] + t2s[0]+t2s[1]+t2s[2]+t2s[3];
++            float s3 = ne.s4d_outb[si+3] + t3s[0]+t3s[1]+t3s[2]+t3s[3];
++            for (; hh < Hb; hh++) { s0 += w0[hh]*ybn[hh]; s1 += w1[hh]*ybn[hh]; s2 += w2[hh]*ybn[hh]; s3 += w3[hh]*ybn[hh]; }
++            bnout[si+0] = s0 + ne.s4d_D[si+0]*u[si+0];
++            bnout[si+1] = s1 + ne.s4d_D[si+1]*u[si+1];
++            bnout[si+2] = s2 + ne.s4d_D[si+2]*u[si+2];
++            bnout[si+3] = s3 + ne.s4d_D[si+3]*u[si+3];
++        }
++#endif
++        for (; si < i_end; si++) {
++            float s = ne.s4d_outb[si];
++            const float* wr = &ne.s4d_outw[(size_t)si * Hb];
++            for (int hh = 0; hh < Hb; hh++) s += wr[hh] * ybn[hh];
++            bnout[si] = s + ne.s4d_D[si] * u[si];
++        }
++    };
++    if (ne.pool) {
++        const int im = (IS / 2) & ~3;
++        ne.pool->run2([&]() { s4d_out_range(0, im); }, [&]() { s4d_out_range(im, IS); });
++    } else {
++        s4d_out_range(0, IS);
++    }
++    tap("bottleneck", bnout, IS);
  
      // ── decoders ──
 -    // x = bnout; skips: dec5<-mic_e5, dec4<-mic_e4, dec3<-mic_e3,
@@ -2713,7 +3494,11 @@ index 4ed5f95..8d16144 100644
      const float* skips[5] = { ne.skipsave[5].data(), ne.skipsave[4].data(),
                                ne.skipsave[3].data(), ne.skipsave[2].data(),
                                ne.skipsave[1].data() };
-@@ -618,26 +959,20 @@ void ne_process_frame(native_engine& ne, const float* mic_win,
+     const char* dtap[5] = {"d5", "d4", "d3", "d2", "d1"};
+-    float* x = bnout.data();
+-    static thread_local std::vector<float> dbuf1, dbuf2;
+-    dbuf1.resize((size_t)64 * 512); dbuf2.resize((size_t)64 * 512);
++    float* x = bnout;
      for (int i = 0; i < 5; i++) {
          ne_dec& d = ne.dec[i];
          const int C = d.res.C_in, Fd = d.res.F_in;
@@ -2742,15 +3527,18 @@ index 4ed5f95..8d16144 100644
 -        conv_run(d.res, t0, t2);
 -        for (int j = 0; j < n; j++) t2[j] = silu(t2[j]) + t1[j];
 -        // deconv + shuffle
-+        conv_run(d.res, t0, t2, fp16);
++        conv_run(ne, d.res, t0, t2);
 +        silu_add_inplace(t2, t1, n);
          norm_cf(t2, t0, C, Fd, d.dec_n.g.data(), d.dec_n.b.data());
 -        conv_run(d.deconv, t0, t3);                       // (2*C_next, Fd)
-+        conv_run(d.deconv, t0, t3, fp16);
++        conv_run(ne, d.deconv, t0, t3);
          const int Cn = d.deconv.C_out / 2;
-         float* dst = (i % 2 == 0) ? dbuf1.data() : dbuf2.data();
+-        float* dst = (i % 2 == 0) ? dbuf1.data() : dbuf2.data();
++        float* dst = (i % 2 == 0) ? ne.dbuf1.data() : ne.dbuf2.data();
          for (int co = 0; co < Cn; co++) {
-@@ -647,8 +982,7 @@ void ne_process_frame(native_engine& ne, const float* mic_win,
+             std::memcpy(dst + (size_t)co * (2 * Fd),
+                         t3 + (size_t)co * Fd, Fd * sizeof(float));
+@@ -647,54 +1138,89 @@ void ne_process_frame(native_engine& ne, const float* mic_win,
                          t3 + (size_t)(co + Cn) * Fd, Fd * sizeof(float));
          }
          const int n2 = Cn * 2 * Fd;
@@ -2760,8 +3548,9 @@ index 4ed5f95..8d16144 100644
          x = dst;
          tap(dtap[i], x, n2);
      }
-@@ -656,39 +990,56 @@ void ne_process_frame(native_engine& ne, const float* mic_win,
-     // ── CCM: mask = x (27, F); apply to RAW mic spectrum window ──
+ 
+-    // ── CCM: mask = x (27, F); apply to RAW mic spectrum window ──
++    // ── CCM ──
      static const float VR[3] = {1.0f, -0.5f, -0.5f};
      static const float VI[3] = {0.0f, 0.86602540378f, -0.86602540378f};
 -    win_write(ne.ccm_win, 2, 3, F + 2, micS.data(), F, 1);
@@ -2817,31 +3606,95 @@ index 4ed5f95..8d16144 100644
      }
 -    tap("enh", er.data(), F);  // re half; test compares both via taps order
 -    tap("enh_i", ei.data(), F);
-+    tap("enh", er, F);
-+    tap("enh_i", ei, F);
- 
+-
 -    // ── synthesis: full[k]=E_k (1..255), full[256]=2*E_256; frame = w*irfft ──
 -    std::fill(re.begin(), re.end(), 0.0f);
 -    std::fill(im.begin(), im.end(), 0.0f);
-+    // ── synthesis via precomputed 512-pt irfft ──
-+    re[0] = 0.0f; im[0] = 0.0f;
-     for (int k = 0; k < F - 1; k++) { re[k + 1] = er[k]; im[k + 1] = ei[k]; }
+-    for (int k = 0; k < F - 1; k++) { re[k + 1] = er[k]; im[k + 1] = ei[k]; }
 -    re[256] = 2.0f * er[F - 1];
 -    // hermitian extension for the c2c inverse
 -    for (int k = 1; k < 256; k++) { re[512 - k] = re[k]; im[512 - k] = -im[k]; }
 -    fft_ip(re, im, true);
 -    for (int n = 0; n < 512; n++) out_win[n] = re[n] * ne.win512[n];
-+    re[256] = 2.0f * er[F - 1]; im[256] = 0.0f;
-+    irfft(re, im, 512, wbuf);
-+    for (int n = 0; n < 512; n++) out_win[n] = wbuf[n] * ne.win512[n];
- 
-     // ── end-of-frame: shift all windows ──
-     for (auto& b : ne.enc) { conv_shift(b.c1); conv_shift(b.c2); }
+-
+-    // ── end-of-frame: shift all windows ──
+-    for (auto& b : ne.enc) { conv_shift(b.c1); conv_shift(b.c2); }
+-    for (auto& d : ne.dec) { conv_shift(d.res); conv_shift(d.deconv); }
+-    win_shift(ne.K_win, H, dmax, F2);
+-    win_shift(ne.ref_win, C2, dmax, F2);
+-    win_shift(ne.S_win, H, 5, dmax + 2);
+-    win_shift(ne.ccm_win, 2, 3, F + 2);
++    tap("enh", er, F);
++    tap("enh_i", ei, F);
++
++    if (ne.pool) {
++        ne.pool->run2(
++            [&]() {
++                float wbuf[512], re[257], im[257];
++                re[0] = 0.0f; im[0] = 0.0f;
++                for (int k = 0; k < F - 1; k++) { re[k + 1] = er[k]; im[k + 1] = ei[k]; }
++                re[256] = 2.0f * er[F - 1]; im[256] = 0.0f;
++                irfft(re, im, 512, wbuf);
++                for (int n = 0; n < 512; n++) out_win[n] = wbuf[n] * ne.win512[n];
++                for (auto& b : ne.enc) { conv_shift(b.c1); conv_shift(b.c2); }
++            },
++            [&]() {
++                for (auto& d : ne.dec) { conv_shift(d.res); conv_shift(d.deconv); }
++                win_shift(ne.K_win, H, dmax, F2);
++                win_shift(ne.ref_win, C2, dmax, F2);
++                win_shift(ne.S_win, H, 5, dmax + 2);
++                win_shift(ne.ccm_win, 2, 3, F + 2);
++            });
++    } else {
++        float wbuf[512], re[257], im[257];
++        re[0] = 0.0f; im[0] = 0.0f;
++        for (int k = 0; k < F - 1; k++) { re[k + 1] = er[k]; im[k + 1] = ei[k]; }
++        re[256] = 2.0f * er[F - 1]; im[256] = 0.0f;
++        irfft(re, im, 512, wbuf);
++        for (int n = 0; n < 512; n++) out_win[n] = wbuf[n] * ne.win512[n];
++        for (auto& b : ne.enc) { conv_shift(b.c1); conv_shift(b.c2); }
++        for (auto& d : ne.dec) { conv_shift(d.res); conv_shift(d.deconv); }
++        win_shift(ne.K_win, H, dmax, F2);
++        win_shift(ne.ref_win, C2, dmax, F2);
++        win_shift(ne.S_win, H, 5, dmax + 2);
++        win_shift(ne.ccm_win, 2, 3, F + 2);
++    }
++    if (own_hop) ne.pool->end_hop();
+ }
 diff --git a/ggml/native_engine.h b/ggml/native_engine.h
-index 4267af7..fa96774 100644
+index 4267af7..c310f64 100644
 --- a/ggml/native_engine.h
 +++ b/ggml/native_engine.h
-@@ -30,6 +30,7 @@ struct ne_conv {
+@@ -1,27 +1,9 @@
+ #pragma once
+ 
+-/**
+- * Hand-rolled streaming engine for the compact LocalVQE backend —
+- * a development/reference implementation tuned for one specific CPU
+- * (built -march=znver4; NOT part of release builds, which use the
+- * portable GGML graph). Direct convs on persistent pre-padded windows
+- * (no im2col, no concat, no graph dispatch), fused norm/act, FFT codec
+- * via radix-2 rfft (not basis matmul).
+- *
+- * Semantics replicated 1:1 from the graph builders in
+- * localvqe_graph.cpp (CausalGroupNorm + SiLU blocks, S4D, subpixel,
+- * CCM) and validated per-layer against the graph's debug taps; the
+- * regression fixtures pin both implementations end-to-end.
+- *
+- * Layouts: per-frame tensors are (C, F) channel-major, each channel's F
+- * contiguous. Conv windows are (C, kh, Fp) pre-padded in freq; stride-2
+- * conv windows store rows de-interleaved as [even | odd] halves so the
+- * inner loops stay unit-stride.
+- */
+-
+ #include "localvqe_model.h"
+ #include <vector>
+ #include <cstdint>
++#include <memory>
+ 
+ struct ne_conv {
+     int C_in = 0, C_out = 0, kh = 0, kw = 0, sF = 0;
+@@ -30,11 +12,12 @@ struct ne_conv {
      std::vector<float> b;                   // (C_out)
      std::vector<float> win;                 // (C_in, kh, Fp); stride2: [ev|od]
      std::vector<uint32_t> wbf;              // bf16 r-pair weights (see .cpp)
@@ -2849,11 +3702,75 @@ index 4267af7..fa96774 100644
  };
  
  struct ne_norm { std::vector<float> g, b; };
-@@ -47,6 +48,7 @@ struct ne_dec {
  
+-struct ne_block {                            // encoder or residual-ish block
++struct ne_block {
+     ne_norm n1, n2;
+     ne_conv c1, c2;
+ };
+@@ -45,43 +28,45 @@ struct ne_dec {
+     ne_conv res, deconv;
+ };
+ 
++struct daf_pool;
++
  struct native_engine {
      bool loaded = false;
 +    bool use_fp16 = false;
++    int n_threads = 1;
      int F = 256, dmax = 16, Hal = 16, bn_h = 80;
      float power_c = 0.3f;
  
+-    // codec
+-    std::vector<float> win512;               // sqrt-Hann
++    std::vector<float> win512;
+ 
+-    ne_block enc[7];                         // mic1,2 far1,2 mic3,4,5
+-    ne_dec dec[5];                           // dec5..dec1
++    ne_block enc[7];
++    ne_dec dec[5];
+ 
+-    // align
+-    std::vector<float> pmw, pmb, prw, prb;   // 1x1 H x C
+-    std::vector<float> sw, sb;               // smooth (1,H,5,3) + (1)
+-    std::vector<float> K_win;                // (H, dmax, F2)
+-    std::vector<float> ref_win;              // (C2, dmax, F2)
+-    std::vector<float> S_win;                // (H, 5, dmax+2)
++    std::vector<float> pmw, pmb, prw, prb;
++    std::vector<float> sw, sb;
++    std::vector<float> K_win;
++    std::vector<float> ref_win;
++    std::vector<float> S_win;
+ 
+-    // s4d
+     std::vector<float> s4d_inw, s4d_inb, s4d_outw, s4d_outb;
+     std::vector<float> s4d_ar, s4d_ai, s4d_Br, s4d_Bi, s4d_Cr, s4d_Ci, s4d_D;
+     std::vector<float> s4d_hr, s4d_hi;
+ 
+-    // ccm
+-    std::vector<float> ccm_win;              // (2, 3, F+2) raw spectrum window
++    std::vector<float> ccm_win;
++
++    // Pre-allocated per-instance scratch (avoids thread_local/TLS overhead on ARMv7)
++    std::vector<float> t0, t1, t2, t3, t4, r0, r1, skipsave[6];
++    std::vector<float> dei, dei_far, dbuf1, dbuf2, cat;
++    std::vector<float> Q, Kc, sim, attn, aligned;
++    std::vector<float> s4d_v, s4d_ybn, s4d_out;
++    std::vector<uint16_t> in16, in16_far;
+ 
+-    // scratch
+-    std::vector<float> t0, t1, t2, t3, t4, skipsave[6];
++    std::shared_ptr<daf_pool> pool;
+ };
+ 
+-bool ne_init(native_engine& ne, const localvqe_model& m);
++bool ne_init(native_engine& ne, const localvqe_model& m, int n_threads = 1);
+ void ne_reset(native_engine& ne);
+-/// Drop-in for process_frame_graph: 512-sample PCM windows in, synthesis
+-/// window out (caller OLAs).
+ void ne_process_frame(native_engine& ne, const float* mic_win,
+                       const float* ref_win, float* out_win);
+-/// Debug taps: after a frame, these hold the latest per-block outputs
+-/// (C, F) — populated only when ne_debug_taps(true) was called.
+ void ne_debug_taps(bool on);
+ const std::vector<std::pair<std::string, std::vector<float>>>& ne_taps();
