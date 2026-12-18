@@ -91,11 +91,14 @@ class MusicLibraryManager extends Manager {
     HaSocket? ha,
     ValueListenable<Map<String, Object?>?>? nowPlaying,
     Future<Uint8List?> Function(String url)? playerArtwork,
+    String Function()? ownMaPlayerId,
   }) : // A named parameter cannot be private.
        // ignore: prefer_initializing_formals
        _nowPlaying = nowPlaying,
        // ignore: prefer_initializing_formals
        _playerArtwork = playerArtwork,
+       // ignore: prefer_initializing_formals
+       _ownMaPlayerId = ownMaPlayerId,
        _ma =
            ma ??
            MaPluginSocket(
@@ -124,6 +127,10 @@ class MusicLibraryManager extends Manager {
   /// sender's. The floating player shows the playing track's cover by one
   /// of those addresses.
   final Future<Uint8List?> Function(String url)? _playerArtwork;
+
+  /// This device's Music Assistant player id when SendspinManager already
+  /// resolved it.
+  final String Function()? _ownMaPlayerId;
 
   /// What a play from the library is starting, from the tap until the
   /// player reports something new, so the screen answers the tap at once
@@ -210,6 +217,7 @@ class MusicLibraryManager extends Manager {
           } else if (key == defs.sendspinMaUrl.key ||
               key == defs.sendspinMaToken.key ||
               key == defs.uiLanguage.key) {
+            if (key != defs.uiLanguage.key) _cachedOwnPlayerId = '';
             _ma.restart();
             _drop('ma');
           } else if (key == defs.haUrl.key || key == defs.haToken.key) {
@@ -523,37 +531,124 @@ class MusicLibraryManager extends Manager {
   String _cachedOwnClientId = '';
   String _cachedOwnPlayerId = '';
 
+  static const _maTransportErrors = {
+    'not_configured',
+    'unreachable',
+    'connection_lost',
+    'timeout',
+    'auth_invalid',
+    'session_ended',
+  };
+
+  static String _maErrorSummary(Map<String, Object?> res) {
+    final err = res['error'];
+    if (err is Map) {
+      final code = '${err['code'] ?? ''}'.trim();
+      final msg = '${err['message'] ?? ''}'.trim();
+      if (code.isNotEmpty && msg.isNotEmpty) return '$code ($msg)';
+      if (code.isNotEmpty) return code;
+      if (msg.isNotEmpty) return msg;
+    }
+    return '${err ?? 'unknown'}';
+  }
+
+  static bool _isMaTransportError(Map<String, Object?> res) {
+    final err = res['error'];
+    final code = err is Map ? '${err['code'] ?? ''}' : '$err';
+    return _maTransportErrors.contains(code);
+  }
+
   /// The queue of this device's own Sendspin player in Music Assistant:
   /// the one it plays from, a group's included. Music Assistant answers
   /// none while the player is on another source, such as Spotify Connect,
   /// so then it is the player's own queue, whose id is the player's.
   Future<String> _ownQueueId() async {
     final self = _settings.get(defs.sendspinClientId).trim();
-    if (self.isEmpty || !_settings.get(defs.sendspinEnabled)) return '';
+    final enabled = _settings.get(defs.sendspinEnabled);
+    if (self.isEmpty || !enabled) {
+      log.warn(
+        name,
+        'own player queue unavailable: '
+        'sendspinEnabled=$enabled, hasClientId=${self.isNotEmpty}',
+      );
+      return '';
+    }
     if (_cachedOwnClientId != self) {
       _cachedOwnClientId = self;
       _cachedOwnPlayerId = '';
     }
-    final target = _cachedOwnPlayerId.isNotEmpty ? _cachedOwnPlayerId : self;
+    if (_cachedOwnPlayerId.isEmpty) {
+      final shared = (_ownMaPlayerId?.call() ?? '').trim();
+      if (shared.isNotEmpty && shared != self) {
+        _cachedOwnPlayerId = shared;
+      }
+    }
+    final resolvedBefore = _cachedOwnPlayerId.isNotEmpty;
+    final target = resolvedBefore ? _cachedOwnPlayerId : self;
     final res = await _ma.call('library', 'player_queues/get_active_queue', {
       'player_id': target,
     });
-    final queue = res['result'];
-    if (res['ok'] != true) return '';
-    if (queue is Map) return '${queue['queue_id'] ?? ''}';
-    if (_cachedOwnPlayerId.isNotEmpty) return _cachedOwnPlayerId;
+    if (res['ok'] == true) {
+      final queue = res['result'];
+      if (queue is Map) {
+        final queueId = '${queue['queue_id'] ?? ''}'.trim();
+        if (queueId.isNotEmpty) return queueId;
+      }
+      if (resolvedBefore) return _cachedOwnPlayerId;
+    } else if (_isMaTransportError(res)) {
+      log.warn(
+        name,
+        'own player queue lookup failed for $target: ${_maErrorSummary(res)}',
+      );
+      return '';
+    } else {
+      // Music Assistant refused the lookup for target (for example
+      // InsufficientPermissions when a user player_filter is active and
+      // target is the raw Sendspin protocol id rather than the pl... player
+      // id). Fall through to players/all to resolve this device's player id.
+      log.info(
+        name,
+        'active queue lookup for $target refused '
+        '(${_maErrorSummary(res)}), resolving via players/all',
+      );
+      _cachedOwnPlayerId = '';
+    }
     final listed = await _ma.call('library', 'players/all', const {});
     final players = listed['result'];
-    if (listed['ok'] != true || players is! List) return '';
+    if (listed['ok'] != true || players is! List) {
+      log.warn(
+        name,
+        'own player lookup via players/all failed: ${_maErrorSummary(listed)}',
+      );
+      return '';
+    }
+    final byId = <String, Map<Object?, Object?>>{
+      for (final p in players)
+        if (p is Map) '${p['player_id'] ?? ''}': p,
+    };
+    final localName = _settings.get(defs.sendspinLocalPlayerName);
     final own = MusicAssistantApi.ownPlayerId(
-      {
-        for (final p in players)
-          if (p is Map) '${p['player_id'] ?? ''}': p,
-      },
+      byId,
       self,
-      ownName: _settings.get(defs.sendspinLocalPlayerName),
+      ownName: localName,
     );
-    if (own.isEmpty) return '';
+    if (own.isEmpty) {
+      final sample = byId.entries
+          .take(8)
+          .map((e) {
+            final playerName =
+                '${e.value['display_name'] ?? e.value['name'] ?? ''}'.trim();
+            return playerName.isEmpty ? e.key : '${e.key} ($playerName)';
+          })
+          .join(', ');
+      log.warn(
+        name,
+        'own player not found in Music Assistant for clientId=$self '
+        'localName="$localName" among ${byId.length} player(s)'
+        '${sample.isEmpty ? '' : ': $sample'}',
+      );
+      return '';
+    }
     _cachedOwnPlayerId = own;
     if (own != self) {
       final retry = await _ma.call(
@@ -563,7 +658,16 @@ class MusicLibraryManager extends Manager {
       );
       if (retry['ok'] == true) {
         final active = retry['result'];
-        if (active is Map) return '${active['queue_id'] ?? ''}';
+        if (active is Map) {
+          final queueId = '${active['queue_id'] ?? ''}'.trim();
+          if (queueId.isNotEmpty) return queueId;
+        }
+      } else {
+        log.warn(
+          name,
+          'active queue lookup for resolved player $own failed: '
+          '${_maErrorSummary(retry)}',
+        );
       }
     }
     return own;
@@ -642,14 +746,25 @@ class MusicLibraryManager extends Manager {
   }) async {
     final src = source.value;
     if (src == null) return 'no_source';
-    if (!pickIn(src.key)) return 'no_speaker';
+    final target = pick.value.isEmpty ? 'this device' : pick.value;
+    if (!pickIn(src.key)) {
+      log.warn(
+        name,
+        'play ${item.id} on $target (${src.key}): no_speaker '
+        '(followed=${_settings.get(defs.sendspinPlayer)}, '
+        'sendspinEnabled=${_settings.get(defs.sendspinEnabled)}, '
+        'hasClientId=${_settings.get(defs.sendspinClientId).trim().isNotEmpty})',
+      );
+      return 'no_speaker';
+    }
     // Queuing changes nothing that plays, so only a play waits.
     final changes = mode != PlayMode.next && mode != PlayMode.add;
     if (changes) _begin(item);
     final error = await src.play(item, mode, pick: pick.value, within: within);
     if (error != null && changes) _settle();
+    if (error != null && pick.value.isEmpty) _cachedOwnPlayerId = '';
     if (error == null) {
-      // A play by the source it came from; Play next and Add to queue
+      // A play by the source it came from. Play next and Add to queue
       // change nothing that plays, so they count apart.
       unawaited(
         UsageCounters.bump(
@@ -659,9 +774,9 @@ class MusicLibraryManager extends Manager {
               : 'library_queue_adds',
         ),
       );
-      log.info(name, 'play ${item.kind.name} ${mode.name} on ${pick.value}');
+      log.info(name, 'play ${item.kind.name} ${mode.name} on $target');
     } else {
-      log.warn(name, 'play ${item.id} on ${pick.value}: $error');
+      log.warn(name, 'play ${item.id} on $target: $error');
     }
     return error;
   }

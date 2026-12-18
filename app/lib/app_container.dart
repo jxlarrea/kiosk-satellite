@@ -436,6 +436,7 @@ class AppContainer {
       ha: homeAssistant.createSocketClient(),
       nowPlaying: sendspin.nowPlaying,
       playerArtwork: sendspin.loadArtwork,
+      ownMaPlayerId: () => sendspin.resolvedOwnMaPlayerId,
     );
     // The library is opaque and full screen too, as are the calendar,
     // alarms, timers, app launcher, intercom roster and Now Playing when it

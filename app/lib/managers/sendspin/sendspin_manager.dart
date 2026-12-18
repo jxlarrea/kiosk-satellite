@@ -83,12 +83,19 @@ class SendspinManager extends Manager {
   /// `players/all` even while the local Sendspin session is offline.
   String _knownOwnMaPlayerId = '';
 
+  /// The Music Assistant player id resolved for this device, or empty when
+  /// not resolved yet.
+  String get resolvedOwnMaPlayerId {
+    final resolved = '${_maIdentity['playerId'] ?? ''}'.trim();
+    if (resolved.isNotEmpty) return resolved;
+    return _knownOwnMaPlayerId;
+  }
+
   /// The Music Assistant player id for this device when resolved, falling back
   /// to the Sendspin client id before resolution or on older servers.
   String get _localMaPlayerId {
-    final resolved = '${_maIdentity['playerId'] ?? ''}'.trim();
+    final resolved = resolvedOwnMaPlayerId;
     if (resolved.isNotEmpty) return resolved;
-    if (_knownOwnMaPlayerId.isNotEmpty) return _knownOwnMaPlayerId;
     return _settings.get(defs.sendspinClientId).trim();
   }
 
@@ -1579,6 +1586,7 @@ class SendspinManager extends Manager {
           e.key == defs.sendspinMaUrl.key ||
           e.key == defs.sendspinMaToken.key) {
         _knownOwnMaPlayerId = '';
+        _maIdentity = const {};
       }
       if (e.key == defs.sendspinEnabled.key ||
           e.key == defs.sendspinClientId.key ||

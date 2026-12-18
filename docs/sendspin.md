@@ -71,17 +71,24 @@ Shown while **AirPlay** is the picked player. See [AirPlay](#airplay).
 
 ### Music Assistant
 
-The Sendspin protocol transmits audio data along with basic track name, artist, and album metadata. Extended information—including synchronized lyrics, queue management, player lists, and kiosk menu shortcuts—is fetched separately from Music Assistant's REST API.
+Audio and basic track, artist and album metadata arrive over Sendspin. The Music Library, synchronized lyrics, queue management, speaker groups, audio quality details and the kiosk menu shortcut use Music Assistant's WebSocket API.
 
 | Setting | Default | Notes |
 | --- | --- | --- |
 | Server address | empty | The web interface address of the Music Assistant server (typically HTTPS on port 8095). Self-signed SSL certificates are accepted. |
-| Auth token | empty | A long-lived access token generated in Music Assistant under **Settings > Users**. Read-only permissions suffice for lyrics, while menu shortcuts browse using the privileges of the token owner. |
+| Auth token | empty | A long-lived access token generated in Music Assistant under **Settings > Users**. Use a token from an **Admin** user. |
 | Validate connection | button | Authenticates against the server API to verify credentials and port settings. |
 | Show in the kiosk menu | on | Opens [Device > User Interface > Drawer menu items](drawer-menu.md), where the Music Assistant entry is turned on or off. |
 | Open directly to Now Playing | off | Opens Music Assistant's full-screen player from the drawer shortcut or the Open Music Assistant gesture. |
 | Close after inactivity | 0s | Inactivity timer (in seconds) before the opened Music Assistant web overlay automatically closes and returns to the dashboard. Setting this to `0s` keeps the view open until closed manually. |
 | Hide the close button | off | Removes the floating close button from the Music Assistant web overlay, avoiding visual overlap with the page's native controls. The physical back button and inactivity timer still close the view. |
+
+Use a token from an **Admin** account in Music Assistant. Lower roles and restricted accounts come with tradeoffs:
+
+- **Guest role:** Guest tokens are read-only. Lyrics and queue display still work, but starting playback from the Music Library, controlling remote Music Assistant players, editing or clearing the queue, grouping speakers, moving music between speakers and toggling favorites all fail.
+- **Player filters on User or custom roles:** Player filters do not apply to Admin tokens. If you use a non-admin account with allowed players configured, any speaker left out of that filter disappears from the Music Library speaker picker, the Media Player picker, Speaker Groups and Move targets. If the kiosk's own Sendspin player (or the group it plays in) is left out of the filter, Music Library playback on this device fails with `no_speaker` and queue, lyrics and audio quality details from Music Assistant are unavailable on Now Playing. Replacing or merging a player in Music Assistant also creates a new player ID that stays blocked until you add it to the user's allowed players.
+- **Personal music providers and Discover layout:** Non-admin accounts only include shared music providers and providers granted to that account. Personal providers and private playlists owned by another user stay hidden in the Music Library, Search and Browse. Discover also shows that account's row layout instead of your main account's.
+- **Music Assistant web shortcut:** Opening **Music Assistant** from the kiosk menu signs in with this token, so provider settings, player configuration and Sendspin pairings are unavailable with a non-admin token.
 
 ### Sonos
 
