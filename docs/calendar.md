@@ -79,6 +79,19 @@ Each person's calendar is found the same way as "my calendar" by voice: the cale
 
 Pick a weather entity under **Weather** to add the daily forecast to each day in the Week view, the Schedule view and the phone's day heading. For an integration with no daily forecast, such as the National Weather Service, the days come from its twice daily forecast. For one with only an hourly forecast, such as OpenWeatherMap's free forecast, each day shows the highest and the lowest temperature of its hours. The kiosk subscribes to the forecast only while the calendar is open.
 
+## To-do lists
+
+Turn on **Show to-do lists** under **Settings, Calendar, To-do** to have your [to-do lists](todo.md) in the calendar.
+
+A **To-do** button shows in the calendar's header, at the bottom left on a phone. It counts what is overdue or due today while the lists are put away.
+
+- **On a wide screen** the lists stand in a panel on the right of the calendar, in every view. The button puts them away and brings them back, and the kiosk remembers which, also after the calendar closes. A screen is wide from 1100 across, such as a tablet in landscape.
+- **On a smaller screen**, such as an Echo Show 5, a tablet in portrait or a phone, the calendar keeps its width and the button opens the lists over it. Tap outside the lists or their close button to put them away.
+
+The lists work as they do in the To-do view. The chips at the top pick **Today**, **Upcoming** or one list. A checkbox checks an item off and a toast offers **Undo**. A tap on an item opens its editor and the field at the bottom adds one. The arrow in the corner opens the [To-do](todo.md) view on the list shown.
+
+**Lists** picks the lists the calendar shows, every list at first. The names, colors, order and people of the lists, and whether items can be added, changed and deleted, come from **Settings, To-do**. With **Focus on who is at the kiosk** on there, the lists open on the list of the person recognized at the kiosk.
+
 ## Settings
 
 | Setting | Default | Notes |
@@ -87,6 +100,8 @@ Pick a weather entity under **Weather** to add the daily forecast to each day in
 | Week starts on | Language default | Sunday, Monday or Saturday, or the first day the app language uses in your region. |
 | 24-hour clock | As Android | Shows times as 16:00 instead of 4:00 PM, in the calendar and in the Up next widget. The first start takes Android's clock setting, after that it is set here. |
 | Weather | None | The weather entity for the daily forecast. |
+| Show to-do lists | Off | Adds your to-do lists to the calendar. See [To-do lists](#to-do-lists). |
+| Lists | All lists | The to-do lists the calendar shows. Shows only with **Show to-do lists** on. |
 | Allow adding and editing events | Off | Adds **New event** and **Edit**. See [Adding and changing events](#adding-and-changing-events). |
 | Allow deleting events | Off | Adds **Delete** to each event. |
 | Focus on who is at the kiosk | On | Puts forward the calendars of the people recognized at the kiosk. Shows only with Face Recognition on Ground Control. See [Ground Control Vision Match](#ground-control-vision-match). |
@@ -145,7 +160,7 @@ A request typed into Home Assistant's own chat reaches no kiosk until it names o
 
 ## Fleet
 
-The Calendar category carries the calendars with their names, colors and people, and the Display, Editing and Kiosk settings. The calendars hidden with their chips stay on each kiosk. See [Fleet Management](fleet.md).
+The Calendar category carries the calendars with their names, colors and people, and the Display, To-do, Editing and Kiosk settings. The calendars hidden with their chips, and whether the to-do lists are open beside the calendar, stay on each kiosk. See [Fleet Management](fleet.md).
 
 ## Troubleshooting
 

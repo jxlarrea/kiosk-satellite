@@ -1006,6 +1006,19 @@
       ]
     }
   },
+  "todoCardMoreLists": "More lists",
+  "@todoCardMoreLists": {
+    "context": "Native dashboard editor > To-do",
+    "description": "Row of chips that picks the other lists a List or Chips card adds to its own. With any picked the card has a chip for each list and shows the one tapped.",
+    "x-locations": {
+      "device": [
+        "Native dashboard editor > To-do"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > the editor > To-do"
+      ]
+    }
+  },
   "todoCardItems": "Items to show",
   "@todoCardItems": {
     "context": "Native dashboard editor > To-do",

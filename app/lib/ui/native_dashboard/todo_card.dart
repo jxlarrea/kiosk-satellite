@@ -66,11 +66,48 @@ double todoCardHeight(DashboardCard card, double width, DashboardMetrics m) {
       TodoSizes(m).estimate(layout, todoItemsOf(card.config));
 }
 
+/// What a one list layout draws: its list, and the lists on its chips
+/// for a List or Chips card that switches between several. [picked] is the
+/// chip tapped last.
+({TodoList? list, List<TodoList> chips}) todoCardDrawn(
+  DashboardTodo source,
+  Map<String, dynamic> config,
+  String? picked,
+) {
+  final entity = todoEntityOf(config);
+  final many = todoSwitchLists(source.all, todoSwitchOf(config));
+  if (many.length > 1) {
+    return (list: todoSwitchShown(many, picked, entity), chips: many);
+  }
+  if (many.length == 1) return (list: many.first, chips: const []);
+  return (list: entity == null ? null : source.list(entity), chips: const []);
+}
+
+/// Where a tap on a To-do card goes. A card that switches between lists
+/// opens the To-do view on the one it shows, unless the card has a tap
+/// action of its own.
+Map<String, Object?>? todoCardTap(
+  DashboardCard card,
+  DashboardTodo? source,
+  String? picked,
+) {
+  final action = tapAction(card, null);
+  if (action == null || source == null || card.config['tap_action'] is Map) {
+    return action;
+  }
+  if (!todoCardOneList.contains(todoLayoutOf(card.config))) return action;
+  final drawn = todoCardDrawn(source, card.config, picked);
+  final list = drawn.list;
+  if (drawn.chips.isEmpty || list == null) return action;
+  return {'action': 'navigate', 'navigation_path': 'ks://todo/${list.entity}'};
+}
+
 /// Home Assistant's to-do lists on a native dashboard: one list with its
 /// checkboxes, its items as chips, what is due today, a row for each
-/// list, one row or a count. A checkbox checks an item off and a tap
-/// anywhere else opens the To-do view. A Kiosk Satellite card, not one of
-/// Home Assistant's.
+/// list, one row or a count. A List or Chips card with more lists has
+/// them as chips and draws the one tapped. A checkbox checks an item off
+/// and a tap anywhere else opens the To-do view. A Kiosk Satellite card,
+/// not one of Home Assistant's.
 class TodoCard extends StatefulWidget {
   const TodoCard({super.key, required this.card, required this.scope});
 
@@ -122,6 +159,10 @@ class _TodoCardState extends State<TodoCard> {
   bool _dirtyOffstage = false;
   _CardSnapshot? _drawn;
 
+  /// The chip tapped last on a card that switches between lists. The card
+  /// starts on its own list each time it is built anew.
+  String? _picked;
+
   @override
   void initState() {
     super.initState();
@@ -143,6 +184,7 @@ class _TodoCardState extends State<TodoCard> {
   @override
   void didUpdateWidget(TodoCard old) {
     super.didUpdateWidget(old);
+    if (!todoSwitchOf(widget.card.config).contains(_picked)) _picked = null;
     _listen();
     _follow();
   }
@@ -171,14 +213,24 @@ class _TodoCardState extends State<TodoCard> {
     final config = widget.card.config;
     final layout = todoLayoutOf(config);
     if (todoCardOneList.contains(layout)) {
-      final entity = todoEntityOf(config);
-      final list = entity == null ? null : src.list(entity);
+      final drawn = todoCardDrawn(src, config, _picked);
+      final list = drawn.list;
+      if (drawn.chips.isEmpty) {
+        return _CardSnapshot(
+          offline: src.offline,
+          allowEdit: src.allowEdit,
+          lists: [list],
+          itemLists: [list == null ? null : src.items(list.entity)],
+          pictures: [list == null ? null : src.picture(list.entity)?.url],
+        );
+      }
+      // Every chip has its list's count, so every list counts.
       return _CardSnapshot(
         offline: src.offline,
         allowEdit: src.allowEdit,
-        lists: [list],
-        itemLists: [list == null ? null : src.items(list.entity)],
-        pictures: [list == null ? null : src.picture(list.entity)?.url],
+        lists: drawn.chips,
+        itemLists: [for (final l in drawn.chips) src.items(l.entity)],
+        pictures: [for (final l in drawn.chips) src.picture(l.entity)?.url],
       );
     }
     final lists = todoCardLists(src.lists, todoPickOf(config));
@@ -196,9 +248,11 @@ class _TodoCardState extends State<TodoCard> {
     if (src == null) return;
     final config = widget.card.config;
     if (todoCardOneList.contains(todoLayoutOf(config))) {
-      final entity = todoEntityOf(config);
-      final items = entity == null ? null : src.items(entity);
-      if (items != null) yield* items;
+      final drawn = todoCardDrawn(src, config, _picked);
+      for (final l in drawn.chips.isEmpty ? [?drawn.list] : drawn.chips) {
+        final items = src.items(l.entity);
+        if (items != null) yield* items;
+      }
       return;
     }
     for (final l in todoCardLists(src.lists, todoPickOf(config))) {
@@ -246,8 +300,13 @@ class _TodoCardState extends State<TodoCard> {
     }
     final config = widget.card.config;
     if (todoCardOneList.contains(todoLayoutOf(config))) {
-      final entity = todoEntityOf(config);
-      source.watch(this, entities: {?entity});
+      // A card that switches keeps all its lists coming, so a chip has
+      // its count and a tap on it has the items there already.
+      final many = todoSwitchOf(config);
+      source.watch(
+        this,
+        entities: many.isEmpty ? {?todoEntityOf(config)} : many,
+      );
     } else {
       final pick = todoPickOf(config);
       source.watch(this, entities: pick?.toSet());
@@ -263,7 +322,7 @@ class _TodoCardState extends State<TodoCard> {
     final body = Material(
       type: MaterialType.transparency,
       child: InkWell(
-        onTap: runCardAction(scope, tapAction(card, null), null),
+        onTap: runCardAction(scope, todoCardTap(card, _source, _picked), null),
         onLongPress: runCardAction(scope, holdAction(card, null), null),
         child: _TodoBody(
           card: card,
@@ -271,6 +330,12 @@ class _TodoCardState extends State<TodoCard> {
           source: _source,
           layout: layout,
           now: todoCardClock(),
+          picked: _picked,
+          onPick: (entity) {
+            scope.feedback(TouchFeedback.tap);
+            setState(() => _picked = entity);
+            _scheduleTick();
+          },
         ),
       ),
     );
@@ -292,6 +357,8 @@ class _TodoBody extends StatelessWidget {
     required this.source,
     required this.layout,
     required this.now,
+    required this.picked,
+    required this.onPick,
   });
 
   final DashboardCard card;
@@ -299,6 +366,11 @@ class _TodoBody extends StatelessWidget {
   final DashboardTodo? source;
   final String layout;
   final DateTime now;
+
+  /// The chip tapped last on a card that switches between lists, and what
+  /// a tap on another calls.
+  final String? picked;
+  final ValueChanged<String> onPick;
 
   DashboardTheme get t => scope.theme;
   DashboardMetrics get m => scope.metrics;
@@ -644,11 +716,6 @@ class _TodoBody extends StatelessWidget {
         );
       }
     }
-    final canAdd =
-        todoShowsAdd(card.config) &&
-        (source?.allowEdit ?? false) &&
-        !(source?.offline ?? true) &&
-        list.allows(TodoFeature.create);
     return SizedBox(
       height: z.head,
       child: Row(
@@ -675,31 +742,181 @@ class _TodoBody extends StatelessWidget {
               ],
             ),
           ),
-          if (canAdd)
-            Semantics(
-              label: l.todoAddItemTo(list.name),
-              button: true,
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: () => unawaited(_add(context, list)),
-                child: Container(
-                  width: z.disc,
-                  height: z.disc,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: t.box,
-                  ),
-                  child: Icon(
-                    Icons.add_rounded,
-                    size: z.disc * .56,
-                    color: _muted,
+          if (_canAdd(list)) _plus(context, list),
+        ],
+      ),
+    );
+  }
+
+  bool _canAdd(TodoList list) =>
+      todoShowsAdd(card.config) &&
+      (source?.allowEdit ?? false) &&
+      !(source?.offline ?? true) &&
+      list.allows(TodoFeature.create);
+
+  /// The plus that adds an item to [list].
+  Widget _plus(BuildContext context, TodoList list) => Semantics(
+    label: l10n(context).todoAddItemTo(list.name),
+    button: true,
+    child: GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () => unawaited(_add(context, list)),
+      child: Container(
+        width: z.disc,
+        height: z.disc,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(shape: BoxShape.circle, color: t.box),
+        child: Icon(Icons.add_rounded, size: z.disc * .56, color: _muted),
+      ),
+    ),
+  );
+
+  /// One list of a card that switches between several: its mark, its name
+  /// and how many items it has open, with a dot when one is overdue.
+  Widget _listChip(BuildContext context, TodoList list, bool selected) {
+    final items = source?.items(list.entity);
+    final counts = items == null ? null : todoCounts(items, now);
+    final open = counts?.open ?? list.open ?? 0;
+    final height = z.small;
+    return Semantics(
+      label: list.name,
+      selected: selected,
+      button: true,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        // The chip of the list shown takes the tap and does nothing, so
+        // it does not open the To-do view as the rest of the card does.
+        onTap: selected ? () {} : () => onPick(list.entity),
+        child: Container(
+          height: height,
+          padding: const EdgeInsetsDirectional.only(start: 4, end: 10),
+          decoration: BoxDecoration(
+            color: _fade(
+              // Glass is one tint all over, so the chip picked takes more
+              // of it to stand apart from the others.
+              selected
+                  ? t.primary.withValues(
+                      alpha: t.glass
+                          ? .4
+                          : t.dark
+                          ? .22
+                          : .12,
+                    )
+                  : t.box,
+            ),
+            borderRadius: BorderRadius.circular(height / 2),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _disc(context, list, height - 8),
+              const SizedBox(width: 6),
+              Flexible(
+                child: Text(
+                  list.name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: _second.copyWith(
+                    color: _ink,
+                    fontWeight: FontWeight.w500,
                   ),
                 ),
               ),
-            ),
-        ],
+              if (open > 0) ...[
+                const SizedBox(width: 6),
+                if ((counts?.overdue ?? 0) > 0) ...[
+                  Container(
+                    width: 6,
+                    height: 6,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: _red,
+                    ),
+                  ),
+                  const SizedBox(width: 4),
+                ],
+                Text(
+                  '$open',
+                  style: _second.copyWith(
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
       ),
+    );
+  }
+
+  /// The top of a card that switches between [lists]: a chip for each,
+  /// as the To-do view has on a small screen, and the plus for the one
+  /// [shown]. The card's title goes over them as a label.
+  Widget _switcher(
+    BuildContext context,
+    List<TodoList> lists,
+    TodoList shown,
+    List<TodoItem>? items,
+  ) {
+    final l = l10n(context);
+    final title = '${card.config['title'] ?? ''}'.trim();
+    final status = (source?.offline ?? false)
+        ? l.todoOfflineTitle
+        : items == null
+        ? l.commonLoading
+        : null;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (title.isNotEmpty)
+          SizedBox(
+            height: z.pill + 4,
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: Text(
+                title.toUpperCase(),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: _label,
+              ),
+            ),
+          ),
+        Padding(
+          padding: EdgeInsets.symmetric(vertical: (z.head - z.disc) / 2),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Padding(
+                  // The first line of chips level with the plus.
+                  padding: EdgeInsets.only(top: (z.disc - z.small) / 2),
+                  child: Wrap(
+                    spacing: 6,
+                    runSpacing: 6,
+                    children: [
+                      for (final list in lists)
+                        _listChip(context, list, list.entity == shown.entity),
+                    ],
+                  ),
+                ),
+              ),
+              if (_canAdd(shown)) ...[
+                const SizedBox(width: 8),
+                _plus(context, shown),
+              ],
+            ],
+          ),
+        ),
+        if (status != null)
+          SizedBox(
+            height: z.more,
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: Text(status, style: _second),
+            ),
+          ),
+      ],
     );
   }
 
@@ -749,15 +966,15 @@ class _TodoBody extends StatelessWidget {
     final src = source;
     if (src == null) return _noList(context);
     if (todoCardOneList.contains(layout)) {
-      final entity = todoEntityOf(card.config);
-      final list = entity == null ? null : src.list(entity);
+      final drawn = todoCardDrawn(src, card.config, picked);
+      final list = drawn.list;
       if (list == null || !list.known) return _noList(context);
       final items = src.items(list.entity);
       return switch (layout) {
-        'chips' => _chips(context, list, items),
+        'chips' => _chips(context, list, items, drawn.chips),
         'compact' => _compact(context, list, items),
         'count' => _count(context, list, items),
-        _ => _list(context, list, items),
+        _ => _list(context, list, items, drawn.chips),
       };
     }
     final lists = todoCardLists(src.lists, todoPickOf(card.config));
@@ -770,7 +987,22 @@ class _TodoBody extends StatelessWidget {
   EdgeInsets get _padding =>
       EdgeInsets.fromLTRB(z.pad, z.pad - 4, z.pad, z.pad - 2);
 
-  Widget _list(BuildContext context, TodoList list, List<TodoItem>? items) {
+  /// A list's head, or its chips on a card that switches between [more].
+  Widget _top(
+    BuildContext context,
+    TodoList list,
+    List<TodoItem>? items,
+    List<TodoList> more,
+  ) => more.isEmpty
+      ? _head(context, list, items)
+      : _switcher(context, more, list, items);
+
+  Widget _list(
+    BuildContext context,
+    TodoList list,
+    List<TodoItem>? items,
+    List<TodoList> more,
+  ) {
     final l = l10n(context);
     final open = openItems(items ?? const [], TodoSort.manual);
     final done = doneItems(items ?? const []);
@@ -784,7 +1016,7 @@ class _TodoBody extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _head(context, list, items),
+          _top(context, list, items, more),
           for (final i in shown) _item(context, list, i, due: dues),
           if (left > 0) _more(context, left, indent: z.box + 20),
           if (items != null && items.isEmpty)
@@ -802,7 +1034,12 @@ class _TodoBody extends StatelessWidget {
     );
   }
 
-  Widget _chips(BuildContext context, TodoList list, List<TodoItem>? items) {
+  Widget _chips(
+    BuildContext context,
+    TodoList list,
+    List<TodoItem>? items,
+    List<TodoList> more,
+  ) {
     final l = l10n(context);
     final open = openItems(items ?? const [], TodoSort.manual);
     final count = todoItemsOf(card.config);
@@ -816,7 +1053,7 @@ class _TodoBody extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _head(context, list, items),
+          _top(context, list, items, more),
           const SizedBox(height: 4),
           if (items != null && items.isEmpty)
             SizedBox(

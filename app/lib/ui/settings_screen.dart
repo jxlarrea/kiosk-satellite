@@ -3460,11 +3460,18 @@ class _CategoryContentState extends State<_CategoryContent> {
     },
     // The forecast's weather entity is picked, never typed. Mirrored on
     // the remote (rows.js).
-    if (widget.category == 'Calendar')
+    if (widget.category == 'Calendar') ...{
       calendarWeatherEntity.key: SearchLandingTarget(
         id: calendarWeatherEntity.key,
         child: CalendarWeatherRow(container: container),
       ),
+      // The to-do lists the calendar shows are picked from the lists of
+      // Settings > To-do. Mirrored on the remote (rows.js).
+      calendarTodoLists.key: SearchLandingTarget(
+        id: calendarTodoLists.key,
+        child: CalendarTodoListsRow(container: container),
+      ),
+    },
     if (widget.category == 'Timers') ...{
       timersTtsEngine.key: AnnouncementTtsEngineRow(
         container: container,

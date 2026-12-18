@@ -475,6 +475,8 @@ String settingsPageText(
   'Calendar' => switch (english) {
     'Display' || 'Kiosk' => navigationText(context, english),
     'Editing' => l10n(context).calendarEditingSection,
+    // The lists Show to-do lists adds, named as their own page is.
+    'To-do' => l10n(context).todoTitle,
     // The Kiosk page's name for the group, as every page with one says it.
     'Ground Control Vision Match' => kioskText(context, english),
     // The hand-built rows search finds.

@@ -384,6 +384,105 @@ function putTop(tab, nodes) {
   if (after) after.after(...nodes); else tab.prepend(...nodes);
 }
 
+/* ---- The Calendar's pick of lists (calendar.todo_lists) ----
+   The to-do lists the Calendar view shows with Show to-do lists on,
+   mirroring the device's row in calendar_settings.dart: every list at rest
+   in a dropdown-style box that opens a dialog with a checkbox for each
+   list this kiosk shows. Stored as a JSON list of entity ids, empty for
+   every list. */
+
+const shownLists = () => (lists || []).filter((l) => l.on !== false && !l.hidden && l.known !== false);
+
+export function decodeTodoPick(value) {
+  try {
+    const raw = JSON.parse(value || '[]');
+    return Array.isArray(raw) ? raw.filter((id) => typeof id === 'string' && id.startsWith('todo.')) : [];
+  } catch (_) {
+    return [];
+  }
+}
+
+// The lists the calendar keeps: its pick of the ones shown, or all of them
+// with none picked or none of the pick left.
+function keptLists(pick) {
+  const all = shownLists();
+  if (!pick.length) return all;
+  const kept = all.filter((l) => pick.includes(l.entity));
+  return kept.length ? kept : all;
+}
+
+// The row's value: All lists, or the names of the ones picked.
+export function calendarTodoText(value) {
+  const pick = decodeTodoPick(value);
+  if (!pick.length) return t('calendarTodoAllLists');
+  // Until the lists are read there are no names to show.
+  if (!lists) return String(pick.length);
+  const kept = keptLists(pick);
+  return kept.length === shownLists().length
+    ? t('calendarTodoAllLists')
+    : kept.map((l) => l.name).join(', ');
+}
+
+export const loadTodoLists = load;
+
+// The dialog. Resolves to the value to store, or null on cancel. Every
+// list ticked stores no pick, so a list added later shows too.
+export function openCalendarTodoPicker(title, value) {
+  return new Promise((resolve) => {
+    const shell = modalShell({ title, width: 440, onDismiss: () => close(null) });
+    const close = (val) => { shell.close(); resolve(val); };
+    const loadingEl = document.createElement('div');
+    loadingEl.className = 'fleet-looking';
+    loadingEl.innerHTML = '<div class="fleet-spinner"></div>';
+    shell.body.appendChild(loadingEl);
+    const cancel = document.createElement('button');
+    cancel.className = 'btn-text'; cancel.textContent = deviceText('Cancel');
+    cancel.addEventListener('click', () => close(null));
+    const okBtn = document.createElement('button');
+    okBtn.className = 'btn-primary'; okBtn.textContent = deviceText('Save');
+    okBtn.disabled = true;
+    shell.foot.append(cancel, okBtn);
+
+    load().then(() => {
+      const all = shownLists();
+      if (!all.length) {
+        const note = document.createElement('div');
+        note.className = 'desc';
+        note.textContent = t('todoNoLists');
+        shell.body.replaceChildren(note);
+        return;
+      }
+      const picked = new Set(keptLists(decodeTodoPick(value)).map((l) => l.entity));
+      // Save is off with none ticked: the calendar would show them all.
+      const sync = () => { okBtn.disabled = picked.size === 0; };
+      shell.body.replaceChildren(...all.map((list) => {
+        const r = document.createElement('label');
+        r.className = 'row';
+        r.style.cursor = 'pointer';
+        const info = document.createElement('div'); info.className = 'info';
+        info.innerHTML = '<div class="name"></div><div class="desc"></div>';
+        info.querySelector('.name').textContent = list.name;
+        info.querySelector('.desc').textContent = list.entity;
+        const input = document.createElement('input');
+        input.type = 'checkbox';
+        input.checked = picked.has(list.entity);
+        input.addEventListener('change', () => {
+          if (input.checked) picked.add(list.entity);
+          else picked.delete(list.entity);
+          sync();
+        });
+        // The checkbox leads the row, the whole row toggles it.
+        r.append(input, info);
+        return r;
+      }));
+      sync();
+      okBtn.addEventListener('click', () => close(JSON.stringify(
+        picked.size === all.length ? [] : all.filter((l) => picked.has(l.entity)).map((l) => l.entity),
+      )));
+    });
+  });
+}
+
 export function renderTodoPage() {
   const tab = document.getElementById('tab-todo');
   if (!tab) return;

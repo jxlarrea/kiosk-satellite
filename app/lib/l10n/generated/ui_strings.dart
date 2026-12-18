@@ -347,6 +347,7 @@ class UiStrings {
   String get calendarScopeFollowing => _msg('calendarScopeFollowing');
   String get calendarScopeAll => _msg('calendarScopeAll');
   String get calendarEditingSection => _msg('calendarEditingSection');
+  String get calendarTodoAllLists => _msg('calendarTodoAllLists');
   String calendarUpNextFor(String name) => _fmt('calendarUpNextFor', <String, String>{'name': name});
   String get cameraViewerConnecting => _msg('cameraViewerConnecting');
   String get cameraViewerReconnecting => _msg('cameraViewerReconnecting');
@@ -1753,6 +1754,10 @@ class UiStrings {
   String get settingCalendarWeekStartAppLanguageDescription => _msg('settingCalendarWeekStartAppLanguageDescription');
   String get settingCalendarWeatherEntityTitle => _msg('settingCalendarWeatherEntityTitle');
   String get settingCalendarWeatherEntityDescription => _msg('settingCalendarWeatherEntityDescription');
+  String get settingCalendarShowTodoTitle => _msg('settingCalendarShowTodoTitle');
+  String get settingCalendarShowTodoDescription => _msg('settingCalendarShowTodoDescription');
+  String get settingCalendarTodoListsTitle => _msg('settingCalendarTodoListsTitle');
+  String get settingCalendarTodoListsDescription => _msg('settingCalendarTodoListsDescription');
   String get settingCalendarAllowEditTitle => _msg('settingCalendarAllowEditTitle');
   String get settingCalendarAllowEditDescription => _msg('settingCalendarAllowEditDescription');
   String get settingCalendarAllowDeleteTitle => _msg('settingCalendarAllowDeleteTitle');
@@ -6079,6 +6084,7 @@ class UiStrings {
   String get todoLayoutChips => _msg('todoLayoutChips');
   String get todoLayoutCount => _msg('todoLayoutCount');
   String get todoCardList => _msg('todoCardList');
+  String get todoCardMoreLists => _msg('todoCardMoreLists');
   String get todoCardItems => _msg('todoCardItems');
   String get todoCardCompleted => _msg('todoCardCompleted');
   String get todoCardDue => _msg('todoCardDue');

@@ -101,5 +101,6 @@
   "calendarScopeFollowing": "Deze en volgende afspraken",
   "calendarScopeAll": "Alle afspraken",
   "calendarEditingSection": "Bewerken",
+  "calendarTodoAllLists": "Alle lijsten",
   "calendarUpNextFor": "Hierna voor {name}"
 }

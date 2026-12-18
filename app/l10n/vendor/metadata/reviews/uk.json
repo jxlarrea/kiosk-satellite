@@ -37937,5 +37937,41 @@
     "translation": "be6ae673b859cb32e2e39580fdbafb6007ffd05be712ad0bde08c0d1747efd9f",
     "author": "Xavier Larrea",
     "ownerAuthored": true
+  },
+  "todoCardMoreLists": {
+    "source": "9c24935c4eb86f08e7e2f9b7dfc4c8f6655f3e29ecd8bbc1b139b834ecc2affe",
+    "translation": "93de97b52a89ac6aba67783154b8d7215a30d4a4cceb4441c5388afb0b75d911",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "settingCalendarTodoListsDescription": {
+    "source": "f5d327ca52e0a530fec34a6f193a61ef75cc49194fef9e5f787e897f265685f2",
+    "translation": "ba38637a5e2a6f7fcfdbce415c6b9525bfc628925ab0cd77c6f4b9fc143ac011",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "calendarTodoAllLists": {
+    "source": "6057323b047bd98e1f1214cae50600a63e8d5a17e4e5b3bf706e73967195a622",
+    "translation": "3bb75416f05df73c04fb2eaebe98fc023c41d3451d03cb219005e4a02b92cd0b",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "settingCalendarTodoListsTitle": {
+    "source": "4ec18152f88945e0192c08b90b6612f83ede044fa1f5b9dc265d185a318f9e6c",
+    "translation": "e7a139fccf2f0406a8d44857b8feb8c92ce22dadc4458b7370723430cf89ab46",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "settingCalendarShowTodoTitle": {
+    "source": "de46285361adacd2f71d59c55b26603f752ff564b7f1131c003eb31d6d655afc",
+    "translation": "a338827180b88cd12bfdf6f695328726527d537243d1ac1d1162bf9ec22c537c",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "settingCalendarShowTodoDescription": {
+    "source": "8b28987ec8d823ecf008c802e5952ab6ac7e464fccdd99ea541723e28938e7c6",
+    "translation": "6970e0082a3903e254af68d486820403c8385b99afa077fd13b660c9b0840d68",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
   }
 }

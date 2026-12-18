@@ -190,6 +190,7 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'calendarScopeFollowing': (s) => s.calendarScopeFollowing,
   'calendarScopeAll': (s) => s.calendarScopeAll,
   'calendarEditingSection': (s) => s.calendarEditingSection,
+  'calendarTodoAllLists': (s) => s.calendarTodoAllLists,
   'cameraViewerConnecting': (s) => s.cameraViewerConnecting,
   'cameraViewerReconnecting': (s) => s.cameraViewerReconnecting,
   'cameraViewerCannotDecodeStream': (s) => s.cameraViewerCannotDecodeStream,
@@ -1520,6 +1521,12 @@ late final _testMessages = <String, String Function(UiStrings)>{
       s.settingCalendarWeatherEntityTitle,
   'settingCalendarWeatherEntityDescription': (s) =>
       s.settingCalendarWeatherEntityDescription,
+  'settingCalendarShowTodoTitle': (s) => s.settingCalendarShowTodoTitle,
+  'settingCalendarShowTodoDescription': (s) =>
+      s.settingCalendarShowTodoDescription,
+  'settingCalendarTodoListsTitle': (s) => s.settingCalendarTodoListsTitle,
+  'settingCalendarTodoListsDescription': (s) =>
+      s.settingCalendarTodoListsDescription,
   'settingCalendarAllowEditTitle': (s) => s.settingCalendarAllowEditTitle,
   'settingCalendarAllowEditDescription': (s) =>
       s.settingCalendarAllowEditDescription,
@@ -6696,6 +6703,7 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'todoLayoutChips': (s) => s.todoLayoutChips,
   'todoLayoutCount': (s) => s.todoLayoutCount,
   'todoCardList': (s) => s.todoCardList,
+  'todoCardMoreLists': (s) => s.todoCardMoreLists,
   'todoCardItems': (s) => s.todoCardItems,
   'todoCardCompleted': (s) => s.todoCardCompleted,
   'todoCardDue': (s) => s.todoCardDue,

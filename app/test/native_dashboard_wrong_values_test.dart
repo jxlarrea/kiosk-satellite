@@ -539,6 +539,7 @@ final _samples = <String, Map<String, Object?>>{
     'layout': 'chips',
     'entity': 'todo.chores',
     'lists': ['todo.chores'],
+    'more_lists': ['todo.groceries'],
     'items': 6,
     'show_completed': true,
     'show_due': false,

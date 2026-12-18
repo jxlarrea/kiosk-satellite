@@ -1601,6 +1601,33 @@ List<SettingGroup> cardSettings(
               );
             },
           ),
+      // The lists a List or Chips card adds to its own: with any picked the
+      // card has a chip for each and draws the one tapped.
+      if (manager?.todo?.lists case final lists? when lists.length > 1)
+        if (todoCardSwitching.contains(todoLayoutOf(card)))
+          SettingRow(
+            id: 'more_lists',
+            kind: 'chips',
+            title: l.todoCardMoreLists,
+            value: [
+              for (final id in todoMoreOf(card))
+                if (id != todoEntityOf(card)) id,
+            ],
+            options: [
+              for (final list in lists)
+                if (list.entity != todoEntityOf(card)) (list.entity, list.name),
+            ],
+            apply: (v) {
+              final picked = {if (v is List) ...v.map((e) => '$e')};
+              final kept = [
+                for (final list in lists)
+                  if (picked.contains(list.entity) &&
+                      list.entity != todoEntityOf(card))
+                    list.entity,
+              ];
+              return set('more_lists', kept.isEmpty ? null : kept);
+            },
+          ),
       if (const {'list', 'chips', 'today'}.contains(todoLayoutOf(card)))
         SettingRow(
           id: 'items',

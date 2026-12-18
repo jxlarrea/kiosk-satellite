@@ -154,6 +154,8 @@ function browserPageText(english) {
 // messages.dart).
 const CALENDAR_PAGE_TEXT = {
   'Editing': 'calendarEditingSection',
+  // The lists Show to-do lists adds, named as their own page is.
+  'To-do': 'todoTitle',
   'Add a calendar': 'calendarAdd',
   'Add the Home Assistant calendars to show in Settings > Calendar.': 'calendarEmptyHint',
   'Voice Calendar': 'calendarVoiceSection',

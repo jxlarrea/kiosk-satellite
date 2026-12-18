@@ -2720,6 +2720,14 @@ const settingMessageIds = <String, Map<String, String>>{
     "title": "settingCalendarWeatherEntityTitle",
     "description": "settingCalendarWeatherEntityDescription",
   },
+  "calendar.show_todo": {
+    "title": "settingCalendarShowTodoTitle",
+    "description": "settingCalendarShowTodoDescription",
+  },
+  "calendar.todo_lists": {
+    "title": "settingCalendarTodoListsTitle",
+    "description": "settingCalendarTodoListsDescription",
+  },
   "calendar.allow_edit": {
     "title": "settingCalendarAllowEditTitle",
     "description": "settingCalendarAllowEditDescription",

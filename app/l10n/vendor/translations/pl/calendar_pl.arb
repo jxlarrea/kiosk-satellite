@@ -101,5 +101,6 @@
   "calendarScopeFollowing": "To i następne wydarzenia",
   "calendarScopeAll": "Wszystkie wydarzenia",
   "calendarEditingSection": "Edytowanie",
+  "calendarTodoAllLists": "Wszystkie listy",
   "calendarUpNextFor": "Następne: {name}"
 }

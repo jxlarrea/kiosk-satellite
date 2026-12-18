@@ -6,6 +6,8 @@ Open it from **To-do** in the kiosk menu, from **Open To-do** under **Settings, 
 
 The **Up next** [screensaver widget](screensavers.md#up-next) says how many items are due today and overdue with **Show to-do items** on.
 
+The [Calendar](calendar.md#to-do-lists) view has the lists beside it with **Show to-do lists** on under **Settings, Calendar**.
+
 ## The lists
 
 **Settings, To-do** on the kiosk and the **To-do** page of the remote admin list every to-do list in Home Assistant. A list created in Home Assistant later shows up at the end, switched on.
@@ -123,7 +125,7 @@ The view and the To-do cards follow Home Assistant, so an item added or checked 
 
 ## How it reads Home Assistant
 
-The kiosk reads the lists only while something needs them: the view while it is open, a To-do card while its dashboard shows, the Up next widget while the screensaver shows it with **Show to-do items** on, the Settings page while it is open and a plugin while it follows the lists. It uses the Home Assistant token from **Settings, Home Assistant**.
+The kiosk reads the lists only while something needs them: the view while it is open, the calendar while it is open with **Show to-do lists** on, a To-do card while its dashboard shows, the Up next widget while the screensaver shows it with **Show to-do items** on, the Settings page while it is open and a plugin while it follows the lists. It uses the Home Assistant token from **Settings, Home Assistant**.
 
 ## Plugins
 

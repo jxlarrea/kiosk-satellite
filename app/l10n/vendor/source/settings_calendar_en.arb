@@ -78,6 +78,58 @@
       ]
     }
   },
+  "settingCalendarShowTodoTitle": "Show to-do lists",
+  "@settingCalendarShowTodoTitle": {
+    "context": "Settings > Calendar > To-do",
+    "description": "Setting label. A switch that shows the to-do lists of Home Assistant in the Calendar view.",
+    "x-locations": {
+      "device": [
+        "Settings > Calendar > Show to-do lists"
+      ],
+      "remoteAdmin": [
+        "Calendar > Show to-do lists"
+      ]
+    }
+  },
+  "settingCalendarShowTodoDescription": "Adds the to-do lists to the calendar.",
+  "@settingCalendarShowTodoDescription": {
+    "context": "Settings > Calendar > To-do",
+    "description": "Setting description. The lists stand beside the calendar on a wide screen and open from a To-do button on a small one.",
+    "x-locations": {
+      "device": [
+        "Settings > Calendar > Show to-do lists"
+      ],
+      "remoteAdmin": [
+        "Calendar > Show to-do lists"
+      ]
+    }
+  },
+  "settingCalendarTodoListsTitle": "Lists",
+  "@settingCalendarTodoListsTitle": {
+    "context": "Settings > Calendar > To-do",
+    "description": "Setting label. Picks which to-do lists the Calendar view shows.",
+    "x-locations": {
+      "device": [
+        "Settings > Calendar > Lists"
+      ],
+      "remoteAdmin": [
+        "Calendar > Lists"
+      ]
+    }
+  },
+  "settingCalendarTodoListsDescription": "The to-do lists the calendar shows.",
+  "@settingCalendarTodoListsDescription": {
+    "context": "Settings > Calendar > To-do",
+    "description": "Setting description.",
+    "x-locations": {
+      "device": [
+        "Settings > Calendar > Lists"
+      ],
+      "remoteAdmin": [
+        "Calendar > Lists"
+      ]
+    }
+  },
   "settingCalendarAllowEditTitle": "Allow adding and editing events",
   "@settingCalendarAllowEditTitle": {
     "context": "Settings > Calendar > Editing",

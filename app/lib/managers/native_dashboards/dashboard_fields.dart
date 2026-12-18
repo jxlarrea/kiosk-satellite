@@ -932,6 +932,7 @@ final Map<String, Map<String, Field>> cardFields = {
     ),
     'entity': Field('s', format: 'entity'),
     'lists': Field('l', items: Field('s', format: 'entity')),
+    'more_lists': Field('l', items: Field('s', format: 'entity')),
     'items': Field('i', min: 1, max: 30),
     'show_completed': _flag,
     'show_due': _flag,

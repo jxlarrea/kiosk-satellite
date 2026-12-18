@@ -67,10 +67,32 @@ class _Section {
   final bool reorder;
 }
 
+/// What the Calendar view asks of the To-do view it draws inside itself:
+/// the lists with **Show to-do lists** on.
+class TodoPanelSpec {
+  const TodoPanelSpec({this.lists = const {}, this.onClose, this.hold});
+
+  /// The lists it keeps to. Empty is every list this kiosk shows.
+  final Set<String> lists;
+
+  /// A sheet over a small calendar has a close button, which calls this.
+  /// The panel beside a wide one has none.
+  final VoidCallback? onClose;
+
+  /// Opens a dialog of the lists as the Calendar opens its own, so the
+  /// calendar stays open under it and takes it down when it closes.
+  final Future<void> Function(Future<void> Function() open)? hold;
+}
+
 class TodoScreen extends StatefulWidget {
-  const TodoScreen({super.key, required this.container});
+  const TodoScreen({super.key, required this.container, this.panel});
 
   final AppContainer container;
+
+  /// Set by the Calendar view: the same lists, chips, rows, editor and add
+  /// field in a column the width of a phone, with no ground, eyebrow or
+  /// idle close of its own. The surface under it is the Calendar's.
+  final TodoPanelSpec? panel;
 
   @override
   State<TodoScreen> createState() => _TodoScreenState();
@@ -79,6 +101,12 @@ class TodoScreen extends StatefulWidget {
 class _TodoScreenState extends State<TodoScreen> {
   AppContainer get c => widget.container;
   TodoManager get todo => c.todo;
+  bool get _panel => widget.panel != null;
+
+  /// The lists this screen has: the kiosk's, or the Calendar view's pick
+  /// of them. A pick with none of them left is every list again.
+  List<TodoList> get _lists =>
+      todoPanelLists(todo.shown, widget.panel?.lists ?? const {});
 
   late String _list;
   Timer? _idle;
@@ -116,14 +144,16 @@ class _TodoScreenState extends State<TodoScreen> {
   @override
   void initState() {
     super.initState();
-    final asked = todo.opening;
-    _list = todo.startList();
+    // The lists in the Calendar view are nobody's opening of the To-do
+    // view: they start on their own, whatever was asked of it last.
+    final asked = _panel ? null : todo.opening;
+    _list = todo.startList(fresh: _panel, among: _panel ? _lists : null);
     // A list that was asked for is nobody's face at work.
     if (asked == null) _announceFocus();
     todo.focus.addListener(_onFace);
     todo.items.addListener(_scheduleRollover);
     todo.watch(this);
-    todo.reopened.addListener(_reopen);
+    if (!_panel) todo.reopened.addListener(_reopen);
     _addFocus.addListener(_onFocus);
     _armIdle();
     _scheduleRollover();
@@ -157,7 +187,7 @@ class _TodoScreenState extends State<TodoScreen> {
     _touchHold?.cancel();
     todo.focus.removeListener(_onFace);
     todo.items.removeListener(_scheduleRollover);
-    todo.reopened.removeListener(_reopen);
+    if (!_panel) todo.reopened.removeListener(_reopen);
     _addFocus.removeListener(_onFocus);
     todo.unwatch(this);
     _add.dispose();
@@ -202,6 +232,8 @@ class _TodoScreenState extends State<TodoScreen> {
     final lead = todo.focus.value;
     final who = todo.focusPerson;
     if (lead == null || who == null || who.id == _focusedFor) return;
+    // Their list is not among the ones the calendar shows: nothing moves.
+    if (_panel && !_lists.any((l) => l.entity == lead)) return;
     // Someone typing or in a dialog keeps their place for now.
     if (_addFocus.hasFocus || _dialogs > 0) {
       _touch();
@@ -235,14 +267,17 @@ class _TodoScreenState extends State<TodoScreen> {
 
   void _onFocus() {
     _armIdle();
-    // Only the short layout swaps its header row when the add field focuses.
-    if (_shortLayout) _rebuild();
+    // Only the short layout swaps its header row when the add field
+    // focuses, and the Calendar's lists move the field over the keyboard.
+    if (_shortLayout || _panel) _rebuild();
   }
 
   void _armIdle() {
     _idle?.cancel();
     // Typing happens on the keyboard, out of this screen's reach, and a
-    // Compass view goes when Return to center says so.
+    // Compass view goes when Return to center says so. The lists in the
+    // Calendar view close with the calendar.
+    if (_panel) return;
     if (_addFocus.hasFocus || _dialogs > 0 || todo.compassView.value) return;
     final minutes =
         int.tryParse(c.settings.get(defs.todoIdleCloseMinutes)) ?? 0;
@@ -254,6 +289,7 @@ class _TodoScreenState extends State<TodoScreen> {
 
   /// While a dialog is open the view does not close for idle.
   Future<void> _hold(Future<void> Function() open) async {
+    if (widget.panel?.hold case final hold?) return hold(open);
     if (_dialogs++ == 0) _hearDialogs(true);
     _idle?.cancel();
     try {
@@ -294,7 +330,8 @@ class _TodoScreenState extends State<TodoScreen> {
       _list = list;
       _doneOpen = true;
     });
-    todo.remember(list);
+    // The list open last is the To-do view's own.
+    if (!_panel) todo.remember(list);
   }
 
   void _foldDone() => setState(() => _doneOpen = !_doneOpen);
@@ -410,6 +447,7 @@ class _TodoScreenState extends State<TodoScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (_panel) return _buildPanel(context);
     final theme = Theme.of(context);
     final layout = todoLayout(MediaQuery.sizeOf(context));
     _shortLayout = layout == CalendarLayout.short;
@@ -473,6 +511,165 @@ class _TodoScreenState extends State<TodoScreen> {
       ),
     );
   }
+
+  // ── In the Calendar view ──────────────────────────────────────────────
+
+  /// The lists as the Calendar view draws them: a column the width of a
+  /// phone. The To-do label with the arrow that opens the To-do view, the
+  /// chips, the counts, the rows and the add field at the foot, which
+  /// moves under the chips while someone types so the keyboard does not
+  /// cover it.
+  Widget _buildPanel(BuildContext context) => Listener(
+    onPointerDown: (_) => _touch(),
+    child: GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: _addFocus.unfocus,
+      child: ListenableBuilder(
+        listenable: _dataChanges,
+        builder: (context, _) => _panelBody(context),
+      ),
+    ),
+  );
+
+  Widget _panelBody(BuildContext context) {
+    final s = l10n(context);
+    final scheme = Theme.of(context).colorScheme;
+    final spec = widget.panel!;
+    final shown = _lists;
+    final current = shown.isEmpty
+        ? todoSmartToday
+        : _smart || shown.any((l) => l.entity == _list)
+        ? _list
+        : todoSmartToday;
+    final top = SizedBox(
+      height: 48,
+      child: Row(
+        children: [
+          const SizedBox(width: 20),
+          Expanded(
+            child: Text(
+              s.todoTitle.toUpperCase(),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 12.5,
+                fontWeight: FontWeight.w600,
+                letterSpacing: .8,
+                color: scheme.onSurfaceVariant,
+              ),
+            ),
+          ),
+          IconButton(
+            tooltip: s.todoOpenRow,
+            icon: const Icon(Icons.open_in_full_rounded, size: 22),
+            color: scheme.onSurfaceVariant,
+            onPressed: () => unawaited(todo.open(list: current)),
+          ),
+          if (spec.onClose != null)
+            IconButton(
+              tooltip: s.commonClose,
+              icon: const Icon(Icons.close_rounded),
+              color: scheme.onSurfaceVariant,
+              onPressed: spec.onClose,
+            ),
+          const SizedBox(width: 4),
+        ],
+      ),
+    );
+    if (shown.isEmpty) {
+      // Home Assistant has none, or has not answered yet.
+      final offline = todo.link.value == TodoLink.offline;
+      final loading = todo.directory.value == null && !offline;
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          top,
+          Expanded(
+            child: Center(
+              child: loading
+                  ? const SizedBox.shrink()
+                  : offline
+                  ? const Padding(
+                      padding: EdgeInsets.all(12),
+                      child: _OfflineBanner(dense: true),
+                    )
+                  : _Message(
+                      icon: Icons.checklist_rounded,
+                      title: s.todoNoLists,
+                      hint: s.todoNoListsHint,
+                    ),
+            ),
+          ),
+        ],
+      );
+    }
+    const layout = CalendarLayout.narrow;
+    final now = DateTime.now();
+    final view = _View.of(c, s, current, shown, now, doneOpen: _doneOpen);
+    final addRow = _addRow(context, view, layout);
+    final offline = todo.link.value == TodoLink.offline;
+    final adding = _addFocus.hasFocus && addRow != null;
+    final field = addRow == null
+        ? null
+        : KeyedSubtree(key: _panelAddKey, child: addRow);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        top,
+        SizedBox(
+          height: 36,
+          child: _Chips(
+            container: c,
+            lists: shown,
+            selected: current,
+            smart: view.smartCounts,
+            now: now,
+            onSelect: _select,
+            inset: 16,
+          ),
+        ),
+        if (adding)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(14, 12, 14, 0),
+            child: field,
+          ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 14, 20, 6),
+          child: Text.rich(
+            _countsOf(context, view, layout, now, dated: false),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(fontSize: 13.5, color: scheme.onSurfaceVariant),
+          ),
+        ),
+        if (offline)
+          const Padding(
+            padding: EdgeInsets.fromLTRB(12, 0, 12, 8),
+            child: _OfflineBanner(dense: true),
+          ),
+        Expanded(
+          child: _Sections(
+            state: this,
+            view: view,
+            layout: layout,
+            now: now,
+            offline: offline,
+            bare: true,
+          ),
+        ),
+        if (!adding && field != null)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(14, 8, 14, 14),
+            child: field,
+          )
+        else
+          const SizedBox(height: 8),
+      ],
+    );
+  }
+
+  /// Keeps the add field's text and caret as it moves over the keyboard.
+  final _panelAddKey = GlobalKey();
 
   Widget _body(BuildContext context, CalendarLayout layout) {
     final s = l10n(context);
@@ -693,7 +890,7 @@ class _TodoScreenState extends State<TodoScreen> {
     Widget? pick;
     if (today) {
       final takers = [
-        for (final l in todo.shown)
+        for (final l in _lists)
           if (l.allows(TodoFeature.create)) l,
       ];
       if (takers.isEmpty) return null;
@@ -722,8 +919,10 @@ class _TodoScreenState extends State<TodoScreen> {
     return _AddField(
       controller: _add,
       focusNode: _addFocus,
-      hint: today
-          ? (layout == CalendarLayout.short ? s.todoAddItem : s.todoAddForToday)
+      // Where the field is short the hint is too: beside the list picker
+      // the longer one would be cut.
+      hint: today && layout != CalendarLayout.short && !_panel
+          ? s.todoAddForToday
           : s.todoAddItem,
       dense: layout != CalendarLayout.roomy,
       trailing: pick,
@@ -1023,6 +1222,50 @@ BoxDecoration _cardDecoration(BuildContext context, {double radius = 24}) {
   );
 }
 
+/// The counts of the list in hand: what is open and overdue on a list,
+/// how much there is to do on Today and Upcoming. Today leads with the
+/// date unless [dated] is false, as beside a calendar, which has it.
+InlineSpan _countsOf(
+  BuildContext context,
+  _View view,
+  CalendarLayout layout,
+  DateTime now, {
+  bool dated = true,
+}) {
+  final s = l10n(context);
+  final scheme = Theme.of(context).colorScheme;
+  final late = TextStyle(color: scheme.error, fontWeight: FontWeight.w500);
+  if (view.smart != null) {
+    final date = todoDateFormat(
+      layout == CalendarLayout.roomy ? 'MMMMEEEEd' : 'MMMEd',
+    ).format(now);
+    return TextSpan(
+      text: view.smart == todoSmartToday && dated
+          ? '$date · ${view.subtitle}'
+          : view.subtitle,
+      children: [
+        if (!dated && view.overdue > 0) ...[
+          const TextSpan(text: ' · '),
+          TextSpan(text: s.todoOverdueShort('${view.overdue}'), style: late),
+        ],
+      ],
+    );
+  }
+  if (view.items == null) return const TextSpan(text: '');
+  if (view.open == 0) {
+    return TextSpan(text: view.done == 0 ? s.todoEmpty : s.todoAllDone);
+  }
+  return TextSpan(
+    text: s.todoOpenCount('${view.open}'),
+    children: [
+      if (view.overdue > 0) ...[
+        const TextSpan(text: ' · '),
+        TextSpan(text: s.todoOverdueShort('${view.overdue}'), style: late),
+      ],
+    ],
+  );
+}
+
 /// The title of the list in hand with its counts under or beside it.
 class _Header extends StatelessWidget {
   const _Header({
@@ -1039,40 +1282,9 @@ class _Header extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final s = l10n(context);
     final scheme = Theme.of(context).colorScheme;
     final muted = TextStyle(fontSize: 14, color: scheme.onSurfaceVariant);
-    final InlineSpan sub;
-    if (view.smart != null) {
-      final date = todoDateFormat(
-        layout == CalendarLayout.roomy ? 'MMMMEEEEd' : 'MMMEd',
-      ).format(now);
-      sub = TextSpan(
-        text: view.smart == todoSmartToday
-            ? '$date · ${view.subtitle}'
-            : view.subtitle,
-      );
-    } else if (view.items == null) {
-      sub = const TextSpan(text: '');
-    } else if (view.open == 0) {
-      sub = TextSpan(text: view.done == 0 ? s.todoEmpty : s.todoAllDone);
-    } else {
-      sub = TextSpan(
-        text: s.todoOpenCount('${view.open}'),
-        children: [
-          if (view.overdue > 0) ...[
-            const TextSpan(text: ' · '),
-            TextSpan(
-              text: s.todoOverdueShort('${view.overdue}'),
-              style: TextStyle(
-                color: scheme.error,
-                fontWeight: FontWeight.w500,
-              ),
-            ),
-          ],
-        ],
-      );
-    }
+    final sub = _countsOf(context, view, layout, now);
     final title = Text(
       view.title,
       maxLines: 1,
@@ -1854,6 +2066,7 @@ class _Sections extends StatelessWidget {
     required this.layout,
     required this.now,
     required this.offline,
+    this.bare = false,
   });
 
   final _TodoScreenState state;
@@ -1861,6 +2074,10 @@ class _Sections extends StatelessWidget {
   final CalendarLayout layout;
   final DateTime now;
   final bool offline;
+
+  /// In the Calendar view the rows stand on its panel: no cards of their
+  /// own and no handles, which the width has no room for.
+  final bool bare;
 
   double get _rowHeight => switch (layout) {
     CalendarLayout.roomy => 60,
@@ -1967,7 +2184,7 @@ class _Sections extends StatelessWidget {
     if (m == null) return null;
     final list = view.list;
     return Container(
-      decoration: _cardDecoration(context),
+      decoration: bare ? null : _cardDecoration(context),
       alignment: Alignment.center,
       child: _Message(
         icon: m.icon,
@@ -2031,10 +2248,10 @@ class _Sections extends StatelessWidget {
       final rows = section.rows;
       slivers.add(
         DecoratedSliver(
-          decoration: _cardDecoration(context),
+          decoration: bare ? const BoxDecoration() : _cardDecoration(context),
           sliver: SliverPadding(
             padding: const EdgeInsets.symmetric(vertical: 4),
-            sliver: section.reorder
+            sliver: section.reorder && !bare
                 ? SliverReorderableList(
                     itemCount: rows.length,
                     onReorderItem: (from, to) => unawaited(

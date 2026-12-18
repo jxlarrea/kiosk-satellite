@@ -101,5 +101,6 @@
   "calendarScopeFollowing": "Sự kiện này và các sự kiện tiếp theo",
   "calendarScopeAll": "Tất cả sự kiện",
   "calendarEditingSection": "Chỉnh sửa",
+  "calendarTodoAllLists": "Tất cả danh sách",
   "calendarUpNextFor": "Sắp diễn ra cho {name}"
 }

@@ -509,6 +509,167 @@ void main() {
     expect(cardDirty, isFalse);
   });
 
+  const many = {
+    'entity': 'todo.chores',
+    'more_lists': ['todo.leo', 'todo.groceries'],
+  };
+
+  testWidgets('a List card with more lists has a chip for each and draws '
+      'the one tapped', (tester) async {
+    await show(tester, cell(many, 400));
+    // A chip for each list, in the order of Settings, and no head.
+    final names = ['Groceries', 'Chores', 'Leo'];
+    for (final name in names) {
+      expect(find.text(name), findsOneWidget);
+    }
+    final placed = [...names]
+      ..sort((a, b) {
+        final p = tester.getTopLeft(find.text(a));
+        final q = tester.getTopLeft(find.text(b));
+        return p.dy != q.dy ? p.dy.compareTo(q.dy) : p.dx.compareTo(q.dx);
+      });
+    expect(placed, names);
+    expect(find.textContaining('open'), findsNothing);
+    // Each chip has its count.
+    for (final count in ['9', '6', '3']) {
+      expect(find.text(count), findsOneWidget);
+    }
+    // It starts on its own list and keeps every list coming.
+    expect(find.text('Take out the recycling'), findsOneWidget);
+    expect(find.text('Milk'), findsNothing);
+    expect(todo.watched.values.single, {
+      'todo.chores',
+      'todo.leo',
+      'todo.groceries',
+    });
+    expect(tester.takeException(), isNull);
+
+    // A tap on a chip draws that list. The plus and the checkboxes are
+    // that list's.
+    await tester.tap(find.text('Leo'));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('Piano practice'), findsOneWidget);
+    expect(find.text('Take out the recycling'), findsNothing);
+    await tester.tap(find.byIcon(Icons.add_rounded));
+    await tester.pump(const Duration(milliseconds: 100));
+    final question = manager.confirmation.value!;
+    expect(question.text, 'Add to Leo');
+    manager.answerConfirmation(true, question, 'Read a chapter');
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(todo.added.single, ('todo.leo', 'Read a chapter'));
+    await tester.tap(find.byType(DashboardCheckbox).first, warnIfMissed: false);
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(todo.checked.single, ('todo.leo', 'Piano practice', true));
+    dismissToast();
+    await tester.pump(const Duration(seconds: 1));
+
+    // A tap on the chip of the list shown changes nothing.
+    await tester.tap(find.text('Leo'));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('Math worksheet'), findsOneWidget);
+
+    // Chips draws the items of the list tapped as pills, under the same
+    // chips. The title goes over them. A card built anew starts on its
+    // own list again.
+    await tester.pumpWidget(const SizedBox());
+    await show(
+      tester,
+      cell({...many, 'layout': 'chips', 'title': 'Family'}, 400),
+    );
+    expect(find.text('FAMILY'), findsOneWidget);
+    expect(find.text('Water the plants'), findsOneWidget);
+    await tester.tap(find.text('Groceries'));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('Milk'), findsOneWidget);
+    expect(find.text('Water the plants'), findsNothing);
+    expect(tester.takeException(), isNull);
+
+    // On a narrow card the chips wrap.
+    await tester.pumpWidget(const SizedBox());
+    await show(tester, cell(many, 220));
+    expect(
+      tester.getTopLeft(find.text('Leo')).dy,
+      greaterThan(tester.getTopLeft(find.text('Groceries')).dy),
+    );
+    expect(tester.takeException(), isNull);
+
+    // Unreachable: the card says so under the chips and nothing changes.
+    todo.offline = true;
+    todo.changed();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('Home Assistant is unreachable.'), findsOneWidget);
+    expect(find.byIcon(Icons.add_rounded), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  test('more lists are for List and Chips, and need a second list', () {
+    expect(todoSwitchOf(many), {'todo.chores', 'todo.leo', 'todo.groceries'});
+    expect(todoSwitchOf({...many, 'layout': 'chips'}), hasLength(3));
+    // Compact and Count stay one list. Today and Lists have their own pick.
+    for (final layout in ['compact', 'count', 'today', 'lists']) {
+      expect(todoSwitchOf({...many, 'layout': layout}), isEmpty);
+    }
+    // The card's own list alone is no switch, and a pick for Today is not
+    // a List card's.
+    expect(todoSwitchOf({'entity': 'todo.chores'}), isEmpty);
+    expect(
+      todoSwitchOf({
+        'entity': 'todo.chores',
+        'more_lists': ['todo.chores'],
+      }),
+      isEmpty,
+    );
+    expect(
+      todoSwitchOf({
+        'entity': 'todo.chores',
+        'lists': ['todo.leo'],
+      }),
+      isEmpty,
+    );
+    // With no list of its own the card starts on the first.
+    final none = {
+      'more_lists': ['todo.leo', 'todo.groceries'],
+    };
+    expect(todoCardDrawn(todo, none, null).list!.entity, 'todo.groceries');
+    expect(todoCardDrawn(todo, none, 'todo.leo').list!.entity, 'todo.leo');
+    // A list Home Assistant no longer has gets no chip, and with one list
+    // left the card is a plain List card.
+    final gone = todoCardDrawn(todo, {
+      'entity': 'todo.chores',
+      'more_lists': ['todo.gone'],
+    }, null);
+    expect(gone.list!.entity, 'todo.chores');
+    expect(gone.chips, isEmpty);
+
+    // A tap opens the To-do view on the list shown, unless the card has
+    // an action of its own.
+    DashboardCard card(Map<String, Object?> c) =>
+        DashboardCard.fromJson({'type': 'todo', ...c}, 'c');
+    expect(
+      todoCardTap(card(many), todo, null)!['navigation_path'],
+      'ks://todo/todo.chores',
+    );
+    expect(
+      todoCardTap(card(many), todo, 'todo.leo')!['navigation_path'],
+      'ks://todo/todo.leo',
+    );
+    expect(
+      todoCardTap(
+        card({
+          ...many,
+          'tap_action': {'action': 'more-info'},
+        }),
+        todo,
+        'todo.leo',
+      ),
+      {'action': 'more-info'},
+    );
+    expect(
+      todoCardTap(card({'layout': 'today'}), todo, null)!['navigation_path'],
+      'ks://todo/today',
+    );
+  });
+
   test('a card\'s tap opens the To-do view on its list', () {
     expect(todoCardLink({'entity': 'todo.chores'}), 'ks://todo/todo.chores');
     expect(todoCardLink({}), 'ks://todo');
@@ -562,10 +723,36 @@ void main() {
     final today = groups({'layout': 'today'});
     expect(today['general'], ['title']);
     expect(today['appearance'], containsAll(['layout', 'lists']));
+    // List and Chips add more lists to their own. The others do not.
+    expect(list['appearance'], contains('more_lists'));
+    expect(groups({'layout': 'chips'})['appearance'], contains('more_lists'));
+    for (final layout in ['today', 'lists', 'compact', 'count']) {
+      expect(
+        groups({'layout': layout})['appearance'],
+        isNot(contains('more_lists')),
+      );
+    }
+    final row = cardSettings(
+      context,
+      {'type': 'todo', 'entity': 'todo.chores'},
+      h24: false,
+      manager: manager,
+    ).expand((g) => g.rows).firstWhere((r) => r.id == 'more_lists');
+    // The card's own list is not offered again.
+    expect(
+      [for (final o in row.options) o.$1],
+      ['todo.groceries', 'todo.leo', 'todo.home'],
+    );
+    expect(row.value, isEmpty);
+    expect(row.apply!(['todo.leo', 'todo.groceries'])['more_lists'], [
+      'todo.groceries',
+      'todo.leo',
+    ]);
+    expect(row.apply!(const []).containsKey('more_lists'), isFalse);
   });
 
   testWidgets('review pictures', skip: review == null, (tester) async {
-    tester.view.physicalSize = const Size(1720, 660);
+    tester.view.physicalSize = const Size(2136, 1100);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     for (final (name, brightness, skin) in [
@@ -633,6 +820,30 @@ void main() {
                               skin: skin,
                             ),
                           ],
+                        ),
+                      ],
+                    ),
+                    Column(
+                      spacing: 8,
+                      children: [
+                        cell(many, 400, skin: skin),
+                        cell(
+                          {
+                            'layout': 'chips',
+                            'entity': 'todo.groceries',
+                            'more_lists': ['todo.chores', 'todo.leo'],
+                            'title': 'Family',
+                          },
+                          400,
+                          skin: skin,
+                        ),
+                        cell(
+                          {
+                            ...many,
+                            'more_lists': ['todo.leo', 'todo.home'],
+                          },
+                          260,
+                          skin: skin,
                         ),
                       ],
                     ),

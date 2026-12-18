@@ -732,6 +732,7 @@ Takes any other key too, for its templates to read as `config`.
 | `layout` | `list`, `chips`, `today`, `lists`, `compact`, `count` |
 | `entity` | entity ID |
 | `lists` | list of texts |
+| `more_lists` | list of texts |
 | `items` | whole number, 1 to 30 |
 | `show_completed` | `true` or `false` |
 | `show_due` | `true` or `false` |

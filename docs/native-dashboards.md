@@ -322,12 +322,13 @@ A **To-do** card, under **Information** in **Add card**, shows the [to-do lists]
 | Count | One list's number of open items in large text, with how many are overdue and a ring that fills as items are completed. It starts half a section wide and two rows tall. |
 
 - **To-do list**, under **General**, picks the list for List, Chips, Compact and Count. **Lists**, under **Appearance**, picks the ones Today and Lists keep to, all of them at first.
+- **More lists**, under **Appearance**, adds other lists to a List or Chips card. The card then has a chip for each list in place of the list's name, with its count of open items and a red dot when one is overdue. A tap on a chip shows that list. The card starts on its **To-do list**, and the plus and a tap on the card follow the list shown. In a dashboard's code the lists go under `more_lists`.
 - **Items to show** sets the most items listed, from 1 to 30. It starts at 5, and at 8 in Chips. The rest are counted in a line such as **+3 more**.
 - **Completed items** also lists up to five completed items under the open ones of a List card.
 - **Due dates** off leaves the due dates out of a List card.
 - **Add button** off takes away the plus, which asks for a name and adds it to the list. The plus also goes with **Allow adding and editing items** off under **Settings > To-do** and on a list that takes no new items.
 - **Ask before checking off** asks before an item is checked off. Off, the item is checked at once and a toast offers **Undo** for a few seconds.
-- **Title** replaces the list's name, or the heading of Today and Lists.
+- **Title** replaces the list's name, or the heading of Today and Lists. On a card with more lists it goes over the chips.
 - List, Chips, Today and Lists are as tall as what they show. Compact is always one row and Count two.
 - A card whose list was never picked or is gone says **No list picked**. While Home Assistant is unreachable the card dims, says so and nothing can be checked.
 

@@ -49,6 +49,7 @@ import { dashboardField } from './dashboard_picker.js';
 import { describeGestureAction, loadPluginActionNames } from './gestures.js';
 import { drawerItemsText, openDrawerItemsPicker } from './drawer_items.js';
 import { decodeLibraryHidden, encodeLibraryHidden, libraryHiddenText, openLibraryHiddenPicker } from './library_hidden.js';
+import { calendarTodoText, loadTodoLists, openCalendarTodoPicker } from './todo.js';
 import { compassLayoutRow, compassStyleRow } from './compass.js';
 import { KIOSK_ICON, openShareWithPicker, shareKiosksSpec, shareWithPicked, shareWithText } from './timers.js';
 import { PERSON_ICON, groundControlTag, groundControlValueText, openPeoplePicker, peopleChosen, peopleMissingText, peopleText, voiceMatchPeopleSpec } from './ground_control.js';
@@ -652,6 +653,25 @@ export function settingRow(s) {
       field.setText(libraryHiddenText(decodeLibraryHidden(current())));
     });
     bindUpdate(field.el, () => field.setText(libraryHiddenText(decodeLibraryHidden(current()))));
+    row.classList.add('dp-field-row');
+    row.appendChild(field.el);
+    return row;
+  }
+
+  // The to-do lists the calendar shows, mirroring the device's row: All
+  // lists or the names picked at rest in a dropdown-style box that opens a
+  // dialog with a checkbox for each list this kiosk shows.
+  if (s.key === 'calendar.todo_lists') {
+    const current = () => (state.settings || []).find((o) => o.key === s.key)?.value ?? s.value ?? '[]';
+    const field = choiceBox(calendarTodoText(current()), async () => {
+      const value = await openCalendarTodoPicker(s.title, current());
+      if (value == null) return;
+      await save(value);
+      field.setText(calendarTodoText(current()));
+    });
+    // The names of a pick need the lists, read once the row is drawn.
+    loadTodoLists().then(() => field.setText(calendarTodoText(current())));
+    bindUpdate(field.el, () => field.setText(calendarTodoText(current())));
     row.classList.add('dp-field-row');
     row.appendChild(field.el);
     return row;

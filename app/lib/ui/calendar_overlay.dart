@@ -17,12 +17,14 @@ import '../managers/calendar/calendar_manager.dart';
 import '../managers/calendar/calendar_model.dart';
 import '../core/events.dart';
 import '../managers/settings/definitions.dart' as defs;
+import '../managers/todo/todo_model.dart';
 import 'calendar_editor.dart';
 import 'clock_setting.dart';
 import 'compass/compass_center.dart';
 import 'ground_control_tag.dart' show faceRecognitionIconPath;
 import 'kit.dart';
 import 'theme.dart';
+import 'todo_overlay.dart';
 import 'weather_readings.dart' show weatherConditionIcon;
 
 /// The family calendar as a full screen overlay, the Skylight's look over
@@ -405,6 +407,56 @@ class _CalendarScreenState extends State<CalendarScreen> {
   String? _focusedFor;
   static const _focusHold = Duration(seconds: 5);
 
+  /// Show to-do lists: the lists stand beside a calendar this wide, which
+  /// leaves the views 700 or more, and open from the To-do button on a
+  /// smaller one.
+  static const _todoBeside = 1100.0;
+  static const _todoWidth = 328.0;
+
+  /// The lists are open over a calendar too small to have them beside it.
+  bool _todoOpen = false;
+
+  /// The lists beside a wide calendar are open: the To-do button in the
+  /// header puts them away and brings them back, and the kiosk keeps it.
+  bool get _todoBesideOpen => c.settings.get(defs.calendarTodoOpen);
+
+  /// Keeps the lists' items coming for the count on the To-do button.
+  bool _todoWatched = false;
+  final _todoHolder = Object();
+  static const _todoKey = ValueKey('calendar-todo');
+
+  bool get _showTodo => c.settings.get(defs.calendarShowTodo);
+
+  Set<String> get _todoPick =>
+      decodeTodoPick(c.settings.get(defs.calendarTodoLists));
+
+  /// What is overdue or due today on the lists the calendar shows.
+  int get _todoCount {
+    final lists = todoPanelLists(c.todo.shown, _todoPick);
+    return smartTodoCounts(
+      [for (final l in lists) l.entity],
+      c.todo.items.value,
+      DateTime.now(),
+    ).today;
+  }
+
+  /// The To-do button counts what is due while the calendar shows with
+  /// Show to-do lists on. Offstage, or with it off, the lists are let go.
+  void _syncTodo() {
+    final want = _showTodo && TickerMode.valuesOf(context).enabled;
+    if (want == _todoWatched) return;
+    _todoWatched = want;
+    if (want) {
+      c.todo.watch(_todoHolder);
+    } else {
+      c.todo.unwatch(_todoHolder);
+    }
+  }
+
+  void _closeTodo() {
+    if (_todoOpen) setState(() => _todoOpen = false);
+  }
+
   @override
   void initState() {
     super.initState();
@@ -416,10 +468,17 @@ class _CalendarScreenState extends State<CalendarScreen> {
     _announceFocus();
     cal.focus.addListener(_onFocus);
     _settingsSub = c.bus.on<SettingChanged>().listen((e) {
-      if ((e.key == defs.calendarAllowEdit.key ||
-              e.key == defs.calendarAllowDelete.key) &&
-          mounted) {
+      if (!mounted) return;
+      if (e.key == defs.calendarAllowEdit.key ||
+          e.key == defs.calendarAllowDelete.key) {
         setState(() {});
+      } else if (e.key == defs.calendarShowTodo.key ||
+          e.key == defs.calendarTodoLists.key ||
+          e.key == defs.calendarTodoOpen.key) {
+        setState(() {
+          if (!_showTodo) _todoOpen = false;
+        });
+        _syncTodo();
       }
     });
     if (widget.screensaver) {
@@ -481,7 +540,10 @@ class _CalendarScreenState extends State<CalendarScreen> {
   }
 
   void _reopen() {
-    setState(_take);
+    setState(() {
+      _take();
+      _todoOpen = false;
+    });
     _armIdle();
     _watch();
     // Opened again: the people in front of it show at once, with the card.
@@ -496,6 +558,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
     super.didChangeDependencies();
     _navigator = Navigator.of(context);
     _watch();
+    _syncTodo();
   }
 
   @override
@@ -523,6 +586,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
       cal.reopened.removeListener(_reopen);
     }
     cal.unwatch(this);
+    if (_todoWatched) c.todo.unwatch(_todoHolder);
     cal.shownView.value = null;
     super.dispose();
   }
@@ -765,9 +829,35 @@ class _CalendarScreenState extends State<CalendarScreen> {
                 final narrow = layout == CalendarLayout.narrow;
                 final short = layout == CalendarLayout.short;
                 final compactTop = narrow || short;
+                final size = MediaQuery.sizeOf(context);
+                // The to-do lists stand beside a wide calendar, where the
+                // To-do button puts them away and brings them back. A
+                // smaller one keeps its room and opens them over itself.
+                final todoWide =
+                    _showTodo &&
+                    layout == CalendarLayout.roomy &&
+                    size.width >= _todoBeside;
+                final todoBeside = todoWide && _todoBesideOpen;
+                final todoSheet = _showTodo && !todoWide;
                 return Stack(
                   children: [
-                    Positioned.fill(child: _body(context, layout)),
+                    Positioned.fill(
+                      child: _body(
+                        context,
+                        layout,
+                        todoBeside: todoBeside,
+                        todoButton: _showTodo && !narrow,
+                        todoOpen: todoWide ? todoBeside : _todoOpen,
+                        onTodo: todoWide
+                            ? () => unawaited(
+                                c.settings.set(
+                                  defs.calendarTodoOpen,
+                                  !_todoBesideOpen,
+                                ),
+                              )
+                            : () => setState(() => _todoOpen = !_todoOpen),
+                      ),
+                    ),
                     Positioned(
                       top: compactTop ? 12 : 20,
                       left: compactTop ? 16 : 28,
@@ -805,6 +895,39 @@ class _CalendarScreenState extends State<CalendarScreen> {
                           label: Text(s.calendarNewEvent),
                         ),
                       ),
+                    // A phone's To-do button waits across from New event.
+                    if (narrow && todoSheet && !_todoOpen)
+                      Positioned(
+                        left: 16,
+                        bottom: 16,
+                        child: ListenableBuilder(
+                          listenable: Listenable.merge([
+                            c.todo.items,
+                            c.todo.lists,
+                          ]),
+                          builder: (context, _) {
+                            final count = _todoCount;
+                            return FloatingActionButton.extended(
+                              heroTag: null,
+                              backgroundColor:
+                                  theme.colorScheme.surfaceContainerHigh,
+                              foregroundColor: theme.colorScheme.onSurface,
+                              onPressed: () => setState(() => _todoOpen = true),
+                              icon: const Icon(Icons.checklist_rounded),
+                              label: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(s.todoTitle),
+                                  if (count > 0) ...[
+                                    const SizedBox(width: 10),
+                                    _TodoBadge(count: count),
+                                  ],
+                                ],
+                              ),
+                            );
+                          },
+                        ),
+                      ),
                     // The screensaver's calendar is not the layout's:
                     // its button ends the screensaver. Beside Now Playing
                     // as the Compass center that would only open both
@@ -833,6 +956,40 @@ class _CalendarScreenState extends State<CalendarScreen> {
                           ),
                         ),
                       ),
+                    // The lists over a small calendar: a sheet from the
+                    // right, from the bottom on a phone. A tap outside
+                    // closes it.
+                    if (todoSheet && _todoOpen) ...[
+                      Positioned.fill(
+                        child: GestureDetector(
+                          behavior: HitTestBehavior.opaque,
+                          onTap: _closeTodo,
+                          child: ColoredBox(
+                            color: Colors.black.withValues(
+                              alpha: theme.brightness == Brightness.dark
+                                  ? .55
+                                  : .42,
+                            ),
+                          ),
+                        ),
+                      ),
+                      if (narrow)
+                        Positioned(
+                          left: 0,
+                          right: 0,
+                          bottom: 0,
+                          height: math.min(580, size.height * .72),
+                          child: _todoSheet(context, bottom: true),
+                        )
+                      else
+                        Positioned(
+                          top: 0,
+                          right: 0,
+                          bottom: 0,
+                          width: math.min(344, size.width - 56),
+                          child: _todoSheet(context, bottom: false),
+                        ),
+                    ],
                   ],
                 );
               },
@@ -843,7 +1000,82 @@ class _CalendarScreenState extends State<CalendarScreen> {
     );
   }
 
-  Widget _body(BuildContext context, CalendarLayout layout) {
+  /// The lists beside a wide calendar, on the surface Schedule's Today
+  /// card stands on.
+  Widget _todoPanel(BuildContext context, CalendarPaint paint) => Material(
+    color: paint.raised,
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(24),
+      side: paint.raisedBorder?.top ?? BorderSide.none,
+    ),
+    clipBehavior: Clip.antiAlias,
+    child: TodoScreen(
+      key: _todoKey,
+      container: c,
+      panel: TodoPanelSpec(lists: _todoPick, hold: _hold),
+    ),
+  );
+
+  /// The lists over a small calendar, sliding in from the edge they stand
+  /// on.
+  Widget _todoSheet(BuildContext context, {required bool bottom}) {
+    final scheme = Theme.of(context).colorScheme;
+    final sheet = Material(
+      color: scheme.surfaceContainerHigh,
+      elevation: 8,
+      borderRadius: bottom
+          ? const BorderRadius.vertical(top: Radius.circular(28))
+          : const BorderRadius.horizontal(left: Radius.circular(24)),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (bottom)
+            Center(
+              child: Container(
+                width: 32,
+                height: 4,
+                margin: const EdgeInsets.only(top: 10),
+                decoration: BoxDecoration(
+                  color: scheme.outline.withValues(alpha: .6),
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+            ),
+          Expanded(
+            child: TodoScreen(
+              key: _todoKey,
+              container: c,
+              panel: TodoPanelSpec(
+                lists: _todoPick,
+                onClose: _closeTodo,
+                hold: _hold,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 1, end: 0),
+      duration: const Duration(milliseconds: 200),
+      curve: Curves.easeOutCubic,
+      builder: (context, t, child) => FractionalTranslation(
+        translation: bottom ? Offset(0, t) : Offset(t, 0),
+        child: child,
+      ),
+      child: sheet,
+    );
+  }
+
+  Widget _body(
+    BuildContext context,
+    CalendarLayout layout, {
+    bool todoBeside = false,
+    bool todoButton = false,
+    bool todoOpen = false,
+    VoidCallback? onTodo,
+  }) {
     final narrow = layout == CalendarLayout.narrow;
     final short = layout == CalendarLayout.short;
     final padding = switch (layout) {
@@ -881,6 +1113,10 @@ class _CalendarScreenState extends State<CalendarScreen> {
             onNext: () => _go(1),
             onToday: _today,
             onNew: _canAdd && !narrow ? _newEvent : null,
+            onTodo: todoButton ? onTodo : null,
+            todoOpen: todoOpen,
+            todoChanges: Listenable.merge([c.todo.items, c.todo.lists]),
+            todoCount: () => _todoCount,
           ),
           if (narrow) ...[
             SizedBox(height: gap),
@@ -889,7 +1125,21 @@ class _CalendarScreenState extends State<CalendarScreen> {
           if (cal.snapshot.value.link == CalendarLink.offline)
             _OfflineLine(at: cal.snapshot.value.updatedAt),
           SizedBox(height: gap),
-          Expanded(child: swipeable),
+          Expanded(
+            child: todoBeside
+                ? Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Expanded(child: swipeable),
+                      const SizedBox(width: 20),
+                      SizedBox(
+                        width: _todoWidth,
+                        child: _todoPanel(context, paint),
+                      ),
+                    ],
+                  )
+                : swipeable,
+          ),
         ],
       ),
     );
@@ -1008,6 +1258,10 @@ class _Header extends StatelessWidget {
     required this.onNext,
     required this.onToday,
     this.onNew,
+    this.onTodo,
+    this.todoOpen = false,
+    this.todoChanges,
+    this.todoCount,
   });
 
   final ({String long, String short}) title;
@@ -1021,6 +1275,15 @@ class _Header extends StatelessWidget {
   /// New event after the switcher: a filled pill on a tablet, a filled
   /// disc on a short panel. Null when this kiosk takes no new events.
   final VoidCallback? onNew;
+
+  /// The To-do button, with Show to-do lists on: it opens the lists over
+  /// a small calendar and puts them away or back beside a wide one. It
+  /// reads as picked while they are [todoOpen] and has [todoCount] of what
+  /// is due on it while they are not. Null without one.
+  final VoidCallback? onTodo;
+  final bool todoOpen;
+  final Listenable? todoChanges;
+  final int Function()? todoCount;
 
   @override
   Widget build(BuildContext context) {
@@ -1117,7 +1380,7 @@ class _Header extends StatelessWidget {
                                     theme.textTheme.labelLarge,
                               )
                         : 48);
-          final width = box.maxWidth - add;
+          final width = box.maxWidth - add - (onTodo == null ? 0 : 60);
           final leftMin =
               measure(title.short, titleStyle) + gap + arrows + 48 + 12;
           final switcherMax = math.max(
@@ -1168,6 +1431,29 @@ class _Header extends StatelessWidget {
                   ),
                 ),
               ],
+              if (onTodo != null) ...[
+                const SizedBox(width: 12),
+                ListenableBuilder(
+                  listenable: todoChanges!,
+                  builder: (context, _) {
+                    final count = todoCount!();
+                    return Badge(
+                      // Open, the lists say it themselves.
+                      isLabelVisible: count > 0 && !todoOpen,
+                      label: Text('$count'),
+                      backgroundColor: theme.colorScheme.primary,
+                      textColor: theme.colorScheme.onPrimary,
+                      offset: const Offset(-2, 2),
+                      child: IconButton.filledTonal(
+                        onPressed: onTodo,
+                        isSelected: todoOpen,
+                        tooltip: s.todoTitle,
+                        icon: const Icon(Icons.checklist_rounded),
+                      ),
+                    );
+                  },
+                ),
+              ],
               if (onNew != null) ...[
                 const SizedBox(width: 12),
                 if (roomy)
@@ -1186,6 +1472,37 @@ class _Header extends StatelessWidget {
             ],
           );
         },
+      ),
+    );
+  }
+}
+
+/// How much is due on the lists, on the phone's To-do button.
+class _TodoBadge extends StatelessWidget {
+  const _TodoBadge({required this.count});
+
+  final int count;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      constraints: const BoxConstraints(minWidth: 20),
+      height: 20,
+      padding: const EdgeInsets.symmetric(horizontal: 6),
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: scheme.primary,
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Text(
+        '$count',
+        style: TextStyle(
+          fontSize: 12,
+          fontWeight: FontWeight.w600,
+          height: 1,
+          color: scheme.onPrimary,
+        ),
       ),
     );
   }

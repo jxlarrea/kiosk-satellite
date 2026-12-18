@@ -325,10 +325,11 @@ class TodoManager extends Manager {
   }
 
   /// The list the view starts on: the one asked for, the person at the
-  /// kiosk's, or Settings' Open on.
-  String startList() {
-    final asked = opening;
-    final here = shown;
+  /// kiosk's, or Settings' Open on. The lists in the Calendar view start
+  /// [fresh], with no list asked for, and keep to [among], their own pick.
+  String startList({bool fresh = false, List<TodoList>? among}) {
+    final asked = fresh ? null : opening;
+    final here = among ?? shown;
     bool has(String? entity) =>
         entity != null && here.any((l) => l.entity == entity);
     if (asked == todoSmartToday || asked == todoSmartUpcoming) return asked!;

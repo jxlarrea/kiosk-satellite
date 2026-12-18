@@ -565,6 +565,33 @@ List<TodoEntry> _sortEntriesByDue(List<TodoEntry> entries) {
   return (overdue: _sortEntriesByDue(overdue), today: _sortEntriesByDue(today));
 }
 
+/// The lists the Calendar view has of the ones this kiosk shows: its
+/// [pick] of them, or all of them with none picked or none of the pick
+/// left.
+List<TodoList> todoPanelLists(List<TodoList> shown, Set<String> pick) {
+  if (pick.isEmpty) return shown;
+  final kept = [
+    for (final l in shown)
+      if (pick.contains(l.entity)) l,
+  ];
+  return kept.isEmpty ? shown : kept;
+}
+
+/// A Calendar view's pick of lists as Settings stores it: a JSON array of
+/// entity ids.
+Set<String> decodeTodoPick(String json) {
+  try {
+    final raw = jsonDecode(json);
+    if (raw is! List) return const {};
+    return {
+      for (final id in raw)
+        if (id is String && isTodoEntity(id)) id,
+    };
+  } catch (_) {
+    return const {};
+  }
+}
+
 /// Counts for the Today and Upcoming smart lists without sorting or
 /// grouping entries.
 ({int today, bool late, int upcoming}) smartTodoCounts(

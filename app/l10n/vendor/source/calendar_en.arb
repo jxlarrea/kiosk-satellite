@@ -1232,6 +1232,19 @@
       ]
     }
   },
+  "calendarTodoAllLists": "All lists",
+  "@calendarTodoAllLists": {
+    "context": "Settings > Calendar > To-do",
+    "description": "Value of the Lists row while no to-do list is left out: the calendar shows every list.",
+    "x-locations": {
+      "device": [
+        "Settings > Calendar > Lists"
+      ],
+      "remoteAdmin": [
+        "Calendar > Lists"
+      ]
+    }
+  },
   "calendarUpNextFor": "Up next for {name}",
   "@calendarUpNextFor": {
     "context": "Calendar",

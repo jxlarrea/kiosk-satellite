@@ -101,5 +101,6 @@
   "calendarScopeFollowing": "Ця й наступні події",
   "calendarScopeAll": "Усі події",
   "calendarEditingSection": "Редагування",
+  "calendarTodoAllLists": "Усі списки",
   "calendarUpNextFor": "Далі за планом: {name}"
 }

@@ -14979,6 +14979,48 @@ const calendarWeatherEntity = SettingDef<String>(
   section: 'Display',
 );
 
+/// Home Assistant's to-do lists in the Calendar view: a panel beside the
+/// calendar on a wide screen, behind a To-do button on a short or a narrow
+/// one. Off leaves the calendar as it was.
+const calendarShowTodo = SettingDef<bool>(
+  key: 'calendar.show_todo',
+  type: SettingType.boolean,
+  defaultValue: false,
+  title: 'Show to-do lists',
+  description: 'Adds the to-do lists to the calendar.',
+  category: 'Calendar',
+  section: 'To-do',
+);
+
+/// The to-do lists the Calendar view keeps to, a JSON array of entity ids.
+/// Empty is every list this kiosk shows. Picked from the lists on both
+/// surfaces, never typed.
+const calendarTodoLists = SettingDef<String>(
+  key: 'calendar.todo_lists',
+  type: SettingType.string,
+  defaultValue: '[]',
+  title: 'Lists',
+  description: 'The to-do lists the calendar shows.',
+  category: 'Calendar',
+  section: 'To-do',
+  dependsOn: 'calendar.show_todo',
+  validator: validateCalendarTodoLists,
+);
+
+/// The lists beside a wide calendar are open, as the To-do button in its
+/// header left them on this kiosk. A small calendar opens them over itself
+/// and never keeps them open.
+const calendarTodoOpen = SettingDef<bool>(
+  key: 'calendar.todo_open',
+  type: SettingType.boolean,
+  defaultValue: true,
+  title: 'To-do lists open',
+  description: 'The to-do lists are open beside the calendar on this kiosk.',
+  category: 'Calendar',
+  hidden: true,
+  perDevice: true,
+);
+
 /// New event, the empty-hour slot in Day and Edit on an event. Off keeps
 /// the calendar read only on the touch screen.
 const calendarAllowEdit = SettingDef<bool>(
@@ -15226,6 +15268,23 @@ const todoIdleCloseMinutes = SettingDef<String>(
     '10': '10 minutes',
   },
 );
+
+/// The to-do lists of the Calendar view must be a JSON array of to-do
+/// entity ids.
+String? validateCalendarTodoLists(Object? value) {
+  const message = 'Lists must be a JSON array of to-do entities.';
+  if (value is! String) return message;
+  try {
+    final raw = jsonDecode(value);
+    if (raw is! List) return message;
+    for (final item in raw) {
+      if (item is! String || !item.startsWith('todo.')) return message;
+    }
+    return null;
+  } catch (_) {
+    return message;
+  }
+}
 
 /// The calendars must decode, or the list is refused rather than stored:
 /// a bad write over the API would otherwise drop every calendar.
@@ -18351,6 +18410,9 @@ const List<SettingDef<Object>> allSettings = [
   calendarWeekStart,
   calendarClock24h,
   calendarWeatherEntity,
+  calendarShowTodo,
+  calendarTodoLists,
+  calendarTodoOpen,
   calendarAllowEdit,
   calendarAllowDelete,
   calendarFaceFocus,

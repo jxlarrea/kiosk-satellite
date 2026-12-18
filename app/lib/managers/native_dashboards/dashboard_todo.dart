@@ -53,6 +53,11 @@ const todoCardLayouts = ['list', 'chips', 'today', 'lists', 'compact', 'count'];
 /// others draw several, picked as its `lists`.
 const todoCardOneList = {'list', 'chips', 'compact', 'count'};
 
+/// The layouts that can hold more lists than their own: the card's
+/// `more_lists` join its `entity` as chips over the items, and a tap on
+/// one draws that list.
+const todoCardSwitching = {'list', 'chips'};
+
 /// A To-do card's `layout`, list until set.
 String todoLayoutOf(Map<String, dynamic> card) {
   final layout = card['layout'];
@@ -75,6 +80,49 @@ List<String>? todoPickOf(Map<String, dynamic> card) {
       if (id is String && isTodoEntity(id)) id,
   ];
   return ids.isEmpty ? null : ids;
+}
+
+/// The lists a List or Chips card adds to its own: its `more_lists`.
+List<String> todoMoreOf(Map<String, dynamic> card) {
+  final more = card['more_lists'];
+  if (more is! List) return const [];
+  return [
+    for (final id in more)
+      if (id is String && isTodoEntity(id)) id,
+  ];
+}
+
+/// The lists a List or Chips card switches between: its `entity` and its
+/// `more_lists`. Empty for a card of one list, which has no chips.
+Set<String> todoSwitchOf(Map<String, dynamic> card) {
+  if (!todoCardSwitching.contains(todoLayoutOf(card))) return const {};
+  final ids = {?todoEntityOf(card), ...todoMoreOf(card)};
+  return ids.length > 1 ? ids : const {};
+}
+
+/// The lists of [ids] Home Assistant has, in the order of Settings. A
+/// list turned off or hidden on this kiosk still shows on a card that
+/// names it, as the one list of a card does.
+List<TodoList> todoSwitchLists(List<TodoList> all, Set<String> ids) => [
+  for (final l in all)
+    if (l.known && ids.contains(l.entity)) l,
+];
+
+/// The list a switching card draws: the one its chips picked, else its
+/// `entity`, else the first.
+TodoList? todoSwitchShown(
+  List<TodoList> lists,
+  String? picked,
+  String? entity,
+) {
+  if (lists.isEmpty) return null;
+  for (final id in [picked, entity]) {
+    if (id == null) continue;
+    for (final l in lists) {
+      if (l.entity == id) return l;
+    }
+  }
+  return lists.first;
 }
 
 /// How many items a layout lists until the card sets its own.
