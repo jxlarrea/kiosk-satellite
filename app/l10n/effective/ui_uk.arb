@@ -41063,6 +41063,19 @@
       ]
     }
   },
+  "settingSendspinMaGroupVolumeDescription": "Поки плеєр, за яким слідують, грає у групі, повзунок гучності встановлює гучність усієї групи. Якщо вимкнено - лише цього плеєра.",
+  "@settingSendspinMaGroupVolumeDescription": {
+    "context": "Settings > Media Player",
+    "description": "Help below this setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player"
+      ],
+      "remoteAdmin": [
+        "Media Player"
+      ]
+    }
+  },
   "settingSendspinDuckPercentTitle": "Зменшувати гучність під час голосових взаємодій",
   "@settingSendspinDuckPercentTitle": {
     "context": "Settings > Media Player",

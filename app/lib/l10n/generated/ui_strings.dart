@@ -3289,6 +3289,7 @@ class UiStrings {
   String get settingSendspinPlayerDescription => _msg('settingSendspinPlayerDescription');
   String get settingSendspinShowBluetoothTitle => _msg('settingSendspinShowBluetoothTitle');
   String get settingSendspinShowBluetoothDescription => _msg('settingSendspinShowBluetoothDescription');
+  String get settingSendspinMaGroupVolumeDescription => _msg('settingSendspinMaGroupVolumeDescription');
   String get settingSendspinDuckPercentTitle => _msg('settingSendspinDuckPercentTitle');
   String get settingSendspinDuckPercentDescription => _msg('settingSendspinDuckPercentDescription');
   String get settingSendspinEsphomeEntitiesTitle => _msg('settingSendspinEsphomeEntitiesTitle');

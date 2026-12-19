@@ -41063,6 +41063,19 @@
       ]
     }
   },
+  "settingSendspinMaGroupVolumeDescription": "Пока отслеживаемый плеер играет в группе, ползунок громкости задаёт громкость всей группы. Выключено: только этого плеера.",
+  "@settingSendspinMaGroupVolumeDescription": {
+    "context": "Settings > Media Player",
+    "description": "Help below this setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player"
+      ],
+      "remoteAdmin": [
+        "Media Player"
+      ]
+    }
+  },
   "settingSendspinDuckPercentTitle": "Приглушать при голосовом взаимодействии",
   "@settingSendspinDuckPercentTitle": {
     "context": "Settings > Media Player",

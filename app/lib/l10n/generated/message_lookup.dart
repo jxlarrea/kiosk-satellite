@@ -3269,6 +3269,8 @@ late final _testMessages = <String, String Function(UiStrings)>{
       s.settingSendspinShowBluetoothTitle,
   'settingSendspinShowBluetoothDescription': (s) =>
       s.settingSendspinShowBluetoothDescription,
+  'settingSendspinMaGroupVolumeDescription': (s) =>
+      s.settingSendspinMaGroupVolumeDescription,
   'settingSendspinDuckPercentTitle': (s) => s.settingSendspinDuckPercentTitle,
   'settingSendspinDuckPercentDescription': (s) =>
       s.settingSendspinDuckPercentDescription,

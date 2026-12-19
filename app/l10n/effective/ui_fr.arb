@@ -41063,6 +41063,19 @@
       ]
     }
   },
+  "settingSendspinMaGroupVolumeDescription": "Tant que le lecteur suivi joue au sein d'un groupe, le curseur de volume règle le volume de tout le groupe. Si l'option est désactivée, seul le volume de ce lecteur est modifié.",
+  "@settingSendspinMaGroupVolumeDescription": {
+    "context": "Settings > Media Player",
+    "description": "Help below this setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player"
+      ],
+      "remoteAdmin": [
+        "Media Player"
+      ]
+    }
+  },
   "settingSendspinDuckPercentTitle": "Baisser le volume pendant les interactions vocales",
   "@settingSendspinDuckPercentTitle": {
     "context": "Settings > Media Player",

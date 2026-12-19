@@ -41063,6 +41063,19 @@
       ]
     }
   },
+  "settingSendspinMaGroupVolumeDescription": "Khi trình phát đang theo dõi phát trong một nhóm, thanh trượt âm lượng sẽ điều chỉnh âm lượng của cả nhóm. Khi tắt, chỉ điều chỉnh âm lượng của trình phát đó.",
+  "@settingSendspinMaGroupVolumeDescription": {
+    "context": "Settings > Media Player",
+    "description": "Help below this setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player"
+      ],
+      "remoteAdmin": [
+        "Media Player"
+      ]
+    }
+  },
   "settingSendspinDuckPercentTitle": "Giảm âm lượng khi tương tác bằng giọng nói",
   "@settingSendspinDuckPercentTitle": {
     "context": "Settings > Media Player",

@@ -41063,6 +41063,19 @@
       ]
     }
   },
+  "settingSendspinMaGroupVolumeDescription": "Quando il lettore seguito riproduce in un gruppo, il cursore del volume regola il volume dell'intero gruppo. Se disattivata, regola solo quello del lettore.",
+  "@settingSendspinMaGroupVolumeDescription": {
+    "context": "Settings > Media Player",
+    "description": "Help below this setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player"
+      ],
+      "remoteAdmin": [
+        "Media Player"
+      ]
+    }
+  },
   "settingSendspinDuckPercentTitle": "Abbassa il volume durante le interazioni vocali",
   "@settingSendspinDuckPercentTitle": {
     "context": "Settings > Media Player",

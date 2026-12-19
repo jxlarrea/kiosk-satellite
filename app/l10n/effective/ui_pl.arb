@@ -41063,6 +41063,19 @@
       ]
     }
   },
+  "settingSendspinMaGroupVolumeDescription": "Gdy śledzony odtwarzacz odtwarza dźwięk w ramach grupy, suwak głośności ustawia głośność całej grupy. Gdy opcja jest wyłączona, suwak reguluje tylko głośność tego odtwarzacza.",
+  "@settingSendspinMaGroupVolumeDescription": {
+    "context": "Settings > Media Player",
+    "description": "Help below this setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player"
+      ],
+      "remoteAdmin": [
+        "Media Player"
+      ]
+    }
+  },
   "settingSendspinDuckPercentTitle": "Ściszanie muzyki podczas interakcji głosowych",
   "@settingSendspinDuckPercentTitle": {
     "context": "Settings > Media Player",

@@ -11510,6 +11510,24 @@ bool? sendspinInputsFromRetired(String source, Map<String, Object?> retired) {
   return retired.values.contains(true) ? true : null;
 }
 
+/// Whether the Now Playing volume slider, the mute button and the volume
+/// buttons act on the whole group a followed Music Assistant player plays
+/// in, the way this device's own player and a followed Sonos room do. A
+/// speaker other speakers were joined to stays a plain player in Music
+/// Assistant, so its own volume and mute reach that speaker alone.
+const sendspinMaGroupVolume = SettingDef<bool>(
+  key: 'sendspin.ma_group_volume',
+  type: SettingType.boolean,
+  defaultValue: true,
+  title: 'Adjust the group volume',
+  description:
+      'While the followed player plays in a group, the volume slider sets '
+      "the whole group's volume. Off, only that player's.",
+  category: 'Sendspin',
+  dependsOn: 'sendspin.player_source',
+  dependsOnValue: ['ma'],
+);
+
 /// The Bluetooth input of a followed speaker (issue #1807). A phone
 /// playing music over it is worth a card, so it shows by default. A
 /// kiosk paired with the speaker it follows turns it off: every sound
@@ -18207,6 +18225,7 @@ const List<SettingDef<Object>> allSettings = [
   sendspinPlayer,
   sendspinDuckPercent,
   sendspinEsphomeEntities,
+  sendspinMaGroupVolume,
   sendspinVolumeKeys,
   sendspinVolumeKeyStep,
   sendspinShowInputs,

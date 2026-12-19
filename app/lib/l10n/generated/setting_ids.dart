@@ -1268,6 +1268,10 @@ const settingMessageIds = <String, Map<String, String>>{
     "title": "settingSendspinShowBluetoothTitle",
     "description": "settingSendspinShowBluetoothDescription",
   },
+  "sendspin.ma_group_volume": {
+    "title": "settingSendspinSonosGroupVolumeTitle",
+    "description": "settingSendspinMaGroupVolumeDescription",
+  },
   "sendspin.duck_percent": {
     "title": "settingSendspinDuckPercentTitle",
     "description": "settingSendspinDuckPercentDescription",

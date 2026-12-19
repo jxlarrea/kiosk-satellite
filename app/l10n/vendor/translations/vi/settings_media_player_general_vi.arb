@@ -6,6 +6,7 @@
   "settingSendspinPlayerDescription": "Trình phát của nguồn đó để hiển thị và điều khiển.",
   "settingSendspinShowBluetoothTitle": "Hiển thị Bluetooth",
   "settingSendspinShowBluetoothDescription": "Hiển thị hoạt động trong trình phát đa phương tiện khi ngõ vào Bluetooth đang hoạt động.",
+  "settingSendspinMaGroupVolumeDescription": "Khi trình phát đang theo dõi phát trong một nhóm, thanh trượt âm lượng sẽ điều chỉnh âm lượng của cả nhóm. Khi tắt, chỉ điều chỉnh âm lượng của trình phát đó.",
   "settingSendspinDuckPercentTitle": "Giảm âm lượng khi tương tác bằng giọng nói",
   "settingSendspinDuckPercentDescription": "Nhạc sẽ giảm xuống mức tỷ lệ âm lượng này trong khi tương tác bằng giọng nói và gọi liên lạc nội bộ, sau đó khôi phục lại.",
   "settingSendspinEsphomeEntitiesTitle": "Hiển thị thực thể ESPHome",

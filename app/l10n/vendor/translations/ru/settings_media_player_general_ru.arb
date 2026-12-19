@@ -6,6 +6,7 @@
   "settingSendspinPlayerDescription": "Плеер этого источника для показа и управления.",
   "settingSendspinShowBluetoothTitle": "Показывать Bluetooth",
   "settingSendspinShowBluetoothDescription": "Показывать активность в медиаплеере, когда активен вход Bluetooth.",
+  "settingSendspinMaGroupVolumeDescription": "Пока отслеживаемый плеер играет в группе, ползунок громкости задаёт громкость всей группы. Выключено: только этого плеера.",
   "settingSendspinDuckPercentTitle": "Приглушать при голосовом взаимодействии",
   "settingSendspinDuckPercentDescription": "Музыка опускается до этой доли громкости при голосовом взаимодействии и звонках интеркома, затем возвращается.",
   "settingSendspinEsphomeEntitiesTitle": "Предоставить сущности ESPHome",

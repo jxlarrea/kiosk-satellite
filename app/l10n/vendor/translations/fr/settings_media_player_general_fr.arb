@@ -6,6 +6,7 @@
   "settingSendspinPlayerDescription": "Le lecteur de cette source à afficher et contrôler.",
   "settingSendspinShowBluetoothTitle": "Afficher le Bluetooth",
   "settingSendspinShowBluetoothDescription": "Afficher l'activité dans le lecteur multimédia quand l'entrée Bluetooth est active.",
+  "settingSendspinMaGroupVolumeDescription": "Tant que le lecteur suivi joue au sein d'un groupe, le curseur de volume règle le volume de tout le groupe. Si l'option est désactivée, seul le volume de ce lecteur est modifié.",
   "settingSendspinDuckPercentTitle": "Baisser le volume pendant les interactions vocales",
   "settingSendspinDuckPercentDescription": "La musique descend à cette proportion de son volume pendant les interactions vocales et les appels d'interphone, puis remonte.",
   "settingSendspinEsphomeEntitiesTitle": "Exposer les entités ESPHome",

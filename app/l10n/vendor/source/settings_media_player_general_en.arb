@@ -78,6 +78,19 @@
       ]
     }
   },
+  "settingSendspinMaGroupVolumeDescription": "While the followed player plays in a group, the volume slider sets the whole group's volume. Off, only that player's.",
+  "@settingSendspinMaGroupVolumeDescription": {
+    "context": "Settings > Media Player",
+    "description": "Help below this setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player"
+      ],
+      "remoteAdmin": [
+        "Media Player"
+      ]
+    }
+  },
   "settingSendspinDuckPercentTitle": "Duck volume during voice interactions",
   "@settingSendspinDuckPercentTitle": {
     "context": "Settings > Media Player",

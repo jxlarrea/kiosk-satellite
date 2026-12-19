@@ -6,6 +6,7 @@
   "settingSendspinPlayerDescription": "Odtwarzacz z wybranego źródła, który ma być pokazywany i sterowany.",
   "settingSendspinShowBluetoothTitle": "Pokaż Bluetooth",
   "settingSendspinShowBluetoothDescription": "Pokazuj aktywność w odtwarzaczu multimediów, gdy aktywne jest wejście Bluetooth.",
+  "settingSendspinMaGroupVolumeDescription": "Gdy śledzony odtwarzacz odtwarza dźwięk w ramach grupy, suwak głośności ustawia głośność całej grupy. Gdy opcja jest wyłączona, suwak reguluje tylko głośność tego odtwarzacza.",
   "settingSendspinDuckPercentTitle": "Ściszanie muzyki podczas interakcji głosowych",
   "settingSendspinDuckPercentDescription": "Podczas interakcji głosowych i połączeń interkomu głośność muzyki zmniejsza się do tego poziomu, a następnie wraca do poprzedniego.",
   "settingSendspinEsphomeEntitiesTitle": "Udostępniaj encje ESPHome",

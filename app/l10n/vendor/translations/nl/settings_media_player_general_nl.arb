@@ -6,6 +6,7 @@
   "settingSendspinPlayerDescription": "De speler van die bron die moet worden getoond en bediend.",
   "settingSendspinShowBluetoothTitle": "Bluetooth tonen",
   "settingSendspinShowBluetoothDescription": "Toon activiteit in de mediaspeler wanneer de Bluetooth-ingang actief is.",
+  "settingSendspinMaGroupVolumeDescription": "Wanneer de gevolgde speler in een groep afspeelt, regelt de volumeschuif het volume van de hele groep. Als dit uitstaat, wordt alleen het volume van die speler aangepast.",
   "settingSendspinDuckPercentTitle": "Volume verlagen tijdens spraakinteracties",
   "settingSendspinDuckPercentDescription": "Verlaagt muziek tijdens spraakinteracties en intercomgesprekken tot dit percentage en herstelt het volume daarna.",
   "settingSendspinEsphomeEntitiesTitle": "ESPHome-entiteiten beschikbaar maken",

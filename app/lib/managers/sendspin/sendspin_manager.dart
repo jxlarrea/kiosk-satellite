@@ -936,15 +936,28 @@ class SendspinManager extends Manager {
       _remote is AirPlayPlayer ||
       _remote is PluginRemotePlayer;
 
+  /// The Music Assistant connection the group volume goes through, with
+  /// the player's own switch on: the queue watcher, which follows this
+  /// device's player there, or the follower of a Music Assistant player.
+  MaRemotePlayer? get _groupPlayer => switch (_remote) {
+    null => _settings.get(defs.sendspinGroupVolume) ? _watcher : null,
+    final MaRemotePlayer remote =>
+      _settings.get(defs.sendspinMaGroupVolume) ? remote : null,
+    _ => null,
+  };
+
+  /// The track that carries the group volume: the one on show, or for a
+  /// followed player the one it only holds.
+  Map<String, Object?>? get _groupTrack =>
+      _remote == null ? nowPlaying.value : _followedTrack;
+
   /// Whether the view's volume slider and mute act on the whole group
-  /// this device plays in (issue #867): the local player, grouped in
-  /// Music Assistant, with the switch on. The group volume comes from
-  /// the queue watcher, which follows this device's player there.
+  /// the shown player plays in: the local player (issue #867) or a
+  /// followed Music Assistant player, grouped in Music Assistant, with
+  /// its switch on. A speaker other speakers were joined to stays a plain
+  /// player there, so its own volume and mute would reach it alone.
   bool get groupVolumeActive =>
-      _remote == null &&
-      _watcher != null &&
-      _settings.get(defs.sendspinGroupVolume) &&
-      nowPlaying.value?['groupVolume'] is num;
+      _groupPlayer != null && _groupTrack?['groupVolume'] is num;
 
   /// The volume the view's slider shows, 0 to 100: the media volume
   /// setting locally, the followed player's last report otherwise, or
@@ -953,7 +966,7 @@ class SendspinManager extends Manager {
   int? get volumeLevel =>
       _volumeTarget ??
       (groupVolumeActive
-          ? (nowPlaying.value!['groupVolume'] as num).toInt()
+          ? (_groupTrack!['groupVolume'] as num).toInt()
           : _localMaster
           ? (_status['volume'] as num?)?.toInt()
           : _deviceVolume
@@ -1762,6 +1775,7 @@ class SendspinManager extends Manager {
         'sendspin.sonos_hosts',
         'sendspin.sonos_group_volume',
         'sendspin.group_volume',
+        'sendspin.ma_group_volume',
         'sendspin.show_inputs',
         'sendspin.show_bluetooth',
         'sendspin.speaker_pill',
@@ -4208,9 +4222,7 @@ class SendspinManager extends Manager {
   /// device's media volume for the local player. A level set by hand
   /// ends a local mute.
   Future<bool> setVolume(int percent) async {
-    if (_watcher case final watcher? when groupVolumeActive) {
-      return watcher.setGroupVolume(percent);
-    }
+    if (groupVolumeActive) return _groupPlayer!.setGroupVolume(percent);
     if (_remote case final remote? when !_deviceVolume) {
       return _remoteDucker?.setVolume(
             percent.clamp(0, 100),
@@ -4238,13 +4250,19 @@ class SendspinManager extends Manager {
   /// zero volume stands in for it.
   int? _localMuteLevel;
 
-  /// Whether the shown player is muted: the followed player's own word or
-  /// the local stand-in.
-  bool get muted => groupVolumeActive
-      ? (nowPlaying.value?['groupMuted'] == true)
-      : _deviceVolume
-      ? _localMuteLevel != null
-      : (_followedTrack?['muted'] == true);
+  /// Whether the shown player is muted: its group's word while the mute
+  /// acts on the group, the followed player's own or the local stand-in.
+  bool get muted {
+    if (groupVolumeActive) {
+      final track = _groupTrack;
+      // Music Assistant reports no group mute while only some speakers
+      // are muted: a followed speaker's own stands in.
+      final own = _remote == null ? null : track?['muted'];
+      return (track?['groupMuted'] ?? own) == true;
+    }
+    if (_deviceVolume) return _localMuteLevel != null;
+    return _followedTrack?['muted'] == true;
+  }
 
   /// Mute or unmute the shown player: the view's speaker button beside
   /// the volume slider.
@@ -4253,9 +4271,7 @@ class SendspinManager extends Manager {
   /// Mute or unmute the shown player, whatever it last reported: a
   /// second call before the player reports the first still lands.
   Future<bool> setMuted(bool on) async {
-    if (_watcher case final watcher? when groupVolumeActive) {
-      return watcher.setGroupMute(on);
-    }
+    if (groupVolumeActive) return _groupPlayer!.setGroupMute(on);
     if (_remote case final remote? when !_deviceVolume) {
       return remote.setMute(on);
     }

@@ -41063,6 +41063,19 @@
       ]
     }
   },
+  "settingSendspinMaGroupVolumeDescription": "Cuando el reproductor controlado reproduce en un grupo, el control de volumen ajusta todo el grupo. Si está desactivado, solo ajusta ese reproductor.",
+  "@settingSendspinMaGroupVolumeDescription": {
+    "context": "Settings > Media Player",
+    "description": "Help below this setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player"
+      ],
+      "remoteAdmin": [
+        "Media Player"
+      ]
+    }
+  },
   "settingSendspinDuckPercentTitle": "Reducir volumen durante interacciones de voz",
   "@settingSendspinDuckPercentTitle": {
     "context": "Settings > Media Player",

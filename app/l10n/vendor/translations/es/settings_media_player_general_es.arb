@@ -6,6 +6,7 @@
   "settingSendspinPlayerDescription": "El reproductor de ese origen que se mostrará y controlará.",
   "settingSendspinShowBluetoothTitle": "Mostrar Bluetooth",
   "settingSendspinShowBluetoothDescription": "Muestra actividad en el reproductor multimedia cuando la entrada Bluetooth está activa.",
+  "settingSendspinMaGroupVolumeDescription": "Cuando el reproductor controlado reproduce en un grupo, el control de volumen ajusta todo el grupo. Si está desactivado, solo ajusta ese reproductor.",
   "settingSendspinDuckPercentTitle": "Reducir volumen durante interacciones de voz",
   "settingSendspinDuckPercentDescription": "La música baja a este porcentaje de su volumen durante las interacciones de voz y las llamadas del intercomunicador. Después vuelve al volumen anterior.",
   "settingSendspinEsphomeEntitiesTitle": "Exponer entidades ESPHome",

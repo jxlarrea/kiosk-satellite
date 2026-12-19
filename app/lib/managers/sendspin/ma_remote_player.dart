@@ -621,7 +621,9 @@ class MaRemotePlayer implements RemotePlayer {
   }
 
   /// Mute the followed player: a player command in Music Assistant,
-  /// echoed back by player_updated.
+  /// echoed back by player_updated. A speaker other speakers were joined
+  /// to stays a plain player there, and this command reaches it alone:
+  /// the rest of its group keeps playing. [setGroupMute] mutes them all.
   @override
   Future<bool> setMute(bool muted) async {
     final session = _session;

@@ -41063,6 +41063,19 @@
       ]
     }
   },
+  "settingSendspinMaGroupVolumeDescription": "所选播放器加入播放组时，音量控制会调整整个组的音量。关闭此项后，只调整该播放器的音量。",
+  "@settingSendspinMaGroupVolumeDescription": {
+    "context": "Settings > Media Player",
+    "description": "Help below this setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player"
+      ],
+      "remoteAdmin": [
+        "Media Player"
+      ]
+    }
+  },
   "settingSendspinDuckPercentTitle": "语音交互时降低音量",
   "@settingSendspinDuckPercentTitle": {
     "context": "Settings > Media Player",

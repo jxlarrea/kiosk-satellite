@@ -1267,6 +1267,10 @@
     "title": "settingSendspinShowBluetoothTitle",
     "description": "settingSendspinShowBluetoothDescription"
   },
+  "sendspin.ma_group_volume": {
+    "title": "settingSendspinSonosGroupVolumeTitle",
+    "description": "settingSendspinMaGroupVolumeDescription"
+  },
   "sendspin.duck_percent": {
     "title": "settingSendspinDuckPercentTitle",
     "description": "settingSendspinDuckPercentDescription"
