@@ -145,5 +145,18 @@
   "usersPermSwitchProfilesTitle": "Przełączanie profili",
   "usersPermSwitchProfilesDesc": "Otwieranie przełącznika profili i przełączanie na innego dozwolonego użytkownika na tym kiosku.",
   "usersPermSwitchProfilesShort": "Przełączanie profili",
-  "usersErrorPinInvalid": "Wprowadź kod PIN składający się z 4 do 8 cyfr."
+  "usersErrorPinInvalid": "Wprowadź kod PIN składający się z 4 do 8 cyfr.",
+  "usersConditionActiveUser": "Aktywny użytkownik",
+  "usersConditionActiveRole": "Aktywna rola",
+  "usersConditionAnyUser": "Dowolny użytkownik",
+  "usersConditionAnyRole": "Dowolna rola",
+  "settingUsersVisionSwitchTitle": "Przełączaj profil przez Vision Match",
+  "settingUsersVisionSwitchDescription": "Przełącza na profil rozpoznanej osoby, gdy rozpoznawanie twarzy wykryje ją przy tym kiosku.",
+  "usersVisionSwitchOff": "Wyłączone",
+  "usersVisionSwitchAuto": "Przełączaj automatycznie",
+  "usersVisionSwitchAsk": "Pytaj na karcie rozpoznania",
+  "settingUsersVisionSwitchPinTitle": "Przełączaj na profile chronione kodem PIN",
+  "settingUsersVisionSwitchPinDescription": "Pozwól rozpoznawaniu twarzy aktywować profile wymagające kodu PIN przy ręcznym przełączaniu.",
+  "usersRecognitionProfileSwitched": "Zmieniono profil",
+  "usersRecognitionTapToSwitch": "Dotknij, aby zmienić profil"
 }

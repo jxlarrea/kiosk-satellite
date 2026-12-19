@@ -103,9 +103,11 @@ class HeadlessSettings {
     defs.gesturesFacePeople.key,
     // DLNA: everything is background audio here.
     defs.dlnaAudioBackground.key,
-    // Users & Roles: no menu switcher or touch idle revert without a screen.
+    // Users & Roles: no menu switcher, touch idle revert or camera profile switch without a screen.
     defs.usersShowInDrawer.key,
     defs.usersIdleRevertMinutes.key,
+    defs.usersVisionSwitch.key,
+    defs.usersVisionSwitchPin.key,
   };
 
   /// The volume buttons only reach the kiosk on a ROM that lets it claim

@@ -120,6 +120,10 @@ class TodoManager extends Manager {
   Map<String, String> Function(String id) personThings = _noThings;
   static Map<String, String> _noThings(String _) => const {};
 
+  /// Personal to-do list of the currently active Kiosk Satellite user when
+  /// set, used when opening To-do while no camera face focus is active.
+  String? Function()? activeUserTodoList;
+
   /// The list of the person Face Recognition names at the kiosk, while
   /// Settings > To-do > Focus on who is at the kiosk is on.
   final focus = ValueNotifier<String?>(null);
@@ -335,6 +339,8 @@ class TodoManager extends Manager {
     if (asked == todoSmartToday || asked == todoSmartUpcoming) return asked!;
     if (has(asked)) return asked!;
     if (asked == null && has(focus.value)) return focus.value!;
+    final activeTodo = activeUserTodoList?.call();
+    if (asked == null && has(activeTodo)) return activeTodo!;
     switch (_settings.get(defs.todoOpenOn)) {
       case 'first':
         if (here.isNotEmpty) return here.first.entity;

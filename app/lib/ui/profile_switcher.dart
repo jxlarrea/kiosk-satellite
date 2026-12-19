@@ -284,7 +284,11 @@ class _ProfileSwitcherScreenState extends State<_ProfileSwitcherScreen> {
   }
 
   void _submitPin(KioskUser target, String pin) {
-    final err = c.users.switchActiveUser(target.id, pin: pin);
+    final err = c.users.switchActiveUser(
+      target.id,
+      pin: pin,
+      fromDeviceTouch: true,
+    );
     if (err != null) {
       setState(() {
         _digits = '';
@@ -301,7 +305,7 @@ class _ProfileSwitcherScreenState extends State<_ProfileSwitcherScreen> {
   }
 
   void _commitSwitch(KioskUser target) {
-    final err = c.users.switchActiveUser(target.id);
+    final err = c.users.switchActiveUser(target.id, fromDeviceTouch: true);
     if (err != null) {
       if (mounted) {
         showToast(
@@ -391,7 +395,7 @@ class _ProfileSwitcherScreenState extends State<_ProfileSwitcherScreen> {
                             child: Padding(
                               padding: EdgeInsets.fromLTRB(
                                 compact ? 20 : 48,
-                                shortHeight ? 42 : (compact ? 56 : 76),
+                                shortHeight ? 38 : (compact ? 52 : 68),
                                 compact ? 20 : 48,
                                 shortHeight ? 14 : (compact ? 24 : 48),
                               ),
@@ -423,21 +427,21 @@ class _ProfileSwitcherScreenState extends State<_ProfileSwitcherScreen> {
                     ),
                   ),
                   Positioned(
-                    top: shortHeight ? 8 : (compact ? 12 : 20),
+                    top: shortHeight ? 10 : (compact ? 14 : 22),
                     left: compact ? 16 : 28,
                     child: KsEyebrow(
                       label: s.usersSwitchUser,
-                      compact: compact || shortHeight,
+                      compact: shortHeight,
                     ),
                   ),
                   if (_stage != _SwitchStage.switching)
                     Positioned(
-                      top: shortHeight ? 4 : 8,
-                      right: 8,
+                      top: shortHeight ? 4 : 10,
+                      right: compact ? 8 : 14,
                       child: IconButton(
                         icon: const Icon(Icons.close),
                         tooltip: s.commonClose,
-                        iconSize: shortHeight ? 24 : 28,
+                        iconSize: shortHeight ? 26 : 32,
                         color: scheme.onSurfaceVariant,
                         onPressed: () => _close(false),
                       ),
@@ -461,8 +465,8 @@ class _ProfileSwitcherScreenState extends State<_ProfileSwitcherScreen> {
     final s = l10n(context);
     final users = c.users.selectableUsers;
     final activeId = c.users.activeUser.value.id;
-    final avatarSize = shortHeight ? 72.0 : (compact ? 84.0 : 112.0);
-    final tileWidth = shortHeight ? 96.0 : (compact ? 104.0 : 132.0);
+    final avatarSize = shortHeight ? 104.0 : (compact ? 114.0 : 148.0);
+    final tileWidth = shortHeight ? 130.0 : (compact ? 136.0 : 180.0);
 
     return Column(
       key: const ValueKey('grid'),
@@ -471,32 +475,32 @@ class _ProfileSwitcherScreenState extends State<_ProfileSwitcherScreen> {
         Text(
           s.usersWhoIsUsing,
           textAlign: TextAlign.center,
-          style: theme.textTheme.headlineSmall?.copyWith(
-            fontSize: shortHeight ? 20 : (compact ? 22 : 27),
+          style: theme.textTheme.headlineMedium?.copyWith(
+            fontFamily: Ks.displayFont,
+            fontSize: shortHeight ? 25 : (compact ? 28 : 36),
             fontWeight: FontWeight.w600,
-            letterSpacing: -0.3,
+            letterSpacing: -0.4,
           ),
         ),
-        SizedBox(height: shortHeight ? 3 : 6),
+        SizedBox(height: shortHeight ? 4 : 8),
         Text(
           s.usersWhoIsUsingHint,
           textAlign: TextAlign.center,
-          style: theme.textTheme.bodyMedium?.copyWith(
-            fontSize: shortHeight ? 13 : null,
+          style: theme.textTheme.bodyLarge?.copyWith(
+            fontSize: shortHeight ? 14 : (compact ? 15.5 : 17.5),
             color: scheme.onSurfaceVariant,
           ),
         ),
-        SizedBox(height: shortHeight ? 14 : (compact ? 26 : 40)),
+        SizedBox(height: shortHeight ? 18 : (compact ? 28 : 44)),
         Wrap(
           alignment: WrapAlignment.center,
           runAlignment: WrapAlignment.center,
-          spacing: shortHeight ? 18 : (compact ? 20 : 36),
-          runSpacing: shortHeight ? 14 : (compact ? 22 : 32),
+          spacing: shortHeight ? 22 : (compact ? 20 : 40),
+          runSpacing: shortHeight ? 16 : (compact ? 24 : 36),
           children: [
             for (final user in users)
               _ProfileCircleTile(
                 user: user,
-                role: c.users.roleOf(user),
                 picture: user.personEntity.isEmpty
                     ? null
                     : c.users.pictureRequest(user.personEntity),
@@ -506,6 +510,7 @@ class _ProfileSwitcherScreenState extends State<_ProfileSwitcherScreen> {
                     c.users.requiresPinForManualSwitch(user),
                 avatarSize: avatarSize,
                 tileWidth: tileWidth,
+                compact: compact,
                 shortHeight: shortHeight,
                 onTap: () => _selectUser(user),
               ),
@@ -530,51 +535,51 @@ class _ProfileSwitcherScreenState extends State<_ProfileSwitcherScreen> {
         ? null
         : c.users.pictureRequest(target.personEntity);
     final pinLen = c.users.numericPinLength(target.id);
-    final avatarSize = sideBySide ? 66.0 : (compact ? 72.0 : 90.0);
-    final keyHeight = shortHeight ? 44.0 : (compact ? 48.0 : 52.0);
-    final keyGap = shortHeight ? 8.0 : 10.0;
+    final avatarSize = sideBySide ? 76.0 : (compact ? 88.0 : 116.0);
+    final keyHeight = shortHeight ? 44.0 : (compact ? 50.0 : 58.0);
+    final keyGap = shortHeight ? 8.0 : 12.0;
 
     final identityAndDots = Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         Container(
-          padding: const EdgeInsets.all(4),
+          padding: const EdgeInsets.all(5),
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            border: Border.all(color: scheme.primary, width: 2.5),
+            border: Border.all(color: scheme.primary, width: 3),
           ),
           child: UserAvatar(user: target, picture: pic, size: avatarSize),
         ),
-        SizedBox(height: shortHeight ? 8 : 12),
+        SizedBox(height: shortHeight ? 10 : 14),
         Text(
           localizedUserName(context, target),
           textAlign: TextAlign.center,
-          style: theme.textTheme.titleLarge?.copyWith(
-            fontSize: shortHeight ? 18 : null,
+          style: theme.textTheme.headlineSmall?.copyWith(
+            fontSize: shortHeight ? 20 : (compact ? 22 : 25),
             fontWeight: FontWeight.w600,
           ),
         ),
-        const SizedBox(height: 4),
+        const SizedBox(height: 5),
         Text(
           _pinError ? s.kioskWrongPin : s.usersEnterPinPrompt,
           textAlign: TextAlign.center,
-          style: theme.textTheme.bodySmall?.copyWith(
-            fontSize: 13,
+          style: theme.textTheme.bodyMedium?.copyWith(
+            fontSize: shortHeight ? 13.5 : 15.5,
             color: _pinError ? scheme.error : scheme.onSurfaceVariant,
             fontWeight: _pinError ? FontWeight.w600 : FontWeight.w400,
           ),
         ),
         if (pinLen != null) ...[
-          SizedBox(height: shortHeight ? 14 : 18),
+          SizedBox(height: shortHeight ? 14 : 20),
           Wrap(
             alignment: WrapAlignment.center,
-            spacing: 14,
+            spacing: 15,
             children: [
               for (var i = 0; i < pinLen; i++)
                 AnimatedContainer(
                   duration: const Duration(milliseconds: 120),
-                  width: 14,
-                  height: 14,
+                  width: 16,
+                  height: 16,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     color: i < _digits.length
@@ -597,7 +602,7 @@ class _ProfileSwitcherScreenState extends State<_ProfileSwitcherScreen> {
     final Widget keypadOrInput;
     if (pinLen != null) {
       keypadOrInput = SizedBox(
-        width: sideBySide ? 236 : 252,
+        width: sideBySide ? 240 : (compact ? 260 : 284),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           spacing: keyGap,
@@ -739,21 +744,22 @@ class _ProfileSwitcherScreenState extends State<_ProfileSwitcherScreen> {
           child: UserAvatar(
             user: target,
             picture: pic,
-            size: shortHeight ? 76 : (compact ? 96 : 118),
+            size: shortHeight ? 96 : (compact ? 116 : 148),
           ),
         ),
-        SizedBox(height: shortHeight ? 10 : 16),
+        SizedBox(height: shortHeight ? 12 : 18),
         Text(
           displayName,
-          style: theme.textTheme.headlineSmall?.copyWith(
-            fontSize: shortHeight ? 18 : (compact ? 20 : 23),
+          style: theme.textTheme.headlineMedium?.copyWith(
+            fontSize: shortHeight ? 21 : (compact ? 24 : 30),
             fontWeight: FontWeight.w600,
           ),
         ),
-        const SizedBox(height: 4),
+        const SizedBox(height: 6),
         Text(
           s.usersSwitchingTo(displayName),
-          style: theme.textTheme.bodyMedium?.copyWith(
+          style: theme.textTheme.bodyLarge?.copyWith(
+            fontSize: shortHeight ? 14.5 : 17,
             color: scheme.onSurfaceVariant,
           ),
         ),
@@ -765,23 +771,23 @@ class _ProfileSwitcherScreenState extends State<_ProfileSwitcherScreen> {
 class _ProfileCircleTile extends StatelessWidget {
   const _ProfileCircleTile({
     required this.user,
-    required this.role,
     required this.picture,
     required this.active,
     required this.locked,
     required this.avatarSize,
     required this.tileWidth,
+    required this.compact,
     required this.shortHeight,
     required this.onTap,
   });
 
   final KioskUser user;
-  final KioskRole role;
   final ({String url, Map<String, String> headers})? picture;
   final bool active;
   final bool locked;
   final double avatarSize;
   final double tileWidth;
+  final bool compact;
   final bool shortHeight;
   final VoidCallback onTap;
 
@@ -789,7 +795,8 @@ class _ProfileCircleTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final badgeSize = shortHeight ? 24.0 : 28.0;
+    final badgeSize = shortHeight ? 28.0 : 34.0;
+    final nameSize = shortHeight ? 17.0 : (compact ? 18.5 : 21.0);
 
     return Semantics(
       button: true,
@@ -800,8 +807,8 @@ class _ProfileCircleTile extends StatelessWidget {
         borderRadius: BorderRadius.circular(Ks.radiusCard),
         child: Padding(
           padding: EdgeInsets.symmetric(
-            horizontal: 6,
-            vertical: shortHeight ? 4 : 8,
+            horizontal: 8,
+            vertical: shortHeight ? 6 : 10,
           ),
           child: SizedBox(
             width: tileWidth,
@@ -812,14 +819,14 @@ class _ProfileCircleTile extends StatelessWidget {
                   clipBehavior: Clip.none,
                   children: [
                     Container(
-                      padding: const EdgeInsets.all(4),
+                      padding: const EdgeInsets.all(5),
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         border: Border.all(
                           color: active
                               ? scheme.primary
                               : scheme.outlineVariant,
-                          width: active ? 3 : 1.5,
+                          width: active ? 3.5 : 1.8,
                         ),
                       ),
                       child: UserAvatar(
@@ -830,8 +837,8 @@ class _ProfileCircleTile extends StatelessWidget {
                     ),
                     if (active)
                       Positioned(
-                        right: 2,
-                        bottom: 2,
+                        right: 4,
+                        bottom: 4,
                         child: Container(
                           width: badgeSize,
                           height: badgeSize,
@@ -840,20 +847,20 @@ class _ProfileCircleTile extends StatelessWidget {
                             shape: BoxShape.circle,
                             border: Border.all(
                               color: scheme.surface,
-                              width: 2,
+                              width: 2.5,
                             ),
                           ),
                           child: Icon(
                             Icons.check,
-                            size: shortHeight ? 14 : 16,
+                            size: shortHeight ? 15 : 18,
                             color: scheme.onPrimary,
                           ),
                         ),
                       )
                     else if (locked)
                       Positioned(
-                        right: 2,
-                        bottom: 2,
+                        right: 4,
+                        bottom: 4,
                         child: Container(
                           width: badgeSize,
                           height: badgeSize,
@@ -864,34 +871,23 @@ class _ProfileCircleTile extends StatelessWidget {
                           ),
                           child: Icon(
                             Icons.lock_outline,
-                            size: shortHeight ? 13 : 15,
+                            size: shortHeight ? 15 : 17,
                             color: scheme.onSurface,
                           ),
                         ),
                       ),
                   ],
                 ),
-                SizedBox(height: shortHeight ? 8 : 12),
+                SizedBox(height: shortHeight ? 10 : 14),
                 Text(
                   localizedUserName(context, user),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   textAlign: TextAlign.center,
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontSize: shortHeight ? 14.5 : null,
+                  style: theme.textTheme.titleLarge?.copyWith(
+                    fontSize: nameSize,
                     fontWeight: FontWeight.w600,
                     color: active ? scheme.primary : scheme.onSurface,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  localizedRoleName(context, role),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    fontSize: shortHeight ? 11.5 : 12.5,
-                    color: scheme.onSurfaceVariant,
                   ),
                 ),
               ],
@@ -951,7 +947,7 @@ class _KeypadButton extends StatelessWidget {
                             fontWeight: FontWeight.w600,
                           )
                         : theme.textTheme.titleMedium?.copyWith(
-                            fontSize: height < 48 ? 17.5 : 19,
+                            fontSize: height < 48 ? 18 : 22,
                             fontWeight: FontWeight.w600,
                           ),
                   ),
@@ -990,7 +986,6 @@ class DrawerProfileSwitcherBar extends StatelessWidget {
       final theme = Theme.of(context);
       final scheme = theme.colorScheme;
       final user = container.users.activeUser.value;
-      final role = container.users.roleOf(user);
       final pic = user.personEntity.isEmpty
           ? null
           : container.users.pictureRequest(user.personEntity);
@@ -1009,29 +1004,17 @@ class DrawerProfileSwitcherBar extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
               child: Row(
                 children: [
-                  UserAvatar(user: user, picture: pic, size: 36),
+                  UserAvatar(user: user, picture: pic, size: 38),
                   const SizedBox(width: 12),
                   Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          localizedUserName(context, user),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.titleSmall?.copyWith(
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        Text(
-                          localizedRoleName(context, role),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: scheme.onSurfaceVariant,
-                          ),
-                        ),
-                      ],
+                    child: Text(
+                      localizedUserName(context, user),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontSize: 16.5,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
                   Icon(
@@ -1069,57 +1052,43 @@ class CompassProfileSwitcherPill extends StatelessWidget {
       final theme = Theme.of(context);
       final scheme = theme.colorScheme;
       final screenWidth = MediaQuery.sizeOf(context).width;
-      final iconOnly = screenWidth < 480;
-      final labelMaxWidth = screenWidth < 640 ? 92.0 : 140.0;
+      final iconOnly = screenWidth < 440;
+      final labelMaxWidth = screenWidth < 640 ? 116.0 : 180.0;
       final user = container.users.activeUser.value;
-      final role = container.users.roleOf(user);
       final pic = user.personEntity.isEmpty
           ? null
           : container.users.pictureRequest(user.personEntity);
       return Material(
         color: scheme.surfaceContainer,
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(24),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: () => unawaited(showProfileSwitcherDialog(context, container)),
           child: Padding(
-            padding: EdgeInsets.fromLTRB(5, 5, iconOnly ? 8 : 12, 5),
+            padding: EdgeInsets.fromLTRB(6, 6, iconOnly ? 10 : 14, 6),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                UserAvatar(user: user, picture: pic, size: iconOnly ? 30 : 32),
+                UserAvatar(user: user, picture: pic, size: iconOnly ? 32 : 36),
                 if (!iconOnly) ...[
-                  const SizedBox(width: 8),
+                  const SizedBox(width: 10),
                   ConstrainedBox(
                     constraints: BoxConstraints(maxWidth: labelMaxWidth),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          localizedUserName(context, user),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.labelLarge?.copyWith(
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        Text(
-                          localizedRoleName(context, role),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.labelSmall?.copyWith(
-                            color: scheme.onSurfaceVariant,
-                          ),
-                        ),
-                      ],
+                    child: Text(
+                      localizedUserName(context, user),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontSize: 16.5,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
                 ],
-                const SizedBox(width: 4),
+                const SizedBox(width: 6),
                 Icon(
                   Icons.unfold_more_rounded,
-                  size: iconOnly ? 16 : 18,
+                  size: iconOnly ? 18 : 20,
                   color: scheme.onSurfaceVariant,
                 ),
               ],

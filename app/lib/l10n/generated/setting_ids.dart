@@ -3324,4 +3324,12 @@ const settingMessageIds = <String, Map<String, String>>{
     "title": "settingUsersIdleRevertMinutesTitle",
     "description": "settingUsersIdleRevertMinutesDescription",
   },
+  "users.vision_switch": {
+    "title": "settingUsersVisionSwitchTitle",
+    "description": "settingUsersVisionSwitchDescription",
+  },
+  "users.vision_switch_pin": {
+    "title": "settingUsersVisionSwitchPinTitle",
+    "description": "settingUsersVisionSwitchPinDescription",
+  },
 };

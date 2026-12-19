@@ -303,6 +303,12 @@ class _DashboardPreviewHostState extends State<DashboardPreviewHost> {
       'people': [
         for (final x in manager.people()) {'id': x.id, 'name': x.name},
       ],
+      'users': [
+        for (final x in manager.userList()) {'id': x.id, 'name': x.name},
+      ],
+      'roles': [
+        for (final x in manager.roleList()) {'id': x.id, 'name': x.name},
+      ],
       'kiosks': [
         for (final x in manager.kiosks()) {'id': x.id, 'name': x.name},
       ],
@@ -1126,8 +1132,9 @@ class _DashboardPreviewHostState extends State<DashboardPreviewHost> {
     final drafted = p['yaml'] is String;
     if (drafted) {
       final found = await _draft(p, stored);
-      if (!mounted)
+      if (!mounted) {
         return const CommandResult.fail('the kiosk screen is not up');
+      }
       final doc = found.draft?.doc;
       if (doc == null) return const CommandResult.fail('the code has errors');
       target = found.target;

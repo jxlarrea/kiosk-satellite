@@ -1903,5 +1903,168 @@
         "Users & Roles"
       ]
     }
+  },
+  "usersConditionActiveUser": "Active user",
+  "@usersConditionActiveUser": {
+    "context": "Native Dashboards > Visibility",
+    "description": "Visibility condition and Preview-as label matching the currently active Kiosk Satellite user.",
+    "x-locations": {
+      "device": [
+        "Native Dashboards > Visibility"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > Visibility"
+      ]
+    }
+  },
+  "usersConditionActiveRole": "Active role",
+  "@usersConditionActiveRole": {
+    "context": "Native Dashboards > Visibility",
+    "description": "Visibility condition and Preview-as label matching the role of the currently active Kiosk Satellite user.",
+    "x-locations": {
+      "device": [
+        "Native Dashboards > Visibility"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > Visibility"
+      ]
+    }
+  },
+  "usersConditionAnyUser": "Any user",
+  "@usersConditionAnyUser": {
+    "context": "Native Dashboards > Visibility",
+    "description": "Note shown under an Active user visibility condition when no specific user chips are selected.",
+    "x-locations": {
+      "device": [
+        "Native Dashboards > Visibility"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > Visibility"
+      ]
+    }
+  },
+  "usersConditionAnyRole": "Any role",
+  "@usersConditionAnyRole": {
+    "context": "Native Dashboards > Visibility",
+    "description": "Note shown under an Active role visibility condition when no specific role chips are selected.",
+    "x-locations": {
+      "device": [
+        "Native Dashboards > Visibility"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > Visibility"
+      ]
+    }
+  },
+  "settingUsersVisionSwitchTitle": "Switch profile with Vision Match",
+  "@settingUsersVisionSwitchTitle": {
+    "context": "Settings > Users & Roles > This Kiosk",
+    "description": "Title of the Vision Match profile switching mode setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles > This Kiosk"
+      ],
+      "remoteAdmin": [
+        "Users & Roles > This Kiosk"
+      ]
+    }
+  },
+  "settingUsersVisionSwitchDescription": "Switch to the recognized person's profile when Face Recognition sees them at this kiosk.",
+  "@settingUsersVisionSwitchDescription": {
+    "context": "Settings > Users & Roles > This Kiosk",
+    "description": "Description of the Vision Match profile switching mode setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles > This Kiosk"
+      ],
+      "remoteAdmin": [
+        "Users & Roles > This Kiosk"
+      ]
+    }
+  },
+  "usersVisionSwitchOff": "Disabled",
+  "@usersVisionSwitchOff": {
+    "context": "Settings > Users & Roles > This Kiosk",
+    "description": "Option disabling Vision Match profile switching.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles > This Kiosk"
+      ],
+      "remoteAdmin": [
+        "Users & Roles > This Kiosk"
+      ]
+    }
+  },
+  "usersVisionSwitchAuto": "Switch automatically",
+  "@usersVisionSwitchAuto": {
+    "context": "Settings > Users & Roles > This Kiosk",
+    "description": "Option enabling automatic Vision Match profile switching on arrival.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles > This Kiosk"
+      ],
+      "remoteAdmin": [
+        "Users & Roles > This Kiosk"
+      ]
+    }
+  },
+  "usersVisionSwitchAsk": "Ask on recognition card",
+  "@usersVisionSwitchAsk": {
+    "context": "Settings > Users & Roles > This Kiosk",
+    "description": "Option showing a tappable recognition card before switching profiles.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles > This Kiosk"
+      ],
+      "remoteAdmin": [
+        "Users & Roles > This Kiosk"
+      ]
+    }
+  },
+  "settingUsersVisionSwitchPinTitle": "Switch to PIN-protected profiles",
+  "@settingUsersVisionSwitchPinTitle": {
+    "context": "Settings > Users & Roles > This Kiosk",
+    "description": "Title of the toggle allowing Vision Match to switch directly into PIN-protected profiles.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles > This Kiosk"
+      ],
+      "remoteAdmin": [
+        "Users & Roles > This Kiosk"
+      ]
+    }
+  },
+  "settingUsersVisionSwitchPinDescription": "Allow Face Recognition to activate profiles that require a PIN when switching by touch.",
+  "@settingUsersVisionSwitchPinDescription": {
+    "context": "Settings > Users & Roles > This Kiosk",
+    "description": "Description of the toggle allowing Vision Match to switch directly into PIN-protected profiles.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles > This Kiosk"
+      ],
+      "remoteAdmin": [
+        "Users & Roles > This Kiosk"
+      ]
+    }
+  },
+  "usersRecognitionProfileSwitched": "Profile switched",
+  "@usersRecognitionProfileSwitched": {
+    "context": "Kiosk screen > recognition card",
+    "description": "Short action label on the Vision Match recognition card when the active profile was switched automatically. Keep to two or three words.",
+    "x-locations": {
+      "device": [
+        "Kiosk screen > recognition card"
+      ]
+    }
+  },
+  "usersRecognitionTapToSwitch": "Tap to switch profile",
+  "@usersRecognitionTapToSwitch": {
+    "context": "Kiosk screen > recognition card",
+    "description": "Short interactive prompt on the Vision Match recognition card offering to switch to the recognized person's profile.",
+    "x-locations": {
+      "device": [
+        "Kiosk screen > recognition card"
+      ]
+    }
   }
 }

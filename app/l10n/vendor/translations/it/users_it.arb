@@ -145,5 +145,18 @@
   "usersPermSwitchProfilesTitle": "Cambia profilo",
   "usersPermSwitchProfilesDesc": "Aprire il selettore profilo e passare a un altro utente consentito su questo chiosco.",
   "usersPermSwitchProfilesShort": "Cambia profilo",
-  "usersErrorPinInvalid": "Inserisci un PIN da 4 a 8 cifre."
+  "usersErrorPinInvalid": "Inserisci un PIN da 4 a 8 cifre.",
+  "usersConditionActiveUser": "Utente attivo",
+  "usersConditionActiveRole": "Ruolo attivo",
+  "usersConditionAnyUser": "Qualsiasi utente",
+  "usersConditionAnyRole": "Qualsiasi ruolo",
+  "settingUsersVisionSwitchTitle": "Cambia profilo con Vision Match",
+  "settingUsersVisionSwitchDescription": "Passa al profilo della persona riconosciuta quando il riconoscimento facciale la vede davanti a questo chiosco.",
+  "usersVisionSwitchOff": "Disattivato",
+  "usersVisionSwitchAuto": "Cambia automaticamente",
+  "usersVisionSwitchAsk": "Chiedi sulla scheda di riconoscimento",
+  "settingUsersVisionSwitchPinTitle": "Passa ai profili protetti da PIN",
+  "settingUsersVisionSwitchPinDescription": "Consenti al riconoscimento facciale di attivare i profili che richiedono un PIN quando si cambia con il tocco.",
+  "usersRecognitionProfileSwitched": "Profilo cambiato",
+  "usersRecognitionTapToSwitch": "Tocca per cambiare profilo"
 }

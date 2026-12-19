@@ -86,6 +86,7 @@ const ICON_TRASH =
   + '<path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6h14"/></svg>';
 
 let status = null;
+let lastDrawnStatusJson = '';
 let loading = null;
 let watching = false;
 let maUsersCache = null;
@@ -263,10 +264,6 @@ function userSubtitle(user) {
   const role = roles.find((r) => r.id === user.effectiveRoleId) || { id: user.roleId, name: user.roleName };
   const parts = [roleLabel(role)];
   if (user.personEntity) parts.push(user.personEntity);
-  if (user.musicAssistantUserId) parts.push(ut('usersBadgeMusicAssistant', 'Music Assistant'));
-  if (user.resolvedGroundControlId) parts.push(ut('usersBadgeGroundControl', 'Ground Control'));
-  if (user.hasHaToken) parts.push(ut('usersBadgeHaToken', 'HA token'));
-  if (user.hasMaToken) parts.push(ut('usersBadgeMaToken', 'MA token'));
   return parts.join(' · ');
 }
 
@@ -352,8 +349,16 @@ function settingsControlRow(titleText, descText, controlEl, { badgeText = '' } =
   return { row, info, nameLine };
 }
 
-function secretSettingsRow({ title, description, hasSaved, numeric = false }) {
+function secretSettingsRow({
+  title,
+  description,
+  hasSaved,
+  numeric = false,
+  onCommit = null,
+  onClear = null,
+}) {
   let cleared = false;
+  let currentlySaved = !!hasSaved;
   const wrap = document.createElement('div');
   wrap.className = 'users-row-control';
   wrap.style.cssText = 'display:flex;align-items:center;gap:8px;';
@@ -366,31 +371,72 @@ function secretSettingsRow({ title, description, hasSaved, numeric = false }) {
   input.autocomplete = 'new-password';
   const savedHint = ut('usersSecretSetHint', 'Saved (leave blank to keep)');
   const emptyHint = ut('usersOptional', 'Optional');
-  input.placeholder = hasSaved ? savedHint : emptyHint;
+  input.placeholder = currentlySaved ? savedHint : emptyHint;
   wrap.appendChild(input);
 
   const built = settingsControlRow(
     title,
     description,
     wrap,
-    { badgeText: hasSaved ? ut('usersSavedBadge', 'Saved') : '' },
+    { badgeText: currentlySaved ? ut('usersSavedBadge', 'Saved') : '' },
   );
 
-  if (hasSaved) {
-    const clearBtn = button(ut('usersClear', 'Clear'), 'btn-text', () => {
-      cleared = true;
-      input.value = '';
-      input.placeholder = emptyHint;
+  let clearBtn = null;
+  const syncSavedUi = (saved) => {
+    currentlySaved = !!saved;
+    input.placeholder = currentlySaved ? savedHint : emptyHint;
+    const existingBadge = built.nameLine.querySelector('.users-saved-badge');
+    if (currentlySaved && !existingBadge) {
+      built.nameLine.style.cssText = 'display:flex;align-items:center;gap:8px;flex-wrap:wrap;';
+      if (!built.nameLine.querySelector('span')) {
+        const labelSpan = document.createElement('span');
+        labelSpan.textContent = title;
+        built.nameLine.replaceChildren(labelSpan);
+      }
+      const badge = document.createElement('span');
+      badge.className = 'users-saved-badge';
+      badge.style.cssText =
+        'font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:999px;'
+        + 'background:color-mix(in srgb, var(--primary) 16%, transparent);color:var(--primary);';
+      badge.textContent = ut('usersSavedBadge', 'Saved');
+      built.nameLine.appendChild(badge);
+    } else if (!currentlySaved && existingBadge) {
+      existingBadge.remove();
+    }
+    if (currentlySaved && !clearBtn) {
+      clearBtn = button(ut('usersClear', 'Clear'), 'btn-text', () => {
+        cleared = true;
+        input.value = '';
+        syncSavedUi(false);
+        onClear?.();
+      });
+      clearBtn.style.cssText = 'padding:0 10px;min-width:0;height:36px;flex:none;';
+      wrap.appendChild(clearBtn);
+    } else if (!currentlySaved && clearBtn) {
       clearBtn.remove();
-      built.nameLine.querySelector('.users-saved-badge')?.remove();
+      clearBtn = null;
+    }
+  };
+  syncSavedUi(currentlySaved);
+
+  if (onCommit) {
+    input.addEventListener('change', () => onCommit(input.value));
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        onCommit(input.value);
+      }
     });
-    clearBtn.style.cssText = 'padding:0 10px;min-width:0;height:36px;flex:none;';
-    wrap.appendChild(clearBtn);
   }
 
   return {
     row: built.row,
     input,
+    markSaved: (saved) => {
+      cleared = false;
+      if (saved) input.value = '';
+      syncSavedUi(saved);
+    },
     isCleared: () => cleared && !input.value.trim(),
   };
 }
@@ -700,10 +746,6 @@ function buildUserSubpagePanel(existing) {
     const badges = [];
     if (roleObj) badges.push(roleLabel(roleObj));
     if (draft.personEntity) badges.push(draft.personEntity);
-    if (draft.calendar) badges.push(draft.calendar);
-    if (draft.todoList) badges.push(draft.todoList);
-    if (draft.musicAssistantUserId) badges.push(ut('usersBadgeMusicAssistant', 'Music Assistant'));
-    if (draft.groundControlId || autoGcName) badges.push(ut('usersBadgeGroundControl', 'Ground Control'));
     bannerSummary.textContent = badges.join(' · ');
 
     if (gcDescEl) {
@@ -717,6 +759,11 @@ function buildUserSubpagePanel(existing) {
     }
   };
 
+  const isEdit = !!existing;
+  let lastSavedName = existing?.name || '';
+  let nameTimer = null;
+  let liveChain = Promise.resolve();
+
   let pinSecret = null;
   let haSecret = null;
   let maSecret = null;
@@ -724,8 +771,77 @@ function buildUserSubpagePanel(existing) {
   let nameFieldErr = null;
   let pinFieldErr = null;
 
+  const saveLive = (extra = {}) => {
+    if (!isEdit) return Promise.resolve(false);
+    liveChain = liveChain.then(async () => {
+      const typedName = (nameInput?.value ?? draft.name).trim();
+      if (!typedName) {
+        nameFieldErr?.show(ut('usersErrorNameRequired', 'Enter a name.'), { scroll: false });
+      } else {
+        nameFieldErr?.clear();
+        lastSavedName = typedName;
+      }
+      const effectiveName = typedName || lastSavedName;
+      if (!effectiveName) return false;
+
+      const payload = {
+        id: existing.id,
+        name: effectiveName,
+        roleId: draft.roleId,
+        color: parseRgb(draft.color).join(', '),
+        personEntity: draft.personEntity,
+        calendar: draft.calendar,
+        todoList: draft.todoList,
+        musicAssistantUserId: draft.musicAssistantUserId,
+        playlist: draft.playlist.trim(),
+        groundControlId: draft.groundControlId,
+        dashboard: draft.dashboard.trim(),
+        requirePinToSwitch: draft.requirePinToSwitch,
+        ...extra,
+      };
+
+      const r = await cmd('usersSaveUser', payload, { timeoutMs: 12000 })
+        .catch((e) => ({ ok: false, error: String(e) }));
+      if (!r?.ok) {
+        const msg = String(r?.error || ut('commonSaveFailed', 'Save failed'));
+        showToast({ title: ut('usersTitle', 'Users & Roles'), message: msg, kind: 'error' });
+        return false;
+      }
+      if (payload.pin) pinSecret?.markSaved(true);
+      else if (payload.clearPin) pinSecret?.markSaved(false);
+      if (payload.haToken) haSecret?.markSaved(true);
+      else if (payload.clearHaToken) haSecret?.markSaved(false);
+      if (payload.maToken) maSecret?.markSaved(true);
+      else if (payload.clearMaToken) maSecret?.markSaved(false);
+
+      panel.dataset.title = effectiveName;
+      if (r.data && Array.isArray(r.data.users)) {
+        status = r.data;
+        const updated = status.users.find((u) => u.id === existing.id);
+        if (updated?.hasMaToken) maSecret?.markSaved(true);
+        draw();
+      } else {
+        refreshNavigationText();
+      }
+      return true;
+    });
+    return liveChain;
+  };
+
+  const scheduleNameSave = (immediate = false) => {
+    if (!isEdit) return;
+    clearTimeout(nameTimer);
+    if (immediate) {
+      saveLive();
+      return;
+    }
+    nameTimer = setTimeout(() => {
+      if (panel.isConnected) saveLive();
+    }, 450);
+  };
+
   const submitSave = async () => {
-    if (saving) return;
+    if (saving || isEdit) return;
     const trimmed = (nameInput?.value || draft.name).trim();
     const pinVal = (pinSecret?.input.value || '').trim();
     const badName = !trimmed;
@@ -813,7 +929,11 @@ function buildUserSubpagePanel(existing) {
   bannerInfo.className = 'users-profile-banner-text';
   bannerInfo.append(bannerTitle, bannerSummary);
   bannerLeft.append(bannerAvatarHost, bannerInfo);
-  bannerRow.append(bannerLeft, makeActionPair());
+  if (isEdit) {
+    bannerRow.appendChild(bannerLeft);
+  } else {
+    bannerRow.append(bannerLeft, makeActionPair());
+  }
   profileCard.appendChild(bannerRow);
 
   nameInput = document.createElement('input');
@@ -825,6 +945,14 @@ function buildUserSubpagePanel(existing) {
   nameInput.addEventListener('input', () => {
     draft.name = nameInput.value;
     updatePreview();
+    scheduleNameSave(false);
+  });
+  nameInput.addEventListener('change', () => scheduleNameSave(true));
+  nameInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && isEdit) {
+      e.preventDefault();
+      scheduleNameSave(true);
+    }
   });
   const nameRowBuilt = settingsControlRow(
     ut('usersFieldName', 'Name'),
@@ -846,6 +974,7 @@ function buildUserSubpagePanel(existing) {
   roleSelect.addEventListener('change', () => {
     draft.roleId = roleSelect.value;
     updatePreview();
+    saveLive();
   });
   profileCard.appendChild(
     settingsControlRow(
@@ -886,6 +1015,7 @@ function buildUserSubpagePanel(existing) {
       draft.color = parseRgb(rgb).join(', ');
       paintSwatches();
       updatePreview();
+      saveLive();
     });
     swatches.appendChild(b);
   }
@@ -902,6 +1032,7 @@ function buildUserSubpagePanel(existing) {
     draft.color = picked;
     paintSwatches();
     updatePreview();
+    saveLive();
   });
   swatches.appendChild(customSwatch);
   paintSwatches();
@@ -924,6 +1055,24 @@ function buildUserSubpagePanel(existing) {
     description: ut('usersFieldPinHint', '4 to 8 digits used to unlock this profile or approve protected actions.'),
     hasSaved: !!existing?.hasPin,
     numeric: true,
+    onCommit: isEdit
+      ? (raw) => {
+          const val = String(raw || '').trim();
+          pinFieldErr?.clear();
+          if (!val) return;
+          if (!/^\d{4,8}$/.test(val)) {
+            pinFieldErr?.show(ut('usersErrorPinInvalid', 'Enter a 4 to 8 digit PIN.'), { scroll: false });
+            return;
+          }
+          saveLive({ pin: val });
+        }
+      : null,
+    onClear: isEdit
+      ? () => {
+          pinFieldErr?.clear();
+          saveLive({ clearPin: true });
+        }
+      : null,
   });
   securityCard.appendChild(pinSecret.row);
   pinFieldErr = attachFieldError(pinSecret.row, pinSecret.input);
@@ -931,6 +1080,7 @@ function buildUserSubpagePanel(existing) {
   const reqPinLabel = ut('usersRequirePinSwitch', 'Require PIN when switching manually');
   const reqPinSw = switchControl(draft.requirePinToSwitch, reqPinLabel, (inp) => {
     draft.requirePinToSwitch = inp.checked;
+    saveLive();
   });
   securityCard.appendChild(
     settingsControlRow(
@@ -956,6 +1106,7 @@ function buildUserSubpagePanel(existing) {
       allowClear: true,
       onPick: (picked) => {
         draft.dashboard = picked || '';
+        saveLive();
       },
     }),
   );
@@ -989,6 +1140,7 @@ function buildUserSubpagePanel(existing) {
         }
       }
       updatePreview();
+      saveLive();
     },
   });
   personPick.el.classList.add('users-row-control');
@@ -1007,6 +1159,13 @@ function buildUserSubpagePanel(existing) {
       "Optional personal long-lived token used for this user's dashboard and voice commands.",
     ),
     hasSaved: !!existing?.hasHaToken,
+    onCommit: isEdit
+      ? (raw) => {
+          const val = String(raw || '').trim();
+          if (val) saveLive({ haToken: val });
+        }
+      : null,
+    onClear: isEdit ? () => saveLive({ clearHaToken: true }) : null,
   });
   haCard.appendChild(haSecret.row);
   panel.appendChild(haCard);
@@ -1031,6 +1190,7 @@ function buildUserSubpagePanel(existing) {
       draft.calendar = out.id || '';
       calendarPick.setValue(draft.calendar);
       updatePreview();
+      saveLive();
     },
   });
   calendarPick.el.classList.add('users-row-control');
@@ -1060,6 +1220,7 @@ function buildUserSubpagePanel(existing) {
       draft.todoList = out.id || '';
       todoPick.setValue(draft.todoList);
       updatePreview();
+      saveLive();
     },
   });
   todoPick.el.classList.add('users-row-control');
@@ -1107,6 +1268,7 @@ function buildUserSubpagePanel(existing) {
       if (!picked?.item?.title) return;
       draft.playlist = String(picked.item.title).trim();
       paintPlaylistField();
+      saveLive();
     },
   });
   const playlistClearBtn = document.createElement('button');
@@ -1119,6 +1281,7 @@ function buildUserSubpagePanel(existing) {
   playlistClearBtn.addEventListener('click', () => {
     draft.playlist = '';
     paintPlaylistField();
+    saveLive();
   });
   paintPlaylistField = () => {
     const cur = draft.playlist.trim();
@@ -1171,6 +1334,7 @@ function buildUserSubpagePanel(existing) {
         }
       }
       updatePreview();
+      saveLive();
     });
     maUserRowEl = settingsControlRow(
       ut('usersFieldMaUser', 'Music Assistant user'),
@@ -1198,6 +1362,13 @@ function buildUserSubpagePanel(existing) {
       'Optional manual token if the server token cannot create user tokens automatically.',
     ),
     hasSaved: !!existing?.hasMaToken,
+    onCommit: isEdit
+      ? (raw) => {
+          const val = String(raw || '').trim();
+          if (val) saveLive({ maToken: val });
+        }
+      : null,
+    onClear: isEdit ? () => saveLive({ clearMaToken: true }) : null,
   });
   maCard.appendChild(maSecret.row);
   panel.appendChild(maCard);
@@ -1225,6 +1396,7 @@ function buildUserSubpagePanel(existing) {
   gcSelect.addEventListener('change', () => {
     draft.groundControlId = gcSelect.value;
     updatePreview();
+    saveLive();
   });
   const gcRowBuilt = settingsControlRow(
     ut('usersFieldGroundControl', 'Ground Control person'),
@@ -1281,11 +1453,13 @@ function buildUserSubpagePanel(existing) {
     panel.appendChild(dangerCard);
   }
 
-  // ---- Bottom Action Bar ----
-  const bottomBar = document.createElement('div');
-  bottomBar.style.cssText = 'display:flex;justify-content:flex-end;padding:16px 0 8px;';
-  bottomBar.appendChild(makeActionPair());
-  panel.appendChild(bottomBar);
+  // ---- Bottom Action Bar (New users only; existing users auto-save live) ----
+  if (!isEdit) {
+    const bottomBar = document.createElement('div');
+    bottomBar.style.cssText = 'display:flex;justify-content:flex-end;padding:16px 0 8px;';
+    bottomBar.appendChild(makeActionPair());
+    panel.appendChild(bottomBar);
+  }
 
   updatePreview();
   return panel;
@@ -1700,9 +1874,9 @@ function syncSubpages(tab, { force = false } = {}) {
 function draw({ forceSubpages = false } = {}) {
   const tab = document.getElementById('tab-users');
   if (!tab || !status) return;
+  lastDrawnStatusJson = JSON.stringify(status);
 
   tab.querySelectorAll(':scope > .users-custom, :scope > .users-custom-host').forEach((n) => n.remove());
-  tab.querySelectorAll('.users-kiosk-row').forEach((n) => n.remove());
 
   const topNodes = [];
   const allUsers = [...(status.users || []), status.guest].filter(Boolean);
@@ -1807,42 +1981,63 @@ function draw({ forceSubpages = false } = {}) {
       if (thisKioskHeading?.classList.contains('card-title')) {
         thisKioskHeading.style.display = 'none';
       }
+      thisKioskCard.querySelectorAll('.users-kiosk-row').forEach((n) => n.remove());
     } else {
       thisKioskCard.style.display = '';
       if (thisKioskHeading?.classList.contains('card-title')) {
         thisKioskHeading.style.display = '';
       }
 
-      const defaultRow = document.createElement('div');
-      defaultRow.className = 'row users-kiosk-row';
-      const defInfo = document.createElement('div');
-      defInfo.className = 'info';
-      const defName = document.createElement('div');
-      defName.className = 'name';
-      defName.textContent = ut('usersDefaultOnKiosk', 'Default user on this kiosk');
-      const defDesc = document.createElement('div');
-      defDesc.className = 'desc';
-      defDesc.textContent = ut(
-        'usersDefaultOnKioskHint',
-        'Active when the app starts and after an idle timeout.',
-      );
-      defInfo.append(defName, defDesc);
+      let defaultRow = thisKioskCard.querySelector('.users-kiosk-row[data-users-kiosk="default"]');
+      let defSelect = defaultRow?.querySelector('select');
+      if (!defaultRow || !defSelect) {
+        defaultRow?.remove();
+        defaultRow = document.createElement('div');
+        defaultRow.className = 'row users-kiosk-row';
+        defaultRow.dataset.usersKiosk = 'default';
+        const defInfo = document.createElement('div');
+        defInfo.className = 'info';
+        const defName = document.createElement('div');
+        defName.className = 'name';
+        defName.textContent = ut('usersDefaultOnKiosk', 'Default user on this kiosk');
+        const defDesc = document.createElement('div');
+        defDesc.className = 'desc';
+        defDesc.textContent = ut(
+          'usersDefaultOnKioskHint',
+          'Active when the app starts and after an idle timeout.',
+        );
+        defInfo.append(defName, defDesc);
 
-      const defSelect = document.createElement('select');
-      defSelect.className = 'field';
-      allUsers.forEach((u) => {
-        const opt = document.createElement('option');
-        opt.value = u.id;
-        opt.textContent = userLabel(u);
-        opt.selected = u.id === status.defaultProfile;
-        defSelect.appendChild(opt);
-      });
-      defSelect.addEventListener('change', async () => {
-        defSelect.disabled = true;
-        await exec('usersSetKioskProfiles', { defaultProfile: defSelect.value });
-        defSelect.disabled = false;
-      });
-      defaultRow.append(defInfo, defSelect);
+        defSelect = document.createElement('select');
+        defSelect.className = 'field';
+        defSelect.addEventListener('change', async () => {
+          defSelect.disabled = true;
+          await exec('usersSetKioskProfiles', { defaultProfile: defSelect.value });
+          defSelect.disabled = false;
+        });
+        defaultRow.append(defInfo, defSelect);
+      } else {
+        defaultRow.querySelector('.name').textContent = ut('usersDefaultOnKiosk', 'Default user on this kiosk');
+        defaultRow.querySelector('.desc').textContent = ut(
+          'usersDefaultOnKioskHint',
+          'Active when the app starts and after an idle timeout.',
+        );
+      }
+
+      const wantOptions = allUsers.map((u) => `${u.id}:${userLabel(u)}`).join('|');
+      const curOptions = [...defSelect.options].map((o) => `${o.value}:${o.textContent}`).join('|');
+      if (wantOptions !== curOptions) {
+        defSelect.replaceChildren();
+        allUsers.forEach((u) => {
+          const opt = document.createElement('option');
+          opt.value = u.id;
+          opt.textContent = userLabel(u);
+          defSelect.appendChild(opt);
+        });
+      }
+      if (defSelect.value !== status.defaultProfile) {
+        defSelect.value = status.defaultProfile;
+      }
 
       const storedAllowed = Array.isArray(status.allowedProfiles) ? status.allowedProfiles : [];
       const allowedSummary = storedAllowed.length === 0
@@ -1851,15 +2046,30 @@ function draw({ forceSubpages = false } = {}) {
             .filter((u) => (status.selectableIds || []).includes(u.id))
             .map((u) => userLabel(u))
             .join(', ');
-      const allowedRow = cameraListRow(
-        ut('usersAllowedOnKiosk', 'Allowed users on this kiosk'),
-        allowedSummary,
-        [chevronSpan()],
-        { onClick: openAllowedModal },
-      );
-      allowedRow.classList.add('users-kiosk-row');
 
-      thisKioskCard.prepend(defaultRow, allowedRow);
+      let allowedRow = thisKioskCard.querySelector('.users-kiosk-row[data-users-kiosk="allowed"]');
+      if (!allowedRow) {
+        allowedRow = cameraListRow(
+          ut('usersAllowedOnKiosk', 'Allowed users on this kiosk'),
+          allowedSummary,
+          [chevronSpan()],
+          { onClick: openAllowedModal },
+        );
+        allowedRow.classList.add('users-kiosk-row');
+        allowedRow.dataset.usersKiosk = 'allowed';
+      } else {
+        const nameEl = allowedRow.querySelector('.name');
+        const descEl = allowedRow.querySelector('.desc');
+        if (nameEl) nameEl.textContent = ut('usersAllowedOnKiosk', 'Allowed users on this kiosk');
+        if (descEl) descEl.textContent = allowedSummary;
+      }
+
+      if (thisKioskCard.firstElementChild !== defaultRow) {
+        thisKioskCard.prepend(defaultRow);
+      }
+      if (defaultRow.nextElementSibling !== allowedRow) {
+        defaultRow.after(allowedRow);
+      }
     }
   }
 
@@ -1867,6 +2077,7 @@ function draw({ forceSubpages = false } = {}) {
 }
 
 export async function refreshUsersPage() {
+  const prevJson = lastDrawnStatusJson;
   await load();
   if (document.querySelector('#tab-users.active')) {
     loadList(domainEntitySpec('person')).catch(() => null);
@@ -1875,6 +2086,11 @@ export async function refreshUsersPage() {
     if (status?.maConfigured) {
       loadMaUsers().catch(() => null);
     }
+  }
+  const tab = document.getElementById('tab-users');
+  const alreadyMounted = !!tab?.querySelector(':scope > .users-custom');
+  if (alreadyMounted && status && JSON.stringify(status) === prevJson) {
+    return;
   }
   draw();
 }

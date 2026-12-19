@@ -1289,8 +1289,11 @@ class HomeAssistantManager extends Manager {
   /// The start URL's navigation path ("url_path/view-route"), or null when
   /// it carries none (a bare origin has no view to soft-navigate to).
   /// Public: the settings UIs show it as the return target.
-  String? homeViewPath() {
-    final start = _settings.get(defs.startUrl);
+  String? homeViewPath() => viewPathOfUrl(_settings.get(defs.startUrl));
+
+  /// The navigation path of [start], or null when [start] is empty, a
+  /// native dashboard link or a bare origin with no view path.
+  String? viewPathOfUrl(String start) {
     final uri = Uri.tryParse(start);
     if (uri == null || (uri.scheme != 'http' && uri.scheme != 'https')) {
       return null;
@@ -1304,6 +1307,9 @@ class HomeAssistantManager extends Manager {
     return path.isEmpty ? null : path;
   }
 
+  /// Effective start URL override for the active user profile.
+  String Function()? startUrlOverride;
+
   /// Compass navigation's word on where the return lands: the dashboard
   /// view of the place in hand, since a layout holds several and each is
   /// home to its own place. Null, or no answer, leaves it to the start
@@ -1311,7 +1317,9 @@ class HomeAssistantManager extends Manager {
   String? Function()? returnHomeOverride;
 
   /// Where Return to home dashboard view lands right now.
-  String? _returnHomePath() => returnHomeOverride?.call() ?? homeViewPath();
+  String? _returnHomePath() =>
+      returnHomeOverride?.call() ??
+      viewPathOfUrl(startUrlOverride?.call() ?? _settings.get(defs.startUrl));
 
   /// Compass navigation's turn at haNavigate: it moves the page to the
   /// path, takes the kiosk to the dashboard view that shows it and puts

@@ -145,5 +145,18 @@
   "usersPermSwitchProfilesTitle": "Profile wechseln",
   "usersPermSwitchProfilesDesc": "Profilwechsler öffnen und auf diesem Kiosk zu einem anderen erlaubten Benutzer wechseln.",
   "usersPermSwitchProfilesShort": "Profile wechseln",
-  "usersErrorPinInvalid": "Gib eine 4- bis 8-stellige PIN ein."
+  "usersErrorPinInvalid": "Gib eine 4- bis 8-stellige PIN ein.",
+  "usersConditionActiveUser": "Aktiver Benutzer",
+  "usersConditionActiveRole": "Aktive Rolle",
+  "usersConditionAnyUser": "Jeder Benutzer",
+  "usersConditionAnyRole": "Jede Rolle",
+  "settingUsersVisionSwitchTitle": "Profil mit Vision Match wechseln",
+  "settingUsersVisionSwitchDescription": "Wechselt zum Profil der erkannten Person, wenn die Gesichtserkennung sie an diesem Kiosk sieht.",
+  "usersVisionSwitchOff": "Deaktiviert",
+  "usersVisionSwitchAuto": "Automatisch wechseln",
+  "usersVisionSwitchAsk": "Auf Erkennungskarte fragen",
+  "settingUsersVisionSwitchPinTitle": "Zu PIN-geschützten Profilen wechseln",
+  "settingUsersVisionSwitchPinDescription": "Der Gesichtserkennung erlauben, Profile zu aktivieren, die beim Wechsel per Berührung eine PIN erfordern.",
+  "usersRecognitionProfileSwitched": "Profil gewechselt",
+  "usersRecognitionTapToSwitch": "Tippen zum Profilwechsel"
 }

@@ -100,6 +100,8 @@ const conditionFields = <String, Field>{
       'screen',
       'time',
       'person_at_kiosk',
+      'active_user',
+      'active_role',
       'this_kiosk',
       'kiosk_state',
       'and',
@@ -120,6 +122,8 @@ const conditionFields = <String, Field>{
     items: Field('s', values: _weekdays),
   ),
   'people': Field('sl', items: _text),
+  'users': Field('sl', items: _text),
+  'roles': Field('sl', items: _text),
   'kiosks': Field('sl', items: _text),
   'conditions': _conditions,
 };
@@ -927,7 +931,7 @@ final Map<String, Map<String, Field>> cardFields = {
   },
   'todo': const {
     'title': _textOrNumber,
-    'layout': const Field(
+    'layout': Field(
       's',
       values: ['list', 'chips', 'today', 'lists', 'compact', 'count'],
     ),

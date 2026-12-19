@@ -746,6 +746,11 @@ const settingOptionMessageIds = <String, Map<String, String>>{
     "5": "alarmsOption5Minutes",
     "10": "alarmsOption10Minutes",
     "30": "alarmsOption30Minutes"
+  },
+  "users.vision_switch": {
+    "off": "usersVisionSwitchOff",
+    "auto": "usersVisionSwitchAuto",
+    "ask": "usersVisionSwitchAsk"
   }
 };
 const settingPlaceholderMessageIds = <String, String>{

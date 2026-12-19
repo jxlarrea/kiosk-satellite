@@ -228,6 +228,8 @@ const CONDITIONS = [
   ['screen', 'nativeDashboardsConditionScreen'],
   ['time', 'alarmsTime'],
   ['person_at_kiosk', 'nativeDashboardsConditionPerson'],
+  ['active_user', 'usersConditionActiveUser'],
+  ['active_role', 'usersConditionActiveRole'],
   ['this_kiosk', 'nativeDashboardsConditionKiosk'],
   ['kiosk_state', 'nativeDashboardsConditionKioskState'],
   ['and', 'nativeDashboardsConditionAnd'],
@@ -409,6 +411,27 @@ function conditionRows(c, set, extras, depth) {
       const on = new Set(c.people || []);
       rows.push(chips(people, on, (picked) => set(withKey(c, 'people', picked))));
       if (!on.size) rows.push(el('div', 'nds-note', t('screensaverFaceWhoOptionAnyone')));
+      break;
+    }
+    case 'active_user': {
+      const users = (extras.users || []).map((u) => [u.id, u.id === 'guest' ? t('usersGuestName') : u.name]);
+      const on = new Set(c.users || []);
+      rows.push(chips(users, on, (picked) => set(withKey(c, 'users', picked))));
+      if (!on.size) rows.push(el('div', 'nds-note', t('usersConditionAnyUser')));
+      break;
+    }
+    case 'active_role': {
+      const roleLabel = (r) => {
+        if (r.id === 'admin' && r.name === 'Admin') return t('usersRoleAdmin');
+        if (r.id === 'household' && r.name === 'Household') return t('usersRoleHousehold');
+        if (r.id === 'restricted' && r.name === 'Restricted') return t('usersRoleRestricted');
+        if (r.id === 'guest' && r.name === 'Guest') return t('usersRoleGuest');
+        return r.name;
+      };
+      const roles = (extras.roles || []).map((r) => [r.id, roleLabel(r)]);
+      const on = new Set(c.roles || []);
+      rows.push(chips(roles, on, (picked) => set(withKey(c, 'roles', picked))));
+      if (!on.size) rows.push(el('div', 'nds-note', t('usersConditionAnyRole')));
       break;
     }
     case 'this_kiosk':

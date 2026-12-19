@@ -848,7 +848,7 @@ An entry of a `visibility` list or of the `conditions` of a color rule. Each con
 
 | Key | Value |
 | --- | --- |
-| `condition` | `state`, `numeric_state`, `screen`, `time`, `person_at_kiosk`, `this_kiosk`, `kiosk_state`, `and`, `or` |
+| `condition` | `state`, `numeric_state`, `screen`, `time`, `person_at_kiosk`, `active_user`, `active_role`, `this_kiosk`, `kiosk_state`, `and`, `or` |
 | `entity` | entity ID |
 | `state` | text or number or `true` or `false` or list of values |
 | `state_not` | text or number or `true` or `false` or list of values |
@@ -859,6 +859,8 @@ An entry of a `visibility` list or of the `conditions` of a color rule. Each con
 | `before` | time such as `08:30` |
 | `weekday` | `mon`, `tue`, `wed`, `thu`, `fri`, `sat`, `sun` or list of `mon`, `tue`, `wed`, `thu`, `fri`, `sat`, `sun` |
 | `people` | text or list of texts |
+| `users` | text or list of texts |
+| `roles` | text or list of texts |
 | `kiosks` | text or list of texts |
 | `conditions` | list of [conditions](#visibility-conditions) |
 

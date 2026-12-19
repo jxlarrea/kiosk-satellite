@@ -442,6 +442,8 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
   /// included, for the editor's visibility conditions. Set by the
   /// container.
   List<({String id, String name})> Function() people = () => const [];
+  List<({String id, String name})> Function() userList = () => const [];
+  List<({String id, String name})> Function() roleList = () => const [];
   List<({String id, String name})> Function() kiosks = () => const [];
 
   /// Bumped each minute while a dashboard reads the clock, for `time`.
@@ -465,6 +467,8 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
     width: width,
     now: DateTime.now(),
     peopleAtKiosk: peopleAtKiosk.value,
+    activeUserId: users?.activeUser.id ?? 'guest',
+    activeRoleId: users?.activeRole.id ?? 'guest',
     kioskId: kioskId,
     kioskStates: {
       ...kioskStates.value,
@@ -504,6 +508,9 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
       preview,
       for (final id in ids) entities.watch(id),
       if (types.contains('person_at_kiosk')) peopleAtKiosk,
+      if ((types.contains('active_user') || types.contains('active_role')) &&
+          users != null)
+        users!.changes,
       if (types.contains('kiosk_state')) ...[kioskStates, socket.connected],
       if (types.contains('time')) _minute,
     ]);

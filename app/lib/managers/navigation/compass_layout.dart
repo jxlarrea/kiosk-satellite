@@ -274,6 +274,76 @@ class CompassLayout {
     );
   }
 
+  /// Applies an active user's personal dashboard override to the layout:
+  /// when the user picked a personal Native Dashboard ([nativePath]) or a
+  /// personal WebView dashboard ([hasPersonalWebDashboard]), ensures the
+  /// layout holds that view (placing it in the center when not already on a
+  /// slot, even if the kiosk's default Compass center is another explicit
+  /// native dashboard).
+  CompassLayout withPersonalDashboard({
+    required String? nativePath,
+    required bool hasPersonalObjectOverride,
+  }) {
+    if (!hasPersonalObjectOverride) return withNativeHome(nativePath);
+    if (nativePath != null && nativePath.isNotEmpty) {
+      final personal = CompassView('native_dashboard', path: nativePath);
+      if (holds(personal)) return this;
+      final seen = {personal.key};
+      List<CompassView> side(List<CompassView> views) => [
+        for (final view in views)
+          if (seen.add(view.key)) view,
+      ];
+      return CompassLayout(
+        center: personal,
+        up: side(up),
+        right: side(right),
+        down: side(down),
+        left: side(left),
+      );
+    }
+    // Personal dashboard is a Home Assistant Lovelace view or Custom Page.
+    if (holds(CompassView.home)) return this;
+    if (center.isDashboard) return this;
+    final seen = {CompassView.home.key};
+    List<CompassView> side(List<CompassView> views) => [
+      for (final view in views)
+        if (seen.add(view.key)) view,
+    ];
+    return CompassLayout(
+      center: CompassView.home,
+      up: side(up),
+      right: side(right),
+      down: side(down),
+      left: side(left),
+    );
+  }
+
+  /// Filters side arm views using [allow], collapsing remaining views inward
+  /// toward the center so disallowed views leave no empty slots or extra
+  /// swipe distance.
+  CompassLayout whereSidesAllowed(bool Function(CompassView view) allow) {
+    if ([...up, ...right, ...down, ...left].every(allow)) return this;
+    return CompassLayout(
+      center: center,
+      up: [
+        for (final v in up)
+          if (allow(v)) v,
+      ],
+      right: [
+        for (final v in right)
+          if (allow(v)) v,
+      ],
+      down: [
+        for (final v in down)
+          if (allow(v)) v,
+      ],
+      left: [
+        for (final v in left)
+          if (allow(v)) v,
+      ],
+    );
+  }
+
   /// The layout without the native dashboards that are not among [paths],
   /// the paths of the ones the kiosk has: such a view has nothing to draw
   /// (issue #1785). One in the center gives way to the dashboard the kiosk

@@ -145,5 +145,18 @@
   "usersPermSwitchProfilesTitle": "Changer de profil",
   "usersPermSwitchProfilesDesc": "Ouvrir le sélecteur de profil et passer à un autre utilisateur autorisé sur ce kiosque.",
   "usersPermSwitchProfilesShort": "Changer de profil",
-  "usersErrorPinInvalid": "Saisissez un code PIN de 4 à 8 chiffres."
+  "usersErrorPinInvalid": "Saisissez un code PIN de 4 à 8 chiffres.",
+  "usersConditionActiveUser": "Utilisateur actif",
+  "usersConditionActiveRole": "Rôle actif",
+  "usersConditionAnyUser": "Tout utilisateur",
+  "usersConditionAnyRole": "Tout rôle",
+  "settingUsersVisionSwitchTitle": "Changer de profil avec Vision Match",
+  "settingUsersVisionSwitchDescription": "Passe au profil de la personne reconnue lorsque la reconnaissance faciale la voit devant ce kiosque.",
+  "usersVisionSwitchOff": "Désactivé",
+  "usersVisionSwitchAuto": "Changer automatiquement",
+  "usersVisionSwitchAsk": "Demander sur la carte de reconnaissance",
+  "settingUsersVisionSwitchPinTitle": "Passer aux profils protégés par code PIN",
+  "settingUsersVisionSwitchPinDescription": "Autoriser la reconnaissance faciale à activer les profils qui demandent un code PIN lors d'un changement tactile.",
+  "usersRecognitionProfileSwitched": "Profil changé",
+  "usersRecognitionTapToSwitch": "Toucher pour changer de profil"
 }

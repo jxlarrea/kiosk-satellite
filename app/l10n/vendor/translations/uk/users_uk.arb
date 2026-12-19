@@ -145,5 +145,18 @@
   "usersPermSwitchProfilesTitle": "Перемикання профілів",
   "usersPermSwitchProfilesDesc": "Відкривати перемикач профілів і переходити до іншого дозволеного користувача на цьому кіоску.",
   "usersPermSwitchProfilesShort": "Перемикання профілів",
-  "usersErrorPinInvalid": "Введіть ПІН-код із 4-8 цифр."
+  "usersErrorPinInvalid": "Введіть ПІН-код із 4-8 цифр.",
+  "usersConditionActiveUser": "Активний користувач",
+  "usersConditionActiveRole": "Активна роль",
+  "usersConditionAnyUser": "Будь-який користувач",
+  "usersConditionAnyRole": "Будь-яка роль",
+  "settingUsersVisionSwitchTitle": "Перемикати профіль через Vision Match",
+  "settingUsersVisionSwitchDescription": "Перемикає на профіль розпізнаної людини, коли розпізнавання облич бачить її біля цього кіоску.",
+  "usersVisionSwitchOff": "Вимкнено",
+  "usersVisionSwitchAuto": "Перемикати автоматично",
+  "usersVisionSwitchAsk": "Запитувати на картці розпізнавання",
+  "settingUsersVisionSwitchPinTitle": "Перемикати на захищені ПІН-кодом профілі",
+  "settingUsersVisionSwitchPinDescription": "Дозволити розпізнаванню облич активувати профілі, які потребують ПІН-код під час перемикання дотиком.",
+  "usersRecognitionProfileSwitched": "Профіль змінено",
+  "usersRecognitionTapToSwitch": "Торкніться для зміни профілю"
 }

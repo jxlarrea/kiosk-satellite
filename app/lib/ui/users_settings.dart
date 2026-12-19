@@ -140,23 +140,11 @@ class _UsersSettingsPanelState extends State<UsersSettingsPanel> {
     return parts.isEmpty ? s.usersPermSummaryNone : parts.join(', ');
   }
 
-  String _userSubtitle(
-    BuildContext context,
-    KioskUser user,
-    Map<String, Object?> meta,
-  ) {
-    final s = l10n(context);
+  String _userSubtitle(BuildContext context, KioskUser user) {
     final role = c.users.roleOf(user);
-    final badges = <String>[localizedRoleName(context, role)];
-    if (user.personEntity.isNotEmpty) badges.add(user.personEntity);
-    if (user.musicAssistantUserId.isNotEmpty) {
-      badges.add(s.usersBadgeMusicAssistant);
-    }
-    final gcId = '${meta['resolvedGroundControlId'] ?? ''}';
-    if (gcId.isNotEmpty) badges.add(s.usersBadgeGroundControl);
-    if (meta['hasHaToken'] == true) badges.add(s.usersBadgeHaToken);
-    if (meta['hasMaToken'] == true) badges.add(s.usersBadgeMaToken);
-    return badges.join(' · ');
+    final parts = <String>[localizedRoleName(context, role)];
+    if (user.personEntity.isNotEmpty) parts.add(user.personEntity);
+    return parts.join(' · ');
   }
 
   void _moveUser(int from, int to) {
@@ -496,8 +484,8 @@ class _UsersSettingsPanelState extends State<UsersSettingsPanel> {
                     ],
                   ),
                   Text(
-                    _userSubtitle(context, user, meta),
-                    maxLines: 2,
+                    _userSubtitle(context, user),
+                    maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.bodySmall?.copyWith(
                       fontSize: 13,
@@ -775,6 +763,24 @@ class _UsersSettingsPanelState extends State<UsersSettingsPanel> {
                     onChanged: () => setState(() {}),
                   ),
                 ),
+                if (c.settings.visible(defs.usersVisionSwitch))
+                  SearchLandingTarget(
+                    id: defs.usersVisionSwitch.key,
+                    child: SettingTile(
+                      container: c,
+                      def: defs.usersVisionSwitch,
+                      onChanged: () => setState(() {}),
+                    ),
+                  ),
+                if (c.settings.visible(defs.usersVisionSwitchPin))
+                  SearchLandingTarget(
+                    id: defs.usersVisionSwitchPin.key,
+                    child: SettingTile(
+                      container: c,
+                      def: defs.usersVisionSwitchPin,
+                      onChanged: () => setState(() {}),
+                    ),
+                  ),
               ],
             ),
           ],
@@ -811,8 +817,13 @@ class _UserEditSubpageState extends State<UserEditSubpage> {
   final _pinRowKey = GlobalKey();
   final _nameFocus = FocusNode();
   final _pinFocus = FocusNode();
+  final _haTokenFocus = FocusNode();
+  final _maTokenFocus = FocusNode();
 
   late final TextEditingController _name;
+  late String _lastValidSavedName;
+  Timer? _nameSaveTimer;
+  Future<void> _liveSaveChain = Future<void>.value();
   late final TextEditingController _pin = TextEditingController();
   late final TextEditingController _haToken = TextEditingController();
   late final TextEditingController _maToken = TextEditingController();
@@ -839,8 +850,38 @@ class _UserEditSubpageState extends State<UserEditSubpage> {
   @override
   void initState() {
     super.initState();
+    _name = TextEditingController();
+    _loadExistingFields();
+
+    _nameFocus.addListener(() {
+      if (!_nameFocus.hasFocus) _scheduleNameLiveSave(immediate: true);
+    });
+    _pinFocus.addListener(() {
+      if (!_pinFocus.hasFocus) _commitLivePin();
+    });
+    _haTokenFocus.addListener(() {
+      if (!_haTokenFocus.hasFocus) _commitLiveToken(ha: true);
+    });
+    _maTokenFocus.addListener(() {
+      if (!_maTokenFocus.hasFocus) _commitLiveToken(ha: false);
+    });
+
+    unawaited(_loadRemoteLists());
+  }
+
+  @override
+  void didUpdateWidget(covariant UserEditSubpage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.userId != widget.userId) {
+      _nameSaveTimer?.cancel();
+      _loadExistingFields();
+    }
+  }
+
+  void _loadExistingFields() {
     final ex = _existing;
-    _name = TextEditingController(text: ex?.name ?? '');
+    _name.text = ex?.name ?? '';
+    _lastValidSavedName = ex?.name ?? '';
     _dashboard = ex?.dashboard ?? '';
     _playlist = ex?.playlist ?? '';
     _roleId =
@@ -857,8 +898,14 @@ class _UserEditSubpageState extends State<UserEditSubpage> {
     _musicAssistantUserId = ex?.musicAssistantUserId ?? '';
     _groundControlId = ex?.groundControlId ?? '';
     _requirePin = ex?.requirePinToSwitch ?? (_roleId == adminRoleId);
-
-    unawaited(_loadRemoteLists());
+    _pin.clear();
+    _haToken.clear();
+    _maToken.clear();
+    _clearPin = false;
+    _clearHaToken = false;
+    _clearMaToken = false;
+    _nameError = null;
+    _pinError = null;
   }
 
   Future<void> _loadRemoteLists() async {
@@ -889,13 +936,113 @@ class _UserEditSubpageState extends State<UserEditSubpage> {
 
   @override
   void dispose() {
+    _nameSaveTimer?.cancel();
     _nameFocus.dispose();
     _pinFocus.dispose();
+    _haTokenFocus.dispose();
+    _maTokenFocus.dispose();
     _name.dispose();
     _pin.dispose();
     _haToken.dispose();
     _maToken.dispose();
     super.dispose();
+  }
+
+  bool get _isEdit => widget.userId != null;
+
+  void _saveLive([Map<String, Object?> extra = const {}]) {
+    if (!_isEdit) return;
+    final userId = widget.userId!;
+    _liveSaveChain = _liveSaveChain.then((_) async {
+      if (!mounted) return;
+      final typedName = _name.text.trim();
+      if (typedName.isEmpty) {
+        setState(() => _nameError = l10n(context).usersErrorNameRequired);
+      } else {
+        if (_nameError != null) setState(() => _nameError = null);
+        _lastValidSavedName = typedName;
+      }
+      final effectiveName = typedName.isNotEmpty
+          ? typedName
+          : _lastValidSavedName;
+      if (effectiveName.isEmpty) return;
+
+      final payload = <String, Object?>{
+        'id': userId,
+        'name': effectiveName,
+        'roleId': _roleId,
+        'color': _color,
+        'personEntity': _personEntity,
+        'calendar': _calendar,
+        'todoList': _todoList,
+        'musicAssistantUserId': _musicAssistantUserId,
+        'playlist': _playlist.trim(),
+        'groundControlId': _groundControlId,
+        'dashboard': _dashboard.trim(),
+        'requirePinToSwitch': _requirePin,
+        ...extra,
+      };
+      final r = await c.commands.execute('usersSaveUser', payload);
+      if (!mounted) return;
+      if (!r.ok) {
+        showToast(
+          context,
+          title: l10n(context).usersTitle,
+          message: r.error,
+          kind: ToastKind.error,
+        );
+        return;
+      }
+      if (extra.containsKey('pin') || extra['clearPin'] == true) {
+        setState(() {
+          _pin.clear();
+          _clearPin = false;
+          _pinError = null;
+        });
+      }
+      if (extra.containsKey('haToken') || extra['clearHaToken'] == true) {
+        setState(() {
+          _haToken.clear();
+          _clearHaToken = false;
+        });
+      }
+      if (extra.containsKey('maToken') || extra['clearMaToken'] == true) {
+        setState(() {
+          _maToken.clear();
+          _clearMaToken = false;
+        });
+      }
+    });
+  }
+
+  void _scheduleNameLiveSave({bool immediate = false}) {
+    if (!_isEdit) return;
+    _nameSaveTimer?.cancel();
+    if (immediate) {
+      _saveLive();
+      return;
+    }
+    _nameSaveTimer = Timer(const Duration(milliseconds: 450), _saveLive);
+  }
+
+  void _commitLivePin() {
+    if (!_isEdit || !mounted) return;
+    final pinText = _pin.text.trim();
+    if (pinText.isEmpty) return;
+    if (!RegExp(r'^\d{4,8}$').hasMatch(pinText)) {
+      setState(() => _pinError = l10n(context).usersErrorPinInvalid);
+      return;
+    }
+    if (_pinError != null) setState(() => _pinError = null);
+    _saveLive({'pin': pinText});
+  }
+
+  void _commitLiveToken({required bool ha}) {
+    if (!_isEdit || !mounted) return;
+    final ctrl = ha ? _haToken : _maToken;
+    final text = ctrl.text.trim();
+    if (text.isEmpty) return;
+    _saveLive({ha ? 'haToken' : 'maToken': text});
   }
 
   Color _rgb(String raw) {
@@ -1039,6 +1186,7 @@ class _UserEditSubpageState extends State<UserEditSubpage> {
     );
     if (picked == null || picked.item == null || !mounted) return;
     setState(() => _playlist = picked.item!.title.trim());
+    _saveLive();
   }
 
   Future<void> _confirmRemove() async {
@@ -1150,6 +1298,7 @@ class _UserEditSubpageState extends State<UserEditSubpage> {
     FocusNode? focusNode,
     String? errorText,
     ValueChanged<String>? onChanged,
+    ValueChanged<String>? onSubmitted,
   }) {
     final s = l10n(context);
     final row = SettingsRow(
@@ -1178,6 +1327,7 @@ class _UserEditSubpageState extends State<UserEditSubpage> {
                 enableSuggestions: false,
                 keyboardType: numeric ? TextInputType.number : null,
                 onChanged: onChanged,
+                onSubmitted: onSubmitted,
                 decoration: _inputDecoration(
                   context,
                   hintText: hasSaved ? s.usersSecretSetHint : s.usersOptional,
@@ -1285,27 +1435,26 @@ class _UserEditSubpageState extends State<UserEditSubpage> {
       final summaryBadges = <String>[
         localizedRoleName(context, roleObj),
         if (_personEntity.isNotEmpty) _personEntity,
-        if (_calendar.isNotEmpty) _calendar,
-        if (_todoList.isNotEmpty) _todoList,
-        if (_musicAssistantUserId.isNotEmpty) s.usersBadgeMusicAssistant,
-        if (effectiveGcValue.isNotEmpty || autoMatchedGcName != null)
-          s.usersBadgeGroundControl,
       ];
 
-      final actionButtons = Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          TextButton(
-            onPressed: _saving ? null : () => closeSettingsSubpage(context),
-            child: Text(s.commonCancel),
-          ),
-          const SizedBox(width: 8),
-          FilledButton(
-            onPressed: _saving ? null : () => unawaited(_save()),
-            child: Text(existing == null ? s.usersCreateUser : s.commonSave),
-          ),
-        ],
-      );
+      final Widget? actionButtons = _isEdit
+          ? null
+          : Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextButton(
+                  onPressed: _saving
+                      ? null
+                      : () => closeSettingsSubpage(context),
+                  child: Text(s.commonCancel),
+                ),
+                const SizedBox(width: 8),
+                FilledButton(
+                  onPressed: _saving ? null : () => unawaited(_save()),
+                  child: Text(s.usersCreateUser),
+                ),
+              ],
+            );
 
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1358,6 +1507,9 @@ class _UserEditSubpageState extends State<UserEditSubpage> {
                         ),
                       ],
                     );
+                    if (actionButtons == null) {
+                      return identityBlock;
+                    }
                     if (narrowBanner) {
                       return Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1397,7 +1549,12 @@ class _UserEditSubpageState extends State<UserEditSubpage> {
                         controller: _name,
                         focusNode: _nameFocus,
                         textCapitalization: TextCapitalization.words,
-                        onChanged: (_) => setState(() => _nameError = null),
+                        onChanged: (_) {
+                          setState(() => _nameError = null);
+                          _scheduleNameLiveSave();
+                        },
+                        onSubmitted: (_) =>
+                            _scheduleNameLiveSave(immediate: true),
                         decoration: _inputDecoration(
                           context,
                           hintText: s.usersFieldName,
@@ -1419,7 +1576,10 @@ class _UserEditSubpageState extends State<UserEditSubpage> {
                 onChanged: _saving
                     ? null
                     : (picked) {
-                        if (picked != null) setState(() => _roleId = picked);
+                        if (picked != null) {
+                          setState(() => _roleId = picked);
+                          _saveLive();
+                        }
                       },
               ),
               SettingsRow(
@@ -1435,7 +1595,10 @@ class _UserEditSubpageState extends State<UserEditSubpage> {
                         _rgb(p.rgb),
                         p.rgb == _color,
                         _colorName(context, p.name),
-                        () => setState(() => _color = p.rgb),
+                        () {
+                          setState(() => _color = p.rgb);
+                          _saveLive();
+                        },
                       ),
                     Tooltip(
                       message: s.calendarColorCustom,
@@ -1449,6 +1612,7 @@ class _UserEditSubpageState extends State<UserEditSubpage> {
                           );
                           if (picked != null && mounted) {
                             setState(() => _color = picked);
+                            _saveLive();
                           }
                         },
                         child: Container(
@@ -1504,11 +1668,15 @@ class _UserEditSubpageState extends State<UserEditSubpage> {
                   onChanged: (_) {
                     if (_pinError != null) setState(() => _pinError = null);
                   },
-                  onClear: () => setState(() {
-                    _clearPin = true;
-                    _pinError = null;
-                    _pin.clear();
-                  }),
+                  onSubmitted: (_) => _commitLivePin(),
+                  onClear: () {
+                    setState(() {
+                      _clearPin = true;
+                      _pinError = null;
+                      _pin.clear();
+                    });
+                    if (_isEdit) _saveLive({'clearPin': true});
+                  },
                 ),
               ),
               SettingsRow(
@@ -1518,11 +1686,17 @@ class _UserEditSubpageState extends State<UserEditSubpage> {
                   value: _requirePin,
                   onChanged: _saving
                       ? null
-                      : (v) => setState(() => _requirePin = v),
+                      : (v) {
+                          setState(() => _requirePin = v);
+                          _saveLive();
+                        },
                 ),
                 onTap: _saving
                     ? null
-                    : () => setState(() => _requirePin = !_requirePin),
+                    : () {
+                        setState(() => _requirePin = !_requirePin);
+                        _saveLive();
+                      },
               ),
             ],
           ),
@@ -1539,7 +1713,10 @@ class _UserEditSubpageState extends State<UserEditSubpage> {
                 value: _dashboard,
                 native: true,
                 allowClear: true,
-                onPick: (picked) => setState(() => _dashboard = picked),
+                onPick: (picked) {
+                  setState(() => _dashboard = picked);
+                  _saveLive();
+                },
               ),
             ],
           ),
@@ -1577,6 +1754,7 @@ class _UserEditSubpageState extends State<UserEditSubpage> {
                       });
                     }
                   }
+                  _saveLive();
                 },
               ),
               _secretRow(
@@ -1584,11 +1762,16 @@ class _UserEditSubpageState extends State<UserEditSubpage> {
                 title: s.usersFieldHaToken,
                 description: s.usersFieldHaTokenHint,
                 controller: _haToken,
+                focusNode: _haTokenFocus,
                 hasSaved: hadHa,
-                onClear: () => setState(() {
-                  _clearHaToken = true;
-                  _haToken.clear();
-                }),
+                onSubmitted: (_) => _commitLiveToken(ha: true),
+                onClear: () {
+                  setState(() {
+                    _clearHaToken = true;
+                    _haToken.clear();
+                  });
+                  if (_isEdit) _saveLive({'clearHaToken': true});
+                },
               ),
             ],
           ),
@@ -1604,8 +1787,10 @@ class _UserEditSubpageState extends State<UserEditSubpage> {
                 value: _calendar,
                 placeholder: s.usersNone,
                 allowClear: true,
-                onPick: (picked) =>
-                    setState(() => _calendar = (picked ?? '').trim()),
+                onPick: (picked) {
+                  setState(() => _calendar = (picked ?? '').trim());
+                  _saveLive();
+                },
               ),
               PickRow(
                 title: s.usersFieldTodoList,
@@ -1615,8 +1800,10 @@ class _UserEditSubpageState extends State<UserEditSubpage> {
                 value: _todoList,
                 placeholder: s.usersNone,
                 allowClear: true,
-                onPick: (picked) =>
-                    setState(() => _todoList = (picked ?? '').trim()),
+                onPick: (picked) {
+                  setState(() => _todoList = (picked ?? '').trim());
+                  _saveLive();
+                },
               ),
             ],
           ),
@@ -1653,6 +1840,7 @@ class _UserEditSubpageState extends State<UserEditSubpage> {
                               }
                             }
                           });
+                          _saveLive();
                         },
                 ),
               SettingsRow(
@@ -1679,7 +1867,10 @@ class _UserEditSubpageState extends State<UserEditSubpage> {
                           icon: const Icon(Icons.close),
                           onPressed: _saving
                               ? null
-                              : () => setState(() => _playlist = ''),
+                              : () {
+                                  setState(() => _playlist = '');
+                                  _saveLive();
+                                },
                         ),
                       ],
                     ],
@@ -1691,11 +1882,16 @@ class _UserEditSubpageState extends State<UserEditSubpage> {
                 title: s.usersFieldMaToken,
                 description: s.usersFieldMaTokenHint,
                 controller: _maToken,
+                focusNode: _maTokenFocus,
                 hasSaved: hadMa,
-                onClear: () => setState(() {
-                  _clearMaToken = true;
-                  _maToken.clear();
-                }),
+                onSubmitted: (_) => _commitLiveToken(ha: false),
+                onClear: () {
+                  setState(() {
+                    _clearMaToken = true;
+                    _maToken.clear();
+                  });
+                  if (_isEdit) _saveLive({'clearMaToken': true});
+                },
               ),
             ],
           ),
@@ -1717,8 +1913,10 @@ class _UserEditSubpageState extends State<UserEditSubpage> {
                 ],
                 onChanged: _saving
                     ? null
-                    : (picked) =>
-                          setState(() => _groundControlId = picked ?? ''),
+                    : (picked) {
+                        setState(() => _groundControlId = picked ?? '');
+                        _saveLive();
+                      },
               ),
             ],
           ),
@@ -1743,13 +1941,14 @@ class _UserEditSubpageState extends State<UserEditSubpage> {
             ),
           ],
 
-          Padding(
-            padding: const EdgeInsets.only(top: 16, bottom: 8),
-            child: Align(
-              alignment: Alignment.centerRight,
-              child: actionButtons,
+          if (actionButtons != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 16, bottom: 8),
+              child: Align(
+                alignment: Alignment.centerRight,
+                child: actionButtons,
+              ),
             ),
-          ),
         ],
       );
     },

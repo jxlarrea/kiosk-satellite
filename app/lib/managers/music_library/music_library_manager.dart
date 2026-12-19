@@ -98,6 +98,7 @@ class MusicLibraryManager extends Manager {
     ValueListenable<Map<String, Object?>?>? nowPlaying,
     Future<Uint8List?> Function(String url)? playerArtwork,
     String Function()? ownMaPlayerId,
+    this.activeMaToken,
   }) : // A named parameter cannot be private.
        // ignore: prefer_initializing_formals
        _nowPlaying = nowPlaying,
@@ -105,25 +106,38 @@ class MusicLibraryManager extends Manager {
        _playerArtwork = playerArtwork,
        // ignore: prefer_initializing_formals
        _ownMaPlayerId = ownMaPlayerId,
-       _ma =
-           ma ??
-           MaPluginSocket(
-             baseUrl: () => _settings.get(defs.sendspinMaUrl),
-             token: () => _settings.get(defs.sendspinMaToken),
-             log: log,
-             maxResult: 0,
-             locale: () => musicAssistantLocale(_settings.get(defs.uiLanguage)),
-           ),
        _ha =
            ha ??
            HaSocket(
              baseUrl: () => _settings.get(defs.haUrl),
              token: () => _settings.get(defs.haToken),
-           );
+           ) {
+    _ma =
+        ma ??
+        MaPluginSocket(
+          baseUrl: () => _settings.get(defs.sendspinMaUrl),
+          token: () => _effectiveMaToken,
+          log: log,
+          maxResult: 0,
+          locale: () => musicAssistantLocale(_settings.get(defs.uiLanguage)),
+        );
+  }
 
   final SettingsManager _settings;
-  final MaPluginSocket _ma;
+  late final MaPluginSocket _ma;
   final HaSocket _ha;
+
+  /// Active user's personal Music Assistant token when set; empty falls back
+  /// to `sendspin.ma_token`.
+  String Function()? activeMaToken;
+  String _lastEffectiveMaToken = '';
+
+  String get _effectiveMaToken {
+    final override = activeMaToken?.call().trim() ?? '';
+    return override.isNotEmpty
+        ? override
+        : _settings.get(defs.sendspinMaToken).trim();
+  }
 
   /// What the followed player plays, to tell when a play has started.
   final ValueListenable<Map<String, Object?>?>? _nowPlaying;
@@ -210,6 +224,7 @@ class MusicLibraryManager extends Manager {
 
   @override
   Future<void> init() async {
+    _lastEffectiveMaToken = _effectiveMaToken;
     _readPick();
     _registerCommands();
     _nowPlaying?.addListener(_onNowPlaying);
@@ -224,6 +239,8 @@ class MusicLibraryManager extends Manager {
               key == defs.sendspinMaToken.key ||
               key == defs.uiLanguage.key) {
             if (key != defs.uiLanguage.key) _cachedOwnPlayerId = '';
+            _lastEffectiveMaToken = _effectiveMaToken;
+            shownPages.clear();
             _ma.restart();
             _drop('ma');
           } else if (key == defs.haUrl.key || key == defs.haToken.key) {
@@ -238,6 +255,12 @@ class MusicLibraryManager extends Manager {
             visible.value = false;
           }
         }),
+      )
+      ..add(
+        bus.on<ActiveUserChanged>().listen((_) => _syncActiveMaToken()),
+      )
+      ..add(
+        bus.on<UsersDirectoryChanged>().listen((_) => _syncActiveMaToken()),
       )
       ..add(
         // The library holds the screensaver, so one starting now was asked
@@ -334,9 +357,19 @@ class MusicLibraryManager extends Manager {
     return p.startsWith('$key:');
   }
 
+  void _syncActiveMaToken() {
+    final next = _effectiveMaToken;
+    if (next == _lastEffectiveMaToken) return;
+    _lastEffectiveMaToken = next;
+    shownPages.clear();
+    _ma.restart();
+    _drop('ma');
+    if (visible.value) _pickSource();
+  }
+
   bool get maConfigured =>
       _settings.get(defs.sendspinMaUrl).trim().isNotEmpty &&
-      _settings.get(defs.sendspinMaToken).trim().isNotEmpty;
+      _effectiveMaToken.isNotEmpty;
 
   bool get haConfigured =>
       _settings.get(defs.haUrl).trim().isNotEmpty &&

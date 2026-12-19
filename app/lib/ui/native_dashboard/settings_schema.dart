@@ -1691,7 +1691,7 @@ List<SettingGroup> cardSettings(
         'show_role',
         usersMsg(context, 'usersCardShowRole', 'Show role'),
         on: profileSwitcherShowsRole(card),
-        store: (v) => v ? null : false,
+        store: (v) => v ? true : null,
       ),
     ] else if (type == 'energy-flow') ...[
       // The diagram, the same readings as rows, or one row of the grid.

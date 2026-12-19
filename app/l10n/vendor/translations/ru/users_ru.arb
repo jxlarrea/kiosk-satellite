@@ -145,5 +145,18 @@
   "usersPermSwitchProfilesTitle": "Переключение профилей",
   "usersPermSwitchProfilesDesc": "Открывать переключатель профилей и переходить к другому разрешенному пользователю на этом киоске.",
   "usersPermSwitchProfilesShort": "Переключение профилей",
-  "usersErrorPinInvalid": "Введите ПИН-код из 4-8 цифр."
+  "usersErrorPinInvalid": "Введите ПИН-код из 4-8 цифр.",
+  "usersConditionActiveUser": "Активный пользователь",
+  "usersConditionActiveRole": "Активная роль",
+  "usersConditionAnyUser": "Любой пользователь",
+  "usersConditionAnyRole": "Любая роль",
+  "settingUsersVisionSwitchTitle": "Переключать профиль через Vision Match",
+  "settingUsersVisionSwitchDescription": "Переключает на профиль распознанного человека, когда распознавание лиц видит его у этого киоска.",
+  "usersVisionSwitchOff": "Отключено",
+  "usersVisionSwitchAuto": "Переключать автоматически",
+  "usersVisionSwitchAsk": "Спрашивать на карточке распознавания",
+  "settingUsersVisionSwitchPinTitle": "Переключать на защищённые ПИН-кодом профили",
+  "settingUsersVisionSwitchPinDescription": "Разрешить распознаванию лиц активировать профили, требующие ПИН-код при переключении касанием.",
+  "usersRecognitionProfileSwitched": "Профиль переключён",
+  "usersRecognitionTapToSwitch": "Нажмите для смены профиля"
 }

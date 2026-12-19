@@ -34,4 +34,4 @@ String profileSwitcherLayoutOf(Map<String, dynamic> card) {
 }
 
 bool profileSwitcherShowsRole(Map<String, dynamic> card) =>
-    card['show_role'] != false;
+    card['show_role'] == true;

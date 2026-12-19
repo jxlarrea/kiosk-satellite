@@ -190,7 +190,14 @@ class BrowserManager extends Manager with WidgetsBindingObserver {
   final List<ConsoleEntry> consoleEntries = [];
   final ValueNotifier<int> consoleRevision = ValueNotifier(0);
 
-  String get startUrl => _settings.get(defs.startUrl);
+  /// Optional active-user personal dashboard override supplied by the
+  /// composition root; empty falls back to the kiosk's `ha.start_url`.
+  String Function()? startUrlOverride;
+
+  String get startUrl {
+    final override = startUrlOverride?.call().trim() ?? '';
+    return override.isNotEmpty ? override : _settings.get(defs.startUrl);
+  }
 
   /// The page the dashboard WebView starts on. A native start dashboard
   /// (a `ks://dashboard` start URL) draws itself, so the page, kept for a

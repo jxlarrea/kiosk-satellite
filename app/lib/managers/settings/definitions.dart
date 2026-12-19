@@ -15482,6 +15482,42 @@ const usersIdleRevertMinutes = SettingDef<String>(
   },
 );
 
+const usersVisionSwitch = SettingDef<String>(
+  key: 'users.vision_switch',
+  type: SettingType.select,
+  defaultValue: 'off',
+  title: 'Switch profile with Vision Match',
+  description:
+      'Switch to the recognized person\'s profile when Face Recognition sees '
+      'them at this kiosk.',
+  category: 'Users & Roles',
+  section: 'This Kiosk',
+  options: ['off', 'auto', 'ask'],
+  optionLabels: {
+    'off': 'Disabled',
+    'auto': 'Switch automatically',
+    'ask': 'Ask on recognition card',
+  },
+  alsoDependsOn: 'vision_match.face_recognition',
+  groundControl: 'vision',
+);
+
+const usersVisionSwitchPin = SettingDef<bool>(
+  key: 'users.vision_switch_pin',
+  type: SettingType.boolean,
+  defaultValue: false,
+  title: 'Switch to PIN-protected profiles',
+  description:
+      'Allow Face Recognition to activate profiles that require a PIN when '
+      'switching by touch.',
+  category: 'Users & Roles',
+  section: 'This Kiosk',
+  dependsOn: 'users.vision_switch',
+  dependsOnValue: 'auto',
+  alsoDependsOn: 'vision_match.face_recognition',
+  groundControl: 'vision',
+);
+
 /// The categories a fleet leader can push, in the sidebar's order: the
 /// definitions category, the name both UIs show for it and what stays per
 /// kiosk inside it (the [SettingDef.perDevice] keys it holds, in words).
@@ -18628,4 +18664,6 @@ const List<SettingDef<Object>> allSettings = [
   usersAllowedProfiles,
   usersShowInDrawer,
   usersIdleRevertMinutes,
+  usersVisionSwitch,
+  usersVisionSwitchPin,
 ];

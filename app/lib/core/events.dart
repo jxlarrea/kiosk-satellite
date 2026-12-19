@@ -1882,11 +1882,15 @@ class ActiveUserChanged extends AppEvent {
     required this.userId,
     required this.name,
     required this.roleId,
+    this.dashboard = '',
+    this.previousDashboard = '',
   });
 
   final String userId;
   final String name;
   final String roleId;
+  final String dashboard;
+  final String previousDashboard;
 
   @override
   String get wireName => 'active-user';
@@ -1897,6 +1901,33 @@ class ActiveUserChanged extends AppEvent {
     'name': name,
     'roleId': roleId,
   };
+}
+
+/// The users directory, roles or per-user tokens/PINs changed.
+class UsersDirectoryChanged extends AppEvent {
+  const UsersDirectoryChanged();
+}
+
+/// Vision Match automatically switched the active profile to [name].
+class FaceProfileSwitched extends AppEvent {
+  const FaceProfileSwitched({required this.id, required this.name});
+
+  final String id;
+  final String name;
+}
+
+/// Vision Match recognized [name] and asks to show a tappable recognition
+/// card offering to switch to [userId].
+class FaceProfilePromptRequested extends AppEvent {
+  const FaceProfilePromptRequested({
+    required this.id,
+    required this.name,
+    required this.userId,
+  });
+
+  final String id;
+  final String name;
+  final String userId;
 }
 
 /// A gesture, `ks://` link or dashboard card asked to open the Profile

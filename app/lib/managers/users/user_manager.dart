@@ -87,9 +87,21 @@ class UserManager extends Manager {
   StreamSubscription<SettingChanged>? _settingsSub;
   StreamSubscription<RemoteStatusChanged>? _gcSub;
   StreamSubscription<ActivityDetected>? _activitySub;
+  StreamSubscription<FaceArrived>? _faceArrivedSub;
+  StreamSubscription<FaceLeft>? _faceLeftSub;
+  StreamSubscription<FaceInViewChanged>? _faceInViewSub;
+  StreamSubscription<ScreensaverStateChanged>? _saverSub;
   Timer? _idleTimer;
+  DateTime? _lastTouchAt;
+  bool _activeByVision = false;
+  String? _leadGcId;
+  String? _manualTouchDismissedGcId;
+  final Set<String> _presentGcIds = {};
+  final Set<String> _promptedGcIds = {};
 
-  static const _settingKeys = {
+  static const _visionTouchGuard = Duration(seconds: 15);
+
+  static const _directorySettingKeys = {
     'users.directory',
     'users.roles',
     'users.pins',
@@ -97,8 +109,6 @@ class UserManager extends Manager {
     'users.ma_tokens',
     'users.default_profile',
     'users.allowed_profiles',
-    'users.show_in_drawer',
-    'users.idle_revert_minutes',
   };
 
   /// True once at least one household user exists or roles have been edited.
@@ -324,8 +334,19 @@ class UserManager extends Manager {
   Future<void> init() async {
     _reloadFromSettings(initial: true);
     _settingsSub = bus.on<SettingChanged>().listen((e) {
-      if (_settingKeys.contains(e.key)) {
+      if (_directorySettingKeys.contains(e.key)) {
         _reloadFromSettings();
+      } else if (e.key == defs.usersShowInDrawer.key) {
+        revision.value++;
+      } else if (e.key == defs.usersIdleRevertMinutes.key) {
+        _armIdleRevert();
+      } else if (e.key == defs.usersVisionSwitch.key ||
+          e.key == defs.usersVisionSwitchPin.key) {
+        _promptedGcIds.clear();
+        _manualTouchDismissedGcId = null;
+        final candidate =
+            _leadGcId ?? (_presentGcIds.isEmpty ? null : _presentGcIds.first);
+        if (candidate != null) _evaluateVisionFace(candidate);
       } else if (e.key == defs.haUrl.key || e.key == defs.haToken.key) {
         unawaited(refreshPersonDetails());
       } else if (e.key == defs.sendspinMaUrl.key ||
@@ -344,6 +365,14 @@ class UserManager extends Manager {
     _activitySub = bus.on<ActivityDetected>().listen((e) {
       if (e.source == 'touch') noteInteraction();
     });
+    _faceInViewSub = bus.on<FaceInViewChanged>().listen(_onFaceInView);
+    _faceArrivedSub = bus.on<FaceArrived>().listen(_onFaceArrived);
+    _faceLeftSub = bus.on<FaceLeft>().listen(_onFaceLeft);
+    _saverSub = bus.on<ScreensaverStateChanged>().listen((e) {
+      if (e.active && _activeByVision && _presentGcIds.isEmpty) {
+        _revertVisionSession('screensaver');
+      }
+    });
     _registerCommands();
     if (_haBase.isNotEmpty && _settings.get(defs.haToken).isNotEmpty) {
       unawaited(refreshPersonDetails());
@@ -356,6 +385,10 @@ class UserManager extends Manager {
     await _settingsSub?.cancel();
     await _gcSub?.cancel();
     await _activitySub?.cancel();
+    await _faceInViewSub?.cancel();
+    await _faceArrivedSub?.cancel();
+    await _faceLeftSub?.cancel();
+    await _saverSub?.cancel();
   }
 
   void _reloadFromSettings({bool initial = false}) {
@@ -378,16 +411,23 @@ class UserManager extends Manager {
     }
     final changedUser = nextActive.id != prevActive.id || nextActive != prevActive;
     activeUser.value = nextActive;
+    if (changedUser && nextActive.id != prevActive.id) {
+      _activeByVision = false;
+    }
     _armIdleRevert();
-    _bump(publishActive: !initial && changedUser);
+    _bump(
+      publishActive: !initial && changedUser,
+      previousDashboard: prevActive.dashboard,
+    );
     if (users.value.any((u) => u.personEntity.isNotEmpty)) {
       unawaited(refreshPersonDetails());
     }
   }
 
-  void _bump({bool publishActive = false}) {
+  void _bump({bool publishActive = false, String previousDashboard = ''}) {
     revision.value++;
     bus.publish(const RemoteStatusChanged('users'));
+    bus.publish(const UsersDirectoryChanged());
     if (publishActive) {
       final u = activeUser.value;
       bus.publish(
@@ -395,6 +435,8 @@ class UserManager extends Manager {
           userId: u.id,
           name: u.name,
           roleId: roleOf(u).id,
+          dashboard: u.dashboard,
+          previousDashboard: previousDashboard,
         ),
       );
     }
@@ -402,6 +444,7 @@ class UserManager extends Manager {
 
   /// Resets the idle revert clock while someone interacts with the kiosk.
   void noteInteraction() {
+    _lastTouchAt = DateTime.now();
     if (_idleTimer != null) _armIdleRevert();
   }
 
@@ -422,9 +465,184 @@ class UserManager extends Manager {
         'idle timeout: switching from ${activeUser.value.name} back to '
         '${fallback.name}',
       );
+      final prevDash = activeUser.value.dashboard;
+      _activeByVision = false;
       activeUser.value = fallback;
-      _bump(publishActive: true);
+      _bump(publishActive: true, previousDashboard: prevDash);
     });
+  }
+
+  bool get _touchActiveRecently {
+    final last = _lastTouchAt;
+    if (last == null) return false;
+    return DateTime.now().difference(last) < _visionTouchGuard;
+  }
+
+  void _onFaceInView(FaceInViewChanged e) {
+    final nextPresent = <String>{for (final p in e.people) p.id, ?e.id};
+    _promptedGcIds.removeWhere((id) => !nextPresent.contains(id));
+    if (_manualTouchDismissedGcId != null &&
+        !nextPresent.contains(_manualTouchDismissedGcId)) {
+      _manualTouchDismissedGcId = null;
+    }
+    _leadGcId = e.id;
+    _presentGcIds
+      ..clear()
+      ..addAll(nextPresent);
+    final candidate =
+        e.id ?? (nextPresent.isEmpty ? null : nextPresent.first);
+    if (candidate != null) _evaluateVisionFace(candidate);
+  }
+
+  void _onFaceArrived(FaceArrived e) {
+    _presentGcIds.add(e.id);
+    _leadGcId ??= e.id;
+    _promptedGcIds.remove(e.id);
+    if (_manualTouchDismissedGcId == e.id) {
+      _manualTouchDismissedGcId = null;
+    }
+    _evaluateVisionFace(e.id);
+  }
+
+  void _evaluateVisionFace(String gcId) {
+    if (!multiUserConfigured) return;
+    if (!_settings.visible(defs.usersVisionSwitch)) return;
+    final mode = _settings.get(defs.usersVisionSwitch);
+    if (mode == 'off') return;
+
+    final target = userForGroundControlId(gcId);
+    if (target == null) return;
+    if (!selectableUsers.any((u) => u.id == target.id)) return;
+    if (target.id == activeUser.value.id) {
+      _promptedGcIds.remove(gcId);
+      return;
+    }
+
+    // If someone manually tapped away from their own profile on the tablet,
+    // honor that choice while they are still interacting with the screen.
+    if (_manualTouchDismissedGcId == gcId && _touchActiveRecently) {
+      return;
+    }
+
+    // Never hijack the screen mid-touch if another non-default user is
+    // actively operating the kiosk.
+    final current = activeUser.value;
+    if (current.id != defaultUser.id &&
+        !current.isGuest &&
+        _touchActiveRecently) {
+      return;
+    }
+
+    if (mode == 'ask') {
+      if (_promptedGcIds.add(gcId)) {
+        bus.publish(
+          FaceProfilePromptRequested(
+            id: gcId,
+            name: target.name,
+            userId: target.id,
+          ),
+        );
+      }
+      return;
+    }
+
+    // Automatic mode: respect PIN-protected profiles unless
+    // usersVisionSwitchPin explicitly allows Vision Match to unlock them.
+    final needsPin = requiresPinForManualSwitch(target);
+    if (needsPin && !_settings.get(defs.usersVisionSwitchPin)) {
+      if (_promptedGcIds.add(gcId)) {
+        bus.publish(
+          FaceProfilePromptRequested(
+            id: gcId,
+            name: target.name,
+            userId: target.id,
+          ),
+        );
+      }
+      return;
+    }
+
+    final prevDash = current.dashboard;
+    activeUser.value = target;
+    _activeByVision = true;
+    _promptedGcIds.remove(gcId);
+    _armIdleRevert();
+    log.info(
+      name,
+      'Vision Match switched profile to ${target.name} (${roleOf(target).name})',
+    );
+    _bump(publishActive: true, previousDashboard: prevDash);
+    bus.publish(FaceProfileSwitched(id: gcId, name: target.name));
+  }
+
+  void _onFaceLeft(FaceLeft e) {
+    _presentGcIds.remove(e.id);
+    _promptedGcIds.remove(e.id);
+    if (_leadGcId == e.id) _leadGcId = null;
+    if (_manualTouchDismissedGcId == e.id) _manualTouchDismissedGcId = null;
+    if (!_activeByVision) return;
+    final current = activeUser.value;
+    if (resolvedGroundControlId(current) != e.id) return;
+    if (_touchActiveRecently) return;
+    // If another recognized allowed user is still standing at the kiosk in
+    // automatic mode, hand off to them; otherwise revert to defaultUser.
+    if (_settings.visible(defs.usersVisionSwitch) &&
+        _settings.get(defs.usersVisionSwitch) == 'auto') {
+      for (final otherGcId in _presentGcIds) {
+        final other = userForGroundControlId(otherGcId);
+        if (other != null &&
+            selectableUsers.any((u) => u.id == other.id) &&
+            (!requiresPinForManualSwitch(other) ||
+                _settings.get(defs.usersVisionSwitchPin))) {
+          final prevDash = current.dashboard;
+          activeUser.value = other;
+          _activeByVision = true;
+          _armIdleRevert();
+          _bump(publishActive: true, previousDashboard: prevDash);
+          bus.publish(FaceProfileSwitched(id: otherGcId, name: other.name));
+          return;
+        }
+      }
+    }
+    _revertVisionSession('departure');
+  }
+
+  void _revertVisionSession(String reason) {
+    final fallback = defaultUser;
+    final current = activeUser.value;
+    _activeByVision = false;
+    if (current.id == fallback.id) return;
+    log.info(
+      name,
+      'Vision Match $reason: switching from ${current.name} back to '
+      '${fallback.name}',
+    );
+    final prevDash = current.dashboard;
+    activeUser.value = fallback;
+    _armIdleRevert();
+    _bump(publishActive: true, previousDashboard: prevDash);
+  }
+
+  /// Handles tapping a Vision Match "Tap to switch profile" recognition card:
+  /// switches directly when no PIN is required, or opens the Profile Switcher
+  /// PIN keypad targeted to [userId].
+  void activateFromVisionPrompt(String userId) {
+    final target = userById(userId);
+    if (target == null) return;
+    if (!selectableUsers.any((u) => u.id == target.id)) return;
+    if (requiresPinForManualSwitch(target)) {
+      bus.publish(ProfileSwitcherRequested(targetUserId: target.id));
+      return;
+    }
+    final prevDash = activeUser.value.dashboard;
+    final changed = activeUser.value.id != target.id;
+    activeUser.value = target;
+    _activeByVision = true;
+    _armIdleRevert();
+    if (changed) {
+      log.info(name, 'Vision Match prompt activated: ${target.name}');
+      _bump(publishActive: true, previousDashboard: prevDash);
+    }
   }
 
   /// Switches the active user session. Returns an error code (`no_such_user`,
@@ -434,6 +652,7 @@ class UserManager extends Manager {
     String userId, {
     String? pin,
     bool bypassPin = false,
+    bool fromDeviceTouch = false,
   }) {
     final target = userById(userId.trim().isEmpty ? guestUserId : userId.trim());
     if (target == null) return 'no_such_user';
@@ -444,12 +663,25 @@ class UserManager extends Manager {
       if (pin == null || pin.isEmpty) return 'pin_required';
       if (!verifyUserPin(target.id, pin)) return 'wrong_pin';
     }
-    final changed = activeUser.value.id != target.id;
+    final prevUser = activeUser.value;
+    final prevDash = prevUser.dashboard;
+    final changed = prevUser.id != target.id;
     activeUser.value = target;
-    _armIdleRevert();
+    _activeByVision = false;
+    _promptedGcIds.clear();
     if (changed) {
+      if (fromDeviceTouch) {
+        noteInteraction();
+        final prevGc = resolvedGroundControlId(prevUser);
+        _manualTouchDismissedGcId = prevGc.isEmpty ? null : prevGc;
+      } else {
+        _manualTouchDismissedGcId = null;
+      }
+      _armIdleRevert();
       log.info(name, 'active user: ${target.name} (${roleOf(target).name})');
-      _bump(publishActive: true);
+      _bump(publishActive: true, previousDashboard: prevDash);
+    } else {
+      _armIdleRevert();
     }
     return null;
   }

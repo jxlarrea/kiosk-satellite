@@ -145,5 +145,18 @@
   "usersPermSwitchProfilesTitle": "Chuyển đổi hồ sơ",
   "usersPermSwitchProfilesDesc": "Mở trình chuyển hồ sơ và chuyển sang người dùng được phép khác trên kiosk này.",
   "usersPermSwitchProfilesShort": "Chuyển đổi hồ sơ",
-  "usersErrorPinInvalid": "Nhập mã PIN từ 4 đến 8 chữ số."
+  "usersErrorPinInvalid": "Nhập mã PIN từ 4 đến 8 chữ số.",
+  "usersConditionActiveUser": "Người dùng đang hoạt động",
+  "usersConditionActiveRole": "Vai trò đang hoạt động",
+  "usersConditionAnyUser": "Bất kỳ người dùng nào",
+  "usersConditionAnyRole": "Bất kỳ vai trò nào",
+  "settingUsersVisionSwitchTitle": "Chuyển hồ sơ bằng Vision Match",
+  "settingUsersVisionSwitchDescription": "Chuyển sang hồ sơ của người được nhận diện khi Nhận diện khuôn mặt thấy họ trước kiosk này.",
+  "usersVisionSwitchOff": "Đã tắt",
+  "usersVisionSwitchAuto": "Tự động chuyển",
+  "usersVisionSwitchAsk": "Hỏi trên thẻ nhận diện",
+  "settingUsersVisionSwitchPinTitle": "Chuyển sang hồ sơ được bảo vệ bằng mã PIN",
+  "settingUsersVisionSwitchPinDescription": "Cho phép Nhận diện khuôn mặt kích hoạt các hồ sơ yêu cầu mã PIN khi chuyển bằng cảm ứng.",
+  "usersRecognitionProfileSwitched": "Đã chuyển hồ sơ",
+  "usersRecognitionTapToSwitch": "Chạm để chuyển hồ sơ"
 }

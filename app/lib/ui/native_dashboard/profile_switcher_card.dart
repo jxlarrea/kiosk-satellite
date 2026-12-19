@@ -25,7 +25,7 @@ double profileSwitcherCardHeight(
   if (measured != null) return measured;
   final k = m.rowHeight / 56;
   final showRole = profileSwitcherShowsRole(card.config);
-  final chip = (showRole ? 40 * k : 34 * k).roundToDouble();
+  final chip = (showRole ? 42 * k : 38 * k).roundToDouble();
   final hasTitle = '${card.config['name'] ?? ''}'.trim().isNotEmpty;
   final head = hasTitle ? m.name * 1.3 + m.gap : 0.0;
   return 2 * m.pad + head + chip;
@@ -167,7 +167,7 @@ class ProfileSwitcherCard extends StatelessWidget {
     final customTitle = '${card.config['name'] ?? ''}'.trim();
     final activeId = feed.activeUser.id;
     final users = feed.selectableUsers;
-    final chipHeight = (showRole ? 40 * k : 34 * k).roundToDouble();
+    final chipHeight = (showRole ? 42 * k : 38 * k).roundToDouble();
     final discSize = chipHeight - 8;
     final radius = BorderRadius.circular(chipHeight / 2);
 
@@ -330,9 +330,7 @@ class ProfileSwitcherCard extends StatelessWidget {
                           userName,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: scope.secondaryText.copyWith(
-                            fontSize: m.name * .93,
-                            color: t.text,
+                          style: scope.titleText.copyWith(
                             fontWeight: active
                                 ? FontWeight.w600
                                 : FontWeight.w500,

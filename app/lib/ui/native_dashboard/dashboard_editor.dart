@@ -5533,6 +5533,8 @@ String conditionTypeName(BuildContext context, String type) {
     'screen' => l.nativeDashboardsConditionScreen,
     'time' => l.alarmsTime,
     'person_at_kiosk' => l.nativeDashboardsConditionPerson,
+    'active_user' => l.usersConditionActiveUser,
+    'active_role' => l.usersConditionActiveRole,
     'this_kiosk' => l.nativeDashboardsConditionKiosk,
     'kiosk_state' => l.nativeDashboardsConditionKioskState,
     'and' => l.nativeDashboardsConditionAnd,
@@ -5862,6 +5864,29 @@ class _ConditionBoxState extends State<_ConditionBox> {
             for (final p in widget.manager.people()) (p.id, p.name),
           ], none: l.screensaverFaceWhoOptionAnyone),
         ];
+      case 'active_user':
+        return [
+          _chips('users', [
+            for (final u in widget.manager.userList())
+              (u.id, u.id == 'guest' ? l.usersGuestName : u.name),
+          ], none: l.usersConditionAnyUser),
+        ];
+      case 'active_role':
+        return [
+          _chips('roles', [
+            for (final r in widget.manager.roleList())
+              (
+                r.id,
+                switch (r.id) {
+                  'admin' when r.name == 'Admin' => l.usersRoleAdmin,
+                  'household' when r.name == 'Household' => l.usersRoleHousehold,
+                  'restricted' when r.name == 'Restricted' => l.usersRoleRestricted,
+                  'guest' when r.name == 'Guest' => l.usersRoleGuest,
+                  _ => r.name,
+                },
+              ),
+          ], none: l.usersConditionAnyRole),
+        ];
       case 'this_kiosk':
         return [
           _chips('kiosks', [
@@ -5976,6 +6001,8 @@ class _PreviewAsDialog extends StatelessWidget {
         final p = preview ?? const VisibilityPreview();
         void set({
           Object? people = _keep,
+          Object? activeUser = _keep,
+          Object? activeRole = _keep,
           Object? time = _keep,
           Object? screen = _keep,
           Object? kiosk = _keep,
@@ -5983,6 +6010,12 @@ class _PreviewAsDialog extends StatelessWidget {
         }) {
           final next = VisibilityPreview(
             people: people == _keep ? p.people : people as Set<String>?,
+            activeUser: activeUser == _keep
+                ? p.activeUser
+                : activeUser as String?,
+            activeRole: activeRole == _keep
+                ? p.activeRole
+                : activeRole as String?,
             time: time == _keep ? p.time : time as DateTime?,
             screen: screen == _keep ? p.screen : screen as String?,
             kiosk: kiosk == _keep ? p.kiosk : kiosk as String?,
@@ -6033,6 +6066,50 @@ class _PreviewAsDialog extends StatelessWidget {
                           '\u0000nobody' => <String>{},
                           final id => {id},
                         },
+                      ),
+                    ),
+                  ),
+                  _Row(
+                    title: l.usersConditionActiveUser,
+                    child: KsDropdown<String>(
+                      value: p.activeUser ?? '',
+                      items: [
+                        asItIs(),
+                        for (final u in manager.userList())
+                          DropdownMenuItem(
+                            value: u.id,
+                            child: Text(
+                              u.id == 'guest' ? l.usersGuestName : u.name,
+                            ),
+                          ),
+                      ],
+                      onChanged: (v) => set(
+                        activeUser: (v == null || v.isEmpty) ? null : v,
+                      ),
+                    ),
+                  ),
+                  _Row(
+                    title: l.usersConditionActiveRole,
+                    child: KsDropdown<String>(
+                      value: p.activeRole ?? '',
+                      items: [
+                        asItIs(),
+                        for (final r in manager.roleList())
+                          DropdownMenuItem(
+                            value: r.id,
+                            child: Text(switch (r.id) {
+                              'admin' when r.name == 'Admin' => l.usersRoleAdmin,
+                              'household' when r.name == 'Household' =>
+                                l.usersRoleHousehold,
+                              'restricted' when r.name == 'Restricted' =>
+                                l.usersRoleRestricted,
+                              'guest' when r.name == 'Guest' => l.usersRoleGuest,
+                              _ => r.name,
+                            }),
+                          ),
+                      ],
+                      onChanged: (v) => set(
+                        activeRole: (v == null || v.isEmpty) ? null : v,
                       ),
                     ),
                   ),

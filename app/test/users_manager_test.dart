@@ -5,17 +5,22 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:kiosk_satellite/app_container.dart';
 import 'package:kiosk_satellite/core/command_registry.dart';
 import 'package:kiosk_satellite/core/event_bus.dart';
+import 'package:kiosk_satellite/core/events.dart';
 import 'package:kiosk_satellite/core/logging.dart';
+import 'package:kiosk_satellite/managers/calendar/calendar_model.dart';
 import 'package:kiosk_satellite/managers/ground_control/mine.dart'
     show Speaking, resolveMine;
 import 'package:kiosk_satellite/managers/kiosk/kiosk_link.dart';
 import 'package:kiosk_satellite/managers/kiosk/kiosk_manager.dart';
+import 'package:kiosk_satellite/managers/navigation/compass_layout.dart';
+import 'package:kiosk_satellite/managers/native_dashboards/dashboard_conditions.dart';
 import 'package:kiosk_satellite/managers/native_dashboards/dashboard_model.dart';
 import 'package:kiosk_satellite/managers/native_dashboards/dashboard_socket.dart';
 import 'package:kiosk_satellite/managers/native_dashboards/dashboard_users.dart';
 import 'package:kiosk_satellite/managers/native_dashboards/native_dashboard_manager.dart';
 import 'package:kiosk_satellite/managers/settings/definitions.dart' as defs;
 import 'package:kiosk_satellite/managers/settings/settings_manager.dart';
+import 'package:kiosk_satellite/managers/todo/todo_model.dart';
 import 'package:kiosk_satellite/managers/users/user_manager.dart';
 import 'package:kiosk_satellite/managers/users/user_model.dart';
 import 'package:kiosk_satellite/ui/kiosk_drawer.dart';
@@ -699,7 +704,41 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(container.users.users.value.length, 1);
-    expect(container.users.users.value.single.name, 'Maya');
+    final createdMaya = container.users.users.value.single;
+    expect(createdMaya.name, 'Maya');
+
+    // Open UserEditSubpage for existing user: no Save/Cancel buttons, summary shows only role + person, and edits auto-save live.
+    await container.commands.execute('usersSaveUser', {
+      'id': createdMaya.id,
+      'name': 'Maya',
+      'roleId': 'admin',
+      'personEntity': 'person.maya',
+      'calendar': 'calendar.maya',
+      'todoList': 'todo.maya',
+      'requirePinToSwitch': false,
+    });
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: UserEditSubpage(
+              container: container,
+              userId: createdMaya.id,
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Save'), findsNothing);
+    expect(find.text('Cancel'), findsNothing);
+    expect(find.text('Admin · person.maya'), findsOneWidget);
+
+    // Toggle Require PIN when switching manually -> auto-saves immediately without clicking Save.
+    await tester.tap(find.byType(Switch).first);
+    await tester.pumpAndSettle();
+    expect(container.users.userById(createdMaya.id)!.requirePinToSwitch, isTrue);
   });
 
   test(
@@ -918,6 +957,316 @@ void main() {
       });
       expect(badPin.ok, isFalse);
       expect(badPin.error, contains('4 to 8 digit PIN'));
+    },
+  );
+
+  test(
+    'Phase 2: effectiveStartUrl, effectiveHaWebToken, effectiveMaToken and active-user Calendar/To-do focus follow active user',
+    () async {
+      SharedPreferences.setMockInitialValues({});
+      final container = AppContainer();
+      await container.settings.init();
+      await container.settings.set(defs.haUrl, 'http://ha.local:8123');
+      await container.settings.set(defs.haToken, 'main_ha_token');
+      await container.settings.set(
+        defs.startUrl,
+        'http://ha.local:8123/lovelace/default',
+      );
+      await container.settings.set(defs.sendspinMaUrl, 'http://ma.local:8095');
+      await container.settings.set(defs.sendspinMaToken, 'main_ma_token');
+      await container.settings.set(defs.usersIdleRevertMinutes, '0');
+      await container.settings.set(
+        defs.calendarCalendars,
+        encodeCalendars([
+          const CalendarSource(
+            entity: 'calendar.family',
+            name: 'Family',
+            color: '72,130,132',
+            on: true,
+          ),
+          const CalendarSource(
+            entity: 'calendar.maya',
+            name: 'Maya',
+            color: '138,90,156',
+            on: true,
+          ),
+        ]),
+      );
+      await container.users.init();
+      await container.calendar.init();
+      await container.todo.init();
+      container.todo.feed(
+        lists: const [
+          TodoDirectoryEntry(entity: 'todo.shopping', name: 'Shopping'),
+          TodoDirectoryEntry(entity: 'todo.maya', name: 'Maya Tasks'),
+        ],
+        items: const {},
+      );
+      addTearDown(() async {
+        await container.todo.dispose();
+        await container.calendar.dispose();
+        await container.users.dispose();
+      });
+
+      // Initially Guest: falls back to main HA/MA tokens and default start URL.
+      expect(container.effectiveHaWebToken, 'main_ha_token');
+      expect(container.effectiveMaToken, 'main_ma_token');
+      expect(
+        container.effectiveStartUrl,
+        'http://ha.local:8123/lovelace/default',
+      );
+      expect(container.calendar.focus.value.isEmpty, isTrue);
+
+      // Save Maya with personal dashboard, HA token, MA token, calendar and to-do list, plus Alex without personal tokens.
+      await container.commands.execute('usersSaveUser', {
+        'name': 'Maya',
+        'roleId': 'household',
+        'dashboard': 'lovelace/maya',
+        'haToken': 'maya_personal_ha_token',
+        'maToken': 'maya_personal_ma_token',
+        'calendar': 'calendar.maya',
+        'todoList': 'todo.maya',
+      });
+      await container.commands.execute('usersSaveUser', {
+        'name': 'Alex',
+        'roleId': 'admin',
+        'dashboard': 'ks://dashboard/alex-office',
+      });
+      final maya = container.users.users.value.firstWhere(
+        (u) => u.name == 'Maya',
+      );
+      final alex = container.users.users.value.firstWhere(
+        (u) => u.name == 'Alex',
+      );
+
+      // Switch to Maya: personal Lovelace dashboard URL, HA token, MA token, Calendar focus and To-do startList activate.
+      expect(container.users.switchActiveUser(maya.id), isNull);
+      await Future<void>.delayed(Duration.zero);
+      expect(container.effectiveStartUrl, 'http://ha.local:8123/lovelace/maya');
+      expect(container.browser.startUrl, 'http://ha.local:8123/lovelace/maya');
+      expect(container.effectiveHaWebToken, 'maya_personal_ha_token');
+      expect(container.effectiveMaToken, 'maya_personal_ma_token');
+      expect(container.calendar.focus.value.lead, 'calendar.maya');
+      expect(container.calendar.focus.value.leadName, 'Maya');
+      expect(container.calendar.focus.value.leadId, isNull);
+      expect(container.todo.startList(), 'todo.maya');
+
+      // Switch to Alex (Native Dashboard, no personal tokens): WebView token falls back to main HA token and MA token falls back to main MA token.
+      expect(
+        container.users.switchActiveUser(alex.id, bypassPin: true),
+        isNull,
+      );
+      await Future<void>.delayed(Duration.zero);
+      expect(container.effectiveStartUrl, 'ks://dashboard/alex-office');
+      expect(container.effectiveHaWebToken, 'main_ha_token');
+      expect(container.effectiveMaToken, 'main_ma_token');
+      expect(container.calendar.focus.value.isEmpty, isTrue);
+    },
+  );
+
+  test(
+    'Phase 2: Native Dashboard active_user and active_role visibility conditions and Preview-as overrides',
+    () {
+      final base = VisibilityInputs(
+        state: (_) => null,
+        width: 1200,
+        now: DateTime(2026, 12, 19, 10),
+        activeUserId: 'u_maya',
+        activeRoleId: 'household',
+      );
+      expect(
+        conditionMet({
+          'condition': 'active_user',
+          'users': ['u_maya'],
+        }, base),
+        isTrue,
+      );
+      expect(
+        conditionMet({
+          'condition': 'active_user',
+          'users': ['u_alex', 'guest'],
+        }, base),
+        isFalse,
+      );
+      expect(
+        conditionMet({
+          'condition': 'active_role',
+          'roles': ['admin'],
+        }, base),
+        isFalse,
+      );
+      expect(
+        conditionMet({
+          'condition': 'active_role',
+          'roles': ['household', 'admin'],
+        }, base),
+        isTrue,
+      );
+
+      // Preview-as overrides activeUser and activeRole cleanly.
+      const preview = VisibilityPreview(
+        activeUser: 'u_alex',
+        activeRole: 'admin',
+      );
+      final overridden = preview.apply(base);
+      expect(
+        conditionMet({
+          'condition': 'active_user',
+          'users': ['u_alex'],
+        }, overridden),
+        isTrue,
+      );
+      expect(
+        conditionMet({
+          'condition': 'active_role',
+          'roles': ['admin'],
+        }, overridden),
+        isTrue,
+      );
+    },
+  );
+
+  test(
+    'Phase 2: Ground Control Vision Match automatic switching, PIN protection, ask prompt, touch guard and departure revert',
+    () async {
+      final gcPeople = const [
+        {'id': 'gc_maya', 'name': 'Maya'},
+        {'id': 'gc_xavier', 'name': 'Xavier'},
+        {'id': 'gc_leo', 'name': 'Leo'},
+      ];
+      final users = await bootUsers(
+        gcPeople: gcPeople,
+        idleUnit: const Duration(seconds: 60),
+      );
+      // Enable Camera + Ground Control Vision Match Face Recognition so users.vision_switch is visible.
+      await settings.set(defs.cameraEnabled, true);
+      await settings.set(defs.groundControlEnabled, true);
+      await settings.set(defs.groundControlAddress, 'http://gc.local:8765');
+      await settings.set(defs.visionMatchEnabled, true);
+      await settings.set(defs.visionMatchFaceRecognition, true);
+      await settings.set(defs.usersVisionSwitch, 'auto');
+      await settings.set(defs.usersVisionSwitchPin, false);
+
+      final switchedEvents = <FaceProfileSwitched>[];
+      final promptEvents = <FaceProfilePromptRequested>[];
+      final sub1 = bus.on<FaceProfileSwitched>().listen(switchedEvents.add);
+      final sub2 = bus.on<FaceProfilePromptRequested>().listen(
+        promptEvents.add,
+      );
+      addTearDown(() async {
+        await sub1.cancel();
+        await sub2.cancel();
+      });
+
+      await commands.execute('usersSaveUser', {
+        'name': 'Xavier',
+        'roleId': 'admin',
+        'groundControlId': 'gc_xavier',
+        'pin': '4210',
+        'requirePinToSwitch': true,
+      });
+      await commands.execute('usersSaveUser', {
+        'name': 'Maya',
+        'roleId': 'household',
+        'groundControlId': 'gc_maya',
+        'requirePinToSwitch': false,
+      });
+      await commands.execute('usersSaveUser', {
+        'name': 'Leo',
+        'roleId': 'restricted',
+        'groundControlId': 'gc_leo',
+        'requirePinToSwitch': false,
+      });
+
+      // 1. Unlocked Maya arrives -> switches automatically and reverts on departure.
+      bus.publish(const FaceArrived(id: 'gc_maya', name: 'Maya'));
+      await Future<void>.delayed(Duration.zero);
+      expect(users.activeUser.value.name, 'Maya');
+      expect(switchedEvents.length, 1);
+      expect(switchedEvents.single.name, 'Maya');
+
+      bus.publish(const FaceLeft(id: 'gc_maya', name: 'Maya'));
+      await Future<void>.delayed(Duration.zero);
+      expect(users.activeUser.value.isGuest, isTrue);
+
+      // 2. PIN-protected Xavier arrives with usersVisionSwitchPin=false -> prompts instead of bypassing PIN.
+      bus.publish(const FaceArrived(id: 'gc_xavier', name: 'Xavier'));
+      await Future<void>.delayed(Duration.zero);
+      expect(users.activeUser.value.isGuest, isTrue);
+      expect(promptEvents.length, 1);
+      expect(promptEvents.single.name, 'Xavier');
+      bus.publish(const FaceLeft(id: 'gc_xavier', name: 'Xavier'));
+      await Future<void>.delayed(Duration.zero);
+
+      // 3. Enable usersVisionSwitchPin=true -> PIN-protected Xavier switches automatically on arrival and reverts on FaceLeft!
+      await settings.set(defs.usersVisionSwitchPin, true);
+      bus.publish(const FaceArrived(id: 'gc_xavier', name: 'Xavier'));
+      await Future<void>.delayed(Duration.zero);
+      expect(users.activeUser.value.name, 'Xavier');
+
+      bus.publish(const FaceLeft(id: 'gc_xavier', name: 'Xavier'));
+      await Future<void>.delayed(Duration.zero);
+      expect(users.activeUser.value.isGuest, isTrue);
+
+      // 4. Maya arrives, touches the screen and Leo walks past behind her -> anti-hijack guard keeps Maya active!
+      bus.publish(const FaceArrived(id: 'gc_maya', name: 'Maya'));
+      await Future<void>.delayed(Duration.zero);
+      expect(users.activeUser.value.name, 'Maya');
+      users.noteInteraction();
+      bus.publish(const FaceArrived(id: 'gc_leo', name: 'Leo'));
+      await Future<void>.delayed(Duration.zero);
+      expect(users.activeUser.value.name, 'Maya');
+
+      // 5. 'ask' mode emits prompt on live FaceInViewChanged (without requiring a new FaceArrived) and deduplicates consecutive frames.
+      users.switchActiveUser('guest');
+      await settings.set(defs.usersVisionSwitch, 'ask');
+      await Future<void>.delayed(Duration.zero);
+      promptEvents.clear();
+      bus.publish(const FaceInViewChanged());
+      await Future<void>.delayed(Duration.zero);
+      bus.publish(const FaceInViewChanged(id: 'gc_maya', name: 'Maya'));
+      await Future<void>.delayed(Duration.zero);
+      bus.publish(const FaceInViewChanged(id: 'gc_maya', name: 'Maya'));
+      await Future<void>.delayed(Duration.zero);
+      expect(users.activeUser.value.isGuest, isTrue);
+      expect(promptEvents.length, 1);
+      expect(promptEvents.single.name, 'Maya');
+      users.activateFromVisionPrompt(promptEvents.single.userId);
+      expect(users.activeUser.value.name, 'Maya');
+
+      // 6. Remote switch back to Guest while Maya is still in view immediately switches back when 'auto' mode is enabled.
+      users.switchActiveUser('guest');
+      await settings.set(defs.usersVisionSwitch, 'auto');
+      await Future<void>.delayed(Duration.zero);
+      expect(users.activeUser.value.name, 'Maya');
+
+      // 7. CompassLayout.withPersonalDashboard swaps an explicit native_dashboard center to the active user's personal dashboard.
+      const baseCompass = CompassLayout(
+        center: CompassView('native_dashboard', path: 'home-small'),
+        left: [CompassView.menu],
+      );
+      final guestCompass = baseCompass.withPersonalDashboard(
+        nativePath: null,
+        hasPersonalObjectOverride: false,
+      );
+      expect(guestCompass.center.path, 'home-small');
+      final xavierCompass = baseCompass.withPersonalDashboard(
+        nativePath: 'replace-test',
+        hasPersonalObjectOverride: true,
+      );
+      expect(xavierCompass.center.kind, 'native_dashboard');
+      expect(xavierCompass.center.path, 'replace-test');
+
+      // 8. CompassLayout.whereSidesAllowed collapses disallowed views inward so menu moves from left[1] to left[0] with no empty slot.
+      const twoLeft = CompassLayout(
+        center: CompassView('native_dashboard', path: 'home-small'),
+        left: [CompassView('app_launcher'), CompassView.menu],
+      );
+      final collapsed = twoLeft.whereSidesAllowed(
+        (v) => v.isMenu || v.kind != 'app_launcher',
+      );
+      expect(collapsed.left, const [CompassView.menu]);
+      expect(collapsed.slotOf(CompassView.menu), const CompassSlot(CompassArm.left, 0));
     },
   );
 }

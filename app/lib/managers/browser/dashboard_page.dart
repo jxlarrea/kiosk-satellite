@@ -60,16 +60,26 @@ bool rotationHasSlots(SettingsManager settings) {
 /// for the Home Assistant Dashboard screensaver (set, or on the schedule)
 /// and Voice Satellite running in the dashboard. Without any of them the
 /// page is never loaded.
-bool dashboardPageNeeded(SettingsManager settings) {
+bool dashboardPageNeeded(
+  SettingsManager settings, {
+  String Function()? startUrlOverride,
+}) {
+  final start = startUrlOverride?.call().trim() ?? '';
+  final defaultStart = settings.get(defs.startUrl);
+  final effectiveStart = start.isNotEmpty ? start : defaultStart;
   if (settings.get(defs.navStyle) != 'compass') {
-    if (!isNativeDashboardLink(settings.get(defs.startUrl))) return true;
+    if (!isNativeDashboardLink(effectiveStart)) return true;
     if (rotationHasSlots(settings)) return true;
   } else {
     // A native start dashboard is drawn by the app, so the view that
     // stands for the start dashboard needs no page.
     final layout = CompassLayout.decode(
       settings.get(defs.navCompassLayout),
-    ).withNativeHome(nativeDashboardPath(settings.get(defs.startUrl)));
+    ).withPersonalDashboard(
+      nativePath: nativeDashboardPath(effectiveStart),
+      hasPersonalObjectOverride:
+          start.isNotEmpty && start != defaultStart.trim(),
+    );
     if (layout.dashboards.isNotEmpty) return true;
   }
   if (settings.get(defs.voiceRuntime) == 'dashboard') return true;
@@ -80,16 +90,29 @@ bool dashboardPageNeeded(SettingsManager settings) {
   ).any((entry) => entry['mode'] == 'dashboard');
 }
 
-/// Keeps [needed] on [dashboardPageNeeded] as the settings change.
-StreamSubscription<SettingChanged> followDashboardPage(
+/// Keeps [needed] on [dashboardPageNeeded] as the settings or active user
+/// change.
+List<StreamSubscription<Object?>> followDashboardPage(
   SettingsManager settings,
   EventBus bus,
-  ValueNotifier<bool> needed,
-) {
-  needed.value = dashboardPageNeeded(settings);
-  return bus.on<SettingChanged>().listen((e) {
-    if (dashboardPageKeys.contains(e.key)) {
-      needed.value = dashboardPageNeeded(settings);
-    }
-  });
+  ValueNotifier<bool> needed, {
+  String Function()? startUrlOverride,
+}) {
+  void sync() {
+    needed.value = dashboardPageNeeded(
+      settings,
+      startUrlOverride: startUrlOverride,
+    );
+  }
+
+  sync();
+  return [
+    bus.on<SettingChanged>().listen((e) {
+      if (dashboardPageKeys.contains(e.key) || e.key == defs.haUrl.key) {
+        sync();
+      }
+    }),
+    bus.on<ActiveUserChanged>().listen((_) => sync()),
+    bus.on<UsersDirectoryChanged>().listen((_) => sync()),
+  ];
 }

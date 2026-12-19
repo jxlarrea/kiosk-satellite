@@ -294,7 +294,9 @@ async function flushSettingsUpdates() {
     if (runtimeStateSettings.has(setting.key)) {
       if (setting.key === 'calendar.calendars') renderCalendarPage();
       if (setting.key === 'todo.lists' || setting.key === 'todo.hidden') refreshTodoPage();
-      if (setting.key.startsWith('users.')) refreshUsersPage();
+      if (setting.key.startsWith('users.') && document.querySelector('#tab-users.active')) {
+        refreshUsersPage();
+      }
       continue;
     }
     const shapeChanged = JSON.stringify({ ...previous, value: null })
@@ -340,7 +342,9 @@ async function flushSettingsUpdates() {
     // Slideshow card (issue #1522), and Fill the screen reveals Crop around
     // faces there (issue #1552), in place the same way.
     if (!shapeChanged && ['intercom.hangup_key', 'intercom.video', 'intercom.answer_mode',
-      'screensaver.immich_progress_bar', 'screensaver.immich_fill'].includes(setting.key)) {
+      'screensaver.immich_progress_bar', 'screensaver.immich_fill',
+      'users.vision_switch', 'users.vision_switch_pin',
+      'users.show_in_drawer', 'users.idle_revert_minutes'].includes(setting.key)) {
       const byKey = Object.fromEntries(state.settings.map(s => [s.key, s]));
       if ((!rows.length && !depSatisfied(setting, byKey)) || (rows.length
           && rows.every(row => row.updateSetting?.() && syncGatedRows(setting.key, row)))) {

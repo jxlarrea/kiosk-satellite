@@ -36,6 +36,7 @@ import '../core/events.dart';
 import '../managers/native_dashboards/dashboard_model.dart'
     show NativeDashboard;
 import '../managers/browser/carousel_script.dart';
+import '../managers/browser/dashboard_page.dart' show isNativeDashboardLink;
 import '../managers/screensaver/screensaver_manager.dart';
 import '../managers/browser/color_scheme_script.dart';
 import '../managers/browser/disable_suspend_script.dart';
@@ -343,7 +344,11 @@ class _KioskScreenState extends State<KioskScreen>
   StreamSubscription<WebViewRebuildRequested>? _rebuildSub;
   StreamSubscription<WebViewMissing>? _missingSub;
   StreamSubscription<ActiveUserChanged>? _activeUserSub;
+  StreamSubscription<UsersDirectoryChanged>? _usersDirSub;
   StreamSubscription<ProfileSwitcherRequested>? _profileSwitcherSub;
+
+  String _lastEffectiveHaToken = '';
+  String _lastEffectiveStartUrl = '';
 
   /// Whether the Activity has attached to the process-wide engine. The
   /// dashboard WebView build waits for this: the Dart isolate boots in
@@ -774,6 +779,81 @@ class _KioskScreenState extends State<KioskScreen>
     return true;
   }
 
+  void _closeDisallowedOverlaysForRole() {
+    if (!c.users.multiUserConfigured) return;
+    final perms = c.users.activeRole.permissions;
+    if (perms.admin) return;
+    if (!perms.media && c.musicLibrary.visible.value) {
+      c.musicLibrary.visible.value = false;
+    }
+    if (!perms.calendarTodo) {
+      if (c.calendar.visible.value) c.calendar.visible.value = false;
+      if (c.todo.visible.value) c.todo.visible.value = false;
+    }
+    if (!perms.alarmsTimers) {
+      if (c.alarms.visible.value) c.alarms.visible.value = false;
+      if (c.voiceTimers.visible.value) c.voiceTimers.visible.value = false;
+    }
+    if (!perms.cameras && c.camera.activeViewId.value != null) {
+      c.camera.hideView(instant: true);
+    }
+    if (!perms.intercom && c.intercom.rosterVisible.value) {
+      c.intercom.rosterVisible.value = false;
+    }
+    if (!perms.apps && c.launcher.visible.value) {
+      c.launcher.visible.value = false;
+    }
+  }
+
+  void _syncActiveUserSession({required bool switchedUser}) {
+    final nextToken = c.effectiveHaWebToken.trim();
+    final nextStart = c.effectiveStartUrl.trim();
+    final tokenChanged = nextToken != _lastEffectiveHaToken;
+    final startChanged = nextStart != _lastEffectiveStartUrl;
+    _lastEffectiveHaToken = nextToken;
+    _lastEffectiveStartUrl = nextStart;
+
+    if (switchedUser) {
+      c.browser.dismissOverlay();
+    }
+    if ((switchedUser || startChanged) &&
+        !_compass.enabled &&
+        c.nativeDashboards.current.value != null) {
+      c.nativeDashboards.close();
+    }
+
+    if (tokenChanged && c.settings.get(defs.haAutoLogin)) {
+      setState(() {
+        _drawerRestricted = _menuRestrictedByDefault;
+        _webViewEpoch++;
+        _rebuildFromStart = true;
+        _autoLoginReplace = '${DateTime.now().microsecondsSinceEpoch}';
+      });
+      return;
+    }
+
+    setState(() {
+      _drawerRestricted = _menuRestrictedByDefault;
+    });
+
+    if (startChanged && !_compass.enabled && !isNativeDashboardLink(nextStart)) {
+      final path = c.homeAssistant.viewPathOfUrl(nextStart);
+      if (path != null && path.isNotEmpty) {
+        unawaited(
+          c.homeAssistant.navigateToViewPath(path, awaitSelfHeal: false).then((
+            moved,
+          ) {
+            if (moved != 'navigated' && nextStart.isNotEmpty) {
+              unawaited(c.browser.loadUrl(nextStart));
+            }
+          }),
+        );
+      } else if (nextStart.isNotEmpty) {
+        unawaited(c.browser.loadUrl(nextStart));
+      }
+    }
+  }
+
   Future<void> _onSettingChanged(SettingChanged e) async {
     // Lockdown flipping is the one key-capture state with no listener of
     // its own here; the sync is diffed, so the rest cost nothing.
@@ -876,6 +956,8 @@ class _KioskScreenState extends State<KioskScreen>
     // token belongs to should land on the dashboard, not on a view the old
     // user was browsing, or the login form a failed token left behind.
     if (e.key == defs.haToken.key && c.settings.get(defs.haAutoLogin)) {
+      _lastEffectiveHaToken = c.effectiveHaWebToken.trim();
+      _lastEffectiveStartUrl = c.effectiveStartUrl.trim();
       setState(() {
         _webViewEpoch++;
         _rebuildFromStart = true;
@@ -1113,11 +1195,17 @@ class _KioskScreenState extends State<KioskScreen>
     c.browser.pageNeeded.addListener(_onPageNeeded);
     _settingsSub = c.bus.on<SettingChanged>().listen(_onSettingChanged);
     _gestureSub = c.bus.on<KioskExitGesture>().listen(_onExitGesture);
+    _lastEffectiveHaToken = c.effectiveHaWebToken.trim();
+    _lastEffectiveStartUrl = c.effectiveStartUrl.trim();
     _activeUserSub = c.bus.on<ActiveUserChanged>().listen((_) {
       if (!mounted) return;
-      setState(() {
-        _drawerRestricted = _menuRestrictedByDefault;
-      });
+      _closeDisallowedOverlaysForRole();
+      _syncActiveUserSession(switchedUser: true);
+    });
+    _usersDirSub = c.bus.on<UsersDirectoryChanged>().listen((_) {
+      if (!mounted) return;
+      _closeDisallowedOverlaysForRole();
+      _syncActiveUserSession(switchedUser: false);
     });
     _profileSwitcherSub = c.bus.on<ProfileSwitcherRequested>().listen((e) {
       if (!mounted || c.kiosk.lockdownActive) return;
@@ -1601,10 +1689,10 @@ class _KioskScreenState extends State<KioskScreen>
     // wrote for an earlier token is replaced. Frozen at WebView creation;
     // the toggle and a token change rebuild the WebView (_onSettingChanged).
     if (c.settings.get(defs.haAutoLogin) &&
-        c.settings.get(defs.haToken).trim().isNotEmpty)
+        c.effectiveHaWebToken.trim().isNotEmpty)
       UserScript(
         source: buildHaAutoLoginScript(
-          token: c.settings.get(defs.haToken),
+          token: c.effectiveHaWebToken,
           replace: _autoLoginReplace,
         )!,
         injectionTime: UserScriptInjectionTime.AT_DOCUMENT_START,
@@ -2098,6 +2186,7 @@ class _KioskScreenState extends State<KioskScreen>
     _settingsSub?.cancel();
     _gestureSub?.cancel();
     _activeUserSub?.cancel();
+    _usersDirSub?.cancel();
     _profileSwitcherSub?.cancel();
     _gestureResultSub?.cancel();
     _consoleReqSub?.cancel();
@@ -2657,6 +2746,10 @@ class _KioskScreenState extends State<KioskScreen>
                       settings: c.settings,
                       cards: c.recognitionCards,
                       pictureOf: c.groundControl.pictureOf,
+                      onPromptTap: (userId) {
+                        c.recognitionCards.dismiss();
+                        c.users.activateFromVisionPrompt(userId);
+                      },
                     ),
                     // The black timeout cover while a voice turn shows: the
                     // turn draws over it (issue #746). Outside a turn it
@@ -2764,6 +2857,10 @@ class _KioskScreenState extends State<KioskScreen>
                       motion: c.motion,
                       settings: c.settings,
                       pictureOf: c.groundControl.pictureOf,
+                      onPromptTap: (userId) {
+                        c.recognitionCards.dismiss();
+                        c.users.activateFromVisionPrompt(userId);
+                      },
                     ),
                     // An alarm on its own view: over everything, the lockdown
                     // shield included, since Stop has to answer. Its sunrise
@@ -3505,7 +3602,11 @@ class _OverlayHostState extends State<_OverlayHost>
                     UiScaleExempt(
                       child: _OverlayWebView(
                         url: kept,
-                        key: ValueKey(kept),
+                        key: ValueKey(
+                          isMaPage
+                              ? '$kept|${c.effectiveMaToken.hashCode}'
+                              : kept,
+                        ),
                         paused: url == null || dlnaCovers,
                         container: c,
                         onRenderGone: () {
@@ -3850,7 +3951,7 @@ class _OverlayWebViewState extends State<_OverlayWebView> {
   }
 
   UnmodifiableListView<UserScript>? get _ownSeedScripts {
-    final token = widget.container.settings.get(defs.sendspinMaToken).trim();
+    final token = widget.container.effectiveMaToken.trim();
     if (_isMusicAssistant) {
       // Music Assistant's Auto theme follows the dashboard's light or dark
       // when the kiosk sets it (issue #907). Otherwise the page answers

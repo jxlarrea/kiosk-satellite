@@ -31,6 +31,7 @@ class FacePreviewOverlay extends StatefulWidget {
     required this.settings,
     this.cards,
     this.pictureOf,
+    this.onPromptTap,
   });
 
   final MotionManager motion;
@@ -43,6 +44,10 @@ class FacePreviewOverlay extends StatefulWidget {
   /// The recognized person's Home Assistant picture, by Ground Control
   /// person id, for the name card ([GroundControlManager.pictureOf]).
   final Future<String?> Function(String personId)? pictureOf;
+
+  /// Invoked when the user taps a profile-switch prompt shown beside the
+  /// camera preview circle.
+  final ValueChanged<String>? onPromptTap;
 
   /// The circle's diameter at 100% scaling.
   static const double baseDiameter = 180;
@@ -262,7 +267,22 @@ class _FacePreviewOverlayState extends State<FacePreviewOverlay> {
       ),
     );
     final cardHeight = 76.0 * scale;
-    final card = person == null
+    final promptUserId = named && _shown ? person?.promptUserId : null;
+    final tappablePrompt = promptUserId != null && widget.onPromptTap != null;
+    final nameCard = person == null
+        ? null
+        : _NameCard(
+            name: person.name,
+            action: person.action,
+            picture: _picture,
+            token: settings.get(defs.haToken),
+            color: color,
+            height: cardHeight,
+            clear: box / 2 + 12 * scale,
+            left: left,
+            scale: scale,
+          );
+    final card = nameCard == null
         ? null
         : Positioned(
             top: (box - cardHeight) / 2,
@@ -275,21 +295,18 @@ class _FacePreviewOverlayState extends State<FacePreviewOverlay> {
               child: AnimatedOpacity(
                 opacity: named ? 1 : 0,
                 duration: Duration(milliseconds: named ? 260 : 180),
-                child: _NameCard(
-                  name: person.name,
-                  action: person.action,
-                  picture: _picture,
-                  token: settings.get(defs.haToken),
-                  color: color,
-                  height: cardHeight,
-                  clear: box / 2 + 12 * scale,
-                  left: left,
-                  scale: scale,
-                ),
+                child: tappablePrompt
+                    ? GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onTap: () => widget.onPromptTap!(promptUserId),
+                        child: nameCard,
+                      )
+                    : IgnorePointer(child: nameCard),
               ),
             ),
           );
     return IgnorePointer(
+      ignoring: !tappablePrompt,
       child: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(Ks.inset),
@@ -308,7 +325,7 @@ class _FacePreviewOverlayState extends State<FacePreviewOverlay> {
                   height: box,
                   child: Stack(
                     clipBehavior: Clip.none,
-                    children: [?card, preview],
+                    children: [?card, IgnorePointer(child: preview)],
                   ),
                 ),
               ),

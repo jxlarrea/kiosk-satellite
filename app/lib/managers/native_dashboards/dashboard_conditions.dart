@@ -8,6 +8,8 @@ class VisibilityInputs {
     required this.width,
     required this.now,
     this.peopleAtKiosk = const {},
+    this.activeUserId = 'guest',
+    this.activeRoleId = 'guest',
     this.kioskId = '',
     this.kioskStates = const {},
     this.subject,
@@ -22,6 +24,12 @@ class VisibilityInputs {
 
   /// The Ground Control people at the kiosk now, by id.
   final Set<String> peopleAtKiosk;
+
+  /// Currently active Kiosk Satellite user id (`guest` when unauthenticated).
+  final String activeUserId;
+
+  /// Effective role id of the currently active Kiosk Satellite user.
+  final String activeRoleId;
 
   /// This kiosk's fleet id.
   final String kioskId;
@@ -41,6 +49,8 @@ class VisibilityInputs {
     width: width,
     now: now,
     peopleAtKiosk: peopleAtKiosk,
+    activeUserId: activeUserId,
+    activeRoleId: activeRoleId,
     kioskId: kioskId,
     kioskStates: kioskStates,
     subject: entity ?? '',
@@ -53,6 +63,8 @@ class VisibilityInputs {
 class VisibilityPreview {
   const VisibilityPreview({
     this.people,
+    this.activeUser,
+    this.activeRole,
     this.time,
     this.screen,
     this.kiosk,
@@ -60,6 +72,8 @@ class VisibilityPreview {
   });
 
   final Set<String>? people;
+  final String? activeUser;
+  final String? activeRole;
   final DateTime? time;
 
   /// One of [screenBreakpoints]' keys.
@@ -69,6 +83,8 @@ class VisibilityPreview {
 
   bool get isEmpty =>
       people == null &&
+      activeUser == null &&
+      activeRole == null &&
       time == null &&
       screen == null &&
       kiosk == null &&
@@ -87,6 +103,8 @@ class VisibilityPreview {
     width: screenWidths[screen] ?? i.width,
     now: time ?? i.now,
     peopleAtKiosk: people ?? i.peopleAtKiosk,
+    activeUserId: activeUser ?? i.activeUserId,
+    activeRoleId: activeRole ?? i.activeRoleId,
     kioskId: kiosk ?? i.kioskId,
     kioskStates: states ?? i.kioskStates,
     subject: i.subject,
@@ -100,6 +118,8 @@ const visibilityConditionTypes = [
   'screen',
   'time',
   'person_at_kiosk',
+  'active_user',
+  'active_role',
   'this_kiosk',
   'kiosk_state',
   'and',
@@ -170,6 +190,12 @@ bool conditionMet(Map<String, Object?> c, VisibilityInputs inputs) {
       return people.isEmpty
           ? inputs.peopleAtKiosk.isNotEmpty
           : people.any(inputs.peopleAtKiosk.contains);
+    case 'active_user':
+      final users = _strings(c['users']);
+      return users.isEmpty || users.contains(inputs.activeUserId);
+    case 'active_role':
+      final roles = _strings(c['roles']);
+      return roles.isEmpty || roles.contains(inputs.activeRoleId);
     case 'this_kiosk':
       return _strings(c['kiosks']).contains(inputs.kioskId);
     case 'kiosk_state':

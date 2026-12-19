@@ -145,5 +145,18 @@
   "usersPermSwitchProfilesTitle": "切换配置文件",
   "usersPermSwitchProfilesDesc": "打开配置文件切换器并切换到此终端上允许的其他用户。",
   "usersPermSwitchProfilesShort": "切换配置文件",
-  "usersErrorPinInvalid": "请输入 4 到 8 位数字 PIN 码。"
+  "usersErrorPinInvalid": "请输入 4 到 8 位数字 PIN 码。",
+  "usersConditionActiveUser": "当前用户",
+  "usersConditionActiveRole": "当前角色",
+  "usersConditionAnyUser": "任意用户",
+  "usersConditionAnyRole": "任意角色",
+  "settingUsersVisionSwitchTitle": "通过 Vision Match 切换个人资料",
+  "settingUsersVisionSwitchDescription": "当人脸识别在此终端前看到已识别人员时，切换到其个人资料。",
+  "usersVisionSwitchOff": "已禁用",
+  "usersVisionSwitchAuto": "自动切换",
+  "usersVisionSwitchAsk": "在识别卡片上询问",
+  "settingUsersVisionSwitchPinTitle": "切换到受 PIN 码保护的个人资料",
+  "settingUsersVisionSwitchPinDescription": "允许人脸识别激活在触控切换时需要输入 PIN 码的个人资料。",
+  "usersRecognitionProfileSwitched": "已切换个人资料",
+  "usersRecognitionTapToSwitch": "轻触切换个人资料"
 }

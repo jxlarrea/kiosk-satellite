@@ -475,7 +475,7 @@ void main() {
           check(
             'type: tile\nentity: light.a\nfeatures:\n  - type: light-color\n'
             'tap_action:\n  action: url\n  url_path: https://x\n'
-            'visibility:\n  - condition: user\n    users: [a]\n',
+            'visibility:\n  - condition: location\n    places: [a]\n',
           ),
         ),
         [
@@ -483,8 +483,17 @@ void main() {
           ('unknownValue', 'action', 6),
           ('unknownKey', 'url_path', 7),
           ('unknownValue', 'condition', 9),
-          ('unknownKey', 'users', 10),
+          ('unknownKey', 'places', 10),
         ],
+      );
+      expect(
+        check(
+          'type: tile\nentity: light.a\n'
+          'visibility:\n'
+          '  - condition: active_user\n    users: [u_maya]\n'
+          '  - condition: active_role\n    roles: [admin]\n',
+        ),
+        isEmpty,
       );
     });
 

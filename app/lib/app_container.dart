@@ -39,6 +39,7 @@ import 'managers/gestures/gesture_mappings.dart' show pluginActionNames;
 import 'managers/gestures/gestures_manager.dart';
 import 'managers/gestures/hardware_buttons.dart';
 import 'managers/glance/glance_manager.dart';
+import 'managers/home_assistant/custom_pages.dart' show viewPathUrl;
 import 'managers/home_assistant/home_assistant_manager.dart';
 import 'managers/home_assistant/plugin_ha_socket.dart';
 import 'managers/sendspin/plugin_ma_socket.dart';
@@ -509,7 +510,10 @@ class AppContainer {
       settings,
       groundControlPeople: () => groundControl.people,
     );
+    browser.startUrlOverride = () => effectiveStartUrl;
+    homeAssistant.startUrlOverride = () => effectiveStartUrl;
     musicLibrary.maTokenForPicker = users.resolveMaTokenForPicker;
+    musicLibrary.activeMaToken = () => effectiveMaToken;
     kiosk.users = users;
     gestures.roleAllowsGestures = () =>
         users.multiUserConfigured &&
@@ -525,9 +529,19 @@ class AppContainer {
       ...thingsOf(id, groundControl.people),
       ...users.thingsForGroundControlId(id),
     };
+    calendar.activeUserCalendar = () {
+      final u = users.activeUser.value;
+      if (u.isGuest || u.calendars.isEmpty) return null;
+      return (calendar: u.calendars.first, name: u.name);
+    };
     todo.personThings = (id) => {
       ...thingsOf(id, groundControl.people),
       ...users.thingsForGroundControlId(id),
+    };
+    todo.activeUserTodoList = () {
+      final u = users.activeUser.value;
+      final entity = u.todoList.trim();
+      return u.isGuest || entity.isEmpty ? null : entity;
     };
     groundControl.personEntityOf = (id) =>
         users.thingsForGroundControlId(id)['person'];
@@ -664,6 +678,37 @@ class AppContainer {
   late final TodoManager todo;
   late final NativeDashboardManager nativeDashboards;
 
+  /// The start dashboard URL for the active user session: their personal
+  /// Home Assistant view or Native Dashboard when configured, else the
+  /// kiosk's `ha.start_url`.
+  String get effectiveStartUrl {
+    final personal = users.activeUser.value.dashboard.trim();
+    if (personal.isNotEmpty) {
+      if (personal.startsWith('ks:') ||
+          personal.startsWith('http://') ||
+          personal.startsWith('https://')) {
+        return personal;
+      }
+      final base = homeAssistant.baseUrl.trim().replaceAll(RegExp(r'/+$'), '');
+      if (base.isNotEmpty) return viewPathUrl(base, personal);
+    }
+    return settings.get(startUrl);
+  }
+
+  /// The Home Assistant access token for the dashboard WebView: the active
+  /// user's personal token when saved, else the main Home Assistant token.
+  String get effectiveHaWebToken {
+    final personal = users.haTokenOf(users.activeUser.value.id)?.trim() ?? '';
+    return personal.isNotEmpty ? personal : settings.get(haToken);
+  }
+
+  /// The Music Assistant access token for the active user session: their
+  /// personal token when saved, else the shared Music Assistant server token.
+  String get effectiveMaToken {
+    final personal = users.maTokenOf(users.activeUser.value.id)?.trim() ?? '';
+    return personal.isNotEmpty ? personal : settings.get(sendspinMaToken);
+  }
+
   /// The player Now Playing shows, as native dashboards and plugins read
   /// and steer it.
   late final DashboardMedia kioskMedia = _KioskDashboardMedia(this);
@@ -720,6 +765,13 @@ class AppContainer {
     d.people = () => [
       for (final p in groundControl.people)
         if (p['id'] case final String id) (id: id, name: '${p['name'] ?? id}'),
+    ];
+    d.userList = () => [
+      for (final u in users.users.value) (id: u.id, name: u.name),
+      (id: KioskUser.guest.id, name: KioskUser.guest.name),
+    ];
+    d.roleList = () => [
+      for (final r in users.roles.value) (id: r.id, name: r.name),
     ];
     // This kiosk first, named when the fleet knows it.
     d.kiosks = () {
@@ -1056,7 +1108,12 @@ class AppContainer {
       }
     });
     // The dashboard page exists only while something uses it.
-    followDashboardPage(settings, bus, browser.pageNeeded);
+    followDashboardPage(
+      settings,
+      bus,
+      browser.pageNeeded,
+      startUrlOverride: () => effectiveStartUrl,
+    );
     // The start dashboard takes the page's place only in Classic with no
     // page in use. Compass opens it as one of its native dashboard views.
     nativeDashboards.homeInPlace = () =>
@@ -1064,7 +1121,13 @@ class AppContainer {
     nativeDashboards.pageInUse = () => browser.pageNeeded.value;
     browser.pageNeeded.addListener(nativeDashboards.placeHome);
     browser.pageNeeded.addListener(nativeDashboards.statusMoved);
-    nativeDashboards.setHomeLink(settings.get(startUrl));
+    nativeDashboards.setHomeLink(effectiveStartUrl);
+    bus.on<ActiveUserChanged>().listen((_) {
+      nativeDashboards.setHomeLink(effectiveStartUrl);
+    });
+    bus.on<UsersDirectoryChanged>().listen((_) {
+      nativeDashboards.setHomeLink(effectiveStartUrl);
+    });
     // A dashboard that goes back to a view when idle stays where it is in
     // Hold mode, and under a Now Playing whose After dismissing is Last
     // view.
@@ -1294,8 +1357,8 @@ class AppContainer {
         plugins.haSocket?.restart();
         nativeDashboards.socket.reconnect();
       }
-      if (e.key == startUrl.key) {
-        nativeDashboards.setHomeLink('${e.value ?? ''}');
+      if (e.key == startUrl.key || e.key == haUrl.key) {
+        nativeDashboards.setHomeLink(effectiveStartUrl);
       }
       if (e.key == navStyle.key) nativeDashboards.placeHome();
       if (e.key == nativeDashboardsTheme.key) {

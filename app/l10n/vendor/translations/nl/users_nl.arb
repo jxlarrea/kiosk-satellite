@@ -145,5 +145,18 @@
   "usersPermSwitchProfilesTitle": "Profiel wisselen",
   "usersPermSwitchProfilesDesc": "De profielkiezer openen en op deze kiosk naar een andere toegestane gebruiker wisselen.",
   "usersPermSwitchProfilesShort": "Profiel wisselen",
-  "usersErrorPinInvalid": "Voer een pincode van 4 tot 8 cijfers in."
+  "usersErrorPinInvalid": "Voer een pincode van 4 tot 8 cijfers in.",
+  "usersConditionActiveUser": "Actieve gebruiker",
+  "usersConditionActiveRole": "Actieve rol",
+  "usersConditionAnyUser": "Elke gebruiker",
+  "usersConditionAnyRole": "Elke rol",
+  "settingUsersVisionSwitchTitle": "Profiel wisselen met Vision Match",
+  "settingUsersVisionSwitchDescription": "Schakel over naar het profiel van de herkende persoon wanneer gezichtsherkenning die bij deze kiosk ziet.",
+  "usersVisionSwitchOff": "Uitgeschakeld",
+  "usersVisionSwitchAuto": "Automatisch wisselen",
+  "usersVisionSwitchAsk": "Vragen op herkenningskaart",
+  "settingUsersVisionSwitchPinTitle": "Wisselen naar met pincode beveiligde profielen",
+  "settingUsersVisionSwitchPinDescription": "Sta gezichtsherkenning toe profielen te activeren die bij handmatig wisselen om een pincode vragen.",
+  "usersRecognitionProfileSwitched": "Profiel gewisseld",
+  "usersRecognitionTapToSwitch": "Tik om van profiel te wisselen"
 }

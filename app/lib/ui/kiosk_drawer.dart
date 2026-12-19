@@ -1310,10 +1310,43 @@ extension _MenuView on KioskDrawer {
                 ),
               ],
             );
-            final footer = SizedBox(
-              height: footHeight,
-              child: Row(children: [...power, const Spacer(), ?version]),
-            );
+            final Widget footer = wide
+                ? SizedBox(
+                    height: footHeight,
+                    child: Row(
+                      children: [
+                        if (theming != null) ...[
+                          theming,
+                          if (power.isNotEmpty) const SizedBox(width: 12),
+                        ],
+                        ...power,
+                        const Spacer(),
+                        ?version,
+                      ],
+                    ),
+                  )
+                : ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: footHeight),
+                    child: Wrap(
+                      spacing: 12,
+                      runSpacing: 8,
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            if (theming != null) ...[
+                              theming,
+                              if (power.isNotEmpty) const SizedBox(width: 8),
+                            ],
+                            ...power,
+                          ],
+                        ),
+                        ?version,
+                      ],
+                    ),
+                  );
             return SingleChildScrollView(
               padding: EdgeInsets.all(pad),
               child: Column(
@@ -1325,9 +1358,8 @@ extension _MenuView on KioskDrawer {
                       spacing: 12,
                       children: [
                         Expanded(child: title),
-                        CompassProfileSwitcherPill(container: c),
                         ?locked,
-                        ?theming,
+                        CompassProfileSwitcherPill(container: c),
                       ],
                     ),
                   ),

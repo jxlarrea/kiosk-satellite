@@ -112,6 +112,7 @@ class _TodoScreenState extends State<TodoScreen> {
   Timer? _idle;
   Timer? _rollover;
   StreamSubscription<SettingChanged>? _settingsSub;
+  StreamSubscription<ActiveUserChanged>? _activeUserSub;
   final _add = TextEditingController();
   final _addFocus = FocusNode();
   bool _shown = true;
@@ -160,6 +161,17 @@ class _TodoScreenState extends State<TodoScreen> {
     _settingsSub = c.bus.on<SettingChanged>().listen((e) {
       if (e.key.startsWith('todo.')) _rebuild();
     });
+    _activeUserSub = c.bus.on<ActiveUserChanged>().listen((_) {
+      if (!mounted || _addFocus.hasFocus || _dialogs > 0) return;
+      final next = todo.startList(fresh: true, among: _panel ? _lists : null);
+      if (next != _list) {
+        _add.clear();
+        setState(() {
+          _list = next;
+          _doneOpen = true;
+        });
+      }
+    });
   }
 
   @override
@@ -183,6 +195,7 @@ class _TodoScreenState extends State<TodoScreen> {
     _idle?.cancel();
     _rollover?.cancel();
     _settingsSub?.cancel();
+    _activeUserSub?.cancel();
     _hearDialogs(false);
     _touchHold?.cancel();
     todo.focus.removeListener(_onFace);

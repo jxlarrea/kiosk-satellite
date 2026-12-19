@@ -15,6 +15,8 @@ enum FaceAction {
   calendarFocused,
   todoFocused,
   glanceActionAllowed,
+  profileSwitched,
+  profileSwitchPrompt,
 }
 
 /// The card showing now: the person, and [action] when a face made
@@ -28,6 +30,7 @@ class RecognitionCard {
     this.color,
     this.action,
     this.arrival = false,
+    this.promptUserId,
   });
 
   final String id;
@@ -37,6 +40,9 @@ class RecognitionCard {
   final String? color;
   final FaceAction? action;
   final bool arrival;
+
+  /// Non-null when tapping this card should switch or prompt for [promptUserId].
+  final String? promptUserId;
 }
 
 /// Vision Match > Recognition cards: the standard way the kiosk shows that
@@ -59,6 +65,7 @@ class RecognitionCards extends Manager {
 
   static const arrivalSpan = Duration(seconds: 4);
   static const actionSpan = Duration(seconds: 3);
+  static const promptSpan = Duration(seconds: 7);
 
   @override
   String get name => 'recognition';
@@ -104,6 +111,16 @@ class RecognitionCards extends Manager {
       ..add(
         bus.on<FaceGlanceActionAllowed>().listen(
           (e) => _act(e.id, e.name, FaceAction.glanceActionAllowed),
+        ),
+      )
+      ..add(
+        bus.on<FaceProfileSwitched>().listen(
+          (e) => _act(e.id, e.name, FaceAction.profileSwitched),
+        ),
+      )
+      ..add(
+        bus.on<FaceProfilePromptRequested>().listen(
+          (e) => _promptProfileSwitch(e.id, e.name, e.userId),
         ),
       )
       ..add(
@@ -181,6 +198,31 @@ class RecognitionCards extends Manager {
       ),
       actionSpan,
     );
+  }
+
+  void _promptProfileSwitch(String id, String who, String userId) {
+    final up = card.value;
+    final onArrival = up != null && up.arrival && up.id == id;
+    log.info(name, 'profile switch prompt card for $who');
+    _show(
+      RecognitionCard(
+        id: id,
+        name: who.isEmpty ? (up?.id == id ? up!.name : who) : who,
+        color: _colors[id] ?? (up?.id == id ? up!.color : null),
+        action: FaceAction.profileSwitchPrompt,
+        arrival: onArrival,
+        promptUserId: userId,
+      ),
+      promptSpan,
+    );
+  }
+
+  /// Dismisses an active recognition card immediately (for example when a
+  /// profile switch prompt card is tapped).
+  void dismiss() {
+    _hide?.cancel();
+    _hide = null;
+    card.value = null;
   }
 
   void _show(RecognitionCard next, Duration span) {
