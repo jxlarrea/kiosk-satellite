@@ -18,5 +18,11 @@
   "screensaverDetectionMinutesAgo": "{count} хв тому",
   "screensaverDetectionHoursAgo": "{count} год тому",
   "screensaverDetectionDetected": "Виявлено",
-  "screensaverDetectionClear": "Вільно"
+  "screensaverDetectionClear": "Вільно",
+  "screensaverDetectionPeopleInView": "Людей у полі зору: {count}.",
+  "screensaverDetectionAiLogging": "Журналювання ШІ",
+  "screensaverDetectionAiLoggingOn": "Увімкнено. Присутність оновлюється за лічені секунди й містить кількість людей.",
+  "screensaverDetectionAiLoggingOff": "Увімкніть «Enable AI logging» у сервісі ШІ від Meta, щоб присутність оновлювалася за лічені секунди й містила кількість людей. Параметр залишається ввімкненим після перезапуску.",
+  "screensaverDetectionOpen": "Відкрити",
+  "screensaverDetectionOpenRemote": "Відкрити на пристрої"
 }

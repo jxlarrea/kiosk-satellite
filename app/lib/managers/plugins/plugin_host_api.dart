@@ -1662,7 +1662,10 @@ class PluginHostApi {
     FaceDetected _ => ('detection.face', {}),
     ProximityDetected e => ('detection.proximity', {'held': e.held}),
     PersonDetected e => ('detection.person', {'held': e.held}),
-    PersonSensorChanged e => ('detection.presence', {'present': e.present}),
+    PersonSensorChanged e => (
+      'detection.presence',
+      {'present': e.present, 'people': e.people},
+    ),
     VoiceInteractionChanged e => (
       'voice.interaction',
       {'active': e.active, 'source': e.source.name},

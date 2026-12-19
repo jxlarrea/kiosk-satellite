@@ -63195,6 +63195,90 @@
       ]
     }
   },
+  "screensaverDetectionPeopleInView": "视野中的人数：{count}。",
+  "@screensaverDetectionPeopleInView": {
+    "context": "Settings > Screensaver > Person Detection",
+    "description": "Label or guidance in this section.",
+    "x-locations": {
+      "device": [
+        "Settings > Screensaver > Person Detection"
+      ],
+      "remoteAdmin": [
+        "Screensaver > Person Detection"
+      ]
+    },
+    "placeholders": {
+      "count": {
+        "type": "String",
+        "description": "How many people the Meta Portal's person sensor sees, already formatted."
+      }
+    }
+  },
+  "screensaverDetectionAiLogging": "AI 日志",
+  "@screensaverDetectionAiLogging": {
+    "context": "Settings > Screensaver > Person Detection",
+    "description": "Label or guidance in this section.",
+    "x-locations": {
+      "device": [
+        "Settings > Screensaver > Person Detection"
+      ],
+      "remoteAdmin": [
+        "Screensaver > Person Detection"
+      ]
+    }
+  },
+  "screensaverDetectionAiLoggingOn": "已开启。存在状态在几秒内更新，并包含人数。",
+  "@screensaverDetectionAiLoggingOn": {
+    "context": "Settings > Screensaver > Person Detection",
+    "description": "Label or guidance in this section.",
+    "x-locations": {
+      "device": [
+        "Settings > Screensaver > Person Detection"
+      ],
+      "remoteAdmin": [
+        "Screensaver > Person Detection"
+      ]
+    }
+  },
+  "screensaverDetectionAiLoggingOff": "在 Meta 的 AI 服务中开启“Enable AI logging”，即可在几秒内更新存在状态并获得人数。重启后该选项仍保持开启。",
+  "@screensaverDetectionAiLoggingOff": {
+    "context": "Settings > Screensaver > Person Detection",
+    "description": "Label or guidance in this section.",
+    "x-locations": {
+      "device": [
+        "Settings > Screensaver > Person Detection"
+      ],
+      "remoteAdmin": [
+        "Screensaver > Person Detection"
+      ]
+    }
+  },
+  "screensaverDetectionOpen": "打开",
+  "@screensaverDetectionOpen": {
+    "context": "Settings > Screensaver > Person Detection",
+    "description": "Label or guidance in this section.",
+    "x-locations": {
+      "device": [
+        "Settings > Screensaver > Person Detection"
+      ],
+      "remoteAdmin": [
+        "Screensaver > Person Detection"
+      ]
+    }
+  },
+  "screensaverDetectionOpenRemote": "在设备上打开",
+  "@screensaverDetectionOpenRemote": {
+    "context": "Settings > Screensaver > Person Detection",
+    "description": "Label or guidance in this section.",
+    "x-locations": {
+      "device": [
+        "Settings > Screensaver > Person Detection"
+      ],
+      "remoteAdmin": [
+        "Screensaver > Person Detection"
+      ]
+    }
+  },
   "screensaverDetectionPermissions": "所需系统权限",
   "@screensaverDetectionPermissions": {
     "context": "Settings > Screensaver > Person Detection > Required system permissions",

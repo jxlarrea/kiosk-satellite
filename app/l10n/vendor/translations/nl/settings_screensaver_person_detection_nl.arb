@@ -18,5 +18,11 @@
   "screensaverDetectionMinutesAgo": "{count} min geleden",
   "screensaverDetectionHoursAgo": "{count} h geleden",
   "screensaverDetectionDetected": "Gedetecteerd",
-  "screensaverDetectionClear": "Geen persoon gedetecteerd"
+  "screensaverDetectionClear": "Geen persoon gedetecteerd",
+  "screensaverDetectionPeopleInView": "Personen in beeld: {count}.",
+  "screensaverDetectionAiLogging": "AI-logboek",
+  "screensaverDetectionAiLoggingOn": "Aan. Aanwezigheid wordt binnen enkele seconden bijgewerkt en bevat het aantal personen.",
+  "screensaverDetectionAiLoggingOff": "Zet 'Enable AI logging' aan in de AI-service van Meta, zodat aanwezigheid binnen enkele seconden wordt bijgewerkt en het aantal personen bevat. De optie blijft aan na een herstart.",
+  "screensaverDetectionOpen": "Openen",
+  "screensaverDetectionOpenRemote": "Op apparaat openen"
 }

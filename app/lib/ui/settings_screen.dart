@@ -5368,17 +5368,10 @@ class _LauncherAppDisplays extends StatelessWidget {
     );
   }
 
-  Widget _row(
-    BuildContext context,
-    LauncherApp app,
-    String? pick,
-    String own,
-  ) {
+  Widget _row(BuildContext context, LauncherApp app, String? pick, String own) {
     final displays = container.launcher.displays;
     final missing =
-        pick != null &&
-        pick.isNotEmpty &&
-        !displays.any((d) => d.key == pick);
+        pick != null && pick.isNotEmpty && !displays.any((d) => d.key == pick);
     return DropdownRow<String>(
       title: app.label,
       description: missing
@@ -11673,7 +11666,9 @@ class _PersonSensorLogAccessTileState extends State<_PersonSensorLogAccessTile>
 /// What the device's person sensor reports, under Dismiss on person,
 /// refreshed every few seconds while the page is open: someone in view or not with the age
 /// of the last heartbeat, or why nothing is being read (off, the grant, a
-/// tail waiting for its first beat).
+/// tail waiting for its first beat). While the tail is attached, an AI
+/// logging row under it says whether the Portal's AI metrics frames lead
+/// (issue #2015), with a button to Meta's AI service while they do not.
 class _PersonSensorStatusRow extends StatefulWidget {
   const _PersonSensorStatusRow({required this.container});
 
@@ -11685,6 +11680,7 @@ class _PersonSensorStatusRow extends StatefulWidget {
 
 class _PersonSensorStatusRowState extends State<_PersonSensorStatusRow> {
   Timer? _timer;
+  StreamSubscription<PersonSensorChanged>? _changes;
 
   @override
   void initState() {
@@ -11692,11 +11688,17 @@ class _PersonSensorStatusRowState extends State<_PersonSensorStatusRow> {
     _timer = Timer.periodic(const Duration(seconds: 5), (_) {
       if (mounted) setState(() {});
     });
+    // The AI metrics frames change the reading within a second, faster
+    // than the timer.
+    _changes = widget.container.bus.on<PersonSensorChanged>().listen((_) {
+      if (mounted) setState(() {});
+    });
   }
 
   @override
   void dispose() {
     _timer?.cancel();
+    _changes?.cancel();
     super.dispose();
   }
 
@@ -11711,6 +11713,13 @@ class _PersonSensorStatusRowState extends State<_PersonSensorStatusRow> {
       text = screensaverText(context, sensor.error!);
     } else if (!sensor.running) {
       text = screensaverText(context, 'Starting...');
+    } else if (sensor.frames) {
+      text = l10n(
+        context,
+      ).screensaverDetectionPeopleInView('${sensor.people ?? 0}');
+      value = sensor.present
+          ? screensaverText(context, 'Detected')
+          : l10n(context).screensaverDetectionClear;
     } else if (sensor.lastBeat == null) {
       text = screensaverText(
         context,
@@ -11733,11 +11742,45 @@ class _PersonSensorStatusRowState extends State<_PersonSensorStatusRow> {
           ? screensaverText(context, 'Detected')
           : l10n(context).screensaverDetectionClear;
     }
-    return SettingsRow(
+    final occupancy = SettingsRow(
       leading: const Icon(Icons.sensor_occupied_outlined),
       title: Text(screensaverText(context, 'Occupancy')),
       subtitle: Text(text),
       trailing: value == null ? null : Text(value),
+    );
+    if (!sensor.running) return occupancy;
+    final frames = sensor.frames;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        occupancy,
+        SettingsRow(
+          leading: Icon(
+            frames ? Icons.check_circle_outline : Icons.speed_outlined,
+          ),
+          title: Text(screensaverText(context, 'AI logging')),
+          subtitle: Text(
+            frames
+                ? screensaverText(
+                    context,
+                    'On. Presence updates within seconds and includes a people count.',
+                  )
+                : screensaverText(
+                    context,
+                    "Turn on Enable AI logging in Meta's AI service for presence updates within seconds and a people count. It stays on after a restart.",
+                  ),
+          ),
+          trailing: frames
+              ? null
+              : TextButton(
+                  onPressed: () => widget.container.commands.execute(
+                    'openPortalAiService',
+                    const {},
+                  ),
+                  child: Text(screensaverText(context, 'Open')),
+                ),
+        ),
+      ],
     );
   }
 }

@@ -5008,6 +5008,12 @@ class UiStrings {
   String screensaverDetectionHoursAgo(String count) => _fmt('screensaverDetectionHoursAgo', <String, String>{'count': count});
   String get screensaverDetectionDetected => _msg('screensaverDetectionDetected');
   String get screensaverDetectionClear => _msg('screensaverDetectionClear');
+  String screensaverDetectionPeopleInView(String count) => _fmt('screensaverDetectionPeopleInView', <String, String>{'count': count});
+  String get screensaverDetectionAiLogging => _msg('screensaverDetectionAiLogging');
+  String get screensaverDetectionAiLoggingOn => _msg('screensaverDetectionAiLoggingOn');
+  String get screensaverDetectionAiLoggingOff => _msg('screensaverDetectionAiLoggingOff');
+  String get screensaverDetectionOpen => _msg('screensaverDetectionOpen');
+  String get screensaverDetectionOpenRemote => _msg('screensaverDetectionOpenRemote');
   String get screensaverDetectionPermissions => _msg('screensaverDetectionPermissions');
   String get screensaverDetectionLogAccess => _msg('screensaverDetectionLogAccess');
   String get screensaverDetectionChecking => _msg('screensaverDetectionChecking');

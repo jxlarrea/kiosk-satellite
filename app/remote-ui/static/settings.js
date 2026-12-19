@@ -3252,7 +3252,7 @@ function personSensorPage({ tab, subpage, key }) {
   const root = document.getElementById(tab);
   const panel = root?.querySelector(`.subpage[data-subpage="${subpage}"]`);
   if (!panel) return;
-  for (const stale of panel.querySelectorAll('.person-status, .person-grant')) stale.remove();
+  for (const stale of panel.querySelectorAll('.person-status, .person-ai, .person-grant')) stale.remove();
   const row = panel.querySelector(`[data-key="${key}"]`);
   if (!row) return;
   const readStatus = () => cmd('getPersonSensor').then((r) => r.data || null)
@@ -3268,14 +3268,43 @@ function personSensorPage({ tab, subpage, key }) {
     if (!st.enabled) return [screensaverText('Off.'), ''];
     if (st.error) return [screensaverText(st.error), ''];
     if (!st.running) return [screensaverText('Starting...'), ''];
+    const presence = st.present ? screensaverText('Detected') : t('screensaverDetectionClear');
+    if (st.frames) return [t('screensaverDetectionPeopleInView', {count: String(st.people ?? 0)}), presence];
     if (!st.lastBeat) {
       return [screensaverText("Waiting for the first heartbeat. The sensor reports every 30 seconds while someone is in view."), t('screensaverDetectionClear')];
     }
-    return [t('screensaverDetectionLastHeartbeat', {ago: ago(st.lastBeat)}), st.present ? screensaverText('Detected') : t('screensaverDetectionClear')];
+    return [t('screensaverDetectionLastHeartbeat', {ago: ago(st.lastBeat)}), presence];
   };
   const status = readOnlyRow(screensaverText('Occupancy'), screensaverText('Checking...'), '');
   status.classList.add('person-status');
   row.insertAdjacentElement('afterend', status);
+
+  // AI logging (issue #2015): whether the Portal's AI metrics frames lead,
+  // with a button that opens Meta's AI service on the device while they
+  // do not. Only while the tail is attached, as on the device.
+  const ai = readOnlyRow(screensaverText('AI logging'), '', '', false);
+  ai.classList.add('person-ai');
+  ai.style.display = 'none';
+  const aiOpen = document.createElement('button');
+  aiOpen.className = 'btn-ghost';
+  aiOpen.textContent = screensaverText('Open on device');
+  aiOpen.style.cssText = 'flex-shrink:0;';
+  aiOpen.addEventListener('click', async () => {
+    aiOpen.disabled = true;
+    try {
+      await api('/api/commands/openPortalAiService', { method: 'POST', body: '{}' });
+    } catch (_) {}
+    aiOpen.disabled = false;
+  });
+  ai.lastElementChild.replaceWith(aiOpen);
+  status.insertAdjacentElement('afterend', ai);
+  const paintAi = (st) => {
+    ai.style.display = !st || !st.enabled || !st.running ? 'none' : '';
+    ai.querySelector('.desc').textContent = st && st.frames
+      ? screensaverText('On. Presence updates within seconds and includes a people count.')
+      : screensaverText("Turn on Enable AI logging in Meta's AI service for presence updates within seconds and a people count. It stays on after a restart.");
+    aiOpen.style.display = st && st.frames ? 'none' : '';
+  };
 
   // Required system permissions: the READ_LOGS grant.
   const h = document.createElement('h2');
@@ -3339,6 +3368,7 @@ function personSensorPage({ tab, subpage, key }) {
     const [desc, value] = statusText(st);
     status.querySelector('.desc').textContent = desc;
     status.lastElementChild.textContent = value;
+    paintAi(st);
     paintPerm(st);
   };
   watchUpdates(['person', 'service'], paint, { owner: status });

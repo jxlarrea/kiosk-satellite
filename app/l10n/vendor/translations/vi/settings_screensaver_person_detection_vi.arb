@@ -18,5 +18,11 @@
   "screensaverDetectionMinutesAgo": "{count} phút trước",
   "screensaverDetectionHoursAgo": "{count} giờ trước",
   "screensaverDetectionDetected": "Đã phát hiện",
-  "screensaverDetectionClear": "Không có người"
+  "screensaverDetectionClear": "Không có người",
+  "screensaverDetectionPeopleInView": "Số người trong khung hình: {count}.",
+  "screensaverDetectionAiLogging": "Ghi nhật ký AI",
+  "screensaverDetectionAiLoggingOn": "Bật. Trạng thái có người cập nhật trong vài giây và có kèm số người.",
+  "screensaverDetectionAiLoggingOff": "Bật \"Enable AI logging\" trong dịch vụ AI của Meta để trạng thái có người cập nhật trong vài giây và có kèm số người. Tùy chọn vẫn bật sau khi khởi động lại.",
+  "screensaverDetectionOpen": "Mở",
+  "screensaverDetectionOpenRemote": "Mở trên thiết bị"
 }

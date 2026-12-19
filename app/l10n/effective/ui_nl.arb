@@ -63195,6 +63195,90 @@
       ]
     }
   },
+  "screensaverDetectionPeopleInView": "Personen in beeld: {count}.",
+  "@screensaverDetectionPeopleInView": {
+    "context": "Settings > Screensaver > Person Detection",
+    "description": "Label or guidance in this section.",
+    "x-locations": {
+      "device": [
+        "Settings > Screensaver > Person Detection"
+      ],
+      "remoteAdmin": [
+        "Screensaver > Person Detection"
+      ]
+    },
+    "placeholders": {
+      "count": {
+        "type": "String",
+        "description": "How many people the Meta Portal's person sensor sees, already formatted."
+      }
+    }
+  },
+  "screensaverDetectionAiLogging": "AI-logboek",
+  "@screensaverDetectionAiLogging": {
+    "context": "Settings > Screensaver > Person Detection",
+    "description": "Label or guidance in this section.",
+    "x-locations": {
+      "device": [
+        "Settings > Screensaver > Person Detection"
+      ],
+      "remoteAdmin": [
+        "Screensaver > Person Detection"
+      ]
+    }
+  },
+  "screensaverDetectionAiLoggingOn": "Aan. Aanwezigheid wordt binnen enkele seconden bijgewerkt en bevat het aantal personen.",
+  "@screensaverDetectionAiLoggingOn": {
+    "context": "Settings > Screensaver > Person Detection",
+    "description": "Label or guidance in this section.",
+    "x-locations": {
+      "device": [
+        "Settings > Screensaver > Person Detection"
+      ],
+      "remoteAdmin": [
+        "Screensaver > Person Detection"
+      ]
+    }
+  },
+  "screensaverDetectionAiLoggingOff": "Zet 'Enable AI logging' aan in de AI-service van Meta, zodat aanwezigheid binnen enkele seconden wordt bijgewerkt en het aantal personen bevat. De optie blijft aan na een herstart.",
+  "@screensaverDetectionAiLoggingOff": {
+    "context": "Settings > Screensaver > Person Detection",
+    "description": "Label or guidance in this section.",
+    "x-locations": {
+      "device": [
+        "Settings > Screensaver > Person Detection"
+      ],
+      "remoteAdmin": [
+        "Screensaver > Person Detection"
+      ]
+    }
+  },
+  "screensaverDetectionOpen": "Openen",
+  "@screensaverDetectionOpen": {
+    "context": "Settings > Screensaver > Person Detection",
+    "description": "Label or guidance in this section.",
+    "x-locations": {
+      "device": [
+        "Settings > Screensaver > Person Detection"
+      ],
+      "remoteAdmin": [
+        "Screensaver > Person Detection"
+      ]
+    }
+  },
+  "screensaverDetectionOpenRemote": "Op apparaat openen",
+  "@screensaverDetectionOpenRemote": {
+    "context": "Settings > Screensaver > Person Detection",
+    "description": "Label or guidance in this section.",
+    "x-locations": {
+      "device": [
+        "Settings > Screensaver > Person Detection"
+      ],
+      "remoteAdmin": [
+        "Screensaver > Person Detection"
+      ]
+    }
+  },
   "screensaverDetectionPermissions": "Vereiste systeemtoestemmingen",
   "@screensaverDetectionPermissions": {
     "context": "Settings > Screensaver > Person Detection > Required system permissions",

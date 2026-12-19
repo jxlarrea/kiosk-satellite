@@ -117,11 +117,19 @@ Person detection operates independently of camera-based Motion Detection and Fac
 
 Person detection represents an ongoing state rather than a single event. While a person remains in view, **Postpone screensaver on person** holds the idle clock continuously, preventing the screensaver from triggering between heartbeats regardless of your idle timeout settings. Under [Lockdown Mode](kiosk.md), person detection will neither dismiss nor postpone the screensaver.
 
-The **Occupancy** indicator beneath **Enable person sensor** and **Dismiss on person** displays real-time status (Detected or Clear) along with the timestamp of the last heartbeat, both on the device and within the remote admin interface. If the required permission is missing, an error notice displays and presence events will not wake the display.
+The **Occupancy** indicator beneath **Enable person sensor** and **Dismiss on person** displays real-time status (Detected or Clear) along with the timestamp of the last heartbeat, both on the device and within the remote admin interface. With [AI logging](#faster-detection-with-ai-logging) on it shows **People in view** instead. If the required permission is missing, an error notice displays and presence events will not wake the display.
 
 ### Person Sensor
 
 Turn on **Enable person sensor** under **Settings > Camera > Person Sensor** to expose a **Person** binary occupancy sensor through the [ESPHome](esphome.md) integration. Home Assistant automations can then use the Portal's built-in detector directly, for example to keep the lights on while someone stands still at the counter, without the screensaver being dismissed whenever someone walks in. The sensor does not need the Camera switch and runs independently of the screensaver settings. Toggling it re-registers the ESPHome device. Kiosks that had Dismiss on person turned on before this setting existed have it turned on automatically on update, so their Person entity stays in place.
+
+### Faster Detection with AI Logging
+
+Portal OS can also log what its person detector sees about once a second. Turn on **Enable AI logging** in Meta's AI service app and Kiosk Satellite reads these records in place of the 30 second heartbeat. An arrival registers on the next record and a departure about 3 seconds after the room empties. The records also carry how many people are in view. The **Occupancy** row shows it as **People in view** and the **People count** sensor reports it to Home Assistant. The camera LED stays off.
+
+To turn it on, tap **Open** on the **AI logging** row under **Occupancy**, or **Open on device** in the remote admin. Meta's AI service opens on the Portal. Check **Enable AI logging**, then go back to Kiosk Satellite. It needs no root and stays on after a restart. The **AI logging** row reads **On** once the records arrive. The row shows while the sensor is being read, so turn on **Enable person sensor** or **Dismiss on person** and grant Log access first.
+
+If the records stop, for example when **Enable AI logging** is turned off, the heartbeat takes over again within a few seconds and **People count** reads unknown.
 
 ### The Log Access Grant
 
@@ -152,3 +160,9 @@ adb shell logcat -v epoch -s PresenceManager:I aloha.CameraServiceController:I a
 ```
 
 When a person is in front of the device, logcat should output `Notify people presence` and `onNotifyPresence presence updated` every 30 seconds, alongside `Forcing fast track movement` and `boundaryViolatedPct` lines as the camera tracks movement. When the room is empty, `Forcing brake movement` logs display once per second to signal departure. Kiosk Satellite logs these matched entries under the `portal` log tag when presence begins and every five minutes thereafter.
+
+With **Enable AI logging** on, this command should print a `FRAME_INFO_NAME` record about once a second, with `num_people` above 0 while someone is in view:
+
+```
+adb shell logcat -v epoch -s aloha.AiMetricsLocalLogger:I | grep FRAME_INFO_NAME
+```

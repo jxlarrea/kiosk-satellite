@@ -63195,6 +63195,90 @@
       ]
     }
   },
+  "screensaverDetectionPeopleInView": "Людей в поле зрения: {count}.",
+  "@screensaverDetectionPeopleInView": {
+    "context": "Settings > Screensaver > Person Detection",
+    "description": "Label or guidance in this section.",
+    "x-locations": {
+      "device": [
+        "Settings > Screensaver > Person Detection"
+      ],
+      "remoteAdmin": [
+        "Screensaver > Person Detection"
+      ]
+    },
+    "placeholders": {
+      "count": {
+        "type": "String",
+        "description": "How many people the Meta Portal's person sensor sees, already formatted."
+      }
+    }
+  },
+  "screensaverDetectionAiLogging": "Журналирование ИИ",
+  "@screensaverDetectionAiLogging": {
+    "context": "Settings > Screensaver > Person Detection",
+    "description": "Label or guidance in this section.",
+    "x-locations": {
+      "device": [
+        "Settings > Screensaver > Person Detection"
+      ],
+      "remoteAdmin": [
+        "Screensaver > Person Detection"
+      ]
+    }
+  },
+  "screensaverDetectionAiLoggingOn": "Включено. Присутствие обновляется за считаные секунды и включает количество людей.",
+  "@screensaverDetectionAiLoggingOn": {
+    "context": "Settings > Screensaver > Person Detection",
+    "description": "Label or guidance in this section.",
+    "x-locations": {
+      "device": [
+        "Settings > Screensaver > Person Detection"
+      ],
+      "remoteAdmin": [
+        "Screensaver > Person Detection"
+      ]
+    }
+  },
+  "screensaverDetectionAiLoggingOff": "Включите «Enable AI logging» в сервисе ИИ от Meta, чтобы присутствие обновлялось за считаные секунды и включало количество людей. Параметр остаётся включённым после перезапуска.",
+  "@screensaverDetectionAiLoggingOff": {
+    "context": "Settings > Screensaver > Person Detection",
+    "description": "Label or guidance in this section.",
+    "x-locations": {
+      "device": [
+        "Settings > Screensaver > Person Detection"
+      ],
+      "remoteAdmin": [
+        "Screensaver > Person Detection"
+      ]
+    }
+  },
+  "screensaverDetectionOpen": "Открыть",
+  "@screensaverDetectionOpen": {
+    "context": "Settings > Screensaver > Person Detection",
+    "description": "Label or guidance in this section.",
+    "x-locations": {
+      "device": [
+        "Settings > Screensaver > Person Detection"
+      ],
+      "remoteAdmin": [
+        "Screensaver > Person Detection"
+      ]
+    }
+  },
+  "screensaverDetectionOpenRemote": "Открыть на устройстве",
+  "@screensaverDetectionOpenRemote": {
+    "context": "Settings > Screensaver > Person Detection",
+    "description": "Label or guidance in this section.",
+    "x-locations": {
+      "device": [
+        "Settings > Screensaver > Person Detection"
+      ],
+      "remoteAdmin": [
+        "Screensaver > Person Detection"
+      ]
+    }
+  },
   "screensaverDetectionPermissions": "Необходимые системные разрешения",
   "@screensaverDetectionPermissions": {
     "context": "Settings > Screensaver > Person Detection > Required system permissions",

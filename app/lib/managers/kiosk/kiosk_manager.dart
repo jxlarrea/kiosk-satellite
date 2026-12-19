@@ -492,6 +492,24 @@ class KioskManager extends Manager with WidgetsBindingObserver {
 
     commands.register(
       Command(
+        name: 'openPortalAiService',
+        description:
+            "Open Meta's AI service app over the kiosk on a Meta Portal, "
+            'where Enable AI logging turns on the faster person sensor '
+            '(issue #2015).',
+        handler: (_) => _openOverKiosk(
+          what: "Meta's AI service",
+          package: 'com.facebook.portal.aiservice',
+          open: () =>
+              _backgroundChannel.invokeMethod<bool>('openPortalAiService'),
+          notOpened: "Meta's AI service is not on this device",
+          unavailable: "Meta's AI service is Android-only",
+        ),
+      ),
+    );
+
+    commands.register(
+      Command(
         name: 'exitApp',
         description: 'Close Kiosk Satellite',
         handler: (_) async {

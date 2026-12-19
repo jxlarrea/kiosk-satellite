@@ -515,6 +515,258 @@ void main() {
     expect((support.data as Map)['supported'], isTrue);
   });
 
+  group('the AI metrics frames (issue #2015)', () {
+    /// A `FRAME_INFO_NAME` record the way Portal OS writes it with Enable
+    /// AI logging on, stamped [at].
+    String frame(
+      DateTime at, {
+      int people = 0,
+      int poses = 0,
+      String component = 'FRAME_INFO_NAME',
+    }) {
+      final ms = at.millisecondsSinceEpoch;
+      final boxes = [
+        for (var i = 1; i <= people; i++)
+          '"$i":{"left":0.275,"top":0.477,"right":0.871,"bottom":0.987}',
+      ].join(',');
+      return beat(
+        at,
+        text:
+            'aloha.AiMetricsLocalLogger: {"component":"$component",'
+            '"epoch":$ms,"custom":{"num_poses":$poses,"num_people":$people,'
+            '"num_poses_prev":0,"num_people_prev":0,"num_poses_kpts_5_less":0,'
+            '"foreground_pixel_fraction":-1.0,'
+            '"person_talking_probability":-1.0,"crop_top":0.0,'
+            '"crop_left":0.0,"crop_height":1.0,"crop_width":1.0,'
+            '"cameraman_mode":"GROUP","cameraman_follow_id":-1,'
+            '"output_aspect_ratio":1.7777778,'
+            '"num_engaged_people":${people.toDouble()},'
+            '"bounding_boxes":{$boxes},"head_boxes":{},"num_keypoints":{}}}',
+      );
+    }
+
+    /// Feeds one frame per second, the Portal's rate, and returns what
+    /// [PersonSensorChanged] said along the way.
+    Future<void> frames(List<int> counts, {int poses = 0}) async {
+      for (final people in counts) {
+        lines.add(frame(clock, people: people, poses: poses));
+        await pump();
+        clock = clock.add(const Duration(seconds: 1));
+      }
+    }
+
+    test('logcat keeps only FRAME_INFO_NAME from the metrics log', () {
+      final filter = RegExp(PersonSensorManager.messageFilter);
+      expect(
+        PersonSensorManager.logTags,
+        contains('aloha.AiMetricsLocalLogger:I'),
+      );
+      expect(
+        filter.hasMatch('{"component":"FRAME_INFO_NAME","epoch":1}'),
+        isTrue,
+      );
+      expect(filter.hasMatch('{"component":"POSE","epoch":1}'), isFalse);
+      expect(filter.hasMatch('{"component":"SCENE_PLAN","epoch":1}'), isFalse);
+      // Every other tag's lines pass untouched.
+      expect(filter.hasMatch('Notify people presence'), isTrue);
+      expect(filter.hasMatch('Forcing brake movement'), isTrue);
+      expect(filter.hasMatch(''), isTrue);
+    });
+
+    test('someone in a frame is an arrival at once, with a count', () async {
+      await build(on);
+      await pump();
+      final faces = <PersonDetected>[];
+      final changes = <PersonSensorChanged>[];
+      bus.on<PersonDetected>().listen(faces.add);
+      bus.on<PersonSensorChanged>().listen(changes.add);
+
+      await frames([0]);
+      expect(sensor.frames, isTrue);
+      expect(sensor.present, isFalse);
+      expect(sensor.people, 0);
+      expect(faces, isEmpty);
+
+      await frames([2]);
+      expect(sensor.present, isTrue);
+      expect(sensor.people, 2);
+      expect(faces.single.held, isFalse);
+      expect(
+        [for (final c in changes) (c.present, c.people)],
+        [(false, 0), (true, 2)],
+      );
+
+      // Every frame with someone in it holds the presence.
+      await frames([2]);
+      expect(faces, hasLength(2));
+      expect(faces.last.held, isTrue);
+    });
+
+    test('num_poses and the other records say nothing', () async {
+      await build(on);
+      await pump();
+      final faces = <PersonDetected>[];
+      bus.on<PersonDetected>().listen(faces.add);
+
+      // A dark room: poses on shadows, nobody counted.
+      await frames([0, 0, 0], poses: 1);
+      expect(sensor.present, isFalse);
+      expect(sensor.people, 0);
+
+      // POSE flickers on brief candidates; only FRAME_INFO_NAME counts.
+      lines.add(frame(clock, people: 1, component: 'POSE'));
+      lines.add(beat(clock, text: 'aloha.AiMetricsLocalLogger: not a record'));
+      await pump();
+      expect(sensor.present, isFalse);
+      expect(faces, isEmpty);
+    });
+
+    test('three empty frames end the presence, one or two do not', () async {
+      await build(on);
+      await pump();
+      final faces = <PersonDetected>[];
+      bus.on<PersonDetected>().listen(faces.add);
+
+      await frames([1, 0, 0]);
+      expect(sensor.present, isTrue);
+      expect(sensor.people, 1);
+      await frames([1, 0, 0]);
+      expect(sensor.present, isTrue);
+      await frames([0]);
+      expect(sensor.present, isFalse);
+      expect(sensor.people, 0);
+
+      // Back: an arrival again, which Dismiss on person acts on.
+      await frames([1]);
+      expect(sensor.present, isTrue);
+      expect(faces.last.held, isFalse);
+    });
+
+    test(
+      'a higher count shows at once, a lower one after three frames',
+      () async {
+        await build(on);
+        await pump();
+        await frames([1, 3]);
+        expect(sensor.people, 3);
+        await frames([1, 1]);
+        expect(sensor.people, 3);
+        await frames([1]);
+        expect(sensor.people, 1);
+      },
+    );
+
+    test(
+      'the heartbeat and the director are ignored while frames lead',
+      () async {
+        await build(on);
+        await pump();
+        await frames([0]);
+        lines.add(beat(clock));
+        lines.add(
+          beat(
+            clock,
+            text: 'aloha.TrackAndHoldAiDirector: Forcing fast track movement',
+          ),
+        );
+        await pump();
+        expect(sensor.present, isFalse);
+
+        await frames([1]);
+        for (var i = 0; i < 5; i++) {
+          lines.add(
+            beat(
+              clock,
+              text: 'aloha.TrackAndHoldAiDirector: Forcing brake movement',
+            ),
+          );
+          await pump();
+          clock = clock.add(const Duration(seconds: 1));
+          lines.add(frame(clock, people: 1));
+          await pump();
+        }
+        expect(sensor.present, isTrue);
+      },
+    );
+
+    test('the backlog frames logcat dumps on attach do not count', () async {
+      await build(on);
+      await pump();
+      lines.add(frame(clock.subtract(const Duration(seconds: 10)), people: 1));
+      await pump();
+      expect(sensor.frames, isFalse);
+      expect(sensor.present, isFalse);
+      expect(sensor.people, isNull);
+    });
+
+    test('frames that stop hand presence back to the heartbeat', () {
+      fakeAsync((async) {
+        build(on);
+        async.flushMicrotasks();
+        final changes = <PersonSensorChanged>[];
+        bus.on<PersonSensorChanged>().listen(changes.add);
+
+        lines.add(frame(clock, people: 1));
+        async.flushMicrotasks();
+        expect(sensor.present, isTrue);
+        expect(sensor.people, 1);
+
+        // Enable AI logging turned off: no more frames. After the stale
+        // window the heartbeat is read again.
+        clock = clock.add(const Duration(seconds: 6));
+        expect(sensor.frames, isFalse);
+        lines.add(beat(clock));
+        async.flushMicrotasks();
+        expect(sensor.present, isTrue);
+
+        // The periodic check drops the count, which the heartbeat lacks.
+        async.elapse(const Duration(seconds: 10));
+        expect(sensor.people, isNull);
+        expect(changes.last.present, isTrue);
+        expect(changes.last.people, isNull);
+
+        // From here the heartbeat window decides, as before.
+        clock = clock.add(const Duration(seconds: 60));
+        async.elapse(const Duration(seconds: 10));
+        expect(sensor.present, isFalse);
+      });
+    });
+
+    test('status carries the frames and the count', () async {
+      await build(on);
+      await pump();
+      var status =
+          (await commands.execute('getPersonSensor', const {})).data
+              as Map<String, Object?>;
+      expect(status['frames'], isFalse);
+      expect(status.containsKey('people'), isFalse);
+
+      await frames([2]);
+      status =
+          (await commands.execute('getPersonSensor', const {})).data
+              as Map<String, Object?>;
+      expect(status['present'], isTrue);
+      expect(status['people'], 2);
+    });
+
+    test('turning the sensor off clears the count', () async {
+      await build(on);
+      await pump();
+      final changes = <PersonSensorChanged>[];
+      bus.on<PersonSensorChanged>().listen(changes.add);
+      await frames([1]);
+      // Both switches: the migration turned the Person Sensor on as well.
+      await settings.set(defs.screensaverDismissOnPerson, false);
+      await settings.set(defs.personSensorEnabled, false);
+      await pump();
+      expect(sensor.running, isFalse);
+      expect(sensor.present, isFalse);
+      expect(sensor.people, isNull);
+      expect(changes.last.present, isFalse);
+      expect(changes.last.people, isNull);
+    });
+  });
+
   group('the screensaver (issue #369)', () {
     late ScreensaverManager saver;
 

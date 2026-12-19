@@ -18,5 +18,11 @@
   "screensaverDetectionMinutesAgo": "{count} 分钟前",
   "screensaverDetectionHoursAgo": "{count} 小时前",
   "screensaverDetectionDetected": "已检测到",
-  "screensaverDetectionClear": "无人"
+  "screensaverDetectionClear": "无人",
+  "screensaverDetectionPeopleInView": "视野中的人数：{count}。",
+  "screensaverDetectionAiLogging": "AI 日志",
+  "screensaverDetectionAiLoggingOn": "已开启。存在状态在几秒内更新，并包含人数。",
+  "screensaverDetectionAiLoggingOff": "在 Meta 的 AI 服务中开启“Enable AI logging”，即可在几秒内更新存在状态并获得人数。重启后该选项仍保持开启。",
+  "screensaverDetectionOpen": "打开",
+  "screensaverDetectionOpenRemote": "在设备上打开"
 }

@@ -18,5 +18,11 @@
   "screensaverDetectionMinutesAgo": "vor {count} Min.",
   "screensaverDetectionHoursAgo": "vor {count} Std.",
   "screensaverDetectionDetected": "Person erkannt",
-  "screensaverDetectionClear": "Keine Person erkannt"
+  "screensaverDetectionClear": "Keine Person erkannt",
+  "screensaverDetectionPeopleInView": "Personen im Bild: {count}.",
+  "screensaverDetectionAiLogging": "KI-Protokollierung",
+  "screensaverDetectionAiLoggingOn": "An. Die Anwesenheit wird innerhalb von Sekunden aktualisiert und enthält eine Personenzahl.",
+  "screensaverDetectionAiLoggingOff": "Aktiviere „Enable AI logging“ in Metas KI-Dienst, damit die Anwesenheit innerhalb von Sekunden aktualisiert wird und eine Personenzahl enthält. Die Option bleibt nach einem Neustart aktiv.",
+  "screensaverDetectionOpen": "Öffnen",
+  "screensaverDetectionOpenRemote": "Auf dem Gerät öffnen"
 }

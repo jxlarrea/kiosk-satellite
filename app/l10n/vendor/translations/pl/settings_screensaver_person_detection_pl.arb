@@ -18,5 +18,11 @@
   "screensaverDetectionMinutesAgo": "{count} min temu",
   "screensaverDetectionHoursAgo": "{count} h temu",
   "screensaverDetectionDetected": "Wykryto",
-  "screensaverDetectionClear": "Brak"
+  "screensaverDetectionClear": "Brak",
+  "screensaverDetectionPeopleInView": "Osoby w polu widzenia: {count}.",
+  "screensaverDetectionAiLogging": "Logowanie AI",
+  "screensaverDetectionAiLoggingOn": "Włączone. Obecność aktualizuje się w ciągu kilku sekund i zawiera liczbę osób.",
+  "screensaverDetectionAiLoggingOff": "Włącz „Enable AI logging” w usłudze AI firmy Meta, aby obecność aktualizowała się w ciągu kilku sekund i zawierała liczbę osób. Opcja pozostaje włączona po ponownym uruchomieniu.",
+  "screensaverDetectionOpen": "Otwórz",
+  "screensaverDetectionOpenRemote": "Otwórz na urządzeniu"
 }

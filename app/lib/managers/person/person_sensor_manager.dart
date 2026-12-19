@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'dart:convert';
+import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
 
@@ -89,6 +91,16 @@ class LogAccess {
 /// `onNotifyPresence presence updated [APPLICATION]` and
 /// `onNotifyPresence, awake`, thirty seconds apart to the second.
 ///
+/// A faster source takes over when the Portal writes it (issue #2015).
+/// With **Enable AI logging** on in Meta's AI service app, the same
+/// detector logs a `FRAME_INFO_NAME` record about once a second with the
+/// number of people in view. While those frames keep coming, presence
+/// and the people count follow them and the heartbeat and director lines
+/// are ignored: an arrival registers on the next frame and a departure
+/// after [frameWindow] empty frames. When the frames stop (the option
+/// turned off, the AI service restarted) the heartbeat takes over again on
+/// its own.
+///
 /// On every other device the page is hidden (its definitions are added to
 /// [defs.deviceHiddenKeys] at boot) and the switches kept off in the
 /// settings themselves, so a settings import or the remote API cannot
@@ -151,15 +163,45 @@ class PersonSensorManager extends Manager {
   /// follows a person (an arrival registers on the first step rather than
   /// on the next heartbeat) and brake lines once a second while it has
   /// nobody to follow (an exit registers in seconds rather than after the
-  /// heartbeat window). Everything else is filtered out by `logcat`
-  /// itself.
+  /// heartbeat window). The AI metrics log carries the frames that lead
+  /// while **Enable AI logging** is on (issue #2015). Everything else is
+  /// filtered out by `logcat` itself.
   static const logTags = [
     'PresenceManager:I',
     'aloha.CameraServiceController:I',
     'aloha.TrackAndHoldAiDirectorDefaultNudgeMovement:I',
     'aloha.TrackAndHoldAiDirector:I',
     'PowerManagerService:I',
+    'aloha.AiMetricsLocalLogger:I',
   ];
+
+  /// The `logcat -e` filter on the message text. The AI metrics log
+  /// writes about ten records a second, mostly per-pose ones this does
+  /// not read, so `logcat` itself keeps only `FRAME_INFO_NAME` from it and
+  /// passes every other tag's lines through untouched: none of them start
+  /// with a metrics record.
+  static const messageFilter = r'^(?!\{"component":"(?!FRAME_INFO_NAME"))';
+
+  /// The AI metrics log tag, lowercased the way the line head is matched.
+  static const _metricsTag = 'aloha.aimetricslocallogger';
+
+  /// The metrics record read for presence. Its `num_people` is the
+  /// tracker's settled count. The per-pose records (`POSE`) and the
+  /// frame's own `num_poses` flicker on shadows in a dark room, so neither
+  /// is read.
+  static const _frameComponent = 'FRAME_INFO_NAME';
+
+  /// The count is the largest of this many newest frames, so a person
+  /// counts at once and a single empty frame never reads as someone
+  /// leaving. The room is empty, and a lower count takes over, once it
+  /// held for this many frames, about three seconds.
+  static const frameWindow = 3;
+
+  /// The frames lead while the newest is younger than this. Older, and the
+  /// heartbeat takes over again. Frames come about once a second, so this
+  /// is several missed in a row. A frame older than this by its own
+  /// timestamp is the backlog `logcat` dumps on attach.
+  static const framesStaleAfter = Duration(seconds: 5);
 
   /// The wake lock Meta's presence service turns the screen on with, as
   /// PowerManagerService names it in its wake line:
@@ -287,6 +329,28 @@ class PersonSensorManager extends Manager {
   /// When the current run of brake lines began, null while the director
   /// is tracking someone or quiet.
   DateTime? _brakeSince;
+
+  /// When the newest AI metrics frame arrived, null before the first and
+  /// once the frames stopped.
+  DateTime? _frameAt;
+
+  /// The people counts of the newest frames, oldest first, at most
+  /// [frameWindow].
+  final _frameCounts = <int>[];
+
+  /// Whether the AI metrics frames are leading presence right now.
+  bool get frames =>
+      _frameAt != null && _now().difference(_frameAt!) < framesStaleAfter;
+
+  /// How many people are in view, while the frames lead. Null on the
+  /// heartbeat, which has no count.
+  int? get people => _people;
+  int? _people;
+
+  /// What [PersonSensorChanged] last said, so a frame that changes
+  /// neither presence nor the count publishes nothing.
+  bool _publishedPresent = false;
+  int? _publishedPeople;
 
   /// The newest beat line, for the status row and bug reports.
   String? get lastLine => _lastLine;
@@ -433,6 +497,8 @@ class PersonSensorManager extends Manager {
     'enabled': wanted,
     'running': running,
     'present': _present,
+    'frames': frames,
+    if (_people != null) 'people': _people,
     if (_lastBeat != null) 'lastBeat': _lastBeat!.millisecondsSinceEpoch,
     if (_lastLine != null) 'lastLine': _lastLine,
     if (_error != null) 'error': _error,
@@ -592,6 +658,13 @@ class PersonSensorManager extends Manager {
       }
       return;
     }
+    if (head.contains(_metricsTag)) {
+      _onFrame(now, beat, trimmed.substring(sep + 2));
+      return;
+    }
+    // The frames lead while they come: the heartbeat runs up to fifty
+    // seconds behind them and the director brakes on its own schedule.
+    if (frames) return;
     if (head.contains('trackandhold')) {
       if (_containsAny(lower, _framingMarkers)) {
         _beat(now, line);
@@ -613,6 +686,52 @@ class PersonSensorManager extends Manager {
     }
     if (_containsAny(lower, _lifecycle)) return;
     _beat(now, line);
+  }
+
+  /// An AI metrics record. Only `FRAME_INFO_NAME` counts. Its people
+  /// count, held over [frameWindow] frames, is the presence: anyone in
+  /// view is a beat, an empty window clears at once.
+  void _onFrame(DateTime now, DateTime stamped, String message) {
+    if (now.difference(stamped) >= framesStaleAfter) return;
+    final int count;
+    try {
+      final record = jsonDecode(message);
+      if (record is! Map || record['component'] != _frameComponent) return;
+      final custom = record['custom'];
+      final value = custom is Map ? custom['num_people'] : null;
+      if (value is! num || value < 0) return;
+      count = value.round();
+    } catch (_) {
+      return;
+    }
+    if (!frames) {
+      log.info(name, 'reading the AI metrics frames');
+      _frameCounts.clear();
+    }
+    _frameAt = now;
+    _frameCounts.add(count);
+    if (_frameCounts.length > frameWindow) _frameCounts.removeAt(0);
+    final held = _frameCounts.reduce(math.max);
+    _people = held;
+    if (held > 0) {
+      _beat(now, '$_frameComponent num_people=$held');
+    } else {
+      if (_present) log.debug(name, 'AI metrics frames: nobody in view');
+      _lastBeat = null;
+      _brakeSince = null;
+      _evaluate();
+    }
+    _publish();
+  }
+
+  /// The frames stopped: back on the heartbeat, which has no count.
+  void _dropFrames() {
+    if (_frameAt == null) return;
+    _frameAt = null;
+    _frameCounts.clear();
+    _people = null;
+    log.info(name, 'AI metrics frames stopped; reading the heartbeat');
+    _publish();
   }
 
   /// A brake line: the start of a run marks the time, a run that has
@@ -649,6 +768,7 @@ class PersonSensorManager extends Manager {
   }
 
   void _evaluate() {
+    if (_frameAt != null && !frames) _dropFrames();
     final last = _lastBeat;
     _setPresent(last != null && _now().difference(last) < absentAfter);
   }
@@ -664,7 +784,14 @@ class PersonSensorManager extends Manager {
             bus.publish(const PersonDetected(held: true));
           })
         : null;
-    bus.publish(PersonSensorChanged(present: live));
+    _publish();
+  }
+
+  void _publish() {
+    if (_present == _publishedPresent && _people == _publishedPeople) return;
+    _publishedPresent = _present;
+    _publishedPeople = _people;
+    bus.publish(PersonSensorChanged(present: _present, people: _people));
   }
 
   static bool _containsAny(String haystack, List<String> needles) {
@@ -680,7 +807,14 @@ class PersonSensorManager extends Manager {
   /// the ESPHome server's listener made every later server restart fail
   /// (issue #734). logcat is killed when the subscription is cancelled.
   Stream<String> _logcatLines() => _logTail
-      .receiveBroadcastStream(['-v', 'epoch', '-s', ...logTags])
+      .receiveBroadcastStream([
+        '-v',
+        'epoch',
+        '-e',
+        messageFilter,
+        '-s',
+        ...logTags,
+      ])
       .map((line) => '$line');
 
   void _teardown() {
@@ -688,6 +822,7 @@ class PersonSensorManager extends Manager {
     _check = null;
     _hold?.cancel();
     _hold = null;
+    _dropFrames();
     final sub = _sub;
     _sub = null;
     if (sub != null) unawaited(sub.cancel());

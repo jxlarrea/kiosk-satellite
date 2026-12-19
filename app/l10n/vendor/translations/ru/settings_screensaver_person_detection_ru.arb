@@ -18,5 +18,11 @@
   "screensaverDetectionMinutesAgo": "{count} мин назад",
   "screensaverDetectionHoursAgo": "{count} ч назад",
   "screensaverDetectionDetected": "Обнаружено",
-  "screensaverDetectionClear": "Не обнаружено"
+  "screensaverDetectionClear": "Не обнаружено",
+  "screensaverDetectionPeopleInView": "Людей в поле зрения: {count}.",
+  "screensaverDetectionAiLogging": "Журналирование ИИ",
+  "screensaverDetectionAiLoggingOn": "Включено. Присутствие обновляется за считаные секунды и включает количество людей.",
+  "screensaverDetectionAiLoggingOff": "Включите «Enable AI logging» в сервисе ИИ от Meta, чтобы присутствие обновлялось за считаные секунды и включало количество людей. Параметр остаётся включённым после перезапуска.",
+  "screensaverDetectionOpen": "Открыть",
+  "screensaverDetectionOpenRemote": "Открыть на устройстве"
 }

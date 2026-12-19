@@ -1,7 +1,7 @@
 {
   "schema": 2,
   "repository": "https://github.com/jxlarrea/kiosk-satellite",
-  "revision": "baefbbc0562e1ad375aa85757533dee2e7c63bc6",
+  "revision": "842598f9f7d1ce6d8d7bb1acf7f087f2d0664ecf",
   "workingTree": true,
   "files": {
     "about_identity_en.arb": "dd006567f69f846e2e3b73f09ad13784f0022d282ea3101fa9be7fc95175ec2d",
@@ -174,7 +174,7 @@
     "settings_screensaver_media_local_en.arb": "442fc95b3a469242a1bd09dda79a1ebdef9a89c43c556dca9f394e48bda4af42",
     "settings_screensaver_media_url_en.arb": "59a31f04edcf0e364f6d059fc9447401429ad840591869be36aa6b0d342873e6",
     "settings_screensaver_motion_detection_en.arb": "bbbd12b9ae4bccdf20a80e9a8ca5bae51f7ea74ab4aeaf0dc1a63b58f9e729d3",
-    "settings_screensaver_person_detection_en.arb": "b869eab974d2364ea71bb207a2fdcf31ccf427346f7f07d4dce190783e33df85",
+    "settings_screensaver_person_detection_en.arb": "3cc95b96244a09d0fe20c369e6733a36c36749907624514c4c2f93e4e2ebbec9",
     "settings_screensaver_person_permissions_en.arb": "7c430a8e3ce7c7e12ea0c14a54b708082b58eb0c230e0178e47279c2b84010c1",
     "settings_screensaver_proximity_detection_en.arb": "e87a5a64854466df9b18f48a036e7bccb01b24b80bf48bdcc05a352c04d0d783",
     "settings_screensaver_schedule_en.arb": "2c777f1f62e3c57d6821cc687110f0ce7ef1e69c867536413aaff37a0c3df7cf",

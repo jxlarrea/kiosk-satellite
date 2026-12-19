@@ -3106,6 +3106,55 @@ void main() {
     });
   });
 
+  group('People count (issue #2015)', () {
+    void stub(String name, Object? result) => commands.register(
+      Command(
+        name: name,
+        description: name,
+        handler: (_) async => CommandResult.ok(result),
+      ),
+    );
+
+    test(
+      'listed next to Person, unknown without the AI metrics frames',
+      () async {
+        stub('getPersonSensorSupport', {'supported': true});
+        stub('getPersonSensor', {'running': true, 'present': false});
+        await settings.set(defs.personSensorEnabled, true);
+        final catalog = await surface.build();
+        final count = catalog.singleWhere(
+          (d) => d['objectId'] == 'people_count',
+        );
+        expect(count['type'], 'sensor');
+        expect(count['accuracyDecimals'], 0);
+        await attach();
+        expect(pushed, contains(('people_count', null)));
+      },
+    );
+
+    test('reads the count at attach and follows its changes', () async {
+      stub('getPersonSensorSupport', {'supported': true});
+      stub('getPersonSensor', {'running': true, 'present': true, 'people': 2});
+      await settings.set(defs.personSensorEnabled, true);
+      await surface.build();
+      await attach();
+      expect(pushed, contains(('people_count', 2)));
+      pushed.clear();
+      bus.publish(const PersonSensorChanged(present: true, people: 3));
+      await Future<void>.delayed(Duration.zero);
+      expect(pushed, contains(('people_count', 3)));
+      bus.publish(const PersonSensorChanged(present: true));
+      await Future<void>.delayed(Duration.zero);
+      expect(pushed.last, ('people_count', null));
+    });
+
+    test('not listed without the Person Sensor switch', () async {
+      stub('getPersonSensorSupport', {'supported': true});
+      final catalog = await surface.build();
+      expect(catalog.where((d) => d['objectId'] == 'people_count'), isEmpty);
+    });
+  });
+
   group('the location sensors (issue #363)', () {
     const fix = {
       'latitude': 45.5019,

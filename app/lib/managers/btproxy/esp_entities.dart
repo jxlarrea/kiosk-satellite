@@ -1092,6 +1092,18 @@ class EspEntitySurface {
           'name': 'Person',
           'deviceClass': 'occupancy',
         },
+      // How many people the same sensor sees (issue #2015). Only the AI
+      // metrics frames carry a count, so it reads unknown on a Portal with
+      // Enable AI logging off.
+      if (personPresent)
+        {
+          'type': 'sensor',
+          'objectId': 'people_count',
+          'name': 'People count',
+          'icon': 'mdi:account-multiple',
+          'accuracyDecimals': 0,
+          'stateClass': 1,
+        },
       // The GPS position (issue #363). Six decimals is about a tenth of
       // a meter; the default of none would round a coordinate to a whole
       // degree. Latitude and longitude carry no state class on purpose:
@@ -2396,9 +2408,7 @@ class EspEntitySurface {
     );
     _subs.add(bus.on<NoiseLevelChanged>().listen((e) => _sendNoise(e.dbfs)));
     _subs.add(bus.on<LocationChanged>().listen(_sendLocation));
-    _subs.add(
-      bus.on<PersonSensorChanged>().listen((e) => _sendPerson(e.present)),
-    );
+    _subs.add(bus.on<PersonSensorChanged>().listen(_sendPerson));
     _subs.add(
       bus.on<CalendarViewChanged>().listen(
         (e) => _send('calendar_view', _calendarViewLabel(e.view)),
@@ -3465,10 +3475,12 @@ class EspEntitySurface {
     return '${cut.trimRight()}$more';
   }
 
-  /// The person sensor's state onto the Person binary sensor.
-  Future<void> _sendPerson(bool present) async {
+  /// The person sensor's state onto the Person binary sensor, and its
+  /// count onto People count.
+  Future<void> _sendPerson(PersonSensorChanged e) async {
     if (!_settings.get(defs.personSensorEnabled)) return;
-    await _send('person', present);
+    await _send('person', e.present);
+    await _send('people_count', e.people);
   }
 
   /// The sensor's current state at attach, so the entity reads a value
@@ -3480,10 +3492,9 @@ class EspEntitySurface {
     final result = await commands.execute('getPersonSensor', const {});
     if (!result.ok || result.data is! Map) return;
     final status = result.data as Map;
-    await _send(
-      'person',
-      status['running'] == true ? status['present'] == true : null,
-    );
+    final running = status['running'] == true;
+    await _send('person', running ? status['present'] == true : null);
+    await _send('people_count', running ? status['people'] : null);
   }
 
   /// A fix from the receiver, onto the six location sensors at once.

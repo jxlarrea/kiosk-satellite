@@ -18,5 +18,11 @@
   "screensaverDetectionMinutesAgo": "hace {count} min",
   "screensaverDetectionHoursAgo": "hace {count} h",
   "screensaverDetectionDetected": "Persona detectada",
-  "screensaverDetectionClear": "Sin personas"
+  "screensaverDetectionClear": "Sin personas",
+  "screensaverDetectionPeopleInView": "Personas a la vista: {count}.",
+  "screensaverDetectionAiLogging": "Registro de IA",
+  "screensaverDetectionAiLoggingOn": "Activado. La presencia se actualiza en segundos e incluye un recuento de personas.",
+  "screensaverDetectionAiLoggingOff": "Activa «Enable AI logging» en el servicio de IA de Meta para que la presencia se actualice en segundos e incluya un recuento de personas. Sigue activado tras un reinicio.",
+  "screensaverDetectionOpen": "Abrir",
+  "screensaverDetectionOpenRemote": "Abrir en el dispositivo"
 }

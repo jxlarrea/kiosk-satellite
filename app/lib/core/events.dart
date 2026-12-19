@@ -1174,11 +1174,18 @@ class PersonDetected extends AppEvent {
 }
 
 /// The device's person sensor reported someone in view, or the room empty
-/// again (discussion #353). Internal: the settings rows read the state;
-/// [PersonDetected] is what the screensaver consumes.
+/// again (discussion #353), or the number of people in view changed.
+/// Internal: the settings rows read the state; [PersonDetected] is what the
+/// screensaver consumes.
 class PersonSensorChanged extends AppEvent {
-  const PersonSensorChanged({required this.present});
+  const PersonSensorChanged({required this.present, this.people});
   final bool present;
+
+  /// How many people are in view, from the Portal's AI metrics log (issue
+  /// #2015). Null while that log is not being written, which is the
+  /// default: the presence heartbeat the sensor falls back to has no
+  /// count.
+  final int? people;
 }
 
 /// Something came close to the panel: the device's proximity sensor
