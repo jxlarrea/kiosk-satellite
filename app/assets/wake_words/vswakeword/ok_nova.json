@@ -164,17 +164,6 @@
         "\u0259"
       ]
     ],
-    "max_edit_distance": 1,
-    "wake_word_trail_tolerance": 1,
-    "min_matched_confidence": 9.0,
-    "target_max_edit_distance": [
-      1,
-      0
-    ],
-    "target_min_matched_confidence": [
-      9.0,
-      10.0
-    ],
     "wake_word_target_anchors": [
       [
         2,
@@ -186,13 +175,28 @@
         4,
         7
       ]
-    ]
+    ],
+    "max_edit_distance": 1,
+    "wake_word_trail_tolerance": 1,
+    "min_matched_confidence": 10.2,
+    "target_max_edit_distance": [
+      1,
+      0
+    ],
+    "target_min_matched_confidence": [
+      10.2,
+      10.5
+    ],
+    "min_margin_mean": 2.0
   },
   "runtime": {
     "required_hits": 1,
-    "cooldown_ms": 2000,
     "hit_mode": "consecutive",
+    "cooldown_ms": 2000,
     "high_confidence_bypass": 10.5,
-    "high_confidence_bypass_min_hits": 1
+    "high_confidence_bypass_min_hits": 1,
+    "stream_match": true,
+    "stream_buffer_ms": 2500,
+    "stream_lag_frames": 20
   }
 }
