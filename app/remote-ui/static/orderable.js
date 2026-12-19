@@ -48,6 +48,7 @@ export function orderable(row, handle, index, move) {
   };
   const begin = () => {
     drag.active = true;
+    try { row.setPointerCapture(drag.id); } catch (_) {}
     row.classList.add('dragging');
     drag.rows.forEach((other) => { if (other !== row) other.classList.add('order-shift'); });
     window.getSelection()?.removeAllRanges();
@@ -78,7 +79,6 @@ export function orderable(row, handle, index, move) {
     drag = { id: e.pointerId, rows, tops: boxes.map((b) => b.top),
       heights: boxes.map((b) => b.height), startY: e.clientY, y: e.clientY,
       scroller, startScroll: scroller.scrollTop, to: index, active: false };
-    row.setPointerCapture(e.pointerId);
     // A finger on the handle means a drag. A mouse press becomes
     // one once it moves, so a plain click stays a click.
     if (finger) begin();
@@ -87,7 +87,7 @@ export function orderable(row, handle, index, move) {
     if (!drag || e.pointerId !== drag.id) return;
     drag.y = e.clientY;
     if (!drag.active) {
-      if (Math.abs(drag.y - drag.startY) < 4) return;
+      if (Math.abs(drag.y - drag.startY) <= 6) return;
       begin();
     }
     place();

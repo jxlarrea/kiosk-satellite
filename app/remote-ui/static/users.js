@@ -89,6 +89,8 @@ let status = null;
 let lastDrawnStatusJson = '';
 let loading = null;
 let watching = false;
+let pointerDownInUsers = false;
+let pendingDrawAfterPointer = false;
 let maUsersCache = null;
 let maUsersLoading = null;
 const pictures = new Map();
@@ -1790,12 +1792,19 @@ function buildUserRow(user, index, count) {
   row.append(main, actions);
   row.classList.add('camera-row-clickable');
   row.tabIndex = 0;
-  let moved = false;
-  row.addEventListener('pointerdown', () => { moved = false; });
-  row.addEventListener('pointermove', () => { moved = true; });
+  let press = null;
+  row.addEventListener('pointerdown', (e) => {
+    press = { id: e.pointerId, x: e.clientX, y: e.clientY, travel: 0 };
+  });
+  row.addEventListener('pointermove', (e) => {
+    if (!press || e.pointerId !== press.id) return;
+    press.travel = Math.max(press.travel, Math.hypot(e.clientX - press.x, e.clientY - press.y));
+  });
   row.addEventListener('click', (event) => {
+    const dragged = press && press.travel > 6;
+    press = null;
     if (event.target.closest('button, .order-handle, .switch')) return;
-    if (!moved || event.detail === 0) openUserSubpage(user);
+    if (!dragged || event.detail === 0) openUserSubpage(user);
   });
   row.addEventListener('keydown', (event) => {
     if ((event.key === 'Enter' || event.key === ' ') && event.target === row) {
@@ -2092,12 +2101,29 @@ export async function refreshUsersPage() {
   if (alreadyMounted && status && JSON.stringify(status) === prevJson) {
     return;
   }
+  if (alreadyMounted && pointerDownInUsers) {
+    pendingDrawAfterPointer = true;
+    return;
+  }
   draw();
 }
 
 export function renderUsersPage() {
   if (!watching) {
     watching = true;
+    const clearPointer = () => {
+      if (!pointerDownInUsers) return;
+      pointerDownInUsers = false;
+      if (pendingDrawAfterPointer) {
+        pendingDrawAfterPointer = false;
+        setTimeout(() => { if (!pointerDownInUsers) draw(); }, 0);
+      }
+    };
+    document.addEventListener('pointerdown', (e) => {
+      if (e.target?.closest?.('#tab-users')) pointerDownInUsers = true;
+    }, true);
+    document.addEventListener('pointerup', clearPointer, true);
+    document.addEventListener('pointercancel', clearPointer, true);
     watchUpdates(
       ['users', 'ground-control'],
       refreshUsersPage,

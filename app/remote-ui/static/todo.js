@@ -363,12 +363,19 @@ function listRow(list, index, count, move) {
   row.append(main, actions);
   row.classList.add('camera-row-clickable');
   row.tabIndex = 0;
-  let moved = false;
-  row.addEventListener('pointerdown', () => { moved = false; });
-  row.addEventListener('pointermove', () => { moved = true; });
+  let press = null;
+  row.addEventListener('pointerdown', (e) => {
+    press = { id: e.pointerId, x: e.clientX, y: e.clientY, travel: 0 };
+  });
+  row.addEventListener('pointermove', (e) => {
+    if (!press || e.pointerId !== press.id) return;
+    press.travel = Math.max(press.travel, Math.hypot(e.clientX - press.x, e.clientY - press.y));
+  });
   row.addEventListener('click', (event) => {
+    const dragged = press && press.travel > 6;
+    press = null;
     if (event.target.closest('button, .order-handle, .switch')) return;
-    if (!moved || event.detail === 0) openEditor(list);
+    if (!dragged || event.detail === 0) openEditor(list);
   });
   row.addEventListener('keydown', (event) => {
     if (event.key === 'Enter' && event.target === row) openEditor(list);
