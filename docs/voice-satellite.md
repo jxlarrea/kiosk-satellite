@@ -2,20 +2,6 @@
 
 Kiosk Satellite is a Home Assistant Assist satellite on its own, through its ESPHome server. It hears the wake word, streams your command to Home Assistant, plays the answer and draws the overlay itself. Nothing needs to be installed in Home Assistant and no dashboard has to be loaded for voice to work.
 
-## Why native
-
-Voice used to run inside the dashboard's WebView, through the [Voice Satellite integration](https://github.com/jxlarrea/voice-satellite-card-integration). Its engine loaded with the page, streamed the microphone through it and drew the overlay in HTML. On the wall tablets and Echo Shows most kiosks run on, that WebView was the bottleneck.
-
-| | Voice Satellite integration | Native |
-| --- | --- | --- |
-| Needs | The integration from HACS and a dashboard running it | ESPHome on in Kiosk Satellite |
-| Overlay | HTML and CSS in the WebView | Drawn natively on the GPU |
-| Waveform skin on an Echo Show 8 | About 9 fps | 56 fps, the panel's full rate |
-| Ink Blobs on an Echo Show 8 | Does not render | Renders |
-| Screensaver during a turn | Dismissed | Paused under the overlay |
-| Under the overlay | Keeps rendering | Pauses: Weather Mood, slideshows, web pages, camera grids and the dashboard hold |
-| In Home Assistant | A satellite of the integration | A standard Assist satellite, like a Voice PE |
-
 ## Set up
 
 1. On **Settings > ESPHome**, turn on the ESPHome server.
@@ -39,23 +25,6 @@ The microphone permission is required. **Keep listening in the background** also
 
 > [!NOTE]
 > Tool use lines and result panels (weather, stock, images, videos) come from Home Assistant's conversation log, which only an administrator's token can read. With a regular user's token, voice works and those parts do not show.
-
-## Migrate from the Voice Satellite integration
-
-A kiosk that ran the integration keeps running it on the dashboard until you migrate. Nothing migrates on its own.
-
-1. On **Settings > Voice Satellite**, tap **Migrate** on the notice at the top. The remote admin's Overview offers the same.
-2. Pick the integration's satellite this kiosk takes over.
-3. The wizard checks Home Assistant, the kiosk's ESPHome device, the token and the microphone.
-4. Choose the settings to bring over: Voice, Appearance, Conversation, Assistant and Timers.
-5. Review the automations and scripts that still point at the old satellite. The wizard lists them and never changes them.
-6. Tap **Switch now**. The kiosk takes over the Assistant, wake words and Finished speaking detection picks of the old satellite.
-
-Not carried over: custom CSS, the browser's microphone processing and the conversation memory length. Automations that trigger on the integration's `voice_satellite_timer` event move to [`esphome.kiosk_satellite_timer`](#timer-events), which carries the same `event_type`, `timer_id`, `name`, `total_seconds`, `seconds_left` and `is_active` fields. The old satellite stays in Home Assistant, unused. Once no other device uses the integration, uninstall it from HACS.
-
-**Run from the dashboard again**, at the bottom of the page while the integration is still installed, switches back. The settings made here stay for next time.
-
-When Home Assistant runs the integration, onboarding offers the same migration instead of the basic setup. Its selects are set once Home Assistant adds the kiosk.
 
 ## Settings
 

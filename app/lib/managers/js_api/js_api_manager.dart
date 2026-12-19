@@ -53,10 +53,7 @@ class JsApiManager extends Manager {
   /// listed here is not reachable from page JS regardless of registry
   /// contents (pages are less trusted than the authenticated remote API).
   static const _exposedMethods = <String, String>{
-    'setVoiceTimers': 'setVoiceTimers',
     'getVoiceChimeDurations': 'getVoiceChimeDurations',
-    'setVoiceTimerAlert': 'setVoiceTimerAlert',
-    'voiceTimerActionFailed': 'voiceTimerActionFailed',
     'getVoiceTimers': 'voiceTimers',
     'controlVoiceTimer': 'voiceTimerControl',
     'getTimers': 'timersStatus',
@@ -85,16 +82,6 @@ class JsApiManager extends Manager {
     'getWakeWordState': 'getWakeWordState',
     'startAudioStream': 'startAudioStream',
     'stopAudioStream': 'stopAudioStream',
-    'pipelineRun': 'pipelineRun',
-    'pipelineStop': 'pipelineStop',
-    'pipelineOpenMic': 'pipelineOpenMic',
-    'pipelineCloseMic': 'pipelineCloseMic',
-    'pipelineSetMuted': 'pipelineSetMuted',
-    'pipelineStartBuffering': 'pipelineStartBuffering',
-    'pipelineStopBuffering': 'pipelineStopBuffering',
-    'pipelineClearBuffer': 'pipelineClearBuffer',
-    'pipelineStartSending': 'pipelineStartSending',
-    'pipelineStopSending': 'pipelineStopSending',
     'playSound': 'playSound',
     'prefetchSound': 'prefetchSound',
     'stopSound': 'stopSound',
@@ -139,21 +126,8 @@ class JsApiManager extends Manager {
     // Mic audio for the page. AudioChunk has no wireName (it must not reach
     // the remote admin feed), so it is dispatched here explicitly.
     bus.on<AudioChunk>().listen((e) => _dispatchToPage('audio', e.toJson()));
-    // Native pipeline transport events, explicit for the same reason:
-    // streaming intent-progress deltas and ~15/s mic levels have no
-    // business on the remote admin WebSocket.
-    bus.on<PipelineEvent>().listen(
-      (e) => _dispatchToPage('pipeline', e.toJson()),
-    );
-    bus.on<PipelineClosed>().listen(
-      (e) => _dispatchToPage('pipeline-closed', e.toJson()),
-    );
-    bus.on<PipelineMicLevel>().listen(
-      (e) => _dispatchToPage('pipeline-level', e.toJson()),
-    );
-    // Who is at the kiosk, explicit like the pipeline: only Home
-    // Assistant and custom pages hear it, and never the remote admin feed
-    // through a wireName.
+    // Who is at the kiosk, explicit like audio: only Home Assistant and custom
+    // pages hear it, and never the remote admin feed through a wireName.
     bus.on<FaceRecognitionChanged>().listen(
       (e) =>
           _dispatchToPage('face-recognition', e.state, origins: _faceOrigins()),

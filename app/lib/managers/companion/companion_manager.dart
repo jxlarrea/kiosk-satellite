@@ -174,7 +174,7 @@ class CompanionManager extends Manager {
   // ── settings ──────────────────────────────────────────────────────────
 
   /// This kiosk runs the satellite and can stream to companion screens.
-  bool get _active => _voice.nativeRuntime && _settings.voiceSatelliteOn;
+  bool get _active => _settings.voiceSatelliteOn;
 
   bool get _companion => _voice.companionScreen;
 
@@ -227,8 +227,7 @@ class CompanionManager extends Manager {
     _subs.add(
       bus.on<SettingChanged>().listen((e) {
         if (e.key == defs.voiceEnabled.key ||
-            e.key == defs.voiceCompanionMode.key ||
-            e.key == defs.voiceRuntime.key) {
+            e.key == defs.voiceCompanionMode.key) {
           _sync();
         }
       }),

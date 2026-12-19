@@ -147,7 +147,6 @@ flutter:
     - assets/weather_icons/
     - assets/voice_skins/
     - assets/branding/mark_light.png
-    - assets/branding/hacs.svg
     - assets/branding/mark.svg
     - assets/sounds/notification.ogg
     - assets/sounds/alarm.ogg

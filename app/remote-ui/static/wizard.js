@@ -6,7 +6,6 @@ import { applyHeadless, isHeadless } from './headless.js';
 import { adbHint, permissionSpecs } from './permissions.js';
 import { askImportOptions } from './pickers.js';
 import { dashboardPicker, loadDashboards } from './dashboard_picker.js';
-import { openVsMigrationWizard } from './vs_native.js';
 
 // The wizard starts light (the product default) whatever an earlier
 // admin session stored; its own toggle flips light/dark, and the choice
@@ -387,13 +386,8 @@ const WIZ_ENGINES = [
 ];
 
 async function wizardLoadVoice() {
-  // The integration runs in a dashboard, which a device without a screen
-  // never shows, so there is nothing to migrate from.
-  const [detected, pipelines] = await Promise.all([
-    isHeadless() ? null : cmd('haDetectVoiceSatellite', {}).catch(() => null),
-    cmd('voicePipelines', {}).catch(() => null),
-  ]);
-  wizard.vsInstalled = detected?.ok === true && detected.data === true;
+  const pipelines = await cmd('voicePipelines', {}).catch(() => null);
+  wizard.voiceLoaded = true;
   wizard.pipelines = pipelines?.ok ? pipelines.data?.pipelines || [] : [];
   wizard.preferredPipeline = pipelines?.ok ? pipelines.data?.preferred || null : null;
   await wizardLoadWakeWords();
@@ -433,34 +427,8 @@ function wizardSelectField(card, title, desc, options, value, onChange) {
 }
 
 function wizardVoiceBasics(b) {
-  if (wizard.vsInstalled === true) {
-    const found = wizardCard(b, true);
-    const row = readOnlyRow(
-      setupText(wizard.migrated
-        ? 'Migrated from the Voice Satellite integration'
-        : 'Voice Satellite integration found'),
-      setupText(wizard.migrated
-        ? 'This kiosk takes over its satellite\'s settings.'
-        : 'Voice Satellite now runs inside Kiosk Satellite. Migrate to keep the wake words, assistant and look of one of the integration\'s satellites instead of starting fresh.'),
-      '');
-    row.querySelector('span').remove();
-    if (!wizard.migrated) {
-      const btn = document.createElement('button');
-      btn.className = 'btn-primary';
-      btn.textContent = setupText('Migrate');
-      btn.addEventListener('click', async () => {
-        if (await openVsMigrationWizard({ onboarding: true })) {
-          wizard.migrated = true;
-          wizardRender();
-        }
-      });
-      row.appendChild(btn);
-    }
-    found.appendChild(row);
-  }
-  if (wizard.migrated) return;
   const card = wizardCard(b);
-  if (wizard.vsInstalled === null) {
+  if (!wizard.voiceLoaded) {
     const wait = document.createElement('div');
     wait.style.cssText = 'padding:24px; text-align:center; color:var(--muted)';
     wait.textContent = '…';
@@ -733,8 +701,8 @@ export function wizardSteps() {
         setupText('Turns this kiosk into a voice assistant for Home Assistant through its ESPHome server.'),
         wizard.voice, false, () => { wizard.voice = !wizard.voice; wizardRender(); }));
       if (wizard.voice) {
-        if (wizard.vsInstalled === undefined) {
-          wizard.vsInstalled = null;
+        if (wizard.voiceLoaded === undefined) {
+          wizard.voiceLoaded = false;
           wizardLoadVoice();
         }
         wizardVoiceBasics(b);
@@ -869,19 +837,14 @@ export function wizardSteps() {
       if (!wizard.voice) delete chosen['wake_word.background'];
       if (wizard.voice) {
         chosen['esphome.enabled'] = true;
-        if (!wizard.migrated) {
-          // The wake word goes to Home Assistant with the kiosk's first
-          // configuration, the Assistant once its selects are there.
-          const phrase = wizard.wakeWords.find((w) => w.id === wizard.wakeWord)?.phrase;
-          chosen['voice.wake_word_engine'] = wizard.engine;
-          chosen['voice.wake_words'] = JSON.stringify([wizard.wakeWord]);
-          chosen['voice.pending_selects'] = JSON.stringify(
-            phrase ? { pipeline: wizard.pipeline, wake_word: phrase } : { pipeline: wizard.pipeline });
-        }
+        // The wake word goes to Home Assistant with the kiosk's first
+        // configuration, the Assistant once its selects are there.
+        const phrase = wizard.wakeWords.find((w) => w.id === wizard.wakeWord)?.phrase;
+        chosen['voice.wake_word_engine'] = wizard.engine;
+        chosen['voice.wake_words'] = JSON.stringify([wizard.wakeWord]);
+        chosen['voice.pending_selects'] = JSON.stringify(
+          phrase ? { pipeline: wizard.pipeline, wake_word: phrase } : { pipeline: wizard.pipeline });
         chosen['voice.enabled'] = true;
-      } else if (wizard.migrated) {
-        // Migrated, then switched off again: the migration turned it on.
-        chosen['voice.enabled'] = false;
       }
       await api('/api/settings', { method: 'PATCH', body: JSON.stringify(chosen) });
       // Setting the start URL is what flips the device to configured; the

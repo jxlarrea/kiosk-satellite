@@ -1095,20 +1095,6 @@ class _KioskScreenState extends State<KioskScreen>
       await c.browser.runJs('location.reload();');
       return;
     }
-    // The satellite seed script is fixed at WebView creation, so a plain
-    // reload re-runs the stale one — clearing the binding would be undone
-    // at the next document start. Rebuild for fresh user scripts.
-    // Where Voice Satellite runs decides whether the dashboard may boot the
-    // integration's engine at all (the suppress script below), and user
-    // scripts are frozen at WebView creation.
-    if (e.key == defs.voiceRuntime.key) {
-      setState(() => _webViewEpoch++);
-      return;
-    }
-    if (e.key == defs.haSatelliteEntity.key) {
-      setState(() => _webViewEpoch++);
-      return;
-    }
     // Enabling a media toggle proactively requests its OS grant (Fully-style),
     // then reloads so the page can re-request now that access is allowed.
     if (e.value == true) {
@@ -1703,33 +1689,13 @@ class _KioskScreenState extends State<KioskScreen>
         source: haAutoLoginClearScript,
         injectionTime: UserScriptInjectionTime.AT_DOCUMENT_START,
       ),
-    // The wizard's satellite choice, handed to Voice Satellite before its
-    // code runs: VS reads localStorage['vs-satellite-entity'], selects that
-    // assist_satellite, hydrates its server-side profile and starts. Only
-    // seeded while the key is absent — a satellite changed in the page
-    // afterwards must win over a stale wizard choice.
-    // Native Voice Satellite owns the satellite: the integration's engine
-    // must never boot here, dashboard included, even while the integration
-    // is still installed (see vs_suppress_script).
-    if (c.voice.suppressPageEngine)
-      UserScript(
-        source: vsSuppressScript,
-        injectionTime: UserScriptInjectionTime.AT_DOCUMENT_START,
-      ),
-    if (!c.voice.suppressPageEngine &&
-        c.settings.get(defs.haSatelliteEntity).isNotEmpty)
-      UserScript(
-        source:
-            '''
-          try {
-            if (!localStorage.getItem('vs-satellite-entity')) {
-              localStorage.setItem('vs-satellite-entity',
-                ${jsonEncode(c.settings.get(defs.haSatelliteEntity))});
-            }
-          } catch (_) {}
-        ''',
-        injectionTime: UserScriptInjectionTime.AT_DOCUMENT_START,
-      ),
+    // Native Voice Satellite owns the satellite: a Voice Satellite
+    // integration installed in Home Assistant must never boot its browser
+    // engine inside Kiosk Satellite (see vs_suppress_script).
+    UserScript(
+      source: vsSuppressScript,
+      injectionTime: UserScriptInjectionTime.AT_DOCUMENT_START,
+    ),
     // Belt to disableContextMenu's braces: the native flag stops the action
     // mode, this stops the selection ever forming (and the web contextmenu).
     if (c.kiosk.locked && c.settings.get(defs.kioskDisableContextMenus))

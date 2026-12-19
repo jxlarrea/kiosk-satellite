@@ -1,125 +1,7 @@
 {
   "@@locale": "en",
-  "setupVoiceDetected": "Voice Satellite detected",
-  "@setupVoiceDetected": {
-    "context": "First-time setup > Voice Satellite",
-    "description": "Translate the setup instruction or control label.",
-    "x-locations": {
-      "device": [
-        "First-time setup > Voice Satellite"
-      ],
-      "remoteAdmin": [
-        "First-time setup > Voice Satellite"
-      ]
-    }
-  },
-  "setupVoiceHelp": "This Home Assistant instance runs the Voice Satellite integration. Choose which satellite this kiosk is, then review its settings. Everything can be changed later.",
-  "@setupVoiceHelp": {
-    "context": "First-time setup > Voice Satellite",
-    "description": "Translate the setup instruction or control label.",
-    "x-locations": {
-      "device": [
-        "First-time setup > Voice Satellite"
-      ],
-      "remoteAdmin": [
-        "First-time setup > Voice Satellite"
-      ]
-    }
-  },
-  "setupNoSatellites": "No satellites found",
-  "@setupNoSatellites": {
-    "context": "First-time setup > Voice Satellite",
-    "description": "Translate the setup instruction or control label.",
-    "x-locations": {
-      "device": [
-        "First-time setup > Voice Satellite"
-      ],
-      "remoteAdmin": [
-        "First-time setup > Voice Satellite"
-      ]
-    }
-  },
-  "setupNoSatellitesHelp": "Add an assist satellite in the Voice Satellite integration, or continue without one and pick it on the dashboard later.",
-  "@setupNoSatellitesHelp": {
-    "context": "First-time setup > Voice Satellite",
-    "description": "Translate the setup instruction or control label.",
-    "x-locations": {
-      "device": [
-        "First-time setup > Voice Satellite"
-      ],
-      "remoteAdmin": [
-        "First-time setup > Voice Satellite"
-      ]
-    }
-  },
-  "setupNewSatelliteHelp": "If this is a new device, create a new satellite entity in Home Assistant first. Settings → Devices & Services → Voice Satellite → Add Entry. IMPORTANT: Two devices cannot share the same entity.",
-  "@setupNewSatelliteHelp": {
-    "context": "First-time setup > Voice Satellite",
-    "description": "Translate the setup instruction or control label.",
-    "x-locations": {
-      "device": [
-        "First-time setup > Voice Satellite"
-      ],
-      "remoteAdmin": [
-        "First-time setup > Voice Satellite"
-      ]
-    },
-    "x-notes": "The path refers to Home Assistant. Keep Voice Satellite unchanged."
-  },
   "setupApplyRecommended": "Apply all recommended settings",
   "@setupApplyRecommended": {
-    "context": "First-time setup > Voice Satellite",
-    "description": "Translate the setup instruction or control label.",
-    "x-locations": {
-      "device": [
-        "First-time setup > Voice Satellite"
-      ],
-      "remoteAdmin": [
-        "First-time setup > Voice Satellite"
-      ]
-    }
-  },
-  "setupRecommendedHelp": "The optimal settings for full Voice Satellite integration and functionality.",
-  "@setupRecommendedHelp": {
-    "context": "First-time setup > Voice Satellite",
-    "description": "Translate the setup instruction or control label.",
-    "x-locations": {
-      "device": [
-        "First-time setup > Voice Satellite"
-      ],
-      "remoteAdmin": [
-        "First-time setup > Voice Satellite"
-      ]
-    }
-  },
-  "setupVoiceRequired": "Required by Voice Satellite",
-  "@setupVoiceRequired": {
-    "context": "First-time setup > Voice Satellite",
-    "description": "Translate the setup instruction or control label.",
-    "x-locations": {
-      "device": [
-        "First-time setup > Voice Satellite"
-      ],
-      "remoteAdmin": [
-        "First-time setup > Voice Satellite"
-      ]
-    }
-  },
-  "setupMicrophoneAccess": "Microphone access",
-  "@setupMicrophoneAccess": {
-    "context": "First-time setup > Voice Satellite",
-    "description": "Translate the setup instruction or control label.",
-    "x-locations": {
-      "device": [
-        "First-time setup > Voice Satellite"
-      ],
-      "remoteAdmin": [
-        "First-time setup > Voice Satellite"
-      ]
-    }
-  },
-  "setupNativeWakeWord": "Native wake word detection",
-  "@setupNativeWakeWord": {
     "context": "First-time setup > Voice Satellite",
     "description": "Translate the setup instruction or control label.",
     "x-locations": {
@@ -157,19 +39,6 @@
       ]
     }
   },
-  "setupVoiceSkipped": "Not installed, skipped",
-  "@setupVoiceSkipped": {
-    "context": "First-time setup > Voice Satellite",
-    "description": "Translate the setup instruction or control label.",
-    "x-locations": {
-      "device": [
-        "First-time setup > Voice Satellite"
-      ],
-      "remoteAdmin": [
-        "First-time setup > Voice Satellite"
-      ]
-    }
-  },
   "setupVoiceLead": "Turn this kiosk into a voice assistant for Home Assistant. Everything can be changed later.",
   "@setupVoiceLead": {
     "context": "Setup > Voice Satellite",
@@ -182,26 +51,6 @@
   },
   "setupRecommendedWall": "The settings that suit a kiosk on the wall.",
   "@setupRecommendedWall": {
-    "context": "Setup > Voice Satellite",
-    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
-  },
-  "setupVoiceFound": "Voice Satellite integration found",
-  "@setupVoiceFound": {
-    "context": "Setup > Voice Satellite",
-    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
-  },
-  "setupVoiceFoundHelp": "Voice Satellite now runs inside Kiosk Satellite. Migrate to keep the wake words, assistant and look of one of the integration's satellites instead of starting fresh.",
-  "@setupVoiceFoundHelp": {
-    "context": "Setup > Voice Satellite",
-    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
-  },
-  "setupVoiceMigrated": "Migrated from the Voice Satellite integration",
-  "@setupVoiceMigrated": {
-    "context": "Setup > Voice Satellite",
-    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
-  },
-  "setupVoiceMigratedHelp": "This kiosk takes over its satellite's settings.",
-  "@setupVoiceMigratedHelp": {
     "context": "Setup > Voice Satellite",
     "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
   },

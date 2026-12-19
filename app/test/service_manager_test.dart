@@ -152,13 +152,6 @@ void main() {
     expect(ids(), contains('listening'));
     expect(sent, isNot(contains(ServiceManager.microphoneId)));
 
-    // The integration's engine on a dashboard runtime listens through the
-    // same native engine, with or without the native satellite's switch.
-    await set(defs.voiceEnabled, false);
-    await set(defs.voiceRuntime, 'dashboard');
-    expect(ids(), contains('listening'));
-    expect(sent, isNot(contains(ServiceManager.microphoneId)));
-
     // With the switch off the service asks for no microphone type.
     await set(defs.wakeWordBackground, false);
     expect(sent, isNot(contains('listening')));

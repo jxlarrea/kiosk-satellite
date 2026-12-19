@@ -12,7 +12,6 @@ import { adbHint, permissionSpecs } from './permissions.js';
 import { loadPlugins, reviewPluginUpdate } from './plugins.js';
 import { showTab } from './tabs.js';
 import { attachSlider, showToast } from './widgets.js';
-import { openVsMigrationWizard } from './vs_native.js';
 import { companionScreenOn, linkText } from './companion.js';
 import { ALARM_ICON, alarmClockText } from './alarms.js';
 
@@ -390,7 +389,7 @@ const SOURCES = {
   // The same source and topic as the Voice Satellite page's Status row.
   // A companion screen says whether it shows the kiosk it is paired with.
   voice: { topics: ['voice-status', 'companion'], read: async () => {
-    health.voice = settingVal('voice.runtime') === 'dashboard' ? null : await ask('voiceStatus');
+    health.voice = await ask('voiceStatus');
     health.companion = companionScreenOn() ? await ask('companionStatus') : null;
   } },
   // Sampled on the device, pushed only when something other than the
@@ -530,14 +529,7 @@ function paintHealth({ filter = true } = {}) {
   const { ha, wake, esp, media, svc, upd, perms, guard, fleet, tiles } = health;
   void paintHaStatus(ha, { filter });
 
-  if (settingVal('voice.runtime') !== 'dashboard') paintNativeVoice(wake, health.voice);
-  else if (!settingOn('wake_word.enabled')) paintTile('voice', '', overviewText('Wake word detection off'));
-  else if (!wake) paintTile('voice', '', overviewText('Status unavailable'));
-  else if (wake.released) paintTile('voice', 'warn', overviewStatus(wake.releaseReason || 'Stopped'));
-  else if (wake.listening) {
-    const words = (wake.models || []).map((m) => m.wakeWord).filter(Boolean).join(', ');
-    paintTile('voice', 'on', words ? t('overviewListeningFor', {words}) : overviewText('Listening'));
-  } else paintTile('voice', 'warn', overviewStatus(wake.statusLabel || 'Not listening'));
+  paintNativeVoice(wake, health.voice);
 
   // Connected means a Home Assistant session subscribed to entity states
   // (clients), or the proxy relaying: advertisements subscribed or a
@@ -692,19 +684,6 @@ function paintHealth({ filter = true } = {}) {
           await cmd('retryWakeWord').catch(() => null);
           setTimeout(refreshWake, 1500);
         };
-      },
-    });
-  }
-  // Still on the Voice Satellite integration's engine: the Voice Satellite
-  // page's notice, with the same way out.
-  if (settingVal('voice.runtime') === 'dashboard' && ha?.connected) {
-    items.push({
-      key: 'vs-migrate',
-      name: 'Voice Satellite',
-      desc: voiceText('Voice Satellite is currently installed as an integration in Home Assistant. Migrate to a native experience inside Kiosk Satellite.'),
-      action: (btn) => {
-        btn.textContent = voiceText('Migrate');
-        btn.onclick = () => openVsMigrationWizard();
       },
     });
   }

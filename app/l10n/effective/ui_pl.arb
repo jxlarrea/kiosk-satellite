@@ -7814,19 +7814,6 @@
     },
     "x-notes": "Keep placeholders unchanged. Names and technical values are supplied by the app."
   },
-  "fleetTheAssignedSatellite": "przypisany satelita",
-  "@fleetTheAssignedSatellite": {
-    "context": "Settings > Fleet Management > a profile > Categories, Credentials or Excluded settings",
-    "description": "Visible label, help or status in this section.",
-    "x-locations": {
-      "device": [
-        "Settings > Fleet Management > a profile > Categories, Credentials or Excluded settings"
-      ],
-      "remoteAdmin": [
-        "Fleet Management > a profile > Categories, Credentials or Excluded settings"
-      ]
-    }
-  },
   "fleetMicrophoneAndSpeakerDevicesMicGain": "urządzenia mikrofonu i głośnika, wzmocnienie mikrofonu",
   "@fleetMicrophoneAndSpeakerDevicesMicGain": {
     "context": "Settings > Fleet Management > a profile > Categories, Credentials or Excluded settings",
@@ -66521,19 +66508,6 @@
       ]
     }
   },
-  "voiceSkinHelp": "Wygląd nakładki asystenta głosowego.",
-  "@voiceSkinHelp": {
-    "context": "Settings > Voice Satellite > Appearance",
-    "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
-    "x-locations": {
-      "device": [
-        "Settings > Voice Satellite > Appearance"
-      ],
-      "remoteAdmin": [
-        "Voice Satellite > Appearance"
-      ]
-    }
-  },
   "voiceSkin1": "Skórka Asystenta 1",
   "@voiceSkin1": {
     "context": "Settings > Voice Satellite > Appearance",
@@ -66599,19 +66573,6 @@
       ]
     }
   },
-  "voiceThemeHelp": "Jasny lub ciemny wygląd nakładki.",
-  "@voiceThemeHelp": {
-    "context": "Settings > Voice Satellite > Appearance",
-    "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
-    "x-locations": {
-      "device": [
-        "Settings > Voice Satellite > Appearance"
-      ],
-      "remoteAdmin": [
-        "Voice Satellite > Appearance"
-      ]
-    }
-  },
   "voiceReactive": "Reaktywny pasek aktywności",
   "@voiceReactive": {
     "context": "Settings > Voice Satellite > Appearance",
@@ -66625,73 +66586,8 @@
       ]
     }
   },
-  "voiceReactiveHelp": "Pasek aktywności reaguje na dźwięk. NIEZALECANE na urządzeniach o niskiej wydajności, takich jak Echo Show.",
-  "@voiceReactiveHelp": {
-    "context": "Settings > Voice Satellite > Appearance",
-    "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
-    "x-locations": {
-      "device": [
-        "Settings > Voice Satellite > Appearance"
-      ],
-      "remoteAdmin": [
-        "Voice Satellite > Appearance"
-      ]
-    }
-  },
-  "voiceRate": "Częstotliwość aktualizacji reaktywnego paska",
-  "@voiceRate": {
-    "context": "Settings > Voice Satellite > Appearance",
-    "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
-    "x-locations": {
-      "device": [
-        "Settings > Voice Satellite > Appearance"
-      ],
-      "remoteAdmin": [
-        "Voice Satellite > Appearance"
-      ]
-    }
-  },
-  "voiceRateHelp": "Jak często pasek aktywności jest przerysowywany. Wyższa wartość daje płynniejszy obraz, ale bardziej obciąża procesor.",
-  "@voiceRateHelp": {
-    "context": "Settings > Voice Satellite > Appearance",
-    "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
-    "x-locations": {
-      "device": [
-        "Settings > Voice Satellite > Appearance"
-      ],
-      "remoteAdmin": [
-        "Voice Satellite > Appearance"
-      ]
-    }
-  },
   "voiceScaleHelp": "Rozmiar tekstu nakładki.",
   "@voiceScaleHelp": {
-    "context": "Settings > Voice Satellite > Appearance",
-    "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
-    "x-locations": {
-      "device": [
-        "Settings > Voice Satellite > Appearance"
-      ],
-      "remoteAdmin": [
-        "Voice Satellite > Appearance"
-      ]
-    }
-  },
-  "voiceUpdateIntegration": "Zaktualizuj integrację Voice Satellite w Home Assistant, aby sterować tymi ustawieniami z kiosku.",
-  "@voiceUpdateIntegration": {
-    "context": "Settings > Voice Satellite > Appearance",
-    "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
-    "x-locations": {
-      "device": [
-        "Settings > Voice Satellite > Appearance"
-      ],
-      "remoteAdmin": [
-        "Voice Satellite > Appearance"
-      ]
-    }
-  },
-  "voiceDashboardRequired": "Dostępne, gdy kiosk wyświetla pulpit Home Assistant.",
-  "@voiceDashboardRequired": {
     "context": "Settings > Voice Satellite > Appearance",
     "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
     "x-locations": {
@@ -67851,162 +67747,6 @@
       ]
     }
   },
-  "voiceEngineHelp": "Uruchom lub zatrzymaj silnik Voice Satellite.",
-  "@voiceEngineHelp": {
-    "context": "Settings > Voice Satellite",
-    "description": "Label or help shown on the Voice Satellite main page.",
-    "x-locations": {
-      "device": [
-        "Settings > Voice Satellite"
-      ],
-      "remoteAdmin": [
-        "Voice Satellite"
-      ]
-    }
-  },
-  "voiceAssigned": "Przypisany satelita",
-  "@voiceAssigned": {
-    "context": "Settings > Voice Satellite",
-    "description": "Label or help shown on the Voice Satellite main page.",
-    "x-locations": {
-      "device": [
-        "Settings > Voice Satellite"
-      ],
-      "remoteAdmin": [
-        "Voice Satellite"
-      ]
-    }
-  },
-  "voiceAssignedHelp": "Encja assist_satellite, pod którą ten kiosk występuje w Home Assistant. Zmiana powoduje przeładowanie pulpitu.",
-  "@voiceAssignedHelp": {
-    "context": "Settings > Voice Satellite",
-    "description": "Label or help shown on the Voice Satellite main page.",
-    "x-locations": {
-      "device": [
-        "Settings > Voice Satellite"
-      ],
-      "remoteAdmin": [
-        "Voice Satellite"
-      ]
-    }
-  },
-  "voiceAssignedSearch": "Encja assist_satellite, pod którą ten kiosk występuje w Home Assistant.",
-  "@voiceAssignedSearch": {
-    "context": "Settings > Voice Satellite",
-    "description": "Label or help shown on the Voice Satellite main page.",
-    "x-locations": {
-      "device": [
-        "Settings > Voice Satellite"
-      ],
-      "remoteAdmin": [
-        "Voice Satellite"
-      ]
-    }
-  },
-  "voiceNoneAssigned": "Nie przypisano",
-  "@voiceNoneAssigned": {
-    "context": "Settings > Voice Satellite",
-    "description": "Label or help shown on the Voice Satellite main page.",
-    "x-locations": {
-      "device": [
-        "Settings > Voice Satellite"
-      ],
-      "remoteAdmin": [
-        "Voice Satellite"
-      ]
-    }
-  },
-  "voiceAutoStart": "Automatyczne uruchamianie",
-  "@voiceAutoStart": {
-    "context": "Settings > Voice Satellite",
-    "description": "Label or help shown on the Voice Satellite main page.",
-    "x-locations": {
-      "device": [
-        "Settings > Voice Satellite"
-      ],
-      "remoteAdmin": [
-        "Voice Satellite"
-      ]
-    }
-  },
-  "voiceAutoStartHelp": "Uruchamiaj Voice Satellite automatycznie po wczytaniu pulpitu.",
-  "@voiceAutoStartHelp": {
-    "context": "Settings > Voice Satellite",
-    "description": "Label or help shown on the Voice Satellite main page.",
-    "x-locations": {
-      "device": [
-        "Settings > Voice Satellite"
-      ],
-      "remoteAdmin": [
-        "Voice Satellite"
-      ]
-    }
-  },
-  "voiceMuteHelp": "Zatrzymaj nasłuchiwanie słów wybudzających.",
-  "@voiceMuteHelp": {
-    "context": "Settings > Voice Satellite",
-    "description": "Label or help shown on the Voice Satellite main page.",
-    "x-locations": {
-      "device": [
-        "Settings > Voice Satellite"
-      ],
-      "remoteAdmin": [
-        "Voice Satellite"
-      ]
-    }
-  },
-  "voicePipeline1": "Kanał przetwarzania mowy Assist 1",
-  "@voicePipeline1": {
-    "context": "Settings > Voice Satellite",
-    "description": "Label or help shown on the Voice Satellite main page.",
-    "x-locations": {
-      "device": [
-        "Settings > Voice Satellite"
-      ],
-      "remoteAdmin": [
-        "Voice Satellite"
-      ]
-    }
-  },
-  "voicePipeline1Help": "Kanał przetwarzania mowy Assist, przez który przechodzą polecenia głosowe.",
-  "@voicePipeline1Help": {
-    "context": "Settings > Voice Satellite",
-    "description": "Label or help shown on the Voice Satellite main page.",
-    "x-locations": {
-      "device": [
-        "Settings > Voice Satellite"
-      ],
-      "remoteAdmin": [
-        "Voice Satellite"
-      ]
-    }
-  },
-  "voicePipeline2": "Kanał przetwarzania mowy Assist 2",
-  "@voicePipeline2": {
-    "context": "Settings > Voice Satellite",
-    "description": "Label or help shown on the Voice Satellite main page.",
-    "x-locations": {
-      "device": [
-        "Settings > Voice Satellite"
-      ],
-      "remoteAdmin": [
-        "Voice Satellite"
-      ]
-    }
-  },
-  "voicePipeline2Help": "Kanał przetwarzania mowy używany, gdy zadziała drugie słowo wybudzające.",
-  "@voicePipeline2Help": {
-    "context": "Settings > Voice Satellite",
-    "description": "Label or help shown on the Voice Satellite main page.",
-    "x-locations": {
-      "device": [
-        "Settings > Voice Satellite"
-      ],
-      "remoteAdmin": [
-        "Voice Satellite"
-      ]
-    }
-  },
   "voiceVad": "Wykrywanie zakończenia wypowiedzi",
   "@voiceVad": {
     "context": "Settings > Voice Satellite",
@@ -68022,84 +67762,6 @@
   },
   "voiceVadHelp": "Jak długa przerwa kończy polecenie głosowe.",
   "@voiceVadHelp": {
-    "context": "Settings > Voice Satellite",
-    "description": "Label or help shown on the Voice Satellite main page.",
-    "x-locations": {
-      "device": [
-        "Settings > Voice Satellite"
-      ],
-      "remoteAdmin": [
-        "Voice Satellite"
-      ]
-    }
-  },
-  "voiceMutedWarning": "Wyłącz ostrzeżenie o wyciszonym mikrofonie",
-  "@voiceMutedWarning": {
-    "context": "Settings > Voice Satellite",
-    "description": "Label or help shown on the Voice Satellite main page.",
-    "x-locations": {
-      "device": [
-        "Settings > Voice Satellite"
-      ],
-      "remoteAdmin": [
-        "Voice Satellite"
-      ]
-    }
-  },
-  "voiceMutedWarningHelp": "Ukryj ostrzeżenie o wyciszonym mikrofonie przy uruchomieniu i za każdym razem, gdy mikrofon satelity jest wyciszony.",
-  "@voiceMutedWarningHelp": {
-    "context": "Settings > Voice Satellite",
-    "description": "Label or help shown on the Voice Satellite main page.",
-    "x-locations": {
-      "device": [
-        "Settings > Voice Satellite"
-      ],
-      "remoteAdmin": [
-        "Voice Satellite"
-      ]
-    }
-  },
-  "voiceDebug": "Logi debugowania",
-  "@voiceDebug": {
-    "context": "Settings > Voice Satellite",
-    "description": "Label or help shown on the Voice Satellite main page.",
-    "x-locations": {
-      "device": [
-        "Settings > Voice Satellite"
-      ],
-      "remoteAdmin": [
-        "Voice Satellite"
-      ]
-    }
-  },
-  "voiceDebugHelp": "Pokazuj informacje debugowania Voice Satellite w konsoli przeglądarki.",
-  "@voiceDebugHelp": {
-    "context": "Settings > Voice Satellite",
-    "description": "Label or help shown on the Voice Satellite main page.",
-    "x-locations": {
-      "device": [
-        "Settings > Voice Satellite"
-      ],
-      "remoteAdmin": [
-        "Voice Satellite"
-      ]
-    }
-  },
-  "voiceVersion": "Wersja Voice Satellite",
-  "@voiceVersion": {
-    "context": "Settings > Voice Satellite",
-    "description": "Label or help shown on the Voice Satellite main page.",
-    "x-locations": {
-      "device": [
-        "Settings > Voice Satellite"
-      ],
-      "remoteAdmin": [
-        "Voice Satellite"
-      ]
-    }
-  },
-  "voiceVersionHelp": "Wersja integracji zainstalowana w Home Assistant.",
-  "@voiceVersionHelp": {
     "context": "Settings > Voice Satellite",
     "description": "Label or help shown on the Voice Satellite main page.",
     "x-locations": {
@@ -68419,41 +68081,6 @@
     "context": "Settings > Voice Satellite",
     "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
   },
-  "voiceRollbackTitle": "Wróć do działania z pulpitu",
-  "@voiceRollbackTitle": {
-    "context": "Settings > Voice Satellite",
-    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
-  },
-  "voiceRollbackDescription": "Wróć do integracji Voice Satellite. Nic, co tu ustawiono, nie zostanie utracone.",
-  "@voiceRollbackDescription": {
-    "context": "Settings > Voice Satellite",
-    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
-  },
-  "voiceRollbackConfirm": "Wrócić do działania z pulpitu?",
-  "@voiceRollbackConfirm": {
-    "context": "Settings > Voice Satellite",
-    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
-  },
-  "voiceRollbackBody": "Pulpit znów uruchomi Voice Satellite przez integrację, z wcześniejszymi ustawieniami. Ustawienia wprowadzone w tym miejscu zostaną zachowane na następny raz.",
-  "@voiceRollbackBody": {
-    "context": "Settings > Voice Satellite",
-    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
-  },
-  "voiceRollbackSwitch": "Przełącz z powrotem",
-  "@voiceRollbackSwitch": {
-    "context": "Settings > Voice Satellite",
-    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
-  },
-  "voiceMigrateNotice": "Voice Satellite jest obecnie zainstalowany jako integracja w Home Assistant. Przejdź na natywną obsługę w Kiosk Satellite.",
-  "@voiceMigrateNotice": {
-    "context": "Settings > Voice Satellite",
-    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
-  },
-  "voiceMigrate": "Migruj",
-  "@voiceMigrate": {
-    "context": "Settings > Voice Satellite",
-    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
-  },
   "settingVoiceEnabledTitle": "Włącz Voice Satellite",
   "@settingVoiceEnabledTitle": {
     "context": "Settings > Voice Satellite",
@@ -68472,264 +68099,6 @@
   "settingVoiceMuteDescription": "Wstrzymuje nasłuchiwanie słowa wybudzającego.",
   "@settingVoiceMuteDescription": {
     "context": "Settings > Voice Satellite",
-    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
-  },
-  "voiceMigrationTitle": "Migracja Voice Satellite",
-  "@voiceMigrationTitle": {
-    "context": "Voice Satellite migration wizard",
-    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
-  },
-  "voiceMigrationPick": "Wybierz satelitę integracji Voice Satellite, którego przejmie ten kiosk. Jego ustawienia zostaną przeniesione na ten kiosk.",
-  "@voiceMigrationPick": {
-    "context": "Voice Satellite migration wizard",
-    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
-  },
-  "voiceMigrationNoSatellites": "Integracja Voice Satellite nie ma żadnych satelitów.",
-  "@voiceMigrationNoSatellites": {
-    "context": "Voice Satellite migration wizard",
-    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
-  },
-  "voiceMigrationIntro": "Ten kiosk sam stanie się satelitą głosowym. Integracja Voice Satellite nie będzie potem potrzebna.",
-  "@voiceMigrationIntro": {
-    "context": "Voice Satellite migration wizard",
-    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
-  },
-  "voiceMigrationCheckAgain": "Sprawdź ponownie",
-  "@voiceMigrationCheckAgain": {
-    "context": "Voice Satellite migration wizard",
-    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
-  },
-  "voiceCheckHaBad": "Brak połączenia. Sprawdź sekcję „Konfiguracja Home Assistant”.",
-  "@voiceCheckHaBad": {
-    "context": "Voice Satellite migration wizard",
-    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
-  },
-  "voiceCheckEsphome": "Ten kiosk w Home Assistant",
-  "@voiceCheckEsphome": {
-    "context": "Voice Satellite migration wizard",
-    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
-  },
-  "voiceCheckEsphomeOk": "Dodano przez ESPHome.",
-  "@voiceCheckEsphomeOk": {
-    "context": "Voice Satellite migration wizard",
-    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
-  },
-  "voiceCheckEsphomeBad": "Jeszcze nie dodano. Home Assistant pokazuje ten kiosk jako wykryty w sekcji Ustawienia, Urządzenia i usługi. Dodaj go tam, a potem wróć tutaj.",
-  "@voiceCheckEsphomeBad": {
-    "context": "Voice Satellite migration wizard",
-    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
-  },
-  "voiceCheckEsphomeOff": "Serwer ESPHome jest wyłączony. Włącz go, a potem dodaj ten kiosk w Home Assistant.",
-  "@voiceCheckEsphomeOff": {
-    "context": "Voice Satellite migration wizard",
-    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
-  },
-  "voiceCheckAdmin": "Token administratora",
-  "@voiceCheckAdmin": {
-    "context": "Voice Satellite migration wizard",
-    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
-  },
-  "voiceCheckAdminOk": "Wykorzystanie narzędzi i wyniki będą widoczne.",
-  "@voiceCheckAdminOk": {
-    "context": "Voice Satellite migration wizard",
-    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
-  },
-  "voiceCheckAdminBad": "To token zwykłego użytkownika. Voice Satellite działa, ale wykorzystanie narzędzi i wyniki nie będą widoczne.",
-  "@voiceCheckAdminBad": {
-    "context": "Voice Satellite migration wizard",
-    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
-  },
-  "voiceCheckAdminUnknown": "Nie udało się sprawdzić tokenu. Wykorzystanie narzędzi i wyniki wymagają tokenu administratora.",
-  "@voiceCheckAdminUnknown": {
-    "context": "Voice Satellite migration wizard",
-    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
-  },
-  "voiceCheckMicOk": "Dozwolone.",
-  "@voiceCheckMicOk": {
-    "context": "Voice Satellite migration wizard",
-    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
-  },
-  "voiceCheckMicBad": "Niedozwolone. Przyznaj uprawnienie w sekcji „Wymagane uprawnienia systemowe”.",
-  "@voiceCheckMicBad": {
-    "context": "Voice Satellite migration wizard",
-    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
-  },
-  "voiceTurnOnEsphome": "Włącz ESPHome",
-  "@voiceTurnOnEsphome": {
-    "context": "Voice Satellite migration wizard",
-    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
-  },
-  "voiceMigrationPlan": "Ustawienia do przeniesienia",
-  "@voiceMigrationPlan": {
-    "context": "Voice Satellite migration wizard",
-    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
-  },
-  "voiceGroupVoice": "Głos",
-  "@voiceGroupVoice": {
-    "context": "Voice Satellite migration wizard",
-    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
-  },
-  "voiceMigrationNotCarried": "Nie zostaną przeniesione: własny CSS, przetwarzanie mikrofonu w przeglądarce i długość pamięci rozmowy. Własne modele microWakeWord działają z folderu config/custom_wake_words w Home Assistant.",
-  "@voiceMigrationNotCarried": {
-    "context": "Voice Satellite migration wizard",
-    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
-  },
-  "voiceMigrationAutomations": "Automatyzacje i skrypty",
-  "@voiceMigrationAutomations": {
-    "context": "Voice Satellite migration wizard",
-    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
-  },
-  "voiceMigrationNoAutomations": "Nic w Home Assistant nie odwołuje się do starego satelity.",
-  "@voiceMigrationNoAutomations": {
-    "context": "Voice Satellite migration wizard",
-    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
-  },
-  "voiceKindAutomation": "Automatyzacja",
-  "@voiceKindAutomation": {
-    "context": "Voice Satellite migration wizard",
-    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
-  },
-  "voiceKindScript": "Skrypt",
-  "@voiceKindScript": {
-    "context": "Voice Satellite migration wizard",
-    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
-  },
-  "voiceMigrationReady": "Gotowe do przełączenia",
-  "@voiceMigrationReady": {
-    "context": "Voice Satellite migration wizard",
-    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
-  },
-  "voiceMigrationReady1": "Ten kiosk nasłuchuje, odpowiada i wyświetla nakładkę.",
-  "@voiceMigrationReady1": {
-    "context": "Voice Satellite migration wizard",
-    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
-  },
-  "voiceMigrationReadyOnboarding": "Asystent i słowa wybudzające zostaną ustawione, gdy Home Assistant doda ten kiosk.",
-  "@voiceMigrationReadyOnboarding": {
-    "context": "Voice Satellite migration wizard",
-    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
-  },
-  "voiceMigrationReady2": "Pulpit przestanie uruchamiać Voice Satellite na tym kiosku.",
-  "@voiceMigrationReady2": {
-    "context": "Voice Satellite migration wizard",
-    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
-  },
-  "voiceMigrationReady3": "Stary satelita pozostanie w Home Assistant, nieużywany.",
-  "@voiceMigrationReady3": {
-    "context": "Voice Satellite migration wizard",
-    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
-  },
-  "voiceMigrationSwitch": "Przełącz teraz",
-  "@voiceMigrationSwitch": {
-    "context": "Voice Satellite migration wizard",
-    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
-  },
-  "voiceMigrationSwitching": "Przełączanie…",
-  "@voiceMigrationSwitching": {
-    "context": "Voice Satellite migration wizard",
-    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
-  },
-  "voiceMigrationDone": "Voice Satellite działa teraz tutaj",
-  "@voiceMigrationDone": {
-    "context": "Voice Satellite migration wizard",
-    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
-  },
-  "voiceCouldNotSwitch": "Nie udało się przełączyć",
-  "@voiceCouldNotSwitch": {
-    "context": "Voice Satellite migration wizard",
-    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
-  },
-  "voiceMigrationDoneOnboarding": "Dokończ konfigurację, a potem dodaj ten kiosk w Home Assistant. Gdy żadne inne urządzenie nie będzie używać integracji Voice Satellite, odinstaluj ją z HACS.",
-  "@voiceMigrationDoneOnboarding": {
-    "context": "Voice Satellite migration wizard",
-    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
-  },
-  "voiceMigrationDoneHelp": "Wypowiedz słowo wybudzające, aby to przetestować. Gdy żadne inne urządzenie nie będzie używać integracji Voice Satellite, odinstaluj ją z HACS.",
-  "@voiceMigrationDoneHelp": {
-    "context": "Voice Satellite migration wizard",
-    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
-  },
-  "voiceMigrationRolledBack": "Voice Satellite znów działa z pulpitu.",
-  "@voiceMigrationRolledBack": {
-    "context": "Voice Satellite migration wizard",
-    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
-  },
-  "voiceDone": "Gotowe",
-  "@voiceDone": {
-    "context": "Voice Satellite migration wizard",
-    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
-  },
-  "voiceTryAgain": "Spróbuj ponownie",
-  "@voiceTryAgain": {
-    "context": "Voice Satellite migration wizard",
-    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
-  },
-  "voiceStepSave": "Zapisz ustawienia",
-  "@voiceStepSave": {
-    "context": "Voice Satellite migration wizard",
-    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
-  },
-  "voiceStepStop": "Zatrzymaj silnik pulpitu",
-  "@voiceStepStop": {
-    "context": "Voice Satellite migration wizard",
-    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
-  },
-  "voiceStepStart": "Zacznij nasłuchiwać tutaj",
-  "@voiceStepStart": {
-    "context": "Voice Satellite migration wizard",
-    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
-  },
-  "voiceStepTurnOn": "Włącz Voice Satellite na tym kiosku",
-  "@voiceStepTurnOn": {
-    "context": "Voice Satellite migration wizard",
-    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
-  },
-  "voiceStepEntities": "Ustaw encje kiosku w Home Assistant",
-  "@voiceStepEntities": {
-    "context": "Voice Satellite migration wizard",
-    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
-  },
-  "voiceStepCheck": "Sprawdź satelitę w Home Assistant",
-  "@voiceStepCheck": {
-    "context": "Voice Satellite migration wizard",
-    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
-  },
-  "voiceMigrationStep": "Krok {n} z {total}",
-  "@voiceMigrationStep": {
-    "context": "Voice Satellite migration wizard",
-    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged.",
-    "placeholders": {
-      "n": {
-        "type": "String"
-      },
-      "total": {
-        "type": "String"
-      }
-    }
-  },
-  "voiceMigrationStillPoint": "Te elementy nadal wskazują na {satellite}. Zmień je w Home Assistant, aby używały satelity tego kiosku. Kreator ich nie zmienia.",
-  "@voiceMigrationStillPoint": {
-    "context": "Voice Satellite migration wizard",
-    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged.",
-    "placeholders": {
-      "satellite": {
-        "type": "String"
-      }
-    }
-  },
-  "voiceMigrationNotUp": "Satelita nie uruchomił się na czas.",
-  "@voiceMigrationNotUp": {
-    "context": "Voice Satellite migration wizard",
-    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
-  },
-  "voiceMigrationNotReported": "Home Assistant nie zgłosił satelity.",
-  "@voiceMigrationNotReported": {
-    "context": "Voice Satellite migration wizard",
-    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
-  },
-  "voiceMigrationBusy": "Migracja jest już w toku.",
-  "@voiceMigrationBusy": {
-    "context": "Voice Satellite migration wizard",
     "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
   },
   "voiceMicHeld": "Funkcja wykrywania słowa wybudzającego może cię usłyszeć.",
@@ -69200,97 +68569,6 @@
   },
   "voiceValidate": "Najpierw sprawdź połączenie w sekcji „Konfiguracja Home Assistant”.",
   "@voiceValidate": {
-    "context": "Settings > Voice Satellite",
-    "description": "Label or help shown on the Voice Satellite main page.",
-    "x-locations": {
-      "device": [
-        "Settings > Voice Satellite"
-      ],
-      "remoteAdmin": [
-        "Voice Satellite"
-      ]
-    }
-  },
-  "voiceChecking": "Sprawdzanie obecności Voice Satellite…",
-  "@voiceChecking": {
-    "context": "Settings > Voice Satellite",
-    "description": "Label or help shown on the Voice Satellite main page.",
-    "x-locations": {
-      "device": [
-        "Settings > Voice Satellite"
-      ],
-      "remoteAdmin": [
-        "Voice Satellite"
-      ]
-    }
-  },
-  "voiceMissing": "Voice Satellite nie jest zainstalowany w Home Assistant",
-  "@voiceMissing": {
-    "context": "Settings > Voice Satellite",
-    "description": "Label or help shown on the Voice Satellite main page.",
-    "x-locations": {
-      "device": [
-        "Settings > Voice Satellite"
-      ],
-      "remoteAdmin": [
-        "Voice Satellite"
-      ]
-    }
-  },
-  "voiceInstallHelp": "Voice Satellite zmienia ten kiosk w pełnego asystenta głosowego Home Assistant obsługiwanego bez użycia rąk: wykrywanie słowa wybudzającego, rozmowy, minutniki i ogłoszenia, bezpośrednio na pulpicie.\n\nJest dostępny w domyślnym repozytorium HACS. Zainstaluj go w swojej instancji Home Assistant, a następnie wróć tutaj.",
-  "@voiceInstallHelp": {
-    "context": "Settings > Voice Satellite",
-    "description": "Label or help shown on the Voice Satellite main page.",
-    "x-locations": {
-      "device": [
-        "Settings > Voice Satellite"
-      ],
-      "remoteAdmin": [
-        "Voice Satellite"
-      ]
-    }
-  },
-  "voiceLearnMore": "Dowiedz się więcej o ",
-  "@voiceLearnMore": {
-    "context": "Settings > Voice Satellite",
-    "description": "Label or help shown on the Voice Satellite main page.",
-    "x-locations": {
-      "device": [
-        "Settings > Voice Satellite"
-      ],
-      "remoteAdmin": [
-        "Voice Satellite"
-      ]
-    }
-  },
-  "voiceGithub": "Voice Satellite w serwisie Github",
-  "@voiceGithub": {
-    "context": "Settings > Voice Satellite",
-    "description": "Label or help shown on the Voice Satellite main page.",
-    "x-locations": {
-      "device": [
-        "Settings > Voice Satellite"
-      ],
-      "remoteAdmin": [
-        "Voice Satellite"
-      ]
-    }
-  },
-  "voiceHacs": "Otwórz repozytorium HACS",
-  "@voiceHacs": {
-    "context": "Settings > Voice Satellite",
-    "description": "Label or help shown on the Voice Satellite main page.",
-    "x-locations": {
-      "device": [
-        "Settings > Voice Satellite"
-      ],
-      "remoteAdmin": [
-        "Voice Satellite"
-      ]
-    }
-  },
-  "voiceLoading": "Wczytywanie elementów sterujących Voice Satellite…",
-  "@voiceLoading": {
     "context": "Settings > Voice Satellite",
     "description": "Label or help shown on the Voice Satellite main page.",
     "x-locations": {
@@ -70566,19 +69844,6 @@
       ]
     }
   },
-  "voiceWakeEngineHelp": "Gdzie działa wykrywanie i który silnik nasłuchuje.",
-  "@voiceWakeEngineHelp": {
-    "context": "Settings > Voice Satellite > Wake Word",
-    "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
-    "x-locations": {
-      "device": [
-        "Settings > Voice Satellite > Wake Word"
-      ],
-      "remoteAdmin": [
-        "Voice Satellite > Wake Word"
-      ]
-    }
-  },
   "voiceWake1": "Słowo wybudzające 1",
   "@voiceWake1": {
     "context": "Settings > Voice Satellite > Wake Word",
@@ -70607,19 +69872,6 @@
   },
   "voiceWake2": "Słowo wybudzające 2",
   "@voiceWake2": {
-    "context": "Settings > Voice Satellite > Wake Word",
-    "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
-    "x-locations": {
-      "device": [
-        "Settings > Voice Satellite > Wake Word"
-      ],
-      "remoteAdmin": [
-        "Voice Satellite > Wake Word"
-      ]
-    }
-  },
-  "voiceWake2Help": "Drugie słowo wybudzające, na które odpowiada kanał przetwarzania mowy Assist 2.",
-  "@voiceWake2Help": {
     "context": "Settings > Voice Satellite > Wake Word",
     "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
     "x-locations": {
@@ -70670,47 +69922,8 @@
       ]
     }
   },
-  "voiceNoiseGateHelp": "Pomija lokalne rozpoznawanie słowa wybudzającego, gdy w pomieszczeniu jest cicho, co oszczędza procesor.",
-  "@voiceNoiseGateHelp": {
-    "context": "Settings > Voice Satellite > Wake Word",
-    "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
-    "x-locations": {
-      "device": [
-        "Settings > Voice Satellite > Wake Word"
-      ],
-      "remoteAdmin": [
-        "Voice Satellite > Wake Word"
-      ]
-    }
-  },
   "voiceStopInterruption": "Przerywanie słowem zatrzymującym",
   "@voiceStopInterruption": {
-    "context": "Settings > Voice Satellite > Wake Word",
-    "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
-    "x-locations": {
-      "device": [
-        "Settings > Voice Satellite > Wake Word"
-      ],
-      "remoteAdmin": [
-        "Voice Satellite > Wake Word"
-      ]
-    }
-  },
-  "voiceStopInterruptionHelp": "Wypowiedz słowo zatrzymujące, aby przerwać odpowiedź.",
-  "@voiceStopInterruptionHelp": {
-    "context": "Settings > Voice Satellite > Wake Word",
-    "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
-    "x-locations": {
-      "device": [
-        "Settings > Voice Satellite > Wake Word"
-      ],
-      "remoteAdmin": [
-        "Voice Satellite > Wake Word"
-      ]
-    }
-  },
-  "voiceAssignFirst": "Przypisz satelitę, aby sterować tymi ustawieniami.",
-  "@voiceAssignFirst": {
     "context": "Settings > Voice Satellite > Wake Word",
     "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
     "x-locations": {
@@ -70761,19 +69974,6 @@
       ]
     }
   },
-  "voiceClearing": "Czyszczenie…",
-  "@voiceClearing": {
-    "context": "Settings > Voice Satellite > Wake Word",
-    "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
-    "x-locations": {
-      "device": [
-        "Settings > Voice Satellite > Wake Word"
-      ],
-      "remoteAdmin": [
-        "Voice Satellite > Wake Word"
-      ]
-    }
-  },
   "voiceCacheCleared": "Usunięte pliki: {count}. Ponowne pobieranie.",
   "@voiceCacheCleared": {
     "context": "Settings > Voice Satellite > Wake Word",
@@ -70792,78 +69992,8 @@
       }
     }
   },
-  "voiceCacheCount": "Wyczyszczono: {count}",
-  "@voiceCacheCount": {
-    "context": "Settings > Voice Satellite > Wake Word",
-    "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
-    "x-locations": {
-      "device": [
-        "Settings > Voice Satellite > Wake Word"
-      ],
-      "remoteAdmin": [
-        "Voice Satellite > Wake Word"
-      ]
-    },
-    "placeholders": {
-      "count": {
-        "type": "String"
-      }
-    }
-  },
   "voiceVerySensitive": "Bardzo czułe",
   "@voiceVerySensitive": {
-    "context": "Settings > Voice Satellite > Wake Word",
-    "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
-    "x-locations": {
-      "device": [
-        "Settings > Voice Satellite > Wake Word"
-      ],
-      "remoteAdmin": [
-        "Voice Satellite > Wake Word"
-      ]
-    }
-  },
-  "voiceWakeWordPreferFp32Title": "Preferuj modele vsWakeWord fp32",
-  "@voiceWakeWordPreferFp32Title": {
-    "context": "Settings > Voice Satellite > Wake Word",
-    "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
-    "x-locations": {
-      "device": [
-        "Settings > Voice Satellite > Wake Word"
-      ],
-      "remoteAdmin": [
-        "Voice Satellite > Wake Word"
-      ]
-    }
-  },
-  "voiceWakeWordPreferFp32Description": "Używa modeli fp32 zamiast mniejszych wersji int8. Zwiększa użycie procesora podczas nasłuchiwania o 10-30%, aby uniknąć odchylenia poziomu ufności rzędu 2%.",
-  "@voiceWakeWordPreferFp32Description": {
-    "context": "Settings > Voice Satellite > Wake Word",
-    "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
-    "x-locations": {
-      "device": [
-        "Settings > Voice Satellite > Wake Word"
-      ],
-      "remoteAdmin": [
-        "Voice Satellite > Wake Word"
-      ]
-    }
-  },
-  "voiceWakeWordResumeTimeoutSecondsTitle": "Limit czasu wznowienia (s)",
-  "@voiceWakeWordResumeTimeoutSecondsTitle": {
-    "context": "Settings > Voice Satellite > Wake Word",
-    "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
-    "x-locations": {
-      "device": [
-        "Settings > Voice Satellite > Wake Word"
-      ],
-      "remoteAdmin": [
-        "Voice Satellite > Wake Word"
-      ]
-    }
-  },
-  "voiceWakeWordResumeTimeoutSecondsDescription": "Samonaprawa: wznawia nasłuchiwanie, jeśli strona nie wywoła setWakeWordActive(true) po przekazaniu. Czeka, dopóki tura głosowa nadal przesyła strumień audio, dzięki czemu długa tura nigdy nie zostaje przerwana.",
-  "@voiceWakeWordResumeTimeoutSecondsDescription": {
     "context": "Settings > Voice Satellite > Wake Word",
     "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
     "x-locations": {
@@ -70899,37 +70029,6 @@
       "remoteAdmin": [
         "Voice Satellite > Wake Word"
       ]
-    }
-  },
-  "voiceOnDevice": "Na urządzeniu",
-  "@voiceOnDevice": {
-    "context": "Settings > Voice Satellite > Wake Word > Wake word engine or sensitivity",
-    "description": "Built-in option label. Keep engine names unchanged.",
-    "x-locations": {
-      "device": [
-        "Settings > Voice Satellite > Wake Word"
-      ],
-      "remoteAdmin": [
-        "Voice Satellite > Wake Word"
-      ]
-    }
-  },
-  "voiceOnDeviceEngine": "Na urządzeniu ({engine})",
-  "@voiceOnDeviceEngine": {
-    "context": "Settings > Voice Satellite > Wake Word > Wake word engine or sensitivity",
-    "description": "Built-in option label. Keep engine names unchanged.",
-    "x-locations": {
-      "device": [
-        "Settings > Voice Satellite > Wake Word"
-      ],
-      "remoteAdmin": [
-        "Voice Satellite > Wake Word"
-      ]
-    },
-    "placeholders": {
-      "engine": {
-        "type": "String"
-      }
     }
   },
   "voiceDiagnosticsPage": "Diagnostyka słowa wybudzającego",
@@ -73027,126 +72126,8 @@
       ]
     }
   },
-  "setupVoiceDetected": "Wykryto Voice Satellite",
-  "@setupVoiceDetected": {
-    "context": "First-time setup > Voice Satellite",
-    "description": "Translate the setup instruction or control label.",
-    "x-locations": {
-      "device": [
-        "First-time setup > Voice Satellite"
-      ],
-      "remoteAdmin": [
-        "First-time setup > Voice Satellite"
-      ]
-    }
-  },
-  "setupVoiceHelp": "Ta instancja Home Assistant korzysta z integracji Voice Satellite. Wybierz, którym satelitą jest ten kiosk, a następnie przejrzyj jego ustawienia. Wszystko można później zmienić.",
-  "@setupVoiceHelp": {
-    "context": "First-time setup > Voice Satellite",
-    "description": "Translate the setup instruction or control label.",
-    "x-locations": {
-      "device": [
-        "First-time setup > Voice Satellite"
-      ],
-      "remoteAdmin": [
-        "First-time setup > Voice Satellite"
-      ]
-    }
-  },
-  "setupNoSatellites": "Nie znaleziono satelitów",
-  "@setupNoSatellites": {
-    "context": "First-time setup > Voice Satellite",
-    "description": "Translate the setup instruction or control label.",
-    "x-locations": {
-      "device": [
-        "First-time setup > Voice Satellite"
-      ],
-      "remoteAdmin": [
-        "First-time setup > Voice Satellite"
-      ]
-    }
-  },
-  "setupNoSatellitesHelp": "Dodaj satelitę asystenta w integracji Voice Satellite lub kontynuuj bez niego i wybierz go później na pulpicie.",
-  "@setupNoSatellitesHelp": {
-    "context": "First-time setup > Voice Satellite",
-    "description": "Translate the setup instruction or control label.",
-    "x-locations": {
-      "device": [
-        "First-time setup > Voice Satellite"
-      ],
-      "remoteAdmin": [
-        "First-time setup > Voice Satellite"
-      ]
-    }
-  },
-  "setupNewSatelliteHelp": "Jeśli to nowe urządzenie, najpierw utwórz nową encję satelity w Home Assistant. „Ustawienia” → „Urządzenia oraz usługi” → „Voice Satellite” → „Dodaj wpis”. WAŻNE: dwa urządzenia nie mogą współdzielić tej samej encji.",
-  "@setupNewSatelliteHelp": {
-    "context": "First-time setup > Voice Satellite",
-    "description": "Translate the setup instruction or control label.",
-    "x-locations": {
-      "device": [
-        "First-time setup > Voice Satellite"
-      ],
-      "remoteAdmin": [
-        "First-time setup > Voice Satellite"
-      ]
-    },
-    "x-notes": "The path refers to Home Assistant. Keep Voice Satellite unchanged."
-  },
   "setupApplyRecommended": "Zastosuj wszystkie zalecane ustawienia",
   "@setupApplyRecommended": {
-    "context": "First-time setup > Voice Satellite",
-    "description": "Translate the setup instruction or control label.",
-    "x-locations": {
-      "device": [
-        "First-time setup > Voice Satellite"
-      ],
-      "remoteAdmin": [
-        "First-time setup > Voice Satellite"
-      ]
-    }
-  },
-  "setupRecommendedHelp": "Optymalne ustawienia zapewniające pełną integrację i funkcjonalność Voice Satellite.",
-  "@setupRecommendedHelp": {
-    "context": "First-time setup > Voice Satellite",
-    "description": "Translate the setup instruction or control label.",
-    "x-locations": {
-      "device": [
-        "First-time setup > Voice Satellite"
-      ],
-      "remoteAdmin": [
-        "First-time setup > Voice Satellite"
-      ]
-    }
-  },
-  "setupVoiceRequired": "Wymagane przez Voice Satellite",
-  "@setupVoiceRequired": {
-    "context": "First-time setup > Voice Satellite",
-    "description": "Translate the setup instruction or control label.",
-    "x-locations": {
-      "device": [
-        "First-time setup > Voice Satellite"
-      ],
-      "remoteAdmin": [
-        "First-time setup > Voice Satellite"
-      ]
-    }
-  },
-  "setupMicrophoneAccess": "Dostęp do mikrofonu",
-  "@setupMicrophoneAccess": {
-    "context": "First-time setup > Voice Satellite",
-    "description": "Translate the setup instruction or control label.",
-    "x-locations": {
-      "device": [
-        "First-time setup > Voice Satellite"
-      ],
-      "remoteAdmin": [
-        "First-time setup > Voice Satellite"
-      ]
-    }
-  },
-  "setupNativeWakeWord": "Natywne wykrywanie słowa wybudzającego",
-  "@setupNativeWakeWord": {
     "context": "First-time setup > Voice Satellite",
     "description": "Translate the setup instruction or control label.",
     "x-locations": {
@@ -73184,19 +72165,6 @@
       ]
     }
   },
-  "setupVoiceSkipped": "Nie zainstalowano, pominięto",
-  "@setupVoiceSkipped": {
-    "context": "First-time setup > Voice Satellite",
-    "description": "Translate the setup instruction or control label.",
-    "x-locations": {
-      "device": [
-        "First-time setup > Voice Satellite"
-      ],
-      "remoteAdmin": [
-        "First-time setup > Voice Satellite"
-      ]
-    }
-  },
   "setupVoiceLead": "Zmień ten kiosk w asystenta głosowego dla Home Assistant. Wszystko można później zmienić.",
   "@setupVoiceLead": {
     "context": "Setup > Voice Satellite",
@@ -73209,26 +72177,6 @@
   },
   "setupRecommendedWall": "Ustawienia odpowiednie dla kiosku zawieszonego na ścianie.",
   "@setupRecommendedWall": {
-    "context": "Setup > Voice Satellite",
-    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
-  },
-  "setupVoiceFound": "Znaleziono integrację Voice Satellite",
-  "@setupVoiceFound": {
-    "context": "Setup > Voice Satellite",
-    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
-  },
-  "setupVoiceFoundHelp": "Voice Satellite działa teraz w Kiosk Satellite. Przeprowadź migrację, aby zachować słowa wybudzające, asystenta i wygląd jednego z satelitów integracji zamiast zaczynać od zera.",
-  "@setupVoiceFoundHelp": {
-    "context": "Setup > Voice Satellite",
-    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
-  },
-  "setupVoiceMigrated": "Przeniesiono z integracji Voice Satellite",
-  "@setupVoiceMigrated": {
-    "context": "Setup > Voice Satellite",
-    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
-  },
-  "setupVoiceMigratedHelp": "Ten kiosk przejmuje ustawienia satelity z integracji.",
-  "@setupVoiceMigratedHelp": {
     "context": "Setup > Voice Satellite",
     "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
   },

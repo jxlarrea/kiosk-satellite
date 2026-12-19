@@ -37,8 +37,6 @@ class _Settings extends SettingsManager {
 }
 
 class _Voice implements CompanionVoice {
-  @override
-  bool nativeRuntime = true;
   bool companion = false;
 
   @override
@@ -166,7 +164,6 @@ class _Kiosk {
     http.Client Function() client,
     WebSocketChannel Function(Uri uri) socket,
   ) async {
-    settings.values[defs.voiceRuntime.key] = 'native';
     settings.values[defs.voiceEnabled.key] = true;
     // No session counts: they live in the real preferences.
     settings.values[defs.analyticsUsage.key] = false;

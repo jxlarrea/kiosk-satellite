@@ -149,10 +149,6 @@ void main() {
     await c.settings.set(defs.screensaverScheduleEnabled, false);
     await Future<void>.delayed(Duration.zero);
     expect(c.browser.pageNeeded.value, isFalse);
-
-    // Voice Satellite running in the dashboard needs the page to run.
-    await set(defs.voiceRuntime.key, 'dashboard');
-    expect(c.browser.pageNeeded.value, isTrue);
   });
 
   test('no page loads nothing', () async {

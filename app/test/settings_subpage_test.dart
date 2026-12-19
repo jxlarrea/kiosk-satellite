@@ -536,8 +536,6 @@ void main() {
         if (d.subpage == 'Wake Word') d.key,
     ];
     expect(moved, [
-      defs.wakeWordPreferFp32.key,
-      defs.wakeWordResumeTimeoutSeconds.key,
       defs.voiceWakeWordEngine.key,
       defs.voiceAmazonLocale.key,
       defs.voiceWakeWordSensitivity.key,

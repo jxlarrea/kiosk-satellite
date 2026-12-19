@@ -1129,11 +1129,6 @@ class RemoteManager extends Manager {
     final adopt = request.url.queryParameters['adoptIdentity'];
     if (adopt == '0' || adopt == 'false') {
       await _settings.shedImportedIdentity(body);
-      // A settings dump carries no localStorage, so this seed setting is
-      // the only carrier of the Voice Satellite selection here, and two
-      // devices answering as one assist_satellite displace each other
-      // mid-turn.
-      body.remove(defs.haSatelliteEntity.key);
     }
     final applied = await _settings.import(body);
     return _json(200, {'applied': applied});
@@ -1582,8 +1577,7 @@ class RemoteManager extends Manager {
         if (key.startsWith('ha.') ||
             key.startsWith('wake_word.') ||
             key.startsWith('audio.') ||
-            key.startsWith('web.') ||
-            key.startsWith('vs.'))
+            key.startsWith('web.'))
           'voice',
         // haStatus reports whether a URL and token are configured.
         if (key == 'ha.url' || key == 'ha.token') 'ha',

@@ -461,20 +461,6 @@ export function voiceVadOption(value) {
     : value ? value[0].toUpperCase() + value.slice(1) : value;
 }
 
-
-export function voiceEntityOption(key, value) {
-  if (key === 'vad_sensitivity') return voiceVadOption(value);
-  if (key === 'wake_word_sensitivity' && ['Slightly sensitive', 'Moderately sensitive', 'Very sensitive'].includes(value)) return voiceText(value);
-  if (key === 'wake_word_detection') {
-    if (value === 'Disabled' || value === 'On Device') return voiceText(value);
-    for (const engine of ['microWakeWord', 'openWakeWord', 'vsWakeWord']) {
-      if (value === `On Device (${engine})`) return t('voiceOnDeviceEngine', {engine});
-    }
-  }
-  if (key === 'wake_word_model_2' && value === 'Disabled') return voiceText(value);
-  return value;
-}
-
 export function overviewText(english) { return t(overviewTextMessageIds[english], {}, english); }
 export function overviewStatus(english) {
   if (english === 'Waiting for Voice Satellite. The engine and wake words are configured by the card once this device opens its dashboard.') return t('overviewWakeWaiting');

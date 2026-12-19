@@ -93,10 +93,7 @@ class WakeWordManager extends Manager
   WakeWordEngine? _engineFor(WakeWordEngineType type) => switch (type) {
     WakeWordEngineType.vsWakeWord => _engines.putIfAbsent(
       type,
-      () => VswwEngine(
-        log,
-        preferInt8: () => !_settings.get(defs.wakeWordPreferFp32),
-      ),
+      () => VswwEngine(log),
     ),
     WakeWordEngineType.microWakeWord => _engines.putIfAbsent(
       type,
@@ -331,11 +328,10 @@ class WakeWordManager extends Manager
       ..onNearMiss = _diagnosticsOn ? _onNearMiss : null;
   }
 
-  /// Wake word arbitration: only the native satellite takes part, and only
-  /// with the switch on. The arbiter is made on first use and kept.
+  /// Wake word arbitration: only with Voice Satellite on and the switch on.
+  /// The arbiter is made on first use and kept.
   bool get _arbitrationOn =>
       enabled &&
-      _settings.get(defs.voiceRuntime) == 'native' &&
       _settings.voiceSatelliteOn &&
       _settings.get(defs.voiceWakeArbitration);
 
@@ -502,24 +498,8 @@ class WakeWordManager extends Manager
   /// while detection is paused for the duration of a voice turn.
   bool get listening => _engine.running && _active;
 
-  /// The wake-word config inherited from Voice Satellite (null until the VS
-  /// card pushes it via setWakeWordConfig).
+  /// The active wake-word config.
   WakeWordConfig? get config => _config;
-
-  /// The page's Voice Satellite announced it knows the delegated pipeline
-  /// transport (docs/js-api.md, "Pipeline delegation").
-  bool _pagePipelineSupport = false;
-
-  /// Whether voice turns will run their transport natively: the card said
-  /// it knows the delegated pipeline AND this app can take it (Home
-  /// Assistant configured, kill switch on). Rendered as the "Native voice
-  /// pipeline" row by both settings UIs, off [describeState] so the two
-  /// cannot disagree.
-  bool get nativePipelineSupported =>
-      _pagePipelineSupport &&
-      _settings.get(defs.vsNativePipeline) &&
-      _settings.get(defs.haUrl).isNotEmpty &&
-      _settings.get(defs.haToken).isNotEmpty;
 
   /// Whether this app will natively handle wake-word detection for the
   /// pushed config: the user enabled wake word detection in *our* settings
@@ -876,7 +856,6 @@ class WakeWordManager extends Manager
     'muted': _muted,
     'needsAppSettings': needsAppSettings,
     'stopWord': _config?.stopModel?.wakeWord,
-    'nativePipeline': nativePipelineSupported,
     'models': [
       for (final m in _config?.models ?? const <WakeWordModelRef>[])
         {
@@ -980,13 +959,8 @@ class WakeWordManager extends Manager
       } else if (e.key == defs.voiceWakeArbitration.key ||
           e.key == defs.voiceWakeArbitrationWindowMs.key ||
           e.key == defs.voiceEnabled.key ||
-          e.key == defs.voiceCompanionMode.key ||
-          e.key == defs.voiceRuntime.key) {
+          e.key == defs.voiceCompanionMode.key) {
         unawaited(_applyArbitration());
-      } else if (e.key == defs.wakeWordPreferFp32.key) {
-        // Models are fetched at engine start; a precision flip needs the
-        // same stop/start to re-download as a mic change does.
-        _restartForMicChange('model precision preference changed');
       }
     });
 
@@ -1033,10 +1007,6 @@ class WakeWordManager extends Manager
             if (config == null) {
               return const CommandResult.fail('invalid wake word config');
             }
-            // The card announces whether it knows the delegated pipeline
-            // transport; absent means a build that predates it. Recorded per
-            // push (one per page load), so a downgrade reads honest.
-            _pagePipelineSupport = p['nativePipeline'] == true;
             await configure(config, source: 'page');
             return CommandResult.ok({
               'available': available,
@@ -2011,11 +1981,8 @@ class WakeWordManager extends Manager
   /// backstop, never the page's timeout.
   void _armResumeTimer({int deferred = 0}) {
     _resumeTimer?.cancel();
-    final timeout = _settings.get(defs.voiceRuntime) == 'native'
-        ? _turnCeilingSeconds
-        : _settings.get(defs.wakeWordResumeTimeoutSeconds).toInt();
-    if (timeout <= 0) return;
-    _resumeTimer = Timer(Duration(seconds: timeout), () async {
+    const timeout = _turnCeilingSeconds;
+    _resumeTimer = Timer(const Duration(seconds: timeout), () async {
       if (_active) return;
       final waited = (deferred + 1) * timeout;
       if (_turnStreamOpen && waited < _turnCeilingSeconds) {

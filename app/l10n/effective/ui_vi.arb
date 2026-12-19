@@ -7814,19 +7814,6 @@
     },
     "x-notes": "Keep placeholders unchanged. Names and technical values are supplied by the app."
   },
-  "fleetTheAssignedSatellite": "satellite được gán",
-  "@fleetTheAssignedSatellite": {
-    "context": "Settings > Fleet Management > a profile > Categories, Credentials or Excluded settings",
-    "description": "Visible label, help or status in this section.",
-    "x-locations": {
-      "device": [
-        "Settings > Fleet Management > a profile > Categories, Credentials or Excluded settings"
-      ],
-      "remoteAdmin": [
-        "Fleet Management > a profile > Categories, Credentials or Excluded settings"
-      ]
-    }
-  },
   "fleetMicrophoneAndSpeakerDevicesMicGain": "thiết bị micrô và loa, độ khuếch đại micrô",
   "@fleetMicrophoneAndSpeakerDevicesMicGain": {
     "context": "Settings > Fleet Management > a profile > Categories, Credentials or Excluded settings",
@@ -66521,19 +66508,6 @@
       ]
     }
   },
-  "voiceSkinHelp": "Giao diện của lớp phủ trợ lý giọng nói.",
-  "@voiceSkinHelp": {
-    "context": "Settings > Voice Satellite > Appearance",
-    "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
-    "x-locations": {
-      "device": [
-        "Settings > Voice Satellite > Appearance"
-      ],
-      "remoteAdmin": [
-        "Voice Satellite > Appearance"
-      ]
-    }
-  },
   "voiceSkin1": "Giao diện trang trí Trợ lý 1",
   "@voiceSkin1": {
     "context": "Settings > Voice Satellite > Appearance",
@@ -66599,19 +66573,6 @@
       ]
     }
   },
-  "voiceThemeHelp": "Hiển thị lớp phủ theo giao diện sáng hoặc tối.",
-  "@voiceThemeHelp": {
-    "context": "Settings > Voice Satellite > Appearance",
-    "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
-    "x-locations": {
-      "device": [
-        "Settings > Voice Satellite > Appearance"
-      ],
-      "remoteAdmin": [
-        "Voice Satellite > Appearance"
-      ]
-    }
-  },
   "voiceReactive": "Thanh hoạt động phản hồi âm thanh",
   "@voiceReactive": {
     "context": "Settings > Voice Satellite > Appearance",
@@ -66625,73 +66586,8 @@
       ]
     }
   },
-  "voiceReactiveHelp": "Thanh hoạt động phản ứng theo âm thanh. KHÔNG KHUYẾN NGHỊ cho các thiết bị cấu hình yếu như Echo Show.",
-  "@voiceReactiveHelp": {
-    "context": "Settings > Voice Satellite > Appearance",
-    "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
-    "x-locations": {
-      "device": [
-        "Settings > Voice Satellite > Appearance"
-      ],
-      "remoteAdmin": [
-        "Voice Satellite > Appearance"
-      ]
-    }
-  },
-  "voiceRate": "Tốc độ cập nhật thanh phản hồi",
-  "@voiceRate": {
-    "context": "Settings > Voice Satellite > Appearance",
-    "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
-    "x-locations": {
-      "device": [
-        "Settings > Voice Satellite > Appearance"
-      ],
-      "remoteAdmin": [
-        "Voice Satellite > Appearance"
-      ]
-    }
-  },
-  "voiceRateHelp": "Tần suất vẽ lại thanh hoạt động. Mức cao hơn sẽ mượt hơn nhưng tốn nhiều CPU hơn.",
-  "@voiceRateHelp": {
-    "context": "Settings > Voice Satellite > Appearance",
-    "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
-    "x-locations": {
-      "device": [
-        "Settings > Voice Satellite > Appearance"
-      ],
-      "remoteAdmin": [
-        "Voice Satellite > Appearance"
-      ]
-    }
-  },
   "voiceScaleHelp": "Kích thước văn bản của lớp phủ.",
   "@voiceScaleHelp": {
-    "context": "Settings > Voice Satellite > Appearance",
-    "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
-    "x-locations": {
-      "device": [
-        "Settings > Voice Satellite > Appearance"
-      ],
-      "remoteAdmin": [
-        "Voice Satellite > Appearance"
-      ]
-    }
-  },
-  "voiceUpdateIntegration": "Cập nhật tích hợp Voice Satellite trong Home Assistant để điều khiển các cài đặt này từ kiosk.",
-  "@voiceUpdateIntegration": {
-    "context": "Settings > Voice Satellite > Appearance",
-    "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
-    "x-locations": {
-      "device": [
-        "Settings > Voice Satellite > Appearance"
-      ],
-      "remoteAdmin": [
-        "Voice Satellite > Appearance"
-      ]
-    }
-  },
-  "voiceDashboardRequired": "Khả dụng khi kiosk đang hiển thị bảng điều khiển Home Assistant của bạn.",
-  "@voiceDashboardRequired": {
     "context": "Settings > Voice Satellite > Appearance",
     "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
     "x-locations": {
@@ -67851,162 +67747,6 @@
       ]
     }
   },
-  "voiceEngineHelp": "Khởi động hoặc dừng bộ máy Voice Satellite.",
-  "@voiceEngineHelp": {
-    "context": "Settings > Voice Satellite",
-    "description": "Label or help shown on the Voice Satellite main page.",
-    "x-locations": {
-      "device": [
-        "Settings > Voice Satellite"
-      ],
-      "remoteAdmin": [
-        "Voice Satellite"
-      ]
-    }
-  },
-  "voiceAssigned": "Satellite được gán",
-  "@voiceAssigned": {
-    "context": "Settings > Voice Satellite",
-    "description": "Label or help shown on the Voice Satellite main page.",
-    "x-locations": {
-      "device": [
-        "Settings > Voice Satellite"
-      ],
-      "remoteAdmin": [
-        "Voice Satellite"
-      ]
-    }
-  },
-  "voiceAssignedHelp": "Thực thể assist_satellite mà kiosk này tự nhận diện trong Home Assistant. Thay đổi sẽ tải lại bảng điều khiển.",
-  "@voiceAssignedHelp": {
-    "context": "Settings > Voice Satellite",
-    "description": "Label or help shown on the Voice Satellite main page.",
-    "x-locations": {
-      "device": [
-        "Settings > Voice Satellite"
-      ],
-      "remoteAdmin": [
-        "Voice Satellite"
-      ]
-    }
-  },
-  "voiceAssignedSearch": "Thực thể assist_satellite mà kiosk này tự nhận diện trong Home Assistant.",
-  "@voiceAssignedSearch": {
-    "context": "Settings > Voice Satellite",
-    "description": "Label or help shown on the Voice Satellite main page.",
-    "x-locations": {
-      "device": [
-        "Settings > Voice Satellite"
-      ],
-      "remoteAdmin": [
-        "Voice Satellite"
-      ]
-    }
-  },
-  "voiceNoneAssigned": "Chưa gán",
-  "@voiceNoneAssigned": {
-    "context": "Settings > Voice Satellite",
-    "description": "Label or help shown on the Voice Satellite main page.",
-    "x-locations": {
-      "device": [
-        "Settings > Voice Satellite"
-      ],
-      "remoteAdmin": [
-        "Voice Satellite"
-      ]
-    }
-  },
-  "voiceAutoStart": "Tự động khởi chạy",
-  "@voiceAutoStart": {
-    "context": "Settings > Voice Satellite",
-    "description": "Label or help shown on the Voice Satellite main page.",
-    "x-locations": {
-      "device": [
-        "Settings > Voice Satellite"
-      ],
-      "remoteAdmin": [
-        "Voice Satellite"
-      ]
-    }
-  },
-  "voiceAutoStartHelp": "Tự động khởi chạy Voice Satellite khi tải bảng điều khiển.",
-  "@voiceAutoStartHelp": {
-    "context": "Settings > Voice Satellite",
-    "description": "Label or help shown on the Voice Satellite main page.",
-    "x-locations": {
-      "device": [
-        "Settings > Voice Satellite"
-      ],
-      "remoteAdmin": [
-        "Voice Satellite"
-      ]
-    }
-  },
-  "voiceMuteHelp": "Ngừng lắng nghe từ đánh thức.",
-  "@voiceMuteHelp": {
-    "context": "Settings > Voice Satellite",
-    "description": "Label or help shown on the Voice Satellite main page.",
-    "x-locations": {
-      "device": [
-        "Settings > Voice Satellite"
-      ],
-      "remoteAdmin": [
-        "Voice Satellite"
-      ]
-    }
-  },
-  "voicePipeline1": "Quy trình Assist 1",
-  "@voicePipeline1": {
-    "context": "Settings > Voice Satellite",
-    "description": "Label or help shown on the Voice Satellite main page.",
-    "x-locations": {
-      "device": [
-        "Settings > Voice Satellite"
-      ],
-      "remoteAdmin": [
-        "Voice Satellite"
-      ]
-    }
-  },
-  "voicePipeline1Help": "Quy trình Assist dùng để xử lý các lệnh thoại.",
-  "@voicePipeline1Help": {
-    "context": "Settings > Voice Satellite",
-    "description": "Label or help shown on the Voice Satellite main page.",
-    "x-locations": {
-      "device": [
-        "Settings > Voice Satellite"
-      ],
-      "remoteAdmin": [
-        "Voice Satellite"
-      ]
-    }
-  },
-  "voicePipeline2": "Quy trình Assist 2",
-  "@voicePipeline2": {
-    "context": "Settings > Voice Satellite",
-    "description": "Label or help shown on the Voice Satellite main page.",
-    "x-locations": {
-      "device": [
-        "Settings > Voice Satellite"
-      ],
-      "remoteAdmin": [
-        "Voice Satellite"
-      ]
-    }
-  },
-  "voicePipeline2Help": "Quy trình được sử dụng khi từ đánh thức thứ hai kích hoạt.",
-  "@voicePipeline2Help": {
-    "context": "Settings > Voice Satellite",
-    "description": "Label or help shown on the Voice Satellite main page.",
-    "x-locations": {
-      "device": [
-        "Settings > Voice Satellite"
-      ],
-      "remoteAdmin": [
-        "Voice Satellite"
-      ]
-    }
-  },
   "voiceVad": "Phát hiện nói xong",
   "@voiceVad": {
     "context": "Settings > Voice Satellite",
@@ -68022,84 +67762,6 @@
   },
   "voiceVadHelp": "Khoảng dừng bao lâu thì kết thúc một lệnh thoại.",
   "@voiceVadHelp": {
-    "context": "Settings > Voice Satellite",
-    "description": "Label or help shown on the Voice Satellite main page.",
-    "x-locations": {
-      "device": [
-        "Settings > Voice Satellite"
-      ],
-      "remoteAdmin": [
-        "Voice Satellite"
-      ]
-    }
-  },
-  "voiceMutedWarning": "Tắt cảnh báo tắt tiếng micrô",
-  "@voiceMutedWarning": {
-    "context": "Settings > Voice Satellite",
-    "description": "Label or help shown on the Voice Satellite main page.",
-    "x-locations": {
-      "device": [
-        "Settings > Voice Satellite"
-      ],
-      "remoteAdmin": [
-        "Voice Satellite"
-      ]
-    }
-  },
-  "voiceMutedWarningHelp": "Ẩn cảnh báo tắt tiếng micrô khi khởi động và bất cứ khi nào micrô của satellite bị tắt tiếng.",
-  "@voiceMutedWarningHelp": {
-    "context": "Settings > Voice Satellite",
-    "description": "Label or help shown on the Voice Satellite main page.",
-    "x-locations": {
-      "device": [
-        "Settings > Voice Satellite"
-      ],
-      "remoteAdmin": [
-        "Voice Satellite"
-      ]
-    }
-  },
-  "voiceDebug": "Ghi nhật ký gỡ lỗi",
-  "@voiceDebug": {
-    "context": "Settings > Voice Satellite",
-    "description": "Label or help shown on the Voice Satellite main page.",
-    "x-locations": {
-      "device": [
-        "Settings > Voice Satellite"
-      ],
-      "remoteAdmin": [
-        "Voice Satellite"
-      ]
-    }
-  },
-  "voiceDebugHelp": "Hiển thị thông tin gỡ lỗi Voice Satellite trong bảng điều khiển trình duyệt.",
-  "@voiceDebugHelp": {
-    "context": "Settings > Voice Satellite",
-    "description": "Label or help shown on the Voice Satellite main page.",
-    "x-locations": {
-      "device": [
-        "Settings > Voice Satellite"
-      ],
-      "remoteAdmin": [
-        "Voice Satellite"
-      ]
-    }
-  },
-  "voiceVersion": "Phiên bản Voice Satellite",
-  "@voiceVersion": {
-    "context": "Settings > Voice Satellite",
-    "description": "Label or help shown on the Voice Satellite main page.",
-    "x-locations": {
-      "device": [
-        "Settings > Voice Satellite"
-      ],
-      "remoteAdmin": [
-        "Voice Satellite"
-      ]
-    }
-  },
-  "voiceVersionHelp": "Phiên bản tích hợp được cài đặt trong Home Assistant.",
-  "@voiceVersionHelp": {
     "context": "Settings > Voice Satellite",
     "description": "Label or help shown on the Voice Satellite main page.",
     "x-locations": {
@@ -68419,41 +68081,6 @@
     "context": "Settings > Voice Satellite",
     "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
   },
-  "voiceRollbackTitle": "Chạy lại từ bảng điều khiển",
-  "@voiceRollbackTitle": {
-    "context": "Settings > Voice Satellite",
-    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
-  },
-  "voiceRollbackDescription": "Quay lại tích hợp Voice Satellite. Mọi cài đặt tại đây đều không bị mất.",
-  "@voiceRollbackDescription": {
-    "context": "Settings > Voice Satellite",
-    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
-  },
-  "voiceRollbackConfirm": "Chạy lại từ bảng điều khiển?",
-  "@voiceRollbackConfirm": {
-    "context": "Settings > Voice Satellite",
-    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
-  },
-  "voiceRollbackBody": "Bảng điều khiển sẽ chạy lại Voice Satellite thông qua tích hợp với các cài đặt trước đó. Những gì bạn đặt tại đây vẫn được giữ lại cho lần sau.",
-  "@voiceRollbackBody": {
-    "context": "Settings > Voice Satellite",
-    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
-  },
-  "voiceRollbackSwitch": "Chuyển lại",
-  "@voiceRollbackSwitch": {
-    "context": "Settings > Voice Satellite",
-    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
-  },
-  "voiceMigrateNotice": "Voice Satellite hiện đang được cài đặt dưới dạng tích hợp trong Home Assistant. Hãy chuyển đổi sang trải nghiệm gốc bên trong Kiosk Satellite.",
-  "@voiceMigrateNotice": {
-    "context": "Settings > Voice Satellite",
-    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
-  },
-  "voiceMigrate": "Chuyển đổi",
-  "@voiceMigrate": {
-    "context": "Settings > Voice Satellite",
-    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
-  },
   "settingVoiceEnabledTitle": "Bật Voice Satellite",
   "@settingVoiceEnabledTitle": {
     "context": "Settings > Voice Satellite",
@@ -68472,264 +68099,6 @@
   "settingVoiceMuteDescription": "Ngừng lắng nghe từ đánh thức.",
   "@settingVoiceMuteDescription": {
     "context": "Settings > Voice Satellite",
-    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
-  },
-  "voiceMigrationTitle": "Chuyển đổi Voice Satellite",
-  "@voiceMigrationTitle": {
-    "context": "Voice Satellite migration wizard",
-    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
-  },
-  "voiceMigrationPick": "Chọn satellite của tích hợp Voice Satellite mà kiosk này sẽ tiếp quản. Các cài đặt của nó sẽ được chuyển sang kiosk này.",
-  "@voiceMigrationPick": {
-    "context": "Voice Satellite migration wizard",
-    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
-  },
-  "voiceMigrationNoSatellites": "Tích hợp Voice Satellite không có satellite nào.",
-  "@voiceMigrationNoSatellites": {
-    "context": "Voice Satellite migration wizard",
-    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
-  },
-  "voiceMigrationIntro": "Kiosk này sẽ trực tiếp trở thành voice satellite. Sau bước này sẽ không cần tích hợp Voice Satellite nữa.",
-  "@voiceMigrationIntro": {
-    "context": "Voice Satellite migration wizard",
-    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
-  },
-  "voiceMigrationCheckAgain": "Kiểm tra lại",
-  "@voiceMigrationCheckAgain": {
-    "context": "Voice Satellite migration wizard",
-    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
-  },
-  "voiceCheckHaBad": "Chưa kết nối. Hãy kiểm tra Thiết lập Home Assistant.",
-  "@voiceCheckHaBad": {
-    "context": "Voice Satellite migration wizard",
-    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
-  },
-  "voiceCheckEsphome": "Kiosk này trong Home Assistant",
-  "@voiceCheckEsphome": {
-    "context": "Voice Satellite migration wizard",
-    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
-  },
-  "voiceCheckEsphomeOk": "Đã thêm qua ESPHome.",
-  "@voiceCheckEsphomeOk": {
-    "context": "Voice Satellite migration wizard",
-    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
-  },
-  "voiceCheckEsphomeBad": "Chưa được thêm. Home Assistant liệt kê kiosk này ở mục đã phát hiện trong Cài đặt, Thiết bị & dịch vụ. Hãy thêm tại đó rồi quay lại.",
-  "@voiceCheckEsphomeBad": {
-    "context": "Voice Satellite migration wizard",
-    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
-  },
-  "voiceCheckEsphomeOff": "Máy chủ ESPHome đang tắt. Hãy bật lên rồi thêm kiosk này trong Home Assistant.",
-  "@voiceCheckEsphomeOff": {
-    "context": "Voice Satellite migration wizard",
-    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
-  },
-  "voiceCheckAdmin": "Mã thông báo quản trị viên",
-  "@voiceCheckAdmin": {
-    "context": "Voice Satellite migration wizard",
-    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
-  },
-  "voiceCheckAdminOk": "Việc sử dụng công cụ và kết quả sẽ hiển thị.",
-  "@voiceCheckAdminOk": {
-    "context": "Voice Satellite migration wizard",
-    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
-  },
-  "voiceCheckAdminBad": "Mã thông báo này thuộc người dùng thông thường. Voice Satellite vẫn hoạt động, nhưng việc sử dụng công cụ và kết quả sẽ không hiển thị.",
-  "@voiceCheckAdminBad": {
-    "context": "Voice Satellite migration wizard",
-    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
-  },
-  "voiceCheckAdminUnknown": "Không thể kiểm tra mã thông báo. Việc sử dụng công cụ và kết quả cần mã thông báo của quản trị viên.",
-  "@voiceCheckAdminUnknown": {
-    "context": "Voice Satellite migration wizard",
-    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
-  },
-  "voiceCheckMicOk": "Đã cho phép.",
-  "@voiceCheckMicOk": {
-    "context": "Voice Satellite migration wizard",
-    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
-  },
-  "voiceCheckMicBad": "Chưa cho phép. Hãy cấp quyền trong mục Các quyền hệ thống bắt buộc.",
-  "@voiceCheckMicBad": {
-    "context": "Voice Satellite migration wizard",
-    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
-  },
-  "voiceTurnOnEsphome": "Bật ESPHome",
-  "@voiceTurnOnEsphome": {
-    "context": "Voice Satellite migration wizard",
-    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
-  },
-  "voiceMigrationPlan": "Cài đặt cần chuyển sang",
-  "@voiceMigrationPlan": {
-    "context": "Voice Satellite migration wizard",
-    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
-  },
-  "voiceGroupVoice": "Giọng nói",
-  "@voiceGroupVoice": {
-    "context": "Voice Satellite migration wizard",
-    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
-  },
-  "voiceMigrationNotCarried": "Không chuyển sang: CSS tùy chỉnh, xử lý micrô trên trình duyệt và độ dài bộ nhớ hội thoại. Các mô hình microWakeWord tùy chỉnh hoạt động từ thư mục config/custom_wake_words trong Home Assistant.",
-  "@voiceMigrationNotCarried": {
-    "context": "Voice Satellite migration wizard",
-    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
-  },
-  "voiceMigrationAutomations": "Tự động hóa và tập lệnh",
-  "@voiceMigrationAutomations": {
-    "context": "Voice Satellite migration wizard",
-    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
-  },
-  "voiceMigrationNoAutomations": "Không có thành phần nào trong Home Assistant trỏ tới satellite cũ.",
-  "@voiceMigrationNoAutomations": {
-    "context": "Voice Satellite migration wizard",
-    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
-  },
-  "voiceKindAutomation": "Tự động hóa",
-  "@voiceKindAutomation": {
-    "context": "Voice Satellite migration wizard",
-    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
-  },
-  "voiceKindScript": "Tập lệnh",
-  "@voiceKindScript": {
-    "context": "Voice Satellite migration wizard",
-    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
-  },
-  "voiceMigrationReady": "Sẵn sàng chuyển đổi",
-  "@voiceMigrationReady": {
-    "context": "Voice Satellite migration wizard",
-    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
-  },
-  "voiceMigrationReady1": "Kiosk này sẽ trực tiếp lắng nghe, trả lời và vẽ lớp phủ.",
-  "@voiceMigrationReady1": {
-    "context": "Voice Satellite migration wizard",
-    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
-  },
-  "voiceMigrationReadyOnboarding": "Trợ lý và từ đánh thức của thiết bị sẽ được thiết lập sau khi Home Assistant thêm kiosk này.",
-  "@voiceMigrationReadyOnboarding": {
-    "context": "Voice Satellite migration wizard",
-    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
-  },
-  "voiceMigrationReady2": "Bảng điều khiển sẽ ngừng chạy Voice Satellite trên kiosk này.",
-  "@voiceMigrationReady2": {
-    "context": "Voice Satellite migration wizard",
-    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
-  },
-  "voiceMigrationReady3": "Satellite cũ vẫn giữ nguyên trong Home Assistant nhưng không còn sử dụng.",
-  "@voiceMigrationReady3": {
-    "context": "Voice Satellite migration wizard",
-    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
-  },
-  "voiceMigrationSwitch": "Chuyển đổi ngay",
-  "@voiceMigrationSwitch": {
-    "context": "Voice Satellite migration wizard",
-    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
-  },
-  "voiceMigrationSwitching": "Đang chuyển đổi…",
-  "@voiceMigrationSwitching": {
-    "context": "Voice Satellite migration wizard",
-    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
-  },
-  "voiceMigrationDone": "Voice Satellite hiện đang chạy tại đây",
-  "@voiceMigrationDone": {
-    "context": "Voice Satellite migration wizard",
-    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
-  },
-  "voiceCouldNotSwitch": "Không thể chuyển đổi",
-  "@voiceCouldNotSwitch": {
-    "context": "Voice Satellite migration wizard",
-    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
-  },
-  "voiceMigrationDoneOnboarding": "Hoàn tất thiết lập, sau đó thêm kiosk này trong Home Assistant. Khi không còn thiết bị nào sử dụng tích hợp Voice Satellite, hãy gỡ cài đặt nó khỏi HACS.",
-  "@voiceMigrationDoneOnboarding": {
-    "context": "Voice Satellite migration wizard",
-    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
-  },
-  "voiceMigrationDoneHelp": "Hãy nói từ đánh thức để dùng thử. Khi không còn thiết bị nào sử dụng tích hợp Voice Satellite, hãy gỡ cài đặt nó khỏi HACS.",
-  "@voiceMigrationDoneHelp": {
-    "context": "Voice Satellite migration wizard",
-    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
-  },
-  "voiceMigrationRolledBack": "Voice Satellite đã chạy lại từ bảng điều khiển.",
-  "@voiceMigrationRolledBack": {
-    "context": "Voice Satellite migration wizard",
-    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
-  },
-  "voiceDone": "Xong",
-  "@voiceDone": {
-    "context": "Voice Satellite migration wizard",
-    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
-  },
-  "voiceTryAgain": "Thử lại",
-  "@voiceTryAgain": {
-    "context": "Voice Satellite migration wizard",
-    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
-  },
-  "voiceStepSave": "Lưu cài đặt",
-  "@voiceStepSave": {
-    "context": "Voice Satellite migration wizard",
-    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
-  },
-  "voiceStepStop": "Dừng bộ máy bảng điều khiển",
-  "@voiceStepStop": {
-    "context": "Voice Satellite migration wizard",
-    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
-  },
-  "voiceStepStart": "Bắt đầu lắng nghe tại đây",
-  "@voiceStepStart": {
-    "context": "Voice Satellite migration wizard",
-    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
-  },
-  "voiceStepTurnOn": "Bật Voice Satellite trên kiosk này",
-  "@voiceStepTurnOn": {
-    "context": "Voice Satellite migration wizard",
-    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
-  },
-  "voiceStepEntities": "Đặt các thực thể của kiosk trong Home Assistant",
-  "@voiceStepEntities": {
-    "context": "Voice Satellite migration wizard",
-    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
-  },
-  "voiceStepCheck": "Kiểm tra satellite trong Home Assistant",
-  "@voiceStepCheck": {
-    "context": "Voice Satellite migration wizard",
-    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
-  },
-  "voiceMigrationStep": "Bước {n} / {total}",
-  "@voiceMigrationStep": {
-    "context": "Voice Satellite migration wizard",
-    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged.",
-    "placeholders": {
-      "n": {
-        "type": "String"
-      },
-      "total": {
-        "type": "String"
-      }
-    }
-  },
-  "voiceMigrationStillPoint": "Các mục này vẫn đang trỏ tới {satellite}. Hãy sửa chúng trong Home Assistant để dùng satellite của kiosk này. Trình hướng dẫn không tự thay đổi chúng.",
-  "@voiceMigrationStillPoint": {
-    "context": "Voice Satellite migration wizard",
-    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged.",
-    "placeholders": {
-      "satellite": {
-        "type": "String"
-      }
-    }
-  },
-  "voiceMigrationNotUp": "Satellite không khởi động kịp thời.",
-  "@voiceMigrationNotUp": {
-    "context": "Voice Satellite migration wizard",
-    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
-  },
-  "voiceMigrationNotReported": "Home Assistant không báo cáo satellite.",
-  "@voiceMigrationNotReported": {
-    "context": "Voice Satellite migration wizard",
-    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
-  },
-  "voiceMigrationBusy": "Một quá trình chuyển đổi đang chạy.",
-  "@voiceMigrationBusy": {
-    "context": "Voice Satellite migration wizard",
     "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
   },
   "voiceMicHeld": "Tính năng nhận diện từ đánh thức có thể nghe thấy bạn.",
@@ -69200,97 +68569,6 @@
   },
   "voiceValidate": "Hãy xác thực kết nối trong mục Thiết lập Home Assistant trước.",
   "@voiceValidate": {
-    "context": "Settings > Voice Satellite",
-    "description": "Label or help shown on the Voice Satellite main page.",
-    "x-locations": {
-      "device": [
-        "Settings > Voice Satellite"
-      ],
-      "remoteAdmin": [
-        "Voice Satellite"
-      ]
-    }
-  },
-  "voiceChecking": "Đang kiểm tra Voice Satellite…",
-  "@voiceChecking": {
-    "context": "Settings > Voice Satellite",
-    "description": "Label or help shown on the Voice Satellite main page.",
-    "x-locations": {
-      "device": [
-        "Settings > Voice Satellite"
-      ],
-      "remoteAdmin": [
-        "Voice Satellite"
-      ]
-    }
-  },
-  "voiceMissing": "Voice Satellite chưa được cài đặt trong Home Assistant",
-  "@voiceMissing": {
-    "context": "Settings > Voice Satellite",
-    "description": "Label or help shown on the Voice Satellite main page.",
-    "x-locations": {
-      "device": [
-        "Settings > Voice Satellite"
-      ],
-      "remoteAdmin": [
-        "Voice Satellite"
-      ]
-    }
-  },
-  "voiceInstallHelp": "Voice Satellite biến kiosk này thành trợ lý giọng nói rảnh tay hoàn chỉnh cho Home Assistant: nhận diện từ đánh thức, hội thoại, bộ hẹn giờ và thông báo ngay trên bảng điều khiển.\n\nTích hợp này có sẵn trong kho lưu trữ HACS mặc định. Hãy cài đặt trên phiên bản Home Assistant của bạn rồi quay lại đây.",
-  "@voiceInstallHelp": {
-    "context": "Settings > Voice Satellite",
-    "description": "Label or help shown on the Voice Satellite main page.",
-    "x-locations": {
-      "device": [
-        "Settings > Voice Satellite"
-      ],
-      "remoteAdmin": [
-        "Voice Satellite"
-      ]
-    }
-  },
-  "voiceLearnMore": "Tìm hiểu thêm về ",
-  "@voiceLearnMore": {
-    "context": "Settings > Voice Satellite",
-    "description": "Label or help shown on the Voice Satellite main page.",
-    "x-locations": {
-      "device": [
-        "Settings > Voice Satellite"
-      ],
-      "remoteAdmin": [
-        "Voice Satellite"
-      ]
-    }
-  },
-  "voiceGithub": "Voice Satellite trên Github",
-  "@voiceGithub": {
-    "context": "Settings > Voice Satellite",
-    "description": "Label or help shown on the Voice Satellite main page.",
-    "x-locations": {
-      "device": [
-        "Settings > Voice Satellite"
-      ],
-      "remoteAdmin": [
-        "Voice Satellite"
-      ]
-    }
-  },
-  "voiceHacs": "Mở kho lưu trữ HACS",
-  "@voiceHacs": {
-    "context": "Settings > Voice Satellite",
-    "description": "Label or help shown on the Voice Satellite main page.",
-    "x-locations": {
-      "device": [
-        "Settings > Voice Satellite"
-      ],
-      "remoteAdmin": [
-        "Voice Satellite"
-      ]
-    }
-  },
-  "voiceLoading": "Đang tải các nút điều khiển Voice Satellite…",
-  "@voiceLoading": {
     "context": "Settings > Voice Satellite",
     "description": "Label or help shown on the Voice Satellite main page.",
     "x-locations": {
@@ -70566,19 +69844,6 @@
       ]
     }
   },
-  "voiceWakeEngineHelp": "Nơi chạy tính năng nhận diện và bộ máy nào đang lắng nghe.",
-  "@voiceWakeEngineHelp": {
-    "context": "Settings > Voice Satellite > Wake Word",
-    "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
-    "x-locations": {
-      "device": [
-        "Settings > Voice Satellite > Wake Word"
-      ],
-      "remoteAdmin": [
-        "Voice Satellite > Wake Word"
-      ]
-    }
-  },
   "voiceWake1": "Từ đánh thức 1",
   "@voiceWake1": {
     "context": "Settings > Voice Satellite > Wake Word",
@@ -70607,19 +69872,6 @@
   },
   "voiceWake2": "Từ đánh thức 2",
   "@voiceWake2": {
-    "context": "Settings > Voice Satellite > Wake Word",
-    "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
-    "x-locations": {
-      "device": [
-        "Settings > Voice Satellite > Wake Word"
-      ],
-      "remoteAdmin": [
-        "Voice Satellite > Wake Word"
-      ]
-    }
-  },
-  "voiceWake2Help": "Từ đánh thức thứ hai, được phản hồi bởi quy trình Assist 2.",
-  "@voiceWake2Help": {
     "context": "Settings > Voice Satellite > Wake Word",
     "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
     "x-locations": {
@@ -70670,47 +69922,8 @@
       ]
     }
   },
-  "voiceNoiseGateHelp": "Bỏ qua suy luận từ đánh thức cục bộ khi phòng yên tĩnh, giúp tiết kiệm CPU.",
-  "@voiceNoiseGateHelp": {
-    "context": "Settings > Voice Satellite > Wake Word",
-    "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
-    "x-locations": {
-      "device": [
-        "Settings > Voice Satellite > Wake Word"
-      ],
-      "remoteAdmin": [
-        "Voice Satellite > Wake Word"
-      ]
-    }
-  },
   "voiceStopInterruption": "Ngắt lời bằng từ dừng",
   "@voiceStopInterruption": {
-    "context": "Settings > Voice Satellite > Wake Word",
-    "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
-    "x-locations": {
-      "device": [
-        "Settings > Voice Satellite > Wake Word"
-      ],
-      "remoteAdmin": [
-        "Voice Satellite > Wake Word"
-      ]
-    }
-  },
-  "voiceStopInterruptionHelp": "Nói từ dừng để ngắt câu trả lời.",
-  "@voiceStopInterruptionHelp": {
-    "context": "Settings > Voice Satellite > Wake Word",
-    "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
-    "x-locations": {
-      "device": [
-        "Settings > Voice Satellite > Wake Word"
-      ],
-      "remoteAdmin": [
-        "Voice Satellite > Wake Word"
-      ]
-    }
-  },
-  "voiceAssignFirst": "Hãy gán một satellite để điều khiển các cài đặt này.",
-  "@voiceAssignFirst": {
     "context": "Settings > Voice Satellite > Wake Word",
     "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
     "x-locations": {
@@ -70761,19 +69974,6 @@
       ]
     }
   },
-  "voiceClearing": "Đang xóa…",
-  "@voiceClearing": {
-    "context": "Settings > Voice Satellite > Wake Word",
-    "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
-    "x-locations": {
-      "device": [
-        "Settings > Voice Satellite > Wake Word"
-      ],
-      "remoteAdmin": [
-        "Voice Satellite > Wake Word"
-      ]
-    }
-  },
   "voiceCacheCleared": "Đã xóa {count} tập tin. Đang tải xuống lại.",
   "@voiceCacheCleared": {
     "context": "Settings > Voice Satellite > Wake Word",
@@ -70792,78 +69992,8 @@
       }
     }
   },
-  "voiceCacheCount": "Đã xóa {count}",
-  "@voiceCacheCount": {
-    "context": "Settings > Voice Satellite > Wake Word",
-    "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
-    "x-locations": {
-      "device": [
-        "Settings > Voice Satellite > Wake Word"
-      ],
-      "remoteAdmin": [
-        "Voice Satellite > Wake Word"
-      ]
-    },
-    "placeholders": {
-      "count": {
-        "type": "String"
-      }
-    }
-  },
   "voiceVerySensitive": "Rất nhạy",
   "@voiceVerySensitive": {
-    "context": "Settings > Voice Satellite > Wake Word",
-    "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
-    "x-locations": {
-      "device": [
-        "Settings > Voice Satellite > Wake Word"
-      ],
-      "remoteAdmin": [
-        "Voice Satellite > Wake Word"
-      ]
-    }
-  },
-  "voiceWakeWordPreferFp32Title": "Ưu tiên mô hình vsWakeWord fp32",
-  "@voiceWakeWordPreferFp32Title": {
-    "context": "Settings > Voice Satellite > Wake Word",
-    "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
-    "x-locations": {
-      "device": [
-        "Settings > Voice Satellite > Wake Word"
-      ],
-      "remoteAdmin": [
-        "Voice Satellite > Wake Word"
-      ]
-    }
-  },
-  "voiceWakeWordPreferFp32Description": "Sử dụng mô hình fp32 thay vì phiên bản int8 nhỏ hơn. Tăng thêm 10-30% mức sử dụng CPU khi lắng nghe để tránh sai lệch độ tin cậy khoảng 2%.",
-  "@voiceWakeWordPreferFp32Description": {
-    "context": "Settings > Voice Satellite > Wake Word",
-    "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
-    "x-locations": {
-      "device": [
-        "Settings > Voice Satellite > Wake Word"
-      ],
-      "remoteAdmin": [
-        "Voice Satellite > Wake Word"
-      ]
-    }
-  },
-  "voiceWakeWordResumeTimeoutSecondsTitle": "Thời gian chờ tiếp tục lắng nghe (giây)",
-  "@voiceWakeWordResumeTimeoutSecondsTitle": {
-    "context": "Settings > Voice Satellite > Wake Word",
-    "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
-    "x-locations": {
-      "device": [
-        "Settings > Voice Satellite > Wake Word"
-      ],
-      "remoteAdmin": [
-        "Voice Satellite > Wake Word"
-      ]
-    }
-  },
-  "voiceWakeWordResumeTimeoutSecondsDescription": "Tự phục hồi: tiếp tục lắng nghe nếu trang không bao giờ gọi setWakeWordActive(true) sau khi chuyển giao. Sẽ chờ trong khi lượt thoại vẫn đang truyền phát âm thanh nên một lượt nói dài không bao giờ bị cắt ngang.",
-  "@voiceWakeWordResumeTimeoutSecondsDescription": {
     "context": "Settings > Voice Satellite > Wake Word",
     "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
     "x-locations": {
@@ -70899,37 +70029,6 @@
       "remoteAdmin": [
         "Voice Satellite > Wake Word"
       ]
-    }
-  },
-  "voiceOnDevice": "Trên thiết bị",
-  "@voiceOnDevice": {
-    "context": "Settings > Voice Satellite > Wake Word > Wake word engine or sensitivity",
-    "description": "Built-in option label. Keep engine names unchanged.",
-    "x-locations": {
-      "device": [
-        "Settings > Voice Satellite > Wake Word"
-      ],
-      "remoteAdmin": [
-        "Voice Satellite > Wake Word"
-      ]
-    }
-  },
-  "voiceOnDeviceEngine": "Trên thiết bị ({engine})",
-  "@voiceOnDeviceEngine": {
-    "context": "Settings > Voice Satellite > Wake Word > Wake word engine or sensitivity",
-    "description": "Built-in option label. Keep engine names unchanged.",
-    "x-locations": {
-      "device": [
-        "Settings > Voice Satellite > Wake Word"
-      ],
-      "remoteAdmin": [
-        "Voice Satellite > Wake Word"
-      ]
-    },
-    "placeholders": {
-      "engine": {
-        "type": "String"
-      }
     }
   },
   "voiceDiagnosticsPage": "Chẩn đoán từ đánh thức",
@@ -73027,126 +72126,8 @@
       ]
     }
   },
-  "setupVoiceDetected": "Đã phát hiện Voice Satellite",
-  "@setupVoiceDetected": {
-    "context": "First-time setup > Voice Satellite",
-    "description": "Translate the setup instruction or control label.",
-    "x-locations": {
-      "device": [
-        "First-time setup > Voice Satellite"
-      ],
-      "remoteAdmin": [
-        "First-time setup > Voice Satellite"
-      ]
-    }
-  },
-  "setupVoiceHelp": "Phiên bản Home Assistant này đang chạy tích hợp Voice Satellite. Hãy chọn satellite tương ứng với kiosk này, sau đó xem lại các cài đặt của nó. Mọi thứ đều có thể thay đổi sau.",
-  "@setupVoiceHelp": {
-    "context": "First-time setup > Voice Satellite",
-    "description": "Translate the setup instruction or control label.",
-    "x-locations": {
-      "device": [
-        "First-time setup > Voice Satellite"
-      ],
-      "remoteAdmin": [
-        "First-time setup > Voice Satellite"
-      ]
-    }
-  },
-  "setupNoSatellites": "Không tìm thấy satellite nào",
-  "@setupNoSatellites": {
-    "context": "First-time setup > Voice Satellite",
-    "description": "Translate the setup instruction or control label.",
-    "x-locations": {
-      "device": [
-        "First-time setup > Voice Satellite"
-      ],
-      "remoteAdmin": [
-        "First-time setup > Voice Satellite"
-      ]
-    }
-  },
-  "setupNoSatellitesHelp": "Thêm một assist satellite trong tích hợp Voice Satellite, hoặc tiếp tục mà không cần chọn và chọn trên bảng điều khiển sau.",
-  "@setupNoSatellitesHelp": {
-    "context": "First-time setup > Voice Satellite",
-    "description": "Translate the setup instruction or control label.",
-    "x-locations": {
-      "device": [
-        "First-time setup > Voice Satellite"
-      ],
-      "remoteAdmin": [
-        "First-time setup > Voice Satellite"
-      ]
-    }
-  },
-  "setupNewSatelliteHelp": "Nếu đây là thiết bị mới, hãy tạo một thực thể satellite mới trong Home Assistant trước: Cài đặt → Thiết bị & Dịch vụ → Voice Satellite → Thêm mục nhập. QUAN TRỌNG: Hai thiết bị không được dùng chung một thực thể.",
-  "@setupNewSatelliteHelp": {
-    "context": "First-time setup > Voice Satellite",
-    "description": "Translate the setup instruction or control label.",
-    "x-locations": {
-      "device": [
-        "First-time setup > Voice Satellite"
-      ],
-      "remoteAdmin": [
-        "First-time setup > Voice Satellite"
-      ]
-    },
-    "x-notes": "The path refers to Home Assistant. Keep Voice Satellite unchanged."
-  },
   "setupApplyRecommended": "Áp dụng tất cả cài đặt được đề xuất",
   "@setupApplyRecommended": {
-    "context": "First-time setup > Voice Satellite",
-    "description": "Translate the setup instruction or control label.",
-    "x-locations": {
-      "device": [
-        "First-time setup > Voice Satellite"
-      ],
-      "remoteAdmin": [
-        "First-time setup > Voice Satellite"
-      ]
-    }
-  },
-  "setupRecommendedHelp": "Các cài đặt tối ưu cho chức năng và tích hợp Voice Satellite đầy đủ.",
-  "@setupRecommendedHelp": {
-    "context": "First-time setup > Voice Satellite",
-    "description": "Translate the setup instruction or control label.",
-    "x-locations": {
-      "device": [
-        "First-time setup > Voice Satellite"
-      ],
-      "remoteAdmin": [
-        "First-time setup > Voice Satellite"
-      ]
-    }
-  },
-  "setupVoiceRequired": "Bắt buộc bởi Voice Satellite",
-  "@setupVoiceRequired": {
-    "context": "First-time setup > Voice Satellite",
-    "description": "Translate the setup instruction or control label.",
-    "x-locations": {
-      "device": [
-        "First-time setup > Voice Satellite"
-      ],
-      "remoteAdmin": [
-        "First-time setup > Voice Satellite"
-      ]
-    }
-  },
-  "setupMicrophoneAccess": "Quyền truy cập micrô",
-  "@setupMicrophoneAccess": {
-    "context": "First-time setup > Voice Satellite",
-    "description": "Translate the setup instruction or control label.",
-    "x-locations": {
-      "device": [
-        "First-time setup > Voice Satellite"
-      ],
-      "remoteAdmin": [
-        "First-time setup > Voice Satellite"
-      ]
-    }
-  },
-  "setupNativeWakeWord": "Nhận diện từ đánh thức gốc",
-  "@setupNativeWakeWord": {
     "context": "First-time setup > Voice Satellite",
     "description": "Translate the setup instruction or control label.",
     "x-locations": {
@@ -73184,19 +72165,6 @@
       ]
     }
   },
-  "setupVoiceSkipped": "Chưa cài đặt, đã bỏ qua",
-  "@setupVoiceSkipped": {
-    "context": "First-time setup > Voice Satellite",
-    "description": "Translate the setup instruction or control label.",
-    "x-locations": {
-      "device": [
-        "First-time setup > Voice Satellite"
-      ],
-      "remoteAdmin": [
-        "First-time setup > Voice Satellite"
-      ]
-    }
-  },
   "setupVoiceLead": "Biến kiosk này thành trợ lý giọng nói cho Home Assistant. Mọi thứ đều có thể thay đổi sau.",
   "@setupVoiceLead": {
     "context": "Setup > Voice Satellite",
@@ -73209,26 +72177,6 @@
   },
   "setupRecommendedWall": "Các cài đặt phù hợp cho kiosk treo tường.",
   "@setupRecommendedWall": {
-    "context": "Setup > Voice Satellite",
-    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
-  },
-  "setupVoiceFound": "Đã tìm thấy tích hợp Voice Satellite",
-  "@setupVoiceFound": {
-    "context": "Setup > Voice Satellite",
-    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
-  },
-  "setupVoiceFoundHelp": "Voice Satellite hiện chạy trực tiếp bên trong Kiosk Satellite. Hãy chuyển đổi để giữ lại từ đánh thức, trợ lý và giao diện của một trong các satellite thuộc tích hợp thay vì thiết lập lại từ đầu.",
-  "@setupVoiceFoundHelp": {
-    "context": "Setup > Voice Satellite",
-    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
-  },
-  "setupVoiceMigrated": "Đã chuyển đổi từ tích hợp Voice Satellite",
-  "@setupVoiceMigrated": {
-    "context": "Setup > Voice Satellite",
-    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
-  },
-  "setupVoiceMigratedHelp": "Kiosk này tiếp quản các cài đặt của satellite cũ.",
-  "@setupVoiceMigratedHelp": {
     "context": "Setup > Voice Satellite",
     "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
   },

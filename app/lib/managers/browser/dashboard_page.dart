@@ -18,7 +18,6 @@ final dashboardPageKeys = {
   defs.screensaverMode.key,
   defs.screensaverScheduleEnabled.key,
   defs.screensaverSchedule.key,
-  defs.voiceRuntime.key,
   defs.startUrl.key,
   defs.haRotationEnabled.key,
   defs.haRotationDashboards.key,
@@ -57,9 +56,8 @@ bool rotationHasSlots(SettingsManager settings) {
 /// unless its start dashboard is a native one with no view rotation that
 /// has anything to rotate through.
 /// Compass needs it only for a dashboard view in its layout. Both need it
-/// for the Home Assistant Dashboard screensaver (set, or on the schedule)
-/// and Voice Satellite running in the dashboard. Without any of them the
-/// page is never loaded.
+/// for the Home Assistant Dashboard screensaver (set, or on the schedule).
+/// Without any of them the page is never loaded.
 bool dashboardPageNeeded(
   SettingsManager settings, {
   String Function()? startUrlOverride,
@@ -82,7 +80,6 @@ bool dashboardPageNeeded(
     );
     if (layout.dashboards.isNotEmpty) return true;
   }
-  if (settings.get(defs.voiceRuntime) == 'dashboard') return true;
   if (settings.get(defs.screensaverMode) == 'dashboard') return true;
   if (!settings.get(defs.screensaverScheduleEnabled)) return false;
   return parseScreensaverSchedule(

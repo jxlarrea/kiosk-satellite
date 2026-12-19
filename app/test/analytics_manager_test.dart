@@ -68,7 +68,6 @@ void main() {
   late DateTime now;
   // What the stubbed page and native side answer; a test changes them
   // between snapshots.
-  Map<String, Object?>? vsPage;
   late Map<String, Object?> wakeState;
   late Map<String, Object?> installerState;
   late Map<String, Object?> shizukuState;
@@ -146,11 +145,6 @@ void main() {
         {'id': 'ok_nova', 'wakeWord': 'Ok Nova'},
       ],
     };
-    vsPage = {
-      'config': {'skin': 'kiosk-satellite', 'theme_mode': 'auto'},
-      'satellite': 'assist_satellite.office',
-      'engine': {'running': false},
-    };
     installerState = {
       'nativeSilent': false,
       'shizukuReady': false,
@@ -184,18 +178,6 @@ void main() {
           'engine': 'vswakeword',
           'managed': false,
         }),
-      ),
-    );
-    commands.register(
-      Command(
-        name: 'vsEngineState',
-        description: 'stub',
-        handler: (_) async {
-          final page = vsPage;
-          return page == null
-              ? const CommandResult.fail('the page has no hook')
-              : CommandResult.ok(page);
-        },
       ),
     );
     commands.register(
@@ -245,7 +227,7 @@ void main() {
   test(
     'the defaults send one snapshot with both parts, and then wait',
     () async {
-      await build({'ks.voice.runtime': 'dashboard'});
+      await build({'ks.voice.enabled': true});
       await pump();
       expect(sent, hasLength(1));
       final body = bodyOf(sent.single);
@@ -278,8 +260,7 @@ void main() {
       expect(usage['intercom_answer_mode'], 'ring');
       expect(usage['intercom_talk_mode'], 'ptt');
       expect(usage['announcements'], true);
-      // The hook answered: the integration runs voice on this kiosk.
-      expect(usage['voice_satellite'], 'integration');
+      expect(usage['voice_satellite'], 'native');
       expect(usage['widgets'], isEmpty);
       expect(usage['widget_count'], 0);
       expect(usage['gesture_triggers'], isEmpty);
@@ -298,63 +279,9 @@ void main() {
   );
 
   test(
-    'a dashboard runtime reads by the page hook, then by memory of it',
+    'Voice Satellite reads by its own switch and skin',
     () async {
       await build({
-        'ks.voice.runtime': 'dashboard',
-      }, firstDelay: const Duration(days: 1));
-      Future<Map> usage() async {
-        sent.clear();
-        expect(await analytics.sendSnapshot(force: true), isTrue);
-        return bodyOf(sent.single)['usage'] as Map;
-      }
-
-      // The hook answers: the integration is there, whatever its engine
-      // is doing right now.
-      expect((await usage())['voice_satellite'], 'integration');
-      vsPage = {
-        'config': {'skin': 'waveform'},
-        'engine': {'running': true},
-      };
-      var u = await usage();
-      expect(u['voice_satellite'], 'integration');
-      expect(u['vs_skin'], 'waveform');
-      // No hook (the page is elsewhere), but Voice Satellite pushed the
-      // wake word config this session.
-      vsPage = null;
-      u = await usage();
-      expect(u['voice_satellite'], 'integration');
-      expect(u['vs_skin'], '');
-      // No hook and no config either: the sighting holds for a week.
-      wakeState = {'released': false, 'models': <Object?>[]};
-      now = now.add(const Duration(days: 6));
-      expect((await usage())['voice_satellite'], 'integration');
-      now = now.add(const Duration(days: 2));
-      expect((await usage())['voice_satellite'], 'off');
-    },
-  );
-
-  test(
-    'a dashboard runtime that never met Voice Satellite reads off',
-    () async {
-      await build({
-        'ks.voice.runtime': 'dashboard',
-      }, firstDelay: const Duration(days: 1));
-      vsPage = null;
-      wakeState = {'released': false, 'models': <Object?>[]};
-      expect(await analytics.sendSnapshot(force: true), isTrue);
-      final usage = bodyOf(sent.single)['usage'] as Map;
-      expect(usage['voice_satellite'], 'off');
-      expect(usage['wake_word_engine'], '');
-      expect(usage['wake_word'], '');
-    },
-  );
-
-  test(
-    'a native runtime reads by its own switch and skin, never the page',
-    () async {
-      await build({
-        'ks.voice.runtime': 'native',
         'ks.voice.skin': 'lens-flares',
       }, firstDelay: const Duration(days: 1));
       Future<Map> usage() async {
@@ -363,9 +290,6 @@ void main() {
         return bodyOf(sent.single)['usage'] as Map;
       }
 
-      // The page hook still answers (the integration is installed in Home
-      // Assistant) but this kiosk does not run voice through it. Off, the
-      // engine's last loaded models are not what the kiosk listens for.
       var u = await usage();
       expect(u['voice_satellite'], 'off');
       expect(u['vs_skin'], '');
@@ -387,7 +311,7 @@ void main() {
       expect(u['voice_satellite'], 'native');
       expect(u['wake_word_engine'], 'microWakeWord');
       expect(u['wake_word'], 'Ok Nova');
-      // A fresh install never seeds the runtime: it is native by default.
+      // A fresh install is off until turned on.
       await build({}, firstDelay: const Duration(days: 1));
       expect((await usage())['voice_satellite'], 'off');
     },
@@ -424,7 +348,6 @@ void main() {
   test('to-do lists report counts and picks, never the lists or their '
       'items', () async {
     await build({
-      'ks.voice.runtime': 'dashboard',
       'ks.todo.sort': 'due',
       'ks.todo.allow_delete': false,
       'ks.screensaver.widgets':
@@ -503,7 +426,7 @@ void main() {
   });
 
   test('a kiosk with no to-do lists reports the count alone', () async {
-    await build({'ks.voice.runtime': 'dashboard'});
+    await build({});
     await pump();
     final usage = bodyOf(sent.single)['usage'] as Map;
     expect(usage['todo_lists'], 0);
@@ -513,7 +436,6 @@ void main() {
 
   test('the calendar reports counts and picks, never its calendars', () async {
     await build({
-      'ks.voice.runtime': 'dashboard',
       'ks.calendar.calendars':
           '[{"entity":"calendar.sam_work","name":"Sam","color":"192,97,58",'
           '"person":"person.sam"},'
@@ -553,7 +475,6 @@ void main() {
     'native dashboards report counts, picks and card kinds, never names',
     () async {
       await build({
-        'ks.voice.runtime': 'dashboard',
         'ks.browser.start_url': 'ks://dashboard/kitchen',
         'ks.dashboards.theme': 'glass',
       }, firstDelay: const Duration(days: 1));
@@ -625,7 +546,6 @@ void main() {
   test('the native satellite reports its settings as picks and counts, only '
       'while it is on', () async {
     await build({
-      'ks.voice.runtime': 'native',
       'ks.voice.tts_output': 'media_player.kitchen',
       'ks.voice.tts_output_mode': 'normal_playback',
       'ks.voice.ha_pipeline_2': 'Second brain',
@@ -714,9 +634,7 @@ void main() {
 
   test('companion screens read as a switch, a count and a range, never as '
       'the kiosks', () async {
-    await build({
-      'ks.voice.runtime': 'native',
-    }, firstDelay: const Duration(days: 1));
+    await build({}, firstDelay: const Duration(days: 1));
     Future<Map> usage() async {
       sent.clear();
       expect(await analytics.sendSnapshot(force: true), isTrue);
@@ -764,7 +682,6 @@ void main() {
     'what answers each wake word, the realtime picks and turn counts',
     () async {
       await build({
-        'ks.voice.runtime': 'native',
         'ks.voice.enabled': true,
         'ks.voice.realtime_openai_model': 'gpt-realtime-mini',
         'ks.voice.realtime_instructions': 'Talk like a pirate',
@@ -822,7 +739,6 @@ void main() {
 
   test('a failed snapshot keeps its counts for the next one', () async {
     await build({
-      'ks.voice.runtime': 'native',
       'ks.voice.enabled': true,
     }, firstDelay: const Duration(days: 1));
     await UsageCounters.bump(settings, 'vs_turns_assist');
@@ -837,7 +753,6 @@ void main() {
   test('counts nothing while Usage is off', () async {
     await build({
       'ks.analytics.usage': false,
-      'ks.voice.runtime': 'native',
       'ks.voice.enabled': true,
     }, firstDelay: const Duration(days: 1));
     await UsageCounters.bump(settings, 'vs_turns_assist');
@@ -848,7 +763,6 @@ void main() {
     'wake word arbitration reports its window and contested wakes',
     () async {
       await build({
-        'ks.voice.runtime': 'native',
         'ks.voice.enabled': true,
         'ks.voice.wake_arbitration': true,
       }, firstDelay: const Duration(days: 1));
@@ -868,7 +782,6 @@ void main() {
   test('echo cancellation, the overlay mode, DuraSpeed and the clock '
       'layouts', () async {
     await build({
-      'ks.voice.runtime': 'native',
       'ks.voice.enabled': true,
       'ks.voice.overlay_mode': 'docked',
       'ks.voice.dock_position': '0.9,0.1',
@@ -1865,7 +1778,6 @@ java.lang.IllegalStateException: newer
   test('a snapshot the receiver refuses for what it holds waits a day, '
       'with its counts kept', () async {
     await build({
-      'ks.voice.runtime': 'native',
       'ks.voice.enabled': true,
     }, firstDelay: const Duration(days: 1));
     await UsageCounters.bump(settings, 'vs_turns_assist');

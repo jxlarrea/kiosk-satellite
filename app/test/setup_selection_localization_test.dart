@@ -31,18 +31,11 @@ class _Spanish extends UiStringsEn {
   String get setupOverlayCrash => 'Volver a abrir después de un fallo';
 
   @override
-  String get setupVoiceSkipped => 'No instalado, omitido';
-  @override
   String get setupChooseDashboard => 'Elige un panel de control';
   @override
   String get dashboardPickerSearchAll => 'Buscar paneles y vistas';
   @override
-  String get setupVoiceDetected => 'Voice Satellite detectado';
-  @override
   String get setupApplyRecommended => 'Aplicar todos los ajustes recomendados';
-  @override
-  String get setupNativeWakeWord =>
-      'Detección nativa de palabras de activación';
   @override
   String get setupPullRefresh => 'Deslizar hacia abajo para actualizar';
 }
@@ -356,7 +349,6 @@ void main() {
     // The kiosk is its own satellite: the step always shows, on.
     final voice = find.widgetWithText(SwitchListTile, defs.voiceEnabled.title);
     expect(tester.widget<SwitchListTile>(voice).value, isTrue);
-    expect(find.text('Voice Satellite detectado'), findsNothing);
     await tester.tap(find.text('Next'));
     await settle();
     expect(find.text('Notificación mientras escucha'), findsOneWidget);

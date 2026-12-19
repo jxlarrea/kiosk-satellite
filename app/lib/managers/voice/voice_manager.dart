@@ -28,7 +28,6 @@ import 'companion_voice.dart';
 import 'chat_log.dart';
 import 'custom_wake_models.dart';
 import 'ha_socket.dart';
-import 'migration.dart';
 import 'realtime/gateway_realtime.dart';
 import 'realtime/gemini_live_backend.dart';
 import 'realtime/mcp_client.dart';
@@ -243,13 +242,6 @@ class VoiceManager extends Manager implements CompanionVoice {
         : null;
   }
 
-  late final VoiceMigration _migration = VoiceMigration(_settings, _ha);
-
-  /// The migration switch's steps while it runs: [{id, state}] with state
-  /// todo, run, done or failed. Both wizards draw it.
-  final migrationSteps = ValueNotifier<List<Map<String, String>>>(const []);
-  bool _migrating = false;
-
   /// The custom wake words Home Assistant offered on its last request.
   List<ExternalWakeWord> _external = const [];
 
@@ -335,20 +327,13 @@ class VoiceManager extends Manager implements CompanionVoice {
   int _audioRefused = 0;
   final _eventLog = <String>[];
 
-  @override
-  bool get nativeRuntime => _settings.get(defs.voiceRuntime) == 'native';
-
   /// The kiosk runs the satellite. A companion screen does not: it shows
   /// the sessions of the kiosk it is a companion of ([companionScreen]).
-  bool get enabled => nativeRuntime && _settings.voiceSatelliteOn;
+  bool get enabled => _settings.voiceSatelliteOn;
 
   /// Voice Satellite on as a companion screen.
   @override
-  bool get companionScreen => nativeRuntime && _settings.companionScreen;
-
-  /// Voice Satellite's engine in the dashboard must not run: the native
-  /// runtime owns the satellite (see kiosk_screen's suppress script).
-  bool get suppressPageEngine => nativeRuntime;
+  bool get companionScreen => _settings.companionScreen;
 
   VoiceSessionOptions _options() => VoiceSessionOptions(
     seamless: _settings.get(defs.voiceSeamlessWake),
@@ -557,8 +542,7 @@ class VoiceManager extends Manager implements CompanionVoice {
               !_settings.get(defs.timersEnabled)) {
             unawaited(_dropTimers());
           }
-          if (e.key == defs.voiceRuntime.key ||
-              e.key == defs.voiceEnabled.key ||
+          if (e.key == defs.voiceEnabled.key ||
               e.key == defs.voiceCompanionMode.key ||
               e.key == defs.voiceMute.key ||
               e.key == defs.voiceWakeWordEngine.key ||
@@ -577,8 +561,7 @@ class VoiceManager extends Manager implements CompanionVoice {
               e.key == defs.voiceAmazonLocale.key) {
             _refreshSelects();
           }
-          if (e.key == defs.voiceRuntime.key ||
-              e.key == defs.voiceEnabled.key ||
+          if (e.key == defs.voiceEnabled.key ||
               e.key == defs.voiceCompanionMode.key) {
             _watchSelects();
           }
@@ -655,31 +638,11 @@ class VoiceManager extends Manager implements CompanionVoice {
             if (muted is! bool) {
               return const CommandResult.fail('muted must be true or false');
             }
-            if (nativeRuntime) {
-              if (!enabled) {
-                return const CommandResult.fail('Voice Satellite is off');
-              }
-              await _settings.set(defs.voiceMute, muted, source: 'command');
-              return CommandResult.ok(muted);
+            if (!enabled) {
+              return const CommandResult.fail('Voice Satellite is off');
             }
-            // The dashboard runtime: the mute is the integration's own
-            // switch in Home Assistant.
-            final controls = await commands.execute('vsControls', const {});
-            final data = controls.ok ? controls.data : null;
-            final entities = data is Map ? data['entities'] : null;
-            final mute = entities is Map ? entities['mute'] : null;
-            final id = mute is Map ? mute['entity_id'] : null;
-            if (id is! String || id.isEmpty) {
-              return const CommandResult.fail(
-                'Voice Satellite has no mute switch',
-              );
-            }
-            final result = await commands.execute('haCallService', {
-              'domain': 'switch',
-              'service': muted ? 'turn_on' : 'turn_off',
-              'entity_id': id,
-            });
-            return result.ok ? CommandResult.ok(muted) : result;
+            await _settings.set(defs.voiceMute, muted, source: 'command');
+            return CommandResult.ok(muted);
           },
         ),
       )
@@ -1084,7 +1047,7 @@ class VoiceManager extends Manager implements CompanionVoice {
           handler: (p) async {
             final prompt = '${p['prompt'] ?? ''}'.trim();
             if (prompt.isEmpty) return const CommandResult.fail('no prompt');
-            if (!enabled || !nativeRuntime) {
+            if (!enabled) {
               return const CommandResult.fail('Voice Satellite is off');
             }
             if (_session.busy) {
@@ -1188,7 +1151,6 @@ class VoiceManager extends Manager implements CompanionVoice {
         ),
       );
 
-    _registerMigrationCommands();
     _registerCustomModelCommands();
     await _custom.init();
     await _sync();
@@ -1255,7 +1217,7 @@ class VoiceManager extends Manager implements CompanionVoice {
 
   Future<void> _rewatchSelects() async {
     final entities = homeAssistant.value.entities;
-    final want = enabled && nativeRuntime && entities.isNotEmpty;
+    final want = enabled && entities.isNotEmpty;
     final signature = want
         ? jsonEncode(SplayTreeMap<String, String>.from(entities))
         : '';
@@ -1426,10 +1388,10 @@ class VoiceManager extends Manager implements CompanionVoice {
     for (var attempt = 0; attempt < 20; attempt++) {
       if (attempt > 0) await Future<void>.delayed(const Duration(seconds: 3));
       if (_applying[key] != option) return;
-      if (!enabled || !nativeRuntime) break;
+      if (!enabled) break;
       final entity = homeAssistant.value.entities[key];
       if (entity == null) continue;
-      final state = await _migration.stateOf(entity);
+      final state = await _haEntityState(entity);
       if (state?['state'] == option) {
         _applying.remove(key);
         return;
@@ -1667,345 +1629,26 @@ class VoiceManager extends Manager implements CompanionVoice {
       );
   }
 
-  // ── migration ──────────────────────────────────────────────────────────
-
-  static const _satelliteParam =
-      "the integration's assist_satellite to migrate from, else the one the "
-      'dashboard assigned';
-
-  void _pickSatellite(Map<String, Object?> params) =>
-      _migration.picked = '${params['satellite'] ?? ''}'.trim();
-
-  void _registerMigrationCommands() {
-    commands
-      ..register(
-        Command(
-          name: 'voiceMigrationCheck',
-          description:
-              'Before migrating from the Voice Satellite integration: Home '
-              'Assistant connected, this kiosk added through ESPHome, an '
-              'administrator token, the microphone allowed',
-          params: const {
-            'deferred':
-                'true at onboarding: Home Assistant only, the kiosk '
-                'is added and the microphone allowed later',
-          },
-          quiet: true,
-          handler: (p) async => CommandResult.ok(
-            await migrationCheck(deferred: p['deferred'] == true),
-          ),
-        ),
-      )
-      ..register(
-        Command(
-          name: 'voiceMigrationPlan',
-          description:
-              'What the migration carries over from the old satellite, group '
-              'by group, and the values in each',
-          params: const {'satellite': _satelliteParam},
-          quiet: true,
-          handler: (p) async {
-            _pickSatellite(p);
-            try {
-              return CommandResult.ok(await migrationPlan());
-            } catch (e) {
-              return CommandResult.fail('$e');
-            }
-          },
-        ),
-      )
-      ..register(
-        Command(
-          name: 'voiceMigrationAutomations',
-          description:
-              'Automations and scripts that reference the old satellite. '
-              'Listed only: the migration never changes them.',
-          params: const {'satellite': _satelliteParam},
-          quiet: true,
-          handler: (p) async {
-            _pickSatellite(p);
-            try {
-              final entities = await _migration.oldEntities();
-              return CommandResult.ok({
-                'items': await _migration.automations(entities),
-              });
-            } catch (e) {
-              return CommandResult.fail('$e');
-            }
-          },
-        ),
-      )
-      ..register(
-        Command(
-          name: 'vsMigrate',
-          description:
-              'Migrate from the Voice Satellite integration to native Voice '
-              'Satellite: carry the groups over, stop the dashboard engine, '
-              'start here, set the kiosk\'s entities, check. Rolls back on '
-              'failure.',
-          params: const {
-            'groups': 'voice, appearance, conversation, assistant, timers',
-            'deferred':
-                'true at onboarding: turn on without waiting for '
-                'Home Assistant, its selects set once it adds the kiosk',
-            'satellite': _satelliteParam,
-          },
-          handler: (p) async {
-            _pickSatellite(p);
-            final raw = p['groups'];
-            final groups = raw is List
-                ? [for (final g in raw) '$g']
-                : VoiceMigration.groups;
-            final result = await migrate(
-              groups,
-              deferred: p['deferred'] == true,
-            );
-            return result['ok'] == true
-                ? CommandResult.ok(result)
-                : CommandResult.fail('${result['error']}');
-          },
-        ),
-      )
-      ..register(
-        Command(
-          name: 'voiceMigrationProgress',
-          description: 'The migration switch\'s steps while it runs',
-          quiet: true,
-          handler: (_) async => CommandResult.ok({
-            'running': _migrating,
-            'steps': migrationSteps.value,
-          }),
-        ),
-      )
-      ..register(
-        Command(
-          name: 'vsRollback',
-          description:
-              'Run Voice Satellite from the dashboard again (the integration '
-              'must still be installed). Nothing set here is lost.',
-          handler: (_) async {
-            await rollback();
-            return const CommandResult.ok();
-          },
-        ),
-      );
-  }
-
-  Future<Map<String, Object?>> migrationCheck({bool deferred = false}) async {
-    final checks = <Map<String, Object?>>[];
-    final ha = await commands.execute('haStatus', const {});
-    final connected =
-        ha.ok && ha.data is Map && (ha.data as Map)['connected'] == true;
-    checks.add({'id': 'homeAssistant', 'ok': connected});
-    if (deferred) {
-      return {
-        'checks': checks,
-        'ready': connected,
-        'satellite': _migration.oldSatellite,
-      };
-    }
-    final esphomeOn = _settings.get(defs.esphomeEnabled);
-    var added = false;
-    if (esphomeOn) {
-      final status = await commands.execute('esphomeStatus', const {});
-      added =
-          status.ok &&
-          status.data is Map &&
-          ((status.data as Map)['clients'] as num? ?? 0) > 0;
-    }
-    checks.add({'id': 'esphome', 'ok': added, 'esphomeOn': esphomeOn});
-    // Unknown when Home Assistant did not answer: that says nothing about
-    // the token's user.
-    var admin = false;
-    var known = false;
-    if (connected) {
-      try {
-        final user = await _ha.request({'type': 'auth/current_user'});
-        admin = user is Map && user['is_admin'] == true;
-        known = user is Map;
-      } catch (e) {
-        log.warn(name, 'token user not checked: $e');
-      }
-    }
-    checks.add({
-      'id': 'admin',
-      'ok': admin,
-      'warnOnly': true,
-      'unknown': !known,
-    });
-    final perms = await commands.execute('getSystemPermissions', const {});
-    final mic =
-        perms.ok &&
-        perms.data is Map &&
-        (perms.data as Map)['microphone'] == true;
-    checks.add({'id': 'microphone', 'ok': mic});
-    return {
-      'checks': checks,
-      'ready': connected && added && mic,
-      'satellite': _migration.oldSatellite,
-    };
-  }
-
-  Future<Map<String, Object?>> migrationPlan() async {
-    final entities = await _migration.oldEntities();
-    final storage = await commands.execute('getLocalStorage', const {});
-    final browser = await _migration.oldBrowserConfig(
-      storage.ok && storage.data is String ? storage.data as String : null,
-    );
-    final mapped = VoiceMigration.mapSettings(entities, browser);
-    final lines = VoiceMigration.describe(mapped);
-    return {
-      'satellite': _migration.oldSatellite,
-      'groups': [
-        for (final g in VoiceMigration.groups)
-          {'id': g, 'values': lines[g] ?? '', 'settings': mapped[g]},
-      ],
-      'selects': VoiceMigration.mapSelects(entities),
-      'customCss': '${browser['custom_css'] ?? ''}'.trim().isNotEmpty,
-    };
-  }
-
-  void _step(String id, String state) {
-    migrationSteps.value = [
-      for (final step in migrationSteps.value)
-        step['id'] == id ? {'id': id, 'state': state} : step,
-    ];
-  }
-
-  /// The switch: every step reported through [migrationSteps]. Rolls back
-  /// to the dashboard runtime when the satellite does not come up.
-  /// [deferred] is a migration at onboarding: no engine runs in the
-  /// dashboard yet and Home Assistant has not added this kiosk, so the
-  /// satellite is turned on without waiting for it and the old satellite's
-  /// selects are kept to set once Home Assistant has the kiosk.
-  Future<Map<String, Object?>> migrate(
-    List<String> groups, {
-    bool deferred = false,
-  }) async {
-    if (_migrating) {
-      return {'ok': false, 'error': 'A migration is already running.'};
-    }
-    _migrating = true;
-    migrationSteps.value = [
-      for (final id
-          in deferred
-              ? const ['save', 'entities']
-              : const ['save', 'stop', 'start', 'entities', 'check'])
-        {'id': id, 'state': 'todo'},
-    ];
-    final fallbacks = <String>[];
+  /// One entity's state from Home Assistant's REST API, or null.
+  Future<Map<String, Object?>?> _haEntityState(String entityId) async {
+    final base = _settings
+        .get(defs.haUrl)
+        .trim()
+        .replaceFirst(RegExp(r'/+$'), '');
+    if (base.isEmpty) return null;
     try {
-      _step('save', 'run');
-      final entities = await _migration.oldEntities();
-      final storage = await commands.execute('getLocalStorage', const {});
-      final browser = await _migration.oldBrowserConfig(
-        storage.ok && storage.data is String ? storage.data as String : null,
-      );
-      final mapped = VoiceMigration.mapSettings(entities, browser);
-      for (final group in groups) {
-        final values = mapped[group] ?? const <String, Object>{};
-        for (final entry in values.entries) {
-          await _settings.setFromJson(
-            entry.key,
-            entry.value,
-            source: 'migration',
-          );
-        }
-      }
-      _step('save', 'done');
-
-      if (deferred) {
-        _step('entities', 'run');
-        final selects = groups.contains('voice')
-            ? VoiceMigration.mapSelects(entities)
-            : const <String, String>{};
-        await _settings.set(
-          defs.voicePendingSelects,
-          selects.isEmpty ? '' : jsonEncode(selects),
-          source: 'migration',
-        );
-        await _settings.set(defs.voiceEnabled, true, source: 'migration');
-        await _settings.set(defs.voiceRuntime, 'native', source: 'migration');
-        _step('entities', 'done');
-        log.info(name, 'migrated from the Voice Satellite integration');
-        return {'ok': true, 'fallbacks': fallbacks};
-      }
-
-      _step('stop', 'run');
-      await commands.execute('vsEngine', const {'action': 'stop'});
-      _step('stop', 'done');
-
-      _step('start', 'run');
-      await _settings.set(defs.voiceEnabled, true, source: 'migration');
-      await _settings.set(defs.voiceRuntime, 'native', source: 'migration');
-      // A muted satellite (the old one's mute carries over) is up without
-      // listening for the wake word.
-      final up = await _waitFor(
-        () =>
-            homeAssistant.value.subscribed &&
-            (_wakeWord.listening || _settings.get(defs.voiceMute)),
-        const Duration(seconds: 30),
-      );
-      if (!up) throw StateError('The satellite did not come up in time.');
-      _step('start', 'done');
-
-      _step('entities', 'run');
-      if (groups.contains('voice')) {
-        await refreshHomeAssistant();
-        await _waitFor(
-          () => homeAssistant.value.entities.containsKey('pipeline'),
-          const Duration(seconds: 20),
-        );
-        final selects = VoiceMigration.mapSelects(entities);
-        for (final entry in selects.entries) {
-          final ok = await selectOption(entry.key, entry.value);
-          if (!ok && entry.key.startsWith('wake_word')) {
-            fallbacks.add(entry.value);
-          }
-        }
-      }
-      _step('entities', 'done');
-
-      _step('check', 'run');
-      final idle = await _waitFor(
-        () => homeAssistant.value.satelliteEntity.isNotEmpty,
-        const Duration(seconds: 15),
-      );
-      if (!idle) {
-        throw StateError('Home Assistant did not report the satellite.');
-      }
-      _step('check', 'done');
-      log.info(name, 'migrated from the Voice Satellite integration');
-      return {'ok': true, 'fallbacks': fallbacks};
-    } catch (e) {
-      final running = migrationSteps.value.firstWhere(
-        (s) => s['state'] == 'run',
-        orElse: () => const {'id': ''},
-      );
-      if (running['id']!.isNotEmpty) _step(running['id']!, 'failed');
-      log.warn(name, 'migration failed, back to the dashboard: $e');
-      if (!deferred) await rollback();
-      return {'ok': false, 'error': e is StateError ? e.message : '$e'};
-    } finally {
-      _migrating = false;
+      final response = await http
+          .get(
+            Uri.parse('$base/api/states/$entityId'),
+            headers: {'Authorization': 'Bearer ${_settings.get(defs.haToken)}'},
+          )
+          .timeout(const Duration(seconds: 10));
+      if (response.statusCode != 200) return null;
+      final body = jsonDecode(response.body);
+      return body is Map ? body.cast<String, Object?>() : null;
+    } catch (_) {
+      return null;
     }
-  }
-
-  Future<bool> _waitFor(bool Function() ready, Duration limit) async {
-    final until = DateTime.now().add(limit);
-    while (DateTime.now().isBefore(until)) {
-      if (ready()) return true;
-      await Future<void>.delayed(const Duration(milliseconds: 500));
-    }
-    return ready();
-  }
-
-  /// Back to the integration's engine in the dashboard. The voice settings
-  /// stay for next time.
-  Future<void> rollback() async {
-    await _settings.set(defs.voiceEnabled, false, source: 'migration');
-    await _settings.set(defs.voiceRuntime, 'dashboard', source: 'migration');
-    log.info(name, 'Voice Satellite runs from the dashboard again');
   }
 
   /// Home Assistant's selects on the kiosk, for the settings pages:
@@ -2055,7 +1698,7 @@ class VoiceManager extends Manager implements CompanionVoice {
         _ha.connected &&
         _ha.connections == _watchedOn;
     final cached = live ? _selectStates[entity] : null;
-    return cached ?? await _migration.stateOf(entity);
+    return cached ?? await _haEntityState(entity);
   }
 
   /// Home Assistant's Wake word select still offers other wake words than
@@ -2151,7 +1794,6 @@ class VoiceManager extends Manager implements CompanionVoice {
   bool _sessionMade = false;
 
   Map<String, Object?> describe() => {
-    'runtime': _settings.get(defs.voiceRuntime),
     'enabled': enabled,
     'serving': _esphome.voiceServing,
     'subscribed': homeAssistant.value.subscribed,
@@ -3591,9 +3233,7 @@ class VoiceManager extends Manager implements CompanionVoice {
       var missing = false;
       if (satellite.isNotEmpty) {
         final pipeline = entities['pipeline'];
-        final state = pipeline == null
-            ? null
-            : await _migration.stateOf(pipeline);
+        final state = pipeline == null ? null : await _haEntityState(pipeline);
         final attributes = state?['attributes'];
         missing =
             pipeline == null ||
@@ -4200,7 +3840,7 @@ class VoiceManager extends Manager implements CompanionVoice {
     final entity =
         homeAssistant.value.entities[slot == 2 ? 'pipeline_2' : 'pipeline'];
     if (entity == null) return null;
-    final state = await _migration.stateOf(entity);
+    final state = await _haEntityState(entity);
     final chosen = '${state?['state'] ?? ''}';
     if (chosen.isEmpty || chosen == 'preferred') return null;
     try {
@@ -4674,7 +4314,7 @@ class VoiceManager extends Manager implements CompanionVoice {
     var chosen = '';
     if (entity != null) {
       try {
-        final state = await _migration.stateOf(entity);
+        final state = await _haEntityState(entity);
         chosen = '${state?['state'] ?? ''}';
       } catch (_) {}
     }

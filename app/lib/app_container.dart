@@ -19,7 +19,6 @@ import 'managers/plugins/plugin_camera.dart';
 import 'managers/plugins/plugin_manager.dart';
 import 'managers/plugins/plugin_host_api.dart';
 import 'managers/shizuku/shizuku_manager.dart';
-import 'managers/assist_pipeline/assist_pipeline_manager.dart';
 import 'managers/audio/audio_routing_manager.dart';
 import 'managers/audio/adaptive_volume_manager.dart';
 import 'managers/audio/noise_level_manager.dart';
@@ -212,10 +211,6 @@ class AppContainer {
     wakeWord = WakeWordManager(bus, commands, log, settings);
     noiseLevel = NoiseLevelManager(bus, commands, log, settings: settings);
     adaptiveVolume = AdaptiveVolumeManager(bus, commands, log, settings);
-    // After wakeWord: the native pipeline transport consumes the engine's
-    // in-process audio stream through it (issue-free: one consumer per
-    // turn, negotiated by Voice Satellite).
-    pipeline = AssistPipelineManager(bus, commands, log, settings, wakeWord);
     sendspin = SendspinManager(bus, commands, log, settings);
     dlna = DlnaManager(bus, commands, log, settings);
     airplay = AirPlayManager(bus, commands, log, settings);
@@ -651,7 +646,6 @@ class AppContainer {
   late final WakeWordManager wakeWord;
   late final NoiseLevelManager noiseLevel;
   late final AdaptiveVolumeManager adaptiveVolume;
-  late final AssistPipelineManager pipeline;
   late final SendspinManager sendspin;
   late final DlnaManager dlna;
   late final AirPlayManager airplay;
@@ -1034,7 +1028,6 @@ class AppContainer {
     noiseLevel,
     // After noiseLevel, whose windows it counts.
     adaptiveVolume,
-    pipeline,
     sendspin,
     dlna,
     // After sendspin: the surfaces it drives follow an AirPlay session.

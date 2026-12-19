@@ -9,7 +9,6 @@
   "fleetSearchSettings": "Tìm kiếm cài đặt",
   "fleetCountMoreTypeToNarrowTheList": "Còn {count} mục nữa. Nhập để thu hẹp danh sách.",
   "fleetNotSyncedNote": "Không đồng bộ: {note}",
-  "fleetTheAssignedSatellite": "satellite được gán",
   "fleetMicrophoneAndSpeakerDevicesMicGain": "thiết bị micrô và loa, độ khuếch đại micrô",
   "fleetTheDeviceCamera": "camera của thiết bị",
   "fleetTheFollowedPlayerTheSendspinPlayerId": "trình phát đang theo dõi, ID trình phát Sendspin",

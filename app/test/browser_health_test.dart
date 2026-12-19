@@ -7,7 +7,6 @@ import 'package:kiosk_satellite/core/event_bus.dart';
 import 'package:kiosk_satellite/core/events.dart';
 import 'package:kiosk_satellite/core/logging.dart';
 import 'package:kiosk_satellite/managers/browser/browser_manager.dart';
-import 'package:kiosk_satellite/managers/home_assistant/home_assistant_manager.dart';
 import 'package:kiosk_satellite/managers/settings/settings_manager.dart';
 import 'package:kiosk_satellite/managers/settings/definitions.dart' as defs;
 import 'package:shared_preferences/shared_preferences.dart';
@@ -112,17 +111,6 @@ void main() {
       expect(recovered.data, '2');
     },
   );
-
-  test('Voice Satellite snapshot completes with a hung renderer', () async {
-    await build();
-    browser.evalOverride = (_) => Completer<Object?>().future;
-    final ha = HomeAssistantManager(bus, commands, log, settings);
-    final snapshot = await ha.vsControlsSnapshot().timeout(
-      const Duration(seconds: 1),
-    );
-    expect(snapshot['browserState'], 'unavailable');
-    expect(snapshot['browser'], isNull);
-  });
 
   test(
     'a renderer hang during connection repair releases the health check',

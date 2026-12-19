@@ -731,37 +731,6 @@ const wsFilterScript = r'''
     // An empty allowlist would go stale EVERYWHERE on the view — a view whose
     // entities cannot be determined must pass through, not filter to nothing.
     if (!acc.size) { lift(); return; }
-    // Voice Satellite's own device must never go stale, whatever view is on
-    // screen: the card gates its whole wake pipeline on the satellite's
-    // sibling select/switch entities (wake_word_detection, mute, wake_sound,
-    // stop_word), and a page always boots while they read 'unavailable' (the
-    // browser is disconnected until the card registers). Their real states
-    // arrive as `c` updates moments later; dropping those leaves the card
-    // reading wake detection as disabled and voice dead until a full refresh.
-    try {
-      var satId = localStorage.getItem('vs-satellite-entity');
-      if (satId && hass && hass.entities) {
-        acc.add(satId);
-        var se = hass.entities[satId];
-        var dev = se && se.device_id;
-        if (dev) {
-          for (var eid in hass.entities) {
-            if (hass.entities[eid].device_id === dev) {
-              acc.add(eid);
-              // Some of the satellite's own entities POINT AT one somewhere
-              // else — the TTS output select names the media_player the card
-              // speaks through, and the card watches that player's state to
-              // know when speech ended. It belongs to the Cast (or Sonos, or
-              // DLNA) integration, so nothing above ever put it on the list,
-              // and its updates were dropped: every remote-TTS turn hung
-              // until the card's 30-second safety timeout gave up, firing
-              // the done chime half a minute after the speaker went quiet.
-              addTargets(hass.states[eid], acc);
-            }
-          }
-        }
-      }
-    } catch (e) {}
     S.allow = acc;
     pushAdd(Array.from(acc)); // refresh this view's entities to current state
   }

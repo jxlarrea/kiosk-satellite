@@ -9,7 +9,6 @@
   "fleetSearchSettings": "Поиск настроек",
   "fleetCountMoreTypeToNarrowTheList": "Ещё {count}. Введите текст, чтобы сузить список.",
   "fleetNotSyncedNote": "Не синхронизируется: {note}",
-  "fleetTheAssignedSatellite": "назначенный спутник",
   "fleetMicrophoneAndSpeakerDevicesMicGain": "устройства микрофона и динамика, усиление микрофона",
   "fleetTheDeviceCamera": "камера устройства",
   "fleetTheFollowedPlayerTheSendspinPlayerId": "отслеживаемый плеер, идентификатор плеера Sendspin",

@@ -9,7 +9,6 @@
   "fleetSearchSettings": "Buscar ajustes",
   "fleetCountMoreTypeToNarrowTheList": "{count} más. Escribe para filtrar la lista.",
   "fleetNotSyncedNote": "No se sincroniza: {note}",
-  "fleetTheAssignedSatellite": "el satélite asignado",
   "fleetMicrophoneAndSpeakerDevicesMicGain": "los dispositivos de micrófono y altavoz y la ganancia del micrófono",
   "fleetTheDeviceCamera": "la cámara del dispositivo",
   "fleetTheFollowedPlayerTheSendspinPlayerId": "el reproductor seguido y el identificador del reproductor Sendspin",

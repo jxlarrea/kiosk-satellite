@@ -43,8 +43,6 @@ data:
 
 `ended` fires once per interaction. A follow-up question, an announcement that asks for a reply and a new wake word while the answer is still on screen all stay inside the same interaction. When **Keep the answer on screen** or **Keep results on screen** leaves the answer up, `ended` waits for it to go.
 
-These come from the built-in Voice Satellite. The Voice Satellite integration running in a dashboard does not send them.
-
 ```yaml
 # Lower the living room speaker while the kitchen kiosk listens.
 triggers:

@@ -256,11 +256,9 @@ class BtProxyManager extends Manager {
     }
   }
 
-  /// Whether this start should serve the voice assistant: the native
-  /// runtime with Voice Satellite enabled, and not as a companion screen.
-  bool get _voiceWanted =>
-      _settings.get(defs.voiceRuntime) == 'native' &&
-      _settings.voiceSatelliteOn;
+  /// Whether this start should serve the voice assistant: Voice Satellite
+  /// enabled, and not as a companion screen.
+  bool get _voiceWanted => _settings.voiceSatelliteOn;
 
   @override
   Future<void> init() async {
@@ -342,8 +340,6 @@ class BtProxyManager extends Manager {
       // The Show Music Assistant button exists only while a server address
       // is configured.
       'sendspin.ma_url',
-      // The Voice Satellite switches exist only with a satellite bound.
-      'ha.satellite_entity',
       // The location sensors exist only while Report location is on: a
       // setup-time choice, made knowing it re-registers the device
       // (issue #363).
@@ -357,10 +353,8 @@ class BtProxyManager extends Manager {
       // Player page (issue #741).
       'sendspin.esphome_entities',
       // The voice assistant, and its vs_ entities and actions, exist only
-      // on the native runtime with Voice Satellite on; the engine decides
-      // which wake words Home Assistant's selects offer, which it asks for
-      // once per connection.
-      'voice.runtime',
+      // with Voice Satellite on; the engine decides which wake words Home
+      // Assistant's selects offer, which it asks for once per connection.
       'voice.enabled',
       'voice.companion_mode',
       'voice.wake_word_engine',

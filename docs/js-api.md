@@ -199,7 +199,6 @@ Wake word configuration is strictly **inherited from Voice Satellite**. It is ne
   releaseReason: 'muted',
   muted: true,               // The satellite is muted (releaseReason is 'muted')
   stopWord: 'Stop',
-  nativePipeline: false,     // True if voice turns will run their transport natively (the card announced it via `nativePipeline: true` and the app accepted it)
   models: [{ id, wakeWord, manifestUrl, confidenceScale, cutoff }],
 }
 ```
@@ -217,25 +216,6 @@ This handles the output half of the audio handoff. The web page passes a URL ove
 | `prefetchSound(url)` | `boolean` | Warms the cache so the very first `playSound` call for that `url` starts with zero fetch delay. |
 | `stopSound(id)` | `boolean` | Stops a playing sound early. A `sound-ended` event will still fire. |
 | `setSoundVolume(id, volume)` | `boolean` | Accepted for compatibility, but the `volume` value is strictly ignored. The app's Assistant volume fader dictates loudness and applies live to playing sounds automatically. |
-
-### Pipeline Delegation
-
-The app is capable of running the transport for a Voice Satellite assist pipeline turn natively. It subscribes to `voice_satellite/run_pipeline` on its own authenticated Home Assistant websocket and uploads raw microphone PCM as binary frames. This means that during a voice turn, no audio data crosses the JavaScript bridge in either direction. The web page retains control over everything else: the session policy, the visual overlay UI, and every single pipeline event (which the app forwards verbatim). The native audio methods perfectly mirror the page's own send, buffer, and mute choreography, ensuring the chime mute window, cross device deduplication, and seamless one shot buffering operate exactly as they normally would.
-
-This delegation negotiates completely transparently, just like the wake word handoff. A page that knows these methods will use them; an older page will stick to the browser path, requiring zero configuration. If the app cannot take the turn (e.g., it is not configured for Home Assistant, the wake word engine is down, or the remote diagnostic kill switch `vs.native_pipeline` is flipped off), all methods will fail (resolving to `false`). Voice Satellite will then gracefully fall back to running the pipeline over the dashboard's own connection.
-
-| Method | Returns | Description |
-|---|---|---|
-| `pipelineRun(params)` | `{runId}` or `false` | Subscribes a new run. The `params` object is the standard `voice_satellite/run_pipeline` payload (`entity_id`, `start_stage`, `end_stage`, `sample_rate`, plus optional parameters like `conversation_id`, `extra_system_prompt`, `wake_word_phrase`, `wake_word_slot`, `intent_input`, and `pipeline_id`). Subscription events surface as `kiosksatellite:pipeline` events. The synthetic `init` event's binary handler ID remains strictly in the app, as the app owns the upload transport. Only one run can happen at a time; launching a new run instantly displaces a stale one. |
-| `pipelineStop(runId)` | `boolean` | Unsubscribes the run and immediately halts its audio upload. |
-| `pipelineOpenMic()` | `{sampleRate}` or `false` | Opens the delegated capture. Microphone chunks flow into the app side buffer (handling pre-roll first, trimmed to the wake word's exact end). The app dispatches per-chunk speech levels back to the page for the reactive visual bar. Fails if the wake word engine is not actively running. |
-| `pipelineCloseMic()` | `boolean` | Closes the delegated capture and drops all buffered audio. |
-| `pipelineSetMuted(muted)` | `boolean` | While `true`, the app drops all microphone chunks on arrival without ever buffering them. The web page brackets its wake chime with this command so the chime cannot accidentally leak into STT. |
-| `pipelineStartBuffering({reset})` | `boolean` | Starts capturing chunks into the buffer before actual sending starts (creating the seamless one shot window). Passing `reset` clears the buffer completely first. |
-| `pipelineStopBuffering({clear})` | `boolean` | Stops capturing chunks. Passing `clear` aggressively drops whatever was already buffered. |
-| `pipelineClearBuffer()` | `boolean` | Drops buffered audio directly. Useful for clearing out stale chime window audio just before a stream resumes. |
-| `pipelineStartSending(runId)` | `boolean` | Begins the upload process, transmitting buffered chunks first, followed by live audio. The app handles waiting out the `init` event internally. |
-| `pipelineStopSending()` | `boolean` | Pauses the active upload. The chime window utilizes this function. |
 
 ### Home Assistant Connection
 
@@ -310,9 +290,6 @@ The API dispatches `CustomEvent`s directly on the `window` object:
 | `kiosksatellite:intercom-mic` | `{hold}` | With `hold` true the intercom wants the microphone the page holds through `getUserMedia`, for a call or a broadcast, and waits two seconds for the page to stop its tracks before the call goes on listen only. With `hold` false the call is over and the page may open its capture again. Voice Satellite lets go of its own capture on this event and brings it back after. |
 | `kiosksatellite:ha-closed` | `{reason}` | The connection behind `ha.call` and `ha.subscribe` closed. Waiting commands reject with `connection_lost`. With subscriptions open, it reconnects and subscribes them again. |
 | `kiosksatellite:ha-ready` | `{}` | That connection came back after a drop and its subscriptions were sent again. |
-| `kiosksatellite:pipeline` | `{runId, message}` | Delivers one raw event verbatim from a delegated run's subscription. This includes the synthetic `init`, `run-start`, STT partials, `intent-progress` deltas, `tts-end`, and any errors. |
-| `kiosksatellite:pipeline-closed` | `{runId, reason}` | The delegated run's transport died mid-run (meaning the app's websocket abruptly closed). Because subscriptions cannot be resumed, the page must restart the turn entirely, just as the page's own reconnect recovery logic would. |
-| `kiosksatellite:pipeline-level` | `{level, levels?}` | Provides speech weighted microphone levels during a delegated turn, intended for the reactive visual bar. These are batched (~4 times a second). The `levels` array contains `[{o, v}]` where `o` is the millisecond offset from the batch's first entry. The page replays this locally so the bar animates smoothly at chunk cadence, sitting exactly one batch window behind live audio. A single `{level}` payload is processed immediately (used for the absolute zero a mute forces). The app uses the exact same band-split math the page applies to raw chunks, ensuring the visual bar renders identically. |
 
 Example listener implementation:
 
@@ -364,13 +341,7 @@ function ksPresent() {
 ```
 
 It requires an additional VS-side hook (sitting outside the current surface of the kiosk wrapper): it must listen for `kiosksatellite:wakeword` to trigger `triggerWake(session)`, and it must explicitly call `setWakeWordActive(true)` upon returning to `State.IDLE`.
-## Voice Satellite timers
-
-`setVoiceTimers({entityId, timers})` hands countdown pills to Kiosk. Each timer contains `id`, `name`, `totalSeconds`, `startedAt` and `isActive`. `startedAt` is epoch milliseconds. For paused timers, `totalSeconds` is the remaining time and the start timestamp is ignored. An empty array clears the countdown pills. The integration hides its browser pills only after this method resolves `true`.
-
-`setVoiceTimerAlert({entityId, timers, muted})` shows finished timers and plays the bundled Voice Satellite alert locally every three seconds unless muted. It uses the same timer shape. An empty array dismisses the alert and stops its sound. Alerts and countdowns are separate snapshots so finishing one timer does not remove the others. The integration keeps its interaction hold and stop word handling until dismissal.
-
-`kiosksatellite:timer-action` carries `{entityId, id, action}`. Actions are `pause`, `resume`, `cancel` and `dismiss`. The integration applies running timer actions to Home Assistant and sends the resulting snapshot. `dismiss` clears the finished alert. `voiceTimerActionFailed(entityId)` shows a local error if an action fails.
+## Timers on a dashboard
 
 ### Native timers on a dashboard
 

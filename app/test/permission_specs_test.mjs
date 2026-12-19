@@ -12,7 +12,7 @@ const source = readFileSync(new URL('../remote-ui/static/permissions.js', import
 function specs(settings, { headless = false } = {}) {
   const context = vm.createContext({ isHeadless: () => headless });
   vm.runInContext(source, context);
-  const all = { 'wake_word.enabled': true, 'wake_word.background': true, 'voice.runtime': 'native', ...settings };
+  const all = { 'wake_word.enabled': true, 'wake_word.background': true, ...settings };
   const list = context.permissionSpecs((key) => all[key] === true, (key) => all[key]);
   return Object.fromEntries(list.map((spec) => [spec.key, spec.needed]));
 }
@@ -34,11 +34,6 @@ test('a companion screen does not need the microphone or the grants of backgroun
 
 test('companion screen mode left on with Voice Satellite off changes nothing', () => {
   assert.equal(specs({ 'voice.enabled': false, 'voice.companion_mode': true }).microphone, false);
-});
-
-test('a dashboard runtime listens whatever companion screen mode says', () => {
-  const needed = specs({ 'voice.runtime': 'dashboard', 'voice.enabled': true, 'voice.companion_mode': true });
-  assert.equal(needed.microphone, true);
 });
 
 test('a device without a screen is never a companion screen', () => {

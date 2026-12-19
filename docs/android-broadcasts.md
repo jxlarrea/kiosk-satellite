@@ -21,8 +21,6 @@ Home Assistant gets the same changes as [Home Assistant Events](events.md).
 
 `VS_ENDED` fires once per interaction. A follow-up question, an announcement that asks for a reply and a new wake word while the answer is still on screen all stay inside the same interaction. When **Keep the answer on screen** or **Keep results on screen** leaves the answer up, `VS_ENDED` waits for it to go, so the app you bring back never covers it. A double tap ends it early.
 
-These come from the built-in Voice Satellite. The Voice Satellite integration running in a dashboard does not send them.
-
 ### Timers
 
 | Action | When |

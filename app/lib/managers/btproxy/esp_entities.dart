@@ -167,10 +167,6 @@ class EspEntitySurface {
   /// screensaver's event.
   bool _nowPlayingShown = false;
 
-  /// Whether the Voice Satellite entities are in this run's catalog, so a
-  /// push never names an entity Home Assistant was never told about.
-  bool _voiceSatellite = false;
-
   /// Whether the catalog served lists the Restart device button (issue
   /// #528); the manager compares later Shizuku reports against it.
   bool get rebootButtonListed => _rebootListed;
@@ -183,10 +179,6 @@ class EspEntitySurface {
   /// Whether this device has a camera flashlight, so the Flashlight switch
   /// is in this run's catalog.
   bool _flashlightListed = false;
-
-  /// Coalesces the burst of wake-word state changes one voice turn makes
-  /// into a single read of the page's engine state.
-  Timer? _vsNudge;
 
   /// Uptime anchors last pushed, so a poll only republishes when the
   /// start moment genuinely moved (a 5-second tolerance:
@@ -675,14 +667,6 @@ class EspEntitySurface {
     // (issue #339). Off, the camera answers a "Camera off" frame and the
     // motion sensor reads unknown.
     _deviceCameraPresent = cameraPresent;
-    // The Voice Satellite controls exist where a satellite is bound: the
-    // setup wizard and the settings page both record the binding here, and
-    // a kiosk with none has no engine to start (issue #288). Reading the
-    // page instead would make the catalog depend on what was on screen the
-    // moment the server started.
-    _voiceSatellite =
-        _settings.get(defs.haSatelliteEntity).trim().isNotEmpty &&
-        _settings.get(defs.voiceRuntime) == 'dashboard';
     // The Restart device button exists only where a restart can land
     // (issue #528): device owner, or a granted Shizuku connection. Asked at
     // build like the hardware probes; the manager restarts the server when
@@ -803,18 +787,10 @@ class EspEntitySurface {
         'unit': '%',
         'mode': 2,
       },
-      if (_voiceSatellite)
-        {
-          'type': 'switch',
-          'objectId': 'voice_satellite',
-          'name': 'Voice Satellite',
-          'icon': 'mdi:account-voice',
-        },
       // The turn in Home Assistant's assist_satellite states, for Assist
       // turns and realtime conversations alike. A realtime conversation
       // runs no pipeline, so the satellite entity Home Assistant keeps
-      // stays idle through it. Never beside the switch above, which only
-      // the dashboard runtime lists.
+      // stays idle through it.
       if (_voiceNative) ...[
         {
           'type': 'text_sensor',
@@ -1246,14 +1222,6 @@ class EspEntitySurface {
             'icon': e.value.$2,
             'category': 1,
           },
-      if (_voiceSatellite)
-        {
-          'type': 'switch',
-          'objectId': 'voice_satellite_auto_start',
-          'name': 'Voice Satellite auto start',
-          'icon': 'mdi:play-circle-outline',
-          'category': 1,
-        },
       // The intercom: its state, the other kiosk's name, Do not disturb as
       // a switch (the answer mode's third choice) and the answer mode as a
       // select below. The emulation has no event entity, so the state
@@ -1678,9 +1646,7 @@ class EspEntitySurface {
   /// automations by name.
   /// Whether the kiosk serves native Voice Satellite: its vs_ entities
   /// and actions exist only then.
-  bool get _voiceNative =>
-      _settings.get(defs.voiceRuntime) == 'native' &&
-      _settings.voiceSatelliteOn;
+  bool get _voiceNative => _settings.voiceSatelliteOn;
 
   /// Native Voice Satellite with Enable timers on: the timer sensors, the
   /// Mute timers switch and the timer actions exist only then.
@@ -2457,20 +2423,6 @@ class EspEntitySurface {
       }),
     );
     _subs.add(bus.on<WakeWordDetected>().listen((_) => _interaction.mark()));
-    // Voice Satellite starting or stopping moves the wake-word handoff, so
-    // this is the moment the engine switch is wrong; a voice turn moves it
-    // several times, hence the coalescing.
-    if (_voiceSatellite) {
-      _subs.add(
-        bus.on<WakeWordStateChanged>().listen((_) {
-          _vsNudge?.cancel();
-          _vsNudge = Timer(
-            const Duration(milliseconds: 700),
-            () => unawaited(_sendVoiceSatellite()),
-          );
-        }),
-      );
-    }
     _subs.add(
       bus.on<VoiceInteractionChanged>().listen((e) {
         if (InteractionStamp.countsAsVoice(e)) _interaction.mark();
@@ -2573,8 +2525,6 @@ class EspEntitySurface {
     _motionOff = null;
     _btNudge?.cancel();
     _btNudge = null;
-    _vsNudge?.cancel();
-    _vsNudge = null;
     _viewsNudge?.cancel();
     _viewsNudge = null;
     _nativeNudge?.cancel();
@@ -2748,20 +2698,6 @@ class EspEntitySurface {
         await commands.execute('setVolume', {
           'percent': ((value as num?) ?? 0),
         });
-      case 'voice_satellite':
-        await commands.execute('vsEngine', {
-          'action': value == true ? 'start' : 'stop',
-        });
-        // Starting is a next-frame affair in the page, and a start with no
-        // session behind it silently does nothing: re-read rather than
-        // echo the request (issue #288).
-        await Future<void>.delayed(const Duration(milliseconds: 1200));
-        await _sendVoiceSatellite();
-      case 'voice_satellite_auto_start':
-        await commands.execute('vsSetBrowserSettings', {
-          'settings': {'auto_start': value == true},
-        });
-        await _sendVoiceSatellite();
       case 'intercom_do_not_disturb':
         await commands.execute('intercomSetDnd', {'on': value == true});
       case 'postpone_screensaver':
@@ -3285,25 +3221,6 @@ class EspEntitySurface {
         : const {};
     final slots = (data['connectionSlots'] as num?)?.toInt() ?? 0;
     if (slots > 0) await _send('bt_max_connections', slots);
-  }
-
-  /// The Voice Satellite engine switch and its auto-start twin, read from
-  /// the page hook the settings screen uses. Nothing is pushed when the
-  /// hook does not answer: the page may be mid-load or showing something
-  /// other than the dashboard, and last known beats a wrong answer.
-  Future<void> _sendVoiceSatellite() async {
-    if (!_voiceSatellite) return;
-    final result = await commands.execute('vsEngineState', const {});
-    final data = result.data;
-    if (!result.ok || data is! Map) return;
-    final engine = data['engine'];
-    if (engine is Map) {
-      await _send('voice_satellite', engine['running'] == true);
-    }
-    final config = data['config'];
-    if (config is Map && config['auto_start'] != null) {
-      await _send('voice_satellite_auto_start', config['auto_start'] == true);
-    }
   }
 
   /// Screen orientation, sent only when it changes: the window's metrics
@@ -3964,7 +3881,6 @@ class EspEntitySurface {
           : null;
       if (count is num) await _send('btproxy_nearby', count.toInt());
     }
-    await _sendVoiceSatellite();
     // Every completed poll IS a sighting.
     await _send('last_seen', DateTime.now().toUtc().toIso8601String());
   }

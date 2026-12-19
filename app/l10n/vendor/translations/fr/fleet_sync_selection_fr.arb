@@ -9,7 +9,6 @@
   "fleetSearchSettings": "Rechercher des paramètres",
   "fleetCountMoreTypeToNarrowTheList": "{count} de plus. Tapez pour affiner la liste.",
   "fleetNotSyncedNote": "Non synchronisé : {note}",
-  "fleetTheAssignedSatellite": "le satellite assigné",
   "fleetMicrophoneAndSpeakerDevicesMicGain": "périphériques microphone et haut-parleur, gain du micro",
   "fleetTheDeviceCamera": "la caméra de l'appareil",
   "fleetTheFollowedPlayerTheSendspinPlayerId": "le lecteur suivi, l'identifiant du lecteur Sendspin",

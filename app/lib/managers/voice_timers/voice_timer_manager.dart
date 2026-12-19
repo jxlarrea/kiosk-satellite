@@ -449,13 +449,9 @@ class VoiceTimerManager extends Manager {
   }
 
   /// Whether a timer can be started from this kiosk's screen or its remote
-  /// admin: native Voice Satellite starts it through Home Assistant. With
-  /// the integration in the dashboard, timers are started by voice only.
+  /// admin: Voice Satellite starts it through Home Assistant.
   bool get canStart =>
-      enabled &&
-      settings != null &&
-      settings!.get(defs.voiceRuntime) == 'native' &&
-      settings!.voiceSatelliteOn;
+      enabled && settings != null && settings!.voiceSatelliteOn;
 
   /// Enable timers: off, the kiosk shows and rings no timers at all
   /// (issue #1508).

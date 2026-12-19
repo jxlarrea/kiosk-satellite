@@ -20,7 +20,6 @@ void main() {
     await settings.init();
     // Every row that has a switch of its own shows, so only the master
     // switch can hide them.
-    await settings.set(defs.voiceRuntime, 'native');
     await settings.set(defs.voiceEnabled, true);
     await settings.set(defs.timersDisplay, defs.timersDisplayPills);
     await settings.set(defs.voiceTimerSpeak, true);

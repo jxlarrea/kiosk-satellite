@@ -80,41 +80,4 @@ void main() {
       false,
     );
   });
-
-  test('the dashboard runtime turns the integration switch', () async {
-    await settings.set(defs.voiceRuntime, 'dashboard');
-    final calls = <Map<String, Object?>>[];
-    commands
-      ..register(
-        Command(
-          name: 'vsControls',
-          description: 'test',
-          handler: (_) async => const CommandResult.ok({
-            'entities': {
-              'mute': {'entity_id': 'switch.kitchen_mute', 'state': 'off'},
-            },
-          }),
-        ),
-      )
-      ..register(
-        Command(
-          name: 'haCallService',
-          description: 'test',
-          handler: (p) async {
-            calls.add(p);
-            return const CommandResult.ok();
-          },
-        ),
-      );
-    final result = await commands.execute('setWakeWordMuted', {'muted': true});
-    expect(result.data, true);
-    expect(calls, [
-      {
-        'domain': 'switch',
-        'service': 'turn_on',
-        'entity_id': 'switch.kitchen_mute',
-      },
-    ]);
-    expect(settings.get(defs.voiceMute), false);
-  });
 }

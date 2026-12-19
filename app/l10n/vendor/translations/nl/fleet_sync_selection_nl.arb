@@ -9,7 +9,6 @@
   "fleetSearchSettings": "Instellingen zoeken",
   "fleetCountMoreTypeToNarrowTheList": "{count} meer. Typ om de lijst te verkleinen.",
   "fleetNotSyncedNote": "Niet gesynchroniseerd: {note}",
-  "fleetTheAssignedSatellite": "de toegewezen satelliet",
   "fleetMicrophoneAndSpeakerDevicesMicGain": "microfoon- en luidsprekerapparaten, microfoonversterking",
   "fleetTheDeviceCamera": "de apparaatcamera",
   "fleetTheFollowedPlayerTheSendspinPlayerId": "de gevolgde speler, de Sendspin-speler-ID",

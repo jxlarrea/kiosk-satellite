@@ -136,7 +136,6 @@ void main() {
     test('an upgrade with both settings off keeps them off', () async {
       await boot({
         'ks.ha.url': 'http://homeassistant.local:8123',
-        'ks.voice.runtime': 'native',
       });
       expect(settings.firstRun, isFalse);
       await apply('echo');

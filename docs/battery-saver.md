@@ -42,7 +42,7 @@ Under the **Settings** heading, you choose which system locks to release and whi
 | Audio lock | On | While screen is off or another app is in front | Closes the microphone and releases the `AudioIn` wake lock. No background listening for Voice Satellite, clap gestures or adaptive volume. |
 | Bluetooth scanning | On | While screen is off | Pauses Bluetooth proxy LE scanning until the screen turns on. |
 | GPS location | On | While screen is off | Pauses GPS hardware updates until the screen wakes. |
-| Dashboard WebView | On | While screen is off | Pauses dashboard rendering and JavaScript timers. Browser sessions and the Voice Satellite integration pause until wake. |
+| Dashboard WebView | On | While screen is off | Pauses dashboard rendering and JavaScript timers. Browser sessions pause until wake. |
 | Camera detection | Off | While screen is off | Pauses camera capture for motion, face and hand detection. Camera sensors stop updating and cannot wake the screen. |
 | ESPHome connection | Off | While screen is off | Stops the ESPHome API server so Home Assistant keepalive pings cannot wake the radio. All ESPHome entities and built-in Voice Satellite disconnect until wake. |
 
@@ -89,7 +89,7 @@ Whenever an Android app keeps an `AudioRecord` capture stream open, Android's au
 With **Audio lock** enabled in Battery Saver Mode:
 
 * Kiosk Satellite closes its microphone capture stream whenever the screen turns off or another app moves in front of the kiosk, releasing the `AudioIn` wake lock.
-* There is no microphone listening in the background or with the screen off for built-in Voice Satellite, the Voice Satellite integration, clap gestures or adaptive volume.
+* There is no microphone listening in the background or with the screen off for Voice Satellite, clap gestures or adaptive volume.
 * As soon as you wake the screen with Kiosk Satellite visible, microphone capture and wake word detection resume automatically. Active voice turns and intercom calls already in progress are not cut off mid-turn.
 
 ### Bluetooth Scanning
@@ -114,7 +114,7 @@ On web dashboards, Chromium runs JavaScript timers, custom Lovelace elements and
 With **Dashboard WebView** enabled in Battery Saver Mode:
 
 * Kiosk Satellite hides the dashboard WebView and pauses Chromium's page and timer queues while the screen is off.
-* Web dashboards and the browser-based Voice Satellite integration stop processing updates while dark. When the screen wakes, Chromium resumes and Kiosk Satellite checks the Home Assistant connection immediately so the dashboard catches up.
+* Web dashboards stop processing updates while dark. When the screen wakes, Chromium resumes and Kiosk Satellite checks the Home Assistant connection immediately so the dashboard catches up.
 * Native dashboards do not use a WebView and are unaffected by this option.
 
 ### Camera Detection

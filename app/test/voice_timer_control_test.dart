@@ -537,7 +537,6 @@ void main() {
           Duration(milliseconds: 30),
           Duration(milliseconds: 30),
         ];
-        await settings.set(defs.voiceRuntime, 'native');
         await settings.set(defs.voiceEnabled, true);
         registry = [
           {

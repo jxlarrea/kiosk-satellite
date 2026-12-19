@@ -47,14 +47,12 @@ export function adbHint(spec, all = {}) {
 
 function allPermissionSpecs(on, value, headless) {
   // What SettingsManager.wakeWordInUse answers on the device, so both
-  // settings UIs agree. Nothing listens for the wake word with the native
-  // satellite switched off or on a companion screen, which only shows the
+  // settings UIs agree. Nothing listens for the wake word with Voice
+  // Satellite switched off or on a companion screen, which only shows the
   // voice sessions of another kiosk. A device without a screen is never a
-  // companion screen. A dashboard runtime starts the engine from the page
-  // instead.
+  // companion screen.
   const companion = !headless && on('voice.enabled') && on('voice.companion_mode');
-  const listening = on('wake_word.enabled')
-    && (value('voice.runtime') === 'dashboard' || (on('voice.enabled') && !companion));
+  const listening = on('wake_word.enabled') && on('voice.enabled') && !companion;
   const background = listening && on('wake_word.background');
   return [
     { key: 'microphone', name: 'Microphone', ask: 'microphone',

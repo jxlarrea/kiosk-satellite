@@ -9,7 +9,6 @@
   "fleetSearchSettings": "搜索设置",
   "fleetCountMoreTypeToNarrowTheList": "另有 {count} 项。请输入文字缩小列表范围。",
   "fleetNotSyncedNote": "不同步：{note}",
-  "fleetTheAssignedSatellite": "分配的语音卫星",
   "fleetMicrophoneAndSpeakerDevicesMicGain": "麦克风和扬声器设备、麦克风增益",
   "fleetTheDeviceCamera": "设备摄像头",
   "fleetTheFollowedPlayerTheSendspinPlayerId": "所选播放器、Sendspin 播放器 ID",

@@ -62,15 +62,10 @@ class AnalyticsManager extends Manager {
   static const _installIdKey = 'analytics_install_id';
   static const _lastSnapshotKey = 'analytics_last_snapshot';
   static const _sentCrashesKey = 'analytics_sent_crashes';
-  static const _vsSeenKey = 'analytics_vs_seen';
 
   /// The counts the snapshot being built reports, taken off once it is
   /// sent. Empty when Usage is off or nothing counted applies.
   Map<String, int> _reportedCounts = const {};
-
-  /// How long a Voice Satellite sighting keeps a dashboard runtime reading
-  /// 'integration' while the page hook is not answering.
-  static const vsMemory = Duration(days: 7);
 
   /// How many crashes one tick reports at most: a journal that holds a
   /// history of them trickles out rather than bursting.
@@ -197,7 +192,6 @@ class AnalyticsManager extends Manager {
     await _settings.setInternal(_installIdKey, '');
     await _settings.setInternal(_lastSnapshotKey, '');
     await _settings.setInternal(_sentCrashesKey, '');
-    await _settings.setInternal(_vsSeenKey, '');
   }
 
   Future<String> _ensureInstallId() async {
@@ -502,13 +496,9 @@ class AnalyticsManager extends Manager {
     // What Voice Satellite is listening for and with: the wake word
     // manager's state. Names only; a model name is a catalog label, not
     // the user's audio. A native runtime picks the engine itself, so its
-    // setting names it whether the engine is muted or not, and a released
-    // engine means nothing more than that. On the dashboard runtime a
-    // released engine means the page took detection to Home Assistant.
     // Native voice that is off reports nothing: whatever the engine last
     // loaded is not what the kiosk listens for.
-    final native = s.get(defs.voiceRuntime) == 'native';
-    final nativeOn = native && s.voiceSatelliteOn;
+    final nativeOn = s.voiceSatelliteOn;
     var wakeEngine = '';
     var wakeWord = '';
     var wakeWord2 = '';
@@ -517,17 +507,10 @@ class AnalyticsManager extends Manager {
           (voiceEngines[s.get(defs.voiceWakeWordEngine)] ??
                   WakeWordEngineType.vsWakeWord)
               .label;
-    }
-    if (!native || nativeOn) {
       try {
         final r = await commands.execute('getWakeWordState', const {});
         final data = r.data;
         if (data is Map) {
-          if (!native) {
-            wakeEngine = data['released'] == true
-                ? 'home_assistant'
-                : '${data['engineLabel'] ?? data['engine'] ?? ''}';
-          }
           final models = data['models'];
           if (models is List) {
             String word(int i) => models.length > i && models[i] is Map
@@ -539,7 +522,7 @@ class AnalyticsManager extends Manager {
         }
       } catch (_) {}
     }
-    final vs = await _voiceSatellite(configPushed: wakeEngine.isNotEmpty);
+    final vs = _voiceSatellite();
 
     // The native satellite's own settings: switches and picks, and how
     // many custom wake word models the kiosk holds. The speaker the
@@ -636,7 +619,7 @@ class AnalyticsManager extends Manager {
         for (final k in ['timers_started', 'timers_by_hand']) k: counts[k] ?? 0,
       if (s.get(defs.voiceTimersReceive))
         'timers_shared_received': counts['timers_shared_received'] ?? 0,
-      if (native && s.companionScreen)
+      if (s.companionScreen)
         'companion_sessions': counts['companion_sessions'] ?? 0,
     };
     // Timers: the switches of Settings > Timers, how many kiosks the timers
@@ -926,10 +909,8 @@ class AnalyticsManager extends Manager {
       'wake_on_person': s.get(defs.screensaverDismissOnPerson),
       'wake_on_proximity': s.get(defs.screensaverDismissOnProximity),
       'voice_satellite': vs.state,
-      ..._companion(native),
-      // The native satellite runs every turn itself; the switch is the
-      // dashboard runtime's.
-      'native_pipeline': native || s.get(defs.vsNativePipeline),
+      ..._companion(),
+      'native_pipeline': true,
       'wake_word_engine': wakeEngine,
       'wake_word': wakeWord,
       'wake_word_2': wakeWord2,
@@ -1187,18 +1168,12 @@ class AnalyticsManager extends Manager {
 
   /// How this kiosk does voice: 'native' (the app's own satellite, turned
   /// on), 'integration' (the Voice Satellite integration in the dashboard)
-  /// or 'off'. A native runtime answers from its own switch and skin. A
-  /// dashboard runtime asks the hook the integration puts on every Home
-  /// Assistant page, which answers only where it is installed. No answer,
-  /// while the page is mid-load or showing something else, says nothing on
-  /// its own, so an install that received a wake word config this session
-  /// or heard the hook within the last week still reads 'integration'.
   /// Companion screens: whether this kiosk is one, whether it is paired
   /// and roughly how many sessions it showed, or how many companion
   /// screens this kiosk has. Never the names or addresses of the kiosks.
-  Map<String, Object?> _companion(bool native) {
+  Map<String, Object?> _companion() {
     final s = _settings;
-    if (!native || !s.get(defs.voiceEnabled)) return const {};
+    if (!s.get(defs.voiceEnabled)) return const {};
     if (s.companionScreen) {
       return {
         'companion_screen': true,
@@ -1220,46 +1195,17 @@ class AnalyticsManager extends Manager {
     return {'companion_screen': false, 'companion_screens': screens};
   }
 
-  Future<({String state, String skin})> _voiceSatellite({
-    required bool configPushed,
-  }) async {
+  ({String state, String skin}) _voiceSatellite() {
     final s = _settings;
-    if (s.get(defs.voiceRuntime) == 'native') {
-      return s.get(defs.voiceEnabled)
-          // A plugin's skin counts as 'plugin', without its id.
-          ? (
-              state: 'native',
-              skin: defs.isPluginVoiceSkin(s.get(defs.voiceSkin))
-                  ? 'plugin'
-                  : s.get(defs.voiceSkin),
-            )
-          : (state: 'off', skin: '');
-    }
-    Map? page;
-    try {
-      final r = await commands.execute('vsEngineState', const {});
-      if (r.ok && r.data is Map) page = r.data as Map;
-    } catch (_) {}
-    var skin = '';
-    final stamp = '${_now().toUtc().millisecondsSinceEpoch}';
-    if (page != null) {
-      final config = page['config'];
-      if (config is Map) skin = '${config['skin'] ?? ''}';
-      await s.setInternal(_vsSeenKey, stamp);
-      return (state: 'integration', skin: skin);
-    }
-    if (configPushed) {
-      await s.setInternal(_vsSeenKey, stamp);
-      return (state: 'integration', skin: skin);
-    }
-    final seen = int.tryParse(s.internal(_vsSeenKey));
-    if (seen != null) {
-      final at = DateTime.fromMillisecondsSinceEpoch(seen, isUtc: true);
-      if (_now().toUtc().difference(at) <= vsMemory) {
-        return (state: 'integration', skin: skin);
-      }
-    }
-    return (state: 'off', skin: skin);
+    return s.get(defs.voiceEnabled)
+        // A plugin's skin counts as 'plugin', without its id.
+        ? (
+            state: 'native',
+            skin: defs.isPluginVoiceSkin(s.get(defs.voiceSkin))
+                ? 'plugin'
+                : s.get(defs.voiceSkin),
+          )
+        : (state: 'off', skin: '');
   }
 
   /// Native dashboard use counted since the last snapshot: dashboards

@@ -527,9 +527,7 @@ class ScreensaverManager extends Manager with WidgetsBindingObserver {
   /// over the dashboard, which pauses on its own.
   static const _cheapUnderDock = {null, 'black', 'clock', 'dashboard', 'dim'};
 
-  bool get _nativeVoice =>
-      _settings.get(defs.voiceRuntime) == 'native' &&
-      _settings.get(defs.voiceEnabled);
+  bool get _nativeVoice => _settings.get(defs.voiceEnabled);
   double? _savedBrightness;
 
   /// Whether a notification is on screen. A dimmed screensaver lifts back

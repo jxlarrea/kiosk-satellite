@@ -16,7 +16,7 @@ translated = {k: 'TEST ' + v for k, v in english.items()}
 if os.environ.get('KS_TEST_SPANISH'):
     translated = {k: v for p in (APP.parents[1] / 'kiosk-satellite-localization/translations/es').glob('*.arb') for k, v in json.loads(p.read_text()).items() if not k.startswith('@')}
 ids = json.loads((APP / 'l10n/overview_text.json').read_text())
-settings = [dict(key=k, value=v) for k, v in {'ui.language': 'es', 'browser.ws_filter': True, 'wake_word.enabled': True, 'esphome.entities': True, 'btproxy.enabled': True, 'camera.enabled': True, 'screen.set_brightness_on_launch': True, 'voice.runtime': 'native', 'voice.enabled': True, 'esphome.enabled': True}.items()]
+settings = [dict(key=k, value=v) for k, v in {'ui.language': 'es', 'browser.ws_filter': True, 'wake_word.enabled': True, 'esphome.entities': True, 'btproxy.enabled': True, 'camera.enabled': True, 'screen.set_brightness_on_launch': True, 'voice.enabled': True, 'esphome.enabled': True}.items()]
 commands = []
 status = {
     'haStatus': dict(configured=True, connected=True),

@@ -13,14 +13,13 @@ void main() {
   late ScreensaverManager saver;
   late List<double> levels;
 
-  Future<void> build({required String runtime, String mode = 'clock'}) async {
+  Future<void> build({bool enabled = true, String mode = 'clock'}) async {
     SharedPreferences.setMockInitialValues({
       'ks.screensaver.enabled': true,
       'ks.screensaver.mode': mode,
       'ks.screensaver.brightness_enabled': true,
       'ks.screensaver.brightness_level': 0.1,
-      'ks.voice.runtime': runtime,
-      'ks.voice.enabled': true,
+      'ks.voice.enabled': enabled,
     });
     bus = EventBus();
     final log = Logger();
@@ -83,7 +82,7 @@ void main() {
   }
 
   test('a native turn draws over the screensaver at full brightness', () async {
-    await build(runtime: 'native');
+    await build();
     await nativeTurn(true);
     // Still up, paused, and lit to where it was before it dimmed.
     expect(saver.isActive, isTrue);
@@ -102,13 +101,13 @@ void main() {
     }
 
     test('a clock keeps ticking', () async {
-      await build(runtime: 'native');
+      await build();
       await docked(pauses: true);
       expect(saver.renderPaused.value, isFalse);
     });
 
     test('Weather Mood holds its frame until a touch wakes it', () async {
-      await build(runtime: 'native', mode: 'weather_mood');
+      await build(mode: 'weather_mood');
       expect(saver.activeView.value, 'weather_mood');
       await docked(pauses: true);
       expect(saver.renderPaused.value, isTrue);
@@ -117,8 +116,8 @@ void main() {
     });
   });
 
-  test('the integration in the dashboard still dismisses it', () async {
-    await build(runtime: 'dashboard');
+  test('a page interaction with Voice Satellite off still dismisses it', () async {
+    await build(enabled: false);
     bus.publish(const WakeWordDetected(model: 'ok_nabu', phrase: 'Okay Nabu'));
     bus.publish(const VoiceInteractionChanged(active: true, reason: 'voice'));
     await pumpEventQueue();
@@ -126,7 +125,7 @@ void main() {
   });
 
   test('an enrollment dismisses the screensaver and its dimmed brightness', () async {
-    await build(runtime: 'native');
+    await build();
     bus.publish(
       VoiceInteractionChanged(
         active: true,

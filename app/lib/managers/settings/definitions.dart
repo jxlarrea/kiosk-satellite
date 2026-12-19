@@ -8061,24 +8061,6 @@ const wakeWordEnabled = SettingDef<bool>(
   normalizer: alwaysOnSetting,
 );
 
-/// Kiosk Satellite fetches the quantized `int8/` model siblings by default
-/// (~35% faster inference, same manifest and thresholds). This opts back into
-/// the original fp32 files the integration serves, for users who want zero
-/// quantization drift. Native Voice Satellite bundles the int8 build only.
-const wakeWordPreferFp32 = SettingDef<bool>(
-  key: 'wake_word.prefer_fp32',
-  type: SettingType.boolean,
-  defaultValue: false,
-  title: 'Prefer fp32 vsWakeWord models',
-  description:
-      'Uses fp32 models instead of smaller int8 versions. Adds 10-30% '
-      'more CPU usage while listening to avoid about 2% confidence drift.',
-  category: 'Voice Satellite',
-  subpage: 'Wake Word',
-  dependsOn: 'voice.runtime',
-  dependsOnValue: 'dashboard',
-);
-
 const wakeWordBackground = SettingDef<bool>(
   key: 'wake_word.background',
   type: SettingType.boolean,
@@ -8106,23 +8088,6 @@ const wakeWordReturnToBackground = SettingDef<bool>(
   dependsOn: 'wake_word.background',
 );
 
-/// The dashboard runtime's self-heal for a page that never hands the wake
-/// word back. The native runtime ends its own turns, so it has no row.
-const wakeWordResumeTimeoutSeconds = SettingDef<num>(
-  key: 'wake_word.resume_timeout_seconds',
-  type: SettingType.number,
-  defaultValue: 60,
-  title: 'Resume timeout (seconds)',
-  description:
-      'Self-heal: resume listening if the page never calls '
-      'setWakeWordActive(true) after a handoff. Waits while a voice turn is '
-      'still streaming audio, so a long turn is never cut short.',
-  category: 'Voice Satellite',
-  subpage: 'Wake Word',
-  dependsOn: 'voice.runtime',
-  dependsOnValue: 'dashboard',
-);
-
 /// Keeps the last 10 wake word activations with a short clip of each, for
 /// telling a false trigger from a real one and hearing what the microphone
 /// picked up. Audio stays on the device and goes away with the switch.
@@ -8144,31 +8109,12 @@ const wakeWordDiagnostics = SettingDef<bool>(
 // ── Native Voice Satellite ─────────────────────────────────────────────
 //
 // The kiosk as an Assist satellite of its own: its ESPHome device carries
-// the satellite in Home Assistant and the app runs every turn. Kiosks that
-// ran Voice Satellite in the dashboard keep doing so ('dashboard') until
-// they migrate; everyone else is native. The visible rows gate on it, so a
-// dashboard runtime never shows them.
-
-/// Where Voice Satellite runs on this kiosk: 'native' (the app, through its
-/// ESPHome device) or 'dashboard' (the integration's engine in the page).
-/// Hidden: the migration wizard and Run from the dashboard again own it.
-const voiceRuntime = SettingDef<String>(
-  key: 'voice.runtime',
-  type: SettingType.select,
-  defaultValue: 'native',
-  title: 'Voice Satellite runtime',
-  description: 'Where Voice Satellite runs on this kiosk.',
-  category: 'Voice Satellite',
-  options: ['native', 'dashboard'],
-  hidden: true,
-  perDevice: true,
-);
+// the satellite in Home Assistant and the app runs every turn.
 
 /// The native satellite's master switch. On, the kiosk's ESPHome device
 /// becomes an Assist satellite in Home Assistant and the microphone listens
 /// for the wake word; off, neither. Off for a new install: a kiosk that
-/// never wanted voice must not start listening on an update. The migration
-/// turns it on.
+/// never wanted voice must not start listening on an update.
 const voiceEnabled = SettingDef<bool>(
   key: 'voice.enabled',
   type: SettingType.boolean,
@@ -8178,8 +8124,6 @@ const voiceEnabled = SettingDef<bool>(
       'Turns this kiosk into a voice assistant for Home Assistant through '
       'its ESPHome server.',
   category: 'Voice Satellite',
-  dependsOn: 'voice.runtime',
-  dependsOnValue: 'native',
 );
 
 const voiceMute = SettingDef<bool>(
@@ -10709,24 +10653,6 @@ const audioSpeakerDevice = SettingDef<String>(
   perDevice: true,
 );
 
-// Hidden: the pipeline delegation is negotiated transparently, exactly like
-// the wake-word handoff — a Voice Satellite that knows the API uses it, any
-// other keeps the page path, and every failure falls back at runtime. No
-// user decision exists, so no row exists. The setting stays as a remote
-// kill switch (/api/settings) so a field problem can isolate the native
-// path without downgrading the app.
-const vsNativePipeline = SettingDef<bool>(
-  key: 'vs.native_pipeline',
-  type: SettingType.boolean,
-  defaultValue: true,
-  title: 'Native voice pipeline',
-  description:
-      'Voice audio goes straight from the app to Home Assistant, which '
-      'keeps speech recognition steady on slow devices.',
-  category: 'Voice Satellite',
-  hidden: true,
-);
-
 // ── Home Assistant ─────────────────────────────────────────────────────
 
 const haUrl = SettingDef<String>(
@@ -10768,21 +10694,6 @@ const haAutoLogin = SettingDef<bool>(
       'Sign in to the dashboard with the access token above instead of '
       'showing the Home Assistant login page.',
   category: 'Home Assistant',
-);
-
-// Hidden: written by the setup wizard's satellite picker. Seeded into the
-// dashboard page's localStorage (vs-satellite-entity) at document start so
-// Voice Satellite selects its assist_satellite, hydrates its server-side
-// profile and starts without any in-page setup.
-const haSatelliteEntity = SettingDef<String>(
-  key: 'ha.satellite_entity',
-  type: SettingType.string,
-  defaultValue: '',
-  title: 'Voice Satellite entity',
-  description: 'The assist_satellite this kiosk announces itself as.',
-  category: 'Home Assistant',
-  hidden: true,
-  perDevice: true,
 );
 
 // Hidden: the Custom Pages page in both settings surfaces owns this value,
@@ -15536,10 +15447,8 @@ const fleetSyncCategories = <(String, String, String)>[
     'Users & Roles',
     'the default user and allowed users on a kiosk',
   ),
-  // ha.satellite_entity stays per kiosk; its row (Assigned satellite) is
-  // on the Voice Satellite page, so the note goes there.
   ('Home Assistant', 'Home Assistant', ''),
-  ('Voice Satellite', 'Voice Satellite', 'the assigned satellite'),
+  ('Voice Satellite', 'Voice Satellite', ''),
   (
     'Screen & Audio',
     'Screen & Audio',
@@ -18202,13 +18111,9 @@ const List<SettingDef<Object>> allSettings = [
   screensaverScheduleEnabled,
   screensaverSchedule,
   wakeWordEnabled,
-  wakeWordPreferFp32,
   wakeWordBackground,
   wakeWordReturnToBackground,
-  wakeWordResumeTimeoutSeconds,
   wakeWordDiagnostics,
-  vsNativePipeline,
-  voiceRuntime,
   voiceEnabled,
   voiceMute,
   voiceSeamlessWake,
@@ -18357,7 +18262,6 @@ const List<SettingDef<Object>> allSettings = [
   haUrl,
   haToken,
   haAutoLogin,
-  haSatelliteEntity,
   haCustomPages,
   haCustomPagesSocket,
   haKioskMode,

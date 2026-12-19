@@ -168,8 +168,6 @@ class HeadlessSettings {
     // The pills would blank the timer names Home Assistant gets.
     defs.timersDisplay: defs.timersDisplayView,
     defs.intercomTalkMode: 'handsfree',
-    // The dashboard runtime runs inside the WebView.
-    defs.voiceRuntime: 'native',
   };
 
   /// Before any manager reads its settings and any page renders.

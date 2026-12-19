@@ -35,7 +35,6 @@ void main() {
   double? cpuClock = 1785.6;
   var cameraFacings = <String>['front', 'back'];
   var bluetooth = <String, Object?>{};
-  var vsState = <String, Object?>{};
   var ips = <String, Object?>{};
   var deviceIp = '192.168.1.5';
   var dashboardsUnreachable = false;
@@ -64,11 +63,6 @@ void main() {
     dashboardsUnreachable = false;
     catalogChanges = 0;
     cameraFacings = ['front', 'back'];
-    vsState = {
-      'config': {'auto_start': true},
-      'satellite': 'assist_satellite.office_tablet',
-      'engine': {'running': true, 'canStart': true},
-    };
     ips = {
       'ipv4': {
         'wlan0': ['192.168.1.5'],
@@ -218,18 +212,6 @@ void main() {
         handler: (_) async => CommandResult.ok(bluetooth),
       ),
     );
-    commands.register(
-      Command(
-        name: 'vsEngineState',
-        description: 'stub',
-        handler: (_) async {
-          executed.add(('vsEngineState', const {}));
-          return vsState.isEmpty
-              ? const CommandResult.fail('no hook')
-              : CommandResult.ok(vsState);
-        },
-      ),
-    );
     stub('btProxyNearby', {'count': 13});
     stub('esphomeStatus', {
       'connections': ['AA:BB:CC:DD:EE:FF'],
@@ -291,8 +273,6 @@ void main() {
       'installUpdate',
       'checkUpdateNow',
       'takeCameraSnapshot',
-      'vsEngine',
-      'vsSetBrowserSettings',
       'dismissNotification',
     ]) {
       stub(name, null);
@@ -404,13 +384,11 @@ void main() {
   });
 
   group('ESPHome vs_cancel', () {
-    test('is advertised only while Voice Satellite runs natively', () async {
+    test('is advertised only while Voice Satellite is enabled', () async {
       bool advertised() =>
           surface.buildServices().any((s) => s['name'] == 'vs_cancel');
-      await settings.set(defs.voiceRuntime, 'dashboard');
-      await settings.set(defs.voiceEnabled, true);
       expect(advertised(), isFalse);
-      await settings.set(defs.voiceRuntime, 'native');
+      await settings.set(defs.voiceEnabled, true);
       expect(advertised(), isTrue);
       final action = surface.buildServices().singleWhere(
         (service) => service['name'] == 'vs_cancel',
@@ -910,16 +888,12 @@ void main() {
   });
 
   group('the Voice Satellite sensor', () {
-    test('is listed only while Voice Satellite runs natively', () async {
+    test('is listed only while Voice Satellite is enabled', () async {
       Future<List<String>> ids() async => [
         for (final d in await surface.build()) '${d['objectId']}',
       ];
-      await settings.set(defs.haSatelliteEntity, 'assist_satellite.office');
-      await settings.set(defs.voiceRuntime, 'dashboard');
-      await settings.set(defs.voiceEnabled, true);
       expect(await ids(), isNot(contains('voice_satellite_state')));
-      expect(await ids(), contains('voice_satellite'));
-      await settings.set(defs.voiceRuntime, 'native');
+      await settings.set(defs.voiceEnabled, true);
       final catalog = await surface.build();
       final sensor = catalog.singleWhere(
         (d) => d['objectId'] == 'voice_satellite_state',
@@ -933,7 +907,6 @@ void main() {
     });
 
     test('is seeded at attach and follows the turn', () async {
-      await settings.set(defs.voiceRuntime, 'native');
       await settings.set(defs.voiceEnabled, true);
       commands.register(
         Command(
@@ -964,15 +937,13 @@ void main() {
       'finished': finished,
     };
 
-    test('are listed only while Voice Satellite runs natively', () async {
+    test('are listed only while Voice Satellite is enabled', () async {
       Future<List<String>> ids() async => [
         for (final d in await surface.build()) '${d['objectId']}',
       ];
-      await settings.set(defs.voiceRuntime, 'dashboard');
-      await settings.set(defs.voiceEnabled, true);
       expect(await ids(), isNot(contains('vs_timers')));
       expect(await ids(), isNot(contains('vs_next_timer')));
-      await settings.set(defs.voiceRuntime, 'native');
+      await settings.set(defs.voiceEnabled, true);
       final catalog = await surface.build();
       final count = catalog.singleWhere((d) => d['objectId'] == 'vs_timers');
       expect(count['type'], 'sensor');
@@ -989,7 +960,6 @@ void main() {
     test('go with Enable timers, with Mute timers and the actions', () async {
       // Issue #1508: a kiosk that leaves timers to the user's own setup
       // lists none of them.
-      await settings.set(defs.voiceRuntime, 'native');
       await settings.set(defs.voiceEnabled, true);
       const timerEntities = {'vs_timers', 'vs_next_timer', 'vs_mute_timers'};
       const timerActions = {
@@ -1018,7 +988,6 @@ void main() {
     });
 
     test('count pending timers and show the soonest running end', () async {
-      await settings.set(defs.voiceRuntime, 'native');
       await settings.set(defs.voiceEnabled, true);
       commands.register(
         Command(
@@ -1056,7 +1025,6 @@ void main() {
     });
 
     test('vs_list_timers answers with the list', () async {
-      await settings.set(defs.voiceRuntime, 'native');
       await settings.set(defs.voiceEnabled, true);
       final action = surface.buildServices().singleWhere(
         (service) => service['name'] == 'vs_list_timers',
@@ -1078,7 +1046,6 @@ void main() {
     });
 
     test('the timer actions run voiceTimerControl', () async {
-      await settings.set(defs.voiceRuntime, 'native');
       await settings.set(defs.voiceEnabled, true);
       final names = [for (final s in surface.buildServices()) '${s['name']}'];
       expect(
@@ -3326,81 +3293,6 @@ void main() {
     await attach();
     final byId = {for (final (id, value) in pushed) id: value};
     expect(byId['last_interaction'], '2026-08-18T20:00:00.000Z');
-  });
-
-  group('the Voice Satellite switches (issue #288)', () {
-    setUp(() async {
-      // The integration's engine in the dashboard: the kiosk runs no
-      // satellite of its own.
-      await settings.set(defs.voiceRuntime, 'dashboard');
-      await settings.set(
-        defs.haSatelliteEntity,
-        'assist_satellite.office_tablet',
-      );
-    });
-
-    test('exist only while a satellite is bound', () async {
-      var ids = [for (final d in await surface.build()) '${d['objectId']}'];
-      expect(ids, contains('voice_satellite'));
-      expect(ids, contains('voice_satellite_auto_start'));
-
-      // Nothing to start without a binding, so neither switch is published.
-      await settings.set(defs.haSatelliteEntity, '');
-      ids = [for (final d in await surface.build()) '${d['objectId']}'];
-      expect(ids, isNot(contains('voice_satellite')));
-      expect(ids, isNot(contains('voice_satellite_auto_start')));
-    });
-
-    test('report what the page says, not what was asked for', () async {
-      await surface.build();
-      await attach();
-      var byId = {for (final (id, value) in pushed) id: value};
-      expect(byId['voice_satellite'], true);
-      expect(byId['voice_satellite_auto_start'], true);
-
-      // A start the page refuses (no session behind it) must not leave the
-      // switch reading on.
-      vsState = {
-        'config': {'auto_start': false},
-        'engine': {'running': false, 'canStart': false},
-      };
-      pushed.clear();
-      executed.clear();
-      await surface.handleCommand('voice_satellite', true);
-      byId = {for (final (id, value) in pushed) id: value};
-      expect(executed.first.$1, 'vsEngine');
-      expect(executed.first.$2['action'], 'start');
-      expect(byId['voice_satellite'], false);
-    });
-
-    test(
-      'stop rides the same page path, auto start the settings hook',
-      () async {
-        await surface.build();
-        await attach();
-        executed.clear();
-        await surface.handleCommand('voice_satellite', false);
-        expect(executed.first.$1, 'vsEngine');
-        expect(executed.first.$2['action'], 'stop');
-
-        executed.clear();
-        await surface.handleCommand('voice_satellite_auto_start', false);
-        expect(executed.first.$1, 'vsSetBrowserSettings');
-        expect(executed.first.$2['settings'], {'auto_start': false});
-      },
-    );
-
-    test('a page with no Voice Satellite keeps the last known state', () async {
-      await surface.build();
-      await attach();
-      pushed.clear();
-      // Showing a website, or mid-load: the hook cannot answer, and a
-      // guess would be worse than the value Home Assistant already has.
-      vsState = {};
-      bus.publish(const WakeWordStateChanged(active: false, listening: false));
-      await Future<void>.delayed(const Duration(milliseconds: 900));
-      expect(pushed.any((p) => p.$1 == 'voice_satellite'), isFalse);
-    });
   });
 
   group('the Ambient light limiter (issue #521)', () {

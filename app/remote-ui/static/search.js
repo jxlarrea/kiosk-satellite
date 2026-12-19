@@ -30,13 +30,10 @@ export const SEARCH_CATEGORY_TABS = {
   'Device': 'device', 'Cameras': 'cameras', 'Gestures': 'gestures',
   'Fleet': 'fleet', 'Plugins': 'plugins', 'LED Control': 'leds',
 };
-// Second-level pages no setting declares: their rows come from the Voice
-// Satellite integration, not from the definitions, so the page that draws
-// them names them. Mirrors the two pages VsControlsSection places on the
-// device.
+// Second-level pages no setting declares: their rows are hand-built, not
+// from the definitions, so the page that draws them names them.
 export const DEFLESS_SUBPAGES = [['homeassistant', 'Custom Pages'],
   ['browser', 'URL Filter'],
-  ['voicesatellite', 'Appearance'],
   ['device', 'Hardware'], ['device', 'Home Assistant'], ['device', 'WebView']];
 export const SEARCH_EXTRAS = [
   { tab: 'homeassistant', title: 'Share Home Assistant connection', sub: 'Custom Pages',
@@ -145,67 +142,21 @@ export const SEARCH_EXTRAS = [
   // that the dashboard picker uses.
   { tab: 'navigation', textTab: 'homeassistant', title: 'Default dashboard',
     desc: 'The view the kiosk shows when it starts.', anchor: 'x:dashboard_picker' },
-  { tab: 'voicesatellite', title: 'Assigned satellite', runtime: 'dashboard',
-    desc: 'The assist_satellite entity this kiosk identifies as in Home Assistant.' },
-  { tab: 'voicesatellite', title: 'Auto start', runtime: 'dashboard',
-    desc: 'Auto start Voice Satellite on dashboard load.' },
-  { tab: 'voicesatellite', title: 'Assist pipeline 1', runtime: 'dashboard',
-    desc: 'The Assist pipeline voice commands run through.' },
-  { tab: 'voicesatellite', title: 'Assist pipeline 2', runtime: 'dashboard',
-    desc: 'The pipeline used when the second wake word triggers.' },
-  { tab: 'voicesatellite', title: 'Engine', runtime: 'dashboard',
-    desc: 'Start or Stop the Voice Satellite engine.' },
-  { tab: 'voicesatellite', title: 'Mute', runtime: 'dashboard',
-    desc: 'Stop listening for wake words.' },
-  { tab: 'voicesatellite', title: 'Finished speaking detection', runtime: 'dashboard',
-    desc: 'How long a pause ends a voice command.' },
-  { tab: 'voicesatellite', title: 'Disable muted microphone warning', runtime: 'dashboard',
-    desc: 'Hide the muted microphone warning at startup and whenever the satellite microphone is muted.' },
-  { tab: 'voicesatellite', title: 'Debug logging', runtime: 'dashboard',
-    desc: 'Show Voice Satellite debug info in the browser console.' },
-  { tab: 'voicesatellite', title: 'Voice Satellite version', runtime: 'dashboard',
-    desc: 'The integration version installed in Home Assistant.' },
-  { tab: 'voicesatellite', title: 'Wake word engine', runtime: 'dashboard', sub: 'Wake Word',
-    desc: 'Where detection runs and which engine listens.' },
-  { tab: 'voicesatellite', title: 'Wake word sensitivity', runtime: 'dashboard', sub: 'Wake Word',
-    desc: 'How easily the wake word triggers.' },
-  { tab: 'voicesatellite', title: 'Wake word noise gate', runtime: 'dashboard', sub: 'Wake Word',
-    desc: 'Skip local wake word inference while the room is quiet, saving CPU.' },
-  { tab: 'voicesatellite', title: 'Stop word interruption', runtime: 'dashboard', sub: 'Wake Word',
-    desc: 'Say the stop word to interrupt responses.' },
-  { tab: 'voicesatellite', title: 'Wake word 1', runtime: 'dashboard', sub: 'Wake Word',
-    desc: 'The word that starts a voice command.' },
-  { tab: 'voicesatellite', title: 'Wake word 2', runtime: 'dashboard', sub: 'Wake Word',
-    desc: 'A second wake word, answered by Assist pipeline 2.' },
-  { tab: 'voicesatellite', title: 'Cached models', runtime: 'dashboard', sub: 'Wake Word',
-    desc: 'Re-download from Home Assistant. Use after re-publishing a model.' },
-  { tab: 'voicesatellite', title: 'Skin', runtime: 'dashboard', sub: 'Appearance',
-    desc: 'The look of the voice assistant overlay.' },
-  { tab: 'voicesatellite', title: 'Theme mode', runtime: 'dashboard', sub: 'Appearance',
-    desc: 'Light or dark rendering of the overlay.' },
-  { tab: 'voicesatellite', title: 'Reactive activity bar', runtime: 'dashboard', sub: 'Appearance',
-    desc: 'The activity bar reacts to audio. NOT RECOMMENDED for low-power devices like the Echo Show.' },
-  { tab: 'voicesatellite', title: 'Reactive bar update rate', runtime: 'dashboard', sub: 'Appearance',
-    desc: 'How often the activity bar redraws. Higher is smoother and uses more CPU.' },
-  { tab: 'voicesatellite', title: 'Text scale', runtime: 'dashboard', sub: 'Appearance',
-    desc: 'The size of the overlay text.' },
-  // Native Voice Satellite's hand-built rows (vs_native.js).
-  { tab: 'voicesatellite', title: 'Custom Models', sub: 'Wake Word', runtime: 'native',
+  // Voice Satellite's hand-built rows (vs_native.js).
+  { tab: 'voicesatellite', title: 'Custom Models', sub: 'Wake Word',
     desc: 'Add your own wake word models for any engine.', anchor: 'x:vs_custom_models' },
-  { tab: 'voicesatellite', title: 'Status', runtime: 'native',
+  { tab: 'voicesatellite', title: 'Status',
     desc: 'Whether Voice Satellite is listening and how Home Assistant knows this kiosk.' },
-  { tab: 'voicesatellite', title: 'Assistant 1', sub: 'Assistant', runtime: 'native',
+  { tab: 'voicesatellite', title: 'Assistant 1', sub: 'Assistant',
     desc: 'Answers wake word 1.' },
-  { tab: 'voicesatellite', title: 'Assistant 2', sub: 'Assistant', runtime: 'native',
+  { tab: 'voicesatellite', title: 'Assistant 2', sub: 'Assistant',
     desc: 'Answers wake word 2.' },
-  { tab: 'voicesatellite', title: 'Finished speaking detection', sub: 'Assistant', runtime: 'native',
+  { tab: 'voicesatellite', title: 'Finished speaking detection', sub: 'Assistant',
     desc: 'How long a pause ends a voice command.' },
-  { tab: 'voicesatellite', title: 'Wake word 1', sub: 'Wake Word', runtime: 'native',
+  { tab: 'voicesatellite', title: 'Wake word 1', sub: 'Wake Word',
     desc: 'The word that starts a voice command.' },
-  { tab: 'voicesatellite', title: 'Wake word 2', sub: 'Wake Word', runtime: 'native',
+  { tab: 'voicesatellite', title: 'Wake word 2', sub: 'Wake Word',
     desc: 'A second wake word, answered by Assistant 2.' },
-  { tab: 'voicesatellite', title: 'Run from the dashboard again', runtime: 'native',
-    desc: 'Go back to the Voice Satellite integration. Nothing set here is lost.' },
   { tab: 'voicesatellite', title: 'Required system permissions',
     desc: 'Microphone and the other grants wake word detection needs.',
     heading: 'Required system permissions' },
@@ -285,8 +236,6 @@ export function searchSettingsIndex(query) {
   DEFLESS_SUBPAGES.forEach(([tab, name]) => addSub(tab, name));
   const hits = [];
   const shown = (key) => (state.settings || []).some((s) => s.key === key && !s.hidden);
-  const runtime = (state.settings || []).find((s) => s.key === 'voice.runtime')?.value === 'native'
-    ? 'native' : 'dashboard';
   [...SEARCH_PAGES.map(page => ({...page, title: navigationText(page.title), desc: navigationText(page.desc), englishAlias: `${page.title} ${page.desc}`})), ...subs, ...defs, ...SEARCH_EXTRAS, ...pluginSearchEntries()].forEach((raw, order) => {
     if (typeof raw.title !== 'string' || !raw.title.trim()) return;
     if (tabHidden(raw.tab)
@@ -299,10 +248,6 @@ export function searchSettingsIndex(query) {
       if (e.tab === 'voicesatellite' && e.heading) e.heading = settingsPageText(e.tab, e.heading);
     }
     if (e.onlyWith && !shown(e.onlyWith)) return;
-    // Voice Satellite draws one of two pages: the integration's live rows
-    // from the dashboard, or the kiosk's own settings when native.
-    if (e.runtime && e.runtime !== runtime) return;
-    if (e.key?.startsWith('voice.') && runtime !== 'native') return;
     const title = e.title.toLowerCase();
     const hay = `${title} ${e.desc.toLowerCase()} ${(e.englishAlias || '').toLowerCase()}`;
     if (!terms.every((t) => hay.includes(t))) return;

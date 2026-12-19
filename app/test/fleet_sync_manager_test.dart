@@ -880,7 +880,6 @@ void main() {
           'btproxy.key',
           'sendspin.client_id',
           'sendspin.player',
-          'ha.satellite_entity',
           'camera.device',
           'motion.camera',
           'audio.mic_device',
@@ -923,7 +922,6 @@ void main() {
         expect(pushed.keys, contains('kiosk.enabled'));
         expect(pushed.keys, contains('ha.url'));
         expect(pushed.keys, isNot(contains('ha.token')));
-        expect(pushed.keys, isNot(contains('ha.satellite_entity')));
         expect(pushed.keys, isNot(contains('browser.start_url')));
         expect(pushed.keys, isNot(contains('screensaver.mode')));
         expect(pushed.keys, isNot(contains('device.name')));

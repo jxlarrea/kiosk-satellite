@@ -11,7 +11,7 @@ import {
   showAdaptiveLight, showAdaptiveVolume, showExternalMotion, showLightLevel,
 } from './notices.js';
 import { applyFullscreenView, applyQuickEvent, applyQuickState, loadScreenshot, quickStateOf } from './panels.js';
-import { loadVsPermissions, renderVsControls } from './vs.js';
+import { loadVsPermissions } from './vs_native.js';
 import { modalShell, paintRange } from './widgets.js';
 
 /* ---- Live state (WebSocket) ---- */
@@ -174,7 +174,7 @@ export function connectWs() {
     // The device's own settings screen updates live off the same event; this
     // panel has to as well, or the two disagree about the same device.
     else if (msg.type === 'wakeword-state') {
-      queueVsControlsRefresh();
+      if (document.querySelector('#tab-voicesatellite.active')) loadVsPermissions();
       document.dispatchEvent(new CustomEvent('ks-wakeword'));
     }
     // The screensaver and the card both dim behind our back.
@@ -202,38 +202,6 @@ export function queueScreenshotRefresh() {
     loadScreenshot();
   }, 1000);
 }
-
-/* Wake-word state pushes arrive at the START and END of every voice turn
-   (detection suspends while the tablet's own speaker answers). Refreshing
-   the Voice Satellite panel per push made this page an accomplice in a
-   per-turn freeze ON THE KIOSK: each refresh runs the vsControls snapshot
-   over there, and an admin tab left open - usually in a background tab -
-   was hammering it exactly while it tried to animate a voice turn. So:
-   never refresh from a hidden tab (catch up on return instead), and
-   coalesce the turn's start/end burst into one refresh after quiet. */
-export let vsRefreshTimer = null;
-export let vsRefreshPending = false;
-export function queueVsControlsRefresh() {
-  if (document.hidden) { vsRefreshPending = true; return; }
-  clearTimeout(vsRefreshTimer);
-  vsRefreshTimer = setTimeout(() => {
-    vsRefreshTimer = null;
-    // A wake state change can move the permissions story (a lost
-    // microphone) and the controlled entities (an engine or wake word
-    // change re-negotiates); follow along.
-    const vsRoot = document.getElementById('tab-voicesatellite');
-    if (vsRoot?.classList.contains('active') && document.getElementById('vsGeneralCard')) {
-      loadVsPermissions();
-      renderVsControls(vsRoot, { auto: true });
-    }
-  }, 2000);
-}
-document.addEventListener('visibilitychange', () => {
-  if (!document.hidden && vsRefreshPending) {
-    vsRefreshPending = false;
-    queueVsControlsRefresh();
-  }
-});
 
 export function setConn(s) { $('#connDot').className = `dot ${s}`; }
 function versionOf(device) {

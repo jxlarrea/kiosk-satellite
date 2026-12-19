@@ -396,13 +396,6 @@ class SettingsManager extends Manager {
             if (!adoptIdentity) {
               await shedImportedIdentity(map);
             }
-            // Same idea for the satellite: the entity selection lives in
-            // the page's localStorage plus this seed setting, and two
-            // devices answering as one assist_satellite displace each
-            // other mid-turn.
-            if (!importLocal) {
-              map.remove(haSatelliteEntity.key);
-            }
             // Backups from builds before the Camera section carry motion
             // detection but no camera master switch; enable the camera for
             // them (carrying the old camera pick along) so motion detection
@@ -551,24 +544,11 @@ class SettingsManager extends Manager {
   /// back to the default — so a rename in place has to be rewritten once,
   /// here, before anything reads it.
   Future<void> _migrate() async {
-    // Native Voice Satellite: a kiosk that already runs Voice Satellite in
-    // the dashboard (a satellite assigned) keeps doing so until its owner
-    // migrates; every other install starts native. Written once, the first
-    // time this version starts, so a later assignment never flips it.
-    if (_prefs.get(_prefix + voiceRuntime.key) == null) {
-      final assigned =
-          (_prefs.get(_prefix + haSatelliteEntity.key) as String? ?? '')
-              .trim()
-              .isNotEmpty;
-      await _prefs.setString(
-        _prefix + voiceRuntime.key,
-        assigned ? 'dashboard' : 'native',
-      );
-      log.info(
-        name,
-        'Voice Satellite runtime set to ${assigned ? 'dashboard' : 'native'}',
-      );
-    }
+    await _prefs.remove('${_prefix}voice.runtime');
+    await _prefs.remove('${_prefix}ha.satellite_entity');
+    await _prefs.remove('${_prefix}wake_word.prefer_fp32');
+    await _prefs.remove('${_prefix}wake_word.resume_timeout_seconds');
+    await _prefs.remove('${_prefix}vs.native_pipeline');
     // The calendar, alarms and the camera stream's time used to follow
     // Android's clock. They keep what they showed and are the user's to
     // change from here on. Written once, so a fresh install starts on the
@@ -974,11 +954,9 @@ class SettingsManager extends Manager {
       !Headless.active && get(voiceEnabled) && get(voiceCompanionMode);
 
   /// Something can start the wake word engine: the native satellite while
-  /// it is on, or the integration's engine on a dashboard runtime. With
-  /// Voice Satellite off or on a companion screen nothing listens.
-  bool get wakeWordInUse =>
-      get(wakeWordEnabled) &&
-      (get(voiceRuntime) == 'dashboard' || voiceSatelliteOn);
+  /// it is on. With Voice Satellite off or on a companion screen nothing
+  /// listens.
+  bool get wakeWordInUse => get(wakeWordEnabled) && voiceSatelliteOn;
 
   T get<T>(SettingDef<T> def) {
     final raw = _prefs.get(_prefix + def.key);

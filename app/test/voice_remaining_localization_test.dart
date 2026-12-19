@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:kiosk_satellite/ui/wake_word_tester.dart';
@@ -18,18 +17,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 class _Spanish extends UiStringsEn {
   @override
-  String get voiceWakeEngine => 'Motor de palabras de activación';
-  @override
-  String get voiceWake1 => 'Palabra de activación 1';
-  @override
-  String get voiceVerySensitive => 'Muy sensible';
-  @override
-  String get voiceSkin => 'Estilo';
-  @override
-  String get voiceTheme => 'Modo del tema';
-  @override
-  String get deviceThemeDark => 'Oscuro';
-  @override
   String get voiceTester => 'Prueba de palabras de activación';
   @override
   String get voiceHits => 'Detecciones';
@@ -44,32 +31,6 @@ class _Spanish extends UiStringsEn {
   @override
   String voiceCacheCleared(String count) =>
       'Se borraron $count archivos. Descargando de nuevo.';
-
-  @override
-  String get voiceAssigned => 'Satélite asignado';
-  @override
-  String get voiceEngine => 'Motor';
-  @override
-  String get voiceStart => 'Iniciar';
-  @override
-  String get deviceRunning => 'En ejecución';
-  @override
-  String get deviceStopped => 'Detenido';
-  @override
-  String get cameraStreamsStop => 'Detener';
-  @override
-  String get voicePipeline1 => 'Canal de Assist 1';
-  @override
-  String get voiceVad => 'Detección del fin del habla';
-  @override
-  String get voiceVadDefault => 'Predeterminado';
-  @override
-  String get voiceVadRelaxed => 'Relajado';
-  @override
-  String get voiceAutoStart => 'Inicio automático';
-  @override
-  String get voiceMicMissing =>
-      'Sin este permiso no se escucha la palabra de activación.';
 }
 
 class _Delegate extends LocalizationsDelegate<UiStrings> {
@@ -89,117 +50,22 @@ void main() {
   late AppContainer c;
   late ValueNotifier<Locale> language;
   late List<(String, Map<String, Object?>)> calls;
-  late Map<String, dynamic> snapshot;
   setUp(() async {
     SharedPreferences.setMockInitialValues({'ks.wake_word.background': true});
     c = AppContainer();
     await c.settings.init();
     language = ValueNotifier(const Locale('es'));
     calls = [];
-    snapshot = {
-      'satellite': 'assist_satellite.original',
-      'satellites': [
-        {'entity_id': 'assist_satellite.original', 'name': 'Disabled'},
-        {
-          'entity_id': 'assist_satellite.other',
-          'name': '<b>Original satellite</b>',
+    c.commands.register(
+      Command(
+        name: 'clearWakeWordModels',
+        description: '',
+        handler: (params) async {
+          calls.add(('clearWakeWordModels', Map.of(params)));
+          return const CommandResult.ok({'removed': 4});
         },
-      ],
-      'version': '9.8.7-raw',
-      'browser': {
-        'engine': {'running': false, 'canStart': true},
-        'config': <String, dynamic>{
-          'auto_start': true,
-          'debug': false,
-          'disable_muted_microphone_warning': false,
-        },
-        'skins': <dynamic>[],
-      },
-      'entities': {
-        'pipeline': {
-          'entity_id': 'select.raw_pipeline',
-          'available': true,
-          'state': 'Default',
-          'options': ['Default', '<b>Original pipeline</b>'],
-        },
-        'vad_sensitivity': {
-          'entity_id': 'select.raw_vad',
-          'available': true,
-          'state': 'default',
-          'options': ['default', 'relaxed', 'aggressive'],
-        },
-      },
-    };
-    snapshot['browser']['config'].addAll({
-      'skin': 'default',
-      'theme_mode': 'auto',
-      'reactive_bar': true,
-      'reactive_bar_update_interval_ms': 33,
-      'text_scale': 100,
-    });
-    snapshot['browser']['skins'] = [
-      {'value': 'default', 'label': 'Default'},
-      {'value': 'raw', 'label': '<b>Original skin</b>'},
-    ];
-    snapshot['entities'].addAll({
-      'wake_word_detection': {
-        'entity_id': 'select.engine',
-        'available': true,
-        'state': 'On Device (vsWakeWord)',
-        'options': ['On Device (vsWakeWord)', 'Home Assistant', 'Disabled'],
-      },
-      'wake_word_model': {
-        'entity_id': 'select.model',
-        'available': true,
-        'state': 'Very sensitive',
-        'options': ['Very sensitive', '<b>Original word</b>'],
-      },
-      'wake_word_sensitivity': {
-        'entity_id': 'select.sensitivity',
-        'available': true,
-        'state': 'Slightly sensitive',
-        'options': ['Slightly sensitive', 'Very sensitive'],
-      },
-    });
-    for (final name in [
-      'vsControls',
-      'clearWakeWordModels',
-      'vsEngine',
-      'haCallService',
-      'vsSetSatellite',
-      'vsSetBrowserSettings',
-    ]) {
-      c.commands.register(
-        Command(
-          name: name,
-          description: '',
-          handler: (params) async {
-            calls.add((name, Map.of(params)));
-            if (name == 'vsEngine') {
-              snapshot['browser']['engine']['running'] =
-                  params['action'] == 'start';
-            }
-            if (name == 'vsSetSatellite') {
-              snapshot['satellite'] = params['entity_id'];
-            }
-            if (name == 'haCallService') {
-              for (final entity in (snapshot['entities'] as Map).values) {
-                if (entity['entity_id'] == params['entity_id']) {
-                  entity['state'] = (params['data'] as Map)['option'];
-                }
-              }
-            }
-            return CommandResult.ok(
-              name == 'vsControls'
-                  ? jsonDecode(jsonEncode(snapshot))
-                  : name == 'clearWakeWordModels'
-                  ? {'removed': 4}
-                  : null,
-            );
-          },
-        ),
-      );
-    }
+      ),
+    );
   });
   tearDown(() async {
     language.dispose();
@@ -217,72 +83,6 @@ void main() {
     ),
   );
 
-  testWidgets(
-    'wake choices translate while model names and wire values stay original',
-    (tester) async {
-      tester.view.physicalSize = const Size(390, 1600);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
-      await tester.pumpWidget(
-        app(VsControlsSection(container: c, subpage: 'Wake Word')),
-      );
-      await tester.pumpAndSettle();
-      expect(find.text('Motor de palabras de activación'), findsOneWidget);
-      expect(find.text('Very sensitive'), findsOneWidget);
-      await tester.tap(find.text('Slightly sensitive'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Muy sensible').last);
-      await tester.pumpAndSettle();
-      await tester.pump(const Duration(seconds: 1));
-      await tester.pumpAndSettle();
-      expect(calls.lastWhere((c) => c.$1 == 'haCallService').$2, {
-        'domain': 'select',
-        'service': 'select_option',
-        'entity_id': 'select.sensitivity',
-        'data': {'option': 'Very sensitive'},
-      });
-      final before = calls.length;
-      language.value = const Locale('en');
-      await tester.pumpAndSettle();
-      language.value = const Locale('es');
-      await tester.pumpAndSettle();
-      expect(calls.length, before);
-      await tester.pump(const Duration(seconds: 10));
-      await tester.pumpAndSettle();
-      expect(find.text('Muy sensible'), findsOneWidget);
-      expect(find.text('Very sensitive'), findsOneWidget);
-      expect(tester.takeException(), isNull);
-      await tester.pumpWidget(const SizedBox.shrink());
-    },
-  );
-  testWidgets('appearance sends original theme and skin values', (
-    tester,
-  ) async {
-    tester.view.physicalSize = const Size(390, 1600);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    await tester.pumpWidget(
-      app(VsControlsSection(container: c, subpage: 'Appearance')),
-    );
-    await tester.pumpAndSettle();
-    expect(find.text('Estilo'), findsOneWidget);
-    await tester.tap(find.text('Auto'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Oscuro').last);
-    await tester.pumpAndSettle();
-    expect(calls.lastWhere((c) => c.$1 == 'vsSetBrowserSettings').$2, {
-      'settings': {'theme_mode': 'dark'},
-    });
-    await tester.tap(find.text('Default'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('<b>Original skin</b>').last);
-    await tester.pumpAndSettle();
-    expect(calls.lastWhere((c) => c.$1 == 'vsSetBrowserSettings').$2, {
-      'settings': {'skin': 'raw'},
-    });
-    expect(tester.takeException(), isNull);
-    await tester.pumpWidget(const SizedBox.shrink());
-  });
   testWidgets('cache result follows language without clearing again', (
     tester,
   ) async {

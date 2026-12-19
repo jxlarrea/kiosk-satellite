@@ -21,7 +21,6 @@ import 'kiosk_screen.dart';
 import 'kit.dart' show LabeledField, NoticeBanner, NoticeKind, SectionHeading;
 import 'theme.dart';
 import 'toast.dart';
-import 'voice_settings.dart' show showVoiceMigrationWizard;
 import 'token_qr_scanner.dart';
 import 'package:kiosk_satellite/core/lifecycle.dart';
 
@@ -187,9 +186,7 @@ class _SetupScreenState extends State<SetupScreen> {
   bool _voiceOn = true;
 
   /// Whether Home Assistant runs the Voice Satellite integration, null
-  /// until checked: with it the step offers the migration.
-  bool? _vsInstalled;
-  bool _migrated = false;
+  bool _voiceLoaded = false;
 
   /// The basics of a new satellite, set once Home Assistant adds the kiosk
   /// ('preferred' is Home Assistant's own preferred pipeline).
@@ -201,15 +198,11 @@ class _SetupScreenState extends State<SetupScreen> {
   String _wakeWord = 'ok_nabu';
 
   Future<void> _loadVoiceStep() async {
-    final detected = await c.commands.execute(
-      'haDetectVoiceSatellite',
-      const {},
-    );
     final pipelines = await c.commands.execute('voicePipelines', const {});
     if (!mounted) return;
     final data = pipelines.data;
     setState(() {
-      _vsInstalled = detected.ok && detected.data == true;
+      _voiceLoaded = true;
       if (pipelines.ok && data is Map) {
         _pipelines = [for (final p in (data['pipelines'] as List)) '$p'];
         _preferredPipeline = data['preferred'] as String?;
@@ -233,15 +226,6 @@ class _SetupScreenState extends State<SetupScreen> {
         _wakeWord = words.first.$1;
       }
     });
-  }
-
-  Future<void> _migrate() async {
-    final migrated = await showVoiceMigrationWizard(
-      context,
-      c,
-      onboarding: true,
-    );
-    if (mounted && migrated) setState(() => _migrated = true);
   }
 
   static const _optionalRecommended = <(String, String)>[
@@ -486,31 +470,26 @@ class _SetupScreenState extends State<SetupScreen> {
           return;
         }
         setState(() => _step = 3);
-        if (_vsInstalled == null) unawaited(_loadVoiceStep());
+        if (!_voiceLoaded) unawaited(_loadVoiceStep());
       case 3:
         setState(() => _step = 4);
       case 4:
         setState(() => _busy = true);
         if (_voiceOn) {
           await c.settings.set(defs.esphomeEnabled, true);
-          if (!_migrated) {
-            // The wake word goes to Home Assistant with the kiosk's first
-            // configuration, the Assistant once its selects are there.
-            await c.settings.set(defs.voiceWakeWordEngine, _engine);
-            await c.settings.set(defs.voiceWakeWords, jsonEncode([_wakeWord]));
-            final phrase = [
-              for (final (id, phrase) in _wakeWords)
-                if (id == _wakeWord) phrase,
-            ].firstOrNull;
-            await c.settings.set(
-              defs.voicePendingSelects,
-              jsonEncode({'pipeline': _pipeline, 'wake_word': ?phrase}),
-            );
-          }
+          // The wake word goes to Home Assistant with the kiosk's first
+          // configuration, the Assistant once its selects are there.
+          await c.settings.set(defs.voiceWakeWordEngine, _engine);
+          await c.settings.set(defs.voiceWakeWords, jsonEncode([_wakeWord]));
+          final phrase = [
+            for (final (id, phrase) in _wakeWords)
+              if (id == _wakeWord) phrase,
+          ].firstOrNull;
+          await c.settings.set(
+            defs.voicePendingSelects,
+            jsonEncode({'pipeline': _pipeline, 'wake_word': ?phrase}),
+          );
           await c.settings.set(defs.voiceEnabled, true);
-        } else if (_migrated) {
-          // Migrated, then switched off again: the migration turned it on.
-          await c.settings.set(defs.voiceEnabled, false);
         }
         for (final entry in _recommended.entries) {
           // Background listening means nothing without the voice satellite.
@@ -1005,39 +984,9 @@ class _SetupScreenState extends State<SetupScreen> {
               onChanged: (v) => setState(() => _voiceOn = v),
             ),
           ]),
-          if (_voiceOn && _vsInstalled == true)
+          if (_voiceOn)
             _Card([
-              ListTile(
-                title: Text(
-                  setupText(
-                    context,
-                    _migrated
-                        ? 'Migrated from the Voice Satellite integration'
-                        : 'Voice Satellite integration found',
-                  ),
-                ),
-                subtitle: Text(
-                  setupText(
-                    context,
-                    _migrated
-                        ? 'This kiosk takes over its satellite\'s settings.'
-                        : 'Voice Satellite now runs inside Kiosk Satellite. '
-                              'Migrate to keep the wake words, assistant and '
-                              'look of one of the integration\'s satellites '
-                              'instead of starting fresh.',
-                  ),
-                ),
-                trailing: _migrated
-                    ? null
-                    : FilledButton.tonal(
-                        onPressed: _busy ? null : _migrate,
-                        child: Text(setupText(context, 'Migrate')),
-                      ),
-              ),
-            ]),
-          if (_voiceOn && !_migrated)
-            _Card([
-              if (_vsInstalled == null)
+              if (!_voiceLoaded)
                 const Padding(
                   padding: EdgeInsets.all(24),
                   child: Center(child: CircularProgressIndicator()),

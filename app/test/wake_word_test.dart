@@ -262,13 +262,11 @@ void main() {
   });
 
   test('needs the microphone only while something can listen', () async {
-    // A new install: native runtime with Voice Satellite off.
     expect(wakeWord.inUse, isFalse);
     await settings.set(defs.voiceEnabled, true);
     expect(wakeWord.inUse, isTrue);
     await settings.set(defs.voiceEnabled, false);
-    await settings.set(defs.voiceRuntime, 'dashboard');
-    expect(wakeWord.inUse, isTrue, reason: 'the page starts the engine');
+    expect(wakeWord.inUse, isFalse);
   });
 
   test('rejects malformed configs', () async {
@@ -700,9 +698,6 @@ void main() {
         engines: {WakeWordEngineType.microWakeWord: engine},
       );
       await wakeWord.init();
-      // The page's handoff: the dashboard runtime.
-      await settings.set(defs.voiceRuntime, 'dashboard');
-      await settings.set(defs.wakeWordResumeTimeoutSeconds, 1);
       await commands.execute('setWakeWordConfig', vsConfig);
       expect(wakeWord.listening, isTrue);
       // A detection asks the platform to bring the app forward. Answered
@@ -899,30 +894,12 @@ void main() {
       });
     });
 
-    test('a page that never answers the handoff is healed', () {
+    test('the satellite keeps the ten minute backstop', () {
       fakeAsync((async) {
         commands.execute('simulateWakeWord', const {});
         async.flushMicrotasks();
-        var isActive = true;
-        active().then((v) => isActive = v);
-        async.flushMicrotasks();
-        expect(isActive, isFalse);
-
-        async.elapse(const Duration(seconds: 1));
-        active().then((v) => isActive = v);
-        async.flushMicrotasks();
-        expect(isActive, isTrue, reason: 'nothing was streaming: heal');
-      });
-    });
-
-    test('the native satellite keeps only the ten minute backstop', () {
-      fakeAsync((async) {
-        settings.set(defs.voiceRuntime, 'native');
-        async.flushMicrotasks();
-        commands.execute('simulateWakeWord', const {});
-        async.flushMicrotasks();
-        // A long spoken answer, far past the page's timeout: the satellite
-        // hands the wake word back itself when it goes idle.
+        // A long spoken answer: the satellite hands the wake word back
+        // itself when it goes idle, with a ten minute backstop if it stalls.
         async.elapse(const Duration(seconds: 120));
         var isActive = true;
         active().then((v) => isActive = v);
@@ -935,7 +912,7 @@ void main() {
       });
     });
 
-    test('a turn streaming to the page is left alone until it ends', () {
+    test('a turn streaming is left alone until it ends', () {
       fakeAsync((async) {
         commands.execute('simulateWakeWord', const {});
         async.flushMicrotasks();
@@ -943,7 +920,7 @@ void main() {
         async.flushMicrotasks();
         expect(engine.streamOpen, isTrue);
 
-        // Far past the timeout: the page is alive and mid-turn.
+        // Mid-turn: the stream is open and STT is still fed.
         async.elapse(const Duration(seconds: 30));
         var isActive = true;
         active().then((v) => isActive = v);
@@ -951,10 +928,10 @@ void main() {
         expect(isActive, isFalse, reason: 'the turn is still running');
         expect(engine.streamOpen, isTrue, reason: 'STT still fed');
 
-        // The turn ends and the page dies before resuming us.
+        // The turn ends without resuming us: the backstop heals it.
         commands.execute('stopAudioStream', const {});
         async.flushMicrotasks();
-        async.elapse(const Duration(seconds: 1));
+        async.elapse(const Duration(seconds: 600));
         active().then((v) => isActive = v);
         async.flushMicrotasks();
         expect(isActive, isTrue, reason: 'healed within one period');
@@ -1288,7 +1265,6 @@ void main() {
       commands = CommandRegistry(log);
       settings = SettingsManager(bus, commands, log);
       await settings.init();
-      await settings.set(defs.voiceRuntime, 'dashboard');
       engine = _MicLostEngine();
     });
 
@@ -1542,10 +1518,6 @@ void main() {
         (p) => p.contains('/int8/ok_test.onnx'),
       );
       expect(onnxReq, '/m/int8/ok_test.onnx');
-    });
-
-    test('the toggle default fetches int8', () {
-      expect(settings.get(defs.wakeWordPreferFp32), isFalse);
     });
   });
 }

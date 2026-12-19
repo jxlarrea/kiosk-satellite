@@ -50,7 +50,6 @@ const fleetTextMessageIds = <String, String>{
   "Add a setting": "fleetAddASetting",
   "Exclude a setting": "fleetExcludeASetting",
   "Search settings": "fleetSearchSettings",
-  "the assigned satellite": "fleetTheAssignedSatellite",
   "microphone and speaker devices, mic gain": "fleetMicrophoneAndSpeakerDevicesMicGain",
   "the device camera": "fleetTheDeviceCamera",
   "the followed player, the Sendspin player id": "fleetTheFollowedPlayerTheSendspinPlayerId",

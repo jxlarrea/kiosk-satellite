@@ -12,7 +12,10 @@ english = json.loads((APP / 'l10n/effective/ui_en.arb').read_text())
 spanish = json.loads((APP / 'l10n/effective/ui_es.arb').read_text())
 mapping = json.loads((APP / 'l10n/settings.json').read_text())
 settings = [dict(key='ui.language', value='es', type='string', category='Device', hidden=True),
-            dict(key='ha.url', value='http://ha.test', type='string', category='Home Assistant', title='Home Assistant URL', description='')]
+            dict(key='ha.url', value='http://ha.test', type='string', category='Home Assistant', title='Home Assistant URL', description=''),
+            dict(key='voice.enabled', value=True, type='boolean', category='Voice Satellite', title='Enable Voice Satellite', description=''),
+            dict(key='voice.skin', value='kiosk-satellite', type='select', category='Voice Satellite', subpage='Appearance',
+                 options=['kiosk-satellite'], title='Skin', description='')]
 for kind in ['wake', 'done', 'error', 'alert', 'announce']:
     key = 'voice_chimes.' + kind
     ids = mapping[key]
@@ -46,8 +49,8 @@ def api(route):
     params = route.request.post_data_json or {}
     commands.append((name, params))
     data = {
-        'haStatus': dict(connected=True), 'haDetectVoiceSatellite': True,
-        'vsControls': dict(satellite='', satellites=[], entities={}, browser=None),
+        'haStatus': dict(connected=True),
+        'voiceStatus': dict(subscribed=True, busy=False, listening=True, satelliteEntity='assist_satellite.kiosk'),
         'getSystemPermissions': {}, 'getAudioDevices': dict(inputs=[], outputs=[]),
         'listNotificationSounds': dict(sounds=sounds), 'hasDeviceCamera': False,
     }.get(name, {})
@@ -112,9 +115,8 @@ try:
             page.wait_for_timeout(50)
             page.evaluate("document.dispatchEvent(new CustomEvent('ks-event', {detail: {event: 'sound-ended', data: {id: 'voice-preview'}}}))")
             expect(panel.get_by_role('button', name=catalog['voiceChimesPreview'], exact=True)).to_have_count(5)
-            page.screenshot(path=f'/tmp/chimes-remote-{language}-phone.png', full_page=True)
             page.set_viewport_size(dict(width=1440, height=1000))
-            page.screenshot(path=f'/tmp/chimes-remote-{language}-desktop.png', full_page=True)
+            assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
             page.set_viewport_size(dict(width=390, height=1000))
             assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
         row = panel.locator('[data-key="voice_chimes.alert"]')

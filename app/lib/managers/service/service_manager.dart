@@ -81,7 +81,6 @@ class ServiceManager extends Manager {
     'screensaver.dismiss_on_person',
     'wake_word.enabled',
     'wake_word.background',
-    'voice.runtime',
     'voice.enabled',
     'voice.companion_mode',
     'camera.enabled',

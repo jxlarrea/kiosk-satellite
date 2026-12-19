@@ -6,8 +6,6 @@ import 'assist_view.dart';
 /// overlay it streams and the session a companion screen acts on, on the
 /// companion screen the overlay it feeds. [VoiceManager] is the one.
 abstract interface class CompanionVoice {
-  bool get nativeRuntime;
-
   /// Voice Satellite on as a companion screen.
   bool get companionScreen;
 

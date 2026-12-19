@@ -30,13 +30,13 @@ Ask for a timer the way you would on any Assist satellite:
 
 Home Assistant has timers built in, so this works with the default **Home Assistant** conversation agent. No blueprint or LLM conversation agent is needed.
 
-The kiosk needs [Voice Satellite](voice-satellite.md) enabled. With the Voice Satellite integration running in the dashboard instead, its timers show in the same view. They can then be set by voice only.
+The kiosk needs [Voice Satellite](voice-satellite.md) enabled.
 
 A named timer is easier to manage by voice. Home Assistant finds the timer you ask about by its name. A timer without a name is found by the length it was started with. Two timers on one kiosk with the same name cannot be told apart by voice.
 
 ## Setting and changing timers by hand
 
-Timers can also be set from the Timers view and from the remote admin, with native Voice Satellite enabled on the kiosk. Home Assistant holds them like the ones set by voice.
+Timers can also be set from the Timers view and from the remote admin, with Voice Satellite enabled on the kiosk. Home Assistant holds them like the ones set by voice.
 
 - **Set a timer:** tap **Set a timer** in the Timers view, beside the view's name while a timer runs. Pick hours, minutes and seconds on the wheels, give it a name if you want one and tap **Start**.
 - **Change the time left:** tap a timer's time, move the wheels and tap **Set**. Home Assistant has no way to rename a timer, so the name stays.

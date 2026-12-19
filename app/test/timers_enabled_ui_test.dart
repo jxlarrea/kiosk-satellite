@@ -16,7 +16,6 @@ void main() {
     SharedPreferences.setMockInitialValues({
       'ks.ha.url': 'http://ha.local:8123',
       'ks.ha.token': 'token',
-      'ks.voice.runtime': 'native',
       'ks.voice.enabled': true,
     });
     final container = AppContainer();

@@ -236,10 +236,6 @@ void main() {
       FilePicker.platform = picker;
       await show(tester);
       await container.settings.set(defs.deviceName, 'Local kiosk');
-      await container.settings.set(
-        defs.haSatelliteEntity,
-        'assist_satellite.local',
-      );
       Future<void> upload(String? content) async {
         picker.content = content;
         await tester.tap(find.text('Import'));
@@ -262,7 +258,6 @@ void main() {
         'settings': {
           'device.name': 'Original kiosk',
           'remote.password': 'fixture-backup-password',
-          'ha.satellite_entity': 'assist_satellite.original',
         },
       };
       await upload(jsonEncode(config));
@@ -279,10 +274,6 @@ void main() {
       );
       await settle(tester);
       expect(container.settings.get(defs.deviceName), 'Local kiosk');
-      expect(
-        container.settings.get(defs.haSatelliteEntity),
-        'assist_satellite.local',
-      );
       expect(
         container.settings.get(defs.remotePassword),
         'fixture-backup-password',
@@ -311,10 +302,6 @@ void main() {
       );
       await settle(tester);
       expect(container.settings.get(defs.deviceName), 'Original kiosk');
-      expect(
-        container.settings.get(defs.haSatelliteEntity),
-        'assist_satellite.local',
-      );
       await upload(jsonEncode({'kind': 'kiosk-satellite-config'}));
       await tester.tap(
         find.descendant(of: dialog, matching: find.text('Import')),

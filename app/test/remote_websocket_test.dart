@@ -212,7 +212,7 @@ void main() {
       client.messages,
       (m) => m['type'] == 'update' && m['topic'] == 'voice',
     );
-    await settings.set(defs.haSatelliteEntity, 'assist_satellite.kiosk');
+    await settings.set(defs.haUrl, 'http://ha.local:8123');
     await voice;
   });
 
