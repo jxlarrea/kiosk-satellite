@@ -94,6 +94,7 @@ void main() {
     // Once the alarm lets go, music that plays on shows again.
     await commands.execute('alarmTakeover', {'phase': null});
     await pumpEventQueue();
+    expect(saver.nowPlayingShown, isTrue);
     expect(saver.nowPlayingShowing, isTrue);
   });
 }

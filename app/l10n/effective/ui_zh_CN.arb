@@ -1095,6 +1095,29 @@
       ]
     }
   },
+  "alarmsKeepMusic": "停止后继续播放",
+  "@alarmsKeepMusic": {
+    "context": "Alarm details",
+    "description": "Switch that leaves the alarm's music playing on its speaker when you stop the alarm.",
+    "x-locations": {
+      "device": [
+        "Kiosk menu > Alarms > an alarm"
+      ],
+      "remoteAdmin": [
+        "Alarms > Set an alarm"
+      ]
+    }
+  },
+  "alarmsKeepMusicHint": "停止闹钟后让音乐继续播放。稍后提醒和自动静音时间仍会停止音乐。",
+  "@alarmsKeepMusicHint": {
+    "context": "Remote admin alarms",
+    "description": "Description of the Keep playing after Stop switch.",
+    "x-locations": {
+      "remoteAdmin": [
+        "Alarms > Set an alarm"
+      ]
+    }
+  },
   "androidAccessibilityHelp": "Kiosk 模式或锁定模式保护屏幕期间，打开的通知栏和最近任务界面会自动关闭。Kiosk Satellite 不会读取任何屏幕内容。",
   "@androidAccessibilityHelp": {
     "context": "Android Settings > Accessibility > Kiosk Satellite",
@@ -20124,6 +20147,32 @@
       ],
       "remoteAdmin": [
         "Alarms > Alarm music"
+      ]
+    }
+  },
+  "settingAlarmsKeepMusicTitle": "停止闹钟后继续播放音乐",
+  "@settingAlarmsKeepMusicTitle": {
+    "context": "Settings > Alarms",
+    "description": "Setting label: default switch that leaves an alarm's music playing on its speaker when you stop it.",
+    "x-locations": {
+      "device": [
+        "Settings > Alarms > Keep music playing after Stop"
+      ],
+      "remoteAdmin": [
+        "Alarms > Keep music playing after Stop"
+      ]
+    }
+  },
+  "settingAlarmsKeepMusicDescription": "停止闹钟后让闹钟音乐继续播放。稍后提醒和自动静音时间仍会停止音乐。",
+  "@settingAlarmsKeepMusicDescription": {
+    "context": "Settings > Alarms",
+    "description": "Description of the Keep music playing after Stop setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Alarms > Keep music playing after Stop"
+      ],
+      "remoteAdmin": [
+        "Alarms > Keep music playing after Stop"
       ]
     }
   },

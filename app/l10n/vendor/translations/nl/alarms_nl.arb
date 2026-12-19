@@ -55,5 +55,7 @@
   "alarmsMusic": "Muziek",
   "alarmsMusicNone": "Geen",
   "alarmsMusicRemove": "Muziek verwijderen",
-  "alarmsMusicHint": "Speelt in plaats van de toon. Als de muziek niet kan spelen, klinkt de toon."
+  "alarmsMusicHint": "Speelt in plaats van de toon. Als de muziek niet kan spelen, klinkt de toon.",
+  "alarmsKeepMusic": "Doorspelen na Stoppen",
+  "alarmsKeepMusicHint": "Laat de muziek doorspelen wanneer je de wekker stopt. Sluimeren en Dempen na stoppen de muziek nog steeds."
 }

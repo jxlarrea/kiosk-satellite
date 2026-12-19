@@ -41,5 +41,7 @@
   "settingAlarmsTtsVoiceTitle": "Voix",
   "settingAlarmsTtsVoiceDescription": "La voix qui prononce les alarmes.",
   "settingAlarmsMusicTitle": "Musique d'alarme",
-  "settingAlarmsMusicDescription": "Se joue à la place de la sonnerie. Si la musique ne peut pas être lue, la sonnerie retentit."
+  "settingAlarmsMusicDescription": "Se joue à la place de la sonnerie. Si la musique ne peut pas être lue, la sonnerie retentit.",
+  "settingAlarmsKeepMusicTitle": "Laisser la musique jouer après Arrêter",
+  "settingAlarmsKeepMusicDescription": "Laisse la musique de l'alarme jouer lorsque vous l'arrêtez. Reporter et Silence après l'arrêtent toujours."
 }

@@ -16,6 +16,7 @@ Open the list from **Alarms** in the kiosk menu, from **Manage alarms** under **
 | Label | A name shown in the list and on the ringing screen. |
 | Alarm tone | **Default** follows the Alarm tone setting. **Built-in alarm** is the sound bundled with the app. Any sound in the sounds folder works too. Picking a tone plays it once at the alarm volume. |
 | Music | Music from your library rings instead of the tone. **Default** follows the Alarm music setting, **None** keeps to the tone and **Choose music** picks the alarm's own. See [Waking up to music](#waking-up-to-music). The row shows once Music Assistant, Home Assistant or a Sonos speaker is set up. |
+| Keep playing after Stop | Shows while the alarm rings with music. Leaves the music playing on its speaker when you stop the alarm instead of stopping it. Follows the **Keep music playing after Stop** default switch until you flip its own. |
 | Sunrise | The screen brightens gradually before the alarm rings. See [Sunrise](#sunrise). |
 | Ease in the volume | The tone or the music starts quiet and grows to the alarm volume over the **Ease in over** time. An alarm follows the default switch until you flip its own. |
 | Speak when it rings | Home Assistant speaks a phrase between the rings. See [Spoken phrase](#spoken-phrase). |
@@ -70,6 +71,8 @@ An alarm can ring with music from your library instead of its tone. Set **Alarm 
 
 When the alarm rings, Now Playing switches to the alarm's speaker, so the floating player and the volume keys follow the music. The alarm stays on screen, and Now Playing does not take over while it rings. The speaker plays at the alarm volume, easing in when **Ease in the volume** is on, and repeats until you stop the alarm. The alarm does not duck its own music the way it ducks other music under its tone. A voice turn still does. Stop and Snooze stop the music and take it out of the speaker's queue, so no paused track is left for Now Playing and the floating player. They put the speaker's volume, shuffle and repeat back the way they were and switch Now Playing back to the player it followed before. If you pick another player while the alarm rings, that pick stays.
 
+Turn on **Keep music playing after Stop** under **Settings, Alarms** (or **Keep playing after Stop** on an individual alarm) to leave the music playing when you stop the alarm, like a clock radio. Stop still ends the ringing screen, restores the speaker's volume, shuffle and repeat to what they were before the alarm and lets Now Playing keep following that speaker. Snooze and **Silence after** still stop the music.
+
 The alarm rings its tone instead when the music cannot play: the source or the speaker is out of reach, or the speaker does not start playing within a few seconds. Speak when it rings only works with the tone.
 
 ## Sunrise
@@ -115,6 +118,7 @@ Home Assistant makes the speech with the **Text to speech engine**, **Language**
 | Ease in over | How long the volume takes to grow, 5 to 120 seconds. Shows while Ease in the volume is on and applies to every alarm that eases in. |
 | Alarm tone | The tone an alarm set to Default plays: the built-in alarm or a sound from the sounds folder. **Add a sound** copies a file into the folder, the same way the notification and announcement sounds work. |
 | Alarm music | The music an alarm set to Default rings with instead of the tone, picked in the music picker. None by default. The tone rings when the music cannot play. |
+| Keep music playing after Stop | The default for alarms that ring with music and never chose: leave the music playing on its speaker when you stop the alarm, with the speaker's volume, shuffle and repeat put back and Now Playing still following that speaker. Snooze and **Silence after** still stop the music. Off by default. |
 | Snooze length | How long Snooze holds an alarm off, 1 to 60 minutes. 10 minutes by default. |
 | Silence after | How long an alarm rings when nobody stops it, 5 to 30 minutes. |
 | Sunrise on new alarms | Turns on Sunrise for every new alarm: alarms set on the kiosk, in the remote admin and by voice. Each alarm keeps its own Sunrise switch after that, so turning this off leaves the alarms already set as they are. Off by default. |
@@ -188,7 +192,7 @@ Stopping and snoozing a ringing alarm still works with the stop word, the screen
 
 ## Remote admin
 
-The **Alarms** page lists every alarm with a switch, an edit button and a delete button. **Set an alarm** and the edit button open one dialog with the time, repeat days, label, tone, music, sunrise, ease in, the speak switch and the phrase. The Music field opens the same music picker as the device. The same defaults as the device follow the list, including an **Upload** button for sounds from your computer. While an alarm rings, sits in its sunrise or is snoozed, the Overview shows a banner with Snooze and Stop.
+The **Alarms** page lists every alarm with a switch, an edit button and a delete button. **Set an alarm** and the edit button open one dialog with the time, repeat days, label, tone, music, keep playing after Stop, sunrise, ease in, the speak switch and the phrase. The Music field opens the same music picker as the device. The same defaults as the device follow the list, including an **Upload** button for sounds from your computer. While an alarm rings, sits in its sunrise or is snoozed, the Overview shows a banner with Snooze and Stop.
 
 ## Home Assistant
 

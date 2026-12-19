@@ -41,5 +41,7 @@
   "settingAlarmsTtsVoiceTitle": "Voz",
   "settingAlarmsTtsVoiceDescription": "La voz que lee las alarmas.",
   "settingAlarmsMusicTitle": "Música de alarma",
-  "settingAlarmsMusicDescription": "Suena en lugar del tono. Si la música no puede sonar, suena el tono."
+  "settingAlarmsMusicDescription": "Suena en lugar del tono. Si la música no puede sonar, suena el tono.",
+  "settingAlarmsKeepMusicTitle": "Seguir reproduciendo la música al detener",
+  "settingAlarmsKeepMusicDescription": "Deja la música de la alarma sonando al detenerla. Posponer y Silenciar después de siguen deteniéndola."
 }

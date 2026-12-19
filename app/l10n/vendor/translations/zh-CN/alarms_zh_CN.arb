@@ -55,5 +55,7 @@
   "alarmsMusic": "音乐",
   "alarmsMusicNone": "无",
   "alarmsMusicRemove": "移除音乐",
-  "alarmsMusicHint": "代替铃声播放。音乐无法播放时，会响起铃声。"
+  "alarmsMusicHint": "代替铃声播放。音乐无法播放时，会响起铃声。",
+  "alarmsKeepMusic": "停止后继续播放",
+  "alarmsKeepMusicHint": "停止闹钟后让音乐继续播放。稍后提醒和自动静音时间仍会停止音乐。"
 }

@@ -483,7 +483,7 @@ class AlarmManager extends Manager {
     _handled.remove(id);
     _skipped.remove(id);
     await _write(list);
-    if (_s.ids.contains(id)) await stop(source: 'delete');
+    if (_s.ids.contains(id)) await stop(source: 'delete', keepMusic: false);
     log.info(name, 'deleted $id');
     return true;
   }
@@ -492,7 +492,9 @@ class AlarmManager extends Manager {
     final alarm = alarms.value.where((a) => a.id == id).firstOrNull;
     if (alarm == null) return false;
     await save(alarm.copyWith(on: on), allowDuplicate: true);
-    if (!on && _s.ids.contains(id)) await stop(source: 'turned off');
+    if (!on && _s.ids.contains(id)) {
+      await stop(source: 'turned off', keepMusic: false);
+    }
     return true;
   }
 
@@ -856,9 +858,30 @@ class AlarmManager extends Manager {
   /// Whether the alarm's music plays, or is starting: a quiet stops it.
   bool _music = false;
 
+  /// The alarm whose music is playing now, so Stop can read its Keep
+  /// playing choice.
+  String? _musicAlarmId;
+
+  /// True when the last quiet left the music playing, so a late
+  /// musicPickStart return never stops it afterwards.
+  bool _musicKept = false;
+
   /// The ring whose music started last. A start that finishes after a
   /// newer ring began its own leaves that one alone.
   int _musicGen = -1;
+
+  /// Whether [alarm] leaves its music playing when stopped.
+  bool keepsMusicPlaying(Alarm alarm) =>
+      alarm.keepMusic ?? _settings.get(defs.alarmsKeepMusic);
+
+  bool get _shouldKeepMusic {
+    if (!_music || _s.phase != AlarmPhase.ringing) return false;
+    final id = _musicAlarmId;
+    final alarm = id == null
+        ? null
+        : alarms.value.where((a) => a.id == id).firstOrNull;
+    return alarm != null && keepsMusicPlaying(alarm);
+  }
 
   /// Play the alarm's music on its speaker at the alarm volume, repeating
   /// until stopped. The alarm's tone rings when it cannot play.
@@ -869,6 +892,8 @@ class AlarmManager extends Manager {
     int gen,
   ) async {
     _music = true;
+    _musicAlarmId = alarm.id;
+    _musicKept = false;
     _musicGen = gen;
     final result = await commands.execute('musicPickStart', {
       'pick': music.toJson(),
@@ -880,8 +905,9 @@ class AlarmManager extends Manager {
     });
     if (gen != _ringGen || _s.phase != AlarmPhase.ringing) {
       // Stopped or snoozed while the music started. A newer ring that
-      // started its own music keeps it.
-      if (result.ok && _musicGen == gen) {
+      // started its own music keeps it, and a stop that kept it leaves it
+      // playing.
+      if (result.ok && _musicGen == gen && !_musicKept) {
         await commands.execute('musicPickStop', const {'owner': 'alarm'});
       }
       return;
@@ -894,6 +920,7 @@ class AlarmManager extends Manager {
       return;
     }
     _music = false;
+    _musicAlarmId = null;
     log.warn(
       name,
       'the alarm music did not play (${result.error}), ringing the tone',
@@ -1221,7 +1248,7 @@ class AlarmManager extends Manager {
 
   /// Stop whatever the alarm is doing: a ring, a snooze or a sunrise. A
   /// sunrise stopped ends that alarm for its ring too.
-  Future<bool> stop({String source = 'button'}) async {
+  Future<bool> stop({String source = 'button', bool keepMusic = true}) async {
     final s = _s;
     if (!s.active) return false;
     if (s.phase == AlarmPhase.sunrise && s.at != null) {
@@ -1230,7 +1257,11 @@ class AlarmManager extends Manager {
       }
       await _spend(s.ids);
     }
-    await _finish('stopped ($source)', event: 'stopped');
+    await _finish(
+      'stopped ($source)',
+      event: 'stopped',
+      keepMusic: keepMusic && _shouldKeepMusic,
+    );
     return true;
   }
 
@@ -1373,13 +1404,17 @@ class AlarmManager extends Manager {
     return (ids: _ringingAt(next.at, now), at: next.at);
   }
 
-  Future<void> _finish(String why, {String? event}) async {
+  Future<void> _finish(
+    String why, {
+    String? event,
+    bool keepMusic = false,
+  }) async {
     if (_s.active) {
       _endedAt = _clock();
       log.info(name, '${_describe(_s.ids)}: $why');
       if (event != null) _alarmEvent(event, _s.ids);
     }
-    await _quiet();
+    await _quiet(keepMusic: keepMusic);
     status.value = AlarmStatus(next: _s.next);
     _persist();
     _publish();
@@ -1388,7 +1423,7 @@ class AlarmManager extends Manager {
 
   /// Everything a ring holds, let go: the tone, the stop word, the
   /// brightness, the screen and the screensaver.
-  Future<void> _quiet() async {
+  Future<void> _quiet({bool keepMusic = false}) async {
     _ringGen++;
     _ramp?.cancel();
     _silence?.cancel();
@@ -1400,7 +1435,16 @@ class AlarmManager extends Manager {
     } catch (_) {}
     if (_music) {
       _music = false;
-      await commands.execute('musicPickStop', const {'owner': 'alarm'});
+      _musicAlarmId = null;
+      _musicKept = keepMusic;
+      // Release the alarm hold before ending the player lend when the music
+      // stays playing, so Sendspin never ducks it for the instant between
+      // mediaReturn and _release.
+      if (keepMusic) await _unhold();
+      await commands.execute('musicPickStop', {
+        'owner': 'alarm',
+        if (keepMusic) 'keepPlaying': true,
+      });
     }
     await _armStopWord(false);
     await _brightness(null);
@@ -1809,7 +1853,9 @@ class AlarmManager extends Manager {
                 'sunrise, ease?: true | false (absent follows '
                 'alarms.ease_in), speak, phrase: "" (alarms.phrase) | '
                 'text with {label}, {time} and {day}, on, music?: the '
-                'music picker\'s pick, rung instead of the tone}',
+                'music picker\'s pick, rung instead of the tone, '
+                'keepMusic?: true | false (absent follows '
+                'alarms.keep_music)}',
           },
           handler: (p) async {
             final raw = p['alarm'];

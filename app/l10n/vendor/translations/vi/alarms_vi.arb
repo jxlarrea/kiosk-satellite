@@ -55,5 +55,7 @@
   "alarmsMusic": "Nhạc",
   "alarmsMusicNone": "Không có",
   "alarmsMusicRemove": "Xóa nhạc",
-  "alarmsMusicHint": "Phát thay cho âm báo. Âm báo sẽ reo nếu không thể phát nhạc."
+  "alarmsMusicHint": "Phát thay cho âm báo. Âm báo sẽ reo nếu không thể phát nhạc.",
+  "alarmsKeepMusic": "Tiếp tục phát sau khi Dừng",
+  "alarmsKeepMusicHint": "Giữ nhạc tiếp tục phát khi bạn dừng báo thức. Báo lại và Tắt tiếng sau vẫn dừng nhạc."
 }

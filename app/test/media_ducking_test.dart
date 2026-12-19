@@ -264,6 +264,30 @@ void main() {
     expect(factor(), 1.0);
   });
 
+  test('keeping alarm music playing after Stop never ducks it', () async {
+    await boot('');
+    double factor() =>
+        (native.lastWhere((c) => c.method == 'duck').arguments as Map)['factor']
+            as double;
+    await voice(true, 'alarm');
+    await manager.commands.execute('mediaBorrow', {
+      'owner': 'alarm',
+      'player': '',
+      'name': 'Tablet',
+    });
+    await pumpEventQueue();
+    expect(factor(), 1.0);
+    final beforeCount = native.where((c) => c.method == 'duck').length;
+    await voice(false, 'alarm');
+    await manager.commands.execute('mediaReturn', {
+      'owner': 'alarm',
+      'keep': true,
+    });
+    await pumpEventQueue();
+    expect(native.where((c) => c.method == 'duck').length, beforeCount);
+    expect(factor(), 1.0);
+  });
+
   test(
     'local audio uses native gain and leaves the normal volume unchanged',
     () async {

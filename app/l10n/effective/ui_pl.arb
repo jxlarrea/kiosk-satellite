@@ -1095,6 +1095,29 @@
       ]
     }
   },
+  "alarmsKeepMusic": "Odtwarzaj dalej po zatrzymaniu",
+  "@alarmsKeepMusic": {
+    "context": "Alarm details",
+    "description": "Switch that leaves the alarm's music playing on its speaker when you stop the alarm.",
+    "x-locations": {
+      "device": [
+        "Kiosk menu > Alarms > an alarm"
+      ],
+      "remoteAdmin": [
+        "Alarms > Set an alarm"
+      ]
+    }
+  },
+  "alarmsKeepMusicHint": "Pozostawia odtwarzanie muzyki po zatrzymaniu budzika. Drzemka i Wyciszenie po nadal ją zatrzymują.",
+  "@alarmsKeepMusicHint": {
+    "context": "Remote admin alarms",
+    "description": "Description of the Keep playing after Stop switch.",
+    "x-locations": {
+      "remoteAdmin": [
+        "Alarms > Set an alarm"
+      ]
+    }
+  },
   "androidAccessibilityHelp": "Zamyka obszar powiadomień i ekran ostatnich aplikacji za każdym razem, gdy się otworzą, a tryb kiosku lub tryb blokady chroni ekran. Kiosk Satellite nie odczytuje żadnej zawartości ekranu.",
   "@androidAccessibilityHelp": {
     "context": "Android Settings > Accessibility > Kiosk Satellite",
@@ -20124,6 +20147,32 @@
       ],
       "remoteAdmin": [
         "Alarms > Alarm music"
+      ]
+    }
+  },
+  "settingAlarmsKeepMusicTitle": "Odtwarzaj muzykę dalej po zatrzymaniu",
+  "@settingAlarmsKeepMusicTitle": {
+    "context": "Settings > Alarms",
+    "description": "Setting label: default switch that leaves an alarm's music playing on its speaker when you stop it.",
+    "x-locations": {
+      "device": [
+        "Settings > Alarms > Keep music playing after Stop"
+      ],
+      "remoteAdmin": [
+        "Alarms > Keep music playing after Stop"
+      ]
+    }
+  },
+  "settingAlarmsKeepMusicDescription": "Pozostawia muzykę budzika włączoną po jego zatrzymaniu. Drzemka i Wyciszenie po nadal ją zatrzymują.",
+  "@settingAlarmsKeepMusicDescription": {
+    "context": "Settings > Alarms",
+    "description": "Description of the Keep music playing after Stop setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Alarms > Keep music playing after Stop"
+      ],
+      "remoteAdmin": [
+        "Alarms > Keep music playing after Stop"
       ]
     }
   },

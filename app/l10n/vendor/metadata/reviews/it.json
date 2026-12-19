@@ -36711,5 +36711,29 @@
     "translation": "c7cf2219585fdb3c956fe39ab86826d385ab75033632b55b4ed7c39cae074848",
     "author": "Xavier Larrea",
     "ownerAuthored": true
+  },
+  "alarmsKeepMusic": {
+    "source": "d1b1ba0ae73fc51bef82454452843a0b453450ac748d8fc728ee0bbe5c94db3f",
+    "translation": "eadc9e751a3777d910d306fa21fd314aaff2a1d6610b33fab1b1ceab5ca2c998",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "alarmsKeepMusicHint": {
+    "source": "e1478ed80f27edd0c58455f67e96d11c3f8e1e22ab59965e1555eb3a66be0081",
+    "translation": "dbe1e7ec9022bc4a0169066e4fc120f396bf184ec2da0a5c921018b6ede13893",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "settingAlarmsKeepMusicTitle": {
+    "source": "ad1c7066e12103240fc91df4abd4bc2d532e8c054ffa7d5dfe57900fc8c97f02",
+    "translation": "e864c4d8eeb8e25c18db3b51d60e74ce50e6363d7d571c6f5d36b308c26ca7fb",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "settingAlarmsKeepMusicDescription": {
+    "source": "8a5563d9cdef4ab92c20b9eda928a9c83030c80a2b86a4299a26c1b8d955f73c",
+    "translation": "6710927b01fd8e1299d13612ab833299e82c7ee008617a79de4483be9c165b30",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
   }
 }

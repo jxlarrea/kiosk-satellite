@@ -56,6 +56,12 @@ class _PickPlay {
 
   /// Raises the volume while the pick eases in.
   Timer? ramp;
+
+  /// True once playback was sent to the speaker.
+  bool played = false;
+
+  /// True when an end requested keeping the music playing.
+  bool keep = false;
 }
 
 /// A speaker the library can play on: a row of the Speakers sheet.
@@ -869,7 +875,9 @@ class MusicLibraryManager extends Manager {
     // Not current any more: started over, the newer start owns it, or
     // ended while this one came up, whatever this one did is undone.
     Future<String> gone() async {
-      if (_picks[owner] == null) await _release(owner, play);
+      if (_picks[owner] == null) {
+        await _release(owner, play, stop: !play.keep);
+      }
       return 'replaced';
     }
 
@@ -910,6 +918,7 @@ class MusicLibraryManager extends Manager {
             ),
           );
         }
+        play.played = true;
         try {
           error = await src
               .play(item, PlayMode.replace, pick: pick.speaker)
@@ -950,9 +959,14 @@ class MusicLibraryManager extends Manager {
   }
 
   /// [owner]'s pick is over: stop it, put the speaker's shuffle, repeat
-  /// and volume back and give the followed player back.
+  /// and volume back and give the followed player back. With [stop] false,
+  /// the music keeps playing on its speaker, its shuffle, repeat and
+  /// volume go back and Now Playing stays on that speaker.
   Future<void> endPick(String owner, {bool stop = true}) async {
-    await _release(owner, _picks.remove(owner), stop: stop);
+    final play = _picks.remove(owner);
+    final keep = !stop && (play == null || play.played);
+    if (play != null) play.keep = keep;
+    await _release(owner, play, stop: !keep);
   }
 
   Future<void> _release(
@@ -984,7 +998,10 @@ class MusicLibraryManager extends Manager {
         }
       }
     }
-    await commands.execute('mediaReturn', {'owner': owner});
+    await commands.execute('mediaReturn', {
+      'owner': owner,
+      if (!stop) 'keep': true,
+    });
   }
 
   /// Where an eased in pick starts, out of 100.
@@ -1275,10 +1292,19 @@ class MusicLibraryManager extends Manager {
           name: 'musicPickStop',
           description:
               'Stop what musicPickStart plays for an owner and give the '
-              'followed player back.',
-          params: const {'owner': 'who plays it'},
+              'followed player back. With keepPlaying true, the music stays '
+              'playing on its speaker, its volume and modes go back and Now '
+              'Playing keeps following that speaker.',
+          params: const {
+            'owner': 'who plays it',
+            'keepPlaying':
+                'true to leave the music playing and keep following its speaker',
+          },
           handler: (p) async {
-            await endPick('${p['owner'] ?? 'preview'}');
+            await endPick(
+              '${p['owner'] ?? 'preview'}',
+              stop: p['keepPlaying'] != true,
+            );
             return const CommandResult.ok();
           },
         ),

@@ -219,6 +219,50 @@ void main() {
     expect(handoff.last.$1, 'mediaReturn');
     expect(source.calls, contains('clear ma:kitchen'));
   });
+
+  test('ending with stop false keeps playing and keeps the speaker followed', () async {
+    final error = await lib.startPick(
+      pick,
+      owner: 'alarm',
+      volume: 70,
+      repeat: true,
+      ease: const Duration(seconds: 10),
+    );
+    expect(error, isNull);
+    await lib.endPick('alarm', stop: false);
+    expect(source.calls, isNot(contains('clear ma:kitchen')));
+    expect(source.calls, isNot(contains('stop ma:kitchen')));
+    expect(source.calls.skip(4), [
+      'modes ma:kitchen shuffle false repeat off',
+      'volume ma:kitchen 25',
+    ]);
+    expect(handoff.last.$1, 'mediaReturn');
+    expect(handoff.last.$2, {'owner': 'alarm', 'keep': true});
+    expect(lib.pickPlaying('alarm'), isFalse);
+    // The ease-in ramp stopped with the pick.
+    final after = source.calls.length;
+    await Future<void>.delayed(const Duration(milliseconds: 1200));
+    expect(source.calls.length, after);
+  });
+
+  test('ending with stop false while confirming still keeps playing', () async {
+    source.onPlay = () {};
+    final starting = lib.startPick(
+      pick,
+      owner: 'alarm',
+      volume: 60,
+      confirm: const Duration(milliseconds: 300),
+    );
+    await pumpEventQueue();
+    await lib.endPick('alarm', stop: false);
+    nowPlaying.value = {'playing': true};
+    expect(await starting, 'replaced');
+    expect(source.calls, isNot(contains('clear ma:kitchen')));
+    expect(source.calls, contains('volume ma:kitchen 25'));
+    expect(handoff.last.$1, 'mediaReturn');
+    expect(handoff.last.$2, {'owner': 'alarm', 'keep': true});
+    expect(lib.pickPlaying('alarm'), isFalse);
+  });
 }
 
 class _Source extends LibrarySource {

@@ -55,5 +55,7 @@
   "alarmsMusic": "Música",
   "alarmsMusicNone": "Ninguna",
   "alarmsMusicRemove": "Quitar la música",
-  "alarmsMusicHint": "Suena en lugar del tono. Si la música no puede sonar, suena el tono."
+  "alarmsMusicHint": "Suena en lugar del tono. Si la música no puede sonar, suena el tono.",
+  "alarmsKeepMusic": "Seguir reproduciendo al detener",
+  "alarmsKeepMusicHint": "Deja la música sonando al detener la alarma. Posponer y Silenciar después de siguen deteniéndola."
 }

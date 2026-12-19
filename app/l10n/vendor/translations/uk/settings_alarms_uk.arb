@@ -41,5 +41,7 @@
   "settingAlarmsTtsVoiceTitle": "Голос",
   "settingAlarmsTtsVoiceDescription": "Голос, який озвучує будильники.",
   "settingAlarmsMusicTitle": "Музика будильника",
-  "settingAlarmsMusicDescription": "Грає замість мелодії. Якщо музику не вдасться відтворити, пролунає мелодія."
+  "settingAlarmsMusicDescription": "Грає замість мелодії. Якщо музику не вдасться відтворити, пролунає мелодія.",
+  "settingAlarmsKeepMusicTitle": "Не зупиняти музику після зупинки будильника",
+  "settingAlarmsKeepMusicDescription": "Залишає музику будильника грати після його зупинки. Відкласти та Вимкнути через і надалі її зупиняють."
 }

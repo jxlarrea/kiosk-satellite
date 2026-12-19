@@ -1095,6 +1095,29 @@
       ]
     }
   },
+  "alarmsKeepMusic": "Продовжувати відтворення після зупинки",
+  "@alarmsKeepMusic": {
+    "context": "Alarm details",
+    "description": "Switch that leaves the alarm's music playing on its speaker when you stop the alarm.",
+    "x-locations": {
+      "device": [
+        "Kiosk menu > Alarms > an alarm"
+      ],
+      "remoteAdmin": [
+        "Alarms > Set an alarm"
+      ]
+    }
+  },
+  "alarmsKeepMusicHint": "Залишає музику грати після зупинки будильника. Відкласти та Вимкнути через і надалі її зупиняють.",
+  "@alarmsKeepMusicHint": {
+    "context": "Remote admin alarms",
+    "description": "Description of the Keep playing after Stop switch.",
+    "x-locations": {
+      "remoteAdmin": [
+        "Alarms > Set an alarm"
+      ]
+    }
+  },
   "androidAccessibilityHelp": "Закриває панель сповіщень та екран нещодавніх програм щоразу, коли вони відкриваються, доки режим кіоска або захищений режим блокує екран. Kiosk Satellite не зчитує вміст екрана.",
   "@androidAccessibilityHelp": {
     "context": "Android Settings > Accessibility > Kiosk Satellite",
@@ -20124,6 +20147,32 @@
       ],
       "remoteAdmin": [
         "Alarms > Alarm music"
+      ]
+    }
+  },
+  "settingAlarmsKeepMusicTitle": "Не зупиняти музику після зупинки будильника",
+  "@settingAlarmsKeepMusicTitle": {
+    "context": "Settings > Alarms",
+    "description": "Setting label: default switch that leaves an alarm's music playing on its speaker when you stop it.",
+    "x-locations": {
+      "device": [
+        "Settings > Alarms > Keep music playing after Stop"
+      ],
+      "remoteAdmin": [
+        "Alarms > Keep music playing after Stop"
+      ]
+    }
+  },
+  "settingAlarmsKeepMusicDescription": "Залишає музику будильника грати після його зупинки. Відкласти та Вимкнути через і надалі її зупиняють.",
+  "@settingAlarmsKeepMusicDescription": {
+    "context": "Settings > Alarms",
+    "description": "Description of the Keep music playing after Stop setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Alarms > Keep music playing after Stop"
+      ],
+      "remoteAdmin": [
+        "Alarms > Keep music playing after Stop"
       ]
     }
   },

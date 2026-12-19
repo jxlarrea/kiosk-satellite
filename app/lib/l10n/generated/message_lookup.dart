@@ -85,6 +85,8 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'alarmsMusicNone': (s) => s.alarmsMusicNone,
   'alarmsMusicRemove': (s) => s.alarmsMusicRemove,
   'alarmsMusicHint': (s) => s.alarmsMusicHint,
+  'alarmsKeepMusic': (s) => s.alarmsKeepMusic,
+  'alarmsKeepMusicHint': (s) => s.alarmsKeepMusicHint,
   'androidAccessibilityHelp': (s) => s.androidAccessibilityHelp,
   'androidServiceChannelHelp': (s) => s.androidServiceChannelHelp,
   'androidServiceListening': (s) => s.androidServiceListening,
@@ -1440,6 +1442,9 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'settingAlarmsToneDescription': (s) => s.settingAlarmsToneDescription,
   'settingAlarmsMusicTitle': (s) => s.settingAlarmsMusicTitle,
   'settingAlarmsMusicDescription': (s) => s.settingAlarmsMusicDescription,
+  'settingAlarmsKeepMusicTitle': (s) => s.settingAlarmsKeepMusicTitle,
+  'settingAlarmsKeepMusicDescription': (s) =>
+      s.settingAlarmsKeepMusicDescription,
   'settingAlarmsSnoozeMinutesTitle': (s) => s.settingAlarmsSnoozeMinutesTitle,
   'settingAlarmsSnoozeMinutesDescription': (s) =>
       s.settingAlarmsSnoozeMinutesDescription,

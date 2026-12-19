@@ -41,5 +41,7 @@
   "settingAlarmsTtsVoiceTitle": "声音",
   "settingAlarmsTtsVoiceDescription": "用于播报闹钟的声音。",
   "settingAlarmsMusicTitle": "闹钟音乐",
-  "settingAlarmsMusicDescription": "代替铃声播放。音乐无法播放时，会响起铃声。"
+  "settingAlarmsMusicDescription": "代替铃声播放。音乐无法播放时，会响起铃声。",
+  "settingAlarmsKeepMusicTitle": "停止闹钟后继续播放音乐",
+  "settingAlarmsKeepMusicDescription": "停止闹钟后让闹钟音乐继续播放。稍后提醒和自动静音时间仍会停止音乐。"
 }

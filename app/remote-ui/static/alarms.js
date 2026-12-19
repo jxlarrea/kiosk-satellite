@@ -364,10 +364,18 @@ function openEditor(existing) {
   // once there is music to show, as on the device.
   const music = { own: existing?.music && existing.music !== 'none' ? existing.music : null,
     mode: existing?.music === 'none' ? 'none' : existing?.music ? 'own' : 'default' };
+  const keepMusicDefault = byKey('alarms.keep_music')?.value === true;
+  let keepMusicTouched = typeof existing?.keepMusic === 'boolean';
+  const keepMusic = cameraToggle(t('alarmsKeepMusic'),
+    typeof existing?.keepMusic === 'boolean' ? existing.keepMusic : keepMusicDefault,
+    t('alarmsKeepMusicHint'));
+  keepMusic.input.addEventListener('change', () => { keepMusicTouched = true; });
   const musicBox = musicField({ label: '', onClick: () => chooseMusic(music, () => paintMusic()) });
   const paintMusic = () => {
     const fallback = defaultMusic();
-    musicBox.paint(alarmMusicText(music, fallback), music.mode === 'own' || (music.mode === 'default' && !!fallback));
+    const hasMusic = (music.mode === 'own' && !!music.own) || (music.mode === 'default' && !!fallback);
+    musicBox.paint(alarmMusicText(music, fallback), hasMusic);
+    keepMusic.wrap.style.display = hasMusic ? '' : 'none';
   };
   paintMusic();
   const musicRow = field(t('alarmsMusic'), musicBox.el);
@@ -417,8 +425,8 @@ function openEditor(existing) {
   showPhrase();
 
   form.append(field(t('alarmsTime'), time.el), field(t('alarmsRepeat'), discs),
-    field(t('alarmsLabel'), label), field(t('alarmsTone'), tone), musicRow, sunrise.wrap,
-    ease.wrap, speak.wrap, phraseField);
+    field(t('alarmsLabel'), label), field(t('alarmsTone'), tone), musicRow, keepMusic.wrap,
+    sunrise.wrap, ease.wrap, speak.wrap, phraseField);
   shell.body.appendChild(form);
 
   // The refusal stays in view under the form, above the fixed actions.
@@ -442,6 +450,7 @@ function openEditor(existing) {
       on: edit ? existing.on !== false : true,
     };
     if (easeTouched) alarm.ease = ease.input.checked;
+    if (keepMusicTouched) alarm.keepMusic = keepMusic.input.checked;
     if (music.mode === 'none') alarm.music = 'none';
     else if (music.mode === 'own' && music.own) alarm.music = music.own;
     if (edit) alarm.id = existing.id;

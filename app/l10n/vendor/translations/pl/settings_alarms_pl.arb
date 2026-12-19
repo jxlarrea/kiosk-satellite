@@ -41,5 +41,7 @@
   "settingAlarmsTtsLanguageTitle": "Język",
   "settingAlarmsTtsLanguageDescription": "Język, w którym budziki są odczytywane.",
   "settingAlarmsTtsVoiceTitle": "Głos",
-  "settingAlarmsTtsVoiceDescription": "Głos, który odczytuje budziki."
+  "settingAlarmsTtsVoiceDescription": "Głos, który odczytuje budziki.",
+  "settingAlarmsKeepMusicTitle": "Odtwarzaj muzykę dalej po zatrzymaniu",
+  "settingAlarmsKeepMusicDescription": "Pozostawia muzykę budzika włączoną po jego zatrzymaniu. Drzemka i Wyciszenie po nadal ją zatrzymują."
 }

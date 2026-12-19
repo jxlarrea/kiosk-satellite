@@ -41,5 +41,7 @@
   "settingAlarmsTtsLanguageTitle": "Ngôn ngữ",
   "settingAlarmsTtsLanguageDescription": "Ngôn ngữ dùng để đọc báo thức.",
   "settingAlarmsTtsVoiceTitle": "Giọng đọc",
-  "settingAlarmsTtsVoiceDescription": "Giọng đọc dùng để đọc báo thức."
+  "settingAlarmsTtsVoiceDescription": "Giọng đọc dùng để đọc báo thức.",
+  "settingAlarmsKeepMusicTitle": "Tiếp tục phát nhạc sau khi Dừng",
+  "settingAlarmsKeepMusicDescription": "Giữ nhạc báo thức tiếp tục phát khi bạn dừng báo thức. Báo lại và Tắt tiếng sau vẫn dừng nhạc."
 }

@@ -55,5 +55,7 @@
   "alarmsMusic": "Musik",
   "alarmsMusicNone": "Keine",
   "alarmsMusicRemove": "Musik entfernen",
-  "alarmsMusicHint": "Spielt statt des Wecktons. Kann die Musik nicht abgespielt werden, ertönt der Weckton."
+  "alarmsMusicHint": "Spielt statt des Wecktons. Kann die Musik nicht abgespielt werden, ertönt der Weckton.",
+  "alarmsKeepMusic": "Nach Stopp weiter abspielen",
+  "alarmsKeepMusicHint": "Lässt die Musik beim Stoppen des Weckers weiterlaufen. Schlummern und Stumm nach beenden sie weiterhin."
 }

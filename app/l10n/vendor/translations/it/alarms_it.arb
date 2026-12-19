@@ -55,5 +55,7 @@
   "alarmsMusic": "Musica",
   "alarmsMusicNone": "Nessuna",
   "alarmsMusicRemove": "Rimuovi la musica",
-  "alarmsMusicHint": "Suona al posto della suoneria. Se la musica non può essere riprodotta, suona la suoneria."
+  "alarmsMusicHint": "Suona al posto della suoneria. Se la musica non può essere riprodotta, suona la suoneria.",
+  "alarmsKeepMusic": "Continua la riproduzione dopo Ferma",
+  "alarmsKeepMusicHint": "Lascia la musica in riproduzione quando fermi la sveglia. Posticipa e Silenzia dopo continuano a fermarla."
 }

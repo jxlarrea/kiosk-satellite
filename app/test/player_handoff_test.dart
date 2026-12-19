@@ -79,4 +79,14 @@ void main() {
     expect(followed.player, 'sonos:RINCON_1');
     expect(restarted.lent, isFalse);
   });
+
+  test('giving back with keep ends the lend and stays on the lent player', () async {
+    await handoff.borrow('alarm', 'ma:kitchen', 'Kitchen');
+    expect(followed.player, 'ma:kitchen');
+    await handoff.giveBack('alarm', keep: true);
+    expect(followed.player, 'ma:kitchen');
+    expect(followed.source, 'ma');
+    expect(handoff.lent, isFalse);
+    expect(kept, '');
+  });
 }

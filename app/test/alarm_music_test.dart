@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kiosk_satellite/core/command_registry.dart';
 import 'package:kiosk_satellite/core/event_bus.dart';
+import 'package:kiosk_satellite/core/events.dart';
 import 'package:kiosk_satellite/core/logging.dart';
 import 'package:kiosk_satellite/managers/alarms/alarm_manager.dart';
 import 'package:kiosk_satellite/managers/alarms/alarm_model.dart';
@@ -25,6 +26,7 @@ void main() {
   var built = false;
   late List<String> native;
   late List<(String, Map<String, Object?>)> music;
+  late List<String> trace;
   late DateTime now;
   var musicPlays = true;
   Completer<void>? hold;
@@ -45,10 +47,13 @@ void main() {
   Future<void> build({
     Object? with_ = pick,
     bool ease = false,
+    bool? keepMusic,
+    bool keepMusicDefault = false,
     MusicPick? fallback,
   }) async {
     SharedPreferences.setMockInitialValues({
       if (fallback != null) 'ks.alarms.music': jsonEncode(fallback.toJson()),
+      if (keepMusicDefault) 'ks.alarms.keep_music': true,
       'ks.alarms.list': jsonEncode([
         {
           'id': 'a',
@@ -58,17 +63,22 @@ void main() {
           'tone': 'builtin',
           'ease': ease,
           'music': ?(with_ is MusicPick ? with_.toJson() : with_),
+          'keepMusic': ?keepMusic,
         },
       ]),
     });
     native = [];
     music = [];
+    trace = [];
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(channel, (call) async {
           native.add(call.method);
           return call.method == 'ring' ? true : null;
         });
     final bus = EventBus();
+    bus.on<VoiceInteractionChanged>().listen((e) {
+      if (e.reason == 'alarm') trace.add('hold:${e.active}');
+    });
     final log = Logger();
     final commands = CommandRegistry(log);
     settings = SettingsManager(bus, commands, log);
@@ -97,6 +107,7 @@ void main() {
           description: 'stub',
           handler: (p) async {
             music.add((name, p));
+            trace.add(name);
             final wait = hold;
             if (name == 'musicPickStart' && wait != null) {
               hold = null;
@@ -277,4 +288,99 @@ void main() {
     );
     expect(track.toJson()['shuffle'], isFalse);
   });
+
+  test('keepMusic survives the alarm list round trip', () {
+    final follows = Alarm.fromJson({'id': 'a', 'time': '07:00'})!;
+    expect(follows.keepMusic, isNull);
+    expect(follows.toJson().containsKey('keepMusic'), isFalse);
+    final kept = Alarm.fromJson({
+      'id': 'a',
+      'time': '07:00',
+      'keepMusic': true,
+    })!;
+    expect(kept.keepMusic, isTrue);
+    expect(kept.toJson()['keepMusic'], isTrue);
+    final stopped = kept.copyWith(keepMusic: () => false);
+    expect(stopped.keepMusic, isFalse);
+    expect(Alarm.fromJson(stopped.toJson())!.keepMusic, isFalse);
+  });
+
+  test(
+    'Stop leaves the music playing when Keep music playing after Stop is on',
+    () async {
+      now = DateTime(2026, 10, 2, 7, 0, 5);
+      await build(keepMusicDefault: true);
+      trace.clear();
+      await alarms.stop();
+      expect(alarms.status.value.phase, AlarmPhase.idle);
+      expect(music.last.$1, 'musicPickStop');
+      expect(music.last.$2, {'owner': 'alarm', 'keepPlaying': true});
+      // Release the alarm hold before handing the player back so Sendspin
+      // does not briefly duck the playing music.
+      expect(trace, ['hold:false', 'musicPickStop']);
+    },
+  );
+
+  test('per-alarm keepMusic overrides the default in both directions', () async {
+    now = DateTime(2026, 10, 2, 7, 0, 5);
+    await build(keepMusic: true, keepMusicDefault: false);
+    await alarms.stop();
+    expect(music.last.$2, {'owner': 'alarm', 'keepPlaying': true});
+
+    await alarms.dispose();
+    built = false;
+    await build(keepMusic: false, keepMusicDefault: true);
+    await alarms.stop();
+    expect(music.last.$2, {'owner': 'alarm'});
+  });
+
+  test('Snooze and Silence after still stop the music when keepMusic is on', () async {
+    now = DateTime(2026, 10, 2, 7, 0, 5);
+    await build(keepMusic: true);
+    await alarms.snooze();
+    expect(music.last.$1, 'musicPickStop');
+    expect(music.last.$2, {'owner': 'alarm'});
+
+    now = DateTime(2026, 10, 2, 7, 10, 6);
+    await alarms.check();
+    await pumpEventQueue();
+    expect(alarms.status.value.phase, AlarmPhase.ringing);
+
+    // Silence after (default 10 minutes) stops the music.
+    now = DateTime(2026, 10, 2, 7, 20, 6);
+    await alarms.check();
+    await pumpEventQueue();
+    expect(alarms.status.value.phase, AlarmPhase.idle);
+    expect(music.last.$1, 'musicPickStop');
+    expect(music.last.$2, {'owner': 'alarm'});
+  });
+
+  test('deleting or turning off a ringing alarm still stops the music', () async {
+    now = DateTime(2026, 10, 2, 7, 0, 5);
+    await build(keepMusic: true);
+    await alarms.setEnabled('a', false);
+    expect(music.last.$2, {'owner': 'alarm'});
+
+    await alarms.dispose();
+    built = false;
+    await build(keepMusic: true);
+    await alarms.delete('a');
+    expect(music.last.$2, {'owner': 'alarm'});
+  });
+
+  test(
+    'a late musicPickStart return after a keep-playing Stop does not stop it',
+    () async {
+      now = DateTime(2026, 10, 2, 7, 0, 5);
+      final starting = Completer<void>();
+      hold = starting;
+      await build(keepMusic: true);
+      await alarms.stop();
+      expect(music.last.$1, 'musicPickStop');
+      expect(music.last.$2, {'owner': 'alarm', 'keepPlaying': true});
+      starting.complete();
+      await pumpEventQueue();
+      expect(music.where((m) => m.$1 == 'musicPickStop'), hasLength(1));
+    },
+  );
 }

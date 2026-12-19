@@ -224,6 +224,8 @@ class UiStrings {
   String get alarmsMusicNone => _msg('alarmsMusicNone');
   String get alarmsMusicRemove => _msg('alarmsMusicRemove');
   String get alarmsMusicHint => _msg('alarmsMusicHint');
+  String get alarmsKeepMusic => _msg('alarmsKeepMusic');
+  String get alarmsKeepMusicHint => _msg('alarmsKeepMusicHint');
   String get androidAccessibilityHelp => _msg('androidAccessibilityHelp');
   String get androidServiceChannelHelp => _msg('androidServiceChannelHelp');
   String get androidServiceListening => _msg('androidServiceListening');
@@ -1694,6 +1696,8 @@ class UiStrings {
   String get settingAlarmsToneDescription => _msg('settingAlarmsToneDescription');
   String get settingAlarmsMusicTitle => _msg('settingAlarmsMusicTitle');
   String get settingAlarmsMusicDescription => _msg('settingAlarmsMusicDescription');
+  String get settingAlarmsKeepMusicTitle => _msg('settingAlarmsKeepMusicTitle');
+  String get settingAlarmsKeepMusicDescription => _msg('settingAlarmsKeepMusicDescription');
   String get settingAlarmsSnoozeMinutesTitle => _msg('settingAlarmsSnoozeMinutesTitle');
   String get settingAlarmsSnoozeMinutesDescription => _msg('settingAlarmsSnoozeMinutesDescription');
   String get settingAlarmsSilenceAfterMinutesTitle => _msg('settingAlarmsSilenceAfterMinutesTitle');

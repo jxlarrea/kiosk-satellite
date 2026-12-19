@@ -757,7 +757,7 @@ class ScreensaverManager extends Manager with WidgetsBindingObserver {
       if (!_paused) unawaited(_restoreAfterInteraction());
     });
     // An alarm on the screensaver puts Now Playing behind it.
-    alarmTakeover.addListener(_syncNowPlayingCovers);
+    alarmTakeover.addListener(_syncNowPlayingShown);
     bus.on<AssistOverlayVisibility>().listen((event) {
       // Paused under the full screen overlay, and docked when it is one
       // that costs: a still of Weather Mood or a slideshow shows around
@@ -898,9 +898,13 @@ class ScreensaverManager extends Manager with WidgetsBindingObserver {
     // The player handed back after an alarm's music: Now Playing may show
     // again if the player it follows plays.
     bus.on<SettingChanged>().listen((e) {
-      if (e.key != defs.sendspinHandoff.key || !_active) return;
-      _syncNowPlayingShown();
-      unawaited(_applyVisuals());
+      if (e.key != defs.sendspinHandoff.key) return;
+      if (_active) {
+        _syncNowPlayingShown();
+        unawaited(_applyVisuals());
+      } else if (!_alarmOnTop) {
+        unawaited(_restoreAfterInteraction());
+      }
     });
     bus.on<SendspinNowPlayingChanged>().listen((e) {
       final startedPlaying = e.playing && !_sendspinPlaying;
@@ -1880,7 +1884,7 @@ class ScreensaverManager extends Manager with WidgetsBindingObserver {
     await _interactionStop;
     if (!_restoreNowPlaying && !_launchOnPlayPending) return;
     // The overlay listener calls this again once the overlay goes.
-    if (_paused || _voiceTurn || _assistOverlay) return;
+    if (_paused || _voiceTurn || _assistOverlay || _alarmOnTop) return;
     final launchOnPlay =
         _sendspinPlaying &&
         _settings.get(defs.sendspinFullscreen) &&

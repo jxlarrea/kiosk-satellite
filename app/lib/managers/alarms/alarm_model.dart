@@ -22,6 +22,7 @@ class Alarm {
     this.phrase = '',
     this.music,
     this.noMusic = false,
+    this.keepMusic,
   });
 
   final String id;
@@ -58,6 +59,10 @@ class Alarm {
   /// Rings the tone, whatever the Alarm music default is.
   final bool noMusic;
 
+  /// Whether the alarm's music keeps playing when stopped; null follows
+  /// the Keep music playing after Stop default.
+  final bool? keepMusic;
+
   /// What it rings with: its own music, none, or the default [fallback].
   MusicPick? musicWith(MusicPick? fallback) =>
       noMusic ? null : music ?? fallback;
@@ -81,6 +86,7 @@ class Alarm {
     String? phrase,
     MusicPick? Function()? music,
     bool? noMusic,
+    bool? Function()? keepMusic,
   }) => Alarm(
     id: id,
     hour: hour ?? this.hour,
@@ -96,6 +102,7 @@ class Alarm {
     phrase: phrase ?? this.phrase,
     music: music != null ? music() : this.music,
     noMusic: noMusic ?? this.noMusic,
+    keepMusic: keepMusic != null ? keepMusic() : this.keepMusic,
   );
 
   Map<String, Object?> toJson() => {
@@ -114,6 +121,7 @@ class Alarm {
       'music': 'none'
     else if (music != null)
       'music': music!.toJson(),
+    if (keepMusic != null) 'keepMusic': keepMusic,
   };
 
   /// Null for anything that is not an alarm, so one bad entry never takes
@@ -145,6 +153,7 @@ class Alarm {
       phrase: '${raw['phrase'] ?? ''}'.trim(),
       music: MusicPick.fromJson(raw['music']),
       noMusic: raw['music'] == 'none',
+      keepMusic: raw['keepMusic'] is bool ? raw['keepMusic'] as bool : null,
     );
   }
 }

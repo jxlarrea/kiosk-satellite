@@ -2304,6 +2304,10 @@ const settingMessageIds = <String, Map<String, String>>{
     "title": "settingAlarmsMusicTitle",
     "description": "settingAlarmsMusicDescription",
   },
+  "alarms.keep_music": {
+    "title": "settingAlarmsKeepMusicTitle",
+    "description": "settingAlarmsKeepMusicDescription",
+  },
   "alarms.snooze_minutes": {
     "title": "settingAlarmsSnoozeMinutesTitle",
     "description": "settingAlarmsSnoozeMinutesDescription",

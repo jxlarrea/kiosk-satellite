@@ -65,8 +65,9 @@ class PlayerHandoff {
 
   /// [owner] is done. The last one out puts the original player back,
   /// unless the followed player is no longer the lent one: someone picked
-  /// a player while it was lent, and that pick stays.
-  Future<void> giveBack(String owner) async {
+  /// a player while it was lent, and that pick stays. With [keep] true,
+  /// the lend ends while leaving the followed player on the lent one.
+  Future<void> giveBack(String owner, {bool keep = false}) async {
     final kept = _record();
     if (kept == null || !kept.owners.contains(owner)) return;
     final owners = kept.owners.where((o) => o != owner).toList();
@@ -78,6 +79,10 @@ class PlayerHandoff {
           'player': kept.player,
         }),
       );
+      return;
+    }
+    if (keep) {
+      await save('');
       return;
     }
     await _end(kept);

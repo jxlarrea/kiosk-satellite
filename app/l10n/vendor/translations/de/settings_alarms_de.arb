@@ -41,5 +41,7 @@
   "settingAlarmsTtsVoiceTitle": "Stimme",
   "settingAlarmsTtsVoiceDescription": "Die Stimme, die die Wecker vorliest.",
   "settingAlarmsMusicTitle": "Weckmusik",
-  "settingAlarmsMusicDescription": "Spielt statt des Wecktons. Kann die Musik nicht abgespielt werden, ertönt der Weckton."
+  "settingAlarmsMusicDescription": "Spielt statt des Wecktons. Kann die Musik nicht abgespielt werden, ertönt der Weckton.",
+  "settingAlarmsKeepMusicTitle": "Weckmusik nach Stopp weiter abspielen",
+  "settingAlarmsKeepMusicDescription": "Lässt die Weckmusik beim Stoppen weiterlaufen. Schlummern und Stumm nach beenden sie weiterhin."
 }

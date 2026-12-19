@@ -55,5 +55,7 @@
   "alarmsMusic": "Muzyka",
   "alarmsMusicNone": "Brak",
   "alarmsMusicRemove": "Usuń muzykę",
-  "alarmsMusicHint": "Gra zamiast dźwięku budzika. Jeśli muzyki nie da się odtworzyć, zabrzmi dźwięk budzika."
+  "alarmsMusicHint": "Gra zamiast dźwięku budzika. Jeśli muzyki nie da się odtworzyć, zabrzmi dźwięk budzika.",
+  "alarmsKeepMusic": "Odtwarzaj dalej po zatrzymaniu",
+  "alarmsKeepMusicHint": "Pozostawia odtwarzanie muzyki po zatrzymaniu budzika. Drzemka i Wyciszenie po nadal ją zatrzymują."
 }

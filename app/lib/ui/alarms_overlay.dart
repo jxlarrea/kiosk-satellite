@@ -1156,7 +1156,10 @@ class _DetailsStep extends StatelessWidget {
         : alarm.tone;
     final settings = container.settings;
     final defaultMusic = container.alarms.defaultMusic;
+    final hasMusic = alarm.musicWith(defaultMusic) != null;
     // An alarm that never chose follows the default switch.
+    final bool keepMusic =
+        alarm.keepMusic ?? settings.get(defs.alarmsKeepMusic);
     final bool ease = alarm.ease ?? settings.get(defs.alarmsEaseIn);
     final phrase = settings.get(defs.alarmsPhrase);
     final rows = Column(
@@ -1193,6 +1196,18 @@ class _DetailsStep extends StatelessWidget {
             name: s.alarmsMusic,
             value: alarmMusicText(s, alarm, defaultMusic),
             onTap: () => _music(context),
+          ),
+        if (hasMusic)
+          _DetailRow(
+            icon: Icons.play_circle_outline,
+            name: s.alarmsKeepMusic,
+            control: Switch(
+              value: keepMusic,
+              onChanged: (on) =>
+                  onChanged(alarm.copyWith(keepMusic: () => on)),
+            ),
+            onTap: () =>
+                onChanged(alarm.copyWith(keepMusic: () => !keepMusic)),
           ),
         _DetailRow(
           icon: Icons.wb_twilight,

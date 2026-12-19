@@ -2,6 +2,11 @@
 
 All notable changes to Kiosk Satellite are documented here. Full release notes for each version are available on the [releases page](https://github.com/jxlarrea/kiosk-satellite/releases).
 
+## Unreleased
+
+### Added
+- **Keep alarm music playing after Stop (#2016).** Stopping an alarm that rang with music always stopped playback and cleared the speaker's queue, so waking up to a radio station or playlist meant restarting it by hand or from a Home Assistant automation. **Settings > Alarms > Defaults** now has a **Keep music playing after Stop** switch, off by default, and each alarm that rings with music has a **Keep playing after Stop** switch right under **Music** that follows the default until flipped. With it on, stopping the alarm ends the ringing screen, cancels the Silence after timer, restores the speaker's pre-alarm volume, shuffle and repeat and leaves the music playing with Now Playing following that speaker. Snooze and **Silence after** still stop the music and clear the queue. Mirrored in the remote admin. See [Alarms](https://github.com/jxlarrea/kiosk-satellite/blob/main/docs/alarms.md#waking-up-to-music).
+
 ## v2026.12.27 - 2026-12-19
 
 ### Added

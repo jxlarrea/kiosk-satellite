@@ -14739,6 +14739,21 @@ const alarmsMusic = SettingDef<String>(
   validator: _validateMusicPick,
 );
 
+/// Alarms that ring with music leave it playing on its speaker when
+/// stopped instead of stopping it. Each alarm follows this unless it was
+/// switched on or off by itself (issue #2016).
+const alarmsKeepMusic = SettingDef<bool>(
+  key: 'alarms.keep_music',
+  type: SettingType.boolean,
+  defaultValue: false,
+  title: 'Keep music playing after Stop',
+  description:
+      "Leave the alarm's music playing when you stop it. Snooze and "
+      'Silence after still stop it.',
+  category: 'Alarms',
+  section: 'Defaults',
+);
+
 String? _validateMusicPick(Object? value) {
   final raw = '${value ?? ''}'.trim();
   if (raw.isEmpty) return null;
@@ -18438,6 +18453,7 @@ const List<SettingDef<Object>> allSettings = [
   alarmsEaseInSeconds,
   alarmsTone,
   alarmsMusic,
+  alarmsKeepMusic,
   alarmsSnoozeMinutes,
   alarmsSilenceAfterMinutes,
   alarmsSunriseOnNew,

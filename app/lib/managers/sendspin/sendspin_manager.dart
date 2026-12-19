@@ -1850,14 +1850,24 @@ class SendspinManager extends Manager {
         name: 'mediaReturn',
         description:
             'Give back a player lent by mediaBorrow: the last owner out '
-            'puts the player followed before back.',
-        params: const {'owner': 'who borrowed it'},
+            'puts the player followed before back, unless keep is true.',
+        params: const {
+          'owner': 'who borrowed it',
+          'keep':
+              'true to end the lend while keeping the lent player followed',
+        },
         handler: (p) async {
           final owner = '${p['owner'] ?? ''}'.trim();
           if (!handoff.owners.contains(owner)) return const CommandResult.ok();
-          await handoff.giveBack(owner);
+          final keep = p['keep'] == true;
+          await handoff.giveBack(owner, keep: keep);
           _syncVoiceActive();
-          log.info(name, 'player given back by $owner');
+          log.info(
+            name,
+            keep
+                ? 'player lend ended by $owner (kept)'
+                : 'player given back by $owner',
+          );
           return const CommandResult.ok();
         },
       ),

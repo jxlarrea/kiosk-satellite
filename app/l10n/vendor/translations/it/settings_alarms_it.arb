@@ -41,5 +41,7 @@
   "settingAlarmsTtsLanguageTitle": "Lingua",
   "settingAlarmsTtsLanguageDescription": "La lingua in cui vengono annunciate le sveglie.",
   "settingAlarmsTtsVoiceTitle": "Voce",
-  "settingAlarmsTtsVoiceDescription": "La voce che annuncia le sveglie."
+  "settingAlarmsTtsVoiceDescription": "La voce che annuncia le sveglie.",
+  "settingAlarmsKeepMusicTitle": "Lascia la musica in riproduzione dopo Ferma",
+  "settingAlarmsKeepMusicDescription": "Lascia la musica della sveglia in riproduzione quando la fermi. Posticipa e Silenzia dopo continuano a fermarla."
 }
