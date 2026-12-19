@@ -980,9 +980,12 @@ class _RosterScreenState extends State<_RosterScreen> {
                                   padding: EdgeInsets.only(
                                     bottom: compact ? 20 : 28,
                                   ),
-                                  child: KsEyebrow(
-                                    label: intercomText(context, "Intercom"),
-                                    compact: compact,
+                                  child: Align(
+                                    alignment: AlignmentDirectional.centerStart,
+                                    child: KsEyebrow(
+                                      label: intercomText(context, "Intercom"),
+                                      compact: compact,
+                                    ),
                                   ),
                                 ),
                                 if (stackedHeader) ...[
@@ -2060,6 +2063,7 @@ class _IntercomCallOverlayState extends State<IntercomCallOverlay> {
               : intercomText(context, "Push to talk"),
           compact: compact,
           color: Colors.white,
+          allowProfileSwitch: false,
         ),
         name: name,
         sub: sub,
@@ -2168,6 +2172,7 @@ class _IntercomCallOverlayState extends State<IntercomCallOverlay> {
                 ? intercomText(context, "Hands free")
                 : intercomText(context, "Push to talk"),
             compact: compact,
+            allowProfileSwitch: false,
           ),
         ),
         ?selfTile,

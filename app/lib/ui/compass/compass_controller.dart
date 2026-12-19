@@ -17,6 +17,7 @@ import '../../managers/home_assistant/custom_pages.dart';
 import '../../managers/home_assistant/home_assistant_manager.dart';
 import '../../managers/kiosk/kiosk_link.dart';
 import '../../managers/navigation/compass_layout.dart';
+import '../../managers/sendspin/music_assistant_api.dart';
 import '../../managers/settings/definitions.dart' as defs;
 import '../../managers/wake_word/background_listening.dart';
 import '../dashboard_view_picker.dart';
@@ -202,9 +203,87 @@ class CompassController {
     return resolved;
   }
 
-  void _refreshActiveLayout({bool switchToHome = false}) {
+  bool _hasAllowedOverlayOverCenter(CompassView before) {
+    bool allowedOther(bool up, CompassView overlay) =>
+        up && before.kind != overlay.kind && _allowedLocked(overlay);
+    if (allowedOther(menuVisible.value, CompassView.menu)) return true;
+    if (allowedOther(
+      c.musicLibrary.visible.value,
+      const CompassView('music_library'),
+    )) {
+      return true;
+    }
+    if (allowedOther(c.calendar.visible.value, const CompassView('calendar'))) {
+      return true;
+    }
+    if (allowedOther(c.todo.visible.value, const CompassView('todo'))) {
+      return true;
+    }
+    if (allowedOther(c.alarms.visible.value, const CompassView('alarms'))) {
+      return true;
+    }
+    if (allowedOther(c.voiceTimers.visible.value, const CompassView('timers'))) {
+      return true;
+    }
+    if (allowedOther(_nowPlayingUp, const CompassView('now_playing'))) {
+      return true;
+    }
+    final camera = c.camera.activeViewId.value;
+    if (camera != null &&
+        !(before.kind == 'camera' && before.id == camera) &&
+        _allowedLocked(CompassView('camera', id: camera))) {
+      return true;
+    }
+    if (allowedOther(
+      c.launcher.visible.value,
+      const CompassView('app_launcher'),
+    )) {
+      return true;
+    }
+    if (allowedOther(
+      c.intercom.rosterVisible.value,
+      const CompassView('intercom'),
+    )) {
+      return true;
+    }
+    final native = c.nativeDashboards.current.value;
+    if (native != null &&
+        !(before.isNative && before.path == native.path) &&
+        _allowedLocked(CompassView('native_dashboard', path: native.path))) {
+      return true;
+    }
+    final overlayUrl = c.browser.overlayUrl.value;
+    if (overlayUrl != null) {
+      final isMa = isMusicAssistantOrigin(
+        overlayUrl,
+        c.settings.get(defs.sendspinMaUrl),
+      );
+      final kind = isMa
+          ? const CompassView('music_library')
+          : CompassView.home;
+      if (_allowedLocked(kind)) return true;
+    }
+    return false;
+  }
+
+  void _refreshActiveLayout({
+    bool switchToHome = false,
+    bool switchedDashboard = false,
+  }) {
+    final beforeLayout = _layout;
     final before = currentView;
     _layout = _readLayout();
+    if (switchedDashboard) {
+      _shots.remove(CompassView.home.key)?.dispose();
+      _shotOrder.remove(CompassView.home.key);
+    }
+    final disallowedMenu =
+        menuVisible.value && !_allowedLocked(CompassView.menu);
+    final disallowedCurrent =
+        !current.value.isCenter && !_allowedLocked(before);
+    if (disallowedMenu || disallowedCurrent) {
+      switchToHome = true;
+    }
     if (!switchToHome) {
       final keptSlot = _layout.slotOf(before);
       if (keptSlot != null) {
@@ -219,19 +298,22 @@ class CompassController {
     _dropStaleShots();
     if (!enabled) return;
 
-    // Close any native dashboard open on screen that is no longer held by the
-    // active layout (or differs from the new personal home dashboard), even
-    // when the screensaver currently covers the display, so it never lingers
-    // as an orphaned overlay with an X close button.
+    // Close any native dashboard open on screen that was held by the previous
+    // Compass layout and is no longer held by the active layout (or is no
+    // longer allowed for the active role), while keeping user-opened dashboard
+    // link overlays intact.
     final openNative = c.nativeDashboards.current.value;
     final targetNative = nativeDashboardPath(c.effectiveStartUrl);
-    if (openNative != null &&
-        ((switchToHome && openNative.path != targetNative) ||
-            !_layout.holds(
-              CompassView('native_dashboard', path: openNative.path),
-            ))) {
-      c.nativeDashboards.close();
-      if (_nativeSeen == openNative.path) _nativeSeen = null;
+    if (openNative != null) {
+      final openView = CompassView('native_dashboard', path: openNative.path);
+      final droppedFromLayout =
+          beforeLayout.holds(openView) && !_layout.holds(openView);
+      if (!_allowedLocked(openView) ||
+          (switchToHome && openNative.path != targetNative) ||
+          droppedFromLayout) {
+        c.nativeDashboards.close();
+        if (_nativeSeen == openNative.path) _nativeSeen = null;
+      }
     }
 
     if (switchToHome) {
@@ -248,9 +330,36 @@ class CompassController {
     final now = currentView;
     final personalSub = _personalNativeTarget();
     final wantView = personalSub?.path == now.path ? personalSub?.view : null;
+    if (current.value.isCenter && _hasAllowedOverlayOverCenter(before)) {
+      // An allowed overlay covers the center right now. Keep that overlay on
+      // screen and update the center dashboard underneath when no secondary
+      // native dashboard occupies current.
+      final activeNative = c.nativeDashboards.current.value;
+      final linkNativeUp =
+          activeNative != null &&
+          !(before.isNative && activeNative.path == before.path) &&
+          !(now.isNative && activeNative.path == now.path);
+      if (now.isNative && !linkNativeUp) {
+        if (!_underScreensaver) {
+          c.nativeDashboards.open(now.path, view: wantView);
+          _nativeSeen = c.nativeDashboards.current.value?.path;
+        } else {
+          _bringUpOnWake = true;
+        }
+      } else if (now == CompassView.home &&
+          (switchedDashboard || before.isNative)) {
+        if (!_underScreensaver) {
+          unawaited(_showDashboard(now.path));
+        } else {
+          _bringUpOnWake = true;
+        }
+      }
+      return;
+    }
     if (now.key != before.key ||
         now.path != before.path ||
         now.id != before.id ||
+        (switchedDashboard && now == CompassView.home) ||
         (now.isNative &&
             (c.nativeDashboards.current.value?.path != now.path ||
                 (wantView != null &&
@@ -323,13 +432,12 @@ class CompassController {
         .where((e) => e.source == 'touch')
         .listen((_) => _armReturn());
     _activeUserSub = c.bus.on<ActiveUserChanged>().listen((e) {
+      if (menuUnlocked.value && !c.users.canAdminister) {
+        menuUnlocked.value = false;
+      }
       final switchedDashboard =
           e.dashboard.trim() != e.previousDashboard.trim();
-      final disallowedCurrent =
-          !current.value.isCenter && !_allowedLocked(currentView);
-      _refreshActiveLayout(
-        switchToHome: switchedDashboard || disallowedCurrent,
-      );
+      _refreshActiveLayout(switchedDashboard: switchedDashboard);
     });
     _usersDirSub = c.bus.on<UsersDirectoryChanged>().listen((_) {
       _refreshActiveLayout();

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -1206,11 +1207,59 @@ Future<T?> showRadioPicker<T>(
   ),
 );
 
+/// Snapshot of the active profile and the other selectable profiles shown
+/// inside [KsEyebrow]'s connected shade.
+class KsEyebrowProfileSummary {
+  const KsEyebrowProfileSummary({
+    required this.activeName,
+    required this.activeAvatar,
+    required this.otherAvatars,
+  });
+
+  final String activeName;
+  final Widget Function(BuildContext context, double size) activeAvatar;
+  final List<Widget Function(BuildContext context, double size)> otherAvatars;
+}
+
+/// Supplies active user state and profile switching to [KsEyebrow] across
+/// full-screen views without coupling [kit.dart] to [AppContainer].
+class KsEyebrowProfileScope extends InheritedWidget {
+  const KsEyebrowProfileScope({
+    super.key,
+    required this.changes,
+    required this.canSwitch,
+    required this.activeUserId,
+    required this.summary,
+    required this.onOpenSwitcher,
+    this.onTouch,
+    required super.child,
+  });
+
+  final Listenable changes;
+  final bool Function() canSwitch;
+  final String Function() activeUserId;
+  final KsEyebrowProfileSummary Function(BuildContext context) summary;
+  final void Function(BuildContext context) onOpenSwitcher;
+  final VoidCallback? onTouch;
+
+  static KsEyebrowProfileScope? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<KsEyebrowProfileScope>();
+
+  @override
+  bool updateShouldNotify(KsEyebrowProfileScope old) =>
+      changes != old.changes || canSwitch != old.canSwitch;
+}
+
 /// The mark and a screen's name in small caps, top left of a full screen
 /// overlay (the app launcher, the intercom), with an optional word after a
 /// dot (the intercom's talk mode). The caps sit a touch below the mark's
 /// center line so they read level with the house.
-class KsEyebrow extends StatelessWidget {
+///
+/// When [KsEyebrowProfileScope] reports that profile switching is available
+/// (and [allowProfileSwitch] is true with no [trail]), a down chevron sits
+/// beside the label and tapping unfolds a connected card revealing the active
+/// user and a Switch user action.
+class KsEyebrow extends StatefulWidget {
   const KsEyebrow({
     super.key,
     required this.label,
@@ -1218,6 +1267,7 @@ class KsEyebrow extends StatelessWidget {
     this.compact = false,
     this.scale = 1,
     this.color,
+    this.allowProfileSwitch = true,
   });
 
   final String label;
@@ -1231,35 +1281,669 @@ class KsEyebrow extends StatelessWidget {
   /// of its own.
   final double scale;
 
+  /// Whether this eyebrow may offer the profile switcher chevron when
+  /// multiple users are available. Disabled on the profile switcher itself,
+  /// screensavers and active intercom calls.
+  final bool allowProfileSwitch;
+
   @override
-  Widget build(BuildContext context) {
+  State<KsEyebrow> createState() => _KsEyebrowState();
+}
+
+class _KsEyebrowState extends State<KsEyebrow>
+    with SingleTickerProviderStateMixin {
+  final _anchorKey = GlobalKey();
+  AnimationController? _controller;
+  OverlayEntry? _entry;
+  Timer? _autoClose;
+  KsEyebrowProfileScope? _scope;
+  String? _openedUserId;
+  bool _closing = false;
+
+  static const _autoCloseDelay = Duration(seconds: 6);
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final next = KsEyebrowProfileScope.maybeOf(context);
+    if (!identical(next, _scope)) {
+      _scope?.changes.removeListener(_onScopeChanged);
+      _scope = next;
+      _scope?.changes.addListener(_onScopeChanged);
+    }
+  }
+
+  @override
+  void didUpdateWidget(KsEyebrow old) {
+    super.didUpdateWidget(old);
+    if (_entry != null && (!widget.allowProfileSwitch || widget.trail != null)) {
+      _removeEntry();
+    } else {
+      _entry?.markNeedsBuild();
+    }
+  }
+
+  @override
+  void deactivate() {
+    _removeEntry();
+    super.deactivate();
+  }
+
+  @override
+  void dispose() {
+    _removeEntry();
+    _scope?.changes.removeListener(_onScopeChanged);
+    _controller?.dispose();
+    super.dispose();
+  }
+
+  bool get _interactive {
+    if (!widget.allowProfileSwitch || widget.trail != null) return false;
+    final scope = _scope;
+    return scope != null && scope.canSwitch();
+  }
+
+  void _onScopeChanged() {
+    if (!mounted) return;
+    if (_entry != null) {
+      final scope = _scope;
+      if (scope == null ||
+          !scope.canSwitch() ||
+          (_openedUserId != null && scope.activeUserId() != _openedUserId)) {
+        _removeEntry();
+      } else {
+        _entry?.markNeedsBuild();
+      }
+    }
+    setState(() {});
+  }
+
+  void _armAutoClose() {
+    _autoClose?.cancel();
+    _autoClose = Timer(_autoCloseDelay, () {
+      if (mounted && _entry != null) _collapse();
+    });
+  }
+
+  void _openShade() {
+    final scope = _scope;
+    if (scope == null || !scope.canSwitch()) return;
+    scope.onTouch?.call();
+    if (_entry != null) {
+      _collapse();
+      return;
+    }
+    final anchorBox =
+        _anchorKey.currentContext?.findRenderObject() as RenderBox?;
+    final overlay = Overlay.maybeOf(context, rootOverlay: true);
+    final overlayBox = overlay?.context.findRenderObject() as RenderBox?;
+    if (anchorBox == null ||
+        !anchorBox.hasSize ||
+        overlay == null ||
+        overlayBox == null ||
+        !overlayBox.hasSize) {
+      return;
+    }
+    final origin = anchorBox.localToGlobal(Offset.zero, ancestor: overlayBox);
+    final rightEdge = anchorBox.localToGlobal(
+      Offset(anchorBox.size.width, 0),
+      ancestor: overlayBox,
+    );
+    final fittedScale = anchorBox.size.width > 0
+        ? (rightEdge.dx - origin.dx) / anchorBox.size.width
+        : 1.0;
+    final effectiveScale = widget.scale * (fittedScale > 0 ? fittedScale : 1.0);
+    final overlaySize = overlayBox.size;
+
+    final cardLeft = math.max(4.0, origin.dx - 12.0);
+    final cardTop = math.max(4.0, origin.dy - 10.0);
+    final headerPadLeft = math.max(8.0, origin.dx - cardLeft - 1.0);
+    final headerPadTop = math.max(7.0, origin.dy - cardTop - 1.0);
+    final maxCardWidth = math.max(
+      220.0,
+      math.min(328.0, overlaySize.width - cardLeft - 12.0),
+    );
+    final minCardWidth = math.min(
+      maxCardWidth,
+      widget.compact ? 252.0 : 272.0,
+    );
+
+    final controller = _controller ??= AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 165),
+      reverseDuration: const Duration(milliseconds: 125),
+    );
+    _closing = false;
+    _openedUserId = scope.activeUserId();
+    final capturedTheme = Theme.of(context);
+    final entry = OverlayEntry(
+      builder: (overlayContext) => Theme(
+        data: capturedTheme,
+        child: ListenableBuilder(
+          listenable: scope.changes,
+          builder: (overlayInnerContext, _) => _KsEyebrowShadeOverlay(
+            controller: controller,
+            label: widget.label,
+            compact: widget.compact,
+            scale: effectiveScale,
+            color: widget.color,
+            cardLeft: cardLeft,
+            cardTop: cardTop,
+            headerPadLeft: headerPadLeft,
+            headerPadTop: headerPadTop,
+            minCardWidth: minCardWidth,
+            maxCardWidth: maxCardWidth,
+            scope: scope,
+            onCollapse: _collapse,
+            onOpenSwitcher: () {
+              scope.onTouch?.call();
+              final targetCtx = mounted ? context : overlayInnerContext;
+              _removeEntry();
+              if (mounted) setState(() {});
+              scope.onOpenSwitcher(targetCtx);
+            },
+          ),
+        ),
+      ),
+    );
+    _entry = entry;
+    overlay.insert(entry);
+    setState(() {});
+    controller.forward(from: 0);
+    _armAutoClose();
+  }
+
+  Future<void> _collapse() async {
+    if (_entry == null || _closing) return;
+    _closing = true;
+    _autoClose?.cancel();
+    _autoClose = null;
+    try {
+      await _controller?.reverse();
+    } catch (_) {
+      // Disposed mid-animation.
+    }
+    _removeEntry();
+    if (mounted) setState(() {});
+  }
+
+  void _removeEntry() {
+    _autoClose?.cancel();
+    _autoClose = null;
+    _closing = false;
+    _openedUserId = null;
+    _entry?.remove();
+    _entry = null;
+  }
+
+  Widget _buildEyebrowRow(
+    BuildContext context, {
+    required bool showChevron,
+    bool highlighted = false,
+  }) {
     final scheme = Theme.of(context).colorScheme;
+    final scale = widget.scale;
+    final baseColor =
+        widget.color ??
+        (highlighted ? scheme.onSurface : scheme.onSurfaceVariant);
     final style = TextStyle(
       fontSize: 12.5 * scale,
       fontWeight: FontWeight.w600,
       letterSpacing: .8 * scale,
-      color: color ?? scheme.onSurfaceVariant,
+      color: baseColor,
     );
-    final size = (compact ? 24.0 : 28.0) * scale;
+    final size = (widget.compact ? 24.0 : 28.0) * scale;
     return Row(
+      key: _anchorKey,
       mainAxisSize: MainAxisSize.min,
       children: [
         SvgPicture.asset('assets/branding/mark.svg', width: size, height: size),
         SizedBox(width: 10 * scale),
-        Padding(
-          padding: EdgeInsets.only(top: 3 * scale),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(label.toUpperCase(), style: style),
-              if (trail != null) ...[
-                Text('  ·  ', style: style.copyWith(color: scheme.outline)),
-                Text(trail!.toUpperCase(), style: style),
+        Flexible(
+          child: Padding(
+            padding: EdgeInsets.only(top: 3 * scale),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Flexible(
+                  child: Text(
+                    widget.label.toUpperCase(),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: style,
+                  ),
+                ),
+                if (widget.trail != null) ...[
+                  Text('  ·  ', style: style.copyWith(color: scheme.outline)),
+                  Flexible(
+                    child: Text(
+                      widget.trail!.toUpperCase(),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: style,
+                    ),
+                  ),
+                ],
+                if (showChevron) ...[
+                  SizedBox(width: 4 * scale),
+                  Icon(
+                    Icons.keyboard_arrow_down_rounded,
+                    size: (widget.compact ? 19.0 : 21.0) * scale,
+                    color: baseColor,
+                  ),
+                ],
               ],
-            ],
+            ),
           ),
         ),
       ],
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final canSwitch = _interactive;
+    final row = _buildEyebrowRow(context, showChevron: canSwitch);
+    if (!canSwitch) return row;
+    final open = _entry != null;
+    return Semantics(
+      button: true,
+      expanded: open,
+      label: '${widget.label}, ${l10n(context).usersSwitchUser}',
+      child: MouseRegion(
+        cursor: SystemMouseCursors.click,
+        child: GestureDetector(
+          key: const ValueKey('ks-eyebrow-switcher'),
+          behavior: HitTestBehavior.opaque,
+          onTap: _openShade,
+          child: Padding(
+            // Extends the touch target slightly around the mark and chevron
+            // without shifting the visual position of the eyebrow.
+            padding: const EdgeInsets.symmetric(vertical: 4),
+            child: Visibility(
+              visible: !open,
+              maintainSize: true,
+              maintainAnimation: true,
+              maintainState: true,
+              child: row,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _KsEyebrowShadeOverlay extends StatelessWidget {
+  const _KsEyebrowShadeOverlay({
+    required this.controller,
+    required this.label,
+    required this.compact,
+    required this.scale,
+    required this.color,
+    required this.cardLeft,
+    required this.cardTop,
+    required this.headerPadLeft,
+    required this.headerPadTop,
+    required this.minCardWidth,
+    required this.maxCardWidth,
+    required this.scope,
+    required this.onCollapse,
+    required this.onOpenSwitcher,
+  });
+
+  final AnimationController controller;
+  final String label;
+  final bool compact;
+  final double scale;
+  final Color? color;
+  final double cardLeft;
+  final double cardTop;
+  final double headerPadLeft;
+  final double headerPadTop;
+  final double minCardWidth;
+  final double maxCardWidth;
+  final KsEyebrowProfileScope scope;
+  final VoidCallback onCollapse;
+  final VoidCallback onOpenSwitcher;
+
+  static const _activeDotColor = Color(0xFF3FBF5F);
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final dark = theme.brightness == Brightness.dark;
+    final cardFill = dark
+        ? scheme.surfaceContainerHigh
+        : scheme.surfaceContainerLowest;
+    final clusterFill = dark
+        ? scheme.surfaceContainerHighest
+        : scheme.surfaceContainer;
+    final markSize = (compact ? 24.0 : 28.0) * scale;
+    final avatarSize = compact ? 36.0 : 40.0;
+    final miniSize = compact ? 24.0 : 26.0;
+    final nameSize = compact ? 15.5 : 16.5;
+    final info = scope.summary(context);
+    final curved = CurvedAnimation(
+      parent: controller,
+      curve: Curves.easeOutCubic,
+      reverseCurve: Curves.easeInCubic,
+    );
+
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        GestureDetector(
+          key: const ValueKey('ks-eyebrow-shade-scrim'),
+          behavior: HitTestBehavior.translucent,
+          onTap: onCollapse,
+          child: const SizedBox.expand(),
+        ),
+        Positioned(
+          left: cardLeft,
+          top: cardTop,
+          child: AnimatedBuilder(
+            animation: curved,
+            builder: (context, _) {
+              final t = curved.value;
+              final labelColor = Color.lerp(
+                color ?? scheme.onSurfaceVariant,
+                scheme.onSurface,
+                t,
+              )!;
+              final headerStyle = TextStyle(
+                fontSize: 12.5 * scale,
+                fontWeight: FontWeight.w600,
+                letterSpacing: .8 * scale,
+                color: labelColor,
+              );
+              return ConstrainedBox(
+                constraints: BoxConstraints(
+                  minWidth: minCardWidth,
+                  maxWidth: maxCardWidth,
+                ),
+                child: IntrinsicWidth(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: cardFill.withValues(alpha: 0.55 + 0.45 * t),
+                      borderRadius: BorderRadius.circular(18),
+                      border: Border.all(
+                        color: scheme.outlineVariant.withValues(alpha: t),
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(
+                            alpha: (dark ? 0.45 : 0.16) * t,
+                          ),
+                          blurRadius: 28,
+                          offset: Offset(0, 12 * t),
+                        ),
+                      ],
+                    ),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(18),
+                      child: Material(
+                        type: MaterialType.transparency,
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            InkWell(
+                              key: const ValueKey('ks-eyebrow-shade-header'),
+                              onTap: onCollapse,
+                              child: Padding(
+                                padding: EdgeInsets.fromLTRB(
+                                  headerPadLeft,
+                                  headerPadTop,
+                                  14,
+                                  10,
+                                ),
+                                child: Row(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Flexible(
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          SvgPicture.asset(
+                                            'assets/branding/mark.svg',
+                                            width: markSize,
+                                            height: markSize,
+                                          ),
+                                          SizedBox(width: 10 * scale),
+                                          Flexible(
+                                            child: Padding(
+                                              padding: EdgeInsets.only(
+                                                top: 3 * scale,
+                                              ),
+                                              child: Text(
+                                                label.toUpperCase(),
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
+                                                style: headerStyle,
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    const SizedBox(width: 12),
+                                    Padding(
+                                      padding: EdgeInsets.only(top: 2 * scale),
+                                      child: Transform.rotate(
+                                        angle: math.pi * t,
+                                        child: Icon(
+                                          Icons.keyboard_arrow_down_rounded,
+                                          size:
+                                              (compact ? 19.0 : 21.0) * scale,
+                                          color: labelColor,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                            ClipRect(
+                              child: Align(
+                                alignment: Alignment.topCenter,
+                                heightFactor: t,
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  children: [
+                                    Divider(
+                                      height: 1,
+                                      thickness: 1,
+                                      color: scheme.outlineVariant,
+                                    ),
+                                    InkWell(
+                                      key: const ValueKey(
+                                        'ks-eyebrow-open-switcher',
+                                      ),
+                                      onTap: onOpenSwitcher,
+                                      child: Padding(
+                                        padding: EdgeInsets.fromLTRB(
+                                          headerPadLeft,
+                                          11,
+                                          12,
+                                          12,
+                                        ),
+                                        child: Row(
+                                          children: [
+                                            SizedBox(
+                                              width: avatarSize,
+                                              height: avatarSize,
+                                              child: Stack(
+                                                clipBehavior: Clip.none,
+                                                children: [
+                                                  info.activeAvatar(
+                                                    context,
+                                                    avatarSize,
+                                                  ),
+                                                  Positioned(
+                                                    right: -1,
+                                                    bottom: -1,
+                                                    child: Container(
+                                                      width: 12,
+                                                      height: 12,
+                                                      decoration: BoxDecoration(
+                                                        shape: BoxShape.circle,
+                                                        color: _activeDotColor,
+                                                        border: Border.all(
+                                                          color: cardFill,
+                                                          width: 2,
+                                                        ),
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
+                                            const SizedBox(width: 12),
+                                            Expanded(
+                                              child: Text(
+                                                info.activeName,
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
+                                                style: TextStyle(
+                                                  fontSize: nameSize,
+                                                  fontWeight: FontWeight.w600,
+                                                  color: scheme.onSurface,
+                                                ),
+                                              ),
+                                            ),
+                                            const SizedBox(width: 14),
+                                            _KsOtherProfilesCluster(
+                                              others: info.otherAvatars,
+                                              miniSize: miniSize,
+                                              fill: clusterFill,
+                                              border: scheme.outlineVariant,
+                                              ink: scheme.onSurfaceVariant,
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _KsOtherProfilesCluster extends StatelessWidget {
+  const _KsOtherProfilesCluster({
+    required this.others,
+    required this.miniSize,
+    required this.fill,
+    required this.border,
+    required this.ink,
+  });
+
+  final List<Widget Function(BuildContext context, double size)> others;
+  final double miniSize;
+  final Color fill;
+  final Color border;
+  final Color ink;
+
+  @override
+  Widget build(BuildContext context) {
+    final extra = others.length > 3 ? others.length - 2 : 0;
+    final shownCount = extra > 0 ? 2 : math.min(3, others.length);
+    final totalDiscs = shownCount + (extra > 0 ? 1 : 0);
+    final ringSize = miniSize + 4;
+    final step = miniSize - 6;
+    final stackWidth = totalDiscs <= 0
+        ? 0.0
+        : ringSize + step * (totalDiscs - 1);
+
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: fill,
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: border),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(5, 4, 6, 4),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (totalDiscs > 0) ...[
+              SizedBox(
+                width: stackWidth,
+                height: ringSize,
+                child: Stack(
+                  children: [
+                    for (var i = 0; i < shownCount; i++)
+                      Positioned(
+                        left: i * step,
+                        top: 0,
+                        child: Container(
+                          width: ringSize,
+                          height: ringSize,
+                          padding: const EdgeInsets.all(2),
+                          decoration: BoxDecoration(
+                            color: fill,
+                            shape: BoxShape.circle,
+                          ),
+                          child: others[i](context, miniSize),
+                        ),
+                      ),
+                    if (extra > 0)
+                      Positioned(
+                        left: shownCount * step,
+                        top: 0,
+                        child: Container(
+                          width: ringSize,
+                          height: ringSize,
+                          padding: const EdgeInsets.all(2),
+                          decoration: BoxDecoration(
+                            color: fill,
+                            shape: BoxShape.circle,
+                          ),
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              color: border,
+                              shape: BoxShape.circle,
+                            ),
+                            child: Center(
+                              child: Text(
+                                '+$extra',
+                                style: TextStyle(
+                                  fontSize: miniSize * 0.42,
+                                  fontWeight: FontWeight.w700,
+                                  color: Theme.of(context).colorScheme.onSurface,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 2),
+            ],
+            Icon(Icons.chevron_right_rounded, size: 18, color: ink),
+          ],
+        ),
+      ),
     );
   }
 }

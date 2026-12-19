@@ -70,6 +70,7 @@ Tapping the active user opens a full-screen profile switcher showing circular Ho
 You can open the profile switcher from:
 
 - The header of the Classic drawer menu or the Quick Controls header pill (while **Show profile switcher in menus** is on).
+- The top-left view header (the Kiosk Satellite mark and view name with a down chevron) on the Music Library, Calendar, To-do, Alarms, Timers, App Launcher and Intercom screens when profile switching is available.
 - A **Profile switcher** card on a [native dashboard](native-dashboards.md#profile-switcher) in **Compact** or **User chips** layout.
 - The **Switch user** [gesture action](gestures.md).
 - A `ks://users` or `ks://users/<user id or name>` [dashboard link](dashboard-links.md).
@@ -78,10 +79,12 @@ You can open the profile switcher from:
 
 ## What Changes With the Active Profile
 
-- **Dashboards:** Classic and Compass navigation route to the active user's **Personal dashboard** when one is set, including home-return timers and URL Filter exemptions, and close any temporary dashboard overlay from the previous user.
+Switching profiles stays on the view currently on screen and updates its permissions, visibility and personal data in place. The kiosk only returns to the home dashboard if the new user's role does not allow the open view.
+
+- **Dashboards:** Classic and Compass navigation use the active user's **Personal dashboard** as the home dashboard when one is set, including home-return timers and URL Filter exemptions, swapping the home dashboard in place when it is on screen.
 - **Home Assistant WebView session:** When the active user has a **Personal access token**, the Home Assistant WebView swaps cleanly to that user's token so Home Assistant's own sidebar, user-scoped views and `user` conditions match them. Users without a personal token stay on the kiosk's main Home Assistant token.
-- **Music Assistant:** The [Music Library](music-library.md) and the Music Assistant web overlay switch to the active user's personal Music Assistant token so favorites, playlists and recently played items belong to them.
-- **Calendar and To-do:** Opening the [Calendar](calendar.md) or [To-do](todo.md) view focuses the active user's personal calendar or list when no live face focus overrides it, and hides any other user's personal calendar or list that has **Keep personal calendar and to-do list private** turned on.
+- **Music Assistant:** The [Music Library](music-library.md) and the Music Assistant web overlay reload in place with the active user's personal Music Assistant token so favorites, playlists and recently played items belong to them.
+- **Calendar and To-do:** The [Calendar](calendar.md) and [To-do](todo.md) views focus the active user's personal calendar or list when no live face focus overrides it, and immediately hide or reveal any personal calendar or list that has **Keep personal calendar and to-do list private** turned on.
 - **Native Dashboards:** Cards, sections and views can show or hide based on **Active user** (`active_user`) and **Active role** (`active_role`) [visibility conditions](native-dashboards.md#visibility), with a **Preview as** selector in the editor.
 - **Voice commands:** When [Voice Match](voice-match.md) is off, `"my"` calendar, to-do list, playlist and location commands, voice music requests and [realtime conversation](voice-satellite.md#realtime-conversations) speaker context and MCP tool calls use the active non-Guest user's associations and personal tokens.
 

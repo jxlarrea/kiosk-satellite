@@ -271,15 +271,43 @@ class _MusicLibraryScreenState extends State<MusicLibraryScreen>
   void _sourceChanged() {
     final source = c.musicLibrary.source.value;
     if (identical(source, _source) && _source != null) return;
+    final prevPlace = _place;
+    final prevSearched = _searched;
+    final prevSearchKind = _searchKind;
+    final prevQuery = _query.text;
     setState(() {
       _source = source;
       _stack.clear();
       _futures.clear();
+      _categories = source == null ? null : _loadCategories(source);
+      _roots = source is HaLibrarySource ? _loadRoots(source) : null;
+      if (source != null &&
+          prevPlace.nav == 'library' &&
+          prevPlace.category != null) {
+        final sameCat = source.shownCategories
+            .where((cat) => cat.key == prevPlace.category!.key)
+            .firstOrNull;
+        if (sameCat != null) {
+          _searched = '';
+          _searchKind = null;
+          _query.clear();
+          _place = _Place('library', category: sameCat);
+          return;
+        }
+      }
+      if (source != null &&
+          prevPlace.nav == 'search' &&
+          source.hasSearch &&
+          prevSearched.isNotEmpty) {
+        _searched = prevSearched;
+        _searchKind = prevSearchKind;
+        _query.text = prevQuery;
+        _place = _Place('search');
+        return;
+      }
       _searched = '';
       _searchKind = null;
       _query.clear();
-      _categories = source == null ? null : _loadCategories(source);
-      _roots = source is HaLibrarySource ? _loadRoots(source) : null;
       _place = source == null || source.hasDiscover
           ? _Place('discover')
           : source is HaLibrarySource || source is PluginLibrarySource

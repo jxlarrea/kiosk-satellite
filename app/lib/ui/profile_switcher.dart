@@ -4,9 +4,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../app_container.dart';
+import '../core/events.dart';
 import '../l10n/generated/message_lookup.dart';
 import '../l10n/messages.dart';
 import '../managers/calendar/calendar_model.dart' show parseRgb;
+import '../managers/settings/definitions.dart' as defs;
 import '../managers/users/user_model.dart';
 import 'kit.dart';
 import 'theme.dart';
@@ -29,23 +31,37 @@ String localizedRoleName(BuildContext context, KioskRole role) =>
       _ => role.name,
     };
 
+/// Resolves [user]'s accent color for avatar rings and active indicators,
+/// lifted slightly on dark surfaces so deeper palette colors read clearly.
+Color userAccentColor(KioskUser user, [Brightness? brightness]) {
+  final (r, g, b) = parseRgb(user.color) ?? (107, 114, 128);
+  final base = Color.fromARGB(255, r, g, b);
+  return brightness == Brightness.dark
+      ? Color.lerp(base, Colors.white, 0.14)!
+      : base;
+}
+
 /// Circular user avatar showing their Home Assistant person picture when
 /// available, falling back to an initial on their accent color (or a person
-/// glyph for Guest).
+/// glyph for Guest), framed by a circular border in the user's color when
+/// [showRing] is true.
 class UserAvatar extends StatelessWidget {
   const UserAvatar({
     super.key,
     required this.user,
     this.picture,
     this.size = 36,
+    this.showRing = true,
   });
 
   final KioskUser user;
   final ({String url, Map<String, String> headers})? picture;
   final double size;
+  final bool showRing;
 
   @override
   Widget build(BuildContext context) {
+    final brightness = Theme.of(context).brightness;
     final (r, g, b) = parseRgb(user.color) ?? (107, 114, 128);
     final bg = Color.fromARGB(
       255,
@@ -53,45 +69,78 @@ class UserAvatar extends StatelessWidget {
       (g * 0.82).round(),
       (b * 0.82).round(),
     );
+    final ringColor = userAccentColor(user, brightness);
+    final ringWidth = !showRing
+        ? 0.0
+        : size < 28
+        ? 1.6
+        : size < 44
+        ? 2.0
+        : 2.5;
+    final gap = !showRing
+        ? 0.0
+        : size < 28
+        ? 1.0
+        : 1.5;
+    final innerSize = (size - 2 * (ringWidth + gap)).clamp(4.0, size);
+
     final trimmed = user.name.trim();
     final initial = trimmed.isEmpty
         ? '?'
         : String.fromCharCode(trimmed.runes.first).toUpperCase();
 
-    Widget fallback() => Center(
-      child: user.isGuest
-          ? Icon(
-              Icons.person_outline,
-              size: size * 0.52,
-              color: Colors.white,
-            )
-          : Text(
-              initial,
-              style: TextStyle(
+    Widget fallback() => ColoredBox(
+      color: bg,
+      child: Center(
+        child: user.isGuest
+            ? Icon(
+                Icons.person_outline,
+                size: innerSize * 0.54,
                 color: Colors.white,
-                fontSize: size * 0.42,
-                fontWeight: FontWeight.w600,
-                height: 1,
+              )
+            : Text(
+                initial,
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: innerSize * 0.43,
+                  fontWeight: FontWeight.w600,
+                  height: 1,
+                ),
               ),
-            ),
+      ),
     );
 
     final req = picture;
+    final inner = ClipOval(
+      child: SizedBox(
+        width: innerSize,
+        height: innerSize,
+        child: req == null
+            ? fallback()
+            : ColoredBox(
+                color: bg,
+                child: Image.network(
+                  req.url,
+                  headers: req.headers,
+                  width: innerSize,
+                  height: innerSize,
+                  fit: BoxFit.cover,
+                  errorBuilder: (_, _, _) => fallback(),
+                ),
+              ),
+      ),
+    );
+
+    if (!showRing) return inner;
     return Container(
       width: size,
       height: size,
-      decoration: BoxDecoration(color: bg, shape: BoxShape.circle),
-      clipBehavior: Clip.antiAlias,
-      child: req == null
-          ? fallback()
-          : Image.network(
-              req.url,
-              headers: req.headers,
-              width: size,
-              height: size,
-              fit: BoxFit.cover,
-              errorBuilder: (_, _, _) => fallback(),
-            ),
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        border: Border.all(color: ringColor, width: ringWidth),
+      ),
+      child: inner,
     );
   }
 }
@@ -432,6 +481,7 @@ class _ProfileSwitcherScreenState extends State<_ProfileSwitcherScreen> {
                     child: KsEyebrow(
                       label: s.usersSwitchUser,
                       compact: shortHeight,
+                      allowProfileSwitch: false,
                     ),
                   ),
                   if (_stage != _SwitchStage.switching)
@@ -539,6 +589,8 @@ class _ProfileSwitcherScreenState extends State<_ProfileSwitcherScreen> {
     final keyHeight = shortHeight ? 44.0 : (compact ? 50.0 : 58.0);
     final keyGap = shortHeight ? 8.0 : 12.0;
 
+    final targetAccent = userAccentColor(target, theme.brightness);
+
     final identityAndDots = Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -546,9 +598,14 @@ class _ProfileSwitcherScreenState extends State<_ProfileSwitcherScreen> {
           padding: const EdgeInsets.all(5),
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            border: Border.all(color: scheme.primary, width: 3),
+            border: Border.all(color: targetAccent, width: 3),
           ),
-          child: UserAvatar(user: target, picture: pic, size: avatarSize),
+          child: UserAvatar(
+            user: target,
+            picture: pic,
+            size: avatarSize,
+            showRing: false,
+          ),
         ),
         SizedBox(height: shortHeight ? 10 : 14),
         Text(
@@ -583,12 +640,10 @@ class _ProfileSwitcherScreenState extends State<_ProfileSwitcherScreen> {
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     color: i < _digits.length
-                        ? scheme.primary
+                        ? targetAccent
                         : Colors.transparent,
                     border: Border.all(
-                      color: i < _digits.length
-                          ? scheme.primary
-                          : scheme.outline,
+                      color: i < _digits.length ? targetAccent : scheme.outline,
                       width: 2,
                     ),
                   ),
@@ -731,6 +786,8 @@ class _ProfileSwitcherScreenState extends State<_ProfileSwitcherScreen> {
         : c.users.pictureRequest(target.personEntity);
     final displayName = localizedUserName(context, target);
 
+    final targetAccent = userAccentColor(target, theme.brightness);
+
     return Column(
       key: ValueKey('switching_${target.id}'),
       mainAxisSize: MainAxisSize.min,
@@ -739,12 +796,13 @@ class _ProfileSwitcherScreenState extends State<_ProfileSwitcherScreen> {
           padding: const EdgeInsets.all(6),
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            border: Border.all(color: scheme.primary, width: 3.5),
+            border: Border.all(color: targetAccent, width: 3.5),
           ),
           child: UserAvatar(
             user: target,
             picture: pic,
             size: shortHeight ? 96 : (compact ? 116 : 148),
+            showRing: false,
           ),
         ),
         SizedBox(height: shortHeight ? 12 : 18),
@@ -797,6 +855,7 @@ class _ProfileCircleTile extends StatelessWidget {
     final scheme = theme.colorScheme;
     final badgeSize = shortHeight ? 28.0 : 34.0;
     final nameSize = shortHeight ? 17.0 : (compact ? 18.5 : 21.0);
+    final accent = userAccentColor(user, theme.brightness);
 
     return Semantics(
       button: true,
@@ -824,15 +883,16 @@ class _ProfileCircleTile extends StatelessWidget {
                         shape: BoxShape.circle,
                         border: Border.all(
                           color: active
-                              ? scheme.primary
-                              : scheme.outlineVariant,
-                          width: active ? 3.5 : 1.8,
+                              ? accent
+                              : accent.withValues(alpha: 0.78),
+                          width: active ? 3.5 : 2.4,
                         ),
                       ),
                       child: UserAvatar(
                         user: user,
                         picture: picture,
                         size: avatarSize,
+                        showRing: false,
                       ),
                     ),
                     if (active)
@@ -843,7 +903,7 @@ class _ProfileCircleTile extends StatelessWidget {
                           width: badgeSize,
                           height: badgeSize,
                           decoration: BoxDecoration(
-                            color: scheme.primary,
+                            color: accent,
                             shape: BoxShape.circle,
                             border: Border.all(
                               color: scheme.surface,
@@ -853,7 +913,7 @@ class _ProfileCircleTile extends StatelessWidget {
                           child: Icon(
                             Icons.check,
                             size: shortHeight ? 15 : 18,
-                            color: scheme.onPrimary,
+                            color: Colors.white,
                           ),
                         ),
                       )
@@ -886,8 +946,8 @@ class _ProfileCircleTile extends StatelessWidget {
                   textAlign: TextAlign.center,
                   style: theme.textTheme.titleLarge?.copyWith(
                     fontSize: nameSize,
-                    fontWeight: FontWeight.w600,
-                    color: active ? scheme.primary : scheme.onSurface,
+                    fontWeight: active ? FontWeight.w700 : FontWeight.w600,
+                    color: active ? accent : scheme.onSurface,
                   ),
                 ),
               ],
@@ -1097,5 +1157,122 @@ class CompassProfileSwitcherPill extends StatelessWidget {
         ),
       );
     },
+  );
+}
+
+/// Supplies [KsEyebrowProfileScope] to every full-screen view so tapping the
+/// top-left [KsEyebrow] reveals the active profile and opens the profile
+/// switcher when multiple users are available.
+class KioskEyebrowProfileHost extends StatefulWidget {
+  const KioskEyebrowProfileHost({
+    super.key,
+    required this.container,
+    required this.child,
+  });
+
+  final AppContainer container;
+  final Widget child;
+
+  @override
+  State<KioskEyebrowProfileHost> createState() =>
+      _KioskEyebrowProfileHostState();
+}
+
+class _KioskEyebrowProfileHostState extends State<KioskEyebrowProfileHost> {
+  final _gateBump = ValueNotifier<int>(0);
+  StreamSubscription<SettingChanged>? _settingSub;
+  StreamSubscription<ScreensaverStateChanged>? _saverSub;
+
+  AppContainer get c => widget.container;
+
+  late Listenable _merged = _buildMerged();
+
+  Listenable _buildMerged() => Listenable.merge([
+    c.users.activeUser,
+    c.users.revision,
+    c.users.pictures,
+    _gateBump,
+  ]);
+
+  @override
+  void initState() {
+    super.initState();
+    _subscribe();
+  }
+
+  @override
+  void didUpdateWidget(KioskEyebrowProfileHost old) {
+    super.didUpdateWidget(old);
+    if (old.container != widget.container) {
+      _settingSub?.cancel();
+      _saverSub?.cancel();
+      _merged = _buildMerged();
+      _subscribe();
+    }
+  }
+
+  void _subscribe() {
+    _settingSub = c.bus.on<SettingChanged>().listen((e) {
+      if (e.key == defs.lockdownEnabled.key) _gateBump.value++;
+    });
+    _saverSub = c.bus.on<ScreensaverStateChanged>().listen((_) {
+      _gateBump.value++;
+    });
+  }
+
+  @override
+  void dispose() {
+    _settingSub?.cancel();
+    _saverSub?.cancel();
+    _gateBump.dispose();
+    super.dispose();
+  }
+
+  bool _canSwitch() =>
+      !c.kiosk.lockdownActive &&
+      !c.screensaver.isActive &&
+      c.users.showSwitcherInMenus;
+
+  String _activeUserId() => c.users.activeUser.value.id;
+
+  Widget _avatarFor(KioskUser user, double size) {
+    final pic = user.personEntity.isEmpty
+        ? null
+        : c.users.pictureRequest(user.personEntity);
+    return UserAvatar(user: user, picture: pic, size: size);
+  }
+
+  KsEyebrowProfileSummary _summary(BuildContext context) {
+    final active = c.users.activeUser.value;
+    final others = [
+      for (final user in c.users.selectableUsers)
+        if (user.id != active.id) user,
+    ];
+    return KsEyebrowProfileSummary(
+      activeName: localizedUserName(context, active),
+      activeAvatar: (_, size) => _avatarFor(active, size),
+      otherAvatars: [
+        for (final other in others) (_, size) => _avatarFor(other, size),
+      ],
+    );
+  }
+
+  void _openSwitcher(BuildContext context) {
+    if (!_canSwitch()) return;
+    final navContext = Navigator.of(context, rootNavigator: true).context;
+    unawaited(showProfileSwitcherDialog(navContext, c));
+  }
+
+  void _onTouch() => c.bus.publish(const ActivityDetected(source: 'touch'));
+
+  @override
+  Widget build(BuildContext context) => KsEyebrowProfileScope(
+    changes: _merged,
+    canSwitch: _canSwitch,
+    activeUserId: _activeUserId,
+    summary: _summary,
+    onOpenSwitcher: _openSwitcher,
+    onTouch: _onTouch,
+    child: widget.child,
   );
 }

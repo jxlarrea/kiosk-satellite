@@ -1649,10 +1649,17 @@ class _KioskDashboardTodo implements DashboardTodo {
   List<TodoList> get lists => c.todo.shown;
 
   @override
-  List<TodoList> get all => c.todo.lists.value;
+  List<TodoList> get all => [
+    for (final l in c.todo.lists.value)
+      if (c.todo.visibleToActiveUser?.call(l) ?? true) l,
+  ];
 
   @override
-  TodoList? list(String entity) => c.todo.list(entity);
+  TodoList? list(String entity) {
+    final l = c.todo.list(entity);
+    if (l == null) return null;
+    return (c.todo.visibleToActiveUser?.call(l) ?? true) ? l : null;
+  }
 
   @override
   List<TodoItem>? items(String entity) => c.todo.items.value[entity];

@@ -803,6 +803,20 @@ class _KioskScreenState extends State<KioskScreen>
     if (!perms.apps && c.launcher.visible.value) {
       c.launcher.visible.value = false;
     }
+    if (c.browser.overlayUrl.value case final url?) {
+      final isMa = isMusicAssistantOrigin(
+        url,
+        c.settings.get(defs.sendspinMaUrl),
+      );
+      if ((isMa && !perms.media) || (!isMa && !perms.dashboards)) {
+        c.browser.dismissOverlay();
+      }
+    }
+    if (!perms.dashboards &&
+        !_compass.enabled &&
+        c.nativeDashboards.current.value != null) {
+      c.nativeDashboards.close();
+    }
   }
 
   void _syncActiveUserSession({required bool switchedUser}) {
@@ -813,20 +827,18 @@ class _KioskScreenState extends State<KioskScreen>
     _lastEffectiveHaToken = nextToken;
     _lastEffectiveStartUrl = nextStart;
 
-    if (switchedUser) {
-      c.browser.dismissOverlay();
-    }
-    if ((switchedUser || startChanged) &&
-        !_compass.enabled &&
-        c.nativeDashboards.current.value != null) {
-      c.nativeDashboards.close();
+    if (!_compass.enabled &&
+        _drawer.value > 0 &&
+        _menuRestrictedByDefault &&
+        !_quickMenuAvailable) {
+      _closeDrawer();
     }
 
     if (tokenChanged && c.settings.get(defs.haAutoLogin)) {
       setState(() {
         _drawerRestricted = _menuRestrictedByDefault;
         _webViewEpoch++;
-        _rebuildFromStart = true;
+        _rebuildFromStart = startChanged;
         _autoLoginReplace = '${DateTime.now().microsecondsSinceEpoch}';
       });
       return;
@@ -2356,9 +2368,11 @@ class _KioskScreenState extends State<KioskScreen>
               ),
             ),
           );
-    return Scaffold(
-      backgroundColor: Colors.black,
-      body: CompassGestureLayer(
+    return KioskEyebrowProfileHost(
+      container: c,
+      child: Scaffold(
+        backgroundColor: Colors.black,
+        body: CompassGestureLayer(
         controller: _compass,
         canAnimate: () => _activityAttached,
         child: Listener(
@@ -2844,6 +2858,7 @@ class _KioskScreenState extends State<KioskScreen>
           ),
         ),
       ),
+    ),
     );
   }
 
@@ -3513,6 +3528,8 @@ class _OverlayHostState extends State<_OverlayHost>
         c.dlna.media,
         c.dlna.transportState,
         c.dlna.pending,
+        c.users.activeUser,
+        c.users.revision,
       ]),
       builder: (context, _) {
         final url = c.browser.overlayUrl.value;

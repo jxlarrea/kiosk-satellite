@@ -28,6 +28,7 @@ import 'package:kiosk_satellite/managers/todo/todo_model.dart';
 import 'package:kiosk_satellite/managers/users/user_manager.dart';
 import 'package:kiosk_satellite/managers/users/user_model.dart';
 import 'package:kiosk_satellite/ui/kiosk_drawer.dart';
+import 'package:kiosk_satellite/ui/kit.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/dashboard_cards.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/dashboard_layout.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/dashboard_theme.dart';
@@ -1555,6 +1556,156 @@ void main() {
         expect(todoVisible(mayaTodo), isTrue);
 
         await users.dispose();
+      },
+    );
+
+    testWidgets(
+      'KsEyebrow expands connected shade with other-users cluster and opens full-screen Profile Switcher across target sizes',
+      (tester) async {
+        addTearDown(() {
+          tester.view.resetPhysicalSize();
+          tester.view.resetDevicePixelRatio();
+        });
+        tester.view.devicePixelRatio = 1.0;
+
+        SharedPreferences.setMockInitialValues({});
+        final container = AppContainer();
+        await container.settings.init();
+        await container.settings.set(defs.usersIdleRevertMinutes, '0');
+        await container.users.init();
+        addTearDown(() async {
+          await container.users.dispose();
+        });
+
+        Widget buildApp({bool allowSwitch = true, String? trail}) =>
+            MaterialApp(
+              home: KioskEyebrowProfileHost(
+                container: container,
+                child: Scaffold(
+                  body: Stack(
+                    children: [
+                      Positioned(
+                        top: 12,
+                        left: 16,
+                        child: KsEyebrow(
+                          label: 'Calendar',
+                          trail: trail,
+                          compact: true,
+                          allowProfileSwitch: allowSwitch,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            );
+
+        // Single-user mode: static eyebrow with no chevron button.
+        tester.view.physicalSize = const Size(787, 393);
+        await tester.pumpWidget(buildApp());
+        expect(find.text('CALENDAR'), findsOneWidget);
+        expect(find.byKey(const ValueKey('ks-eyebrow-switcher')), findsNothing);
+
+        // Add household profiles so multi-user switching becomes available.
+        await container.commands.execute('usersSaveUser', {
+          'name': 'Xavier',
+          'roleId': 'admin',
+          'pin': '2468',
+          'requirePinToSwitch': true,
+        });
+        await container.commands.execute('usersSaveUser', {
+          'name': 'Maya',
+          'roleId': 'household',
+        });
+        await container.commands.execute('usersSaveUser', {
+          'name': 'Leo',
+          'roleId': 'restricted',
+        });
+        await tester.pump();
+        expect(
+          find.byKey(const ValueKey('ks-eyebrow-switcher')),
+          findsOneWidget,
+        );
+
+        // Verify unfolding and collapsing across S8, Show 8, Show 5 and phones.
+        const sizes = <Size>[
+          Size(1200, 800),
+          Size(960, 800),
+          Size(787, 393),
+          Size(360, 780),
+          Size(780, 360),
+        ];
+        for (final size in sizes) {
+          tester.view.physicalSize = size;
+          await tester.pumpWidget(buildApp());
+          await tester.pump();
+          expect(tester.takeException(), isNull);
+
+          await tester.tap(find.byKey(const ValueKey('ks-eyebrow-switcher')));
+          await tester.pumpAndSettle();
+          expect(tester.takeException(), isNull);
+          expect(
+            find.byKey(const ValueKey('ks-eyebrow-open-switcher')),
+            findsOneWidget,
+          );
+          expect(find.text('Guest'), findsOneWidget);
+          expect(find.text('Switch user'), findsNothing);
+
+          // Tapping outside collapses the shade cleanly.
+          await tester.tapAt(Offset(size.width - 12, size.height - 12));
+          await tester.pumpAndSettle();
+          expect(
+            find.byKey(const ValueKey('ks-eyebrow-open-switcher')),
+            findsNothing,
+          );
+        }
+
+        // Adding more users shows +N overflow in the cluster without overflow,
+        // and tapping opens the full-screen Profile Switcher.
+        await container.commands.execute('usersSaveUser', {
+          'name': 'Sofia',
+          'roleId': 'household',
+        });
+        await container.commands.execute('usersSaveUser', {
+          'name': 'Nico',
+          'roleId': 'household',
+        });
+        tester.view.physicalSize = const Size(787, 393);
+        await tester.pumpWidget(buildApp());
+        await tester.tap(find.byKey(const ValueKey('ks-eyebrow-switcher')));
+        await tester.pumpAndSettle();
+        expect(find.text('+3'), findsOneWidget);
+
+        await tester.tap(
+          find.byKey(const ValueKey('ks-eyebrow-open-switcher')),
+        );
+        await tester.pumpAndSettle();
+        expect(
+          find.byKey(const ValueKey('ks-eyebrow-open-switcher')),
+          findsNothing,
+        );
+        expect(find.text('Maya'), findsOneWidget);
+        await tester.tap(find.text('Maya'));
+        await tester.pumpAndSettle();
+        expect(container.users.activeUser.value.name, 'Maya');
+
+        // Sub-step trails and allowProfileSwitch=false keep the eyebrow static.
+        await tester.pumpWidget(buildApp(trail: 'Set a timer'));
+        await tester.pump();
+        expect(find.byKey(const ValueKey('ks-eyebrow-switcher')), findsNothing);
+
+        await tester.pumpWidget(buildApp(allowSwitch: false));
+        await tester.pump();
+        expect(find.byKey(const ValueKey('ks-eyebrow-switcher')), findsNothing);
+
+        // Roles without switchProfiles also hide the chevron.
+        final leo = container.users.users.value.firstWhere(
+          (u) => u.name == 'Leo',
+        );
+        container.users.switchActiveUser(leo.id, bypassPin: true);
+        await tester.pumpWidget(buildApp());
+        await tester.pump();
+        expect(find.byKey(const ValueKey('ks-eyebrow-switcher')), findsNothing);
       },
     );
   });

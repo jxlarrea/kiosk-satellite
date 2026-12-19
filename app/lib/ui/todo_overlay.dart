@@ -113,6 +113,7 @@ class _TodoScreenState extends State<TodoScreen> {
   Timer? _rollover;
   StreamSubscription<SettingChanged>? _settingsSub;
   StreamSubscription<ActiveUserChanged>? _activeUserSub;
+  StreamSubscription<UsersDirectoryChanged>? _usersDirSub;
   final _add = TextEditingController();
   final _addFocus = FocusNode();
   bool _shown = true;
@@ -162,15 +163,33 @@ class _TodoScreenState extends State<TodoScreen> {
       if (e.key.startsWith('todo.')) _rebuild();
     });
     _activeUserSub = c.bus.on<ActiveUserChanged>().listen((_) {
-      if (!mounted || _addFocus.hasFocus || _dialogs > 0) return;
-      final next = todo.startList(fresh: true, among: _panel ? _lists : null);
-      if (next != _list) {
+      if (!mounted) return;
+      _touchHold?.cancel();
+      _focusedFor = null;
+      final currentAllowed = _smart || _lists.any((l) => l.entity == _list);
+      if (!currentAllowed) {
         _add.clear();
-        setState(() {
+        _addFocus.unfocus();
+      }
+      if (!currentAllowed || (!_addFocus.hasFocus && _dialogs == 0)) {
+        final next = todo.startList(fresh: true, among: _panel ? _lists : null);
+        if (next != _list) {
+          _add.clear();
           _list = next;
           _doneOpen = true;
-        });
+        }
       }
+      setState(() {});
+    });
+    _usersDirSub = c.bus.on<UsersDirectoryChanged>().listen((_) {
+      if (!mounted) return;
+      if (!_smart && !_lists.any((l) => l.entity == _list)) {
+        _add.clear();
+        _addFocus.unfocus();
+        _list = todo.startList(fresh: true, among: _panel ? _lists : null);
+        _doneOpen = true;
+      }
+      setState(() {});
     });
   }
 
@@ -196,6 +215,7 @@ class _TodoScreenState extends State<TodoScreen> {
     _rollover?.cancel();
     _settingsSub?.cancel();
     _activeUserSub?.cancel();
+    _usersDirSub?.cancel();
     _hearDialogs(false);
     _touchHold?.cancel();
     todo.focus.removeListener(_onFace);

@@ -371,6 +371,12 @@ class _DashboardUserDisc extends StatelessWidget {
     final t = scope.theme;
     final (r, g, b) = parseRgb(user.color) ?? (107, 114, 128);
     final rawAccent = Color.fromARGB(255, r, g, b);
+    final ringColor = t.dark
+        ? Color.lerp(rawAccent, Colors.white, .16)!
+        : rawAccent;
+    final ringWidth = size < 30 ? 1.6 : 2.0;
+    final gap = size < 30 ? 1.0 : 1.4;
+    final innerSize = (size - 2 * (ringWidth + gap)).clamp(4.0, size);
     final bg = t.glass
         ? (user.isGuest
               ? Colors.white.withValues(alpha: .22)
@@ -387,42 +393,61 @@ class _DashboardUserDisc extends StatelessWidget {
         ? '?'
         : String.fromCharCode(trimmed.runes.first).toUpperCase();
 
-    Widget fallback() => Center(
-      child: user.isGuest
-          ? Icon(Icons.person_outline, size: size * .54, color: Colors.white)
-          : Text(
-              initial,
-              style: TextStyle(
+    Widget fallback() => ColoredBox(
+      color: bg,
+      child: Center(
+        child: user.isGuest
+            ? Icon(
+                Icons.person_outline,
+                size: innerSize * .56,
                 color: Colors.white,
-                fontSize: size * .42,
-                fontWeight: FontWeight.w600,
-                height: 1,
-                shadows: const [],
+              )
+            : Text(
+                initial,
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: innerSize * .44,
+                  fontWeight: FontWeight.w600,
+                  height: 1,
+                  shadows: const [],
+                ),
               ),
-            ),
+      ),
     );
 
     final req = picture;
-    final px = (size * MediaQuery.devicePixelRatioOf(context)).ceil();
+    final px = (innerSize * MediaQuery.devicePixelRatioOf(context)).ceil();
     return Container(
       width: size,
       height: size,
-      decoration: BoxDecoration(color: bg, shape: BoxShape.circle),
-      clipBehavior: Clip.antiAlias,
-      child: req == null
-          ? fallback()
-          : Image(
-              image: SizedImage.network(
-                req.url,
-                headers: req.headers,
-                width: px,
-                height: px,
-              ),
-              width: size,
-              height: size,
-              fit: BoxFit.cover,
-              errorBuilder: (_, _, _) => fallback(),
-            ),
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        border: Border.all(color: ringColor, width: ringWidth),
+      ),
+      child: ClipOval(
+        child: SizedBox(
+          width: innerSize,
+          height: innerSize,
+          child: req == null
+              ? fallback()
+              : ColoredBox(
+                  color: bg,
+                  child: Image(
+                    image: SizedImage.network(
+                      req.url,
+                      headers: req.headers,
+                      width: px,
+                      height: px,
+                    ),
+                    width: innerSize,
+                    height: innerSize,
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, _, _) => fallback(),
+                  ),
+                ),
+        ),
+      ),
     );
   }
 }

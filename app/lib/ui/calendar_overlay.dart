@@ -387,6 +387,8 @@ class _CalendarScreenState extends State<CalendarScreen> {
   Timer? _idle;
   Timer? _midnight;
   StreamSubscription<SettingChanged>? _settingsSub;
+  StreamSubscription<ActiveUserChanged>? _activeUserSub;
+  StreamSubscription<UsersDirectoryChanged>? _usersDirSub;
   StreamSubscription<FullscreenViewChanged>? _nowPlayingSub;
   NavigatorState? _navigator;
 
@@ -481,6 +483,21 @@ class _CalendarScreenState extends State<CalendarScreen> {
         _syncTodo();
       }
     });
+    _activeUserSub = c.bus.on<ActiveUserChanged>().listen((_) {
+      if (!mounted) return;
+      _touchHold?.cancel();
+      _focusedFor = null;
+      _watch();
+      _syncTodo();
+      setState(() => _focus = cal.focus.value);
+      _announceFocus();
+    });
+    _usersDirSub = c.bus.on<UsersDirectoryChanged>().listen((_) {
+      if (!mounted) return;
+      _watch();
+      _syncTodo();
+      setState(() => _focus = cal.focus.value);
+    });
     if (widget.screensaver) {
       cal.screensaverShown.value = true;
       // The close button follows Now Playing as the Compass center.
@@ -568,6 +585,8 @@ class _CalendarScreenState extends State<CalendarScreen> {
     _touchHold?.cancel();
     cal.focus.removeListener(_onFocus);
     _settingsSub?.cancel();
+    _activeUserSub?.cancel();
+    _usersDirSub?.cancel();
     // Idle or the screensaver closed the calendar under an open event or
     // form: take those down with it.
     final navigator = _navigator;
@@ -824,11 +843,15 @@ class _CalendarScreenState extends State<CalendarScreen> {
                 cal.features,
                 cal.highlight,
                 c.screensaver.faceLocked,
+                c.users.activeUser,
+                c.users.revision,
               ]),
               builder: (context, _) {
                 final narrow = layout == CalendarLayout.narrow;
                 final short = layout == CalendarLayout.short;
                 final compactTop = narrow || short;
+                final switcherEyebrow =
+                    !widget.screensaver && c.users.showSwitcherInMenus;
                 final size = MediaQuery.sizeOf(context);
                 // The to-do lists stand beside a wide calendar, where the
                 // To-do button puts them away and brings them back. A
@@ -861,9 +884,15 @@ class _CalendarScreenState extends State<CalendarScreen> {
                     Positioned(
                       top: compactTop ? 12 : 20,
                       left: compactTop ? 16 : 28,
-                      child: KsEyebrow(
-                        label: s.calendarTitle,
-                        compact: compactTop,
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(
+                          maxWidth: narrow ? 146 : 182,
+                        ),
+                        child: KsEyebrow(
+                          label: s.calendarTitle,
+                          compact: compactTop,
+                          allowProfileSwitch: !widget.screensaver,
+                        ),
                       ),
                     ),
                     // The chips sit in the top bar, centered between the
@@ -874,8 +903,10 @@ class _CalendarScreenState extends State<CalendarScreen> {
                     if (cal.enabled.isNotEmpty)
                       Positioned(
                         top: compactTop ? 2 : 8,
-                        left: narrow ? 150 : 200,
-                        right: narrow ? 52 : 200,
+                        left: narrow
+                            ? (switcherEyebrow ? 166 : 150)
+                            : (switcherEyebrow ? 214 : 200),
+                        right: narrow ? 52 : (switcherEyebrow ? 214 : 200),
                         height: compactTop ? 44 : 40,
                         child: _TopChips(
                           container: c,

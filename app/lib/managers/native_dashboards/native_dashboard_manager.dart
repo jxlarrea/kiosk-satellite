@@ -968,6 +968,12 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
       networkUp.value = e.up;
       if (e.up) socket.retryNow();
     });
+    _activeUserSub = bus.on<ActiveUserChanged>().listen(
+      (_) => _syncVisibleViewsForUser(),
+    );
+    _usersDirSub = bus.on<UsersDirectoryChanged>().listen(
+      (_) => _syncVisibleViewsForUser(),
+    );
     homeViewPath.addListener(_follow);
     moreInfo.addListener(_follow);
     popup.addListener(_follow);
@@ -1055,13 +1061,34 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
     }
     final d = byPath('${link!['path']}');
     if (d != null) {
-      // The same start dashboard stays on the view it is on.
-      final keep = home.value?.id == d.id ? homeViewPath.value : null;
-      if (keep == null || !d.views.any((v) => v.path == keep)) {
-        _show(d, keep ?? link['view'] as String?, homeViewPath);
+      final explicitView = link['view'] as String?;
+      if (explicitView != null && explicitView.isNotEmpty) {
+        _show(d, explicitView, homeViewPath);
+      } else {
+        // The same start dashboard stays on the view it is on.
+        final keep = home.value?.id == d.id ? homeViewPath.value : null;
+        if (keep == null || !d.views.any((v) => v.path == keep)) {
+          _show(d, keep, homeViewPath);
+        }
       }
     }
     home.value = d;
+  }
+
+  void _syncVisibleViewsForUser() {
+    if (editor.value != null) return;
+    final inputs = _ownInputs(_screenWidth);
+    void check(NativeDashboard? d, ValueNotifier<String?> path) {
+      if (d == null) return;
+      final shown = d.view(path.value);
+      if (!visibilityMet(shown.raw['visibility'], inputs)) {
+        final fallback = startView(d).path;
+        if (path.value != fallback) path.value = fallback;
+      }
+    }
+
+    check(home.value, homeViewPath);
+    check(current.value, viewPath);
   }
 
   /// The view [d] opens on when nothing names one: its first view whose
@@ -3260,6 +3287,8 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
   final networkUp = ValueNotifier<bool>(true);
   Timer? _unreachableGrace;
   StreamSubscription<NetworkStateChanged>? _network;
+  StreamSubscription<ActiveUserChanged>? _activeUserSub;
+  StreamSubscription<UsersDirectoryChanged>? _usersDirSub;
 
   void _reachMoved() {
     final onScreen =
@@ -3759,6 +3788,8 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
     socket.connected.removeListener(_reachMoved);
     _unreachableGrace?.cancel();
     await _network?.cancel();
+    await _activeUserSub?.cancel();
+    await _usersDirSub?.cancel();
     _idleReturnTimer?.cancel();
     _idleReturnVoiceCeiling?.cancel();
     for (final sub in _idleReturnSubs) {

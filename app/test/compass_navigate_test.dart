@@ -107,11 +107,13 @@ void main() {
         ),
       );
       c.nativeDashboards.dashboards.value = {
-        for (final path in const ['wall', 'office']) path: native(path),
+        for (final path in const ['wall', 'office', 'xavier', 'maya'])
+          path: native(path),
       };
       late CompassController compass;
       () async {
         await c.settings.init();
+        await c.users.init();
         await c.screensaver.init();
         await c.settings.setFromJson(
           defs.navCompassLayout.key,
@@ -129,6 +131,7 @@ void main() {
       body(async, c, compass);
 
       compass.dispose();
+      c.users.dispose();
       c.screensaver.dispose();
       c.settings.dispose();
       c.bus.dispose();
@@ -418,6 +421,138 @@ void main() {
         expect(c.nativeDashboards.current.value, isNull);
         async.elapse(const Duration(seconds: 5));
         expect(c.voiceTimers.visible.value, isTrue);
+      });
+    });
+  });
+
+  group('active user switches', () {
+    final multiUserLayout = {
+      'center': {'kind': 'native_dashboard', 'path': 'wall'},
+      'up': [
+        {'kind': 'menu'},
+      ],
+      'right': [
+        {'kind': 'calendar'},
+      ],
+      'down': [
+        {'kind': 'timers'},
+      ],
+    };
+
+    void seedUsers(FakeAsync async, AppContainer c) {
+      () async {
+        await c.commands.execute('usersSaveUser', {
+          'name': 'Xavier',
+          'roleId': 'admin',
+          'dashboard': 'ks://dashboard/xavier',
+        });
+        await c.commands.execute('usersSaveUser', {
+          'name': 'Maya',
+          'roleId': 'household',
+          'dashboard': 'ks://dashboard/maya',
+        });
+      }();
+      async.flushMicrotasks();
+    }
+
+    test('stays on Quick Controls and Compass side arms across user switches', () {
+      withCompass(multiUserLayout, (async, c, compass) {
+        seedUsers(async, c);
+        c.users.switchActiveUser('guest', bypassPin: true);
+        async.elapse(const Duration(milliseconds: 200));
+
+        // Open Quick Controls as Guest, then switch to Xavier (who has a
+        // personal dashboard). Quick Controls stays open in place.
+        compass.goMenu();
+        async.flushMicrotasks();
+        expect(compass.current.value, up);
+        expect(compass.menuVisible.value, isTrue);
+
+        c.users.switchActiveUser('u_xavier', bypassPin: true);
+        async.elapse(const Duration(milliseconds: 500));
+        expect(compass.current.value, up);
+        expect(compass.menuVisible.value, isTrue);
+
+        // Move to Calendar as Xavier, then switch to Maya (who also has a
+        // different personal dashboard). Calendar stays open in place.
+        compass.show(right);
+        async.elapse(const Duration(milliseconds: 200));
+        expect(compass.current.value, right);
+        expect(c.calendar.visible.value, isTrue);
+
+        c.users.switchActiveUser('u_maya', bypassPin: true);
+        async.elapse(const Duration(milliseconds: 500));
+        expect(compass.current.value, right);
+        expect(c.calendar.visible.value, isTrue);
+
+        // Going back to center afterward lands on Maya's personal dashboard.
+        compass.goCenter();
+        async.elapse(const Duration(milliseconds: 200));
+        expect(compass.current.value, CompassSlot.center);
+        expect(c.calendar.visible.value, isFalse);
+        expect(c.nativeDashboards.current.value?.path, 'maya');
+      });
+    });
+
+    test('returns to home only when the new role forbids the current view', () {
+      withCompass(multiUserLayout, (async, c, compass) {
+        seedUsers(async, c);
+        c.users.switchActiveUser('u_xavier', bypassPin: true);
+        async.elapse(const Duration(milliseconds: 200));
+
+        compass.show(right);
+        async.elapse(const Duration(milliseconds: 200));
+        expect(compass.current.value, right);
+        expect(c.calendar.visible.value, isTrue);
+
+        // Guest's default role does not permit Calendar & To-do, so reverting
+        // to Guest leaves Calendar and lands on Guest's center dashboard.
+        c.users.switchActiveUser('guest', bypassPin: true);
+        async.elapse(const Duration(milliseconds: 500));
+        expect(compass.current.value, CompassSlot.center);
+        expect(c.calendar.visible.value, isFalse);
+        expect(c.nativeDashboards.current.value?.path, 'wall');
+      });
+    });
+
+    test('keeps allowed overlays open over center while updating center underneath', () {
+      withCompass(
+        {
+          'center': {'kind': 'native_dashboard', 'path': 'wall'},
+        },
+        (async, c, compass) {
+          seedUsers(async, c);
+          c.users.switchActiveUser('u_maya', bypassPin: true);
+          async.elapse(const Duration(milliseconds: 200));
+          expect(c.nativeDashboards.current.value?.path, 'maya');
+
+          // Open Calendar as a link overlay over the center (Calendar is not a
+          // Compass arm in this layout), then switch to Xavier.
+          c.commands.execute('openCalendar', const {});
+          async.elapse(const Duration(milliseconds: 500));
+          expect(compass.current.value, CompassSlot.center);
+          expect(c.calendar.visible.value, isTrue);
+
+          c.users.switchActiveUser('u_xavier', bypassPin: true);
+          async.elapse(const Duration(milliseconds: 500));
+          expect(c.calendar.visible.value, isTrue);
+          expect(c.nativeDashboards.current.value?.path, 'xavier');
+        },
+      );
+    });
+
+    test('swaps center dashboard in place when viewing center', () {
+      withCompass(multiUserLayout, (async, c, compass) {
+        seedUsers(async, c);
+        c.users.switchActiveUser('guest', bypassPin: true);
+        async.elapse(const Duration(milliseconds: 200));
+        expect(compass.current.value, CompassSlot.center);
+        expect(c.nativeDashboards.current.value?.path, 'wall');
+
+        c.users.switchActiveUser('u_xavier', bypassPin: true);
+        async.elapse(const Duration(milliseconds: 200));
+        expect(compass.current.value, CompassSlot.center);
+        expect(c.nativeDashboards.current.value?.path, 'xavier');
       });
     });
   });

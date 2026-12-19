@@ -215,16 +215,20 @@ function avatarDisc(user, size = null) {
   disc.className = 'calendar-avatar';
   disc.setAttribute('aria-hidden', 'true');
   const dim = (c) => Math.round(c * 0.82);
-  disc.style.background = `rgb(${dim(r)}, ${dim(g)}, ${dim(b)})`;
+  disc.style.boxSizing = 'border-box';
+  disc.style.border = `2px solid rgb(${r}, ${g}, ${b})`;
+  disc.style.padding = '1.5px';
+  disc.style.backgroundClip = 'content-box';
+  disc.style.backgroundColor = `rgb(${dim(r)}, ${dim(g)}, ${dim(b)})`;
   if (size) {
     disc.style.width = `${size}px`;
     disc.style.height = `${size}px`;
-    disc.style.fontSize = `${Math.round(size * 0.4)}px`;
+    disc.style.fontSize = `${Math.round(size * 0.36)}px`;
   }
   if (user.id === 'guest') {
     disc.innerHTML = ICON_PERSON;
     const svg = disc.querySelector('svg');
-    const iconPx = size ? Math.round(size * 0.5) : 19;
+    const iconPx = size ? Math.round(size * 0.46) : 17;
     if (svg) svg.style.cssText = `width:${iconPx}px;height:${iconPx}px;`;
     return disc;
   }
@@ -237,6 +241,7 @@ function avatarDisc(user, size = null) {
       const img = document.createElement('img');
       img.alt = '';
       img.src = src;
+      img.style.borderRadius = '50%';
       disc.replaceChildren(img);
     });
   }
