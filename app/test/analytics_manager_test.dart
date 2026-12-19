@@ -1822,7 +1822,72 @@ java.lang.IllegalStateException: newer
     final data = r.data as Map;
     expect(data['lastSnapshot'], isNull);
     expect((data['snapshot'] as Map)['kind'], 'snapshot');
+    expect(((data['snapshot'] as Map)['usage'] as Map)['users'], 0);
     expect(sent, isEmpty);
+  });
+
+  test('Users & Roles reports counts, picks and switches without names or secrets', () async {
+    await build({
+      'ks.users.directory': jsonEncode([
+        {
+          'id': 'u_xavier',
+          'name': 'Xavier',
+          'roleId': 'admin',
+          'personEntity': 'person.xavier',
+          'musicAssistantUserId': 'ma_1',
+          'groundControlId': 'gc_1',
+          'dashboard': 'ks://dashboard/home',
+          'privateCalendarTodo': true,
+        },
+        {
+          'id': 'u_kid',
+          'name': 'Kid',
+          'roleId': 'r_kids',
+        },
+      ]),
+      'ks.users.roles': jsonEncode([
+        {'id': 'admin', 'name': 'Admin'},
+        {'id': 'household', 'name': 'Household'},
+        {'id': 'restricted', 'name': 'Restricted'},
+        {'id': 'guest', 'name': 'Guest'},
+        {'id': 'r_kids', 'name': 'Kids'},
+      ]),
+      'ks.users.pins': jsonEncode({'u_xavier': '4242'}),
+      'ks.users.ha_tokens': jsonEncode({'u_xavier': 'ha_secret_tok'}),
+      'ks.users.ma_tokens': jsonEncode({'u_xavier': 'ma_secret_tok'}),
+      'ks.users.default_profile': 'u_xavier',
+      'ks.users.allowed_profiles': jsonEncode(['u_xavier', 'guest']),
+      'ks.users.vision_switch': 'auto',
+      'ks.users.voice_switch': 'auto',
+    }, firstDelay: const Duration(days: 1));
+    await UsageCounters.bump(settings, 'users_switches', by: 3);
+
+    final snap = await analytics.buildSnapshot() as Map;
+    final usage = snap['usage'] as Map;
+    expect(usage['users'], 2);
+    expect(usage['users_custom_roles'], 1);
+    expect(usage['users_with_pin'], 1);
+    expect(usage['users_with_ha_person'], 1);
+    expect(usage['users_with_ha_token'], 1);
+    expect(usage['users_with_ma'], 1);
+    expect(usage['users_with_gc'], 1);
+    expect(usage['users_with_dashboard'], 1);
+    expect(usage['users_private_calendar_todo'], 1);
+    expect(usage['users_default'], 'user');
+    expect(usage['users_allowed_filtered'], isTrue);
+    expect(usage['users_show_in_drawer'], isTrue);
+    expect(usage['users_idle_revert_minutes'], '2');
+    expect(usage['users_vision_switch'], 'auto');
+    expect(usage['users_voice_switch'], 'auto');
+    expect(usage['users_switches'], '1-5');
+
+    final wire = jsonEncode(snap);
+    expect(wire, isNot(contains('Xavier')));
+    expect(wire, isNot(contains('u_xavier')));
+    expect(wire, isNot(contains('Kids')));
+    expect(wire, isNot(contains('4242')));
+    expect(wire, isNot(contains('ha_secret_tok')));
+    expect(wire, isNot(contains('ma_secret_tok')));
   });
 
   tearDown(() {

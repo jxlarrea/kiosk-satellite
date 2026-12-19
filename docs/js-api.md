@@ -2,8 +2,6 @@
 
 Kiosk Satellite seamlessly injects the `window.kioskSatellite` object into every page at document start. This API is entirely **promise based** (meaning all methods return promises, even if they resolve immediately) and relies on **DOM `CustomEvent`s** for signals. This eliminates the need for string evaluation callback registration (like Fully Kiosk's `fully.bind()`).
 
-The primary consumer of this API is Voice Satellite's kiosk abstraction (`src/kiosk/index.js`), which utilizes it as a third platform adapter alongside `'fullykiosk'` and `'kiosker'`.
-
 ## Detection
 
 ```javascript
@@ -160,7 +158,7 @@ window.addEventListener('kiosksatellite:voice-match', (e) => {
 | `id` | `string` | The user's id on the kiosk, or `'guest'` while **Guest** is active. |
 | `name` | `string` | The user's display name. |
 | `isGuest` | `boolean` | `true` while **Guest** is active. |
-| `color` | `string \| null` | The user's accent color as `#RRGGBB`, or empty when none is set. |
+| `color` | `string` | The user's accent color as `'R,G,B'`, such as `'107,114,128'`. |
 | `personEntity` | `string` | Their Home Assistant person entity, such as `person.ana`, or empty when none is set. |
 | `role` | `{id, name, permissions}` | The user's active role and its boolean permission flags (`admin`, `switchProfiles`, `unlockLockdown`, `dashboards`, `media`, `alarmsTimers`, `calendarTodo`, `cameras`, `intercom`, `apps`, `controls` and `gesturesGlance`). |
 

@@ -59,6 +59,7 @@ The action chooser groups options into three categories: Kiosk Satellite, Androi
 | Open the timers | Opens the full screen [timers](timers.md) view. |
 | Open the calendar | Opens the full screen [calendar](calendar.md) on its default view. Like the other actions, it works even with Calendar unchecked in [Drawer menu items](drawer-menu.md). |
 | Open the to-do lists | Opens the full screen [To-do](todo.md) view. Like the other actions, it works even with To-do unchecked in [Drawer menu items](drawer-menu.md). |
+| Switch user | Opens the full-screen [profile switcher](users.md#switching-profiles), or switches directly to a chosen user profile (prompting for their PIN when required). |
 | Open Music Library | Opens the [Music Library](music-library.md). It works even with Music Library unchecked in [Drawer menu items](drawer-menu.md), once a source is set up. |
 | Start a voice command | Starts listening for a command, as if the wake word had been heard. Requires the native [Voice Satellite](voice-satellite.md). |
 | Stop the voice assistant | Dismisses a ringing timer, or ends the voice turn or the answer, the same as the stop word. |

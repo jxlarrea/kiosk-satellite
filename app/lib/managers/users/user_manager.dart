@@ -8,6 +8,7 @@ import 'package:http/http.dart' as http;
 import '../../core/command_registry.dart';
 import '../../core/events.dart';
 import '../../core/manager.dart';
+import '../analytics/usage_counters.dart';
 import '../ground_control/mine.dart' show Speaking, thingsOf;
 import '../music_library/music_pick.dart' show MusicPick;
 import '../sendspin/music_assistant_api.dart' show MusicAssistantApi;
@@ -117,6 +118,8 @@ class UserManager extends Manager {
   /// True once at least one household user exists or roles have been edited.
   bool get multiUserConfigured =>
       users.value.isNotEmpty || _settings.get(defs.usersRoles).trim().isNotEmpty;
+
+  String _lastAnalyticsActiveUserId = '';
 
   /// True when at least one configured user holds an administrative role.
   bool get hasAdminUser =>
@@ -555,6 +558,9 @@ class UserManager extends Manager {
     }
     final changedUser = nextActive.id != prevActive.id || nextActive != prevActive;
     activeUser.value = nextActive;
+    if (initial) {
+      _lastAnalyticsActiveUserId = nextActive.id;
+    }
     if (changedUser && nextActive.id != prevActive.id) {
       _activeByVision = false;
     }
@@ -574,6 +580,10 @@ class UserManager extends Manager {
     bus.publish(const UsersDirectoryChanged());
     if (publishActive) {
       final u = activeUser.value;
+      if (u.id != _lastAnalyticsActiveUserId) {
+        _lastAnalyticsActiveUserId = u.id;
+        unawaited(UsageCounters.bump(_settings, 'users_switches'));
+      }
       bus.publish(
         ActiveUserChanged(
           userId: u.id,

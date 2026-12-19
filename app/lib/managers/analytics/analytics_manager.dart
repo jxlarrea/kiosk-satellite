@@ -20,6 +20,7 @@ import '../navigation/compass_layout.dart';
 import '../settings/definitions.dart' as defs;
 import '../settings/settings_manager.dart';
 import '../update/update_http_client.dart';
+import '../users/user_model.dart';
 import '../voice/wake_catalog.dart';
 import '../voice_timers/shared_timers_manager.dart';
 import '../wake_word/engine.dart';
@@ -589,9 +590,18 @@ class AnalyticsManager extends Manager {
         : 0;
     final pages = parseCustomPages(s.get(defs.haCustomPages));
     final rules = parseUrlFilter(s.get(defs.browserUrlFilter));
+    final users = decodeUsers(s.get(defs.usersDirectory));
+    final roles = decodeRoles(s.get(defs.usersRoles));
+    final userPins = decodeUserSecrets(s.get(defs.usersPins));
+    final userHaTokens = decodeUserSecrets(s.get(defs.usersHaTokens));
+    final userMaTokens = decodeUserSecrets(s.get(defs.usersMaTokens));
+    final allowedProfiles = decodeAllowedProfiles(
+      s.get(defs.usersAllowedProfiles),
+    );
     _reportedCounts = {
       'duraspeed_blocked': counts['duraspeed_blocked'] ?? 0,
       for (final k in pluginActivity) k: counts[k] ?? 0,
+      if (users.isNotEmpty) 'users_switches': counts['users_switches'] ?? 0,
       if (pages.isNotEmpty)
         for (final k in ['custom_page_loads', 'custom_page_ha_sockets'])
           k: counts[k] ?? 0,
@@ -1049,6 +1059,58 @@ class AnalyticsManager extends Manager {
       'kiosk_mode': s.get(defs.kioskEnabled),
       'lockdown': s.get(defs.lockdownEnabled),
       'lockdown_allow_voice': s.get(defs.lockdownAllowVoice),
+      // Users & Roles: counts, switches and picks only, never user names,
+      // role names, ids, entities, PINs or tokens.
+      'users': users.length,
+      if (users.isNotEmpty) ...{
+        'users_custom_roles': roles
+            .where(
+              (r) => !const {
+                adminRoleId,
+                householdRoleId,
+                restrictedRoleId,
+                guestRoleId,
+              }.contains(r.id),
+            )
+            .length,
+        'users_with_pin': users
+            .where((u) => (userPins[u.id] ?? '').isNotEmpty)
+            .length,
+        'users_with_ha_person': users
+            .where((u) => u.personEntity.isNotEmpty)
+            .length,
+        'users_with_ha_token': users
+            .where((u) => (userHaTokens[u.id] ?? '').isNotEmpty)
+            .length,
+        'users_with_ma': users
+            .where(
+              (u) =>
+                  u.musicAssistantUserId.isNotEmpty ||
+                  (userMaTokens[u.id] ?? '').isNotEmpty,
+            )
+            .length,
+        'users_with_gc': users
+            .where((u) => u.groundControlId.isNotEmpty)
+            .length,
+        'users_with_dashboard': users
+            .where((u) => u.dashboard.isNotEmpty)
+            .length,
+        'users_private_calendar_todo': users
+            .where((u) => u.privateCalendarTodo)
+            .length,
+        'users_default':
+            users.any((u) => u.id == s.get(defs.usersDefaultProfile).trim())
+            ? 'user'
+            : 'guest',
+        'users_allowed_filtered': allowedProfiles.isNotEmpty,
+        'users_show_in_drawer': s.get(defs.usersShowInDrawer),
+        'users_idle_revert_minutes': s.get(defs.usersIdleRevertMinutes),
+        'users_vision_switch': s.get(defs.usersVisionSwitch),
+        'users_voice_switch': s.get(defs.usersVoiceSwitch),
+        'users_switches': UsageCounters.bucket(
+          _reportedCounts['users_switches'] ?? 0,
+        ),
+      },
       'app_launcher': s.get(defs.launcherEnabled),
       'home_launcher': s.get(defs.homeLauncherEnabled),
       'ha_kiosk_mode': s.get(defs.haKioskMode),

@@ -337,7 +337,7 @@ data:
 
 On Home Assistant 2026.12 and later, the kiosk changes the timer by its ID through the kiosk's **Timers** entity in Home Assistant. Older versions only have the timer intents, which cannot find a timer by its ID. There the kiosk asks for the timer by name or by the duration it started with when it has no name. Those versions cannot tell apart two timers on the same kiosk with the same name or two unnamed timers that started with the same duration. The action then fails with an error that says so. Give timers names to keep them apart.
 
-The entities and actions appear only while Voice Satellite runs natively and is on.
+The entities and actions appear while Voice Satellite is on.
 
 ## Timer events
 

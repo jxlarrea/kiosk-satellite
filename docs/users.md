@@ -1,0 +1,117 @@
+# Users & Roles
+
+Navigate to **Settings > Users & Roles** on the device or **Users & Roles** in the remote admin.
+
+Kiosk Satellite works as a single-user kiosk out of the box, with no user setup required. Once you add or import users under **Settings > Users & Roles**, each household member gets their own profile, role permissions, optional PIN, personal dashboard, Home Assistant `person` and optional personal access token, personal calendar and to-do list, Music Assistant account and playlist and Ground Control recognition link.
+
+A built-in **Guest** profile is always present for visitors and idle kiosks.
+
+## Adding and Importing Users
+
+You can create users one by one with **Add user** or bring everyone over at once with **Import from Home Assistant**:
+
+1. Tap **Import from Home Assistant** to read every `person.*` entity on your Home Assistant server.
+2. Pick the people to import. Each imported user keeps their Home Assistant `person` entity, user ID and profile photo.
+3. If Music Assistant or [Ground Control](ground-control.md) is set up, matching accounts are linked automatically by `person` entity or name. For each matched Music Assistant user, Kiosk Satellite also creates a personal Music Assistant token automatically when the main Music Assistant token has admin access.
+4. When no admin user exists yet, the first created or imported user is assigned the **Admin** role and the rest start on **Household**.
+
+Opening a user opens a live auto-saving settings page grouped by feature:
+
+| Section | Field | What it does |
+| --- | --- | --- |
+| **Profile** | Name | Display name shown in the profile switcher, recognition cards and Home Assistant. |
+| | Role | Role assigned to this user. At least one user must keep an administrative role. |
+| | Color | Accent color used for avatar initials and indicators when no Home Assistant photo is set. |
+| **Security** | Personal PIN | Optional 4 to 8 digit PIN used to switch to this profile and authorize Kiosk Mode or Lockdown Mode actions when the user's role allows them. Stored write-only. |
+| | Require PIN when switching manually | Asks for this user's PIN before activating their profile by touch. Defaults to on for **Admin** and off for other roles. |
+| **Dashboards** | Personal dashboard | Optional Home Assistant view or [native dashboard](native-dashboards.md) shown while this user is active, overriding the kiosk's default dashboard in both Classic and Compass navigation. |
+| **Home Assistant** | Home Assistant person | Links a `person.*` entity for the user's profile picture, `"my"` location commands and Ground Control matching. |
+| | Personal access token | Optional long-lived Home Assistant token used for the dashboard WebView session and [realtime conversation](voice-satellite.md#realtime-conversations) MCP tool calls while this user is active or speaking. Stored write-only. When left empty, the kiosk's main Home Assistant token is used. |
+| **Calendar & To-do** | Personal calendar | Calendar used by `"my"` voice commands and focused when opening the [Calendar](calendar.md) view. |
+| | Personal to-do list | To-do list used by `"my"` voice commands and focused when opening the [To-do](todo.md) view. |
+| | Keep personal calendar and to-do list private | Shows this user's personal calendar and to-do list only while their profile is active. Unassigned calendars and lists stay visible to everyone. |
+| **Music Assistant** | Music Assistant user | Links a Music Assistant user account and creates a personal token automatically when possible so playback history, favorites and recommendations stay separate. |
+| | Personal playlist | Playlist played by `"play my playlist"` voice commands, picked from this user's Music Assistant library. |
+| | Music Assistant token | Optional manual override for the user's personal Music Assistant token. Stored write-only. |
+| **Ground Control** | Ground Control person | Enrolled [Ground Control](ground-control.md) profile used by [Vision Match](vision-match.md) and [Voice Match](voice-match.md) to recognize this user. **Automatic (match by person)** matches through their Home Assistant `person` entity. |
+
+## Roles and Permissions
+
+Every user holds one role. Kiosk Satellite ships with four roles and lets you create custom ones:
+
+- **Admin** (built-in, cannot be removed): grants every permission.
+- **Household** (editable and removable): grants everyday household features and profile switching without administrative settings access.
+- **Restricted** (editable and removable): limits access to dashboards, media, alarms, timers, calendar and to-do, with profile switching off by default.
+- **Guest** (built-in, permissions editable except administrative access): used for visitors and when the kiosk returns to idle.
+
+Each role controls twelve permissions:
+
+| Permission | What it allows |
+| --- | --- |
+| **Administrative access** | Open **Settings**, clear the web cache, restart or exit the app and unlock Kiosk Mode settings with this user's PIN (or the kiosk PIN). |
+| **Switch profiles** | Open the profile switcher from menus, Quick Controls, dashboard cards, gestures or `ks://users` links. |
+| **Disable Lockdown Mode** | Turn off [Lockdown Mode](kiosk.md#lockdown-mode) from menus or with this user's PIN. |
+| **Dashboards** | Navigate dashboards and toggle HA Kiosk Mode. |
+| **Media & Music** | Open [Now Playing](sendspin.md), the [Music Library](music-library.md) and Music Assistant. |
+| **Alarms & Timers** | Open and manage [Alarms](alarms.md) and [Timers](timers.md). |
+| **Calendar & To-do** | Open the [Calendar](calendar.md) and [To-do](todo.md) views. |
+| **Camera Streams** | Open [camera views](cameras.md). |
+| **Intercom** | Place and answer [Intercom](intercom.md) calls and broadcasts. |
+| **App Launcher** | Open other Android apps through the [App Launcher](kiosk.md#app-launcher) or `app://` links. |
+| **Quick controls** | Use screen, screensaver, Hold Mode, Battery Saver and theme controls in menus and Quick Controls. |
+| **Gestures & At a Glance actions** | Trigger [custom gestures](gestures.md) and [At a Glance](at-a-glance.md) tap actions while active. |
+
+Permissions are enforced across the Classic drawer, Quick Controls, [Compass navigation](navigation.md) (side views that the active role cannot open collapse automatically without leaving blank slots), Kiosk Mode, Lockdown Mode, gestures, At a Glance and [dashboard links](dashboard-links.md).
+
+## Switching Profiles
+
+Tapping the active user opens a full-screen profile switcher showing circular Home Assistant `person` photos (or colored initials), an inline PIN keypad for PIN-protected profiles and a transition curtain that hides WebView and data reloads while switching.
+
+You can open the profile switcher from:
+
+- The header of the Classic drawer menu or the Quick Controls header pill (while **Show profile switcher in menus** is on).
+- A **Profile switcher** card on a [native dashboard](native-dashboards.md#profile-switcher) in **Compact** or **User chips** layout.
+- The **Switch user** [gesture action](gestures.md).
+- A `ks://users` or `ks://users/<user id or name>` [dashboard link](dashboard-links.md).
+- Home Assistant through the **Active user** select entity in [ESPHome](esphome.md).
+- **Switch user** at the top of **Users & Roles** in the remote admin.
+
+## What Changes With the Active Profile
+
+- **Dashboards:** Classic and Compass navigation route to the active user's **Personal dashboard** when one is set, including home-return timers and URL Filter exemptions, and close any temporary dashboard overlay from the previous user.
+- **Home Assistant WebView session:** When the active user has a **Personal access token**, the Home Assistant WebView swaps cleanly to that user's token so Home Assistant's own sidebar, user-scoped views and `user` conditions match them. Users without a personal token stay on the kiosk's main Home Assistant token.
+- **Music Assistant:** The [Music Library](music-library.md) and the Music Assistant web overlay switch to the active user's personal Music Assistant token so favorites, playlists and recently played items belong to them.
+- **Calendar and To-do:** Opening the [Calendar](calendar.md) or [To-do](todo.md) view focuses the active user's personal calendar or list when no live face focus overrides it, and hides any other user's personal calendar or list that has **Keep personal calendar and to-do list private** turned on.
+- **Native Dashboards:** Cards, sections and views can show or hide based on **Active user** (`active_user`) and **Active role** (`active_role`) [visibility conditions](native-dashboards.md#visibility), with a **Preview as** selector in the editor.
+- **Voice commands:** When [Voice Match](voice-match.md) is off, `"my"` calendar, to-do list, playlist and location commands, voice music requests and [realtime conversation](voice-satellite.md#realtime-conversations) speaker context and MCP tool calls use the active non-Guest user's associations and personal tokens.
+
+## Automatic Switching With Ground Control
+
+With [Ground Control](ground-control.md) connected, the kiosk can switch profiles automatically when someone walks up or speaks:
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| **Switch profile with Vision Match** | Disabled | Needs [Vision Match](vision-match.md) Face Recognition. **Switch automatically** activates a recognized user's profile when they arrive at the kiosk and returns to the default user when they leave and the screensaver starts or the idle timeout expires. **Ask on recognition card** shows a tap prompt on the recognition card instead. While someone is actively touching the screen, another face walking past behind them does not take over their session. |
+| **Switch to PIN-protected profiles** | off | Allows **Switch automatically** in Vision Match to activate profiles that require a PIN when switching manually. When off, PIN-protected users get the tap prompt instead so they can enter their PIN. |
+| **Switch profile with Voice Match** | Disabled | Needs [Voice Match](voice-match.md). **Switch automatically** activates the recognized speaker's profile when they speak a voice command. Even when this is **Disabled**, a recognized speaker's own voice turn still uses their personal calendar, to-do list, playlist, Music Assistant token and Home Assistant MCP token without changing the profile on screen. |
+| **Unlock PIN profiles by voice** | off | Allows Voice Match to switch the screen profile to a PIN-protected user. Keep this off if you do not want a recording or a similar voice to unlock a PIN-protected profile. |
+
+See [Face Recognition Is Not Security](vision-match.md#face-recognition-is-not-security) before allowing face or voice recognition to unlock PIN-protected profiles.
+
+## Per-Kiosk Settings
+
+Under **Settings > Users & Roles > This Kiosk**, each kiosk chooses how profiles behave on its own screen:
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| **Default user on this kiosk** | Guest | Profile active when the app starts and after **Switch back to default user** elapses. Set a bedroom or office kiosk to its owner while leaving shared hallway or kitchen kiosks on **Guest**. |
+| **Allowed users on this kiosk** | All users | Restricts which users appear in the profile switcher and automatic switching on this kiosk. Administrative users always remain selectable so a kiosk cannot lock out its administrators. |
+| **Show profile switcher in menus** | on | Shows the active user and profile switcher in the Classic drawer and Quick Controls header. |
+| **Switch back to default user** | 2 minutes | Returns to **Default user on this kiosk** after no touch for the chosen time (1, 2, 5, 10 or 30 minutes, or **Never**). |
+
+## Home Assistant, Pages, Plugins and Fleets
+
+- **ESPHome:** Once at least one user is configured, [ESPHome](esphome.md) exposes an **Active user** `select` entity (which both reports and switches the active profile) and an **Active role** `text_sensor` entity.
+- **JavaScript API:** Pages on Home Assistant and [custom pages](custom-pages.md) can call `window.kioskSatellite.getActiveUser()` and listen for `kiosksatellite:active-user`. See [Active User](js-api.md#active-user).
+- **Plugins:** Plugins with `host.read` can call `getActiveUser` and subscribe to `user.state`.
+- **Fleet Management:** [Fleet Management](fleet.md) syncs users, roles, PINs, personal tokens, **Show profile switcher in menus**, **Switch back to default user** and the Vision Match and Voice Match switching options under the **Users & Roles** category. **Default user on this kiosk** and **Allowed users on this kiosk** stay unique to each kiosk.

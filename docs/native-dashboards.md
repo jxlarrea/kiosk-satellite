@@ -524,6 +524,13 @@ A dashboard with Home Assistant's `vertical-stack` and `horizontal-stack` cards 
 
 A **Grid** keeps several cards together in rows, as Home Assistant's grid card does. **Columns** sets how many stand side by side, from 1 to 6, and it starts at 3. The cards fill the rows in order, each column is the same width and each row is as tall as its tallest card. **Square cells** makes every cell as tall as it is wide instead, as Home Assistant's grid is by default. It suits cards that fill their cell, such as a Button, a Gauge or a Picture card, and it is off unless you turn it on. Use it for a grid of cards on a tab of a Tabs card or on a page of a Swipe card. Its **Cards** list works as a stack's does. A grid holds plain cards only, so it cannot hold a stack or another grid, and a stack cannot hold a grid.
 
+### Profile switcher
+
+A **Profile switcher** card under **Controls** shows who is active on the kiosk and switches between the profiles set up under [Users & Roles](users.md). Its **Layout** picks how:
+
+- **Compact** shows the active user's picture (or colored initial) and name in one card, with a tap opening the full-screen profile switcher.
+- **User chips** shows a row of chips for every user allowed on this kiosk so switching takes one tap (or opens the PIN keypad for a PIN-protected user).
+
 ### Tap and hold
 
 Each card's **Tap** and **Hold** pick what it does:
@@ -572,6 +579,8 @@ A card or section can show only when every condition is met:
 | Numeric state | An entity's value is above or below a number. |
 | Screen size | The screen matches a size, such as a phone. |
 | Person at the kiosk | A person is recognized at the kiosk by [Vision Match](vision-match.md). |
+| Active user | One of the picked [user profiles](users.md) is active on the kiosk. |
+| Active role | The active user holds one of the picked [roles](users.md#roles-and-permissions). |
 | Kiosk | The dashboard shows on one of the kiosks picked. |
 | Kiosk state | An alarm rings, a timer runs or Home Assistant cannot be reached. |
 | All of, Any of | A group of conditions, all or any of them met. |

@@ -97,6 +97,7 @@ With Face Recognition on, these settings on other pages can act on who is at the
 | Finger gestures for | **Settings > Gestures** | Show fingers gestures run only while one of the chosen people is recognized. See [Show Fingers](gestures.md#show-fingers). |
 | Detect faces | **Settings > Screensaver > At a Glance** | An entity's tap action runs only while one of the chosen people is recognized. See [At a Glance](at-a-glance.md#ground-control-vision-match). |
 | Focus on who is at the kiosk | **Settings > Calendar** | The calendar rings the chips of the people recognized, puts their lanes first in Day, shows Up next for the person at the kiosk and picks their calendar for new events. See [Calendar](calendar.md#ground-control-vision-match). |
+| Switch profile with Vision Match | **Settings > Users & Roles** | Switches the active [user profile](users.md#automatic-switching-with-ground-control) automatically when a linked user arrives at the kiosk, or offers a tap prompt on the recognition card. |
 | Disable Lockdown Mode for | The Lockdown Mode page | Lockdown Mode is turned off when one of the chosen people is recognized. **Turn Lockdown Mode back on** turns it back on once they leave. See [Lockdown Mode](kiosk.md#ground-control-vision-match-on-the-lockdown-mode-page). |
 
 The kiosk also fires a [face event](events.md#face) in Home Assistant when someone recognized arrives at the kiosk and when they leave.
@@ -139,7 +140,7 @@ With Face Recognition on, cards on the kiosk screen show who was recognized and 
 | Setting | What it does |
 | --- | --- |
 | Show arrivals | On by default. Shows a card with the person's picture and name for 4 seconds when someone is recognized at the kiosk. It shows again for the same person only after they have been away for a minute. When several people are in view, the card is for the person with the highest score. |
-| Show face actions | On by default. Shows a small card for 3 seconds with the person's picture and what happened: **PIN skipped**, **Lockdown Mode off**, **Voice confirmed**, **Calendar focused**, **To-do focused** or **Tap action allowed**. If the arrival card for the same person is up, the action shows on that card instead. |
+| Show face actions | On by default. Shows a small card for 3 seconds with the person's picture and what happened: **PIN skipped**, **Lockdown Mode off**, **Voice confirmed**, **Calendar focused**, **To-do focused**, **Tap action allowed** or a profile switch or switch prompt from [Users & Roles](users.md#automatic-switching-with-ground-control). If the arrival card for the same person is up, the action shows on that card instead. |
 | Card position | The corner where both cards show. Bottom left by default. |
 
 The picture is the person's Home Assistant picture when they are linked to a Home Assistant person on Ground Control's People page. Otherwise the card shows the first letter of their name in their color. While the camera preview shows, the cards show next to it in the preview's corner instead and a ring in the person's color appears around the preview.

@@ -76,6 +76,8 @@
 
 &bull; **To-do:** Show your Home Assistant [to-do lists](https://kiosksatellite.com/docs/todo/) on the kiosk and on native dashboard cards. Check items off, add new ones, set due dates and see what is due today across every list.
 
+&bull; **Users & Roles:** Give each person in the home their own [user profile and role](https://kiosksatellite.com/docs/users/) with a personal dashboard, PIN, Home Assistant and Music Assistant sessions, personal calendar, to-do list and playlist and automatic profile switching with Vision Match or Voice Match.
+
 <p align="center">
   <a href="assets/screenshots/calendar-day.png"><img src="assets/screenshots/calendar-day.png" alt="Calendar Days" width="320" /></a>
   <a href="assets/screenshots/calendar_schedule.png"><img src="assets/screenshots/calendar_schedule.png" alt="Calendar Schedule" width="320" /></a>

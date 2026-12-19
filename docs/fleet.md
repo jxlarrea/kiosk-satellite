@@ -204,6 +204,8 @@ The Calendar category carries the [calendars](calendar.md) with their names, col
 
 The To-do category carries the [to-do lists](todo.md) with their order, names, colors, icons, people and switches, and the Display, Editing and Kiosk settings. The lists hidden with **Hide on this kiosk**, the sort order, **Show completed** and the list that was open last stay on each kiosk.
 
+The Users & Roles category carries the [users and roles](users.md) directory, custom and edited roles, personal PINs, personal Home Assistant and Music Assistant tokens, **Show profile switcher in menus**, **Switch back to default user** and the Vision Match and Voice Match profile switching settings. **Default user on this kiosk** and **Allowed users on this kiosk** stay on each kiosk.
+
 The Timers category carries the [timer settings](timers.md#timer-settings): Enable timers, Show timers as, the pill settings, what a finished timer does, Share timers and Show shared timers. The kiosks picked in Share with and the timer sound stay on each kiosk. These settings used to sync with Voice Satellite, so add Timers to a profile that should keep pushing them.
 
 The Ground Control category carries **Enable Ground Control** and the address. The [Voice Match](voice-match.md) settings travel with Voice Satellite, and Voice Match needs Ground Control on, so sync both. Each follower still signs in to [Ground Control](ground-control.md) on its own, so approve it on the Kiosks page of the Ground Control app.
