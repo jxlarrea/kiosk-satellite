@@ -124,6 +124,10 @@ class TodoManager extends Manager {
   /// set, used when opening To-do while no camera face focus is active.
   String? Function()? activeUserTodoList;
 
+  /// Optional privacy filter checking whether a to-do list is visible to the
+  /// currently active user on this kiosk.
+  bool Function(TodoList list)? visibleToActiveUser;
+
   /// The list of the person Face Recognition names at the kiosk, while
   /// Settings > To-do > Focus on who is at the kiosk is on.
   final focus = ValueNotifier<String?>(null);
@@ -155,10 +159,10 @@ class TodoManager extends Manager {
   @override
   String get name => 'todo';
 
-  /// The lists this kiosk shows, in order.
+  /// The lists this kiosk shows to the active user, in order.
   List<TodoList> get shown => [
     for (final l in lists.value)
-      if (l.shown) l,
+      if (l.shown && (visibleToActiveUser?.call(l) ?? true)) l,
   ];
 
   TodoList? list(String entity) {
@@ -211,6 +215,14 @@ class TodoManager extends Manager {
       )
       ..add(bus.on<FaceInViewChanged>().listen(_onFace))
       ..add(
+        bus.on<ActiveUserChanged>().listen((_) => _onUserVisibilityChanged()),
+      )
+      ..add(
+        bus.on<UsersDirectoryChanged>().listen(
+          (_) => _onUserVisibilityChanged(),
+        ),
+      )
+      ..add(
         // An abandoned view gives way to the screensaver, as the calendar
         // does. A Compass view stays under it.
         bus.on<ScreensaverStateChanged>().listen((e) {
@@ -251,6 +263,12 @@ class TodoManager extends Manager {
     final next = resolveTodoLists(sources.value, directory.value, hidden.value);
     if (!listEquals(next, lists.value)) lists.value = next;
     _refreshFocus();
+  }
+
+  void _onUserVisibilityChanged() {
+    _refreshFocus();
+    items.value = {...items.value};
+    if (_holders.isNotEmpty) _requestSync();
   }
 
   // ── What the screens draw ─────────────────────────────────────────────

@@ -90,6 +90,7 @@ Map<String, Object?> resolveMine(
   String? Function(Speaking speaker)? override,
   String? Function(Speaking speaker)? fallback,
   bool othersHave = false,
+  bool multiUserOthers = false,
 }) {
   if (!mineThings.contains(thing)) {
     return {
@@ -98,6 +99,7 @@ Map<String, Object?> resolveMine(
     };
   }
   final anyone =
+      multiUserOthers ||
       (othersHave && people.isNotEmpty) ||
       people.any((p) {
         final things = p['things'];

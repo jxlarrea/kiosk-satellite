@@ -158,5 +158,11 @@
   "settingUsersVisionSwitchPinTitle": "Wisselen naar met pincode beveiligde profielen",
   "settingUsersVisionSwitchPinDescription": "Sta gezichtsherkenning toe profielen te activeren die bij handmatig wisselen om een pincode vragen.",
   "usersRecognitionProfileSwitched": "Profiel gewisseld",
-  "usersRecognitionTapToSwitch": "Tik om van profiel te wisselen"
+  "usersRecognitionTapToSwitch": "Tik om van profiel te wisselen",
+  "settingUsersVoiceSwitchTitle": "Profiel wisselen met Voice Match",
+  "settingUsersVoiceSwitchDescription": "Schakel over naar het profiel van de herkende spreker wanneer Voice Match die op deze kiosk hoort.",
+  "settingUsersVoiceSwitchPinTitle": "Met pincode beveiligde profielen met stem ontgrendelen",
+  "settingUsersVoiceSwitchPinDescription": "Sta Voice Match toe profielen te activeren die bij handmatig wisselen om een pincode vragen.",
+  "usersKeepCalendarTodoPrivate": "Persoonlijke agenda en takenlijst privé houden",
+  "usersKeepCalendarTodoPrivateHint": "Toon de persoonlijke agenda en takenlijst van deze gebruiker alleen zolang zijn of haar profiel actief is. Niet-toegewezen agenda's en lijsten blijven voor iedereen zichtbaar."
 }

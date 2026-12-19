@@ -396,7 +396,11 @@ export function pickMusic({
       st.previewing = true;
       st.previewBusy = true;
       render();
-      const out = await call('musicPickStart', { pick: p, owner: 'preview' });
+      const out = await call('musicPickStart', {
+        pick: p,
+        owner: 'preview',
+        ...(maScope?.userId ? { userId: maScope.userId } : {}),
+      });
       st.previewBusy = false;
       if (!out.ok) {
         st.previewing = false;

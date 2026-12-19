@@ -127,6 +127,7 @@ String buildKioskSatelliteScript({
     getFaceRecognition: function () { return call('getFaceRecognition'); },
     getVisionMatch: function () { return call('getVisionMatch'); },
     getVoiceMatch: function () { return call('getVoiceMatch'); },
+    getActiveUser: function () { return call('getActiveUser'); },
     getProximityEnabled: function () { return call('getProximityEnabled'); },
 
     setWakeWordConfig: function (config) { return call('setWakeWordConfig', config); },

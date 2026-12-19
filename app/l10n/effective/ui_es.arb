@@ -75682,6 +75682,84 @@
       ]
     }
   },
+  "usersKeepCalendarTodoPrivate": "Mantener privados el calendario y la lista de tareas personales",
+  "@usersKeepCalendarTodoPrivate": {
+    "context": "Settings > Users & Roles > Edit user > Calendar & To-do",
+    "description": "Title of the toggle on a user's settings page keeping their personal calendar and to-do list visible only while their profile is active.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles > a user > Calendar & To-do"
+      ],
+      "remoteAdmin": [
+        "Users & Roles > a user > Calendar & To-do"
+      ]
+    }
+  },
+  "usersKeepCalendarTodoPrivateHint": "Mostrar el calendario y la lista de tareas personales de este usuario solo mientras su perfil esté activo. Los calendarios y las listas sin asignar siguen visibles para todos.",
+  "@usersKeepCalendarTodoPrivateHint": {
+    "context": "Settings > Users & Roles > Edit user > Calendar & To-do",
+    "description": "Description of the toggle on a user's settings page keeping their personal calendar and to-do list visible only while their profile is active.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles > a user > Calendar & To-do"
+      ],
+      "remoteAdmin": [
+        "Users & Roles > a user > Calendar & To-do"
+      ]
+    }
+  },
+  "settingUsersVoiceSwitchTitle": "Cambiar perfil con Voice Match",
+  "@settingUsersVoiceSwitchTitle": {
+    "context": "Settings > Users & Roles > This Kiosk",
+    "description": "Title of the setting that switches the active kiosk profile when Voice Match recognizes a speaker.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles > This Kiosk"
+      ],
+      "remoteAdmin": [
+        "Users & Roles > This Kiosk"
+      ]
+    }
+  },
+  "settingUsersVoiceSwitchDescription": "Cambia al perfil de la persona reconocida cuando Voice Match la escucha en este quiosco.",
+  "@settingUsersVoiceSwitchDescription": {
+    "context": "Settings > Users & Roles > This Kiosk",
+    "description": "Description of the setting that switches the active kiosk profile when Voice Match recognizes a speaker.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles > This Kiosk"
+      ],
+      "remoteAdmin": [
+        "Users & Roles > This Kiosk"
+      ]
+    }
+  },
+  "settingUsersVoiceSwitchPinTitle": "Desbloquear perfiles con PIN por voz",
+  "@settingUsersVoiceSwitchPinTitle": {
+    "context": "Settings > Users & Roles > This Kiosk",
+    "description": "Title of the toggle allowing Voice Match to switch directly into PIN-protected profiles.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles > This Kiosk"
+      ],
+      "remoteAdmin": [
+        "Users & Roles > This Kiosk"
+      ]
+    }
+  },
+  "settingUsersVoiceSwitchPinDescription": "Permitir que Voice Match active perfiles que piden PIN al cambiar tocando la pantalla.",
+  "@settingUsersVoiceSwitchPinDescription": {
+    "context": "Settings > Users & Roles > This Kiosk",
+    "description": "Description of the toggle allowing Voice Match to switch directly into PIN-protected profiles.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles > This Kiosk"
+      ],
+      "remoteAdmin": [
+        "Users & Roles > This Kiosk"
+      ]
+    }
+  },
   "voiceMatchEnrollTitle": "Registrando a {name}",
   "@voiceMatchEnrollTitle": {
     "context": "Voice Match enrollment screen",

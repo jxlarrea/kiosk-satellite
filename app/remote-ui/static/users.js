@@ -701,6 +701,7 @@ function buildUserSubpagePanel(existing) {
     requirePinToSwitch: existing
       ? !!existing.requirePinToSwitch
       : defaultRoleId === 'admin',
+    privateCalendarTodo: !!existing?.privateCalendarTodo,
   };
 
   let saving = false;
@@ -799,6 +800,7 @@ function buildUserSubpagePanel(existing) {
         groundControlId: draft.groundControlId,
         dashboard: draft.dashboard.trim(),
         requirePinToSwitch: draft.requirePinToSwitch,
+        privateCalendarTodo: draft.privateCalendarTodo,
         ...extra,
       };
 
@@ -876,6 +878,7 @@ function buildUserSubpagePanel(existing) {
       groundControlId: draft.groundControlId,
       dashboard: draft.dashboard.trim(),
       requirePinToSwitch: draft.requirePinToSwitch,
+      privateCalendarTodo: draft.privateCalendarTodo,
     };
     if (pinVal) payload.pin = pinVal;
     else if (pinSecret?.isCleared()) payload.clearPin = true;
@@ -1234,6 +1237,24 @@ function buildUserSubpagePanel(existing) {
         'Read and updated by voice commands like "add to my list" and "what\'s on my list".',
       ),
       todoPick.el,
+    ).row,
+  );
+  const privCalTodoLabel = ut(
+    'usersKeepCalendarTodoPrivate',
+    'Keep personal calendar and to-do list private',
+  );
+  const privCalTodoSw = switchControl(draft.privateCalendarTodo, privCalTodoLabel, (inp) => {
+    draft.privateCalendarTodo = inp.checked;
+    saveLive();
+  });
+  calTodoCard.appendChild(
+    settingsControlRow(
+      privCalTodoLabel,
+      ut(
+        'usersKeepCalendarTodoPrivateHint',
+        "Only show this user's personal calendar and to-do list while their profile is active. Unassigned calendars and lists stay visible to everyone.",
+      ),
+      privCalTodoSw.el,
     ).row,
   );
   panel.appendChild(calTodoCard);

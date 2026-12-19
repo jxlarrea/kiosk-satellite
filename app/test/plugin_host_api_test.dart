@@ -3232,6 +3232,114 @@ void main() {
       expect(PluginHostApi.voiceMatch(null), isNull);
     });
   });
+
+  test('exposes getActiveUser, user.state and privacy-filtered calendar/to-do feeds', () async {
+    var activeSnap = <String, Object?>{
+      'id': 'guest',
+      'name': 'Guest',
+      'isGuest': true,
+      'role': {'id': 'guest', 'name': 'Guest', 'permissions': const {}},
+    };
+    register('getActiveUser', (_) async => CommandResult.ok(activeSnap));
+
+    final initial = await read('getActiveUser');
+    expect(initial['ok'], isTrue);
+    expect((initial['data'] as Map)['id'], 'guest');
+
+    subscribe('user.state');
+    activeSnap = {
+      'id': 'u_xavier',
+      'name': 'Xavier',
+      'isGuest': false,
+      'role': {'id': 'admin', 'name': 'Admin', 'permissions': const {}},
+    };
+    bus.publish(
+      const ActiveUserChanged(
+        userId: 'u_xavier',
+        name: 'Xavier',
+        roleId: 'admin',
+      ),
+    );
+    await Future<void>.delayed(const Duration(milliseconds: 140));
+    final userEvent = sent.lastWhere((e) => e['event'] == 'user.state');
+    expect((userEvent['payload'] as Map)['id'], 'u_xavier');
+
+    // Privacy filter hides other users' calendars and to-do lists from PluginHostApi.
+    final calNotifier = ValueNotifier<List<CalendarSource>>(const [
+      CalendarSource(
+        entity: 'calendar.family',
+        name: 'Family',
+        color: '59,130,246',
+      ),
+      CalendarSource(
+        entity: 'calendar.maya',
+        name: 'Maya',
+        color: '236,72,153',
+      ),
+    ]);
+    final hiddenNotifier = ValueNotifier<Set<String>>(const {});
+    const todoEntries = [
+      TodoList(
+        entity: 'todo.shopping',
+        name: 'Shopping',
+        color: '59,130,246',
+        open: 3,
+      ),
+      TodoList(
+        entity: 'todo.maya',
+        name: 'Maya Tasks',
+        color: '236,72,153',
+        open: 5,
+      ),
+    ];
+    final todoNotifier = ValueNotifier<List<TodoList>>(todoEntries);
+    final filteredApi = PluginHostApi(
+      commands,
+      bus,
+      (event) async => sent.add(event),
+      calendar: PluginCalendarFeed(
+        calendars: calNotifier,
+        hidden: hiddenNotifier,
+        filter: (c) => c.entity != 'calendar.maya',
+      ),
+      todo: PluginTodoFeed(
+        lists: todoNotifier,
+        read: () async => todoEntries,
+        follow: (_) {},
+        unfollow: (_) {},
+        filter: (l) => l.entity != 'todo.maya',
+      ),
+    );
+    filteredApi.open({
+      ...session,
+      'capabilities': ['host.read'],
+    });
+    final cals = await filteredApi.execute({
+      'id': 'example',
+      'session': 'one',
+      'command': 'getCalendars',
+      'arguments': const {},
+    });
+    expect(
+      ((cals['data'] as Map)['calendars'] as List)
+          .map((c) => (c as Map)['entity'])
+          .toList(),
+      ['calendar.family'],
+    );
+    final todos = await filteredApi.execute({
+      'id': 'example',
+      'session': 'one',
+      'command': 'getTodoLists',
+      'arguments': const {},
+    });
+    expect(
+      ((todos['data'] as Map)['lists'] as List)
+          .map((l) => (l as Map)['entity'])
+          .toList(),
+      ['todo.shopping'],
+    );
+    await filteredApi.dispose();
+  });
 }
 
 class _FakeHa extends HaPluginSocket {

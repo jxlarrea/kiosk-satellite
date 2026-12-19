@@ -158,5 +158,11 @@
   "settingUsersVisionSwitchPinTitle": "Переключать на защищённые ПИН-кодом профили",
   "settingUsersVisionSwitchPinDescription": "Разрешить распознаванию лиц активировать профили, требующие ПИН-код при переключении касанием.",
   "usersRecognitionProfileSwitched": "Профиль переключён",
-  "usersRecognitionTapToSwitch": "Нажмите для смены профиля"
+  "usersRecognitionTapToSwitch": "Нажмите для смены профиля",
+  "settingUsersVoiceSwitchTitle": "Переключать профиль через Voice Match",
+  "settingUsersVoiceSwitchDescription": "Переключает на профиль распознанного говорящего, когда Voice Match слышит его на этом киоске.",
+  "settingUsersVoiceSwitchPinTitle": "Разблокировать профили с ПИН-кодом голосом",
+  "settingUsersVoiceSwitchPinDescription": "Разрешить Voice Match активировать профили, требующие ПИН-код при переключении касанием.",
+  "usersKeepCalendarTodoPrivate": "Сделать личный календарь и список дел приватными",
+  "usersKeepCalendarTodoPrivateHint": "Показывать личный календарь и список дел этого пользователя только пока его профиль активен. Неназначенные календари и списки остаются видимыми для всех."
 }

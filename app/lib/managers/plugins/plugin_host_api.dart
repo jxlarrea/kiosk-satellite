@@ -39,10 +39,15 @@ class PluginVoiceFeed {
 /// The calendars of Settings > Calendar and the ones hidden with their
 /// chips on this kiosk, for getCalendars and calendars.state.
 class PluginCalendarFeed {
-  const PluginCalendarFeed({required this.calendars, required this.hidden});
+  const PluginCalendarFeed({
+    required this.calendars,
+    required this.hidden,
+    this.filter,
+  });
 
   final ValueListenable<List<CalendarSource>> calendars;
   final ValueListenable<Set<String>> hidden;
+  final bool Function(CalendarSource source)? filter;
 }
 
 /// Home Assistant's to-do lists as Settings > To-do names, colors and
@@ -53,6 +58,7 @@ class PluginTodoFeed {
     required this.read,
     required this.follow,
     required this.unfollow,
+    this.filter,
   });
 
   /// The lists as the kiosk last read them.
@@ -64,6 +70,7 @@ class PluginTodoFeed {
   /// Keeps [lists] read from Home Assistant while a holder follows them.
   final void Function(Object holder) follow;
   final void Function(Object holder) unfollow;
+  final bool Function(TodoList list)? filter;
 }
 
 /// The screensaver mode plugins with the screensaver.mode capability read
@@ -189,6 +196,7 @@ class PluginHostApi {
   String? _intercomSent;
   String? _alarmSent;
   String? _timersSent;
+  String? _userSent;
   String? _voiceTextSent;
   String _overlaySent = 'hidden';
   double _voiceLevelSent = 0;
@@ -237,6 +245,7 @@ class PluginHostApi {
     'getTimers',
     'getCalendars',
     'getTodoLists',
+    'getActiveUser',
   ];
 
   /// The player Now Playing shows and its queue, read and steered here
@@ -546,6 +555,7 @@ class PluginHostApi {
     'cards.settings',
     'calendars.state',
     'todo.state',
+    'user.state',
   ];
 
   /// The controls that run an alarm command. They answer with the reason
@@ -1326,6 +1336,14 @@ class PluginHostApi {
         }
         return CommandResult.ok(state).toJson();
       }
+      if (name == 'getActiveUser') {
+        if (data is! Map) {
+          return const CommandResult.fail(
+            'KS returned an unexpected read response',
+          ).toJson();
+        }
+        return CommandResult.ok(activeUserState(data)).toJson();
+      }
       final fields = _fields[name];
       if (fields != null) {
         if (data is! Map) {
@@ -2091,12 +2109,41 @@ class PluginHostApi {
     }
   }
 
+  /// What plugins see of the currently active user profile and role.
+  static Map<String, Object?> activeUserState(Map raw) {
+    final roleRaw = raw['role'];
+    final roleMap = roleRaw is Map ? roleRaw : const <Object?, Object?>{};
+    final permsRaw = roleMap['permissions'];
+    final permsMap = permsRaw is Map ? permsRaw : const <Object?, Object?>{};
+    return {
+      'id': '${raw['id'] ?? 'guest'}',
+      'name': '${raw['name'] ?? 'Guest'}',
+      'isGuest': raw['isGuest'] == true,
+      'color': '${raw['color'] ?? '107,114,128'}',
+      'personEntity': '${raw['personEntity'] ?? ''}',
+      'role': {
+        'id': '${roleMap['id'] ?? 'guest'}',
+        'name': '${roleMap['name'] ?? 'Guest'}',
+        'permissions': {
+          for (final e in permsMap.entries)
+            if (e.key is String && e.value is bool) '${e.key}': e.value,
+        },
+      },
+    };
+  }
+
   /// What getCalendars gives, or null without the calendars.
   Map<String, Object?>? _calendars() {
     final feed = calendar;
     if (feed == null) return null;
+    final list = feed.filter == null
+        ? feed.calendars.value
+        : [
+            for (final c in feed.calendars.value)
+              if (feed.filter!(c)) c,
+          ];
     return {
-      'calendars': pluginCalendars(feed.calendars.value, feed.hidden.value),
+      'calendars': pluginCalendars(list, feed.hidden.value),
     };
   }
 
@@ -2125,8 +2172,17 @@ class PluginHostApi {
   }
 
   /// What getTodoLists gives, or null without the lists.
-  Map<String, Object?>? _todoLists(List<TodoList>? lists) =>
-      lists == null ? null : {'lists': pluginTodoLists(lists)};
+  Map<String, Object?>? _todoLists(List<TodoList>? lists) {
+    if (lists == null) return null;
+    final filter = todo?.filter;
+    final filtered = filter == null
+        ? lists
+        : [
+            for (final l in lists)
+              if (filter(l)) l,
+          ];
+    return {'lists': pluginTodoLists(filtered)};
+  }
 
   String? _todoSent;
 
@@ -2333,6 +2389,12 @@ class PluginHostApi {
       }
       return;
     }
+    if (event is ActiveUserChanged || event is UsersDirectoryChanged) {
+      _onCalendars();
+      _onTodo();
+      unawaited(_pushActiveUser());
+      return;
+    }
     // The timers carry a list, so they go around the scalar check below.
     if (event is TimersStateChanged) {
       final state = timersState(event.status);
@@ -2376,6 +2438,27 @@ class PluginHostApi {
       if (!session.subscriptions.contains(projected.$1)) continue;
       session.pending[projected.$1] = {
         ...projected.$2,
+        'time': DateTime.now().toUtc().toIso8601String(),
+      };
+      _schedule(session);
+    }
+  }
+
+  Future<void> _pushActiveUser() async {
+    if (_disposed) return;
+    final result = await commands.execute('getActiveUser', const {});
+    if (_disposed || !result.ok || result.data is! Map) return;
+    final state = activeUserState(result.data as Map);
+    final sig = jsonEncode(state);
+    if (sig == _userSent) return;
+    _userSent = sig;
+    if (utf8.encode(sig).length > 30000) return;
+    for (final session in _sessions.values) {
+      if (!session.canRead || !session.subscriptions.contains('user.state')) {
+        continue;
+      }
+      session.pending['user.state'] = {
+        ...state,
         'time': DateTime.now().toUtc().toIso8601String(),
       };
       _schedule(session);

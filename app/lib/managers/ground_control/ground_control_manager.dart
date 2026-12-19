@@ -103,6 +103,14 @@ class GroundControlManager extends Manager {
   /// Whether someone in the home has a [thing] of their own that way.
   bool Function(String thing)? mineOthers;
 
+  /// Whether a configured user in Users & Roles has [thing] set, independent
+  /// of Ground Control enrollment.
+  bool Function(String thing)? mineMultiUserOthers;
+
+  /// Enriched active speaker for voice turns (combining Voice Match with
+  /// Users & Roles and active-profile fallback when Voice Match is off).
+  Speaking? Function()? effectiveSpeaking;
+
   final _haPersons = <String, Future<HaPerson?>>{};
 
   /// The lookups already answered, for the states read synchronously.
@@ -508,11 +516,12 @@ class GroundControlManager extends Manager {
               thing,
               p.containsKey('speaking')
                   ? Speaking.from(p['speaking'])
-                  : speaking,
+                  : (effectiveSpeaking?.call() ?? speaking),
               people,
               override: (speaker) => mineOverride?.call(thing, speaker),
               fallback: (speaker) => mineFallback?.call(thing, speaker),
               othersHave: mineOthers?.call(thing) ?? false,
+              multiUserOthers: mineMultiUserOthers?.call(thing) ?? false,
             ),
           );
         },
@@ -541,7 +550,7 @@ class GroundControlManager extends Manager {
   /// Home Assistant person when Ground Control has one, the score and how
   /// it was placed. A voice nobody enrolled comes with an empty name.
   void _speakerEvent(VoiceSpeakerChanged e) {
-    final person = thingsOf(e.id, people)['person'];
+    final person = personEntityOf?.call(e.id ?? '') ?? thingsOf(e.id, people)['person'];
     bus.publish(
       HaEventRequested('kiosk_satellite_speaker', {
         'event_type': e.name.isEmpty ? 'unknown' : 'recognized',
@@ -665,6 +674,7 @@ class GroundControlManager extends Manager {
 
   /// Voice Match runs on this kiosk's voice turns: it is on and Ground
   /// Control is connected.
+  bool get voiceMatchOn => _voiceMatchOn;
   bool get _voiceMatchOn =>
       _enabled &&
       _settings.voiceSatelliteOn &&

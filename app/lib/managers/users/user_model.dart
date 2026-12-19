@@ -428,6 +428,7 @@ class KioskUser {
     this.dashboard = '',
     this.calendars = const [],
     this.todoList = '',
+    this.privateCalendarTodo = false,
     this.playlist = '',
     this.pipeline = '',
   });
@@ -451,6 +452,7 @@ class KioskUser {
   final String dashboard;
   final List<String> calendars;
   final String todoList;
+  final bool privateCalendarTodo;
   final String playlist;
   final String pipeline;
 
@@ -484,6 +486,7 @@ class KioskUser {
       dashboard: '${raw['dashboard'] ?? ''}'.trim(),
       calendars: List.unmodifiable(calendars),
       todoList: todo.startsWith('todo.') ? todo : '',
+      privateCalendarTodo: raw['privateCalendarTodo'] == true,
       playlist: '${raw['playlist'] ?? ''}'.trim(),
       pipeline: '${raw['pipeline'] ?? ''}'.trim(),
     );
@@ -501,6 +504,7 @@ class KioskUser {
     String? dashboard,
     List<String>? calendars,
     String? todoList,
+    bool? privateCalendarTodo,
     String? playlist,
     String? pipeline,
   }) => isGuest
@@ -521,6 +525,7 @@ class KioskUser {
               ? this.calendars
               : List.unmodifiable(calendars),
           todoList: todoList ?? this.todoList,
+          privateCalendarTodo: privateCalendarTodo ?? this.privateCalendarTodo,
           playlist: playlist ?? this.playlist,
           pipeline: pipeline ?? this.pipeline,
         );
@@ -539,6 +544,7 @@ class KioskUser {
     if (dashboard.isNotEmpty) 'dashboard': dashboard,
     if (calendars.isNotEmpty) 'calendars': calendars,
     if (todoList.isNotEmpty) 'todoList': todoList,
+    if (privateCalendarTodo) 'privateCalendarTodo': true,
     if (playlist.isNotEmpty) 'playlist': playlist,
     if (pipeline.isNotEmpty) 'pipeline': pipeline,
   };
@@ -558,6 +564,7 @@ class KioskUser {
       other.dashboard == dashboard &&
       listEquals(other.calendars, calendars) &&
       other.todoList == todoList &&
+      other.privateCalendarTodo == privateCalendarTodo &&
       other.playlist == playlist &&
       other.pipeline == pipeline;
 
@@ -575,6 +582,7 @@ class KioskUser {
     dashboard,
     Object.hashAll(calendars),
     todoList,
+    privateCalendarTodo,
     playlist,
     pipeline,
   );

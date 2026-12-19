@@ -9,6 +9,7 @@ import '../../core/command_registry.dart';
 import '../../core/events.dart';
 import '../../core/manager.dart';
 import '../ground_control/mine.dart' show Speaking, thingsOf;
+import '../music_library/music_pick.dart' show MusicPick;
 import '../sendspin/music_assistant_api.dart' show MusicAssistantApi;
 import '../settings/definitions.dart' as defs;
 import '../settings/settings_manager.dart';
@@ -90,12 +91,14 @@ class UserManager extends Manager {
   StreamSubscription<FaceArrived>? _faceArrivedSub;
   StreamSubscription<FaceLeft>? _faceLeftSub;
   StreamSubscription<FaceInViewChanged>? _faceInViewSub;
+  StreamSubscription<VoiceSpeakerChanged>? _voiceSpeakerSub;
   StreamSubscription<ScreensaverStateChanged>? _saverSub;
   Timer? _idleTimer;
   DateTime? _lastTouchAt;
   bool _activeByVision = false;
   String? _leadGcId;
   String? _manualTouchDismissedGcId;
+  KioskUser? _currentVoiceSpeakerUser;
   final Set<String> _presentGcIds = {};
   final Set<String> _promptedGcIds = {};
 
@@ -279,11 +282,42 @@ class UserManager extends Manager {
   Map<String, String> thingsForGroundControlId(String? gcId) {
     final u = userForGroundControlId(gcId);
     if (u == null) return const {};
+    return personalThingsMap(u);
+  }
+
+  /// Parsed `MusicPick` when [user]'s personal playlist was chosen via the
+  /// Music picker, or null when unset or stored as a plain name string.
+  MusicPick? personalPlaylistPickOf(KioskUser user) {
+    final raw = user.playlist.trim();
+    if (!raw.startsWith('{')) return null;
+    try {
+      return MusicPick.fromJson(jsonDecode(raw));
+    } on FormatException {
+      return null;
+    }
+  }
+
+  /// Clean playlist title or query string for [user]'s personal playlist.
+  String? personalPlaylistTitleOf(KioskUser user) {
+    final raw = user.playlist.trim();
+    if (raw.isEmpty) return null;
+    final pick = personalPlaylistPickOf(user);
+    if (pick != null) {
+      final title = (pick.item?.title ?? pick.random?.name ?? '').trim();
+      return title.isEmpty ? null : title;
+    }
+    return raw;
+  }
+
+  /// Map of `"my"` associations configured on [user] in Users & Roles.
+  Map<String, String> personalThingsMap(KioskUser user) {
+    if (user.isGuest) return const {};
+    final playlistTitle = personalPlaylistTitleOf(user);
     return {
-      if (u.personEntity.isNotEmpty) 'person': u.personEntity,
-      if (u.calendars.isNotEmpty) 'calendar': u.calendars.first,
-      if (u.todoList.isNotEmpty) 'todo_list': u.todoList,
-      if (u.playlist.isNotEmpty) 'playlist': u.playlist,
+      if (user.personEntity.isNotEmpty) 'person': user.personEntity,
+      if (user.calendars.isNotEmpty) 'calendar': user.calendars.first,
+      if (user.todoList.isNotEmpty) 'todo_list': user.todoList,
+      'playlist': ?playlistTitle,
     };
   }
 
@@ -306,19 +340,126 @@ class UserManager extends Manager {
     return null;
   }
 
+  /// Enriches Ground Control's [voiceMatchSpeaking] with the matched user's
+  /// associations from Users & Roles, or falls back to the active non-Guest
+  /// kiosk user when Voice Match is off (`!voiceMatchActive`).
+  Speaking? effectiveSpeaking(
+    Speaking? voiceMatchSpeaking, {
+    required bool voiceMatchActive,
+  }) {
+    if (voiceMatchSpeaking != null) {
+      final matched = userForSpeaker(voiceMatchSpeaking);
+      if (matched == null) return voiceMatchSpeaking;
+      return Speaking(
+        id: voiceMatchSpeaking.id,
+        name: voiceMatchSpeaking.name,
+        by: voiceMatchSpeaking.by,
+        things: {
+          ...voiceMatchSpeaking.things,
+          ...personalThingsMap(matched),
+        },
+      );
+    }
+    if (!voiceMatchActive) {
+      final active = activeUser.value;
+      if (!active.isGuest) {
+        final gcId = resolvedGroundControlId(active);
+        return Speaking(
+          id: gcId.isEmpty ? null : gcId,
+          name: active.name,
+          by: 'active_user',
+          things: personalThingsMap(active),
+        );
+      }
+    }
+    return null;
+  }
+
+  /// Personal Home Assistant token for the recognized speaker in the current
+  /// voice turn, falling back to the active user's personal HA token, or the
+  /// kiosk's main HA token.
+  String effectiveHaVoiceToken() {
+    final speakerUser = _currentVoiceSpeakerUser;
+    if (speakerUser != null) {
+      final tok = haTokenOf(speakerUser.id)?.trim() ?? '';
+      if (tok.isNotEmpty) return tok;
+    }
+    final active = activeUser.value;
+    if (!active.isGuest) {
+      final tok = haTokenOf(active.id)?.trim() ?? '';
+      if (tok.isNotEmpty) return tok;
+    }
+    return _settings.get(defs.haToken);
+  }
+
+  /// Safe public snapshot of the active user and their role (no PINs or
+  /// tokens), used by the WebView JS API and Plugin SDK.
+  Map<String, Object?> activeUserPublicJson() {
+    final u = activeUser.value;
+    final r = roleOf(u);
+    return {
+      'id': u.id,
+      'name': u.name,
+      'isGuest': u.isGuest,
+      'color': u.color,
+      'personEntity': u.personEntity,
+      'role': {
+        'id': r.id,
+        'name': r.name,
+        'permissions': r.permissions.toJson(),
+      },
+    };
+  }
+
   /// Reads one personal association (`person`, `calendar`, `todo_list` or
   /// `playlist`) configured on [user], or null if unset.
   String? personalThingOf(KioskUser user, String thing) => switch (thing) {
     'person' => user.personEntity.isEmpty ? null : user.personEntity,
     'calendar' => user.calendars.isEmpty ? null : user.calendars.first,
     'todo_list' => user.todoList.isEmpty ? null : user.todoList,
-    'playlist' => user.playlist.isEmpty ? null : user.playlist,
+    'playlist' => personalPlaylistTitleOf(user),
     _ => null,
   };
 
   /// True when at least one configured user has [thing] set.
   bool anyUserHasThing(String thing) =>
       users.value.any((u) => personalThingOf(u, thing) != null);
+
+  /// Whether [entity] (with optional Home Assistant `person.*` link [person])
+  /// should be shown to the currently active user when a user keeps their
+  /// personal calendar and to-do list private.
+  bool calendarVisibleToActiveUser(String entity, {String person = ''}) {
+    if (!multiUserConfigured) return true;
+    final owners = [
+      for (final u in users.value)
+        if (u.calendars.contains(entity) ||
+            (person.isNotEmpty && u.personEntity == person))
+          u,
+    ];
+    if (owners.isEmpty || !owners.any((u) => u.privateCalendarTodo)) {
+      return true;
+    }
+    final activeId = activeUser.value.id;
+    return owners.any((u) => u.id == activeId);
+  }
+
+  /// Whether to-do list [entity] (with optional Home Assistant `person.*` link
+  /// [person]) should be shown to the currently active user when a user keeps
+  /// their personal calendar and to-do list private.
+  bool todoListVisibleToActiveUser(String entity, {String person = ''}) {
+    if (!multiUserConfigured) return true;
+    final owners = [
+      for (final u in users.value)
+        if (u.todoList == entity ||
+            (person.isNotEmpty && u.personEntity == person))
+          u,
+    ];
+    if (owners.isEmpty || !owners.any((u) => u.privateCalendarTodo)) {
+      return true;
+    }
+    final activeId = activeUser.value.id;
+    return owners.any((u) => u.id == activeId);
+  }
 
   /// Auth headers for loading [personEntity] pictures from Home Assistant.
   ({String url, Map<String, String> headers})? pictureRequest(
@@ -338,6 +479,7 @@ class UserManager extends Manager {
         _reloadFromSettings();
       } else if (e.key == defs.usersShowInDrawer.key) {
         revision.value++;
+        bus.publish(const UsersDirectoryChanged());
       } else if (e.key == defs.usersIdleRevertMinutes.key) {
         _armIdleRevert();
       } else if (e.key == defs.usersVisionSwitch.key ||
@@ -368,6 +510,7 @@ class UserManager extends Manager {
     _faceInViewSub = bus.on<FaceInViewChanged>().listen(_onFaceInView);
     _faceArrivedSub = bus.on<FaceArrived>().listen(_onFaceArrived);
     _faceLeftSub = bus.on<FaceLeft>().listen(_onFaceLeft);
+    _voiceSpeakerSub = bus.on<VoiceSpeakerChanged>().listen(_onVoiceSpeaker);
     _saverSub = bus.on<ScreensaverStateChanged>().listen((e) {
       if (e.active && _activeByVision && _presentGcIds.isEmpty) {
         _revertVisionSession('screensaver');
@@ -388,6 +531,7 @@ class UserManager extends Manager {
     await _faceInViewSub?.cancel();
     await _faceArrivedSub?.cancel();
     await _faceLeftSub?.cancel();
+    await _voiceSpeakerSub?.cancel();
     await _saverSub?.cancel();
   }
 
@@ -605,6 +749,41 @@ class UserManager extends Manager {
       }
     }
     _revertVisionSession('departure');
+  }
+
+  void _onVoiceSpeaker(VoiceSpeakerChanged e) {
+    if (e.name.trim().isEmpty) {
+      _currentVoiceSpeakerUser = null;
+      return;
+    }
+    final gcPeople = _groundControlPeople();
+    final matched = userForSpeaker(
+      Speaking(
+        id: e.id,
+        name: e.name,
+        by: e.by,
+        things: thingsOf(e.id, gcPeople),
+      ),
+    );
+    _currentVoiceSpeakerUser = matched;
+    if (matched == null || !multiUserConfigured) return;
+    if (!_settings.visible(defs.usersVoiceSwitch)) return;
+    if (_settings.get(defs.usersVoiceSwitch) != 'auto') return;
+    if (!selectableUsers.any((u) => u.id == matched.id)) return;
+    if (matched.id == activeUser.value.id) return;
+    final needsPin = requiresPinForManualSwitch(matched);
+    if (needsPin && !_settings.get(defs.usersVoiceSwitchPin)) return;
+
+    final prevDash = activeUser.value.dashboard;
+    activeUser.value = matched;
+    _activeByVision = false;
+    _promptedGcIds.clear();
+    _armIdleRevert();
+    log.info(
+      name,
+      'Voice Match switched profile to ${matched.name} (${roleOf(matched).name})',
+    );
+    _bump(publishActive: true, previousDashboard: prevDash);
   }
 
   void _revertVisionSession(String reason) {
@@ -1209,6 +1388,9 @@ class UserManager extends Manager {
     final todoRaw = p.containsKey('todoList')
         ? '${p['todoList'] ?? ''}'.trim()
         : (existing?.todoList ?? '');
+    final privateCalTodo = p.containsKey('privateCalendarTodo')
+        ? p['privateCalendarTodo'] == true
+        : (existing?.privateCalendarTodo ?? false);
 
     final saved = KioskUser(
       id: id,
@@ -1225,6 +1407,7 @@ class UserManager extends Manager {
           : (existing?.dashboard ?? ''),
       calendars: calendars,
       todoList: todoRaw.startsWith('todo.') ? todoRaw : '',
+      privateCalendarTodo: privateCalTodo,
       playlist: p.containsKey('playlist')
           ? '${p['playlist'] ?? ''}'.trim()
           : (existing?.playlist ?? ''),
@@ -1698,10 +1881,20 @@ class UserManager extends Manager {
             final err = switchActiveUser(
               '${p['userId'] ?? guestUserId}',
               pin: p['pin'] is String ? p['pin'] as String : null,
+              bypassPin: p['bypassPin'] == true,
             );
             if (err != null) return CommandResult.fail(err);
             return CommandResult.ok(statusJson());
           },
+        ),
+      )
+      ..register(
+        Command(
+          name: 'getActiveUser',
+          description:
+              'Read the currently active user profile and role on this kiosk.',
+          quiet: true,
+          handler: (_) async => CommandResult.ok(activeUserPublicJson()),
         ),
       )
       ..register(

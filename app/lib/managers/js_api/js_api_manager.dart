@@ -43,6 +43,7 @@ class JsApiManager extends Manager {
 
   PageHaSockets? _haSockets;
   final _browserMicrophones = <String>{};
+  String? _lastActiveUserPayload;
 
   /// The origins that may learn who Face Recognition sees at the kiosk
   /// (BrowserManager.faceRecognitionOrigins). Set by the composition root.
@@ -154,6 +155,19 @@ class JsApiManager extends Manager {
     );
     bus.on<VoiceMatchChanged>().listen(
       (e) => _dispatchToPage('voice-match', e.state, origins: _faceOrigins()),
+    );
+    Future<void> dispatchActiveUser() async {
+      final res = await commands.execute('getActiveUser', const {});
+      if (!res.ok || res.data is! Map) return;
+      final payload = (res.data as Map).cast<String, Object?>();
+      final encoded = jsonEncode(payload);
+      if (encoded == _lastActiveUserPayload) return;
+      _lastActiveUserPayload = encoded;
+      _dispatchToPage('active-user', payload, origins: _faceOrigins());
+    }
+    bus.on<ActiveUserChanged>().listen((_) => unawaited(dispatchActiveUser()));
+    bus.on<UsersDirectoryChanged>().listen(
+      (_) => unawaited(dispatchActiveUser()),
     );
   }
 
@@ -332,6 +346,7 @@ class JsApiManager extends Manager {
       'getFaceRecognition': 'faceRecognitionState',
       'getVisionMatch': 'visionMatchState',
       'getVoiceMatch': 'voiceMatchState',
+      'getActiveUser': 'getActiveUser',
     };
     final state = recognition[method];
     if (state != null) {

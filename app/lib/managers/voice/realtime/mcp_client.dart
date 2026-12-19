@@ -45,6 +45,7 @@ class McpClient {
   McpClient({
     required this.url,
     this.token = '',
+    this.tokenProvider,
     http.Client? client,
     this.timeout = const Duration(seconds: 15),
     this.clientVersion = '',
@@ -54,6 +55,7 @@ class McpClient {
 
   final Uri url;
   final String token;
+  final String Function()? tokenProvider;
   final Duration timeout;
   final String clientVersion;
   final http.Client _client;
@@ -74,19 +76,34 @@ class McpClient {
   static const deviceMetaKey = 'io.home-assistant/device_id';
 
   String? _session;
+  String? _lastAuthToken;
   bool _initialized = false;
   int _nextId = 1;
 
-  Map<String, String> get _headers => {
-    'Content-Type': 'application/json',
-    'Accept': 'application/json, text/event-stream',
-    if (token.isNotEmpty) 'Authorization': 'Bearer $token',
-    'MCP-Protocol-Version': protocolVersion,
-    'Mcp-Session-Id': ?_session,
-  };
+  String get _effectiveToken {
+    final override = tokenProvider?.call().trim() ?? '';
+    return override.isNotEmpty ? override : token.trim();
+  }
+
+  Map<String, String> get _headers {
+    final auth = _effectiveToken;
+    return {
+      'Content-Type': 'application/json',
+      'Accept': 'application/json, text/event-stream',
+      if (auth.isNotEmpty) 'Authorization': 'Bearer $auth',
+      'MCP-Protocol-Version': protocolVersion,
+      'Mcp-Session-Id': ?_session,
+    };
+  }
 
   Future<void> _initialize() async {
+    final auth = _effectiveToken;
+    if (_lastAuthToken != null && _lastAuthToken != auth) {
+      _session = null;
+      _initialized = false;
+    }
     if (_initialized) return;
+    _lastAuthToken = auth;
     await _request('initialize', {
       'protocolVersion': protocolVersion,
       'capabilities': const <String, Object?>{},

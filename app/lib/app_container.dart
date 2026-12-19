@@ -380,12 +380,16 @@ class AppContainer {
     plugins.calendar = PluginCalendarFeed(
       calendars: calendar.calendars,
       hidden: calendar.hidden,
+      filter: (c) =>
+          users.calendarVisibleToActiveUser(c.entity, person: c.person),
     );
     plugins.todo = PluginTodoFeed(
       lists: todo.lists,
       read: todo.readLists,
       follow: (holder) => todo.watch(holder, entities: const {}),
       unfollow: todo.unwatch,
+      filter: (l) =>
+          users.todoListVisibleToActiveUser(l.entity, person: l.person),
     );
     nativeDashboards =
         NativeDashboardManager(
@@ -509,6 +513,25 @@ class AppContainer {
     homeAssistant.startUrlOverride = () => effectiveStartUrl;
     musicLibrary.maTokenForPicker = users.resolveMaTokenForPicker;
     musicLibrary.activeMaToken = () => effectiveMaToken;
+    musicLibrary.resolveSpeakerMusic = (speaking) async {
+      final u = speaking == null
+          ? (users.activeUser.value.isGuest ? null : users.activeUser.value)
+          : users.userForSpeaker(speaking);
+      if (u == null || u.isGuest) {
+        return (playlistPick: null, maSource: null);
+      }
+      final playlistPick = users.personalPlaylistPickOf(u);
+      final maTok = users.maTokenOf(u.id)?.trim() ?? '';
+      final maSource = maTok.isEmpty
+          ? null
+          : musicLibrary.maSourceForToken(maTok);
+      return (playlistPick: playlistPick, maSource: maSource);
+    };
+    voice.realtimeHaToken = users.effectiveHaVoiceToken;
+    voice.realtimeFallbackSpeaker = () {
+      final u = users.activeUser.value;
+      return u.isGuest ? '' : u.name;
+    };
     kiosk.users = users;
     gestures.roleAllowsGestures = () =>
         users.multiUserConfigured &&
@@ -516,7 +539,12 @@ class AppContainer {
     glance.roleAllowsGlance = () =>
         users.multiUserConfigured &&
         users.activeRole.permissions.gesturesGlance;
-    voiceRequests.speaking = () => groundControl.speaking;
+    Speaking? resolvedSpeaking() => users.effectiveSpeaking(
+      groundControl.speaking,
+      voiceMatchActive: groundControl.voiceMatchOn,
+    );
+    voiceRequests.speaking = resolvedSpeaking;
+    groundControl.effectiveSpeaking = resolvedSpeaking;
     // Personal calendars, to-do lists, playlists and Home Assistant person
     // links come from Users & Roles when configured there, falling back to
     // Ground Control's legacy person properties.
@@ -529,6 +557,8 @@ class AppContainer {
       if (u.isGuest || u.calendars.isEmpty) return null;
       return (calendar: u.calendars.first, name: u.name);
     };
+    calendar.visibleToActiveUser = (c) =>
+        users.calendarVisibleToActiveUser(c.entity, person: c.person);
     todo.personThings = (id) => {
       ...thingsOf(id, groundControl.people),
       ...users.thingsForGroundControlId(id),
@@ -538,6 +568,8 @@ class AppContainer {
       final entity = u.todoList.trim();
       return u.isGuest || entity.isEmpty ? null : entity;
     };
+    todo.visibleToActiveUser = (l) =>
+        users.todoListVisibleToActiveUser(l.entity, person: l.person);
     groundControl.personEntityOf = (id) =>
         users.thingsForGroundControlId(id)['person'];
     groundControl.mineOverride = (thing, speaker) {
@@ -558,6 +590,7 @@ class AppContainer {
         users.anyUserHasThing(thing) ||
         (thing == 'todo_list' &&
             todo.lists.value.any((l) => l.on && l.person.isNotEmpty));
+    groundControl.mineMultiUserOthers = users.anyUserHasThing;
     // It follows what the managers above are doing, through the bus and
     // the media players' own states.
     leds = LedManager(

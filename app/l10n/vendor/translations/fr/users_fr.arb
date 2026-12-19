@@ -158,5 +158,11 @@
   "settingUsersVisionSwitchPinTitle": "Passer aux profils protégés par code PIN",
   "settingUsersVisionSwitchPinDescription": "Autoriser la reconnaissance faciale à activer les profils qui demandent un code PIN lors d'un changement tactile.",
   "usersRecognitionProfileSwitched": "Profil changé",
-  "usersRecognitionTapToSwitch": "Toucher pour changer de profil"
+  "usersRecognitionTapToSwitch": "Toucher pour changer de profil",
+  "settingUsersVoiceSwitchTitle": "Changer de profil avec Voice Match",
+  "settingUsersVoiceSwitchDescription": "Passe au profil du locuteur reconnu lorsque Voice Match l’entend sur ce kiosque.",
+  "settingUsersVoiceSwitchPinTitle": "Déverrouiller les profils protégés par PIN à la voix",
+  "settingUsersVoiceSwitchPinDescription": "Autoriser Voice Match à activer les profils qui demandent un code PIN lors d'un changement tactile.",
+  "usersKeepCalendarTodoPrivate": "Garder le calendrier et la liste de tâches personnels privés",
+  "usersKeepCalendarTodoPrivateHint": "Afficher le calendrier et la liste de tâches personnels de cet utilisateur uniquement lorsque son profil est actif. Les calendriers et listes non attribués restent visibles par tous."
 }

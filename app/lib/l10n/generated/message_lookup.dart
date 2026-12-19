@@ -6768,6 +6768,14 @@ late final _testMessages = <String, String Function(UiStrings)>{
       s.settingUsersVisionSwitchPinDescription,
   'usersRecognitionProfileSwitched': (s) => s.usersRecognitionProfileSwitched,
   'usersRecognitionTapToSwitch': (s) => s.usersRecognitionTapToSwitch,
+  'usersKeepCalendarTodoPrivate': (s) => s.usersKeepCalendarTodoPrivate,
+  'usersKeepCalendarTodoPrivateHint': (s) => s.usersKeepCalendarTodoPrivateHint,
+  'settingUsersVoiceSwitchTitle': (s) => s.settingUsersVoiceSwitchTitle,
+  'settingUsersVoiceSwitchDescription': (s) =>
+      s.settingUsersVoiceSwitchDescription,
+  'settingUsersVoiceSwitchPinTitle': (s) => s.settingUsersVoiceSwitchPinTitle,
+  'settingUsersVoiceSwitchPinDescription': (s) =>
+      s.settingUsersVoiceSwitchPinDescription,
   'voiceMatchEnrollStarting': (s) => s.voiceMatchEnrollStarting,
   'voiceMatchEnrollReading': (s) => s.voiceMatchEnrollReading,
   'voiceMatchEnrollOtherVoice': (s) => s.voiceMatchEnrollOtherVoice,

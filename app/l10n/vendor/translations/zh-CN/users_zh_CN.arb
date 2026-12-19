@@ -158,5 +158,11 @@
   "settingUsersVisionSwitchPinTitle": "切换到受 PIN 码保护的个人资料",
   "settingUsersVisionSwitchPinDescription": "允许人脸识别激活在触控切换时需要输入 PIN 码的个人资料。",
   "usersRecognitionProfileSwitched": "已切换个人资料",
-  "usersRecognitionTapToSwitch": "轻触切换个人资料"
+  "usersRecognitionTapToSwitch": "轻触切换个人资料",
+  "settingUsersVoiceSwitchTitle": "通过 Voice Match 切换个人资料",
+  "settingUsersVoiceSwitchDescription": "当 Voice Match 在此终端上识别到说话人时，切换到其个人资料。",
+  "settingUsersVoiceSwitchPinTitle": "通过语音解锁受 PIN 码保护的个人资料",
+  "settingUsersVoiceSwitchPinDescription": "允许 Voice Match 激活在触控切换时需要输入 PIN 码的个人资料。",
+  "usersKeepCalendarTodoPrivate": "将个人日历和待办事项列表设为私密",
+  "usersKeepCalendarTodoPrivateHint": "仅在该用户的个人资料处于活动状态时显示其个人日历和待办事项列表。未分配的日历和列表仍对所有人可见。"
 }

@@ -8,6 +8,7 @@ import '../analytics/usage_counters.dart';
 import 'ha_library_source.dart';
 import 'library_model.dart';
 import 'music_library_manager.dart';
+import 'music_pick.dart';
 import 'sonos_library_source.dart';
 import '../plugins/plugin_players.dart';
 
@@ -32,19 +33,26 @@ class MusicRequests {
       unawaited(UsageCounters.bump(_settings, 'library_voice_requests'));
     }
     String text(String key) => '${p[key] ?? ''}'.trim();
-    // "Play my playlist": the playlist Ground Control has for the person
-    // speaking.
+    final speaking = Speaking.from(p['speaking']);
+    final speakerMusic = await _library.resolveSpeakerMusic?.call(speaking);
+    // "Play my playlist": the playlist Users & Roles or Ground Control has
+    // for the person speaking.
     var query = text('query');
     var kind = text('kind');
+    MusicPick? directPlaylistPick;
     if (meansSpeaker(query)) {
-      final speaking = Speaking.from(p['speaking']);
-      final own = speaking?.things['playlist'];
+      final pick = speakerMusic?.playlistPick;
+      final own =
+          pick?.item?.title ?? pick?.random?.name ?? speaking?.things['playlist'];
       if (speaking == null) {
         return _fail('nobody was recognized by voice: ask whose playlist');
       }
-      if (own == null) return _fail('${speaking.name} has no playlist');
-      query = own;
+      if (own == null || own.trim().isEmpty) {
+        return _fail('${speaking.name} has no playlist');
+      }
+      query = own.trim();
       kind = 'playlist';
+      directPlaylistPick = pick;
     }
     try {
       return switch (action) {
@@ -54,6 +62,8 @@ class MusicRequests {
           artist: text('artist'),
           mode: text('mode'),
           speaker: text('speaker'),
+          maSourceOverride: speakerMusic?.maSource,
+          directPick: directPlaylistPick,
         ),
         'show' => await _show(query, kind),
         'now_playing' => await _nowPlaying(),
@@ -93,24 +103,34 @@ class MusicRequests {
     required String artist,
     required String mode,
     required String speaker,
+    LibrarySource? maSourceOverride,
+    MusicPick? directPick,
   }) async {
     if (query.isEmpty && artist.isEmpty) return _fail('query_required');
     final target = await _target(speaker);
     if (target.error != null) return target.error!;
-    final source = _library.sourceFor(target.source)!;
+    final source =
+        (target.source == 'ma' && maSourceOverride != null)
+        ? maSourceOverride
+        : _library.sourceFor(target.source)!;
     if (source is HaLibrarySource) await source.follow(target.pick);
-    final found = await _find(source, query.isEmpty ? artist : query);
-    final best = bestMatch(
-      found,
-      query: query.isEmpty ? artist : query,
-      kind: kind,
-      artist: query.isEmpty ? '' : artist,
-    );
-    if (best == null) {
-      return _fail(
-        found.isEmpty && !_searches(source) ? 'no_search' : 'nothing_found',
-        {'query': query, 'speaker': target.name},
+    final ({LibraryItem item, List<LibraryItem> others})? best;
+    if (directPick?.item != null && directPick!.source == target.source) {
+      best = (item: directPick.item!, others: const <LibraryItem>[]);
+    } else {
+      final found = await _find(source, query.isEmpty ? artist : query);
+      best = bestMatch(
+        found,
+        query: query.isEmpty ? artist : query,
+        kind: kind,
+        artist: query.isEmpty ? '' : artist,
       );
+      if (best == null) {
+        return _fail(
+          found.isEmpty && !_searches(source) ? 'no_search' : 'nothing_found',
+          {'query': query, 'speaker': target.name},
+        );
+      }
     }
     final playMode = switch (mode) {
       'next' => PlayMode.next,

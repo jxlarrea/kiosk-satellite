@@ -464,7 +464,10 @@ class _CalendarTodoListsRowState extends State<CalendarTodoListsRow> {
     builder: (context, _) {
       final s = l10n(context);
       final scheme = Theme.of(context).colorScheme;
-      final lists = c.todo.shown;
+      final lists = [
+        for (final l in c.todo.lists.value)
+          if (l.shown) l,
+      ];
       final pick = decodeTodoPick(c.settings.get(defs.calendarTodoLists));
       final kept = todoPanelLists(lists, pick);
       final all = kept.length == lists.length;

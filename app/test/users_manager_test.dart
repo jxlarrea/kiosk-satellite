@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -12,6 +14,8 @@ import 'package:kiosk_satellite/managers/ground_control/mine.dart'
     show Speaking, resolveMine;
 import 'package:kiosk_satellite/managers/kiosk/kiosk_link.dart';
 import 'package:kiosk_satellite/managers/kiosk/kiosk_manager.dart';
+import 'package:kiosk_satellite/managers/music_library/library_model.dart';
+import 'package:kiosk_satellite/managers/music_library/music_pick.dart';
 import 'package:kiosk_satellite/managers/navigation/compass_layout.dart';
 import 'package:kiosk_satellite/managers/native_dashboards/dashboard_conditions.dart';
 import 'package:kiosk_satellite/managers/native_dashboards/dashboard_model.dart';
@@ -1269,6 +1273,291 @@ void main() {
       expect(collapsed.slotOf(CompassView.menu), const CompassSlot(CompassArm.left, 0));
     },
   );
+
+  group('Phase 3 voice routing, personal data privacy and getActiveUser', () {
+    test(
+      'enriches Voice Match speaking, extracts MusicPick playlist titles, switches profile by voice and selects HA voice tokens',
+      () async {
+        final users = await bootUsers(
+          gcPeople: const [
+            {'id': 'gc_xavier', 'name': 'Xavier'},
+            {'id': 'gc_maya', 'name': 'Maya'},
+          ],
+        );
+        await settings.set(defs.haToken, 'main_ha_token');
+
+        final playlistPick = jsonEncode(
+          MusicPick(
+            source: 'ma',
+            item: const LibraryItem(
+              id: 'library://playlist/42',
+              kind: LibraryKind.playlist,
+              title: 'Xavier Focus Mix',
+              raw: {'item_id': '42', 'uri': 'library://playlist/42'},
+            ),
+          ).toJson(),
+        );
+
+        await commands.execute('usersSaveUser', {
+          'name': 'Xavier',
+          'roleId': 'admin',
+          'groundControlId': 'gc_xavier',
+          'personEntity': 'person.xavier',
+          'calendars': ['calendar.xavier'],
+          'todoList': 'todo.xavier',
+          'playlist': playlistPick,
+          'pin': '1234',
+          'requirePinToSwitch': true,
+          'haToken': 'xavier_ha_token',
+        });
+        await commands.execute('usersSaveUser', {
+          'name': 'Maya',
+          'roleId': 'household',
+          'groundControlId': 'gc_maya',
+          'personEntity': 'person.maya',
+          'calendars': ['calendar.maya'],
+          'todoList': 'todo.maya',
+          'playlist': 'Maya Chill',
+          'haToken': 'maya_ha_token',
+        });
+
+        final xavier = users.users.value.firstWhere((u) => u.name == 'Xavier');
+        final maya = users.users.value.firstWhere((u) => u.name == 'Maya');
+
+        // MusicPick JSON yields both the decoded pick and the human playlist title.
+        expect(users.personalPlaylistTitleOf(xavier), 'Xavier Focus Mix');
+        expect(
+          users.personalPlaylistPickOf(xavier)?.item?.id,
+          'library://playlist/42',
+        );
+        expect(users.personalPlaylistTitleOf(maya), 'Maya Chill');
+        expect(users.personalPlaylistPickOf(maya), isNull);
+
+        // Voice Match recognized speaker gets enriched with Users & Roles fields.
+        final enriched = users.effectiveSpeaking(
+          const Speaking(id: 'gc_xavier', name: 'Xavier', by: 'voice'),
+          voiceMatchActive: true,
+        );
+        expect(enriched, isNotNull);
+        expect(enriched!.things['person'], 'person.xavier');
+        expect(enriched.things['calendar'], 'calendar.xavier');
+        expect(enriched.things['todo_list'], 'todo.xavier');
+        expect(enriched.things['playlist'], 'Xavier Focus Mix');
+
+        // When Voice Match is on and voice is unknown (null), do NOT guess active user.
+        users.switchActiveUser(maya.id);
+        expect(
+          users.effectiveSpeaking(null, voiceMatchActive: true),
+          isNull,
+        );
+
+        // When Voice Match is off, fall back to active non-Guest kiosk user.
+        final fallback = users.effectiveSpeaking(
+          null,
+          voiceMatchActive: false,
+        );
+        expect(fallback, isNotNull);
+        expect(fallback!.name, 'Maya');
+        expect(fallback.by, 'active_user');
+        expect(fallback.things['todo_list'], 'todo.maya');
+
+        // Guest active with Voice Match off yields null so blueprints ask or list choices.
+        users.switchActiveUser(guestUserId);
+        expect(
+          users.effectiveSpeaking(null, voiceMatchActive: false),
+          isNull,
+        );
+
+        // Voice profile switching + HA voice token priority.
+        await settings.set(defs.voiceEnabled, true);
+        await settings.set(defs.groundControlEnabled, true);
+        await settings.set(defs.voiceMatchEnabled, true);
+        expect(users.effectiveHaVoiceToken(), 'main_ha_token');
+
+        // Voice switch off -> active user stays Guest, but current speaker still supplies their HA token for the turn!
+        bus.publish(
+          const VoiceSpeakerChanged('Maya', id: 'gc_maya', by: 'voice'),
+        );
+        await Future<void>.delayed(Duration.zero);
+        expect(users.activeUser.value.isGuest, isTrue);
+        expect(users.effectiveHaVoiceToken(), 'maya_ha_token');
+
+        // A new unrecognized turn (empty name) clears the turn speaker token override.
+        bus.publish(const VoiceSpeakerChanged(''));
+        await Future<void>.delayed(Duration.zero);
+        expect(users.effectiveHaVoiceToken(), 'main_ha_token');
+
+        // Voice switch auto switches to non-PIN Maya, and blocks PIN-protected Xavier until usersVoiceSwitchPin is on.
+        await settings.set(defs.usersVoiceSwitch, 'auto');
+        bus.publish(
+          const VoiceSpeakerChanged('Maya', id: 'gc_maya', by: 'voice'),
+        );
+        await Future<void>.delayed(Duration.zero);
+        expect(users.activeUser.value.id, maya.id);
+        expect(users.effectiveHaVoiceToken(), 'maya_ha_token');
+
+        bus.publish(
+          const VoiceSpeakerChanged('Xavier', id: 'gc_xavier', by: 'voice'),
+        );
+        await Future<void>.delayed(Duration.zero);
+        expect(users.activeUser.value.id, maya.id);
+        // Even without switching the UI profile to PIN-locked Xavier, Xavier's own voice turn uses his token.
+        expect(users.effectiveHaVoiceToken(), 'xavier_ha_token');
+
+        await settings.set(defs.usersVoiceSwitchPin, true);
+        bus.publish(
+          const VoiceSpeakerChanged('Xavier', id: 'gc_xavier', by: 'voice'),
+        );
+        await Future<void>.delayed(Duration.zero);
+        expect(users.activeUser.value.id, xavier.id);
+
+        // getActiveUser returns safe public snapshot without secrets.
+        final activeSnap =
+            (await commands.execute('getActiveUser', const {})).data as Map;
+        expect(activeSnap['id'], xavier.id);
+        expect(activeSnap['name'], 'Xavier');
+        expect(activeSnap['isGuest'], isFalse);
+        expect(activeSnap['personEntity'], 'person.xavier');
+        expect((activeSnap['role'] as Map)['id'], 'admin');
+        expect(activeSnap.containsKey('pin'), isFalse);
+        expect(activeSnap.containsKey('haToken'), isFalse);
+
+        await users.dispose();
+      },
+    );
+
+    test(
+      'keeps a users personal calendar and to-do list private per user while leaving unassigned and non-private items visible',
+      () async {
+        final users = await bootUsers();
+        await commands.execute('usersSaveUser', {
+          'name': 'Xavier',
+          'roleId': 'admin',
+          'personEntity': 'person.xavier',
+          'calendars': ['calendar.xavier_work'],
+          'todoList': 'todo.xavier',
+        });
+        await commands.execute('usersSaveUser', {
+          'name': 'Maya',
+          'roleId': 'household',
+          'personEntity': 'person.maya',
+          'calendars': ['calendar.maya'],
+          'todoList': 'todo.maya',
+        });
+        final xavier = users.users.value.firstWhere((u) => u.name == 'Xavier');
+        final maya = users.users.value.firstWhere((u) => u.name == 'Maya');
+
+        const familyCal = CalendarSource(
+          entity: 'calendar.family',
+          name: 'Family',
+          color: '59,130,246',
+        );
+        const xavierWorkCal = CalendarSource(
+          entity: 'calendar.xavier_work',
+          name: 'Xavier Work',
+          color: '59,130,246',
+        );
+        const xavierPersonCal = CalendarSource(
+          entity: 'calendar.xavier_personal',
+          name: 'Xavier Personal',
+          color: '59,130,246',
+          person: 'person.xavier',
+        );
+        const mayaCal = CalendarSource(
+          entity: 'calendar.maya',
+          name: 'Maya',
+          color: '236,72,153',
+        );
+
+        const shoppingTodo = TodoList(
+          entity: 'todo.shopping',
+          name: 'Shopping',
+          color: '59,130,246',
+        );
+        const xavierTodo = TodoList(
+          entity: 'todo.xavier',
+          name: 'Xavier Tasks',
+          color: '59,130,246',
+        );
+        const mayaTodo = TodoList(
+          entity: 'todo.maya',
+          name: 'Maya Tasks',
+          color: '236,72,153',
+        );
+
+        bool calVisible(CalendarSource c) =>
+            users.calendarVisibleToActiveUser(c.entity, person: c.person);
+        bool todoVisible(TodoList l) =>
+            users.todoListVisibleToActiveUser(l.entity, person: l.person);
+
+        // Disabled by default -> Guest sees every calendar and to-do list.
+        expect(calVisible(familyCal), isTrue);
+        expect(calVisible(xavierWorkCal), isTrue);
+        expect(calVisible(xavierPersonCal), isTrue);
+        expect(calVisible(mayaCal), isTrue);
+        expect(todoVisible(shoppingTodo), isTrue);
+        expect(todoVisible(xavierTodo), isTrue);
+        expect(todoVisible(mayaTodo), isTrue);
+
+        // Xavier turns privacy on while Maya leaves hers off: Guest and Maya still see Maya's items, but not Xavier's.
+        await commands.execute('usersSaveUser', {
+          'id': xavier.id,
+          'name': 'Xavier',
+          'roleId': 'admin',
+          'personEntity': 'person.xavier',
+          'calendars': ['calendar.xavier_work'],
+          'todoList': 'todo.xavier',
+          'privateCalendarTodo': true,
+        });
+        expect(calVisible(familyCal), isTrue);
+        expect(calVisible(xavierWorkCal), isFalse);
+        expect(calVisible(xavierPersonCal), isFalse);
+        expect(calVisible(mayaCal), isTrue);
+        expect(todoVisible(shoppingTodo), isTrue);
+        expect(todoVisible(xavierTodo), isFalse);
+        expect(todoVisible(mayaTodo), isTrue);
+
+        // Now Maya turns privacy on too: Guest sees only unassigned household items.
+        await commands.execute('usersSaveUser', {
+          'id': maya.id,
+          'name': 'Maya',
+          'roleId': 'household',
+          'personEntity': 'person.maya',
+          'calendars': ['calendar.maya'],
+          'todoList': 'todo.maya',
+          'privateCalendarTodo': true,
+        });
+        expect(calVisible(familyCal), isTrue);
+        expect(calVisible(xavierWorkCal), isFalse);
+        expect(calVisible(xavierPersonCal), isFalse);
+        expect(calVisible(mayaCal), isFalse);
+        expect(todoVisible(shoppingTodo), isTrue);
+        expect(todoVisible(xavierTodo), isFalse);
+        expect(todoVisible(mayaTodo), isFalse);
+
+        // Xavier sees household items + both of his calendars (direct + person link) + his to-do list, not Maya's.
+        users.switchActiveUser(xavier.id);
+        expect(calVisible(familyCal), isTrue);
+        expect(calVisible(xavierWorkCal), isTrue);
+        expect(calVisible(xavierPersonCal), isTrue);
+        expect(calVisible(mayaCal), isFalse);
+        expect(todoVisible(shoppingTodo), isTrue);
+        expect(todoVisible(xavierTodo), isTrue);
+        expect(todoVisible(mayaTodo), isFalse);
+
+        // Maya sees household items + her own calendar and to-do list, not Xavier's.
+        users.switchActiveUser(maya.id);
+        expect(calVisible(familyCal), isTrue);
+        expect(calVisible(xavierWorkCal), isFalse);
+        expect(calVisible(mayaCal), isTrue);
+        expect(todoVisible(shoppingTodo), isTrue);
+        expect(todoVisible(xavierTodo), isFalse);
+        expect(todoVisible(mayaTodo), isTrue);
+
+        await users.dispose();
+      },
+    );
+  });
 }
 
 class _NoopDashboardSocket extends DashboardHaSocket {

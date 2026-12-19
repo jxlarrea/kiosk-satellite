@@ -6146,6 +6146,12 @@ class UiStrings {
   String get settingUsersVisionSwitchPinDescription => _msg('settingUsersVisionSwitchPinDescription');
   String get usersRecognitionProfileSwitched => _msg('usersRecognitionProfileSwitched');
   String get usersRecognitionTapToSwitch => _msg('usersRecognitionTapToSwitch');
+  String get usersKeepCalendarTodoPrivate => _msg('usersKeepCalendarTodoPrivate');
+  String get usersKeepCalendarTodoPrivateHint => _msg('usersKeepCalendarTodoPrivateHint');
+  String get settingUsersVoiceSwitchTitle => _msg('settingUsersVoiceSwitchTitle');
+  String get settingUsersVoiceSwitchDescription => _msg('settingUsersVoiceSwitchDescription');
+  String get settingUsersVoiceSwitchPinTitle => _msg('settingUsersVoiceSwitchPinTitle');
+  String get settingUsersVoiceSwitchPinDescription => _msg('settingUsersVoiceSwitchPinDescription');
   String voiceMatchEnrollTitle(String name) => _fmt('voiceMatchEnrollTitle', <String, String>{'name': name});
   String get voiceMatchEnrollStarting => _msg('voiceMatchEnrollStarting');
   String get voiceMatchEnrollReading => _msg('voiceMatchEnrollReading');

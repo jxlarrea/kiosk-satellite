@@ -10,6 +10,7 @@ import '../../core/command_registry.dart';
 import '../../core/events.dart';
 import '../../core/manager.dart';
 import '../analytics/usage_counters.dart';
+import '../ground_control/mine.dart' show Speaking;
 import '../sendspin/artwork_cache.dart';
 import '../sendspin/music_assistant_api.dart'
     show MusicAssistantApi, musicAssistantLocale, musicAssistantWebUrl;
@@ -843,6 +844,13 @@ class MusicLibraryManager extends Manager {
   })?
   maTokenForPicker;
 
+  /// Resolves the personal playlist `MusicPick` and user-scoped Music
+  /// Assistant `LibrarySource` for a voice request's [speaking] identity.
+  Future<({MusicPick? playlistPick, LibrarySource? maSource})> Function(
+    Speaking? speaking,
+  )?
+  resolveSpeakerMusic;
+
   /// A Music Assistant library source authenticated with [maToken] rather
   /// than the shared server token, or null when Music Assistant's server
   /// URL or [maToken] is empty.
@@ -951,6 +959,7 @@ class MusicLibraryManager extends Manager {
   Future<String?> startPick(
     MusicPick pick, {
     required String owner,
+    String? userId,
     int? volume,
     bool repeat = false,
     Duration ease = Duration.zero,
@@ -958,7 +967,10 @@ class MusicLibraryManager extends Manager {
     Duration confirm = const Duration(seconds: 15),
   }) async {
     if (_picks.containsKey(owner)) await endPick(owner);
-    final src = pickerSource(pick.source, pick.speaker);
+    final trimmedUser = (userId ?? '').trim();
+    final src = (pick.source == 'ma' && trimmedUser.isNotEmpty)
+        ? await scopedMaPickerSource(userId: trimmedUser)
+        : pickerSource(pick.source, pick.speaker);
     if (src == null) return 'no_source';
     // Registered before the first wait, so a newer start or an end for
     // the same owner can tell this one is no longer theirs.
@@ -1374,6 +1386,7 @@ class MusicLibraryManager extends Manager {
           params: const {
             'pick': 'the pick: source, item or random, shuffle, speaker',
             'owner': 'who plays it, preview for the picker',
+            'userId': 'optional Kiosk Satellite user ID for personal MA token',
             'volume': 'the speaker volume while it plays, 0 to 100',
             'repeat': 'true to repeat it until stopped',
             'easeMs':
@@ -1384,11 +1397,13 @@ class MusicLibraryManager extends Manager {
             final pick = MusicPick.fromJson(p['pick']);
             if (pick == null) return const CommandResult.fail('no pick');
             final owner = '${p['owner'] ?? 'preview'}';
+            final userId = '${p['userId'] ?? ''}'.trim();
             final volume = p['volume'];
             final ease = p['easeMs'];
             final error = await startPick(
               pick,
               owner: owner,
+              userId: userId.isEmpty ? null : userId,
               volume: volume is num ? volume.round() : null,
               repeat: p['repeat'] == true,
               ease: Duration(

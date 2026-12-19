@@ -158,6 +158,10 @@ class CalendarManager extends Manager implements CalendarStore {
   /// as fallback focus when no face is recognized by Vision Match.
   ({String calendar, String name})? Function()? activeUserCalendar;
 
+  /// Optional privacy filter checking whether a calendar is visible to the
+  /// currently active user on this kiosk.
+  bool Function(CalendarSource source)? visibleToActiveUser;
+
   /// Settings > Calendar > Focus on who is at the kiosk: the calendars of
   /// the people Face Recognition names at the kiosk.
   late final faceFocus = CalendarFaceFocus(
@@ -190,6 +194,13 @@ class CalendarManager extends Manager implements CalendarStore {
       return;
     }
     _effectiveFocus.value = CalendarFocus.none;
+  }
+
+  void _onUserVisibilityChanged() {
+    faceFocus.refresh();
+    _syncEffectiveFocus();
+    snapshot.value = snapshot.value.copyWith(events: _merged());
+    if (_windows.isNotEmpty) _requestSync();
   }
 
   /// Set by [open] just before [visible] goes true: the view and day the
@@ -240,11 +251,11 @@ class CalendarManager extends Manager implements CalendarStore {
   @override
   String get name => 'calendar';
 
-  /// The calendars that are on, in order.
+  /// The calendars that are on and visible to the active user, in order.
   @override
   List<CalendarSource> get enabled => [
     for (final c in calendars.value)
-      if (c.on) c,
+      if (c.on && (visibleToActiveUser?.call(c) ?? true)) c,
   ];
 
   /// An enabled calendar by entity.
@@ -268,9 +279,13 @@ class CalendarManager extends Manager implements CalendarStore {
     );
     _subs
       ..add(bus.on<FaceInViewChanged>().listen(faceFocus.inView))
-      ..add(bus.on<ActiveUserChanged>().listen((_) => _syncEffectiveFocus()))
       ..add(
-        bus.on<UsersDirectoryChanged>().listen((_) => _syncEffectiveFocus()),
+        bus.on<ActiveUserChanged>().listen((_) => _onUserVisibilityChanged()),
+      )
+      ..add(
+        bus.on<UsersDirectoryChanged>().listen(
+          (_) => _onUserVisibilityChanged(),
+        ),
       )
       ..add(
         bus.on<SettingChanged>().listen((e) {

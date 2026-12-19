@@ -75682,6 +75682,84 @@
       ]
     }
   },
+  "usersKeepCalendarTodoPrivate": "将个人日历和待办事项列表设为私密",
+  "@usersKeepCalendarTodoPrivate": {
+    "context": "Settings > Users & Roles > Edit user > Calendar & To-do",
+    "description": "Title of the toggle on a user's settings page keeping their personal calendar and to-do list visible only while their profile is active.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles > a user > Calendar & To-do"
+      ],
+      "remoteAdmin": [
+        "Users & Roles > a user > Calendar & To-do"
+      ]
+    }
+  },
+  "usersKeepCalendarTodoPrivateHint": "仅在该用户的个人资料处于活动状态时显示其个人日历和待办事项列表。未分配的日历和列表仍对所有人可见。",
+  "@usersKeepCalendarTodoPrivateHint": {
+    "context": "Settings > Users & Roles > Edit user > Calendar & To-do",
+    "description": "Description of the toggle on a user's settings page keeping their personal calendar and to-do list visible only while their profile is active.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles > a user > Calendar & To-do"
+      ],
+      "remoteAdmin": [
+        "Users & Roles > a user > Calendar & To-do"
+      ]
+    }
+  },
+  "settingUsersVoiceSwitchTitle": "通过 Voice Match 切换个人资料",
+  "@settingUsersVoiceSwitchTitle": {
+    "context": "Settings > Users & Roles > This Kiosk",
+    "description": "Title of the setting that switches the active kiosk profile when Voice Match recognizes a speaker.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles > This Kiosk"
+      ],
+      "remoteAdmin": [
+        "Users & Roles > This Kiosk"
+      ]
+    }
+  },
+  "settingUsersVoiceSwitchDescription": "当 Voice Match 在此终端上识别到说话人时，切换到其个人资料。",
+  "@settingUsersVoiceSwitchDescription": {
+    "context": "Settings > Users & Roles > This Kiosk",
+    "description": "Description of the setting that switches the active kiosk profile when Voice Match recognizes a speaker.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles > This Kiosk"
+      ],
+      "remoteAdmin": [
+        "Users & Roles > This Kiosk"
+      ]
+    }
+  },
+  "settingUsersVoiceSwitchPinTitle": "通过语音解锁受 PIN 码保护的个人资料",
+  "@settingUsersVoiceSwitchPinTitle": {
+    "context": "Settings > Users & Roles > This Kiosk",
+    "description": "Title of the toggle allowing Voice Match to switch directly into PIN-protected profiles.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles > This Kiosk"
+      ],
+      "remoteAdmin": [
+        "Users & Roles > This Kiosk"
+      ]
+    }
+  },
+  "settingUsersVoiceSwitchPinDescription": "允许 Voice Match 激活在触控切换时需要输入 PIN 码的个人资料。",
+  "@settingUsersVoiceSwitchPinDescription": {
+    "context": "Settings > Users & Roles > This Kiosk",
+    "description": "Description of the toggle allowing Voice Match to switch directly into PIN-protected profiles.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles > This Kiosk"
+      ],
+      "remoteAdmin": [
+        "Users & Roles > This Kiosk"
+      ]
+    }
+  },
   "voiceMatchEnrollTitle": "正在录入 {name}",
   "@voiceMatchEnrollTitle": {
     "context": "Voice Match enrollment screen",

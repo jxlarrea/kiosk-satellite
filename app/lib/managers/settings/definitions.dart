@@ -15429,6 +15429,41 @@ const usersVisionSwitchPin = SettingDef<bool>(
   groundControl: 'vision',
 );
 
+const usersVoiceSwitch = SettingDef<String>(
+  key: 'users.voice_switch',
+  type: SettingType.select,
+  defaultValue: 'off',
+  title: 'Switch profile with Voice Match',
+  description:
+      'Switch to the recognized speaker\'s profile when Voice Match hears '
+      'them on this kiosk.',
+  category: 'Users & Roles',
+  section: 'This Kiosk',
+  options: ['off', 'auto'],
+  optionLabels: {
+    'off': 'Disabled',
+    'auto': 'Switch automatically',
+  },
+  alsoDependsOn: 'voice_match.enabled',
+  groundControl: 'voice',
+);
+
+const usersVoiceSwitchPin = SettingDef<bool>(
+  key: 'users.voice_switch_pin',
+  type: SettingType.boolean,
+  defaultValue: false,
+  title: 'Unlock PIN profiles by voice',
+  description:
+      'Allow Voice Match to activate profiles that require a PIN when '
+      'switching by touch.',
+  category: 'Users & Roles',
+  section: 'This Kiosk',
+  dependsOn: 'users.voice_switch',
+  dependsOnValue: 'auto',
+  alsoDependsOn: 'voice_match.enabled',
+  groundControl: 'voice',
+);
+
 /// The categories a fleet leader can push, in the sidebar's order: the
 /// definitions category, the name both UIs show for it and what stays per
 /// kiosk inside it (the [SettingDef.perDevice] keys it holds, in words).
@@ -18570,4 +18605,6 @@ const List<SettingDef<Object>> allSettings = [
   usersIdleRevertMinutes,
   usersVisionSwitch,
   usersVisionSwitchPin,
+  usersVoiceSwitch,
+  usersVoiceSwitchPin,
 ];

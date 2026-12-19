@@ -781,6 +781,24 @@ class _UsersSettingsPanelState extends State<UsersSettingsPanel> {
                       onChanged: () => setState(() {}),
                     ),
                   ),
+                if (c.settings.visible(defs.usersVoiceSwitch))
+                  SearchLandingTarget(
+                    id: defs.usersVoiceSwitch.key,
+                    child: SettingTile(
+                      container: c,
+                      def: defs.usersVoiceSwitch,
+                      onChanged: () => setState(() {}),
+                    ),
+                  ),
+                if (c.settings.visible(defs.usersVoiceSwitchPin))
+                  SearchLandingTarget(
+                    id: defs.usersVoiceSwitchPin.key,
+                    child: SettingTile(
+                      container: c,
+                      def: defs.usersVoiceSwitchPin,
+                      onChanged: () => setState(() {}),
+                    ),
+                  ),
               ],
             ),
           ],
@@ -838,6 +856,7 @@ class _UserEditSubpageState extends State<UserEditSubpage> {
   late String _groundControlId;
   late String _dashboard;
   late bool _requirePin;
+  late bool _privateCalendarTodo;
 
   List<Map<String, Object?>> _maUsers = const [];
   bool _clearPin = false;
@@ -898,6 +917,7 @@ class _UserEditSubpageState extends State<UserEditSubpage> {
     _musicAssistantUserId = ex?.musicAssistantUserId ?? '';
     _groundControlId = ex?.groundControlId ?? '';
     _requirePin = ex?.requirePinToSwitch ?? (_roleId == adminRoleId);
+    _privateCalendarTodo = ex?.privateCalendarTodo ?? false;
     _pin.clear();
     _haToken.clear();
     _maToken.clear();
@@ -980,6 +1000,7 @@ class _UserEditSubpageState extends State<UserEditSubpage> {
         'groundControlId': _groundControlId,
         'dashboard': _dashboard.trim(),
         'requirePinToSwitch': _requirePin,
+        'privateCalendarTodo': _privateCalendarTodo,
         ...extra,
       };
       final r = await c.commands.execute('usersSaveUser', payload);
@@ -1250,6 +1271,7 @@ class _UserEditSubpageState extends State<UserEditSubpage> {
       'groundControlId': _groundControlId,
       'dashboard': _dashboard.trim(),
       'requirePinToSwitch': _requirePin,
+      'privateCalendarTodo': _privateCalendarTodo,
     };
     if (pinText.isNotEmpty) {
       payload['pin'] = pinText;
@@ -1804,6 +1826,27 @@ class _UserEditSubpageState extends State<UserEditSubpage> {
                   setState(() => _todoList = (picked ?? '').trim());
                   _saveLive();
                 },
+              ),
+              SettingsRow(
+                title: Text(s.usersKeepCalendarTodoPrivate),
+                subtitle: Text(s.usersKeepCalendarTodoPrivateHint),
+                trailing: Switch(
+                  value: _privateCalendarTodo,
+                  onChanged: _saving
+                      ? null
+                      : (v) {
+                          setState(() => _privateCalendarTodo = v);
+                          _saveLive();
+                        },
+                ),
+                onTap: _saving
+                    ? null
+                    : () {
+                        setState(
+                          () => _privateCalendarTodo = !_privateCalendarTodo,
+                        );
+                        _saveLive();
+                      },
               ),
             ],
           ),

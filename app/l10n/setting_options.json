@@ -750,5 +750,9 @@
     "off": "usersVisionSwitchOff",
     "auto": "usersVisionSwitchAuto",
     "ask": "usersVisionSwitchAsk"
+  },
+  "users.voice_switch": {
+    "off": "usersVisionSwitchOff",
+    "auto": "usersVisionSwitchAuto"
   }
 }

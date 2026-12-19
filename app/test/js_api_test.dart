@@ -197,4 +197,58 @@ void main() {
       expect(seen['volume'], 0.5);
     },
   );
+
+  test(
+    'getActiveUser is origin-gated to Home Assistant and custom page top frames',
+    () async {
+      final log = Logger();
+      commands = CommandRegistry(log);
+      api = JsApiManager(EventBus(), commands, log, '1.0.0')
+        ..faceRecognitionOrigins = () => const {
+          'https://ha.local:8123',
+          'https://panel.local',
+        };
+      await api.init();
+      const snap = {
+        'id': 'u_xavier',
+        'name': 'Xavier',
+        'isGuest': false,
+        'role': {'id': 'admin', 'name': 'Admin'},
+      };
+      commands.register(
+        Command(
+          name: 'getActiveUser',
+          description: 'test stub',
+          handler: (_) async => const CommandResult.ok(snap),
+        ),
+      );
+
+      // Untrusted external origin gets null.
+      expect(
+        await api.handleCall(
+          ['getActiveUser'],
+          origin: 'https://example.com',
+        ),
+        isNull,
+      );
+      // Iframe inside Home Assistant (origin: null) gets null.
+      expect(await api.handleCall(['getActiveUser']), isNull);
+      // Home Assistant top frame and custom page top frame receive the snapshot.
+      expect(
+        await api.handleCall(
+          ['getActiveUser'],
+          origin: 'https://ha.local:8123',
+        ),
+        snap,
+      );
+      expect(
+        await api.handleCall(
+          ['getActiveUser'],
+          origin: 'https://panel.local',
+        ),
+        snap,
+      );
+      await api.dispose();
+    },
+  );
 }

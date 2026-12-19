@@ -163,6 +163,14 @@ class VoiceManager extends Manager implements CompanionVoice {
 
   late final VoiceSession _session;
 
+  /// Optional personal Home Assistant token override for Realtime MCP tool
+  /// calls (resolved from the recognized Voice Match speaker or active user).
+  String Function()? realtimeHaToken;
+
+  /// Optional fallback speaker display name for Realtime conversations when
+  /// Voice Match is off and a non-Guest user is active on the kiosk.
+  String Function()? realtimeFallbackSpeaker;
+
   /// Realtime conversations, for the wake words routed to them.
   late final RealtimeSession _realtime;
 
@@ -414,6 +422,7 @@ class VoiceManager extends Manager implements CompanionVoice {
       onIdle: _resumeWake,
       location: realtimeLocation,
       voiceMatch: _VoiceMatch(this),
+      fallbackSpeaker: () => realtimeFallbackSpeaker?.call() ?? '',
       onSpeaker: _publishSpeaker,
     );
     _enroller = VoiceMatchEnroller(
@@ -2211,6 +2220,7 @@ class VoiceManager extends Manager implements CompanionVoice {
               McpClient(
                 url: Uri.parse('$base/api/mcp'),
                 token: token,
+                tokenProvider: realtimeHaToken,
                 deviceId: _deviceId,
                 deviceName: () => _settings.get(defs.deviceName),
               ),

@@ -30,6 +30,7 @@ Future<MusicPick?> showMusicPicker(
   bool playlistsOnly = false,
   String? initialTitle,
   String? sourcePillLabel,
+  String? userId,
   Future<LibrarySource?> Function()? customSourceBuilder,
 }) => showDialog<MusicPick>(
   context: context,
@@ -40,6 +41,7 @@ Future<MusicPick?> showMusicPicker(
     playlistsOnly: playlistsOnly,
     initialTitle: initialTitle,
     sourcePillLabel: sourcePillLabel,
+    userId: userId,
     customSourceBuilder: customSourceBuilder,
   ),
 );
@@ -114,6 +116,7 @@ class _PickerFrame extends StatefulWidget {
     this.playlistsOnly = false,
     this.initialTitle,
     this.sourcePillLabel,
+    this.userId,
     this.customSourceBuilder,
   });
 
@@ -122,6 +125,7 @@ class _PickerFrame extends StatefulWidget {
   final bool playlistsOnly;
   final String? initialTitle;
   final String? sourcePillLabel;
+  final String? userId;
   final Future<LibrarySource?> Function()? customSourceBuilder;
 
   @override
@@ -142,6 +146,7 @@ class _PickerFrameState extends State<_PickerFrame> {
       playlistsOnly: widget.playlistsOnly,
       initialTitle: widget.initialTitle,
       sourcePillLabel: widget.sourcePillLabel,
+      userId: widget.userId,
       customSourceBuilder: widget.customSourceBuilder,
     );
     if (!dialog) return Dialog.fullscreen(child: SafeArea(child: picker));
@@ -183,6 +188,7 @@ class MusicPickerView extends StatefulWidget {
     this.playlistsOnly = false,
     this.initialTitle,
     this.sourcePillLabel,
+    this.userId,
     this.customSourceBuilder,
   });
 
@@ -192,6 +198,7 @@ class MusicPickerView extends StatefulWidget {
   final bool playlistsOnly;
   final String? initialTitle;
   final String? sourcePillLabel;
+  final String? userId;
   final Future<LibrarySource?> Function()? customSourceBuilder;
 
   @override
@@ -336,7 +343,11 @@ class _MusicPickerViewState extends State<MusicPickerView> {
     _speakerNote = note;
     _speaker = speaker?.pick ?? '';
     _speakerName = speaker?.name ?? '';
-    final src = _lib.pickerSource(key, _speaker);
+    final scopedUserId = (widget.userId ?? '').trim();
+    final src = (key == 'ma' && scopedUserId.isNotEmpty)
+        ? await _lib.scopedMaPickerSource(userId: scopedUserId)
+        : _lib.pickerSource(key, _speaker);
+    if (!mounted || gen != _gen) return;
     _src = src;
     if (src == null) {
       setState(() => _loading = false);
@@ -557,6 +568,7 @@ class _MusicPickerViewState extends State<MusicPickerView> {
     final error = await _lib.startPick(
       pick,
       owner: 'preview',
+      userId: widget.userId,
       settle: const Duration(seconds: 12),
     );
     if (!mounted) {

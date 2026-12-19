@@ -158,5 +158,11 @@
   "settingUsersVisionSwitchPinTitle": "Chuyển sang hồ sơ được bảo vệ bằng mã PIN",
   "settingUsersVisionSwitchPinDescription": "Cho phép Nhận diện khuôn mặt kích hoạt các hồ sơ yêu cầu mã PIN khi chuyển bằng cảm ứng.",
   "usersRecognitionProfileSwitched": "Đã chuyển hồ sơ",
-  "usersRecognitionTapToSwitch": "Chạm để chuyển hồ sơ"
+  "usersRecognitionTapToSwitch": "Chạm để chuyển hồ sơ",
+  "settingUsersVoiceSwitchTitle": "Chuyển hồ sơ bằng Voice Match",
+  "settingUsersVoiceSwitchDescription": "Chuyển sang hồ sơ của người nói được nhận diện khi Voice Match nghe thấy họ trên kiosk này.",
+  "settingUsersVoiceSwitchPinTitle": "Mở khóa hồ sơ có mã PIN bằng giọng nói",
+  "settingUsersVoiceSwitchPinDescription": "Cho phép Voice Match kích hoạt các hồ sơ yêu cầu mã PIN khi chuyển bằng cảm ứng.",
+  "usersKeepCalendarTodoPrivate": "Giữ riêng tư lịch và danh sách việc cần làm cá nhân",
+  "usersKeepCalendarTodoPrivateHint": "Chỉ hiển thị lịch và danh sách việc cần làm cá nhân của người dùng này khi hồ sơ của họ đang hoạt động. Các lịch và danh sách chưa gán vẫn hiển thị cho mọi người."
 }

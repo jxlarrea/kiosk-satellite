@@ -158,5 +158,11 @@
   "settingUsersVisionSwitchPinTitle": "Przełączaj na profile chronione kodem PIN",
   "settingUsersVisionSwitchPinDescription": "Pozwól rozpoznawaniu twarzy aktywować profile wymagające kodu PIN przy ręcznym przełączaniu.",
   "usersRecognitionProfileSwitched": "Zmieniono profil",
-  "usersRecognitionTapToSwitch": "Dotknij, aby zmienić profil"
+  "usersRecognitionTapToSwitch": "Dotknij, aby zmienić profil",
+  "settingUsersVoiceSwitchTitle": "Przełączaj profil przez Voice Match",
+  "settingUsersVoiceSwitchDescription": "Przełącza na profil rozpoznanego mówcy, gdy Voice Match usłyszy go na tym kiosku.",
+  "settingUsersVoiceSwitchPinTitle": "Odblokowuj profile z kodem PIN głosem",
+  "settingUsersVoiceSwitchPinDescription": "Pozwól Voice Match aktywować profile wymagające kodu PIN przy ręcznym przełączaniu.",
+  "usersKeepCalendarTodoPrivate": "Zachowaj prywatność osobistego kalendarza i listy zadań",
+  "usersKeepCalendarTodoPrivateHint": "Pokazuj osobisty kalendarz i listę zadań tego użytkownika tylko wtedy, gdy jego profil jest aktywny. Nieprzypisane kalendarze i listy pozostają widoczne dla wszystkich."
 }

@@ -343,7 +343,9 @@ async function flushSettingsUpdates() {
     if (!shapeChanged && ['intercom.hangup_key', 'intercom.video', 'intercom.answer_mode',
       'screensaver.immich_progress_bar', 'screensaver.immich_fill',
       'users.vision_switch', 'users.vision_switch_pin',
-      'users.show_in_drawer', 'users.idle_revert_minutes'].includes(setting.key)) {
+      'users.voice_switch', 'users.voice_switch_pin',
+      'users.show_in_drawer',
+      'users.idle_revert_minutes'].includes(setting.key)) {
       const byKey = Object.fromEntries(state.settings.map(s => [s.key, s]));
       if ((!rows.length && !depSatisfied(setting, byKey)) || (rows.length
           && rows.every(row => row.updateSetting?.() && syncGatedRows(setting.key, row)))) {

@@ -3322,5 +3322,13 @@
   "users.vision_switch_pin": {
     "title": "settingUsersVisionSwitchPinTitle",
     "description": "settingUsersVisionSwitchPinDescription"
+  },
+  "users.voice_switch": {
+    "title": "settingUsersVoiceSwitchTitle",
+    "description": "settingUsersVoiceSwitchDescription"
+  },
+  "users.voice_switch_pin": {
+    "title": "settingUsersVoiceSwitchPinTitle",
+    "description": "settingUsersVoiceSwitchPinDescription"
   }
 }

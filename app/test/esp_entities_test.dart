@@ -3643,4 +3643,135 @@ void main() {
       expect(screenOrientationOf(null), isNull);
     });
   });
+
+  group('Active user and Active role entities', () {
+    test(
+      'omits active_user and active_role when single-user and exposes them with live switching once users exist',
+      () async {
+        final initialCatalog = await surface.build();
+        expect(
+          initialCatalog.any((e) => e['objectId'] == 'active_user'),
+          isFalse,
+        );
+        expect(
+          initialCatalog.any((e) => e['objectId'] == 'active_role'),
+          isFalse,
+        );
+
+        var activeId = 'guest';
+        var activeName = 'Guest';
+        var activeRoleName = 'Guest';
+        var directoryUsers = <Map<String, Object?>>[
+          {
+            'id': 'u_xavier',
+            'name': 'Xavier',
+            'roleId': 'admin',
+            'allowedOnThisKiosk': true,
+          },
+          {
+            'id': 'u_maya',
+            'name': 'Maya',
+            'roleId': 'household',
+            'allowedOnThisKiosk': true,
+          },
+        ];
+
+        commands.register(
+          Command(
+            name: 'usersStatus',
+            description: 'stub',
+            handler: (_) async => CommandResult.ok({
+              'activeUserId': activeId,
+              'activeUserName': activeName,
+              'activeRoleName': activeRoleName,
+              'users': directoryUsers,
+            }),
+          ),
+        );
+        commands.register(
+          Command(
+            name: 'getActiveUser',
+            description: 'stub',
+            handler: (_) async => CommandResult.ok({
+              'id': activeId,
+              'name': activeName,
+              'isGuest': activeId == 'guest',
+              'role': {'name': activeRoleName},
+            }),
+          ),
+        );
+        Map<String, Object?>? lastSwitchArgs;
+        commands.register(
+          Command(
+            name: 'usersSwitchActive',
+            description: 'stub',
+            handler: (p) async {
+              lastSwitchArgs = Map<String, Object?>.from(p);
+              final targetId = '${p['userId']}';
+              if (targetId == 'u_xavier') {
+                activeId = 'u_xavier';
+                activeName = 'Xavier';
+                activeRoleName = 'Admin';
+              }
+              bus.publish(
+                ActiveUserChanged(
+                  userId: activeId,
+                  name: activeName,
+                  roleId: activeId == 'u_xavier' ? 'admin' : 'guest',
+                ),
+              );
+              return const CommandResult.ok();
+            },
+          ),
+        );
+
+        final catalog = await surface.build();
+        final userEntity = catalog.firstWhere(
+          (e) => e['objectId'] == 'active_user',
+        );
+        final roleEntity = catalog.firstWhere(
+          (e) => e['objectId'] == 'active_role',
+        );
+        expect(userEntity['type'], 'select');
+        expect(userEntity['options'], ['Xavier', 'Maya', 'Guest']);
+        expect(roleEntity['type'], 'text_sensor');
+
+        surface.attach(
+          (objectId, value) async => pushed.add((objectId, value)),
+          (objectId, jpeg) async => images.add((objectId, jpeg)),
+        );
+        await pumpEventQueue();
+        expect(pushed, contains(('active_user', 'Guest')));
+        expect(pushed, contains(('active_role', 'Guest')));
+
+        // Selecting Xavier from Home Assistant calls usersSwitchActive with bypassPin: true.
+        pushed.clear();
+        await surface.handleCommand('active_user', 'Xavier');
+        await pumpEventQueue();
+        expect(lastSwitchArgs, {'userId': 'u_xavier', 'bypassPin': true});
+        expect(pushed, contains(('active_user', 'Xavier')));
+        expect(pushed, contains(('active_role', 'Admin')));
+
+        // Editing non-name user fields fires UsersDirectoryChanged without bouncing the ESPHome catalog.
+        final beforeChanges = catalogChanges;
+        bus.publish(const UsersDirectoryChanged());
+        await pumpEventQueue();
+        expect(catalogChanges, beforeChanges);
+
+        // Adding or renaming a user changes selectable options and triggers onCatalogChanged once.
+        directoryUsers = [
+          ...directoryUsers,
+          {
+            'id': 'u_leo',
+            'name': 'Leo',
+            'roleId': 'restricted',
+            'allowedOnThisKiosk': true,
+          },
+        ];
+        bus.publish(const UsersDirectoryChanged());
+        await pumpEventQueue();
+        expect(catalogChanges, beforeChanges + 1);
+      },
+    );
+  });
 }

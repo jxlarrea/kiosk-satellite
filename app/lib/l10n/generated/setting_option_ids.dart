@@ -751,6 +751,10 @@ const settingOptionMessageIds = <String, Map<String, String>>{
     "off": "usersVisionSwitchOff",
     "auto": "usersVisionSwitchAuto",
     "ask": "usersVisionSwitchAsk"
+  },
+  "users.voice_switch": {
+    "off": "usersVisionSwitchOff",
+    "auto": "usersVisionSwitchAuto"
   }
 };
 const settingPlaceholderMessageIds = <String, String>{

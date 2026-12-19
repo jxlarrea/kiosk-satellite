@@ -147,6 +147,31 @@ window.addEventListener('kiosksatellite:voice-match', (e) => {
 });
 ```
 
+### Active User
+
+| Method | Returns | Description |
+|---|---|---|
+| `getActiveUser()` | Object or `null` | The user profile and role currently active on the kiosk under **Settings > Users & Roles**. Only pages on Home Assistant and [custom pages](custom-pages.md) get it. Any other site and any frame inside a page gets `null`. |
+
+`getActiveUser()` answers:
+
+| Field | Type | Description |
+|---|---|---|
+| `id` | `string` | The user's id on the kiosk, or `'guest'` while **Guest** is active. |
+| `name` | `string` | The user's display name. |
+| `isGuest` | `boolean` | `true` while **Guest** is active. |
+| `color` | `string \| null` | The user's accent color as `#RRGGBB`, or empty when none is set. |
+| `personEntity` | `string` | Their Home Assistant person entity, such as `person.ana`, or empty when none is set. |
+| `role` | `{id, name, permissions}` | The user's active role and its boolean permission flags (`admin`, `switchProfiles`, `unlockLockdown`, `dashboards`, `media`, `alarmsTimers`, `calendarTodo`, `cameras`, `intercom`, `apps`, `controls` and `gesturesGlance`). |
+
+`kiosksatellite:active-user` carries the same object whenever the active user or their role changes. It reaches only the pages that `getActiveUser()` answers. PINs and personal tokens are never included.
+
+```javascript
+window.addEventListener('kiosksatellite:active-user', (e) => {
+  updateUserHeader(e.detail.name, e.detail.role.name);
+});
+```
+
 ### Face Position
 
 `kiosksatellite:face-position` says where the largest face in view is, so a page can follow the person in front of the kiosk. It fires each time the camera looks for faces and finds one, and once with `{present: false}` when the face is gone. Looks happen about twice a second at most and slower on devices where a look takes longer, such as about once a second on an Echo Show 8. The camera looks for faces while **Dismiss on face** watches the screensaver, while **Postpone screensaver on face** runs, and while Face Recognition or Presence sensors is on. With [Vision Match](vision-match.md), Ground Control does the looking. Only pages on Home Assistant and [custom pages](custom-pages.md) get the event.
@@ -274,6 +299,7 @@ The API dispatches `CustomEvent`s directly on the `window` object:
 | `kiosksatellite:vision-match` | the `getVisionMatch()` shape | Who Vision Match sees at the kiosk changed. Home Assistant and custom pages only. See [Vision Match and Voice Match](#vision-match-and-voice-match). |
 | `kiosksatellite:vision-arrival` | `{event, who}` | Someone recognized arrived at the kiosk (`event` is `arrived`) or left it (`left`). `who` is the person. Home Assistant and custom pages only. See [Vision Match and Voice Match](#vision-match-and-voice-match). |
 | `kiosksatellite:voice-match` | the `getVoiceMatch()` shape | A voice command started or its voice was recognized. Home Assistant and custom pages only. See [Vision Match and Voice Match](#vision-match-and-voice-match). |
+| `kiosksatellite:active-user` | the `getActiveUser()` shape | The active user profile or their role changed. Home Assistant and custom pages only. See [Active User](#active-user). |
 | `kiosksatellite:proximity` | `{held}` | An object came close to the proximity sensor while Dismiss on proximity had it watching. Repeats every 5 seconds while the object remains close. `held` is `true` on repeat events and `false` on the initial approach. |
 | `kiosksatellite:person` | `{held}` | Someone is visible to the device's own person sensor (currently supported on Meta Portals) while Enable person sensor or Dismiss on person is on. Repeats every 2 seconds while they remain in view. `held` is `true` on repeat events and `false` upon arrival. |
 | `kiosksatellite:screenon` / `:screenoff` | `{}` | The screen power state changed. |

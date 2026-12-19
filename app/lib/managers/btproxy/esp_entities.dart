@@ -22,6 +22,7 @@ import '../sendspin/music_assistant_api.dart';
 import '../settings/definitions.dart' as defs;
 import '../sendspin/sendspin_manager.dart' show SendspinManager;
 import '../settings/settings_manager.dart';
+import '../users/user_model.dart';
 import 'countdown_stamp.dart';
 import 'lux_limiter.dart';
 
@@ -134,6 +135,7 @@ class EspEntitySurface {
   // Learned at build time; commands and states need them afterwards.
   List<Map<String, Object?>> _cameraViews = const [];
   List<String> _dashboardViews = const [];
+  List<({String id, String name})> _userOptions = const [];
 
   /// Coalesces the page's dashboard-change reports (a create fires
   /// several, a reconnect one) into a single re-read, after the frontend
@@ -691,6 +693,7 @@ class EspEntitySurface {
     await _refreshCameraViews();
     _nativeOptions = await _readNativeOptions();
     await _refreshDashboardViews();
+    await _refreshUserOptions();
 
     Map<String, Object?> button(
       String id,
@@ -933,6 +936,21 @@ class EspEntitySurface {
         'icon': 'mdi:calendar-month',
         'options': [for (final (label, _) in _calendarViews) label],
       },
+      if (_userOptions.length > 1) ...[
+        {
+          'type': 'select',
+          'objectId': 'active_user',
+          'name': 'Active user',
+          'icon': 'mdi:account-circle-outline',
+          'options': [for (final u in _userOptions) u.name],
+        },
+        {
+          'type': 'text_sensor',
+          'objectId': 'active_role',
+          'name': 'Active role',
+          'icon': 'mdi:shield-account-outline',
+        },
+      ],
       if (_dashboardViews.isNotEmpty) ...[
         {
           'type': 'select',
@@ -1580,6 +1598,8 @@ class EspEntitySurface {
     'close_camera_view',
     'active_camera_view',
     'calendar_view',
+    'active_user',
+    'active_role',
     'dashboard_view',
     'default_dashboard',
     'screenshot',
@@ -2381,6 +2401,14 @@ class EspEntitySurface {
       ),
     );
     _subs.add(
+      bus.on<ActiveUserChanged>().listen((_) => unawaited(_sendActiveUser())),
+    );
+    _subs.add(
+      bus.on<UsersDirectoryChanged>().listen(
+        (_) => unawaited(_onUsersDirectoryChanged()),
+      ),
+    );
+    _subs.add(
       bus.on<CameraViewStateChanged>().listen((e) {
         _send('active_camera_view', e.viewName ?? 'none');
         _send('camera_view', e.viewName ?? 'Closed');
@@ -2764,6 +2792,17 @@ class EspEntitySurface {
         } else {
           await commands.execute('openCalendar', {'view': view});
         }
+      case 'active_user':
+        final picked = _userOptions
+            .where((u) => u.name == '$value')
+            .firstOrNull;
+        if (picked != null) {
+          await commands.execute('usersSwitchActive', {
+            'userId': picked.id,
+            'bypassPin': true,
+          });
+        }
+        await _sendActiveUser();
       case 'close_camera_view':
         await commands.execute('hideCameraView', const {});
       case String id when id.startsWith('camera_view_'):
@@ -3141,6 +3180,9 @@ class EspEntitySurface {
             : null,
       ),
     );
+    if (_userOptions.length > 1) {
+      await _sendActiveUser();
+    }
     await _sendDefaultDashboard();
     // The server (re)started: that IS a fresh sighting, and readable
     // connectivity is by definition on.
@@ -3543,6 +3585,86 @@ class EspEntitySurface {
         if (view is Map && (view['cameraIds'] as List?)?.isNotEmpty == true)
           view.cast<String, Object?>(),
     ];
+  }
+
+  Future<List<({String id, String name})>> _computeUserOptions() async {
+    final res = await commands.execute('usersStatus', const {});
+    if (res.ok && res.data is Map) {
+      final map = res.data as Map;
+      final usersRaw = map['users'];
+      if (usersRaw is! List || usersRaw.isEmpty) return const [];
+      final selectableIds = {
+        for (final id in (map['selectableIds'] as List? ?? const [])) '$id',
+      };
+      final all = <({String id, String name})>[
+        for (final item in usersRaw)
+          if (item is Map &&
+              '${item['id'] ?? ''}'.isNotEmpty &&
+              '${item['name'] ?? ''}'.trim().isNotEmpty &&
+              (selectableIds.isEmpty ||
+                  selectableIds.contains('${item['id']}')))
+            (id: '${item['id']}', name: '${item['name']}'.trim()),
+        if (selectableIds.isEmpty || selectableIds.contains(guestUserId))
+          (id: guestUserId, name: KioskUser.guest.name),
+      ];
+      return all.length > 1 ? all : const [];
+    }
+    final decodedUsers = decodeUsers(_settings.get(defs.usersDirectory));
+    if (decodedUsers.isEmpty) return const [];
+    final allowed = decodeAllowedProfiles(
+      _settings.get(defs.usersAllowedProfiles),
+    );
+    final roles = decodeRoles(_settings.get(defs.usersRoles));
+    bool isAdmin(String roleId) {
+      for (final r in roles) {
+        if (r.id == roleId) return r.permissions.admin;
+      }
+      return false;
+    }
+    final all = <({String id, String name})>[
+      for (final u in decodedUsers)
+        if (allowed.isEmpty || allowed.contains(u.id) || isAdmin(u.roleId))
+          (id: u.id, name: u.name),
+      if (allowed.isEmpty || allowed.contains(guestUserId))
+        (id: guestUserId, name: KioskUser.guest.name),
+    ];
+    return all.length > 1 ? all : const [];
+  }
+
+  Future<void> _refreshUserOptions() async {
+    _userOptions = await _computeUserOptions();
+  }
+
+  Future<void> _onUsersDirectoryChanged() async {
+    final next = await _computeUserOptions();
+    final oldNames = [for (final u in _userOptions) u.name].join('\n');
+    final newNames = [for (final u in next) u.name].join('\n');
+    if (oldNames != newNames) {
+      onCatalogChanged?.call();
+      return;
+    }
+    _userOptions = next;
+    if (_userOptions.length > 1) {
+      await _sendActiveUser();
+    }
+  }
+
+  Future<void> _sendActiveUser() async {
+    if (_userOptions.length <= 1) return;
+    final res = await commands.execute('getActiveUser', const {});
+    if (res.ok && res.data is Map) {
+      final data = res.data as Map;
+      final userName = '${data['name'] ?? KioskUser.guest.name}';
+      final role = data['role'];
+      final roleName = role is Map
+          ? '${role['name'] ?? KioskRole.builtInGuest.name}'
+          : KioskRole.builtInGuest.name;
+      await _send('active_user', userName);
+      await _send('active_role', roleName);
+      return;
+    }
+    await _send('active_user', KioskUser.guest.name);
+    await _send('active_role', KioskRole.builtInGuest.name);
   }
 
   /// The dashboard/view option list for this server run: the persisted
