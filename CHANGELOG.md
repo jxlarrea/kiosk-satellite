@@ -2,7 +2,7 @@
 
 All notable changes to Kiosk Satellite are documented here. Full release notes for each version are available on the [releases page](https://github.com/jxlarrea/kiosk-satellite/releases).
 
-## Unreleased
+## v2026.12.27 - 2026-12-19
 
 ### Added
 - **Faster person detection and a people count on Meta Portals (#2015).** The Portal's person sensor read a heartbeat Portal OS logs every 30 seconds and the Smart Camera's framing lines, which could lag behind someone arriving or leaving and carried no count. With **Enable AI logging** on in Meta's AI service app, Portal OS also logs what its person detector sees about once a second, with the number of people in view. The person sensor now follows these records while they arrive. An arrival registers on the next record and a departure about 3 seconds after the room empties. A new **People count** sensor reports the count to Home Assistant next to **Person** and plugins get it as `people` on the `detection.presence` event. The **Occupancy** row shows **People in view** and a new **AI logging** row under it says whether the records arrive, with an **Open** button to Meta's AI service. The option needs no root and stays on after a restart. When the records stop, the heartbeat takes over again within a few seconds. Mirrored in the remote admin. See [Meta Portal](https://github.com/jxlarrea/kiosk-satellite/blob/main/docs/portal.md#faster-detection-with-ai-logging).
