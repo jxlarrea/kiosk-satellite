@@ -74667,6 +74667,1910 @@
       ]
     }
   },
+  "usersTitle": "Utilisateurs et rôles",
+  "@usersTitle": {
+    "context": "Settings > Users & Roles",
+    "description": "Title of the Users & Roles settings page.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "settingsMenuUsersSummary": "Utilisateurs locaux, rôles et comptes liés",
+  "@settingsMenuUsersSummary": {
+    "context": "Settings navigation",
+    "description": "Subtitle under Users & Roles in the settings navigation rail.",
+    "x-locations": {
+      "device": [
+        "Settings"
+      ],
+      "remoteAdmin": [
+        "Sidebar > Users & Roles"
+      ]
+    }
+  },
+  "usersSectionUsers": "Utilisateurs",
+  "@usersSectionUsers": {
+    "context": "Settings > Users & Roles",
+    "description": "Section heading over the list of configured users.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersSectionRoles": "Rôles",
+  "@usersSectionRoles": {
+    "context": "Settings > Users & Roles",
+    "description": "Section heading over the list of roles.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersSectionThisKiosk": "Ce kiosque",
+  "@usersSectionThisKiosk": {
+    "context": "Settings > Users & Roles",
+    "description": "Section heading for per-kiosk user profile options.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles > This Kiosk"
+      ],
+      "remoteAdmin": [
+        "Users & Roles > This Kiosk"
+      ]
+    }
+  },
+  "usersGuestName": "Invité",
+  "@usersGuestName": {
+    "context": "Users & Roles",
+    "description": "Display name of the built-in unauthenticated Guest user.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles",
+        "Profile switcher"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersGuestSubtitle": "Profil intégré non lié pour les visiteurs et les kiosques au repos",
+  "@usersGuestSubtitle": {
+    "context": "Settings > Users & Roles",
+    "description": "Subtitle shown under the built-in Guest row.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersRoleAdmin": "Administrateur",
+  "@usersRoleAdmin": {
+    "context": "Users & Roles",
+    "description": "Name of the built-in Admin role.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersRoleHousehold": "Foyer",
+  "@usersRoleHousehold": {
+    "context": "Users & Roles",
+    "description": "Default name of the Household role.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersRoleRestricted": "Restreint",
+  "@usersRoleRestricted": {
+    "context": "Users & Roles",
+    "description": "Default name of the Restricted role.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersRoleGuest": "Invité",
+  "@usersRoleGuest": {
+    "context": "Users & Roles",
+    "description": "Name of the built-in Guest role.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersSwitchUser": "Changer d'utilisateur",
+  "@usersSwitchUser": {
+    "context": "Profile switcher",
+    "description": "Button, dialog title and gesture action label to switch the active user.",
+    "x-locations": {
+      "device": [
+        "Profile switcher",
+        "Settings > Gestures"
+      ],
+      "remoteAdmin": [
+        "Users & Roles",
+        "Gestures"
+      ]
+    }
+  },
+  "usersSwitchFailed": "Impossible de changer d'utilisateur",
+  "@usersSwitchFailed": {
+    "context": "Profile switcher",
+    "description": "Toast title when switching to a user fails.",
+    "x-locations": {
+      "device": [
+        "Profile switcher"
+      ]
+    }
+  },
+  "usersNotFound": "Utilisateur introuvable",
+  "@usersNotFound": {
+    "context": "Profile switcher",
+    "description": "Toast message when a requested user ID does not exist.",
+    "x-locations": {
+      "device": [
+        "Profile switcher"
+      ]
+    }
+  },
+  "usersActiveNow": "Actif sur ce kiosque",
+  "@usersActiveNow": {
+    "context": "Settings > Users & Roles",
+    "description": "Label under the currently active user on this kiosk.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersAddUser": "Ajouter un utilisateur",
+  "@usersAddUser": {
+    "context": "Settings > Users & Roles",
+    "description": "Button and dialog title to create a new user.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersEditUser": "Modifier l'utilisateur",
+  "@usersEditUser": {
+    "context": "Settings > Users & Roles",
+    "description": "Dialog title when editing an existing user.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersImportHa": "Importer depuis Home Assistant",
+  "@usersImportHa": {
+    "context": "Settings > Users & Roles",
+    "description": "Button and dialog title to import Home Assistant person entities as users.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersImportAction": "Importer",
+  "@usersImportAction": {
+    "context": "Settings > Users & Roles",
+    "description": "Confirm button in the Import from Home Assistant dialog.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersImportNone": "Aucune entité personne trouvée dans Home Assistant.",
+  "@usersImportNone": {
+    "context": "Settings > Users & Roles",
+    "description": "Notice when Home Assistant reports no person entities.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersImportAllLinked": "Chaque personne de Home Assistant est déjà liée à un utilisateur.",
+  "@usersImportAllLinked": {
+    "context": "Settings > Users & Roles",
+    "description": "Notice when all Home Assistant person entities are already linked.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersMoveUp": "Monter",
+  "@usersMoveUp": {
+    "context": "Settings > Users & Roles",
+    "description": "Tooltip to move a user up in display order.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ]
+    }
+  },
+  "usersMoveDown": "Descendre",
+  "@usersMoveDown": {
+    "context": "Settings > Users & Roles",
+    "description": "Tooltip to move a user down in display order.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ]
+    }
+  },
+  "usersFieldName": "Nom",
+  "@usersFieldName": {
+    "context": "Settings > Users & Roles > Edit user",
+    "description": "Label for the user's display name field.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersFieldRole": "Rôle",
+  "@usersFieldRole": {
+    "context": "Settings > Users & Roles > Edit user",
+    "description": "Label for the user's role selector.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersFieldColor": "Couleur d'accent",
+  "@usersFieldColor": {
+    "context": "Settings > Users & Roles > Edit user",
+    "description": "Label above the user color swatches.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersFieldHaPerson": "Personne Home Assistant",
+  "@usersFieldHaPerson": {
+    "context": "Settings > Users & Roles > Edit user",
+    "description": "Label for linking a Home Assistant person entity.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersFieldGroundControl": "Personne Ground Control",
+  "@usersFieldGroundControl": {
+    "context": "Settings > Users & Roles > Edit user",
+    "description": "Label for linking a Ground Control person.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersAutoMatchHa": "Automatique (depuis la personne Home Assistant)",
+  "@usersAutoMatchHa": {
+    "context": "Settings > Users & Roles > Edit user",
+    "description": "Option that matches Ground Control person automatically via the linked Home Assistant person entity.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersNone": "Aucun",
+  "@usersNone": {
+    "context": "Settings > Users & Roles > Edit user",
+    "description": "Option when no entity is linked.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersFieldPin": "Code PIN personnel",
+  "@usersFieldPin": {
+    "context": "Settings > Users & Roles > Edit user",
+    "description": "Label for a user's personal PIN input.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersRequirePinSwitch": "Demander le code PIN lors d'un changement manuel",
+  "@usersRequirePinSwitch": {
+    "context": "Settings > Users & Roles > Edit user",
+    "description": "Toggle requiring the user's PIN before manual profile selection.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersFieldDashboard": "Tableau de bord personnel",
+  "@usersFieldDashboard": {
+    "context": "Settings > Users & Roles > Edit user",
+    "description": "Label for a user's personal dashboard URL or native dashboard link.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersFieldDashboardHint": "Tableau de bord par défaut du kiosque",
+  "@usersFieldDashboardHint": {
+    "context": "Settings > Users & Roles > Edit user",
+    "description": "Placeholder indicating the kiosk's default dashboard is used when empty.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPickDashboard": "Choisir un tableau de bord",
+  "@usersPickDashboard": {
+    "context": "Settings > Users & Roles > Edit user",
+    "description": "Button label to pick a personal dashboard.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersFieldHaToken": "Jeton d'accès Home Assistant",
+  "@usersFieldHaToken": {
+    "context": "Settings > Users & Roles > Edit user",
+    "description": "Label for an optional per-user Home Assistant token.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersFieldMaToken": "Jeton d'accès Music Assistant",
+  "@usersFieldMaToken": {
+    "context": "Settings > Users & Roles > Edit user",
+    "description": "Label for an optional per-user Music Assistant token.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersSecretSetHint": "Enregistré (laisser vide pour conserver)",
+  "@usersSecretSetHint": {
+    "context": "Settings > Users & Roles > Edit user",
+    "description": "Placeholder shown when a PIN or token is already saved.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersOptional": "Facultatif",
+  "@usersOptional": {
+    "context": "Settings > Users & Roles > Edit user",
+    "description": "Placeholder for optional secret inputs.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersClear": "Effacer",
+  "@usersClear": {
+    "context": "Settings > Users & Roles > Edit user",
+    "description": "Button that clears a saved PIN or token.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersBadgeGroundControl": "Ground Control",
+  "@usersBadgeGroundControl": {
+    "context": "Settings > Users & Roles",
+    "description": "Short tag indicating the user is linked to Ground Control.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersBadgeHaToken": "Jeton HA",
+  "@usersBadgeHaToken": {
+    "context": "Settings > Users & Roles",
+    "description": "Short tag indicating the user has a personal Home Assistant token.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersBadgeMaToken": "Jeton MA",
+  "@usersBadgeMaToken": {
+    "context": "Settings > Users & Roles",
+    "description": "Short tag indicating the user has a personal Music Assistant token.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersAddRole": "Ajouter un rôle",
+  "@usersAddRole": {
+    "context": "Settings > Users & Roles",
+    "description": "Button and dialog title to create a custom role.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersEditRole": "Modifier le rôle",
+  "@usersEditRole": {
+    "context": "Settings > Users & Roles",
+    "description": "Dialog title when editing an existing role.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersFieldRoleName": "Nom du rôle",
+  "@usersFieldRoleName": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Label for the role name input.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersAdminRoleFixedNote": "Le rôle Administrateur intégré dispose toujours d'un accès complet afin d'éviter tout blocage hors des Paramètres.",
+  "@usersAdminRoleFixedNote": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Explanation shown when inspecting the built-in Admin role.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermSummaryAdmin": "Accès complet aux paramètres, tableaux de bord et commandes du kiosque",
+  "@usersPermSummaryAdmin": {
+    "context": "Settings > Users & Roles",
+    "description": "Summary line for roles that have administrative access.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermSummaryNone": "Lecture seule",
+  "@usersPermSummaryNone": {
+    "context": "Settings > Users & Roles",
+    "description": "Summary line when a role has no extra capabilities enabled.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermDashboardsShort": "Tableaux de bord",
+  "@usersPermDashboardsShort": {
+    "context": "Settings > Users & Roles",
+    "description": "Short capability name in role summaries.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermMediaShort": "Médias",
+  "@usersPermMediaShort": {
+    "context": "Settings > Users & Roles",
+    "description": "Short capability name in role summaries.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermAlarmsTimersShort": "Alarmes et minuteurs",
+  "@usersPermAlarmsTimersShort": {
+    "context": "Settings > Users & Roles",
+    "description": "Short capability name in role summaries.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermCalendarTodoShort": "Calendrier et tâches",
+  "@usersPermCalendarTodoShort": {
+    "context": "Settings > Users & Roles",
+    "description": "Short capability name in role summaries.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermCamerasShort": "Caméras",
+  "@usersPermCamerasShort": {
+    "context": "Settings > Users & Roles",
+    "description": "Short capability name in role summaries.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermIntercomShort": "Interphone",
+  "@usersPermIntercomShort": {
+    "context": "Settings > Users & Roles",
+    "description": "Short capability name in role summaries.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermAppsShort": "Applications",
+  "@usersPermAppsShort": {
+    "context": "Settings > Users & Roles",
+    "description": "Short capability name in role summaries.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermLockdownShort": "Quitter le verrouillage",
+  "@usersPermLockdownShort": {
+    "context": "Settings > Users & Roles",
+    "description": "Short capability name in role summaries.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermAdminTitle": "Accès administratif",
+  "@usersPermAdminTitle": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Role permission toggle label.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermAdminDesc": "Ouvrir les Paramètres, modifier les tableaux de bord natifs et déverrouiller le mode kiosque.",
+  "@usersPermAdminDesc": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Role permission toggle description.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermLockdownTitle": "Désactiver le mode verrouillage",
+  "@usersPermLockdownTitle": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Role permission toggle label.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermLockdownDesc": "Autorise la désactivation du mode verrouillage avec le code PIN ou le profil de ce rôle.",
+  "@usersPermLockdownDesc": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Role permission toggle description.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermDashboardsTitle": "Tableaux de bord",
+  "@usersPermDashboardsTitle": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Role permission toggle label.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermDashboardsDesc": "Revenir au tableau de bord principal et afficher ou masquer la barre latérale de Home Assistant.",
+  "@usersPermDashboardsDesc": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Role permission toggle description.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermMediaTitle": "Médias et musique",
+  "@usersPermMediaTitle": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Role permission toggle label.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermMediaDesc": "Ouvrir la bibliothèque musicale, Music Assistant, En lecture et les commandes du lecteur.",
+  "@usersPermMediaDesc": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Role permission toggle description.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermAlarmsTimersTitle": "Alarmes et minuteurs",
+  "@usersPermAlarmsTimersTitle": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Role permission toggle label.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermAlarmsTimersDesc": "Consulter et gérer les alarmes et les minuteurs.",
+  "@usersPermAlarmsTimersDesc": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Role permission toggle description.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermCalendarTodoTitle": "Calendrier et tâches",
+  "@usersPermCalendarTodoTitle": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Role permission toggle label.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermCalendarTodoDesc": "Ouvrir les vues Calendrier et Tâches.",
+  "@usersPermCalendarTodoDesc": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Role permission toggle description.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermCamerasTitle": "Flux de caméras",
+  "@usersPermCamerasTitle": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Role permission toggle label.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermCamerasDesc": "Ouvrir les vues des caméras.",
+  "@usersPermCamerasDesc": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Role permission toggle description.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermIntercomTitle": "Interphone",
+  "@usersPermIntercomTitle": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Role permission toggle label.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermIntercomDesc": "Passer des appels interphone d'une pièce à l'autre.",
+  "@usersPermIntercomDesc": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Role permission toggle description.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermAppsTitle": "Lanceur d'applications",
+  "@usersPermAppsTitle": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Role permission toggle label.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermAppsDesc": "Lancer les applications Android autorisées.",
+  "@usersPermAppsDesc": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Role permission toggle description.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermControlsTitle": "Commandes rapides",
+  "@usersPermControlsTitle": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Role permission toggle label.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermControlsDesc": "Économiseur d'écran, mode maintien, économiseur de batterie, verrouillage et thème.",
+  "@usersPermControlsDesc": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Role permission toggle description.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermGesturesGlanceTitle": "Gestes et actions En un coup d'œil",
+  "@usersPermGesturesGlanceTitle": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Role permission toggle label.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermGesturesGlanceDesc": "Autorise les gestes et les actions tactiles En un coup d'œil lorsque le mode kiosque les désactive.",
+  "@usersPermGesturesGlanceDesc": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Role permission toggle description.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersDefaultOnKiosk": "Utilisateur par défaut sur ce kiosque",
+  "@usersDefaultOnKiosk": {
+    "context": "Settings > Users & Roles > This Kiosk",
+    "description": "Row label selecting which user is active at startup and after an idle timeout.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersDefaultOnKioskHint": "Actif au démarrage de l'application et après un délai d'inactivité.",
+  "@usersDefaultOnKioskHint": {
+    "context": "Settings > Users & Roles > This Kiosk",
+    "description": "Description under Default user on this kiosk.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersAllowedOnKiosk": "Utilisateurs autorisés sur ce kiosque",
+  "@usersAllowedOnKiosk": {
+    "context": "Settings > Users & Roles > This Kiosk",
+    "description": "Row label choosing which users appear in the profile switcher on this kiosk.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersAllUsers": "Tous les utilisateurs",
+  "@usersAllUsers": {
+    "context": "Settings > Users & Roles > This Kiosk",
+    "description": "Summary and toggle label when every user is allowed on this kiosk.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "settingUsersShowInDrawerTitle": "Afficher le sélecteur de profil dans les menus",
+  "@settingUsersShowInDrawerTitle": {
+    "context": "Settings > Users & Roles > This Kiosk",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles > Show profile switcher in menus"
+      ],
+      "remoteAdmin": [
+        "Users & Roles > Show profile switcher in menus"
+      ]
+    }
+  },
+  "settingUsersShowInDrawerDescription": "Affiche l'utilisateur actif et le sélecteur de profil dans le menu du kiosque et les Commandes rapides.",
+  "@settingUsersShowInDrawerDescription": {
+    "context": "Settings > Users & Roles > This Kiosk",
+    "description": "Setting description.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles > Show profile switcher in menus"
+      ],
+      "remoteAdmin": [
+        "Users & Roles > Show profile switcher in menus"
+      ]
+    }
+  },
+  "settingUsersIdleRevertMinutesTitle": "Revenir à l'utilisateur par défaut",
+  "@settingUsersIdleRevertMinutesTitle": {
+    "context": "Settings > Users & Roles > This Kiosk",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles > Switch back to default user"
+      ],
+      "remoteAdmin": [
+        "Users & Roles > Switch back to default user"
+      ]
+    }
+  },
+  "settingUsersIdleRevertMinutesDescription": "Revient à l'utilisateur par défaut de ce kiosque après cette durée sans interaction tactile.",
+  "@settingUsersIdleRevertMinutesDescription": {
+    "context": "Settings > Users & Roles > This Kiosk",
+    "description": "Setting description.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles > Switch back to default user"
+      ],
+      "remoteAdmin": [
+        "Users & Roles > Switch back to default user"
+      ]
+    }
+  },
+  "usersCardTitle": "Sélecteur de profil",
+  "@usersCardTitle": {
+    "context": "Native Dashboards > Add card",
+    "description": "Name of the Profile switcher card type.",
+    "x-locations": {
+      "device": [
+        "Native Dashboards > Add card"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > Add card"
+      ]
+    }
+  },
+  "usersCardHint": "Affiche l'utilisateur actif et permet de changer de profil.",
+  "@usersCardHint": {
+    "context": "Native Dashboards > Add card",
+    "description": "Short description of the Profile switcher card.",
+    "x-locations": {
+      "device": [
+        "Native Dashboards > Add card"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > Add card"
+      ]
+    }
+  },
+  "usersCardLayoutChips": "Pastilles d'utilisateurs",
+  "@usersCardLayoutChips": {
+    "context": "Native Dashboards > Profile switcher card",
+    "description": "Layout choice drawing inline chips for all selectable users.",
+    "x-locations": {
+      "device": [
+        "Native Dashboards > Profile switcher"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > Profile switcher"
+      ]
+    }
+  },
+  "usersCardShowRole": "Afficher le rôle",
+  "@usersCardShowRole": {
+    "context": "Native Dashboards > Profile switcher card",
+    "description": "Toggle showing the user's role under their name on the Profile switcher card.",
+    "x-locations": {
+      "device": [
+        "Native Dashboards > Profile switcher"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > Profile switcher"
+      ]
+    }
+  },
+  "usersCardAddHint": "Ajoutez des utilisateurs dans Paramètres > Utilisateurs et rôles.",
+  "@usersCardAddHint": {
+    "context": "Native Dashboards > Profile switcher card",
+    "description": "Hint shown on a User chips card when no household users have been added yet.",
+    "x-locations": {
+      "device": [
+        "Native Dashboards > Profile switcher"
+      ]
+    }
+  },
+  "fleetUsersPerDeviceNote": "l'utilisateur par défaut et les utilisateurs autorisés sur un kiosque",
+  "@fleetUsersPerDeviceNote": {
+    "context": "Settings > Fleet Management > Profile",
+    "description": "Note under Users & Roles in a Fleet Sync profile naming what stays per kiosk.",
+    "x-locations": {
+      "device": [
+        "Settings > Fleet Management"
+      ],
+      "remoteAdmin": [
+        "Fleet Management"
+      ]
+    }
+  },
+  "fleetUserHaTokens": "Jetons Home Assistant des utilisateurs",
+  "@fleetUserHaTokens": {
+    "context": "Settings > Fleet Management > Profile > Credentials",
+    "description": "Credential toggle in a Fleet Sync profile for per-user Home Assistant tokens.",
+    "x-locations": {
+      "device": [
+        "Settings > Fleet Management"
+      ],
+      "remoteAdmin": [
+        "Fleet Management"
+      ]
+    }
+  },
+  "fleetUserMaTokens": "Jetons Music Assistant des utilisateurs",
+  "@fleetUserMaTokens": {
+    "context": "Settings > Fleet Management > Profile > Credentials",
+    "description": "Credential toggle in a Fleet Sync profile for per-user Music Assistant tokens.",
+    "x-locations": {
+      "device": [
+        "Settings > Fleet Management"
+      ],
+      "remoteAdmin": [
+        "Fleet Management"
+      ]
+    }
+  },
+  "usersAddUserHint": "Créer un utilisateur local et associer des comptes Home Assistant, Music Assistant ou Ground Control facultatifs.",
+  "@usersAddUserHint": {
+    "context": "Settings > Users & Roles",
+    "description": "Subtitle under the Add user row.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersImportHaHint": "Créer des utilisateurs à partir des entités person de Home Assistant et associer Ground Control automatiquement.",
+  "@usersImportHaHint": {
+    "context": "Settings > Users & Roles",
+    "description": "Subtitle under the Import from Home Assistant row.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersAddRoleHint": "Créer un rôle personnalisé avec ses propres autorisations.",
+  "@usersAddRoleHint": {
+    "context": "Settings > Users & Roles",
+    "description": "Subtitle under the Add role row.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersFieldHaPersonHint": "Fournit la photo d'avatar et l'identité Home Assistant de l'utilisateur.",
+  "@usersFieldHaPersonHint": {
+    "context": "Settings > Users & Roles > Edit user",
+    "description": "Helper note under the Home Assistant person picker.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPickHaPerson": "Choisir une personne Home Assistant",
+  "@usersPickHaPerson": {
+    "context": "Settings > Users & Roles > Edit user",
+    "description": "Title of the Home Assistant person entity picker modal.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersRequirePinSwitchHint": "Demander le code PIN de cet utilisateur avant d'activer son profil au toucher.",
+  "@usersRequirePinSwitchHint": {
+    "context": "Settings > Users & Roles > Edit user",
+    "description": "Subtitle under Require PIN when switching manually.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersAllUsersHint": "Afficher tous les utilisateurs du répertoire du foyer sur ce kiosque.",
+  "@usersAllUsersHint": {
+    "context": "Settings > Users & Roles > Allowed users",
+    "description": "Subtitle under the All users switch.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersDeleteTitle": "Supprimer {name} ?",
+  "@usersDeleteTitle": {
+    "context": "Settings > Users & Roles",
+    "description": "Confirmation dialog title before deleting a user or role.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    },
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersDeleteUserBody": "Cela supprime {name} ainsi que ses jetons et son code PIN enregistrés de ce kiosque.",
+  "@usersDeleteUserBody": {
+    "context": "Settings > Users & Roles",
+    "description": "Confirmation dialog body before deleting a user.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    },
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersDeleteRoleBody": "Les utilisateurs associés à {name} passeront au rôle Invité.",
+  "@usersDeleteRoleBody": {
+    "context": "Settings > Users & Roles",
+    "description": "Confirmation dialog body before deleting a custom role.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    },
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersWhoIsUsing": "Qui utilise ce kiosque ?",
+  "@usersWhoIsUsing": {
+    "context": "Profile switcher",
+    "description": "Main heading on the full-screen profile switcher.",
+    "x-locations": {
+      "device": [
+        "Profile switcher"
+      ]
+    }
+  },
+  "usersWhoIsUsingHint": "Sélectionnez un profil pour charger ses autorisations et préférences.",
+  "@usersWhoIsUsingHint": {
+    "context": "Profile switcher",
+    "description": "Subheading under Who's using this kiosk? on the full-screen profile switcher.",
+    "x-locations": {
+      "device": [
+        "Profile switcher"
+      ]
+    }
+  },
+  "usersEnterPinPrompt": "Saisissez le code PIN personnel pour changer",
+  "@usersEnterPinPrompt": {
+    "context": "Profile switcher",
+    "description": "Prompt under the user's name on the full-screen profile switcher PIN keypad.",
+    "x-locations": {
+      "device": [
+        "Profile switcher"
+      ]
+    }
+  },
+  "usersSwitchingTo": "Passage à {name}...",
+  "@usersSwitchingTo": {
+    "context": "Profile switcher",
+    "description": "Status line shown on the full-screen profile switcher transition curtain while swapping the active user.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    },
+    "x-locations": {
+      "device": [
+        "Profile switcher"
+      ]
+    }
+  },
+  "usersErrorNameRequired": "Saisissez un nom.",
+  "@usersErrorNameRequired": {
+    "context": "Settings > Users & Roles",
+    "description": "Validation error when saving a user or role with an empty name.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersErrorPinInvalid": "Saisissez un code PIN de 4 à 8 chiffres.",
+  "@usersErrorPinInvalid": {
+    "context": "Settings > Users & Roles > Edit user",
+    "description": "Validation error when a non-empty personal PIN is not 4 to 8 digits.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersFieldMaUser": "Utilisateur Music Assistant",
+  "@usersFieldMaUser": {
+    "context": "Settings > Users & Roles > Edit user",
+    "description": "Label for the Music Assistant user account dropdown.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersFieldMaUserHint": "Crée automatiquement un jeton personnel Music Assistant lorsque le jeton du serveur dispose d'un accès administrateur.",
+  "@usersFieldMaUserHint": {
+    "context": "Settings > Users & Roles > Edit user",
+    "description": "Helper note under the Music Assistant user dropdown.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersBadgeMusicAssistant": "Music Assistant",
+  "@usersBadgeMusicAssistant": {
+    "context": "Settings > Users & Roles",
+    "description": "Badge in a user row subtitle when linked to a Music Assistant user.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersCreateUser": "Créer un utilisateur",
+  "@usersCreateUser": {
+    "context": "Settings > Users & Roles > Add user",
+    "description": "Primary action button that creates a new user on the Add user page.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersNewUserPlaceholder": "Nouvel utilisateur",
+  "@usersNewUserPlaceholder": {
+    "context": "Settings > Users & Roles > Add user",
+    "description": "Fallback title in the profile summary banner before a display name is typed.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersSavedBadge": "Enregistré",
+  "@usersSavedBadge": {
+    "context": "Settings > Users & Roles > Edit user",
+    "description": "Short pill badge indicating a PIN or access token is currently saved.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersSectionProfile": "Profil",
+  "@usersSectionProfile": {
+    "context": "Settings > Users & Roles > Edit user",
+    "description": "Section heading over the user's name, role and accent color rows.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersSectionSecurity": "Sécurité",
+  "@usersSectionSecurity": {
+    "context": "Settings > Users & Roles > Edit user",
+    "description": "Section heading over the user's personal PIN and manual switch lock settings.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersSectionDashboards": "Tableaux de bord",
+  "@usersSectionDashboards": {
+    "context": "Settings > Users & Roles > Edit user",
+    "description": "Section heading over the user's personal dashboard row.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersSectionHomeAssistant": "Home Assistant",
+  "@usersSectionHomeAssistant": {
+    "context": "Settings > Users & Roles > Edit user",
+    "description": "Section heading over the user's Home Assistant person and token rows.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersSectionCalendarTodo": "Calendrier et tâches",
+  "@usersSectionCalendarTodo": {
+    "context": "Settings > Users & Roles > Edit user",
+    "description": "Section heading over the user's personal calendar and to-do list rows.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersSectionMusicAssistant": "Music Assistant",
+  "@usersSectionMusicAssistant": {
+    "context": "Settings > Users & Roles > Edit user",
+    "description": "Section heading over the user's Music Assistant account, playlist and token rows.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersSectionGroundControl": "Ground Control",
+  "@usersSectionGroundControl": {
+    "context": "Settings > Users & Roles > Edit user",
+    "description": "Section heading over the user's Ground Control recognition profile row.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersFieldNameHint": "Affiché sur le sélecteur de profil, dans les menus et sur les cartes.",
+  "@usersFieldNameHint": {
+    "context": "Settings > Users & Roles > Edit user",
+    "description": "Description under the Name row on the user settings page.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersFieldRoleHint": "Définit les fonctionnalités, menus et paramètres que cet utilisateur peut ouvrir.",
+  "@usersFieldRoleHint": {
+    "context": "Settings > Users & Roles > Edit user",
+    "description": "Description under the Role row on the user settings page.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersFieldColorHint": "Utilisée pour l'avatar à initiale lorsqu'aucune photo Home Assistant n'est définie.",
+  "@usersFieldColorHint": {
+    "context": "Settings > Users & Roles > Edit user",
+    "description": "Description under the Accent color row on the user settings page.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersFieldPinHint": "4 à 8 chiffres pour déverrouiller ce profil ou autoriser les actions protégées.",
+  "@usersFieldPinHint": {
+    "context": "Settings > Users & Roles > Edit user",
+    "description": "Description under the Personal PIN row on the user settings page.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersFieldDashboardDesc": "Vue Home Assistant ou tableau de bord natif ouvert lorsque cet utilisateur devient actif.",
+  "@usersFieldDashboardDesc": {
+    "context": "Settings > Users & Roles > Edit user",
+    "description": "Description under the Personal dashboard row on the user settings page.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersFieldHaTokenHint": "Jeton personnel longue durée facultatif utilisé pour le tableau de bord et les commandes vocales de cet utilisateur.",
+  "@usersFieldHaTokenHint": {
+    "context": "Settings > Users & Roles > Edit user",
+    "description": "Description under the Home Assistant access token row on the user settings page.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersFieldCalendar": "Calendrier personnel",
+  "@usersFieldCalendar": {
+    "context": "Settings > Users & Roles > Edit user",
+    "description": "Label for the user's personal calendar entity picker.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersFieldCalendarHint": "Lu et mis à jour par les commandes vocales comme \"qu'est-ce qu'il y a dans mon agenda\" et \"ajoute à mon agenda\".",
+  "@usersFieldCalendarHint": {
+    "context": "Settings > Users & Roles > Edit user",
+    "description": "Description under the Personal calendar row on the user settings page.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPickCalendar": "Choisir un calendrier",
+  "@usersPickCalendar": {
+    "context": "Settings > Users & Roles > Edit user",
+    "description": "Title of the calendar entity picker modal on the user settings page.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersFieldTodoList": "Liste de tâches personnelle",
+  "@usersFieldTodoList": {
+    "context": "Settings > Users & Roles > Edit user",
+    "description": "Label for the user's personal to-do list entity picker.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersFieldTodoListHint": "Lu et mis à jour par les commandes vocales comme \"ajoute à ma liste\" et \"qu'est-ce qu'il y a sur ma liste\".",
+  "@usersFieldTodoListHint": {
+    "context": "Settings > Users & Roles > Edit user",
+    "description": "Description under the Personal to-do list row on the user settings page.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPickTodoList": "Choisir une liste de tâches",
+  "@usersPickTodoList": {
+    "context": "Settings > Users & Roles > Edit user",
+    "description": "Title of the to-do list entity picker modal on the user settings page.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersFieldPlaylist": "Playlist personnelle",
+  "@usersFieldPlaylist": {
+    "context": "Settings > Users & Roles > Edit user",
+    "description": "Label for the user's personal playlist picker.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersFieldPlaylistHint": "Lancée dans Music Assistant lors d'une commande vocale \"mets ma playlist\".",
+  "@usersFieldPlaylistHint": {
+    "context": "Settings > Users & Roles > Edit user",
+    "description": "Description under the Personal playlist row on the user settings page.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersFieldMaTokenHint": "Jeton manuel facultatif si le jeton du serveur ne peut pas créer de jetons utilisateur automatiquement.",
+  "@usersFieldMaTokenHint": {
+    "context": "Settings > Users & Roles > Edit user",
+    "description": "Description under the Music Assistant access token row on the user settings page.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersFieldGroundControlHint": "Profil enregistré utilisé par Voice Match et Vision Match pour reconnaître cet utilisateur.",
+  "@usersFieldGroundControlHint": {
+    "context": "Settings > Users & Roles > Edit user",
+    "description": "Description under the Ground Control person row on the user settings page.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersGroundControlMatchedTo": "Associé automatiquement à {name}.",
+  "@usersGroundControlMatchedTo": {
+    "context": "Settings > Users & Roles > Edit user",
+    "description": "Status line under Ground Control person when matched automatically via Home Assistant person.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    },
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersRemoveUserRow": "Supprimer {name}",
+  "@usersRemoveUserRow": {
+    "context": "Settings > Users & Roles > Edit user",
+    "description": "Destructive row title at the bottom of the user settings page.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    },
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersRemoveUserRowHint": "Supprime cet utilisateur et efface son code PIN et ses jetons d'accès enregistrés sur ce kiosque.",
+  "@usersRemoveUserRowHint": {
+    "context": "Settings > Users & Roles > Edit user",
+    "description": "Destructive row subtitle at the bottom of the user settings page.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermSwitchProfilesTitle": "Changer de profil",
+  "@usersPermSwitchProfilesTitle": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Role permission toggle allowing users with this role to open the profile switcher and switch profiles.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermSwitchProfilesDesc": "Ouvrir le sélecteur de profil et passer à un autre utilisateur autorisé sur ce kiosque.",
+  "@usersPermSwitchProfilesDesc": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Description under the Switch profiles role permission toggle.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermSwitchProfilesShort": "Changer de profil",
+  "@usersPermSwitchProfilesShort": {
+    "context": "Settings > Users & Roles",
+    "description": "Short capability name in role summaries for profile switching.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
   "voiceMatchEnrollTitle": "Enregistrement de {name}",
   "@voiceMatchEnrollTitle": {
     "context": "Voice Match enrollment screen",

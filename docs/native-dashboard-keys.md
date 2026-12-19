@@ -741,6 +741,16 @@ Takes any other key too, for its templates to read as `config`.
 | `tap_action` | an [action](#actions) |
 | `hold_action` | an [action](#actions) |
 
+### Profile switcher
+
+`type: profile-switcher`
+
+| Key | Value |
+| --- | --- |
+| `name` | text or number |
+| `layout` | `compact`, `chips` |
+| `show_role` | `true` or `false` |
+
 ### Energy flow
 
 `type: energy-flow`

@@ -1,0 +1,1524 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:math' show Random;
+
+import 'package:flutter/foundation.dart';
+import 'package:http/http.dart' as http;
+
+import '../../core/command_registry.dart';
+import '../../core/events.dart';
+import '../../core/manager.dart';
+import '../ground_control/mine.dart' show Speaking, thingsOf;
+import '../sendspin/music_assistant_api.dart' show MusicAssistantApi;
+import '../settings/definitions.dart' as defs;
+import '../settings/settings_manager.dart';
+import 'user_model.dart';
+
+typedef HaPersonRecord = ({
+  String entity,
+  String name,
+  String haUserId,
+  String? pictureUrl,
+});
+
+typedef MaUserRecord = ({
+  String userId,
+  String username,
+  String displayName,
+  String role,
+});
+
+/// Manages local users, customizable roles, active user sessions and account
+/// links to Home Assistant, Music Assistant and Ground Control.
+class UserManager extends Manager {
+  UserManager(
+    super.bus,
+    super.commands,
+    super.log,
+    this._settings, {
+    List<Map<String, Object?>> Function()? groundControlPeople,
+    Future<List<Map<String, Object?>>> Function()? fetchHaStates,
+    Future<({String type, Uint8List bytes})?> Function(String url)?
+    fetchPictureBytes,
+    Future<List<MaUserRecord>?> Function()? fetchMaUsers,
+    Future<List<String>?> Function(String? userId)? fetchMaPlaylists,
+    Future<String?> Function(String maUserId, String label)? createMaToken,
+    this._idleRevertUnit = const Duration(minutes: 1),
+  }) : _groundControlPeople = groundControlPeople ?? _noGcPeople {
+    _fetchHaStates = fetchHaStates ?? _defaultFetchHaStates;
+    _fetchPictureBytes = fetchPictureBytes ?? _defaultFetchPictureBytes;
+    _fetchMaUsers = fetchMaUsers ?? _defaultFetchMaUsers;
+    _fetchMaPlaylists = fetchMaPlaylists ?? _defaultFetchMaPlaylists;
+    _createMaToken = createMaToken ?? _defaultCreateMaToken;
+  }
+
+  static List<Map<String, Object?>> _noGcPeople() => const [];
+
+  @override
+  String get name => 'users';
+
+  final SettingsManager _settings;
+  final List<Map<String, Object?>> Function() _groundControlPeople;
+  final Duration _idleRevertUnit;
+  late Future<List<Map<String, Object?>>> Function() _fetchHaStates;
+  late Future<({String type, Uint8List bytes})?> Function(String url)
+  _fetchPictureBytes;
+  late Future<List<MaUserRecord>?> Function() _fetchMaUsers;
+  late Future<List<String>?> Function(String? userId) _fetchMaPlaylists;
+  late Future<String?> Function(String maUserId, String label) _createMaToken;
+  List<MaUserRecord>? _cachedMaUsers;
+  DateTime? _maUsersCachedAt;
+  final Map<String, ({List<String> items, DateTime at})> _cachedMaPlaylists =
+      {};
+  final Map<String, String> _mintedMaTokensByMaUser = {};
+
+  final roles = ValueNotifier<List<KioskRole>>(KioskRole.defaultRoles);
+  final users = ValueNotifier<List<KioskUser>>(const []);
+  final activeUser = ValueNotifier<KioskUser>(KioskUser.guest);
+  final pictures = ValueNotifier<Map<String, String>>(const {});
+  final revision = ValueNotifier<int>(0);
+
+  Map<String, String> _pins = const {};
+  Map<String, String> _haTokens = const {};
+  Map<String, String> _maTokens = const {};
+  Set<String> _allowed = const {};
+  String _defaultProfileId = guestUserId;
+
+  StreamSubscription<SettingChanged>? _settingsSub;
+  StreamSubscription<RemoteStatusChanged>? _gcSub;
+  StreamSubscription<ActivityDetected>? _activitySub;
+  Timer? _idleTimer;
+
+  static const _settingKeys = {
+    'users.directory',
+    'users.roles',
+    'users.pins',
+    'users.ha_tokens',
+    'users.ma_tokens',
+    'users.default_profile',
+    'users.allowed_profiles',
+    'users.show_in_drawer',
+    'users.idle_revert_minutes',
+  };
+
+  /// True once at least one household user exists or roles have been edited.
+  bool get multiUserConfigured =>
+      users.value.isNotEmpty || _settings.get(defs.usersRoles).trim().isNotEmpty;
+
+  /// True when at least one configured user holds an administrative role.
+  bool get hasAdminUser =>
+      users.value.any((u) => roleOf(u).permissions.admin);
+
+  /// Every user including the fixed Guest user at the end.
+  List<KioskUser> get allUsers => [...users.value, KioskUser.guest];
+
+  /// Users available in the Profile Switcher on this kiosk.
+  List<KioskUser> get selectableUsers {
+    if (_allowed.isEmpty) return allUsers;
+    final filtered = [
+      for (final u in allUsers)
+        if (_allowed.contains(u.id) || roleOf(u).permissions.admin) u,
+    ];
+    return filtered.isEmpty ? const [KioskUser.guest] : filtered;
+  }
+
+  /// Whether the active user's role permits opening the Profile Switcher on
+  /// this kiosk.
+  bool get activeCanSwitchProfiles =>
+      !multiUserConfigured ||
+      activeRole.permissions.admin ||
+      activeRole.permissions.switchProfiles;
+
+  /// Whether the Profile Switcher should appear in menus on this kiosk.
+  bool get showSwitcherInMenus =>
+      users.value.isNotEmpty &&
+      _settings.get(defs.usersShowInDrawer) &&
+      selectableUsers.length > 1 &&
+      activeCanSwitchProfiles;
+
+  /// The default user configured for this kiosk, falling back to Guest if the
+  /// stored user was deleted or is not selectable here.
+  KioskUser get defaultUser {
+    if (_defaultProfileId == guestUserId || _defaultProfileId.isEmpty) {
+      return KioskUser.guest;
+    }
+    final match = userById(_defaultProfileId);
+    if (match == null) return KioskUser.guest;
+    if (_allowed.isNotEmpty &&
+        !_allowed.contains(match.id) &&
+        !roleOf(match).permissions.admin) {
+      return KioskUser.guest;
+    }
+    return match;
+  }
+
+  KioskRole get activeRole => roleOf(activeUser.value);
+
+  /// Whether the active user may open Settings and edit Native Dashboards.
+  /// Never locks out the owner when no Admin user has been created yet.
+  bool get canAdminister =>
+      !multiUserConfigured || !hasAdminUser || activeRole.permissions.admin;
+
+  /// Whether the active user may turn off Lockdown Mode without a PIN.
+  bool get activeCanUnlockLockdown =>
+      multiUserConfigured && activeRole.permissions.unlockLockdown;
+
+  KioskUser? userById(String id) {
+    if (id == guestUserId) return KioskUser.guest;
+    for (final u in users.value) {
+      if (u.id == id) return u;
+    }
+    return null;
+  }
+
+  KioskRole roleById(String id) {
+    for (final r in roles.value) {
+      if (r.id == id) return r;
+    }
+    for (final r in roles.value) {
+      if (r.id == householdRoleId) return r;
+    }
+    return KioskRole.builtInGuest;
+  }
+
+  KioskRole roleOf(KioskUser user) =>
+      user.isGuest ? roleById(guestRoleId) : roleById(user.roleId);
+
+  bool hasPin(String userId) =>
+      userId != guestUserId && (_pins[userId]?.isNotEmpty ?? false);
+
+  bool hasHaToken(String userId) =>
+      userId != guestUserId && (_haTokens[userId]?.isNotEmpty ?? false);
+
+  bool hasMaToken(String userId) =>
+      userId != guestUserId && (_maTokens[userId]?.isNotEmpty ?? false);
+
+  String? haTokenOf(String userId) =>
+      userId == guestUserId ? null : _haTokens[userId];
+
+  String? maTokenOf(String userId) =>
+      userId == guestUserId ? null : _maTokens[userId];
+
+  bool requiresPinForManualSwitch(KioskUser user) =>
+      !user.isGuest && user.requirePinToSwitch && hasPin(user.id);
+
+  bool verifyUserPin(String userId, String pin) {
+    if (userId == guestUserId || pin.isEmpty) return false;
+    final stored = _pins[userId];
+    return stored != null && stored.isNotEmpty && stored == pin;
+  }
+
+  /// Length of [userId]'s saved PIN when it consists solely of digits 0-9, or
+  /// null when unset or non-numeric.
+  int? numericPinLength(String userId) {
+    if (userId == guestUserId) return null;
+    final stored = _pins[userId];
+    if (stored == null || stored.isEmpty) return null;
+    return RegExp(r'^\d+$').hasMatch(stored) ? stored.length : null;
+  }
+
+  /// Whether any user with administrative (or lockdown unlock) privileges has
+  /// a personal PIN configured.
+  bool hasUnlockPin({bool lockdown = false}) => users.value.any((u) {
+    final perms = roleOf(u).permissions;
+    final allowed = lockdown ? (perms.admin || perms.unlockLockdown) : perms.admin;
+    return allowed && hasPin(u.id);
+  });
+
+  /// Finds the first user whose personal PIN matches [pin] and whose role
+  /// permits unlocking Kiosk Mode (or Lockdown Mode when [lockdown] is true).
+  KioskUser? matchUnlockPin(String pin, {bool lockdown = false}) {
+    if (pin.isEmpty) return null;
+    for (final u in users.value) {
+      final perms = roleOf(u).permissions;
+      final allowed =
+          lockdown ? (perms.admin || perms.unlockLockdown) : perms.admin;
+      if (allowed && _pins[u.id] == pin) return u;
+    }
+    return null;
+  }
+
+  /// Resolves the Ground Control person ID for [user]: explicit link first,
+  /// otherwise automatic match via the shared Home Assistant `person.*` entity.
+  String resolvedGroundControlId(KioskUser user) {
+    if (user.isGuest) return '';
+    if (user.groundControlId.isNotEmpty) return user.groundControlId;
+    if (user.personEntity.isEmpty) return '';
+    final gcPeople = _groundControlPeople();
+    for (final p in gcPeople) {
+      final id = '${p['id'] ?? ''}'.trim();
+      if (id.isEmpty) continue;
+      if (thingsOf(id, gcPeople)['person'] == user.personEntity) {
+        return id;
+      }
+    }
+    return '';
+  }
+
+  /// Finds the Kiosk Satellite user linked to Ground Control person [gcId].
+  KioskUser? userForGroundControlId(String? gcId) {
+    final trimmed = (gcId ?? '').trim();
+    if (trimmed.isEmpty) return null;
+    for (final u in users.value) {
+      if (resolvedGroundControlId(u) == trimmed) return u;
+    }
+    return null;
+  }
+
+  /// Personal feature associations configured on the user linked to [gcId].
+  Map<String, String> thingsForGroundControlId(String? gcId) {
+    final u = userForGroundControlId(gcId);
+    if (u == null) return const {};
+    return {
+      if (u.personEntity.isNotEmpty) 'person': u.personEntity,
+      if (u.calendars.isNotEmpty) 'calendar': u.calendars.first,
+      if (u.todoList.isNotEmpty) 'todo_list': u.todoList,
+      if (u.playlist.isNotEmpty) 'playlist': u.playlist,
+    };
+  }
+
+  /// Resolves the Kiosk Satellite user matching Voice Match [speaker].
+  KioskUser? userForSpeaker(Speaking speaker) {
+    final byGc = userForGroundControlId(speaker.id);
+    if (byGc != null) return byGc;
+    final person = speaker.things['person']?.trim() ?? '';
+    if (person.isNotEmpty) {
+      for (final u in users.value) {
+        if (u.personEntity == person) return u;
+      }
+    }
+    final lower = speaker.name.trim().toLowerCase();
+    if (lower.isNotEmpty) {
+      for (final u in users.value) {
+        if (u.name.trim().toLowerCase() == lower) return u;
+      }
+    }
+    return null;
+  }
+
+  /// Reads one personal association (`person`, `calendar`, `todo_list` or
+  /// `playlist`) configured on [user], or null if unset.
+  String? personalThingOf(KioskUser user, String thing) => switch (thing) {
+    'person' => user.personEntity.isEmpty ? null : user.personEntity,
+    'calendar' => user.calendars.isEmpty ? null : user.calendars.first,
+    'todo_list' => user.todoList.isEmpty ? null : user.todoList,
+    'playlist' => user.playlist.isEmpty ? null : user.playlist,
+    _ => null,
+  };
+
+  /// True when at least one configured user has [thing] set.
+  bool anyUserHasThing(String thing) =>
+      users.value.any((u) => personalThingOf(u, thing) != null);
+
+  /// Auth headers for loading [personEntity] pictures from Home Assistant.
+  ({String url, Map<String, String> headers})? pictureRequest(
+    String personEntity,
+  ) {
+    final url = pictures.value[personEntity];
+    final token = _settings.get(defs.haToken);
+    if (url == null || url.isEmpty || token.isEmpty) return null;
+    return (url: url, headers: {'Authorization': 'Bearer $token'});
+  }
+
+  @override
+  Future<void> init() async {
+    _reloadFromSettings(initial: true);
+    _settingsSub = bus.on<SettingChanged>().listen((e) {
+      if (_settingKeys.contains(e.key)) {
+        _reloadFromSettings();
+      } else if (e.key == defs.haUrl.key || e.key == defs.haToken.key) {
+        unawaited(refreshPersonDetails());
+      } else if (e.key == defs.sendspinMaUrl.key ||
+          e.key == defs.sendspinMaToken.key) {
+        _cachedMaUsers = null;
+        _maUsersCachedAt = null;
+        _cachedMaPlaylists.clear();
+        _bump();
+      }
+    });
+    _gcSub = bus.on<RemoteStatusChanged>().listen((e) {
+      if (e.topic == 'ground-control') {
+        _bump();
+      }
+    });
+    _activitySub = bus.on<ActivityDetected>().listen((e) {
+      if (e.source == 'touch') noteInteraction();
+    });
+    _registerCommands();
+    if (_haBase.isNotEmpty && _settings.get(defs.haToken).isNotEmpty) {
+      unawaited(refreshPersonDetails());
+    }
+  }
+
+  @override
+  Future<void> dispose() async {
+    _idleTimer?.cancel();
+    await _settingsSub?.cancel();
+    await _gcSub?.cancel();
+    await _activitySub?.cancel();
+  }
+
+  void _reloadFromSettings({bool initial = false}) {
+    final prevActive = activeUser.value;
+    roles.value = decodeRoles(_settings.get(defs.usersRoles));
+    users.value = decodeUsers(_settings.get(defs.usersDirectory));
+    _pins = decodeUserSecrets(_settings.get(defs.usersPins));
+    _haTokens = decodeUserSecrets(_settings.get(defs.usersHaTokens));
+    _maTokens = decodeUserSecrets(_settings.get(defs.usersMaTokens));
+    _defaultProfileId = _settings.get(defs.usersDefaultProfile).trim();
+    _allowed = decodeAllowedProfiles(_settings.get(defs.usersAllowedProfiles));
+
+    KioskUser nextActive;
+    if (initial) {
+      nextActive = defaultUser;
+    } else {
+      final stillThere = userById(prevActive.id);
+      final selectable = selectableUsers.any((u) => u.id == prevActive.id);
+      nextActive = (stillThere != null && selectable) ? stillThere : defaultUser;
+    }
+    final changedUser = nextActive.id != prevActive.id || nextActive != prevActive;
+    activeUser.value = nextActive;
+    _armIdleRevert();
+    _bump(publishActive: !initial && changedUser);
+    if (users.value.any((u) => u.personEntity.isNotEmpty)) {
+      unawaited(refreshPersonDetails());
+    }
+  }
+
+  void _bump({bool publishActive = false}) {
+    revision.value++;
+    bus.publish(const RemoteStatusChanged('users'));
+    if (publishActive) {
+      final u = activeUser.value;
+      bus.publish(
+        ActiveUserChanged(
+          userId: u.id,
+          name: u.name,
+          roleId: roleOf(u).id,
+        ),
+      );
+    }
+  }
+
+  /// Resets the idle revert clock while someone interacts with the kiosk.
+  void noteInteraction() {
+    if (_idleTimer != null) _armIdleRevert();
+  }
+
+  void _armIdleRevert() {
+    _idleTimer?.cancel();
+    _idleTimer = null;
+    final defUser = defaultUser;
+    if (activeUser.value.id == defUser.id) return;
+    final minutes =
+        int.tryParse(_settings.get(defs.usersIdleRevertMinutes).trim()) ?? 2;
+    if (minutes <= 0) return;
+    _idleTimer = Timer(_idleRevertUnit * minutes, () {
+      _idleTimer = null;
+      final fallback = defaultUser;
+      if (activeUser.value.id == fallback.id) return;
+      log.info(
+        name,
+        'idle timeout: switching from ${activeUser.value.name} back to '
+        '${fallback.name}',
+      );
+      activeUser.value = fallback;
+      _bump(publishActive: true);
+    });
+  }
+
+  /// Switches the active user session. Returns an error code (`no_such_user`,
+  /// `not_allowed`, `pin_required` or `wrong_pin`) on refusal, or null on
+  /// success.
+  String? switchActiveUser(
+    String userId, {
+    String? pin,
+    bool bypassPin = false,
+  }) {
+    final target = userById(userId.trim().isEmpty ? guestUserId : userId.trim());
+    if (target == null) return 'no_such_user';
+    if (!selectableUsers.any((u) => u.id == target.id)) return 'not_allowed';
+    if (!bypassPin &&
+        target.id != activeUser.value.id &&
+        requiresPinForManualSwitch(target)) {
+      if (pin == null || pin.isEmpty) return 'pin_required';
+      if (!verifyUserPin(target.id, pin)) return 'wrong_pin';
+    }
+    final changed = activeUser.value.id != target.id;
+    activeUser.value = target;
+    _armIdleRevert();
+    if (changed) {
+      log.info(name, 'active user: ${target.name} (${roleOf(target).name})');
+      _bump(publishActive: true);
+    }
+    return null;
+  }
+
+  String get _haBase =>
+      _settings.get(defs.haUrl).trim().replaceFirst(RegExp(r'/+$'), '');
+
+  Future<List<Map<String, Object?>>> _defaultFetchHaStates() async {
+    final base = _haBase;
+    final token = _settings.get(defs.haToken);
+    if (base.isEmpty || token.isEmpty) return const [];
+    final r = await http
+        .get(
+          Uri.parse('$base/api/states'),
+          headers: {'Authorization': 'Bearer $token'},
+        )
+        .timeout(const Duration(seconds: 10));
+    if (r.statusCode != 200) return const [];
+    final decoded = jsonDecode(r.body);
+    if (decoded is! List) return const [];
+    return [
+      for (final item in decoded)
+        if (item is Map) item.cast<String, Object?>(),
+    ];
+  }
+
+  Future<({String type, Uint8List bytes})?> _defaultFetchPictureBytes(
+    String url,
+  ) async {
+    final token = _settings.get(defs.haToken);
+    if (url.isEmpty || token.isEmpty) return null;
+    final r = await http
+        .get(
+          Uri.parse(url),
+          headers: {'Authorization': 'Bearer $token'},
+        )
+        .timeout(const Duration(seconds: 10));
+    if (r.statusCode != 200 || r.bodyBytes.isEmpty) return null;
+    if (r.bodyBytes.length > 4 * 1024 * 1024) return null;
+    final type = (r.headers['content-type'] ?? 'image/jpeg')
+        .split(';')
+        .first
+        .trim();
+    return (type: type.isEmpty ? 'image/jpeg' : type, bytes: r.bodyBytes);
+  }
+
+  /// Reads every `person.*` entity from Home Assistant.
+  Future<List<HaPersonRecord>> fetchHaPersons() async {
+    try {
+      final states = await _fetchHaStates();
+      final base = _haBase;
+      final out = <HaPersonRecord>[];
+      final nextPictures = <String, String>{...pictures.value};
+      var updatedUsers = false;
+      final currentUsers = [...users.value];
+      for (final s in states) {
+        final entity = '${s['entity_id'] ?? ''}'.trim();
+        if (!entity.startsWith('person.')) continue;
+        final attrs = s['attributes'];
+        final map = attrs is Map ? attrs : const <Object?, Object?>{};
+        final friendly = '${map['friendly_name'] ?? ''}'.trim();
+        final fallback = entity.substring('person.'.length);
+        final haUser = '${map['user_id'] ?? ''}'.trim();
+        final rawPic = '${map['entity_picture'] ?? ''}'.trim();
+        final picUrl = rawPic.isEmpty
+            ? null
+            : rawPic.startsWith('http://') || rawPic.startsWith('https://')
+            ? rawPic
+            : base.isEmpty
+            ? null
+            : '$base${rawPic.startsWith('/') ? '' : '/'}$rawPic';
+        if (picUrl != null) {
+          nextPictures[entity] = picUrl;
+        } else {
+          nextPictures.remove(entity);
+        }
+        out.add((
+          entity: entity,
+          name: friendly.isEmpty ? fallback : friendly,
+          haUserId: haUser,
+          pictureUrl: picUrl,
+        ));
+        for (var i = 0; i < currentUsers.length; i++) {
+          final u = currentUsers[i];
+          if (u.personEntity == entity && haUser.isNotEmpty && u.haUserId != haUser) {
+            currentUsers[i] = u.copyWith(haUserId: haUser);
+            updatedUsers = true;
+          }
+        }
+      }
+      out.sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+      if (!mapEquals(pictures.value, nextPictures)) {
+        pictures.value = Map.unmodifiable(nextPictures);
+        _bump();
+      }
+      if (updatedUsers) {
+        await _settings.set(defs.usersDirectory, encodeUsers(currentUsers));
+      }
+      return out;
+    } catch (e) {
+      log.debug(name, 'Home Assistant person lookup skipped: $e');
+      return const [];
+    }
+  }
+
+  Future<void> refreshPersonDetails() async {
+    await fetchHaPersons();
+  }
+
+  bool get maConfigured =>
+      _settings.get(defs.sendspinMaUrl).trim().isNotEmpty &&
+      _settings.get(defs.sendspinMaToken).trim().isNotEmpty;
+
+  String get _maTokenLabel {
+    final dev = _settings.get(defs.deviceName).trim();
+    return dev.isEmpty ? 'Kiosk Satellite' : 'Kiosk Satellite ($dev)';
+  }
+
+  Future<List<MaUserRecord>?> _defaultFetchMaUsers() async {
+    final baseUrl = _settings.get(defs.sendspinMaUrl).trim();
+    final token = _settings.get(defs.sendspinMaToken).trim();
+    if (baseUrl.isEmpty || token.isEmpty) return null;
+    final api = MusicAssistantApi(baseUrl: baseUrl, token: token);
+    final res = await api.call(
+      'auth/users',
+      timeout: const Duration(seconds: 8),
+    );
+    if (!res.ok || res.result is! List) return null;
+    final out = <MaUserRecord>[];
+    for (final raw in res.result as List) {
+      if (raw is! Map) continue;
+      if (raw['enabled'] == false) continue;
+      final role = '${raw['role'] ?? 'user'}'.trim();
+      final username = '${raw['username'] ?? ''}'.trim();
+      final userId = '${raw['user_id'] ?? ''}'.trim();
+      if (userId.isEmpty || username.isEmpty) continue;
+      // Skip Music Assistant's internal service accounts.
+      if (role == 'service' || username == 'homeassistant_system') continue;
+      final display = '${raw['display_name'] ?? ''}'.trim();
+      out.add((
+        userId: userId,
+        username: username,
+        displayName: display.isEmpty ? username : display,
+        role: role,
+      ));
+    }
+    out.sort(
+      (a, b) => a.displayName.toLowerCase().compareTo(
+        b.displayName.toLowerCase(),
+      ),
+    );
+    return out;
+  }
+
+  Future<String?> _defaultCreateMaToken(String maUserId, String label) async {
+    final baseUrl = _settings.get(defs.sendspinMaUrl).trim();
+    final token = _settings.get(defs.sendspinMaToken).trim();
+    if (baseUrl.isEmpty || token.isEmpty || maUserId.trim().isEmpty) {
+      return null;
+    }
+    final api = MusicAssistantApi(baseUrl: baseUrl, token: token);
+    final res = await api.call(
+      'auth/token/create',
+      args: {'name': label, 'user_id': maUserId.trim()},
+      timeout: const Duration(seconds: 8),
+    );
+    if (!res.ok || res.result is! String) return null;
+    final minted = (res.result as String).trim();
+    return minted.isEmpty ? null : minted;
+  }
+
+  /// Lists Music Assistant user accounts when Music Assistant is configured
+  /// and the server token has permission to read `auth/users`.
+  Future<List<MaUserRecord>?> fetchMaUsers({bool force = false}) async {
+    final now = DateTime.now();
+    if (!force &&
+        _cachedMaUsers != null &&
+        _maUsersCachedAt != null &&
+        now.difference(_maUsersCachedAt!) < const Duration(seconds: 45)) {
+      return _cachedMaUsers;
+    }
+    final loaded = await _fetchMaUsers();
+    if (loaded != null) {
+      _cachedMaUsers = List.unmodifiable(loaded);
+      _maUsersCachedAt = now;
+    }
+    return loaded;
+  }
+
+  Future<List<String>?> _defaultFetchMaPlaylists(String? userId) async {
+    final baseUrl = _settings.get(defs.sendspinMaUrl).trim();
+    final serverToken = _settings.get(defs.sendspinMaToken).trim();
+    final userToken = userId == null ? '' : (_maTokens[userId]?.trim() ?? '');
+    final primaryToken = userToken.isNotEmpty ? userToken : serverToken;
+    if (baseUrl.isEmpty || primaryToken.isEmpty) return null;
+
+    Future<List<String>?> queryWith(String token) async {
+      final api = MusicAssistantApi(baseUrl: baseUrl, token: token);
+      final res = await api.call(
+        'music/playlists/library_items',
+        args: const {'limit': 200, 'order_by': 'sort_name'},
+        timeout: const Duration(seconds: 8),
+      );
+      if (!res.ok) return null;
+      final rawItems = res.result is List
+          ? res.result as List
+          : (res.result is Map && (res.result as Map)['items'] is List)
+          ? (res.result as Map)['items'] as List
+          : null;
+      if (rawItems == null) return null;
+      final seen = <String>{};
+      final names = <String>[];
+      for (final item in rawItems) {
+        if (item is! Map) continue;
+        final title = '${item['name'] ?? ''}'.trim();
+        if (title.isNotEmpty && seen.add(title.toLowerCase())) {
+          names.add(title);
+        }
+      }
+      names.sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
+      return names;
+    }
+
+    final first = await queryWith(primaryToken);
+    if (first != null) return first;
+    if (userToken.isNotEmpty &&
+        serverToken.isNotEmpty &&
+        userToken != serverToken) {
+      return queryWith(serverToken);
+    }
+    return null;
+  }
+
+  /// Resolves the Music Assistant token to use when browsing playlists for
+  /// a user being added or edited.
+  ///
+  /// Uses [maToken] when typed in the form, else [userId]'s saved token
+  /// when it belongs to [maUserId] (or no [maUserId] is picked), else an
+  /// existing or newly minted personal token for [maUserId]. Returns null
+  /// when the shared server token should be used instead.
+  Future<String?> resolveMaTokenForPicker({
+    String? userId,
+    String? maUserId,
+    String? maToken,
+    bool clearMaToken = false,
+  }) async {
+    final manual = (maToken ?? '').trim();
+    if (manual.isNotEmpty) return manual;
+
+    final uid = (userId ?? '').trim();
+    final pickedMaId = (maUserId ?? '').trim();
+    if (!clearMaToken && uid.isNotEmpty) {
+      final existing = userById(uid);
+      final savedTok = (_maTokens[uid] ?? '').trim();
+      if (savedTok.isNotEmpty &&
+          (pickedMaId.isEmpty || existing?.musicAssistantUserId == pickedMaId)) {
+        return savedTok;
+      }
+    }
+
+    if (pickedMaId.isEmpty) return null;
+
+    for (final u in users.value) {
+      if (u.musicAssistantUserId == pickedMaId) {
+        final tok = (_maTokens[u.id] ?? '').trim();
+        if (tok.isNotEmpty) return tok;
+      }
+    }
+    final cached = _mintedMaTokensByMaUser[pickedMaId];
+    if (cached != null && cached.isNotEmpty) return cached;
+
+    final minted = await _createMaToken(pickedMaId, _maTokenLabel);
+    if (minted != null && minted.isNotEmpty) {
+      _mintedMaTokensByMaUser[pickedMaId] = minted;
+      return minted;
+    }
+    return null;
+  }
+
+  /// Lists Music Assistant library playlist names for the personal playlist
+  /// picker, preferring [userId]'s personal token when saved.
+  Future<List<String>?> fetchMaPlaylists({
+    String? userId,
+    bool force = false,
+  }) async {
+    final cacheKey = (userId ?? '').trim();
+    final now = DateTime.now();
+    final hit = _cachedMaPlaylists[cacheKey];
+    if (!force &&
+        hit != null &&
+        now.difference(hit.at) < const Duration(seconds: 45)) {
+      return hit.items;
+    }
+    final loaded = await _fetchMaPlaylists(
+      cacheKey.isEmpty ? null : cacheKey,
+    );
+    if (loaded != null) {
+      _cachedMaPlaylists[cacheKey] = (
+        items: List.unmodifiable(loaded),
+        at: now,
+      );
+    }
+    return loaded;
+  }
+
+  static String _newId(String prefix, String name, Set<String> taken) {
+    var slug = name
+        .toLowerCase()
+        .replaceAll(RegExp(r'[^a-z0-9]+'), '_')
+        .replaceAll(RegExp(r'^_+|_+$'), '');
+    if (slug.isEmpty) slug = 'item';
+    if (slug.length > 24) slug = slug.substring(0, 24);
+    var candidate = '${prefix}_$slug';
+    if (!taken.contains(candidate)) return candidate;
+    final rand = Random();
+    for (var i = 0; i < 20; i++) {
+      candidate = '${prefix}_${slug}_${rand.nextInt(9000) + 1000}';
+      if (!taken.contains(candidate)) return candidate;
+    }
+    return '${prefix}_${DateTime.now().microsecondsSinceEpoch.toRadixString(36)}';
+  }
+
+  Map<String, Object?> statusJson() {
+    final gcPeople = _groundControlPeople();
+    final counts = <String, int>{guestRoleId: 1};
+    for (final u in users.value) {
+      final rid = roleOf(u).id;
+      counts[rid] = (counts[rid] ?? 0) + 1;
+    }
+    Map<String, Object?> userEntry(KioskUser u) {
+      final role = roleOf(u);
+      final gcId = resolvedGroundControlId(u);
+      String? autoGcName;
+      if (u.groundControlId.isEmpty && gcId.isNotEmpty) {
+        for (final gp in gcPeople) {
+          if ('${gp['id'] ?? ''}'.trim() == gcId) {
+            final n = '${gp['name'] ?? ''}'.trim();
+            if (n.isNotEmpty) autoGcName = n;
+            break;
+          }
+        }
+      }
+      return {
+        ...u.toJson(),
+        'calendar': u.calendars.isEmpty ? '' : u.calendars.first,
+        'builtIn': u.isGuest,
+        'effectiveRoleId': role.id,
+        'roleName': role.name,
+        'isAdmin': role.permissions.admin,
+        'hasPin': hasPin(u.id),
+        'hasHaToken': hasHaToken(u.id),
+        'hasMaToken': hasMaToken(u.id),
+        'requiresPin': requiresPinForManualSwitch(u),
+        'picture':
+            u.personEntity.isNotEmpty &&
+            pictures.value.containsKey(u.personEntity),
+        'resolvedGroundControlId': gcId,
+        'autoMatchedGroundControlName': ?autoGcName,
+        if (_cachedMaUsers != null && u.musicAssistantUserId.isNotEmpty)
+          for (final mu in _cachedMaUsers!)
+            if (mu.userId == u.musicAssistantUserId)
+              'musicAssistantUserName': mu.displayName,
+      };
+    }
+
+    return {
+      'multiUserConfigured': multiUserConfigured,
+      'maConfigured': maConfigured,
+      'hasAdminUser': hasAdminUser,
+      'activeUserId': activeUser.value.id,
+      'activeRoleId': activeRole.id,
+      'canAdminister': canAdminister,
+      'canSwitchProfiles': activeCanSwitchProfiles,
+      'defaultProfile': defaultUser.id,
+      'storedDefaultProfile': _defaultProfileId,
+      'allowedProfiles': _allowed.toList()..sort(),
+      'showInDrawer': _settings.get(defs.usersShowInDrawer),
+      'idleRevertMinutes': _settings.get(defs.usersIdleRevertMinutes),
+      'users': [for (final u in users.value) userEntry(u)],
+      'guest': userEntry(KioskUser.guest),
+      'selectableIds': [for (final u in selectableUsers) u.id],
+      'roles': [
+        for (final r in roles.value)
+          {
+            ...r.toJson(),
+            'userCount': counts[r.id] ?? 0,
+          },
+      ],
+      'groundControlPeople': [
+        for (final p in gcPeople)
+          if ('${p['id'] ?? ''}'.trim().isNotEmpty)
+            {
+              'id': '${p['id']}'.trim(),
+              'name': '${p['name'] ?? ''}'.trim(),
+              if (p['color'] is String) 'color': p['color'],
+              if (thingsOf('${p['id']}', gcPeople)['person'] case final person?
+                  when person.isNotEmpty)
+                'person': person,
+            },
+      ],
+    };
+  }
+
+  Future<CommandResult> _saveUser(Map<String, Object?> p) async {
+    final requestedId = '${p['id'] ?? ''}'.trim();
+    if (requestedId == guestUserId) {
+      return const CommandResult.fail('Guest cannot be modified');
+    }
+    final name = '${p['name'] ?? ''}'.trim();
+    if (name.isEmpty) {
+      return const CommandResult.fail('Name is required');
+    }
+    final current = [...users.value];
+    final existingIdx = requestedId.isEmpty
+        ? -1
+        : current.indexWhere((u) => u.id == requestedId);
+    final existing = existingIdx >= 0 ? current[existingIdx] : null;
+    final taken = {guestUserId, for (final u in current) u.id};
+    final id = existing?.id ?? _newId('u', name, taken);
+
+    final askedRole = '${p['roleId'] ?? existing?.roleId ?? ''}'.trim();
+    final role = askedRole.isEmpty
+        ? (hasAdminUser ? roleById(householdRoleId) : roleById(adminRoleId))
+        : roleById(askedRole);
+
+    final person = p.containsKey('personEntity')
+        ? '${p['personEntity'] ?? ''}'.trim()
+        : (existing?.personEntity ?? '');
+    final validPerson = person.startsWith('person.') ? person : '';
+    var haUserId = p.containsKey('haUserId')
+        ? '${p['haUserId'] ?? ''}'.trim()
+        : (existing?.haUserId ?? '');
+    if (validPerson.isEmpty) haUserId = '';
+
+    final gcId = p.containsKey('groundControlId')
+        ? '${p['groundControlId'] ?? ''}'.trim()
+        : (existing?.groundControlId ?? '');
+
+    final maId = p.containsKey('musicAssistantUserId')
+        ? '${p['musicAssistantUserId'] ?? ''}'.trim()
+        : (existing?.musicAssistantUserId ?? '');
+
+    final color = normalizeUserColor(
+      p.containsKey('color') ? '${p['color'] ?? ''}' : existing?.color,
+      index: existingIdx >= 0 ? existingIdx : current.length,
+    );
+
+    final nextPins = {..._pins};
+    if (p['clearPin'] == true) {
+      nextPins.remove(id);
+    } else if (p.containsKey('pin') && p['pin'] != null) {
+      final pin = '${p['pin']}'.trim();
+      if (pin.isEmpty) {
+        nextPins.remove(id);
+      } else {
+        if (!RegExp(r'^\d{4,8}$').hasMatch(pin)) {
+          return const CommandResult.fail('Enter a 4 to 8 digit PIN.');
+        }
+        nextPins[id] = pin;
+      }
+    }
+
+    final nextHaTokens = {..._haTokens};
+    if (p['clearHaToken'] == true) {
+      nextHaTokens.remove(id);
+    } else if (p.containsKey('haToken') && p['haToken'] != null) {
+      final tok = '${p['haToken']}'.trim();
+      if (tok.isEmpty) {
+        nextHaTokens.remove(id);
+      } else {
+        nextHaTokens[id] = tok;
+      }
+    }
+
+    final nextMaTokens = {..._maTokens};
+    final manualMaProvided =
+        p.containsKey('maToken') &&
+        p['maToken'] != null &&
+        '${p['maToken']}'.trim().isNotEmpty;
+    if (p['clearMaToken'] == true) {
+      nextMaTokens.remove(id);
+    } else if (p.containsKey('maToken') && p['maToken'] != null) {
+      final tok = '${p['maToken']}'.trim();
+      if (tok.isEmpty) {
+        nextMaTokens.remove(id);
+      } else {
+        nextMaTokens[id] = tok;
+      }
+    }
+
+    final prevMaId = existing?.musicAssistantUserId ?? '';
+    if (!manualMaProvided && p['clearMaToken'] != true) {
+      if (maId.isEmpty && prevMaId.isNotEmpty && p.containsKey('musicAssistantUserId')) {
+        // Leave any manually saved token untouched unless cleared explicitly.
+      } else if (maId.isNotEmpty && (!nextMaTokens.containsKey(id) || maId != prevMaId)) {
+        final minted =
+            _mintedMaTokensByMaUser.remove(maId) ??
+            await _createMaToken(maId, _maTokenLabel);
+        if (minted != null && minted.isNotEmpty) {
+          nextMaTokens[id] = minted;
+        }
+      }
+    }
+
+    final requirePin = p.containsKey('requirePinToSwitch')
+        ? p['requirePinToSwitch'] == true
+        : (existing?.requirePinToSwitch ??
+              (role.permissions.admin && nextPins.containsKey(id)));
+
+    final calendarsRaw = p['calendars'];
+    final List<String> calendars;
+    if (p.containsKey('calendar')) {
+      final single = '${p['calendar'] ?? ''}'.trim();
+      calendars = single.startsWith('calendar.') ? [single] : const <String>[];
+    } else if (p.containsKey('calendars')) {
+      calendars = <String>[
+        if (calendarsRaw is List)
+          for (final c in calendarsRaw)
+            if ('$c'.trim().startsWith('calendar.')) '$c'.trim(),
+      ];
+    } else {
+      calendars = existing?.calendars ?? const <String>[];
+    }
+
+    final todoRaw = p.containsKey('todoList')
+        ? '${p['todoList'] ?? ''}'.trim()
+        : (existing?.todoList ?? '');
+
+    final saved = KioskUser(
+      id: id,
+      name: name,
+      roleId: role.id,
+      color: color,
+      personEntity: validPerson,
+      haUserId: haUserId,
+      groundControlId: gcId,
+      musicAssistantUserId: maId,
+      requirePinToSwitch: requirePin,
+      dashboard: p.containsKey('dashboard')
+          ? '${p['dashboard'] ?? ''}'.trim()
+          : (existing?.dashboard ?? ''),
+      calendars: calendars,
+      todoList: todoRaw.startsWith('todo.') ? todoRaw : '',
+      playlist: p.containsKey('playlist')
+          ? '${p['playlist'] ?? ''}'.trim()
+          : (existing?.playlist ?? ''),
+      pipeline: p.containsKey('pipeline')
+          ? '${p['pipeline'] ?? ''}'.trim()
+          : (existing?.pipeline ?? ''),
+    );
+
+    if (existingIdx >= 0) {
+      current[existingIdx] = saved;
+    } else {
+      current.add(saved);
+    }
+
+    await _settings.set(defs.usersDirectory, encodeUsers(current));
+    if (!mapEquals(nextPins, _pins)) {
+      await _settings.set(defs.usersPins, encodeUserSecrets(nextPins));
+    }
+    if (!mapEquals(nextHaTokens, _haTokens)) {
+      await _settings.set(defs.usersHaTokens, encodeUserSecrets(nextHaTokens));
+    }
+    if (!mapEquals(nextMaTokens, _maTokens)) {
+      await _settings.set(defs.usersMaTokens, encodeUserSecrets(nextMaTokens));
+    }
+    _reloadFromSettings();
+    return CommandResult.ok(statusJson());
+  }
+
+  Future<CommandResult> _deleteUser(Map<String, Object?> p) async {
+    final id = '${p['id'] ?? ''}'.trim();
+    if (id.isEmpty || id == guestUserId) {
+      return const CommandResult.fail('Guest cannot be deleted');
+    }
+    final next = users.value.where((u) => u.id != id).toList();
+    if (next.length == users.value.length) {
+      return const CommandResult.fail('User not found');
+    }
+    final nextPins = {..._pins}..remove(id);
+    final nextHa = {..._haTokens}..remove(id);
+    final nextMa = {..._maTokens}..remove(id);
+    final nextAllowed = {..._allowed}..remove(id);
+
+    await _settings.set(defs.usersDirectory, encodeUsers(next));
+    if (!mapEquals(nextPins, _pins)) {
+      await _settings.set(defs.usersPins, encodeUserSecrets(nextPins));
+    }
+    if (!mapEquals(nextHa, _haTokens)) {
+      await _settings.set(defs.usersHaTokens, encodeUserSecrets(nextHa));
+    }
+    if (!mapEquals(nextMa, _maTokens)) {
+      await _settings.set(defs.usersMaTokens, encodeUserSecrets(nextMa));
+    }
+    if (!setEquals(nextAllowed, _allowed)) {
+      await _settings.set(
+        defs.usersAllowedProfiles,
+        encodeAllowedProfiles(nextAllowed),
+      );
+    }
+    if (_defaultProfileId == id) {
+      await _settings.set(defs.usersDefaultProfile, guestUserId);
+    }
+    _reloadFromSettings();
+    return CommandResult.ok(statusJson());
+  }
+
+  Future<CommandResult> _reorderUsers(Map<String, Object?> p) async {
+    final raw = p['ids'];
+    if (raw is! List) return const CommandResult.fail('ids must be a list');
+    final byId = {for (final u in users.value) u.id: u};
+    final ordered = <KioskUser>[];
+    final seen = <String>{};
+    for (final item in raw) {
+      final id = '$item'.trim();
+      final user = byId[id];
+      if (user != null && seen.add(id)) ordered.add(user);
+    }
+    for (final u in users.value) {
+      if (seen.add(u.id)) ordered.add(u);
+    }
+    await _settings.set(defs.usersDirectory, encodeUsers(ordered));
+    _reloadFromSettings();
+    return CommandResult.ok(statusJson());
+  }
+
+  Future<CommandResult> _importHaPersons(Map<String, Object?> p) async {
+    final persons = await fetchHaPersons();
+    if (persons.isEmpty) {
+      return const CommandResult.fail('No Home Assistant person entities found');
+    }
+    final requested = p['entities'];
+    final filter = requested is List
+        ? {for (final e in requested) '$e'.trim()}
+        : null;
+    final linked = {
+      for (final u in users.value)
+        if (u.personEntity.isNotEmpty) u.personEntity,
+    };
+    final current = [...users.value];
+    final taken = {guestUserId, for (final u in current) u.id};
+    final gcPeople = _groundControlPeople();
+    final maUsers = await fetchMaUsers() ?? const <MaUserRecord>[];
+    final linkedMaIds = {
+      for (final u in current)
+        if (u.musicAssistantUserId.isNotEmpty) u.musicAssistantUserId,
+    };
+    final nextMaTokens = {..._maTokens};
+    var adminExists = hasAdminUser;
+    final defaultNonAdminRole = roles.value.any((r) => r.id == householdRoleId)
+        ? householdRoleId
+        : guestRoleId;
+    var added = 0;
+
+    for (final person in persons) {
+      if (linked.contains(person.entity)) continue;
+      if (filter != null && !filter.contains(person.entity)) continue;
+      final id = _newId('u', person.name, taken);
+      taken.add(id);
+
+      String gcId = '';
+      String? gcColor;
+      Map<String, String> gcThings = const {};
+      for (final gp in gcPeople) {
+        final pid = '${gp['id'] ?? ''}'.trim();
+        if (pid.isEmpty) continue;
+        final things = thingsOf(pid, gcPeople);
+        if (things['person'] == person.entity) {
+          gcId = pid;
+          if (gp['color'] is String) gcColor = gp['color'] as String;
+          gcThings = things;
+          break;
+        }
+      }
+
+      String maUserId = '';
+      final personSlug = person.entity.substring('person.'.length).toLowerCase();
+      final personLower = person.name.trim().toLowerCase();
+      for (final mu in maUsers) {
+        if (linkedMaIds.contains(mu.userId)) continue;
+        final muDisplay = mu.displayName.trim().toLowerCase();
+        final muUser = mu.username.trim().toLowerCase();
+        if (muDisplay == personLower ||
+            muUser == personLower ||
+            muUser == personSlug ||
+            muDisplay == personSlug) {
+          maUserId = mu.userId;
+          linkedMaIds.add(mu.userId);
+          break;
+        }
+      }
+      if (maUserId.isNotEmpty) {
+        final minted = await _createMaToken(maUserId, _maTokenLabel);
+        if (minted != null && minted.isNotEmpty) {
+          nextMaTokens[id] = minted;
+        }
+      }
+
+      final roleId = !adminExists ? adminRoleId : defaultNonAdminRole;
+      if (roleId == adminRoleId) adminExists = true;
+
+      current.add(
+        KioskUser(
+          id: id,
+          name: person.name,
+          roleId: roleId,
+          color: normalizeUserColor(gcColor, index: current.length),
+          personEntity: person.entity,
+          haUserId: person.haUserId,
+          groundControlId: gcId,
+          musicAssistantUserId: maUserId,
+          calendars: [
+            if (gcThings['calendar'] case final cal?
+                when cal.startsWith('calendar.'))
+              cal,
+          ],
+          todoList: switch (gcThings['todo_list']) {
+            final todo? when todo.startsWith('todo.') => todo,
+            _ => '',
+          },
+          playlist: gcThings['playlist'] ?? '',
+        ),
+      );
+      added++;
+    }
+
+    if (added > 0) {
+      await _settings.set(defs.usersDirectory, encodeUsers(current));
+      if (!mapEquals(nextMaTokens, _maTokens)) {
+        await _settings.set(
+          defs.usersMaTokens,
+          encodeUserSecrets(nextMaTokens),
+        );
+      }
+      _reloadFromSettings();
+    }
+    return CommandResult.ok({...statusJson(), 'added': added});
+  }
+
+  Future<CommandResult> _saveRole(Map<String, Object?> p) async {
+    final requestedId = '${p['id'] ?? ''}'.trim();
+    final name = '${p['name'] ?? ''}'.trim();
+    if (name.isEmpty) return const CommandResult.fail('Role name is required');
+    final current = [...roles.value];
+    final existingIdx = requestedId.isEmpty
+        ? -1
+        : current.indexWhere((r) => r.id == requestedId);
+    final existing = existingIdx >= 0 ? current[existingIdx] : null;
+    final taken = {for (final r in current) r.id};
+    final id = existing?.id ?? _newId('role', name, taken);
+
+    final perms = id == adminRoleId
+        ? RolePermissions.all
+        : RolePermissions.fromJson(
+            p['permissions'],
+            fallback: existing?.permissions ?? RolePermissions.householdDefault,
+          );
+    final saved = KioskRole(
+      id: id,
+      name: name,
+      permissions: id == guestRoleId ? perms.copyWith(admin: false) : perms,
+    ).normalized();
+
+    if (existingIdx >= 0) {
+      current[existingIdx] = saved;
+    } else {
+      // Place custom roles just ahead of Guest.
+      final guestIdx = current.indexWhere((r) => r.id == guestRoleId);
+      if (guestIdx >= 0) {
+        current.insert(guestIdx, saved);
+      } else {
+        current.add(saved);
+      }
+    }
+    await _settings.set(defs.usersRoles, encodeRoles(current));
+    _reloadFromSettings();
+    return CommandResult.ok(statusJson());
+  }
+
+  Future<CommandResult> _deleteRole(Map<String, Object?> p) async {
+    final id = '${p['id'] ?? ''}'.trim();
+    if (id == adminRoleId || id == guestRoleId) {
+      return const CommandResult.fail('This built-in role cannot be deleted');
+    }
+    final nextRoles = roles.value.where((r) => r.id != id).toList();
+    if (nextRoles.length == roles.value.length) {
+      return const CommandResult.fail('Role not found');
+    }
+    final fallbackAsk = '${p['fallbackRoleId'] ?? ''}'.trim();
+    final fallback = nextRoles.any((r) => r.id == fallbackAsk)
+        ? fallbackAsk
+        : nextRoles.any((r) => r.id == householdRoleId)
+        ? householdRoleId
+        : guestRoleId;
+
+    var reassigned = false;
+    final nextUsers = [
+      for (final u in users.value)
+        if (u.roleId == id)
+          (() {
+            reassigned = true;
+            return u.copyWith(roleId: fallback);
+          })()
+        else
+          u,
+    ];
+    await _settings.set(defs.usersRoles, encodeRoles(nextRoles));
+    if (reassigned) {
+      await _settings.set(defs.usersDirectory, encodeUsers(nextUsers));
+    }
+    _reloadFromSettings();
+    return CommandResult.ok(statusJson());
+  }
+
+  Future<CommandResult> _setKioskProfiles(Map<String, Object?> p) async {
+    if (p.containsKey('defaultProfile')) {
+      final asked = '${p['defaultProfile'] ?? ''}'.trim();
+      final nextDefault =
+          asked.isEmpty || userById(asked) == null ? guestUserId : asked;
+      await _settings.set(defs.usersDefaultProfile, nextDefault);
+    }
+    if (p.containsKey('allowedProfiles')) {
+      final raw = p['allowedProfiles'];
+      if (raw is! List) {
+        return const CommandResult.fail('allowedProfiles must be a list');
+      }
+      final valid = [
+        for (final item in raw)
+          if (userById('$item'.trim()) != null) '$item'.trim(),
+      ];
+      await _settings.set(
+        defs.usersAllowedProfiles,
+        encodeAllowedProfiles(valid),
+      );
+    }
+    _reloadFromSettings();
+    return CommandResult.ok(statusJson());
+  }
+
+  void _registerCommands() {
+    commands
+      ..register(
+        Command(
+          name: 'usersStatus',
+          description: 'Read users, roles and active profile status.',
+          quiet: true,
+          handler: (_) async => CommandResult.ok(statusJson()),
+        ),
+      )
+      ..register(
+        Command(
+          name: 'usersMaUsers',
+          description:
+              'List Music Assistant user accounts when Music Assistant is '
+              'configured and the server token has user-read access.',
+          params: const {'refresh': 'optional bool to bypass cache'},
+          quiet: true,
+          handler: (p) async {
+            final configured = maConfigured;
+            final list = configured
+                ? await fetchMaUsers(force: p['refresh'] == true)
+                : null;
+            final byMa = {
+              for (final u in users.value)
+                if (u.musicAssistantUserId.isNotEmpty)
+                  u.musicAssistantUserId: u.id,
+            };
+            return CommandResult.ok({
+              'configured': configured,
+              'canListUsers': list != null,
+              'users': [
+                if (list != null)
+                  for (final mu in list)
+                    {
+                      'userId': mu.userId,
+                      'username': mu.username,
+                      'displayName': mu.displayName,
+                      'role': mu.role,
+                      'linkedUserId': ?byMa[mu.userId],
+                    },
+              ],
+            });
+          },
+        ),
+      )
+      ..register(
+        Command(
+          name: 'usersMaPlaylists',
+          description:
+              'List Music Assistant library playlists for the personal '
+              'playlist picker.',
+          params: const {
+            'userId': 'optional Kiosk Satellite user ID',
+            'refresh': 'optional bool to bypass cache',
+          },
+          quiet: true,
+          handler: (p) async {
+            final uid = '${p['userId'] ?? ''}'.trim();
+            final configured =
+                maConfigured || (uid.isNotEmpty && hasMaToken(uid));
+            final list = configured
+                ? await fetchMaPlaylists(
+                    userId: uid.isEmpty ? null : uid,
+                    force: p['refresh'] == true,
+                  )
+                : null;
+            return CommandResult.ok({
+              'configured': configured,
+              'playlists': list ?? const <String>[],
+            });
+          },
+        ),
+      )
+      ..register(
+        Command(
+          name: 'usersHaPersons',
+          description:
+              'List Home Assistant person entities for user linking and import.',
+          quiet: true,
+          handler: (_) async {
+            final persons = await fetchHaPersons();
+            final byPerson = {
+              for (final u in users.value)
+                if (u.personEntity.isNotEmpty) u.personEntity: u.id,
+            };
+            final gcPeople = _groundControlPeople();
+            return CommandResult.ok({
+              'persons': [
+                for (final p in persons)
+                  {
+                    'entity': p.entity,
+                    'name': p.name,
+                    if (p.haUserId.isNotEmpty) 'haUserId': p.haUserId,
+                    'picture': p.pictureUrl != null,
+                    'linkedUserId': ?byPerson[p.entity],
+                    for (final gp in gcPeople)
+                      if ('${gp['id'] ?? ''}'.isNotEmpty &&
+                          thingsOf('${gp['id']}', gcPeople)['person'] ==
+                              p.entity)
+                        'groundControlId': '${gp['id']}',
+                  },
+              ],
+            });
+          },
+        ),
+      )
+      ..register(
+        Command(
+          name: 'usersImportHaPersons',
+          description: 'Import unlinked Home Assistant person entities as users.',
+          params: const {'entities': 'optional list of person.* entity IDs'},
+          handler: _importHaPersons,
+        ),
+      )
+      ..register(
+        Command(
+          name: 'usersSaveUser',
+          description: 'Create or update a Kiosk Satellite user.',
+          handler: _saveUser,
+        ),
+      )
+      ..register(
+        Command(
+          name: 'usersDeleteUser',
+          description: 'Delete a Kiosk Satellite user.',
+          params: const {'id': 'The user ID'},
+          handler: _deleteUser,
+        ),
+      )
+      ..register(
+        Command(
+          name: 'usersReorderUsers',
+          description: 'Save the display order of users.',
+          params: const {'ids': 'Ordered list of user IDs'},
+          handler: _reorderUsers,
+        ),
+      )
+      ..register(
+        Command(
+          name: 'usersSaveRole',
+          description: 'Create or update a Kiosk Satellite role.',
+          handler: _saveRole,
+        ),
+      )
+      ..register(
+        Command(
+          name: 'usersDeleteRole',
+          description: 'Delete a custom or removable role.',
+          params: const {
+            'id': 'The role ID',
+            'fallbackRoleId': 'optional role ID for reassigned users',
+          },
+          handler: _deleteRole,
+        ),
+      )
+      ..register(
+        Command(
+          name: 'usersSetKioskProfiles',
+          description:
+              'Configure the default user and allowed users for this kiosk.',
+          handler: _setKioskProfiles,
+        ),
+      )
+      ..register(
+        Command(
+          name: 'usersSwitchActive',
+          description: 'Switch the active user on this kiosk.',
+          params: const {
+            'userId': 'Target user ID (or guest)',
+            'pin': 'optional PIN when the user requires one',
+          },
+          handler: (p) async {
+            final err = switchActiveUser(
+              '${p['userId'] ?? guestUserId}',
+              pin: p['pin'] is String ? p['pin'] as String : null,
+            );
+            if (err != null) return CommandResult.fail(err);
+            return CommandResult.ok(statusJson());
+          },
+        ),
+      )
+      ..register(
+        Command(
+          name: 'openProfileSwitcher',
+          description: 'Open the Profile Switcher sheet on the kiosk.',
+          params: const {'userId': 'optional user ID to select or prompt for'},
+          handler: (p) async {
+            if (!activeCanSwitchProfiles) {
+              return const CommandResult.fail(
+                'Current role cannot switch profiles',
+              );
+            }
+            final target = '${p['userId'] ?? ''}'.trim();
+            bus.publish(
+              ProfileSwitcherRequested(
+                targetUserId: target.isEmpty ? null : target,
+              ),
+            );
+            return const CommandResult.ok();
+          },
+        ),
+      )
+      ..register(
+        Command(
+          name: 'usersPersonPicture',
+          description:
+              'Read a Home Assistant person entity picture as base64 bytes.',
+          params: const {'person': 'The person.* entity ID'},
+          quiet: true,
+          handler: (p) async {
+            final entity = '${p['person'] ?? ''}'.trim();
+            if (!entity.startsWith('person.')) {
+              return const CommandResult.fail('no picture');
+            }
+            var url = pictures.value[entity];
+            if (url == null) {
+              await fetchHaPersons();
+              url = pictures.value[entity];
+            }
+            if (url == null) return const CommandResult.fail('no picture');
+            final loaded = await _fetchPictureBytes(url);
+            if (loaded == null) return const CommandResult.fail('no picture');
+            return CommandResult.ok({
+              'type': loaded.type,
+              'data': base64Encode(loaded.bytes),
+            });
+          },
+        ),
+      );
+  }
+}

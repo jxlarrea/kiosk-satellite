@@ -3,7 +3,7 @@ import { api, cmd, state } from './core.js';
 import { cameraAction, cameraListRow, cameraToggle } from './cameras.js';
 import { attachTtsPickers } from './intercom.js';
 import { attachSoundSelect, attachSoundUpload } from './settings.js';
-import { musicPickName, pickMusic } from './music_picker.js';
+import { musicField, musicPickName, pickMusic } from './music_picker.js';
 import { hintRow, modalShell, showToast, timeBox } from './widgets.js';
 
 /* ---- Alarms ----
@@ -174,32 +174,6 @@ async function deleteAlarm(alarm) {
   }
   renderAlarmsPage();
   return true;
-}
-
-/* ---- music ----
-   The entity field's look for a pick: the music mark, the name and a
-   chevron. The mark takes the accent once there is music. */
-function musicField({ onClick }) {
-  const box = document.createElement('button');
-  box.type = 'button';
-  box.className = 'dp-field ep-field alarm-music-field';
-  const lead = document.createElement('span');
-  lead.className = 'dp-field-icon';
-  lead.innerHTML = `<svg ${STROKE} width="20" height="20"><path d="M9 17.5V5.5l10-2v12M9 17.5a2.5 2.5 0 1 1-5 0a2.5 2.5 0 1 1 5 0zM19 15.5a2.5 2.5 0 1 1-5 0a2.5 2.5 0 1 1 5 0z"/></svg>`;
-  const text = document.createElement('span');
-  text.className = 'dp-field-text';
-  const chev = document.createElement('span');
-  chev.className = 'dp-field-chev';
-  chev.innerHTML = `<svg ${STROKE} width="20" height="20"><path d="M6 9l6 6 6-6"/></svg>`;
-  box.append(lead, text, chev);
-  box.addEventListener('click', onClick);
-  return {
-    el: box,
-    paint: (label, picked) => {
-      text.textContent = label;
-      lead.classList.toggle('primary', !!picked);
-    },
-  };
 }
 
 // The Alarm music default, null for none.

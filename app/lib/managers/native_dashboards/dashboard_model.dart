@@ -41,6 +41,7 @@ const nativeCardTypes = {
   'timers',
   'calendar',
   'todo',
+  'profile-switcher',
   'energy-flow',
   'markdown',
   'template',
@@ -875,6 +876,7 @@ class DashboardCard {
     'timers',
     'calendar',
     'todo',
+    'profile-switcher',
     'energy-flow',
     'markdown',
   };
@@ -953,6 +955,8 @@ class DashboardCard {
     'vacuum' => (config['layout'] == 'compact' ? 12 : 6, 2),
     // A bar of buttons across a section.
     'navigation' => (12, 2),
+    'profile-switcher' =>
+      config['layout'] == 'chips' ? (12, 2) : (6, 1),
     // Entities side by side, a picture across the section, and a row of
     // badges as tall as its chips.
     'glance' => (12, 2),

@@ -38051,5 +38051,899 @@
     "translation": "adc72d656ad197c3a78dc0c7329d912779e2ea5f891adca179f1eb66f11705ac",
     "author": "Xavier Larrea",
     "ownerAuthored": true
+  },
+  "usersRoleGuest": {
+    "source": "cb6c257a7a94ea45116e5a71cb9c2afd45693fe17d4b9f6da6f60a5dcc16438b",
+    "translation": "16b5ee3bdc43dd2e315ef8f2ea56d5cfb88c5d174107d7bcbd2bf83a879d0882",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersPermSummaryNone": {
+    "source": "fe303d2c62a52c6fecde657ff65bdedf98408d2e4df26aabe691ac5bddc8f3da",
+    "translation": "d9e75bc8fe1ab61a7a788883410d21f7de6c1810e585bf1ad3e62d0b45e26c7e",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersFieldDashboardHint": {
+    "source": "2ba6407d875dd813a42eca4ab618c3618effa12f98f9f95f3ffffb9906fe630a",
+    "translation": "bc54a1d7d4cdf3bc5eda96cf17e28989a47e7ba5bbc019b1ff422f356cca2f72",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersPermAlarmsTimersTitle": {
+    "source": "bcc96f88d7214220120ad200d4420993ed9fa21bc72f3c47c4b22291f26f1a8a",
+    "translation": "cb860770ee585e96c4dbd37fc514101009d29934b0e74da2c3115fcabadbc69c",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersPickDashboard": {
+    "source": "e72f2e8b2f80e0f6693e93fdc1ca78208bcc37791e2db1cb46ffcef42e2854c1",
+    "translation": "62439adbfad5f9858aaf2430114591dcc2d04266cded72e8f55fe8b0a26e6e44",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersPermMediaTitle": {
+    "source": "ead8833c5b9de90cdaf8244eb3baacd544d94857b3d1dad6932d1e7191b3cf79",
+    "translation": "0821da1617899318d0ab9ad8d234983992b9fa683cc955af301019345dc73f8a",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersFieldGroundControl": {
+    "source": "ff8772ea5be613ac1e77d5accebd665f92ed41648f0434da1c6fc57150f4d4d8",
+    "translation": "816c7b5c5314a56037a6e1ffb06db036fe7304981466057c7bdf613522f620fb",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersAdminRoleFixedNote": {
+    "source": "f1f7b1bdc954fd4b75d3bfe2980d124850aeb2c58132588119d2a9b2f3abfedd",
+    "translation": "c2b12a02018cb0aa5e6fbec4fecd7b304589be4846ca35a0e77966e0c6032d95",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersActiveNow": {
+    "source": "0b76ae9a6546dfaaf00ef1440cba5e6f3cba493c9365e822e4621d92e04c4033",
+    "translation": "4dd97af19bf584443b4ee762c9f74bcd9d81e0294d1424d1d3ddcb08efd30b93",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersFieldRoleName": {
+    "source": "4ca7337e527f4a455ef0ac3fd38d83d9cdbe4eec03e53f939096f659379e7104",
+    "translation": "7290f91bfeb4f11b3096a1c6bbfbf7ece9bf57b3950d5f94d9ec127b030d0bae",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersSectionUsers": {
+    "source": "8dac54f627c39b926d07f3fee55f7e1bdba542467af7772f97e031b8a5da0d07",
+    "translation": "29928c2be72c9bbf058353fab219faa20008ba0e3d727ee7c01ffa8b3ebd52ca",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "fleetUserMaTokens": {
+    "source": "5b2668132693a7f6361ddc0ab4cddde9afea55fbfd9bdf5e110d32e261132b1f",
+    "translation": "d81ef15000b702d4796a7b1f56c38b72839f9a4b54cd176d5ce07936ca211a02",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersImportAction": {
+    "source": "9fb221b9e99c8aadbc58174156a685192f8daf95cad5f3315418b2a117d7ac15",
+    "translation": "67f7fd23b84c195de63a857aae63c0c4c80a989724022e2ae29401f28a173fc6",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersImportNone": {
+    "source": "22a7f907c807c0ea9bfd2b478e229cc77fb02f630badc069972e64acb296a21e",
+    "translation": "cc15e4f9fa0c2d96ecff9edc1a42013f3dcd5a1d855a14b9045db98924f13f8f",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersPermMediaShort": {
+    "source": "2e18fd603caf3be17259d38f4140d115d3c40e106382925d93ca0dfa928b6712",
+    "translation": "3b07a0d04fff77469746a24bc3449bbd0a5abad72fc4189fe5cd4760a095bbd2",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "settingUsersShowInDrawerTitle": {
+    "source": "f36eaa6a2f6b827557f0d102b449431afa15253e9e6f9027716c2e4e6c26b7ff",
+    "translation": "9b34815a41d0895b1768ff88ab457cbe15cef1336f047a04a3c9d507453fcd5f",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersAllowedOnKiosk": {
+    "source": "6b04de8db981dd5873ecbe21bc47eddb0a7ba016caf5cd02d9f6e4d8b3e8497f",
+    "translation": "43fc24c6c30adeed9310d066da52f0bca5ea5553a321443ee853bb820d3deba1",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersPermCalendarTodoDesc": {
+    "source": "a2709238e34beffe6363f8f78ebcf7c4ddbc3be8862dd6ab39a777269bae69e3",
+    "translation": "51efc7d8fa8f5a6e9ad08c6d0442bdf29076dbe0c413129e520e317b762b1c20",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersGuestSubtitle": {
+    "source": "d4ef25aca475dcdf5f8a4a1218767e163e9232047c731517a6e19976386e345f",
+    "translation": "58eea6c4561eed4e5171ead4d2d5b540b308ff9fd704ebf7b87f12255720cc0b",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersPermIntercomDesc": {
+    "source": "8119d8619e9779158647c935c4264e6940d9a5019da2c1de42852fd73caf440d",
+    "translation": "013d1a6f8c0bf171b0e0240cf644882a63e0a9f7f6fc2081255528d770924ce2",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersFieldColor": {
+    "source": "61b59294246419ef7ace0d517a69cbb2479e5757fb03d5a7443906f655e51093",
+    "translation": "79558b23000cb388d7f5c864fcc8eb02de64428b62beb38f4ced638a33e8148a",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersFieldHaPerson": {
+    "source": "3bdcd7f127dcfdc92a82ed49185276445eefaeb26bf153051db8076b93e050d7",
+    "translation": "472c6503d8bbdb0932ec02aed97736eb996f9fe7ccafd76cee19ad5998a873a0",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersImportAllLinked": {
+    "source": "2c04c5e642fb2a05adde75f209e3f6919222d63fa2d4e5c43166c37eab3d538a",
+    "translation": "0484d476326c84eff9c5ced6d979eec1df23a787f1a30b1ceb93e8940ad143cf",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersPermAdminTitle": {
+    "source": "79de8f6eeac3df9eae1e272bc78bad49e7d9e6050d9e0a52e76e7a36cd29572e",
+    "translation": "44ffc955f6e2afb7b70fcea0cf973183d4be9d5456d97d0a441c8260a34f6026",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersPermControlsDesc": {
+    "source": "e02ba1c75446918e0e52d7dc93a0918292a850381f4bae20e36214109b15797d",
+    "translation": "691a08e96a857ace12194bca863a66be4c5adea21ba5e086bfd2684922c2ba72",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersPermAlarmsTimersDesc": {
+    "source": "6bcce3f71d255519a2a8ba3fd58bd0522dcbdecbfea75ece78b4a34b62730ec8",
+    "translation": "db136da3746c61faeeabf871c83b3e8aa1c865b498ed4653c3075e6cfacfe0db",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersRoleAdmin": {
+    "source": "5088217452cc37c008d4338a1d6876a167f335369b0311dc1e4578dd2e58373c",
+    "translation": "ac5c20de81fad96eb2d70b328706f842abc6f2cc72faf04f5db5643996c74039",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersPermMediaDesc": {
+    "source": "50c5d2e657143206de22fc39980b93534b983b8911965e6e04532b3c6b2e8e04",
+    "translation": "961f445974106d1a4f609f58ced3a026c368d48308c98b74044d9a913f4145fe",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersFieldName": {
+    "source": "479e96e6017ae7d98df35546458ba93c258dac8ef01f74524826424fdf4795db",
+    "translation": "3ca64923c7c544a23cdd748764eb28ea3c3c819994ffe05ae18ec4b379ef9129",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersFieldMaToken": {
+    "source": "ab08304dafdd03492750e72e7dabb22d235410a0f87a938eac93bd2e53b99ae0",
+    "translation": "ef60ba86a56412057cd1ac2194328d0e83f53a27ba53c1bd6e70cb4373b14b42",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "fleetUsersPerDeviceNote": {
+    "source": "87d2df235cdd32d8132f87e88cc85a6b671a68bb1e2f372e2da99b53d9d72990",
+    "translation": "c534e2954a9f9146f8c91f25cb8431857c72e9fe8b7290edc3ed9974b81fca49",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersOptional": {
+    "source": "b46667d896606f356c7f8447c58b80fed3e08586e74f87ef066f019b20539be7",
+    "translation": "5c4ca615d98b4332aec37c5a459ea803d0096d62b652cedbb55723f000ce494e",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersMoveUp": {
+    "source": "e660f50382696ad6147ce7bb007405fd3c5c8bf4b382d3fb5dd5e63e477ef692",
+    "translation": "26dd9bcb885f26f2a238860ffd8fdd664a74820fb88992944468f0390f81fd2c",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersRoleHousehold": {
+    "source": "dfe846be3b9e791018af0ef00f2ae181d2cd93f71e9e26a4f4eccddfcc98a2d6",
+    "translation": "db95135695bf087c56f71f37e5becdb486588d9f230f63a5d0acb987c4f52b86",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersPermDashboardsShort": {
+    "source": "cead0600205a6d34240456f9722f47a9e746d5d892cd1c9b97be3bc86d244518",
+    "translation": "1259f5b6de60698f1565d28a1f4a3fa93e372cd48833e7358e0a35048628ed52",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersPermCalendarTodoTitle": {
+    "source": "031e0b17c72b9d038a1879d243404f7c21bccf5e5a6bbb0904579d9a42b193b4",
+    "translation": "4644f1f34a8515a7c4addca99a28efe273acfc7044311d3de71d350b1bf2c097",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersTitle": {
+    "source": "52b25bf21b7c4407ad29a4764263bfe328c3c96d994e27ca5c848bae9cac2fc4",
+    "translation": "91d250a289319a093434648d3debeadac18b3b05a7834f028978e71938b80e1e",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersSwitchUser": {
+    "source": "768a2c7fa7116988a5b8c90081b346e2b1a404e0f1fc4c6de4b8bfe95b9d64fd",
+    "translation": "423f825adc1555aa3d901bb0a43aeeab1274db19f2deb77b6dbec65b9a56f8d9",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersSecretSetHint": {
+    "source": "6ab7115aafe0a29f8dab4ed06a26529bb96e63c1738470be5b20fb3c29056ee9",
+    "translation": "027206f67b0e037c94df54582be3ffbb58a305220c6f9cd8fa1585018fd5f4fa",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "fleetUserHaTokens": {
+    "source": "9f63fd5cb535698d050662b796fd83f0954e86c271c093b703b9cf8aa93a2074",
+    "translation": "5671deeb383c4e5a57bbcbcf531b752c8150966faf644a0f0d04c073b36c54cd",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersPermCamerasShort": {
+    "source": "c9648618cd955042a2ded23acd288a97f4e8c4ab5f7db96dc5917de3d3f15fd7",
+    "translation": "bc846963e905f43a8296258ea6386c513f27100c6f1af1843d399b11974f20ce",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersFieldDashboard": {
+    "source": "6a411bdaf958641e5e5f1d905e6a66e9ecdde8945c92c4a68fc7c9f0362ffb86",
+    "translation": "2e91544c505bec05908d10258d9174e4189fd987fe90ab4425e51f5ce971d58a",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersPermLockdownTitle": {
+    "source": "3edcc5d3d478e5228e95c87cfd65b9e85553b766b645ecd81a823e282a3256c7",
+    "translation": "d0ab0b88fab765152488229f71363ed7d615e7eda99ca4699af992dfc4099171",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersAddUser": {
+    "source": "04bd35e0cdb274d8df0ec81e45c1cf53fb3ef0595afab1be1b64c3889a433023",
+    "translation": "b7de1c6c55a644a0b702445f4502a7e30bc721f75b71fde6e198396180ac7e88",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersAllUsers": {
+    "source": "94f2ee3c7757f7f94f89c28b70d9a5de599cd4bf567b30821ee2629432f1f3b1",
+    "translation": "8b0824bd7e4eeeb3cb748b09d72b637e89bfd60672ae4c490057602703479677",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersAutoMatchHa": {
+    "source": "d0e3ec42e1eb70abb6edf10f33371436c4a00a4c9ff0b04292c9ca34d9e888eb",
+    "translation": "b234c3e87c1c3df53554f7f1131d34839c7b456d6cc1731b6d9a142edb9d2f13",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersAddRole": {
+    "source": "a20c985f06db50d94e677d21b08a47109e5f94f38a5126c139ee6a803127f61e",
+    "translation": "d63497be0fb6d08dc075e7bbeecec49bc2cb71825a4b2e10bff8e865dda97767",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersPermControlsTitle": {
+    "source": "0ab867624dd0a12a67c67f26b93b1a799b5f344230f869574a7bb310e28e9c24",
+    "translation": "fd237276d17c75281474f40c8eb23b9c74ed5642a908f3c0654682d55b8b51b4",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersDefaultOnKioskHint": {
+    "source": "4f72b009401d2ba0b1aba14f77d69256d1331d8ca3965fd6ca9509a9d816dad2",
+    "translation": "43dd8e153ec673c0a99ba95904073cbf430dcce6c17f651cf68d1b4f9d4bf526",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersPermAppsShort": {
+    "source": "27a2e2ab3388b3c58bfec0ca93c369206296b2343cd72601e588422063c95eb8",
+    "translation": "fa3a7bc65bf66ec40aca575785ca655a1c23da9259e2b739b3f3bd5cfb375271",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersSectionRoles": {
+    "source": "833eacaca356203770c153e9b1b685ffb2878d7a58dd2612b7a4c18419269ffa",
+    "translation": "1f25f866fab3c0f9ac76375712c8f32f5cd6fb8267d97abb91acd904b4382b5c",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersPermCamerasTitle": {
+    "source": "f24a23a0bac0ed749b65b08e883ff797aeb7c1bd4adeb67438ca12949bdc50b5",
+    "translation": "205757c18d98e70de16f6123fabb3a8e38e55f4fa71dea55724926adddc74d15",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersCardLayoutChips": {
+    "source": "438bac14ed62f0e0247c6eb7f66a5d89506b5d4b03771e93b45d504eaf757cfd",
+    "translation": "9400631c242e878e3deac8b02711cce6fe8d0aadc08b32f049b432b9b60fb9d6",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersNotFound": {
+    "source": "762d8eee7a3062c954687ab384baf3470a750f62035a90973e5213a9b230c576",
+    "translation": "26235490db79b561d683b31c1f9dbdd3de58e802080abd51b3f5f9c9f60d55fc",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersBadgeHaToken": {
+    "source": "974f7de7f99797b89d960161b45b1a46e32aaca19a31830a6aa6d35ea4fc3573",
+    "translation": "5d767f133d28d6e72f35b7ed6d6c15aa766cf8a388d5d4a6ab7a54553ed8bc50",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersMoveDown": {
+    "source": "fb9b41485faf58b08d7210b21e8f646b04bfe738e8fef60700e063b6448b935c",
+    "translation": "d013647565bfa701f93e3a745c4cdb9f3869d05bff6534091585df2fef67f37b",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersFieldRole": {
+    "source": "3eb0a01cc9d64875d04da9c02cb6b4242c198348a2fb811897b200489b913c3e",
+    "translation": "ebd4563f5ac7349d5e520aa3cc24640e0b79525ffeaa94abe7153dff5c74e8a7",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersSwitchFailed": {
+    "source": "faaed90bd22255c006b518132504f2141223f4cdffbfb190d02f09c13ac65f2e",
+    "translation": "042fd4516c5900834e9f48f574bef2ba40b0e973688a45950129708d10951715",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersCardShowRole": {
+    "source": "a7bed18d502ba2f42754f7dc48ced64427d8a86408f0591d5ee1a465df4f54c5",
+    "translation": "d7d4db3ff466afabf7e74897f530d5be1025848c93e96cf31b8b8a0621600fdc",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersEditRole": {
+    "source": "060f217ad61608b0a4ea8cf49cad872cc689f38f656927c4287bbd8a08abb40b",
+    "translation": "4a60d1da7a76ff6e05c99520cad6a28d386e499bc4bb3876c59486cbf5bb7fd4",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersCardHint": {
+    "source": "a9d9ae9dd2b399791f74ada15a82fcdce6b34ff389ba58e3027d4b588e5cf47d",
+    "translation": "8b07690baf45974de306efd0218451ec59f85b2d434eb2ba0cd04e6ee9836adf",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersGuestName": {
+    "source": "2d33f6cc942e22cbdf95dc850c5f1de83c071e07dfc71ca260f9af8a322c4708",
+    "translation": "16b5ee3bdc43dd2e315ef8f2ea56d5cfb88c5d174107d7bcbd2bf83a879d0882",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersPermAppsTitle": {
+    "source": "0b0cedacc7f7b3da3afc2f668533c8811d2ae3dc8f9f3da57c9f2d86effbf520",
+    "translation": "ac2fbda2422ca0d0090bea642f1cdeaeeed228a7c4090657aa445a6698ba1703",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersRequirePinSwitch": {
+    "source": "9129820b63a1dd8beca74c9b875a8eef13cc173d2d544956f20d1570b3efb750",
+    "translation": "5f0d1debdf3d07cfcf6d1651de30cf204ec7c0043ed2cc430702c21e0f72bcc6",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersPermCalendarTodoShort": {
+    "source": "4e076c8c0f336543970a7248a3cd88ef1a4297db89ef203d5b9d16ca547798d2",
+    "translation": "4644f1f34a8515a7c4addca99a28efe273acfc7044311d3de71d350b1bf2c097",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersCardTitle": {
+    "source": "121f2d32b89175b7d28d86e87bf9e7d8ffb02be078997e8017d4dea8f06fb806",
+    "translation": "8c896d216b213af28c3bd52e54c3272d2ab4a9af939d68db6d5217f330df271c",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersCardAddHint": {
+    "source": "279db970d73d8f4758d3e8027567e65fccdcdcf410318b1e8631c88d0da86b64",
+    "translation": "ece3741bdbe878480d13d4d9e9ff2076946c9aaf8f5fc6f35e300c2fbd445ba9",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersSectionThisKiosk": {
+    "source": "158c58b0a4f73359db975907d8bb577e49b587a444e6781529dd6090fb56bee9",
+    "translation": "db17cee4c50968860d0ddfd2b6c75fd59c4bb37957c956ba046fa1c9c9108156",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersPermLockdownShort": {
+    "source": "0025579c0f81df2c00ea2b2f646bea4139d9b5b1aa5f4ccbdb85a10d91aecf66",
+    "translation": "28e821f6d8cd464fdcb4cf8f924d5f0b7ebc6d61ec17b9f72f9b47dba566f7c6",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersPermIntercomTitle": {
+    "source": "e1f08fb23cdee34634069545637ced3780a4e2dc16ff80f10b7ea94c37f7ea27",
+    "translation": "58768a5a37b3e53da7230329463da75400b576ecf00c3b7f8124ada167339521",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "settingUsersIdleRevertMinutesDescription": {
+    "source": "d000b4baaacc1e01488d10372711453c8e5886bff1979b9d82ca367b831583f4",
+    "translation": "33aecd5436d28ece58afd8900a7955e558c0b49ab09a0c2019a107270c51a8b5",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersNone": {
+    "source": "54979fea3ccf62b3487c958e7afb25aa8340a580e61a8b526e1ad6f5befd9eab",
+    "translation": "2efb013cec1e2a7184f1d3a7fb5254fc98b42397fc120f90ecf24e4bf0c0f1c4",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersPermAlarmsTimersShort": {
+    "source": "2e3fcc728cd6bdd488d8d2fc87c863a50740da606364ba41644069e50d3cd8d0",
+    "translation": "cb860770ee585e96c4dbd37fc514101009d29934b0e74da2c3115fcabadbc69c",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersPermGesturesGlanceDesc": {
+    "source": "6b4bf7b21185b39c4e3e5d482e82e89c6c0ebf578bd07b9c420bcbbbd3060efc",
+    "translation": "8a0f0501f869249a5c08ee16d81c5188caa8303e0309b16c304e604742035c6c",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersPermIntercomShort": {
+    "source": "033d9e35c49d43c92cd69cfc2a8956592038a74f7a6b1713787ce716662c48d8",
+    "translation": "58768a5a37b3e53da7230329463da75400b576ecf00c3b7f8124ada167339521",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "settingUsersIdleRevertMinutesTitle": {
+    "source": "8629cca43d4d24dff71b5fe15fe8b2cf91f65a150776f3726cf22da65af7a6f1",
+    "translation": "1003a50f23f9eb9c68407f92f919f04b7b18edfcc4af1194e5be1ae8778ea267",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersDefaultOnKiosk": {
+    "source": "3c116201f5d060b27518ff0160f9e4dc2aecbd7ad397da86bff9eeb5ad107f3b",
+    "translation": "24965ff0c24ba17a3003568e6953fe2f55ddf39a514459c660acf81b1e2aeba5",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersPermCamerasDesc": {
+    "source": "86388d2356ddf1c3401de0b3e6c479abc56f52a31426755e9dff693470b479a2",
+    "translation": "d65e2996fba8c405b8f4dbab02b0020c1befc6793adab0dbb41201ebbeb0d625",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersPermAppsDesc": {
+    "source": "b8ca72f24521a392ca19590163326bfa3a8c0f01fed6cc4c13d1674843726168",
+    "translation": "c9cb73daee1dcfd769045e3bbed1cbe028557fef0283bac4d3f4c4b6a178f3a8",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersPermGesturesGlanceTitle": {
+    "source": "9b425fd88e13103f5eb1029e8682c68c8463cc7bcd07c686e9edd82e81369bfb",
+    "translation": "a003e65f91c668885e417b82b0c15b76a3539f29738e75579585cb0a3681d373",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersBadgeMaToken": {
+    "source": "ef282414aa20a9849862e279b1617c0dc005c4dc87010d7cad6804f826c0c7d3",
+    "translation": "588ae8e24a867e5678569eb42ef1008ecd724f65287193dc557c82a4ea70100c",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersFieldHaToken": {
+    "source": "4269a6f265e9cba453e3ef109a8df8718e888a050a0426623b5bf402313a9c65",
+    "translation": "bacf452d7b917756f866c366b93238c19b316cf40f39609debe7310c1a0ad941",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersPermAdminDesc": {
+    "source": "7cb1e67c79c83eb4ef69e0af87b4fcef08c5578cca3fc292af3a2c58a8a64941",
+    "translation": "b3368ce925eef5eccf46dcdf87db5c7d327a488ab80f2f2c5d53772030ff953f",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersFieldPin": {
+    "source": "fec1f0566196540f7b5a40fc944648568d3a008b14666f5a1b67132fdd709790",
+    "translation": "405ff86bc24f0bb308d658a72f2fa3523d8d4cd633f73022e1345849da2a3a6a",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersBadgeGroundControl": {
+    "source": "c28370bf2f8241a34f9376b6f4bd8b1655d2b9a9bba07f7d4e1c14d5da0acd36",
+    "translation": "ce286b57f92dca64192ea3f655e2ff4dee310e4ff08342e5bba6ef2e38677497",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersImportHa": {
+    "source": "1e776339c692688387cc112ab01be68de3a47ca8285d61d3b91b50dda5b9c371",
+    "translation": "f3eb2fb5b09530e0a8472410ef5fe77872bd2a3b096dc8750a12975185f77ff1",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "settingUsersShowInDrawerDescription": {
+    "source": "4305fd2723a10d83dcd0f34508b66d8d61d2759a407009fb120f24bdd5fed356",
+    "translation": "42ed892fcb1fb9af6b153c5129b9f8489ef982885b337a78cbef6a285d434386",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "settingsMenuUsersSummary": {
+    "source": "b9bfd748d824103a322487a54f8c5ec34c1de0172c96c318dec8202bcf6c299a",
+    "translation": "f4be65fe3ac30e2616abc329f09791f8b7b16ab4c2912218f9f1387c2dfb1d15",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersEditUser": {
+    "source": "96f7415974bb184971f9380df040aed37cd753129dc43683c3625ad432dc213f",
+    "translation": "aba13280dbfc7f577c074ea597ae0f2b38f35f2b9166acba69ebde5a3af6fe61",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersPermSummaryAdmin": {
+    "source": "5998cf2764ae125f8984332370120d71432f892bedce3a84dc0f81d88ce056c1",
+    "translation": "a6e9e95aaf412d529b206145248c7a2d74f29779f24ab6b8f0ac54c85e506fb6",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersClear": {
+    "source": "e7b335aaa30e6bd9d643916bd95ee9e094c027a3f17dc428ceb49c21ab880f39",
+    "translation": "b742594d0ea0a89ec03630cf804a8f43311bbf657708b40d90747ec8932ae9d2",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersPermDashboardsDesc": {
+    "source": "8c5fd48c7b8f9974d4037ff1ff406e79f72c5e59d2819a3b287bc62589f60339",
+    "translation": "82091bd7e3ecd4bdc46c25cbcdf89297cd45fe4ecd852088e9dd7a93373d33d3",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersRoleRestricted": {
+    "source": "cbaa2e733f6f4af51ef2bfcf9811534a10d40f164850d748ee856c41e3bfaa71",
+    "translation": "6f24e45a9ee10598fe6db668bbdd78f0d1e2d247e4a12b989c3688b70f79e935",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersPermLockdownDesc": {
+    "source": "0179794b0ab1d1d7779dacd0bb4f499cd9bdec95d55668160150dca0caf42334",
+    "translation": "c190c133a1bf38ebd0fd25404cf9d847b3ac428b3dce50a38d3d82e2b2df4188",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersPermDashboardsTitle": {
+    "source": "571acf3719275e7a8850e8a024f61685367fd2af995c202ac46a17a30d778500",
+    "translation": "1259f5b6de60698f1565d28a1f4a3fa93e372cd48833e7358e0a35048628ed52",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersWhoIsUsing": {
+    "source": "3a7f96dbe2274550b21fba1b03cd38fadebebc18ebc30864a8cee9a9adbd9640",
+    "translation": "2ad8ad41bd5c1a17f4235f87a34a390d1fe79fdbb718ee89ae13648eccf35127",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersDeleteUserBody": {
+    "source": "1b6ded1121a79bbacb1d14ec06ff25010b05d530510a59e1123ac8eb5196f555",
+    "translation": "d498bf6405a56c3f5ca24288df77e658dce4b7dfcb9dcaf7a60f8619bc21fbe9",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersWhoIsUsingHint": {
+    "source": "b4b58bd2fca48b5b0ac179fb986ff8c594f6da280a30677ca9d5d1b08018401d",
+    "translation": "b10f3a0c937a45cc2615b4c245c1e2f11b0bfaf201016f7f3f48a3d5005e0e05",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersDeleteRoleBody": {
+    "source": "2d98ac0427650be4e0f11a3d2ee09ccd5fea9741bcae7858be55f7cc530c9f85",
+    "translation": "17f3a4fbaf2cb0f90fbca12b48d6a7ea7450644250dfb2ed7fb869b657eb5eeb",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersImportHaHint": {
+    "source": "dca01dffe17e90130c4fa8a8e861aafb4653f2252055cfbef243e8784749dde3",
+    "translation": "3a887961c2e8f99cc14ceb930a0136a91ec2c4308d5426b8f06c528da52d4233",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersErrorNameRequired": {
+    "source": "8560b175f6e129ace498a612930b631148618285f14092c091ba8ce6f0f18cf6",
+    "translation": "cfdc2577400b5081975d8dc3e266cd7a240140f7cdf2e4a108c37ac316c3a827",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersAddUserHint": {
+    "source": "cc995b462bd9f00c994b90d7a99ec1b30b5cc86a5e80c10ba2927c14b2fc969b",
+    "translation": "6d9d9595645f582a6e403145dc438b5ae305f65c25152193e70afcd44485b233",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersAddRoleHint": {
+    "source": "b3f4add5828a36b9989f08b2f3977376aa3cb5b10e78b5f76307bc29d1ba0c2f",
+    "translation": "37626de26fdc6772aeb7246917f2d4f5466e84f820b5a6a41dd72bdf8a02c892",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersPickHaPerson": {
+    "source": "456a5301b2516218ee1b3b524bd66c5ce00a7db01dfe2d80ca0868b4f0527136",
+    "translation": "9bbf7f02a9387d6c06f693e9c5dbe2d23aba1be6d4a64801088873e0db218bec",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersRequirePinSwitchHint": {
+    "source": "0e000c0f710ea52f5d43df55bec097f9ac6f79f70302e1bd305e63f5d5227973",
+    "translation": "2b8c6565539e3b613270342be904505a4e995cbf3b4dbb51077706bae95020f5",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersDeleteTitle": {
+    "source": "ee91596e4b23fc92eb8fbffdbab1ad752fd6f044fd0ed3a91d479544a0d8d19b",
+    "translation": "98f9d779aca273defd7744727394dfb31fc23e336cae4a5c82228f74cc5c584d",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersEnterPinPrompt": {
+    "source": "5077d3548df192d0604824b7301ca842f0469162072ea45558a7ea2d5f4bd478",
+    "translation": "43183ba050b9d4cb3f52c65dd74e87a248e569b5f81741d02ded0e95c3b8c674",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersFieldHaPersonHint": {
+    "source": "92b3d5cdb0b768478cbb33f91ff53e1bdb844156c66dfc8245ced20bd8d216d0",
+    "translation": "7ccd95dd342262f17856f69fb5d9a464b1dcfe05e00fa7e188feff8d97a92e8e",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersAllUsersHint": {
+    "source": "63b4a54b724529be1381492c2d6e32cc869c8244e26b82d164177b6a84a441cd",
+    "translation": "8be8b8a10cf107bbb2300fe245f6fe4b91a3c68c1d44494328426cd4e05fa338",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersSwitchingTo": {
+    "source": "cfbe09ae01ac114fa119affc031d77e386e75078faea43859499eb744c6eefc9",
+    "translation": "311659fab90e44a8a7f23a4650c10016cb7f7e144a06608a04f7025b7467ae3d",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersFieldMaUser": {
+    "source": "4b6da370a90b201745d6709a1e1fcafc072f5c4d5fa563eabb303564a9ff54df",
+    "translation": "05597214a60a55a104f2f00af5202041151bde7537542cc4ab9a9df0cfd40973",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersFieldMaUserHint": {
+    "source": "15a8534d485b9e5e82508a2df4a9969c560550f1ef6f22b2dded8cc0c8238e22",
+    "translation": "f5e10f468f22198c8450fbd58e991eec7edd56b86fe21e6542a81f989462544e",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersBadgeMusicAssistant": {
+    "source": "98b96e7fabca4482b6971ad99b507ae602e5a9b07e9e1221bc46fb1402aced4d",
+    "translation": "e7845e343fe75b87d588d86d1390a59e683ec53437ce6fbc6cb825e4e541c1f1",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersFieldHaTokenHint": {
+    "source": "e71f9e2958d78d2c918311f1ecba9fc937f22478de0fc9971e24a9ff08f39a46",
+    "translation": "b9be247190acce8d5a57d6d36718717424f6c64045067562e932ee70c942a6a2",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersSavedBadge": {
+    "source": "bac8d948e5a17e1a7ed5aadbc867701b85cdedfd1caf6d87967a322e427662bd",
+    "translation": "2cac6aec9379fb41c9af851cb5e6a7173dbbb4fd48a807af1b6eb130e1e87599",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersFieldDashboardDesc": {
+    "source": "bffeb9db44642965d9dced794580a1573153eefe97380ccd7631b196bf7c064f",
+    "translation": "8addd97981f68d136f07aa7bf2c909fb1c9ff604aca021fc3f816e8854f6cfed",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersPlaylistFromList": {
+    "source": "eceadef21eaea2156291514bf6ad6dc8a7b06a27604212875100383f3b92e9f6",
+    "translation": "93fd1e0f9feb3098ef7124bb557228202962051c7b7a84e639445f1c1410b1c2",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersSectionHomeAssistant": {
+    "source": "425ac538a032c2cad71bcd5dcda8633fa9204b7d2f51ca42061a55ffbb916ad6",
+    "translation": "2a366abb0cd47f51f3725bf0fb7ebcb4fefa6e20f4971e25fe2bb8da8145ce2b",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersSectionSecurity": {
+    "source": "d9480b205beed4fc8e1953451ad5d721a81a78799f1186da61893e04330569be",
+    "translation": "8306ed78b709236c08c0822b38b81425f07acb46d2ee4b83490e9bb5b1cbc409",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersFieldGroundControlHint": {
+    "source": "2cc346ebf9fda9681dd83977c28025c0adeee2afab6851f8fafc91c338c7299a",
+    "translation": "178910b587e62db898f0466bf4a89ed78f559b76cde5b92a9f9d040ee42b542f",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersFieldTodoList": {
+    "source": "0477e2c089bfe5ea4744ee03b675aa4e9162e468e470949c245e39f56aaf966a",
+    "translation": "6f7ec5f68e8dbbf4403a499a74224adce1666dfea0e35fcdf64941a96ff4b237",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersRemoveUserRowHint": {
+    "source": "baafc4cccddc45828c83524d161c44f0a9dcf21ab0104a97d09fbd180c9547c8",
+    "translation": "f6417cfc8599ee10db6a370555003a0bd9f744e356823e4d2c909762d2d93478",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersSectionMusicAssistant": {
+    "source": "6fb20d71a4107dc6e661b4730f95a772bf2ea89a143158d1b3b137436a39d4ee",
+    "translation": "e7845e343fe75b87d588d86d1390a59e683ec53437ce6fbc6cb825e4e541c1f1",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersFieldPinHint": {
+    "source": "033be9c05b8824b7ef34317a8f7e7c3d2014b44fcba352b138878cf287eed8ef",
+    "translation": "f3f01502641e2d2d5115769c59fb20fc72b0227aeff277283ef4040b1dcbc5c7",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersFieldTodoListHint": {
+    "source": "8d1dc2592990878bfafa205acbdff121039255bef673b9fcd8108c2ced624938",
+    "translation": "7810ff48841cb2b23fe42b97c6da526722db515eb48c3f31dcdc95b0a51d2345",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersFieldPlaylistHint": {
+    "source": "309c28bfc213897462558be406d0aaaa2e6987141bb6a481ba06ef9801792c2b",
+    "translation": "9cf644f8854e6bb7860118ef78363a5428ebae37774c97df339ea9029ed6cd2b",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersRemoveUserRow": {
+    "source": "51d8ff6591dca3513ae1bdff3abab04174132151bbe1e4bc753eb02f09612fb8",
+    "translation": "46e8a0124ad2675d96d03b8bb7ba92ca52bf6f203d97665b21f414f7fe5bc58a",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersSectionDashboards": {
+    "source": "f5bf65699eda550e8216e83714ff46f7b20d8bf7c6a6d68778ab2e5bc18ec8df",
+    "translation": "1259f5b6de60698f1565d28a1f4a3fa93e372cd48833e7358e0a35048628ed52",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersNewUserPlaceholder": {
+    "source": "c348293409c017336e86289134bc613485c7af52326b052ebb6b0680de178551",
+    "translation": "cabd9829e5d612ffdf987f13ef34c34ceb1b3bee2c6a7928f4040cf6255c87d8",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersFieldMaTokenHint": {
+    "source": "5a9cbe79ce00cf9ee79fac0bc0d9d5926478a32f1a2a65f5ade425ee2dd3ee13",
+    "translation": "16dd309246b410e1cbbef6aaff06f36fd07277d5d4af0016d8bd82a18d7bf1b0",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersCreateUser": {
+    "source": "9b10ffe2f2ed320046cbf891cf7077b9833edfa34d7f2d99d9490f6ac65c3f40",
+    "translation": "15c947f247b4220cfdef96a8433fe51fd69c6e47ac924305986379bbaabf17d1",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersFieldPlaylistPlaceholder": {
+    "source": "64148284c1f3d92f4ed83a883a5b3559360a6a09f94b59317acdf92cb4f70569",
+    "translation": "cc2b2171f6dd27b8606f7534aa91b3dac7503db64aed179142cb566708fdfb12",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersPickCalendar": {
+    "source": "3a0c2bdb1ec805fa348c22d34903d02a9560c10b69e9e00f98aeac125066024b",
+    "translation": "bb308014b7ba314c175cbc956bbf26e123408c9d0904b4b6cead08f5b4b02e7f",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersFieldCalendarHint": {
+    "source": "3149b18a99a5d2c6c966179b689e1a578db6cd9575b4ea4deea74dabbfa4fe9a",
+    "translation": "89dd0281699dbc7bb3346229fceabf66ab81b3b0d0a1b0182531891ed488d26a",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersFieldRoleHint": {
+    "source": "88da2325b14a3baa4724a50df300348583e88175ef5af796793571b93f2c7843",
+    "translation": "84258bad9cda2dfe8a4f0a55404650fc677435a783a3dc3a37c512c09dc7756a",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersSectionGroundControl": {
+    "source": "6f530005306e729f0b6b6c16fc0309f8f3399fb2daa1508565a9b35a9d9fca94",
+    "translation": "ce286b57f92dca64192ea3f655e2ff4dee310e4ff08342e5bba6ef2e38677497",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersFieldPlaylist": {
+    "source": "2b8e4ce25aa40910c631d8cc31a989557c8cabae913cfcf3ca6aefdf95cbb83d",
+    "translation": "252859cad0eb104e4e00aa1f179ad773db314ad048eacb195c38a1a85d5c8b4b",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersPickTodoList": {
+    "source": "7efa6a00683cd7cb583b447b1d17bb3f7ba07ee55749708eede011f59a8bff21",
+    "translation": "04b1ccc415aa293e97be3cb31e5f30d4fc98e3de6b5dc2640f1ff33c4fdb344d",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersPlaylistCustomOption": {
+    "source": "f073a9d5896fc38e2aa1104e4b55fa9064ef20d5ed452cae5993342be6f3eb85",
+    "translation": "48f55e747aa5bcee439bb7bc909aa9a19837b306160bba4c8516037a23dc93eb",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersSectionProfile": {
+    "source": "be498c629f68e2322e417c531e1552a9e16902f28ededf6a78e4cf02005315d6",
+    "translation": "3b305c4c2405f224db59f055f4df54a7366f8fcbd07f968b0fff3830ca296f41",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersGroundControlMatchedTo": {
+    "source": "d60f4727407446487efc5b0ea5514c666c38bad9103b743c3dfbfcb10fc072cc",
+    "translation": "0dc3603a09c1348e40668cd3ffc8a80e81e01723573b644a214dff4a05b71566",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersFieldNameHint": {
+    "source": "d219a07e9166a9398f43e72d0c4b7d9cd53bbe3fbd8cf7087e11ea8476b48272",
+    "translation": "35858408e2ae543788a0f42fb5eb36f278b0bc9fdb7c423b7f9be0a4bf941c4f",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersSectionCalendarTodo": {
+    "source": "9cd2f0e18fd5fde29ed8eca1d629373163685dd6963c7d43fce48baa7251d635",
+    "translation": "4644f1f34a8515a7c4addca99a28efe273acfc7044311d3de71d350b1bf2c097",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersFieldCalendar": {
+    "source": "feb853d6babe8e18e391a996e54c2bdba55cecf6f566391f959dc2cd60b25176",
+    "translation": "c18ad72252163ae0eb4729b00365f5f42171beeb33ff605c794bb80d09aacfe2",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersFieldColorHint": {
+    "source": "3500b5d014cdd66c191cbf67117918b714aa86f9aa2ad3a21627a880f6864769",
+    "translation": "922da6692d29ab28e167a69802ba8a4fefdd0a65d889b0081dc6f333938e878c",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersPermSwitchProfilesDesc": {
+    "source": "c796d4336f170ff1e05b0aa4ae01064df5cb257226642096e77f19c20223c1b0",
+    "translation": "f8ac6fc93facfb98c0b3fe5b9660ffd4e70d4a5b392d239eb31d504da4c97ad7",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersPermSwitchProfilesShort": {
+    "source": "e7cd4f547123901610bf3bcf9cbf4f4f519d91d82a66bf1fa222db2cc39dcd13",
+    "translation": "d57ad4633b9fe24a2b5dfb5acfd2adfe3bf13c918953fdef324d9babb5dc6fd7",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersPermSwitchProfilesTitle": {
+    "source": "740df5b6aca2910daa4c727ea8ac9a696e43a9cf6ca47b5af5ad517876534565",
+    "translation": "d57ad4633b9fe24a2b5dfb5acfd2adfe3bf13c918953fdef324d9babb5dc6fd7",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "usersErrorPinInvalid": {
+    "source": "dc6aff6518f94897000ffaf910cbcbf5c4bc90913290a57e6a1cb9e05b98cd17",
+    "translation": "1ff8c6cbcfb30ca0cb2f2c16dc3f05d8d106362673428e3d6edb444d37982d1e",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
   }
 }

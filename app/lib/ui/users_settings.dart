@@ -1,0 +1,2158 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+
+import '../app_container.dart';
+import '../core/command_registry.dart';
+import '../core/events.dart';
+import '../core/headless.dart';
+import '../l10n/messages.dart';
+import '../managers/calendar/calendar_model.dart'
+    show calendarPalette, parseRgb;
+import '../managers/ground_control/mine.dart' show thingsOf;
+import '../managers/settings/definitions.dart' as defs;
+import '../managers/users/user_model.dart';
+import 'color_picker.dart';
+import 'dashboard_view_picker.dart';
+import 'entity_picker.dart';
+import 'kit.dart';
+import 'music_picker.dart';
+import 'profile_switcher.dart';
+import 'settings_screen.dart'
+    show SettingTile, closeSettingsSubpage, openSettingsSubpage;
+import 'settings_search.dart' show SearchLandingTarget;
+import 'theme.dart';
+import 'toast.dart';
+
+/// Second-level subpage slug under Users & Roles for creating a new user.
+const userAddSubpage = '_add';
+
+/// Settings > Users & Roles: manage local users, account links, customizable
+/// roles and per-kiosk default and allowed user profiles. Mirrored 1-for-1 in
+/// the remote admin (users.js).
+class UsersSettingsPanel extends StatefulWidget {
+  const UsersSettingsPanel({super.key, required this.container});
+
+  final AppContainer container;
+
+  @override
+  State<UsersSettingsPanel> createState() => _UsersSettingsPanelState();
+}
+
+class _UsersSettingsPanelState extends State<UsersSettingsPanel> {
+  AppContainer get c => widget.container;
+
+  Map<String, Object?>? _status;
+  StreamSubscription<RemoteStatusChanged>? _sub;
+  StreamSubscription<SettingChanged>? _settingSub;
+  bool _busy = false;
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_load());
+    unawaited(_warmPickers());
+    _sub = c.bus.on<RemoteStatusChanged>().listen((e) {
+      if ((e.topic == 'users' || e.topic == 'ground-control') && mounted) {
+        unawaited(_load());
+      }
+    });
+    _settingSub = c.bus.on<SettingChanged>().listen((e) {
+      if (e.key.startsWith('users.') && mounted) {
+        setState(() {});
+      } else if ((e.key == defs.sendspinMaUrl.key ||
+              e.key == defs.sendspinMaToken.key) &&
+          mounted) {
+        unawaited(_warmPickers(refreshMa: true));
+      }
+    });
+  }
+
+  Future<void> _warmPickers({bool refreshMa = false}) async {
+    for (final domain in const ['person', 'calendar', 'todo']) {
+      unawaited(
+        PickCatalog.load(
+          'entities:$domain',
+          () => _loadDomainEntities(c.commands, domain),
+        ),
+      );
+    }
+    unawaited(
+      c.commands.execute('usersMaUsers', {
+        if (refreshMa) 'refresh': true,
+      }),
+    );
+  }
+
+  @override
+  void dispose() {
+    _sub?.cancel();
+    _settingSub?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _load() async {
+    final r = await c.commands.execute('usersStatus', const {});
+    if (!mounted || !r.ok || r.data is! Map) return;
+    setState(() => _status = (r.data as Map).cast<String, Object?>());
+  }
+
+  Future<CommandResult> _exec(
+    String command,
+    Map<String, Object?> params,
+  ) async {
+    setState(() => _busy = true);
+    final r = await c.commands.execute(command, params);
+    if (!mounted) return r;
+    setState(() => _busy = false);
+    if (!r.ok) {
+      showToast(
+        context,
+        title: l10n(context).usersTitle,
+        message: r.error,
+        kind: ToastKind.error,
+      );
+    } else if (r.data is Map) {
+      setState(() => _status = (r.data as Map).cast<String, Object?>());
+    } else {
+      await _load();
+    }
+    return r;
+  }
+
+  String _roleSummary(BuildContext context, KioskRole role) {
+    final s = l10n(context);
+    if (role.permissions.admin) {
+      return s.usersPermSummaryAdmin;
+    }
+    final p = role.permissions;
+    final parts = <String>[
+      if (p.switchProfiles) s.usersPermSwitchProfilesShort,
+      if (p.dashboards) s.usersPermDashboardsShort,
+      if (p.media) s.usersPermMediaShort,
+      if (p.alarmsTimers) s.usersPermAlarmsTimersShort,
+      if (p.calendarTodo) s.usersPermCalendarTodoShort,
+      if (p.cameras) s.usersPermCamerasShort,
+      if (p.intercom) s.usersPermIntercomShort,
+      if (p.apps) s.usersPermAppsShort,
+      if (p.unlockLockdown) s.usersPermLockdownShort,
+    ];
+    return parts.isEmpty ? s.usersPermSummaryNone : parts.join(', ');
+  }
+
+  String _userSubtitle(
+    BuildContext context,
+    KioskUser user,
+    Map<String, Object?> meta,
+  ) {
+    final s = l10n(context);
+    final role = c.users.roleOf(user);
+    final badges = <String>[localizedRoleName(context, role)];
+    if (user.personEntity.isNotEmpty) badges.add(user.personEntity);
+    if (user.musicAssistantUserId.isNotEmpty) {
+      badges.add(s.usersBadgeMusicAssistant);
+    }
+    final gcId = '${meta['resolvedGroundControlId'] ?? ''}';
+    if (gcId.isNotEmpty) badges.add(s.usersBadgeGroundControl);
+    if (meta['hasHaToken'] == true) badges.add(s.usersBadgeHaToken);
+    if (meta['hasMaToken'] == true) badges.add(s.usersBadgeMaToken);
+    return badges.join(' · ');
+  }
+
+  void _moveUser(int from, int to) {
+    final current = [...c.users.users.value];
+    if (from < 0 ||
+        from >= current.length ||
+        to < 0 ||
+        to >= current.length ||
+        from == to) {
+      return;
+    }
+    current.insert(to, current.removeAt(from));
+    unawaited(
+      _exec('usersReorderUsers', {
+        'ids': [for (final u in current) u.id],
+      }),
+    );
+  }
+
+  Future<void> _confirmDeleteUser(KioskUser user) async {
+    final s = l10n(context);
+    final ok = await showConfirmDialog(
+      context,
+      title: s.usersDeleteTitle(user.name),
+      message: s.usersDeleteUserBody(user.name),
+      confirmLabel: s.commonRemove,
+      destructive: true,
+    );
+    if (!ok || !mounted) return;
+    await _exec('usersDeleteUser', {'id': user.id});
+  }
+
+  Future<void> _confirmDeleteRole(KioskRole role) async {
+    if (!role.removable) return;
+    final s = l10n(context);
+    final label = localizedRoleName(context, role);
+    final ok = await showConfirmDialog(
+      context,
+      title: s.usersDeleteTitle(label),
+      message: s.usersDeleteRoleBody(label),
+      confirmLabel: s.commonRemove,
+      destructive: true,
+    );
+    if (!ok || !mounted) return;
+    await _exec('usersDeleteRole', {'id': role.id});
+  }
+
+  Future<void> _openImportDialog() async {
+    final s = l10n(context);
+    setState(() => _busy = true);
+    final r = await c.commands.execute('usersHaPersons', const {});
+    if (!mounted) return;
+    setState(() => _busy = false);
+    if (!r.ok || r.data is! Map) {
+      showToast(
+        context,
+        title: s.usersImportHa,
+        message: r.error ?? s.usersImportNone,
+        kind: ToastKind.warning,
+      );
+      return;
+    }
+    final rawList = (r.data as Map)['persons'];
+    final persons = [
+      if (rawList is List)
+        for (final item in rawList)
+          if (item is Map) item.cast<String, Object?>(),
+    ];
+    final unlinked = persons.where((p) => p['linkedUserId'] == null).toList();
+    if (unlinked.isEmpty) {
+      showToast(
+        context,
+        title: s.usersImportHa,
+        message: persons.isEmpty ? s.usersImportNone : s.usersImportAllLinked,
+        kind: ToastKind.info,
+      );
+      return;
+    }
+
+    final selected = <String>{
+      for (final p in unlinked) '${p['entity']}',
+    };
+    final chosen = await showDialog<Set<String>>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (dialogContext, setDialogState) {
+          final ds = l10n(dialogContext);
+          return AlertDialog(
+            insetPadding: const EdgeInsets.symmetric(
+              horizontal: 20,
+              vertical: 16,
+            ),
+            title: Text(ds.usersImportHa),
+            content: SizedBox(
+              width: 460,
+              child: EdgeFade(
+                child: SingleChildScrollView(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      for (final (i, p) in unlinked.indexed) ...[
+                        if (i > 0) const Divider(height: 1),
+                        SwitchListTile(
+                          contentPadding: EdgeInsets.zero,
+                          value: selected.contains('${p['entity']}'),
+                          title: Text('${p['name'] ?? p['entity']}'),
+                          subtitle: Text(
+                            p['groundControlId'] != null
+                                ? '${p['entity']} · ${ds.usersBadgeGroundControl}'
+                                : '${p['entity']}',
+                          ),
+                          onChanged: (on) => setDialogState(() {
+                            final id = '${p['entity']}';
+                            if (on) {
+                              selected.add(id);
+                            } else {
+                              selected.remove(id);
+                            }
+                          }),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(dialogContext),
+                child: Text(ds.commonCancel),
+              ),
+              FilledButton(
+                onPressed: selected.isEmpty
+                    ? null
+                    : () => Navigator.pop(dialogContext, selected),
+                child: Text(ds.usersImportAction),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+    if (chosen == null || chosen.isEmpty || !mounted) return;
+    await _exec('usersImportHaPersons', {'entities': chosen.toList()});
+  }
+
+  void _openUserSubpage([KioskUser? existing]) {
+    openSettingsSubpage(
+      context,
+      c,
+      'Users & Roles',
+      existing?.id ?? userAddSubpage,
+    );
+  }
+
+  Future<void> _editRole({KioskRole? existing}) async {
+    final outcome = await showDialog<_RoleDialogOutcome>(
+      context: context,
+      barrierDismissible: existing?.isAdminRole == true,
+      builder: (_) => _RoleEditDialog(existing: existing),
+    );
+    if (outcome == null || !mounted) return;
+    if (outcome.delete && existing != null) {
+      await _exec('usersDeleteRole', {'id': existing.id});
+      return;
+    }
+    if (outcome.payload != null) {
+      await _exec('usersSaveRole', outcome.payload!);
+    }
+  }
+
+  Future<void> _pickAllowedUsers() async {
+    final stored = (_status?['allowedProfiles'] as List?)
+            ?.map((e) => '$e')
+            .toSet() ??
+        <String>{};
+    var allowAll = stored.isEmpty;
+    final selected = <String>{
+      if (allowAll)
+        for (final u in c.users.allUsers) u.id
+      else
+        ...stored,
+    };
+
+    final saved = await showDialog<List<String>>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (dialogContext, setDialogState) {
+          final ds = l10n(dialogContext);
+          return AlertDialog(
+            insetPadding: const EdgeInsets.symmetric(
+              horizontal: 20,
+              vertical: 16,
+            ),
+            title: Text(ds.usersAllowedOnKiosk),
+            content: SizedBox(
+              width: 440,
+              child: EdgeFade(
+                child: SingleChildScrollView(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      SwitchListTile(
+                        contentPadding: EdgeInsets.zero,
+                        value: allowAll,
+                        title: Text(ds.usersAllUsers),
+                        subtitle: Text(ds.usersAllUsersHint),
+                        onChanged: (on) => setDialogState(() => allowAll = on),
+                      ),
+                      if (!allowAll)
+                        for (final u in c.users.allUsers) ...[
+                          const Divider(height: 1),
+                          Builder(
+                            builder: (ctx) {
+                              final role = c.users.roleOf(u);
+                              final isAdmin = role.permissions.admin;
+                              final pic = u.personEntity.isEmpty
+                                  ? null
+                                  : c.users.pictureRequest(u.personEntity);
+                              return SwitchListTile(
+                                contentPadding: EdgeInsets.zero,
+                                secondary: UserAvatar(
+                                  user: u,
+                                  picture: pic,
+                                  size: 34,
+                                ),
+                                value: isAdmin || selected.contains(u.id),
+                                title: Text(localizedUserName(ctx, u)),
+                                subtitle: Text(localizedRoleName(ctx, role)),
+                                onChanged: isAdmin
+                                    ? null
+                                    : (on) => setDialogState(() {
+                                        if (on) {
+                                          selected.add(u.id);
+                                        } else {
+                                          selected.remove(u.id);
+                                        }
+                                      }),
+                              );
+                            },
+                          ),
+                        ],
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(dialogContext),
+                child: Text(ds.commonCancel),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.pop(
+                  dialogContext,
+                  allowAll ? const <String>[] : selected.toList(),
+                ),
+                child: Text(ds.commonSave),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+    if (saved == null || !mounted) return;
+    await _exec('usersSetKioskProfiles', {'allowedProfiles': saved});
+  }
+
+  Widget _buildUserRow(
+    BuildContext context, {
+    required KioskUser user,
+    required Map<String, Object?> meta,
+    required int index,
+    required int total,
+  }) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final s = l10n(context);
+    final orderable = total > 1;
+    final tight = tightPane(context);
+    final pic = user.personEntity.isEmpty
+        ? null
+        : c.users.pictureRequest(user.personEntity);
+    final hasPin = meta['hasPin'] == true;
+
+    return InkWell(
+      onTap: _busy ? null : () => _openUserSubpage(user),
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(
+          orderable ? 8 : Ks.inset,
+          10,
+          Ks.inset - 6,
+          10,
+        ),
+        child: Row(
+          children: [
+            if (orderable) ...[
+              ReorderableDragStartListener(
+                index: index,
+                child: SizedBox(
+                  width: 36,
+                  height: 44,
+                  child: Icon(Icons.drag_handle, color: scheme.outline),
+                ),
+              ),
+              const SizedBox(width: 6),
+            ],
+            UserAvatar(user: user, picture: pic, size: 38),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                spacing: 2,
+                children: [
+                  Row(
+                    children: [
+                      Flexible(
+                        child: Text(
+                          user.name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ),
+                      if (hasPin) ...[
+                        const SizedBox(width: 6),
+                        Icon(
+                          Icons.lock_outline,
+                          size: 15,
+                          color: scheme.onSurfaceVariant,
+                        ),
+                      ],
+                    ],
+                  ),
+                  Text(
+                    _userSubtitle(context, user, meta),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      fontSize: 13,
+                      color: scheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 6),
+            if (orderable && !tight)
+              OrderActions(
+                first: index == 0,
+                last: index == total - 1,
+                onUp: () => _moveUser(index, index - 1),
+                onDown: () => _moveUser(index, index + 1),
+                onRemove: () => unawaited(_confirmDeleteUser(user)),
+              )
+            else
+              IconButton(
+                tooltip: s.commonRemove,
+                icon: const Icon(Icons.delete_outline),
+                onPressed: _busy
+                    ? null
+                    : () => unawaited(_confirmDeleteUser(user)),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: Listenable.merge([
+      c.users.users,
+      c.users.roles,
+      c.users.activeUser,
+      c.users.revision,
+      c.users.pictures,
+    ]),
+    builder: (context, _) {
+      final theme = Theme.of(context);
+      final scheme = theme.colorScheme;
+      final s = l10n(context);
+      final users = c.users.users.value;
+      final roles = c.users.roles.value;
+      final active = c.users.activeUser.value;
+      final activeRole = c.users.roleOf(active);
+      final activePic = active.personEntity.isEmpty
+          ? null
+          : c.users.pictureRequest(active.personEntity);
+
+      final metaById = <String, Map<String, Object?>>{
+        if (_status?['users'] is List)
+          for (final item in _status!['users'] as List)
+            if (item is Map && item['id'] != null)
+              '${item['id']}': item.cast<String, Object?>(),
+      };
+      final roleCounts = <String, int>{
+        for (final r in roles)
+          r.id: r.isGuestRole
+              ? 1
+              : users.where((u) => c.users.roleOf(u).id == r.id).length,
+      };
+      final storedAllowed = (_status?['allowedProfiles'] as List?)
+              ?.map((e) => '$e')
+              .toList() ??
+          const <String>[];
+      final allowedSummary = storedAllowed.isEmpty
+          ? s.usersAllUsers
+          : [
+              for (final u in c.users.selectableUsers)
+                localizedUserName(context, u),
+            ].join(', ');
+      final guestRole = roles.firstWhere(
+        (r) => r.isGuestRole,
+        orElse: () => KioskRole.builtInGuest,
+      );
+
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (!Headless.active)
+            SettingsCard(
+              children: [
+                SettingsRow(
+                  leading: UserAvatar(
+                    user: active,
+                    picture: activePic,
+                    size: 40,
+                  ),
+                  title: Text(localizedUserName(context, active)),
+                  subtitle: Text(
+                    '${s.usersActiveNow} · '
+                    '${localizedRoleName(context, activeRole)}',
+                  ),
+                  trailing: c.users.selectableUsers.length > 1
+                      ? OutlinedButton(
+                          onPressed: _busy
+                              ? null
+                              : () => unawaited(
+                                  showProfileSwitcherDialog(
+                                    context,
+                                    c,
+                                    allowLockedRole: true,
+                                    onSwitched: () {
+                                      if (!c.users.activeRole.permissions.admin &&
+                                          mounted) {
+                                        Navigator.of(
+                                          context,
+                                        ).popUntil((route) => route.isFirst);
+                                      }
+                                    },
+                                  ),
+                                ),
+                          child: Text(s.usersSwitchUser),
+                        )
+                      : null,
+                ),
+              ],
+            ),
+          SectionHeading(s.usersSectionUsers),
+          SettingsCard(
+            children: [
+              if (users.isNotEmpty)
+                ReorderableListView.builder(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  buildDefaultDragHandles: false,
+                  itemCount: users.length,
+                  onReorderItem: _moveUser,
+                  itemBuilder: (context, index) {
+                    final u = users[index];
+                    return Column(
+                      key: ValueKey(u.id),
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (index > 0)
+                          const Divider(
+                            height: 1,
+                            indent: Ks.inset,
+                            endIndent: Ks.inset,
+                          ),
+                        _buildUserRow(
+                          context,
+                          user: u,
+                          meta: metaById[u.id] ?? const {},
+                          index: index,
+                          total: users.length,
+                        ),
+                      ],
+                    );
+                  },
+                ),
+              SettingsRow(
+                leading: const UserAvatar(user: KioskUser.guest, size: 38),
+                title: Text(s.usersGuestName),
+                subtitle: Text(s.usersGuestSubtitle),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: _busy ? null : () => _editRole(existing: guestRole),
+              ),
+              SettingsRow(
+                leading: Icon(Icons.add, color: scheme.primary),
+                title: Text(s.usersAddUser),
+                subtitle: Text(s.usersAddUserHint),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: _busy ? null : _openUserSubpage,
+              ),
+              SettingsRow(
+                leading: const Icon(Icons.download_outlined),
+                title: Text(s.usersImportHa),
+                subtitle: Text(s.usersImportHaHint),
+                onTap: _busy ? null : _openImportDialog,
+              ),
+            ],
+          ),
+          SectionHeading(s.usersSectionRoles),
+          SettingsCard(
+            children: [
+              for (final role in roles)
+                SettingsRow(
+                  leading: Icon(
+                    role.isAdminRole
+                        ? Icons.admin_panel_settings_outlined
+                        : Icons.badge_outlined,
+                  ),
+                  title: Text(localizedRoleName(context, role)),
+                  subtitle: Text(
+                    _roleSummary(context, role),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        '${roleCounts[role.id] ?? 0}',
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: scheme.onSurfaceVariant,
+                        ),
+                      ),
+                      const SizedBox(width: 4),
+                      if (role.removable)
+                        IconButton(
+                          tooltip: s.commonRemove,
+                          icon: const Icon(Icons.delete_outline),
+                          onPressed: _busy
+                              ? null
+                              : () => unawaited(_confirmDeleteRole(role)),
+                        )
+                      else
+                        SizedBox(
+                          width: 40,
+                          height: 40,
+                          child: Icon(
+                            Icons.chevron_right,
+                            color: scheme.onSurfaceVariant,
+                          ),
+                        ),
+                    ],
+                  ),
+                  onTap: _busy ? null : () => _editRole(existing: role),
+                ),
+              SettingsRow(
+                leading: Icon(Icons.add, color: scheme.primary),
+                title: Text(s.usersAddRole),
+                subtitle: Text(s.usersAddRoleHint),
+                onTap: _busy ? null : () => _editRole(),
+              ),
+            ],
+          ),
+          if (!Headless.active) ...[
+            SectionHeading(s.usersSectionThisKiosk),
+            SettingsCard(
+              children: [
+                DropdownRow<String>(
+                  title: s.usersDefaultOnKiosk,
+                  description: s.usersDefaultOnKioskHint,
+                  value: c.users.defaultUser.id,
+                  options: [
+                    for (final u in c.users.allUsers)
+                      (u.id, localizedUserName(context, u)),
+                  ],
+                  onChanged: _busy
+                      ? null
+                      : (picked) {
+                          if (picked == null) return;
+                          unawaited(
+                            _exec('usersSetKioskProfiles', {
+                              'defaultProfile': picked,
+                            }),
+                          );
+                        },
+                ),
+                SettingsRow(
+                  title: Text(s.usersAllowedOnKiosk),
+                  subtitle: Text(allowedSummary),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: _busy ? null : _pickAllowedUsers,
+                ),
+                SearchLandingTarget(
+                  id: defs.usersShowInDrawer.key,
+                  child: SettingTile(
+                    container: c,
+                    def: defs.usersShowInDrawer,
+                    onChanged: () => setState(() {}),
+                  ),
+                ),
+                SearchLandingTarget(
+                  id: defs.usersIdleRevertMinutes.key,
+                  child: SettingTile(
+                    container: c,
+                    def: defs.usersIdleRevertMinutes,
+                    onChanged: () => setState(() {}),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ],
+      );
+    },
+  );
+}
+
+/// Second-level settings subpage for adding or editing a user, grouped into
+/// feature sections: Profile, Security, Dashboards, Home Assistant, Calendar &
+/// To-do, Music Assistant and Ground Control. Mirrored 1-for-1 in users.js.
+class UserEditSubpage extends StatefulWidget {
+  const UserEditSubpage({
+    super.key,
+    required this.container,
+    this.userId,
+  });
+
+  final AppContainer container;
+  final String? userId;
+
+  @override
+  State<UserEditSubpage> createState() => _UserEditSubpageState();
+}
+
+class _UserEditSubpageState extends State<UserEditSubpage> {
+  AppContainer get c => widget.container;
+
+  KioskUser? get _existing =>
+      widget.userId == null ? null : c.users.userById(widget.userId!);
+
+  final _nameRowKey = GlobalKey();
+  final _pinRowKey = GlobalKey();
+  final _nameFocus = FocusNode();
+  final _pinFocus = FocusNode();
+
+  late final TextEditingController _name;
+  late final TextEditingController _pin = TextEditingController();
+  late final TextEditingController _haToken = TextEditingController();
+  late final TextEditingController _maToken = TextEditingController();
+
+  late String _roleId;
+  late String _color;
+  late String _personEntity;
+  late String _calendar;
+  late String _todoList;
+  late String _musicAssistantUserId;
+  late String _playlist;
+  late String _groundControlId;
+  late String _dashboard;
+  late bool _requirePin;
+
+  List<Map<String, Object?>> _maUsers = const [];
+  bool _clearPin = false;
+  bool _clearHaToken = false;
+  bool _clearMaToken = false;
+  bool _saving = false;
+  String? _nameError;
+  String? _pinError;
+
+  @override
+  void initState() {
+    super.initState();
+    final ex = _existing;
+    _name = TextEditingController(text: ex?.name ?? '');
+    _dashboard = ex?.dashboard ?? '';
+    _playlist = ex?.playlist ?? '';
+    _roleId =
+        ex?.roleId ?? (c.users.hasAdminUser ? householdRoleId : adminRoleId);
+    _color =
+        ex?.color ??
+        calendarPalette[c.users.users.value.length % calendarPalette.length]
+            .rgb;
+    _personEntity = ex?.personEntity ?? '';
+    _calendar = (ex != null && ex.calendars.isNotEmpty)
+        ? ex.calendars.first
+        : '';
+    _todoList = ex?.todoList ?? '';
+    _musicAssistantUserId = ex?.musicAssistantUserId ?? '';
+    _groundControlId = ex?.groundControlId ?? '';
+    _requirePin = ex?.requirePinToSwitch ?? (_roleId == adminRoleId);
+
+    unawaited(_loadRemoteLists());
+  }
+
+  Future<void> _loadRemoteLists() async {
+    for (final domain in const ['person', 'calendar', 'todo']) {
+      unawaited(
+        PickCatalog.load(
+          'entities:$domain',
+          () => _loadDomainEntities(c.commands, domain),
+        ),
+      );
+    }
+    if (!c.users.maConfigured) return;
+
+    final usersRes = await c.commands.execute('usersMaUsers', const {});
+    if (!mounted) return;
+    if (usersRes.ok && usersRes.data is Map) {
+      final raw = (usersRes.data as Map)['users'];
+      if (raw is List) {
+        setState(() {
+          _maUsers = [
+            for (final item in raw)
+              if (item is Map) item.cast<String, Object?>(),
+          ];
+        });
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    _nameFocus.dispose();
+    _pinFocus.dispose();
+    _name.dispose();
+    _pin.dispose();
+    _haToken.dispose();
+    _maToken.dispose();
+    super.dispose();
+  }
+
+  Color _rgb(String raw) {
+    final rgb = parseRgb(raw);
+    return rgb == null
+        ? Colors.grey
+        : Color.fromARGB(255, rgb.$1, rgb.$2, rgb.$3);
+  }
+
+  String _colorName(BuildContext context, String name) {
+    final s = l10n(context);
+    return switch (name) {
+      'Teal' => s.calendarColorTeal,
+      'Rust' => s.calendarColorRust,
+      'Blue' => s.calendarColorBlue,
+      'Plum' => s.calendarColorPlum,
+      'Ochre' => s.calendarColorOchre,
+      'Sage' => s.calendarColorSage,
+      'Rose' => s.calendarColorRose,
+      'Slate' => s.calendarColorSlate,
+      _ => name,
+    };
+  }
+
+  Widget _swatch(Color color, bool on, String label, VoidCallback onTap) {
+    final scheme = Theme.of(context).colorScheme;
+    return Tooltip(
+      message: label,
+      child: Semantics(
+        selected: on,
+        button: true,
+        label: label,
+        child: InkResponse(
+          onTap: onTap,
+          radius: 20,
+          child: Container(
+            width: 34,
+            height: 34,
+            padding: const EdgeInsets.all(2.5),
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              border: Border.all(
+                color: on ? color : Colors.transparent,
+                width: 2,
+              ),
+            ),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: color,
+                shape: BoxShape.circle,
+                border: Border.all(color: scheme.outlineVariant),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _savedBadge(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+      decoration: BoxDecoration(
+        color: scheme.primary.withValues(alpha: 0.15),
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Text(
+        l10n(context).usersSavedBadge,
+        style: TextStyle(
+          fontSize: 11.5,
+          fontWeight: FontWeight.w600,
+          color: scheme.primary,
+        ),
+      ),
+    );
+  }
+
+  Widget _fieldBox(BuildContext context, Widget child) =>
+      tightPane(context) ? child : SizedBox(width: 300, child: child);
+
+  InputDecoration _inputDecoration(
+    BuildContext context, {
+    String? hintText,
+    bool hasError = false,
+  }) {
+    if (!hasError) return InputDecoration(hintText: hintText);
+    final errorColor = Theme.of(context).colorScheme.error;
+    final border = OutlineInputBorder(
+      borderRadius: BorderRadius.circular(Ks.radiusControl),
+      borderSide: BorderSide(color: errorColor, width: 1.5),
+    );
+    return InputDecoration(
+      hintText: hintText,
+      enabledBorder: border,
+      focusedBorder: border,
+    );
+  }
+
+  void _scrollToField(GlobalKey rowKey, FocusNode focusNode) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final ctx = rowKey.currentContext;
+      if (ctx != null) {
+        unawaited(
+          Scrollable.ensureVisible(
+            ctx,
+            duration: const Duration(milliseconds: 260),
+            curve: Curves.easeOutCubic,
+            alignment: 0.25,
+          ),
+        );
+      }
+      focusNode.requestFocus();
+    });
+  }
+
+  Future<void> _pickPlaylist() async {
+    final s = l10n(context);
+    final selectedMaUser = _maUsers
+        .where((m) => '${m['userId'] ?? ''}' == _musicAssistantUserId)
+        .firstOrNull;
+    final maUserDisplay = selectedMaUser == null
+        ? ''
+        : _maUserLabel(selectedMaUser);
+    final pillLabel = maUserDisplay.isEmpty
+        ? s.librarySourceMa
+        : '${s.librarySourceMa} · $maUserDisplay';
+    final picked = await showMusicPicker(
+      context,
+      c,
+      playlistsOnly: true,
+      initialTitle: _playlist,
+      sourcePillLabel: pillLabel,
+      customSourceBuilder: () => c.musicLibrary.scopedMaPickerSource(
+        userId: widget.userId,
+        maUserId: _musicAssistantUserId,
+        maToken: _maToken.text.trim(),
+        clearMaToken: _clearMaToken,
+      ),
+    );
+    if (picked == null || picked.item == null || !mounted) return;
+    setState(() => _playlist = picked.item!.title.trim());
+  }
+
+  Future<void> _confirmRemove() async {
+    final existing = _existing;
+    if (existing == null || _saving) return;
+    final s = l10n(context);
+    final ok = await showConfirmDialog(
+      context,
+      title: s.usersDeleteTitle(existing.name),
+      message: s.usersDeleteUserBody(existing.name),
+      confirmLabel: s.commonRemove,
+      destructive: true,
+    );
+    if (!ok || !mounted) return;
+    setState(() => _saving = true);
+    final r = await c.commands.execute('usersDeleteUser', {'id': existing.id});
+    if (!mounted) return;
+    setState(() => _saving = false);
+    if (!r.ok) {
+      showToast(
+        context,
+        title: s.usersTitle,
+        message: r.error,
+        kind: ToastKind.error,
+      );
+      return;
+    }
+    closeSettingsSubpage(context);
+  }
+
+  Future<void> _save() async {
+    if (_saving) return;
+    final s = l10n(context);
+    final trimmed = _name.text.trim();
+    final pinText = _pin.text.trim();
+    final badName = trimmed.isEmpty;
+    final badPin =
+        pinText.isNotEmpty && !RegExp(r'^\d{4,8}$').hasMatch(pinText);
+    if (badName || badPin) {
+      setState(() {
+        _nameError = badName ? s.usersErrorNameRequired : null;
+        _pinError = badPin ? s.usersErrorPinInvalid : null;
+      });
+      if (badName) {
+        _scrollToField(_nameRowKey, _nameFocus);
+      } else {
+        _scrollToField(_pinRowKey, _pinFocus);
+      }
+      return;
+    }
+    final payload = <String, Object?>{
+      if (widget.userId != null) 'id': widget.userId,
+      'name': trimmed,
+      'roleId': _roleId,
+      'color': _color,
+      'personEntity': _personEntity,
+      'calendar': _calendar,
+      'todoList': _todoList,
+      'musicAssistantUserId': _musicAssistantUserId,
+      'playlist': _playlist.trim(),
+      'groundControlId': _groundControlId,
+      'dashboard': _dashboard.trim(),
+      'requirePinToSwitch': _requirePin,
+    };
+    if (pinText.isNotEmpty) {
+      payload['pin'] = pinText;
+    } else if (_clearPin) {
+      payload['clearPin'] = true;
+    }
+    if (_haToken.text.trim().isNotEmpty) {
+      payload['haToken'] = _haToken.text.trim();
+    } else if (_clearHaToken) {
+      payload['clearHaToken'] = true;
+    }
+    if (_maToken.text.trim().isNotEmpty) {
+      payload['maToken'] = _maToken.text.trim();
+    } else if (_clearMaToken) {
+      payload['clearMaToken'] = true;
+    }
+
+    setState(() {
+      _saving = true;
+      _nameError = null;
+      _pinError = null;
+    });
+    final r = await c.commands.execute('usersSaveUser', payload);
+    if (!mounted) return;
+    setState(() => _saving = false);
+    if (!r.ok) {
+      showToast(
+        context,
+        title: l10n(context).usersTitle,
+        message: r.error,
+        kind: ToastKind.error,
+      );
+      return;
+    }
+    closeSettingsSubpage(context);
+  }
+
+  Widget _secretRow({
+    required BuildContext context,
+    required String title,
+    required String description,
+    required TextEditingController controller,
+    required bool hasSaved,
+    required VoidCallback onClear,
+    bool numeric = false,
+    FocusNode? focusNode,
+    String? errorText,
+    ValueChanged<String>? onChanged,
+  }) {
+    final s = l10n(context);
+    final row = SettingsRow(
+      stack: true,
+      title: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Flexible(child: Text(title)),
+          if (hasSaved) ...[
+            const SizedBox(width: 8),
+            _savedBadge(context),
+          ],
+        ],
+      ),
+      subtitle: Text(description),
+      trailing: _fieldBox(
+        context,
+        Row(
+          children: [
+            Expanded(
+              child: TextField(
+                controller: controller,
+                focusNode: focusNode,
+                obscureText: true,
+                autocorrect: false,
+                enableSuggestions: false,
+                keyboardType: numeric ? TextInputType.number : null,
+                onChanged: onChanged,
+                decoration: _inputDecoration(
+                  context,
+                  hintText: hasSaved ? s.usersSecretSetHint : s.usersOptional,
+                  hasError: errorText != null,
+                ),
+              ),
+            ),
+            if (hasSaved) ...[
+              const SizedBox(width: 8),
+              TextButton(
+                onPressed: _saving ? null : onClear,
+                child: Text(s.usersClear),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+    if (errorText == null) return row;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [row, _fieldErrorRow(context, errorText)],
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: Listenable.merge([
+      c.users.roles,
+      c.users.pictures,
+      c.users.revision,
+    ]),
+    builder: (context, _) {
+      final s = l10n(context);
+      final theme = Theme.of(context);
+      final scheme = theme.colorScheme;
+      final existing = _existing;
+      final roles = [
+        for (final r in c.users.roles.value)
+          if (!r.isGuestRole) r,
+      ];
+      if (!roles.any((r) => r.id == _roleId) && roles.isNotEmpty) {
+        _roleId = roles.first.id;
+      }
+      final roleObj = roles.firstWhere(
+        (r) => r.id == _roleId,
+        orElse: () => KioskRole.seededHousehold,
+      );
+      final inPalette = calendarPalette.any((p) => p.rgb == _color);
+
+      final hadPin =
+          existing != null && c.users.hasPin(existing.id) && !_clearPin;
+      final hadHa =
+          existing != null && c.users.hasHaToken(existing.id) && !_clearHaToken;
+      final hadMa =
+          existing != null && c.users.hasMaToken(existing.id) && !_clearMaToken;
+
+      final gcPeople = [
+        for (final p in c.groundControl.people)
+          if ('${p['id'] ?? ''}'.trim().isNotEmpty) p,
+      ];
+      final gcIds = {for (final p in gcPeople) '${p['id']}'.trim()};
+      final effectiveGcValue =
+          _groundControlId.isNotEmpty && gcIds.contains(_groundControlId)
+          ? _groundControlId
+          : '';
+      String? autoMatchedGcName;
+      if (effectiveGcValue.isEmpty && _personEntity.isNotEmpty) {
+        for (final gp in gcPeople) {
+          final pid = '${gp['id'] ?? ''}'.trim();
+          if (pid.isNotEmpty &&
+              thingsOf(pid, gcPeople)['person'] == _personEntity) {
+            final n = '${gp['name'] ?? ''}'.trim();
+            if (n.isNotEmpty) autoMatchedGcName = n;
+            break;
+          }
+        }
+      }
+
+      final maIds = {
+        for (final mu in _maUsers)
+          if ('${mu['userId'] ?? ''}'.isNotEmpty) '${mu['userId']}',
+      };
+      final effectiveMaValue =
+          _musicAssistantUserId.isNotEmpty &&
+              maIds.contains(_musicAssistantUserId)
+          ? _musicAssistantUserId
+          : '';
+
+      final previewName = _name.text.trim().isEmpty
+          ? s.usersNewUserPlaceholder
+          : _name.text.trim();
+      final previewUser = KioskUser(
+        id: existing?.id ?? 'preview',
+        name: _name.text.trim().isEmpty ? '?' : _name.text.trim(),
+        roleId: _roleId,
+        color: _color,
+        personEntity: _personEntity,
+      );
+      final previewPic = _personEntity.isEmpty
+          ? null
+          : c.users.pictureRequest(_personEntity);
+
+      final summaryBadges = <String>[
+        localizedRoleName(context, roleObj),
+        if (_personEntity.isNotEmpty) _personEntity,
+        if (_calendar.isNotEmpty) _calendar,
+        if (_todoList.isNotEmpty) _todoList,
+        if (_musicAssistantUserId.isNotEmpty) s.usersBadgeMusicAssistant,
+        if (effectiveGcValue.isNotEmpty || autoMatchedGcName != null)
+          s.usersBadgeGroundControl,
+      ];
+
+      final actionButtons = Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          TextButton(
+            onPressed: _saving ? null : () => closeSettingsSubpage(context),
+            child: Text(s.commonCancel),
+          ),
+          const SizedBox(width: 8),
+          FilledButton(
+            onPressed: _saving ? null : () => unawaited(_save()),
+            child: Text(existing == null ? s.usersCreateUser : s.commonSave),
+          ),
+        ],
+      );
+
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SectionHeading(s.usersSectionProfile),
+          SettingsCard(
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: Ks.inset,
+                  vertical: 14,
+                ),
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    final narrowBanner = constraints.maxWidth < 460;
+                    final identityBlock = Row(
+                      children: [
+                        UserAvatar(
+                          user: previewUser,
+                          picture: previewPic,
+                          size: narrowBanner ? 46 : 52,
+                        ),
+                        SizedBox(width: narrowBanner ? 12 : 14),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                previewName,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: theme.textTheme.titleMedium?.copyWith(
+                                  fontSize: 17,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                summaryBadges.join(' · '),
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  fontSize: 13,
+                                  color: scheme.onSurfaceVariant,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    );
+                    if (narrowBanner) {
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          identityBlock,
+                          const SizedBox(height: 10),
+                          Align(
+                            alignment: Alignment.centerRight,
+                            child: actionButtons,
+                          ),
+                        ],
+                      );
+                    }
+                    return Row(
+                      children: [
+                        Expanded(child: identityBlock),
+                        const SizedBox(width: 16),
+                        actionButtons,
+                      ],
+                    );
+                  },
+                ),
+              ),
+              Column(
+                key: _nameRowKey,
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  SettingsRow(
+                    stack: true,
+                    title: Text(s.usersFieldName),
+                    subtitle: Text(s.usersFieldNameHint),
+                    trailing: _fieldBox(
+                      context,
+                      TextField(
+                        controller: _name,
+                        focusNode: _nameFocus,
+                        textCapitalization: TextCapitalization.words,
+                        onChanged: (_) => setState(() => _nameError = null),
+                        decoration: _inputDecoration(
+                          context,
+                          hintText: s.usersFieldName,
+                          hasError: _nameError != null,
+                        ),
+                      ),
+                    ),
+                  ),
+                  if (_nameError != null) _fieldErrorRow(context, _nameError!),
+                ],
+              ),
+              DropdownRow<String>(
+                title: s.usersFieldRole,
+                description: s.usersFieldRoleHint,
+                value: _roleId,
+                options: [
+                  for (final r in roles) (r.id, localizedRoleName(context, r)),
+                ],
+                onChanged: _saving
+                    ? null
+                    : (picked) {
+                        if (picked != null) setState(() => _roleId = picked);
+                      },
+              ),
+              SettingsRow(
+                stack: true,
+                title: Text(s.usersFieldColor),
+                subtitle: Text(s.usersFieldColorHint),
+                trailing: Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: [
+                    for (final p in calendarPalette)
+                      _swatch(
+                        _rgb(p.rgb),
+                        p.rgb == _color,
+                        _colorName(context, p.name),
+                        () => setState(() => _color = p.rgb),
+                      ),
+                    Tooltip(
+                      message: s.calendarColorCustom,
+                      child: InkResponse(
+                        radius: 20,
+                        onTap: () async {
+                          final picked = await pickColor(
+                            context,
+                            initial: _color,
+                            title: s.calendarColorCustom,
+                          );
+                          if (picked != null && mounted) {
+                            setState(() => _color = picked);
+                          }
+                        },
+                        child: Container(
+                          width: 34,
+                          height: 34,
+                          padding: const EdgeInsets.all(2.5),
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: inPalette
+                                  ? Colors.transparent
+                                  : _rgb(_color),
+                              width: 2,
+                            ),
+                          ),
+                          child: Container(
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: inPalette ? null : _rgb(_color),
+                              border: Border.all(color: scheme.outline),
+                            ),
+                            child: Icon(
+                              Icons.palette_outlined,
+                              size: 16,
+                              color: inPalette
+                                  ? scheme.onSurfaceVariant
+                                  : Colors.white,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+
+          SectionHeading(s.usersSectionSecurity),
+          SettingsCard(
+            children: [
+              KeyedSubtree(
+                key: _pinRowKey,
+                child: _secretRow(
+                  context: context,
+                  title: s.usersFieldPin,
+                  description: s.usersFieldPinHint,
+                  controller: _pin,
+                  hasSaved: hadPin,
+                  numeric: true,
+                  focusNode: _pinFocus,
+                  errorText: _pinError,
+                  onChanged: (_) {
+                    if (_pinError != null) setState(() => _pinError = null);
+                  },
+                  onClear: () => setState(() {
+                    _clearPin = true;
+                    _pinError = null;
+                    _pin.clear();
+                  }),
+                ),
+              ),
+              SettingsRow(
+                title: Text(s.usersRequirePinSwitch),
+                subtitle: Text(s.usersRequirePinSwitchHint),
+                trailing: Switch(
+                  value: _requirePin,
+                  onChanged: _saving
+                      ? null
+                      : (v) => setState(() => _requirePin = v),
+                ),
+                onTap: _saving
+                    ? null
+                    : () => setState(() => _requirePin = !_requirePin),
+              ),
+            ],
+          ),
+
+          SectionHeading(s.usersSectionDashboards),
+          SettingsCard(
+            children: [
+              DashboardViewRow(
+                container: c,
+                title: s.usersFieldDashboard,
+                pickerTitle: s.usersPickDashboard,
+                placeholder: s.usersFieldDashboardHint,
+                description: s.usersFieldDashboardDesc,
+                value: _dashboard,
+                native: true,
+                allowClear: true,
+                onPick: (picked) => setState(() => _dashboard = picked),
+              ),
+            ],
+          ),
+
+          SectionHeading(s.usersSectionHomeAssistant),
+          SettingsCard(
+            children: [
+              PickRow(
+                title: s.usersFieldHaPerson,
+                description: s.usersFieldHaPersonHint,
+                dialogTitle: s.usersPickHaPerson,
+                spec: _domainEntitySpec(context, c.commands, 'person'),
+                value: _personEntity,
+                placeholder: s.usersNone,
+                allowClear: true,
+                onPick: (picked) async {
+                  final entityId = picked ?? '';
+                  setState(() => _personEntity = entityId);
+                  if (_name.text.trim().isEmpty && entityId.isNotEmpty) {
+                    final catalog = await PickCatalog.load(
+                      'entities:person',
+                      () => _loadDomainEntities(c.commands, 'person'),
+                    );
+                    final friendly = catalog?.items
+                        .where((item) => item.id == entityId)
+                        .map((item) => item.name)
+                        .firstOrNull;
+                    if (mounted &&
+                        _name.text.trim().isEmpty &&
+                        friendly != null &&
+                        friendly.isNotEmpty) {
+                      setState(() {
+                        _name.text = friendly;
+                        _nameError = null;
+                      });
+                    }
+                  }
+                },
+              ),
+              _secretRow(
+                context: context,
+                title: s.usersFieldHaToken,
+                description: s.usersFieldHaTokenHint,
+                controller: _haToken,
+                hasSaved: hadHa,
+                onClear: () => setState(() {
+                  _clearHaToken = true;
+                  _haToken.clear();
+                }),
+              ),
+            ],
+          ),
+
+          SectionHeading(s.usersSectionCalendarTodo),
+          SettingsCard(
+            children: [
+              PickRow(
+                title: s.usersFieldCalendar,
+                description: s.usersFieldCalendarHint,
+                dialogTitle: s.usersPickCalendar,
+                spec: _domainEntitySpec(context, c.commands, 'calendar'),
+                value: _calendar,
+                placeholder: s.usersNone,
+                allowClear: true,
+                onPick: (picked) =>
+                    setState(() => _calendar = (picked ?? '').trim()),
+              ),
+              PickRow(
+                title: s.usersFieldTodoList,
+                description: s.usersFieldTodoListHint,
+                dialogTitle: s.usersPickTodoList,
+                spec: _domainEntitySpec(context, c.commands, 'todo'),
+                value: _todoList,
+                placeholder: s.usersNone,
+                allowClear: true,
+                onPick: (picked) =>
+                    setState(() => _todoList = (picked ?? '').trim()),
+              ),
+            ],
+          ),
+
+          SectionHeading(s.usersSectionMusicAssistant),
+          SettingsCard(
+            children: [
+              if (_maUsers.isNotEmpty || _musicAssistantUserId.isNotEmpty)
+                DropdownRow<String>(
+                  title: s.usersFieldMaUser,
+                  description: s.usersFieldMaUserHint,
+                  value: effectiveMaValue,
+                  options: [
+                    ('', s.usersNone),
+                    for (final mu in _maUsers)
+                      if ('${mu['userId'] ?? ''}'.isNotEmpty)
+                        ('${mu['userId']}', _maUserLabel(mu)),
+                  ],
+                  onChanged: _saving
+                      ? null
+                      : (picked) {
+                          final id = picked ?? '';
+                          setState(() {
+                            _musicAssistantUserId = id;
+                            if (_name.text.trim().isEmpty && id.isNotEmpty) {
+                              final match = _maUsers
+                                  .where((m) => '${m['userId']}' == id)
+                                  .firstOrNull;
+                              final display = '${match?['displayName'] ?? ''}'
+                                  .trim();
+                              if (display.isNotEmpty) {
+                                _name.text = display;
+                                _nameError = null;
+                              }
+                            }
+                          });
+                        },
+                ),
+              SettingsRow(
+                title: Text(s.usersFieldPlaylist),
+                subtitle: Text(s.usersFieldPlaylistHint),
+                stack: true,
+                trailing: SizedBox(
+                  width: tightPane(context) ? double.infinity : 300,
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: MusicPickField(
+                          label: _playlist.isEmpty ? s.usersNone : _playlist,
+                          picked: _playlist.isNotEmpty,
+                          onTap: _saving
+                              ? () {}
+                              : () => unawaited(_pickPlaylist()),
+                        ),
+                      ),
+                      if (_playlist.isNotEmpty) ...[
+                        const SizedBox(width: 4),
+                        IconButton(
+                          tooltip: s.commonClear,
+                          icon: const Icon(Icons.close),
+                          onPressed: _saving
+                              ? null
+                              : () => setState(() => _playlist = ''),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+              _secretRow(
+                context: context,
+                title: s.usersFieldMaToken,
+                description: s.usersFieldMaTokenHint,
+                controller: _maToken,
+                hasSaved: hadMa,
+                onClear: () => setState(() {
+                  _clearMaToken = true;
+                  _maToken.clear();
+                }),
+              ),
+            ],
+          ),
+
+          SectionHeading(s.usersSectionGroundControl),
+          SettingsCard(
+            children: [
+              DropdownRow<String>(
+                title: s.usersFieldGroundControl,
+                description: autoMatchedGcName == null
+                    ? s.usersFieldGroundControlHint
+                    : '${s.usersFieldGroundControlHint} '
+                          '${s.usersGroundControlMatchedTo(autoMatchedGcName)}',
+                value: effectiveGcValue,
+                options: [
+                  ('', s.usersAutoMatchHa),
+                  for (final g in gcPeople)
+                    ('${g['id']}'.trim(), '${g['name'] ?? g['id']}'.trim()),
+                ],
+                onChanged: _saving
+                    ? null
+                    : (picked) =>
+                          setState(() => _groundControlId = picked ?? ''),
+              ),
+            ],
+          ),
+
+          if (existing != null) ...[
+            const SizedBox(height: 16),
+            SettingsCard(
+              children: [
+                SettingsRow(
+                  leading: Icon(Icons.delete_outline, color: scheme.error),
+                  title: Text(
+                    s.usersRemoveUserRow(existing.name),
+                    style: TextStyle(
+                      color: scheme.error,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                  subtitle: Text(s.usersRemoveUserRowHint),
+                  onTap: _saving ? null : () => unawaited(_confirmRemove()),
+                ),
+              ],
+            ),
+          ],
+
+          Padding(
+            padding: const EdgeInsets.only(top: 16, bottom: 8),
+            child: Align(
+              alignment: Alignment.centerRight,
+              child: actionButtons,
+            ),
+          ),
+        ],
+      );
+    },
+  );
+}
+
+class _RoleDialogOutcome {
+  const _RoleDialogOutcome({this.payload, this.delete = false});
+  final Map<String, Object?>? payload;
+  final bool delete;
+}
+
+class _RoleEditDialog extends StatefulWidget {
+  const _RoleEditDialog({this.existing});
+
+  final KioskRole? existing;
+
+  @override
+  State<_RoleEditDialog> createState() => _RoleEditDialogState();
+}
+
+class _RoleEditDialogState extends State<_RoleEditDialog> {
+  final _nameKey = GlobalKey();
+  final _nameFocus = FocusNode();
+  late final TextEditingController _name = TextEditingController(
+    text: widget.existing?.name ?? '',
+  );
+  late RolePermissions _perms =
+      widget.existing?.permissions ?? RolePermissions.householdDefault;
+  String? _error;
+
+  @override
+  void dispose() {
+    _nameFocus.dispose();
+    _name.dispose();
+    super.dispose();
+  }
+
+  Future<void> _confirmRemove() async {
+    final existing = widget.existing;
+    if (existing == null || !existing.removable) return;
+    final s = l10n(context);
+    final label = localizedRoleName(context, existing);
+    final ok = await showConfirmDialog(
+      context,
+      title: s.usersDeleteTitle(label),
+      message: s.usersDeleteRoleBody(label),
+      confirmLabel: s.commonRemove,
+      destructive: true,
+    );
+    if (!ok || !mounted) return;
+    Navigator.pop(context, const _RoleDialogOutcome(delete: true));
+  }
+
+  void _save() {
+    final isGuest = widget.existing?.isGuestRole == true;
+    final trimmed = _name.text.trim();
+    if (!isGuest && trimmed.isEmpty) {
+      setState(() => _error = l10n(context).usersErrorNameRequired);
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        final ctx = _nameKey.currentContext;
+        if (ctx != null) {
+          unawaited(
+            Scrollable.ensureVisible(
+              ctx,
+              duration: const Duration(milliseconds: 220),
+              curve: Curves.easeOutCubic,
+            ),
+          );
+        }
+        _nameFocus.requestFocus();
+      });
+      return;
+    }
+    Navigator.pop(
+      context,
+      _RoleDialogOutcome(
+        payload: {
+          if (widget.existing != null) 'id': widget.existing!.id,
+          'name': isGuest ? 'Guest' : trimmed,
+          'permissions': _perms.toJson(),
+        },
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = l10n(context);
+    final scheme = Theme.of(context).colorScheme;
+    final isAdmin = widget.existing?.isAdminRole == true;
+    final isGuest = widget.existing?.isGuestRole == true;
+
+    Widget permTile({
+      required String title,
+      required String subtitle,
+      required bool value,
+      required ValueChanged<bool>? onChanged,
+    }) => SwitchListTile(
+      contentPadding: EdgeInsets.zero,
+      title: Text(title),
+      subtitle: Text(subtitle),
+      value: value,
+      onChanged: onChanged,
+    );
+
+    final permTiles = <Widget>[
+      if (!isGuest)
+        permTile(
+          title: s.usersPermAdminTitle,
+          subtitle: s.usersPermAdminDesc,
+          value: _perms.admin,
+          onChanged: (v) => setState(() => _perms = _perms.copyWith(admin: v)),
+        ),
+      permTile(
+        title: s.usersPermSwitchProfilesTitle,
+        subtitle: s.usersPermSwitchProfilesDesc,
+        value: _perms.admin || _perms.switchProfiles,
+        onChanged: _perms.admin
+            ? null
+            : (v) =>
+                  setState(() => _perms = _perms.copyWith(switchProfiles: v)),
+      ),
+      permTile(
+        title: s.usersPermLockdownTitle,
+        subtitle: s.usersPermLockdownDesc,
+        value: _perms.admin || _perms.unlockLockdown,
+        onChanged: _perms.admin
+            ? null
+            : (v) =>
+                  setState(() => _perms = _perms.copyWith(unlockLockdown: v)),
+      ),
+      permTile(
+        title: s.usersPermDashboardsTitle,
+        subtitle: s.usersPermDashboardsDesc,
+        value: _perms.admin || _perms.dashboards,
+        onChanged: _perms.admin
+            ? null
+            : (v) => setState(() => _perms = _perms.copyWith(dashboards: v)),
+      ),
+      permTile(
+        title: s.usersPermMediaTitle,
+        subtitle: s.usersPermMediaDesc,
+        value: _perms.admin || _perms.media,
+        onChanged: _perms.admin
+            ? null
+            : (v) => setState(() => _perms = _perms.copyWith(media: v)),
+      ),
+      permTile(
+        title: s.usersPermAlarmsTimersTitle,
+        subtitle: s.usersPermAlarmsTimersDesc,
+        value: _perms.admin || _perms.alarmsTimers,
+        onChanged: _perms.admin
+            ? null
+            : (v) => setState(() => _perms = _perms.copyWith(alarmsTimers: v)),
+      ),
+      permTile(
+        title: s.usersPermCalendarTodoTitle,
+        subtitle: s.usersPermCalendarTodoDesc,
+        value: _perms.admin || _perms.calendarTodo,
+        onChanged: _perms.admin
+            ? null
+            : (v) => setState(() => _perms = _perms.copyWith(calendarTodo: v)),
+      ),
+      permTile(
+        title: s.usersPermCamerasTitle,
+        subtitle: s.usersPermCamerasDesc,
+        value: _perms.admin || _perms.cameras,
+        onChanged: _perms.admin
+            ? null
+            : (v) => setState(() => _perms = _perms.copyWith(cameras: v)),
+      ),
+      permTile(
+        title: s.usersPermIntercomTitle,
+        subtitle: s.usersPermIntercomDesc,
+        value: _perms.admin || _perms.intercom,
+        onChanged: _perms.admin
+            ? null
+            : (v) => setState(() => _perms = _perms.copyWith(intercom: v)),
+      ),
+      permTile(
+        title: s.usersPermAppsTitle,
+        subtitle: s.usersPermAppsDesc,
+        value: _perms.admin || _perms.apps,
+        onChanged: _perms.admin
+            ? null
+            : (v) => setState(() => _perms = _perms.copyWith(apps: v)),
+      ),
+      permTile(
+        title: s.usersPermControlsTitle,
+        subtitle: s.usersPermControlsDesc,
+        value: _perms.admin || _perms.controls,
+        onChanged: _perms.admin
+            ? null
+            : (v) => setState(() => _perms = _perms.copyWith(controls: v)),
+      ),
+      permTile(
+        title: s.usersPermGesturesGlanceTitle,
+        subtitle: s.usersPermGesturesGlanceDesc,
+        value: _perms.admin || _perms.gesturesGlance,
+        onChanged: _perms.admin
+            ? null
+            : (v) =>
+                  setState(() => _perms = _perms.copyWith(gesturesGlance: v)),
+      ),
+    ];
+
+    return AlertDialog(
+      insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+      title: Text(
+        widget.existing == null
+            ? s.usersAddRole
+            : localizedRoleName(context, widget.existing!),
+      ),
+      content: SizedBox(
+        width: 480,
+        child: EdgeFade(
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 16,
+              children: [
+                Column(
+                  key: _nameKey,
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    LabeledField(
+                      label: s.usersFieldRoleName,
+                      child: TextField(
+                        controller: _name,
+                        focusNode: _nameFocus,
+                        enabled: !isAdmin && !isGuest,
+                        textCapitalization: TextCapitalization.words,
+                        onChanged: (_) {
+                          if (_error != null) setState(() => _error = null);
+                        },
+                        decoration: _error == null
+                            ? const InputDecoration()
+                            : InputDecoration(
+                                enabledBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(
+                                    Ks.radiusControl,
+                                  ),
+                                  borderSide: BorderSide(
+                                    color: scheme.error,
+                                    width: 1.5,
+                                  ),
+                                ),
+                                focusedBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(
+                                    Ks.radiusControl,
+                                  ),
+                                  borderSide: BorderSide(
+                                    color: scheme.error,
+                                    width: 1.5,
+                                  ),
+                                ),
+                              ),
+                      ),
+                    ),
+                    if (_error != null)
+                      _fieldErrorRow(
+                        context,
+                        _error!,
+                        padding: const EdgeInsets.only(top: 6),
+                      ),
+                  ],
+                ),
+                if (isAdmin)
+                  Container(
+                    padding: const EdgeInsets.all(14),
+                    decoration: BoxDecoration(
+                      color: scheme.surfaceContainerHigh,
+                      borderRadius: BorderRadius.circular(Ks.radiusControl),
+                    ),
+                    child: Text(
+                      s.usersAdminRoleFixedNote,
+                      style: TextStyle(
+                        fontSize: 13.5,
+                        color: scheme.onSurfaceVariant,
+                      ),
+                    ),
+                  )
+                else
+                  Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      for (final (i, tile) in permTiles.indexed) ...[
+                        if (i > 0) const Divider(height: 1),
+                        tile,
+                      ],
+                    ],
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+      actions: [
+        if (widget.existing?.removable == true) ...[
+          TextButton(
+            style: TextButton.styleFrom(foregroundColor: scheme.error),
+            onPressed: _confirmRemove,
+            child: Text(s.commonRemove),
+          ),
+          const SizedBox(width: 16),
+        ],
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(isAdmin ? s.commonClose : s.commonCancel),
+        ),
+        if (!isAdmin)
+          FilledButton(
+            onPressed: _save,
+            child: Text(s.commonSave),
+          ),
+      ],
+    );
+  }
+}
+
+Widget _fieldErrorRow(
+  BuildContext context,
+  String text, {
+  EdgeInsetsGeometry padding = const EdgeInsets.fromLTRB(
+    Ks.inset,
+    2,
+    Ks.inset,
+    12,
+  ),
+}) {
+  final scheme = Theme.of(context).colorScheme;
+  return Padding(
+    padding: padding,
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(Icons.warning_amber_rounded, size: 18, color: scheme.error),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text(
+            text,
+            style: Theme.of(
+              context,
+            ).textTheme.bodySmall?.copyWith(color: scheme.error),
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+String _maUserLabel(Map<String, Object?> mu) {
+  final display = '${mu['displayName'] ?? ''}'.trim();
+  final username = '${mu['username'] ?? ''}'.trim();
+  if (display.isNotEmpty && username.isNotEmpty && display != username) {
+    return '$display ($username)';
+  }
+  return display.isNotEmpty ? display : username;
+}
+
+/// Domain-scoped Home Assistant entity picker spec (`person`, `calendar` or
+/// `todo`) so picking a personal entity transfers only that domain (~1-2 KB)
+/// instead of the full Home Assistant entity catalog.
+PickSpec _domainEntitySpec(
+  BuildContext context,
+  CommandRegistry commands,
+  String domain,
+) => PickSpec(
+  key: 'entities:$domain',
+  loader: () => _loadDomainEntities(commands, domain),
+  searchHint: haText(context, 'Search entities'),
+  noGroup: haText(context, 'No area'),
+  chips: false,
+);
+
+Future<PickList?> _loadDomainEntities(
+  CommandRegistry commands,
+  String domain,
+) async {
+  final result = await commands.execute('haListEntities', {
+    'domains': [domain],
+  });
+  if (!result.ok || result.data is! List) return null;
+  return PickList([
+    for (final e in (result.data as List).whereType<Map>())
+      PickItem(
+        id: '${e['entity_id']}',
+        name: '${e['name'] ?? e['entity_id']}',
+        context: switch (e['device']) {
+          final String d when d.isNotEmpty => d,
+          _ => null,
+        },
+        sub: '${e['entity_id']}',
+        subMono: true,
+        state: e['state'] == null ? null : '${e['state']}',
+        icon: e['icon'] as String?,
+        group: '${e['area'] ?? ''}',
+        chip: e['domain_title'] as String?,
+        raw: e.cast<String, Object?>(),
+      ),
+  ]);
+}

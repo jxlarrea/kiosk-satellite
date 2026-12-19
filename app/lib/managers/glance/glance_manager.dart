@@ -224,6 +224,10 @@ class GlanceManager extends Manager {
   /// goes through. Null runs nothing.
   Future<CommandResult> Function(Map<String, Object?> action)? runAction;
 
+  /// Whether the active user's role overrides Disable At a Glance tap actions.
+  bool Function() roleAllowsGlance = _never;
+  static bool _never() => false;
+
   @override
   String get name => 'glance';
 
@@ -424,7 +428,8 @@ class GlanceManager extends Manager {
       return GlanceTapOutcome.refused;
     }
     if (_settings.get(defs.kioskEnabled) &&
-        _settings.get(defs.kioskDisableGlanceActions)) {
+        _settings.get(defs.kioskDisableGlanceActions) &&
+        !roleAllowsGlance()) {
       log.info(
         name,
         '${entity.entityId} tap skipped: Disable At a Glance tap actions',

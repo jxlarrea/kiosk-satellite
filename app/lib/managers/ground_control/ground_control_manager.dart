@@ -87,6 +87,14 @@ class GroundControlManager extends Manager {
   /// What Home Assistant says of the person entities Ground Control's
   /// people are linked to (their Person under What's theirs), by entity id,
   /// looked up once per people list. Null for an entity it doesn't have.
+  /// Overrides Ground Control's saved [thing] for [speaker] when configured
+  /// directly on a user in Users & Roles.
+  String? Function(String thing, Speaking speaker)? mineOverride;
+
+  /// Resolves a Ground Control person's Home Assistant `person.*` entity when
+  /// linked in Users & Roles.
+  String? Function(String personId)? personEntityOf;
+
   /// What "my [thing]" is for a speaker Ground Control keeps none for, set
   /// by the composition root: the to-do list Settings > To-do links to
   /// their person or names after them.
@@ -109,7 +117,8 @@ class GroundControlManager extends Manager {
   /// linked to, as an address to load with the Home Assistant token. Null
   /// when they have none.
   Future<String?> pictureOf(String personId) async {
-    final entity = thingsOf(personId, people)['person'];
+    final entity =
+        personEntityOf?.call(personId) ?? thingsOf(personId, people)['person'];
     if (entity == null || entity.isEmpty) return null;
     return (await _haPerson(entity))?.picture;
   }
@@ -501,6 +510,7 @@ class GroundControlManager extends Manager {
                   ? Speaking.from(p['speaking'])
                   : speaking,
               people,
+              override: (speaker) => mineOverride?.call(thing, speaker),
               fallback: (speaker) => mineFallback?.call(thing, speaker),
               othersHave: mineOthers?.call(thing) ?? false,
             ),

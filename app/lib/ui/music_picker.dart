@@ -27,10 +27,21 @@ Future<MusicPick?> showMusicPicker(
   BuildContext context,
   AppContainer container, {
   MusicPick? current,
+  bool playlistsOnly = false,
+  String? initialTitle,
+  String? sourcePillLabel,
+  Future<LibrarySource?> Function()? customSourceBuilder,
 }) => showDialog<MusicPick>(
   context: context,
   barrierDismissible: false,
-  builder: (_) => _PickerFrame(container: container, current: current),
+  builder: (_) => _PickerFrame(
+    container: container,
+    current: current,
+    playlistsOnly: playlistsOnly,
+    initialTitle: initialTitle,
+    sourcePillLabel: sourcePillLabel,
+    customSourceBuilder: customSourceBuilder,
+  ),
 );
 
 /// What a pick is called on a row that shows it: the entry's title, or
@@ -97,10 +108,21 @@ class MusicPickField extends StatelessWidget {
 enum _Size { wide, short, narrow }
 
 class _PickerFrame extends StatefulWidget {
-  const _PickerFrame({required this.container, this.current});
+  const _PickerFrame({
+    required this.container,
+    this.current,
+    this.playlistsOnly = false,
+    this.initialTitle,
+    this.sourcePillLabel,
+    this.customSourceBuilder,
+  });
 
   final AppContainer container;
   final MusicPick? current;
+  final bool playlistsOnly;
+  final String? initialTitle;
+  final String? sourcePillLabel;
+  final Future<LibrarySource?> Function()? customSourceBuilder;
 
   @override
   State<_PickerFrame> createState() => _PickerFrameState();
@@ -117,6 +139,10 @@ class _PickerFrameState extends State<_PickerFrame> {
       container: widget.container,
       current: widget.current,
       dialog: dialog,
+      playlistsOnly: widget.playlistsOnly,
+      initialTitle: widget.initialTitle,
+      sourcePillLabel: widget.sourcePillLabel,
+      customSourceBuilder: widget.customSourceBuilder,
     );
     if (!dialog) return Dialog.fullscreen(child: SafeArea(child: picker));
     return Stack(
@@ -154,11 +180,19 @@ class MusicPickerView extends StatefulWidget {
     required this.container,
     this.current,
     this.dialog = false,
+    this.playlistsOnly = false,
+    this.initialTitle,
+    this.sourcePillLabel,
+    this.customSourceBuilder,
   });
 
   final AppContainer container;
   final MusicPick? current;
   final bool dialog;
+  final bool playlistsOnly;
+  final String? initialTitle;
+  final String? sourcePillLabel;
+  final Future<LibrarySource?> Function()? customSourceBuilder;
 
   @override
   State<MusicPickerView> createState() => _MusicPickerViewState();
@@ -207,8 +241,13 @@ class _MusicPickerViewState extends State<MusicPickerView> {
     super.initState();
     final current = widget.current;
     _item = current?.item;
-    _random = current?.random;
-    _shuffle = current?.shuffle ?? false;
+    _random = widget.playlistsOnly ? null : current?.random;
+    _shuffle = widget.playlistsOnly ? false : (current?.shuffle ?? false);
+    if (widget.playlistsOnly) {
+      _sources = const ['ma'];
+      unawaited(_loadPlaylistsOnly());
+      return;
+    }
     _sources = _lib.available;
     if (_sources.isEmpty) {
       _loading = false;
@@ -218,6 +257,48 @@ class _MusicPickerViewState extends State<MusicPickerView> {
         ? current.source
         : _sources.first;
     unawaited(_loadSource(key, keep: current?.speaker));
+  }
+
+  Future<void> _loadPlaylistsOnly() async {
+    final gen = ++_gen;
+    setState(() {
+      _source = 'ma';
+      _loading = true;
+      _error = null;
+      _rows = const [];
+      _trail.clear();
+    });
+    final src =
+        await widget.customSourceBuilder?.call() ??
+        _lib.pickerSource('ma', '');
+    if (!mounted || gen != _gen) return;
+    _src = src;
+    if (src == null) {
+      setState(() {
+        _sources = const [];
+        _loading = false;
+      });
+      return;
+    }
+    List<LibraryCategory> cats;
+    try {
+      cats = await src.listedCategories();
+    } catch (_) {
+      cats = src.categories;
+    }
+    if (!mounted || gen != _gen) return;
+    final playlistCats = [
+      for (final c in cats)
+        if (c.kind == LibraryKind.playlist || c.key == 'playlists') c,
+    ];
+    _cats = playlistCats.isNotEmpty
+        ? playlistCats
+        : [
+            for (final c in src.categories)
+              if (c.kind == LibraryKind.playlist || c.key == 'playlists') c,
+          ];
+    _randoms = const [];
+    await _open(_cats.firstOrNull?.key ?? 'playlists');
   }
 
   @override
@@ -336,7 +417,13 @@ class _MusicPickerViewState extends State<MusicPickerView> {
         final q = _query.text.trim();
         items = q.isEmpty
             ? const []
-            : [for (final s in await src.search(q)) ...s.items];
+            : [
+                for (final s in await src.search(q))
+                  for (final i in s.items)
+                    if (!widget.playlistsOnly ||
+                        i.kind == LibraryKind.playlist)
+                      i,
+              ];
       } else {
         final category = _cats.where((c) => c.key == _view).firstOrNull;
         if (category == null) {
@@ -354,6 +441,16 @@ class _MusicPickerViewState extends State<MusicPickerView> {
       if (!mounted || gen != _gen) return;
       setState(() {
         _rows = more ? [..._rows, ...items] : items;
+        if (!more &&
+            widget.playlistsOnly &&
+            _item == null &&
+            (widget.initialTitle?.trim().isNotEmpty ?? false)) {
+          final want = widget.initialTitle!.trim().toLowerCase();
+          final matched = items
+              .where((i) => i.title.trim().toLowerCase() == want)
+              .firstOrNull;
+          if (matched != null) _item = matched;
+        }
         _more = hasMore;
         _loading = false;
       });
@@ -603,7 +700,7 @@ class _MusicPickerViewState extends State<MusicPickerView> {
     final scheme = Theme.of(context).colorScheme;
     final wide = size == _Size.wide, narrow = size == _Size.narrow;
     final title = Text(
-      s.musicPickerTitle,
+      widget.playlistsOnly ? s.libraryPlaylists : s.musicPickerTitle,
       maxLines: 1,
       style: TextStyle(
         fontSize: wide ? 22 : (narrow ? 20 : 19),
@@ -620,26 +717,41 @@ class _MusicPickerViewState extends State<MusicPickerView> {
       onClear: _clearQuery,
       enabled: _src?.hasSearch ?? false,
     );
-    final pills = [
-      _Pill(
-        icon: _sourceIcon(_source),
-        label: _source.isEmpty ? '' : _sourceName(s, _source),
-        semantics: s.musicPickerSourceLabel(_sourceName(s, _source)),
-        height: size == _Size.short ? 42 : 44,
-        maxWidth: narrow ? null : (size == _Size.short ? 190 : 220),
-        onTap: _sources.length > 1 ? _sourceMenu : null,
-      ),
-      _Pill(
-        icon: Icons.volume_up_outlined,
-        label: _hasSpeaker ? _speakerName : s.musicPickerNoSpeakers,
-        semantics: s.musicPickerSpeakerLabel(
-          _hasSpeaker ? _speakerName : s.musicPickerNoSpeakers,
-        ),
-        height: size == _Size.short ? 42 : 44,
-        maxWidth: narrow ? null : (size == _Size.short ? 180 : 210),
-        onTap: _speakers.isEmpty ? null : _speakerMenu,
-      ),
-    ];
+    final maPillLabel =
+        widget.sourcePillLabel != null &&
+            widget.sourcePillLabel!.trim().isNotEmpty
+        ? widget.sourcePillLabel!.trim()
+        : _sourceName(s, 'ma');
+    final pills = widget.playlistsOnly
+        ? [
+            _Pill(
+              icon: _sourceIcon('ma'),
+              label: maPillLabel,
+              semantics: s.musicPickerSourceLabel(maPillLabel),
+              height: size == _Size.short ? 42 : 44,
+              maxWidth: narrow ? null : (size == _Size.short ? 260 : 300),
+            ),
+          ]
+        : [
+            _Pill(
+              icon: _sourceIcon(_source),
+              label: _source.isEmpty ? '' : _sourceName(s, _source),
+              semantics: s.musicPickerSourceLabel(_sourceName(s, _source)),
+              height: size == _Size.short ? 42 : 44,
+              maxWidth: narrow ? null : (size == _Size.short ? 190 : 220),
+              onTap: _sources.length > 1 ? _sourceMenu : null,
+            ),
+            _Pill(
+              icon: Icons.volume_up_outlined,
+              label: _hasSpeaker ? _speakerName : s.musicPickerNoSpeakers,
+              semantics: s.musicPickerSpeakerLabel(
+                _hasSpeaker ? _speakerName : s.musicPickerNoSpeakers,
+              ),
+              height: size == _Size.short ? 42 : 44,
+              maxWidth: narrow ? null : (size == _Size.short ? 180 : 210),
+              onTap: _speakers.isEmpty ? null : _speakerMenu,
+            ),
+          ];
     final Widget header;
     if (narrow) {
       header = Padding(
@@ -659,9 +771,10 @@ class _MusicPickerViewState extends State<MusicPickerView> {
             ),
             Row(
               children: [
-                Expanded(child: pills[0]),
-                const SizedBox(width: 8),
-                Expanded(child: pills[1]),
+                for (var i = 0; i < pills.length; i++) ...[
+                  if (i > 0) const SizedBox(width: 8),
+                  Expanded(child: pills[i]),
+                ],
               ],
             ),
             const SizedBox(height: 8),
@@ -688,9 +801,10 @@ class _MusicPickerViewState extends State<MusicPickerView> {
                 ),
               ),
               const Spacer(),
-              pills[0],
-              const SizedBox(width: 8),
-              pills[1],
+              for (var i = 0; i < pills.length; i++) ...[
+                if (i > 0) const SizedBox(width: 8),
+                pills[i],
+              ],
             ],
           ),
         ),
@@ -709,7 +823,7 @@ class _MusicPickerViewState extends State<MusicPickerView> {
         : Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              _subbar(s, scheme, size),
+              if (!widget.playlistsOnly) _subbar(s, scheme, size),
               Expanded(child: _content(s, scheme, size)),
             ],
           );
@@ -969,8 +1083,12 @@ class _MusicPickerViewState extends State<MusicPickerView> {
                   ),
             enabled: item.playable,
             onTap: () => _select(item),
-            openLabel: item.expandable ? s.musicPickerOpen(item.title) : null,
-            onOpen: item.expandable ? () => _openItem(item) : null,
+            openLabel: !widget.playlistsOnly && item.expandable
+                ? s.musicPickerOpen(item.title)
+                : null,
+            onOpen: !widget.playlistsOnly && item.expandable
+                ? () => _openItem(item)
+                : null,
           ),
         );
       }
@@ -1111,7 +1229,11 @@ class _MusicPickerViewState extends State<MusicPickerView> {
         ),
       ),
     );
-    final searchChips = _view == 'search' && _trail.isEmpty && _rows.isNotEmpty
+    final searchChips =
+        !widget.playlistsOnly &&
+            _view == 'search' &&
+            _trail.isEmpty &&
+            _rows.isNotEmpty
         ? Padding(
             padding: const EdgeInsets.fromLTRB(8, 0, 24, 12),
             child: Wrap(
@@ -1331,7 +1453,7 @@ class _MusicPickerViewState extends State<MusicPickerView> {
             ],
           ),
         ),
-        if (pick != null && _hasSpeaker)
+        if (!widget.playlistsOnly && pick != null && _hasSpeaker)
           IconButton.filledTonal(
             tooltip: _previewing
                 ? s.musicPickerStopPreview
@@ -1376,11 +1498,14 @@ class _MusicPickerViewState extends State<MusicPickerView> {
         ),
       ],
     );
+    final canChoose = widget.playlistsOnly
+        ? _item != null
+        : (pick != null && _hasSpeaker);
     final actions = [
       TextButton(onPressed: () => _finish(null), child: Text(s.commonCancel)),
       const SizedBox(width: 8),
       FilledButton(
-        onPressed: pick != null && _hasSpeaker ? () => _finish(pick) : null,
+        onPressed: canChoose ? () => _finish(pick) : null,
         child: Text(s.commonChoose),
       ),
     ];
@@ -1394,9 +1519,15 @@ class _MusicPickerViewState extends State<MusicPickerView> {
             const SizedBox(height: 6),
             Row(
               children: [
-                Expanded(
-                  child: Align(alignment: Alignment.centerLeft, child: shuffle),
-                ),
+                if (!widget.playlistsOnly)
+                  Expanded(
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: shuffle,
+                    ),
+                  )
+                else
+                  const Spacer(),
                 ...actions,
               ],
             ),
@@ -1411,8 +1542,10 @@ class _MusicPickerViewState extends State<MusicPickerView> {
         child: Row(
           children: [
             Expanded(flex: 3, child: summary),
-            SizedBox(width: size == _Size.wide ? 24 : 14),
-            Flexible(child: shuffle),
+            if (!widget.playlistsOnly) ...[
+              SizedBox(width: size == _Size.wide ? 24 : 14),
+              Flexible(child: shuffle),
+            ],
             SizedBox(width: size == _Size.wide ? 20 : 12),
             ...actions,
           ],

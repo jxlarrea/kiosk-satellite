@@ -356,6 +356,9 @@ String describeGestureAction(Map<String, Object?> action) {
       return 'Open the to-do lists';
     case 'music_library':
       return 'Open Music Library';
+    case 'profile_switcher':
+      final userId = '${action['userId'] ?? ''}'.trim();
+      return userId.isEmpty ? 'Switch user' : 'Switch to $userId';
     case 'ha_service':
       return 'Call ${action['domain']}.${action['service']}';
     case 'ha_script':

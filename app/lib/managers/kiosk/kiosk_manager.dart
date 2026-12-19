@@ -15,6 +15,8 @@ import '../gestures/gesture_mappings.dart';
 import '../launcher/app_launcher_manager.dart' show decodeLauncherAppDisplays;
 import '../settings/definitions.dart' as defs;
 import '../settings/settings_manager.dart';
+import '../users/user_manager.dart';
+import '../users/user_model.dart';
 import 'package:kiosk_satellite/core/lifecycle.dart';
 import '../wake_word/system_permissions.dart' show SystemPermissions;
 
@@ -158,10 +160,28 @@ class KioskManager extends Manager with WidgetsBindingObserver {
     _ => 0,
   };
 
+  /// Optional multi-user coordinator, set by the app container.
+  UserManager? users;
+
   /// Whether [pin] matches the configured PIN. An empty setting means no
   /// PIN is asked at all.
   bool get pinRequired => _settings.get(defs.kioskPin).isNotEmpty;
   bool pinMatches(String pin) => pin == _settings.get(defs.kioskPin);
+
+  /// Whether unlocking Kiosk Mode (or Lockdown Mode when [lockdown] is true)
+  /// requires a PIN: either the device kiosk PIN or a permitted user's PIN.
+  bool pinRequiredFor({bool lockdown = false}) =>
+      pinRequired || (users?.hasUnlockPin(lockdown: lockdown) ?? false);
+
+  /// Checks [pin] against permitted user PINs first, then the device kiosk PIN.
+  ({bool ok, KioskUser? user}) verifyUnlockPin(
+    String pin, {
+    bool lockdown = false,
+  }) {
+    final matchedUser = users?.matchUnlockPin(pin, lockdown: lockdown);
+    if (matchedUser != null) return (ok: true, user: matchedUser);
+    return (ok: pinRequired && pinMatches(pin), user: null);
+  }
 
   // ── Ground Control Vision Match ──
 
@@ -912,6 +932,13 @@ class KioskManager extends Manager with WidgetsBindingObserver {
         _autoUnlockTimer = null;
       }
     });
+    bus.on<ActiveUserChanged>().listen((_) {
+      if (Platform.isAndroid &&
+          _settings.get(defs.kioskEnabled) &&
+          _settings.get(defs.kioskDisableGestures)) {
+        unawaited(_apply());
+      }
+    });
     if (!Platform.isAndroid) return;
 
     WidgetsBinding.instance.addObserver(this);
@@ -1288,7 +1315,13 @@ class KioskManager extends Manager with WidgetsBindingObserver {
       // everything else. Lockdown disarms them all: the exit gesture is
       // the only thing a locked screen listens for.
       'gestures':
-          !force || lockdown || (on && _settings.get(defs.kioskDisableGestures))
+          !force ||
+              lockdown ||
+              (on &&
+                  _settings.get(defs.kioskDisableGestures) &&
+                  !(users != null &&
+                      users!.multiUserConfigured &&
+                      users!.activeRole.permissions.gesturesGlance))
           ? const <Map<String, Object?>>[]
           : nativeGestureTriggers(
               decodeGestureMappings(_settings.get(defs.gestureMappings)),

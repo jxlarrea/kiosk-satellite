@@ -53,6 +53,7 @@ import { decorateAnnouncementsPage, renderIntercomPage } from './intercom.js';
 import { renderAlarmsPage } from './alarms.js';
 import { renderCalendarPage } from './calendar.js';
 import { refreshTodoPage, renderTodoPage } from './todo.js';
+import { refreshUsersPage, renderUsersPage } from './users.js';
 import { renderTimersPage } from './timers.js';
 import { renderCustomPagesPage } from './custom_pages.js';
 import { renderUrlFilterPage } from './url_filter.js';
@@ -243,6 +244,9 @@ const runtimeStateSettings = new Set([
   'calendar.calendars', 'calendar.hidden',
   // The To-do page redraws its Lists card itself.
   'todo.lists', 'todo.hidden', 'todo.sort', 'todo.show_completed', 'todo.last_list',
+  // The Users & Roles page redraws its Users, Roles and This Kiosk rows from usersStatus.
+  'users.directory', 'users.roles', 'users.pins', 'users.ha_tokens', 'users.ma_tokens',
+  'users.default_profile', 'users.allowed_profiles',
 ]);
 // The Announcements and Alarms text to speech rows and Voice Satellite's
 // Play sounds on, each a picker that repaints itself (intercom.js,
@@ -290,6 +294,7 @@ async function flushSettingsUpdates() {
     if (runtimeStateSettings.has(setting.key)) {
       if (setting.key === 'calendar.calendars') renderCalendarPage();
       if (setting.key === 'todo.lists' || setting.key === 'todo.hidden') refreshTodoPage();
+      if (setting.key.startsWith('users.')) refreshUsersPage();
       continue;
     }
     const shapeChanged = JSON.stringify({ ...previous, value: null })
@@ -1832,6 +1837,7 @@ kioskText('Lockdown Mode makes the dashboard non-interactive, arms every ' +
   // The To-do tab: the Lists card over the Display, Editing and Kiosk
   // rows.
   renderTodoPage();
+  renderUsersPage();
   // The Timers tab: the timers themselves over the definition rows and
   // the Voice timers group under them.
   await renderTimersPage();

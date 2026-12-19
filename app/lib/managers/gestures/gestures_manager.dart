@@ -188,6 +188,12 @@ class GesturesManager extends Manager {
       }
     });
 
+    _userSub = bus.on<ActiveUserChanged>().listen((_) {
+      _resetHand();
+      _micPrompted = false;
+      _syncClapper();
+    });
+
     _wakeStateSub = bus.on<WakeWordStateChanged>().listen((e) {
       final startedTurn = !e.active && !_voiceTurn;
       _voiceTurn = !e.active;
@@ -229,6 +235,7 @@ class GesturesManager extends Manager {
     await _micSub?.cancel();
     await _palmSub?.cancel();
     await _pluginSub?.cancel();
+    await _userSub?.cancel();
     await _sub?.cancel();
   }
 
@@ -237,7 +244,8 @@ class GesturesManager extends Manager {
   bool get _armed =>
       !_settings.get(defs.lockdownEnabled) &&
       !(_settings.get(defs.kioskEnabled) &&
-          _settings.get(defs.kioskDisableGestures));
+          _settings.get(defs.kioskDisableGestures) &&
+          !roleAllowsGestures());
 
   void _resetHand() {
     _handHold.reset();
@@ -315,7 +323,8 @@ class GesturesManager extends Manager {
       !_settings.batterySaverState.pauseBackgroundAudio &&
       !_settings.get(defs.lockdownEnabled) &&
       !(_settings.get(defs.kioskEnabled) &&
-          _settings.get(defs.kioskDisableGestures));
+          _settings.get(defs.kioskDisableGestures) &&
+          !roleAllowsGestures());
 
   Set<int> _detectorTargets() =>
       clapTargets(decodeGestureMappings(_settings.get(defs.gestureMappings)));
@@ -482,11 +491,20 @@ class GesturesManager extends Manager {
     return runGestureAction(action);
   }
 
+  /// Whether the active user's role overrides Kiosk Mode's Disable Gestures.
+  bool Function() roleAllowsGestures = _never;
+  static bool _never() => false;
+
+  StreamSubscription<ActiveUserChanged>? _userSub;
   /// Run one action object. Public so the editors' "Try it" affordances
   /// (device and remote) can exercise an action without a gesture.
   Future<CommandResult> runGestureAction(Map<String, Object?> action) async {
     final a = action;
     switch ('${a['type']}') {
+      case 'profile_switcher':
+        return _run('openProfileSwitcher', {
+          if (a['userId'] is String) 'userId': a['userId'],
+        });
       case 'plugin_action':
         return _runHa(a, 'runPluginCommand', {
           'id': a['pluginId'],

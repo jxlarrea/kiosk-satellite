@@ -16,6 +16,7 @@ import '../../managers/native_dashboards/plugin_cards.dart';
 import '../mdi_icon.dart';
 import 'calendar_card.dart';
 import 'todo_card.dart';
+import 'profile_switcher_card.dart';
 import 'camera_card.dart';
 import 'card_picture.dart';
 import 'clock_card.dart';
@@ -469,6 +470,7 @@ class _DashboardCardViewState extends State<DashboardCardView> {
     'timers' => TimersCard(card: card, scope: scope),
     'calendar' => CalendarCard(card: card, scope: scope),
     'todo' => TodoCard(card: card, scope: scope),
+    'profile-switcher' => ProfileSwitcherCard(card: card, scope: scope),
     'energy-flow' => EnergyFlowCard(card: card, scope: scope),
     'markdown' => MarkdownCard(card: card, scope: scope),
     'template' => TemplateCard(card: card, scope: scope),

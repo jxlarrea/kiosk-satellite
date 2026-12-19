@@ -1,0 +1,985 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'package:kiosk_satellite/app_container.dart';
+import 'package:kiosk_satellite/core/command_registry.dart';
+import 'package:kiosk_satellite/core/event_bus.dart';
+import 'package:kiosk_satellite/core/logging.dart';
+import 'package:kiosk_satellite/managers/ground_control/mine.dart'
+    show Speaking, resolveMine;
+import 'package:kiosk_satellite/managers/kiosk/kiosk_link.dart';
+import 'package:kiosk_satellite/managers/kiosk/kiosk_manager.dart';
+import 'package:kiosk_satellite/managers/native_dashboards/dashboard_model.dart';
+import 'package:kiosk_satellite/managers/native_dashboards/dashboard_socket.dart';
+import 'package:kiosk_satellite/managers/native_dashboards/dashboard_users.dart';
+import 'package:kiosk_satellite/managers/native_dashboards/native_dashboard_manager.dart';
+import 'package:kiosk_satellite/managers/settings/definitions.dart' as defs;
+import 'package:kiosk_satellite/managers/settings/settings_manager.dart';
+import 'package:kiosk_satellite/managers/users/user_manager.dart';
+import 'package:kiosk_satellite/managers/users/user_model.dart';
+import 'package:kiosk_satellite/ui/kiosk_drawer.dart';
+import 'package:kiosk_satellite/ui/native_dashboard/dashboard_cards.dart';
+import 'package:kiosk_satellite/ui/native_dashboard/dashboard_layout.dart';
+import 'package:kiosk_satellite/ui/native_dashboard/dashboard_theme.dart';
+import 'package:kiosk_satellite/ui/native_dashboard/profile_switcher_card.dart';
+import 'package:kiosk_satellite/ui/profile_switcher.dart';
+import 'package:kiosk_satellite/ui/users_settings.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  late EventBus bus;
+  late CommandRegistry commands;
+  late Logger log;
+  late SettingsManager settings;
+
+  Future<UserManager> bootUsers({
+    List<Map<String, Object?>> gcPeople = const [],
+    List<Map<String, Object?>> haStates = const [],
+    List<MaUserRecord>? maUsers,
+    Future<List<String>?> Function(String? userId)? fetchMaPlaylists,
+    Future<String?> Function(String maUserId, String label)? createMaToken,
+    Duration idleUnit = const Duration(milliseconds: 40),
+  }) async {
+    SharedPreferences.setMockInitialValues({});
+    bus = EventBus();
+    log = Logger();
+    commands = CommandRegistry(log);
+    settings = SettingsManager(bus, commands, log);
+    await settings.init();
+    if (maUsers != null || fetchMaPlaylists != null) {
+      await settings.set(defs.sendspinMaUrl, 'https://192.168.1.20:8095');
+      await settings.set(defs.sendspinMaToken, 'admin-ma-token');
+    }
+    final users = UserManager(
+      bus,
+      commands,
+      log,
+      settings,
+      groundControlPeople: () => gcPeople,
+      fetchHaStates: () async => haStates,
+      fetchMaUsers: maUsers == null ? null : () async => maUsers,
+      fetchMaPlaylists: fetchMaPlaylists,
+      createMaToken: createMaToken,
+      idleRevertUnit: idleUnit,
+    );
+    await users.init();
+    return users;
+  }
+
+  group('UserManager roles and users', () {
+    test('ships with Admin, Household, Restricted and Guest roles', () async {
+      final users = await bootUsers();
+      expect(
+        users.roles.value.map((r) => r.id).toList(),
+        ['admin', 'household', 'restricted', 'guest'],
+      );
+      expect(users.activeUser.value.id, guestUserId);
+      expect(users.multiUserConfigured, isFalse);
+      expect(users.canAdminister, isTrue);
+
+      // Admin and Guest cannot be deleted.
+      final delAdmin = await commands.execute('usersDeleteRole', {'id': 'admin'});
+      expect(delAdmin.ok, isFalse);
+      final delGuest = await commands.execute('usersDeleteRole', {'id': 'guest'});
+      expect(delGuest.ok, isFalse);
+
+      // Household and Restricted can be edited, renamed and deleted; custom
+      // roles can be created.
+      final addCustom = await commands.execute('usersSaveRole', {
+        'name': 'Teenager',
+        'permissions': {'cameras': false, 'intercom': true, 'apps': true},
+      });
+      expect(addCustom.ok, isTrue);
+      expect(users.roles.value.any((r) => r.name == 'Teenager'), isTrue);
+
+      final renameHousehold = await commands.execute('usersSaveRole', {
+        'id': 'household',
+        'name': 'Family',
+        'permissions': {'cameras': true, 'unlockLockdown': true},
+      });
+      expect(renameHousehold.ok, isTrue);
+      expect(users.roleById('household').name, 'Family');
+
+      final delRestricted = await commands.execute('usersDeleteRole', {
+        'id': 'restricted',
+      });
+      expect(delRestricted.ok, isTrue);
+      expect(users.roles.value.any((r) => r.id == 'restricted'), isFalse);
+      await users.dispose();
+    });
+
+    test('imports Home Assistant person entities and links Ground Control', () async {
+      final users = await bootUsers(
+        gcPeople: const [
+          {
+            'id': 'gc_alex',
+            'name': 'Alex',
+            'color': '#3B82F6',
+            'things': {
+              'person': 'person.alex',
+              'calendar': 'calendar.alex',
+              'todo_list': 'todo.alex',
+              'playlist': 'Alex Mix',
+            },
+          },
+        ],
+        haStates: const [
+          {
+            'entity_id': 'person.alex',
+            'state': 'home',
+            'attributes': {
+              'friendly_name': 'Alex',
+              'user_id': 'ha_user_1',
+              'entity_picture': '/api/image/serve/alex.jpg',
+            },
+          },
+          {
+            'entity_id': 'person.sam',
+            'state': 'away',
+            'attributes': {
+              'friendly_name': 'Sam',
+              'user_id': 'ha_user_2',
+            },
+          },
+        ],
+      );
+      await settings.set(defs.haUrl, 'http://ha.local:8123');
+      await settings.set(defs.haToken, 'sys_tok');
+
+      final imported = await commands.execute('usersImportHaPersons', const {});
+      expect(imported.ok, isTrue);
+      expect((imported.data as Map)['added'], 2);
+      expect(users.users.value.length, 2);
+
+      // First imported user becomes Admin when none existed; second becomes Household.
+      final alex = users.users.value.firstWhere((u) => u.name == 'Alex');
+      final sam = users.users.value.firstWhere((u) => u.name == 'Sam');
+      expect(alex.roleId, adminRoleId);
+      expect(alex.personEntity, 'person.alex');
+      expect(alex.haUserId, 'ha_user_1');
+      expect(alex.groundControlId, 'gc_alex');
+      expect(alex.calendars, ['calendar.alex']);
+      expect(alex.todoList, 'todo.alex');
+      expect(alex.playlist, 'Alex Mix');
+      expect(users.userForGroundControlId('gc_alex')?.id, alex.id);
+      expect(sam.roleId, householdRoleId);
+
+      // Guest cannot be modified or deleted.
+      final editGuest = await commands.execute('usersSaveUser', {
+        'id': 'guest',
+        'name': 'Visitor',
+      });
+      expect(editGuest.ok, isFalse);
+      final delGuest = await commands.execute('usersDeleteUser', {'id': 'guest'});
+      expect(delGuest.ok, isFalse);
+      await users.dispose();
+    });
+
+    test('protects secrets as write-only, enforces PIN on switch and reverts on idle', () async {
+      final users = await bootUsers(idleUnit: const Duration(milliseconds: 30));
+
+      final saveAdmin = await commands.execute('usersSaveUser', {
+        'name': 'Javier',
+        'roleId': 'admin',
+        'pin': '4242',
+        'haToken': 'javier_ha_secret',
+        'maToken': 'javier_ma_secret',
+        'requirePinToSwitch': true,
+      });
+      expect(saveAdmin.ok, isTrue);
+      final javier = users.users.value.single;
+
+      // Status reports boolean flags only, never the raw secrets.
+      final status = (await commands.execute('usersStatus', const {})).data as Map;
+      final userMeta = (status['users'] as List).single as Map;
+      expect(userMeta['hasPin'], isTrue);
+      expect(userMeta['hasHaToken'], isTrue);
+      expect(userMeta['hasMaToken'], isTrue);
+      expect(userMeta.containsKey('pin'), isFalse);
+      expect(userMeta.containsKey('haToken'), isFalse);
+      expect(userMeta.containsKey('maToken'), isFalse);
+
+      // Switching without PIN or wrong PIN fails.
+      final noPin = await commands.execute('usersSwitchActive', {'userId': javier.id});
+      expect(noPin.ok, isFalse);
+      expect(noPin.error, 'pin_required');
+
+      final badPin = await commands.execute('usersSwitchActive', {
+        'userId': javier.id,
+        'pin': '0000',
+      });
+      expect(badPin.ok, isFalse);
+      expect(badPin.error, 'wrong_pin');
+
+      final okSwitch = await commands.execute('usersSwitchActive', {
+        'userId': javier.id,
+        'pin': '4242',
+      });
+      expect(okSwitch.ok, isTrue);
+      expect(users.activeUser.value.id, javier.id);
+      expect(users.canAdminister, isTrue);
+
+      // Reverts back to Guest after 1 idle unit (1 minute setting = 30ms in test).
+      await settings.set(defs.usersIdleRevertMinutes, '1');
+      users.noteInteraction();
+      await Future<void>.delayed(const Duration(milliseconds: 80));
+      expect(users.activeUser.value.id, guestUserId);
+      expect(users.canAdminister, isFalse);
+      await users.dispose();
+    });
+
+    test(
+      'lists Music Assistant users, mints personal MA tokens and auto-matches on HA import',
+      () async {
+        final mintedFor = <String>[];
+        final users = await bootUsers(
+          haStates: const [
+            {
+              'entity_id': 'person.maya',
+              'attributes': {'friendly_name': 'Maya', 'user_id': 'ha_maya'},
+            },
+          ],
+          maUsers: const [
+            (
+              userId: 'ma_xavier',
+              username: 'xavier',
+              displayName: 'Xavier',
+              role: 'admin',
+            ),
+            (
+              userId: 'ma_maya',
+              username: 'maya',
+              displayName: 'Maya',
+              role: 'user',
+            ),
+          ],
+          createMaToken: (maUserId, label) async {
+            mintedFor.add('$maUserId:$label');
+            return 'minted-jwt-$maUserId';
+          },
+        );
+
+        final listRes = await commands.execute('usersMaUsers', const {});
+        expect(listRes.ok, isTrue);
+        final listData = listRes.data as Map;
+        expect(listData['configured'], isTrue);
+        expect(listData['canListUsers'], isTrue);
+        expect((listData['users'] as List).length, 2);
+
+        // Saving a user with musicAssistantUserId automatically mints their personal MA token.
+        final saveRes = await commands.execute('usersSaveUser', {
+          'name': 'Xavier',
+          'roleId': 'admin',
+          'musicAssistantUserId': 'ma_xavier',
+        });
+        expect(saveRes.ok, isTrue);
+        final xavier = users.users.value.single;
+        expect(xavier.musicAssistantUserId, 'ma_xavier');
+        expect(users.maTokenOf(xavier.id), 'minted-jwt-ma_xavier');
+
+        // Importing person.maya matches ma_maya and mints her token automatically too.
+        final impRes = await commands.execute('usersImportHaPersons', const {});
+        expect(impRes.ok, isTrue);
+        final maya = users.users.value.firstWhere((u) => u.name == 'Maya');
+        expect(maya.musicAssistantUserId, 'ma_maya');
+        expect(users.maTokenOf(maya.id), 'minted-jwt-ma_maya');
+        expect(mintedFor.length, 2);
+
+        // Clearing MA token via clearMaToken works cleanly.
+        await commands.execute('usersSaveUser', {
+          'id': xavier.id,
+          'name': 'Xavier',
+          'roleId': 'admin',
+          'musicAssistantUserId': 'ma_xavier',
+          'clearMaToken': true,
+        });
+        expect(users.hasMaToken(xavier.id), isFalse);
+        await users.dispose();
+      },
+    );
+
+    test('verifies personal PINs for Kiosk Mode and Lockdown Mode', () async {
+      final users = await bootUsers();
+      final kiosk = KioskManager(bus, commands, log, settings)..users = users;
+
+      await commands.execute('usersSaveUser', {
+        'name': 'Admin Owner',
+        'roleId': 'admin',
+        'pin': '1111',
+      });
+      await commands.execute('usersSaveUser', {
+        'name': 'Family Member',
+        'roleId': 'household',
+        'pin': '2222',
+      });
+      await settings.set(defs.kioskPin, '9999');
+
+      // Kiosk Mode requires Admin PIN or device PIN; Household PIN is refused.
+      expect(kiosk.pinRequiredFor(lockdown: false), isTrue);
+      expect(kiosk.verifyUnlockPin('2222', lockdown: false).ok, isFalse);
+      final adminUnlock = kiosk.verifyUnlockPin('1111', lockdown: false);
+      expect(adminUnlock.ok, isTrue);
+      expect(adminUnlock.user?.name, 'Admin Owner');
+      expect(kiosk.verifyUnlockPin('9999', lockdown: false).ok, isTrue);
+
+      // Lockdown Mode allows Household role because unlockLockdown is true on Household.
+      final memberLockdown = kiosk.verifyUnlockPin('2222', lockdown: true);
+      expect(memberLockdown.ok, isTrue);
+      expect(memberLockdown.user?.name, 'Family Member');
+      await users.dispose();
+    });
+  });
+
+  group('ks://profile links and KioskDrawer role filtering', () {
+    test('parses ks://profile and ks://users links', () {
+      expect(kioskLinkAction('ks://profile'), {'type': 'profile_switcher'});
+      expect(kioskLinkAction('ks://users'), {'type': 'profile_switcher'});
+      expect(kioskLinkAction('ks://profile/guest'), {
+        'type': 'profile_switcher',
+        'userId': 'guest',
+      });
+      expect(kioskLinkAction('ks://users/u_alex'), {
+        'type': 'profile_switcher',
+        'userId': 'u_alex',
+      });
+    });
+
+    test('filters drawer items by active user role when multi-user is configured', () async {
+      SharedPreferences.setMockInitialValues({});
+      final c = AppContainer();
+      await c.settings.init();
+      await c.users.init();
+
+      await c.commands.execute('usersSaveUser', {
+        'name': 'Admin',
+        'roleId': 'admin',
+      });
+      await c.commands.execute('usersSaveUser', {
+        'name': 'Kid',
+        'roleId': 'restricted',
+      });
+      final admin = c.users.users.value.firstWhere((u) => u.name == 'Admin');
+      final kid = c.users.users.value.firstWhere((u) => u.name == 'Kid');
+
+      // Under Guest, Settings and Calendar are hidden when restricted.
+      expect(c.users.activeUser.value.id, guestUserId);
+      final guestItems = KioskDrawer.visibleItems(c, restricted: true);
+      expect(guestItems, isNot(contains('settings')));
+      expect(guestItems, isNot(contains('calendar')));
+      expect(guestItems, contains('alarms'));
+
+      // Under Restricted (Kid), Calendar is allowed while Settings stays hidden.
+      c.users.switchActiveUser(kid.id, bypassPin: true);
+      final kidItems = KioskDrawer.visibleItems(c, restricted: true);
+      expect(kidItems, contains('calendar'));
+      expect(kidItems, isNot(contains('settings')));
+
+      // Under Admin, Settings is allowed even with restricted=true.
+      c.users.switchActiveUser(admin.id, bypassPin: true);
+      final adminItems = KioskDrawer.visibleItems(c, restricted: true);
+      expect(adminItems, contains('settings'));
+      await c.users.dispose();
+    });
+  });
+
+  testWidgets('ProfileSwitcherCard renders compact and chips layouts', (tester) async {
+    final localBus = EventBus();
+    final localLog = Logger();
+    final localCommands = CommandRegistry(localLog);
+    final fakeUsers = _FakeDashboardUsers();
+
+    final dashManager = NativeDashboardManager(
+      localBus,
+      localCommands,
+      localLog,
+      baseUrl: () => '',
+      token: () => '',
+      language: () => 'en',
+      socket: _NoopDashboardSocket(localLog),
+    )..users = fakeUsers;
+
+    final compactCard = DashboardCard.fromJson(
+      const {'type': 'profile-switcher', 'name': 'Who is here'},
+      '0',
+    );
+    final chipsCard = DashboardCard.fromJson(
+      const {
+        'type': 'profile-switcher',
+        'layout': 'chips',
+        'name': 'Active profile',
+      },
+      '1',
+    );
+
+    final metrics = DashboardMetrics.of(ScreenClass.regular);
+    expect(cardAutoHeight(compactCard, 360, metrics), metrics.rowHeight);
+    expect(compactCard.autoHeight, isTrue);
+    expect(chipsCard.autoHeight, isTrue);
+
+    for (final skin in const ['default', 'glass']) {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: ThemeData.dark(),
+          home: Builder(
+            builder: (context) {
+              final theme = DashboardTheme.of(context, id: skin);
+              final skinMetrics = theme.cardRadius == null
+                  ? metrics
+                  : metrics.withRadius(theme.cardRadius!);
+              final scope = CardScope(dashManager, theme, skinMetrics);
+              return Scaffold(
+                body: Column(
+                  children: [
+                    SizedBox(
+                      width: 360,
+                      height: skinMetrics.rowHeight,
+                      child: ProfileSwitcherCard(
+                        card: compactCard,
+                        scope: scope,
+                      ),
+                    ),
+                    SizedBox(
+                      width: 480,
+                      child: ProfileSwitcherCard(
+                        card: chipsCard,
+                        scope: scope,
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            },
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(find.textContaining('Who is here'), findsOneWidget);
+      expect(find.text('Active profile'), findsOneWidget);
+      expect(find.text('Alex'), findsWidgets);
+      expect(find.text('Guest'), findsWidgets);
+    }
+
+    await tester.tap(find.text('Alex').first);
+    await tester.pump();
+    expect(fakeUsers.activeUser.name, 'Alex');
+  });
+
+  testWidgets(
+    'Full-screen Profile Switcher handles PIN keypad and transition curtain',
+    (tester) async {
+      late AppContainer container;
+      await tester.runAsync(() async {
+        SharedPreferences.setMockInitialValues({});
+        container = AppContainer();
+        await container.settings.init();
+        await container.settings.set(defs.usersIdleRevertMinutes, '0');
+        await container.users.init();
+        await container.commands.execute('usersSaveUser', {
+          'name': 'Xavier',
+          'roleId': 'admin',
+          'pin': '4210',
+          'requirePinToSwitch': true,
+        });
+        await container.commands.execute('usersSaveUser', {
+          'name': 'Leo',
+          'roleId': 'household',
+          'requirePinToSwitch': false,
+        });
+      });
+      addTearDown(() => tester.runAsync(() => container.users.dispose()));
+
+      await tester.binding.setSurfaceSize(const Size(1280, 800));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Builder(
+            builder: (context) => Scaffold(
+              body: Center(
+                child: ElevatedButton(
+                  onPressed: () => showProfileSwitcherDialog(context, container),
+                  child: const Text('Open Switcher'),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      // 1. Open switcher and pick unlocked Leo: curtain holds briefly then closes.
+      await tester.tap(find.text('Open Switcher'));
+      await tester.pumpAndSettle();
+      expect(find.text("Who's using this kiosk?"), findsOneWidget);
+      expect(find.text('Xavier'), findsOneWidget);
+      expect(find.text('Leo'), findsOneWidget);
+
+      await tester.tap(find.text('Leo'));
+      await tester.pump();
+      expect(container.users.activeUser.value.name, 'Leo');
+      expect(find.text('Switching to Leo...'), findsOneWidget);
+
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.pumpAndSettle();
+      expect(find.text("Who's using this kiosk?"), findsNothing);
+
+      // 2. Open switcher and pick PIN-locked Xavier: inline touch keypad unlocks.
+      await tester.tap(find.text('Open Switcher'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Xavier'));
+      await tester.pumpAndSettle();
+      expect(find.text('Enter personal PIN to switch'), findsOneWidget);
+
+      // Wrong 4-digit PIN shows Wrong PIN and stays on keypad.
+      for (final d in ['1', '1', '1', '1']) {
+        await tester.tap(find.text(d));
+        await tester.pump();
+      }
+      expect(find.text('Wrong PIN'), findsOneWidget);
+      expect(container.users.activeUser.value.name, 'Leo');
+
+      // Correct 4-digit PIN switches behind the opaque curtain and closes.
+      for (final d in ['4', '2', '1', '0']) {
+        await tester.tap(find.text(d));
+        await tester.pump();
+      }
+      expect(container.users.activeUser.value.name, 'Xavier');
+      expect(find.text('Switching to Xavier...'), findsOneWidget);
+
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.pumpAndSettle();
+      expect(find.text('Switching to Xavier...'), findsNothing);
+    },
+  );
+
+  test(
+    'saves personal calendar, to-do list and playlist and overrides Ground Control mine resolution',
+    () async {
+      final queriedPlaylistsFor = <String?>[];
+      final gcPeople = const [
+        {
+          'id': 'gc_xavier',
+          'name': 'Xavier',
+          'things': {
+            'person': 'person.xavier',
+            'calendar': 'calendar.old_gc',
+            'todo_list': 'todo.old_gc',
+            'playlist': 'Old GC Mix',
+          },
+        },
+      ];
+      final users = await bootUsers(
+        gcPeople: gcPeople,
+        fetchMaPlaylists: (uid) async {
+          queriedPlaylistsFor.add(uid);
+          return const ['Xavier Favorites', 'Late Night Coding'];
+        },
+      );
+
+      final saved = await commands.execute('usersSaveUser', {
+        'name': 'Xavier',
+        'roleId': 'admin',
+        'personEntity': 'person.xavier',
+        'calendar': 'calendar.xavier',
+        'todoList': 'todo.xavier_tasks',
+        'playlist': 'Xavier Favorites',
+      });
+      expect(saved.ok, isTrue);
+      final xavier = users.users.value.single;
+      expect(xavier.calendars, ['calendar.xavier']);
+      expect(xavier.todoList, 'todo.xavier_tasks');
+      expect(xavier.playlist, 'Xavier Favorites');
+
+      // Status reports primary calendar and auto-matched Ground Control name.
+      final st = (saved.data as Map)['users'] as List;
+      final meta = st.single as Map;
+      expect(meta['calendar'], 'calendar.xavier');
+      expect(meta['autoMatchedGroundControlName'], 'Xavier');
+
+      // Playlists endpoint returns Music Assistant playlists for the user.
+      final plRes = await commands.execute('usersMaPlaylists', {
+        'userId': xavier.id,
+      });
+      expect(plRes.ok, isTrue);
+      expect((plRes.data as Map)['playlists'], [
+        'Xavier Favorites',
+        'Late Night Coding',
+      ]);
+      expect(queriedPlaylistsFor, [xavier.id]);
+
+      // Users & Roles overrides stale Ground Control things in resolveMine.
+      const speaker = Speaking(
+        id: 'gc_xavier',
+        name: 'Xavier',
+        by: 'voice',
+        things: {
+          'person': 'person.xavier',
+          'calendar': 'calendar.old_gc',
+          'todo_list': 'todo.old_gc',
+          'playlist': 'Old GC Mix',
+        },
+      );
+      for (final (thing, expected) in const [
+        ('calendar', 'calendar.xavier'),
+        ('todo_list', 'todo.xavier_tasks'),
+        ('playlist', 'Xavier Favorites'),
+      ]) {
+        final r = resolveMine(
+          thing,
+          speaker,
+          gcPeople,
+          override: (s) {
+            final u = users.userForSpeaker(s);
+            return u == null ? null : users.personalThingOf(u, thing);
+          },
+          othersHave: users.anyUserHasThing(thing),
+        );
+        expect(r['status'], 'own');
+        expect(r[thing == 'playlist' ? 'query' : 'entity'], expected);
+      }
+
+      expect(users.thingsForGroundControlId('gc_xavier'), {
+        'person': 'person.xavier',
+        'calendar': 'calendar.xavier',
+        'todo_list': 'todo.xavier_tasks',
+        'playlist': 'Xavier Favorites',
+      });
+      await users.dispose();
+    },
+  );
+
+  testWidgets('UserEditSubpage renders grouped sections and creates a user', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1280, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+
+    SharedPreferences.setMockInitialValues({});
+    final container = AppContainer();
+    await container.settings.init();
+    await container.settings.set(defs.usersIdleRevertMinutes, '0');
+    await container.users.init();
+    addTearDown(() async {
+      await container.users.dispose();
+    });
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: UserEditSubpage(container: container),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // Verify all 7 feature-based section headings in order, with Ground Control after Music Assistant.
+    expect(find.text('Profile'), findsOneWidget);
+    expect(find.text('Security'), findsOneWidget);
+    expect(find.text('Dashboards'), findsOneWidget);
+    expect(find.text('Home Assistant'), findsOneWidget);
+    expect(find.text('Calendar & To-do'), findsOneWidget);
+    expect(find.text('Music Assistant'), findsOneWidget);
+    expect(find.text('Ground Control'), findsOneWidget);
+
+    final maDy = tester.getTopLeft(find.text('Music Assistant')).dy;
+    final gcDy = tester.getTopLeft(find.text('Ground Control')).dy;
+    expect(gcDy, greaterThan(maDy));
+
+    // Enter name and custom playlist name, then tap Create user.
+    await tester.enterText(find.byType(TextField).first, 'Maya');
+    await tester.pump();
+    await tester.tap(find.text('Create user').first);
+    await tester.pumpAndSettle();
+
+    expect(container.users.users.value.length, 1);
+    expect(container.users.users.value.single.name, 'Maya');
+  });
+
+  test(
+    'enforces switchProfiles permission defaults on Admin, Household, Guest and Restricted',
+    () async {
+      final users = await bootUsers();
+
+      // Check seeded defaults: Admin, Household and Guest allow switching; Restricted disables it.
+      expect(users.roleById('admin').permissions.switchProfiles, isTrue);
+      expect(users.roleById('household').permissions.switchProfiles, isTrue);
+      expect(users.roleById('guest').permissions.switchProfiles, isTrue);
+      expect(users.roleById('restricted').permissions.switchProfiles, isFalse);
+
+      await commands.execute('usersSaveUser', {
+        'name': 'Xavier',
+        'roleId': 'admin',
+      });
+      await commands.execute('usersSaveUser', {
+        'name': 'Leo',
+        'roleId': 'restricted',
+      });
+      final leo = users.users.value.firstWhere((u) => u.name == 'Leo');
+
+      // While Guest is active, Guest has switchProfiles = true -> switcher is shown and openProfileSwitcher succeeds.
+      expect(users.activeUser.value.id, guestUserId);
+      expect(users.activeCanSwitchProfiles, isTrue);
+      expect(users.showSwitcherInMenus, isTrue);
+      expect((await commands.execute('openProfileSwitcher', const {})).ok, isTrue);
+
+      // Switching to Leo (Restricted, switchProfiles = false) hides the switcher and blocks openProfileSwitcher.
+      expect(users.switchActiveUser(leo.id), isNull);
+      expect(users.activeCanSwitchProfiles, isFalse);
+      expect(users.showSwitcherInMenus, isFalse);
+      expect(
+        (await commands.execute('openProfileSwitcher', const {})).ok,
+        isFalse,
+      );
+
+      // Guest role can also turn switchProfiles off for guest-only rooms.
+      await commands.execute('usersSaveRole', {
+        'id': 'guest',
+        'name': 'Guest',
+        'permissions': {'switchProfiles': false, 'dashboards': true},
+      });
+      expect(users.switchActiveUser(guestUserId), isNull);
+      expect(users.activeCanSwitchProfiles, isFalse);
+      expect(users.showSwitcherInMenus, isFalse);
+      await users.dispose();
+    },
+  );
+
+  testWidgets(
+    'adapts UserEditSubpage, Profile Switcher PIN pad and Compass pill across S8, Echo Show 8, Echo Show 5 and phones without overflow',
+    (tester) async {
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      });
+      tester.view.devicePixelRatio = 1.0;
+
+      SharedPreferences.setMockInitialValues({});
+      final container = AppContainer();
+      await container.settings.init();
+      await container.settings.set(defs.usersIdleRevertMinutes, '0');
+      await container.users.init();
+      addTearDown(() async {
+        await container.users.dispose();
+      });
+
+      await container.commands.execute('usersSaveUser', {
+        'name': 'Xavier',
+        'roleId': 'admin',
+        'personEntity': 'person.xavier',
+        'calendar': 'calendar.xavier_long_personal_calendar',
+        'todoList': 'todo.xavier_long_personal_tasks',
+        'pin': '2580',
+        'requirePinToSwitch': true,
+      });
+      await container.commands.execute('usersSaveUser', {
+        'name': 'Maya',
+        'roleId': 'household',
+      });
+      final xavier = container.users.users.value.first;
+
+      const targetSizes = <Size>[
+        Size(1200, 800), // Samsung S8 landscape
+        Size(800, 1200), // Samsung S8 portrait
+        Size(960, 800), // Echo Show 8 landscape
+        Size(800, 960), // Echo Show 8 portrait
+        Size(787, 393), // Echo Show 5 landscape (ultra-short height)
+        Size(393, 787), // Echo Show 5 portrait
+        Size(360, 800), // Phone portrait
+        Size(800, 360), // Phone landscape (ultra-short height)
+      ];
+
+      for (final sz in targetSizes) {
+        tester.view.physicalSize = sz;
+
+        // 1. UserEditSubpage + narrow Compass header row
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: Column(
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    child: Row(
+                      children: [
+                        const Expanded(
+                          child: Text(
+                            'Kiosk Satellite',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        CompassProfileSwitcherPill(container: container),
+                        const SizedBox(width: 8),
+                        const Icon(Icons.lock_outline),
+                        const SizedBox(width: 8),
+                        const Icon(Icons.dark_mode_outlined),
+                      ],
+                    ),
+                  ),
+                  Expanded(
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.all(16),
+                      child: UserEditSubpage(
+                        container: container,
+                        userId: xavier.id,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull, reason: 'Subpage at $sz');
+      }
+
+      // 2. Specifically verify full-screen Profile Switcher + side-by-side PIN pad on Echo Show 5 (787x393)
+      tester.view.physicalSize = const Size(787, 393);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Builder(
+            builder: (ctx) => Scaffold(
+              body: TextButton(
+                onPressed: () => showProfileSwitcherDialog(ctx, container),
+                child: const Text('Open Switcher'),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('Open Switcher'));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(find.text("Who's using this kiosk?"), findsOneWidget);
+
+      // Tap PIN-protected Xavier and confirm the side-by-side keypad fits inside 393px height so '0' is on-screen without scrolling.
+      await tester.tap(find.text('Xavier'));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      final zeroBottom = tester.getBottomRight(find.text('0')).dy;
+      expect(zeroBottom, lessThanOrEqualTo(393.0));
+
+      // Close switcher cleanly.
+      await tester.tap(find.byIcon(Icons.close));
+      await tester.pumpAndSettle();
+    },
+  );
+
+  test(
+    'resolveMaTokenForPicker mints and caches token for picked Music Assistant user and reuses it on save',
+    () async {
+      final mintedCalls = <String>[];
+      final users = await bootUsers(
+        createMaToken: (maUserId, label) async {
+          mintedCalls.add(maUserId);
+          return 'tok_for_$maUserId';
+        },
+      );
+
+      // Picking a Music Assistant user on an unsaved form resolves and caches their personal token.
+      final tok1 = await users.resolveMaTokenForPicker(maUserId: 'ma_maya');
+      expect(tok1, 'tok_for_ma_maya');
+      final tok2 = await users.resolveMaTokenForPicker(maUserId: 'ma_maya');
+      expect(tok2, 'tok_for_ma_maya');
+      expect(mintedCalls, ['ma_maya']);
+
+      // Manual token typed in the form takes precedence without minting.
+      final manual = await users.resolveMaTokenForPicker(
+        maUserId: 'ma_maya',
+        maToken: 'manual_tok_override',
+      );
+      expect(manual, 'manual_tok_override');
+
+      // Saving Maya reuses the cached minted token rather than minting a second one.
+      final saved = await commands.execute('usersSaveUser', {
+        'name': 'Maya',
+        'roleId': 'household',
+        'musicAssistantUserId': 'ma_maya',
+        'playlist': 'Maya Morning',
+      });
+      expect(saved.ok, isTrue);
+      expect(mintedCalls, ['ma_maya']);
+      final maya = users.users.value.single;
+      expect(users.maTokenOf(maya.id), 'tok_for_ma_maya');
+
+      // Invalid PINs are rejected cleanly.
+      final badPin = await commands.execute('usersSaveUser', {
+        'id': maya.id,
+        'name': 'Maya',
+        'pin': '12',
+      });
+      expect(badPin.ok, isFalse);
+      expect(badPin.error, contains('4 to 8 digit PIN'));
+    },
+  );
+}
+
+class _NoopDashboardSocket extends DashboardHaSocket {
+  _NoopDashboardSocket(Logger log)
+    : super(baseUrl: () => '', token: () => '', log: log, onEntities: (_) {});
+
+  @override
+  void watch(Set<String> ids, {bool keepOpen = false}) {}
+
+  @override
+  Future<Map?> call(
+    Map<String, Object?> message, {
+    Duration timeout = const Duration(seconds: 15),
+  }) async => null;
+
+  @override
+  int subscribe(
+    Map<String, Object?> message,
+    void Function(Map) onEvent, {
+    void Function(String error)? onError,
+  }) => 1;
+
+  @override
+  void unsubscribe(int handle) {}
+}
+
+class _FakeDashboardUsers extends ChangeNotifier implements DashboardUsers {
+  static const alex = KioskUser(id: 'u_alex', name: 'Alex', roleId: 'admin');
+
+  @override
+  Listenable get changes => this;
+
+  @override
+  KioskUser activeUser = KioskUser.guest;
+
+  @override
+  KioskRole get activeRole => roleOf(activeUser);
+
+  @override
+  List<KioskUser> get selectableUsers => const [alex, KioskUser.guest];
+
+  @override
+  bool canSwitch = true;
+
+  @override
+  KioskRole roleOf(KioskUser user) =>
+      user.isGuest ? KioskRole.builtInGuest : KioskRole.builtInAdmin;
+
+  @override
+  bool requiresPin(KioskUser user) => !user.isGuest;
+
+  @override
+  ({String url, Map<String, String> headers})? picture(String personEntity) =>
+      null;
+
+  @override
+  void openSwitcher({String? userId}) {
+    if (userId == alex.id) {
+      activeUser = alex;
+      notifyListeners();
+    }
+  }
+}

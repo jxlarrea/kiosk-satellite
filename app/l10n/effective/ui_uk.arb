@@ -74667,6 +74667,1910 @@
       ]
     }
   },
+  "usersTitle": "Користувачі та ролі",
+  "@usersTitle": {
+    "context": "Settings > Users & Roles",
+    "description": "Title of the Users & Roles settings page.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "settingsMenuUsersSummary": "Локальні користувачі, ролі та пов'язані облікові записи",
+  "@settingsMenuUsersSummary": {
+    "context": "Settings navigation",
+    "description": "Subtitle under Users & Roles in the settings navigation rail.",
+    "x-locations": {
+      "device": [
+        "Settings"
+      ],
+      "remoteAdmin": [
+        "Sidebar > Users & Roles"
+      ]
+    }
+  },
+  "usersSectionUsers": "Користувачі",
+  "@usersSectionUsers": {
+    "context": "Settings > Users & Roles",
+    "description": "Section heading over the list of configured users.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersSectionRoles": "Ролі",
+  "@usersSectionRoles": {
+    "context": "Settings > Users & Roles",
+    "description": "Section heading over the list of roles.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersSectionThisKiosk": "Цей кіоск",
+  "@usersSectionThisKiosk": {
+    "context": "Settings > Users & Roles",
+    "description": "Section heading for per-kiosk user profile options.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles > This Kiosk"
+      ],
+      "remoteAdmin": [
+        "Users & Roles > This Kiosk"
+      ]
+    }
+  },
+  "usersGuestName": "Гість",
+  "@usersGuestName": {
+    "context": "Users & Roles",
+    "description": "Display name of the built-in unauthenticated Guest user.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles",
+        "Profile switcher"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersGuestSubtitle": "Вбудований непов'язаний профіль для гостей і кіосків у режимі очікування",
+  "@usersGuestSubtitle": {
+    "context": "Settings > Users & Roles",
+    "description": "Subtitle shown under the built-in Guest row.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersRoleAdmin": "Адміністратор",
+  "@usersRoleAdmin": {
+    "context": "Users & Roles",
+    "description": "Name of the built-in Admin role.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersRoleHousehold": "Родина",
+  "@usersRoleHousehold": {
+    "context": "Users & Roles",
+    "description": "Default name of the Household role.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersRoleRestricted": "Обмежений",
+  "@usersRoleRestricted": {
+    "context": "Users & Roles",
+    "description": "Default name of the Restricted role.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersRoleGuest": "Гість",
+  "@usersRoleGuest": {
+    "context": "Users & Roles",
+    "description": "Name of the built-in Guest role.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersSwitchUser": "Змінити користувача",
+  "@usersSwitchUser": {
+    "context": "Profile switcher",
+    "description": "Button, dialog title and gesture action label to switch the active user.",
+    "x-locations": {
+      "device": [
+        "Profile switcher",
+        "Settings > Gestures"
+      ],
+      "remoteAdmin": [
+        "Users & Roles",
+        "Gestures"
+      ]
+    }
+  },
+  "usersSwitchFailed": "Не вдалося змінити користувача",
+  "@usersSwitchFailed": {
+    "context": "Profile switcher",
+    "description": "Toast title when switching to a user fails.",
+    "x-locations": {
+      "device": [
+        "Profile switcher"
+      ]
+    }
+  },
+  "usersNotFound": "Користувача не знайдено",
+  "@usersNotFound": {
+    "context": "Profile switcher",
+    "description": "Toast message when a requested user ID does not exist.",
+    "x-locations": {
+      "device": [
+        "Profile switcher"
+      ]
+    }
+  },
+  "usersActiveNow": "Активний на цьому кіоску",
+  "@usersActiveNow": {
+    "context": "Settings > Users & Roles",
+    "description": "Label under the currently active user on this kiosk.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersAddUser": "Додати користувача",
+  "@usersAddUser": {
+    "context": "Settings > Users & Roles",
+    "description": "Button and dialog title to create a new user.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersEditUser": "Редагувати користувача",
+  "@usersEditUser": {
+    "context": "Settings > Users & Roles",
+    "description": "Dialog title when editing an existing user.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersImportHa": "Імпортувати з Home Assistant",
+  "@usersImportHa": {
+    "context": "Settings > Users & Roles",
+    "description": "Button and dialog title to import Home Assistant person entities as users.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersImportAction": "Імпортувати",
+  "@usersImportAction": {
+    "context": "Settings > Users & Roles",
+    "description": "Confirm button in the Import from Home Assistant dialog.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersImportNone": "У Home Assistant не знайдено сутностей person.",
+  "@usersImportNone": {
+    "context": "Settings > Users & Roles",
+    "description": "Notice when Home Assistant reports no person entities.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersImportAllLinked": "Усі персони з Home Assistant вже пов'язані з користувачами.",
+  "@usersImportAllLinked": {
+    "context": "Settings > Users & Roles",
+    "description": "Notice when all Home Assistant person entities are already linked.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersMoveUp": "Вище",
+  "@usersMoveUp": {
+    "context": "Settings > Users & Roles",
+    "description": "Tooltip to move a user up in display order.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ]
+    }
+  },
+  "usersMoveDown": "Нижче",
+  "@usersMoveDown": {
+    "context": "Settings > Users & Roles",
+    "description": "Tooltip to move a user down in display order.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ]
+    }
+  },
+  "usersFieldName": "Ім'я",
+  "@usersFieldName": {
+    "context": "Settings > Users & Roles > Edit user",
+    "description": "Label for the user's display name field.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersFieldRole": "Роль",
+  "@usersFieldRole": {
+    "context": "Settings > Users & Roles > Edit user",
+    "description": "Label for the user's role selector.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersFieldColor": "Акцентний колір",
+  "@usersFieldColor": {
+    "context": "Settings > Users & Roles > Edit user",
+    "description": "Label above the user color swatches.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersFieldHaPerson": "Персона Home Assistant",
+  "@usersFieldHaPerson": {
+    "context": "Settings > Users & Roles > Edit user",
+    "description": "Label for linking a Home Assistant person entity.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersFieldGroundControl": "Персона Ground Control",
+  "@usersFieldGroundControl": {
+    "context": "Settings > Users & Roles > Edit user",
+    "description": "Label for linking a Ground Control person.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersAutoMatchHa": "Автоматично (за персоною Home Assistant)",
+  "@usersAutoMatchHa": {
+    "context": "Settings > Users & Roles > Edit user",
+    "description": "Option that matches Ground Control person automatically via the linked Home Assistant person entity.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersNone": "Немає",
+  "@usersNone": {
+    "context": "Settings > Users & Roles > Edit user",
+    "description": "Option when no entity is linked.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersFieldPin": "Особистий PIN-код",
+  "@usersFieldPin": {
+    "context": "Settings > Users & Roles > Edit user",
+    "description": "Label for a user's personal PIN input.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersRequirePinSwitch": "Вимагати PIN-код під час ручного перемикання",
+  "@usersRequirePinSwitch": {
+    "context": "Settings > Users & Roles > Edit user",
+    "description": "Toggle requiring the user's PIN before manual profile selection.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersFieldDashboard": "Особиста панель",
+  "@usersFieldDashboard": {
+    "context": "Settings > Users & Roles > Edit user",
+    "description": "Label for a user's personal dashboard URL or native dashboard link.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersFieldDashboardHint": "Панель кіоску за замовчуванням",
+  "@usersFieldDashboardHint": {
+    "context": "Settings > Users & Roles > Edit user",
+    "description": "Placeholder indicating the kiosk's default dashboard is used when empty.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPickDashboard": "Вибрати панель",
+  "@usersPickDashboard": {
+    "context": "Settings > Users & Roles > Edit user",
+    "description": "Button label to pick a personal dashboard.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersFieldHaToken": "Токен доступу Home Assistant",
+  "@usersFieldHaToken": {
+    "context": "Settings > Users & Roles > Edit user",
+    "description": "Label for an optional per-user Home Assistant token.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersFieldMaToken": "Токен доступу Music Assistant",
+  "@usersFieldMaToken": {
+    "context": "Settings > Users & Roles > Edit user",
+    "description": "Label for an optional per-user Music Assistant token.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersSecretSetHint": "Збережено (залиште порожнім, щоб не змінювати)",
+  "@usersSecretSetHint": {
+    "context": "Settings > Users & Roles > Edit user",
+    "description": "Placeholder shown when a PIN or token is already saved.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersOptional": "Необов'язково",
+  "@usersOptional": {
+    "context": "Settings > Users & Roles > Edit user",
+    "description": "Placeholder for optional secret inputs.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersClear": "Очистити",
+  "@usersClear": {
+    "context": "Settings > Users & Roles > Edit user",
+    "description": "Button that clears a saved PIN or token.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersBadgeGroundControl": "Ground Control",
+  "@usersBadgeGroundControl": {
+    "context": "Settings > Users & Roles",
+    "description": "Short tag indicating the user is linked to Ground Control.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersBadgeHaToken": "Токен HA",
+  "@usersBadgeHaToken": {
+    "context": "Settings > Users & Roles",
+    "description": "Short tag indicating the user has a personal Home Assistant token.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersBadgeMaToken": "Токен MA",
+  "@usersBadgeMaToken": {
+    "context": "Settings > Users & Roles",
+    "description": "Short tag indicating the user has a personal Music Assistant token.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersAddRole": "Додати роль",
+  "@usersAddRole": {
+    "context": "Settings > Users & Roles",
+    "description": "Button and dialog title to create a custom role.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersEditRole": "Редагувати роль",
+  "@usersEditRole": {
+    "context": "Settings > Users & Roles",
+    "description": "Dialog title when editing an existing role.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersFieldRoleName": "Назва ролі",
+  "@usersFieldRoleName": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Label for the role name input.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersAdminRoleFixedNote": "Вбудована роль Адміністратор завжди має повний доступ, щоб ви не могли заблокувати собі доступ до Налаштувань.",
+  "@usersAdminRoleFixedNote": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Explanation shown when inspecting the built-in Admin role.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermSummaryAdmin": "Повний доступ до налаштувань, панелей і керування кіоском",
+  "@usersPermSummaryAdmin": {
+    "context": "Settings > Users & Roles",
+    "description": "Summary line for roles that have administrative access.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermSummaryNone": "Лише перегляд",
+  "@usersPermSummaryNone": {
+    "context": "Settings > Users & Roles",
+    "description": "Summary line when a role has no extra capabilities enabled.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermDashboardsShort": "Панелі",
+  "@usersPermDashboardsShort": {
+    "context": "Settings > Users & Roles",
+    "description": "Short capability name in role summaries.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermMediaShort": "Медіа",
+  "@usersPermMediaShort": {
+    "context": "Settings > Users & Roles",
+    "description": "Short capability name in role summaries.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermAlarmsTimersShort": "Будильники й таймери",
+  "@usersPermAlarmsTimersShort": {
+    "context": "Settings > Users & Roles",
+    "description": "Short capability name in role summaries.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermCalendarTodoShort": "Календар і завдання",
+  "@usersPermCalendarTodoShort": {
+    "context": "Settings > Users & Roles",
+    "description": "Short capability name in role summaries.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermCamerasShort": "Камери",
+  "@usersPermCamerasShort": {
+    "context": "Settings > Users & Roles",
+    "description": "Short capability name in role summaries.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermIntercomShort": "Інтерком",
+  "@usersPermIntercomShort": {
+    "context": "Settings > Users & Roles",
+    "description": "Short capability name in role summaries.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermAppsShort": "Застосунки",
+  "@usersPermAppsShort": {
+    "context": "Settings > Users & Roles",
+    "description": "Short capability name in role summaries.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermLockdownShort": "Зняття блокування",
+  "@usersPermLockdownShort": {
+    "context": "Settings > Users & Roles",
+    "description": "Short capability name in role summaries.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermAdminTitle": "Адміністративний доступ",
+  "@usersPermAdminTitle": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Role permission toggle label.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermAdminDesc": "Відкриття Налаштувань, редагування вбудованих панелей і розблокування режиму кіоску.",
+  "@usersPermAdminDesc": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Role permission toggle description.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermLockdownTitle": "Вимкнення режиму повного блокування",
+  "@usersPermLockdownTitle": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Role permission toggle label.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermLockdownDesc": "Дозволяє вимикати режим повного блокування за допомогою PIN-коду або профілю цієї ролі.",
+  "@usersPermLockdownDesc": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Role permission toggle description.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermDashboardsTitle": "Панелі",
+  "@usersPermDashboardsTitle": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Role permission toggle label.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermDashboardsDesc": "Повернення на головну панель і перемикання бічної панелі Home Assistant.",
+  "@usersPermDashboardsDesc": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Role permission toggle description.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermMediaTitle": "Медіа та музика",
+  "@usersPermMediaTitle": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Role permission toggle label.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermMediaDesc": "Відкриття Музичної бібліотеки, Music Assistant, екрана «Зараз грає» та керування плеєром.",
+  "@usersPermMediaDesc": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Role permission toggle description.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermAlarmsTimersTitle": "Будильники й таймери",
+  "@usersPermAlarmsTimersTitle": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Role permission toggle label.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermAlarmsTimersDesc": "Перегляд і керування будильниками й таймерами.",
+  "@usersPermAlarmsTimersDesc": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Role permission toggle description.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermCalendarTodoTitle": "Календар і завдання",
+  "@usersPermCalendarTodoTitle": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Role permission toggle label.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermCalendarTodoDesc": "Відкриття екранів Календаря та Списків завдань.",
+  "@usersPermCalendarTodoDesc": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Role permission toggle description.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermCamerasTitle": "Потоки камер",
+  "@usersPermCamerasTitle": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Role permission toggle label.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermCamerasDesc": "Відкриття перегляду камер.",
+  "@usersPermCamerasDesc": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Role permission toggle description.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermIntercomTitle": "Інтерком",
+  "@usersPermIntercomTitle": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Role permission toggle label.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermIntercomDesc": "Виклики інтеркому між кімнатами.",
+  "@usersPermIntercomDesc": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Role permission toggle description.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermAppsTitle": "Меню застосунків",
+  "@usersPermAppsTitle": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Role permission toggle label.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermAppsDesc": "Запуск дозволених застосунків Android.",
+  "@usersPermAppsDesc": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Role permission toggle description.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermControlsTitle": "Швидке керування",
+  "@usersPermControlsTitle": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Role permission toggle label.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermControlsDesc": "Заставка, утримання екрана, заощадження заряду, повне блокування та тема.",
+  "@usersPermControlsDesc": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Role permission toggle description.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermGesturesGlanceTitle": "Жести та дії «Огляду»",
+  "@usersPermGesturesGlanceTitle": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Role permission toggle label.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermGesturesGlanceDesc": "Дозволяє жести й дотики в «Огляді», коли режим кіоску їх вимикає.",
+  "@usersPermGesturesGlanceDesc": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Role permission toggle description.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersDefaultOnKiosk": "Користувач за замовчуванням на цьому кіоску",
+  "@usersDefaultOnKiosk": {
+    "context": "Settings > Users & Roles > This Kiosk",
+    "description": "Row label selecting which user is active at startup and after an idle timeout.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersDefaultOnKioskHint": "Активний під час запуску застосунку та після простою.",
+  "@usersDefaultOnKioskHint": {
+    "context": "Settings > Users & Roles > This Kiosk",
+    "description": "Description under Default user on this kiosk.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersAllowedOnKiosk": "Дозволені користувачі на цьому кіоску",
+  "@usersAllowedOnKiosk": {
+    "context": "Settings > Users & Roles > This Kiosk",
+    "description": "Row label choosing which users appear in the profile switcher on this kiosk.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersAllUsers": "Усі користувачі",
+  "@usersAllUsers": {
+    "context": "Settings > Users & Roles > This Kiosk",
+    "description": "Summary and toggle label when every user is allowed on this kiosk.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "settingUsersShowInDrawerTitle": "Показувати перемикач профілю в меню",
+  "@settingUsersShowInDrawerTitle": {
+    "context": "Settings > Users & Roles > This Kiosk",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles > Show profile switcher in menus"
+      ],
+      "remoteAdmin": [
+        "Users & Roles > Show profile switcher in menus"
+      ]
+    }
+  },
+  "settingUsersShowInDrawerDescription": "Показує активного користувача та перемикач профілю в меню кіоску й у Швидкому керуванні.",
+  "@settingUsersShowInDrawerDescription": {
+    "context": "Settings > Users & Roles > This Kiosk",
+    "description": "Setting description.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles > Show profile switcher in menus"
+      ],
+      "remoteAdmin": [
+        "Users & Roles > Show profile switcher in menus"
+      ]
+    }
+  },
+  "settingUsersIdleRevertMinutesTitle": "Повертатися до користувача за замовчуванням",
+  "@settingUsersIdleRevertMinutesTitle": {
+    "context": "Settings > Users & Roles > This Kiosk",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles > Switch back to default user"
+      ],
+      "remoteAdmin": [
+        "Users & Roles > Switch back to default user"
+      ]
+    }
+  },
+  "settingUsersIdleRevertMinutesDescription": "Повертає користувача за замовчуванням цього кіоску після відсутності дотиків протягом цього часу.",
+  "@settingUsersIdleRevertMinutesDescription": {
+    "context": "Settings > Users & Roles > This Kiosk",
+    "description": "Setting description.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles > Switch back to default user"
+      ],
+      "remoteAdmin": [
+        "Users & Roles > Switch back to default user"
+      ]
+    }
+  },
+  "usersCardTitle": "Перемикач профілю",
+  "@usersCardTitle": {
+    "context": "Native Dashboards > Add card",
+    "description": "Name of the Profile switcher card type.",
+    "x-locations": {
+      "device": [
+        "Native Dashboards > Add card"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > Add card"
+      ]
+    }
+  },
+  "usersCardHint": "Показує активного користувача та перемикає профілі.",
+  "@usersCardHint": {
+    "context": "Native Dashboards > Add card",
+    "description": "Short description of the Profile switcher card.",
+    "x-locations": {
+      "device": [
+        "Native Dashboards > Add card"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > Add card"
+      ]
+    }
+  },
+  "usersCardLayoutChips": "Чипи користувачів",
+  "@usersCardLayoutChips": {
+    "context": "Native Dashboards > Profile switcher card",
+    "description": "Layout choice drawing inline chips for all selectable users.",
+    "x-locations": {
+      "device": [
+        "Native Dashboards > Profile switcher"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > Profile switcher"
+      ]
+    }
+  },
+  "usersCardShowRole": "Показувати роль",
+  "@usersCardShowRole": {
+    "context": "Native Dashboards > Profile switcher card",
+    "description": "Toggle showing the user's role under their name on the Profile switcher card.",
+    "x-locations": {
+      "device": [
+        "Native Dashboards > Profile switcher"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > Profile switcher"
+      ]
+    }
+  },
+  "usersCardAddHint": "Додайте користувачів у розділі Налаштування > Користувачі та ролі.",
+  "@usersCardAddHint": {
+    "context": "Native Dashboards > Profile switcher card",
+    "description": "Hint shown on a User chips card when no household users have been added yet.",
+    "x-locations": {
+      "device": [
+        "Native Dashboards > Profile switcher"
+      ]
+    }
+  },
+  "fleetUsersPerDeviceNote": "користувач за замовчуванням і дозволені користувачі на кіоску",
+  "@fleetUsersPerDeviceNote": {
+    "context": "Settings > Fleet Management > Profile",
+    "description": "Note under Users & Roles in a Fleet Sync profile naming what stays per kiosk.",
+    "x-locations": {
+      "device": [
+        "Settings > Fleet Management"
+      ],
+      "remoteAdmin": [
+        "Fleet Management"
+      ]
+    }
+  },
+  "fleetUserHaTokens": "Користувацькі токени Home Assistant",
+  "@fleetUserHaTokens": {
+    "context": "Settings > Fleet Management > Profile > Credentials",
+    "description": "Credential toggle in a Fleet Sync profile for per-user Home Assistant tokens.",
+    "x-locations": {
+      "device": [
+        "Settings > Fleet Management"
+      ],
+      "remoteAdmin": [
+        "Fleet Management"
+      ]
+    }
+  },
+  "fleetUserMaTokens": "Користувацькі токени Music Assistant",
+  "@fleetUserMaTokens": {
+    "context": "Settings > Fleet Management > Profile > Credentials",
+    "description": "Credential toggle in a Fleet Sync profile for per-user Music Assistant tokens.",
+    "x-locations": {
+      "device": [
+        "Settings > Fleet Management"
+      ],
+      "remoteAdmin": [
+        "Fleet Management"
+      ]
+    }
+  },
+  "usersAddUserHint": "Створити локального користувача та прив'язати облікові записи Home Assistant, Music Assistant або Ground Control.",
+  "@usersAddUserHint": {
+    "context": "Settings > Users & Roles",
+    "description": "Subtitle under the Add user row.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersImportHaHint": "Створити користувачів з об'єктів person у Home Assistant і автоматично зіставити Ground Control.",
+  "@usersImportHaHint": {
+    "context": "Settings > Users & Roles",
+    "description": "Subtitle under the Import from Home Assistant row.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersAddRoleHint": "Створити власну роль з окремими дозволами.",
+  "@usersAddRoleHint": {
+    "context": "Settings > Users & Roles",
+    "description": "Subtitle under the Add role row.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersFieldHaPersonHint": "Надає фото профілю та ідентифікацію користувача в Home Assistant.",
+  "@usersFieldHaPersonHint": {
+    "context": "Settings > Users & Roles > Edit user",
+    "description": "Helper note under the Home Assistant person picker.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPickHaPerson": "Вибрати особу з Home Assistant",
+  "@usersPickHaPerson": {
+    "context": "Settings > Users & Roles > Edit user",
+    "description": "Title of the Home Assistant person entity picker modal.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersRequirePinSwitchHint": "Запитувати PIN-код цього користувача перед активацією профілю дотиком.",
+  "@usersRequirePinSwitchHint": {
+    "context": "Settings > Users & Roles > Edit user",
+    "description": "Subtitle under Require PIN when switching manually.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersAllUsersHint": "Показувати всіх користувачів дому на цьому кіоску.",
+  "@usersAllUsersHint": {
+    "context": "Settings > Users & Roles > Allowed users",
+    "description": "Subtitle under the All users switch.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersDeleteTitle": "Видалити {name}?",
+  "@usersDeleteTitle": {
+    "context": "Settings > Users & Roles",
+    "description": "Confirmation dialog title before deleting a user or role.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    },
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersDeleteUserBody": "Це видалить {name}, а також збережені токени та PIN-код із цього кіоску.",
+  "@usersDeleteUserBody": {
+    "context": "Settings > Users & Roles",
+    "description": "Confirmation dialog body before deleting a user.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    },
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersDeleteRoleBody": "Користувачі з роллю {name} перейдуть до ролі Гість.",
+  "@usersDeleteRoleBody": {
+    "context": "Settings > Users & Roles",
+    "description": "Confirmation dialog body before deleting a custom role.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    },
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersWhoIsUsing": "Хто користується цим кіоском?",
+  "@usersWhoIsUsing": {
+    "context": "Profile switcher",
+    "description": "Main heading on the full-screen profile switcher.",
+    "x-locations": {
+      "device": [
+        "Profile switcher"
+      ]
+    }
+  },
+  "usersWhoIsUsingHint": "Виберіть профіль, щоб завантажити його дозволи та налаштування.",
+  "@usersWhoIsUsingHint": {
+    "context": "Profile switcher",
+    "description": "Subheading under Who's using this kiosk? on the full-screen profile switcher.",
+    "x-locations": {
+      "device": [
+        "Profile switcher"
+      ]
+    }
+  },
+  "usersEnterPinPrompt": "Введіть особистий PIN-код для перемикання",
+  "@usersEnterPinPrompt": {
+    "context": "Profile switcher",
+    "description": "Prompt under the user's name on the full-screen profile switcher PIN keypad.",
+    "x-locations": {
+      "device": [
+        "Profile switcher"
+      ]
+    }
+  },
+  "usersSwitchingTo": "Перемикання на {name}...",
+  "@usersSwitchingTo": {
+    "context": "Profile switcher",
+    "description": "Status line shown on the full-screen profile switcher transition curtain while swapping the active user.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    },
+    "x-locations": {
+      "device": [
+        "Profile switcher"
+      ]
+    }
+  },
+  "usersErrorNameRequired": "Введіть ім'я.",
+  "@usersErrorNameRequired": {
+    "context": "Settings > Users & Roles",
+    "description": "Validation error when saving a user or role with an empty name.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersErrorPinInvalid": "Введіть ПІН-код із 4-8 цифр.",
+  "@usersErrorPinInvalid": {
+    "context": "Settings > Users & Roles > Edit user",
+    "description": "Validation error when a non-empty personal PIN is not 4 to 8 digits.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersFieldMaUser": "Користувач Music Assistant",
+  "@usersFieldMaUser": {
+    "context": "Settings > Users & Roles > Edit user",
+    "description": "Label for the Music Assistant user account dropdown.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersFieldMaUserHint": "Автоматично створює особистий токен Music Assistant, якщо токен сервера має права адміністратора.",
+  "@usersFieldMaUserHint": {
+    "context": "Settings > Users & Roles > Edit user",
+    "description": "Helper note under the Music Assistant user dropdown.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersBadgeMusicAssistant": "Music Assistant",
+  "@usersBadgeMusicAssistant": {
+    "context": "Settings > Users & Roles",
+    "description": "Badge in a user row subtitle when linked to a Music Assistant user.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersCreateUser": "Створити користувача",
+  "@usersCreateUser": {
+    "context": "Settings > Users & Roles > Add user",
+    "description": "Primary action button that creates a new user on the Add user page.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersNewUserPlaceholder": "Новий користувач",
+  "@usersNewUserPlaceholder": {
+    "context": "Settings > Users & Roles > Add user",
+    "description": "Fallback title in the profile summary banner before a display name is typed.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersSavedBadge": "Збережено",
+  "@usersSavedBadge": {
+    "context": "Settings > Users & Roles > Edit user",
+    "description": "Short pill badge indicating a PIN or access token is currently saved.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersSectionProfile": "Профіль",
+  "@usersSectionProfile": {
+    "context": "Settings > Users & Roles > Edit user",
+    "description": "Section heading over the user's name, role and accent color rows.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersSectionSecurity": "Безпека",
+  "@usersSectionSecurity": {
+    "context": "Settings > Users & Roles > Edit user",
+    "description": "Section heading over the user's personal PIN and manual switch lock settings.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersSectionDashboards": "Панелі",
+  "@usersSectionDashboards": {
+    "context": "Settings > Users & Roles > Edit user",
+    "description": "Section heading over the user's personal dashboard row.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersSectionHomeAssistant": "Home Assistant",
+  "@usersSectionHomeAssistant": {
+    "context": "Settings > Users & Roles > Edit user",
+    "description": "Section heading over the user's Home Assistant person and token rows.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersSectionCalendarTodo": "Календар і завдання",
+  "@usersSectionCalendarTodo": {
+    "context": "Settings > Users & Roles > Edit user",
+    "description": "Section heading over the user's personal calendar and to-do list rows.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersSectionMusicAssistant": "Music Assistant",
+  "@usersSectionMusicAssistant": {
+    "context": "Settings > Users & Roles > Edit user",
+    "description": "Section heading over the user's Music Assistant account, playlist and token rows.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersSectionGroundControl": "Ground Control",
+  "@usersSectionGroundControl": {
+    "context": "Settings > Users & Roles > Edit user",
+    "description": "Section heading over the user's Ground Control recognition profile row.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersFieldNameHint": "Показується у перемикачі профілів, меню та картках панелі.",
+  "@usersFieldNameHint": {
+    "context": "Settings > Users & Roles > Edit user",
+    "description": "Description under the Name row on the user settings page.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersFieldRoleHint": "Визначає, які функції кіоску, меню та налаштування може відкривати цей користувач.",
+  "@usersFieldRoleHint": {
+    "context": "Settings > Users & Roles > Edit user",
+    "description": "Description under the Role row on the user settings page.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersFieldColorHint": "Використовується для аватара з ініціалом, коли фото в Home Assistant не встановлено.",
+  "@usersFieldColorHint": {
+    "context": "Settings > Users & Roles > Edit user",
+    "description": "Description under the Accent color row on the user settings page.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersFieldPinHint": "Від 4 до 8 цифр для розблокування цього профілю або підтвердження захищених дій.",
+  "@usersFieldPinHint": {
+    "context": "Settings > Users & Roles > Edit user",
+    "description": "Description under the Personal PIN row on the user settings page.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersFieldDashboardDesc": "Подання Home Assistant або вбудована панель, що відкривається після активації цього користувача.",
+  "@usersFieldDashboardDesc": {
+    "context": "Settings > Users & Roles > Edit user",
+    "description": "Description under the Personal dashboard row on the user settings page.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersFieldHaTokenHint": "Необов’язковий особистий довгостроковий токен для панелі та голосових команд цього користувача.",
+  "@usersFieldHaTokenHint": {
+    "context": "Settings > Users & Roles > Edit user",
+    "description": "Description under the Home Assistant access token row on the user settings page.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersFieldCalendar": "Особистий календар",
+  "@usersFieldCalendar": {
+    "context": "Settings > Users & Roles > Edit user",
+    "description": "Label for the user's personal calendar entity picker.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersFieldCalendarHint": "Читається й оновлюється голосовими командами на кшталт \"що в мене в календарі\" та \"додай до мого календаря\".",
+  "@usersFieldCalendarHint": {
+    "context": "Settings > Users & Roles > Edit user",
+    "description": "Description under the Personal calendar row on the user settings page.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPickCalendar": "Вибрати календар",
+  "@usersPickCalendar": {
+    "context": "Settings > Users & Roles > Edit user",
+    "description": "Title of the calendar entity picker modal on the user settings page.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersFieldTodoList": "Особистий список завдань",
+  "@usersFieldTodoList": {
+    "context": "Settings > Users & Roles > Edit user",
+    "description": "Label for the user's personal to-do list entity picker.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersFieldTodoListHint": "Читається й оновлюється голосовими командами на кшталт \"додай до мого списку\" та \"що в моєму списку\".",
+  "@usersFieldTodoListHint": {
+    "context": "Settings > Users & Roles > Edit user",
+    "description": "Description under the Personal to-do list row on the user settings page.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPickTodoList": "Вибрати список завдань",
+  "@usersPickTodoList": {
+    "context": "Settings > Users & Roles > Edit user",
+    "description": "Title of the to-do list entity picker modal on the user settings page.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersFieldPlaylist": "Особистий плейлист",
+  "@usersFieldPlaylist": {
+    "context": "Settings > Users & Roles > Edit user",
+    "description": "Label for the user's personal playlist picker.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersFieldPlaylistHint": "Вмикається в Music Assistant за голосовою командою \"увімкни мій плейлист\".",
+  "@usersFieldPlaylistHint": {
+    "context": "Settings > Users & Roles > Edit user",
+    "description": "Description under the Personal playlist row on the user settings page.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersFieldMaTokenHint": "Необов’язковий токен вручну, якщо токен сервера не може автоматично створювати токени користувачів.",
+  "@usersFieldMaTokenHint": {
+    "context": "Settings > Users & Roles > Edit user",
+    "description": "Description under the Music Assistant access token row on the user settings page.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersFieldGroundControlHint": "Зареєстрований профіль, за яким Voice Match і Vision Match розпізнають цього користувача.",
+  "@usersFieldGroundControlHint": {
+    "context": "Settings > Users & Roles > Edit user",
+    "description": "Description under the Ground Control person row on the user settings page.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersGroundControlMatchedTo": "Автоматично зіставлено з {name}.",
+  "@usersGroundControlMatchedTo": {
+    "context": "Settings > Users & Roles > Edit user",
+    "description": "Status line under Ground Control person when matched automatically via Home Assistant person.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    },
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersRemoveUserRow": "Видалити {name}",
+  "@usersRemoveUserRow": {
+    "context": "Settings > Users & Roles > Edit user",
+    "description": "Destructive row title at the bottom of the user settings page.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    },
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersRemoveUserRowHint": "Видалити цього користувача та очистити збережені PIN-код і токени доступу з цього кіоску.",
+  "@usersRemoveUserRowHint": {
+    "context": "Settings > Users & Roles > Edit user",
+    "description": "Destructive row subtitle at the bottom of the user settings page.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermSwitchProfilesTitle": "Перемикання профілів",
+  "@usersPermSwitchProfilesTitle": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Role permission toggle allowing users with this role to open the profile switcher and switch profiles.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermSwitchProfilesDesc": "Відкривати перемикач профілів і переходити до іншого дозволеного користувача на цьому кіоску.",
+  "@usersPermSwitchProfilesDesc": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Description under the Switch profiles role permission toggle.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermSwitchProfilesShort": "Перемикання профілів",
+  "@usersPermSwitchProfilesShort": {
+    "context": "Settings > Users & Roles",
+    "description": "Short capability name in role summaries for profile switching.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
   "voiceMatchEnrollTitle": "Реєстрація: {name}",
   "@voiceMatchEnrollTitle": {
     "context": "Voice Match enrollment screen",

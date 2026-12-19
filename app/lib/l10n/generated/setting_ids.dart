@@ -3316,4 +3316,12 @@ const settingMessageIds = <String, Map<String, String>>{
     "title": "todoTitle",
     "description": "settingKioskAllowTodoDescription",
   },
+  "users.show_in_drawer": {
+    "title": "settingUsersShowInDrawerTitle",
+    "description": "settingUsersShowInDrawerDescription",
+  },
+  "users.idle_revert_minutes": {
+    "title": "settingUsersIdleRevertMinutesTitle",
+    "description": "settingUsersIdleRevertMinutesDescription",
+  },
 };

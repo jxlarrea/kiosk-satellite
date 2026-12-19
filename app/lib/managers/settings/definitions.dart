@@ -17,6 +17,12 @@ import '../music_library/library_hidden.dart';
 import '../music_library/music_pick.dart';
 import '../navigation/compass_layout.dart';
 import '../todo/todo_model.dart' show validateTodoSources;
+import '../users/user_model.dart'
+    show
+        validateAllowedProfilesJson,
+        validateRolesJson,
+        validateUserSecretsJson,
+        validateUsersJson;
 
 enum SettingType { string, boolean, number, select, password }
 
@@ -15361,6 +15367,121 @@ String? validateCalendarList(Object? value) {
   }
 }
 
+// ── Users & Roles ──────────────────────────────────────────────────────
+
+const usersDirectory = SettingDef<String>(
+  key: 'users.directory',
+  type: SettingType.string,
+  defaultValue: '[]',
+  title: 'Users directory',
+  description: 'Configured household users in display order.',
+  category: 'Users & Roles',
+  hidden: true,
+  validator: validateUsersJson,
+);
+
+const usersRoles = SettingDef<String>(
+  key: 'users.roles',
+  type: SettingType.string,
+  defaultValue: '',
+  title: 'Roles',
+  description: 'Configured roles and their permissions.',
+  category: 'Users & Roles',
+  hidden: true,
+  validator: validateRolesJson,
+);
+
+const usersPins = SettingDef<String>(
+  key: 'users.pins',
+  type: SettingType.password,
+  defaultValue: '{}',
+  title: 'User PINs',
+  description: 'Personal PINs keyed by user ID.',
+  category: 'Users & Roles',
+  secret: true,
+  hidden: true,
+  validator: validateUserSecretsJson,
+);
+
+const usersHaTokens = SettingDef<String>(
+  key: 'users.ha_tokens',
+  type: SettingType.password,
+  defaultValue: '{}',
+  title: 'User Home Assistant tokens',
+  description: 'Personal Home Assistant access tokens keyed by user ID.',
+  category: 'Users & Roles',
+  secret: true,
+  hidden: true,
+  validator: validateUserSecretsJson,
+);
+
+const usersMaTokens = SettingDef<String>(
+  key: 'users.ma_tokens',
+  type: SettingType.password,
+  defaultValue: '{}',
+  title: 'User Music Assistant tokens',
+  description: 'Personal Music Assistant access tokens keyed by user ID.',
+  category: 'Users & Roles',
+  secret: true,
+  hidden: true,
+  validator: validateUserSecretsJson,
+);
+
+const usersDefaultProfile = SettingDef<String>(
+  key: 'users.default_profile',
+  type: SettingType.string,
+  defaultValue: 'guest',
+  title: 'Default user on this kiosk',
+  description: 'The user active at startup and after an idle timeout.',
+  category: 'Users & Roles',
+  perDevice: true,
+  hidden: true,
+);
+
+const usersAllowedProfiles = SettingDef<String>(
+  key: 'users.allowed_profiles',
+  type: SettingType.string,
+  defaultValue: '[]',
+  title: 'Allowed users on this kiosk',
+  description: 'Users shown in the profile switcher on this kiosk.',
+  category: 'Users & Roles',
+  perDevice: true,
+  hidden: true,
+  validator: validateAllowedProfilesJson,
+);
+
+const usersShowInDrawer = SettingDef<bool>(
+  key: 'users.show_in_drawer',
+  type: SettingType.boolean,
+  defaultValue: true,
+  title: 'Show profile switcher in menus',
+  description:
+      'Show the active user and profile switcher in the kiosk menu and '
+      'Quick Controls.',
+  category: 'Users & Roles',
+  section: 'This Kiosk',
+);
+
+const usersIdleRevertMinutes = SettingDef<String>(
+  key: 'users.idle_revert_minutes',
+  type: SettingType.select,
+  defaultValue: '2',
+  title: 'Switch back to default user',
+  description:
+      'Returns to this kiosk\'s default user after no touch for this long.',
+  category: 'Users & Roles',
+  section: 'This Kiosk',
+  options: ['0', '1', '2', '5', '10', '30'],
+  optionLabels: {
+    '0': 'Never',
+    '1': '1 minute',
+    '2': '2 minutes',
+    '5': '5 minutes',
+    '10': '10 minutes',
+    '30': '30 minutes',
+  },
+);
+
 /// The categories a fleet leader can push, in the sidebar's order: the
 /// definitions category, the name both UIs show for it and what stays per
 /// kiosk inside it (the [SettingDef.perDevice] keys it holds, in words).
@@ -15374,6 +15495,11 @@ const fleetSyncCategories = <(String, String, String)>[
   // Enable Ground Control, its address and its feature pages, Voice Match
   // and Vision Match.
   ('Ground Control', 'Ground Control', ''),
+  (
+    'Users & Roles',
+    'Users & Roles',
+    'the default user and allowed users on a kiosk',
+  ),
   // ha.satellite_entity stays per kiosk; its row (Assigned satellite) is
   // on the Voice Satellite page, so the note goes there.
   ('Home Assistant', 'Home Assistant', ''),
@@ -15423,6 +15549,8 @@ String fleetCategoryOf(SettingDef<Object> def) =>
 const fleetCredentials = <(String, String)>[
   ('ha.token', 'Home Assistant token'),
   ('sendspin.ma_token', 'Music Assistant token'),
+  ('users.ha_tokens', 'User Home Assistant tokens'),
+  ('users.ma_tokens', 'User Music Assistant tokens'),
   ('screensaver.immich_api_key', 'Immich API key'),
   ('intercom.key', 'Intercom key'),
   ('voice.realtime_openai_api_key', 'OpenAI API key'),
@@ -15440,6 +15568,8 @@ const fleetPluginSecrets = 'plugins.secrets';
 const fleetCredentialKeys = {
   'ha.token',
   'sendspin.ma_token',
+  'users.ha_tokens',
+  'users.ma_tokens',
   'screensaver.immich_api_key',
   'intercom.key',
   'voice.realtime_openai_api_key',
@@ -18489,4 +18619,13 @@ const List<SettingDef<Object>> allSettings = [
   todoFaceFocus,
   todoIdleCloseMinutes,
   todoMenu,
+  usersDirectory,
+  usersRoles,
+  usersPins,
+  usersHaTokens,
+  usersMaTokens,
+  usersDefaultProfile,
+  usersAllowedProfiles,
+  usersShowInDrawer,
+  usersIdleRevertMinutes,
 ];

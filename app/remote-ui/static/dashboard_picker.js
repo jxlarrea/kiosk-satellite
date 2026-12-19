@@ -713,7 +713,7 @@ export function dashboardPicker({ value, onPick }) {
 // one of the dashboards reads Choose a view rather than missing, and the
 // picker opens in go mode with that view marked Showing.
 export function dashboardField({ value = '', title, onPick, mode = 'select', showing = null,
-  native = false }) {
+  native = false, placeholder = '' }) {
   const box = el('button', 'dp-field');
   box.type = 'button';
   let current = value;
@@ -727,7 +727,7 @@ export function dashboardField({ value = '', title, onPick, mode = 'select', sho
     if (!current || (mode === 'go' && !m)) {
       lead.appendChild(svgPath('M3,11H11V3H3M5,5H9V9H5M13,21H21V13H13M15,15H19V19H15M3,21H11V13H3M5,15H9V19H5M13,3V11H21V3M15,5H19V9H15Z', 20));
       text.classList.add('placeholder');
-      text.textContent = haText('Choose a view');
+      text.textContent = placeholder || haText('Choose a view');
     } else if (!m) {
       lead.appendChild(missing
         ? svgPath('M13,14H11V10H13M13,18H11V16H13M1,21H23L12,2L1,21Z', 20)
@@ -775,7 +775,8 @@ export function dashboardField({ value = '', title, onPick, mode = 'select', sho
 
 // A settings row whose value is a dashboard view: the name, the field and
 // the description, with a line in error color when the stored view is gone.
-export function dashboardViewRow({ name, desc, value, title = name, onPick, native = false }) {
+export function dashboardViewRow({ name, desc, value, title = name, onPick, native = false,
+  placeholder = '', allowClear = false }) {
   const row = el('div', 'row dp-field-row');
   const info = el('div', 'info');
   const nameEl = el('div', 'name', name);
@@ -784,10 +785,44 @@ export function dashboardViewRow({ name, desc, value, title = name, onPick, nati
   missingEl.hidden = true;
   info.append(nameEl, missingEl);
   if (desc) info.appendChild(el('div', 'desc', desc));
-  const field = dashboardField({ value, title, onPick, native });
+  let current = value || '';
+  let clearBtn = null;
+  const syncClear = () => {
+    if (clearBtn) clearBtn.hidden = !current;
+  };
+  const field = dashboardField({
+    value: current,
+    title,
+    native,
+    placeholder,
+    onPick: (picked) => {
+      current = picked || '';
+      syncClear();
+      onPick(current);
+    },
+  });
   field.el.addEventListener('dp-painted', (e) => { missingEl.hidden = !e.detail.missing; });
-  missingEl.hidden = !(value && catalog && !matchDashboard(catalog, value));
-  row.append(info, field.el);
+  missingEl.hidden = !(current && catalog && !matchDashboard(catalog, current));
+  if (allowClear) {
+    const wrap = el('div', 'plugin-choice users-row-control users-picker-choice');
+    clearBtn = el('button', 'icon-btn');
+    clearBtn.type = 'button';
+    const clearLabel = t('commonClear');
+    clearBtn.title = clearLabel;
+    clearBtn.setAttribute('aria-label', clearLabel);
+    clearBtn.appendChild(svgPath('M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z', 20));
+    clearBtn.addEventListener('click', () => {
+      current = '';
+      field.setValue('');
+      syncClear();
+      onPick('');
+    });
+    syncClear();
+    wrap.append(field.el, clearBtn);
+    row.append(info, wrap);
+  } else {
+    row.append(info, field.el);
+  }
   return row;
 }
 

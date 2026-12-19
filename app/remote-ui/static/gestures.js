@@ -48,7 +48,7 @@ const HEADLESS_TRIGGERS = new Set(['button', 'claps', 'plugin']);
 const DISPLAY_ACTIONS = new Set([
   'navigate', 'refresh', 'url', 'camera_view', 'sendspin_player', 'now_playing',
   'music_assistant', 'app_launcher', 'intercom_open', 'screensaver', 'screensaver_stop',
-  'hold_mode', 'ha_kiosk', 'launch_app', 'open_uri', 'android_settings', 'calendar', 'todo',
+  'hold_mode', 'ha_kiosk', 'profile_switcher', 'launch_app', 'open_uri', 'android_settings', 'calendar', 'todo',
   'music_library', 'alarms', 'alarm_next', 'timers',
 ]);
 // The buttons that reach the app. The Echo Dot's LineageOS build keeps the
@@ -89,6 +89,7 @@ export const GESTURE_ACTION_GROUPS = [
     ['screensaver_stop', 'Stop the screensaver', 'sun'],
     ['hold_mode', 'Toggle hold mode', 'pauseCircle'],
     ['ha_kiosk', 'Toggle HA kiosk mode', 'fullscreen'],
+    ['profile_switcher', 'Switch user', 'user'],
     ['plugin_action', 'Run a plugin action', 'playCircle'],
   ]],
   ['Android', [
@@ -192,6 +193,7 @@ export function describeGestureAction(a) {
     case 'calendar': return gestureText('Open the calendar');
     case 'todo': return gestureText('Open the to-do lists');
     case 'music_library': return gestureText('Open Music Library');
+    case 'profile_switcher': return gestureText('Switch user');
     case 'voice_wake': return gestureText('Start a voice command');
     case 'voice_stop': return gestureText('Stop the voice assistant');
     case 'voice_mute': return gestureText('Mute or unmute Voice Satellite');
@@ -951,6 +953,7 @@ export const CATEGORY_TABS = [
   ['tab-nativedashboards', ['Native Dashboards']],
   ['tab-navigation', ['Navigation']],
   ['tab-groundcontrol', ['Ground Control']],
+  ['tab-users', ['Users & Roles']],
   // The URL Filter page, which no setting draws (url_filter.js).
   ['tab-browser', ['Browser'], { extra: ['URL Filter'] }],
   ['tab-kiosk', ['Kiosk']],

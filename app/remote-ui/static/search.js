@@ -20,7 +20,7 @@ export function subpageHint(category, sub) {
 
 export const SEARCH_CATEGORY_TABS = {
   'Native Dashboards': 'nativedashboards',
-  'Navigation': 'navigation', 'Ground Control': 'groundcontrol',
+  'Navigation': 'navigation', 'Ground Control': 'groundcontrol', 'Users & Roles': 'users',
   'Browser': 'browser', 'Kiosk': 'kiosk', 'Lockdown': 'lockdown',
   'Launcher': 'launcher', 'Home': 'home', 'Screen & Audio': 'screenaudio',
   'Screensaver': 'screensaver', 'Camera': 'camera',

@@ -174,5 +174,9 @@ export const fleetTextMessageIds = {
   "Kiosks on this profile install these and take their settings from this kiosk.": "fleetKiosksOnThisProfileInstallTheseAndTakeTheir",
   "the calendars hidden with their chips": "fleetTheCalendarsHiddenWithTheirChips",
   "the kiosks picked in Share with, the timer sound": "fleetTheKiosksPickedInShareWithTheTimerSound",
-  "the lists hidden on a kiosk": "fleetTheListsHiddenOnAKiosk"
+  "the lists hidden on a kiosk": "fleetTheListsHiddenOnAKiosk",
+  "Users & Roles": "usersTitle",
+  "the default user and allowed users on a kiosk": "fleetUsersPerDeviceNote",
+  "User Home Assistant tokens": "fleetUserHaTokens",
+  "User Music Assistant tokens": "fleetUserMaTokens"
 };

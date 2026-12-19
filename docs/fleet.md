@@ -174,6 +174,7 @@ Certain settings remain unique to each kiosk regardless of the profile configura
 | Shared timers | `voice.timers_share_with` |
 | Calendar | `calendar.hidden`, `calendar.todo_open` |
 | To-do | `todo.hidden`, `todo.sort`, `todo.show_completed`, `todo.last_list` |
+| Users & Roles | `users.default_profile`, `users.allowed_profiles` |
 | Hold mode and Lockdown Mode | `ha.hold_mode`, `lockdown.enabled` |
 | Flashlight | `camera.flashlight` |
 | Face light | `screensaver.face_light`, `screensaver.face_light_source`, `screensaver.face_light_brightness`, `screensaver.face_light_fade` |

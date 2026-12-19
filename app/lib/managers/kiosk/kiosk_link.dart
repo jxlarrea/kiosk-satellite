@@ -139,6 +139,11 @@ Map<String, Object?>? kioskLinkAction(String url) {
       return arg == null ? const {'type': 'todo'} : {'type': 'todo', 'list': arg};
     case 'music-library':
       return arg == null ? const {'type': 'music_library'} : null;
+    case 'profile':
+    case 'users':
+      return arg == null
+          ? const {'type': 'profile_switcher'}
+          : {'type': 'profile_switcher', 'userId': arg};
     case 'voice':
       // A dashboard's own push to talk and mute buttons (discussion
       // #1179), with no per-kiosk entity ids to write into the view.

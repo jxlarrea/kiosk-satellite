@@ -1875,3 +1875,34 @@ class SharedTimerDismissRequested extends AppEvent {
 class TlsIdentityChanged extends AppEvent {
   const TlsIdentityChanged();
 }
+
+/// The active user or their resolved role changed on this kiosk.
+class ActiveUserChanged extends AppEvent {
+  const ActiveUserChanged({
+    required this.userId,
+    required this.name,
+    required this.roleId,
+  });
+
+  final String userId;
+  final String name;
+  final String roleId;
+
+  @override
+  String get wireName => 'active-user';
+
+  @override
+  Map<String, Object?> toJson() => {
+    'userId': userId,
+    'name': name,
+    'roleId': roleId,
+  };
+}
+
+/// A gesture, `ks://` link or dashboard card asked to open the Profile
+/// Switcher overlay, or switch directly to [targetUserId] when set.
+class ProfileSwitcherRequested extends AppEvent {
+  const ProfileSwitcherRequested({this.targetUserId});
+
+  final String? targetUserId;
+}

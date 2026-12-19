@@ -18,6 +18,7 @@ import '../camera/kiosk_cameras.dart';
 import 'dashboard_builder.dart';
 import 'dashboard_calendar.dart';
 import 'dashboard_todo.dart';
+import 'dashboard_users.dart';
 import 'dashboard_conditions.dart';
 import 'dashboard_editing.dart';
 import 'dashboard_energy.dart';
@@ -867,6 +868,9 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
   /// Home Assistant's to-do lists, for the To-do card. Set by the
   /// container.
   DashboardTodo? todo;
+
+  /// The kiosk's users and active profile, for the Profile switcher card.
+  DashboardUsers? users;
 
   /// Plays the feedback for a touch with the theme's [sound]: set by the
   /// container to follow Settings > Native Dashboards.

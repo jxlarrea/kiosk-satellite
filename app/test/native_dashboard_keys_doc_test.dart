@@ -45,6 +45,7 @@ const _cardNames = {
   'timers': 'Timers',
   'calendar': 'Calendar',
   'todo': 'To-do',
+  'profile-switcher': 'Profile switcher',
   'energy-flow': 'Energy flow',
 };
 

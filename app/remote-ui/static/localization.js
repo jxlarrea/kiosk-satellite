@@ -122,6 +122,7 @@ export function settingsPageText(category, english) {
     // Its groups reuse the sidebar's group names.
     : category === 'Calendar' || category === 'calendar' ? calendarPageText(english)
     : category === 'To-do' || category === 'todo' ? todoPageText(english)
+    : ['Users & Roles', 'users'].includes(category) ? (english === 'This Kiosk' ? t('usersSectionThisKiosk', {}, english) : english)
     : category === 'Browser' || category === 'browser' ? browserPageText(english)
     : category === 'Sendspin' || category === 'sendspin' ? mediaText(english) : english;
 }

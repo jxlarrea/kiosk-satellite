@@ -214,5 +214,6 @@ export const gestureTextMessageIds = {
   "Open the timers": "gestureOpenTimers",
   "Open the next alarm": "gestureOpenNextAlarm",
   "Ground Control Vision Match": "gestureGroundControlVisionMatch",
-  "Open the to-do lists": "gestureOpenTodo"
+  "Open the to-do lists": "gestureOpenTodo",
+  "Switch user": "usersSwitchUser"
 };

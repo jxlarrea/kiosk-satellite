@@ -817,6 +817,7 @@ const editableCardTypes = [
   'timers',
   'calendar',
   'todo',
+  'profile-switcher',
   'energy-flow',
   'picture-entity',
   'heading',

@@ -800,6 +800,66 @@ class MusicLibraryManager extends Manager {
   /// Assistant, whose media tree belongs to a speaker. The picker's own
   /// copy follows the speaker picked there, so the library's stays on
   /// the followed one.
+  /// Resolves a personal Music Assistant token when the music picker is
+  /// scoped to a specific Kiosk Satellite user or Music Assistant user.
+  Future<String?> Function({
+    String? userId,
+    String? maUserId,
+    String? maToken,
+    bool clearMaToken,
+  })?
+  maTokenForPicker;
+
+  /// A Music Assistant library source authenticated with [maToken] rather
+  /// than the shared server token, or null when Music Assistant's server
+  /// URL or [maToken] is empty.
+  LibrarySource? maSourceForToken(String maToken) {
+    final baseUrl = _settings.get(defs.sendspinMaUrl).trim();
+    final tok = maToken.trim();
+    if (baseUrl.isEmpty || tok.isEmpty) return null;
+    final api = MusicAssistantApi(baseUrl: baseUrl, token: tok);
+    return MaLibrarySource(
+      call: (command, args) async {
+        final res = await api.call(
+          command,
+          args: args,
+          timeout: const Duration(seconds: 15),
+        );
+        if (res.ok) return {'ok': true, 'result': res.result};
+        return {
+          'ok': false,
+          'error': {'message': res.error ?? 'Music Assistant request failed'},
+        };
+      },
+      webBase: () => musicAssistantWebUrl(_settings.get(defs.sendspinMaUrl)),
+      ownQueueId: _ownQueueId,
+      playlistNewestFirst: () =>
+          _settings.get(defs.libraryPlaylistOrder) == 'newest',
+    );
+  }
+
+  /// Resolves a Music Assistant library source scoped to [userId],
+  /// [maUserId] or [maToken], falling back to the shared Music Assistant
+  /// picker source when no personal token applies.
+  Future<LibrarySource?> scopedMaPickerSource({
+    String? userId,
+    String? maUserId,
+    String? maToken,
+    bool clearMaToken = false,
+  }) async {
+    final tok = await maTokenForPicker?.call(
+      userId: userId,
+      maUserId: maUserId,
+      maToken: maToken,
+      clearMaToken: clearMaToken,
+    );
+    if (tok != null && tok.isNotEmpty) {
+      final scoped = maSourceForToken(tok);
+      if (scoped != null) return scoped;
+    }
+    return pickerSource('ma', '');
+  }
+
   LibrarySource? pickerSource(String key, String speaker) {
     if (key != 'ha') return sourceFor(key);
     if (!available.contains('ha')) return null;
@@ -1089,12 +1149,33 @@ class MusicLibraryManager extends Manager {
     return libraryItemToJson(item, source);
   }
 
+  bool _hasMaUserScope(Map<String, Object?> p) =>
+      '${p['maUserId'] ?? ''}'.trim().isNotEmpty ||
+      '${p['maUser'] ?? ''}'.trim().isNotEmpty ||
+      '${p['maToken'] ?? ''}'.trim().isNotEmpty;
+
+  Future<LibrarySource?> _resolvePickerSource(
+    Map<String, Object?> p,
+    String key,
+    String speaker,
+  ) async {
+    if (key == 'ma' && _hasMaUserScope(p)) {
+      return scopedMaPickerSource(
+        userId: '${p['maUser'] ?? ''}',
+        maUserId: '${p['maUserId'] ?? ''}',
+        maToken: '${p['maToken'] ?? ''}',
+        clearMaToken: p['clearMaToken'] == true,
+      );
+    }
+    return pickerSource(key, speaker);
+  }
+
   Future<CommandResult> _pickerCall(
     Map<String, Object?> p,
     Future<Map<String, Object?>> Function(LibrarySource src, String key) run,
   ) async {
     final key = '${p['source'] ?? ''}';
-    final src = pickerSource(key, '${p['speaker'] ?? ''}');
+    final src = await _resolvePickerSource(p, key, '${p['speaker'] ?? ''}');
     if (src == null) return const CommandResult.fail('no_source');
     try {
       return CommandResult.ok(await run(src, key));
@@ -1319,19 +1400,36 @@ class MusicLibraryManager extends Manager {
           params: const {
             'source': 'ma, ha or sonos; the first set up when left out',
             'speaker': 'the speaker picked, for a Home Assistant tree',
+            'maUser': 'optional Kiosk Satellite user id for personal MA scope',
+            'maUserId': 'optional Music Assistant user_id for personal MA scope',
+            'maToken': 'optional unsaved Music Assistant personal token',
+            'clearMaToken': 'true when the saved MA token was cleared in UI',
           },
+          secretParams: const {'maToken'},
           handler: (p) async {
+            final scopedMa = _hasMaUserScope(p);
             final have = available;
-            if (have.isEmpty) return const CommandResult.fail('no_source');
+            if (have.isEmpty && !scopedMa) {
+              return const CommandResult.fail('no_source');
+            }
             final want = '${p['source'] ?? ''}';
-            final key = have.contains(want) ? want : have.first;
-            final (speakers, note) = await this.speakers(key);
-            final src = pickerSource(key, '${p['speaker'] ?? ''}');
+            final key = scopedMa && (want.isEmpty || want == 'ma')
+                ? 'ma'
+                : (have.contains(want) ? want : have.first);
+            final src = await _resolvePickerSource(
+              p,
+              key,
+              '${p['speaker'] ?? ''}',
+            );
             if (src == null) return const CommandResult.fail('no_source');
+            final sources = have.contains(key) ? have : [key, ...have];
+            final (speakers, note) = have.contains(key)
+                ? await this.speakers(key)
+                : (const <LibrarySpeaker>[], null);
             // Every list: what the library hides stays pickable.
             final cats = pickerCategories(await src.listedCategories());
             return CommandResult.ok({
-              'sources': have,
+              'sources': sources,
               // The names of the sources plugin players offer, which the
               // picker cannot translate.
               'names': {
@@ -1375,7 +1473,12 @@ class MusicLibraryManager extends Manager {
             'source': 'ma, ha or sonos',
             'category': 'the list key',
             'offset': 'where the page starts',
+            'maUser': 'optional Kiosk Satellite user id for personal MA scope',
+            'maUserId': 'optional Music Assistant user_id for personal MA scope',
+            'maToken': 'optional unsaved Music Assistant personal token',
+            'clearMaToken': 'true when the saved MA token was cleared in UI',
           },
+          secretParams: const {'maToken'},
           handler: (p) => _pickerCall(p, (src, key) async {
             final category = src.categories
                 .where((c) => c.key == '${p['category']}')
@@ -1398,7 +1501,15 @@ class MusicLibraryManager extends Manager {
         Command(
           name: 'libraryPickerSearch',
           description: 'Search a source, for the picker.',
-          params: const {'source': 'ma, ha or sonos', 'query': 'what to find'},
+          params: const {
+            'source': 'ma, ha or sonos',
+            'query': 'what to find',
+            'maUser': 'optional Kiosk Satellite user id for personal MA scope',
+            'maUserId': 'optional Music Assistant user_id for personal MA scope',
+            'maToken': 'optional unsaved Music Assistant personal token',
+            'clearMaToken': 'true when the saved MA token was cleared in UI',
+          },
+          secretParams: const {'maToken'},
           handler: (p) => _pickerCall(p, (src, key) async {
             final shelves = await src.search('${p['query'] ?? ''}');
             return {

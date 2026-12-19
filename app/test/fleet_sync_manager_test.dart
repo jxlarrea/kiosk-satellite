@@ -971,7 +971,7 @@ void main() {
             'categories': [],
             'credentials': ['ha.token', 'bogus'],
           })!.describe(),
-          'Categories: 0 of 24. Credentials: 1 of 10. Excluded: 54.',
+          'Categories: 0 of 25. Credentials: 1 of 12. Excluded: 54.',
         );
         expect(
           withCreds['browser.start_url'],

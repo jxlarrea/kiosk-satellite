@@ -1,6 +1,7 @@
 import 'alarms_overlay.dart' show AlarmMusicSettingTile, AlarmsManageCard;
 import 'calendar_settings.dart';
 import 'todo_settings.dart';
+import 'users_settings.dart';
 import '../l10n/fleet_messages.dart';
 import 'dart:async';
 import 'dart:convert';
@@ -277,6 +278,12 @@ const _categories = <(String, String, Object, String)>[
     'Ground Control',
     'assets/svg/kiosk-satellite.svg',
     'Voice Match and Vision Match',
+  ),
+  (
+    'Users & Roles',
+    'Users & Roles',
+    Icons.people_outline,
+    'Local users, roles and account links',
   ),
   (
     'Home Assistant',
@@ -1061,6 +1068,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                         ),
                                   icon: category == 'Plugins'
                                       ? Icons.extension_rounded
+                                      : category == 'Users & Roles'
+                                      ? (_subpage == userAddSubpage
+                                            ? Icons.person_add_alt_1_outlined
+                                            : Icons.person_outline)
                                       : subpageIcon(_subpage!),
                                   onBack: () => setState(() => _subpage = null),
                                   child: _CategoryContent(
@@ -1610,6 +1621,10 @@ String pluginSubpageTitle(
   String category,
   String subpage,
 ) {
+  if (category == 'Users & Roles') {
+    if (subpage == userAddSubpage) return l10n(context).usersAddUser;
+    return container.users.userById(subpage)?.name ?? subpage;
+  }
   if (category != 'Plugins') return subpage;
   if (subpage == pluginDirectoryPage) {
     return pluginText(context, 'Browse plugins');
@@ -1648,6 +1663,12 @@ class SubpageSettingsScreen extends StatelessWidget {
           children: [
             category == 'Plugins'
                 ? const Icon(Icons.extension_rounded)
+                : category == 'Users & Roles'
+                ? Icon(
+                    subpage == userAddSubpage
+                        ? Icons.person_add_alt_1_outlined
+                        : Icons.person_outline,
+                  )
                 : SubpageGlyph(subpage, size: 24),
             const SizedBox(width: 12),
             Flexible(
@@ -2556,7 +2577,9 @@ class _CategoryContentState extends State<_CategoryContent> {
             replace: _rowReplacements(container),
             after: _rowExtras(container),
           ),
-        ] else if (widget.category == 'To-do') ...[
+        ] else if (widget.category == 'Users & Roles')
+          UsersSettingsPanel(container: container)
+        else if (widget.category == 'To-do') ...[
           // Open To-do, then the lists themselves (hand-built), then
           // Display, Editing and Kiosk from the definitions, then Voice
           // To-do. Mirrored on the remote's To-do page.
@@ -3895,6 +3918,15 @@ class _CategoryContentState extends State<_CategoryContent> {
     // after it.
     if (widget.category == 'Fleet') {
       return [FleetProfilePage(container: container, name: subpage)];
+    }
+    if (widget.category == 'Users & Roles') {
+      return [
+        UserEditSubpage(
+          key: ValueKey('user-subpage-$subpage'),
+          container: container,
+          userId: subpage == userAddSubpage ? null : subpage,
+        ),
+      ];
     }
     void changed() => setState(() {});
     // The category's own replacements and extras come along: a validate row

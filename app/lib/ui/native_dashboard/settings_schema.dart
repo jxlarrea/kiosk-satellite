@@ -7,6 +7,8 @@ import '../../l10n/messages.dart';
 import '../../managers/camera/kiosk_cameras.dart';
 import '../../managers/native_dashboards/dashboard_calendar.dart';
 import '../../managers/native_dashboards/dashboard_todo.dart';
+import '../../managers/native_dashboards/dashboard_users.dart';
+import '../profile_switcher.dart' show usersMsg;
 import '../../managers/native_dashboards/dashboard_conditions.dart';
 import '../../managers/native_dashboards/dashboard_editing.dart';
 import '../../managers/native_dashboards/dashboard_energy.dart';
@@ -718,6 +720,7 @@ List<SettingGroup> cardSettings(
           'timers',
           'calendar',
           'todo',
+          'profile-switcher',
           'energy-flow',
           'markdown',
           'vertical-stack',
@@ -1669,6 +1672,27 @@ List<SettingGroup> cardSettings(
           on: todoConfirms(card),
           store: (v) => v ? true : null,
         ),
+    ] else if (type == 'profile-switcher') ...[
+      SettingRow(
+        id: 'layout',
+        kind: 'select',
+        title: l.nativeDashboardsLayout,
+        value: profileSwitcherLayoutOf(card),
+        options: [
+          ('compact', l.mediaCompact),
+          (
+            'chips',
+            usersMsg(context, 'usersCardLayoutChips', 'User chips'),
+          ),
+        ],
+        apply: (v) => set('layout', v == 'compact' ? null : v),
+      ),
+      toggle(
+        'show_role',
+        usersMsg(context, 'usersCardShowRole', 'Show role'),
+        on: profileSwitcherShowsRole(card),
+        store: (v) => v ? null : false,
+      ),
     ] else if (type == 'energy-flow') ...[
       // The diagram, the same readings as rows, or one row of the grid.
       SettingRow(

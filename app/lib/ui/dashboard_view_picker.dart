@@ -1686,6 +1686,7 @@ class DashboardField extends StatefulWidget {
     required this.container,
     required this.value,
     required this.onTap,
+    this.placeholder,
   });
 
   final AppContainer container;
@@ -1693,6 +1694,7 @@ class DashboardField extends StatefulWidget {
   /// The navigation path, "dashboard/view" or a bare dashboard.
   final String value;
   final VoidCallback onTap;
+  final String? placeholder;
 
   /// Whether [value] names nothing in the loaded dashboards.
   static bool isMissing(String value) {
@@ -1734,7 +1736,7 @@ class _DashboardFieldState extends State<DashboardField> {
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  haText(context, 'Choose a view'),
+                  widget.placeholder ?? haText(context, 'Choose a view'),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
@@ -1844,6 +1846,9 @@ class DashboardViewRow extends StatelessWidget {
     required this.value,
     required this.onPick,
     this.description,
+    this.pickerTitle,
+    this.placeholder,
+    this.allowClear = false,
     this.native = false,
     this.nativeOnly = false,
   });
@@ -1851,6 +1856,9 @@ class DashboardViewRow extends StatelessWidget {
   final AppContainer container;
   final String title;
   final String? description;
+  final String? pickerTitle;
+  final String? placeholder;
+  final bool allowClear;
   final String value;
   final ValueChanged<String> onPick;
 
@@ -1864,7 +1872,7 @@ class DashboardViewRow extends StatelessWidget {
     final picked = await showDashboardPicker(
       context,
       container: container,
-      title: title,
+      title: pickerTitle ?? title,
       selected: value,
       native: native,
       nativeOnly: nativeOnly,
@@ -1882,8 +1890,22 @@ class DashboardViewRow extends StatelessWidget {
         final field = DashboardField(
           container: container,
           value: value,
+          placeholder: placeholder,
           onTap: () => _open(context),
         );
+        final control = allowClear && value.isNotEmpty
+            ? Row(
+                children: [
+                  Expanded(child: field),
+                  const SizedBox(width: 4),
+                  IconButton(
+                    tooltip: l10n(context).commonClear,
+                    icon: const Icon(Icons.close),
+                    onPressed: () => onPick(''),
+                  ),
+                ],
+              )
+            : field;
         final tight = tightPane(context);
         return SettingsRow(
           title: Text(title),
@@ -1904,7 +1926,7 @@ class DashboardViewRow extends StatelessWidget {
                     if (description != null) Text(description!),
                   ],
                 ),
-          trailing: tight ? field : SizedBox(width: 300, child: field),
+          trailing: tight ? control : SizedBox(width: 300, child: control),
         );
       },
     );

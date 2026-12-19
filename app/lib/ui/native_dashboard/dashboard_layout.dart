@@ -9,6 +9,7 @@ import '../../managers/native_dashboards/dashboard_model.dart';
 import '../../managers/native_dashboards/plugin_cards.dart';
 import 'calendar_card.dart';
 import 'todo_card.dart';
+import 'profile_switcher_card.dart';
 import 'camera_card.dart';
 import 'clock_card.dart';
 import 'cover_card.dart';
@@ -296,6 +297,7 @@ double cardAutoHeight(
     'timers' => timersCardHeight(card, width, m),
     'calendar' => calendarCardHeight(card, width, m),
     'todo' => todoCardHeight(card, width, m),
+    'profile-switcher' => profileSwitcherCardHeight(card, width, m),
     'energy-flow' => energyFlowCardHeight(card, width, m),
     'badges' => badgesHeight(card, width, m, shows: shows),
     'markdown' => markdownCardHeight(card, width, m),

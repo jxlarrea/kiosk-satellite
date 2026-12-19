@@ -738,6 +738,14 @@ const settingOptionMessageIds = <String, Map<String, String>>{
     "manual": "todoSortManual",
     "due": "todoSortDue",
     "name": "todoSortName"
+  },
+  "users.idle_revert_minutes": {
+    "0": "calendarIdleNever",
+    "1": "calendarIdle1Minute",
+    "2": "calendarIdle2Minutes",
+    "5": "alarmsOption5Minutes",
+    "10": "alarmsOption10Minutes",
+    "30": "alarmsOption30Minutes"
   }
 };
 const settingPlaceholderMessageIds = <String, String>{

@@ -48,6 +48,7 @@ const _actionGroups = <(String, List<(String, String, IconData)>)>[
       ('screensaver_stop', 'Stop the screensaver', Icons.light_mode_outlined),
       ('hold_mode', 'Toggle hold mode', Icons.pause_circle_outline),
       ('ha_kiosk', 'Toggle HA kiosk mode', Icons.fullscreen),
+      ('profile_switcher', 'Switch user', Icons.switch_account_outlined),
       ('plugin_action', 'Run a plugin action', Icons.extension_outlined),
     ],
   ),
@@ -197,7 +198,8 @@ class GestureActionPicker {
       'screensaver' ||
       'screensaver_stop' ||
       'hold_mode' ||
-      'ha_kiosk' => {'type': type},
+      'ha_kiosk' ||
+      'profile_switcher' => {'type': type},
       'navigate' => _configureNavigate(carried),
       'url' => _configureText(
         carried,

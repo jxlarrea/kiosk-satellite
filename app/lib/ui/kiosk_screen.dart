@@ -80,6 +80,7 @@ import 'camera_view_overlay.dart';
 import 'code_scanner.dart';
 import 'face_preview_overlay.dart';
 import 'face_light_overlay.dart';
+import 'profile_switcher.dart';
 import 'recognition_card_overlay.dart';
 import 'companion_settings.dart';
 import 'fleet_settings.dart';
@@ -341,6 +342,8 @@ class _KioskScreenState extends State<KioskScreen>
   StreamSubscription<ScreensaverStateChanged>? _saverSub;
   StreamSubscription<WebViewRebuildRequested>? _rebuildSub;
   StreamSubscription<WebViewMissing>? _missingSub;
+  StreamSubscription<ActiveUserChanged>? _activeUserSub;
+  StreamSubscription<ProfileSwitcherRequested>? _profileSwitcherSub;
 
   /// Whether the Activity has attached to the process-wide engine. The
   /// dashboard WebView build waits for this: the Dart isolate boots in
@@ -558,9 +561,9 @@ class _KioskScreenState extends State<KioskScreen>
           when _compass.enabled && !_compass.current.value.isCenter:
         unawaited(_compass.goCenter(animated: true));
       case BackAction.openDrawer:
-        // Mirrors the edge swipe: opening while locked earns only the
-        // restricted quick menu, never the full one.
-        setState(() => _drawerRestricted = c.kiosk.locked);
+        // Mirrors the edge swipe: opening while locked or under a non-admin
+        // profile earns only the permitted menu, never the full admin menu.
+        setState(() => _drawerRestricted = _menuRestrictedByDefault);
         _drawer.fling(velocity: 1);
         // Back is the remote's menu key (issue #745), so the arrows start
         // on the first entry the way they did when left opened the menu.
@@ -616,13 +619,18 @@ class _KioskScreenState extends State<KioskScreen>
     }
   }
 
+  bool get _menuRestrictedByDefault =>
+      (c.kiosk.locked && !c.users.activeRole.permissions.admin) ||
+      !c.users.canAdminister;
+
   /// Whether the locked kiosk still offers the edge swipe: the owner opted
-  /// in, and at least one row would actually show in the quick-actions
-  /// menu. A menu with nothing in it is worse than no menu, and the drawer
-  /// answers which rows it draws itself.
+  /// in (or an admin is currently signed in), and at least one row or the
+  /// profile switcher would actually show.
   bool get _quickMenuAvailable =>
-      c.settings.get(defs.kioskAllowDrawer) &&
-      KioskDrawer.visibleItems(c, restricted: true).isNotEmpty;
+      (c.users.multiUserConfigured && c.users.activeRole.permissions.admin) ||
+      (c.settings.get(defs.kioskAllowDrawer) &&
+          (KioskDrawer.visibleItems(c, restricted: true).isNotEmpty ||
+              c.users.showSwitcherInMenus));
 
   /// Pull-to-refresh as the user experiences it: the Web Browsing toggle,
   /// minus the kiosk protection that switches the gesture off while the
@@ -1105,6 +1113,19 @@ class _KioskScreenState extends State<KioskScreen>
     c.browser.pageNeeded.addListener(_onPageNeeded);
     _settingsSub = c.bus.on<SettingChanged>().listen(_onSettingChanged);
     _gestureSub = c.bus.on<KioskExitGesture>().listen(_onExitGesture);
+    _activeUserSub = c.bus.on<ActiveUserChanged>().listen((_) {
+      if (!mounted) return;
+      setState(() {
+        _drawerRestricted = _menuRestrictedByDefault;
+      });
+    });
+    _profileSwitcherSub = c.bus.on<ProfileSwitcherRequested>().listen((e) {
+      if (!mounted || c.kiosk.lockdownActive) return;
+      if (_drawer.value > 0) _closeDrawer();
+      unawaited(
+        showProfileSwitcherDialog(context, c, targetUserId: e.targetUserId),
+      );
+    });
     // A plugin's barcode scan opens over whatever is showing.
     c.plugins.camera?.presenter = _presentScan;
     // Dpad and keyboard navigation (issue #377), registered on both stages
@@ -1942,17 +1963,31 @@ class _KioskScreenState extends State<KioskScreen>
     // the Activity otherwise. The PIN dialog lives underneath that
     // overlay, so it lets touches through for the prompt's duration.
     if (c.kiosk.lockdownActive) {
-      // Skip the PIN for: a chosen person recognized at the kiosk.
-      if (c.kiosk.pinRequired && !c.kiosk.faceSkipsPin(lockdown: true)) {
+      // Skip the PIN for: a chosen person recognized at the kiosk, or an
+      // active user whose role allows disabling Lockdown Mode.
+      final activeBypass =
+          c.users.multiUserConfigured &&
+          !c.users.activeUser.value.isGuest &&
+          (c.users.activeRole.permissions.admin ||
+              c.users.activeCanUnlockLockdown);
+      if (!activeBypass &&
+          c.kiosk.pinRequiredFor(lockdown: true) &&
+          !c.kiosk.faceSkipsPin(lockdown: true)) {
         await c.kiosk.setLockShieldPassThrough(true);
-        final ok = await _askPin();
+        final ok = await _askPin(lockdown: true);
         await c.kiosk.setLockShieldPassThrough(false);
         if (!ok || !mounted) return;
       }
       await c.settings.set(defs.lockdownEnabled, false);
       return;
     }
-    if (c.kiosk.pinRequired && !c.kiosk.faceSkipsPin(lockdown: false)) {
+    final activeAdmin =
+        c.users.multiUserConfigured &&
+        !c.users.activeUser.value.isGuest &&
+        c.users.activeRole.permissions.admin;
+    if (!activeAdmin &&
+        c.kiosk.pinRequiredFor(lockdown: false) &&
+        !c.kiosk.faceSkipsPin(lockdown: false)) {
       final ok = await _askPin();
       if (!ok || !mounted) return;
     }
@@ -1974,16 +2009,32 @@ class _KioskScreenState extends State<KioskScreen>
   /// the full Menu. Under lockdown the shield takes every touch, so this
   /// is never reached there.
   Future<void> _unlockMenu() async {
-    if (c.kiosk.pinRequired && !c.kiosk.faceSkipsPin(lockdown: false)) {
+    final activeAdmin =
+        c.users.multiUserConfigured &&
+        !c.users.activeUser.value.isGuest &&
+        c.users.activeRole.permissions.admin;
+    if (!activeAdmin &&
+        c.kiosk.pinRequiredFor(lockdown: false) &&
+        !c.kiosk.faceSkipsPin(lockdown: false)) {
       final ok = await _askPin();
       if (!ok || !mounted) return;
     }
     await _compass.goMenu(unlocked: true);
   }
 
-  Future<bool> _askPin() async {
+  Future<bool> _askPin({bool lockdown = false}) async {
     final controller = TextEditingController();
     var failed = false;
+    bool tryUnlock(BuildContext dialogContext, String pin) {
+      final verdict = c.kiosk.verifyUnlockPin(pin, lockdown: lockdown);
+      if (!verdict.ok) return false;
+      if (verdict.user != null) {
+        c.users.switchActiveUser(verdict.user!.id, bypassPin: true);
+      }
+      Navigator.pop(dialogContext, true);
+      return true;
+    }
+
     final route = DialogRoute<bool>(
       context: context,
       builder: (context) => StatefulBuilder(
@@ -1999,9 +2050,7 @@ class _KioskScreenState extends State<KioskScreen>
               errorText: failed ? kioskText(context, "Wrong PIN") : null,
             ),
             onSubmitted: (v) {
-              if (c.kiosk.pinMatches(v)) {
-                Navigator.pop(context, true);
-              } else {
+              if (!tryUnlock(context, v)) {
                 setDialogState(() => failed = true);
               }
             },
@@ -2013,9 +2062,7 @@ class _KioskScreenState extends State<KioskScreen>
             ),
             FilledButton(
               onPressed: () {
-                if (c.kiosk.pinMatches(controller.text)) {
-                  Navigator.pop(context, true);
-                } else {
+                if (!tryUnlock(context, controller.text)) {
                   setDialogState(() => failed = true);
                 }
               },
@@ -2050,6 +2097,8 @@ class _KioskScreenState extends State<KioskScreen>
     _compass.dispose();
     _settingsSub?.cancel();
     _gestureSub?.cancel();
+    _activeUserSub?.cancel();
+    _profileSwitcherSub?.cancel();
     _gestureResultSub?.cancel();
     _consoleReqSub?.cancel();
     _rebuildSub?.cancel();
@@ -2395,7 +2444,7 @@ class _KioskScreenState extends State<KioskScreen>
                     // one (which mode is decided as the drag starts).
                     if (!open &&
                         !_compass.enabled &&
-                        (!c.kiosk.locked || _quickMenuAvailable))
+                        (!_menuRestrictedByDefault || _quickMenuAvailable))
                       Positioned(
                         left: 0,
                         top: 0,
@@ -2404,10 +2453,9 @@ class _KioskScreenState extends State<KioskScreen>
                         child: GestureDetector(
                           behavior: HitTestBehavior.translucent,
                           onHorizontalDragStart: (_) {
-                            if (_drawerRestricted != c.kiosk.locked) {
-                              setState(
-                                () => _drawerRestricted = c.kiosk.locked,
-                              );
+                            final want = _menuRestrictedByDefault;
+                            if (_drawerRestricted != want) {
+                              setState(() => _drawerRestricted = want);
                             }
                           },
                           onHorizontalDragUpdate: _drawerDragUpdate,
@@ -4473,15 +4521,24 @@ class _CompassMenu extends StatelessWidget {
       if (!compass.menuVisible.value) return const SizedBox.shrink();
       final c = compass.c;
       return Positioned.fill(
-        child: StreamBuilder<SettingChanged>(
-          stream: c.bus.on<SettingChanged>().where(_affectsMenu),
-          builder: (context, _) => KioskDrawer(
-            container: c,
-            tiles: true,
-            restricted: c.kiosk.locked && !compass.menuUnlocked.value,
-            onClose: () {},
-            onSettings: onSettings,
-            onUnlock: onUnlock,
+        child: ListenableBuilder(
+          listenable: Listenable.merge([
+            c.users.activeUser,
+            c.users.revision,
+          ]),
+          builder: (context, _) => StreamBuilder<SettingChanged>(
+            stream: c.bus.on<SettingChanged>().where(_affectsMenu),
+            builder: (context, _) => KioskDrawer(
+              container: c,
+              tiles: true,
+              restricted:
+                  ((c.kiosk.locked && !c.users.activeRole.permissions.admin) ||
+                      !c.users.canAdminister) &&
+                  !compass.menuUnlocked.value,
+              onClose: () {},
+              onSettings: onSettings,
+              onUnlock: onUnlock,
+            ),
           ),
         ),
       );

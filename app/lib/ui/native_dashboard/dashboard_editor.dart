@@ -20,6 +20,7 @@ import '../mdi_icon.dart';
 import '../picker_dialog.dart';
 import '../plugin_list_setting.dart';
 import '../toast.dart';
+import '../profile_switcher.dart' show usersMsg;
 import 'dashboard_cards.dart';
 import 'dashboard_layout.dart';
 import 'dashboard_theme.dart';
@@ -67,6 +68,11 @@ String cardTypeName(BuildContext context, String type) {
     'timers' => l.voiceTimers,
     'calendar' => l.calendarTitle,
     'todo' => l.todoTitle,
+    'profile-switcher' => usersMsg(
+      context,
+      'usersCardTitle',
+      'Profile switcher',
+    ),
     'energy-flow' => l.nativeDashboardsEnergyFlow,
     'markdown' => l.nativeDashboardsMarkdown,
     'template' => l.nativeDashboardsTemplateCard,
@@ -109,6 +115,11 @@ String _cardTypeHint(BuildContext context, String type) {
     'timers' => l.nativeDashboardsTimersHint,
     'calendar' => l.nativeDashboardsCalendarHint,
     'todo' => l.nativeDashboardsTodoHint,
+    'profile-switcher' => usersMsg(
+      context,
+      'usersCardHint',
+      'Show the active user and switch profiles.',
+    ),
     'energy-flow' => l.nativeDashboardsEnergyFlowHint,
     'markdown' => l.nativeDashboardsMarkdownHint,
     'template' => l.nativeDashboardsTemplateCardHint,
@@ -155,6 +166,7 @@ const _cardTypeIcons = {
   'timers': 'mdi:timer-outline',
   'calendar': 'mdi:calendar',
   'todo': 'mdi:format-list-checks',
+  'profile-switcher': 'mdi:account-switch-outline',
   'energy-flow': 'mdi:home-lightning-bolt-outline',
   'markdown': 'mdi:language-markdown-outline',
   'template': 'mdi:code-braces',
@@ -172,6 +184,7 @@ const cardTypeGroups = {
     'button',
     'mini-media-player',
     'timers',
+    'profile-switcher',
   ],
   'information': [
     'sensor',

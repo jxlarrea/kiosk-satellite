@@ -68,6 +68,8 @@ import 'managers/camera/kiosk_cameras.dart';
 import 'managers/native_dashboards/dashboard_media.dart';
 import 'managers/native_dashboards/dashboard_calendar.dart';
 import 'managers/native_dashboards/dashboard_todo.dart';
+import 'managers/native_dashboards/dashboard_users.dart';
+import 'managers/users/user_model.dart' show KioskRole, KioskUser;
 import 'managers/native_dashboards/dashboard_timers.dart';
 import 'managers/native_dashboards/native_dashboard_manager.dart';
 import 'managers/music_library/music_library_manager.dart';
@@ -102,6 +104,7 @@ import 'managers/voice/voice_requests_manager.dart';
 import 'managers/ground_control/ground_control_manager.dart';
 import 'managers/ground_control/mine.dart';
 import 'managers/ground_control/recognition_cards.dart';
+import 'managers/users/user_manager.dart';
 import 'managers/voice_timers/shared_timers_manager.dart';
 import 'managers/companion/companion_manager.dart';
 import 'managers/battery_saver/battery_saver_manager.dart';
@@ -402,6 +405,7 @@ class AppContainer {
           ..timers = _KioskDashboardTimers(this)
           ..calendar = _KioskDashboardCalendar(this)
           ..todo = _KioskDashboardTodo(this)
+          ..users = _KioskDashboardUsers(this)
           ..onFeedback = _nativeDashboardFeedback
           ..cameraStream = homeAssistant.cameraStreamUrl
           ..cameraSnapshot = homeAssistant.cameraSnapshotTarget
@@ -498,19 +502,53 @@ class AppContainer {
     );
     groundControl = GroundControlManager(bus, commands, log, settings);
     recognitionCards = RecognitionCards(bus, commands, log, settings);
+    users = UserManager(
+      bus,
+      commands,
+      log,
+      settings,
+      groundControlPeople: () => groundControl.people,
+    );
+    musicLibrary.maTokenForPicker = users.resolveMaTokenForPicker;
+    kiosk.users = users;
+    gestures.roleAllowsGestures = () =>
+        users.multiUserConfigured &&
+        users.activeRole.permissions.gesturesGlance;
+    glance.roleAllowsGlance = () =>
+        users.multiUserConfigured &&
+        users.activeRole.permissions.gesturesGlance;
     voiceRequests.speaking = () => groundControl.speaking;
-    // The calendar finds the people at the kiosk's calendars from what
-    // Ground Control keeps for them, as voice finds "my calendar".
-    calendar.personThings = (id) => thingsOf(id, groundControl.people);
-    todo.personThings = (id) => thingsOf(id, groundControl.people);
-    // Voice's "my list" for someone Ground Control keeps no list for: the
-    // one Settings > To-do links to their person or names after them.
-    groundControl.mineFallback = (thing, speaker) => thing == 'todo_list'
-        ? todo.listFor(speaker, everywhere: true)?.entity
-        : null;
+    // Personal calendars, to-do lists, playlists and Home Assistant person
+    // links come from Users & Roles when configured there, falling back to
+    // Ground Control's legacy person properties.
+    calendar.personThings = (id) => {
+      ...thingsOf(id, groundControl.people),
+      ...users.thingsForGroundControlId(id),
+    };
+    todo.personThings = (id) => {
+      ...thingsOf(id, groundControl.people),
+      ...users.thingsForGroundControlId(id),
+    };
+    groundControl.personEntityOf = (id) =>
+        users.thingsForGroundControlId(id)['person'];
+    groundControl.mineOverride = (thing, speaker) {
+      final matched = users.userForSpeaker(speaker);
+      return matched == null ? null : users.personalThingOf(matched, thing);
+    };
+    groundControl.mineFallback = (thing, speaker) {
+      final matched = users.userForSpeaker(speaker);
+      if (matched != null) {
+        final configured = users.personalThingOf(matched, thing);
+        if (configured != null) return configured;
+      }
+      return thing == 'todo_list'
+          ? todo.listFor(speaker, everywhere: true)?.entity
+          : null;
+    };
     groundControl.mineOthers = (thing) =>
-        thing == 'todo_list' &&
-        todo.lists.value.any((l) => l.on && l.person.isNotEmpty);
+        users.anyUserHasThing(thing) ||
+        (thing == 'todo_list' &&
+            todo.lists.value.any((l) => l.on && l.person.isNotEmpty));
     // It follows what the managers above are doing, through the bus and
     // the media players' own states.
     leds = LedManager(
@@ -881,6 +919,7 @@ class AppContainer {
   late final VoiceRequestsManager voiceRequests;
   late final GroundControlManager groundControl;
   late final RecognitionCards recognitionCards;
+  late final UserManager users;
   late final LedManager leds;
   late final PageStateManager pageState;
 
@@ -902,6 +941,7 @@ class AppContainer {
     browser,
     camera,
     jsApi,
+    users,
     kiosk,
     // After kiosk: it listens for the AppLaunched its launchApp emits,
     // and its bringToFront/screenOn calls resolve at execute time.
@@ -1459,6 +1499,48 @@ class _KioskDashboardCalendar implements DashboardCalendar {
 
   @override
   void unwatch(Object holder) => c.calendar.unwatch(holder);
+}
+
+class _KioskDashboardUsers implements DashboardUsers {
+  _KioskDashboardUsers(this.c);
+
+  final AppContainer c;
+
+  @override
+  late final Listenable changes = Listenable.merge([
+    c.users.activeUser,
+    c.users.revision,
+    c.users.pictures,
+  ]);
+
+  @override
+  KioskUser get activeUser => c.users.activeUser.value;
+
+  @override
+  KioskRole get activeRole => c.users.activeRole;
+
+  @override
+  List<KioskUser> get selectableUsers => c.users.selectableUsers;
+
+  @override
+  bool get canSwitch =>
+      c.users.selectableUsers.length > 1 && c.users.activeCanSwitchProfiles;
+
+  @override
+  KioskRole roleOf(KioskUser user) => c.users.roleOf(user);
+
+  @override
+  bool requiresPin(KioskUser user) => c.users.requiresPinForManualSwitch(user);
+
+  @override
+  ({String url, Map<String, String> headers})? picture(String personEntity) =>
+      c.users.pictureRequest(personEntity);
+
+  @override
+  void openSwitcher({String? userId}) {
+    if (!canSwitch) return;
+    c.bus.publish(ProfileSwitcherRequested(targetUserId: userId));
+  }
 }
 
 class _KioskDashboardTodo implements DashboardTodo {

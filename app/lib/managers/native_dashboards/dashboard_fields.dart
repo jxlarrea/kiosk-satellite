@@ -19,6 +19,7 @@ import '../settings/definitions.dart'
 import 'dashboard_editing.dart' show cardEntityDomains, cardNeedsEntity;
 import 'dashboard_energy.dart';
 import 'dashboard_model.dart';
+import 'dashboard_users.dart' show profileSwitcherLayouts;
 import 'dashboard_yaml.dart';
 import 'plugin_cards.dart';
 
@@ -939,6 +940,11 @@ final Map<String, Map<String, Field>> cardFields = {
     'add_button': _flag,
     'confirm': _flag,
     ..._tapAndHold,
+  },
+  'profile-switcher': const {
+    'name': _textOrNumber,
+    'layout': Field('s', values: profileSwitcherLayouts),
+    'show_role': _flag,
   },
   // Each part of the diagram is an object of its own, with its sensor
   // under `entity`.

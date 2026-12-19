@@ -370,6 +370,18 @@ class CompassController {
   /// Menu, as it opens the full drawer. The dashboard is the kiosk itself
   /// and always shows; so does the center, which a swipe never skips.
   bool _allowedLocked(CompassView view) {
+    if (c.users.multiUserConfigured) {
+      if (menuUnlocked.value || c.users.canAdminister) return true;
+      final locked = c.kiosk.locked;
+      if (view.kind == 'menu') {
+        if (locked && !c.settings.get(defs.kioskAllowDrawer)) return false;
+        return KioskDrawer.visibleItems(c, restricted: true).isNotEmpty ||
+            c.users.showSwitcherInMenus;
+      }
+      final perms = c.users.activeRole.permissions;
+      final kind = view.kind == 'app_launcher' ? 'apps' : view.kind;
+      return perms.allowsCompassKind(kind);
+    }
     if (!c.kiosk.locked) return true;
     bool allowed(defs.SettingDef<bool> action) => c.settings.get(action);
     return switch (view.kind) {

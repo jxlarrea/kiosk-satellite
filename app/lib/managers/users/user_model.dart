@@ -1,0 +1,749 @@
+import 'dart:convert';
+
+import 'package:flutter/foundation.dart';
+
+import '../calendar/calendar_model.dart' show calendarPalette, parseRgb;
+
+const adminRoleId = 'admin';
+const guestRoleId = 'guest';
+const householdRoleId = 'household';
+const restrictedRoleId = 'restricted';
+const guestUserId = 'guest';
+
+/// Capabilities a role grants when multi-user mode is active.
+@immutable
+class RolePermissions {
+  const RolePermissions({
+    this.admin = false,
+    this.switchProfiles = true,
+    this.unlockLockdown = false,
+    this.dashboards = true,
+    this.media = true,
+    this.alarmsTimers = true,
+    this.calendarTodo = false,
+    this.cameras = false,
+    this.intercom = false,
+    this.apps = false,
+    this.controls = false,
+    this.gesturesGlance = false,
+  });
+
+  static const all = RolePermissions(
+    admin: true,
+    switchProfiles: true,
+    unlockLockdown: true,
+    dashboards: true,
+    media: true,
+    alarmsTimers: true,
+    calendarTodo: true,
+    cameras: true,
+    intercom: true,
+    apps: true,
+    controls: true,
+    gesturesGlance: true,
+  );
+
+  static const householdDefault = RolePermissions(
+    admin: false,
+    switchProfiles: true,
+    unlockLockdown: true,
+    dashboards: true,
+    media: true,
+    alarmsTimers: true,
+    calendarTodo: true,
+    cameras: true,
+    intercom: true,
+    apps: true,
+    controls: true,
+    gesturesGlance: true,
+  );
+
+  static const restrictedDefault = RolePermissions(
+    admin: false,
+    switchProfiles: false,
+    unlockLockdown: false,
+    dashboards: true,
+    media: true,
+    alarmsTimers: true,
+    calendarTodo: true,
+    cameras: false,
+    intercom: false,
+    apps: false,
+    controls: false,
+    gesturesGlance: false,
+  );
+
+  static const guestDefault = RolePermissions(
+    admin: false,
+    switchProfiles: true,
+    unlockLockdown: false,
+    dashboards: true,
+    media: true,
+    alarmsTimers: true,
+    calendarTodo: false,
+    cameras: false,
+    intercom: false,
+    apps: false,
+    controls: false,
+    gesturesGlance: false,
+  );
+
+  final bool admin;
+  final bool switchProfiles;
+  final bool unlockLockdown;
+  final bool dashboards;
+  final bool media;
+  final bool alarmsTimers;
+  final bool calendarTodo;
+  final bool cameras;
+  final bool intercom;
+  final bool apps;
+  final bool controls;
+  final bool gesturesGlance;
+
+  static const permissionKeys = [
+    'admin',
+    'switchProfiles',
+    'unlockLockdown',
+    'dashboards',
+    'media',
+    'alarmsTimers',
+    'calendarTodo',
+    'cameras',
+    'intercom',
+    'apps',
+    'controls',
+    'gesturesGlance',
+  ];
+
+  bool allowsDrawerItem(String id) => switch (id) {
+    'settings' || 'clear_cache' || 'restart' || 'exit' => admin,
+    'dashboard' || 'ha_kiosk' => dashboards || admin,
+    'music_library' || 'music_assistant' || 'player' || 'now_playing' =>
+      media || admin,
+    'alarms' || 'timers' => alarmsTimers || admin,
+    'calendar' || 'todo' => calendarTodo || admin,
+    'camera' => cameras || admin,
+    'intercom' => intercom || admin,
+    'apps' => apps || admin,
+    'screensaver' || 'lockdown' || 'hold' || 'battery_saver' || 'theme' =>
+      controls || admin,
+    _ => controls || admin,
+  };
+
+  bool allowsCompassKind(String kind) => switch (kind) {
+    'dashboard' || 'native_dashboard' => dashboards || admin,
+    'music_library' || 'music_assistant' || 'now_playing' => media || admin,
+    'alarms' || 'timers' => alarmsTimers || admin,
+    'calendar' || 'todo' => calendarTodo || admin,
+    'camera' => cameras || admin,
+    'intercom' => intercom || admin,
+    'apps' => apps || admin,
+    'menu' =>
+      admin ||
+          dashboards ||
+          media ||
+          alarmsTimers ||
+          calendarTodo ||
+          cameras ||
+          intercom ||
+          apps ||
+          controls,
+    _ => controls || admin,
+  };
+
+  factory RolePermissions.fromJson(
+    Object? raw, {
+    RolePermissions fallback = guestDefault,
+  }) {
+    if (raw is! Map) return fallback;
+    bool flag(String key, bool def) =>
+        raw[key] is bool ? raw[key] as bool : def;
+    final adminOn = flag('admin', fallback.admin);
+    if (adminOn) return all;
+    return RolePermissions(
+      admin: false,
+      switchProfiles: flag('switchProfiles', fallback.switchProfiles),
+      unlockLockdown: flag('unlockLockdown', fallback.unlockLockdown),
+      dashboards: flag('dashboards', fallback.dashboards),
+      media: flag('media', fallback.media),
+      alarmsTimers: flag('alarmsTimers', fallback.alarmsTimers),
+      calendarTodo: flag('calendarTodo', fallback.calendarTodo),
+      cameras: flag('cameras', fallback.cameras),
+      intercom: flag('intercom', fallback.intercom),
+      apps: flag('apps', fallback.apps),
+      controls: flag('controls', fallback.controls),
+      gesturesGlance: flag('gesturesGlance', fallback.gesturesGlance),
+    );
+  }
+
+  RolePermissions copyWith({
+    bool? admin,
+    bool? switchProfiles,
+    bool? unlockLockdown,
+    bool? dashboards,
+    bool? media,
+    bool? alarmsTimers,
+    bool? calendarTodo,
+    bool? cameras,
+    bool? intercom,
+    bool? apps,
+    bool? controls,
+    bool? gesturesGlance,
+  }) {
+    final nextAdmin = admin ?? this.admin;
+    if (nextAdmin) return all;
+    return RolePermissions(
+      admin: false,
+      switchProfiles: switchProfiles ?? this.switchProfiles,
+      unlockLockdown: unlockLockdown ?? this.unlockLockdown,
+      dashboards: dashboards ?? this.dashboards,
+      media: media ?? this.media,
+      alarmsTimers: alarmsTimers ?? this.alarmsTimers,
+      calendarTodo: calendarTodo ?? this.calendarTodo,
+      cameras: cameras ?? this.cameras,
+      intercom: intercom ?? this.intercom,
+      apps: apps ?? this.apps,
+      controls: controls ?? this.controls,
+      gesturesGlance: gesturesGlance ?? this.gesturesGlance,
+    );
+  }
+
+  Map<String, Object?> toJson() => {
+    'admin': admin,
+    'switchProfiles': switchProfiles,
+    'unlockLockdown': unlockLockdown,
+    'dashboards': dashboards,
+    'media': media,
+    'alarmsTimers': alarmsTimers,
+    'calendarTodo': calendarTodo,
+    'cameras': cameras,
+    'intercom': intercom,
+    'apps': apps,
+    'controls': controls,
+    'gesturesGlance': gesturesGlance,
+  };
+
+  @override
+  bool operator ==(Object other) =>
+      other is RolePermissions &&
+      other.admin == admin &&
+      other.switchProfiles == switchProfiles &&
+      other.unlockLockdown == unlockLockdown &&
+      other.dashboards == dashboards &&
+      other.media == media &&
+      other.alarmsTimers == alarmsTimers &&
+      other.calendarTodo == calendarTodo &&
+      other.cameras == cameras &&
+      other.intercom == intercom &&
+      other.apps == apps &&
+      other.controls == controls &&
+      other.gesturesGlance == gesturesGlance;
+
+  @override
+  int get hashCode => Object.hash(
+    admin,
+    switchProfiles,
+    unlockLockdown,
+    dashboards,
+    media,
+    alarmsTimers,
+    calendarTodo,
+    cameras,
+    intercom,
+    apps,
+    controls,
+    gesturesGlance,
+  );
+}
+
+/// A role that users can hold. Admin and Guest are non-removable; Household,
+/// Restricted and custom roles can be edited, renamed and deleted.
+@immutable
+class KioskRole {
+  const KioskRole({
+    required this.id,
+    required this.name,
+    required this.permissions,
+  });
+
+  static const builtInAdmin = KioskRole(
+    id: adminRoleId,
+    name: 'Admin',
+    permissions: RolePermissions.all,
+  );
+
+  static const seededHousehold = KioskRole(
+    id: householdRoleId,
+    name: 'Household',
+    permissions: RolePermissions.householdDefault,
+  );
+
+  static const seededRestricted = KioskRole(
+    id: restrictedRoleId,
+    name: 'Restricted',
+    permissions: RolePermissions.restrictedDefault,
+  );
+
+  static const builtInGuest = KioskRole(
+    id: guestRoleId,
+    name: 'Guest',
+    permissions: RolePermissions.guestDefault,
+  );
+
+  static const defaultRoles = [
+    builtInAdmin,
+    seededHousehold,
+    seededRestricted,
+    builtInGuest,
+  ];
+
+  final String id;
+  final String name;
+  final RolePermissions permissions;
+
+  bool get isAdminRole => id == adminRoleId;
+  bool get isGuestRole => id == guestRoleId;
+  bool get removable => !isAdminRole && !isGuestRole;
+
+  KioskRole normalized() {
+    if (isAdminRole) {
+      return KioskRole(
+        id: adminRoleId,
+        name: name.trim().isEmpty ? 'Admin' : name.trim(),
+        permissions: RolePermissions.all,
+      );
+    }
+    if (isGuestRole) {
+      return KioskRole(
+        id: guestRoleId,
+        name: name.trim().isEmpty ? 'Guest' : name.trim(),
+        permissions: permissions.copyWith(admin: false),
+      );
+    }
+    return KioskRole(
+      id: id.trim(),
+      name: name.trim(),
+      permissions: permissions,
+    );
+  }
+
+  static KioskRole? fromJson(Object? raw) {
+    if (raw is! Map) return null;
+    final id = '${raw['id'] ?? ''}'.trim();
+    if (id.isEmpty || id.length > 64) return null;
+    final fallbackName = switch (id) {
+      adminRoleId => 'Admin',
+      householdRoleId => 'Household',
+      restrictedRoleId => 'Restricted',
+      guestRoleId => 'Guest',
+      _ => '',
+    };
+    final name = '${raw['name'] ?? ''}'.trim();
+    final effectiveName = name.isEmpty ? fallbackName : name;
+    if (effectiveName.isEmpty) return null;
+    final fallbackPerms = switch (id) {
+      adminRoleId => RolePermissions.all,
+      householdRoleId => RolePermissions.householdDefault,
+      restrictedRoleId => RolePermissions.restrictedDefault,
+      _ => RolePermissions.guestDefault,
+    };
+    return KioskRole(
+      id: id,
+      name: effectiveName,
+      permissions: id == adminRoleId
+          ? RolePermissions.all
+          : RolePermissions.fromJson(
+              raw['permissions'],
+              fallback: fallbackPerms,
+            ),
+    ).normalized();
+  }
+
+  KioskRole copyWith({
+    String? name,
+    RolePermissions? permissions,
+  }) => KioskRole(
+    id: id,
+    name: name ?? this.name,
+    permissions: permissions ?? this.permissions,
+  ).normalized();
+
+  Map<String, Object?> toJson() => {
+    'id': id,
+    'name': name,
+    'removable': removable,
+    'permissions': permissions.toJson(),
+  };
+
+  @override
+  bool operator ==(Object other) =>
+      other is KioskRole &&
+      other.id == id &&
+      other.name == name &&
+      other.permissions == permissions;
+
+  @override
+  int get hashCode => Object.hash(id, name, permissions);
+}
+
+/// Converts either `#RRGGBB` (Ground Control) or `R,G,B` (Calendar/To-do
+/// palette) into normalized `R,G,B`.
+String normalizeUserColor(String? raw, {int index = 0}) {
+  final trimmed = (raw ?? '').trim();
+  if (trimmed.startsWith('#') && trimmed.length == 7) {
+    final r = int.tryParse(trimmed.substring(1, 3), radix: 16);
+    final g = int.tryParse(trimmed.substring(3, 5), radix: 16);
+    final b = int.tryParse(trimmed.substring(5, 7), radix: 16);
+    if (r != null && g != null && b != null) return '$r,$g,$b';
+  }
+  if (trimmed.contains(',')) {
+    final rgb = parseRgb(trimmed);
+    if (rgb != null) return '${rgb.$1},${rgb.$2},${rgb.$3}';
+  }
+  return calendarPalette[index % calendarPalette.length].rgb;
+}
+
+/// Converts normalized `R,G,B` to `#RRGGBB`.
+String userColorHex(String rgb) {
+  final (r, g, b) = parseRgb(rgb) ?? (107, 114, 128);
+  String hex(int v) => v.clamp(0, 255).toRadixString(16).padLeft(2, '0');
+  return '#${hex(r)}${hex(g)}${hex(b)}';
+}
+
+/// A local user in Kiosk Satellite. Guest is fixed and never linked to
+/// external accounts.
+@immutable
+class KioskUser {
+  const KioskUser({
+    required this.id,
+    required this.name,
+    required this.roleId,
+    this.color = '107,114,128',
+    this.personEntity = '',
+    this.haUserId = '',
+    this.groundControlId = '',
+    this.musicAssistantUserId = '',
+    this.requirePinToSwitch = false,
+    this.dashboard = '',
+    this.calendars = const [],
+    this.todoList = '',
+    this.playlist = '',
+    this.pipeline = '',
+  });
+
+  static const guest = KioskUser(
+    id: guestUserId,
+    name: 'Guest',
+    roleId: guestRoleId,
+    color: '107,114,128',
+  );
+
+  final String id;
+  final String name;
+  final String roleId;
+  final String color;
+  final String personEntity;
+  final String haUserId;
+  final String groundControlId;
+  final String musicAssistantUserId;
+  final bool requirePinToSwitch;
+  final String dashboard;
+  final List<String> calendars;
+  final String todoList;
+  final String playlist;
+  final String pipeline;
+
+  bool get isGuest => id == guestUserId;
+
+  static KioskUser? fromJson(Object? raw, {int index = 0}) {
+    if (raw is! Map) return null;
+    final id = '${raw['id'] ?? ''}'.trim();
+    if (id.isEmpty || id.length > 64 || id == guestUserId) return null;
+    final name = '${raw['name'] ?? ''}'.trim();
+    if (name.isEmpty) return null;
+    final roleId = '${raw['roleId'] ?? ''}'.trim();
+    final person = '${raw['personEntity'] ?? ''}'.trim();
+    final calendarsRaw = raw['calendars'];
+    final calendars = <String>[
+      if (calendarsRaw is List)
+        for (final item in calendarsRaw)
+          if ('$item'.trim().startsWith('calendar.')) '$item'.trim(),
+    ];
+    final todo = '${raw['todoList'] ?? ''}'.trim();
+    return KioskUser(
+      id: id,
+      name: name,
+      roleId: roleId.isEmpty ? householdRoleId : roleId,
+      color: normalizeUserColor('${raw['color'] ?? ''}', index: index),
+      personEntity: person.startsWith('person.') ? person : '',
+      haUserId: '${raw['haUserId'] ?? ''}'.trim(),
+      groundControlId: '${raw['groundControlId'] ?? ''}'.trim(),
+      musicAssistantUserId: '${raw['musicAssistantUserId'] ?? ''}'.trim(),
+      requirePinToSwitch: raw['requirePinToSwitch'] == true,
+      dashboard: '${raw['dashboard'] ?? ''}'.trim(),
+      calendars: List.unmodifiable(calendars),
+      todoList: todo.startsWith('todo.') ? todo : '',
+      playlist: '${raw['playlist'] ?? ''}'.trim(),
+      pipeline: '${raw['pipeline'] ?? ''}'.trim(),
+    );
+  }
+
+  KioskUser copyWith({
+    String? name,
+    String? roleId,
+    String? color,
+    String? personEntity,
+    String? haUserId,
+    String? groundControlId,
+    String? musicAssistantUserId,
+    bool? requirePinToSwitch,
+    String? dashboard,
+    List<String>? calendars,
+    String? todoList,
+    String? playlist,
+    String? pipeline,
+  }) => isGuest
+      ? guest
+      : KioskUser(
+          id: id,
+          name: name ?? this.name,
+          roleId: roleId ?? this.roleId,
+          color: color ?? this.color,
+          personEntity: personEntity ?? this.personEntity,
+          haUserId: haUserId ?? this.haUserId,
+          groundControlId: groundControlId ?? this.groundControlId,
+          musicAssistantUserId:
+              musicAssistantUserId ?? this.musicAssistantUserId,
+          requirePinToSwitch: requirePinToSwitch ?? this.requirePinToSwitch,
+          dashboard: dashboard ?? this.dashboard,
+          calendars: calendars == null
+              ? this.calendars
+              : List.unmodifiable(calendars),
+          todoList: todoList ?? this.todoList,
+          playlist: playlist ?? this.playlist,
+          pipeline: pipeline ?? this.pipeline,
+        );
+
+  Map<String, Object?> toJson() => {
+    'id': id,
+    'name': name,
+    'roleId': roleId,
+    'color': color,
+    if (personEntity.isNotEmpty) 'personEntity': personEntity,
+    if (haUserId.isNotEmpty) 'haUserId': haUserId,
+    if (groundControlId.isNotEmpty) 'groundControlId': groundControlId,
+    if (musicAssistantUserId.isNotEmpty)
+      'musicAssistantUserId': musicAssistantUserId,
+    if (requirePinToSwitch) 'requirePinToSwitch': true,
+    if (dashboard.isNotEmpty) 'dashboard': dashboard,
+    if (calendars.isNotEmpty) 'calendars': calendars,
+    if (todoList.isNotEmpty) 'todoList': todoList,
+    if (playlist.isNotEmpty) 'playlist': playlist,
+    if (pipeline.isNotEmpty) 'pipeline': pipeline,
+  };
+
+  @override
+  bool operator ==(Object other) =>
+      other is KioskUser &&
+      other.id == id &&
+      other.name == name &&
+      other.roleId == roleId &&
+      other.color == color &&
+      other.personEntity == personEntity &&
+      other.haUserId == haUserId &&
+      other.groundControlId == groundControlId &&
+      other.musicAssistantUserId == musicAssistantUserId &&
+      other.requirePinToSwitch == requirePinToSwitch &&
+      other.dashboard == dashboard &&
+      listEquals(other.calendars, calendars) &&
+      other.todoList == todoList &&
+      other.playlist == playlist &&
+      other.pipeline == pipeline;
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    name,
+    roleId,
+    color,
+    personEntity,
+    haUserId,
+    groundControlId,
+    musicAssistantUserId,
+    requirePinToSwitch,
+    dashboard,
+    Object.hashAll(calendars),
+    todoList,
+    playlist,
+    pipeline,
+  );
+}
+
+/// Decodes `users.roles`. Empty means the default four roles; any stored list
+/// preserves custom roles and deletions of Household or Restricted while
+/// guaranteeing Admin and Guest are present.
+List<KioskRole> decodeRoles(String raw) {
+  final trimmed = raw.trim();
+  if (trimmed.isEmpty) return KioskRole.defaultRoles;
+  try {
+    final decoded = jsonDecode(trimmed);
+    if (decoded is! List) return KioskRole.defaultRoles;
+    final seen = <String>{};
+    final parsed = <KioskRole>[];
+    for (final entry in decoded) {
+      final role = KioskRole.fromJson(entry);
+      if (role != null && seen.add(role.id)) parsed.add(role);
+    }
+    if (!seen.contains(adminRoleId)) {
+      parsed.insert(0, KioskRole.builtInAdmin);
+    }
+    if (!seen.contains(guestRoleId)) {
+      parsed.add(KioskRole.builtInGuest);
+    }
+    return List.unmodifiable(parsed);
+  } catch (_) {
+    return KioskRole.defaultRoles;
+  }
+}
+
+String encodeRoles(Iterable<KioskRole> roles) {
+  final seen = <String>{};
+  final out = <KioskRole>[];
+  for (final role in roles) {
+    final norm = role.normalized();
+    if (norm.id.isNotEmpty && norm.name.isNotEmpty && seen.add(norm.id)) {
+      out.add(norm);
+    }
+  }
+  if (!seen.contains(adminRoleId)) out.insert(0, KioskRole.builtInAdmin);
+  if (!seen.contains(guestRoleId)) out.add(KioskRole.builtInGuest);
+  return jsonEncode([for (final r in out) r.toJson()]);
+}
+
+/// Decodes `users.directory` (excludes the fixed Guest user, which is always
+/// implicit).
+List<KioskUser> decodeUsers(String raw) {
+  final trimmed = raw.trim();
+  if (trimmed.isEmpty) return const [];
+  try {
+    final decoded = jsonDecode(trimmed);
+    if (decoded is! List) return const [];
+    final seen = <String>{guestUserId};
+    final out = <KioskUser>[];
+    for (var i = 0; i < decoded.length; i++) {
+      final user = KioskUser.fromJson(decoded[i], index: i);
+      if (user != null && seen.add(user.id)) out.add(user);
+    }
+    return List.unmodifiable(out);
+  } catch (_) {
+    return const [];
+  }
+}
+
+String encodeUsers(Iterable<KioskUser> users) => jsonEncode([
+  for (final u in users)
+    if (!u.isGuest) u.toJson(),
+]);
+
+/// Decodes a `{"<userId>": "<secret>"}` JSON map (`users.pins`,
+/// `users.ha_tokens`, `users.ma_tokens`).
+Map<String, String> decodeUserSecrets(String raw) {
+  final trimmed = raw.trim();
+  if (trimmed.isEmpty) return const {};
+  try {
+    final decoded = jsonDecode(trimmed);
+    if (decoded is! Map) return const {};
+    final out = <String, String>{};
+    for (final e in decoded.entries) {
+      final k = '${e.key}'.trim();
+      final v = '${e.value ?? ''}'.trim();
+      if (k.isNotEmpty && k != guestUserId && v.isNotEmpty) {
+        out[k] = v;
+      }
+    }
+    return Map.unmodifiable(out);
+  } catch (_) {
+    return const {};
+  }
+}
+
+String encodeUserSecrets(Map<String, String> secrets) {
+  final keys = secrets.keys
+      .where(
+        (k) =>
+            k.trim().isNotEmpty &&
+            k != guestUserId &&
+            (secrets[k]?.trim().isNotEmpty ?? false),
+      )
+      .toList()
+    ..sort();
+  if (keys.isEmpty) return '{}';
+  return jsonEncode({for (final k in keys) k: secrets[k]!.trim()});
+}
+
+/// Decodes `users.allowed_profiles`: an empty set means every user is shown
+/// on this kiosk.
+Set<String> decodeAllowedProfiles(String raw) {
+  final trimmed = raw.trim();
+  if (trimmed.isEmpty) return const {};
+  try {
+    final decoded = jsonDecode(trimmed);
+    if (decoded is! List) return const {};
+    return Set.unmodifiable({
+      for (final item in decoded)
+        if ('$item'.trim().isNotEmpty) '$item'.trim(),
+    });
+  } catch (_) {
+    return const {};
+  }
+}
+
+String encodeAllowedProfiles(Iterable<String> ids) => jsonEncode([
+  for (final id in ids)
+    if (id.trim().isNotEmpty) id.trim(),
+]);
+
+String? validateUsersJson(Object? raw) {
+  if (raw is! String) return 'Users directory must be a JSON string';
+  if (raw.trim().isEmpty) return null;
+  try {
+    final decoded = jsonDecode(raw);
+    return decoded is List ? null : 'Users directory must be a JSON array';
+  } catch (_) {
+    return 'Users directory is not valid JSON';
+  }
+}
+
+String? validateRolesJson(Object? raw) {
+  if (raw is! String) return 'Roles must be a JSON string';
+  if (raw.trim().isEmpty) return null;
+  try {
+    final decoded = jsonDecode(raw);
+    return decoded is List ? null : 'Roles must be a JSON array';
+  } catch (_) {
+    return 'Roles must be valid JSON';
+  }
+}
+
+String? validateUserSecretsJson(Object? raw) {
+  if (raw is! String) return 'User credentials must be a JSON string';
+  if (raw.trim().isEmpty) return null;
+  try {
+    final decoded = jsonDecode(raw);
+    return decoded is Map ? null : 'User credentials must be a JSON object';
+  } catch (_) {
+    return 'User credentials are not valid JSON';
+  }
+}
+
+String? validateAllowedProfilesJson(Object? raw) {
+  if (raw is! String) return 'Allowed users must be a JSON string';
+  if (raw.trim().isEmpty) return null;
+  try {
+    final decoded = jsonDecode(raw);
+    return decoded is List ? null : 'Allowed users must be a JSON array';
+  } catch (_) {
+    return 'Allowed users is not valid JSON';
+  }
+}

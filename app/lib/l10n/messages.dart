@@ -442,6 +442,10 @@ String settingsPageText(
   'Voice Satellite' => voiceText(context, english),
   // Its rows came from the Voice Match page and kept that catalog.
   'Ground Control' => voiceText(context, english),
+  'Users & Roles' => switch (english) {
+    'This Kiosk' => messageById(l10n(context), 'usersSectionThisKiosk', english),
+    _ => english,
+  },
   'ESPHome' => esphomeText(context, english),
   'Device' => deviceText(context, english),
   'Home Assistant' => haText(context, english),

@@ -96,6 +96,30 @@ export function musicPickName(pick) {
   return pick?.item?.title || (pick?.random ? randomName(pick.random) : '');
 }
 
+/** Resting field box that shows a music or playlist pick and opens the picker. */
+export function musicField({ onClick }) {
+  const box = document.createElement('button');
+  box.type = 'button';
+  box.className = 'dp-field ep-field alarm-music-field';
+  const lead = document.createElement('span');
+  lead.className = 'dp-field-icon';
+  lead.innerHTML = `<svg ${STROKE} width="20" height="20"><path d="M9 17.5V5.5l10-2v12M9 17.5a2.5 2.5 0 1 1-5 0a2.5 2.5 0 1 1 5 0zM19 15.5a2.5 2.5 0 1 1-5 0a2.5 2.5 0 1 1 5 0z"/></svg>`;
+  const text = document.createElement('span');
+  text.className = 'dp-field-text';
+  const chev = document.createElement('span');
+  chev.className = 'dp-field-chev';
+  chev.innerHTML = `<svg ${STROKE} width="20" height="20"><path d="M6 9l6 6 6-6"/></svg>`;
+  box.append(lead, text, chev);
+  box.addEventListener('click', onClick);
+  return {
+    el: box,
+    paint: (label, picked) => {
+      text.textContent = label;
+      lead.classList.toggle('primary', !!picked);
+    },
+  };
+}
+
 function wholeName(item) {
   switch (item.kind) {
     case 'album': return t('musicPickerWholeAlbum');
@@ -182,15 +206,30 @@ async function call(name, params) {
   }
 }
 
-export function pickMusic({ current = null } = {}) {
+export function pickMusic({
+  current = null,
+  playlistsOnly = false,
+  initialTitle = '',
+  maScope = null,
+  sourceLabel = '',
+} = {}) {
+  const scopeParams = maScope
+    ? {
+        ...(maScope.userId ? { maUser: maScope.userId } : {}),
+        ...(maScope.maUserId ? { maUserId: maScope.maUserId } : {}),
+        ...(maScope.maToken ? { maToken: maScope.maToken } : {}),
+        ...(maScope.clearMaToken ? { clearMaToken: true } : {}),
+      }
+    : {};
   return new Promise((resolve) => {
     const st = {
       sources: [], source: '', speakers: [], note: '', speaker: '', speakerName: '', followed: '',
       categories: [], randoms: [], search: false, browse: false,
       view: '', trail: [], rows: [], more: false, loading: true, error: '', gen: 0,
       query: '', kind: 'all',
-      item: current?.item || null, random: current?.item ? null : current?.random || null,
-      shuffle: current?.shuffle === true,
+      item: current?.item || null,
+      random: playlistsOnly ? null : (current?.item ? null : current?.random || null),
+      shuffle: playlistsOnly ? false : (current?.shuffle === true),
       previewing: false, previewBusy: false, menu: null,
     };
 
@@ -198,7 +237,7 @@ export function pickMusic({ current = null } = {}) {
     const card = el('div', 'mp');
     card.setAttribute('role', 'dialog');
     card.setAttribute('aria-modal', 'true');
-    card.setAttribute('aria-label', t('musicPickerTitle'));
+    card.setAttribute('aria-label', playlistsOnly ? t('libraryPlaylists') : t('musicPickerTitle'));
     back.appendChild(card);
     document.body.appendChild(back);
     const openedAt = Date.now();
@@ -242,32 +281,48 @@ export function pickMusic({ current = null } = {}) {
       const gen = ++st.gen;
       Object.assign(st, { loading: true, error: '', rows: [], trail: [] });
       render();
-      const info = await call('libraryPickerSource', { source: key, speaker: keep ?? '' });
+      const targetKey = playlistsOnly ? 'ma' : key;
+      const info = await call('libraryPickerSource', {
+        source: targetKey,
+        speaker: playlistsOnly ? '' : (keep ?? ''),
+        ...scopeParams,
+      });
       if (gen !== st.gen) return;
       Object.assign(pluginSourceNames, info.data?.names || {});
-      if (!info.ok) {
-        Object.assign(st, { loading: false, error: info.error === 'no_source' ? 'no_source' : info.error });
+      if (!info.ok || (playlistsOnly && info.data?.source !== 'ma')) {
+        Object.assign(st, {
+          loading: false,
+          error: !info.ok && info.error !== 'no_source' ? info.error : 'no_source',
+        });
         render();
         return;
       }
       const d = info.data;
-      st.sources = d.sources || [];
-      st.source = d.source;
+      st.sources = playlistsOnly ? ['ma'] : (d.sources || []);
+      st.source = playlistsOnly ? 'ma' : d.source;
       st.followed = d.followed || '';
-      st.speakers = d.speakers || [];
+      st.speakers = playlistsOnly ? [] : (d.speakers || []);
       st.note = d.note || '';
       const usable = st.speakers.filter((s) => s.available);
       const sp = usable.find((s) => s.pick === keep) || usable.find((s) => s.self)
         || usable.find((s) => s.pick === st.followed) || usable[0];
       st.speaker = sp?.pick ?? '';
       st.speakerName = sp?.name ?? '';
-      st.categories = d.categories || [];
-      st.randoms = d.random || [];
-      st.search = d.search === true;
-      st.browse = d.browse === true;
+      if (playlistsOnly) {
+        const playlistCats = (d.categories || []).filter((c) => c.kind === 'playlist' || c.key === 'playlists');
+        st.categories = playlistCats.length ? playlistCats : [{ key: 'playlists', kind: 'playlist' }];
+        st.randoms = [];
+        st.search = d.search === true;
+        st.browse = false;
+      } else {
+        st.categories = d.categories || [];
+        st.randoms = d.random || [];
+        st.search = d.search === true;
+        st.browse = d.browse === true;
+      }
       // A Home Assistant tree belongs to the speaker, which the first read
       // could not know.
-      if (st.source === 'ha' && st.speaker !== (keep ?? '')) {
+      if (!playlistsOnly && st.source === 'ha' && st.speaker !== (keep ?? '')) {
         await call('libraryPickerSource', { source: key, speaker: st.speaker });
       }
       const views = viewKeys();
@@ -289,7 +344,7 @@ export function pickMusic({ current = null } = {}) {
       st.error = '';
       if (!more) { st.rows = []; st.more = false; }
       render();
-      const base = { source: st.source, speaker: st.speaker };
+      const base = { source: st.source, speaker: st.speaker, ...scopeParams };
       let out = { ok: true, data: { items: [] } };
       if (st.trail.length) {
         out = await call('libraryPickerOpen', { ...base, item: st.trail[st.trail.length - 1] });
@@ -305,8 +360,16 @@ export function pickMusic({ current = null } = {}) {
       if (!out.ok) {
         st.error = out.error || 'failed';
       } else {
-        const items = out.data.items || [];
+        const rawItems = out.data.items || [];
+        const items = playlistsOnly && st.view === 'search'
+          ? rawItems.filter((i) => i.kind === 'playlist')
+          : rawItems;
         st.rows = more ? [...st.rows, ...items] : items;
+        if (!more && playlistsOnly && !st.item && initialTitle.trim()) {
+          const want = initialTitle.trim().toLowerCase();
+          const matched = items.find((i) => String(i.title || '').trim().toLowerCase() === want);
+          if (matched) st.item = matched;
+        }
         st.more = out.data.more === true;
       }
       render();
@@ -447,7 +510,7 @@ export function pickMusic({ current = null } = {}) {
 
       // Header
       const head = el('div', 'mp-head');
-      head.appendChild(el('h2', 'mp-title', t('musicPickerTitle')));
+      head.appendChild(el('h2', 'mp-title', playlistsOnly ? t('libraryPlaylists') : t('musicPickerTitle')));
       const search = el('label', `mp-search${st.search ? '' : ' disabled'}`);
       search.innerHTML = svg(ICONS.search, 20);
       const input = el('input');
@@ -471,14 +534,21 @@ export function pickMusic({ current = null } = {}) {
         search.appendChild(clear);
       }
       const pills = el('div', 'mp-pills');
-      pills.append(
-        pill(ICONS[st.source] || (st.source in pluginSourceNames ? ICONS.plugin : ICONS.ma), st.source ? sourceName(st.source) : '',
-          t('musicPickerSourceLabel', { name: st.source ? sourceName(st.source) : '' }),
-          st.sources.length > 1 ? () => { st.menu = st.menu === 'sources' ? null : 'sources'; render(); } : null),
-        pill(ICONS.volume, hasSpeaker() ? st.speakerName : t('musicPickerNoSpeakers'),
-          t('musicPickerSpeakerLabel', { name: hasSpeaker() ? st.speakerName : t('musicPickerNoSpeakers') }),
-          st.speakers.length ? () => { st.menu = st.menu === 'speakers' ? null : 'speakers'; render(); } : null),
-      );
+      if (playlistsOnly) {
+        const maText = sourceLabel.trim() || sourceName('ma');
+        pills.append(
+          pill(ICONS.ma, maText, t('musicPickerSourceLabel', { name: maText }), null),
+        );
+      } else {
+        pills.append(
+          pill(ICONS[st.source] || (st.source in pluginSourceNames ? ICONS.plugin : ICONS.ma), st.source ? sourceName(st.source) : '',
+            t('musicPickerSourceLabel', { name: st.source ? sourceName(st.source) : '' }),
+            st.sources.length > 1 ? () => { st.menu = st.menu === 'sources' ? null : 'sources'; render(); } : null),
+          pill(ICONS.volume, hasSpeaker() ? st.speakerName : t('musicPickerNoSpeakers'),
+            t('musicPickerSpeakerLabel', { name: hasSpeaker() ? st.speakerName : t('musicPickerNoSpeakers') }),
+            st.speakers.length ? () => { st.menu = st.menu === 'speakers' ? null : 'speakers'; render(); } : null),
+        );
+      }
       if (narrow) {
         head.append(pills, search);
       } else {
@@ -493,10 +563,12 @@ export function pickMusic({ current = null } = {}) {
       } else {
         if (wide) body.appendChild(nav());
         const main = el('div', 'mp-main');
-        if (!wide) main.appendChild(subbar(narrow));
+        if (!wide && !playlistsOnly) main.appendChild(subbar(narrow));
         if (wide) {
           main.appendChild(headRow());
-          if (st.view === 'search' && !st.trail.length && st.rows.length) main.appendChild(kindChips('mp-kinds'));
+          if (!playlistsOnly && st.view === 'search' && !st.trail.length && st.rows.length) {
+            main.appendChild(kindChips('mp-kinds'));
+          }
         }
         const content = el('div', 'mp-content');
         const opened = st.trail[st.trail.length - 1];
@@ -640,7 +712,7 @@ export function pickMusic({ current = null } = {}) {
             trailing: item.kind === 'track' ? trackLength(item.durationMs) : '',
             disabled: item.playable === false,
             onClick: () => select(item),
-            onOpen: item.expandable ? () => { st.trail.push(item); reload(); } : null,
+            onOpen: !playlistsOnly && item.expandable ? () => { st.trail.push(item); reload(); } : null,
             openLabel: t('musicPickerOpen', { title: item.title }),
           }));
         });
@@ -687,7 +759,7 @@ export function pickMusic({ current = null } = {}) {
         ? [kindName(st.item.kind), st.item.subtitle].filter(Boolean).join(' · ')
         : st.random ? t('musicPickerRandomEach') : t('musicPickerNothingHint')));
       sel.appendChild(text);
-      if (p && hasSpeaker()) {
+      if (!playlistsOnly && p && hasSpeaker()) {
         const prev = el('button', `mp-preview icon-btn${st.previewing ? ' on' : ''}`);
         prev.type = 'button';
         const label = st.previewing ? t('musicPickerStopPreview') : t('musicPickerPreview');
@@ -700,26 +772,29 @@ export function pickMusic({ current = null } = {}) {
         sel.appendChild(prev);
       }
       const ctl = el('div', 'mp-ctl');
-      const can = canShuffle(st.item, st.random);
-      const sh = el('label', `mp-shuffle${can ? '' : ' off'}`);
-      sh.appendChild(el('span', '', t('musicPickerShuffle')));
-      const sw = el('span', 'switch');
-      const box = el('input');
-      box.type = 'checkbox';
-      box.checked = can && st.shuffle;
-      box.disabled = !can;
-      box.setAttribute('aria-label', t('musicPickerShuffle'));
-      box.addEventListener('change', () => { st.shuffle = box.checked; if (st.previewing) startPreview(); });
-      sw.append(box, el('span', 'slider'));
-      sh.appendChild(sw);
+      if (!playlistsOnly) {
+        const can = canShuffle(st.item, st.random);
+        const sh = el('label', `mp-shuffle${can ? '' : ' off'}`);
+        sh.appendChild(el('span', '', t('musicPickerShuffle')));
+        const sw = el('span', 'switch');
+        const box = el('input');
+        box.type = 'checkbox';
+        box.checked = can && st.shuffle;
+        box.disabled = !can;
+        box.setAttribute('aria-label', t('musicPickerShuffle'));
+        box.addEventListener('change', () => { st.shuffle = box.checked; if (st.previewing) startPreview(); });
+        sw.append(box, el('span', 'slider'));
+        sh.appendChild(sw);
+        ctl.appendChild(sh);
+      }
       const cancel = el('button', 'btn-text', t('commonCancel'));
       cancel.type = 'button';
       cancel.addEventListener('click', () => finish(null));
       const choose = el('button', 'btn-primary', t('commonChoose'));
       choose.type = 'button';
-      choose.disabled = !p || !hasSpeaker();
+      choose.disabled = playlistsOnly ? !st.item : (!p || !hasSpeaker());
       choose.addEventListener('click', async () => { await stopPreview(); finish(pick()); });
-      ctl.append(sh, el('div', 'mp-spacer'), cancel, choose);
+      ctl.append(el('div', 'mp-spacer'), cancel, choose);
       foot.append(sel, ctl);
       if (narrow) foot.classList.add('stacked');
       return foot;

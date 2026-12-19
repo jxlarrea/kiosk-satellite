@@ -87,6 +87,7 @@ Map<String, Object?> resolveMine(
   String thing,
   Speaking? speaking,
   List<Map<String, Object?>> people, {
+  String? Function(Speaking speaker)? override,
   String? Function(Speaking speaker)? fallback,
   bool othersHave = false,
 }) {
@@ -103,6 +104,7 @@ Map<String, Object?> resolveMine(
         return things is Map && '${things[thing] ?? ''}'.trim().isNotEmpty;
       });
   final own =
+      (speaking == null ? null : override?.call(speaking)) ??
       speaking?.things[thing] ??
       (speaking == null ? null : fallback?.call(speaking));
   final status = own != null

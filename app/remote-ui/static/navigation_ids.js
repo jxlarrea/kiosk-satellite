@@ -83,5 +83,7 @@ export const navigationMessageIds = {
   "Native Dashboards": "settingsMenuNativeDashboards",
   "Dashboards and user interface": "settingsMenuNativeDashboardsSummary",
   "To-do": "todoTitle",
-  "To-do lists from Home Assistant": "settingsMenuTodoSummary"
+  "To-do lists from Home Assistant": "settingsMenuTodoSummary",
+  "Users & Roles": "usersTitle",
+  "Local users, roles and account links": "settingsMenuUsersSummary"
 };

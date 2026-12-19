@@ -12,6 +12,7 @@ import '../managers/sendspin/music_assistant_api.dart';
 import '../managers/settings/definitions.dart' as defs;
 import '../managers/update/update_manager.dart';
 import 'kit.dart';
+import 'profile_switcher.dart';
 import 'theme.dart';
 import 'toast.dart';
 
@@ -66,64 +67,80 @@ class KioskDrawer extends StatelessWidget {
   /// the menu. The kiosk screen asks this too, so a locked kiosk with
   /// nothing to offer never mounts the edge swipe.
   static List<String> visibleItems(AppContainer c, {required bool restricted}) {
-    bool allowed(defs.SettingDef<bool> action) =>
-        !restricted || c.settings.get(action);
+    final multiUser = c.users.multiUserConfigured;
+    final rolePerms = c.users.activeRole.permissions;
+    final adminBypass = multiUser && c.users.canAdminister && !restricted;
+    bool allowed(String itemId, defs.SettingDef<bool> action) {
+      if (adminBypass) return true;
+      if (multiUser) {
+        if (!restricted) return true;
+        return rolePerms.allowsDrawerItem(itemId);
+      }
+      return !restricted || c.settings.get(action);
+    }
+
+    final adminAllowed = multiUser
+        ? (!restricted || c.users.canAdminister)
+        : !restricted;
+
     bool can(String id) => switch (id) {
-      'dashboard' => allowed(defs.kioskAllowDashboard),
-      'settings' || 'clear_cache' => !restricted,
-      'ha_kiosk' => allowed(defs.kioskAllowHaKiosk),
+      'dashboard' => allowed(id, defs.kioskAllowDashboard),
+      'settings' || 'clear_cache' => adminAllowed,
+      'ha_kiosk' => allowed(id, defs.kioskAllowHaKiosk),
       // Only once the default view actually holds cameras: an empty one is
       // the placeholder every install starts with, and a menu entry that
       // can only fail is worse than no entry.
       'camera' =>
-        allowed(defs.kioskAllowCamera) &&
+        allowed(id, defs.kioskAllowCamera) &&
             (c.camera.config.defaultView?.cameraIds.isNotEmpty ?? false),
       // Only while the intercom is on and the remote admin it rides is
       // serving, since the entry can do nothing without them.
       'intercom' =>
-        allowed(defs.kioskAllowIntercom) &&
+        allowed(id, defs.kioskAllowIntercom) &&
             c.intercom.enabled &&
             c.intercom.available,
-      'alarms' => allowed(defs.kioskAllowAlarms),
+      'alarms' => allowed(id, defs.kioskAllowAlarms),
       'timers' =>
-        allowed(defs.kioskAllowTimers) && c.settings.get(defs.timersEnabled),
-      'calendar' => allowed(defs.kioskAllowCalendar),
-      'todo' => allowed(defs.kioskAllowTodo),
+        allowed(id, defs.kioskAllowTimers) && c.settings.get(defs.timersEnabled),
+      'calendar' => allowed(id, defs.kioskAllowCalendar),
+      'todo' => allowed(id, defs.kioskAllowTodo),
       // Once some source is set up to browse.
       'music_library' =>
-        allowed(defs.kioskAllowMusicLibrary) &&
+        allowed(id, defs.kioskAllowMusicLibrary) &&
             c.musicLibrary.available.isNotEmpty,
       // Shown only once its address is configured (the same one the
       // lyrics use).
       'music_assistant' =>
-        allowed(defs.kioskAllowMusic) &&
+        allowed(id, defs.kioskAllowMusic) &&
             musicAssistantWebUrl(c.settings.get(defs.sendspinMaUrl)) != null,
       'player' =>
-        allowed(defs.kioskAllowSendspinPlayer) &&
+        allowed(id, defs.kioskAllowSendspinPlayer) &&
             c.settings.get(defs.sendspinPlayerActive),
       'now_playing' =>
-        allowed(defs.kioskAllowSendspinPlayer) &&
+        allowed(id, defs.kioskAllowSendspinPlayer) &&
             c.settings.get(defs.sendspinPlayerActive),
-      'screensaver' => allowed(defs.kioskAllowScreensaver),
-      'lockdown' => allowed(defs.kioskAllowLockdown),
-      'hold' => allowed(defs.kioskAllowHold),
-      'battery_saver' => allowed(defs.kioskAllowBatterySaver),
+      'screensaver' => allowed(id, defs.kioskAllowScreensaver),
+      'lockdown' => allowed(id, defs.kioskAllowLockdown),
+      'hold' => allowed(id, defs.kioskAllowHold),
+      'battery_saver' => allowed(id, defs.kioskAllowBatterySaver),
       // With the launcher enabled and apps actually whitelisted. The
       // restricted menu needs an app the locked kiosk allows.
       'apps' =>
-        allowed(defs.kioskAllowApps) &&
+        allowed(id, defs.kioskAllowApps) &&
             c.settings.get(defs.launcherEnabled) &&
-            (restricted ? c.launcher.kioskApps : c.launcher.apps).isNotEmpty,
+            (!adminAllowed ? c.launcher.kioskApps : c.launcher.apps).isNotEmpty,
       // Restart Device (issue #528): only where the restart can land, as
       // device owner or over a granted Shizuku connection.
-      'restart' => !restricted && c.kiosk.rebootSupported.value,
+      'restart' => adminAllowed && c.kiosk.rebootSupported.value,
       // No exit while the kiosk IS the device's home screen: killing the
       // home only has the system relaunch it, so the entry could never
       // deliver what it promises (issue #219). Restart stays, it comes
       // back by design.
-      'exit' => !restricted && !c.homeLauncher.roleHeld.value,
-      'theme' => allowed(defs.kioskAllowTheme),
-      _ => isDrawerPluginItem(id),
+      'exit' => adminAllowed && !c.homeLauncher.roleHeld.value,
+      'theme' => allowed(id, defs.kioskAllowTheme),
+      _ =>
+        isDrawerPluginItem(id) &&
+            (!multiUser || !restricted || rolePerms.allowsDrawerItem(id)),
     };
     return DrawerItems.decode(c.settings.get(defs.uiDrawerItems))
         .arrange(
@@ -132,9 +149,13 @@ class KioskDrawer extends StatelessWidget {
               drawerPluginItem('${action['pluginId']}', '${action['command']}'),
             ...drawerItemOrder,
           ],
-          // Settings stays while the remote admin is off, or nothing would
-          // lead back into it.
-          forced: {if (!c.settings.get(defs.remoteEnabled)) 'settings'},
+          // Settings stays while the remote admin is off and no admin user
+          // exists yet, so nothing locks the owner out.
+          forced: {
+            if (!c.settings.get(defs.remoteEnabled) &&
+                (!multiUser || !c.users.hasAdminUser))
+              'settings',
+          },
         )
         .where(can)
         .toList();
@@ -220,6 +241,10 @@ class KioskDrawer extends StatelessWidget {
                     ),
                   ],
                 ),
+              ),
+              DrawerProfileSwitcherBar(
+                container: c,
+                onBeforeSwitch: onClose,
               ),
               // The actions, on one rounded section mask — the same card
               // language as the settings panes. The card hugs its content
@@ -1300,6 +1325,7 @@ extension _MenuView on KioskDrawer {
                       spacing: 12,
                       children: [
                         Expanded(child: title),
+                        CompassProfileSwitcherPill(container: c),
                         ?locked,
                         ?theming,
                       ],
