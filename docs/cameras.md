@@ -67,7 +67,7 @@ If you trigger a voice interaction, the app will temporarily hide the camera vie
 
 ## The Default View
 
-Every installation includes a view named **Default**. This view cannot be deleted, but you are free to leave it empty if you do not want to use it. As soon as you add at least one camera to it, a **Default Camera View** button will appear in the main kiosk menu. This keeps your primary cameras just one swipe and a tap away, completely independent of any Home Assistant automations.
+Every installation includes a view named **Default**. This view cannot be deleted, but you are free to leave it empty if you do not want to use it. As soon as you add at least one camera to it, a **Camera View** tile appears in [Quick Controls](drawer-menu.md). This keeps your primary cameras just one swipe and a tap away, completely independent of any Home Assistant automations.
 
 ## Camera Screensaver
 

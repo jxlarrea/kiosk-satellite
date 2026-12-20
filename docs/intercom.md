@@ -1,6 +1,6 @@
 # Intercom
 
-Kiosks on the same network can talk to each other. Pick a kiosk from the kiosk menu and it rings there, or announce to every kiosk at once. Each kiosk decides how it answers: ring, answer on its own after a chime, or not at all. Voice travels straight between the two kiosks through a dedicated intercom listener. Older kiosks use their remote admin port. No server and no Home Assistant sit in the path, and Home Assistant sees the state through ESPHome.
+Kiosks on the same network can talk to each other. Pick a kiosk from [Quick Controls](drawer-menu.md) or [Compass navigation](navigation.md) to ring it or announce to every kiosk at once. Each kiosk decides how it answers: ring, answer on its own after a chime or not at all. Voice travels straight between the two kiosks through a dedicated intercom listener. Older kiosks use their remote admin port. No server and no Home Assistant sit in the path. Home Assistant sees the state through ESPHome.
 
 Configure it under **Settings, Intercom** on the kiosk, or the **Intercom** tab in the remote admin.
 
@@ -12,7 +12,7 @@ The intercom does not need [Fleet Management](fleet.md). Kiosks that are not in 
 | --- | --- |
 | **Remote management** | On. Calls and status checks between kiosks go through the remote admin. |
 | **Admin password** | Set. The remote admin does not serve without one. Each kiosk can have its own password. |
-| **Find other kiosks** | On, which is the default. If it is off the kiosk is not announced on the network, its **Kiosks** list stays empty and the Intercom entry leaves the kiosk menu. |
+| **Find other kiosks** | On, which is the default. If it is off the kiosk is not announced on the network, its **Kiosks** list stays empty and the Intercom entry leaves Quick Controls. |
 
 If one of them is missing, the Intercom page shows **The intercom needs the remote admin** at the top.
 
@@ -54,11 +54,11 @@ The kiosks still have to reach each other's remote admin port. A fleet does not 
 
 ## Placing a call
 
-The **Intercom** entry in the kiosk menu opens the **Call a kiosk** screen, full screen like the app launcher: **Announce to all** at the top, then every kiosk as a row with its name and status. Press the call button on a Ready kiosk to call it. Kiosks with the intercom off, on Do not disturb, on another key or offline stay on the list dimmed with the reason and have no buttons. The X, back or HOME closes the screen, and so does the screensaver.
+The **Intercom** entry in [Quick Controls](drawer-menu.md) opens the **Call a kiosk** screen, full screen like the app launcher: **Announce to all** at the top, then every kiosk as a row with its name and status. Press the call button on a Ready kiosk to call it. Kiosks with the intercom off, on Do not disturb, on another key or offline stay on the list dimmed with the reason and have no buttons. The X, back, HOME or the screensaver closes the screen.
 
 The call takes the whole screen: the kiosk's name, Calling and Cancel. Nothing plays until the other side answers. Busy, Do not disturb, no answer and a different key end the call with one line on the screen.
 
-The **Open Call a kiosk** [gesture action](gestures.md) opens the same screen, and **Call a kiosk** rings one kiosk picked when the gesture was set up. Unchecking Intercom under [Device > User Interface > Drawer menu items](drawer-menu.md) takes the entry out of the menu altogether. The restricted menu has its own Intercom switch under **Kiosk Mode, Allowed Actions**, so a wall panel can keep the entry off while a gesture still opens the screen.
+The **Open Call a kiosk** [gesture action](gestures.md) opens the same screen and **Call a kiosk** rings one kiosk picked when the gesture was set up. Unchecking Intercom under [Quick Controls items](drawer-menu.md) takes the entry out of Quick Controls while keeping gestures available. Each role's **Intercom** permission under [Users & Roles](users.md) controls whether non-admin users and locked **Guest** kiosks can use the intercom.
 
 ## A call coming in
 
@@ -152,7 +152,7 @@ The [ESPHome](esphome.md) device carries an **Intercom enabled** switch, and wit
 | **Intercom answer mode** | select | Ring, Answer automatically, Do not disturb. |
 | **Intercom volume** | number | 0 to 100%, the same slider as **Intercom volume** under Screen & Audio. A change during a call takes effect right away. |
 
-ESPHome actions put a call through from an automation or a dashboard button. `esphome.<node name>_intercom_call` rings another kiosk from this one, named by its `kiosk` argument, the kiosk's name as the Kiosks card lists it, any case, or its IP address. The call then runs the way one placed from the kiosk menu does: this kiosk's Talk mode, the other kiosk's Answer mode, and the Intercom sensor follows it. The action answers with the `id` and `kiosk` it rang through `response_variable`, and reports an error when the intercom is off here, no kiosk goes by that name, this kiosk is already in a call or the other kiosk refused with its reason (off, on another key, Do not disturb or busy). `esphome.<node name>_intercom_hangup` ends the call, cancels one still ringing or closes an announcement, and reports an error when there is none. `esphome.<node name>_intercom_answer` and `esphome.<node name>_intercom_decline` answer or decline the call ringing on this kiosk, the same as its on-screen buttons, so a kiosk without a screen can be picked up from Home Assistant. Both report an error when nothing is ringing.
+ESPHome actions put a call through from an automation or a dashboard button. `esphome.<node name>_intercom_call` rings another kiosk from this one, named by its `kiosk` argument, the kiosk's name as the Kiosks card lists it, any case or its IP address. The call then runs the way one placed from Quick Controls does: this kiosk's Talk mode, the other kiosk's Answer mode and the Intercom sensor follows it. The action answers with the `id` and `kiosk` it rang through `response_variable` and reports an error when the intercom is off here, no kiosk goes by that name, this kiosk is already in a call or the other kiosk refused with its reason (off, on another key, Do not disturb or busy). `esphome.<node name>_intercom_hangup` ends the call, cancels one still ringing or closes an announcement and reports an error when there is none. `esphome.<node name>_intercom_answer` and `esphome.<node name>_intercom_decline` answer or decline the call ringing on this kiosk, the same as its on-screen buttons, so a kiosk without a screen can be picked up from Home Assistant. Both report an error when nothing is ringing.
 
 ```yaml
 - action: esphome.kitchen_tablet_intercom_call

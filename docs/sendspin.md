@@ -72,15 +72,15 @@ Shown while **AirPlay** is the picked player. See [AirPlay](#airplay).
 
 ### Music Assistant
 
-Audio and basic track, artist and album metadata arrive over Sendspin. The Music Library, synchronized lyrics, queue management, speaker groups, audio quality details and the kiosk menu shortcut use Music Assistant's WebSocket API.
+Audio and basic track, artist and album metadata arrive over Sendspin. The Music Library, synchronized lyrics, queue management, speaker groups, audio quality details and the Quick Controls shortcut use Music Assistant's WebSocket API.
 
 | Setting | Default | Notes |
 | --- | --- | --- |
 | Server address | empty | The web interface address of the Music Assistant server (typically HTTPS on port 8095). Self-signed SSL certificates are accepted. |
 | Auth token | empty | A long-lived access token generated in Music Assistant under **Settings > Users**. Use a token from an **Admin** user. |
 | Validate connection | button | Authenticates against the server API to verify credentials and port settings. |
-| Show in the kiosk menu | on | Opens [Device > User Interface > Drawer menu items](drawer-menu.md), where the Music Assistant entry is turned on or off. |
-| Open directly to Now Playing | off | Opens Music Assistant's full-screen player from the drawer shortcut or the Open Music Assistant gesture. |
+| Show in Quick Controls | on | Opens [Quick Controls items](drawer-menu.md), where the Music Assistant entry is turned on or off. |
+| Open directly to Now Playing | off | Opens Music Assistant's full-screen player from the Quick Controls shortcut or the Open Music Assistant gesture. | |
 | Close after inactivity | 0s | Inactivity timer (in seconds) before the opened Music Assistant web overlay automatically closes and returns to the dashboard. Setting this to `0s` keeps the view open until closed manually. |
 | Hide the close button | off | Removes the floating close button from the Music Assistant web overlay, avoiding visual overlap with the page's native controls. The physical back button and inactivity timer still close the view. |
 
@@ -89,7 +89,7 @@ Use a token from an **Admin** account in Music Assistant. Lower roles and restri
 - **Guest role:** Guest tokens are read-only. Lyrics and queue display still work, but starting playback from the Music Library, controlling remote Music Assistant players, editing or clearing the queue, grouping speakers, moving music between speakers and toggling favorites all fail.
 - **Player filters on User or custom roles:** Player filters do not apply to Admin tokens. If you use a non-admin account with allowed players configured, any speaker left out of that filter disappears from the Music Library speaker picker, the Media Player picker, Speaker Groups and Move targets. If the kiosk's own Sendspin player (or the group it plays in) is left out of the filter, Music Library playback on this device fails with `no_speaker` and queue, lyrics and audio quality details from Music Assistant are unavailable on Now Playing. Replacing or merging a player in Music Assistant also creates a new player ID that stays blocked until you add it to the user's allowed players.
 - **Personal music providers and Discover layout:** Non-admin accounts only include shared music providers and providers granted to that account. Personal providers and private playlists owned by another user stay hidden in the Music Library, Search and Browse. Discover also shows that account's row layout instead of your main account's.
-- **Music Assistant web shortcut:** Opening **Music Assistant** from the kiosk menu signs in with this token, so provider settings, player configuration and Sendspin pairings are unavailable with a non-admin token.
+- **Music Assistant web shortcut:** Opening **Music Assistant** from Quick Controls signs in with the active user's personal Music Assistant token (under [Users & Roles](users.md)) or this main token when none is set, so provider settings, player configuration and Sendspin pairings are unavailable with a non-admin token.
 
 ### Sonos
 
@@ -108,7 +108,7 @@ Configures direct integration with local Sonos hardware.
 | Player size | Compact | **Compact** provides a display-only card; **Large** adds touch-friendly previous, play/pause, and next transport controls. |
 | Hide the paused player after | 3 min | Timeout duration before a paused card and Now Playing view automatically hide from the screen. |
 | Keep playing when dismissed | off | When disabled, swiping the floating card away stops audio playback. When enabled, swiping hides the card while audio continues playing in the background. |
-| Show in the kiosk menu | off | Opens [Device > User Interface > Drawer menu items](drawer-menu.md), where the Floating Player entry shows or hides the floating card. The entry stays hidden if nothing is playing or queued. |
+| Show in Quick Controls | off | Opens [Quick Controls items](drawer-menu.md), where the Floating Player entry shows or hides the floating card. The entry stays hidden if nothing is playing or queued. |
 
 ### Now Playing
 
@@ -126,7 +126,7 @@ Configures direct integration with local Sonos hardware.
 | Dismiss "Now Playing" on motion | off | When disabled, motion events will not dismiss the standalone music display. Ignored while Now Playing is shown alongside a screensaver. Shared layouts follow the screensaver's detection settings. |
 | After dismissing | Default | The dashboard view to show after Now Playing is dismissed. **Default** follows **Return to home dashboard view**. **Last view** goes back to the view the kiosk showed when the screensaver started. **Chosen view** opens the view picked in **Dashboard view**. |
 | Dashboard view | none | Shown with **Chosen view**. The view to open after Now Playing is dismissed, picked from your Home Assistant dashboards. |
-| Show in the kiosk menu | off | Opens [Device > User Interface > Drawer menu items](drawer-menu.md), where the Now Playing entry opens the full screen view. It stays hidden if no media is playing or queued. |
+| Show in Quick Controls | off | Opens [Quick Controls items](drawer-menu.md), where the Now Playing entry opens the full screen view. It stays hidden if no media is playing or queued. |
 | Show album art in the queue | on | A cover on every row of the queue panel, the server's or the speaker's own thumbnail, fetched as the rows come into view. Off, the rows tighten back up. |
 | Show speaker selection pill | on | Floats in the top left corner without reserving space. Appears for 5 seconds after a touch or navigation key press, then fades out. Names the player and opens the speaker group menu. Off, the view shows neither. |
 | Filter the speaker selection pill | all speakers | Shown with the pill on and a source that has a group menu. Pick the speakers the menu offers to join the group. Speakers already in the group always show so they can be taken out. Leave it empty to offer every speaker. See [Speaker groups](#speaker-groups). |
@@ -136,7 +136,7 @@ Configures direct integration with local Sonos hardware.
 
 | Setting | Default | Notes |
 | --- | --- | --- |
-| "Now Playing" instead of the screensaver | off | Shows the full screen Now Playing view in place of the screensaver while music plays. Off, Now Playing still opens from the floating player, the kiosk menu, Compass, gestures and the Show Now Playing command. |
+| "Now Playing" instead of the screensaver | off | Shows the full screen Now Playing view in place of the screensaver while music plays. Off, Now Playing still opens from the floating player, Quick Controls, Compass, gestures and the Show Now Playing command. |
 | Show alongside screensaver | off | Keeps the screensaver on the left and Now Playing on the right. Portrait screens stack the two views. Small screens keep the full screen player. |
 | Fill the screen | Always | Overrides photo filling while sharing the display with Now Playing. Default follows each screensaver's setting. Off, Smart and Always use the same rules as the photo screensavers. |
 | Override screensaver brightness | off | Uses normal brightness while Now Playing is shown alongside a screensaver, overriding its brightness and any scheduled brightness. |
@@ -227,17 +227,17 @@ While the plugin is off, stopped or still starting, the pick stays and the playe
 
 ## The Music Assistant Shortcut
 
-When a server address is configured, a **Music Assistant** entry appears in the kiosk drawer menu. Clicking this opens Music Assistant's web interface directly over the dashboard inside an overlay. Users can browse libraries, search, manage queues, and trigger playback without unloading the underlying dashboard or interrupting Voice Satellite background listening.
+When a server address is configured, a **Music Assistant** entry appears in [Quick Controls](drawer-menu.md). Tapping this opens Music Assistant's web interface directly over the dashboard inside an overlay. Users can browse libraries, search, manage queues and trigger playback without unloading the underlying dashboard or interrupting Voice Satellite background listening.
 
 The web interface automatically pre-selects the active player assigned in app settings.
 
-Enable **Open directly to Now Playing** under **Media Player > Music Assistant** to open Music Assistant's full-screen player immediately. The **Open Music Assistant** gesture uses the same preference and works even with Music Assistant unchecked in [Drawer menu items](drawer-menu.md). When no player is assigned, Music Assistant uses its last selected player.
+Enable **Open directly to Now Playing** under **Media Player > Music Assistant** to open Music Assistant's full-screen player immediately. The **Open Music Assistant** gesture uses the same preference and works even with Music Assistant unchecked in [Quick Controls items](drawer-menu.md). When no player is assigned, Music Assistant uses its last selected player.
 
 * **Close after inactivity**: Automatically closes the web overlay after a set period of touch inactivity, returning the display to the dashboard. Scrolling and tapping reset the timer.
 * **Hide the close button**: Removes the overlay's top-right close button to prevent visual interference with Music Assistant's native interface elements.
-* **Automatic Authentication**: The long-lived access token configured in settings is passed to the web interface as it loads, bypassing login screens.
+* **Automatic Authentication**: The active user's personal Music Assistant token (under [Users & Roles](users.md)) or the main token configured in settings is passed to the web interface as it loads, bypassing login screens.
 
-In Kiosk Mode, access to this shortcut is controlled via the **Allowed Actions** menu permissions.
+For non-admin users and locked **Guest** sessions, access to this shortcut is controlled via the **Music Assistant** permission under **Media & Music** on each role in [Users & Roles](users.md).
 
 ## The Floating Player
 
@@ -251,7 +251,7 @@ Card behavior:
 * **Voice Interactions**: The card hides automatically during active voice interactions and reappears when the interaction ends.
 * **Track Transitions**: Retains the previous track artwork briefly during stream buffering to eliminate visual flickering.
 
-In Kiosk Mode, visibility controls for the card follow the **Floating Player** setting under Allowed Actions.
+For non-admin users and locked **Guest** sessions, media controls follow the **Media & Music** permission on each role under [Users & Roles](users.md).
 
 ## Full Screen Now Playing
 
@@ -283,7 +283,7 @@ When the views share the display, tap the screensaver panel to dismiss them. Sli
 
 When **Launch Now Playing when music starts playing** is enabled, the view opens immediately upon track start rather than waiting for the idle timeout. Pausing playback returns the display to the standard screensaver once the pause timeout expires.
 
-Opening Now Playing yourself works like opening any other view. This covers the floating player, the kiosk menu, a [Compass](navigation.md) swipe, a gesture and the Show Now Playing command. The view opens while the dashboard plays media or holds off the screensaver and while Hold Mode is on. Hold Mode then keeps it on screen. A voice turn, a ringing timer or alarm and an intercom call still come first.
+Opening Now Playing yourself works like opening any other view. This covers the floating player, Quick Controls, a [Compass](navigation.md) swipe, a gesture and the Show Now Playing command. The view opens while the dashboard plays media or holds off the screensaver and while Hold Mode is on. Hold Mode then keeps it on screen. A voice turn, a ringing timer or alarm and an intercom call still come first.
 
 As the center view of a [Compass](navigation.md) layout, Now Playing has no close button and a tap, a double tap or a key press does not close it, since the center would only open it again. Motion, face, person and proximity detection do not close it either, so **Dismiss "Now Playing" on motion** has no effect there. Back opens Quick Controls.
 

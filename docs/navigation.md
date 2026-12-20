@@ -1,27 +1,21 @@
 # Navigation
 
-Settings > Navigation picks how you move around the kiosk. **Classic** is the [drawer menu](drawer-menu.md) that slides in from the left edge, with pull to refresh and the dashboard carousel. **Compass** lays views out in a cross around a center view, and you swipe between them.
+**Settings > Navigation** lays your kiosk views out in a Compass cross around a center view so you can swipe between them.
 
-Navigation is the first entry in Settings, under the **Kiosk Satellite** heading, followed by [Ground Control](ground-control.md). In the remote admin it sits right after Overview.
+Navigation is the first entry in Settings under the **Kiosk Satellite** heading, followed by [Ground Control](ground-control.md). In the remote admin it sits right after **Overview**.
 
-## Default dashboard
+## Compass Layout
 
-With **Classic** picked, **Default dashboard** under **Navigation style** sets the view the kiosk shows when it starts. Its field opens the dashboard picker, which lists your [native dashboards](native-dashboards.md), every Home Assistant dashboard view and your [Custom Pages](custom-pages.md). The kiosk goes to the view you pick right away. The row shows once the Home Assistant connection works. Compass picks a view for each place in its layout instead, so the row hides while Compass is on.
+The center view is the one the kiosk rests on. Each side holds up to two views so you can swipe along a side:
 
-With a native dashboard as the **Default dashboard**, Home Assistant's page is not loaded, unless view rotation, the **Home Assistant Dashboard** screensaver or Voice Satellite in the dashboard needs it. A **Go to a dashboard view** action, from a gesture or a card on the dashboard, then opens the Home Assistant view or custom page over the dashboard with a close button, like **Open a web page** does. The close button or back returns to the dashboard. A page opened this way does not get the [JavaScript API](js-api.md), so a custom page that uses `kioskSatellite` needs a kiosk that shows Home Assistant's page.
-
-## Compass
-
-The center view is the one the kiosk rests on. Each side holds up to two views, and you swipe to move along a side:
-
-- Swipe left to show the view on the right, and swipe right to come back.
-- Swipe down to show the view above, and swipe up to come back.
+- Swipe left to show the view on the right and swipe right to come back.
+- Swipe down to show the view above and swipe up to come back.
 - Swiping past the last view on a side pulls the view slightly and springs it back.
 - A swipe across a side does nothing. From the view on the right, swipe right to go back toward the center first.
 
-The **Quick Controls** view holds the drawer menu's items: switches and one-tap actions as quick controls, then Settings and the pages they open as square cards. A new layout has it on the left of the center. It is optional and can go on any side. With remote admin off, a layout without Quick Controls gets it on the left anyway, so Settings can always be reached.
+The **[Quick Controls](drawer-menu.md)** view holds switches and one-tap actions as quick controls, then **Settings** and the pages they open as square cards. When multiple users are configured under [Users & Roles](users.md) and **Allow manual profile switching** is on, the active user's pill sits in the top right of Quick Controls while the theme switcher sits at the bottom left. A new layout places Quick Controls on the left of the center. It is optional and can go on any side. With remote admin off, a layout without Quick Controls gets it on the left anyway so Settings can always be reached.
 
-While a swipe is in motion, the view shrinks to show the views around it, and the new view grows to fill the screen when you let go. Let go past a third of the screen, or flick, to move. A shorter swipe goes back. Set **Swipe animation** to **Slide** to move straight across without the zoom.
+While a swipe is in motion, the view shrinks to show the views around it and the new view grows to fill the screen when you let go. Let go past a third of the screen or flick to move. A shorter swipe goes back. Set **Swipe animation** to **Slide** to move straight across without the zoom.
 
 ### What can go in the layout
 
@@ -33,26 +27,26 @@ While a swipe is in motion, the view shrinks to show the views around it, and th
 | Music Library | A [Music Library](music-library.md) source set up. |
 | Calendar | Nothing. |
 | To-do | Nothing. |
-| Alarms | Nothing. |
-| Timers | Nothing. It shows the [timers](timers.md#the-timers-view), or No timers while none runs. |
+| Alarms | Nothing. It shows the alarms list. |
+| Timers | **Enable timers** on. It shows the [timers](timers.md#the-timers-view) or No timers while none runs. |
 | Now Playing | The Sendspin player on. A swipe skips it while nothing is loaded. |
 | Camera View | A [camera view](cameras.md) with cameras in it. |
 | App Launcher | The App Launcher on with apps picked. |
 | Intercom | The [intercom](intercom.md) on. |
 
-Home Assistant dashboard views can go in the layout several times, each view once. Every other kind of view goes in once, so there is one camera view at most. The center can be any of them. By default it is **Home Assistant**, the dashboard the kiosk starts on.
+Home Assistant dashboard views can go in the layout several times, each view once. Every other kind of view goes in once, so there is one camera view at most. The center can be any of them. By default it is **Home Assistant**, using the active user's **Personal dashboard** under [Users & Roles](users.md) when one is set or the kiosk's default dashboard otherwise.
 
 ### Several dashboard views
 
 All dashboard views show in the same page, so adding more does not load Home Assistant again. A swipe from one dashboard view to another switches the view in that page, as a tap on a dashboard tab does.
 
-The swipe holds a picture of the view it lands on until the page has built that view. The first swipe to a view after a start takes longest, since Home Assistant builds its cards then. A view on another dashboard takes longer than a view on the same dashboard. After 2.5 seconds the page shows as it is.
+The swipe holds a picture of the view it lands on until the page has built that view. Cached swipe snapshots clear automatically whenever the active user profile or the light and dark theme changes so transitions never flash a previous user's view. The first swipe to a view after a start takes longest, since Home Assistant builds its cards then. A view on another dashboard takes longer than a view on the same dashboard. After 2.5 seconds the page shows as it is.
 
 **Return to home dashboard view** goes back to the view picked for the place you are on, not to the default dashboard. Swipe to another dashboard view and that one is where the page returns.
 
 That setting is for Home Assistant dashboard views. A native dashboard goes back to a view of its own with **Return when idle** in its [Dashboard settings](native-dashboards.md#dashboard-settings).
 
-If the page moves to a dashboard view of the layout on its own, such as through a navigation card or the Dashboard view select in Home Assistant, the layout follows: that view is the one you swipe from next.
+If the page moves to a dashboard view of the layout on its own, such as through a navigation card or the Dashboard view select in Home Assistant, the layout follows so that view is the one you swipe from next.
 
 ### Going to a dashboard from another view
 
@@ -62,21 +56,21 @@ A path the layout does not hold shows in the dashboard view on screen. From any 
 
 A link to a native dashboard, such as `ks://dashboard/office`, works the same way. A native dashboard of the layout becomes the view on screen. One the layout does not hold closes the view on screen and shows over the center until you close it.
 
-### A layout without dashboard views
+### A layout without Home Assistant dashboard views
 
-With no dashboard view in the layout, Home Assistant's page is not loaded at all, so it takes no memory or processing. Commands that move the page, such as the Dashboard view select in Home Assistant, do nothing then and leave the screensaver up. A **Go to a dashboard view** action run at the kiosk, from a gesture or a native dashboard card, opens the view over the one on screen instead, with a close button, like **Open a web page** does. The Current page sensor and the Dashboard view select show unknown. The page still loads when the screensaver is **Home Assistant Dashboard**, also on the schedule, and when Voice Satellite runs in the dashboard. Add a dashboard view and the page loads on it. Removing the last one at run time frees most of the page's memory, and the rest is freed when the app next starts. The page's saved data, such as its Home Assistant login, stays on the device either way. A backup includes it and a restore writes it back, with or without a dashboard view in the layout.
+With no Home Assistant dashboard view in the layout (for example when the center is a native dashboard and no side holds a Home Assistant view), Home Assistant's web page is not loaded unless dashboard view rotation or the **Home Assistant Dashboard** screensaver (set or on the schedule) needs it. When the page is not loaded, it takes no memory or processing and commands that move the page, such as the Dashboard view select in Home Assistant, do nothing and leave the screensaver up. A **Go to a dashboard view** action run at the kiosk, from a gesture or a native dashboard card, opens the view over the one on screen instead with a close button, like **Open a web page** does. A page opened that way does not get the [JavaScript API](js-api.md), so a custom page that uses `kioskSatellite` needs a Home Assistant dashboard view in the layout. Add a dashboard view and the page loads on it. Removing the last one at run time frees most of the page's memory and the rest is freed when the app next starts. The page's saved data, such as its Home Assistant login, stays on the device either way. A backup includes it and a restore writes it back, with or without a dashboard view in the layout.
 
 ### Editing the layout
 
 On a tablet and in the remote admin, the layout shows as a map of the cross. Tap **Add** at the end of a side to place a view there. Tap a view to select it, then use **Move in**, **Move out**, **Replace** or **Remove** below the map. Tap the center view and **Replace** to pick another center.
 
-On a phone, the layout shows as a list for each side, with arrows to change the order.
+On a phone, the layout shows as a list for each side with arrows to change the order.
 
 ### Swipes and the page
 
 A swipe that starts on a slider, a map or a card that scrolls sideways stays with the page. On a dashboard that scrolls, swipe down at the top of the page or swipe up at the bottom to move up or down. Lists in the Music Library or the calendar work the same way: scroll to the end first.
 
-A swipe only works while the view on screen is the one in the layout. A camera view opened by a doorbell, a ringing alarm, an intercom call, an opened link or the screensaver keep the swipe off until they close.
+A swipe only works while the view on screen is the one in the layout. A camera view opened by a doorbell, a ringing alarm, an intercom call, an opened link or the screensaver keeps the swipe off until it closes.
 
 ### Native dashboard views
 
@@ -88,7 +82,7 @@ A swipe that starts on a plugin overlay, such as a navigation bar, stays with th
 
 ### The screensaver
 
-The screensaver starts over any view after the idle timeout, as it does over the dashboard, and the view is still there when it ends. The **Home Assistant Dashboard** screensaver shows the dashboard over any view. A camera view is the exception: live cameras hold the screensaver off, as they do everywhere else. If Return to center comes due while the screensaver runs, the kiosk lands on the center when it ends, unless a timer ended the screensaver to show the Timers view. Now Playing shown in the screensaver's place while music plays counts as the screensaver here: Return to center leaves it up. If you open Now Playing yourself, with a swipe, from the Menu or from the floating player, Return to center applies to it like any other view.
+The screensaver starts over any view after the idle timeout as it does over the dashboard. The view is still there when the screensaver ends. The **Home Assistant Dashboard** screensaver shows the dashboard over any view. A camera view is the exception: live cameras hold the screensaver off, as they do everywhere else. If **Return to center** comes due while the screensaver runs, the kiosk lands on the center when it ends unless a timer ended the screensaver to show the Timers view. Now Playing shown in the screensaver's place while music plays counts as the screensaver here, so **Return to center** leaves it up. If you open Now Playing yourself with a swipe, from Quick Controls or from the floating player, **Return to center** applies to it like any other view.
 
 Views in the layout skip their own **Close when idle** and the camera view's **Auto-dismiss after**. **Return to center** decides when they go instead. Opened outside the layout, such as a camera view a doorbell opens, they keep their own setting.
 
@@ -96,7 +90,7 @@ Views in the layout skip their own **Close when idle** and the camera view's **A
 
 A page opened by a dashboard link, the **Open URL** action or **Show Music Assistant** is not part of the layout. It shows over whatever view is on screen until you close it with its X or back, and swipes wait until then. **Close overlays** in Home Assistant closes it and goes back to the center view.
 
-### Back and the exit gesture
+### Back, roles and Kiosk Mode
 
 Back goes to the center view. At the center, back opens Quick Controls when the layout has it. Without Quick Controls, the exit gesture opens Settings.
 
@@ -104,14 +98,13 @@ The close button of a view goes to the center view too. The view in the center h
 
 Now Playing in the center stays up when touched too. A tap, a double tap and a key press do not close it, alone or alongside a screensaver, and back opens Quick Controls. Motion, face, person and proximity detection do not close it either, whatever **Dismiss "Now Playing" on motion** and the screensaver's detection settings say. Alongside the Calendar screensaver, the calendar's X is hidden too. Swipe to another view to leave it.
 
-While [Kiosk Mode](kiosk.md) is on, **Kiosk Mode > Allowed Actions** decides what a swipe reaches. A view whose action is off is skipped: Apps for the App Launcher, Camera View, Intercom, Alarms, Calendar, To-do and Music Library for their views, and Floating Player for Now Playing. The center and a dashboard view always show. Quick Controls shows only with **Allow menu with quick actions** on, and then holds only the allowed actions, with Settings locked. Tap Settings, or use the exit gesture, and enter the PIN to get all of Quick Controls.
+When [Users & Roles](users.md) is configured or [Kiosk Mode](kiosk.md) is locked, the active user's role (the built-in **Guest** role when nobody is signed in) decides which side views a swipe can reach. Disallowed side views collapse automatically without leaving blank spaces in the cross. When a non-admin role has **Access other dashboards** off, only the user's personal or home dashboard view remains reachable. While Kiosk Mode is locked without an active admin user, Quick Controls shows only when **Allow Quick Controls while locked** is on, holding only the items permitted for the active role with **Settings** locked behind the PIN. Tap **Settings** or use the exit gesture and enter an admin or kiosk PIN to unlock full Quick Controls.
 
 ### Options
 
+- **Swipe animation** chooses **Zoom** or **Slide** when moving between views.
 - **Show position while swiping** shows a small map of the layout in the corner with your place marked.
 - **Return to center** goes back to the center view after no touch for this long. Set it to 0 to stay on the view. It waits while Hold Mode is on and while the Timers view shows a timer that has finished or reached the **Show Timers view when near completion** mark.
-- **Menu items** opens **Drawer menu items**. The Quick Controls view and the drawer menu share the same list.
-
-With Compass on, pull to refresh, the Home Assistant dashboard carousel and the edge swipe that opens the drawer menu are off. Settings > Navigation says so under the style cards. Their settings stay in place, greyed out with "Off while Compass navigation is on." under them, and come back as they were when you switch to Classic.
+- **Quick Controls items** opens [Quick Controls items](drawer-menu.md) to pick which tiles and controls appear in the Quick Controls view and their order.
 
 [Fleet Management](fleet.md) syncs Navigation with the other settings of its category.

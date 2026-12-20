@@ -118,9 +118,9 @@ Plugins that declare the `voice.match` capability can read who is talking as soo
 
 ## Personal Commands
 
-"Add milk to my list" goes on Ana's list when Ana says it and on Leo's list when Leo does. Set each user's personal calendar, to-do list, Music Assistant playlist and Home Assistant `person` under [Settings > Users & Roles](users.md) and link them to their Ground Control person. Anyone without a list of their own uses the shared list. Existing associations saved earlier on Ground Control's People page continue to work as a fallback and are imported automatically when you import users from Home Assistant. When Voice Match is off, `"my"` commands use whichever non-Guest [user profile](users.md) is active on the kiosk.
+"Add milk to my list" goes on Ana's list when Ana says it and on Leo's list when Leo does. Set each user's personal calendar, to-do list, Music Assistant playlist and Home Assistant `person` under [Settings > Users & Roles](users.md) and link them to their Ground Control person. Anyone without a list of their own uses the shared list. Any legacy associations saved earlier in Ground Control still work as a fallback and are adopted automatically when you import users from Home Assistant. When Voice Match is off, `"my"` commands use whichever non-Guest [user profile](users.md) is active on the kiosk.
 
-Under **Settings > Users & Roles > This Kiosk**, **Switch profile with Voice Match** can also switch the kiosk's active profile on screen whenever a linked speaker is recognized.
+Under **Settings > Users & Roles > Profile Switching on This Kiosk**, **Switch profile with Voice Match** can also switch the kiosk's active profile on screen whenever a linked speaker is recognized.
 
 > [!NOTE]
 > These use the same events as the calendar and music blueprints, so the long-lived token under **Settings, Home Assistant** must belong to a Home Assistant administrator.

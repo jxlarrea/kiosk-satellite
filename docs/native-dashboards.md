@@ -36,10 +36,7 @@ A dashboard opened over a Home Assistant page has a close button in its top righ
 
 ### Set as default
 
-**Set as default** in a dashboard's menu makes it the dashboard the kiosk shows:
-
-- With **Classic** navigation, it becomes the **Default dashboard** and opens right away.
-- With **Compass** navigation, it replaces the native dashboard in the layout. If there is none, it replaces the Home Assistant dashboard. If there is neither, it takes a free spot. Compass then shows it. If the layout has no free spot, remove a view from it first.
+**Set as default** in a dashboard's menu makes it the dashboard the kiosk shows: it replaces the native dashboard in the [Compass](navigation.md) layout (or replaces the Home Assistant dashboard if there is none or takes a free spot) and opens right away. If the layout has no free spot, remove a view from it first.
 
 ## The dashboard menu
 
@@ -802,7 +799,7 @@ The **Wood** skin draws its cards as panels of wood on a wooden page: walnut on 
 
 ### Dashboard carousel
 
-Turn on **Enable dashboard carousel** to move between a dashboard's views with a swipe. The view slides away with your finger and the next one slides in beside it. Let go past a third of the way or flick to land on it. A shorter swipe slides back. One swipe moves one view. It works with Classic and Compass navigation.
+Turn on **Enable dashboard carousel** to move between a dashboard's views with a swipe. The view slides away with your finger and the next one slides in beside it. Let go past a third of the way or flick to land on it. A shorter swipe slides back. One swipe moves one view.
 
 **Swipe direction** sets where the views are: **Horizontal** puts them side by side and **Vertical** puts one under the other. Swipe left or up for the next view and swipe right or down for the previous one.
 
@@ -811,9 +808,8 @@ Turn on **Enable dashboard carousel** to move between a dashboard's views with a
 - A swipe that starts on a slider, a media player's seek or volume bar, a dial, a map, a Swipe card or a row that scrolls inside a card stays with that control.
 - With **Vertical**, a view taller than the screen scrolls first. Swipe up at its bottom for the next view and swipe down at its top for the previous one.
 - Swipes wait in edit mode and while a popup, a more info dialog or a confirmation is open.
-- In Classic, a swipe from the left edge still opens the drawer menu.
 
-With [Compass](navigation.md#compass), a swipe past the first or last view moves to the Compass view on that side, with the Compass swipe animation. The swipe back lands on the view you left. A swipe across the carousel's direction moves between Compass views from any view of the dashboard. When you come back that way, the dashboard opens on its first view. A dashboard opened over the layout by a link moves between its own views only.
+With [Compass](navigation.md), a swipe past the first or last view moves to the Compass view on that side with the Compass swipe animation. The swipe back lands on the view you left. A swipe across the carousel's direction moves between Compass views from any view of the dashboard. When you come back that way, the dashboard opens on its first view. A dashboard opened over the layout by a link moves between its own views only.
 
 ## Plugins
 

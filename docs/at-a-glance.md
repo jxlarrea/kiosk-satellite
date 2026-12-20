@@ -78,7 +78,7 @@ For an entity that can be switched, **Toggle** leads the list. It acts on the en
 
 Toggle does nothing while the entity is unavailable or its state is not known yet. The entity shakes instead.
 
-> Note: With Toggle on a lock, anyone who walks up to the kiosk can unlock the door with one tap. Use **Detect faces** in the [Ground Control Vision Match](#ground-control-vision-match) group to limit tap actions to the people you choose.
+> Note: With Toggle on a lock, anyone who walks up to an unlocked kiosk can unlock the door with one tap. Turn off **At a Glance actions** on the **Guest** role under [Users & Roles](users.md) (with [Kiosk Mode](kiosk.md) or multi-user enabled) so only permitted users or faces recognized by [Vision Match](#users--roles-and-ground-control-vision-match) can run tap actions.
 
 A tap on an entity with a tap action runs the action. A tap on an entity without one does nothing. Either way the screensaver stays up and keeps its dimming, so **Brighten for touch interactions** does not light the screen. A tap anywhere off the entities still dismisses the screensaver.
 
@@ -86,11 +86,11 @@ Home Assistant actions, Toggle and plugin actions run without an on-screen messa
 
 The entity sinks slightly under your finger and a ripple spreads from where you touched it. Its outline lights up once the action has run. If the action is not allowed or fails, the entity shakes and its outline turns red. In the Clock screensaver's Night mode the outline stays in the night color. Turn on **Haptic feedback** to also feel a vibration on the tap, at the **Vibration strength** set under **Settings > Home Assistant > User Interface**.
 
-Tap actions do not run while Lockdown Mode is on, unless **Allow At a Glance tap actions** is on in [Lockdown Mode](kiosk.md). Turn on **Disable At a Glance tap actions** in [Kiosk Mode](kiosk.md) to ignore them while Kiosk Mode is on. With [Only allowed users dismiss it](screensavers.md#only-allowed-users-dismiss-it), the screensaver takes no touches at all, so the entities take none either.
+Tap actions do not run while Lockdown Mode is on unless **Allow At a Glance tap actions** is on in [Lockdown Mode](kiosk.md). While [Kiosk Mode](kiosk.md) is locked or [Users & Roles](users.md) is configured, the active role's **At a Glance actions** permission (defaulting to off on the **Guest** role) decides whether tap actions run. With [Only allowed users dismiss it](screensavers.md#only-allowed-users-dismiss-it), the screensaver takes no touches at all, so the entities take none either.
 
 ### Users & Roles and Ground Control Vision Match
 
-When [Users & Roles](users.md) is configured, each role's **At a Glance actions** permission controls who can run tap actions on the screensaver. With [Face Recognition](vision-match.md#face-recognition) on Ground Control, a tap also runs when a recognized user allowed on this kiosk whose role permits At a Glance actions is in view, even while **Guest** is active. A tap from anyone else shakes the entity and runs nothing while leaving the screensaver up.
+When [Users & Roles](users.md) is configured or [Kiosk Mode](kiosk.md) is locked, each role's **At a Glance actions** permission controls who can run tap actions on the screensaver. With [Face Recognition](vision-match.md#face-recognition) on Ground Control, a tap also runs when a recognized user allowed on this kiosk whose role permits At a Glance actions is in view, even while **Guest** is active. A tap from anyone else shakes the entity and runs nothing while leaving the screensaver up.
 
 When Face Recognition unlocks a tap action for a recognized user, the [recognition card](vision-match.md#recognition-cards) shows **Tap action allowed** with that user's picture. Turn off **Show face actions** on the Vision Match page to hide it.
 
@@ -109,6 +109,4 @@ Voice Satellite timers appear in separate floating pills with the same rounded s
 - Double tap a timer to cancel it.
 - Drag a pill or the small handle above the group to move all timers. Kiosk saves the position on this device and keeps the pills within the screen after rotation.
 - When many timers fill the screen, scroll through the pills and use the handle to move the group.
-- Finished timers show an alert pill and repeat the bundled Voice Satellite alert sound locally every three seconds. Kiosk uses its selected speaker and assistant volume. Tap a finished timer or use the configured stop word to dismiss the alert. Voice Satellite's Mute timers switch still silences the sound.
-
-The handoff requires matching support in Voice Satellite. Older kiosk apps keep Voice Satellite's browser interface. Voice Satellite's Hide on-screen countdown setting also hides the native countdown pills.
+- Finished timers show an alert pill and repeat the bundled timer alert sound locally every three seconds. Kiosk uses its selected speaker and assistant volume. Tap a finished timer or use the configured stop word to dismiss the alert. The **VS Mute timers** switch in Home Assistant silences the sound. See [Timers](timers.md) for full details.

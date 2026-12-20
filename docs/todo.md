@@ -2,7 +2,7 @@
 
 Kiosk Satellite shows your Home Assistant to-do lists on the kiosk. Check items off, add new ones, set due dates and drag items into order on the touch screen. Every to-do list Home Assistant has shows up without being added, such as Local To-do, Shopping List, Google Tasks, Todoist, Bring! or Microsoft To Do. Changes made in Home Assistant, in the apps a list syncs with or by voice show on the kiosk at once.
 
-Open it from **To-do** in the kiosk menu, from **Open To-do** under **Settings, To-do**, from a [To-do card](native-dashboards.md#to-do-card) on a native dashboard, from an **Open the to-do lists** [gesture](gestures.md) or from a dashboard button pointed at `ks://todo` (see [Dashboard Links](dashboard-links.md)).
+Open it from **To-do** in [Quick Controls](drawer-menu.md) or [Compass navigation](navigation.md), from **Open To-do** under **Settings > To-do**, from a [To-do card](native-dashboards.md#to-do-card) on a native dashboard, from an **Open the to-do lists** [gesture](gestures.md) or from a dashboard button pointed at `ks://todo` (see [Dashboard Links](dashboard-links.md)).
 
 The **Up next** [screensaver widget](screensavers.md#up-next) says how many items are due today and overdue with **Show to-do items** on.
 
@@ -19,9 +19,8 @@ The [Calendar](calendar.md#to-do-lists) view has the lists beside it with **Show
 | Field | What it does |
 | --- | --- |
 | Name | The name the kiosk shows. Leave it as it is to keep Home Assistant's name. |
-| Color | One of eight colors, or Custom for any other. A list starts with the color for its place in the order. |
-| Icon | The icon on the list's mark. A list with a person shows the person instead. |
-| Person | A Home Assistant person. Their picture replaces the icon. See [People](#people). |
+| Color | One of eight colors or Custom for any other. A list starts with the color for its place in the order. |
+| Icon | The icon on the list's mark. A list linked as a user's **Personal to-do list** under [Users & Roles](users.md) shows their Home Assistant `person` photo instead. |
 | Hide on this kiosk | Hides the list on this kiosk only. The other kiosks keep it. The list then says **Hidden on this kiosk** in its row. |
 
 ## The view
@@ -59,15 +58,11 @@ The view only offers what a list's integration allows in Home Assistant. A list 
 
 ## People
 
-Home Assistant has no owner for a to-do list, so the link to a person is made on the kiosk. Give a list a **Person** in its editor and the list shows that person's picture in the rail, the chips and the cards. This needs no Ground Control.
+Home Assistant has no owner for a to-do list, so the link to a user is made under [Settings > Users & Roles](users.md). Pick a list as a user's **Personal to-do list** (along with their **Home Assistant person**) and the list shows that user's photo in the rail, the chips and the cards. Turning on **Keep personal calendar and to-do list private** on that user hides the list while another profile or **Guest** is active. None of this needs Ground Control. Opening the To-do view also focuses the active user's personal list when no live face focus overrides it.
 
-With [Ground Control](ground-control.md), a person's list is found in this order:
+With [Ground Control](ground-control.md), a person's list is resolved from their **Personal to-do list** under [Users & Roles](users.md) or a list matching their name.
 
-1. The to-do list set for them on Ground Control's People page.
-2. The list with their Home Assistant person under **Settings, To-do**.
-3. The list with their name.
-
-That list is what "my list" means by voice with [Voice Match](voice-match.md#personal-commands). With [Face Recognition](vision-match.md#face-recognition), **Focus on who is at the kiosk** under **Settings, To-do, Ground Control Vision Match** shows the list of the person recognized at the kiosk. It is on by default and shows only with Face Recognition on.
+That list is what "my list" means by voice with [Voice Match](voice-match.md#personal-commands) (or for the active non-Guest user when Voice Match is off). With [Face Recognition](vision-match.md#face-recognition), **Focus on who is at the kiosk** under **Settings > To-do > Ground Control Vision Match** shows the list of the person recognized at the kiosk. It is on by default and shows only with Face Recognition on.
 
 - **Opening:** the view opens on that person's list instead of the **Open on** list. A [To-do card](native-dashboards.md#to-do-card) or a link that names a list still opens that one.
 - **While it is open:** the view moves to the list of a person who comes to the kiosk, once for each person. It waits until the screen has not been touched for 5 seconds, and it waits while you type or edit an item. Pick another list and the view stays there until someone else is recognized.
@@ -103,7 +98,7 @@ Then ask the kiosk:
 | "Check off the recycling" | The item that matches is completed. |
 | "Remove milk from the shopping list" | The item that matches is deleted. |
 
-A list named in the request is the one used. The script matches the name to the names of Home Assistant's to-do lists, and the agent offers the lists there are when none matches. "My list" and a request that names no list go by the voice with [Voice Match](voice-match.md#personal-commands): the list set for the person on Ground Control's People page, or else the list linked to their person under [People](#people). Anyone without a list of their own, and every request without Voice Match, uses the shared list picked in the script.
+A list named in the request is the one used. The script matches the name to the names of Home Assistant's to-do lists and the agent offers the lists there are when none matches. "My list" and a request that names no list resolve to the speaker's **Personal to-do list** under [Users & Roles](users.md) with [Voice Match](voice-match.md#personal-commands) or the active non-Guest user's personal list when Voice Match is off. Anyone without a list of their own uses the shared list picked in the script.
 
 [Realtime conversations](voice-satellite.md#realtime-conversations) manage the lists the same way: with **Tools** on **Home Assistant**, the model sees the exposed script and calls it while the conversation runs.
 
@@ -120,8 +115,8 @@ The view and the To-do cards follow Home Assistant, so an item added or checked 
 | Allow adding and editing items | On | Adds the add field and the item editor. |
 | Allow deleting items | On | Adds **Delete** and **Clear completed**. |
 | Focus on who is at the kiosk | On | Opens on the list of the person recognized at the kiosk. Shows only with Face Recognition on Ground Control. See [People](#people). |
-| Close when idle | 2 minutes | Returns to the dashboard after no touch for this long. Never keeps it open. The screensaver also closes it when it starts. |
-| Show in the kiosk menu | On | Opens [Device > User Interface > Drawer menu items](drawer-menu.md), where the To-do entry is turned on or off. The restricted menu also needs **To-do** under **Kiosk Mode, Allowed Actions**. |
+| Close when idle | 2 minutes | Returns to the dashboard after no touch for this long when opened outside the Compass layout. Never keeps it open. |
+| Show in Quick Controls | On | Opens [Quick Controls items](drawer-menu.md), where the To-do entry is turned on or off. Non-admin roles (including **Guest** while Kiosk Mode is locked) also need **Calendar & To-do** on their role under [Users & Roles](users.md). |
 
 ## How it reads Home Assistant
 
@@ -133,4 +128,4 @@ Plugins can read the lists with the names, colors, icons and people set here, wh
 
 ## Fleet
 
-The To-do category of [Fleet Management](fleet.md) carries the lists with their order, names, colors, icons, people and switches, and the Display, Editing and Kiosk settings. The lists hidden with **Hide on this kiosk**, the sort order, **Show completed** and the list that was open last stay on each kiosk.
+The To-do category of [Fleet Management](fleet.md) carries the lists with their order, names, colors, icons and switches along with the Display, Editing and Kiosk settings. User list links sync under **Users & Roles**. The lists hidden with **Hide on this kiosk**, the sort order, **Show completed** and the list that was open last stay on each kiosk.

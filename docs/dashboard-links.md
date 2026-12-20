@@ -15,7 +15,7 @@ Only these two schemes are claimed. Chromium's `intent://` links are refused on 
 
 ## Kiosk features: `ks://`
 
-A `ks://` link runs the same action a [gesture](gestures.md) can, with the same rules. The app launcher refuses when it is off or has no apps picked, the intercom refuses when it is off, and the outcome shows in a toast when the link cannot do what it names. The Allowed Actions of a restricted kiosk menu are not consulted: a link is one way to keep a feature reachable while its menu row is hidden.
+A `ks://` link runs the same action a [gesture](gestures.md) can, with the same rules. The app launcher refuses when it is off or has no apps picked, the intercom refuses when it is off and the outcome shows in a toast when the link cannot do what it names. When [Users & Roles](users.md) is configured or [Kiosk Mode](kiosk.md) is locked, links also respect the active role's permissions (for example **Guest** while locked), even when the corresponding Quick Controls tile is hidden in [Quick Controls items](drawer-menu.md).
 
 | Link | What it does |
 | --- | --- |
@@ -46,12 +46,12 @@ A `ks://` link runs the same action a [gesture](gestures.md) can, with the same 
 | `ks://voice` | Starts a voice command, as if the wake word fired. Requires [Voice Satellite](voice-satellite.md) to be on. |
 | `ks://voice/stop` | Dismisses a ringing timer, or ends the voice command in progress. |
 | `ks://voice/mute` | Mutes the wake word, or unmutes it when it is muted. The same mute as the Voice Satellite **Mute** switch in Home Assistant. |
-| `ks://plugin/<plugin id>/<action id>` | Runs that [plugin](plugins.md) action, the same as its entry in the kiosk menu. Open the action on the plugin's page to copy the link from **Dashboard link**. Anything after the action ID goes to the plugin, such as a camera name in `ks://plugin/<plugin id>/<action id>/front-door`. The plugin's documentation says what it accepts. |
+| `ks://plugin/<plugin id>/<action id>` | Runs that [plugin](plugins.md) action, the same as its entry in [Quick Controls](drawer-menu.md). Open the action on the plugin's page to copy the link from **Dashboard link**. Anything after the action ID goes to the plugin, such as a camera name in `ks://plugin/<plugin id>/<action id>/front-door`. The plugin's documentation says what it accepts. |
 | `ks://hold` | Toggles hold mode, which pins the current view. |
 | `ks://ha-kiosk` | Toggles HA kiosk mode, the Home Assistant header and sidebar. |
 | `ks://android-settings` | Opens the Android Settings app with the kiosk running behind it. |
 
-Exit, restart and the settings pages are deliberately not offered. The first two the kiosk menu confirms with a dialog and the third sits behind the exit gesture and PIN, and a dashboard tap should not get around either.
+Exit, restart and the settings pages are deliberately not offered. Quick Controls confirms the first two with a dialog while the third sits behind the exit gesture and PIN. A dashboard tap should not get around either.
 
 ## Other apps: `app://`
 

@@ -15,7 +15,7 @@ All Battery Saver Mode preferences stay local to each device. [Fleet management]
 | Setting | Default | What it does |
 | --- | --- | --- |
 | Enable Battery Saver Mode | Off | Applies the selected options in the **Settings** group below. |
-| Show in the kiosk menu | Off | Opens **Drawer menu items** so you can show a Battery Saver Mode toggle in the Classic sidebar drawer or Compass Quick Controls view. |
+| Show in Quick Controls | Off | Opens [Quick Controls items](drawer-menu.md) so you can show a Battery Saver Mode toggle in the Quick Controls view. |
 | Disable when plugged in | Off | Turns off Battery Saver Mode while external power is connected and the battery is at or above **Minimum battery level**. |
 | Minimum battery level | 80% | Battery charge percentage required on external power before Battery Saver Mode pauses. |
 
@@ -23,7 +23,7 @@ You can also toggle Battery Saver Mode directly from:
 
 * **Remote Administration Overview > Quick controls:** Tap the **Battery Saver** tile. If **Wi-Fi lock** or **CPU wake lock** is enabled, Remote Administration asks for confirmation first because the web console may become unreachable once the screen turns off.
 * **Home Assistant automations:** Call the `esphome.<node name>_set_battery_saver` [ESPHome action](esphome.md#set-battery-saver-mode) with `enabled: true` or `enabled: false`. If **ESPHome connection**, **Wi-Fi lock** or **CPU wake lock** is enabled, the device can disconnect from Home Assistant while asleep, so `enabled: false` can only arrive once the screen wakes or external power pauses Battery Saver Mode.
-* **Classic drawer and Compass Quick Controls:** Enable **Battery Saver Mode** under **Settings > Device > User Interface > Drawer menu items** (or tap **Show in the kiosk menu** on the Battery Saver Mode page). When Kiosk Mode is active with **Allow quick actions** enabled, you can control visitor access under **Settings > Kiosk Mode > Allowed Actions**.
+* **Quick Controls:** Enable **Battery Saver Mode** under **Settings > Device > User Interface > Quick Controls items** (or tap **Show in Quick Controls** on the Battery Saver Mode page). When Kiosk Mode is locked or a non-admin user is active, **Quick controls** on that role under [Users & Roles](users.md) controls access.
 
 Turning on **Disable when plugged in** is useful for tablets and remotes that rest on a charging dock:
 

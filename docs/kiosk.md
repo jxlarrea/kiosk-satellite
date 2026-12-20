@@ -2,41 +2,40 @@
 
 Kiosk Satellite offers two distinct layers of protection for a wall mounted device. **Kiosk Mode** is your persistent, everyday setup: it locks the device into the Kiosk Satellite app using a customizable set of protections that survive reboots and remain active until you explicitly disable them. **Lockdown Mode** is a temporary, momentary switch applied on top: a single toggle that completely disables screen interactions. This is ideal for cleaning the screen, protecting it from kids or guests, or securing it while the house is empty. Once Lockdown Mode is lifted, the device returns to its exact previous state.
 
-Everything described here operates within the boundaries of what Android allows a standard app to do. The setting descriptions clearly indicate where the operating system has the final say. For instance, the physical power button cannot be intercepted (the app simply re wakes the screen instead), and the home button is only blocked using standard OS screen pinning, unless you configure the [Home Launcher](home-launcher.md) to make the kiosk the default home destination. If you require a device that is completely escape proof against a determined adult left unattended, see the [Going further](#going-further-device-ownership) section at the bottom of this page.
+Everything described here operates within the boundaries of what Android allows a standard app to do. The setting descriptions clearly indicate where the operating system has the final say. For instance, the physical power button cannot be intercepted (the app simply re wakes the screen instead) and the home button is only blocked using standard OS screen pinning unless you configure the [Home Launcher](home-launcher.md) to make the kiosk the default home destination. If you require a device that is completely escape proof against a determined adult left unattended, see the [Going further](#going-further-device-ownership) section at the bottom of this page.
 
 ## Kiosk Mode
 
-Navigate to **Settings**, then **Kiosk Mode**. This same configuration page is available in the remote admin. Turning on the master switch replaces the standard menu swipe with the secure exit gesture, forces the back button to stay inside the kiosk, and arms whichever specific protections you enable below it.
+Navigate to **Settings**, then **Kiosk Mode**. This same configuration page is available in the remote admin. Turning on the master switch locks **Settings** and administrative controls behind the secure exit gesture (and PIN when set), forces the back button to stay inside the kiosk, enforces the active user's role permissions (using the built-in **Guest** role when nobody is signed in) and arms whichever hardware and system protections you enable below it.
 
 | Setting | What it does |
 | --- | --- |
 | Enable kiosk mode | The master switch that activates Kiosk Mode. |
 | Start on boot | Automatically launches Kiosk Satellite when the device powers on. On Android 10 and newer, this requires the "display over other apps" permission. |
 | Kiosk exit gesture | Configures the exit sequence: 5 or 7 fast taps anywhere on screen, either as plain taps or holding the final tap down. You can also disable it entirely, meaning the settings can only be reached via the remote admin. |
-| Kiosk mode PIN | Requires a PIN immediately after a successful exit gesture before the menu will open. |
+| Kiosk mode PIN | Requires a PIN (either this kiosk PIN or an admin user's personal PIN under [Users & Roles](users.md)) immediately after a successful exit gesture before administrative controls or **Settings** open. |
 | Disable status bar | Blocks the Android status bar pull down by placing a thin, invisible shield over the top edge of the display. If the System UI guard is also enabled, any notification shade that manages to slip through is immediately forced closed. |
 | Disable volume buttons | Intercepts and swallows inputs from the hardware volume keys. |
 | Disable power button | Because Android strictly prevents apps from blocking the physical power button, this setting forces the screen to turn right back on immediately if it is pressed. Note that turning the screen off remotely via Home Assistant will still work normally. |
 | Disable home button | Pins the app using Android's native screen pinning feature, which effectively blocks both the home and recent apps buttons. |
 | Disable context menus | Suppresses standard long press menus and text selection features inside the active web view. |
-| Disable pull to refresh | Ignores any pull to refresh swipe gestures while Kiosk Mode is active. |
-| Disable Gestures | Keeps all custom mappings from the [Gestures page](gestures.md) dormant for as long as Kiosk Mode is on. |
-| Disable At a Glance tap actions | Off by default. Ignores the [tap actions](at-a-glance.md#tap-actions) of the At a Glance entities for as long as Kiosk Mode is on. A tap on an entity then does nothing. |
-| Allow menu with quick actions | Opts a restricted version of the menu back in: only the harmless actions you explicitly select below this switch will be visible. Everything else remains hidden behind the exit gesture and PIN. In Classic navigation an edge swipe opens it. In [Compass](navigation.md) it is the Quick Controls view. Which entries the menu offers at all and their order are set in [Drawer menu items](drawer-menu.md). |
+| Allow Quick Controls while locked | Keeps a restricted [Quick Controls](drawer-menu.md) view reachable in [Compass navigation](navigation.md) while Kiosk Mode is locked, showing only the actions allowed for the active role (or the **Guest** role) with **Settings** locked behind the PIN. |
+| Guest permissions | Shortcut row right under **Allow Quick Controls while locked** that opens **Users & Roles > Guest** so you can choose which views, controls, gestures, At a Glance tap actions and launcher apps unauthenticated users can use while Kiosk Mode is locked. |
 
-### Allowed Apps
+### Guest and Role Permissions While Locked
 
-When **Apps** is on under **Allowed Actions**, an **Allowed Apps** group lists the apps picked under **Settings > App Launcher**. While Kiosk Mode is on, the App Launcher shows only the apps switched on here, whether it opens from the quick actions menu, a gesture, Home Assistant or the remote API. The full list stays behind the exit gesture and PIN. Apps added to the App Launcher later stay off until you switch them on.
+Which views, Quick Controls tiles, gestures, At a Glance tap actions and launcher apps are available while Kiosk Mode is locked is configured per role under [Users & Roles](users.md) rather than a separate list on the Kiosk Mode page:
 
-To change the order of the tiles, open **Settings > App Launcher > Apps** and drag the picked apps or use the arrows next to them. The Allowed Apps follow the same order.
+- On a single-user kiosk (with zero local user profiles) or whenever **Guest** is active, the built-in **Guest** role governs everything a person at the locked kiosk can do. Tap **Guest permissions** on the Kiosk Mode page to edit it directly.
+- Under **App Launcher** on any non-admin role (including **Guest**), turn off **Allow all launcher apps** to pick the specific apps from **Settings > App Launcher** that role may open from Quick Controls, Compass, gestures, Home Assistant or plugins. The full app list stays available once unlocked with the exit gesture and PIN or when an **Admin** user is active. To change the order of app tiles, drag them under **Settings > App Launcher > Apps**.
 
 ### Ground Control Vision Match
 
-With [Face Recognition](vision-match.md#face-recognition) on Ground Control, the **Ground Control Vision Match** group on the Kiosk Mode page lets recognized administrators open the menu without the PIN. It only does something when a **Kiosk mode PIN** is set.
+With [Face Recognition](vision-match.md#face-recognition) on Ground Control, the **Ground Control Vision Match** group on the Kiosk Mode page lets recognized administrators open **Settings** and full Quick Controls without typing the PIN. It only does something when a **Kiosk mode PIN** or admin personal PIN is set.
 
 | Setting | What it does |
 | --- | --- |
-| Skip PIN when an admin is recognized | Off by default. When on, the menu opens after the exit gesture without the PIN while an allowed user with an **Admin** role under [Users & Roles](users.md) is recognized at the kiosk. Everyone else still gets the PIN. |
+| Skip PIN when an admin is recognized | Off by default. When on, Quick Controls and Settings unlock after the exit gesture without the PIN while an allowed user with an **Admin** role under [Users & Roles](users.md) is recognized at the kiosk. Everyone else still gets the PIN. |
 
 The exit gesture is still needed. Whoever does it is usually looking at the screen, and a face counts for 3 seconds after it was last seen. A photo of an administrator would probably skip the PIN too, so don't rely on it to keep anyone out. See [Face Recognition Is Not Security](vision-match.md#face-recognition-is-not-security). Ground Control's vision session shows each time the PIN was skipped and for whom.
 
@@ -66,13 +65,13 @@ Lockdown Mode renders the screen completely untouchable while keeping the active
 
 While Lockdown Mode is active, all Kiosk Mode protections are temporarily armed at runtime (without altering your permanently stored kiosk settings), wake word detection is muted unless **Allow Voice Satellite** is on, and the screensaver is suppressed unless explicitly allowed. Turning Lockdown Mode off instantly reverts the device to the exact protection state configured beforehand.
 
-Configure this feature on the **Lockdown Mode** page in Remote Admin. Add **Lockdown Mode** under [Device > User Interface > Drawer menu items](drawer-menu.md) to get a menu shortcut that locks the screen with one tap, useful before cleaning it. The entry is off by default. For the restricted quick actions menu, also allow **Lockdown Mode** under **Kiosk Mode > Allowed Actions**. Unlock with the configured exit gesture and kiosk PIN if one is set, Remote Admin or the **Lockdown mode** switch in Home Assistant [over ESPHome](esphome.md). If the exit gesture is disabled, unlock remotely.
+Configure this feature on the **Lockdown Mode** page in Settings or Remote Admin. Add **Lockdown Mode** under [Quick Controls items](drawer-menu.md) to get a Quick Controls shortcut that locks the screen with one tap, useful before cleaning it. The entry is off by default. For non-admin roles or a locked **Guest** session, also turn on **Quick controls** on that role under [Users & Roles](users.md) (and **Disable Lockdown Mode** on roles whose personal PIN should unlock Lockdown Mode). Unlock with the configured exit gesture and kiosk or personal PIN if one is set, Remote Admin or the **Lockdown mode** switch in Home Assistant [over ESPHome](esphome.md). If the exit gesture is disabled, unlock remotely.
 
 | Setting | What it does |
 | --- | --- |
 | Enable Lockdown Mode | Completely disables screen interactions until turned off, either remotely from Home Assistant or physically via the exit gesture. |
-| Show in the kiosk menu | Opens [Device > User Interface > Drawer menu items](drawer-menu.md), where the Lockdown Mode entry is turned on. Off by default. |
-| Unlock automatically after | Turns Lockdown Mode off after 1 to 10 minutes when it is started from the kiosk menu, so the dashboard comes back on its own after you clean the screen. The exit gesture still ends it early. Locks started from Home Assistant or Remote Admin hold until they are turned off. Set to 0, the default, to stay locked. |
+| Show in Quick Controls | Opens [Quick Controls items](drawer-menu.md), where the Lockdown Mode entry is turned on. Off by default. |
+| Unlock automatically after | Turns Lockdown Mode off after 1 to 10 minutes when it is started from Quick Controls, so the dashboard comes back on its own after you clean the screen. The exit gesture still ends it early. Locks started from Home Assistant or Remote Admin hold until they are turned off. Set to 0, the default, to stay locked. |
 | Blackout | Paints the locked screen solid black and completely pauses the dashboard rendering underneath it. This significantly reduces power consumption on a locked device. The panel itself remains lit, and the device stays fully reachable. |
 | Allow screensaver | Permits the screensaver to run while the device is locked, accommodating users who prefer to see a clock rather than a live dashboard. The "Dismiss on motion" feature is deactivated while the lock holds, preventing someone walking past from accidentally unlocking the view. Normal motion behavior resumes the moment the lock lifts. |
 | Allow At a Glance tap actions | Off by default. Shows under **Allow screensaver**. Lets the At a Glance entities run their [tap actions](at-a-glance.md#tap-actions) on the screensaver while the device is locked. Only a touch on an entity with a tap action gets through. The rest of the screen stays locked and a touch anywhere else shows "Screen is locked". It has no effect with **Blackout screen** on. |
@@ -124,7 +123,7 @@ To assign ownership, run:
 adb shell dpm set-device-owner me.jxl.kiosk_satellite/.KioskAdminReceiver
 ```
 
-Ownership also unlocks **Restart Device** in the kiosk drawer, the matching remote admin tile and the ESPHome button of the same name: Android only lets a device owner reboot without root. A [Shizuku](shizuku.md) connection is the alternative on a device that cannot be provisioned.
+Ownership also unlocks **Restart Device** in Quick Controls, the matching remote admin tile and the ESPHome button of the same name: Android only lets a device owner reboot without root. A [Shizuku](shizuku.md) connection is the alternative on a device that cannot be provisioned.
 
 Lock task also hides Android's prompt to restart for a system update. Set **Install Android updates** in **Settings > Device > Updates** so Android installs them by itself, right away or in a nightly window. See [Android System Updates](updates.md#android-system-updates).
 

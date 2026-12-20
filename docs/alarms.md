@@ -2,7 +2,7 @@
 
 Kiosk Satellite has alarms of its own. They live on the kiosk and ring without Home Assistant, a network or the dashboard. You get a list with a switch per alarm, a scroll wheel to pick the time, one page for the details and a full screen with Snooze and Stop when an alarm rings.
 
-Open the list from **Alarms** in the kiosk menu, from **Manage alarms** under **Settings, Alarms**, from the **Next alarm** screensaver widget, from the **Alarms** page of the remote admin or from a dashboard button pointed at `ks://alarms` (see [Dashboard Links](dashboard-links.md)). Point it at `ks://alarms/next` to open the alarm that rings next instead. The **Open the alarm list** and **Open the next alarm** [gesture actions](gestures.md) do the same.
+Open the list from **Alarms** in [Quick Controls](drawer-menu.md) or [Compass navigation](navigation.md), from **Manage alarms** under **Settings > Alarms**, from the **Next alarm** screensaver widget, from the **Alarms** page of the remote admin or from a dashboard button pointed at `ks://alarms` (see [Dashboard Links](dashboard-links.md)). Point it at `ks://alarms/next` to open the alarm that rings next instead. The **Open the alarm list** and **Open the next alarm** [gesture actions](gestures.md) do the same.
 
 ## Setting an alarm
 
@@ -110,7 +110,7 @@ Home Assistant makes the speech with the **Text to speech engine**, **Language**
 
 | Setting | What it does |
 | --- | --- |
-| Show in the kiosk menu | Opens [Device > User Interface > Drawer menu items](drawer-menu.md), where the Alarms entry is turned on or off. On by default. |
+| Show in Quick Controls | Opens [Quick Controls items](drawer-menu.md), where the Alarms entry is turned on or off. On by default. |
 | 24-hour clock | Shows alarm times as 19:00 instead of 7:00 PM: the alarm list, the time wheel, the ringing screen, the next alarm widget, the alarms page in remote administration and `{time}` and `{hour}` in the spoken phrase. With it off, the time picker in remote administration takes the hour from 1 to 12 with AM or PM. The first start takes Android's clock setting, after that it is set here. |
 | Manage alarms | Opens the alarm list. Shows when the next alarm rings. |
 | Alarm volume | How loud alarms ring. It sets the Android alarm volume while an alarm rings and puts it back after, apart from the media and assistant volumes. |
@@ -129,11 +129,11 @@ Home Assistant makes the speech with the **Text to speech engine**, **Language**
 | Language | The language alarms are spoken in, picked from the ones the engine lists. **Default** leaves it to the engine. Shown once an engine is picked by name. |
 | Voice | The voice that speaks alarms, picked from the ones the engine lists for the language. **Default** leaves it to the engine. |
 
-**Alarms** under **Kiosk Mode, Allowed Actions** decides whether the restricted kiosk menu offers the list too.
+**Alarms & Timers** (and **Create, edit and delete alarms**) on each role under [Users & Roles](users.md) decides whether non-admin users and locked **Guest** kiosks can open or edit alarms.
 
 The screensaver waits while the alarm list is open, so it never cuts off an alarm being set.
 
-[Fleet Management](fleet.md) syncs these defaults under its Alarms category. The drawer menu entries travel with the Device category. The alarms themselves stay on each kiosk.
+[Fleet Management](fleet.md) syncs these defaults under its Alarms category. Quick Controls items travel with the Device category. The alarms themselves stay on each kiosk.
 
 ## Next alarm widget
 

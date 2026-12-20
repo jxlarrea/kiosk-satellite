@@ -1,20 +1,21 @@
 # Calendar
 
-Kiosk Satellite shows your Home Assistant calendars as a family calendar on the kiosk. Each calendar gets a color and an optional person, and an event that is on more than one calendar is drawn once with its background split on a diagonal between their colors. Turn on [Editing](#adding-and-changing-events) to add, change and delete events on the touch screen. They can also be changed in Home Assistant, in the calendar apps it syncs with or [by voice](#managing-the-calendar-by-voice).
+Kiosk Satellite shows your Home Assistant calendars as a family calendar on the kiosk. Each calendar gets a color. An event that is on more than one calendar is drawn once with its background split on a diagonal between their colors. Turn on [Editing](#adding-and-changing-events) to add, change and delete events on the touch screen. They can also be changed in Home Assistant, in the calendar apps it syncs with or [by voice](#managing-the-calendar-by-voice).
 
-Open it from **Calendar** in the kiosk menu, from **Open calendar** under **Settings, Calendar**, from the **Up next** screensaver widget, from a [Calendar card](native-dashboards.md#calendar-card) on a native dashboard, from an **Open the calendar** [gesture](gestures.md), from a dashboard button pointed at `ks://calendar` (see [Dashboard Links](dashboard-links.md)), from Home Assistant with the ESPHome **Calendar view** select (see [ESPHome](esphome.md)) or [by voice](#managing-the-calendar-by-voice). Pick **Calendar** under **Screensaver mode** to make it the [screensaver](screensavers.md#calendar) too.
+Open it from **Calendar** in [Quick Controls](drawer-menu.md) or [Compass navigation](navigation.md), from **Open calendar** under **Settings > Calendar**, from the **Up next** screensaver widget, from a [Calendar card](native-dashboards.md#calendar-card) on a native dashboard, from an **Open the calendar** [gesture](gestures.md), from a dashboard button pointed at `ks://calendar` (see [Dashboard Links](dashboard-links.md)), from Home Assistant with the ESPHome **Calendar view** select (see [ESPHome](esphome.md)) or [by voice](#managing-the-calendar-by-voice). Pick **Calendar** under **Screensaver mode** to make it the [screensaver](screensavers.md#calendar) too.
 
 ## Adding calendars
 
-1. Open **Settings, Calendar** on the kiosk or the **Calendar** page of the remote admin.
+1. Open **Settings > Calendar** on the kiosk or the **Calendar** page of the remote admin.
 2. Choose **Add a calendar** and pick a calendar entity. Any Home Assistant calendar works, such as Google Calendar, CalDAV, Local Calendar or a holiday calendar.
 3. The calendar takes the next free color and opens its editor:
 
 | Field | What it does |
 | --- | --- |
 | Name | The name on its chip and in the Day view. It starts as the entity's name. |
-| Color | One of eight colors, or Custom for any other. |
-| Person | A Home Assistant person. Their picture replaces the initial on the calendar's chips and avatars. |
+| Color | One of eight colors or Custom for any other. |
+
+When a calendar is picked as a user's **Personal calendar** under [Users & Roles](users.md), that user's linked Home Assistant `person` photo replaces the initial on the calendar's chips and avatars automatically. Turning on **Keep personal calendar and to-do list private** on their user profile hides the calendar whenever another profile or **Guest** is active.
 
 Tap a calendar in the list to change it. **Remove** takes it off the list. The switch next to each calendar turns it off without removing it.
 
@@ -69,7 +70,7 @@ With [Face Recognition](vision-match.md#face-recognition) on Ground Control, the
 - **New event:** the form starts with the person at the kiosk's calendar picked. A tap on an empty hour in the Day view still picks that lane's calendar.
 - **Action card:** a small **Calendar focused** card with the person's picture shows when the calendar first puts their calendar forward, once each time the calendar opens or someone else becomes the person at the kiosk. Turn it off with **Show face actions** under [Recognition Cards](vision-match.md#recognition-cards).
 
-Each person's calendar is found the same way as "my calendar" by voice: the calendar set for them on Ground Control's People page, the calendar with their Home Assistant person or the one with their name. Someone without a calendar changes nothing.
+Each person's calendar is found the same way as "my calendar" by voice: their **Personal calendar** under [Users & Roles](users.md) or the calendar matching their name. When no live face focus overrides it, opening the Calendar view also focuses the active user's personal calendar. Someone without a calendar changes nothing.
 
 - **Nothing is hidden or saved.** Week and Month only ring the chips. Every calendar stays on screen and the hidden chips stay as you set them.
 - **Nothing moves under a finger.** A change waits until nobody has touched the calendar for 5 seconds.
@@ -105,8 +106,8 @@ The lists work as they do in the To-do view. The chips at the top pick **Today**
 | Allow adding and editing events | Off | Adds **New event** and **Edit**. See [Adding and changing events](#adding-and-changing-events). |
 | Allow deleting events | Off | Adds **Delete** to each event. |
 | Focus on who is at the kiosk | On | Puts forward the calendars of the people recognized at the kiosk. Shows only with Face Recognition on Ground Control. See [Ground Control Vision Match](#ground-control-vision-match). |
-| Close when idle | 2 minutes | Returns to the dashboard after no touch for this long. Never keeps it open. The screensaver also closes it when it starts. It does not apply to the Calendar screensaver. In the [Compass](navigation.md) layout, Return to center applies instead and the calendar stays open under the screensaver. |
-| Show in the kiosk menu | On | Opens [Device > User Interface > Drawer menu items](drawer-menu.md), where the Calendar entry is turned on or off. The restricted menu also needs **Calendar** under **Kiosk Mode, Allowed Actions**. |
+| Close when idle | 2 minutes | Returns to the dashboard after no touch for this long when opened outside the Compass layout. Never keeps it open. In the [Compass](navigation.md) layout, **Return to center** applies instead and the calendar stays open under the screensaver. |
+| Show in Quick Controls | On | Opens [Quick Controls items](drawer-menu.md), where the Calendar entry is turned on or off. Non-admin roles (including **Guest** while Kiosk Mode is locked) also need **Calendar & To-do** on their role under [Users & Roles](users.md). |
 
 ## How it reads Home Assistant
 
@@ -150,7 +151,7 @@ Then ask the kiosk:
 
 The kiosk you are talking to opens the calendar on the day the request is about, and an event it added, found or changed has a ring around it for a few seconds. Any touch clears the ring.
 
-The kiosk finds the people by the names of its calendars, their entities and their people, so "Leo" finds a calendar named Leo or one linked to `person.leo`. Everyone, all or family (with no calendar called that) means every calendar. An event added for no one in particular goes on the first calendar in the list. If the agent names someone with no calendar, it asks which one to use. With [Voice Match](voice-match.md#personal-commands), "my calendar" is the calendar of the person talking: the one set for them in Ground Control, the one linked to their Home Assistant person or the one with their name.
+The kiosk finds the people by the names of its calendars, their entities and their linked users under [Users & Roles](users.md), so "Leo" finds a calendar named Leo or Leo's personal calendar. Everyone, all or family (with no calendar called that) means every calendar. An event added for no one in particular goes on the first calendar in the list. If the agent names someone with no calendar, it asks which one to use. With [Voice Match](voice-match.md#personal-commands) or an active non-Guest profile, "my calendar" is that user's **Personal calendar** under [Users & Roles](users.md) or the calendar matching their name.
 
 When more than one event matches a change or a cancel, or the event repeats and you did not say which day, the agent asks which one. An event on several calendars changes or goes on all of them. Only calendars whose integration can take new events, change them or delete them can be changed by voice, such as Local Calendar, Google Calendar and CalDAV. A holiday calendar is read only. The agent says so when a calendar cannot do what you asked.
 
@@ -160,7 +161,7 @@ A request typed into Home Assistant's own chat reaches no kiosk until it names o
 
 ## Fleet
 
-The Calendar category carries the calendars with their names, colors and people, and the Display, To-do, Editing and Kiosk settings. The calendars hidden with their chips, and whether the to-do lists are open beside the calendar, stay on each kiosk. See [Fleet Management](fleet.md).
+The Calendar category carries the calendars with their names and colors along with the Display, To-do, Editing and Kiosk settings. User calendar links sync under **Users & Roles**. The calendars hidden with their chips and whether the to-do lists are open beside the calendar stay on each kiosk. See [Fleet Management](fleet.md).
 
 ## Troubleshooting
 
