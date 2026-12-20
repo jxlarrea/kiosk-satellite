@@ -9606,23 +9606,191 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets(
+      'a climate entity shows preset, fan and swing modes in more info when '
+      'supported',
+      (tester) async {
+        manager.open('office');
+        manager.words.value = {
+          'component.climate.services.set_fan_mode.fields.fan_mode.name':
+              'Fan speed',
+          'component.climate.entity_component._.state_attributes.fan_mode.state.quiet':
+              'Quiet mode',
+        };
+        // supported_features 57 = 1 (target) + 8 (fan) + 16 (preset) + 32 (swing);
+        // bit 512 (horizontal swing) is off even though an attribute is present.
+        manager.entities.applyCompressed({
+          'a': {
+            'climate.office': {
+              's': 'cool',
+              'a': {
+                'friendly_name': 'Office heat pump',
+                'temperature': 22.0,
+                'current_temperature': 24.0,
+                'target_temp_step': 0.5,
+                'supported_features': 57,
+                'hvac_modes': ['off', 'cool', 'heat'],
+                'preset_modes': ['none', 'eco', 'comfort'],
+                'preset_mode': 'none',
+                'fan_modes': [
+                  'auto',
+                  'low',
+                  'medium',
+                  'high',
+                  'quiet',
+                  'Very High',
+                ],
+                'fan_mode': 'quiet',
+                'swing_modes': ['off', 'vertical', 'both'],
+                'swing_mode': 'off',
+                'swing_horizontal_modes': ['off', 'on'],
+                'swing_horizontal_mode': 'off',
+              },
+            },
+          },
+        });
+        await pumpScreen(tester, const Size(1280, 800));
+        manager.showMoreInfo('climate.office');
+        await tester.pumpAndSettle();
+
+        expect(find.byKey(const ValueKey('climate-preset_mode')), findsOneWidget);
+        expect(find.byKey(const ValueKey('climate-fan_mode')), findsOneWidget);
+        expect(find.byKey(const ValueKey('climate-swing_mode')), findsOneWidget);
+        expect(
+          find.byKey(const ValueKey('climate-swing_horizontal_mode')),
+          findsNothing,
+        );
+        expect(find.text('Fan speed'), findsOneWidget);
+        expect(find.text('Quiet mode'), findsOneWidget);
+
+        await tester.tap(find.byKey(const ValueKey('climate-fan_mode')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Very High').last);
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.byKey(const ValueKey('climate-preset_mode')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Eco').last);
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.byKey(const ValueKey('climate-swing_mode')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Vertical').last);
+        await tester.pumpAndSettle();
+
+        expect(socket.calls, [
+          'climate.set_fan_mode climate.office {fan_mode: Very High}',
+          'climate.set_preset_mode climate.office {preset_mode: eco}',
+          'climate.set_swing_mode climate.office {swing_mode: vertical}',
+        ]);
+
+        // Enabling horizontal swing (bit 512 -> 569) reveals its dropdown too.
+        manager.entities.applyCompressed({
+          'c': {
+            'climate.office': {
+              '+': {
+                'a': {'supported_features': 569},
+              },
+            },
+          },
+        });
+        await tester.pumpAndSettle();
+        expect(
+          find.byKey(const ValueKey('climate-swing_horizontal_mode')),
+          findsOneWidget,
+        );
+        expect(find.text('Horizontal swing mode'), findsOneWidget);
+        await tester.tap(
+          find.byKey(const ValueKey('climate-swing_horizontal_mode')),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('On').last);
+        await tester.pumpAndSettle();
+        expect(
+          socket.calls.last,
+          'climate.set_swing_horizontal_mode climate.office '
+          '{swing_horizontal_mode: on}',
+        );
+        expect(tester.takeException(), isNull);
+      },
+    );
+
     for (final size in const [
       Size(787, 393),
+      Size(393, 787),
       Size(390, 844),
       Size(1280, 800),
     ]) {
       testWidgets('more info fits at $size', (tester) async {
         manager.open('office');
         seedStates();
+        manager.entities.applyCompressed({
+          'a': {
+            'climate.office_ac': {
+              's': 'cool',
+              'a': {
+                'friendly_name': 'Office AC',
+                'temperature': 22.0,
+                'current_temperature': 24.5,
+                'hvac_modes': ['off', 'heat_cool', 'heat', 'cool', 'dry'],
+                'preset_modes': ['none', 'eco'],
+                'preset_mode': 'none',
+                'fan_modes': [
+                  'auto',
+                  'low',
+                  'medium',
+                  'high',
+                  'quiet',
+                  'Very High',
+                ],
+                'fan_mode': 'auto',
+                'swing_modes': ['off', 'on'],
+                'swing_mode': 'off',
+                'swing_horizontal_modes': ['off', 'on'],
+                'swing_horizontal_mode': 'off',
+              },
+              'lc':
+                  DateTime.now()
+                      .subtract(const Duration(minutes: 5))
+                      .millisecondsSinceEpoch /
+                  1000,
+            },
+          },
+        });
         await pumpScreen(tester, size);
         for (final id in [
           'light.office_cove_lights',
           'cover.office_curtains',
+          'climate.office_ac',
         ]) {
           manager.showMoreInfo(id);
           await tester.pumpAndSettle();
           expect(tester.takeException(), isNull, reason: '$id at $size');
         }
+        // Even with every climate mode row present, the dialog fits without
+        // scrolling and a 6-item dropdown menu opens on screen without
+        // clipping off the bottom on Echo Show 5 (787x393 and 393x787).
+        final fan = find.byKey(const ValueKey('climate-fan_mode'));
+        final preset = find.byKey(const ValueKey('climate-preset_mode'));
+        expect(
+          Scrollable.of(tester.element(fan)).position.maxScrollExtent,
+          0,
+          reason: 'climate dialog scroll at $size',
+        );
+        if (size == const Size(787, 393)) {
+          expect(
+            tester.getCenter(preset).dy,
+            closeTo(tester.getCenter(fan).dy, .1),
+          );
+        }
+        socket.calls.clear();
+        await tester.tap(fan);
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Very High').last);
+        await tester.pumpAndSettle();
+        expect(socket.calls, [
+          'climate.set_fan_mode climate.office_ac {fan_mode: Very High}',
+        ]);
       });
     }
 

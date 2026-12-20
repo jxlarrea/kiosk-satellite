@@ -626,22 +626,10 @@ class _ThermostatCardState extends State<ThermostatCard> {
           ModeDropdown(
             scope: scope,
             modes: modes,
-            current: current is String ? current : null,
+            current: current is String && current.isNotEmpty ? current : null,
             label: (m) => mgr.attributeWord('climate', spec.field, m),
-            title: mgr.serviceName(
-              'climate',
-              spec.service,
-              // fan_mode reads Fan mode.
-              spec.field[0].toUpperCase() +
-                  spec.field.substring(1).replaceAll('_', ' '),
-              field: spec.field,
-            ),
-            featureIcon: switch (type) {
-              'climate-fan-modes' => 'mdi:fan',
-              'climate-swing-modes' => 'mdi:arrow-oscillating',
-              'climate-swing-horizontal-modes' => 'mdi:arrow-left-right',
-              _ => 'mdi:tune-variant',
-            },
+            title: climateModeTitle(mgr, spec),
+            featureIcon: spec.featureIcon,
             icon: spec.icon,
             onPick: (m) => send(spec.service, spec.field, m)?.call(),
             enabled: !off,
@@ -1093,15 +1081,28 @@ class _ThermostatCardState extends State<ThermostatCard> {
   }
 }
 
-/// A climate mode feature: the attribute listing its modes, the one
-/// holding the current mode, the service that sets it and each mode's
-/// icon, where Home Assistant has one.
+/// A climate mode feature: its `supported_features` bit, the attribute
+/// listing its modes, the one holding the current mode, the service that
+/// sets it, its fallback label and icon, and each mode's icon where Home
+/// Assistant has one.
 typedef ClimateModeFeature = ({
+  int bit,
   String list,
   String field,
   String service,
+  String fallback,
+  String featureIcon,
   String? Function(String mode) icon,
 });
+
+/// Home Assistant's label for a climate mode control in the app's language.
+String climateModeTitle(NativeDashboardManager m, ClimateModeFeature spec) =>
+    m.serviceName(
+      'climate',
+      spec.service,
+      m.attributeName('climate', spec.field, spec.fallback),
+      field: spec.field,
+    );
 
 /// The Thermostat card's features, in the order it draws them.
 const thermostatFeatures = [
@@ -1115,9 +1116,12 @@ const thermostatFeatures = [
 /// Home Assistant's fan, swing, horizontal swing and preset mode features.
 final climateModeFeatures = <String, ClimateModeFeature>{
   'climate-fan-modes': (
+    bit: 8,
     list: 'fan_modes',
     field: 'fan_mode',
     service: 'set_fan_mode',
+    fallback: 'Fan mode',
+    featureIcon: 'mdi:fan',
     icon: (m) => switch (m.toLowerCase()) {
       'auto' => 'mdi:fan-auto',
       'off' => 'mdi:fan-off',
@@ -1125,7 +1129,12 @@ final climateModeFeatures = <String, ClimateModeFeature>{
       'low' || 'silent' || 'quiet' => 'mdi:fan-speed-1',
       'medium' || 'mid' || 'middle' => 'mdi:fan-speed-2',
       'high' => 'mdi:fan-speed-3',
-      'turbo' || 'strong' || 'max' || 'maximum' => 'mdi:fan-plus',
+      'turbo' ||
+      'strong' ||
+      'max' ||
+      'maximum' ||
+      'very high' ||
+      'very_high' => 'mdi:fan-plus',
       'min' || 'minimum' => 'mdi:fan-minus',
       'focus' => 'mdi:target',
       'diffuse' => 'mdi:weather-windy',
@@ -1133,21 +1142,30 @@ final climateModeFeatures = <String, ClimateModeFeature>{
     },
   ),
   'climate-swing-modes': (
+    bit: 32,
     list: 'swing_modes',
     field: 'swing_mode',
     service: 'set_swing_mode',
+    fallback: 'Swing mode',
+    featureIcon: 'mdi:arrow-oscillating',
     icon: _swingIcon,
   ),
   'climate-swing-horizontal-modes': (
+    bit: 512,
     list: 'swing_horizontal_modes',
     field: 'swing_horizontal_mode',
     service: 'set_swing_horizontal_mode',
+    fallback: 'Horizontal swing mode',
+    featureIcon: 'mdi:arrow-left-right',
     icon: _swingIcon,
   ),
   'climate-preset-modes': (
+    bit: 16,
     list: 'preset_modes',
     field: 'preset_mode',
     service: 'set_preset_mode',
+    fallback: 'Preset mode',
+    featureIcon: 'mdi:tune-variant',
     icon: (m) => switch (m.toLowerCase()) {
       'none' => 'mdi:circle-medium',
       'eco' => 'mdi:leaf',
@@ -1241,7 +1259,7 @@ class ModeDropdown extends StatelessWidget {
                       (current == null ? null : icon?.call(current!)) ??
                       featureIcon,
                   size: m.rowHeight == 48 ? 20 : 22,
-                  color: t.primary,
+                  color: enabled ? t.primary : t.muted,
                   fallback: Icons.circle_outlined,
                 ),
                 const SizedBox(width: 12),
@@ -1250,24 +1268,28 @@ class ModeDropdown extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.center,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      if (title case final title?) ...[
+                      if (title case final title?)
                         Text(
                           title,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: scope.secondaryText.copyWith(height: 1.2),
+                          style: current == null
+                              ? scope.bodyText.copyWith(color: t.muted)
+                              : scope.secondaryText.copyWith(height: 1.2),
                         ),
-                        const SizedBox(height: 3),
+                      if (current != null) ...[
+                        if (title != null) const SizedBox(height: 3),
+                        Text(
+                          label(current!),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: scope.bodyText.copyWith(
+                            fontWeight: FontWeight.w600,
+                            height: 1.2,
+                            color: enabled ? t.text : t.muted,
+                          ),
+                        ),
                       ],
-                      Text(
-                        current == null ? '' : label(current!),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: scope.bodyText.copyWith(
-                          fontWeight: FontWeight.w600,
-                          height: 1.2,
-                        ),
-                      ),
                     ],
                   ),
                 ),

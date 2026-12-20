@@ -199,7 +199,21 @@ class _MoreInfoDialogState extends State<MoreInfoDialog> {
           builder: (context, _) {
             final s = m.entities.watch(widget.entityId).value;
             final phone = screen == ScreenClass.phone;
-            final content = _content(context, scope, s, size, screen);
+            final short = moreInfoShort(size);
+            final domain = s?.domain ?? widget.entityId.split('.').first;
+            final compactClimate = short && !phone && domain == 'climate';
+            final dialogWidth = math.min(
+              compactClimate ? 540.0 : 460.0,
+              size.width - 32,
+            );
+            final content = _content(
+              context,
+              scope,
+              s,
+              size,
+              screen,
+              dialogWidth,
+            );
             // A notebook dialog is a sheet of paper, nearly square.
             final round = t.sketch
                 ? 6.0
@@ -209,6 +223,7 @@ class _MoreInfoDialogState extends State<MoreInfoDialog> {
             final radius = phone
                 ? BorderRadius.vertical(top: Radius.circular(round))
                 : BorderRadius.circular(round);
+            final vPad = compactClimate ? 12.0 : _footGap;
             Widget panel = Material(
               // On glass the pane under it carries the color and the rim.
               // On wood the panel under it is the surface.
@@ -231,12 +246,7 @@ class _MoreInfoDialogState extends State<MoreInfoDialog> {
                     child: SingleChildScrollView(
                       padding: phone
                           ? const EdgeInsets.fromLTRB(24, 12, 24, _footGap)
-                          : const EdgeInsets.fromLTRB(
-                              28,
-                              _footGap,
-                              28,
-                              _footGap,
-                            ),
+                          : EdgeInsets.fromLTRB(28, vPad, 28, vPad),
                       child: content,
                     ),
                   ),
@@ -297,10 +307,7 @@ class _MoreInfoDialogState extends State<MoreInfoDialog> {
               return Align(alignment: Alignment.bottomCenter, child: panel);
             }
             return Center(
-              child: SizedBox(
-                width: math.min(460.0, size.width - 32),
-                child: panel,
-              ),
+              child: SizedBox(width: dialogWidth, child: panel),
             );
           },
         ),
@@ -338,18 +345,20 @@ class _MoreInfoDialogState extends State<MoreInfoDialog> {
     EntityState? s,
     Size size,
     ScreenClass screen,
+    double dialogWidth,
   ) {
     final t = scope.theme;
     final phone = screen == ScreenClass.phone;
     final short = moreInfoShort(size);
     final domain = s?.domain ?? widget.entityId.split('.').first;
+    final compactClimate = short && domain == 'climate';
+    final gap = compactClimate ? 10.0 : 20.0;
+    final footGap = compactClimate ? 10.0 : _footGap;
     final color = t.domainColor(s);
     // The tall control: brightness, position, a toggle or a temperature.
     final sliderHeight = math.min(phone ? 280.0 : 320.0, size.height - 420);
     // The room the dialog's content has across.
-    final across =
-        (phone ? size.width : math.min(460.0, size.width - 32)) -
-        (phone ? 48 : 56);
+    final across = (phone ? size.width : dialogWidth) - (phone ? 48 : 56);
     final big = _big(
       context,
       scope,
@@ -360,7 +369,7 @@ class _MoreInfoDialogState extends State<MoreInfoDialog> {
       short,
       across,
     );
-    final controls = _controls(context, scope, s, domain, color);
+    final controls = _controls(context, scope, s, domain, color, short);
     // The area above the name, as Home Assistant's dialog shows it.
     final header = Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -426,8 +435,8 @@ class _MoreInfoDialogState extends State<MoreInfoDialog> {
     final footer = s == null || (word.isEmpty && since == null)
         ? const SizedBox(height: 8)
         : Container(
-            margin: const EdgeInsets.only(top: _footGap),
-            padding: const EdgeInsets.only(top: _footGap),
+            margin: EdgeInsets.only(top: footGap),
+            padding: EdgeInsets.only(top: footGap),
             decoration: BoxDecoration(
               // The text color, faint, as Home Assistant draws its
               // dividers: it reads as a line on either theme.
@@ -473,10 +482,10 @@ class _MoreInfoDialogState extends State<MoreInfoDialog> {
           ),
         header,
         if (big != null) ...[
-          const SizedBox(height: 20),
+          SizedBox(height: gap),
           short ? big : Center(child: big),
         ],
-        for (final c in controls) ...[const SizedBox(height: 20), c],
+        for (final c in controls) ...[SizedBox(height: gap), c],
         footer,
       ],
     );
@@ -673,7 +682,13 @@ class _MoreInfoDialogState extends State<MoreInfoDialog> {
               speed(v) > 0 ? '${speed(v)}%' : m.stateWord('fan', 'off'),
         );
       case 'climate':
-        return _Thermostat(manager: m, theme: t, state: s, color: color);
+        return _Thermostat(
+          manager: m,
+          theme: t,
+          state: s,
+          color: color,
+          compact: across,
+        );
       // A person or a tracker that says where it is: on a map, as in Home
       // Assistant's dialog. The line under it has the state. A tap on the
       // marker opens nothing, since its more info is this one.
@@ -773,6 +788,7 @@ class _MoreInfoDialogState extends State<MoreInfoDialog> {
     EntityState? s,
     String domain,
     Color color,
+    bool short,
   ) {
     final t = scope.theme;
     final id = widget.entityId;
@@ -967,57 +983,126 @@ class _MoreInfoDialogState extends State<MoreInfoDialog> {
             ),
         ];
       case 'climate':
-        final modes = s?.attributes['hvac_modes'];
-        if (modes is! List || modes.isEmpty) return const [];
+        final hvacModes = switch (s?.attributes['hvac_modes']) {
+          final List list => list.whereType<String>().toList(),
+          _ => const <String>[],
+        };
+        final features = (s?.attributes['supported_features'] as num?)?.toInt();
+        final selects = <Widget>[
+          for (final type in const [
+            'climate-preset-modes',
+            'climate-fan-modes',
+            'climate-swing-modes',
+            'climate-swing-horizontal-modes',
+          ])
+            if (climateModeFeatures[type] case final spec?
+                when features == null || features & spec.bit != 0)
+              if (s?.attributes[spec.list] case final List raw)
+                if ([for (final item in raw) if (item is String) item]
+                    case final modes when modes.isNotEmpty)
+                  ModeDropdown(
+                    key: ValueKey('climate-${spec.field}'),
+                    scope: scope,
+                    modes: modes,
+                    current: switch (s?.attributes[spec.field]) {
+                      final String v when v.isNotEmpty => v,
+                      _ => null,
+                    },
+                    label: (o) => m.attributeWord('climate', spec.field, o),
+                    title: climateModeTitle(m, spec),
+                    featureIcon: spec.featureIcon,
+                    icon: spec.icon,
+                    onPick: (o) {
+                      scope.feedback(TouchFeedback.tap);
+                      unawaited(
+                        m.runAction(
+                          call('climate.${spec.service}', {spec.field: o}),
+                        ),
+                      );
+                    },
+                    enabled: !off,
+                  ),
+        ];
         return [
-          Wrap(
-            alignment: WrapAlignment.center,
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              for (final mode in modes.whereType<String>())
-                ChoiceChip(
-                  label: Text(m.stateWord('climate', mode)),
-                  selected: s?.state == mode,
-                  // On Wood a chip is a well cut into the panel, and the
-                  // mode that is on an inlay in the thermostat's color.
-                  // The well is mixed with the panel's color here: a chip
-                  // is drawn over the app's canvas color, which a
-                  // see-through well would show.
-                  color: t.wood
-                      ? WidgetStateProperty.resolveWith(
-                          (states) => states.contains(WidgetState.selected)
-                              ? t.controls.onFill(color)
-                              : Color.alphaBlend(t.controls.fill, t.card),
-                        )
-                      : null,
-                  checkmarkColor: t.wood ? t.controls.onIcon(color) : null,
-                  side: t.wood
-                      ? BorderSide(color: t.controls.rim ?? t.cardBorder)
-                      : null,
-                  labelStyle: t.wood
-                      ? TextStyle(
-                          color: s?.state == mode
-                              ? t.controls.onIcon(color)
-                              : t.text,
-                          shadows: const [],
-                        )
-                      : null,
-                  onSelected: off
-                      ? null
-                      : (_) {
-                          scope.feedback(TouchFeedback.tap);
-                          unawaited(
-                            m.runAction(
-                              call('climate.set_hvac_mode', {
-                                'hvac_mode': mode,
-                              }),
-                            ),
-                          );
-                        },
-                ),
-            ],
-          ),
+          if (hvacModes.isNotEmpty)
+            Wrap(
+              alignment: WrapAlignment.center,
+              spacing: short ? 6 : 8,
+              runSpacing: short ? 6 : 8,
+              children: [
+                for (final mode in hvacModes)
+                  ChoiceChip(
+                    label: Text(m.stateWord('climate', mode)),
+                    selected: s?.state == mode,
+                    visualDensity: short ? VisualDensity.compact : null,
+                    materialTapTargetSize: short
+                        ? MaterialTapTargetSize.shrinkWrap
+                        : null,
+                    // On Wood a chip is a well cut into the panel, and the
+                    // mode that is on an inlay in the thermostat's color.
+                    // The well is mixed with the panel's color here: a chip
+                    // is drawn over the app's canvas color, which a
+                    // see-through well would show.
+                    color: t.wood
+                        ? WidgetStateProperty.resolveWith(
+                            (states) => states.contains(WidgetState.selected)
+                                ? t.controls.onFill(color)
+                                : Color.alphaBlend(t.controls.fill, t.card),
+                          )
+                        : null,
+                    checkmarkColor: t.wood ? t.controls.onIcon(color) : null,
+                    side: t.wood
+                        ? BorderSide(color: t.controls.rim ?? t.cardBorder)
+                        : null,
+                    labelStyle: t.wood
+                        ? TextStyle(
+                            color: s?.state == mode
+                                ? t.controls.onIcon(color)
+                                : t.text,
+                            shadows: const [],
+                          )
+                        : null,
+                    onSelected: off
+                        ? null
+                        : (_) {
+                            scope.feedback(TouchFeedback.tap);
+                            unawaited(
+                              m.runAction(
+                                call('climate.set_hvac_mode', {
+                                  'hvac_mode': mode,
+                                }),
+                              ),
+                            );
+                          },
+                  ),
+              ],
+            ),
+          if (selects.length == 1)
+            selects.single
+          else if (short && selects.isNotEmpty)
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 8,
+              children: [
+                for (var i = 0; i < selects.length; i += 2)
+                  if (i + 1 < selects.length)
+                    Row(
+                      spacing: 10,
+                      children: [
+                        Expanded(child: selects[i]),
+                        Expanded(child: selects[i + 1]),
+                      ],
+                    )
+                  else
+                    selects[i],
+              ],
+            )
+          else if (selects.isNotEmpty)
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 12,
+              children: selects,
+            ),
         ];
       case 'scene' || 'script' || 'button' || 'input_button':
         final (service, fallback) = switch (domain) {
@@ -2251,12 +2336,14 @@ class _Thermostat extends StatefulWidget {
     required this.theme,
     required this.state,
     required this.color,
+    this.compact = false,
   });
 
   final NativeDashboardManager manager;
   final DashboardTheme theme;
   final EntityState? state;
   final Color color;
+  final bool compact;
 
   @override
   State<_Thermostat> createState() => _ThermostatState();
@@ -2308,8 +2395,13 @@ class _ThermostatState extends State<_Thermostat> {
     );
     final step = ClimateTargetDraft.step(widget.state);
     final off = widget.state == null || widget.state!.unavailable;
+    final compact = widget.compact;
     final setName = climateTargetName(m, _key);
-    final targetStyle = TextStyle(fontSize: 48, height: 1, color: t.text);
+    final targetStyle = TextStyle(
+      fontSize: compact ? 36 : 48,
+      height: 1,
+      color: t.text,
+    );
     Widget stepButton(IconData icon, double by) => Semantics(
       button: true,
       label: target == null ? setName : '$setName ${_shown(target + by)}',
@@ -2317,27 +2409,33 @@ class _ThermostatState extends State<_Thermostat> {
         style: IconButton.styleFrom(
           backgroundColor: t.controls.fill,
           foregroundColor: t.controls.icon,
+          minimumSize: compact ? const Size.square(38) : null,
+          padding: compact ? EdgeInsets.zero : null,
+          tapTargetSize: compact ? MaterialTapTargetSize.shrinkWrap : null,
           side: t.controls.rim == null
               ? null
               : BorderSide(color: t.controls.rim!, width: t.controls.rimWidth),
         ),
-        iconSize: 28,
+        iconSize: compact ? 22 : 28,
         onPressed: off || target == null ? null : () => _step(by),
         icon: Icon(icon),
       ),
     );
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
+      padding: EdgeInsets.symmetric(vertical: compact ? 0 : 8),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(setName, style: TextStyle(fontSize: 13.5, color: t.muted)),
-          const SizedBox(height: 8),
+          Text(
+            setName,
+            style: TextStyle(fontSize: compact ? 12.5 : 13.5, color: t.muted),
+          ),
+          SizedBox(height: compact ? 4 : 8),
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               stepButton(Icons.remove, -step),
-              SizedBox(width: range ? 8 : 20),
+              SizedBox(width: range ? 8 : (compact ? 16 : 20)),
               if (range)
                 Flexible(
                   child: FittedBox(
@@ -2354,21 +2452,24 @@ class _ThermostatState extends State<_Thermostat> {
                       onPick: off ? null : _pick,
                       style: targetStyle,
                       muted: t.muted,
-                      gap: 24,
+                      gap: compact ? 18 : 24,
                     ),
                   ),
                 )
               else
                 Text(target == null ? '' : _shown(target), style: targetStyle),
-              SizedBox(width: range ? 8 : 20),
+              SizedBox(width: range ? 8 : (compact ? 16 : 20)),
               stepButton(Icons.add, step),
             ],
           ),
           if (current != null) ...[
-            const SizedBox(height: 10),
+            SizedBox(height: compact ? 4 : 10),
             Text(
               '${m.attributeName('climate', 'current_temperature', 'Current temperature')} ${_shown(current)}',
-              style: TextStyle(fontSize: 13.5, color: t.muted),
+              style: TextStyle(
+                fontSize: compact ? 12.5 : 13.5,
+                color: t.muted,
+              ),
             ),
           ],
         ],

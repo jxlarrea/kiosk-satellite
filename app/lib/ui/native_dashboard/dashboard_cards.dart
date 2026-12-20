@@ -2598,13 +2598,29 @@ class _SkinMenu extends StatelessWidget {
       math.min(360.0, screen.width - 16),
     );
     final left = anchor.left.clamp(8.0, screen.width - width - 8);
-    // Under the anchor when it fits, else over it, in the room there.
+    // Under the anchor when it fits, else over it when it fits there.
+    // On a short screen such as an Echo Show 5 where neither side alone can
+    // hold a menu, let it overlap the anchor so the whole list still fits.
     final below = screen.height - pad.bottom - anchor.bottom - 8;
     final above = anchor.top - pad.top - 8;
+    final avail = math.max(0.0, screen.height - pad.top - pad.bottom - 16);
     final full = options.length * _row + 12;
-    final under = below >= math.min(full, 240) || below >= above;
-    final height = math.min(full, under ? below : above);
-    final top = under ? anchor.bottom + 4 : anchor.top - 4 - height;
+    final under =
+        below >= full || (above < full && (below >= 240 || below >= above));
+    final side = under ? below : above;
+    final overlay = side < full && side < 240 && avail > side;
+    final height = math.min(full, overlay ? avail : side);
+    final top = overlay
+        ? (anchor.center.dy - height / 2)
+              .clamp(
+                pad.top + 8.0,
+                math.max(
+                  pad.top + 8.0,
+                  screen.height - pad.bottom - 8.0 - height,
+                ),
+              )
+              .toDouble()
+        : (under ? anchor.bottom + 4 : anchor.top - 4 - height);
     final text = TextStyle(
       fontSize: 15,
       color: t.text,
