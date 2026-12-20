@@ -2,7 +2,7 @@
 
 All notable changes to Kiosk Satellite are documented here. Full release notes for each version are available on the [releases page](https://github.com/jxlarrea/kiosk-satellite/releases).
 
-## Unreleased
+## v2026.12.28 - 2026-12-20
 
 ### Added
 - **Music Assistant waveform reads in `host.maCall` (#2038).** Plugins declaring the `ma` capability could read player queues and track metadata through `host.maCall`, while every `audio_analysis/` command stayed blocked, so a player card needed a separate Music Assistant token or Home Assistant integration to draw a track's seekable waveform. `host.maCall` now allows the read-only `audio_analysis/wave_form` command (`item_id` and `provider_instance_id_or_domain`), returning the track's 1800 stored RMS waveform bins (`0.0` to `1.0`) or `null` when no analysis exists while keeping the rest of `audio_analysis/` blocked. See [Music Assistant](https://github.com/jxlarrea/kiosk-satellite-plugins/blob/main/docs/music-assistant.md#run-commands).
