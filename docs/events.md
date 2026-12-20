@@ -78,7 +78,7 @@ data:
 | --- | --- |
 | `event_type` | `recognized` for an enrolled person, `unknown` for a voice nobody enrolled. |
 | `name` | The person's name in Ground Control. Empty for `unknown`. |
-| `person` | The Home Assistant person set for them on Ground Control's People page, or empty. |
+| `person` | The Home Assistant person linked to them under [Users & Roles](users.md) (or on Ground Control's People page when unlinked) or empty. |
 | `score` | How close the voice was to theirs, from 0 to 1. Empty when the only person enrolled was taken without a check. |
 | `by` | `voice` from their speech, `wake_word` from the wake word, `conversation` on a follow-up when an earlier turn of the conversation recognized them or `only_person` when only one person is enrolled. Empty for `unknown`. |
 
@@ -120,7 +120,7 @@ data:
 | Field | What it holds |
 | --- | --- |
 | `name` | The person's name in Ground Control. |
-| `person` | The Home Assistant person set for them on Ground Control's People page, or empty. |
+| `person` | The Home Assistant person linked to them under [Users & Roles](users.md) (or on Ground Control's People page when unlinked) or empty. |
 
 ```yaml
 # Turn on the kitchen lights when Ana walks up to the kitchen kiosk.

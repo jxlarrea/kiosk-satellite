@@ -24,7 +24,7 @@ The Show names itself `echo-show-8-g2-ks` and the last three characters of its s
 
 ## Setup
 
-Go through the setup wizard on the screen or at `http://<show ip>:2324` in a browser: an admin password, the Home Assistant connection, the dashboard and the Voice Satellite wake word. The image's guide shows how to find the Show's [IP address](https://github.com/jxlarrea/lineageos-echo-kiosk-satellite/blob/main/docs/echo-show-8-2nd-gen.md#after-installing). Then add the Show in Home Assistant under **Settings > Devices & services**, where it shows up as discovered.
+Go through the setup wizard on the screen or at `http://<show ip>:2324` in a browser: an optional remote admin password, the Home Assistant connection, optional household users, the dashboard, Voice Satellite and device permissions. The image's guide shows how to find the Show's [IP address](https://github.com/jxlarrea/lineageos-echo-kiosk-satellite/blob/main/docs/echo-show-8-2nd-gen.md#after-installing). Then add the Show in Home Assistant under **Settings > Devices & services**, where it shows up as discovered.
 
 ## Wake Word
 

@@ -46,7 +46,7 @@ On a landscape screen, entities display in a single row. In portrait orientation
 
 Each entity displays its icon, name, and current state. The icon is inherited directly from Home Assistant. If no specific icon is set, the default Home Assistant icon for that entity type is used (e.g., a lock icon for a lock, an open door for an open garage).
 
-By default, each entity is presented as a "chip"—a rounded, translucent dark pill sized to its content. The icon sits in its own circle on the left, with the name displayed above the state on the right. Because the pill provides its own contrast, it remains highly readable even when overlaid on bright or complex photos.
+By default, each entity is presented as a "chip", a rounded, translucent dark pill sized to its content. The icon sits in its own circle on the left, with the name displayed above the state on the right. Because the pill provides its own contrast, it remains highly readable even when overlaid on bright or complex photos.
 
 The icon's background circle reflects the entity's state, matching how Home Assistant highlights active tiles. For example:
 * A turned-on light glows amber.
@@ -58,7 +58,7 @@ A colored circle always indicates activity. The text itself never changes color;
 
 Enabling **Hide names** removes the name text from every entity and enlarges the value text to fill the space. This is ideal for smaller screens read from across a room, where the icon alone provides enough context. (Your custom names are saved and will return if you toggle this setting off later).
 
-Enabling **Floating text style** reverts the row to its original, minimalist look: floating text in a single muted tone, without the chip background or state colors. On the Clock screensaver, this text matches the clock's digit color (Clock color for Digital and Hand; digit colors for Flip and Roller) to ensure readability against any background. However, over photos, this text-only style can be harder to read depending on the image behind it—which is exactly why the chip style is now the default.
+Enabling **Floating text style** reverts the row to its original, minimalist look: floating text in a single muted tone, without the chip background or state colors. On the Clock screensaver, this text matches the clock's digit color (Clock color for Digital and Hand, digit colors for Flip and Roller) to ensure readability against any background. Over photos, this text-only style can be harder to read depending on the image behind it, which is why the chip style is now the default.
 
 States are displayed exactly as they appear in Home Assistant, capitalized (e.g., `Open`, `Locked`, `Closed`), with the appropriate unit appended for numeric sensors.
 
@@ -78,7 +78,7 @@ For an entity that can be switched, **Toggle** leads the list. It acts on the en
 
 Toggle does nothing while the entity is unavailable or its state is not known yet. The entity shakes instead.
 
-> Note: With Toggle on a lock, anyone who walks up to an unlocked kiosk can unlock the door with one tap. Turn off **At a Glance actions** on the **Guest** role under [Users & Roles](users.md) (with [Kiosk Mode](kiosk.md) or multi-user enabled) so only permitted users or faces recognized by [Vision Match](#users--roles-and-ground-control-vision-match) can run tap actions.
+> Note: With Toggle on a lock, anyone who walks up to an unlocked kiosk can unlock the door with one tap. Turn off **At a Glance actions** on the **Guest** role under [Users & Roles](users.md) (with [Kiosk Mode](kiosk.md) or multi-user enabled) so only permitted users or faces recognized by [Vision Match](#users-and-roles-with-ground-control-vision-match) can run tap actions.
 
 A tap on an entity with a tap action runs the action. A tap on an entity without one does nothing. Either way the screensaver stays up and keeps its dimming, so **Brighten for touch interactions** does not light the screen. A tap anywhere off the entities still dismisses the screensaver.
 
@@ -88,7 +88,7 @@ The entity sinks slightly under your finger and a ripple spreads from where you 
 
 Tap actions do not run while Lockdown Mode is on unless **Allow At a Glance tap actions** is on in [Lockdown Mode](kiosk.md). While [Kiosk Mode](kiosk.md) is locked or [Users & Roles](users.md) is configured, the active role's **At a Glance actions** permission (defaulting to off on the **Guest** role) decides whether tap actions run. With [Only allowed users dismiss it](screensavers.md#only-allowed-users-dismiss-it), the screensaver takes no touches at all, so the entities take none either.
 
-### Users & Roles and Ground Control Vision Match
+### Users and Roles With Ground Control Vision Match
 
 When [Users & Roles](users.md) is configured or [Kiosk Mode](kiosk.md) is locked, each role's **At a Glance actions** permission controls who can run tap actions on the screensaver. With [Face Recognition](vision-match.md#face-recognition) on Ground Control, a tap also runs when a recognized user allowed on this kiosk whose role permits At a Glance actions is in view, even while **Guest** is active. A tap from anyone else shakes the entity and runs nothing while leaving the screensaver up.
 
@@ -98,7 +98,7 @@ When Face Recognition unlocks a tap action for a recognized user, the [recogniti
 
 When the screensaver is active, Kiosk Satellite subscribes *only* to these specific At a Glance entities via its own Home Assistant connection. When the screensaver closes, it kills that connection. Because Home Assistant's subscription allows for an entity list, this connection handles just these few entities and costs essentially nothing when the kiosk is in normal use.
 
-Crucially, it does *not* read these states from the currently displayed dashboard. The **Filter dashboard updates** feature (Settings → Home Assistant → Optimizations) exists to prevent lower-end devices from processing entity updates they aren't actively displaying. If the At a Glance row relied on the dashboard connection, it would defeat the purpose of that filter—a rapidly updating entity (like a power meter) would force the dashboard to constantly process new data in the background. Therefore, the status row operates entirely independently of the dashboard filter.
+Crucially, it does *not* read these states from the currently displayed dashboard. The **Filter dashboard updates** feature (Settings > Home Assistant > Optimizations) exists to prevent lower-end devices from processing entity updates they aren't actively displaying. If the At a Glance row relied on the dashboard connection, it would defeat the purpose of that filter, because a rapidly updating entity (like a power meter) would force the dashboard to constantly process new data in the background. The status row operates independently of the dashboard filter for that reason.
 
 This separate connection also means the At a Glance row continues to work perfectly even if the kiosk is currently pointed at a non-Home Assistant webpage, or if the main dashboard page is in the middle of reloading.
 ## Voice timers

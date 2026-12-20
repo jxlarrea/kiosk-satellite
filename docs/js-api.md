@@ -79,7 +79,7 @@ Every method returns a `Promise`. To match the defensive coding style of Voice S
 
 | Method | Returns | Description |
 |---|---|---|
-| `getFaceRecognition()` | Object or `null` | Who [Face Recognition](vision-match.md#face-recognition) sees at the kiosk. Only pages on Home Assistant and [custom pages](custom-pages.md) get it. Any other site, and any frame inside a page, gets `null`. |
+| `getFaceRecognition()` | Object or `null` | Who [Face Recognition](vision-match.md#face-recognition) sees at the kiosk. Only pages on Home Assistant and [custom pages](custom-pages.md) get it. Any other site and any frame inside a page gets `null`. |
 
 `getFaceRecognition()` answers:
 
@@ -88,7 +88,7 @@ Every method returns a `Promise`. To match the defensive coding style of Voice S
 | `enabled` | `boolean` | Face Recognition is on. Everything else is empty or `null` while it is off. |
 | `name` | `string` | The person at the kiosk, as named in Ground Control. Empty when nobody known is in view. The same name as the **Face** sensor. |
 | `person` | `string` | Their Home Assistant person, such as `person.ana`, or empty. |
-| `color` | `string \| null` | Their color in Ground Control as `#RRGGBB`. |
+| `color` | `string \| null` | Their profile color as `#RRGGBB`. |
 | `people` | `[{name, person, color}]` | Everyone recognized in view, the person at the kiosk first. The same people as the **People in view** sensor. |
 | `present` | `boolean \| null` | Someone is in front of the kiosk, looking at it or not. `null` while **Presence sensors** is off. |
 | `looking` | `boolean \| null` | A face looks at the screen. `null` while **Presence sensors** is off. |
@@ -111,8 +111,8 @@ Both describe a person the same way:
 |---|---|---|
 | `id` | `string \| null` | Their id in Ground Control. It stays the same when the person is renamed. `null` for a voice nobody enrolled. |
 | `name` | `string` | Their name in Ground Control. Empty for a voice nobody enrolled. |
-| `color` | `string \| null` | Their color in Ground Control as `#RRGGBB`. |
-| `person` | `string` | Their Home Assistant person, such as `person.ana`, set on Ground Control's People page. Empty when none is set. |
+| `color` | `string \| null` | Their profile color as `#RRGGBB`. |
+| `person` | `string` | Their Home Assistant person, such as `person.ana`, from their linked profile under [Users & Roles](users.md) (or Ground Control's People page when unlinked). Empty when none is set. |
 | `personName` | `string` | That person's name in Home Assistant. Empty when none is set or Home Assistant can't be reached. |
 | `user` | `string \| null` | The id of the Home Assistant user that person belongs to. `null` when the person has no user. |
 | `score` | `number \| null` | How close the face or voice was to theirs when it was recognized, from 0 to 1. |
@@ -172,7 +172,7 @@ window.addEventListener('kiosksatellite:active-user', (e) => {
 
 ### Face Position
 
-`kiosksatellite:face-position` says where the largest face in view is, so a page can follow the person in front of the kiosk. It fires each time the camera looks for faces and finds one, and once with `{present: false}` when the face is gone. Looks happen about twice a second at most and slower on devices where a look takes longer, such as about once a second on an Echo Show 8. The camera looks for faces while **Dismiss on face** watches the screensaver, while **Postpone screensaver on face** runs, and while Face Recognition or Presence sensors is on. With [Vision Match](vision-match.md), Ground Control does the looking. Only pages on Home Assistant and [custom pages](custom-pages.md) get the event.
+`kiosksatellite:face-position` says where the largest face in view is, so a page can follow the person in front of the kiosk. It fires each time the camera looks for faces and finds one and once with `{present: false}` when the face is gone. Looks happen about twice a second at most and slower on devices where a look takes longer, such as about once a second on an Echo Show 8. The camera looks for faces while **Dismiss on face** watches the screensaver, while **Postpone screensaver on face** runs and while Face Recognition or Presence sensors is on. With [Vision Match](vision-match.md), Ground Control does the looking. Only pages on Home Assistant and [custom pages](custom-pages.md) get the event.
 
 | Field | Type | Description |
 |---|---|---|
@@ -194,11 +194,11 @@ Motion events report via the `kiosksatellite:motion` event (detailed below). Fac
 
 ### Wake Word
 
-Wake word configuration is strictly **inherited from Voice Satellite**. It is never chosen directly in Kiosk Satellite. Voice Satellite supports three engines (microWakeWord, openWakeWord, and vsWakeWord). Each engine uses its own model catalog served by the VS integration as static paths under `<ha>/voice_satellite/models/` (providing a model file and JSON manifest). Voice Satellite pushes the active engine and models to the app, and the app automatically downloads what it needs from those URLs.
+Native [Voice Satellite](voice-satellite.md) configures wake words directly under **Settings > Voice Satellite > Wake Word** and does not require these methods. The methods below remain available for pages running the Voice Satellite integration in Home Assistant when native Voice Satellite is off. Each engine (microWakeWord, openWakeWord and vsWakeWord) uses its own model catalog served by the Voice Satellite integration as static paths under `<ha>/voice_satellite/models/` (providing a model file and JSON manifest). The integration pushes the active engine and models to the app and the app downloads what it needs from those URLs.
 
 | Method | Returns | Description |
 |---|---|---|
-| `setWakeWordConfig({engine, models, stopModel, energyGate, nativePipeline})` | `{available, stopWordAvailable}` | Pushes the satellite's wake configuration. The `engine` string must be `'microWakeWord'`, `'openWakeWord'`, or `'vsWakeWord'`. `models` is an array mapping `[{id, wakeWord, manifestUrl}]` (handling up to two words, as VS routes them to separate pipeline slots). Setting `nativePipeline: true` tells the app the card understands the delegated pipeline transport, allowing the app's settings to indicate whether voice turns run natively. A card predating this feature sends nothing. The method resolves to `{available: false}` if the app cannot listen for the pushed config (due to lacking a native runner, denied microphone permissions, or failed model downloads). **Voice Satellite must then fall back to using its own browser engine**. Pushing the config again acts as a retry: it clears previous failures and takes the microphone back after a release. |
+| `setWakeWordConfig({engine, models, stopModel, energyGate, nativePipeline})` | `{available, stopWordAvailable}` | Pushes the satellite's wake configuration. The `engine` string must be `'microWakeWord'`, `'openWakeWord'` or `'vsWakeWord'`. `models` is an array mapping `[{id, wakeWord, manifestUrl}]` (handling up to two words, as Voice Satellite routes them to separate pipeline slots). Setting `nativePipeline: true` tells the app the integration understands the delegated pipeline transport, allowing the app's settings to indicate whether voice turns run natively. An integration release predating this feature sends nothing. The method resolves to `{available: false}` if the app cannot listen for the pushed config (due to lacking a native runner, denied microphone permissions or failed model downloads). **Voice Satellite must then fall back to using its own browser engine**. Pushing the config again acts as a retry: it clears previous failures and takes the microphone back after a release. |
 | `setWakeWordActive(active)` | `boolean` | Resumes (`true`) or suspends (`false`) native listening. The microphone remains open to ensure an instant resume between turns. **The page must call `setWakeWordActive(true)` when its voice session returns to an idle state** (see the handoff protocol). |
 | `releaseWakeWord({reason})` | `boolean` | Executes a hard microphone off: it stops detecting **and completely closes the microphone** (unlike `setWakeWordActive(false)`). This is used when a satellite is muted, or when the browser forcibly takes detection back. The `reason` string (`'muted'` or `'browser'`) is shown to the user. Because both situations look identical from the app's side, **only Voice Satellite can specify which occurred**. If no reason is provided, the app simply reports "the microphone was released". Calling `setWakeWordConfig` takes the microphone back. |
 | `getWakeWordState()` | Object | Returns the current state of the engine. See the object structure below. |

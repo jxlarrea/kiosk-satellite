@@ -496,7 +496,7 @@ A touch on a screensaver with **Only allowed users dismiss it** on also starts t
 The light comes on in two cases:
 
 - **Ground Control asks for it.** A face looks at the kiosk, is close (about a meter or less from a tablet), is dark, partly matches someone enrolled and still has no name after about a second. A guest gets no light. Most dark faces are named within a second, so the light stays off for them.
-- **Someone touches a screensaver that only chosen people dismiss while the camera's picture is dark.** In a room that dark the camera may see no face at all, so the touch is what says someone is there.
+- **Someone touches a screensaver that only allowed users dismiss while the camera's picture is dark.** In a room that dark the camera may see no face at all, so the touch is what says someone is there.
 
 Motion alone, someone walking by and a face far away or turned away never turn it on.
 

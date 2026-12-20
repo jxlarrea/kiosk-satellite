@@ -118,7 +118,7 @@ Every poll tries known followers at their saved addresses even if mDNS has not h
 
 ## Plugins
 
-A profile's **Plugins** row picks which of the leader's plugins its kiosks get. Each follower on the profile installs the package the leader runs, then takes its settings, whether it is enabled and where its actions show in the drawer and in Home Assistant. The leader sends the package itself over the local network, so followers get exactly the bytes the leader installed and never download it again. When the leader updates, reinstalls or removes a plugin, its followers do the same at the next sync.
+A profile's **Plugins** row picks which of the leader's plugins its kiosks get. Each follower on the profile installs the package the leader runs, then takes its settings, whether it is enabled and where its actions show in [Quick Controls](drawer-menu.md) and in Home Assistant. The leader sends the package itself over the local network, so followers get exactly the bytes the leader installed and never download it again. When the leader updates, reinstalls or removes a plugin, its followers do the same at the next sync.
 
 Secret plugin settings, such as a token, travel only when the profile includes **Plugin secrets** under Credentials. Otherwise each follower keeps its own.
 
@@ -198,23 +198,23 @@ Gestures assigned to plugin actions also stay local, even when the profile inclu
 
 The Voice Satellite selects Home Assistant keeps for each kiosk travel with the Voice Satellite category: Assistant 1 and 2, Wake word 1 and 2 and Finished speaking detection. A follower sets its own selects in Home Assistant to the leader's picks, so Home Assistant configures it the same way it would for a pick made by hand. A follower keeps its own pick when Home Assistant does not offer the leader's, for example a model the follower lacks. The `voice.wake_words` setting in the table above is the kiosk's copy of what Home Assistant set, so it never travels on its own.
 
-The Alarms category carries the alarm defaults (the volume, the tone, snooze, Silence after and sunrise lengths). The [alarms](alarms.md) themselves, and a ring or snooze in progress, stay on each kiosk.
+The Alarms category carries the alarm defaults (the volume, the tone, snooze, Silence after and sunrise lengths). The [alarms](alarms.md) themselves and a ring or snooze in progress stay on each kiosk.
 
-The Calendar category carries the [calendars](calendar.md) with their names, colors and people, and the Display, To-do and Kiosk settings. The calendars hidden with their chips, and whether the to-do lists are open beside the calendar, stay on each kiosk.
+The Calendar category carries the [calendars](calendar.md) with their names and colors along with the Display, To-do, Editing and Kiosk settings. User calendar links sync under Users & Roles. The calendars hidden with their chips and whether the to-do lists are open beside the calendar stay on each kiosk.
 
-The To-do category carries the [to-do lists](todo.md) with their order, names, colors, icons, people and switches, and the Display, Editing and Kiosk settings. The lists hidden with **Hide on this kiosk**, the sort order, **Show completed** and the list that was open last stay on each kiosk.
+The To-do category carries the [to-do lists](todo.md) with their order, names, colors, icons and switches along with the Display, Editing and Kiosk settings. User list links sync under Users & Roles. The lists hidden with **Hide on this kiosk**, the sort order, **Show completed** and the list that was open last stay on each kiosk.
 
-The Users & Roles category carries the [users and roles](users.md) directory, custom and edited roles, personal PINs, personal Home Assistant and Music Assistant tokens, **Show profile switcher in menus**, **Switch back to default user** and the Vision Match and Voice Match profile switching settings. **Default user on this kiosk** and **Allowed users on this kiosk** stay on each kiosk.
+The Users & Roles category carries the [users and roles](users.md) directory, custom and edited roles, Guest overrides, personal PINs, personal Home Assistant and Music Assistant tokens, **Allow manual profile switching**, **Switch back to default user** and the Vision Match and Voice Match profile switching settings. **Default user on this kiosk** and **Allowed users on this kiosk** stay on each kiosk.
 
 The Timers category carries the [timer settings](timers.md#timer-settings): Enable timers, Show timers as, the pill settings, what a finished timer does, Share timers and Show shared timers. The kiosks picked in Share with and the timer sound stay on each kiosk. These settings used to sync with Voice Satellite, so add Timers to a profile that should keep pushing them.
 
-The Ground Control category carries **Enable Ground Control** and the address. The [Voice Match](voice-match.md) settings travel with Voice Satellite, and Voice Match needs Ground Control on, so sync both. Each follower still signs in to [Ground Control](ground-control.md) on its own, so approve it on the Kiosks page of the Ground Control app.
+The Ground Control category carries **Enable Ground Control** and the address. The [Voice Match](voice-match.md) settings travel with Voice Satellite, so sync both when Voice Match is on. Each follower still signs in to [Ground Control](ground-control.md) on its own, so approve it on the Kiosks page of the Ground Control app.
 
-The Navigation category carries the navigation style, the [Compass](navigation.md) layout and its options. A camera view in the layout only shows on a follower that has it, so sync Camera Streams too if the layout holds one.
+The Navigation category carries the [Compass](navigation.md) layout and its options. A camera view in the layout only shows on a follower that has it, so sync Camera Streams too if the layout holds one.
 
 Custom wake word models are the exception: a leader passes its models to every follower whose profile syncs Voice Satellite, and those followers mirror the leader's set. See [Custom Wake Word Models](custom-wake-words.md).
 
-Files referenced by settings (like notification chimes, alarm tones, gallery photos, or local media folders) do not sync; only their file paths travel. If a follower lacks the corresponding file, it defaults back just as it would for a missing local file. The Voice Satellite selection lives on the page itself and also stays strictly local to the kiosk.
+Files referenced by settings (like notification chimes, alarm tones, gallery photos or local media folders) do not sync. Only their file paths travel. If a follower lacks the corresponding file, it defaults back just as it would for a missing local file. The Voice Satellite selection lives on the page itself and also stays strictly local to the kiosk.
 
 ## Remote API
 

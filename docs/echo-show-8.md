@@ -19,7 +19,7 @@ The image's guide lists every change.
 
 ## Before You Start
 
-The Show needs the [Kiosk Satellite Edition of LineageOS for the Echo Show 8](https://github.com/jxlarrea/lineageos-echo-kiosk-satellite/blob/main/docs/echo-show-8.md). Follow its guide to unlock the Show, install the image, set the time and join Wi-Fi from adb. Kiosk Satellite then installs itself and opens on the screen.
+The Show needs the [Kiosk Satellite Edition of LineageOS for the Echo Show 8](https://github.com/jxlarrea/lineageos-echo-kiosk-satellite/blob/main/docs/echo-show-8.md). Follow its guide to unlock the Show, install the image, set the time and join Wi-Fi from adb. Kiosk Satellite is then installed and opens on the screen.
 
 If the Show runs R0rt1z2's image, see [Moving from R0rt1z2's Image](#moving-from-r0rt1z2s-image).
 
@@ -27,7 +27,7 @@ The Show names itself `echo-show-8-ks` and the last three characters of its seri
 
 ## Setup
 
-Go through the setup wizard on the screen or at `http://<show ip>:2324` in a browser: an admin password, the Home Assistant connection, the dashboard and the Voice Satellite wake word. The image's guide shows how to find the Show's [IP address](https://github.com/jxlarrea/lineageos-echo-kiosk-satellite/blob/main/docs/echo-show-8.md#after-installing). Then add the Show in Home Assistant under **Settings > Devices & services**, where it shows up as discovered.
+Go through the setup wizard on the screen or at `http://<show ip>:2324` in a browser: an optional remote admin password, the Home Assistant connection, optional household users, the dashboard, Voice Satellite and device permissions. The image's guide shows how to find the Show's [IP address](https://github.com/jxlarrea/lineageos-echo-kiosk-satellite/blob/main/docs/echo-show-8.md#after-installing). Then add the Show in Home Assistant under **Settings > Devices & services**, where it shows up as discovered.
 
 ## Wake Word
 

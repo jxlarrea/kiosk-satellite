@@ -6,6 +6,8 @@ Kiosk Satellite works out of the box with a seeded **Admin** profile set as **De
 
 A built-in **Guest** profile is always present at the bottom of **Users** for visitors and locked-down idle kiosks. Opening **Guest** lets you jump to its **Guest** role permissions and configure an optional guest **Personal dashboard**, a restricted **Home Assistant** personal access token for WebView dashboards and a dedicated non-admin **Music Assistant** user or manual token for guest browsing while keeping the main Home Assistant and Music Assistant server tokens on administrative accounts.
 
+For step-by-step household setups covering per-user Music Assistant libraries, per-user dashboards, adaptive Compass layouts, locked Guest wall panels, kids' rooms and Vision Match and Voice Match workflows, see [User Customization](user-customization.md).
+
 ## Adding and Importing Users
 
 During first-time setup, the optional **Users** step can import people from Home Assistant right after connecting and set **Default user on this kiosk**. Skip that step to start with the single default **Admin** profile.
@@ -75,7 +77,7 @@ Opening a non-admin role leads to a live auto-saving settings page grouped by fe
 | | **Create, edit and delete alarms** | Create, edit, toggle and delete alarms rather than only viewing and stopping them. |
 | **Cameras, Intercom & Apps** | **Camera Streams** | Open [camera views](cameras.md). |
 | | **Intercom** | Place and answer [Intercom](intercom.md) calls and broadcasts. |
-| | **App Launcher** | Open other Android apps through the [App Launcher](kiosk.md#app-launcher) or `app://` links, with **Allow all launcher apps** or per-app toggles to restrict which configured launcher apps this role may open. |
+| | **App Launcher** | Open other Android apps through the [App Launcher](kiosk.md#staying-in-front) or `app://` links, with **Allow all launcher apps** or per-app toggles to restrict which configured launcher apps this role may open. |
 
 Permissions are enforced across Quick Controls, [Compass navigation](navigation.md) (side views that the active role cannot open collapse automatically without leaving blank slots), Kiosk Mode, Lockdown Mode, gestures, At a Glance and [dashboard links](dashboard-links.md).
 

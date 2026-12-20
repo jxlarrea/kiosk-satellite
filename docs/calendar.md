@@ -91,7 +91,7 @@ A **To-do** button shows in the calendar's header, at the bottom left on a phone
 
 The lists work as they do in the To-do view. The chips at the top pick **Today**, **Upcoming** or one list. A checkbox checks an item off and a toast offers **Undo**. A tap on an item opens its editor and the field at the bottom adds one. The arrow in the corner opens the [To-do](todo.md) view on the list shown.
 
-**Lists** picks the lists the calendar shows, every list at first. The names, colors, order and people of the lists, and whether items can be added, changed and deleted, come from **Settings, To-do**. With **Focus on who is at the kiosk** on there, the lists open on the list of the person recognized at the kiosk.
+**Lists** picks the lists the calendar shows, every list at first. The names, colors and order of the lists, along with whether items can be added, changed and deleted, come from **Settings > To-do** (with personal list links under [Users & Roles](users.md)). With **Focus on who is at the kiosk** on under **Settings > To-do**, the lists open on the list of the person recognized at the kiosk.
 
 ## Settings
 
