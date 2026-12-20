@@ -12,6 +12,7 @@ import '../../core/command_registry.dart';
 import '../../core/events.dart';
 import '../../core/manager.dart';
 import '../alarms/alarm_model.dart';
+import '../browser/dashboard_page.dart';
 import '../browser/url_filter.dart';
 import '../calendar/calendar_model.dart';
 import '../home_assistant/custom_pages.dart';
@@ -428,7 +429,12 @@ class AnalyticsManager extends Manager {
   Future<Map<String, Object?>> _usage() async {
     final s = _settings;
     final drawer = DrawerItems.decode(s.get(defs.uiDrawerItems));
-    final compassLayout = CompassLayout.decode(s.get(defs.navCompassLayout));
+    final compassLayout = CompassLayout.decode(
+      s.get(defs.navCompassLayout),
+    ).withPersonalDashboard(
+      nativePath: nativeDashboardPath(s.get(defs.startUrl)),
+      hasPersonalObjectOverride: false,
+    );
     String fleetRole() {
       if (s.get(defs.fleetLeader)) return 'leader';
       if (s.get(defs.fleetLeaderInfo).trim().isNotEmpty) return 'follower';
@@ -592,6 +598,9 @@ class AnalyticsManager extends Manager {
     final rules = parseUrlFilter(s.get(defs.browserUrlFilter));
     final users = decodeUsers(s.get(defs.usersDirectory));
     final roles = decodeRoles(s.get(defs.usersRoles));
+    final guestPerms = roles
+        .firstWhere((r) => r.isGuestRole, orElse: () => KioskRole.builtInGuest)
+        .permissions;
     final userPins = decodeUserSecrets(s.get(defs.usersPins));
     final userHaTokens = decodeUserSecrets(s.get(defs.usersHaTokens));
     final userMaTokens = decodeUserSecrets(s.get(defs.usersMaTokens));
@@ -991,7 +1000,7 @@ class AnalyticsManager extends Manager {
         'todo_allow_edit': s.get(defs.todoAllowEdit),
         'todo_allow_delete': s.get(defs.todoAllowDelete),
         'todo_menu': drawer.shows('todo'),
-        'todo_kiosk_allowed': s.get(defs.kioskAllowTodo),
+        'todo_kiosk_allowed': guestPerms.calendarTodo,
         'todo_idle_close_minutes': s.get(defs.todoIdleCloseMinutes),
         for (final k in todoActivity)
           k: UsageCounters.bucket(_reportedCounts[k] ?? 0),
@@ -1004,7 +1013,7 @@ class AnalyticsManager extends Manager {
           ? 'auto'
           : s.get(defs.librarySource),
       'library_now_playing_button': s.get(defs.libraryNowPlayingButton),
-      'library_kiosk_allowed': s.get(defs.kioskAllowMusicLibrary),
+      'library_kiosk_allowed': guestPerms.media && guestPerms.musicLibrary,
       'library_idle_close_minutes': s.get(defs.libraryIdleCloseMinutes),
       'library_grid_density': s.get(defs.libraryGridDensity),
       'library_list_view': s.get(defs.libraryListView),
@@ -1101,18 +1110,15 @@ class AnalyticsManager extends Manager {
       'app_launcher': s.get(defs.launcherEnabled),
       'home_launcher': s.get(defs.homeLauncherEnabled),
       'ha_kiosk_mode': s.get(defs.haKioskMode),
-      'dashboard_carousel': s.get(defs.haDashboardCarousel),
       'dashboard_rotation': s.get(defs.haRotationEnabled),
-      // Navigation: the style, and with Compass the kinds of view the
-      // layout holds, joined by commas (a scalar every server takes).
-      // Never the dashboard paths or camera views behind them.
-      'navigation': s.get(defs.navStyle),
-      'compass_views': s.get(defs.navStyle) == 'compass'
-          ? ({
-              for (final slot in compassLayout.slots)
-                compassLayout.viewAt(slot)!.kind,
-            }.toList()..sort()).join(',')
-          : '',
+      // Navigation: the kinds of view the Compass layout holds, joined by
+      // commas (a scalar every server takes). Never the dashboard paths or
+      // camera views behind them.
+      'navigation': 'compass',
+      'compass_views': ({
+        for (final slot in compassLayout.slots)
+          compassLayout.viewAt(slot)!.kind,
+      }.toList()..sort()).join(','),
       // Native dashboards: how many and of what, the User Interface picks
       // and roughly how often they open, are edited, are made from a
       // template and lose Home Assistant. Never a dashboard's name, path
@@ -1271,19 +1277,12 @@ class AnalyticsManager extends Manager {
     'native_dashboard_unreachable',
   ];
 
-  /// Where a native dashboard is the kiosk's own: `classic` as Classic
-  /// navigation's start page, `compass` in the Compass layout, else `none`.
-  String _nativeDefault(CompassLayout layout) {
-    final s = _settings;
-    if (s.get(defs.navStyle) == 'compass') {
-      return layout.slots.any((slot) => layout.viewAt(slot)?.isNative ?? false)
+  /// Where a native dashboard is in the Compass layout (`compass`), else
+  /// `none`.
+  String _nativeDefault(CompassLayout layout) =>
+      layout.slots.any((slot) => layout.viewAt(slot)?.isNative ?? false)
           ? 'compass'
           : 'none';
-    }
-    return s.get(defs.startUrl).trim().startsWith('ks://dashboard/')
-        ? 'classic'
-        : 'none';
-  }
 
   /// Music Library use counted since the last snapshot: opens, plays by
   /// source and Play next or Add to queue, tapped or asked for by voice,

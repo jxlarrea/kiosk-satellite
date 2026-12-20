@@ -536,24 +536,36 @@ class AppContainer {
     voice.resolveVoiceMatchGate = users.resolveVoiceMatchGate;
     groundControl.resolveVoiceMatchGate = users.resolveVoiceMatchGate;
     kiosk.users = users;
+    launcher.resolveRoleAccess = () {
+      if (!users.rolePermissionsEnforced) {
+        return (restricted: false, appsAllowed: true, allowedPackages: null);
+      }
+      final perms = users.activeRole.permissions;
+      if (perms.admin) {
+        return (restricted: false, appsAllowed: true, allowedPackages: null);
+      }
+      return (
+        restricted: true,
+        appsAllowed: perms.apps,
+        allowedPackages: perms.allowedApps?.toSet(),
+      );
+    };
     screensaver.allowedFaceInView = users.anyAllowedUserInView;
-    motion.handsHeldOverride = () => users.multiUserConfigured
+    motion.handsHeldOverride = () => users.rolePermissionsEnforced
         ? !(users.activeRole.permissions.gestures ||
-            groundControl.faceRecognition)
-        : (settings.get(kioskEnabled) && settings.get(kioskDisableGestures));
-    gestures.touchAndClapsAllowed = () => users.multiUserConfigured
+            (users.multiUserConfigured && groundControl.faceRecognition))
+        : false;
+    gestures.touchAndClapsAllowed = () => users.rolePermissionsEnforced
         ? users.activeRole.permissions.gestures
-        : !(settings.get(kioskEnabled) && settings.get(kioskDisableGestures));
-    gestures.fingerCameraArmed = () => users.multiUserConfigured
+        : true;
+    gestures.fingerCameraArmed = () => users.rolePermissionsEnforced
         ? (users.activeRole.permissions.gestures ||
-            groundControl.faceRecognition)
-        : !(settings.get(kioskEnabled) && settings.get(kioskDisableGestures));
-    gestures.fingersAllowedForFaces = (inView) => users.multiUserConfigured
-        ? users.allowsFingerGestures(
-            facesInView: inView,
-            faceRecognitionActive: groundControl.faceRecognition,
-          )
-        : !(settings.get(kioskEnabled) && settings.get(kioskDisableGestures));
+            (users.multiUserConfigured && groundControl.faceRecognition))
+        : true;
+    gestures.fingersAllowedForFaces = (inView) => users.allowsFingerGestures(
+      facesInView: inView,
+      faceRecognitionActive: groundControl.faceRecognition,
+    );
     gestures.faceUnlocksScreensaverGesture = users.anyFaceInViewAllowsGestures;
     gestures.roleAllowsAction = (a) => switch ('${a['type']}') {
       'native_dashboard' => users.allowsNativeDashboardPath(
@@ -569,17 +581,11 @@ class AppContainer {
       'music_assistant' => users.canOpenMusicAssistantWeb,
       _ => true,
     };
-    glance.evaluateTap = (inView, atKiosk) => users.multiUserConfigured
-        ? users.evaluateGlanceTap(
-            facesInView: inView,
-            atKiosk: atKiosk,
-            faceRecognitionActive: groundControl.faceRecognition,
-          )
-        : (
-            allowed: !(settings.get(kioskEnabled) &&
-                settings.get(kioskDisableGlanceActions)),
-            faceAllowedId: null,
-          );
+    glance.evaluateTap = (inView, atKiosk) => users.evaluateGlanceTap(
+      facesInView: inView,
+      atKiosk: atKiosk,
+      faceRecognitionActive: groundControl.faceRecognition,
+    );
     Speaking? resolvedSpeaking() => users.effectiveSpeaking(
       groundControl.speaking,
       voiceMatchActive: groundControl.voiceMatchOn,
@@ -598,12 +604,14 @@ class AppContainer {
       if (u.isGuest || u.calendars.isEmpty) return null;
       return (calendar: u.calendars.first, name: u.name);
     };
+    calendar.resolvePerson = users.resolvedPersonForCalendar;
     calendar.visibleToActiveUser = (c) =>
         users.calendarVisibleToActiveUser(c.entity, person: c.person);
     todo.personThings = (id) => {
       ...thingsOf(id, groundControl.people),
       ...users.thingsForGroundControlId(id),
     };
+    todo.resolvePerson = users.resolvedPersonForTodo;
     todo.activeUserTodoList = () {
       final u = users.activeUser.value;
       final entity = u.todoList.trim();
@@ -864,13 +872,6 @@ class AppContainer {
   Future<CommandResult> _setDefaultNativeDashboard(String path) async {
     final d = nativeDashboards.byPath(path);
     if (d == null) return const CommandResult.fail('no such dashboard');
-    if (settings.get(navStyle) != 'compass') {
-      // Classic starts on it, and shows it now in place of any dashboard
-      // opened over the start one.
-      await settings.set(startUrl, 'ks://dashboard/${d.path}');
-      nativeDashboards.close();
-      return CommandResult.ok({'navigation': 'classic', 'path': d.path});
-    }
     final view = CompassView('native_dashboard', path: d.path);
     final layout = CompassLayout.decode(
       settings.get(navCompassLayout),
@@ -1183,10 +1184,9 @@ class AppContainer {
       browser.pageNeeded,
       startUrlOverride: () => effectiveStartUrl,
     );
-    // The start dashboard takes the page's place only in Classic with no
-    // page in use. Compass opens it as one of its native dashboard views.
-    nativeDashboards.homeInPlace = () =>
-        !browser.pageNeeded.value && settings.get(navStyle) != 'compass';
+    // Compass opens a native start dashboard as one of its native dashboard
+    // views rather than taking the dashboard page's place directly.
+    nativeDashboards.homeInPlace = () => false;
     nativeDashboards.pageInUse = () => browser.pageNeeded.value;
     browser.pageNeeded.addListener(nativeDashboards.placeHome);
     browser.pageNeeded.addListener(nativeDashboards.statusMoved);
@@ -1429,7 +1429,6 @@ class AppContainer {
       if (e.key == startUrl.key || e.key == haUrl.key) {
         nativeDashboards.setHomeLink(effectiveStartUrl);
       }
-      if (e.key == navStyle.key) nativeDashboards.placeHome();
       if (e.key == nativeDashboardsTheme.key) {
         nativeDashboards.themeId.value = settings.get(nativeDashboardsTheme);
         // Only the skins worn keep their images and baked cards in

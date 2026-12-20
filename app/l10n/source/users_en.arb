@@ -52,7 +52,7 @@
       ]
     }
   },
-  "usersSectionThisKiosk": "This Kiosk",
+  "usersSectionThisKiosk": "Profile Switching on This Kiosk",
   "@usersSectionThisKiosk": {
     "context": "Settings > Users & Roles",
     "description": "Section heading for per-kiosk user profile options.",
@@ -2846,6 +2846,370 @@
       ],
       "remoteAdmin": [
         "Users & Roles"
+      ]
+    }
+  },
+  "usersKioskGuestPermsTitle": "Guest permissions",
+  "@usersKioskGuestPermsTitle": {
+    "context": "Settings > Kiosk Mode",
+    "description": "Shortcut row opening the Guest role permissions subpage.",
+    "x-locations": {
+      "device": [
+        "Settings > Kiosk Mode"
+      ],
+      "remoteAdmin": [
+        "Kiosk Mode"
+      ]
+    }
+  },
+  "usersKioskGuestPermsDesc": "Choose which views, actions, apps, gestures and At a Glance actions guests can use while Kiosk Mode is locked.",
+  "@usersKioskGuestPermsDesc": {
+    "context": "Settings > Kiosk Mode",
+    "description": "Description for the Guest permissions shortcut row on the Kiosk Mode page.",
+    "x-locations": {
+      "device": [
+        "Settings > Kiosk Mode"
+      ],
+      "remoteAdmin": [
+        "Kiosk Mode"
+      ]
+    }
+  },
+  "usersUsePersonalHaToken": "Use personal access token",
+  "@usersUsePersonalHaToken": {
+    "context": "Settings > Users & Roles > Edit user",
+    "description": "Toggle revealing the optional personal Home Assistant access token field.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersUsePersonalHaTokenHint": "Sign into Home Assistant dashboards and voice commands as this user instead of the main kiosk account.",
+  "@usersUsePersonalHaTokenHint": {
+    "context": "Settings > Users & Roles > Edit user",
+    "description": "Description for the Use personal access token toggle.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersUseManualMaToken": "Use manual access token",
+  "@usersUseManualMaToken": {
+    "context": "Settings > Users & Roles > Edit user",
+    "description": "Toggle revealing the optional manual Music Assistant access token field.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersUseManualMaTokenHint": "Paste a token manually if the main Music Assistant token does not have admin access to create one automatically.",
+  "@usersUseManualMaTokenHint": {
+    "context": "Settings > Users & Roles > Edit user",
+    "description": "Description for the Use manual access token toggle.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermAllAppsTitle": "Allow all launcher apps",
+  "@usersPermAllAppsTitle": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Toggle allowing a role to open every app configured in App Launcher.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermAllAppsDesc": "Allow opening every app configured in Settings > App Launcher.",
+  "@usersPermAllAppsDesc": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Description for the Allow all launcher apps toggle.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermAppsEmptyHint": "Add apps in Settings > App Launcher first.",
+  "@usersPermAppsEmptyHint": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Hint shown under App Launcher role permissions when no launcher apps are configured.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "settingQuickControlsItemsTitle": "Quick Controls items",
+  "@settingQuickControlsItemsTitle": {
+    "context": "Settings > Navigation",
+    "description": "Setting title for choosing and ordering Quick Controls items.",
+    "x-locations": {
+      "device": [
+        "Settings > Navigation"
+      ],
+      "remoteAdmin": [
+        "Navigation"
+      ]
+    }
+  },
+  "settingQuickControlsItemsDesc": "Choose the items shown in Quick Controls and their order.",
+  "@settingQuickControlsItemsDesc": {
+    "context": "Settings > Navigation",
+    "description": "Setting description for choosing and ordering Quick Controls items.",
+    "x-locations": {
+      "device": [
+        "Settings > Navigation"
+      ],
+      "remoteAdmin": [
+        "Navigation"
+      ]
+    }
+  },
+  "settingShowInQuickControlsTitle": "Show in Quick Controls",
+  "@settingShowInQuickControlsTitle": {
+    "context": "Settings",
+    "description": "Link row title jumping to Quick Controls items.",
+    "x-locations": {
+      "device": [
+        "Settings"
+      ],
+      "remoteAdmin": [
+        "Settings"
+      ]
+    }
+  },
+  "settingKioskExitGestureDescQc": "Fast taps anywhere unlock Quick Controls (or open Settings when Quick Controls is not in the layout), after the PIN if one is set. Hold variants need the last tap held down. When disabled, only the remote admin can reach settings.",
+  "@settingKioskExitGestureDescQc": {
+    "context": "Settings > Kiosk Mode",
+    "description": "Description for the Kiosk exit gesture setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Kiosk Mode"
+      ],
+      "remoteAdmin": [
+        "Kiosk Mode"
+      ]
+    }
+  },
+  "settingKioskPinDescQc": "Asked after the exit gesture before unlocking Quick Controls or Settings. Leave empty for no PIN.",
+  "@settingKioskPinDescQc": {
+    "context": "Settings > Kiosk Mode",
+    "description": "Description for the Kiosk mode PIN setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Kiosk Mode"
+      ],
+      "remoteAdmin": [
+        "Kiosk Mode"
+      ]
+    }
+  },
+  "settingKioskAllowQuickControlsLockedTitle": "Allow Quick Controls while locked",
+  "@settingKioskAllowQuickControlsLockedTitle": {
+    "context": "Settings > Kiosk Mode",
+    "description": "Setting title allowing Quick Controls while Kiosk Mode is locked.",
+    "x-locations": {
+      "device": [
+        "Settings > Kiosk Mode"
+      ],
+      "remoteAdmin": [
+        "Kiosk Mode"
+      ]
+    }
+  },
+  "settingKioskAllowQuickControlsLockedDesc": "Allow swiping to Quick Controls without the exit gesture or PIN, limited to the active user's role permissions.",
+  "@settingKioskAllowQuickControlsLockedDesc": {
+    "context": "Settings > Kiosk Mode",
+    "description": "Setting description for Allow Quick Controls while locked.",
+    "x-locations": {
+      "device": [
+        "Settings > Kiosk Mode"
+      ],
+      "remoteAdmin": [
+        "Kiosk Mode"
+      ]
+    }
+  },
+  "settingLockdownAutoUnlockDescQc": "Turns Lockdown Mode off after this long when it is started from Quick Controls. Set to 0 to stay locked.",
+  "@settingLockdownAutoUnlockDescQc": {
+    "context": "Settings > Lockdown Mode",
+    "description": "Setting description for Unlock automatically after.",
+    "x-locations": {
+      "device": [
+        "Settings > Lockdown Mode"
+      ],
+      "remoteAdmin": [
+        "Lockdown Mode"
+      ]
+    }
+  },
+  "settingSendspinMaTokenDescQc": "A long-lived token from Music Assistant (Settings, then Users). Read access is enough for lyrics. The Quick Controls shortcut opens the web interface as whoever the token belongs to.",
+  "@settingSendspinMaTokenDescQc": {
+    "context": "Settings > Media Player > Music Assistant",
+    "description": "Setting description for the Music Assistant Auth token.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player"
+      ],
+      "remoteAdmin": [
+        "Media Player"
+      ]
+    }
+  },
+  "settingSendspinMaOpenFullscreenDescQc": "Open Music Assistant's full-screen player from Quick Controls or the Open Music Assistant gesture.",
+  "@settingSendspinMaOpenFullscreenDescQc": {
+    "context": "Settings > Media Player > Music Assistant",
+    "description": "Setting description for Open directly to Now Playing.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player"
+      ],
+      "remoteAdmin": [
+        "Media Player"
+      ]
+    }
+  },
+  "settingSendspinMaHideCloseDescQc": "The floating close button can sit on top of Music Assistant's own controls, like the Now Playing menu. Without it, dismiss with the back button or a swipe.",
+  "@settingSendspinMaHideCloseDescQc": {
+    "context": "Settings > Media Player > Music Assistant",
+    "description": "Setting description for Hide the close button.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player"
+      ],
+      "remoteAdmin": [
+        "Media Player"
+      ]
+    }
+  },
+  "settingUsersAllowManualSwitchTitle": "Allow manual profile switching",
+  "@settingUsersAllowManualSwitchTitle": {
+    "context": "Settings > Users & Roles",
+    "description": "Setting title for showing manual profile switchers on this kiosk.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "settingUsersAllowManualSwitchDesc": "Show the profile switcher in Quick Controls and view headers on this kiosk for roles with Switch profiles enabled.",
+  "@settingUsersAllowManualSwitchDesc": {
+    "context": "Settings > Users & Roles",
+    "description": "Setting description for Allow manual profile switching.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "settingsMenuNavigationSummaryQc": "Compass layout and Quick Controls",
+  "@settingsMenuNavigationSummaryQc": {
+    "context": "Settings > Navigation",
+    "description": "Navigation category subtitle in the Settings sidebar.",
+    "x-locations": {
+      "device": [
+        "Settings"
+      ],
+      "remoteAdmin": [
+        "Navigation"
+      ]
+    }
+  },
+  "mediaMaHintQc": "Server, token, Quick Controls shortcut",
+  "@mediaMaHintQc": {
+    "context": "Settings > Media Player",
+    "description": "Subtitle for the Music Assistant subpage row.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player"
+      ],
+      "remoteAdmin": [
+        "Media Player"
+      ]
+    }
+  },
+  "mediaQuickControlsSection": "Quick Controls",
+  "@mediaQuickControlsSection": {
+    "context": "Settings > Media Player > Music Assistant",
+    "description": "Section heading on the Music Assistant settings subpage.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player"
+      ],
+      "remoteAdmin": [
+        "Media Player"
+      ]
+    }
+  },
+  "pluginQuickControls": "Quick Controls",
+  "@pluginQuickControls": {
+    "context": "Settings > Plugin Manager",
+    "description": "Label indicating a plugin action is shown in Quick Controls.",
+    "x-locations": {
+      "device": [
+        "Settings > Plugin Manager"
+      ],
+      "remoteAdmin": [
+        "Plugin Manager"
+      ]
+    }
+  },
+  "pluginShowInQuickControls": "Show in Quick Controls",
+  "@pluginShowInQuickControls": {
+    "context": "Settings > Plugin Manager",
+    "description": "Toggle label for showing a plugin action in Quick Controls.",
+    "x-locations": {
+      "device": [
+        "Settings > Plugin Manager"
+      ],
+      "remoteAdmin": [
+        "Plugin Manager"
+      ]
+    }
+  },
+  "pluginAlsoAvailableWhileLockedQc": "Also available while locked if Quick Controls is allowed.",
+  "@pluginAlsoAvailableWhileLockedQc": {
+    "context": "Settings > Plugin Manager",
+    "description": "Description for the Show in Quick Controls plugin action toggle.",
+    "x-locations": {
+      "device": [
+        "Settings > Plugin Manager"
+      ],
+      "remoteAdmin": [
+        "Plugin Manager"
       ]
     }
   }

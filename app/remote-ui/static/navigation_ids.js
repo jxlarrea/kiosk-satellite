@@ -72,7 +72,6 @@ export const navigationMessageIds = {
   "Household": "settingsGroupHousehold",
   "Kiosk Satellite": "settingsGroupKioskSatellite",
   "Navigation": "settingsMenuNavigation",
-  "Classic or Compass": "settingsMenuNavigationSummary",
   "Navigation style": "navigationStyleSection",
   "Compass layout": "navigationLayoutSection",
   "Compass options": "navigationOptionsSection",
@@ -85,5 +84,7 @@ export const navigationMessageIds = {
   "To-do": "todoTitle",
   "To-do lists from Home Assistant": "settingsMenuTodoSummary",
   "Users & Roles": "usersTitle",
-  "Local users, roles and account links": "settingsMenuUsersSummary"
+  "Local users, roles and account links": "settingsMenuUsersSummary",
+  "Compass layout and Quick Controls": "settingsMenuNavigationSummaryQc",
+  "Profile Switching on This Kiosk": "usersSectionThisKiosk"
 };

@@ -411,7 +411,7 @@ void main() {
     expect(usage['todo_add_again'], isTrue);
     expect(usage['todo_allow_edit'], isTrue);
     expect(usage['todo_allow_delete'], isFalse);
-    expect(usage['todo_kiosk_allowed'], isTrue);
+    expect(usage['todo_kiosk_allowed'], isFalse);
     expect(usage['todo_opens'], UsageCounters.bucket(7));
     expect(usage['todo_checks'], '1-5');
     expect(usage['todo_adds'], UsageCounters.bucket(0));
@@ -523,7 +523,7 @@ void main() {
         'tile',
       ]);
       expect(u['native_dashboard_shared'], isTrue);
-      expect(u['native_dashboard_default'], 'classic');
+      expect(u['native_dashboard_default'], 'compass');
       expect(u['native_dashboard_in_use'], isTrue);
       expect(u['native_dashboard_skin'], 'glass');
       expect(u['native_dashboard_background'], 'theme');

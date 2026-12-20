@@ -374,7 +374,6 @@ PickSpec drawerItemSpec(BuildContext context, AppContainer container) {
   final strings = l10n(context);
   final remoteOff = !container.settings.get(remoteEnabled);
   final names = <String, (String, String)>{
-    'dashboard': (strings.drawerDashboard, 'mdi:view-dashboard-outline'),
     'settings': (strings.commonSettings, 'mdi:cog-outline'),
     'ha_kiosk': (strings.drawerHaKiosk, 'mdi:fullscreen'),
     'camera': (strings.drawerCameraView, 'mdi:video-outline'),
@@ -386,25 +385,25 @@ PickSpec drawerItemSpec(BuildContext context, AppContainer container) {
     'music_library': (strings.libraryTitle, 'mdi:music-box-multiple-outline'),
     'music_assistant': (strings.drawerMusicAssistant, 'mdi:music'),
     'player': (
-      kioskAllowSendspinPlayer.localizedTitle(context),
+      strings.settingKioskAllowSendspinPlayerTitle,
       'mdi:play-circle-outline',
     ),
     'now_playing': (strings.drawerNowPlaying, 'mdi:album'),
     'screensaver': (strings.drawerScreensaver, 'mdi:weather-night'),
     'lockdown': (strings.drawerLockdown, 'mdi:lock-outline'),
     'hold': (
-      kioskAllowHold.localizedTitle(context),
+      strings.settingKioskAllowHoldTitle,
       'mdi:pause-circle-outline',
     ),
     'battery_saver': (
-      kioskAllowBatterySaver.localizedTitle(context),
+      strings.settingKioskAllowBatterySaverTitle,
       'mdi:battery-plus-variant',
     ),
     'apps': (strings.drawerApps, 'mdi:apps'),
     'clear_cache': (strings.drawerClearCache, 'mdi:broom'),
     'restart': (strings.drawerRestartDevice, 'mdi:restart'),
     'exit': (strings.drawerExitApplication, 'mdi:power'),
-    'theme': (kioskAllowTheme.localizedTitle(context), 'mdi:theme-light-dark'),
+    'theme': (strings.settingKioskAllowThemeTitle, 'mdi:theme-light-dark'),
   };
   return PickSpec(
     key: 'drawer_items',

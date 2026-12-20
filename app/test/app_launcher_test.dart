@@ -7,8 +7,8 @@ import 'package:kiosk_satellite/core/event_bus.dart';
 import 'package:kiosk_satellite/core/events.dart';
 import 'package:kiosk_satellite/core/logging.dart';
 import 'package:kiosk_satellite/managers/launcher/app_launcher_manager.dart';
-import 'package:kiosk_satellite/managers/settings/definitions.dart' as defs;
 import 'package:kiosk_satellite/managers/settings/settings_manager.dart';
+import 'package:kiosk_satellite/managers/users/user_manager.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// The app launcher (issue #114): whitelist decoding, the overlay's
@@ -21,6 +21,7 @@ void main() {
 
   late EventBus bus;
   late SettingsManager settings;
+  late UserManager users;
   late AppLauncherManager launcher;
   late List<String> executed;
 
@@ -34,6 +35,8 @@ void main() {
     final commands = CommandRegistry(log);
     settings = SettingsManager(bus, commands, log);
     await settings.init();
+    users = UserManager(bus, commands, log, settings);
+    await users.init();
     executed = [];
     for (final name in ['screenOn', 'bringToFront', 'stopScreensaver']) {
       commands.register(
@@ -47,7 +50,21 @@ void main() {
         ),
       );
     }
-    launcher = AppLauncherManager(bus, commands, log, settings);
+    launcher = AppLauncherManager(bus, commands, log, settings)
+      ..resolveRoleAccess = () {
+        if (!users.rolePermissionsEnforced) {
+          return (restricted: false, appsAllowed: true, allowedPackages: null);
+        }
+        final perms = users.activeRole.permissions;
+        if (perms.admin) {
+          return (restricted: false, appsAllowed: true, allowedPackages: null);
+        }
+        return (
+          restricted: true,
+          appsAllowed: perms.apps,
+          allowedPackages: perms.allowedApps?.toSet(),
+        );
+      };
     await launcher.init();
   }
 
@@ -146,16 +163,19 @@ void main() {
   });
 
   group('the locked kiosk\'s apps (issue #1067)', () {
-    test('an upgrade allows every launcher app', () async {
-      await build({'ks.launcher.enabled': true, 'ks.launcher.apps': twoApps});
-      expect(settings.get(defs.kioskAllowedApps), '["com.a","com.b"]');
+    test('an upgrade with legacy kiosk settings migrates into Guest role', () async {
+      await build({
+        'ks.launcher.enabled': true,
+        'ks.launcher.apps': twoApps,
+        'ks.kiosk.enabled': true,
+      });
       expect(launcher.kioskApps.map((a) => a.package), ['com.a', 'com.b']);
     });
 
-    test('a new install allows none until picked', () async {
-      await build({});
-      expect(settings.get(defs.kioskAllowedApps), '[]');
+    test('a new install defaults Guest role to apps disabled until enabled', () async {
+      await build({'ks.kiosk.enabled': false});
       await settings.setFromJson('launcher.apps', twoApps);
+      await settings.setFromJson('kiosk.enabled', true);
       expect(launcher.kioskApps, isEmpty);
     });
 
@@ -164,6 +184,7 @@ void main() {
         'ks.launcher.apps': twoApps,
         'ks.kiosk.allowed_apps': '["com.gone","com.b","com.a"]',
       });
+      await settings.setFromJson('kiosk.enabled', true);
       expect(launcher.kioskApps.map((a) => a.package), ['com.a', 'com.b']);
     });
 

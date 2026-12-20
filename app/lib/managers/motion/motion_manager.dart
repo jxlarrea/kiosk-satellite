@@ -306,10 +306,7 @@ class MotionManager extends Manager {
   /// restart.
   bool get _handsHeld =>
       _settings.get(defs.lockdownEnabled) ||
-      (handsHeldOverride != null
-          ? handsHeldOverride!()
-          : (_settings.get(defs.kioskEnabled) &&
-              _settings.get(defs.kioskDisableGestures)));
+      (handsHeldOverride != null ? handsHeldOverride!() : false);
 
   /// What the running session was last told about [_handsHeld].
   bool _streamHandsHeld = false;
@@ -939,7 +936,6 @@ class MotionManager extends Manager {
           e.key == defs.gestureMappings.key ||
           e.key == defs.lockdownEnabled.key ||
           e.key == defs.kioskEnabled.key ||
-          e.key == defs.kioskDisableGestures.key ||
           e.key == defs.usersDirectory.key ||
           e.key == defs.usersRoles.key;
       // The Presence sensors turned off or can't run: nobody is reported.
@@ -990,7 +986,6 @@ class MotionManager extends Manager {
           e.key == defs.gestureMappings.key ||
           e.key == defs.lockdownEnabled.key ||
           e.key == defs.kioskEnabled.key ||
-          e.key == defs.kioskDisableGestures.key ||
           e.key == defs.usersDirectory.key ||
           e.key == defs.usersRoles.key;
       if (!handGate) {

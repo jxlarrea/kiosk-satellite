@@ -1330,9 +1330,9 @@ class KioskManager extends Manager with WidgetsBindingObserver {
       'gestures':
           !force ||
               lockdown ||
-              ((users != null && users!.multiUserConfigured)
-                  ? !users!.activeRole.permissions.gestures
-                  : (on && _settings.get(defs.kioskDisableGestures)))
+              (users != null &&
+                  users!.rolePermissionsEnforced &&
+                  !users!.activeRole.permissions.gestures)
           ? const <Map<String, Object?>>[]
           : nativeGestureTriggers(
               decodeGestureMappings(_settings.get(defs.gestureMappings)),

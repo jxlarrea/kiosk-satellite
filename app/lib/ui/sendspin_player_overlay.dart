@@ -409,9 +409,7 @@ class _SendspinFullscreenViewState extends State<SendspinFullscreenView> {
         controls &&
         !widget.alongsideScreensaver &&
         c.settings.get(defs.libraryNowPlayingButton) &&
-        (c.users.multiUserConfigured
-            ? c.users.canOpenMusicLibrary
-            : c.settings.get(defs.kioskAllowMusicLibrary)) &&
+        c.users.canOpenMusicLibrary &&
         c.musicLibrary.available.isNotEmpty &&
         !c.screensaver.faceLocked.value;
     // The queue panel (controls only: its button lives there) and the

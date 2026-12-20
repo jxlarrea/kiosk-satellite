@@ -12,6 +12,7 @@ import '../../core/manager.dart';
 import '../battery_saver/battery_saver_state.dart';
 import '../device_camera/camera_resolutions.dart';
 import '../kiosk/drawer_items.dart';
+import '../users/user_model.dart';
 import '../wake_word/pryon/pryon_catalog.dart';
 import 'definitions.dart';
 import '../plugins/plugin_players.dart';
@@ -661,25 +662,7 @@ class SettingsManager extends Manager {
     // one design now, so the rows are gone and stored values with them.
     await _prefs.remove('${_prefix}launcher.layout');
     await _prefs.remove('${_prefix}launcher.show_icons');
-    // The locked kiosk offered every launcher app before it had its own
-    // list (issue #1067). Seeded once with all of them, so the quick menu
-    // keeps what it offered and later additions wait to be allowed.
-    if (_prefs.get(_prefix + kioskAllowedApps.key) == null) {
-      var packages = const <Object?>[];
-      try {
-        final apps = jsonDecode(get(launcherApps));
-        if (apps is List) {
-          packages = [
-            for (final app in apps)
-              if (app is Map && app['package'] is String) app['package'],
-          ];
-        }
-      } catch (_) {}
-      await _prefs.setString(
-        _prefix + kioskAllowedApps.key,
-        jsonEncode(packages),
-      );
-    }
+    await _migrateLegacyKioskToGuestRole();
     // The kiosk menu's rows each had their own Show in the kiosk menu
     // switch before Drawer menu items decided them all (issue #1194).
     // Seeded once from those switches, in the menu's old order, and the
@@ -1419,8 +1402,132 @@ class SettingsManager extends Manager {
     }
   }
 
-  /// [source] names who the batch came from on the log lines: a backup
-  /// import by default, the fleet leader for a push.
+  static const _retiredClassicAndKioskKeys = [
+    'nav.style',
+    'browser.pull_to_refresh',
+    'browser.pull_to_refresh_clear_cache',
+    'kiosk.disable_pull_to_refresh',
+    'ha.dashboard_carousel',
+    'ha.carousel_over_cards',
+  ];
+
+  static const _legacyGuestKioskKeys = [
+    'kiosk.disable_gestures',
+    'kiosk.disable_glance_actions',
+    'kiosk.allow_dashboard',
+    'kiosk.allow_ha_kiosk',
+    'kiosk.allow_camera',
+    'kiosk.allow_intercom',
+    'kiosk.allow_alarms',
+    'kiosk.allow_timers',
+    'kiosk.allow_calendar',
+    'kiosk.allow_todo',
+    'kiosk.allow_music_library',
+    'kiosk.allow_music',
+    'kiosk.allow_sendspin_player',
+    'kiosk.allow_screensaver',
+    'kiosk.allow_hold',
+    'kiosk.allow_lockdown',
+    'kiosk.allow_battery_saver',
+    'kiosk.allow_theme',
+    'kiosk.allow_apps',
+    'kiosk.allowed_apps',
+  ];
+
+  RolePermissions _guestPermsFromLegacyMap(
+    Object? Function(String key) read, {
+    required String rawLauncherApps,
+  }) {
+    bool flag(String k, bool def) => (read(k) as bool?) ?? def;
+    final disableGestures = flag('kiosk.disable_gestures', false);
+    final disableGlance = flag('kiosk.disable_glance_actions', false);
+    final allowHaKiosk = flag('kiosk.allow_ha_kiosk', true);
+    final allowCamera = flag('kiosk.allow_camera', true);
+    final allowIntercom = flag('kiosk.allow_intercom', true);
+    final allowAlarms = flag('kiosk.allow_alarms', true);
+    final allowTimers = flag('kiosk.allow_timers', true);
+    final allowCalendar = flag('kiosk.allow_calendar', true);
+    final allowTodo = flag('kiosk.allow_todo', true);
+    final allowMusicLibrary = flag('kiosk.allow_music_library', true);
+    final allowMusic = flag('kiosk.allow_music', true);
+    final allowPlayer = flag('kiosk.allow_sendspin_player', true);
+    final allowScreensaver = flag('kiosk.allow_screensaver', true);
+    final allowHold = flag('kiosk.allow_hold', true);
+    final allowLockdown = flag('kiosk.allow_lockdown', true);
+    final allowBatterySaver = flag('kiosk.allow_battery_saver', true);
+    final allowTheme = flag('kiosk.allow_theme', true);
+    final allowApps = flag('kiosk.allow_apps', true);
+
+    List<String>? allowedApps;
+    final rawAllowed = read('kiosk.allowed_apps');
+    if (rawAllowed is String) {
+      try {
+        final parsedAllowed = [
+          for (final item in (jsonDecode(rawAllowed) as List))
+            if (item is String && item.trim().isNotEmpty) item.trim(),
+        ];
+        final launcherPkgs = <String>{};
+        final rawApps = jsonDecode(rawLauncherApps);
+        if (rawApps is List) {
+          for (final app in rawApps) {
+            if (app is Map && app['package'] is String) {
+              final pkg = (app['package'] as String).trim();
+              if (pkg.isNotEmpty) launcherPkgs.add(pkg);
+            }
+          }
+        }
+        if (launcherPkgs.isNotEmpty &&
+            !launcherPkgs.every(parsedAllowed.toSet().contains)) {
+          allowedApps = parsedAllowed;
+        }
+      } catch (_) {}
+    }
+
+    return RolePermissions.guestDefault.copyWith(
+      haKioskMode: allowHaKiosk
+          ? RoleHaKioskMode.inherit
+          : RoleHaKioskMode.enabled,
+      media: allowMusicLibrary || allowMusic || allowPlayer,
+      musicLibrary: allowMusicLibrary,
+      musicAssistantWeb: allowMusic,
+      alarmsTimers: allowAlarms || allowTimers,
+      calendarTodo: allowCalendar || allowTodo,
+      cameras: allowCamera,
+      intercom: allowIntercom,
+      apps: allowApps,
+      allowedApps: allowedApps,
+      controls:
+          allowScreensaver ||
+          allowHold ||
+          allowLockdown ||
+          allowBatterySaver ||
+          allowTheme,
+      gestures: !disableGestures,
+      glanceActions: !disableGlance,
+    );
+  }
+
+  Future<void> _migrateLegacyKioskToGuestRole() async {
+    final hasLegacyKiosk =
+        _prefs.get('${_prefix}kiosk.enabled') == true ||
+        _legacyGuestKioskKeys.any((k) => _prefs.get('$_prefix$k') != null);
+    if (hasLegacyKiosk && _prefs.get(_prefix + usersRoles.key) == null) {
+      final guestPerms = _guestPermsFromLegacyMap(
+        (k) => _prefs.get('$_prefix$k'),
+        rawLauncherApps: get(launcherApps),
+      );
+      final roles = [
+        for (final r in KioskRole.defaultRoles)
+          if (r.isGuestRole) r.copyWith(permissions: guestPerms) else r,
+      ];
+      await _prefs.setString(_prefix + usersRoles.key, encodeRoles(roles));
+      log.info(name, 'migrated legacy Kiosk Mode permissions into Guest role');
+    }
+    for (final k in [..._legacyGuestKioskKeys, ..._retiredClassicAndKioskKeys]) {
+      await _prefs.remove('$_prefix$k');
+    }
+  }
+
   Future<int> import(
     Map<String, Object?> config, {
     String source = 'import',
@@ -1438,12 +1545,24 @@ class SettingsManager extends Manager {
           applied++;
         }
       }
+      if (!config.containsKey(usersRoles.key) &&
+          _legacyGuestKioskKeys.any(config.containsKey)) {
+        final guestPerms = _guestPermsFromLegacyMap(
+          (k) => config[k],
+          rawLauncherApps: config[launcherApps.key] is String
+              ? config[launcherApps.key] as String
+              : get(launcherApps),
+        );
+        final currentRoles = decodeRoles(get(usersRoles));
+        final updatedRoles = [
+          for (final r in currentRoles)
+            if (r.isGuestRole) r.copyWith(permissions: guestPerms) else r,
+        ];
+        await set(usersRoles, encodeRoles(updatedRoles), source: source);
+        applied++;
+      }
       return applied;
     } finally {
-      // The bus delivers SettingChanged asynchronously, so listeners for
-      // this batch can still be running when the loop ends; hold the flag
-      // through a generous settle window rather than dropping it on a
-      // microtask boundary nobody can reason about.
       unawaited(
         Future<void>.delayed(
           const Duration(seconds: 1),

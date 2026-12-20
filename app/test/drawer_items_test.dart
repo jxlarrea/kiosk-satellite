@@ -33,31 +33,31 @@ void main() {
 
     test('the chosen order holds and hidden rows stay out', () {
       const items = DrawerItems(
-        shown: ['apps', 'dashboard'],
+        shown: ['apps', 'alarms'],
         hidden: {'settings', 'clear_cache'},
       );
       final rows = items.arrange(drawerItemOrder);
-      expect(rows.indexOf('apps'), lessThan(rows.indexOf('dashboard')));
+      expect(rows.indexOf('apps'), lessThan(rows.indexOf('alarms')));
       expect(rows, isNot(contains('settings')));
       expect(rows, isNot(contains('clear_cache')));
       // A row in neither list is new and takes its default place: right
       // after the closest row ahead of it by default.
-      expect(rows.indexOf('ha_kiosk'), rows.indexOf('dashboard') + 1);
+      expect(rows.indexOf('timers'), rows.indexOf('alarms') + 1);
       // Off by default stays off until picked.
       expect(rows, isNot(contains('lockdown')));
     });
 
     test('forced rows come back at their default place', () {
       final items = DrawerItems(
-        shown: const ['dashboard', 'apps'],
+        shown: const ['alarms', 'apps'],
         hidden: {
           for (final id in drawerItemOrder)
-            if (id != 'dashboard' && id != 'apps') id,
+            if (id != 'alarms' && id != 'apps') id,
         },
       );
       expect(items.arrange(drawerItemOrder, forced: {'settings'}), [
-        'dashboard',
         'settings',
+        'alarms',
         'apps',
       ]);
     });
@@ -65,40 +65,40 @@ void main() {
     test('new plugin actions lead the menu in their own order', () {
       final first = drawerPluginItem('a', 'one');
       final second = drawerPluginItem('b', 'two');
-      const items = DrawerItems(shown: ['dashboard']);
+      const items = DrawerItems(shown: ['settings']);
       expect(items.arrange([first, second, ...drawerItemOrder]).take(3), [
         first,
         second,
-        'dashboard',
+        'settings',
       ]);
       // Turned off, a plugin action stays off.
-      final off = DrawerItems(shown: const ['dashboard'], hidden: {first});
+      final off = DrawerItems(shown: const ['settings'], hidden: {first});
       expect(off.arrange([first, ...drawerItemOrder]), isNot(contains(first)));
     });
 
     test('a legacy switch turns one row on or off', () {
       final items = DrawerItems(
-        shown: const ['apps', 'dashboard'],
+        shown: const ['apps', 'alarms'],
         hidden: {
           for (final id in drawerItemOrder)
-            if (id != 'dashboard' && id != 'apps') id,
+            if (id != 'alarms' && id != 'apps') id,
         },
       );
       final on = items.withItem('lockdown', true);
-      expect(on.shown, ['apps', 'dashboard', 'lockdown']);
+      expect(on.shown, ['apps', 'alarms', 'lockdown']);
       expect(on.hidden, isNot(contains('lockdown')));
-      final off = on.withItem('dashboard', false);
+      final off = on.withItem('alarms', false);
       expect(off.shown, ['apps', 'lockdown']);
-      expect(off.hidden, contains('dashboard'));
+      expect(off.hidden, contains('alarms'));
     });
 
     test('a removed plugin leaves the list', () {
       final keep = drawerPluginItem('b', 'two');
       final items = DrawerItems(
-        shown: [drawerPluginItem('a', 'one'), 'dashboard', keep],
+        shown: [drawerPluginItem('a', 'one'), 'alarms', keep],
         hidden: {drawerPluginItem('a', 'off'), drawerPluginItem('ab', 'x')},
       ).withoutPlugin('a');
-      expect(items.shown, ['dashboard', keep]);
+      expect(items.shown, ['alarms', keep]);
       // Only that plugin's rows: one whose id starts the same stays.
       expect(items.hidden, {drawerPluginItem('ab', 'x')});
     });
@@ -232,8 +232,8 @@ void main() {
   testWidgets('the drawer draws the list in its order', (tester) async {
     SharedPreferences.setMockInitialValues({
       'ks.ui.drawer_items': jsonEncode({
-        'shown': ['exit', 'clear_cache', 'dashboard', 'settings'],
-        'hidden': ['theme', 'apps', 'screensaver'],
+        'shown': ['todo', 'calendar', 'alarms', 'settings'],
+        'hidden': ['theme', 'apps', 'screensaver', 'clear_cache'],
       }),
     });
     final container = AppContainer();
@@ -266,27 +266,22 @@ void main() {
       await tester.pump();
     }
 
-    double top(String text) => tester.getTopLeft(find.text(text)).dy;
+    int orderScore(String text) {
+      final pos = tester.getTopLeft(find.text(text));
+      return pos.dy.round() * 10000 + pos.dx.round();
+    }
 
     await pumpDrawer();
-    expect(top('Exit Application'), lessThan(top('Clear web cache')));
-    expect(top('Clear web cache'), lessThan(top('Dashboard')));
-    expect(top('Dashboard'), lessThan(top('Settings')));
+    expect(orderScore('To-do'), lessThan(orderScore('Calendar')));
+    expect(orderScore('Calendar'), lessThan(orderScore('Alarms')));
     expect(find.text('Start Screensaver'), findsNothing);
-    expect(find.byType(SegmentedButton<String>), findsNothing);
-    // Exit leads, so the rule that sets it apart at the end is not drawn.
-    expect(
-      find.byWidgetPredicate(
-        (w) => w is Divider && w.thickness == 1 && w.color == null,
-      ),
-      findsNothing,
-    );
+    expect(find.text('Clear web cache'), findsNothing);
 
     // Settings may go only while the remote admin can lead back in.
     await container.settings.setFromJson(
       defs.uiDrawerItems.key,
       jsonEncode({
-        'shown': ['dashboard'],
+        'shown': ['alarms'],
         'hidden': ['settings'],
       }),
     );
@@ -297,14 +292,27 @@ void main() {
     await pumpDrawer();
     expect(find.text('Settings'), findsOneWidget);
 
-    // The quick-actions menu keeps Allowed Actions on top of the list.
-    await container.settings.set(defs.kioskAllowDashboard, false);
+    // Quick Controls keeps role permissions on top of the list.
+    await container.users.init();
+    addTearDown(container.users.dispose);
+    await container.commands.execute('usersSaveRole', {
+      'id': 'guest',
+      'name': 'Guest',
+      'permissions': {'alarmsTimers': false},
+    });
+    await container.settings.setFromJson(
+      defs.uiDrawerItems.key,
+      jsonEncode({
+        'shown': ['alarms'],
+        'hidden': ['settings'],
+      }),
+    );
     await pumpDrawer(restricted: true);
-    expect(find.text('Dashboard'), findsNothing);
+    expect(find.text('Alarms'), findsNothing);
     expect(find.text('Settings'), findsNothing);
     expect(
       KioskDrawer.visibleItems(container, restricted: true),
-      isNot(contains('dashboard')),
+      isNot(contains('alarms')),
     );
   });
 }

@@ -134,7 +134,7 @@ class HeadlessSettings {
               'Lyrics',
               'Music Library',
             }.contains(def.subpage) ||
-            def.section == 'Kiosk menu';
+            def.section == 'Quick Controls';
       case 'ESPHome':
         return def.subpage == 'Notifications' && def.section == 'Appearance';
       case 'Voice Satellite':

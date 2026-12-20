@@ -172,6 +172,10 @@ class TodoManager extends Manager {
     return null;
   }
 
+  /// Optional resolver supplying a to-do list's Home Assistant `person.*` link
+  /// from Users & Roles.
+  String Function(String entity, {String storedPerson})? resolvePerson;
+
   /// Optional per-role overrides for adding/editing and deleting items.
   bool Function()? allowEditOverride;
   bool Function()? allowDeleteOverride;
@@ -205,10 +209,6 @@ class TodoManager extends Manager {
           if (e.key == defs.haUrl.key || e.key == defs.haToken.key) {
             unawaited(_socket.close());
             _requestSync(force: true);
-            return;
-          }
-          if (e.key == defs.kioskAllowTodo.key && e.value != true) {
-            visible.value = false;
             return;
           }
           if (e.key == defs.todoFaceFocus.key ||
@@ -266,12 +266,24 @@ class TodoManager extends Manager {
   }
 
   void _resolve() {
-    final next = resolveTodoLists(sources.value, directory.value, hidden.value);
+    final resolve = resolvePerson;
+    final effectiveSources = resolve == null
+        ? sources.value
+        : [
+            for (final s in sources.value)
+              s.copyWith(person: resolve(s.entity, storedPerson: s.person)),
+          ];
+    final next = resolveTodoLists(
+      effectiveSources,
+      directory.value,
+      hidden.value,
+    );
     if (!listEquals(next, lists.value)) lists.value = next;
     _refreshFocus();
   }
 
   void _onUserVisibilityChanged() {
+    _resolve();
     _refreshFocus();
     items.value = {...items.value};
     if (_holders.isNotEmpty) _requestSync();
@@ -754,6 +766,8 @@ class TodoManager extends Manager {
 
   /// The people whose pictures the lists wear.
   List<String> get _people => {
+    for (final l in lists.value)
+      if (l.person.isNotEmpty) l.person,
     for (final s in sources.value)
       if (s.person.isNotEmpty) s.person,
   }.toList()..sort();

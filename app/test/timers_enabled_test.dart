@@ -33,7 +33,6 @@ void main() {
           !def.hidden &&
           def.key != defs.timersEnabled.key)
         def,
-    defs.kioskAllowTimers,
     defs.ledTimersEnabled,
   ];
 

@@ -251,9 +251,6 @@ class MusicLibraryManager extends Manager {
             _drop('sonos');
           } else if (key == defs.librarySource.key) {
             _pickSource();
-          } else if (key == defs.kioskAllowMusicLibrary.key &&
-              e.value != true) {
-            visible.value = false;
           }
         }),
       )

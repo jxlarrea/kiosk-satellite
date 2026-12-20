@@ -838,14 +838,6 @@ export async function loadGestures() {
     settings.find((s) => s.key === key)?.value;
   const refresh = () => loadGestures();
 
-  if (value('kiosk.enabled') === true && value('kiosk.disable_gestures') === true) {
-    const off = document.createElement('div');
-    off.className = 'card';
-    off.appendChild(cameraListRow(gestureText('Gestures are off'),
-      gestureText('Disable Gestures is on in Kiosk Mode settings.'), []));
-    root.appendChild(off);
-  }
-
   const heading = document.createElement('h2');
   heading.className = 'card-title';
   heading.textContent = gestureText('Gestures');

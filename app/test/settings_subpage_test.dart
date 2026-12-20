@@ -395,7 +395,6 @@ void main() {
       moved.map((d) => d.key),
       containsAll([
         defs.haKioskMode.key,
-        defs.haDashboardCarousel.key,
         defs.haHaptics.key,
         defs.haTapSound.key,
       ]),
@@ -773,17 +772,8 @@ void main() {
     expect(defs.esphomeEntities.subpage, isNull);
   });
 
-  test('the Kiosk allowed actions are one page', () {
-    final moved = [
-      for (final d in defs.allSettings)
-        if (d.subpage == 'Allowed Actions') d.key,
-    ];
-    // The menu's own switch leads, then the action it gates, one per row,
-    // then the apps a locked launcher offers.
-    expect(moved.first, defs.kioskAllowDrawer.key);
-    expect(moved, hasLength(19));
-    expect(moved.last, defs.kioskAllowedApps.key);
-    // The protections stay on the page above: they are what kiosk mode is.
+  test('Kiosk Mode keeps Quick Controls access on the main Kiosk page', () {
+    expect(defs.kioskAllowDrawer.subpage, isNull);
     expect(defs.kioskExitGesture.subpage, isNull);
     expect(defs.kioskDisableStatusBar.subpage, isNull);
   });

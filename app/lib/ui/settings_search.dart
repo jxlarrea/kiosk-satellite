@@ -335,7 +335,7 @@ const List<SettingsSearchEntry> handBuiltSearchEntries = [
     textCategory: 'Home Assistant',
     title: 'Default dashboard',
     description: 'The view the kiosk shows when it starts.',
-    anchorId: 'x:dashboard_picker',
+    anchorId: 'nav.compass_layout',
   ),
   // Voice Satellite's hand-built rows (voice_settings.dart).
   SettingsSearchEntry(
@@ -763,7 +763,7 @@ List<SettingsSearchEntry> pluginSettingsSearchEntries(
           if (((plugin['actionOptions'] as Map?)?[raw['id']]
                   as Map?)?['drawer'] ==
               true)
-            (textFor?.call('Kiosk drawer') ?? 'Kiosk drawer'),
+            (textFor?.call('Quick Controls') ?? 'Quick Controls'),
           if (((plugin['actionOptions'] as Map?)?[raw['id']]
                   as Map?)?['homeAssistant'] ==
               true)

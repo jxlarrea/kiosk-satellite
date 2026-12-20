@@ -345,7 +345,7 @@ const Map<String, String> subpageHints = {
       'Switch to a different screensaver at set times of day.',
   // Media Player.
   'Sendspin Player': 'Make this device a synchronized Music Assistant player',
-  'Music Assistant': 'Server, token, kiosk menu shortcut',
+  'Music Assistant': 'Server, token, Quick Controls shortcut',
   'Sonos': 'Speakers on the network, add one by address',
   'AirPlay': 'Play audio from an iPhone, iPad or Mac',
   'Floating Player': 'The small card over the dashboard',
@@ -358,8 +358,6 @@ const Map<String, String> subpageHints = {
   'Bluetooth Proxy': 'Relay nearby Bluetooth devices to Home Assistant',
   'GPS Sensor': 'Expose GPS sensor data to Home Assistant',
   'Advanced settings': 'Real or spoofed Wi-Fi MAC address',
-  // Kiosk.
-  'Allowed Actions': 'Which quick actions the kiosk menu offers',
   // Timers. Full screen view and Pills show with their Show timers as
   // choice and carry its name.
   'Full screen view': 'When the Timers view opens, screensaver',
@@ -635,36 +633,6 @@ const autoReloadOnError = SettingDef<bool>(
   title: 'Auto-reload on error',
   description: 'Recover automatically from page failures and app crashes.',
   category: 'Browser',
-);
-
-const pullToRefresh = SettingDef<bool>(
-  key: 'browser.pull_to_refresh',
-  type: SettingType.boolean,
-  defaultValue: false,
-  title: 'Enable pull to refresh',
-  description:
-      'Drag down from the top of the page to reload it. Off by '
-      'default: on a scrolling dashboard an accidental pull is easy.',
-  category: 'Browser',
-  offWhen: 'nav.style',
-  offWhenValue: 'compass',
-  offNote: 'settingOffUnderCompass',
-);
-
-const pullToRefreshClearCache = SettingDef<bool>(
-  key: 'browser.pull_to_refresh_clear_cache',
-  type: SettingType.boolean,
-  defaultValue: false,
-  title: 'Clear cache when pulling to refresh',
-  description:
-      'A pull also clears the web cache and wake word models before '
-      'reloading, so everything comes back fresh. Login and saved page '
-      'data are kept.',
-  category: 'Browser',
-  dependsOn: 'browser.pull_to_refresh',
-  offWhen: 'nav.style',
-  offWhenValue: 'compass',
-  offNote: 'settingOffUnderCompass',
 );
 
 /// The share of the screen's resolution a web page is drawn at (issue
@@ -1068,7 +1036,8 @@ const kioskExitGesture = SettingDef<String>(
   defaultValue: 'taps7',
   title: 'Kiosk exit gesture',
   description:
-      'Fast taps anywhere open the menu, after the PIN if one is set. '
+      'Fast taps anywhere unlock Quick Controls (or open Settings when '
+      'Quick Controls is not in the layout), after the PIN if one is set. '
       'Hold variants need the last tap held down. When disabled, only '
       'the remote admin can reach settings.',
   category: 'Kiosk',
@@ -1089,8 +1058,8 @@ const kioskPin = SettingDef<String>(
   defaultValue: '',
   title: 'Kiosk mode PIN',
   description:
-      'Asked after the exit gesture before the menu opens. Leave empty '
-      'for no PIN.',
+      'Asked after the exit gesture before unlocking Quick Controls or '
+      'Settings. Leave empty for no PIN.',
   category: 'Kiosk',
   secret: true,
   dependsOn: 'kiosk.enabled',
@@ -1151,47 +1120,6 @@ const kioskDisableContextMenus = SettingDef<bool>(
   title: 'Disable context menus',
   description:
       'Suppress long-press menus and text selection inside the web view.',
-  category: 'Kiosk',
-  dependsOn: 'kiosk.enabled',
-);
-
-const kioskDisablePullRefresh = SettingDef<bool>(
-  key: 'kiosk.disable_pull_to_refresh',
-  type: SettingType.boolean,
-  defaultValue: false,
-  title: 'Disable pull to refresh',
-  description: 'Ignore the pull-to-refresh gesture while kiosk mode is on.',
-  category: 'Kiosk',
-  dependsOn: 'kiosk.enabled',
-  offWhen: 'nav.style',
-  offWhenValue: 'compass',
-  offNote: 'settingOffUnderCompass',
-);
-
-// At a Glance tap actions run whether kiosk mode is on or not, as gestures
-// do. This is the kiosk-time opt-out, the Disable Gestures twin.
-const kioskDisableGlanceActions = SettingDef<bool>(
-  key: 'kiosk.disable_glance_actions',
-  type: SettingType.boolean,
-  defaultValue: false,
-  title: 'Disable At a Glance tap actions',
-  description:
-      'Ignore the tap actions of At a Glance entities while kiosk mode is on.',
-  category: 'Kiosk',
-  dependsOn: 'kiosk.enabled',
-);
-
-// Gestures themselves are not a kiosk feature: anything configured on the
-// Gestures page works whenever the app is running. This is the kiosk-time
-// opt-out for the locked-down tablet whose owner wants nothing hidden
-// armed while guests hold it.
-const kioskDisableGestures = SettingDef<bool>(
-  key: 'kiosk.disable_gestures',
-  type: SettingType.boolean,
-  defaultValue: false,
-  title: 'Disable Gestures',
-  description:
-      'Ignore the gestures from the Gestures page while kiosk mode is on.',
   category: 'Kiosk',
   dependsOn: 'kiosk.enabled',
 );
@@ -1266,241 +1194,12 @@ const kioskAllowDrawer = SettingDef<bool>(
   key: 'kiosk.allow_drawer',
   type: SettingType.boolean,
   defaultValue: false,
-  title: 'Allow menu with quick actions',
+  title: 'Allow Quick Controls while locked',
   description:
-      'Shows the menu without the exit gesture or PIN, limited to the '
-      'actions selected below. In Classic navigation an edge swipe opens '
-      'it. In Compass it is the Quick Controls view.',
+      'Allow swiping to Quick Controls without the exit gesture or PIN, '
+      'limited to the active user\'s role permissions.',
   category: 'Kiosk',
-  section: 'Allowed Actions',
-  subpage: 'Allowed Actions',
   dependsOn: 'kiosk.enabled',
-);
-
-const kioskAllowDashboard = SettingDef<bool>(
-  key: 'kiosk.allow_dashboard',
-  type: SettingType.boolean,
-  defaultValue: true,
-  title: 'Dashboard',
-  description: 'Reload the start page.',
-  category: 'Kiosk',
-  section: 'Allowed Actions',
-  subpage: 'Allowed Actions',
-  dependsOn: 'kiosk.allow_drawer',
-);
-
-// The menu's HA Kiosk Mode row (issue #422).
-const kioskAllowHaKiosk = SettingDef<bool>(
-  key: 'kiosk.allow_ha_kiosk',
-  type: SettingType.boolean,
-  defaultValue: true,
-  title: 'HA Kiosk Mode',
-  description: 'Show or hide the Home Assistant header and sidebar.',
-  category: 'Kiosk',
-  section: 'Allowed Actions',
-  subpage: 'Allowed Actions',
-  dependsOn: 'kiosk.allow_drawer',
-);
-
-const kioskAllowCamera = SettingDef<bool>(
-  key: 'kiosk.allow_camera',
-  type: SettingType.boolean,
-  defaultValue: true,
-  title: 'Camera View',
-  description: 'Open the default camera view.',
-  category: 'Kiosk',
-  section: 'Allowed Actions',
-  subpage: 'Allowed Actions',
-  dependsOn: 'kiosk.allow_drawer',
-);
-
-const kioskAllowIntercom = SettingDef<bool>(
-  key: 'kiosk.allow_intercom',
-  type: SettingType.boolean,
-  defaultValue: true,
-  title: 'Intercom',
-  description: 'Call other kiosks from the kiosk menu.',
-  category: 'Kiosk',
-  section: 'Allowed Actions',
-  subpage: 'Allowed Actions',
-  dependsOn: 'kiosk.allow_drawer',
-);
-
-const kioskAllowAlarms = SettingDef<bool>(
-  key: 'kiosk.allow_alarms',
-  type: SettingType.boolean,
-  defaultValue: true,
-  title: 'Alarms',
-  description: 'Set and manage alarms from the kiosk menu.',
-  category: 'Kiosk',
-  section: 'Allowed Actions',
-  subpage: 'Allowed Actions',
-  dependsOn: 'kiosk.allow_drawer',
-);
-
-const kioskAllowTimers = SettingDef<bool>(
-  key: 'kiosk.allow_timers',
-  type: SettingType.boolean,
-  defaultValue: true,
-  title: 'Timers',
-  description: 'Open the timers view from the kiosk menu.',
-  category: 'Kiosk',
-  section: 'Allowed Actions',
-  subpage: 'Allowed Actions',
-  dependsOn: 'kiosk.allow_drawer',
-  alsoDependsOn: 'timers.enabled',
-);
-
-const kioskAllowCalendar = SettingDef<bool>(
-  key: 'kiosk.allow_calendar',
-  type: SettingType.boolean,
-  defaultValue: true,
-  title: 'Calendar',
-  description: 'Open the family calendar from the kiosk menu.',
-  category: 'Kiosk',
-  section: 'Allowed Actions',
-  subpage: 'Allowed Actions',
-  dependsOn: 'kiosk.allow_drawer',
-);
-
-const kioskAllowTodo = SettingDef<bool>(
-  key: 'kiosk.allow_todo',
-  type: SettingType.boolean,
-  defaultValue: true,
-  title: 'To-do',
-  description: 'Open the to-do lists from the kiosk menu.',
-  category: 'Kiosk',
-  section: 'Allowed Actions',
-  subpage: 'Allowed Actions',
-  dependsOn: 'kiosk.allow_drawer',
-);
-
-const kioskAllowMusicLibrary = SettingDef<bool>(
-  key: 'kiosk.allow_music_library',
-  type: SettingType.boolean,
-  defaultValue: true,
-  title: 'Music Library',
-  description: 'Browse music and play it on a speaker.',
-  category: 'Kiosk',
-  section: 'Allowed Actions',
-  subpage: 'Allowed Actions',
-  dependsOn: 'kiosk.allow_drawer',
-);
-
-const kioskAllowMusic = SettingDef<bool>(
-  key: 'kiosk.allow_music',
-  type: SettingType.boolean,
-  defaultValue: true,
-  title: 'Music Assistant',
-  description: 'Open the Music Assistant web interface.',
-  category: 'Kiosk',
-  section: 'Allowed Actions',
-  subpage: 'Allowed Actions',
-  dependsOn: 'kiosk.allow_drawer',
-);
-
-const kioskAllowSendspinPlayer = SettingDef<bool>(
-  key: 'kiosk.allow_sendspin_player',
-  type: SettingType.boolean,
-  defaultValue: true,
-  title: 'Floating Player',
-  description: 'Show or hide the floating player and open Now Playing.',
-  category: 'Kiosk',
-  section: 'Allowed Actions',
-  subpage: 'Allowed Actions',
-  dependsOn: 'kiosk.allow_drawer',
-);
-
-const kioskAllowScreensaver = SettingDef<bool>(
-  key: 'kiosk.allow_screensaver',
-  type: SettingType.boolean,
-  defaultValue: true,
-  title: 'Start Screensaver',
-  description: 'Start the screensaver now.',
-  category: 'Kiosk',
-  section: 'Allowed Actions',
-  subpage: 'Allowed Actions',
-  dependsOn: 'kiosk.allow_drawer',
-);
-
-const kioskAllowHold = SettingDef<bool>(
-  key: 'kiosk.allow_hold',
-  type: SettingType.boolean,
-  defaultValue: true,
-  title: 'Hold Mode',
-  description: 'Turn hold mode on or off.',
-  category: 'Kiosk',
-  section: 'Allowed Actions',
-  subpage: 'Allowed Actions',
-  dependsOn: 'kiosk.allow_drawer',
-);
-
-const kioskAllowLockdown = SettingDef<bool>(
-  key: 'kiosk.allow_lockdown',
-  type: SettingType.boolean,
-  defaultValue: true,
-  title: 'Lockdown Mode',
-  description: 'Lock the screen until the exit gesture or a remote unlock.',
-  category: 'Kiosk',
-  section: 'Allowed Actions',
-  subpage: 'Allowed Actions',
-  dependsOn: 'kiosk.allow_drawer',
-);
-
-const kioskAllowBatterySaver = SettingDef<bool>(
-  key: 'kiosk.allow_battery_saver',
-  type: SettingType.boolean,
-  defaultValue: true,
-  title: 'Battery Saver Mode',
-  description: 'Turn Battery Saver Mode on or off.',
-  category: 'Kiosk',
-  section: 'Allowed Actions',
-  subpage: 'Allowed Actions',
-  dependsOn: 'kiosk.allow_drawer',
-);
-
-const kioskAllowTheme = SettingDef<bool>(
-  key: 'kiosk.allow_theme',
-  type: SettingType.boolean,
-  defaultValue: true,
-  title: 'Theme picker',
-  description: 'Switch between the light and dark themes.',
-  category: 'Kiosk',
-  section: 'Allowed Actions',
-  subpage: 'Allowed Actions',
-  dependsOn: 'kiosk.allow_drawer',
-);
-
-const kioskAllowApps = SettingDef<bool>(
-  key: 'kiosk.allow_apps',
-  type: SettingType.boolean,
-  defaultValue: true,
-  title: 'Apps',
-  description:
-      'Open the app launcher. With Disable home button on, launching an '
-      'app unpins the kiosk until it returns.',
-  category: 'Kiosk',
-  section: 'Allowed Actions',
-  subpage: 'Allowed Actions',
-  dependsOn: 'kiosk.allow_drawer',
-);
-
-// The launcher's apps a locked kiosk still offers (issue #1067): a JSON
-// list of packages, a subset of launcher.apps in no order of its own. The
-// launcher opened while kiosk mode is on shows only these, and the full
-// list waits behind the exit gesture and PIN. Hand-built switch rows on
-// the device and in the remote admin write it. An upgrade seeds it with
-// every launcher app, so an existing quick menu keeps what it offered.
-const kioskAllowedApps = SettingDef<String>(
-  key: 'kiosk.allowed_apps',
-  type: SettingType.string,
-  defaultValue: '[]',
-  title: 'Allowed Apps',
-  description: 'The launcher apps offered while kiosk mode is on.',
-  category: 'Kiosk',
-  section: 'Allowed Apps',
-  subpage: 'Allowed Actions',
-  dependsOn: 'kiosk.allow_apps',
 );
 
 // ── Lockdown Mode (discussion #143) ────────────────────────────────────
@@ -1534,8 +1233,8 @@ const lockdownMenu = SettingDef<bool>(
   key: 'lockdown.menu',
   type: SettingType.boolean,
   defaultValue: false,
-  title: 'Show in the kiosk menu',
-  description: 'Choose the items the drawer menu shows and their order.',
+  title: 'Show in Quick Controls',
+  description: 'Choose the items shown in Quick Controls and their order.',
   category: 'Lockdown',
   linksTo: 'ui.drawer_items',
 );
@@ -1550,8 +1249,8 @@ const lockdownAutoUnlockMinutes = SettingDef<num>(
   defaultValue: 0,
   title: 'Unlock automatically after',
   description:
-      'Turns Lockdown Mode off after this long when it is started from the '
-      'kiosk menu. Set to 0 to stay locked.',
+      'Turns Lockdown Mode off after this long when it is started from '
+      'Quick Controls. Set to 0 to stay locked.',
   category: 'Lockdown',
   min: 0,
   max: 10,
@@ -1827,8 +1526,8 @@ const launcherMenu = SettingDef<bool>(
   key: 'launcher.menu',
   type: SettingType.boolean,
   defaultValue: true,
-  title: 'Show in the kiosk menu',
-  description: 'Choose the items the drawer menu shows and their order.',
+  title: 'Show in Quick Controls',
+  description: 'Choose the items shown in Quick Controls and their order.',
   category: 'Launcher',
   dependsOn: 'launcher.enabled',
   linksTo: 'ui.drawer_items',
@@ -5883,8 +5582,8 @@ const screensaverMenu = SettingDef<bool>(
   key: 'screensaver.menu',
   type: SettingType.boolean,
   defaultValue: true,
-  title: 'Show in the kiosk menu',
-  description: 'Choose the items the drawer menu shows and their order.',
+  title: 'Show in Quick Controls',
+  description: 'Choose the items shown in Quick Controls and their order.',
   category: 'Screensaver',
   linksTo: 'ui.drawer_items',
 );
@@ -10153,8 +9852,8 @@ const timersMenu = SettingDef<bool>(
   key: 'timers.menu',
   type: SettingType.boolean,
   defaultValue: true,
-  title: 'Show in the kiosk menu',
-  description: 'Choose the items the drawer menu shows and their order.',
+  title: 'Show in Quick Controls',
+  description: 'Choose the items shown in Quick Controls and their order.',
   category: 'Timers',
   dependsOn: 'timers.enabled',
   linksTo: 'ui.drawer_items',
@@ -10562,61 +10261,12 @@ const haKioskMenu = SettingDef<bool>(
   key: 'ha.kiosk_menu',
   type: SettingType.boolean,
   defaultValue: true,
-  title: 'Show in the kiosk menu',
-  description: 'Choose the items the drawer menu shows and their order.',
+  title: 'Show in Quick Controls',
+  description: 'Choose the items shown in Quick Controls and their order.',
   category: 'Home Assistant',
   section: 'User Interface',
   subpage: 'User Interface',
   linksTo: 'ui.drawer_items',
-);
-
-/// Swipe navigation between the current dashboard's views (in-page script,
-/// see carousel_script.dart). The natural companion to hiding the header:
-/// on a small screen the view tabs are the last navigation left, and this
-/// gives their job to the whole screen instead. Strategy dashboards without
-/// listable views and single-view dashboards leave the script inert.
-const haDashboardCarousel = SettingDef<bool>(
-  key: 'ha.dashboard_carousel',
-  type: SettingType.boolean,
-  defaultValue: false,
-  title: 'Enable dashboard carousel',
-  description:
-      'Swipe left or right on the dashboard to move between its views. '
-      'Swipes on sliders, maps and scrolling cards are left alone.',
-  category: 'Home Assistant',
-  section: 'User Interface',
-  subpage: 'User Interface',
-  offWhen: 'nav.style',
-  offWhenValue: 'compass',
-  offNote: 'settingOffUnderCompass',
-);
-
-/// Carousel priority over gesture-handling cards (#238). By default a
-/// swipe that starts on a media element or a card that handles swipes
-/// itself is never claimed, which makes a fullscreen camera card (a
-/// fullscreen video under the finger) a dead zone for view navigation.
-/// With this on, the carousel claims those swipes and eats the touch and
-/// pointer streams once a drag locks, so the card cannot also react.
-/// Sliders, dialogs, maps, form controls and natively scrolling cards
-/// stay protected either way: a natively scrolling card cannot be
-/// silenced (only preventDefault stops native scroll, and the carousel's
-/// listeners are passive), and a slider swallowing a swipe is exactly
-/// the regression the reporter warned about.
-const haCarouselOverCards = SettingDef<bool>(
-  key: 'ha.carousel_over_cards',
-  type: SettingType.boolean,
-  defaultValue: false,
-  title: 'Capture swipe gestures over cards',
-  description:
-      'Switch views even when the swipe starts on a card that reacts '
-      'to swipes. Sliders still work normally.',
-  category: 'Home Assistant',
-  section: 'User Interface',
-  subpage: 'User Interface',
-  dependsOn: 'ha.dashboard_carousel',
-  offWhen: 'nav.style',
-  offWhenValue: 'compass',
-  offNote: 'settingOffUnderCompass',
 );
 
 /// Haptic feedback for the dashboard (in-page script, see
@@ -10993,8 +10643,8 @@ const haHoldMenu = SettingDef<bool>(
   key: 'ha.hold_menu',
   type: SettingType.boolean,
   defaultValue: false,
-  title: 'Show in the kiosk menu',
-  description: 'Choose the items the drawer menu shows and their order.',
+  title: 'Show in Quick Controls',
+  description: 'Choose the items shown in Quick Controls and their order.',
   category: 'Home Assistant',
   section: 'Hold mode',
   subpage: 'Hold mode',
@@ -11675,7 +11325,7 @@ const sendspinMaToken = SettingDef<String>(
   title: 'Auth token',
   description:
       'A long-lived token from Music Assistant (Settings, then Users). '
-      'Read access is enough for lyrics; the kiosk menu shortcut opens '
+      'Read access is enough for lyrics. The Quick Controls shortcut opens '
       'the web interface as whoever the token belongs to.',
   category: 'Sendspin',
   subpage: 'Music Assistant',
@@ -11738,8 +11388,8 @@ const sendspinMaShortcut = SettingDef<bool>(
   key: 'sendspin.ma_shortcut',
   type: SettingType.boolean,
   defaultValue: true,
-  title: 'Show in the kiosk menu',
-  description: 'Choose the items the drawer menu shows and their order.',
+  title: 'Show in Quick Controls',
+  description: 'Choose the items shown in Quick Controls and their order.',
   category: 'Sendspin',
   subpage: 'Music Assistant',
   section: 'Music Assistant',
@@ -11752,11 +11402,11 @@ const sendspinMaOpenFullscreen = SettingDef<bool>(
   defaultValue: false,
   title: 'Open directly to Now Playing',
   description:
-      "Open Music Assistant's full-screen player from the kiosk menu or "
+      "Open Music Assistant's full-screen player from Quick Controls or "
       'the Open Music Assistant gesture.',
   category: 'Sendspin',
   subpage: 'Music Assistant',
-  section: 'Kiosk menu',
+  section: 'Quick Controls',
 );
 
 /// A wall tablet's way back to the dashboard when whoever queued a song
@@ -11773,7 +11423,7 @@ const sendspinMaAutoClose = SettingDef<num>(
       'page for this long. Zero leaves it open until it is closed.',
   category: 'Sendspin',
   subpage: 'Music Assistant',
-  section: 'Kiosk menu',
+  section: 'Quick Controls',
   min: 0,
   max: 60,
   step: 5,
@@ -11793,10 +11443,10 @@ const sendspinMaHideClose = SettingDef<bool>(
   description:
       'The floating close button can sit on top of Music Assistant\'s own '
       'controls, like the Now Playing menu. Without it, dismiss with the '
-      "back button or by using the kiosk's drawer menu.",
+      'back button or a swipe.',
   category: 'Sendspin',
   subpage: 'Music Assistant',
-  section: 'Kiosk menu',
+  section: 'Quick Controls',
 );
 
 /// Music Assistant's own zoom level (issue #907): its layout reads
@@ -11891,8 +11541,8 @@ const sendspinPlayerShortcut = SettingDef<bool>(
   key: 'sendspin.player_shortcut',
   type: SettingType.boolean,
   defaultValue: false,
-  title: 'Show in the kiosk menu',
-  description: 'Choose the items the drawer menu shows and their order.',
+  title: 'Show in Quick Controls',
+  description: 'Choose the items shown in Quick Controls and their order.',
   category: 'Sendspin',
   subpage: 'Floating Player',
   section: 'Floating Player',
@@ -12212,8 +11862,8 @@ const sendspinFullscreenShortcut = SettingDef<bool>(
   key: 'sendspin.fullscreen_shortcut',
   type: SettingType.boolean,
   defaultValue: false,
-  title: 'Show in the kiosk menu',
-  description: 'Choose the items the drawer menu shows and their order.',
+  title: 'Show in Quick Controls',
+  description: 'Choose the items shown in Quick Controls and their order.',
   category: 'Sendspin',
   subpage: 'Now Playing',
   section: 'User Interface',
@@ -12433,8 +12083,8 @@ const libraryMenu = SettingDef<bool>(
   key: 'library.menu',
   type: SettingType.boolean,
   defaultValue: true,
-  title: 'Show in the kiosk menu',
-  description: 'Choose the items the drawer menu shows and their order.',
+  title: 'Show in Quick Controls',
+  description: 'Choose the items shown in Quick Controls and their order.',
   category: 'Sendspin',
   subpage: 'Music Library',
   section: 'Music Library',
@@ -13599,8 +13249,8 @@ const batterySaverMenu = SettingDef<bool>(
   key: 'battery_saver.menu',
   type: SettingType.boolean,
   defaultValue: false,
-  title: 'Show in the kiosk menu',
-  description: 'Choose the items the drawer menu shows and their order.',
+  title: 'Show in Quick Controls',
+  description: 'Choose the items shown in Quick Controls and their order.',
   category: 'Device',
   section: 'Battery Saver Mode',
   subpage: 'Battery Saver Mode',
@@ -14026,8 +13676,8 @@ const intercomMenu = SettingDef<bool>(
   key: 'intercom.menu',
   type: SettingType.boolean,
   defaultValue: true,
-  title: 'Show in the kiosk menu',
-  description: 'Choose the items the drawer menu shows and their order.',
+  title: 'Show in Quick Controls',
+  description: 'Choose the items shown in Quick Controls and their order.',
   category: 'Intercom',
   dependsOn: 'intercom.enabled',
   linksTo: 'ui.drawer_items',
@@ -14356,8 +14006,8 @@ const alarmsMenu = SettingDef<bool>(
   key: 'alarms.menu',
   type: SettingType.boolean,
   defaultValue: true,
-  title: 'Show in the kiosk menu',
-  description: 'Choose the items the drawer menu shows and their order.',
+  title: 'Show in Quick Controls',
+  description: 'Choose the items shown in Quick Controls and their order.',
   category: 'Alarms',
   linksTo: 'ui.drawer_items',
 );
@@ -14833,8 +14483,8 @@ const calendarMenu = SettingDef<bool>(
   key: 'calendar.menu',
   type: SettingType.boolean,
   defaultValue: true,
-  title: 'Show in the kiosk menu',
-  description: 'Choose the items the drawer menu shows and their order.',
+  title: 'Show in Quick Controls',
+  description: 'Choose the items shown in Quick Controls and their order.',
   category: 'Calendar',
   section: 'Kiosk',
   linksTo: 'ui.drawer_items',
@@ -15004,8 +14654,8 @@ const todoMenu = SettingDef<bool>(
   key: 'todo.menu',
   type: SettingType.boolean,
   defaultValue: true,
-  title: 'Show in the kiosk menu',
-  description: 'Choose the items the drawer menu shows and their order.',
+  title: 'Show in Quick Controls',
+  description: 'Choose the items shown in Quick Controls and their order.',
   category: 'To-do',
   section: 'Kiosk',
   linksTo: 'ui.drawer_items',
@@ -15154,12 +14804,12 @@ const usersShowInDrawer = SettingDef<bool>(
   key: 'users.show_in_drawer',
   type: SettingType.boolean,
   defaultValue: true,
-  title: 'Show profile switcher in menus',
+  title: 'Allow manual profile switching',
   description:
-      'Show the active user and profile switcher in the kiosk menu and '
-      'Quick Controls.',
+      'Show the profile switcher in Quick Controls and view headers on '
+      'this kiosk for roles with Switch profiles enabled.',
   category: 'Users & Roles',
-  section: 'This Kiosk',
+  section: 'Profile Switching on This Kiosk',
 );
 
 const usersIdleRevertMinutes = SettingDef<String>(
@@ -15171,7 +14821,7 @@ const usersIdleRevertMinutes = SettingDef<String>(
       'Switch back to this kiosk\'s default user after the screen goes '
       'untouched for the selected time.',
   category: 'Users & Roles',
-  section: 'This Kiosk',
+  section: 'Profile Switching on This Kiosk',
   options: ['0', '1', '2', '5', '10', '30'],
   optionLabels: {
     '0': 'Never',
@@ -15192,7 +14842,7 @@ const usersVisionSwitch = SettingDef<String>(
       'Switch to a user\'s profile when their face is recognized at this '
       'kiosk.',
   category: 'Users & Roles',
-  section: 'This Kiosk',
+  section: 'Profile Switching on This Kiosk',
   options: ['off', 'auto', 'ask'],
   optionLabels: {
     'off': 'Disabled',
@@ -15212,7 +14862,7 @@ const usersVisionSwitchPin = SettingDef<bool>(
       'Allow face recognition to activate profiles that require a PIN when '
       'switching by touch.',
   category: 'Users & Roles',
-  section: 'This Kiosk',
+  section: 'Profile Switching on This Kiosk',
   dependsOn: 'users.vision_switch',
   dependsOnValue: 'auto',
   alsoDependsOn: 'vision_match.face_recognition',
@@ -15228,7 +14878,7 @@ const usersVoiceSwitch = SettingDef<String>(
       'Switch to a user\'s profile when their voice is recognized on this '
       'kiosk.',
   category: 'Users & Roles',
-  section: 'This Kiosk',
+  section: 'Profile Switching on This Kiosk',
   options: ['off', 'auto'],
   optionLabels: {
     'off': 'Disabled',
@@ -15247,7 +14897,7 @@ const usersVoiceSwitchPin = SettingDef<bool>(
       'Allow voice recognition to activate profiles that require a PIN when '
       'switching by touch.',
   category: 'Users & Roles',
-  section: 'This Kiosk',
+  section: 'Profile Switching on This Kiosk',
   dependsOn: 'users.voice_switch',
   dependsOnValue: 'auto',
   alsoDependsOn: 'voice_match.enabled',
@@ -16125,9 +15775,6 @@ const fleetFollowsKey = {
   'screen.adaptive_point3_position': 'screen.adaptive_min_brightness',
   'screen.adaptive_point3_level': 'screen.adaptive_min_brightness',
   'screen.adaptive_inverted': 'screen.adaptive_min_brightness',
-  // The kiosk's apps are picked out of the launcher's, which name this
-  // device's own packages.
-  'kiosk.allowed_apps': 'launcher.apps',
   // Each app's display goes where the display of them all goes.
   'launcher.app_displays': 'launcher.display',
 };
@@ -16548,32 +16195,15 @@ const uiDrawerItems = SettingDef<String>(
   key: 'ui.drawer_items',
   type: SettingType.string,
   defaultValue: '',
-  title: 'Drawer menu items',
-  description: 'Choose the items the drawer menu shows and their order.',
+  title: 'Quick Controls items',
+  description: 'Choose the items shown in Quick Controls and their order.',
   category: 'Device',
   section: 'User Interface',
 );
 
-// Settings > Navigation: how the kiosk is moved around. Classic is the
-// drawer menu and the gestures it came with, Compass lays views out in a
-// cross and swipes between them, with a Menu view in place of the drawer.
-const navStyle = SettingDef<String>(
-  key: 'nav.style',
-  type: SettingType.select,
-  defaultValue: 'classic',
-  options: ['classic', 'compass'],
-  optionLabels: {'classic': 'Classic', 'compass': 'Compass'},
-  title: 'Navigation style',
-  description:
-      'Classic keeps the drawer menu, pull to refresh and the dashboard '
-      'carousel. Compass swipes between views laid out in a cross.',
-  category: 'Navigation',
-  section: 'Navigation style',
-);
-
 /// The views around the center (see managers/navigation/compass_layout.dart
 /// for the stored shape). Edited in the layout editor on both surfaces,
-/// never typed. Empty is Home Assistant with the Menu on its left.
+/// never typed. Empty is Home Assistant with Quick Controls on its left.
 const navCompassLayout = SettingDef<String>(
   key: 'nav.compass_layout',
   type: SettingType.string,
@@ -16584,8 +16214,6 @@ const navCompassLayout = SettingDef<String>(
       'views and one of each other kind.',
   category: 'Navigation',
   section: 'Compass layout',
-  dependsOn: 'nav.style',
-  dependsOnValue: 'compass',
   validator: validateCompassLayout,
   normalizer: normalizeCompassLayout,
 );
@@ -16600,8 +16228,6 @@ const navCompassAnimation = SettingDef<String>(
   description: 'Zoom out to show the views around, or slide straight across.',
   category: 'Navigation',
   section: 'Compass options',
-  dependsOn: 'nav.style',
-  dependsOnValue: 'compass',
 );
 
 const navCompassPosition = SettingDef<bool>(
@@ -16612,8 +16238,6 @@ const navCompassPosition = SettingDef<bool>(
   description: 'A small map of where you are.',
   category: 'Navigation',
   section: 'Compass options',
-  dependsOn: 'nav.style',
-  dependsOnValue: 'compass',
 );
 
 /// Back to the center view after this long without a touch. 0 stays put.
@@ -16631,23 +16255,16 @@ const navCompassReturnMinutes = SettingDef<num>(
       'to stay on the view.',
   category: 'Navigation',
   section: 'Compass options',
-  dependsOn: 'nav.style',
-  dependsOnValue: 'compass',
 );
 
-// The Menu view draws the drawer menu's own list, so its items are picked
-// there.
 const navCompassMenuItems = SettingDef<String>(
   key: 'nav.compass_menu_items',
   type: SettingType.string,
   defaultValue: '',
-  title: 'Menu items',
-  description:
-      'What the Quick Controls view shows. Shared with the drawer menu.',
+  title: 'Quick Controls items',
+  description: 'Choose the items shown in Quick Controls and their order.',
   category: 'Navigation',
   section: 'Compass options',
-  dependsOn: 'nav.style',
-  dependsOnValue: 'compass',
   linksTo: 'ui.drawer_items',
 );
 
@@ -17475,7 +17092,6 @@ const List<SettingDef<Object>> allSettings = [
   nativeDashboardsHapticsStrength,
   nativeDashboardsTapSound,
   nativeDashboardsTapSoundVolume,
-  navStyle,
   navCompassLayout,
   navCompassAnimation,
   navCompassPosition,
@@ -17484,8 +17100,6 @@ const List<SettingDef<Object>> allSettings = [
   startUrl,
   secureProxy,
   autoReloadOnError,
-  pullToRefresh,
-  pullToRefreshClearCache,
   browserRenderScale,
   browserZoom,
   pinchToZoom,
@@ -17512,33 +17126,12 @@ const List<SettingDef<Object>> allSettings = [
   kioskDisablePower,
   kioskDisableHome,
   kioskDisableContextMenus,
-  kioskDisablePullRefresh,
-  kioskDisableGestures,
-  kioskDisableGlanceActions,
+  kioskAllowDrawer,
+  kioskFaceSkipPin,
   gestureMappings,
   clapStrictness,
   handGestureHoldSeconds,
   ...ledSettings,
-  kioskAllowDrawer,
-  kioskAllowDashboard,
-  kioskAllowHaKiosk,
-  kioskAllowCamera,
-  kioskAllowIntercom,
-  kioskAllowAlarms,
-  kioskAllowTimers,
-  kioskAllowCalendar,
-  kioskAllowTodo,
-  kioskAllowMusicLibrary,
-  kioskAllowMusic,
-  kioskAllowSendspinPlayer,
-  kioskAllowScreensaver,
-  kioskAllowHold,
-  kioskAllowLockdown,
-  kioskAllowBatterySaver,
-  kioskAllowTheme,
-  kioskAllowApps,
-  kioskAllowedApps,
-  kioskFaceSkipPin,
   lockdownEnabled,
   lockdownMenu,
   lockdownAutoUnlockMinutes,
@@ -18084,8 +17677,6 @@ const List<SettingDef<Object>> allSettings = [
   haKioskHideHeader,
   haKioskHideSidebar,
   haKioskMenu,
-  haDashboardCarousel,
-  haCarouselOverCards,
   haHaptics,
   haHapticsStrength,
   haTapSound,

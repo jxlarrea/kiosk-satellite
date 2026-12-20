@@ -175,7 +175,6 @@ class GesturesManager extends Manager {
           e.key == defs.cameraEnabled.key ||
           e.key == defs.lockdownEnabled.key ||
           e.key == defs.kioskEnabled.key ||
-          e.key == defs.kioskDisableGestures.key ||
           e.key == defs.usersDirectory.key ||
           e.key == defs.usersRoles.key ||
           e.key == defs.usersAllowedProfiles.key ||
@@ -186,7 +185,6 @@ class GesturesManager extends Manager {
           e.key == defs.clapStrictness.key ||
           e.key == defs.lockdownEnabled.key ||
           e.key == defs.kioskEnabled.key ||
-          e.key == defs.kioskDisableGestures.key ||
           e.key == defs.usersDirectory.key ||
           e.key == defs.usersRoles.key) {
         _micPrompted = false; // a changed gate is permission to ask again
@@ -250,10 +248,7 @@ class GesturesManager extends Manager {
   /// the touch ones.
   bool get _armed =>
       !_settings.get(defs.lockdownEnabled) &&
-      (fingerCameraArmed != null
-          ? fingerCameraArmed!()
-          : !(_settings.get(defs.kioskEnabled) &&
-              _settings.get(defs.kioskDisableGestures)));
+      (fingerCameraArmed != null ? fingerCameraArmed!() : true);
 
   void _resetHand() {
     _handHold.reset();
@@ -325,10 +320,7 @@ class GesturesManager extends Manager {
       !_wakeMuted &&
       !_settings.batterySaverState.pauseBackgroundAudio &&
       !_settings.get(defs.lockdownEnabled) &&
-      (touchAndClapsAllowed != null
-          ? touchAndClapsAllowed!()
-          : !(_settings.get(defs.kioskEnabled) &&
-              _settings.get(defs.kioskDisableGestures)));
+      (touchAndClapsAllowed != null ? touchAndClapsAllowed!() : true);
 
   Set<int> _detectorTargets() =>
       clapTargets(decodeGestureMappings(_settings.get(defs.gestureMappings)));

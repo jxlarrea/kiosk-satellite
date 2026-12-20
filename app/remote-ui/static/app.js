@@ -81,8 +81,6 @@ export async function start() {
    login instead). */
 export const WIZ_OPTIONAL = [
   ['browser.auto_reload_on_error', 'Auto-reload on error'],
-  ['browser.pull_to_refresh', 'Pull to refresh'],
-  ['browser.pull_to_refresh_clear_cache', 'Clear cache when pulling to refresh'],
   ['browser.allow_mixed_content', 'Allow mixed content'],
   ['browser.ignore_ssl_errors', 'Ignore SSL errors'],
   ['web.autoplay', 'Autoplay audio and video'],

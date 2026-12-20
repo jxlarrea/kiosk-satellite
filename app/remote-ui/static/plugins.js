@@ -636,7 +636,7 @@ function actionOptionsDialog(plugin, action, options) {
     shell.body.append(hintRow(pluginText('To assign a gesture, open Gestures and choose Run a plugin action.')));
     const selected = { drawer: options.drawer === true, homeAssistant: options.homeAssistant === true };
     for (const [key, title, description] of [
-      ['drawer', pluginText('Show in kiosk drawer'), pluginText('Also available while locked if the kiosk drawer is allowed.')],
+      ['drawer', pluginText('Show in Quick Controls'), pluginText('Also available while locked if Quick Controls is allowed.')],
       ['homeAssistant', pluginText('Expose to Home Assistant'), pluginText('Adds a button to the kiosk ESPHome device. Requires ESPHome and native entities.')],
     ]) {
       const row = element('div', undefined, 'row'); row.append(info(title, description));
@@ -1162,7 +1162,7 @@ function render(root, state) {
         const row = element('div', undefined, 'row'); row.append(info(action.title));
         row.dataset.searchId = `plugin:${plugin.id}:action:${action.id}`;
         const options = plugin.actionOptions?.[action.id] || {};
-        row.replaceChildren(info(action.title, [pluginText('Gestures'), options.drawer && pluginText('Kiosk drawer'), options.homeAssistant && pluginText('Home Assistant')].filter(Boolean).join(' · ')));
+        row.replaceChildren(info(action.title, [pluginText('Gestures'), options.drawer && pluginText('Quick Controls'), options.homeAssistant && pluginText('Home Assistant')].filter(Boolean).join(' · ')));
         const button = iconButton(t("pluginConfigureName", {name: action.title}), 'm9 5 7 7-7 7');
         button.onclick = () => run(async () => {
           const selected = await actionOptionsDialog(plugin, action, options);

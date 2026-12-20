@@ -58,7 +58,6 @@ void main() {
       ),
     );
     await c.settings.setFromJson(defs.navCompassLayout.key, jsonEncode(layout));
-    await c.settings.setFromJson(defs.navStyle.key, 'compass');
     final compass = CompassController(c)..start();
     addTearDown(() async {
       compass.dispose();

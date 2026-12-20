@@ -13,7 +13,6 @@ import '../settings/settings_manager.dart';
 
 /// The settings [dashboardPageNeeded] reads.
 final dashboardPageKeys = {
-  defs.navStyle.key,
   defs.navCompassLayout.key,
   defs.screensaverMode.key,
   defs.screensaverScheduleEnabled.key,
@@ -52,12 +51,9 @@ bool rotationHasSlots(SettingsManager settings) {
       listed(settings.get(defs.haRotationUrls));
 }
 
-/// Whether the kiosk has a use for the dashboard page. Classic shows it
-/// unless its start dashboard is a native one with no view rotation that
-/// has anything to rotate through.
-/// Compass needs it only for a dashboard view in its layout. Both need it
-/// for the Home Assistant Dashboard screensaver (set, or on the schedule).
-/// Without any of them the page is never loaded.
+/// Whether the kiosk has a use for the dashboard page: a dashboard view in
+/// the Compass layout, or the Home Assistant Dashboard screensaver (set, or
+/// on the schedule). Without either the page is never loaded.
 bool dashboardPageNeeded(
   SettingsManager settings, {
   String Function()? startUrlOverride,
@@ -65,21 +61,17 @@ bool dashboardPageNeeded(
   final start = startUrlOverride?.call().trim() ?? '';
   final defaultStart = settings.get(defs.startUrl);
   final effectiveStart = start.isNotEmpty ? start : defaultStart;
-  if (settings.get(defs.navStyle) != 'compass') {
-    if (!isNativeDashboardLink(effectiveStart)) return true;
-    if (rotationHasSlots(settings)) return true;
-  } else {
-    // A native start dashboard is drawn by the app, so the view that
-    // stands for the start dashboard needs no page.
-    final layout = CompassLayout.decode(
-      settings.get(defs.navCompassLayout),
-    ).withPersonalDashboard(
-      nativePath: nativeDashboardPath(effectiveStart),
-      hasPersonalObjectOverride:
-          start.isNotEmpty && start != defaultStart.trim(),
-    );
-    if (layout.dashboards.isNotEmpty) return true;
-  }
+  // A native start dashboard is drawn by the app, so the view that
+  // stands for the start dashboard needs no page.
+  final layout = CompassLayout.decode(
+    settings.get(defs.navCompassLayout),
+  ).withPersonalDashboard(
+    nativePath: nativeDashboardPath(effectiveStart),
+    hasPersonalObjectOverride:
+        start.isNotEmpty && start != defaultStart.trim(),
+  );
+  if (layout.dashboards.isNotEmpty) return true;
+  if (rotationHasSlots(settings)) return true;
   if (settings.get(defs.screensaverMode) == 'dashboard') return true;
   if (!settings.get(defs.screensaverScheduleEnabled)) return false;
   return parseScreensaverSchedule(

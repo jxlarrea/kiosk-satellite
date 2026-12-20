@@ -167,5 +167,10 @@
   "Allowed Apps": "settingKioskAllowedAppsTitle",
   "The launcher apps offered while kiosk mode is on.": "settingKioskAllowedAppsDescription",
   "Add apps in Settings > App Launcher first.": "kioskAllowedAppsEmpty",
-  "Ground Control Vision Match": "kioskGroundControlVisionMatch"
+  "Ground Control Vision Match": "kioskGroundControlVisionMatch",
+  "Allow Quick Controls while locked": "settingKioskAllowQuickControlsLockedTitle",
+  "Allow swiping to Quick Controls without the exit gesture or PIN, limited to the active user's role permissions.": "settingKioskAllowQuickControlsLockedDesc",
+  "Fast taps anywhere unlock Quick Controls (or open Settings when Quick Controls is not in the layout), after the PIN if one is set. Hold variants need the last tap held down. When disabled, only the remote admin can reach settings.": "settingKioskExitGestureDescQc",
+  "Asked after the exit gesture before unlocking Quick Controls or Settings. Leave empty for no PIN.": "settingKioskPinDescQc",
+  "Turns Lockdown Mode off after this long when it is started from Quick Controls. Set to 0 to stay locked.": "settingLockdownAutoUnlockDescQc"
 }

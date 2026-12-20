@@ -74,7 +74,6 @@ void main() {
           }),
         );
         await c.settings.setFromJson(defs.navCompassReturnMinutes.key, 1);
-        await c.settings.setFromJson(defs.navStyle.key, 'compass');
         compass = CompassController(c)..start();
         compass.behindAnotherApp = () async => false;
       }();

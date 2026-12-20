@@ -18,7 +18,6 @@ import 'dart:convert';
 /// foot of the menu wherever it is placed; it is listed so it can be
 /// turned off. Plugin actions ([drawerPluginItem]) go ahead of these.
 const drawerItemOrder = [
-  'dashboard',
   'settings',
   'ha_kiosk',
   'camera',

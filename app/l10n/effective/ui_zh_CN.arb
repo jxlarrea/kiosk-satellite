@@ -73667,7 +73667,7 @@
       ]
     }
   },
-  "usersSectionThisKiosk": "此终端",
+  "usersSectionThisKiosk": "此设备上的个人资料切换",
   "@usersSectionThisKiosk": {
     "context": "Settings > Users & Roles",
     "description": "Section heading for per-kiosk user profile options.",
@@ -76461,6 +76461,370 @@
       ],
       "remoteAdmin": [
         "Users & Roles"
+      ]
+    }
+  },
+  "usersKioskGuestPermsTitle": "访客权限",
+  "@usersKioskGuestPermsTitle": {
+    "context": "Settings > Kiosk Mode",
+    "description": "Shortcut row opening the Guest role permissions subpage.",
+    "x-locations": {
+      "device": [
+        "Settings > Kiosk Mode"
+      ],
+      "remoteAdmin": [
+        "Kiosk Mode"
+      ]
+    }
+  },
+  "usersKioskGuestPermsDesc": "选择在 Kiosk 模式锁定时，访客可以使用的视图、操作、应用、手势和一目了然操作。",
+  "@usersKioskGuestPermsDesc": {
+    "context": "Settings > Kiosk Mode",
+    "description": "Description for the Guest permissions shortcut row on the Kiosk Mode page.",
+    "x-locations": {
+      "device": [
+        "Settings > Kiosk Mode"
+      ],
+      "remoteAdmin": [
+        "Kiosk Mode"
+      ]
+    }
+  },
+  "usersUsePersonalHaToken": "使用个人访问令牌",
+  "@usersUsePersonalHaToken": {
+    "context": "Settings > Users & Roles > Edit user",
+    "description": "Toggle revealing the optional personal Home Assistant access token field.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersUsePersonalHaTokenHint": "以该用户身份（而非设备主账号）登录 Home Assistant 仪表盘并执行语音命令。",
+  "@usersUsePersonalHaTokenHint": {
+    "context": "Settings > Users & Roles > Edit user",
+    "description": "Description for the Use personal access token toggle.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersUseManualMaToken": "手动使用访问令牌",
+  "@usersUseManualMaToken": {
+    "context": "Settings > Users & Roles > Edit user",
+    "description": "Toggle revealing the optional manual Music Assistant access token field.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersUseManualMaTokenHint": "如果 Music Assistant 主令牌没有管理员权限来自动创建令牌，请手动粘贴令牌。",
+  "@usersUseManualMaTokenHint": {
+    "context": "Settings > Users & Roles > Edit user",
+    "description": "Description for the Use manual access token toggle.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermAllAppsTitle": "允许所有启动器应用",
+  "@usersPermAllAppsTitle": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Toggle allowing a role to open every app configured in App Launcher.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermAllAppsDesc": "允许打开在“设置 > 应用启动器”中配置的所有应用。",
+  "@usersPermAllAppsDesc": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Description for the Allow all launcher apps toggle.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermAppsEmptyHint": "请先在“设置 > 应用启动器”中添加应用。",
+  "@usersPermAppsEmptyHint": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Hint shown under App Launcher role permissions when no launcher apps are configured.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "settingQuickControlsItemsTitle": "快捷控制项目",
+  "@settingQuickControlsItemsTitle": {
+    "context": "Settings > Navigation",
+    "description": "Setting title for choosing and ordering Quick Controls items.",
+    "x-locations": {
+      "device": [
+        "Settings > Navigation"
+      ],
+      "remoteAdmin": [
+        "Navigation"
+      ]
+    }
+  },
+  "settingQuickControlsItemsDesc": "选择快捷控制中显示的项目及其顺序。",
+  "@settingQuickControlsItemsDesc": {
+    "context": "Settings > Navigation",
+    "description": "Setting description for choosing and ordering Quick Controls items.",
+    "x-locations": {
+      "device": [
+        "Settings > Navigation"
+      ],
+      "remoteAdmin": [
+        "Navigation"
+      ]
+    }
+  },
+  "settingShowInQuickControlsTitle": "在快捷控制中显示",
+  "@settingShowInQuickControlsTitle": {
+    "context": "Settings",
+    "description": "Link row title jumping to Quick Controls items.",
+    "x-locations": {
+      "device": [
+        "Settings"
+      ],
+      "remoteAdmin": [
+        "Settings"
+      ]
+    }
+  },
+  "settingKioskExitGestureDescQc": "在任意位置快速连点即可解锁快捷控制（若布局中没有快捷控制则直接打开设置），如设置了 PIN 码则需先输入 PIN 码。长按变体需要在最后一次点击时按住不放。禁用后，只能通过远程管理进入设置。",
+  "@settingKioskExitGestureDescQc": {
+    "context": "Settings > Kiosk Mode",
+    "description": "Description for the Kiosk exit gesture setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Kiosk Mode"
+      ],
+      "remoteAdmin": [
+        "Kiosk Mode"
+      ]
+    }
+  },
+  "settingKioskPinDescQc": "触发退出手势后、解锁快捷控制或设置前需要输入。留空则不使用 PIN 码。",
+  "@settingKioskPinDescQc": {
+    "context": "Settings > Kiosk Mode",
+    "description": "Description for the Kiosk mode PIN setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Kiosk Mode"
+      ],
+      "remoteAdmin": [
+        "Kiosk Mode"
+      ]
+    }
+  },
+  "settingKioskAllowQuickControlsLockedTitle": "锁定时允许使用快捷控制",
+  "@settingKioskAllowQuickControlsLockedTitle": {
+    "context": "Settings > Kiosk Mode",
+    "description": "Setting title allowing Quick Controls while Kiosk Mode is locked.",
+    "x-locations": {
+      "device": [
+        "Settings > Kiosk Mode"
+      ],
+      "remoteAdmin": [
+        "Kiosk Mode"
+      ]
+    }
+  },
+  "settingKioskAllowQuickControlsLockedDesc": "允许无需退出手势或 PIN 码即可滑动进入快捷控制，仅显示当前用户角色权限允许的内容。",
+  "@settingKioskAllowQuickControlsLockedDesc": {
+    "context": "Settings > Kiosk Mode",
+    "description": "Setting description for Allow Quick Controls while locked.",
+    "x-locations": {
+      "device": [
+        "Settings > Kiosk Mode"
+      ],
+      "remoteAdmin": [
+        "Kiosk Mode"
+      ]
+    }
+  },
+  "settingLockdownAutoUnlockDescQc": "从快捷控制启动封锁模式后，经过此时间自动关闭。设为 0 则保持锁定。",
+  "@settingLockdownAutoUnlockDescQc": {
+    "context": "Settings > Lockdown Mode",
+    "description": "Setting description for Unlock automatically after.",
+    "x-locations": {
+      "device": [
+        "Settings > Lockdown Mode"
+      ],
+      "remoteAdmin": [
+        "Lockdown Mode"
+      ]
+    }
+  },
+  "settingSendspinMaTokenDescQc": "来自 Music Assistant（设置 > 用户）的长期令牌。只读权限即可满足歌词需求。快捷控制中的快捷方式会以该令牌所属用户的身份打开网页界面。",
+  "@settingSendspinMaTokenDescQc": {
+    "context": "Settings > Media Player > Music Assistant",
+    "description": "Setting description for the Music Assistant Auth token.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player"
+      ],
+      "remoteAdmin": [
+        "Media Player"
+      ]
+    }
+  },
+  "settingSendspinMaOpenFullscreenDescQc": "从快捷控制或“打开 Music Assistant”手势直接打开 Music Assistant 的全屏播放器。",
+  "@settingSendspinMaOpenFullscreenDescQc": {
+    "context": "Settings > Media Player > Music Assistant",
+    "description": "Setting description for Open directly to Now Playing.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player"
+      ],
+      "remoteAdmin": [
+        "Media Player"
+      ]
+    }
+  },
+  "settingSendspinMaHideCloseDescQc": "悬浮关闭按钮可能会遮挡 Music Assistant 自身的控件（如正在播放菜单）。隐藏后可通过返回键或滑动关闭。",
+  "@settingSendspinMaHideCloseDescQc": {
+    "context": "Settings > Media Player > Music Assistant",
+    "description": "Setting description for Hide the close button.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player"
+      ],
+      "remoteAdmin": [
+        "Media Player"
+      ]
+    }
+  },
+  "settingUsersAllowManualSwitchTitle": "允许手动切换个人资料",
+  "@settingUsersAllowManualSwitchTitle": {
+    "context": "Settings > Users & Roles",
+    "description": "Setting title for showing manual profile switchers on this kiosk.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "settingUsersAllowManualSwitchDesc": "对于启用了“切换个人资料”的角色，在此设备的快捷控制和视图顶部栏显示个人资料切换器。",
+  "@settingUsersAllowManualSwitchDesc": {
+    "context": "Settings > Users & Roles",
+    "description": "Setting description for Allow manual profile switching.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "settingsMenuNavigationSummaryQc": "Compass 布局与快捷控制",
+  "@settingsMenuNavigationSummaryQc": {
+    "context": "Settings > Navigation",
+    "description": "Navigation category subtitle in the Settings sidebar.",
+    "x-locations": {
+      "device": [
+        "Settings"
+      ],
+      "remoteAdmin": [
+        "Navigation"
+      ]
+    }
+  },
+  "mediaMaHintQc": "服务器、令牌、快捷控制入口",
+  "@mediaMaHintQc": {
+    "context": "Settings > Media Player",
+    "description": "Subtitle for the Music Assistant subpage row.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player"
+      ],
+      "remoteAdmin": [
+        "Media Player"
+      ]
+    }
+  },
+  "mediaQuickControlsSection": "快捷控制",
+  "@mediaQuickControlsSection": {
+    "context": "Settings > Media Player > Music Assistant",
+    "description": "Section heading on the Music Assistant settings subpage.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player"
+      ],
+      "remoteAdmin": [
+        "Media Player"
+      ]
+    }
+  },
+  "pluginQuickControls": "快捷控制",
+  "@pluginQuickControls": {
+    "context": "Settings > Plugin Manager",
+    "description": "Label indicating a plugin action is shown in Quick Controls.",
+    "x-locations": {
+      "device": [
+        "Settings > Plugin Manager"
+      ],
+      "remoteAdmin": [
+        "Plugin Manager"
+      ]
+    }
+  },
+  "pluginShowInQuickControls": "在快捷控制中显示",
+  "@pluginShowInQuickControls": {
+    "context": "Settings > Plugin Manager",
+    "description": "Toggle label for showing a plugin action in Quick Controls.",
+    "x-locations": {
+      "device": [
+        "Settings > Plugin Manager"
+      ],
+      "remoteAdmin": [
+        "Plugin Manager"
+      ]
+    }
+  },
+  "pluginAlsoAvailableWhileLockedQc": "允许使用快捷控制时，锁定状态下也可用。",
+  "@pluginAlsoAvailableWhileLockedQc": {
+    "context": "Settings > Plugin Manager",
+    "description": "Description for the Show in Quick Controls plugin action toggle.",
+    "x-locations": {
+      "device": [
+        "Settings > Plugin Manager"
+      ],
+      "remoteAdmin": [
+        "Plugin Manager"
       ]
     }
   },

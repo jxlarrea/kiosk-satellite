@@ -9,6 +9,8 @@ import '../core/headless.dart';
 import '../l10n/messages.dart';
 import '../managers/calendar/calendar_model.dart'
     show calendarPalette, parseRgb;
+import '../managers/launcher/app_launcher_manager.dart'
+    show LauncherApp, decodeLauncherApps;
 import '../managers/music_library/library_hidden.dart' show decodeLibraryHidden;
 import '../managers/settings/definitions.dart' as defs;
 import '../managers/users/user_model.dart';
@@ -593,7 +595,7 @@ class _UsersSettingsPanelState extends State<UsersSettingsPanel> {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (!Headless.active)
+          if (!Headless.active && users.isNotEmpty)
             SettingsCard(
               children: [
                 SettingsRow(
@@ -743,7 +745,7 @@ class _UsersSettingsPanelState extends State<UsersSettingsPanel> {
               ),
             ],
           ),
-          if (!Headless.active) ...[
+          if (!Headless.active && users.isNotEmpty) ...[
             SectionHeading(s.usersSectionThisKiosk),
             SettingsCard(
               children: [
@@ -797,7 +799,8 @@ class _UsersSettingsPanelState extends State<UsersSettingsPanel> {
                       onChanged: () => setState(() {}),
                     ),
                   ),
-                if (c.settings.visible(defs.usersVisionSwitchPin))
+                if (c.settings.visible(defs.usersVisionSwitchPin) &&
+                    c.users.anyUserRequiresPinToSwitch)
                   SearchLandingTarget(
                     id: defs.usersVisionSwitchPin.key,
                     child: SettingTile(
@@ -815,7 +818,8 @@ class _UsersSettingsPanelState extends State<UsersSettingsPanel> {
                       onChanged: () => setState(() {}),
                     ),
                   ),
-                if (c.settings.visible(defs.usersVoiceSwitchPin))
+                if (c.settings.visible(defs.usersVoiceSwitchPin) &&
+                    c.users.anyUserRequiresPinToSwitch)
                   SearchLandingTarget(
                     id: defs.usersVoiceSwitchPin.key,
                     child: SettingTile(
@@ -882,6 +886,8 @@ class _UserEditSubpageState extends State<UserEditSubpage> {
   late String _dashboard;
   late bool _requirePin;
   late bool _privateCalendarTodo;
+  late bool _usePersonalHaToken;
+  late bool _useManualMaToken;
 
   List<Map<String, Object?>> _maUsers = const [];
   bool _clearPin = false;
@@ -943,6 +949,11 @@ class _UserEditSubpageState extends State<UserEditSubpage> {
     _groundControlId = ex?.groundControlId ?? '';
     _requirePin = ex?.requirePinToSwitch ?? (_roleId == adminRoleId);
     _privateCalendarTodo = ex?.privateCalendarTodo ?? false;
+    _usePersonalHaToken = ex != null && c.users.hasHaToken(ex.id);
+    _useManualMaToken =
+        ex != null &&
+        c.users.hasMaToken(ex.id) &&
+        ex.musicAssistantUserId.isEmpty;
     _pin.clear();
     _haToken.clear();
     _maToken.clear();
@@ -1453,6 +1464,18 @@ class _UserEditSubpageState extends State<UserEditSubpage> {
           ? _musicAssistantUserId
           : '';
 
+      final showMaSection =
+          c.users.maConfigured ||
+          _maUsers.isNotEmpty ||
+          _musicAssistantUserId.isNotEmpty ||
+          _playlist.isNotEmpty ||
+          hadMa ||
+          _useManualMaToken;
+      final showGcSection =
+          c.settings.get(defs.groundControlEnabled) ||
+          gcPeople.isNotEmpty ||
+          _groundControlId.isNotEmpty;
+
       final previewName = _name.text.trim().isEmpty
           ? s.usersNewUserPlaceholder
           : _name.text.trim();
@@ -1701,7 +1724,7 @@ class _UserEditSubpageState extends State<UserEditSubpage> {
                   focusNode: _pinFocus,
                   errorText: _pinError,
                   onChanged: (_) {
-                    if (_pinError != null) setState(() => _pinError = null);
+                    setState(() => _pinError = null);
                   },
                   onSubmitted: (_) => _commitLivePin(),
                   onClear: () {
@@ -1714,25 +1737,26 @@ class _UserEditSubpageState extends State<UserEditSubpage> {
                   },
                 ),
               ),
-              SettingsRow(
-                title: Text(s.usersRequirePinSwitch),
-                subtitle: Text(s.usersRequirePinSwitchHint),
-                trailing: Switch(
-                  value: _requirePin,
-                  onChanged: _saving
+              if (hadPin || _pin.text.trim().isNotEmpty)
+                SettingsRow(
+                  title: Text(s.usersRequirePinSwitch),
+                  subtitle: Text(s.usersRequirePinSwitchHint),
+                  trailing: Switch(
+                    value: _requirePin,
+                    onChanged: _saving
+                        ? null
+                        : (v) {
+                            setState(() => _requirePin = v);
+                            _saveLive();
+                          },
+                  ),
+                  onTap: _saving
                       ? null
-                      : (v) {
-                          setState(() => _requirePin = v);
+                      : () {
+                          setState(() => _requirePin = !_requirePin);
                           _saveLive();
                         },
                 ),
-                onTap: _saving
-                    ? null
-                    : () {
-                        setState(() => _requirePin = !_requirePin);
-                        _saveLive();
-                      },
-              ),
             ],
           ),
 
@@ -1806,22 +1830,68 @@ class _UserEditSubpageState extends State<UserEditSubpage> {
                   _saveLive();
                 },
               ),
-              _secretRow(
-                context: context,
-                title: s.usersFieldHaToken,
-                description: s.usersFieldHaTokenHint,
-                controller: _haToken,
-                focusNode: _haTokenFocus,
-                hasSaved: hadHa,
-                onSubmitted: (_) => _commitLiveToken(ha: true),
-                onClear: () {
-                  setState(() {
-                    _clearHaToken = true;
-                    _haToken.clear();
-                  });
-                  if (_isEdit) _saveLive({'clearHaToken': true});
-                },
+              SettingsRow(
+                title: Text(s.usersUsePersonalHaToken),
+                subtitle: Text(s.usersUsePersonalHaTokenHint),
+                trailing: Switch(
+                  value:
+                      _usePersonalHaToken ||
+                      hadHa ||
+                      _haToken.text.trim().isNotEmpty,
+                  onChanged: _saving
+                      ? null
+                      : (v) {
+                          setState(() {
+                            _usePersonalHaToken = v;
+                            if (!v) {
+                              _haToken.clear();
+                              if (hadHa) _clearHaToken = true;
+                            }
+                          });
+                          if (!v && hadHa && _isEdit) {
+                            _saveLive({'clearHaToken': true});
+                          }
+                        },
+                ),
+                onTap: _saving
+                    ? null
+                    : () {
+                        final cur =
+                            _usePersonalHaToken ||
+                            hadHa ||
+                            _haToken.text.trim().isNotEmpty;
+                        final next = !cur;
+                        setState(() {
+                          _usePersonalHaToken = next;
+                          if (!next) {
+                            _haToken.clear();
+                            if (hadHa) _clearHaToken = true;
+                          }
+                        });
+                        if (!next && hadHa && _isEdit) {
+                          _saveLive({'clearHaToken': true});
+                        }
+                      },
               ),
+              if (_usePersonalHaToken ||
+                  hadHa ||
+                  _haToken.text.trim().isNotEmpty)
+                _secretRow(
+                  context: context,
+                  title: s.usersFieldHaToken,
+                  description: s.usersFieldHaTokenHint,
+                  controller: _haToken,
+                  focusNode: _haTokenFocus,
+                  hasSaved: hadHa,
+                  onSubmitted: (_) => _commitLiveToken(ha: true),
+                  onClear: () {
+                    setState(() {
+                      _clearHaToken = true;
+                      _haToken.clear();
+                    });
+                    if (_isEdit) _saveLive({'clearHaToken': true});
+                  },
+                ),
             ],
           ),
 
@@ -1854,139 +1924,192 @@ class _UserEditSubpageState extends State<UserEditSubpage> {
                   _saveLive();
                 },
               ),
-              SettingsRow(
-                title: Text(s.usersKeepCalendarTodoPrivate),
-                subtitle: Text(s.usersKeepCalendarTodoPrivateHint),
-                trailing: Switch(
-                  value: _privateCalendarTodo,
-                  onChanged: _saving
+              if (_calendar.isNotEmpty ||
+                  _todoList.isNotEmpty ||
+                  _privateCalendarTodo)
+                SettingsRow(
+                  title: Text(s.usersKeepCalendarTodoPrivate),
+                  subtitle: Text(s.usersKeepCalendarTodoPrivateHint),
+                  trailing: Switch(
+                    value: _privateCalendarTodo,
+                    onChanged: _saving
+                        ? null
+                        : (v) {
+                            setState(() => _privateCalendarTodo = v);
+                            _saveLive();
+                          },
+                  ),
+                  onTap: _saving
                       ? null
-                      : (v) {
-                          setState(() => _privateCalendarTodo = v);
+                      : () {
+                          setState(
+                            () => _privateCalendarTodo = !_privateCalendarTodo,
+                          );
                           _saveLive();
                         },
                 ),
-                onTap: _saving
-                    ? null
-                    : () {
-                        setState(
-                          () => _privateCalendarTodo = !_privateCalendarTodo,
-                        );
-                        _saveLive();
-                      },
-              ),
             ],
           ),
 
-          SectionHeading(s.usersSectionMusicAssistant),
-          SettingsCard(
-            children: [
-              if (_maUsers.isNotEmpty || _musicAssistantUserId.isNotEmpty)
+          if (showMaSection) ...[
+            SectionHeading(s.usersSectionMusicAssistant),
+            SettingsCard(
+              children: [
+                if (_maUsers.isNotEmpty || _musicAssistantUserId.isNotEmpty)
+                  DropdownRow<String>(
+                    title: s.usersFieldMaUser,
+                    description: s.usersFieldMaUserHint,
+                    value: effectiveMaValue,
+                    options: [
+                      ('', s.usersNotLinked),
+                      for (final mu in _maUsers)
+                        if ('${mu['userId'] ?? ''}'.isNotEmpty)
+                          ('${mu['userId']}', _maUserLabel(mu)),
+                    ],
+                    onChanged: _saving
+                        ? null
+                        : (picked) {
+                            final id = picked ?? '';
+                            setState(() {
+                              _musicAssistantUserId = id;
+                              if (_name.text.trim().isEmpty && id.isNotEmpty) {
+                                final match = _maUsers
+                                    .where((m) => '${m['userId']}' == id)
+                                    .firstOrNull;
+                                final display =
+                                    '${match?['displayName'] ?? ''}'.trim();
+                                if (display.isNotEmpty) {
+                                  _name.text = display;
+                                  _nameError = null;
+                                }
+                              }
+                            });
+                            _saveLive();
+                          },
+                  ),
+                SettingsRow(
+                  title: Text(s.usersFieldPlaylist),
+                  subtitle: Text(s.usersFieldPlaylistHint),
+                  stack: true,
+                  trailing: SizedBox(
+                    width: tightPane(context) ? double.infinity : 300,
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: MusicPickField(
+                            label: _playlist.isEmpty ? s.usersNone : _playlist,
+                            picked: _playlist.isNotEmpty,
+                            onTap: _saving
+                                ? () {}
+                                : () => unawaited(_pickPlaylist()),
+                          ),
+                        ),
+                        if (_playlist.isNotEmpty) ...[
+                          const SizedBox(width: 4),
+                          IconButton(
+                            tooltip: s.commonClear,
+                            icon: const Icon(Icons.close),
+                            onPressed: _saving
+                                ? null
+                                : () {
+                                    setState(() => _playlist = '');
+                                    _saveLive();
+                                  },
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
+                SettingsRow(
+                  title: Text(s.usersUseManualMaToken),
+                  subtitle: Text(s.usersUseManualMaTokenHint),
+                  trailing: Switch(
+                    value:
+                        _useManualMaToken ||
+                        (hadMa && _musicAssistantUserId.isEmpty) ||
+                        _maToken.text.trim().isNotEmpty,
+                    onChanged: _saving
+                        ? null
+                        : (v) {
+                            setState(() {
+                              _useManualMaToken = v;
+                              if (!v) {
+                                _maToken.clear();
+                                if (hadMa) _clearMaToken = true;
+                              }
+                            });
+                            if (!v && hadMa && _isEdit) {
+                              _saveLive({'clearMaToken': true});
+                            }
+                          },
+                  ),
+                  onTap: _saving
+                      ? null
+                      : () {
+                          final cur =
+                              _useManualMaToken ||
+                              (hadMa && _musicAssistantUserId.isEmpty) ||
+                              _maToken.text.trim().isNotEmpty;
+                          final next = !cur;
+                          setState(() {
+                            _useManualMaToken = next;
+                            if (!next) {
+                              _maToken.clear();
+                              if (hadMa) _clearMaToken = true;
+                            }
+                          });
+                          if (!next && hadMa && _isEdit) {
+                            _saveLive({'clearMaToken': true});
+                          }
+                        },
+                ),
+                if (_useManualMaToken ||
+                    (hadMa && _musicAssistantUserId.isEmpty) ||
+                    _maToken.text.trim().isNotEmpty)
+                  _secretRow(
+                    context: context,
+                    title: s.usersFieldMaToken,
+                    description: s.usersFieldMaTokenHint,
+                    controller: _maToken,
+                    focusNode: _maTokenFocus,
+                    hasSaved: hadMa,
+                    onSubmitted: (_) => _commitLiveToken(ha: false),
+                    onClear: () {
+                      setState(() {
+                        _clearMaToken = true;
+                        _maToken.clear();
+                      });
+                      if (_isEdit) _saveLive({'clearMaToken': true});
+                    },
+                  ),
+              ],
+            ),
+          ],
+
+          if (showGcSection) ...[
+            SectionHeading(s.usersSectionGroundControl),
+            SettingsCard(
+              children: [
                 DropdownRow<String>(
-                  title: s.usersFieldMaUser,
-                  description: s.usersFieldMaUserHint,
-                  value: effectiveMaValue,
+                  title: s.usersFieldGroundControl,
+                  description: s.usersFieldGroundControlHint,
+                  value: effectiveGcValue,
                   options: [
                     ('', s.usersNotLinked),
-                    for (final mu in _maUsers)
-                      if ('${mu['userId'] ?? ''}'.isNotEmpty)
-                        ('${mu['userId']}', _maUserLabel(mu)),
+                    for (final g in gcPeople)
+                      ('${g['id']}'.trim(), '${g['name'] ?? g['id']}'.trim()),
                   ],
                   onChanged: _saving
                       ? null
                       : (picked) {
-                          final id = picked ?? '';
-                          setState(() {
-                            _musicAssistantUserId = id;
-                            if (_name.text.trim().isEmpty && id.isNotEmpty) {
-                              final match = _maUsers
-                                  .where((m) => '${m['userId']}' == id)
-                                  .firstOrNull;
-                              final display = '${match?['displayName'] ?? ''}'
-                                  .trim();
-                              if (display.isNotEmpty) {
-                                _name.text = display;
-                                _nameError = null;
-                              }
-                            }
-                          });
+                          setState(() => _groundControlId = picked ?? '');
                           _saveLive();
                         },
                 ),
-              SettingsRow(
-                title: Text(s.usersFieldPlaylist),
-                subtitle: Text(s.usersFieldPlaylistHint),
-                stack: true,
-                trailing: SizedBox(
-                  width: tightPane(context) ? double.infinity : 300,
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: MusicPickField(
-                          label: _playlist.isEmpty ? s.usersNone : _playlist,
-                          picked: _playlist.isNotEmpty,
-                          onTap: _saving
-                              ? () {}
-                              : () => unawaited(_pickPlaylist()),
-                        ),
-                      ),
-                      if (_playlist.isNotEmpty) ...[
-                        const SizedBox(width: 4),
-                        IconButton(
-                          tooltip: s.commonClear,
-                          icon: const Icon(Icons.close),
-                          onPressed: _saving
-                              ? null
-                              : () {
-                                  setState(() => _playlist = '');
-                                  _saveLive();
-                                },
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
-              ),
-              _secretRow(
-                context: context,
-                title: s.usersFieldMaToken,
-                description: s.usersFieldMaTokenHint,
-                controller: _maToken,
-                focusNode: _maTokenFocus,
-                hasSaved: hadMa,
-                onSubmitted: (_) => _commitLiveToken(ha: false),
-                onClear: () {
-                  setState(() {
-                    _clearMaToken = true;
-                    _maToken.clear();
-                  });
-                  if (_isEdit) _saveLive({'clearMaToken': true});
-                },
-              ),
-            ],
-          ),
-
-          SectionHeading(s.usersSectionGroundControl),
-          SettingsCard(
-            children: [
-              DropdownRow<String>(
-                title: s.usersFieldGroundControl,
-                description: s.usersFieldGroundControlHint,
-                value: effectiveGcValue,
-                options: [
-                  ('', s.usersNotLinked),
-                  for (final g in gcPeople)
-                    ('${g['id']}'.trim(), '${g['name'] ?? g['id']}'.trim()),
-                ],
-                onChanged: _saving
-                    ? null
-                    : (picked) {
-                        setState(() => _groundControlId = picked ?? '');
-                        _saveLive();
-                      },
-              ),
-            ],
-          ),
+              ],
+            ),
+          ],
 
           if (existing != null) ...[
             const SizedBox(height: 16),
@@ -2438,6 +2561,81 @@ class _RoleEditSubpageState extends State<RoleEditSubpage> {
     );
   }
 
+  List<Widget> _buildAllowedAppsRows(BuildContext context) {
+    final s = l10n(context);
+    final configuredApps = c.settings.get(defs.launcherEnabled)
+        ? decodeLauncherApps(c.settings.get(defs.launcherApps))
+        : const <LauncherApp>[];
+    final allowAll = _perms.allowedApps == null;
+    final rows = <Widget>[
+      _switchRow(
+        title: s.usersPermAllAppsTitle,
+        subtitle: s.usersPermAllAppsDesc,
+        value: allowAll,
+        onChanged: _saving
+            ? null
+            : (v) {
+                if (v) {
+                  _updatePerms(_perms.copyWith(allowedApps: null));
+                } else {
+                  _updatePerms(
+                    _perms.copyWith(
+                      allowedApps: [
+                        for (final app in configuredApps) app.package,
+                      ],
+                    ),
+                  );
+                }
+              },
+      ),
+    ];
+    if (!allowAll) {
+      if (configuredApps.isEmpty) {
+        rows.add(
+          SettingsRow(
+            title: Text(
+              s.usersPermAppsEmptyHint,
+              style: TextStyle(
+                fontSize: 13.5,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ),
+        );
+      } else {
+        final allowedSet = _perms.allowedApps!.toSet();
+        for (final app in configuredApps) {
+          rows.add(
+            _switchRow(
+              title: app.label,
+              subtitle: app.package,
+              value: allowedSet.contains(app.package),
+              onChanged: _saving
+                  ? null
+                  : (on) {
+                      final next = {...allowedSet};
+                      on ? next.add(app.package) : next.remove(app.package);
+                      _updatePerms(
+                        _perms.copyWith(
+                          allowedApps: [
+                            for (final a in configuredApps)
+                              if (next.contains(a.package)) a.package,
+                            for (final pkg in _perms.allowedApps!)
+                              if (!configuredApps.any((a) => a.package == pkg) &&
+                                  next.contains(pkg))
+                                pkg,
+                          ],
+                        ),
+                      );
+                    },
+            ),
+          );
+        }
+      }
+    }
+    return rows;
+  }
+
   @override
   Widget build(BuildContext context) {
     final s = l10n(context);
@@ -2787,6 +2985,7 @@ class _RoleEditSubpageState extends State<RoleEditSubpage> {
                       ? null
                       : (v) => _updatePerms(_perms.copyWith(apps: v)),
                 ),
+                if (_perms.apps) ..._buildAllowedAppsRows(context),
               ],
             ),
           ],

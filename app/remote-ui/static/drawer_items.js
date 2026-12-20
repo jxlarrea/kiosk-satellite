@@ -7,7 +7,7 @@ import { cmd } from './core.js';
 import { pickItems } from './entity_picker.js';
 
 export const DRAWER_ITEM_ORDER = [
-  'dashboard', 'settings', 'ha_kiosk', 'camera', 'intercom', 'alarms',
+  'settings', 'ha_kiosk', 'camera', 'intercom', 'alarms',
   'timers', 'calendar', 'todo', 'music_library', 'music_assistant', 'player', 'now_playing',
   'screensaver', 'lockdown', 'hold', 'battery_saver', 'apps', 'clear_cache', 'restart',
   'exit', 'theme',

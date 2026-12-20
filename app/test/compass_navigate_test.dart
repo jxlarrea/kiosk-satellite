@@ -122,7 +122,6 @@ void main() {
           defs.navCompassLayout.key,
           jsonEncode(layout),
         );
-        await c.settings.setFromJson(defs.navStyle.key, style);
         compass = CompassController(c)..start();
         compass.behindAnotherApp = () async => false;
       }();
@@ -309,15 +308,6 @@ void main() {
           expect(c.alarms.visible.value, isTrue);
         },
       );
-    });
-
-    test('Classic leaves it to the command', () {
-      withCompass(pageCenter, style: 'classic', (async, c, compass) {
-        c.voiceTimers.visible.value = true;
-        expect(navigate(async, c, 'lovelace/garden'), isNull);
-        expect(c.voiceTimers.visible.value, isTrue);
-        expect(location, 'http://ha.test:8123/lovelace/home');
-      });
     });
   });
 

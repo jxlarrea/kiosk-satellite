@@ -9,11 +9,13 @@ import '../../core/command_registry.dart';
 import '../../core/events.dart';
 import '../../core/manager.dart';
 import '../analytics/usage_counters.dart';
+import '../calendar/calendar_model.dart' show decodeCalendars;
 import '../ground_control/mine.dart' show Speaking, thingsOf;
 import '../music_library/music_pick.dart' show MusicPick;
 import '../sendspin/music_assistant_api.dart' show MusicAssistantApi;
 import '../settings/definitions.dart' as defs;
 import '../settings/settings_manager.dart';
+import '../todo/todo_model.dart' show decodeTodoSources;
 import 'user_model.dart';
 
 typedef HaPersonRecord = ({
@@ -115,9 +117,8 @@ class UserManager extends Manager {
     'users.allowed_profiles',
   };
 
-  /// True once at least one household user exists or roles have been edited.
-  bool get multiUserConfigured =>
-      users.value.isNotEmpty || _settings.get(defs.usersRoles).trim().isNotEmpty;
+  /// True once at least one household user exists.
+  bool get multiUserConfigured => users.value.isNotEmpty;
 
   String _lastAnalyticsActiveUserId = '';
 
@@ -170,28 +171,48 @@ class UserManager extends Manager {
 
   KioskRole get activeRole => roleOf(activeUser.value);
 
+  /// Whether role permissions currently restrict the kiosk UI: whenever users
+  /// are configured, or when Kiosk Mode is enabled (where the built-in Guest
+  /// role governs unauthenticated access).
+  bool get rolePermissionsEnforced =>
+      multiUserConfigured || _settings.get(defs.kioskEnabled);
+
+  /// Whether any configured user requires a Personal PIN when switching
+  /// manually.
+  bool get anyUserRequiresPinToSwitch =>
+      users.value.any(requiresPinForManualSwitch);
+
   /// Whether the active user may open Settings and edit Native Dashboards.
-  /// Never locks out the owner when no Admin user has been created yet.
-  bool get canAdminister =>
-      !multiUserConfigured || !hasAdminUser || activeRole.permissions.admin;
+  /// Never locks out the owner when no Admin user has been created yet and
+  /// Kiosk Mode is off.
+  bool get canAdminister {
+    if (!rolePermissionsEnforced) return true;
+    if (activeRole.permissions.admin) return true;
+    if (multiUserConfigured &&
+        !hasAdminUser &&
+        !_settings.get(defs.kioskEnabled)) {
+      return true;
+    }
+    return false;
+  }
 
   /// Whether the active user may create, edit, toggle and delete alarms rather
   /// than only viewing and stopping them.
   bool get canManageAlarms =>
-      !multiUserConfigured ||
+      !rolePermissionsEnforced ||
       activeRole.permissions.admin ||
       (activeRole.permissions.alarmsTimers &&
           activeRole.permissions.alarmsManage);
 
   /// Whether the active user may open the Music Library view.
   bool get canOpenMusicLibrary =>
-      !multiUserConfigured ||
+      !rolePermissionsEnforced ||
       activeRole.permissions.admin ||
       (activeRole.permissions.media && activeRole.permissions.musicLibrary);
 
   /// Whether the active user may open the Music Assistant web interface.
   bool get canOpenMusicAssistantWeb =>
-      !multiUserConfigured ||
+      !rolePermissionsEnforced ||
       activeRole.permissions.admin ||
       (activeRole.permissions.media &&
           activeRole.permissions.musicAssistantWeb);
@@ -199,7 +220,7 @@ class UserManager extends Manager {
   /// Whether the active user may navigate to dashboards other than their
   /// effective personal/home dashboard.
   bool get canAccessOtherDashboards =>
-      !multiUserConfigured ||
+      !rolePermissionsEnforced ||
       activeRole.permissions.admin ||
       (activeRole.permissions.dashboards &&
           activeRole.permissions.otherDashboards);
@@ -208,7 +229,7 @@ class UserManager extends Manager {
   /// active user.
   bool get effectiveHaKioskMode {
     final kioskVal = _settings.get(defs.haKioskMode);
-    if (!multiUserConfigured) return kioskVal;
+    if (!rolePermissionsEnforced) return kioskVal;
     final perms = activeRole.permissions;
     if (perms.admin) return kioskVal;
     return switch (perms.haKioskMode) {
@@ -236,7 +257,7 @@ class UserManager extends Manager {
     String path, {
     required String effectiveStartUrl,
   }) {
-    if (!multiUserConfigured || activeRole.permissions.admin) return true;
+    if (!rolePermissionsEnforced || activeRole.permissions.admin) return true;
     if (!activeRole.permissions.dashboards) return false;
     if (activeRole.permissions.otherDashboards) return true;
     final homeSlug = _nativeDashboardSlug(effectiveStartUrl);
@@ -250,7 +271,7 @@ class UserManager extends Manager {
     required String effectiveStartUrl,
     required String? effectiveHomeViewPath,
   }) {
-    if (!multiUserConfigured || activeRole.permissions.admin) return true;
+    if (!rolePermissionsEnforced || activeRole.permissions.admin) return true;
     if (!activeRole.permissions.dashboards) return false;
     if (activeRole.permissions.otherDashboards) return true;
     if (_nativeDashboardSlug(effectiveStartUrl) != null) return false;
@@ -272,14 +293,14 @@ class UserManager extends Manager {
     return target == home;
   }
 
-  /// Resolves a 3-state [override] against [kioskValue] when multi-user mode
-  /// is configured. Administrative roles always allow every capability.
+  /// Resolves a 3-state [override] against [kioskValue] when role permissions
+  /// are enforced. Administrative roles always allow every capability.
   bool effectiveBoolSetting(
     RoleOverride override,
     bool kioskValue, {
     bool parentAllowed = true,
   }) {
-    if (!multiUserConfigured) return kioskValue;
+    if (!rolePermissionsEnforced) return kioskValue;
     if (activeRole.permissions.admin) return true;
     if (!parentAllowed) return false;
     return switch (override) {
@@ -310,7 +331,7 @@ class UserManager extends Manager {
   );
 
   String get effectiveLibraryHidden {
-    if (multiUserConfigured && !activeRole.permissions.admin) {
+    if (rolePermissionsEnforced && !activeRole.permissions.admin) {
       final override = activeRole.permissions.libraryHidden;
       if (override != null) return override;
     }
@@ -343,7 +364,7 @@ class UserManager extends Manager {
 
   /// Whether the active user may turn off Lockdown Mode without a PIN.
   bool get activeCanUnlockLockdown =>
-      multiUserConfigured && activeRole.permissions.unlockLockdown;
+      rolePermissionsEnforced && activeRole.permissions.unlockLockdown;
 
   KioskUser? userById(String id) {
     if (id == guestUserId) return KioskUser.guest;
@@ -530,9 +551,11 @@ class UserManager extends Manager {
     required Set<String> facesInView,
     required bool faceRecognitionActive,
   }) {
-    if (!multiUserConfigured) return true;
+    if (!rolePermissionsEnforced) return true;
     if (activeRole.permissions.gestures) return true;
-    if (!faceRecognitionActive || facesInView.isEmpty) return false;
+    if (!multiUserConfigured || !faceRecognitionActive || facesInView.isEmpty) {
+      return false;
+    }
     return facesInView.any((id) {
       final u = allowedUserForGroundControlId(id);
       return u != null && roleOf(u).permissions.gestures;
@@ -542,7 +565,10 @@ class UserManager extends Manager {
   /// Whether an allowed user in [facesInView] has a role with `gestures`
   /// permission (used to let finger gestures past a face-locked screensaver).
   bool anyFaceInViewAllowsGestures(Set<String> facesInView) {
-    if (!multiUserConfigured) return facesInView.isNotEmpty;
+    if (!multiUserConfigured) {
+      return (!rolePermissionsEnforced || activeRole.permissions.gestures) &&
+          facesInView.isNotEmpty;
+    }
     return facesInView.any((id) {
       final u = allowedUserForGroundControlId(id);
       return u != null && roleOf(u).permissions.gestures;
@@ -557,10 +583,10 @@ class UserManager extends Manager {
     required String? atKiosk,
     required bool faceRecognitionActive,
   }) {
-    if (!multiUserConfigured) {
+    if (!rolePermissionsEnforced) {
       return (allowed: true, faceAllowedId: null);
     }
-    if (faceRecognitionActive && facesInView.isNotEmpty) {
+    if (multiUserConfigured && faceRecognitionActive && facesInView.isNotEmpty) {
       bool qualifies(String id) {
         final u = allowedUserForGroundControlId(id);
         return u != null && roleOf(u).permissions.glanceActions;
@@ -756,6 +782,34 @@ class UserManager extends Manager {
   bool anyUserHasThing(String thing) =>
       users.value.any((u) => personalThingOf(u, thing) != null);
 
+  /// Resolves the Home Assistant `person.*` entity for [calendarEntity] from
+  /// Users & Roles, falling back to [storedPerson] when no user claims it.
+  String resolvedPersonForCalendar(
+    String calendarEntity, {
+    String storedPerson = '',
+  }) {
+    for (final u in users.value) {
+      if (u.calendars.contains(calendarEntity) && u.personEntity.isNotEmpty) {
+        return u.personEntity;
+      }
+    }
+    return storedPerson;
+  }
+
+  /// Resolves the Home Assistant `person.*` entity for [todoEntity] from
+  /// Users & Roles, falling back to [storedPerson] when no user claims it.
+  String resolvedPersonForTodo(
+    String todoEntity, {
+    String storedPerson = '',
+  }) {
+    for (final u in users.value) {
+      if (u.todoList == todoEntity && u.personEntity.isNotEmpty) {
+        return u.personEntity;
+      }
+    }
+    return storedPerson;
+  }
+
   /// Whether [entity] (with optional Home Assistant `person.*` link [person])
   /// should be shown to the currently active user when a user keeps their
   /// personal calendar and to-do list private.
@@ -808,7 +862,8 @@ class UserManager extends Manager {
     _settingsSub = bus.on<SettingChanged>().listen((e) {
       if (_directorySettingKeys.contains(e.key)) {
         _reloadFromSettings();
-      } else if (e.key == defs.usersShowInDrawer.key) {
+      } else if (e.key == defs.usersShowInDrawer.key ||
+          e.key == defs.kioskEnabled.key) {
         revision.value++;
         bus.publish(const UsersDirectoryChanged());
       } else if (e.key == defs.usersIdleRevertMinutes.key) {
@@ -1556,6 +1611,8 @@ class UserManager extends Manager {
     return {
       'multiUserConfigured': multiUserConfigured,
       'maConfigured': maConfigured,
+      'gcConfigured': _settings.get(defs.groundControlEnabled),
+      'anyPinSwitchUser': anyUserRequiresPinToSwitch,
       'hasAdminUser': hasAdminUser,
       'activeUserId': activeUser.value.id,
       'activeRoleId': activeRole.id,
@@ -1676,10 +1733,14 @@ class UserManager extends Manager {
     }
 
     final prevMaId = existing?.musicAssistantUserId ?? '';
-    if (!manualMaProvided && p['clearMaToken'] != true) {
+    if (!manualMaProvided) {
       if (maId.isEmpty && prevMaId.isNotEmpty && p.containsKey('musicAssistantUserId')) {
-        // Leave any manually saved token untouched unless cleared explicitly.
-      } else if (maId.isNotEmpty && (!nextMaTokens.containsKey(id) || maId != prevMaId)) {
+        if (p['clearMaToken'] != true && !p.containsKey('maToken')) {
+          nextMaTokens.remove(id);
+        }
+      } else if (p['clearMaToken'] != true &&
+          maId.isNotEmpty &&
+          (!nextMaTokens.containsKey(id) || maId != prevMaId)) {
         final minted =
             _mintedMaTokensByMaUser.remove(maId) ??
             await _createMaToken(maId, _maTokenLabel);
@@ -1898,6 +1959,21 @@ class UserManager extends Manager {
       final roleId = !adminExists ? adminRoleId : defaultNonAdminRole;
       if (roleId == adminRoleId) adminExists = true;
 
+      var resolvedCalendar = gcThings['calendar'] ?? '';
+      if (!resolvedCalendar.startsWith('calendar.')) {
+        final legacyCal = decodeCalendars(
+          _settings.get(defs.calendarCalendars),
+        ).where((c) => c.person == person.entity).firstOrNull;
+        resolvedCalendar = legacyCal?.entity ?? '';
+      }
+      var resolvedTodo = gcThings['todo_list'] ?? '';
+      if (!resolvedTodo.startsWith('todo.')) {
+        final legacyTodo = decodeTodoSources(
+          _settings.get(defs.todoLists),
+        ).where((l) => l.person == person.entity).firstOrNull;
+        resolvedTodo = legacyTodo?.entity ?? '';
+      }
+
       current.add(
         KioskUser(
           id: id,
@@ -1909,14 +1985,9 @@ class UserManager extends Manager {
           groundControlId: gcId,
           musicAssistantUserId: maUserId,
           calendars: [
-            if (gcThings['calendar'] case final cal?
-                when cal.startsWith('calendar.'))
-              cal,
+            if (resolvedCalendar.startsWith('calendar.')) resolvedCalendar,
           ],
-          todoList: switch (gcThings['todo_list']) {
-            final todo? when todo.startsWith('todo.') => todo,
-            _ => '',
-          },
+          todoList: resolvedTodo.startsWith('todo.') ? resolvedTodo : '',
           playlist: gcThings['playlist'] ?? '',
         ),
       );

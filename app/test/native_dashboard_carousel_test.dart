@@ -130,7 +130,6 @@ void main() {
     // The app sets these two from the settings as it starts.
     dashboards.carousel.value = carousel;
     dashboards.carouselVertical.value = vertical;
-    await c.settings.setFromJson(defs.navStyle.key, style);
     if (layout != null) {
       await c.settings.setFromJson(
         defs.navCompassLayout.key,

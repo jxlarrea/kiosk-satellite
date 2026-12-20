@@ -382,56 +382,16 @@ void main() {
   });
 
   test(
-    'kiosk quick actions are opt-in, with every action on by default',
+    'kiosk Quick Controls while locked is opt-in and gated on Kiosk Mode',
     () async {
       await build({});
-      // The gate itself must start closed: enabling kiosk mode alone must not
-      // open any PIN-free path into the menu.
       expect(settings.get(defs.kioskAllowDrawer), isFalse);
-      // The per-action toggles default on, so opting in is one switch.
-      expect(settings.get(defs.kioskAllowDashboard), isTrue);
-      expect(settings.get(defs.kioskAllowCamera), isTrue);
-      expect(settings.get(defs.kioskAllowScreensaver), isTrue);
-      expect(settings.get(defs.kioskAllowTheme), isTrue);
-      expect(settings.get(defs.kioskAllowSendspinPlayer), isTrue);
-      // The drawer entry the Sendspin Player action admits is itself
-      // opt-in (issue #257), so the allowed action alone shows nothing.
-      expect(settings.get(defs.sendspinPlayerShortcut), isFalse);
-    },
-  );
-
-  test(
-    'the pull-to-refresh protection defaults off, behind kiosk mode',
-    () async {
-      await build({});
-      // Off by default: enabling kiosk mode alone must not change how the
-      // gesture behaved before this setting existed.
-      expect(settings.get(defs.kioskDisablePullRefresh), isFalse);
-      expect(settings.visible(defs.kioskDisablePullRefresh), isFalse);
-      await settings.set(defs.kioskEnabled, true);
-      expect(settings.visible(defs.kioskDisablePullRefresh), isTrue);
-    },
-  );
-
-  test(
-    'the quick-action toggles surface only behind their two gates',
-    () async {
-      await build({});
-      // Transitive dependsOn: action -> allow_drawer -> kiosk.enabled.
       expect(settings.visible(defs.kioskAllowDrawer), isFalse);
-      expect(settings.visible(defs.kioskAllowDashboard), isFalse);
+      expect(settings.get(defs.sendspinPlayerShortcut), isFalse);
       await settings.set(defs.kioskEnabled, true);
       expect(settings.visible(defs.kioskAllowDrawer), isTrue);
-      expect(settings.visible(defs.kioskAllowDashboard), isFalse);
-      await settings.set(defs.kioskAllowDrawer, true);
-      expect(settings.visible(defs.kioskAllowDashboard), isTrue);
-      expect(settings.visible(defs.kioskAllowCamera), isTrue);
-      expect(settings.visible(defs.kioskAllowScreensaver), isTrue);
-      expect(settings.visible(defs.kioskAllowTheme), isTrue);
-      expect(settings.visible(defs.kioskAllowSendspinPlayer), isTrue);
-      // Closing the outer gate hides the whole group again.
       await settings.set(defs.kioskEnabled, false);
-      expect(settings.visible(defs.kioskAllowDashboard), isFalse);
+      expect(settings.visible(defs.kioskAllowDrawer), isFalse);
     },
   );
 

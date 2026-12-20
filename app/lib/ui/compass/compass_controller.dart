@@ -105,7 +105,7 @@ class CompassController {
   CompassLayout _layout = const CompassLayout();
   CompassLayout get layout => _layout;
 
-  bool get enabled => c.settings.get(defs.navStyle) == 'compass';
+  bool get enabled => true;
   bool get zoom => c.settings.get(defs.navCompassAnimation) != 'slide';
   bool get showPosition => c.settings.get(defs.navCompassPosition);
 
@@ -397,23 +397,6 @@ class CompassController {
       } else if (e.key == defs.haHoldMode.key ||
           e.key == defs.navCompassReturnMinutes.key) {
         _armReturn();
-      } else if (e.key == defs.navStyle.key && !enabled) {
-        _syncViewFlags();
-        menuVisible.value = false;
-        menuUnlocked.value = false;
-        current.value = CompassSlot.center;
-        _clearShots();
-        // The views Compass held open go with it: Classic starts on the
-        // dashboard. Left up, the center (Alarms, say) stayed over the
-        // dashboard, with a page opened by a link hidden under it.
-        unawaited(_closeLayoutViews());
-        // A swipe that landed on the Menu, the Music Library or the
-        // calendar left the dashboard out of the frame. Nothing in Classic
-        // brings it back, so the kiosk would show a black screen.
-        unawaited(coverPlane(false));
-      } else if (e.key == defs.navStyle.key) {
-        _syncViewFlags();
-        unawaited(_bringUp(gentle: true));
       } else if (e.key == defs.uiTheme.key ||
           e.key == defs.haTheme.key ||
           e.key == defs.nativeDashboardsTheme.key) {
@@ -593,60 +576,42 @@ class CompassController {
   bool available(CompassView view) =>
       _allowedLocked(view) && _hasSomething(view);
 
-  /// What a locked kiosk lets a visitor reach, the same rules the drawer's
-  /// quick menu follows: each view needs its Allowed Action, and the Menu
-  /// shows only with Allow menu with quick actions on and something in it
-  /// to offer. Otherwise only the exit gesture (and its PIN) opens the
-  /// Menu, as it opens the full drawer. The dashboard is the kiosk itself
-  /// and always shows; so does the center, which a swipe never skips.
+  /// What a locked or role-restricted kiosk lets someone reach: each view
+  /// needs permission from the active user's role (Guest when no user is
+  /// signed in), and Quick Controls shows while locked only with Allow Quick
+  /// Controls while locked on and something to offer. Otherwise only the exit
+  /// gesture (and its PIN) unlocks Quick Controls.
   bool _allowedLocked(CompassView view) {
-    if (c.users.multiUserConfigured) {
-      if (menuUnlocked.value || c.users.canAdminister) return true;
-      final locked = c.kiosk.locked;
-      if (view.kind == 'menu') {
-        if (locked && !c.settings.get(defs.kioskAllowDrawer)) return false;
-        return KioskDrawer.visibleItems(c, restricted: true).isNotEmpty ||
-            c.users.showSwitcherInMenus;
+    final restricted = c.users.rolePermissionsEnforced;
+    if (!restricted) return true;
+    if (menuUnlocked.value || c.users.canAdminister) return true;
+    if (view.kind == 'menu') {
+      if (c.kiosk.locked && !c.settings.get(defs.kioskAllowDrawer)) {
+        return false;
       }
-      final perms = c.users.activeRole.permissions;
-      if (!c.users.canAccessOtherDashboards) {
-        if (view.kind == 'native_dashboard') {
-          return c.users.allowsNativeDashboardPath(
-            view.path,
-            effectiveStartUrl: c.effectiveStartUrl,
-          );
-        }
-        if (view.kind == 'dashboard') {
-          return c.users.allowsHaViewPath(
-            view.path,
-            effectiveStartUrl: c.effectiveStartUrl,
-            effectiveHomeViewPath: c.homeAssistant.viewPathOfUrl(
-              c.effectiveStartUrl,
-            ),
-          );
-        }
-      }
-      final kind = view.kind == 'app_launcher' ? 'apps' : view.kind;
-      return perms.allowsCompassKind(kind);
+      return KioskDrawer.visibleItems(c, restricted: true).isNotEmpty ||
+          c.users.showSwitcherInMenus;
     }
-    if (!c.kiosk.locked) return true;
-    bool allowed(defs.SettingDef<bool> action) => c.settings.get(action);
-    return switch (view.kind) {
-      'menu' =>
-        menuUnlocked.value ||
-            (allowed(defs.kioskAllowDrawer) &&
-                KioskDrawer.visibleItems(c, restricted: true).isNotEmpty),
-      'app_launcher' => allowed(defs.kioskAllowApps),
-      'camera' => allowed(defs.kioskAllowCamera),
-      'intercom' => allowed(defs.kioskAllowIntercom),
-      'alarms' => allowed(defs.kioskAllowAlarms),
-      'timers' => allowed(defs.kioskAllowTimers),
-      'calendar' => allowed(defs.kioskAllowCalendar),
-      'todo' => allowed(defs.kioskAllowTodo),
-      'music_library' => allowed(defs.kioskAllowMusicLibrary),
-      'now_playing' => allowed(defs.kioskAllowSendspinPlayer),
-      _ => true,
-    };
+    final perms = c.users.activeRole.permissions;
+    if (!c.users.canAccessOtherDashboards) {
+      if (view.kind == 'native_dashboard') {
+        return c.users.allowsNativeDashboardPath(
+          view.path,
+          effectiveStartUrl: c.effectiveStartUrl,
+        );
+      }
+      if (view.kind == 'dashboard') {
+        return c.users.allowsHaViewPath(
+          view.path,
+          effectiveStartUrl: c.effectiveStartUrl,
+          effectiveHomeViewPath: c.homeAssistant.viewPathOfUrl(
+            c.effectiveStartUrl,
+          ),
+        );
+      }
+    }
+    final kind = view.kind == 'app_launcher' ? 'apps' : view.kind;
+    return perms.allowsCompassKind(kind);
   }
 
   bool _hasSomething(CompassView view) => switch (view.kind) {
@@ -658,8 +623,7 @@ class CompassController {
           !c.screensaver.nowPlayingBlocked,
     'camera' => compassCameraViews(c).any((v) => v.id == view.id),
     'app_launcher' =>
-      compassKindConfigurable(c, view.kind) &&
-          (c.kiosk.locked ? c.launcher.kioskApps : c.launcher.apps).isNotEmpty,
+      compassKindConfigurable(c, view.kind) && c.launcher.shown.isNotEmpty,
     'intercom' => c.intercom.enabled && c.intercom.available,
     _ => compassKindConfigurable(c, view.kind),
   };
@@ -995,16 +959,6 @@ class CompassController {
     final native = c.nativeDashboards.current.value;
     if (native != null && !(view.isNative && view.path == native.path)) {
       c.nativeDashboards.close();
-    }
-  }
-
-  /// Closes every view of the layout that is up. A page the layout does
-  /// not hold, such as a camera view a doorbell opened, stays.
-  Future<void> _closeLayoutViews() async {
-    for (final slot in _layout.slots) {
-      final view = _layout.viewAt(slot);
-      if (view == null || view.isDashboard || view.isMenu) continue;
-      if (_isUp(view)) await _close(view);
     }
   }
 

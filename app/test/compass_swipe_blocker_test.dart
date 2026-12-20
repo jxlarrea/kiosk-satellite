@@ -10,14 +10,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  Future<(AppContainer, CompassController)> setUpCompass({
-    String style = 'compass',
-  }) async {
+  Future<(AppContainer, CompassController)> setUpCompass() async {
     SharedPreferences.setMockInitialValues({});
     final c = AppContainer();
     await c.settings.init();
     c.device.appVersion = 'test';
-    await c.settings.setFromJson(defs.navStyle.key, style);
     final compass = CompassController(c)..start();
     addTearDown(() async {
       compass.dispose();
@@ -32,12 +29,6 @@ void main() {
     final (_, compass) = await setUpCompass();
     expect(compass.swipeBlocker, isNull);
     expect(compass.swipeReady, isTrue);
-  });
-
-  test('Classic says Compass is off', () async {
-    final (_, compass) = await setUpCompass(style: 'classic');
-    expect(compass.swipeBlocker, 'Compass is off');
-    expect(compass.swipeReady, isFalse);
   });
 
   test('a page over the center names it', () async {

@@ -1,7 +1,7 @@
 import { deviceText, t } from './localization.js';
 import { api, state } from './core.js';
 import { cameraAction, cameraListRow } from './cameras.js';
-import { cachedList, entitySpec, loadEntityList, pickEntity, pickField, pickItem } from './entity_picker.js';
+import { cachedList, loadEntityList, pickEntity } from './entity_picker.js';
 import { modalShell, parseRgb, pickColor, showToast } from './widgets.js';
 
 /* ---- Calendar ----
@@ -157,28 +157,7 @@ function openEditor(source) {
   swatches.appendChild(custom);
   paint();
 
-  // The person, picked from Home Assistant's people, with the hint under
-  // the field.
-  const people = entitySpec({ domains: ['person'] });
-  const person = pickField({
-    spec: people,
-    value: source.person || '',
-    placeholder: t('calendarEditPersonNone'),
-    onClick: async () => {
-      const out = await pickItem({ title: t('calendarPickPerson'), spec: people,
-        selected: draft.person || null, allowClear: true });
-      if (!out) return;
-      draft.person = out.id || '';
-      person.setValue(draft.person);
-    },
-  });
-  const personField = field(t('calendarEditPerson'), person.el);
-  const personHint = document.createElement('span');
-  personHint.className = 'desc';
-  personHint.textContent = t('calendarEditPersonHint');
-  personField.appendChild(personHint);
-
-  form.append(field(t('calendarEditName'), name), field(t('calendarEditColor'), swatches), personField);
+  form.append(field(t('calendarEditName'), name), field(t('calendarEditColor'), swatches));
   shell.body.appendChild(form);
 
   const remove = button(t('commonRemove'), 'btn-text danger', async () => {
@@ -190,7 +169,6 @@ function openEditor(source) {
   const ok = button(t('commonSave'), 'btn-primary', async () => {
     ok.disabled = true;
     const edited = { ...source, name: name.value.trim() || source.name, color: draft.color };
-    if (draft.person) edited.person = draft.person; else delete edited.person;
     const list = calendars().map((c) => (c.entity === source.entity ? edited : c));
     if (await save(list)) shell.close();
     else ok.disabled = false;

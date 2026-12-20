@@ -280,11 +280,12 @@ void main() {
   });
 
   group('a locked kiosk', () {
-    testWidgets('skips the views its Allowed Actions leave out', (
+    testWidgets('skips the views the Guest role leaves out', (
       tester,
     ) async {
       final container = await boot(tester, const Size(1280, 800));
-      await container.settings.setFromJson(defs.navStyle.key, 'compass');
+      await container.users.init();
+      addTearDown(container.users.dispose);
       await container.settings.setFromJson(
         defs.navCompassLayout.key,
         const CompassLayout(
@@ -300,17 +301,20 @@ void main() {
       expect(right(CompassSlot.center), const CompassSlot(CompassArm.right, 0));
 
       await container.settings.setFromJson(defs.kioskEnabled.key, true);
-      await container.settings.setFromJson(defs.kioskAllowCalendar.key, false);
-      await container.settings.setFromJson(defs.kioskAllowAlarms.key, true);
-      // Calendar is not allowed: the swipe goes on to Alarms.
+      // Built-in Guest defaults to calendarTodo=false and alarmsTimers=true:
+      // Calendar is skipped and the swipe goes on to Alarms.
       expect(right(CompassSlot.center), const CompassSlot(CompassArm.right, 1));
-      await container.settings.setFromJson(defs.kioskAllowAlarms.key, false);
+      await container.commands.execute('usersSaveRole', {
+        'id': 'guest',
+        'name': 'Guest',
+        'permissions': {'alarmsTimers': false},
+      });
       expect(right(CompassSlot.center), isNull);
       // The dashboard is the kiosk itself and always shows.
       expect(compass.available(CompassView.home), isTrue);
 
-      // The Menu follows the quick menu's switch, and the exit gesture's
-      // unlock opens it whatever that says.
+      // Quick Controls follows Allow Quick Controls while locked, and the exit
+      // gesture's unlock opens it whatever that says.
       await container.settings.setFromJson(defs.kioskAllowDrawer.key, false);
       expect(compass.available(CompassView.menu), isFalse);
       compass.menuUnlocked.value = true;
@@ -318,18 +322,6 @@ void main() {
       // Disposed in the test: its start timer must not outlive it.
       compass.dispose();
     });
-  });
-
-  testWidgets('the style cards switch the navigation style', (tester) async {
-    final container = await boot(tester, const Size(1200, 800));
-    await tester.pumpWidget(
-      app(CompassStyleRow(container: container, onChanged: () {})),
-    );
-    await tester.pump();
-    expect(container.settings.get(defs.navStyle), 'classic');
-    await tester.tap(find.text('Compass'));
-    await tester.pump();
-    expect(container.settings.get(defs.navStyle), 'compass');
   });
 
   group('camera views', () {

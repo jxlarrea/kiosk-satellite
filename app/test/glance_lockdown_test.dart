@@ -35,12 +35,6 @@ void main() {
       defs.lockdownAllowGlance.dependsOn,
       defs.lockdownAllowScreensaver.key,
     );
-    expect(defs.allSettings, contains(defs.kioskDisableGlanceActions));
-    expect(defs.kioskDisableGlanceActions.defaultValue, isFalse);
-    expect(defs.kioskDisableGlanceActions.category, 'Kiosk');
-    // The general group, next to Disable Gestures, not Allowed Actions.
-    expect(defs.kioskDisableGlanceActions.section, isNull);
-    expect(defs.kioskDisableGlanceActions.dependsOn, defs.kioskEnabled.key);
   });
 
   group('running a tap', () {
@@ -90,13 +84,13 @@ void main() {
     });
 
     test(
-      'Disable At a Glance tap actions refuses in kiosk mode only',
+      'role evaluateTap gate refuses when active role blocks glance actions',
       () async {
-        await build({'ks.kiosk.disable_glance_actions': true});
+        await build({});
         expect(await glance.tap(entity), GlanceTapOutcome.ran);
-        await settings.set(defs.kioskEnabled, true);
+        glance.evaluateTap = (_, _) => (allowed: false, faceAllowedId: null);
         expect(await glance.tap(entity), GlanceTapOutcome.refused);
-        await settings.set(defs.kioskDisableGlanceActions, false);
+        glance.evaluateTap = (_, _) => (allowed: true, faceAllowedId: null);
         expect(await glance.tap(entity), GlanceTapOutcome.ran);
       },
     );

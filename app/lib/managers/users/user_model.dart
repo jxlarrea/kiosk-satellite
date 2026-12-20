@@ -57,6 +57,7 @@ enum RoleHaKioskMode {
 }
 
 const Object _keepLibraryHidden = Object();
+const Object _keepAllowedApps = Object();
 
 String? _parseLibraryHiddenOverride(Object? raw, {String? fallback}) {
   if (raw == null || raw == 'default') return null;
@@ -67,6 +68,25 @@ String? _parseLibraryHiddenOverride(Object? raw, {String? fallback}) {
   }
   if (raw is Map) {
     return encodeLibraryHidden(decodeLibraryHidden(jsonEncode(raw)));
+  }
+  return fallback;
+}
+
+List<String>? _parseAllowedAppsOverride(
+  Object? raw, {
+  List<String>? fallback,
+}) {
+  if (raw == null || raw == 'all') return null;
+  if (raw is List) {
+    final out = <String>[];
+    final seen = <String>{};
+    for (final item in raw) {
+      if (item is String) {
+        final pkg = item.trim();
+        if (pkg.isNotEmpty && seen.add(pkg)) out.add(pkg);
+      }
+    }
+    return List.unmodifiable(out);
   }
   return fallback;
 }
@@ -98,6 +118,7 @@ class RolePermissions {
     this.cameras = false,
     this.intercom = false,
     this.apps = false,
+    this.allowedApps,
     this.controls = false,
     this.gestures = false,
     this.glanceActions = false,
@@ -217,9 +238,14 @@ class RolePermissions {
   final bool cameras;
   final bool intercom;
   final bool apps;
+  final List<String>? allowedApps;
   final bool controls;
   final bool gestures;
   final bool glanceActions;
+
+  bool allowsAppPackage(String package) =>
+      admin ||
+      (apps && (allowedApps == null || allowedApps!.contains(package)));
 
   static const permissionKeys = [
     'admin',
@@ -304,6 +330,12 @@ class RolePermissions {
             fallback: fallback.libraryHidden,
           )
         : fallback.libraryHidden;
+    final allowedAppsList = raw.containsKey('allowedApps')
+        ? _parseAllowedAppsOverride(
+            raw['allowedApps'],
+            fallback: fallback.allowedApps,
+          )
+        : fallback.allowedApps;
     final legacyGesturesGlance = raw['gesturesGlance'] is bool
         ? raw['gesturesGlance'] as bool
         : null;
@@ -331,6 +363,7 @@ class RolePermissions {
       cameras: flag('cameras', fallback.cameras),
       intercom: flag('intercom', fallback.intercom),
       apps: flag('apps', fallback.apps),
+      allowedApps: allowedAppsList,
       controls: flag('controls', fallback.controls),
       gestures: flag('gestures', legacyGesturesGlance ?? fallback.gestures),
       glanceActions: flag(
@@ -364,6 +397,7 @@ class RolePermissions {
     bool? cameras,
     bool? intercom,
     bool? apps,
+    Object? allowedApps = _keepAllowedApps,
     bool? controls,
     bool? gestures,
     bool? glanceActions,
@@ -373,6 +407,9 @@ class RolePermissions {
     final nextLibHidden = identical(libraryHidden, _keepLibraryHidden)
         ? this.libraryHidden
         : _parseLibraryHiddenOverride(libraryHidden);
+    final nextAllowedApps = identical(allowedApps, _keepAllowedApps)
+        ? this.allowedApps
+        : _parseAllowedAppsOverride(allowedApps);
     return RolePermissions(
       admin: false,
       switchProfiles: switchProfiles ?? this.switchProfiles,
@@ -397,6 +434,7 @@ class RolePermissions {
       cameras: cameras ?? this.cameras,
       intercom: intercom ?? this.intercom,
       apps: apps ?? this.apps,
+      allowedApps: nextAllowedApps,
       controls: controls ?? this.controls,
       gestures: gestures ?? this.gestures,
       glanceActions: glanceActions ?? this.glanceActions,
@@ -427,6 +465,7 @@ class RolePermissions {
     'cameras': cameras,
     'intercom': intercom,
     'apps': apps,
+    if (allowedApps != null) 'allowedApps': allowedApps,
     'controls': controls,
     'gestures': gestures,
     'glanceActions': glanceActions,
@@ -458,6 +497,7 @@ class RolePermissions {
       other.cameras == cameras &&
       other.intercom == intercom &&
       other.apps == apps &&
+      listEquals(other.allowedApps, allowedApps) &&
       other.controls == controls &&
       other.gestures == gestures &&
       other.glanceActions == glanceActions;
@@ -487,6 +527,7 @@ class RolePermissions {
     cameras,
     intercom,
     apps,
+    allowedApps == null ? null : Object.hashAll(allowedApps!),
     controls,
     gestures,
     glanceActions,

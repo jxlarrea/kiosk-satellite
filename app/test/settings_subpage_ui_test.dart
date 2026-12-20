@@ -313,7 +313,7 @@ void main() {
         'Theme': 'Match theme to time of day',
         'Dashboard View Rotation': 'Enable dashboard view rotation',
         'Return to home dashboard view': 'Return after (seconds)',
-        'Hold mode': 'Show in the kiosk menu',
+        'Hold mode': 'Show in Quick Controls',
         'Optimizations': 'Filter dashboard updates',
       };
       await boot();
@@ -686,9 +686,9 @@ void main() {
       await tester.tap(find.text('Kiosk Mode').first);
       await settle(tester);
 
-      expect(find.widgetWithText(ListTile, 'Allowed Actions'), findsOneWidget);
-      expect(find.text(kioskAllowDrawer.title), findsNothing);
-      expect(find.text(kioskAllowCamera.title), findsNothing);
+      expect(find.widgetWithText(ListTile, 'Allowed Actions'), findsNothing);
+      expect(find.text(kioskAllowDrawer.title), findsOneWidget);
+      expect(find.widgetWithText(ListTile, 'Guest permissions'), findsOneWidget);
       // What kiosk mode itself is stays on the page, grants included.
       expect(find.text(kioskExitGesture.title), findsOneWidget);
       expect(find.text(kioskDisableStatusBar.title), findsOneWidget);
@@ -697,21 +697,10 @@ void main() {
         findsOneWidget,
       );
 
-      await tester.tap(find.widgetWithText(ListTile, 'Allowed Actions'));
+      await tester.tap(find.widgetWithText(ListTile, 'Guest permissions'));
       await settle(tester);
 
-      expect(find.widgetWithText(AppBar, 'Allowed Actions'), findsOneWidget);
-      expect(find.text(kioskAllowDrawer.title), findsOneWidget);
-      expect(find.text(kioskAllowCamera.title), findsOneWidget);
-      expect(
-        find.widgetWithText(SectionHeading, 'Allowed Actions'),
-        findsNothing,
-      );
-      expect(find.text(kioskExitGesture.title), findsNothing);
-
-      await tester.tap(find.byTooltip('Back'));
-      await settle(tester);
-      expect(find.widgetWithText(ListTile, 'Allowed Actions'), findsOneWidget);
+      expect(find.widgetWithText(AppBar, 'Guest'), findsOneWidget);
     });
   });
 

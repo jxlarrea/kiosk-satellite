@@ -53,7 +53,7 @@ import { decorateAnnouncementsPage, renderIntercomPage } from './intercom.js';
 import { renderAlarmsPage } from './alarms.js';
 import { renderCalendarPage } from './calendar.js';
 import { refreshTodoPage, renderTodoPage } from './todo.js';
-import { refreshUsersPage, renderUsersPage } from './users.js';
+import { openGuestRolePermissions, refreshUsersPage, renderUsersPage } from './users.js';
 import { renderTimersPage } from './timers.js';
 import { renderCustomPagesPage } from './custom_pages.js';
 import { renderUrlFilterPage } from './url_filter.js';
@@ -777,7 +777,7 @@ async function renderSettings({ cached = false } = {}) {
     if (tabId === 'tab-browser') renderUrlFilterPage(panels.get('URL Filter'));
     if (tabId === 'tab-groundcontrol') renderGroundControl(document.getElementById(tabId));
     if (tabId === 'tab-screensaver') renderPluginScreensaverEntry(document.getElementById(tabId), byKey['screensaver.mode']?.value);
-    if (tabId === 'tab-navigation') renderStartDashboard(document.getElementById(tabId), byKey);
+    if (tabId === 'tab-kiosk') renderKioskGuestPermissions(document.getElementById(tabId), byKey);
     if (tabId === 'tab-nativedashboards') {
       renderDashboardList(document.getElementById(tabId));
       renderDashboardBackground(document.getElementById(tabId), byKey);
@@ -2596,7 +2596,7 @@ kioskText('Lockdown Mode makes the dashboard non-interactive, arms every ' +
           // on the switch), and on this tab that re-fetches every
           // dashboard — a full-page flash for one checkbox.
           const returnKeys = ['ha.return_home_enabled', 'ha.return_home_seconds',
-            'ha.rotation_enabled', 'nav.style'];
+            'ha.rotation_enabled'];
           const returnShown = () => JSON.stringify(returnKeys.map((k) => byKey[k]?.value));
           let shownReturn = '';
           const onReturnSettings = (e) => {
@@ -2628,23 +2628,10 @@ kioskText('Lockdown Mode makes the dashboard non-interactive, arms every ' +
             // The target, so nobody has to guess which view "the
             // dashboard" means. Kept identical to the device's copy in
             // settings_screen.dart.
-            let homePath = null;
-            try {
-              const u = new URL(byKey['browser.start_url']?.value || '');
-              homePath = u.pathname.replace(/^\/+|\/+$/g, '') || null;
-              // A hash in the start URL is a popup, which the return opens.
-              if (homePath && u.hash) homePath += u.search + u.hash;
-            } catch (_) {}
             const note = document.createElement('div');
             note.className = 'row';
             note.style.cssText = 'font-size:12.5px; color:var(--muted);';
-            // Compass holds several dashboard views, each home to its own
-            // place.
-            note.textContent = byKey['nav.style']?.value === 'compass'
-              ? t('haReturnCompass', {}, 'With Compass navigation, each dashboard view in the layout returns to the view picked for it after the timeout.')
-              : homePath
-                ? t('haReturnPath', {path: homePath})
-                : haText('The configured dashboard has no view path to return to.');
+            note.textContent = t('haReturnCompass', {}, 'With Compass navigation, each dashboard view in the layout returns to the view picked for it after the timeout.');
             hcard.appendChild(note);
             if (rhEnabled.value === true && rhSeconds) {
               hcard.appendChild(settingRow(rhSeconds));
@@ -3533,62 +3520,40 @@ function renderDashboardBackground(root, byKey) {
   row.appendChild(box);
 }
 
-// Settings > Navigation: the Default dashboard row under the style cards
-// while Classic is picked, as on the device (_StartDashboardRow). Its field
-// opens the dashboard picker, the pick becomes the start URL and the kiosk
-// goes there at once. Compass picks a view on each tile, so the row hides
-// for it, and it needs a working Home Assistant connection to list the
-// dashboards.
-function renderStartDashboard(root, byKey) {
-  const styleRow = root?.querySelector('[data-key="nav.style"]');
-  if (!styleRow || isHeadless()) return;
-  const holder = document.createElement('div');
-  holder.dataset.searchId = 'x:dashboard_picker';
-  styleRow.after(holder);
+function renderKioskGuestPermissions(root, byKey) {
+  const allowRow = root?.querySelector('[data-key="kiosk.allow_drawer"]');
+  if (!allowRow || isHeadless()) return;
+  const row = document.createElement('div');
+  row.className = 'row';
+  row.style.cursor = 'pointer';
+  const info = document.createElement('div');
+  info.className = 'info';
+  const name = document.createElement('div');
+  name.className = 'name';
+  name.textContent = t('usersKioskGuestPermsTitle', {}, 'Guest permissions');
+  const desc = document.createElement('div');
+  desc.className = 'desc';
+  desc.textContent = t(
+    'usersKioskGuestPermsDesc',
+    {},
+    'Choose which views, actions, apps, gestures and At a Glance actions guests can use while Kiosk Mode is locked.',
+  );
+  info.append(name, desc);
+  const chev = document.createElement('span');
+  chev.className = 'subpage-chevron';
+  chev.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>';
+  row.append(info, chev);
+  row.addEventListener('click', () => openGuestRolePermissions());
+  allowRow.after(row);
   const value = (key) => (state.settings || []).find((o) => o.key === key)?.value ?? byKey[key]?.value;
-  const paint = () => {
-    holder.replaceChildren();
-    holder.hidden = value('nav.style') === 'compass' || !state.haConnected;
-    if (holder.hidden) return;
-    const rawBase = String(value('ha.url') || '').trim().replace(/\/$/, '');
-    const startPath = dashboardPathOfUrl(value('browser.start_url') || '', rawBase) || '';
-    holder.appendChild(dashboardViewRow({
-      name: haText('Default dashboard'),
-      desc: haText('The view the kiosk shows when it starts.'),
-      value: startPath,
-      native: true,
-      onPick: async (path) => {
-        const url = viewPathUrl(rawBase, path);
-        await api('/api/settings', { method: 'PATCH',
-          body: JSON.stringify({ 'browser.start_url': url }) });
-        // A native dashboard needs no page: the start URL alone switches it.
-        if (!url.startsWith('ks:')) {
-          await api('/api/commands/loadUrl', { method: 'POST',
-            body: JSON.stringify({ url }) });
-        }
-        await loadSettings();
-      },
-    }));
-  };
+  const paint = () => { row.hidden = value('kiosk.enabled') !== true; };
   const onSettings = (e) => {
-    if (!holder.isConnected) {
+    if (!row.isConnected) {
       document.removeEventListener('ks-settings', onSettings);
       return;
     }
-    if ((e.detail || []).some((k) => ['nav.style', 'browser.start_url', 'ha.url'].includes(k))) paint();
+    if ((e.detail || []).includes('kiosk.enabled')) paint();
   };
   document.addEventListener('ks-settings', onSettings);
-  // The connection is checked while the Home Assistant tab renders, after
-  // this one.
-  const onConnected = () => {
-    if (!holder.isConnected) {
-      document.removeEventListener('ks-ha-connected', onConnected);
-      return;
-    }
-    paint();
-  };
-  document.addEventListener('ks-ha-connected', onConnected);
-  // The style cards save without a settings round trip.
-  styleRow.addEventListener('click', () => setTimeout(paint, 0));
   paint();
 }

@@ -114,13 +114,13 @@ void main() {
         findsNothing,
       );
       expect(find.text('Enable Battery Saver Mode'), findsOneWidget);
-      expect(find.text('Show in the kiosk menu'), findsOneWidget);
+      expect(find.text('Show in Quick Controls'), findsOneWidget);
       expect(
         tester
             .getTopLeft(find.widgetWithText(SwitchListTile, 'Enable Battery Saver Mode'))
             .dy,
         lessThan(
-          tester.getTopLeft(find.widgetWithText(ListTile, 'Show in the kiosk menu')).dy,
+          tester.getTopLeft(find.widgetWithText(ListTile, 'Show in Quick Controls')).dy,
         ),
       );
       expect(find.text('Disable when plugged in'), findsNothing);
@@ -185,40 +185,33 @@ void main() {
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.reset);
 
-      // Classic sidebar drawer.
-      await tester.pumpWidget(
-        MaterialApp(
-          theme: buildTheme(Brightness.dark),
-          home: Scaffold(
-            body: KioskDrawer(
-              container: container,
-              onClose: () {},
-              onSettings: () {},
-            ),
-          ),
-        ),
-      );
-      await settle(tester);
+      await container.users.init();
+      addTearDown(container.users.dispose);
 
-      expect(find.text('Turn On Battery Saver Mode'), findsOneWidget);
-      await tester.tap(find.text('Turn On Battery Saver Mode'));
-      await settle(tester);
-      expect(container.settings.get(defs.batterySaverEnabled), isTrue);
-      expect(find.text('Turn Off Battery Saver Mode'), findsOneWidget);
-
-      // Restricted drawer respects kiosk.allow_battery_saver.
-      await container.settings.set(defs.kioskAllowBatterySaver, false);
+      // Quick Controls respects the active role's controls permission when
+      // restricted.
+      await container.commands.execute('usersSaveRole', {
+        'id': 'guest',
+        'name': 'Guest',
+        'permissions': {'controls': false},
+      });
+      await container.settings.set(defs.kioskEnabled, true);
       expect(
         KioskDrawer.visibleItems(container, restricted: true),
         isNot(contains('battery_saver')),
       );
-      await container.settings.set(defs.kioskAllowBatterySaver, true);
+      await container.commands.execute('usersSaveRole', {
+        'id': 'guest',
+        'name': 'Guest',
+        'permissions': {'controls': true},
+      });
       expect(
         KioskDrawer.visibleItems(container, restricted: true),
         contains('battery_saver'),
       );
+      await container.settings.set(defs.kioskEnabled, false);
 
-      // Compass Quick Controls view (tiles: true).
+      await container.settings.set(defs.batterySaverEnabled, true);
       await tester.pumpWidget(
         MaterialApp(
           theme: buildTheme(Brightness.dark),

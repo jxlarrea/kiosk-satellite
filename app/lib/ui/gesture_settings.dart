@@ -56,27 +56,9 @@ class _GestureSettingsPanelState extends State<GestureSettingsPanel> {
   @override
   Widget build(BuildContext context) {
     final mappings = _mappings;
-    final suppressed =
-        c.settings.get(defs.kioskEnabled) &&
-        c.settings.get(defs.kioskDisableGestures);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (suppressed)
-          Card(
-            margin: const EdgeInsets.only(top: 20),
-            clipBehavior: Clip.antiAlias,
-            child: ListTile(
-              leading: const Icon(Icons.info_outline),
-              title: Text(gestureText(context, 'Gestures are off')),
-              subtitle: Text(
-                gestureText(
-                  context,
-                  'Disable Gestures is on in Kiosk Mode settings.',
-                ),
-              ),
-            ),
-          ),
         SectionHeading(gestureText(context, 'Gestures')),
         SettingsCard(
           children: [

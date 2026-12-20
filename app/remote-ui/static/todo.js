@@ -1,7 +1,6 @@
 import { deviceText, t } from './localization.js';
 import { api, cmd, state } from './core.js';
 import { cameraAction, cameraIcon } from './cameras.js';
-import { entitySpec, pickField, pickItem } from './entity_picker.js';
 import { orderable } from './orderable.js';
 import { iconPaths, pickIcon } from './plugin_lists.js';
 import { modalShell, parseRgb, pickColor, showToast } from './widgets.js';
@@ -246,21 +245,6 @@ function openEditor(list) {
   }
   paint();
 
-  // The person, picked from Home Assistant's people.
-  const people = entitySpec({ domains: ['person'] });
-  const person = pickField({
-    spec: people,
-    value: draft.person,
-    placeholder: t('todoNone'),
-    onClick: async () => {
-      const out = await pickItem({ title: t('todoEditPerson'), spec: people,
-        selected: draft.person || null, allowClear: true });
-      if (!out) return;
-      draft.person = out.id || '';
-      person.setValue(draft.person);
-    },
-  });
-
   const hide = document.createElement('div');
   hide.className = 'row todo-hide-row';
   const hideInfo = document.createElement('div');
@@ -274,7 +258,6 @@ function openEditor(list) {
     field(t('todoSortName'), name),
     field(t('todoEditColor'), swatches),
     field(t('todoEditIcon'), icon, t('todoEditIconHint')),
-    field(t('todoEditPerson'), person.el, t('todoEditPersonHint')),
     hide,
   );
   shell.body.appendChild(form);
@@ -288,7 +271,7 @@ function openEditor(list) {
     // A color of its own, or the one it already had one saved for.
     if (draft.color !== list.color || source.color) edited.color = draft.color;
     if (draft.icon) edited.icon = draft.icon;
-    if (draft.person) edited.person = draft.person;
+    if (source.person) edited.person = source.person;
     let done = await save(sources().map((s) => (s.entity === list.entity ? edited : s)));
     if (done && draft.hidden !== !!list.hidden) {
       const r = await cmd('todoSetHidden', { entity: list.entity, hidden: draft.hidden }).catch(() => null);

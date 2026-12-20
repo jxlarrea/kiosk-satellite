@@ -35,7 +35,6 @@ import 'weather_mood_renderer.dart' show evictWeatherMoodTextures;
 import '../core/events.dart';
 import '../managers/native_dashboards/dashboard_model.dart'
     show NativeDashboard;
-import '../managers/browser/carousel_script.dart';
 import '../managers/browser/dashboard_page.dart' show isNativeDashboardLink;
 import '../managers/screensaver/screensaver_manager.dart';
 import '../managers/browser/color_scheme_script.dart';
@@ -48,7 +47,6 @@ import '../managers/device/haptics.dart';
 import '../managers/device/tap_sound.dart';
 import '../managers/browser/no_cache_script.dart';
 import '../managers/browser/page_fullscreen_script.dart';
-import '../managers/browser/pull_to_refresh_script.dart';
 import '../managers/browser/dashboards_watch_script.dart';
 import '../managers/browser/socket_watch_script.dart';
 import '../managers/browser/render_scale_script.dart';
@@ -329,7 +327,6 @@ class _KioskScreenState extends State<KioskScreen>
   late final NavigationViewTracker _navView = NavigationViewTracker(
     c,
     _compass,
-    _drawer,
   )..start();
 
   StreamSubscription<SettingChanged>? _settingsSub;
@@ -361,37 +358,11 @@ class _KioskScreenState extends State<KioskScreen>
   /// Guards the exit gesture while the settings route sits on top.
   bool _settingsOpen = false;
 
-  /// The push drawer: the kiosk content slides right in step with the pane,
-  /// so the menu reads as sharing the kiosk's plane instead of floating over
-  /// it. 0 = closed, 1 = fully open; dragged directly during edge swipes.
-  /// Narrow on purpose — the widest thing in it is "Exit Application".
-  static const _drawerWidth = 300.0;
-  late final AnimationController _drawer = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 260),
-  )..addListener(_syncMenuBusy);
-
-  void _closeDrawer() => _drawer.fling(velocity: -1);
-
-  /// The drawer pane's focus scope (issue #377): dpad/arrow navigation puts
-  /// focus here, and the scope keeps the arrows walking the menu's own
-  /// entries — a directional search never leaves its nearest scope, so
-  /// focus cannot wander off into the kiosk plane behind it.
-  final FocusScopeNode _drawerFocus = FocusScopeNode(
-    debugLabel: 'kiosk drawer',
-  );
-
-  /// Whether the drawer, when open, shows only the kiosk-allowed quick
-  /// actions. Set at the moment it opens: an edge swipe while kiosk mode is
-  /// locked opens it restricted (kiosk.allow_drawer); the exit gesture (and
-  /// its PIN) always earns the full menu.
-  bool _drawerRestricted = false;
-
   /// Deadline of the double-back window (discussion #312): a back press
-  /// over the bare kiosk opens the menu and arms this; a press before it
-  /// lapses performs the back the first one swallowed, and re-arms it, so
-  /// a run of quick presses steps the history without the menu reopening
-  /// between them.
+  /// over the bare kiosk opens Quick Controls and arms this. A press before
+  /// it lapses performs the back the first one swallowed and re-arms it, so
+  /// a run of quick presses steps the history without Quick Controls
+  /// reopening between them.
   DateTime? _backArmedUntil;
 
   static const _backAgainWindow = Duration(seconds: 3);
@@ -453,8 +424,7 @@ class _KioskScreenState extends State<KioskScreen>
       unawaited(c.plugins.closeOverlay(overViews));
       return;
     }
-    if (_drawer.value == 0 &&
-        !c.screensaver.isActive &&
+    if (!c.screensaver.isActive &&
         !c.dlna.coversScreen &&
         !_compass.menuVisible.value &&
         !c.launcher.visible.value &&
@@ -482,7 +452,7 @@ class _KioskScreenState extends State<KioskScreen>
     final armed = deadline != null && DateTime.now().isBefore(deadline);
     _backArmedUntil = null;
     final action = decideBack(
-      drawerOpen: _drawer.value > 0,
+      drawerOpen: false,
       armed: armed,
       launcherVisible:
           c.launcher.visible.value ||
@@ -494,7 +464,7 @@ class _KioskScreenState extends State<KioskScreen>
           c.musicLibrary.visible.value ||
           c.nativeDashboards.current.value != null,
       overlayUp: c.browser.overlayUrl.value != null,
-      overlayOnTop: _compass.enabled,
+      overlayOnTop: true,
       cameraViewUp: c.camera.activeViewId.value != null,
       compassCameraView: c.camera.showingCompassView,
       cameraFocused: c.camera.focusedCameraId.value != null,
@@ -504,13 +474,10 @@ class _KioskScreenState extends State<KioskScreen>
       locked: c.kiosk.locked,
       quickMenuAvailable: _quickMenuAvailable,
     );
-    c.log.info(
-      'kiosk',
-      'back: ${action.name} (armed=$armed, drawer=${_drawer.value > 0})',
-    );
+    c.log.info('kiosk', 'back: ${action.name} (armed=$armed)');
     switch (action) {
       // Now Playing as the Compass center: stopping it would only open it
-      // again, so back opens the Menu as it does on any other center.
+      // again, so back opens Quick Controls as it does on any other center.
       case BackAction.stopScreensaver when c.screensaver.nowPlayingIsCenter:
         unawaited(_compass.goMenu());
       // Only the chosen people dismiss it: back does nothing over it.
@@ -521,12 +488,8 @@ class _KioskScreenState extends State<KioskScreen>
       case BackAction.stopDlna:
         c.dlna.userDismiss();
       case BackAction.closeDrawer:
-        _closeDrawer();
       case BackAction.closeDrawerAndBack:
-        dismissToast();
-        _closeDrawer();
-        unawaited(_performBack());
-        _backArmedUntil = DateTime.now().add(_backAgainWindow);
+        break;
       case BackAction.hideLauncher:
         // The library steps back out of an opened album first.
         if (c.musicLibrary.visible.value &&
@@ -552,9 +515,7 @@ class _KioskScreenState extends State<KioskScreen>
       case BackAction.hideCameraView:
         if (_compass.closeToCenter('camera')) break;
         c.camera.hideView();
-      case BackAction.openDrawer when _compass.enabled:
-        // Compass has no drawer. Back walks home to the center, and from
-        // the center opens the Menu, the way it opens the drawer.
+      case BackAction.openDrawer:
         unawaited(
           _compass.current.value.isCenter
               ? _compass.goMenu()
@@ -562,34 +523,8 @@ class _KioskScreenState extends State<KioskScreen>
         );
       // Away from the center, back goes home there, whatever a locked
       // kiosk's menu rules say.
-      case BackAction.back
-          when _compass.enabled && !_compass.current.value.isCenter:
+      case BackAction.back when !_compass.current.value.isCenter:
         unawaited(_compass.goCenter(animated: true));
-      case BackAction.openDrawer:
-        // Mirrors the edge swipe: opening while locked or under a non-admin
-        // profile earns only the permitted menu, never the full admin menu.
-        setState(() => _drawerRestricted = _menuRestrictedByDefault);
-        _drawer.fling(velocity: 1);
-        // Back is the remote's menu key (issue #745), so the arrows start
-        // on the first entry the way they did when left opened the menu.
-        // A touch-driven back leaves Flutter in touch highlight mode and
-        // the focus draws nothing.
-        _focusDrawer();
-        _backArmedUntil = DateTime.now().add(_backAgainWindow);
-        // No toast while the home role is held: a home screen's back has
-        // no app to close and usually no history to step, so there is
-        // nothing to promise — back simply means the menu there. The
-        // double-back window still arms for the times history exists.
-        if (!c.homeLauncher.roleHeld.value) {
-          showToast(
-            context,
-            source: 'back',
-            title: _backWouldLeaveApp
-                ? l10n(context).kioskBackClose
-                : l10n(context).kioskBackAgain,
-            duration: _backAgainWindow,
-          );
-        }
       case BackAction.back:
         unawaited(_performBack());
         _backArmedUntil = DateTime.now().add(_backAgainWindow);
@@ -624,12 +559,8 @@ class _KioskScreenState extends State<KioskScreen>
     }
   }
 
-  bool get _menuRestrictedByDefault =>
-      (c.kiosk.locked && !c.users.activeRole.permissions.admin) ||
-      !c.users.canAdminister;
-
-  /// Whether the locked kiosk still offers the edge swipe: the owner opted
-  /// in (or an admin is currently signed in), and at least one row or the
+  /// Whether the locked kiosk still offers Quick Controls: the owner opted
+  /// in (or an admin is currently signed in), and at least one item or the
   /// profile switcher would actually show.
   bool get _quickMenuAvailable =>
       (c.users.multiUserConfigured && c.users.activeRole.permissions.admin) ||
@@ -637,69 +568,8 @@ class _KioskScreenState extends State<KioskScreen>
           (KioskDrawer.visibleItems(c, restricted: true).isNotEmpty ||
               c.users.showSwitcherInMenus));
 
-  /// Pull-to-refresh as the user experiences it: the Web Browsing toggle,
-  /// minus the kiosk protection that switches the gesture off while the
-  /// device is locked, and minus the screensaver. With Double tap to
-  /// dismiss, the Home Assistant Dashboard screensaver lets touches
-  /// through to the page (discussion #1069), and a pull there must not
-  /// reload it.
-  bool get _ptrEnabled =>
-      !_compass.enabled &&
-      c.settings.get(defs.pullToRefresh) &&
-      !(c.kiosk.locked && c.settings.get(defs.kioskDisablePullRefresh)) &&
-      !c.screensaver.isActive;
-
-  /// The dashboard carousel as the page runs it: the setting, off while
-  /// the screensaver is up for the same reason as [_ptrEnabled]. A swipe
-  /// must not take the screensaver's view away.
-  bool get _carouselEnabled =>
-      !_compass.enabled &&
-      c.settings.get(defs.haDashboardCarousel) &&
-      !c.screensaver.isActive;
-
-  /// Compass's page probe, live while Compass is picked and the
-  /// screensaver is down.
-  bool get _compassPageEnabled => _compass.enabled && !c.screensaver.isActive;
-
-  /// Push the navigation style onto the live page and the native state
-  /// that depends on it: pull to refresh and the carousel stand down
-  /// while Compass is on.
-  Future<void> _syncNavigation() async {
-    await _syncPullToRefresh();
-    await _syncCarousel();
-    await c.browser.runJs('window.__ksCompassEnabled = $_compassPageEnabled;');
-    if (mounted) setState(() {});
-  }
-
-  /// Push the current effective carousel state onto the live page. The
-  /// sync call makes the script act on it now: build the preview strip, or
-  /// tear a disabled one down instead of leaving it mounted.
-  Future<void> _syncCarousel() => c.browser.runJs(
-    'window.__ksCarouselEnabled = $_carouselEnabled;'
-    'if (window.__ksCarouselSync) window.__ksCarouselSync();',
-  );
-
-  /// Push the current effective pull-to-refresh state onto the live WebView:
-  /// the native wrapper and the JS probe both hold their own copy.
-  Future<void> _syncPullToRefresh() async {
-    if (c.browser.hasWebView) {
-      await _pullToRefresh.setEnabled(_ptrEnabled);
-      await c.browser.runJs('window.__ksPtrEnabled = $_ptrEnabled;');
-    }
-  }
-
-  void _drawerDragUpdate(DragUpdateDetails details) {
-    _drawer.value += details.delta.dx / _drawerWidth;
-  }
-
-  void _drawerDragEnd(DragEndDetails details) {
-    final velocity = details.velocity.pixelsPerSecond.dx / _drawerWidth;
-    if (velocity.abs() > 1) {
-      _drawer.fling(velocity: velocity.sign);
-    } else {
-      _drawer.fling(velocity: _drawer.value > 0.5 ? 1 : -1);
-    }
-  }
+  /// Compass's page probe, live while the screensaver is down.
+  bool get _compassPageEnabled => !c.screensaver.isActive;
 
   /// Bumped to force a WebView rebuild for settings that are only read at
   /// creation (mixed content, SSL trust). Rebuilding re-reads initialSettings.
@@ -718,69 +588,8 @@ class _KioskScreenState extends State<KioskScreen>
   /// once, on the first page that sees this marker.
   String? _autoLoginReplace;
 
-  /// Pull-to-refresh, Fully style. The native wrapper handles pages that fit
-  /// the screen; scrollable pages never hand it the gesture (Chromium claims
-  /// every vertical drag), so those report their pulls through the JS probe
-  /// (see pull_to_refresh_script.dart) into [_triggerRefresh]. The spinner is
-  /// ended from onLoadStop / onReceivedError — the reload's own completion —
-  /// never on a timer.
-  late final PullToRefreshController _pullToRefresh = PullToRefreshController(
-    settings: PullToRefreshSettings(
-      enabled: _ptrEnabled,
-      color: const Color(0xFF488284), // brand teal on the stock spinner
-    ),
-    onRefresh: _triggerRefresh,
-  );
-
-  /// One refresh at a time, whichever side asked for it: the guard keeps the
-  /// native gesture and the JS probe from doubling up on pages where both
-  /// fire. Reset when the reload settles — and by [_refreshingFailsafe],
-  /// because the reload is not guaranteed to settle: a pull racing an
-  /// in-flight navigation runs the reload script in a dying document, no
-  /// onLoadStop ever follows, and a guard with no way back would silently
-  /// swallow every pull from then on.
-  bool _refreshing = false;
-  Timer? _refreshingFailsafe;
-
-  /// Returns whether the pull was acted on — the JS probe retracts its
-  /// spinner on a false reply (nothing else would ever end it, since the
-  /// spinner otherwise dies with the reloading document).
-  Future<bool> _triggerRefresh() async {
-    c.log.info(
-      'kiosk',
-      'pull trigger: refreshing=$_refreshing enabled=$_ptrEnabled',
-    );
-    if (_refreshing || !_ptrEnabled) return false;
-    _refreshing = true;
-    _refreshingFailsafe?.cancel();
-    _refreshingFailsafe = Timer(const Duration(seconds: 8), () {
-      _refreshing = false;
-    });
-    // No beginRefreshing here: the native gesture already shows its spinner,
-    // and the JS probe draws (and keeps) its own — awaiting the platform
-    // spinner from a bridge callback is what once held the reload hostage.
-    //
-    // The cache-clearing pull is NOT the menu's Clear web cache: it empties
-    // the HTTP cache and Cache Storage but leaves the service worker
-    // registered (see pullRefreshClearScript — unregistering it mid-session
-    // is what made pages reload themselves half a minute later). A plain
-    // pull is just the reload.
-    if (c.settings.get(defs.pullToRefreshClearCache)) {
-      await InAppWebViewController.clearAllCache();
-      // The wake word models are cached by URL too — a model re-published
-      // on Home Assistant under the same name is invisible until its cache
-      // is dropped, and a clearing pull should mean all the caches. Dropped
-      // before the reload so the page's wake-word handshake re-downloads.
-      await c.commands.execute('clearWakeWordModels', const {});
-      await c.browser.runJs(pullRefreshClearScript);
-    } else {
-      await c.commands.execute('reload', const {});
-    }
-    return true;
-  }
-
   void _closeDisallowedOverlaysForRole() {
-    if (!c.users.multiUserConfigured) return;
+    if (!c.users.rolePermissionsEnforced) return;
     final perms = c.users.activeRole.permissions;
     if (perms.admin) return;
     if ((!perms.media || !perms.musicLibrary) &&
@@ -817,20 +626,6 @@ class _KioskScreenState extends State<KioskScreen>
     if (!c.users.canAdminister && c.nativeDashboards.editor.value != null) {
       c.nativeDashboards.discardEditing();
     }
-    if (!perms.dashboards &&
-        !_compass.enabled &&
-        c.nativeDashboards.current.value != null) {
-      c.nativeDashboards.close();
-    } else if (!c.users.canAccessOtherDashboards && !_compass.enabled) {
-      final open = c.nativeDashboards.current.value;
-      if (open != null &&
-          !c.users.allowsNativeDashboardPath(
-            open.path,
-            effectiveStartUrl: c.effectiveStartUrl,
-          )) {
-        c.nativeDashboards.close();
-      }
-    }
   }
 
   void _syncActiveUserSession({required bool switchedUser}) {
@@ -841,16 +636,8 @@ class _KioskScreenState extends State<KioskScreen>
     _lastEffectiveHaToken = nextToken;
     _lastEffectiveStartUrl = nextStart;
 
-    if (!_compass.enabled &&
-        _drawer.value > 0 &&
-        _menuRestrictedByDefault &&
-        !_quickMenuAvailable) {
-      _closeDrawer();
-    }
-
     if (tokenChanged && c.settings.get(defs.haAutoLogin)) {
       setState(() {
-        _drawerRestricted = _menuRestrictedByDefault;
         _webViewEpoch++;
         _rebuildFromStart = startChanged;
         _autoLoginReplace = '${DateTime.now().microsecondsSinceEpoch}';
@@ -858,31 +645,8 @@ class _KioskScreenState extends State<KioskScreen>
       return;
     }
 
-    setState(() {
-      _drawerRestricted = _menuRestrictedByDefault;
-    });
+    setState(() {});
     unawaited(_applyKioskMode());
-
-    if (startChanged && !_compass.enabled && !isNativeDashboardLink(nextStart)) {
-      final path = c.homeAssistant.viewPathOfUrl(nextStart);
-      if (path != null && path.isNotEmpty) {
-        unawaited(
-          c.homeAssistant.navigateToViewPath(path, awaitSelfHeal: false).then((
-            moved,
-          ) {
-            if (moved != 'navigated' && nextStart.isNotEmpty) {
-              unawaited(c.browser.loadUrl(nextStart));
-            }
-          }),
-        );
-      } else if (nextStart.isNotEmpty) {
-        unawaited(c.browser.loadUrl(nextStart));
-      }
-    } else if (!c.users.canAccessOtherDashboards &&
-        !_compass.enabled &&
-        !isNativeDashboardLink(nextStart)) {
-      _enforcePersonalHaDashboard(c.browser.currentUrl);
-    }
   }
 
   Future<void> _onSettingChanged(SettingChanged e) async {
@@ -927,20 +691,6 @@ class _KioskScreenState extends State<KioskScreen>
     // Scroll lock rides the zoom path: applied live as page CSS, no rebuild.
     if (e.key == defs.disableScrolling.key) {
       await c.browser.runJs(_scrollLockJs);
-      return;
-    }
-    // The carousel's document-start seed is frozen at WebView creation;
-    // flip the live flag so the toggle applies without a reload.
-    if (e.key == defs.haDashboardCarousel.key) {
-      await _syncCarousel();
-      return;
-    }
-    // Same live-flag contract; read only on the touch path, so there is
-    // no strip state to sync.
-    if (e.key == defs.haCarouselOverCards.key) {
-      await c.browser.runJs(
-        'window.__ksCarouselOverCards = ${e.value == true};',
-      );
       return;
     }
     // Haptics and the tap sound share one live-flag contract; the script
@@ -1022,26 +772,20 @@ class _KioskScreenState extends State<KioskScreen>
     // rebuilds the WebView when the master switch changes whether the
     // context-menu suppression is in force).
     if (e.key == defs.kioskEnabled.key) {
+      _closeDisallowedOverlaysForRole();
       setState(() {
         if (c.settings.get(defs.kioskDisableContextMenus)) _webViewEpoch++;
-        // Leaving kiosk mode lifts the quick-actions restriction; an open
-        // drawer regains its full menu in place.
-        if (!c.kiosk.locked) _drawerRestricted = false;
       });
-      // Locking also arms the pull-to-refresh protection (and unlocking
-      // disarms it), so the effective state changes with this key too.
-      await _syncPullToRefresh();
       return;
     }
     // Lockdown Mode (discussion #143): mount or drop the touch shield. On
-    // enable, take back whatever a person had open on the device — drawer,
-    // settings route, launcher — so nothing usable outlives the flip.
+    // enable, take back whatever a person had open on the device — settings
+    // route, launcher — so nothing usable outlives the flip.
     if (e.key == defs.lockdownEnabled.key ||
         e.key == defs.lockdownBlackout.key) {
       setState(() {});
       _syncLockdownCover();
       if (e.key == defs.lockdownEnabled.key && e.value == true) {
-        if (_drawer.value > 0) _closeDrawer();
         if (_settingsOpen) Navigator.of(context).popUntil((r) => r.isFirst);
         c.launcher.visible.value = false;
         c.intercom.rosterVisible.value = false;
@@ -1053,32 +797,15 @@ class _KioskScreenState extends State<KioskScreen>
       }
       return;
     }
-    // The quick-actions toggles decide whether the locked kiosk mounts the
-    // edge swipe at all; revoking the master toggle from the remote admin
-    // also takes an open restricted menu away.
-    if (e.key.startsWith('kiosk.allow_')) {
+    if (e.key == defs.kioskAllowDrawer.key) {
       setState(() {});
-      if (e.key == defs.kioskAllowDrawer.key &&
-          e.value != true &&
-          _drawerRestricted &&
-          _drawer.value > 0) {
-        _closeDrawer();
-      }
       return;
     }
-    // Drawer menu items (issue #1194) and the Music Assistant address
-    // decide which rows the drawer offers, and the drawer is built from
-    // here, so a change in the remote admin shows up on the device without
-    // waiting for the next rebuild.
+    // Quick Controls items and the Music Assistant address decide which
+    // items Quick Controls offers.
     if (e.key == defs.uiDrawerItems.key ||
         e.key == defs.sendspinMaUrl.key ||
         e.key == defs.intercomEnabled.key ||
-        e.key == defs.kioskAllowIntercom.key ||
-        e.key == defs.kioskAllowAlarms.key ||
-        e.key == defs.kioskAllowTimers.key ||
-        e.key == defs.kioskAllowCalendar.key ||
-        e.key == defs.kioskAllowTodo.key ||
-        e.key == defs.kioskAllowMusicLibrary.key ||
         e.key == defs.remoteEnabled.key ||
         e.key == defs.remoteFleetDiscovery.key) {
       setState(() {});
@@ -1103,18 +830,6 @@ class _KioskScreenState extends State<KioskScreen>
       if (mounted && c.proxy.targetOrigin != _webViewProxyOrigin) {
         setState(() => _webViewEpoch++);
       }
-      return;
-    }
-    // Pull-to-refresh toggles live on the existing WebView; the clear-cache
-    // companion is read at pull time and needs nothing here. The kiosk
-    // protection folds into the same effective state.
-    if (e.key == defs.pullToRefresh.key ||
-        e.key == defs.kioskDisablePullRefresh.key) {
-      await _syncPullToRefresh();
-      return;
-    }
-    if (e.key == defs.navStyle.key) {
-      await _syncNavigation();
       return;
     }
     // Wake word detection is negotiated with the Voice Satellite card at page
@@ -1226,7 +941,6 @@ class _KioskScreenState extends State<KioskScreen>
     });
     _profileSwitcherSub = c.bus.on<ProfileSwitcherRequested>().listen((e) {
       if (!mounted || c.kiosk.lockdownActive) return;
-      if (_drawer.value > 0) _closeDrawer();
       unawaited(
         showProfileSwitcherDialog(context, c, targetUserId: e.targetUserId),
       );
@@ -1279,8 +993,6 @@ class _KioskScreenState extends State<KioskScreen>
     // pull gestures stand down with it.
     _saverSub = c.bus.on<ScreensaverStateChanged>().listen((_) {
       _syncNavCapture();
-      unawaited(_syncPullToRefresh());
-      unawaited(_syncCarousel());
       unawaited(
         c.browser.runJs('window.__ksCompassEnabled = $_compassPageEnabled;'),
       );
@@ -1291,37 +1003,18 @@ class _KioskScreenState extends State<KioskScreen>
     });
     // A HOME press with the kiosk as the device's home screen and already in
     // front (issue #219): what every launcher's HOME means, close what is
-    // open and land on the dashboard. One sweep rather than back's one
-    // layer at a time, because HOME is the "get me back" button.
+    // open and land on the dashboard.
     _homeSub = c.bus.on<HomeKeyPressed>().listen((_) {
       if (!mounted) return;
-      if (_drawer.value > 0) _closeDrawer();
       if (_settingsOpen) Navigator.of(context).popUntil((r) => r.isFirst);
       if (c.browser.overlayUrl.value != null) c.browser.dismissOverlay();
       if (!c.kiosk.lockdownActive && c.dlna.coversScreen) {
         c.dlna.userDismiss();
       }
-      if (_compass.enabled) {
-        if (!c.screensaver.faceLocked.value) {
-          unawaited(c.commands.execute('stopScreensaver', const {}));
-        }
-        unawaited(_compass.goCenter());
-        return;
-      }
-      c.launcher.visible.value = false;
-      c.intercom.rosterVisible.value = false;
-      c.alarms.visible.value = false;
-      c.voiceTimers.visible.value = false;
-      c.calendar.visible.value = false;
-      c.todo.visible.value = false;
-      c.musicLibrary.visible.value = false;
-      if (c.camera.activeViewId.value != null) {
-        c.camera.hideView(returnToPreviousApp: false);
-      }
-      // Only the chosen people dismiss it, not HOME.
       if (!c.screensaver.faceLocked.value) {
         unawaited(c.commands.execute('stopScreensaver', const {}));
       }
+      unawaited(_compass.goCenter());
     });
     // The volume key routing follows the player and the screensaver
     // slot (issue #544); the setting rides _onSettingChanged.
@@ -1565,14 +1258,6 @@ class _KioskScreenState extends State<KioskScreen>
       source: haColorSchemeJs(dark: c.homeAssistant.dashboardDark.value),
       injectionTime: UserScriptInjectionTime.AT_DOCUMENT_START,
     ),
-    UserScript(
-      source: 'window.__ksPtrEnabled = $_ptrEnabled;',
-      injectionTime: UserScriptInjectionTime.AT_DOCUMENT_START,
-    ),
-    UserScript(
-      source: pullToRefreshProbeScript,
-      injectionTime: UserScriptInjectionTime.AT_DOCUMENT_START,
-    ),
     // Hides the freeze from the page: while the dashboard is INVISIBLE under
     // the screensaver it keeps reporting itself visible, so web apps do not
     // tear their session down over an optimization they cannot see. Always
@@ -1648,21 +1333,7 @@ class _KioskScreenState extends State<KioskScreen>
       source: haDashboardsWatchScript,
       injectionTime: UserScriptInjectionTime.AT_DOCUMENT_START,
     ),
-    // The dashboard carousel rides the same contract as the pull probe:
-    // always injected, acted on only while its flag is on, so the toggle
-    // needs no reload.
-    UserScript(
-      source:
-          'window.__ksCarouselEnabled = $_carouselEnabled;'
-          'window.__ksCarouselOverCards = '
-          '${c.settings.get(defs.haCarouselOverCards)};',
-      injectionTime: UserScriptInjectionTime.AT_DOCUMENT_START,
-    ),
-    UserScript(
-      source: dashboardCarouselScript,
-      injectionTime: UserScriptInjectionTime.AT_DOCUMENT_START,
-    ),
-    // Compass's page probe: the same always-injected, flag-gated contract.
+    // Compass's page probe: always-injected, flag-gated contract.
     UserScript(
       source: 'window.__ksCompassEnabled = $_compassPageEnabled;',
       injectionTime: UserScriptInjectionTime.AT_DOCUMENT_START,
@@ -1848,11 +1519,7 @@ class _KioskScreenState extends State<KioskScreen>
   /// settings: pauses caused from there (permission grant screens, system
   /// pickers) are legitimate, and the foreground reclaim stands down.
   void _syncMenuBusy() {
-    c.kiosk.menuBusy = _settingsOpen || _drawer.value > 0;
-    // However the drawer closed — key, tap, swipe, the kiosk taking the
-    // screen back — focus must not stay on an entry that just left the
-    // screen: the next arrow press would walk an invisible menu.
-    if (_drawer.value == 0 && _drawerFocus.hasFocus) _drawerFocus.unfocus();
+    c.kiosk.menuBusy = _settingsOpen;
     _syncNavCapture();
   }
 
@@ -1868,7 +1535,6 @@ class _KioskScreenState extends State<KioskScreen>
     final capture =
         _settingsOpen ||
         !(ModalRoute.of(context)?.isCurrent ?? true) ||
-        _drawer.value > 0 ||
         c.screensaver.isActive ||
         c.kiosk.lockdownActive ||
         c.launcher.visible.value ||
@@ -1980,7 +1646,8 @@ class _KioskScreenState extends State<KioskScreen>
     // screensaver already showing takes the ping whatever sits open under
     // it — dismissal is the point then.
     final drivingUi =
-        (_settingsOpen || _drawer.value > 0) && !c.screensaver.isActive;
+        (_settingsOpen || _compass.menuVisible.value) &&
+        !c.screensaver.isActive;
     if (event is KeyDownEvent && !_volumeKeys.contains(key)) {
       if (drivingUi) {
         c.screensaver.extendIdle();
@@ -2028,30 +1695,15 @@ class _KioskScreenState extends State<KioskScreen>
       // confirm, the PIN prompt, a picker.
       routeCovered:
           _settingsOpen || !(ModalRoute.of(context)?.isCurrent ?? true),
-      drawerOpen: _drawer.value > 0,
-      drawerFocused: _drawerFocus.hasFocus,
+      drawerOpen: false,
+      drawerFocused: false,
     )) {
       case KeyNavAction.pass:
         return false;
       case KeyNavAction.swallow:
-        return true;
       case KeyNavAction.focusDrawer:
-        _focusDrawer();
         return true;
     }
-  }
-
-  /// Move focus onto the drawer's first entry, next frame — the pane must
-  /// have rebuilt out of its focus-excluded closed state first.
-  void _focusDrawer() {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || _drawer.status == AnimationStatus.dismissed) return;
-      _drawerFocus.requestFocus();
-      // nextFocus, not a directional search: reading order starts at the
-      // menu's first entry, where a directional bootstrap picked whichever
-      // row its geometry liked best.
-      _drawerFocus.nextFocus();
-    });
   }
 
   /// The kiosk exit gesture: N fast taps (optionally holding the last),
@@ -2072,7 +1724,7 @@ class _KioskScreenState extends State<KioskScreen>
   }
 
   Future<void> _onExitGesture(KioskExitGesture _) async {
-    if (!mounted || _settingsOpen || _drawer.value > 0) return;
+    if (!mounted || _settingsOpen) return;
     // Under lockdown the armed gesture is lockdown's own, and the prize is
     // not the menu but the mode's end — behind the kiosk PIN, exactly as
     // the menu would be. The shields never swallow the taps: they are
@@ -2108,18 +1760,13 @@ class _KioskScreenState extends State<KioskScreen>
       final ok = await _askPin();
       if (!ok || !mounted) return;
     }
-    // Compass has no drawer: the gesture earns the full Menu view, or
-    // Settings itself when the layout holds no Menu.
-    if (_compass.enabled) {
-      if (_compass.layout.holds(CompassView.menu)) {
-        await _compass.goMenu(unlocked: true);
-      } else {
-        await _openSettings();
-      }
-      return;
+    // Compass has no drawer: the gesture earns the full Quick Controls view,
+    // or Settings itself when the layout holds no Quick Controls.
+    if (_compass.layout.holds(CompassView.menu)) {
+      await _compass.goMenu(unlocked: true);
+    } else {
+      await _openSettings();
     }
-    setState(() => _drawerRestricted = false);
-    _drawer.fling(velocity: 1);
   }
 
   /// The locked Menu view's Settings tile: the PIN, when one is set, then
@@ -2202,15 +1849,12 @@ class _KioskScreenState extends State<KioskScreen>
       c.plugins.camera?.presenter = null;
     }
     c.jsApi.detach();
-    _refreshingFailsafe?.cancel();
     HardwareKeyboard.instance.removeHandler(_onKey);
     FocusManager.instance.removeEarlyKeyEventHandler(_onEarlyKey);
-    _drawerFocus.dispose();
     _compass.menuVisible.removeListener(_onOverlayChanged);
     c.nativeDashboards.current.removeListener(_onOverlayChanged);
     _dlnaCover.removeListener(_onOverlayChanged);
     _navView.dispose();
-    _drawer.dispose();
     _compass.dispose();
     _settingsSub?.cancel();
     _gestureSub?.cancel();
@@ -2390,7 +2034,6 @@ class _KioskScreenState extends State<KioskScreen>
         // live dashboard underneath (see initState).
         // In Classic it sits on the dashboard and slides with the drawer.
         // Under Compass it floats over the views instead (below).
-        if (!_compass.enabled) _OverlayHost(container: c),
         dashboardLayerIn(opened: false),
         SendspinPlayerOverlay(container: c),
         if (_consoleOpen)
@@ -2400,208 +2043,69 @@ class _KioskScreenState extends State<KioskScreen>
           ),
       ],
     );
-    // A horizontal drag anywhere on the drawer moves it too — swiping the
-    // menu itself closed is the intuitive gesture, not just swiping the
-    // kiosk. Taps and vertical scrolling inside the menu are untouched
-    // (different gesture axes).
-    final Widget? drawerPane = _compass.enabled
-        ? null
-        : FocusScope(
-            node: _drawerFocus,
-            child: GestureDetector(
-              onHorizontalDragUpdate: _drawerDragUpdate,
-              onHorizontalDragEnd: _drawerDragEnd,
-              child: KioskDrawer(
-                container: c,
-                onClose: _closeDrawer,
-                onSettings: _openSettings,
-                restricted: _drawerRestricted,
-              ),
-            ),
-          );
+    final openedDashboard = _HiddenUnder(
+      listenable: _openedDashboardCover,
+      hidden: () =>
+          _pagesHidden() ||
+          _fullPageCovers() ||
+          screensaverHidesDashboard(c.screensaver.activeView.value),
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          NativeDashboardOverlay(container: c),
+          dashboardLayerIn(opened: true),
+        ],
+      ),
+    );
     return KioskEyebrowProfileHost(
       container: c,
       child: Scaffold(
         backgroundColor: Colors.black,
         body: CompassGestureLayer(
-        controller: _compass,
-        canAnimate: () => _activityAttached,
-        child: Listener(
-          onPointerDown: (_) =>
-              c.bus.publish(const ActivityDetected(source: 'touch')),
-          child: AnimatedBuilder(
-            animation: _drawer,
-            builder: (context, _) {
-              final dx = _drawerWidth * _drawer.value;
-              final open = _drawer.value > 0;
-              // A native dashboard opened by a ks://dashboard link: a page
-              // under the kiosk's own pages, so the launcher, alarms,
-              // timers, calendar and music library its links open come up
-              // over it. It also stops drawing under a screensaver that
-              // covers it, so animated cards cost nothing there.
-              final openedDashboard = _HiddenUnder(
-                listenable: _openedDashboardCover,
-                hidden: () =>
-                    _pagesHidden() ||
-                    _fullPageCovers() ||
-                    screensaverHidesDashboard(c.screensaver.activeView.value),
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    NativeDashboardOverlay(container: c),
-                    dashboardLayerIn(opened: true),
-                  ],
-                ),
-              );
-              return PopScope(
-                // Back is never left to the default pop. Over the bare kiosk
-                // the first press opens the menu instead (discussion #312:
-                // the OS back gesture owns the left edge on gesture
-                // navigation devices, so the menu swipe arrives as a back
-                // press), and everything else back does — close a layer,
-                // step the page's history, leave the app — runs through the
-                // one ladder in _handleBack, which knows kiosk mode and the
-                // home role must never background the app (issue #219): a
-                // home screen never finishes on back, and letting the pop
-                // through either fell to the task below (a Meta Portal's
-                // still-running launcher) or had the system tear down and
-                // relaunch the home Activity on every press. This is the
-                // predictive-back path; devices that still deliver Back as
-                // a KeyEvent are caught in KioskLock before it ever reaches
-                // here, and land in the same ladder via KioskBackPressed.
-                canPop: false,
-                onPopInvokedWithResult: (didPop, _) {
-                  if (didPop) return;
-                  _handleBack();
-                },
-                child: Stack(
-                  fit: StackFit.expand,
-                  // No clip: the default hard-edge clip is floored to whole
-                  // logical pixels when the engine applies it to the WebView's
-                  // platform view, which on fractional-ratio displays (Echo
-                  // Show, 1.21875) shaved the last physical pixel off the right
-                  // and bottom edges. Nothing here needs clipping - every child
-                  // either fills the screen or slides fully off it.
-                  clipBehavior: Clip.none,
-                  children: [
-                    // The kiosk plane, pushed right in step with the drawer.
-                    // It keeps its full size — it slides, it is never squeezed
-                    // (resizing the platform view would reflow the page).
-                    Positioned(
-                      left: dx,
-                      top: 0,
-                      width: size.width + overdraw,
-                      height: size.height + overdraw,
-                      child: ListenableBuilder(
-                        listenable: _planeCover,
-                        child: kioskPlane,
-                        // Its tickers stop with it: the floating player's
-                        // marquee asked for every frame under the page that
-                        // hid it.
-                        builder: (context, child) {
-                          final hidden = _planeHidden;
-                          return Offstage(
-                            offstage: hidden,
-                            child: TickerMode(enabled: !hidden, child: child!),
-                          );
-                        },
-                      ),
+          controller: _compass,
+          canAnimate: () => _activityAttached,
+          child: Listener(
+            onPointerDown: (_) =>
+                c.bus.publish(const ActivityDetected(source: 'touch')),
+            child: PopScope(
+              canPop: false,
+              onPopInvokedWithResult: (didPop, _) {
+                if (didPop) return;
+                _handleBack();
+              },
+              child: Stack(
+                fit: StackFit.expand,
+                clipBehavior: Clip.none,
+                children: [
+                  Positioned(
+                    left: 0,
+                    top: 0,
+                    width: size.width + overdraw,
+                    height: size.height + overdraw,
+                    child: ListenableBuilder(
+                      listenable: _planeCover,
+                      child: kioskPlane,
+                      builder: (context, child) {
+                        final hidden = _planeHidden;
+                        return Offstage(
+                          offstage: hidden,
+                          child: TickerMode(enabled: !hidden, child: child!),
+                        );
+                      },
                     ),
-                    // Without Compass, a native dashboard opened by a link
-                    // slides with the kiosk plane, under the drawer, so the
-                    // menu opened by a swipe or the exit gesture comes up
-                    // beside it as it does beside the start page.
-                    if (!_compass.enabled)
-                      Positioned(
-                        left: dx,
-                        top: 0,
-                        width: size.width,
-                        height: size.height,
-                        child: Stack(
-                          fit: StackFit.expand,
-                          children: [openedDashboard],
-                        ),
-                      ),
-                    // The drawer plane, sliding in from the same seam. While
-                    // fully closed its entries sit just offscreen, still
-                    // built: without the exclusion a directional focus search
-                    // (issue #377) would happily land on them. Status, not
-                    // value, so the pane is focusable the instant an open
-                    // begins — _focusDrawer runs before the first tick moves
-                    // the value off zero.
-                    if (drawerPane != null)
-                      Positioned(
-                        left: dx - _drawerWidth,
-                        top: 0,
-                        bottom: 0,
-                        width: _drawerWidth,
-                        child: ExcludeFocus(
-                          excluding:
-                              _drawer.status == AnimationStatus.dismissed,
-                          child: drawerPane,
-                        ),
-                      ),
-                    // While open, the visible slice of the kiosk closes the
-                    // drawer on tap or drag — no scrim: dimming the content
-                    // would put the drawer visually "above" it again.
-                    if (open)
-                      Positioned(
-                        left: dx,
-                        top: 0,
-                        bottom: 0,
-                        right: 0,
-                        child: GestureDetector(
-                          behavior: HitTestBehavior.opaque,
-                          onTap: _closeDrawer,
-                          onHorizontalDragUpdate: _drawerDragUpdate,
-                          onHorizontalDragEnd: _drawerDragEnd,
-                        ),
-                      ),
-                    // Closed: the edge strip that swipes it open — unless
-                    // kiosk mode holds the door; then only the exit gesture
-                    // (and its PIN) opens the menu, or, when the owner opted
-                    // into quick actions, the same swipe opens the restricted
-                    // one (which mode is decided as the drag starts).
-                    if (!open &&
-                        !_compass.enabled &&
-                        (!_menuRestrictedByDefault || _quickMenuAvailable))
-                      Positioned(
-                        left: 0,
-                        top: 0,
-                        bottom: 0,
-                        width: 48,
-                        child: GestureDetector(
-                          behavior: HitTestBehavior.translucent,
-                          onHorizontalDragStart: (_) {
-                            final want = _menuRestrictedByDefault;
-                            if (_drawerRestricted != want) {
-                              setState(() => _drawerRestricted = want);
-                            }
-                          },
-                          onHorizontalDragUpdate: _drawerDragUpdate,
-                          onHorizontalDragEnd: _drawerDragEnd,
-                        ),
-                      ),
-                    // Over both planes (the drawer included — an outage is
-                    // just as true with the menu open), and under every
-                    // full-screen overlay below, which owns the display while
-                    // it is up.
-                    NetworkToast(container: c),
-                    // Compass's Menu view, in the drawer's place: under every
-                    // page it opens, so they come up over it.
-                    _HiddenUnder(
-                      listenable: _coverAbove,
-                      hidden: _underCover,
-                      child: _CompassMenu(
-                        compass: _compass,
-                        onSettings: _openSettings,
-                        onUnlock: _unlockMenu,
-                      ),
+                  ),
+                  NetworkToast(container: c),
+                  _HiddenUnder(
+                    listenable: _coverAbove,
+                    hidden: _underCover,
+                    child: _CompassMenu(
+                      compass: _compass,
+                      onSettings: _openSettings,
+                      onUnlock: _unlockMenu,
                     ),
-                    // Under Compass, a native dashboard opened by a link
-                    // comes up over the Menu view (see openedDashboard).
-                    if (_compass.enabled) openedDashboard,
-                    // Below the screensaver: an abandoned launcher gives way
+                  ),
+                  openedDashboard,
+                  // Below the screensaver: an abandoned launcher gives way
                     // to it (the manager also closes on screensaver start).
                     _HiddenUnder(
                       listenable: _coverAbove,
@@ -2706,7 +2210,7 @@ class _KioskScreenState extends State<KioskScreen>
                     // Show Music Assistant belongs to no place of the
                     // layout: it floats over whatever view is up, the pages
                     // above included, until it is closed.
-                    if (_compass.enabled) _OverlayHost(container: c),
+                    _OverlayHost(container: c),
                     // Media pushed over DLNA covers the planes, Compass views,
                     // native dashboards, popups and link pages. The screensaver
                     // stays away while it plays and covers it if paused until
@@ -2904,12 +2408,10 @@ class _KioskScreenState extends State<KioskScreen>
                     CompanionInviteOverlay(container: c),
                   ],
                 ),
-              );
-            },
+              ),
           ),
         ),
       ),
-    ),
     );
   }
 
@@ -2982,7 +2484,6 @@ class _KioskScreenState extends State<KioskScreen>
     key: ValueKey(_webViewEpoch),
     initialUrlRequest: URLRequest(url: WebUri(initialUrl)),
     initialUserScripts: UnmodifiableListView(_userScripts),
-    pullToRefreshController: _pullToRefresh,
     initialSettings: InAppWebViewSettings(
       // Hybrid composition, decided twice. Virtual display (false) freed
       // Flutter animations from syncing with the Android UI thread, but it
@@ -3194,11 +2695,6 @@ class _KioskScreenState extends State<KioskScreen>
     onWebViewCreated: (controller) {
       c.browser.attach(controller, freshLoads: freshLoads);
       c.jsApi.attach(controller);
-      // Scrollable pages report their pulls here (see _pullToRefresh).
-      controller.addJavaScriptHandler(
-        handlerName: 'ksPullToRefresh',
-        callback: (_) => _triggerRefresh(),
-      );
       // The page's Home Assistant socket closed (see socket_watch_script).
       // The dashboard watchdog polls for this too; hearing it directly is
       // what turns minutes of a stranded dashboard into seconds.
@@ -3225,20 +2721,11 @@ class _KioskScreenState extends State<KioskScreen>
           args.isNotEmpty ? '${args.first}' : '',
         ),
       );
-      // The carousel reports its drag edges so the native scrollbars
-      // stay asleep during the strip animation (see carousel_script).
       // Compass's page probe: what the touch that just went down lands on.
       controller.addJavaScriptHandler(
         handlerName: 'ksCompassTouch',
         callback: (args) {
           _compass.pageTouched(args.isEmpty ? null : args.first);
-        },
-      );
-      controller.addJavaScriptHandler(
-        handlerName: 'ksCarouselDrag',
-        callback: (args) {
-          final active = args.isNotEmpty && args.first == true;
-          unawaited(c.browser.setDragScrollBars(hidden: active));
         },
       );
       // Touch feedback: one message per accepted tap or slider step (see
@@ -3283,18 +2770,6 @@ class _KioskScreenState extends State<KioskScreen>
       }
     },
     onLoadStop: (controller, url) {
-      _refreshing = false;
-      _refreshingFailsafe?.cancel();
-      _pullToRefresh.endRefreshing();
-      // The document-start seeds of these flags are frozen at WebView
-      // creation; re-assert per load so toggled settings reach pages
-      // loaded later.
-      c.browser.runJs('window.__ksPtrEnabled = $_ptrEnabled;');
-      c.browser.runJs(
-        'window.__ksCarouselEnabled = $_carouselEnabled;'
-        'window.__ksCarouselOverCards = '
-        '${c.settings.get(defs.haCarouselOverCards)};',
-      );
       c.browser.runJs('window.__ksCompassEnabled = $_compassPageEnabled;');
       c.browser.runJs(
         'window.__ksHapticsEnabled = '
@@ -3327,9 +2802,6 @@ class _KioskScreenState extends State<KioskScreen>
     },
     onReceivedError: (controller, request, error) {
       if (request.isForMainFrame ?? true) {
-        _refreshing = false;
-        _refreshingFailsafe?.cancel();
-        _pullToRefresh.endRefreshing();
         c.browser.onLoadError(error.description);
       }
     },

@@ -170,7 +170,7 @@ try:
         panel = page.locator('#tab-device .subpage[data-subpage="Battery Saver Mode"]')
         expect(panel).to_be_visible()
         expect(panel).to_contain_text("Enable Battery Saver Mode")
-        expect(panel).to_contain_text("Show in the kiosk menu")
+        expect(panel).to_contain_text("Show in Quick Controls")
         expect(panel).to_contain_text("Battery Saver status (85%)")
         expect(panel).to_contain_text("Paused while plugged in at or above the minimum battery level.")
         expect(panel).to_contain_text("Settings")

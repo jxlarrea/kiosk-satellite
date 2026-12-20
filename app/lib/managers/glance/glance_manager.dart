@@ -433,11 +433,7 @@ class GlanceManager extends Manager {
     }
     final eval = evaluateTap != null
         ? evaluateTap!(_inView, _atKiosk)
-        : (
-            allowed: !(_settings.get(defs.kioskEnabled) &&
-                _settings.get(defs.kioskDisableGlanceActions)),
-            faceAllowedId: null,
-          );
+        : (allowed: true, faceAllowedId: null);
     if (!eval.allowed) {
       log.info(
         name,
@@ -480,10 +476,8 @@ class GlanceManager extends Manager {
 
   /// Whether an At a Glance tap action is allowed right now.
   @visibleForTesting
-  bool get tapAllowed => evaluateTap != null
-      ? evaluateTap!(_inView, _atKiosk).allowed
-      : !(_settings.get(defs.kioskEnabled) &&
-          _settings.get(defs.kioskDisableGlanceActions));
+  bool get tapAllowed =>
+      evaluateTap != null ? evaluateTap!(_inView, _atKiosk).allowed : true;
 
   /// Whether the configured screensaver mode draws the row: every mode but
   /// the camera grid, where a status row would sit over a live feed, the

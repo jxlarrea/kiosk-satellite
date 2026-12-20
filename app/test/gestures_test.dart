@@ -1140,11 +1140,12 @@ void main() {
       await show();
       expect(executed, isEmpty);
       await settings.set(defs.lockdownEnabled, false);
-      await settings.set(defs.kioskEnabled, true);
-      await settings.set(defs.kioskDisableGestures, true);
+      gestures.fingerCameraArmed = () => false;
+      gestures.fingersAllowedForFaces = (_) => false;
       await show();
       expect(executed, isEmpty);
-      await settings.set(defs.kioskDisableGestures, false);
+      gestures.fingerCameraArmed = () => true;
+      gestures.fingersAllowedForFaces = (_) => true;
       await show();
       expect(executed, hasLength(1));
     });
@@ -1178,17 +1179,18 @@ void main() {
         expect(executed.map((e) => e.$1), ['showAppLauncher']);
       });
 
-      test('lockdown and kiosk Disable Gestures silence them', () async {
+      test('lockdown and role gesture gate silence them', () async {
         await build(mappings);
         await settings.set(defs.lockdownEnabled, true);
         await trigger('other-plugin', 'hardwareKey');
         expect(executed, isEmpty);
         await settings.set(defs.lockdownEnabled, false);
-        await settings.set(defs.kioskEnabled, true);
-        await settings.set(defs.kioskDisableGestures, true);
+        gestures.fingerCameraArmed = () => false;
+        gestures.touchAndClapsAllowed = () => false;
         await trigger('other-plugin', 'hardwareKey');
         expect(executed, isEmpty);
-        await settings.set(defs.kioskDisableGestures, false);
+        gestures.fingerCameraArmed = () => true;
+        gestures.touchAndClapsAllowed = () => true;
         await trigger('other-plugin', 'hardwareKey');
         expect(executed, hasLength(1));
       });
@@ -1217,7 +1219,7 @@ void main() {
           expect(executed, isEmpty);
           await settings.set(defs.lockdownEnabled, false);
           await settings.set(defs.kioskEnabled, true);
-          await settings.set(defs.kioskDisableGestures, true);
+          gestures.touchAndClapsAllowed = () => false;
           expect((await gestures.runPluginSettingAction(action)).ok, isTrue);
           expect(executed.map((e) => e.$1), ['showAppLauncher']);
         },
@@ -1463,10 +1465,10 @@ void main() {
       expect(mic.hasListener, isTrue);
     });
 
-    test('kiosk Disable Gestures covers claps too', () async {
+    test('role gesture gate covers claps too', () async {
       await build(clapMapping);
+      gestures.touchAndClapsAllowed = () => false;
       await settings.set(defs.kioskEnabled, true);
-      await settings.set(defs.kioskDisableGestures, true);
       await settle();
       expect(mic.hasListener, isFalse);
     });

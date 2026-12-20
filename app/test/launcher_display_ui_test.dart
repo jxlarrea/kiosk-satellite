@@ -100,7 +100,7 @@ void main() {
     );
     expect(
       top(tester, 'Open apps in this display'),
-      lessThan(top(tester, 'Show in the kiosk menu')),
+      lessThan(top(tester, 'Show in Quick Controls')),
     );
   });
 
@@ -143,7 +143,7 @@ void main() {
     // After the first group, the hint first, then the apps in order.
     expect(
       top(tester, 'Display per app'),
-      greaterThan(top(tester, 'Show in the kiosk menu')),
+      greaterThan(top(tester, 'Show in Quick Controls')),
     );
     expect(
       top(tester, 'Alpha'),

@@ -1,35 +1,31 @@
 import 'dart:async';
 
-import 'package:flutter/animation.dart';
 import 'package:flutter/foundation.dart';
 
 import '../app_container.dart';
 import '../core/events.dart';
-import '../managers/settings/definitions.dart' as defs;
 import 'compass/compass_controller.dart';
 
-/// Which page or view the kiosk shows, in both navigation styles, and
-/// whether the plugin overlays of the views layer may draw over it.
+/// Which page or view the kiosk shows, and whether the plugin overlays of
+/// the views layer may draw over it.
 ///
 /// The view is the topmost surface in the kiosk's stack, the screensaver
 /// left out (plugins hear it through screensaver.state) except Now
 /// Playing, which reports itself while it is on screen with how it is
 /// drawn. On the dashboard it also names a native dashboard's
-/// confirmation, more info dialog or popup when one is up. Each change is published as [NavigationViewChanged].
+/// confirmation, more info dialog or popup when one is up. Each change is
+/// published as [NavigationViewChanged].
 class NavigationViewTracker {
-  NavigationViewTracker(this.c, this.compass, this.drawer);
+  NavigationViewTracker(this.c, this.compass);
 
   final AppContainer c;
   final CompassController compass;
 
-  /// The Classic drawer: the menu while it is anywhere but closed.
-  final Animation<double> drawer;
-
   final view = ValueNotifier<NavigationViewChanged>(
-    const NavigationViewChanged(mode: 'classic', view: 'dashboard'),
+    const NavigationViewChanged(mode: 'compass', view: 'dashboard'),
   );
 
-  /// The views layer stands down under the screensaver, the menu and a
+  /// The views layer stands down under the screensaver, Quick Controls and a
   /// Compass swipe in motion, whose snapshots already show it. Now Playing
   /// as the Compass view on screen is a view, not a screensaver.
   final viewsLayerHidden = ValueNotifier<bool>(false);
@@ -61,11 +57,8 @@ class NavigationViewTracker {
 
   void start() {
     _inputs.addListener(_sync);
-    drawer.addStatusListener(_onDrawer);
     _sub = c.bus.stream.listen((e) {
-      if (e is ScreensaverStateChanged ||
-          e is FullscreenViewChanged ||
-          (e is SettingChanged && e.key == defs.navStyle.key)) {
+      if (e is ScreensaverStateChanged || e is FullscreenViewChanged) {
         _sync();
       }
     });
@@ -74,20 +67,17 @@ class NavigationViewTracker {
 
   void dispose() {
     _inputs.removeListener(_sync);
-    drawer.removeStatusListener(_onDrawer);
     unawaited(_sub?.cancel());
     view.dispose();
     viewsLayerHidden.dispose();
   }
-
-  void _onDrawer(AnimationStatus _) => _sync();
 
   bool get _nowPlayingUp =>
       c.screensaver.isActive && c.screensaver.nowPlayingShown;
 
   @visibleForTesting
   NavigationViewChanged resolve() {
-    final mode = compass.enabled ? 'compass' : 'classic';
+    const mode = 'compass';
     NavigationViewChanged at(String view, [String? id]) =>
         NavigationViewChanged(mode: mode, view: view, id: id);
     // Top to bottom, as kiosk_screen.dart stacks them.
@@ -107,8 +97,7 @@ class NavigationViewTracker {
     if (c.alarms.visible.value) return at('alarms');
     if (c.intercom.rosterVisible.value) return at('intercom');
     if (c.launcher.visible.value) return at('app_launcher');
-    if (compass.enabled && compass.menuVisible.value) return at('menu');
-    if (drawer.status != AnimationStatus.dismissed) return at('menu');
+    if (compass.menuVisible.value) return at('menu');
     if (c.browser.overlayUrl.value != null) return at('overlay_page');
     // The question an action asks is over a native dashboard's more info
     // dialog, which is over any popup it opened from.
@@ -130,11 +119,9 @@ class NavigationViewTracker {
   bool layerHidden(NavigationViewChanged now) {
     if (compass.overlaysHidden.value) return true;
     if (now.view == 'menu') return true;
-    if (drawer.status != AnimationStatus.dismissed) return true;
     if (c.dlna.coversScreen) return true;
     if (!c.screensaver.isActive) return false;
-    return !(compass.enabled &&
-        now.view == 'now_playing' &&
+    return !(now.view == 'now_playing' &&
         compass.currentView.kind == 'now_playing');
   }
 

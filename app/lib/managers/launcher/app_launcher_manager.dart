@@ -183,41 +183,55 @@ class AppLauncherManager extends Manager with WidgetsBindingObserver {
   @override
   String get name => 'launcher';
 
+  /// Optional role-permission resolver wired by [AppContainer].
+  ({bool restricted, bool appsAllowed, Set<String>? allowedPackages})
+      Function()?
+      resolveRoleAccess;
+
   /// The configured whitelist, decoded fresh so setting changes apply live.
   List<LauncherApp> get apps =>
       decodeLauncherApps(_settings.get(defs.launcherApps));
 
-  /// The whitelist's apps a locked kiosk offers (issue #1067), in the
-  /// whitelist's order.
+  /// The whitelist's apps permitted for the active non-admin role (or Guest
+  /// while Kiosk Mode is locked), in the whitelist's order.
   List<LauncherApp> get kioskApps {
-    final allowed = decodeKioskAllowedApps(
-      _settings.get(defs.kioskAllowedApps),
-    );
+    final access = resolveRoleAccess?.call();
+    if (access == null) return apps;
+    if (!access.appsAllowed) return const [];
+    final allowed = access.allowedPackages;
+    if (allowed == null) return apps;
     return [
       for (final app in apps)
         if (allowed.contains(app.package)) app,
     ];
   }
 
-  /// Whether the open launcher came from the full menu, past the exit
-  /// gesture and PIN. Every other opener gets the locked kiosk's apps.
+  /// Whether the open launcher came from the unlocked admin Quick Controls,
+  /// past the exit gesture and PIN.
   bool _unlocked = false;
 
-  /// What the launcher shows now: the kiosk's apps while kiosk mode is on,
-  /// unless it was opened from the full menu.
-  List<LauncherApp> get shown =>
-      _settings.get(defs.kioskEnabled) && !_unlocked ? kioskApps : apps;
+  /// What the launcher shows now: the role's permitted apps when role
+  /// restrictions apply, unless it was opened from an unlocked admin session.
+  List<LauncherApp> get shown {
+    if (_unlocked) return apps;
+    final access = resolveRoleAccess?.call();
+    if (access == null) {
+      return _settings.get(defs.kioskEnabled) ? kioskApps : apps;
+    }
+    return access.restricted ? kioskApps : apps;
+  }
 
   /// The apps a plugin may open (issue #1122): the launcher's apps, the
-  /// kiosk's apps while kiosk mode is on and none while the launcher is
-  /// off, the Apps action is not allowed or Lockdown Mode holds.
+  /// role's allowed apps when restricted, and none while the launcher is
+  /// off, Apps is not allowed for the active role or Lockdown Mode holds.
   List<LauncherApp> get pluginApps {
     if (!_settings.get(defs.launcherEnabled) ||
         _settings.get(defs.lockdownEnabled)) {
       return const [];
     }
-    if (!_settings.get(defs.kioskEnabled)) return apps;
-    return _settings.get(defs.kioskAllowApps) ? kioskApps : const [];
+    final access = resolveRoleAccess?.call();
+    if (access == null || !access.restricted) return apps;
+    return kioskApps;
   }
 
   /// Opens the launcher. [unlocked] is the full menu's open, which shows

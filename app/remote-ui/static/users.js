@@ -1079,6 +1079,8 @@ function buildUserSubpagePanel(existing) {
   const securityCard = document.createElement('div');
   securityCard.className = 'card';
 
+  let pinSaved = !!existing?.hasPin;
+  let syncReqPinVisibility = () => {};
   pinSecret = secretSettingsRow({
     title: ut('usersFieldPin', 'Personal PIN'),
     description: ut('usersFieldPinHint', '4 to 8 digits used to unlock this profile or approve protected actions.'),
@@ -1093,12 +1095,16 @@ function buildUserSubpagePanel(existing) {
             pinFieldErr?.show(ut('usersErrorPinInvalid', 'Enter a 4 to 8 digit PIN.'), { scroll: false });
             return;
           }
+          pinSaved = true;
+          syncReqPinVisibility();
           saveLive({ pin: val });
         }
       : null,
     onClear: isEdit
       ? () => {
           pinFieldErr?.clear();
+          pinSaved = false;
+          syncReqPinVisibility();
           saveLive({ clearPin: true });
         }
       : null,
@@ -1111,13 +1117,21 @@ function buildUserSubpagePanel(existing) {
     draft.requirePinToSwitch = inp.checked;
     saveLive();
   });
-  securityCard.appendChild(
-    settingsControlRow(
-      reqPinLabel,
-      ut('usersRequirePinSwitchHint', "Ask for this user's PIN before activating their profile by touch."),
-      reqPinSw.el,
-    ).row,
-  );
+  const reqPinRow = settingsControlRow(
+    reqPinLabel,
+    ut('usersRequirePinSwitchHint', "Ask for this user's PIN before activating their profile by touch."),
+    reqPinSw.el,
+  ).row;
+  securityCard.appendChild(reqPinRow);
+  syncReqPinVisibility = () => {
+    const hasTypedPin = !!(pinSecret?.input?.value || '').trim();
+    const activePin = (pinSaved && !pinSecret?.isCleared?.()) || hasTypedPin;
+    reqPinRow.hidden = !activePin;
+  };
+  pinSecret.input.addEventListener('input', syncReqPinVisibility);
+  pinSecret.input.addEventListener('change', syncReqPinVisibility);
+  securityCard.addEventListener('click', () => setTimeout(syncReqPinVisibility, 0));
+  syncReqPinVisibility();
   panel.appendChild(securityCard);
 
   // ---- Group 3: Dashboards ----
@@ -1203,6 +1217,29 @@ function buildUserSubpagePanel(existing) {
       : null,
     onClear: isEdit ? () => saveLive({ clearHaToken: true }) : null,
   });
+  let usePersonalHa = !!existing?.hasHaToken;
+  const usePersonalHaLabel = ut('usersUsePersonalHaToken', 'Use personal access token');
+  const usePersonalHaSw = switchControl(usePersonalHa, usePersonalHaLabel, (inp) => {
+    usePersonalHa = inp.checked;
+    haSecret.row.hidden = !usePersonalHa;
+    if (!usePersonalHa) {
+      haSecret.input.value = '';
+      if (existing?.hasHaToken && isEdit) {
+        saveLive({ clearHaToken: true });
+      }
+    }
+  });
+  haCard.appendChild(
+    settingsControlRow(
+      usePersonalHaLabel,
+      ut(
+        'usersUsePersonalHaTokenHint',
+        'Sign into Home Assistant dashboards and voice commands as this user instead of the main kiosk account.',
+      ),
+      usePersonalHaSw.el,
+    ).row,
+  );
+  haSecret.row.hidden = !usePersonalHa;
   haCard.appendChild(haSecret.row);
   panel.appendChild(haCard);
 
@@ -1211,6 +1248,7 @@ function buildUserSubpagePanel(existing) {
   const calTodoCard = document.createElement('div');
   calTodoCard.className = 'card';
 
+  let syncPrivCalTodoVisibility = () => {};
   const calendarPick = pickField({
     spec: calendarSpec,
     value: draft.calendar,
@@ -1225,6 +1263,7 @@ function buildUserSubpagePanel(existing) {
       if (!out) return;
       draft.calendar = out.id || '';
       calendarPick.setValue(draft.calendar);
+      syncPrivCalTodoVisibility();
       updatePreview();
       saveLive();
     },
@@ -1255,6 +1294,7 @@ function buildUserSubpagePanel(existing) {
       if (!out) return;
       draft.todoList = out.id || '';
       todoPick.setValue(draft.todoList);
+      syncPrivCalTodoVisibility();
       updatePreview();
       saveLive();
     },
@@ -1276,24 +1316,38 @@ function buildUserSubpagePanel(existing) {
   );
   const privCalTodoSw = switchControl(draft.privateCalendarTodo, privCalTodoLabel, (inp) => {
     draft.privateCalendarTodo = inp.checked;
+    syncPrivCalTodoVisibility();
     saveLive();
   });
-  calTodoCard.appendChild(
-    settingsControlRow(
-      privCalTodoLabel,
-      ut(
-        'usersKeepCalendarTodoPrivateHint',
-        "Only show this user's personal calendar and to-do list while their profile is active. Unassigned calendars and lists stay visible to everyone.",
-      ),
-      privCalTodoSw.el,
-    ).row,
-  );
+  const privCalTodoRow = settingsControlRow(
+    privCalTodoLabel,
+    ut(
+      'usersKeepCalendarTodoPrivateHint',
+      "Only show this user's personal calendar and to-do list while their profile is active. Unassigned calendars and lists stay visible to everyone.",
+    ),
+    privCalTodoSw.el,
+  ).row;
+  syncPrivCalTodoVisibility = () => {
+    privCalTodoRow.hidden = !(draft.calendar || draft.todoList || draft.privateCalendarTodo);
+  };
+  syncPrivCalTodoVisibility();
+  calTodoCard.appendChild(privCalTodoRow);
   panel.appendChild(calTodoCard);
 
   // ---- Group 6: Music Assistant ----
-  panel.appendChild(makeSubpageHeading(ut('usersSectionMusicAssistant', 'Music Assistant')));
+  const showMaSection = !!(
+    status?.maConfigured ||
+    (Array.isArray(maUsersCache) && maUsersCache.length > 0) ||
+    draft.musicAssistantUserId ||
+    draft.playlist ||
+    existing?.hasMaToken
+  );
+  const maHeading = makeSubpageHeading(ut('usersSectionMusicAssistant', 'Music Assistant'));
+  maHeading.hidden = !showMaSection;
+  panel.appendChild(maHeading);
   const maCard = document.createElement('div');
   maCard.className = 'card';
+  maCard.hidden = !showMaSection;
 
   const playlistWrap = document.createElement('div');
   playlistWrap.className = 'plugin-choice users-row-control users-picker-choice';
@@ -1424,13 +1478,40 @@ function buildUserSubpagePanel(existing) {
       : null,
     onClear: isEdit ? () => saveLive({ clearMaToken: true }) : null,
   });
+  let useManualMa = !!(existing?.hasMaToken && !draft.musicAssistantUserId);
+  const useManualMaLabel = ut('usersUseManualMaToken', 'Use manual access token');
+  const useManualMaSw = switchControl(useManualMa, useManualMaLabel, (inp) => {
+    useManualMa = inp.checked;
+    maSecret.row.hidden = !useManualMa;
+    if (!useManualMa) {
+      maSecret.input.value = '';
+      if (existing?.hasMaToken && isEdit) {
+        saveLive({ clearMaToken: true });
+      }
+    }
+  });
+  maCard.appendChild(
+    settingsControlRow(
+      useManualMaLabel,
+      ut(
+        'usersUseManualMaTokenHint',
+        'Paste a token manually if the main Music Assistant token does not have admin access to create one automatically.',
+      ),
+      useManualMaSw.el,
+    ).row,
+  );
+  maSecret.row.hidden = !useManualMa;
   maCard.appendChild(maSecret.row);
   panel.appendChild(maCard);
 
   // ---- Group 7: Ground Control (Placed AFTER Music Assistant) ----
-  panel.appendChild(makeSubpageHeading(ut('usersSectionGroundControl', 'Ground Control')));
+  const showGcSection = !!(status?.gcConfigured || gcPeople.length > 0 || draft.groundControlId);
+  const gcHeading = makeSubpageHeading(ut('usersSectionGroundControl', 'Ground Control'));
+  gcHeading.hidden = !showGcSection;
+  panel.appendChild(gcHeading);
   const gcCard = document.createElement('div');
   gcCard.className = 'card';
+  gcCard.hidden = !showGcSection;
 
   const gcSelect = document.createElement('select');
   gcSelect.className = 'field users-row-control';
@@ -1555,6 +1636,7 @@ function defaultHouseholdRolePermissions() {
     cameras: true,
     intercom: true,
     apps: true,
+    allowedApps: null,
     controls: true,
     gestures: true,
     glanceActions: true,
@@ -1605,6 +1687,9 @@ function buildRoleSubpagePanel(existing) {
     calendarDelete: normalizeRoleOverride(src.calendarDelete),
     todoEdit: normalizeRoleOverride(src.todoEdit),
     todoDelete: normalizeRoleOverride(src.todoDelete),
+    allowedApps: Array.isArray(src.allowedApps)
+      ? src.allowedApps.filter((p) => typeof p === 'string' && p.trim()).map((p) => p.trim())
+      : null,
     gestures: src.gestures !== undefined
       ? !!src.gestures
       : (legacyGesturesGlance !== undefined ? legacyGesturesGlance : base.gestures),
@@ -1657,6 +1742,7 @@ function buildRoleSubpagePanel(existing) {
       cameras: !!perms.cameras,
       intercom: !!perms.intercom,
       apps: !!perms.apps,
+      allowedApps: Array.isArray(perms.allowedApps) ? perms.allowedApps : null,
       controls: !!perms.controls,
       gestures: !!perms.gestures,
       glanceActions: !!perms.glanceActions,
@@ -2088,23 +2174,84 @@ function buildRoleSubpagePanel(existing) {
     const extraHeading = makeSubpageHeading(ut('usersSectionCamerasIntercomApps', 'Cameras, Intercom & Apps'));
     const extraCard = document.createElement('div');
     extraCard.className = 'card';
-    extraCard.append(
-      makeSwitchRow({
-        key: 'cameras',
-        title: ut('usersPermCamerasTitle', 'Camera Streams'),
-        desc: ut('usersPermCamerasDesc', 'Open camera stream views.'),
-      }),
-      makeSwitchRow({
-        key: 'intercom',
-        title: ut('usersPermIntercomTitle', 'Intercom'),
-        desc: ut('usersPermIntercomDesc', 'Place room-to-room intercom calls.'),
-      }),
-      makeSwitchRow({
-        key: 'apps',
-        title: ut('usersPermAppsTitle', 'App Launcher'),
-        desc: ut('usersPermAppsDesc', 'Launch allowed Android apps.'),
-      }),
-    );
+    const camerasRow = makeSwitchRow({
+      key: 'cameras',
+      title: ut('usersPermCamerasTitle', 'Camera Streams'),
+      desc: ut('usersPermCamerasDesc', 'Open camera stream views.'),
+    });
+    const intercomRow = makeSwitchRow({
+      key: 'intercom',
+      title: ut('usersPermIntercomTitle', 'Intercom'),
+      desc: ut('usersPermIntercomDesc', 'Place room-to-room intercom calls.'),
+    });
+    const appsMasterRow = makeSwitchRow({
+      key: 'apps',
+      title: ut('usersPermAppsTitle', 'App Launcher'),
+      desc: ut('usersPermAppsDesc', 'Launch allowed Android apps.'),
+    });
+    const getConfiguredLauncherApps = () => {
+      try {
+        const enabled = (state.settings || []).find((o) => o.key === 'launcher.enabled')?.value === true;
+        if (!enabled) return [];
+        const raw = (state.settings || []).find((o) => o.key === 'launcher.apps')?.value || '[]';
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed)
+          ? parsed.filter((a) => a && typeof a.package === 'string' && a.package.trim())
+          : [];
+      } catch (_) {
+        return [];
+      }
+    };
+    const buildAllowedAppsRows = () => {
+      const configured = getConfiguredLauncherApps();
+      const allowAll = !Array.isArray(perms.allowedApps);
+      const allTitle = ut('usersPermAllAppsTitle', 'Allow all launcher apps');
+      const allSw = switchControl(allowAll, allTitle, (inp) => {
+        if (inp.checked) {
+          perms.allowedApps = null;
+        } else {
+          perms.allowedApps = configured.map((a) => a.package.trim());
+        }
+        nonAdminSnapshot = { ...perms };
+        runSync();
+        saveLive();
+      });
+      const out = [
+        settingsControlRow(
+          allTitle,
+          ut('usersPermAllAppsDesc', 'Allow opening every app configured in Settings > App Launcher.'),
+          allSw.el,
+        ).row,
+      ];
+      if (!allowAll) {
+        if (!configured.length) {
+          const noteRow = document.createElement('div');
+          noteRow.className = 'row';
+          noteRow.style.cssText = 'font-size:13.5px;color:var(--muted);';
+          noteRow.textContent = ut('usersPermAppsEmptyHint', 'Add apps in Settings > App Launcher first.');
+          out.push(noteRow);
+        } else {
+          const allowedSet = new Set(perms.allowedApps);
+          configured.forEach((app) => {
+            const pkg = app.package.trim();
+            const label = app.label || pkg;
+            const sw = switchControl(allowedSet.has(pkg), label, (inp) => {
+              const next = new Set(perms.allowedApps || []);
+              if (inp.checked) next.add(pkg);
+              else next.delete(pkg);
+              perms.allowedApps = [
+                ...configured.map((a) => a.package.trim()).filter((p) => next.has(p)),
+                ...(perms.allowedApps || []).filter((p) => !configured.some((a) => a.package.trim() === p) && next.has(p)),
+              ];
+              nonAdminSnapshot = { ...perms };
+              saveLive();
+            });
+            out.push(settingsControlRow(label, pkg, sw.el).row);
+          });
+        }
+      }
+      return out;
+    };
     nonAdminHost.append(extraHeading, extraCard);
 
     syncers.push(() => {
@@ -2136,6 +2283,12 @@ function buildRoleSubpagePanel(existing) {
       alarmsCard.replaceChildren(
         alarmsMasterRow,
         ...(perms.alarmsTimers ? [alarmsManageRow] : []),
+      );
+      extraCard.replaceChildren(
+        camerasRow,
+        intercomRow,
+        appsMasterRow,
+        ...(perms.apps ? buildAllowedAppsRows() : []),
       );
     });
   }
@@ -2472,7 +2625,7 @@ function syncSubpages(tab, { force = false } = {}) {
 }
 
 function buildActiveUserRow() {
-  if (!status || isHeadless()) return null;
+  if (!status || isHeadless() || !status.multiUserConfigured) return null;
   const allUsers = [...(status.users || []), status.guest].filter(Boolean);
   const active = allUsers.find((u) => u.id === status.activeUserId) || status.guest;
   if (!active) return null;
@@ -2616,12 +2769,12 @@ function draw({ forceSubpages = false } = {}) {
 
   putTop(tab, topNodes);
 
-  // 4. This Kiosk Section
+  // 4. Profile Switching on This Kiosk Section
   const drawerRow = tab.querySelector('[data-key="users.show_in_drawer"]');
   const thisKioskCard = drawerRow?.closest('.card');
   const thisKioskHeading = thisKioskCard?.previousElementSibling;
   if (thisKioskCard) {
-    if (isHeadless()) {
+    if (isHeadless() || !status.multiUserConfigured) {
       thisKioskCard.style.display = 'none';
       if (thisKioskHeading?.classList.contains('card-title')) {
         thisKioskHeading.style.display = 'none';
@@ -2631,6 +2784,21 @@ function draw({ forceSubpages = false } = {}) {
       thisKioskCard.style.display = '';
       if (thisKioskHeading?.classList.contains('card-title')) {
         thisKioskHeading.style.display = '';
+        thisKioskHeading.textContent = ut('usersSectionThisKiosk', 'Profile Switching on This Kiosk');
+      }
+      const syncPinRows = () => {
+        const anyPin = !!status?.anyPinSwitchUser;
+        ['users.vision_switch_pin', 'users.voice_switch_pin'].forEach((k) => {
+          const r = thisKioskCard.querySelector(`[data-key="${k}"]`);
+          if (r) r.hidden = !anyPin;
+        });
+      };
+      syncPinRows();
+      if (!thisKioskCard.dataset.pinWatcher) {
+        thisKioskCard.dataset.pinWatcher = '1';
+        document.addEventListener('ks-settings', () => {
+          if (thisKioskCard.isConnected) setTimeout(syncPinRows, 0);
+        });
       }
 
       let defaultRow = thisKioskCard.querySelector('.users-kiosk-row[data-users-kiosk="default"]');
@@ -2742,6 +2910,14 @@ export async function refreshUsersPage() {
     return;
   }
   draw();
+}
+
+export async function openGuestRolePermissions() {
+  if (!status) await load();
+  showTab('users');
+  draw();
+  const guestRole = (status?.roles || []).find((r) => r.id === 'guest');
+  if (guestRole) openRoleSubpage(guestRole);
 }
 
 export function renderUsersPage() {

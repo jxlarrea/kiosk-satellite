@@ -192,8 +192,8 @@ void main() {
       await pump();
       expect(listens, 1);
 
+      motion.handsHeldOverride = () => true;
       await settings.set(defs.kioskEnabled, true);
-      await settings.set(defs.kioskDisableGestures, true);
       await pump();
       expect(sink, isNull);
     },

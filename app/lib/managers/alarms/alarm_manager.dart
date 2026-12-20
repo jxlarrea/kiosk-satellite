@@ -284,8 +284,6 @@ class AlarmManager extends Manager {
               e.key == defs.alarmsSilenceAfterMinutes.key ||
               e.key == defs.alarmsSkipMinutes.key) {
             unawaited(_check());
-          } else if (e.key == defs.kioskAllowAlarms.key && e.value != true) {
-            visible.value = false;
           }
         }),
       )

@@ -594,7 +594,6 @@ void main() {
         'stopScreensaver',
         'hideCameraView',
         'showLinkPage',
-        'closeNativeDashboard',
       ]);
       expect(ran[2].$2, {
         'url': 'http://ha.test:8123/local/labels.html?size=62#search',
@@ -621,9 +620,8 @@ void main() {
         ],
       );
 
-      // Under Compass the link page floats over the views, which stay.
+      // The link page floats over the views, which stay.
       ran.clear();
-      await settings.set(defs.navStyle, 'compass');
       await commands.execute('haNavigate', {
         'path': 'local/labels.html',
         'linkPage': true,

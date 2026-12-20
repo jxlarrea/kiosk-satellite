@@ -73,8 +73,8 @@ const settingMessageIds = <String, Map<String, String>>{
     "description": "settingUiToastsHiddenDescription",
   },
   "ui.drawer_items": {
-    "title": "settingUiDrawerItemsTitle",
-    "description": "settingUiDrawerItemsDescription",
+    "title": "settingQuickControlsItemsTitle",
+    "description": "settingQuickControlsItemsDesc",
   },
   "device.hostname": {
     "title": "settingDeviceHostnameTitle",
@@ -177,16 +177,8 @@ const settingMessageIds = <String, Map<String, String>>{
     "description": "settingHaKioskHideSidebarDescription",
   },
   "ha.kiosk_menu": {
-    "title": "settingShowInKioskMenuTitle",
-    "description": "settingUiDrawerItemsDescription",
-  },
-  "ha.dashboard_carousel": {
-    "title": "settingHaDashboardCarouselTitle",
-    "description": "settingHaDashboardCarouselDescription",
-  },
-  "ha.carousel_over_cards": {
-    "title": "settingHaCarouselOverCardsTitle",
-    "description": "settingHaCarouselOverCardsDescription",
+    "title": "settingShowInQuickControlsTitle",
+    "description": "settingQuickControlsItemsDesc",
   },
   "ha.haptics": {
     "title": "settingHaHapticsTitle",
@@ -265,8 +257,8 @@ const settingMessageIds = <String, Map<String, String>>{
     "description": "settingHaHoldReleaseMinutesDescription",
   },
   "ha.hold_menu": {
-    "title": "settingShowInKioskMenuTitle",
-    "description": "settingUiDrawerItemsDescription",
+    "title": "settingShowInQuickControlsTitle",
+    "description": "settingQuickControlsItemsDesc",
   },
   "browser.cutout_mode": {
     "title": "settingBrowserCutoutModeTitle",
@@ -601,8 +593,8 @@ const settingMessageIds = <String, Map<String, String>>{
     "description": "settingScreensaverPixelShiftDescription",
   },
   "screensaver.menu": {
-    "title": "settingShowInKioskMenuTitle",
-    "description": "settingUiDrawerItemsDescription",
+    "title": "settingShowInQuickControlsTitle",
+    "description": "settingQuickControlsItemsDesc",
   },
   "screensaver.follow_animation_scale": {
     "title": "settingScreensaverFollowAnimationScaleTitle",
@@ -1196,14 +1188,6 @@ const settingMessageIds = <String, Map<String, String>>{
     "title": "settingAutoReloadOnErrorTitle",
     "description": "settingAutoReloadOnErrorDescription",
   },
-  "browser.pull_to_refresh": {
-    "title": "settingPullToRefreshTitle",
-    "description": "settingPullToRefreshDescription",
-  },
-  "browser.pull_to_refresh_clear_cache": {
-    "title": "settingPullToRefreshClearCacheTitle",
-    "description": "settingPullToRefreshClearCacheDescription",
-  },
   "browser.render_scale": {
     "title": "settingBrowserRenderScaleTitle",
     "description": "settingBrowserRenderScaleDescription",
@@ -1334,15 +1318,15 @@ const settingMessageIds = <String, Map<String, String>>{
   },
   "sendspin.ma_token": {
     "title": "settingSendspinMaTokenTitle",
-    "description": "settingSendspinMaTokenDescription",
+    "description": "settingSendspinMaTokenDescQc",
   },
   "sendspin.ma_shortcut": {
-    "title": "settingShowInKioskMenuTitle",
-    "description": "settingUiDrawerItemsDescription",
+    "title": "settingShowInQuickControlsTitle",
+    "description": "settingQuickControlsItemsDesc",
   },
   "sendspin.ma_open_fullscreen": {
     "title": "settingSendspinMaOpenFullscreenTitle",
-    "description": "settingSendspinMaOpenFullscreenDescription",
+    "description": "settingSendspinMaOpenFullscreenDescQc",
   },
   "sendspin.ma_auto_close": {
     "title": "settingSendspinMaAutoCloseTitle",
@@ -1350,7 +1334,7 @@ const settingMessageIds = <String, Map<String, String>>{
   },
   "sendspin.ma_hide_close": {
     "title": "settingSendspinMaHideCloseTitle",
-    "description": "settingSendspinMaHideCloseDescription",
+    "description": "settingSendspinMaHideCloseDescQc",
   },
   "sendspin.ma_zoom": {
     "title": "settingBrowserZoomTitle",
@@ -1377,8 +1361,8 @@ const settingMessageIds = <String, Map<String, String>>{
     "description": "settingSendspinDismissKeepsPlayingDescription",
   },
   "sendspin.player_shortcut": {
-    "title": "settingShowInKioskMenuTitle",
-    "description": "settingUiDrawerItemsDescription",
+    "title": "settingShowInQuickControlsTitle",
+    "description": "settingQuickControlsItemsDesc",
   },
   "sendspin.fullscreen": {
     "title": "settingSendspinFullscreenTitle",
@@ -1445,8 +1429,8 @@ const settingMessageIds = <String, Map<String, String>>{
     "description": "settingSendspinFullscreenMotionDescription",
   },
   "sendspin.fullscreen_shortcut": {
-    "title": "settingShowInKioskMenuTitle",
-    "description": "settingUiDrawerItemsDescription",
+    "title": "settingShowInQuickControlsTitle",
+    "description": "settingQuickControlsItemsDesc",
   },
   "sendspin.speaker_pill": {
     "title": "settingSendspinSpeakerPillTitle",
@@ -1501,8 +1485,8 @@ const settingMessageIds = <String, Map<String, String>>{
     "description": "settingIntercomKeyDescription",
   },
   "intercom.menu": {
-    "title": "settingShowInKioskMenuTitle",
-    "description": "settingUiDrawerItemsDescription",
+    "title": "settingShowInQuickControlsTitle",
+    "description": "settingQuickControlsItemsDesc",
   },
   "intercom.answer_mode": {
     "title": "settingIntercomAnswerModeTitle",
@@ -1562,11 +1546,11 @@ const settingMessageIds = <String, Map<String, String>>{
   },
   "kiosk.exit_gesture": {
     "title": "settingKioskExitGestureTitle",
-    "description": "settingKioskExitGestureDescription",
+    "description": "settingKioskExitGestureDescQc",
   },
   "kiosk.pin": {
     "title": "settingKioskPinTitle",
-    "description": "settingKioskPinDescription",
+    "description": "settingKioskPinDescQc",
   },
   "kiosk.disable_status_bar": {
     "title": "settingKioskDisableStatusBarTitle",
@@ -1588,73 +1572,9 @@ const settingMessageIds = <String, Map<String, String>>{
     "title": "settingKioskDisableContextMenusTitle",
     "description": "settingKioskDisableContextMenusDescription",
   },
-  "kiosk.disable_pull_to_refresh": {
-    "title": "settingKioskDisablePullRefreshTitle",
-    "description": "settingKioskDisablePullRefreshDescription",
-  },
-  "kiosk.disable_gestures": {
-    "title": "settingKioskDisableGesturesTitle",
-    "description": "settingKioskDisableGesturesDescription",
-  },
-  "kiosk.disable_glance_actions": {
-    "title": "settingKioskDisableGlanceActionsTitle",
-    "description": "settingKioskDisableGlanceActionsDescription",
-  },
   "kiosk.allow_drawer": {
-    "title": "settingKioskAllowDrawerTitle",
-    "description": "settingKioskAllowQuickControlsDescription",
-  },
-  "kiosk.allow_dashboard": {
-    "title": "settingKioskAllowDashboardTitle",
-    "description": "settingKioskAllowDashboardDescription",
-  },
-  "kiosk.allow_ha_kiosk": {
-    "title": "settingKioskAllowHaKioskTitle",
-    "description": "settingKioskAllowHaKioskDescription",
-  },
-  "kiosk.allow_camera": {
-    "title": "settingKioskAllowCameraTitle",
-    "description": "settingKioskAllowCameraDescription",
-  },
-  "kiosk.allow_intercom": {
-    "title": "settingKioskAllowIntercomTitle",
-    "description": "settingKioskAllowIntercomDescription",
-  },
-  "kiosk.allow_music": {
-    "title": "settingKioskAllowMusicTitle",
-    "description": "settingKioskAllowMusicDescription",
-  },
-  "kiosk.allow_sendspin_player": {
-    "title": "settingKioskAllowSendspinPlayerTitle",
-    "description": "settingKioskAllowSendspinPlayerDescription",
-  },
-  "kiosk.allow_screensaver": {
-    "title": "settingKioskAllowScreensaverTitle",
-    "description": "settingKioskAllowScreensaverDescription",
-  },
-  "kiosk.allow_hold": {
-    "title": "settingKioskAllowHoldTitle",
-    "description": "settingKioskAllowHoldDescription",
-  },
-  "kiosk.allow_lockdown": {
-    "title": "settingKioskAllowLockdownTitle",
-    "description": "settingKioskAllowLockdownDescription",
-  },
-  "kiosk.allow_battery_saver": {
-    "title": "settingKioskAllowBatterySaverTitle",
-    "description": "settingKioskAllowBatterySaverDescription",
-  },
-  "kiosk.allow_theme": {
-    "title": "settingKioskAllowThemeTitle",
-    "description": "settingKioskAllowThemeDescription",
-  },
-  "kiosk.allow_apps": {
-    "title": "settingKioskAllowAppsTitle",
-    "description": "settingKioskAllowAppsDescription",
-  },
-  "kiosk.allowed_apps": {
-    "title": "settingKioskAllowedAppsTitle",
-    "description": "settingKioskAllowedAppsDescription",
+    "title": "settingKioskAllowQuickControlsLockedTitle",
+    "description": "settingKioskAllowQuickControlsLockedDesc",
   },
   "home.enabled": {
     "title": "settingHomeLauncherEnabledTitle",
@@ -1689,8 +1609,8 @@ const settingMessageIds = <String, Map<String, String>>{
     "description": "settingLauncherAutoReturnHoldDescription",
   },
   "launcher.menu": {
-    "title": "settingShowInKioskMenuTitle",
-    "description": "settingUiDrawerItemsDescription",
+    "title": "settingShowInQuickControlsTitle",
+    "description": "settingQuickControlsItemsDesc",
   },
   "gestures.clap_strictness": {
     "title": "settingClapStrictnessTitle",
@@ -1709,12 +1629,12 @@ const settingMessageIds = <String, Map<String, String>>{
     "description": "settingLockdownEnabledDescription",
   },
   "lockdown.menu": {
-    "title": "settingShowInKioskMenuTitle",
-    "description": "settingUiDrawerItemsDescription",
+    "title": "settingShowInQuickControlsTitle",
+    "description": "settingQuickControlsItemsDesc",
   },
   "lockdown.auto_unlock_minutes": {
     "title": "settingLockdownAutoUnlockMinutesTitle",
-    "description": "settingLockdownAutoUnlockMinutesDescription",
+    "description": "settingLockdownAutoUnlockDescQc",
   },
   "lockdown.blackout": {
     "title": "settingLockdownBlackoutTitle",
@@ -2248,14 +2168,6 @@ const settingMessageIds = <String, Map<String, String>>{
     "title": "settingVoiceWakeSoundTitle",
     "description": "settingVoiceWakeSoundDescription",
   },
-  "kiosk.allow_alarms": {
-    "title": "settingKioskAllowAlarmsTitle",
-    "description": "settingKioskAllowAlarmsDescription",
-  },
-  "kiosk.allow_timers": {
-    "title": "settingKioskAllowTimersTitle",
-    "description": "settingKioskAllowTimersDescription",
-  },
   "screensaver.clock_alarm_takeover": {
     "title": "settingScreensaverClockAlarmTakeoverTitle",
     "description": "settingScreensaverClockAlarmTakeoverDescription",
@@ -2325,8 +2237,8 @@ const settingMessageIds = <String, Map<String, String>>{
     "description": "settingAlarmsTtsVoiceDescription",
   },
   "alarms.menu": {
-    "title": "settingShowInKioskMenuTitle",
-    "description": "settingUiDrawerItemsDescription",
+    "title": "settingShowInQuickControlsTitle",
+    "description": "settingQuickControlsItemsDesc",
   },
   "voice.realtime_instructions": {
     "title": "settingVoiceRealtimeInstructionsTitle",
@@ -2733,16 +2645,12 @@ const settingMessageIds = <String, Map<String, String>>{
     "description": "settingCalendarAllowDeleteDescription",
   },
   "calendar.menu": {
-    "title": "settingShowInKioskMenuTitle",
-    "description": "settingUiDrawerItemsDescription",
+    "title": "settingShowInQuickControlsTitle",
+    "description": "settingQuickControlsItemsDesc",
   },
   "calendar.idle_close_minutes": {
     "title": "settingCalendarIdleCloseMinutesTitle",
     "description": "settingIdleCloseCompassDescription",
-  },
-  "kiosk.allow_calendar": {
-    "title": "settingKioskAllowCalendarTitle",
-    "description": "settingKioskAllowCalendarDescription",
   },
   "screensaver.celestial_coordinates": {
     "title": "settingScreensaverCelestialCoordinatesTitle",
@@ -2861,16 +2769,12 @@ const settingMessageIds = <String, Map<String, String>>{
     "description": "settingVoiceAmazonLocaleDescription",
   },
   "library.menu": {
-    "title": "settingShowInKioskMenuTitle",
-    "description": "settingUiDrawerItemsDescription",
+    "title": "settingShowInQuickControlsTitle",
+    "description": "settingQuickControlsItemsDesc",
   },
   "library.idle_close_minutes": {
     "title": "settingCalendarIdleCloseMinutesTitle",
     "description": "settingIdleCloseCompassDescription",
-  },
-  "kiosk.allow_music_library": {
-    "title": "libraryTitle",
-    "description": "settingKioskAllowMusicLibraryDescription",
   },
   "library.source": {
     "title": "librarySource",
@@ -2928,10 +2832,6 @@ const settingMessageIds = <String, Map<String, String>>{
     "title": "settingIntercomVideoQualityTitle",
     "description": "settingIntercomVideoQualityDescription",
   },
-  "nav.style": {
-    "title": "settingNavStyleTitle",
-    "description": "settingNavStyleDescription",
-  },
   "nav.compass_layout": {
     "title": "settingNavCompassLayoutTitle",
     "description": "settingNavCompassLayoutViewsDescription",
@@ -2949,8 +2849,8 @@ const settingMessageIds = <String, Map<String, String>>{
     "description": "settingNavCompassReturnMinutesDescription",
   },
   "nav.compass_menu_items": {
-    "title": "settingNavCompassMenuItemsTitle",
-    "description": "settingNavQuickControlsItemsDescription",
+    "title": "settingQuickControlsItemsTitle",
+    "description": "settingQuickControlsItemsDesc",
   },
   "web.geolocation": {
     "title": "settingWebGeolocationTitle",
@@ -2973,8 +2873,8 @@ const settingMessageIds = <String, Map<String, String>>{
     "description": "settingTimersShowBeforeEndDescription",
   },
   "timers.menu": {
-    "title": "settingShowInKioskMenuTitle",
-    "description": "settingUiDrawerItemsDescription",
+    "title": "settingShowInQuickControlsTitle",
+    "description": "settingQuickControlsItemsDesc",
   },
   "timers.enabled": {
     "title": "settingTimersEnabledTitle",
@@ -3193,8 +3093,8 @@ const settingMessageIds = <String, Map<String, String>>{
     "description": "settingBatterySaverEnabledDescription",
   },
   "battery_saver.menu": {
-    "title": "settingShowInKioskMenuTitle",
-    "description": "settingUiDrawerItemsDescription",
+    "title": "settingShowInQuickControlsTitle",
+    "description": "settingQuickControlsItemsDesc",
   },
   "battery_saver.disable_when_plugged": {
     "title": "settingBatterySaverDisableWhenPluggedTitle",
@@ -3261,20 +3161,16 @@ const settingMessageIds = <String, Map<String, String>>{
     "description": "settingTodoFaceFocusDescription",
   },
   "todo.menu": {
-    "title": "settingShowInKioskMenuTitle",
-    "description": "settingUiDrawerItemsDescription",
+    "title": "settingShowInQuickControlsTitle",
+    "description": "settingQuickControlsItemsDesc",
   },
   "todo.idle_close_minutes": {
     "title": "settingCalendarIdleCloseMinutesTitle",
     "description": "settingIdleCloseCompassDescription",
   },
-  "kiosk.allow_todo": {
-    "title": "todoTitle",
-    "description": "settingKioskAllowTodoDescription",
-  },
   "users.show_in_drawer": {
-    "title": "settingUsersShowInDrawerTitle",
-    "description": "settingUsersShowInDrawerDescription",
+    "title": "settingUsersAllowManualSwitchTitle",
+    "description": "settingUsersAllowManualSwitchDesc",
   },
   "users.idle_revert_minutes": {
     "title": "settingUsersIdleRevertMinutesTitle",

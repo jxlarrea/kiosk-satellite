@@ -700,6 +700,26 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    // Progressive disclosure: Music Assistant and Ground Control stay hidden until configured,
+    // and Require PIN when switching manually stays hidden until a PIN is entered.
+    expect(find.text('Music Assistant'), findsNothing);
+    expect(find.text('Ground Control'), findsNothing);
+    expect(find.text('Require PIN when switching manually'), findsNothing);
+
+    await container.settings.set(defs.sendspinMaUrl, 'http://ma.local:8095');
+    await container.settings.set(defs.sendspinMaToken, 'ma-token');
+    await container.settings.set(defs.groundControlEnabled, true);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: UserEditSubpage(container: container),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
     // Verify all 7 feature-based section headings in order, with Ground Control after Music Assistant.
     expect(find.text('Profile'), findsOneWidget);
     expect(find.text('Security'), findsOneWidget);
@@ -713,7 +733,7 @@ void main() {
     final gcDy = tester.getTopLeft(find.text('Ground Control')).dy;
     expect(gcDy, greaterThan(maDy));
 
-    // Enter name and custom playlist name, then tap Create user.
+    // Enter name and tap Create user.
     await tester.enterText(find.byType(TextField).first, 'Maya');
     await tester.pump();
     await tester.tap(find.text('Create user').first);
@@ -723,7 +743,7 @@ void main() {
     final createdMaya = container.users.users.value.single;
     expect(createdMaya.name, 'Maya');
 
-    // Open UserEditSubpage for existing user: no Save/Cancel buttons, summary shows only role + person, and edits auto-save live.
+    // Open UserEditSubpage for existing user with a PIN: no Save/Cancel buttons, summary shows only role + person, and edits auto-save live.
     await container.commands.execute('usersSaveUser', {
       'id': createdMaya.id,
       'name': 'Maya',
@@ -731,6 +751,7 @@ void main() {
       'personEntity': 'person.maya',
       'calendar': 'calendar.maya',
       'todoList': 'todo.maya',
+      'pin': '1234',
       'requirePinToSwitch': false,
     });
     await tester.pumpWidget(
@@ -752,7 +773,7 @@ void main() {
     expect(find.text('Admin · person.maya'), findsOneWidget);
 
     // Toggle Require PIN when switching manually -> auto-saves immediately without clicking Save.
-    await tester.tap(find.byType(Switch).first);
+    await tester.tap(find.text('Require PIN when switching manually'));
     await tester.pumpAndSettle();
     expect(container.users.userById(createdMaya.id)!.requirePinToSwitch, isTrue);
   });
@@ -2184,6 +2205,106 @@ void main() {
           (allowed: true, faceAllowedId: null),
         );
         await users.dispose();
+      },
+    );
+
+    test(
+      'migrates legacy Kiosk Mode Allowed Actions, Allowed Apps and gesture/glance gates into Guest role and enforces Guest role when Kiosk Mode is on',
+      () async {
+        SharedPreferences.setMockInitialValues({
+          'ks.launcher.apps': jsonEncode([
+            {'package': 'com.spotify.music', 'label': 'Spotify'},
+            {'package': 'com.netflix.mediaclient', 'label': 'Netflix'},
+          ]),
+          'ks.kiosk.enabled': true,
+          'ks.kiosk.disable_gestures': true,
+          'ks.kiosk.disable_glance_actions': false,
+          'ks.kiosk.allow_calendar': true,
+          'ks.kiosk.allow_camera': false,
+          'ks.kiosk.allow_apps': true,
+          'ks.kiosk.allowed_apps': jsonEncode(['com.spotify.music']),
+        });
+        final log = Logger();
+        final bus = EventBus();
+        final commands = CommandRegistry(log);
+        final settings = SettingsManager(bus, commands, log);
+        await settings.init();
+        final users = UserManager(bus, commands, log, settings);
+        await users.init();
+
+        final guestPerms = users.roleById('guest').permissions;
+        expect(guestPerms.gestures, isFalse);
+        expect(guestPerms.glanceActions, isTrue);
+        expect(guestPerms.calendarTodo, isTrue);
+        expect(guestPerms.cameras, isFalse);
+        expect(guestPerms.apps, isTrue);
+        expect(guestPerms.allowedApps, ['com.spotify.music']);
+        expect(guestPerms.allowsAppPackage('com.spotify.music'), isTrue);
+        expect(guestPerms.allowsAppPackage('com.netflix.mediaclient'), isFalse);
+
+        // Zero household users + Kiosk Mode ON enforces Guest role permissions.
+        expect(users.multiUserConfigured, isFalse);
+        expect(users.rolePermissionsEnforced, isTrue);
+        expect(users.canAdminister, isFalse);
+        expect(
+          users.allowsFingerGestures(
+            facesInView: const {},
+            faceRecognitionActive: false,
+          ),
+          isFalse,
+        );
+
+        // Turning Kiosk Mode OFF with zero household users lifts restrictions.
+        await settings.set(defs.kioskEnabled, false);
+        expect(users.rolePermissionsEnforced, isFalse);
+        expect(users.canAdminister, isTrue);
+        expect(
+          users.allowsFingerGestures(
+            facesInView: const {},
+            faceRecognitionActive: false,
+          ),
+          isTrue,
+        );
+
+        await users.dispose();
+        await settings.dispose();
+        await bus.dispose();
+      },
+    );
+
+    test(
+      'resolves Calendar and To-do person links from Users & Roles and tracks PIN-protected switch profiles',
+      () async {
+        final users = await bootUsers();
+        expect(users.anyUserRequiresPinToSwitch, isFalse);
+
+        await commands.execute('usersSaveUser', {
+          'name': 'Xavier',
+          'roleId': 'admin',
+          'personEntity': 'person.xavier',
+          'calendar': 'calendar.xavier',
+          'todoList': 'todo.xavier',
+          'pin': '4321',
+          'requirePinToSwitch': true,
+        });
+        expect(users.anyUserRequiresPinToSwitch, isTrue);
+        expect(
+          users.resolvedPersonForCalendar('calendar.xavier'),
+          'person.xavier',
+        );
+        expect(
+          users.resolvedPersonForCalendar(
+            'calendar.family',
+            storedPerson: 'person.legacy',
+          ),
+          'person.legacy',
+        );
+        expect(users.resolvedPersonForTodo('todo.xavier'), 'person.xavier');
+        expect(users.resolvedPersonForTodo('todo.groceries'), '');
+
+        await users.dispose();
+        await settings.dispose();
+        await bus.dispose();
       },
     );
   });

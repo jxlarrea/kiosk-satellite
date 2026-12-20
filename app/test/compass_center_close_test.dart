@@ -52,8 +52,8 @@ void main() {
       await Future<void>.delayed(Duration.zero);
     }
 
-    // Classic has no center.
-    expect(c.compassCenter.value, '');
+    // Default Compass layout starts on the home dashboard in the center.
+    expect(c.compassCenter.value, 'dashboard');
     await set(
       defs.navCompassLayout.key,
       jsonEncode({
@@ -66,9 +66,6 @@ void main() {
         ],
       }),
     );
-    expect(c.compassCenter.value, '');
-
-    await set(defs.navStyle.key, 'compass');
     expect(c.compassCenter.value, 'alarms');
     expect(c.alarms.compassView.value, isTrue);
 
@@ -90,9 +87,6 @@ void main() {
       }),
     );
     expect(c.compassCenter.value, 'calendar');
-
-    await set(defs.navStyle.key, 'classic');
-    expect(c.compassCenter.value, '');
   });
 
   // Only the native dashboard Compass holds drops its close button. Another
@@ -127,16 +121,12 @@ void main() {
         ],
       }),
     );
-    expect(c.nativeDashboards.compassPath.value, isNull);
-    await set(defs.navStyle.key, 'compass');
     expect(c.nativeDashboards.compassPath.value, 'home-small');
     compass.current.value = const CompassSlot(CompassArm.right);
     expect(c.nativeDashboards.compassPath.value, 'office');
     compass.current.value = const CompassSlot(CompassArm.left);
     expect(c.nativeDashboards.compassPath.value, isNull);
     compass.current.value = CompassSlot.center;
-    await set(defs.navStyle.key, 'classic');
-    expect(c.nativeDashboards.compassPath.value, isNull);
   });
 
   // The close button on a side goes to the center as back does: the center
@@ -188,9 +178,6 @@ void main() {
         ],
       }),
     );
-    // Classic leaves the close to the view.
-    expect(compass.closeToCenter('calendar'), isFalse);
-    await c.settings.setFromJson(defs.navStyle.key, 'compass');
     await Future<void>.delayed(Duration.zero);
 
     const up = CompassSlot(CompassArm.up);
@@ -258,7 +245,7 @@ void main() {
         ],
       }),
     );
-    await c.settings.setFromJson(defs.navStyle.key, 'compass');
+    await Future<void>.delayed(Duration.zero);
     await compass.show(CompassSlot.center);
     expect(c.alarms.visible.value, isTrue);
 
@@ -330,8 +317,6 @@ void main() {
         ],
       }),
     );
-    expect(await c.compassCloseOverlays!(), isFalse);
-    await c.settings.setFromJson(defs.navStyle.key, 'compass');
     await Future<void>.delayed(Duration.zero);
     await compass.show(const CompassSlot(CompassArm.up));
     c.browser.showLinkOverlay('https://example.com');
@@ -348,65 +333,6 @@ void main() {
     expect(await c.compassCloseOverlays!(), isTrue);
     expect(c.alarms.visible.value, isTrue);
     expect(downs, 0);
-  });
-
-  // Classic starts on the dashboard: the views Compass held open close
-  // with it, and a page the layout does not hold stays.
-  test('switching to Classic closes the views of the layout', () async {
-    SharedPreferences.setMockInitialValues({});
-    final c = AppContainer();
-    await c.settings.init();
-    c.device.appVersion = 'test';
-    void stand(String name, ValueNotifier<bool> page, bool up) {
-      c.commands.register(
-        Command(
-          name: name,
-          description: name,
-          handler: (_) async {
-            page.value = up;
-            return const CommandResult.ok();
-          },
-        ),
-      );
-    }
-
-    stand('openAlarms', c.alarms.visible, true);
-    stand('hideAlarms', c.alarms.visible, false);
-    stand('openCalendar', c.calendar.visible, true);
-    stand('hideCalendar', c.calendar.visible, false);
-    stand('hideTimers', c.voiceTimers.visible, false);
-    final compass = CompassController(c)..start();
-    addTearDown(() async {
-      compass.dispose();
-      await c.settings.dispose();
-      await c.bus.dispose();
-      await c.log.dispose();
-    });
-    await c.settings.setFromJson(
-      defs.navCompassLayout.key,
-      jsonEncode({
-        'center': {'kind': 'alarms'},
-        'up': [
-          {'kind': 'calendar'},
-        ],
-        'left': [
-          {'kind': 'menu'},
-        ],
-      }),
-    );
-    await c.settings.setFromJson(defs.navStyle.key, 'compass');
-    await Future<void>.delayed(Duration.zero);
-    await compass.show(CompassSlot.center);
-    expect(c.alarms.visible.value, isTrue);
-    // Timers are not in this layout: opened by a voice timer, say.
-    c.voiceTimers.visible.value = true;
-
-    await c.settings.setFromJson(defs.navStyle.key, 'classic');
-    await Future<void>.delayed(Duration.zero);
-    await Future<void>.delayed(Duration.zero);
-    expect(c.alarms.visible.value, isFalse);
-    expect(c.calendar.visible.value, isFalse);
-    expect(c.voiceTimers.visible.value, isTrue);
   });
 
   testWidgets('the timers view drops its button at the center', (tester) async {

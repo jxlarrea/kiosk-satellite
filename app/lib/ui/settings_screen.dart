@@ -27,7 +27,7 @@ import '../managers/btproxy/ble_identity.dart' show rssiTier, sortNearbyJson;
 import '../managers/camera/models.dart'
     show decodeCameraViewIds, encodeCameraViewIds;
 import '../managers/launcher/app_launcher_manager.dart'
-    show LauncherApp, decodeKioskAllowedApps, decodeLauncherApps;
+    show LauncherApp, decodeLauncherApps;
 import '../managers/screensaver/immich_manager.dart'
     show ImmichNamed, decodeImmichNamed;
 import '../managers/notifications/notification_sounds.dart';
@@ -77,7 +77,6 @@ import 'import_options_dialog.dart';
 import 'intercom_settings.dart';
 import 'shared_timers_settings.dart';
 import 'timers_overlay.dart';
-import '../managers/home_assistant/custom_pages.dart' show viewPathUrl;
 import 'custom_pages_settings.dart';
 import 'url_filter_settings.dart';
 import 'custom_wake_models.dart';
@@ -270,8 +269,12 @@ const _categories = <(String, String, Object, String)>[
     Icons.space_dashboard_outlined,
     'Dashboards and user interface',
   ),
-  // How the kiosk is moved around: the drawer menu or Compass.
-  ('Navigation', 'Navigation', Icons.explore_outlined, 'Classic or Compass'),
+  (
+    'Navigation',
+    'Navigation',
+    Icons.explore_outlined,
+    'Compass layout and Quick Controls',
+  ),
   // Kiosk Satellite Ground Control and its features. It
   // wears the Kiosk Satellite mark, as the Ground Control app does.
   (
@@ -3564,19 +3567,17 @@ class _CategoryContentState extends State<_CategoryContent> {
   /// Extra widgets rendered directly under a setting: notices, validate
   /// rows, live telemetry. Keyed and forwarded the same way.
   Map<String, Widget> _rowExtras(AppContainer container) => {
-    // Under the style cards while Classic is picked: the dashboard the kiosk
-    // starts on. It needs a working Home Assistant connection to list the
-    // dashboards. Compass picks a view on each tile of its layout.
-    if (widget.category == 'Navigation' &&
-        container.settings.get(navStyle) != 'compass')
-      navStyle.key: ValueListenableBuilder<bool>(
-        valueListenable: container.homeAssistant.connectionOk,
-        builder: (context, connected, _) => connected
-            ? SearchLandingTarget(
-                id: 'x:dashboard_picker',
-                child: _StartDashboardRow(container: container),
-              )
-            : const SizedBox.shrink(),
+    if (widget.category == 'Kiosk' && container.settings.get(kioskEnabled))
+      kioskAllowDrawer.key: ListTile(
+        title: Text(l10n(context).usersKioskGuestPermsTitle),
+        subtitle: Text(l10n(context).usersKioskGuestPermsDesc),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: () => openSettingsSubpage(
+          context,
+          container,
+          'Users & Roles',
+          roleSubpageKey('guest'),
+        ),
       ),
     // Ground Control: whether the service was found, who is enrolled and
     // Open for its app, under the switch and the address it uses (the
@@ -4678,19 +4679,8 @@ class _CategoryContentState extends State<_CategoryContent> {
   /// Where the return-home timeout lands, so nobody has to guess which
   /// view "the dashboard" means. Wording shared with the remote admin
   /// (which carries its own copy in the HTML).
-  String _returnHomeTargetHint(AppContainer container) {
-    // Compass holds several dashboard views, each home to its own place.
-    if (container.settings.get(navStyle) == 'compass') {
-      return l10n(context).haReturnCompass;
-    }
-    final path = container.homeAssistant.homeViewPath();
-    return path == null
-        ? haText(
-            context,
-            'The configured dashboard has no view path to return to.',
-          )
-        : l10n(context).haReturnPath(path);
-  }
+  String _returnHomeTargetHint(AppContainer container) =>
+      l10n(context).haReturnCompass;
 
   /// For the native Voice Satellite page (an extension of this state).
   void _rebuild() {
@@ -9426,49 +9416,6 @@ class _OptimizationsCardState extends State<_OptimizationsCard> {
 /// only shows for Classic. The kiosk navigates immediately, since picking a
 /// view and not seeing it would read as a failed tap. Mirrored on the
 /// remote (settings.js, renderStartDashboard).
-class _StartDashboardRow extends StatefulWidget {
-  const _StartDashboardRow({required this.container});
-
-  final AppContainer container;
-
-  @override
-  State<_StartDashboardRow> createState() => _StartDashboardRowState();
-}
-
-class _StartDashboardRowState extends State<_StartDashboardRow> {
-  AppContainer get c => widget.container;
-  String get _base => c.homeAssistant.baseUrl;
-
-  Future<void> _apply(String path) async {
-    final url = viewPathUrl(_base, path);
-    await c.settings.set(startUrl, url);
-    // A native dashboard needs no page: the start URL alone switches it.
-    if (!url.startsWith('ks:')) {
-      await c.commands.execute('loadUrl', {'url': url});
-    }
-    if (mounted) setState(() {});
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final current =
-        dashboardPathOfUrl(
-          c.settings.get(startUrl),
-          _base,
-          pages: c.homeAssistant.customPages,
-        ) ??
-        '';
-    return DashboardViewRow(
-      container: c,
-      title: haText(context, 'Default dashboard'),
-      description: haText(context, 'The view the kiosk shows when it starts.'),
-      value: current,
-      onPick: _apply,
-      native: true,
-    );
-  }
-}
-
 /// Dashboard view rotation: the enable toggle, the dwell time, then (once
 /// on) the picked views in order with an Add views row that opens the
 /// dashboard picker. The selection is stored as a JSON array of navigation
@@ -12137,11 +12084,8 @@ class SettingTile extends StatelessWidget {
         onTap: () => openSettingRow(context, c, target),
       );
     }
-    // Settings > Navigation: the style cards and the Compass layout map,
-    // mirrored on the remote (compass.js).
-    if (def.key == navStyle.key) {
-      return CompassStyleRow(container: c, onChanged: onChanged);
-    }
+    // Settings > Navigation: the Compass layout map, mirrored on the remote
+    // (compass.js).
     if (def.key == navCompassLayout.key) {
       return CompassLayoutEditor(container: c, onChanged: onChanged);
     }
@@ -12536,54 +12480,6 @@ class SettingTile extends StatelessWidget {
             ),
             trailing: const Icon(Icons.edit_outlined),
             onTap: () => _pickLauncherApps(context),
-          );
-        }
-        // The launcher's apps a locked kiosk offers (issue #1067): a switch
-        // per launcher app, in the launcher's order. Mirrored on the remote
-        // (rows.js).
-        if (def.key == kioskAllowedApps.key) {
-          final apps = c.settings.get(launcherEnabled)
-              ? decodeLauncherApps(c.settings.get(launcherApps))
-              : const <LauncherApp>[];
-          if (apps.isEmpty) {
-            return ListTile(
-              title: settingTitle(context, def),
-              subtitle: Text(
-                kioskText(
-                  context,
-                  'Add apps in Settings > App Launcher first.',
-                ),
-              ),
-              enabled: false,
-            );
-          }
-          final allowed = decodeKioskAllowedApps(value as String);
-          return Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              for (final app in apps)
-                SwitchListTile(
-                  title: Text(app.label),
-                  subtitle: Text(
-                    app.package,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  value: allowed.contains(app.package),
-                  onChanged: (on) async {
-                    final next = {...allowed};
-                    on ? next.add(app.package) : next.remove(app.package);
-                    await c.settings.setFromJson(
-                      def.key,
-                      jsonEncode([
-                        for (final a in apps)
-                          if (next.contains(a.package)) a.package,
-                      ]),
-                    );
-                    onChanged();
-                  },
-                ),
-            ],
           );
         }
         // The Immich albums and the people and tag filters: names ticked

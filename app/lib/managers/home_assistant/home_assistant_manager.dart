@@ -1436,9 +1436,6 @@ class HomeAssistantManager extends Manager {
     await commands.execute('hideCameraView', const {});
     final shown = await commands.execute('showLinkPage', {'url': url});
     if (!shown.ok) return shown;
-    if (_settings.get(defs.navStyle) != 'compass') {
-      await commands.execute('closeNativeDashboard', const {});
-    }
     return const CommandResult.ok('link-page');
   }
 

@@ -4,7 +4,7 @@
 // a center view and up to two views on each side. Dashboard views repeat,
 // each path once, and every other kind goes in once.
 import { t } from './localization.js';
-import { cmd, state, syncOffRows } from './core.js';
+import { cmd, state } from './core.js';
 import { modalShell } from './widgets.js';
 import { dashboardField, loadDashboards, cachedDashboards, matchDashboard } from './dashboard_picker.js';
 
@@ -223,65 +223,6 @@ function sideName(arm) {
     up: t('compassSideUp', {}, 'Up'), right: t('compassSideRight', {}, 'Right'),
     down: t('compassSideDown', {}, 'Down'), left: t('compassSideLeft', {}, 'Left'),
   }[arm];
-}
-
-// ── Classic or Compass ───────────────────────────────────────────────
-
-export function compassStyleRow(row, s, save) {
-  row.classList.add('compass-style-row');
-  row.replaceChildren();
-  const grid = document.createElement('div');
-  grid.className = 'compass-styles';
-  const choices = [
-    ['classic', t('navigationClassic', {}, 'Classic'), t('compassClassicViewHint', {}, 'Home Assistant view with drawer menu.')],
-    ['compass', t('navigationCompass', {}, 'Compass'), t('compassCompassHint', {}, 'Swipe between views laid out in a cross.')],
-  ];
-  const buttons = [];
-  // What Compass switches off, under the cards while it is picked. The
-  // rows themselves stay, greyed out (syncOffRows).
-  const note = document.createElement('div');
-  note.className = 'compass-off-note';
-  note.textContent = t('compassOffNote', {}, 'Pull to refresh, the dashboard carousel and the edge swipe that opens the drawer menu are off while Compass is on.');
-  const paint = () => {
-    const value = setting(s.key) ?? s.value;
-    buttons.forEach(([v, b]) => {
-      b.classList.toggle('on', v === value);
-      b.setAttribute('aria-checked', v === value ? 'true' : 'false');
-    });
-    note.hidden = value !== 'compass';
-  };
-  for (const [value, name, hint] of choices) {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'compass-choice';
-    b.setAttribute('role', 'radio');
-    const pic = document.createElement('span');
-    pic.className = `compass-pic ${value}`;
-    pic.innerHTML = value === 'classic'
-      ? '<i class="drawer"></i><i></i><i></i><i></i><i></i>'
-      : '<i></i><i></i><i class="lit"></i><i></i><i></i>';
-    const text = document.createElement('span');
-    text.className = 'compass-choice-text';
-    const n = document.createElement('span'); n.className = 'name'; n.textContent = name;
-    const d = document.createElement('span'); d.className = 'desc'; d.textContent = hint;
-    text.append(n, d);
-    const radio = document.createElement('span'); radio.className = 'compass-radio';
-    b.append(pic, text, radio);
-    b.addEventListener('click', async () => {
-      if ((setting(s.key) ?? s.value) === value) return;
-      await save(value);
-      paint();
-      syncOffRows();
-    });
-    buttons.push([value, b]);
-    grid.appendChild(b);
-  }
-  row.append(grid, note);
-  row.setAttribute('role', 'radiogroup');
-  row.setAttribute('aria-label', s.title);
-  row.updateSetting = () => { paint(); return true; };
-  paint();
-  return row;
 }
 
 // ── The layout map ───────────────────────────────────────────────────

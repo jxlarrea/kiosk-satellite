@@ -118,7 +118,6 @@ void main() {
         ],
       }),
     );
-    await c.settings.setFromJson(defs.navStyle.key, 'compass');
     c.commands.register(
       Command(
         name: 'openTimers',
@@ -283,12 +282,6 @@ void main() {
     c.nativeDashboards.close();
     await tester.pump(const Duration(milliseconds: 50));
     expect(wallScreenFinder, findsOneWidget);
-
-    // Switching to Classic drops offstage Compass warm dashboards.
-    await c.settings.setFromJson(defs.navStyle.key, 'classic');
-    await tester.pump();
-    await tester.pump();
-    expect(wallScreenFinder, findsNothing);
 
     disposed = true;
     compass.dispose();
@@ -485,13 +478,7 @@ void main() {
     );
     await tester.pump(const Duration(milliseconds: 100));
 
-    // Under Compass (with Menu closed), zero KioskDrawer widgets are built.
+    // With Quick Controls closed, zero KioskDrawer widgets are built.
     expect(find.byType(KioskDrawer, skipOffstage: false), findsNothing);
-
-    // Switching to Classic mounts the side drawer pane again.
-    await c.settings.setFromJson(defs.navStyle.key, 'classic');
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 100));
-    expect(find.byType(KioskDrawer, skipOffstage: false), findsOneWidget);
   });
 }

@@ -30,7 +30,7 @@ class KioskDrawer extends StatelessWidget {
     required this.onClose,
     required this.onSettings,
     this.restricted = false,
-    this.tiles = false,
+    this.tiles = true,
     this.onUnlock,
   });
 
@@ -60,73 +60,54 @@ class KioskDrawer extends StatelessWidget {
 
   AppContainer get c => container;
 
-  /// The rows this menu draws, in order (issue #1194): Drawer menu items'
-  /// pick and arrangement, less the rows with nothing to do here and, in
-  /// the quick-actions menu, the ones Allowed Actions keeps out. The theme
-  /// switcher is in the list when it shows, though it keeps the foot of
-  /// the menu. The kiosk screen asks this too, so a locked kiosk with
-  /// nothing to offer never mounts the edge swipe.
+  /// The items Quick Controls shows, in order: Quick Controls items' pick and
+  /// arrangement, less the items with nothing to do here and, when restricted,
+  /// the ones the active user's role keeps out.
   static List<String> visibleItems(AppContainer c, {required bool restricted}) {
-    final multiUser = c.users.multiUserConfigured;
     final rolePerms = c.users.activeRole.permissions;
-    final adminBypass = multiUser && c.users.canAdminister && !restricted;
-    bool allowed(String itemId, defs.SettingDef<bool> action) {
-      if (adminBypass) return true;
-      if (multiUser) {
-        if (!restricted) return true;
-        return rolePerms.allowsDrawerItem(itemId);
-      }
-      return !restricted || c.settings.get(action);
+    final adminAllowed = !restricted || rolePerms.admin;
+    bool allowed(String itemId) {
+      if (adminAllowed) return true;
+      return rolePerms.allowsDrawerItem(itemId);
     }
 
-    final adminAllowed = multiUser
-        ? (!restricted || c.users.canAdminister)
-        : !restricted;
-
     bool can(String id) => switch (id) {
-      'dashboard' => allowed(id, defs.kioskAllowDashboard),
       'settings' || 'clear_cache' => adminAllowed,
-      'ha_kiosk' => allowed(id, defs.kioskAllowHaKiosk),
+      'ha_kiosk' => allowed(id),
       // Only once the default view actually holds cameras: an empty one is
       // the placeholder every install starts with, and a menu entry that
       // can only fail is worse than no entry.
       'camera' =>
-        allowed(id, defs.kioskAllowCamera) &&
+        allowed(id) &&
             (c.camera.config.defaultView?.cameraIds.isNotEmpty ?? false),
       // Only while the intercom is on and the remote admin it rides is
       // serving, since the entry can do nothing without them.
       'intercom' =>
-        allowed(id, defs.kioskAllowIntercom) &&
-            c.intercom.enabled &&
-            c.intercom.available,
-      'alarms' => allowed(id, defs.kioskAllowAlarms),
-      'timers' =>
-        allowed(id, defs.kioskAllowTimers) && c.settings.get(defs.timersEnabled),
-      'calendar' => allowed(id, defs.kioskAllowCalendar),
-      'todo' => allowed(id, defs.kioskAllowTodo),
+        allowed(id) && c.intercom.enabled && c.intercom.available,
+      'alarms' => allowed(id),
+      'timers' => allowed(id) && c.settings.get(defs.timersEnabled),
+      'calendar' => allowed(id),
+      'todo' => allowed(id),
       // Once some source is set up to browse.
       'music_library' =>
-        allowed(id, defs.kioskAllowMusicLibrary) &&
-            c.musicLibrary.available.isNotEmpty,
+        allowed(id) && c.musicLibrary.available.isNotEmpty,
       // Shown only once its address is configured (the same one the
       // lyrics use).
       'music_assistant' =>
-        allowed(id, defs.kioskAllowMusic) &&
+        allowed(id) &&
             musicAssistantWebUrl(c.settings.get(defs.sendspinMaUrl)) != null,
       'player' =>
-        allowed(id, defs.kioskAllowSendspinPlayer) &&
-            c.settings.get(defs.sendspinPlayerActive),
+        allowed(id) && c.settings.get(defs.sendspinPlayerActive),
       'now_playing' =>
-        allowed(id, defs.kioskAllowSendspinPlayer) &&
-            c.settings.get(defs.sendspinPlayerActive),
-      'screensaver' => allowed(id, defs.kioskAllowScreensaver),
-      'lockdown' => allowed(id, defs.kioskAllowLockdown),
-      'hold' => allowed(id, defs.kioskAllowHold),
-      'battery_saver' => allowed(id, defs.kioskAllowBatterySaver),
+        allowed(id) && c.settings.get(defs.sendspinPlayerActive),
+      'screensaver' => allowed(id),
+      'lockdown' => allowed(id),
+      'hold' => allowed(id),
+      'battery_saver' => allowed(id),
       // With the launcher enabled and apps actually whitelisted. The
-      // restricted menu needs an app the locked kiosk allows.
+      // restricted menu needs an app the active role allows.
       'apps' =>
-        allowed(id, defs.kioskAllowApps) &&
+        allowed(id) &&
             c.settings.get(defs.launcherEnabled) &&
             (!adminAllowed ? c.launcher.kioskApps : c.launcher.apps).isNotEmpty,
       // Restart Device (issue #528): only where the restart can land, as
@@ -137,10 +118,10 @@ class KioskDrawer extends StatelessWidget {
       // deliver what it promises (issue #219). Restart stays, it comes
       // back by design.
       'exit' => adminAllowed && !c.homeLauncher.roleHeld.value,
-      'theme' => allowed(id, defs.kioskAllowTheme),
+      'theme' => allowed(id),
       _ =>
         isDrawerPluginItem(id) &&
-            (!multiUser || !restricted || rolePerms.allowsDrawerItem(id)),
+            (!restricted || rolePerms.allowsDrawerItem(id)),
     };
     return DrawerItems.decode(c.settings.get(defs.uiDrawerItems))
         .arrange(
@@ -153,7 +134,7 @@ class KioskDrawer extends StatelessWidget {
           // exists yet, so nothing locks the owner out.
           forced: {
             if (!c.settings.get(defs.remoteEnabled) &&
-                (!multiUser || !c.users.hasAdminUser))
+                (!c.users.multiUserConfigured || !c.users.hasAdminUser))
               'settings',
           },
         )
@@ -162,320 +143,9 @@ class KioskDrawer extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
-    if (tiles) return _tilesView(context);
-    final items = visibleItems(c, restricted: restricted);
-    final listed = items.where((id) => id != 'theme').toList();
-    // The rows that leave or restart the app sit under a rule of their own
-    // when they close the list, as they do by default.
-    var power = listed.length;
-    while (power > 0 && drawerPowerItems.contains(listed[power - 1])) {
-      power--;
-    }
-    // Rows carry a hairline above them, all but the first of their group.
-    final rows = <Widget>[
-      for (final (i, id) in listed.indexed) ...[
-        if (i == power && i > 0) const Divider(height: 1, thickness: 1),
-        _row(context, id, divided: i > 0 && i != power),
-      ],
-    ];
+  Widget build(BuildContext context) => _tilesView(context);
 
-    final theme = Theme.of(context);
-    return Material(
-      color: theme.colorScheme.surface,
-      child: Container(
-        decoration: BoxDecoration(
-          border: Border(
-            right: BorderSide(color: theme.colorScheme.outlineVariant),
-          ),
-        ),
-        child: SafeArea(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(24, 24, 24, 24),
-                child: Row(
-                  children: [
-                    // The mark, as vectors. Its teal keyline is what keeps
-                    // the white house readable on the light theme.
-                    SvgPicture.asset(
-                      'assets/branding/mark.svg',
-                      width: 48,
-                      height: 48,
-                    ),
-                    const SizedBox(width: 16),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          // The title sits three down from the mark's
-                          // center line, the name two under it: the
-                          // title's cap height reads level with the mark
-                          // that way.
-                          const SizedBox(height: 3),
-                          Text(
-                            'Kiosk Satellite',
-                            // The display face ties the header to the page
-                            // titles and the screensaver clock.
-                            style: theme.textTheme.titleLarge?.copyWith(
-                              fontFamily: Ks.displayFont,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                          // A step below the title, a point over the
-                          // small body: the name reads as the header's
-                          // second line rather than a caption on it.
-                          const SizedBox(height: 2),
-                          Text(
-                            c.device.deviceName,
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              fontSize:
-                                  (theme.textTheme.bodySmall?.fontSize ?? 12) +
-                                  1,
-                              color: theme.colorScheme.onSurfaceVariant,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              DrawerProfileSwitcherBar(
-                container: c,
-                onBeforeSwitch: onClose,
-              ),
-              // The actions, on one rounded section mask — the same card
-              // language as the settings panes. The card hugs its content
-              // and scrolls only if the screen is too short for it.
-              Expanded(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Material(
-                        color: theme.colorScheme.surfaceContainer,
-                        borderRadius: BorderRadius.circular(Ks.radiusCard),
-                        clipBehavior: Clip.antiAlias,
-                        // Sideways inset only: each row already carries 16
-                        // above and below its text, and the same 16 is
-                        // what the first and last rows get to the card's
-                        // edge, so the top and bottom rows sit like any
-                        // other.
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 6),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [...rows],
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              // Hold mode's lasting reminder (issue #266): the toast at the
-              // flip is long gone when someone later wonders why the
-              // screensaver never comes on. Shown in the restricted menu
-              // too: releasing a hold is a harmless quick action, and the
-              // person who pinned a recipe on a locked kiosk is the one who
-              // needs to unpin it.
-              StreamBuilder<SettingChanged>(
-                stream: c.bus.on<SettingChanged>().where(
-                  (e) => e.key == defs.haHoldMode.key,
-                ),
-                builder: (context, _) {
-                  if (!c.settings.get(defs.haHoldMode)) {
-                    return const SizedBox.shrink();
-                  }
-                  return Padding(
-                    padding: const EdgeInsets.fromLTRB(12, 10, 12, 0),
-                    child: Material(
-                      color: theme.colorScheme.tertiaryContainer,
-                      borderRadius: BorderRadius.circular(Ks.radiusRow),
-                      clipBehavior: Clip.antiAlias,
-                      child: InkWell(
-                        onTap: () =>
-                            unawaited(c.settings.set(defs.haHoldMode, false)),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 16,
-                            vertical: 12,
-                          ),
-                          child: Row(
-                            children: [
-                              Icon(
-                                Icons.pause_circle_outline,
-                                color: theme.colorScheme.onTertiaryContainer,
-                              ),
-                              const SizedBox(width: 14),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      l10n(context).drawerHoldActive,
-                                      style: theme.textTheme.titleSmall
-                                          ?.copyWith(
-                                            fontWeight: FontWeight.w600,
-                                            color: theme
-                                                .colorScheme
-                                                .onTertiaryContainer,
-                                          ),
-                                    ),
-                                    Text(
-                                      l10n(context).drawerHoldHelp,
-                                      style: theme.textTheme.bodySmall
-                                          ?.copyWith(
-                                            color: theme
-                                                .colorScheme
-                                                .onTertiaryContainer,
-                                          ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  );
-                },
-              ),
-              // Above the theme switcher: the update notice when GitHub has
-              // a newer release, the running version otherwise — the wall is
-              // where an update is noticed, not the repo page. Not in the
-              // restricted menu: installing an update is not a quick action.
-              if (!restricted)
-                ValueListenableBuilder<UpdateInfo?>(
-                  valueListenable: c.update.available,
-                  builder: (context, info, _) => Padding(
-                    padding: const EdgeInsets.fromLTRB(12, 10, 12, 0),
-                    child: info == null
-                        // Tappable: a manual "check now" — the scheduled check
-                        // runs twice a day at most, and the wall is where "did
-                        // my update land?" gets asked.
-                        ? InkWell(
-                            borderRadius: BorderRadius.circular(
-                              Ks.radiusControl,
-                            ),
-                            onTap: () => _checkNow(context),
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(vertical: 6),
-                              child: Text(
-                                l10n(
-                                  context,
-                                ).drawerVersion(c.device.appVersion),
-                                textAlign: TextAlign.center,
-                                style: theme.textTheme.bodySmall?.copyWith(
-                                  color: theme.colorScheme.onSurfaceVariant,
-                                ),
-                              ),
-                            ),
-                          )
-                        : Material(
-                            color: theme.colorScheme.primaryContainer,
-                            borderRadius: BorderRadius.circular(Ks.radiusRow),
-                            clipBehavior: Clip.antiAlias,
-                            child: InkWell(
-                              onTap: () => _offerUpdate(context, info),
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 16,
-                                  vertical: 12,
-                                ),
-                                child: Row(
-                                  children: [
-                                    Icon(
-                                      Icons.system_update_outlined,
-                                      color:
-                                          theme.colorScheme.onPrimaryContainer,
-                                    ),
-                                    const SizedBox(width: 14),
-                                    Expanded(
-                                      child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          Text(
-                                            l10n(context).drawerUpdateAvailable,
-                                            style: theme.textTheme.titleSmall
-                                                ?.copyWith(
-                                                  fontWeight: FontWeight.w600,
-                                                  color: theme
-                                                      .colorScheme
-                                                      .onPrimaryContainer,
-                                                ),
-                                          ),
-                                          Text(
-                                            l10n(
-                                              context,
-                                            ).drawerUpdateInstall(info.version),
-                                            style: theme.textTheme.bodySmall
-                                                ?.copyWith(
-                                                  color: theme
-                                                      .colorScheme
-                                                      .onPrimaryContainer,
-                                                ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ),
-                  ),
-                ),
-              // The theme switcher, docked at the foot of the menu. Icons
-              // only — no label or separator: the card above already bounds
-              // the actions, and the compact pill is the whole footer.
-              // Flipping it is the kind of thing done at the wall, at night,
-              // without a trip into Settings; it applies live (main.dart
-              // listens for the setting) and the drawer stays open.
-              if (items.contains('theme'))
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(12, 10, 12, 14),
-                  child: Center(
-                    child: SegmentedButton<String>(
-                      showSelectedIcon: false,
-                      segments: [
-                        ButtonSegment(
-                          value: 'dark',
-                          icon: const Icon(Icons.dark_mode_outlined),
-                          tooltip: l10n(context).drawerThemeDark,
-                        ),
-                        ButtonSegment(
-                          value: 'light',
-                          icon: const Icon(Icons.light_mode_outlined),
-                          tooltip: l10n(context).drawerThemeLight,
-                        ),
-                        ButtonSegment(
-                          value: 'system',
-                          icon: const Icon(Icons.brightness_auto_outlined),
-                          tooltip: l10n(context).drawerThemeAndroid,
-                        ),
-                      ],
-                      selected: {c.settings.get(defs.uiTheme)},
-                      onSelectionChanged: (selection) => c.settings.setFromJson(
-                        defs.uiTheme.key,
-                        selection.first,
-                      ),
-                    ),
-                  ),
-                ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  /// The row for [id], one of [visibleItems].
+  /// The Quick Controls item for [id], one of [visibleItems].
   Widget _row(BuildContext context, String id, {required bool divided}) {
     void run(String command) {
       onClose();
@@ -779,83 +449,13 @@ class KioskDrawer extends StatelessWidget {
     VoidCallback onTap, {
     bool divided = true,
     String id = '',
-  }) {
-    if (tiles) {
-      return _menuPiece(
-        context,
-        id: id,
-        icon: icon,
-        label: label,
-        onTap: onTap,
-      );
-    }
-    final theme = Theme.of(context);
-    final row = Padding(
-      padding: const EdgeInsets.symmetric(vertical: 2),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(Ks.radiusRow),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-          child: Row(
-            children: [
-              if (icon is String)
-                // Boxed to the glyph size so every label in the menu starts
-                // on the same line, whatever the mark's own proportions.
-                SizedBox(
-                  width: 22,
-                  height: 22,
-                  child: Center(
-                    child: SvgPicture.asset(
-                      icon,
-                      width: 20,
-                      height: 20,
-                      colorFilter: ColorFilter.mode(
-                        theme.colorScheme.onSurfaceVariant,
-                        BlendMode.srcIn,
-                      ),
-                    ),
-                  ),
-                )
-              else
-                Icon(
-                  icon as IconData,
-                  size: 22,
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Text(
-                  label,
-                  // The same style the settings rail titles use — titleMedium,
-                  // not bodyLarge: both are 16px, but bodyLarge tracks looser
-                  // (letter-spacing 0.5 vs 0.15) and the difference shows.
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-    if (!divided) return row;
-    // A faint hairline over every row but the first of its group, the full
-    // width of the row.
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Divider(
-          height: 1,
-          thickness: 1,
-          color: theme.colorScheme.outlineVariant.withValues(alpha: 0.35),
-        ),
-        row,
-      ],
-    );
-  }
+  }) => _menuPiece(
+    context,
+    id: id,
+    icon: icon,
+    label: label,
+    onTap: onTap,
+  );
 
   /// Manual update check from the version line. An update found swaps the
   /// line for the notice via its ValueListenableBuilder on its own; the

@@ -9,7 +9,6 @@ import '../managers/calendar/calendar_model.dart'
     show calendarPalette, parseRgb;
 import '../managers/todo/todo_model.dart';
 import 'color_picker.dart';
-import 'entity_picker.dart';
 import 'kit.dart';
 import 'mdi_icon.dart';
 import 'plugin_list_setting.dart' show pickPluginIcon;
@@ -326,7 +325,6 @@ class _TodoListDialogState extends State<_TodoListDialog> {
   late final _name = TextEditingController(text: widget.list.name);
   late String _color = widget.list.color;
   late String _icon = widget.source.icon;
-  late String _person = widget.source.person;
   late bool _hidden = widget.list.hiddenHere;
 
   @override
@@ -412,7 +410,6 @@ class _TodoListDialogState extends State<_TodoListDialog> {
         name: name,
         color: color,
         icon: _icon,
-        person: _person,
       ),
       hidden: _hidden,
     ));
@@ -530,21 +527,6 @@ class _TodoListDialogState extends State<_TodoListDialog> {
                     ],
                   ),
                 ),
-              ),
-              PickRow(
-                title: s.todoEditPerson,
-                description: s.todoEditPersonHint,
-                dialogTitle: s.todoEditPerson,
-                spec: entitySpec(
-                  context,
-                  widget.container.commands,
-                  domains: const ['person'],
-                ),
-                value: _person,
-                placeholder: s.todoNone,
-                allowClear: true,
-                stacked: true,
-                onPick: (id) => setState(() => _person = id ?? ''),
               ),
               SettingsRow(
                 contentPadding: EdgeInsets.zero,

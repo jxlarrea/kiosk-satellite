@@ -273,5 +273,10 @@ const mediaTextMessageIds = <String, String>{
   "Pairing token": "mediaSendspinPairingTokenTitle",
   "Paste into Reconfigure Player in Music Assistant to pair this player.": "mediaSendspinPairingTokenHint",
   "Paired. Paste into Reconfigure Player in Music Assistant to pair another server.": "mediaSendspinPairingTokenStored",
-  "Generated on first start": "settingBtproxyKeyPlaceholder"
+  "Generated on first start": "settingBtproxyKeyPlaceholder",
+  "Server, token, Quick Controls shortcut": "mediaMaHintQc",
+  "Quick Controls": "mediaQuickControlsSection",
+  "A long-lived token from Music Assistant (Settings, then Users). Read access is enough for lyrics. The Quick Controls shortcut opens the web interface as whoever the token belongs to.": "settingSendspinMaTokenDescQc",
+  "Open Music Assistant's full-screen player from Quick Controls or the Open Music Assistant gesture.": "settingSendspinMaOpenFullscreenDescQc",
+  "The floating close button can sit on top of Music Assistant's own controls, like the Now Playing menu. Without it, dismiss with the back button or a swipe.": "settingSendspinMaHideCloseDescQc"
 };

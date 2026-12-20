@@ -243,5 +243,8 @@ export const pluginTextMessageIds = {
   "Could not read storage.": "pluginStorageReadError",
   "Could not clear the files.": "pluginStorageClearError",
   "Files the plugin downloaded or saved on this kiosk. Uninstalling the plugin deletes them.": "pluginStorageNote",
-  "This plugin has no code and runs nothing on its own. It only adds files to Kiosk Satellite, such as dashboard skins and cards.": "pluginNoCodeNotice"
+  "This plugin has no code and runs nothing on its own. It only adds files to Kiosk Satellite, such as dashboard skins and cards.": "pluginNoCodeNotice",
+  "Quick Controls": "pluginQuickControls",
+  "Show in Quick Controls": "pluginShowInQuickControls",
+  "Also available while locked if Quick Controls is allowed.": "pluginAlsoAvailableWhileLockedQc"
 };

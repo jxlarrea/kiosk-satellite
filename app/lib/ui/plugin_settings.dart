@@ -1284,7 +1284,7 @@ class _PluginSettingsState extends State<_PluginSettings> {
     final options = (widget.plugin['actionOptions'] as Map?)?[command] as Map?;
     return [
       pluginText(context, 'Gestures'),
-      if (options?['drawer'] == true) pluginText(context, 'Kiosk drawer'),
+      if (options?['drawer'] == true) pluginText(context, 'Quick Controls'),
       if (options?['homeAssistant'] == true)
         pluginText(context, 'Home Assistant'),
     ].join(' · ');
@@ -1636,11 +1636,11 @@ class _PluginSettingsState extends State<_PluginSettings> {
                     ),
                   ),
                   SettingsRow(
-                    title: Text(pluginText(context, 'Show in kiosk drawer')),
+                    title: Text(pluginText(context, 'Show in Quick Controls')),
                     subtitle: Text(
                       pluginText(
                         context,
-                        'Also available while locked if the kiosk drawer is allowed.',
+                        'Also available while locked if Quick Controls is allowed.',
                       ),
                     ),
                     trailing: Switch(

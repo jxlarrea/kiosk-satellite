@@ -930,7 +930,7 @@ void main() {
       'Editing',
       'Allow adding and editing events',
       'Allow deleting events',
-      'Show in the kiosk menu',
+      'Show in Quick Controls',
       'Close when idle',
     ]) {
       expect(find.text(text), findsWidgets, reason: text);

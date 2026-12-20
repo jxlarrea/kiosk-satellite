@@ -141,7 +141,7 @@ export const SEARCH_EXTRAS = [
   // On the Navigation tab, with its words from the Home Assistant catalog
   // that the dashboard picker uses.
   { tab: 'navigation', textTab: 'homeassistant', title: 'Default dashboard',
-    desc: 'The view the kiosk shows when it starts.', anchor: 'x:dashboard_picker' },
+    desc: 'The view the kiosk shows when it starts.', anchor: 'nav.compass_layout' },
   // Voice Satellite's hand-built rows (vs_native.js).
   { tab: 'voicesatellite', title: 'Custom Models', sub: 'Wake Word',
     desc: 'Add your own wake word models for any engine.', anchor: 'x:vs_custom_models' },
@@ -205,7 +205,7 @@ function pluginSearchEntries() {
     ...(plugin.buttons || []).map(button => ({tab:'plugins', sub:plugin.id,
       title:button.title, desc:button.description || '', anchor:`plugin:${plugin.id}:button:${button.id}`})),
     ...(plugin.commands || []).map(action => ({tab:'plugins', sub:plugin.id,
-      title:action.title, desc:[pluginText('Gestures'), plugin.actionOptions?.[action.id]?.drawer && pluginText('Kiosk drawer'),
+      title:action.title, desc:[pluginText('Gestures'), plugin.actionOptions?.[action.id]?.drawer && pluginText('Quick Controls'),
         plugin.actionOptions?.[action.id]?.homeAssistant && pluginText('Home Assistant')].filter(Boolean).join(' · '),
       anchor:`plugin:${plugin.id}:action:${action.id}`})),
   ]);
