@@ -27,7 +27,7 @@
 </p>
 
 <p align="center">
-  <img src="assets/ks-demo-lossy.gif" alt="Kiosk Satellite running on a Home Assistant display" width="650" />
+  <img src="assets/ks-demo.webp" alt="Kiosk Satellite running on a Home Assistant display" width="650" />
 </p>
 
 ## Features
