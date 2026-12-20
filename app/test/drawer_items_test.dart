@@ -293,6 +293,7 @@ void main() {
     expect(find.text('Settings'), findsOneWidget);
 
     // Quick Controls keeps role permissions on top of the list.
+    await container.settings.set(defs.usersDefaultProfile, 'guest');
     await container.users.init();
     addTearDown(container.users.dispose);
     await container.commands.execute('usersSaveRole', {

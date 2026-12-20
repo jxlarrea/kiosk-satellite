@@ -1813,7 +1813,7 @@ java.lang.IllegalStateException: newer
     final data = r.data as Map;
     expect(data['lastSnapshot'], isNull);
     expect((data['snapshot'] as Map)['kind'], 'snapshot');
-    expect(((data['snapshot'] as Map)['usage'] as Map)['users'], 0);
+    expect(((data['snapshot'] as Map)['usage'] as Map)['users'], 1);
     expect(sent, isEmpty);
   });
 

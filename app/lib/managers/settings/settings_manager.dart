@@ -663,6 +663,7 @@ class SettingsManager extends Manager {
     await _prefs.remove('${_prefix}launcher.layout');
     await _prefs.remove('${_prefix}launcher.show_icons');
     await _migrateLegacyKioskToGuestRole();
+    await _seedDefaultAdminUser();
     // The kiosk menu's rows each had their own Show in the kiosk menu
     // switch before Drawer menu items decided them all (issue #1194).
     // Seeded once from those switches, in the menu's old order, and the
@@ -1491,6 +1492,7 @@ class SettingsManager extends Manager {
       musicLibrary: allowMusicLibrary,
       musicAssistantWeb: allowMusic,
       alarmsTimers: allowAlarms || allowTimers,
+      alarmsManage: allowAlarms,
       calendarTodo: allowCalendar || allowTodo,
       cameras: allowCamera,
       intercom: allowIntercom,
@@ -1526,6 +1528,40 @@ class SettingsManager extends Manager {
     for (final k in [..._legacyGuestKioskKeys, ..._retiredClassicAndKioskKeys]) {
       await _prefs.remove('$_prefix$k');
     }
+  }
+
+  Future<void> _seedDefaultAdminUser() async {
+    const seededKey = 'users.default_admin.seeded';
+    if (internal(seededKey).isNotEmpty) return;
+    final existingUsers = decodeUsers(get(usersDirectory));
+    if (existingUsers.isEmpty) {
+      await _prefs.setString(
+        _prefix + usersDirectory.key,
+        encodeUsers(const [KioskUser.defaultAdmin]),
+      );
+      if (_prefs.get(_prefix + usersDefaultProfile.key) == null) {
+        await _prefs.setString(
+          _prefix + usersDefaultProfile.key,
+          defaultAdminUserId,
+        );
+      }
+      log.info(name, 'seeded default Admin user');
+    } else if (_prefs.get(_prefix + usersDefaultProfile.key) == null) {
+      final roles = decodeRoles(get(usersRoles));
+      bool isAdminRole(String roleId) =>
+          roles.where((r) => r.id == roleId).firstOrNull?.permissions.admin ??
+          (roleId == adminRoleId);
+      final firstAdmin = existingUsers
+          .where((u) => isAdminRole(u.roleId))
+          .firstOrNull;
+      if (firstAdmin != null) {
+        await _prefs.setString(
+          _prefix + usersDefaultProfile.key,
+          firstAdmin.id,
+        );
+      }
+    }
+    await setInternal(seededKey, '1');
   }
 
   Future<int> import(

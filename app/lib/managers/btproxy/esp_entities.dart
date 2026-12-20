@@ -3591,6 +3591,7 @@ class EspEntitySurface {
     final res = await commands.execute('usersStatus', const {});
     if (res.ok && res.data is Map) {
       final map = res.data as Map;
+      if (map['hasOnlyDefaultAdmin'] == true) return const [];
       final usersRaw = map['users'];
       if (usersRaw is! List || usersRaw.isEmpty) return const [];
       final selectableIds = {
@@ -3611,6 +3612,14 @@ class EspEntitySurface {
     }
     final decodedUsers = decodeUsers(_settings.get(defs.usersDirectory));
     if (decodedUsers.isEmpty) return const [];
+    if (decodedUsers.length == 1 &&
+        decodedUsers.single == KioskUser.defaultAdmin &&
+        _settings.get(defs.usersDefaultProfile).trim() == defaultAdminUserId &&
+        decodeUserSecrets(_settings.get(defs.usersPins)).isEmpty &&
+        decodeUserSecrets(_settings.get(defs.usersHaTokens)).isEmpty &&
+        decodeUserSecrets(_settings.get(defs.usersMaTokens)).isEmpty) {
+      return const [];
+    }
     final allowed = decodeAllowedProfiles(
       _settings.get(defs.usersAllowedProfiles),
     );

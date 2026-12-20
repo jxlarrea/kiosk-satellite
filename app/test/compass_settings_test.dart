@@ -300,6 +300,10 @@ void main() {
       // Unlocked: everything is reachable.
       expect(right(CompassSlot.center), const CompassSlot(CompassArm.right, 0));
 
+      await container.commands.execute('usersSetKioskProfiles', {
+        'defaultProfile': 'guest',
+      });
+      container.users.switchActiveUser('guest');
       await container.settings.setFromJson(defs.kioskEnabled.key, true);
       // Built-in Guest defaults to calendarTodo=false and alarmsTimers=true:
       // Calendar is skipped and the swipe goes on to Alarms.

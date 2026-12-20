@@ -126,15 +126,46 @@ class UserManager extends Manager {
   bool get hasAdminUser =>
       users.value.any((u) => roleOf(u).permissions.admin);
 
+  /// True when [user] holds an administrative role and no other configured
+  /// user does, so deleting or demoting [user] would leave the kiosk without
+  /// an administrator.
+  bool isSoleAdmin(KioskUser user) =>
+      !user.isGuest &&
+      roleOf(user).permissions.admin &&
+      !users.value.any((u) => u.id != user.id && roleOf(u).permissions.admin);
+
+  bool get _hasOnlyUntouchedSeededAdmin {
+    if (users.value.length != 1) return false;
+    final u = users.value.single;
+    return u.id == defaultAdminUserId &&
+        u.name == 'Admin' &&
+        u.roleId == adminRoleId &&
+        u.personEntity.isEmpty &&
+        u.dashboard.isEmpty &&
+        u.calendars.isEmpty &&
+        u.todoList.isEmpty &&
+        u.playlist.isEmpty &&
+        u.musicAssistantUserId.isEmpty &&
+        u.groundControlId.isEmpty &&
+        !u.privateCalendarTodo &&
+        !_pins.containsKey(u.id) &&
+        !_haTokens.containsKey(u.id) &&
+        !_maTokens.containsKey(u.id);
+  }
+
   /// Every user including the fixed Guest user at the end.
   List<KioskUser> get allUsers => [...users.value, KioskUser.guest];
 
   /// Users available in the Profile Switcher on this kiosk.
   List<KioskUser> get selectableUsers {
     if (_allowed.isEmpty) return allUsers;
+    final defId = defaultUser.id;
     final filtered = [
       for (final u in allUsers)
-        if (_allowed.contains(u.id) || roleOf(u).permissions.admin) u,
+        if (_allowed.contains(u.id) ||
+            u.id == defId ||
+            roleOf(u).permissions.admin)
+          u,
     ];
     return filtered.isEmpty ? const [KioskUser.guest] : filtered;
   }
@@ -147,8 +178,11 @@ class UserManager extends Manager {
       activeRole.permissions.switchProfiles;
 
   /// Whether the Profile Switcher should appear in menus on this kiosk.
+  /// Hidden when only the untouched default Admin user exists so single-user
+  /// kiosks stay free of profile-switcher badges until users are configured.
   bool get showSwitcherInMenus =>
       users.value.isNotEmpty &&
+      !(_hasOnlyUntouchedSeededAdmin && defaultUser.id == defaultAdminUserId) &&
       _settings.get(defs.usersShowInDrawer) &&
       selectableUsers.length > 1 &&
       activeCanSwitchProfiles;
@@ -1600,6 +1634,7 @@ class UserManager extends Manager {
         'picture':
             u.personEntity.isNotEmpty &&
             pictures.value.containsKey(u.personEntity),
+        'isSoleAdmin': isSoleAdmin(u),
         'resolvedGroundControlId': gcId,
         if (_cachedMaUsers != null && u.musicAssistantUserId.isNotEmpty)
           for (final mu in _cachedMaUsers!)
@@ -1610,6 +1645,8 @@ class UserManager extends Manager {
 
     return {
       'multiUserConfigured': multiUserConfigured,
+      'hasOnlyDefaultAdmin':
+          _hasOnlyUntouchedSeededAdmin && defaultUser.id == defaultAdminUserId,
       'maConfigured': maConfigured,
       'gcConfigured': _settings.get(defs.groundControlEnabled),
       'anyPinSwitchUser': anyUserRequiresPinToSwitch,
@@ -1666,6 +1703,11 @@ class UserManager extends Manager {
     final role = askedRole.isEmpty
         ? (hasAdminUser ? roleById(householdRoleId) : roleById(adminRoleId))
         : roleById(askedRole);
+    if (existing != null && !role.permissions.admin && isSoleAdmin(existing)) {
+      return const CommandResult.fail(
+        'At least one user must have an administrative role',
+      );
+    }
 
     final person = p.containsKey('personEntity')
         ? '${p['personEntity'] ?? ''}'.trim()
@@ -1826,10 +1868,16 @@ class UserManager extends Manager {
     if (id.isEmpty || id == guestUserId) {
       return const CommandResult.fail('Guest cannot be deleted');
     }
-    final next = users.value.where((u) => u.id != id).toList();
-    if (next.length == users.value.length) {
+    final target = userById(id);
+    if (target == null || target.isGuest) {
       return const CommandResult.fail('User not found');
     }
+    if (isSoleAdmin(target)) {
+      return const CommandResult.fail(
+        'At least one user must have an administrative role',
+      );
+    }
+    final next = users.value.where((u) => u.id != id).toList();
     final nextPins = {..._pins}..remove(id);
     final nextHa = {..._haTokens}..remove(id);
     final nextMa = {..._maTokens}..remove(id);
@@ -1852,7 +1900,13 @@ class UserManager extends Manager {
       );
     }
     if (_defaultProfileId == id) {
-      await _settings.set(defs.usersDefaultProfile, guestUserId);
+      final fallbackAdmin = next
+          .where((u) => roleOf(u).permissions.admin)
+          .firstOrNull;
+      await _settings.set(
+        defs.usersDefaultProfile,
+        fallbackAdmin?.id ?? guestUserId,
+      );
     }
     _reloadFromSettings();
     return CommandResult.ok(statusJson());
@@ -1890,7 +1944,11 @@ class UserManager extends Manager {
       for (final u in users.value)
         if (u.personEntity.isNotEmpty) u.personEntity,
     };
-    final current = [...users.value];
+    final replaceSeededAdmin = _hasOnlyUntouchedSeededAdmin;
+    final current = [
+      for (final u in users.value)
+        if (!replaceSeededAdmin || u.id != defaultAdminUserId) u,
+    ];
     final taken = {guestUserId, for (final u in current) u.id};
     final gcPeople = _groundControlPeople();
     final linkedGcIds = {
@@ -1903,7 +1961,7 @@ class UserManager extends Manager {
         if (u.musicAssistantUserId.isNotEmpty) u.musicAssistantUserId,
     };
     final nextMaTokens = {..._maTokens};
-    var adminExists = hasAdminUser;
+    var adminExists = current.any((u) => roleOf(u).permissions.admin);
     final defaultNonAdminRole = roles.value.any((r) => r.id == householdRoleId)
         ? householdRoleId
         : guestRoleId;
@@ -1996,6 +2054,14 @@ class UserManager extends Manager {
 
     if (added > 0) {
       await _settings.set(defs.usersDirectory, encodeUsers(current));
+      if (replaceSeededAdmin && _defaultProfileId == defaultAdminUserId) {
+        final newAdmin = current
+            .where((u) => roleOf(u).permissions.admin)
+            .firstOrNull;
+        if (newAdmin != null) {
+          await _settings.set(defs.usersDefaultProfile, newAdmin.id);
+        }
+      }
       if (!mapEquals(nextMaTokens, _maTokens)) {
         await _settings.set(
           defs.usersMaTokens,

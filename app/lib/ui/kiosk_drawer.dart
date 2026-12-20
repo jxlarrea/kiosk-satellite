@@ -65,9 +65,9 @@ class KioskDrawer extends StatelessWidget {
   /// the ones the active user's role keeps out.
   static List<String> visibleItems(AppContainer c, {required bool restricted}) {
     final rolePerms = c.users.activeRole.permissions;
-    final adminAllowed = !restricted || rolePerms.admin;
+    final adminAllowed = !restricted;
     bool allowed(String itemId) {
-      if (adminAllowed) return true;
+      if (!restricted || rolePerms.admin) return true;
       return rolePerms.allowsDrawerItem(itemId);
     }
 

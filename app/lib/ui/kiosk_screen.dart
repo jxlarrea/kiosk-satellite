@@ -560,10 +560,11 @@ class _KioskScreenState extends State<KioskScreen>
   }
 
   /// Whether the locked kiosk still offers Quick Controls: the owner opted
-  /// in (or an admin is currently signed in), and at least one item or the
+  /// in (or unlocked via the exit gesture), and at least one item or the
   /// profile switcher would actually show.
   bool get _quickMenuAvailable =>
-      (c.users.multiUserConfigured && c.users.activeRole.permissions.admin) ||
+      !c.kiosk.locked ||
+      _compass.menuUnlocked.value ||
       (c.settings.get(defs.kioskAllowDrawer) &&
           (KioskDrawer.visibleItems(c, restricted: true).isNotEmpty ||
               c.users.showSwitcherInMenus));
@@ -1750,11 +1751,12 @@ class _KioskScreenState extends State<KioskScreen>
       await c.settings.set(defs.lockdownEnabled, false);
       return;
     }
-    final activeAdmin =
+    final skipForUnlockedAdmin =
+        !c.kiosk.locked &&
         c.users.multiUserConfigured &&
         !c.users.activeUser.value.isGuest &&
         c.users.activeRole.permissions.admin;
-    if (!activeAdmin &&
+    if (!skipForUnlockedAdmin &&
         c.kiosk.pinRequiredFor(lockdown: false) &&
         !c.kiosk.faceSkipsPin(lockdown: false)) {
       final ok = await _askPin();
@@ -1773,11 +1775,12 @@ class _KioskScreenState extends State<KioskScreen>
   /// the full Menu. Under lockdown the shield takes every touch, so this
   /// is never reached there.
   Future<void> _unlockMenu() async {
-    final activeAdmin =
+    final skipForUnlockedAdmin =
+        !c.kiosk.locked &&
         c.users.multiUserConfigured &&
         !c.users.activeUser.value.isGuest &&
         c.users.activeRole.permissions.admin;
-    if (!activeAdmin &&
+    if (!skipForUnlockedAdmin &&
         c.kiosk.pinRequiredFor(lockdown: false) &&
         !c.kiosk.faceSkipsPin(lockdown: false)) {
       final ok = await _askPin();
@@ -4143,8 +4146,7 @@ class _CompassMenu extends StatelessWidget {
               container: c,
               tiles: true,
               restricted:
-                  ((c.kiosk.locked && !c.users.activeRole.permissions.admin) ||
-                      !c.users.canAdminister) &&
+                  (c.kiosk.locked || !c.users.canAdminister) &&
                   !compass.menuUnlocked.value,
               onClose: () {},
               onSettings: onSettings,

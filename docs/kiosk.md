@@ -24,9 +24,10 @@ Navigate to **Settings**, then **Kiosk Mode**. This same configuration page is a
 
 ### Guest and Role Permissions While Locked
 
-Which views, Quick Controls tiles, gestures, At a Glance tap actions and launcher apps are available while Kiosk Mode is locked is configured per role under [Users & Roles](users.md) rather than a separate list on the Kiosk Mode page:
+While Kiosk Mode is enabled, **Settings**, **Clear web cache**, **Restart Device** and **Exit Application** are always locked behind the exit gesture and PIN. Which views, Quick Controls tiles, gestures, At a Glance tap actions and launcher apps are available on the locked kiosk follows the active user's role under [Users & Roles](users.md):
 
-- On a single-user kiosk (with zero local user profiles) or whenever **Guest** is active, the built-in **Guest** role governs everything a person at the locked kiosk can do. Tap **Guest permissions** on the Kiosk Mode page to edit it directly.
+- Fresh installs and upgrades start with **Default user on this kiosk** set to **Admin**, so every everyday kiosk feature (Camera Streams, Intercom, Calendar, To-do, Alarms, Music, App Launcher, Gestures and At a Glance) remains available while Android escape paths and Settings stay locked.
+- To restrict which views, controls, gestures, At a Glance actions or apps visitors can use at a locked wall panel, set **Default user on this kiosk** under **Settings > Users & Roles** to **Guest** (or a **Restricted** or **Household** profile) and edit **Guest permissions** right on the Kiosk Mode page.
 - Under **App Launcher** on any non-admin role (including **Guest**), turn off **Allow all launcher apps** to pick the specific apps from **Settings > App Launcher** that role may open from Quick Controls, Compass, gestures, Home Assistant or plugins. The full app list stays available once unlocked with the exit gesture and PIN or when an **Admin** user is active. To change the order of app tiles, drag them under **Settings > App Launcher > Apps**.
 
 ### Ground Control Vision Match

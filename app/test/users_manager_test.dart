@@ -87,9 +87,22 @@ void main() {
         users.roles.value.map((r) => r.id).toList(),
         ['admin', 'household', 'restricted', 'guest'],
       );
-      expect(users.activeUser.value.id, guestUserId);
-      expect(users.multiUserConfigured, isFalse);
+      expect(users.activeUser.value.id, defaultAdminUserId);
+      expect(users.defaultUser.id, defaultAdminUserId);
+      expect(users.multiUserConfigured, isTrue);
       expect(users.canAdminister, isTrue);
+
+      // Sole admin user cannot be deleted or demoted to a non-admin role.
+      final delSoleAdmin = await commands.execute('usersDeleteUser', {
+        'id': defaultAdminUserId,
+      });
+      expect(delSoleAdmin.ok, isFalse);
+      final demoteSoleAdmin = await commands.execute('usersSaveUser', {
+        'id': defaultAdminUserId,
+        'name': 'Admin',
+        'roleId': 'household',
+      });
+      expect(demoteSoleAdmin.ok, isFalse);
 
       // Admin and Guest cannot be deleted.
       final delAdmin = await commands.execute('usersDeleteRole', {'id': 'admin'});
@@ -197,6 +210,8 @@ void main() {
 
     test('protects secrets as write-only, enforces PIN on switch and reverts on idle', () async {
       final users = await bootUsers(idleUnit: const Duration(milliseconds: 30));
+      await settings.set(defs.usersDefaultProfile, guestUserId);
+      users.switchActiveUser(guestUserId);
 
       final saveAdmin = await commands.execute('usersSaveUser', {
         'name': 'Javier',
@@ -207,11 +222,13 @@ void main() {
         'requirePinToSwitch': true,
       });
       expect(saveAdmin.ok, isTrue);
-      final javier = users.users.value.single;
+      final javier = users.users.value.firstWhere((u) => u.name == 'Javier');
 
       // Status reports boolean flags only, never the raw secrets.
       final status = (await commands.execute('usersStatus', const {})).data as Map;
-      final userMeta = (status['users'] as List).single as Map;
+      final userMeta = (status['users'] as List)
+          .cast<Map>()
+          .firstWhere((m) => m['id'] == javier.id);
       expect(userMeta['hasPin'], isTrue);
       expect(userMeta['hasHaToken'], isTrue);
       expect(userMeta['hasMaToken'], isTrue);
@@ -293,7 +310,7 @@ void main() {
           'musicAssistantUserId': 'ma_xavier',
         });
         expect(saveRes.ok, isTrue);
-        final xavier = users.users.value.single;
+        final xavier = users.users.value.firstWhere((u) => u.name == 'Xavier');
         expect(xavier.musicAssistantUserId, 'ma_xavier');
         expect(users.maTokenOf(xavier.id), 'minted-jwt-ma_xavier');
 
@@ -381,7 +398,9 @@ void main() {
       final admin = c.users.users.value.firstWhere((u) => u.name == 'Admin');
       final kid = c.users.users.value.firstWhere((u) => u.name == 'Kid');
 
-      // Under Guest, Settings and Calendar are hidden when restricted.
+      // Starts on the seeded Admin user; switching to Guest hides Settings and Calendar when restricted.
+      expect(c.users.activeUser.value.id, defaultAdminUserId);
+      c.users.switchActiveUser(guestUserId);
       expect(c.users.activeUser.value.id, guestUserId);
       final guestItems = KioskDrawer.visibleItems(c, restricted: true);
       expect(guestItems, isNot(contains('settings')));
@@ -394,10 +413,13 @@ void main() {
       expect(kidItems, contains('calendar'));
       expect(kidItems, isNot(contains('settings')));
 
-      // Under Admin, Settings is allowed even with restricted=true.
+      // Under Admin, non-admin Quick Controls items remain allowed while Settings stays locked when restricted=true and opens when restricted=false.
       c.users.switchActiveUser(admin.id, bypassPin: true);
-      final adminItems = KioskDrawer.visibleItems(c, restricted: true);
-      expect(adminItems, contains('settings'));
+      final adminRestrictedItems = KioskDrawer.visibleItems(c, restricted: true);
+      expect(adminRestrictedItems, contains('calendar'));
+      expect(adminRestrictedItems, isNot(contains('settings')));
+      final adminUnlockedItems = KioskDrawer.visibleItems(c, restricted: false);
+      expect(adminUnlockedItems, contains('settings'));
       await c.users.dispose();
     });
   });
@@ -605,7 +627,7 @@ void main() {
         'playlist': 'Xavier Favorites',
       });
       expect(saved.ok, isTrue);
-      final xavier = users.users.value.single;
+      final xavier = users.users.value.firstWhere((u) => u.name == 'Xavier');
       expect(xavier.calendars, ['calendar.xavier']);
       expect(xavier.todoList, 'todo.xavier_tasks');
       expect(xavier.playlist, 'Xavier Favorites');
@@ -613,7 +635,7 @@ void main() {
 
       // Status reports primary calendar and explicit Ground Control ID.
       final st = (saved.data as Map)['users'] as List;
-      final meta = st.single as Map;
+      final meta = st.cast<Map>().firstWhere((m) => m['id'] == xavier.id);
       expect(meta['calendar'], 'calendar.xavier');
       expect(meta['resolvedGroundControlId'], 'gc_xavier');
       expect(meta.containsKey('autoMatchedGroundControlName'), isFalse);
@@ -739,8 +761,10 @@ void main() {
     await tester.tap(find.text('Create user').first);
     await tester.pumpAndSettle();
 
-    expect(container.users.users.value.length, 1);
-    final createdMaya = container.users.users.value.single;
+    expect(container.users.users.value.length, 2);
+    final createdMaya = container.users.users.value.firstWhere(
+      (u) => u.name == 'Maya',
+    );
     expect(createdMaya.name, 'Maya');
 
     // Open UserEditSubpage for existing user with a PIN: no Save/Cancel buttons, summary shows only role + person, and edits auto-save live.
@@ -799,7 +823,9 @@ void main() {
       });
       final leo = users.users.value.firstWhere((u) => u.name == 'Leo');
 
-      // While Guest is active, Guest has switchProfiles = true -> switcher is shown and openProfileSwitcher succeeds.
+      // Default active user is seeded Admin; switching to Guest keeps switchProfiles = true -> switcher is shown and openProfileSwitcher succeeds.
+      expect(users.activeUser.value.id, defaultAdminUserId);
+      expect(users.switchActiveUser(guestUserId), isNull);
       expect(users.activeUser.value.id, guestUserId);
       expect(users.activeCanSwitchProfiles, isTrue);
       expect(users.showSwitcherInMenus, isTrue);
@@ -983,7 +1009,7 @@ void main() {
       });
       expect(saved.ok, isTrue);
       expect(mintedCalls, ['ma_maya']);
-      final maya = users.users.value.single;
+      final maya = users.users.value.firstWhere((u) => u.name == 'Maya');
       expect(users.maTokenOf(maya.id), 'tok_for_ma_maya');
 
       // Invalid PINs are rejected cleanly.
@@ -1183,6 +1209,8 @@ void main() {
       await settings.set(defs.visionMatchFaceRecognition, true);
       await settings.set(defs.usersVisionSwitch, 'auto');
       await settings.set(defs.usersVisionSwitchPin, false);
+      await settings.set(defs.usersDefaultProfile, guestUserId);
+      users.switchActiveUser(guestUserId);
 
       final switchedEvents = <FaceProfileSwitched>[];
       final promptEvents = <FaceProfilePromptRequested>[];
@@ -1680,7 +1708,7 @@ void main() {
             find.byKey(const ValueKey('ks-eyebrow-open-switcher')),
             findsOneWidget,
           );
-          expect(find.text('Guest'), findsOneWidget);
+          expect(find.text('Admin'), findsOneWidget);
           expect(find.text('Switch user'), findsNothing);
 
           // Tapping outside collapses the shade cleanly.
@@ -1706,7 +1734,7 @@ void main() {
         await tester.pumpWidget(buildApp());
         await tester.tap(find.byKey(const ValueKey('ks-eyebrow-switcher')));
         await tester.pumpAndSettle();
-        expect(find.text('+3'), findsOneWidget);
+        expect(find.text('+4'), findsOneWidget);
 
         await tester.tap(
           find.byKey(const ValueKey('ks-eyebrow-open-switcher')),
@@ -2140,9 +2168,13 @@ void main() {
           (id: 'gc_xavier', name: 'Xavier'),
         );
 
-        // While Guest is active (gestures: false, glanceActions: false),
+        // Switch default idle state to Guest (gestures: false, glanceActions: false):
         // Face Recognition unlocks gestures and At a Glance taps only for
         // allowed users whose role grants them.
+        await commands.execute('usersSetKioskProfiles', {
+          'defaultProfile': guestUserId,
+        });
+        users.switchActiveUser(guestUserId);
         expect(users.activeUser.value.id, 'guest');
         expect(
           users.allowsFingerGestures(
@@ -2242,8 +2274,14 @@ void main() {
         expect(guestPerms.allowsAppPackage('com.spotify.music'), isTrue);
         expect(guestPerms.allowsAppPackage('com.netflix.mediaclient'), isFalse);
 
-        // Zero household users + Kiosk Mode ON enforces Guest role permissions.
-        expect(users.multiUserConfigured, isFalse);
+        // Upgrade seeds default Admin user as default profile so all features
+        // continue working out of the box, while switching to Guest enforces
+        // the migrated Guest role permissions.
+        expect(users.activeUser.value.id, defaultAdminUserId);
+        expect(users.defaultUser.id, defaultAdminUserId);
+        expect(users.canAdminister, isTrue);
+
+        users.switchActiveUser(guestUserId);
         expect(users.rolePermissionsEnforced, isTrue);
         expect(users.canAdminister, isFalse);
         expect(
@@ -2254,9 +2292,8 @@ void main() {
           isFalse,
         );
 
-        // Turning Kiosk Mode OFF with zero household users lifts restrictions.
-        await settings.set(defs.kioskEnabled, false);
-        expect(users.rolePermissionsEnforced, isFalse);
+        // Switching back to Admin lifts role restrictions for non-settings features.
+        users.switchActiveUser(defaultAdminUserId);
         expect(users.canAdminister, isTrue);
         expect(
           users.allowsFingerGestures(

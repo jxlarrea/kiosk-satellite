@@ -2,18 +2,18 @@
 
 Navigate to **Settings > Users & Roles** on the device or **Users & Roles** in the remote admin.
 
-Kiosk Satellite works as a single-user kiosk out of the box, with no user setup required. Once you add or import users under **Settings > Users & Roles**, each household member gets their own profile, role permissions, optional PIN, personal dashboard, Home Assistant `person` and optional personal access token, personal calendar and to-do list, Music Assistant account and playlist and Ground Control recognition link.
+Kiosk Satellite works out of the box with a seeded **Admin** profile set as **Default user on this kiosk**, so every feature works right away with no user setup required and no profile-switcher clutter until you edit **Admin** or add household members. Once you add or import users under **Settings > Users & Roles**, each household member gets their own profile, role permissions, optional PIN, personal dashboard, Home Assistant `person` and optional personal access token, personal calendar and to-do list, Music Assistant account and playlist and Ground Control recognition link.
 
-A built-in **Guest** profile is always present for visitors and idle kiosks.
+A built-in **Guest** profile is always present for visitors and locked-down idle kiosks.
 
 ## Adding and Importing Users
 
-You can create users one by one with **Add user** or bring everyone over at once with **Import from Home Assistant**:
+You can rename and customize the initial **Admin** user, create users one by one with **Add user** or bring everyone over at once with **Import from Home Assistant**:
 
 1. Tap **Import from Home Assistant** to read every `person.*` entity on your Home Assistant server.
 2. Pick the people to import. Each imported user keeps their Home Assistant `person` entity, user ID and profile photo.
 3. If Music Assistant or [Ground Control](ground-control.md) is set up, matching accounts are linked automatically by display name. For each matched Music Assistant user, Kiosk Satellite also creates a personal Music Assistant token automatically when the main Music Assistant token has admin access.
-4. When no admin user exists yet, the first created or imported user is assigned the **Admin** role and the rest start on **Household**.
+4. When the initial **Admin** profile has not been edited yet, importing from Home Assistant replaces that placeholder automatically with the first imported person as **Admin** (and **Default user on this kiosk**) while assigning the remaining imported people to **Household**.
 
 Opening a user opens a live auto-saving settings page grouped by feature:
 
@@ -124,13 +124,13 @@ Vision Match and Voice Match permissions across the rest of the app also follow 
 
 ## Per-Kiosk Settings
 
-Once at least one user exists, **Settings > Users & Roles > Profile Switching on This Kiosk** controls how profiles switch on this kiosk's screen:
+Under **Settings > Users & Roles > Profile Switching on This Kiosk**, each kiosk controls how profiles switch on its own screen:
 
 | Setting | Default | What it does |
 | --- | --- | --- |
-| **Default user on this kiosk** | Guest | Profile active when the app starts and after **Switch back to default user** elapses. Set a bedroom or office kiosk to its owner while leaving shared hallway or kitchen kiosks on **Guest**. |
-| **Allowed users on this kiosk** | All users | Restricts which users appear in the profile switcher and automatic switching on this kiosk. Administrative users always remain selectable so a kiosk cannot lock out its administrators. |
-| **Allow manual profile switching** | on | Shows the active user pill in Quick Controls and the view header switcher across views. |
+| **Default user on this kiosk** | Admin | Profile active when the app starts and after **Switch back to default user** elapses. Fresh installs and upgrades start on **Admin** so every feature works right away. Switch a shared hallway, living room or kids' kiosk to **Guest** (or another non-admin user) when you want idle wall use restricted by role permissions. |
+| **Allowed users on this kiosk** | All users | Restricts which users appear in the profile switcher and automatic switching on this kiosk. Administrative users and the kiosk's default profile always remain selectable so a kiosk cannot lock out its administrators. |
+| **Allow manual profile switching** | on | Shows the active user pill in Quick Controls and the view header switcher across views once users have been customized or added. |
 | **Switch back to default user** | 2 minutes | Returns to **Default user on this kiosk** after no touch for the chosen time (1, 2, 5, 10 or 30 minutes or **Never**). |
 
 ## Home Assistant, Pages, Plugins and Fleets

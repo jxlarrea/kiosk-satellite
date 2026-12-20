@@ -11,6 +11,7 @@ const guestRoleId = 'guest';
 const householdRoleId = 'household';
 const restrictedRoleId = 'restricted';
 const guestUserId = 'guest';
+const defaultAdminUserId = 'u_admin';
 
 /// Per-role 3-state override for a capability that has a baseline kiosk
 /// setting: [inherit] uses the kiosk setting (`'default'`), [allow] enables
@@ -715,6 +716,13 @@ class KioskUser {
     name: 'Guest',
     roleId: guestRoleId,
     color: '107,114,128',
+  );
+
+  static const defaultAdmin = KioskUser(
+    id: defaultAdminUserId,
+    name: 'Admin',
+    roleId: adminRoleId,
+    color: '72,130,132',
   );
 
   final String id;

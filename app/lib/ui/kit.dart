@@ -492,14 +492,14 @@ class OrderActions extends StatelessWidget {
     required this.last,
     required this.onUp,
     required this.onDown,
-    required this.onRemove,
+    this.onRemove,
   });
 
   final bool first;
   final bool last;
   final VoidCallback onUp;
   final VoidCallback onDown;
-  final VoidCallback onRemove;
+  final VoidCallback? onRemove;
 
   @override
   Widget build(BuildContext context) => Row(
@@ -516,11 +516,12 @@ class OrderActions extends StatelessWidget {
         icon: const Icon(Icons.arrow_downward),
         onPressed: last ? null : onDown,
       ),
-      IconButton(
-        tooltip: l10n(context).commonRemove,
-        icon: const Icon(Icons.delete_outline),
-        onPressed: onRemove,
-      ),
+      if (onRemove != null)
+        IconButton(
+          tooltip: l10n(context).commonRemove,
+          icon: const Icon(Icons.delete_outline),
+          onPressed: onRemove,
+        ),
     ],
   );
 }

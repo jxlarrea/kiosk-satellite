@@ -528,15 +528,22 @@ class _UsersSettingsPanelState extends State<UsersSettingsPanel> {
                 last: index == total - 1,
                 onUp: () => _moveUser(index, index - 1),
                 onDown: () => _moveUser(index, index + 1),
-                onRemove: () => unawaited(_confirmDeleteUser(user)),
+                onRemove: c.users.isSoleAdmin(user)
+                    ? null
+                    : () => unawaited(_confirmDeleteUser(user)),
               )
-            else
+            else if (!c.users.isSoleAdmin(user))
               IconButton(
                 tooltip: s.commonRemove,
                 icon: const Icon(Icons.delete_outline),
                 onPressed: _busy
                     ? null
                     : () => unawaited(_confirmDeleteUser(user)),
+              )
+            else
+              Icon(
+                Icons.chevron_right,
+                color: scheme.onSurfaceVariant,
               ),
           ],
         ),
@@ -1629,7 +1636,11 @@ class _UserEditSubpageState extends State<UserEditSubpage> {
                 description: s.usersFieldRoleHint,
                 value: _roleId,
                 options: [
-                  for (final r in roles) (r.id, localizedRoleName(context, r)),
+                  for (final r in roles)
+                    if (existing == null ||
+                        !c.users.isSoleAdmin(existing) ||
+                        r.permissions.admin)
+                      (r.id, localizedRoleName(context, r)),
                 ],
                 onChanged: _saving
                     ? null
@@ -2111,7 +2122,7 @@ class _UserEditSubpageState extends State<UserEditSubpage> {
             ),
           ],
 
-          if (existing != null) ...[
+          if (existing != null && !c.users.isSoleAdmin(existing)) ...[
             const SizedBox(height: 16),
             SettingsCard(
               children: [

@@ -993,13 +993,15 @@ function buildUserSubpagePanel(existing) {
 
   const roleSelect = document.createElement('select');
   roleSelect.className = 'field users-row-control';
-  roles.forEach((r) => {
-    const opt = document.createElement('option');
-    opt.value = r.id;
-    opt.textContent = roleLabel(r);
-    opt.selected = r.id === draft.roleId;
-    roleSelect.appendChild(opt);
-  });
+  roles
+    .filter((r) => !existing?.isSoleAdmin || r?.permissions?.admin)
+    .forEach((r) => {
+      const opt = document.createElement('option');
+      opt.value = r.id;
+      opt.textContent = roleLabel(r);
+      opt.selected = r.id === draft.roleId;
+      roleSelect.appendChild(opt);
+    });
   roleSelect.addEventListener('change', () => {
     draft.roleId = roleSelect.value;
     updatePreview();
@@ -1545,8 +1547,8 @@ function buildUserSubpagePanel(existing) {
   gcCard.appendChild(gcRowBuilt.row);
   panel.appendChild(gcCard);
 
-  // ---- Destructive Card (Existing users only) ----
-  if (existing) {
+  // ---- Destructive Card (Existing users only, when another admin remains) ----
+  if (existing && !existing.isSoleAdmin) {
     const dangerCard = document.createElement('div');
     dangerCard.className = 'card';
     dangerCard.style.marginTop = '16px';
@@ -2513,7 +2515,11 @@ function buildUserRow(user, index, count) {
     down.classList.add('order-arrow');
     actions.append(up, down);
   }
-  actions.appendChild(cameraAction(t('commonRemove'), () => confirmDeleteUser(user), false, 'delete'));
+  if (!user.isSoleAdmin) {
+    actions.appendChild(cameraAction(t('commonRemove'), () => confirmDeleteUser(user), false, 'delete'));
+  } else {
+    actions.appendChild(chevronSpan());
+  }
 
   row.append(main, actions);
   row.classList.add('camera-row-clickable');

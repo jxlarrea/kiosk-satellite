@@ -198,10 +198,10 @@ class CompassController {
                 hasPersonalObjectOverride: hasPersonal,
               )
         : layout;
-    if (c.users.multiUserConfigured &&
+    if (c.users.rolePermissionsEnforced &&
         !menuUnlocked.value &&
-        !c.users.canAdminister) {
-      return resolved.whereSidesAllowed((v) => v.isMenu || _allowedLocked(v));
+        (c.kiosk.locked || !c.users.canAdminister)) {
+      return resolved.whereSidesAllowed((v) => _allowedLocked(v));
     }
     return resolved;
   }
@@ -584,14 +584,16 @@ class CompassController {
   bool _allowedLocked(CompassView view) {
     final restricted = c.users.rolePermissionsEnforced;
     if (!restricted) return true;
-    if (menuUnlocked.value || c.users.canAdminister) return true;
+    if (menuUnlocked.value) return true;
     if (view.kind == 'menu') {
       if (c.kiosk.locked && !c.settings.get(defs.kioskAllowDrawer)) {
         return false;
       }
+      if (!c.kiosk.locked && c.users.canAdminister) return true;
       return KioskDrawer.visibleItems(c, restricted: true).isNotEmpty ||
           c.users.showSwitcherInMenus;
     }
+    if (c.users.canAdminister) return true;
     final perms = c.users.activeRole.permissions;
     if (!c.users.canAccessOtherDashboards) {
       if (view.kind == 'native_dashboard') {
