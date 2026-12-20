@@ -1439,9 +1439,10 @@ class DashboardEditCanvasState extends State<DashboardEditCanvas> {
         viewPanel ||
         (_settings &&
             (pickedCard || pickedSection != null || pickedDock != null));
-    final docksNow = identical(doc, editor.doc)
-        ? editor.dashboard.docks
-        : NativeDashboard.fromJson(doc).docks;
+    final dashboardNow = identical(doc, editor.doc)
+        ? editor.dashboard
+        : NativeDashboard.fromJson(doc);
+    final docksNow = dashboardNow.docks;
     if (_reveal) {
       _reveal = false;
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -1487,6 +1488,7 @@ class DashboardEditCanvasState extends State<DashboardEditCanvas> {
           laid,
           screen,
           dockMetrics,
+          dashboard: dashboardNow,
           endSlot: _dockEnd,
         ).taller(extra);
         _baseDocks = identical(docksNow, editor.dashboard.docks)
@@ -1496,6 +1498,7 @@ class DashboardEditCanvasState extends State<DashboardEditCanvas> {
                 laid,
                 screen,
                 dockMetrics,
+                dashboard: editor.dashboard,
                 endSlot: _dockEnd,
               ).taller(extra).docks;
         final free = docks.free;
@@ -2028,7 +2031,10 @@ class DashboardEditCanvasState extends State<DashboardEditCanvas> {
                           at: at,
                           hidden: _hiddenNow(card, at),
                           selected: at == selected,
-                          scope: dockScope.forDock(d.dock),
+                          scope: dockScope.forDock(
+                            d.dock,
+                            vertical: d.vertical,
+                          ),
                           onTap: editor.select,
                         ),
                       ),
@@ -2039,7 +2045,7 @@ class DashboardEditCanvasState extends State<DashboardEditCanvas> {
                 Positioned.fromRect(
                   rect: r,
                   child: DockMoreButton(
-                    scope: dockScope.forDock(d.dock),
+                    scope: dockScope.forDock(d.dock, vertical: d.vertical),
                     onTap: () => unawaited(_pickFolded(docks.folded, docksNow)),
                   ),
                 ),

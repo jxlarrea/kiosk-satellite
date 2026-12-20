@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -443,6 +444,40 @@ double markdownCardHeight(
   return 2 * m.pad + title + lines * m.name * 1.4;
 }
 
+/// The height of a Template card sized to its content at [width]: what it
+/// measured once drawn, or an estimate from its layout and lines before
+/// then.
+double templateCardHeight(
+  DashboardCard card,
+  double width,
+  DashboardMetrics m,
+) {
+  final measured = measuredCardHeights.of(card, width);
+  if (measured != null) return measured;
+  final c = card.config;
+  final vertical = c['layout'] == 'vertical';
+  final hasArt =
+      (textOf(c['icon'])?.trim().isNotEmpty ?? false) ||
+      (textOf(c['picture'])?.trim().isNotEmpty ?? false);
+  final hasPrimary = textOf(c['primary'])?.trim().isNotEmpty ?? false;
+  final hasSecondary = textOf(c['secondary'])?.trim().isNotEmpty ?? false;
+  var disc = hasArt ? m.disc * m.iconScale : 0.0;
+  if (disc > m.disc) {
+    final room = vertical ? width - 2 * m.inset : (width - 2 * m.inset) / 2;
+    disc = math.max(m.disc, math.min(disc, room));
+  }
+  if (!vertical) {
+    return math.max(m.rowHeight, disc + 2 * m.inset);
+  }
+  final lines =
+      (hasPrimary ? m.name * 1.25 : 0.0) +
+      (hasSecondary ? m.state * 1.25 : 0.0);
+  return math.max(
+    m.rowHeight,
+    2 * m.inset + disc + (hasArt && lines > 0 ? m.gap : 0) + lines,
+  );
+}
+
 /// Mushroom's Template card: an icon, a primary and a secondary line, an
 /// icon color and a badge, each a Jinja template Home Assistant renders,
 /// or a picture in place of the icon, with tap, hold and double tap
@@ -582,12 +617,14 @@ class TemplateCard extends StatelessWidget {
             ),
         ];
         final hasArt = icon.isNotEmpty || picture.isNotEmpty;
+        final auto = card.autoHeight;
         Widget row(double d) => Row(
           children: [
             if (hasArt) artAt(d),
             if (hasArt && lines.isNotEmpty) SizedBox(width: m.inset),
             Expanded(
               child: Column(
+                mainAxisSize: auto ? MainAxisSize.min : MainAxisSize.max,
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: lines,
@@ -596,17 +633,29 @@ class TemplateCard extends StatelessWidget {
           ],
         );
         final column = Column(
+          mainAxisSize: auto ? MainAxisSize.min : MainAxisSize.max,
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             if (hasArt && scaled)
-              iconInColumn(artAt(want))
+              auto
+                  ? FittedBox(fit: BoxFit.scaleDown, child: artAt(want))
+                  : iconInColumn(artAt(want))
             else if (hasArt)
               artAt(m.disc),
             if (hasArt && lines.isNotEmpty) SizedBox(height: m.gap),
             ...lines,
           ],
         );
-        final content = vertical
+        final content = auto
+            ? (vertical
+                  ? SizedBox(width: double.infinity, child: column)
+                  : scaled && hasArt
+                  ? LayoutBuilder(
+                      builder: (context, box) =>
+                          row(math.max(0, math.min(want, box.maxWidth / 2))),
+                    )
+                  : row(m.disc))
+            : vertical
             // A scaled disc keeps a little room from the card's edges.
             ? scaled
                   ? Padding(
@@ -620,35 +669,42 @@ class TemplateCard extends StatelessWidget {
                     row(iconInRow(want, box.maxHeight - m.gap, box.maxWidth)),
               )
             : row(m.disc);
-        return CardShell(
-          scope: scope,
-          child: Material(
-            type: MaterialType.transparency,
-            child: InkWell(
-              onTap: runCardAction(scope, tapAction(card, entity), entity),
-              onLongPress: runCardAction(
-                scope,
-                holdAction(card, entity),
-                entity,
+        final body = Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            onTap: runCardAction(scope, tapAction(card, entity), entity),
+            onLongPress: runCardAction(
+              scope,
+              holdAction(card, entity),
+              entity,
+            ),
+            onDoubleTap: config['double_tap_action'] is Map
+                ? runCardAction(
+                    scope,
+                    (config['double_tap_action'] as Map)
+                        .cast<String, Object?>(),
+                    entity,
+                  )
+                : null,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                minHeight: auto && !vertical ? m.rowHeight : 0,
               ),
-              onDoubleTap: config['double_tap_action'] is Map
-                  ? runCardAction(
-                      scope,
-                      (config['double_tap_action'] as Map)
-                          .cast<String, Object?>(),
-                      entity,
-                    )
-                  : null,
               child: Padding(
                 // Words alone keep more room from the card's side than
                 // a disc does.
                 padding: EdgeInsets.symmetric(
                   horizontal: hasArt ? m.inset : m.pad,
+                  vertical: auto ? m.inset : 0,
                 ),
                 child: content,
               ),
             ),
           ),
+        );
+        return CardShell(
+          scope: scope,
+          child: auto ? reportCardHeight(card, body) : body,
         );
       },
     );

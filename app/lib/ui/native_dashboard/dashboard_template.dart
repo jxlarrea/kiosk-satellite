@@ -451,11 +451,13 @@ class _Filler {
 void _fit(Map<String, Object?> doc, Size screen, Set<String> fitted) {
   if (fitted.isEmpty) return;
   final m = DashboardMetrics.of(screenClassOf(screen));
+  final parsed = NativeDashboard.fromJson(doc);
   final docks = layoutDocks(
-    NativeDashboard.fromJson(doc).docks,
+    parsed.docks,
     screen,
     screenClassOf(screen),
     m,
+    dashboard: parsed,
   );
   final room = docks.free;
   for (final raw in (doc['views'] as List).cast<Map<String, Object?>>()) {

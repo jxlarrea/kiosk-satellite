@@ -3,6 +3,7 @@ import 'dart:ui';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kiosk_satellite/managers/native_dashboards/dashboard_model.dart';
 import 'package:kiosk_satellite/managers/native_dashboards/native_dashboard_manager.dart';
+import 'package:kiosk_satellite/ui/native_dashboard/dashboard_cards.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/dashboard_layout.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/dashboard_theme.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/navigation_card.dart';
@@ -92,8 +93,18 @@ void main() {
         DashboardCard.fromJson(c, 'x');
     final button = card({'type': 'button'});
     final nav = card({'type': 'navigation'});
-    // Down a side: a button's two rows, Navigation what is left.
+    final buttonTall = buttonHeight(button, m);
+    // Down a side: a button's content height, Navigation what is left.
     expect(dockCardLengths([button, nav], 600, 10, side: true, m: m), [
+      buttonTall,
+      600 - 10 - buttonTall,
+    ]);
+    // Fixed rows still size a card that turned Fit to content off.
+    final fixedButton = card({
+      'type': 'button',
+      'grid_options': {'columns': 3, 'rows': 2},
+    });
+    expect(dockCardLengths([fixedButton, nav], 600, 10, side: true, m: m), [
       2 * m.rowHeight + m.gap,
       600 - 10 - (2 * m.rowHeight + m.gap),
     ]);
@@ -458,5 +469,77 @@ void main() {
     expect(NativeDashboardManager.viewsToKeepFor(3.7 * gib), 8);
     expect(NativeDashboardManager.viewsToKeepFor(7.6 * gib), 8);
     expect(NativeDashboardManager.viewsToKeepFor(null), 2);
+  });
+
+  test('Navigation and vertical Tile fit their content in a side dock '
+      '(#2033)', () {
+    final d = NativeDashboard.fromJson({
+      'schema': 1,
+      'id': 'home',
+      'path': 'home',
+      'views': [
+        {'path': 'home', 'title': 'Home', 'icon': 'mdi:home'},
+        {'path': 'boiler', 'title': 'Caldaia', 'icon': 'mdi:water-boiler'},
+      ],
+      'docks': [
+        {
+          'edge': 'left',
+          'alignment': 'center',
+          'spacing': {'cards': 9},
+          'cards': [
+            {
+              'type': 'navigation',
+              'icon_size': 26,
+              'grid_options': {'columns': 12},
+            },
+            {
+              'type': 'tile',
+              'entity': 'input_boolean.non_disturbare',
+              'name': 'DND',
+              'icon': 'mdi:minus-circle',
+              'vertical': true,
+              'hide_state': true,
+              'grid_options': {'columns': 12},
+            },
+          ],
+        },
+      ],
+    });
+    for (final (size, screen) in [
+      (tablet, ScreenClass.regular),
+      (const Size(960, 480), ScreenClass.compact),
+    ]) {
+      final metrics = DashboardMetrics.of(screen);
+      final laid = layoutDocks(
+        d.docks,
+        size,
+        screen,
+        metrics,
+        dashboard: d,
+      ).docks.single;
+      final navRect = laid.cards[0].rect;
+      final tileRect = laid.cards[1].rect;
+      // Navigation fits two buttons: taller than 2 rows, shorter than 3.
+      expect(
+        navRect.height,
+        greaterThan(2 * metrics.rowHeight + metrics.gap),
+        reason: '$screen',
+      );
+      expect(
+        navRect.height,
+        lessThan(3 * metrics.rowHeight + 2 * metrics.gap),
+        reason: '$screen',
+      );
+      // Vertical Tile fits icon and label: taller than 1 row, shorter than 2.
+      expect(tileRect.height, greaterThan(metrics.rowHeight), reason: '$screen');
+      expect(
+        tileRect.height,
+        lessThan(2 * metrics.rowHeight + metrics.gap),
+        reason: '$screen',
+      );
+      // Centered together in the dock.
+      final middle = (navRect.top + tileRect.bottom) / 2;
+      expect(middle, closeTo(size.height / 2, 1), reason: '$screen');
+    }
   });
 }

@@ -1044,6 +1044,7 @@ class _NativeDashboardScreenState extends State<NativeDashboardScreen>
                                       outer.biggest,
                                       screen,
                                       scope.metrics,
+                                      dashboard: dashboard,
                                       shows: shows,
                                     );
                                     final box = BoxConstraints.tight(
@@ -1068,7 +1069,10 @@ class _NativeDashboardScreenState extends State<NativeDashboardScreen>
                                             Positioned.fromRect(
                                               rect: r,
                                               child: DockMoreButton(
-                                                scope: scope.forDock(d.dock),
+                                                scope: scope.forDock(
+                                                  d.dock,
+                                                  vertical: d.vertical,
+                                                ),
                                                 onTap: () => unawaited(
                                                   showFoldedDocks(
                                                     context,
@@ -1096,7 +1100,10 @@ class _NativeDashboardScreenState extends State<NativeDashboardScreen>
                                                 24,
                                                 DashboardCardView(
                                                   card: d.dock.cards[c.card],
-                                                  scope: scope.forDock(d.dock),
+                                                  scope: scope.forDock(
+                                                    d.dock,
+                                                    vertical: d.vertical,
+                                                  ),
                                                 ),
                                               ),
                                             ),

@@ -93,6 +93,7 @@ Future<void> showFoldedDocks(
                             gap,
                             side: false,
                             m: m,
+                            dashboard: scope.dashboard,
                           );
                           // As thick as the dock is, within the screen.
                           final thick = math.min(
@@ -110,8 +111,11 @@ Future<void> showFoldedDocks(
                                     child: DashboardCardView(
                                       card: c,
                                       scope: dock.flat
-                                          ? scope
-                                          : scope.forDock(dock),
+                                          ? scope.inDock(vertical: false)
+                                          : scope.forDock(
+                                              dock,
+                                              vertical: false,
+                                            ),
                                     ),
                                   ),
                                 ],

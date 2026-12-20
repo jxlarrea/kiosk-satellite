@@ -2490,4 +2490,50 @@ void main() {
     expect(json['shown'], 'binary_sensor.window');
     expect(json['rgbs'], {'red': '244,67,54'});
   });
+
+  testWidgets('Navigation and vertical Tile and Template offer Fit to content '
+      '(#2033)', (tester) async {
+    final context = await contextOf(tester);
+    // Navigation starts filling its dock (Fit to content off), and turning
+    // Fit to content on writes grid_options without fixed rows.
+    var nav = <String, Object?>{'type': 'navigation'};
+    var groups = cardSettings(context, nav, h24: false);
+    expect(row(groups, 'fit').value, isFalse);
+    nav = row(groups, 'fit').apply!(true);
+    expect(nav['grid_options'], {'columns': 12});
+    expect(DashboardCard.fromJson(nav, 'c').autoHeight, isTrue);
+    groups = cardSettings(context, nav, h24: false);
+    expect(row(groups, 'fit').value, isTrue);
+    expect(groups.expand((g) => g.rows).any((r) => r.id == 'rows'), isFalse);
+
+    // A vertical Tile fits its content by default, and switching a 1-row
+    // horizontal Tile to vertical drops the 1-row cap.
+    final horizontal = <String, Object?>{
+      'type': 'tile',
+      'entity': 'input_boolean.dnd',
+      'grid_options': {'columns': 12, 'rows': 1},
+    };
+    final vertical = row(
+      cardSettings(context, horizontal, h24: false),
+      'layout',
+    ).apply!('vertical');
+    expect(vertical['vertical'], isTrue);
+    expect(vertical['grid_options'], {'columns': 12});
+    expect(DashboardCard.fromJson(vertical, 'c').autoHeight, isTrue);
+    final vGroups = cardSettings(context, vertical, h24: false);
+    expect(row(vGroups, 'fit').value, isTrue);
+    final fixedTile = row(vGroups, 'fit').apply!(false);
+    expect(fixedTile['grid_options'], {'columns': 12, 'rows': 2});
+
+    // A vertical Template fits its content too.
+    final vTemplate = row(
+      cardSettings(context, {'type': 'template'}, h24: false),
+      'layout',
+    ).apply!('vertical');
+    expect(DashboardCard.fromJson(vTemplate, 'c').autoHeight, isTrue);
+    expect(
+      row(cardSettings(context, vTemplate, h24: false), 'fit').value,
+      isTrue,
+    );
+  });
 }

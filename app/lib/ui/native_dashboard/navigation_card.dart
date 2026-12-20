@@ -1,10 +1,15 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../../managers/native_dashboards/dashboard_conditions.dart';
 import '../../managers/native_dashboards/dashboard_model.dart';
 import '../mdi_icon.dart';
 import 'dashboard_cards.dart';
+import 'dashboard_layout.dart' show measuredCardHeights;
+import 'dashboard_theme.dart';
 import 'settings_schema.dart';
+import 'template_cards.dart' show reportCardHeight;
 
 /// One button of a Navigation card: its icon, its name, where it goes (a
 /// view path of the dashboard or a `ks://` link, as a `navigate` action's
@@ -52,6 +57,46 @@ List<NavigationButton> navigationButtons(
   ];
 }
 
+/// The height of a Navigation card sized to its buttons at [width]:
+/// stacked down a rail when [vertical] (a left or right dock), or a bar
+/// across a section otherwise.
+double navigationCardHeight(
+  DashboardCard card,
+  double width,
+  DashboardMetrics m, {
+  NativeDashboard? dashboard,
+  bool Function(Object? visibility)? shows,
+  bool vertical = false,
+}) {
+  final measured = measuredCardHeights.of(card, width);
+  if (measured != null) return measured;
+  final pad = m.gap * .75;
+  final names = card.config['show_name'] != false;
+  final iconSize = switch (card.config['icon_size']) {
+    final num n when n > 0 => n.toDouble().clamp(12.0, 64.0),
+    _ => m.rowHeight < 56 ? 22.0 : 24.0,
+  };
+  final line = (m.state - 1) * 1.2;
+  if (!vertical) {
+    final content = 8 + iconSize + (names ? 3 + line : 0);
+    return math.max(m.rowHeight, 2 * pad + content);
+  }
+  final buttons = navigationButtons(
+    card,
+    dashboard,
+    (v) => shows == null || shows(v),
+  );
+  final each = names ? (m.rowHeight < 56 ? 56.0 : 64.0) : 48.0;
+  if (buttons.isEmpty) return 2 * pad + each;
+  var total = 2 * pad + (buttons.length - 1) * (pad / 2);
+  for (final b in buttons) {
+    final named = names && b.name.isNotEmpty;
+    final button = 8 + iconSize + (named ? 3 + line : 0);
+    total += math.max(each, button);
+  }
+  return total;
+}
+
 /// Buttons for the views of the dashboard it is on, or for its own
 /// `buttons`, made for docks: down a rail when it is taller than wide,
 /// along a bar when it is wider. The view on screen is lit. A Kiosk
@@ -82,7 +127,8 @@ class NavigationCard extends StatelessWidget {
           final current = viewPath?.value ?? scope.dashboard?.views.first.path;
           return LayoutBuilder(
             builder: (context, box) {
-              final vertical = box.maxHeight > box.maxWidth;
+              final vertical =
+                  scope.verticalDock ?? (box.maxHeight > box.maxWidth);
               final pad = m.gap * .75;
               // The name keeps its size and wraps to a second line, as
               // the icon keeps its size. In a bar too short for the icon
@@ -194,19 +240,35 @@ class NavigationCard extends StatelessWidget {
 
               if (vertical) {
                 final each = names ? (m.rowHeight < 56 ? 56.0 : 64.0) : 48.0;
+                final items = [
+                  // A name on two lines makes its button taller.
+                  for (final (i, b) in buttons.indexed)
+                    Padding(
+                      padding: EdgeInsets.only(
+                        bottom: i < buttons.length - 1 ? pad / 2 : 0,
+                      ),
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(minHeight: each),
+                        child: button(b),
+                      ),
+                    ),
+                ];
+                if (card.autoHeight) {
+                  return reportCardHeight(
+                    card,
+                    Padding(
+                      padding: EdgeInsets.all(pad),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: items,
+                      ),
+                    ),
+                  );
+                }
                 return ListView(
                   padding: EdgeInsets.all(pad),
-                  children: [
-                    // A name on two lines makes its button taller.
-                    for (final b in buttons)
-                      Padding(
-                        padding: EdgeInsets.only(bottom: pad / 2),
-                        child: ConstrainedBox(
-                          constraints: BoxConstraints(minHeight: each),
-                          child: button(b),
-                        ),
-                      ),
-                  ],
+                  children: items,
                 );
               }
               return Padding(

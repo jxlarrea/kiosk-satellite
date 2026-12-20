@@ -22,6 +22,7 @@ import 'light_card.dart';
 import 'media_card.dart';
 import 'graph_cards.dart';
 import 'holder_cards.dart';
+import 'navigation_card.dart';
 import 'separator_card.dart';
 import 'template_cards.dart';
 import 'timers_card.dart';
@@ -273,7 +274,9 @@ double cardAutoHeight(
   DashboardCard card,
   double width,
   DashboardMetrics metrics, {
+  NativeDashboard? dashboard,
   bool Function(Object? visibility)? shows,
+  bool verticalDock = false,
 }) {
   final m = metrics.forCard(card);
   return switch (card.type) {
@@ -284,6 +287,16 @@ double cardAutoHeight(
     'swipe' => swipeHeight(card, width, m, shows: shows),
     'tabs' => tabsHeight(card, width, m, shows: shows),
     'button' => buttonHeight(card, m, width),
+    'tile' => tileCardHeight(card, width, m),
+    'template' => templateCardHeight(card, width, m),
+    'navigation' => navigationCardHeight(
+      card,
+      width,
+      m,
+      dashboard: dashboard,
+      shows: shows,
+      vertical: verticalDock,
+    ),
     'mini-graph' => miniGraphHeight(card, width, m),
     'clock-weather' => clockWeatherHeight(card, m),
     'picture-entity' || 'picture' => width / pictureAspectRatio(card),
@@ -662,27 +675,49 @@ double dockPadding(DashboardMetrics m) => m.gap * 1.5;
 }
 
 /// How long each of [cards] is along a dock with [room] for them and [gap]
-/// between them. A card takes its own length from its size: its rows down
-/// a side dock, its share of 12 columns along a top or bottom one. A
-/// Navigation card with no size of its own takes the room the others
-/// leave, shared with any other such card. When they do not all fit, they
-/// all shrink by the same share.
+/// between them. A card takes its own length from its size: its content or
+/// its rows down a side dock, its share of 12 columns along a top or
+/// bottom one. A Navigation card with no size of its own takes the room
+/// the others leave, shared with any other such card. When they do not all
+/// fit, they all shrink by the same share.
 List<double> dockCardLengths(
   List<DashboardCard> cards,
   double room,
   double gap, {
   required bool side,
   required DashboardMetrics m,
+  double? width,
+  NativeDashboard? dashboard,
+  bool Function(Object? visibility)? shows,
 }) {
   if (cards.isEmpty) return const [];
   final usable = math.max(0.0, room - gap * (cards.length - 1));
-  bool flexible(DashboardCard c) =>
-      c.type == 'navigation' && c.config['grid_options'] == null;
+  bool flexible(DashboardCard c) {
+    if (c.type != 'navigation') return false;
+    final options = c.config['grid_options'];
+    if (options is! Map) return true;
+    return !side && options['columns'] == null;
+  }
+
   double own(DashboardCard c) {
-    final grid = c.grid;
-    return side
-        ? grid.rows * m.rowHeight + (grid.rows - 1) * m.gap
-        : usable * grid.columns / 12;
+    if (!side) return usable * c.grid.columns / 12;
+    if (c.type == 'heading') {
+      return c.config['heading_style'] == 'subtitle'
+          ? m.headingHeight * .8
+          : m.headingHeight;
+    }
+    if (c.autoHeight) {
+      return cardAutoHeight(
+        c,
+        width ?? defaultDockSize('left', ScreenClass.regular),
+        m,
+        dashboard: dashboard,
+        shows: shows,
+        verticalDock: true,
+      );
+    }
+    final rows = c.grid.rows;
+    return rows * m.rowHeight + (rows - 1) * m.gap;
   }
 
   final fixed = [for (final c in cards) flexible(c) ? 0.0 : own(c)];
@@ -717,6 +752,7 @@ DocksLayout layoutDocks(
   Size size,
   ScreenClass screen,
   DashboardMetrics m, {
+  NativeDashboard? dashboard,
   bool Function(Object? visibility)? shows,
   double endSlot = 0,
 }) {
@@ -821,7 +857,10 @@ DocksLayout layoutDocks(
       room,
       gap,
       side: side,
-      m: m,
+      m: dock.flat ? m : m.withSpacing(cards: dock.cardSpacing),
+      width: inner.width,
+      dashboard: dashboard,
+      shows: shows,
     );
     final cards = <({int card, Rect rect})>[];
     // Cards that leave room stand at the start of the dock, in its middle

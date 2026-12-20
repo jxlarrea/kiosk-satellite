@@ -337,6 +337,7 @@ List<SettingGroup> cardSettings(
 }) {
   final l = l10n(context);
   final type = '${card['type'] ?? 'tile'}';
+  final parsed = DashboardCard.fromJson(card, '');
   Map<String, Object?> set(String key, Object? value) =>
       withField(card, key, value);
   // The names of a list's entities, for the editors to show over their ids.
@@ -1322,7 +1323,14 @@ List<SettingGroup> cardSettings(
           ('horizontal', l.nativeDashboardsHorizontal),
           ('vertical', l.nativeDashboardsVertical),
         ],
-        apply: (v) => set('layout', v == 'vertical' ? 'vertical' : null),
+        apply: (v) {
+          final vertical = v == 'vertical';
+          final next = set('layout', vertical ? 'vertical' : null);
+          if (vertical && (card['grid_options'] as Map?)?['rows'] == 1) {
+            return withContentHeight(next, parsed.grid.columns);
+          }
+          return next;
+        },
       ),
       toggle(
         'multiline_secondary',
@@ -2180,7 +2188,13 @@ List<SettingGroup> cardSettings(
           apply: (v) {
             final vertical = v == 'vertical';
             return switch (type) {
-              'tile' => set('vertical', vertical ? true : null),
+              'tile' => () {
+                final next = set('vertical', vertical ? true : null);
+                if (vertical && (card['grid_options'] as Map?)?['rows'] == 1) {
+                  return withContentHeight(next, parsed.grid.columns);
+                }
+                return next;
+              }(),
               'cover' => set('layout', vertical ? 'vertical' : null),
               _ => set('layout', vertical ? null : 'horizontal'),
             };
@@ -3192,12 +3206,11 @@ List<SettingGroup> cardSettings(
         'todo',
         'energy-flow',
       }.contains(type);
-  final parsed = DashboardCard.fromJson(card, '');
   final grid = parsed.grid;
   // A card that can size itself to its content keeps doing so until Fit
   // to content goes off, which hands the height to Rows.
-  final fits = DashboardCard.fitsContent(type);
   final auto = parsed.autoHeight;
+  final fits = parsed.canFitContent || auto;
   // A stack's cards, each named by its kind and what it shows. One added
   // by its kind alone, as the remote admin adds it, starts as Add card
   // starts it.
