@@ -10630,6 +10630,361 @@ void main() {
       },
     );
 
+    testWidgets(
+      'a vector scrollable group clips hits, flings, halts on touch and keeps its offset',
+      (tester) async {
+        const thumbColor = Color(0xFF00AAFF);
+        final card = PluginCard.fromManifest(
+          'lists',
+          {'key': 'queue', 'name': 'Queue'},
+          {
+            'type': 'vector',
+            'view_box': [100, 100],
+            'ops': [
+              // Drawn before the group: reads input.rows as 0 from frame 1.
+              {
+                'type': 'circle',
+                'cx': 96,
+                'cy': '=20 + input.rows * 0.5',
+                'r': 2,
+                'fill': '#00aaff',
+              },
+              {
+                'type': 'hit',
+                'x': 0,
+                'y': 0,
+                'w': 90,
+                'h': 20,
+                'tap': {
+                  'action': 'perform-action',
+                  'perform_action': 'script.header',
+                },
+              },
+              {
+                'type': 'group',
+                'name': 'rows',
+                'clip': {'x': 0, 'y': 20, 'w': 90, 'h': 60},
+                'scroll': {'axis': 'y', 'height': '=len(data.items) * 20'},
+                'ops': [
+                  {
+                    'type': 'repeat',
+                    'items': '=data.items',
+                    'as': 'row',
+                    'ops': [
+                      {
+                        'type': 'rect',
+                        'x': 0,
+                        'y': '=20 + index * 20',
+                        'w': 90,
+                        'h': 18,
+                        'fill': '#334455',
+                      },
+                      {
+                        'type': 'hit',
+                        'x': 0,
+                        'y': '=20 + index * 20',
+                        'w': 90,
+                        'h': 20,
+                        'tap': {
+                          'action': 'perform-action',
+                          'perform_action': 'script.pick',
+                          'data': {'row': '=row'},
+                        },
+                      },
+                    ],
+                  },
+                ],
+              },
+            ],
+          },
+        )!;
+        dashboardPluginCards.replaceAll({card.type: card});
+        addTearDown(() => dashboardPluginCards.replaceAll(const {}));
+        pluginCardData.set('lists', {
+          'items': [for (var i = 0; i < 10; i++) 'r$i'],
+        });
+        addTearDown(() => pluginCardData.set('lists', const {}));
+        manager.entities.applyCompressed({
+          'a': {
+            'light.desk': {'s': 'on', 'a': const {}},
+          },
+        });
+
+        var sidewaysDragged = 0.0;
+        final parentScroll = ScrollController();
+        addTearDown(parentScroll.dispose);
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: buildTheme(Brightness.light),
+            home: GestureDetector(
+              onHorizontalDragUpdate: (d) => sidewaysDragged += d.delta.dx,
+              child: SingleChildScrollView(
+                controller: parentScroll,
+                child: Column(
+                  children: [
+                    Builder(
+                      builder: (c) => SizedBox(
+                        width: 300,
+                        height: 300,
+                        child: DashboardCardView(
+                          card: DashboardCard.fromJson({
+                            'type': card.type,
+                            'entity': 'light.desk',
+                          }, 'card'),
+                          scope: CardScope(
+                            manager,
+                            DashboardTheme.of(c),
+                            DashboardMetrics.of(ScreenClass.regular),
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 600),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pump();
+        final drawing = find.descendant(
+          of: find.byType(VectorView),
+          matching: find.byType(CustomPaint),
+        );
+        final box = tester.getRect(drawing);
+        final scale = math.min(box.width, box.height) / 100;
+        Offset at(double x, double y) => Offset(
+          box.left + (box.width - 100 * scale) / 2 + x * scale,
+          box.top + (box.height - 100 * scale) / 2 + y * scale,
+        );
+
+        // Initial input.rows is 0 even for ops declared before the group.
+        expect(
+          tester.renderObject(drawing),
+          paints..path(color: thumbColor, includes: [const Offset(96, 20)]),
+        );
+
+        // Row 0 inside the clip takes taps; row 3 (y: 80..100, below the
+        // 20..80 clip) does not intercept taps outside the clip.
+        await tester.tapAt(at(40, 30));
+        expect(socket.calls.last, 'script.pick {row: r0}');
+        await tester.tapAt(at(40, 90));
+        expect(socket.calls.last, 'homeassistant.toggle light.desk');
+
+        // Dragging up scrolls the list (and not the parent scroll view).
+        // TestGesture's initial slop consumes ~20 px, so dragging up by
+        // (40 * scale + 20) px moves the list by ~40 view-box units.
+        await tester.dragFrom(at(40, 70), Offset(0, -(40 * scale + 20)));
+        await tester.pump();
+        expect(parentScroll.offset, 0);
+
+        // The offset stays past 2 seconds (no hit.drag reset timer).
+        await tester.pump(const Duration(seconds: 4));
+        // Row 0 is now scrolled up into y: -20..0 (above clip) and row 1
+        // into y: 0..20 (the header): tapping the header hits the header,
+        // not the scrolled-out row 1!
+        await tester.tapAt(at(40, 10));
+        expect(socket.calls.last, 'script.header');
+        // Tapping at y: 30 inside the viewport now hits row 2 (60 - 40 = 20..40).
+        await tester.tapAt(at(40, 30));
+        expect(socket.calls.last, 'script.pick {row: r2}');
+
+        // Horizontal swipes across a vertical scroll group still reach the
+        // parent horizontal drag recognizer.
+        await tester.dragFrom(at(70, 50), const Offset(-80, 0));
+        await tester.pump();
+        expect(sidewaysDragged, lessThan(-30));
+
+        // Flinging coasts over subsequent frames, and touching down mid-fling
+        // halts momentum without firing a row tap or the card tap.
+        pluginCardData.set('lists', {
+          'items': [for (var i = 0; i < 30; i++) 'r$i'],
+        });
+        await tester.pump();
+        final callsBeforeFling = socket.calls.length;
+        await tester.flingFrom(at(40, 70), const Offset(0, -120), 1200);
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 80));
+        // Tap while still coasting: halts the fling and runs no action.
+        await tester.tapAt(at(40, 50));
+        await tester.pump();
+        expect(socket.calls.length, callsBeforeFling);
+        // After halting, further frames do not advance the fling.
+        await tester.tapAt(at(40, 50));
+        await tester.pump();
+        final pickedAfterHalt = socket.calls.last;
+        await tester.pump(const Duration(milliseconds: 500));
+        await tester.tapAt(at(40, 50));
+        await tester.pump();
+        expect(socket.calls.last, pickedAfterHalt);
+
+        // When data shrinks so content fits the clip, the offset clamps to 0
+        // and vertical drags pass through to the parent scroll view.
+        pluginCardData.set('lists', {
+          'items': ['r0', 'r1'],
+        });
+        await tester.pump();
+        await tester.pump();
+        expect(
+          tester.renderObject(drawing),
+          paints..path(color: thumbColor, includes: [const Offset(96, 20)]),
+        );
+        await tester.tapAt(at(40, 30));
+        expect(socket.calls.last, 'script.pick {row: r0}');
+        await tester.dragFrom(at(40, 50), const Offset(0, -120));
+        await tester.pump();
+        expect(parentScroll.offset, greaterThan(50));
+      },
+    );
+
+    testWidgets(
+      'a vector hit with relative drag moves from value without jumping',
+      (tester) async {
+        const barColor = Color(0xFFFF8800);
+        final card = PluginCard.fromManifest(
+          'fans',
+          {'key': 'jog', 'name': 'Jog'},
+          {
+            'type': 'vector',
+            'view_box': [100, 100],
+            'ops': [
+              {
+                'type': 'rect',
+                'x': 0,
+                'y': 0,
+                'w': '=input.jog ?? (card.level * 100)',
+                'h': 10,
+                'fill': '#ff8800',
+              },
+              {
+                'type': 'hit',
+                'name': 'jog',
+                'x': 0,
+                'y': 20,
+                'w': 100,
+                'h': 30,
+                'drag': {
+                  'axis': 'x',
+                  'mode': 'relative',
+                  'value': '=card.level * 100',
+                  'min': 0,
+                  'max': 100,
+                  'step': 5,
+                  'on_change': {
+                    'action': 'perform-action',
+                    'perform_action': 'light.turn_on',
+                    'target': {'entity_id': '=entity.id'},
+                    'data': {'brightness_pct': '=value'},
+                  },
+                },
+              },
+              {
+                'type': 'hit',
+                'name': 'nudge',
+                'x': 0,
+                'y': 60,
+                'w': 100,
+                'h': 30,
+                'drag': {
+                  'axis': 'y',
+                  'mode': 'relative',
+                  'value': 40,
+                  'min': 0,
+                  'max': 100,
+                  'scale': -1,
+                  'step': 1,
+                  'on_change': {
+                    'action': 'perform-action',
+                    'perform_action': 'input_number.set_value',
+                    'data': {'value': '=value'},
+                  },
+                },
+              },
+            ],
+          },
+        )!;
+        dashboardPluginCards.replaceAll({card.type: card});
+        addTearDown(() => dashboardPluginCards.replaceAll(const {}));
+        manager.entities.applyCompressed({
+          'a': {
+            'light.desk': {
+              's': 'on',
+              'a': {'brightness': 128},
+            },
+          },
+        });
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: buildTheme(Brightness.light),
+            home: Builder(
+              builder: (c) => Center(
+                child: SizedBox(
+                  width: 300,
+                  height: 300,
+                  child: DashboardCardView(
+                    card: DashboardCard.fromJson({
+                      'type': card.type,
+                      'entity': 'light.desk',
+                    }, 'card'),
+                    scope: CardScope(
+                      manager,
+                      DashboardTheme.of(c),
+                      DashboardMetrics.of(ScreenClass.regular),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pump();
+        final drawing = find.descendant(
+          of: find.byType(VectorView),
+          matching: find.byType(CustomPaint),
+        );
+        final box = tester.getRect(drawing);
+        final scale = math.min(box.width, box.height) / 100;
+        Offset at(double x, double y) => Offset(
+          box.left + (box.width - 100 * scale) / 2 + x * scale,
+          box.top + (box.height - 100 * scale) / 2 + y * scale,
+        );
+
+        // Touching near x=5 (which would jump to ~5% in absolute mode) and
+        // dragging right by 20 view-box units (+20 px slop) nudges ~50% -> 70%.
+        final g = await tester.startGesture(at(5, 35));
+        await g.moveBy(const Offset(20, 0));
+        await tester.pump();
+        // Right after crossing touch slop, the bar is still at ~50, not 5.
+        expect(
+          tester.renderObject(drawing),
+          paints..path(
+            color: barColor,
+            includes: [const Offset(45, 5)],
+            excludes: [const Offset(55, 5)],
+          ),
+        );
+        // Dragging remains live even after the finger moves outside the hit's
+        // y: 20..50 rect.
+        await g.moveBy(Offset(20 * scale, 80));
+        await tester.pump();
+        await g.up();
+        await tester.pump();
+        expect(
+          socket.calls.last,
+          'light.turn_on light.desk {brightness_pct: 70.0}',
+        );
+
+        // Explicit scale: -1 on axis: 'y' adds +25 when the finger moves up
+        // 25 view-box units past touch slop.
+        await tester.dragFrom(at(50, 75), Offset(0, -(25 * scale + 20)));
+        await tester.pump();
+        expect(socket.calls.last, 'input_number.set_value {value: 65.0}');
+        await tester.pumpWidget(const SizedBox());
+        await tester.pump(const Duration(seconds: 3));
+        expect(tester.takeException(), isNull);
+      },
+    );
+
     testWidgets('a card action asks for a text, a date or a time first', (
       tester,
     ) async {
