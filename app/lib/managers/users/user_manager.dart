@@ -100,10 +100,10 @@ class UserManager extends Manager {
   DateTime? _lastTouchAt;
   bool _activeByVision = false;
   String? _leadGcId;
-  String? _manualTouchDismissedGcId;
   KioskUser? _currentVoiceSpeakerUser;
   final Set<String> _presentGcIds = {};
   final Set<String> _promptedGcIds = {};
+  final Set<String> _manualDismissedGcIds = {};
 
   static const _visionTouchGuard = Duration(seconds: 15);
 
@@ -905,7 +905,7 @@ class UserManager extends Manager {
       } else if (e.key == defs.usersVisionSwitch.key ||
           e.key == defs.usersVisionSwitchPin.key) {
         _promptedGcIds.clear();
-        _manualTouchDismissedGcId = null;
+        _manualDismissedGcIds.clear();
         final candidate =
             _leadGcId ?? (_presentGcIds.isEmpty ? null : _presentGcIds.first);
         if (candidate != null) _evaluateVisionFace(candidate);
@@ -932,8 +932,11 @@ class UserManager extends Manager {
     _faceLeftSub = bus.on<FaceLeft>().listen(_onFaceLeft);
     _voiceSpeakerSub = bus.on<VoiceSpeakerChanged>().listen(_onVoiceSpeaker);
     _saverSub = bus.on<ScreensaverStateChanged>().listen((e) {
-      if (e.active && _activeByVision && _presentGcIds.isEmpty) {
-        _revertVisionSession('screensaver');
+      if (e.active) {
+        _manualDismissedGcIds.clear();
+        if (_activeByVision && _presentGcIds.isEmpty) {
+          _revertVisionSession('screensaver');
+        }
       }
     });
     _registerCommands();
@@ -1038,6 +1041,7 @@ class UserManager extends Manager {
       );
       final prevDash = activeUser.value.dashboard;
       _activeByVision = false;
+      _manualDismissedGcIds.clear();
       activeUser.value = fallback;
       _bump(publishActive: true, previousDashboard: prevDash);
     });
@@ -1052,10 +1056,7 @@ class UserManager extends Manager {
   void _onFaceInView(FaceInViewChanged e) {
     final nextPresent = <String>{for (final p in e.people) p.id, ?e.id};
     _promptedGcIds.removeWhere((id) => !nextPresent.contains(id));
-    if (_manualTouchDismissedGcId != null &&
-        !nextPresent.contains(_manualTouchDismissedGcId)) {
-      _manualTouchDismissedGcId = null;
-    }
+    _manualDismissedGcIds.removeWhere((id) => !nextPresent.contains(id));
     _leadGcId = e.id;
     _presentGcIds
       ..clear()
@@ -1069,9 +1070,7 @@ class UserManager extends Manager {
     _presentGcIds.add(e.id);
     _leadGcId ??= e.id;
     _promptedGcIds.remove(e.id);
-    if (_manualTouchDismissedGcId == e.id) {
-      _manualTouchDismissedGcId = null;
-    }
+    _manualDismissedGcIds.remove(e.id);
     _evaluateVisionFace(e.id);
   }
 
@@ -1089,9 +1088,9 @@ class UserManager extends Manager {
       return;
     }
 
-    // If someone manually tapped away from their own profile on the tablet,
-    // honor that choice while they are still interacting with the screen.
-    if (_manualTouchDismissedGcId == gcId && _touchActiveRecently) {
+    // If someone manually switched away while this person was already in view,
+    // honor that choice until they leave the camera view or the session resets.
+    if (_manualDismissedGcIds.contains(gcId)) {
       return;
     }
 
@@ -1150,7 +1149,7 @@ class UserManager extends Manager {
     _presentGcIds.remove(e.id);
     _promptedGcIds.remove(e.id);
     if (_leadGcId == e.id) _leadGcId = null;
-    if (_manualTouchDismissedGcId == e.id) _manualTouchDismissedGcId = null;
+    _manualDismissedGcIds.remove(e.id);
     if (!_activeByVision) return;
     final current = activeUser.value;
     if (resolvedGroundControlId(current) != e.id) return;
@@ -1160,6 +1159,7 @@ class UserManager extends Manager {
     if (_settings.visible(defs.usersVisionSwitch) &&
         _settings.get(defs.usersVisionSwitch) == 'auto') {
       for (final otherGcId in _presentGcIds) {
+        if (_manualDismissedGcIds.contains(otherGcId)) continue;
         final other = userForGroundControlId(otherGcId);
         if (other != null &&
             selectableUsers.any((u) => u.id == other.id) &&
@@ -1242,6 +1242,8 @@ class UserManager extends Manager {
     }
     final prevDash = activeUser.value.dashboard;
     final changed = activeUser.value.id != target.id;
+    final targetGc = resolvedGroundControlId(target);
+    if (targetGc.isNotEmpty) _manualDismissedGcIds.remove(targetGc);
     activeUser.value = target;
     _activeByVision = true;
     _armIdleRevert();
@@ -1276,13 +1278,14 @@ class UserManager extends Manager {
     _activeByVision = false;
     _promptedGcIds.clear();
     if (changed) {
-      if (fromDeviceTouch) {
-        noteInteraction();
-        final prevGc = resolvedGroundControlId(prevUser);
-        _manualTouchDismissedGcId = prevGc.isEmpty ? null : prevGc;
-      } else {
-        _manualTouchDismissedGcId = null;
-      }
+      if (fromDeviceTouch) noteInteraction();
+      final prevGc = resolvedGroundControlId(prevUser);
+      final targetGc = resolvedGroundControlId(target);
+      _manualDismissedGcIds
+        ..addAll(_presentGcIds)
+        ..removeWhere((id) => id.isEmpty);
+      if (prevGc.isNotEmpty) _manualDismissedGcIds.add(prevGc);
+      if (targetGc.isNotEmpty) _manualDismissedGcIds.remove(targetGc);
       _armIdleRevert();
       log.info(name, 'active user: ${target.name} (${roleOf(target).name})');
       _bump(publishActive: true, previousDashboard: prevDash);

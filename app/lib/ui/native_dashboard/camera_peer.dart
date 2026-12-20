@@ -237,7 +237,7 @@ class CameraPeer {
         if (kind == null) return;
         gathered.add('$kind@${clock.elapsedMilliseconds}');
         kinds.add(kind);
-        more.add(null);
+        if (!more.isClosed) more.add(null);
       };
       final offer = await pc.createOffer({});
       await pc.setLocalDescription(offer);

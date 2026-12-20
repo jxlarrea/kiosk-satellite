@@ -1305,6 +1305,21 @@ void main() {
       await Future<void>.delayed(Duration.zero);
       expect(users.activeUser.value.name, 'Maya');
 
+      // 6b. Manually switching away (including multi-hop Maya -> Leo -> Guest or Remote Admin switch)
+      // while Maya remains continuously in camera view keeps Guest active until Maya leaves and re-enters.
+      final leo = users.users.value.firstWhere((u) => u.name == 'Leo');
+      users.switchActiveUser(leo.id, fromDeviceTouch: true);
+      users.switchActiveUser('guest');
+      bus.publish(const FaceInViewChanged(id: 'gc_maya', name: 'Maya'));
+      await Future<void>.delayed(Duration.zero);
+      expect(users.activeUser.value.isGuest, isTrue);
+
+      bus.publish(const FaceInViewChanged());
+      await Future<void>.delayed(Duration.zero);
+      bus.publish(const FaceInViewChanged(id: 'gc_maya', name: 'Maya'));
+      await Future<void>.delayed(Duration.zero);
+      expect(users.activeUser.value.name, 'Maya');
+
       // 7. CompassLayout.withPersonalDashboard swaps an explicit native_dashboard center to the active user's personal dashboard.
       const baseCompass = CompassLayout(
         center: CompassView('native_dashboard', path: 'home-small'),

@@ -368,7 +368,6 @@ class _KioskScreenState extends State<KioskScreen>
   StreamSubscription<ProfileSwitcherRequested>? _profileSwitcherSub;
 
   String _lastEffectiveHaToken = '';
-  String _lastEffectiveStartUrl = '';
 
   /// Whether the Activity has attached to the process-wide engine. The
   /// dashboard WebView build waits for this: the Dart isolate boots in
@@ -658,16 +657,13 @@ class _KioskScreenState extends State<KioskScreen>
 
   void _syncActiveUserSession({required bool switchedUser}) {
     final nextToken = c.effectiveHaWebToken.trim();
-    final nextStart = c.effectiveStartUrl.trim();
     final tokenChanged = nextToken != _lastEffectiveHaToken;
-    final startChanged = nextStart != _lastEffectiveStartUrl;
     _lastEffectiveHaToken = nextToken;
-    _lastEffectiveStartUrl = nextStart;
 
     if (tokenChanged && c.settings.get(defs.haAutoLogin)) {
       setState(() {
         _webViewEpoch++;
-        _rebuildFromStart = startChanged;
+        _rebuildFromStart = true;
         _autoLoginReplace = '${DateTime.now().microsecondsSinceEpoch}';
       });
       return;
@@ -766,7 +762,6 @@ class _KioskScreenState extends State<KioskScreen>
     // user was browsing, or the login form a failed token left behind.
     if (e.key == defs.haToken.key && c.settings.get(defs.haAutoLogin)) {
       _lastEffectiveHaToken = c.effectiveHaWebToken.trim();
-      _lastEffectiveStartUrl = c.effectiveStartUrl.trim();
       setState(() {
         _webViewEpoch++;
         _rebuildFromStart = true;
@@ -956,7 +951,6 @@ class _KioskScreenState extends State<KioskScreen>
     _settingsSub = c.bus.on<SettingChanged>().listen(_onSettingChanged);
     _gestureSub = c.bus.on<KioskExitGesture>().listen(_onExitGesture);
     _lastEffectiveHaToken = c.effectiveHaWebToken.trim();
-    _lastEffectiveStartUrl = c.effectiveStartUrl.trim();
     _activeUserSub = c.bus.on<ActiveUserChanged>().listen((_) {
       if (!mounted) return;
       _closeDisallowedOverlaysForRole();
@@ -3510,8 +3504,9 @@ class _OverlayWebViewState extends State<_OverlayWebView> {
             source:
                 'try {'
                 'var t = ${jsonEncode(token)};'
+                'var multi = ${widget.container.users.multiUserConfigured};'
                 'var cur = localStorage.getItem("ma_access_token");'
-                'if (!cur || cur === localStorage.getItem("ks_ma_seed")) {'
+                'if (multi || !cur || cur === localStorage.getItem("ks_ma_seed")) {'
                 'localStorage.setItem("ma_access_token", t);'
                 'localStorage.setItem("ks_ma_seed", t);'
                 '}'
