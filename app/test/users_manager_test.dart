@@ -2295,6 +2295,8 @@ void main() {
           'ks.kiosk.allow_camera': false,
           'ks.kiosk.allow_apps': true,
           'ks.kiosk.allowed_apps': jsonEncode(['com.spotify.music']),
+          'ks.voice_match.policy': 'people',
+          'ks.screensaver.face_who': 'people',
         });
         final log = Logger();
         final bus = EventBus();
@@ -2303,6 +2305,14 @@ void main() {
         await settings.init();
         final users = UserManager(bus, commands, log, settings);
         await users.init();
+
+        expect(settings.get(defs.voiceMatchPolicy), 'allowed');
+        expect(settings.get(defs.screensaverFaceWho), 'allowed');
+        expect(
+          users.resolveVoiceMatchGate(settings.get(defs.voiceMatchPolicy)),
+          (policy: 'enrolled', people: const <String>[]),
+        );
+        expect(users.anyAllowedUserInView(const {'gc_xavier'}), isTrue);
 
         final guestPerms = users.roleById('guest').permissions;
         expect(guestPerms.gestures, isFalse);

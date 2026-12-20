@@ -187,12 +187,18 @@ class UserManager extends Manager {
       activeRole.permissions.admin ||
       activeRole.permissions.switchProfiles;
 
+  /// True when only the untouched initial Admin placeholder exists as the
+  /// default profile, so Ground Control gates and profile-switcher menus treat
+  /// the kiosk as an unconfigured single-user kiosk until users are customized.
+  bool get _unconfiguredSingleAdmin =>
+      _hasOnlyUntouchedSeededAdmin && defaultUser.id == defaultAdminUserId;
+
   /// Whether the Profile Switcher should appear in menus on this kiosk.
   /// Hidden when only the untouched default Admin user exists so single-user
   /// kiosks stay free of profile-switcher badges until users are configured.
   bool get showSwitcherInMenus =>
       users.value.isNotEmpty &&
-      !(_hasOnlyUntouchedSeededAdmin && defaultUser.id == defaultAdminUserId) &&
+      !_unconfiguredSingleAdmin &&
       _settings.get(defs.usersShowInDrawer) &&
       selectableUsers.length > 1 &&
       activeCanSwitchProfiles;
@@ -562,7 +568,7 @@ class UserManager extends Manager {
   /// any recognized Ground Control person counts.
   bool anyAllowedUserInView(Set<String> gcIdsInView) {
     if (gcIdsInView.isEmpty) return false;
-    if (!multiUserConfigured) return true;
+    if (!multiUserConfigured || _unconfiguredSingleAdmin) return true;
     return gcIdsInView.any((id) => allowedUserForGroundControlId(id) != null);
   }
 
@@ -573,6 +579,15 @@ class UserManager extends Manager {
     bool Function(KioskUser user, KioskRole role) predicate,
   ) {
     if (!multiUserConfigured || facesInView.isEmpty) return null;
+    if (_unconfiguredSingleAdmin) {
+      final u = defaultUser;
+      if (predicate(u, roleOf(u))) {
+        final first = facesInView.entries.first;
+        final label = first.value.trim().isNotEmpty ? first.value : u.name;
+        return (id: first.key, name: label);
+      }
+      return null;
+    }
     for (final entry in facesInView.entries) {
       final u = allowedUserForGroundControlId(entry.key);
       if (u == null) continue;
@@ -605,7 +620,7 @@ class UserManager extends Manager {
   /// Whether an allowed user in [facesInView] has a role with `gestures`
   /// permission (used to let finger gestures past a face-locked screensaver).
   bool anyFaceInViewAllowsGestures(Set<String> facesInView) {
-    if (!multiUserConfigured) {
+    if (!multiUserConfigured || _unconfiguredSingleAdmin) {
       return (!rolePermissionsEnforced || activeRole.permissions.gestures) &&
           facesInView.isNotEmpty;
     }
@@ -665,7 +680,7 @@ class UserManager extends Manager {
     if (policySetting != 'allowed' && policySetting != 'people') {
       return (policy: 'anyone', people: const <String>[]);
     }
-    if (!multiUserConfigured) {
+    if (!multiUserConfigured || _unconfiguredSingleAdmin) {
       return (policy: 'enrolled', people: const <String>[]);
     }
     final ids = allowedGroundControlIdsOnKiosk;
