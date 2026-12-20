@@ -32,7 +32,6 @@ void main() {
       expect(vm.map((d) => d.key), [
         'voice_match.enabled',
         'voice_match.policy',
-        'voice_match.people',
         'voice_match.rejected',
         'voice_match.speaker_sensor',
         'voice_match.show_speaker',
@@ -50,7 +49,6 @@ void main() {
         {for (final d in vm.skip(1)) d.key: d.section},
         {
           'voice_match.policy': 'Recognition',
-          'voice_match.people': 'Recognition',
           'voice_match.rejected': 'Recognition',
           'voice_match.speaker_sensor': 'Recognition',
           'voice_match.show_speaker': 'Recognition',
@@ -84,12 +82,10 @@ void main() {
       expect(defs.voiceMatchEnabled.dependsOn, 'voice.enabled');
       expect(defs.voiceMatchEnabled.alsoDependsOn, 'ground_control.enabled');
       expect(defs.voiceMatchRejected.dependsOn, 'voice_match.policy');
-      expect(defs.voiceMatchRejected.dependsOnValue, 'people');
-      expect(defs.voiceMatchPeople.dependsOn, 'voice_match.policy');
-      expect(defs.voiceMatchPeople.dependsOnValue, 'people');
-      expect(defs.voiceMatchPolicy.options, ['anyone', 'people']);
+      expect(defs.voiceMatchRejected.dependsOnValue, 'allowed');
+      expect(defs.voiceMatchPolicy.options, ['anyone', 'allowed']);
       expect(defs.voiceMatchPolicy.defaultValue, 'anyone');
-      final byPolicy = {defs.voiceMatchRejected, defs.voiceMatchPeople};
+      final byPolicy = {defs.voiceMatchRejected};
       for (final d in vm.where(
         (d) =>
             d != defs.voiceMatchEnabled &&
@@ -122,20 +118,6 @@ void main() {
       );
     },
   );
-
-  test('the chosen people are stored by id and name, each once', () {
-    expect(defs.decodeVoiceMatchPeople('[]'), isEmpty);
-    expect(defs.decodeVoiceMatchPeople('not json'), isEmpty);
-    expect(defs.decodeVoiceMatchPeople('{"id": "a"}'), isEmpty);
-    final picks = defs.decodeVoiceMatchPeople(
-      '[{"id": "a", "name": "Ana"}, {"id": "a", "name": "Ana"}, {"id": "b"}, {"name": "x"}, 3]',
-    );
-    expect(picks, [(id: 'a', name: 'Ana'), (id: 'b', name: '')]);
-    expect(
-      defs.normalizeVoiceMatchPeople('[{"id": "a", "name": "Ana"}, 3]'),
-      '[{"id":"a","name":"Ana"}]',
-    );
-  });
 
   test('Ground Control has its own page, with the connection on it', () {
     final gc = [

@@ -171,6 +171,11 @@ class VoiceManager extends Manager implements CompanionVoice {
   /// Voice Match is off and a non-Guest user is active on the kiosk.
   String Function()? realtimeFallbackSpeaker;
 
+  /// Resolves the Ground Control Voice Match policy (`'anyone'`, `'enrolled'`
+  /// or `'people'`) and person IDs from `voice_match.policy` and Users & Roles.
+  ({String policy, List<String> people}) Function(String policySetting)?
+  resolveVoiceMatchGate;
+
   /// Realtime conversations, for the wake words routed to them.
   late final RealtimeSession _realtime;
 
@@ -4596,15 +4601,15 @@ class _VoiceMatch implements VoiceMatchPort {
                   '(${clip.length ~/ 32} ms)',
       );
     }
-    // Chosen people with nobody chosen answers anyone enrolled.
-    final people = [
-      for (final p in defs.decodeVoiceMatchPeople(s.get(defs.voiceMatchPeople)))
-        p.id,
-    ];
-    final chosen = s.get(defs.voiceMatchPolicy) == 'people';
-    final policy = !chosen
-        ? 'anyone'
-        : (people.isEmpty ? 'enrolled' : 'people');
+    final rawPolicy = s.get(defs.voiceMatchPolicy);
+    final gate = _voice.resolveVoiceMatchGate != null
+        ? _voice.resolveVoiceMatchGate!(rawPolicy)
+        : (
+            policy: (rawPolicy == 'allowed' || rawPolicy == 'people')
+                ? 'enrolled'
+                : 'anyone',
+            people: const <String>[],
+          );
     final turn = VoiceMatchTurn.open(
       baseUrl: url,
       token: s.get(defs.haToken),
@@ -4615,8 +4620,8 @@ class _VoiceMatch implements VoiceMatchPort {
         s.get(defs.fleetId),
       ),
       deviceName: name,
-      policy: policy,
-      people: people,
+      policy: gate.policy,
+      people: gate.people,
       isolation: s.get(defs.voiceMatchIsolation),
       wakeWordAligner: s.get(defs.voiceMatchWakeWordAligner),
       onEvent: (e) {

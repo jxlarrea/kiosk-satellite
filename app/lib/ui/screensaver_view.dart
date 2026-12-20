@@ -3970,7 +3970,7 @@ class _ScreensaverWebViewState extends State<ScreensaverWebView> {
     final settings = widget.container.settings;
     await controller.evaluateJavascript(
       source: kioskModeApplyJs(
-        apply: settings.get(defs.haKioskMode),
+        apply: widget.container.users.effectiveHaKioskMode,
         hideHeader: settings.get(defs.haKioskHideHeader),
         hideSidebar: settings.get(defs.haKioskHideSidebar),
       ),
@@ -4196,7 +4196,7 @@ setInterval(function () {
       vsSuppressScript,
       ...externalKioskModeSources(
         origin: target.origin,
-        apply: settings.get(defs.haKioskMode),
+        apply: widget.container.users.effectiveHaKioskMode,
         hideHeader: settings.get(defs.haKioskHideHeader),
         hideSidebar: settings.get(defs.haKioskHideSidebar),
       ),

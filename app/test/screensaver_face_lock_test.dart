@@ -63,8 +63,7 @@ void main() {
       'ks.vision_match.enabled': true,
       'ks.vision_match.face_detection': true,
       'ks.vision_match.face_recognition': true,
-      'ks.screensaver.face_who': 'people',
-      'ks.screensaver.face_people': '[{"id":"ana","name":"Ana"}]',
+      'ks.screensaver.face_who': 'allowed',
       'ks.screensaver.face_lock': lock,
       ...prefs,
     });
@@ -74,7 +73,8 @@ void main() {
     settings = SettingsManager(bus, commands, log);
     settings.init();
     async.flushMicrotasks();
-    saver = ScreensaverManager(bus, commands, log, settings);
+    saver = ScreensaverManager(bus, commands, log, settings)
+      ..allowedFaceInView = (ids) => ids.contains('ana');
     // The manager's clock follows the fake one.
     final start = DateTime(2026, 11, 25);
     saver.clock = () => start.add(async.elapsed);

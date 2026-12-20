@@ -980,14 +980,6 @@ const settingMessageIds = <String, Map<String, String>>{
     "title": "settingHaTapSoundVolumeTitle",
     "description": "settingScreensaverGlanceTapSoundVolumeDescription",
   },
-  "screensaver.glance_face_who": {
-    "title": "settingScreensaverFaceWhoTitle",
-    "description": "settingScreensaverGlanceFaceWhoDescription",
-  },
-  "screensaver.glance_face_people": {
-    "title": "settingScreensaverFacePeopleTitle",
-    "description": "settingScreensaverGlanceFacePeopleDescription",
-  },
   "screensaver.dismiss_on_motion": {
     "title": "settingScreensaverDismissOnMotionTitle",
     "description": "settingScreensaverDismissOnMotionDescription",
@@ -3006,14 +2998,10 @@ const settingMessageIds = <String, Map<String, String>>{
   },
   "voice_match.policy": {
     "title": "settingVoiceMatchPolicyTitle",
-    "description": "settingVoiceMatchPolicyDescriptionChosen",
-  },
-  "voice_match.people": {
-    "title": "settingVoiceMatchPeopleTitle",
-    "description": "settingVoiceMatchPeopleDescription",
+    "description": "settingVoiceMatchPolicyAllowedDescription",
   },
   "voice_match.rejected": {
-    "title": "settingVoiceMatchRejectedTitleChosen",
+    "title": "settingVoiceMatchRejectedNotAllowedTitle",
     "description": "settingVoiceMatchRejectedDescription",
   },
   "voice_match.end_on_other_voice": {
@@ -3070,11 +3058,7 @@ const settingMessageIds = <String, Map<String, String>>{
   },
   "screensaver.face_who": {
     "title": "settingScreensaverFaceWhoTitle",
-    "description": "settingScreensaverFaceWhoDescription",
-  },
-  "screensaver.face_people": {
-    "title": "settingScreensaverFacePeopleTitle",
-    "description": "settingScreensaverFacePeopleDescription",
+    "description": "settingScreensaverFaceWhoAllowedDescription",
   },
   "vision_match.face_confirms_voice": {
     "title": "settingVisionMatchFaceConfirmsVoiceTitle",
@@ -3092,12 +3076,16 @@ const settingMessageIds = <String, Map<String, String>>{
     "title": "settingVisionMatchCardPositionTitle",
     "description": "settingVisionMatchCardPositionDescription",
   },
+  "vision_match.link_users_switch": {
+    "title": "settingUsersVisionSwitchTitle",
+    "description": "settingVisionMatchLinkUsersSwitchDescription",
+  },
   "vision_match.link_face_who": {
     "title": "settingScreensaverFaceWhoTitle",
     "description": "settingVisionMatchLinkFaceWhoDescription",
   },
   "screensaver.face_lock": {
-    "title": "settingScreensaverFaceLockTitle",
+    "title": "settingScreensaverFaceLockAllowedTitle",
     "description": "settingScreensaverFaceLockDescription",
   },
   "screensaver.face_dark_looks": {
@@ -3121,7 +3109,7 @@ const settingMessageIds = <String, Map<String, String>>{
     "description": "settingScreensaverFaceLightFadeDescription",
   },
   "vision_match.link_screensaver_lock": {
-    "title": "settingScreensaverFaceLockTitle",
+    "title": "settingScreensaverFaceLockAllowedTitle",
     "description": "settingVisionMatchLinkFaceWhoDescription",
   },
   "vision_match.link_face_dark_looks": {
@@ -3133,31 +3121,23 @@ const settingMessageIds = <String, Map<String, String>>{
     "description": "settingVisionMatchLinkFaceWhoDescription",
   },
   "kiosk.face_skip_pin": {
-    "title": "settingKioskFaceSkipPinTitle",
-    "description": "settingKioskFaceSkipPinDescription",
-  },
-  "kiosk.face_people": {
-    "title": "settingKioskFacePeopleTitle",
-    "description": "settingKioskFacePeopleDescription",
+    "title": "settingKioskFaceSkipPinAdminTitle",
+    "description": "settingKioskFaceSkipPinAdminDescription",
   },
   "lockdown.face_disable": {
-    "title": "settingLockdownFaceDisableTitle",
-    "description": "settingLockdownFaceDisableDescription",
-  },
-  "lockdown.face_people": {
-    "title": "settingKioskFacePeopleTitle",
-    "description": "settingLockdownFacePeopleDescription",
+    "title": "settingLockdownFaceDisableAllowedTitle",
+    "description": "settingLockdownFaceDisableAllowedDescription",
   },
   "lockdown.face_relock": {
     "title": "settingLockdownFaceRelockTitle",
-    "description": "settingLockdownFaceRelockDescription",
+    "description": "settingLockdownFaceRelockAllowedDescription",
   },
   "vision_match.link_kiosk_pin": {
-    "title": "settingKioskFaceSkipPinTitle",
+    "title": "settingKioskFaceSkipPinAdminTitle",
     "description": "settingVisionMatchLinkKioskPinDescription",
   },
   "vision_match.link_lockdown_disable": {
-    "title": "settingLockdownFaceDisableTitle",
+    "title": "settingLockdownFaceDisableAllowedTitle",
     "description": "settingVisionMatchLinkLockdownDescription",
   },
   "vision_match.link_lockdown_relock": {
@@ -3167,22 +3147,6 @@ const settingMessageIds = <String, Map<String, String>>{
   "vision_match.presence_sensors": {
     "title": "settingVisionMatchPresenceSensorsTitle",
     "description": "settingVisionMatchPresenceSensorsDescription",
-  },
-  "vision_match.link_gesture_who": {
-    "title": "settingGesturesFaceWhoTitle",
-    "description": "settingVisionMatchLinkGestureWhoDescription",
-  },
-  "vision_match.link_glance_who": {
-    "title": "settingScreensaverFaceWhoTitle",
-    "description": "settingVisionMatchLinkGlanceWhoDescription",
-  },
-  "gestures.face_who": {
-    "title": "settingGesturesFaceWhoTitle",
-    "description": "settingGesturesFaceWhoDescription",
-  },
-  "gestures.face_people": {
-    "title": "settingGesturesFacePeopleTitle",
-    "description": "settingGesturesFacePeopleDescription",
   },
   "calendar.face_focus": {
     "title": "settingCalendarFaceFocusTitle",

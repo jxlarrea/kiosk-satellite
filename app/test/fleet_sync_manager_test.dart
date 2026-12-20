@@ -2402,7 +2402,7 @@ void main() {
     expect(FleetSyncManager.syncs(defs.groundControlEnabled, gcOnly), isTrue);
     expect(FleetSyncManager.syncs(defs.groundControlAddress, gcOnly), isTrue);
     expect(FleetSyncManager.syncs(defs.voiceMatchEnabled, gcOnly), isTrue);
-    expect(FleetSyncManager.syncs(defs.voiceMatchPeople, gcOnly), isTrue);
+    expect(FleetSyncManager.syncs(defs.voiceMatchPolicy, gcOnly), isTrue);
     expect(FleetSyncManager.syncs(defs.visionMatchEnabled, gcOnly), isTrue);
     const voiceOnly = SyncProfile(categories: {'Voice Satellite'});
     expect(FleetSyncManager.syncs(defs.voiceMatchEnabled, voiceOnly), isFalse);

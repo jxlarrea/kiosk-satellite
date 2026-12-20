@@ -56,7 +56,7 @@ function categoryName(key) {
 // The dialog. Unticking one adds it to the source's set, which keeps what it
 // holds for entries not listed now, such as another Home Assistant
 // speaker's. Resolves to the new value, or null on cancel.
-export function openLibraryHiddenPicker(title, hidden) {
+export function openLibraryHiddenPicker(title, hidden, { resetLabel = null } = {}) {
   return new Promise((resolve) => {
     const off = Object.fromEntries(Object.entries(hidden).map(([k, v]) => [k, new Set(v)]));
     const shell = modalShell({ title, width: 520, onDismiss: () => close(null) });
@@ -129,6 +129,13 @@ export function openLibraryHiddenPicker(title, hidden) {
         shell.body.replaceChildren(note);
       });
 
+    if (resetLabel) {
+      const resetBtn = document.createElement('button');
+      resetBtn.className = 'btn-text';
+      resetBtn.textContent = resetLabel;
+      resetBtn.addEventListener('click', () => close('default'));
+      shell.foot.appendChild(resetBtn);
+    }
     const cancel = document.createElement('button');
     cancel.className = 'btn-text'; cancel.textContent = deviceText('Cancel');
     cancel.addEventListener('click', () => close(null));

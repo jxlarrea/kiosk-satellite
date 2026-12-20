@@ -95,6 +95,11 @@ class GroundControlManager extends Manager {
   /// linked in Users & Roles.
   String? Function(String personId)? personEntityOf;
 
+  /// Resolves the Voice Match policy and allowed Ground Control person IDs for
+  /// this kiosk from `voice_match.policy` and Users & Roles.
+  ({String policy, List<String> people}) Function(String policySetting)?
+  resolveVoiceMatchGate;
+
   /// What "my [thing]" is for a speaker Ground Control keeps none for, set
   /// by the composition root: the to-do list Settings > To-do links to
   /// their person or names after them.
@@ -315,7 +320,8 @@ class GroundControlManager extends Manager {
     defs.voiceCompanionMode.key,
     defs.voiceMatchEnabled.key,
     defs.voiceMatchPolicy.key,
-    defs.voiceMatchPeople.key,
+    defs.usersDirectory.key,
+    defs.usersAllowedProfiles.key,
     defs.voiceMatchEndOnOtherVoice.key,
     defs.voiceMatchIsolation.key,
     defs.voiceMatchWakeWordAligner.key,
@@ -345,15 +351,20 @@ class GroundControlManager extends Manager {
   /// Kiosks page of the Ground Control app.
   Map<String, Object?> get features {
     final s = _settings;
-    final people = [
-      for (final p in defs.decodeVoiceMatchPeople(s.get(defs.voiceMatchPeople)))
-        p.id,
-    ];
-    final chosen = s.get(defs.voiceMatchPolicy) == 'people';
+    final rawPolicy = s.get(defs.voiceMatchPolicy);
+    final gate = resolveVoiceMatchGate != null
+        ? resolveVoiceMatchGate!(rawPolicy)
+        : (
+            policy: (rawPolicy == 'allowed' || rawPolicy == 'people')
+                ? 'enrolled'
+                : 'anyone',
+            people: const <String>[],
+          );
     return {
       'voice_match': s.voiceSatelliteOn && s.get(defs.voiceMatchEnabled),
-      'policy': !chosen ? 'anyone' : (people.isEmpty ? 'enrolled' : 'people'),
-      if (chosen && people.isNotEmpty) 'people': people,
+      'policy': gate.policy,
+      if (gate.policy == 'people' && gate.people.isNotEmpty)
+        'people': gate.people,
       'trimming': s.get(defs.voiceMatchEndOnOtherVoice),
       'isolation': s.get(defs.voiceMatchIsolation),
       // Ground Control 2026.12.4 to 2026.12.7 had a Wake Word Verifier.

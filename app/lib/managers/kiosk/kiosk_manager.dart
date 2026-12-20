@@ -196,17 +196,16 @@ class KioskManager extends Manager with WidgetsBindingObserver {
   bool _chosenWasHere = false;
   Timer? _faceRelockTimer;
 
-  /// Whether the exit gesture skips the kiosk PIN now: Skip the PIN for
-  /// (Kiosk Mode) or Disable Lockdown Mode for (Lockdown Mode) on Chosen
-  /// people, and one of them recognized at the kiosk. Says so in the log
-  /// and to Ground Control's vision session when it does.
+  /// Whether the exit gesture skips the kiosk PIN now: Skip PIN when an admin
+  /// is recognized (Kiosk Mode) or Disable Lockdown Mode for allowed users
+  /// (Lockdown Mode), with a qualifying recognized user at the kiosk. Says so
+  /// in the log and to Ground Control's vision session when it does.
   bool faceSkipsPin({required bool lockdown}) {
     final rule = lockdown ? defs.lockdownFaceDisable : defs.kioskFaceSkipPin;
-    final people = lockdown ? defs.lockdownFacePeople : defs.kioskFacePeople;
-    if (!_settings.visible(rule) || _settings.get(rule) != 'people') {
+    if (!_settings.visible(rule) || !_settings.get(rule)) {
       return false;
     }
-    final who = _chosenHere(people);
+    final who = _allowedFaceFor(lockdown: lockdown);
     if (who == null) return false;
     log.info(
       name,
@@ -217,24 +216,32 @@ class KioskManager extends Manager with WidgetsBindingObserver {
     return true;
   }
 
-  /// A chosen person in view under [people], or null.
-  ({String id, String name})? _chosenHere(defs.SettingDef<String> people) {
-    final json = _settings.get(people);
-    if (!defs.chosenInView(_facesInView.keys.toSet(), json)) return null;
-    final chosen = {for (final p in defs.decodeVoiceMatchPeople(json)) p.id};
-    final id = _facesInView.keys.firstWhere(
-      (id) => chosen.isEmpty || chosen.contains(id),
-    );
-    return (id: id, name: _facesInView[id] ?? '');
+  /// A recognized user in view whose role qualifies for [lockdown] unlock or
+  /// Kiosk Mode PIN skip, or null. When Users & Roles has no users configured
+  /// yet, any enrolled Ground Control person in view qualifies.
+  ({String id, String name})? _allowedFaceFor({required bool lockdown}) {
+    final u = users;
+    if (u != null && u.multiUserConfigured) {
+      return u.matchingFaceInView(
+        _facesInView,
+        (_, role) => lockdown
+            ? (role.permissions.admin || role.permissions.unlockLockdown)
+            : role.permissions.admin,
+      );
+    }
+    if (_facesInView.isEmpty) return null;
+    final first = _facesInView.entries.first;
+    return (id: first.key, name: first.value);
   }
 
-  /// Disable Lockdown Mode for: Lockdown Mode off when a chosen person
-  /// arrives. With Turn Lockdown Mode back on, on again
-  /// [defs.lockdownFaceRelockAfter] after none is in view.
+  /// Disable Lockdown Mode for allowed users: Lockdown Mode off when an
+  /// allowed user whose role can disable Lockdown Mode arrives. With Turn
+  /// Lockdown Mode back on, on again [defs.lockdownFaceRelockAfter] after none
+  /// is in view.
   void _followFaces() {
     final on =
         _settings.visible(defs.lockdownFaceDisable) &&
-        _settings.get(defs.lockdownFaceDisable) == 'people';
+        _settings.get(defs.lockdownFaceDisable);
     final relock =
         on &&
         _settings.visible(defs.lockdownFaceRelock) &&
@@ -247,7 +254,7 @@ class KioskManager extends Manager with WidgetsBindingObserver {
       _chosenWasHere = false;
       return;
     }
-    final who = _chosenHere(defs.lockdownFacePeople);
+    final who = _allowedFaceFor(lockdown: true);
     if (who != null) {
       _faceRelockTimer?.cancel();
       _faceRelockTimer = null;
@@ -261,10 +268,10 @@ class KioskManager extends Manager with WidgetsBindingObserver {
     } else if (relock && !lockdownActive && _faceRelockTimer == null) {
       _faceRelockTimer = Timer(defs.lockdownFaceRelockAfter, () {
         _faceRelockTimer = null;
-        if (lockdownActive || _chosenHere(defs.lockdownFacePeople) != null) {
+        if (lockdownActive || _allowedFaceFor(lockdown: true) != null) {
           return;
         }
-        log.info(name, 'lockdown on: nobody chosen is at the kiosk');
+        log.info(name, 'lockdown on: no allowed user is at the kiosk');
         bus.publish(const FaceLockdownChanged(locked: true));
         unawaited(_settings.set(defs.lockdownEnabled, true));
       });
@@ -920,8 +927,16 @@ class KioskManager extends Manager with WidgetsBindingObserver {
       if (event.key == defs.lockdownEnabled.key ||
           event.key.startsWith('lockdown.face_') ||
           event.key.startsWith('vision_match.') ||
-          event.key == defs.groundControlEnabled.key) {
+          event.key == defs.groundControlEnabled.key ||
+          event.key == defs.usersDirectory.key ||
+          event.key == defs.usersRoles.key ||
+          event.key == defs.usersAllowedProfiles.key) {
         _followFaces();
+      }
+      if (Platform.isAndroid &&
+          (event.key == defs.usersDirectory.key ||
+              event.key == defs.usersRoles.key)) {
+        unawaited(_apply());
       }
       if (event.key == defs.uiLanguage.key && pushFlags) {
         unawaited(_invoke<void>('lockShieldText', {'text': _lockShieldText}));
@@ -933,9 +948,7 @@ class KioskManager extends Manager with WidgetsBindingObserver {
       }
     });
     bus.on<ActiveUserChanged>().listen((_) {
-      if (Platform.isAndroid &&
-          _settings.get(defs.kioskEnabled) &&
-          _settings.get(defs.kioskDisableGestures)) {
+      if (Platform.isAndroid) {
         unawaited(_apply());
       }
     });
@@ -1317,11 +1330,9 @@ class KioskManager extends Manager with WidgetsBindingObserver {
       'gestures':
           !force ||
               lockdown ||
-              (on &&
-                  _settings.get(defs.kioskDisableGestures) &&
-                  !(users != null &&
-                      users!.multiUserConfigured &&
-                      users!.activeRole.permissions.gesturesGlance))
+              ((users != null && users!.multiUserConfigured)
+                  ? !users!.activeRole.permissions.gestures
+                  : (on && _settings.get(defs.kioskDisableGestures)))
           ? const <Map<String, Object?>>[]
           : nativeGestureTriggers(
               decodeGestureMappings(_settings.get(defs.gestureMappings)),

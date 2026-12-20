@@ -940,6 +940,42 @@ class SettingsManager extends Manager {
         'migrated $timersRetiredPillsKey -> ${timersDisplay.key} ($pills)',
       );
     }
+
+    // Consolidate Ground Control Vision Match and Voice Match people pickers
+    // into Users & Roles: Kiosk Mode PIN skip and Lockdown Mode face unlock
+    // become booleans, Screensaver Detect faces and Voice Match Answer migrate
+    // 'people'/'recognized' to 'allowed', and retired per-feature people lists
+    // are dropped.
+    for (final def in [kioskFaceSkipPin, lockdownFaceDisable]) {
+      final raw = _prefs.get(_prefix + def.key);
+      if (raw is String) {
+        final on = raw == 'people';
+        await _prefs.setBool(_prefix + def.key, on);
+        log.info(name, 'migrated ${def.key} ($raw -> $on)');
+      }
+    }
+    for (final def in [screensaverFaceWho, voiceMatchPolicy]) {
+      final raw = _prefs.get(_prefix + def.key);
+      if (raw == 'people' || raw == 'recognized') {
+        await _prefs.setString(_prefix + def.key, 'allowed');
+        log.info(name, 'migrated ${def.key} ($raw -> allowed)');
+      }
+    }
+    for (final retired in const [
+      'gestures.face_who',
+      'gestures.face_people',
+      'screensaver.glance_face_who',
+      'screensaver.glance_face_people',
+      'kiosk.face_people',
+      'lockdown.face_people',
+      'screensaver.face_people',
+      'voice_match.people',
+    ]) {
+      if (_prefs.get(_prefix + retired) != null) {
+        await _prefs.remove(_prefix + retired);
+        log.info(name, 'removed retired setting $retired');
+      }
+    }
   }
 
   /// Voice Satellite is on and this kiosk runs it: the microphone, the

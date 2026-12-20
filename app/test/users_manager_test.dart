@@ -27,6 +27,8 @@ import 'package:kiosk_satellite/managers/settings/settings_manager.dart';
 import 'package:kiosk_satellite/managers/todo/todo_model.dart';
 import 'package:kiosk_satellite/managers/users/user_manager.dart';
 import 'package:kiosk_satellite/managers/users/user_model.dart';
+import 'package:kiosk_satellite/ui/calendar_editor.dart'
+    show calendarCanDelete, calendarCanEdit;
 import 'package:kiosk_satellite/ui/kiosk_drawer.dart';
 import 'package:kiosk_satellite/ui/kit.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/dashboard_cards.dart';
@@ -134,6 +136,10 @@ void main() {
               'playlist': 'Alex Mix',
             },
           },
+          {
+            'id': 'gc_sam',
+            'name': 'sam',
+          },
         ],
         haStates: const [
           {
@@ -175,6 +181,8 @@ void main() {
       expect(alex.playlist, 'Alex Mix');
       expect(users.userForGroundControlId('gc_alex')?.id, alex.id);
       expect(sam.roleId, householdRoleId);
+      expect(sam.groundControlId, 'gc_sam');
+      expect(users.userForGroundControlId('gc_sam')?.id, sam.id);
 
       // Guest cannot be modified or deleted.
       final editGuest = await commands.execute('usersSaveUser', {
@@ -591,6 +599,7 @@ void main() {
         'name': 'Xavier',
         'roleId': 'admin',
         'personEntity': 'person.xavier',
+        'groundControlId': 'gc_xavier',
         'calendar': 'calendar.xavier',
         'todoList': 'todo.xavier_tasks',
         'playlist': 'Xavier Favorites',
@@ -600,12 +609,14 @@ void main() {
       expect(xavier.calendars, ['calendar.xavier']);
       expect(xavier.todoList, 'todo.xavier_tasks');
       expect(xavier.playlist, 'Xavier Favorites');
+      expect(xavier.groundControlId, 'gc_xavier');
 
-      // Status reports primary calendar and auto-matched Ground Control name.
+      // Status reports primary calendar and explicit Ground Control ID.
       final st = (saved.data as Map)['users'] as List;
       final meta = st.single as Map;
       expect(meta['calendar'], 'calendar.xavier');
-      expect(meta['autoMatchedGroundControlName'], 'Xavier');
+      expect(meta['resolvedGroundControlId'], 'gc_xavier');
+      expect(meta.containsKey('autoMatchedGroundControlName'), isFalse);
 
       // Playlists endpoint returns Music Assistant playlists for the user.
       final plRes = await commands.execute('usersMaPlaylists', {
@@ -1706,6 +1717,473 @@ void main() {
         await tester.pumpWidget(buildApp());
         await tester.pump();
         expect(find.byKey(const ValueKey('ks-eyebrow-switcher')), findsNothing);
+      },
+    );
+
+    test(
+      'resolves 3-state per-role feature overrides, libraryHidden and child capabilities live across users',
+      () async {
+        SharedPreferences.setMockInitialValues({});
+        final container = AppContainer();
+        await container.settings.init();
+        await container.settings.set(defs.usersIdleRevertMinutes, '0');
+        await container.settings.set(defs.librarySourcePicker, true);
+        await container.settings.set(defs.librarySpeakerPill, true);
+        await container.settings.set(defs.sendspinSpeakerPill, true);
+        await container.settings.set(
+          defs.libraryHidden,
+          '{"ma":["category:audiobooks"]}',
+        );
+        await container.settings.set(defs.calendarAllowEdit, false);
+        await container.settings.set(defs.calendarAllowDelete, false);
+        await container.settings.set(defs.todoAllowEdit, true);
+        await container.settings.set(defs.todoAllowDelete, false);
+        await container.settings.set(
+          defs.sendspinMaUrl,
+          'http://192.168.1.20:8095',
+        );
+        await container.users.init();
+        addTearDown(() async {
+          await container.users.dispose();
+        });
+
+        await container.commands.execute('usersSaveUser', {
+          'name': 'Xavier',
+          'roleId': 'admin',
+        });
+        await container.commands.execute('usersSaveUser', {
+          'name': 'Maya',
+          'roleId': 'household',
+        });
+        await container.commands.execute('usersSaveUser', {
+          'name': 'Kids',
+          'roleId': 'restricted',
+          'dashboard': 'ks://dashboard/kids',
+        });
+
+        // Admin role always keeps full access to everything.
+        final saveAdmin = await container.commands.execute('usersSaveRole', {
+          'id': 'admin',
+          'name': 'Admin',
+          'permissions': {'admin': false, 'calendarEdit': 'block'},
+        });
+        expect(saveAdmin.ok, isTrue);
+        expect(container.users.roleById('admin').permissions, RolePermissions.all);
+
+        // Customize Household: allow calendar editing and todo deleting, force
+        // HA Kiosk Mode disabled, and allow Music Assistant web UI without
+        // Music Library.
+        final saveHousehold = await container.commands.execute(
+          'usersSaveRole',
+          {
+            'id': 'household',
+            'name': 'Household',
+            'permissions': {
+              'dashboards': true,
+              'haKioskMode': 'disabled',
+              'otherDashboards': true,
+              'media': true,
+              'musicLibrary': false,
+              'musicAssistantWeb': true,
+              'calendarTodo': true,
+              'calendarEdit': 'allow',
+              'todoDelete': 'allow',
+              'alarmsTimers': true,
+              'alarmsManage': true,
+            },
+          },
+        );
+        expect(saveHousehold.ok, isTrue);
+
+        // Customize Restricted: force HA Kiosk Mode enabled, disallow other
+        // dashboards, allow Music Library with blocked source/speaker pickers
+        // and custom libraryHidden, disable MA web UI & alarm management.
+        final saveRestricted = await container.commands.execute(
+          'usersSaveRole',
+          {
+            'id': 'restricted',
+            'name': 'Restricted',
+            'permissions': {
+              'dashboards': true,
+              'haKioskMode': 'enabled',
+              'otherDashboards': false,
+              'media': true,
+              'musicLibrary': true,
+              'musicAssistantWeb': false,
+              'librarySource': 'block',
+              'librarySpeaker': 'block',
+              'nowPlayingSpeaker': 'block',
+              'libraryHidden':
+                  '{"ma":["category:podcasts","category:radios"]}',
+              'calendarTodo': true,
+              'calendarEdit': 'block',
+              'todoEdit': 'block',
+              'todoDelete': 'block',
+              'alarmsTimers': true,
+              'alarmsManage': false,
+            },
+          },
+        );
+        expect(saveRestricted.ok, isTrue);
+
+        final xavier = container.users.users.value.firstWhere(
+          (u) => u.name == 'Xavier',
+        );
+        final maya = container.users.users.value.firstWhere(
+          (u) => u.name == 'Maya',
+        );
+        final kids = container.users.users.value.firstWhere(
+          (u) => u.name == 'Kids',
+        );
+
+        // Admin user can always do everything (even when calendar.allow_edit is
+        // false on the kiosk).
+        await container.settings.set(defs.librarySourcePicker, false);
+        await container.settings.set(defs.haKioskMode, false);
+        container.users.switchActiveUser(xavier.id, bypassPin: true);
+        expect(container.users.canAdminister, isTrue);
+        expect(container.users.canManageAlarms, isTrue);
+        expect(container.users.canOpenMusicLibrary, isTrue);
+        expect(container.users.canOpenMusicAssistantWeb, isTrue);
+        expect(container.users.canAccessOtherDashboards, isTrue);
+        expect(container.users.showLibrarySourcePicker, isTrue);
+        expect(container.users.showLibrarySpeakerPill, isTrue);
+        expect(container.musicLibrary.hidden['ma'], {'category:audiobooks'});
+        expect(calendarCanEdit(container), isTrue);
+        expect(calendarCanDelete(container), isTrue);
+        expect(container.todo.allowEdit, isTrue);
+        expect(container.todo.allowDelete, isTrue);
+        await container.settings.set(defs.librarySourcePicker, true);
+
+        // Household user: HA Kiosk Mode forced disabled, Music Assistant web UI
+        // allowed while Music Library is off.
+        await container.settings.set(defs.haKioskMode, true);
+        container.users.switchActiveUser(maya.id, bypassPin: true);
+        expect(container.users.canAdminister, isFalse);
+        expect(container.users.effectiveHaKioskMode, isFalse);
+        expect(container.users.canAccessOtherDashboards, isTrue);
+        expect(container.users.canOpenMusicLibrary, isFalse);
+        expect(container.users.canOpenMusicAssistantWeb, isTrue);
+        expect(container.users.canManageAlarms, isTrue);
+        expect(calendarCanEdit(container), isTrue);
+        expect(calendarCanDelete(container), isFalse);
+        expect(container.todo.allowEdit, isTrue);
+        expect(container.todo.allowDelete, isTrue);
+        final mayaItems = KioskDrawer.visibleItems(
+          container,
+          restricted: true,
+        );
+        expect(mayaItems.contains('music_assistant'), isTrue);
+        expect(mayaItems.contains('music_library'), isFalse);
+        // Enforced haKioskMode hides the ha_kiosk menu toggle for non-admins.
+        expect(mayaItems.contains('ha_kiosk'), isFalse);
+
+        // Restricted user: HA Kiosk Mode forced enabled, confined to personal
+        // dashboard ks://dashboard/kids, Music Library allowed without MA web UI.
+        await container.settings.set(defs.haKioskMode, false);
+        container.users.switchActiveUser(kids.id, bypassPin: true);
+        expect(container.users.effectiveHaKioskMode, isTrue);
+        expect(container.users.canAccessOtherDashboards, isFalse);
+        expect(
+          container.users.allowsNativeDashboardPath(
+            'kids',
+            effectiveStartUrl: container.effectiveStartUrl,
+          ),
+          isTrue,
+        );
+        expect(
+          container.users.allowsNativeDashboardPath(
+            'parents',
+            effectiveStartUrl: container.effectiveStartUrl,
+          ),
+          isFalse,
+        );
+        expect(
+          container.users.allowsHaViewPath(
+            'lovelace/0',
+            effectiveStartUrl: container.effectiveStartUrl,
+            effectiveHomeViewPath: null,
+          ),
+          isFalse,
+        );
+        expect(container.users.canManageAlarms, isFalse);
+        expect(container.users.canOpenMusicLibrary, isTrue);
+        expect(container.users.canOpenMusicAssistantWeb, isFalse);
+        expect(container.users.showLibrarySourcePicker, isFalse);
+        expect(container.users.showLibrarySpeakerPill, isFalse);
+        expect(container.users.showNowPlayingSpeakerPill, isFalse);
+        expect(
+          container.musicLibrary.hidden['ma'],
+          {'category:podcasts', 'category:radios'},
+        );
+        expect(calendarCanEdit(container), isFalse);
+        expect(container.todo.allowEdit, isFalse);
+        expect(container.todo.allowDelete, isFalse);
+        final kidsItems = KioskDrawer.visibleItems(
+          container,
+          restricted: true,
+        );
+        expect(kidsItems.contains('music_assistant'), isFalse);
+        expect(kidsItems.contains('ha_kiosk'), isFalse);
+      },
+    );
+
+    testWidgets(
+      'RoleEditSubpage hides admin permissions, hides dependent rows when master toggles turn off and auto-saves live',
+      (tester) async {
+        addTearDown(() {
+          tester.view.resetPhysicalSize();
+          tester.view.resetDevicePixelRatio();
+        });
+        tester.view.devicePixelRatio = 1.0;
+
+        SharedPreferences.setMockInitialValues({});
+        final container = AppContainer();
+        await container.settings.init();
+        await container.settings.set(defs.usersIdleRevertMinutes, '0');
+        await container.users.init();
+        addTearDown(() async {
+          await container.users.dispose();
+        });
+
+        // Built-in Admin role page shows no permission rows at all.
+        tester.view.physicalSize = const Size(1200, 800);
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: SingleChildScrollView(
+                padding: const EdgeInsets.all(16),
+                child: RoleEditSubpage(
+                  container: container,
+                  roleId: 'admin',
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('Change music source'), findsNothing);
+        expect(find.text('Switch profiles'), findsNothing);
+        expect(find.text('Home Assistant Kiosk Mode'), findsNothing);
+
+        const sizes = <Size>[
+          Size(1200, 800),
+          Size(960, 800),
+          Size(787, 393),
+          Size(360, 780),
+        ];
+        for (final size in sizes) {
+          tester.view.physicalSize = size;
+          await tester.pumpWidget(
+            MaterialApp(
+              home: Scaffold(
+                body: SingleChildScrollView(
+                  padding: const EdgeInsets.all(16),
+                  child: RoleEditSubpage(
+                    container: container,
+                    roleId: 'household',
+                  ),
+                ),
+              ),
+            ),
+          );
+          await tester.pumpAndSettle();
+          expect(tester.takeException(), isNull);
+          expect(find.text('Home Assistant Kiosk Mode'), findsOneWidget);
+          expect(find.text('Access other dashboards'), findsOneWidget);
+          expect(find.text('Music Library'), findsOneWidget);
+          expect(find.text('Music Assistant'), findsOneWidget);
+          expect(find.text('Change music source'), findsOneWidget);
+        }
+
+        // Turning off Music Library hides its dependent rows and keeps Music
+        // Assistant visible.
+        tester.view.physicalSize = const Size(1200, 800);
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: SingleChildScrollView(
+                padding: const EdgeInsets.all(16),
+                child: RoleEditSubpage(
+                  container: container,
+                  roleId: 'household',
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        await tester.ensureVisible(find.text('Music Library'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Music Library'));
+        await tester.pumpAndSettle();
+        expect(
+          container.users.roleById('household').permissions.musicLibrary,
+          isFalse,
+        );
+        expect(find.text('Change music source'), findsNothing);
+        expect(find.text('Change speaker in Music Library'), findsNothing);
+        expect(find.text('Show lists and folders'), findsNothing);
+        expect(find.text('Music Assistant'), findsOneWidget);
+      },
+    );
+
+    test(
+      'migrates legacy gesturesGlance and evaluates consolidated Vision Match and Voice Match permissions',
+      () async {
+        // Legacy role JSON with gesturesGlance: true migrates both gestures and
+        // glanceActions to true when neither is present.
+        final migrated = RolePermissions.fromJson(const {
+          'admin': false,
+          'gesturesGlance': true,
+        }, fallback: RolePermissions.restrictedDefault);
+        expect(migrated.gestures, isTrue);
+        expect(migrated.glanceActions, isTrue);
+
+        final users = await bootUsers(
+          gcPeople: const [
+            {'id': 'gc_xavier', 'name': 'Xavier'},
+            {'id': 'gc_maya', 'name': 'Maya'},
+            {'id': 'gc_leo', 'name': 'Leo'},
+            {'id': 'gc_sam', 'name': 'Sam'},
+          ],
+        );
+        await commands.execute('usersSaveUser', {
+          'name': 'Xavier',
+          'roleId': 'admin',
+          'groundControlId': 'gc_xavier',
+        });
+        await commands.execute('usersSaveUser', {
+          'name': 'Maya',
+          'roleId': 'household',
+          'groundControlId': 'gc_maya',
+        });
+        await commands.execute('usersSaveUser', {
+          'name': 'Leo',
+          'roleId': 'restricted',
+          'groundControlId': 'gc_leo',
+        });
+        await commands.execute('usersSaveUser', {
+          'name': 'Sam',
+          'roleId': 'household',
+          'groundControlId': 'gc_sam',
+        });
+
+        final xavier = users.users.value.firstWhere((u) => u.name == 'Xavier');
+        final maya = users.users.value.firstWhere((u) => u.name == 'Maya');
+        final leo = users.users.value.firstWhere((u) => u.name == 'Leo');
+
+        // Restrict this kiosk to Maya and Leo (Xavier stays allowed as Admin;
+        // Sam is excluded on this kiosk).
+        await commands.execute('usersSetKioskProfiles', {
+          'allowedProfiles': [maya.id, leo.id],
+        });
+        expect(users.allowedGroundControlIdsOnKiosk, [
+          'gc_xavier',
+          'gc_maya',
+          'gc_leo',
+        ]);
+        expect(users.anyAllowedUserInView({'gc_sam'}), isFalse);
+        expect(users.anyAllowedUserInView({'gc_maya'}), isTrue);
+
+        // Voice Match gate resolves exact allowed Ground Control IDs.
+        final anyoneGate = users.resolveVoiceMatchGate('anyone');
+        expect(anyoneGate.policy, 'anyone');
+        expect(anyoneGate.people, isEmpty);
+        final allowedGate = users.resolveVoiceMatchGate('allowed');
+        expect(allowedGate.policy, 'people');
+        expect(allowedGate.people, ['gc_xavier', 'gc_maya', 'gc_leo']);
+
+        // Kiosk Mode admin check and Lockdown Mode unlock check.
+        const faces = {
+          'gc_sam': 'Sam',
+          'gc_leo': 'Leo',
+          'gc_maya': 'Maya',
+        };
+        expect(
+          users.matchingFaceInView(faces, (_, r) => r.permissions.admin),
+          isNull,
+        );
+        expect(
+          users.matchingFaceInView(
+            faces,
+            (_, r) => r.permissions.admin || r.permissions.unlockLockdown,
+          ),
+          (id: 'gc_maya', name: 'Maya'),
+        );
+        expect(
+          users.matchingFaceInView(
+            {'gc_xavier': 'Xavier'},
+            (_, r) => r.permissions.admin,
+          ),
+          (id: 'gc_xavier', name: 'Xavier'),
+        );
+
+        // While Guest is active (gestures: false, glanceActions: false),
+        // Face Recognition unlocks gestures and At a Glance taps only for
+        // allowed users whose role grants them.
+        expect(users.activeUser.value.id, 'guest');
+        expect(
+          users.allowsFingerGestures(
+            facesInView: {'gc_leo', 'gc_sam'},
+            faceRecognitionActive: true,
+          ),
+          isFalse,
+        );
+        expect(
+          users.allowsFingerGestures(
+            facesInView: {'gc_maya'},
+            faceRecognitionActive: true,
+          ),
+          isTrue,
+        );
+        expect(
+          users.evaluateGlanceTap(
+            facesInView: {'gc_leo', 'gc_maya'},
+            atKiosk: 'gc_leo',
+            faceRecognitionActive: true,
+          ),
+          (allowed: true, faceAllowedId: 'gc_maya'),
+        );
+
+        // Split gestures vs glanceActions on Household independently.
+        await commands.execute('usersSaveRole', {
+          'id': 'household',
+          'name': 'Household',
+          'permissions': {
+            ...RolePermissions.householdDefault.toJson(),
+            'gestures': true,
+            'glanceActions': false,
+          },
+        });
+        expect(
+          users.allowsFingerGestures(
+            facesInView: {'gc_maya'},
+            faceRecognitionActive: true,
+          ),
+          isTrue,
+        );
+        expect(
+          users.evaluateGlanceTap(
+            facesInView: {'gc_maya'},
+            atKiosk: 'gc_maya',
+            faceRecognitionActive: true,
+          ),
+          (allowed: false, faceAllowedId: null),
+        );
+
+        // When Xavier is active, faceAllowedId is null because the active role
+        // already allows At a Glance taps without Face Recognition unlocking it.
+        await commands.execute('usersSwitchActive', {'userId': xavier.id});
+        expect(
+          users.evaluateGlanceTap(
+            facesInView: {'gc_xavier'},
+            atKiosk: 'gc_xavier',
+            faceRecognitionActive: true,
+          ),
+          (allowed: true, faceAllowedId: null),
+        );
+        await users.dispose();
       },
     );
   });

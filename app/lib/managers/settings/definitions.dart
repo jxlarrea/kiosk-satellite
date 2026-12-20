@@ -1252,45 +1252,6 @@ const handGestureHoldSeconds = SettingDef<num>(
   category: 'Gestures',
 );
 
-/// Gestures > Ground Control Vision Match: whose raised fingers run Show
-/// fingers gestures, anyone or the chosen people recognized at the kiosk.
-/// Touch, clap and button gestures are not affected.
-const gesturesFaceWho = SettingDef<String>(
-  key: 'gestures.face_who',
-  type: SettingType.select,
-  defaultValue: 'anyone',
-  title: 'Finger gestures for',
-  description:
-      'With Chosen people, Show fingers gestures run only while one of the '
-      'people picked below is recognized at the kiosk.',
-  category: 'Gestures',
-  section: 'Ground Control Vision Match',
-  options: ['anyone', 'people'],
-  optionLabels: {'anyone': 'Anyone', 'people': 'Chosen people'},
-  // The gate lives on Ground Control's Vision Match page, so it is the
-  // second gate: the first must share the row's page.
-  alsoDependsOn: 'vision_match.face_recognition',
-  groundControl: 'vision',
-);
-
-/// Who can run finger gestures on Chosen people, stored like
-/// [voiceMatchPeople]. With nobody chosen, anyone recognized.
-const gesturesFacePeople = SettingDef<String>(
-  key: 'gestures.face_people',
-  type: SettingType.string,
-  defaultValue: '[]',
-  title: 'People',
-  description:
-      'Choose who can run finger gestures. If nobody is chosen, anyone '
-      'recognized can.',
-  category: 'Gestures',
-  section: 'Ground Control Vision Match',
-  dependsOn: 'gestures.face_who',
-  dependsOnValue: 'people',
-  normalizer: normalizeVoiceMatchPeople,
-  groundControl: 'vision',
-);
-
 Object normalizeHandGestureHold(Object value) =>
     value is num && value.isFinite ? (value.clamp(0, 3) * 2).round() / 2 : 0;
 
@@ -1679,108 +1640,66 @@ const lockdownExitGesture = SettingDef<String>(
 );
 
 /// Kiosk Mode > Ground Control Vision Match: the menu opens after the exit
-/// gesture without the PIN while one of the chosen people is recognized at
-/// the kiosk.
-const kioskFaceSkipPin = SettingDef<String>(
+/// gesture without the PIN while an allowed user with an Admin role is
+/// recognized at the kiosk.
+const kioskFaceSkipPin = SettingDef<bool>(
   key: 'kiosk.face_skip_pin',
-  type: SettingType.select,
-  defaultValue: 'nobody',
-  title: 'Skip the PIN for',
+  type: SettingType.boolean,
+  defaultValue: false,
+  title: 'Skip PIN when an admin is recognized',
   description:
-      'With Chosen people, the menu opens after the exit gesture without the '
-      'PIN while one of the people picked below is recognized at the kiosk.',
+      'Open the menu after the exit gesture without the PIN while an allowed '
+      'user with an Admin role is recognized at the kiosk.',
   category: 'Kiosk',
   section: 'Ground Control Vision Match',
-  options: ['nobody', 'people'],
-  optionLabels: {'nobody': 'Nobody', 'people': 'Chosen people'},
   dependsOn: 'kiosk.enabled',
   alsoDependsOn: 'vision_match.face_recognition',
   groundControl: 'vision',
 );
 
-/// Who can skip the kiosk PIN, stored like [voiceMatchPeople]. With nobody
-/// chosen, anyone recognized.
-const kioskFacePeople = SettingDef<String>(
-  key: 'kiosk.face_people',
-  type: SettingType.string,
-  defaultValue: '[]',
-  title: 'People',
-  description:
-      'Choose who can skip the PIN. If nobody is chosen, anyone recognized '
-      'can.',
-  category: 'Kiosk',
-  section: 'Ground Control Vision Match',
-  dependsOn: 'kiosk.face_skip_pin',
-  dependsOnValue: 'people',
-  normalizer: normalizeVoiceMatchPeople,
-  groundControl: 'vision',
-);
-
 /// Lockdown Mode > Ground Control Vision Match: Lockdown Mode is turned off
-/// when one of the chosen people arrives at the kiosk, and the exit gesture
-/// skips the kiosk PIN while one of them is there. Shown with Lockdown Mode
-/// off too, since it acts on a lock from Home Assistant.
-const lockdownFaceDisable = SettingDef<String>(
+/// when an allowed user whose role can disable Lockdown Mode arrives at the
+/// kiosk, and the exit gesture skips the kiosk PIN while one of them is there.
+/// Shown with Lockdown Mode off too, since it acts on a lock from Home
+/// Assistant.
+const lockdownFaceDisable = SettingDef<bool>(
   key: 'lockdown.face_disable',
-  type: SettingType.select,
-  defaultValue: 'nobody',
-  title: 'Disable Lockdown Mode for',
+  type: SettingType.boolean,
+  defaultValue: false,
+  title: 'Disable Lockdown Mode for allowed users',
   description:
-      'With Chosen people, Lockdown Mode is turned off when one of the people '
-      'picked below is recognized at the kiosk. Leave this on Nobody if you '
-      'lock the screen to clean it.',
+      'Turn Lockdown Mode off when an allowed user whose role can disable '
+      'Lockdown Mode is recognized at the kiosk. Leave this off while cleaning '
+      'the screen.',
   category: 'Lockdown',
   section: 'Ground Control Vision Match',
-  options: ['nobody', 'people'],
-  optionLabels: {'nobody': 'Nobody', 'people': 'Chosen people'},
   alsoDependsOn: 'vision_match.face_recognition',
   groundControl: 'vision',
 );
 
-const lockdownFacePeople = SettingDef<String>(
-  key: 'lockdown.face_people',
-  type: SettingType.string,
-  defaultValue: '[]',
-  title: 'People',
-  description:
-      'Choose who Lockdown Mode is turned off for. If nobody is chosen, it is '
-      'turned off for anyone recognized.',
-  category: 'Lockdown',
-  section: 'Ground Control Vision Match',
-  dependsOn: 'lockdown.face_disable',
-  dependsOnValue: 'people',
-  normalizer: normalizeVoiceMatchPeople,
-  groundControl: 'vision',
-);
-
-/// Lockdown Mode on again [lockdownFaceRelockAfter] after none of the
-/// chosen people is in view. Off by default.
+/// Lockdown Mode on again [lockdownFaceRelockAfter] after no allowed user who
+/// can disable Lockdown Mode is in view. Off by default.
 const lockdownFaceRelock = SettingDef<bool>(
   key: 'lockdown.face_relock',
   type: SettingType.boolean,
   defaultValue: false,
   title: 'Turn Lockdown Mode back on',
   description:
-      'Turn Lockdown Mode back on 10 seconds after none of the chosen people '
-      'are in view.',
+      'Turn Lockdown Mode back on 10 seconds after no allowed user who can '
+      'disable Lockdown Mode is in view.',
   category: 'Lockdown',
   section: 'Ground Control Vision Match',
   dependsOn: 'lockdown.face_disable',
-  dependsOnValue: 'people',
   groundControl: 'vision',
 );
 
-/// How long after the last chosen person was in view Turn Lockdown Mode
-/// back on locks again.
+/// How long after the last allowed user was in view Turn Lockdown Mode back on
+/// locks again.
 const lockdownFaceRelockAfter = Duration(seconds: 10);
 
-/// Whether one of the people stored in [peopleJson] (as [voiceMatchPeople])
-/// is in [inView], the Ground Control person ids Face Recognition names at
-/// the kiosk. With nobody stored, anyone recognized counts.
-bool chosenInView(Set<String> inView, String peopleJson) {
-  final chosen = {for (final p in decodeVoiceMatchPeople(peopleJson)) p.id};
-  return chosen.isEmpty ? inView.isNotEmpty : inView.any(chosen.contains);
-}
+/// Maps legacy `'people'` / `'recognized'` option values to `'allowed'`.
+Object normalizeAllowedUsersOption(Object value) =>
+    value == 'people' || value == 'recognized' ? 'allowed' : value;
 
 // ── App Launcher ───────────────────────────────────────────────────────
 // The minimal app selector (issue #114): a dedicated kiosk that doubles as
@@ -6508,47 +6427,6 @@ const screensaverGlanceTapSoundVolume = SettingDef<num>(
   dependsOn: 'screensaver.glance_tap_sound',
 );
 
-/// At a Glance > Ground Control Vision Match > Detect faces: who can run
-/// the entities' tap actions, anyone or the chosen people recognized at
-/// the kiosk. A tap from anyone else does nothing and leaves the
-/// screensaver up.
-const screensaverGlanceFaceWho = SettingDef<String>(
-  key: 'screensaver.glance_face_who',
-  type: SettingType.select,
-  defaultValue: 'anyone',
-  title: 'Detect faces',
-  description:
-      'With Chosen people, tap actions run only while one of the people '
-      'picked below is recognized at the kiosk.',
-  category: 'Screensaver',
-  section: 'Ground Control Vision Match',
-  subpage: 'At a Glance',
-  options: ['anyone', 'people'],
-  optionLabels: {'anyone': 'Anyone', 'people': 'Chosen people'},
-  dependsOn: 'screensaver.glance_enabled',
-  alsoDependsOn: 'vision_match.face_recognition',
-  groundControl: 'vision',
-);
-
-/// Who can run the tap actions on Chosen people, stored like
-/// [voiceMatchPeople]. With nobody chosen, anyone recognized.
-const screensaverGlanceFacePeople = SettingDef<String>(
-  key: 'screensaver.glance_face_people',
-  type: SettingType.string,
-  defaultValue: '[]',
-  title: 'People',
-  description:
-      'Choose who can run the tap actions. If nobody is chosen, anyone '
-      'recognized can.',
-  category: 'Screensaver',
-  section: 'Ground Control Vision Match',
-  subpage: 'At a Glance',
-  dependsOn: 'screensaver.glance_face_who',
-  dependsOnValue: 'people',
-  normalizer: normalizeVoiceMatchPeople,
-  groundControl: 'vision',
-);
-
 // default because turning it on asks for the camera. When on, the camera runs
 // only while the screensaver is showing.
 const screensaverDismissOnMotion = SettingDef<bool>(
@@ -6760,57 +6638,39 @@ const facePreview = SettingDef<bool>(
 );
 
 /// Ground Control Vision Match > Detect faces: whose face dismisses or
-/// postpones the screensaver, anyone or the chosen people, as Voice Match's
-/// Answer picks who a kiosk answers. The group is the one every feature
-/// that reacts to Face Recognition uses.
+/// postpones the screensaver, anyone or allowed users on this kiosk.
 const screensaverFaceWho = SettingDef<String>(
   key: 'screensaver.face_who',
   type: SettingType.select,
   defaultValue: 'anyone',
   title: 'Detect faces',
   description:
-      'With Chosen people, only the people picked below dismiss or postpone '
-      'the screensaver.',
+      'With Allowed users on this kiosk, only recognized users allowed on this '
+      'kiosk dismiss or postpone the screensaver.',
   category: 'Screensaver',
   section: 'Ground Control Vision Match',
   subpage: 'Face Detection',
-  options: ['anyone', 'people'],
-  optionLabels: {'anyone': 'Anyone', 'people': 'Chosen people'},
+  options: ['anyone', 'allowed'],
+  optionLabels: {
+    'anyone': 'Anyone',
+    'allowed': 'Allowed users on this kiosk',
+  },
+  normalizer: normalizeAllowedUsersOption,
   dependsOn: 'screensaver.dismiss_on_face',
   alsoDependsOn: 'vision_match.face_recognition',
   groundControl: 'vision',
 );
 
-/// The people whose face dismisses or postpones the screensaver, on Chosen
-/// people, stored like [voiceMatchPeople]. With nobody chosen, anyone
-/// recognized.
-const screensaverFacePeople = SettingDef<String>(
-  key: 'screensaver.face_people',
-  type: SettingType.string,
-  defaultValue: '[]',
-  title: 'People',
-  description:
-      'Choose who can dismiss or postpone the screensaver by looking at the '
-      'kiosk. If nobody is chosen, anyone recognized can.',
-  category: 'Screensaver',
-  section: 'Ground Control Vision Match',
-  subpage: 'Face Detection',
-  dependsOn: 'screensaver.face_who',
-  dependsOnValue: 'people',
-  normalizer: normalizeVoiceMatchPeople,
-  groundControl: 'vision',
-);
-
-/// On Chosen people, nothing at the kiosk but a chosen person's face
-/// dismisses the screensaver: touch, keys, motion, the other sensors and
-/// gestures from anyone else are ignored and the screensaver takes no
-/// touches. Kiosk Satellite's own features and Home Assistant still
-/// dismiss it. It stays locked while Face Recognition can't run.
+/// On Allowed users on this kiosk, nothing at the kiosk but an allowed user's
+/// face dismisses the screensaver: touch, keys, motion, the other sensors and
+/// gestures from anyone else are ignored and the screensaver takes no touches.
+/// Kiosk Satellite's own features and Home Assistant still dismiss it. It
+/// stays locked while Face Recognition can't run.
 const screensaverFaceLock = SettingDef<bool>(
   key: 'screensaver.face_lock',
   type: SettingType.boolean,
   defaultValue: false,
-  title: 'Only chosen people dismiss it',
+  title: 'Only allowed users dismiss it',
   description:
       'Touch, buttons, motion, sensors and gestures from anyone else no '
       'longer dismiss the screensaver. Kiosk Satellite and Home Assistant '
@@ -6819,7 +6679,7 @@ const screensaverFaceLock = SettingDef<bool>(
   section: 'Ground Control Vision Match',
   subpage: 'Face Detection',
   dependsOn: 'screensaver.face_who',
-  dependsOnValue: 'people',
+  dependsOnValue: 'allowed',
   groundControl: 'vision',
 );
 
@@ -9211,6 +9071,19 @@ const recognitionArrivalAway = Duration(minutes: 1);
 
 /// Vision Match > Used in other settings: rows to the settings outside
 /// Ground Control that react to Face Recognition, with their value.
+const visionMatchLinkUsersSwitch = SettingDef<String>(
+  key: 'vision_match.link_users_switch',
+  type: SettingType.string,
+  defaultValue: '',
+  title: 'Switch profile with Vision Match',
+  description: 'Users & Roles > This Kiosk',
+  category: 'Ground Control',
+  subpage: 'Vision Match',
+  section: 'Used in other settings',
+  dependsOn: 'vision_match.face_recognition',
+  linksTo: 'users.vision_switch',
+);
+
 const visionMatchLinkFaceWho = SettingDef<String>(
   key: 'vision_match.link_face_who',
   type: SettingType.string,
@@ -9228,7 +9101,7 @@ const visionMatchLinkScreensaverLock = SettingDef<String>(
   key: 'vision_match.link_screensaver_lock',
   type: SettingType.string,
   defaultValue: '',
-  title: 'Only chosen people dismiss it',
+  title: 'Only allowed users dismiss it',
   description: 'Screensaver > Face Detection > Ground Control Vision Match',
   category: 'Ground Control',
   subpage: 'Vision Match',
@@ -9267,7 +9140,7 @@ const visionMatchLinkKioskPin = SettingDef<String>(
   key: 'vision_match.link_kiosk_pin',
   type: SettingType.string,
   defaultValue: '',
-  title: 'Skip the PIN for',
+  title: 'Skip PIN when an admin is recognized',
   description: 'Kiosk Mode > Ground Control Vision Match',
   category: 'Ground Control',
   subpage: 'Vision Match',
@@ -9280,7 +9153,7 @@ const visionMatchLinkLockdownDisable = SettingDef<String>(
   key: 'vision_match.link_lockdown_disable',
   type: SettingType.string,
   defaultValue: '',
-  title: 'Disable Lockdown Mode for',
+  title: 'Disable Lockdown Mode for allowed users',
   description: 'Lockdown Mode > Ground Control Vision Match',
   category: 'Ground Control',
   subpage: 'Vision Match',
@@ -9300,32 +9173,6 @@ const visionMatchLinkLockdownRelock = SettingDef<String>(
   section: 'Used in other settings',
   dependsOn: 'vision_match.face_recognition',
   linksTo: 'lockdown.face_relock',
-);
-
-const visionMatchLinkGestureWho = SettingDef<String>(
-  key: 'vision_match.link_gesture_who',
-  type: SettingType.string,
-  defaultValue: '',
-  title: 'Finger gestures for',
-  description: 'Gestures > Ground Control Vision Match',
-  category: 'Ground Control',
-  subpage: 'Vision Match',
-  section: 'Used in other settings',
-  dependsOn: 'vision_match.face_recognition',
-  linksTo: 'gestures.face_who',
-);
-
-const visionMatchLinkGlanceWho = SettingDef<String>(
-  key: 'vision_match.link_glance_who',
-  type: SettingType.string,
-  defaultValue: '',
-  title: 'Detect faces',
-  description: 'Screensaver > At a Glance > Ground Control Vision Match',
-  category: 'Ground Control',
-  subpage: 'Vision Match',
-  section: 'Used in other settings',
-  dependsOn: 'vision_match.face_recognition',
-  linksTo: 'screensaver.glance_face_who',
 );
 
 const visionMatchLinkCalendarFocus = SettingDef<String>(
@@ -9353,16 +9200,6 @@ const visionMatchLinkTodoFocus = SettingDef<String>(
   dependsOn: 'vision_match.face_recognition',
   linksTo: 'todo.face_focus',
 );
-
-/// The People setting each Chosen people option lists, for the values on
-/// Vision Match > Used in other settings.
-const groundControlPeopleOf = {
-  'screensaver.face_who': screensaverFacePeople,
-  'kiosk.face_skip_pin': kioskFacePeople,
-  'lockdown.face_disable': lockdownFacePeople,
-  'gestures.face_who': gesturesFacePeople,
-  'screensaver.glance_face_who': screensaverGlanceFacePeople,
-};
 
 /// Show fingers gestures, on Ground Control.
 const visionMatchHandGestures = SettingDef<bool>(
@@ -9397,80 +9234,32 @@ const voiceMatchEnabled = SettingDef<bool>(
   alsoDependsOn: 'ground_control.enabled',
 );
 
-/// Who this kiosk answers: anyone, or only the people chosen in
-/// [voiceMatchPeople].
+/// Who this kiosk answers: anyone, or only users allowed on this kiosk under
+/// Settings > Users & Roles.
 const voiceMatchPolicy = SettingDef<String>(
   key: 'voice_match.policy',
   type: SettingType.select,
   defaultValue: 'anyone',
   title: 'Answer',
-  description: 'Chosen people ignores the TV, guests and everyone else.',
-  category: 'Ground Control',
-  subpage: 'Voice Match',
-  section: 'Recognition',
-  options: ['anyone', 'people'],
-  optionLabels: {'anyone': 'Anyone', 'people': 'Chosen people'},
-  dependsOn: 'voice_match.enabled',
-);
-
-/// The people this kiosk answers with [voiceMatchPolicy] on Chosen people,
-/// as a JSON list of `{id, name}`: the name keeps a pick readable while
-/// Ground Control is away. Nobody chosen answers anyone enrolled.
-const voiceMatchPeople = SettingDef<String>(
-  key: 'voice_match.people',
-  type: SettingType.string,
-  defaultValue: '[]',
-  title: 'People',
   description:
-      'Who this kiosk answers. With nobody chosen, it answers anyone '
-      'enrolled.',
+      'Allowed users on this kiosk ignores the TV, visitors and everyone else.',
   category: 'Ground Control',
   subpage: 'Voice Match',
   section: 'Recognition',
-  dependsOn: 'voice_match.policy',
-  dependsOnValue: 'people',
-  normalizer: normalizeVoiceMatchPeople,
-);
-
-/// One person picked in [voiceMatchPeople].
-typedef VoiceMatchPick = ({String id, String name});
-
-/// [voiceMatchPeople] read back, in order, each person once. Empty for a
-/// value that does not parse.
-List<VoiceMatchPick> decodeVoiceMatchPeople(String value) {
-  try {
-    final decoded = jsonDecode(value);
-    if (decoded is! List) return const [];
-    final seen = <String>{};
-    return [
-      for (final p in decoded)
-        if (p is Map && p['id'] is String && (p['id'] as String).isNotEmpty)
-          if (seen.add(p['id'] as String))
-            (
-              id: p['id'] as String,
-              name: p['name'] is String ? p['name'] as String : '',
-            ),
-    ];
-  } catch (_) {
-    return const [];
-  }
-}
-
-String encodeVoiceMatchPeople(List<VoiceMatchPick> people) => jsonEncode([
-  for (final p in people) {'id': p.id, 'name': p.name},
-]);
-
-/// Stores [voiceMatchPeople] as a clean list, so a hand-written API value
-/// that is not one reads as nobody chosen.
-Object normalizeVoiceMatchPeople(Object value) => encodeVoiceMatchPeople(
-  decodeVoiceMatchPeople(value is String ? value : ''),
+  options: ['anyone', 'allowed'],
+  optionLabels: {
+    'anyone': 'Anyone',
+    'allowed': 'Allowed users on this kiosk',
+  },
+  normalizer: normalizeAllowedUsersOption,
+  dependsOn: 'voice_match.enabled',
 );
 
 const voiceMatchRejected = SettingDef<String>(
   key: 'voice_match.rejected',
   type: SettingType.select,
   defaultValue: 'quiet',
-  title: 'Voice not chosen',
+  title: 'Voice not allowed',
   description: 'What happens when someone else says the wake word.',
   category: 'Ground Control',
   subpage: 'Voice Match',
@@ -9478,7 +9267,7 @@ const voiceMatchRejected = SettingDef<String>(
   options: ['quiet', 'chime'],
   optionLabels: {'quiet': 'Stay quiet', 'chime': 'Play the error chime'},
   dependsOn: 'voice_match.policy',
-  dependsOnValue: 'people',
+  dependsOnValue: 'allowed',
 );
 
 /// A Speaker text sensor on this kiosk's ESPHome device, for automations
@@ -17728,8 +17517,6 @@ const List<SettingDef<Object>> allSettings = [
   gestureMappings,
   clapStrictness,
   handGestureHoldSeconds,
-  gesturesFaceWho,
-  gesturesFacePeople,
   ...ledSettings,
   kioskAllowDrawer,
   kioskAllowDashboard,
@@ -17751,7 +17538,6 @@ const List<SettingDef<Object>> allSettings = [
   kioskAllowApps,
   kioskAllowedApps,
   kioskFaceSkipPin,
-  kioskFacePeople,
   lockdownEnabled,
   lockdownMenu,
   lockdownAutoUnlockMinutes,
@@ -17761,7 +17547,6 @@ const List<SettingDef<Object>> allSettings = [
   lockdownAllowVoice,
   lockdownExitGesture,
   lockdownFaceDisable,
-  lockdownFacePeople,
   lockdownFaceRelock,
   homeLauncherEnabled,
   homeKeepPinning,
@@ -18070,8 +17855,6 @@ const List<SettingDef<Object>> allSettings = [
   screensaverGlanceHaptics,
   screensaverGlanceTapSound,
   screensaverGlanceTapSoundVolume,
-  screensaverGlanceFaceWho,
-  screensaverGlanceFacePeople,
   screensaverGlanceEntities,
   screensaverGlanceScale,
   screensaverGlanceFont,
@@ -18089,7 +17872,6 @@ const List<SettingDef<Object>> allSettings = [
   screensaverDismissOnFaceScreenOffOnly,
   screensaverPostponeOnFace,
   screensaverFaceWho,
-  screensaverFacePeople,
   screensaverFaceLock,
   screensaverFaceDarkLooks,
   screensaverFaceLight,
@@ -18208,7 +17990,6 @@ const List<SettingDef<Object>> allSettings = [
   groundControlAddress,
   voiceMatchEnabled,
   voiceMatchPolicy,
-  voiceMatchPeople,
   voiceMatchRejected,
   voiceMatchSpeakerSensor,
   voiceMatchShowSpeaker,
@@ -18226,6 +18007,7 @@ const List<SettingDef<Object>> allSettings = [
   visionMatchCardPosition,
   visionMatchHandGestures,
   // Used in other settings stays the last group on the page.
+  visionMatchLinkUsersSwitch,
   visionMatchLinkFaceWho,
   visionMatchLinkScreensaverLock,
   visionMatchLinkFaceDarkLooks,
@@ -18233,8 +18015,6 @@ const List<SettingDef<Object>> allSettings = [
   visionMatchLinkKioskPin,
   visionMatchLinkLockdownDisable,
   visionMatchLinkLockdownRelock,
-  visionMatchLinkGestureWho,
-  visionMatchLinkGlanceWho,
   visionMatchLinkCalendarFocus,
   visionMatchLinkTodoFocus,
   voiceWakeWordSensitivity,

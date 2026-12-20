@@ -3,12 +3,73 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 
 import '../calendar/calendar_model.dart' show calendarPalette, parseRgb;
+import '../music_library/library_hidden.dart'
+    show decodeLibraryHidden, encodeLibraryHidden;
 
 const adminRoleId = 'admin';
 const guestRoleId = 'guest';
 const householdRoleId = 'household';
 const restrictedRoleId = 'restricted';
 const guestUserId = 'guest';
+
+/// Per-role 3-state override for a capability that has a baseline kiosk
+/// setting: [inherit] uses the kiosk setting (`'default'`), [allow] enables
+/// it (`'allow'`) and [block] disables it (`'block'`).
+enum RoleOverride {
+  inherit('default'),
+  allow('allow'),
+  block('block');
+
+  const RoleOverride(this.jsonValue);
+  final String jsonValue;
+
+  static RoleOverride fromJson(
+    Object? raw, {
+    RoleOverride fallback = RoleOverride.inherit,
+  }) => switch (raw) {
+    'allow' || true => RoleOverride.allow,
+    'block' || false => RoleOverride.block,
+    'default' => RoleOverride.inherit,
+    _ => fallback,
+  };
+}
+
+/// Per-role 3-state override for Home Assistant Kiosk Mode: [inherit] uses
+/// the kiosk setting (`'default'`), [enabled] enables HA Kiosk Mode
+/// (`'enabled'`) and [disabled] disables it (`'disabled'`).
+enum RoleHaKioskMode {
+  inherit('default'),
+  enabled('enabled'),
+  disabled('disabled');
+
+  const RoleHaKioskMode(this.jsonValue);
+  final String jsonValue;
+
+  static RoleHaKioskMode fromJson(
+    Object? raw, {
+    RoleHaKioskMode fallback = RoleHaKioskMode.inherit,
+  }) => switch (raw) {
+    'enabled' || true => RoleHaKioskMode.enabled,
+    'disabled' || false => RoleHaKioskMode.disabled,
+    'default' => RoleHaKioskMode.inherit,
+    _ => fallback,
+  };
+}
+
+const Object _keepLibraryHidden = Object();
+
+String? _parseLibraryHiddenOverride(Object? raw, {String? fallback}) {
+  if (raw == null || raw == 'default') return null;
+  if (raw is String) {
+    final trimmed = raw.trim();
+    if (trimmed.isEmpty || trimmed == 'default') return null;
+    return encodeLibraryHidden(decodeLibraryHidden(trimmed));
+  }
+  if (raw is Map) {
+    return encodeLibraryHidden(decodeLibraryHidden(jsonEncode(raw)));
+  }
+  return fallback;
+}
 
 /// Capabilities a role grants when multi-user mode is active.
 @immutable
@@ -18,14 +79,28 @@ class RolePermissions {
     this.switchProfiles = true,
     this.unlockLockdown = false,
     this.dashboards = true,
+    this.haKioskMode = RoleHaKioskMode.inherit,
+    this.otherDashboards = true,
     this.media = true,
+    this.musicLibrary = true,
+    this.musicAssistantWeb = false,
+    this.librarySource = RoleOverride.inherit,
+    this.librarySpeaker = RoleOverride.inherit,
+    this.libraryHidden,
+    this.nowPlayingSpeaker = RoleOverride.inherit,
     this.alarmsTimers = true,
+    this.alarmsManage = false,
     this.calendarTodo = false,
+    this.calendarEdit = RoleOverride.inherit,
+    this.calendarDelete = RoleOverride.inherit,
+    this.todoEdit = RoleOverride.inherit,
+    this.todoDelete = RoleOverride.inherit,
     this.cameras = false,
     this.intercom = false,
     this.apps = false,
     this.controls = false,
-    this.gesturesGlance = false,
+    this.gestures = false,
+    this.glanceActions = false,
   });
 
   static const all = RolePermissions(
@@ -33,14 +108,27 @@ class RolePermissions {
     switchProfiles: true,
     unlockLockdown: true,
     dashboards: true,
+    haKioskMode: RoleHaKioskMode.inherit,
+    otherDashboards: true,
     media: true,
+    musicLibrary: true,
+    musicAssistantWeb: true,
+    librarySource: RoleOverride.allow,
+    librarySpeaker: RoleOverride.allow,
+    nowPlayingSpeaker: RoleOverride.allow,
     alarmsTimers: true,
+    alarmsManage: true,
     calendarTodo: true,
+    calendarEdit: RoleOverride.allow,
+    calendarDelete: RoleOverride.allow,
+    todoEdit: RoleOverride.allow,
+    todoDelete: RoleOverride.allow,
     cameras: true,
     intercom: true,
     apps: true,
     controls: true,
-    gesturesGlance: true,
+    gestures: true,
+    glanceActions: true,
   );
 
   static const householdDefault = RolePermissions(
@@ -48,14 +136,20 @@ class RolePermissions {
     switchProfiles: true,
     unlockLockdown: true,
     dashboards: true,
+    haKioskMode: RoleHaKioskMode.inherit,
+    otherDashboards: true,
     media: true,
+    musicLibrary: true,
+    musicAssistantWeb: true,
     alarmsTimers: true,
+    alarmsManage: true,
     calendarTodo: true,
     cameras: true,
     intercom: true,
     apps: true,
     controls: true,
-    gesturesGlance: true,
+    gestures: true,
+    glanceActions: true,
   );
 
   static const restrictedDefault = RolePermissions(
@@ -63,14 +157,20 @@ class RolePermissions {
     switchProfiles: false,
     unlockLockdown: false,
     dashboards: true,
+    haKioskMode: RoleHaKioskMode.inherit,
+    otherDashboards: false,
     media: true,
+    musicLibrary: true,
+    musicAssistantWeb: false,
     alarmsTimers: true,
+    alarmsManage: false,
     calendarTodo: true,
     cameras: false,
     intercom: false,
     apps: false,
     controls: false,
-    gesturesGlance: false,
+    gestures: false,
+    glanceActions: false,
   );
 
   static const guestDefault = RolePermissions(
@@ -78,49 +178,76 @@ class RolePermissions {
     switchProfiles: true,
     unlockLockdown: false,
     dashboards: true,
+    haKioskMode: RoleHaKioskMode.inherit,
+    otherDashboards: true,
     media: true,
+    musicLibrary: true,
+    musicAssistantWeb: false,
     alarmsTimers: true,
+    alarmsManage: false,
     calendarTodo: false,
     cameras: false,
     intercom: false,
     apps: false,
     controls: false,
-    gesturesGlance: false,
+    gestures: false,
+    glanceActions: false,
   );
 
   final bool admin;
   final bool switchProfiles;
   final bool unlockLockdown;
   final bool dashboards;
+  final RoleHaKioskMode haKioskMode;
+  final bool otherDashboards;
   final bool media;
+  final bool musicLibrary;
+  final bool musicAssistantWeb;
+  final RoleOverride librarySource;
+  final RoleOverride librarySpeaker;
+  final String? libraryHidden;
+  final RoleOverride nowPlayingSpeaker;
   final bool alarmsTimers;
+  final bool alarmsManage;
   final bool calendarTodo;
+  final RoleOverride calendarEdit;
+  final RoleOverride calendarDelete;
+  final RoleOverride todoEdit;
+  final RoleOverride todoDelete;
   final bool cameras;
   final bool intercom;
   final bool apps;
   final bool controls;
-  final bool gesturesGlance;
+  final bool gestures;
+  final bool glanceActions;
 
   static const permissionKeys = [
     'admin',
     'switchProfiles',
     'unlockLockdown',
     'dashboards',
+    'otherDashboards',
     'media',
+    'musicLibrary',
+    'musicAssistantWeb',
     'alarmsTimers',
+    'alarmsManage',
     'calendarTodo',
     'cameras',
     'intercom',
     'apps',
     'controls',
-    'gesturesGlance',
+    'gestures',
+    'glanceActions',
   ];
 
   bool allowsDrawerItem(String id) => switch (id) {
     'settings' || 'clear_cache' || 'restart' || 'exit' => admin,
-    'dashboard' || 'ha_kiosk' => dashboards || admin,
-    'music_library' || 'music_assistant' || 'player' || 'now_playing' =>
-      media || admin,
+    'dashboard' => dashboards || admin,
+    'ha_kiosk' => admin || (dashboards && haKioskMode == RoleHaKioskMode.inherit),
+    'music_assistant' => admin || (media && musicAssistantWeb),
+    'music_library' => admin || (media && musicLibrary),
+    'player' || 'now_playing' => media || admin,
     'alarms' || 'timers' => alarmsTimers || admin,
     'calendar' || 'todo' => calendarTodo || admin,
     'camera' => cameras || admin,
@@ -133,7 +260,9 @@ class RolePermissions {
 
   bool allowsCompassKind(String kind) => switch (kind) {
     'dashboard' || 'native_dashboard' => dashboards || admin,
-    'music_library' || 'music_assistant' || 'now_playing' => media || admin,
+    'music_assistant' => admin || (media && musicAssistantWeb),
+    'music_library' => admin || (media && musicLibrary),
+    'now_playing' => media || admin,
     'alarms' || 'timers' => alarmsTimers || admin,
     'calendar' || 'todo' => calendarTodo || admin,
     'camera' => cameras || admin,
@@ -161,19 +290,53 @@ class RolePermissions {
         raw[key] is bool ? raw[key] as bool : def;
     final adminOn = flag('admin', fallback.admin);
     if (adminOn) return all;
+    RoleOverride tri(String key, RoleOverride def) =>
+        raw.containsKey(key) ? RoleOverride.fromJson(raw[key], fallback: def) : def;
+    final haKiosk = raw.containsKey('haKioskMode')
+        ? RoleHaKioskMode.fromJson(
+            raw['haKioskMode'],
+            fallback: fallback.haKioskMode,
+          )
+        : fallback.haKioskMode;
+    final libHidden = raw.containsKey('libraryHidden')
+        ? _parseLibraryHiddenOverride(
+            raw['libraryHidden'],
+            fallback: fallback.libraryHidden,
+          )
+        : fallback.libraryHidden;
+    final legacyGesturesGlance = raw['gesturesGlance'] is bool
+        ? raw['gesturesGlance'] as bool
+        : null;
     return RolePermissions(
       admin: false,
       switchProfiles: flag('switchProfiles', fallback.switchProfiles),
       unlockLockdown: flag('unlockLockdown', fallback.unlockLockdown),
       dashboards: flag('dashboards', fallback.dashboards),
+      haKioskMode: haKiosk,
+      otherDashboards: flag('otherDashboards', fallback.otherDashboards),
       media: flag('media', fallback.media),
+      musicLibrary: flag('musicLibrary', fallback.musicLibrary),
+      musicAssistantWeb: flag('musicAssistantWeb', fallback.musicAssistantWeb),
+      librarySource: tri('librarySource', fallback.librarySource),
+      librarySpeaker: tri('librarySpeaker', fallback.librarySpeaker),
+      libraryHidden: libHidden,
+      nowPlayingSpeaker: tri('nowPlayingSpeaker', fallback.nowPlayingSpeaker),
       alarmsTimers: flag('alarmsTimers', fallback.alarmsTimers),
+      alarmsManage: flag('alarmsManage', fallback.alarmsManage),
       calendarTodo: flag('calendarTodo', fallback.calendarTodo),
+      calendarEdit: tri('calendarEdit', fallback.calendarEdit),
+      calendarDelete: tri('calendarDelete', fallback.calendarDelete),
+      todoEdit: tri('todoEdit', fallback.todoEdit),
+      todoDelete: tri('todoDelete', fallback.todoDelete),
       cameras: flag('cameras', fallback.cameras),
       intercom: flag('intercom', fallback.intercom),
       apps: flag('apps', fallback.apps),
       controls: flag('controls', fallback.controls),
-      gesturesGlance: flag('gesturesGlance', fallback.gesturesGlance),
+      gestures: flag('gestures', legacyGesturesGlance ?? fallback.gestures),
+      glanceActions: flag(
+        'glanceActions',
+        legacyGesturesGlance ?? fallback.glanceActions,
+      ),
     );
   }
 
@@ -182,30 +345,61 @@ class RolePermissions {
     bool? switchProfiles,
     bool? unlockLockdown,
     bool? dashboards,
+    RoleHaKioskMode? haKioskMode,
+    bool? otherDashboards,
     bool? media,
+    bool? musicLibrary,
+    bool? musicAssistantWeb,
+    RoleOverride? librarySource,
+    RoleOverride? librarySpeaker,
+    Object? libraryHidden = _keepLibraryHidden,
+    RoleOverride? nowPlayingSpeaker,
     bool? alarmsTimers,
+    bool? alarmsManage,
     bool? calendarTodo,
+    RoleOverride? calendarEdit,
+    RoleOverride? calendarDelete,
+    RoleOverride? todoEdit,
+    RoleOverride? todoDelete,
     bool? cameras,
     bool? intercom,
     bool? apps,
     bool? controls,
-    bool? gesturesGlance,
+    bool? gestures,
+    bool? glanceActions,
   }) {
     final nextAdmin = admin ?? this.admin;
     if (nextAdmin) return all;
+    final nextLibHidden = identical(libraryHidden, _keepLibraryHidden)
+        ? this.libraryHidden
+        : _parseLibraryHiddenOverride(libraryHidden);
     return RolePermissions(
       admin: false,
       switchProfiles: switchProfiles ?? this.switchProfiles,
       unlockLockdown: unlockLockdown ?? this.unlockLockdown,
       dashboards: dashboards ?? this.dashboards,
+      haKioskMode: haKioskMode ?? this.haKioskMode,
+      otherDashboards: otherDashboards ?? this.otherDashboards,
       media: media ?? this.media,
+      musicLibrary: musicLibrary ?? this.musicLibrary,
+      musicAssistantWeb: musicAssistantWeb ?? this.musicAssistantWeb,
+      librarySource: librarySource ?? this.librarySource,
+      librarySpeaker: librarySpeaker ?? this.librarySpeaker,
+      libraryHidden: nextLibHidden,
+      nowPlayingSpeaker: nowPlayingSpeaker ?? this.nowPlayingSpeaker,
       alarmsTimers: alarmsTimers ?? this.alarmsTimers,
+      alarmsManage: alarmsManage ?? this.alarmsManage,
       calendarTodo: calendarTodo ?? this.calendarTodo,
+      calendarEdit: calendarEdit ?? this.calendarEdit,
+      calendarDelete: calendarDelete ?? this.calendarDelete,
+      todoEdit: todoEdit ?? this.todoEdit,
+      todoDelete: todoDelete ?? this.todoDelete,
       cameras: cameras ?? this.cameras,
       intercom: intercom ?? this.intercom,
       apps: apps ?? this.apps,
       controls: controls ?? this.controls,
-      gesturesGlance: gesturesGlance ?? this.gesturesGlance,
+      gestures: gestures ?? this.gestures,
+      glanceActions: glanceActions ?? this.glanceActions,
     );
   }
 
@@ -214,14 +408,28 @@ class RolePermissions {
     'switchProfiles': switchProfiles,
     'unlockLockdown': unlockLockdown,
     'dashboards': dashboards,
+    'haKioskMode': haKioskMode.jsonValue,
+    'otherDashboards': otherDashboards,
     'media': media,
+    'musicLibrary': musicLibrary,
+    'musicAssistantWeb': musicAssistantWeb,
+    'librarySource': librarySource.jsonValue,
+    'librarySpeaker': librarySpeaker.jsonValue,
+    'libraryHidden': libraryHidden,
+    'nowPlayingSpeaker': nowPlayingSpeaker.jsonValue,
     'alarmsTimers': alarmsTimers,
+    'alarmsManage': alarmsManage,
     'calendarTodo': calendarTodo,
+    'calendarEdit': calendarEdit.jsonValue,
+    'calendarDelete': calendarDelete.jsonValue,
+    'todoEdit': todoEdit.jsonValue,
+    'todoDelete': todoDelete.jsonValue,
     'cameras': cameras,
     'intercom': intercom,
     'apps': apps,
     'controls': controls,
-    'gesturesGlance': gesturesGlance,
+    'gestures': gestures,
+    'glanceActions': glanceActions,
   };
 
   @override
@@ -231,33 +439,61 @@ class RolePermissions {
       other.switchProfiles == switchProfiles &&
       other.unlockLockdown == unlockLockdown &&
       other.dashboards == dashboards &&
+      other.haKioskMode == haKioskMode &&
+      other.otherDashboards == otherDashboards &&
       other.media == media &&
+      other.musicLibrary == musicLibrary &&
+      other.musicAssistantWeb == musicAssistantWeb &&
+      other.librarySource == librarySource &&
+      other.librarySpeaker == librarySpeaker &&
+      other.libraryHidden == libraryHidden &&
+      other.nowPlayingSpeaker == nowPlayingSpeaker &&
       other.alarmsTimers == alarmsTimers &&
+      other.alarmsManage == alarmsManage &&
       other.calendarTodo == calendarTodo &&
+      other.calendarEdit == calendarEdit &&
+      other.calendarDelete == calendarDelete &&
+      other.todoEdit == todoEdit &&
+      other.todoDelete == todoDelete &&
       other.cameras == cameras &&
       other.intercom == intercom &&
       other.apps == apps &&
       other.controls == controls &&
-      other.gesturesGlance == gesturesGlance;
+      other.gestures == gestures &&
+      other.glanceActions == glanceActions;
 
   @override
-  int get hashCode => Object.hash(
+  int get hashCode => Object.hashAll([
     admin,
     switchProfiles,
     unlockLockdown,
     dashboards,
+    haKioskMode,
+    otherDashboards,
     media,
+    musicLibrary,
+    musicAssistantWeb,
+    librarySource,
+    librarySpeaker,
+    libraryHidden,
+    nowPlayingSpeaker,
     alarmsTimers,
+    alarmsManage,
     calendarTodo,
+    calendarEdit,
+    calendarDelete,
+    todoEdit,
+    todoDelete,
     cameras,
     intercom,
     apps,
     controls,
-    gesturesGlance,
-  );
+    gestures,
+    glanceActions,
+  ]);
 }
 
-/// A role that users can hold. Admin and Guest are non-removable; Household,
+/// A role that users can hold. Admin and Guest are non-removable. Household,
 /// Restricted and custom roles can be edited, renamed and deleted.
 @immutable
 class KioskRole {

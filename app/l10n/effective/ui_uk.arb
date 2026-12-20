@@ -73970,10 +73970,10 @@
       ]
     }
   },
-  "usersAutoMatchHa": "Автоматично (за персоною Home Assistant)",
-  "@usersAutoMatchHa": {
+  "usersNotLinked": "Не пов'язано",
+  "@usersNotLinked": {
     "context": "Settings > Users & Roles > Edit user",
-    "description": "Option that matches Ground Control person automatically via the linked Home Assistant person entity.",
+    "description": "Option when no Music Assistant user or Ground Control person is linked.",
     "x-locations": {
       "device": [
         "Settings > Users & Roles"
@@ -74438,7 +74438,7 @@
       ]
     }
   },
-  "usersPermMediaDesc": "Відкриття Музичної бібліотеки, Music Assistant, екрана «Зараз грає» та керування плеєром.",
+  "usersPermMediaDesc": "Відкривати екран Зараз грає та керувати відтворенням медіа.",
   "@usersPermMediaDesc": {
     "context": "Settings > Users & Roles > Edit role",
     "description": "Role permission toggle description.",
@@ -74607,10 +74607,10 @@
       ]
     }
   },
-  "usersPermGesturesGlanceTitle": "Жести та дії «Огляду»",
-  "@usersPermGesturesGlanceTitle": {
+  "usersPermGesturesTitle": "Жести",
+  "@usersPermGesturesTitle": {
     "context": "Settings > Users & Roles > Edit role",
-    "description": "Role permission toggle label.",
+    "description": "Role permission toggle label for gestures.",
     "x-locations": {
       "device": [
         "Settings > Users & Roles"
@@ -74620,16 +74620,187 @@
       ]
     }
   },
-  "usersPermGesturesGlanceDesc": "Дозволяє жести й дотики в «Огляді», коли режим кіоску їх вимикає.",
-  "@usersPermGesturesGlanceDesc": {
+  "usersPermGesturesDesc": "Виконання сенсорних жестів, плескань і жестів пальцями перед камерою.",
+  "@usersPermGesturesDesc": {
     "context": "Settings > Users & Roles > Edit role",
-    "description": "Role permission toggle description.",
+    "description": "Role permission toggle description for gestures.",
     "x-locations": {
       "device": [
         "Settings > Users & Roles"
       ],
       "remoteAdmin": [
         "Users & Roles"
+      ]
+    }
+  },
+  "usersPermGlanceTitle": "Дії «З першого погляду»",
+  "@usersPermGlanceTitle": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Role permission toggle label for At a Glance tap actions.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermGlanceDesc": "Натискання інтерактивних чипів у рядку «З першого погляду» на заставці.",
+  "@usersPermGlanceDesc": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Role permission toggle description for At a Glance tap actions.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersOptionAllowedOnKiosk": "Дозволені користувачі на цьому кіоску",
+  "@usersOptionAllowedOnKiosk": {
+    "context": "Settings > Ground Control / Screensaver",
+    "description": "Dropdown option restricting face detection or voice match to users allowed on this kiosk under Users & Roles.",
+    "x-locations": {
+      "device": [
+        "Settings > Screensaver > Face Detection",
+        "Settings > Ground Control > Voice Match"
+      ],
+      "remoteAdmin": [
+        "Screensaver > Face Detection",
+        "Ground Control > Voice Match"
+      ]
+    }
+  },
+  "settingKioskFaceSkipPinAdminTitle": "Пропускати PIN-код у разі розпізнавання адміністратора",
+  "@settingKioskFaceSkipPinAdminTitle": {
+    "context": "Settings > Kiosk Mode > Ground Control Vision Match",
+    "description": "Toggle title allowing recognized Admin users to skip the Kiosk Mode exit PIN.",
+    "x-locations": {
+      "device": [
+        "Settings > Kiosk Mode"
+      ],
+      "remoteAdmin": [
+        "Kiosk Mode"
+      ]
+    }
+  },
+  "settingKioskFaceSkipPinAdminDescription": "Відкриває меню після жесту виходу без введення PIN-коду, доки перед кіоском розпізнано дозволеного користувача з роллю Адміністратор.",
+  "@settingKioskFaceSkipPinAdminDescription": {
+    "context": "Settings > Kiosk Mode > Ground Control Vision Match",
+    "description": "Toggle description allowing recognized Admin users to skip the Kiosk Mode exit PIN.",
+    "x-locations": {
+      "device": [
+        "Settings > Kiosk Mode"
+      ],
+      "remoteAdmin": [
+        "Kiosk Mode"
+      ]
+    }
+  },
+  "settingLockdownFaceDisableAllowedTitle": "Вимикати режим повної блокування для дозволених користувачів",
+  "@settingLockdownFaceDisableAllowedTitle": {
+    "context": "Settings > Lockdown Mode > Ground Control Vision Match",
+    "description": "Toggle title unlocking Lockdown Mode when an allowed user with Lockdown unlock permission is recognized.",
+    "x-locations": {
+      "device": [
+        "Settings > Lockdown Mode"
+      ],
+      "remoteAdmin": [
+        "Lockdown Mode"
+      ]
+    }
+  },
+  "settingLockdownFaceDisableAllowedDescription": "Вимикає режим повного блокування, коли біля кіоску розпізнано дозволеного користувача, чия роль дозволяє вимикати блокування. Залишайте вимкненим під час очищення екрана.",
+  "@settingLockdownFaceDisableAllowedDescription": {
+    "context": "Settings > Lockdown Mode > Ground Control Vision Match",
+    "description": "Toggle description unlocking Lockdown Mode when an allowed user with Lockdown unlock permission is recognized.",
+    "x-locations": {
+      "device": [
+        "Settings > Lockdown Mode"
+      ],
+      "remoteAdmin": [
+        "Lockdown Mode"
+      ]
+    }
+  },
+  "settingLockdownFaceRelockAllowedDescription": "Знову вмикає режим повного блокування через 10 секунд після того, як у кадрі не залишиться жодного дозволеного користувача з правом зняття блокування.",
+  "@settingLockdownFaceRelockAllowedDescription": {
+    "context": "Settings > Lockdown Mode > Ground Control Vision Match",
+    "description": "Toggle description re-enabling Lockdown Mode once no qualifying allowed user remains in camera view.",
+    "x-locations": {
+      "device": [
+        "Settings > Lockdown Mode"
+      ],
+      "remoteAdmin": [
+        "Lockdown Mode"
+      ]
+    }
+  },
+  "settingScreensaverFaceWhoAllowedDescription": "За вибору «Дозволені користувачі на цьому кіоску» закривати або відкладати заставку можуть лише розпізнані користувачі, дозволені на цьому кіоску.",
+  "@settingScreensaverFaceWhoAllowedDescription": {
+    "context": "Settings > Screensaver > Face Detection",
+    "description": "Description for Detect faces when restricted to allowed users on this kiosk.",
+    "x-locations": {
+      "device": [
+        "Settings > Screensaver > Face Detection"
+      ],
+      "remoteAdmin": [
+        "Screensaver > Face Detection"
+      ]
+    }
+  },
+  "settingScreensaverFaceLockAllowedTitle": "Лише дозволені користувачі закривають її",
+  "@settingScreensaverFaceLockAllowedTitle": {
+    "context": "Settings > Screensaver > Face Detection",
+    "description": "Toggle title locking the screensaver so only allowed users dismiss it.",
+    "x-locations": {
+      "device": [
+        "Settings > Screensaver > Face Detection"
+      ],
+      "remoteAdmin": [
+        "Screensaver > Face Detection"
+      ]
+    }
+  },
+  "settingVoiceMatchPolicyAllowedDescription": "Параметр «Дозволені користувачі на цьому кіоску» ігнорує телевізор, гостей та всіх інших.",
+  "@settingVoiceMatchPolicyAllowedDescription": {
+    "context": "Settings > Ground Control > Voice Match",
+    "description": "Description for Voice Match Answer policy.",
+    "x-locations": {
+      "device": [
+        "Settings > Ground Control > Voice Match"
+      ],
+      "remoteAdmin": [
+        "Ground Control > Voice Match"
+      ]
+    }
+  },
+  "settingVoiceMatchRejectedNotAllowedTitle": "Недозволений голос",
+  "@settingVoiceMatchRejectedNotAllowedTitle": {
+    "context": "Settings > Ground Control > Voice Match",
+    "description": "Label for action taken when an unauthorized voice says the wake word.",
+    "x-locations": {
+      "device": [
+        "Settings > Ground Control > Voice Match"
+      ],
+      "remoteAdmin": [
+        "Ground Control > Voice Match"
+      ]
+    }
+  },
+  "settingVisionMatchLinkUsersSwitchDescription": "Користувачі та ролі > Цей кіоск",
+  "@settingVisionMatchLinkUsersSwitchDescription": {
+    "context": "Settings > Ground Control > Vision Match",
+    "description": "Breadcrumb subtitle linking to Users & Roles > This Kiosk under Used in other settings.",
+    "x-locations": {
+      "device": [
+        "Settings > Ground Control > Vision Match"
+      ],
+      "remoteAdmin": [
+        "Ground Control > Vision Match"
       ]
     }
   },
@@ -75431,24 +75602,6 @@
       ]
     }
   },
-  "usersGroundControlMatchedTo": "Автоматично зіставлено з {name}.",
-  "@usersGroundControlMatchedTo": {
-    "context": "Settings > Users & Roles > Edit user",
-    "description": "Status line under Ground Control person when matched automatically via Home Assistant person.",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    },
-    "x-locations": {
-      "device": [
-        "Settings > Users & Roles"
-      ],
-      "remoteAdmin": [
-        "Users & Roles"
-      ]
-    }
-  },
   "usersRemoveUserRow": "Видалити {name}",
   "@usersRemoveUserRow": {
     "context": "Settings > Users & Roles > Edit user",
@@ -75757,6 +75910,557 @@
       ],
       "remoteAdmin": [
         "Users & Roles > This Kiosk"
+      ]
+    }
+  },
+  "usersSectionRole": "Роль",
+  "@usersSectionRole": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Section heading above the role name row on the role settings subpage.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersSectionGeneralSecurity": "Загальні та безпека",
+  "@usersSectionGeneralSecurity": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Section heading for general and security permissions on the role settings subpage.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersSectionMedia": "Медіа та музика",
+  "@usersSectionMedia": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Section heading for media and music permissions on the role settings subpage.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersSectionAlarmsTimers": "Будильники й таймери",
+  "@usersSectionAlarmsTimers": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Section heading for alarms and timers permissions on the role settings subpage.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersSectionCamerasIntercomApps": "Камери, інтерком і застосунки",
+  "@usersSectionCamerasIntercomApps": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Section heading for camera streams, intercom and app launcher permissions on the role settings subpage.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersRoleBuiltInAdminHint": "Вбудована роль адміністратора",
+  "@usersRoleBuiltInAdminHint": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Subtitle under Role name for the fixed Admin role.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersRoleBuiltInGuestHint": "Вбудована гостьова роль",
+  "@usersRoleBuiltInGuestHint": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Subtitle under Role name for the fixed Guest role.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersRoleAutoSaveHint": "Зберігається автоматично під час редагування",
+  "@usersRoleAutoSaveHint": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Subtitle under Role name when editing an existing custom or seeded role.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersOverrideKioskSetting": "Використовувати налаштування кіоску",
+  "@usersOverrideKioskSetting": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Option on a 3-state role override that inherits the kiosk's setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersOverrideAllow": "Дозволити",
+  "@usersOverrideAllow": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Option on a 3-state role override that permits the action for this role.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersOverrideBlock": "Не дозволено",
+  "@usersOverrideBlock": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Option on a 3-state role override that forbids the action for this role.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersOverrideEnabled": "Увімкнено",
+  "@usersOverrideEnabled": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Option on the Home Assistant Kiosk Mode role override that forces HA Kiosk Mode on.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersOverrideDisabled": "Вимкнено",
+  "@usersOverrideDisabled": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Option on the Home Assistant Kiosk Mode role override that forces HA Kiosk Mode off.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermHaKioskTitle": "Режим кіоску Home Assistant",
+  "@usersPermHaKioskTitle": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Role override label for Home Assistant Kiosk Mode.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermHaKioskDesc": "Перевизначає Home Assistant > Увімкнути режим кіоску Home Assistant для цієї ролі.",
+  "@usersPermHaKioskDesc": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Description under Home Assistant Kiosk Mode on the role settings subpage.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermOtherDashboardsTitle": "Доступ до інших панелей",
+  "@usersPermOtherDashboardsTitle": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Role permission toggle allowing users with this role to navigate to dashboards other than their personal dashboard.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermOtherDashboardsDesc": "Переходити до панелей окрім особистої панелі цього користувача.",
+  "@usersPermOtherDashboardsDesc": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Description under Access other dashboards on the role settings subpage.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermMusicLibraryTitle": "Музична бібліотека",
+  "@usersPermMusicLibraryTitle": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Role permission toggle allowing users with this role to open the Music Library view.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermMusicLibraryDesc": "Відкривати екран Музичної бібліотеки.",
+  "@usersPermMusicLibraryDesc": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Description under Music Library on the role settings subpage.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermMaWebTitle": "Music Assistant",
+  "@usersPermMaWebTitle": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Role permission toggle allowing users with this role to open the Music Assistant web interface.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermMaWebDesc": "Відкривати вебінтерфейс Music Assistant.",
+  "@usersPermMaWebDesc": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Description under Open Music Assistant web UI.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermLibrarySourceTitle": "Змінювати джерело музики",
+  "@usersPermLibrarySourceTitle": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Role override label for showing the music source picker in Music Library.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermLibrarySourceDesc": "Перевизначає Музична бібліотека > Показувати вибір джерела для цієї ролі.",
+  "@usersPermLibrarySourceDesc": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Description under Change music source.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermLibrarySpeakerTitle": "Змінювати колонку в Музичній бібліотеці",
+  "@usersPermLibrarySpeakerTitle": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Role override label for showing the speaker selection pill in Music Library.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermLibrarySpeakerDesc": "Перевизначає Музична бібліотека > Показувати кнопку вибору колонки для цієї ролі.",
+  "@usersPermLibrarySpeakerDesc": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Description under Change speaker in Music Library.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermLibraryHiddenTitle": "Показувати списки й папки",
+  "@usersPermLibraryHiddenTitle": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Role override label choosing which lists and Browse folders appear in Music Library.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermLibraryHiddenDesc": "Перевизначає Музична бібліотека > Показувати списки й папки для цієї ролі.",
+  "@usersPermLibraryHiddenDesc": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Description under Show lists and folders.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermNowPlayingSpeakerTitle": "Змінювати колонку й групу на екрані Зараз грає",
+  "@usersPermNowPlayingSpeakerTitle": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Role override label for showing the speaker selection pill on Now Playing.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermNowPlayingSpeakerDesc": "Перевизначає Медіаплеєр > Показувати кнопку вибору колонки для цієї ролі.",
+  "@usersPermNowPlayingSpeakerDesc": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Description under Change speaker and group on Now Playing.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermCalendarEditTitle": "Додавати й редагувати події календаря",
+  "@usersPermCalendarEditTitle": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Role override label for adding and editing calendar events.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermCalendarEditDesc": "Перевизначає Календар > Дозволити додавання й редагування подій для цієї ролі.",
+  "@usersPermCalendarEditDesc": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Description under Add and edit calendar events.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermCalendarDeleteTitle": "Видаляти події календаря",
+  "@usersPermCalendarDeleteTitle": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Role override label for deleting calendar events.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermCalendarDeleteDesc": "Перевизначає Календар > Дозволити видалення подій для цієї ролі.",
+  "@usersPermCalendarDeleteDesc": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Description under Delete calendar events.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermTodoEditTitle": "Додавати й редагувати завдання",
+  "@usersPermTodoEditTitle": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Role override label for adding and editing to-do items.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermTodoEditDesc": "Перевизначає Завдання > Дозволити додавання й редагування елементів для цієї ролі.",
+  "@usersPermTodoEditDesc": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Description under Add and edit to-do items.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermTodoDeleteTitle": "Видаляти завдання",
+  "@usersPermTodoDeleteTitle": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Role override label for deleting to-do items.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermTodoDeleteDesc": "Перевизначає Завдання > Дозволити видалення елементів для цієї ролі.",
+  "@usersPermTodoDeleteDesc": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Description under Delete to-do items.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermAlarmsManageTitle": "Створювати, редагувати й видаляти будильники",
+  "@usersPermAlarmsManageTitle": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Role permission toggle allowing users with this role to create, edit, enable and delete alarms.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermAlarmsManageDesc": "Дозволити змінювати будильники, а не лише переглядати та зупиняти їх.",
+  "@usersPermAlarmsManageDesc": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Description under Create, edit and delete alarms.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersCreateRole": "Створити роль",
+  "@usersCreateRole": {
+    "context": "Settings > Users & Roles > Add role",
+    "description": "Primary action button label at the bottom of the Add role subpage.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersRemoveRoleRow": "Видалити {name}",
+  "@usersRemoveRoleRow": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Destructive row title at the bottom of the role settings subpage.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    },
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersRemoveRoleRowHint": "Видаляє цю роль і переводить призначених користувачів на роль Гість.",
+  "@usersRemoveRoleRowHint": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Destructive row subtitle at the bottom of the role settings subpage.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
       ]
     }
   },

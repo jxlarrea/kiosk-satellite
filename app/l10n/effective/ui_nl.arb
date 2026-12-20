@@ -73970,10 +73970,10 @@
       ]
     }
   },
-  "usersAutoMatchHa": "Automatisch (via Home Assistant-persoon)",
-  "@usersAutoMatchHa": {
+  "usersNotLinked": "Niet gekoppeld",
+  "@usersNotLinked": {
     "context": "Settings > Users & Roles > Edit user",
-    "description": "Option that matches Ground Control person automatically via the linked Home Assistant person entity.",
+    "description": "Option when no Music Assistant user or Ground Control person is linked.",
     "x-locations": {
       "device": [
         "Settings > Users & Roles"
@@ -74438,7 +74438,7 @@
       ]
     }
   },
-  "usersPermMediaDesc": "Muziekbibliotheek, Music Assistant, Nu afspelend en spelerbediening openen.",
+  "usersPermMediaDesc": "Open Nu afspelen en bedien het afspelen van media.",
   "@usersPermMediaDesc": {
     "context": "Settings > Users & Roles > Edit role",
     "description": "Role permission toggle description.",
@@ -74607,10 +74607,10 @@
       ]
     }
   },
-  "usersPermGesturesGlanceTitle": "Gebaren & In-één-oogopslag-acties",
-  "@usersPermGesturesGlanceTitle": {
+  "usersPermGesturesTitle": "Gebaren",
+  "@usersPermGesturesTitle": {
     "context": "Settings > Users & Roles > Edit role",
-    "description": "Role permission toggle label.",
+    "description": "Role permission toggle label for gestures.",
     "x-locations": {
       "device": [
         "Settings > Users & Roles"
@@ -74620,16 +74620,187 @@
       ]
     }
   },
-  "usersPermGesturesGlanceDesc": "Staat gebaren en tikacties bij In één oogopslag toe wanneer de kioskmodus ze uitschakelt.",
-  "@usersPermGesturesGlanceDesc": {
+  "usersPermGesturesDesc": "Aanraak-, klap- en cameravingergebaren uitvoeren.",
+  "@usersPermGesturesDesc": {
     "context": "Settings > Users & Roles > Edit role",
-    "description": "Role permission toggle description.",
+    "description": "Role permission toggle description for gestures.",
     "x-locations": {
       "device": [
         "Settings > Users & Roles"
       ],
       "remoteAdmin": [
         "Users & Roles"
+      ]
+    }
+  },
+  "usersPermGlanceTitle": "In één oogopslag-acties",
+  "@usersPermGlanceTitle": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Role permission toggle label for At a Glance tap actions.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermGlanceDesc": "Op interactieve chips tikken in de rij In één oogopslag van de screensaver.",
+  "@usersPermGlanceDesc": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Role permission toggle description for At a Glance tap actions.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersOptionAllowedOnKiosk": "Toegestane gebruikers op deze kiosk",
+  "@usersOptionAllowedOnKiosk": {
+    "context": "Settings > Ground Control / Screensaver",
+    "description": "Dropdown option restricting face detection or voice match to users allowed on this kiosk under Users & Roles.",
+    "x-locations": {
+      "device": [
+        "Settings > Screensaver > Face Detection",
+        "Settings > Ground Control > Voice Match"
+      ],
+      "remoteAdmin": [
+        "Screensaver > Face Detection",
+        "Ground Control > Voice Match"
+      ]
+    }
+  },
+  "settingKioskFaceSkipPinAdminTitle": "Pincode overslaan wanneer een beheerder wordt herkend",
+  "@settingKioskFaceSkipPinAdminTitle": {
+    "context": "Settings > Kiosk Mode > Ground Control Vision Match",
+    "description": "Toggle title allowing recognized Admin users to skip the Kiosk Mode exit PIN.",
+    "x-locations": {
+      "device": [
+        "Settings > Kiosk Mode"
+      ],
+      "remoteAdmin": [
+        "Kiosk Mode"
+      ]
+    }
+  },
+  "settingKioskFaceSkipPinAdminDescription": "Opent het menu na het afsluitgebaar zonder pincode zolang een toegestane gebruiker met een Beheerder-rol bij de kiosk wordt herkend.",
+  "@settingKioskFaceSkipPinAdminDescription": {
+    "context": "Settings > Kiosk Mode > Ground Control Vision Match",
+    "description": "Toggle description allowing recognized Admin users to skip the Kiosk Mode exit PIN.",
+    "x-locations": {
+      "device": [
+        "Settings > Kiosk Mode"
+      ],
+      "remoteAdmin": [
+        "Kiosk Mode"
+      ]
+    }
+  },
+  "settingLockdownFaceDisableAllowedTitle": "Vergrendelingsmodus uitschakelen voor toegestane gebruikers",
+  "@settingLockdownFaceDisableAllowedTitle": {
+    "context": "Settings > Lockdown Mode > Ground Control Vision Match",
+    "description": "Toggle title unlocking Lockdown Mode when an allowed user with Lockdown unlock permission is recognized.",
+    "x-locations": {
+      "device": [
+        "Settings > Lockdown Mode"
+      ],
+      "remoteAdmin": [
+        "Lockdown Mode"
+      ]
+    }
+  },
+  "settingLockdownFaceDisableAllowedDescription": "Schakelt Vergrendelingsmodus uit wanneer een toegestane gebruiker wiens rol Vergrendelingsmodus mag uitschakelen bij de kiosk wordt herkend. Laat dit uit tijdens het schoonmaken van het scherm.",
+  "@settingLockdownFaceDisableAllowedDescription": {
+    "context": "Settings > Lockdown Mode > Ground Control Vision Match",
+    "description": "Toggle description unlocking Lockdown Mode when an allowed user with Lockdown unlock permission is recognized.",
+    "x-locations": {
+      "device": [
+        "Settings > Lockdown Mode"
+      ],
+      "remoteAdmin": [
+        "Lockdown Mode"
+      ]
+    }
+  },
+  "settingLockdownFaceRelockAllowedDescription": "Schakelt Vergrendelingsmodus weer in 10 seconden nadat er geen toegestane gebruiker die deze mag uitschakelen meer in beeld is.",
+  "@settingLockdownFaceRelockAllowedDescription": {
+    "context": "Settings > Lockdown Mode > Ground Control Vision Match",
+    "description": "Toggle description re-enabling Lockdown Mode once no qualifying allowed user remains in camera view.",
+    "x-locations": {
+      "device": [
+        "Settings > Lockdown Mode"
+      ],
+      "remoteAdmin": [
+        "Lockdown Mode"
+      ]
+    }
+  },
+  "settingScreensaverFaceWhoAllowedDescription": "Met Toegestane gebruikers op deze kiosk sluiten of stellen alleen herkende gebruikers die op deze kiosk zijn toegestaan de screensaver uit.",
+  "@settingScreensaverFaceWhoAllowedDescription": {
+    "context": "Settings > Screensaver > Face Detection",
+    "description": "Description for Detect faces when restricted to allowed users on this kiosk.",
+    "x-locations": {
+      "device": [
+        "Settings > Screensaver > Face Detection"
+      ],
+      "remoteAdmin": [
+        "Screensaver > Face Detection"
+      ]
+    }
+  },
+  "settingScreensaverFaceLockAllowedTitle": "Alleen toegestane gebruikers sluiten hem",
+  "@settingScreensaverFaceLockAllowedTitle": {
+    "context": "Settings > Screensaver > Face Detection",
+    "description": "Toggle title locking the screensaver so only allowed users dismiss it.",
+    "x-locations": {
+      "device": [
+        "Settings > Screensaver > Face Detection"
+      ],
+      "remoteAdmin": [
+        "Screensaver > Face Detection"
+      ]
+    }
+  },
+  "settingVoiceMatchPolicyAllowedDescription": "Toegestane gebruikers op deze kiosk negeert de tv, bezoekers en ieder ander.",
+  "@settingVoiceMatchPolicyAllowedDescription": {
+    "context": "Settings > Ground Control > Voice Match",
+    "description": "Description for Voice Match Answer policy.",
+    "x-locations": {
+      "device": [
+        "Settings > Ground Control > Voice Match"
+      ],
+      "remoteAdmin": [
+        "Ground Control > Voice Match"
+      ]
+    }
+  },
+  "settingVoiceMatchRejectedNotAllowedTitle": "Niet-toegestane stem",
+  "@settingVoiceMatchRejectedNotAllowedTitle": {
+    "context": "Settings > Ground Control > Voice Match",
+    "description": "Label for action taken when an unauthorized voice says the wake word.",
+    "x-locations": {
+      "device": [
+        "Settings > Ground Control > Voice Match"
+      ],
+      "remoteAdmin": [
+        "Ground Control > Voice Match"
+      ]
+    }
+  },
+  "settingVisionMatchLinkUsersSwitchDescription": "Gebruikers en rollen > Deze kiosk",
+  "@settingVisionMatchLinkUsersSwitchDescription": {
+    "context": "Settings > Ground Control > Vision Match",
+    "description": "Breadcrumb subtitle linking to Users & Roles > This Kiosk under Used in other settings.",
+    "x-locations": {
+      "device": [
+        "Settings > Ground Control > Vision Match"
+      ],
+      "remoteAdmin": [
+        "Ground Control > Vision Match"
       ]
     }
   },
@@ -75431,24 +75602,6 @@
       ]
     }
   },
-  "usersGroundControlMatchedTo": "Automatisch gekoppeld aan {name}.",
-  "@usersGroundControlMatchedTo": {
-    "context": "Settings > Users & Roles > Edit user",
-    "description": "Status line under Ground Control person when matched automatically via Home Assistant person.",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    },
-    "x-locations": {
-      "device": [
-        "Settings > Users & Roles"
-      ],
-      "remoteAdmin": [
-        "Users & Roles"
-      ]
-    }
-  },
   "usersRemoveUserRow": "{name} verwijderen",
   "@usersRemoveUserRow": {
     "context": "Settings > Users & Roles > Edit user",
@@ -75757,6 +75910,557 @@
       ],
       "remoteAdmin": [
         "Users & Roles > This Kiosk"
+      ]
+    }
+  },
+  "usersSectionRole": "Rol",
+  "@usersSectionRole": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Section heading above the role name row on the role settings subpage.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersSectionGeneralSecurity": "Algemeen & beveiliging",
+  "@usersSectionGeneralSecurity": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Section heading for general and security permissions on the role settings subpage.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersSectionMedia": "Media & muziek",
+  "@usersSectionMedia": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Section heading for media and music permissions on the role settings subpage.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersSectionAlarmsTimers": "Wekkers & timers",
+  "@usersSectionAlarmsTimers": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Section heading for alarms and timers permissions on the role settings subpage.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersSectionCamerasIntercomApps": "Camera's, intercom & apps",
+  "@usersSectionCamerasIntercomApps": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Section heading for camera streams, intercom and app launcher permissions on the role settings subpage.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersRoleBuiltInAdminHint": "Ingebouwde beheerdersrol",
+  "@usersRoleBuiltInAdminHint": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Subtitle under Role name for the fixed Admin role.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersRoleBuiltInGuestHint": "Ingebouwde bezoekersrol",
+  "@usersRoleBuiltInGuestHint": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Subtitle under Role name for the fixed Guest role.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersRoleAutoSaveHint": "Wordt automatisch opgeslagen tijdens het bewerken",
+  "@usersRoleAutoSaveHint": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Subtitle under Role name when editing an existing custom or seeded role.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersOverrideKioskSetting": "Kioskinstelling gebruiken",
+  "@usersOverrideKioskSetting": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Option on a 3-state role override that inherits the kiosk's setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersOverrideAllow": "Toestaan",
+  "@usersOverrideAllow": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Option on a 3-state role override that permits the action for this role.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersOverrideBlock": "Niet toegestaan",
+  "@usersOverrideBlock": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Option on a 3-state role override that forbids the action for this role.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersOverrideEnabled": "Ingeschakeld",
+  "@usersOverrideEnabled": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Option on the Home Assistant Kiosk Mode role override that forces HA Kiosk Mode on.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersOverrideDisabled": "Uitgeschakeld",
+  "@usersOverrideDisabled": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Option on the Home Assistant Kiosk Mode role override that forces HA Kiosk Mode off.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermHaKioskTitle": "Home Assistant-kioskmodus",
+  "@usersPermHaKioskTitle": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Role override label for Home Assistant Kiosk Mode.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermHaKioskDesc": "Overschrijft Home Assistant > Home Assistant-kioskmodus inschakelen voor deze rol.",
+  "@usersPermHaKioskDesc": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Description under Home Assistant Kiosk Mode on the role settings subpage.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermOtherDashboardsTitle": "Toegang tot andere dashboards",
+  "@usersPermOtherDashboardsTitle": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Role permission toggle allowing users with this role to navigate to dashboards other than their personal dashboard.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermOtherDashboardsDesc": "Navigeer naar andere dashboards dan het persoonlijke dashboard van deze gebruiker.",
+  "@usersPermOtherDashboardsDesc": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Description under Access other dashboards on the role settings subpage.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermMusicLibraryTitle": "Muziekbibliotheek",
+  "@usersPermMusicLibraryTitle": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Role permission toggle allowing users with this role to open the Music Library view.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermMusicLibraryDesc": "Open de weergave Muziekbibliotheek.",
+  "@usersPermMusicLibraryDesc": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Description under Music Library on the role settings subpage.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermMaWebTitle": "Music Assistant",
+  "@usersPermMaWebTitle": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Role permission toggle allowing users with this role to open the Music Assistant web interface.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermMaWebDesc": "Open de webinterface van Music Assistant.",
+  "@usersPermMaWebDesc": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Description under Open Music Assistant web UI.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermLibrarySourceTitle": "Muziekbron wijzigen",
+  "@usersPermLibrarySourceTitle": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Role override label for showing the music source picker in Music Library.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermLibrarySourceDesc": "Overschrijft Muziekbibliotheek > Bronselectie tonen voor deze rol.",
+  "@usersPermLibrarySourceDesc": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Description under Change music source.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermLibrarySpeakerTitle": "Luidspreker wijzigen in Muziekbibliotheek",
+  "@usersPermLibrarySpeakerTitle": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Role override label for showing the speaker selection pill in Music Library.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermLibrarySpeakerDesc": "Overschrijft Muziekbibliotheek > Luidsprekerkiezer tonen voor deze rol.",
+  "@usersPermLibrarySpeakerDesc": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Description under Change speaker in Music Library.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermLibraryHiddenTitle": "Lijsten en mappen tonen",
+  "@usersPermLibraryHiddenTitle": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Role override label choosing which lists and Browse folders appear in Music Library.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermLibraryHiddenDesc": "Overschrijft Muziekbibliotheek > Lijsten en mappen tonen voor deze rol.",
+  "@usersPermLibraryHiddenDesc": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Description under Show lists and folders.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermNowPlayingSpeakerTitle": "Luidspreker en groep wijzigen op Nu afspelen",
+  "@usersPermNowPlayingSpeakerTitle": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Role override label for showing the speaker selection pill on Now Playing.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermNowPlayingSpeakerDesc": "Overschrijft Mediaspeler > Luidsprekerkiezer tonen voor deze rol.",
+  "@usersPermNowPlayingSpeakerDesc": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Description under Change speaker and group on Now Playing.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermCalendarEditTitle": "Agenda-afspraken toevoegen en bewerken",
+  "@usersPermCalendarEditTitle": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Role override label for adding and editing calendar events.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermCalendarEditDesc": "Overschrijft Agenda > Toevoegen en bewerken van afspraken toestaan voor deze rol.",
+  "@usersPermCalendarEditDesc": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Description under Add and edit calendar events.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermCalendarDeleteTitle": "Agenda-afspraken verwijderen",
+  "@usersPermCalendarDeleteTitle": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Role override label for deleting calendar events.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermCalendarDeleteDesc": "Overschrijft Agenda > Verwijderen van afspraken toestaan voor deze rol.",
+  "@usersPermCalendarDeleteDesc": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Description under Delete calendar events.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermTodoEditTitle": "Taken toevoegen en bewerken",
+  "@usersPermTodoEditTitle": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Role override label for adding and editing to-do items.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermTodoEditDesc": "Overschrijft Taken > Toevoegen en bewerken van items toestaan voor deze rol.",
+  "@usersPermTodoEditDesc": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Description under Add and edit to-do items.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermTodoDeleteTitle": "Taken verwijderen",
+  "@usersPermTodoDeleteTitle": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Role override label for deleting to-do items.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermTodoDeleteDesc": "Overschrijft Taken > Verwijderen van items toestaan voor deze rol.",
+  "@usersPermTodoDeleteDesc": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Description under Delete to-do items.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermAlarmsManageTitle": "Wekkers maken, bewerken en verwijderen",
+  "@usersPermAlarmsManageTitle": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Role permission toggle allowing users with this role to create, edit, enable and delete alarms.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermAlarmsManageDesc": "Wekkers laten aanpassen in plaats van alleen bekijken en stoppen.",
+  "@usersPermAlarmsManageDesc": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Description under Create, edit and delete alarms.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersCreateRole": "Rol aanmaken",
+  "@usersCreateRole": {
+    "context": "Settings > Users & Roles > Add role",
+    "description": "Primary action button label at the bottom of the Add role subpage.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersRemoveRoleRow": "{name} verwijderen",
+  "@usersRemoveRoleRow": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Destructive row title at the bottom of the role settings subpage.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    },
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersRemoveRoleRowHint": "Verwijdert deze rol en zet gekoppelde gebruikers over naar Gast.",
+  "@usersRemoveRoleRowHint": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Destructive row subtitle at the bottom of the role settings subpage.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
       ]
     }
   },

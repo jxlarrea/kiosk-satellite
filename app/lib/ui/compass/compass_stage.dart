@@ -153,12 +153,24 @@ class _CompassGestureLayerState extends State<CompassGestureLayer>
   double _fingerP = 0;
   double _rawDrag = 0;
 
+  Brightness? _lastBrightness;
+
   @override
   void initState() {
     super.initState();
     _anim = AnimationController(vsync: this);
     _follow = createTicker(_onFollow);
     _attachHooks(ctrl);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final brightness = Theme.of(context).brightness;
+    if (_lastBrightness != null && _lastBrightness != brightness) {
+      ctrl.clearShots();
+    }
+    _lastBrightness = brightness;
   }
 
   @override
@@ -170,12 +182,18 @@ class _CompassGestureLayerState extends State<CompassGestureLayer>
     }
   }
 
+  void _onShotsCleared() {
+    _landingShot?.cancel();
+  }
+
   void _attachHooks(CompassController c) {
     c.animateSlot = _animateTo;
+    c.shotsCleared.addListener(_onShotsCleared);
   }
 
   void _detachHooks(CompassController c) {
     if (c.animateSlot == _animateTo) c.animateSlot = null;
+    c.shotsCleared.removeListener(_onShotsCleared);
   }
 
   final Set<int> _down = {};

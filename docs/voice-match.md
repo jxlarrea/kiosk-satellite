@@ -63,9 +63,8 @@ If Ground Control goes away mid-conversation, the provider's own speech detectio
 | --- | --- | --- |
 | Enable Voice Match | off | Who is talking, and only their voice in the command. Needs Ground Control. |
 | **Recognition** | | |
-| Answer | Anyone | **Chosen people** ignores the TV, guests and everyone else: a command from anyone not chosen is dropped. |
-| People | nobody | With **Chosen people**, who this kiosk answers, picked from everyone enrolled in Ground Control. With nobody chosen, it answers anyone enrolled. |
-| Voice not chosen | Stay quiet | With **Chosen people**, what happens when someone else says the wake word: nothing, or the error chime. |
+| Answer | Anyone | **Allowed users on this kiosk** answers only recognized speakers linked to users allowed on this kiosk under [Users & Roles](users.md), ignoring the TV, visitors and everyone else. |
+| Voice not allowed | Stay quiet | With **Allowed users on this kiosk**, what happens when someone else says the wake word: nothing, or the error chime. |
 | Speaker sensor | on | Adds a Speaker sensor to this kiosk in Home Assistant. |
 | Show who is talking | on | Puts the speaker's name before the command on the voice overlay, in their color. On a device with a light ring, the listening arc takes the color. |
 | Allow enrollment here | on | Lets the Ground Control app record a person's voice with this kiosk's microphone. |

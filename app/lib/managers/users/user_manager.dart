@@ -175,6 +175,172 @@ class UserManager extends Manager {
   bool get canAdminister =>
       !multiUserConfigured || !hasAdminUser || activeRole.permissions.admin;
 
+  /// Whether the active user may create, edit, toggle and delete alarms rather
+  /// than only viewing and stopping them.
+  bool get canManageAlarms =>
+      !multiUserConfigured ||
+      activeRole.permissions.admin ||
+      (activeRole.permissions.alarmsTimers &&
+          activeRole.permissions.alarmsManage);
+
+  /// Whether the active user may open the Music Library view.
+  bool get canOpenMusicLibrary =>
+      !multiUserConfigured ||
+      activeRole.permissions.admin ||
+      (activeRole.permissions.media && activeRole.permissions.musicLibrary);
+
+  /// Whether the active user may open the Music Assistant web interface.
+  bool get canOpenMusicAssistantWeb =>
+      !multiUserConfigured ||
+      activeRole.permissions.admin ||
+      (activeRole.permissions.media &&
+          activeRole.permissions.musicAssistantWeb);
+
+  /// Whether the active user may navigate to dashboards other than their
+  /// effective personal/home dashboard.
+  bool get canAccessOtherDashboards =>
+      !multiUserConfigured ||
+      activeRole.permissions.admin ||
+      (activeRole.permissions.dashboards &&
+          activeRole.permissions.otherDashboards);
+
+  /// Effective Home Assistant Kiosk Mode (hiding HA header/sidebar) for the
+  /// active user.
+  bool get effectiveHaKioskMode {
+    final kioskVal = _settings.get(defs.haKioskMode);
+    if (!multiUserConfigured) return kioskVal;
+    final perms = activeRole.permissions;
+    if (perms.admin) return kioskVal;
+    return switch (perms.haKioskMode) {
+      RoleHaKioskMode.inherit => kioskVal,
+      RoleHaKioskMode.enabled => true,
+      RoleHaKioskMode.disabled => false,
+    };
+  }
+
+  static String? _nativeDashboardSlug(String link) {
+    final trimmed = link.trim().toLowerCase();
+    if (!trimmed.startsWith('ks://dashboard/')) return null;
+    final rest = trimmed.substring('ks://dashboard/'.length);
+    final slash = rest.indexOf('/');
+    final slug = (slash >= 0 ? rest.substring(0, slash) : rest).trim();
+    return slug.isEmpty ? null : slug;
+  }
+
+  static String _normalizeViewPath(String path) =>
+      path.trim().replaceAll(RegExp(r'^/+|/+$'), '');
+
+  /// Whether the active user may open Native Dashboard [path] given their
+  /// [effectiveStartUrl].
+  bool allowsNativeDashboardPath(
+    String path, {
+    required String effectiveStartUrl,
+  }) {
+    if (!multiUserConfigured || activeRole.permissions.admin) return true;
+    if (!activeRole.permissions.dashboards) return false;
+    if (activeRole.permissions.otherDashboards) return true;
+    final homeSlug = _nativeDashboardSlug(effectiveStartUrl);
+    return homeSlug != null && homeSlug == path.trim().toLowerCase();
+  }
+
+  /// Whether the active user may navigate to Home Assistant view path
+  /// [viewPath] given their [effectiveStartUrl] and [effectiveHomeViewPath].
+  bool allowsHaViewPath(
+    String viewPath, {
+    required String effectiveStartUrl,
+    required String? effectiveHomeViewPath,
+  }) {
+    if (!multiUserConfigured || activeRole.permissions.admin) return true;
+    if (!activeRole.permissions.dashboards) return false;
+    if (activeRole.permissions.otherDashboards) return true;
+    if (_nativeDashboardSlug(effectiveStartUrl) != null) return false;
+    final target = _normalizeViewPath(viewPath);
+    if (target.isEmpty) return true;
+    final home = _normalizeViewPath(effectiveHomeViewPath ?? '');
+    if (home.isEmpty) {
+      // Bare HA origin with no personal view path: allow the default lovelace
+      // panel only.
+      final panel = target.split('/').first;
+      return panel == 'lovelace';
+    }
+    final homePanel = home.split('/').first;
+    final targetPanel = target.split('/').first;
+    if (homePanel != 'lovelace' && home.contains('/')) {
+      return targetPanel == homePanel;
+    }
+    if (!home.contains('/')) return targetPanel == homePanel;
+    return target == home;
+  }
+
+  /// Resolves a 3-state [override] against [kioskValue] when multi-user mode
+  /// is configured. Administrative roles always allow every capability.
+  bool effectiveBoolSetting(
+    RoleOverride override,
+    bool kioskValue, {
+    bool parentAllowed = true,
+  }) {
+    if (!multiUserConfigured) return kioskValue;
+    if (activeRole.permissions.admin) return true;
+    if (!parentAllowed) return false;
+    return switch (override) {
+      RoleOverride.inherit => kioskValue,
+      RoleOverride.allow => true,
+      RoleOverride.block => false,
+    };
+  }
+
+  bool get showLibrarySourcePicker => effectiveBoolSetting(
+    activeRole.permissions.librarySource,
+    _settings.get(defs.librarySourcePicker),
+    parentAllowed:
+        activeRole.permissions.media && activeRole.permissions.musicLibrary,
+  );
+
+  bool get showLibrarySpeakerPill => effectiveBoolSetting(
+    activeRole.permissions.librarySpeaker,
+    _settings.get(defs.librarySpeakerPill),
+    parentAllowed:
+        activeRole.permissions.media && activeRole.permissions.musicLibrary,
+  );
+
+  bool get showNowPlayingSpeakerPill => effectiveBoolSetting(
+    activeRole.permissions.nowPlayingSpeaker,
+    _settings.get(defs.sendspinSpeakerPill),
+    parentAllowed: activeRole.permissions.media,
+  );
+
+  String get effectiveLibraryHidden {
+    if (multiUserConfigured && !activeRole.permissions.admin) {
+      final override = activeRole.permissions.libraryHidden;
+      if (override != null) return override;
+    }
+    return _settings.get(defs.libraryHidden);
+  }
+
+  bool get effectiveCalendarAllowEdit => effectiveBoolSetting(
+    activeRole.permissions.calendarEdit,
+    _settings.get(defs.calendarAllowEdit),
+    parentAllowed: activeRole.permissions.calendarTodo,
+  );
+
+  bool get effectiveCalendarAllowDelete => effectiveBoolSetting(
+    activeRole.permissions.calendarDelete,
+    _settings.get(defs.calendarAllowDelete),
+    parentAllowed: activeRole.permissions.calendarTodo,
+  );
+
+  bool get effectiveTodoAllowEdit => effectiveBoolSetting(
+    activeRole.permissions.todoEdit,
+    _settings.get(defs.todoAllowEdit),
+    parentAllowed: activeRole.permissions.calendarTodo,
+  );
+
+  bool get effectiveTodoAllowDelete => effectiveBoolSetting(
+    activeRole.permissions.todoDelete,
+    _settings.get(defs.todoAllowDelete),
+    parentAllowed: activeRole.permissions.calendarTodo,
+  );
+
   /// Whether the active user may turn off Lockdown Mode without a PIN.
   bool get activeCanUnlockLockdown =>
       multiUserConfigured && activeRole.permissions.unlockLockdown;
@@ -254,21 +420,44 @@ class UserManager extends Manager {
     return null;
   }
 
-  /// Resolves the Ground Control person ID for [user]: explicit link first,
-  /// otherwise automatic match via the shared Home Assistant `person.*` entity.
+  /// Returns the explicit Ground Control person ID linked to [user], or `''`
+  /// when not linked.
   String resolvedGroundControlId(KioskUser user) {
     if (user.isGuest) return '';
-    if (user.groundControlId.isNotEmpty) return user.groundControlId;
-    if (user.personEntity.isEmpty) return '';
-    final gcPeople = _groundControlPeople();
-    for (final p in gcPeople) {
-      final id = '${p['id'] ?? ''}'.trim();
-      if (id.isEmpty) continue;
-      if (thingsOf(id, gcPeople)['person'] == user.personEntity) {
-        return id;
+    return user.groundControlId;
+  }
+
+  Map<String, Object?>? _matchGroundControlPerson({
+    required String personEntity,
+    required String name,
+    required List<Map<String, Object?>> gcPeople,
+    required Set<String> takenIds,
+  }) {
+    if (personEntity.isNotEmpty) {
+      for (final gp in gcPeople) {
+        final pid = '${gp['id'] ?? ''}'.trim();
+        if (pid.isEmpty || takenIds.contains(pid)) continue;
+        if (thingsOf(pid, gcPeople)['person'] == personEntity) {
+          return gp;
+        }
       }
     }
-    return '';
+    final nameLower = name.trim().toLowerCase();
+    final slugLower = personEntity.startsWith('person.')
+        ? personEntity.substring('person.'.length).trim().toLowerCase()
+        : '';
+    if (nameLower.isEmpty && slugLower.isEmpty) return null;
+    for (final gp in gcPeople) {
+      final pid = '${gp['id'] ?? ''}'.trim();
+      if (pid.isEmpty || takenIds.contains(pid)) continue;
+      final gpName = '${gp['name'] ?? ''}'.trim().toLowerCase();
+      if (gpName.isEmpty) continue;
+      if ((nameLower.isNotEmpty && gpName == nameLower) ||
+          (slugLower.isNotEmpty && gpName == slugLower)) {
+        return gp;
+      }
+    }
+    return null;
   }
 
   /// Finds the Kiosk Satellite user linked to Ground Control person [gcId].
@@ -279,6 +468,145 @@ class UserManager extends Manager {
       if (resolvedGroundControlId(u) == trimmed) return u;
     }
     return null;
+  }
+
+  /// Whether non-Guest user [user] is allowed to use this kiosk.
+  bool isUserAllowedOnKiosk(KioskUser user) {
+    if (user.isGuest) return false;
+    return selectableUsers.any((s) => s.id == user.id);
+  }
+
+  /// Finds the allowed non-Guest Kiosk Satellite user on this kiosk linked to
+  /// Ground Control person [gcId], or null if unlinked or excluded here.
+  KioskUser? allowedUserForGroundControlId(String? gcId) {
+    final u = userForGroundControlId(gcId);
+    if (u == null || !isUserAllowedOnKiosk(u)) return null;
+    return u;
+  }
+
+  /// Ground Control person IDs linked to non-Guest users allowed on this kiosk.
+  List<String> get allowedGroundControlIdsOnKiosk {
+    final seen = <String>{};
+    return [
+      for (final u in users.value)
+        if (isUserAllowedOnKiosk(u))
+          if (resolvedGroundControlId(u) case final id
+              when id.isNotEmpty && seen.add(id))
+            id,
+    ];
+  }
+
+  /// Whether any Ground Control person ID in [gcIdsInView] belongs to an
+  /// allowed non-Guest user on this kiosk. When no users are configured yet,
+  /// any recognized Ground Control person counts.
+  bool anyAllowedUserInView(Set<String> gcIdsInView) {
+    if (gcIdsInView.isEmpty) return false;
+    if (!multiUserConfigured) return true;
+    return gcIdsInView.any((id) => allowedUserForGroundControlId(id) != null);
+  }
+
+  /// First face in [facesInView] linked to an allowed user on this kiosk whose
+  /// role satisfies [predicate], or null.
+  ({String id, String name})? matchingFaceInView(
+    Map<String, String> facesInView,
+    bool Function(KioskUser user, KioskRole role) predicate,
+  ) {
+    if (!multiUserConfigured || facesInView.isEmpty) return null;
+    for (final entry in facesInView.entries) {
+      final u = allowedUserForGroundControlId(entry.key);
+      if (u == null) continue;
+      if (predicate(u, roleOf(u))) {
+        final label = entry.value.trim().isNotEmpty ? entry.value : u.name;
+        return (id: entry.key, name: label);
+      }
+    }
+    return null;
+  }
+
+  /// Whether finger gestures are allowed for [facesInView].
+  /// Evaluated via the active role plus any allowed user currently in view
+  /// when Face Recognition is active.
+  bool allowsFingerGestures({
+    required Set<String> facesInView,
+    required bool faceRecognitionActive,
+  }) {
+    if (!multiUserConfigured) return true;
+    if (activeRole.permissions.gestures) return true;
+    if (!faceRecognitionActive || facesInView.isEmpty) return false;
+    return facesInView.any((id) {
+      final u = allowedUserForGroundControlId(id);
+      return u != null && roleOf(u).permissions.gestures;
+    });
+  }
+
+  /// Whether an allowed user in [facesInView] has a role with `gestures`
+  /// permission (used to let finger gestures past a face-locked screensaver).
+  bool anyFaceInViewAllowsGestures(Set<String> facesInView) {
+    if (!multiUserConfigured) return facesInView.isNotEmpty;
+    return facesInView.any((id) {
+      final u = allowedUserForGroundControlId(id);
+      return u != null && roleOf(u).permissions.gestures;
+    });
+  }
+
+  /// Evaluates whether an At a Glance tap action is allowed right now,
+  /// returning `faceAllowedId` when Face Recognition unlocked the tap for a
+  /// recognized allowed user while the active role did not allow it.
+  ({bool allowed, String? faceAllowedId}) evaluateGlanceTap({
+    required Set<String> facesInView,
+    required String? atKiosk,
+    required bool faceRecognitionActive,
+  }) {
+    if (!multiUserConfigured) {
+      return (allowed: true, faceAllowedId: null);
+    }
+    if (faceRecognitionActive && facesInView.isNotEmpty) {
+      bool qualifies(String id) {
+        final u = allowedUserForGroundControlId(id);
+        return u != null && roleOf(u).permissions.glanceActions;
+      }
+
+      String? matchedFace;
+      if (atKiosk != null &&
+          facesInView.contains(atKiosk) &&
+          qualifies(atKiosk)) {
+        matchedFace = atKiosk;
+      } else {
+        for (final id in facesInView) {
+          if (qualifies(id)) {
+            matchedFace = id;
+            break;
+          }
+        }
+      }
+      if (matchedFace != null) {
+        return (
+          allowed: true,
+          faceAllowedId: activeRole.permissions.glanceActions
+              ? null
+              : matchedFace,
+        );
+      }
+    }
+    return (allowed: activeRole.permissions.glanceActions, faceAllowedId: null);
+  }
+
+  /// Resolves the Ground Control Voice Match policy and person IDs for the
+  /// configured `voice_match.policy` setting (`'anyone'` or `'allowed'`).
+  ({String policy, List<String> people}) resolveVoiceMatchGate(
+    String policySetting,
+  ) {
+    if (policySetting != 'allowed' && policySetting != 'people') {
+      return (policy: 'anyone', people: const <String>[]);
+    }
+    if (!multiUserConfigured) {
+      return (policy: 'enrolled', people: const <String>[]);
+    }
+    final ids = allowedGroundControlIdsOnKiosk;
+    return (
+      policy: 'people',
+      people: ids.isEmpty ? const <String>['__none__'] : ids,
+    );
   }
 
   /// Personal feature associations configured on the user linked to [gcId].
@@ -1203,16 +1531,6 @@ class UserManager extends Manager {
     Map<String, Object?> userEntry(KioskUser u) {
       final role = roleOf(u);
       final gcId = resolvedGroundControlId(u);
-      String? autoGcName;
-      if (u.groundControlId.isEmpty && gcId.isNotEmpty) {
-        for (final gp in gcPeople) {
-          if ('${gp['id'] ?? ''}'.trim() == gcId) {
-            final n = '${gp['name'] ?? ''}'.trim();
-            if (n.isNotEmpty) autoGcName = n;
-            break;
-          }
-        }
-      }
       return {
         ...u.toJson(),
         'calendar': u.calendars.isEmpty ? '' : u.calendars.first,
@@ -1228,7 +1546,6 @@ class UserManager extends Manager {
             u.personEntity.isNotEmpty &&
             pictures.value.containsKey(u.personEntity),
         'resolvedGroundControlId': gcId,
-        'autoMatchedGroundControlName': ?autoGcName,
         if (_cachedMaUsers != null && u.musicAssistantUserId.isNotEmpty)
           for (final mu in _cachedMaUsers!)
             if (mu.userId == u.musicAssistantUserId)
@@ -1266,9 +1583,6 @@ class UserManager extends Manager {
               'id': '${p['id']}'.trim(),
               'name': '${p['name'] ?? ''}'.trim(),
               if (p['color'] is String) 'color': p['color'],
-              if (thingsOf('${p['id']}', gcPeople)['person'] case final person?
-                  when person.isNotEmpty)
-                'person': person,
             },
       ],
     };
@@ -1518,6 +1832,10 @@ class UserManager extends Manager {
     final current = [...users.value];
     final taken = {guestUserId, for (final u in current) u.id};
     final gcPeople = _groundControlPeople();
+    final linkedGcIds = {
+      for (final u in current)
+        if (u.groundControlId.isNotEmpty) u.groundControlId,
+    };
     final maUsers = await fetchMaUsers() ?? const <MaUserRecord>[];
     final linkedMaIds = {
       for (final u in current)
@@ -1539,15 +1857,18 @@ class UserManager extends Manager {
       String gcId = '';
       String? gcColor;
       Map<String, String> gcThings = const {};
-      for (final gp in gcPeople) {
-        final pid = '${gp['id'] ?? ''}'.trim();
-        if (pid.isEmpty) continue;
-        final things = thingsOf(pid, gcPeople);
-        if (things['person'] == person.entity) {
-          gcId = pid;
-          if (gp['color'] is String) gcColor = gp['color'] as String;
-          gcThings = things;
-          break;
+      final matchedGc = _matchGroundControlPerson(
+        personEntity: person.entity,
+        name: person.name,
+        gcPeople: gcPeople,
+        takenIds: linkedGcIds,
+      );
+      if (matchedGc != null) {
+        gcId = '${matchedGc['id'] ?? ''}'.trim();
+        if (gcId.isNotEmpty) {
+          linkedGcIds.add(gcId);
+          if (matchedGc['color'] is String) gcColor = matchedGc['color'] as String;
+          gcThings = thingsOf(gcId, gcPeople);
         }
       }
 
@@ -1627,16 +1948,22 @@ class UserManager extends Manager {
     final taken = {for (final r in current) r.id};
     final id = existing?.id ?? _newId('role', name, taken);
 
-    final perms = id == adminRoleId
-        ? RolePermissions.all
-        : RolePermissions.fromJson(
-            p['permissions'],
-            fallback: existing?.permissions ?? RolePermissions.householdDefault,
-          );
+    final perms = RolePermissions.fromJson(
+      p['permissions'],
+      fallback:
+          existing?.permissions ??
+          (id == adminRoleId
+              ? RolePermissions.all
+              : RolePermissions.householdDefault),
+    );
     final saved = KioskRole(
       id: id,
       name: name,
-      permissions: id == guestRoleId ? perms.copyWith(admin: false) : perms,
+      permissions: id == adminRoleId
+          ? perms.copyWith(admin: true)
+          : id == guestRoleId
+          ? perms.copyWith(admin: false)
+          : perms,
     ).normalized();
 
     if (existingIdx >= 0) {
@@ -1802,21 +2129,37 @@ class UserManager extends Manager {
                 if (u.personEntity.isNotEmpty) u.personEntity: u.id,
             };
             final gcPeople = _groundControlPeople();
+            final takenGcIds = {
+              for (final u in users.value)
+                if (u.groundControlId.isNotEmpty) u.groundControlId,
+            };
             return CommandResult.ok({
               'persons': [
                 for (final p in persons)
-                  {
-                    'entity': p.entity,
-                    'name': p.name,
-                    if (p.haUserId.isNotEmpty) 'haUserId': p.haUserId,
-                    'picture': p.pictureUrl != null,
-                    'linkedUserId': ?byPerson[p.entity],
-                    for (final gp in gcPeople)
-                      if ('${gp['id'] ?? ''}'.isNotEmpty &&
-                          thingsOf('${gp['id']}', gcPeople)['person'] ==
-                              p.entity)
-                        'groundControlId': '${gp['id']}',
-                  },
+                  (() {
+                    String? matchedGcId;
+                    if (!byPerson.containsKey(p.entity)) {
+                      final gp = _matchGroundControlPerson(
+                        personEntity: p.entity,
+                        name: p.name,
+                        gcPeople: gcPeople,
+                        takenIds: takenGcIds,
+                      );
+                      final pid = '${gp?['id'] ?? ''}'.trim();
+                      if (pid.isNotEmpty) {
+                        matchedGcId = pid;
+                        takenGcIds.add(pid);
+                      }
+                    }
+                    return {
+                      'entity': p.entity,
+                      'name': p.name,
+                      if (p.haUserId.isNotEmpty) 'haUserId': p.haUserId,
+                      'picture': p.pictureUrl != null,
+                      'linkedUserId': ?byPerson[p.entity],
+                      'groundControlId': ?matchedGcId,
+                    };
+                  })(),
               ],
             });
           },

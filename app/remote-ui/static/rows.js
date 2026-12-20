@@ -52,7 +52,7 @@ import { decodeLibraryHidden, encodeLibraryHidden, libraryHiddenText, openLibrar
 import { calendarTodoText, loadTodoLists, openCalendarTodoPicker } from './todo.js';
 import { compassLayoutRow, compassStyleRow } from './compass.js';
 import { KIOSK_ICON, openShareWithPicker, shareKiosksSpec, shareWithPicked, shareWithText } from './timers.js';
-import { PERSON_ICON, groundControlTag, groundControlValueText, openPeoplePicker, peopleChosen, peopleMissingText, peopleText, voiceMatchPeopleSpec } from './ground_control.js';
+import { groundControlTag, groundControlValueText } from './ground_control.js';
 import { SEARCH_CATEGORY_TABS, jumpToResult } from './search.js';
 import { updatePlayerRow } from './panels.js';
 import {
@@ -690,36 +690,6 @@ export function settingRow(s) {
       field.setText(toastsShownText(decodeToastsHidden(current())));
     });
     bindUpdate(field.el, () => field.setText(toastsShownText(decodeToastsHidden(current()))));
-    row.classList.add('dp-field-row');
-    row.appendChild(field.el);
-    return row;
-  }
-
-  // People under Answer on Ground Control's Voice Match page, mirroring
-  // the device's row: the chosen people by name in a dropdown-style box that
-  // opens a checkbox dialog over everyone enrolled. A JSON list of {id, name}.
-  if (['voice_match.people', 'screensaver.face_people', 'kiosk.face_people', 'lockdown.face_people', 'gestures.face_people', 'screensaver.glance_face_people'].includes(s.key)) {
-    const missing = document.createElement('div');
-    missing.className = 'desc dp-missing';
-    missing.hidden = true;
-    row.querySelector('.info .name').after(missing);
-    const paint = () => {
-      field.setText(peopleText(s.key));
-      field.setIcon(peopleChosen(s.key));
-      missing.textContent = peopleMissingText(s.key);
-      missing.hidden = !missing.textContent;
-    };
-    const field = choiceBox(peopleText(s.key), async () => {
-      const value = await openPeoplePicker(s.title, s.key);
-      if (value == null) return;
-      await save(value);
-      paint();
-    }, { iconPath: PERSON_ICON });
-    const spec = voiceMatchPeopleSpec(s.key);
-    onListLoaded(spec.key, field.el, paint);
-    loadList(spec);
-    bindUpdate(field.el, paint);
-    paint();
     row.classList.add('dp-field-row');
     row.appendChild(field.el);
     return row;

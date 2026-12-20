@@ -11,8 +11,6 @@ import 'package:kiosk_satellite/managers/home_assistant/home_assistant_manager.d
 import 'package:kiosk_satellite/managers/settings/definitions.dart' as defs;
 import 'package:kiosk_satellite/managers/settings/settings_manager.dart';
 import 'package:kiosk_satellite/ui/glance_row.dart';
-import 'package:kiosk_satellite/ui/ground_control_settings.dart';
-import 'package:kiosk_satellite/ui/ground_control_tag.dart';
 import 'package:kiosk_satellite/ui/settings_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -69,15 +67,8 @@ void main() {
     });
   });
 
-  test('the settings register on the At a Glance page', () {
-    for (final def in [
-      defs.screensaverGlanceHaptics,
-      defs.screensaverGlanceFaceWho,
-      defs.screensaverGlanceFacePeople,
-      defs.visionMatchLinkGlanceWho,
-    ]) {
-      expect(defs.allSettings, contains(def));
-    }
+  test('the settings register on the At a Glance page without a separate face picker', () {
+    expect(defs.allSettings, contains(defs.screensaverGlanceHaptics));
     expect(defs.screensaverGlanceHaptics.defaultValue, isTrue);
     expect(defs.screensaverGlanceTapSound.defaultValue, isTrue);
     expect(defs.screensaverGlanceTapSoundVolume.defaultValue, 50);
@@ -90,22 +81,8 @@ void main() {
       defs.screensaverGlanceEnabled.key,
     );
     expect(
-      defs.screensaverGlanceFaceWho.section,
-      'Ground Control Vision Match',
-    );
-    expect(defs.screensaverGlanceFaceWho.groundControl, 'vision');
-    expect(
-      defs.screensaverGlanceFaceWho.alsoDependsOn,
-      defs.visionMatchFaceRecognition.key,
-    );
-    expect(defs.screensaverGlanceFacePeople.dependsOnValue, 'people');
-    expect(
-      defs.visionMatchLinkGlanceWho.linksTo,
-      defs.screensaverGlanceFaceWho.key,
-    );
-    expect(
-      defs.groundControlPeopleOf[defs.screensaverGlanceFaceWho.key],
-      defs.screensaverGlanceFacePeople,
+      defs.allSettings.any((d) => d.key.startsWith('screensaver.glance_face_')),
+      isFalse,
     );
   });
 
@@ -283,14 +260,23 @@ void main() {
       expect(glanceCanToggle('climate.hall'), isFalse);
     });
 
-    test('Detect faces on Chosen people runs a tap only while a chosen '
-        'person is recognized', () async {
+    test('role-based tap evaluator runs a tap only while an allowed role is '
+        'active or recognized in view', () async {
       await faceRecognition();
-      await settings.set(defs.screensaverGlanceFaceWho, 'people');
-      await settings.set(
-        defs.screensaverGlanceFacePeople,
-        '[{"id":"ana","name":"Ana"}]',
-      );
+      const allowedIds = {'ana', 'bo'};
+      glance.evaluateTap = (inView, atKiosk) {
+        if (atKiosk != null &&
+            inView.contains(atKiosk) &&
+            allowedIds.contains(atKiosk)) {
+          return (allowed: true, faceAllowedId: atKiosk);
+        }
+        for (final id in inView) {
+          if (allowedIds.contains(id)) {
+            return (allowed: true, faceAllowedId: id);
+          }
+        }
+        return (allowed: false, faceAllowedId: null);
+      };
       expect(await glance.tap(entity), GlanceTapOutcome.refused);
       await see([(id: 'leo', name: 'Leo')]);
       expect(await glance.tap(entity), GlanceTapOutcome.refused);
@@ -301,21 +287,34 @@ void main() {
       expect(ran, hasLength(1));
     });
 
-    test('a tap Face Recognition allowed names the person for the action '
+    test('a tap unlocked by Face Recognition names the person for the action '
         'card', () async {
       final allowed = <FaceGlanceActionAllowed>[];
       bus.on<FaceGlanceActionAllowed>().listen(allowed.add);
       Future<void> settle() => Future<void>.delayed(Duration.zero);
       await faceRecognition();
-      // Anyone: Face Recognition decided nothing, so no card.
+      const allowedIds = {'ana', 'bo'};
+      var activeAllows = true;
+      glance.evaluateTap = (inView, atKiosk) {
+        if (activeAllows) return (allowed: true, faceAllowedId: null);
+        if (atKiosk != null &&
+            inView.contains(atKiosk) &&
+            allowedIds.contains(atKiosk)) {
+          return (allowed: true, faceAllowedId: atKiosk);
+        }
+        for (final id in inView) {
+          if (allowedIds.contains(id)) {
+            return (allowed: true, faceAllowedId: id);
+          }
+        }
+        return (allowed: false, faceAllowedId: null);
+      };
+      // Active role already allows At a Glance: Face Recognition decided
+      // nothing, so no card.
       expect(await glance.tap(entity), GlanceTapOutcome.ran);
       await settle();
       expect(allowed, isEmpty);
-      await settings.set(defs.screensaverGlanceFaceWho, 'people');
-      await settings.set(
-        defs.screensaverGlanceFacePeople,
-        '[{"id":"ana","name":"Ana"},{"id":"bo","name":"Bo"}]',
-      );
+      activeAllows = false;
       // Refused: no card.
       await see([(id: 'leo', name: 'Leo')]);
       expect(await glance.tap(entity), GlanceTapOutcome.refused);
@@ -326,25 +325,11 @@ void main() {
       expect(await glance.tap(entity), GlanceTapOutcome.ran);
       await settle();
       expect([for (final e in allowed) (e.id, e.name)], [('ana', 'Ana')]);
-      // Bo at the kiosk and chosen: the card is Bo's.
+      // Bo at the kiosk and allowed: the card is Bo's.
       await see([(id: 'bo', name: 'Bo'), (id: 'ana', name: 'Ana')]);
       await glance.tap(entity);
       await settle();
       expect(allowed.last.id, 'bo');
-    });
-
-    test('with nobody chosen, anyone recognized can', () async {
-      await faceRecognition();
-      await settings.set(defs.screensaverGlanceFaceWho, 'people');
-      expect(await glance.tap(entity), GlanceTapOutcome.refused);
-      await see([(id: 'leo', name: 'Leo')]);
-      expect(await glance.tap(entity), GlanceTapOutcome.ran);
-    });
-
-    test('Chosen people means nothing without Face Recognition', () async {
-      await settings.set(defs.screensaverGlanceEnabled, true);
-      await settings.set(defs.screensaverGlanceFaceWho, 'people');
-      expect(await glance.tap(entity), GlanceTapOutcome.ran);
     });
   });
 
@@ -534,37 +519,15 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
     }
 
-    testWidgets('Haptic feedback, and the Vision Match group with Face '
-        'Recognition on', (tester) async {
-      await open(tester, {
-        'ks.vision_match.face_recognition': true,
-        'ks.screensaver.glance_face_who': 'people',
-      });
-      expect(find.text('Haptic feedback'), findsOneWidget);
-      expect(find.text('Ground Control Vision Match'), findsOneWidget);
-      expect(find.text('Detect faces'), findsOneWidget);
-      expect(find.byType(VoiceMatchPeopleRow), findsOneWidget);
-      expect(
-        find.descendant(
-          of: find.byType(VoiceMatchPeopleRow),
-          matching: find.byType(GroundControlTag),
-        ),
-        findsOneWidget,
-      );
-      // The entity's row names its tap action.
-      expect(find.textContaining('Open the timers'), findsOneWidget);
-    });
-
-    testWidgets('without Face Recognition the group is not there', (
+    testWidgets('Haptic feedback renders without a Vision Match group on At a Glance', (
       tester,
     ) async {
-      await open(tester, {
-        'ks.vision_match.face_recognition': false,
-        'ks.screensaver.glance_face_who': 'people',
-      });
+      await open(tester, {'ks.vision_match.face_recognition': true});
       expect(find.text('Haptic feedback'), findsOneWidget);
       expect(find.text('Ground Control Vision Match'), findsNothing);
       expect(find.text('Detect faces'), findsNothing);
+      // The entity's row names its tap action.
+      expect(find.textContaining('Open the timers'), findsOneWidget);
     });
 
     testWidgets('Toggle leads the chooser for an entity that can toggle', (

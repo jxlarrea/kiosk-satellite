@@ -457,10 +457,14 @@ class MusicLibraryManager extends Manager {
     ),
   };
 
-  /// What the owner hid from the library: each source's key to the ids it
-  /// leaves out (library_hidden.dart).
+  /// Optional per-role override returning the active role's `library.hidden`
+  /// JSON when set.
+  String Function()? hiddenOverride;
+
+  /// What the owner (or active role) hid from the library: each source's key
+  /// to the ids it leaves out (library_hidden.dart).
   Map<String, Set<String>> get hidden =>
-      decodeLibraryHidden(_settings.get(defs.libraryHidden));
+      decodeLibraryHidden(hiddenOverride?.call() ?? _settings.get(defs.libraryHidden));
 
   /// The ids [key]'s source leaves out.
   Set<String> hiddenIn(String key) => hidden[key] ?? const {};

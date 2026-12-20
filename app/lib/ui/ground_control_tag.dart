@@ -121,8 +121,7 @@ Widget settingTitle(BuildContext context, SettingDef<Object> def) {
 }
 
 /// A Ground Control setting's value in a few words, for its row under
-/// Vision Match > Used in other settings: the option's label, On or Off,
-/// and the people for Chosen people.
+/// Vision Match > Used in other settings: the option's label, or On or Off.
 String groundControlValueText(
   BuildContext context,
   SettingsManager settings,
@@ -133,20 +132,9 @@ String groundControlValueText(
   if (value is bool) {
     return value ? t.groundControlValueOn : t.groundControlValueOff;
   }
-  final label = def.localizedOption(
+  return def.localizedOption(
     context,
     '$value',
     def.optionLabels?['$value'] ?? '$value',
   );
-  final people = groundControlPeopleOf[def.key];
-  if (people != null && value == 'people') {
-    final names = [
-      for (final p in decodeVoiceMatchPeople(settings.get(people)))
-        p.name.isEmpty ? p.id : p.name,
-    ];
-    return names.isEmpty
-        ? label
-        : t.groundControlValuePeople(label, names.join(', '));
-  }
-  return label;
 }

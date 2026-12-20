@@ -1,11 +1,17 @@
 import { isHeadless } from './headless.js';
 import { haText, t } from './localization.js';
-import { cmd } from './core.js';
+import { cmd, state } from './core.js';
 import { watchUpdates } from './live.js';
 import { orderable } from './orderable.js';
 import { cameraAction, cameraIcon, cameraListRow } from './cameras.js';
-import { cachedList, loadList, pickField, pickItem } from './entity_picker.js';
+import { cachedList, choiceBox, loadList, pickField, pickItem } from './entity_picker.js';
 import { dashboardViewRow } from './dashboard_picker.js';
+import {
+  decodeLibraryHidden,
+  encodeLibraryHidden,
+  libraryHiddenText,
+  openLibraryHiddenPicker,
+} from './library_hidden.js';
 import { musicField, pickMusic } from './music_picker.js';
 import { SUBPAGE_ICONS } from './icons.js';
 import {
@@ -16,15 +22,19 @@ import {
   showTab,
 } from './tabs.js';
 import { hintRow, modalShell, parseRgb, pickColor, showToast } from './widgets.js';
+import { queueScreenshotRefresh } from './ws.js';
 
 /* ---- Users & Roles ----
    Mirrors Settings > Users & Roles (ui/users_settings.dart) 1-for-1: local
    users, Home Assistant / Music Assistant / Ground Control account links,
-   personal calendar / to-do list / playlist associations on a dedicated
-   second-level User Add / Edit subpage, customizable roles and per-kiosk
-   default and allowed profile picks. */
+   personal calendar / to-do list / playlist associations on dedicated
+   second-level User and Role subpages, customizable roles with per-feature
+   3-state capability overrides and per-kiosk default and allowed profiles. */
 
 const USER_ADD_SUBPAGE = '_add';
+const ROLE_ADD_SUBPAGE = 'role__add';
+const ROLE_SUBPAGE_PREFIX = 'role_';
+const roleSubpageKey = (role) => (role ? `${ROLE_SUBPAGE_PREFIX}${role.id}` : ROLE_ADD_SUBPAGE);
 
 const PALETTE = [
   ['Teal', '72,130,132', 'calendarColorTeal'],
@@ -544,7 +554,10 @@ function openSwitchModal() {
           return;
         }
         const ok = await exec('usersSwitchActive', { userId: u.id });
-        if (ok) shell.close();
+        if (ok) {
+          queueScreenshotRefresh();
+          shell.close();
+        }
       },
     });
     row.classList.add('calendar-row');
@@ -583,6 +596,8 @@ function openPinPrompt(user) {
     if (r?.ok && r.data) {
       status = r.data;
       draw();
+      paintOverviewActiveUser();
+      queueScreenshotRefresh();
       shell.close();
     } else {
       errEl.textContent = ut('kioskWrongPin', 'Wrong PIN');
@@ -718,10 +733,25 @@ function buildUserSubpagePanel(existing) {
   };
 
   const gcPeople = Array.isArray(status?.groundControlPeople) ? status.groundControlPeople : [];
-  const resolveAutoGcName = () => {
-    if (draft.groundControlId || !draft.personEntity) return '';
-    const match = gcPeople.find((g) => g?.person && g.person === draft.personEntity);
-    return match ? String(match.name || match.id || '').trim() : '';
+  const matchUnlinkedGcId = (personEntity, friendlyName) => {
+    const taken = new Set(
+      (status?.users || [])
+        .filter((u) => u && u.id !== existing?.id && u.groundControlId)
+        .map((u) => String(u.groundControlId)),
+    );
+    const nameLower = String(friendlyName || '').trim().toLowerCase();
+    const slugLower = String(personEntity || '').startsWith('person.')
+      ? String(personEntity).slice('person.'.length).trim().toLowerCase()
+      : '';
+    if (!nameLower && !slugLower) return '';
+    const match = gcPeople.find((g) => {
+      const gid = String(g?.id || '').trim();
+      if (!gid || taken.has(gid)) return false;
+      const gName = String(g?.name || '').trim().toLowerCase();
+      if (!gName) return false;
+      return (nameLower && gName === nameLower) || (slugLower && gName === slugLower);
+    });
+    return match ? String(match.id) : '';
   };
 
   // Live Identity Banner elements
@@ -732,7 +762,7 @@ function buildUserSubpagePanel(existing) {
   bannerTitle.style.cssText = 'font-size:17px;font-weight:600;';
   const bannerSummary = document.createElement('div');
   bannerSummary.className = 'desc';
-  let gcDescEl = null;
+  let gcSelectEl = null;
 
   const updatePreview = () => {
     const trimmed = draft.name.trim();
@@ -750,21 +780,10 @@ function buildUserSubpagePanel(existing) {
       ),
     );
     const roleObj = roles.find((r) => r.id === draft.roleId) || roles[0];
-    const autoGcName = resolveAutoGcName();
     const badges = [];
     if (roleObj) badges.push(roleLabel(roleObj));
     if (draft.personEntity) badges.push(draft.personEntity);
     bannerSummary.textContent = badges.join(' · ');
-
-    if (gcDescEl) {
-      const baseHint = ut(
-        'usersFieldGroundControlHint',
-        'Enrolled profile used by Voice Match and Vision Match to recognize this user.',
-      );
-      gcDescEl.textContent = autoGcName
-        ? `${baseHint} ${ut('usersGroundControlMatchedTo', 'Matched automatically to {name}.', { name: autoGcName })}`
-        : baseHint;
-    }
   };
 
   const isEdit = !!existing;
@@ -1141,12 +1160,19 @@ function buildUserSubpagePanel(existing) {
       if (!out) return;
       draft.personEntity = out.id || '';
       personPick.setValue(draft.personEntity);
-      if (!nameInput.value.trim() && draft.personEntity) {
+      if (draft.personEntity) {
         const entityItem = (cachedList(peopleSpec.key)?.items || []).find((i) => i.id === draft.personEntity);
-        if (entityItem?.name) {
+        if (!nameInput.value.trim() && entityItem?.name) {
           nameInput.value = entityItem.name;
           draft.name = entityItem.name;
           nameFieldErr?.clear();
+        }
+        if (!draft.groundControlId) {
+          const matchedGc = matchUnlinkedGcId(draft.personEntity, entityItem?.name || draft.name);
+          if (matchedGc) {
+            draft.groundControlId = matchedGc;
+            if (gcSelectEl) gcSelectEl.value = matchedGc;
+          }
         }
       }
       updatePreview();
@@ -1340,7 +1366,7 @@ function buildUserSubpagePanel(existing) {
     maSelect.className = 'field users-row-control';
     const noneOpt = document.createElement('option');
     noneOpt.value = '';
-    noneOpt.textContent = ut('usersNone', 'None');
+    noneOpt.textContent = ut('usersNotLinked', 'Not linked');
     noneOpt.selected = !draft.musicAssistantUserId;
     maSelect.appendChild(noneOpt);
     maUsers.forEach((mu) => {
@@ -1408,11 +1434,12 @@ function buildUserSubpagePanel(existing) {
 
   const gcSelect = document.createElement('select');
   gcSelect.className = 'field users-row-control';
-  const autoOpt = document.createElement('option');
-  autoOpt.value = '';
-  autoOpt.textContent = ut('usersAutoMatchHa', 'Automatic (from Home Assistant person)');
-  autoOpt.selected = !draft.groundControlId;
-  gcSelect.appendChild(autoOpt);
+  gcSelectEl = gcSelect;
+  const noneGcOpt = document.createElement('option');
+  noneGcOpt.value = '';
+  noneGcOpt.textContent = ut('usersNotLinked', 'Not linked');
+  noneGcOpt.selected = !draft.groundControlId;
+  gcSelect.appendChild(noneGcOpt);
   gcPeople.forEach((g) => {
     if (!g?.id) return;
     const opt = document.createElement('option');
@@ -1434,7 +1461,6 @@ function buildUserSubpagePanel(existing) {
     ),
     gcSelect,
   );
-  gcDescEl = gcRowBuilt.info.querySelector('.desc');
   gcCard.appendChild(gcRowBuilt.row);
   panel.appendChild(gcCard);
 
@@ -1502,165 +1528,688 @@ function openUserSubpage(existing) {
   showTab(`users/${subKey}`);
 }
 
-/* ---- Add / Edit Role modal ---- */
+/* ---- Second-level Role Add / Edit Settings Subpage ---- */
 
-const PERMISSION_ROWS = [
-  ['admin', 'usersPermAdminTitle', 'Administrative access', 'usersPermAdminDesc', 'Open Settings, edit Native Dashboards and unlock Kiosk Mode.'],
-  ['switchProfiles', 'usersPermSwitchProfilesTitle', 'Switch profiles', 'usersPermSwitchProfilesDesc', 'Open the profile switcher and switch to another allowed user on this kiosk.'],
-  ['unlockLockdown', 'usersPermLockdownTitle', 'Disable Lockdown Mode', 'usersPermLockdownDesc', "Allow turning Lockdown Mode off with this role's PIN or profile."],
-  ['dashboards', 'usersPermDashboardsTitle', 'Dashboards', 'usersPermDashboardsDesc', 'Return to the home dashboard and toggle Home Assistant sidebar.'],
-  ['media', 'usersPermMediaTitle', 'Media & Music', 'usersPermMediaDesc', 'Open Music Library, Music Assistant, Now Playing and player controls.'],
-  ['alarmsTimers', 'usersPermAlarmsTimersTitle', 'Alarms & Timers', 'usersPermAlarmsTimersDesc', 'View and manage alarms and timers.'],
-  ['calendarTodo', 'usersPermCalendarTodoTitle', 'Calendar & To-do', 'usersPermCalendarTodoDesc', 'Open the Calendar and To-do views.'],
-  ['cameras', 'usersPermCamerasTitle', 'Camera Streams', 'usersPermCamerasDesc', 'Open camera stream views.'],
-  ['intercom', 'usersPermIntercomTitle', 'Intercom', 'usersPermIntercomDesc', 'Place room-to-room intercom calls.'],
-  ['apps', 'usersPermAppsTitle', 'App Launcher', 'usersPermAppsDesc', 'Launch allowed Android apps.'],
-  ['controls', 'usersPermControlsTitle', 'Quick controls', 'usersPermControlsDesc', 'Screensaver, Hold Mode, Battery Saver, Lockdown trigger and theme.'],
-  ['gesturesGlance', 'usersPermGesturesGlanceTitle', 'Gestures & At a Glance actions', 'usersPermGesturesGlanceDesc', 'Allow gestures and At a Glance tap actions when Kiosk Mode disables them.'],
-];
+function defaultHouseholdRolePermissions() {
+  return {
+    admin: false,
+    switchProfiles: true,
+    unlockLockdown: true,
+    dashboards: true,
+    haKioskMode: 'default',
+    otherDashboards: true,
+    media: true,
+    musicLibrary: true,
+    musicAssistantWeb: true,
+    librarySource: 'default',
+    librarySpeaker: 'default',
+    libraryHidden: null,
+    nowPlayingSpeaker: 'default',
+    alarmsTimers: true,
+    alarmsManage: true,
+    calendarTodo: true,
+    calendarEdit: 'default',
+    calendarDelete: 'default',
+    todoEdit: 'default',
+    todoDelete: 'default',
+    cameras: true,
+    intercom: true,
+    apps: true,
+    controls: true,
+    gestures: true,
+    glanceActions: true,
+  };
+}
 
-function openRoleModal(existing) {
-  const isAdmin = existing?.id === 'admin';
-  const isGuest = existing?.id === 'guest';
-  const perms = existing?.permissions
-    ? { ...existing.permissions }
-    : {
-        admin: false,
-        switchProfiles: true,
-        unlockLockdown: true,
-        dashboards: true,
-        media: true,
-        alarmsTimers: true,
-        calendarTodo: true,
-        cameras: true,
-        intercom: true,
-        apps: true,
-        controls: true,
-        gesturesGlance: true,
-      };
+function normalizeRoleOverride(val) {
+  if (val === 'allow' || val === true) return 'allow';
+  if (val === 'block' || val === false) return 'block';
+  return 'default';
+}
 
-  const shell = modalShell({
-    title: existing ? roleLabel(existing) : ut('usersAddRole', 'Add role'),
-    width: 480,
-    onDismiss: () => shell.close(),
-  });
-  shell.card.classList.add('calendar-editor');
+function normalizeHaKioskOverride(val) {
+  if (val === 'enabled' || val === true) return 'enabled';
+  if (val === 'disabled' || val === false) return 'disabled';
+  return 'default';
+}
 
-  const form = document.createElement('div');
-  form.className = 'modal-form';
+function buildRoleSubpagePanel(existing) {
+  const isEdit = !!existing;
+  const isAdminRole = existing?.id === 'admin';
+  const isGuestRole = existing?.id === 'guest';
+  const subKey = roleSubpageKey(existing);
+  const pageTitle = existing ? roleLabel(existing) : ut('usersAddRole', 'Add role');
+  SUBPAGE_ICONS[subKey] = isAdminRole ? ROLE_ICON_SHIELD : ROLE_ICON_BADGE;
 
-  const nameInput = document.createElement('input');
-  nameInput.type = 'text';
-  nameInput.className = 'field';
-  nameInput.style.maxWidth = 'none';
-  nameInput.maxLength = 50;
-  nameInput.value = existing ? roleLabel(existing) : '';
-  nameInput.disabled = isAdmin || isGuest;
-  const roleNameField = formField(ut('usersFieldRoleName', 'Role name'), nameInput);
-  form.appendChild(roleNameField);
-  const roleNameErr = attachFieldError(roleNameField, nameInput);
+  const panel = document.createElement('div');
+  panel.className = 'subpage users-subpage';
+  panel.dataset.subpage = subKey;
+  panel.dataset.title = pageTitle;
 
-  if (isAdmin) {
-    const note = document.createElement('div');
-    note.style.cssText =
-      'padding:14px;border-radius:14px;background:var(--surface-2);'
-      + 'color:var(--muted);font-size:13.5px;line-height:1.5;';
-    note.textContent = ut(
-      'usersAdminRoleFixedNote',
-      'The built-in Admin role always has full access so you cannot lock yourself out of Settings.',
-    );
-    form.appendChild(note);
-  } else {
-    const listWrap = document.createElement('div');
-    const subInputs = [];
-    PERMISSION_ROWS.forEach(([key, titleId, titleFallback, descId, descFallback]) => {
-      if (key === 'admin' && isGuest) return;
-      const titleText = ut(titleId, titleFallback);
-      const descText = ut(descId, descFallback);
-      const checked = key === 'admin' ? !!perms.admin : (!!perms.admin || !!perms[key]);
-      const disabled = key !== 'admin' && !!perms.admin;
-      const sw = switchControl(checked, titleText, (inp) => {
-        perms[key] = inp.checked;
-        if (key === 'admin') {
-          subInputs.forEach(({ k, input }) => {
-            input.checked = inp.checked ? true : !!perms[k];
-            input.disabled = inp.checked;
-          });
+  const base = defaultHouseholdRolePermissions();
+  const src = existing?.permissions || {};
+  const legacyGesturesGlance = typeof src.gesturesGlance === 'boolean' ? src.gesturesGlance : undefined;
+  const perms = {
+    ...base,
+    ...src,
+    haKioskMode: normalizeHaKioskOverride(src.haKioskMode),
+    otherDashboards: src.otherDashboards !== undefined ? !!src.otherDashboards : base.otherDashboards,
+    musicLibrary: src.musicLibrary !== undefined ? !!src.musicLibrary : base.musicLibrary,
+    librarySource: normalizeRoleOverride(src.librarySource),
+    librarySpeaker: normalizeRoleOverride(src.librarySpeaker),
+    libraryHidden: typeof src.libraryHidden === 'string' && src.libraryHidden && src.libraryHidden !== 'default'
+      ? src.libraryHidden
+      : null,
+    nowPlayingSpeaker: normalizeRoleOverride(src.nowPlayingSpeaker),
+    calendarEdit: normalizeRoleOverride(src.calendarEdit),
+    calendarDelete: normalizeRoleOverride(src.calendarDelete),
+    todoEdit: normalizeRoleOverride(src.todoEdit),
+    todoDelete: normalizeRoleOverride(src.todoDelete),
+    gestures: src.gestures !== undefined
+      ? !!src.gestures
+      : (legacyGesturesGlance !== undefined ? legacyGesturesGlance : base.gestures),
+    glanceActions: src.glanceActions !== undefined
+      ? !!src.glanceActions
+      : (legacyGesturesGlance !== undefined ? legacyGesturesGlance : base.glanceActions),
+  };
+  if (isAdminRole) perms.admin = true;
+  if (isGuestRole) perms.admin = false;
+  let nonAdminSnapshot = perms.admin ? defaultHouseholdRolePermissions() : { ...perms };
+
+  let saving = false;
+  let lastSavedName = existing ? (isAdminRole ? 'Admin' : isGuestRole ? 'Guest' : (existing.name || '')) : '';
+  let nameTimer = null;
+  let liveChain = Promise.resolve();
+  const saveButtons = [];
+  const cancelButtons = [];
+  let nameInput = null;
+  let nameFieldErr = null;
+  const syncers = [];
+
+  const runSync = () => {
+    syncers.forEach((fn) => fn());
+  };
+
+  const buildPayloadPermissions = () => {
+    const adminOn = isAdminRole || !!perms.admin;
+    if (adminOn) return { admin: true };
+    return {
+      admin: false,
+      switchProfiles: !!perms.switchProfiles,
+      unlockLockdown: !!perms.unlockLockdown,
+      dashboards: !!perms.dashboards,
+      haKioskMode: perms.haKioskMode,
+      otherDashboards: !!perms.otherDashboards,
+      media: !!perms.media,
+      musicLibrary: !!perms.musicLibrary,
+      musicAssistantWeb: !!perms.musicAssistantWeb,
+      librarySource: perms.librarySource,
+      librarySpeaker: perms.librarySpeaker,
+      libraryHidden: perms.libraryHidden,
+      nowPlayingSpeaker: perms.nowPlayingSpeaker,
+      alarmsTimers: !!perms.alarmsTimers,
+      alarmsManage: !!perms.alarmsManage,
+      calendarTodo: !!perms.calendarTodo,
+      calendarEdit: perms.calendarEdit,
+      calendarDelete: perms.calendarDelete,
+      todoEdit: perms.todoEdit,
+      todoDelete: perms.todoDelete,
+      cameras: !!perms.cameras,
+      intercom: !!perms.intercom,
+      apps: !!perms.apps,
+      controls: !!perms.controls,
+      gestures: !!perms.gestures,
+      glanceActions: !!perms.glanceActions,
+    };
+  };
+
+  const saveLive = () => {
+    if (!isEdit || isAdminRole) return Promise.resolve(false);
+    liveChain = liveChain.then(async () => {
+      let effectiveName = lastSavedName;
+      if (isGuestRole) {
+        effectiveName = 'Guest';
+      } else {
+        const typed = (nameInput?.value ?? '').trim();
+        if (!typed) {
+          nameFieldErr?.show(ut('usersErrorNameRequired', 'Enter a name.'), { scroll: false });
+          return false;
         }
-      }, disabled);
-      if (key !== 'admin') subInputs.push({ k: key, input: sw.input });
-      const row = cameraListRow(titleText, descText, [sw.el], {
-        onClick: () => {
-          if (sw.input.disabled) return;
-          sw.input.checked = !sw.input.checked;
-          sw.input.dispatchEvent(new Event('change'));
-        },
-      });
-      listWrap.appendChild(row);
-    });
-    form.appendChild(listWrap);
-  }
-
-  shell.body.appendChild(form);
-
-  if (existing?.removable) {
-    const removeBtn = button(ut('commonRemove', 'Remove'), 'btn-text danger', async () => {
-      const label = roleLabel(existing);
-      const confirmed = await confirmDestructive({
-        title: ut('usersDeleteTitle', 'Remove {name}?', { name: label }),
-        message: ut('usersDeleteRoleBody', 'Users assigned to {name} will move to the Guest role.', { name: label }),
-        confirmLabel: ut('commonRemove', 'Remove'),
-      });
-      if (!confirmed) return;
-      removeBtn.disabled = true;
-      const ok = await exec('usersDeleteRole', { id: existing.id });
-      if (ok) shell.close();
-      else removeBtn.disabled = false;
-    });
-    shell.foot.appendChild(removeBtn);
-  }
-
-  const closeLabel = isAdmin ? ut('commonClose', 'Close') : ut('commonCancel', 'Cancel');
-  shell.foot.appendChild(button(closeLabel, 'btn-text', () => shell.close()));
-
-  if (!isAdmin) {
-    const saveBtn = button(ut('commonSave', 'Save'), 'btn-primary', async () => {
-      const trimmed = isGuest ? 'Guest' : nameInput.value.trim();
-      roleNameErr.clear();
-      if (!isGuest && !trimmed) {
-        roleNameErr.show(ut('usersErrorNameRequired', 'Enter a name.'), { scroll: true });
-        return;
+        nameFieldErr?.clear();
+        lastSavedName = typed;
+        effectiveName = typed;
       }
-      saveBtn.disabled = true;
-      const payload = {
-        ...(existing ? { id: existing.id } : {}),
-        name: trimmed,
-        permissions: perms,
-      };
-      const r = await cmd('usersSaveRole', payload, { timeoutMs: 12000 }).catch((e) => ({ ok: false, error: String(e) }));
+
+      const r = await cmd(
+        'usersSaveRole',
+        { id: existing.id, name: effectiveName, permissions: buildPayloadPermissions() },
+        { timeoutMs: 12000 },
+      ).catch((e) => ({ ok: false, error: String(e) }));
       if (!r?.ok) {
         showToast({
           title: ut('usersTitle', 'Users & Roles'),
           message: String(r?.error || ut('commonSaveFailed', 'Save failed')),
           kind: 'error',
         });
-        saveBtn.disabled = false;
-        return;
+        return false;
       }
-      if (r.data) {
+      if (!isGuestRole) {
+        panel.dataset.title = effectiveName;
+      }
+      if (r.data && Array.isArray(r.data.roles)) {
         status = r.data;
         draw();
       } else {
-        await refreshUsersPage();
+        refreshNavigationText();
       }
-      shell.close();
+      return true;
     });
-    shell.foot.appendChild(saveBtn);
+    return liveChain;
+  };
+
+  const scheduleNameSave = (immediate = false) => {
+    if (!isEdit || isAdminRole || isGuestRole) return;
+    clearTimeout(nameTimer);
+    if (immediate) {
+      saveLive();
+      return;
+    }
+    nameTimer = setTimeout(() => {
+      if (panel.isConnected) saveLive();
+    }, 450);
+  };
+
+  const submitCreate = async () => {
+    if (saving || isEdit) return;
+    const trimmed = (nameInput?.value || '').trim();
+    nameFieldErr?.clear();
+    if (!trimmed) {
+      nameFieldErr?.show(ut('usersErrorNameRequired', 'Enter a name.'), { scroll: true });
+      return;
+    }
+    saving = true;
+    saveButtons.forEach((b) => { b.disabled = true; });
+    cancelButtons.forEach((b) => { b.disabled = true; });
+
+    const r = await cmd(
+      'usersSaveRole',
+      { name: trimmed, permissions: buildPayloadPermissions() },
+      { timeoutMs: 12000 },
+    ).catch((e) => ({ ok: false, error: String(e) }));
+    saving = false;
+    if (!r?.ok) {
+      showToast({
+        title: ut('usersTitle', 'Users & Roles'),
+        message: String(r?.error || ut('commonSaveFailed', 'Save failed')),
+        kind: 'error',
+      });
+      saveButtons.forEach((b) => { b.disabled = false; });
+      cancelButtons.forEach((b) => { b.disabled = false; });
+      return;
+    }
+    if (r.data && Array.isArray(r.data.roles)) {
+      status = r.data;
+    } else {
+      await load();
+    }
+    setCurrentPath('users');
+    showTab('users');
+    draw({ forceSubpages: true });
+  };
+
+  const makeSwitchRow = ({ key, title, desc }) => {
+    const sw = switchControl(false, title, (inp) => {
+      if (key === 'admin') {
+        if (inp.checked) {
+          if (!perms.admin) nonAdminSnapshot = { ...perms };
+          perms.admin = true;
+        } else {
+          Object.assign(perms, nonAdminSnapshot, { admin: false });
+        }
+      } else {
+        perms[key] = inp.checked;
+        if (!perms.admin) nonAdminSnapshot = { ...perms };
+      }
+      runSync();
+      saveLive();
+    });
+    const row = cameraListRow(title, desc, [sw.el], {
+      onClick: () => {
+        if (sw.input.disabled) return;
+        sw.input.checked = !sw.input.checked;
+        sw.input.dispatchEvent(new Event('change'));
+      },
+    });
+    syncers.push(() => {
+      sw.input.checked = !!perms[key];
+      sw.input.disabled = saving;
+    });
+    return row;
+  };
+
+  const makeSelectRow = ({ key, title, desc, options, normalize }) => {
+    const sel = document.createElement('select');
+    sel.className = 'field users-row-control';
+    options.forEach(([val, label]) => {
+      const opt = document.createElement('option');
+      opt.value = val;
+      opt.textContent = label;
+      opt.selected = perms[key] === val;
+      sel.appendChild(opt);
+    });
+    sel.addEventListener('change', () => {
+      perms[key] = normalize(sel.value);
+      if (!perms.admin) nonAdminSnapshot = { ...perms };
+      saveLive();
+    });
+    const built = settingsControlRow(title, desc, sel);
+    syncers.push(() => {
+      sel.value = perms[key];
+      sel.disabled = saving;
+    });
+    return built.row;
+  };
+
+  const overrideOptions = () => [
+    ['default', ut('usersOverrideKioskSetting', 'Use kiosk setting')],
+    ['allow', ut('usersOverrideAllow', 'Allow')],
+    ['block', ut('usersOverrideBlock', 'Not allowed')],
+  ];
+
+  const haKioskOptions = () => [
+    ['default', ut('usersOverrideKioskSetting', 'Use kiosk setting')],
+    ['enabled', ut('usersOverrideEnabled', 'Enabled')],
+    ['disabled', ut('usersOverrideDisabled', 'Disabled')],
+  ];
+
+  const makeLibraryHiddenRow = () => {
+    const summaryText = () => {
+      if (perms.libraryHidden == null) {
+        return ut('usersOverrideKioskSetting', 'Use kiosk setting');
+      }
+      return libraryHiddenText(decodeLibraryHidden(perms.libraryHidden));
+    };
+    const kioskHiddenJson = () =>
+      (state.settings || []).find((s) => s.key === 'library.hidden')?.value || '{}';
+
+    const box = choiceBox(summaryText(), async () => {
+      if (saving) return;
+      const seed = decodeLibraryHidden(perms.libraryHidden ?? kioskHiddenJson());
+      const picked = await openLibraryHiddenPicker(
+        ut('usersPermLibraryHiddenTitle', 'Show lists and folders'),
+        seed,
+        {
+          resetLabel: perms.libraryHidden != null
+            ? ut('usersOverrideKioskSetting', 'Use kiosk setting')
+            : null,
+        },
+      );
+      if (!picked) return;
+      perms.libraryHidden = picked === 'default' ? null : encodeLibraryHidden(picked);
+      if (!perms.admin) nonAdminSnapshot = { ...perms };
+      box.setText(summaryText());
+      saveLive();
+    });
+    box.el.classList.add('users-row-control');
+    const built = settingsControlRow(
+      ut('usersPermLibraryHiddenTitle', 'Show lists and folders'),
+      ut('usersPermLibraryHiddenDesc', 'Overrides Music Library > Show lists and folders for this role.'),
+      box.el,
+    );
+    syncers.push(() => {
+      box.setText(summaryText());
+      box.el.disabled = saving;
+    });
+    return built.row;
+  };
+
+  // ---- Section 1: Role ----
+  panel.appendChild(makeSubpageHeading(ut('usersSectionRole', 'Role')));
+  const roleCard = document.createElement('div');
+  roleCard.className = 'card';
+
+  nameInput = document.createElement('input');
+  nameInput.type = 'text';
+  nameInput.className = 'field users-row-control';
+  nameInput.maxLength = 50;
+  nameInput.value = existing ? roleLabel(existing) : '';
+  nameInput.disabled = isAdminRole || isGuestRole;
+  nameInput.addEventListener('input', () => {
+    if (nameInput.value.trim()) nameFieldErr?.clear();
+    scheduleNameSave(false);
+  });
+  nameInput.addEventListener('blur', () => scheduleNameSave(true));
+  nameInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      if (isEdit) scheduleNameSave(true);
+      else submitCreate();
+    }
+  });
+  const nameHint = isAdminRole
+    ? ut('usersRoleBuiltInAdminHint', 'Built-in administrator role')
+    : isGuestRole
+      ? ut('usersRoleBuiltInGuestHint', 'Built-in visitor role')
+      : isEdit
+        ? ut('usersRoleAutoSaveHint', 'Saves automatically as you edit')
+        : '';
+  const nameRowBuilt = settingsControlRow(ut('usersFieldRoleName', 'Role name'), nameHint, nameInput);
+  roleCard.appendChild(nameRowBuilt.row);
+  nameFieldErr = attachFieldError(nameRowBuilt.row, nameInput, { insideCard: true });
+
+  if (isAdminRole) {
+    const noteRow = document.createElement('div');
+    noteRow.className = 'row';
+    const noteDesc = document.createElement('div');
+    noteDesc.className = 'desc';
+    noteDesc.style.lineHeight = '1.5';
+    noteDesc.textContent = ut(
+      'usersAdminRoleFixedNote',
+      'The built-in Admin role always has full access so you cannot lock yourself out of Settings.',
+    );
+    noteRow.appendChild(noteDesc);
+    roleCard.appendChild(noteRow);
+  }
+  panel.appendChild(roleCard);
+
+  // Built-in Admin role always has full access and shows no permission settings.
+  if (!isAdminRole) {
+    // ---- Section 2: General & Security ----
+    panel.appendChild(makeSubpageHeading(ut('usersSectionGeneralSecurity', 'General & Security')));
+    const genCard = document.createElement('div');
+    genCard.className = 'card';
+    const adminRow = !isGuestRole
+      ? makeSwitchRow({
+          key: 'admin',
+          title: ut('usersPermAdminTitle', 'Administrative access'),
+          desc: ut('usersPermAdminDesc', 'Open Settings, edit Native Dashboards and unlock Kiosk Mode.'),
+        })
+      : null;
+    const genRestRows = [
+      makeSwitchRow({
+        key: 'switchProfiles',
+        title: ut('usersPermSwitchProfilesTitle', 'Switch profiles'),
+        desc: ut('usersPermSwitchProfilesDesc', 'Open the profile switcher and switch to another allowed user on this kiosk.'),
+      }),
+      makeSwitchRow({
+        key: 'unlockLockdown',
+        title: ut('usersPermLockdownTitle', 'Disable Lockdown Mode'),
+        desc: ut('usersPermLockdownDesc', "Allow turning Lockdown Mode off with this role's PIN or profile."),
+      }),
+      makeSwitchRow({
+        key: 'controls',
+        title: ut('usersPermControlsTitle', 'Quick controls'),
+        desc: ut('usersPermControlsDesc', 'Screensaver, Hold Mode, Battery Saver, Lockdown trigger and theme.'),
+      }),
+      makeSwitchRow({
+        key: 'gestures',
+        title: ut('usersPermGesturesTitle', 'Gestures'),
+        desc: ut('usersPermGesturesDesc', 'Run touch, clap and camera finger gestures.'),
+      }),
+      makeSwitchRow({
+        key: 'glanceActions',
+        title: ut('usersPermGlanceTitle', 'At a Glance actions'),
+        desc: ut('usersPermGlanceDesc', 'Tap interactive chips on the screensaver At a Glance row.'),
+      }),
+    ];
+    panel.appendChild(genCard);
+
+    // Host holding all non-admin feature sections so turning Administrative
+    // access ON hides them cleanly.
+    const nonAdminHost = document.createElement('div');
+    panel.appendChild(nonAdminHost);
+
+    // ---- Section 3: Dashboards ----
+    const dashHeading = makeSubpageHeading(ut('usersSectionDashboards', 'Dashboards'));
+    const dashCard = document.createElement('div');
+    dashCard.className = 'card';
+    const dashMasterRow = makeSwitchRow({
+      key: 'dashboards',
+      title: ut('usersPermDashboardsTitle', 'Dashboards'),
+      desc: ut('usersPermDashboardsDesc', 'Return to the home dashboard and toggle Home Assistant sidebar.'),
+    });
+    const dashDepRows = [
+      makeSelectRow({
+        key: 'haKioskMode',
+        title: ut('usersPermHaKioskTitle', 'Home Assistant Kiosk Mode'),
+        desc: ut('usersPermHaKioskDesc', 'Overrides Home Assistant > Enable Home Assistant Kiosk Mode for this role.'),
+        options: haKioskOptions(),
+        normalize: normalizeHaKioskOverride,
+      }),
+      makeSwitchRow({
+        key: 'otherDashboards',
+        title: ut('usersPermOtherDashboardsTitle', 'Access other dashboards'),
+        desc: ut('usersPermOtherDashboardsDesc', "Navigate to dashboards other than this user's personal dashboard."),
+      }),
+    ];
+    nonAdminHost.append(dashHeading, dashCard);
+
+    // ---- Section 4: Media & Music ----
+    const mediaHeading = makeSubpageHeading(ut('usersSectionMedia', 'Media & Music'));
+    const mediaCard = document.createElement('div');
+    mediaCard.className = 'card';
+    const mediaMasterRow = makeSwitchRow({
+      key: 'media',
+      title: ut('usersPermMediaTitle', 'Media & Music'),
+      desc: ut('usersPermMediaDesc', 'Open Now Playing and control media playback.'),
+    });
+    const musicLibRow = makeSwitchRow({
+      key: 'musicLibrary',
+      title: ut('usersPermMusicLibraryTitle', 'Music Library'),
+      desc: ut('usersPermMusicLibraryDesc', 'Open the Music Library view.'),
+    });
+    const musicLibDepRows = [
+      makeSelectRow({
+        key: 'librarySource',
+        title: ut('usersPermLibrarySourceTitle', 'Change music source'),
+        desc: ut('usersPermLibrarySourceDesc', 'Overrides Music Library > Show source selection for this role.'),
+        options: overrideOptions(),
+        normalize: normalizeRoleOverride,
+      }),
+      makeSelectRow({
+        key: 'librarySpeaker',
+        title: ut('usersPermLibrarySpeakerTitle', 'Change speaker in Music Library'),
+        desc: ut('usersPermLibrarySpeakerDesc', 'Overrides Music Library > Show speaker selection pill for this role.'),
+        options: overrideOptions(),
+        normalize: normalizeRoleOverride,
+      }),
+      makeLibraryHiddenRow(),
+    ];
+    const maWebRow = makeSwitchRow({
+      key: 'musicAssistantWeb',
+      title: ut('usersPermMaWebTitle', 'Music Assistant'),
+      desc: ut('usersPermMaWebDesc', 'Open the Music Assistant web interface.'),
+    });
+    const nowPlayingSpeakerRow = makeSelectRow({
+      key: 'nowPlayingSpeaker',
+      title: ut('usersPermNowPlayingSpeakerTitle', 'Change speaker and group on Now Playing'),
+      desc: ut('usersPermNowPlayingSpeakerDesc', 'Overrides Media Player > Show speaker selection pill for this role.'),
+      options: overrideOptions(),
+      normalize: normalizeRoleOverride,
+    });
+    nonAdminHost.append(mediaHeading, mediaCard);
+
+    // ---- Section 5: Calendar & To-do ----
+    const calHeading = makeSubpageHeading(ut('usersSectionCalendarTodo', 'Calendar & To-do'));
+    const calCard = document.createElement('div');
+    calCard.className = 'card';
+    const calMasterRow = makeSwitchRow({
+      key: 'calendarTodo',
+      title: ut('usersPermCalendarTodoTitle', 'Calendar & To-do'),
+      desc: ut('usersPermCalendarTodoDesc', 'Open the Calendar and To-do views.'),
+    });
+    const calDepRows = [
+      makeSelectRow({
+        key: 'calendarEdit',
+        title: ut('usersPermCalendarEditTitle', 'Add and edit calendar events'),
+        desc: ut('usersPermCalendarEditDesc', 'Overrides Calendar > Allow adding and editing events for this role.'),
+        options: overrideOptions(),
+        normalize: normalizeRoleOverride,
+      }),
+      makeSelectRow({
+        key: 'calendarDelete',
+        title: ut('usersPermCalendarDeleteTitle', 'Delete calendar events'),
+        desc: ut('usersPermCalendarDeleteDesc', 'Overrides Calendar > Allow deleting events for this role.'),
+        options: overrideOptions(),
+        normalize: normalizeRoleOverride,
+      }),
+      makeSelectRow({
+        key: 'todoEdit',
+        title: ut('usersPermTodoEditTitle', 'Add and edit to-do items'),
+        desc: ut('usersPermTodoEditDesc', 'Overrides To-do > Allow adding and editing items for this role.'),
+        options: overrideOptions(),
+        normalize: normalizeRoleOverride,
+      }),
+      makeSelectRow({
+        key: 'todoDelete',
+        title: ut('usersPermTodoDeleteTitle', 'Delete to-do items'),
+        desc: ut('usersPermTodoDeleteDesc', 'Overrides To-do > Allow deleting items for this role.'),
+        options: overrideOptions(),
+        normalize: normalizeRoleOverride,
+      }),
+    ];
+    nonAdminHost.append(calHeading, calCard);
+
+    // ---- Section 6: Alarms & Timers ----
+    const alarmsHeading = makeSubpageHeading(ut('usersSectionAlarmsTimers', 'Alarms & Timers'));
+    const alarmsCard = document.createElement('div');
+    alarmsCard.className = 'card';
+    const alarmsMasterRow = makeSwitchRow({
+      key: 'alarmsTimers',
+      title: ut('usersPermAlarmsTimersTitle', 'Alarms & Timers'),
+      desc: ut('usersPermAlarmsTimersDesc', 'View and manage alarms and timers.'),
+    });
+    const alarmsManageRow = makeSwitchRow({
+      key: 'alarmsManage',
+      title: ut('usersPermAlarmsManageTitle', 'Create, edit and delete alarms'),
+      desc: ut('usersPermAlarmsManageDesc', 'Allow changing alarms rather than only viewing and stopping them.'),
+    });
+    nonAdminHost.append(alarmsHeading, alarmsCard);
+
+    // ---- Section 7: Cameras, Intercom & Apps ----
+    const extraHeading = makeSubpageHeading(ut('usersSectionCamerasIntercomApps', 'Cameras, Intercom & Apps'));
+    const extraCard = document.createElement('div');
+    extraCard.className = 'card';
+    extraCard.append(
+      makeSwitchRow({
+        key: 'cameras',
+        title: ut('usersPermCamerasTitle', 'Camera Streams'),
+        desc: ut('usersPermCamerasDesc', 'Open camera stream views.'),
+      }),
+      makeSwitchRow({
+        key: 'intercom',
+        title: ut('usersPermIntercomTitle', 'Intercom'),
+        desc: ut('usersPermIntercomDesc', 'Place room-to-room intercom calls.'),
+      }),
+      makeSwitchRow({
+        key: 'apps',
+        title: ut('usersPermAppsTitle', 'App Launcher'),
+        desc: ut('usersPermAppsDesc', 'Launch allowed Android apps.'),
+      }),
+    );
+    nonAdminHost.append(extraHeading, extraCard);
+
+    syncers.push(() => {
+      const adminOn = !!perms.admin;
+      genCard.replaceChildren(
+        ...(adminRow ? [adminRow] : []),
+        ...(!adminOn ? genRestRows : []),
+      );
+      nonAdminHost.classList.toggle('hidden', adminOn);
+      dashCard.replaceChildren(
+        dashMasterRow,
+        ...(perms.dashboards ? dashDepRows : []),
+      );
+      mediaCard.replaceChildren(
+        mediaMasterRow,
+        ...(perms.media
+          ? [
+              musicLibRow,
+              ...(perms.musicLibrary ? musicLibDepRows : []),
+              maWebRow,
+              nowPlayingSpeakerRow,
+            ]
+          : []),
+      );
+      calCard.replaceChildren(
+        calMasterRow,
+        ...(perms.calendarTodo ? calDepRows : []),
+      );
+      alarmsCard.replaceChildren(
+        alarmsMasterRow,
+        ...(perms.alarmsTimers ? [alarmsManageRow] : []),
+      );
+    });
   }
 
-  if (!existing && window.matchMedia?.('(pointer: fine)').matches) {
-    setTimeout(() => nameInput.focus(), 30);
+  // ---- Destructive Card (Existing removable roles only) ----
+  if (existing?.removable) {
+    const dangerCard = document.createElement('div');
+    dangerCard.className = 'card';
+    dangerCard.style.marginTop = '16px';
+    const label = roleLabel(existing);
+    const removeRow = cameraListRow(
+      ut('usersRemoveRoleRow', 'Remove {name}', { name: label }),
+      ut('usersRemoveRoleRowHint', 'Delete this role and move any assigned users to Guest.'),
+      [],
+      {
+        onClick: async () => {
+          if (saving) return;
+          const confirmed = await confirmDestructive({
+            title: ut('usersDeleteTitle', 'Remove {name}?', { name: label }),
+            message: ut('usersDeleteRoleBody', 'Users assigned to {name} will move to the Guest role.', { name: label }),
+            confirmLabel: ut('commonRemove', 'Remove'),
+          });
+          if (!confirmed) return;
+          saving = true;
+          const ok = await exec('usersDeleteRole', { id: existing.id });
+          saving = false;
+          if (ok) {
+            setCurrentPath('users');
+            showTab('users');
+          }
+        },
+      },
+    );
+    const trashIcon = document.createElement('span');
+    trashIcon.className = 'camera-row-icon';
+    trashIcon.style.color = 'var(--error)';
+    trashIcon.innerHTML = ICON_TRASH;
+    removeRow.querySelector('.camera-row-main').prepend(trashIcon);
+    const removeName = removeRow.querySelector('.name');
+    if (removeName) removeName.style.color = 'var(--error)';
+    dangerCard.appendChild(removeRow);
+    panel.appendChild(dangerCard);
   }
+
+  // ---- Bottom Action Bar (New roles only; existing roles auto-save live) ----
+  if (!isEdit) {
+    const bottomBar = document.createElement('div');
+    bottomBar.style.cssText = 'display:flex;justify-content:flex-end;padding:16px 0 8px;';
+    const actions = document.createElement('div');
+    actions.className = 'users-profile-actions';
+    const cancelBtn = button(ut('commonCancel', 'Cancel'), 'btn-text', () => {
+      if (!saving) showTab('users');
+    });
+    const saveBtn = button(ut('usersCreateRole', 'Create role'), 'btn-primary', submitCreate);
+    cancelButtons.push(cancelBtn);
+    saveButtons.push(saveBtn);
+    actions.append(cancelBtn, saveBtn);
+    bottomBar.appendChild(actions);
+    panel.appendChild(bottomBar);
+  }
+
+  runSync();
+  return panel;
+}
+
+function openRoleSubpage(existing) {
+  const tab = document.getElementById('tab-users');
+  if (!tab) return;
+  const subKey = roleSubpageKey(existing);
+  tab.querySelectorAll(`:scope > .subpage.users-subpage[data-subpage="${CSS.escape(subKey)}"]`).forEach((n) => n.remove());
+  tab.appendChild(buildRoleSubpagePanel(existing));
+  showTab(`users/${subKey}`);
 }
 
 /* ---- Allowed users on this kiosk modal ---- */
@@ -1856,7 +2405,7 @@ function buildRoleRow(role) {
   }
 
   const row = cameraListRow(roleLabel(role), roleSummary(role), trailing, {
-    onClick: () => openRoleModal(role),
+    onClick: () => openRoleSubpage(role),
   });
   const icon = document.createElement('span');
   icon.className = 'camera-row-icon';
@@ -1876,7 +2425,13 @@ function syncSubpages(tab, { force = false } = {}) {
   const openPanel = tab.querySelector(':scope > .subpage.users-subpage.open');
   const openKey = !force && openPanel ? openPanel.dataset.subpage : null;
   const users = status?.users || [];
-  const validKeys = new Set([USER_ADD_SUBPAGE, ...users.map((u) => u.id)]);
+  const roles = status?.roles || [];
+  const validKeys = new Set([
+    USER_ADD_SUBPAGE,
+    ROLE_ADD_SUBPAGE,
+    ...users.map((u) => u.id),
+    ...roles.map((r) => roleSubpageKey(r)),
+  ]);
 
   tab.querySelectorAll(':scope > .subpage.users-subpage').forEach((n) => {
     if (n.dataset.subpage === openKey && validKeys.has(openKey)) return;
@@ -1894,6 +2449,18 @@ function syncSubpages(tab, { force = false } = {}) {
     tab.appendChild(buildUserSubpagePanel(u));
   });
 
+  if (openKey !== ROLE_ADD_SUBPAGE) {
+    tab.appendChild(buildRoleSubpagePanel(null));
+  }
+  roles.forEach((r) => {
+    const rKey = roleSubpageKey(r);
+    if (rKey === openKey) {
+      openPanel.dataset.title = roleLabel(r);
+      return;
+    }
+    tab.appendChild(buildRoleSubpagePanel(r));
+  });
+
   const slash = currentPath.indexOf('/');
   if (slash > 0 && currentPath.slice(0, slash) === 'users') {
     const sub = currentPath.slice(slash + 1);
@@ -1906,7 +2473,66 @@ function syncSubpages(tab, { force = false } = {}) {
   }
 }
 
+function buildActiveUserRow() {
+  if (!status || isHeadless()) return null;
+  const allUsers = [...(status.users || []), status.guest].filter(Boolean);
+  const active = allUsers.find((u) => u.id === status.activeUserId) || status.guest;
+  if (!active) return null;
+  const activeRole = (status.roles || []).find((r) => r.id === status.activeRoleId);
+  const actions = [];
+  if ((status.selectableIds || []).length > 1) {
+    const switchBtn = button(ut('usersSwitchUser', 'Switch user'), 'btn-ghost', openSwitchModal);
+    switchBtn.style.width = 'auto';
+    actions.push(switchBtn);
+  }
+  const activeRow = cameraListRow(
+    userLabel(active),
+    `${ut('usersActiveNow', 'Active on this kiosk')} · ${roleLabel(activeRole)}`,
+    actions,
+  );
+  activeRow.classList.add('calendar-row');
+  activeRow.querySelector('.camera-row-main').prepend(avatarDisc(active));
+  return activeRow;
+}
+
+export function paintOverviewActiveUser() {
+  const card = document.getElementById('overviewActiveUserCard');
+  if (!card) return;
+  if (isHeadless() || !status?.multiUserConfigured) {
+    card.classList.add('hidden');
+    card.replaceChildren();
+    return;
+  }
+  const row = buildActiveUserRow();
+  if (!row) {
+    card.classList.add('hidden');
+    card.replaceChildren();
+    return;
+  }
+  card.replaceChildren(row);
+  card.classList.remove('hidden');
+}
+
+let overviewUsersWatching = false;
+export async function refreshOverviewActiveUser() {
+  await load();
+  paintOverviewActiveUser();
+}
+
+export async function initOverviewActiveUser() {
+  if (!overviewUsersWatching) {
+    overviewUsersWatching = true;
+    watchUpdates(
+      ['users'],
+      refreshOverviewActiveUser,
+      { visible: () => !document.hidden && !!document.querySelector('#tab-dashboard.active') },
+    );
+  }
+  await refreshOverviewActiveUser();
+}
+
 function draw({ forceSubpages = false } = {}) {
+  paintOverviewActiveUser();
   const tab = document.getElementById('tab-users');
   if (!tab || !status) return;
   lastDrawnStatusJson = JSON.stringify(status);
@@ -1915,26 +2541,12 @@ function draw({ forceSubpages = false } = {}) {
 
   const topNodes = [];
   const allUsers = [...(status.users || []), status.guest].filter(Boolean);
-  const active = allUsers.find((u) => u.id === status.activeUserId) || status.guest;
-  const activeRole = (status.roles || []).find((r) => r.id === status.activeRoleId);
 
   // 1. Active User Card
-  if (!isHeadless() && active) {
+  const activeRow = buildActiveUserRow();
+  if (activeRow) {
     const activeCard = document.createElement('div');
     activeCard.className = 'card users-custom';
-    const actions = [];
-    if ((status.selectableIds || []).length > 1) {
-      const switchBtn = button(ut('usersSwitchUser', 'Switch user'), 'btn-ghost', openSwitchModal);
-      switchBtn.style.width = 'auto';
-      actions.push(switchBtn);
-    }
-    const activeRow = cameraListRow(
-      userLabel(active),
-      `${ut('usersActiveNow', 'Active on this kiosk')} · ${roleLabel(activeRole)}`,
-      actions,
-    );
-    activeRow.classList.add('calendar-row');
-    activeRow.querySelector('.camera-row-main').prepend(avatarDisc(active));
     activeCard.appendChild(activeRow);
     topNodes.push(activeCard);
   }
@@ -1954,7 +2566,7 @@ function draw({ forceSubpages = false } = {}) {
       userLabel(status.guest),
       ut('usersGuestSubtitle', 'Built-in unlinked profile for visitors and idle kiosks'),
       [chevronSpan()],
-      { onClick: () => guestRole && openRoleModal(guestRole) },
+      { onClick: () => guestRole && openRoleSubpage(guestRole) },
     );
     guestRow.classList.add('calendar-row');
     guestRow.querySelector('.camera-row-main').prepend(avatarDisc(status.guest));
@@ -1996,8 +2608,8 @@ function draw({ forceSubpages = false } = {}) {
   const addRoleRow = cameraListRow(
     ut('usersAddRole', 'Add role'),
     ut('usersAddRoleHint', 'Create a custom role with its own permissions.'),
-    [],
-    { icon: 'add', onClick: () => openRoleModal(null) },
+    [chevronSpan()],
+    { icon: 'add', onClick: () => openRoleSubpage(null) },
   );
   const addRoleIcon = addRoleRow.querySelector('.camera-row-icon');
   if (addRoleIcon) addRoleIcon.style.color = 'var(--primary)';

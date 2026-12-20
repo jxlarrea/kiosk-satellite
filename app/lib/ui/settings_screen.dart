@@ -1,5 +1,6 @@
 import 'alarms_overlay.dart' show AlarmMusicSettingTile, AlarmsManageCard;
 import 'calendar_settings.dart';
+import 'profile_switcher.dart' show localizedRoleName;
 import 'todo_settings.dart';
 import 'users_settings.dart';
 import '../l10n/fleet_messages.dart';
@@ -1064,9 +1065,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                   icon: category == 'Plugins'
                                       ? Icons.extension_rounded
                                       : category == 'Users & Roles'
-                                      ? (_subpage == userAddSubpage
-                                            ? Icons.person_add_alt_1_outlined
-                                            : Icons.person_outline)
+                                      ? usersSubpageIcon(_subpage!)
                                       : subpageIcon(_subpage!),
                                   onBack: () => setState(() => _subpage = null),
                                   child: _CategoryContent(
@@ -1618,6 +1617,14 @@ String pluginSubpageTitle(
 ) {
   if (category == 'Users & Roles') {
     if (subpage == userAddSubpage) return l10n(context).usersAddUser;
+    if (subpage == roleAddSubpage) return l10n(context).usersAddRole;
+    if (isRoleSubpage(subpage)) {
+      final rid = roleIdFromSubpage(subpage);
+      final role = rid == null
+          ? null
+          : container.users.roles.value.where((r) => r.id == rid).firstOrNull;
+      return role == null ? subpage : localizedRoleName(context, role);
+    }
     return container.users.userById(subpage)?.name ?? subpage;
   }
   if (category != 'Plugins') return subpage;
@@ -1659,11 +1666,7 @@ class SubpageSettingsScreen extends StatelessWidget {
             category == 'Plugins'
                 ? const Icon(Icons.extension_rounded)
                 : category == 'Users & Roles'
-                ? Icon(
-                    subpage == userAddSubpage
-                        ? Icons.person_add_alt_1_outlined
-                        : Icons.person_outline,
-                  )
+                ? Icon(usersSubpageIcon(subpage))
                 : SubpageGlyph(subpage, size: 24),
             const SizedBox(width: 12),
             Flexible(
@@ -3290,26 +3293,6 @@ class _CategoryContentState extends State<_CategoryContent> {
         id: voiceTimersShareWith.key,
         child: SharedTimersShareWithRow(container: container),
       ),
-    // The people a kiosk on Chosen people answers: names and a checkbox
-    // list of everyone enrolled in Ground Control. Mirrored on the remote.
-    if (widget.category == 'Ground Control')
-      voiceMatchPeople.key: SearchLandingTarget(
-        id: voiceMatchPeople.key,
-        child: VoiceMatchPeopleRow(container: container),
-      ),
-    // The Ground Control Vision Match groups' People on Chosen people:
-    // the same picker.
-    for (final people in const [
-      (category: 'Screensaver', def: screensaverFacePeople),
-      (category: 'Kiosk', def: kioskFacePeople),
-      (category: 'Lockdown', def: lockdownFacePeople),
-      (category: 'Screensaver', def: screensaverGlanceFacePeople),
-    ])
-      if (widget.category == people.category)
-        people.def.key: SearchLandingTarget(
-          id: people.def.key,
-          child: VoiceMatchPeopleRow(container: container, def: people.def),
-        ),
     if (widget.category == 'Voice Satellite')
       voiceTtsOutput.key: SearchLandingTarget(
         id: voiceTtsOutput.key,
@@ -3910,6 +3893,15 @@ class _CategoryContentState extends State<_CategoryContent> {
       return [FleetProfilePage(container: container, name: subpage)];
     }
     if (widget.category == 'Users & Roles') {
+      if (isRoleSubpage(subpage)) {
+        return [
+          RoleEditSubpage(
+            key: ValueKey('role-subpage-$subpage'),
+            container: container,
+            roleId: roleIdFromSubpage(subpage),
+          ),
+        ];
+      }
       return [
         UserEditSubpage(
           key: ValueKey('user-subpage-$subpage'),
@@ -13558,18 +13550,14 @@ class _LibraryHiddenRow extends StatelessWidget {
   final VoidCallback onChanged;
 
   Future<void> _open(BuildContext context) async {
-    final hidden = decodeLibraryHidden(value);
-    final listed = container.musicLibrary.hideable();
-    final saved = await showDialog<bool>(
-      context: context,
-      builder: (context) => _LibraryHiddenDialog(
-        title: settingTitle(context, def),
-        listed: listed,
-        hidden: hidden,
-      ),
+    final encoded = await showLibraryHiddenDialog(
+      context,
+      container: container,
+      title: settingTitle(context, def),
+      initialValue: value,
     );
-    if (saved != true) return;
-    await container.settings.setFromJson(def.key, encodeLibraryHidden(hidden));
+    if (encoded == null) return;
+    await container.settings.setFromJson(def.key, encoded);
     onChanged();
   }
 
@@ -13593,20 +13581,48 @@ class _LibraryHiddenRow extends StatelessWidget {
   }
 }
 
+/// Opens the Music Library lists-and-folders visibility dialog. Returns the
+/// encoded `library.hidden` JSON on Save, `'default'` when [resetLabel] is
+/// tapped, or null on Cancel.
+Future<String?> showLibraryHiddenDialog(
+  BuildContext context, {
+  required AppContainer container,
+  required Widget title,
+  required String initialValue,
+  String? resetLabel,
+}) async {
+  final hidden = decodeLibraryHidden(initialValue);
+  final listed = container.musicLibrary.hideable();
+  final outcome = await showDialog<String>(
+    context: context,
+    builder: (context) => _LibraryHiddenDialog(
+      title: title,
+      listed: listed,
+      hidden: hidden,
+      resetLabel: resetLabel,
+    ),
+  );
+  if (outcome == 'reset') return 'default';
+  if (outcome == 'save') return encodeLibraryHidden(hidden);
+  return null;
+}
+
 /// The dialog of [_LibraryHiddenRow]: each source's lists, then the
 /// entries at the root of its Browse. Unticking one adds it to [hidden],
 /// which keeps what it holds for entries not listed now, such as another
-/// Home Assistant speaker's. Pops true on Save.
+/// Home Assistant speaker's.
 class _LibraryHiddenDialog extends StatelessWidget {
   const _LibraryHiddenDialog({
     required this.title,
     required this.listed,
     required this.hidden,
+    this.resetLabel,
   });
 
   final Widget title;
   final Future<List<HideableSource>> listed;
   final Map<String, Set<String>> hidden;
+  final String? resetLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -13689,12 +13705,17 @@ class _LibraryHiddenDialog extends StatelessWidget {
             ),
           ),
           actions: [
+            if (resetLabel != null)
+              TextButton(
+                onPressed: () => Navigator.pop(context, 'reset'),
+                child: Text(resetLabel!),
+              ),
             TextButton(
-              onPressed: () => Navigator.pop(context, false),
+              onPressed: () => Navigator.pop(context),
               child: Text(deviceText(context, 'Cancel')),
             ),
             FilledButton(
-              onPressed: () => Navigator.pop(context, true),
+              onPressed: () => Navigator.pop(context, 'save'),
               child: Text(deviceText(context, 'Save')),
             ),
           ],

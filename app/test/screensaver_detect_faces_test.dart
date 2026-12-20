@@ -32,7 +32,10 @@ void main() {
   late EventBus bus;
   late ScreensaverManager saver;
 
-  Future<void> build(Map<String, Object> extra) async {
+  Future<void> build(
+    Map<String, Object> extra, {
+    bool Function(Set<String>)? allowedFaceInView,
+  }) async {
     SharedPreferences.setMockInitialValues({
       'ks.screensaver.enabled': true,
       'ks.screensaver.timeout_seconds': 5,
@@ -51,7 +54,8 @@ void main() {
     final commands = CommandRegistry(log);
     final settings = SettingsManager(bus, commands, log);
     await settings.init();
-    saver = ScreensaverManager(bus, commands, log, settings);
+    saver = ScreensaverManager(bus, commands, log, settings)
+      ..allowedFaceInView = allowedFaceInView;
   }
 
   /// Whether a face at 3 s, with [inView] recognized, kept the screensaver
@@ -79,7 +83,7 @@ void main() {
     name: 'Leo',
     people: [(id: 'leo', name: 'Leo')],
   );
-  const chosenAna = '[{"id":"ana","name":"Ana"}]';
+  bool onlyAnaAllowed(Set<String> ids) => ids.contains('ana');
 
   test('Anyone: any face counts', () {
     fakeAsync((async) {
@@ -89,47 +93,50 @@ void main() {
   });
 
   test(
-    'Chosen people with nobody chosen: a face nobody named does not count',
+    'Allowed users with no users configured yet: an unrecognized face does not count',
     () {
       fakeAsync((async) {
-        build({'ks.screensaver.face_who': 'people'});
+        build({'ks.screensaver.face_who': 'allowed'});
         expect(postponed(async, null), isFalse);
       });
     },
   );
 
-  test('Chosen people with nobody chosen: anyone recognized counts', () {
-    fakeAsync((async) {
-      build({'ks.screensaver.face_who': 'people'});
-      expect(postponed(async, leo), isTrue);
-    });
-  });
-
-  test('Chosen people: only a chosen face counts', () {
-    fakeAsync((async) {
-      build({
-        'ks.screensaver.face_who': 'people',
-        'ks.screensaver.face_people': chosenAna,
+  test(
+    'Allowed users with no users configured yet: anyone recognized counts',
+    () {
+      fakeAsync((async) {
+        build({'ks.screensaver.face_who': 'allowed'});
+        expect(postponed(async, leo), isTrue);
       });
+    },
+  );
+
+  test('Allowed users on this kiosk: only an allowed user counts', () {
+    fakeAsync((async) {
+      build(
+        {'ks.screensaver.face_who': 'allowed'},
+        allowedFaceInView: onlyAnaAllowed,
+      );
       expect(postponed(async, leo), isFalse);
     });
     fakeAsync((async) {
-      build({
-        'ks.screensaver.face_who': 'people',
-        'ks.screensaver.face_people': chosenAna,
-      });
+      build(
+        {'ks.screensaver.face_who': 'allowed'},
+        allowedFaceInView: onlyAnaAllowed,
+      );
       expect(postponed(async, ana), isTrue);
     });
   });
 
   test(
-    'a chosen person in view counts even with someone else at the kiosk',
+    'an allowed user in view counts even with someone else at the kiosk',
     () {
       fakeAsync((async) {
-        build({
-          'ks.screensaver.face_who': 'people',
-          'ks.screensaver.face_people': chosenAna,
-        });
+        build(
+          {'ks.screensaver.face_who': 'allowed'},
+          allowedFaceInView: onlyAnaAllowed,
+        );
         const both = FaceInViewChanged(
           id: 'leo',
           name: 'Leo',
@@ -142,11 +149,13 @@ void main() {
 
   test('with Face Recognition off the setting is hidden and anyone counts', () {
     fakeAsync((async) {
-      build({
-        'ks.vision_match.face_recognition': false,
-        'ks.screensaver.face_who': 'people',
-        'ks.screensaver.face_people': chosenAna,
-      });
+      build(
+        {
+          'ks.vision_match.face_recognition': false,
+          'ks.screensaver.face_who': 'allowed',
+        },
+        allowedFaceInView: onlyAnaAllowed,
+      );
       expect(postponed(async, null), isTrue);
     });
   });
@@ -173,17 +182,17 @@ void main() {
 
   test('a name that follows a sighting counts without the next sighting', () {
     fakeAsync((async) {
-      build({'ks.screensaver.face_who': 'people'});
+      build({'ks.screensaver.face_who': 'allowed'});
       expect(namedLater(async, ana, const Duration(milliseconds: 250)), isTrue);
     });
   });
 
-  test('a name for someone not chosen does not count', () {
+  test('a name for someone not allowed does not count', () {
     fakeAsync((async) {
-      build({
-        'ks.screensaver.face_who': 'people',
-        'ks.screensaver.face_people': chosenAna,
-      });
+      build(
+        {'ks.screensaver.face_who': 'allowed'},
+        allowedFaceInView: onlyAnaAllowed,
+      );
       expect(
         namedLater(async, leo, const Duration(milliseconds: 250)),
         isFalse,
@@ -193,14 +202,14 @@ void main() {
 
   test('a name long after the last sighting waits for the next one', () {
     fakeAsync((async) {
-      build({'ks.screensaver.face_who': 'people'});
+      build({'ks.screensaver.face_who': 'allowed'});
       expect(namedLater(async, ana, const Duration(seconds: 2)), isFalse);
     });
   });
 
   test('a name with no sighting before it does nothing by itself', () {
     fakeAsync((async) {
-      build({'ks.screensaver.face_who': 'people'});
+      build({'ks.screensaver.face_who': 'allowed'});
       async.flushMicrotasks();
       saver.init();
       async.flushMicrotasks();

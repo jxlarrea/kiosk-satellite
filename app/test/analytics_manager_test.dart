@@ -1169,10 +1169,7 @@ void main() {
         'ks.ground_control.address': '192.168.1.10:10900',
         'ks.voice.enabled': true,
         'ks.voice_match.enabled': true,
-        'ks.voice_match.policy': 'people',
-        'ks.voice_match.people': jsonEncode([
-          {'id': 'p1', 'name': 'Alice'},
-        ]),
+        'ks.voice_match.policy': 'allowed',
       });
       expect(u['gc_enabled'], isTrue);
       expect(u['gc_address'], 'manual');
@@ -1186,7 +1183,7 @@ void main() {
       expect(u['gc_gpu'], 'cuda');
       expect(u['gc_people'], 2);
       expect(u['voice_match_enabled'], isTrue);
-      expect(u['voice_match_policy'], 'people');
+      expect(u['voice_match_policy'], 'allowed');
       final text = jsonEncode(u);
       expect(text, isNot(contains('Alice')));
       expect(text, isNot(contains('Bob')));
@@ -1201,12 +1198,9 @@ void main() {
         'ks.vision_match.enabled': true,
         'ks.vision_match.presence_sensors': true,
         'ks.vision_match.show_actions': false,
-        'ks.screensaver.face_who': 'people',
-        'ks.screensaver.face_people': jsonEncode([
-          {'id': 'p1', 'name': 'Alice'},
-        ]),
-        'ks.kiosk.face_skip_pin': 'people',
-        'ks.lockdown.face_disable': 'people',
+        'ks.screensaver.face_who': 'allowed',
+        'ks.kiosk.face_skip_pin': true,
+        'ks.lockdown.face_disable': true,
         'ks.lockdown.face_relock': true,
       });
       expect(u['vision_match_enabled'], isTrue);
@@ -1218,14 +1212,11 @@ void main() {
       expect(u['vision_match_confirm_voices'], isFalse);
       expect(u['vision_match_show_arrivals'], isTrue);
       expect(u['vision_match_show_actions'], isFalse);
-      expect(u['vision_match_screensaver_faces'], 'people');
-      expect(u['vision_match_skip_pin'], 'people');
-      expect(u['vision_match_lockdown_off'], 'people');
+      expect(u['vision_match_screensaver_faces'], 'allowed');
+      expect(u['vision_match_skip_pin'], isTrue);
+      expect(u['vision_match_lockdown_off'], isTrue);
       expect(u['vision_match_lockdown_relock'], isTrue);
-      expect(u['vision_match_finger_gestures'], 'anyone');
       expect(u['vision_match_calendar_focus'], isTrue);
-      expect(u['vision_match_glance_actions'], 'anyone');
-      // Off by default, and only on Chosen people.
       expect(u['vision_match_screensaver_lock'], isFalse);
       expect(jsonEncode(u), isNot(contains('Alice')));
     });
@@ -1279,14 +1270,14 @@ void main() {
       }
     });
 
-    test('Chosen people with nobody picked reads as enrolled', () async {
+    test('legacy people value migrates to allowed in usage report', () async {
       final u = await usage({
         'ks.ground_control.enabled': true,
         'ks.voice.enabled': true,
         'ks.voice_match.enabled': true,
         'ks.voice_match.policy': 'people',
       });
-      expect(u['voice_match_policy'], 'enrolled');
+      expect(u['voice_match_policy'], 'allowed');
     });
   });
 

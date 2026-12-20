@@ -296,16 +296,20 @@ class MotionManager extends Manager {
       ) &&
       _settings.get(defs.cameraEnabled);
 
-  /// Lockdown Mode or kiosk mode's Disable Gestures suppresses the finger
-  /// gestures. A session set up for hands keeps that setup and the native
-  /// side stops looking (NativeMotion.setHandsHeld), so turning either off
-  /// costs no camera restart. Turning Lockdown Mode off for a face used to
-  /// restart the camera, and the screensaver waited seconds for the next
-  /// look. A held hand leg alone keeps no camera running.
+  /// Optional multi-user override deciding whether hand looks are suppressed.
+  bool Function()? handsHeldOverride;
+
+  /// Lockdown Mode or kiosk mode's Disable Gestures (or the active role when
+  /// Users & Roles is configured) suppresses the finger gestures. A session set
+  /// up for hands keeps that setup and the native side stops looking
+  /// (NativeMotion.setHandsHeld), so turning either off costs no camera
+  /// restart.
   bool get _handsHeld =>
       _settings.get(defs.lockdownEnabled) ||
-      (_settings.get(defs.kioskEnabled) &&
-          _settings.get(defs.kioskDisableGestures));
+      (handsHeldOverride != null
+          ? handsHeldOverride!()
+          : (_settings.get(defs.kioskEnabled) &&
+              _settings.get(defs.kioskDisableGestures)));
 
   /// What the running session was last told about [_handsHeld].
   bool _streamHandsHeld = false;
@@ -815,6 +819,7 @@ class MotionManager extends Manager {
     // A touch on a screensaver only chosen people dismiss: someone is
     // there, so look for their face now.
     bus.on<FaceLockTouched>().listen((_) => unawaited(_touched()));
+    bus.on<ActiveUserChanged>().listen((_) => _syncHandsHeld());
     bus.on<FaceDismissedScreensaver>().listen((_) {
       _showPreview();
       if (_streamRemoteFaces) _visionSocket?.outcome('screensaver_dismissed');
@@ -934,7 +939,9 @@ class MotionManager extends Manager {
           e.key == defs.gestureMappings.key ||
           e.key == defs.lockdownEnabled.key ||
           e.key == defs.kioskEnabled.key ||
-          e.key == defs.kioskDisableGestures.key;
+          e.key == defs.kioskDisableGestures.key ||
+          e.key == defs.usersDirectory.key ||
+          e.key == defs.usersRoles.key;
       // The Presence sensors turned off or can't run: nobody is reported.
       if (isGate && !_presenceSensors) _presence.clear();
       // Entity-side only (the ESPHome sensor times its own clear): no
@@ -983,7 +990,9 @@ class MotionManager extends Manager {
           e.key == defs.gestureMappings.key ||
           e.key == defs.lockdownEnabled.key ||
           e.key == defs.kioskEnabled.key ||
-          e.key == defs.kioskDisableGestures.key;
+          e.key == defs.kioskDisableGestures.key ||
+          e.key == defs.usersDirectory.key ||
+          e.key == defs.usersRoles.key;
       if (!handGate) {
         _resetCameraFailure();
         _stop();

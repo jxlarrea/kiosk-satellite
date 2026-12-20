@@ -806,13 +806,9 @@ class AnalyticsManager extends Manager {
       final voiceMatch = s.voiceSatelliteOn && s.get(defs.voiceMatchEnabled);
       groundControl['voice_match_enabled'] = voiceMatch;
       if (voiceMatch) {
-        final chosen = s.get(defs.voiceMatchPolicy) == 'people';
-        final picked = defs
-            .decodeVoiceMatchPeople(s.get(defs.voiceMatchPeople))
-            .isNotEmpty;
-        groundControl['voice_match_policy'] = !chosen
-            ? 'anyone'
-            : (picked ? 'people' : 'enrolled');
+        final policy = s.get(defs.voiceMatchPolicy);
+        groundControl['voice_match_policy'] =
+            (policy == 'allowed' || policy == 'people') ? 'allowed' : 'anyone';
       }
       // Vision Match: the switch, each feature it runs on Ground Control
       // and, with Face Recognition on, the settings that act on faces. A
@@ -841,9 +837,6 @@ class AnalyticsManager extends Manager {
             groundControl['vision_match_show_actions'] = s.get(
               defs.visionMatchShowActions,
             );
-            // anyone or people for Detect faces and Finger gestures for,
-            // nobody or people for Skip the PIN for and Disable Lockdown
-            // Mode for.
             groundControl['vision_match_screensaver_faces'] = s.get(
               defs.screensaverFaceWho,
             );
@@ -853,18 +846,12 @@ class AnalyticsManager extends Manager {
             final lockdownOff = s.get(defs.lockdownFaceDisable);
             groundControl['vision_match_lockdown_off'] = lockdownOff;
             groundControl['vision_match_lockdown_relock'] =
-                lockdownOff == 'people' && s.get(defs.lockdownFaceRelock);
-            groundControl['vision_match_finger_gestures'] = s.get(
-              defs.gesturesFaceWho,
-            );
+                lockdownOff && s.get(defs.lockdownFaceRelock);
             groundControl['vision_match_calendar_focus'] = s.get(
               defs.calendarFaceFocus,
             );
             groundControl['vision_match_todo_focus'] = s.get(
               defs.todoFaceFocus,
-            );
-            groundControl['vision_match_glance_actions'] = s.get(
-              defs.screensaverGlanceFaceWho,
             );
             groundControl['vision_match_screensaver_lock'] =
                 s.visible(defs.screensaverFaceLock) &&

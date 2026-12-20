@@ -243,11 +243,15 @@ class ScreensaverManager extends Manager with WidgetsBindingObserver {
   /// Runs while the lock is open for a chosen person who is out of view.
   Timer? _faceLockOpen;
 
+  /// Evaluates whether any Ground Control person ID in [facesInView] is an
+  /// allowed user on this kiosk. When null, any recognized face counts.
+  bool Function(Set<String> facesInView)? allowedFaceInView;
+
   /// A chosen person was in view at the last look.
   bool _chosenInView = false;
 
-  /// The lock follows its setting, the session and who is in view. A
-  /// chosen person opens it for as long as they are in view and for
+  /// The lock follows its setting, the session and who is in view. An
+  /// allowed user opens it for as long as they are in view and for
   /// [faceLockOpenFor] after, so the screensaver takes their touches. Their
   /// face ends most screensavers on its own. This is for the ones it
   /// leaves up, such as a full screen Now Playing without Dismiss on
@@ -256,10 +260,9 @@ class ScreensaverManager extends Manager with WidgetsBindingObserver {
     final on = _faceLockOn;
     final chosen =
         on &&
-        defs.chosenInView(
-          _facesInView,
-          _settings.get(defs.screensaverFacePeople),
-        );
+        (allowedFaceInView != null
+            ? allowedFaceInView!(_facesInView)
+            : _facesInView.isNotEmpty);
     if (chosen || !on) {
       _faceLockOpen?.cancel();
       _faceLockOpen = null;
@@ -269,7 +272,7 @@ class ScreensaverManager extends Manager with WidgetsBindingObserver {
     _chosenInView = chosen;
     final locked = _active && on && !chosen && _faceLockOpen == null;
     if (!locked && faceLocked.value && _active && on) {
-      log.info(name, 'only the chosen people dismiss it: open for one');
+      log.info(name, 'only allowed users dismiss it: open for one');
     }
     faceLocked.value = locked;
   }
@@ -1852,15 +1855,10 @@ class ScreensaverManager extends Manager with WidgetsBindingObserver {
   bool get _faceCounts {
     if (!_settings.visible(defs.screensaverFaceWho)) return true;
     switch (_settings.get(defs.screensaverFaceWho)) {
-      // Recognized people, before the option went: the same as Chosen
-      // people with nobody chosen.
-      case 'recognized':
-        return _countedInView.isNotEmpty;
-      case 'people':
-        return defs.chosenInView(
-          _countedInView,
-          _settings.get(defs.screensaverFacePeople),
-        );
+      case 'allowed' || 'people' || 'recognized':
+        return allowedFaceInView != null
+            ? allowedFaceInView!(_countedInView)
+            : _countedInView.isNotEmpty;
       default:
         return true;
     }

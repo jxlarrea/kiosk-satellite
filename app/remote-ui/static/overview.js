@@ -14,6 +14,7 @@ import { showTab } from './tabs.js';
 import { attachSlider, showToast } from './widgets.js';
 import { companionScreenOn, linkText } from './companion.js';
 import { ALARM_ICON, alarmClockText } from './alarms.js';
+import { initOverviewActiveUser, paintOverviewActiveUser, refreshOverviewActiveUser } from './users.js';
 
 /* ---- Overview ----
    The first page, and for most visits the only one: what the kiosk needs
@@ -1177,6 +1178,7 @@ export function overviewShown() {
   paintRestartDeviceTile();
   refreshDndTile();
   refreshAlarmBanner();
+  refreshOverviewActiveUser();
   paintTaken();
   if (live && (!state.screenshotAt || Date.now() - state.screenshotAt > TICK_MS)) loadScreenshot();
 }
@@ -1191,13 +1193,14 @@ export async function initOverview() {
   paintShotBadge();
   paintSnapshotTile();
   paintBatterySaverTile();
-  await Promise.all([refreshHealth(), refreshVolume(), paintRestartDeviceTile(), refreshDndTile(), refreshAlarmBanner(), readMetricHistory()]);
+  await Promise.all([refreshHealth(), refreshVolume(), paintRestartDeviceTile(), refreshDndTile(), refreshAlarmBanner(), readMetricHistory(), initOverviewActiveUser()]);
 }
 
 document.addEventListener('ks-settings-cached', () => {
   paintHealth({filter: false});
   // A language change: the banner's words, from the status already held.
   paintAlarmBanner(alarmState);
+  paintOverviewActiveUser();
   paintShotMode();
   paintBatterySaverTile();
   renderQuickControls();

@@ -169,13 +169,30 @@ class _AlarmsScreenState extends State<_AlarmsScreen> {
   @override
   void initState() {
     super.initState();
-    final alarm = _focused();
+    final alarm = c.users.canManageAlarms ? _focused() : null;
+    if (!c.users.canManageAlarms) alarms.focus.value = null;
     if (alarm != null) {
       _draft = alarm;
       _step = _Step.details;
     }
     alarms.visible.addListener(_closeDialogs);
     alarms.focus.addListener(_takeFocus);
+    c.users.activeUser.addListener(_onPermissionsChanged);
+    c.users.revision.addListener(_onPermissionsChanged);
+  }
+
+  void _onPermissionsChanged() {
+    if (!mounted) return;
+    if (!c.users.canManageAlarms && _step != _Step.list) {
+      _popDialogs();
+      setState(() {
+        _draft = null;
+        _dirty = false;
+        _step = _Step.list;
+      });
+      return;
+    }
+    setState(() {});
   }
 
   /// The alarm openAlarms asked for, taken off the request.
@@ -183,6 +200,7 @@ class _AlarmsScreenState extends State<_AlarmsScreen> {
     final id = alarms.focus.value;
     if (id == null) return null;
     alarms.focus.value = null;
+    if (!c.users.canManageAlarms) return null;
     return alarms.alarms.value.where((a) => a.id == id).firstOrNull;
   }
 
@@ -223,10 +241,15 @@ class _AlarmsScreenState extends State<_AlarmsScreen> {
   void dispose() {
     alarms.visible.removeListener(_closeDialogs);
     alarms.focus.removeListener(_takeFocus);
+    c.users.activeUser.removeListener(_onPermissionsChanged);
+    c.users.revision.removeListener(_onPermissionsChanged);
     // Back, Home or the screensaver closed the overlay over an edit: keep
     // it, the way leaving the Nest Hub's page keeps it.
     final draft = _draft;
-    if (_step == _Step.details && draft != null && _dirty) {
+    if (_step == _Step.details &&
+        draft != null &&
+        _dirty &&
+        c.users.canManageAlarms) {
       // A change that would duplicate another alarm is dropped, as Done
       // would have refused it.
       unawaited(alarms.save(draft).then((_) {}, onError: (_) {}));
@@ -485,6 +508,7 @@ class _ListStep extends StatelessWidget {
     final s = l10n(context);
     final scheme = Theme.of(context).colorScheme;
     final gutter = compact ? 20.0 : 40.0;
+    final canManage = container.users.canManageAlarms;
     final button = FilledButton.icon(
       onPressed: onNew,
       icon: const Icon(Icons.add),
@@ -540,31 +564,36 @@ class _ListStep extends StatelessWidget {
                                 now: now,
                                 compact: compact,
                                 last: i == list.length - 1,
+                                canManage: canManage,
                                 snoozedUntil:
                                     status.phase == AlarmPhase.snoozed &&
                                         status.ids.contains(list[i].id)
                                     ? status.snoozedUntil
                                     : null,
-                                onTap: () => onOpen(list[i]),
+                                onTap: canManage ? () => onOpen(list[i]) : null,
                               ),
                           ],
                         ),
                       ),
               ),
-              // Outside the scroll view: a held scrollable stops its
-              // children answering, and this is the one button always here.
-              Padding(
-                padding: EdgeInsets.fromLTRB(
-                  gutter,
-                  12,
-                  gutter,
-                  compact ? 24 : 32,
-                ),
-                child: Align(
-                  alignment: compact ? Alignment.center : Alignment.centerLeft,
-                  child: button,
-                ),
-              ),
+              if (canManage)
+                // Outside the scroll view: a held scrollable stops its
+                // children answering, and this is the one button always here.
+                Padding(
+                  padding: EdgeInsets.fromLTRB(
+                    gutter,
+                    12,
+                    gutter,
+                    compact ? 24 : 32,
+                  ),
+                  child: Align(
+                    alignment:
+                        compact ? Alignment.center : Alignment.centerLeft,
+                    child: button,
+                  ),
+                )
+              else
+                SizedBox(height: compact ? 24 : 32),
             ],
           );
         },
@@ -580,6 +609,7 @@ class _AlarmRow extends StatelessWidget {
     required this.now,
     required this.compact,
     required this.last,
+    required this.canManage,
     required this.snoozedUntil,
     required this.onTap,
   });
@@ -587,9 +617,9 @@ class _AlarmRow extends StatelessWidget {
   final AppContainer container;
   final Alarm alarm;
   final DateTime now;
-  final bool compact, last;
+  final bool compact, last, canManage;
   final DateTime? snoozedUntil;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -663,7 +693,9 @@ class _AlarmRow extends StatelessWidget {
         ],
         Switch(
           value: alarm.on,
-          onChanged: (on) => container.alarms.setEnabled(alarm.id, on),
+          onChanged: canManage
+              ? (on) => container.alarms.setEnabled(alarm.id, on)
+              : null,
         ),
       ],
     );

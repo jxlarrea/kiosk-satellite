@@ -855,14 +855,22 @@ void main() {
       }.entries) {
         await settings.set(entry.key, entry.value);
       }
-      await settings.set(defs.screensaverFaceWho, 'people');
+      await settings.set(defs.screensaverFaceWho, 'allowed');
+      gestures.faceUnlocksScreensaverGesture = (ids) => ids.contains('ana');
       bus.publish(const ScreensaverStateChanged(active: true));
       await Future<void>.delayed(Duration.zero);
       await fire('clap');
-      // Fingers open to anyone are skipped too.
+      // Finger gesture with nobody allowed in view is skipped too.
       await fire('five');
       expect(executed, isEmpty);
-      await settings.set(defs.gesturesFaceWho, 'people');
+      bus.publish(
+        const FaceInViewChanged(
+          id: 'ana',
+          name: 'Ana',
+          people: [(id: 'ana', name: 'Ana')],
+        ),
+      );
+      await Future<void>.delayed(Duration.zero);
       await fire('five');
       await fire('clap');
       expect([for (final e in executed) e.$1], ['stopScreensaver']);
@@ -930,8 +938,8 @@ void main() {
       expect(executed, hasLength(4));
     });
 
-    test('Finger gestures for on Chosen people runs a finger gesture only '
-        'while a chosen person is recognized', () async {
+    test('role-based finger gesture gate runs a finger gesture only while '
+        'an allowed role is active or recognized in view', () async {
       await build(
         '[{"id":"two","trigger":{"type":"fingers","fingers":2},'
         '"action":{"type":"screensaver"}}]',
@@ -946,11 +954,9 @@ void main() {
         await settings.set(def, value);
       }
       await settings.set(defs.handGestureHoldSeconds, 0);
-      await settings.set(defs.gesturesFaceWho, 'people');
-      await settings.set(
-        defs.gesturesFacePeople,
-        '[{"id":"ana","name":"Ana"}]',
-      );
+      var guestAllows = false;
+      gestures.fingersAllowedForFaces = (ids) =>
+          guestAllows || ids.contains('ana');
       Future<void> show(int hands, int? fingers) async {
         bus.publish(PalmDetected(hands: hands, fingers: fingers));
         await Future<void>.delayed(Duration.zero);
@@ -968,23 +974,23 @@ void main() {
         await Future<void>.delayed(Duration.zero);
       }
 
-      // Nobody recognized: skipped.
+      // Nobody recognized while Guest forbids gestures: skipped.
       await show(1, 2);
       expect(executed, isEmpty);
       await show(0, null);
-      // Someone not chosen: skipped.
+      // Someone whose role forbids gestures: skipped.
       await see([(id: 'leo', name: 'Leo')]);
       await show(1, 2);
       expect(executed, isEmpty);
       await show(0, null);
-      // A chosen person in view, at the kiosk or not: it runs.
+      // An allowed user whose role grants gestures in view: it runs.
       await see([(id: 'leo', name: 'Leo'), (id: 'ana', name: 'Ana')]);
       await show(1, 2);
       expect(executed.map((e) => e.$1), ['startScreensaver']);
       await show(0, null);
-      // Anyone: it runs with nobody recognized.
+      // Guest role granting gestures: it runs with nobody recognized.
       await see([]);
-      await settings.set(defs.gesturesFaceWho, 'anyone');
+      guestAllows = true;
       await show(1, 2);
       expect(executed, hasLength(2));
     });

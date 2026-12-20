@@ -513,6 +513,7 @@ class AppContainer {
     homeAssistant.startUrlOverride = () => effectiveStartUrl;
     musicLibrary.maTokenForPicker = users.resolveMaTokenForPicker;
     musicLibrary.activeMaToken = () => effectiveMaToken;
+    musicLibrary.hiddenOverride = () => users.effectiveLibraryHidden;
     musicLibrary.resolveSpeakerMusic = (speaking) async {
       final u = speaking == null
           ? (users.activeUser.value.isGuest ? null : users.activeUser.value)
@@ -532,13 +533,53 @@ class AppContainer {
       final u = users.activeUser.value;
       return u.isGuest ? '' : u.name;
     };
+    voice.resolveVoiceMatchGate = users.resolveVoiceMatchGate;
+    groundControl.resolveVoiceMatchGate = users.resolveVoiceMatchGate;
     kiosk.users = users;
-    gestures.roleAllowsGestures = () =>
-        users.multiUserConfigured &&
-        users.activeRole.permissions.gesturesGlance;
-    glance.roleAllowsGlance = () =>
-        users.multiUserConfigured &&
-        users.activeRole.permissions.gesturesGlance;
+    screensaver.allowedFaceInView = users.anyAllowedUserInView;
+    motion.handsHeldOverride = () => users.multiUserConfigured
+        ? !(users.activeRole.permissions.gestures ||
+            groundControl.faceRecognition)
+        : (settings.get(kioskEnabled) && settings.get(kioskDisableGestures));
+    gestures.touchAndClapsAllowed = () => users.multiUserConfigured
+        ? users.activeRole.permissions.gestures
+        : !(settings.get(kioskEnabled) && settings.get(kioskDisableGestures));
+    gestures.fingerCameraArmed = () => users.multiUserConfigured
+        ? (users.activeRole.permissions.gestures ||
+            groundControl.faceRecognition)
+        : !(settings.get(kioskEnabled) && settings.get(kioskDisableGestures));
+    gestures.fingersAllowedForFaces = (inView) => users.multiUserConfigured
+        ? users.allowsFingerGestures(
+            facesInView: inView,
+            faceRecognitionActive: groundControl.faceRecognition,
+          )
+        : !(settings.get(kioskEnabled) && settings.get(kioskDisableGestures));
+    gestures.faceUnlocksScreensaverGesture = users.anyFaceInViewAllowsGestures;
+    gestures.roleAllowsAction = (a) => switch ('${a['type']}') {
+      'native_dashboard' => users.allowsNativeDashboardPath(
+        '${a['path'] ?? ''}',
+        effectiveStartUrl: effectiveStartUrl,
+      ),
+      'navigate' => users.allowsHaViewPath(
+        '${a['path'] ?? ''}',
+        effectiveStartUrl: effectiveStartUrl,
+        effectiveHomeViewPath: homeAssistant.viewPathOfUrl(effectiveStartUrl),
+      ),
+      'music_library' => users.canOpenMusicLibrary,
+      'music_assistant' => users.canOpenMusicAssistantWeb,
+      _ => true,
+    };
+    glance.evaluateTap = (inView, atKiosk) => users.multiUserConfigured
+        ? users.evaluateGlanceTap(
+            facesInView: inView,
+            atKiosk: atKiosk,
+            faceRecognitionActive: groundControl.faceRecognition,
+          )
+        : (
+            allowed: !(settings.get(kioskEnabled) &&
+                settings.get(kioskDisableGlanceActions)),
+            faceAllowedId: null,
+          );
     Speaking? resolvedSpeaking() => users.effectiveSpeaking(
       groundControl.speaking,
       voiceMatchActive: groundControl.voiceMatchOn,
@@ -570,6 +611,8 @@ class AppContainer {
     };
     todo.visibleToActiveUser = (l) =>
         users.todoListVisibleToActiveUser(l.entity, person: l.person);
+    todo.allowEditOverride = () => users.effectiveTodoAllowEdit;
+    todo.allowDeleteOverride = () => users.effectiveTodoAllowDelete;
     groundControl.personEntityOf = (id) =>
         users.thingsForGroundControlId(id)['person'];
     groundControl.mineOverride = (thing, speaker) {
@@ -616,7 +659,7 @@ class AppContainer {
       screensaverView: screensaver.activeView,
       cameraView: camera.activeViewId,
       mediaSummary: () => sendspin.mediaSummary,
-    );
+    )..haKioskModeOverride = () => users.effectiveHaKioskMode;
   }
 
   final bus = EventBus();
@@ -1643,6 +1686,8 @@ class _KioskDashboardTodo implements DashboardTodo {
     c.todo.items,
     c.todo.link,
     c.todo.pictures,
+    c.users.activeUser,
+    c.users.revision,
   ]);
 
   @override

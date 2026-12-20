@@ -18,11 +18,10 @@ import 'time_picker.dart';
 import 'toast.dart';
 
 /// Whether this kiosk lets people add and change events from the screen:
-/// Settings > Calendar > Editing, both off by default.
-bool calendarCanEdit(AppContainer c) => c.settings.get(defs.calendarAllowEdit);
+/// Settings > Calendar > Editing, overridden per role when configured.
+bool calendarCanEdit(AppContainer c) => c.users.effectiveCalendarAllowEdit;
 
-bool calendarCanDelete(AppContainer c) =>
-    c.settings.get(defs.calendarAllowDelete);
+bool calendarCanDelete(AppContainer c) => c.users.effectiveCalendarAllowDelete;
 
 /// The calendars New event offers: the ones whose integration takes new
 /// events, and the ones [event] is already on.

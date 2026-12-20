@@ -504,7 +504,7 @@ class KioskDrawer extends StatelessWidget {
       // header and sidebar decides whether a visitor may bring them back.
       case 'ha_kiosk':
         return item(
-          c.settings.get(defs.haKioskMode)
+          c.users.effectiveHaKioskMode
               ? Icons.fullscreen_exit
               : Icons.fullscreen,
           strings.drawerHaKiosk,
@@ -1405,7 +1405,7 @@ extension _MenuView on KioskDrawer {
     var name = label;
     switch (id) {
       case 'ha_kiosk':
-        on = c.settings.get(defs.haKioskMode);
+        on = c.users.effectiveHaKioskMode;
       case 'hold':
         on = c.settings.get(defs.haHoldMode);
         name = strings.compassHoldMode;

@@ -284,6 +284,8 @@ class _SendspinFullscreenViewState extends State<SendspinFullscreenView> {
     // whole layout, not just the row, so the view rebuilds with it.
     c.glance.entities.addListener(_onLayoutChanged);
     c.compassCenter.addListener(_onLayoutChanged);
+    c.users.activeUser.addListener(_onLayoutChanged);
+    c.users.revision.addListener(_onLayoutChanged);
     // The close and library buttons come and go with the lock, which a
     // chosen person opens while the view is up.
     c.screensaver.faceLocked.addListener(_onLayoutChanged);
@@ -306,6 +308,8 @@ class _SendspinFullscreenViewState extends State<SendspinFullscreenView> {
     c.sendspin.lyricsPending.removeListener(_onLayoutChanged);
     c.glance.entities.removeListener(_onLayoutChanged);
     c.compassCenter.removeListener(_onLayoutChanged);
+    c.users.activeUser.removeListener(_onLayoutChanged);
+    c.users.revision.removeListener(_onLayoutChanged);
     c.screensaver.faceLocked.removeListener(_onLayoutChanged);
     _settingsSub?.cancel();
     super.dispose();
@@ -398,14 +402,16 @@ class _SendspinFullscreenViewState extends State<SendspinFullscreenView> {
         // A screensaver only the chosen people dismiss takes no touches.
         !c.screensaver.faceLocked.value;
     final showPlayerChip =
-        c.settings.get(defs.sendspinSpeakerPill) &&
+        c.users.showNowPlayingSpeakerPill &&
         c.sendspin.playerChipName.isNotEmpty;
     // The way into the music library, beside the close button.
     final showLibrary =
         controls &&
         !widget.alongsideScreensaver &&
         c.settings.get(defs.libraryNowPlayingButton) &&
-        c.settings.get(defs.kioskAllowMusicLibrary) &&
+        (c.users.multiUserConfigured
+            ? c.users.canOpenMusicLibrary
+            : c.settings.get(defs.kioskAllowMusicLibrary)) &&
         c.musicLibrary.available.isNotEmpty &&
         !c.screensaver.faceLocked.value;
     // The queue panel (controls only: its button lives there) and the

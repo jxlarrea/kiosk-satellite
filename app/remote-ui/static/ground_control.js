@@ -5,7 +5,6 @@
 
 import { t, voiceText } from './localization.js';
 import { cmd, state } from './core.js';
-import { cachedList, pickItems } from './entity_picker.js';
 import { readOnlyRow } from './device.js';
 import { watchUpdates } from './live.js';
 import { messageBox } from './widgets.js';
@@ -92,96 +91,6 @@ export function renderGroundControl(tab) {
   }
 }
 
-/* ---- People, under Answer on Chosen people ---- */
-
-const PEOPLE_KEY = 'voice_match.people';
-
-// A person (mdi account).
-export const PERSON_ICON = 'M12,4A4,4 0 0,1 16,8A4,4 0 0,1 12,12A4,4 0 0,1 8,8A4,4 0 0,1 12,4M12,14C16.42,14 20,15.79 20,18V20H4V18C4,15.79 7.58,14 12,14Z';
-
-// Ground Control's status when the people list last loaded: its people are
-// known only once it is connected.
-let peopleStatus = null;
-
-// The picker's list key for a people setting: Voice Match's own, or
-// another setting stored the same way (Screensaver > Face Detection > People).
-function listKey(key) { return key === PEOPLE_KEY ? 'voice-match:people' : `ground-control:${key}`; }
-
-function chosenPeople(key = PEOPLE_KEY) {
-  try {
-    const list = JSON.parse(`${(state.settings || []).find((s) => s.key === key)?.value || '[]'}`);
-    return Array.isArray(list) ? list.filter((p) => p && typeof p.id === 'string' && p.id) : [];
-  } catch (_) {
-    return [];
-  }
-}
-
-// Everyone enrolled in Ground Control, then the chosen ones it no longer
-// has, dimmed, so a pick is never lost while Ground Control is away. The
-// device's voiceMatchPeopleSpec.
-export function voiceMatchPeopleSpec(key = PEOPLE_KEY) {
-  return {
-    key: listKey(key),
-    loader: async () => {
-      const r = await cmd('groundControlStatus', {}).catch(() => null);
-      peopleStatus = r?.ok ? r.data?.status ?? null : null;
-      const found = (r?.ok && Array.isArray(r.data?.people) ? r.data.people : [])
-        .filter((p) => p && p.id)
-        .map((p) => ({
-          id: String(p.id), name: String(p.name || p.id), sub: null,
-          iconPath: PERSON_ICON, group: '', available: true, raw: p,
-        }))
-        .sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
-      const ids = new Set(found.map((p) => p.id));
-      const gone = chosenPeople(key).filter((p) => !ids.has(p.id)).map((p) => ({
-        id: p.id, name: p.name || p.id, sub: null,
-        state: t('voiceMatchPeopleGone', {}, 'No longer in Ground Control'),
-        iconPath: PERSON_ICON, group: '', available: false, raw: p,
-      }));
-      return { items: [...found, ...gone], notes: {} };
-    },
-    searchHint: t('voiceMatchPeopleSearch', {}, 'Search people'),
-    emptyText: t('voiceMatchPeopleEmpty', {}, 'Nobody is enrolled in Ground Control yet.'),
-    noGroup: '', chips: false, headings: false, byGroupName: false, keep: null,
-    ordered: false,
-  };
-}
-
-export function peopleChosen(key = PEOPLE_KEY) { return chosenPeople(key).length > 0; }
-
-// The chosen people by the name each has now, at rest in the row.
-export function peopleText(key = PEOPLE_KEY) {
-  const items = cachedList(listKey(key))?.items || [];
-  const names = chosenPeople(key).map((p) => items.find((i) => i.id === p.id)?.name || p.name || p.id);
-  if (names.length) return names.join(', ');
-  return key === PEOPLE_KEY ? t('voiceMatchPeopleNone', {}, 'Anyone enrolled')
-    : t('screensaverFacePeopleNone', {}, 'Anyone recognized');
-}
-
-// Chosen people this Ground Control doesn't have, as after moving to
-// another one, or '' when there are none. The device's People row.
-export function peopleMissingText(key = PEOPLE_KEY) {
-  if (peopleStatus !== 'connected') return '';
-  const items = cachedList(listKey(key))?.items || [];
-  const missing = chosenPeople(key).filter((p) => !items.find((i) => i.id === p.id && i.available));
-  if (!missing.length) return '';
-  return t('voiceMatchPeopleMissing', { names: missing.map((p) => p.name || p.id).join(', ') },
-    'Not on this Ground Control: {names}. Choose again.');
-}
-
-// Opens the picker. Resolves to the value to store, named from the list so
-// a renamed person is stored under the new name, or null when dismissed.
-export async function openPeoplePicker(title, key = PEOPLE_KEY) {
-  const spec = voiceMatchPeopleSpec(key);
-  const stored = Object.fromEntries(chosenPeople(key).map((p) => [p.id, p.name]));
-  const ids = await pickItems({ title, spec, selected: chosenPeople(key).map((p) => p.id) });
-  if (!ids) return null;
-  const items = cachedList(spec.key)?.items || [];
-  return JSON.stringify(ids.map((id) => ({
-    id, name: items.find((i) => i.id === id)?.name || stored[id] || '',
-  })));
-}
-
 /* ---- The GC tag on settings outside Ground Control ---- */
 
 // MDI face-recognition and account-voice, the icons of Vision Match and Voice Match.
@@ -220,17 +129,5 @@ export function groundControlValueText(key) {
   if (typeof s.value === 'boolean') {
     return s.value ? t('groundControlValueOn', {}, 'On') : t('groundControlValueOff', {}, 'Off');
   }
-  const label = s.optionLabels?.[s.value] || String(s.value ?? '');
-  const peopleKey = {
-    'screensaver.face_who': 'screensaver.face_people',
-    'kiosk.face_skip_pin': 'kiosk.face_people',
-    'lockdown.face_disable': 'lockdown.face_people',
-    'gestures.face_who': 'gestures.face_people',
-    'screensaver.glance_face_who': 'screensaver.glance_face_people',
-  }[key];
-  if (peopleKey && s.value === 'people') {
-    const names = chosenPeople(peopleKey).map((p) => p.name || p.id);
-    if (names.length) return t('groundControlValuePeople', { option: label, names: names.join(', ') }, `${label}: ${names.join(', ')}`);
-  }
-  return label;
+  return s.optionLabels?.[s.value] || String(s.value ?? '');
 }

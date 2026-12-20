@@ -53,6 +53,9 @@ class PageStateManager extends Manager {
   /// a custom page's `prefers-color-scheme` answer with it.
   final pageDark = ValueNotifier<bool>(false);
 
+  /// Optional per-role override returning effective HA Kiosk Mode.
+  bool Function()? haKioskModeOverride;
+
   @override
   String get name => 'page_state';
 
@@ -98,6 +101,8 @@ class PageStateManager extends Manager {
       )
       ..add(bus.on<ScreensaverStateChanged>().listen((_) => _refresh()))
       ..add(bus.on<MediaSummaryChanged>().listen((_) => _refresh()))
+      ..add(bus.on<ActiveUserChanged>().listen((_) => _refresh()))
+      ..add(bus.on<UsersDirectoryChanged>().listen((_) => _refresh()))
       ..add(
         bus.on<FullscreenViewChanged>().listen((e) {
           if (e.view != 'nowPlaying') return;
@@ -153,7 +158,8 @@ class PageStateManager extends Manager {
       'kioskMode': kioskLocked(),
       'lockdownMode': lockdownActive(),
       'haKioskMode': {
-        'enabled': _settings.get(defs.haKioskMode),
+        'enabled':
+            haKioskModeOverride?.call() ?? _settings.get(defs.haKioskMode),
         'hideHeader': _settings.get(defs.haKioskHideHeader),
         'hideSidebar': _settings.get(defs.haKioskHideSidebar),
       },

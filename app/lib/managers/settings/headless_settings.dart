@@ -62,6 +62,7 @@ class HeadlessSettings {
     defs.visionMatchPresenceSensors.key,
     defs.visionMatchFaceRecognition.key,
     defs.visionMatchFaceConfirmsVoice.key,
+    defs.visionMatchLinkUsersSwitch.key,
     defs.visionMatchLinkFaceWho.key,
     defs.visionMatchLinkScreensaverLock.key,
     defs.visionMatchLinkFaceDarkLooks.key,
@@ -72,8 +73,6 @@ class HeadlessSettings {
     defs.visionMatchLinkKioskPin.key,
     defs.visionMatchLinkLockdownDisable.key,
     defs.visionMatchLinkLockdownRelock.key,
-    defs.visionMatchLinkGestureWho.key,
-    defs.visionMatchLinkGlanceWho.key,
     defs.visionMatchLinkCalendarFocus.key,
     defs.visionMatchLinkTodoFocus.key,
     defs.visionMatchHandGestures.key,
@@ -99,8 +98,6 @@ class HeadlessSettings {
     defs.alarmsSkipMinutes.key,
     // Gestures: the hand hold needs the camera.
     defs.handGestureHoldSeconds.key,
-    defs.gesturesFaceWho.key,
-    defs.gesturesFacePeople.key,
     // DLNA: everything is background audio here.
     defs.dlnaAudioBackground.key,
     // Users & Roles: no menu switcher, touch idle revert or camera profile switch without a screen.

@@ -9,7 +9,7 @@ import '../core/headless.dart';
 import '../l10n/messages.dart';
 import '../managers/calendar/calendar_model.dart'
     show calendarPalette, parseRgb;
-import '../managers/ground_control/mine.dart' show thingsOf;
+import '../managers/music_library/library_hidden.dart' show decodeLibraryHidden;
 import '../managers/settings/definitions.dart' as defs;
 import '../managers/users/user_model.dart';
 import 'color_picker.dart';
@@ -19,13 +19,44 @@ import 'kit.dart';
 import 'music_picker.dart';
 import 'profile_switcher.dart';
 import 'settings_screen.dart'
-    show SettingTile, closeSettingsSubpage, openSettingsSubpage;
+    show
+        SettingTile,
+        closeSettingsSubpage,
+        openSettingsSubpage,
+        showLibraryHiddenDialog;
 import 'settings_search.dart' show SearchLandingTarget;
 import 'theme.dart';
 import 'toast.dart';
 
 /// Second-level subpage slug under Users & Roles for creating a new user.
 const userAddSubpage = '_add';
+
+/// Second-level subpage slug under Users & Roles for creating a new role.
+const roleAddSubpage = 'role__add';
+
+/// Prefix for role subpage slugs (`role_<roleId>`).
+const roleSubpagePrefix = 'role_';
+
+bool isRoleSubpage(String subpage) => subpage.startsWith(roleSubpagePrefix);
+
+String roleSubpageKey([String? roleId]) =>
+    roleId == null ? roleAddSubpage : '$roleSubpagePrefix$roleId';
+
+String? roleIdFromSubpage(String subpage) =>
+    subpage == roleAddSubpage || !isRoleSubpage(subpage)
+    ? null
+    : subpage.substring(roleSubpagePrefix.length);
+
+IconData usersSubpageIcon(String subpage) {
+  if (subpage == userAddSubpage) return Icons.person_add_alt_1_outlined;
+  if (subpage == roleAddSubpage) return Icons.add_moderator_outlined;
+  if (isRoleSubpage(subpage)) {
+    return roleIdFromSubpage(subpage) == adminRoleId
+        ? Icons.admin_panel_settings_outlined
+        : Icons.badge_outlined;
+  }
+  return Icons.person_outline;
+}
 
 /// Settings > Users & Roles: manage local users, account links, customizable
 /// roles and per-kiosk default and allowed user profiles. Mirrored 1-for-1 in
@@ -300,20 +331,13 @@ class _UsersSettingsPanelState extends State<UsersSettingsPanel> {
     );
   }
 
-  Future<void> _editRole({KioskRole? existing}) async {
-    final outcome = await showDialog<_RoleDialogOutcome>(
-      context: context,
-      barrierDismissible: existing?.isAdminRole == true,
-      builder: (_) => _RoleEditDialog(existing: existing),
+  void _openRoleSubpage([KioskRole? existing]) {
+    openSettingsSubpage(
+      context,
+      c,
+      'Users & Roles',
+      roleSubpageKey(existing?.id),
     );
-    if (outcome == null || !mounted) return;
-    if (outcome.delete && existing != null) {
-      await _exec('usersDeleteRole', {'id': existing.id});
-      return;
-    }
-    if (outcome.payload != null) {
-      await _exec('usersSaveRole', outcome.payload!);
-    }
   }
 
   Future<void> _pickAllowedUsers() async {
@@ -646,7 +670,7 @@ class _UsersSettingsPanelState extends State<UsersSettingsPanel> {
                 title: Text(s.usersGuestName),
                 subtitle: Text(s.usersGuestSubtitle),
                 trailing: const Icon(Icons.chevron_right),
-                onTap: _busy ? null : () => _editRole(existing: guestRole),
+                onTap: _busy ? null : () => _openRoleSubpage(guestRole),
               ),
               SettingsRow(
                 leading: Icon(Icons.add, color: scheme.primary),
@@ -708,13 +732,14 @@ class _UsersSettingsPanelState extends State<UsersSettingsPanel> {
                         ),
                     ],
                   ),
-                  onTap: _busy ? null : () => _editRole(existing: role),
+                  onTap: _busy ? null : () => _openRoleSubpage(role),
                 ),
               SettingsRow(
                 leading: Icon(Icons.add, color: scheme.primary),
                 title: Text(s.usersAddRole),
                 subtitle: Text(s.usersAddRoleHint),
-                onTap: _busy ? null : () => _editRole(),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: _busy ? null : _openRoleSubpage,
               ),
             ],
           ),
@@ -1417,18 +1442,6 @@ class _UserEditSubpageState extends State<UserEditSubpage> {
           _groundControlId.isNotEmpty && gcIds.contains(_groundControlId)
           ? _groundControlId
           : '';
-      String? autoMatchedGcName;
-      if (effectiveGcValue.isEmpty && _personEntity.isNotEmpty) {
-        for (final gp in gcPeople) {
-          final pid = '${gp['id'] ?? ''}'.trim();
-          if (pid.isNotEmpty &&
-              thingsOf(pid, gcPeople)['person'] == _personEntity) {
-            final n = '${gp['name'] ?? ''}'.trim();
-            if (n.isNotEmpty) autoMatchedGcName = n;
-            break;
-          }
-        }
-      }
 
       final maIds = {
         for (final mu in _maUsers)
@@ -1757,7 +1770,9 @@ class _UserEditSubpageState extends State<UserEditSubpage> {
                 onPick: (picked) async {
                   final entityId = picked ?? '';
                   setState(() => _personEntity = entityId);
-                  if (_name.text.trim().isEmpty && entityId.isNotEmpty) {
+                  if (entityId.isNotEmpty &&
+                      (_name.text.trim().isEmpty ||
+                          _groundControlId.isEmpty)) {
                     final catalog = await PickCatalog.load(
                       'entities:person',
                       () => _loadDomainEntities(c.commands, 'person'),
@@ -1766,13 +1781,25 @@ class _UserEditSubpageState extends State<UserEditSubpage> {
                         .where((item) => item.id == entityId)
                         .map((item) => item.name)
                         .firstOrNull;
-                    if (mounted &&
-                        _name.text.trim().isEmpty &&
-                        friendly != null &&
-                        friendly.isNotEmpty) {
+                    if (mounted) {
                       setState(() {
-                        _name.text = friendly;
-                        _nameError = null;
+                        if (_name.text.trim().isEmpty &&
+                            friendly != null &&
+                            friendly.isNotEmpty) {
+                          _name.text = friendly;
+                          _nameError = null;
+                        }
+                        if (_groundControlId.isEmpty) {
+                          final matchedGc = _matchUnlinkedGcPersonId(
+                            c: c,
+                            editingUserId: existing?.id,
+                            personEntity: entityId,
+                            friendlyName: friendly ?? _name.text,
+                          );
+                          if (matchedGc.isNotEmpty) {
+                            _groundControlId = matchedGc;
+                          }
+                        }
                       });
                     }
                   }
@@ -1860,7 +1887,7 @@ class _UserEditSubpageState extends State<UserEditSubpage> {
                   description: s.usersFieldMaUserHint,
                   value: effectiveMaValue,
                   options: [
-                    ('', s.usersNone),
+                    ('', s.usersNotLinked),
                     for (final mu in _maUsers)
                       if ('${mu['userId'] ?? ''}'.isNotEmpty)
                         ('${mu['userId']}', _maUserLabel(mu)),
@@ -1944,13 +1971,10 @@ class _UserEditSubpageState extends State<UserEditSubpage> {
             children: [
               DropdownRow<String>(
                 title: s.usersFieldGroundControl,
-                description: autoMatchedGcName == null
-                    ? s.usersFieldGroundControlHint
-                    : '${s.usersFieldGroundControlHint} '
-                          '${s.usersGroundControlMatchedTo(autoMatchedGcName)}',
+                description: s.usersFieldGroundControlHint,
                 value: effectiveGcValue,
                 options: [
-                  ('', s.usersAutoMatchHa),
+                  ('', s.usersNotLinked),
                   for (final g in gcPeople)
                     ('${g['id']}'.trim(), '${g['name'] ?? g['id']}'.trim()),
                 ],
@@ -1998,41 +2022,241 @@ class _UserEditSubpageState extends State<UserEditSubpage> {
   );
 }
 
-class _RoleDialogOutcome {
-  const _RoleDialogOutcome({this.payload, this.delete = false});
-  final Map<String, Object?>? payload;
-  final bool delete;
+String _matchUnlinkedGcPersonId({
+  required AppContainer c,
+  required String? editingUserId,
+  required String personEntity,
+  required String friendlyName,
+}) {
+  final taken = {
+    for (final u in c.users.users.value)
+      if (u.id != editingUserId && u.groundControlId.isNotEmpty)
+        u.groundControlId,
+  };
+  final nameLower = friendlyName.trim().toLowerCase();
+  final slugLower = personEntity.startsWith('person.')
+      ? personEntity.substring('person.'.length).trim().toLowerCase()
+      : '';
+  if (nameLower.isEmpty && slugLower.isEmpty) return '';
+  for (final gp in c.groundControl.people) {
+    final pid = '${gp['id'] ?? ''}'.trim();
+    if (pid.isEmpty || taken.contains(pid)) continue;
+    final gpName = '${gp['name'] ?? ''}'.trim().toLowerCase();
+    if (gpName.isEmpty) continue;
+    if ((nameLower.isNotEmpty && gpName == nameLower) ||
+        (slugLower.isNotEmpty && gpName == slugLower)) {
+      return pid;
+    }
+  }
+  return '';
 }
 
-class _RoleEditDialog extends StatefulWidget {
-  const _RoleEditDialog({this.existing});
+/// Second-level settings subpage for adding or editing a role, grouped by
+/// feature section with 3-state capability overrides. Mirrored 1-for-1 in
+/// users.js.
+class RoleEditSubpage extends StatefulWidget {
+  const RoleEditSubpage({
+    super.key,
+    required this.container,
+    this.roleId,
+  });
 
-  final KioskRole? existing;
+  final AppContainer container;
+  final String? roleId;
 
   @override
-  State<_RoleEditDialog> createState() => _RoleEditDialogState();
+  State<RoleEditSubpage> createState() => _RoleEditSubpageState();
 }
 
-class _RoleEditDialogState extends State<_RoleEditDialog> {
-  final _nameKey = GlobalKey();
+class _RoleEditSubpageState extends State<RoleEditSubpage> {
+  AppContainer get c => widget.container;
+
+  KioskRole? get _existing {
+    final id = widget.roleId;
+    if (id == null) return null;
+    for (final r in c.users.roles.value) {
+      if (r.id == id) return r;
+    }
+    return null;
+  }
+
+  bool get _isEdit => widget.roleId != null;
+
+  final _nameRowKey = GlobalKey();
   final _nameFocus = FocusNode();
-  late final TextEditingController _name = TextEditingController(
-    text: widget.existing?.name ?? '',
-  );
-  late RolePermissions _perms =
-      widget.existing?.permissions ?? RolePermissions.householdDefault;
-  String? _error;
+  late TextEditingController _name;
+  late String _lastValidSavedName;
+  late RolePermissions _perms;
+  late RolePermissions _nonAdminSnapshot;
+  Timer? _nameSaveTimer;
+  Future<void> _liveSaveChain = Future<void>.value();
+  bool _saving = false;
+  String? _nameError;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadRoleState();
+    _nameFocus.addListener(() {
+      if (!_nameFocus.hasFocus && _isEdit) {
+        _scheduleNameLiveSave(immediate: true);
+      }
+    });
+  }
+
+  @override
+  void didUpdateWidget(covariant RoleEditSubpage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.roleId != widget.roleId) {
+      _nameSaveTimer?.cancel();
+      _name.dispose();
+      _loadRoleState();
+    }
+  }
+
+  void _loadRoleState() {
+    final ex = _existing;
+    final initialName = ex == null
+        ? ''
+        : ex.isAdminRole
+        ? 'Admin'
+        : ex.isGuestRole
+        ? 'Guest'
+        : ex.name;
+    _name = TextEditingController(text: initialName);
+    _lastValidSavedName = initialName.trim();
+    _perms = ex?.permissions ?? RolePermissions.householdDefault;
+    _nonAdminSnapshot = _perms.admin
+        ? RolePermissions.householdDefault
+        : _perms;
+    _nameError = null;
+  }
 
   @override
   void dispose() {
+    _nameSaveTimer?.cancel();
     _nameFocus.dispose();
     _name.dispose();
     super.dispose();
   }
 
+  void _saveLive() {
+    if (!_isEdit) return;
+    final ex = _existing;
+    if (ex == null) return;
+    final trimmed = ex.isAdminRole
+        ? 'Admin'
+        : ex.isGuestRole
+        ? 'Guest'
+        : _name.text.trim();
+    if (!ex.isAdminRole && !ex.isGuestRole) {
+      if (trimmed.isEmpty) {
+        if (_nameError == null && mounted) {
+          setState(() => _nameError = l10n(context).usersErrorNameRequired);
+        }
+        return;
+      }
+      _lastValidSavedName = trimmed;
+    }
+    final nameToSave = trimmed.isEmpty ? _lastValidSavedName : trimmed;
+    final payload = <String, Object?>{
+      'id': ex.id,
+      'name': nameToSave,
+      'permissions': _perms.toJson(),
+    };
+    _liveSaveChain = _liveSaveChain.then((_) async {
+      final r = await c.commands.execute('usersSaveRole', payload);
+      if (!mounted) return;
+      if (!r.ok) {
+        showToast(
+          context,
+          title: l10n(context).usersTitle,
+          message: r.error,
+          kind: ToastKind.error,
+        );
+      }
+    });
+  }
+
+  void _scheduleNameLiveSave({bool immediate = false}) {
+    if (!_isEdit) return;
+    _nameSaveTimer?.cancel();
+    if (immediate) {
+      _saveLive();
+      return;
+    }
+    _nameSaveTimer = Timer(const Duration(milliseconds: 450), _saveLive);
+  }
+
+  void _updatePerms(RolePermissions next) {
+    setState(() {
+      _perms = next;
+      if (!next.admin) _nonAdminSnapshot = next;
+    });
+    _saveLive();
+  }
+
+  void _toggleAdmin(bool v) {
+    if (v) {
+      if (!_perms.admin) _nonAdminSnapshot = _perms;
+      _updatePerms(RolePermissions.all);
+    } else {
+      _updatePerms(_nonAdminSnapshot.copyWith(admin: false));
+    }
+  }
+
+  void _scrollToName() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final ctx = _nameRowKey.currentContext;
+      if (ctx != null) {
+        unawaited(
+          Scrollable.ensureVisible(
+            ctx,
+            duration: const Duration(milliseconds: 260),
+            curve: Curves.easeOutCubic,
+            alignment: 0.25,
+          ),
+        );
+      }
+      _nameFocus.requestFocus();
+    });
+  }
+
+  Future<void> _createRole() async {
+    if (_saving) return;
+    final s = l10n(context);
+    final trimmed = _name.text.trim();
+    if (trimmed.isEmpty) {
+      setState(() => _nameError = s.usersErrorNameRequired);
+      _scrollToName();
+      return;
+    }
+    setState(() {
+      _saving = true;
+      _nameError = null;
+    });
+    final r = await c.commands.execute('usersSaveRole', {
+      'name': trimmed,
+      'permissions': _perms.toJson(),
+    });
+    if (!mounted) return;
+    setState(() => _saving = false);
+    if (!r.ok) {
+      showToast(
+        context,
+        title: s.usersTitle,
+        message: r.error,
+        kind: ToastKind.error,
+      );
+      return;
+    }
+    closeSettingsSubpage(context);
+  }
+
   Future<void> _confirmRemove() async {
-    final existing = widget.existing;
-    if (existing == null || !existing.removable) return;
+    final existing = _existing;
+    if (existing == null || !existing.removable || _saving) return;
     final s = l10n(context);
     final label = localizedRoleName(context, existing);
     final ok = await showConfirmDialog(
@@ -2043,39 +2267,174 @@ class _RoleEditDialogState extends State<_RoleEditDialog> {
       destructive: true,
     );
     if (!ok || !mounted) return;
-    Navigator.pop(context, const _RoleDialogOutcome(delete: true));
-  }
-
-  void _save() {
-    final isGuest = widget.existing?.isGuestRole == true;
-    final trimmed = _name.text.trim();
-    if (!isGuest && trimmed.isEmpty) {
-      setState(() => _error = l10n(context).usersErrorNameRequired);
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted) return;
-        final ctx = _nameKey.currentContext;
-        if (ctx != null) {
-          unawaited(
-            Scrollable.ensureVisible(
-              ctx,
-              duration: const Duration(milliseconds: 220),
-              curve: Curves.easeOutCubic,
-            ),
-          );
-        }
-        _nameFocus.requestFocus();
-      });
+    setState(() => _saving = true);
+    final r = await c.commands.execute('usersDeleteRole', {'id': existing.id});
+    if (!mounted) return;
+    setState(() => _saving = false);
+    if (!r.ok) {
+      showToast(
+        context,
+        title: s.usersTitle,
+        message: r.error,
+        kind: ToastKind.error,
+      );
       return;
     }
-    Navigator.pop(
+    closeSettingsSubpage(context);
+  }
+
+  Future<void> _pickLibraryHidden() async {
+    final s = l10n(context);
+    final String initial =
+        _perms.libraryHidden ?? c.settings.get(defs.libraryHidden);
+    final picked = await showLibraryHiddenDialog(
       context,
-      _RoleDialogOutcome(
-        payload: {
-          if (widget.existing != null) 'id': widget.existing!.id,
-          'name': isGuest ? 'Guest' : trimmed,
-          'permissions': _perms.toJson(),
-        },
-      ),
+      container: c,
+      title: Text(s.usersPermLibraryHiddenTitle),
+      initialValue: initial,
+      resetLabel: _perms.libraryHidden != null
+          ? s.usersOverrideKioskSetting
+          : null,
+    );
+    if (picked == null || !mounted) return;
+    _updatePerms(
+      _perms.copyWith(libraryHidden: picked == 'default' ? null : picked),
+    );
+  }
+
+  Widget _fieldBox(BuildContext context, Widget child) =>
+      tightPane(context) ? child : SizedBox(width: 260, child: child);
+
+  InputDecoration _inputDecoration(
+    BuildContext context, {
+    bool hasError = false,
+  }) {
+    if (!hasError) return const InputDecoration();
+    final errorColor = Theme.of(context).colorScheme.error;
+    final border = OutlineInputBorder(
+      borderRadius: BorderRadius.circular(Ks.radiusControl),
+      borderSide: BorderSide(color: errorColor, width: 1.5),
+    );
+    return InputDecoration(
+      enabledBorder: border,
+      focusedBorder: border,
+    );
+  }
+
+  Widget _switchRow({
+    required String title,
+    required String subtitle,
+    required bool value,
+    required ValueChanged<bool>? onChanged,
+  }) => SettingsRow(
+    title: Text(title),
+    subtitle: Text(subtitle),
+    trailing: Switch(value: value, onChanged: onChanged),
+    onTap: onChanged == null ? null : () => onChanged(!value),
+  );
+
+  Widget _overrideRow({
+    Key? key,
+    required BuildContext context,
+    required String title,
+    required String subtitle,
+    required RoleOverride value,
+    required ValueChanged<RoleOverride>? onChanged,
+  }) {
+    final s = l10n(context);
+    final dropdown = DropdownButtonFormField<String>(
+      key: key,
+      initialValue: value.jsonValue,
+      isExpanded: true,
+      items: [
+        DropdownMenuItem(
+          value: RoleOverride.inherit.jsonValue,
+          child: Text(s.usersOverrideKioskSetting),
+        ),
+        DropdownMenuItem(
+          value: RoleOverride.allow.jsonValue,
+          child: Text(s.usersOverrideAllow),
+        ),
+        DropdownMenuItem(
+          value: RoleOverride.block.jsonValue,
+          child: Text(s.usersOverrideBlock),
+        ),
+      ],
+      onChanged: onChanged == null
+          ? null
+          : (picked) {
+              if (picked == null) return;
+              onChanged(RoleOverride.fromJson(picked));
+            },
+    );
+    return SettingsRow(
+      stack: true,
+      title: Text(title),
+      subtitle: Text(subtitle),
+      trailing: _fieldBox(context, dropdown),
+    );
+  }
+
+  Widget _haKioskModeRow(BuildContext context) {
+    final s = l10n(context);
+    final dropdown = DropdownButtonFormField<String>(
+      key: ValueKey('ha-kiosk-${_perms.haKioskMode.jsonValue}'),
+      initialValue: _perms.haKioskMode.jsonValue,
+      isExpanded: true,
+      items: [
+        DropdownMenuItem(
+          value: RoleHaKioskMode.inherit.jsonValue,
+          child: Text(s.usersOverrideKioskSetting),
+        ),
+        DropdownMenuItem(
+          value: RoleHaKioskMode.enabled.jsonValue,
+          child: Text(s.usersOverrideEnabled),
+        ),
+        DropdownMenuItem(
+          value: RoleHaKioskMode.disabled.jsonValue,
+          child: Text(s.usersOverrideDisabled),
+        ),
+      ],
+      onChanged: _saving
+          ? null
+          : (picked) {
+              if (picked == null) return;
+              _updatePerms(
+                _perms.copyWith(haKioskMode: RoleHaKioskMode.fromJson(picked)),
+              );
+            },
+    );
+    return SettingsRow(
+      stack: true,
+      title: Text(s.usersPermHaKioskTitle),
+      subtitle: Text(s.usersPermHaKioskDesc),
+      trailing: _fieldBox(context, dropdown),
+    );
+  }
+
+  Widget _libraryHiddenRow(BuildContext context) {
+    final s = l10n(context);
+    final override = _perms.libraryHidden;
+    final String summary;
+    if (override == null) {
+      summary = s.usersOverrideKioskSetting;
+    } else {
+      final count = decodeLibraryHidden(
+        override,
+      ).values.fold(0, (sum, ids) => sum + ids.length);
+      summary = count == 0
+          ? deviceText(context, 'All')
+          : s.libraryHiddenCount('$count');
+    }
+    final box = ChoiceBox(
+      text: summary,
+      onTap: _saving ? null : _pickLibraryHidden,
+    );
+    return SettingsRow(
+      stack: true,
+      title: Text(s.usersPermLibraryHiddenTitle),
+      subtitle: Text(s.usersPermLibraryHiddenDesc),
+      trailing: _fieldBox(context, box),
     );
   }
 
@@ -2083,233 +2442,400 @@ class _RoleEditDialogState extends State<_RoleEditDialog> {
   Widget build(BuildContext context) {
     final s = l10n(context);
     final scheme = Theme.of(context).colorScheme;
-    final isAdmin = widget.existing?.isAdminRole == true;
-    final isGuest = widget.existing?.isGuestRole == true;
+    final existing = _existing;
+    final isAdminRole = existing?.isAdminRole == true;
+    final isGuestRole = existing?.isGuestRole == true;
+    final adminOn = isAdminRole || _perms.admin;
 
-    Widget permTile({
-      required String title,
-      required String subtitle,
-      required bool value,
-      required ValueChanged<bool>? onChanged,
-    }) => SwitchListTile(
-      contentPadding: EdgeInsets.zero,
-      title: Text(title),
-      subtitle: Text(subtitle),
-      value: value,
-      onChanged: onChanged,
-    );
+    final String? nameSubtitle = isAdminRole
+        ? s.usersRoleBuiltInAdminHint
+        : isGuestRole
+        ? s.usersRoleBuiltInGuestHint
+        : _isEdit
+        ? s.usersRoleAutoSaveHint
+        : null;
 
-    final permTiles = <Widget>[
-      if (!isGuest)
-        permTile(
-          title: s.usersPermAdminTitle,
-          subtitle: s.usersPermAdminDesc,
-          value: _perms.admin,
-          onChanged: (v) => setState(() => _perms = _perms.copyWith(admin: v)),
-        ),
-      permTile(
-        title: s.usersPermSwitchProfilesTitle,
-        subtitle: s.usersPermSwitchProfilesDesc,
-        value: _perms.admin || _perms.switchProfiles,
-        onChanged: _perms.admin
-            ? null
-            : (v) =>
-                  setState(() => _perms = _perms.copyWith(switchProfiles: v)),
-      ),
-      permTile(
-        title: s.usersPermLockdownTitle,
-        subtitle: s.usersPermLockdownDesc,
-        value: _perms.admin || _perms.unlockLockdown,
-        onChanged: _perms.admin
-            ? null
-            : (v) =>
-                  setState(() => _perms = _perms.copyWith(unlockLockdown: v)),
-      ),
-      permTile(
-        title: s.usersPermDashboardsTitle,
-        subtitle: s.usersPermDashboardsDesc,
-        value: _perms.admin || _perms.dashboards,
-        onChanged: _perms.admin
-            ? null
-            : (v) => setState(() => _perms = _perms.copyWith(dashboards: v)),
-      ),
-      permTile(
-        title: s.usersPermMediaTitle,
-        subtitle: s.usersPermMediaDesc,
-        value: _perms.admin || _perms.media,
-        onChanged: _perms.admin
-            ? null
-            : (v) => setState(() => _perms = _perms.copyWith(media: v)),
-      ),
-      permTile(
-        title: s.usersPermAlarmsTimersTitle,
-        subtitle: s.usersPermAlarmsTimersDesc,
-        value: _perms.admin || _perms.alarmsTimers,
-        onChanged: _perms.admin
-            ? null
-            : (v) => setState(() => _perms = _perms.copyWith(alarmsTimers: v)),
-      ),
-      permTile(
-        title: s.usersPermCalendarTodoTitle,
-        subtitle: s.usersPermCalendarTodoDesc,
-        value: _perms.admin || _perms.calendarTodo,
-        onChanged: _perms.admin
-            ? null
-            : (v) => setState(() => _perms = _perms.copyWith(calendarTodo: v)),
-      ),
-      permTile(
-        title: s.usersPermCamerasTitle,
-        subtitle: s.usersPermCamerasDesc,
-        value: _perms.admin || _perms.cameras,
-        onChanged: _perms.admin
-            ? null
-            : (v) => setState(() => _perms = _perms.copyWith(cameras: v)),
-      ),
-      permTile(
-        title: s.usersPermIntercomTitle,
-        subtitle: s.usersPermIntercomDesc,
-        value: _perms.admin || _perms.intercom,
-        onChanged: _perms.admin
-            ? null
-            : (v) => setState(() => _perms = _perms.copyWith(intercom: v)),
-      ),
-      permTile(
-        title: s.usersPermAppsTitle,
-        subtitle: s.usersPermAppsDesc,
-        value: _perms.admin || _perms.apps,
-        onChanged: _perms.admin
-            ? null
-            : (v) => setState(() => _perms = _perms.copyWith(apps: v)),
-      ),
-      permTile(
-        title: s.usersPermControlsTitle,
-        subtitle: s.usersPermControlsDesc,
-        value: _perms.admin || _perms.controls,
-        onChanged: _perms.admin
-            ? null
-            : (v) => setState(() => _perms = _perms.copyWith(controls: v)),
-      ),
-      permTile(
-        title: s.usersPermGesturesGlanceTitle,
-        subtitle: s.usersPermGesturesGlanceDesc,
-        value: _perms.admin || _perms.gesturesGlance,
-        onChanged: _perms.admin
-            ? null
-            : (v) =>
-                  setState(() => _perms = _perms.copyWith(gesturesGlance: v)),
-      ),
-    ];
+    final displayNameValue = isAdminRole
+        ? localizedRoleName(context, KioskRole.builtInAdmin)
+        : isGuestRole
+        ? localizedRoleName(context, KioskRole.builtInGuest)
+        : null;
 
-    return AlertDialog(
-      insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-      title: Text(
-        widget.existing == null
-            ? s.usersAddRole
-            : localizedRoleName(context, widget.existing!),
-      ),
-      content: SizedBox(
-        width: 480,
-        child: EdgeFade(
-          child: SingleChildScrollView(
-            child: Column(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SectionHeading(s.usersSectionRole),
+        SettingsCard(
+          children: [
+            Column(
+              key: _nameRowKey,
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: 16,
               children: [
-                Column(
-                  key: _nameKey,
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    LabeledField(
-                      label: s.usersFieldRoleName,
-                      child: TextField(
-                        controller: _name,
-                        focusNode: _nameFocus,
-                        enabled: !isAdmin && !isGuest,
-                        textCapitalization: TextCapitalization.words,
-                        onChanged: (_) {
-                          if (_error != null) setState(() => _error = null);
-                        },
-                        decoration: _error == null
-                            ? const InputDecoration()
-                            : InputDecoration(
-                                enabledBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(
-                                    Ks.radiusControl,
-                                  ),
-                                  borderSide: BorderSide(
-                                    color: scheme.error,
-                                    width: 1.5,
-                                  ),
-                                ),
-                                focusedBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(
-                                    Ks.radiusControl,
-                                  ),
-                                  borderSide: BorderSide(
-                                    color: scheme.error,
-                                    width: 1.5,
-                                  ),
-                                ),
-                              ),
-                      ),
-                    ),
-                    if (_error != null)
-                      _fieldErrorRow(
-                        context,
-                        _error!,
-                        padding: const EdgeInsets.only(top: 6),
-                      ),
-                  ],
+                SettingsRow(
+                  stack: true,
+                  title: Text(s.usersFieldRoleName),
+                  subtitle: nameSubtitle == null ? null : Text(nameSubtitle),
+                  trailing: _fieldBox(
+                    context,
+                    displayNameValue != null
+                        ? TextFormField(
+                            key: ValueKey('fixed-role-name-$displayNameValue'),
+                            initialValue: displayNameValue,
+                            enabled: false,
+                          )
+                        : TextField(
+                            controller: _name,
+                            focusNode: _nameFocus,
+                            enabled: !_saving,
+                            textCapitalization: TextCapitalization.words,
+                            decoration: _inputDecoration(
+                              context,
+                              hasError: _nameError != null,
+                            ),
+                            onChanged: (_) {
+                              if (_nameError != null) {
+                                setState(() => _nameError = null);
+                              }
+                              _scheduleNameLiveSave();
+                            },
+                            onSubmitted: (_) =>
+                                _scheduleNameLiveSave(immediate: true),
+                          ),
+                  ),
                 ),
-                if (isAdmin)
-                  Container(
-                    padding: const EdgeInsets.all(14),
-                    decoration: BoxDecoration(
-                      color: scheme.surfaceContainerHigh,
-                      borderRadius: BorderRadius.circular(Ks.radiusControl),
-                    ),
-                    child: Text(
-                      s.usersAdminRoleFixedNote,
-                      style: TextStyle(
-                        fontSize: 13.5,
-                        color: scheme.onSurfaceVariant,
+                if (_nameError != null) _fieldErrorRow(context, _nameError!),
+              ],
+            ),
+            if (isAdminRole)
+              SettingsRow(
+                title: Text(
+                  s.usersAdminRoleFixedNote,
+                  style: TextStyle(
+                    fontSize: 13.5,
+                    color: scheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
+          ],
+        ),
+
+        if (!isAdminRole) ...[
+          SectionHeading(s.usersSectionGeneralSecurity),
+          SettingsCard(
+            children: [
+              if (!isGuestRole)
+                _switchRow(
+                  title: s.usersPermAdminTitle,
+                  subtitle: s.usersPermAdminDesc,
+                  value: _perms.admin,
+                  onChanged: _saving ? null : _toggleAdmin,
+                ),
+              if (!adminOn) ...[
+                _switchRow(
+                  title: s.usersPermSwitchProfilesTitle,
+                  subtitle: s.usersPermSwitchProfilesDesc,
+                  value: _perms.switchProfiles,
+                  onChanged: _saving
+                      ? null
+                      : (v) => _updatePerms(_perms.copyWith(switchProfiles: v)),
+                ),
+                _switchRow(
+                  title: s.usersPermLockdownTitle,
+                  subtitle: s.usersPermLockdownDesc,
+                  value: _perms.unlockLockdown,
+                  onChanged: _saving
+                      ? null
+                      : (v) => _updatePerms(_perms.copyWith(unlockLockdown: v)),
+                ),
+                _switchRow(
+                  title: s.usersPermControlsTitle,
+                  subtitle: s.usersPermControlsDesc,
+                  value: _perms.controls,
+                  onChanged: _saving
+                      ? null
+                      : (v) => _updatePerms(_perms.copyWith(controls: v)),
+                ),
+                _switchRow(
+                  title: s.usersPermGesturesTitle,
+                  subtitle: s.usersPermGesturesDesc,
+                  value: _perms.gestures,
+                  onChanged: _saving
+                      ? null
+                      : (v) => _updatePerms(_perms.copyWith(gestures: v)),
+                ),
+                _switchRow(
+                  title: s.usersPermGlanceTitle,
+                  subtitle: s.usersPermGlanceDesc,
+                  value: _perms.glanceActions,
+                  onChanged: _saving
+                      ? null
+                      : (v) => _updatePerms(_perms.copyWith(glanceActions: v)),
+                ),
+              ],
+            ],
+          ),
+
+          if (!adminOn) ...[
+            SectionHeading(s.usersSectionDashboards),
+            SettingsCard(
+              children: [
+                _switchRow(
+                  title: s.usersPermDashboardsTitle,
+                  subtitle: s.usersPermDashboardsDesc,
+                  value: _perms.dashboards,
+                  onChanged: _saving
+                      ? null
+                      : (v) => _updatePerms(_perms.copyWith(dashboards: v)),
+                ),
+                if (_perms.dashboards) ...[
+                  _haKioskModeRow(context),
+                  _switchRow(
+                    title: s.usersPermOtherDashboardsTitle,
+                    subtitle: s.usersPermOtherDashboardsDesc,
+                    value: _perms.otherDashboards,
+                    onChanged: _saving
+                        ? null
+                        : (v) =>
+                              _updatePerms(_perms.copyWith(otherDashboards: v)),
+                  ),
+                ],
+              ],
+            ),
+
+            SectionHeading(s.usersSectionMedia),
+            SettingsCard(
+              children: [
+                _switchRow(
+                  title: s.usersPermMediaTitle,
+                  subtitle: s.usersPermMediaDesc,
+                  value: _perms.media,
+                  onChanged: _saving
+                      ? null
+                      : (v) => _updatePerms(_perms.copyWith(media: v)),
+                ),
+                if (_perms.media) ...[
+                  _switchRow(
+                    title: s.usersPermMusicLibraryTitle,
+                    subtitle: s.usersPermMusicLibraryDesc,
+                    value: _perms.musicLibrary,
+                    onChanged: _saving
+                        ? null
+                        : (v) =>
+                              _updatePerms(_perms.copyWith(musicLibrary: v)),
+                  ),
+                  if (_perms.musicLibrary) ...[
+                    _overrideRow(
+                      context: context,
+                      key: ValueKey(
+                        'lib-src-${_perms.librarySource.jsonValue}',
                       ),
+                      title: s.usersPermLibrarySourceTitle,
+                      subtitle: s.usersPermLibrarySourceDesc,
+                      value: _perms.librarySource,
+                      onChanged: _saving
+                          ? null
+                          : (v) =>
+                                _updatePerms(_perms.copyWith(librarySource: v)),
                     ),
-                  )
-                else
-                  Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      for (final (i, tile) in permTiles.indexed) ...[
-                        if (i > 0) const Divider(height: 1),
-                        tile,
-                      ],
-                    ],
+                    _overrideRow(
+                      context: context,
+                      key: ValueKey(
+                        'lib-spk-${_perms.librarySpeaker.jsonValue}',
+                      ),
+                      title: s.usersPermLibrarySpeakerTitle,
+                      subtitle: s.usersPermLibrarySpeakerDesc,
+                      value: _perms.librarySpeaker,
+                      onChanged: _saving
+                          ? null
+                          : (v) => _updatePerms(
+                              _perms.copyWith(librarySpeaker: v),
+                            ),
+                    ),
+                    _libraryHiddenRow(context),
+                  ],
+                  _switchRow(
+                    title: s.usersPermMaWebTitle,
+                    subtitle: s.usersPermMaWebDesc,
+                    value: _perms.musicAssistantWeb,
+                    onChanged: _saving
+                        ? null
+                        : (v) => _updatePerms(
+                            _perms.copyWith(musicAssistantWeb: v),
+                          ),
+                  ),
+                  _overrideRow(
+                    context: context,
+                    key: ValueKey(
+                      'np-spk-${_perms.nowPlayingSpeaker.jsonValue}',
+                    ),
+                    title: s.usersPermNowPlayingSpeakerTitle,
+                    subtitle: s.usersPermNowPlayingSpeakerDesc,
+                    value: _perms.nowPlayingSpeaker,
+                    onChanged: _saving
+                        ? null
+                        : (v) => _updatePerms(
+                            _perms.copyWith(nowPlayingSpeaker: v),
+                          ),
+                  ),
+                ],
+              ],
+            ),
+
+            SectionHeading(s.usersSectionCalendarTodo),
+            SettingsCard(
+              children: [
+                _switchRow(
+                  title: s.usersPermCalendarTodoTitle,
+                  subtitle: s.usersPermCalendarTodoDesc,
+                  value: _perms.calendarTodo,
+                  onChanged: _saving
+                      ? null
+                      : (v) => _updatePerms(_perms.copyWith(calendarTodo: v)),
+                ),
+                if (_perms.calendarTodo) ...[
+                  _overrideRow(
+                    context: context,
+                    key: ValueKey('cal-ed-${_perms.calendarEdit.jsonValue}'),
+                    title: s.usersPermCalendarEditTitle,
+                    subtitle: s.usersPermCalendarEditDesc,
+                    value: _perms.calendarEdit,
+                    onChanged: _saving
+                        ? null
+                        : (v) => _updatePerms(_perms.copyWith(calendarEdit: v)),
+                  ),
+                  _overrideRow(
+                    context: context,
+                    key: ValueKey('cal-del-${_perms.calendarDelete.jsonValue}'),
+                    title: s.usersPermCalendarDeleteTitle,
+                    subtitle: s.usersPermCalendarDeleteDesc,
+                    value: _perms.calendarDelete,
+                    onChanged: _saving
+                        ? null
+                        : (v) =>
+                              _updatePerms(_perms.copyWith(calendarDelete: v)),
+                  ),
+                  _overrideRow(
+                    context: context,
+                    key: ValueKey('todo-ed-${_perms.todoEdit.jsonValue}'),
+                    title: s.usersPermTodoEditTitle,
+                    subtitle: s.usersPermTodoEditDesc,
+                    value: _perms.todoEdit,
+                    onChanged: _saving
+                        ? null
+                        : (v) => _updatePerms(_perms.copyWith(todoEdit: v)),
+                  ),
+                  _overrideRow(
+                    context: context,
+                    key: ValueKey('todo-del-${_perms.todoDelete.jsonValue}'),
+                    title: s.usersPermTodoDeleteTitle,
+                    subtitle: s.usersPermTodoDeleteDesc,
+                    value: _perms.todoDelete,
+                    onChanged: _saving
+                        ? null
+                        : (v) => _updatePerms(_perms.copyWith(todoDelete: v)),
+                  ),
+                ],
+              ],
+            ),
+
+            SectionHeading(s.usersSectionAlarmsTimers),
+            SettingsCard(
+              children: [
+                _switchRow(
+                  title: s.usersPermAlarmsTimersTitle,
+                  subtitle: s.usersPermAlarmsTimersDesc,
+                  value: _perms.alarmsTimers,
+                  onChanged: _saving
+                      ? null
+                      : (v) => _updatePerms(_perms.copyWith(alarmsTimers: v)),
+                ),
+                if (_perms.alarmsTimers)
+                  _switchRow(
+                    title: s.usersPermAlarmsManageTitle,
+                    subtitle: s.usersPermAlarmsManageDesc,
+                    value: _perms.alarmsManage,
+                    onChanged: _saving
+                        ? null
+                        : (v) => _updatePerms(_perms.copyWith(alarmsManage: v)),
                   ),
               ],
             ),
-          ),
-        ),
-      ),
-      actions: [
-        if (widget.existing?.removable == true) ...[
-          TextButton(
-            style: TextButton.styleFrom(foregroundColor: scheme.error),
-            onPressed: _confirmRemove,
-            child: Text(s.commonRemove),
-          ),
-          const SizedBox(width: 16),
+
+            SectionHeading(s.usersSectionCamerasIntercomApps),
+            SettingsCard(
+              children: [
+                _switchRow(
+                  title: s.usersPermCamerasTitle,
+                  subtitle: s.usersPermCamerasDesc,
+                  value: _perms.cameras,
+                  onChanged: _saving
+                      ? null
+                      : (v) => _updatePerms(_perms.copyWith(cameras: v)),
+                ),
+                _switchRow(
+                  title: s.usersPermIntercomTitle,
+                  subtitle: s.usersPermIntercomDesc,
+                  value: _perms.intercom,
+                  onChanged: _saving
+                      ? null
+                      : (v) => _updatePerms(_perms.copyWith(intercom: v)),
+                ),
+                _switchRow(
+                  title: s.usersPermAppsTitle,
+                  subtitle: s.usersPermAppsDesc,
+                  value: _perms.apps,
+                  onChanged: _saving
+                      ? null
+                      : (v) => _updatePerms(_perms.copyWith(apps: v)),
+                ),
+              ],
+            ),
+          ],
         ],
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: Text(isAdmin ? s.commonClose : s.commonCancel),
-        ),
-        if (!isAdmin)
-          FilledButton(
-            onPressed: _save,
-            child: Text(s.commonSave),
+
+        if (existing != null && existing.removable) ...[
+          const SizedBox(height: 16),
+          SettingsCard(
+            children: [
+              SettingsRow(
+                leading: Icon(Icons.delete_outline, color: scheme.error),
+                title: Text(
+                  s.usersRemoveRoleRow(localizedRoleName(context, existing)),
+                  style: TextStyle(
+                    color: scheme.error,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+                subtitle: Text(s.usersRemoveRoleRowHint),
+                onTap: _saving ? null : () => unawaited(_confirmRemove()),
+              ),
+            ],
+          ),
+        ],
+
+        if (!_isEdit)
+          Padding(
+            padding: const EdgeInsets.only(top: 16, bottom: 8),
+            child: Align(
+              alignment: Alignment.centerRight,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  TextButton(
+                    onPressed: _saving
+                        ? null
+                        : () => closeSettingsSubpage(context),
+                    child: Text(s.commonCancel),
+                  ),
+                  const SizedBox(width: 8),
+                  FilledButton(
+                    onPressed: _saving ? null : _createRole,
+                    child: Text(s.usersCreateRole),
+                  ),
+                ],
+              ),
+            ),
           ),
       ],
     );

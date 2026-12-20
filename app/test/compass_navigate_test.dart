@@ -1,10 +1,13 @@
+import 'dart:async';
 import 'dart:convert';
+import 'dart:ui' as ui;
 
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kiosk_satellite/app_container.dart';
 import 'package:kiosk_satellite/core/command_registry.dart';
+import 'package:kiosk_satellite/core/events.dart';
 import 'package:kiosk_satellite/managers/native_dashboards/dashboard_model.dart';
 import 'package:kiosk_satellite/managers/navigation/compass_layout.dart';
 import 'package:kiosk_satellite/managers/settings/definitions.dart' as defs;
@@ -555,5 +558,106 @@ void main() {
         expect(c.nativeDashboards.current.value?.path, 'xavier');
       });
     });
+
+    testWidgets(
+      'invalidates cached Compass snapshots on user switch and theme changes, ignoring pre-switch in-flight captures',
+      (tester) async {
+        Future<ui.Image> makeImage() async {
+          final recorder = ui.PictureRecorder();
+          final canvas = Canvas(recorder);
+          canvas.drawRect(
+            const Rect.fromLTWH(0, 0, 8, 8),
+            Paint()..color = const Color(0xFF488284),
+          );
+          final picture = recorder.endRecording();
+          final img = await picture.toImage(8, 8);
+          picture.dispose();
+          return img;
+        }
+
+        final shot = await tester.runAsync(makeImage);
+        addTearDown(() => shot?.dispose());
+
+        SharedPreferences.setMockInitialValues({
+          'ks.nav.style': 'compass',
+          'ks.nav.compass_layout': jsonEncode(multiUserLayout),
+          'ks.users.idle_revert_minutes': '0',
+        });
+        final c = AppContainer();
+        await c.settings.init();
+        await c.users.init();
+        var compassDisposed = false;
+        final compass = CompassController(c)..start();
+        addTearDown(() async {
+          if (!compassDisposed) compass.dispose();
+          await c.users.dispose();
+        });
+
+        await c.commands.execute('usersSaveUser', {
+          'name': 'Xavier',
+          'roleId': 'admin',
+        });
+        await c.commands.execute('usersSaveUser', {
+          'name': 'Maya',
+          'roleId': 'household',
+        });
+
+        const calendarView = CompassView('calendar');
+        const menuView = CompassView('menu');
+        compass.captureOverride = ({required width}) async => shot!.clone();
+
+        c.users.switchActiveUser('u_xavier', bypassPin: true);
+        await tester.pump();
+
+        // Populate snapshots under Xavier.
+        (await compass.capture(calendarView, width: 320))?.dispose();
+        (await compass.capture(menuView, width: 320))?.dispose();
+        expect(compass.shotOf(calendarView), isNotNull);
+        expect(compass.shotOf(menuView), isNotNull);
+
+        // Start an in-flight capture right before switching to Maya.
+        final pending = Completer<ui.Image?>();
+        compass.captureOverride = ({required width}) => pending.future;
+        final inFlight = compass.capture(calendarView, width: 320);
+
+        // Switch user: all cached snapshots clear immediately.
+        c.users.switchActiveUser('u_maya', bypassPin: true);
+        await tester.pump();
+        expect(compass.shotOf(calendarView), isNull);
+        expect(compass.shotOf(menuView), isNull);
+
+        // When the pre-switch capture resolves later, it must NOT repopulate
+        // the cache with Xavier's stale frame.
+        pending.complete(shot!.clone());
+        (await inFlight)?.dispose();
+        expect(compass.shotOf(calendarView), isNull);
+
+        // Populate snapshots again under Maya, then switch ui.theme to light.
+        compass.captureOverride = ({required width}) async => shot.clone();
+        (await compass.capture(calendarView, width: 320))?.dispose();
+        (await compass.capture(menuView, width: 320))?.dispose();
+        expect(compass.shotOf(calendarView), isNotNull);
+        expect(compass.shotOf(menuView), isNotNull);
+
+        await c.settings.set(defs.uiTheme, 'light');
+        await tester.pump();
+        expect(compass.shotOf(calendarView), isNull);
+        expect(compass.shotOf(menuView), isNull);
+
+        // System / Home Assistant ThemeStateChanged events also clear shots.
+        (await compass.capture(menuView, width: 320))?.dispose();
+        expect(compass.shotOf(menuView), isNotNull);
+        c.bus.publish(
+          const ThemeStateChanged({
+            'app': {'mode': 'system', 'dark': true},
+          }),
+        );
+        await tester.pump();
+        expect(compass.shotOf(menuView), isNull);
+
+        compassDisposed = true;
+        compass.dispose();
+      },
+    );
   });
 }

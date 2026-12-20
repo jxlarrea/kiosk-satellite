@@ -119,6 +119,8 @@ class CompassController {
 
   final Map<String, ui.Image> _shots = {};
   final List<String> _shotOrder = [];
+  int _shotGeneration = 0;
+  final shotsCleared = ValueNotifier<int>(0);
 
   /// Snapshots kept at most: one for every view a full layout holds on
   /// larger tablets, capped to 5 on 1 GB panels where VRAM is tight.
@@ -138,6 +140,7 @@ class CompassController {
   StreamSubscription<SettingChanged>? _settingsSub;
   StreamSubscription<ActiveUserChanged>? _activeUserSub;
   StreamSubscription<UsersDirectoryChanged>? _usersDirSub;
+  StreamSubscription<ThemeStateChanged>? _themeSub;
   StreamSubscription<ActivityDetected>? _activitySub;
   StreamSubscription<UrlChanged>? _urlSub;
   Timer? _returnTimer;
@@ -411,6 +414,10 @@ class CompassController {
       } else if (e.key == defs.navStyle.key) {
         _syncViewFlags();
         unawaited(_bringUp(gentle: true));
+      } else if (e.key == defs.uiTheme.key ||
+          e.key == defs.haTheme.key ||
+          e.key == defs.nativeDashboardsTheme.key) {
+        clearShots();
       }
     });
     current.addListener(_syncViewFlags);
@@ -435,12 +442,16 @@ class CompassController {
       if (menuUnlocked.value && !c.users.canAdminister) {
         menuUnlocked.value = false;
       }
+      clearShots();
       final switchedDashboard =
           e.dashboard.trim() != e.previousDashboard.trim();
       _refreshActiveLayout(switchedDashboard: switchedDashboard);
     });
     _usersDirSub = c.bus.on<UsersDirectoryChanged>().listen((_) {
       _refreshActiveLayout();
+    });
+    _themeSub = c.bus.on<ThemeStateChanged>().listen((_) {
+      clearShots();
     });
     _lifecycle = AppLifecycleListener(onStateChange: _onLifecycle);
     _urlSub = c.bus.on<UrlChanged>().listen((e) => _onPageMoved(e.url));
@@ -545,6 +556,7 @@ class CompassController {
     _settingsSub?.cancel();
     _activeUserSub?.cancel();
     _usersDirSub?.cancel();
+    _themeSub?.cancel();
     _activitySub?.cancel();
     _urlSub?.cancel();
     if (c.homeAssistant.returnHomeOverride == _returnHomePath) {
@@ -564,6 +576,7 @@ class CompassController {
     c.voiceTimers.timers.removeListener(_onTimersChanged);
     c.voiceTimers.alerts.removeListener(_onTimersChanged);
     _clearShots();
+    shotsCleared.dispose();
     current.dispose();
     planeCovered.dispose();
     overlaysHidden.dispose();
@@ -596,6 +609,23 @@ class CompassController {
             c.users.showSwitcherInMenus;
       }
       final perms = c.users.activeRole.permissions;
+      if (!c.users.canAccessOtherDashboards) {
+        if (view.kind == 'native_dashboard') {
+          return c.users.allowsNativeDashboardPath(
+            view.path,
+            effectiveStartUrl: c.effectiveStartUrl,
+          );
+        }
+        if (view.kind == 'dashboard') {
+          return c.users.allowsHaViewPath(
+            view.path,
+            effectiveStartUrl: c.effectiveStartUrl,
+            effectiveHomeViewPath: c.homeAssistant.viewPathOfUrl(
+              c.effectiveStartUrl,
+            ),
+          );
+        }
+      }
       final kind = view.kind == 'app_launcher' ? 'apps' : view.kind;
       return perms.allowsCompassKind(kind);
     }
@@ -1513,12 +1543,15 @@ class CompassController {
   /// PixelCopy on a dedicated native background thread so Flutter's UI and
   /// raster threads never stall re-rendering the scene.
   Future<ui.Image?> capture(CompassView view, {required int width}) async {
+    final generation = _shotGeneration;
     final override = captureOverride;
     final image = override != null
         ? await override(width: width)
         : await ScreenCapture.captureImage(width: width);
     if (image == null) return null;
-    _keep(view.key, image.clone());
+    if (generation == _shotGeneration) {
+      _keep(view.key, image.clone());
+    }
     return image;
   }
 
@@ -1543,12 +1576,16 @@ class CompassController {
     }
   }
 
+  void clearShots() => _clearShots();
+
   void _clearShots() {
+    _shotGeneration++;
     for (final image in _shots.values) {
       image.dispose();
     }
     _shots.clear();
     _shotOrder.clear();
+    shotsCleared.value++;
   }
 }
 

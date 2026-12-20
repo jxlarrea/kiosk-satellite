@@ -47,13 +47,11 @@ void main() {
     },
   );
 
-  testWidgets('Used in other settings shows the option and the chosen people', (
+  testWidgets('Used in other settings shows the option and On/Off values', (
     tester,
   ) async {
     SharedPreferences.setMockInitialValues({
-      'ks.screensaver.face_who': 'people',
-      'ks.screensaver.face_people':
-          '[{"id":"ana","name":"Ana"},{"id":"leo","name":"Leo"}]',
+      'ks.screensaver.face_who': 'allowed',
       'ks.lockdown.face_relock': false,
     });
     final bus = EventBus();
@@ -81,7 +79,7 @@ void main() {
         ),
       ),
     );
-    expect(who, 'Chosen people: Ana, Leo');
+    expect(who, 'Allowed users on this kiosk');
     expect(preview, 'Off');
   });
 }

@@ -661,7 +661,7 @@ const settingOptionMessageIds = <String, Map<String, String>>{
   },
   "voice_match.policy": {
     "anyone": "voiceMatchOptionAnyone",
-    "people": "voiceMatchOptionPeople"
+    "allowed": "usersOptionAllowedOnKiosk"
   },
   "voice_match.rejected": {
     "quiet": "voiceMatchOptionQuiet",
@@ -673,15 +673,7 @@ const settingOptionMessageIds = <String, Map<String, String>>{
   },
   "screensaver.face_who": {
     "anyone": "screensaverFaceWhoOptionAnyone",
-    "people": "screensaverFaceWhoOptionPeople"
-  },
-  "kiosk.face_skip_pin": {
-    "nobody": "kioskFaceSkipPinNobody",
-    "people": "kioskFaceSkipPinPeople"
-  },
-  "lockdown.face_disable": {
-    "nobody": "kioskFaceSkipPinNobody",
-    "people": "kioskFaceSkipPinPeople"
+    "allowed": "usersOptionAllowedOnKiosk"
   },
   "vision_match.card_position": {
     "top_left": "screensaverMediaTopLeft",
@@ -692,14 +684,6 @@ const settingOptionMessageIds = <String, Map<String, String>>{
   "screensaver.face_light_source": {
     "screen": "screensaverFaceLightScreen",
     "flashlight": "cameraFlashlightHeading"
-  },
-  "gestures.face_who": {
-    "anyone": "gesturesFaceWhoOptionAnyone",
-    "people": "gesturesFaceWhoOptionPeople"
-  },
-  "screensaver.glance_face_who": {
-    "anyone": "screensaverFaceWhoOptionAnyone",
-    "people": "screensaverFaceWhoOptionPeople"
   },
   "dashboards.carousel_direction": {
     "horizontal": "nativeDashboardsHorizontal",

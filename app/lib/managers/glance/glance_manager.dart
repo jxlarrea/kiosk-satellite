@@ -224,9 +224,13 @@ class GlanceManager extends Manager {
   /// goes through. Null runs nothing.
   Future<CommandResult> Function(Map<String, Object?> action)? runAction;
 
-  /// Whether the active user's role overrides Disable At a Glance tap actions.
-  bool Function() roleAllowsGlance = _never;
-  static bool _never() => false;
+  /// Evaluates whether an At a Glance tap action is allowed right now for the
+  /// active role and recognized faces in view.
+  ({bool allowed, String? faceAllowedId}) Function(
+    Set<String> facesInView,
+    String? atKiosk,
+  )?
+  evaluateTap;
 
   @override
   String get name => 'glance';
@@ -427,27 +431,23 @@ class GlanceManager extends Manager {
       log.info(name, '${entity.entityId} tap skipped: Lockdown Mode is on');
       return GlanceTapOutcome.refused;
     }
-    if (_settings.get(defs.kioskEnabled) &&
-        _settings.get(defs.kioskDisableGlanceActions) &&
-        !roleAllowsGlance()) {
+    final eval = evaluateTap != null
+        ? evaluateTap!(_inView, _atKiosk)
+        : (
+            allowed: !(_settings.get(defs.kioskEnabled) &&
+                _settings.get(defs.kioskDisableGlanceActions)),
+            faceAllowedId: null,
+          );
+    if (!eval.allowed) {
       log.info(
         name,
-        '${entity.entityId} tap skipped: Disable At a Glance tap actions',
+        '${entity.entityId} tap skipped: At a Glance actions not allowed for '
+        'the active or recognized role',
       );
       return GlanceTapOutcome.refused;
     }
-    if (!tapAllowed) {
-      log.info(
-        name,
-        '${entity.entityId} tap skipped: none of the people chosen under '
-        'Detect faces is recognized at the kiosk',
-      );
-      return GlanceTapOutcome.refused;
-    }
-    // Face Recognition let it through: the recognition card says so, for
-    // the person it let through.
-    final allowedFor = _allowedPerson;
-    if (allowedFor != null) {
+    if (eval.faceAllowedId != null) {
+      final allowedFor = eval.faceAllowedId!;
       bus.publish(
         FaceGlanceActionAllowed(id: allowedFor, name: _names[allowedFor] ?? ''),
       );
@@ -478,44 +478,12 @@ class GlanceManager extends Manager {
     return result.ok ? GlanceTapOutcome.ran : GlanceTapOutcome.failed;
   }
 
-  /// Ground Control Vision Match > Detect faces: on Chosen people, a tap
-  /// runs only while one of them is recognized at the kiosk.
+  /// Whether an At a Glance tap action is allowed right now.
   @visibleForTesting
-  bool get tapAllowed {
-    if (!_settings.visible(defs.screensaverGlanceFaceWho) ||
-        _settings.get(defs.screensaverGlanceFaceWho) != 'people') {
-      return true;
-    }
-    return defs.chosenInView(
-      _inView,
-      _settings.get(defs.screensaverGlanceFacePeople),
-    );
-  }
-
-  /// The person Detect faces on Chosen people let a tap through for: the
-  /// person at the kiosk when they qualify, otherwise the first who does.
-  /// Null on Anyone, where Face Recognition decided nothing.
-  String? get _allowedPerson {
-    if (!_settings.visible(defs.screensaverGlanceFaceWho) ||
-        _settings.get(defs.screensaverGlanceFaceWho) != 'people') {
-      return null;
-    }
-    final chosen = {
-      for (final p in defs.decodeVoiceMatchPeople(
-        _settings.get(defs.screensaverGlanceFacePeople),
-      ))
-        p.id,
-    };
-    bool qualifies(String id) => chosen.isEmpty || chosen.contains(id);
-    final atKiosk = _atKiosk;
-    if (atKiosk != null && _inView.contains(atKiosk) && qualifies(atKiosk)) {
-      return atKiosk;
-    }
-    for (final id in _inView) {
-      if (qualifies(id)) return id;
-    }
-    return null;
-  }
+  bool get tapAllowed => evaluateTap != null
+      ? evaluateTap!(_inView, _atKiosk).allowed
+      : !(_settings.get(defs.kioskEnabled) &&
+          _settings.get(defs.kioskDisableGlanceActions));
 
   /// Whether the configured screensaver mode draws the row: every mode but
   /// the camera grid, where a status row would sit over a live feed, the

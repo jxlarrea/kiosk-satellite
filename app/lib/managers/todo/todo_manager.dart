@@ -172,8 +172,14 @@ class TodoManager extends Manager {
     return null;
   }
 
-  bool get allowEdit => _settings.get(defs.todoAllowEdit);
-  bool get allowDelete => _settings.get(defs.todoAllowDelete);
+  /// Optional per-role overrides for adding/editing and deleting items.
+  bool Function()? allowEditOverride;
+  bool Function()? allowDeleteOverride;
+
+  bool get allowEdit =>
+      allowEditOverride?.call() ?? _settings.get(defs.todoAllowEdit);
+  bool get allowDelete =>
+      allowDeleteOverride?.call() ?? _settings.get(defs.todoAllowDelete);
 
   @override
   Future<void> init() async {

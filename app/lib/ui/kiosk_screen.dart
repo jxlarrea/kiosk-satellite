@@ -783,7 +783,8 @@ class _KioskScreenState extends State<KioskScreen>
     if (!c.users.multiUserConfigured) return;
     final perms = c.users.activeRole.permissions;
     if (perms.admin) return;
-    if (!perms.media && c.musicLibrary.visible.value) {
+    if ((!perms.media || !perms.musicLibrary) &&
+        c.musicLibrary.visible.value) {
       c.musicLibrary.visible.value = false;
     }
     if (!perms.calendarTodo) {
@@ -808,14 +809,27 @@ class _KioskScreenState extends State<KioskScreen>
         url,
         c.settings.get(defs.sendspinMaUrl),
       );
-      if ((isMa && !perms.media) || (!isMa && !perms.dashboards)) {
+      if ((isMa && (!perms.media || !perms.musicAssistantWeb)) ||
+          (!isMa && !perms.dashboards)) {
         c.browser.dismissOverlay();
       }
+    }
+    if (!c.users.canAdminister && c.nativeDashboards.editor.value != null) {
+      c.nativeDashboards.discardEditing();
     }
     if (!perms.dashboards &&
         !_compass.enabled &&
         c.nativeDashboards.current.value != null) {
       c.nativeDashboards.close();
+    } else if (!c.users.canAccessOtherDashboards && !_compass.enabled) {
+      final open = c.nativeDashboards.current.value;
+      if (open != null &&
+          !c.users.allowsNativeDashboardPath(
+            open.path,
+            effectiveStartUrl: c.effectiveStartUrl,
+          )) {
+        c.nativeDashboards.close();
+      }
     }
   }
 
@@ -847,6 +861,7 @@ class _KioskScreenState extends State<KioskScreen>
     setState(() {
       _drawerRestricted = _menuRestrictedByDefault;
     });
+    unawaited(_applyKioskMode());
 
     if (startChanged && !_compass.enabled && !isNativeDashboardLink(nextStart)) {
       final path = c.homeAssistant.viewPathOfUrl(nextStart);
@@ -863,6 +878,10 @@ class _KioskScreenState extends State<KioskScreen>
       } else if (nextStart.isNotEmpty) {
         unawaited(c.browser.loadUrl(nextStart));
       }
+    } else if (!c.users.canAccessOtherDashboards &&
+        !_compass.enabled &&
+        !isNativeDashboardLink(nextStart)) {
+      _enforcePersonalHaDashboard(c.browser.currentUrl);
     }
   }
 
@@ -1736,10 +1755,42 @@ class _KioskScreenState extends State<KioskScreen>
       );
     }
     return kioskModeApplyJs(
-      apply: s.get(defs.haKioskMode),
+      apply: c.users.effectiveHaKioskMode,
       hideHeader: s.get(defs.haKioskHideHeader),
       hideSidebar: s.get(defs.haKioskHideSidebar),
     );
+  }
+
+  void _enforcePersonalHaDashboard(String? rawUrl) {
+    if (c.users.canAccessOtherDashboards) return;
+    if (rawUrl == null || rawUrl.isEmpty) return;
+    final uri = Uri.tryParse(rawUrl);
+    if (uri == null || !c.browser.isDashboardOrigin(uri)) return;
+    final start = c.effectiveStartUrl.trim();
+    if (isNativeDashboardLink(start)) return;
+    final viewPath = c.homeAssistant.viewPathOfUrl(rawUrl);
+    final homeViewPath = c.homeAssistant.viewPathOfUrl(start);
+    if (viewPath == null ||
+        c.users.allowsHaViewPath(
+          viewPath,
+          effectiveStartUrl: start,
+          effectiveHomeViewPath: homeViewPath,
+        )) {
+      return;
+    }
+    if (homeViewPath != null && homeViewPath.isNotEmpty) {
+      unawaited(
+        c.homeAssistant.navigateToViewPath(homeViewPath, awaitSelfHeal: false).then(
+          (moved) {
+            if (moved != 'navigated' && start.isNotEmpty) {
+              unawaited(c.browser.loadUrl(start));
+            }
+          },
+        ),
+      );
+    } else if (start.isNotEmpty) {
+      unawaited(c.browser.loadUrl(start));
+    }
   }
 
   /// Apply or tear down kiosk mode against the current page.
@@ -3225,7 +3276,11 @@ class _KioskScreenState extends State<KioskScreen>
     onUpdateVisitedHistory: (controller, url, isReload) {
       // SPA navigations inside HA (view switches, rotation's pushState)
       // surface here and nowhere else.
-      if (url != null) c.browser.onUrlChanged(url.toString());
+      if (url != null) {
+        final nextUrl = url.toString();
+        c.browser.onUrlChanged(nextUrl);
+        _enforcePersonalHaDashboard(nextUrl);
+      }
     },
     onLoadStop: (controller, url) {
       _refreshing = false;
@@ -3980,7 +4035,7 @@ class _OverlayWebViewState extends State<_OverlayWebView> {
       vsSuppressScript,
       ...externalKioskModeSources(
         origin: target.origin,
-        apply: settings.get(defs.haKioskMode),
+        apply: widget.container.users.effectiveHaKioskMode,
         hideHeader: settings.get(defs.haKioskHideHeader),
         hideSidebar: settings.get(defs.haKioskHideSidebar),
       ),
@@ -4094,7 +4149,7 @@ class _OverlayWebViewState extends State<_OverlayWebView> {
           final settings = widget.container.settings;
           await controller.evaluateJavascript(
             source: kioskModeApplyJs(
-              apply: settings.get(defs.haKioskMode),
+              apply: widget.container.users.effectiveHaKioskMode,
               hideHeader: settings.get(defs.haKioskHideHeader),
               hideSidebar: settings.get(defs.haKioskHideSidebar),
             ),

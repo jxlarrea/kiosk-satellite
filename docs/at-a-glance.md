@@ -86,18 +86,13 @@ Home Assistant actions, Toggle and plugin actions run without an on-screen messa
 
 The entity sinks slightly under your finger and a ripple spreads from where you touched it. Its outline lights up once the action has run. If the action is not allowed or fails, the entity shakes and its outline turns red. In the Clock screensaver's Night mode the outline stays in the night color. Turn on **Haptic feedback** to also feel a vibration on the tap, at the **Vibration strength** set under **Settings > Home Assistant > User Interface**.
 
-Tap actions do not run while Lockdown Mode is on, unless **Allow At a Glance tap actions** is on in [Lockdown Mode](kiosk.md). Turn on **Disable At a Glance tap actions** in [Kiosk Mode](kiosk.md) to ignore them while Kiosk Mode is on. With [Only chosen people dismiss it](screensavers.md#only-chosen-people-dismiss-it), the screensaver takes no touches at all, so the entities take none either.
+Tap actions do not run while Lockdown Mode is on, unless **Allow At a Glance tap actions** is on in [Lockdown Mode](kiosk.md). Turn on **Disable At a Glance tap actions** in [Kiosk Mode](kiosk.md) to ignore them while Kiosk Mode is on. With [Only allowed users dismiss it](screensavers.md#only-allowed-users-dismiss-it), the screensaver takes no touches at all, so the entities take none either.
 
-### Ground Control Vision Match
+### Users & Roles and Ground Control Vision Match
 
-With [Face Recognition](vision-match.md#face-recognition) on Ground Control, the At a Glance page has a **Ground Control Vision Match** group:
+When [Users & Roles](users.md) is configured, each role's **At a Glance actions** permission controls who can run tap actions on the screensaver. With [Face Recognition](vision-match.md#face-recognition) on Ground Control, a tap also runs when a recognized user allowed on this kiosk whose role permits At a Glance actions is in view, even while **Guest** is active. A tap from anyone else shakes the entity and runs nothing while leaving the screensaver up.
 
-| Setting | Notes |
-| --- | --- |
-| Detect faces | **Anyone** runs the tap actions for every tap. With **Chosen people**, tap actions run only while one of the people picked under **People** is recognized at the kiosk. A tap from anyone else shakes the entity and runs nothing. The screensaver stays up either way. |
-| People | The people who can run the tap actions. If nobody is chosen, anyone recognized can. |
-
-When Detect faces lets a tap action run, the [recognition card](vision-match.md#recognition-cards) shows **Tap action allowed** with the person's picture. Turn off **Show face actions** on the Vision Match page to hide it.
+When Face Recognition unlocks a tap action for a recognized user, the [recognition card](vision-match.md#recognition-cards) shows **Tap action allowed** with that user's picture. Turn off **Show face actions** on the Vision Match page to hide it.
 
 ## How It Stays Current
 
