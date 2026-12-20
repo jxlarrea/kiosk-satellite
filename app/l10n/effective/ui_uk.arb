@@ -65321,7 +65321,7 @@
       ]
     }
   },
-  "screensaverOverlayVisibleStatesHelp": "Показувати віджет лише тоді, коли його значення збігається з одним із цих, розділених комами. Залиште порожнім, щоб показувати завжди.",
+  "screensaverOverlayVisibleStatesHelp": "Показувати віджет лише тоді, коли його значення збігається з одним із цих, розділених комами. Додайте ! перед значенням, щоб натомість приховати його. Залиште порожнім, щоб показувати завжди.",
   "@screensaverOverlayVisibleStatesHelp": {
     "context": "Settings > Screensaver > Widgets > Add widget or select a widget",
     "description": "Label or guidance in this editor.",

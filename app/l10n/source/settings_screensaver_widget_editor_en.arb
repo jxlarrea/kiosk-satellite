@@ -299,7 +299,7 @@
       ]
     }
   },
-  "screensaverOverlayVisibleStatesHelp": "Show the widget only when its value is one of these, separated by commas. Leave empty to always show it.",
+  "screensaverOverlayVisibleStatesHelp": "Show the widget only when its value is one of these, separated by commas. Prefix a value with ! to hide it instead. Leave empty to always show it.",
   "@screensaverOverlayVisibleStatesHelp": {
     "context": "Settings > Screensaver > Widgets > Add widget or select a widget",
     "description": "Label or guidance in this editor.",

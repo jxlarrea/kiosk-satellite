@@ -65321,7 +65321,7 @@
       ]
     }
   },
-  "screensaverOverlayVisibleStatesHelp": "仅当数值为其中之一时显示此小组件，以逗号分隔。留空则始终显示。",
+  "screensaverOverlayVisibleStatesHelp": "仅当数值为其中之一时显示此小组件，以逗号分隔。在值前加上 ! 可改为隐藏该状态。留空则始终显示。",
   "@screensaverOverlayVisibleStatesHelp": {
     "context": "Settings > Screensaver > Widgets > Add widget or select a widget",
     "description": "Label or guidance in this editor.",

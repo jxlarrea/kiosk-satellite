@@ -23,7 +23,7 @@
   "screensaverOverlayShowIcon": "Показывать значок",
   "screensaverOverlayShowIconHelp": "Значок рядом со значением.",
   "screensaverOverlayVisibleStates": "Видимые состояния",
-  "screensaverOverlayVisibleStatesHelp": "Показывать виджет, только когда его значение совпадает с одним из этих, через запятую. Оставьте пустым, чтобы показывать всегда.",
+  "screensaverOverlayVisibleStatesHelp": "Показывать виджет, только когда его значение совпадает с одним из этих, через запятую. Добавьте ! перед значением, чтобы наоборот скрыть его. Оставьте пустым, чтобы показывать всегда.",
   "screensaverOverlayFontSystem": "Системный",
   "screensaverOverlayFontSerif": "С засечками",
   "screensaverOverlayFontCondensed": "Узкий",

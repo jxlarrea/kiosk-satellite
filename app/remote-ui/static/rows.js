@@ -1598,7 +1598,7 @@ export function settingRow(s) {
             input.style.maxWidth = 'none';
             const hint = document.createElement('span');
             hint.className = 'desc';
-            hint.textContent = screensaverText('Show the widget only when its value is one of these, separated by commas. Leave empty to always show it.');
+            hint.textContent = screensaverText('Show the widget only when its value is one of these, separated by commas. Prefix a value with ! to hide it instead. Leave empty to always show it.');
             wrap.append(title, hint, input);
             return { wrap, input };
           })();

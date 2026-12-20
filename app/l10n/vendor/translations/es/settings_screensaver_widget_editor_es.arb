@@ -23,7 +23,7 @@
   "screensaverOverlayShowIcon": "Mostrar icono",
   "screensaverOverlayShowIconHelp": "Muestra el icono junto al valor.",
   "screensaverOverlayVisibleStates": "Estados visibles",
-  "screensaverOverlayVisibleStatesHelp": "Muestra el widget solo cuando su valor es uno de estos, separados por comas. Déjalo vacío para mostrarlo siempre.",
+  "screensaverOverlayVisibleStatesHelp": "Muestra el widget solo cuando su valor es uno de estos, separados por comas. Antepón ! a un valor para ocultarlo en su lugar. Déjalo vacío para mostrarlo siempre.",
   "screensaverOverlayFontSystem": "Sistema",
   "screensaverOverlayFontSerif": "Con remates",
   "screensaverOverlayFontCondensed": "Condensada",

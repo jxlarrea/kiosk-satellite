@@ -23,7 +23,7 @@
   "screensaverOverlayShowIcon": "Pictogram tonen",
   "screensaverOverlayShowIconHelp": "Het pictogram naast de waarde.",
   "screensaverOverlayVisibleStates": "Zichtbare statussen",
-  "screensaverOverlayVisibleStatesHelp": "Toon de widget alleen als de waarde een van deze is, gescheiden door komma's. Laat leeg om hem altijd te tonen.",
+  "screensaverOverlayVisibleStatesHelp": "Toon de widget alleen als de waarde een van deze is, gescheiden door komma's. Zet een ! voor een waarde om deze juist te verbergen. Laat leeg om hem altijd te tonen.",
   "screensaverOverlayFontSystem": "Systeemlettertype",
   "screensaverOverlayFontSerif": "Schreefletter",
   "screensaverOverlayFontCondensed": "Gecondenseerd",

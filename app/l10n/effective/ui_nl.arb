@@ -65321,7 +65321,7 @@
       ]
     }
   },
-  "screensaverOverlayVisibleStatesHelp": "Toon de widget alleen als de waarde een van deze is, gescheiden door komma's. Laat leeg om hem altijd te tonen.",
+  "screensaverOverlayVisibleStatesHelp": "Toon de widget alleen als de waarde een van deze is, gescheiden door komma's. Zet een ! voor een waarde om deze juist te verbergen. Laat leeg om hem altijd te tonen.",
   "@screensaverOverlayVisibleStatesHelp": {
     "context": "Settings > Screensaver > Widgets > Add widget or select a widget",
     "description": "Label or guidance in this editor.",

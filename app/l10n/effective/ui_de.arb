@@ -65321,7 +65321,7 @@
       ]
     }
   },
-  "screensaverOverlayVisibleStatesHelp": "Zeigt das Widget nur an, wenn sein Wert einem dieser Werte entspricht, durch Kommas getrennt. Leer lassen, um es immer anzuzeigen.",
+  "screensaverOverlayVisibleStatesHelp": "Zeigt das Widget nur an, wenn sein Wert einem dieser Werte entspricht, durch Kommas getrennt. Einem Wert ein ! voranstellen, um ihn stattdessen auszublenden. Leer lassen, um es immer anzuzeigen.",
   "@screensaverOverlayVisibleStatesHelp": {
     "context": "Settings > Screensaver > Widgets > Add widget or select a widget",
     "description": "Label or guidance in this editor.",

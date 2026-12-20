@@ -3116,23 +3116,38 @@ GlanceEntity entityWidgetEntity(Map<String, Object?> config) {
   );
 }
 
-/// Whether the entity widget shows for this reading (issue #1066). An empty
-/// Visible states list always shows. Otherwise one entry has to match the
-/// displayed [text] ("Open") or the raw value behind it ("on"), ignoring
-/// case, so either way of writing it works.
+/// Whether the entity widget shows for this reading (issues #1066, #2026). An
+/// empty Visible states list always shows. Entries starting with ! exclude
+/// matching values, while plain entries restrict visibility to matching
+/// values. Every entry compares against both the displayed [text] ("Open") and
+/// the raw value behind it ("on"), ignoring case.
 bool entityWidgetStateVisible(
   Map<String, Object?> config,
   GlanceEntity entity,
   String text,
 ) {
-  final states = {
-    for (final s in '${config['show_states'] ?? ''}'.split(','))
-      if (s.trim().isNotEmpty) s.trim().toLowerCase(),
-  };
-  if (states.isEmpty) return true;
-  final raw = entity.attribute == null ? entity.state : entity.attributeValue;
-  return states.contains(text.trim().toLowerCase()) ||
-      (raw != null && states.contains(raw.trim().toLowerCase()));
+  final include = <String>{};
+  final exclude = <String>{};
+  for (final rawToken in '${config['show_states'] ?? ''}'.split(',')) {
+    final token = rawToken.trim();
+    if (token.isEmpty) continue;
+    if (token.startsWith('!')) {
+      final negated = token.substring(1).trim().toLowerCase();
+      if (negated.isNotEmpty) exclude.add(negated);
+    } else {
+      include.add(token.toLowerCase());
+    }
+  }
+  if (include.isEmpty && exclude.isEmpty) return true;
+  final display = text.trim().toLowerCase();
+  final rawValue =
+      (entity.attribute == null ? entity.state : entity.attributeValue)
+          ?.trim()
+          .toLowerCase();
+  bool matches(Set<String> set) =>
+      set.contains(display) || (rawValue != null && set.contains(rawValue));
+  if (exclude.isNotEmpty && matches(exclude)) return false;
+  return include.isEmpty || matches(include);
 }
 
 /// A Home Assistant weather entity with a prominent temperature, a labeled

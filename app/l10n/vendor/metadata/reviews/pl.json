@@ -21636,10 +21636,15 @@
     "translation": "5205aab383844bb2fe66011329bfe36a0b67b979dfacfa224ab48f4086eefbd7"
   },
   "screensaverOverlayVisibleStatesHelp": {
+    "source": "965286557ade38c3061beab335627cde561de1049cfaf5a190c8b66747306c99",
+    "translation": "8e3f7cfd597321dfd956660004dfd49b07facd03d2b7ab0de91d6b5bf9e12cd3",
     "author": "ThePnx",
     "provenance": "54e470ac0c4d3c7af8b79b887e98809ed95dc98742ddde588d8861385f5414b3",
-    "source": "5a677f231903d8fb30855de32ea30380e7f412a79f98869f2dcb63b42505fa1e",
-    "translation": "94b90aa6cff5741b74c991f43e7a781798a706c047de033f6935cb51e527b8ca"
+    "maintainerCorrection": {
+      "reviewer": "Xavier Larrea",
+      "originalTranslation": "94b90aa6cff5741b74c991f43e7a781798a706c047de033f6935cb51e527b8ca",
+      "reason": "Sync with updated English source for negated visible states"
+    }
   },
   "screensaverOverlayWeather": {
     "author": "ThePnx",

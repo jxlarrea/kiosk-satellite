@@ -65321,7 +65321,7 @@
       ]
     }
   },
-  "screensaverOverlayVisibleStatesHelp": "Pokazuj widżet tylko wtedy, gdy jego wartość jest jedną z podanych, oddzielonych przecinkami. Pozostaw puste, aby był zawsze widoczny.",
+  "screensaverOverlayVisibleStatesHelp": "Pokazuj widżet tylko wtedy, gdy jego wartość jest jedną z podanych, oddzielonych przecinkami. Poprzedź wartość znakiem !, aby zamiast tego ją ukryć. Pozostaw puste, aby był zawsze widoczny.",
   "@screensaverOverlayVisibleStatesHelp": {
     "context": "Settings > Screensaver > Widgets > Add widget or select a widget",
     "description": "Label or guidance in this editor.",

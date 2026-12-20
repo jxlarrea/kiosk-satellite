@@ -23,7 +23,7 @@
   "screensaverOverlayShowIcon": "Hiển thị biểu tượng",
   "screensaverOverlayShowIconHelp": "Biểu tượng bên cạnh giá trị.",
   "screensaverOverlayVisibleStates": "Trạng thái hiển thị",
-  "screensaverOverlayVisibleStatesHelp": "Chỉ hiển thị tiện ích khi giá trị của nó là một trong các trạng thái này, phân tách bằng dấu phẩy. Để trống để luôn hiển thị.",
+  "screensaverOverlayVisibleStatesHelp": "Chỉ hiển thị tiện ích khi giá trị của nó là một trong các trạng thái này, phân tách bằng dấu phẩy. Thêm dấu ! trước một giá trị để ẩn trạng thái đó. Để trống để luôn hiển thị.",
   "screensaverOverlayFontSystem": "Hệ thống",
   "screensaverOverlayFontSerif": "Có chân (Serif)",
   "screensaverOverlayFontCondensed": "Chữ hẹp (Condensed)",

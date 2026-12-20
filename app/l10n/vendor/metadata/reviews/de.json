@@ -21811,10 +21811,10 @@
     "translation": "6cf8c2f5fcce5526ecd6fc51428175c82e8fd3ff51cbae1682ed2f0e00f3714c"
   },
   "screensaverOverlayVisibleStatesHelp": {
+    "source": "965286557ade38c3061beab335627cde561de1049cfaf5a190c8b66747306c99",
+    "translation": "63570c7f7bcc3e23c9c278f3ec7ff7b3a48402da0d1d1bfa165d3d0ebae3aa81",
     "author": "Xavier Larrea",
-    "ownerAuthored": true,
-    "source": "5a677f231903d8fb30855de32ea30380e7f412a79f98869f2dcb63b42505fa1e",
-    "translation": "de21cd16318d880baa758efbffbd268801f41a1e73af3c110b2227861b617b1f"
+    "ownerAuthored": true
   },
   "screensaverOverlayWeather": {
     "author": "Dee-san",

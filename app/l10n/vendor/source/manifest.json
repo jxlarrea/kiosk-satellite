@@ -1,7 +1,7 @@
 {
   "schema": 2,
   "repository": "https://github.com/jxlarrea/kiosk-satellite",
-  "revision": "8cbb5d5f19849ed8e95d1ffc8e1baa4bdb540e80",
+  "revision": "86fafd18ad1e56aacebde6b59f5c0b423ec32c4f",
   "workingTree": true,
   "files": {
     "about_identity_en.arb": "dd006567f69f846e2e3b73f09ad13784f0022d282ea3101fa9be7fc95175ec2d",
@@ -180,7 +180,7 @@
     "settings_screensaver_schedule_en.arb": "2c777f1f62e3c57d6821cc687110f0ce7ef1e69c867536413aaff37a0c3df7cf",
     "settings_screensaver_weather_mood_en.arb": "5e04fa5a8371049b31b9a0766bb3eb82344eb102f3c44b0dd482a322f5235d74",
     "settings_screensaver_website_en.arb": "9852330f7c384c850507318a5bcab08a8d38221d2fd696a1fbc74e2f047c64b8",
-    "settings_screensaver_widget_editor_en.arb": "fe11884f8f4e5fbe141dfc26502601ff0095849a3ebb03a85dea00c493f576b2",
+    "settings_screensaver_widget_editor_en.arb": "a5fb0125fb35f18e6fa1e1adf2acec7274f7fd61888049a7f23dde136c786509",
     "settings_screensaver_widget_weather_en.arb": "9a737055d01fa8885870ac40041baec37a931b52edfbee4c30f7fefba21ddd79",
     "settings_screensaver_widgets_en.arb": "72c3c03334f1b97710d888db92f956279a7aab737d9793178582bdb6c973e7e0",
     "settings_search_en.arb": "d8ea2b418814f507a28a47cfda97d656d3fdf00962a2817f7f390450a49b5a67",

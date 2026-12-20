@@ -21921,10 +21921,10 @@
     "translation": "f467fe04ce81b2552666bfee101551c864c240df2ca92345275b187595e85609"
   },
   "screensaverOverlayVisibleStatesHelp": {
+    "source": "965286557ade38c3061beab335627cde561de1049cfaf5a190c8b66747306c99",
+    "translation": "a9b5c6fbea2f7f4baf5ad04b362c8ece67821f7321ad68113d8dbe1c78b4f2c2",
     "author": "Xavier Larrea",
-    "ownerAuthored": true,
-    "source": "5a677f231903d8fb30855de32ea30380e7f412a79f98869f2dcb63b42505fa1e",
-    "translation": "709a634b1256e36ba94b494d7bb0ed528b05254db99e87f3ea30005723ee3fd0"
+    "ownerAuthored": true
   },
   "screensaverOverlayWeather": {
     "author": "MrYadro",

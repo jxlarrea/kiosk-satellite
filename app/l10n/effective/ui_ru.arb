@@ -65321,7 +65321,7 @@
       ]
     }
   },
-  "screensaverOverlayVisibleStatesHelp": "Показывать виджет, только когда его значение совпадает с одним из этих, через запятую. Оставьте пустым, чтобы показывать всегда.",
+  "screensaverOverlayVisibleStatesHelp": "Показывать виджет, только когда его значение совпадает с одним из этих, через запятую. Добавьте ! перед значением, чтобы наоборот скрыть его. Оставьте пустым, чтобы показывать всегда.",
   "@screensaverOverlayVisibleStatesHelp": {
     "context": "Settings > Screensaver > Widgets > Add widget or select a widget",
     "description": "Label or guidance in this editor.",

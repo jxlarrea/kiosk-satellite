@@ -65321,7 +65321,7 @@
       ]
     }
   },
-  "screensaverOverlayVisibleStatesHelp": "Mostra il widget solo quando il suo valore è uno di questi, separati da virgole. Lascia vuoto per mostrarlo sempre.",
+  "screensaverOverlayVisibleStatesHelp": "Mostra il widget solo quando il suo valore è uno di questi, separati da virgole. Anteponi ! a un valore per nasconderlo invece. Lascia vuoto per mostrarlo sempre.",
   "@screensaverOverlayVisibleStatesHelp": {
     "context": "Settings > Screensaver > Widgets > Add widget or select a widget",
     "description": "Label or guidance in this editor.",

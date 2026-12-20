@@ -6852,9 +6852,9 @@ class _WidgetsEditorState extends State<_WidgetsEditor> {
                           decoration: InputDecoration(
                             helperText: screensaverText(
                               context,
-                              'Show the widget only when its value is one of these, separated by commas. Leave empty to always show it.',
+                              'Show the widget only when its value is one of these, separated by commas. Prefix a value with ! to hide it instead. Leave empty to always show it.',
                             ),
-                            helperMaxLines: 3,
+                            helperMaxLines: 4,
                           ),
                           onChanged: (v) => config['show_states'] = v.trim(),
                         ),

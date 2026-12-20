@@ -21691,10 +21691,10 @@
     "translation": "42354c267ed96c86296c836a4e0b64c63636808c591c31598a430da21a5f88dd"
   },
   "screensaverOverlayVisibleStatesHelp": {
+    "source": "965286557ade38c3061beab335627cde561de1049cfaf5a190c8b66747306c99",
+    "translation": "962a30eaacf9b330d4a0d37de862c5dc2ecf40c8367466876793898c88fc4b84",
     "author": "Xavier Larrea",
-    "ownerAuthored": true,
-    "source": "5a677f231903d8fb30855de32ea30380e7f412a79f98869f2dcb63b42505fa1e",
-    "translation": "0411f689ff256e647bffabf43c89e9eb11dd0a6eef1e4be0677e9e3921ad3188"
+    "ownerAuthored": true
   },
   "screensaverOverlayWeather": {
     "author": "rononline",

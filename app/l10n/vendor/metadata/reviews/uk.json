@@ -21666,10 +21666,10 @@
     "translation": "831803dbef2198335b5b6103e73b8cdf20781c44f0f10590e54a33ac5e0b2442"
   },
   "screensaverOverlayVisibleStatesHelp": {
+    "source": "965286557ade38c3061beab335627cde561de1049cfaf5a190c8b66747306c99",
+    "translation": "3fc7e43c72b862149084160ca79eb2af8c071b462d0f63463c8ac6e9b56246d3",
     "author": "Xavier Larrea",
-    "ownerAuthored": true,
-    "source": "5a677f231903d8fb30855de32ea30380e7f412a79f98869f2dcb63b42505fa1e",
-    "translation": "6a34ce715e6f79fc788d14e588b540e3a3880d2659dbf4f3d1748b83abc110ff"
+    "ownerAuthored": true
   },
   "screensaverOverlayWeather": {
     "author": "kdinya",

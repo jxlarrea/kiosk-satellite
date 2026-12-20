@@ -400,7 +400,7 @@
   "Show icon": "screensaverOverlayShowIcon",
   "The icon beside the value.": "screensaverOverlayShowIconHelp",
   "Visible states": "screensaverOverlayVisibleStates",
-  "Show the widget only when its value is one of these, separated by commas. Leave empty to always show it.": "screensaverOverlayVisibleStatesHelp",
+  "Show the widget only when its value is one of these, separated by commas. Prefix a value with ! to hide it instead. Leave empty to always show it.": "screensaverOverlayVisibleStatesHelp",
   "No widgets yet": "screensaverOverlayWidgetsEmpty",
   "Show this widget": "screensaverOverlayShow",
   "Remove widget": "screensaverOverlayRemove",
