@@ -70,9 +70,9 @@ class MaPluginSocket {
   static bool validKey(Object? key) =>
       key is String && _keyPattern.hasMatch(key);
 
-  /// Playback, players, the library and metadata. Server configuration,
-  /// sign-in, users, tokens and the rest of the admin surface stay off
-  /// this connection, whatever the token's role allows.
+  /// Playback, players, the library, metadata and track waveforms. Server
+  /// configuration, sign-in, users, tokens and the rest of the admin surface
+  /// stay off this connection, whatever the token's role allows.
   static bool allowedCommand(String command) {
     if (command.length > 128 || !_commandPattern.hasMatch(command)) {
       return false;
@@ -90,6 +90,7 @@ class MaPluginSocket {
         command == 'providers' ||
         command == 'providers/manifests' ||
         command == 'providers/icon' ||
+        command == 'audio_analysis/wave_form' ||
         const [
           'players/',
           'player_queues/',

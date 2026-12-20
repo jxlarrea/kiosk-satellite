@@ -88,6 +88,9 @@ void main() {
             result([3]);
           case 'music/search':
             result('x' * 600000);
+          case 'audio_analysis/wave_form':
+            final args = msg['args'] as Map? ?? const {};
+            result(args['item_id'] == '42' ? [0.1, 0.5, 0.9] : null);
           case 'player_queues/slow':
             break;
         }
@@ -168,6 +171,23 @@ void main() {
         },
       );
       expect((received.last['args'] as Map)['limit'], 3);
+      expect(
+        await socket.call('a', 'audio_analysis/wave_form', {
+          'item_id': '42',
+          'provider_instance_id_or_domain': 'library',
+        }),
+        {
+          'ok': true,
+          'result': [0.1, 0.5, 0.9],
+        },
+      );
+      expect(
+        await socket.call('a', 'audio_analysis/wave_form', {
+          'item_id': 'missing',
+          'provider_instance_id_or_domain': 'library',
+        }),
+        {'ok': true, 'result': null},
+      );
       expect(await socket.call('a', 'music/library/remove_item', const {}), {
         'ok': false,
         'error': {'code': '22', 'message': 'Insufficient permissions'},
@@ -189,6 +209,9 @@ void main() {
       'config/core/save',
       'players/remove',
       'players/create_group_player',
+      'audio_analysis/coverage',
+      'audio_analysis/failures',
+      'audio_analysis/failures/clear',
       'logging/get',
       'tasks/list',
       'sendspin/pair_web_player',
@@ -207,6 +230,7 @@ void main() {
       'player_queues/play_media',
       'music/favorites/add_item',
       'metadata/get_track_lyrics',
+      'audio_analysis/wave_form',
     ]) {
       expect(MaPluginSocket.allowedCommand(command), true, reason: command);
     }
