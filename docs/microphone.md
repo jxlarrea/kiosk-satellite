@@ -99,4 +99,5 @@ No setting in the app can bring that audio back. Microphone gain and noise suppr
 
 * Adjusting any of these settings temporarily reopens the microphone. Detection pauses briefly and resumes automatically.
 * All settings are applied when the capture session starts, meaning they remain fully active when the screen is off and during background listening.
+* Plugins that declare the `microphone` capability receive the same 16 kHz mono PCM stream after echo cancellation, noise suppression and microphone gain, pausing automatically while the satellite is muted, a web page holds the microphone or Battery Saver pauses background audio. Install only plugins you trust. See [Microphone](https://github.com/jxlarrea/kiosk-satellite-plugins/blob/main/docs/microphone.md) in the plugin SDK.
 * These options are also available in the remote admin interface under Screen & Audio.

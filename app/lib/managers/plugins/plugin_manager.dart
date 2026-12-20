@@ -22,6 +22,7 @@ import '../sendspin/plugin_ma_socket.dart';
 import '../settings/definitions.dart' as defs;
 import 'plugin_camera.dart';
 import 'plugin_host_api.dart';
+import 'plugin_microphone.dart';
 
 class PluginWindow {
   const PluginWindow({
@@ -467,6 +468,10 @@ class PluginManager extends Manager implements FleetPluginHost {
   /// app container before [init].
   PluginCamera? camera;
 
+  /// The shared microphone for the microphone capability. Set by the app
+  /// container before [init].
+  PluginMicrophone? microphone;
+
   List<Map<String, Object?>> get actions => [
     for (final plugin in installed.value)
       for (final command
@@ -600,6 +605,13 @@ class PluginManager extends Manager implements FleetPluginHost {
     camera?.notifyClosed = (args) => unawaited(
       channel.invokeMethod<void>('cameraClosed', args).catchError((_) {}),
     );
+    microphone?.notifyClosed = (args) => unawaited(
+      channel.invokeMethod<void>('microphoneClosed', args).catchError((_) {}),
+    );
+    microphone?.notifyPaused = (args) => unawaited(
+      channel.invokeMethod<void>('microphonePaused', args).catchError((_) {}),
+    );
+    await microphone?.init();
     _hostReads = PluginHostApi(
       commands,
       bus,
@@ -637,6 +649,7 @@ class PluginManager extends Manager implements FleetPluginHost {
           // First, so a screensaver mode the plugin held lets go before its
           // renderers do, instead of showing black in between.
           _hostReads.close(call.arguments as Map);
+          microphone?.close(data);
           if (_runtimeSessions[data['id']] == data['session']) {
             _runtimeSessions.remove(data['id']);
             _setScreensavers(data['id'] as String, const []);
@@ -661,6 +674,12 @@ class PluginManager extends Manager implements FleetPluginHost {
               {'ok': false, 'error': 'unavailable'};
         case 'barcodeCancel':
           camera?.cancelScan(call.arguments as Map);
+        case 'microphoneOpen':
+          return microphone == null
+              ? 'microphone_failed'
+              : await microphone!.open(call.arguments as Map);
+        case 'microphoneClose':
+          microphone?.close(call.arguments as Map);
         case 'hostSubscription':
           _hostReads.subscription(call.arguments as Map);
         case 'hostCommand':
@@ -2239,6 +2258,7 @@ class PluginManager extends Manager implements FleetPluginHost {
     }
     _pageViewers.clear();
     await _attachSub?.cancel();
+    await microphone?.dispose();
     await _hostReads.dispose();
     haSocket?.dispose();
     maSocket?.dispose();

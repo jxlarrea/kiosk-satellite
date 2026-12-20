@@ -582,6 +582,12 @@ class PluginPackageTest {
         assertEquals(setOf("barcode"), PluginManifest(caps("barcode")).capabilities)
         assertFalse(PluginManifest(caps("camera", "barcode")).needsScreen)
     }
+    @Test fun microphoneStandsOnItsOwn() {
+        fun caps(vararg names: String) = manifest().put("capabilities", org.json.JSONArray(names.toList()))
+        assertEquals(setOf("microphone"), PluginManifest(caps("microphone")).capabilities)
+        assertFalse(PluginManifest(caps("microphone")).needsScreen)
+        rejects { PluginManifest(caps("microphone").apply { remove("entryClass"); remove("commands") }) }
+    }
     @Test fun aVoiceSkinNamesItsPictureUnderAssets() {
         fun skin(thumbnail: Any?) = manifest()
             .put("capabilities", org.json.JSONArray(listOf("overlay", "host.read", "voice.skin")))

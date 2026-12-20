@@ -700,7 +700,9 @@ class MicRecorder(context: Context, messenger: BinaryMessenger) : EventChannel.S
                 // Boost cleaned speech after cancellation. Boosting the speaker
                 // echo first can clip it and make nearby speech disappear.
                 if (gain != 1.0) amplify(chunk, chunk.size, gain)
-                rtspAudioTap?.invoke(chunk, System.nanoTime() / 1000 - chunk.size * 1_000_000L / 32000)
+                val startNs = System.nanoTime() - chunk.size * 1_000_000_000L / 32000
+                rtspAudioTap?.invoke(chunk, startNs / 1000)
+                me.jxl.kiosk_satellite.plugins.PluginMicrophoneFrames.offer(chunk, startNs)
                 frames.offer(chunk)
             }
         }

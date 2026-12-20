@@ -18,6 +18,7 @@ import 'core/manager.dart';
 import 'managers/plugins/plugin_camera.dart';
 import 'managers/plugins/plugin_manager.dart';
 import 'managers/plugins/plugin_host_api.dart';
+import 'managers/plugins/plugin_microphone.dart';
 import 'managers/shizuku/shizuku_manager.dart';
 import 'managers/audio/audio_routing_manager.dart';
 import 'managers/audio/adaptive_volume_manager.dart';
@@ -295,6 +296,12 @@ class AppContainer {
       )
       ..camera = PluginCamera(
         motion: motion,
+        commands: commands,
+        settings: settings,
+        log: log,
+      )
+      ..microphone = PluginMicrophone(
+        bus: bus,
         commands: commands,
         settings: settings,
         log: log,

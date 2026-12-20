@@ -343,6 +343,14 @@ class PluginBridge(private val context: Context, messenger: BinaryMessenger) {
             cameraThread ?: Executors.newSingleThreadExecutor { task -> Thread(task, "plugin-$id-camera").apply { isDaemon = true } }
                 .also { cameraThread = it }
         @Synchronized fun closeCameraThread() { cameraThread?.shutdownNow(); cameraThread = null }
+        /** The microphone claim this session holds. Guarded by [microphoneLock]. */
+        @Volatile var microphone: MicrophoneClaim? = null
+        private var microphoneThread: java.util.concurrent.ExecutorService? = null
+        /** Frames and microphone closes reach the plugin here, apart from its other callbacks. */
+        @Synchronized fun microphoneExecutor(): java.util.concurrent.ExecutorService =
+            microphoneThread ?: Executors.newSingleThreadExecutor { task -> Thread(task, "plugin-$id-mic").apply { isDaemon = true } }
+                .also { microphoneThread = it }
+        @Synchronized fun closeMicrophoneThread() { microphoneThread?.shutdownNow(); microphoneThread = null }
         private var shizukuClient: PluginShizuku.Client? = null
         /** After stop(): a command the plugin sent while stopping still finishes, then the helper closes. */
         @Synchronized fun drainShizuku() { shizukuClient?.drain(SHIZUKU_DRAIN_MS); shizukuClient = null }
@@ -501,6 +509,45 @@ class PluginBridge(private val context: Context, messenger: BinaryMessenger) {
             override fun closeCamera() {
                 check(alive.get() && "camera" in manifest.capabilities) { "SDK 1 camera access is required" }
                 worker.execute { endCamera(this@Session, null, "closed", notifyApp = true) }
+            }
+            override fun openMicrophone(options: Map<String, Any>, listener: PluginHost.MicrophoneListener) {
+                check(alive.get() && "microphone" in manifest.capabilities) { "SDK 1 microphone access is required" }
+                val claim = MicrophoneClaim(this@Session, PluginMicrophoneRequest.parse(options), listener, microphoneClaims.incrementAndGet())
+                var replaced: MicrophoneClaim? = null
+                synchronized(microphoneLock) {
+                    replaced = microphone
+                    microphone = claim
+                    PluginMicrophoneFrames.sink = ::offerMicrophoneFrame
+                }
+                val hasMic = hasMicrophoneHardware(context)
+                main.post {
+                    replaced?.let { main.removeCallbacks(it.timeout) }
+                    if (!alive.get() || microphone !== claim) return@post
+                    if (claim.request.timeoutMs > 0) main.postDelayed(claim.timeout, claim.request.timeoutMs)
+                    channel.invokeMethod("microphoneOpen", mapOf(
+                        "id" to id, "session" to token, "claim" to claim.number,
+                        "passive" to claim.request.passive, "hasMicrophone" to hasMic,
+                    ), object : MethodChannel.Result {
+                        override fun success(result: Any?) {
+                            val reason = result as? String
+                            if (reason == null) {
+                                synchronized(microphoneLock) { if (alive.get() && microphone === claim) claim.ready = true }
+                            } else {
+                                worker.execute {
+                                    endMicrophone(this@Session, claim, reason.takeIf { it in PLUGIN_MICROPHONE_REASONS } ?: "microphone_failed", notifyApp = false)
+                                }
+                            }
+                        }
+                        override fun error(code: String, message: String?, details: Any?) =
+                            worker.execute { endMicrophone(this@Session, claim, "microphone_failed", notifyApp = true) }
+                        override fun notImplemented() =
+                            worker.execute { endMicrophone(this@Session, claim, "microphone_failed", notifyApp = false) }
+                    })
+                }
+            }
+            override fun closeMicrophone() {
+                check(alive.get() && "microphone" in manifest.capabilities) { "SDK 1 microphone access is required" }
+                worker.execute { endMicrophone(this@Session, null, "closed", notifyApp = true) }
             }
             override fun scanBarcode(options: Map<String, Any>, callback: PluginHost.CommandCallback) {
                 check(alive.get() && "barcode" in manifest.capabilities) { "SDK 1 barcode access is required" }
@@ -899,6 +946,87 @@ class PluginBridge(private val context: Context, messenger: BinaryMessenger) {
         }
     }
 
+    /** Multiple plugins may listen to the shared microphone capture at once. */
+    private val microphoneLock = Any()
+    private val microphoneClaims = AtomicInteger()
+    @Volatile private var microphonePaused = false
+
+    private inner class MicrophoneClaim(
+        val session: Session,
+        val request: PluginMicrophoneRequest,
+        val listener: PluginHost.MicrophoneListener,
+        val number: Int,
+    ) {
+        /** A frame is with the plugin. Frames that arrive meanwhile are skipped. */
+        val busy = AtomicBoolean(false)
+        @Volatile var ready = false
+        val timeout = Runnable { worker.execute { endMicrophone(session, this, "timeout", notifyApp = true) } }
+    }
+
+    private fun offerMicrophoneFrame(pcm: ByteArray, timestampNanos: Long) {
+        if (microphonePaused) return
+        val active = synchronized(microphoneLock) {
+            sessions.values.mapNotNull { it.microphone }.filter { it.ready && it.session.alive.get() }
+        }
+        if (active.isEmpty()) return
+        for (claim in active) {
+            val session = claim.session
+            if (!session.alive.get() || !claim.busy.compareAndSet(false, true)) continue
+            val frame = me.jxl.kiosk.plugins.MicrophoneFrame(
+                PluginMicrophoneFrames.SAMPLE_RATE,
+                PluginMicrophoneFrames.CHANNELS,
+                timestampNanos,
+                pcm.copyOf(),
+            )
+            try {
+                session.microphoneExecutor().execute {
+                    try {
+                        if (session.alive.get() && session.microphone === claim && !microphonePaused) {
+                            claim.listener.onFrame(frame)
+                        }
+                    } catch (error: Throwable) {
+                        microphoneFailed(session, error)
+                    } finally {
+                        claim.busy.set(false)
+                    }
+                }
+            } catch (_: java.util.concurrent.RejectedExecutionException) {
+                claim.busy.set(false)
+            }
+        }
+    }
+
+    private fun endMicrophone(session: Session, claim: MicrophoneClaim?, reason: String, notifyApp: Boolean) {
+        val ended = synchronized(microphoneLock) {
+            val current = session.microphone
+            if (current == null || (claim != null && current !== claim)) null else {
+                session.microphone = null
+                if (sessions.values.none { it.microphone != null }) PluginMicrophoneFrames.sink = null
+                current
+            }
+        } ?: return
+        if (ended.request.timeoutMs > 0) main.removeCallbacks(ended.timeout)
+        if (notifyApp) emit("microphoneClose", mapOf("id" to session.id, "session" to session.token, "claim" to ended.number))
+        if (session.alive.get()) microphoneClosed(session, ended.listener, reason)
+    }
+
+    private fun microphoneClosed(session: Session, listener: PluginHost.MicrophoneListener, reason: String) {
+        try {
+            session.microphoneExecutor().execute {
+                try { if (session.alive.get()) listener.onClosed(reason) } catch (error: Throwable) { microphoneFailed(session, error) }
+            }
+        } catch (_: java.util.concurrent.RejectedExecutionException) { /* The session ended. */ }
+    }
+
+    private fun microphoneFailed(session: Session, error: Throwable) {
+        worker.execute {
+            if (session.alive.get() && sessions[session.id] === session) {
+                fail(session.id, error)
+                emit("changed", snapshot())
+            }
+        }
+    }
+
     /** The scan is over. A session that ended hears nothing. */
     private fun finishScan(scan: BarcodeScan, ok: Boolean, data: Any?, error: String?) {
         val session = scan.session
@@ -1123,6 +1251,19 @@ class PluginBridge(private val context: Context, messenger: BinaryMessenger) {
                             if (session != null && session.token == args["session"] && claim != null && claim.number == number) {
                                 endCamera(session, claim, (args["reason"] as? String)?.takeIf { it in PLUGIN_CAMERA_REASONS } ?: "camera_failed", notifyApp = false)
                             }
+                            null
+                        }
+                        "microphoneClosed" -> {
+                            val session = sessions[args["id"]]
+                            val number = (args["claim"] as? Number)?.toInt()
+                            val claim = session?.microphone
+                            if (session != null && session.token == args["session"] && claim != null && claim.number == number) {
+                                endMicrophone(session, claim, (args["reason"] as? String)?.takeIf { it in PLUGIN_MICROPHONE_REASONS } ?: "microphone_failed", notifyApp = false)
+                            }
+                            null
+                        }
+                        "microphonePaused" -> {
+                            microphonePaused = args["paused"] == true
                             null
                         }
                         "windowEvent" -> { windowEvent(id(args), args); null }
@@ -1629,6 +1770,7 @@ class PluginBridge(private val context: Context, messenger: BinaryMessenger) {
         session.closeCharts(); session.closeCardData(); cardTextures.close(session.token); session.closeStatusTiles(); session.triggers.close(); session.actionBudget.close(); session.closeEntities(); session.closeScreensavers(); session.closePlayers(); session.overlays.close(); session.closeSetup()
         session.subscriptions.clear()
         endCamera(session, null, "closed", notifyApp = true)
+        endMicrophone(session, null, "closed", notifyApp = true)
         session.scan?.let { scan ->
             emit("barcodeCancel", mapOf("id" to id, "session" to session.token, "scan" to scan.id))
             finishScan(scan, false, null, "canceled")
@@ -1645,6 +1787,7 @@ class PluginBridge(private val context: Context, messenger: BinaryMessenger) {
             session.drainShizuku()
             session.executor.shutdownNow()
             session.closeCameraThread()
+            session.closeMicrophoneThread()
         }
     }
 

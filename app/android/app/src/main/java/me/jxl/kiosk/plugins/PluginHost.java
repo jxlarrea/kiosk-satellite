@@ -21,6 +21,17 @@ public interface PluginHost {
         default void onClosed(String reason) {}
     }
 
+    /** SDK 1, microphone. Frames from openMicrophone, delivered one at a time on a microphone thread of the plugin's own. */
+    interface MicrophoneListener {
+        /** A new frame. Frames that arrive while this call still runs are skipped. */
+        void onFrame(MicrophoneFrame frame);
+        /**
+         * The microphone closed and no frames follow. reason is "closed", "timeout", "permission", "no_microphone"
+         * or "microphone_failed".
+         */
+        default void onClosed(String reason) {}
+    }
+
     /** SDK 1, host.read, host.control or screensaver.mode. Asynchronous documented KS commands. */
     default void executeCommand(String command, Map<String, Object> arguments, CommandCallback callback) { throw new UnsupportedOperationException("SDK 1 required"); }
     /** SDK 1, host.read. Events arrive through onEvent("ks." + event, payload). */
@@ -65,6 +76,17 @@ public interface PluginHost {
     default void openCamera(Map<String, Object> options, CameraListener listener) { throw new UnsupportedOperationException("Camera access is unavailable"); }
     /** SDK 1, camera. Stop the frames. The listener hears onClosed("closed"). */
     default void closeCamera() { throw new UnsupportedOperationException("Camera access is unavailable"); }
+    /**
+     * SDK 1, microphone. Receive 16 kHz mono PCM16 frames from the shared microphone capture, after echo
+     * cancellation, noise suppression and microphone gain. Options: passive (boolean, default false: true listens
+     * only while wake word detection or another feature already holds the microphone open and never opens it on its
+     * own) and timeoutSeconds (0 to 3600, default 0 for no time limit). Frames pause while the satellite is muted,
+     * a web page holds the microphone or Battery Saver pauses background audio, and resume afterwards. Multiple
+     * plugins may listen at once. Call it again to change the options or restart the time.
+     */
+    default void openMicrophone(Map<String, Object> options, MicrophoneListener listener) { throw new UnsupportedOperationException("Microphone access is unavailable"); }
+    /** SDK 1, microphone. Stop the frames. The listener hears onClosed("closed"). */
+    default void closeMicrophone() { throw new UnsupportedOperationException("Microphone access is unavailable"); }
     /**
      * SDK 1, barcode. Show the KS scanner and answer with the first code it reads as {value, format}. Options: formats,
      * a list from "qr_code", "aztec", "data_matrix", "pdf417", "ean_13", "ean_8", "upc_a", "upc_e", "code_128",
