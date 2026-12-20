@@ -1,7 +1,7 @@
 {
   "@@locale": "fr",
-  "settingSendspinFullscreenTitle": "« Lecture en cours » au lieu de l'économiseur d'écran",
-  "settingSendspinFullscreenDescription": "Pendant la lecture, l'économiseur d'écran devient une vue Lecture en cours plein écran avec la pochette de l'album. Sans lecture en cours, l'économiseur d'écran habituel s'exécute.",
+  "settingSendspinFullscreenTitle": "Afficher Lecture en cours sur l'économiseur d'écran",
+  "settingSendspinFullscreenDescription": "Affiche Lecture en cours sur l'économiseur d'écran pendant la lecture multimédia. S'affiche en plein écran sauf si « Afficher aux côtés de l'économiseur d'écran » est activé.",
   "settingSendspinFullscreenSplitTitle": "Afficher aux côtés de l'économiseur d'écran",
   "settingSendspinFullscreenSplitDescription": "Garder l'économiseur d'écran visible à côté de Lecture en cours. Les écrans en portrait empilent l'économiseur d'écran au-dessus du lecteur. Les petits écrans conservent le lecteur plein écran.",
   "settingSendspinFullscreenPhotoFillTitle": "Remplir l'écran",

@@ -42303,7 +42303,7 @@
       ]
     }
   },
-  "settingSendspinFullscreenTitle": "\"Reproduciendo Ahora\" en lugar del protector de pantalla",
+  "settingSendspinFullscreenTitle": "Mostrar Reproduciendo Ahora en el protector de pantalla",
   "@settingSendspinFullscreenTitle": {
     "context": "Settings > Media Player > Now Playing > Screensaver",
     "description": "Setting label.",
@@ -42316,7 +42316,7 @@
       ]
     }
   },
-  "settingSendspinFullscreenDescription": "Mientras se reproduce música, el protector de pantalla se convierte en la vista Reproduciendo Ahora a pantalla completa con la portada del álbum. Si no se reproduce nada, se usa el protector de pantalla habitual.",
+  "settingSendspinFullscreenDescription": "Muestra Reproduciendo Ahora en el protector de pantalla mientras se reproduce contenido multimedia. Se muestra a pantalla completa salvo que Mostrar junto al protector de pantalla esté activado.",
   "@settingSendspinFullscreenDescription": {
     "context": "Settings > Media Player > Now Playing > Screensaver",
     "description": "Help below this setting.",

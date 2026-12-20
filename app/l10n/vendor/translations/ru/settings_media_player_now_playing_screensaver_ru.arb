@@ -1,7 +1,7 @@
 {
   "@@locale": "ru",
-  "settingSendspinFullscreenTitle": "«Сейчас играет» вместо заставки",
-  "settingSendspinFullscreenDescription": "Пока играет музыка, заставка становится полноэкранным видом «Сейчас играет» с обложкой. Без воспроизведения работает обычная заставка.",
+  "settingSendspinFullscreenTitle": "Показывать «Сейчас играет» на заставке",
+  "settingSendspinFullscreenDescription": "Показывает «Сейчас играет» на заставке во время воспроизведения мультимедиа. Отображается на весь экран, если не включено «Показывать рядом с заставкой».",
   "settingSendspinFullscreenSplitTitle": "Показывать рядом с заставкой",
   "settingSendspinFullscreenSplitDescription": "Держать заставку видимой рядом с «Сейчас играет». Портретные экраны ставят заставку над плеером. Маленькие экраны оставляют полноэкранный плеер.",
   "settingSendspinFullscreenPhotoFillTitle": "Заполнить экран",

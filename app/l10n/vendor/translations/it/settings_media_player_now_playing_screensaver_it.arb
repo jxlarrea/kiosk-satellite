@@ -1,7 +1,7 @@
 {
   "@@locale": "it",
-  "settingSendspinFullscreenTitle": "\"In riproduzione\" al posto del salvaschermo",
-  "settingSendspinFullscreenDescription": "Durante la riproduzione di musica, il salvaschermo diventa una vista In riproduzione a schermo intero con la copertina. Se non c'è nulla in riproduzione, viene eseguito il salvaschermo normale.",
+  "settingSendspinFullscreenTitle": "Mostra In riproduzione sul salvaschermo",
+  "settingSendspinFullscreenDescription": "Mostra In riproduzione sul salvaschermo durante la riproduzione multimediale. Viene mostrata a schermo intero a meno che Mostra accanto al salvaschermo non sia attivo.",
   "settingSendspinFullscreenSplitTitle": "Mostra accanto al salvaschermo",
   "settingSendspinFullscreenSplitDescription": "Mantiene il salvaschermo visibile accanto a In riproduzione. Sugli schermi verticali il salvaschermo viene messo sopra il lettore. Sugli schermi piccoli resta il lettore a schermo intero.",
   "settingSendspinFullscreenPhotoFillTitle": "Riempi lo schermo",

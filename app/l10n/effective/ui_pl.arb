@@ -42303,7 +42303,7 @@
       ]
     }
   },
-  "settingSendspinFullscreenTitle": "„Teraz odtwarzane” zamiast wygaszacza ekranu",
+  "settingSendspinFullscreenTitle": "Pokaż „Teraz odtwarzane” na wygaszaczu ekranu",
   "@settingSendspinFullscreenTitle": {
     "context": "Settings > Media Player > Now Playing > Screensaver",
     "description": "Setting label.",
@@ -42316,7 +42316,7 @@
       ]
     }
   },
-  "settingSendspinFullscreenDescription": "Podczas odtwarzania muzyki wygaszacz ekranu zmienia się w pełnoekranowy ekran „Teraz odtwarzane” z okładką albumu. Gdy nic nie jest odtwarzane, działa zwykły wygaszacz ekranu.",
+  "settingSendspinFullscreenDescription": "Pokazuje ekran „Teraz odtwarzane” na wygaszaczu ekranu podczas odtwarzania multimediów. Wyświetlany na pełnym ekranie, chyba że włączono „Pokaż obok wygaszacza ekranu”.",
   "@settingSendspinFullscreenDescription": {
     "context": "Settings > Media Player > Now Playing > Screensaver",
     "description": "Help below this setting.",

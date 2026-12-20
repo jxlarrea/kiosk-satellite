@@ -42303,7 +42303,7 @@
       ]
     }
   },
-  "settingSendspinFullscreenTitle": "« Lecture en cours » au lieu de l'économiseur d'écran",
+  "settingSendspinFullscreenTitle": "Afficher Lecture en cours sur l'économiseur d'écran",
   "@settingSendspinFullscreenTitle": {
     "context": "Settings > Media Player > Now Playing > Screensaver",
     "description": "Setting label.",
@@ -42316,7 +42316,7 @@
       ]
     }
   },
-  "settingSendspinFullscreenDescription": "Pendant la lecture, l'économiseur d'écran devient une vue Lecture en cours plein écran avec la pochette de l'album. Sans lecture en cours, l'économiseur d'écran habituel s'exécute.",
+  "settingSendspinFullscreenDescription": "Affiche Lecture en cours sur l'économiseur d'écran pendant la lecture multimédia. S'affiche en plein écran sauf si « Afficher aux côtés de l'économiseur d'écran » est activé.",
   "@settingSendspinFullscreenDescription": {
     "context": "Settings > Media Player > Now Playing > Screensaver",
     "description": "Help below this setting.",

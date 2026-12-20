@@ -42303,7 +42303,7 @@
       ]
     }
   },
-  "settingSendspinFullscreenTitle": "«Зараз грає» замість заставки",
+  "settingSendspinFullscreenTitle": "Показувати «Зараз грає» на заставці",
   "@settingSendspinFullscreenTitle": {
     "context": "Settings > Media Player > Now Playing > Screensaver",
     "description": "Setting label.",
@@ -42316,7 +42316,7 @@
       ]
     }
   },
-  "settingSendspinFullscreenDescription": "Поки грає музика, заставка стає повноекранним режимом «Зараз грає» з обкладинкою альбому. Коли нічого не грає, працює звичайна заставка.",
+  "settingSendspinFullscreenDescription": "Показує «Зараз грає» на заставці під час відтворення медіа. Відображається на весь екран, якщо не ввімкнено «Показувати поруч із заставкою».",
   "@settingSendspinFullscreenDescription": {
     "context": "Settings > Media Player > Now Playing > Screensaver",
     "description": "Help below this setting.",

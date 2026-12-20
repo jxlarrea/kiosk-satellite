@@ -647,6 +647,36 @@ void main() {
     await c.screensaver.dispose();
   });
 
+  testWidgets(
+    'Show Now Playing on the screensaver toggles the split pane live',
+    (tester) async {
+      await boot(
+        tester,
+        prefs: {
+          'ks.sendspin.fullscreen': false,
+          'ks.sendspin.fullscreen_on_play': false,
+        },
+      );
+      final state = tester.state(find.byType(ClockScreensaver));
+      expect(player, findsNothing);
+      expect(tester.getSize(saver), const Size(1280, 800));
+      await c.settings.set(defs.sendspinFullscreen, true);
+      await tester.pump();
+      await tester.pump();
+      expect(player, findsOneWidget);
+      expect(saver, findsOneWidget);
+      expect(tester.state(find.byType(ClockScreensaver)), same(state));
+      await c.settings.set(defs.sendspinFullscreen, false);
+      await tester.pump();
+      await tester.pump();
+      expect(player, findsNothing);
+      expect(tester.getSize(saver), const Size(1280, 800));
+      expect(tester.state(find.byType(ClockScreensaver)), same(state));
+      await tester.pumpWidget(const SizedBox());
+      await c.screensaver.dispose();
+    },
+  );
+
   testWidgets('Now Playing covers the screen only while it has all of it', (
     tester,
   ) async {

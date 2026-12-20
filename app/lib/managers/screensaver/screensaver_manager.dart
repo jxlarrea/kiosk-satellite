@@ -495,10 +495,16 @@ class ScreensaverManager extends Manager with WidgetsBindingObserver {
   bool _launchOnPlayPending = false;
 
   /// The session exists only to show Now Playing: playback launched it or
-  /// something asked for the view itself. It ends with the view (issue
-  /// #774). A session the idle clock or a plain start opened keeps going
-  /// in the configured mode instead.
+  /// something asked for the view itself before the screensaver timeout
+  /// ran out. Once the idle timeout elapses it promotes to a regular
+  /// screensaver session; before then it ends with the view (issue #774).
   bool _startedForNowPlaying = false;
+
+  /// Whether this session was explicitly asked to show Now Playing even
+  /// when Show Now Playing on the screensaver is off.
+  bool _sessionShowsNowPlaying = false;
+  final ValueNotifier<bool> sessionNowPlaying = ValueNotifier(false);
+  Timer? _nowPlayingPromoteTimer;
 
   /// The session opens Now Playing because someone asked for it: the
   /// Menu, the floating player, Compass or the command. It opens like any
@@ -511,6 +517,7 @@ class ScreensaverManager extends Manager with WidgetsBindingObserver {
   /// Playing only stands in for the screensaver.
   bool get openedByHand => _active && _openedByHand;
   bool _restoreForNowPlaying = false;
+  bool _restoreShowsNowPlaying = false;
   Future<void>? _interactionStop;
   bool _cameraViewActive = false;
 
@@ -771,6 +778,8 @@ class ScreensaverManager extends Manager with WidgetsBindingObserver {
       _assistOverlay = event.visible;
       if (event.visible) {
         _cancelIdleTimer();
+        _nowPlayingPromoteTimer?.cancel();
+        _nowPlayingPromoteTimer = null;
         if (_active) {
           _screenOffTimer?.cancel();
           _screenOffTimer = null;
@@ -779,6 +788,7 @@ class ScreensaverManager extends Manager with WidgetsBindingObserver {
         }
       } else if (_active) {
         if (!_screenDark) _armScreenOffTimer();
+        _armNowPlayingPromotion(fromNow: true);
         unawaited(_applyVisuals());
       } else {
         _resetIdleTimer();
@@ -919,10 +929,17 @@ class ScreensaverManager extends Manager with WidgetsBindingObserver {
       // session that only existed for the view ends with it instead, back
       // to the dashboard.
       if (_active) {
-        if (changed && !e.active && _startedForNowPlaying) {
-          log.info(name, 'Now Playing ended; ending its session');
-          unawaited(stop().then((_) => _resetIdleTimer()));
-          return;
+        if (changed && !e.active) {
+          if (_startedForNowPlaying) {
+            log.info(name, 'Now Playing ended; ending its session');
+            unawaited(stop().then((_) => _resetIdleTimer()));
+            return;
+          }
+          if (_sessionShowsNowPlaying) {
+            _sessionShowsNowPlaying = false;
+            sessionNowPlaying.value = false;
+            _syncNowPlayingShown();
+          }
         }
         if (changed) unawaited(_applyVisuals());
         return;
@@ -1162,8 +1179,12 @@ class ScreensaverManager extends Manager with WidgetsBindingObserver {
               e.key == defs.screensaverBrightnessLevel.key)) {
         unawaited(_onBrightnessSettingChanged());
       }
-      if (nowPlayingShared &&
-          e.key == defs.sendspinFullscreenOverrideBrightness.key) {
+      if (_active &&
+          (e.key == defs.sendspinFullscreen.key ||
+              e.key == defs.sendspinFullscreenSplit.key ||
+              (nowPlayingShared &&
+                  e.key == defs.sendspinFullscreenOverrideBrightness.key))) {
+        _syncNowPlayingShown();
         unawaited(_applyVisuals());
       }
       // Editing the schedule while the screensaver shows applies right
@@ -1578,7 +1599,11 @@ class ScreensaverManager extends Manager with WidgetsBindingObserver {
             source == 'pane_touch' ||
             source == 'touch_page' ||
             source == 'tap')) {
-      if (!_active) _resetIdleTimer();
+      if (_active) {
+        _armNowPlayingPromotion(fromNow: true);
+      } else {
+        _resetIdleTimer();
+      }
       return;
     }
     // Now Playing as the Compass center stays up under a tap, a double
@@ -1593,6 +1618,9 @@ class ScreensaverManager extends Manager with WidgetsBindingObserver {
               'person',
               'proximity',
             }.contains(source))) {
+      if (_isTouch(source) || source == 'key') {
+        _armNowPlayingPromotion(fromNow: true);
+      }
       return;
     }
     // Shared layouts dismiss through the screensaver panel. Generic touch
@@ -1605,6 +1633,7 @@ class ScreensaverManager extends Manager with WidgetsBindingObserver {
       if (!nowPlayingShared) return;
     } else if (nowPlayingShared &&
         (source == 'touch' || source == 'touch_page' || source == 'tap')) {
+      _armNowPlayingPromotion(fromNow: true);
       return;
     }
     // Now Playing with its controls up: a touch there is a button press
@@ -1623,6 +1652,7 @@ class ScreensaverManager extends Manager with WidgetsBindingObserver {
       if (source != 'touch' ||
           !_settings.get(defs.sendspinFullscreenDoubleTap) ||
           _touchOnControl) {
+        _armNowPlayingPromotion(fromNow: true);
         return;
       }
     }
@@ -1721,21 +1751,52 @@ class ScreensaverManager extends Manager with WidgetsBindingObserver {
   /// the dashboard rotation carry on.
   final _holders = <String>{};
 
-  void _resetIdleTimer() {
-    _idleTimer?.cancel();
-    if (_holders.isNotEmpty) return _setIdleDue(null);
-    if (_cameraViewActive || _assistOverlay || _behindAnotherApp) {
-      return _setIdleDue(null);
-    }
+  bool get _canArmIdleClock {
+    if (_holders.isNotEmpty) return false;
+    if (_cameraViewActive || _assistOverlay || _behindAnotherApp) return false;
     if (!_settings.get(defs.screensaverEnabled) || _paused || _voiceTurn) {
-      return _setIdleDue(null);
+      return false;
     }
     // Hold mode (issue #266): the current view stays put, so the idle
     // clock never arms while it is on. Releasing the hold re-arms it
     // through the SettingChanged branch above.
-    if (_settings.get(defs.haHoldMode)) return _setIdleDue(null);
+    if (_settings.get(defs.haHoldMode)) return false;
+    if (_settings.get(defs.lockdownEnabled) &&
+        !_settings.get(defs.lockdownAllowScreensaver)) {
+      return false;
+    }
+    return _settings.get(defs.screensaverTimeoutSeconds).toInt() > 0;
+  }
+
+  void _armNowPlayingPromotion({bool fromNow = false}) {
+    _nowPlayingPromoteTimer?.cancel();
+    _nowPlayingPromoteTimer = null;
+    if (!_active || !_startedForNowPlaying || !_canArmIdleClock) return;
+    final full = Duration(
+      seconds: _settings.get(defs.screensaverTimeoutSeconds).toInt(),
+    );
+    var wait = full;
+    if (!fromNow && _idleDue != null) {
+      final remaining = _idleDue!.difference(clock());
+      if (remaining > Duration.zero && remaining < full) {
+        wait = remaining;
+      }
+    }
+    _nowPlayingPromoteTimer = Timer(wait, () {
+      _nowPlayingPromoteTimer = null;
+      if (!_active || !_startedForNowPlaying) return;
+      _startedForNowPlaying = false;
+      log.info(name, 'Now Playing session promoted to screensaver');
+    });
+  }
+
+  void _resetIdleTimer() {
+    _idleTimer?.cancel();
+    if (_active && _startedForNowPlaying) {
+      _armNowPlayingPromotion(fromNow: true);
+    }
+    if (!_canArmIdleClock) return _setIdleDue(null);
     final seconds = _settings.get(defs.screensaverTimeoutSeconds).toInt();
-    if (seconds <= 0) return _setIdleDue(null);
     final wait = Duration(seconds: seconds);
     _idleTimer = Timer(wait, () {
       // The clock ran out: nothing is counting down any more, whether or
@@ -1868,9 +1929,11 @@ class ScreensaverManager extends Manager with WidgetsBindingObserver {
     if (!_active) return;
     final restore = activeView.value != null && _nowPlayingTakeover;
     final forNowPlaying = _startedForNowPlaying;
+    final showsNowPlaying = _sessionShowsNowPlaying;
     _interactionStop = stop();
     _restoreNowPlaying = restore;
     _restoreForNowPlaying = restore && forNowPlaying;
+    _restoreShowsNowPlaying = restore && showsNowPlaying;
   }
 
   Future<void> _restoreAfterInteraction() async {
@@ -1889,15 +1952,25 @@ class ScreensaverManager extends Manager with WidgetsBindingObserver {
     final forNowPlaying = _restoreNowPlaying
         ? _restoreForNowPlaying
         : launchOnPlay;
+    final showsNowPlaying = _restoreNowPlaying
+        ? (_restoreForNowPlaying || _restoreShowsNowPlaying)
+        : launchOnPlay;
     _restoreNowPlaying = false;
     _restoreForNowPlaying = false;
+    _restoreShowsNowPlaying = false;
     _launchOnPlayPending = false;
     // The session that was up has ended, so ask about the one to come.
-    if (!launch || !_nowPlayingCanShow || !_wantsNowPlaying(forNowPlaying)) {
+    if (!launch || !_nowPlayingCanShow || !_wantsNowPlaying(showsNowPlaying)) {
       return;
     }
     _cancelIdleTimer();
     await start(forNowPlaying: forNowPlaying);
+    if (_active && showsNowPlaying && !_sessionShowsNowPlaying) {
+      _sessionShowsNowPlaying = true;
+      sessionNowPlaying.value = true;
+      _syncNowPlayingShown();
+      await _applyVisuals();
+    }
     if (!_active) _resetIdleTimer();
   }
 
@@ -1941,7 +2014,7 @@ class ScreensaverManager extends Manager with WidgetsBindingObserver {
 
   /// Whether this session shows Now Playing while there is a track. The
   /// screensaver view reads it too.
-  bool get sessionWantsNowPlaying => _wantsNowPlaying(_startedForNowPlaying);
+  bool get sessionWantsNowPlaying => _wantsNowPlaying(_sessionShowsNowPlaying);
 
   bool _wantsNowPlaying(bool forNowPlaying) =>
       forNowPlaying || _settings.get(defs.sendspinFullscreen);
@@ -2266,8 +2339,34 @@ class ScreensaverManager extends Manager with WidgetsBindingObserver {
     bool forNowPlaying = false,
     bool byHand = false,
   }) async {
-    if (_active) return;
     final held = _paused && !(byHand && !_interactions.needsScreen);
+    if (_active) {
+      if (forNowPlaying) {
+        if (byHand) _openedByHand = true;
+        if (!_sessionShowsNowPlaying) {
+          _sessionShowsNowPlaying = true;
+          sessionNowPlaying.value = true;
+          _syncNowPlayingShown();
+          await _applyVisuals();
+        }
+        return;
+      }
+      if (_startedForNowPlaying &&
+          (force ||
+              (!held &&
+                  !_voiceTurn &&
+                  !_cameraViewActive &&
+                  !_assistOverlay &&
+                  !_behindAnotherApp &&
+                  !_settings.get(defs.haHoldMode) &&
+                  !(_settings.get(defs.lockdownEnabled) &&
+                      !_settings.get(defs.lockdownAllowScreensaver))))) {
+        _startedForNowPlaying = false;
+        _nowPlayingPromoteTimer?.cancel();
+        _nowPlayingPromoteTimer = null;
+      }
+      return;
+    }
     // Say why a start goes nowhere: a page hold that never gets released
     // (a leaked "interaction running" from the dashboard) otherwise reads
     // as "Now Playing launched" followed by nothing at all.
@@ -2303,7 +2402,10 @@ class ScreensaverManager extends Manager with WidgetsBindingObserver {
     _active = true;
     _syncFaceLock();
     _startedForNowPlaying = forNowPlaying;
+    _sessionShowsNowPlaying = forNowPlaying;
+    sessionNowPlaying.value = forNowPlaying;
     _openedByHand = byHand;
+    _armNowPlayingPromotion();
     _panelDark = false;
     _blanked = false;
     // A fresh session starts with no half-open double-tap chain.
@@ -2364,7 +2466,7 @@ class ScreensaverManager extends Manager with WidgetsBindingObserver {
   bool get _nowPlayingSession =>
       _startedForNowPlaying ||
       (_sendspinNowPlaying &&
-          _settings.get(defs.sendspinFullscreen) &&
+          sessionWantsNowPlaying &&
           allowsNowPlaying);
 
   /// "Turn screen off after": once the screensaver has been up this long,
@@ -2917,7 +3019,10 @@ class ScreensaverManager extends Manager with WidgetsBindingObserver {
     // to launch.
     _restoreNowPlaying = false;
     _restoreForNowPlaying = false;
+    _restoreShowsNowPlaying = false;
     _launchOnPlayPending = false;
+    _nowPlayingPromoteTimer?.cancel();
+    _nowPlayingPromoteTimer = null;
     if (!_active) return;
     final nowPlaying = _nowPlayingSession;
     // A dark panel has nothing to fade.
@@ -2932,6 +3037,8 @@ class ScreensaverManager extends Manager with WidgetsBindingObserver {
     _endTouchLift();
     holdSensorDismiss = false;
     _startedForNowPlaying = false;
+    _sessionShowsNowPlaying = false;
+    sessionNowPlaying.value = false;
     _openedByHand = false;
     alarmTakeover.value = null;
     renderPaused.value = false;
@@ -3071,6 +3178,7 @@ class ScreensaverManager extends Manager with WidgetsBindingObserver {
     _scheduleTimer?.cancel();
     _screenOffTimer?.cancel();
     _nightTimer?.cancel();
+    _nowPlayingPromoteTimer?.cancel();
     _endTouchLift();
     activeView.dispose();
     faceLocked.dispose();
@@ -3079,6 +3187,7 @@ class ScreensaverManager extends Manager with WidgetsBindingObserver {
     pluginTint.dispose();
     dashboardShowing.dispose();
     scheduleNowPlaying.dispose();
+    sessionNowPlaying.dispose();
     modeOverride.dispose();
   }
 }

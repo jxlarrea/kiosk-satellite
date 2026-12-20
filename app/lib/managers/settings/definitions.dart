@@ -11561,11 +11561,10 @@ const sendspinFullscreen = SettingDef<bool>(
   key: 'sendspin.fullscreen',
   type: SettingType.boolean,
   defaultValue: false,
-  title: '"Now Playing" instead of the screensaver',
+  title: 'Show Now Playing on the screensaver',
   description:
-      'While music plays, the screensaver becomes a full-screen Now '
-      'Playing view with album art. With nothing playing, the regular '
-      'screensaver runs.',
+      'Show Now Playing on the screensaver while media plays. Shown full '
+      'screen unless Show alongside screensaver is on.',
   category: 'Sendspin',
   subpage: 'Now Playing',
   section: 'Screensaver',

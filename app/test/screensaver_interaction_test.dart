@@ -189,6 +189,48 @@ void main() {
     expect(saver.idleDue, isNotNull);
   });
 
+  test(
+    'a session launched by playback stays up as the screensaver once idle time passes',
+    () async {
+      await build(timeout: 1, nowPlaying: true);
+      await settings.set(defs.sendspinFullscreenOnPlay, true);
+      bus.publish(const SendspinNowPlayingChanged(active: true, playing: true));
+      await pumpEventQueue();
+      expect(saver.isActive, isTrue);
+      expect(saver.nowPlayingShown, isTrue);
+      await Future<void>.delayed(const Duration(milliseconds: 1200));
+      bus.publish(const SendspinNowPlayingChanged(active: false));
+      await pumpEventQueue();
+      expect(saver.isActive, isTrue);
+      expect(saver.nowPlayingShown, isFalse);
+    },
+  );
+
+  test(
+    'opening Now Playing over a running screensaver leaves the screensaver up when playback stops',
+    () async {
+      await build(nowPlaying: false);
+      await saver.start();
+      expect(saver.isActive, isTrue);
+      expect(saver.nowPlayingShown, isFalse);
+      bus.publish(const SendspinNowPlayingChanged(active: true, playing: true));
+      await pumpEventQueue();
+      expect(saver.nowPlayingShown, isFalse);
+      await commands.execute('startScreensaver', const {'nowPlaying': true});
+      await pumpEventQueue();
+      expect(saver.isActive, isTrue);
+      expect(saver.nowPlayingShown, isTrue);
+      bus.publish(const SendspinNowPlayingChanged(active: false));
+      await pumpEventQueue();
+      expect(saver.isActive, isTrue);
+      expect(saver.nowPlayingShown, isFalse);
+      // Future playback stays off the screensaver while the setting is off.
+      bus.publish(const SendspinNowPlayingChanged(active: true, playing: true));
+      await pumpEventQueue();
+      expect(saver.nowPlayingShown, isFalse);
+    },
+  );
+
   test('a session opened for Now Playing ends with it', () async {
     await build(nowPlaying: true);
     bus.publish(const SendspinNowPlayingChanged(active: true));

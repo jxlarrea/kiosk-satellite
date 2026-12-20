@@ -1,7 +1,7 @@
 {
   "@@locale": "vi",
-  "settingSendspinFullscreenTitle": "\"Đang phát\" thay cho trình bảo vệ màn hình",
-  "settingSendspinFullscreenDescription": "Khi nhạc đang phát, trình bảo vệ màn hình sẽ trở thành chế độ xem Đang phát toàn màn hình kèm ảnh bìa album. Khi không có gì phát, trình bảo vệ màn hình thông thường sẽ chạy.",
+  "settingSendspinFullscreenTitle": "Hiển thị Đang phát trên trình bảo vệ màn hình",
+  "settingSendspinFullscreenDescription": "Hiển thị Đang phát trên trình bảo vệ màn hình khi đang phát nội dung. Hiển thị toàn màn hình trừ khi Hiển thị cùng trình bảo vệ màn hình được bật.",
   "settingSendspinFullscreenSplitTitle": "Hiển thị cùng trình bảo vệ màn hình",
   "settingSendspinFullscreenSplitDescription": "Giữ trình bảo vệ màn hình hiển thị bên cạnh Đang phát. Màn hình dọc sẽ xếp trình bảo vệ màn hình phía trên trình phát. Màn hình nhỏ sẽ giữ trình phát toàn màn hình.",
   "settingSendspinFullscreenPhotoFillTitle": "Lấp đầy màn hình",

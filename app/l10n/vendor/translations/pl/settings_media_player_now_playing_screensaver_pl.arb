@@ -1,7 +1,7 @@
 {
   "@@locale": "pl",
-  "settingSendspinFullscreenTitle": "„Teraz odtwarzane” zamiast wygaszacza ekranu",
-  "settingSendspinFullscreenDescription": "Podczas odtwarzania muzyki wygaszacz ekranu zmienia się w pełnoekranowy ekran „Teraz odtwarzane” z okładką albumu. Gdy nic nie jest odtwarzane, działa zwykły wygaszacz ekranu.",
+  "settingSendspinFullscreenTitle": "Pokaż „Teraz odtwarzane” na wygaszaczu ekranu",
+  "settingSendspinFullscreenDescription": "Pokazuje ekran „Teraz odtwarzane” na wygaszaczu ekranu podczas odtwarzania multimediów. Wyświetlany na pełnym ekranie, chyba że włączono „Pokaż obok wygaszacza ekranu”.",
   "settingSendspinFullscreenSplitTitle": "Pokaż obok wygaszacza ekranu",
   "settingSendspinFullscreenSplitDescription": "Wygaszacz ekranu pozostaje widoczny obok ekranu „Teraz odtwarzane”. Na ekranach pionowych wygaszacz jest wyświetlany nad odtwarzaczem. Na małych ekranach odtwarzacz nadal zajmuje cały ekran.",
   "settingSendspinFullscreenPhotoFillTitle": "Wypełnij ekran",

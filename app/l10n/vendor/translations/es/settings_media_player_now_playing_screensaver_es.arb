@@ -1,7 +1,7 @@
 {
   "@@locale": "es",
-  "settingSendspinFullscreenTitle": "\"Reproduciendo Ahora\" en lugar del protector de pantalla",
-  "settingSendspinFullscreenDescription": "Mientras se reproduce música, el protector de pantalla se convierte en la vista Reproduciendo Ahora a pantalla completa con la portada del álbum. Si no se reproduce nada, se usa el protector de pantalla habitual.",
+  "settingSendspinFullscreenTitle": "Mostrar Reproduciendo Ahora en el protector de pantalla",
+  "settingSendspinFullscreenDescription": "Muestra Reproduciendo Ahora en el protector de pantalla mientras se reproduce contenido multimedia. Se muestra a pantalla completa salvo que Mostrar junto al protector de pantalla esté activado.",
   "settingSendspinFullscreenSplitTitle": "Mostrar junto al protector de pantalla",
   "settingSendspinFullscreenSplitDescription": "Mantiene el protector de pantalla visible junto a Reproduciendo Ahora. En pantallas verticales, el protector de pantalla aparece encima del reproductor. Las pantallas pequeñas mantienen el reproductor a pantalla completa.",
   "settingSendspinFullscreenPhotoFillTitle": "Llenar la pantalla",

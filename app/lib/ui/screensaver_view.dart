@@ -144,6 +144,7 @@ class _ScreensaverOverlayState extends State<ScreensaverOverlay> {
       defs.screensaverGlanceFontWeight.key,
       defs.screensaverClockNightHideWidgets.key,
       // The Now Playing transport, read at build by the full-screen view.
+      defs.sendspinFullscreen.key,
       defs.sendspinFullscreenControls.key,
       defs.sendspinFullscreenSplit.key,
       defs.sendspinFullscreenPhotoFill.key,
@@ -227,6 +228,7 @@ class _ScreensaverOverlayState extends State<ScreensaverOverlay> {
           listenable: Listenable.merge([
             container.sendspin.fullscreenActive,
             container.screensaver.alarmTakeover,
+            container.screensaver.sessionNowPlaying,
           ]),
           builder: (context, child) {
             final nowPlaying = container.sendspin.fullscreenActive.value;

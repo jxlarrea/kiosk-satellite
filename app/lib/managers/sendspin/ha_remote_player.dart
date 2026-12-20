@@ -382,7 +382,11 @@ class HaRemotePlayer implements RemotePlayer {
     }
     // The Bluetooth input, when it is not to show: idle like an input.
     if (!showBluetooth && bluetoothOf(attributes)) return null;
-    final title = '${attributes['media_title'] ?? ''}'.trim();
+    final mediaTitle = '${attributes['media_title'] ?? ''}'.trim();
+    final appName = '${attributes['app_name'] ?? ''}'.trim();
+    final title = mediaTitle.isNotEmpty
+        ? mediaTitle
+        : ((playing || paused) ? appName : '');
     if (title.isEmpty) return null;
     if (!playing && !paused) {
       if (state != 'idle' && state != 'on') return null;

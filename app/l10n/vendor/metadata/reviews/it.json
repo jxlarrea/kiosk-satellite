@@ -29213,10 +29213,15 @@
     "translation": "92cb9c4d41698366f983c8f06fdd0dc7a6de64df9f31a62bb49af14cba8b29c6"
   },
   "settingSendspinFullscreenDescription": {
+    "source": "9f1d45490f3881eb5084482ab33b660ad7dfec44f021431bb2cdb2bdee2be04d",
+    "translation": "c3a441d603b67e14ecbc8397a027d829182d334fc02660a0aa82e772b622b4b0",
     "author": "spita90",
     "provenance": "a9c13469b8478f83914e3db126b0efe3401a55a2955d95208ceb573065d33a10",
-    "source": "ab7f3ad4c51e570be133977f2344837a5889d8220bdebab88f4b1e223de2b01e",
-    "translation": "9987044d9daf6bbffc547d18bf4007753b5c706083a5582b6d14ca6f52259902"
+    "maintainerCorrection": {
+      "reviewer": "Xavier Larrea",
+      "originalTranslation": "9987044d9daf6bbffc547d18bf4007753b5c706083a5582b6d14ca6f52259902",
+      "reason": "Sync with updated English source for Show Now Playing on the screensaver"
+    }
   },
   "settingSendspinFullscreenDoubleTapDescription": {
     "author": "spita90",
@@ -29363,10 +29368,15 @@
     "translation": "6d60ad99f91823d1904d969f25c42ee4207b49a5e5f85663ec6d924fe8469563"
   },
   "settingSendspinFullscreenTitle": {
+    "source": "a6bf8d758683fdb1fdd869ffdd998d81623b710b4bb54a71f133f060a62fbeb7",
+    "translation": "3a24a200e0b2354fce4e8492e73b8d008b147ea91812b4f2c5dced7ebf6b812c",
     "author": "spita90",
     "provenance": "a9c13469b8478f83914e3db126b0efe3401a55a2955d95208ceb573065d33a10",
-    "source": "335b2689a8d79270b04955fea31e3a2981a4cba4d64d455d257b97162deb89c4",
-    "translation": "3d07671f02f5cc38f1401e1e3912201d481b63acf840a4a240a0015ea111faa4"
+    "maintainerCorrection": {
+      "reviewer": "Xavier Larrea",
+      "originalTranslation": "3d07671f02f5cc38f1401e1e3912201d481b63acf840a4a240a0015ea111faa4",
+      "reason": "Sync with updated English source for Show Now Playing on the screensaver"
+    }
   },
   "settingSendspinGroupVolumeDescription": {
     "author": "spita90",

@@ -134,7 +134,7 @@ void main() {
       );
     });
 
-    test('no title is nothing to show', () {
+    test('no title is nothing to show unless an active app is named', () {
       expect(
         HaRemotePlayer.snapshotFrom(
           state: 'playing',
@@ -143,6 +143,34 @@ void main() {
         ),
         isNull,
       );
+      for (final (state, isPlaying) in [
+        ('playing', true),
+        ('buffering', true),
+        ('paused', false),
+      ]) {
+        final snap = HaRemotePlayer.snapshotFrom(
+          state: state,
+          attributes: {'app_name': 'Netflix', 'supported_features': 1},
+          baseUrl: base,
+        );
+        expect(snap, isNotNull, reason: state);
+        expect(snap!['title'], 'Netflix');
+        expect(snap['playing'], isPlaying);
+      }
+      // Once the TV stops back to idle or on without a track title,
+      // the app name alone clears so the player pane goes away.
+      for (final state in ['idle', 'on', 'standby', 'off']) {
+        expect(
+          HaRemotePlayer.snapshotFrom(
+            state: state,
+            attributes: {'app_name': 'Netflix', 'supported_features': 1},
+            baseUrl: base,
+            sawPlayback: true,
+          ),
+          isNull,
+          reason: state,
+        );
+      }
     });
 
     // A Sonos entity passes the speaker's resource URI on as its

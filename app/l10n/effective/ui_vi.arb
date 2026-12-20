@@ -42303,7 +42303,7 @@
       ]
     }
   },
-  "settingSendspinFullscreenTitle": "\"Đang phát\" thay cho trình bảo vệ màn hình",
+  "settingSendspinFullscreenTitle": "Hiển thị Đang phát trên trình bảo vệ màn hình",
   "@settingSendspinFullscreenTitle": {
     "context": "Settings > Media Player > Now Playing > Screensaver",
     "description": "Setting label.",
@@ -42316,7 +42316,7 @@
       ]
     }
   },
-  "settingSendspinFullscreenDescription": "Khi nhạc đang phát, trình bảo vệ màn hình sẽ trở thành chế độ xem Đang phát toàn màn hình kèm ảnh bìa album. Khi không có gì phát, trình bảo vệ màn hình thông thường sẽ chạy.",
+  "settingSendspinFullscreenDescription": "Hiển thị Đang phát trên trình bảo vệ màn hình khi đang phát nội dung. Hiển thị toàn màn hình trừ khi Hiển thị cùng trình bảo vệ màn hình được bật.",
   "@settingSendspinFullscreenDescription": {
     "context": "Settings > Media Player > Now Playing > Screensaver",
     "description": "Help below this setting.",

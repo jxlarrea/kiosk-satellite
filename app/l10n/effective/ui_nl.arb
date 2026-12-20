@@ -42303,7 +42303,7 @@
       ]
     }
   },
-  "settingSendspinFullscreenTitle": "Speelt nu in plaats van de schermbeveiliging",
+  "settingSendspinFullscreenTitle": "Speelt nu op de schermbeveiliging tonen",
   "@settingSendspinFullscreenTitle": {
     "context": "Settings > Media Player > Now Playing > Screensaver",
     "description": "Setting label.",
@@ -42316,7 +42316,7 @@
       ]
     }
   },
-  "settingSendspinFullscreenDescription": "Tijdens het afspelen van muziek verandert de schermbeveiliging in een schermvullende weergave Speelt nu met albumhoes. Als er niets wordt afgespeeld, blijft de gewone schermbeveiliging actief.",
+  "settingSendspinFullscreenDescription": "Toon Speelt nu op de schermbeveiliging terwijl media wordt afgespeeld. Wordt op volledig scherm getoond tenzij Toon naast schermbeveiliging aan staat.",
   "@settingSendspinFullscreenDescription": {
     "context": "Settings > Media Player > Now Playing > Screensaver",
     "description": "Help below this setting.",

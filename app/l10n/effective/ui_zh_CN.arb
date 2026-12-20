@@ -42303,7 +42303,7 @@
       ]
     }
   },
-  "settingSendspinFullscreenTitle": "用“正在播放”替代屏保",
+  "settingSendspinFullscreenTitle": "在屏保上显示“正在播放”",
   "@settingSendspinFullscreenTitle": {
     "context": "Settings > Media Player > Now Playing > Screensaver",
     "description": "Setting label.",
@@ -42316,7 +42316,7 @@
       ]
     }
   },
-  "settingSendspinFullscreenDescription": "播放音乐时，显示带专辑封面的全屏“正在播放”页面，替代普通屏保。没有音乐播放时，仍显示普通屏保。",
+  "settingSendspinFullscreenDescription": "播放媒体时在屏保上显示“正在播放”。默认全屏显示，开启“与屏保并排显示”时则并排显示。",
   "@settingSendspinFullscreenDescription": {
     "context": "Settings > Media Player > Now Playing > Screensaver",
     "description": "Help below this setting.",

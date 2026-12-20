@@ -42303,7 +42303,7 @@
       ]
     }
   },
-  "settingSendspinFullscreenTitle": "„Jetzt läuft“ anstelle des Bildschirmschoners",
+  "settingSendspinFullscreenTitle": "„Jetzt läuft“ auf dem Bildschirmschoner anzeigen",
   "@settingSendspinFullscreenTitle": {
     "context": "Settings > Media Player > Now Playing > Screensaver",
     "description": "Setting label.",
@@ -42316,7 +42316,7 @@
       ]
     }
   },
-  "settingSendspinFullscreenDescription": "Während Musik wiedergegeben wird, wird der Bildschirmschoner durch die Vollbildansicht „Jetzt läuft“ mit dem Albumcover ersetzt. Wenn nichts wiedergegeben wird, wird der normale Bildschirmschoner verwendet.",
+  "settingSendspinFullscreenDescription": "Zeigt „Jetzt läuft“ während der Medienwiedergabe auf dem Bildschirmschoner an. Wird im Vollbild angezeigt, sofern „Neben dem Bildschirmschoner anzeigen“ nicht aktiviert ist.",
   "@settingSendspinFullscreenDescription": {
     "context": "Settings > Media Player > Now Playing > Screensaver",
     "description": "Help below this setting.",

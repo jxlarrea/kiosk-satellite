@@ -567,7 +567,7 @@ Touch interactions instantly dismiss the screensaver and reset the idle clock. T
 * **Camera Views**: Opening a camera view dismisses the screensaver and pauses the idle timeout clock while the view remains open.
 * **Home Assistant Navigation**: Navigating via the Dashboard view select or `haNavigate` dismisses the screensaver to display the target view.
 * **DLNA Media**: Casting DLNA video or image media to the kiosk dismisses the screensaver and holds it off during playback. Background DLNA audio playback deliberately does not dismiss the screensaver.
-* **Media Player**: Active music playback holds off the screensaver unless the player's **"Now Playing" instead of the screensaver** mode is enabled, which renders a full screen Now Playing view during playback (see [Media Player](sendspin.md)).
+* **Media Player**: Active music playback holds off the screensaver unless **Show Now Playing on the screensaver** is enabled, which shows Now Playing full screen or alongside the screensaver during playback (see [Media Player](sendspin.md)).
 * **ESPHome Controls**: Toggling the **Screensaver** master switch off removes active screensavers. Toggling **Screensaver active** off or pressing **Postpone screensaver** dismisses active screensavers and re-arms the timeout clock.
 * **Hold Mode**: Activating Hold Mode in Home Assistant settings pins the current view, preventing screensaver activation, pausing dashboard view rotation and suspending home return timers. Activating Hold Mode dismisses active screensavers, except a Now Playing view you opened yourself, which stays on screen. Hold Mode can be toggled from app settings, gestures, optional Quick Controls items or the Hold mode switch in Home Assistant, with optional auto-expiry timers available.
 

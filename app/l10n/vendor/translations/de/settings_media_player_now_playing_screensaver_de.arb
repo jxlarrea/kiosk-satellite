@@ -1,7 +1,7 @@
 {
   "@@locale": "de",
-  "settingSendspinFullscreenTitle": "„Jetzt läuft“ anstelle des Bildschirmschoners",
-  "settingSendspinFullscreenDescription": "Während Musik wiedergegeben wird, wird der Bildschirmschoner durch die Vollbildansicht „Jetzt läuft“ mit dem Albumcover ersetzt. Wenn nichts wiedergegeben wird, wird der normale Bildschirmschoner verwendet.",
+  "settingSendspinFullscreenTitle": "„Jetzt läuft“ auf dem Bildschirmschoner anzeigen",
+  "settingSendspinFullscreenDescription": "Zeigt „Jetzt läuft“ während der Medienwiedergabe auf dem Bildschirmschoner an. Wird im Vollbild angezeigt, sofern „Neben dem Bildschirmschoner anzeigen“ nicht aktiviert ist.",
   "settingSendspinFullscreenSplitTitle": "Neben dem Bildschirmschoner anzeigen",
   "settingSendspinFullscreenSplitDescription": "Lässt den Bildschirmschoner neben „Jetzt läuft“ sichtbar. Auf Hochformat-Bildschirmen wird der Bildschirmschoner über dem Player angezeigt. Auf kleinen Bildschirmen bleibt der Player im Vollbildmodus.",
   "settingSendspinFullscreenPhotoFillTitle": "Bildschirm ausfüllen",

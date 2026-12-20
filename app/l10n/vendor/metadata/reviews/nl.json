@@ -29293,10 +29293,15 @@
     "translation": "615257240cd1236bae3fc891fb01729e20534b131dc6c2a459c41c6845df990c"
   },
   "settingSendspinFullscreenDescription": {
+    "source": "9f1d45490f3881eb5084482ab33b660ad7dfec44f021431bb2cdb2bdee2be04d",
+    "translation": "4ecdb8e10d72e9af0834cfde007e50e3ba540842b74a1876d766447ce81e521e",
     "author": "rononline",
     "provenance": "9f29eb41ab44271378887f59d601cde6f598f4ef77a9083675874009bf98fa16",
-    "source": "ab7f3ad4c51e570be133977f2344837a5889d8220bdebab88f4b1e223de2b01e",
-    "translation": "790be429d1d01db157fd9d171bd3b2c98c7b2ecb322bb8389e5fda7dc159085a"
+    "maintainerCorrection": {
+      "reviewer": "Xavier Larrea",
+      "originalTranslation": "790be429d1d01db157fd9d171bd3b2c98c7b2ecb322bb8389e5fda7dc159085a",
+      "reason": "Sync with updated English source for Show Now Playing on the screensaver"
+    }
   },
   "settingSendspinFullscreenDoubleTapDescription": {
     "author": "rononline",
@@ -29448,15 +29453,15 @@
     "translation": "e1d1c611e59e55c583b60cc112ec0ef6716de3a942ae4611f57c0ceb19554da7"
   },
   "settingSendspinFullscreenTitle": {
+    "source": "a6bf8d758683fdb1fdd869ffdd998d81623b710b4bb54a71f133f060a62fbeb7",
+    "translation": "dd120e79b82697658fe367b06fd1e353f40ac6321b6d8abef8e9282ccf3f4783",
     "author": "rononline",
-    "maintainerCorrection": {
-      "originalTranslation": "f28f11c848de6be20e5140b6fbf114a800585377a4c964205e97a5342169add5",
-      "reason": "Maintainer cleanup after the PR 8 review: wording, consistent terms, compounds, punctuation and Speelt nu titles.",
-      "reviewer": "Xavier Larrea"
-    },
     "provenance": "9f29eb41ab44271378887f59d601cde6f598f4ef77a9083675874009bf98fa16",
-    "source": "335b2689a8d79270b04955fea31e3a2981a4cba4d64d455d257b97162deb89c4",
-    "translation": "fc66d23202af84f32376ac6ffdbff3fd4772a859009061d79bbe45ce45014c33"
+    "maintainerCorrection": {
+      "reviewer": "Xavier Larrea",
+      "originalTranslation": "f28f11c848de6be20e5140b6fbf114a800585377a4c964205e97a5342169add5",
+      "reason": "Sync with updated English source for Show Now Playing on the screensaver"
+    }
   },
   "settingSendspinGroupVolumeDescription": {
     "author": "Xavier Larrea",

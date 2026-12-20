@@ -136,7 +136,7 @@ Configures direct integration with local Sonos hardware.
 
 | Setting | Default | Notes |
 | --- | --- | --- |
-| "Now Playing" instead of the screensaver | off | Shows the full screen Now Playing view in place of the screensaver while music plays. Off, Now Playing still opens from the floating player, Quick Controls, Compass, gestures and the Show Now Playing command. |
+| Show Now Playing on the screensaver | off | Shows Now Playing on the screensaver while media plays, full screen or alongside it when Show alongside screensaver is on. Off, Now Playing still opens from the floating player, Quick Controls, Compass, gestures and the Show Now Playing command. |
 | Show alongside screensaver | off | Keeps the screensaver on the left and Now Playing on the right. Portrait screens stack the two views. Small screens keep the full screen player. |
 | Fill the screen | Always | Overrides photo filling while sharing the display with Now Playing. Default follows each screensaver's setting. Off, Smart and Always use the same rules as the photo screensavers. |
 | Override screensaver brightness | off | Uses normal brightness while Now Playing is shown alongside a screensaver, overriding its brightness and any scheduled brightness. |
@@ -255,7 +255,7 @@ For non-admin users and locked **Guest** sessions, media controls follow the **M
 
 ## Full Screen Now Playing
 
-With **"Now Playing" instead of the screensaver** on, the full screen Now Playing view takes the screensaver's place while music plays. With it off, the regular screensaver runs and Now Playing opens only when you open it. The view features blurred, full screen album artwork in the background, sharp centered artwork, and prominent title and artist typography. Track changes cross-fade smoothly.
+With **Show Now Playing on the screensaver** on, Now Playing shows on the screensaver while media plays, taking the full screen by default or sharing it when **Show alongside screensaver** is on. With it off, the regular screensaver runs and Now Playing opens only when you open it. The view features blurred, full screen album artwork in the background, sharp centered artwork and prominent title and artist typography. Track changes cross-fade smoothly.
 
 **Show alongside screensaver**, under **Settings > Media Player > Now Playing > Screensaver**, lets you keep photos, clocks or other screensaver content visible while music plays. In landscape, the screensaver takes about two thirds of the display and Now Playing fills the right panel. In portrait, the screensaver fills the top half and the player fills the bottom half. Screens smaller than 700 logical pixels along the split direction keep the full screen player. The Home Assistant Dashboard and Dim screensavers keep the dashboard visible beside Now Playing and lay its cards out in the space the player leaves. Dim keeps its configured dim level.
 

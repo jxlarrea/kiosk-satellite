@@ -1,7 +1,7 @@
 {
   "@@locale": "uk",
-  "settingSendspinFullscreenTitle": "«Зараз грає» замість заставки",
-  "settingSendspinFullscreenDescription": "Поки грає музика, заставка стає повноекранним режимом «Зараз грає» з обкладинкою альбому. Коли нічого не грає, працює звичайна заставка.",
+  "settingSendspinFullscreenTitle": "Показувати «Зараз грає» на заставці",
+  "settingSendspinFullscreenDescription": "Показує «Зараз грає» на заставці під час відтворення медіа. Відображається на весь екран, якщо не ввімкнено «Показувати поруч із заставкою».",
   "settingSendspinFullscreenSplitTitle": "Показувати поруч із заставкою",
   "settingSendspinFullscreenSplitDescription": "Залишати заставку видимою поруч із «Зараз грає». На вертикальних екранах заставка розташовується над плеєром. Малі екрани залишають повноекранний плеєр.",
   "settingSendspinFullscreenPhotoFillTitle": "Заповнювати екран",

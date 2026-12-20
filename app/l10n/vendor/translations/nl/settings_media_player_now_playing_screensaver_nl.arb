@@ -1,7 +1,7 @@
 {
   "@@locale": "nl",
-  "settingSendspinFullscreenTitle": "Speelt nu in plaats van de schermbeveiliging",
-  "settingSendspinFullscreenDescription": "Tijdens het afspelen van muziek verandert de schermbeveiliging in een schermvullende weergave Speelt nu met albumhoes. Als er niets wordt afgespeeld, blijft de gewone schermbeveiliging actief.",
+  "settingSendspinFullscreenTitle": "Speelt nu op de schermbeveiliging tonen",
+  "settingSendspinFullscreenDescription": "Toon Speelt nu op de schermbeveiliging terwijl media wordt afgespeeld. Wordt op volledig scherm getoond tenzij Toon naast schermbeveiliging aan staat.",
   "settingSendspinFullscreenSplitTitle": "Toon naast schermbeveiliging",
   "settingSendspinFullscreenSplitDescription": "Houd de schermbeveiliging zichtbaar naast Speelt nu. Op staande schermen staat de schermbeveiliging boven de speler. Kleine schermen behouden de speler op volledig scherm.",
   "settingSendspinFullscreenPhotoFillTitle": "Het scherm vullen",

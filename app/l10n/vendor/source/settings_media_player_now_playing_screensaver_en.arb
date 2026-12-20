@@ -1,6 +1,6 @@
 {
   "@@locale": "en",
-  "settingSendspinFullscreenTitle": "\"Now Playing\" instead of the screensaver",
+  "settingSendspinFullscreenTitle": "Show Now Playing on the screensaver",
   "@settingSendspinFullscreenTitle": {
     "context": "Settings > Media Player > Now Playing > Screensaver",
     "description": "Setting label.",
@@ -13,7 +13,7 @@
       ]
     }
   },
-  "settingSendspinFullscreenDescription": "While music plays, the screensaver becomes a full-screen Now Playing view with album art. With nothing playing, the regular screensaver runs.",
+  "settingSendspinFullscreenDescription": "Show Now Playing on the screensaver while media plays. Shown full screen unless Show alongside screensaver is on.",
   "@settingSendspinFullscreenDescription": {
     "context": "Settings > Media Player > Now Playing > Screensaver",
     "description": "Help below this setting.",

@@ -42303,7 +42303,7 @@
       ]
     }
   },
-  "settingSendspinFullscreenTitle": "«Сейчас играет» вместо заставки",
+  "settingSendspinFullscreenTitle": "Показывать «Сейчас играет» на заставке",
   "@settingSendspinFullscreenTitle": {
     "context": "Settings > Media Player > Now Playing > Screensaver",
     "description": "Setting label.",
@@ -42316,7 +42316,7 @@
       ]
     }
   },
-  "settingSendspinFullscreenDescription": "Пока играет музыка, заставка становится полноэкранным видом «Сейчас играет» с обложкой. Без воспроизведения работает обычная заставка.",
+  "settingSendspinFullscreenDescription": "Показывает «Сейчас играет» на заставке во время воспроизведения мультимедиа. Отображается на весь экран, если не включено «Показывать рядом с заставкой».",
   "@settingSendspinFullscreenDescription": {
     "context": "Settings > Media Player > Now Playing > Screensaver",
     "description": "Help below this setting.",
