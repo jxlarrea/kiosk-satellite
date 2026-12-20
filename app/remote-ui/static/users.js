@@ -1008,7 +1008,7 @@ function buildUserSubpagePanel(existing) {
   profileCard.appendChild(
     settingsControlRow(
       ut('usersFieldRole', 'Role'),
-      ut('usersFieldRoleHint', 'Controls which kiosk features, menus and settings this user can open.'),
+      ut('usersFieldRoleHint', 'Choose which views, menus and actions are available while this user is active.'),
       roleSelect,
     ).row,
   );
@@ -1183,7 +1183,7 @@ function buildUserSubpagePanel(existing) {
   haCard.appendChild(
     settingsControlRow(
       ut('usersFieldHaPerson', 'Home Assistant person'),
-      ut('usersFieldHaPersonHint', "Supplies the user's avatar photo and Home Assistant identity."),
+      ut('usersFieldHaPersonHint', "Used for this user's profile photo and Home Assistant identity."),
       personPick.el,
     ).row,
   );
@@ -1394,7 +1394,7 @@ function buildUserSubpagePanel(existing) {
       ut('usersFieldMaUser', 'Music Assistant user'),
       ut(
         'usersFieldMaUserHint',
-        'Creates a personal Music Assistant token automatically when the server token has admin access.',
+        "Use this user's own Music Assistant library and history. A personal token is created automatically when the main token has admin access.",
       ),
       maSelect,
     ).row;
@@ -1853,7 +1853,7 @@ function buildRoleSubpagePanel(existing) {
     box.el.classList.add('users-row-control');
     const built = settingsControlRow(
       ut('usersPermLibraryHiddenTitle', 'Show lists and folders'),
-      ut('usersPermLibraryHiddenDesc', 'Overrides Music Library > Show lists and folders for this role.'),
+      ut('usersPermLibraryHiddenDesc', 'Choose which lists and Browse folders appear in Music Library for this role.'),
       box.el,
     );
     syncers.push(() => {
@@ -1890,9 +1890,7 @@ function buildRoleSubpagePanel(existing) {
     ? ut('usersRoleBuiltInAdminHint', 'Built-in administrator role')
     : isGuestRole
       ? ut('usersRoleBuiltInGuestHint', 'Built-in visitor role')
-      : isEdit
-        ? ut('usersRoleAutoSaveHint', 'Saves automatically as you edit')
-        : '';
+      : ut('usersRoleAutoSaveHint', 'Shown under each user assigned to this role.');
   const nameRowBuilt = settingsControlRow(ut('usersFieldRoleName', 'Role name'), nameHint, nameInput);
   roleCard.appendChild(nameRowBuilt.row);
   nameFieldErr = attachFieldError(nameRowBuilt.row, nameInput, { insideCard: true });
@@ -1939,7 +1937,7 @@ function buildRoleSubpagePanel(existing) {
       makeSwitchRow({
         key: 'controls',
         title: ut('usersPermControlsTitle', 'Quick controls'),
-        desc: ut('usersPermControlsDesc', 'Screensaver, Hold Mode, Battery Saver, Lockdown trigger and theme.'),
+        desc: ut('usersPermControlsDesc', 'Start the screensaver, toggle Hold Mode or Battery Saver, turn on Lockdown Mode and switch the theme.'),
       }),
       makeSwitchRow({
         key: 'gestures',
@@ -1949,7 +1947,7 @@ function buildRoleSubpagePanel(existing) {
       makeSwitchRow({
         key: 'glanceActions',
         title: ut('usersPermGlanceTitle', 'At a Glance actions'),
-        desc: ut('usersPermGlanceDesc', 'Tap interactive chips on the screensaver At a Glance row.'),
+        desc: ut('usersPermGlanceDesc', "Run tap actions on entities in the screensaver's At a Glance row."),
       }),
     ];
     panel.appendChild(genCard);
@@ -1966,13 +1964,13 @@ function buildRoleSubpagePanel(existing) {
     const dashMasterRow = makeSwitchRow({
       key: 'dashboards',
       title: ut('usersPermDashboardsTitle', 'Dashboards'),
-      desc: ut('usersPermDashboardsDesc', 'Return to the home dashboard and toggle Home Assistant sidebar.'),
+      desc: ut('usersPermDashboardsDesc', 'View dashboards and return to the home dashboard.'),
     });
     const dashDepRows = [
       makeSelectRow({
         key: 'haKioskMode',
         title: ut('usersPermHaKioskTitle', 'Home Assistant Kiosk Mode'),
-        desc: ut('usersPermHaKioskDesc', 'Overrides Home Assistant > Enable Home Assistant Kiosk Mode for this role.'),
+        desc: ut('usersPermHaKioskDesc', 'Hide the Home Assistant header and sidebar for this role, or follow the kiosk setting.'),
         options: haKioskOptions(),
         normalize: normalizeHaKioskOverride,
       }),
@@ -2002,14 +2000,14 @@ function buildRoleSubpagePanel(existing) {
       makeSelectRow({
         key: 'librarySource',
         title: ut('usersPermLibrarySourceTitle', 'Change music source'),
-        desc: ut('usersPermLibrarySourceDesc', 'Overrides Music Library > Show source selection for this role.'),
+        desc: ut('usersPermLibrarySourceDesc', 'Allow switching between Music Assistant and other music sources in Music Library.'),
         options: overrideOptions(),
         normalize: normalizeRoleOverride,
       }),
       makeSelectRow({
         key: 'librarySpeaker',
         title: ut('usersPermLibrarySpeakerTitle', 'Change speaker in Music Library'),
-        desc: ut('usersPermLibrarySpeakerDesc', 'Overrides Music Library > Show speaker selection pill for this role.'),
+        desc: ut('usersPermLibrarySpeakerDesc', 'Allow choosing which speaker Music Library plays on.'),
         options: overrideOptions(),
         normalize: normalizeRoleOverride,
       }),
@@ -2023,7 +2021,7 @@ function buildRoleSubpagePanel(existing) {
     const nowPlayingSpeakerRow = makeSelectRow({
       key: 'nowPlayingSpeaker',
       title: ut('usersPermNowPlayingSpeakerTitle', 'Change speaker and group on Now Playing'),
-      desc: ut('usersPermNowPlayingSpeakerDesc', 'Overrides Media Player > Show speaker selection pill for this role.'),
+      desc: ut('usersPermNowPlayingSpeakerDesc', 'Allow changing the active speaker or speaker group from Now Playing.'),
       options: overrideOptions(),
       normalize: normalizeRoleOverride,
     });
@@ -2042,28 +2040,28 @@ function buildRoleSubpagePanel(existing) {
       makeSelectRow({
         key: 'calendarEdit',
         title: ut('usersPermCalendarEditTitle', 'Add and edit calendar events'),
-        desc: ut('usersPermCalendarEditDesc', 'Overrides Calendar > Allow adding and editing events for this role.'),
+        desc: ut('usersPermCalendarEditDesc', 'Allow creating and editing events in the Calendar view.'),
         options: overrideOptions(),
         normalize: normalizeRoleOverride,
       }),
       makeSelectRow({
         key: 'calendarDelete',
         title: ut('usersPermCalendarDeleteTitle', 'Delete calendar events'),
-        desc: ut('usersPermCalendarDeleteDesc', 'Overrides Calendar > Allow deleting events for this role.'),
+        desc: ut('usersPermCalendarDeleteDesc', 'Allow deleting events in the Calendar view.'),
         options: overrideOptions(),
         normalize: normalizeRoleOverride,
       }),
       makeSelectRow({
         key: 'todoEdit',
         title: ut('usersPermTodoEditTitle', 'Add and edit to-do items'),
-        desc: ut('usersPermTodoEditDesc', 'Overrides To-do > Allow adding and editing items for this role.'),
+        desc: ut('usersPermTodoEditDesc', 'Allow adding and editing items in the To-do view.'),
         options: overrideOptions(),
         normalize: normalizeRoleOverride,
       }),
       makeSelectRow({
         key: 'todoDelete',
         title: ut('usersPermTodoDeleteTitle', 'Delete to-do items'),
-        desc: ut('usersPermTodoDeleteDesc', 'Overrides To-do > Allow deleting items for this role.'),
+        desc: ut('usersPermTodoDeleteDesc', 'Allow deleting items in the To-do view.'),
         options: overrideOptions(),
         normalize: normalizeRoleOverride,
       }),
@@ -2077,12 +2075,12 @@ function buildRoleSubpagePanel(existing) {
     const alarmsMasterRow = makeSwitchRow({
       key: 'alarmsTimers',
       title: ut('usersPermAlarmsTimersTitle', 'Alarms & Timers'),
-      desc: ut('usersPermAlarmsTimersDesc', 'View and manage alarms and timers.'),
+      desc: ut('usersPermAlarmsTimersDesc', 'Open the Alarms and Timers views, run timers and stop or snooze ringing alerts.'),
     });
     const alarmsManageRow = makeSwitchRow({
       key: 'alarmsManage',
       title: ut('usersPermAlarmsManageTitle', 'Create, edit and delete alarms'),
-      desc: ut('usersPermAlarmsManageDesc', 'Allow changing alarms rather than only viewing and stopping them.'),
+      desc: ut('usersPermAlarmsManageDesc', 'Add, edit, toggle and delete alarms.'),
     });
     nonAdminHost.append(alarmsHeading, alarmsCard);
 
@@ -2235,7 +2233,7 @@ function openAllowedModal() {
     });
     const allRow = cameraListRow(
       ut('usersAllUsers', 'All users'),
-      ut('usersAllUsersHint', 'Show every user in the household directory on this kiosk.'),
+      ut('usersAllUsersHint', 'Make every configured user available on this kiosk.'),
       [allSw.el],
       {
         onClick: () => {
@@ -2564,7 +2562,7 @@ function draw({ forceSubpages = false } = {}) {
     const guestRole = (status.roles || []).find((r) => r.id === 'guest');
     const guestRow = cameraListRow(
       userLabel(status.guest),
-      ut('usersGuestSubtitle', 'Built-in unlinked profile for visitors and idle kiosks'),
+      ut('usersGuestSubtitle', 'Default profile for visitors and when the kiosk is idle'),
       [chevronSpan()],
       { onClick: () => guestRole && openRoleSubpage(guestRole) },
     );
@@ -2590,7 +2588,7 @@ function draw({ forceSubpages = false } = {}) {
     ut('usersImportHa', 'Import from Home Assistant'),
     ut(
       'usersImportHaHint',
-      'Create users from Home Assistant person entities and match Ground Control automatically.',
+      'Create users from Home Assistant people and link matching Music Assistant and Ground Control accounts.',
     ),
     [],
     { icon: 'download', onClick: openImportModal },

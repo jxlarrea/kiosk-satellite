@@ -2447,13 +2447,11 @@ class _RoleEditSubpageState extends State<RoleEditSubpage> {
     final isGuestRole = existing?.isGuestRole == true;
     final adminOn = isAdminRole || _perms.admin;
 
-    final String? nameSubtitle = isAdminRole
+    final String nameSubtitle = isAdminRole
         ? s.usersRoleBuiltInAdminHint
         : isGuestRole
         ? s.usersRoleBuiltInGuestHint
-        : _isEdit
-        ? s.usersRoleAutoSaveHint
-        : null;
+        : s.usersRoleAutoSaveHint;
 
     final displayNameValue = isAdminRole
         ? localizedRoleName(context, KioskRole.builtInAdmin)
@@ -2475,7 +2473,7 @@ class _RoleEditSubpageState extends State<RoleEditSubpage> {
                 SettingsRow(
                   stack: true,
                   title: Text(s.usersFieldRoleName),
-                  subtitle: nameSubtitle == null ? null : Text(nameSubtitle),
+                  subtitle: Text(nameSubtitle),
                   trailing: _fieldBox(
                     context,
                     displayNameValue != null

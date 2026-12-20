@@ -73694,7 +73694,7 @@
       ]
     }
   },
-  "usersGuestSubtitle": "适用于访客与空闲终端的内置未关联资料",
+  "usersGuestSubtitle": "访客及设备空闲时使用的默认资料",
   "@usersGuestSubtitle": {
     "context": "Settings > Users & Roles",
     "description": "Subtitle shown under the built-in Guest row.",
@@ -74412,7 +74412,7 @@
       ]
     }
   },
-  "usersPermDashboardsDesc": "返回主仪表盘并切换 Home Assistant 侧边栏。",
+  "usersPermDashboardsDesc": "查看仪表盘并返回主仪表盘。",
   "@usersPermDashboardsDesc": {
     "context": "Settings > Users & Roles > Edit role",
     "description": "Role permission toggle description.",
@@ -74464,7 +74464,7 @@
       ]
     }
   },
-  "usersPermAlarmsTimersDesc": "查看和管理闹钟与计时器。",
+  "usersPermAlarmsTimersDesc": "打开闹钟和计时器视图、运行计时器，以及停止或贪睡正在响铃的提醒。",
   "@usersPermAlarmsTimersDesc": {
     "context": "Settings > Users & Roles > Edit role",
     "description": "Role permission toggle description.",
@@ -74594,7 +74594,7 @@
       ]
     }
   },
-  "usersPermControlsDesc": "屏幕保护程序、固定模式、省电模式、完全锁定与主题。",
+  "usersPermControlsDesc": "启动屏保、切换常亮模式或省电模式、开启锁定模式以及切换主题。",
   "@usersPermControlsDesc": {
     "context": "Settings > Users & Roles > Edit role",
     "description": "Role permission toggle description.",
@@ -74646,7 +74646,7 @@
       ]
     }
   },
-  "usersPermGlanceDesc": "点按屏保速览行中的交互式卡片。",
+  "usersPermGlanceDesc": "在屏保的速览行中点按实体执行操作。",
   "@usersPermGlanceDesc": {
     "context": "Settings > Users & Roles > Edit role",
     "description": "Role permission toggle description for At a Glance tap actions.",
@@ -74687,7 +74687,7 @@
       ]
     }
   },
-  "settingKioskFaceSkipPinAdminDescription": "当在设备前识别到具有管理员角色且受允许的用户时，执行退出手势后无需输入 PIN 码即可打开菜单。",
+  "settingKioskFaceSkipPinAdminDescription": "当屏幕前识别到管理员时，无需输入 PIN 码即可打开菜单。",
   "@settingKioskFaceSkipPinAdminDescription": {
     "context": "Settings > Kiosk Mode > Ground Control Vision Match",
     "description": "Toggle description allowing recognized Admin users to skip the Kiosk Mode exit PIN.",
@@ -74713,7 +74713,7 @@
       ]
     }
   },
-  "settingLockdownFaceDisableAllowedDescription": "当在设备前识别到角色可关闭锁定模式的允许用户时自动关闭锁定模式。清洁屏幕时请保持关闭。",
+  "settingLockdownFaceDisableAllowedDescription": "识别到有权关闭锁定模式的用户时自动解锁屏幕。清洁屏幕前请先关闭此项。",
   "@settingLockdownFaceDisableAllowedDescription": {
     "context": "Settings > Lockdown Mode > Ground Control Vision Match",
     "description": "Toggle description unlocking Lockdown Mode when an allowed user with Lockdown unlock permission is recognized.",
@@ -74726,7 +74726,7 @@
       ]
     }
   },
-  "settingLockdownFaceRelockAllowedDescription": "画面中不再有可关闭锁定模式的允许用户 10 秒后重新开启锁定模式。",
+  "settingLockdownFaceRelockAllowedDescription": "所有有权关闭锁定模式的人员离开摄像头画面 10 秒后重新锁定屏幕。",
   "@settingLockdownFaceRelockAllowedDescription": {
     "context": "Settings > Lockdown Mode > Ground Control Vision Match",
     "description": "Toggle description re-enabling Lockdown Mode once no qualifying allowed user remains in camera view.",
@@ -74739,7 +74739,7 @@
       ]
     }
   },
-  "settingScreensaverFaceWhoAllowedDescription": "选择“此设备允许的用户”后，仅在此设备上受允许且已识别的用户才能关闭或推迟屏保。",
+  "settingScreensaverFaceWhoAllowedDescription": "选择允许任何人脸还是仅允许此设备上受允许且已识别的用户关闭或推迟屏保。",
   "@settingScreensaverFaceWhoAllowedDescription": {
     "context": "Settings > Screensaver > Face Detection",
     "description": "Description for Detect faces when restricted to allowed users on this kiosk.",
@@ -74765,7 +74765,7 @@
       ]
     }
   },
-  "settingVoiceMatchPolicyAllowedDescription": "“此设备允许的用户”会忽略电视、访客和其他所有人。",
+  "settingVoiceMatchPolicyAllowedDescription": "选择谁可以在此设备上使用语音指令。限制为允许的用户后会忽略电视和未识别的声音。",
   "@settingVoiceMatchPolicyAllowedDescription": {
     "context": "Settings > Ground Control > Voice Match",
     "description": "Description for Voice Match Answer policy.",
@@ -74895,7 +74895,7 @@
       ]
     }
   },
-  "settingUsersIdleRevertMinutesDescription": "在此时间内无触摸操作后返回此终端的默认用户。",
+  "settingUsersIdleRevertMinutesDescription": "屏幕在所选时间内无触控操作后，自动切回此设备的默认用户。",
   "@settingUsersIdleRevertMinutesDescription": {
     "context": "Settings > Users & Roles > This Kiosk",
     "description": "Setting description.",
@@ -75022,7 +75022,7 @@
       ]
     }
   },
-  "usersImportHaHint": "从 Home Assistant 的 person 实体创建用户并自动匹配 Ground Control。",
+  "usersImportHaHint": "根据 Home Assistant 人员创建用户，并自动关联匹配的 Music Assistant 和 Ground Control 账户。",
   "@usersImportHaHint": {
     "context": "Settings > Users & Roles",
     "description": "Subtitle under the Import from Home Assistant row.",
@@ -75048,7 +75048,7 @@
       ]
     }
   },
-  "usersFieldHaPersonHint": "提供用户的头像照片和 Home Assistant 身份。",
+  "usersFieldHaPersonHint": "用于此用户的头像照片和 Home Assistant 身份。",
   "@usersFieldHaPersonHint": {
     "context": "Settings > Users & Roles > Edit user",
     "description": "Helper note under the Home Assistant person picker.",
@@ -75087,7 +75087,7 @@
       ]
     }
   },
-  "usersAllUsersHint": "在此终端上显示家庭目录中的所有用户。",
+  "usersAllUsersHint": "使所有已配置的用户均可在此设备上使用。",
   "@usersAllUsersHint": {
     "context": "Settings > Users & Roles > Allowed users",
     "description": "Subtitle under the All users switch.",
@@ -75238,7 +75238,7 @@
       ]
     }
   },
-  "usersFieldMaUserHint": "当服务器令牌具有管理员权限时，自动创建个人 Music Assistant 令牌。",
+  "usersFieldMaUserHint": "使用此用户自己的 Music Assistant 媒体库和播放历史。当主令牌具有管理员权限时会自动创建个人令牌。",
   "@usersFieldMaUserHint": {
     "context": "Settings > Users & Roles > Edit user",
     "description": "Helper note under the Music Assistant user dropdown.",
@@ -75407,7 +75407,7 @@
       ]
     }
   },
-  "usersFieldRoleHint": "控制此用户可以打开哪些终端功能、菜单和设置。",
+  "usersFieldRoleHint": "选择此用户处于活动状态时可用的视图、菜单和操作。",
   "@usersFieldRoleHint": {
     "context": "Settings > Users & Roles > Edit user",
     "description": "Description under the Role row on the user settings page.",
@@ -75737,7 +75737,7 @@
       ]
     }
   },
-  "settingUsersVisionSwitchDescription": "当人脸识别在此终端前看到已识别人员时，切换到其个人资料。",
+  "settingUsersVisionSwitchDescription": "在此设备前识别到用户的面部时切换到其个人资料。",
   "@settingUsersVisionSwitchDescription": {
     "context": "Settings > Users & Roles > This Kiosk",
     "description": "Description of the Vision Match profile switching mode setting.",
@@ -75802,7 +75802,7 @@
       ]
     }
   },
-  "settingUsersVisionSwitchPinDescription": "允许人脸识别激活在触控切换时需要输入 PIN 码的个人资料。",
+  "settingUsersVisionSwitchPinDescription": "允许面部识别激活手动切换时需要输入 PIN 码的个人资料。",
   "@settingUsersVisionSwitchPinDescription": {
     "context": "Settings > Users & Roles > This Kiosk",
     "description": "Description of the toggle allowing Vision Match to switch directly into PIN-protected profiles.",
@@ -75874,7 +75874,7 @@
       ]
     }
   },
-  "settingUsersVoiceSwitchDescription": "当 Voice Match 在此终端上识别到说话人时，切换到其个人资料。",
+  "settingUsersVoiceSwitchDescription": "在此设备上识别到用户的声音时切换到其个人资料。",
   "@settingUsersVoiceSwitchDescription": {
     "context": "Settings > Users & Roles > This Kiosk",
     "description": "Description of the setting that switches the active kiosk profile when Voice Match recognizes a speaker.",
@@ -75900,7 +75900,7 @@
       ]
     }
   },
-  "settingUsersVoiceSwitchPinDescription": "允许 Voice Match 激活在触控切换时需要输入 PIN 码的个人资料。",
+  "settingUsersVoiceSwitchPinDescription": "允许声纹识别激活手动切换时需要输入 PIN 码的个人资料。",
   "@settingUsersVoiceSwitchPinDescription": {
     "context": "Settings > Users & Roles > This Kiosk",
     "description": "Description of the toggle allowing Voice Match to switch directly into PIN-protected profiles.",
@@ -76004,7 +76004,7 @@
       ]
     }
   },
-  "usersRoleAutoSaveHint": "编辑时自动保存",
+  "usersRoleAutoSaveHint": "显示在分配了此角色的每位用户下方。",
   "@usersRoleAutoSaveHint": {
     "context": "Settings > Users & Roles > Edit role",
     "description": "Subtitle under Role name when editing an existing custom or seeded role.",
@@ -76095,7 +76095,7 @@
       ]
     }
   },
-  "usersPermHaKioskDesc": "为此角色覆盖“Home Assistant > 启用 Home Assistant 自助终端模式”。",
+  "usersPermHaKioskDesc": "为此角色隐藏 Home Assistant 顶栏和侧边栏，或跟随设备设置。",
   "@usersPermHaKioskDesc": {
     "context": "Settings > Users & Roles > Edit role",
     "description": "Description under Home Assistant Kiosk Mode on the role settings subpage.",
@@ -76199,7 +76199,7 @@
       ]
     }
   },
-  "usersPermLibrarySourceDesc": "为此角色覆盖“音乐库 > 显示来源选择”。",
+  "usersPermLibrarySourceDesc": "允许在音乐库中切换 Music Assistant 与其他音乐来源。",
   "@usersPermLibrarySourceDesc": {
     "context": "Settings > Users & Roles > Edit role",
     "description": "Description under Change music source.",
@@ -76225,7 +76225,7 @@
       ]
     }
   },
-  "usersPermLibrarySpeakerDesc": "为此角色覆盖“音乐库 > 显示扬声器选择按钮”。",
+  "usersPermLibrarySpeakerDesc": "允许选择音乐库播放所使用的扬声器。",
   "@usersPermLibrarySpeakerDesc": {
     "context": "Settings > Users & Roles > Edit role",
     "description": "Description under Change speaker in Music Library.",
@@ -76251,7 +76251,7 @@
       ]
     }
   },
-  "usersPermLibraryHiddenDesc": "为此角色覆盖“音乐库 > 显示列表和文件夹”。",
+  "usersPermLibraryHiddenDesc": "选择此角色在音乐库中可见的列表和浏览文件夹。",
   "@usersPermLibraryHiddenDesc": {
     "context": "Settings > Users & Roles > Edit role",
     "description": "Description under Show lists and folders.",
@@ -76277,7 +76277,7 @@
       ]
     }
   },
-  "usersPermNowPlayingSpeakerDesc": "为此角色覆盖“媒体播放器 > 显示扬声器选择按钮”。",
+  "usersPermNowPlayingSpeakerDesc": "允许在正在播放界面更改当前扬声器或扬声器群组。",
   "@usersPermNowPlayingSpeakerDesc": {
     "context": "Settings > Users & Roles > Edit role",
     "description": "Description under Change speaker and group on Now Playing.",
@@ -76303,7 +76303,7 @@
       ]
     }
   },
-  "usersPermCalendarEditDesc": "为此角色覆盖“日历 > 允许添加和编辑日程”。",
+  "usersPermCalendarEditDesc": "允许在日历视图中创建和编辑日程。",
   "@usersPermCalendarEditDesc": {
     "context": "Settings > Users & Roles > Edit role",
     "description": "Description under Add and edit calendar events.",
@@ -76329,7 +76329,7 @@
       ]
     }
   },
-  "usersPermCalendarDeleteDesc": "为此角色覆盖“日历 > 允许删除日程”。",
+  "usersPermCalendarDeleteDesc": "允许在日历视图中删除日程。",
   "@usersPermCalendarDeleteDesc": {
     "context": "Settings > Users & Roles > Edit role",
     "description": "Description under Delete calendar events.",
@@ -76355,7 +76355,7 @@
       ]
     }
   },
-  "usersPermTodoEditDesc": "为此角色覆盖“待办事项 > 允许添加和编辑项目”。",
+  "usersPermTodoEditDesc": "允许在待办视图中添加和编辑事项。",
   "@usersPermTodoEditDesc": {
     "context": "Settings > Users & Roles > Edit role",
     "description": "Description under Add and edit to-do items.",
@@ -76381,7 +76381,7 @@
       ]
     }
   },
-  "usersPermTodoDeleteDesc": "为此角色覆盖“待办事项 > 允许删除项目”。",
+  "usersPermTodoDeleteDesc": "允许在待办视图中删除事项。",
   "@usersPermTodoDeleteDesc": {
     "context": "Settings > Users & Roles > Edit role",
     "description": "Description under Delete to-do items.",
@@ -76407,7 +76407,7 @@
       ]
     }
   },
-  "usersPermAlarmsManageDesc": "允许修改闹钟，而不只是查看和停止闹钟。",
+  "usersPermAlarmsManageDesc": "添加、编辑、开关和删除闹钟。",
   "@usersPermAlarmsManageDesc": {
     "context": "Settings > Users & Roles > Edit role",
     "description": "Description under Create, edit and delete alarms.",

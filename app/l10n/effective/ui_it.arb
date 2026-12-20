@@ -73694,7 +73694,7 @@
       ]
     }
   },
-  "usersGuestSubtitle": "Profilo integrato non collegato per visitatori e chioschi inattivi",
+  "usersGuestSubtitle": "Profilo predefinito per gli ospiti e quando il chiosco è inattivo",
   "@usersGuestSubtitle": {
     "context": "Settings > Users & Roles",
     "description": "Subtitle shown under the built-in Guest row.",
@@ -74412,7 +74412,7 @@
       ]
     }
   },
-  "usersPermDashboardsDesc": "Tornare alla plancia principale e mostrare o nascondere la barra laterale di Home Assistant.",
+  "usersPermDashboardsDesc": "Visualizzare le plance e tornare alla plancia principale.",
   "@usersPermDashboardsDesc": {
     "context": "Settings > Users & Roles > Edit role",
     "description": "Role permission toggle description.",
@@ -74464,7 +74464,7 @@
       ]
     }
   },
-  "usersPermAlarmsTimersDesc": "Visualizzare e gestire sveglie e timer.",
+  "usersPermAlarmsTimersDesc": "Aprire le viste Sveglie e Timer, avviare i timer e interrompere o posticipare gli avvisi in corso.",
   "@usersPermAlarmsTimersDesc": {
     "context": "Settings > Users & Roles > Edit role",
     "description": "Role permission toggle description.",
@@ -74594,7 +74594,7 @@
       ]
     }
   },
-  "usersPermControlsDesc": "Salvaschermo, modalità blocco vista, risparmio batteria, blocco totale e tema.",
+  "usersPermControlsDesc": "Avviare il salvaschermo, attivare o disattivare la modalità Mantieni attivo o il Risparmio batteria, attivare il Blocco totale e cambiare tema.",
   "@usersPermControlsDesc": {
     "context": "Settings > Users & Roles > Edit role",
     "description": "Role permission toggle description.",
@@ -74646,7 +74646,7 @@
       ]
     }
   },
-  "usersPermGlanceDesc": "Toccare i chip interattivi nella riga A colpo d'occhio del salvaschermo.",
+  "usersPermGlanceDesc": "Eseguire azioni al tocco sulle entità nella riga A colpo d'occhio del salvaschermo.",
   "@usersPermGlanceDesc": {
     "context": "Settings > Users & Roles > Edit role",
     "description": "Role permission toggle description for At a Glance tap actions.",
@@ -74687,7 +74687,7 @@
       ]
     }
   },
-  "settingKioskFaceSkipPinAdminDescription": "Apre il menu dopo il gesto di uscita senza PIN mentre un utente consentito con ruolo Amministratore viene riconosciuto davanti al chiosco.",
+  "settingKioskFaceSkipPinAdminDescription": "Aprire il menu senza richiedere il PIN quando un amministratore viene riconosciuto davanti allo schermo.",
   "@settingKioskFaceSkipPinAdminDescription": {
     "context": "Settings > Kiosk Mode > Ground Control Vision Match",
     "description": "Toggle description allowing recognized Admin users to skip the Kiosk Mode exit PIN.",
@@ -74713,7 +74713,7 @@
       ]
     }
   },
-  "settingLockdownFaceDisableAllowedDescription": "Disattiva la modalità Blocco totale quando davanti al chiosco viene riconosciuto un utente consentito il cui ruolo può disattivarla. Lasciala disattivata mentre pulisci lo schermo.",
+  "settingLockdownFaceDisableAllowedDescription": "Sbloccare automaticamente lo schermo quando viene riconosciuto un utente autorizzato a disattivare il Blocco totale. Disattivalo prima di pulire lo schermo.",
   "@settingLockdownFaceDisableAllowedDescription": {
     "context": "Settings > Lockdown Mode > Ground Control Vision Match",
     "description": "Toggle description unlocking Lockdown Mode when an allowed user with Lockdown unlock permission is recognized.",
@@ -74726,7 +74726,7 @@
       ]
     }
   },
-  "settingLockdownFaceRelockAllowedDescription": "Riattiva la modalità Blocco totale 10 secondi dopo che nessun utente consentito in grado di disattivarla è più nell'inquadratura.",
+  "settingLockdownFaceRelockAllowedDescription": "Bloccare nuovamente lo schermo 10 secondi dopo che tutte le persone autorizzate a disattivare il Blocco totale sono uscite dall'inquadratura.",
   "@settingLockdownFaceRelockAllowedDescription": {
     "context": "Settings > Lockdown Mode > Ground Control Vision Match",
     "description": "Toggle description re-enabling Lockdown Mode once no qualifying allowed user remains in camera view.",
@@ -74739,7 +74739,7 @@
       ]
     }
   },
-  "settingScreensaverFaceWhoAllowedDescription": "Con Utenti consentiti su questo chiosco, solo gli utenti riconosciuti e consentiti su questo chiosco chiudono o posticipano il salvaschermo.",
+  "settingScreensaverFaceWhoAllowedDescription": "Scegli se qualsiasi volto o solo gli utenti riconosciuti e consentiti su questo chiosco possono chiudere o posticipare il salvaschermo.",
   "@settingScreensaverFaceWhoAllowedDescription": {
     "context": "Settings > Screensaver > Face Detection",
     "description": "Description for Detect faces when restricted to allowed users on this kiosk.",
@@ -74765,7 +74765,7 @@
       ]
     }
   },
-  "settingVoiceMatchPolicyAllowedDescription": "Utenti consentiti su questo chiosco ignora la TV, gli ospiti e chiunque altro.",
+  "settingVoiceMatchPolicyAllowedDescription": "Scegli chi può usare i comandi vocali su questo chiosco. Limitare l'accesso agli utenti consentiti ignora la TV e le voci non riconosciute.",
   "@settingVoiceMatchPolicyAllowedDescription": {
     "context": "Settings > Ground Control > Voice Match",
     "description": "Description for Voice Match Answer policy.",
@@ -74895,7 +74895,7 @@
       ]
     }
   },
-  "settingUsersIdleRevertMinutesDescription": "Torna all'utente predefinito di questo chiosco dopo questo tempo senza tocchi.",
+  "settingUsersIdleRevertMinutesDescription": "Tornare all'utente predefinito di questo chiosco dopo che lo schermo non viene toccato per il tempo selezionato.",
   "@settingUsersIdleRevertMinutesDescription": {
     "context": "Settings > Users & Roles > This Kiosk",
     "description": "Setting description.",
@@ -75022,7 +75022,7 @@
       ]
     }
   },
-  "usersImportHaHint": "Crea utenti dalle entità person di Home Assistant e abbina Ground Control automaticamente.",
+  "usersImportHaHint": "Creare utenti dalle persone di Home Assistant e collegare gli account corrispondenti di Music Assistant e Ground Control.",
   "@usersImportHaHint": {
     "context": "Settings > Users & Roles",
     "description": "Subtitle under the Import from Home Assistant row.",
@@ -75048,7 +75048,7 @@
       ]
     }
   },
-  "usersFieldHaPersonHint": "Fornisce la foto dell'avatar e l'identità Home Assistant dell'utente.",
+  "usersFieldHaPersonHint": "Usato per la foto del profilo e l'identità Home Assistant di questo utente.",
   "@usersFieldHaPersonHint": {
     "context": "Settings > Users & Roles > Edit user",
     "description": "Helper note under the Home Assistant person picker.",
@@ -75087,7 +75087,7 @@
       ]
     }
   },
-  "usersAllUsersHint": "Mostra tutti gli utenti della rubrica domestica su questo chiosco.",
+  "usersAllUsersHint": "Rendere disponibile su questo chiosco ogni utente configurato.",
   "@usersAllUsersHint": {
     "context": "Settings > Users & Roles > Allowed users",
     "description": "Subtitle under the All users switch.",
@@ -75238,7 +75238,7 @@
       ]
     }
   },
-  "usersFieldMaUserHint": "Crea automaticamente un token personale di Music Assistant quando il token del server ha accesso amministratore.",
+  "usersFieldMaUserHint": "Usare la libreria e la cronologia di riproduzione Music Assistant proprie di questo utente. Un token personale viene creato automaticamente quando il token principale ha accesso amministratore.",
   "@usersFieldMaUserHint": {
     "context": "Settings > Users & Roles > Edit user",
     "description": "Helper note under the Music Assistant user dropdown.",
@@ -75407,7 +75407,7 @@
       ]
     }
   },
-  "usersFieldRoleHint": "Controlla quali funzioni, menu e impostazioni del chiosco questo utente può aprire.",
+  "usersFieldRoleHint": "Scegli quali viste, menu e azioni sono disponibili mentre questo utente è attivo.",
   "@usersFieldRoleHint": {
     "context": "Settings > Users & Roles > Edit user",
     "description": "Description under the Role row on the user settings page.",
@@ -75737,7 +75737,7 @@
       ]
     }
   },
-  "settingUsersVisionSwitchDescription": "Passa al profilo della persona riconosciuta quando il riconoscimento facciale la vede davanti a questo chiosco.",
+  "settingUsersVisionSwitchDescription": "Passare al profilo di un utente quando il suo volto viene riconosciuto davanti a questo chiosco.",
   "@settingUsersVisionSwitchDescription": {
     "context": "Settings > Users & Roles > This Kiosk",
     "description": "Description of the Vision Match profile switching mode setting.",
@@ -75802,7 +75802,7 @@
       ]
     }
   },
-  "settingUsersVisionSwitchPinDescription": "Consenti al riconoscimento facciale di attivare i profili che richiedono un PIN quando si cambia con il tocco.",
+  "settingUsersVisionSwitchPinDescription": "Consentire al riconoscimento facciale di attivare i profili che richiedono un PIN quando si cambia toccando lo schermo.",
   "@settingUsersVisionSwitchPinDescription": {
     "context": "Settings > Users & Roles > This Kiosk",
     "description": "Description of the toggle allowing Vision Match to switch directly into PIN-protected profiles.",
@@ -75874,7 +75874,7 @@
       ]
     }
   },
-  "settingUsersVoiceSwitchDescription": "Passa al profilo della persona riconosciuta quando Voice Match la sente su questo chiosco.",
+  "settingUsersVoiceSwitchDescription": "Passare al profilo di un utente quando la sua voce viene riconosciuta su questo chiosco.",
   "@settingUsersVoiceSwitchDescription": {
     "context": "Settings > Users & Roles > This Kiosk",
     "description": "Description of the setting that switches the active kiosk profile when Voice Match recognizes a speaker.",
@@ -75900,7 +75900,7 @@
       ]
     }
   },
-  "settingUsersVoiceSwitchPinDescription": "Consenti a Voice Match di attivare i profili che richiedono un PIN quando si cambia con il tocco.",
+  "settingUsersVoiceSwitchPinDescription": "Consentire al riconoscimento vocale di attivare i profili che richiedono un PIN quando si cambia toccando lo schermo.",
   "@settingUsersVoiceSwitchPinDescription": {
     "context": "Settings > Users & Roles > This Kiosk",
     "description": "Description of the toggle allowing Voice Match to switch directly into PIN-protected profiles.",
@@ -76004,7 +76004,7 @@
       ]
     }
   },
-  "usersRoleAutoSaveHint": "Salvataggio automatico durante la modifica",
+  "usersRoleAutoSaveHint": "Mostrato sotto ogni utente assegnato a questo ruolo.",
   "@usersRoleAutoSaveHint": {
     "context": "Settings > Users & Roles > Edit role",
     "description": "Subtitle under Role name when editing an existing custom or seeded role.",
@@ -76095,7 +76095,7 @@
       ]
     }
   },
-  "usersPermHaKioskDesc": "Sostituisce Home Assistant > Attiva modalità chiosco di Home Assistant per questo ruolo.",
+  "usersPermHaKioskDesc": "Nascondere l'intestazione e la barra laterale di Home Assistant per questo ruolo oppure seguire l'impostazione del chiosco.",
   "@usersPermHaKioskDesc": {
     "context": "Settings > Users & Roles > Edit role",
     "description": "Description under Home Assistant Kiosk Mode on the role settings subpage.",
@@ -76199,7 +76199,7 @@
       ]
     }
   },
-  "usersPermLibrarySourceDesc": "Sostituisce Libreria musicale > Mostra selezione sorgente per questo ruolo.",
+  "usersPermLibrarySourceDesc": "Consentire il passaggio tra Music Assistant e altre sorgenti musicali nella Libreria musicale.",
   "@usersPermLibrarySourceDesc": {
     "context": "Settings > Users & Roles > Edit role",
     "description": "Description under Change music source.",
@@ -76225,7 +76225,7 @@
       ]
     }
   },
-  "usersPermLibrarySpeakerDesc": "Sostituisce Libreria musicale > Mostra selettore altoparlante per questo ruolo.",
+  "usersPermLibrarySpeakerDesc": "Consentire di scegliere su quale altoparlante riproduce la Libreria musicale.",
   "@usersPermLibrarySpeakerDesc": {
     "context": "Settings > Users & Roles > Edit role",
     "description": "Description under Change speaker in Music Library.",
@@ -76251,7 +76251,7 @@
       ]
     }
   },
-  "usersPermLibraryHiddenDesc": "Sostituisce Libreria musicale > Mostra elenchi e cartelle per questo ruolo.",
+  "usersPermLibraryHiddenDesc": "Scegli quali elenchi e cartelle Sfoglia compaiono nella Libreria musicale per questo ruolo.",
   "@usersPermLibraryHiddenDesc": {
     "context": "Settings > Users & Roles > Edit role",
     "description": "Description under Show lists and folders.",
@@ -76277,7 +76277,7 @@
       ]
     }
   },
-  "usersPermNowPlayingSpeakerDesc": "Sostituisce Lettore multimediale > Mostra selettore altoparlante per questo ruolo.",
+  "usersPermNowPlayingSpeakerDesc": "Consentire di cambiare l'altoparlante attivo o il gruppo di altoparlanti da In riproduzione.",
   "@usersPermNowPlayingSpeakerDesc": {
     "context": "Settings > Users & Roles > Edit role",
     "description": "Description under Change speaker and group on Now Playing.",
@@ -76303,7 +76303,7 @@
       ]
     }
   },
-  "usersPermCalendarEditDesc": "Sostituisce Calendario > Consenti aggiunta e modifica di eventi per questo ruolo.",
+  "usersPermCalendarEditDesc": "Consentire la creazione e la modifica di eventi nella vista Calendario.",
   "@usersPermCalendarEditDesc": {
     "context": "Settings > Users & Roles > Edit role",
     "description": "Description under Add and edit calendar events.",
@@ -76329,7 +76329,7 @@
       ]
     }
   },
-  "usersPermCalendarDeleteDesc": "Sostituisce Calendario > Consenti eliminazione di eventi per questo ruolo.",
+  "usersPermCalendarDeleteDesc": "Consentire l'eliminazione di eventi nella vista Calendario.",
   "@usersPermCalendarDeleteDesc": {
     "context": "Settings > Users & Roles > Edit role",
     "description": "Description under Delete calendar events.",
@@ -76355,7 +76355,7 @@
       ]
     }
   },
-  "usersPermTodoEditDesc": "Sostituisce Attività > Consenti aggiunta e modifica di elementi per questo ruolo.",
+  "usersPermTodoEditDesc": "Consentire l'aggiunta e la modifica di elementi nella vista Attività.",
   "@usersPermTodoEditDesc": {
     "context": "Settings > Users & Roles > Edit role",
     "description": "Description under Add and edit to-do items.",
@@ -76381,7 +76381,7 @@
       ]
     }
   },
-  "usersPermTodoDeleteDesc": "Sostituisce Attività > Consenti eliminazione di elementi per questo ruolo.",
+  "usersPermTodoDeleteDesc": "Consentire l'eliminazione di elementi nella vista Attività.",
   "@usersPermTodoDeleteDesc": {
     "context": "Settings > Users & Roles > Edit role",
     "description": "Description under Delete to-do items.",
@@ -76407,7 +76407,7 @@
       ]
     }
   },
-  "usersPermAlarmsManageDesc": "Consenti di modificare le sveglie invece di limitarsi a vederle e fermarle.",
+  "usersPermAlarmsManageDesc": "Aggiungere, modificare, attivare o disattivare ed eliminare le sveglie.",
   "@usersPermAlarmsManageDesc": {
     "context": "Settings > Users & Roles > Edit role",
     "description": "Description under Create, edit and delete alarms.",

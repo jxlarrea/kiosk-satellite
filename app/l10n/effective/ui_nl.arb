@@ -73694,7 +73694,7 @@
       ]
     }
   },
-  "usersGuestSubtitle": "Ingebouwd niet-gekoppeld profiel voor bezoekers en inactieve kiosken",
+  "usersGuestSubtitle": "Standaardprofiel voor bezoekers en wanneer de kiosk inactief is",
   "@usersGuestSubtitle": {
     "context": "Settings > Users & Roles",
     "description": "Subtitle shown under the built-in Guest row.",
@@ -74412,7 +74412,7 @@
       ]
     }
   },
-  "usersPermDashboardsDesc": "Terugkeren naar het startdashboard en de Home Assistant-zijbalk schakelen.",
+  "usersPermDashboardsDesc": "Dashboards bekijken en terugkeren naar het startdashboard.",
   "@usersPermDashboardsDesc": {
     "context": "Settings > Users & Roles > Edit role",
     "description": "Role permission toggle description.",
@@ -74464,7 +74464,7 @@
       ]
     }
   },
-  "usersPermAlarmsTimersDesc": "Wekkers en timers bekijken en beheren.",
+  "usersPermAlarmsTimersDesc": "De weergaven Wekkers en Timers openen, timers gebruiken en afgaande meldingen stoppen of sluimeren.",
   "@usersPermAlarmsTimersDesc": {
     "context": "Settings > Users & Roles > Edit role",
     "description": "Role permission toggle description.",
@@ -74594,7 +74594,7 @@
       ]
     }
   },
-  "usersPermControlsDesc": "Schermbeveiliging, vasthoudmodus, batterijbesparing, vergrendeling en thema.",
+  "usersPermControlsDesc": "De screensaver starten, Vasthoudmodus of Batterijbesparing schakelen, Vergrendelingsmodus inschakelen en het thema wisselen.",
   "@usersPermControlsDesc": {
     "context": "Settings > Users & Roles > Edit role",
     "description": "Role permission toggle description.",
@@ -74646,7 +74646,7 @@
       ]
     }
   },
-  "usersPermGlanceDesc": "Op interactieve chips tikken in de rij In één oogopslag van de screensaver.",
+  "usersPermGlanceDesc": "Tikacties uitvoeren op entiteiten in de rij In één oogopslag van de screensaver.",
   "@usersPermGlanceDesc": {
     "context": "Settings > Users & Roles > Edit role",
     "description": "Role permission toggle description for At a Glance tap actions.",
@@ -74687,7 +74687,7 @@
       ]
     }
   },
-  "settingKioskFaceSkipPinAdminDescription": "Opent het menu na het afsluitgebaar zonder pincode zolang een toegestane gebruiker met een Beheerder-rol bij de kiosk wordt herkend.",
+  "settingKioskFaceSkipPinAdminDescription": "Het menu openen zonder om de pincode te vragen wanneer een beheerder voor het scherm wordt herkend.",
   "@settingKioskFaceSkipPinAdminDescription": {
     "context": "Settings > Kiosk Mode > Ground Control Vision Match",
     "description": "Toggle description allowing recognized Admin users to skip the Kiosk Mode exit PIN.",
@@ -74713,7 +74713,7 @@
       ]
     }
   },
-  "settingLockdownFaceDisableAllowedDescription": "Schakelt Vergrendelingsmodus uit wanneer een toegestane gebruiker wiens rol Vergrendelingsmodus mag uitschakelen bij de kiosk wordt herkend. Laat dit uit tijdens het schoonmaken van het scherm.",
+  "settingLockdownFaceDisableAllowedDescription": "Het scherm automatisch ontgrendelen wanneer een gebruiker met toestemming om Vergrendelingsmodus uit te schakelen wordt herkend. Zet dit uit voordat je het scherm schoonmaakt.",
   "@settingLockdownFaceDisableAllowedDescription": {
     "context": "Settings > Lockdown Mode > Ground Control Vision Match",
     "description": "Toggle description unlocking Lockdown Mode when an allowed user with Lockdown unlock permission is recognized.",
@@ -74726,7 +74726,7 @@
       ]
     }
   },
-  "settingLockdownFaceRelockAllowedDescription": "Schakelt Vergrendelingsmodus weer in 10 seconden nadat er geen toegestane gebruiker die deze mag uitschakelen meer in beeld is.",
+  "settingLockdownFaceRelockAllowedDescription": "Het scherm 10 seconden nadat iedereen met toestemming om Vergrendelingsmodus uit te schakelen uit beeld is weer vergrendelen.",
   "@settingLockdownFaceRelockAllowedDescription": {
     "context": "Settings > Lockdown Mode > Ground Control Vision Match",
     "description": "Toggle description re-enabling Lockdown Mode once no qualifying allowed user remains in camera view.",
@@ -74739,7 +74739,7 @@
       ]
     }
   },
-  "settingScreensaverFaceWhoAllowedDescription": "Met Toegestane gebruikers op deze kiosk sluiten of stellen alleen herkende gebruikers die op deze kiosk zijn toegestaan de screensaver uit.",
+  "settingScreensaverFaceWhoAllowedDescription": "Kies of elk gezicht of alleen herkende gebruikers die op deze kiosk zijn toegestaan de screensaver kunnen sluiten of uitstellen.",
   "@settingScreensaverFaceWhoAllowedDescription": {
     "context": "Settings > Screensaver > Face Detection",
     "description": "Description for Detect faces when restricted to allowed users on this kiosk.",
@@ -74765,7 +74765,7 @@
       ]
     }
   },
-  "settingVoiceMatchPolicyAllowedDescription": "Toegestane gebruikers op deze kiosk negeert de tv, bezoekers en ieder ander.",
+  "settingVoiceMatchPolicyAllowedDescription": "Kies wie spraakopdrachten op deze kiosk mag gebruiken. Beperken tot toegestane gebruikers negeert de tv en onbekende stemmen.",
   "@settingVoiceMatchPolicyAllowedDescription": {
     "context": "Settings > Ground Control > Voice Match",
     "description": "Description for Voice Match Answer policy.",
@@ -74895,7 +74895,7 @@
       ]
     }
   },
-  "settingUsersIdleRevertMinutesDescription": "Schakelt na deze tijd zonder aanraking terug naar de standaardgebruiker van deze kiosk.",
+  "settingUsersIdleRevertMinutesDescription": "Terugschakelen naar de standaardgebruiker van deze kiosk nadat het scherm gedurende de gekozen tijd niet is aangeraakt.",
   "@settingUsersIdleRevertMinutesDescription": {
     "context": "Settings > Users & Roles > This Kiosk",
     "description": "Setting description.",
@@ -75022,7 +75022,7 @@
       ]
     }
   },
-  "usersImportHaHint": "Maak gebruikers aan vanuit Home Assistant-persoonsentiteiten en koppel Ground Control automatisch.",
+  "usersImportHaHint": "Gebruikers aanmaken uit Home Assistant-personen en overeenkomende accounts in Music Assistant en Ground Control koppelen.",
   "@usersImportHaHint": {
     "context": "Settings > Users & Roles",
     "description": "Subtitle under the Import from Home Assistant row.",
@@ -75048,7 +75048,7 @@
       ]
     }
   },
-  "usersFieldHaPersonHint": "Levert de profielfoto en Home Assistant-identiteit van de gebruiker.",
+  "usersFieldHaPersonHint": "Wordt gebruikt voor de profielfoto en Home Assistant-identiteit van deze gebruiker.",
   "@usersFieldHaPersonHint": {
     "context": "Settings > Users & Roles > Edit user",
     "description": "Helper note under the Home Assistant person picker.",
@@ -75087,7 +75087,7 @@
       ]
     }
   },
-  "usersAllUsersHint": "Toon elke gebruiker uit het huishouden op deze kiosk.",
+  "usersAllUsersHint": "Elke ingestelde gebruiker beschikbaar maken op deze kiosk.",
   "@usersAllUsersHint": {
     "context": "Settings > Users & Roles > Allowed users",
     "description": "Subtitle under the All users switch.",
@@ -75238,7 +75238,7 @@
       ]
     }
   },
-  "usersFieldMaUserHint": "Maakt automatisch een persoonlijk Music Assistant-token aan wanneer het servertoken beheerderstoegang heeft.",
+  "usersFieldMaUserHint": "De eigen Music Assistant-bibliotheek en afspeelgeschiedenis van deze gebruiker gebruiken. Er wordt automatisch een persoonlijk token aangemaakt wanneer het hoofdtoken beheerderstoegang heeft.",
   "@usersFieldMaUserHint": {
     "context": "Settings > Users & Roles > Edit user",
     "description": "Helper note under the Music Assistant user dropdown.",
@@ -75407,7 +75407,7 @@
       ]
     }
   },
-  "usersFieldRoleHint": "Bepaalt welke kioskfuncties, menu's en instellingen deze gebruiker mag openen.",
+  "usersFieldRoleHint": "Kies welke weergaven, menu's en acties beschikbaar zijn zolang deze gebruiker actief is.",
   "@usersFieldRoleHint": {
     "context": "Settings > Users & Roles > Edit user",
     "description": "Description under the Role row on the user settings page.",
@@ -75737,7 +75737,7 @@
       ]
     }
   },
-  "settingUsersVisionSwitchDescription": "Schakel over naar het profiel van de herkende persoon wanneer gezichtsherkenning die bij deze kiosk ziet.",
+  "settingUsersVisionSwitchDescription": "Naar het profiel van een gebruiker schakelen wanneer diens gezicht bij deze kiosk wordt herkend.",
   "@settingUsersVisionSwitchDescription": {
     "context": "Settings > Users & Roles > This Kiosk",
     "description": "Description of the Vision Match profile switching mode setting.",
@@ -75802,7 +75802,7 @@
       ]
     }
   },
-  "settingUsersVisionSwitchPinDescription": "Sta gezichtsherkenning toe profielen te activeren die bij handmatig wisselen om een pincode vragen.",
+  "settingUsersVisionSwitchPinDescription": "Gezichtsherkenning toestaan om profielen te activeren die bij handmatig wisselen een pincode vereisen.",
   "@settingUsersVisionSwitchPinDescription": {
     "context": "Settings > Users & Roles > This Kiosk",
     "description": "Description of the toggle allowing Vision Match to switch directly into PIN-protected profiles.",
@@ -75874,7 +75874,7 @@
       ]
     }
   },
-  "settingUsersVoiceSwitchDescription": "Schakel over naar het profiel van de herkende spreker wanneer Voice Match die op deze kiosk hoort.",
+  "settingUsersVoiceSwitchDescription": "Naar het profiel van een gebruiker schakelen wanneer diens stem op deze kiosk wordt herkend.",
   "@settingUsersVoiceSwitchDescription": {
     "context": "Settings > Users & Roles > This Kiosk",
     "description": "Description of the setting that switches the active kiosk profile when Voice Match recognizes a speaker.",
@@ -75900,7 +75900,7 @@
       ]
     }
   },
-  "settingUsersVoiceSwitchPinDescription": "Sta Voice Match toe profielen te activeren die bij handmatig wisselen om een pincode vragen.",
+  "settingUsersVoiceSwitchPinDescription": "Stemherkenning toestaan om profielen te activeren die bij handmatig wisselen een pincode vereisen.",
   "@settingUsersVoiceSwitchPinDescription": {
     "context": "Settings > Users & Roles > This Kiosk",
     "description": "Description of the toggle allowing Voice Match to switch directly into PIN-protected profiles.",
@@ -76004,7 +76004,7 @@
       ]
     }
   },
-  "usersRoleAutoSaveHint": "Wordt automatisch opgeslagen tijdens het bewerken",
+  "usersRoleAutoSaveHint": "Wordt getoond onder elke gebruiker met deze rol.",
   "@usersRoleAutoSaveHint": {
     "context": "Settings > Users & Roles > Edit role",
     "description": "Subtitle under Role name when editing an existing custom or seeded role.",
@@ -76095,7 +76095,7 @@
       ]
     }
   },
-  "usersPermHaKioskDesc": "Overschrijft Home Assistant > Home Assistant-kioskmodus inschakelen voor deze rol.",
+  "usersPermHaKioskDesc": "De kopbalk en zijbalk van Home Assistant verbergen voor deze rol of de kioskinstelling volgen.",
   "@usersPermHaKioskDesc": {
     "context": "Settings > Users & Roles > Edit role",
     "description": "Description under Home Assistant Kiosk Mode on the role settings subpage.",
@@ -76199,7 +76199,7 @@
       ]
     }
   },
-  "usersPermLibrarySourceDesc": "Overschrijft Muziekbibliotheek > Bronselectie tonen voor deze rol.",
+  "usersPermLibrarySourceDesc": "Schakelen tussen Music Assistant en andere muziekbronnen in Muziekbibliotheek toestaan.",
   "@usersPermLibrarySourceDesc": {
     "context": "Settings > Users & Roles > Edit role",
     "description": "Description under Change music source.",
@@ -76225,7 +76225,7 @@
       ]
     }
   },
-  "usersPermLibrarySpeakerDesc": "Overschrijft Muziekbibliotheek > Luidsprekerkiezer tonen voor deze rol.",
+  "usersPermLibrarySpeakerDesc": "Kiezen op welke luidspreker Muziekbibliotheek afspeelt toestaan.",
   "@usersPermLibrarySpeakerDesc": {
     "context": "Settings > Users & Roles > Edit role",
     "description": "Description under Change speaker in Music Library.",
@@ -76251,7 +76251,7 @@
       ]
     }
   },
-  "usersPermLibraryHiddenDesc": "Overschrijft Muziekbibliotheek > Lijsten en mappen tonen voor deze rol.",
+  "usersPermLibraryHiddenDesc": "Kies welke lijsten en Bladeren-mappen in Muziekbibliotheek verschijnen voor deze rol.",
   "@usersPermLibraryHiddenDesc": {
     "context": "Settings > Users & Roles > Edit role",
     "description": "Description under Show lists and folders.",
@@ -76277,7 +76277,7 @@
       ]
     }
   },
-  "usersPermNowPlayingSpeakerDesc": "Overschrijft Mediaspeler > Luidsprekerkiezer tonen voor deze rol.",
+  "usersPermNowPlayingSpeakerDesc": "Het wijzigen van de actieve luidspreker of luidsprekergroep vanuit Nu afspelen toestaan.",
   "@usersPermNowPlayingSpeakerDesc": {
     "context": "Settings > Users & Roles > Edit role",
     "description": "Description under Change speaker and group on Now Playing.",
@@ -76303,7 +76303,7 @@
       ]
     }
   },
-  "usersPermCalendarEditDesc": "Overschrijft Agenda > Toevoegen en bewerken van afspraken toestaan voor deze rol.",
+  "usersPermCalendarEditDesc": "Het aanmaken en bewerken van afspraken in de Agenda-weergave toestaan.",
   "@usersPermCalendarEditDesc": {
     "context": "Settings > Users & Roles > Edit role",
     "description": "Description under Add and edit calendar events.",
@@ -76329,7 +76329,7 @@
       ]
     }
   },
-  "usersPermCalendarDeleteDesc": "Overschrijft Agenda > Verwijderen van afspraken toestaan voor deze rol.",
+  "usersPermCalendarDeleteDesc": "Het verwijderen van afspraken in de Agenda-weergave toestaan.",
   "@usersPermCalendarDeleteDesc": {
     "context": "Settings > Users & Roles > Edit role",
     "description": "Description under Delete calendar events.",
@@ -76355,7 +76355,7 @@
       ]
     }
   },
-  "usersPermTodoEditDesc": "Overschrijft Taken > Toevoegen en bewerken van items toestaan voor deze rol.",
+  "usersPermTodoEditDesc": "Het toevoegen en bewerken van items in de Taken-weergave toestaan.",
   "@usersPermTodoEditDesc": {
     "context": "Settings > Users & Roles > Edit role",
     "description": "Description under Add and edit to-do items.",
@@ -76381,7 +76381,7 @@
       ]
     }
   },
-  "usersPermTodoDeleteDesc": "Overschrijft Taken > Verwijderen van items toestaan voor deze rol.",
+  "usersPermTodoDeleteDesc": "Het verwijderen van items in de Taken-weergave toestaan.",
   "@usersPermTodoDeleteDesc": {
     "context": "Settings > Users & Roles > Edit role",
     "description": "Description under Delete to-do items.",
@@ -76407,7 +76407,7 @@
       ]
     }
   },
-  "usersPermAlarmsManageDesc": "Wekkers laten aanpassen in plaats van alleen bekijken en stoppen.",
+  "usersPermAlarmsManageDesc": "Wekkers toevoegen, bewerken, in- of uitschakelen en verwijderen.",
   "@usersPermAlarmsManageDesc": {
     "context": "Settings > Users & Roles > Edit role",
     "description": "Description under Create, edit and delete alarms.",

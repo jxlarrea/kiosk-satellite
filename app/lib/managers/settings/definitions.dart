@@ -1648,8 +1648,8 @@ const kioskFaceSkipPin = SettingDef<bool>(
   defaultValue: false,
   title: 'Skip PIN when an admin is recognized',
   description:
-      'Open the menu after the exit gesture without the PIN while an allowed '
-      'user with an Admin role is recognized at the kiosk.',
+      'Open the menu without asking for the PIN when an administrator is '
+      'recognized at the screen.',
   category: 'Kiosk',
   section: 'Ground Control Vision Match',
   dependsOn: 'kiosk.enabled',
@@ -1668,9 +1668,8 @@ const lockdownFaceDisable = SettingDef<bool>(
   defaultValue: false,
   title: 'Disable Lockdown Mode for allowed users',
   description:
-      'Turn Lockdown Mode off when an allowed user whose role can disable '
-      'Lockdown Mode is recognized at the kiosk. Leave this off while cleaning '
-      'the screen.',
+      'Unlock the screen automatically when a user with permission to disable '
+      'Lockdown Mode is recognized. Turn this off before cleaning the screen.',
   category: 'Lockdown',
   section: 'Ground Control Vision Match',
   alsoDependsOn: 'vision_match.face_recognition',
@@ -1685,8 +1684,8 @@ const lockdownFaceRelock = SettingDef<bool>(
   defaultValue: false,
   title: 'Turn Lockdown Mode back on',
   description:
-      'Turn Lockdown Mode back on 10 seconds after no allowed user who can '
-      'disable Lockdown Mode is in view.',
+      'Lock the screen again 10 seconds after everyone with permission to '
+      'disable Lockdown Mode leaves camera view.',
   category: 'Lockdown',
   section: 'Ground Control Vision Match',
   dependsOn: 'lockdown.face_disable',
@@ -6645,8 +6644,8 @@ const screensaverFaceWho = SettingDef<String>(
   defaultValue: 'anyone',
   title: 'Detect faces',
   description:
-      'With Allowed users on this kiosk, only recognized users allowed on this '
-      'kiosk dismiss or postpone the screensaver.',
+      'Choose whether any face or only recognized users allowed on this kiosk '
+      'can dismiss or postpone the screensaver.',
   category: 'Screensaver',
   section: 'Ground Control Vision Match',
   subpage: 'Face Detection',
@@ -9242,7 +9241,8 @@ const voiceMatchPolicy = SettingDef<String>(
   defaultValue: 'anyone',
   title: 'Answer',
   description:
-      'Allowed users on this kiosk ignores the TV, visitors and everyone else.',
+      'Choose who can use voice commands on this kiosk. Restricting to allowed '
+      'users ignores the TV and unrecognized voices.',
   category: 'Ground Control',
   subpage: 'Voice Match',
   section: 'Recognition',
@@ -15168,7 +15168,8 @@ const usersIdleRevertMinutes = SettingDef<String>(
   defaultValue: '2',
   title: 'Switch back to default user',
   description:
-      'Returns to this kiosk\'s default user after no touch for this long.',
+      'Switch back to this kiosk\'s default user after the screen goes '
+      'untouched for the selected time.',
   category: 'Users & Roles',
   section: 'This Kiosk',
   options: ['0', '1', '2', '5', '10', '30'],
@@ -15188,8 +15189,8 @@ const usersVisionSwitch = SettingDef<String>(
   defaultValue: 'off',
   title: 'Switch profile with Vision Match',
   description:
-      'Switch to the recognized person\'s profile when Face Recognition sees '
-      'them at this kiosk.',
+      'Switch to a user\'s profile when their face is recognized at this '
+      'kiosk.',
   category: 'Users & Roles',
   section: 'This Kiosk',
   options: ['off', 'auto', 'ask'],
@@ -15208,7 +15209,7 @@ const usersVisionSwitchPin = SettingDef<bool>(
   defaultValue: false,
   title: 'Switch to PIN-protected profiles',
   description:
-      'Allow Face Recognition to activate profiles that require a PIN when '
+      'Allow face recognition to activate profiles that require a PIN when '
       'switching by touch.',
   category: 'Users & Roles',
   section: 'This Kiosk',
@@ -15224,8 +15225,8 @@ const usersVoiceSwitch = SettingDef<String>(
   defaultValue: 'off',
   title: 'Switch profile with Voice Match',
   description:
-      'Switch to the recognized speaker\'s profile when Voice Match hears '
-      'them on this kiosk.',
+      'Switch to a user\'s profile when their voice is recognized on this '
+      'kiosk.',
   category: 'Users & Roles',
   section: 'This Kiosk',
   options: ['off', 'auto'],
@@ -15243,7 +15244,7 @@ const usersVoiceSwitchPin = SettingDef<bool>(
   defaultValue: false,
   title: 'Unlock PIN profiles by voice',
   description:
-      'Allow Voice Match to activate profiles that require a PIN when '
+      'Allow voice recognition to activate profiles that require a PIN when '
       'switching by touch.',
   category: 'Users & Roles',
   section: 'This Kiosk',

@@ -53,7 +53,7 @@ Opening a role leads to a live auto-saving settings page grouped by feature. Per
 | | **Disable Lockdown Mode** | Turn off [Lockdown Mode](kiosk.md#lockdown-mode) from menus or with this user's PIN. |
 | | **Quick controls** | Use screen, screensaver, Hold Mode, Battery Saver and theme controls in menus and Quick Controls. |
 | | **Gestures** | Trigger touch, clap and camera finger [gestures](gestures.md). With [Vision Match](vision-match.md) Face Recognition on, camera finger gestures also run for any recognized user allowed on this kiosk whose role permits gestures. |
-| | **At a Glance actions** | Tap interactive chips on the screensaver's [At a Glance](at-a-glance.md) row. With Face Recognition on, taps also run for any recognized user allowed on this kiosk whose role permits At a Glance actions. |
+| | **At a Glance actions** | Run tap actions on entities in the screensaver's [At a Glance](at-a-glance.md) row. With Face Recognition on, taps also run for any recognized user allowed on this kiosk whose role permits At a Glance actions. |
 | **Dashboards** | **Dashboards** | Navigate dashboards and toggle HA Kiosk Mode. |
 | | **Home Assistant Kiosk Mode** | 3-state override (**Use kiosk setting**, **Enabled** or **Disabled**) for **Home Assistant > Enable Home Assistant Kiosk Mode**. |
 | | **Access other dashboards** | Navigate to dashboards other than this user's personal dashboard. |

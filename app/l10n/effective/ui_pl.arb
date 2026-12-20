@@ -73694,7 +73694,7 @@
       ]
     }
   },
-  "usersGuestSubtitle": "Wbudowany niepowiązany profil dla gości i nieaktywnych kiosków",
+  "usersGuestSubtitle": "Domyślny profil dla gości oraz gdy kiosk jest bezczynny",
   "@usersGuestSubtitle": {
     "context": "Settings > Users & Roles",
     "description": "Subtitle shown under the built-in Guest row.",
@@ -74412,7 +74412,7 @@
       ]
     }
   },
-  "usersPermDashboardsDesc": "Powrót do głównego pulpitu i przełączanie paska bocznego Home Assistant.",
+  "usersPermDashboardsDesc": "Wyświetlanie pulpitów i powrót do pulpitu głównego.",
   "@usersPermDashboardsDesc": {
     "context": "Settings > Users & Roles > Edit role",
     "description": "Role permission toggle description.",
@@ -74464,7 +74464,7 @@
       ]
     }
   },
-  "usersPermAlarmsTimersDesc": "Przeglądanie oraz zarządzanie alarmami i minutnikami.",
+  "usersPermAlarmsTimersDesc": "Otwieranie widoków Alarmy i Minutniki, uruchamianie minutników oraz zatrzymywanie lub odkładanie dzwoniących alertów.",
   "@usersPermAlarmsTimersDesc": {
     "context": "Settings > Users & Roles > Edit role",
     "description": "Role permission toggle description.",
@@ -74594,7 +74594,7 @@
       ]
     }
   },
-  "usersPermControlsDesc": "Wygaszacz ekranu, tryb wstrzymania, oszczędzanie baterii, pełna blokada i motyw.",
+  "usersPermControlsDesc": "Uruchamianie wygaszacza ekranu, przełączanie trybu podtrzymania lub oszczędzania baterii, włączanie trybu pełnej blokady oraz zmiana motywu.",
   "@usersPermControlsDesc": {
     "context": "Settings > Users & Roles > Edit role",
     "description": "Role permission toggle description.",
@@ -74646,7 +74646,7 @@
       ]
     }
   },
-  "usersPermGlanceDesc": "Dotykanie interaktywnych kafelków w wierszu W skrócie wygaszacza ekranu.",
+  "usersPermGlanceDesc": "Wykonywanie akcji po dotknięciu encji w wierszu W skrócie na wygaszaczu ekranu.",
   "@usersPermGlanceDesc": {
     "context": "Settings > Users & Roles > Edit role",
     "description": "Role permission toggle description for At a Glance tap actions.",
@@ -74687,7 +74687,7 @@
       ]
     }
   },
-  "settingKioskFaceSkipPinAdminDescription": "Otwiera menu po geście wyjścia bez kodu PIN, dopóki przed kioskiem rozpoznawany jest dozwolony użytkownik z rolą Administrator.",
+  "settingKioskFaceSkipPinAdminDescription": "Otwieranie menu bez pytania o kod PIN, gdy przed ekranem zostanie rozpoznany administrator.",
   "@settingKioskFaceSkipPinAdminDescription": {
     "context": "Settings > Kiosk Mode > Ground Control Vision Match",
     "description": "Toggle description allowing recognized Admin users to skip the Kiosk Mode exit PIN.",
@@ -74713,7 +74713,7 @@
       ]
     }
   },
-  "settingLockdownFaceDisableAllowedDescription": "Wyłącza tryb pełnej blokady po rozpoznaniu przed kioskiem dozwolonego użytkownika, którego rola może wyłączyć pełną blokadę. Pozostaw wyłączone podczas czyszczenia ekranu.",
+  "settingLockdownFaceDisableAllowedDescription": "Automatyczne odblokowywanie ekranu po rozpoznaniu użytkownika z uprawnieniem do wyłączenia trybu pełnej blokady. Wyłącz tę opcję przed czyszczeniem ekranu.",
   "@settingLockdownFaceDisableAllowedDescription": {
     "context": "Settings > Lockdown Mode > Ground Control Vision Match",
     "description": "Toggle description unlocking Lockdown Mode when an allowed user with Lockdown unlock permission is recognized.",
@@ -74726,7 +74726,7 @@
       ]
     }
   },
-  "settingLockdownFaceRelockAllowedDescription": "Włącza ponownie tryb pełnej blokady 10 sekund po tym, jak w kadrze nie ma już żadnego uprawnionego użytkownika.",
+  "settingLockdownFaceRelockAllowedDescription": "Ponowne blokowanie ekranu 10 sekund po tym, jak wszystkie osoby uprawnione do wyłączenia trybu pełnej blokady opuszczą pole widzenia kamery.",
   "@settingLockdownFaceRelockAllowedDescription": {
     "context": "Settings > Lockdown Mode > Ground Control Vision Match",
     "description": "Toggle description re-enabling Lockdown Mode once no qualifying allowed user remains in camera view.",
@@ -74739,7 +74739,7 @@
       ]
     }
   },
-  "settingScreensaverFaceWhoAllowedDescription": "Przy opcji Dozwoleni użytkownicy na tym kiosku tylko rozpoznani użytkownicy dopuszczeni na tym kiosku wyłączają lub opóźniają wygaszacz ekranu.",
+  "settingScreensaverFaceWhoAllowedDescription": "Wybierz, czy wygaszacz ekranu może wyłączyć lub opóźnić dowolna twarz, czy tylko rozpoznani użytkownicy dozwoleni na tym kiosku.",
   "@settingScreensaverFaceWhoAllowedDescription": {
     "context": "Settings > Screensaver > Face Detection",
     "description": "Description for Detect faces when restricted to allowed users on this kiosk.",
@@ -74765,7 +74765,7 @@
       ]
     }
   },
-  "settingVoiceMatchPolicyAllowedDescription": "Opcja Dozwoleni użytkownicy na tym kiosku ignoruje telewizor, gości i wszystkie inne osoby.",
+  "settingVoiceMatchPolicyAllowedDescription": "Wybierz, kto może używać poleceń głosowych na tym kiosku. Ograniczenie do dozwolonych użytkowników ignoruje telewizor i nierozpoznane głosy.",
   "@settingVoiceMatchPolicyAllowedDescription": {
     "context": "Settings > Ground Control > Voice Match",
     "description": "Description for Voice Match Answer policy.",
@@ -74895,7 +74895,7 @@
       ]
     }
   },
-  "settingUsersIdleRevertMinutesDescription": "Wraca do domyślnego użytkownika tego kiosku po takim czasie bez dotykania ekranu.",
+  "settingUsersIdleRevertMinutesDescription": "Powrót do domyślnego użytkownika tego kiosku, gdy ekran pozostaje niedotykany przez wybrany czas.",
   "@settingUsersIdleRevertMinutesDescription": {
     "context": "Settings > Users & Roles > This Kiosk",
     "description": "Setting description.",
@@ -75022,7 +75022,7 @@
       ]
     }
   },
-  "usersImportHaHint": "Utwórz użytkowników z encji person w Home Assistant i automatycznie dopasuj Ground Control.",
+  "usersImportHaHint": "Tworzenie użytkowników na podstawie osób z Home Assistant i łączenie pasujących kont Music Assistant oraz Ground Control.",
   "@usersImportHaHint": {
     "context": "Settings > Users & Roles",
     "description": "Subtitle under the Import from Home Assistant row.",
@@ -75048,7 +75048,7 @@
       ]
     }
   },
-  "usersFieldHaPersonHint": "Dostarcza zdjęcie profilowe i tożsamość Home Assistant użytkownika.",
+  "usersFieldHaPersonHint": "Używane jako zdjęcie profilowe oraz tożsamość Home Assistant tego użytkownika.",
   "@usersFieldHaPersonHint": {
     "context": "Settings > Users & Roles > Edit user",
     "description": "Helper note under the Home Assistant person picker.",
@@ -75087,7 +75087,7 @@
       ]
     }
   },
-  "usersAllUsersHint": "Pokaż wszystkich użytkowników domowych na tym kiosku.",
+  "usersAllUsersHint": "Udostępnij wszystkich skonfigurowanych użytkowników na tym kiosku.",
   "@usersAllUsersHint": {
     "context": "Settings > Users & Roles > Allowed users",
     "description": "Subtitle under the All users switch.",
@@ -75238,7 +75238,7 @@
       ]
     }
   },
-  "usersFieldMaUserHint": "Automatycznie tworzy osobisty token Music Assistant, gdy token serwera ma uprawnienia administratora.",
+  "usersFieldMaUserHint": "Używaj własnej biblioteki i historii odtwarzania Music Assistant tego użytkownika. Osobisty token jest tworzony automatycznie, gdy główny token ma uprawnienia administratora.",
   "@usersFieldMaUserHint": {
     "context": "Settings > Users & Roles > Edit user",
     "description": "Helper note under the Music Assistant user dropdown.",
@@ -75407,7 +75407,7 @@
       ]
     }
   },
-  "usersFieldRoleHint": "Określa, które funkcje kiosku, menu i ustawienia ten użytkownik może otwierać.",
+  "usersFieldRoleHint": "Wybierz, które widoki, menu i akcje są dostępne, gdy ten użytkownik jest aktywny.",
   "@usersFieldRoleHint": {
     "context": "Settings > Users & Roles > Edit user",
     "description": "Description under the Role row on the user settings page.",
@@ -75737,7 +75737,7 @@
       ]
     }
   },
-  "settingUsersVisionSwitchDescription": "Przełącza na profil rozpoznanej osoby, gdy rozpoznawanie twarzy wykryje ją przy tym kiosku.",
+  "settingUsersVisionSwitchDescription": "Przełączanie na profil użytkownika po rozpoznaniu jego twarzy przy tym kiosku.",
   "@settingUsersVisionSwitchDescription": {
     "context": "Settings > Users & Roles > This Kiosk",
     "description": "Description of the Vision Match profile switching mode setting.",
@@ -75802,7 +75802,7 @@
       ]
     }
   },
-  "settingUsersVisionSwitchPinDescription": "Pozwól rozpoznawaniu twarzy aktywować profile wymagające kodu PIN przy ręcznym przełączaniu.",
+  "settingUsersVisionSwitchPinDescription": "Zezwalaj rozpoznawaniu twarzy na aktywowanie profili, które wymagają kodu PIN przy ręcznym przełączaniu.",
   "@settingUsersVisionSwitchPinDescription": {
     "context": "Settings > Users & Roles > This Kiosk",
     "description": "Description of the toggle allowing Vision Match to switch directly into PIN-protected profiles.",
@@ -75874,7 +75874,7 @@
       ]
     }
   },
-  "settingUsersVoiceSwitchDescription": "Przełącza na profil rozpoznanego mówcy, gdy Voice Match usłyszy go na tym kiosku.",
+  "settingUsersVoiceSwitchDescription": "Przełączanie na profil użytkownika po rozpoznaniu jego głosu na tym kiosku.",
   "@settingUsersVoiceSwitchDescription": {
     "context": "Settings > Users & Roles > This Kiosk",
     "description": "Description of the setting that switches the active kiosk profile when Voice Match recognizes a speaker.",
@@ -75900,7 +75900,7 @@
       ]
     }
   },
-  "settingUsersVoiceSwitchPinDescription": "Pozwól Voice Match aktywować profile wymagające kodu PIN przy ręcznym przełączaniu.",
+  "settingUsersVoiceSwitchPinDescription": "Zezwalaj rozpoznawaniu głosu na aktywowanie profili, które wymagają kodu PIN przy ręcznym przełączaniu.",
   "@settingUsersVoiceSwitchPinDescription": {
     "context": "Settings > Users & Roles > This Kiosk",
     "description": "Description of the toggle allowing Voice Match to switch directly into PIN-protected profiles.",
@@ -76004,7 +76004,7 @@
       ]
     }
   },
-  "usersRoleAutoSaveHint": "Zapisuje się automatycznie podczas edycji",
+  "usersRoleAutoSaveHint": "Wyświetlane pod każdym użytkownikiem przypisanym do tej roli.",
   "@usersRoleAutoSaveHint": {
     "context": "Settings > Users & Roles > Edit role",
     "description": "Subtitle under Role name when editing an existing custom or seeded role.",
@@ -76095,7 +76095,7 @@
       ]
     }
   },
-  "usersPermHaKioskDesc": "Nadpisuje Home Assistant > Włącz tryb kiosku Home Assistant dla tej roli.",
+  "usersPermHaKioskDesc": "Ukryj nagłówek i pasek boczny Home Assistant dla tej roli albo użyj ustawienia kiosku.",
   "@usersPermHaKioskDesc": {
     "context": "Settings > Users & Roles > Edit role",
     "description": "Description under Home Assistant Kiosk Mode on the role settings subpage.",
@@ -76199,7 +76199,7 @@
       ]
     }
   },
-  "usersPermLibrarySourceDesc": "Nadpisuje Biblioteka muzyki > Pokaż wybór źródła dla tej roli.",
+  "usersPermLibrarySourceDesc": "Zezwalaj na przełączanie między Music Assistant a innymi źródłami muzyki w Bibliotece muzycznej.",
   "@usersPermLibrarySourceDesc": {
     "context": "Settings > Users & Roles > Edit role",
     "description": "Description under Change music source.",
@@ -76225,7 +76225,7 @@
       ]
     }
   },
-  "usersPermLibrarySpeakerDesc": "Nadpisuje Biblioteka muzyki > Pokaż przycisk wyboru głośnika dla tej roli.",
+  "usersPermLibrarySpeakerDesc": "Zezwalaj na wybór głośnika, na którym odtwarza Biblioteka muzyczna.",
   "@usersPermLibrarySpeakerDesc": {
     "context": "Settings > Users & Roles > Edit role",
     "description": "Description under Change speaker in Music Library.",
@@ -76251,7 +76251,7 @@
       ]
     }
   },
-  "usersPermLibraryHiddenDesc": "Nadpisuje Biblioteka muzyki > Pokaż listy i foldery dla tej roli.",
+  "usersPermLibraryHiddenDesc": "Wybierz, które listy i foldery Przeglądaj są widoczne w Bibliotece muzycznej dla tej roli.",
   "@usersPermLibraryHiddenDesc": {
     "context": "Settings > Users & Roles > Edit role",
     "description": "Description under Show lists and folders.",
@@ -76277,7 +76277,7 @@
       ]
     }
   },
-  "usersPermNowPlayingSpeakerDesc": "Nadpisuje Odtwarzacz multimedialny > Pokaż przycisk wyboru głośnika dla tej roli.",
+  "usersPermNowPlayingSpeakerDesc": "Zezwalaj na zmianę aktywnego głośnika lub grupy głośników na ekranie Teraz odtwarzane.",
   "@usersPermNowPlayingSpeakerDesc": {
     "context": "Settings > Users & Roles > Edit role",
     "description": "Description under Change speaker and group on Now Playing.",
@@ -76303,7 +76303,7 @@
       ]
     }
   },
-  "usersPermCalendarEditDesc": "Nadpisuje Kalendarz > Zezwalaj na dodawanie i edycję wydarzeń dla tej roli.",
+  "usersPermCalendarEditDesc": "Zezwalaj na tworzenie i edytowanie wydarzeń w widoku Kalendarz.",
   "@usersPermCalendarEditDesc": {
     "context": "Settings > Users & Roles > Edit role",
     "description": "Description under Add and edit calendar events.",
@@ -76329,7 +76329,7 @@
       ]
     }
   },
-  "usersPermCalendarDeleteDesc": "Nadpisuje Kalendarz > Zezwalaj na usuwanie wydarzeń dla tej roli.",
+  "usersPermCalendarDeleteDesc": "Zezwalaj na usuwanie wydarzeń w widoku Kalendarz.",
   "@usersPermCalendarDeleteDesc": {
     "context": "Settings > Users & Roles > Edit role",
     "description": "Description under Delete calendar events.",
@@ -76355,7 +76355,7 @@
       ]
     }
   },
-  "usersPermTodoEditDesc": "Nadpisuje Zadania > Zezwalaj na dodawanie i edycję elementów dla tej roli.",
+  "usersPermTodoEditDesc": "Zezwalaj na dodawanie i edytowanie pozycji w widoku Lista zadań.",
   "@usersPermTodoEditDesc": {
     "context": "Settings > Users & Roles > Edit role",
     "description": "Description under Add and edit to-do items.",
@@ -76381,7 +76381,7 @@
       ]
     }
   },
-  "usersPermTodoDeleteDesc": "Nadpisuje Zadania > Zezwalaj na usuwanie elementów dla tej roli.",
+  "usersPermTodoDeleteDesc": "Zezwalaj na usuwanie pozycji w widoku Lista zadań.",
   "@usersPermTodoDeleteDesc": {
     "context": "Settings > Users & Roles > Edit role",
     "description": "Description under Delete to-do items.",
@@ -76407,7 +76407,7 @@
       ]
     }
   },
-  "usersPermAlarmsManageDesc": "Pozwól zmieniać alarmy zamiast tylko je przeglądać i zatrzymywać.",
+  "usersPermAlarmsManageDesc": "Dodawanie, edytowanie, włączanie lub wyłączanie oraz usuwanie alarmów.",
   "@usersPermAlarmsManageDesc": {
     "context": "Settings > Users & Roles > Edit role",
     "description": "Description under Create, edit and delete alarms.",

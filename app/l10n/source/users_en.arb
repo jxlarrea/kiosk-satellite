@@ -79,7 +79,7 @@
       ]
     }
   },
-  "usersGuestSubtitle": "Built-in unlinked profile for visitors and idle kiosks",
+  "usersGuestSubtitle": "Default profile for visitors and when the kiosk is idle",
   "@usersGuestSubtitle": {
     "context": "Settings > Users & Roles",
     "description": "Subtitle shown under the built-in Guest row.",
@@ -797,7 +797,7 @@
       ]
     }
   },
-  "usersPermDashboardsDesc": "Return to the home dashboard and toggle Home Assistant sidebar.",
+  "usersPermDashboardsDesc": "View dashboards and return to the home dashboard.",
   "@usersPermDashboardsDesc": {
     "context": "Settings > Users & Roles > Edit role",
     "description": "Role permission toggle description.",
@@ -849,7 +849,7 @@
       ]
     }
   },
-  "usersPermAlarmsTimersDesc": "View and manage alarms and timers.",
+  "usersPermAlarmsTimersDesc": "Open the Alarms and Timers views, run timers and stop or snooze ringing alerts.",
   "@usersPermAlarmsTimersDesc": {
     "context": "Settings > Users & Roles > Edit role",
     "description": "Role permission toggle description.",
@@ -979,7 +979,7 @@
       ]
     }
   },
-  "usersPermControlsDesc": "Screensaver, Hold Mode, Battery Saver, Lockdown trigger and theme.",
+  "usersPermControlsDesc": "Start the screensaver, toggle Hold Mode or Battery Saver, turn on Lockdown Mode and switch the theme.",
   "@usersPermControlsDesc": {
     "context": "Settings > Users & Roles > Edit role",
     "description": "Role permission toggle description.",
@@ -1031,7 +1031,7 @@
       ]
     }
   },
-  "usersPermGlanceDesc": "Tap interactive chips on the screensaver At a Glance row.",
+  "usersPermGlanceDesc": "Run tap actions on entities in the screensaver's At a Glance row.",
   "@usersPermGlanceDesc": {
     "context": "Settings > Users & Roles > Edit role",
     "description": "Role permission toggle description for At a Glance tap actions.",
@@ -1072,7 +1072,7 @@
       ]
     }
   },
-  "settingKioskFaceSkipPinAdminDescription": "Open the menu after the exit gesture without the PIN while an allowed user with an Admin role is recognized at the kiosk.",
+  "settingKioskFaceSkipPinAdminDescription": "Open the menu without asking for the PIN when an administrator is recognized at the screen.",
   "@settingKioskFaceSkipPinAdminDescription": {
     "context": "Settings > Kiosk Mode > Ground Control Vision Match",
     "description": "Toggle description allowing recognized Admin users to skip the Kiosk Mode exit PIN.",
@@ -1098,7 +1098,7 @@
       ]
     }
   },
-  "settingLockdownFaceDisableAllowedDescription": "Turn Lockdown Mode off when an allowed user whose role can disable Lockdown Mode is recognized at the kiosk. Leave this off while cleaning the screen.",
+  "settingLockdownFaceDisableAllowedDescription": "Unlock the screen automatically when a user with permission to disable Lockdown Mode is recognized. Turn this off before cleaning the screen.",
   "@settingLockdownFaceDisableAllowedDescription": {
     "context": "Settings > Lockdown Mode > Ground Control Vision Match",
     "description": "Toggle description unlocking Lockdown Mode when an allowed user with Lockdown unlock permission is recognized.",
@@ -1111,7 +1111,7 @@
       ]
     }
   },
-  "settingLockdownFaceRelockAllowedDescription": "Turn Lockdown Mode back on 10 seconds after no allowed user who can disable Lockdown Mode is in view.",
+  "settingLockdownFaceRelockAllowedDescription": "Lock the screen again 10 seconds after everyone with permission to disable Lockdown Mode leaves camera view.",
   "@settingLockdownFaceRelockAllowedDescription": {
     "context": "Settings > Lockdown Mode > Ground Control Vision Match",
     "description": "Toggle description re-enabling Lockdown Mode once no qualifying allowed user remains in camera view.",
@@ -1124,7 +1124,7 @@
       ]
     }
   },
-  "settingScreensaverFaceWhoAllowedDescription": "With Allowed users on this kiosk, only recognized users allowed on this kiosk dismiss or postpone the screensaver.",
+  "settingScreensaverFaceWhoAllowedDescription": "Choose whether any face or only recognized users allowed on this kiosk can dismiss or postpone the screensaver.",
   "@settingScreensaverFaceWhoAllowedDescription": {
     "context": "Settings > Screensaver > Face Detection",
     "description": "Description for Detect faces when restricted to allowed users on this kiosk.",
@@ -1150,7 +1150,7 @@
       ]
     }
   },
-  "settingVoiceMatchPolicyAllowedDescription": "Allowed users on this kiosk ignores the TV, visitors and everyone else.",
+  "settingVoiceMatchPolicyAllowedDescription": "Choose who can use voice commands on this kiosk. Restricting to allowed users ignores the TV and unrecognized voices.",
   "@settingVoiceMatchPolicyAllowedDescription": {
     "context": "Settings > Ground Control > Voice Match",
     "description": "Description for Voice Match Answer policy.",
@@ -1280,7 +1280,7 @@
       ]
     }
   },
-  "settingUsersIdleRevertMinutesDescription": "Returns to this kiosk's default user after no touch for this long.",
+  "settingUsersIdleRevertMinutesDescription": "Switch back to this kiosk's default user after the screen goes untouched for the selected time.",
   "@settingUsersIdleRevertMinutesDescription": {
     "context": "Settings > Users & Roles > This Kiosk",
     "description": "Setting description.",
@@ -1407,7 +1407,7 @@
       ]
     }
   },
-  "usersImportHaHint": "Create users from Home Assistant person entities and match Ground Control automatically.",
+  "usersImportHaHint": "Create users from Home Assistant people and link matching Music Assistant and Ground Control accounts.",
   "@usersImportHaHint": {
     "context": "Settings > Users & Roles",
     "description": "Subtitle under the Import from Home Assistant row.",
@@ -1433,7 +1433,7 @@
       ]
     }
   },
-  "usersFieldHaPersonHint": "Supplies the user's avatar photo and Home Assistant identity.",
+  "usersFieldHaPersonHint": "Used for this user's profile photo and Home Assistant identity.",
   "@usersFieldHaPersonHint": {
     "context": "Settings > Users & Roles > Edit user",
     "description": "Helper note under the Home Assistant person picker.",
@@ -1472,7 +1472,7 @@
       ]
     }
   },
-  "usersAllUsersHint": "Show every user in the household directory on this kiosk.",
+  "usersAllUsersHint": "Make every configured user available on this kiosk.",
   "@usersAllUsersHint": {
     "context": "Settings > Users & Roles > Allowed users",
     "description": "Subtitle under the All users switch.",
@@ -1623,7 +1623,7 @@
       ]
     }
   },
-  "usersFieldMaUserHint": "Creates a personal Music Assistant token automatically when the server token has admin access.",
+  "usersFieldMaUserHint": "Use this user's own Music Assistant library and history. A personal token is created automatically when the main token has admin access.",
   "@usersFieldMaUserHint": {
     "context": "Settings > Users & Roles > Edit user",
     "description": "Helper note under the Music Assistant user dropdown.",
@@ -1792,7 +1792,7 @@
       ]
     }
   },
-  "usersFieldRoleHint": "Controls which kiosk features, menus and settings this user can open.",
+  "usersFieldRoleHint": "Choose which views, menus and actions are available while this user is active.",
   "@usersFieldRoleHint": {
     "context": "Settings > Users & Roles > Edit user",
     "description": "Description under the Role row on the user settings page.",
@@ -2122,7 +2122,7 @@
       ]
     }
   },
-  "settingUsersVisionSwitchDescription": "Switch to the recognized person's profile when Face Recognition sees them at this kiosk.",
+  "settingUsersVisionSwitchDescription": "Switch to a user's profile when their face is recognized at this kiosk.",
   "@settingUsersVisionSwitchDescription": {
     "context": "Settings > Users & Roles > This Kiosk",
     "description": "Description of the Vision Match profile switching mode setting.",
@@ -2187,7 +2187,7 @@
       ]
     }
   },
-  "settingUsersVisionSwitchPinDescription": "Allow Face Recognition to activate profiles that require a PIN when switching by touch.",
+  "settingUsersVisionSwitchPinDescription": "Allow face recognition to activate profiles that require a PIN when switching by touch.",
   "@settingUsersVisionSwitchPinDescription": {
     "context": "Settings > Users & Roles > This Kiosk",
     "description": "Description of the toggle allowing Vision Match to switch directly into PIN-protected profiles.",
@@ -2259,7 +2259,7 @@
       ]
     }
   },
-  "settingUsersVoiceSwitchDescription": "Switch to the recognized speaker's profile when Voice Match hears them on this kiosk.",
+  "settingUsersVoiceSwitchDescription": "Switch to a user's profile when their voice is recognized on this kiosk.",
   "@settingUsersVoiceSwitchDescription": {
     "context": "Settings > Users & Roles > This Kiosk",
     "description": "Description of the setting that switches the active kiosk profile when Voice Match recognizes a speaker.",
@@ -2285,7 +2285,7 @@
       ]
     }
   },
-  "settingUsersVoiceSwitchPinDescription": "Allow Voice Match to activate profiles that require a PIN when switching by touch.",
+  "settingUsersVoiceSwitchPinDescription": "Allow voice recognition to activate profiles that require a PIN when switching by touch.",
   "@settingUsersVoiceSwitchPinDescription": {
     "context": "Settings > Users & Roles > This Kiosk",
     "description": "Description of the toggle allowing Voice Match to switch directly into PIN-protected profiles.",
@@ -2389,7 +2389,7 @@
       ]
     }
   },
-  "usersRoleAutoSaveHint": "Saves automatically as you edit",
+  "usersRoleAutoSaveHint": "Shown under each user assigned to this role.",
   "@usersRoleAutoSaveHint": {
     "context": "Settings > Users & Roles > Edit role",
     "description": "Subtitle under Role name when editing an existing custom or seeded role.",
@@ -2480,7 +2480,7 @@
       ]
     }
   },
-  "usersPermHaKioskDesc": "Overrides Home Assistant > Enable Home Assistant Kiosk Mode for this role.",
+  "usersPermHaKioskDesc": "Hide the Home Assistant header and sidebar for this role, or follow the kiosk setting.",
   "@usersPermHaKioskDesc": {
     "context": "Settings > Users & Roles > Edit role",
     "description": "Description under Home Assistant Kiosk Mode on the role settings subpage.",
@@ -2584,7 +2584,7 @@
       ]
     }
   },
-  "usersPermLibrarySourceDesc": "Overrides Music Library > Show source selection for this role.",
+  "usersPermLibrarySourceDesc": "Allow switching between Music Assistant and other music sources in Music Library.",
   "@usersPermLibrarySourceDesc": {
     "context": "Settings > Users & Roles > Edit role",
     "description": "Description under Change music source.",
@@ -2610,7 +2610,7 @@
       ]
     }
   },
-  "usersPermLibrarySpeakerDesc": "Overrides Music Library > Show speaker selection pill for this role.",
+  "usersPermLibrarySpeakerDesc": "Allow choosing which speaker Music Library plays on.",
   "@usersPermLibrarySpeakerDesc": {
     "context": "Settings > Users & Roles > Edit role",
     "description": "Description under Change speaker in Music Library.",
@@ -2636,7 +2636,7 @@
       ]
     }
   },
-  "usersPermLibraryHiddenDesc": "Overrides Music Library > Show lists and folders for this role.",
+  "usersPermLibraryHiddenDesc": "Choose which lists and Browse folders appear in Music Library for this role.",
   "@usersPermLibraryHiddenDesc": {
     "context": "Settings > Users & Roles > Edit role",
     "description": "Description under Show lists and folders.",
@@ -2662,7 +2662,7 @@
       ]
     }
   },
-  "usersPermNowPlayingSpeakerDesc": "Overrides Media Player > Show speaker selection pill for this role.",
+  "usersPermNowPlayingSpeakerDesc": "Allow changing the active speaker or speaker group from Now Playing.",
   "@usersPermNowPlayingSpeakerDesc": {
     "context": "Settings > Users & Roles > Edit role",
     "description": "Description under Change speaker and group on Now Playing.",
@@ -2688,7 +2688,7 @@
       ]
     }
   },
-  "usersPermCalendarEditDesc": "Overrides Calendar > Allow adding and editing events for this role.",
+  "usersPermCalendarEditDesc": "Allow creating and editing events in the Calendar view.",
   "@usersPermCalendarEditDesc": {
     "context": "Settings > Users & Roles > Edit role",
     "description": "Description under Add and edit calendar events.",
@@ -2714,7 +2714,7 @@
       ]
     }
   },
-  "usersPermCalendarDeleteDesc": "Overrides Calendar > Allow deleting events for this role.",
+  "usersPermCalendarDeleteDesc": "Allow deleting events in the Calendar view.",
   "@usersPermCalendarDeleteDesc": {
     "context": "Settings > Users & Roles > Edit role",
     "description": "Description under Delete calendar events.",
@@ -2740,7 +2740,7 @@
       ]
     }
   },
-  "usersPermTodoEditDesc": "Overrides To-do > Allow adding and editing items for this role.",
+  "usersPermTodoEditDesc": "Allow adding and editing items in the To-do view.",
   "@usersPermTodoEditDesc": {
     "context": "Settings > Users & Roles > Edit role",
     "description": "Description under Add and edit to-do items.",
@@ -2766,7 +2766,7 @@
       ]
     }
   },
-  "usersPermTodoDeleteDesc": "Overrides To-do > Allow deleting items for this role.",
+  "usersPermTodoDeleteDesc": "Allow deleting items in the To-do view.",
   "@usersPermTodoDeleteDesc": {
     "context": "Settings > Users & Roles > Edit role",
     "description": "Description under Delete to-do items.",
@@ -2792,7 +2792,7 @@
       ]
     }
   },
-  "usersPermAlarmsManageDesc": "Allow changing alarms rather than only viewing and stopping them.",
+  "usersPermAlarmsManageDesc": "Add, edit, toggle and delete alarms.",
   "@usersPermAlarmsManageDesc": {
     "context": "Settings > Users & Roles > Edit role",
     "description": "Description under Create, edit and delete alarms.",

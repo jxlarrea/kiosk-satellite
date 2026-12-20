@@ -73694,7 +73694,7 @@
       ]
     }
   },
-  "usersGuestSubtitle": "Встроенный непривязанный профиль для гостей и режима ожидания",
+  "usersGuestSubtitle": "Профиль по умолчанию для гостей и когда киоск находится в режиме ожидания",
   "@usersGuestSubtitle": {
     "context": "Settings > Users & Roles",
     "description": "Subtitle shown under the built-in Guest row.",
@@ -74412,7 +74412,7 @@
       ]
     }
   },
-  "usersPermDashboardsDesc": "Возврат на главную панель и переключение боковой панели Home Assistant.",
+  "usersPermDashboardsDesc": "Просмотр панелей и возврат на главную панель.",
   "@usersPermDashboardsDesc": {
     "context": "Settings > Users & Roles > Edit role",
     "description": "Role permission toggle description.",
@@ -74464,7 +74464,7 @@
       ]
     }
   },
-  "usersPermAlarmsTimersDesc": "Просмотр и управление будильниками и таймерами.",
+  "usersPermAlarmsTimersDesc": "Открытие разделов «Будильники» и «Таймеры», запуск таймеров, а также остановка или откладывание сработавших сигналов.",
   "@usersPermAlarmsTimersDesc": {
     "context": "Settings > Users & Roles > Edit role",
     "description": "Role permission toggle description.",
@@ -74594,7 +74594,7 @@
       ]
     }
   },
-  "usersPermControlsDesc": "Заставка, удержание экрана, экономия заряда, полная блокировка и тема.",
+  "usersPermControlsDesc": "Запуск заставки, переключение режима удержания или экономии заряда, включение режима полной блокировки и смена темы.",
   "@usersPermControlsDesc": {
     "context": "Settings > Users & Roles > Edit role",
     "description": "Role permission toggle description.",
@@ -74646,7 +74646,7 @@
       ]
     }
   },
-  "usersPermGlanceDesc": "Нажатие на интерактивные чипы в строке «С первого взгляда» на заставке.",
+  "usersPermGlanceDesc": "Выполнение действий по нажатию на объекты в строке «С первого взгляда» на заставке.",
   "@usersPermGlanceDesc": {
     "context": "Settings > Users & Roles > Edit role",
     "description": "Role permission toggle description for At a Glance tap actions.",
@@ -74687,7 +74687,7 @@
       ]
     }
   },
-  "settingKioskFaceSkipPinAdminDescription": "Открывает меню после жеста выхода без ввода PIN-кода, пока перед киоском распознан разрешённый пользователь с ролью Администратор.",
+  "settingKioskFaceSkipPinAdminDescription": "Открывать меню без запроса PIN-кода, когда перед экраном распознан администратор.",
   "@settingKioskFaceSkipPinAdminDescription": {
     "context": "Settings > Kiosk Mode > Ground Control Vision Match",
     "description": "Toggle description allowing recognized Admin users to skip the Kiosk Mode exit PIN.",
@@ -74713,7 +74713,7 @@
       ]
     }
   },
-  "settingLockdownFaceDisableAllowedDescription": "Отключает режим полной блокировки, когда у киоска распознан разрешённый пользователь, чья роль позволяет снимать блокировку. Оставьте выключенным на время протирки экрана.",
+  "settingLockdownFaceDisableAllowedDescription": "Автоматически разблокировать экран при распознавании пользователя с правом отключения режима полной блокировки. Отключайте перед протиркой экрана.",
   "@settingLockdownFaceDisableAllowedDescription": {
     "context": "Settings > Lockdown Mode > Ground Control Vision Match",
     "description": "Toggle description unlocking Lockdown Mode when an allowed user with Lockdown unlock permission is recognized.",
@@ -74726,7 +74726,7 @@
       ]
     }
   },
-  "settingLockdownFaceRelockAllowedDescription": "Снова включает режим полной блокировки через 10 секунд после того, как в кадре не осталось ни одного разрешённого пользователя с правом снятия блокировки.",
+  "settingLockdownFaceRelockAllowedDescription": "Снова блокировать экран через 10 секунд после того, как все пользователи с правом отключения режима полной блокировки покинут поле зрения камеры.",
   "@settingLockdownFaceRelockAllowedDescription": {
     "context": "Settings > Lockdown Mode > Ground Control Vision Match",
     "description": "Toggle description re-enabling Lockdown Mode once no qualifying allowed user remains in camera view.",
@@ -74739,7 +74739,7 @@
       ]
     }
   },
-  "settingScreensaverFaceWhoAllowedDescription": "При выборе «Разрешённые пользователи на этом киоске» закрывать или откладывать заставку могут только распознанные пользователи, разрешённые на этом киоске.",
+  "settingScreensaverFaceWhoAllowedDescription": "Выберите, может ли закрывать или откладывать заставку любое лицо или только распознанные пользователи, разрешённые на этом киоске.",
   "@settingScreensaverFaceWhoAllowedDescription": {
     "context": "Settings > Screensaver > Face Detection",
     "description": "Description for Detect faces when restricted to allowed users on this kiosk.",
@@ -74765,7 +74765,7 @@
       ]
     }
   },
-  "settingVoiceMatchPolicyAllowedDescription": "Параметр «Разрешённые пользователи на этом киоске» игнорирует телевизор, гостей и всех остальных.",
+  "settingVoiceMatchPolicyAllowedDescription": "Выберите, кто может использовать голосовые команды на этом киоске. Ограничение разрешёнными пользователями игнорирует телевизор и незнакомые голоса.",
   "@settingVoiceMatchPolicyAllowedDescription": {
     "context": "Settings > Ground Control > Voice Match",
     "description": "Description for Voice Match Answer policy.",
@@ -74895,7 +74895,7 @@
       ]
     }
   },
-  "settingUsersIdleRevertMinutesDescription": "Возвращает пользователя по умолчанию этого киоска после отсутствия касаний в течение указанного времени.",
+  "settingUsersIdleRevertMinutesDescription": "Возвращаться к пользователю по умолчанию на этом киоске, если к экрану не прикасаются в течение выбранного времени.",
   "@settingUsersIdleRevertMinutesDescription": {
     "context": "Settings > Users & Roles > This Kiosk",
     "description": "Setting description.",
@@ -75022,7 +75022,7 @@
       ]
     }
   },
-  "usersImportHaHint": "Создать пользователей из объектов person в Home Assistant и автоматически сопоставить Ground Control.",
+  "usersImportHaHint": "Создать пользователей из персон Home Assistant и связать совпадающие учётные записи Music Assistant и Ground Control.",
   "@usersImportHaHint": {
     "context": "Settings > Users & Roles",
     "description": "Subtitle under the Import from Home Assistant row.",
@@ -75048,7 +75048,7 @@
       ]
     }
   },
-  "usersFieldHaPersonHint": "Предоставляет фото профиля и идентификацию пользователя в Home Assistant.",
+  "usersFieldHaPersonHint": "Используется для фотографии профиля и идентификации пользователя в Home Assistant.",
   "@usersFieldHaPersonHint": {
     "context": "Settings > Users & Roles > Edit user",
     "description": "Helper note under the Home Assistant person picker.",
@@ -75087,7 +75087,7 @@
       ]
     }
   },
-  "usersAllUsersHint": "Показывать всех пользователей дома на этом киоске.",
+  "usersAllUsersHint": "Сделать всех настроенных пользователей доступными на этом киоске.",
   "@usersAllUsersHint": {
     "context": "Settings > Users & Roles > Allowed users",
     "description": "Subtitle under the All users switch.",
@@ -75238,7 +75238,7 @@
       ]
     }
   },
-  "usersFieldMaUserHint": "Автоматически создает личный токен Music Assistant, если токен сервера имеет права администратора.",
+  "usersFieldMaUserHint": "Использовать собственную медиатеку и историю воспроизведения этого пользователя в Music Assistant. Личный токен создаётся автоматически, если основной токен имеет права администратора.",
   "@usersFieldMaUserHint": {
     "context": "Settings > Users & Roles > Edit user",
     "description": "Helper note under the Music Assistant user dropdown.",
@@ -75407,7 +75407,7 @@
       ]
     }
   },
-  "usersFieldRoleHint": "Определяет, какие функции киоска, меню и настройки может открывать этот пользователь.",
+  "usersFieldRoleHint": "Выберите, какие экраны, меню и действия доступны, пока активен этот пользователь.",
   "@usersFieldRoleHint": {
     "context": "Settings > Users & Roles > Edit user",
     "description": "Description under the Role row on the user settings page.",
@@ -75737,7 +75737,7 @@
       ]
     }
   },
-  "settingUsersVisionSwitchDescription": "Переключает на профиль распознанного человека, когда распознавание лиц видит его у этого киоска.",
+  "settingUsersVisionSwitchDescription": "Переключаться на профиль пользователя, когда его лицо распознано у этого киоска.",
   "@settingUsersVisionSwitchDescription": {
     "context": "Settings > Users & Roles > This Kiosk",
     "description": "Description of the Vision Match profile switching mode setting.",
@@ -75802,7 +75802,7 @@
       ]
     }
   },
-  "settingUsersVisionSwitchPinDescription": "Разрешить распознаванию лиц активировать профили, требующие ПИН-код при переключении касанием.",
+  "settingUsersVisionSwitchPinDescription": "Разрешить распознаванию лиц активировать профили, требующие ввода PIN-кода при переключении касанием.",
   "@settingUsersVisionSwitchPinDescription": {
     "context": "Settings > Users & Roles > This Kiosk",
     "description": "Description of the toggle allowing Vision Match to switch directly into PIN-protected profiles.",
@@ -75874,7 +75874,7 @@
       ]
     }
   },
-  "settingUsersVoiceSwitchDescription": "Переключает на профиль распознанного говорящего, когда Voice Match слышит его на этом киоске.",
+  "settingUsersVoiceSwitchDescription": "Переключаться на профиль пользователя, когда его голос распознан на этом киоске.",
   "@settingUsersVoiceSwitchDescription": {
     "context": "Settings > Users & Roles > This Kiosk",
     "description": "Description of the setting that switches the active kiosk profile when Voice Match recognizes a speaker.",
@@ -75900,7 +75900,7 @@
       ]
     }
   },
-  "settingUsersVoiceSwitchPinDescription": "Разрешить Voice Match активировать профили, требующие ПИН-код при переключении касанием.",
+  "settingUsersVoiceSwitchPinDescription": "Разрешить распознаванию голоса активировать профили, требующие ввода PIN-кода при переключении касанием.",
   "@settingUsersVoiceSwitchPinDescription": {
     "context": "Settings > Users & Roles > This Kiosk",
     "description": "Description of the toggle allowing Voice Match to switch directly into PIN-protected profiles.",
@@ -76004,7 +76004,7 @@
       ]
     }
   },
-  "usersRoleAutoSaveHint": "Сохраняется автоматически при изменении",
+  "usersRoleAutoSaveHint": "Отображается под именем каждого пользователя с этой ролью.",
   "@usersRoleAutoSaveHint": {
     "context": "Settings > Users & Roles > Edit role",
     "description": "Subtitle under Role name when editing an existing custom or seeded role.",
@@ -76095,7 +76095,7 @@
       ]
     }
   },
-  "usersPermHaKioskDesc": "Переопределяет Home Assistant > Включить режим киоска Home Assistant для этой роли.",
+  "usersPermHaKioskDesc": "Скрывать верхнюю панель и боковое меню Home Assistant для этой роли либо следовать настройке киоска.",
   "@usersPermHaKioskDesc": {
     "context": "Settings > Users & Roles > Edit role",
     "description": "Description under Home Assistant Kiosk Mode on the role settings subpage.",
@@ -76199,7 +76199,7 @@
       ]
     }
   },
-  "usersPermLibrarySourceDesc": "Переопределяет Музыкальная библиотека > Показывать выбор источника для этой роли.",
+  "usersPermLibrarySourceDesc": "Разрешить переключение между Music Assistant и другими источниками музыки в Музыкальной библиотеке.",
   "@usersPermLibrarySourceDesc": {
     "context": "Settings > Users & Roles > Edit role",
     "description": "Description under Change music source.",
@@ -76225,7 +76225,7 @@
       ]
     }
   },
-  "usersPermLibrarySpeakerDesc": "Переопределяет Музыкальная библиотека > Показывать кнопку выбора колонки для этой роли.",
+  "usersPermLibrarySpeakerDesc": "Разрешить выбор колонки для воспроизведения в Музыкальной библиотеке.",
   "@usersPermLibrarySpeakerDesc": {
     "context": "Settings > Users & Roles > Edit role",
     "description": "Description under Change speaker in Music Library.",
@@ -76251,7 +76251,7 @@
       ]
     }
   },
-  "usersPermLibraryHiddenDesc": "Переопределяет Музыкальная библиотека > Показывать списки и папки для этой роли.",
+  "usersPermLibraryHiddenDesc": "Выберите, какие списки и папки раздела «Обзор» отображаются в Музыкальной библиотеке для этой роли.",
   "@usersPermLibraryHiddenDesc": {
     "context": "Settings > Users & Roles > Edit role",
     "description": "Description under Show lists and folders.",
@@ -76277,7 +76277,7 @@
       ]
     }
   },
-  "usersPermNowPlayingSpeakerDesc": "Переопределяет Медиаплеер > Показывать кнопку выбора колонки для этой роли.",
+  "usersPermNowPlayingSpeakerDesc": "Разрешить смену активной колонки или группы колонок на экране «Сейчас играет».",
   "@usersPermNowPlayingSpeakerDesc": {
     "context": "Settings > Users & Roles > Edit role",
     "description": "Description under Change speaker and group on Now Playing.",
@@ -76303,7 +76303,7 @@
       ]
     }
   },
-  "usersPermCalendarEditDesc": "Переопределяет Календарь > Разрешить добавление и изменение событий для этой роли.",
+  "usersPermCalendarEditDesc": "Разрешить создание и редактирование событий в разделе «Календарь».",
   "@usersPermCalendarEditDesc": {
     "context": "Settings > Users & Roles > Edit role",
     "description": "Description under Add and edit calendar events.",
@@ -76329,7 +76329,7 @@
       ]
     }
   },
-  "usersPermCalendarDeleteDesc": "Переопределяет Календарь > Разрешить удаление событий для этой роли.",
+  "usersPermCalendarDeleteDesc": "Разрешить удаление событий в разделе «Календарь».",
   "@usersPermCalendarDeleteDesc": {
     "context": "Settings > Users & Roles > Edit role",
     "description": "Description under Delete calendar events.",
@@ -76355,7 +76355,7 @@
       ]
     }
   },
-  "usersPermTodoEditDesc": "Переопределяет Задачи > Разрешить добавление и изменение пунктов для этой роли.",
+  "usersPermTodoEditDesc": "Разрешить добавление и редактирование задач в разделе «Список дел».",
   "@usersPermTodoEditDesc": {
     "context": "Settings > Users & Roles > Edit role",
     "description": "Description under Add and edit to-do items.",
@@ -76381,7 +76381,7 @@
       ]
     }
   },
-  "usersPermTodoDeleteDesc": "Переопределяет Задачи > Разрешить удаление пунктов для этой роли.",
+  "usersPermTodoDeleteDesc": "Разрешить удаление задач в разделе «Список дел».",
   "@usersPermTodoDeleteDesc": {
     "context": "Settings > Users & Roles > Edit role",
     "description": "Description under Delete to-do items.",
@@ -76407,7 +76407,7 @@
       ]
     }
   },
-  "usersPermAlarmsManageDesc": "Разрешить изменять будильники, а не только просматривать и останавливать их.",
+  "usersPermAlarmsManageDesc": "Добавление, редактирование, включение или отключение и удаление будильников.",
   "@usersPermAlarmsManageDesc": {
     "context": "Settings > Users & Roles > Edit role",
     "description": "Description under Create, edit and delete alarms.",
