@@ -1,11 +1,13 @@
 {
   "@@locale": "es",
-  "setupApplyRecommended": "Aplicar todos los ajustes recomendados",
+  "setupApplyRecommended": "Aplicar ajustes recomendados para el quiosco",
   "setupPullRefresh": "Deslizar hacia abajo para actualizar",
   "setupAutoplay": "Reproducir audio y video automáticamente",
   "setupVoiceLead": "Convierte este kiosko en un asistente de voz para Home Assistant. Todo se puede cambiar después.",
   "setupVoiceAddAgainHint": "Después de la configuración, añade este kiosko en Home Assistant en Ajustes, Dispositivos y servicios, donde aparece como descubierto. Si Home Assistant ya lo tenía, ahí te pide la nueva Clave de cifrado de la página ESPHome.",
-  "setupRecommendedWall": "Los ajustes adecuados para un kiosko en la pared.",
+  "setupRecommendedWall": "Iniciar al arrancar, mantener la pantalla encendida y optimizar la reproducción de Home Assistant y el consumo en segundo plano.",
   "setupVoicePipelineHelp": "El canal de Assist que responde a la palabra de activación.",
-  "setupVoiceEngineHelp": "El motor que escucha la palabra de activación."
+  "setupVoiceEngineHelp": "El motor que escucha la palabra de activación.",
+  "setupKioskDefaultsHeading": "Ajustes predeterminados del quiosco",
+  "setupCustomizeRecommended": "Personalizar ajustes individuales ({enabled} de {total} activados)"
 }

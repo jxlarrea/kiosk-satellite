@@ -11,11 +11,19 @@
   "kioskDownloading": "正在下载",
   "kioskOpen": "打开",
   "kioskTip": "提示",
-  "kioskMenuHint": "从屏幕左边缘滑动以打开菜单。",
+  "kioskMenuHint": "向右滑动即可打开快捷控制。",
   "kioskUnknownLink": "未知的 Kiosk 链接",
   "kioskOpenAppFailed": "无法打开应用",
   "kioskWebViewMissing": "未安装 Android System WebView",
   "kioskWebViewMissingHelp": "此设备没有可用的 WebView，无法显示 Home Assistant。请安装 Android System WebView 或 Chrome，然后重启 Kiosk Satellite。",
   "kioskDuraSpeedBlocking": "DuraSpeed 导致仪表盘无法启动",
-  "kioskDuraSpeedBlockingHelp": "DuraSpeed 阻止了仪表盘启动。部分平板没有关闭它的设置入口，请通过 adb 将它关闭，然后重启 Kiosk Satellite："
+  "kioskDuraSpeedBlockingHelp": "DuraSpeed 阻止了仪表盘启动。部分平板没有关闭它的设置入口，请通过 adb 将它关闭，然后重启 Kiosk Satellite：",
+  "kioskTutorialEyebrow": "Compass 导航",
+  "kioskTutorialTitle": "向右滑动打开快捷控制",
+  "kioskTutorialBody": "快捷控制位于面板左侧。随时在屏幕上向右拖动即可调节亮度和音量、切换用户配置或打开设置。",
+  "kioskTutorialSides": "可在“设置 > 导航”中将日历、待办事项、音乐库、摄像头或原生面板添加到任意方向。",
+  "kioskTutorialTopViews": "顶部视图",
+  "kioskTutorialRightBottomViews": "右侧与底部视图",
+  "kioskTutorialOpenQuickControls": "打开快捷控制",
+  "kioskTutorialGotIt": "知道了"
 }

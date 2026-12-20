@@ -11,11 +11,19 @@
   "kioskDownloading": "Загрузка",
   "kioskOpen": "Открыть",
   "kioskTip": "Подсказка",
-  "kioskMenuHint": "Проведите от левого края, чтобы открыть меню.",
+  "kioskMenuHint": "Проведите вправо, чтобы открыть Быстрое управление.",
   "kioskUnknownLink": "Неизвестная ссылка киоска",
   "kioskOpenAppFailed": "Не удалось открыть приложение",
   "kioskWebViewMissing": "Android System WebView не установлен",
   "kioskWebViewMissingHelp": "На устройстве нет провайдера WebView, поэтому Home Assistant не может быть показан. Установите Android System WebView или Chrome, затем перезапустите Kiosk Satellite.",
   "kioskDuraSpeedBlocking": "DuraSpeed блокирует панель",
-  "kioskDuraSpeedBlockingHelp": "DuraSpeed этого планшета не даёт запуститься рендереру панели, а на некоторых планшетах у него нет страницы настроек. Выключите его один раз через adb, затем перезапустите Kiosk Satellite:"
+  "kioskDuraSpeedBlockingHelp": "DuraSpeed этого планшета не даёт запуститься рендереру панели, а на некоторых планшетах у него нет страницы настроек. Выключите его один раз через adb, затем перезапустите Kiosk Satellite:",
+  "kioskTutorialEyebrow": "Навигация Compass",
+  "kioskTutorialTitle": "Проведите вправо, чтобы открыть Быстрое управление",
+  "kioskTutorialBody": "Быстрое управление расположено слева от вашей панели. Проведите вправо по экрану в любой момент, чтобы настроить яркость и громкость, сменить профиль пользователя или открыть Настройки.",
+  "kioskTutorialSides": "Добавляйте Календарь, Задачи, Музыкальную библиотеку, Камеры или Встроенные панели с любой стороны в разделе Настройки > Навигация.",
+  "kioskTutorialTopViews": "Экраны сверху",
+  "kioskTutorialRightBottomViews": "Экраны справа и снизу",
+  "kioskTutorialOpenQuickControls": "Открыть Быстрое управление",
+  "kioskTutorialGotIt": "Понятно"
 }

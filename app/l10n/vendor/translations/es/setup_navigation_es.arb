@@ -4,8 +4,12 @@
   "setupConnect": "Conectar",
   "setupConnectSummary": "URL y token de Home Assistant",
   "setupDashboard": "Panel de control",
-  "setupDashboardSummary": "Lo que muestra el kiosko",
-  "setupRecommendedSummary": "Configuración recomendada",
+  "setupDashboardSummary": "Vista central predeterminada",
+  "setupRecommendedSummary": "Palabra de activación y ajustes del quiosco",
   "setupPermissions": "Permisos",
-  "setupPermissionsSummary": "Lo necesario para la configuración"
+  "setupPermissionsSummary": "Lo necesario para la configuración",
+  "setupUsers": "Usuarios",
+  "setupUsersSummary": "Perfiles del hogar",
+  "setupVoiceHeadlessSummary": "Asistente y palabra de activación",
+  "setupStepProgress": "Paso {current} de {total}"
 }

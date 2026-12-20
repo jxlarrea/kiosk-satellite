@@ -46,5 +46,7 @@
   "commonLoading": "Caricamento…",
   "commonChoose": "Scegli",
   "dlnaPortInvalid": "Inserisci una porta tra 1024 e 65535 o lascia il campo vuoto",
-  "commonSelectAll": "Seleziona tutto"
+  "commonSelectAll": "Seleziona tutto",
+  "commonClearAll": "Deseleziona tutto",
+  "commonSkip": "Salta"
 }

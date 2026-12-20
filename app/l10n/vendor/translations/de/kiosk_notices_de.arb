@@ -11,11 +11,19 @@
   "kioskDownloading": "Wird heruntergeladen",
   "kioskOpen": "Öffnen",
   "kioskTip": "Tipp",
-  "kioskMenuHint": "Wische vom linken Bildschirmrand, um das Menü zu öffnen.",
+  "kioskMenuHint": "Wische nach rechts, um die Schnellsteuerung zu öffnen.",
   "kioskUnknownLink": "Unbekannter Kiosk-Link",
   "kioskOpenAppFailed": "Die App konnte nicht geöffnet werden",
   "kioskWebViewMissing": "Android System WebView ist nicht installiert",
   "kioskWebViewMissingHelp": "Auf diesem Gerät ist kein WebView-Anbieter installiert, daher kann Home Assistant nicht angezeigt werden. Installiere Android System WebView oder Chrome und starte Kiosk Satellite neu.",
   "kioskDuraSpeedBlocking": "DuraSpeed blockiert das Dashboard",
-  "kioskDuraSpeedBlockingHelp": "DuraSpeed auf diesem Tablet verhindert den Start des Dashboard-Renderers, und manche Tablets bieten dafür keine Einstellungsseite. Schalte es einmalig per adb aus und starte Kiosk Satellite dann neu:"
+  "kioskDuraSpeedBlockingHelp": "DuraSpeed auf diesem Tablet verhindert den Start des Dashboard-Renderers, und manche Tablets bieten dafür keine Einstellungsseite. Schalte es einmalig per adb aus und starte Kiosk Satellite dann neu:",
+  "kioskTutorialEyebrow": "Compass-Navigation",
+  "kioskTutorialTitle": "Nach rechts wischen, um die Schnellsteuerung zu öffnen",
+  "kioskTutorialBody": "Die Schnellsteuerung liegt links neben deinem Dashboard. Ziehe jederzeit nach rechts über den Bildschirm, um Helligkeit und Lautstärke anzupassen, Benutzerprofile zu wechseln oder die Einstellungen zu öffnen.",
+  "kioskTutorialSides": "Füge Kalender, Aufgaben, Musikbibliothek, Kameras oder native Dashboards jederzeit unter Einstellungen > Navigation an jeder Seite hinzu.",
+  "kioskTutorialTopViews": "Ansichten oben",
+  "kioskTutorialRightBottomViews": "Ansichten rechts & unten",
+  "kioskTutorialOpenQuickControls": "Schnellsteuerung öffnen",
+  "kioskTutorialGotIt": "Verstanden"
 }

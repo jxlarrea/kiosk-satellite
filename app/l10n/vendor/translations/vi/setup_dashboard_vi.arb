@@ -1,8 +1,9 @@
 {
   "@@locale": "vi",
   "setupChooseDashboard": "Chọn bảng điều khiển",
-  "setupDashboardHelp": "Đây là nội dung kiosk sẽ hiển thị khi khởi động.",
+  "setupDashboardHelp": "Hiển thị ở trung tâm điều hướng Compass khi kiosk khởi động.",
   "setupSelectDashboard": "Chọn một bảng điều khiển",
   "setupSelectDashboardHelp": "Chọn bảng điều khiển mà kiosk sẽ hiển thị. Bạn có thể thay đổi sau trong Cài đặt.",
-  "setupHeadlessGrants": "Thiết bị này không có màn hình nên Android không thể yêu cầu các quyền này trên thiết bị. Hãy cấp từng quyền qua adb, sau đó hoàn tất tại đây."
+  "setupHeadlessGrants": "Thiết bị này không có màn hình nên Android không thể yêu cầu các quyền này trên thiết bị. Hãy cấp từng quyền qua adb, sau đó hoàn tất tại đây.",
+  "setupDashboardCompassHint": "Điều khiển nhanh nằm ở bên trái bảng điều khiển trung tâm. Thêm Lịch, Việc cần làm, Thư viện nhạc hoặc Bảng điều khiển gốc bất cứ lúc nào trong Cài đặt > Điều hướng."
 }

@@ -155,7 +155,7 @@ export const kioskTextMessageIds = {
   "Downloading": "kioskDownloading",
   "Open": "kioskOpen",
   "Tip": "kioskTip",
-  "Swipe from the left edge to open the menu.": "kioskMenuHint",
+  "Swipe right to open Quick Controls.": "kioskMenuHint",
   "Unknown kiosk link": "kioskUnknownLink",
   "Could not open the app": "kioskOpenAppFailed",
   "Android System WebView is not installed": "kioskWebViewMissing",

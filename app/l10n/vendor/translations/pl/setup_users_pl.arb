@@ -1,0 +1,11 @@
+{
+  "@@locale": "pl",
+  "setupUsersHeading": "Kto korzysta z tego kiosku?",
+  "setupUsersLead": "Opcjonalnie zaimportuj teraz osoby z Home Assistant. Kalendarze, Music Assistant, Ground Control i uprawnienia możesz powiązać w dowolnym momencie w Ustawienia > Użytkownicy i role.",
+  "setupUsersHaPeople": "Osoby z Home Assistant",
+  "setupUsersSkipHint": "Pomiń ten krok, aby zachować pojedynczy domyślny profil Administrator z pełnym dostępem i bez przełącznika profili na ekranie.",
+  "setupUsersNone": "Nie znaleziono encji osób w Home Assistant. Zostanie użyty domyślny profil Administrator, a użytkowników możesz dodać w dowolnym momencie w Ustawienia > Użytkownicy i role.",
+  "setupUsersDefaultHeading": "Domyślny profil",
+  "setupUsersDefaultHelp": "Aktywny po uruchomieniu kiosku lub powrocie do bezczynności. Wybierz Gość na wspólnym panelu ściennym, aby ograniczyć dostęp gości.",
+  "setupUsersGuestOption": "Gość (ograniczone uprawnienia)"
+}

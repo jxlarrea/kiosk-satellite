@@ -1,11 +1,13 @@
 {
   "@@locale": "pl",
-  "setupApplyRecommended": "Zastosuj wszystkie zalecane ustawienia",
+  "setupApplyRecommended": "Zastosuj zalecane ustawienia kiosku",
   "setupPullRefresh": "Przeciągnij, aby odświeżyć",
   "setupAutoplay": "Automatyczne odtwarzanie dźwięku i wideo",
   "setupVoiceLead": "Zmień ten kiosk w asystenta głosowego dla Home Assistant. Wszystko można później zmienić.",
   "setupVoiceAddAgainHint": "Po zakończeniu konfiguracji dodaj ten kiosk w Home Assistant w sekcji „Ustawienia”, „Urządzenia oraz usługi”, gdzie będzie widoczny w sekcji „Wykryte”. Jeśli Home Assistant znał go wcześniej, poprosi tam o nowy klucz szyfrowania („Encryption key”) ze strony ESPHome.",
-  "setupRecommendedWall": "Ustawienia odpowiednie dla kiosku zawieszonego na ścianie.",
+  "setupRecommendedWall": "Uruchamiaj przy starcie systemu, utrzymuj włączony ekran oraz optymalizuj odtwarzanie Home Assistant i pracę w tle.",
   "setupVoicePipelineHelp": "Kanał przetwarzania mowy Assist, który odpowiada na słowo wybudzające.",
-  "setupVoiceEngineHelp": "Silnik, który nasłuchuje słowa wybudzającego."
+  "setupVoiceEngineHelp": "Silnik, który nasłuchuje słowa wybudzającego.",
+  "setupKioskDefaultsHeading": "Domyślne ustawienia kiosku",
+  "setupCustomizeRecommended": "Dostosuj poszczególne ustawienia (włączono {enabled} z {total})"
 }

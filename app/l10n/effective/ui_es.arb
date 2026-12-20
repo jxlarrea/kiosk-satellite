@@ -3125,6 +3125,16 @@
     "context": "Common:Actions",
     "description": "Select every item in a multi-selection list."
   },
+  "commonClearAll": "Borrar todo",
+  "@commonClearAll": {
+    "context": "Common:Actions",
+    "description": "Deselect every item in a multi-selection list."
+  },
+  "commonSkip": "Omitir",
+  "@commonSkip": {
+    "context": "Common:Actions",
+    "description": "Button to skip an optional setup step."
+  },
   "dashboardPickerSearch": "Buscar vistas",
   "@dashboardPickerSearch": {
     "context": "Dashboard picker",
@@ -11846,13 +11856,101 @@
       "remoteAdmin": []
     }
   },
-  "kioskMenuHint": "Desliza desde el borde izquierdo para abrir el menú.",
+  "kioskMenuHint": "Desliza hacia la derecha para abrir Controles rápidos.",
   "@kioskMenuHint": {
     "context": "Kiosk screen > navigation, downloads and status notices",
     "description": "Translate the visible message. Keep placeholders and any technical names unchanged.",
     "x-locations": {
       "device": [
         "Kiosk screen > navigation, downloads and status notices"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "kioskTutorialEyebrow": "Navegación Compass",
+  "@kioskTutorialEyebrow": {
+    "context": "Kiosk screen > first-launch Compass tutorial",
+    "description": "Uppercase eyebrow label at the top of the post-onboarding Compass tutorial card. Keep Compass unchanged.",
+    "x-locations": {
+      "device": [
+        "Kiosk screen > first-launch Compass tutorial"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "kioskTutorialTitle": "Desliza hacia la derecha para abrir Controles rápidos",
+  "@kioskTutorialTitle": {
+    "context": "Kiosk screen > first-launch Compass tutorial",
+    "description": "Heading of the post-onboarding Compass tutorial card.",
+    "x-locations": {
+      "device": [
+        "Kiosk screen > first-launch Compass tutorial"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "kioskTutorialBody": "Controles rápidos se encuentra a la izquierda de tu panel. Arrastra hacia la derecha en cualquier momento para ajustar el brillo y el volumen, cambiar de perfil de usuario o abrir Ajustes.",
+  "@kioskTutorialBody": {
+    "context": "Kiosk screen > first-launch Compass tutorial",
+    "description": "Primary explanation on the post-onboarding Compass tutorial card.",
+    "x-locations": {
+      "device": [
+        "Kiosk screen > first-launch Compass tutorial"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "kioskTutorialSides": "Añade Calendario, Tareas, Biblioteca musical, Cámaras o Paneles nativos en cualquier lado desde Ajustes > Navegación.",
+  "@kioskTutorialSides": {
+    "context": "Kiosk screen > first-launch Compass tutorial",
+    "description": "Secondary paragraph explaining how to place more views around Compass navigation.",
+    "x-locations": {
+      "device": [
+        "Kiosk screen > first-launch Compass tutorial"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "kioskTutorialTopViews": "Vistas superiores",
+  "@kioskTutorialTopViews": {
+    "context": "Kiosk screen > first-launch Compass tutorial",
+    "description": "Short label above the animated Compass preview indicating top views.",
+    "x-locations": {
+      "device": [
+        "Kiosk screen > first-launch Compass tutorial"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "kioskTutorialRightBottomViews": "Vistas derecha e inferior",
+  "@kioskTutorialRightBottomViews": {
+    "context": "Kiosk screen > first-launch Compass tutorial",
+    "description": "Short label below the animated Compass preview indicating right and bottom views.",
+    "x-locations": {
+      "device": [
+        "Kiosk screen > first-launch Compass tutorial"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "kioskTutorialOpenQuickControls": "Abrir Controles rápidos",
+  "@kioskTutorialOpenQuickControls": {
+    "context": "Kiosk screen > first-launch Compass tutorial",
+    "description": "Button on the post-onboarding tutorial that opens Quick Controls immediately.",
+    "x-locations": {
+      "device": [
+        "Kiosk screen > first-launch Compass tutorial"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "kioskTutorialGotIt": "Entendido",
+  "@kioskTutorialGotIt": {
+    "context": "Kiosk screen > first-launch Compass tutorial",
+    "description": "Primary button dismissing the post-onboarding Compass tutorial.",
+    "x-locations": {
+      "device": [
+        "Kiosk screen > first-launch Compass tutorial"
       ],
       "remoteAdmin": []
     }
@@ -71395,10 +71493,15 @@
     "context": "First-time setup:Connect",
     "description": "Page heading."
   },
-  "setupConnectLead": "La URL base de tu instancia y un token de acceso de larga duración, que puedes crear en tu perfil de Home Assistant → Seguridad → Tokens de acceso de larga duración.",
+  "setupConnectLead": "Introduce la URL de tu instancia de Home Assistant y un token de acceso de larga duración.",
   "@setupConnectLead": {
     "context": "First-time setup:Connect",
     "description": "Introduction explaining the required credentials."
+  },
+  "setupTokenHelp": "Créalo en Home Assistant desde la pestaña Seguridad de tu perfil. Se recomienda un token de administrador para disponer de todas las funciones.",
+  "@setupTokenHelp": {
+    "context": "First-time setup:Connect",
+    "description": "Help text below the long-lived access token field."
   },
   "setupBaseUrl": "URL base de Home Assistant",
   "@setupBaseUrl": {
@@ -71482,7 +71585,7 @@
     "context": "First-time setup:Connect",
     "description": "Error heading when the access token field is empty."
   },
-  "setupEnterTokenHelp": "En Home Assistant, abre tu perfil → Seguridad → Tokens de acceso de larga duración para crear uno.",
+  "setupEnterTokenHelp": "Créalo en Home Assistant desde la pestaña Seguridad de tu perfil. Se recomienda un token de administrador para disponer de todas las funciones.",
   "@setupEnterTokenHelp": {
     "context": "First-time setup:Connect",
     "description": "Instructions for creating an access token."
@@ -71535,10 +71638,23 @@
       ]
     }
   },
-  "setupDashboardHelp": "Esto es lo que mostrará el kiosko al iniciar.",
+  "setupDashboardHelp": "Se muestra en el centro de la navegación Compass al iniciar el quiosco.",
   "@setupDashboardHelp": {
     "context": "First-time setup > Dashboard",
     "description": "Translate the setup instruction or control label.",
+    "x-locations": {
+      "device": [
+        "First-time setup > Dashboard"
+      ],
+      "remoteAdmin": [
+        "First-time setup > Dashboard"
+      ]
+    }
+  },
+  "setupDashboardCompassHint": "Controles rápidos se encuentra a la izquierda de tu panel central. Puedes añadir Calendario, Tareas, Biblioteca musical o Paneles nativos en cualquier momento desde Ajustes > Navegación.",
+  "@setupDashboardCompassHint": {
+    "context": "First-time setup > Dashboard",
+    "description": "Hint below the dashboard picker explaining Compass navigation.",
     "x-locations": {
       "device": [
         "First-time setup > Dashboard"
@@ -71599,20 +71715,35 @@
     "context": "First-time setup:Navigation",
     "description": "Summary below the connection step label."
   },
+  "setupUsers": "Usuarios",
+  "@setupUsers": {
+    "context": "First-time setup:Navigation",
+    "description": "Users step label."
+  },
+  "setupUsersSummary": "Perfiles del hogar",
+  "@setupUsersSummary": {
+    "context": "First-time setup:Navigation",
+    "description": "Summary below the users step label."
+  },
   "setupDashboard": "Panel de control",
   "@setupDashboard": {
     "context": "First-time setup:Navigation",
     "description": "Dashboard step label."
   },
-  "setupDashboardSummary": "Lo que muestra el kiosko",
+  "setupDashboardSummary": "Vista central predeterminada",
   "@setupDashboardSummary": {
     "context": "First-time setup:Navigation",
     "description": "Summary below the dashboard step label."
   },
-  "setupRecommendedSummary": "Configuración recomendada",
+  "setupRecommendedSummary": "Palabra de activación y ajustes del quiosco",
   "@setupRecommendedSummary": {
     "context": "First-time setup:Navigation",
-    "description": "Summary below the recommended settings step."
+    "description": "Summary below the Voice Satellite step on screen kiosks."
+  },
+  "setupVoiceHeadlessSummary": "Asistente y palabra de activación",
+  "@setupVoiceHeadlessSummary": {
+    "context": "First-time setup:Navigation",
+    "description": "Summary below the Voice Satellite step on headless devices."
   },
   "setupPermissions": "Permisos",
   "@setupPermissions": {
@@ -71623,6 +71754,23 @@
   "@setupPermissionsSummary": {
     "context": "First-time setup:Navigation",
     "description": "Summary below the permissions step label."
+  },
+  "setupStepProgress": "Paso {current} de {total}",
+  "@setupStepProgress": {
+    "context": "First-time setup:Navigation",
+    "description": "Step counter shown in the setup wizard footer.",
+    "placeholders": {
+      "current": {
+        "type": "String",
+        "example": "1",
+        "description": "Current 1-based step index."
+      },
+      "total": {
+        "type": "String",
+        "example": "6",
+        "description": "Total number of steps."
+      }
+    }
   },
   "setupPermissionLead": "Android solicitará estos permisos. Se piden todos al principio para que el kiosko no te interrumpa después.",
   "@setupPermissionLead": {
@@ -72126,7 +72274,47 @@
       ]
     }
   },
-  "setupApplyRecommended": "Aplicar todos los ajustes recomendados",
+  "setupUsersHeading": "¿Quién usa este quiosco?",
+  "@setupUsersHeading": {
+    "context": "First-time setup > Users",
+    "description": "Page heading for the optional Users step."
+  },
+  "setupUsersLead": "Opcionalmente importa personas desde Home Assistant ahora. Puedes vincular calendarios, Music Assistant, Ground Control y permisos en cualquier momento desde Ajustes > Usuarios y roles.",
+  "@setupUsersLead": {
+    "context": "First-time setup > Users",
+    "description": "Lead paragraph on the optional Users step. Keep Home Assistant, Music Assistant, Ground Control and Users & Roles unchanged."
+  },
+  "setupUsersHaPeople": "Personas de Home Assistant",
+  "@setupUsersHaPeople": {
+    "context": "First-time setup > Users",
+    "description": "Section heading above the list of Home Assistant person entities."
+  },
+  "setupUsersSkipHint": "Omite este paso para mantener un único perfil Administrador predeterminado con acceso completo y sin selector de perfiles en pantalla.",
+  "@setupUsersSkipHint": {
+    "context": "First-time setup > Users",
+    "description": "Hint shown when no people are selected on the Users step."
+  },
+  "setupUsersNone": "No se encontraron entidades de persona en Home Assistant. Se usará un perfil Administrador predeterminado y podrás añadir usuarios en cualquier momento desde Ajustes > Usuarios y roles.",
+  "@setupUsersNone": {
+    "context": "First-time setup > Users",
+    "description": "Notice shown when Home Assistant returns no person.* entities."
+  },
+  "setupUsersDefaultHeading": "Perfil predeterminado",
+  "@setupUsersDefaultHeading": {
+    "context": "First-time setup > Users",
+    "description": "Section heading above the default user dropdown."
+  },
+  "setupUsersDefaultHelp": "Activo cuando el quiosco inicia o vuelve al reposo. Elige Invitado en un panel compartido para limitar el acceso de visitantes.",
+  "@setupUsersDefaultHelp": {
+    "context": "First-time setup > Users",
+    "description": "Help text below the default user on this kiosk dropdown."
+  },
+  "setupUsersGuestOption": "Invitado (permisos restringidos)",
+  "@setupUsersGuestOption": {
+    "context": "First-time setup > Users",
+    "description": "Dropdown option choosing Guest as the default profile on this kiosk."
+  },
+  "setupApplyRecommended": "Aplicar ajustes recomendados para el quiosco",
   "@setupApplyRecommended": {
     "context": "First-time setup > Voice Satellite",
     "description": "Translate the setup instruction or control label.",
@@ -72137,6 +72325,28 @@
       "remoteAdmin": [
         "First-time setup > Voice Satellite"
       ]
+    }
+  },
+  "setupKioskDefaultsHeading": "Ajustes predeterminados del quiosco",
+  "@setupKioskDefaultsHeading": {
+    "context": "First-time setup > Voice Satellite",
+    "description": "Section heading above the recommended kiosk settings card."
+  },
+  "setupCustomizeRecommended": "Personalizar ajustes individuales ({enabled} de {total} activados)",
+  "@setupCustomizeRecommended": {
+    "context": "First-time setup > Voice Satellite",
+    "description": "Expandable disclosure row for customizing individual recommended kiosk settings.",
+    "placeholders": {
+      "enabled": {
+        "type": "String",
+        "example": "11",
+        "description": "Number of enabled recommended settings."
+      },
+      "total": {
+        "type": "String",
+        "example": "11",
+        "description": "Total number of recommended settings."
+      }
     }
   },
   "setupPullRefresh": "Deslizar hacia abajo para actualizar",
@@ -72175,7 +72385,7 @@
     "context": "Setup > Voice Satellite",
     "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
   },
-  "setupRecommendedWall": "Los ajustes adecuados para un kiosko en la pared.",
+  "setupRecommendedWall": "Iniciar al arrancar, mantener la pantalla encendida y optimizar la reproducción de Home Assistant y el consumo en segundo plano.",
   "@setupRecommendedWall": {
     "context": "Setup > Voice Satellite",
     "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."

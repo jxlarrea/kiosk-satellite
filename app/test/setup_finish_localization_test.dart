@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -6,9 +7,11 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kiosk_satellite/app_container.dart';
 import 'package:kiosk_satellite/core/app_locales.dart';
+import 'package:kiosk_satellite/core/command_registry.dart';
 import 'package:kiosk_satellite/managers/settings/definitions.dart' as defs;
 import 'package:kiosk_satellite/l10n/generated/ui_strings.dart';
 import 'package:kiosk_satellite/l10n/generated/ui_strings_en.dart';
+import 'package:kiosk_satellite/ui/dashboard_view_picker.dart';
 import 'package:kiosk_satellite/ui/setup_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -51,9 +54,9 @@ class _Spanish extends UiStringsEn {
   @override
   String get deviceOverlay => 'Mostrar sobre otras aplicaciones';
   @override
-  String get setupBatteryMissing => 'Android puede pausar la aplicación.';
+  String get setupBatteryService => 'Permite ejecutar en segundo plano.';
   @override
-  String get deviceBatteryHeld => 'Permite ejecutar en segundo plano.';
+  String get deviceGranted => 'Concedido';
   @override
   String get commonGrant => 'Conceder';
   @override
@@ -92,6 +95,41 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     container = AppContainer();
     await container.settings.init();
+    await container.users.init();
+    DashboardCatalog.reset();
+    container.commands
+      ..register(
+        Command(
+          name: 'haListDashboards',
+          description: 'test',
+          handler: (_) async => CommandResult.ok([
+            {'url_path': 'lovelace', 'title': 'Home'},
+          ]),
+        ),
+      )
+      ..register(
+        Command(
+          name: 'haListDashboardViews',
+          description: 'test',
+          handler: (_) async => CommandResult.ok([
+            {'route': 'main', 'title': 'Main'},
+          ]),
+        ),
+      )
+      ..register(
+        Command(
+          name: 'requestOsPermissions',
+          description: 'test',
+          handler: (p) async {
+            final which = p['which'];
+            if (which is List && which.contains('batteryOptimizations')) {
+              permissionCalls.add('requestBatteryUnrestricted');
+              batteryUnrestricted = true;
+            }
+            return const CommandResult.ok({});
+          },
+        ),
+      );
     // The native service, answering as a running one.
     const channel = MethodChannel('kiosk_satellite/background');
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
@@ -158,8 +196,11 @@ void main() {
   }
 
   Future<void> settle(WidgetTester tester) async {
-    for (var i = 0; i < 10; i++) {
-      await tester.pump(const Duration(milliseconds: 100));
+    for (var i = 0; i < 12; i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 10)),
+      );
+      await tester.pump(const Duration(milliseconds: 80));
     }
   }
 
@@ -188,16 +229,40 @@ void main() {
     return language;
   }
 
-  testWidgets('translated service grants preserve requests and ADB commands', (
+  testWidgets('translated permissions preserve requests and ADB commands', (
     tester,
   ) async {
+    final oldOverrides = HttpOverrides.current;
+    HttpOverrides.global = null;
+    addTearDown(() => HttpOverrides.global = oldOverrides);
+    final server = await tester.runAsync(() => HttpServer.bind('127.0.0.1', 0));
+    server!.listen((request) async {
+      request.response.statusCode = 200;
+      request.response.headers.contentType = ContentType.json;
+      request.response.write(request.uri.path == '/api/states' ? '[]' : '{}');
+      await request.response.close();
+    });
+    addTearDown(() => tester.runAsync(() => server.close(force: true)));
+
     final language = await show(tester);
+    await tester.tap(find.byType(SwitchListTile));
+    await settle(tester);
+    await tester.tap(find.text('Next'));
+    await settle(tester);
+    final fields = find.byType(TextField);
+    await tester.enterText(fields.at(0), 'http://127.0.0.1:${server.port}');
+    await tester.enterText(fields.at(1), 'secret-token');
+    await tester.tap(find.text('Validate & continue'));
+    await settle(tester);
+    await tester.tap(find.text('Skip'));
+    await settle(tester);
+    await tester.tap(find.text('Next'));
+    await settle(tester);
+    await tester.tap(find.text('Next'));
+    await settle(tester);
+
     final battery = find.widgetWithText(ListTile, 'Batería sin restricciones');
-    expect(
-      find.text('Mantiene activa la aplicación con la pantalla apagada.'),
-      findsOneWidget,
-    );
-    expect(find.text('Android puede pausar la aplicación.'), findsOneWidget);
+    expect(find.text('Permite ejecutar en segundo plano.'), findsOneWidget);
     expect(
       find.textContaining(
         'adb shell appops set me.jxl.kiosk_satellite SYSTEM_ALERT_WINDOW allow',
@@ -216,12 +281,18 @@ void main() {
     );
     await settle(tester);
     expect(permissionCalls, ['requestBatteryUnrestricted']);
-    expect(find.text('Permite ejecutar en segundo plano.'), findsOneWidget);
+    expect(
+      find.descendant(of: battery, matching: find.text('Concedido')),
+      findsOneWidget,
+    );
     language.value = const Locale('en');
     await settle(tester);
     language.value = const Locale('es');
     await settle(tester);
-    expect(find.text('Permite ejecutar en segundo plano.'), findsOneWidget);
+    expect(
+      find.descendant(of: battery, matching: find.text('Concedido')),
+      findsOneWidget,
+    );
     expect(permissionCalls, ['requestBatteryUnrestricted']);
     tester.view.physicalSize = const Size(390, 1000);
     await settle(tester);

@@ -245,5 +245,15 @@
   "@commonSelectAll": {
     "context": "Common:Actions",
     "description": "Select every item in a multi-selection list."
+  },
+  "commonClearAll": "Clear all",
+  "@commonClearAll": {
+    "context": "Common:Actions",
+    "description": "Deselect every item in a multi-selection list."
+  },
+  "commonSkip": "Skip",
+  "@commonSkip": {
+    "context": "Common:Actions",
+    "description": "Button to skip an optional setup step."
   }
 }

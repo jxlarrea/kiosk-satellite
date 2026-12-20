@@ -1,0 +1,11 @@
+{
+  "@@locale": "de",
+  "setupUsersHeading": "Wer nutzt diesen Kiosk?",
+  "setupUsersLead": "Importiere optional jetzt Personen aus Home Assistant. Kalender, Music Assistant, Ground Control und Berechtigungen kannst du jederzeit unter Einstellungen > Benutzer & Rollen verknüpfen.",
+  "setupUsersHaPeople": "Home Assistant-Personen",
+  "setupUsersSkipHint": "Überspringe diesen Schritt, um ein einzelnes Standard-Administratorprofil mit vollem Zugriff und ohne Profilumschalter auf dem Bildschirm zu verwenden.",
+  "setupUsersNone": "In Home Assistant wurden keine Personen-Entitäten gefunden. Es wird ein Standard-Administratorprofil verwendet und du kannst jederzeit unter Einstellungen > Benutzer & Rollen Benutzer hinzufügen.",
+  "setupUsersDefaultHeading": "Standardprofil",
+  "setupUsersDefaultHelp": "Aktiv beim Start des Kiosks oder im Leerlauf. Wähle Gast für ein geteiltes Wandpanel, um Besucher einzuschränken.",
+  "setupUsersGuestOption": "Gast (eingeschränkte Berechtigungen)"
+}

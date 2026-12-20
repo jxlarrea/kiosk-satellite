@@ -35,9 +35,13 @@ class _Spanish extends UiStringsEn {
   @override
   String get dashboardPickerSearchAll => 'Buscar paneles y vistas';
   @override
-  String get setupApplyRecommended => 'Aplicar todos los ajustes recomendados';
+  String get setupApplyRecommended =>
+      'Aplicar ajustes recomendados para el quiosco';
   @override
-  String get setupPullRefresh => 'Deslizar hacia abajo para actualizar';
+  String get setupAutoplay => 'Reproducción automática de audio y vídeo';
+  @override
+  String setupCustomizeRecommended(String enabled, String total) =>
+      'Personalizar ajustes individuales ($enabled de $total activados)';
 }
 
 class _Delegate extends LocalizationsDelegate<UiStrings> {
@@ -314,6 +318,9 @@ void main() {
     await tester.enterText(fields.at(1), 'original-token');
     await tester.tap(find.text('Validate & continue'));
     await settle();
+    // Optional Users step: Skip advances directly to Dashboard.
+    await tester.tap(find.text('Skip'));
+    await settle();
     expect(find.text('Elige un panel de control'), findsOneWidget);
     // The picker inline, opened on the first dashboard's first view. The
     // names Home Assistant supplies stay as they are.
@@ -365,25 +372,29 @@ void main() {
     await settle();
     final master = find.widgetWithText(
       SwitchListTile,
-      'Aplicar todos los ajustes recomendados',
+      'Aplicar ajustes recomendados para el quiosco',
     );
     await tester.ensureVisible(master);
     await tester.tap(master);
     await settle();
-    final pull = find.widgetWithText(
-      SwitchListTile,
-      'Deslizar hacia abajo para actualizar',
-    );
-    await tester.ensureVisible(pull);
-    await tester.tap(pull);
+    final customize = find.textContaining('Personalizar ajustes individuales');
+    await tester.ensureVisible(customize);
+    await tester.tap(customize);
     await settle();
-    expect(tester.widget<SwitchListTile>(pull).value, isTrue);
+    final autoplay = find.widgetWithText(
+      SwitchListTile,
+      'Reproducción automática de audio y vídeo',
+    );
+    await tester.ensureVisible(autoplay);
+    await tester.tap(autoplay);
+    await settle();
+    expect(tester.widget<SwitchListTile>(autoplay).value, isTrue);
     final reads = calls.length;
     language.value = const Locale('en');
     await settle();
     language.value = const Locale('es');
     await settle();
-    expect(tester.widget<SwitchListTile>(pull).value, isTrue);
+    expect(tester.widget<SwitchListTile>(autoplay).value, isTrue);
     expect(tester.widget<SwitchListTile>(master).value, isFalse);
     expect(calls.length, reads);
     // Off, background listening goes with it. The list builds lazily, so

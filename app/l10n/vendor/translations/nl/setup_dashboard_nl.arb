@@ -1,8 +1,9 @@
 {
   "@@locale": "nl",
   "setupChooseDashboard": "Kies een dashboard",
-  "setupDashboardHelp": "Dit dashboard wordt weergegeven wanneer de kiosk wordt gestart.",
+  "setupDashboardHelp": "Wordt in het midden van Compass-navigatie getoond wanneer de kiosk start.",
   "setupSelectDashboard": "Een dashboard selecteren",
   "setupSelectDashboardHelp": "Kies het dashboard dat de kiosk moet weergeven. Je kunt dit later wijzigen via Instellingen.",
-  "setupHeadlessGrants": "Dit apparaat heeft geen scherm, dus Android kan er niet om vragen. Verleen ze elk via adb en rond dan hier af."
+  "setupHeadlessGrants": "Dit apparaat heeft geen scherm, dus Android kan er niet om vragen. Verleen ze elk via adb en rond dan hier af.",
+  "setupDashboardCompassHint": "Snelle bediening staat links van je centrale dashboard. Voeg Agenda, Taken, Muziekbibliotheek of Native dashboards op elk moment toe via Instellingen > Navigatie."
 }

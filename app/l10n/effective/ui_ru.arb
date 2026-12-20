@@ -3125,6 +3125,16 @@
     "context": "Common:Actions",
     "description": "Select every item in a multi-selection list."
   },
+  "commonClearAll": "Очистить всё",
+  "@commonClearAll": {
+    "context": "Common:Actions",
+    "description": "Deselect every item in a multi-selection list."
+  },
+  "commonSkip": "Пропустить",
+  "@commonSkip": {
+    "context": "Common:Actions",
+    "description": "Button to skip an optional setup step."
+  },
   "dashboardPickerSearch": "Поиск видов",
   "@dashboardPickerSearch": {
     "context": "Dashboard picker",
@@ -11846,13 +11856,101 @@
       "remoteAdmin": []
     }
   },
-  "kioskMenuHint": "Проведите от левого края, чтобы открыть меню.",
+  "kioskMenuHint": "Проведите вправо, чтобы открыть Быстрое управление.",
   "@kioskMenuHint": {
     "context": "Kiosk screen > navigation, downloads and status notices",
     "description": "Translate the visible message. Keep placeholders and any technical names unchanged.",
     "x-locations": {
       "device": [
         "Kiosk screen > navigation, downloads and status notices"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "kioskTutorialEyebrow": "Навигация Compass",
+  "@kioskTutorialEyebrow": {
+    "context": "Kiosk screen > first-launch Compass tutorial",
+    "description": "Uppercase eyebrow label at the top of the post-onboarding Compass tutorial card. Keep Compass unchanged.",
+    "x-locations": {
+      "device": [
+        "Kiosk screen > first-launch Compass tutorial"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "kioskTutorialTitle": "Проведите вправо, чтобы открыть Быстрое управление",
+  "@kioskTutorialTitle": {
+    "context": "Kiosk screen > first-launch Compass tutorial",
+    "description": "Heading of the post-onboarding Compass tutorial card.",
+    "x-locations": {
+      "device": [
+        "Kiosk screen > first-launch Compass tutorial"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "kioskTutorialBody": "Быстрое управление расположено слева от вашей панели. Проведите вправо по экрану в любой момент, чтобы настроить яркость и громкость, сменить профиль пользователя или открыть Настройки.",
+  "@kioskTutorialBody": {
+    "context": "Kiosk screen > first-launch Compass tutorial",
+    "description": "Primary explanation on the post-onboarding Compass tutorial card.",
+    "x-locations": {
+      "device": [
+        "Kiosk screen > first-launch Compass tutorial"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "kioskTutorialSides": "Добавляйте Календарь, Задачи, Музыкальную библиотеку, Камеры или Встроенные панели с любой стороны в разделе Настройки > Навигация.",
+  "@kioskTutorialSides": {
+    "context": "Kiosk screen > first-launch Compass tutorial",
+    "description": "Secondary paragraph explaining how to place more views around Compass navigation.",
+    "x-locations": {
+      "device": [
+        "Kiosk screen > first-launch Compass tutorial"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "kioskTutorialTopViews": "Экраны сверху",
+  "@kioskTutorialTopViews": {
+    "context": "Kiosk screen > first-launch Compass tutorial",
+    "description": "Short label above the animated Compass preview indicating top views.",
+    "x-locations": {
+      "device": [
+        "Kiosk screen > first-launch Compass tutorial"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "kioskTutorialRightBottomViews": "Экраны справа и снизу",
+  "@kioskTutorialRightBottomViews": {
+    "context": "Kiosk screen > first-launch Compass tutorial",
+    "description": "Short label below the animated Compass preview indicating right and bottom views.",
+    "x-locations": {
+      "device": [
+        "Kiosk screen > first-launch Compass tutorial"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "kioskTutorialOpenQuickControls": "Открыть Быстрое управление",
+  "@kioskTutorialOpenQuickControls": {
+    "context": "Kiosk screen > first-launch Compass tutorial",
+    "description": "Button on the post-onboarding tutorial that opens Quick Controls immediately.",
+    "x-locations": {
+      "device": [
+        "Kiosk screen > first-launch Compass tutorial"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "kioskTutorialGotIt": "Понятно",
+  "@kioskTutorialGotIt": {
+    "context": "Kiosk screen > first-launch Compass tutorial",
+    "description": "Primary button dismissing the post-onboarding Compass tutorial.",
+    "x-locations": {
+      "device": [
+        "Kiosk screen > first-launch Compass tutorial"
       ],
       "remoteAdmin": []
     }
@@ -71395,10 +71493,15 @@
     "context": "First-time setup:Connect",
     "description": "Page heading."
   },
-  "setupConnectLead": "Базовый URL вашего экземпляра и долгоживущий токен доступа, созданный в профиле HA: Безопасность, Долгоживущие токены доступа.",
+  "setupConnectLead": "Введите URL вашего Home Assistant и долгоживущий токен доступа.",
   "@setupConnectLead": {
     "context": "First-time setup:Connect",
     "description": "Introduction explaining the required credentials."
+  },
+  "setupTokenHelp": "Создайте его в Home Assistant на вкладке Безопасность вашего профиля. Для полной функциональности рекомендуется токен администратора.",
+  "@setupTokenHelp": {
+    "context": "First-time setup:Connect",
+    "description": "Help text below the long-lived access token field."
   },
   "setupBaseUrl": "Базовый URL Home Assistant",
   "@setupBaseUrl": {
@@ -71482,7 +71585,7 @@
     "context": "First-time setup:Connect",
     "description": "Error heading when the access token field is empty."
   },
-  "setupEnterTokenHelp": "В Home Assistant откройте свой профиль, затем Безопасность, затем Долгоживущие токены доступа, чтобы создать его.",
+  "setupEnterTokenHelp": "Создайте его в Home Assistant на вкладке Безопасность вашего профиля. Для полной функциональности рекомендуется токен администратора.",
   "@setupEnterTokenHelp": {
     "context": "First-time setup:Connect",
     "description": "Instructions for creating an access token."
@@ -71535,10 +71638,23 @@
       ]
     }
   },
-  "setupDashboardHelp": "Это киоск будет показывать при запуске.",
+  "setupDashboardHelp": "Отображается в центре навигации Compass при запуске киоска.",
   "@setupDashboardHelp": {
     "context": "First-time setup > Dashboard",
     "description": "Translate the setup instruction or control label.",
+    "x-locations": {
+      "device": [
+        "First-time setup > Dashboard"
+      ],
+      "remoteAdmin": [
+        "First-time setup > Dashboard"
+      ]
+    }
+  },
+  "setupDashboardCompassHint": "Быстрое управление расположено слева от центральной панели. Добавить Календарь, Задачи, Музыкальную библиотеку или Встроенные панели можно в любой момент в разделе Настройки > Навигация.",
+  "@setupDashboardCompassHint": {
+    "context": "First-time setup > Dashboard",
+    "description": "Hint below the dashboard picker explaining Compass navigation.",
     "x-locations": {
       "device": [
         "First-time setup > Dashboard"
@@ -71599,20 +71715,35 @@
     "context": "First-time setup:Navigation",
     "description": "Summary below the connection step label."
   },
+  "setupUsers": "Пользователи",
+  "@setupUsers": {
+    "context": "First-time setup:Navigation",
+    "description": "Users step label."
+  },
+  "setupUsersSummary": "Профили семьи",
+  "@setupUsersSummary": {
+    "context": "First-time setup:Navigation",
+    "description": "Summary below the users step label."
+  },
   "setupDashboard": "Панель",
   "@setupDashboard": {
     "context": "First-time setup:Navigation",
     "description": "Dashboard step label."
   },
-  "setupDashboardSummary": "Что показывает киоск",
+  "setupDashboardSummary": "Центральный экран по умолчанию",
   "@setupDashboardSummary": {
     "context": "First-time setup:Navigation",
     "description": "Summary below the dashboard step label."
   },
-  "setupRecommendedSummary": "Рекомендуемые настройки",
+  "setupRecommendedSummary": "Фраза активации и настройки киоска",
   "@setupRecommendedSummary": {
     "context": "First-time setup:Navigation",
-    "description": "Summary below the recommended settings step."
+    "description": "Summary below the Voice Satellite step on screen kiosks."
+  },
+  "setupVoiceHeadlessSummary": "Ассистент и фраза активации",
+  "@setupVoiceHeadlessSummary": {
+    "context": "First-time setup:Navigation",
+    "description": "Summary below the Voice Satellite step on headless devices."
   },
   "setupPermissions": "Разрешения",
   "@setupPermissions": {
@@ -71623,6 +71754,23 @@
   "@setupPermissionsSummary": {
     "context": "First-time setup:Navigation",
     "description": "Summary below the permissions step label."
+  },
+  "setupStepProgress": "Шаг {current} из {total}",
+  "@setupStepProgress": {
+    "context": "First-time setup:Navigation",
+    "description": "Step counter shown in the setup wizard footer.",
+    "placeholders": {
+      "current": {
+        "type": "String",
+        "example": "1",
+        "description": "Current 1-based step index."
+      },
+      "total": {
+        "type": "String",
+        "example": "6",
+        "description": "Total number of steps."
+      }
+    }
   },
   "setupPermissionLead": "Android запросит эти разрешения. Всё запрашивается сразу, чтобы киоск потом вас не прерывал.",
   "@setupPermissionLead": {
@@ -72126,7 +72274,47 @@
       ]
     }
   },
-  "setupApplyRecommended": "Применить все рекомендуемые настройки",
+  "setupUsersHeading": "Кто пользуется этим киоском?",
+  "@setupUsersHeading": {
+    "context": "First-time setup > Users",
+    "description": "Page heading for the optional Users step."
+  },
+  "setupUsersLead": "При желании импортируйте пользователей из Home Assistant сейчас. Привязать календари, Music Assistant, Ground Control и права можно в любой момент в разделе Настройки > Пользователи и роли.",
+  "@setupUsersLead": {
+    "context": "First-time setup > Users",
+    "description": "Lead paragraph on the optional Users step. Keep Home Assistant, Music Assistant, Ground Control and Users & Roles unchanged."
+  },
+  "setupUsersHaPeople": "Люди из Home Assistant",
+  "@setupUsersHaPeople": {
+    "context": "First-time setup > Users",
+    "description": "Section heading above the list of Home Assistant person entities."
+  },
+  "setupUsersSkipHint": "Пропустите этот шаг, чтобы оставить единый профиль Администратор по умолчанию с полным доступом и без переключателя профилей на экране.",
+  "@setupUsersSkipHint": {
+    "context": "First-time setup > Users",
+    "description": "Hint shown when no people are selected on the Users step."
+  },
+  "setupUsersNone": "Объекты person в Home Assistant не найдены. Будет использован профиль Администратор по умолчанию, а добавить пользователей можно в любой момент в разделе Настройки > Пользователи и роли.",
+  "@setupUsersNone": {
+    "context": "First-time setup > Users",
+    "description": "Notice shown when Home Assistant returns no person.* entities."
+  },
+  "setupUsersDefaultHeading": "Профиль по умолчанию",
+  "@setupUsersDefaultHeading": {
+    "context": "First-time setup > Users",
+    "description": "Section heading above the default user dropdown."
+  },
+  "setupUsersDefaultHelp": "Активен при запуске киоска или после простоя. Выберите Гость на общей настенной панели, чтобы ограничить доступ гостей.",
+  "@setupUsersDefaultHelp": {
+    "context": "First-time setup > Users",
+    "description": "Help text below the default user on this kiosk dropdown."
+  },
+  "setupUsersGuestOption": "Гость (ограниченные права)",
+  "@setupUsersGuestOption": {
+    "context": "First-time setup > Users",
+    "description": "Dropdown option choosing Guest as the default profile on this kiosk."
+  },
+  "setupApplyRecommended": "Применить рекомендуемые настройки киоска",
   "@setupApplyRecommended": {
     "context": "First-time setup > Voice Satellite",
     "description": "Translate the setup instruction or control label.",
@@ -72137,6 +72325,28 @@
       "remoteAdmin": [
         "First-time setup > Voice Satellite"
       ]
+    }
+  },
+  "setupKioskDefaultsHeading": "Параметры киоска по умолчанию",
+  "@setupKioskDefaultsHeading": {
+    "context": "First-time setup > Voice Satellite",
+    "description": "Section heading above the recommended kiosk settings card."
+  },
+  "setupCustomizeRecommended": "Настроить отдельные параметры (включено {enabled} из {total})",
+  "@setupCustomizeRecommended": {
+    "context": "First-time setup > Voice Satellite",
+    "description": "Expandable disclosure row for customizing individual recommended kiosk settings.",
+    "placeholders": {
+      "enabled": {
+        "type": "String",
+        "example": "11",
+        "description": "Number of enabled recommended settings."
+      },
+      "total": {
+        "type": "String",
+        "example": "11",
+        "description": "Total number of recommended settings."
+      }
     }
   },
   "setupPullRefresh": "Потяните для обновления",
@@ -72175,7 +72385,7 @@
     "context": "Setup > Voice Satellite",
     "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
   },
-  "setupRecommendedWall": "Настройки, подходящие киоску на стене.",
+  "setupRecommendedWall": "Запускать при включении устройства, держать экран включённым и оптимизировать воспроизведение Home Assistant и работу в фоне.",
   "@setupRecommendedWall": {
     "context": "Setup > Voice Satellite",
     "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."

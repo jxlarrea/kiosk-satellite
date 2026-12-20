@@ -21,10 +21,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 class _Messages extends UiStringsEn {
   @override
-  String get kioskTip => 'Consejo';
+  String get kioskTutorialTitle =>
+      'Desliza hacia la derecha para abrir Controles rápidos';
   @override
-  String get kioskMenuHint =>
-      'Desliza desde el borde izquierdo para abrir el menú.';
+  String get kioskTutorialGotIt => 'Entendido';
   @override
   String get kioskHoldOn => 'Modo de pausa activado';
   @override
@@ -134,7 +134,17 @@ void main() {
         localized(KioskScreen(container: c, showMenuHint: true)),
       );
       await tester.pumpAndSettle();
-      expect(find.text('Consejo'), findsOneWidget);
+      expect(
+        find.text('Desliza hacia la derecha para abrir Controles rápidos'),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('Entendido'));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Desliza hacia la derecha para abrir Controles rápidos'),
+        findsNothing,
+      );
+      expect(c.settings.internal(compassTutorialDismissedKey), '1');
       c.bus.publish(const SettingChanged(key: 'ha.hold_mode', value: true));
       await tester.pumpAndSettle();
       expect(find.text('Modo de pausa activado'), findsOneWidget);

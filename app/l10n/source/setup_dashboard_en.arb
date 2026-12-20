@@ -13,10 +13,23 @@
       ]
     }
   },
-  "setupDashboardHelp": "This is what the kiosk will show when it starts.",
+  "setupDashboardHelp": "Shown at the center of Compass navigation when the kiosk starts.",
   "@setupDashboardHelp": {
     "context": "First-time setup > Dashboard",
     "description": "Translate the setup instruction or control label.",
+    "x-locations": {
+      "device": [
+        "First-time setup > Dashboard"
+      ],
+      "remoteAdmin": [
+        "First-time setup > Dashboard"
+      ]
+    }
+  },
+  "setupDashboardCompassHint": "Quick Controls sits to the left of your center dashboard. Add Calendar, To-do, Music Library or Native Dashboards anytime in Settings > Navigation.",
+  "@setupDashboardCompassHint": {
+    "context": "First-time setup > Dashboard",
+    "description": "Hint below the dashboard picker explaining Compass navigation.",
     "x-locations": {
       "device": [
         "First-time setup > Dashboard"

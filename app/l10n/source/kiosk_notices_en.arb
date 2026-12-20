@@ -121,13 +121,101 @@
       "remoteAdmin": []
     }
   },
-  "kioskMenuHint": "Swipe from the left edge to open the menu.",
+  "kioskMenuHint": "Swipe right to open Quick Controls.",
   "@kioskMenuHint": {
     "context": "Kiosk screen > navigation, downloads and status notices",
     "description": "Translate the visible message. Keep placeholders and any technical names unchanged.",
     "x-locations": {
       "device": [
         "Kiosk screen > navigation, downloads and status notices"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "kioskTutorialEyebrow": "Compass Navigation",
+  "@kioskTutorialEyebrow": {
+    "context": "Kiosk screen > first-launch Compass tutorial",
+    "description": "Uppercase eyebrow label at the top of the post-onboarding Compass tutorial card. Keep Compass unchanged.",
+    "x-locations": {
+      "device": [
+        "Kiosk screen > first-launch Compass tutorial"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "kioskTutorialTitle": "Swipe right to open Quick Controls",
+  "@kioskTutorialTitle": {
+    "context": "Kiosk screen > first-launch Compass tutorial",
+    "description": "Heading of the post-onboarding Compass tutorial card.",
+    "x-locations": {
+      "device": [
+        "Kiosk screen > first-launch Compass tutorial"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "kioskTutorialBody": "Quick Controls sits to the left of your dashboard. Drag right across the screen anytime to adjust brightness and volume, switch user profiles or open Settings.",
+  "@kioskTutorialBody": {
+    "context": "Kiosk screen > first-launch Compass tutorial",
+    "description": "Primary explanation on the post-onboarding Compass tutorial card.",
+    "x-locations": {
+      "device": [
+        "Kiosk screen > first-launch Compass tutorial"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "kioskTutorialSides": "Add Calendar, To-do, Music Library, Cameras or Native Dashboards around any side in Settings > Navigation.",
+  "@kioskTutorialSides": {
+    "context": "Kiosk screen > first-launch Compass tutorial",
+    "description": "Secondary paragraph explaining how to place more views around Compass navigation.",
+    "x-locations": {
+      "device": [
+        "Kiosk screen > first-launch Compass tutorial"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "kioskTutorialTopViews": "Top views",
+  "@kioskTutorialTopViews": {
+    "context": "Kiosk screen > first-launch Compass tutorial",
+    "description": "Short label above the animated Compass preview indicating top views.",
+    "x-locations": {
+      "device": [
+        "Kiosk screen > first-launch Compass tutorial"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "kioskTutorialRightBottomViews": "Right & Bottom views",
+  "@kioskTutorialRightBottomViews": {
+    "context": "Kiosk screen > first-launch Compass tutorial",
+    "description": "Short label below the animated Compass preview indicating right and bottom views.",
+    "x-locations": {
+      "device": [
+        "Kiosk screen > first-launch Compass tutorial"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "kioskTutorialOpenQuickControls": "Open Quick Controls",
+  "@kioskTutorialOpenQuickControls": {
+    "context": "Kiosk screen > first-launch Compass tutorial",
+    "description": "Button on the post-onboarding tutorial that opens Quick Controls immediately.",
+    "x-locations": {
+      "device": [
+        "Kiosk screen > first-launch Compass tutorial"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "kioskTutorialGotIt": "Got it",
+  "@kioskTutorialGotIt": {
+    "context": "Kiosk screen > first-launch Compass tutorial",
+    "description": "Primary button dismissing the post-onboarding Compass tutorial.",
+    "x-locations": {
+      "device": [
+        "Kiosk screen > first-launch Compass tutorial"
       ],
       "remoteAdmin": []
     }

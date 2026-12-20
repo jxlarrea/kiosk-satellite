@@ -1,7 +1,7 @@
 {
   "@@locale": "ru",
   "setupConnectHeading": "Подключение к Home Assistant",
-  "setupConnectLead": "Базовый URL вашего экземпляра и долгоживущий токен доступа, созданный в профиле HA: Безопасность, Долгоживущие токены доступа.",
+  "setupConnectLead": "Введите URL вашего Home Assistant и долгоживущий токен доступа.",
   "setupBaseUrl": "Базовый URL Home Assistant",
   "setupToken": "Долгоживущий токен доступа",
   "setupScanQr": "Сканировать QR-код",
@@ -18,10 +18,11 @@
   "setupInvalidBaseUrl": "Недействительный базовый URL",
   "setupBaseUrlHelp": "Это адрес, по которому вы открываете Home Assistant, например https://homeassistant.local:8123.",
   "setupEnterToken": "Введите долгоживущий токен доступа",
-  "setupEnterTokenHelp": "В Home Assistant откройте свой профиль, затем Безопасность, затем Долгоживущие токены доступа, чтобы создать его.",
+  "setupEnterTokenHelp": "Создайте его в Home Assistant на вкладке Безопасность вашего профиля. Для полной функциональности рекомендуется токен администратора.",
   "setupValidateContinue": "Проверить и продолжить",
   "setupUnexpectedResponse": "Неожиданный ответ ({error})",
   "baseUrlInvalid": "Введите корректный URL, например https://homeassistant.local:8123",
   "baseUrlPath": "Введите только базовый URL, без пути к панели. Пример: https://homeassistant.local:8123",
-  "baseUrlQuery": "Введите только базовый URL, ничего не добавляя после порта. Пример: https://homeassistant.local:8123"
+  "baseUrlQuery": "Введите только базовый URL, ничего не добавляя после порта. Пример: https://homeassistant.local:8123",
+  "setupTokenHelp": "Создайте его в Home Assistant на вкладке Безопасность вашего профиля. Для полной функциональности рекомендуется токен администратора."
 }

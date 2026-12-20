@@ -1,0 +1,11 @@
+{
+  "@@locale": "nl",
+  "setupUsersHeading": "Wie gebruikt deze kiosk?",
+  "setupUsersLead": "Importeer optioneel nu personen uit Home Assistant. Je kunt agenda's, Music Assistant, Ground Control en rechten op elk moment koppelen via Instellingen > Gebruikers & rollen.",
+  "setupUsersHaPeople": "Home Assistant-personen",
+  "setupUsersSkipHint": "Sla deze stap over om één standaard Beheerder-profiel met volledige toegang te behouden zonder profielkiezer op het scherm.",
+  "setupUsersNone": "Geen persoonsentiteiten gevonden in Home Assistant. Er wordt een standaard Beheerder-profiel gebruikt en je kunt op elk moment gebruikers toevoegen via Instellingen > Gebruikers & rollen.",
+  "setupUsersDefaultHeading": "Standaardprofiel",
+  "setupUsersDefaultHelp": "Actief wanneer de kiosk opstart of terugkeert naar inactiviteit. Kies Gast op een gedeeld wandpaneel om bezoekers te beperken.",
+  "setupUsersGuestOption": "Gast (beperkte rechten)"
+}

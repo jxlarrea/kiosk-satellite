@@ -46,5 +46,7 @@
   "commonLoading": "Laden...",
   "commonChoose": "Auswählen",
   "dlnaPortInvalid": "Wähle einen Port zwischen 1024 und 65535, oder lasse ihn frei",
-  "commonSelectAll": "Alles auswählen"
+  "commonSelectAll": "Alles auswählen",
+  "commonClearAll": "Auswahl aufheben",
+  "commonSkip": "Überspringen"
 }

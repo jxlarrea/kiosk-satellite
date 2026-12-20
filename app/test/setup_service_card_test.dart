@@ -1,22 +1,23 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kiosk_satellite/app_container.dart';
+import 'package:kiosk_satellite/core/command_registry.dart';
 import 'package:kiosk_satellite/managers/settings/definitions.dart';
+import 'package:kiosk_satellite/managers/users/user_model.dart';
+import 'package:kiosk_satellite/ui/dashboard_view_picker.dart';
 import 'package:kiosk_satellite/ui/kit.dart';
 import 'package:kiosk_satellite/ui/setup_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// The Kiosk Satellite Service on the setup wizard's Connect page: the
-/// service is what every install rides on, so it is introduced where the
-/// kiosk is born, right under the Home Assistant URL and token.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   late AppContainer container;
 
-  /// What the OS answers about the service's grants; the gate on the
-  /// Welcome page's Next reads these.
   var batteryUnrestricted = true;
   var overlay = true;
   var overlayRequestable = true;
@@ -25,7 +26,7 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     container = AppContainer();
     await container.settings.init();
-    // The native service, answering as a running one.
+    await container.users.init();
     const channel = MethodChannel('kiosk_satellite/background');
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(channel, (call) async {
@@ -51,7 +52,6 @@ void main() {
           }
           return null;
         });
-    // permission_handler's channel: everything granted, services on.
     const perms = MethodChannel('flutter.baseflow.com/permissions/methods');
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(perms, (call) async {
@@ -62,13 +62,9 @@ void main() {
     const brightness = MethodChannel('kiosk_satellite/brightness');
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(brightness, (call) async => true);
-    // The Notification access read (Media Session player source).
     const sessions = MethodChannel('kiosk_satellite/media_sessions');
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(sessions, (call) async => true);
-    // device_info_plus (the Android version check behind the Bluetooth
-    // rows): an unmocked channel hangs a widget test rather than throwing,
-    // so answer with the failure the read already treats as "not Android".
     const info = MethodChannel('dev.fluttercommunity.plus/device_info');
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(
@@ -87,57 +83,50 @@ void main() {
   }
 
   Future<void> settle(WidgetTester tester) async {
-    for (var i = 0; i < 10; i++) {
-      await tester.pump(const Duration(milliseconds: 120));
+    for (var i = 0; i < 12; i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 10)),
+      );
+      await tester.pump(const Duration(milliseconds: 80));
     }
   }
 
-  testWidgets('the Welcome page carries the service under Restore', (
-    tester,
-  ) async {
-    await boot();
-    tester.view.physicalSize = const Size(900, 2400);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.reset);
-    await tester.pumpWidget(
-      MaterialApp(home: SetupScreen(container: container)),
-    );
-    await settle(tester);
+  testWidgets(
+    'Welcome consolidates permissions at the end and Connect recommends admin token',
+    (tester) async {
+      await boot();
+      tester.view.physicalSize = const Size(900, 2400);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        MaterialApp(home: SetupScreen(container: container)),
+      );
+      await settle(tester);
 
-    expect(find.text('Welcome'), findsWidgets);
-    // The three groups, titled.
-    expect(find.text('Remote administration'), findsWidgets);
-    expect(find.text('Restore backup'), findsOneWidget);
-    expect(find.text('Recommended Service Permissions'), findsOneWidget);
-    // Below the restore card, the last thing on the page.
-    final restore = tester.getTopLeft(
-      find.text('Restore from configuration file'),
-    );
-    final service = tester.getTopLeft(find.text('Kiosk Satellite Service'));
-    expect(service.dy, greaterThan(restore.dy));
-    // The ask, then the three grants it needs on every install. No status
-    // row and no wake-lock switch: the service runs regardless, and the
-    // lock is on by default.
-    expect(find.text('Unrestricted battery'), findsOneWidget);
-    expect(find.text('Display over other apps'), findsOneWidget);
-    expect(find.text('Notifications'), findsOneWidget);
-    expect(find.text('Service'), findsNothing);
-    expect(find.text(serviceCpuAwake.title), findsNothing);
+      expect(find.text('Welcome'), findsWidgets);
+      expect(find.byType(EdgeFade), findsWidgets);
+      expect(find.text('Remote administration'), findsWidgets);
+      expect(find.text('Restore backup'), findsOneWidget);
+      expect(find.text('Kiosk Satellite Service'), findsNothing);
+      expect(find.text('Unrestricted battery'), findsNothing);
 
-    // Remote administration is on by default and wants a password; off
-    // it goes for the hop to the next page.
-    expect(
-      tester.widget<SwitchListTile>(find.byType(SwitchListTile)).value,
-      isTrue,
-    );
-    await tester.tap(find.byType(SwitchListTile));
-    await settle(tester);
-    // Not on the Connect page.
-    await tester.tap(find.text('Next'));
-    await settle(tester);
-    expect(find.text('Connect to Home Assistant'), findsOneWidget);
-    expect(find.text('Kiosk Satellite Service'), findsNothing);
-  });
+      expect(
+        tester.widget<SwitchListTile>(find.byType(SwitchListTile)).value,
+        isTrue,
+      );
+      await tester.tap(find.byType(SwitchListTile));
+      await settle(tester);
+      await tester.tap(find.text('Next'));
+      await settle(tester);
+      expect(find.text('Connect to Home Assistant'), findsOneWidget);
+      expect(
+        find.textContaining(
+          'An admin token is recommended for full functionality.',
+        ),
+        findsOneWidget,
+      );
+    },
+  );
 
   testWidgets('the Welcome page names the device first, from the model', (
     tester,
@@ -152,9 +141,6 @@ void main() {
     );
     await settle(tester);
 
-    // Above Remote administration (the rail names that group too, so the
-    // heading is the anchor), seeded with the model. No heading of its
-    // own: the field's label is enough.
     final field = find.widgetWithText(TextField, 'Amazon KFTUWI');
     expect(field, findsOneWidget);
     final device = tester.getTopLeft(field);
@@ -163,8 +149,6 @@ void main() {
     );
     expect(device.dy, lessThan(remote.dy));
 
-    // What is typed is what the ESPHome node name is built from, so Next
-    // stores it, remote administration on or off.
     await tester.enterText(field, ' Kitchen Tablet ');
     await tester.tap(find.byType(SwitchListTile));
     await settle(tester);
@@ -173,55 +157,131 @@ void main() {
     expect(find.text('Connect to Home Assistant'), findsOneWidget);
     expect(container.settings.get(deviceName), 'Kitchen Tablet');
 
-    // Back again: the stored name stands, not the model.
     await tester.tap(find.text('Back'));
     await settle(tester);
     expect(find.widgetWithText(TextField, 'Kitchen Tablet'), findsOneWidget);
   });
 
-  testWidgets('a missing grant never blocks the first page', (tester) async {
-    batteryUnrestricted = false;
-    addTearDown(() => batteryUnrestricted = true);
-    await boot();
-    tester.view.physicalSize = const Size(900, 2400);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.reset);
-    await tester.pumpWidget(
-      MaterialApp(home: SetupScreen(container: container)),
-    );
-    await settle(tester);
-    await tester.tap(find.byType(SwitchListTile));
-    await settle(tester);
-    // The row says so; the wizard goes on regardless. The service needs
-    // none of these to run, they only help it survive the screen off.
-    await tester.tap(find.text('Next'));
-    await settle(tester);
-    expect(find.text('Connect to Home Assistant'), findsOneWidget);
-  });
+  testWidgets(
+    'Users step supports optional HA person import, roles, default Guest and ADB hint',
+    (tester) async {
+      overlay = false;
+      overlayRequestable = false;
+      addTearDown(() {
+        overlay = true;
+        overlayRequestable = true;
+      });
+      await boot();
+      final oldOverrides = HttpOverrides.current;
+      HttpOverrides.global = null;
+      addTearDown(() => HttpOverrides.global = oldOverrides);
 
-  testWidgets('a grant the device has no screen for never blocks', (
-    tester,
-  ) async {
-    overlay = false;
-    overlayRequestable = false;
-    addTearDown(() {
-      overlay = true;
-      overlayRequestable = true;
-    });
-    await boot();
-    tester.view.physicalSize = const Size(900, 2400);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.reset);
-    await tester.pumpWidget(
-      MaterialApp(home: SetupScreen(container: container)),
-    );
-    await settle(tester);
-    // The row says how to grant it over adb, and offers no button.
-    expect(find.textContaining('SYSTEM_ALERT_WINDOW allow'), findsOneWidget);
-    await tester.tap(find.byType(SwitchListTile));
-    await settle(tester);
-    await tester.tap(find.text('Next'));
-    await settle(tester);
-    expect(find.text('Connect to Home Assistant'), findsOneWidget);
-  });
+      final server = await tester.runAsync(
+        () => HttpServer.bind('127.0.0.1', 0),
+      );
+      server!.listen((request) async {
+        request.response.statusCode = 200;
+        request.response.headers.contentType = ContentType.json;
+        if (request.uri.path == '/api/states') {
+          request.response.write(
+            jsonEncode([
+              {
+                'entity_id': 'person.xavier',
+                'state': 'home',
+                'attributes': {'friendly_name': 'Xavier', 'user_id': 'ha-x'},
+              },
+              {
+                'entity_id': 'person.maya',
+                'state': 'home',
+                'attributes': {'friendly_name': 'Maya', 'user_id': 'ha-m'},
+              },
+            ]),
+          );
+        } else {
+          request.response.write('{}');
+        }
+        await request.response.close();
+      });
+      addTearDown(() => tester.runAsync(() => server.close(force: true)));
+
+      DashboardCatalog.reset();
+      container.commands
+        ..register(
+          Command(
+            name: 'haListDashboards',
+            description: 'test',
+            handler: (_) async => CommandResult.ok([
+              {'url_path': 'lovelace', 'title': 'Home'},
+            ]),
+          ),
+        )
+        ..register(
+          Command(
+            name: 'haListDashboardViews',
+            description: 'test',
+            handler: (_) async => CommandResult.ok([
+              {'route': 'main', 'title': 'Main'},
+            ]),
+          ),
+        );
+
+      tester.view.physicalSize = const Size(1200, 900);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        MaterialApp(home: SetupScreen(container: container)),
+      );
+      await settle(tester);
+
+      // Step 1: Welcome
+      await tester.tap(find.byType(SwitchListTile));
+      await settle(tester);
+      await tester.tap(find.text('Next'));
+      await settle(tester);
+
+      // Step 2: Connect
+      final fields = find.byType(TextField);
+      await tester.enterText(fields.at(0), 'http://127.0.0.1:${server.port}');
+      await tester.enterText(fields.at(1), 'secret-token');
+      await tester.tap(find.text('Validate & continue'));
+      await settle(tester);
+
+      // Step 3: Users (starts unselected with Skip)
+      expect(find.text('Who uses this kiosk?'), findsOneWidget);
+      expect(find.text('Skip'), findsOneWidget);
+      expect(find.text('Xavier'), findsOneWidget);
+      expect(find.text('Maya'), findsOneWidget);
+
+      await tester.tap(find.text('Select all'));
+      await settle(tester);
+      expect(find.text('Next'), findsOneWidget);
+      expect(find.text('Admin'), findsOneWidget);
+      expect(find.text('Household'), findsOneWidget);
+
+      final defPicker = find.byType(DropdownButtonFormField<String>);
+      await tester.tap(defPicker);
+      await settle(tester);
+      await tester.tap(find.text('Guest (restricted permissions)').last);
+      await settle(tester);
+
+      await tester.tap(find.text('Next'));
+      await settle(tester);
+
+      expect(container.users.users.value.map((u) => u.name).toList(), [
+        'Maya',
+        'Xavier',
+      ]);
+      expect(container.users.defaultUser.id, guestUserId);
+
+      // Step 4: Dashboard -> Step 5: Voice -> Step 6: Permissions
+      expect(find.text('Choose a dashboard'), findsOneWidget);
+      await tester.tap(find.text('Next'));
+      await settle(tester);
+      expect(find.text('Voice Satellite'), findsWidgets);
+      await tester.tap(find.text('Next'));
+      await settle(tester);
+
+      expect(find.textContaining('SYSTEM_ALERT_WINDOW allow'), findsOneWidget);
+    },
+  );
 }

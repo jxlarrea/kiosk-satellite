@@ -46,5 +46,7 @@
   "commonLoading": "Wczytywanie…",
   "commonChoose": "Wybierz",
   "dlnaPortInvalid": "Wpisz port od 1024 do 65535 lub pozostaw pole puste",
-  "commonSelectAll": "Zaznacz wszystko"
+  "commonSelectAll": "Zaznacz wszystko",
+  "commonClearAll": "Wyczyść wszystko",
+  "commonSkip": "Pomiń"
 }

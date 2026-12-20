@@ -4,8 +4,12 @@
   "setupConnect": "Connexion",
   "setupConnectSummary": "URL et jeton Home Assistant",
   "setupDashboard": "Tableau de bord",
-  "setupDashboardSummary": "Ce que le kiosque affiche",
-  "setupRecommendedSummary": "Paramètres recommandés",
+  "setupDashboardSummary": "Vue centrale par défaut",
+  "setupRecommendedSummary": "Mot d'activation et paramètres par défaut",
   "setupPermissions": "Autorisations",
-  "setupPermissionsSummary": "Ce dont la configuration a besoin"
+  "setupPermissionsSummary": "Ce dont la configuration a besoin",
+  "setupUsers": "Utilisateurs",
+  "setupUsersSummary": "Profils du foyer",
+  "setupVoiceHeadlessSummary": "Assistant et mot d'activation",
+  "setupStepProgress": "Étape {current} sur {total}"
 }

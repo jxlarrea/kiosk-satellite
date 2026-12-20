@@ -8,7 +8,9 @@ A built-in **Guest** profile is always present for visitors and locked-down idle
 
 ## Adding and Importing Users
 
-You can rename and customize the initial **Admin** user, create users one by one with **Add user** or bring everyone over at once with **Import from Home Assistant**:
+During first-time setup, the optional **Users** step can import people from Home Assistant right after connecting and set **Default user on this kiosk**. Skip that step to start with the single default **Admin** profile.
+
+Any time after setup, you can rename and customize the initial **Admin** user, create users one by one with **Add user** or bring everyone over at once with **Import from Home Assistant**:
 
 1. Tap **Import from Home Assistant** to read every `person.*` entity on your Home Assistant server.
 2. Pick the people to import. Each imported user keeps their Home Assistant `person` entity, user ID and profile photo.

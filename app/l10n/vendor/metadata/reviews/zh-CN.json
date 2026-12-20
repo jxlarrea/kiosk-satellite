@@ -11284,10 +11284,15 @@
     "translation": "d57d9bd74319e78e3b09291082906b454e2f468ff2831ee0a6d6ec9f5b8447d5"
   },
   "kioskMenuHint": {
+    "source": "a68d9b29705a7e33db12d4a9d262aae256fe8262657da48917596e4777106c81",
+    "translation": "d90400ef2e8fa4fc6b3d90293e50eccd6188f68be4b4ef2f4f136fc2303d2679",
     "author": "panda-star357",
     "provenance": "864e9c0589edb3ed13d90d41de78d2a4e48b25a2b5a1ed919db45e139ab47b1f",
-    "source": "9ee811ca1abaf10ac3aa284de0ba124e9316bba0e7094ed446596886e7f76f07",
-    "translation": "240384e178f7c8e48f69d306d16c2937ebd5dc6bb11907396d35bf93e657a3f0"
+    "maintainerCorrection": {
+      "reviewer": "Xavier Larrea",
+      "originalTranslation": "240384e178f7c8e48f69d306d16c2937ebd5dc6bb11907396d35bf93e657a3f0",
+      "reason": "Sync with updated English source for onboarding wizard and Quick Controls"
+    }
   },
   "kioskNotHome": {
     "author": "panda-star357",
@@ -31834,10 +31839,15 @@
     "translation": "88d72ece7cf767373367a4a7764f0ad813572791acbf1e3df0a0fac71311ee36"
   },
   "setupApplyRecommended": {
+    "source": "eb93b207e0017276bf1d3a0ac48bddc045f7a586d3548f2645a969ca96d6ac09",
+    "translation": "7ffc86e59645c5150ca375cdc40716b112b8d52386ea61216f9745b4cd51a4d9",
     "author": "panda-star357",
     "provenance": "864e9c0589edb3ed13d90d41de78d2a4e48b25a2b5a1ed919db45e139ab47b1f",
-    "source": "732a60f801a30a0e1667fdd79d66a409b5adac5e181ed53f67456313486c5055",
-    "translation": "eb4f9e7f101c08849fb44f3e74bb18f47290186952387ee2c2659e8a23526d84"
+    "maintainerCorrection": {
+      "reviewer": "Xavier Larrea",
+      "originalTranslation": "eb4f9e7f101c08849fb44f3e74bb18f47290186952387ee2c2659e8a23526d84",
+      "reason": "Sync with updated English source for onboarding wizard and Quick Controls"
+    }
   },
   "setupAutoplay": {
     "author": "panda-star357",
@@ -31948,10 +31958,15 @@
     "translation": "81db547c29f03e06d473edcb437fc5cf322876d292fb08998ac2759aa7b93a8f"
   },
   "setupConnectLead": {
+    "source": "4a689e82bde0553a5db0d526247592afeb5a549c285831f0c6c5485f160686f7",
+    "translation": "6a71800195d95078e127bd2e0a38a922b3a19a930782ca34d3dc37df0a78d534",
     "author": "panda-star357",
     "provenance": "864e9c0589edb3ed13d90d41de78d2a4e48b25a2b5a1ed919db45e139ab47b1f",
-    "source": "77f355438c048c837a523fd8265c33a3a592169d11f74936ab771525614367c0",
-    "translation": "dc07a2d5384e1078d860ec90dbc116d1fab7c7d736a48e5ff67811f82b834df7"
+    "maintainerCorrection": {
+      "reviewer": "Xavier Larrea",
+      "originalTranslation": "dc07a2d5384e1078d860ec90dbc116d1fab7c7d736a48e5ff67811f82b834df7",
+      "reason": "Sync with updated English source for onboarding wizard and Quick Controls"
+    }
   },
   "setupConnectSummary": {
     "author": "panda-star357",
@@ -31966,16 +31981,26 @@
     "translation": "0853bf3c01440ea832d92f58766aacb73deb4fc8eb06c47c7c22bd0c6a99bc83"
   },
   "setupDashboardHelp": {
+    "source": "fc7d87b1d212380d679d5bf3c668bef59579174e65ff0776e2065de2139e2ba7",
+    "translation": "16ab6112f828c7173924a571ebf4e19ac031287ef1eeae874ec55f09e13a6612",
     "author": "panda-star357",
     "provenance": "864e9c0589edb3ed13d90d41de78d2a4e48b25a2b5a1ed919db45e139ab47b1f",
-    "source": "4643bea8a47a056b9c2df1449e1577aa7022a1c5e6941eb60054ed6edbab0a2d",
-    "translation": "06473544e60a3243b45904d1655730aeaf7583d734e744e55bcffbfa5eb2d221"
+    "maintainerCorrection": {
+      "reviewer": "Xavier Larrea",
+      "originalTranslation": "06473544e60a3243b45904d1655730aeaf7583d734e744e55bcffbfa5eb2d221",
+      "reason": "Sync with updated English source for onboarding wizard and Quick Controls"
+    }
   },
   "setupDashboardSummary": {
+    "source": "445954efcf5f6b9df5b183a5ed7e95310606d07a7720e59ee3266582d9c8e360",
+    "translation": "4e583dc601318e25e42bc459cbd814a55f6e22a5833240c9fed5e5252a214419",
     "author": "panda-star357",
     "provenance": "864e9c0589edb3ed13d90d41de78d2a4e48b25a2b5a1ed919db45e139ab47b1f",
-    "source": "c1926d26ad3f28da696ef5abb339c9aeebbb0d4b0ff6b649036fc7081ecbdf9c",
-    "translation": "1b50c94da3bcf1abd575b925aa1e50b5fe9ee7bf551feb5ec2f76bd612e57eab"
+    "maintainerCorrection": {
+      "reviewer": "Xavier Larrea",
+      "originalTranslation": "1b50c94da3bcf1abd575b925aa1e50b5fe9ee7bf551feb5ec2f76bd612e57eab",
+      "reason": "Sync with updated English source for onboarding wizard and Quick Controls"
+    }
   },
   "setupDeviceName": {
     "author": "panda-star357",
@@ -32014,10 +32039,15 @@
     "translation": "09c7b26c0b4760dcb11d283b6a6abacc5dc4b7a53c5f3ac703f1479e7a98f7e3"
   },
   "setupEnterTokenHelp": {
+    "source": "fc55551a170a1fc61d1f0782ab14a8c14046d3d5ca86aaf780a74cd6c57fdbd5",
+    "translation": "a8a0cc512021929c96a50c06c5fe61ea7f93ff2503f617a3ad7f7d0efbee927d",
     "author": "panda-star357",
     "provenance": "864e9c0589edb3ed13d90d41de78d2a4e48b25a2b5a1ed919db45e139ab47b1f",
-    "source": "54ce4e36266e50a79f48ff6e90f4f7263b478da052c1c4856f2608ef94c478b5",
-    "translation": "5d952ff33b0ab826a3ed61b7289ae8bb25adc175c9db22977e44d2ee08e5dbd4"
+    "maintainerCorrection": {
+      "reviewer": "Xavier Larrea",
+      "originalTranslation": "5d952ff33b0ab826a3ed61b7289ae8bb25adc175c9db22977e44d2ee08e5dbd4",
+      "reason": "Sync with updated English source for onboarding wizard and Quick Controls"
+    }
   },
   "setupFinishOnDevice": {
     "author": "panda-star357",
@@ -32236,16 +32266,26 @@
     "translation": "1e0c2127e71477cc50b000457f2d19c579a7a2cf8e97841c919af5094a8d840f"
   },
   "setupRecommendedSummary": {
+    "source": "7cb09f2440d945052da6fe31be1f2ca0a1913596751d1f74cff89d0cc58bc0c9",
+    "translation": "8de1e84d60e45ed791f6b19d97ee5742e5e0c704c1505d59c6d3623f0bb196b4",
     "author": "panda-star357",
     "provenance": "864e9c0589edb3ed13d90d41de78d2a4e48b25a2b5a1ed919db45e139ab47b1f",
-    "source": "8777f772657883e5459a75bb7e5e68e406682d0a43f9f005f1e837d65401c271",
-    "translation": "19fc25075c915ff7291813fab9f26acb85cd14731d302e9a59cd66e5857568fa"
+    "maintainerCorrection": {
+      "reviewer": "Xavier Larrea",
+      "originalTranslation": "19fc25075c915ff7291813fab9f26acb85cd14731d302e9a59cd66e5857568fa",
+      "reason": "Sync with updated English source for onboarding wizard and Quick Controls"
+    }
   },
   "setupRecommendedWall": {
+    "source": "deb3ff106fa46fe9a9368dc35302467e0361b45f2895f1ee8e096cee413c494b",
+    "translation": "014c4a7ecdc6e91d821b46a7c7baa61c1a888e6b3024b2fc91f9b6ba883a3381",
     "author": "panda-star357",
     "provenance": "864e9c0589edb3ed13d90d41de78d2a4e48b25a2b5a1ed919db45e139ab47b1f",
-    "source": "3d9525a3413a3abebda6485556c8d17b66d797b22c2cbd6d6931f72c0a5e64ca",
-    "translation": "8263c94ba2ba973a67c46ef07251aac68614b437baf00bf3e93a42f4bdfda96c"
+    "maintainerCorrection": {
+      "reviewer": "Xavier Larrea",
+      "originalTranslation": "8263c94ba2ba973a67c46ef07251aac68614b437baf00bf3e93a42f4bdfda96c",
+      "reason": "Sync with updated English source for onboarding wizard and Quick Controls"
+    }
   },
   "setupRemoteAddress": {
     "author": "panda-star357",
@@ -37196,6 +37236,162 @@
   "pluginAlsoAvailableWhileLockedQc": {
     "source": "24237743e1b1898952deb1bc1fdb1b5fea3bf41616ce41b5ea02b830aed32663",
     "translation": "5b2982662aa7cac70ac8f62a2a7bf5776484159ea9bb7dfb1f96ee916fa44c19",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "setupDashboardCompassHint": {
+    "source": "dfd32319634f24260ff6401ba8760c0fbcff949979fefc0af00150a0b9b1ec5d",
+    "translation": "aeb54f15b4e3b28a32263a565181085869808274c134aa0b2dd94a4cf0349fdd",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "setupUsers": {
+    "source": "d4b01bf65d2b34b03bcdbb06eebbb5db48f6135d192ce347269dfc7d55092110",
+    "translation": "0d0e1a86b3aa787709b00329fcd32b5baf036c87067c8d6c27a466675cb6b355",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "setupUsersDefaultHeading": {
+    "source": "de513f88dfb9325af49a1c22e22fb73c9cdb24f3aba756a9857bfd1e1de30311",
+    "translation": "0fa76bcd0762bb9739f93324b1773183edefdbba9553cdb75df6492d1f75622e",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "setupUsersGuestOption": {
+    "source": "aa1a4f1bf238a9b530631cc96e88e479da712a8f552b8e9bed22a743d7cc68c9",
+    "translation": "93a7457a9ce12c8bb088f20586478c7a26b82fb3be5b94d18c1e50a2449e9f3e",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "setupTokenHelp": {
+    "source": "c14dfb86730c801b2d682f2db14508ecb918969c0fc874f8baebc0721ad9288c",
+    "translation": "a8a0cc512021929c96a50c06c5fe61ea7f93ff2503f617a3ad7f7d0efbee927d",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "setupUsersDefaultHelp": {
+    "source": "2a1bd3f01a1b7074de35a5e8fdc3f867f70a9f998574a1dfeaf3f6a6aaf470ec",
+    "translation": "e28f587834981ba21b7033f49361d2876ab9b9e4f671715900859cbf44d2b1e8",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "setupVoiceHeadlessSummary": {
+    "source": "c00e459c6280cad6f95a4ee269516ea4f86092b10944fc37468844340e89729e",
+    "translation": "2c22467a528184ea9cec075516b2fff778c20bc915ce412079334673532bbc94",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "setupStepProgress": {
+    "source": "15b61d51e42f4e93cb020470ac4500dae68e0f4d54af8d2f99b1cee547f3abe0",
+    "translation": "c2f15513fbaee32d8b23002042742f8fd8f56d934e3eddb0dd1c61648ea6f670",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "setupUsersNone": {
+    "source": "3e2d40acd609ce56e547a19fa0c7b39bbe31e5fd811b6b30504ced56b52abb5a",
+    "translation": "39eb43252b4e1a163d4128f07769ba39548d8829b2e33ebbf5503e067ed930c0",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "setupUsersHeading": {
+    "source": "9893c90faa3440ec470b3de15fe3ebf834c1f09f4c12a174fbda90987fedce3c",
+    "translation": "8ce7c5f46750f5daa89552b9d6605a906f3938094d25792aa48617795619e2f4",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "setupUsersSummary": {
+    "source": "e04d380fe3b122c22127f33a993c008ee3de18319f1a2ad0b162c59a9cb81a97",
+    "translation": "7853df24be6592210451e812884d14ef2918835b12676604a9917c71f8a64928",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "commonSkip": {
+    "source": "822dd1cf332616b1d8710619c7f3f00260311149e782ac5cfcfd4b0cdb217815",
+    "translation": "fc50a99caae0cddc10e0d3f953c48b08c35f1139fcefcc83f01a81bf92124aa1",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "setupUsersSkipHint": {
+    "source": "7605308263d079b51738a4324caf75f53fe1674c06f118422a41b0a0aa6cbd5b",
+    "translation": "93d4b8a230774599dbdbb67bb084ec91b6394658565ad1625cf043fc94588979",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "setupKioskDefaultsHeading": {
+    "source": "a278f8fc3c18d96df36d9326a6897854a0757d2155bb94c472381faec584ec03",
+    "translation": "00d4b256b859ac980e497f5e0277f4d8d5e742a4f3407ea438002dacedfd7766",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "setupUsersHaPeople": {
+    "source": "cf506a86ed3bed8fe7215eca1f0af5827716f20c73e004bf215b804a7254e3e5",
+    "translation": "f483c3fd2c12c7aa0bdc8e6a60eaee338aa3bfaf866c3ef894ab2ae650b93f29",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "commonClearAll": {
+    "source": "18cf444cd9b5ab597dba598ddf16eed847f9e2c0b2d944370bcd070be9672b93",
+    "translation": "6ef0acce0f3b5151719de2a917c5c0e64401cb02bfc989e33da6d6cfe1313fee",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "setupUsersLead": {
+    "source": "dc661b2609fa0bae40fc26d45d61337f41e485eabfe015020e69a384df9bd686",
+    "translation": "e258f77316deda2ff05a5aef5a71c9fb68181280093736066a2dbea313af05df",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "setupCustomizeRecommended": {
+    "source": "c53c824ee7868f1a264c3103d8741f57be770f7293f69c04524224ada84ef88b",
+    "translation": "7c800efda946ab37106cb30b8f0dbda88e05e17467395d4e1d6f82f7de3d152d",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "kioskTutorialOpenQuickControls": {
+    "source": "83e489fba231eb7411d70346d7be88ab350de11b7ef1c76516875a5da9a972d8",
+    "translation": "a38634436cff21bd73626c46e8f4f249e5487700dfa1dcc54c6820174a3a6bbd",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "kioskTutorialTopViews": {
+    "source": "cd00ece08b64329742ac0c8093db95d810aee0de41765764f461ac33b76640e3",
+    "translation": "00fd5a4242d8cf4f65594c54049d21d5ab2c15738072e2cea247a9faaa66fa44",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "kioskTutorialGotIt": {
+    "source": "d29b40b20611d84dcbf457d7bb89fd192d390bae30852640390d0b8ce582f7e0",
+    "translation": "de32e20193ad104208b76827aba34935d0f9864e271733f85915c19fbfacf902",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "kioskTutorialBody": {
+    "source": "352f48f176b487dc9a2b338f10a9bee7399ffc03a292c5b225dc21dc16e09355",
+    "translation": "40b78c34eb71eece5f335466a9fa6add67f913d2170eb519dee41d01bb085ecf",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "kioskTutorialTitle": {
+    "source": "f39282a07e537be6a4612331a8a4637c594b6b202c67ae4f1bf574e5909c250f",
+    "translation": "6ccb80815de0feb074159cae9de1da75d7cc9dabf95533d3ff0a0159eef6879f",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "kioskTutorialRightBottomViews": {
+    "source": "4873d036442a4aa4603a68eead95f6f31b84b0f6cde6262ddbe7ea82c35f507a",
+    "translation": "675cefde5d0c70adf040d8d0d7236fcb8a7671dc581b815344d68692a90b2bb8",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "kioskTutorialSides": {
+    "source": "ee1c8ceb34385e7ef65b003f929277ab3e9e1331aefd789cff35bfa011128953",
+    "translation": "62e8a51455aeb5b059ca35fd8708b10c97a9343bd928525748d7803c2cb54660",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "kioskTutorialEyebrow": {
+    "source": "c7baad0c06f64892e6b5a9d2b2c3e2bbbb01f664f9e138f922076582fe7e616c",
+    "translation": "cf374a77c268bf8200c2729af6b1f408685f485cec5e93e1e7b1fb0d66ab82d4",
     "author": "Xavier Larrea",
     "ownerAuthored": true
   }

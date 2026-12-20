@@ -4,8 +4,12 @@
   "setupConnect": "连接",
   "setupConnectSummary": "Home Assistant 地址和令牌",
   "setupDashboard": "仪表盘",
-  "setupDashboardSummary": "Kiosk 显示的内容",
-  "setupRecommendedSummary": "推荐设置",
+  "setupDashboardSummary": "默认中心视图",
+  "setupRecommendedSummary": "唤醒词与终端默认项",
   "setupPermissions": "权限",
-  "setupPermissionsSummary": "设置所需的权限"
+  "setupPermissionsSummary": "设置所需的权限",
+  "setupUsers": "用户",
+  "setupUsersSummary": "家庭成员配置",
+  "setupVoiceHeadlessSummary": "语音助手与唤醒词",
+  "setupStepProgress": "第 {current} 步，共 {total} 步"
 }

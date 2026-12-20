@@ -1,8 +1,9 @@
 {
   "@@locale": "es",
   "setupChooseDashboard": "Elige un panel de control",
-  "setupDashboardHelp": "Esto es lo que mostrará el kiosko al iniciar.",
+  "setupDashboardHelp": "Se muestra en el centro de la navegación Compass al iniciar el quiosco.",
   "setupSelectDashboard": "Selecciona un panel de control",
   "setupSelectDashboardHelp": "Elige el panel de control que mostrará el kiosko. Puedes cambiarlo después en Configuración.",
-  "setupHeadlessGrants": "Este dispositivo no tiene pantalla, así que Android no puede pedirlos en él. Concede cada uno por adb y luego termina aquí."
+  "setupHeadlessGrants": "Este dispositivo no tiene pantalla, así que Android no puede pedirlos en él. Concede cada uno por adb y luego termina aquí.",
+  "setupDashboardCompassHint": "Controles rápidos se encuentra a la izquierda de tu panel central. Puedes añadir Calendario, Tareas, Biblioteca musical o Paneles nativos en cualquier momento desde Ajustes > Navegación."
 }

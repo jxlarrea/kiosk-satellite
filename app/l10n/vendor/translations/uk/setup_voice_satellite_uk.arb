@@ -1,11 +1,13 @@
 {
   "@@locale": "uk",
-  "setupApplyRecommended": "Застосувати всі рекомендовані налаштування",
+  "setupApplyRecommended": "Застосувати рекомендовані налаштування кіоска",
   "setupPullRefresh": "Потягніть для оновлення",
   "setupAutoplay": "Автовідтворення аудіо та відео",
   "setupVoiceLead": "Перетворіть цей кіоск на голосового асистента для Home Assistant. Усе можна змінити пізніше.",
   "setupVoiceAddAgainHint": "Після налаштування додайте цей кіоск у Home Assistant у розділі Налаштування, Пристрої та служби, де він відображається як виявлений. Якщо Home Assistant уже мав його, там він попросить новий Ключ шифрування зі сторінки ESPHome.",
-  "setupRecommendedWall": "Налаштування, які пасують настінному кіоску.",
+  "setupRecommendedWall": "Запускати під час завантаження, тримати екран увімкненим і оптимізувати відтворення Home Assistant та роботу у фоні.",
   "setupVoicePipelineHelp": "Голосовий конвеєр, який відповідає на слово активації.",
-  "setupVoiceEngineHelp": "Рушій, який слухає слово активації."
+  "setupVoiceEngineHelp": "Рушій, який слухає слово активації.",
+  "setupKioskDefaultsHeading": "Типові налаштування кіоска",
+  "setupCustomizeRecommended": "Налаштувати окремі параметри (увімкнено {enabled} із {total})"
 }

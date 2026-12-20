@@ -1,11 +1,13 @@
 {
   "@@locale": "vi",
-  "setupApplyRecommended": "Áp dụng tất cả cài đặt được đề xuất",
+  "setupApplyRecommended": "Áp dụng cài đặt kiosk được đề xuất",
   "setupPullRefresh": "Kéo để làm mới",
   "setupAutoplay": "Tự động phát âm thanh và video",
   "setupVoiceLead": "Biến kiosk này thành trợ lý giọng nói cho Home Assistant. Mọi thứ đều có thể thay đổi sau.",
   "setupVoiceAddAgainHint": "Sau khi thiết lập, hãy thêm kiosk này trong Home Assistant tại mục Cài đặt, Thiết bị & dịch vụ, nơi thiết bị hiển thị ở mục đã phát hiện. Nếu Home Assistant đã từng thêm thiết bị trước đó, hệ thống sẽ yêu cầu Khóa mã hóa mới từ trang ESPHome.",
-  "setupRecommendedWall": "Các cài đặt phù hợp cho kiosk treo tường.",
+  "setupRecommendedWall": "Khởi động cùng thiết bị, luôn bật màn hình và tối ưu phát nội dung Home Assistant cùng điện năng chạy nền.",
   "setupVoicePipelineHelp": "Quy trình Assist phản hồi từ đánh thức.",
-  "setupVoiceEngineHelp": "Bộ máy lắng nghe từ đánh thức."
+  "setupVoiceEngineHelp": "Bộ máy lắng nghe từ đánh thức.",
+  "setupKioskDefaultsHeading": "Mặc định cho kiosk",
+  "setupCustomizeRecommended": "Tùy chỉnh từng cài đặt (đã bật {enabled}/{total})"
 }

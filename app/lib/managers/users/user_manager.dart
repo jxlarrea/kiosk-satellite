@@ -1932,23 +1932,55 @@ class UserManager extends Manager {
   }
 
   Future<CommandResult> _importHaPersons(Map<String, Object?> p) async {
+    final replaceSetup = p['replaceSetup'] == true;
+    final requested = p['entities'];
+    final requestedList = requested is List
+        ? [
+            for (final e in requested)
+              if ('$e'.trim().isNotEmpty) '$e'.trim(),
+          ]
+        : null;
+    if (replaceSetup && (requestedList == null || requestedList.isEmpty)) {
+      await _settings.set(
+        defs.usersDirectory,
+        encodeUsers(const [KioskUser.defaultAdmin]),
+      );
+      await _settings.set(defs.usersDefaultProfile, defaultAdminUserId);
+      if (_maTokens.isNotEmpty) {
+        await _settings.set(defs.usersMaTokens, '');
+      }
+      _reloadFromSettings();
+      return CommandResult.ok({...statusJson(), 'added': 0});
+    }
     final persons = await fetchHaPersons();
     if (persons.isEmpty) {
       return const CommandResult.fail('No Home Assistant person entities found');
     }
-    final requested = p['entities'];
-    final filter = requested is List
-        ? {for (final e in requested) '$e'.trim()}
-        : null;
-    final linked = {
-      for (final u in users.value)
-        if (u.personEntity.isNotEmpty) u.personEntity,
+    final filter = requestedList?.toSet();
+    final rolesArg = p['roles'];
+    final requestedRoles = rolesArg is Map
+        ? {
+            for (final entry in rolesArg.entries)
+              '${entry.key}'.trim(): '${entry.value}'.trim(),
+          }
+        : const <String, String>{};
+    final validNonGuestRoleIds = {
+      for (final r in roles.value)
+        if (r.id != guestRoleId) r.id,
     };
-    final replaceSeededAdmin = _hasOnlyUntouchedSeededAdmin;
-    final current = [
-      for (final u in users.value)
-        if (!replaceSeededAdmin || u.id != defaultAdminUserId) u,
-    ];
+    final linked = replaceSetup
+        ? const <String>{}
+        : {
+            for (final u in users.value)
+              if (u.personEntity.isNotEmpty) u.personEntity,
+          };
+    final replaceSeededAdmin = replaceSetup || _hasOnlyUntouchedSeededAdmin;
+    final current = replaceSetup
+        ? <KioskUser>[]
+        : [
+            for (final u in users.value)
+              if (!replaceSeededAdmin || u.id != defaultAdminUserId) u,
+          ];
     final taken = {guestUserId, for (final u in current) u.id};
     final gcPeople = _groundControlPeople();
     final linkedGcIds = {
@@ -1960,14 +1992,21 @@ class UserManager extends Manager {
       for (final u in current)
         if (u.musicAssistantUserId.isNotEmpty) u.musicAssistantUserId,
     };
-    final nextMaTokens = {..._maTokens};
+    final nextMaTokens = replaceSetup ? <String, String>{} : {..._maTokens};
     var adminExists = current.any((u) => roleOf(u).permissions.admin);
     final defaultNonAdminRole = roles.value.any((r) => r.id == householdRoleId)
         ? householdRoleId
         : guestRoleId;
     var added = 0;
 
-    for (final person in persons) {
+    final orderedPersons = replaceSetup && requestedList != null
+        ? [
+            for (final entity in requestedList)
+              ?persons.where((x) => x.entity == entity).firstOrNull,
+          ]
+        : persons;
+
+    for (final person in orderedPersons) {
       if (linked.contains(person.entity)) continue;
       if (filter != null && !filter.contains(person.entity)) continue;
       final id = _newId('u', person.name, taken);
@@ -2014,8 +2053,19 @@ class UserManager extends Manager {
         }
       }
 
-      final roleId = !adminExists ? adminRoleId : defaultNonAdminRole;
-      if (roleId == adminRoleId) adminExists = true;
+      final wantedRole = requestedRoles[person.entity];
+      final roleId =
+          wantedRole != null && validNonGuestRoleIds.contains(wantedRole)
+          ? wantedRole
+          : (!adminExists ? adminRoleId : defaultNonAdminRole);
+      if (roles.value
+              .where((r) => r.id == roleId)
+              .firstOrNull
+              ?.permissions
+              .admin ==
+          true) {
+        adminExists = true;
+      }
 
       var resolvedCalendar = gcThings['calendar'] ?? '';
       if (!resolvedCalendar.startsWith('calendar.')) {
@@ -2053,8 +2103,30 @@ class UserManager extends Manager {
     }
 
     if (added > 0) {
+      if (!current.any((u) => roleOf(u).permissions.admin)) {
+        current[0] = current[0].copyWith(roleId: adminRoleId);
+      }
       await _settings.set(defs.usersDirectory, encodeUsers(current));
-      if (replaceSeededAdmin && _defaultProfileId == defaultAdminUserId) {
+      final requestedDefault = '${p['defaultProfile'] ?? ''}'.trim();
+      if (requestedDefault == guestUserId) {
+        await _settings.set(defs.usersDefaultProfile, guestUserId);
+      } else if (requestedDefault.isNotEmpty) {
+        final matched = current
+            .where(
+              (u) =>
+                  u.personEntity == requestedDefault ||
+                  u.id == requestedDefault,
+            )
+            .firstOrNull;
+        final fallbackAdmin = current
+            .where((u) => roleOf(u).permissions.admin)
+            .firstOrNull;
+        final targetId = matched?.id ?? fallbackAdmin?.id;
+        if (targetId != null) {
+          await _settings.set(defs.usersDefaultProfile, targetId);
+        }
+      } else if (replaceSeededAdmin &&
+          _defaultProfileId == defaultAdminUserId) {
         final newAdmin = current
             .where((u) => roleOf(u).permissions.admin)
             .firstOrNull;
@@ -2270,11 +2342,19 @@ class UserManager extends Manager {
               for (final u in users.value)
                 if (u.groundControlId.isNotEmpty) u.groundControlId,
             };
+            final maUsers = maConfigured
+                ? (await fetchMaUsers() ?? const <MaUserRecord>[])
+                : const <MaUserRecord>[];
+            final takenMaIds = {
+              for (final u in users.value)
+                if (u.musicAssistantUserId.isNotEmpty) u.musicAssistantUserId,
+            };
             return CommandResult.ok({
               'persons': [
-                for (final p in persons)
+                for (final (idx, p) in persons.indexed)
                   (() {
                     String? matchedGcId;
+                    String? gcColor;
                     if (!byPerson.containsKey(p.entity)) {
                       final gp = _matchGroundControlPerson(
                         personEntity: p.entity,
@@ -2286,13 +2366,38 @@ class UserManager extends Manager {
                       if (pid.isNotEmpty) {
                         matchedGcId = pid;
                         takenGcIds.add(pid);
+                        if (gp?['color'] is String) {
+                          gcColor = gp!['color'] as String;
+                        }
+                      }
+                    }
+                    var maMatched = false;
+                    if (maUsers.isNotEmpty && p.entity.startsWith('person.')) {
+                      final slug = p.entity
+                          .substring('person.'.length)
+                          .toLowerCase();
+                      final lower = p.name.trim().toLowerCase();
+                      for (final mu in maUsers) {
+                        if (takenMaIds.contains(mu.userId)) continue;
+                        final d = mu.displayName.trim().toLowerCase();
+                        final u = mu.username.trim().toLowerCase();
+                        if (d == lower ||
+                            u == lower ||
+                            u == slug ||
+                            d == slug) {
+                          maMatched = true;
+                          takenMaIds.add(mu.userId);
+                          break;
+                        }
                       }
                     }
                     return {
                       'entity': p.entity,
                       'name': p.name,
+                      'color': normalizeUserColor(gcColor, index: idx),
                       if (p.haUserId.isNotEmpty) 'haUserId': p.haUserId,
                       'picture': p.pictureUrl != null,
+                      if (maMatched) 'maMatched': true,
                       'linkedUserId': ?byPerson[p.entity],
                       'groundControlId': ?matchedGcId,
                     };

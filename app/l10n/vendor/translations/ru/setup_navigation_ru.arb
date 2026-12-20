@@ -4,8 +4,12 @@
   "setupConnect": "Подключение",
   "setupConnectSummary": "URL и токен Home Assistant",
   "setupDashboard": "Панель",
-  "setupDashboardSummary": "Что показывает киоск",
-  "setupRecommendedSummary": "Рекомендуемые настройки",
+  "setupDashboardSummary": "Центральный экран по умолчанию",
+  "setupRecommendedSummary": "Фраза активации и настройки киоска",
   "setupPermissions": "Разрешения",
-  "setupPermissionsSummary": "Что нужно настройке"
+  "setupPermissionsSummary": "Что нужно настройке",
+  "setupUsers": "Пользователи",
+  "setupUsersSummary": "Профили семьи",
+  "setupVoiceHeadlessSummary": "Ассистент и фраза активации",
+  "setupStepProgress": "Шаг {current} из {total}"
 }

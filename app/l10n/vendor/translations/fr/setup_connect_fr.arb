@@ -1,7 +1,7 @@
 {
   "@@locale": "fr",
   "setupConnectHeading": "Connexion à Home Assistant",
-  "setupConnectLead": "L'URL de base de votre instance et un jeton d'accès de longue durée, créé dans votre profil HA → Sécurité → Jetons d'accès de longue durée.",
+  "setupConnectLead": "Saisissez l'URL de votre instance Home Assistant et un jeton d'accès de longue durée.",
   "setupBaseUrl": "URL de base de Home Assistant",
   "setupToken": "Jeton d'accès de longue durée",
   "setupScanQr": "Scanner le code QR",
@@ -18,10 +18,11 @@
   "setupInvalidBaseUrl": "URL de base invalide",
   "setupBaseUrlHelp": "C'est l'adresse que vous utilisez pour ouvrir Home Assistant, par exemple https://homeassistant.local:8123.",
   "setupEnterToken": "Saisissez un jeton d'accès de longue durée",
-  "setupEnterTokenHelp": "Dans Home Assistant, ouvrez votre profil → Sécurité → Jetons d'accès de longue durée pour en créer un.",
+  "setupEnterTokenHelp": "Créez-en un dans Home Assistant depuis l'onglet Sécurité de votre profil. Un jeton administrateur est recommandé pour profiter de toutes les fonctionnalités.",
   "setupValidateContinue": "Valider et continuer",
   "setupUnexpectedResponse": "Réponse inattendue ({error})",
   "baseUrlInvalid": "Saisissez une URL valide, par exemple https://homeassistant.local:8123",
   "baseUrlPath": "Saisissez uniquement l'URL de base, sans chemin de tableau de bord. Exemple : https://homeassistant.local:8123",
-  "baseUrlQuery": "Saisissez uniquement l'URL de base, sans rien après le port. Exemple : https://homeassistant.local:8123"
+  "baseUrlQuery": "Saisissez uniquement l'URL de base, sans rien après le port. Exemple : https://homeassistant.local:8123",
+  "setupTokenHelp": "Créez-en un dans Home Assistant depuis l'onglet Sécurité de votre profil. Un jeton administrateur est recommandé pour profiter de toutes les fonctionnalités."
 }

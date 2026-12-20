@@ -4,8 +4,12 @@
   "setupConnect": "Підключення",
   "setupConnectSummary": "URL та токен Home Assistant",
   "setupDashboard": "Панель керування",
-  "setupDashboardSummary": "Що показує кіоск",
-  "setupRecommendedSummary": "Рекомендовані налаштування",
+  "setupDashboardSummary": "Центральний екран за замовчуванням",
+  "setupRecommendedSummary": "Слово активації та типові параметри",
   "setupPermissions": "Дозволи",
-  "setupPermissionsSummary": "Системні доступи планшета"
+  "setupPermissionsSummary": "Системні доступи планшета",
+  "setupUsers": "Користувачі",
+  "setupUsersSummary": "Профілі родини",
+  "setupVoiceHeadlessSummary": "Асистент і слово активації",
+  "setupStepProgress": "Крок {current} із {total}"
 }

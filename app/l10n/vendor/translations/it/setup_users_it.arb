@@ -1,0 +1,11 @@
+{
+  "@@locale": "it",
+  "setupUsersHeading": "Chi usa questo chiosco?",
+  "setupUsersLead": "Puoi importare ora le persone da Home Assistant. Potrai collegare calendari, Music Assistant, Ground Control e permessi in qualsiasi momento in Impostazioni > Utenti e ruoli.",
+  "setupUsersHaPeople": "Persone di Home Assistant",
+  "setupUsersSkipHint": "Salta questo passaggio per mantenere un singolo profilo Amministratore predefinito con accesso completo e senza selettore di profilo sullo schermo.",
+  "setupUsersNone": "Nessuna entità persona trovata in Home Assistant. Verrà usato un profilo Amministratore predefinito e potrai aggiungere utenti in qualsiasi momento in Impostazioni > Utenti e ruoli.",
+  "setupUsersDefaultHeading": "Profilo predefinito",
+  "setupUsersDefaultHelp": "Attivo all'avvio del chiosco o al ritorno in inattività. Scegli Ospite su un pannello a parete condiviso per limitare i visitatori.",
+  "setupUsersGuestOption": "Ospite (permessi limitati)"
+}

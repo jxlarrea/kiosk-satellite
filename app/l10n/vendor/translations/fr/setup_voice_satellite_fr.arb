@@ -1,11 +1,13 @@
 {
   "@@locale": "fr",
-  "setupApplyRecommended": "Appliquer tous les paramètres recommandés",
+  "setupApplyRecommended": "Appliquer les paramètres recommandés pour le kiosque",
   "setupPullRefresh": "Actualisation par glissement",
   "setupAutoplay": "Lecture automatique de l'audio et de la vidéo",
   "setupVoiceLead": "Transformez ce kiosque en assistant vocal pour Home Assistant. Tout peut être modifié plus tard.",
   "setupVoiceAddAgainHint": "Après la configuration, ajoutez ce kiosque dans Home Assistant sous Paramètres, Appareils et services, où il apparaît comme découvert. Si Home Assistant le connaissait déjà, il y demande la nouvelle Clé de chiffrement de la page ESPHome.",
-  "setupRecommendedWall": "Les réglages adaptés à un kiosque mural.",
+  "setupRecommendedWall": "Démarrer avec l'appareil, garder l'écran allumé et optimiser la lecture Home Assistant ainsi que l'exécution en arrière-plan.",
   "setupVoicePipelineHelp": "Le pipeline Assist qui répond au mot de réveil.",
-  "setupVoiceEngineHelp": "Le moteur qui écoute le mot de réveil."
+  "setupVoiceEngineHelp": "Le moteur qui écoute le mot de réveil.",
+  "setupKioskDefaultsHeading": "Paramètres par défaut du kiosque",
+  "setupCustomizeRecommended": "Personnaliser chaque paramètre ({enabled} sur {total} activés)"
 }

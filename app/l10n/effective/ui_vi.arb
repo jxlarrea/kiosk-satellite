@@ -3125,6 +3125,16 @@
     "context": "Common:Actions",
     "description": "Select every item in a multi-selection list."
   },
+  "commonClearAll": "Bỏ chọn tất cả",
+  "@commonClearAll": {
+    "context": "Common:Actions",
+    "description": "Deselect every item in a multi-selection list."
+  },
+  "commonSkip": "Bỏ qua",
+  "@commonSkip": {
+    "context": "Common:Actions",
+    "description": "Button to skip an optional setup step."
+  },
   "dashboardPickerSearch": "Tìm kiếm chế độ xem",
   "@dashboardPickerSearch": {
     "context": "Dashboard picker",
@@ -11846,13 +11856,101 @@
       "remoteAdmin": []
     }
   },
-  "kioskMenuHint": "Vuốt từ cạnh trái để mở menu.",
+  "kioskMenuHint": "Vuốt sang phải để mở Điều khiển nhanh.",
   "@kioskMenuHint": {
     "context": "Kiosk screen > navigation, downloads and status notices",
     "description": "Translate the visible message. Keep placeholders and any technical names unchanged.",
     "x-locations": {
       "device": [
         "Kiosk screen > navigation, downloads and status notices"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "kioskTutorialEyebrow": "Điều hướng Compass",
+  "@kioskTutorialEyebrow": {
+    "context": "Kiosk screen > first-launch Compass tutorial",
+    "description": "Uppercase eyebrow label at the top of the post-onboarding Compass tutorial card. Keep Compass unchanged.",
+    "x-locations": {
+      "device": [
+        "Kiosk screen > first-launch Compass tutorial"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "kioskTutorialTitle": "Vuốt sang phải để mở Điều khiển nhanh",
+  "@kioskTutorialTitle": {
+    "context": "Kiosk screen > first-launch Compass tutorial",
+    "description": "Heading of the post-onboarding Compass tutorial card.",
+    "x-locations": {
+      "device": [
+        "Kiosk screen > first-launch Compass tutorial"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "kioskTutorialBody": "Điều khiển nhanh nằm ở bên trái bảng điều khiển của bạn. Kéo sang phải trên màn hình bất cứ lúc nào để chỉnh độ sáng và âm lượng, chuyển hồ sơ người dùng hoặc mở Cài đặt.",
+  "@kioskTutorialBody": {
+    "context": "Kiosk screen > first-launch Compass tutorial",
+    "description": "Primary explanation on the post-onboarding Compass tutorial card.",
+    "x-locations": {
+      "device": [
+        "Kiosk screen > first-launch Compass tutorial"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "kioskTutorialSides": "Thêm Lịch, Việc cần làm, Thư viện nhạc, Camera hoặc Bảng điều khiển gốc ở bất kỳ phía nào trong Cài đặt > Điều hướng.",
+  "@kioskTutorialSides": {
+    "context": "Kiosk screen > first-launch Compass tutorial",
+    "description": "Secondary paragraph explaining how to place more views around Compass navigation.",
+    "x-locations": {
+      "device": [
+        "Kiosk screen > first-launch Compass tutorial"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "kioskTutorialTopViews": "Màn hình phía trên",
+  "@kioskTutorialTopViews": {
+    "context": "Kiosk screen > first-launch Compass tutorial",
+    "description": "Short label above the animated Compass preview indicating top views.",
+    "x-locations": {
+      "device": [
+        "Kiosk screen > first-launch Compass tutorial"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "kioskTutorialRightBottomViews": "Màn hình bên phải & phía dưới",
+  "@kioskTutorialRightBottomViews": {
+    "context": "Kiosk screen > first-launch Compass tutorial",
+    "description": "Short label below the animated Compass preview indicating right and bottom views.",
+    "x-locations": {
+      "device": [
+        "Kiosk screen > first-launch Compass tutorial"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "kioskTutorialOpenQuickControls": "Mở Điều khiển nhanh",
+  "@kioskTutorialOpenQuickControls": {
+    "context": "Kiosk screen > first-launch Compass tutorial",
+    "description": "Button on the post-onboarding tutorial that opens Quick Controls immediately.",
+    "x-locations": {
+      "device": [
+        "Kiosk screen > first-launch Compass tutorial"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "kioskTutorialGotIt": "Đã hiểu",
+  "@kioskTutorialGotIt": {
+    "context": "Kiosk screen > first-launch Compass tutorial",
+    "description": "Primary button dismissing the post-onboarding Compass tutorial.",
+    "x-locations": {
+      "device": [
+        "Kiosk screen > first-launch Compass tutorial"
       ],
       "remoteAdmin": []
     }
@@ -71395,10 +71493,15 @@
     "context": "First-time setup:Connect",
     "description": "Page heading."
   },
-  "setupConnectLead": "URL cơ sở của phiên bản Home Assistant và mã thông báo truy cập dài hạn, được tạo trong hồ sơ HA của bạn → Bảo mật → Mã thông báo truy cập dài hạn.",
+  "setupConnectLead": "Nhập URL Home Assistant và mã thông báo truy cập dài hạn.",
   "@setupConnectLead": {
     "context": "First-time setup:Connect",
     "description": "Introduction explaining the required credentials."
+  },
+  "setupTokenHelp": "Tạo mã trong Home Assistant tại tab Bảo mật của hồ sơ. Khuyến nghị dùng mã của quản trị viên để có đầy đủ tính năng.",
+  "@setupTokenHelp": {
+    "context": "First-time setup:Connect",
+    "description": "Help text below the long-lived access token field."
   },
   "setupBaseUrl": "URL cơ sở Home Assistant",
   "@setupBaseUrl": {
@@ -71482,7 +71585,7 @@
     "context": "First-time setup:Connect",
     "description": "Error heading when the access token field is empty."
   },
-  "setupEnterTokenHelp": "Trong Home Assistant, hãy mở hồ sơ của bạn → Bảo mật → Mã thông báo truy cập dài hạn để tạo mã mới.",
+  "setupEnterTokenHelp": "Tạo mã trong Home Assistant tại tab Bảo mật của hồ sơ. Khuyến nghị dùng mã của quản trị viên để có đầy đủ tính năng.",
   "@setupEnterTokenHelp": {
     "context": "First-time setup:Connect",
     "description": "Instructions for creating an access token."
@@ -71535,10 +71638,23 @@
       ]
     }
   },
-  "setupDashboardHelp": "Đây là nội dung kiosk sẽ hiển thị khi khởi động.",
+  "setupDashboardHelp": "Hiển thị ở trung tâm điều hướng Compass khi kiosk khởi động.",
   "@setupDashboardHelp": {
     "context": "First-time setup > Dashboard",
     "description": "Translate the setup instruction or control label.",
+    "x-locations": {
+      "device": [
+        "First-time setup > Dashboard"
+      ],
+      "remoteAdmin": [
+        "First-time setup > Dashboard"
+      ]
+    }
+  },
+  "setupDashboardCompassHint": "Điều khiển nhanh nằm ở bên trái bảng điều khiển trung tâm. Thêm Lịch, Việc cần làm, Thư viện nhạc hoặc Bảng điều khiển gốc bất cứ lúc nào trong Cài đặt > Điều hướng.",
+  "@setupDashboardCompassHint": {
+    "context": "First-time setup > Dashboard",
+    "description": "Hint below the dashboard picker explaining Compass navigation.",
     "x-locations": {
       "device": [
         "First-time setup > Dashboard"
@@ -71599,20 +71715,35 @@
     "context": "First-time setup:Navigation",
     "description": "Summary below the connection step label."
   },
+  "setupUsers": "Người dùng",
+  "@setupUsers": {
+    "context": "First-time setup:Navigation",
+    "description": "Users step label."
+  },
+  "setupUsersSummary": "Hồ sơ gia đình",
+  "@setupUsersSummary": {
+    "context": "First-time setup:Navigation",
+    "description": "Summary below the users step label."
+  },
   "setupDashboard": "Bảng điều khiển",
   "@setupDashboard": {
     "context": "First-time setup:Navigation",
     "description": "Dashboard step label."
   },
-  "setupDashboardSummary": "Nội dung kiosk hiển thị",
+  "setupDashboardSummary": "Màn hình trung tâm mặc định",
   "@setupDashboardSummary": {
     "context": "First-time setup:Navigation",
     "description": "Summary below the dashboard step label."
   },
-  "setupRecommendedSummary": "Cài đặt được đề xuất",
+  "setupRecommendedSummary": "Từ đánh thức & mặc định kiosk",
   "@setupRecommendedSummary": {
     "context": "First-time setup:Navigation",
-    "description": "Summary below the recommended settings step."
+    "description": "Summary below the Voice Satellite step on screen kiosks."
+  },
+  "setupVoiceHeadlessSummary": "Trợ lý & từ đánh thức",
+  "@setupVoiceHeadlessSummary": {
+    "context": "First-time setup:Navigation",
+    "description": "Summary below the Voice Satellite step on headless devices."
   },
   "setupPermissions": "Quyền",
   "@setupPermissions": {
@@ -71623,6 +71754,23 @@
   "@setupPermissionsSummary": {
     "context": "First-time setup:Navigation",
     "description": "Summary below the permissions step label."
+  },
+  "setupStepProgress": "Bước {current} / {total}",
+  "@setupStepProgress": {
+    "context": "First-time setup:Navigation",
+    "description": "Step counter shown in the setup wizard footer.",
+    "placeholders": {
+      "current": {
+        "type": "String",
+        "example": "1",
+        "description": "Current 1-based step index."
+      },
+      "total": {
+        "type": "String",
+        "example": "6",
+        "description": "Total number of steps."
+      }
+    }
   },
   "setupPermissionLead": "Android sẽ yêu cầu các quyền này. Mọi quyền đều được yêu cầu ngay từ đầu để kiosk không bao giờ làm gián đoạn bạn về sau.",
   "@setupPermissionLead": {
@@ -72126,7 +72274,47 @@
       ]
     }
   },
-  "setupApplyRecommended": "Áp dụng tất cả cài đặt được đề xuất",
+  "setupUsersHeading": "Ai sử dụng kiosk này?",
+  "@setupUsersHeading": {
+    "context": "First-time setup > Users",
+    "description": "Page heading for the optional Users step."
+  },
+  "setupUsersLead": "Tùy chọn nhập người dùng từ Home Assistant ngay bây giờ. Bạn có thể liên kết lịch, Music Assistant, Ground Control và quyền hạn bất cứ lúc nào trong Cài đặt > Người dùng & vai trò.",
+  "@setupUsersLead": {
+    "context": "First-time setup > Users",
+    "description": "Lead paragraph on the optional Users step. Keep Home Assistant, Music Assistant, Ground Control and Users & Roles unchanged."
+  },
+  "setupUsersHaPeople": "Người dùng Home Assistant",
+  "@setupUsersHaPeople": {
+    "context": "First-time setup > Users",
+    "description": "Section heading above the list of Home Assistant person entities."
+  },
+  "setupUsersSkipHint": "Bỏ qua bước này để giữ một hồ sơ Quản trị viên mặc định duy nhất với toàn quyền truy cập và không hiện nút chuyển hồ sơ trên màn hình.",
+  "@setupUsersSkipHint": {
+    "context": "First-time setup > Users",
+    "description": "Hint shown when no people are selected on the Users step."
+  },
+  "setupUsersNone": "Không tìm thấy thực thể person nào trong Home Assistant. Hồ sơ Quản trị viên mặc định sẽ được sử dụng và bạn có thể thêm người dùng bất cứ lúc nào trong Cài đặt > Người dùng & vai trò.",
+  "@setupUsersNone": {
+    "context": "First-time setup > Users",
+    "description": "Notice shown when Home Assistant returns no person.* entities."
+  },
+  "setupUsersDefaultHeading": "Hồ sơ mặc định",
+  "@setupUsersDefaultHeading": {
+    "context": "First-time setup > Users",
+    "description": "Section heading above the default user dropdown."
+  },
+  "setupUsersDefaultHelp": "Được kích hoạt khi kiosk khởi động hoặc quay về trạng thái chờ. Chọn Khách trên bảng điều khiển dùng chung để giới hạn khách ghé thăm.",
+  "@setupUsersDefaultHelp": {
+    "context": "First-time setup > Users",
+    "description": "Help text below the default user on this kiosk dropdown."
+  },
+  "setupUsersGuestOption": "Khách (quyền hạn giới hạn)",
+  "@setupUsersGuestOption": {
+    "context": "First-time setup > Users",
+    "description": "Dropdown option choosing Guest as the default profile on this kiosk."
+  },
+  "setupApplyRecommended": "Áp dụng cài đặt kiosk được đề xuất",
   "@setupApplyRecommended": {
     "context": "First-time setup > Voice Satellite",
     "description": "Translate the setup instruction or control label.",
@@ -72137,6 +72325,28 @@
       "remoteAdmin": [
         "First-time setup > Voice Satellite"
       ]
+    }
+  },
+  "setupKioskDefaultsHeading": "Mặc định cho kiosk",
+  "@setupKioskDefaultsHeading": {
+    "context": "First-time setup > Voice Satellite",
+    "description": "Section heading above the recommended kiosk settings card."
+  },
+  "setupCustomizeRecommended": "Tùy chỉnh từng cài đặt (đã bật {enabled}/{total})",
+  "@setupCustomizeRecommended": {
+    "context": "First-time setup > Voice Satellite",
+    "description": "Expandable disclosure row for customizing individual recommended kiosk settings.",
+    "placeholders": {
+      "enabled": {
+        "type": "String",
+        "example": "11",
+        "description": "Number of enabled recommended settings."
+      },
+      "total": {
+        "type": "String",
+        "example": "11",
+        "description": "Total number of recommended settings."
+      }
     }
   },
   "setupPullRefresh": "Kéo để làm mới",
@@ -72175,7 +72385,7 @@
     "context": "Setup > Voice Satellite",
     "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
   },
-  "setupRecommendedWall": "Các cài đặt phù hợp cho kiosk treo tường.",
+  "setupRecommendedWall": "Khởi động cùng thiết bị, luôn bật màn hình và tối ưu phát nội dung Home Assistant cùng điện năng chạy nền.",
   "@setupRecommendedWall": {
     "context": "Setup > Voice Satellite",
     "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."

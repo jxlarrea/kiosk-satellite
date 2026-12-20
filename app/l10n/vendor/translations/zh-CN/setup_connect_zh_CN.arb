@@ -1,7 +1,7 @@
 {
   "@@locale": "zh_CN",
   "setupConnectHeading": "连接 Home Assistant",
-  "setupConnectLead": "填写 Home Assistant 服务地址和长期访问令牌。请在 Home Assistant 的“个人资料 → 安全 → 长期访问令牌”中创建令牌。",
+  "setupConnectLead": "输入 Home Assistant 地址与长期访问令牌。",
   "setupBaseUrl": "Home Assistant 基础地址",
   "setupToken": "长期访问令牌",
   "setupScanQr": "扫描二维码",
@@ -18,10 +18,11 @@
   "setupInvalidBaseUrl": "基础地址无效",
   "setupBaseUrlHelp": "这是用于打开 Home Assistant 的地址，例如 https://homeassistant.local:8123",
   "setupEnterToken": "请输入长期访问令牌",
-  "setupEnterTokenHelp": "请在 Home Assistant 的“个人资料 → 安全 → 长期访问令牌”中创建令牌。",
+  "setupEnterTokenHelp": "请在 Home Assistant 个人资料的“安全”选项卡中创建。建议使用管理员令牌以获得完整功能。",
   "setupValidateContinue": "验证并继续",
   "setupUnexpectedResponse": "响应异常（{error}）",
   "baseUrlInvalid": "请输入有效的地址，例如 https://homeassistant.local:8123",
   "baseUrlPath": "仅输入基础地址，不含仪表盘路径。例如：https://homeassistant.local:8123",
-  "baseUrlQuery": "仅输入基础地址，端口后不要添加其他内容。例如：https://homeassistant.local:8123"
+  "baseUrlQuery": "仅输入基础地址，端口后不要添加其他内容。例如：https://homeassistant.local:8123",
+  "setupTokenHelp": "请在 Home Assistant 个人资料的“安全”选项卡中创建。建议使用管理员令牌以获得完整功能。"
 }

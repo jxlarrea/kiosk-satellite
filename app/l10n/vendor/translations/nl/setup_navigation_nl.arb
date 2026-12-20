@@ -4,8 +4,12 @@
   "setupConnect": "Verbinden",
   "setupConnectSummary": "Home Assistant-URL en token",
   "setupDashboard": "Dashboard",
-  "setupDashboardSummary": "Wat de kiosk laat zien",
-  "setupRecommendedSummary": "Aanbevolen instellingen",
+  "setupDashboardSummary": "Standaard centrale weergave",
+  "setupRecommendedSummary": "Activeringswoord & kioskstandaarden",
   "setupPermissions": "Toestemmingen",
-  "setupPermissionsSummary": "Benodigd voor de configuratie"
+  "setupPermissionsSummary": "Benodigd voor de configuratie",
+  "setupUsers": "Gebruikers",
+  "setupUsersSummary": "Gezinsprofielen",
+  "setupVoiceHeadlessSummary": "Assistent & activeringswoord",
+  "setupStepProgress": "Stap {current} van {total}"
 }

@@ -1,8 +1,9 @@
 {
   "@@locale": "fr",
   "setupChooseDashboard": "Choisir un tableau de bord",
-  "setupDashboardHelp": "C'est ce que le kiosque affichera à son démarrage.",
+  "setupDashboardHelp": "Affiché au centre de la navigation Compass au démarrage du kiosque.",
   "setupSelectDashboard": "Sélectionner un tableau de bord",
   "setupSelectDashboardHelp": "Choisissez le tableau de bord que le kiosque affichera. Vous pourrez le modifier plus tard dans Paramètres.",
-  "setupHeadlessGrants": "Cet appareil n'a pas d'écran, Android ne peut donc pas les demander dessus. Accordez chacune par adb, puis terminez ici."
+  "setupHeadlessGrants": "Cet appareil n'a pas d'écran, Android ne peut donc pas les demander dessus. Accordez chacune par adb, puis terminez ici.",
+  "setupDashboardCompassHint": "Les Commandes rapides se trouvent à gauche de votre tableau de bord central. Ajoutez Calendrier, Tâches, Bibliothèque musicale ou Tableaux de bord natifs à tout moment dans Paramètres > Navigation."
 }

@@ -1,0 +1,11 @@
+{
+  "@@locale": "zh_CN",
+  "setupUsersHeading": "谁会使用此终端？",
+  "setupUsersLead": "现在可选择从 Home Assistant 导入成员。你随时可以在“设置 > 用户与角色”中关联日历、Music Assistant、Ground Control 和权限。",
+  "setupUsersHaPeople": "Home Assistant 成员",
+  "setupUsersSkipHint": "跳过此步骤将保留单个默认管理员配置，拥有完整访问权限且不在屏幕上显示切换按钮。",
+  "setupUsersNone": "未在 Home Assistant 中找到 person 实体。系统将使用默认管理员配置，你随时可以在“设置 > 用户与角色”中添加用户。",
+  "setupUsersDefaultHeading": "默认配置",
+  "setupUsersDefaultHelp": "在终端启动或恢复空闲时生效。对于共享墙面面板，可选择“访客”以限制访客权限。",
+  "setupUsersGuestOption": "访客（受限权限）"
+}

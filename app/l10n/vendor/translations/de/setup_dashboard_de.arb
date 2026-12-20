@@ -1,8 +1,9 @@
 {
   "@@locale": "de",
   "setupChooseDashboard": "Dashboard auswählen",
-  "setupDashboardHelp": "Dies ist das Dashboard, das der Kiosk beim Start anzeigt.",
+  "setupDashboardHelp": "Wird beim Start des Kiosks in der Mitte der Compass-Navigation angezeigt.",
   "setupSelectDashboard": "Dashboard auswählen",
   "setupSelectDashboardHelp": "Wähle das Dashboard aus, das der Kiosk anzeigen soll. Du kannst es später in den Einstellungen ändern.",
-  "setupHeadlessGrants": "Dieses Gerät hat keinen Bildschirm, deshalb kann Android dort nicht danach fragen. Erteile jede Berechtigung über adb und schließe dann hier ab."
+  "setupHeadlessGrants": "Dieses Gerät hat keinen Bildschirm, deshalb kann Android dort nicht danach fragen. Erteile jede Berechtigung über adb und schließe dann hier ab.",
+  "setupDashboardCompassHint": "Die Schnellsteuerung liegt links neben deinem zentralen Dashboard. Kalender, Aufgaben, Musikbibliothek oder native Dashboards kannst du jederzeit unter Einstellungen > Navigation hinzufügen."
 }

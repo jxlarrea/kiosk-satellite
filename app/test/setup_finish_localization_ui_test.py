@@ -30,10 +30,6 @@ def api(route):
     if path=='setup/grants':return route.fulfill(json=dict(permissions=perms,grants=grants))
     if path=='setup/password':return route.fulfill(status=password_status,json=dict(token='fixture-token',error='<b>Original password error</b>'))
     if path.startswith('config/import?'):return route.fulfill(status=200 if import_result['ok'] else 400,json=import_result)
-    if path=='setup/grant':
-        assert params==dict(which=['batteryOptimizations'])
-        perms['batteryUnrestricted']=True
-        return route.fulfill(json=dict(ok=True))
     name=path.removeprefix('commands/')
     if name=='requestOsPermissions':
         for k in ['microphone','batteryUnrestricted','notification','displayOverOtherApps','writeSettings','deviceAdmin']:perms[k]=True
@@ -54,7 +50,7 @@ try:
         page.route('**/api/**',api);page.goto(base+'/')
         def label(en):return translated[ids[en]]
         def render(index, password=True):
-            page.evaluate("async args=>{const c=await import('/static/core.js');c.showView('wizard');(await import('/static/localization.js')).setLanguagePreference('es');const {wizard:w}=await import('/static/app.js');w.i=args.index;w.needPassword=args.password;w.vsDetected=true;const m=await import('/static/wizard.js');w.steps=m.wizardSteps();m.wizardRender();}",dict(index=index,password=password))
+            page.evaluate("async args=>{const c=await import('/static/core.js');c.showView('wizard');(await import('/static/localization.js')).setLanguagePreference('es');const {wizard:w}=await import('/static/app.js');w.i=args.index;w.needPassword=args.password;const m=await import('/static/wizard.js');w.steps=m.wizardSteps();m.wizardRender();}",dict(index=index,password=password))
         render(0)
         def narrow():
             page.set_viewport_size(dict(width=390,height=1000))
@@ -63,25 +59,23 @@ try:
         narrow()
         root=page.locator('#wizardBody')
         def row(en):return root.locator('.row').filter(has=page.get_by_text(label(en),exact=True))
-        battery=row('Unrestricted battery')
-        expect(battery).to_contain_text(label('Missing'))
-        expect(row('Display over other apps')).to_contain_text(label('Not offered'))
-        expect(row('Display over other apps')).to_contain_text('adb shell appops set me.jxl.kiosk_satellite SYSTEM_ALERT_WINDOW allow')
-        expect(row('Display over other apps').get_by_role('button')).to_have_count(0)
+        # Welcome no longer duplicates OS permission rows.
+        expect(root.get_by_text(label('Unrestricted battery'), exact=True)).to_have_count(0)
         assert not any(path.startswith('commands/') for path,_ in requests),requests
-        with page.expect_response('**/api/setup/grant'):
-            battery.get_by_role('button',name=label('Grant on device'),exact=True).click()
-        expect(battery).to_contain_text(label('Granted'))
-        expect(battery).to_contain_text(label('Allows the process to run in the background without being paused or killed.'))
-        # A later poll paints translated status again without resetting typed fields.
-        page.locator('#wzPassword').fill('fixture-password')
-        page.wait_for_timeout(5100)
-        expect(battery).to_contain_text(label('Granted'))
-        expect(page.locator('#wzPassword')).to_have_value('fixture-password')
         page.locator('#wizardThemeBtn').click()
         expect(page.locator('#wizardThemeBtn')).to_have_attribute('title',translated['settingsMenuThemeState'].replace('{theme}',translated['drawerThemeDark']))
-        render(4,False)
+
+        # Step 2 (index 1): Connect shows admin token recommendation
+        render(1, False)
+        expect(root).to_contain_text(translated['setupTokenHelp'])
+
+        # Step 6 (index 5): Consolidated Permissions step shows ADB hints and live status
+        render(5, False)
         expect(root).to_contain_text(translated['setupNotificationListening'])
+        expect(row('Display over other apps')).to_contain_text(label('Not offered'))
+        expect(row('Display over other apps')).to_contain_text('adb shell appops set me.jxl.kiosk_satellite SYSTEM_ALERT_WINDOW allow')
+        perms['overlayRequestable'] = True
+        render(5, False)
         expect(root).to_contain_text(translated['setupOverlayBoot'])
         narrow()
         with page.expect_response('**/api/commands/requestOsPermissions'):
@@ -93,6 +87,8 @@ try:
         page.evaluate("async()=>{const {wizard:w}=await import('/static/app.js');w.rec['wake_word.background']=false;w.rec['kiosk.start_on_boot']=false;(await import('/static/wizard.js')).wizardRender();}")
         expect(root).to_contain_text(translated['deviceNotificationsHeld'])
         expect(root).to_contain_text(translated['setupOverlayCrash'])
+
+        # Step 1 (index 0): Restore from backup
         render(0)
         file=root.locator('input[type=file]')
         def upload(value):file.set_input_files(dict(name='backup.json',mimeType='application/json',buffer=value.encode()))
@@ -143,7 +139,6 @@ try:
         upload(json.dumps(backup))
         modal.get_by_role('button',name=translated['commonImport'],exact=True).click()
         expect(page.locator('#importPending h2')).to_have_text(translated['setupFinishOnDevice'])
-        # Both cold boot and authenticated re-entry use setup's language.
         setup.update(importPending=True)
         page.reload()
         page.evaluate("async()=>{(await import('/static/localization.js')).setLanguagePreference('en');await import('/static/main.js');}")
@@ -159,7 +154,6 @@ try:
         assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
         for raw in ['constructor','Granted','<b>Technical detail</b>']:
             assert page.evaluate("async raw=>(await import('/static/localization.js')).setupImportError(raw)",raw)==raw
-        # A password created on the tablet sends the browser back to login.
         password_status=403
         page.evaluate("document.getElementById('importPending').remove()")
         render(0)

@@ -80,27 +80,28 @@ export async function start() {
    (skipped when the device wizard already set one, then it appears after
    login instead). */
 export const WIZ_OPTIONAL = [
-  ['browser.auto_reload_on_error', 'Auto-reload on error'],
-  ['browser.allow_mixed_content', 'Allow mixed content'],
-  ['browser.ignore_ssl_errors', 'Ignore SSL errors'],
-  ['web.autoplay', 'Autoplay audio and video'],
   ['kiosk.start_on_boot', 'Start on boot'],
   ['screen.keep_on', 'Keep screen on'],
   ['wake_word.background', 'Keep listening in the background'],
-  ['remote.enabled', 'Remote management'],
+  ['browser.auto_reload_on_error', 'Auto-reload on error'],
+  ['web.autoplay', 'Autoplay audio and video'],
   ['browser.disable_suspend', 'Keep connected in the background'],
   ['browser.freeze_on_screensaver', 'Pause dashboard during screensaver'],
   ['browser.pause_dashboard_cameras', 'Pause HA dashboard camera streams during screensaver'],
   ['browser.ws_filter', 'Filter dashboard updates'],
+  ['browser.allow_mixed_content', 'Allow mixed content'],
+  ['browser.ignore_ssl_errors', 'Ignore SSL errors'],
 ];
 export const wizard = {
   steps: [], i: 0, needPassword: false,
-  // Step 4: the kiosk as its own voice satellite, on unless turned off.
+  personsLoaded: undefined, haPersons: [], selectedPersons: {}, defaultProfile: 'u_admin',
+  // Step 5: the kiosk as its own voice satellite, on unless turned off.
   voice: true,
   // The Voice Satellite step: undefined until read, false while reading.
   voiceLoaded: undefined,
   pipelines: [], preferredPipeline: null, pipeline: 'preferred',
   engine: 'vswakeword', wakeWords: [], wakeWord: 'ok_nabu',
+  customizeOpen: false,
   rec: Object.fromEntries(WIZ_OPTIONAL.map(([k]) => [k, true])),
   dashboards: [], dashboard: null, dashboardView: '', dashboardViews: null,
 };

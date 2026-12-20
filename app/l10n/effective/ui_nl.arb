@@ -3125,6 +3125,16 @@
     "context": "Common:Actions",
     "description": "Select every item in a multi-selection list."
   },
+  "commonClearAll": "Alles wissen",
+  "@commonClearAll": {
+    "context": "Common:Actions",
+    "description": "Deselect every item in a multi-selection list."
+  },
+  "commonSkip": "Overslaan",
+  "@commonSkip": {
+    "context": "Common:Actions",
+    "description": "Button to skip an optional setup step."
+  },
   "dashboardPickerSearch": "Weergaven zoeken",
   "@dashboardPickerSearch": {
     "context": "Dashboard picker",
@@ -11846,13 +11856,101 @@
       "remoteAdmin": []
     }
   },
-  "kioskMenuHint": "Veeg vanaf de linkerkant om het menu te openen.",
+  "kioskMenuHint": "Veeg naar rechts om Snelle bediening te openen.",
   "@kioskMenuHint": {
     "context": "Kiosk screen > navigation, downloads and status notices",
     "description": "Translate the visible message. Keep placeholders and any technical names unchanged.",
     "x-locations": {
       "device": [
         "Kiosk screen > navigation, downloads and status notices"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "kioskTutorialEyebrow": "Compass-navigatie",
+  "@kioskTutorialEyebrow": {
+    "context": "Kiosk screen > first-launch Compass tutorial",
+    "description": "Uppercase eyebrow label at the top of the post-onboarding Compass tutorial card. Keep Compass unchanged.",
+    "x-locations": {
+      "device": [
+        "Kiosk screen > first-launch Compass tutorial"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "kioskTutorialTitle": "Veeg naar rechts om Snelle bediening te openen",
+  "@kioskTutorialTitle": {
+    "context": "Kiosk screen > first-launch Compass tutorial",
+    "description": "Heading of the post-onboarding Compass tutorial card.",
+    "x-locations": {
+      "device": [
+        "Kiosk screen > first-launch Compass tutorial"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "kioskTutorialBody": "Snelle bediening staat links van je dashboard. Sleep op elk moment naar rechts over het scherm om helderheid en volume aan te passen, van gebruikersprofiel te wisselen of Instellingen te openen.",
+  "@kioskTutorialBody": {
+    "context": "Kiosk screen > first-launch Compass tutorial",
+    "description": "Primary explanation on the post-onboarding Compass tutorial card.",
+    "x-locations": {
+      "device": [
+        "Kiosk screen > first-launch Compass tutorial"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "kioskTutorialSides": "Voeg Agenda, Taken, Muziekbibliotheek, Camera's of Native dashboards aan elke zijde toe via Instellingen > Navigatie.",
+  "@kioskTutorialSides": {
+    "context": "Kiosk screen > first-launch Compass tutorial",
+    "description": "Secondary paragraph explaining how to place more views around Compass navigation.",
+    "x-locations": {
+      "device": [
+        "Kiosk screen > first-launch Compass tutorial"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "kioskTutorialTopViews": "Weergaven boven",
+  "@kioskTutorialTopViews": {
+    "context": "Kiosk screen > first-launch Compass tutorial",
+    "description": "Short label above the animated Compass preview indicating top views.",
+    "x-locations": {
+      "device": [
+        "Kiosk screen > first-launch Compass tutorial"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "kioskTutorialRightBottomViews": "Weergaven rechts & onder",
+  "@kioskTutorialRightBottomViews": {
+    "context": "Kiosk screen > first-launch Compass tutorial",
+    "description": "Short label below the animated Compass preview indicating right and bottom views.",
+    "x-locations": {
+      "device": [
+        "Kiosk screen > first-launch Compass tutorial"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "kioskTutorialOpenQuickControls": "Snelle bediening openen",
+  "@kioskTutorialOpenQuickControls": {
+    "context": "Kiosk screen > first-launch Compass tutorial",
+    "description": "Button on the post-onboarding tutorial that opens Quick Controls immediately.",
+    "x-locations": {
+      "device": [
+        "Kiosk screen > first-launch Compass tutorial"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "kioskTutorialGotIt": "Begrepen",
+  "@kioskTutorialGotIt": {
+    "context": "Kiosk screen > first-launch Compass tutorial",
+    "description": "Primary button dismissing the post-onboarding Compass tutorial.",
+    "x-locations": {
+      "device": [
+        "Kiosk screen > first-launch Compass tutorial"
       ],
       "remoteAdmin": []
     }
@@ -71395,10 +71493,15 @@
     "context": "First-time setup:Connect",
     "description": "Page heading."
   },
-  "setupConnectLead": "Voer de basis-URL van je instantie in en een langdurig toegangstoken dat je hebt aangemaakt via je HA-profiel > Beveiliging > Langdurige toegangstokens.",
+  "setupConnectLead": "Voer je Home Assistant-URL en een langdurig toegangstoken in.",
   "@setupConnectLead": {
     "context": "First-time setup:Connect",
     "description": "Introduction explaining the required credentials."
+  },
+  "setupTokenHelp": "Maak er een aan in Home Assistant op het tabblad Beveiliging van je profiel. Een beheerderstoken wordt aanbevolen voor volledige functionaliteit.",
+  "@setupTokenHelp": {
+    "context": "First-time setup:Connect",
+    "description": "Help text below the long-lived access token field."
   },
   "setupBaseUrl": "Basis-URL van Home Assistant",
   "@setupBaseUrl": {
@@ -71482,7 +71585,7 @@
     "context": "First-time setup:Connect",
     "description": "Error heading when the access token field is empty."
   },
-  "setupEnterTokenHelp": "Open in Home Assistant je profiel > Beveiliging > Langdurige toegangstokens om een token aan te maken.",
+  "setupEnterTokenHelp": "Maak er een aan in Home Assistant op het tabblad Beveiliging van je profiel. Een beheerderstoken wordt aanbevolen voor volledige functionaliteit.",
   "@setupEnterTokenHelp": {
     "context": "First-time setup:Connect",
     "description": "Instructions for creating an access token."
@@ -71535,10 +71638,23 @@
       ]
     }
   },
-  "setupDashboardHelp": "Dit dashboard wordt weergegeven wanneer de kiosk wordt gestart.",
+  "setupDashboardHelp": "Wordt in het midden van Compass-navigatie getoond wanneer de kiosk start.",
   "@setupDashboardHelp": {
     "context": "First-time setup > Dashboard",
     "description": "Translate the setup instruction or control label.",
+    "x-locations": {
+      "device": [
+        "First-time setup > Dashboard"
+      ],
+      "remoteAdmin": [
+        "First-time setup > Dashboard"
+      ]
+    }
+  },
+  "setupDashboardCompassHint": "Snelle bediening staat links van je centrale dashboard. Voeg Agenda, Taken, Muziekbibliotheek of Native dashboards op elk moment toe via Instellingen > Navigatie.",
+  "@setupDashboardCompassHint": {
+    "context": "First-time setup > Dashboard",
+    "description": "Hint below the dashboard picker explaining Compass navigation.",
     "x-locations": {
       "device": [
         "First-time setup > Dashboard"
@@ -71599,20 +71715,35 @@
     "context": "First-time setup:Navigation",
     "description": "Summary below the connection step label."
   },
+  "setupUsers": "Gebruikers",
+  "@setupUsers": {
+    "context": "First-time setup:Navigation",
+    "description": "Users step label."
+  },
+  "setupUsersSummary": "Gezinsprofielen",
+  "@setupUsersSummary": {
+    "context": "First-time setup:Navigation",
+    "description": "Summary below the users step label."
+  },
   "setupDashboard": "Dashboard",
   "@setupDashboard": {
     "context": "First-time setup:Navigation",
     "description": "Dashboard step label."
   },
-  "setupDashboardSummary": "Wat de kiosk laat zien",
+  "setupDashboardSummary": "Standaard centrale weergave",
   "@setupDashboardSummary": {
     "context": "First-time setup:Navigation",
     "description": "Summary below the dashboard step label."
   },
-  "setupRecommendedSummary": "Aanbevolen instellingen",
+  "setupRecommendedSummary": "Activeringswoord & kioskstandaarden",
   "@setupRecommendedSummary": {
     "context": "First-time setup:Navigation",
-    "description": "Summary below the recommended settings step."
+    "description": "Summary below the Voice Satellite step on screen kiosks."
+  },
+  "setupVoiceHeadlessSummary": "Assistent & activeringswoord",
+  "@setupVoiceHeadlessSummary": {
+    "context": "First-time setup:Navigation",
+    "description": "Summary below the Voice Satellite step on headless devices."
   },
   "setupPermissions": "Toestemmingen",
   "@setupPermissions": {
@@ -71623,6 +71754,23 @@
   "@setupPermissionsSummary": {
     "context": "First-time setup:Navigation",
     "description": "Summary below the permissions step label."
+  },
+  "setupStepProgress": "Stap {current} van {total}",
+  "@setupStepProgress": {
+    "context": "First-time setup:Navigation",
+    "description": "Step counter shown in the setup wizard footer.",
+    "placeholders": {
+      "current": {
+        "type": "String",
+        "example": "1",
+        "description": "Current 1-based step index."
+      },
+      "total": {
+        "type": "String",
+        "example": "6",
+        "description": "Total number of steps."
+      }
+    }
   },
   "setupPermissionLead": "Android zal om deze toestemmingen vragen. Alles wordt vooraf gevraagd, zodat de kiosk je later nooit onderbreekt.",
   "@setupPermissionLead": {
@@ -72126,7 +72274,47 @@
       ]
     }
   },
-  "setupApplyRecommended": "Alle aanbevolen instellingen toepassen",
+  "setupUsersHeading": "Wie gebruikt deze kiosk?",
+  "@setupUsersHeading": {
+    "context": "First-time setup > Users",
+    "description": "Page heading for the optional Users step."
+  },
+  "setupUsersLead": "Importeer optioneel nu personen uit Home Assistant. Je kunt agenda's, Music Assistant, Ground Control en rechten op elk moment koppelen via Instellingen > Gebruikers & rollen.",
+  "@setupUsersLead": {
+    "context": "First-time setup > Users",
+    "description": "Lead paragraph on the optional Users step. Keep Home Assistant, Music Assistant, Ground Control and Users & Roles unchanged."
+  },
+  "setupUsersHaPeople": "Home Assistant-personen",
+  "@setupUsersHaPeople": {
+    "context": "First-time setup > Users",
+    "description": "Section heading above the list of Home Assistant person entities."
+  },
+  "setupUsersSkipHint": "Sla deze stap over om één standaard Beheerder-profiel met volledige toegang te behouden zonder profielkiezer op het scherm.",
+  "@setupUsersSkipHint": {
+    "context": "First-time setup > Users",
+    "description": "Hint shown when no people are selected on the Users step."
+  },
+  "setupUsersNone": "Geen persoonsentiteiten gevonden in Home Assistant. Er wordt een standaard Beheerder-profiel gebruikt en je kunt op elk moment gebruikers toevoegen via Instellingen > Gebruikers & rollen.",
+  "@setupUsersNone": {
+    "context": "First-time setup > Users",
+    "description": "Notice shown when Home Assistant returns no person.* entities."
+  },
+  "setupUsersDefaultHeading": "Standaardprofiel",
+  "@setupUsersDefaultHeading": {
+    "context": "First-time setup > Users",
+    "description": "Section heading above the default user dropdown."
+  },
+  "setupUsersDefaultHelp": "Actief wanneer de kiosk opstart of terugkeert naar inactiviteit. Kies Gast op een gedeeld wandpaneel om bezoekers te beperken.",
+  "@setupUsersDefaultHelp": {
+    "context": "First-time setup > Users",
+    "description": "Help text below the default user on this kiosk dropdown."
+  },
+  "setupUsersGuestOption": "Gast (beperkte rechten)",
+  "@setupUsersGuestOption": {
+    "context": "First-time setup > Users",
+    "description": "Dropdown option choosing Guest as the default profile on this kiosk."
+  },
+  "setupApplyRecommended": "Aanbevolen kioskinstellingen toepassen",
   "@setupApplyRecommended": {
     "context": "First-time setup > Voice Satellite",
     "description": "Translate the setup instruction or control label.",
@@ -72137,6 +72325,28 @@
       "remoteAdmin": [
         "First-time setup > Voice Satellite"
       ]
+    }
+  },
+  "setupKioskDefaultsHeading": "Kioskstandaarden",
+  "@setupKioskDefaultsHeading": {
+    "context": "First-time setup > Voice Satellite",
+    "description": "Section heading above the recommended kiosk settings card."
+  },
+  "setupCustomizeRecommended": "Afzonderlijke instellingen aanpassen ({enabled} van {total} ingeschakeld)",
+  "@setupCustomizeRecommended": {
+    "context": "First-time setup > Voice Satellite",
+    "description": "Expandable disclosure row for customizing individual recommended kiosk settings.",
+    "placeholders": {
+      "enabled": {
+        "type": "String",
+        "example": "11",
+        "description": "Number of enabled recommended settings."
+      },
+      "total": {
+        "type": "String",
+        "example": "11",
+        "description": "Total number of recommended settings."
+      }
     }
   },
   "setupPullRefresh": "Trekken om te vernieuwen",
@@ -72175,7 +72385,7 @@
     "context": "Setup > Voice Satellite",
     "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
   },
-  "setupRecommendedWall": "Aanbevolen instellingen voor een kiosk aan de muur.",
+  "setupRecommendedWall": "Starten bij opstarten, scherm aan houden en Home Assistant-weergave en achtergrondgebruik optimaliseren.",
   "@setupRecommendedWall": {
     "context": "Setup > Voice Satellite",
     "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."

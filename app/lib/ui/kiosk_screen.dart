@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:collection';
 import 'dart:convert';
+import 'dart:io' show Platform;
 import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
@@ -24,6 +25,7 @@ import 'native_dashboard/confirm_dialog.dart';
 import 'native_dashboard/more_info.dart';
 import 'native_dashboard/popup_card.dart';
 import 'music_library_overlay.dart';
+import '../core/headless.dart';
 import '../core/permissions.dart';
 
 import '../app_container.dart';
@@ -97,7 +99,7 @@ import 'voice_timer_overlay.dart';
 import 'web_console_panel.dart';
 import 'webview_server_trust.dart';
 import 'compass/compass_controller.dart';
-import '../managers/navigation/compass_layout.dart';
+import 'compass/compass_tutorial_overlay.dart';
 import 'compass/compass_stage.dart';
 import '../managers/browser/compass_page_script.dart';
 import '../managers/device/webview_freeze.dart';
@@ -112,17 +114,20 @@ final kioskRouteObserver = RouteObserver<ModalRoute<void>>();
 /// The kiosk itself: a fullscreen WebView with the JS bridge, the
 /// screensaver overlay, and a slide-out menu (swipe from the left edge —
 /// Fully Kiosk behavior).
+const compassTutorialDismissedKey = 'compass_tutorial_dismissed';
+
 class KioskScreen extends StatefulWidget {
   const KioskScreen({
     super.key,
     required this.container,
-    this.showMenuHint = false,
+    this.showMenuHint,
   });
 
   final AppContainer container;
 
-  /// Show the menu-gesture hint once (set when arriving from the wizard).
-  final bool showMenuHint;
+  /// Optional override for showing the first-launch Compass tutorial. When
+  /// omitted, the tutorial appears whenever it has not been dismissed before.
+  final bool? showMenuHint;
 
   @override
   State<KioskScreen> createState() => _KioskScreenState();
@@ -131,6 +136,24 @@ class KioskScreen extends StatefulWidget {
 class _KioskScreenState extends State<KioskScreen>
     with SingleTickerProviderStateMixin, RouteAware {
   AppContainer get c => widget.container;
+
+  late bool _tutorialOpen = _shouldShowTutorial();
+
+  bool _shouldShowTutorial() {
+    if (Headless.active) return false;
+    final stored = c.settings.internal(compassTutorialDismissedKey);
+    if (stored == '1') return false;
+    if (widget.showMenuHint != null) return widget.showMenuHint!;
+    if (stored == '0') return true;
+    return !Platform.environment.containsKey('FLUTTER_TEST');
+  }
+
+  void _dismissTutorial() {
+    unawaited(c.settings.setInternal(compassTutorialDismissedKey, '1'));
+    if (_tutorialOpen && mounted) {
+      setState(() => _tutorialOpen = false);
+    }
+  }
 
   @override
   void didChangeDependencies() {
@@ -389,6 +412,10 @@ class _KioskScreenState extends State<KioskScreen>
     // An element of the dashboard in fullscreen covers everything here,
     // so back first takes it out, as Back does in a browser. Anything else
     // would act on what cannot be seen (issue #1461).
+    if (_tutorialOpen) {
+      _dismissTutorial();
+      return;
+    }
     if (c.browser.exitPageFullscreen('back')) return;
     // A question a native dashboard's action asks is on top of it all:
     // back leaves it unanswered.
@@ -1076,15 +1103,11 @@ class _KioskScreenState extends State<KioskScreen>
       }
     };
 
-    if (widget.showMenuHint) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted) return;
-        showToast(
-          context,
-          title: l10n(context).kioskTip,
-          message: l10n(context).kioskMenuHint,
-          duration: const Duration(seconds: 10),
-        );
+    if (_tutorialOpen) {
+      _compass.menuVisible.addListener(() {
+        if (_tutorialOpen && _compass.menuVisible.value && mounted) {
+          _dismissTutorial();
+        }
       });
     }
   }
@@ -1764,9 +1787,7 @@ class _KioskScreenState extends State<KioskScreen>
     }
     // Compass has no drawer: the gesture earns the full Quick Controls view,
     // or Settings itself when the layout holds no Quick Controls.
-    if (_compass.layout.holds(CompassView.menu)) {
-      await _compass.goMenu(unlocked: true);
-    } else {
+    if (!await _compass.goMenu(unlocked: true)) {
       await _openSettings();
     }
   }
@@ -2276,6 +2297,14 @@ class _KioskScreenState extends State<KioskScreen>
                     // between (the camera view included). Only drawn while
                     // a swipe is under way.
                     CompassStageView(controller: _compass),
+                    if (_tutorialOpen)
+                      CompassTutorialOverlay(
+                        onDismiss: _dismissTutorial,
+                        onOpenQuickControls: () {
+                          _dismissTutorial();
+                          unawaited(_compass.goMenu());
+                        },
+                      ),
                     // The camera preview a face wake leaves behind
                     // (discussion #371): over the screensaver, whose fade
                     // out it appears through, and answering no touch.

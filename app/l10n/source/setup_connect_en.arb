@@ -5,10 +5,15 @@
     "context": "First-time setup:Connect",
     "description": "Page heading."
   },
-  "setupConnectLead": "The base URL of your instance and a long-lived access token, created under your HA profile → Security → Long-lived access tokens.",
+  "setupConnectLead": "Enter your Home Assistant URL and a long-lived access token.",
   "@setupConnectLead": {
     "context": "First-time setup:Connect",
     "description": "Introduction explaining the required credentials."
+  },
+  "setupTokenHelp": "Create one in Home Assistant under your profile's Security tab. An admin token is recommended for full functionality.",
+  "@setupTokenHelp": {
+    "context": "First-time setup:Connect",
+    "description": "Help text below the long-lived access token field."
   },
   "setupBaseUrl": "Home Assistant base URL",
   "@setupBaseUrl": {
@@ -92,7 +97,7 @@
     "context": "First-time setup:Connect",
     "description": "Error heading when the access token field is empty."
   },
-  "setupEnterTokenHelp": "In Home Assistant, open your profile → Security → Long-lived access tokens to create one.",
+  "setupEnterTokenHelp": "Create one in Home Assistant under your profile's Security tab. An admin token is recommended for full functionality.",
   "@setupEnterTokenHelp": {
     "context": "First-time setup:Connect",
     "description": "Instructions for creating an access token."

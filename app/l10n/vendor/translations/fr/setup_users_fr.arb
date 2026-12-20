@@ -1,0 +1,11 @@
+{
+  "@@locale": "fr",
+  "setupUsersHeading": "Qui utilise ce kiosque ?",
+  "setupUsersLead": "Importez si vous le souhaitez des personnes depuis Home Assistant dès maintenant. Vous pourrez lier calendriers, Music Assistant, Ground Control et autorisations à tout moment dans Paramètres > Utilisateurs et rôles.",
+  "setupUsersHaPeople": "Personnes Home Assistant",
+  "setupUsersSkipHint": "Ignorez cette étape pour conserver un profil Administrateur unique avec accès complet et sans sélecteur de profil à l'écran.",
+  "setupUsersNone": "Aucune entité personne n'a été trouvée dans Home Assistant. Un profil Administrateur par défaut sera utilisé et vous pourrez ajouter des utilisateurs à tout moment dans Paramètres > Utilisateurs et rôles.",
+  "setupUsersDefaultHeading": "Profil par défaut",
+  "setupUsersDefaultHelp": "Actif au démarrage du kiosque ou au retour en veille. Choisissez Invité sur un écran mural partagé pour restreindre les visiteurs.",
+  "setupUsersGuestOption": "Invité (autorisations restreintes)"
+}

@@ -1,0 +1,43 @@
+{
+  "@@locale": "en",
+  "setupUsersHeading": "Who uses this kiosk?",
+  "@setupUsersHeading": {
+    "context": "First-time setup > Users",
+    "description": "Page heading for the optional Users step."
+  },
+  "setupUsersLead": "Optionally import people from Home Assistant now. You can link calendars, Music Assistant, Ground Control and permissions anytime in Settings > Users & Roles.",
+  "@setupUsersLead": {
+    "context": "First-time setup > Users",
+    "description": "Lead paragraph on the optional Users step. Keep Home Assistant, Music Assistant, Ground Control and Users & Roles unchanged."
+  },
+  "setupUsersHaPeople": "Home Assistant people",
+  "@setupUsersHaPeople": {
+    "context": "First-time setup > Users",
+    "description": "Section heading above the list of Home Assistant person entities."
+  },
+  "setupUsersSkipHint": "Skip this step to keep a single default Admin profile with full access and no profile switcher on screen.",
+  "@setupUsersSkipHint": {
+    "context": "First-time setup > Users",
+    "description": "Hint shown when no people are selected on the Users step."
+  },
+  "setupUsersNone": "No person entities were found in Home Assistant. A default Admin profile will be used and you can add users anytime in Settings > Users & Roles.",
+  "@setupUsersNone": {
+    "context": "First-time setup > Users",
+    "description": "Notice shown when Home Assistant returns no person.* entities."
+  },
+  "setupUsersDefaultHeading": "Default profile",
+  "@setupUsersDefaultHeading": {
+    "context": "First-time setup > Users",
+    "description": "Section heading above the default user dropdown."
+  },
+  "setupUsersDefaultHelp": "Active when the kiosk starts or returns to idle. Choose Guest on a shared wall panel to restrict visitors.",
+  "@setupUsersDefaultHelp": {
+    "context": "First-time setup > Users",
+    "description": "Help text below the default user on this kiosk dropdown."
+  },
+  "setupUsersGuestOption": "Guest (restricted permissions)",
+  "@setupUsersGuestOption": {
+    "context": "First-time setup > Users",
+    "description": "Dropdown option choosing Guest as the default profile on this kiosk."
+  }
+}

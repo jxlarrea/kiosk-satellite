@@ -1,11 +1,13 @@
 {
   "@@locale": "nl",
-  "setupApplyRecommended": "Alle aanbevolen instellingen toepassen",
+  "setupApplyRecommended": "Aanbevolen kioskinstellingen toepassen",
   "setupPullRefresh": "Trekken om te vernieuwen",
   "setupAutoplay": "Automatisch afspelen van audio en video",
   "setupVoiceLead": "Maak van deze kiosk een spraakassistent voor Home Assistant. Alles kan later worden gewijzigd.",
   "setupVoiceAddAgainHint": "Voeg deze kiosk na de installatie toe in Home Assistant via Instellingen → Apparaten en diensten. De kiosk verschijnt daar als ontdekt apparaat. Kende Home Assistant de kiosk al, dan vraagt het daar om de nieuwe Versleutelingssleutel van de ESPHome-pagina.",
-  "setupRecommendedWall": "Aanbevolen instellingen voor een kiosk aan de muur.",
+  "setupRecommendedWall": "Starten bij opstarten, scherm aan houden en Home Assistant-weergave en achtergrondgebruik optimaliseren.",
   "setupVoicePipelineHelp": "De Assist-pijplijn die op het wekwoord reageert.",
-  "setupVoiceEngineHelp": "De engine die luistert naar het wekwoord."
+  "setupVoiceEngineHelp": "De engine die luistert naar het wekwoord.",
+  "setupKioskDefaultsHeading": "Kioskstandaarden",
+  "setupCustomizeRecommended": "Afzonderlijke instellingen aanpassen ({enabled} van {total} ingeschakeld)"
 }

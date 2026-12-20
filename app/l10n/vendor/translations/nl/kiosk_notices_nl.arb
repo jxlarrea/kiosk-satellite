@@ -11,11 +11,19 @@
   "kioskDownloading": "Downloaden",
   "kioskOpen": "Openen",
   "kioskTip": "Tip",
-  "kioskMenuHint": "Veeg vanaf de linkerkant om het menu te openen.",
+  "kioskMenuHint": "Veeg naar rechts om Snelle bediening te openen.",
   "kioskUnknownLink": "Onbekende kiosk-link",
   "kioskOpenAppFailed": "Kon de app niet openen",
   "kioskWebViewMissing": "Android System WebView is niet geïnstalleerd",
   "kioskWebViewMissingHelp": "Dit apparaat heeft geen WebView-provider, waardoor Home Assistant niet kan worden weergegeven. Installeer Android System WebView of Chrome en start Kiosk Satellite opnieuw.",
   "kioskDuraSpeedBlocking": "DuraSpeed blokkeert het dashboard",
-  "kioskDuraSpeedBlockingHelp": "DuraSpeed op deze tablet voorkomt dat de dashboardrenderer wordt gestart. Op sommige tablets is hiervoor geen instellingenpagina beschikbaar. Schakel DuraSpeed eenmalig uit via ADB en start Kiosk Satellite daarna opnieuw:"
+  "kioskDuraSpeedBlockingHelp": "DuraSpeed op deze tablet voorkomt dat de dashboardrenderer wordt gestart. Op sommige tablets is hiervoor geen instellingenpagina beschikbaar. Schakel DuraSpeed eenmalig uit via ADB en start Kiosk Satellite daarna opnieuw:",
+  "kioskTutorialEyebrow": "Compass-navigatie",
+  "kioskTutorialTitle": "Veeg naar rechts om Snelle bediening te openen",
+  "kioskTutorialBody": "Snelle bediening staat links van je dashboard. Sleep op elk moment naar rechts over het scherm om helderheid en volume aan te passen, van gebruikersprofiel te wisselen of Instellingen te openen.",
+  "kioskTutorialSides": "Voeg Agenda, Taken, Muziekbibliotheek, Camera's of Native dashboards aan elke zijde toe via Instellingen > Navigatie.",
+  "kioskTutorialTopViews": "Weergaven boven",
+  "kioskTutorialRightBottomViews": "Weergaven rechts & onder",
+  "kioskTutorialOpenQuickControls": "Snelle bediening openen",
+  "kioskTutorialGotIt": "Begrepen"
 }

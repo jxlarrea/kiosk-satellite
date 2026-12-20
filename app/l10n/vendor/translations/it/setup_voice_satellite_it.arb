@@ -1,11 +1,13 @@
 {
   "@@locale": "it",
-  "setupApplyRecommended": "Applica tutte le impostazioni consigliate",
+  "setupApplyRecommended": "Applica le impostazioni consigliate per il chiosco",
   "setupPullRefresh": "Trascina per aggiornare",
   "setupAutoplay": "Riproduzione automatica di audio e video",
   "setupVoiceLead": "Trasforma questo kiosk in un assistente vocale per Home Assistant. Puoi cambiare tutto in seguito.",
   "setupVoiceAddAgainHint": "Dopo la configurazione, aggiungi questo kiosk in Home Assistant in Impostazioni, Dispositivi e servizi, dove compare come rilevato. Se Home Assistant lo aveva già, lì ti chiede la nuova Chiave di crittografia dalla pagina ESPHome.",
-  "setupRecommendedWall": "Le impostazioni adatte a un kiosk a parete.",
+  "setupRecommendedWall": "Avvia all'accensione, mantieni lo schermo acceso e ottimizza la riproduzione di Home Assistant e i consumi in background.",
   "setupVoicePipelineHelp": "La pipeline di Assist che risponde alla parola di attivazione.",
-  "setupVoiceEngineHelp": "Il motore che ascolta la parola di attivazione."
+  "setupVoiceEngineHelp": "Il motore che ascolta la parola di attivazione.",
+  "setupKioskDefaultsHeading": "Impostazioni predefinite del chiosco",
+  "setupCustomizeRecommended": "Personalizza singole impostazioni ({enabled} su {total} attive)"
 }

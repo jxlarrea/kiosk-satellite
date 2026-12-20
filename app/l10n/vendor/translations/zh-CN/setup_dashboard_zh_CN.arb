@@ -1,8 +1,9 @@
 {
   "@@locale": "zh_CN",
   "setupChooseDashboard": "选择仪表盘",
-  "setupDashboardHelp": "Kiosk 启动时会显示此内容。",
+  "setupDashboardHelp": "终端启动时显示在 Compass 导航的中心位置。",
   "setupSelectDashboard": "选择仪表盘",
   "setupSelectDashboardHelp": "选择 Kiosk 显示的仪表盘，之后可在设置中更改。",
-  "setupHeadlessGrants": "此设备没有屏幕，因此 Android 无法在设备上请求这些权限。请通过 adb 逐一授予，然后在此完成。"
+  "setupHeadlessGrants": "此设备没有屏幕，因此 Android 无法在设备上请求这些权限。请通过 adb 逐一授予，然后在此完成。",
+  "setupDashboardCompassHint": "快捷控制位于中心面板左侧。你随时可以在“设置 > 导航”中添加日历、待办事项、音乐库或原生面板。"
 }

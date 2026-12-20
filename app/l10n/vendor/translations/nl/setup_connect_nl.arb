@@ -1,7 +1,7 @@
 {
   "@@locale": "nl",
   "setupConnectHeading": "Verbinden met Home Assistant",
-  "setupConnectLead": "Voer de basis-URL van je instantie in en een langdurig toegangstoken dat je hebt aangemaakt via je HA-profiel > Beveiliging > Langdurige toegangstokens.",
+  "setupConnectLead": "Voer je Home Assistant-URL en een langdurig toegangstoken in.",
   "setupBaseUrl": "Basis-URL van Home Assistant",
   "setupToken": "Langdurig toegangstoken",
   "setupScanQr": "Scan de QR-code",
@@ -18,10 +18,11 @@
   "setupInvalidBaseUrl": "Ongeldige basis-URL",
   "setupBaseUrlHelp": "Dit is het adres waarmee je Home Assistant opent, bijvoorbeeld https://homeassistant.local:8123.",
   "setupEnterToken": "Voer een langdurig toegangstoken in",
-  "setupEnterTokenHelp": "Open in Home Assistant je profiel > Beveiliging > Langdurige toegangstokens om een token aan te maken.",
+  "setupEnterTokenHelp": "Maak er een aan in Home Assistant op het tabblad Beveiliging van je profiel. Een beheerderstoken wordt aanbevolen voor volledige functionaliteit.",
   "setupValidateContinue": "Controleren en doorgaan",
   "setupUnexpectedResponse": "Onverwacht antwoord ({error})",
   "baseUrlInvalid": "Voer een geldige URL in, bijvoorbeeld https://homeassistant.local:8123",
   "baseUrlPath": "Voer alleen de basis-URL in, zonder dashboardpad. Voorbeeld: https://homeassistant.local:8123",
-  "baseUrlQuery": "Voer alleen de basis-URL in, zonder iets achter de poort. Voorbeeld: https://homeassistant.local:8123"
+  "baseUrlQuery": "Voer alleen de basis-URL in, zonder iets achter de poort. Voorbeeld: https://homeassistant.local:8123",
+  "setupTokenHelp": "Maak er een aan in Home Assistant op het tabblad Beveiliging van je profiel. Een beheerderstoken wordt aanbevolen voor volledige functionaliteit."
 }

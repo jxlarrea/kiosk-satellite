@@ -4,8 +4,12 @@
   "setupConnect": "Verbinden",
   "setupConnectSummary": "Home-Assistant-URL und Token",
   "setupDashboard": "Dashboard",
-  "setupDashboardSummary": "Was der Kiosk anzeigt",
-  "setupRecommendedSummary": "Empfohlene Einstellungen",
+  "setupDashboardSummary": "Standard-Ansicht in der Mitte",
+  "setupRecommendedSummary": "Aktivierungswort & Kiosk-Standards",
   "setupPermissions": "Berechtigungen",
-  "setupPermissionsSummary": "Erforderlich für die Einrichtung"
+  "setupPermissionsSummary": "Erforderlich für die Einrichtung",
+  "setupUsers": "Benutzer",
+  "setupUsersSummary": "Haushaltsprofile",
+  "setupVoiceHeadlessSummary": "Assistent & Aktivierungswort",
+  "setupStepProgress": "Schritt {current} von {total}"
 }

@@ -1,8 +1,9 @@
 {
   "@@locale": "pl",
   "setupChooseDashboard": "Wybierz pulpit",
-  "setupDashboardHelp": "To właśnie kiosk wyświetli po uruchomieniu.",
+  "setupDashboardHelp": "Wyświetlany w centrum nawigacji Compass po uruchomieniu kiosku.",
   "setupSelectDashboard": "Wybierz pulpit",
   "setupSelectDashboardHelp": "Wybierz pulpit, który będzie wyświetlany w kiosku. Pulpit można później zmienić w ustawieniach.",
-  "setupHeadlessGrants": "To urządzenie nie ma ekranu, więc Android nie może na nim poprosić o te uprawnienia. Nadaj każde z nich przez adb, a następnie dokończ tutaj."
+  "setupHeadlessGrants": "To urządzenie nie ma ekranu, więc Android nie może na nim poprosić o te uprawnienia. Nadaj każde z nich przez adb, a następnie dokończ tutaj.",
+  "setupDashboardCompassHint": "Szybkie sterowanie znajduje się po lewej stronie środkowego panelu. Kalendarz, Listy zadań, Bibliotekę muzyki lub Natywne panele możesz dodać w dowolnym momencie w Ustawienia > Nawigacja."
 }

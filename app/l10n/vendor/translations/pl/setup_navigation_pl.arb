@@ -4,8 +4,12 @@
   "setupConnect": "Połączenie",
   "setupConnectSummary": "Adres URL i token Home Assistant",
   "setupDashboard": "Pulpit",
-  "setupDashboardSummary": "Co wyświetla kiosk",
-  "setupRecommendedSummary": "Zalecane ustawienia",
+  "setupDashboardSummary": "Domyślny widok środkowy",
+  "setupRecommendedSummary": "Słowo wybudzania i ustawienia kiosku",
   "setupPermissions": "Uprawnienia",
-  "setupPermissionsSummary": "Czego potrzebuje konfiguracja"
+  "setupPermissionsSummary": "Czego potrzebuje konfiguracja",
+  "setupUsers": "Użytkownicy",
+  "setupUsersSummary": "Profile domowników",
+  "setupVoiceHeadlessSummary": "Asystent i słowo wybudzania",
+  "setupStepProgress": "Krok {current} z {total}"
 }

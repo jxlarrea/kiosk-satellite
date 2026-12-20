@@ -690,11 +690,12 @@ export function pickDashboard({ title, selected = null, mode = 'select', showing
 
 // The picker inline (the setup wizard): tapping a view reports it through
 // onPick and checks it. Returns the element.
-export function dashboardPicker({ value, onPick }) {
+export function dashboardPicker({ value, onPick, native = false }) {
   let picker = null;
   picker = buildPicker({
     selected: value ? [value] : [],
     refresh: false,
+    native,
     onPick: (path) => { picker.setSelected([path]); onPick(path); },
   });
   picker.root.classList.add('dp-inline');

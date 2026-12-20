@@ -46,5 +46,7 @@
   "commonLoading": "正在加载…",
   "commonChoose": "选择",
   "dlnaPortInvalid": "请输入 1024 至 65535 之间的端口，或留空",
-  "commonSelectAll": "全选"
+  "commonSelectAll": "全选",
+  "commonClearAll": "全部清除",
+  "commonSkip": "跳过"
 }

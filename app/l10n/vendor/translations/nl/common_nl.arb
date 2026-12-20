@@ -46,5 +46,7 @@
   "commonLoading": "Laden…",
   "commonChoose": "Kiezen",
   "dlnaPortInvalid": "Voer een poort tussen 1024 en 65535 in of laat het veld leeg",
-  "commonSelectAll": "Alles selecteren"
+  "commonSelectAll": "Alles selecteren",
+  "commonClearAll": "Alles wissen",
+  "commonSkip": "Overslaan"
 }

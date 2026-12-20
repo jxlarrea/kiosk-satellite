@@ -7,23 +7,12 @@ import { adbHint, permissionSpecs } from './permissions.js';
 import { askImportOptions } from './pickers.js';
 import { dashboardPicker, loadDashboards } from './dashboard_picker.js';
 
-// The wizard starts light (the product default) whatever an earlier
-// admin session stored; its own toggle flips light/dark, and the choice
-// persists so the app matches after setup.
-// The device wizard's error card, verbatim: what went wrong in bold,
-// what to do about it underneath, on the error tint.
 export function wizFail(title, hint) {
   const err = new Error(title);
   err.hint = hint;
   return err;
 }
 
-// After an onboarding import, the OS permission prompts run on the DEVICE
-// and setup completes there. A full-screen wait (covering the wizard and
-// its Next button - there is nothing to do here) says so and follows along
-// until the device reports itself configured. Shown right after an import
-// and on page load while the device says importPending, so a mid-wait
-// reload does not present an empty wizard as if nothing was imported.
 export function showImportPending(language) {
   if (language !== undefined) setLanguagePreference(language);
   if (document.getElementById('importPending')) return;
@@ -46,7 +35,7 @@ export function showImportPending(language) {
       if (setup.language !== undefined) setLanguagePreference(setup.language);
       paint();
       if (!setup.setupNeeded) { clearInterval(poll); location.reload(); }
-    } catch (_) { /* device may be busy applying; keep polling */ }
+    } catch (_) { /* device may be busy applying */ }
   }, 2000);
 }
 
@@ -98,8 +87,6 @@ $('#wizardThemeBtn').addEventListener('click', () => {
 
 export function wizardRender() {
   const s = wizard.steps[wizard.i];
-  // The rail: one row per step, numbered disc → check when done, the same
-  // shape the on-device wizard and settings rail use.
   const rail = $('#wizardStepsRail');
   rail.innerHTML = '';
   wizard.steps.forEach((step, n) => {
@@ -118,7 +105,6 @@ export function wizardRender() {
     row.append(disc, text);
     rail.appendChild(row);
   });
-  // setupTitle breaks the action from the product name with a newline.
   const brand = $('#wizardBrandTitle');
   brand.textContent = '';
   t('setupTitle').split('\n').forEach((line, n) => {
@@ -126,9 +112,24 @@ export function wizardRender() {
     brand.appendChild(document.createTextNode(line));
   });
   $('#wizardError').textContent = '';
+  const nav = $('.wizard-nav');
+  if (nav) {
+    let counter = document.getElementById('wizardStepCount');
+    if (!counter) {
+      counter = document.createElement('span');
+      counter.id = 'wizardStepCount';
+      counter.style.cssText = 'margin-right:auto; color:var(--muted); font-size:13px;';
+      nav.prepend(counter);
+    }
+    counter.textContent = t('setupStepProgress', {
+      current: wizard.i + 1,
+      total: wizard.steps.length,
+    });
+  }
   $('#wizardBack').textContent = t('commonBack');
   $('#wizardBack').classList.toggle('hidden', wizard.i === 0);
-  $('#wizardNext').textContent = s.nextLabel || t('commonNext');
+  const nextLabel = typeof s.nextLabel === 'function' ? s.nextLabel() : s.nextLabel;
+  $('#wizardNext').textContent = nextLabel || t('commonNext');
   $('#wizardTitle').textContent = s.title;
   $('#wizardLead').textContent = s.lead;
   const body = $('#wizardBody');
@@ -136,7 +137,6 @@ export function wizardRender() {
   s.body(body);
 }
 
-// A group heading above a wizard card, the settings pages' card-title.
 export function wizardHeading(body, text) {
   const h = document.createElement('h2');
   h.className = 'card-title';
@@ -160,7 +160,23 @@ export function wizardField(body, id, type, placeholder) {
   return f;
 }
 
-// The settings pages' own switch control, not a checkbox glyph.
+export function wizardHint(body, text) {
+  const hint = document.createElement('div');
+  hint.style.cssText = 'display:flex; gap:10px; align-items:flex-start; '
+    + 'color:var(--muted); font-size:13px; font-weight:600; '
+    + 'line-height:1.5; padding:0 6px 14px;';
+  hint.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" '
+    + 'fill="none" stroke="currentColor" stroke-width="2" '
+    + 'stroke-linecap="round" style="flex:none; margin-top:1px" '
+    + 'aria-hidden="true"><circle cx="12" cy="12" r="9"/>'
+    + '<path d="M12 8h.01M12 12v4"/></svg>';
+  const hintText = document.createElement('span');
+  hintText.textContent = text;
+  hint.appendChild(hintText);
+  body.appendChild(hint);
+  return hint;
+}
+
 export function wizardToggleRow(label, desc, on, locked, onClick) {
   const row = readOnlyRow(label, desc, '');
   row.querySelector('span').remove();
@@ -178,124 +194,7 @@ export function wizardToggleRow(label, desc, on, locked, onClick) {
   return row;
 }
 
-// The Kiosk Satellite Service under the restore card, mirroring the device
-// wizard: what it is, and the three grants it needs on every install under
-// a row that asks for them outright, each with a button that opens the
-// dialog on the tablet and polls until the grant lands.
-export function wizardServiceCard(b) {
-  const card = wizardCard(b, true);
-  const intro = readOnlyRow(t('deviceServicePage'), t('setupServiceHelp'), '');
-  intro.querySelector('span').remove();
-  card.appendChild(intro);
-  // Before a password exists there is no token, and an api() call would
-  // 401 into logout, which restarts this very wizard: a blink loop. The
-  // server answers two setup-only endpoints in that window instead.
-  const passwordless = () => wizard.needPassword && !state.token;
-  const post = (name, body) => api('/api/commands/' + name,
-    { method: 'POST', body: JSON.stringify(body || {}) })
-    .then((r) => r.json()).catch(() => null);
-  const readAll = async () => {
-    if (passwordless()) {
-      const res = await fetch('api/setup/grants').then((r) => r.ok ? r.json() : null).catch(() => null);
-      return res ? { perms: res.permissions, grants: res.grants || {} } : { perms: null, grants: {} };
-    }
-    const [st, pm] = await Promise.all([post('getServiceStatus'), post('getSystemPermissions')]);
-    return { perms: pm && pm.ok ? pm.data : null, grants: st && st.ok ? (st.data.grants || {}) : {} };
-  };
-  const requestGrant = (ask) => passwordless()
-    ? fetch('api/setup/grant', { method: 'POST', body: JSON.stringify({ which: ask }) }).catch(() => null)
-    : post('requestOsPermissions', { which: ask });
-
-  const grantRow = (key, name, held, missing, idle, ask) => {
-    const row = readOnlyRow(setupText(name), setupText('Checking…'), '');
-    const span = row.querySelector('span');
-    row._render = (granted, needed, adbHint) => {
-      const ok = granted === true;
-      row.querySelector('.name').textContent = setupText(name);
-      // The device has no screen for the grant: the adb command stands in
-      // for the button, and the row is not an error nobody can fix.
-      const urgent = needed && !adbHint;
-      row.querySelector('.desc').textContent =
-        setupText(granted == null ? 'Status unavailable.' : ok ? held : adbHint || (needed ? missing : idle));
-      span.textContent = granted == null ? '' : ok ? setupText("Granted")
-        : adbHint ? setupText("Not offered") : needed ? setupText("Missing") : setupText("Not granted");
-      span.style.cssText = 'white-space:nowrap; color:'
-        + (ok ? 'var(--ok)' : urgent ? 'var(--error)' : 'var(--muted)');
-      row.querySelector('button')?.remove();
-      if (ok || granted == null || adbHint) return;
-      const btn = document.createElement('button');
-      btn.className = 'btn-ghost';
-      btn.textContent = setupText("Grant on device");
-      btn.style.cssText = 'flex-shrink:0;';
-      btn.addEventListener('click', async () => {
-        btn.disabled = true;
-        await requestGrant(ask);
-        let tries = 30;
-        const tick = setInterval(async () => {
-          const all = await refresh();
-          if (all === true || --tries <= 0) clearInterval(tick);
-        }, 2000);
-      });
-      row.appendChild(btn);
-    };
-    card.appendChild(row);
-    return [key, row];
-  };
-  const rows = [
-    grantRow('batteryUnrestricted', 'Unrestricted battery',
-      'Allows the process to run in the background without being paused or killed.',
-      'Android may pause the app when the screen is off, dropping the Home Assistant connection with it.',
-      '', ['batteryOptimizations']),
-    grantRow('displayOverOtherApps', 'Display over other apps',
-      'Kiosk Satellite can bring itself back in the foreground.',
-      'Without this the service cannot relaunch the kiosk after a crash.',
-      'Needed to relaunch the kiosk after a crash.', ['overlay']),
-    grantRow('notification', 'Notifications',
-      "Allows the Kiosk Satellite Service's ongoing notification, which says what it is keeping alive.",
-      "Needed to show the Kiosk Satellite Service's ongoing notification.",
-      '', ['notifications']),
-  ];
-  let grants = {};
-  const refreshGrants = async (p) => {
-    let all = true;
-    const ADB = {
-      batteryUnrestricted: ['batteryRequestable', "This device has no settings screen for it. Grant it over adb: adb shell dumpsys deviceidle whitelist +me.jxl.kiosk_satellite"],
-      displayOverOtherApps: ['overlayRequestable', "This device has no settings screen for it. Grant it over adb: adb shell appops set me.jxl.kiosk_satellite SYSTEM_ALERT_WINDOW allow"],
-    };
-    for (const [key, row] of rows) {
-      const granted = p ? p[key] === true : null;
-      const adb = p && !granted && ADB[key] && p[ADB[key][0]] === false ? ADB[key][1] : null;
-      row._render(granted, grants[key] === true, adb);
-      if (!granted) all = false;
-    }
-    return p ? all : null;
-  };
-  const refresh = async () => {
-    const { perms, grants: g } = await readAll();
-    grants = g || {};
-    return refreshGrants(perms);
-  };
-  // Only while the card is actually on screen: a step change drops it,
-  // and a fall back to the login view leaves the wizard body in the DOM
-  // but hidden, where every poll would just be a 401.
-  const visible = () => card.isConnected && card.offsetParent !== null;
-  if (visible()) refresh();
-  const timer = setInterval(() => {
-    if (!card.isConnected) { clearInterval(timer); return; }
-    if (visible()) refresh();
-  }, 5000);
-}
-
-// The restore path on the wizard's first screen: pick an exported backup
-// and skip the setup entirely. The backup's remote.password and
-// remote.enabled are dropped before upload — importing them could lock out
-// the person mid-wizard (they just typed a different password) or disable
-// the very server this page is talking to. The password chosen on THIS
-// device stays in charge; everything else comes from the file.
 export function wizardRestoreCard(b) {
-  // A rows card with a settings-style row, like the cards around it: a
-  // plain card with a padded row of its own read as a taller, looser
-  // group than its neighbours.
   const card = wizardCard(b, true);
   const row = readOnlyRow(t('setupRestore'),
     setupText("Import a configuration exported from Kiosk Satellite and skip the rest of this wizard."), '');
@@ -341,11 +240,6 @@ export async function wizardRestore(file, btn) {
   btn.disabled = true;
   btn.textContent = setupText("Importing…");
   try {
-    // On the password screen the import runs authenticated, so the typed
-    // password is minted first. needPassword overrides a lingering token
-    // deliberately: the device says no password exists, so any token the
-    // browser still holds is from a previous life of the device (wiped and
-    // being set up again) and would only 401.
     if (!state.token || wizard.needPassword) {
       const password = $('#wzPassword') ? $('#wzPassword').value : '';
       if (password.length < 4) {
@@ -363,13 +257,9 @@ export async function wizardRestore(file, btn) {
     const out = await res.json();
     if (!res.ok) throw wizFail(setupText("Import failed"), out.error ? setupImportError(out.error) : setupText("The file could not be applied."));
     if (out.data && out.data.pendingSetup) {
-      // The settings are in, but the OS permission prompts run on the
-      // DEVICE and the dashboard loads after they are answered there.
       showImportPending();
       return;
     }
-    // Setup is complete (the backup's start URL landed); a reload leaves
-    // the wizard and the stored token walks straight into the admin UI.
     location.reload();
   } catch (e) {
     wizardShowError(e);
@@ -378,9 +268,130 @@ export async function wizardRestore(file, btn) {
   }
 }
 
-// The Voice Satellite step: whether Home Assistant runs the integration
-// (then the migration is offered), its pipelines and the chosen engine's
-// wake words for a new satellite's basics. Read once, when the step shows.
+/* ---- Step 3: Home Assistant Users ---- */
+
+const wizPictures = new Map();
+
+function wizParseRgb(rgb) {
+  const parts = String(rgb || '72,130,132').split(',').map((n) => parseInt(n.trim(), 10));
+  if (parts.length === 3 && parts.every((n) => Number.isFinite(n))) return parts;
+  return [72, 130, 132];
+}
+
+function wizPersonPicture(person) {
+  if (!wizPictures.has(person)) {
+    wizPictures.set(
+      person,
+      cmd('usersPersonPicture', { person }, { timeoutMs: 12000 })
+        .then((r) => (r?.ok && r.data?.data ? `data:${r.data.type || 'image/jpeg'};base64,${r.data.data}` : null))
+        .catch(() => null),
+    );
+  }
+  return wizPictures.get(person);
+}
+
+function wizPersonAvatar(person) {
+  const disc = document.createElement('span');
+  const [r, g, b] = wizParseRgb(person.color);
+  const dim = (c) => Math.round(c * 0.82);
+  disc.className = 'calendar-avatar';
+  disc.setAttribute('aria-hidden', 'true');
+  disc.style.cssText = `box-sizing:border-box; width:38px; height:38px; font-size:14px; flex:none; `
+    + `border:2px solid rgb(${r},${g},${b}); padding:1.5px; background-clip:content-box; `
+    + `background-color:rgb(${dim(r)},${dim(g)},${dim(b)});`;
+  const name = `${person.name || person.entity || ''}`.trim();
+  disc.textContent = name ? [...name][0].toUpperCase() : '?';
+  if (person.entity && person.picture) {
+    wizPersonPicture(person.entity).then((src) => {
+      if (!src || !disc.isConnected) return;
+      disc.classList.add('todo-picture');
+      const img = document.createElement('img');
+      img.alt = '';
+      img.src = src;
+      img.style.borderRadius = '50%';
+      disc.replaceChildren(img);
+    });
+  }
+  return disc;
+}
+
+async function wizardLoadHaPersons() {
+  wizard.personsLoaded = false;
+  const r = await cmd('usersHaPersons', {}).catch(() => null);
+  wizard.personsLoaded = true;
+  const list = Array.isArray(r?.data?.persons) ? r.data.persons : [];
+  wizard.haPersons = list.filter((p) => p && typeof p.entity === 'string' && p.entity.trim());
+  wizard.selectedPersons = wizard.selectedPersons || {};
+  const valid = new Set(wizard.haPersons.map((p) => p.entity));
+  for (const k of Object.keys(wizard.selectedPersons)) {
+    if (!valid.has(k)) delete wizard.selectedPersons[k];
+  }
+  const selectedKeys = Object.keys(wizard.selectedPersons);
+  if (selectedKeys.length && !Object.values(wizard.selectedPersons).includes('admin')) {
+    wizard.selectedPersons[selectedKeys[0]] = 'admin';
+  }
+  if (wizard.defaultProfile !== 'guest' && !wizard.selectedPersons[wizard.defaultProfile]) {
+    wizard.defaultProfile = selectedKeys[0] || 'u_admin';
+  }
+  if (wizard.steps[wizard.i]?.id === 'users') wizardRender();
+}
+
+function wizTogglePerson(entity) {
+  wizard.selectedPersons = wizard.selectedPersons || {};
+  if (wizard.selectedPersons[entity]) {
+    delete wizard.selectedPersons[entity];
+    const remaining = Object.keys(wizard.selectedPersons);
+    if (remaining.length && !Object.values(wizard.selectedPersons).includes('admin')) {
+      wizard.selectedPersons[remaining[0]] = 'admin';
+    }
+    if (wizard.defaultProfile === entity) {
+      wizard.defaultProfile = remaining[0] || 'u_admin';
+    }
+  } else {
+    const hasAdmin = Object.values(wizard.selectedPersons).includes('admin');
+    wizard.selectedPersons[entity] = hasAdmin ? 'household' : 'admin';
+    if (Object.keys(wizard.selectedPersons).length === 1) {
+      wizard.defaultProfile = entity;
+    }
+  }
+  wizardRender();
+}
+
+function wizTogglePersonRole(entity) {
+  const current = wizard.selectedPersons?.[entity];
+  if (!current) return;
+  const next = current === 'admin' ? 'household' : 'admin';
+  if (next !== 'admin') {
+    const admins = Object.values(wizard.selectedPersons).filter((r) => r === 'admin');
+    if (admins.length <= 1) return;
+  }
+  wizard.selectedPersons[entity] = next;
+  wizardRender();
+}
+
+function wizToggleSelectAllPersons() {
+  wizard.selectedPersons = wizard.selectedPersons || {};
+  const list = wizard.haPersons || [];
+  const allSelected = list.length > 0 && list.every((p) => !!wizard.selectedPersons[p.entity]);
+  if (allSelected) {
+    wizard.selectedPersons = {};
+    wizard.defaultProfile = 'u_admin';
+  } else {
+    list.forEach((p, idx) => {
+      if (!wizard.selectedPersons[p.entity]) {
+        const hasAdmin = Object.values(wizard.selectedPersons).includes('admin');
+        wizard.selectedPersons[p.entity] = hasAdmin && idx > 0 ? 'household' : 'admin';
+      }
+    });
+    if (wizard.defaultProfile !== 'guest' && !wizard.selectedPersons[wizard.defaultProfile]) {
+      wizard.defaultProfile = list[0]?.entity || 'u_admin';
+    }
+  }
+  wizardRender();
+}
+
+/* ---- Step 5: Voice Satellite ---- */
+
 const WIZ_ENGINES = [
   ['vswakeword', 'vsWakeWord'], ['microwakeword', 'microWakeWord'], ['openwakeword', 'openWakeWord'],
 ];
@@ -403,12 +414,10 @@ async function wizardLoadWakeWords() {
 function wizardSelectField(card, title, desc, options, value, onChange) {
   const label = document.createElement('label');
   label.className = 'form-field';
-  // Fields after the first sit a gap below the one before, as the device's.
   if (card.childElementCount) label.style.marginTop = '18px';
   const name = document.createElement('span');
   name.textContent = title;
   const select = document.createElement('select');
-  // The admin's dropdown box; the label's own gap spaces it.
   select.className = 'field';
   select.style.marginBottom = '0';
   for (const [v, text] of options) {
@@ -420,10 +429,15 @@ function wizardSelectField(card, title, desc, options, value, onChange) {
   select.value = value;
   select.addEventListener('change', () => onChange(select.value));
   label.append(name, select);
-  const help = document.createElement('div');
-  help.className = 'desc';
-  help.textContent = desc;
-  card.append(label, help);
+  if (desc) {
+    const help = document.createElement('div');
+    help.className = 'desc';
+    help.style.marginTop = '8px';
+    help.textContent = desc;
+    card.append(label, help);
+  } else {
+    card.append(label);
+  }
 }
 
 function wizardVoiceBasics(b) {
@@ -469,6 +483,7 @@ function wizardLanguageRow(body) {
   label.append(title, select);
   const help = document.createElement('div');
   help.className = 'desc';
+  help.style.marginTop = '8px';
   help.textContent = t('settingUiLanguageDescription');
   card.append(label, help);
   select.addEventListener('change', async () => {
@@ -485,13 +500,12 @@ function wizardLanguageRow(body) {
       });
       if (!res.ok) throw new Error(t('commonSaveFailed'));
       const result = await res.json();
-      // Keep unsaved credentials and the name when rebuilding translated labels.
       const drafts = ['wzDeviceName', 'wzPassword'].map(id => [id, document.getElementById(id)?.value]);
       setLanguagePreference(result.language);
       wizard.steps = wizardSteps();
       wizardRender();
       for (const [id, value] of drafts) {
-        if (value !== undefined) document.getElementById(id).value = value;
+        if (value !== undefined && document.getElementById(id)) document.getElementById(id).value = value;
       }
       wizardApplyTheme(document.documentElement.dataset.theme || 'light');
       $('#wzLanguage')?.focus({preventScroll:true});
@@ -505,8 +519,6 @@ function wizardLanguageRow(body) {
   });
 }
 
-// The Permissions step of a device without a screen: the grants it needs,
-// each with the adb command that gives it, read live from the device.
 function wizardHeadlessGrants(b) {
   const lead = document.createElement('div');
   lead.style.cssText = 'color:var(--muted); font-size:13px; line-height:1.5; padding:0 6px 14px;';
@@ -515,8 +527,11 @@ function wizardHeadlessGrants(b) {
   const list = wizardCard(b, true);
   const spans = {};
   const descs = {};
+  const wantedKeys = wizard.voice
+    ? ['microphone', 'batteryUnrestricted', 'hardwareButtons']
+    : ['batteryUnrestricted', 'hardwareButtons'];
   const specs = permissionSpecs((k) => k !== 'btproxy.enabled' && k !== 'location.enabled', () => 'native', true)
-    .filter((spec) => ['microphone', 'batteryUnrestricted', 'hardwareButtons'].includes(spec.key));
+    .filter((spec) => wantedKeys.includes(spec.key));
   for (const spec of specs) {
     const row = readOnlyRow(deviceText(spec.name), deviceText(adbHint(spec)), '\u2026');
     row.querySelector('.desc').style.userSelect = 'all';
@@ -548,12 +563,8 @@ function wizardHeadlessGrants(b) {
 
 export function wizardSteps() {
   const steps = [];
-  // The same first page as the device wizard, always: the admin password
-  // where one is still needed, the restore path, and the service the whole
-  // kiosk rides on, introduced where the kiosk is born rather than
-  // discovered later as a notification. The Connect step is then only the
-  // Home Assistant connection, on both surfaces.
   steps.push({
+    id: 'welcome',
     railTitle: t('setupWelcome'), railSub: t('setupRemoteHeading'),
     title: t('remoteWelcomeTitle'),
     lead: wizard.needPassword
@@ -561,11 +572,6 @@ export function wizardSteps() {
       : t('remoteWelcomeReady'),
     body: (b) => {
       wizardLanguageRow(b);
-      // The device name, seeded with what the device calls itself
-      // (the model, until someone names it): the ESPHome node name is
-      // taken from it at the server's first start, so a name given here
-      // reads as ks-kitchen-tablet in Home Assistant rather than a
-      // generated kiosk-satellite-<id>.
       const dev = wizardCard(b);
       const nameField = wizardField(dev, 'wzDeviceName', 'text', t('settingDeviceNameTitle'));
       nameField.value = wizard.deviceName || '';
@@ -574,47 +580,28 @@ export function wizardSteps() {
       note.textContent = t('setupDeviceNameHelp');
       dev.appendChild(note);
       wizardHeading(b, t('setupRemoteHeading'));
-      // Always a field: with a password already set (on the tablet, or by
-      // an earlier pass through this step) it changes it, and an empty
-      // field keeps it.
       wizardField(wizardCard(b), 'wzPassword', 'password', wizard.needPassword
         ? t('remoteInitialPassword')
         : t('remoteNewPassword'));
       wizardHeading(b, t('setupRestoreHeading'));
       wizardRestoreCard(b);
-      // A device without a screen takes its grants over adb, on the
-      // Permissions step.
-      if (!isHeadless()) {
-        wizardHeading(b, t('setupServicePermissions'));
-        wizardServiceCard(b);
-      }
     },
     next: async () => {
-      // The service's required grants first: the whole kiosk rides on
-      // them, and the page just asked for them by name.
       const password = $('#wzPassword').value;
       const deviceName = $('#wzDeviceName').value.trim();
       wizard.deviceName = deviceName;
       if (!wizard.needPassword && !password) {
-        // Keeping the password: the session it minted carries the name.
         await api('/api/settings', { method: 'PATCH',
           body: JSON.stringify({ 'device.name': deviceName }) });
         return;
       }
       if (password.length < 4) throw wizFail(t('setupPasswordShort'), t('setupPasswordMinimum'));
-      // A change rides the session the current password minted; a first
-      // password has no session yet and goes bare. The name rides along
-      // either way: before a password exists there is nothing to PATCH
-      // settings with.
       const body = JSON.stringify({ password, deviceName });
       const res = wizard.needPassword
         ? await fetch('api/setup/password', { method: 'POST', body })
         : await api('/api/setup/password', { method: 'POST', body });
       const out = await res.json();
       if (!res.ok) {
-        // A password already exists: set on the tablet's own wizard, or by
-        // an earlier press of this button whose reply was lost. The login
-        // view is where that password is useful, so go there.
         if (res.status === 403) {
           setTimeout(() => location.reload(), 2500);
           throw wizFail(setupText("A password is already set"),
@@ -625,18 +612,32 @@ export function wizardSteps() {
       saveToken(out.token);
     },
   });
+
   steps.push({
+    id: 'connect',
     railTitle: t('setupConnect'), railSub: t('setupConnectSummary'),
     title: t('setupConnectHeading'),
     lead: t('setupConnectLead'),
     nextLabel: t('setupValidateContinue'),
     body: (b) => {
       const card = wizardCard(b);
-      wizardField(card, 'wzUrl', 'url', 'https://homeassistant.local:8123');
-      wizardField(card, 'wzToken', 'password', t('settingHaTokenTitle'));
+      const urlField = wizardField(card, 'wzUrl', 'url', 'https://homeassistant.local:8123');
+      if (wizard.haUrlDraft) urlField.value = wizard.haUrlDraft;
+      urlField.addEventListener('input', () => { wizard.haUrlDraft = urlField.value; });
+      const tokenField = wizardField(card, 'wzToken', 'password', t('settingHaTokenTitle'));
+      tokenField.style.marginBottom = '0';
+      if (wizard.haTokenDraft) tokenField.value = wizard.haTokenDraft;
+      tokenField.addEventListener('input', () => { wizard.haTokenDraft = tokenField.value; });
+      const help = document.createElement('div');
+      help.className = 'desc';
+      help.style.marginTop = '8px';
+      help.textContent = t('setupTokenHelp');
+      card.appendChild(help);
     },
     next: async () => {
       const url = $('#wzUrl').value.trim(), token = $('#wzToken').value.trim();
+      wizard.haUrlDraft = url;
+      wizard.haTokenDraft = token;
       if (!url) throw wizFail(t('setupEnterBaseUrl'),
         t('setupBaseUrlHelp'));
       if (!token) throw wizFail(t('setupEnterToken'),
@@ -651,11 +652,11 @@ export function wizardSteps() {
       const check = await (await api('/api/commands/haCheckConnection', { method: 'POST', body: '{}' })).json();
       if (!check.ok) throw wizConnectFail(check.error || '');
       wizard.base = url.replace(/\/$/, '');
-      // No dashboard on a device without a screen.
-      if (isHeadless()) return;
-      // Plain-http instance: enable the secure context proxy up front so
-      // the dashboard gets the https-only browser surface (microphone for
-      // Voice Satellite) from its very first load.
+      const personsPromise = wizardLoadHaPersons();
+      if (isHeadless()) {
+        await personsPromise;
+        return;
+      }
       try {
         const wu = new URL(url);
         if (wu.protocol === 'http:'
@@ -663,35 +664,177 @@ export function wizardSteps() {
           await api('/api/settings', { method: 'PATCH',
             body: JSON.stringify({ 'browser.secure_proxy': true }) });
         }
-      } catch (_) { /* not a parseable URL; validation already passed */ }
-      // The kiosk lands on a single view: default to the first
-      // dashboard's first view, ready for the Dashboard step's picker.
-      const dashboards = await loadDashboards();
+      } catch (_) {}
+      const [dashboards] = await Promise.all([loadDashboards(), personsPromise]);
       const first = dashboards?.[0];
       wizard.dashboardPath ??= first
         ? (first.views.length ? `${first.path}/${first.views[0].route}` : first.path)
         : null;
     },
   });
+
+  steps.push({
+    id: 'users',
+    railTitle: t('setupUsers'), railSub: t('setupUsersSummary'),
+    title: t('setupUsersHeading'),
+    lead: t('setupUsersLead'),
+    nextLabel: () => Object.keys(wizard.selectedPersons || {}).length === 0
+      ? t('commonSkip')
+      : t('commonNext'),
+    body: (b) => {
+      if (wizard.personsLoaded === undefined) {
+        wizardLoadHaPersons();
+      }
+      if (!wizard.personsLoaded) {
+        const card = wizardCard(b);
+        const wait = document.createElement('div');
+        wait.style.cssText = 'padding:24px; text-align:center; color:var(--muted)';
+        wait.textContent = '…';
+        card.appendChild(wait);
+        return;
+      }
+      const list = wizard.haPersons || [];
+      if (!list.length) {
+        const card = wizardCard(b, true);
+        const row = readOnlyRow(t('setupUsersNone'), '', '');
+        row.querySelector('span')?.remove();
+        card.appendChild(row);
+        return;
+      }
+      wizard.selectedPersons = wizard.selectedPersons || {};
+      const selectedKeys = Object.keys(wizard.selectedPersons);
+      const allSelected = list.every((p) => !!wizard.selectedPersons[p.entity]);
+
+      const headRow = document.createElement('div');
+      headRow.style.cssText = 'display:flex; align-items:center; justify-content:space-between; margin:6px 20px 10px;';
+      const h = document.createElement('h2');
+      h.className = 'card-title';
+      h.style.margin = '0';
+      h.textContent = t('setupUsersHaPeople');
+      const allBtn = document.createElement('button');
+      allBtn.type = 'button';
+      allBtn.className = 'btn-text';
+      allBtn.style.cssText = 'padding:4px 8px; font-size:13px;';
+      allBtn.textContent = allSelected ? t('commonClearAll') : t('commonSelectAll');
+      allBtn.addEventListener('click', wizToggleSelectAllPersons);
+      headRow.append(h, allBtn);
+      b.appendChild(headRow);
+
+      const card = wizardCard(b, true);
+      for (const person of list) {
+        const role = wizard.selectedPersons[person.entity];
+        const checked = !!role;
+        const isAdmin = role === 'admin';
+        const sub = checked && person.maMatched
+          ? `${person.entity} · Music Assistant`
+          : person.entity;
+        const row = readOnlyRow(person.name || person.entity, sub, '');
+        row.querySelector('span')?.remove();
+        row.style.cursor = 'pointer';
+
+        const leftWrap = document.createElement('div');
+        leftWrap.style.cssText = 'display:flex; align-items:center; gap:12px; min-width:0; flex:1;';
+        const textCol = row.firstElementChild;
+        leftWrap.append(wizPersonAvatar(person), textCol);
+        row.prepend(leftWrap);
+
+        const controls = document.createElement('div');
+        controls.style.cssText = 'display:flex; align-items:center; gap:10px; flex-shrink:0;';
+
+        if (checked) {
+          const chip = document.createElement('button');
+          chip.type = 'button';
+          chip.className = 'btn-ghost';
+          chip.style.cssText = 'height:30px; padding:0 12px; font-size:12px; border-radius:999px;'
+            + (isAdmin ? ' border-color:var(--primary); color:var(--primary);' : '');
+          chip.textContent = `${isAdmin ? t('usersRoleAdmin') : t('usersRoleHousehold')} \u25BE`;
+          chip.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            wizTogglePersonRole(person.entity);
+          });
+          controls.appendChild(chip);
+        }
+
+        const sw = document.createElement('label');
+        sw.className = 'switch';
+        sw.addEventListener('click', (ev) => ev.stopPropagation());
+        const input = document.createElement('input');
+        input.type = 'checkbox';
+        input.checked = checked;
+        input.addEventListener('change', () => wizTogglePerson(person.entity));
+        const slider = document.createElement('span');
+        slider.className = 'slider';
+        sw.append(input, slider);
+        controls.appendChild(sw);
+
+        row.appendChild(controls);
+        row.addEventListener('click', () => wizTogglePerson(person.entity));
+        card.appendChild(row);
+      }
+
+      if (!selectedKeys.length) {
+        wizardHint(b, t('setupUsersSkipHint'));
+      } else {
+        wizardHeading(b, t('setupUsersDefaultHeading'));
+        const defCard = wizardCard(b);
+        const options = [
+          ...selectedKeys.map((entity) => {
+            const person = list.find((p) => p.entity === entity);
+            const roleLabel = wizard.selectedPersons[entity] === 'admin'
+              ? t('usersRoleAdmin')
+              : t('usersRoleHousehold');
+            return [entity, `${person?.name || entity} (${roleLabel})`];
+          }),
+          ['guest', t('setupUsersGuestOption')],
+        ];
+        const currentDef = (wizard.defaultProfile === 'guest' || wizard.selectedPersons[wizard.defaultProfile])
+          ? wizard.defaultProfile
+          : selectedKeys[0];
+        wizardSelectField(
+          defCard,
+          t('usersDefaultOnKiosk'),
+          t('setupUsersDefaultHelp'),
+          options,
+          currentDef,
+          (v) => { wizard.defaultProfile = v; },
+        );
+      }
+    },
+    next: async () => {
+      const selected = wizard.selectedPersons || {};
+      await cmd('usersImportHaPersons', {
+        replaceSetup: true,
+        entities: Object.keys(selected),
+        roles: selected,
+        defaultProfile: wizard.defaultProfile || 'u_admin',
+      });
+    },
+  });
+
   if (!isHeadless()) steps.push({
+    id: 'dashboard',
     railTitle: t('setupDashboard'), railSub: t('setupDashboardSummary'),
     title: setupText('Choose a dashboard'),
-    lead: setupText('This is what the kiosk will show when it starts.'),
+    lead: t('setupDashboardHelp'),
     body: (b) => {
-      // The whole picker inline, searchable, the step's one task.
       const card = wizardCard(b);
       card.appendChild(dashboardPicker({
         value: wizard.dashboardPath,
+        native: true,
         onPick: (path) => { wizard.dashboardPath = path; },
       }));
+      wizardHint(b, t('setupDashboardCompassHint'));
     },
     next: async () => {
       if (!wizard.dashboardPath) throw wizFail(setupText('Select a dashboard'),
         setupText('Choose the dashboard the kiosk will display. You can change it later in Settings.'));
     },
   });
+
   steps.push({
-    railTitle: 'Voice Satellite', railSub: t('setupRecommendedSummary'),
+    id: 'voice',
+    railTitle: 'Voice Satellite',
+    railSub: isHeadless() ? t('setupVoiceHeadlessSummary') : t('setupRecommendedSummary'),
     title: 'Voice Satellite',
     lead: setupText('Turn this kiosk into a voice assistant for Home Assistant. Everything can be changed later.'),
     body: (b) => {
@@ -706,44 +849,60 @@ export function wizardSteps() {
           wizardLoadVoice();
         }
         wizardVoiceBasics(b);
-        // Where the kiosk turns up once set up, the device wizard's hint.
-        const hint = document.createElement('div');
-        hint.style.cssText = 'display:flex; gap:10px; align-items:flex-start; '
-          + 'color:var(--muted); font-size:13px; font-weight:600; '
-          + 'line-height:1.5; padding:0 6px 14px;';
-        hint.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" '
-          + 'fill="none" stroke="currentColor" stroke-width="2" '
-          + 'stroke-linecap="round" style="flex:none; margin-top:1px" '
-          + 'aria-hidden="true"><circle cx="12" cy="12" r="9"/>'
-          + '<path d="M12 8h.01M12 12v4"/></svg>';
-        const hintText = document.createElement('span');
-        hintText.textContent = setupText('After setup, add this kiosk in Home Assistant under Settings, Devices & services, where it shows up as discovered. If Home Assistant had it before, it asks there for the new Encryption key from the ESPHome page.');
-        hint.appendChild(hintText);
-        b.appendChild(hint);
+        wizardHint(b, setupText('After setup, add this kiosk in Home Assistant under Settings, Devices & services, where it shows up as discovered. If Home Assistant had it before, it asks there for the new Encryption key from the ESPHome page.'));
       }
-      // The recommendations are for a kiosk on the wall.
       if (isHeadless()) return;
-      const master = wizardCard(b, true);
-      const all = WIZ_OPTIONAL.every(([k]) => wizard.rec[k]);
-      master.appendChild(toggleRow(setupText('Apply all recommended settings'),
-        setupText('The settings that suit a kiosk on the wall.'),
-        all, false, () => {
+
+      wizardHeading(b, t('setupKioskDefaultsHeading'));
+      const activeRec = WIZ_OPTIONAL.filter(([key]) => wizard.voice || key !== 'wake_word.background');
+      const enabledCount = activeRec.filter(([key]) => wizard.rec[key]).length;
+      const all = enabledCount === activeRec.length;
+
+      const defaultsCard = wizardCard(b, true);
+      defaultsCard.appendChild(toggleRow(
+        setupText('Apply recommended kiosk settings'),
+        setupText('Start on boot, keep screen on and optimize Home Assistant playback and background power.'),
+        all,
+        false,
+        () => {
           const next = !all;
-          WIZ_OPTIONAL.forEach(([k]) => { wizard.rec[k] = next; });
+          activeRec.forEach(([k]) => { wizard.rec[k] = next; });
           wizardRender();
-        }));
-      const list = wizardCard(b, true);
-      WIZ_OPTIONAL.forEach(([key, label]) => {
-        if (!wizard.voice && key === 'wake_word.background') return;
-        list.appendChild(toggleRow(setupText(label), '', wizard.rec[key], false, () => {
-          wizard.rec[key] = !wizard.rec[key];
-          wizardRender();
-        }));
+        },
+      ));
+
+      const disclose = readOnlyRow(
+        t('setupCustomizeRecommended', { enabled: enabledCount, total: activeRec.length }),
+        '',
+        wizard.customizeOpen ? '\u25B4' : '\u25BE',
+      );
+      disclose.style.cursor = 'pointer';
+      const titleEl = disclose.querySelector('.name');
+      if (titleEl) {
+        titleEl.style.color = 'var(--primary)';
+        titleEl.style.fontWeight = '600';
+        titleEl.style.fontSize = '13.5px';
+      }
+      disclose.addEventListener('click', () => {
+        wizard.customizeOpen = !wizard.customizeOpen;
+        wizardRender();
       });
+      defaultsCard.appendChild(disclose);
+
+      if (wizard.customizeOpen) {
+        activeRec.forEach(([key, label]) => {
+          defaultsCard.appendChild(toggleRow(setupText(label), '', wizard.rec[key], false, () => {
+            wizard.rec[key] = !wizard.rec[key];
+            wizardRender();
+          }));
+        });
+      }
     },
     next: async () => {},
   });
+
   steps.push({
+    id: 'permissions',
     railTitle: t('setupPermissions'), railSub: t('setupPermissionsSummary'),
     title: t('setupPermissions'),
     lead: setupText("Android asks for these on the tablet itself. Walk over and accept the prompts, then finish here."),
@@ -756,19 +915,19 @@ export function wizardSteps() {
       const background = wizard.voice && wizard.rec['wake_word.background'];
       const bootStart = wizard.rec['kiosk.start_on_boot'];
       const list = wizardCard(b, true);
-      // Status to the right of each row, exactly as the settings pages
-      // show grants: green Granted / red Not granted, read live from the
-      // device and re-read after the prompts run.
       const statusSpans = {};
+      const rowDescs = {};
       const addRow = (key, name, desc) => {
-        const row = readOnlyRow(setupText(name), setupText(desc), '\u2026');
+        const defaultDesc = setupText(desc);
+        const row = readOnlyRow(setupText(name), defaultDesc, '\u2026');
         statusSpans[key] = row.querySelector('span');
+        rowDescs[key] = { el: row.querySelector('.desc'), defaultDesc };
         list.appendChild(row);
       };
-      addRow('microphone', "Microphone",
-        "Voice Satellite and the intercom need microphone access");
-      // The Kiosk Satellite Service's two, on every install: its
-      // notification, and the exemption that keeps it running.
+      if (wizard.voice) {
+        addRow('microphone', "Microphone",
+          "Voice Satellite and the intercom need microphone access");
+      }
       addRow('notification', "Notifications",
         background
           ? "Allows the Kiosk Satellite Service's ongoing notification, which says what it is keeping alive and when the kiosk is listening."
@@ -783,22 +942,35 @@ export function wizardSteps() {
         "Allows Kiosk Satellite to set the panel's actual brightness (modify system settings).");
       addRow('deviceAdmin', "Screen control",
         "Allows Kiosk Satellite to turn the screen off on request (device admin).");
+
+      const ADB = {
+        batteryUnrestricted: ['batteryRequestable', "This device has no settings screen for it. Grant it over adb: adb shell dumpsys deviceidle whitelist +me.jxl.kiosk_satellite"],
+        displayOverOtherApps: ['overlayRequestable', "This device has no settings screen for it. Grant it over adb: adb shell appops set me.jxl.kiosk_satellite SYSTEM_ALERT_WINDOW allow"],
+      };
+
       const refreshStatus = async () => {
         try {
           const res = await (await api('/api/commands/getSystemPermissions', { method: 'POST', body: '{}' })).json();
           const p = res.data || {};
           for (const [key, span] of Object.entries(statusSpans)) {
             const ok = !!p[key];
-            span.textContent = ok ? setupText("Granted") : setupText("Not granted");
-            span.style.cssText =
-              'white-space:nowrap; color:' + (ok ? 'var(--ok)' : 'var(--error)');
+            const adbRule = !ok && ADB[key] && p[ADB[key][0]] === false ? ADB[key][1] : null;
+            if (rowDescs[key]?.el) {
+              rowDescs[key].el.textContent = adbRule ? setupText(adbRule) : rowDescs[key].defaultDesc;
+            }
+            span.textContent = ok
+              ? setupText("Granted")
+              : adbRule
+                ? setupText("Not offered")
+                : setupText("Not granted");
+            span.style.cssText = 'white-space:nowrap; color:'
+              + (ok ? 'var(--ok)' : adbRule ? 'var(--muted)' : 'var(--error)');
           }
           return p;
         } catch (_) { return null; }
       };
       refreshStatus();
-      // Tonal, like the wizard's Back button, Finish stays the one
-      // filled action on the step.
+
       const btn = document.createElement('button');
       btn.className = 'btn-ghost';
       btn.style.cssText = 'padding:12px 24px; margin:2px 0 12px';
@@ -807,22 +979,17 @@ export function wizardSteps() {
         btn.disabled = true;
         btn.style.opacity = '.6';
         btn.textContent = setupText("Requesting on the device…");
+        const which = [
+          ...(wizard.voice ? ['microphone'] : []),
+          'batteryOptimizations',
+          'notifications',
+          'overlay',
+          'writeSettings',
+          'deviceAdmin',
+        ];
         await api('/api/commands/requestOsPermissions', { method: 'POST',
-          body: JSON.stringify({ which: [
-            'microphone',
-            'batteryOptimizations',
-            'notifications',
-            // Auto-reload on error (default on) needs the overlay grant to
-            // bring the app back after a crash; boot start rides the same one.
-            'overlay',
-            'writeSettings',
-            'deviceAdmin',
-          ] }) });
+          body: JSON.stringify({ which }) });
         btn.textContent = setupText("Permissions requested on the device");
-        // The runtime dialogs are awaited by the request, but the device
-        // admin activation is a full screen the request only LAUNCHES: the
-        // user taps Activate after this returns. Keep re-reading until the
-        // grants settle so the rows catch up.
         for (let i = 0; i < 20; i++) {
           const p = await refreshStatus();
           if (p && Object.keys(statusSpans).every((k) => !!p[k])) break;
@@ -833,12 +1000,9 @@ export function wizardSteps() {
     },
     next: async () => {
       const chosen = isHeadless() ? {} : { ...wizard.rec };
-      // Background listening means nothing without the voice satellite.
       if (!wizard.voice) delete chosen['wake_word.background'];
       if (wizard.voice) {
         chosen['esphome.enabled'] = true;
-        // The wake word goes to Home Assistant with the kiosk's first
-        // configuration, the Assistant once its selects are there.
         const phrase = wizard.wakeWords.find((w) => w.id === wizard.wakeWord)?.phrase;
         chosen['voice.wake_word_engine'] = wizard.engine;
         chosen['voice.wake_words'] = JSON.stringify([wizard.wakeWord]);
@@ -846,14 +1010,21 @@ export function wizardSteps() {
           phrase ? { pipeline: wizard.pipeline, wake_word: phrase } : { pipeline: wizard.pipeline });
         chosen['voice.enabled'] = true;
       }
+      if (!isHeadless() && wizard.dashboardPath?.startsWith('ks://dashboard/')) {
+        const nativeSlug = wizard.dashboardPath.slice('ks://dashboard/'.length).split('/')[0]?.trim();
+        if (nativeSlug) {
+          chosen['nav.compass_layout'] = JSON.stringify({
+            center: { kind: 'native_dashboard', path: nativeSlug },
+            left: [{ kind: 'menu' }],
+          });
+        }
+      }
       await api('/api/settings', { method: 'PATCH', body: JSON.stringify(chosen) });
-      // Setting the start URL is what flips the device to configured; the
-      // kiosk on the wall navigates to the chosen dashboard view on its own.
-      // Without a screen there is no dashboard, and the Home Assistant
-      // address alone marks the device as set up.
       const startUrl = isHeadless()
         ? `${wizard.base}/`
-        : `${wizard.base}/${wizard.dashboardPath}`;
+        : wizard.dashboardPath.startsWith('ks://dashboard/')
+          ? wizard.dashboardPath
+          : `${wizard.base}/${wizard.dashboardPath}`;
       await api('/api/settings', { method: 'PATCH',
         body: JSON.stringify({ 'browser.start_url': startUrl }) });
       location.reload();
@@ -864,11 +1035,7 @@ export function wizardSteps() {
 
 export async function startWizard({ needPassword }) {
   wizard.needPassword = needPassword;
-  // Read by logout(): a 401 must not rebuild a wizard that is already up.
   $('#wizard').dataset.needPassword = needPassword ? '1' : '0';
-  // The first page's Device name starting value: what is set, or the
-  // model. Public, like the rest of the status, since before a password
-  // exists there is no session to ask with.
   try {
     const setup = await (await fetch('api/setup/status')).json();
     applyHeadless(setup?.headless);

@@ -1,7 +1,7 @@
 {
   "@@locale": "uk",
   "setupConnectHeading": "Підключення до Home Assistant",
-  "setupConnectLead": "Базова URL-адреса вашого екземпляра та довгостроковий токен доступу, створений у профілі HA → Безпека → Довгострокові токени доступу.",
+  "setupConnectLead": "Введіть URL-адресу Home Assistant і довгостроковий токен доступу.",
   "setupBaseUrl": "Базова URL-адреса Home Assistant",
   "setupToken": "Довгостроковий токен доступу",
   "setupScanQr": "Сканувати QR-код",
@@ -18,10 +18,11 @@
   "setupInvalidBaseUrl": "Недійсна базова URL-адреса",
   "setupBaseUrlHelp": "Це адреса, яку ви використовуєте для відкриття Home Assistant, наприклад https://homeassistant.local:8123.",
   "setupEnterToken": "Введіть довгостроковий токен доступу",
-  "setupEnterTokenHelp": "У Home Assistant відкрийте профіль → Безпека → Довгострокові токени доступу, щоб створити його.",
+  "setupEnterTokenHelp": "Створіть його в Home Assistant на вкладці Безпека вашого профілю. Для повної функціональності рекомендовано токен адміністратора.",
   "setupValidateContinue": "Перевірити та продовжити",
   "setupUnexpectedResponse": "Неочікувана відповідь ({error})",
   "baseUrlInvalid": "Введіть дійсну URL-адресу, наприклад https://homeassistant.local:8123",
   "baseUrlPath": "Введіть лише базову URL-адресу, без шляху до панелі керування. Приклад: https://homeassistant.local:8123",
-  "baseUrlQuery": "Введіть лише базову URL-адресу, без будь-яких параметрів після порту. Приклад: https://homeassistant.local:8123"
+  "baseUrlQuery": "Введіть лише базову URL-адресу, без будь-яких параметрів після порту. Приклад: https://homeassistant.local:8123",
+  "setupTokenHelp": "Створіть його в Home Assistant на вкладці Безпека вашого профілю. Для повної функціональності рекомендовано токен адміністратора."
 }

@@ -11,11 +11,19 @@
   "kioskDownloading": "Pobieranie",
   "kioskOpen": "Otwórz",
   "kioskTip": "Wskazówka",
-  "kioskMenuHint": "Przesuń palcem od lewej krawędzi, aby otworzyć menu.",
+  "kioskMenuHint": "Przesuń w prawo, aby otworzyć Szybkie sterowanie.",
   "kioskUnknownLink": "Nieznany link kiosku",
   "kioskOpenAppFailed": "Nie udało się otworzyć aplikacji",
   "kioskWebViewMissing": "Android System WebView nie jest zainstalowany",
   "kioskWebViewMissingHelp": "To urządzenie nie ma dostawcy WebView, więc nie można wyświetlić Home Assistant. Zainstaluj Android System WebView lub Chrome, a następnie uruchom ponownie Kiosk Satellite.",
   "kioskDuraSpeedBlocking": "DuraSpeed blokuje pulpit",
-  "kioskDuraSpeedBlockingHelp": "DuraSpeed na tym tablecie nie pozwala uruchomić procesu renderującego pulpitu, a niektóre tablety nie mają strony jego ustawień. Wyłącz go jednorazowo przez adb, a następnie uruchom ponownie Kiosk Satellite:"
+  "kioskDuraSpeedBlockingHelp": "DuraSpeed na tym tablecie nie pozwala uruchomić procesu renderującego pulpitu, a niektóre tablety nie mają strony jego ustawień. Wyłącz go jednorazowo przez adb, a następnie uruchom ponownie Kiosk Satellite:",
+  "kioskTutorialEyebrow": "Nawigacja Compass",
+  "kioskTutorialTitle": "Przesuń w prawo, aby otworzyć Szybkie sterowanie",
+  "kioskTutorialBody": "Szybkie sterowanie znajduje się po lewej stronie panelu. Przeciągnij w prawo po ekranie w dowolnym momencie, aby zmienić jasność i głośność, przełączyć profil użytkownika lub otworzyć Ustawienia.",
+  "kioskTutorialSides": "Dodaj Kalendarz, Listy zadań, Bibliotekę muzyki, Kamery lub Natywne panele po dowolnej stronie w Ustawienia > Nawigacja.",
+  "kioskTutorialTopViews": "Widoki u góry",
+  "kioskTutorialRightBottomViews": "Widoki po prawej i na dole",
+  "kioskTutorialOpenQuickControls": "Otwórz Szybkie sterowanie",
+  "kioskTutorialGotIt": "Rozumiem"
 }

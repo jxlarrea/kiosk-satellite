@@ -1,0 +1,11 @@
+{
+  "@@locale": "vi",
+  "setupUsersHeading": "Ai sử dụng kiosk này?",
+  "setupUsersLead": "Tùy chọn nhập người dùng từ Home Assistant ngay bây giờ. Bạn có thể liên kết lịch, Music Assistant, Ground Control và quyền hạn bất cứ lúc nào trong Cài đặt > Người dùng & vai trò.",
+  "setupUsersHaPeople": "Người dùng Home Assistant",
+  "setupUsersSkipHint": "Bỏ qua bước này để giữ một hồ sơ Quản trị viên mặc định duy nhất với toàn quyền truy cập và không hiện nút chuyển hồ sơ trên màn hình.",
+  "setupUsersNone": "Không tìm thấy thực thể person nào trong Home Assistant. Hồ sơ Quản trị viên mặc định sẽ được sử dụng và bạn có thể thêm người dùng bất cứ lúc nào trong Cài đặt > Người dùng & vai trò.",
+  "setupUsersDefaultHeading": "Hồ sơ mặc định",
+  "setupUsersDefaultHelp": "Được kích hoạt khi kiosk khởi động hoặc quay về trạng thái chờ. Chọn Khách trên bảng điều khiển dùng chung để giới hạn khách ghé thăm.",
+  "setupUsersGuestOption": "Khách (quyền hạn giới hạn)"
+}

@@ -1,7 +1,7 @@
 {
   "@@locale": "es",
   "setupConnectHeading": "Conectar con Home Assistant",
-  "setupConnectLead": "La URL base de tu instancia y un token de acceso de larga duración, que puedes crear en tu perfil de Home Assistant → Seguridad → Tokens de acceso de larga duración.",
+  "setupConnectLead": "Introduce la URL de tu instancia de Home Assistant y un token de acceso de larga duración.",
   "setupBaseUrl": "URL base de Home Assistant",
   "setupToken": "Token de acceso de larga duración",
   "setupScanQr": "Escanear el código QR",
@@ -18,10 +18,11 @@
   "setupInvalidBaseUrl": "URL base no válida",
   "setupBaseUrlHelp": "Es la dirección que usas para abrir Home Assistant, por ejemplo https://homeassistant.local:8123.",
   "setupEnterToken": "Introduce un token de acceso de larga duración",
-  "setupEnterTokenHelp": "En Home Assistant, abre tu perfil → Seguridad → Tokens de acceso de larga duración para crear uno.",
+  "setupEnterTokenHelp": "Créalo en Home Assistant desde la pestaña Seguridad de tu perfil. Se recomienda un token de administrador para disponer de todas las funciones.",
   "setupValidateContinue": "Validar y continuar",
   "setupUnexpectedResponse": "Respuesta inesperada ({error})",
   "baseUrlInvalid": "Introduce una URL válida, por ejemplo https://homeassistant.local:8123",
   "baseUrlPath": "Introduce solo la URL base, sin la ruta de un panel de control. Ejemplo: https://homeassistant.local:8123",
-  "baseUrlQuery": "Introduce solo la URL base, sin nada después del puerto. Ejemplo: https://homeassistant.local:8123"
+  "baseUrlQuery": "Introduce solo la URL base, sin nada después del puerto. Ejemplo: https://homeassistant.local:8123",
+  "setupTokenHelp": "Créalo en Home Assistant desde la pestaña Seguridad de tu perfil. Se recomienda un token de administrador para disponer de todas las funciones."
 }

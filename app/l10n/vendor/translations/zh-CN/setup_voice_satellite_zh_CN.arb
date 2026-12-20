@@ -1,11 +1,13 @@
 {
   "@@locale": "zh_CN",
-  "setupApplyRecommended": "应用所有推荐设置",
+  "setupApplyRecommended": "应用推荐的终端设置",
   "setupPullRefresh": "下拉刷新",
   "setupAutoplay": "自动播放音频和视频",
   "setupVoiceLead": "将此 Kiosk 设置为 Home Assistant 语音助手。所有设置之后都可修改。",
   "setupVoiceAddAgainHint": "设置完成后，请在 Home Assistant 的“设置 > 设备与服务”中添加此 Kiosk，它会显示为已发现设备。如果 Home Assistant 之前已添加过它，会在那里要求输入 ESPHome 页面上的新加密密钥。",
-  "setupRecommendedWall": "适合壁挂 Kiosk 的设置。",
+  "setupRecommendedWall": "开机自启、保持屏幕常亮，并优化 Home Assistant 媒体播放与后台功耗。",
   "setupVoicePipelineHelp": "响应唤醒词的 Assist 管线。",
-  "setupVoiceEngineHelp": "监听唤醒词的引擎。"
+  "setupVoiceEngineHelp": "监听唤醒词的引擎。",
+  "setupKioskDefaultsHeading": "终端默认设置",
+  "setupCustomizeRecommended": "自定义各项设置（已启用 {enabled}/{total} 项）"
 }

@@ -872,13 +872,19 @@ class CompassController {
         other(menuVisible.value, 'menu');
   }
 
-  /// To the Menu, [unlocked] for the full one on a locked kiosk.
-  Future<void> goMenu({bool unlocked = false}) async {
+  /// To the Menu, [unlocked] for the full one on a locked kiosk. Returns
+  /// false when the layout does not hold Quick Controls.
+  Future<bool> goMenu({bool unlocked = false}) async {
+    final wasUnlocked = menuUnlocked.value;
+    if (unlocked) menuUnlocked.value = true;
     final slot = _layout.slotOf(CompassView.menu);
-    if (slot == null) return;
+    if (slot == null) {
+      if (unlocked && !wasUnlocked) menuUnlocked.value = false;
+      return false;
+    }
     // A locked kiosk without its quick menu opens the Menu only through
     // the exit gesture, which asks for [unlocked].
-    if (!unlocked && !available(CompassView.menu)) return;
+    if (!unlocked && !available(CompassView.menu)) return false;
     menuUnlocked.value = unlocked;
     final run = animateSlot;
     if (run != null) {
@@ -888,6 +894,7 @@ class CompassController {
     }
     // show() drops the unlock with the Menu it reopens from scratch.
     menuUnlocked.value = unlocked;
+    return true;
   }
 
   Future<void> _open(CompassView view, {String? part}) async {
