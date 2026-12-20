@@ -197,12 +197,37 @@ void main() {
       expect(sam.groundControlId, 'gc_sam');
       expect(users.userForGroundControlId('gc_sam')?.id, sam.id);
 
-      // Guest cannot be modified or deleted.
+      // Guest supports shared-session overrides (dashboard, HA/MA tokens and MA account)
+      // while keeping its fixed Guest name, Guest role and no PIN, and cannot be deleted.
       final editGuest = await commands.execute('usersSaveUser', {
         'id': 'guest',
         'name': 'Visitor',
+        'roleId': 'admin',
+        'pin': '1234',
+        'dashboard': 'ks://dashboard/guest-home',
+        'musicAssistantUserId': 'ma_guest',
+        'haToken': 'guest_ha_secret',
+        'maToken': 'guest_ma_secret',
       });
-      expect(editGuest.ok, isFalse);
+      expect(editGuest.ok, isTrue);
+      expect(users.guestUser.name, 'Guest');
+      expect(users.guestUser.roleId, guestRoleId);
+      expect(users.guestUser.dashboard, 'ks://dashboard/guest-home');
+      expect(users.guestUser.musicAssistantUserId, 'ma_guest');
+      expect(users.hasPin('guest'), isFalse);
+      expect(users.haTokenOf('guest'), 'guest_ha_secret');
+      expect(users.maTokenOf('guest'), 'guest_ma_secret');
+      // Editing another user preserves Guest's saved HA and MA tokens.
+      final touchSam = await commands.execute('usersSaveUser', {
+        'id': sam.id,
+        'name': sam.name,
+        'roleId': sam.roleId,
+        'maToken': 'sam_ma_secret',
+      });
+      expect(touchSam.ok, isTrue);
+      expect(users.haTokenOf('guest'), 'guest_ha_secret');
+      expect(users.maTokenOf('guest'), 'guest_ma_secret');
+
       final delGuest = await commands.execute('usersDeleteUser', {'id': 'guest'});
       expect(delGuest.ok, isFalse);
       await users.dispose();

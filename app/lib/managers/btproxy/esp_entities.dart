@@ -3614,10 +3614,17 @@ class EspEntitySurface {
     if (decodedUsers.isEmpty) return const [];
     if (decodedUsers.length == 1 &&
         decodedUsers.single == KioskUser.defaultAdmin &&
+        decodeGuestUser(_settings.get(defs.usersGuest)) == KioskUser.guest &&
         _settings.get(defs.usersDefaultProfile).trim() == defaultAdminUserId &&
         decodeUserSecrets(_settings.get(defs.usersPins)).isEmpty &&
-        decodeUserSecrets(_settings.get(defs.usersHaTokens)).isEmpty &&
-        decodeUserSecrets(_settings.get(defs.usersMaTokens)).isEmpty) {
+        decodeUserSecrets(
+          _settings.get(defs.usersHaTokens),
+          allowGuest: true,
+        ).isEmpty &&
+        decodeUserSecrets(
+          _settings.get(defs.usersMaTokens),
+          allowGuest: true,
+        ).isEmpty) {
       return const [];
     }
     final allowed = decodeAllowedProfiles(

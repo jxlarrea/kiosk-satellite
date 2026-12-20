@@ -11,7 +11,6 @@ import 'package:kiosk_satellite/managers/settings/definitions.dart' as defs;
 import 'package:kiosk_satellite/managers/todo/todo_manager.dart';
 import 'package:kiosk_satellite/managers/todo/todo_model.dart';
 import 'package:kiosk_satellite/ui/compass/compass_touch_claims.dart';
-import 'package:kiosk_satellite/ui/entity_picker.dart' show PickField;
 import 'package:kiosk_satellite/managers/screensaver/screensaver_widgets.dart';
 import 'package:kiosk_satellite/ui/calendar_overlay.dart' show CalendarBands;
 import 'package:kiosk_satellite/ui/kit.dart' show ControlBox;
@@ -569,27 +568,14 @@ void main() {
         isFalse,
       );
 
-      // A tap opens the list's name, color, icon, person and Hide on this
-      // kiosk.
+      // A tap opens the list's name, color, icon and Hide on this kiosk
+      // (person links are configured in Users & Roles).
       await tester.tap(find.text('Leo').first);
       await tester.pump(const Duration(milliseconds: 400));
-      for (final text in ['Color', 'Icon', 'Person', 'Hide on this kiosk']) {
+      for (final text in ['Color', 'Icon', 'Hide on this kiosk']) {
         expect(find.text(text), findsWidgets, reason: text);
       }
-      // Person stacks in the dialog: its name in line with the rows around
-      // it, the field across the dialog and the hint under the field.
-      Rect inDialog(Finder f) => tester.getRect(
-        find.descendant(of: find.byType(Dialog), matching: f).first,
-      );
-      final person = inDialog(find.text('Person'));
-      final field = inDialog(find.byType(PickField));
-      final hint = inDialog(find.text('Shows their picture'));
-      expect(person.left, inDialog(find.text('Icon')).left);
-      expect(field.left, person.left);
-      expect(field.top, greaterThan(person.bottom));
-      expect(field.right, inDialog(find.byType(Switch)).right);
-      expect(hint.left, person.left);
-      expect(hint.top, greaterThan(field.bottom));
+      expect(find.text('Person'), findsNothing);
       await tester.tap(find.text('Hide on this kiosk'));
       await tester.pump(const Duration(milliseconds: 100));
       await tester.tap(find.text('Save'));

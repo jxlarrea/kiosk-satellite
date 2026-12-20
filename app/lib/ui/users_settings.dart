@@ -594,10 +594,6 @@ class _UsersSettingsPanelState extends State<UsersSettingsPanel> {
               for (final u in c.users.selectableUsers)
                 localizedUserName(context, u),
             ].join(', ');
-      final guestRole = roles.firstWhere(
-        (r) => r.isGuestRole,
-        orElse: () => KioskRole.builtInGuest,
-      );
 
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -679,7 +675,9 @@ class _UsersSettingsPanelState extends State<UsersSettingsPanel> {
                 title: Text(s.usersGuestName),
                 subtitle: Text(s.usersGuestSubtitle),
                 trailing: const Icon(Icons.chevron_right),
-                onTap: _busy ? null : () => _openRoleSubpage(guestRole),
+                onTap: _busy
+                    ? null
+                    : () => _openUserSubpage(c.users.guestUser),
               ),
               SettingsRow(
                 leading: Icon(Icons.add, color: scheme.primary),
@@ -1013,39 +1011,51 @@ class _UserEditSubpageState extends State<UserEditSubpage> {
 
   bool get _isEdit => widget.userId != null;
 
+  bool get _isGuest => widget.userId == guestUserId;
+
   void _saveLive([Map<String, Object?> extra = const {}]) {
     if (!_isEdit) return;
     final userId = widget.userId!;
     _liveSaveChain = _liveSaveChain.then((_) async {
       if (!mounted) return;
-      final typedName = _name.text.trim();
-      if (typedName.isEmpty) {
-        setState(() => _nameError = l10n(context).usersErrorNameRequired);
+      final Map<String, Object?> payload;
+      if (_isGuest) {
+        payload = <String, Object?>{
+          'id': guestUserId,
+          'musicAssistantUserId': _musicAssistantUserId,
+          'dashboard': _dashboard.trim(),
+          ...extra,
+        };
       } else {
-        if (_nameError != null) setState(() => _nameError = null);
-        _lastValidSavedName = typedName;
-      }
-      final effectiveName = typedName.isNotEmpty
-          ? typedName
-          : _lastValidSavedName;
-      if (effectiveName.isEmpty) return;
+        final typedName = _name.text.trim();
+        if (typedName.isEmpty) {
+          setState(() => _nameError = l10n(context).usersErrorNameRequired);
+        } else {
+          if (_nameError != null) setState(() => _nameError = null);
+          _lastValidSavedName = typedName;
+        }
+        final effectiveName = typedName.isNotEmpty
+            ? typedName
+            : _lastValidSavedName;
+        if (effectiveName.isEmpty) return;
 
-      final payload = <String, Object?>{
-        'id': userId,
-        'name': effectiveName,
-        'roleId': _roleId,
-        'color': _color,
-        'personEntity': _personEntity,
-        'calendar': _calendar,
-        'todoList': _todoList,
-        'musicAssistantUserId': _musicAssistantUserId,
-        'playlist': _playlist.trim(),
-        'groundControlId': _groundControlId,
-        'dashboard': _dashboard.trim(),
-        'requirePinToSwitch': _requirePin,
-        'privateCalendarTodo': _privateCalendarTodo,
-        ...extra,
-      };
+        payload = <String, Object?>{
+          'id': userId,
+          'name': effectiveName,
+          'roleId': _roleId,
+          'color': _color,
+          'personEntity': _personEntity,
+          'calendar': _calendar,
+          'todoList': _todoList,
+          'musicAssistantUserId': _musicAssistantUserId,
+          'playlist': _playlist.trim(),
+          'groundControlId': _groundControlId,
+          'dashboard': _dashboard.trim(),
+          'requirePinToSwitch': _requirePin,
+          'privateCalendarTodo': _privateCalendarTodo,
+          ...extra,
+        };
+      }
       final r = await c.commands.execute('usersSaveUser', payload);
       if (!mounted) return;
       if (!r.ok) {
@@ -1431,21 +1441,31 @@ class _UserEditSubpageState extends State<UserEditSubpage> {
       final theme = Theme.of(context);
       final scheme = theme.colorScheme;
       final existing = _existing;
+      final isGuest = _isGuest;
+      final guestRole = c.users.roles.value.firstWhere(
+        (r) => r.isGuestRole,
+        orElse: () => KioskRole.builtInGuest,
+      );
       final roles = [
         for (final r in c.users.roles.value)
           if (!r.isGuestRole) r,
       ];
-      if (!roles.any((r) => r.id == _roleId) && roles.isNotEmpty) {
+      if (!isGuest && !roles.any((r) => r.id == _roleId) && roles.isNotEmpty) {
         _roleId = roles.first.id;
       }
-      final roleObj = roles.firstWhere(
-        (r) => r.id == _roleId,
-        orElse: () => KioskRole.seededHousehold,
-      );
+      final roleObj = isGuest
+          ? guestRole
+          : roles.firstWhere(
+              (r) => r.id == _roleId,
+              orElse: () => KioskRole.seededHousehold,
+            );
       final inPalette = calendarPalette.any((p) => p.rgb == _color);
 
       final hadPin =
-          existing != null && c.users.hasPin(existing.id) && !_clearPin;
+          !isGuest &&
+          existing != null &&
+          c.users.hasPin(existing.id) &&
+          !_clearPin;
       final hadHa =
           existing != null && c.users.hasHaToken(existing.id) && !_clearHaToken;
       final hadMa =
@@ -1475,32 +1495,39 @@ class _UserEditSubpageState extends State<UserEditSubpage> {
           c.users.maConfigured ||
           _maUsers.isNotEmpty ||
           _musicAssistantUserId.isNotEmpty ||
-          _playlist.isNotEmpty ||
+          (!isGuest && _playlist.isNotEmpty) ||
           hadMa ||
           _useManualMaToken;
       final showGcSection =
-          c.settings.get(defs.groundControlEnabled) ||
-          gcPeople.isNotEmpty ||
-          _groundControlId.isNotEmpty;
+          !isGuest &&
+          (c.settings.get(defs.groundControlEnabled) ||
+              gcPeople.isNotEmpty ||
+              _groundControlId.isNotEmpty);
 
-      final previewName = _name.text.trim().isEmpty
-          ? s.usersNewUserPlaceholder
-          : _name.text.trim();
-      final previewUser = KioskUser(
-        id: existing?.id ?? 'preview',
-        name: _name.text.trim().isEmpty ? '?' : _name.text.trim(),
-        roleId: _roleId,
-        color: _color,
-        personEntity: _personEntity,
-      );
-      final previewPic = _personEntity.isEmpty
+      final previewName = isGuest
+          ? s.usersGuestName
+          : (_name.text.trim().isEmpty
+                ? s.usersNewUserPlaceholder
+                : _name.text.trim());
+      final previewUser = isGuest
+          ? c.users.guestUser
+          : KioskUser(
+              id: existing?.id ?? 'preview',
+              name: _name.text.trim().isEmpty ? '?' : _name.text.trim(),
+              roleId: _roleId,
+              color: _color,
+              personEntity: _personEntity,
+            );
+      final previewPic = isGuest || _personEntity.isEmpty
           ? null
           : c.users.pictureRequest(_personEntity);
 
-      final summaryBadges = <String>[
-        localizedRoleName(context, roleObj),
-        if (_personEntity.isNotEmpty) _personEntity,
-      ];
+      final summaryBadges = isGuest
+          ? <String>[s.usersGuestSubtitle]
+          : <String>[
+              localizedRoleName(context, roleObj),
+              if (_personEntity.isNotEmpty) _personEntity,
+            ];
 
       final Widget? actionButtons = _isEdit
           ? null
@@ -1599,177 +1626,208 @@ class _UserEditSubpageState extends State<UserEditSubpage> {
                   },
                 ),
               ),
-              Column(
-                key: _nameRowKey,
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  SettingsRow(
-                    stack: true,
-                    title: Text(s.usersFieldName),
-                    subtitle: Text(s.usersFieldNameHint),
-                    trailing: _fieldBox(
-                      context,
-                      TextField(
-                        controller: _name,
-                        focusNode: _nameFocus,
-                        textCapitalization: TextCapitalization.words,
-                        onChanged: (_) {
-                          setState(() => _nameError = null);
-                          _scheduleNameLiveSave();
-                        },
-                        onSubmitted: (_) =>
-                            _scheduleNameLiveSave(immediate: true),
-                        decoration: _inputDecoration(
-                          context,
-                          hintText: s.usersFieldName,
-                          hasError: _nameError != null,
+              if (isGuest)
+                SettingsRow(
+                  title: Text(s.usersFieldRole),
+                  subtitle: Text(s.usersFieldRoleHint),
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        localizedRoleName(context, guestRole),
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: scheme.onSurfaceVariant,
+                        ),
+                      ),
+                      const SizedBox(width: 4),
+                      Icon(
+                        Icons.chevron_right,
+                        color: scheme.onSurfaceVariant,
+                      ),
+                    ],
+                  ),
+                  onTap: () => openSettingsSubpage(
+                    context,
+                    c,
+                    'Users & Roles',
+                    roleSubpageKey(guestRoleId),
+                  ),
+                )
+              else ...[
+                Column(
+                  key: _nameRowKey,
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    SettingsRow(
+                      stack: true,
+                      title: Text(s.usersFieldName),
+                      subtitle: Text(s.usersFieldNameHint),
+                      trailing: _fieldBox(
+                        context,
+                        TextField(
+                          controller: _name,
+                          focusNode: _nameFocus,
+                          textCapitalization: TextCapitalization.words,
+                          onChanged: (_) {
+                            setState(() => _nameError = null);
+                            _scheduleNameLiveSave();
+                          },
+                          onSubmitted: (_) =>
+                              _scheduleNameLiveSave(immediate: true),
+                          decoration: _inputDecoration(
+                            context,
+                            hintText: s.usersFieldName,
+                            hasError: _nameError != null,
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                  if (_nameError != null) _fieldErrorRow(context, _nameError!),
-                ],
-              ),
-              DropdownRow<String>(
-                title: s.usersFieldRole,
-                description: s.usersFieldRoleHint,
-                value: _roleId,
-                options: [
-                  for (final r in roles)
-                    if (existing == null ||
-                        !c.users.isSoleAdmin(existing) ||
-                        r.permissions.admin)
-                      (r.id, localizedRoleName(context, r)),
-                ],
-                onChanged: _saving
-                    ? null
-                    : (picked) {
-                        if (picked != null) {
-                          setState(() => _roleId = picked);
-                          _saveLive();
-                        }
-                      },
-              ),
-              SettingsRow(
-                stack: true,
-                title: Text(s.usersFieldColor),
-                subtitle: Text(s.usersFieldColorHint),
-                trailing: Wrap(
-                  spacing: 6,
-                  runSpacing: 6,
-                  children: [
-                    for (final p in calendarPalette)
-                      _swatch(
-                        _rgb(p.rgb),
-                        p.rgb == _color,
-                        _colorName(context, p.name),
-                        () {
-                          setState(() => _color = p.rgb);
-                          _saveLive();
-                        },
-                      ),
-                    Tooltip(
-                      message: s.calendarColorCustom,
-                      child: InkResponse(
-                        radius: 20,
-                        onTap: () async {
-                          final picked = await pickColor(
-                            context,
-                            initial: _color,
-                            title: s.calendarColorCustom,
-                          );
-                          if (picked != null && mounted) {
-                            setState(() => _color = picked);
+                    if (_nameError != null) _fieldErrorRow(context, _nameError!),
+                  ],
+                ),
+                DropdownRow<String>(
+                  title: s.usersFieldRole,
+                  description: s.usersFieldRoleHint,
+                  value: _roleId,
+                  options: [
+                    for (final r in roles)
+                      if (existing == null ||
+                          !c.users.isSoleAdmin(existing) ||
+                          r.permissions.admin)
+                        (r.id, localizedRoleName(context, r)),
+                  ],
+                  onChanged: _saving
+                      ? null
+                      : (picked) {
+                          if (picked != null) {
+                            setState(() => _roleId = picked);
                             _saveLive();
                           }
                         },
-                        child: Container(
-                          width: 34,
-                          height: 34,
-                          padding: const EdgeInsets.all(2.5),
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            border: Border.all(
-                              color: inPalette
-                                  ? Colors.transparent
-                                  : _rgb(_color),
-                              width: 2,
-                            ),
-                          ),
+                ),
+                SettingsRow(
+                  stack: true,
+                  title: Text(s.usersFieldColor),
+                  subtitle: Text(s.usersFieldColorHint),
+                  trailing: Wrap(
+                    spacing: 6,
+                    runSpacing: 6,
+                    children: [
+                      for (final p in calendarPalette)
+                        _swatch(
+                          _rgb(p.rgb),
+                          p.rgb == _color,
+                          _colorName(context, p.name),
+                          () {
+                            setState(() => _color = p.rgb);
+                            _saveLive();
+                          },
+                        ),
+                      Tooltip(
+                        message: s.calendarColorCustom,
+                        child: InkResponse(
+                          radius: 20,
+                          onTap: () async {
+                            final picked = await pickColor(
+                              context,
+                              initial: _color,
+                              title: s.calendarColorCustom,
+                            );
+                            if (picked != null && mounted) {
+                              setState(() => _color = picked);
+                              _saveLive();
+                            }
+                          },
                           child: Container(
+                            width: 34,
+                            height: 34,
+                            padding: const EdgeInsets.all(2.5),
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
-                              color: inPalette ? null : _rgb(_color),
-                              border: Border.all(color: scheme.outline),
+                              border: Border.all(
+                                color: inPalette
+                                    ? Colors.transparent
+                                    : _rgb(_color),
+                                width: 2,
+                              ),
                             ),
-                            child: Icon(
-                              Icons.palette_outlined,
-                              size: 16,
-                              color: inPalette
-                                  ? scheme.onSurfaceVariant
-                                  : Colors.white,
+                            child: Container(
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: inPalette ? null : _rgb(_color),
+                                border: Border.all(color: scheme.outline),
+                              ),
+                              child: Icon(
+                                Icons.palette_outlined,
+                                size: 16,
+                                color: inPalette
+                                    ? scheme.onSurfaceVariant
+                                    : Colors.white,
+                              ),
                             ),
                           ),
                         ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
+              ],
             ],
           ),
 
-          SectionHeading(s.usersSectionSecurity),
-          SettingsCard(
-            children: [
-              KeyedSubtree(
-                key: _pinRowKey,
-                child: _secretRow(
-                  context: context,
-                  title: s.usersFieldPin,
-                  description: s.usersFieldPinHint,
-                  controller: _pin,
-                  hasSaved: hadPin,
-                  numeric: true,
-                  focusNode: _pinFocus,
-                  errorText: _pinError,
-                  onChanged: (_) {
-                    setState(() => _pinError = null);
-                  },
-                  onSubmitted: (_) => _commitLivePin(),
-                  onClear: () {
-                    setState(() {
-                      _clearPin = true;
-                      _pinError = null;
-                      _pin.clear();
-                    });
-                    if (_isEdit) _saveLive({'clearPin': true});
-                  },
+          if (!isGuest) ...[
+            SectionHeading(s.usersSectionSecurity),
+            SettingsCard(
+              children: [
+                KeyedSubtree(
+                  key: _pinRowKey,
+                  child: _secretRow(
+                    context: context,
+                    title: s.usersFieldPin,
+                    description: s.usersFieldPinHint,
+                    controller: _pin,
+                    hasSaved: hadPin,
+                    numeric: true,
+                    focusNode: _pinFocus,
+                    errorText: _pinError,
+                    onChanged: (_) {
+                      setState(() => _pinError = null);
+                    },
+                    onSubmitted: (_) => _commitLivePin(),
+                    onClear: () {
+                      setState(() {
+                        _clearPin = true;
+                        _pinError = null;
+                        _pin.clear();
+                      });
+                      if (_isEdit) _saveLive({'clearPin': true});
+                    },
+                  ),
                 ),
-              ),
-              if (hadPin || _pin.text.trim().isNotEmpty)
-                SettingsRow(
-                  title: Text(s.usersRequirePinSwitch),
-                  subtitle: Text(s.usersRequirePinSwitchHint),
-                  trailing: Switch(
-                    value: _requirePin,
-                    onChanged: _saving
+                if (hadPin || _pin.text.trim().isNotEmpty)
+                  SettingsRow(
+                    title: Text(s.usersRequirePinSwitch),
+                    subtitle: Text(s.usersRequirePinSwitchHint),
+                    trailing: Switch(
+                      value: _requirePin,
+                      onChanged: _saving
+                          ? null
+                          : (v) {
+                              setState(() => _requirePin = v);
+                              _saveLive();
+                            },
+                    ),
+                    onTap: _saving
                         ? null
-                        : (v) {
-                            setState(() => _requirePin = v);
+                        : () {
+                            setState(() => _requirePin = !_requirePin);
                             _saveLive();
                           },
                   ),
-                  onTap: _saving
-                      ? null
-                      : () {
-                          setState(() => _requirePin = !_requirePin);
-                          _saveLive();
-                        },
-                ),
-            ],
-          ),
+              ],
+            ),
+          ],
 
           SectionHeading(s.usersSectionDashboards),
           SettingsCard(
@@ -1794,53 +1852,54 @@ class _UserEditSubpageState extends State<UserEditSubpage> {
           SectionHeading(s.usersSectionHomeAssistant),
           SettingsCard(
             children: [
-              PickRow(
-                title: s.usersFieldHaPerson,
-                description: s.usersFieldHaPersonHint,
-                dialogTitle: s.usersPickHaPerson,
-                spec: _domainEntitySpec(context, c.commands, 'person'),
-                value: _personEntity,
-                placeholder: s.usersNone,
-                allowClear: true,
-                onPick: (picked) async {
-                  final entityId = picked ?? '';
-                  setState(() => _personEntity = entityId);
-                  if (entityId.isNotEmpty &&
-                      (_name.text.trim().isEmpty ||
-                          _groundControlId.isEmpty)) {
-                    final catalog = await PickCatalog.load(
-                      'entities:person',
-                      () => _loadDomainEntities(c.commands, 'person'),
-                    );
-                    final friendly = catalog?.items
-                        .where((item) => item.id == entityId)
-                        .map((item) => item.name)
-                        .firstOrNull;
-                    if (mounted) {
-                      setState(() {
-                        if (_name.text.trim().isEmpty &&
-                            friendly != null &&
-                            friendly.isNotEmpty) {
-                          _name.text = friendly;
-                          _nameError = null;
-                        }
-                        if (_groundControlId.isEmpty) {
-                          final matchedGc = _matchUnlinkedGcPersonId(
-                            c: c,
-                            editingUserId: existing?.id,
-                            personEntity: entityId,
-                            friendlyName: friendly ?? _name.text,
-                          );
-                          if (matchedGc.isNotEmpty) {
-                            _groundControlId = matchedGc;
+              if (!isGuest)
+                PickRow(
+                  title: s.usersFieldHaPerson,
+                  description: s.usersFieldHaPersonHint,
+                  dialogTitle: s.usersPickHaPerson,
+                  spec: _domainEntitySpec(context, c.commands, 'person'),
+                  value: _personEntity,
+                  placeholder: s.usersNone,
+                  allowClear: true,
+                  onPick: (picked) async {
+                    final entityId = picked ?? '';
+                    setState(() => _personEntity = entityId);
+                    if (entityId.isNotEmpty &&
+                        (_name.text.trim().isEmpty ||
+                            _groundControlId.isEmpty)) {
+                      final catalog = await PickCatalog.load(
+                        'entities:person',
+                        () => _loadDomainEntities(c.commands, 'person'),
+                      );
+                      final friendly = catalog?.items
+                          .where((item) => item.id == entityId)
+                          .map((item) => item.name)
+                          .firstOrNull;
+                      if (mounted) {
+                        setState(() {
+                          if (_name.text.trim().isEmpty &&
+                              friendly != null &&
+                              friendly.isNotEmpty) {
+                            _name.text = friendly;
+                            _nameError = null;
                           }
-                        }
-                      });
+                          if (_groundControlId.isEmpty) {
+                            final matchedGc = _matchUnlinkedGcPersonId(
+                              c: c,
+                              editingUserId: existing?.id,
+                              personEntity: entityId,
+                              friendlyName: friendly ?? _name.text,
+                            );
+                            if (matchedGc.isNotEmpty) {
+                              _groundControlId = matchedGc;
+                            }
+                          }
+                        });
+                      }
                     }
-                  }
-                  _saveLive();
-                },
-              ),
+                    _saveLive();
+                  },
+                ),
               SettingsRow(
                 title: Text(s.usersUsePersonalHaToken),
                 subtitle: Text(s.usersUsePersonalHaTokenHint),
@@ -1906,61 +1965,63 @@ class _UserEditSubpageState extends State<UserEditSubpage> {
             ],
           ),
 
-          SectionHeading(s.usersSectionCalendarTodo),
-          SettingsCard(
-            children: [
-              PickRow(
-                title: s.usersFieldCalendar,
-                description: s.usersFieldCalendarHint,
-                dialogTitle: s.usersPickCalendar,
-                spec: _domainEntitySpec(context, c.commands, 'calendar'),
-                value: _calendar,
-                placeholder: s.usersNone,
-                allowClear: true,
-                onPick: (picked) {
-                  setState(() => _calendar = (picked ?? '').trim());
-                  _saveLive();
-                },
-              ),
-              PickRow(
-                title: s.usersFieldTodoList,
-                description: s.usersFieldTodoListHint,
-                dialogTitle: s.usersPickTodoList,
-                spec: _domainEntitySpec(context, c.commands, 'todo'),
-                value: _todoList,
-                placeholder: s.usersNone,
-                allowClear: true,
-                onPick: (picked) {
-                  setState(() => _todoList = (picked ?? '').trim());
-                  _saveLive();
-                },
-              ),
-              if (_calendar.isNotEmpty ||
-                  _todoList.isNotEmpty ||
-                  _privateCalendarTodo)
-                SettingsRow(
-                  title: Text(s.usersKeepCalendarTodoPrivate),
-                  subtitle: Text(s.usersKeepCalendarTodoPrivateHint),
-                  trailing: Switch(
-                    value: _privateCalendarTodo,
-                    onChanged: _saving
+          if (!isGuest) ...[
+            SectionHeading(s.usersSectionCalendarTodo),
+            SettingsCard(
+              children: [
+                PickRow(
+                  title: s.usersFieldCalendar,
+                  description: s.usersFieldCalendarHint,
+                  dialogTitle: s.usersPickCalendar,
+                  spec: _domainEntitySpec(context, c.commands, 'calendar'),
+                  value: _calendar,
+                  placeholder: s.usersNone,
+                  allowClear: true,
+                  onPick: (picked) {
+                    setState(() => _calendar = (picked ?? '').trim());
+                    _saveLive();
+                  },
+                ),
+                PickRow(
+                  title: s.usersFieldTodoList,
+                  description: s.usersFieldTodoListHint,
+                  dialogTitle: s.usersPickTodoList,
+                  spec: _domainEntitySpec(context, c.commands, 'todo'),
+                  value: _todoList,
+                  placeholder: s.usersNone,
+                  allowClear: true,
+                  onPick: (picked) {
+                    setState(() => _todoList = (picked ?? '').trim());
+                    _saveLive();
+                  },
+                ),
+                if (_calendar.isNotEmpty ||
+                    _todoList.isNotEmpty ||
+                    _privateCalendarTodo)
+                  SettingsRow(
+                    title: Text(s.usersKeepCalendarTodoPrivate),
+                    subtitle: Text(s.usersKeepCalendarTodoPrivateHint),
+                    trailing: Switch(
+                      value: _privateCalendarTodo,
+                      onChanged: _saving
+                          ? null
+                          : (v) {
+                              setState(() => _privateCalendarTodo = v);
+                              _saveLive();
+                            },
+                    ),
+                    onTap: _saving
                         ? null
-                        : (v) {
-                            setState(() => _privateCalendarTodo = v);
+                        : () {
+                            setState(
+                              () => _privateCalendarTodo = !_privateCalendarTodo,
+                            );
                             _saveLive();
                           },
                   ),
-                  onTap: _saving
-                      ? null
-                      : () {
-                          setState(
-                            () => _privateCalendarTodo = !_privateCalendarTodo,
-                          );
-                          _saveLive();
-                        },
-                ),
-            ],
-          ),
+              ],
+            ),
+          ],
 
           if (showMaSection) ...[
             SectionHeading(s.usersSectionMusicAssistant),
@@ -1983,7 +2044,9 @@ class _UserEditSubpageState extends State<UserEditSubpage> {
                             final id = picked ?? '';
                             setState(() {
                               _musicAssistantUserId = id;
-                              if (_name.text.trim().isEmpty && id.isNotEmpty) {
+                              if (!isGuest &&
+                                  _name.text.trim().isEmpty &&
+                                  id.isNotEmpty) {
                                 final match = _maUsers
                                     .where((m) => '${m['userId']}' == id)
                                     .firstOrNull;
@@ -1998,40 +2061,41 @@ class _UserEditSubpageState extends State<UserEditSubpage> {
                             _saveLive();
                           },
                   ),
-                SettingsRow(
-                  title: Text(s.usersFieldPlaylist),
-                  subtitle: Text(s.usersFieldPlaylistHint),
-                  stack: true,
-                  trailing: SizedBox(
-                    width: tightPane(context) ? double.infinity : 300,
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: MusicPickField(
-                            label: _playlist.isEmpty ? s.usersNone : _playlist,
-                            picked: _playlist.isNotEmpty,
-                            onTap: _saving
-                                ? () {}
-                                : () => unawaited(_pickPlaylist()),
+                if (!isGuest)
+                  SettingsRow(
+                    title: Text(s.usersFieldPlaylist),
+                    subtitle: Text(s.usersFieldPlaylistHint),
+                    stack: true,
+                    trailing: SizedBox(
+                      width: tightPane(context) ? double.infinity : 300,
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: MusicPickField(
+                              label: _playlist.isEmpty ? s.usersNone : _playlist,
+                              picked: _playlist.isNotEmpty,
+                              onTap: _saving
+                                  ? () {}
+                                  : () => unawaited(_pickPlaylist()),
+                            ),
                           ),
-                        ),
-                        if (_playlist.isNotEmpty) ...[
-                          const SizedBox(width: 4),
-                          IconButton(
-                            tooltip: s.commonClear,
-                            icon: const Icon(Icons.close),
-                            onPressed: _saving
-                                ? null
-                                : () {
-                                    setState(() => _playlist = '');
-                                    _saveLive();
-                                  },
-                          ),
+                          if (_playlist.isNotEmpty) ...[
+                            const SizedBox(width: 4),
+                            IconButton(
+                              tooltip: s.commonClear,
+                              icon: const Icon(Icons.close),
+                              onPressed: _saving
+                                  ? null
+                                  : () {
+                                      setState(() => _playlist = '');
+                                      _saveLive();
+                                    },
+                            ),
+                          ],
                         ],
-                      ],
+                      ),
                     ),
                   ),
-                ),
                 SettingsRow(
                   title: Text(s.usersUseManualMaToken),
                   subtitle: Text(s.usersUseManualMaTokenHint),
@@ -2122,7 +2186,7 @@ class _UserEditSubpageState extends State<UserEditSubpage> {
             ),
           ],
 
-          if (existing != null && !c.users.isSoleAdmin(existing)) ...[
+          if (!isGuest && existing != null && !c.users.isSoleAdmin(existing)) ...[
             const SizedBox(height: 16),
             SettingsCard(
               children: [

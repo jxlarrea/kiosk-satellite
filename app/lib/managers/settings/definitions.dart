@@ -20,6 +20,7 @@ import '../todo/todo_model.dart' show validateTodoSources;
 import '../users/user_model.dart'
     show
         validateAllowedProfilesJson,
+        validateGuestUserJson,
         validateRolesJson,
         validateUserSecretsJson,
         validateUsersJson;
@@ -14545,7 +14546,6 @@ const todoHidden = SettingDef<String>(
   perDevice: true,
 );
 
-/// The order of a list's open items, set from the view's menu.
 const todoSort = SettingDef<String>(
   key: 'todo.sort',
   type: SettingType.select,
@@ -14727,6 +14727,17 @@ const usersDirectory = SettingDef<String>(
   category: 'Users & Roles',
   hidden: true,
   validator: validateUsersJson,
+);
+
+const usersGuest = SettingDef<String>(
+  key: 'users.guest',
+  type: SettingType.string,
+  defaultValue: '{}',
+  title: 'Guest profile',
+  description: 'Optional dashboard and Music Assistant account for Guest.',
+  category: 'Users & Roles',
+  hidden: true,
+  validator: validateGuestUserJson,
 );
 
 const usersRoles = SettingDef<String>(
@@ -17966,6 +17977,7 @@ const List<SettingDef<Object>> allSettings = [
   todoIdleCloseMinutes,
   todoMenu,
   usersDirectory,
+  usersGuest,
   usersRoles,
   usersPins,
   usersHaTokens,

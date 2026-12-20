@@ -718,6 +718,23 @@ class KioskUser {
     color: '107,114,128',
   );
 
+  static KioskUser guestWith({
+    String dashboard = '',
+    String musicAssistantUserId = '',
+  }) {
+    final dash = dashboard.trim();
+    final maId = musicAssistantUserId.trim();
+    if (dash.isEmpty && maId.isEmpty) return guest;
+    return KioskUser(
+      id: guestUserId,
+      name: 'Guest',
+      roleId: guestRoleId,
+      color: '107,114,128',
+      dashboard: dash,
+      musicAssistantUserId: maId,
+    );
+  }
+
   static const defaultAdmin = KioskUser(
     id: defaultAdminUserId,
     name: 'Admin',
@@ -793,7 +810,11 @@ class KioskUser {
     String? playlist,
     String? pipeline,
   }) => isGuest
-      ? guest
+      ? guestWith(
+          dashboard: dashboard ?? this.dashboard,
+          musicAssistantUserId:
+              musicAssistantUserId ?? this.musicAssistantUserId,
+        )
       : KioskUser(
           id: id,
           name: name ?? this.name,
@@ -939,9 +960,46 @@ String encodeUsers(Iterable<KioskUser> users) => jsonEncode([
     if (!u.isGuest) u.toJson(),
 ]);
 
+/// Decodes `users.guest` (optional shared-session overrides for Guest).
+KioskUser decodeGuestUser(String raw) {
+  final trimmed = raw.trim();
+  if (trimmed.isEmpty) return KioskUser.guest;
+  try {
+    final decoded = jsonDecode(trimmed);
+    if (decoded is! Map) return KioskUser.guest;
+    return KioskUser.guestWith(
+      dashboard: '${decoded['dashboard'] ?? ''}',
+      musicAssistantUserId: '${decoded['musicAssistantUserId'] ?? ''}',
+    );
+  } catch (_) {
+    return KioskUser.guest;
+  }
+}
+
+String encodeGuestUser(KioskUser guest) {
+  final dash = guest.dashboard.trim();
+  final maId = guest.musicAssistantUserId.trim();
+  if (dash.isEmpty && maId.isEmpty) return '{}';
+  return jsonEncode({
+    if (dash.isNotEmpty) 'dashboard': dash,
+    if (maId.isNotEmpty) 'musicAssistantUserId': maId,
+  });
+}
+
+String? validateGuestUserJson(Object? raw) {
+  if (raw is! String) return 'Guest profile must be a JSON string';
+  if (raw.trim().isEmpty) return null;
+  try {
+    final decoded = jsonDecode(raw);
+    return decoded is Map ? null : 'Guest profile must be a JSON object';
+  } catch (_) {
+    return 'Guest profile is not valid JSON';
+  }
+}
+
 /// Decodes a `{"<userId>": "<secret>"}` JSON map (`users.pins`,
 /// `users.ha_tokens`, `users.ma_tokens`).
-Map<String, String> decodeUserSecrets(String raw) {
+Map<String, String> decodeUserSecrets(String raw, {bool allowGuest = false}) {
   final trimmed = raw.trim();
   if (trimmed.isEmpty) return const {};
   try {
@@ -951,7 +1009,7 @@ Map<String, String> decodeUserSecrets(String raw) {
     for (final e in decoded.entries) {
       final k = '${e.key}'.trim();
       final v = '${e.value ?? ''}'.trim();
-      if (k.isNotEmpty && k != guestUserId && v.isNotEmpty) {
+      if (k.isNotEmpty && (allowGuest || k != guestUserId) && v.isNotEmpty) {
         out[k] = v;
       }
     }
@@ -961,12 +1019,15 @@ Map<String, String> decodeUserSecrets(String raw) {
   }
 }
 
-String encodeUserSecrets(Map<String, String> secrets) {
+String encodeUserSecrets(
+  Map<String, String> secrets, {
+  bool allowGuest = false,
+}) {
   final keys = secrets.keys
       .where(
         (k) =>
             k.trim().isNotEmpty &&
-            k != guestUserId &&
+            (allowGuest || k != guestUserId) &&
             (secrets[k]?.trim().isNotEmpty ?? false),
       )
       .toList()

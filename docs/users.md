@@ -4,7 +4,7 @@ Navigate to **Settings > Users & Roles** on the device or **Users & Roles** in t
 
 Kiosk Satellite works out of the box with a seeded **Admin** profile set as **Default user on this kiosk**, so every feature works right away with no user setup required and no profile-switcher clutter until you edit **Admin** or add household members. Once you add or import users under **Settings > Users & Roles**, each household member gets their own profile, role permissions, optional PIN, personal dashboard, Home Assistant `person` and optional personal access token, personal calendar and to-do list, Music Assistant account and playlist and Ground Control recognition link.
 
-A built-in **Guest** profile is always present for visitors and locked-down idle kiosks.
+A built-in **Guest** profile is always present at the bottom of **Users** for visitors and locked-down idle kiosks. Opening **Guest** lets you jump to its **Guest** role permissions and configure an optional guest **Personal dashboard**, a restricted **Home Assistant** personal access token for WebView dashboards and a dedicated non-admin **Music Assistant** user or manual token for guest browsing while keeping the main Home Assistant and Music Assistant server tokens on administrative accounts.
 
 ## Adding and Importing Users
 

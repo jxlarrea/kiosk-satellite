@@ -1,6 +1,6 @@
 import 'alarms_overlay.dart' show AlarmMusicSettingTile, AlarmsManageCard;
 import 'calendar_settings.dart';
-import 'profile_switcher.dart' show localizedRoleName;
+import 'profile_switcher.dart' show localizedRoleName, localizedUserName;
 import 'todo_settings.dart';
 import 'users_settings.dart';
 import '../l10n/fleet_messages.dart';
@@ -1628,7 +1628,8 @@ String pluginSubpageTitle(
           : container.users.roles.value.where((r) => r.id == rid).firstOrNull;
       return role == null ? subpage : localizedRoleName(context, role);
     }
-    return container.users.userById(subpage)?.name ?? subpage;
+    final user = container.users.userById(subpage);
+    return user == null ? subpage : localizedUserName(context, user);
   }
   if (category != 'Plugins') return subpage;
   if (subpage == pluginDirectoryPage) {

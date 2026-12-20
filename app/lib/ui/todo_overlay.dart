@@ -283,8 +283,11 @@ class _TodoScreenState extends State<TodoScreen> {
   }
 
   /// Vision Match's action card, the standard sign that a face changed
-  /// something: when the view first shows a person their list.
+  /// something: when the view first shows a person their list. Skipped when
+  /// embedded as the Calendar view's To-do panel so Calendar's own card stays
+  /// on screen.
   void _announceFocus() {
+    if (_panel) return;
     final who = todo.focusPerson;
     if (who == null || who.id == _focusedFor) return;
     if (_list != todo.focus.value) return;

@@ -10,7 +10,6 @@ import 'package:kiosk_satellite/core/events.dart';
 import 'package:kiosk_satellite/managers/calendar/calendar_manager.dart';
 import 'package:kiosk_satellite/managers/calendar/calendar_model.dart';
 import 'package:kiosk_satellite/managers/settings/definitions.dart' as defs;
-import 'package:kiosk_satellite/managers/todo/todo_manager.dart';
 import 'package:kiosk_satellite/managers/todo/todo_model.dart';
 import 'package:kiosk_satellite/ui/calendar_overlay.dart';
 import 'package:kiosk_satellite/ui/calendar_settings.dart';
@@ -291,8 +290,8 @@ void main() {
     await letGo(tester, c);
   });
 
-  testWidgets('Focus on who is at the kiosk moves the lists to theirs, with '
-      'the action card', (tester) async {
+  testWidgets('Focus on who is at the kiosk moves the lists to theirs without '
+      'overwriting the calendar action card', (tester) async {
     for (final (pick, moves) in [
       ('[]', true),
       // Their list is left out of the calendar's pick: nothing moves.
@@ -307,9 +306,14 @@ void main() {
         await c.settings.set(key, true);
       }
       size(tester, const Size(1280, 800));
-      final focused = <FaceTodoFocused>[];
-      final heard = c.bus.on<FaceTodoFocused>().listen(focused.add);
-      addTearDown(heard.cancel);
+      final calFocused = <FaceCalendarFocused>[];
+      final todoFocused = <FaceTodoFocused>[];
+      final heardCal = c.bus.on<FaceCalendarFocused>().listen(calFocused.add);
+      final heardTodo = c.bus.on<FaceTodoFocused>().listen(todoFocused.add);
+      addTearDown(() async {
+        await heardCal.cancel();
+        await heardTodo.cancel();
+      });
       await show(tester, c);
       expect(find.text('Tidy your room'), findsNothing);
       c.bus.publish(const FaceInViewChanged(id: 'l1', name: 'Leo'));
@@ -319,7 +323,8 @@ void main() {
         moves ? findsOneWidget : findsNothing,
         reason: pick,
       );
-      expect([for (final e in focused) e.name], moves ? ['Leo'] : isEmpty);
+      expect([for (final e in calFocused) e.name], ['Leo']);
+      expect(todoFocused, isEmpty);
       expect(tester.takeException(), isNull);
       await letGo(tester, c);
     }
@@ -542,6 +547,53 @@ void main() {
   // Set KS_CALENDAR_TODO_REVIEW_DIR to keep a picture of the lists in the
   // calendar at each size, in both themes.
   final review = Platform.environment['KS_CALENDAR_TODO_REVIEW_DIR'];
+  testWidgets(
+    'embedded To-do panel does not overwrite Calendar face focus card',
+    (tester) async {
+      tester.view.physicalSize = const Size(1280, 800);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+
+      final c = await container();
+      for (final key in [
+        defs.groundControlEnabled,
+        defs.cameraEnabled,
+        defs.visionMatchEnabled,
+        defs.visionMatchFaceDetection,
+        defs.visionMatchFaceRecognition,
+        defs.calendarFaceFocus,
+        defs.todoFaceFocus,
+      ]) {
+        await c.settings.set(key, true);
+      }
+      await c.settings.set(defs.groundControlAddress, 'http://127.0.0.1:8080');
+      c.calendar.personThings = (id) =>
+          id == 'gc_leo' ? const {'calendar': 'calendar.leo'} : const {};
+      c.todo.personThings = (id) =>
+          id == 'gc_leo' ? const {'todo_list': 'todo.leo_s_tasks'} : const {};
+      c.todo.feed(lists: _lists, items: _items());
+
+      final calCards = <FaceCalendarFocused>[];
+      final todoCards = <FaceTodoFocused>[];
+      final subCal = c.bus.on<FaceCalendarFocused>().listen(calCards.add);
+      final subTodo = c.bus.on<FaceTodoFocused>().listen(todoCards.add);
+      addTearDown(() async {
+        await subCal.cancel();
+        await subTodo.cancel();
+      });
+
+      c.bus.publish(const FaceInViewChanged(id: 'gc_leo', name: 'Leo'));
+      await tester.pump();
+
+      await show(tester, c);
+      expect(calCards.length, 1);
+      expect(calCards.single.name, 'Leo');
+      expect(todoCards, isEmpty);
+
+      await letGo(tester, c);
+    },
+  );
+
   testWidgets('review pictures', skip: review == null, (tester) async {
     await tester.runAsync(() async {
       await (FontLoader(

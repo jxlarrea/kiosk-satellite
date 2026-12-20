@@ -82,6 +82,7 @@ class UserManager extends Manager {
   final pictures = ValueNotifier<Map<String, String>>(const {});
   final revision = ValueNotifier<int>(0);
 
+  KioskUser _guest = KioskUser.guest;
   Map<String, String> _pins = const {};
   Map<String, String> _haTokens = const {};
   Map<String, String> _maTokens = const {};
@@ -109,6 +110,7 @@ class UserManager extends Manager {
 
   static const _directorySettingKeys = {
     'users.directory',
+    'users.guest',
     'users.roles',
     'users.pins',
     'users.ha_tokens',
@@ -136,6 +138,11 @@ class UserManager extends Manager {
 
   bool get _hasOnlyUntouchedSeededAdmin {
     if (users.value.length != 1) return false;
+    if (_guest != KioskUser.guest ||
+        _haTokens.containsKey(guestUserId) ||
+        _maTokens.containsKey(guestUserId)) {
+      return false;
+    }
     final u = users.value.single;
     return u.id == defaultAdminUserId &&
         u.name == 'Admin' &&
@@ -153,8 +160,11 @@ class UserManager extends Manager {
         !_maTokens.containsKey(u.id);
   }
 
-  /// Every user including the fixed Guest user at the end.
-  List<KioskUser> get allUsers => [...users.value, KioskUser.guest];
+  /// The built-in Guest user with any shared-session overrides applied.
+  KioskUser get guestUser => _guest;
+
+  /// Every user including the Guest user at the end.
+  List<KioskUser> get allUsers => [...users.value, _guest];
 
   /// Users available in the Profile Switcher on this kiosk.
   List<KioskUser> get selectableUsers {
@@ -167,7 +177,7 @@ class UserManager extends Manager {
             roleOf(u).permissions.admin)
           u,
     ];
-    return filtered.isEmpty ? const [KioskUser.guest] : filtered;
+    return filtered.isEmpty ? [_guest] : filtered;
   }
 
   /// Whether the active user's role permits opening the Profile Switcher on
@@ -191,14 +201,14 @@ class UserManager extends Manager {
   /// stored user was deleted or is not selectable here.
   KioskUser get defaultUser {
     if (_defaultProfileId == guestUserId || _defaultProfileId.isEmpty) {
-      return KioskUser.guest;
+      return _guest;
     }
     final match = userById(_defaultProfileId);
-    if (match == null) return KioskUser.guest;
+    if (match == null) return _guest;
     if (_allowed.isNotEmpty &&
         !_allowed.contains(match.id) &&
         !roleOf(match).permissions.admin) {
-      return KioskUser.guest;
+      return _guest;
     }
     return match;
   }
@@ -401,7 +411,7 @@ class UserManager extends Manager {
       rolePermissionsEnforced && activeRole.permissions.unlockLockdown;
 
   KioskUser? userById(String id) {
-    if (id == guestUserId) return KioskUser.guest;
+    if (id == guestUserId) return _guest;
     for (final u in users.value) {
       if (u.id == id) return u;
     }
@@ -424,17 +434,13 @@ class UserManager extends Manager {
   bool hasPin(String userId) =>
       userId != guestUserId && (_pins[userId]?.isNotEmpty ?? false);
 
-  bool hasHaToken(String userId) =>
-      userId != guestUserId && (_haTokens[userId]?.isNotEmpty ?? false);
+  bool hasHaToken(String userId) => _haTokens[userId]?.isNotEmpty ?? false;
 
-  bool hasMaToken(String userId) =>
-      userId != guestUserId && (_maTokens[userId]?.isNotEmpty ?? false);
+  bool hasMaToken(String userId) => _maTokens[userId]?.isNotEmpty ?? false;
 
-  String? haTokenOf(String userId) =>
-      userId == guestUserId ? null : _haTokens[userId];
+  String? haTokenOf(String userId) => _haTokens[userId];
 
-  String? maTokenOf(String userId) =>
-      userId == guestUserId ? null : _maTokens[userId];
+  String? maTokenOf(String userId) => _maTokens[userId];
 
   bool requiresPinForManualSwitch(KioskUser user) =>
       !user.isGuest && user.requirePinToSwitch && hasPin(user.id);
@@ -776,10 +782,8 @@ class UserManager extends Manager {
       if (tok.isNotEmpty) return tok;
     }
     final active = activeUser.value;
-    if (!active.isGuest) {
-      final tok = haTokenOf(active.id)?.trim() ?? '';
-      if (tok.isNotEmpty) return tok;
-    }
+    final tok = haTokenOf(active.id)?.trim() ?? '';
+    if (tok.isNotEmpty) return tok;
     return _settings.get(defs.haToken);
   }
 
@@ -962,9 +966,16 @@ class UserManager extends Manager {
     final prevActive = activeUser.value;
     roles.value = decodeRoles(_settings.get(defs.usersRoles));
     users.value = decodeUsers(_settings.get(defs.usersDirectory));
+    _guest = decodeGuestUser(_settings.get(defs.usersGuest));
     _pins = decodeUserSecrets(_settings.get(defs.usersPins));
-    _haTokens = decodeUserSecrets(_settings.get(defs.usersHaTokens));
-    _maTokens = decodeUserSecrets(_settings.get(defs.usersMaTokens));
+    _haTokens = decodeUserSecrets(
+      _settings.get(defs.usersHaTokens),
+      allowGuest: true,
+    );
+    _maTokens = decodeUserSecrets(
+      _settings.get(defs.usersMaTokens),
+      allowGuest: true,
+    );
     _defaultProfileId = _settings.get(defs.usersDefaultProfile).trim();
     _allowed = decodeAllowedProfiles(_settings.get(defs.usersAllowedProfiles));
 
@@ -1664,7 +1675,7 @@ class UserManager extends Manager {
       'showInDrawer': _settings.get(defs.usersShowInDrawer),
       'idleRevertMinutes': _settings.get(defs.usersIdleRevertMinutes),
       'users': [for (final u in users.value) userEntry(u)],
-      'guest': userEntry(KioskUser.guest),
+      'guest': userEntry(_guest),
       'selectableIds': [for (final u in selectableUsers) u.id],
       'roles': [
         for (final r in roles.value)
@@ -1685,10 +1696,87 @@ class UserManager extends Manager {
     };
   }
 
+  Future<CommandResult> _saveGuestUser(Map<String, Object?> p) async {
+    final maId = p.containsKey('musicAssistantUserId')
+        ? '${p['musicAssistantUserId'] ?? ''}'.trim()
+        : _guest.musicAssistantUserId;
+    final dash = p.containsKey('dashboard')
+        ? '${p['dashboard'] ?? ''}'.trim()
+        : _guest.dashboard;
+
+    final nextHaTokens = {..._haTokens};
+    if (p['clearHaToken'] == true) {
+      nextHaTokens.remove(guestUserId);
+    } else if (p.containsKey('haToken') && p['haToken'] != null) {
+      final tok = '${p['haToken']}'.trim();
+      if (tok.isEmpty) {
+        nextHaTokens.remove(guestUserId);
+      } else {
+        nextHaTokens[guestUserId] = tok;
+      }
+    }
+
+    final nextMaTokens = {..._maTokens};
+    final manualMaProvided =
+        p.containsKey('maToken') &&
+        p['maToken'] != null &&
+        '${p['maToken']}'.trim().isNotEmpty;
+    if (p['clearMaToken'] == true) {
+      nextMaTokens.remove(guestUserId);
+    } else if (p.containsKey('maToken') && p['maToken'] != null) {
+      final tok = '${p['maToken']}'.trim();
+      if (tok.isEmpty) {
+        nextMaTokens.remove(guestUserId);
+      } else {
+        nextMaTokens[guestUserId] = tok;
+      }
+    }
+
+    final prevMaId = _guest.musicAssistantUserId;
+    if (!manualMaProvided) {
+      if (maId.isEmpty &&
+          prevMaId.isNotEmpty &&
+          p.containsKey('musicAssistantUserId')) {
+        if (p['clearMaToken'] != true && !p.containsKey('maToken')) {
+          nextMaTokens.remove(guestUserId);
+        }
+      } else if (p['clearMaToken'] != true &&
+          maId.isNotEmpty &&
+          (!nextMaTokens.containsKey(guestUserId) || maId != prevMaId)) {
+        final minted =
+            _mintedMaTokensByMaUser.remove(maId) ??
+            await _createMaToken(maId, _maTokenLabel);
+        if (minted != null && minted.isNotEmpty) {
+          nextMaTokens[guestUserId] = minted;
+        }
+      }
+    }
+
+    final savedGuest = KioskUser.guestWith(
+      dashboard: dash,
+      musicAssistantUserId: maId,
+    );
+    await _settings.set(defs.usersGuest, encodeGuestUser(savedGuest));
+    if (!mapEquals(nextHaTokens, _haTokens)) {
+      await _settings.set(
+        defs.usersHaTokens,
+        encodeUserSecrets(nextHaTokens, allowGuest: true),
+      );
+    }
+    if (!mapEquals(nextMaTokens, _maTokens)) {
+      await _settings.set(
+        defs.usersMaTokens,
+        encodeUserSecrets(nextMaTokens, allowGuest: true),
+      );
+    }
+    _reloadFromSettings();
+    return CommandResult.ok(statusJson());
+  }
+
   Future<CommandResult> _saveUser(Map<String, Object?> p) async {
     final requestedId = '${p['id'] ?? ''}'.trim();
     if (requestedId == guestUserId) {
-      return const CommandResult.fail('Guest cannot be modified');
+      return _saveGuestUser(p);
     }
     final name = '${p['name'] ?? ''}'.trim();
     if (name.isEmpty) {
@@ -1857,10 +1945,16 @@ class UserManager extends Manager {
       await _settings.set(defs.usersPins, encodeUserSecrets(nextPins));
     }
     if (!mapEquals(nextHaTokens, _haTokens)) {
-      await _settings.set(defs.usersHaTokens, encodeUserSecrets(nextHaTokens));
+      await _settings.set(
+        defs.usersHaTokens,
+        encodeUserSecrets(nextHaTokens, allowGuest: true),
+      );
     }
     if (!mapEquals(nextMaTokens, _maTokens)) {
-      await _settings.set(defs.usersMaTokens, encodeUserSecrets(nextMaTokens));
+      await _settings.set(
+        defs.usersMaTokens,
+        encodeUserSecrets(nextMaTokens, allowGuest: true),
+      );
     }
     _reloadFromSettings();
     return CommandResult.ok(statusJson());
@@ -1891,10 +1985,16 @@ class UserManager extends Manager {
       await _settings.set(defs.usersPins, encodeUserSecrets(nextPins));
     }
     if (!mapEquals(nextHa, _haTokens)) {
-      await _settings.set(defs.usersHaTokens, encodeUserSecrets(nextHa));
+      await _settings.set(
+        defs.usersHaTokens,
+        encodeUserSecrets(nextHa, allowGuest: true),
+      );
     }
     if (!mapEquals(nextMa, _maTokens)) {
-      await _settings.set(defs.usersMaTokens, encodeUserSecrets(nextMa));
+      await _settings.set(
+        defs.usersMaTokens,
+        encodeUserSecrets(nextMa, allowGuest: true),
+      );
     }
     if (!setEquals(nextAllowed, _allowed)) {
       await _settings.set(
@@ -2140,7 +2240,7 @@ class UserManager extends Manager {
       if (!mapEquals(nextMaTokens, _maTokens)) {
         await _settings.set(
           defs.usersMaTokens,
-          encodeUserSecrets(nextMaTokens),
+          encodeUserSecrets(nextMaTokens, allowGuest: true),
         );
       }
       _reloadFromSettings();
@@ -2278,6 +2378,8 @@ class UserManager extends Manager {
                 ? await fetchMaUsers(force: p['refresh'] == true)
                 : null;
             final byMa = {
+              if (_guest.musicAssistantUserId.isNotEmpty)
+                _guest.musicAssistantUserId: guestUserId,
               for (final u in users.value)
                 if (u.musicAssistantUserId.isNotEmpty)
                   u.musicAssistantUserId: u.id,
@@ -2349,6 +2451,8 @@ class UserManager extends Manager {
                 ? (await fetchMaUsers() ?? const <MaUserRecord>[])
                 : const <MaUserRecord>[];
             final takenMaIds = {
+              if (_guest.musicAssistantUserId.isNotEmpty)
+                _guest.musicAssistantUserId,
               for (final u in users.value)
                 if (u.musicAssistantUserId.isNotEmpty) u.musicAssistantUserId,
             };

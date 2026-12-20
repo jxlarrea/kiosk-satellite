@@ -678,8 +678,11 @@ function makeSubpageHeading(text) {
 }
 
 function buildUserSubpagePanel(existing) {
+  const isGuest = existing?.id === 'guest' || !!existing?.builtIn;
   const subKey = existing ? existing.id : USER_ADD_SUBPAGE;
-  const pageTitle = existing ? existing.name : ut('usersAddUser', 'Add user');
+  const pageTitle = isGuest
+    ? userLabel(existing)
+    : (existing ? existing.name : ut('usersAddUser', 'Add user'));
   SUBPAGE_ICONS[subKey] = existing ? ICON_PERSON : ICON_PERSON_ADD;
 
   const panel = document.createElement('div');
@@ -690,10 +693,13 @@ function buildUserSubpagePanel(existing) {
   const peopleSpec = domainEntitySpec('person');
   const calendarSpec = domainEntitySpec('calendar');
   const todoSpec = domainEntitySpec('todo');
-  loadList(peopleSpec).catch(() => null);
-  loadList(calendarSpec).catch(() => null);
-  loadList(todoSpec).catch(() => null);
+  if (!isGuest) {
+    loadList(peopleSpec).catch(() => null);
+    loadList(calendarSpec).catch(() => null);
+    loadList(todoSpec).catch(() => null);
+  }
 
+  const guestRole = (status?.roles || []).find((r) => r.id === 'guest');
   const roles = (status?.roles || []).filter((r) => r.id !== 'guest');
   const hasAdmin = (status?.users || []).some((u) => {
     const r = (status?.roles || []).find((x) => x.id === u.effectiveRoleId);
@@ -765,6 +771,15 @@ function buildUserSubpagePanel(existing) {
   let gcSelectEl = null;
 
   const updatePreview = () => {
+    if (isGuest) {
+      bannerTitle.textContent = userLabel(existing);
+      bannerAvatarHost.replaceChildren(avatarDisc(existing, 52));
+      bannerSummary.textContent = ut(
+        'usersGuestSubtitle',
+        'Default profile for visitors and when the kiosk is idle',
+      );
+      return;
+    }
     const trimmed = draft.name.trim();
     bannerTitle.textContent = trimmed || ut('usersNewUserPlaceholder', 'New user');
     bannerAvatarHost.replaceChildren(
@@ -801,32 +816,43 @@ function buildUserSubpagePanel(existing) {
   const saveLive = (extra = {}) => {
     if (!isEdit) return Promise.resolve(false);
     liveChain = liveChain.then(async () => {
-      const typedName = (nameInput?.value ?? draft.name).trim();
-      if (!typedName) {
-        nameFieldErr?.show(ut('usersErrorNameRequired', 'Enter a name.'), { scroll: false });
+      let payload;
+      let nextTitle = pageTitle;
+      if (isGuest) {
+        payload = {
+          id: 'guest',
+          musicAssistantUserId: draft.musicAssistantUserId,
+          dashboard: draft.dashboard.trim(),
+          ...extra,
+        };
       } else {
-        nameFieldErr?.clear();
-        lastSavedName = typedName;
+        const typedName = (nameInput?.value ?? draft.name).trim();
+        if (!typedName) {
+          nameFieldErr?.show(ut('usersErrorNameRequired', 'Enter a name.'), { scroll: false });
+        } else {
+          nameFieldErr?.clear();
+          lastSavedName = typedName;
+        }
+        const effectiveName = typedName || lastSavedName;
+        if (!effectiveName) return false;
+        nextTitle = effectiveName;
+        payload = {
+          id: existing.id,
+          name: effectiveName,
+          roleId: draft.roleId,
+          color: parseRgb(draft.color).join(', '),
+          personEntity: draft.personEntity,
+          calendar: draft.calendar,
+          todoList: draft.todoList,
+          musicAssistantUserId: draft.musicAssistantUserId,
+          playlist: draft.playlist.trim(),
+          groundControlId: draft.groundControlId,
+          dashboard: draft.dashboard.trim(),
+          requirePinToSwitch: draft.requirePinToSwitch,
+          privateCalendarTodo: draft.privateCalendarTodo,
+          ...extra,
+        };
       }
-      const effectiveName = typedName || lastSavedName;
-      if (!effectiveName) return false;
-
-      const payload = {
-        id: existing.id,
-        name: effectiveName,
-        roleId: draft.roleId,
-        color: parseRgb(draft.color).join(', '),
-        personEntity: draft.personEntity,
-        calendar: draft.calendar,
-        todoList: draft.todoList,
-        musicAssistantUserId: draft.musicAssistantUserId,
-        playlist: draft.playlist.trim(),
-        groundControlId: draft.groundControlId,
-        dashboard: draft.dashboard.trim(),
-        requirePinToSwitch: draft.requirePinToSwitch,
-        privateCalendarTodo: draft.privateCalendarTodo,
-        ...extra,
-      };
 
       const r = await cmd('usersSaveUser', payload, { timeoutMs: 12000 })
         .catch((e) => ({ ok: false, error: String(e) }));
@@ -842,10 +868,12 @@ function buildUserSubpagePanel(existing) {
       if (payload.maToken) maSecret?.markSaved(true);
       else if (payload.clearMaToken) maSecret?.markSaved(false);
 
-      panel.dataset.title = effectiveName;
+      panel.dataset.title = nextTitle;
       if (r.data && Array.isArray(r.data.users)) {
         status = r.data;
-        const updated = status.users.find((u) => u.id === existing.id);
+        const updated = isGuest
+          ? status.guest
+          : status.users.find((u) => u.id === existing.id);
         if (updated?.hasMaToken) maSecret?.markSaved(true);
         draw();
       } else {
@@ -965,176 +993,191 @@ function buildUserSubpagePanel(existing) {
   }
   profileCard.appendChild(bannerRow);
 
-  nameInput = document.createElement('input');
-  nameInput.type = 'text';
-  nameInput.className = 'field users-row-control';
-  nameInput.maxLength = 60;
-  nameInput.value = draft.name;
-  nameInput.placeholder = ut('usersFieldName', 'Name');
-  nameInput.addEventListener('input', () => {
-    draft.name = nameInput.value;
-    updatePreview();
-    scheduleNameSave(false);
-  });
-  nameInput.addEventListener('change', () => scheduleNameSave(true));
-  nameInput.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter' && isEdit) {
-      e.preventDefault();
-      scheduleNameSave(true);
-    }
-  });
-  const nameRowBuilt = settingsControlRow(
-    ut('usersFieldName', 'Name'),
-    ut('usersFieldNameHint', 'Shown on the profile switcher, menus and dashboard cards.'),
-    nameInput,
-  );
-  profileCard.appendChild(nameRowBuilt.row);
-  nameFieldErr = attachFieldError(nameRowBuilt.row, nameInput);
-
-  const roleSelect = document.createElement('select');
-  roleSelect.className = 'field users-row-control';
-  roles
-    .filter((r) => !existing?.isSoleAdmin || r?.permissions?.admin)
-    .forEach((r) => {
-      const opt = document.createElement('option');
-      opt.value = r.id;
-      opt.textContent = roleLabel(r);
-      opt.selected = r.id === draft.roleId;
-      roleSelect.appendChild(opt);
-    });
-  roleSelect.addEventListener('change', () => {
-    draft.roleId = roleSelect.value;
-    updatePreview();
-    saveLive();
-  });
-  profileCard.appendChild(
-    settingsControlRow(
+  if (isGuest) {
+    const roleTag = document.createElement('span');
+    roleTag.className = 'desc';
+    roleTag.style.marginRight = '4px';
+    roleTag.textContent = guestRole ? roleLabel(guestRole) : ut('usersRoleGuest', 'Guest');
+    const guestRoleRow = cameraListRow(
       ut('usersFieldRole', 'Role'),
       ut('usersFieldRoleHint', 'Choose which views, menus and actions are available while this user is active.'),
-      roleSelect,
-    ).row,
-  );
-
-  const swatches = document.createElement('div');
-  swatches.className = 'calendar-swatches';
-  swatches.setAttribute('role', 'radiogroup');
-  swatches.setAttribute('aria-label', ut('usersFieldColor', 'Accent color'));
-  const normRgb = (s) => parseRgb(s).join(',');
-  const paintSwatches = () => {
-    const current = normRgb(draft.color);
-    for (const el of swatches.children) {
-      const on = el.dataset.rgb
-        ? normRgb(el.dataset.rgb) === current
-        : !PALETTE.some(([, rgb]) => normRgb(rgb) === current);
-      el.classList.toggle('on', on);
-      el.setAttribute('aria-checked', on ? 'true' : 'false');
-      if (!el.dataset.rgb) {
-        el.style.background = on ? `rgb(${parseRgb(draft.color).join(', ')})` : '';
+      [roleTag, chevronSpan()],
+      { onClick: () => guestRole && openRoleSubpage(guestRole) },
+    );
+    profileCard.appendChild(guestRoleRow);
+    panel.appendChild(profileCard);
+  } else {
+    nameInput = document.createElement('input');
+    nameInput.type = 'text';
+    nameInput.className = 'field users-row-control';
+    nameInput.maxLength = 60;
+    nameInput.value = draft.name;
+    nameInput.placeholder = ut('usersFieldName', 'Name');
+    nameInput.addEventListener('input', () => {
+      draft.name = nameInput.value;
+      updatePreview();
+      scheduleNameSave(false);
+    });
+    nameInput.addEventListener('change', () => scheduleNameSave(true));
+    nameInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && isEdit) {
+        e.preventDefault();
+        scheduleNameSave(true);
       }
+    });
+    const nameRowBuilt = settingsControlRow(
+      ut('usersFieldName', 'Name'),
+      ut('usersFieldNameHint', 'Shown on the profile switcher, menus and dashboard cards.'),
+      nameInput,
+    );
+    profileCard.appendChild(nameRowBuilt.row);
+    nameFieldErr = attachFieldError(nameRowBuilt.row, nameInput);
+
+    const roleSelect = document.createElement('select');
+    roleSelect.className = 'field users-row-control';
+    roles
+      .filter((r) => !existing?.isSoleAdmin || r?.permissions?.admin)
+      .forEach((r) => {
+        const opt = document.createElement('option');
+        opt.value = r.id;
+        opt.textContent = roleLabel(r);
+        opt.selected = r.id === draft.roleId;
+        roleSelect.appendChild(opt);
+      });
+    roleSelect.addEventListener('change', () => {
+      draft.roleId = roleSelect.value;
+      updatePreview();
+      saveLive();
+    });
+    profileCard.appendChild(
+      settingsControlRow(
+        ut('usersFieldRole', 'Role'),
+        ut('usersFieldRoleHint', 'Choose which views, menus and actions are available while this user is active.'),
+        roleSelect,
+      ).row,
+    );
+
+    const swatches = document.createElement('div');
+    swatches.className = 'calendar-swatches';
+    swatches.setAttribute('role', 'radiogroup');
+    swatches.setAttribute('aria-label', ut('usersFieldColor', 'Accent color'));
+    const normRgb = (s) => parseRgb(s).join(',');
+    const paintSwatches = () => {
+      const current = normRgb(draft.color);
+      for (const el of swatches.children) {
+        const on = el.dataset.rgb
+          ? normRgb(el.dataset.rgb) === current
+          : !PALETTE.some(([, rgb]) => normRgb(rgb) === current);
+        el.classList.toggle('on', on);
+        el.setAttribute('aria-checked', on ? 'true' : 'false');
+        if (!el.dataset.rgb) {
+          el.style.background = on ? `rgb(${parseRgb(draft.color).join(', ')})` : '';
+        }
+      }
+    };
+    for (const [, rgb, labelId] of PALETTE) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'calendar-swatch';
+      b.dataset.rgb = rgb;
+      b.style.setProperty('--swatch', `rgb(${parseRgb(rgb).join(', ')})`);
+      b.title = t(labelId);
+      b.setAttribute('role', 'radio');
+      b.setAttribute('aria-label', t(labelId));
+      b.addEventListener('click', () => {
+        draft.color = parseRgb(rgb).join(', ');
+        paintSwatches();
+        updatePreview();
+        saveLive();
+      });
+      swatches.appendChild(b);
     }
-  };
-  for (const [, rgb, labelId] of PALETTE) {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'calendar-swatch';
-    b.dataset.rgb = rgb;
-    b.style.setProperty('--swatch', `rgb(${parseRgb(rgb).join(', ')})`);
-    b.title = t(labelId);
-    b.setAttribute('role', 'radio');
-    b.setAttribute('aria-label', t(labelId));
-    b.addEventListener('click', () => {
-      draft.color = parseRgb(rgb).join(', ');
+    const customSwatch = document.createElement('button');
+    customSwatch.type = 'button';
+    customSwatch.className = 'calendar-swatch custom';
+    customSwatch.title = t('calendarColorCustom');
+    customSwatch.setAttribute('role', 'radio');
+    customSwatch.setAttribute('aria-label', t('calendarColorCustom'));
+    customSwatch.innerHTML = ICON_PALETTE;
+    customSwatch.addEventListener('click', async () => {
+      const picked = await pickColor({ title: t('calendarColorCustom'), rgb: draft.color });
+      if (picked == null) return;
+      draft.color = picked;
       paintSwatches();
       updatePreview();
       saveLive();
     });
-    swatches.appendChild(b);
-  }
-  const customSwatch = document.createElement('button');
-  customSwatch.type = 'button';
-  customSwatch.className = 'calendar-swatch custom';
-  customSwatch.title = t('calendarColorCustom');
-  customSwatch.setAttribute('role', 'radio');
-  customSwatch.setAttribute('aria-label', t('calendarColorCustom'));
-  customSwatch.innerHTML = ICON_PALETTE;
-  customSwatch.addEventListener('click', async () => {
-    const picked = await pickColor({ title: t('calendarColorCustom'), rgb: draft.color });
-    if (picked == null) return;
-    draft.color = picked;
+    swatches.appendChild(customSwatch);
     paintSwatches();
-    updatePreview();
-    saveLive();
-  });
-  swatches.appendChild(customSwatch);
-  paintSwatches();
-  profileCard.appendChild(
-    settingsControlRow(
-      ut('usersFieldColor', 'Accent color'),
-      ut('usersFieldColorHint', 'Used for the initial avatar when no Home Assistant photo is set.'),
-      swatches,
-    ).row,
-  );
-  panel.appendChild(profileCard);
+    profileCard.appendChild(
+      settingsControlRow(
+        ut('usersFieldColor', 'Accent color'),
+        ut('usersFieldColorHint', 'Used for the initial avatar when no Home Assistant photo is set.'),
+        swatches,
+      ).row,
+    );
+    panel.appendChild(profileCard);
 
-  // ---- Group 2: Security ----
-  panel.appendChild(makeSubpageHeading(ut('usersSectionSecurity', 'Security')));
-  const securityCard = document.createElement('div');
-  securityCard.className = 'card';
+    // ---- Group 2: Security ----
+    panel.appendChild(makeSubpageHeading(ut('usersSectionSecurity', 'Security')));
+    const securityCard = document.createElement('div');
+    securityCard.className = 'card';
 
-  let pinSaved = !!existing?.hasPin;
-  let syncReqPinVisibility = () => {};
-  pinSecret = secretSettingsRow({
-    title: ut('usersFieldPin', 'Personal PIN'),
-    description: ut('usersFieldPinHint', '4 to 8 digits used to unlock this profile or approve protected actions.'),
-    hasSaved: !!existing?.hasPin,
-    numeric: true,
-    onCommit: isEdit
-      ? (raw) => {
-          const val = String(raw || '').trim();
-          pinFieldErr?.clear();
-          if (!val) return;
-          if (!/^\d{4,8}$/.test(val)) {
-            pinFieldErr?.show(ut('usersErrorPinInvalid', 'Enter a 4 to 8 digit PIN.'), { scroll: false });
-            return;
+    let pinSaved = !!existing?.hasPin;
+    let syncReqPinVisibility = () => {};
+    pinSecret = secretSettingsRow({
+      title: ut('usersFieldPin', 'Personal PIN'),
+      description: ut('usersFieldPinHint', '4 to 8 digits used to unlock this profile or approve protected actions.'),
+      hasSaved: !!existing?.hasPin,
+      numeric: true,
+      onCommit: isEdit
+        ? (raw) => {
+            const val = String(raw || '').trim();
+            pinFieldErr?.clear();
+            if (!val) return;
+            if (!/^\d{4,8}$/.test(val)) {
+              pinFieldErr?.show(ut('usersErrorPinInvalid', 'Enter a 4 to 8 digit PIN.'), { scroll: false });
+              return;
+            }
+            pinSaved = true;
+            syncReqPinVisibility();
+            saveLive({ pin: val });
           }
-          pinSaved = true;
-          syncReqPinVisibility();
-          saveLive({ pin: val });
-        }
-      : null,
-    onClear: isEdit
-      ? () => {
-          pinFieldErr?.clear();
-          pinSaved = false;
-          syncReqPinVisibility();
-          saveLive({ clearPin: true });
-        }
-      : null,
-  });
-  securityCard.appendChild(pinSecret.row);
-  pinFieldErr = attachFieldError(pinSecret.row, pinSecret.input);
+        : null,
+      onClear: isEdit
+        ? () => {
+            pinFieldErr?.clear();
+            pinSaved = false;
+            syncReqPinVisibility();
+            saveLive({ clearPin: true });
+          }
+        : null,
+    });
+    securityCard.appendChild(pinSecret.row);
+    pinFieldErr = attachFieldError(pinSecret.row, pinSecret.input);
 
-  const reqPinLabel = ut('usersRequirePinSwitch', 'Require PIN when switching manually');
-  const reqPinSw = switchControl(draft.requirePinToSwitch, reqPinLabel, (inp) => {
-    draft.requirePinToSwitch = inp.checked;
-    saveLive();
-  });
-  const reqPinRow = settingsControlRow(
-    reqPinLabel,
-    ut('usersRequirePinSwitchHint', "Ask for this user's PIN before activating their profile by touch."),
-    reqPinSw.el,
-  ).row;
-  securityCard.appendChild(reqPinRow);
-  syncReqPinVisibility = () => {
-    const hasTypedPin = !!(pinSecret?.input?.value || '').trim();
-    const activePin = (pinSaved && !pinSecret?.isCleared?.()) || hasTypedPin;
-    reqPinRow.hidden = !activePin;
-  };
-  pinSecret.input.addEventListener('input', syncReqPinVisibility);
-  pinSecret.input.addEventListener('change', syncReqPinVisibility);
-  securityCard.addEventListener('click', () => setTimeout(syncReqPinVisibility, 0));
-  syncReqPinVisibility();
-  panel.appendChild(securityCard);
+    const reqPinLabel = ut('usersRequirePinSwitch', 'Require PIN when switching manually');
+    const reqPinSw = switchControl(draft.requirePinToSwitch, reqPinLabel, (inp) => {
+      draft.requirePinToSwitch = inp.checked;
+      saveLive();
+    });
+    const reqPinRow = settingsControlRow(
+      reqPinLabel,
+      ut('usersRequirePinSwitchHint', "Ask for this user's PIN before activating their profile by touch."),
+      reqPinSw.el,
+    ).row;
+    securityCard.appendChild(reqPinRow);
+    syncReqPinVisibility = () => {
+      const hasTypedPin = !!(pinSecret?.input?.value || '').trim();
+      const activePin = (pinSaved && !pinSecret?.isCleared?.()) || hasTypedPin;
+      reqPinRow.hidden = !activePin;
+    };
+    pinSecret.input.addEventListener('input', syncReqPinVisibility);
+    pinSecret.input.addEventListener('change', syncReqPinVisibility);
+    securityCard.addEventListener('click', () => setTimeout(syncReqPinVisibility, 0));
+    syncReqPinVisibility();
+    panel.appendChild(securityCard);
+  }
 
   // ---- Group 3: Dashboards ----
   panel.appendChild(makeSubpageHeading(ut('usersSectionDashboards', 'Dashboards')));
@@ -1162,47 +1205,49 @@ function buildUserSubpagePanel(existing) {
   const haCard = document.createElement('div');
   haCard.className = 'card';
 
-  const personPick = pickField({
-    spec: peopleSpec,
-    value: draft.personEntity,
-    placeholder: ut('usersNone', 'None'),
-    onClick: async () => {
-      const out = await pickItem({
-        title: ut('usersPickHaPerson', 'Choose Home Assistant person'),
-        spec: peopleSpec,
-        selected: draft.personEntity || null,
-        allowClear: true,
-      });
-      if (!out) return;
-      draft.personEntity = out.id || '';
-      personPick.setValue(draft.personEntity);
-      if (draft.personEntity) {
-        const entityItem = (cachedList(peopleSpec.key)?.items || []).find((i) => i.id === draft.personEntity);
-        if (!nameInput.value.trim() && entityItem?.name) {
-          nameInput.value = entityItem.name;
-          draft.name = entityItem.name;
-          nameFieldErr?.clear();
-        }
-        if (!draft.groundControlId) {
-          const matchedGc = matchUnlinkedGcId(draft.personEntity, entityItem?.name || draft.name);
-          if (matchedGc) {
-            draft.groundControlId = matchedGc;
-            if (gcSelectEl) gcSelectEl.value = matchedGc;
+  if (!isGuest) {
+    const personPick = pickField({
+      spec: peopleSpec,
+      value: draft.personEntity,
+      placeholder: ut('usersNone', 'None'),
+      onClick: async () => {
+        const out = await pickItem({
+          title: ut('usersPickHaPerson', 'Choose Home Assistant person'),
+          spec: peopleSpec,
+          selected: draft.personEntity || null,
+          allowClear: true,
+        });
+        if (!out) return;
+        draft.personEntity = out.id || '';
+        personPick.setValue(draft.personEntity);
+        if (draft.personEntity) {
+          const entityItem = (cachedList(peopleSpec.key)?.items || []).find((i) => i.id === draft.personEntity);
+          if (nameInput && !nameInput.value.trim() && entityItem?.name) {
+            nameInput.value = entityItem.name;
+            draft.name = entityItem.name;
+            nameFieldErr?.clear();
+          }
+          if (!draft.groundControlId) {
+            const matchedGc = matchUnlinkedGcId(draft.personEntity, entityItem?.name || draft.name);
+            if (matchedGc) {
+              draft.groundControlId = matchedGc;
+              if (gcSelectEl) gcSelectEl.value = matchedGc;
+            }
           }
         }
-      }
-      updatePreview();
-      saveLive();
-    },
-  });
-  personPick.el.classList.add('users-row-control');
-  haCard.appendChild(
-    settingsControlRow(
-      ut('usersFieldHaPerson', 'Home Assistant person'),
-      ut('usersFieldHaPersonHint', "Used for this user's profile photo and Home Assistant identity."),
-      personPick.el,
-    ).row,
-  );
+        updatePreview();
+        saveLive();
+      },
+    });
+    personPick.el.classList.add('users-row-control');
+    haCard.appendChild(
+      settingsControlRow(
+        ut('usersFieldHaPerson', 'Home Assistant person'),
+        ut('usersFieldHaPersonHint', "Used for this user's profile photo and Home Assistant identity."),
+        personPick.el,
+      ).row,
+    );
+  }
 
   haSecret = secretSettingsRow({
     title: ut('usersFieldHaToken', 'Home Assistant access token'),
@@ -1246,102 +1291,104 @@ function buildUserSubpagePanel(existing) {
   panel.appendChild(haCard);
 
   // ---- Group 5: Calendar & To-do ----
-  panel.appendChild(makeSubpageHeading(ut('usersSectionCalendarTodo', 'Calendar & To-do')));
-  const calTodoCard = document.createElement('div');
-  calTodoCard.className = 'card';
+  if (!isGuest) {
+    panel.appendChild(makeSubpageHeading(ut('usersSectionCalendarTodo', 'Calendar & To-do')));
+    const calTodoCard = document.createElement('div');
+    calTodoCard.className = 'card';
 
-  let syncPrivCalTodoVisibility = () => {};
-  const calendarPick = pickField({
-    spec: calendarSpec,
-    value: draft.calendar,
-    placeholder: ut('usersNone', 'None'),
-    onClick: async () => {
-      const out = await pickItem({
-        title: ut('usersPickCalendar', 'Choose calendar'),
-        spec: calendarSpec,
-        selected: draft.calendar || null,
-        allowClear: true,
-      });
-      if (!out) return;
-      draft.calendar = out.id || '';
-      calendarPick.setValue(draft.calendar);
-      syncPrivCalTodoVisibility();
-      updatePreview();
-      saveLive();
-    },
-  });
-  calendarPick.el.classList.add('users-row-control');
-  calTodoCard.appendChild(
-    settingsControlRow(
-      ut('usersFieldCalendar', 'Personal calendar'),
-      ut(
-        'usersFieldCalendarHint',
-        'Read and updated by voice commands like "what\'s on my calendar" and "add to my calendar".',
-      ),
-      calendarPick.el,
-    ).row,
-  );
+    let syncPrivCalTodoVisibility = () => {};
+    const calendarPick = pickField({
+      spec: calendarSpec,
+      value: draft.calendar,
+      placeholder: ut('usersNone', 'None'),
+      onClick: async () => {
+        const out = await pickItem({
+          title: ut('usersPickCalendar', 'Choose calendar'),
+          spec: calendarSpec,
+          selected: draft.calendar || null,
+          allowClear: true,
+        });
+        if (!out) return;
+        draft.calendar = out.id || '';
+        calendarPick.setValue(draft.calendar);
+        syncPrivCalTodoVisibility();
+        updatePreview();
+        saveLive();
+      },
+    });
+    calendarPick.el.classList.add('users-row-control');
+    calTodoCard.appendChild(
+      settingsControlRow(
+        ut('usersFieldCalendar', 'Personal calendar'),
+        ut(
+          'usersFieldCalendarHint',
+          'Read and updated by voice commands like "what\'s on my calendar" and "add to my calendar".',
+        ),
+        calendarPick.el,
+      ).row,
+    );
 
-  const todoPick = pickField({
-    spec: todoSpec,
-    value: draft.todoList,
-    placeholder: ut('usersNone', 'None'),
-    onClick: async () => {
-      const out = await pickItem({
-        title: ut('usersPickTodoList', 'Choose to-do list'),
-        spec: todoSpec,
-        selected: draft.todoList || null,
-        allowClear: true,
-      });
-      if (!out) return;
-      draft.todoList = out.id || '';
-      todoPick.setValue(draft.todoList);
+    const todoPick = pickField({
+      spec: todoSpec,
+      value: draft.todoList,
+      placeholder: ut('usersNone', 'None'),
+      onClick: async () => {
+        const out = await pickItem({
+          title: ut('usersPickTodoList', 'Choose to-do list'),
+          spec: todoSpec,
+          selected: draft.todoList || null,
+          allowClear: true,
+        });
+        if (!out) return;
+        draft.todoList = out.id || '';
+        todoPick.setValue(draft.todoList);
+        syncPrivCalTodoVisibility();
+        updatePreview();
+        saveLive();
+      },
+    });
+    todoPick.el.classList.add('users-row-control');
+    calTodoCard.appendChild(
+      settingsControlRow(
+        ut('usersFieldTodoList', 'Personal to-do list'),
+        ut(
+          'usersFieldTodoListHint',
+          'Read and updated by voice commands like "add to my list" and "what\'s on my list".',
+        ),
+        todoPick.el,
+      ).row,
+    );
+    const privCalTodoLabel = ut(
+      'usersKeepCalendarTodoPrivate',
+      'Keep personal calendar and to-do list private',
+    );
+    const privCalTodoSw = switchControl(draft.privateCalendarTodo, privCalTodoLabel, (inp) => {
+      draft.privateCalendarTodo = inp.checked;
       syncPrivCalTodoVisibility();
-      updatePreview();
       saveLive();
-    },
-  });
-  todoPick.el.classList.add('users-row-control');
-  calTodoCard.appendChild(
-    settingsControlRow(
-      ut('usersFieldTodoList', 'Personal to-do list'),
+    });
+    const privCalTodoRow = settingsControlRow(
+      privCalTodoLabel,
       ut(
-        'usersFieldTodoListHint',
-        'Read and updated by voice commands like "add to my list" and "what\'s on my list".',
+        'usersKeepCalendarTodoPrivateHint',
+        "Only show this user's personal calendar and to-do list while their profile is active. Unassigned calendars and lists stay visible to everyone.",
       ),
-      todoPick.el,
-    ).row,
-  );
-  const privCalTodoLabel = ut(
-    'usersKeepCalendarTodoPrivate',
-    'Keep personal calendar and to-do list private',
-  );
-  const privCalTodoSw = switchControl(draft.privateCalendarTodo, privCalTodoLabel, (inp) => {
-    draft.privateCalendarTodo = inp.checked;
+      privCalTodoSw.el,
+    ).row;
+    syncPrivCalTodoVisibility = () => {
+      privCalTodoRow.hidden = !(draft.calendar || draft.todoList || draft.privateCalendarTodo);
+    };
     syncPrivCalTodoVisibility();
-    saveLive();
-  });
-  const privCalTodoRow = settingsControlRow(
-    privCalTodoLabel,
-    ut(
-      'usersKeepCalendarTodoPrivateHint',
-      "Only show this user's personal calendar and to-do list while their profile is active. Unassigned calendars and lists stay visible to everyone.",
-    ),
-    privCalTodoSw.el,
-  ).row;
-  syncPrivCalTodoVisibility = () => {
-    privCalTodoRow.hidden = !(draft.calendar || draft.todoList || draft.privateCalendarTodo);
-  };
-  syncPrivCalTodoVisibility();
-  calTodoCard.appendChild(privCalTodoRow);
-  panel.appendChild(calTodoCard);
+    calTodoCard.appendChild(privCalTodoRow);
+    panel.appendChild(calTodoCard);
+  }
 
   // ---- Group 6: Music Assistant ----
   const showMaSection = !!(
     status?.maConfigured ||
     (Array.isArray(maUsersCache) && maUsersCache.length > 0) ||
     draft.musicAssistantUserId ||
-    draft.playlist ||
+    (!isGuest && draft.playlist) ||
     existing?.hasMaToken
   );
   const maHeading = makeSubpageHeading(ut('usersSectionMusicAssistant', 'Music Assistant'));
@@ -1351,67 +1398,71 @@ function buildUserSubpagePanel(existing) {
   maCard.className = 'card';
   maCard.hidden = !showMaSection;
 
-  const playlistWrap = document.createElement('div');
-  playlistWrap.className = 'plugin-choice users-row-control users-picker-choice';
-  const resolveMaPickerLabel = () => {
-    const base = ut('librarySourceMa', 'Music Assistant');
-    if (!draft.musicAssistantUserId) return base;
-    const found = (maUsersCache || []).find((m) => String(m?.userId) === draft.musicAssistantUserId);
-    const display = found ? maUserLabel(found) : '';
-    return display ? `${base} · ${display}` : base;
-  };
-  let paintPlaylistField = () => {};
-  const playlistField = musicField({
-    onClick: async () => {
-      if (saving) return;
-      const picked = await pickMusic({
-        playlistsOnly: true,
-        initialTitle: draft.playlist,
-        sourceLabel: resolveMaPickerLabel(),
-        maScope: {
-          userId: existing?.id || '',
-          maUserId: draft.musicAssistantUserId,
-          maToken: maSecret?.input.value.trim() || '',
-          clearMaToken: !!maSecret?.isCleared(),
-        },
-      });
-      if (!picked?.item?.title) return;
-      draft.playlist = String(picked.item.title).trim();
+  let playlistRowEl = null;
+  if (!isGuest) {
+    const playlistWrap = document.createElement('div');
+    playlistWrap.className = 'plugin-choice users-row-control users-picker-choice';
+    const resolveMaPickerLabel = () => {
+      const base = ut('librarySourceMa', 'Music Assistant');
+      if (!draft.musicAssistantUserId) return base;
+      const found = (maUsersCache || []).find((m) => String(m?.userId) === draft.musicAssistantUserId);
+      const display = found ? maUserLabel(found) : '';
+      return display ? `${base} · ${display}` : base;
+    };
+    let paintPlaylistField = () => {};
+    const playlistField = musicField({
+      onClick: async () => {
+        if (saving) return;
+        const picked = await pickMusic({
+          playlistsOnly: true,
+          initialTitle: draft.playlist,
+          sourceLabel: resolveMaPickerLabel(),
+          maScope: {
+            userId: existing?.id || '',
+            maUserId: draft.musicAssistantUserId,
+            maToken: maSecret?.input.value.trim() || '',
+            clearMaToken: !!maSecret?.isCleared(),
+          },
+        });
+        if (!picked?.item?.title) return;
+        draft.playlist = String(picked.item.title).trim();
+        paintPlaylistField();
+        saveLive();
+      },
+    });
+    const playlistClearBtn = document.createElement('button');
+    playlistClearBtn.type = 'button';
+    playlistClearBtn.className = 'icon-btn';
+    const clearText = ut('commonClear', 'Clear');
+    playlistClearBtn.title = clearText;
+    playlistClearBtn.setAttribute('aria-label', clearText);
+    playlistClearBtn.innerHTML = ICON_CLOSE_20;
+    playlistClearBtn.addEventListener('click', () => {
+      draft.playlist = '';
       paintPlaylistField();
       saveLive();
-    },
-  });
-  const playlistClearBtn = document.createElement('button');
-  playlistClearBtn.type = 'button';
-  playlistClearBtn.className = 'icon-btn';
-  const clearText = ut('commonClear', 'Clear');
-  playlistClearBtn.title = clearText;
-  playlistClearBtn.setAttribute('aria-label', clearText);
-  playlistClearBtn.innerHTML = ICON_CLOSE_20;
-  playlistClearBtn.addEventListener('click', () => {
-    draft.playlist = '';
+    });
+    paintPlaylistField = () => {
+      const cur = draft.playlist.trim();
+      playlistField.paint(cur || ut('usersNone', 'None'), !!cur);
+      playlistClearBtn.hidden = !cur;
+    };
     paintPlaylistField();
-    saveLive();
-  });
-  paintPlaylistField = () => {
-    const cur = draft.playlist.trim();
-    playlistField.paint(cur || ut('usersNone', 'None'), !!cur);
-    playlistClearBtn.hidden = !cur;
-  };
-  paintPlaylistField();
-  playlistWrap.append(playlistField.el, playlistClearBtn);
+    playlistWrap.append(playlistField.el, playlistClearBtn);
 
-  const playlistRowEl = settingsControlRow(
-    ut('usersFieldPlaylist', 'Personal playlist'),
-    ut(
-      'usersFieldPlaylistHint',
-      'Played in Music Assistant when asking "play my playlist" by voice.',
-    ),
-    playlistWrap,
-  ).row;
-  maCard.appendChild(playlistRowEl);
+    playlistRowEl = settingsControlRow(
+      ut('usersFieldPlaylist', 'Personal playlist'),
+      ut(
+        'usersFieldPlaylistHint',
+        'Played in Music Assistant when asking "play my playlist" by voice.',
+      ),
+      playlistWrap,
+    ).row;
+    maCard.appendChild(playlistRowEl);
+  }
 
   let maUserRowEl = null;
+  let useManualMaRowEl = null;
   const paintMaUserRow = (maUsers) => {
     if (maUserRowEl) {
       maUserRowEl.remove();
@@ -1435,7 +1486,7 @@ function buildUserSubpagePanel(existing) {
     });
     maSelect.addEventListener('change', () => {
       draft.musicAssistantUserId = maSelect.value;
-      if (!nameInput.value.trim() && draft.musicAssistantUserId) {
+      if (!isGuest && nameInput && !nameInput.value.trim() && draft.musicAssistantUserId) {
         const found = maUsers.find((m) => String(m.userId) === draft.musicAssistantUserId);
         if (found?.displayName) {
           nameInput.value = String(found.displayName);
@@ -1454,7 +1505,9 @@ function buildUserSubpagePanel(existing) {
       ),
       maSelect,
     ).row;
-    maCard.insertBefore(maUserRowEl, playlistRowEl);
+    const beforeNode = playlistRowEl || useManualMaRowEl || null;
+    if (beforeNode) maCard.insertBefore(maUserRowEl, beforeNode);
+    else maCard.prepend(maUserRowEl);
   };
   if (Array.isArray(maUsersCache)) {
     paintMaUserRow(maUsersCache);
@@ -1492,22 +1545,21 @@ function buildUserSubpagePanel(existing) {
       }
     }
   });
-  maCard.appendChild(
-    settingsControlRow(
-      useManualMaLabel,
-      ut(
-        'usersUseManualMaTokenHint',
-        'Paste a token manually if the main Music Assistant token does not have admin access to create one automatically.',
-      ),
-      useManualMaSw.el,
-    ).row,
-  );
+  useManualMaRowEl = settingsControlRow(
+    useManualMaLabel,
+    ut(
+      'usersUseManualMaTokenHint',
+      'Paste a token manually if the main Music Assistant token does not have admin access to create one automatically.',
+    ),
+    useManualMaSw.el,
+  ).row;
+  maCard.appendChild(useManualMaRowEl);
   maSecret.row.hidden = !useManualMa;
   maCard.appendChild(maSecret.row);
   panel.appendChild(maCard);
 
   // ---- Group 7: Ground Control (Placed AFTER Music Assistant) ----
-  const showGcSection = !!(status?.gcConfigured || gcPeople.length > 0 || draft.groundControlId);
+  const showGcSection = !isGuest && !!(status?.gcConfigured || gcPeople.length > 0 || draft.groundControlId);
   const gcHeading = makeSubpageHeading(ut('usersSectionGroundControl', 'Ground Control'));
   gcHeading.hidden = !showGcSection;
   panel.appendChild(gcHeading);
@@ -1515,40 +1567,42 @@ function buildUserSubpagePanel(existing) {
   gcCard.className = 'card';
   gcCard.hidden = !showGcSection;
 
-  const gcSelect = document.createElement('select');
-  gcSelect.className = 'field users-row-control';
-  gcSelectEl = gcSelect;
-  const noneGcOpt = document.createElement('option');
-  noneGcOpt.value = '';
-  noneGcOpt.textContent = ut('usersNotLinked', 'Not linked');
-  noneGcOpt.selected = !draft.groundControlId;
-  gcSelect.appendChild(noneGcOpt);
-  gcPeople.forEach((g) => {
-    if (!g?.id) return;
-    const opt = document.createElement('option');
-    opt.value = String(g.id);
-    opt.textContent = String(g.name || g.id);
-    opt.selected = String(g.id) === draft.groundControlId;
-    gcSelect.appendChild(opt);
-  });
-  gcSelect.addEventListener('change', () => {
-    draft.groundControlId = gcSelect.value;
-    updatePreview();
-    saveLive();
-  });
-  const gcRowBuilt = settingsControlRow(
-    ut('usersFieldGroundControl', 'Ground Control person'),
-    ut(
-      'usersFieldGroundControlHint',
-      'Enrolled profile used by Voice Match and Vision Match to recognize this user.',
-    ),
-    gcSelect,
-  );
-  gcCard.appendChild(gcRowBuilt.row);
+  if (!isGuest) {
+    const gcSelect = document.createElement('select');
+    gcSelect.className = 'field users-row-control';
+    gcSelectEl = gcSelect;
+    const noneGcOpt = document.createElement('option');
+    noneGcOpt.value = '';
+    noneGcOpt.textContent = ut('usersNotLinked', 'Not linked');
+    noneGcOpt.selected = !draft.groundControlId;
+    gcSelect.appendChild(noneGcOpt);
+    gcPeople.forEach((g) => {
+      if (!g?.id) return;
+      const opt = document.createElement('option');
+      opt.value = String(g.id);
+      opt.textContent = String(g.name || g.id);
+      opt.selected = String(g.id) === draft.groundControlId;
+      gcSelect.appendChild(opt);
+    });
+    gcSelect.addEventListener('change', () => {
+      draft.groundControlId = gcSelect.value;
+      updatePreview();
+      saveLive();
+    });
+    const gcRowBuilt = settingsControlRow(
+      ut('usersFieldGroundControl', 'Ground Control person'),
+      ut(
+        'usersFieldGroundControlHint',
+        'Enrolled profile used by Voice Match and Vision Match to recognize this user.',
+      ),
+      gcSelect,
+    );
+    gcCard.appendChild(gcRowBuilt.row);
+  }
   panel.appendChild(gcCard);
 
   // ---- Destructive Card (Existing users only, when another admin remains) ----
-  if (existing && !existing.isSoleAdmin) {
+  if (!isGuest && existing && !existing.isSoleAdmin) {
     const dangerCard = document.createElement('div');
     dangerCard.className = 'card';
     dangerCard.style.marginTop = '16px';
@@ -2586,6 +2640,7 @@ function syncSubpages(tab, { force = false } = {}) {
   const validKeys = new Set([
     USER_ADD_SUBPAGE,
     ROLE_ADD_SUBPAGE,
+    ...(status?.guest ? [status.guest.id] : []),
     ...users.map((u) => u.id),
     ...roles.map((r) => roleSubpageKey(r)),
   ]);
@@ -2605,6 +2660,13 @@ function syncSubpages(tab, { force = false } = {}) {
     }
     tab.appendChild(buildUserSubpagePanel(u));
   });
+  if (status?.guest) {
+    if (status.guest.id === openKey) {
+      openPanel.dataset.title = userLabel(status.guest);
+    } else {
+      tab.appendChild(buildUserSubpagePanel(status.guest));
+    }
+  }
 
   if (openKey !== ROLE_ADD_SUBPAGE) {
     tab.appendChild(buildRoleSubpagePanel(null));
@@ -2718,12 +2780,11 @@ function draw({ forceSubpages = false } = {}) {
   });
 
   if (status.guest) {
-    const guestRole = (status.roles || []).find((r) => r.id === 'guest');
     const guestRow = cameraListRow(
       userLabel(status.guest),
       ut('usersGuestSubtitle', 'Default profile for visitors and when the kiosk is idle'),
       [chevronSpan()],
-      { onClick: () => guestRole && openRoleSubpage(guestRole) },
+      { onClick: () => openUserSubpage(status.guest) },
     );
     guestRow.classList.add('calendar-row');
     guestRow.querySelector('.camera-row-main').prepend(avatarDisc(status.guest));
