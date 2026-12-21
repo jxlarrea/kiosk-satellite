@@ -900,6 +900,21 @@ class DashboardTheme {
     );
   }
 
+  /// This theme on a popup's sheet of its own [color], for its header and
+  /// its cards: dark or light ink as the color is light or dark, so a
+  /// heading or text with no box of its own stays readable on the sheet,
+  /// and the cards a shade away from the sheet, so they still stand out
+  /// from it. A skin that draws a card's own color in its own way, as
+  /// Glass tints, Wood stains and Notebook marks, draws the cards so.
+  DashboardTheme onSheet(Color color) {
+    final on = onCard(color);
+    if (glass || wood || sketch || skin?.material != null) return on;
+    return on._copy(
+      card: Color.lerp(color, on.text, .06),
+      box: Color.lerp(color, on.text, .16),
+    );
+  }
+
   DashboardTheme _copy({
     bool? dark,
     Color? card,

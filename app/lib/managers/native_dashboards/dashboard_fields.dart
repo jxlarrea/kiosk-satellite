@@ -19,6 +19,7 @@ import '../settings/definitions.dart'
 import 'dashboard_editing.dart' show cardEntityDomains, cardNeedsEntity;
 import 'dashboard_energy.dart';
 import 'dashboard_model.dart';
+import 'dashboard_popup.dart';
 import 'dashboard_users.dart' show profileSwitcherLayouts;
 import 'dashboard_yaml.dart';
 import 'plugin_cards.dart';
@@ -33,8 +34,9 @@ import 'plugin_cards.dart';
 /// is held to them too when [numbersToo]. A number stays from [min] to
 /// [max]. An object [needs] the keys named. [format] is what a text must
 /// read as: `entity`, `color`, `icon`, `time`, `service`, `path` (a view
-/// of the dashboard, a popup's `#hash` or a link) or `media` (a screen
-/// condition's query).
+/// of the dashboard, a popup's `#hash` or a link), `media` (a screen
+/// condition's query), `size` (a percent such as `70%`) or `height` (a
+/// percent, `content` or `full`).
 class Field {
   const Field(
     this.kinds, {
@@ -291,6 +293,50 @@ const _ownScale = Field('i', min: ownScaleLeast, max: ownScaleMost);
 /// A card's own Icon scale, in percent.
 const _ownIconScale = Field('i', min: ownScaleLeast, max: ownIconScaleMost);
 
+/// A popup's width or maximum height: logical pixels, or a percent of the
+/// screen's side as text.
+const _popupSize = Field('ns', format: 'size', min: 1);
+
+/// A popup's height: as tall as its cards, its maximum height, logical
+/// pixels or a percent of the screen's height.
+const _popupHeight = Field('ns', format: 'height', min: 1);
+
+const _popupMargin = Field('n', min: 0, max: popupMarginMost);
+
+const _popupPosition = Field('s', values: popupPositions);
+const _popupMargins = Field(
+  'm',
+  shape: {
+    'top': _popupMargin,
+    'left': _popupMargin,
+    'bottom': _popupMargin,
+    'right': _popupMargin,
+  },
+);
+const _popupRadius = Field('n', min: 0, max: popupRadiusMost);
+const _popupBackdrop = Field(
+  'm',
+  shape: {
+    'dim': Field('n', min: 0, max: 1),
+    'blur': Field('n', min: 0, max: popupBlurMost),
+  },
+);
+
+/// The look of a popup, as a Popup card names it. Its sheet's color is
+/// its `background_color`, which every card takes. A dashboard names each
+/// with `popup_` in front ([popupDefaultKeys]).
+const _popupLook = <String, Field>{
+  'position': _popupPosition,
+  'width': _popupSize,
+  'height': _popupHeight,
+  'max_height': _popupSize,
+  'margins': _popupMargins,
+  'radius': _popupRadius,
+  'backdrop': _popupBackdrop,
+  'close_button': _flag,
+  'close_on_backdrop': _flag,
+};
+
 /// The keys of the dashboard itself. `schema`, `id` and `path` are the
 /// app's to set, and `views` and `docks` are checked part by part.
 const dashboardFields = <String, Field>{
@@ -308,7 +354,18 @@ const dashboardFields = <String, Field>{
     },
   ),
   'close_button': _flag,
-  'popup_position': Field('s', values: ['bottom', 'center']),
+  // The look of its popups, each a Popup card's key with `popup_` in
+  // front.
+  'popup_position': _popupPosition,
+  'popup_width': _popupSize,
+  'popup_height': _popupHeight,
+  'popup_max_height': _popupSize,
+  'popup_margins': _popupMargins,
+  'popup_radius': _popupRadius,
+  'popup_background_color': _color,
+  'popup_backdrop': _popupBackdrop,
+  'popup_close_button': _flag,
+  'popup_close_on_backdrop': _flag,
   'short_names': _flag,
   'skin': Field('s', format: 'skin'),
   'spacing': _spacing,
@@ -425,6 +482,24 @@ const _tapAndHold = <String, Field>{
   'tap_action': _action,
   'hold_action': _action,
 };
+
+/// The small buttons of a Pill card and of a popup's header.
+const _subButtons = Field(
+  'l',
+  items: Field(
+    'm',
+    shape: {
+      'entity': _entity,
+      'name': _text,
+      'icon': _icon,
+      'show_name': _flag,
+      'show_state': _flag,
+      'show_icon': _flag,
+      'show_background': _flag,
+      ..._tapAndHold,
+    },
+  ),
+);
 
 const _fits = Field('s', values: ['cover', 'contain', 'fill']);
 
@@ -840,22 +915,7 @@ final Map<String, Map<String, Field>> cardFields = {
     'min_value': _number,
     'max_value': _number,
     'step': Field('n', min: 0.001),
-    'sub_button': Field(
-      'l',
-      items: Field(
-        'm',
-        shape: {
-          'entity': _entity,
-          'name': _text,
-          'icon': _icon,
-          'show_name': _flag,
-          'show_state': _flag,
-          'show_icon': _flag,
-          'show_background': _flag,
-          ..._tapAndHold,
-        },
-      ),
-    ),
+    'sub_button': _subButtons,
     ..._tapAndHold,
   },
   'popup': const {
@@ -863,7 +923,12 @@ final Map<String, Map<String, Field>> cardFields = {
     'entity': _entity,
     'hash': _text,
     'auto_close': Field('n', min: 1000, max: 86400000),
-    'position': Field('s', values: ['bottom', 'center']),
+    ..._popupLook,
+    // Next to the card touched to open it.
+    'anchor': Field('s', values: ['tap']),
+    'show_header': _flag,
+    'subtitle': _text,
+    'sub_button': _subButtons,
     'tap_action': _action,
   },
   'swipe': const {
@@ -1923,6 +1988,20 @@ class _Checker {
         }
       case 'path':
         _link(value, at, where);
+      case 'size' || 'height':
+        final words = field.format == 'height'
+            ? const ['content', 'full']
+            : const <String>[];
+        if (!words.contains(value) && PopupLength.parse(value) == null) {
+          final values = [...words, '320', '70%'].join(', ');
+          _add(
+            'unknownValue',
+            '"$key" does not take "$value". It takes $values.',
+            at,
+            where,
+            args: {'key': key, 'value': value, 'values': values},
+          );
+        }
       case 'bound':
         if (graphBound(value) == null) {
           _add(

@@ -19,7 +19,22 @@ The app sets `schema`, `id` and `path`. They are not shown in the editor.
 | `idle_return.view` | text |
 | `idle_return.seconds` | number, 10 to 86400 |
 | `close_button` | `true` or `false` |
-| `popup_position` | `bottom`, `center` |
+| `popup_position` | `bottom`, `center`, `top`, `left`, `right`, `top-left`, `top-right`, `bottom-left`, `bottom-right` |
+| `popup_width` | pixels as a number or a percent such as `70%` |
+| `popup_height` | `content`, `full`, pixels as a number or a percent such as `70%` |
+| `popup_max_height` | pixels as a number or a percent such as `70%` |
+| `popup_margins` | object |
+| `popup_margins.top` | number, 0 to 2000 |
+| `popup_margins.left` | number, 0 to 2000 |
+| `popup_margins.bottom` | number, 0 to 2000 |
+| `popup_margins.right` | number, 0 to 2000 |
+| `popup_radius` | number, 0 to 64 |
+| `popup_background_color` | color |
+| `popup_backdrop` | object |
+| `popup_backdrop.dim` | number, 0 to 1 |
+| `popup_backdrop.blur` | number, 0 to 40 |
+| `popup_close_button` | `true` or `false` |
+| `popup_close_on_backdrop` | `true` or `false` |
 | `short_names` | `true` or `false` |
 | `skin` | text |
 | `spacing` | object |
@@ -613,7 +628,34 @@ Takes any other key too, for its templates to read as `config`.
 | `entity` | entity ID |
 | `hash` | text |
 | `auto_close` | number, 1000 to 86400000 |
-| `position` | `bottom`, `center` |
+| `position` | `bottom`, `center`, `top`, `left`, `right`, `top-left`, `top-right`, `bottom-left`, `bottom-right` |
+| `width` | pixels as a number or a percent such as `70%` |
+| `height` | `content`, `full`, pixels as a number or a percent such as `70%` |
+| `max_height` | pixels as a number or a percent such as `70%` |
+| `margins` | object |
+| `margins.top` | number, 0 to 2000 |
+| `margins.left` | number, 0 to 2000 |
+| `margins.bottom` | number, 0 to 2000 |
+| `margins.right` | number, 0 to 2000 |
+| `radius` | number, 0 to 64 |
+| `backdrop` | object |
+| `backdrop.dim` | number, 0 to 1 |
+| `backdrop.blur` | number, 0 to 40 |
+| `close_button` | `true` or `false` |
+| `close_on_backdrop` | `true` or `false` |
+| `anchor` | `tap` |
+| `show_header` | `true` or `false` |
+| `subtitle` | text |
+| `sub_button` | list of objects |
+| `sub_button[].entity` | entity ID |
+| `sub_button[].name` | text |
+| `sub_button[].icon` | icon |
+| `sub_button[].show_name` | `true` or `false` |
+| `sub_button[].show_state` | `true` or `false` |
+| `sub_button[].show_icon` | `true` or `false` |
+| `sub_button[].show_background` | `true` or `false` |
+| `sub_button[].tap_action` | an [action](#actions) |
+| `sub_button[].hold_action` | an [action](#actions) |
 | `tap_action` | an [action](#actions) |
 
 ### Swipe

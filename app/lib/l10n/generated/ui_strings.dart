@@ -4145,6 +4145,15 @@ class UiStrings {
   String get nativeDashboardsVisibility => _msg('nativeDashboardsVisibility');
   String get nativeDashboardsPopupPosition => _msg('nativeDashboardsPopupPosition');
   String get nativeDashboardsPopupPositionDashboard => _msg('nativeDashboardsPopupPositionDashboard');
+  String get nativeDashboardsPopupAtTap => _msg('nativeDashboardsPopupAtTap');
+  String get nativeDashboardsPopupShowHeader => _msg('nativeDashboardsPopupShowHeader');
+  String get nativeDashboardsPopupMaxHeight => _msg('nativeDashboardsPopupMaxHeight');
+  String get nativeDashboardsPopupSizeHint => _msg('nativeDashboardsPopupSizeHint');
+  String get nativeDashboardsPopupRadius => _msg('nativeDashboardsPopupRadius');
+  String get nativeDashboardsPopupDim => _msg('nativeDashboardsPopupDim');
+  String get nativeDashboardsPopupBlur => _msg('nativeDashboardsPopupBlur');
+  String get nativeDashboardsPopupBlurHint => _msg('nativeDashboardsPopupBlurHint');
+  String get nativeDashboardsPopupCloseOutside => _msg('nativeDashboardsPopupCloseOutside');
   String get nativeDashboardsEditCode => _msg('nativeDashboardsEditCode');
   String get nativeDashboardsCodeDashboard => _msg('nativeDashboardsCodeDashboard');
   String get nativeDashboardsCodeView => _msg('nativeDashboardsCodeView');

@@ -1,11 +1,13 @@
 import 'dart:async';
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
 import '../../l10n/messages.dart';
 import '../../managers/native_dashboards/dashboard_conditions.dart';
 import '../../managers/native_dashboards/dashboard_model.dart';
+import '../../managers/native_dashboards/dashboard_popup.dart';
 import '../../managers/native_dashboards/entity_store.dart';
 import '../../managers/native_dashboards/native_dashboard_manager.dart';
 import '../build_failure.dart';
@@ -15,6 +17,9 @@ import 'dashboard_cards.dart';
 import 'dashboard_layout.dart';
 import 'dashboard_theme.dart';
 import 'glass_material.dart';
+import 'pill_card.dart';
+import 'popup_geometry.dart';
+import 'template_cards.dart';
 import 'wood_material.dart';
 
 /// How long a popup stays open on its own, by its `auto_close` in
@@ -76,14 +81,15 @@ class PopupPlaceholder extends StatelessWidget {
   }
 }
 
-/// The popup open over the native dashboard: a
-/// sheet that slides up from the bottom with its header and its cards laid
-/// out as a section lays them out. A swipe down on its header, a tap
-/// outside it or back closes it, and it has no close button. A popup that
-/// is centered, by its own position ([DashboardCard.popupCentered]) or its
-/// dashboard's ([NativeDashboard.popupsCentered]), is a dialog in the
-/// middle of the screen, with a close button in place of the handle and
-/// the swipe.
+/// The popup open over the native dashboard: a sheet with its header and
+/// its cards laid out as a section lays them out.
+///
+/// Where it opens, how large it is and how it closes are its
+/// [PopupLook]: the Popup card's own keys, else its dashboard's. With
+/// none it is a sheet that slides up from the bottom edge, closed by a
+/// swipe down on its header, a tap outside it or back. At the top it
+/// slides down. Anywhere else it stands free of the edges and fades in,
+/// with a close button in place of the handle and the swipe.
 class NativePopupLayer extends StatelessWidget {
   const NativePopupLayer({super.key, required this.manager});
 
@@ -129,6 +135,10 @@ class _PopupSheetState extends State<_PopupSheet>
   double _dragged = 0;
   Timer? _autoClose;
 
+  /// The card touched to open it and where, for a popup that opens next
+  /// to it. Read once: the popup stays where it opened.
+  final _anchor = recentPopupAnchor();
+
   NativeDashboardManager get m => widget.manager;
 
   @override
@@ -162,46 +172,86 @@ class _PopupSheetState extends State<_PopupSheet>
     final t = DashboardTheme.of(context, id: m.skinOnScreen);
     final radius = t.cardRadius;
     final dashboard = m.current.value ?? m.home.value;
+    final card = widget.card;
+    // Where it opens, how large it is and how it closes: the popup's own
+    // keys, else its dashboard's.
+    final look = PopupLook.of(card, dashboard);
+    // A sheet of its own color draws its header and its cards on a theme
+    // made for it, as a card of its own background color does: what
+    // writes on the sheet itself, such as a heading, stays readable.
+    final own = t.namedColor(look.background);
+    final surface = own == null ? t : t.onSheet(own);
     // The popup's cards keep the room between them its view's cards keep.
     final scope = CardScope(
       m,
-      t,
+      surface,
       radius == null ? metrics : metrics.withRadius(radius),
       dashboard: dashboard,
       viewPath: m.current.value != null ? m.viewPath : m.homeViewPath,
     ).forView(m.viewOnScreen);
-    final card = widget.card;
-    final round = t.sketch
-        ? 6.0
-        : t.wood
-        ? 20.0
-        : 28.0;
-    // In the middle of the screen it is a dialog with four round corners
-    // and a margin on every screen. At the bottom it is a sheet, as wide
-    // as the screen on a phone.
-    // The popup's own position, else its dashboard's.
-    final centered =
-        widget.card.popupCentered ?? dashboard?.popupsCentered ?? false;
-    final corners = centered
-        ? BorderRadius.circular(round)
-        : BorderRadius.vertical(top: Radius.circular(round));
-    final phone = screen == ScreenClass.phone;
-    final width = phone && !centered
-        ? size.width
-        : math.min(size.width - 32, 760.0);
-    final inner = width - metrics.padding * 2;
-    final sheetColor = t.glass ? (t.dialog ?? t.card) : t.background;
+    final g = popupGeometry(
+      look,
+      size,
+      phone: screen == ScreenClass.phone,
+      round: t.sketch
+          ? 6.0
+          : t.wood
+          ? 20.0
+          : 28.0,
+      // Notebook draws its sheet in a box of ink with square corners,
+      // which a round sheet would not fill.
+      ownRadius: !t.sketch,
+      anchor: _anchor?.card,
+      touch: _anchor?.at,
+    );
+    final corners = g.corners;
+    final inner = g.width - metrics.padding * 2;
+    final sheetColor = own == null
+        ? (t.glass ? (t.dialog ?? t.card) : t.background)
+        : t.onCard(own).card;
     final visibilityIds = {
       for (final c in card.stackCards)
         ...conditionEntities(c.config['visibility']),
     };
 
-    final header = _Header(
-      scope: scope,
-      card: card,
-      onClose: m.closePopup,
-      sheet: !centered,
-    );
+    // A sheet at the bottom is dragged down by its handle. Anything else
+    // has a close button, unless the popup sets whether it has one. A
+    // popup with neither closes by a touch outside it whatever it sets,
+    // so there is always a way out of it.
+    final handle = g.dragged;
+    final closeButton = look.header && (look.closeButton ?? !handle);
+    final outsideCloses = look.closeOnBackdrop || !(handle || closeButton);
+
+    final safe = MediaQuery.paddingOf(context);
+    Widget? header = look.header
+        ? _Header(
+            scope: scope,
+            card: card,
+            onClose: m.closePopup,
+            handle: handle,
+            closeButton: closeButton,
+          )
+        : handle
+        // With no header the handle alone is what the sheet is dragged
+        // by.
+        ? _Handle(color: surface.muted, alone: true)
+        : null;
+    // The header is where the sheet is dragged down to close.
+    if (header != null && handle) {
+      header = GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onVerticalDragUpdate: (d) =>
+            setState(() => _dragged = math.max(0, _dragged + d.delta.dy)),
+        onVerticalDragEnd: (d) {
+          if (_dragged > 80 || (d.primaryVelocity ?? 0) > 700) {
+            m.closePopup();
+          } else {
+            setState(() => _dragged = 0);
+          }
+        },
+        child: header,
+      );
+    }
     final body = ListenableBuilder(
       listenable: Listenable.merge([
         m.words,
@@ -239,57 +289,51 @@ class _PopupSheetState extends State<_PopupSheet>
         );
       },
     );
+    final cards = SingleChildScrollView(
+      padding: EdgeInsets.fromLTRB(
+        metrics.padding,
+        // With nothing over them the cards keep the room from the sheet's
+        // top they keep from its sides.
+        header == null ? metrics.padding : 0,
+        metrics.padding,
+        // A sheet reaches the screen's edge, under what the system draws
+        // there.
+        metrics.padding + (g.reachesBottom ? safe.bottom : 0),
+      ),
+      child: body,
+    );
+    // On Wood the board under it is the surface, stained by a color of
+    // the popup's own.
+    final wood = t.wood;
 
     Widget sheet = Material(
-      // On wood the board under it is the surface.
-      color: t.glass || t.wood ? Colors.transparent : sheetColor,
+      color: t.glass || wood ? Colors.transparent : sheetColor,
       shape: RoundedRectangleBorder(borderRadius: corners),
       clipBehavior: Clip.antiAlias,
       textStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
-        color: t.text,
+        color: surface.text,
         shadows: t.textShadows,
         fontFamily: t.fontFamily,
       ),
       child: ConstrainedBox(
-        constraints: BoxConstraints(maxHeight: size.height * .88),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            // The header is where the sheet is dragged down to close. A
-            // centered popup has nowhere to be dragged to.
-            if (centered)
-              header
-            else
-              GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onVerticalDragUpdate: (d) => setState(
-                  () => _dragged = math.max(0, _dragged + d.delta.dy),
-                ),
-                onVerticalDragEnd: (d) {
-                  if (_dragged > 80 || (d.primaryVelocity ?? 0) > 700) {
-                    m.closePopup();
-                  } else {
-                    setState(() => _dragged = 0);
-                  }
-                },
-                child: header,
-              ),
-            Flexible(
-              child: SingleChildScrollView(
-                padding: EdgeInsets.fromLTRB(
-                  metrics.padding,
-                  0,
-                  metrics.padding,
-                  // A sheet reaches the screen's edge, under what the
-                  // system draws there.
-                  metrics.padding +
-                      (centered ? 0 : MediaQuery.paddingOf(context).bottom),
-                ),
-                child: body,
-              ),
-            ),
-          ],
+        constraints: BoxConstraints(maxHeight: g.maxHeight),
+        child: SizedBox(
+          // Its own height, or as tall as its cards.
+          height: g.height,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (g.reachesTop) SizedBox(height: safe.top),
+              ?header,
+              // A sheet of a height of its own keeps its cards at its
+              // top.
+              if (g.height == null)
+                Flexible(child: cards)
+              else
+                Expanded(child: cards),
+            ],
+          ),
         ),
       ),
     );
@@ -312,63 +356,114 @@ class _PopupSheetState extends State<_PopupSheet>
       );
     }
     // On Wood the sheet is a board of the same wood.
-    if (t.wood) {
+    if (wood) {
       sheet = WoodBody(
         dark: !t.daylight,
         radius: corners,
         raised: 2,
+        stain: own,
         child: sheet,
+      );
+    }
+
+    // How dark the page behind it goes, and how much it blurs where the
+    // device can afford it.
+    final dim = look.dim ?? (t.glass ? .3 : .45);
+    final blur = m.smallDevice ? 0.0 : look.blur;
+    Widget backdrop = FadeTransition(
+      opacity: _enter,
+      child: ColoredBox(color: Colors.black.withValues(alpha: dim)),
+    );
+    if (blur > 0) {
+      backdrop = Stack(
+        fit: StackFit.expand,
+        children: [
+          // The blur comes in with the sheet: a backdrop filter cannot
+          // fade, so its strength grows.
+          AnimatedBuilder(
+            animation: _enter,
+            builder: (context, _) => ClipRect(
+              child: BackdropFilter(
+                enabled: _enter.value > 0,
+                filter: ui.ImageFilter.blur(
+                  sigmaX: blur * _enter.value,
+                  sigmaY: blur * _enter.value,
+                ),
+                child: const SizedBox.expand(),
+              ),
+            ),
+          ),
+          backdrop,
+        ],
       );
     }
 
     final layer = Stack(
       children: [
         Positioned.fill(
-          child: Semantics(
-            button: true,
-            label: MaterialLocalizations.of(context).modalBarrierDismissLabel,
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: m.closePopup,
-              child: FadeTransition(
-                opacity: _enter,
-                child: ColoredBox(
-                  color: t.glass
-                      ? const Color(0x4D000000)
-                      : const Color(0x73000000),
-                ),
-              ),
-            ),
-          ),
+          child: outsideCloses
+              ? Semantics(
+                  button: true,
+                  label: MaterialLocalizations.of(
+                    context,
+                  ).modalBarrierDismissLabel,
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: m.closePopup,
+                    child: backdrop,
+                  ),
+                )
+              // A touch outside it stops here, so the dashboard under it
+              // stays as it is.
+              : AbsorbPointer(child: backdrop),
         ),
-        Align(
-          alignment: centered ? Alignment.center : Alignment.bottomCenter,
-          child: SizedBox(
-            width: width,
-            child: AnimatedBuilder(
-              animation: _enter,
-              builder: (context, child) {
-                final shown = Curves.easeOutCubic.transform(_enter.value);
-                // A centered popup fades in as it grows to its size. A
-                // sheet slides up from the bottom edge.
-                if (centered) {
-                  return Opacity(
-                    opacity: math.min(1, _enter.value / .6),
-                    child: Transform.scale(
-                      scale: .94 + .06 * shown,
-                      child: child,
-                    ),
-                  );
-                }
-                return Transform.translate(
-                  offset: Offset(0, _dragged + (1 - shown) * size.height * .5),
-                  child: child,
-                );
-              },
-              // A touch on the sheet starts the auto close over.
-              child: Listener(
-                onPointerDown: (_) => _armAutoClose(),
-                child: sheet,
+        Positioned.fill(
+          child: Padding(
+            padding: g.margin,
+            child: Align(
+              alignment: g.alignment,
+              child: SizedBox(
+                width: g.width,
+                child: AnimatedBuilder(
+                  animation: _enter,
+                  builder: (context, child) {
+                    final shown = Curves.easeOutCubic.transform(_enter.value);
+                    final away = 1 - shown;
+                    return switch (g.entry) {
+                      // A popup that stands free fades in as it grows to
+                      // its size.
+                      PopupEntry.grow => Opacity(
+                        opacity: math.min(1, _enter.value / .6),
+                        child: Transform.scale(
+                          scale: .94 + .06 * shown,
+                          child: child,
+                        ),
+                      ),
+                      // A sheet slides in from the edge it opens against.
+                      PopupEntry.up => Transform.translate(
+                        offset: Offset(0, _dragged + away * size.height * .5),
+                        child: child,
+                      ),
+                      PopupEntry.down => Transform.translate(
+                        offset: Offset(0, -away * size.height * .5),
+                        child: child,
+                      ),
+                      PopupEntry.fromLeft => Transform.translate(
+                        offset: Offset(-away * size.width * .5, 0),
+                        child: child,
+                      ),
+                      PopupEntry.fromRight => Transform.translate(
+                        offset: Offset(away * size.width * .5, 0),
+                        child: child,
+                      ),
+                    };
+                  },
+                  // A touch on the sheet starts the auto close over.
+                  child: Listener(
+                    onPointerDown: (_) => _armAutoClose(),
+                    child: sheet,
+                  ),
+                ),
               ),
             ),
           ),
@@ -384,123 +479,179 @@ class _PopupSheetState extends State<_PopupSheet>
   }
 }
 
-/// The popup's header: its icon and name and its entity's state, under a
-/// handle to drag it down by when it is a [sheet], and with a close button
-/// when it is a dialog, which cannot be dragged away.
+/// The bar a sheet at the bottom is dragged down by. [alone] is a sheet
+/// with no header, where it keeps room of its own around it.
+class _Handle extends StatelessWidget {
+  const _Handle({required this.color, this.alone = false});
+
+  final Color color;
+  final bool alone;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: alone
+        ? const EdgeInsets.symmetric(vertical: 10)
+        : const EdgeInsets.only(bottom: 8),
+    child: Center(
+      child: Container(
+        width: 36,
+        height: 4,
+        decoration: BoxDecoration(
+          color: color.withValues(alpha: .4),
+          borderRadius: BorderRadius.circular(2),
+        ),
+      ),
+    ),
+  );
+}
+
+/// The popup's header: its icon and name over its `subtitle` or its
+/// entity's state, then its sub-buttons and its close button. A sheet
+/// dragged down to close has its [handle] over them.
 class _Header extends StatelessWidget {
   const _Header({
     required this.scope,
     required this.card,
     required this.onClose,
-    required this.sheet,
+    required this.handle,
+    required this.closeButton,
   });
 
   final CardScope scope;
   final DashboardCard card;
   final VoidCallback onClose;
-  final bool sheet;
+  final bool handle;
+  final bool closeButton;
 
   @override
   Widget build(BuildContext context) {
     final t = scope.theme, m = scope.metrics;
     final id = card.entity;
-    Widget row(EntityState? s) {
+    final subs = PillSub.of(card.config);
+    final subtitle = switch (card.config['subtitle']) {
+      final String text when text.trim().isNotEmpty => text,
+      _ => null,
+    };
+    // [words] is the line under the name: the subtitle as Home Assistant
+    // renders it, else the entity's state.
+    Widget row(EntityState? s, String? words) {
       final icon = card.icon ?? s?.icon;
       final name = card.name ?? scope.nameOf(s) ?? '';
       final tap = id == null ? null : tapAction(card, id);
-      return Row(
-        children: [
-          if (icon != null) ...[
-            Material(
-              color: entityIsActive(s) || wearsStateColor(s)
-                  ? t.soft(t.domainColor(s))
-                  : t.box,
-              shape: const CircleBorder(),
-              child: InkWell(
-                customBorder: const CircleBorder(),
-                onTap: runCardAction(scope, tap, id),
-                onLongPress: runCardAction(
-                  scope,
-                  id == null ? null : const {'action': 'more-info'},
-                  id,
-                ),
-                child: SizedBox.square(
-                  dimension: m.disc,
-                  child: Center(
-                    child: MdiIcon(
-                      name: icon,
-                      size: m.disc * .55,
-                      color: entityIsActive(s) || wearsStateColor(s)
-                          ? t.domainColor(s)
-                          : t.text,
-                      fallback: Icons.circle_outlined,
+      final under = words ?? (s == null ? null : stateText(scope, s));
+      return LayoutBuilder(
+        builder: (context, box) => Row(
+          children: [
+            if (icon != null) ...[
+              Material(
+                color: entityIsActive(s) || wearsStateColor(s)
+                    ? t.soft(t.domainColor(s))
+                    : t.box,
+                shape: const CircleBorder(),
+                child: InkWell(
+                  customBorder: const CircleBorder(),
+                  onTap: runCardAction(scope, tap, id),
+                  onLongPress: runCardAction(
+                    scope,
+                    id == null ? null : const {'action': 'more-info'},
+                    id,
+                  ),
+                  child: SizedBox.square(
+                    dimension: m.disc,
+                    child: Center(
+                      child: MdiIcon(
+                        name: icon,
+                        size: m.disc * .55,
+                        color: entityIsActive(s) || wearsStateColor(s)
+                            ? t.domainColor(s)
+                            : t.text,
+                        fallback: Icons.circle_outlined,
+                      ),
                     ),
                   ),
                 ),
               ),
-            ),
-            const SizedBox(width: 12),
-          ],
-          Expanded(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: scope.titleText.copyWith(fontSize: m.name * 1.15),
-                ),
-                if (s != null)
+              const SizedBox(width: 12),
+            ],
+            Expanded(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
                   Text(
-                    stateText(scope, s),
+                    name,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: scope.secondaryText,
+                    style: scope.titleText.copyWith(fontSize: m.name * 1.15),
                   ),
-              ],
+                  if (under != null && under.isNotEmpty)
+                    Text(
+                      under,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: scope.secondaryText,
+                    ),
+                ],
+              ),
             ),
-          ),
-          if (!sheet)
-            IconButton(
-              tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
-              color: t.muted,
-              onPressed: onClose,
-              icon: const Icon(Icons.close),
-            ),
-        ],
+            // The sub-buttons take up to half of a narrow header and
+            // scroll past that, so the name always keeps room.
+            if (subs.isNotEmpty) ...[
+              const SizedBox(width: 8),
+              ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: box.maxWidth * .5),
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  reverse: true,
+                  child: PillSubButtons(
+                    scope: scope,
+                    subs: subs,
+                    height: m.disc * .85,
+                  ),
+                ),
+              ),
+            ],
+            if (closeButton)
+              IconButton(
+                tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+                color: t.muted,
+                onPressed: onClose,
+                icon: const Icon(Icons.close),
+              ),
+          ],
+        ),
       );
     }
+
+    Widget stated(String? words) => id == null
+        ? row(null, words)
+        : ValueListenableBuilder<EntityState?>(
+            valueListenable: scope.manager.entities.watch(id),
+            builder: (context, s, _) => row(s, words),
+          );
 
     return Padding(
       // Without the handle the row keeps about the room it had under it.
       // The close button brings its own room on the right.
       padding: EdgeInsets.fromLTRB(
         m.padding,
-        sheet ? 8 : 16,
-        sheet ? m.padding : m.padding / 2,
+        handle ? 8 : 16,
+        closeButton ? m.padding / 2 : m.padding,
         m.gap,
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (sheet)
-            Container(
-              width: 36,
-              height: 4,
-              margin: const EdgeInsets.only(bottom: 8),
-              decoration: BoxDecoration(
-                color: t.muted.withValues(alpha: .4),
-                borderRadius: BorderRadius.circular(2),
-              ),
-            ),
-          if (id == null)
-            row(null)
+          if (handle) _Handle(color: t.muted),
+          if (subtitle == null)
+            stated(null)
           else
-            ValueListenableBuilder<EntityState?>(
-              valueListenable: scope.manager.entities.watch(id),
-              builder: (context, s, _) => row(s),
+            TemplatedBuilder(
+              manager: scope.manager,
+              fields: {'subtitle': subtitle},
+              variables: {'config': card.config, 'entity': ?id},
+              builder: (context, values, _) =>
+                  stated(values['subtitle']!.trim()),
             ),
         ],
       ),

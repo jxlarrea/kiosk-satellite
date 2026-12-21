@@ -10,6 +10,7 @@ import '../../managers/native_dashboards/dashboard_calendar.dart';
 import '../../managers/native_dashboards/dashboard_todo.dart';
 import '../../managers/native_dashboards/dashboard_conditions.dart';
 import '../../managers/native_dashboards/dashboard_model.dart';
+import '../../managers/native_dashboards/dashboard_popup.dart';
 import '../../managers/native_dashboards/entity_store.dart';
 import '../../managers/native_dashboards/native_dashboard_manager.dart';
 import '../../managers/native_dashboards/plugin_cards.dart';
@@ -28,6 +29,7 @@ import 'gauge_card.dart';
 import 'map_card.dart';
 import 'holder_cards.dart';
 import 'popup_card.dart';
+import 'popup_geometry.dart';
 import 'separator_card.dart';
 import 'vacuum_card.dart';
 import 'graph_cards.dart';
@@ -328,7 +330,7 @@ bool _sameDashboardForCards(NativeDashboard? a, NativeDashboard? b) {
   if (identical(a, b)) return true;
   if (a == null || b == null) return false;
   if (a.shortNames != b.shortNames ||
-      a.popupsCentered != b.popupsCentered ||
+      popupDefaultsKey(a) != popupDefaultsKey(b) ||
       a.spacing('cards') != b.spacing('cards') ||
       a.spacing('sections') != b.spacing('sections') ||
       a.views.length != b.views.length) {
@@ -433,10 +435,21 @@ class _DashboardCardViewState extends State<DashboardCardView> {
       card,
       color == null ? scope : scope.withTheme(scope.theme.onCard(color)),
     );
-    return _built = RepaintBoundary(
-      // A Wood card is cut from its own place on the sheet.
-      child: scope.theme.wood ? WoodGrain.of(card.id, child: view) : view,
+    // A touch on the card is where a popup set to open next to what
+    // opened it goes.
+    return _built = Listener(
+      onPointerDown: _touched,
+      child: RepaintBoundary(
+        // A Wood card is cut from its own place on the sheet.
+        child: scope.theme.wood ? WoodGrain.of(card.id, child: view) : view,
+      ),
     );
+  }
+
+  void _touched(PointerDownEvent touch) {
+    final box = context.findRenderObject();
+    if (box is! RenderBox || !box.hasSize) return;
+    notePopupAnchor(box.localToGlobal(Offset.zero) & box.size, touch);
   }
 
   Widget _byType(DashboardCard card, CardScope scope) {
@@ -1000,11 +1013,7 @@ class CardDisc extends StatelessWidget {
 
 /// The height of a Tile card sized to its content at [width], as its icon,
 /// lines and feature rows stand.
-double tileCardHeight(
-  DashboardCard card,
-  double width,
-  DashboardMetrics m,
-) {
+double tileCardHeight(DashboardCard card, double width, DashboardMetrics m) {
   final measured = measuredCardHeights.of(card, width);
   if (measured != null) return measured;
   final vertical = card.config['vertical'] == true;

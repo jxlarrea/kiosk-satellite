@@ -10,6 +10,7 @@ library;
 
 import 'dashboard_conditions.dart';
 import 'dashboard_energy.dart';
+import 'dashboard_popup.dart' show popupPositions;
 import 'plugin_cards.dart';
 
 /// The schema this app writes and reads. A newer schema is refused rather
@@ -290,11 +291,14 @@ class NativeDashboard {
     _ => null,
   };
 
-  /// Whether the dashboard's popups open in the middle of the screen, from
-  /// its `popup_position`. Only `center` does that. With `bottom` or no
-  /// value a popup is a sheet against the bottom edge. A popup with a
-  /// `position` of its own opens there ([DashboardCard.popupCentered]).
-  bool get popupsCentered => raw['popup_position'] == 'center';
+  /// Where the dashboard's popups open, from its `popup_position`: one of
+  /// [popupPositions]. With no value, or one the app does not know, a
+  /// popup is a sheet against the bottom edge. A popup with a `position`
+  /// of its own opens there ([DashboardCard.popupPosition]).
+  String get popupPosition => switch (raw['popup_position']) {
+    final String p when popupPositions.contains(p) => p,
+    _ => 'bottom',
+  };
 
   /// The room the dashboard's views keep between their cards ([between]
   /// `cards`) or between their sections (`sections`) in logical pixels,
@@ -735,12 +739,11 @@ class DashboardCard {
     return own.startsWith('#') ? own.substring(1) : own;
   }
 
-  /// Where a popup opens, from its own `position`: true for `center`,
-  /// false for `bottom`, and null with neither, when it opens where its
-  /// dashboard's popups do ([NativeDashboard.popupsCentered]).
-  bool? get popupCentered => switch (config['position']) {
-    'center' => true,
-    'bottom' => false,
+  /// Where a popup opens, from its own `position`: one of
+  /// [popupPositions], and null with none, when it opens where its
+  /// dashboard's popups do ([NativeDashboard.popupPosition]).
+  String? get popupPosition => switch (config['position']) {
+    final String p when popupPositions.contains(p) => p,
     _ => null,
   };
 
@@ -966,8 +969,7 @@ class DashboardCard {
     'vacuum' => (config['layout'] == 'compact' ? 12 : 6, 2),
     // A bar of buttons across a section.
     'navigation' => (12, 2),
-    'profile-switcher' =>
-      config['layout'] == 'chips' ? (12, 2) : (6, 1),
+    'profile-switcher' => config['layout'] == 'chips' ? (12, 2) : (6, 1),
     // Entities side by side, a picture across the section, and a row of
     // badges as tall as its chips.
     'glance' => (12, 2),

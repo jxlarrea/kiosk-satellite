@@ -658,18 +658,22 @@ Map<String, Object?> withDashboardSpacing(
   return next;
 }
 
-/// [doc] with its popups in the middle of the screen or against the bottom
-/// edge. Only the middle is written (`popup_position: center`), so a
-/// dashboard that never changed it keeps its document.
-Map<String, Object?> withPopupPosition(
-  Map<String, Object?> doc, {
-  required bool centered,
-}) {
+/// [doc] with [value] as what its popups take for the look key [key], such
+/// as `width`, kept as `popup_` and the key. Nothing, an empty
+/// text or an empty object removes it, so a dashboard that never changed
+/// it keeps its document.
+Map<String, Object?> withPopupDefault(
+  Map<String, Object?> doc,
+  String key,
+  Object? value,
+) {
   final next = copyDashboardDoc(doc);
-  if (centered) {
-    next['popup_position'] = 'center';
+  if (value == null ||
+      (value is String && value.isEmpty) ||
+      (value is Map && value.isEmpty)) {
+    next.remove('popup_$key');
   } else {
-    next.remove('popup_position');
+    next['popup_$key'] = value;
   }
   return next;
 }

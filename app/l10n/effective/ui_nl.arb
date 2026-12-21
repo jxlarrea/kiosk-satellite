@@ -51825,6 +51825,123 @@
       ]
     }
   },
+  "nativeDashboardsPopupAtTap": "Openen waar getikt is",
+  "@nativeDashboardsPopupAtTap": {
+    "context": "Native Dashboards:Editor",
+    "description": "Switch in a Popup card's settings, under Position. On: the popup opens next to the card that was tapped to open it, as a menu opens next to its button.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsPopupShowHeader": "Koptekst tonen",
+  "@nativeDashboardsPopupShowHeader": {
+    "context": "Native Dashboards:Editor",
+    "description": "Switch in a Popup card's settings. Off hides the popup's header, the row at its top with its icon, name and close button.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsPopupMaxHeight": "Maximale hoogte",
+  "@nativeDashboardsPopupMaxHeight": {
+    "context": "Native Dashboards:Editor",
+    "description": "Label of a field in a popup's size settings: the most a popup grows to before its cards scroll. Also a choice of the Height list next to it, where it means the popup is always that tall.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsPopupSizeHint": "Pixels, of een percentage van het scherm zoals 70%.",
+  "@nativeDashboardsPopupSizeHint": {
+    "context": "Native Dashboards:Editor",
+    "description": "Note under the Width, Height and Maximum height fields of a popup's settings. It says what those fields take: a number of pixels, or a percent of the screen.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsPopupRadius": "Hoekradius",
+  "@nativeDashboardsPopupRadius": {
+    "context": "Native Dashboards:Editor",
+    "description": "Label of a field in a popup's appearance settings: how round the corners of the popup are, in pixels.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsPopupDim": "Achtergrond dimmen",
+  "@nativeDashboardsPopupDim": {
+    "context": "Native Dashboards:Editor",
+    "description": "Label of a field in a popup's appearance settings: how dark the dashboard behind an open popup goes, as a percent.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsPopupBlur": "Achtergrondvervaging",
+  "@nativeDashboardsPopupBlur": {
+    "context": "Native Dashboards:Editor",
+    "description": "Label of a field in a popup's appearance settings: how much the dashboard behind an open popup is blurred, in pixels.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsPopupBlurHint": "Vervaging staat uit op apparaten met weinig geheugen.",
+  "@nativeDashboardsPopupBlurHint": {
+    "context": "Native Dashboards:Editor",
+    "description": "Note under the Backdrop blur field of a popup's settings. The blur does not show on slow devices with about 1 GB of memory.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsPopupCloseOutside": "Sluiten bij tik erbuiten",
+  "@nativeDashboardsPopupCloseOutside": {
+    "context": "Native Dashboards:Editor",
+    "description": "Setting in a popup's settings: whether a tap on the dashboard outside an open popup closes the popup.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
   "nativeDashboardsEditCode": "Bewerken als code",
   "@nativeDashboardsEditCode": {
     "context": "Native Dashboards:Remote editor",

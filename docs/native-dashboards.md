@@ -509,9 +509,96 @@ A **Popup** holds cards that show in a sheet over the dashboard. It takes no roo
 - Its **Cards** list adds, orders and removes its cards, which lay out on the same 12 column grid as a section. A popup holds any card except another popup, a stack of several included.
 - An **Entity** and an **Icon** put that entity's state in the popup's header, and a tap on the icon toggles it.
 - **Close after** closes the popup on its own after that many seconds with no touch.
-- **Position** sets where this popup opens: **Bottom**, **Center** or **Dashboard default**, which follows **Position** in [Dashboard settings](#dashboard-settings). It starts at **Dashboard default**.
+- **Position** sets where this popup opens. It starts at **Dashboard default**, which follows **Position** in [Dashboard settings](#dashboard-settings).
 
-The sheet slides up from the bottom. A swipe down on its header, a tap outside it or back closes it, and so does moving to another view. To open a dashboard's popups in the middle of the screen, set **Position** to **Center** in its [Dashboard settings](#dashboard-settings). To do it for one popup, set its own **Position**.
+Until you change its settings, the popup is a sheet that slides up from the bottom. A swipe down on its header, a tap outside it or back closes it, and so does moving to another view.
+
+**Position** takes nine places:
+
+| Position | How the popup opens |
+| --- | --- |
+| **Bottom** | A sheet against the bottom edge that slides up. A swipe down on its header closes it. On a phone it is as wide as the screen. |
+| **Top** | A sheet against the top edge that slides down. |
+| **Center** | A dialog in the middle of the screen that fades in. |
+| **Left** and **Right** | A panel 16 px from that side, halfway up the screen, that slides in from the side. |
+| **Top left**, **Top right**, **Bottom left** and **Bottom right** | A box 16 px from that corner that fades in, such as a small menu. |
+
+Every position except **Bottom** has a close button in place of the handle and the swipe.
+
+**Open where tapped** opens the popup next to the card that was tapped to open it, as a menu opens next to its button. It opens above or below the card where there is room, centered on the tap. If the card is a rail down the side of the screen, it opens beside the rail. **Position** still applies when nothing was tapped, such as when a link from Home Assistant opens the popup.
+
+**Header** sets the row at the top of the popup:
+
+- Turn **Show header** off to remove it, so the cards start at the top of the popup. A sheet at the bottom keeps its handle.
+- **Subtitle** is the line under the name, in place of the entity's state. It takes a template that Home Assistant renders, such as `{{ states('sensor.hall_lights_on') }} lights on`.
+- **Sub-buttons** adds small buttons to the right of the name, as on a [Pill card](#pills). Each is an entity with its own name and icon. A tap toggles it and a hold opens its more info dialog. In the popup's code, a sub-button also takes a `tap_action` and a `hold_action` and needs no entity.
+- **Show close button** sets whether the header has a close button. **Dashboard default** follows [Dashboard settings](#dashboard-settings).
+- **Close on tap outside** sets whether a tap on the dashboard outside the popup closes it. If a popup has no handle and no close button, a tap outside always closes it.
+
+**Size** sets how large the popup is:
+
+- **Width** and **Maximum height** take pixels or a percent of the screen, such as `860` or `70%`. Until you set them, a popup is 760 px wide and grows to 88% of the screen's height. Its cards scroll once they are taller than that.
+- **Height** is **Fit to content**, **Maximum height** or **Custom**. **Fit to content** makes the popup as tall as its cards. **Maximum height** keeps it at its maximum height whatever it holds, so it stays the same size when a list grows or a tab changes. **Custom** takes pixels or a percent of the screen.
+
+**Margins** keeps room free between the popup and each edge of the screen, in pixels. Set **Top** to 56 to keep a full height sheet below a bar at the top of the screen, or **Bottom** to 96 to lift a popup above a dock. A side left empty keeps the margin its position gives it: 16 px, or none at the edge a sheet opens against.
+
+**Appearance** sets how the popup and the dashboard behind it look:
+
+- **Corner radius** sets how round the corners are, in pixels up to 64. A corner at an edge the popup opens against stays square. The Notebook skin keeps its own corners, since it draws the popup in a hand-drawn box.
+- **Background** sets the color of the sheet. The popup's text turns dark or light so it stays readable, and its cards take a shade of the same color. A skin draws the color in its own way, as it does a card's own background: Glass tints the glass and keeps its light text, Wood stains the board and Notebook colors the paper.
+- **Backdrop dim** sets how dark the dashboard behind the popup gets, from 0% to 100%.
+- **Backdrop blur** blurs the dashboard behind the popup, in pixels up to 40. Blur is off on devices with about 1 GB of memory, such as the Echo Show 5.
+
+The popup always stays on the screen. If a width, a height or the margins are too large for the screen, they shrink to fit, so one popup works on a phone, an 8 inch panel and a large tablet.
+
+Every row except the ones under **Header** is also under **Popup** in [Dashboard settings](#dashboard-settings), where it applies to all the dashboard's popups. A Popup card's own value takes priority over the dashboard's. **Show close button** and **Close on tap outside** are there too.
+
+In a dashboard's [code](#editing-as-code), a popup with a fixed size and a header looks like this:
+
+```yaml
+type: popup
+name: Hall
+hash: hall
+entity: light.hall
+width: 860
+height: full
+max_height: 92%
+margins:
+  top: 56
+radius: 32
+background_color: '#141415'
+backdrop:
+  dim: 0.6
+  blur: 8
+subtitle: "{{ states('sensor.hall_lights_on') }} lights on"
+sub_button:
+  - icon: mdi:power
+    tap_action:
+      action: perform-action
+      perform_action: light.turn_off
+      target:
+        entity_id: light.hall
+cards: []
+```
+
+A small menu that opens next to its button, or in the bottom right corner above a dock when a link opens it:
+
+```yaml
+type: popup
+hash: more
+anchor: tap
+position: bottom-right
+margins:
+  right: 16
+  bottom: 96
+width: 320
+show_header: false
+backdrop:
+  dim: 0.2
+cards: []
+```
+
+`height` takes `content`, `full`, pixels or a percent. `auto_close` is in milliseconds. The dashboard's keys are the same with `popup_` in front, such as `popup_width`, `popup_margins` and `popup_backdrop`. [Native dashboard keys](native-dashboard-keys.md) lists them all.
 
 ### Stacks
 
@@ -629,13 +716,15 @@ A view takes the same conditions in **View settings**. While they are not met, N
 - The switch also sets the name in badges, rows, markers, more info and popups.
 - The short name is the same on every Home Assistant version. On one from before 2026.6, an entity that carries its device's name in its own has it taken off, as Home Assistant itself does since then.
 
-**Popup** has **Position**, which sets where the dashboard's [popups](#popups) open. It starts at **Bottom**: a popup is a sheet that slides up from the bottom edge. **Center** opens it in the middle of the screen with all four corners round. Use it for a tablet on a wall, where a sheet at the bottom edge sits below eye level.
+**Popup** sets how the dashboard's [popups](#popups) open: their **Position**, **Show close button** and **Close on tap outside**, then their size, margins and appearance in the three groups after it. Each row works as the row of the same name on a Popup card.
 
+- **Position** starts at **Bottom**: a popup is a sheet that slides up from the bottom edge. **Center** opens it in the middle of the screen with all four corners round. Use it for a tablet on a wall, where a sheet at the bottom edge sits below eye level.
 - A centered popup fades in. It has no handle and no swipe down to close. It has a close button in its top right corner, which the sheet does not have, and a tap outside it or back closes it too.
 - It is as wide as the sheet. On a phone, where the sheet is as wide as the screen, it keeps a margin on each side.
-- A Popup card with its own **Position** set to **Bottom** or **Center** opens there, whatever the dashboard's setting is.
-- A popup that a plugin card brings follows the dashboard's setting.
-- Each dashboard has its own setting, and it is shared with the dashboard in a fleet.
+- **Show close button** starts at **Auto**, which shows the button on every popup except a sheet at the bottom. **On** shows it there too and **Off** hides it everywhere.
+- A Popup card with a value of its own for a row uses that value, whatever the dashboard's setting is.
+- A popup that a plugin card brings has no Popup card, so it follows the dashboard's settings.
+- Each dashboard has its own settings, and they are shared with the dashboard in a fleet.
 - More info opens as before.
 
 **Layout** has **Space between cards** and **Space between sections**, which set how far apart the cards and the sections of every view are. Both start at **Default**: cards are 8 px apart, a section is 12 px from the one under it and columns are 16 px apart. On a small screen they are 6, 10 and 12 px. Pick **Custom** and set **Spacing** from 0 to 64 px. It starts at 8 px between cards and 16 px between sections. On a small screen it starts at 6 and 12 px.

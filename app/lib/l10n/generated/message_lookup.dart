@@ -4266,6 +4266,16 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'nativeDashboardsPopupPosition': (s) => s.nativeDashboardsPopupPosition,
   'nativeDashboardsPopupPositionDashboard': (s) =>
       s.nativeDashboardsPopupPositionDashboard,
+  'nativeDashboardsPopupAtTap': (s) => s.nativeDashboardsPopupAtTap,
+  'nativeDashboardsPopupShowHeader': (s) => s.nativeDashboardsPopupShowHeader,
+  'nativeDashboardsPopupMaxHeight': (s) => s.nativeDashboardsPopupMaxHeight,
+  'nativeDashboardsPopupSizeHint': (s) => s.nativeDashboardsPopupSizeHint,
+  'nativeDashboardsPopupRadius': (s) => s.nativeDashboardsPopupRadius,
+  'nativeDashboardsPopupDim': (s) => s.nativeDashboardsPopupDim,
+  'nativeDashboardsPopupBlur': (s) => s.nativeDashboardsPopupBlur,
+  'nativeDashboardsPopupBlurHint': (s) => s.nativeDashboardsPopupBlurHint,
+  'nativeDashboardsPopupCloseOutside': (s) =>
+      s.nativeDashboardsPopupCloseOutside,
   'nativeDashboardsEditCode': (s) => s.nativeDashboardsEditCode,
   'nativeDashboardsCodeDashboard': (s) => s.nativeDashboardsCodeDashboard,
   'nativeDashboardsCodeView': (s) => s.nativeDashboardsCodeView,
