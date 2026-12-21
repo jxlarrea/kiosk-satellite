@@ -37471,8 +37471,8 @@
     "ownerAuthored": true
   },
   "kioskTutorialBody": {
-    "source": "352f48f176b487dc9a2b338f10a9bee7399ffc03a292c5b225dc21dc16e09355",
-    "translation": "3c44f8fe5b302d615843e22a0a4e84d4cafba689dddaadd5852b5ff949b6be6e",
+    "source": "376599290d45646f2d92345c09b5bf609ecd26e1b85c2f9a9916fb3382eca80b",
+    "translation": "b04208be18359d711806ef2490ffea688b0f2ecb3dc1f870c09c9be4747dabdb",
     "author": "Xavier Larrea",
     "ownerAuthored": true
   },
@@ -37593,6 +37593,60 @@
   "gesturePluginViewClose": {
     "source": "e01afdbb9712ca69fc25b8de9652856666b22968a0d9b10619b332bda85c23f7",
     "translation": "53631e290570d84b59777df5f1482caffba7b23bc805245df1a6144a8ede5a80",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "settingNavCompassTriggerTitle": {
+    "source": "15f1b1b3adcde9c2d431795c5b2bf4d0387c675b1f4fe4937ab64b67c136d09e",
+    "translation": "b42a4de03672004f73b95bb559168abad68b875f328d3063bb0c412e4cfa1122",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "settingNavCompassTriggerDescription": {
+    "source": "ff4996f8ee4d05fb249ea5a00ad21232f1cd0c382f2867269f163bc38d339b53",
+    "translation": "86040a8b32e567dd6997fef448ee747bacb8b966a5fe2b2d0350edc889dcffa7",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "settingNavCompassEdgeWidthTitle": {
+    "source": "f61112e531c83e83de0861b1e411d6528d5d2523d8a58b3715ec3a0892197f5c",
+    "translation": "4fedb8eedeaa3ffc4227a4fd250dbef9069928460b21fd5821ae3b2f45c0497f",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "settingNavCompassEdgeWidthDescription": {
+    "source": "b5a42fd8231f60cbcb4f15081cb1e466f2a6bbf9bd196e17aeb8307b3eda7ccd",
+    "translation": "e40966a15c51f704613e7b921b38fe08f610ed3970622f260b21969364fc6a67",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "navigationTriggerEdges": {
+    "source": "ac992d649d8111f1fb2c167eca006a2ada372dcb849ad70e9e9198cf91257d27",
+    "translation": "49af927bfc4629a3b816da3bdf048bf40bcf29ada2d0c43c39129db422e46f41",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "navigationTriggerAnywhere": {
+    "source": "c49d3fd4df2e740ee6139f5e961b900888ee6fc73a2b227a30aca339bf580880",
+    "translation": "573ce91bb1270464aca319bc61b809ed7951ead4f395c908115394abc72300b7",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "settingNavCompassTwoFingerTitle": {
+    "source": "71f0cbe1599eb58fd2458e6e0b7c385b75f714a382057903647fdf573714716b",
+    "translation": "4554d8996e2c3b2bcc7ece56b19f4a456f1823dac586b921d97e39e307a3bad9",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "settingNavCompassTwoFingerDescription": {
+    "source": "51a4d2bfa0744540360adfddb4d5289ba633b0c3416eb0abc4360378fba2f5c2",
+    "translation": "7d3b78c6e8c525eebf6bd6661ea7550dd712cb7ce33794a911f74a888c55463c",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "navigationTriggerTwoFinger": {
+    "source": "054b74ddc37b769e3ae6919456eea60ffc464f4651fee2e27e1b32654c3bc148",
+    "translation": "145b002122c0c8a9ce71b6ab1836a328f9e90d38721a33cb372e48dea96a5623",
     "author": "Xavier Larrea",
     "ownerAuthored": true
   }

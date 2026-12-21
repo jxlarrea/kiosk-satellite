@@ -11980,7 +11980,7 @@
       "remoteAdmin": []
     }
   },
-  "kioskTutorialBody": "Die Schnellsteuerung liegt links neben deinem Dashboard. Ziehe jederzeit nach rechts über den Bildschirm, um Helligkeit und Lautstärke anzupassen, Benutzerprofile zu wechseln oder die Einstellungen zu öffnen.",
+  "kioskTutorialBody": "Die Schnellsteuerung liegt links neben deinem Dashboard. Wische vom linken Rand nach innen oder nutze zwei Finger überall auf dem Bildschirm, um Helligkeit und Lautstärke anzupassen, Benutzerprofile zu wechseln oder die Einstellungen zu öffnen.",
   "@kioskTutorialBody": {
     "context": "Kiosk screen > first-launch Compass tutorial",
     "description": "Primary explanation on the post-onboarding Compass tutorial card.",
@@ -44528,6 +44528,123 @@
   "@settingNavCompassLayoutViewsDescription": {
     "context": "Settings:Navigation",
     "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Navigation"
+      ],
+      "remoteAdmin": [
+        "Navigation"
+      ]
+    }
+  },
+  "settingNavCompassTriggerTitle": "Wischauslöser",
+  "@settingNavCompassTriggerTitle": {
+    "context": "Settings:Navigation",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Navigation"
+      ],
+      "remoteAdmin": [
+        "Navigation"
+      ]
+    }
+  },
+  "settingNavCompassTriggerDescription": "Beginne Wischgesten mit einem Finger an den Bildschirmrändern, erlaube sie überall auf dem Bildschirm oder setze ein Wischen mit zwei Fingern voraus.",
+  "@settingNavCompassTriggerDescription": {
+    "context": "Settings:Navigation",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Navigation"
+      ],
+      "remoteAdmin": [
+        "Navigation"
+      ]
+    }
+  },
+  "settingNavCompassEdgeWidthTitle": "Breite des Wischrands",
+  "@settingNavCompassEdgeWidthTitle": {
+    "context": "Settings:Navigation",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Navigation"
+      ],
+      "remoteAdmin": [
+        "Navigation"
+      ]
+    }
+  },
+  "settingNavCompassEdgeWidthDescription": "Wie weit vom jeweiligen Bildschirmrand entfernt ein Wischen mit einem Finger beginnen kann. Erhöhe den Wert, wenn ein eingelassener Wandrahmen die Ränder verdeckt.",
+  "@settingNavCompassEdgeWidthDescription": {
+    "context": "Settings:Navigation",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Navigation"
+      ],
+      "remoteAdmin": [
+        "Navigation"
+      ]
+    }
+  },
+  "settingNavCompassTwoFingerTitle": "Wischen mit zwei Fingern aktivieren",
+  "@settingNavCompassTwoFingerTitle": {
+    "context": "Settings:Navigation",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Navigation"
+      ],
+      "remoteAdmin": [
+        "Navigation"
+      ]
+    }
+  },
+  "settingNavCompassTwoFingerDescription": "Wische mit zwei Fingern überall auf dem Bildschirm, um zwischen Ansichten zu wechseln.",
+  "@settingNavCompassTwoFingerDescription": {
+    "context": "Settings:Navigation",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Navigation"
+      ],
+      "remoteAdmin": [
+        "Navigation"
+      ]
+    }
+  },
+  "navigationTriggerEdges": "Bildschirmränder",
+  "@navigationTriggerEdges": {
+    "context": "Settings:Navigation",
+    "description": "Swipe trigger option: start one-finger swipes at the screen edges.",
+    "x-locations": {
+      "device": [
+        "Settings > Navigation"
+      ],
+      "remoteAdmin": [
+        "Navigation"
+      ]
+    }
+  },
+  "navigationTriggerAnywhere": "Überall auf dem Bildschirm",
+  "@navigationTriggerAnywhere": {
+    "context": "Settings:Navigation",
+    "description": "Swipe trigger option: start one-finger swipes anywhere on screen.",
+    "x-locations": {
+      "device": [
+        "Settings > Navigation"
+      ],
+      "remoteAdmin": [
+        "Navigation"
+      ]
+    }
+  },
+  "navigationTriggerTwoFinger": "Nur mit zwei Fingern wischen",
+  "@navigationTriggerTwoFinger": {
+    "context": "Settings:Navigation",
+    "description": "Swipe trigger option: only two-finger swipes trigger Compass navigation.",
     "x-locations": {
       "device": [
         "Settings > Navigation"

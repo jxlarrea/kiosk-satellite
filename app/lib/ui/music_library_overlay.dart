@@ -15,6 +15,7 @@ import '../managers/music_library/plugin_library_source.dart';
 import '../managers/plugins/plugin_players.dart';
 import '../managers/settings/definitions.dart' as defs;
 import 'compass/compass_center.dart';
+import 'compass/compass_touch_claims.dart';
 import 'kit.dart';
 import 'music_library_names.dart';
 import 'music_library_queue.dart';
@@ -4257,28 +4258,30 @@ class _MiniPlayerState extends State<_MiniPlayer> {
                 ),
               ),
               Expanded(
-                child: SliderTheme(
-                  data: SliderTheme.of(context).copyWith(
-                    trackHeight: 3,
-                    thumbShape: const RoundSliderThumbShape(
-                      enabledThumbRadius: 6,
+                child: CompassClaimTouches(
+                  child: SliderTheme(
+                    data: SliderTheme.of(context).copyWith(
+                      trackHeight: 3,
+                      thumbShape: const RoundSliderThumbShape(
+                        enabledThumbRadius: 6,
+                      ),
+                      overlayShape: const RoundSliderOverlayShape(
+                        overlayRadius: 14,
+                      ),
                     ),
-                    overlayShape: const RoundSliderOverlayShape(
-                      overlayRadius: 14,
+                    child: Slider(
+                      value: shown.clamp(0, duration),
+                      max: duration,
+                      onChanged: seekable
+                          ? (v) => setState(() => _seekDrag = v)
+                          : null,
+                      onChangeEnd: seekable
+                          ? (v) async {
+                              await c.sendspin.seek(v.round());
+                              if (mounted) setState(() => _seekDrag = null);
+                            }
+                          : null,
                     ),
-                  ),
-                  child: Slider(
-                    value: shown.clamp(0, duration),
-                    max: duration,
-                    onChanged: seekable
-                        ? (v) => setState(() => _seekDrag = v)
-                        : null,
-                    onChangeEnd: seekable
-                        ? (v) async {
-                            await c.sendspin.seek(v.round());
-                            if (mounted) setState(() => _seekDrag = null);
-                          }
-                        : null,
                   ),
                 ),
               ),
@@ -4335,22 +4338,28 @@ class _MiniPlayerState extends State<_MiniPlayer> {
         if (slider)
           SizedBox(
             width: 112,
-            child: SliderTheme(
-              data: SliderTheme.of(context).copyWith(
-                trackHeight: 3,
-                thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 6),
-                overlayShape: const RoundSliderOverlayShape(overlayRadius: 14),
-              ),
-              child: Slider(
-                value: level,
-                max: 100,
-                semanticFormatterCallback: (v) =>
-                    '${s.mediaVolume}: ${v.round()}%',
-                onChanged: (v) => setState(() => _volumeDrag = v),
-                onChangeEnd: (v) async {
-                  await c.sendspin.setVolume(v.round());
-                  if (mounted) setState(() => _volumeDrag = null);
-                },
+            child: CompassClaimTouches(
+              child: SliderTheme(
+                data: SliderTheme.of(context).copyWith(
+                  trackHeight: 3,
+                  thumbShape: const RoundSliderThumbShape(
+                    enabledThumbRadius: 6,
+                  ),
+                  overlayShape: const RoundSliderOverlayShape(
+                    overlayRadius: 14,
+                  ),
+                ),
+                child: Slider(
+                  value: level,
+                  max: 100,
+                  semanticFormatterCallback: (v) =>
+                      '${s.mediaVolume}: ${v.round()}%',
+                  onChanged: (v) => setState(() => _volumeDrag = v),
+                  onChangeEnd: (v) async {
+                    await c.sendspin.setVolume(v.round());
+                    if (mounted) setState(() => _volumeDrag = null);
+                  },
+                ),
               ),
             ),
           ),

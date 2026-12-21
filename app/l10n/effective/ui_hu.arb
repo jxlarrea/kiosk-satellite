@@ -11980,7 +11980,7 @@
       "remoteAdmin": []
     }
   },
-  "kioskTutorialBody": "A Gyorsvezérlés a vezérlőpultodtól balra található. Bármikor húzd jobbra az ujjad a képernyőn a fényerő és a hangerő állításához, a felhasználói profilok váltásához vagy a Beállítások megnyitásához.",
+  "kioskTutorialBody": "A Gyorsvezérlés a vezérlőpultodtól balra található. Húzd befelé az ujjad a bal széltől, vagy használj két ujjat bárhol a képernyőn a fényerő és a hangerő állításához, a felhasználói profilok váltásához vagy a Beállítások megnyitásához.",
   "@kioskTutorialBody": {
     "context": "Kiosk screen > first-launch Compass tutorial",
     "description": "Primary explanation on the post-onboarding Compass tutorial card.",
@@ -44528,6 +44528,123 @@
   "@settingNavCompassLayoutViewsDescription": {
     "context": "Settings:Navigation",
     "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Navigation"
+      ],
+      "remoteAdmin": [
+        "Navigation"
+      ]
+    }
+  },
+  "settingNavCompassTriggerTitle": "Lapozás indítása",
+  "@settingNavCompassTriggerTitle": {
+    "context": "Settings:Navigation",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Navigation"
+      ],
+      "remoteAdmin": [
+        "Navigation"
+      ]
+    }
+  },
+  "settingNavCompassTriggerDescription": "Indítsd az egyujjas lapozásokat a képernyő széleiről, engedélyezd őket bárhol a képernyőn, vagy követelj meg kétujjas lapozást.",
+  "@settingNavCompassTriggerDescription": {
+    "context": "Settings:Navigation",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Navigation"
+      ],
+      "remoteAdmin": [
+        "Navigation"
+      ]
+    }
+  },
+  "settingNavCompassEdgeWidthTitle": "Szélső lapozási sáv szélessége",
+  "@settingNavCompassEdgeWidthTitle": {
+    "context": "Settings:Navigation",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Navigation"
+      ],
+      "remoteAdmin": [
+        "Navigation"
+      ]
+    }
+  },
+  "settingNavCompassEdgeWidthDescription": "Milyen távol kezdődhet az egyujjas lapozás a képernyő egyes széleitől. Növeld meg, ha egy süllyesztett fali keret eltakarja a széleket.",
+  "@settingNavCompassEdgeWidthDescription": {
+    "context": "Settings:Navigation",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Navigation"
+      ],
+      "remoteAdmin": [
+        "Navigation"
+      ]
+    }
+  },
+  "settingNavCompassTwoFingerTitle": "Kétujjas lapozás engedélyezése",
+  "@settingNavCompassTwoFingerTitle": {
+    "context": "Settings:Navigation",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Navigation"
+      ],
+      "remoteAdmin": [
+        "Navigation"
+      ]
+    }
+  },
+  "settingNavCompassTwoFingerDescription": "Lapozz két ujjal bárhol a képernyőn a nézetek közötti váltáshoz.",
+  "@settingNavCompassTwoFingerDescription": {
+    "context": "Settings:Navigation",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Navigation"
+      ],
+      "remoteAdmin": [
+        "Navigation"
+      ]
+    }
+  },
+  "navigationTriggerEdges": "Képernyő szélei",
+  "@navigationTriggerEdges": {
+    "context": "Settings:Navigation",
+    "description": "Swipe trigger option: start one-finger swipes at the screen edges.",
+    "x-locations": {
+      "device": [
+        "Settings > Navigation"
+      ],
+      "remoteAdmin": [
+        "Navigation"
+      ]
+    }
+  },
+  "navigationTriggerAnywhere": "Bárhol a képernyőn",
+  "@navigationTriggerAnywhere": {
+    "context": "Settings:Navigation",
+    "description": "Swipe trigger option: start one-finger swipes anywhere on screen.",
+    "x-locations": {
+      "device": [
+        "Settings > Navigation"
+      ],
+      "remoteAdmin": [
+        "Navigation"
+      ]
+    }
+  },
+  "navigationTriggerTwoFinger": "Csak kétujjas lapozás",
+  "@navigationTriggerTwoFinger": {
+    "context": "Settings:Navigation",
+    "description": "Swipe trigger option: only two-finger swipes trigger Compass navigation.",
     "x-locations": {
       "device": [
         "Settings > Navigation"

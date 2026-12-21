@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import '../app_container.dart';
 import '../l10n/messages.dart';
 import '../managers/music_library/library_model.dart';
+import 'compass/compass_touch_claims.dart';
 import 'kit.dart';
 import 'music_library_overlay.dart' show LibraryArt, LibraryMenuText;
 import 'toast.dart';
@@ -276,17 +277,19 @@ class _LibraryQueuePanelState extends State<LibraryQueuePanel> {
                     container: c,
                     row: row,
                     handle: editable
-                        ? ReorderableDragStartListener(
-                            index: i,
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 10,
-                                vertical: 12,
-                              ),
-                              child: Icon(
-                                Icons.drag_handle_rounded,
-                                color: scheme.onSurfaceVariant,
-                                semanticLabel: s.libraryReorder,
+                        ? CompassClaimTouches(
+                            child: ReorderableDragStartListener(
+                              index: i,
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 12,
+                                ),
+                                child: Icon(
+                                  Icons.drag_handle_rounded,
+                                  color: scheme.onSurfaceVariant,
+                                  semanticLabel: s.libraryReorder,
+                                ),
                               ),
                             ),
                           )
@@ -295,20 +298,23 @@ class _LibraryQueuePanelState extends State<LibraryQueuePanel> {
                     onMore: (anchor) => _menu(anchor, row, editable: editable),
                   );
                   return editable
-                      ? Dismissible(
+                      ? CompassClaimTouches(
                           key: ValueKey('queue-$id'),
-                          direction: DismissDirection.endToStart,
-                          background: Container(
-                            color: scheme.errorContainer,
-                            alignment: Alignment.centerRight,
-                            padding: const EdgeInsets.only(right: 24),
-                            child: Icon(
-                              Icons.delete_outline_rounded,
-                              color: scheme.onErrorContainer,
+                          child: Dismissible(
+                            key: ValueKey('queue-dismiss-$id'),
+                            direction: DismissDirection.endToStart,
+                            background: Container(
+                              color: scheme.errorContainer,
+                              alignment: Alignment.centerRight,
+                              padding: const EdgeInsets.only(right: 24),
+                              child: Icon(
+                                Icons.delete_outline_rounded,
+                                color: scheme.onErrorContainer,
+                              ),
                             ),
+                            onDismissed: (_) => unawaited(_remove(row)),
+                            child: tile,
                           ),
-                          onDismissed: (_) => unawaited(_remove(row)),
-                          child: tile,
                         )
                       : KeyedSubtree(key: ValueKey('queue-$id'), child: tile);
                 },

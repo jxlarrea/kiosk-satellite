@@ -11980,7 +11980,7 @@
       "remoteAdmin": []
     }
   },
-  "kioskTutorialBody": "I Controlli rapidi si trovano a sinistra della dashboard. Trascina verso destra sullo schermo in qualsiasi momento per regolare luminosità e volume, cambiare profilo utente o aprire le Impostazioni.",
+  "kioskTutorialBody": "I Controlli rapidi si trovano a sinistra della dashboard. Scorri verso l'interno dal bordo sinistro o usa due dita in qualsiasi punto dello schermo per regolare luminosità e volume, cambiare profilo utente o aprire le Impostazioni.",
   "@kioskTutorialBody": {
     "context": "Kiosk screen > first-launch Compass tutorial",
     "description": "Primary explanation on the post-onboarding Compass tutorial card.",
@@ -44528,6 +44528,123 @@
   "@settingNavCompassLayoutViewsDescription": {
     "context": "Settings:Navigation",
     "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Navigation"
+      ],
+      "remoteAdmin": [
+        "Navigation"
+      ]
+    }
+  },
+  "settingNavCompassTriggerTitle": "Attivazione dello scorrimento",
+  "@settingNavCompassTriggerTitle": {
+    "context": "Settings:Navigation",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Navigation"
+      ],
+      "remoteAdmin": [
+        "Navigation"
+      ]
+    }
+  },
+  "settingNavCompassTriggerDescription": "Avvia gli scorrimenti con un dito dai bordi dello schermo, consentili ovunque sullo schermo oppure richiedi uno scorrimento con due dita.",
+  "@settingNavCompassTriggerDescription": {
+    "context": "Settings:Navigation",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Navigation"
+      ],
+      "remoteAdmin": [
+        "Navigation"
+      ]
+    }
+  },
+  "settingNavCompassEdgeWidthTitle": "Larghezza del bordo di scorrimento",
+  "@settingNavCompassEdgeWidthTitle": {
+    "context": "Settings:Navigation",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Navigation"
+      ],
+      "remoteAdmin": [
+        "Navigation"
+      ]
+    }
+  },
+  "settingNavCompassEdgeWidthDescription": "Distanza da ciascun bordo dello schermo entro cui può iniziare uno scorrimento con un dito. Aumentala se una cornice da parete incassata copre i bordi.",
+  "@settingNavCompassEdgeWidthDescription": {
+    "context": "Settings:Navigation",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Navigation"
+      ],
+      "remoteAdmin": [
+        "Navigation"
+      ]
+    }
+  },
+  "settingNavCompassTwoFingerTitle": "Abilita scorrimento con due dita",
+  "@settingNavCompassTwoFingerTitle": {
+    "context": "Settings:Navigation",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Navigation"
+      ],
+      "remoteAdmin": [
+        "Navigation"
+      ]
+    }
+  },
+  "settingNavCompassTwoFingerDescription": "Scorri con due dita in qualsiasi punto dello schermo per spostarti tra le viste.",
+  "@settingNavCompassTwoFingerDescription": {
+    "context": "Settings:Navigation",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Navigation"
+      ],
+      "remoteAdmin": [
+        "Navigation"
+      ]
+    }
+  },
+  "navigationTriggerEdges": "Bordi dello schermo",
+  "@navigationTriggerEdges": {
+    "context": "Settings:Navigation",
+    "description": "Swipe trigger option: start one-finger swipes at the screen edges.",
+    "x-locations": {
+      "device": [
+        "Settings > Navigation"
+      ],
+      "remoteAdmin": [
+        "Navigation"
+      ]
+    }
+  },
+  "navigationTriggerAnywhere": "Ovunque sullo schermo",
+  "@navigationTriggerAnywhere": {
+    "context": "Settings:Navigation",
+    "description": "Swipe trigger option: start one-finger swipes anywhere on screen.",
+    "x-locations": {
+      "device": [
+        "Settings > Navigation"
+      ],
+      "remoteAdmin": [
+        "Navigation"
+      ]
+    }
+  },
+  "navigationTriggerTwoFinger": "Solo scorrimento con due dita",
+  "@navigationTriggerTwoFinger": {
+    "context": "Settings:Navigation",
+    "description": "Swipe trigger option: only two-finger swipes trigger Compass navigation.",
     "x-locations": {
       "device": [
         "Settings > Navigation"

@@ -20,7 +20,7 @@
   "kioskDuraSpeedBlockingHelp": "DuraSpeed op deze tablet voorkomt dat de dashboardrenderer wordt gestart. Op sommige tablets is hiervoor geen instellingenpagina beschikbaar. Schakel DuraSpeed eenmalig uit via ADB en start Kiosk Satellite daarna opnieuw:",
   "kioskTutorialEyebrow": "Compass-navigatie",
   "kioskTutorialTitle": "Veeg naar rechts om Snelle bediening te openen",
-  "kioskTutorialBody": "Snelle bediening staat links van je dashboard. Sleep op elk moment naar rechts over het scherm om helderheid en volume aan te passen, van gebruikersprofiel te wisselen of Instellingen te openen.",
+  "kioskTutorialBody": "Snelle bediening staat links van je dashboard. Veeg vanaf de linkerrand naar binnen of gebruik twee vingers overal op het scherm om helderheid en volume aan te passen, van gebruikersprofiel te wisselen of Instellingen te openen.",
   "kioskTutorialSides": "Voeg Agenda, Taken, Muziekbibliotheek, Camera's of Native dashboards aan elke zijde toe via Instellingen > Navigatie.",
   "kioskTutorialTopViews": "Weergaven boven",
   "kioskTutorialRightBottomViews": "Weergaven rechts & onder",

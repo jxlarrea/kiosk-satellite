@@ -3597,6 +3597,18 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'settingNavCompassLayoutTitle': (s) => s.settingNavCompassLayoutTitle,
   'settingNavCompassLayoutViewsDescription': (s) =>
       s.settingNavCompassLayoutViewsDescription,
+  'settingNavCompassTriggerTitle': (s) => s.settingNavCompassTriggerTitle,
+  'settingNavCompassTriggerDescription': (s) =>
+      s.settingNavCompassTriggerDescription,
+  'settingNavCompassEdgeWidthTitle': (s) => s.settingNavCompassEdgeWidthTitle,
+  'settingNavCompassEdgeWidthDescription': (s) =>
+      s.settingNavCompassEdgeWidthDescription,
+  'settingNavCompassTwoFingerTitle': (s) => s.settingNavCompassTwoFingerTitle,
+  'settingNavCompassTwoFingerDescription': (s) =>
+      s.settingNavCompassTwoFingerDescription,
+  'navigationTriggerEdges': (s) => s.navigationTriggerEdges,
+  'navigationTriggerAnywhere': (s) => s.navigationTriggerAnywhere,
+  'navigationTriggerTwoFinger': (s) => s.navigationTriggerTwoFinger,
   'settingNavCompassAnimationTitle': (s) => s.settingNavCompassAnimationTitle,
   'settingNavCompassAnimationDescription': (s) =>
       s.settingNavCompassAnimationDescription,

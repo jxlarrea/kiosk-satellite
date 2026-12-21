@@ -155,10 +155,10 @@ void main() {
 
     compass.stage.addListener(recordStage);
 
-    // 1. Slow half-screen drag past right[1] in Zoom mode: resists past 12%,
-    // shrinks subtly instead of dropping to 0.75 and springs back to rest
-    // without crossing below zero or switching views.
-    final g = await tester.startGesture(const Offset(800, 300));
+    // 1. Slow half-screen drag from the right edge past right[1] in Zoom mode:
+    // resists past 12%, shrinks subtly instead of dropping to 0.75 and springs
+    // back to rest without crossing below zero or switching views.
+    final g = await tester.startGesture(const Offset(988, 300));
     for (var i = 0; i < 10; i++) {
       await g.moveBy(const Offset(-50, 0));
       await tester.pump(const Duration(milliseconds: 16));
@@ -188,8 +188,8 @@ void main() {
     samples.clear();
     sawBounce = false;
 
-    // 'up' has no views placed, so dragging down from center bounces.
-    final gSlide = await tester.startGesture(const Offset(500, 150));
+    // 'up' has no views placed, so dragging down from the top edge bounces.
+    final gSlide = await tester.startGesture(const Offset(500, 12));
     for (var i = 0; i < 8; i++) {
       await gSlide.moveBy(const Offset(0, 40));
       await tester.pump(const Duration(milliseconds: 16));
@@ -298,7 +298,7 @@ void main() {
       return shot!.clone();
     };
     await tester.timedDragFrom(
-      const Offset(750, 300),
+      const Offset(988, 300),
       const Offset(-240, 0),
       const Duration(milliseconds: 40),
       frequency: 120,
@@ -310,11 +310,11 @@ void main() {
     expect(compass.stage.value, isNull);
     expect(compass.current.value, const CompassSlot(CompassArm.right, 0));
 
-    // 2. Swiping across a side (vertically while on right[0]) stands down so
-    // vertical lists inside side views keep their own overscroll.
+    // 2. Swiping across a side (pulling up from the bottom edge while on
+    // right[0]) stands down because you must return toward center first.
     compass.captureOverride = ({required int width}) async => shot!.clone();
     await tester.timedDragFrom(
-      const Offset(500, 450),
+      const Offset(500, 588),
       const Offset(0, -250),
       const Duration(milliseconds: 100),
     );
@@ -325,7 +325,7 @@ void main() {
     // 3. Chained reverse swipe mid-bounce interrupts the rebound immediately
     // and moves back to center.
     await tester.timedDragFrom(
-      const Offset(750, 300),
+      const Offset(988, 300),
       const Offset(-240, 0),
       const Duration(milliseconds: 60),
     );
@@ -333,7 +333,7 @@ void main() {
     expect(compass.stage.value?.bounce, isTrue);
 
     await tester.timedDragFrom(
-      const Offset(250, 300),
+      const Offset(12, 300),
       const Offset(500, 0),
       const Duration(milliseconds: 100),
     );

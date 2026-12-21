@@ -65,6 +65,7 @@ void main() {
   Future<(AppContainer, CompassController)> boot(
     WidgetTester tester, {
     String style = 'classic',
+    String trigger = 'anywhere',
     bool carousel = true,
     bool vertical = false,
     Map<String, Object?>? layout,
@@ -72,7 +73,9 @@ void main() {
     tester.view.physicalSize = screen;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    SharedPreferences.setMockInitialValues({});
+    SharedPreferences.setMockInitialValues({
+      'ks.nav.compass_trigger': trigger,
+    });
     final c = AppContainer();
     await c.settings.init();
     c.device.appVersion = 'test';
@@ -661,5 +664,32 @@ void main() {
     expect(compass.current.value, CompassSlot.center);
     await swipe(tester, right);
     expect(dashboards.viewPath.value, 'p');
+  });
+
+  carouselTest('Compass Screen edges mode: interior drags slide the dashboard '
+      'carousel while inward edge pulls move Compass directly', (tester) async {
+    final (c, compass) = await boot(
+      tester,
+      style: 'compass',
+      trigger: 'edges',
+      vertical: true,
+      layout: centered,
+    );
+    await compass.show(CompassSlot.center);
+    await pumpKiosk(tester, c, compass);
+    final dashboards = c.nativeDashboards;
+    expect(dashboards.current.value?.path, 'nd');
+    expect(dashboards.viewPath.value, 'a');
+
+    // Interior drag slides the dashboard's own carousel view a -> b.
+    await swipe(tester, up);
+    expect(dashboards.viewPath.value, 'b');
+    expect(compass.current.value, CompassSlot.center);
+
+    // Pulling up from the bottom edge moves Compass directly to down[0]
+    // without forcing the user to step through view 'c' first.
+    await swipe(tester, up, from: const Offset(600, 788));
+    expect(compass.current.value, const CompassSlot(CompassArm.down));
+    expect(dashboards.current.value?.path, 'other');
   });
 }

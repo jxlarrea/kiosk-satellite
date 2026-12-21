@@ -154,7 +154,7 @@
       "remoteAdmin": []
     }
   },
-  "kioskTutorialBody": "Quick Controls sits to the left of your dashboard. Drag right across the screen anytime to adjust brightness and volume, switch user profiles or open Settings.",
+  "kioskTutorialBody": "Quick Controls sits to the left of your dashboard. Swipe in from the left edge or use two fingers anywhere on screen to adjust brightness and volume, switch user profiles or open Settings.",
   "@kioskTutorialBody": {
     "context": "Kiosk screen > first-launch Compass tutorial",
     "description": "Primary explanation on the post-onboarding Compass tutorial card.",

@@ -20,7 +20,7 @@
   "kioskDuraSpeedBlockingHelp": "Il DuraSpeed di questo tablet impedisce l'avvio del motore di rendering della plancia e alcuni tablet non offrono una pagina di impostazioni per gestirlo. Disattivalo una volta tramite adb, poi riavvia Kiosk Satellite:",
   "kioskTutorialEyebrow": "Navigazione Compass",
   "kioskTutorialTitle": "Scorri verso destra per aprire i Controlli rapidi",
-  "kioskTutorialBody": "I Controlli rapidi si trovano a sinistra della dashboard. Trascina verso destra sullo schermo in qualsiasi momento per regolare luminosità e volume, cambiare profilo utente o aprire le Impostazioni.",
+  "kioskTutorialBody": "I Controlli rapidi si trovano a sinistra della dashboard. Scorri verso l'interno dal bordo sinistro o usa due dita in qualsiasi punto dello schermo per regolare luminosità e volume, cambiare profilo utente o aprire le Impostazioni.",
   "kioskTutorialSides": "Aggiungi Calendario, Attività, Libreria musicale, Telecamere o Dashboard native su qualsiasi lato in Impostazioni > Navigazione.",
   "kioskTutorialTopViews": "Viste in alto",
   "kioskTutorialRightBottomViews": "Viste a destra e in basso",

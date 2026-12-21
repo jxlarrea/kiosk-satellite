@@ -109,6 +109,18 @@ class CompassController {
   bool get enabled => true;
   bool get zoom => c.settings.get(defs.navCompassAnimation) != 'slide';
   bool get showPosition => c.settings.get(defs.navCompassPosition);
+  String get triggerMode => c.settings.get(defs.navCompassTrigger);
+  bool get oneFingerEnabled => triggerMode != 'two_finger';
+  bool get edgeTrigger => triggerMode == 'edges';
+  bool get twoFingerEnabled =>
+      triggerMode == 'two_finger' || c.settings.get(defs.navCompassTwoFinger);
+  double get edgeWidth => c.settings
+      .get(defs.navCompassEdgeWidth)
+      .toDouble()
+      .clamp(
+        defs.navCompassEdgeWidth.min!.toDouble(),
+        defs.navCompassEdgeWidth.max!.toDouble(),
+      );
 
   CompassView get currentView =>
       _layout.viewAt(current.value) ?? _layout.center;
@@ -133,6 +145,10 @@ class CompassController {
   /// used for user-driven close, back and menu moves when a snapshot can be
   /// drawn. Null when no stage layer is mounted (unit tests).
   Future<void> Function(CompassSlot slot)? animateSlot;
+
+  /// Notified whenever [pageTouched] records or upgrades a touch hint from
+  /// the active WebView or native plugin view.
+  VoidCallback? onPageHintUpdated;
 
   /// Stands in for [ScreenCapture.captureImage] in widget tests.
   @visibleForTesting
@@ -559,6 +575,7 @@ class CompassController {
     c.compassCenter.value = '';
     c.nativeDashboards.compassKeptPaths.value = const [];
     animateSlot = null;
+    onPageHintUpdated = null;
     captureOverride = null;
     if (c.compassCloseToCenter == closeToCenter) c.compassCloseToCenter = null;
     if (c.compassCloseOverlays == closeOverlays) c.compassCloseOverlays = null;
@@ -1556,12 +1573,19 @@ class CompassController {
   void pageTouched(Object? args) {
     _hint = CompassPageHint.fromJson(args);
     _hintAt = DateTime.now();
+    onPageHintUpdated?.call();
   }
 
-  void clearPageHint() {
+  void clearPageHint({bool clearNativeTouch = false}) {
     _hint = null;
     _hintAt = null;
-    _nativeTouchAt = null;
+    final nativeAt = _nativeTouchAt;
+    if (clearNativeTouch ||
+        (nativeAt != null &&
+            DateTime.now().difference(nativeAt) >
+                const Duration(milliseconds: 24))) {
+      _nativeTouchAt = null;
+    }
   }
 
   /// The page's report, if one came in after [since]: the touch that went

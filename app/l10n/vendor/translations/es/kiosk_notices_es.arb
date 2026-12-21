@@ -20,7 +20,7 @@
   "kioskDuraSpeedBlockingHelp": "El DuraSpeed de esta tableta impide que arranque el renderizador del panel, y algunas tabletas no le dan ninguna página de ajustes. Desactívalo una vez por adb y luego reinicia Kiosk Satellite:",
   "kioskTutorialEyebrow": "Navegación Compass",
   "kioskTutorialTitle": "Desliza hacia la derecha para abrir Controles rápidos",
-  "kioskTutorialBody": "Controles rápidos se encuentra a la izquierda de tu panel. Arrastra hacia la derecha en cualquier momento para ajustar el brillo y el volumen, cambiar de perfil de usuario o abrir Ajustes.",
+  "kioskTutorialBody": "Controles rápidos se encuentra a la izquierda de tu panel. Desliza hacia dentro desde el borde izquierdo o usa dos dedos en cualquier parte de la pantalla para ajustar el brillo y el volumen, cambiar de perfil de usuario o abrir Ajustes.",
   "kioskTutorialSides": "Añade Calendario, Tareas, Biblioteca musical, Cámaras o Paneles nativos en cualquier lado desde Ajustes > Navegación.",
   "kioskTutorialTopViews": "Vistas superiores",
   "kioskTutorialRightBottomViews": "Vistas derecha e inferior",

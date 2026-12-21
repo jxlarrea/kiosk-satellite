@@ -11980,7 +11980,7 @@
       "remoteAdmin": []
     }
   },
-  "kioskTutorialBody": "Điều khiển nhanh nằm ở bên trái bảng điều khiển của bạn. Kéo sang phải trên màn hình bất cứ lúc nào để chỉnh độ sáng và âm lượng, chuyển hồ sơ người dùng hoặc mở Cài đặt.",
+  "kioskTutorialBody": "Điều khiển nhanh nằm ở bên trái bảng điều khiển của bạn. Vuốt vào từ cạnh trái hoặc dùng hai ngón tay ở bất kỳ đâu trên màn hình để chỉnh độ sáng và âm lượng, chuyển hồ sơ người dùng hoặc mở Cài đặt.",
   "@kioskTutorialBody": {
     "context": "Kiosk screen > first-launch Compass tutorial",
     "description": "Primary explanation on the post-onboarding Compass tutorial card.",
@@ -44528,6 +44528,123 @@
   "@settingNavCompassLayoutViewsDescription": {
     "context": "Settings:Navigation",
     "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Navigation"
+      ],
+      "remoteAdmin": [
+        "Navigation"
+      ]
+    }
+  },
+  "settingNavCompassTriggerTitle": "Vùng kích hoạt vuốt",
+  "@settingNavCompassTriggerTitle": {
+    "context": "Settings:Navigation",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Navigation"
+      ],
+      "remoteAdmin": [
+        "Navigation"
+      ]
+    }
+  },
+  "settingNavCompassTriggerDescription": "Bắt đầu thao tác vuốt một ngón tại các cạnh màn hình, cho phép vuốt một ngón ở bất kỳ đâu trên màn hình hoặc chỉ dùng thao tác vuốt hai ngón.",
+  "@settingNavCompassTriggerDescription": {
+    "context": "Settings:Navigation",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Navigation"
+      ],
+      "remoteAdmin": [
+        "Navigation"
+      ]
+    }
+  },
+  "settingNavCompassEdgeWidthTitle": "Độ rộng vùng vuốt cạnh",
+  "@settingNavCompassEdgeWidthTitle": {
+    "context": "Settings:Navigation",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Navigation"
+      ],
+      "remoteAdmin": [
+        "Navigation"
+      ]
+    }
+  },
+  "settingNavCompassEdgeWidthDescription": "Khoảng cách tính từ mỗi cạnh màn hình mà thao tác vuốt một ngón có thể bắt đầu. Hãy tăng giá trị này nếu khung âm tường che khuất các cạnh.",
+  "@settingNavCompassEdgeWidthDescription": {
+    "context": "Settings:Navigation",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Navigation"
+      ],
+      "remoteAdmin": [
+        "Navigation"
+      ]
+    }
+  },
+  "settingNavCompassTwoFingerTitle": "Bật vuốt bằng hai ngón tay",
+  "@settingNavCompassTwoFingerTitle": {
+    "context": "Settings:Navigation",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Navigation"
+      ],
+      "remoteAdmin": [
+        "Navigation"
+      ]
+    }
+  },
+  "settingNavCompassTwoFingerDescription": "Vuốt bằng hai ngón tay ở bất kỳ đâu trên màn hình để chuyển đổi giữa các chế độ xem.",
+  "@settingNavCompassTwoFingerDescription": {
+    "context": "Settings:Navigation",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Navigation"
+      ],
+      "remoteAdmin": [
+        "Navigation"
+      ]
+    }
+  },
+  "navigationTriggerEdges": "Cạnh màn hình",
+  "@navigationTriggerEdges": {
+    "context": "Settings:Navigation",
+    "description": "Swipe trigger option: start one-finger swipes at the screen edges.",
+    "x-locations": {
+      "device": [
+        "Settings > Navigation"
+      ],
+      "remoteAdmin": [
+        "Navigation"
+      ]
+    }
+  },
+  "navigationTriggerAnywhere": "Bất kỳ đâu trên màn hình",
+  "@navigationTriggerAnywhere": {
+    "context": "Settings:Navigation",
+    "description": "Swipe trigger option: start one-finger swipes anywhere on screen.",
+    "x-locations": {
+      "device": [
+        "Settings > Navigation"
+      ],
+      "remoteAdmin": [
+        "Navigation"
+      ]
+    }
+  },
+  "navigationTriggerTwoFinger": "Chỉ vuốt bằng hai ngón tay",
+  "@navigationTriggerTwoFinger": {
+    "context": "Settings:Navigation",
+    "description": "Swipe trigger option: only two-finger swipes trigger Compass navigation.",
     "x-locations": {
       "device": [
         "Settings > Navigation"

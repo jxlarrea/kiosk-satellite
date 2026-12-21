@@ -9,6 +9,7 @@ import '../core/events.dart';
 import '../l10n/messages.dart';
 import '../managers/settings/definitions.dart' as defs;
 import '../managers/voice_timers/voice_timer_manager.dart';
+import 'compass/compass_touch_claims.dart';
 import 'toast.dart';
 
 /// The pills' size at a Timer pill scale of 100%.
@@ -154,87 +155,91 @@ class _VoiceTimerOverlayState extends State<VoiceTimerOverlay> {
                 top: 12 + _y * freeY,
                 width: width,
                 height: height,
-                child: Listener(
-                  onPointerDown: (_) => c.screensaver.markControlTouch(),
-                  child: Column(
-                    children: [
-                      Tooltip(
-                        message: strings.voiceTimerDrag,
-                        child: GestureDetector(
-                          key: const ValueKey('timer-drag-handle'),
-                          behavior: HitTestBehavior.opaque,
-                          onPanUpdate: drag,
-                          onPanEnd: (_) => _save(),
-                          child: SizedBox(
-                            width: 64,
-                            height: 20,
-                            child: Center(
-                              child: Container(
-                                width: 30,
-                                height: 4,
-                                decoration: const ShapeDecoration(
-                                  color: Color(0x99FFFFFF),
-                                  shape: StadiumBorder(),
+                child: CompassClaimTouches(
+                  child: Listener(
+                    onPointerDown: (_) => c.screensaver.markControlTouch(),
+                    child: Column(
+                      children: [
+                        Tooltip(
+                          message: strings.voiceTimerDrag,
+                          child: GestureDetector(
+                            key: const ValueKey('timer-drag-handle'),
+                            behavior: HitTestBehavior.opaque,
+                            onPanUpdate: drag,
+                            onPanEnd: (_) => _save(),
+                            child: SizedBox(
+                              width: 64,
+                              height: 20,
+                              child: Center(
+                                child: Container(
+                                  width: 30,
+                                  height: 4,
+                                  decoration: const ShapeDecoration(
+                                    color: Color(0x99FFFFFF),
+                                    shape: StadiumBorder(),
+                                  ),
                                 ),
                               ),
                             ),
                           ),
                         ),
-                      ),
-                      Expanded(
-                        child: SingleChildScrollView(
-                          physics: overflow
-                              ? null
-                              : const NeverScrollableScrollPhysics(),
-                          child: Wrap(
-                            spacing: gap,
-                            runSpacing: gap,
-                            alignment: WrapAlignment.center,
-                            children: [
-                              for (final timer in timers)
-                                GestureDetector(
-                                  key: ValueKey('voice-timer-${timer.id}'),
-                                  onTap: () => c.voiceTimers.control(
-                                    timer.id,
-                                    timer.active ? 'pause' : 'resume',
-                                  ),
-                                  onDoubleTap: () =>
-                                      c.voiceTimers.control(timer.id, 'cancel'),
-                                  onPanUpdate: overflow ? null : drag,
-                                  onPanEnd: overflow ? null : (_) => _save(),
-                                  child: Tooltip(
-                                    message: timer.finished
-                                        ? strings.voiceTimerDismissHint
-                                        : timer.active
-                                        ? strings.voiceTimerPauseHint
-                                        : strings.voiceTimerResumeHint,
-                                    child: Semantics(
-                                      button: true,
-                                      label:
-                                          '${timer.name.isEmpty ? strings.voiceTimerDefaultName : timer.name}, ${voiceTimerTime(timer.remaining(now))}',
-                                      customSemanticsActions: {
-                                        CustomSemanticsAction(
-                                          label: strings.voiceTimerCancel,
-                                        ): () => c.voiceTimers.control(
-                                          timer.id,
-                                          'cancel',
+                        Expanded(
+                          child: SingleChildScrollView(
+                            physics: overflow
+                                ? null
+                                : const NeverScrollableScrollPhysics(),
+                            child: Wrap(
+                              spacing: gap,
+                              runSpacing: gap,
+                              alignment: WrapAlignment.center,
+                              children: [
+                                for (final timer in timers)
+                                  GestureDetector(
+                                    key: ValueKey('voice-timer-${timer.id}'),
+                                    onTap: () => c.voiceTimers.control(
+                                      timer.id,
+                                      timer.active ? 'pause' : 'resume',
+                                    ),
+                                    onDoubleTap: () => c.voiceTimers.control(
+                                      timer.id,
+                                      'cancel',
+                                    ),
+                                    onPanUpdate: overflow ? null : drag,
+                                    onPanEnd: overflow ? null : (_) => _save(),
+                                    child: Tooltip(
+                                      message: timer.finished
+                                          ? strings.voiceTimerDismissHint
+                                          : timer.active
+                                          ? strings.voiceTimerPauseHint
+                                          : strings.voiceTimerResumeHint,
+                                      child: Semantics(
+                                        button: true,
+                                        label:
+                                            '${timer.name.isEmpty ? strings.voiceTimerDefaultName : timer.name}, ${voiceTimerTime(timer.remaining(now))}',
+                                        customSemanticsActions: {
+                                          CustomSemanticsAction(
+                                            label: strings.voiceTimerCancel,
+                                          ): () => c.voiceTimers.control(
+                                            timer.id,
+                                            'cancel',
+                                          ),
+                                        },
+                                        child: _TimerPill(
+                                          timer: timer,
+                                          width: pillWidth,
+                                          height: pillHeight,
+                                          scale: scale,
+                                          now: now,
                                         ),
-                                      },
-                                      child: _TimerPill(
-                                        timer: timer,
-                                        width: pillWidth,
-                                        height: pillHeight,
-                                        scale: scale,
-                                        now: now,
                                       ),
                                     ),
                                   ),
-                                ),
-                            ],
+                              ],
+                            ),
                           ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),

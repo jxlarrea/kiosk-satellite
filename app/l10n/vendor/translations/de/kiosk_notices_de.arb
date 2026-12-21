@@ -20,7 +20,7 @@
   "kioskDuraSpeedBlockingHelp": "DuraSpeed auf diesem Tablet verhindert den Start des Dashboard-Renderers, und manche Tablets bieten dafür keine Einstellungsseite. Schalte es einmalig per adb aus und starte Kiosk Satellite dann neu:",
   "kioskTutorialEyebrow": "Compass-Navigation",
   "kioskTutorialTitle": "Nach rechts wischen, um die Schnellsteuerung zu öffnen",
-  "kioskTutorialBody": "Die Schnellsteuerung liegt links neben deinem Dashboard. Ziehe jederzeit nach rechts über den Bildschirm, um Helligkeit und Lautstärke anzupassen, Benutzerprofile zu wechseln oder die Einstellungen zu öffnen.",
+  "kioskTutorialBody": "Die Schnellsteuerung liegt links neben deinem Dashboard. Wische vom linken Rand nach innen oder nutze zwei Finger überall auf dem Bildschirm, um Helligkeit und Lautstärke anzupassen, Benutzerprofile zu wechseln oder die Einstellungen zu öffnen.",
   "kioskTutorialSides": "Füge Kalender, Aufgaben, Musikbibliothek, Kameras oder native Dashboards jederzeit unter Einstellungen > Navigation an jeder Seite hinzu.",
   "kioskTutorialTopViews": "Ansichten oben",
   "kioskTutorialRightBottomViews": "Ansichten rechts & unten",

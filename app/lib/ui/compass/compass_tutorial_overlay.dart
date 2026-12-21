@@ -462,8 +462,8 @@ class _AnimatedCompassStage extends StatelessWidget {
                           settingsGlow = 0.0;
                         }
 
-                        final startX = w * 0.30;
-                        final endX = w * 0.72;
+                        final startX = w * 0.06;
+                        final endX = w * 0.68;
                         final fingerX =
                             startX + (endX - startX) * fingerProgress;
                         final trailWidth = (fingerX - startX + 12).clamp(

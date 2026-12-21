@@ -651,6 +651,11 @@ const settingOptionMessageIds = <String, Map<String, String>>{
     "medium": "intercomOptionVideoMedium",
     "high": "intercomOptionVideoHigh"
   },
+  "nav.compass_trigger": {
+    "edges": "navigationTriggerEdges",
+    "anywhere": "navigationTriggerAnywhere",
+    "two_finger": "navigationTriggerTwoFinger"
+  },
   "nav.compass_animation": {
     "zoom": "navigationZoom",
     "slide": "navigationSlide"

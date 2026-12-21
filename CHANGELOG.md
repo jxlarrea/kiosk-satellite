@@ -2,6 +2,15 @@
 
 All notable changes to Kiosk Satellite are documented here. Full release notes for each version are available on the [releases page](https://github.com/jxlarrea/kiosk-satellite/releases).
 
+## Unreleased
+
+### Changed
+- **Screen-edge and two-finger swipe triggers for Compass navigation (#2051).** Full-screen one-finger swipe detection could compete with horizontal shelves in the Music Library, custom sliders, carousels and swipe navigation addons on Home Assistant dashboards. Under **Settings > Navigation > Compass options**, a new **Swipe trigger** setting now defaults to **Screen edges** (alongside **Anywhere on screen** and **Two-finger swipe only**), requiring one-finger Compass swipes to start near a screen edge and pull inward while leaving interior one-finger touches and drags with the active view. **Edge swipe width** (`16px` to `176px`, `96px` by default) adjusts the edge trigger zone for tablets mounted in recessed wall frames and **Enable two-finger swipe** (on by default) allows parallel two-finger swipes anywhere on screen to move between Compass views while ignoring pinch and zoom gestures. The first-launch Compass tutorial also shows the left-edge pull and two-finger gesture. Mirrored in the remote admin. See [Navigation](https://github.com/jxlarrea/kiosk-satellite/blob/main/docs/navigation.md).
+- **Removed horizontal swipe paging inside the Calendar view.** Horizontal drags across the Calendar view no longer jump between days, weeks or months while swiping, leaving **Today** and the previous and next header buttons for stepping across spans. See [Calendar](https://github.com/jxlarrea/kiosk-satellite/blob/main/docs/calendar.md).
+
+### Fixed
+- **One-finger Compass swipe conflicts on dashboards, custom WebView cards and built-in sliders (#2051).** When **Swipe trigger** is set to **Anywhere on screen**, Compass gesture moves now run after child Flutter recognizers with `HitTestBehavior.translucent`, vertical scroll drift on Native Dashboard Heading cards and empty areas no longer blocks horizontal Compass swipes, Music Library, queue, Now Playing and timer pill sliders and drag handles claim their own drags and the WebView touch probe detects CSS `touch-action` (`pan-x`, `pan-y` and `none`), background-sibling custom sliders such as Bubble Card, Home Assistant color pickers, carousels, `data-ks-no-swipe` attributes (`data-ks-no-swipe`, `data-ks-no-swipe="x"` or `data-ks-no-swipe="y"`) and live pointer-capture or `preventDefault()` upgrades during a drag.
+
 ## v2026.12.29 - 2026-12-21
 
 ### Added

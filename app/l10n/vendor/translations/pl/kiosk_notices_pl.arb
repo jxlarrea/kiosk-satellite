@@ -20,7 +20,7 @@
   "kioskDuraSpeedBlockingHelp": "DuraSpeed na tym tablecie nie pozwala uruchomić procesu renderującego pulpitu, a niektóre tablety nie mają strony jego ustawień. Wyłącz go jednorazowo przez adb, a następnie uruchom ponownie Kiosk Satellite:",
   "kioskTutorialEyebrow": "Nawigacja Compass",
   "kioskTutorialTitle": "Przesuń w prawo, aby otworzyć Szybkie sterowanie",
-  "kioskTutorialBody": "Szybkie sterowanie znajduje się po lewej stronie panelu. Przeciągnij w prawo po ekranie w dowolnym momencie, aby zmienić jasność i głośność, przełączyć profil użytkownika lub otworzyć Ustawienia.",
+  "kioskTutorialBody": "Szybkie sterowanie znajduje się po lewej stronie panelu. Przesuń do środka od lewej krawędzi lub użyj dwóch palców w dowolnym miejscu na ekranie, aby zmienić jasność i głośność, przełączyć profil użytkownika lub otworzyć Ustawienia.",
   "kioskTutorialSides": "Dodaj Kalendarz, Listy zadań, Bibliotekę muzyki, Kamery lub Natywne panele po dowolnej stronie w Ustawienia > Nawigacja.",
   "kioskTutorialTopViews": "Widoki u góry",
   "kioskTutorialRightBottomViews": "Widoki po prawej i na dole",

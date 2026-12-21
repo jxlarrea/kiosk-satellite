@@ -21,7 +21,7 @@ Tap a calendar in the list to change it. **Remove** takes it off the list. The s
 
 ## Views
 
-The calendar opens on the view set under **Default view**. **Today** returns to the current day, the arrows move by a day, a week or a month, and a swipe left or right does the same.
+The calendar opens on the view set under **Default view**. **Today** returns to the current day and the arrows move by a day, a week or a month.
 
 | View | What it shows |
 | --- | --- |

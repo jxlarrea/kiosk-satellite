@@ -16228,6 +16228,55 @@ const navCompassLayout = SettingDef<String>(
   normalizer: normalizeCompassLayout,
 );
 
+const navCompassTrigger = SettingDef<String>(
+  key: 'nav.compass_trigger',
+  type: SettingType.select,
+  defaultValue: 'edges',
+  options: ['edges', 'anywhere', 'two_finger'],
+  optionLabels: {
+    'edges': 'Screen edges',
+    'anywhere': 'Anywhere on screen',
+    'two_finger': 'Two-finger swipe only',
+  },
+  title: 'Swipe trigger',
+  description:
+      'Start one-finger swipes at the screen edges, allow one-finger swipes '
+      'anywhere on screen or require a two-finger swipe.',
+  category: 'Navigation',
+  section: 'Compass options',
+);
+
+const navCompassEdgeWidth = SettingDef<num>(
+  key: 'nav.compass_edge_width',
+  type: SettingType.number,
+  defaultValue: 96,
+  min: 16,
+  max: 176,
+  step: 4,
+  unit: 'px',
+  title: 'Edge swipe width',
+  description:
+      'How far from each screen edge a one-finger swipe can start. Increase '
+      'this if a recessed wall frame covers the edges.',
+  category: 'Navigation',
+  section: 'Compass options',
+  dependsOn: 'nav.compass_trigger',
+  dependsOnValue: 'edges',
+);
+
+const navCompassTwoFinger = SettingDef<bool>(
+  key: 'nav.compass_two_finger',
+  type: SettingType.boolean,
+  defaultValue: true,
+  title: 'Enable two-finger swipe',
+  description:
+      'Swipe with two fingers anywhere on screen to move between views.',
+  category: 'Navigation',
+  section: 'Compass options',
+  dependsOn: 'nav.compass_trigger',
+  dependsOnValue: ['edges', 'anywhere'],
+);
+
 const navCompassAnimation = SettingDef<String>(
   key: 'nav.compass_animation',
   type: SettingType.select,
@@ -17103,6 +17152,9 @@ const List<SettingDef<Object>> allSettings = [
   nativeDashboardsTapSound,
   nativeDashboardsTapSoundVolume,
   navCompassLayout,
+  navCompassTrigger,
+  navCompassEdgeWidth,
+  navCompassTwoFinger,
   navCompassAnimation,
   navCompassPosition,
   navCompassReturnMinutes,

@@ -20,7 +20,7 @@
   "kioskDuraSpeedBlockingHelp": "DuraSpeed trên máy tính bảng này đang ngăn trình kết xuất của bảng điều khiển khởi chạy và một số máy không có trang cài đặt cho tính năng này. Hãy tắt DuraSpeed một lần qua adb, sau đó khởi động lại Kiosk Satellite:",
   "kioskTutorialEyebrow": "Điều hướng La bàn",
   "kioskTutorialTitle": "Vuốt sang phải để mở Điều khiển nhanh",
-  "kioskTutorialBody": "Điều khiển nhanh nằm ở bên trái bảng điều khiển của bạn. Kéo sang phải trên màn hình bất cứ lúc nào để chỉnh độ sáng và âm lượng, chuyển hồ sơ người dùng hoặc mở Cài đặt.",
+  "kioskTutorialBody": "Điều khiển nhanh nằm ở bên trái bảng điều khiển của bạn. Vuốt vào từ cạnh trái hoặc dùng hai ngón tay ở bất kỳ đâu trên màn hình để chỉnh độ sáng và âm lượng, chuyển hồ sơ người dùng hoặc mở Cài đặt.",
   "kioskTutorialSides": "Thêm Lịch, Việc cần làm, Thư viện nhạc, Camera hoặc Bảng điều khiển gốc ở bất kỳ phía nào trong Cài đặt > Điều hướng.",
   "kioskTutorialTopViews": "Màn hình phía trên",
   "kioskTutorialRightBottomViews": "Màn hình bên phải & phía dưới",

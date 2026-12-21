@@ -1,7 +1,7 @@
 {
   "schema": 2,
   "repository": "https://github.com/jxlarrea/kiosk-satellite",
-  "revision": "3ef17f35af37763917a1e58bd10cf6fec3766600",
+  "revision": "9ffb2ff123c7d1620012a93712e260400c11a954",
   "workingTree": true,
   "files": {
     "about_identity_en.arb": "dd006567f69f846e2e3b73f09ad13784f0022d282ea3101fa9be7fc95175ec2d",
@@ -39,7 +39,7 @@
     "gesture_trigger_editor_en.arb": "2f61e832e10cf1240e7b97b0626c3f0d914cc3fc3ddd787ef8083bdb93f51286",
     "intercom_calls_en.arb": "d58c92f9ed21f8947fa529f3e049854c821d4a20f18bc03e88b347a74ad0a04c",
     "intercom_errors_en.arb": "f4f62075f5beb8bda139356df2baa08b2702b7a8990d0c9d24d253169efd936c",
-    "kiosk_notices_en.arb": "3da46930ba0fe0c0409c5cbfee65c3d2f5d17aaaaf4198a4b4834ba362dc7033",
+    "kiosk_notices_en.arb": "7f6115280093a50c3291cd6ed67de7a985cfc32ba3221791a4bbcf808a600415",
     "kiosk_pin_en.arb": "5490d54265cd01006e1b8bbb425aff2e8064bdddfd10d9721e7591bd862ce02c",
     "lockdown_shield_en.arb": "7613d309f86c6369ad1dbbbff4a661e1a9cbd15e99d7d973b317b4fd4988a4c2",
     "logs_console_en.arb": "02d7388e4b742757e9472d1b1a77f58adcec0ba4004ba8e0704ab5d017fdce8e",
@@ -145,7 +145,7 @@
     "settings_media_player_sendspin_en.arb": "5b77774e4bdc0af258d34fe3a4ee6379ea7df62bbdc2c3cc6583be9de871f7b8",
     "settings_media_player_sonos_en.arb": "daf0a51ab1dc951f25e3091c6ce8125abb0f98b18787a659530e94a79f86b68c",
     "settings_menu_en.arb": "38edc050fb68458838d35967fcdfc5f7616522b8694e1e04d543b01d9f6f09d6",
-    "settings_navigation_en.arb": "9c00a23873c2e55ba77ec35680cc30994458783520f94e3c670c3508509477da",
+    "settings_navigation_en.arb": "85a50629637d28184dc440d463fa11a16cdc55b53110a74d5381afd38fa61e74",
     "settings_screen_audio_adaptive_brightness_en.arb": "b4ff0860c1e18004031b7235da934042d81101bdc0e3e0f9db36af3dd96062ea",
     "settings_screen_audio_adaptive_volume_en.arb": "a6195f2db0a9ef2e20f527b2caed0afd7695c4cee5423aef8a015f43be18a43e",
     "settings_screen_audio_devices_en.arb": "fe204a3ce97097a890e4c1d6f45de836c998aee747daa76f7e543b076c5ae1f6",

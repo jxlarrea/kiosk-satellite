@@ -69,13 +69,17 @@ On a phone, the layout shows as a list for each side with arrows to change the o
 
 ### Swipes and the page
 
-A swipe that starts on a slider, a map or a card that scrolls sideways stays with the page. On a dashboard that scrolls, swipe down at the top of the page or swipe up at the bottom to move up or down. Lists in the Music Library or the calendar work the same way: scroll to the end first.
+By default (**Swipe trigger** set to **Screen edges**), one-finger Compass swipes start at the screen edges and pull inward. Pull right from the left edge, left from the right edge, down from the top edge or up from the bottom edge. One-finger touches anywhere else on screen stay with the view so sliders, carousels, horizontal artwork strips and swipeable dashboard cards work without interference. If a recessed wall frame covers the screen edges, increase **Edge swipe width** so edge swipes can start further inward.
+
+Two-finger parallel swipes work anywhere on screen while **Enable two-finger swipe** is on or **Swipe trigger** is set to **Two-finger swipe only**. Drag two fingers together in the same direction to move across your Compass layout without reaching for a screen edge. Pinch and zoom gestures are ignored. When **Swipe trigger** is set to **Two-finger swipe only**, all one-finger touches stay with the view even along the screen edges.
+
+When **Swipe trigger** is set to **Anywhere on screen**, a one-finger swipe anywhere on screen also moves Compass unless it starts on a slider, a color picker, a carousel, a map or a card that scrolls sideways, including custom cards that restrict browser panning with CSS `touch-action` (`pan-y`, `pan-x` or `none`). Add `data-ks-no-swipe` to any element on a web page to keep one-finger swipes on that element with the page (or `data-ks-no-swipe="x"` and `data-ks-no-swipe="y"` for horizontal or vertical swipes only). On a dashboard or list that scrolls vertically, scroll to the top or bottom edge first before a one-finger interior swipe moves up or down.
 
 A swipe only works while the view on screen is the one in the layout. A camera view opened by a doorbell, a ringing alarm, an intercom call, an opened link or the screensaver keeps the swipe off until it closes.
 
 ### Native dashboard views
 
-With **Enable dashboard carousel** on under **Settings > Native Dashboards > User Interface**, a swipe along its **Swipe direction** moves between the views of a native dashboard first. Past its first or last view, the swipe moves to the Compass view on that side. See [Dashboard carousel](native-dashboards.md#dashboard-carousel).
+With **Enable dashboard carousel** on under **Settings > Native Dashboards > User Interface**, a one-finger interior swipe along its **Swipe direction** moves between the views of a native dashboard. In **Screen edges** mode, pulling inward from a screen edge or swiping with two fingers moves directly to the Compass view on that side. In **Anywhere on screen** mode, swiping past the first or last dashboard view moves to the Compass view on that side. See [Dashboard carousel](native-dashboards.md#dashboard-carousel).
 
 ### Plugin overlays
 
@@ -103,6 +107,9 @@ When [Users & Roles](users.md) is configured or [Kiosk Mode](kiosk.md) is locked
 
 ### Options
 
+- **Swipe trigger** chooses **Screen edges** (the default), **Anywhere on screen** or **Two-finger swipe only**.
+- **Edge swipe width** sets how far from each screen edge a one-finger swipe can start while **Swipe trigger** is set to **Screen edges**.
+- **Enable two-finger swipe** allows two-finger parallel swipes anywhere on screen while **Swipe trigger** is set to **Screen edges** or **Anywhere on screen**.
 - **Swipe animation** chooses **Zoom** or **Slide** when moving between views.
 - **Show position while swiping** shows a small map of the layout in the corner with your place marked.
 - **Return to center** goes back to the center view after no touch for this long. Set it to 0 to stay on the view. It waits while Hold Mode is on and while the Timers view shows a timer that has finished or reached the **Show Timers view when near completion** mark.

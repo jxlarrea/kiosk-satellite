@@ -2599,30 +2599,32 @@ class _GroupMenuState extends State<_GroupMenu> {
         child: Row(
           children: [
             Expanded(
-              child: SliderTheme(
-                data: SliderThemeData(
-                  trackHeight: 3 * scale,
-                  activeTrackColor: Colors.white,
-                  inactiveTrackColor: Colors.white24,
-                  thumbColor: Colors.white,
-                  overlayColor: Colors.white24,
-                  thumbShape: RoundSliderThumbShape(
-                    enabledThumbRadius: 6 * scale,
+              child: CompassClaimTouches(
+                child: SliderTheme(
+                  data: SliderThemeData(
+                    trackHeight: 3 * scale,
+                    activeTrackColor: Colors.white,
+                    inactiveTrackColor: Colors.white24,
+                    thumbColor: Colors.white,
+                    overlayColor: Colors.white24,
+                    thumbShape: RoundSliderThumbShape(
+                      enabledThumbRadius: 6 * scale,
+                    ),
+                    overlayShape: RoundSliderOverlayShape(
+                      overlayRadius: 14 * scale,
+                    ),
+                    trackShape: const RectangularSliderTrackShape(),
                   ),
-                  overlayShape: RoundSliderOverlayShape(
-                    overlayRadius: 14 * scale,
-                  ),
-                  trackShape: const RectangularSliderTrackShape(),
-                ),
-                child: Slider(
-                  key: ValueKey('group-volume-$id'),
-                  semanticFormatterCallback: (v) =>
-                      '${l10n(context).mediaVolume}: ${v.round()}%',
-                  value: value.clamp(0, 100),
-                  max: 100,
-                  onChanged: (v) => setState(() => _levels[id] = v),
-                  onChangeEnd: (v) => unawaited(
-                    widget.container.sendspin.setMemberVolume(id, v.round()),
+                  child: Slider(
+                    key: ValueKey('group-volume-$id'),
+                    semanticFormatterCallback: (v) =>
+                        '${l10n(context).mediaVolume}: ${v.round()}%',
+                    value: value.clamp(0, 100),
+                    max: 100,
+                    onChanged: (v) => setState(() => _levels[id] = v),
+                    onChangeEnd: (v) => unawaited(
+                      widget.container.sendspin.setMemberVolume(id, v.round()),
+                    ),
                   ),
                 ),
               ),
@@ -3518,36 +3520,38 @@ class _NowPlayingControlsState extends State<_NowPlayingControls> {
                     color: muted ? Colors.white : Colors.white70,
                   ),
                   Expanded(
-                    child: _trackShadow(
-                      scale: scale,
-                      shadows: widget.shadows,
-                      child: SliderTheme(
-                        data: SliderThemeData(
-                          trackHeight: 4 * scale,
-                          activeTrackColor: Colors.white,
-                          inactiveTrackColor: Colors.white30,
-                          thumbColor: Colors.white,
-                          overlayColor: Colors.white24,
-                          thumbShape: RoundSliderThumbShape(
-                            enabledThumbRadius: 7 * scale,
+                    child: CompassClaimTouches(
+                      child: _trackShadow(
+                        scale: scale,
+                        shadows: widget.shadows,
+                        child: SliderTheme(
+                          data: SliderThemeData(
+                            trackHeight: 4 * scale,
+                            activeTrackColor: Colors.white,
+                            inactiveTrackColor: Colors.white30,
+                            thumbColor: Colors.white,
+                            overlayColor: Colors.white24,
+                            thumbShape: RoundSliderThumbShape(
+                              enabledThumbRadius: 7 * scale,
+                            ),
+                            overlayShape: RoundSliderOverlayShape(
+                              overlayRadius: 16 * scale,
+                            ),
+                            trackShape: const RectangularSliderTrackShape(),
                           ),
-                          overlayShape: RoundSliderOverlayShape(
-                            overlayRadius: 16 * scale,
+                          child: Slider(
+                            semanticFormatterCallback: (value) =>
+                                '${l10n(context).mediaVolume}: ${value.round()}%',
+                            value: level ?? 0,
+                            max: 100,
+                            onChanged: level == null
+                                ? null
+                                : (v) {
+                                    _armVolumeClose();
+                                    setState(() => _volumeDrag = v);
+                                  },
+                            onChangeEnd: level == null ? null : _setVolume,
                           ),
-                          trackShape: const RectangularSliderTrackShape(),
-                        ),
-                        child: Slider(
-                          semanticFormatterCallback: (value) =>
-                              '${l10n(context).mediaVolume}: ${value.round()}%',
-                          value: level ?? 0,
-                          max: 100,
-                          onChanged: level == null
-                              ? null
-                              : (v) {
-                                  _armVolumeClose();
-                                  setState(() => _volumeDrag = v);
-                                },
-                          onChangeEnd: level == null ? null : _setVolume,
                         ),
                       ),
                     ),
@@ -3797,49 +3801,52 @@ class _NowPlayingProgressState extends State<_NowPlayingProgress> {
             ),
           SizedBox(
             height: 24 * scale,
-            child: _trackShadow(
-              scale: scale,
-              shadows: widget.shadows,
-              child: SliderTheme(
-                data: SliderThemeData(
-                  trackHeight: 4 * scale,
-                  activeTrackColor: Colors.white,
-                  inactiveTrackColor: Colors.white30,
-                  disabledActiveTrackColor: Colors.white,
-                  disabledInactiveTrackColor: Colors.white30,
-                  thumbColor: Colors.white,
-                  disabledThumbColor: Colors.transparent,
-                  overlayColor: Colors.white24,
-                  // No thumb where a seek cannot land: the bar reads as
-                  // the card's progress line then.
-                  thumbShape: RoundSliderThumbShape(
-                    enabledThumbRadius: 7 * scale,
-                    disabledThumbRadius: 0,
+            child: CompassClaimTouches(
+              child: _trackShadow(
+                scale: scale,
+                shadows: widget.shadows,
+                child: SliderTheme(
+                  data: SliderThemeData(
+                    trackHeight: 4 * scale,
+                    activeTrackColor: Colors.white,
+                    inactiveTrackColor: Colors.white30,
+                    disabledActiveTrackColor: Colors.white,
+                    disabledInactiveTrackColor: Colors.white30,
+                    thumbColor: Colors.white,
+                    disabledThumbColor: Colors.transparent,
+                    overlayColor: Colors.white24,
+                    // No thumb where a seek cannot land: the bar reads as
+                    // the card's progress line then.
+                    thumbShape: RoundSliderThumbShape(
+                      enabledThumbRadius: 7 * scale,
+                      disabledThumbRadius: 0,
+                    ),
+                    overlayShape: RoundSliderOverlayShape(
+                      overlayRadius: 16 * scale,
+                    ),
+                    trackShape: const RectangularSliderTrackShape(),
                   ),
-                  overlayShape: RoundSliderOverlayShape(
-                    overlayRadius: 16 * scale,
+                  child: Slider(
+                    semanticFormatterCallback: (value) =>
+                        '${l10n(context).mediaPlaybackPosition}: ${_clock(value.round())}',
+                    value: shown,
+                    max: duration.toDouble(),
+                    onChangeStart: canSeek
+                        ? (_) => setState(() {
+                            _dragging = true;
+                            _dragChapter = chapter;
+                          })
+                        : null,
+                    onChanged: canSeek
+                        ? (v) => setState(() => _dragMs = v)
+                        : null,
+                    onChangeEnd: canSeek
+                        ? (v) => _seek(
+                            chapter?.absolutePosition(v.round()).toDouble() ??
+                                v,
+                          )
+                        : null,
                   ),
-                  trackShape: const RectangularSliderTrackShape(),
-                ),
-                child: Slider(
-                  semanticFormatterCallback: (value) =>
-                      '${l10n(context).mediaPlaybackPosition}: ${_clock(value.round())}',
-                  value: shown,
-                  max: duration.toDouble(),
-                  onChangeStart: canSeek
-                      ? (_) => setState(() {
-                          _dragging = true;
-                          _dragChapter = chapter;
-                        })
-                      : null,
-                  onChanged: canSeek
-                      ? (v) => setState(() => _dragMs = v)
-                      : null,
-                  onChangeEnd: canSeek
-                      ? (v) => _seek(
-                          chapter?.absolutePosition(v.round()).toDouble() ?? v,
-                        )
-                      : null,
                 ),
               ),
             ),

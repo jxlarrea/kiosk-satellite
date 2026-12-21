@@ -391,7 +391,7 @@ void main() {
       return shot!.clone();
     };
     await tester.timedDragFrom(
-      const Offset(700, 300),
+      const Offset(988, 300),
       const Offset(-220, 0),
       const Duration(milliseconds: 40),
       frequency: 120,
@@ -405,13 +405,13 @@ void main() {
     // 2. Chained back-to-back swipe: start right[0] -> center, and before the
     // reveal tail ends (at 280ms), immediately swipe center -> left[0] (menu).
     await tester.timedDragFrom(
-      const Offset(250, 300),
+      const Offset(12, 300),
       const Offset(500, 0),
       const Duration(milliseconds: 120),
     );
     await tester.pump(const Duration(milliseconds: 260));
     await tester.timedDragFrom(
-      const Offset(250, 300),
+      const Offset(12, 300),
       const Offset(500, 0),
       const Duration(milliseconds: 120),
     );

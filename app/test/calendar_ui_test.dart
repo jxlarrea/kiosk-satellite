@@ -848,6 +848,14 @@ void main() {
     await tester.pump(const Duration(milliseconds: 50));
     expect(find.text('Nothing planned this week'), findsOneWidget);
     expect(find.text('Nothing planned'), findsNothing);
+    // Horizontal swipes do not jump weeks or months inside the calendar.
+    await tester.fling(
+      find.byType(CalendarOverlay),
+      const Offset(-400, 0),
+      1200,
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Nothing planned this week'), findsOneWidget);
     await tester.tap(find.text('Month').first);
     await tester.pump(const Duration(milliseconds: 50));
     await letGo(tester, c);

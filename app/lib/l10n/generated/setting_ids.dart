@@ -2836,6 +2836,18 @@ const settingMessageIds = <String, Map<String, String>>{
     "title": "settingNavCompassLayoutTitle",
     "description": "settingNavCompassLayoutViewsDescription",
   },
+  "nav.compass_trigger": {
+    "title": "settingNavCompassTriggerTitle",
+    "description": "settingNavCompassTriggerDescription",
+  },
+  "nav.compass_edge_width": {
+    "title": "settingNavCompassEdgeWidthTitle",
+    "description": "settingNavCompassEdgeWidthDescription",
+  },
+  "nav.compass_two_finger": {
+    "title": "settingNavCompassTwoFingerTitle",
+    "description": "settingNavCompassTwoFingerDescription",
+  },
   "nav.compass_animation": {
     "title": "settingNavCompassAnimationTitle",
     "description": "settingNavCompassAnimationDescription",

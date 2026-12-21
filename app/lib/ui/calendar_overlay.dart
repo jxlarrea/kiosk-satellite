@@ -654,8 +654,8 @@ class _CalendarScreenState extends State<CalendarScreen> {
     }
   }
 
-  /// Watch the view's days and one more span each side, so a swipe lands on
-  /// days already loaded.
+  /// Watch the view's days and one more span each side, so stepping to the
+  /// previous or next span lands on days already loaded.
   void _watch() {
     final (from, to) = _range;
     final span = daysBetween(from, to);
@@ -1121,14 +1121,6 @@ class _CalendarScreenState extends State<CalendarScreen> {
         : _views.contains(_view)
         ? _viewFor(layout, paint, events)
         : const SizedBox.shrink();
-    final swipeable = GestureDetector(
-      onHorizontalDragEnd: (d) {
-        final v = d.primaryVelocity ?? 0;
-        if (v.abs() < 300) return;
-        _go(v < 0 ? 1 : -1);
-      },
-      child: view,
-    );
     final gap = short ? 10.0 : 14.0;
     return Padding(
       padding: padding,
@@ -1161,7 +1153,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                 ? Row(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Expanded(child: swipeable),
+                      Expanded(child: view),
                       const SizedBox(width: 20),
                       SizedBox(
                         width: _todoWidth,
@@ -1169,7 +1161,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                       ),
                     ],
                   )
-                : swipeable,
+                : view,
           ),
         ],
       ),

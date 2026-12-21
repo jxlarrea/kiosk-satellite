@@ -20,7 +20,7 @@
   "kioskDuraSpeedBlockingHelp": "DuraSpeed 阻止了仪表盘启动。部分平板没有关闭它的设置入口，请通过 adb 将它关闭，然后重启 Kiosk Satellite：",
   "kioskTutorialEyebrow": "Compass 导航",
   "kioskTutorialTitle": "向右滑动打开快捷控制",
-  "kioskTutorialBody": "快捷控制位于面板左侧。随时在屏幕上向右拖动即可调节亮度和音量、切换用户配置或打开设置。",
+  "kioskTutorialBody": "快捷控制位于面板左侧。从左边缘向内滑动，或在屏幕任意位置使用双指滑动，即可调节亮度和音量、切换用户配置或打开设置。",
   "kioskTutorialSides": "可在“设置 > 导航”中将日历、待办事项、音乐库、摄像头或原生面板添加到任意方向。",
   "kioskTutorialTopViews": "顶部视图",
   "kioskTutorialRightBottomViews": "右侧与底部视图",
