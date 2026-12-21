@@ -166,9 +166,6 @@ export const SUBPAGE_ICONS = {
     + '<path d="m8.2 10.9 7.6-3.8M8.2 13.1l7.6 3.8"/>'),
   'When a timer ends': svg('<path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15z"/>'
     + '<path d="M10 20a2 2 0 0 0 4 0"/><path d="M3.5 8.5a8.5 8.5 0 0 1 2-4M20.5 8.5a8.5 8.5 0 0 0-2-4"/>'),
-  // Kiosk.
-  'Allowed Actions': svg('<path d="m3 6 1.5 1.5L7.5 4.5M3 12l1.5 1.5 3-3'
-    + 'M3 18l1.5 1.5 3-3"/><path d="M11 6h10M11 12h10M11 18h10"/>'),
   // Device.
   'Kiosk Satellite Service': svg('<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>'),
   'TLS': svg('<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><path d="M12 14v3"/>'),

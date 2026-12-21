@@ -164,11 +164,11 @@ class MenuMessages extends UiStringsEn {
   @override
   String settingsSearchEmpty(String query) => 'Sin resultados: $query';
   @override
-  String get drawerHoldOn => 'Activar modo de pausa';
+  String get compassHoldMode => 'Modo de pausa';
   @override
-  String get drawerHoldOff => 'Desactivar modo de pausa';
+  String get compassStateOn => 'Activado';
   @override
-  String get drawerHoldActive => 'Pausa activa';
+  String get compassStateOff => 'Desactivado';
   @override
   String get drawerExitApplication => 'Salir de la aplicación';
   @override
@@ -177,7 +177,7 @@ class MenuMessages extends UiStringsEn {
   String drawerPluginAction(String pluginName, String actionTitle) =>
       '$actionTitle ($pluginName)';
   @override
-  String drawerUpdateInstall(String version) => 'Instalar versión $version';
+  String get drawerUpdateAvailable => 'Actualización disponible';
 }
 
 class MenuDelegate extends LocalizationsDelegate<UiStrings> {
@@ -1164,13 +1164,29 @@ void main() {
       );
       await tester.pump();
       expect(find.text('Open view (Device)'), findsOneWidget);
-      expect(find.text('Instalar versión test-2'), findsOneWidget);
-      expect(find.text('Activar modo de pausa'), findsOneWidget);
-      await tester.tap(find.text('Activar modo de pausa'));
+      // Quick Controls offers an update from a button at its foot, which
+      // opens the dialog that names the version.
+      expect(find.text('Actualización disponible'), findsOneWidget);
+      // Hold Mode is a pill that carries its state.
+      final hold = find.ancestor(
+        of: find.text('Modo de pausa'),
+        matching: find.byType(InkWell),
+      );
+      expect(
+        find.descendant(of: hold, matching: find.text('Desactivado')),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('Modo de pausa'));
       await tester.pump();
       expect(container.settings.get(defs.haHoldMode), isTrue);
-      expect(find.text('Desactivar modo de pausa'), findsOneWidget);
-      expect(find.text('Pausa activa'), findsOneWidget);
+      expect(
+        find.descendant(of: hold, matching: find.text('Activado')),
+        findsOneWidget,
+      );
+      // On a screen this narrow the foot takes a line for the theme
+      // buttons and one for Exit, which may sit past the fold.
+      await tester.ensureVisible(find.text('Salir de la aplicación'));
+      await tester.pump();
       await tester.tap(find.text('Salir de la aplicación'));
       await tester.pumpAndSettle();
       expect(find.text('¿Cerrar la aplicación?'), findsOneWidget);

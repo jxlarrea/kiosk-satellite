@@ -548,6 +548,7 @@ final _samples = <String, Map<String, Object?>>{
     'tap_action': {'action': 'none'},
     'hold_action': {'action': 'none'},
   },
+  'profile-switcher': {'layout': 'chips', 'show_role': true},
   'energy-flow': {
     'title': 'Energy',
     'layout': 'list',

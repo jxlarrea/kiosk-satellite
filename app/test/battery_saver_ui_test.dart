@@ -164,7 +164,7 @@ void main() {
   );
 
   testWidgets(
-    'Battery Saver Mode toggles in Classic drawer and Compass Quick Controls',
+    'Battery Saver Mode toggles in Quick Controls and follows the locked role',
     (tester) async {
       SharedPreferences.setMockInitialValues({
         'ks.ui.drawer_items': jsonEncode({
@@ -189,7 +189,10 @@ void main() {
       addTearDown(container.users.dispose);
 
       // Quick Controls respects the active role's controls permission when
-      // restricted.
+      // restricted. A fresh install starts on the seeded Admin user, who
+      // is never restricted, so the locked kiosk here runs as Guest.
+      await container.settings.set(defs.usersDefaultProfile, 'guest');
+      container.users.switchActiveUser('guest');
       await container.commands.execute('usersSaveRole', {
         'id': 'guest',
         'name': 'Guest',

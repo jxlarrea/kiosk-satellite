@@ -90,8 +90,6 @@ const Map<String, Object> subpageIcons = {
   'Pills': Icons.picture_in_picture_alt_outlined,
   'Shared timers': Icons.share_outlined,
   'When a timer ends': Icons.notifications_active_outlined,
-  // Kiosk.
-  'Allowed Actions': Icons.checklist,
   // Device.
   'Kiosk Satellite Service': Icons.bolt_outlined,
   'Remote Administration': Icons.computer_outlined,

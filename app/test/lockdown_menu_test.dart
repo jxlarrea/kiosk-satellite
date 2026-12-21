@@ -35,6 +35,14 @@ void main() {
         final container = AppContainer();
         await container.settings.init();
         await container.users.init();
+        // A fresh install starts on the seeded Admin user, whose menu is
+        // never restricted. The locked panel runs as Guest, the role whose
+        // permissions this test changes below. Guest is the default
+        // profile there, so no idle timer waits to switch back to Admin.
+        if (restricted) {
+          await container.settings.set(defs.usersDefaultProfile, 'guest');
+          container.users.switchActiveUser('guest');
+        }
         container.device.appVersion = 'test';
         container.jsApi = JsApiManager(
           container.bus,

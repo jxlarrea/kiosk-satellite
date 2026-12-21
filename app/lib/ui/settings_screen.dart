@@ -9412,12 +9412,6 @@ class _OptimizationsCardState extends State<_OptimizationsCard> {
   );
 }
 
-/// The Default dashboard row on Settings > Navigation, under the Classic
-/// style: its field opens the dashboard picker and the chosen view becomes
-/// the start URL. Compass picks a view on each tile instead, so the row
-/// only shows for Classic. The kiosk navigates immediately, since picking a
-/// view and not seeing it would read as a failed tap. Mirrored on the
-/// remote (settings.js, renderStartDashboard).
 /// Dashboard view rotation: the enable toggle, the dwell time, then (once
 /// on) the picked views in order with an Add views row that opens the
 /// dashboard picker. The selection is stored as a JSON array of navigation

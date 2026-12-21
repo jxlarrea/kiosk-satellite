@@ -255,8 +255,22 @@ void main() {
       await tester.tap(find.text('Select all'));
       await settle(tester);
       expect(find.text('Next'), findsOneWidget);
+      // Home Assistant names no admin here, so everyone starts as Household
+      // and the step asks for an Admin before it lets you go on.
+      expect(find.text('Admin'), findsNothing);
+      expect(find.text('Household'), findsNWidgets(2));
+      expect(find.text('Choose at least one Admin user.'), findsOneWidget);
+      // A tap on a person's role chip makes them the Admin.
+      await tester.tap(
+        find.descendant(
+          of: find.widgetWithText(ListTile, 'Xavier'),
+          matching: find.byType(ActionChip),
+        ),
+      );
+      await settle(tester);
       expect(find.text('Admin'), findsOneWidget);
       expect(find.text('Household'), findsOneWidget);
+      expect(find.text('Choose at least one Admin user.'), findsNothing);
 
       final defPicker = find.byType(DropdownButtonFormField<String>);
       await tester.tap(defPicker);

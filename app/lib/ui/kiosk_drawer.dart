@@ -951,15 +951,15 @@ extension _MenuView on KioskDrawer {
                       alignment: WrapAlignment.spaceBetween,
                       crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            if (theming != null) ...[
-                              theming,
-                              if (power.isNotEmpty) const SizedBox(width: 8),
-                            ],
-                            ...power,
-                          ],
+                        // A Wrap of its own, so the theme buttons and the
+                        // power links take a line each where a narrow
+                        // screen or a long language leaves no room for
+                        // both side by side.
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [?theming, ...power],
                         ),
                         ?version,
                       ],

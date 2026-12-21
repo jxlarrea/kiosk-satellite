@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kiosk_satellite/app_container.dart';
@@ -62,7 +64,21 @@ void main() {
         addTearDown(() async {
           messenger.setMockMethodCallHandler(PluginManager.channel, null);
           messenger.setMockMethodCallHandler(ShizukuManager.channel, null);
-          await container.plugins.dispose();
+          // The plugin microphone's dispose ends on a future made in this
+          // test's fake-async zone, which nothing flushes once the test
+          // body is over. Awaited alone it never completes and the test
+          // times out, so the fake zone is pumped until the dispose is
+          // through, with a real turn of the event loop in between for
+          // the platform replies it also waits on.
+          var disposed = false;
+          unawaited(
+            container.plugins.dispose().whenComplete(() => disposed = true),
+          );
+          for (var i = 0; i < 200 && !disposed; i++) {
+            await Future<void>.delayed(Duration.zero);
+            await tester.pump();
+          }
+          expect(disposed, isTrue, reason: 'the plugins never disposed');
           await container.shizuku.dispose();
           await container.settings.dispose();
           await container.bus.dispose();
