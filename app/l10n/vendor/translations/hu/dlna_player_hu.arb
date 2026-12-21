@@ -1,0 +1,10 @@
+{
+  "@@locale": "hu",
+  "dlnaCannotDecode": "Ez az eszköz nem tudja dekódolni ezt a videót.",
+  "dlnaCannotRead": "Ezt a fájlt nem sikerült beolvasni.",
+  "dlnaCannotPlay": "Ezt a médiát nem sikerült lejátszani.",
+  "dlnaSeeLogs": "A részletekért nézd meg az alkalmazásnaplókat",
+  "dlnaLoading": "Média betöltése",
+  "dlnaImageFailed": "Ezt a képet nem sikerült megjeleníteni.",
+  "dlnaStop": "Lejátszás leállítása"
+}

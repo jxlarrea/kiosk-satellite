@@ -1,0 +1,8 @@
+{
+  "@@locale": "hu",
+  "settingScreensaverUrlImageDescription": "Képcím, amelyet az eszköz minden diához újra letölt.",
+  "settingScreensaverUrlIntervalDescription": "Meddig jelenik meg az egyes fotók a következő letöltés előtt.",
+  "screensaverMediaUrlPage": "Kép-URL képernyővédő",
+  "screensaverMediaUrlPageHint": "URL, időzítés, átmenet, metaadatok",
+  "screensaverMediaUrlMetadata": "Kép-URL metaadatok"
+}

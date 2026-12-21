@@ -1,0 +1,10 @@
+{
+  "@@locale": "hu",
+  "logsEntries": "{count} bejegyzés",
+  "logsCopyLog": "Napló másolása",
+  "logsShareLog": "Napló megosztása",
+  "logsCopied": "Másolva",
+  "logsCopyFailed": "Nem sikerült másolni",
+  "logsOnClipboard": "A napló a vágólapon van.",
+  "logsConsoleOnClipboard": "A konzolnapló a vágólapon van."
+}

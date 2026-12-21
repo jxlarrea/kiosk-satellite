@@ -1,0 +1,16 @@
+{
+  "@@locale": "hu",
+  "pluginActions": "Műveletek",
+  "pluginKioskDrawer": "Kioszk oldalsó menüje",
+  "pluginToAssignAGestureOpenGesturesAndChooseRun": "Gesztus hozzárendeléséhez nyisd meg a Gesztusok részt, és válaszd a Bővítményművelet futtatása lehetőséget.",
+  "pluginShowInKioskDrawer": "Megjelenítés a kioszk oldalsó menüjében",
+  "pluginAlsoAvailableWhileLockedIfTheKioskDrawerIs": "Zárolt állapotban is elérhető, ha a kioszk oldalsó menüje engedélyezett.",
+  "pluginExposeToHomeAssistant": "Megjelenítés a Home Assistantban",
+  "pluginAddsAButtonToTheKioskEsphomeDeviceRequires": "Gombot ad a kioszk ESPHome eszközéhez. ESPHome és natív entitások szükségesek hozzá.",
+  "pluginConfigureName": "{name} beállítása",
+  "pluginThePluginDidNotAnswerInTime": "A bővítmény nem válaszolt időben.",
+  "pluginNoChoicesYetRefreshToLookForThem": "Még nincsenek lehetőségek. Frissíts a keresésükhöz.",
+  "pluginThisChoiceIsNoLongerListed": "Ez a lehetőség már nem szerepel a listában.",
+  "pluginDashboardLink": "Vezérlőpult-hivatkozás",
+  "pluginDashboardLinkHint": "Irányítsd egy vezérlőpultgomb koppintási műveletét erre a hivatkozásra."
+}

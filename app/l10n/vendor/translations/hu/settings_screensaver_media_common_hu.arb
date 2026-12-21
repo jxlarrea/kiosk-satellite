@@ -1,0 +1,23 @@
+{
+  "@@locale": "hu",
+  "screensaverMediaTransitionNone": "Nincs",
+  "screensaverMediaTransitionFade": "Áttűnés",
+  "screensaverMediaTransitionSlide": "Csúsztatás",
+  "screensaverMediaTransitionZoom": "Nagyítás",
+  "screensaverMediaTransitionKenBurns": "Ken Burns",
+  "screensaverMediaTransitionRandom": "Véletlenszerű",
+  "screensaverMediaFillOff": "Ki",
+  "screensaverMediaFillSmart": "Okos",
+  "screensaverMediaFillAlways": "Mindig",
+  "settingScreensaverVideoLengthTitle": "Videó hossza",
+  "settingScreensaverVideoLengthDescription": "Mennyi ideig játsszon minden videó a következő előtt.",
+  "screensaverMediaVideoLengthFull": "Teljes videó",
+  "screensaverMediaVideoLengthInterval": "Ugyanannyi, mint a fotók",
+  "screensaverMediaVideoLength15": "Legfeljebb 15 másodperc",
+  "screensaverMediaVideoLength30": "Legfeljebb 30 másodperc",
+  "screensaverMediaVideoLength60": "Legfeljebb 1 perc",
+  "screensaverMediaVideoLength120": "Legfeljebb 2 perc",
+  "screensaverMediaVideoLength300": "Legfeljebb 5 perc",
+  "settingScreensaverImageIntervalDescription": "Mennyi ideig látszódjon minden kép a következő előtt.",
+  "settingScreensaverPhotoIntervalDescription": "Mennyi ideig látszódjon minden fotó a következő előtt."
+}

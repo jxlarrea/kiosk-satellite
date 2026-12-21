@@ -95,6 +95,7 @@ void main() {
   for (final tag in [
     'fr',
     if (UiStrings.supportedLocales.contains(const Locale('de'))) 'de',
+    'hu',
     'it',
     'nl',
     'uk',
@@ -103,6 +104,7 @@ void main() {
     final credit = {
       'de': 'Dee-san',
       'fr': 'Limoniak',
+      'hu': 'gnagy78',
       'it': 'spita90',
       'nl': 'rononline',
       'uk': 'kdinya',

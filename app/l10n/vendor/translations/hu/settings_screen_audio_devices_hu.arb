@@ -1,0 +1,10 @@
+{
+  "@@locale": "hu",
+  "settingAudioMicDeviceTitle": "Mikrofon",
+  "settingAudioMicDeviceDescription": "A mikrofon, amelyről az ébresztőszó észlelése és a hangos interakciók rögzítenek.",
+  "settingAudioSpeakerDeviceTitle": "Hangszóró",
+  "settingAudioSpeakerDeviceDescription": "Kimenet a Voice Satellite hangjaihoz; a médialejátszás a rendszer útvonalát követi.",
+  "screenAudioDevices": "Hangeszközök",
+  "screenAudioSelectedDevice": "Kiválasztott eszköz",
+  "screenAudioDisconnected": "{name} (nincs csatlakoztatva)"
+}

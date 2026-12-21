@@ -1,0 +1,19 @@
+{
+  "@@locale": "hu",
+  "settingEqualizerEnabledTitle": "Hangszínszabályzó engedélyezése",
+  "settingEqualizerEnabledDescription": "Alakítja a zene, az asszisztens, a jelzőhangok és a kaputelefon hangzását. A videók és a vezérlőpult hangjait nem szabályozza.",
+  "settingEqualizerBand1Title": "100 Hz",
+  "settingEqualizerBand1Description": "Mély hangok. A kis hangszórók itt történő erősítésnél hamar torzítanak.",
+  "settingEqualizerBand2Title": "300 Hz",
+  "settingEqualizerBand2Description": "Alsó középtartomány. A vágás megszünteti a dobozos vagy döngő hangzást.",
+  "settingEqualizerBand3Title": "1 kHz",
+  "settingEqualizerBand3Description": "Középtartomány, ahol az emberi hang nagy része szól.",
+  "settingEqualizerBand4Title": "3 kHz",
+  "settingEqualizerBand4Description": "Felső középtartomány. Az erősítés érthetőbbé teszi a beszédet.",
+  "settingEqualizerBand5Title": "10 kHz",
+  "settingEqualizerBand5Description": "Magas hangok.",
+  "settingEqualizerPreampTitle": "Automatikus előerősítő",
+  "settingEqualizerPreampDescription": "A legnagyobb erősítés mértékével csökkenti a szintet, hogy a hangszóró ne torzítson, és a visszhangcsökkentés továbbra is működjön.",
+  "screenAudioEqualizer": "Hangszínszabályzó",
+  "screenAudioEqualizerHint": "Mély, közép, magas, előerősítő"
+}

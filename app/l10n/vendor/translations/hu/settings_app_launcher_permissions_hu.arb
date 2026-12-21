@@ -1,0 +1,12 @@
+{
+  "@@locale": "hu",
+  "launcherOverlayHeld": "A Kiosk Satellite vissza tudja hozni magát az előtérbe, és észreveszi az érintéseket a másik alkalmazásban.",
+  "launcherOverlayMissing": "Enélkül a kioszk nem tud magától visszajönni, és a másik alkalmazásban történő érintések észrevétlenek maradnak.",
+  "launcherOverlayRemote": "Enélkül a kioszk nem tud magától visszajönni, és a másik alkalmazásban történő érintések észrevétlenek maradnak. Az engedélyező képernyő a táblagépen jelenik meg.",
+  "launcherBatteryMissing": "Az Android szüneteltetheti az alkalmazást a másik mögött, a szünetelő óra pedig soha nem hozza vissza a kioszkot.",
+  "launcherBatteryRemote": "Az Android szüneteltetheti az alkalmazást a másik mögött, a szünetelő óra pedig soha nem hozza vissza a kioszkot. Az engedélyező párbeszédablak a táblagépen jelenik meg.",
+  "launcherNotificationAccessHeld": "A kioszk távol marad, amíg videó vagy zene szól egy másik alkalmazásban.",
+  "launcherNotificationAccessMissing": "Enélkül a kioszk nem tudja megállapítani, mikor szól videó vagy zene, és így is visszajön.",
+  "launcherNotificationAccessRemote": "Enélkül a kioszk nem tudja megállapítani, mikor szól videó vagy zene, és így is visszajön. Az engedélyező képernyő a táblagépen jelenik meg.",
+  "launcherPermissionsSearch": "Az engedélyek, amelyekre az Automatikus visszatérés támaszkodik."
+}

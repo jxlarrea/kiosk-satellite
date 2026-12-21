@@ -1,0 +1,20 @@
+{
+  "@@locale": "hu",
+  "gestureTester": "Kézgesztus-tesztelő",
+  "gestureOpenTester": "Tesztelő megnyitása",
+  "gestureCameraFirst": "Először kapcsold be a kamerát a Kamera beállításokban.",
+  "gestureTesterHelp": "Figyeld, mely ujjakat érzékeli a kamera, hogy megtanuld, hogyan tartsd a kezed.",
+  "gestureHandHelp": "Tartsd a kezed vállmagasságban, tenyérrel a kamera felé, széttárt ujjakkal. Hajlítsd be teljesen az ujjad, hogy kikerüljön a számolásból. A négyes mutatásához hajlítsd a hüvelykujjad a tenyered elé: a hüvelykujj csak nyitott kézen számít.",
+  "gestureTesterPaused": "A tesztelő nyitva tartása alatt a gesztusok nem aktiválódnak.",
+  "gestureShowHand": "Mutasd a kezed a kamerának.",
+  "gestureTesterTrigger": "Indítja: {action}",
+  "gestureNoCount": "Ezt a számot egyetlen gesztus sem használja.",
+  "gestureNoHand": "Nincs kéz a képben",
+  "gestureReadingHand": "Kéz olvasása",
+  "gestureNoFingers": "Egyetlen ujj sincs fent",
+  "gestureHandsCount": "{count} kéz van a képben, a nagyobbat olvassa.",
+  "gestureTesterSearch": "Élő nézet arról, mely ujjakat érzékeli a kamera.",
+  "gestureHoldConfirmed": "Nyomva tartás megerősítve",
+  "gestureHoldProgress": "Nyomva tartás állása: {progress}",
+  "gestureTesterHoldDuration": "Nyomva tartás ideje: {duration}"
+}

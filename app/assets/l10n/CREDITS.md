@@ -4,6 +4,7 @@
 - Xavier Larrea (en)
 - Xavier Larrea (es)
 - Limoniak (fr)
+- gnagy78 (hu)
 - spita90 (it)
 - rononline (nl)
 - ThePnx (pl)

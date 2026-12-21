@@ -1,0 +1,9 @@
+{
+  "@@locale": "hu",
+  "settingBrowserInjectJsTitle": "JavaScript beszúrása a HA vezérlőpultjára",
+  "settingBrowserInjectJsDescription": "Ennek a JavaScript-kódnak a futtatása a vezérlőpult oldalának minden betöltése után. Hasznos a zavaró elemek elrejtéséhez vagy egy nem általad vezérelt vezérlőpult módosításához.",
+  "settingBrowserInjectJsExternalTitle": "JavaScript beszúrása külső oldalakra",
+  "settingBrowserInjectJsExternalDescription": "Ennek a JavaScript-kódnak a futtatása minden külső oldal betöltése után: a vezérlőpult hivatkozásával megnyitott oldalak, a vezérlőpult-forgatási oldalak és a webhelyes képernyővédő. A Music Assistant oldalát békén hagyja.",
+  "browserInjectJsPlaceholder": "// Példa: egy zavaró elem elrejtése\ndocument.querySelector('#banner').style.display = 'none';",
+  "browserInjectJsExternalPlaceholder": "// Példa: egy olyan webhely nagyítása, amely figyelmen kívül hagyja a vezérlőpult nagyítási szintjét\ndocument.documentElement.style.zoom = '1.25';"
+}

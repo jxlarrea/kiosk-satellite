@@ -1,0 +1,13 @@
+{
+  "@@locale": "hu",
+  "setupApplyRecommended": "Ajánlott kioszkbeállítások alkalmazása",
+  "setupKioskDefaultsHeading": "Kioszk alapbeállításai",
+  "setupCustomizeRecommended": "Egyes beállítások testreszabása ({enabled}/{total} bekapcsolva)",
+  "setupPullRefresh": "Húzd le a frissítéshez",
+  "setupAutoplay": "Hang és videó automatikus lejátszása",
+  "setupVoiceLead": "Alakítsd ezt a kioszkot a Home Assistant hangasszisztensévé. Minden később is módosítható.",
+  "setupVoiceAddAgainHint": "A beállítás után add hozzá ezt a kioszkot a Home Assistantban a Beállítások, Eszközök és szolgáltatások alatt, ahol felfedezettként jelenik meg. Ha a Home Assistantban már szerepelt, ott az ESPHome oldalról származó új titkosítási kulcsot kéri.",
+  "setupRecommendedWall": "Indítás rendszerindításkor, bekapcsolva tartott képernyő, valamint optimalizált Home Assistant-lejátszás és háttérfutás.",
+  "setupVoicePipelineHelp": "Az Assist-folyamat, amely válaszol az ébresztőszóra.",
+  "setupVoiceEngineHelp": "A motor, amely az ébresztőszóra figyel."
+}

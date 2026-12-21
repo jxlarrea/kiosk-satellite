@@ -1,0 +1,16 @@
+{
+  "@@locale": "hu",
+  "setupPermissionLead": "Az Android kérni fogja ezeket az engedélyeket. Minden előre bekérésre kerül, hogy a kioszk később soha ne szakítson félbe.",
+  "setupRemotePermissionLead": "Az Android ezeket magán a táblagépen kéri. Menj oda, fogadd el a kéréseket, majd fejezd be itt.",
+  "setupMicrophoneHelp": "A Voice Satellite és a kaputelefon mikrofonhozzáférést igényel",
+  "setupNotificationListening": "Engedélyezi a Kiosk Satellite Service folyamatos értesítését, amely megmondja, mit tart életben, és mikor figyel a kioszk.",
+  "setupBatteryService": "Engedélyezi, hogy a Kiosk Satellite Service a háttérben fusson szüneteltetés vagy leállítás nélkül.",
+  "setupOverlayBoot": "Lehetővé teszi, hogy a Kiosk Satellite összeomlás után visszatérjen, és az eszköz rendszerindításakor elinduljon.",
+  "setupOverlayCrash": "Lehetővé teszi, hogy a Kiosk Satellite összeomlás után visszatérjen a képernyőre.",
+  "setupBrightnessHelp": "Engedélyezi, hogy a Kiosk Satellite beállítsa a panel tényleges fényerejét (rendszerbeállítások módosítása).",
+  "setupScreenControl": "Képernyővezérlés",
+  "setupScreenControlHelp": "Engedélyezi, hogy a Kiosk Satellite kérésre kikapcsolja a képernyőt (eszközadminisztrátor).",
+  "setupGrantPermissions": "Engedélyek megadása az eszközön",
+  "setupRequestingPermissions": "Kérés az eszközön…",
+  "setupPermissionsRequested": "Engedélyek kérése megtörtént az eszközön"
+}

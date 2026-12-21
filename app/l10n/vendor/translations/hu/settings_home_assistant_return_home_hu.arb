@@ -1,0 +1,12 @@
+{
+  "@@locale": "hu",
+  "settingHaReturnHomeEnabledTitle": "Visszatérés a kezdő vezérlőpultnézethez",
+  "settingHaReturnHomeEnabledDescription": "Tétlenség után visszatér a fent beállított vezérlőpulthoz.",
+  "settingHaReturnHomeSecondsTitle": "Visszatérés ennyi idő után (másodperc)",
+  "settingHaReturnHomeSecondsDescription": "Tétlenségi idő, mielőtt a kioszk visszatér.",
+  "haReturnHint": "Visszatérés a kezdő nézethez tétlenség esetén",
+  "haReturnDisabled": "Kikapcsolva, amíg a Vezérlőpultnézetek váltakozása be van kapcsolva.",
+  "haReturnNoPath": "A beállított vezérlőpultnak nincs olyan nézetútvonala, amelyhez vissza lehetne térni.",
+  "haReturnPath": "Az időkorlát után ide tér vissza: „{path}”.",
+  "haReturnCompass": "Compass navigáció esetén az elrendezés minden vezérlőpultnézete az időkorlát után a hozzá kiválasztott nézethez tér vissza."
+}

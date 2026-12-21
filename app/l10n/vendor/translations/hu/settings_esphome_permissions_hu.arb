@@ -1,0 +1,17 @@
+{
+  "@@locale": "hu",
+  "esphomeLocation": "Helymeghatározás",
+  "esphomeLocationSearch": "A helyérzékelőknek szükséges helymeghatározási engedély.",
+  "esphomeBluetoothSearch": "A Bluetooth-proxy kereséséhez szükséges Közeli eszközök engedély.",
+  "esphomeLocationMissing": "Enélkül a GPS-vevő nem olvasható, és a helyérzékelők ismeretlenek maradnak.",
+  "esphomeLocationServicesOff": "A helymeghatározás ki van kapcsolva az eszköz beállításaiban, így a vevő semmit sem szolgáltat.",
+  "esphomeLocationApproximate": "Csak hozzávetőleges helymeghatározás engedélyezett, a GPS-vevőnek viszont pontos helymeghatározás kell.",
+  "esphomeLocationGranted": "A helyérzékelők olvashatják a GPS-vevőt.",
+  "esphomeBluetoothGranted": "A proxy kereshet közeli Bluetooth-eszközöket.",
+  "esphomeBluetoothMissing": "Enélkül a proxy nem kereshet eszközöket.",
+  "esphomeBluetoothLocationMissing": "Az Android csak megadott helymeghatározási engedéllyel szolgáltat Bluetooth-keresési eredményeket, a jeladókat is beleértve. A proxy soha nem olvassa ki az eszköz helyzetét.",
+  "esphomeBluetoothLocationOff": "A helymeghatározás ki van kapcsolva az eszköz beállításaiban, így a Bluetooth-keresés semmit sem talál.",
+  "esphomeBluetoothBeacons": "A Bluetooth-keresés hallhatja a jeladókat.",
+  "esphomeSent": "Elküldve",
+  "esphomeNotsaved": "Nincs mentve"
+}

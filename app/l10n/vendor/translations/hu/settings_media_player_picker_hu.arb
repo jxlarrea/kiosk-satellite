@@ -1,0 +1,18 @@
+{
+  "@@locale": "hu",
+  "mediaPickPlayer": "Válassz lejátszót",
+  "mediaMaPlayer": "Music Assistant lejátszó",
+  "mediaHaPlayer": "Home Assistant médialejátszó",
+  "mediaSonosRoom": "Sonos szoba",
+  "mediaSearchPlayers": "Lejátszók keresése",
+  "mediaOffline": "Offline",
+  "mediaOfflineName": "{name} (offline)",
+  "mediaSetUpMa": "Állítsd be a Music Assistantot a lejátszói listázásához.",
+  "mediaSetUpHa": "Csatlakoztasd a Home Assistantot a médialejátszói listázásához.",
+  "mediaSetUpSonos": "Még nem ismertek Sonos hangszórók. Keress vagy adj hozzá egyet a Sonos oldalon.",
+  "mediaHaFailed": "A Home Assistant nem válaszolt: {error}",
+  "mediaSaveFailed": "Nem sikerült menteni a lejátszót.",
+  "mediaSelectFailed": "Nem sikerült kiválasztani a lejátszót",
+  "mediaNotificationAccessRemote": "Enélkül az Android nem listáz médiamunkameneteket, így a Most szól nem tudja követni az ezen az eszközön játszó alkalmazásokat. Az engedélyező képernyő a tableten jelenik meg.",
+  "mediaLocalMediaSession": "Helyi médiamunkamenet"
+}

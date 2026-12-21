@@ -1,0 +1,18 @@
+{
+  "@@locale": "hu",
+  "settingHaRotationEnabledTitle": "Vezérlőpultnézetek váltakozásának engedélyezése",
+  "settingHaRotationEnabledDescription": "Végtelen körben váltogatja a kiválasztott vezérlőpultnézeteket, mindegyiket a megadott másodpercig mutatva.",
+  "settingHaRotationSecondsTitle": "Másodperc nézeteként",
+  "settingHaRotationSecondsDescription": "Meddig marad egy nézet a képernyőn.",
+  "settingHaRotationPauseSecondsTitle": "Váltakozás szüneteltetése interakcióra (másodperc)",
+  "settingHaRotationPauseSecondsDescription": "A képernyő érintése ennyi időre szünetelteti a váltakozást, és minden érintés újraindítja a visszaszámlálást. A hanginterakciók a befejezésükig szüneteltetik. A 0 érték érintések közben is folytatja a váltakozást.",
+  "settingHaRotationCrossfadeTitle": "Áttűnés a nézetek között",
+  "settingHaRotationCrossfadeDescription": "Azonnali váltás helyett a háttérbe halványul, majd a következő nézetbe tűnik át. Másik vezérlőpulthoz vagy külső oldalra lépés továbbra is azonnali.",
+  "settingHaRotationFadeSecondsTitle": "Áttűnés hossza (másodperc)",
+  "settingHaRotationFadeSecondsDescription": "A kihalványulás és a betűnés együttes ideje. A következő nézet betöltése időt adhat hozzá, különösen az első megnyitáskor.",
+  "haRotation": "Vezérlőpultnézetek váltakozása",
+  "haRotationHint": "Nézetek váltogatása, megjelenítési idő, áttűnés",
+  "haExternalPages": "Külső oldalak",
+  "haFadeError": "Válassz 0,2 és 5 másodperc közötti áttűnési hosszt.",
+  "haPauseRemoteHelp": "Az érintés ennyi időre szünetelteti a váltakozást; minden érintés újraindítja. A hanginterakciók mindig a befejezésükig szüneteltetik. A 0 érték folytatja a váltakozást."
+}

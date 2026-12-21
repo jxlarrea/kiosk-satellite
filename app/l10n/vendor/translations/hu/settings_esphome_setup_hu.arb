@@ -1,0 +1,19 @@
+{
+  "@@locale": "hu",
+  "settingEsphomeEnabledTitle": "ESPHome engedélyezése",
+  "settingEsphomeEnabledDescription": "Szolgáld ki ezt a kioszkot a Home Assistant felé ESPHome-eszközként: az érzékelői és vezérlői natív entitásokként. Automatikusan felismeri.",
+  "settingEsphomeEntitiesTitle": "Kioszkentitások közzététele",
+  "settingEsphomeEntitiesDescription": "Szolgáld ki ennek az eszköznek az érzékelőit és vezérlőit ESPHome-entitásokként.",
+  "settingEsphomeExcludedEntitiesTitle": "Kizárt entitások",
+  "settingEsphomeExcludedEntitiesDescription": "Válaszd ki a Home Assistantból kizárandó entitásokat. Minden más elérhető entitás közzétételre kerül. A mentés újracsatlakoztatja az ESPHome-ot.",
+  "settingEsphomeNodeNameTitle": "Csomópontnév",
+  "settingEsphomeNodeNameDescription": "Ez nevezi el a kioszkot a hálózaton, és a Home Assistant ebből építi fel a műveletneveit. Az átnevezése azokat a műveleteket is átnevezi.",
+  "settingEsphomeNodeNamePlaceholder": "Első indításkor áll be",
+  "settingBtproxyKeyTitle": "Titkosítási kulcs",
+  "settingBtproxyKeyDescription": "Illeszd be ezt a kulcsot a Home Assistantba, amikor a titkosítási kulcsot kéri. Első indításkor automatikusan létrejön.",
+  "settingBtproxyKeyPlaceholder": "Első indításkor jön létre",
+  "settingBtproxyPortTitle": "API-port",
+  "settingBtproxyPortDescription": "A port, amelyhez a Home Assistant csatlakozik. Hagyd üresen az ESPHome szabványos portjához, ez a 6053.",
+  "esphomeStartFailed": "Az ESPHome-kiszolgáló indítása sikertelen: {error}",
+  "esphomeExcludedInvalid": "Válassz entitásazonosítókból álló listát."
+}

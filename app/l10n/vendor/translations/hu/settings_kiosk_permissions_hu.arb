@@ -1,0 +1,11 @@
+{
+  "@@locale": "hu",
+  "kioskForeground": "A Kiosk Satellite vissza tudja hozni magát az előtérbe.",
+  "kioskOverlayMissing": "Enélkül a kioszk nem tudja visszahozni magát, és a zárolási pajzs csak az alkalmazást fedi le.",
+  "kioskGuardHeld": "Az értesítési sáv és a legutóbbiak maguktól bezárulnak, amíg a képernyő védett.",
+  "kioskGuardMissing": "Enélkül az értesítési sáv és a legutóbbiak elérhetők maradnak. Engedélyezd a Kiosk Satellite alkalmazást a Kisegítő lehetőségek alatt.",
+  "kioskOverlayRemote": "Enélkül a kioszk nem tudja visszahozni magát. Az engedélyezési képernyő a táblagépen jelenik meg.",
+  "kioskGuardRemote": "Enélkül az értesítési sáv és a legutóbbiak elérhetők maradnak. Engedélyezd a Kiosk Satellite alkalmazást a táblagép Kisegítő lehetőségek beállításában.",
+  "kioskGrantDevice": "Engedélyezés az eszközön",
+  "kioskOpenSettingsDevice": "Beállítások megnyitása az eszközön"
+}

@@ -1,0 +1,7 @@
+{
+  "@@locale": "hu",
+  "settingsSearchHint": "Beállítások keresése",
+  "settingsSearchClear": "Keresés törlése",
+  "settingsSearchResults": "Keresési eredmények",
+  "settingsSearchEmpty": "Nincs a „{query}” keresésnek megfelelő beállítás."
+}

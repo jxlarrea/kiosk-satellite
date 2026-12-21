@@ -1,0 +1,9 @@
+{
+  "@@locale": "hu",
+  "mediaCacheTitle": "Borítókép-gyorsítótár",
+  "mediaCacheReadFailed": "Nem sikerült olvasni a gyorsítótár méretét.",
+  "mediaCacheClearFailed": "Nem sikerült üríteni a gyorsítótárat.",
+  "mediaCacheChecking": "Gyorsítótár méretének ellenőrzése...",
+  "mediaCacheClearing": "Ürítés...",
+  "mediaCacheUsage": "{limit} mennyiségből {used} használt. A lejátszási sor bélyegképei automatikusan gyorsítótárazódnak."
+}

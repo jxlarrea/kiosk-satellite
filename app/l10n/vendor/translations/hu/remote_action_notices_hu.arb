@@ -1,0 +1,8 @@
+{
+  "@@locale": "hu",
+  "remoteDisableTitle": "Kikapcsolod a távoli kezeléset?",
+  "remoteDisableHelp": "FIGYELEM: Ezt az oldalt többé nem fogod elérni. A visszakapcsoláshoz használd az eszközt vagy a Home Assistant Távoli kezelés kapcsolóját.",
+  "remoteDisableConfirm": "Kapcsold ki",
+  "remoteCopyHelp": "Jelöld ki a kulcsot, és másold ki kézzel.",
+  "remoteSaveSettingFailed": "Nem sikerült menteni ezt a beállítást. Próbáld újra."
+}

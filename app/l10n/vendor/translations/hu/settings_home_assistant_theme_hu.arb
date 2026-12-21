@@ -1,0 +1,17 @@
+{
+  "@@locale": "hu",
+  "settingHaThemeTitle": "Téma",
+  "settingHaThemeDescription": "Világos vagy sötét a Home Assistant vezérlőpulthoz, a Home Assistant Theme entitásából is beállítható. Az Automatikus az alábbi beállításokat követi.",
+  "settingThemeMatchAppTitle": "Home Assistant témák szinkronizálása a Kiosk Satellite alkalmazással",
+  "settingThemeMatchAppDescription": "Automatikusan igazítja a Home Assistant témádat a Kiosk Satellite felületéhez.",
+  "settingThemeAutoTitle": "Téma igazítása a napszakhoz",
+  "settingThemeAutoDescription": "Ütemezés szerint váltja a Home Assistantot világos és sötét között. Megtartja a kiválasztott témát, csak annak világos/sötét változatát kapcsolja át.",
+  "settingThemeDarkAtTitle": "Sötét téma ekkor",
+  "settingThemeDarkAtDescription": "Helyi idő a sötét témára váltáshoz.",
+  "settingThemeLightAtTitle": "Világos téma ekkor",
+  "settingThemeLightAtDescription": "Helyi idő a világos témára visszaváltáshoz.",
+  "settingThemeAutoAppTitle": "Az alkalmazás témájának átkapcsolása is",
+  "settingThemeAutoAppDescription": "A Kiosk Satellite saját témáját (menü, beállítások) az ütemezett Home Assistant-váltással együtt kapcsolja át.",
+  "haThemeHint": "Igazodjon az alkalmazáshoz, vagy váltson sötét és világos között ütemezés szerint",
+  "haThemeAuto": "Automatikus"
+}

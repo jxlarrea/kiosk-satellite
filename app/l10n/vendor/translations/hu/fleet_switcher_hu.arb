@@ -1,0 +1,6 @@
+{
+  "@@locale": "hu",
+  "fleetSwitchKiosk": "Kioszk váltása",
+  "fleetKiosksOnThisNetworkWithTheRemoteAdminOn": "Felfedezett kioszkok és mentett flottatagok. Egy kiválasztása itt, ezen az oldalon nyitja meg a távoli adminisztrációját.",
+  "fleetNoOtherKioskFoundOnThisNetworkAKioskDetail": "Nem található más kioszk. A kioszkok hálózati felfedezés vagy mentett flottatagság útján jelennek meg."
+}

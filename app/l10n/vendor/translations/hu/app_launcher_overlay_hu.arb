@@ -1,0 +1,5 @@
+{
+  "@@locale": "hu",
+  "launcherOpenFailed": "Nem sikerült megnyitni: {name}",
+  "launcherUninstalled": "Lehet, hogy eltávolították."
+}

@@ -1,0 +1,11 @@
+{
+  "@@locale": "hu",
+  "setupQrFlipCamera": "Kamera váltása",
+  "setupQrCameraFailed": "A kamerát nem sikerült elindítani.",
+  "setupQrTitle": "Olvasd be a token QR-kódját",
+  "setupQrHelp": "Egy újonnan létrehozott token mellett jelenik meg a Home Assistant-profilodban.",
+  "setupQrFlashOff": "Zseblámpa kikapcsolása",
+  "setupQrFlashOn": "Zseblámpa bekapcsolása",
+  "setupQrScreenLightOff": "Képernyőfény kikapcsolása",
+  "setupQrScreenLightOn": "Képernyőfény bekapcsolása"
+}

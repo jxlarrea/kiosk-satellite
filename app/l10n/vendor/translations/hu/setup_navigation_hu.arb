@@ -1,0 +1,15 @@
+{
+  "@@locale": "hu",
+  "setupWelcome": "Üdvözlünk",
+  "setupConnect": "Csatlakozás",
+  "setupConnectSummary": "Home Assistant URL és token",
+  "setupUsers": "Felhasználók",
+  "setupUsersSummary": "Háztartási profilok",
+  "setupDashboard": "Vezérlőpult",
+  "setupDashboardSummary": "Alapértelmezett középső nézet",
+  "setupRecommendedSummary": "Ébresztőszó és kioszk alapbeállításai",
+  "setupVoiceHeadlessSummary": "Asszisztens és ébresztőszó",
+  "setupPermissions": "Engedélyek",
+  "setupPermissionsSummary": "Amire a beállításnak szüksége van",
+  "setupStepProgress": "{current}/{total}. lépés"
+}

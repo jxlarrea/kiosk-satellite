@@ -1,0 +1,13 @@
+{
+  "@@locale": "hu",
+  "settingSendspinLyricsEnabledTitle": "Dalszöveg engedélyezése",
+  "settingSendspinLyricsEnabledDescription": "Szinkronizált dalszöveg a Most szól nézetben, minden lejátszóforráshoz.",
+  "settingSendspinLyricsSourceTitle": "Dalszöveg forrása",
+  "settingSendspinLyricsSourceDescription": "Honnan származik a dalszöveg. A Music Assistanthez a szervercím és a token szükséges a saját oldalán.",
+  "settingSendspinLyricsFallbackTitle": "Visszalépés Music Assistantre",
+  "settingSendspinLyricsFallbackDescription": "Ha az LRCLIB nem érhető el, helyette a Music Assistant kérdeződik meg. Szükséges hozzá a Music Assistant-kapcsolat.",
+  "settingSendspinLyricsOffsetTitle": "Dalszöveg időzítése",
+  "settingSendspinLyricsOffsetDescription": "Eltolja a dalszöveget a zenéhez képest. Pozitív értéknél minden sor korábban, negatívnál később jelenik meg. Érdemes finomhangolni olyan számoknál, amelyek következetesen elcsúszottnak tűnnek.",
+  "mediaLyricsPage": "Dalszöveg",
+  "mediaLyricsHint": "Szinkronizált dalszöveg, annak forrása és időzítése"
+}

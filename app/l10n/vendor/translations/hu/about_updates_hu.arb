@@ -1,0 +1,19 @@
+{
+  "@@locale": "hu",
+  "aboutCheckNow": "Frissítések keresése most",
+  "aboutChecking": "Keresés…",
+  "aboutCheckFailed": "A frissítés keresése sikertelen. Eléri az eszköz a GitHubot?",
+  "aboutOverlayMissing": "Hiányzik a „Megjelenítés más alkalmazások felett” engedély",
+  "aboutOverlayHelp": "Enélkül az alkalmazás frissítés után nem tudja újra megnyitni magát. Az engedélyező képernyő a tableten jelenik meg.",
+  "aboutDownloadProgress": "Letöltés… {percent}%",
+  "aboutDownloadFailed": "A frissítés sikertelen: {error}",
+  "aboutAlreadyCurrent": "Már naprakész",
+  "aboutInstallHelp": "A letöltés a tableten fut, a telepítést a tablet képernyőjén kell megerősíteni.",
+  "aboutSystem": "Rendszer",
+  "aboutSystemVersion": "ROM-verzió",
+  "aboutSystemVerifying": "Ellenőrzés…",
+  "aboutSystemInstalling": "Telepítés…",
+  "aboutSystemRestartHelp": "Az eszköz a frissítés telepítéséhez kétszer újraindul, és néhány percig offline lesz.",
+  "aboutSystemManual": "Új rendszerkép érhető el",
+  "aboutSystemManualHelp": "Az új Echo Dot rendszerkép {version} verziója kézzel telepíthető, nem frissítésként."
+}

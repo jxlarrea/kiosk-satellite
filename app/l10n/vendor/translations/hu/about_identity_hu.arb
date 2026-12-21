@@ -1,0 +1,13 @@
+{
+  "@@locale": "hu",
+  "aboutApp": "Alkalmazás",
+  "aboutVersion": "Alkalmazásverzió",
+  "aboutBuild": "Build",
+  "aboutPackage": "Csomag",
+  "aboutAttribution": "Készítő és hivatkozások",
+  "aboutAuthor": "Szerző",
+  "aboutWebsite": "Weboldal",
+  "aboutSourceCode": "Forráskód",
+  "aboutLicense": "Licenc",
+  "aboutLicenseSummary": "A Kiosk Satellite személyes, nem kereskedelmi célra ingyenes. Licenc: CC BY-NC-ND 4.0: használhatod és megoszthatod, de az alkalmazás kereskedelmi használata és a módosított alkalmazásbuildek terjesztése nem engedélyezett. A független bővítményekre a PLUGIN-EXCEPTION.md további engedélyt ad."
+}

@@ -1,0 +1,20 @@
+{
+  "@@locale": "hu",
+  "settingScreensaverCameraViewsTitle": "Kameranézetek",
+  "settingScreensaverCameraViewsDescription": "A képernyővédő által megjelenített kameranézetek, ebben a sorrendben.",
+  "settingScreensaverCameraViewSecondsTitle": "Másodperc kameranézetenként",
+  "settingScreensaverCameraViewSecondsDescription": "Mennyi ideig marad minden nézet a képernyőn a következő előtt. Egyetlen kiválasztott nézet esetén nincs váltás.",
+  "settingScreensaverCameraMuteTitle": "Minden nézet némítása",
+  "settingScreensaverCameraMuteDescription": "Minden nézetet némán tart, még egyetlen kamera esetén is.",
+  "screensaverMediaCameraPage": "Kamera-adatfolyamok képernyővédő",
+  "screensaverMediaCameraHint": "Megjelenítendő nézetek, másodperc nézetenként, hang",
+  "screensaverMediaNoCameras": "Még egyetlen kameranézetnek sincs kamerája. Adj hozzá egyet a Kamera-adatfolyamok alatt.",
+  "screensaverMediaNoCamerasRemote": "Még egyetlen kameranézetnek sincs kamerája",
+  "screensaverMediaAddCameras": "Adj hozzá egyet a Kamera-adatfolyamok alatt.",
+  "screensaverMediaNoViews": "Még egy sem. Válaszd ki a nézeteket, amelyek között a képernyővédő vált.",
+  "screensaverMediaRotation": "A váltásban szerepel (húzd az átrendezéshez)",
+  "screensaverMediaAvailable": "Elérhető",
+  "screensaverMediaOneCamera": "{count} kamera",
+  "screensaverMediaCameras": "{count} kamera",
+  "screensaverMediaPosition": "{index}. pozíció · {cameras}"
+}

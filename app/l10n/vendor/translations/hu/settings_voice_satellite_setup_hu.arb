@@ -1,0 +1,5 @@
+{
+  "@@locale": "hu",
+  "voiceDisconnected": "A Home Assistant nincs csatlakoztatva",
+  "voiceValidate": "Előbb ellenőrizd a kapcsolatot a Home Assistant beállítása alatt."
+}

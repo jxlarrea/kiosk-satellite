@@ -1,0 +1,5 @@
+{
+  "@@locale": "hu",
+  "launcherErrorAndroidOnly": "az alkalmazások listázása csak Androidon érhető el",
+  "launcherErrorListDetail": "nem sikerült listázni az alkalmazásokat: {error}"
+}

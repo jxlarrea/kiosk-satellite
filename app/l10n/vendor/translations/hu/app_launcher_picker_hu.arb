@@ -1,0 +1,10 @@
+{
+  "@@locale": "hu",
+  "launcherNoneHelp": "Még nincs. Válaszd ki, mely alkalmazásokat kínálja az alkalmazásindító.",
+  "launcherNone": "Még nincs",
+  "launcherListFailed": "Nem sikerült listázni az alkalmazásokat",
+  "launcherListError": "Nem sikerült listázni az alkalmazásokat: {error}",
+  "launcherListingFailed": "listázás sikertelen",
+  "launcherEmpty": "Nem található indítható alkalmazás.",
+  "launcherSearchApps": "Alkalmazások keresése"
+}

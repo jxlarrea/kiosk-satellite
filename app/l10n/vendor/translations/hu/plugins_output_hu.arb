@@ -1,0 +1,14 @@
+{
+  "@@locale": "hu",
+  "pluginCharts": "Diagramok",
+  "pluginReadings": "Mérések",
+  "pluginWaitingForSamples": "Várakozás mintákra",
+  "pluginLatest": "Legfrissebb",
+  "pluginSelected": "Kiválasztva",
+  "pluginNoDataYet": "Még nincs adat",
+  "pluginTapOrDragToInspectSamplesDoubleTapTo": "Koppints vagy húzz a minták vizsgálatához. Koppints duplán a legfrissebb követéséhez.",
+  "pluginNoData": "Nincs adat",
+  "pluginOn": "Be",
+  "pluginEmpty": "Üres",
+  "pluginChartKeyboardHelp": "A nyílbillentyűkkel vizsgáld a mintákat, az End billentyűvel ugorj a legfrissebbre."
+}

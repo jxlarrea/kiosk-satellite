@@ -1,0 +1,12 @@
+{
+  "@@locale": "hu",
+  "cameraNoCamera": "Nem található kamera",
+  "cameraNoCameraHelp": "Ez az eszköz nem jelez használható kamerát.",
+  "cameraCameraPermission": "Hiányzik a kameraengedély",
+  "cameraCameraPermissionHelp": "Nélküle a kamera nem használható. Az engedélykérő ablak a tablet képernyőjén jelenik meg.",
+  "cameraGrantOnDevice": "Engedélyezd az eszközön",
+  "cameraCameraBlocked": "Letiltva. Az Android nem kérdez újra, ezért engedélyezd az alkalmazás beállításaiban.",
+  "cameraCameraNeeded": "Enélkül a kamera nem használható.",
+  "cameraAppSettings": "Alkalmazásbeállítások",
+  "cameraAnalysisPaused": "Nem érkeznek képkockák a kiválasztott kamerából. A mozgás-, arc- és kézérzékelés szünetel."
+}

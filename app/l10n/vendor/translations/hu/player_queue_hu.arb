@@ -1,0 +1,8 @@
+{
+  "@@locale": "hu",
+  "mediaNothingQueued": "Nincs semmi a sorban",
+  "mediaChapters": "Fejezetek",
+  "mediaNowPlaying": "Most szól",
+  "mediaUpNext": "Következő",
+  "mediaUnnamedChapter": "{number}. fejezet"
+}

@@ -1,0 +1,15 @@
+{
+  "@@locale": "hu",
+  "cameraViewerConnecting": "Csatlakozás...",
+  "cameraViewerReconnecting": "Újracsatlakozás...",
+  "cameraViewerTrying": "{transport} kipróbálása...",
+  "cameraViewerCannotDecode": "Ez az eszköz nem tudja dekódolni: {codec}",
+  "cameraViewerCannotDecodeStream": "Ez az eszköz nem tudja dekódolni ezt a kameraképet",
+  "cameraViewerHaRetry": "Nem érhető el a Home Assistant. Újrapróbálkozás {seconds} mp múlva",
+  "cameraViewerServerRetry": "Nem érhető el a kameraszerver. Újrapróbálkozás {seconds} mp múlva",
+  "cameraViewerConnectionRetry": "A csatlakozás sikertelen. Újrapróbálkozás {seconds} mp múlva",
+  "cameraViewerStartDelayedRetry": "A kameraszerver nem tudta elindítani ezt a kameraképet. Újrapróbálkozás {seconds} mp múlva",
+  "cameraViewerMissingRetry": "A kamerakép nem található a kameraszerveren. Újrapróbálkozás {seconds} mp múlva",
+  "cameraViewerLoginRetry": "A kameraszerver elutasította a bejelentkezést. Újrapróbálkozás {seconds} mp múlva",
+  "cameraViewerDoubleTapHint": "Koppints duplán a bezáráshoz"
+}

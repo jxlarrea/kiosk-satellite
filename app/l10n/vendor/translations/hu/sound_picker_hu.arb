@@ -1,0 +1,18 @@
+{
+  "@@locale": "hu",
+  "intercomBuiltinRing": "Beépített csengőhang",
+  "intercomBuiltinChime": "Beépített hangjelzés",
+  "intercomMissingFile": "{file} (hiányzik)",
+  "intercomAddSound": "Hang hozzáadása",
+  "intercomCopySoundHelp": "Hangfájl másolása erről az eszközről a hangok mappába.",
+  "intercomUploadSoundHelp": "Hangfájl feltöltése erről a számítógépről a hangok mappába.",
+  "intercomUpload": "Feltöltés",
+  "intercomUploading": "Feltöltés…",
+  "intercomUnsupportedSound": "Nem támogatott hang",
+  "intercomChooseSound": "Nem támogatott hang: válassz MP3, OGG, WAV, FLAC, M4A vagy AAC fájlt.",
+  "intercomCopyFailed": "Nem sikerült másolni a fájlt",
+  "intercomUploadFailed": "A feltöltés sikertelen: {error}",
+  "intercomSaveFailed": "Nem mentve: {error}",
+  "intercomSoundFilename": "Fájlnevet adj meg, ne útvonalat.",
+  "intercomSoundFormats": "Válassz MP3, OGG, WAV, FLAC, M4A vagy AAC fájlt."
+}

@@ -1,0 +1,13 @@
+{
+  "@@locale": "hu",
+  "androidServiceChannelHelp": "Akkor jelenik meg, amikor a Kiosk Satellite Service futva tartja az alkalmazást kikapcsolt képernyő mellett vagy egy másik alkalmazás mögött.",
+  "androidServiceListening": "ébresztőszóra figyel",
+  "androidServiceRtspAudio": "RTSP mikrofonhang engedélyezve",
+  "androidServiceEsphome": "ESPHome kiszolgálása",
+  "androidServiceBluetooth": "Bluetooth-eszközök továbbítása",
+  "androidServiceCamera": "kamera figyelése",
+  "androidServiceLocation": "helyzet jelentése",
+  "androidServiceRemote": "távoli adminisztráció kiszolgálása",
+  "androidServiceKiosk": "kioszk mód őrzése",
+  "androidServiceSessions": "Home Assistant kapcsolat fenntartása"
+}

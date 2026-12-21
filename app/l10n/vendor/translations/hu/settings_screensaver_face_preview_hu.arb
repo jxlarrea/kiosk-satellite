@@ -1,0 +1,13 @@
+{
+  "@@locale": "hu",
+  "settingFacePreviewTitle": "Kamera-előnézet megjelenítése",
+  "settingFacePreviewDescription": "Néhány másodpercre kis, kerek élő kameraképet jelenít meg a képernyő egyik sarkában, amikor egy arc felébreszti a kioszkot.",
+  "settingFacePreviewSecondsTitle": "Előnézet időtartama",
+  "settingFacePreviewSecondsDescription": "Mennyi ideig marad az előnézet a képernyőn.",
+  "settingFacePreviewScaleTitle": "Előnézet méretezése",
+  "settingFacePreviewScaleDescription": "Méretezd az előnézetet, hogy jobban illeszkedjen a képernyőd méretéhez.",
+  "settingFacePreviewPositionTitle": "Előnézet helyzete",
+  "settingFacePreviewPositionDescription": "Melyik sarokban helyezkedik el az előnézet.",
+  "screensaverDetectionPreviewSection": "Kamera-előnézet",
+  "facePreviewRecognized": "Felismert"
+}

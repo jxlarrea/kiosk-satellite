@@ -1,0 +1,13 @@
+{
+  "@@locale": "hu",
+  "settingAirplayEnabledTitle": "AirPlay-vevő engedélyezése",
+  "settingAirplayEnabledDescription": "Az eszköz AirPlay-hangszóróként jelenik meg egy iPhone, iPad vagy Mac AirPlay-menüjében.",
+  "settingAirplayNameTitle": "Hangszóró neve",
+  "settingAirplayNameDescription": "A név az AirPlay-menüben. Üresen hagyva az eszköz nevét használja.",
+  "settingAirplaySenderVolumeTitle": "A küldő hangerejének követése",
+  "settingAirplaySenderVolumeDescription": "Az iPhone, iPad vagy Mac hangerőszabályzója módosítja, milyen hangosan szól ez az eszköz. Kikapcsolva csak ennek az eszköznek a hangereje számít.",
+  "settingAirplaySyncOffsetDescription": "Negatív érték esetén ez az eszköz korábban szól, hogy a hang illeszkedjen a küldő videójához. Azonnal érvénybe lép.",
+  "settingAirplayTakeoverTitle": "Másik küldő átveheti a lejátszást",
+  "settingAirplayTakeoverDescription": "Egy második iPhone, iPad vagy Mac átveheti a lejátszást, miközben az első szól. Kikapcsolva meg kell várnia, amíg az első lecsatlakozik.",
+  "mediaAirplayHint": "Hang lejátszása iPhone-ról, iPadről vagy Macről"
+}

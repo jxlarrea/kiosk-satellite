@@ -1,0 +1,16 @@
+{
+  "@@locale": "hu",
+  "settingDisableCacheTitle": "Gyorsítótár letiltása",
+  "settingDisableCacheDescription": "Mindig a hálózatról tölt be, és betöltéskor eldobja a gyorsítótárazott oldaladatokat, így az újra üzembe helyezett vezérlőpult mindig frissen tér vissza. Lassú; fejlesztési segédeszközként kezeld.",
+  "settingAllowMixedContentTitle": "Vegyes tartalom engedélyezése",
+  "settingAllowMixedContentDescription": "Engedi, hogy a HTTPS oldalak nem biztonságos HTTP erőforrásokat töltsenek be. Segít, ha a Home Assistant http:// tartalmat kever egy https:// vezérlőpultba.",
+  "settingIgnoreSslErrorsTitle": "SSL-hibák figyelmen kívül hagyása",
+  "settingIgnoreSslErrorsDescription": "Elfogadja a nem megbízható vagy önaláírt tanúsítványokat. Csak a saját hálózatodon használd, mert letiltja a tanúsítvány-ellenőrzést.",
+  "settingBrowserUserAgentTitle": "Egyéni user agent",
+  "settingBrowserUserAgentDescription": "A webhelyeknek az alapértelmezett user agent helyett küldi el. Hagyd üresen az alapértelmezett használatához.",
+  "webGeolocationSection": "HTML5 helymeghatározás",
+  "settingWebGeolocationTitle": "Helymeghatározási hozzáférés engedélyezése",
+  "settingWebGeolocationDescription": "Engedi, hogy az oldalak beolvassák a készülék helyét, például egy időjárási radar vagy térkép. Csak HTTPS-en betöltött oldalak kérhetik.",
+  "webGeolocationPermissionHeld": "Az oldalak beolvashatják a készülék helyét.",
+  "webGeolocationPermissionMissing": "Enélkül az oldalak nem olvashatják be a készülék helyét."
+}

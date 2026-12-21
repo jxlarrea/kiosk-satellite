@@ -1,0 +1,21 @@
+{
+  "@@locale": "hu",
+  "settingScreensaverGlanceEnabledTitle": "Gyors áttekintés",
+  "settingScreensaverGlanceEnabledDescription": "Home Assistant entitásállapotok sorának megjelenítése a képernyővédőn.",
+  "settingScreensaverGlanceEntitiesTitle": "Entitások",
+  "settingScreensaverGlanceEntitiesDescription": "Legfeljebb négy megjelenítendő entitás, mindegyik választható egyéni névvel.",
+  "settingScreensaverGlanceNowPlayingTitle": "Megjelenítés a Most szól nézetben",
+  "settingScreensaverGlanceNowPlayingDescription": "A sor megjelenítése a teljes képernyős Most szól nézetben. Dalszöveg megjelenítése közben rejtve marad.",
+  "settingScreensaverGlanceHapticsTitle": "Haptikus visszajelzés",
+  "settingScreensaverGlanceHapticsDescription": "Rezgés, amikor koppintási művelettel rendelkező entitásra koppintasz. Rezgőmotor szükséges hozzá.",
+  "settingScreensaverGlanceTapSoundDescription": "Rövid hang lejátszása, amikor koppintási művelettel rendelkező entitásra koppintasz.",
+  "settingScreensaverGlanceTapSoundVolumeDescription": "Milyen hangosan szól a koppintási hang, a média-hangerő arányában.",
+  "settingScreensaverGlanceFaceWhoDescription": "A Kiválasztott személyek beállítással a koppintási műveletek csak akkor futnak, amíg az alább kiválasztott személyek egyike felismerhető a kioszknál.",
+  "settingScreensaverGlanceFacePeopleDescription": "Válaszd ki, ki futtathatja a koppintási műveleteket. Ha senki sincs kiválasztva, bárki felismert személy megteheti.",
+  "screensaverOverlayShowing": "Megjelenítve",
+  "screensaverOverlayNone": "Még nincs",
+  "screensaverOverlayGlancePage": "Gyors áttekintés",
+  "screensaverOverlayGlanceHint": "A képernyővédő felett megjelenő entitások",
+  "glanceUnavailable": "Nem elérhető",
+  "glanceUnknown": "Ismeretlen"
+}

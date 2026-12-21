@@ -1,0 +1,7 @@
+{
+  "@@locale": "hu",
+  "mediaGroupLead": "A csoport vezetője",
+  "mediaGroupReadFailed": "A csoportot nem sikerült beolvasni.",
+  "mediaGroupEmpty": "Nincs másik lejátszó a csoportosításhoz.",
+  "mediaSpeakerSelection": "Hangszóró kiválasztása"
+}

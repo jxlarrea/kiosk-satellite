@@ -1,0 +1,13 @@
+{
+  "@@locale": "hu",
+  "esphomeNearby": "Közeli eszközök",
+  "esphomeNearbySearch": "A Bluetooth-eszközök, amelyeket ez a kioszk hall, névvel, ahol ismert.",
+  "esphomeNearbyEmpty": "Még semmi sem hallható.",
+  "esphomeNearbyWaiting": "Még semmi sem hallható. Az eszközök akkor jelennek meg itt, amikor a proxy keres.",
+  "esphomeRotating": "(változó cím)",
+  "esphomeNearbyCount": "Az első {count} megjelenítése a(z) {total} eszközből.",
+  "esphomeSlots": "Egyszerre legfeljebb {count} eszköz csatlakoztatható ezen a proxyn keresztül. A további eszközöket a Home Assistant más proxykon keresztül irányítja.",
+  "esphomeSecondsAgo": "{count} másodperce",
+  "esphomeMinutesAgo": "{count} perce",
+  "esphomeHoursAgo": "{count} órája"
+}

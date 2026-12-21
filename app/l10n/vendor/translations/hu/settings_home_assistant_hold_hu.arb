@@ -1,0 +1,12 @@
+{
+  "@@locale": "hu",
+  "settingHaHoldModeTitle": "Rögzített nézet mód",
+  "settingHaHoldModeDescription": "Tartsa a képernyőn az aktuális nézetet: a képernyővédő, a vezérlőpult nézeteinek váltakozása és a kezdőképernyőre visszatérés időzítője szünetel, amíg ki nem kapcsolod.",
+  "settingHaHoldReleaseMinutesTitle": "Rögzítés automatikus feloldása ennyi idő után",
+  "settingHaHoldReleaseMinutesDescription": "A beállított idő után magától kikapcsolja a rögzített nézet módot. Állítsd 0-ra, hogy kézi kikapcsolásig tartson.",
+  "haHoldHint": "Aktuális nézet rögzítése, automatikus feloldás, menüpont",
+  "haNever": "Soha",
+  "haMinutes": "{minutes} perc",
+  "haHours": "{hours} ó",
+  "haHoursMinutes": "{hours} ó {minutes} perc"
+}

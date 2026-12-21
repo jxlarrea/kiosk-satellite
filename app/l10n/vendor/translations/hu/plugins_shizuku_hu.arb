@@ -1,0 +1,9 @@
+{
+  "@@locale": "hu",
+  "pluginShizuku13OrLaterIsRequiredTapForSetup": "Shizuku 13 vagy újabb verzió szükséges. Koppints a beállítási útmutatóért.",
+  "pluginStartShizukuOnThisDeviceTapForSetupInstructions": "Indítsd el a Shizukut ezen az eszközön. Koppints a beállítási útmutatóért.",
+  "pluginShizukuGrantsKioskSatelliteShellOrRootAccessInstalled": "A Shizuku shell- vagy root-hozzáférést ad a Kiosk Satellite alkalmazásnak. A telepített bővítmények a KS-en belül futnak, ezért csak akkor adj hozzáférést, ha megbízol bennük.",
+  "pluginSetUp": "Beállítás",
+  "pluginGrantAccess": "Hozzáférés megadása",
+  "pluginApproveThePermissionRequestOnTheKiosk": "Hagyd jóvá az engedélykérést a kioszkon."
+}

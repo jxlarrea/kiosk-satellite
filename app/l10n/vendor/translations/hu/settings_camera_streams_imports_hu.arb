@@ -1,0 +1,8 @@
+{
+  "@@locale": "hu",
+  "cameraStreamsImportHa": "Kamerák importálása a Home Assistantból",
+  "cameraStreamsImportHaHelp": "Add hozzá a csatlakoztatott Home Assistant minden kameráját, WebRTC, HLS vagy MJPEG lejátszással. Az újbóli importálás egyesíti az új kamerákat.",
+  "cameraStreamsImportFailed": "Az importálás sikertelen",
+  "cameraStreamsImportComplete": "Az importálás kész",
+  "cameraStreamsImportCounts": "{added} hozzáadva, {missing} hiányzik."
+}

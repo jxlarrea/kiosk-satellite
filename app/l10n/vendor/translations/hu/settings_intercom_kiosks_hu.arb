@@ -1,0 +1,15 @@
+{
+  "@@locale": "hu",
+  "intercomKiosks": "Kioszkok",
+  "intercomRosterHelp": "Felfedezett kioszkok és mentett flottatagok. Egy kioszk akkor áll készen, ha elérhető bekapcsolt kaputelefonnal, ugyanazzal a kulccsal és egyező titkosítási beállításokkal.",
+  "intercomNoOther": "Nem található más kioszk",
+  "intercomRosterDeviceHelp": "Azok a kioszkok jelennek meg itt, amelyeken be van kapcsolva a távoli adminisztráció és a más kioszkok keresése.",
+  "intercomNoneHeard": "Nem található kioszk",
+  "intercomRosterRemoteHelp": "A kioszkok hálózati felfedezésen vagy mentett flottatagságon keresztül jelennek meg. A távoli adminisztrációnak és a más kioszkok keresésének bekapcsolva kell lennie.",
+  "intercomReady": "Kész",
+  "intercomOff": "Kaputelefon kikapcsolva",
+  "intercomDifferentKey": "Eltérő kulcs",
+  "intercomUnreachable": "Nem érhető el",
+  "intercomOffline": "Offline",
+  "intercomChecking": "Ellenőrzés…"
+}

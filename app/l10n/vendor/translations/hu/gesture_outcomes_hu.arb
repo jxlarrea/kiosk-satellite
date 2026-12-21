@@ -1,0 +1,17 @@
+{
+  "@@locale": "hu",
+  "gestureHaServiceKind": "Home Assistant szolgáltatás",
+  "gestureHaScriptKind": "Home Assistant szkript",
+  "gestureHaAutomationKind": "Home Assistant automatizálás",
+  "gestureHaEventKind": "Home Assistant esemény",
+  "gestureRan": "Lefutott: {value}",
+  "gestureRunFailed": "Nem sikerült futtatni: {value}",
+  "gestureCalled": "Meghívva: {value}",
+  "gestureCallFailed": "Nem sikerült meghívni: {value}",
+  "gestureTriggered": "Elindítva: {value}",
+  "gestureTriggerFailed": "Nem sikerült elindítani: {value}",
+  "gestureFired": "Esemény elküldve: {value}",
+  "gestureFireFailed": "Nem sikerült elküldeni az eseményt: {value}",
+  "gestureDone": "Kész",
+  "gestureFailed": "Sikertelen"
+}

@@ -1,0 +1,13 @@
+{
+  "@@locale": "hu",
+  "entityPickerNoArea": "Nincs terület",
+  "entityPickerAll": "Összes",
+  "entityPickerChoose": "Válassz entitást",
+  "entityPickerNoMatch": "Nincs találat",
+  "entityPickerOfflineHelp": "Az entitások betöltődnek, amint visszatér a kapcsolat.",
+  "entityPickerMissing": "Ez az entitás eltűnt a Home Assistantból. Válassz másikat.",
+  "entityPickerOrderHint": "Húzd, vagy használd a nyilakat a sorrend módosításához.",
+  "entityPickerFull": "Távolíts el egyet, hogy másikat adhass hozzá.",
+  "entityPickerAdd": "Entitások hozzáadása",
+  "entityPickerShowing": "{max} közül {count} megjelenítve"
+}

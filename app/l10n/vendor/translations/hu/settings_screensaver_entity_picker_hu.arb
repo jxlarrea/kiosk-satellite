@@ -1,0 +1,16 @@
+{
+  "@@locale": "hu",
+  "screensaverOverlayEntity": "Entitás",
+  "screensaverOverlayNotSet": "Nincs beállítva",
+  "screensaverOverlayName": "Név",
+  "screensaverOverlayNameHelp": "Hagyd üresen a Home Assistant nevének használatához.",
+  "screensaverOverlayValue": "Megjelenített érték",
+  "screensaverOverlayTapAction": "Koppintási művelet",
+  "screensaverOverlayShowConfirmation": "Megerősítés megjelenítése",
+  "screensaverOverlayShowConfirmationHelp": "Üzenet megjelenítése a művelet futásakor. A hibák mindig megjelennek.",
+  "screensaverOverlayState": "Állapot",
+  "screensaverOverlayEntityRequired": "Válassz entitást.",
+  "screensaverOverlaySearching": "Keresés…",
+  "screensaverOverlayUnreachable": "Nem sikerült elérni a Home Assistant szolgáltatást",
+  "screensaverOverlayNoAnswer": "Az eszköz nem válaszolt."
+}

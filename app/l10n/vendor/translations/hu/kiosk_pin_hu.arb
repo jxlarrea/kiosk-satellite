@@ -1,0 +1,7 @@
+{
+  "@@locale": "hu",
+  "kioskPinTitle": "Kioszk PIN",
+  "kioskPinHint": "PIN",
+  "kioskWrongPin": "Helytelen PIN",
+  "kioskUnlock": "Feloldás"
+}

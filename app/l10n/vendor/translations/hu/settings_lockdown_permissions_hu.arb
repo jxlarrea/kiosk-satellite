@@ -1,0 +1,6 @@
+{
+  "@@locale": "hu",
+  "lockdownOverlayHeld": "A zárolási pajzs az egész képernyőt lefedheti.",
+  "lockdownOverlayMissing": "Enélkül a pajzs csak az alkalmazást fedi le. Az engedélyező képernyő a tableten jelenik meg.",
+  "lockdownPermissionsSearch": "Az engedélyek, amelyekre a zárolási védelmek támaszkodnak."
+}

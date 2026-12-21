@@ -1,0 +1,10 @@
+{
+  "@@locale": "hu",
+  "deviceScreenOffPermission": "A képernyő kikapcsolásához egyszeri engedély kell. A tablet most az „eszközadminisztrátor” engedélyező képernyőt mutatja. Hagyd jóvá ott, majd próbáld újra.",
+  "deviceAdminInactive": "Az eszközadminisztrátori engedély nem aktív.",
+  "deviceRestartOverlay": "Az újraindításhoz a „Megjelenítés más alkalmazások felett” engedély kell, különben az alkalmazás nem tudja visszahozni magát. Az engedélyező képernyő megnyílik az eszközön, engedélyezd ott, majd próbáld újra.",
+  "deviceRebootPermission": "Az eszköz újraindításához a Kiosk Satellite-et eszközgazdaként kell beállítani, vagy engedélyezett Shizuku-kapcsolat szükséges.",
+  "deviceRestartAndroidOnly": "Az újraindítás csak Androidon érhető el.",
+  "deviceRestartShizukuRefused": "A Shizuku elutasította az újraindítást",
+  "deviceRestartFailed": "Az újraindítás sikertelen: {error}"
+}

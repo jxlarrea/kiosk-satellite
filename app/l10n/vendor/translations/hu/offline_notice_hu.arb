@@ -1,0 +1,9 @@
+{
+  "@@locale": "hu",
+  "offlineDashboard": "A vezérlőpult nem elérhető",
+  "offlineNetwork": "Nincs hálózati kapcsolat",
+  "offlinePageHelp": "Az oldalt nem sikerült betölteni.",
+  "offlineNetworkHelp": "A vezérlőpult visszatér, amint a hálózat is visszatér.",
+  "offlineLost": "Megszakadt a hálózati kapcsolat",
+  "offlineRestored": "Helyreállt a hálózati kapcsolat"
+}

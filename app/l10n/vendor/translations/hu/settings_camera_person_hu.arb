@@ -1,0 +1,7 @@
+{
+  "@@locale": "hu",
+  "settingPersonSensorTitle": "Személyérzékelő engedélyezése",
+  "settingPersonSensorDescription": "Tedd elérhetővé az eszköz személyérzékelőjét a Home Assistant számára jelenlét-érzékelőként. Szükséges hozzá az alábbi Naplóhozzáférés engedély.",
+  "cameraPersonPage": "Személyérzékelő",
+  "cameraPersonHint": "Home Assistant-jelenlét-érzékelő az eszköz személyérzékelőjéből"
+}

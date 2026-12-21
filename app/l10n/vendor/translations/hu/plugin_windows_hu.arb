@@ -1,0 +1,7 @@
+{
+  "@@locale": "hu",
+  "pluginCloseWindow": "{name} bezárása",
+  "pluginScanTitle": "Kód beolvasása",
+  "pluginScanHelp": "Tartsd a kódot a kereten belül.",
+  "pluginScanSource": "Kérte: {name}"
+}

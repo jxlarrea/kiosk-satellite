@@ -1,0 +1,11 @@
+{
+  "@@locale": "hu",
+  "logsSystemLog": "Az alkalmazás Android rendszer-naplója (az összeomlások itt láthatók)",
+  "logsErrors": "Hibák és összeomlások",
+  "logsWarnings": "Figyelmeztetések",
+  "logsInfo": "Info és hibakeresés",
+  "logsNoMatches": "Nincs megfelelő sor. Kapcsolj be több típust fent a teljes napló megtekintéséhez.",
+  "logsUnavailable": "a logcat nem érhető el",
+  "logsReadFailed": "Nem sikerült beolvasni a logcat naplót: {error}",
+  "logsUnknown": "ismeretlen"
+}

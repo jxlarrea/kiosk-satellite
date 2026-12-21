@@ -1,0 +1,20 @@
+{
+  "@@locale": "hu",
+  "settingSendspinFullscreenTitle": "„Most szól” megjelenítése a képernyővédőn",
+  "settingSendspinFullscreenDescription": "Médialejátszás közben a Most szól nézet jelenik meg a képernyővédőn. Teljes képernyőn látszik, hacsak a Megjelenítés a képernyővédő mellett nincs bekapcsolva.",
+  "settingSendspinFullscreenSplitTitle": "Megjelenítés a képernyővédő mellett",
+  "settingSendspinFullscreenSplitDescription": "A képernyővédő látható marad a Most szól mellett. Álló képernyőkön a képernyővédő a lejátszó fölé kerül. Kis képernyőkön megmarad a teljes képernyős lejátszó.",
+  "settingSendspinFullscreenPhotoFillTitle": "Képernyő kitöltése",
+  "settingSendspinFullscreenPhotoFillDescription": "Felülírja a fénykép-kitöltést, amíg a képernyővédő megosztja a kijelzőt a Most szól nézettel. Az alapértelmezés minden képernyővédő saját beállítását használja. Kikapcsolva az egész fénykép fekete sávok között marad. Az intelligens mód megnagyobbítja a képernyőhöz közeli alakú fényképeket, a többit elmosott háttérre keretezi. A mindig mód minden fényképet megnagyobbít, levágva, ami nem fér el.",
+  "settingSendspinFullscreenOverrideBrightnessTitle": "Képernyővédő fényerejének felülírása",
+  "settingSendspinFullscreenOverrideBrightnessDescription": "A szokásos képernyőfényerőt használja a képernyővédő fényereje helyett, amíg a Most szól egy képernyővédő mellett jelenik meg. Ez az ütemezett képernyővédő-fényerőt is felülírja.",
+  "mediaScreensaverHeading": "Képernyővédő",
+  "mediaDefaultFill": "Alapértelmezett",
+  "mediaFillOff": "Ki",
+  "mediaFillSmart": "Intelligens",
+  "mediaFillAlways": "Mindig",
+  "settingSendspinFullscreenSplitHideArtTitle": "Albumkép elrejtése",
+  "settingSendspinFullscreenSplitHideArtDescription": "Csak a szám adatait és a vezérlőket jeleníti meg, amíg a Most szól egy képernyővédő mellett látható.",
+  "settingSendspinFullscreenSplitHideLyricsTitle": "Dalszöveg elrejtése",
+  "settingSendspinFullscreenSplitHideLyricsDescription": "Eltávolítja a dalszöveg gombot és a dalszöveget, amíg a Most szól egy képernyővédő mellett látható."
+}

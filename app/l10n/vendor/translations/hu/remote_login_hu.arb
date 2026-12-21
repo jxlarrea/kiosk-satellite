@@ -1,0 +1,6 @@
+{
+  "@@locale": "hu",
+  "remoteLogin": "Bejelentkezés",
+  "remoteInvalidPassword": "Érvénytelen jelszó",
+  "remoteLoginThrottled": "Túl sok próbálkozás. Várj 5 percet, majd próbáld újra."
+}

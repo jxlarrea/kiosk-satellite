@@ -1,0 +1,21 @@
+{
+  "@@locale": "hu",
+  "voiceNoticeError": "Voice Satellite hiba",
+  "voiceNoticeWarning": "Voice Satellite figyelmeztetés",
+  "voiceNoticeNotice": "Voice Satellite értesítés",
+  "voiceNoticeTts": "Szövegfelolvasás",
+  "voiceNoticeAssistPipeline": "Assist-folyamat",
+  "voiceNoticePipeline": "„{name}” folyamat",
+  "voiceNoticeMicUnavailable": "A mikrofon nem elérhető.",
+  "voiceNoticeNotConnected": "A Home Assistant nincs csatlakoztatva ehhez a kioszkhoz.",
+  "voiceNoticeConnectionLost": "Megszakadt a kapcsolat a Home Assistanttal. Automatikus újracsatlakozás folyamatban.",
+  "voiceNoticePlayback": "A hang nem játszható le az eszközön.",
+  "voiceNoticeWatchdog": "Nincs válasz a Home Assistanttól a beszéd befejezése után. Lehet, hogy a folyamat elakadt.",
+  "voiceNoticeRefused": "A Home Assistant nem tudta elindítani az asszisztenst.",
+  "voiceNoticeUnexpected": "Váratlan folyamat-hiba történt.",
+  "voiceNoticeMicBlocked": "A mikrofonhozzáférés le van tiltva. Engedélyezd a Kiosk Satellite számára az Android beállításaiban.",
+  "voiceNoticeMicDeclined": "A mikrofonhozzáférést elutasították, így az ébresztőszó nem hallható.",
+  "voiceNoticeMicLost": "A mikrofon leállt.",
+  "voiceNoticeModels": "Az ébresztőszó-modelljei nem tölthetők be.",
+  "voiceNoticeCrashed": "Az ébresztőszó-érzékelő folyamatosan összeomlott ezen az eszközön, ezért leállt."
+}

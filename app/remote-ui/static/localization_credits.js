@@ -24,6 +24,12 @@ export const localizationCredits = {
       "login": "Limoniak"
     }
   ],
+  "hu": [
+    {
+      "name": "gnagy78",
+      "login": "gnagy78"
+    }
+  ],
   "it": [
     {
       "name": "spita90",
@@ -67,4 +73,4 @@ export const localizationCredits = {
     }
   ]
 };
-export const localizationLanguageNames = {"de": "Deutsch", "en": "English", "es": "Español", "fr": "Français", "it": "Italiano", "nl": "Nederlands", "pl": "Polski", "ru": "Русский", "uk": "Українська", "vi": "Tiếng Việt", "zh-CN": "简体中文"};
+export const localizationLanguageNames = {"de": "Deutsch", "en": "English", "es": "Español", "fr": "Français", "hu": "Magyar", "it": "Italiano", "nl": "Nederlands", "pl": "Polski", "ru": "Русский", "uk": "Українська", "vi": "Tiếng Việt", "zh-CN": "简体中文"};

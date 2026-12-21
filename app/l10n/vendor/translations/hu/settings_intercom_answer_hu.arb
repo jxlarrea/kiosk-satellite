@@ -1,0 +1,21 @@
+{
+  "@@locale": "hu",
+  "settingIntercomAnswerModeTitle": "Válaszmód",
+  "settingIntercomAnswerModeDescription": "A „Csengés” a képernyőn kérdez. Az „Automatikus válasz” egy hangjelzés után megnyitja a hívást.",
+  "settingIntercomRingSecondsTitle": "Csengés időtartama",
+  "settingIntercomRingSecondsDescription": "Mennyi ideig cseng egy hívás, mielőtt nem fogadottnak számít.",
+  "settingIntercomRingSoundTitle": "Csengőhang",
+  "settingIntercomRingSoundVolumeDescription": "A csengés hangerején szól.",
+  "settingIntercomRingVolumeTitle": "Csengés hangereje",
+  "settingIntercomRingVolumeDescription": "Milyen hangosan cseng egy hívás, a média hangerejétől függetlenül.",
+  "settingIntercomAcceptAnnouncementsTitle": "Bejelentések fogadása",
+  "settingIntercomAcceptAnnouncementsDescription": "A többi kioszk „Bejelentés mindenkinek” üzeneteinek lejátszása.",
+  "intercomOptionAnswerRing": "Csengés",
+  "intercomOptionAnswerAuto": "Automatikus válasz",
+  "intercomOptionAnswerDnd": "Ne zavarj",
+  "intercomOptionAnswer15": "15 másodperc",
+  "intercomOptionAnswer30": "30 másodperc",
+  "intercomOptionAnswer45": "45 másodperc",
+  "intercomOptionAnswer60": "60 másodperc",
+  "intercomAnswerSection": "Válasz"
+}

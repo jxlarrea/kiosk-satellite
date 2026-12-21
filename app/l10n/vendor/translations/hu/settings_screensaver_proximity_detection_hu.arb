@@ -1,0 +1,14 @@
+{
+  "@@locale": "hu",
+  "settingScreensaverDismissOnProximityTitle": "Bezárás közelségre",
+  "settingScreensaverDismissOnProximityDescription": "Figyeld a közelségérzékelőt, amíg a képernyővédő látható, és ébreszd fel a képernyőt, amikor valami közel kerül az eszközhöz. Egy csak hívásokhoz készült érzékelőkkel („palm”, „touch”) rendelkező eszköz nem fog működni.",
+  "settingScreensaverDismissOnProximityScreenOffOnlyTitle": "Csak kikapcsolt képernyőnél",
+  "settingScreensaverDismissOnProximityScreenOffOnlyDescription": "Tartsd láthatóan a képernyővédőt, amikor valami közeledik bekapcsolt képernyőnél. Amint a képernyő kikapcsol, az érzékelés felébreszti a vezérlőpultot. Az érintés továbbra is bezárja a képernyővédőt.",
+  "settingScreensaverPostponeOnProximityTitle": "Képernyővédő elhalasztása közelségre",
+  "settingScreensaverPostponeOnProximityDescription": "Késleltesd a képernyővédő aktiválását, amíg valami közel van az érzékelőhöz.",
+  "screensaverDetectionProximityPage": "Közelségérzékelés",
+  "screensaverDetectionProximityHint": "Zárd be vagy halaszd el a képernyővédőt a közelségérzékelő alapján",
+  "screensaverDetectionNoProximity": "Nem érhető el ezen az eszközön: nincs közelségérzékelője.",
+  "screensaverDetectionSensor": "Érzékelő",
+  "screensaverDetectionSensorHelp": "Amit az eszköz közelségérzékelőként jelent. Egy hívásokhoz készült, „palm” vagy „touch” nevű érzékelő nem fog működni."
+}

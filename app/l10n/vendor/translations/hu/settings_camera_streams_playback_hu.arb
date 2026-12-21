@@ -1,0 +1,19 @@
+{
+  "@@locale": "hu",
+  "settingCameraAllowH265Title": "H.265 adatfolyamok engedélyezése",
+  "settingCameraAllowH265Description": "A H.265 kameraképek lejátszása változatlan formában. Az az eszköz, amely nem tudja dekódolni a H.265 formátumot, üres képet mutat helyette.",
+  "settingCameraPreferHlsTitle": "HLS előnyben részesítése a WebRTC-vel szemben",
+  "settingCameraPreferHlsGo2RtcDescription": "A Go2RTC és a Home Assistant kamerák elsősorban HLS-en keresztül történő közvetítése azokhoz az eszközökhöz, amelyek nem tudják lejátszani a WebRTC-t. Néhány másodperc késleltetést ad hozzá.",
+  "settingCameraSnapshotWhileConnectingTitle": "Pillanatkép megjelenítése csatlakozás közben",
+  "settingCameraSnapshotWhileConnectingDescription": "Állókép megjelenítése, amíg az élő közvetítés el nem indul.",
+  "settingCameraSingleAudioTitle": "Hang lejátszása egyetlen kamera esetén",
+  "settingCameraSingleAudioDescription": "A kamera hangjának lejátszása, ha csak egy kamera van a képernyőn. A többkamerás rácsok némák maradnak.",
+  "settingCameraPinchZoomTitle": "Csippentéses nagyítás egyetlen kamera esetén",
+  "settingCameraPinchZoomDescription": "Nagyíts bele a képbe két ujjal, ha csak egy kamera van a képernyőn. Húzással mozoghatsz, dupla koppintással visszaállíthatod.",
+  "settingCameraAutoDismissSecondsTitle": "Automatikus bezárás ennyi idő után",
+  "settingCameraAutoDismissCompassDescription": "Bezárja a megnyitott kameranézetet ennyi idő elteltével. A 0 nyitva tartja. A kamera képernyővédőjét nem érinti. Az Compass elrendezésben ehelyett a Visszatérés középre érvényes.",
+  "cameraStreamsPlayback": "Lejátszás",
+  "cameraStreamsOff": "Ki",
+  "cameraStreamsSeconds": "{seconds} mp",
+  "cameraStreamsGridHelp": "A többkamerás rácsok csak videót mutatnak. Kis teljesítményű eszközökön használj kisebb felbontású Go2RTC adatfolyamokat a nézetekben, és igény szerint állíts be külön teljes képernyős adatfolyamot."
+}

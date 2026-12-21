@@ -1,0 +1,16 @@
+{
+  "@@locale": "hu",
+  "settingScreensaverGlanceScaleTitle": "Sor méretezése",
+  "settingScreensaverGlanceScaleDescription": "Méretezd a sort, hogy jobban illeszkedjen a képernyőd méretéhez.",
+  "settingScreensaverGlanceFontTitle": "Betűcsalád",
+  "settingScreensaverGlanceFontDescription": "A betűtípus, amellyel a sor kirajzolódik.",
+  "settingScreensaverGlanceFontWeightTitle": "Betűvastagság",
+  "settingScreensaverGlanceFontWeightDescription": "Milyen vastagon rajzolódik ki a sor szövege. Alapértelmezésben minden sor saját vastagsága: normál nevek, félkövér értékek.",
+  "settingScreensaverGlanceHideNamesTitle": "Nevek elrejtése",
+  "settingScreensaverGlanceHideNamesDescription": "Csak az ikont és az értéket mutasd, az értéket nagyobbra rajzolva.",
+  "settingScreensaverGlanceBwIconsTitle": "Egyszínű ikonok",
+  "settingScreensaverGlanceBwIconsDescription": "Tarts minden ikont semleges szürkében az állapotuk színe helyett.",
+  "settingScreensaverGlanceTextOnlyTitle": "Lebegő szöveg stílus",
+  "settingScreensaverGlanceTextOnlyDescription": "Mutasd az entitásokat lebegő szövegként kapszulák helyett.",
+  "screensaverOverlayAppearance": "Megjelenés"
+}

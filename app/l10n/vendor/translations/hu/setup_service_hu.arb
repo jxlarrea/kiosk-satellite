@@ -1,0 +1,6 @@
+{
+  "@@locale": "hu",
+  "setupServiceHelp": "Életben tartja az alkalmazást, amíg a képernyő ki van kapcsolva vagy egy másik alkalmazás van előtérben, így a Home Assistant-kapcsolat és más funkciók, például a mozgásérzékelés és a Bluetooth-proxy, életben maradnak. Az alábbi engedélyek opcionálisak, de ajánlottak: mindegyik segít túlélni a képernyő kikapcsolt állapotát.",
+  "setupBatteryMissing": "Az Android szüneteltetheti az alkalmazást, amikor a képernyő ki van kapcsolva, ezzel megszakítva a Home Assistant-kapcsolatot is.",
+  "setupOverlayMissing": "Enélkül a szolgáltatás nem tudja újraindítani a kioszkot összeomlás után."
+}

@@ -1,0 +1,16 @@
+{
+  "@@locale": "hu",
+  "screensaverDetectionPermissions": "Szükséges rendszerengedélyek",
+  "screensaverDetectionLogAccess": "Naplóhozzáférés",
+  "screensaverDetectionChecking": "Ellenőrzés...",
+  "screensaverDetectionReadable": "Az eszköz személyérzékelője olvasható.",
+  "screensaverDetectionRestartRequired": "Megadva. Az alkalmazáshoz indítsd újra a Kiosk Satellite-et.",
+  "screensaverDetectionGrantHelp": "Ez az engedély csak ADB-n keresztül adható meg. A Meta Portal dokumentációjában szerepel a teljes parancs. Utána indítsd újra a Kiosk Satellite-et.",
+  "screensaverDetectionGrantRemoteHelp": "Ez az engedély csak ADB-n keresztül adható meg. Alább a teljes parancs, másolásra készen. Utána indítsd újra a Kiosk Satellite-et.",
+  "screensaverDetectionGranted": "Megadva",
+  "screensaverDetectionMissing": "Hiányzik",
+  "screensaverDetectionRestart": "Újraindítás",
+  "screensaverDetectionRestartRemote": "Újraindítás az eszközön",
+  "screensaverDetectionLogRestart": "A naplóhozzáférés meg van adva, de csak a Kiosk Satellite újraindításakor lép életbe.",
+  "screensaverDetectionLogMissing": "A naplóhozzáférés nincs megadva."
+}

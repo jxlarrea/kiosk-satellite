@@ -1,0 +1,23 @@
+{
+  "@@locale": "hu",
+  "settingAnnouncementsEnabledTitle": "Bejelentések engedélyezése",
+  "settingAnnouncementsEnabledDescription": "A Home Assistant által az announce művelettel küldött bejelentések lejátszása.",
+  "esphomeTtsSection": "Szövegfelolvasás",
+  "settingAnnouncementsTtsEngineTitle": "Szövegfelolvasó motor",
+  "settingAnnouncementsTtsEngineDescription": "A bejelentéseket felolvasó Home Assistant szövegfelolvasó entitás.",
+  "settingAnnouncementsTtsLanguageTitle": "Nyelv",
+  "settingAnnouncementsTtsLanguageDescription": "A nyelv, amelyen a bejelentések elhangzanak.",
+  "settingAnnouncementsTtsVoiceTitle": "Hang",
+  "settingAnnouncementsTtsVoiceDescription": "A bejelentéseket felolvasó hang.",
+  "esphomeTtsFirst": "Első elérhető",
+  "esphomeTtsDefault": "Alapértelmezett",
+  "settingAnnouncementsChimeTitle": "Előbb harangjáték",
+  "settingAnnouncementsChimeDescription": "Harangjáték lejátszása a bejelentés előtt.",
+  "settingAnnouncementsChimeFileTitle": "Harangjáték hangja",
+  "settingAnnouncementsChimeFileDescription": "Olyan hangosan szól, mint a bejelentés.",
+  "esphomeAnnouncements": "Bejelentések",
+  "esphomeAnnouncementsHelp": "Felolvasott bejelentések a Home Assistantból",
+  "esphomeChime": "Harangjáték",
+  "esphomeTtsUnavailable": "Nem sikerült elérni a Home Assistantot",
+  "esphomeTtsNoVoices": "Nincs választható hang"
+}

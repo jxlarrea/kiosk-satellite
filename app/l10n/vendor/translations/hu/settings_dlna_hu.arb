@@ -1,0 +1,10 @@
+{
+  "@@locale": "hu",
+  "settingDlnaEnabledTitle": "DLNA-megjelenítő engedélyezése",
+  "settingDlnaEnabledDescription": "Képek megjelenítése és média lejátszása a Home Assistantból vagy bármely DLNA-alkalmazásból küldve. Az eszköz médialejátszóként jelenik meg, az eszköz nevével.",
+  "settingDlnaAudioBackgroundTitle": "Hang megtartása a háttérben",
+  "settingDlnaAudioBackgroundDescription": "A küldött hang a képernyő átvétele nélkül szól.",
+  "settingDlnaPortTitle": "Kiszolgálóport",
+  "settingDlnaPortDescription": "A port, amelyen a megjelenítő működik, induláskor töltődik ki. Módosítsd a megjelenítő áthelyezéséhez, vagy töröld, hogy újra maga válasszon.",
+  "settingDlnaPortPlaceholder": "A megjelenítő indulásakor áll be"
+}

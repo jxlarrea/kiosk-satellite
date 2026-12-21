@@ -1,0 +1,15 @@
+{
+  "@@locale": "hu",
+  "settingSendspinShowPlayerTitle": "Lebegő lejátszó megjelenítése",
+  "settingSendspinShowPlayerDescription": "Zenelejátszás közben egy kis „most szól” ablakot mutat a vezérlőpult felett, borítóképpel, számadatokkal és előrehaladással. Bárhová húzhatod, a pozíció megmarad.",
+  "settingSendspinPlayerSizeTitle": "Lejátszó mérete",
+  "settingSendspinPlayerSizeDescription": "A Kompakt egy kis, nem tolakodó „most szól” ablak. A Nagy érintésre méretezett előző, lejátszás/szünet és következő gombokkal egészül ki, amelyek az egész lejátszási csoportot vezérlik.",
+  "settingSendspinPausedHideMinutesTitle": "Szüneteltetett lejátszó elrejtése ennyi idő után",
+  "settingSendspinPausedHideMinutesDescription": "Mennyi ideig marad a képernyőn egy szüneteltetett lejátszó. A lebegő lejátszóra és a Most szól nézetre is vonatkozik.",
+  "settingSendspinDismissKeepsPlayingTitle": "Lejátszás folytatása bezáráskor",
+  "settingSendspinDismissKeepsPlayingDescription": "A lebegő lejátszó eldobása elrejti azt, a zene leállítása nélkül.",
+  "mediaFloatingPage": "Lebegő lejátszó",
+  "mediaFloatingHint": "A kis kártya a vezérlőpult felett",
+  "mediaCompact": "Kompakt",
+  "mediaLargeControls": "Nagy, vezérlőkkel"
+}

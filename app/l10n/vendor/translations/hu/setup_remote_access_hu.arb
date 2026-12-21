@@ -1,0 +1,8 @@
+{
+  "@@locale": "hu",
+  "setupPasswordFirst": "Először állítsd be az adminisztrátori jelszót",
+  "setupPasswordBeforeImport": "Írj be fent egy adminisztrátori jelszót (legalább 4 karakter), majd importáld a biztonsági mentést.",
+  "setupPasswordFailed": "A jelszó nem állítható be",
+  "setupPasswordExists": "Már be van állítva jelszó",
+  "setupPasswordExistsHelp": "A folytatáshoz jelentkezz be itt a táblagépen beállított jelszóval. Újratöltés…"
+}

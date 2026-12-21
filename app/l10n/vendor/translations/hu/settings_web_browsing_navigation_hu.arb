@@ -1,0 +1,20 @@
+{
+  "@@locale": "hu",
+  "settingAutoReloadOnErrorTitle": "Automatikus újratöltés hiba esetén",
+  "settingAutoReloadOnErrorDescription": "Automatikus helyreállás oldalhibákból és alkalmazás-összeomlásokból.",
+  "settingPullToRefreshTitle": "Lehúzásos frissítés engedélyezése",
+  "settingPullToRefreshDescription": "Húzd le az oldal tetejéről az újratöltéséhez. Alapértelmezetten ki van kapcsolva: egy görgethető vezérlőpulton könnyű véletlenül lehúzni.",
+  "settingPullToRefreshClearCacheTitle": "Gyorsítótár törlése lehúzásos frissítéskor",
+  "settingPullToRefreshClearCacheDescription": "A lehúzás az újratöltés előtt törli a webes gyorsítótárat és az ébresztőszó-modelleket is, így minden frissen tér vissza. A bejelentkezés és a mentett oldaladatok megmaradnak.",
+  "settingBrowserRenderScaleTitle": "Megjelenítési méretarány",
+  "settingBrowserRenderScaleDescription": "A vezérlőpultokat és weboldalakat alacsonyabb felbontásban rajzolja ki, és felnagyítja őket a képernyő kitöltéséhez. Az alacsonyabb értékek csökkentik a GPU-terhelést és a hőtermelést nagy felbontású képernyőkön, és lágyabbá teszik a szöveget. A módosítása újratölti az oldalt.",
+  "settingBrowserZoomTitle": "Nagyítási szint",
+  "settingBrowserZoomDescription": "Az egész oldalt méretezi. 1x fölött távolról nézett fali táblagépekhez; 1x alatt több vezérlőpult fér el egy kis képernyőn.",
+  "settingPinchToZoomTitle": "Csippentéses nagyítás engedélyezése",
+  "settingPinchToZoomDescription": "Az oldal nagyítása kétujjas csippentéssel. Alapértelmezetten ki van kapcsolva, hogy a kioszk vezérlőpultja a helyén maradjon a véletlen érintések alatt.",
+  "settingDisableScrollingTitle": "Görgetés letiltása",
+  "settingDisableScrollingDescription": "Az oldal rögzítése a helyén, hogy semmilyen irányba ne lehessen görgetni. A koppintások és a gombok továbbra is működnek.",
+  "browserCrashPermissionHelp": "Enélkül a kioszk nem tud visszatérni egy összeomlás után.",
+  "browserCrashPermissionMissing": "Hiányzik a „Megjelenítés más alkalmazások fölött” engedély",
+  "browserCrashPermissionRemoteHelp": "Enélkül a kioszk nem tudja visszahozni magát egy összeomlás után. Az engedélyezési képernyő a táblagépen jelenik meg."
+}

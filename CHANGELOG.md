@@ -2,6 +2,11 @@
 
 All notable changes to Kiosk Satellite are documented here. Full release notes for each version are available on the [releases page](https://github.com/jxlarrea/kiosk-satellite/releases).
 
+## Unreleased
+
+### Added
+- **Hungarian localization.** Magyar is available during onboarding and in Settings on the device and in Remote Admin. All 6,206 current messages are translated. Localization Credits lists gnagy78 with a GitHub profile link.
+
 ## v2026.12.28 - 2026-12-20
 
 ### Added

@@ -1,0 +1,13 @@
+{
+  "@@locale": "hu",
+  "settingEsphomeRealMacTitle": "Valódi Wi-Fi MAC-cím használata",
+  "settingEsphomeRealMacDescription": "A Home Assistant ezt a kioszkot ugyanahhoz az eszközhöz kapcsolja, amelyet a hálózati integrációid már követnek. Ennek megváltoztatása új ESPHome eszközt hoz létre a Home Assistantban.",
+  "settingEsphomeMacOverrideTitle": "Wi-Fi MAC-cím hamisítása",
+  "settingEsphomeMacOverrideDescription": "Mivel a MAC-címet nem lehet megállapítani, ebben a mezőben megadhatod a sajátodat. Ennek megváltoztatása új ESPHome eszközt hoz létre a Home Assistantban.",
+  "esphomeAdvanced": "Speciális beállítások",
+  "esphomeAdvancedHelp": "Valódi vagy hamisított Wi-Fi MAC-cím",
+  "esphomeMacInvalid": "Adj meg érvényes MAC-címet.",
+  "esphomeMacHardware": "Jelentett cím: {mac}.",
+  "esphomeMacManual": "Jelentett cím: {mac}, lent megadva.",
+  "esphomeMacUnavailable": "Az Android nem árulja el ennek az eszköznek a hardvercímét."
+}

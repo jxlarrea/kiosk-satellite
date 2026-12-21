@@ -1,0 +1,17 @@
+{
+  "@@locale": "hu",
+  "settingVoiceShowCommandTitle": "Mutasd, amit mondtál",
+  "settingVoiceShowCommandDescription": "A parancsod a válasz felett.",
+  "settingVoiceShowAnswerTitle": "Mutasd a választ",
+  "settingVoiceShowAnswerDescription": "A válasz, ahogy elhangzik.",
+  "settingVoiceShowToolsTitle": "Mutasd az eszközhasználatot",
+  "settingVoiceShowToolsDescription": "Egy sor minden művelethez, amelyet az asszisztens végez.",
+  "settingVoiceHideSentimentTagsTitle": "Rejtsd el a hangulatcímkéket",
+  "settingVoiceHideSentimentTagsDescription": "Hagyd ki az olyan címkéket, mint a [happy], amelyeket egyes asszisztensek hozzáadnak.",
+  "settingVoiceAnswerLingerTitle": "Tartsd a választ a képernyőn",
+  "settingVoiceAnswerLingerDescription": "Miután a válasz elhangzott.",
+  "settingVoiceResultsLingerTitle": "Tartsd az eredményeket a képernyőn",
+  "settingVoiceResultsLingerDescription": "Képek, időjárás és más eredmények. A 0 érték addig tartja őket, amíg be nem zárod őket.",
+  "settingVoiceAnnouncementLingerTitle": "Bejelentés ideje",
+  "settingVoiceAnnouncementLingerDescription": "Miután egy bejelentés elhangzott."
+}

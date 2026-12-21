@@ -1,0 +1,17 @@
+{
+  "@@locale": "hu",
+  "cameraStreamsServers": "Go2RTC-kiszolgálók",
+  "cameraStreamsImportStreams": "Kameraképek importálása",
+  "cameraStreamsDeleteServer": "Kiszolgáló törlése",
+  "cameraStreamsAddServer": "Go2RTC-kiszolgáló hozzáadása",
+  "cameraStreamsAddServerHelp": "Csatlakozz egy kiszolgálóhoz, és importáld a kameraképeit.",
+  "cameraStreamsEditServer": "Kiszolgáló szerkesztése",
+  "cameraStreamsName": "Név",
+  "cameraStreamsBaseUrl": "Alap-URL",
+  "cameraStreamsUsername": "Felhasználónév (nem kötelező)",
+  "cameraStreamsNewPassword": "Új jelszó (hagyd üresen a megtartásához)",
+  "cameraStreamsPassword": "Jelszó (nem kötelező)",
+  "cameraStreamsInvalidCertificate": "Érvénytelen TLS-tanúsítvány engedélyezése",
+  "cameraStreamsSaveServerFailed": "Nem sikerült menteni a kiszolgálót",
+  "cameraStreamsDeleteServerHelp": "A kamerái minden nézetből eltávolításra kerülnek."
+}

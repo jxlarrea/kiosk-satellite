@@ -1,0 +1,12 @@
+{
+  "@@locale": "hu",
+  "overviewNoScreenshot": "Nincs képernyőkép",
+  "overviewStill": "Állókép",
+  "overviewLive": "Élő",
+  "overviewFullSize": "Teljes méret",
+  "overviewLiveInterval": "Élő, 5 másodpercenként",
+  "overviewTaken": "Készült: {age}",
+  "overviewCameraViewNamed": "Kameranézet: {name}",
+  "overviewCameraView": "Kameranézet",
+  "overviewScreenOffState": "A képernyő ki van kapcsolva"
+}

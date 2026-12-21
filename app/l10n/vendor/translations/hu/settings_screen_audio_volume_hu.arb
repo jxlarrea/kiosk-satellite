@@ -1,0 +1,12 @@
+{
+  "@@locale": "hu",
+  "settingMediaVolumeTitle": "Média hangereje",
+  "settingMediaVolumeDescription": "A zene és a videó a fő hangerő ekkora részén szól. A Music Assistant Sendspin lejátszójának hangereje mozgatja ezt a csúszkát.",
+  "settingAssistantVolumeTitle": "Asszisztens hangereje",
+  "settingAssistantVolumeDescription": "A hangválaszok és hangjelzések a fő hangerő ekkora részén szólnak, a média hangerejétől függetlenül.",
+  "settingIntercomVolumeTitle": "Kaputelefon hangereje",
+  "settingIntercomVolumeDescription": "A másik kioszk hangja és a bejelentések a fő hangerő ekkora részén szólnak.",
+  "screenAudioVolume": "Hangerő",
+  "screenAudioMasterVolume": "Fő hangerő",
+  "screenAudioMasterHelp": "Az eszköz hangereje. A média, kaputelefon és asszisztens hangereje ez alatt skálázódik."
+}

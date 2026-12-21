@@ -1,0 +1,19 @@
+{
+  "@@locale": "hu",
+  "settingScreensaverImmichAlbumTitle": "Médiaforrás",
+  "settingScreensaverImmichAlbumDescription": "A teljes könyvtár vagy a kiválasztott albumok.",
+  "settingScreensaverImmichPhotosOnlyTitle": "Csak fotók",
+  "settingScreensaverImmichPhotosOnlyDescription": "Videók kihagyása a diavetítésben.",
+  "settingScreensaverImmichCacheTitle": "Média gyorsítótárazása helyben",
+  "settingScreensaverImmichCacheDescription": "Másolatokat tart a készüléken, hogy a képek azonnal betöltődjenek.",
+  "settingScreensaverImmichCacheMaxTitle": "Gyorsítótár mérete (elem)",
+  "settingScreensaverImmichCacheMaxDescription": "A gyorsítótár megtelésekor a legrégebbi elemek törlődnek.",
+  "screensaverMediaAll": "Minden média",
+  "screensaverMediaAllDevice": "Minden média.",
+  "screensaverMediaNoAlbums": "Még nincsenek albumok. Először hozz létre egyet az Immichben.",
+  "screensaverMediaAlbumsFailed": "Nem sikerült listázni az albumokat",
+  "screensaverMediaListError": "Nem sikerült listázni őket: {error}",
+  "screensaverMediaListingFailed": "listázás sikertelen",
+  "screensaverMediaItems": "{count} elem",
+  "screensaverMediaCached": "{count} gyorsítótárazva, {size}"
+}

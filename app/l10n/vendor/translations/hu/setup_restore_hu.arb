@@ -1,0 +1,16 @@
+{
+  "@@locale": "hu",
+  "setupNotBackup": "Nem biztonsági mentési fájl",
+  "setupInvalidBackupHelp": "Ez a fájl nem érvényes JSON. Exportálj egy konfigurációt egy beállított Kiosk Satellite Beállításaiból vagy annak távoli adminisztrációjából.",
+  "setupWrongBackupKind": "Exportálj egy konfigurációt egy beállított Kiosk Satellite Beállítások lapjáról.",
+  "setupImportFailedHelp": "A fájlt nem sikerült alkalmazni.",
+  "setupBackupNoDashboard": "A biztonsági mentésben nincs vezérlőpult",
+  "setupBackupNoDashboardHelp": "A beállítások alkalmazva lettek, de ez a biztonsági mentés azelőtt készült, hogy az eszköze be lett volna állítva, ezért nincs megjeleníthető vezérlőpult. Folytasd a varázslót egy vezérlőpult kiválasztásához.",
+  "setupImporting": "Importálás…",
+  "setupRemoteRestoreHelp": "Importálj egy Kiosk Satellite alkalmazásból exportált konfigurációt, és hagyd ki a varázsló hátralévő részét.",
+  "setupFinishOnDevice": "Befejezés az eszközön",
+  "setupFinishOnDeviceHelp": "A konfiguráció importálva lett. Válaszolj az engedélykérésekre a táblagép képernyőjén - ez az oldal automatikusan folytatódik, amikor a vezérlőpult betöltődik.",
+  "setupBackupObject": "A biztonsági mentésnek JSON-objektumot kell tartalmaznia.",
+  "setupBackupKind": "Ez nem Kiosk Satellite-konfigurációs fájl.",
+  "setupBackupSettings": "A biztonsági mentés nem tartalmaz beállításokat."
+}

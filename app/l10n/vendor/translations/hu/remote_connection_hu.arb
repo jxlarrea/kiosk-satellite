@@ -1,0 +1,11 @@
+{
+  "@@locale": "hu",
+  "remoteReconnecting": "Újracsatlakozás…",
+  "remoteConnectionLost": "Megszakadt a kapcsolat ezzel: {name}. Ez az oldal magától folytatódik, amikor visszatér.",
+  "remoteConnectionLostUnnamed": "Megszakadt a kapcsolat a kioszkkal. Ez az oldal magától folytatódik, amikor visszatér.",
+  "remoteReloadPage": "Oldal újratöltése",
+  "remoteUpdated": "A Kiosk Satellite frissült",
+  "remoteUpdatedHelp": "Az eszköz most a(z) {version}{build} verziót futtatja. Ez az oldal az előző verzióhoz tartozik, és {seconds} mp múlva újratöltődik.",
+  "remoteBuild": " (build: {build})",
+  "remoteReloadNow": "Újratöltés most"
+}

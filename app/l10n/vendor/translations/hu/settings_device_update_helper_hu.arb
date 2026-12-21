@@ -1,0 +1,15 @@
+{
+  "@@locale": "hu",
+  "deviceHelperPage": "Opcionális frissítési segédprogram",
+  "deviceHelperStatus": "A segédprogram állapota",
+  "deviceHelperError": "Nem sikerült ellenőrizni a frissítési segédprogramot.",
+  "deviceHelperUnneeded": "Az Android már képes csendben telepíteni a frissítéseket. A segédprogramra nincs szükség.",
+  "deviceHelperIntro": "Ezen az eszközön jelenleg képernyőn történő megerősítés kell ahhoz, hogy az Android frissítéseket telepítsen. Az opcionális segédprogrammal a Kiosk Satellite koppintás nélkül telepítheti a frissítéseket.",
+  "deviceHelperBusy": "Frissítés telepítése folyamatban.",
+  "deviceHelperReady": "Kész. A frissítések megerősítés nélkül települnek.",
+  "deviceHelperUnavailable": "Nem érhető el. Indítsd el a segédprogramot ADB-n keresztül, hogy engedélyezd a megerősítés nélküli frissítéseket.",
+  "deviceHelperLifetime": "A segédprogram túléli az alkalmazás újraindításait és frissítéseit, de az eszköz újraindítása után leáll. Futtasd a parancsot egy ADB-vel rendelkező számítógépről az újbóli elindításához. A számítógép ezután leválasztható.",
+  "deviceHelperStart": "Indítás ADB-n keresztül",
+  "deviceHelperGuide": "Beállítási útmutató",
+  "deviceHelperGuideHelp": "Olvasd el a frissítési segédprogram útmutatóját és követelményeit."
+}

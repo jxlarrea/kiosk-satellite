@@ -1,0 +1,22 @@
+{
+  "@@locale": "hu",
+  "settingScreensaverImmichUrlTitle": "Szervercím",
+  "settingScreensaverImmichUrlDescription": "Az Immich-szervered címe a portjával együtt.",
+  "settingScreensaverImmichApiKeyTitle": "API-kulcs",
+  "settingScreensaverImmichApiKeyDescription": "Immichben az Account Settings → API Keys alatt hozható létre.",
+  "screensaverMediaImmichPage": "Immich Media képernyővédő",
+  "screensaverMediaImmichHint": "Szerver, média, diavetítés, metaadatok, szűrők",
+  "screensaverMediaServerConnection": "Szerverkapcsolat",
+  "screensaverMediaValidateFailedLog": "Az ellenőrzés sikertelen volt. A hibás hívást az alkalmazásnaplóban találod.",
+  "screensaverMediaValidateFailed": "Az ellenőrzés sikertelen volt.",
+  "screensaverMediaNoAnswer": "A készülék nem válaszolt.",
+  "screensaverMediaAddressFirst": "Először add meg a szervercímet.",
+  "screensaverMediaKeyFirst": "Először adj meg egy API-kulcsot.",
+  "screensaverMediaBadAddress": "A szervercím nem érvényes URL.",
+  "screensaverMediaKeyRejected": "Az API-kulcsot elutasították.",
+  "screensaverMediaScopeMissing": "Az API-kulcsból hiányzik a(z) {scope} engedély.",
+  "screensaverMediaPermissionMissing": "Az API-kulcsból hiányzik egy engedély: {error}",
+  "screensaverMediaServerError": "A szerver válasza {status}: {error}",
+  "screensaverMediaUnreachable": "Nem érhető el: {url}.",
+  "screensaverMediaTalkError": "Nem sikerült kommunikálni a szerverrel: {error}"
+}

@@ -4,6 +4,7 @@ const messageLanguageOptions = <String>[
   'de',
   'es',
   'fr',
+  'hu',
   'it',
   'nl',
   'pl',
@@ -12,4 +13,4 @@ const messageLanguageOptions = <String>[
   'vi',
   'zh-CN',
 ];
-const messageLanguageLabels = <String, String>{"en": "English", "de": "Deutsch", "es": "Español", "fr": "Français", "it": "Italiano", "nl": "Nederlands", "pl": "Polski", "ru": "Русский", "uk": "Українська", "vi": "Tiếng Việt", "zh-CN": "简体中文"};
+const messageLanguageLabels = <String, String>{"en": "English", "de": "Deutsch", "es": "Español", "fr": "Français", "hu": "Magyar", "it": "Italiano", "nl": "Nederlands", "pl": "Polski", "ru": "Русский", "uk": "Українська", "vi": "Tiếng Việt", "zh-CN": "简体中文"};

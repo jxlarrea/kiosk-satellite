@@ -1,0 +1,16 @@
+{
+  "@@locale": "hu",
+  "screensaverNoPhotos": "Nincsenek kiválasztott fotók. Válassz néhányat a Beállításokban.",
+  "screensaverNoFolder": "Nincs kiválasztott mappa. Válassz egyet a Beállításokban.",
+  "screensaverFolderEmpty": "Nincsenek fotók vagy videók itt: {folder}",
+  "screensaverFolderUnreadable": "Nem sikerült beolvasni: {folder}. Meg van adva a médiaengedély?",
+  "screensaverReadPhotosFailed": "Nem sikerült beolvasni a fotókat.",
+  "screensaverImmichNotReady": "Az Immich nincs csatlakoztatva. Ellenőrizd a Beállításokban.",
+  "screensaverNoMediaMatch": "Egyetlen média sem felel meg a forrásnak és a szűrőknek.",
+  "screensaverNoMediaSource": "Nincs média a kiválasztott forrásban.",
+  "screensaverImmichUnreachable": "Nem sikerült elérni az Immich-kiszolgálót.",
+  "screensaverRetryNotice": "{error} Automatikus újrapróbálkozás.",
+  "screensaverVideosTooLarge": "Ebben a lejátszási listában minden videó túl nagy ahhoz, hogy ez az eszköz lejátssza.",
+  "screensaverUrlNotSet": "Nincs beállítva kép-URL. Adj hozzá egyet a Beállításokban.",
+  "screensaverUrlLoadFailed": "Nem sikerült betölteni a képet."
+}

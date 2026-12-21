@@ -1,0 +1,10 @@
+{
+  "@@locale": "hu",
+  "settingScreensaverWebsiteUrlTitle": "Webhely URL-je",
+  "settingScreensaverWebsiteUrlDescription": "Teljes képernyőn megjelenítendő oldal. Engedélyeznie kell a beágyazást.",
+  "settingScreensaverWebsiteZoomTitle": "Nagyítási szint",
+  "settingScreensaverWebsiteZoomDescription": "Méretezi a külső képernyővédő teljes webnézetét.",
+  "settingScreensaverWebsiteDoubleTapTitle": "Dupla koppintás a bezáráshoz",
+  "settingScreensaverWebsiteDoubleTapDescription": "Az egyszeri koppintások a bezárás helyett a webhellyel lépnek kapcsolatba.",
+  "screensaverWebsiteSection": "Webhely képernyővédő"
+}

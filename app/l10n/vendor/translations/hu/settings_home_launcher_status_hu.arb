@@ -1,0 +1,17 @@
+{
+  "@@locale": "hu",
+  "kioskHomeScreen": "Kezdőképernyő",
+  "kioskCheckingDevice": "Eszköz ellenőrzése...",
+  "kioskFireOs": "A Fire OS nem engedélyezi az indítójának lecserélését.",
+  "kioskUnsupported": "Ez az eszköz nem engedélyezi a kezdőképernyő módosítását.",
+  "kioskRecovered": "Ismételt sikertelen indítások után automatikusan kikapcsolt; az előző indító visszaállításra került. Az újbóli próbálkozáshoz kapcsold vissza a kapcsolót.",
+  "kioskHeld": "A Kiosk Satellite a kezdőképernyő. A kioszk rendszerindításkor elindul, és minden kezdőlapgomb-nyomás ide tér vissza.",
+  "kioskDisabled": "Nem ez a kezdőképernyő. Kapcsold be fent a Kezdőképernyőként működés lehetőséget.",
+  "kioskWaiting": "Még nem ez az aktuális kezdőképernyő: az eszköz megerősítésre vár.",
+  "kioskOpenHomeSettings": "Kezdőképernyő-beállítások megnyitása",
+  "kioskSetDefault": "Beállítás alapértelmezettként",
+  "kioskActive": "Aktív",
+  "kioskNotHome": "Nem ez a kezdőképernyő.",
+  "kioskWaitingRemote": "Megerősítésre vár az eszközön: ott nyílik meg a rendszer párbeszédablaka vagy a kezdőképernyő-beállítások.",
+  "kioskSetDevice": "Beállítás az eszközön"
+}

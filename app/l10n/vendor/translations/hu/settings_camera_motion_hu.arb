@@ -1,0 +1,15 @@
+{
+  "@@locale": "hu",
+  "settingMotionSensorTitle": "Mozgásérzékelő",
+  "settingMotionSensorDescription": "A mozgás megjelenítése Home Assistant érzékelőként. FIGYELEM: A kamerát folyamatosan működteti, kikapcsolt képernyő mellett is.",
+  "settingMotionSensorOffDelayTitle": "Törlés ennyi idő után",
+  "settingMotionSensorOffDelayDescription": "Mozgás nélküli másodpercek száma, mielőtt az érzékelő újra szabad állapotot jelez.",
+  "settingMotionFpsTitle": "Mozgásérzékelés képkockasebessége",
+  "settingMotionFpsDescription": "A kamera másodpercenként ennyi képkockát vizsgál mozgás után. Az alacsonyabb érték kíméli a CPU-t; a 2 bőven elég ahhoz, hogy észrevegye a közeledőt.",
+  "settingMotionStartDelayTitle": "Indítási késleltetés",
+  "settingMotionStartDelayDescription": "A kamera indulása után ennyi ideig figyelmen kívül hagyja a mozgást, azoknál az eszközöknél, amelyek kamerája fizikailag mozog kinyitáskor.",
+  "settingMotionSensitivityTitle": "Mozgásérzékenység",
+  "settingMotionSensitivityDescription": "Magasabb értéknél kisebb mozgásokra is jelez. Az 1 nagy változást igényel a kép egészén; a 100 a legkisebb mozgásra is reagál.",
+  "cameraMotionPage": "Mozgásérzékelő",
+  "cameraMotionHint": "Home Assistant mozgásérzékelő és közös észlelési beállítások"
+}

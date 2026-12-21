@@ -1,0 +1,9 @@
+{
+  "@@locale": "hu",
+  "setupChooseDashboard": "Válassz vezérlőpultot",
+  "setupDashboardHelp": "Ez jelenik meg a Compass navigáció közepén, amikor a kioszk elindul.",
+  "setupDashboardCompassHint": "A Gyorsvezérlés a középső vezérlőpultodtól balra található. A Naptárt, a Teendőket, a Zenekönyvtárat vagy a Natív vezérlőpultokat bármikor hozzáadhatod a Beállítások > Navigáció alatt.",
+  "setupSelectDashboard": "Vezérlőpult kiválasztása",
+  "setupSelectDashboardHelp": "Válaszd ki a vezérlőpultot, amelyet a kioszk megjelenít. Később megváltoztathatod a Beállításokban.",
+  "setupHeadlessGrants": "Ennek az eszköznek nincs képernyője, így az Android nem kérheti ezeket rajta. Add meg mindegyiket adb-n keresztül, majd fejezd be itt."
+}

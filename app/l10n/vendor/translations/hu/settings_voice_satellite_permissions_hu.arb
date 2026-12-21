@@ -1,0 +1,14 @@
+{
+  "@@locale": "hu",
+  "voiceMicHeld": "Az ébresztőszó-érzékelés hall téged.",
+  "voiceMicBlocked": "Letiltva. Az Android nem kérdezi meg újra, ezért engedélyezd az alkalmazás beállításaiban.",
+  "voiceMicMissing": "Enélkül semmi sem figyel az ébresztőszóra.",
+  "voiceForegroundHeld": "A Kiosk Satellite előtérbe léphet, amikor meghall téged.",
+  "voiceForegroundMissing": "Enélkül meghallja az ébresztőszót, de semmi sem történik.",
+  "voiceNotificationHeld": "A folyamatos értesítés, amely lehetővé teszi a háttérben való figyelést.",
+  "voiceNotificationMissing": "Szükséges ahhoz, hogy a háttérben való figyelés megbízhatóan működjön.",
+  "voiceBatteryHeld": "Az Android futni hagyja a figyelőt.",
+  "voiceBatteryMissing": "Enélkül a figyelő néhány óra után leáll.",
+  "voicePermissionDirections": "Ezeket magán az eszközön add meg: húzd be a bal szélről → Beállítások → Voice Satellite → Szükséges rendszerengedélyek.",
+  "voicePermissionsSearch": "A mikrofon és a többi engedély, amelyre az ébresztőszó-érzékelésnek szüksége van."
+}

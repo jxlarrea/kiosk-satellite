@@ -1,0 +1,13 @@
+{
+  "@@locale": "hu",
+  "settingAnalyticsBasicTitle": "Alapvető elemzés",
+  "settingAnalyticsBasicDescription": "Információk az eszközödről, például a modell, az Android-verzió, az alkalmazásverzió, a képernyőméret és a nyelv.",
+  "settingAnalyticsUsageTitle": "Használat",
+  "settingAnalyticsUsageDescription": "Részletek arról, mit használsz a Kiosk Satellite alkalmazással.",
+  "settingAnalyticsDiagnosticsTitle": "Diagnosztika",
+  "settingAnalyticsDiagnosticsDescription": "Összeomlási jelentések megosztása váratlan hibák esetén.",
+  "deviceAnalyticsPage": "Kiosk Satellite Analytics",
+  "deviceAnalyticsIntro": "Oszd meg a telepítésed anonimizált információit, hogy segíts jobbá tenni a Kiosk Satellite alkalmazást, és irányt mutass, mely eszközök és funkciók kapjanak figyelmet.",
+  "deviceAnalyticsLearn": "Ismerd meg, hogyan kezeljük az adataidat",
+  "deviceAnalyticsLearnHelp": "Mit küld a Kiosk Satellite Analytics, és mit nem küld soha."
+}

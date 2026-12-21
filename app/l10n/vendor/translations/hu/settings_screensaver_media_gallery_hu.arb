@@ -1,0 +1,23 @@
+{
+  "@@locale": "hu",
+  "settingScreensaverGalleryItemsTitle": "Fényképek",
+  "settingScreensaverGalleryItemsDescription": "A fényképek és videók, amelyeket ez a képernyővédő váltogat. Az eszköz galériájából választhatók ki; újbóli kiválasztás felülírja a kijelölést.",
+  "settingScreensaverGalleryIntervalTitle": "Másodperc fényképenként",
+  "settingScreensaverGalleryShuffleTitle": "Véletlen sorrend",
+  "settingScreensaverGalleryShuffleDescription": "A kijelölés váltogatása véletlen sorrendben.",
+  "settingScreensaverGalleryTransitionTitle": "Áttűnés",
+  "settingScreensaverGalleryTransitionDescription": "Hogyan adja át az egyik fénykép a helyét a következőnek.",
+  "settingScreensaverGalleryFillTitle": "Képernyő kitöltése",
+  "settingScreensaverGalleryFillDescription": "Kikapcsolva a teljes fényképet fekete sávok között mutatja. Az Okos mód a képernyőhöz közeli arányú fényképeket nagyítja fel, a többit elmosott háttér fölé keretezi. A Mindig minden fényképet felnagyít, levágva, ami nem fér el.",
+  "settingScreensaverGalleryEdgeTapsTitle": "Szélek megérintése diaváltáshoz",
+  "settingScreensaverGalleryEdgeTapsDescription": "A képernyő bal vagy jobb ötödének megérintése az előző vagy következő diát mutatja bezárás helyett.",
+  "screensaverMediaGalleryPage": "Fotógaléria képernyővédő",
+  "screensaverMediaGalleryHint": "Fényképek, időzítés, véletlen sorrend, áttűnés",
+  "screensaverMediaLoadingPhotos": "Fényképek betöltése...",
+  "screensaverMediaCopying": "{index}. fénykép másolása, összesen {total}...",
+  "screensaverMediaCopyFailed": "Nem sikerült másolni a fényképeket",
+  "screensaverMediaSmallerSelection": "Próbálj kisebb kijelölést.",
+  "screensaverMediaNoPhotos": "Nincs kiválasztott fénykép",
+  "screensaverMediaSelected": "{count} kiválasztva",
+  "screensaverMediaPickOnDevice": "Nincs kiválasztva semmi. Válassz az eszközön."
+}

@@ -1,0 +1,9 @@
+{
+  "@@locale": "hu",
+  "voiceFinancialOpen": "Nyitás: {value}",
+  "voiceFinancialHigh": "Maximum: {value}",
+  "voiceFinancialLow": "Minimum: {value}",
+  "voiceFinancialHigh24h": "24 órás maximum: {value}",
+  "voiceFinancialLow24h": "24 órás minimum: {value}",
+  "voiceFinancialMarketCap": "Piaci kap.: {value}"
+}

@@ -1,0 +1,21 @@
+{
+  "@@locale": "hu",
+  "settingNotificationsTransparencyTitle": "Átlátszóság",
+  "settingNotificationsTransparencyDescription": "Átengedi a mögötte lévő képernyőt az értesítési kártyákon. A szöveg és az ikonok tömörek maradnak.",
+  "settingNotificationsBlurTitle": "Háttérelmosás",
+  "settingNotificationsBlurDescription": "Elmossa azt, ami átlátszik egy átlátszó értesítési kártyán. Megjegyzés: Az elmosás nem alkalmazható a Home Assistant vezérlőpultjának felülete fölött.",
+  "settingNotificationsChimeFileTitle": "Értesítési hang",
+  "settingNotificationsChimeFileDescription": "A hangfájlokat az eszköz Android/data/me.jxl.kiosk_satellite/files/sounds mappájából olvassa be, amely a Fájlkezelőből is elérhető.",
+  "settingNotificationsVolumeTitle": "Értesítési hangerő",
+  "settingNotificationsVolumeDescription": "Milyen hangosan szól az értesítési hang, a média- és asszisztenshangerőtől függetlenül.",
+  "settingNotificationsAlarmStreamTitle": "Fő hangerő figyelmen kívül hagyása",
+  "settingNotificationsAlarmStreamDescription": "Az értesítési hang lejátszása az ébresztő adatfolyamán. A fő hangerő így nincs hatással rá.",
+  "esphomeNotifications": "Értesítések",
+  "esphomeNotificationsHelp": "Átlátszóság, elmosás, értesítési hang, tesztértesítés",
+  "esphomeAppearance": "Megjelenés",
+  "esphomeSound": "Hang",
+  "esphomeNotificationTest": "Tesztértesítés",
+  "esphomeNotificationHelp": "Az értesítéseket a Home Assistant küldi a(z) {action} művelettel. A Teszt egyet megjelenít a vezérlőpult fölött.",
+  "esphomeNotificationBody": "Így néz ki és így szól egy Home Assistant-értesítés.",
+  "esphomeNotificationSearch": "Az értesítéseket küldő Home Assistant-művelet és egy gomb egy értesítés megjelenítéséhez."
+}

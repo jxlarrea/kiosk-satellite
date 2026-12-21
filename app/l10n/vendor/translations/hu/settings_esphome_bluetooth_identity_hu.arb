@@ -1,0 +1,23 @@
+{
+  "@@locale": "hu",
+  "esphomeIdentityBthome": "BTHome-érzékelő",
+  "esphomeIdentityXiaomi": "Xiaomi-érzékelő",
+  "esphomeIdentityQingping": "Qingping-érzékelő",
+  "esphomeIdentityGoogleNest": "Google/Nest-eszköz",
+  "esphomeIdentityEddystone": "Eddystone-jeladó",
+  "esphomeIdentityGoogleFastPair": "Google Fast Pair-eszköz",
+  "esphomeIdentityAppleFindMy": "Apple Find My-eszköz",
+  "esphomeIdentityExposure": "Kitettségi értesítés (telefon)",
+  "esphomeIdentityAugustYale": "August/Yale-zár",
+  "esphomeIdentityAmazon": "Amazon-eszköz",
+  "esphomeIdentityTile": "Tile-nyomkövető",
+  "esphomeIdentityInput": "Beviteli eszköz (távirányító/billentyűzet)",
+  "esphomeIdentityHeartRate": "Pulzusérzékelő",
+  "esphomeIdentityEnvironmental": "Környezeti érzékelő",
+  "esphomeIdentityApple": "Apple-eszköz",
+  "esphomeIdentityWindows": "Windows PC",
+  "esphomeIdentitySamsung": "Samsung-eszköz",
+  "esphomeIdentityGoogle": "Google-eszköz",
+  "esphomeIdentityUnknown": "Ismeretlen eszköz",
+  "esphomeIdentityVendor": "{vendor} eszköz"
+}

@@ -1,0 +1,7 @@
+{
+  "@@locale": "hu",
+  "settingHomeLauncherEnabledTitle": "Kezdőképernyőként működjön",
+  "settingHomeLauncherEnabledDescription": "A Kiosk Satellite regisztrálása az eszköz kezdőképernyőjeként: a kioszk rendszerindításkor elindul, és minden kezdőlapgomb-nyomás visszatér hozzá. Kikapcsolja magát, és visszaállítja az előző kezdőképernyő-indítót, ha az alkalmazás ismételten nem tud elindulni.",
+  "settingHomeKeepPinningTitle": "Képernyőrögzítés megtartása",
+  "settingHomeKeepPinningDescription": "A képernyő rögzítése akkor is, amíg a Kiosk Satellite a kezdőképernyő. Natívan blokkolja a legutóbbiakat és a vissza gombot, de visszahozza a rögzítést megerősítő párbeszédablakot az eszközbirtoklás nélküli eszközökön."
+}

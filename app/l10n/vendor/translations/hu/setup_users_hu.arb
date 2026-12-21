@@ -1,0 +1,11 @@
+{
+  "@@locale": "hu",
+  "setupUsersHeading": "Kik használják ezt a kioszkot?",
+  "setupUsersLead": "Ha szeretnéd, most importálhatsz személyeket a Home Assistantból. A naptárakat, a Music Assistantot, a Ground Controlt és az engedélyeket bármikor összekapcsolhatod a Beállítások > Felhasználók és szerepkörök alatt.",
+  "setupUsersHaPeople": "Home Assistant-személyek",
+  "setupUsersSkipHint": "Hagyd ki ezt a lépést, ha egyetlen alapértelmezett, teljes hozzáférésű Adminisztrátor profilt szeretnél, profilváltó nélkül a képernyőn.",
+  "setupUsersNone": "Nem található személyentitás a Home Assistantban. Egy alapértelmezett Adminisztrátor profil lesz használatban, és bármikor hozzáadhatsz felhasználókat a Beállítások > Felhasználók és szerepkörök alatt.",
+  "setupUsersDefaultHeading": "Alapértelmezett profil",
+  "setupUsersDefaultHelp": "Ez a profil aktív, amikor a kioszk elindul vagy tétlen állapotba kerül. Közös fali panelen válaszd a Vendéget a látogatók korlátozásához.",
+  "setupUsersGuestOption": "Vendég (korlátozott engedélyek)"
+}

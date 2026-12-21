@@ -1,0 +1,18 @@
+{
+  "@@locale": "hu",
+  "settingTodoOpenOnTitle": "Megnyitás ezen",
+  "settingTodoOpenOnDescription": "A lista, amellyel a nézet indul.",
+  "todoOpenOnFirst": "Az első lista",
+  "todoOpenOnLast": "Az utoljára megnyitott lista",
+  "settingTodoAddAgainDescription": "Hozzáadás közben felajánlja a korábban elvégzett elemeket.",
+  "settingTodoAllowEditTitle": "Elemek hozzáadásának és szerkesztésének engedélyezése",
+  "settingTodoAllowEditDescription": "Hozzáadja a hozzáadás mezőt és az elemszerkesztőt.",
+  "settingTodoAllowDeleteTitle": "Elemek törlésének engedélyezése",
+  "settingTodoAllowDeleteDescription": "Hozzáadja a Törlés és az Elvégzettek törlése lehetőséget.",
+  "settingTodoFaceFocusDescription": "A kioszkon felismert személy listájával nyílik meg.",
+  "settingKioskAllowTodoDescription": "A teendőlisták megnyitása a kioszk menüjéből.",
+  "settingsMenuTodoSummary": "Teendőlisták a Home Assistantból",
+  "fleetTheListsHiddenOnAKiosk": "a kioszkon elrejtett listák",
+  "settingVisionMatchLinkTodoFocusDescription": "Teendők > Ground Control Vision Match",
+  "gestureOpenTodo": "Teendőlisták megnyitása"
+}

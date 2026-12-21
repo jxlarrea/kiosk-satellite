@@ -1,0 +1,15 @@
+{
+  "@@locale": "hu",
+  "fleetFleetManagementNeedsTheRemoteAdmin": "A Flottakezeléshez kell a távoli adminisztráció",
+  "fleetKiosksFindEachOtherThroughItTurnOnRemote": "A kioszkok ezen keresztül találják meg egymást. Kapcsold be a Távoli kezelést és a Más kioszkok keresését az Eszköz alatt, majd gyere vissza.",
+  "fleetLeadThisFleet": "Légy ennek a flottának a vezetője",
+  "fleetSyncThisKioskSSettingsToItsFollowersRequires": "Szinkronizáld ennek a kioszknak a beállításait a követőire. Minden kioszknak ugyanazt a verziót kell futtatnia.",
+  "fleetAKioskThatFollowsALeaderCannotLead": "A vezetőt követő kioszk nem lehet vezető.",
+  "fleetFollowers": "Követők",
+  "fleetProfiles": "Profilok",
+  "fleetLeader": "Vezető",
+  "fleetLearnWhichSettingsSyncAndWhichDoNotIn": "Tudd meg, mely beállítások szinkronizálódnak és melyek nem, a ",
+  "fleetFleetManagementDocumentation": "Flottakezelés dokumentációjában",
+  "fleetMore": "Továbbiak",
+  "fleetSearchFollowers": "Azok a kioszkok, amelyeket ez vezet, az állapotuk és egy mód új hozzáadására."
+}

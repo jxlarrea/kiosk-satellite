@@ -1,0 +1,23 @@
+{
+  "@@locale": "hu",
+  "gestureValid": "Rendben van.",
+  "gestureValidationFailed": "Nem sikerült ellenőrizni.",
+  "gestureDomainMissing": "A(z) {value} tartomány nem található.",
+  "gestureServiceMissing": "A(z) {value} szolgáltatás nem található.",
+  "gestureEntityMissing": "A(z) {value} entitás nem található.",
+  "gestureEntityRequired": "Adj meg egy {domain}.* entitást.",
+  "gestureScriptEntity": "Szkriptentitás",
+  "gestureAutomationEntity": "Automatizálási entitás",
+  "gestureEntityOptional": "Entitás (nem kötelező)",
+  "gestureServiceData": "Szolgáltatási adatok (nem kötelező)",
+  "gestureServiceTitle": "Home Assistant szolgáltatás hívása",
+  "gestureServiceJson": "A szolgáltatási adatoknak JSON-objektumnak kell lenniük.",
+  "gestureEventType": "Eseménytípus",
+  "gestureEventData": "Eseményadatok (nem kötelező)",
+  "gestureEventTitle": "Home Assistant esemény kiváltása",
+  "gestureEventRequired": "Az eseménytípus megadása kötelező.",
+  "gestureEventJson": "Az eseményadatoknak JSON-objektumnak kell lenniük.",
+  "gestureServiceSearch": "Szolgáltatások keresése",
+  "gestureServiceChoose": "Válassz szolgáltatást",
+  "gestureServiceNoEntity": "Ez a szolgáltatás nem használja"
+}

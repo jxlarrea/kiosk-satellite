@@ -1,0 +1,11 @@
+{
+  "@@locale": "hu",
+  "fleetUpdateTheFleet": "A flotta frissítése",
+  "fleetUpdateTheWholeFleetToTheKioskSatelliteVersion": "A teljes flotta frissítése a flottavezetőn futó Kiosk Satellite verzióra.",
+  "fleetKeepFollowersOnThisVersion": "A követők ezen a verzión tartása",
+  "fleetAutomaticallyUpdateAllFollowersToTheKioskSatelliteVersion": "Minden követő automatikus frissítése a flottavezetőn futó Kiosk Satellite verzióra.",
+  "fleetNothingToUpdate": "Nincs frissítenivaló",
+  "fleetUpdating": "Frissítés",
+  "fleetNamesInstalling": "{names}: telepítés folyamatban.",
+  "fleetSearchUpdates": "Telepítsd az egyes követőknek felkínált kiadást, majd ide is."
+}

@@ -1,0 +1,12 @@
+{
+  "@@locale": "hu",
+  "logsWebConsole": "Webkonzol",
+  "logsDock": "Rögzítés az élő oldal fölé",
+  "logsNoOutput": "Még nincs konzolkimenet",
+  "logsShareSubject": "Kiosk Satellite konzolnapló",
+  "logsInput": "JavaScript futtatása az oldalon",
+  "logsInputHistory": "JavaScript futtatása az oldalon (Enter: futtatás, Fel/Le: előzmények)",
+  "logsRun": "Futtatás",
+  "logsEvaluationFailed": "kiértékelés sikertelen",
+  "logsDeviceUnreachable": "az eszköz nem érhető el"
+}

@@ -1,0 +1,17 @@
+{
+  "@@locale": "hu",
+  "settingScreensaverDismissOnMotionTitle": "Bezárás mozgásra",
+  "settingScreensaverDismissOnMotionDescription": "A kamera figyelése, amíg a képernyővédő aktív, és a képernyő felébresztése, amikor valaki közeledik. A kamera csak a képernyővédő alatt fut.",
+  "settingScreensaverDismissOnMotionScreenOffOnlyTitle": "Csak kikapcsolt képernyőnél",
+  "settingScreensaverDismissOnMotionScreenOffOnlyDescription": "A képernyővédő látható marad, ha mozgást érzékel, amíg a képernyő be van kapcsolva. Amint a képernyő kikapcsol, az érzékelés felébreszti a vezérlőpultot. Az érintés továbbra is bezárja a képernyővédőt.",
+  "settingScreensaverPostponeOnMotionTitle": "Képernyővédő elhalasztása mozgásra",
+  "settingScreensaverPostponeOnMotionDescription": "A képernyővédő aktiválásának késleltetése mozgás érzékelésekor. FIGYELMEZTETÉS: Folyamatosan futtatja a kamerát.",
+  "screensaverDetectionMotionPage": "Mozgásérzékelés",
+  "screensaverDetectionMotionHint": "A képernyővédő bezárása vagy elhalasztása mozgásra",
+  "screensaverDetectionMotionTuning": "A mozgásérzékelés a Kamerabeállításokban hangolható.",
+  "settingMotionUseEntityTitle": "Home Assistant-entitás használata",
+  "settingMotionUseEntityDescription": "Mozgás érzékelése Home Assistant-érzékelővel a kamera helyett.",
+  "settingMotionEntityTitle": "Mozgásérzékelő entitása",
+  "settingMotionEntityDescription": "A követendő Home Assistant foglaltság-, mozgás- vagy jelenlétérzékelő.",
+  "screensaverDetectionExternalMotionHeading": "Külső mozgásérzékelő"
+}

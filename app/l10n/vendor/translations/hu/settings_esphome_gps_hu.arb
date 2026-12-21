@@ -1,0 +1,16 @@
+{
+  "@@locale": "hu",
+  "settingLocationEnabledTitle": "Hely jelentése",
+  "settingLocationEnabledDescription": "Beolvassa a GPS-pozíciót, és szélesség, hosszúság, pontosság, magasság és sebesség szenzorokként szolgáltatja a Home Assistant felé. A be- vagy kikapcsolás újraregisztrálja az ESPHome eszközt.",
+  "settingLocationIntervalTitle": "Frissítési időköz",
+  "settingLocationIntervalDescription": "Másodpercek a pozícióbeolvasások között.",
+  "esphomeGps": "GPS-szenzor",
+  "esphomeGpsHelp": "GPS-szenzoradatok elérhetővé tétele a Home Assistant számára",
+  "esphomeLocationOff": "Kikapcsolva.",
+  "esphomeLocationWaiting": "Várakozás az első pozícióra. Szabad ég alatt a hidegindítás néhány percet is igénybe vehet.",
+  "esphomeCoordinates": "Utolsó koordináták",
+  "esphomeLocationDenied": "A helymeghatározási engedély nincs megadva.",
+  "esphomeLocationAbsent": "Nincs GPS-vevő.",
+  "esphomeLocationError": "A GPS nem érhető el: {error}",
+  "esphomeLocationUnsupported": "Ezen az eszközön nem érhető el: nincs GPS-vevője."
+}

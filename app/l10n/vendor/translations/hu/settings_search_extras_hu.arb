@@ -1,0 +1,21 @@
+{
+  "@@locale": "hu",
+  "searchInstallApk": "Tölts fel egy Kiosk Satellite APK-t a távoli adminisztráción keresztül, és telepítsd.",
+  "searchPermissionsHelp": "Minden Android-engedély, amelyet az alkalmazás használhat, az állapotával: mikrofon, kamera, értesítések, korlátlan akkumulátorhasználat, megjelenítés más alkalmazások felett, rendszerbeállítások módosítása, rendszerfelület-védelem, eszközadminisztrátor, minden fájl elérése, használati adatok elérése és hely.",
+  "searchServiceStatus": "Szolgáltatás állapota",
+  "searchServiceHelp": "Fut-e a Kiosk Satellite Service, és mit tart életben.",
+  "searchServicePermissions": "Az engedélyek, amelyekre a Kiosk Satellite Service-nek szüksége van.",
+  "searchIntercomKiosks": "Ismert kioszkok, és hogy mindegyik tud-e hívást fogadni.",
+  "searchHaValidate": "Ellenőrizd az URL-t és a tokent a Home Assistantoddal szemben.",
+  "searchHaProxy": "Szolgálj ki egy sima http-s Home Assistantot biztonságos proxyn keresztül az alkalmazáson belül.",
+  "searchHaDashboard": "Válaszd ki a vezérlőpultot és a nézetet, amelyet a kioszk mutat.",
+  "searchKioskPermissions": "Az engedélyek, amelyekre a kioszk- és zárolási védelem támaszkodik.",
+  "searchHomeStatus": "Kezdőképernyő állapota",
+  "searchHomeHelp": "A Kiosk Satellite-e az eszköz kezdőképernyője, és hol fejezheted be alapértelmezettként való beállítását.",
+  "searchMasterVolume": "Az eszköz hangereje, amely alatt a média- és asszisztenscsúszkák méreteződnek.",
+  "searchSmallClock": "Óra widget a képernyővédő egyik sarkában.",
+  "searchBattery": "Akkumulátor widget a képernyővédő egyik sarkában: ennek az eszköznek a saját töltöttsége.",
+  "searchWeatherForecast": "Előrejelzés widget a képernyővédő egyik sarkában: a következő napok, a legmagasabb és legalacsonyabb hőmérsékleteikkel.",
+  "searchPersonPermission": "A Naplóhozzáférés engedély, amelyre az eszköz személyérzékelőjének szüksége van.",
+  "searchSonosSpeakers": "A Sonos hangszórók, amelyeket ez az eszköz ismer, a hálózat keresése és egy címmező."
+}

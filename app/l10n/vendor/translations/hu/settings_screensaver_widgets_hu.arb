@@ -1,0 +1,23 @@
+{
+  "@@locale": "hu",
+  "settingScreensaverWidgetsEnabledTitle": "Képernyővédő-widgetek engedélyezése",
+  "settingScreensaverWidgetsEnabledDescription": "Kis átfedések a képernyővédő sarkaiban.",
+  "settingScreensaverWidgetsTitle": "Widgetek",
+  "settingScreensaverWidgetsDescription": "Kis átfedések a képernyővédő sarkaiban.",
+  "settingScreensaverWidgetScaleTitle": "Globális widgetméretezés",
+  "settingScreensaverWidgetScaleDescription": "Minden widget együttes méretezése, hogy jobban illeszkedjen a képernyőméretedhez. Minden widget megtartja a saját méretarányát a többihez képest.",
+  "settingScreensaverWidgetFontTitle": "Globális betűtípus",
+  "settingScreensaverWidgetFontDescription": "A betűtípus, amellyel minden widget megjelenik. Egy widget sajátot is választhat.",
+  "settingScreensaverWidgetFontWeightTitle": "Globális betűvastagság",
+  "settingScreensaverWidgetFontWeightDescription": "Milyen vastagon jelenik meg minden widget szövege. Az alapértelmezés minden sor saját vastagsága. Egy widget sajátot is választhat.",
+  "settingScreensaverWidgetTextShadowTitle": "Szöveg vetett árnyéka",
+  "settingScreensaverWidgetTextShadowDescription": "Vetett árnyék hozzáadása a widgetszöveghez az olvashatóságért a fotókon.",
+  "settingScreensaverVignetteStrengthTitle": "Vignettálás erőssége",
+  "settingScreensaverVignetteStrengthDescription": "A widgetek mögötti árnyékolás sötétsége az olvashatóságért világos fotókon. A 0 kikapcsolja.",
+  "screensaverOverlayWidgetsEmpty": "Még nincsenek widgetek",
+  "screensaverOverlayShow": "Widget megjelenítése",
+  "screensaverOverlayRemove": "Widget eltávolítása",
+  "screensaverOverlayAdd": "Widget hozzáadása",
+  "screensaverOverlayAddHelp": "Kis óra, időjárás, akkumulátor vagy entitás egy sarokban.",
+  "screensaverOverlayWidgetsHint": "Sarokátfedések és méretezésük"
+}

@@ -1,0 +1,18 @@
+{
+  "@@locale": "hu",
+  "settingLauncherEnabledTitle": "Alkalmazásindító engedélyezése",
+  "settingLauncherEnabledDescription": "Nyisd meg a telepített alkalmazások kiválasztott készletét a kioszkról.",
+  "settingLauncherAppsDescription": "Azok az alkalmazások, amelyeket az indító kínál.",
+  "settingLauncherDisplayTitle": "Alkalmazások megnyitása ezen a kijelzőn",
+  "settingLauncherDisplayDescription": "A kijelző, amelyen az alkalmazások megnyílnak.",
+  "launcherDisplayMissing": "Ez a kijelző nincs csatlakoztatva. Az alkalmazások a kioszk kijelzőjén nyílnak meg.",
+  "launcherDisplayPerApp": "Kijelző alkalmazásonként",
+  "launcherDisplayPerAppHint": "Az Alapértelmezett a fent kiválasztott kijelzőt követi.",
+  "launcherDisplayDefault": "Alapértelmezett",
+  "settingLauncherAutoReturnTitle": "Automatikus visszatérés",
+  "settingLauncherAutoReturnDescription": "Térj vissza a kioszkhoz, amint a másik alkalmazást egy ideje nem érintették.",
+  "settingLauncherAutoReturnSecondsTitle": "Visszatérés ennyi idő után (másodperc)",
+  "settingLauncherAutoReturnSecondsDescription": "Érintés nélküli idő a másik alkalmazásban, mielőtt a kioszk visszatér.",
+  "settingLauncherAutoReturnHoldTitle": "Várakozás média és hívások közben",
+  "settingLauncherAutoReturnHoldDescription": "Ne térj vissza videó, zene vagy hívások közben."
+}

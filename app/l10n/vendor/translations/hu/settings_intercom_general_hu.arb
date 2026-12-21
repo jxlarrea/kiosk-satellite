@@ -1,0 +1,20 @@
+{
+  "@@locale": "hu",
+  "settingIntercomEnabledTitle": "Kaputelefon engedélyezése",
+  "settingIntercomEnabledDescription": "Hívd a hálózat többi kioszkját, és fogadd a hívásaikat.",
+  "settingIntercomKeyTitle": "Kaputelefonkulcs",
+  "settingIntercomKeyDescription": "Az azonos kulcsú kioszkok hívhatják egymást. A Flottakezelés szinkronizálhatja.",
+  "settingIntercomKeyPlaceholder": "A kaputelefon engedélyezésekor jön létre",
+  "intercomNeedsAdmin": "A kaputelefonhoz szükség van a távoli adminisztrációra",
+  "intercomAdminHelp": "A kioszkok ezen keresztül találják meg és érik el egymást. Kapcsold be az Eszköz alatt a Távoli kezelést és a További kioszkok keresését, majd gyere vissza.",
+  "intercomChangeKey": "Kulcs módosítása",
+  "intercomChangeKeyHelp": "Illeszd be a kulcsot egy másik kioszkról, vagy készíts újat.",
+  "intercomChange": "Módosítás",
+  "intercomKeyWarning": "Az ezzel a kulccsal rendelkező kioszkok hívhatják egymást. Egy új kulcs leválasztja ezt a kioszkot a többiről, amíg azok is meg nem kapják.",
+  "intercomRegenerate": "Újragenerálás",
+  "intercomKeyChanged": "A kulcs módosult",
+  "intercomNotSet": "Nincs beállítva",
+  "intercomOpen": "Megnyitás",
+  "settingIntercomTlsTitle": "Kommunikáció titkosítása",
+  "settingIntercomTlsDescription": "TLS használata a kioszkok közötti kaputelefonhívások titkosításához. A hívásban részt vevő minden kioszkon engedélyezni kell."
+}

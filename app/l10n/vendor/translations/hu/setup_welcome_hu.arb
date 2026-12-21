@@ -1,0 +1,23 @@
+{
+  "@@locale": "hu",
+  "setupRemoteHeading": "Távoli adminisztráció",
+  "setupTitle": "Állítsd be a\nKiosk Satellite alkalmazást",
+  "setupWelcomeLead": "Alakítsd ezt a táblagépet Home Assistant kioszkká. A beállítás néhány percet vesz igénybe, és ez a varázsló végigvezet rajta.",
+  "setupDeviceName": "Eszköz neve",
+  "setupDeviceNameHelp": "Ahogyan ezt a kioszkot hívják a Home Assistantban, a távoli adminisztrációban és a hálózaton. Bármikor módosítható a Beállítások, Eszköz alatt.",
+  "setupEnableRemote": "Távoli adminisztráció engedélyezése",
+  "setupEnableRemoteHelp": "A beállítás után is kezeld ezt a kioszkot webböngészőből, ahol sokkal könnyebb beilleszteni a Home Assistant hozzáférési tokent.",
+  "setupRemotePassword": "Távoli adminisztráció jelszava",
+  "setupRestoreHeading": "Biztonsági mentés visszaállítása",
+  "setupRestore": "Visszaállítás konfigurációs fájlból",
+  "setupRestoreHelp": "Importálj egy Kiosk Satellite alkalmazásból exportált konfigurációt, és hagyd ki a varázsló többi részét. A beállítások, a vezérlőpult és a bejelentkezés is átjön.",
+  "setupServicePermissions": "Ajánlott szolgáltatási engedélyek",
+  "setupPasswordShort": "A jelszó túl rövid",
+  "setupPasswordMinimum": "Használj legalább 4 karaktert.",
+  "setupRemoteAddress": "Ezt a beállítást távolról, webböngészőből is folytathatod ezen a címen: {address}, függetlenül attól, hogy a fenti kapcsoló be van-e kapcsolva.",
+  "remoteWelcomeTitle": "Üdvözöl a Kiosk Satellite",
+  "remoteWelcomePassword": "Ez a táblagép beállításra vár. Először védd meg ezt a távoli adminisztrációt jelszóval.",
+  "remoteWelcomeReady": "Ez a táblagép beállításra vár. A távoli adminisztráció jelszava már be van állítva; írj be itt egy újat a módosításához.",
+  "remoteInitialPassword": "Adminisztrációs jelszó (legalább 4 karakter)",
+  "remoteNewPassword": "Új adminisztrációs jelszó (hagyd üresen az aktuális megtartásához)"
+}

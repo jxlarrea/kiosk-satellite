@@ -1,0 +1,20 @@
+{
+  "@@locale": "hu",
+  "drawerVersion": "{version} verzió",
+  "drawerUpdateAvailable": "Frissítés érhető el",
+  "drawerUpdateInstall": "{version} verzió · koppints a telepítéshez",
+  "drawerUpdateChecking": "Frissítések keresése…",
+  "drawerUpdateCurrent": "Naprakész",
+  "drawerUpdateCurrentHelp": "A legújabb verziót használod.",
+  "drawerUpdateCheckFailed": "A frissítéskeresés sikertelen",
+  "drawerUpdateOffline": "Online van az eszköz?",
+  "drawerUpdateTo": "Frissítés erre: {version}",
+  "drawerUpdateInstructions": "A letöltés a Frissítés gombra indul. Az Android megerősítést kér a telepítéshez.",
+  "drawerUpdateRelaunch": "A „Megjelenítés más alkalmazások felett” engedély nélkül az alkalmazás frissítés után nem tudja újra megnyitni magát.",
+  "drawerUpdate": "Frissítés",
+  "drawerUpdateDownloading": "Frissítés letöltése",
+  "drawerUpdateStarting": "Indítás…",
+  "drawerUpdateFailed": "A frissítés sikertelen",
+  "drawerUpdates": "Frissítések",
+  "drawerNoReleaseNotes": "Nincs kiadási megjegyzés."
+}

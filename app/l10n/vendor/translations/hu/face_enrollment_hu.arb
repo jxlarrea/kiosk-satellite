@@ -1,0 +1,23 @@
+{
+  "@@locale": "hu",
+  "faceEnrollTitle": "Arcrögzítés: {name}",
+  "faceEnrollStepOf": "{step}. lépés / {total}",
+  "faceEnrollStepLook": "Nézz a képernyőre",
+  "faceEnrollStepSideA": "Fordítsd kissé oldalra a fejed",
+  "faceEnrollStepSideB": "Most kissé a másik oldalra",
+  "faceEnrollStepFar": "Lépj egyet hátra",
+  "faceEnrollHintNoFace": "Nincs arc a képben",
+  "faceEnrollHintSeveral": "Csak egy személy legyen a képben",
+  "faceEnrollHintCloser": "Gyere kissé közelebb",
+  "faceEnrollHintFarther": "Lépj még kissé hátra",
+  "faceEnrollHintTurnMore": "Fordulj még egy kicsit",
+  "faceEnrollHintTurnLess": "Fordulj vissza egy kicsit",
+  "faceEnrollHintOtherSide": "Most a másik oldalra",
+  "faceEnrollHintDark": "Túl sötét van, nem látszik az arcod",
+  "faceEnrollHintOtherFace": "Ez egy másik arc",
+  "faceEnrollSaved": "{name} arca rögzítve",
+  "faceEnrollSavedPartly": "Az arc egy része rögzült. A befejezéshez rögzítsd újra.",
+  "faceEnrollTooShort": "Az arc nem volt elég sokáig látható. Semmi sem mentődött el.",
+  "faceEnrollUnavailable": "Az arcfelismeréshez bekapcsolt Vision Match és Face Recognition funkcióval rendelkező Ground Control szükséges.",
+  "faceEnrollLost": "A Ground Control kapcsolata megszakadt. Semmi sem mentődött el."
+}
