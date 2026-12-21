@@ -146,6 +146,8 @@ The Clock and weather card lists the days of the weather entity's daily forecast
 
 The Digital clock card centers its title, its time and its date. **Alignment** in its settings puts all three on the **Left** or the **Right** edge of the card, such as a large clock on the left of a view with the weather on its right.
 
+The Digital clock card draws in the skin's font with a light time. **Font Family** in its settings picks one of the [Clock screensaver's fonts](screensavers.md#clock) for the title, the time and the date. **Font weight** sets how heavy the time is, from **Light** to **Black**. **Bold** and **Black** make the date heavier too, which helps a clock over a busy background picture stay readable from across the room. **Default** in either row keeps the card as it is, except that Nunito is bold until a weight is set. A font with a single weight, such as LCD or Casual, only gets heavier at **Bold** and **Black**.
+
 An entity with a picture, such as a person with a photo, shows the picture in place of its icon in Entities and Glance cards, as in Home Assistant. A Tile card shows it with **Show entity picture**. An icon set on the card or the entity in the card's list replaces the picture.
 
 A Button card shows its entity's icon and name. **Show name**, **Show icon** and **Show state** under **Appearance** pick what it shows, such as the icon alone on a small button or the name alone on a wide one.

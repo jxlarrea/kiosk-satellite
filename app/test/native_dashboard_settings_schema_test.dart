@@ -374,6 +374,58 @@ void main() {
     expect(clockAlignment.apply!('end')['alignment'], 'end');
     // Center writes nothing.
     expect(row(of(left), 'alignment').apply!('center'), clock);
+
+    // A Digital clock's font and font weight are the Clock screensaver's,
+    // with Default first for the skin's font and a light time (#2055).
+    final font = row(of(clock), 'font');
+    expect(font.kind, 'select');
+    expect(font.title, 'Font Family');
+    expect(font.value, 'default');
+    expect(font.options, [
+      ('default', 'Default'),
+      ('rubik', 'Rubik'),
+      ('nunito', 'Nunito'),
+      ('inter', 'Inter'),
+      ('oswald', 'Oswald'),
+      ('roboto_slab', 'Roboto Slab'),
+      ('system', 'System'),
+      ('serif', 'Serif'),
+      ('condensed', 'Condensed'),
+      ('monospace', 'Monospace'),
+      ('casual', 'Casual'),
+      ('cursive', 'Cursive'),
+      ('lcd', 'LCD'),
+    ]);
+    final slab = font.apply!('roboto_slab');
+    expect(slab['font'], 'roboto_slab');
+    expect(row(of(slab), 'font').value, 'roboto_slab');
+    // Default writes nothing, and a font the app lacks reads as Default.
+    expect(row(of(slab), 'font').apply!('default'), clock);
+    expect(row(of({...clock, 'font': 'comic'}), 'font').value, 'default');
+
+    final weight = row(of(clock), 'font_weight');
+    expect(weight.kind, 'select');
+    expect(weight.title, 'Font weight');
+    expect(weight.value, 'default');
+    expect(weight.options, [
+      ('default', 'Default'),
+      ('light', 'Light'),
+      ('regular', 'Regular'),
+      ('medium', 'Medium'),
+      ('bold', 'Bold'),
+      ('black', 'Black'),
+    ]);
+    final bold = weight.apply!('bold');
+    expect(bold['font_weight'], 'bold');
+    expect(row(of(bold), 'font_weight').value, 'bold');
+    expect(row(of(bold), 'font_weight').apply!('default'), clock);
+    expect(
+      row(of({...clock, 'font_weight': 'heavy'}), 'font_weight').value,
+      'default',
+    );
+    // Only the Digital clock has them.
+    expect(has(of({'type': 'clock-weather'}), 'font'), isFalse);
+    expect(has(of({'type': 'clock-weather'}), 'font_weight'), isFalse);
   });
 
   testWidgets('a badge has colors by state of its own', (tester) async {

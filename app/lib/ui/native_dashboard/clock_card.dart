@@ -5,6 +5,8 @@ import 'package:intl/intl.dart';
 
 import '../../core/locale_dates.dart';
 import '../../managers/native_dashboards/dashboard_model.dart';
+import '../../managers/settings/definitions.dart' show fontFamilyOptions;
+import '../clock_faces.dart';
 import 'dashboard_cards.dart';
 import 'dashboard_theme.dart';
 
@@ -42,6 +44,42 @@ class ClockSizes {
       (dated ? dateLine + 2 : 0);
 }
 
+/// A Digital clock card's `font`, one of the Clock screensaver's Font
+/// Family values, or null for the skin's own font (#2055).
+String? clockCardFont(Map<String, Object?> config) {
+  final font = config['font'];
+  return font is String && fontFamilyOptions.contains(font) ? font : null;
+}
+
+/// The family a Digital clock card's [font] draws in, or null for the
+/// skin's own. System is Android's default family by name, since no family
+/// at all would leave the card in the skin's font.
+String? clockCardFontFamily(String? font) => switch (font) {
+  null => null,
+  'system' => 'sans-serif',
+  _ => clockFontFamily(font),
+};
+
+/// The weight of a Digital clock card's time: its `font_weight`, or the
+/// weight of its font, which is light for every font but Nunito (#2055).
+FontWeight clockCardWeight(Map<String, Object?> config) =>
+    clockWeightOverride('${config['font_weight'] ?? ''}') ??
+    switch (clockCardFont(config)) {
+      null => FontWeight.w300,
+      final font => clockFontWeight(font),
+    };
+
+/// The weight of a Digital clock card's date, or null for its own, which
+/// is medium. A `font_weight` heavier than that makes the date heavier
+/// too, and a lighter one leaves it, since small text gets harder to read
+/// as it gets thinner.
+FontWeight? clockCardDateWeight(Map<String, Object?> config) {
+  final weight = clockWeightOverride('${config['font_weight'] ?? ''}');
+  return weight != null && weight.value > FontWeight.w500.value
+      ? weight
+      : null;
+}
+
 /// The height a Digital clock card takes sized to its content.
 double clockHeight(DashboardCard card, DashboardMetrics m) =>
     ClockSizes(card, m).height;
@@ -50,9 +88,11 @@ double clockHeight(DashboardCard card, DashboardMetrics m) =>
 /// the time at its `clock_size`, with seconds (`show_seconds`) and in the
 /// device's format unless `time_format` is 12 or 24, and the date under
 /// it with `show_date`. Its lines are centered, or share the card's left
-/// or right edge with an `alignment` of `start` or `end`. It ticks on the
-/// second only while it shows seconds, and not at all while its view is
-/// offstage.
+/// or right edge with an `alignment` of `start` or `end`. A `font` draws
+/// all three in one of the Clock screensaver's fonts in place of the
+/// skin's, and a `font_weight` sets how heavy the time is. It ticks on
+/// the second only while it shows seconds, and not at all while its view
+/// is offstage.
 class DigitalClockCard extends StatefulWidget {
   const DigitalClockCard({super.key, required this.card, required this.scope});
 
@@ -133,6 +173,11 @@ class _DigitalClockCardState extends State<DigitalClockCard> {
       'end' => Alignment.centerRight,
       _ => Alignment.center,
     };
+    // The card's own font and weight, the skin's font and a light time
+    // until set (#2055).
+    final font = clockCardFont(config);
+    final family = clockCardFontFamily(font);
+    final weight = clockCardWeight(config);
     return CardShell(
       scope: scope,
       child: Padding(
@@ -149,7 +194,7 @@ class _DigitalClockCardState extends State<DigitalClockCard> {
                     title,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: scope.secondaryText,
+                    style: scope.secondaryText.copyWith(fontFamily: family),
                   ),
                 ),
               ),
@@ -177,7 +222,13 @@ class _DigitalClockCardState extends State<DigitalClockCard> {
                     maxLines: 1,
                     style: TextStyle(
                       fontSize: z.timeFont,
-                      fontWeight: FontWeight.w300,
+                      fontFamily: family,
+                      fontWeight: weight,
+                      // Inter's cut for large type, as on the Clock
+                      // screensaver.
+                      fontVariations: font == null
+                          ? null
+                          : clockFontVariations(clockOpticalSize(font), weight),
                       color: t.text,
                       height: 1,
                       // The digits keep their width as they change.
@@ -197,7 +248,11 @@ class _DigitalClockCardState extends State<DigitalClockCard> {
                     fullDate(now),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: scope.bodyText.copyWith(color: t.muted),
+                    style: scope.bodyText.copyWith(
+                      color: t.muted,
+                      fontFamily: family,
+                      fontWeight: clockCardDateWeight(config),
+                    ),
                   ),
                 ),
               ),

@@ -505,6 +505,8 @@ Takes any other key too, for its templates to read as `config`.
 | `show_seconds` | `true` or `false` |
 | `show_date` | `true` or `false` |
 | `alignment` | `start`, `center`, `end` |
+| `font` | `default`, `rubik`, `nunito`, `inter`, `oswald`, `roboto_slab`, `system`, `serif`, `condensed`, `monospace`, `casual`, `cursive`, `lcd` |
+| `font_weight` | `default`, `light`, `regular`, `medium`, `bold`, `black` |
 
 ### Gauge
 

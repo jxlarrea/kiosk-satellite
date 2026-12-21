@@ -15,7 +15,7 @@
 library;
 
 import '../settings/definitions.dart'
-    show isPluginDashboardSkin, nativeDashboardsTheme;
+    show fontFamilyOptions, isPluginDashboardSkin, nativeDashboardsTheme;
 import 'dashboard_editing.dart' show cardEntityDomains, cardNeedsEntity;
 import 'dashboard_energy.dart';
 import 'dashboard_model.dart';
@@ -771,6 +771,12 @@ final Map<String, Map<String, Field>> cardFields = {
     'show_seconds': _flag,
     'show_date': _flag,
     'alignment': _ends,
+    // The Clock screensaver's Font Family and Font weight values (#2055).
+    'font': Field('s', values: ['default', ...fontFamilyOptions]),
+    'font_weight': Field(
+      's',
+      values: ['default', 'light', 'regular', 'medium', 'bold', 'black'],
+    ),
   },
   'gauge': const {
     'entity': _entity,

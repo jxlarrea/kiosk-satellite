@@ -362,6 +362,8 @@ final _samples = <String, Map<String, Object?>>{
     'show_seconds': true,
     'show_date': true,
     'alignment': 'end',
+    'font': 'oswald',
+    'font_weight': 'bold',
   },
   'gauge': {
     'entity': 'sensor.a',

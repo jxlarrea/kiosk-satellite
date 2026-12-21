@@ -8373,6 +8373,130 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('a digital clock draws in its font and font weight', (
+      tester,
+    ) async {
+      // The skin's font and a light time until set, then one of the Clock
+      // screensaver's fonts and weights (#2055).
+      const title = 'Kitchen time';
+      TextStyle styleOf(bool Function(String) matches) {
+        final found = find.byWidgetPredicate(
+          (w) => w is RichText && matches(w.text.toPlainText()),
+        );
+        expect(found, findsOneWidget);
+        return tester.widget<RichText>(found).text.style!;
+      }
+
+      Future<List<TextStyle>> styles({String? font, String? weight}) async {
+        await pumpCard(tester, {
+          'type': 'clock',
+          'title': title,
+          'time_format': '24',
+          'show_date': true,
+          'font': ?font,
+          'font_weight': ?weight,
+        });
+        expect(tester.takeException(), isNull);
+        final date = fullDate(DateTime.now());
+        return [
+          styleOf((t) => t == title),
+          styleOf(RegExp(r'^\d\d:\d\d$').hasMatch),
+          styleOf((t) => t == date),
+        ];
+      }
+
+      // As it was drawn before the keys: no family of the card's own, a
+      // light time and a medium date.
+      final [plainTitle, plainTime, plainDate] = await styles();
+      expect(plainTime.fontWeight, FontWeight.w300);
+      expect(plainTime.fontVariations, isNull);
+      expect(plainDate.fontWeight, FontWeight.w500);
+      for (final values in [
+        (font: 'default', weight: 'default'),
+        (font: 'comic', weight: 'heavy'),
+      ]) {
+        final [t, time, date] = await styles(
+          font: values.font,
+          weight: values.weight,
+        );
+        expect(t.fontFamily, plainTitle.fontFamily);
+        expect(time.fontFamily, plainTime.fontFamily);
+        expect(time.fontWeight, FontWeight.w300);
+        expect(date.fontFamily, plainDate.fontFamily);
+        expect(date.fontWeight, FontWeight.w500);
+      }
+
+      // A weight is the time's. The date follows a heavier one and keeps
+      // its own under a lighter one.
+      for (final (name, weight, dateWeight) in [
+        ('light', FontWeight.w300, FontWeight.w500),
+        ('regular', FontWeight.w400, FontWeight.w500),
+        ('medium', FontWeight.w500, FontWeight.w500),
+        ('bold', FontWeight.w700, FontWeight.w700),
+        ('black', FontWeight.w900, FontWeight.w900),
+      ]) {
+        final [t, time, date] = await styles(weight: name);
+        expect(time.fontWeight, weight, reason: name);
+        expect(date.fontWeight, dateWeight, reason: name);
+        expect(t.fontWeight, plainTitle.fontWeight, reason: name);
+        expect(time.fontFamily, plainTime.fontFamily, reason: name);
+      }
+
+      // A font is the title's, the time's and the date's.
+      for (final (name, family) in [
+        ('rubik', 'Rubik'),
+        ('oswald', 'Oswald'),
+        ('roboto_slab', 'RobotoSlab'),
+        ('serif', 'serif'),
+        ('lcd', 'DSEG14'),
+        // Android's default family by name, where no family would leave
+        // the skin's.
+        ('system', 'sans-serif'),
+      ]) {
+        final all = await styles(font: name);
+        for (final style in all) {
+          expect(style.fontFamily, family, reason: name);
+        }
+        expect(all[1].fontWeight, FontWeight.w300, reason: name);
+        expect(all[1].fontVariations, isNull, reason: name);
+      }
+
+      // Nunito is heavy until a weight says otherwise, and Inter takes its
+      // cut for large type, both as on the Clock screensaver.
+      expect((await styles(font: 'nunito'))[1].fontWeight, FontWeight.w700);
+      expect(
+        (await styles(font: 'nunito', weight: 'light'))[1].fontWeight,
+        FontWeight.w300,
+      );
+      final [_, inter, interDate] = await styles(font: 'inter', weight: 'bold');
+      expect(inter.fontFamily, 'Inter');
+      expect(inter.fontVariations, const [
+        FontVariation('opsz', 32),
+        FontVariation('wght', 700),
+      ]);
+      expect(interDate.fontVariations, isNull);
+      expect(interDate.fontWeight, FontWeight.w700);
+
+      // A heavy time too wide for its card is made smaller, not cut.
+      await pumpCard(tester, {
+        'type': 'clock',
+        'clock_size': 'large',
+        'time_format': '24',
+        'show_seconds': true,
+        'font': 'roboto_slab',
+        'font_weight': 'black',
+      }, width: 120);
+      final wide = find.byWidgetPredicate(
+        (w) =>
+            w is RichText &&
+            RegExp(r'^\d\d:\d\d:\d\d$').hasMatch(w.text.toPlainText()),
+      );
+      final narrow = tester.getRect(find.byType(DashboardCardView));
+      expect(tester.getRect(wide).left, greaterThanOrEqualTo(narrow.left));
+      expect(tester.getRect(wide).right, lessThanOrEqualTo(narrow.right));
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('a clock and weather card follows its clock options', (
       tester,
     ) async {

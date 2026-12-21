@@ -18,6 +18,7 @@ import '../../managers/native_dashboards/native_dashboard_manager.dart';
 import '../../managers/native_dashboards/plugin_cards.dart';
 import '../../managers/settings/definitions.dart' as defs;
 import '../entity_picker.dart';
+import 'clock_card.dart' show clockCardFont;
 import 'cover_card.dart';
 import 'vacuum_card.dart';
 import 'dashboard_editor.dart' show cardTypeName;
@@ -1396,6 +1397,42 @@ List<SettingGroup> cardSettings(
           ('end', l.nativeDashboardsAlignRight),
         ],
         apply: (v) => set('alignment', v == 'center' ? null : v),
+      ),
+      // The Clock screensaver's fonts and weights. Default is the skin's
+      // font and a light time, and writes nothing (#2055).
+      SettingRow(
+        id: 'font',
+        kind: 'select',
+        title: l.settingScreensaverClockFontTitle,
+        value: clockCardFont(card) ?? 'default',
+        options: [
+          ('default', l.screensaverFontDefault),
+          for (final font in defs.fontFamilyOptions)
+            (font, defs.fontFamilyLabels[font] ?? font),
+        ],
+        apply: (v) => set('font', v == 'default' ? null : v),
+      ),
+      SettingRow(
+        id: 'font_weight',
+        kind: 'select',
+        title: l.settingScreensaverClockFontWeightTitle,
+        value: switch (card['font_weight']) {
+          'light' => 'light',
+          'regular' => 'regular',
+          'medium' => 'medium',
+          'bold' => 'bold',
+          'black' => 'black',
+          _ => 'default',
+        },
+        options: [
+          ('default', l.screensaverFontDefault),
+          ('light', l.screensaverFontLight),
+          ('regular', l.screensaverFontRegular),
+          ('medium', l.screensaverFontMedium),
+          ('bold', l.screensaverFontBold),
+          ('black', l.screensaverFontBlack),
+        ],
+        apply: (v) => set('font_weight', v == 'default' ? null : v),
       ),
     ] else if (type == 'timers') ...[
       // How each timer shows what it has left, in rows or tiles.
