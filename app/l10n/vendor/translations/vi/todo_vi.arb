@@ -18,7 +18,7 @@
   "todoAllDoneHint": "Không còn mục nào trong danh sách này.",
   "todoEmpty": "Trống",
   "todoEmptyTitle": "Chưa có gì ở đây",
-  "todoEmptyHint": "Thêm mục ở trên hoặc yêu cầu trợ lý giọng nói.",
+  "todoEmptyHint": "Thêm mục ở trên hoặc hỏi trợ lý giọng nói.",
   "todoNothingDue": "Không có mục nào đến hạn",
   "todoNothingDueHint": "Các mục có ngày đến hạn sẽ hiển thị ở đây.",
   "todoNoLists": "Chưa có danh sách việc cần làm nào",

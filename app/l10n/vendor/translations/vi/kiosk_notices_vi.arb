@@ -18,7 +18,7 @@
   "kioskWebViewMissingHelp": "Thiết bị này không có trình cung cấp WebView nên không thể hiển thị Home Assistant. Hãy cài đặt Android System WebView hoặc Chrome, sau đó khởi động lại Kiosk Satellite.",
   "kioskDuraSpeedBlocking": "DuraSpeed đang chặn bảng điều khiển",
   "kioskDuraSpeedBlockingHelp": "DuraSpeed trên máy tính bảng này đang ngăn trình kết xuất của bảng điều khiển khởi chạy và một số máy không có trang cài đặt cho tính năng này. Hãy tắt DuraSpeed một lần qua adb, sau đó khởi động lại Kiosk Satellite:",
-  "kioskTutorialEyebrow": "Điều hướng Compass",
+  "kioskTutorialEyebrow": "Điều hướng La bàn",
   "kioskTutorialTitle": "Vuốt sang phải để mở Điều khiển nhanh",
   "kioskTutorialBody": "Điều khiển nhanh nằm ở bên trái bảng điều khiển của bạn. Kéo sang phải trên màn hình bất cứ lúc nào để chỉnh độ sáng và âm lượng, chuyển hồ sơ người dùng hoặc mở Cài đặt.",
   "kioskTutorialSides": "Thêm Lịch, Việc cần làm, Thư viện nhạc, Camera hoặc Bảng điều khiển gốc ở bất kỳ phía nào trong Cài đặt > Điều hướng.",

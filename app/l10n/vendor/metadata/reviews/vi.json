@@ -270,10 +270,15 @@
     "translation": "b62a8ac10e592f41273b2f2790bf149dc516eec8d38f10e4222ee0f895914714"
   },
   "alarmsKeepMusicHint": {
-    "author": "Xavier Larrea",
-    "ownerAuthored": true,
     "source": "e1478ed80f27edd0c58455f67e96d11c3f8e1e22ab59965e1555eb3a66be0081",
-    "translation": "a2cd4bcac999830584da63315b06039db3f2576c7ed8e1cd7f1fa8a0234acb95"
+    "translation": "a2cd4bcac999830584da63315b06039db3f2576c7ed8e1cd7f1fa8a0234acb95",
+    "author": "vinhtantran",
+    "provenance": "240d219879c41c2ba8d021d38fedd425a960f47d529f835602dbe2e483bd76ad",
+    "maintainerCorrection": {
+      "reviewer": "Xavier Larrea",
+      "originalTranslation": "3f34eec67ebf13a94cb7cd095d322a753c850093c13d88c037e0a19ad57c5600",
+      "reason": "Silence after is the setting name, so Snooze and Silence after still stop the music"
+    }
   },
   "alarmsLabel": {
     "author": "vinhtantran",
@@ -5544,10 +5549,10 @@
     "translation": "edb2b110479373141ce47a1d16ccf9cc6b327eba3e58578e63894d55aef65d29"
   },
   "deviceUpdateOnceAWeek": {
-    "author": "Xavier Larrea",
-    "ownerAuthored": true,
     "source": "d2545d20d6a46afb135f9a44ed94382d37544b9892eb20eecab05751664d343d",
-    "translation": "e85114a5a3a2792bb7d39122ecd622a4f820b2f40694fc89e9838b6674ee5a7f"
+    "translation": "9f881190994052e7c07eed73d08bd63a3216ca665611d489397003656ff40bcd",
+    "author": "vinhtantran",
+    "provenance": "240d219879c41c2ba8d021d38fedd425a960f47d529f835602dbe2e483bd76ad"
   },
   "deviceUpdateUrlInvalid": {
     "author": "vinhtantran",
@@ -8220,16 +8225,16 @@
     "translation": "873673a3ceedf4a48495c6c7740d9afe3ac204e312e346982ec030066c7476e0"
   },
   "fleetUserHaTokens": {
-    "author": "Xavier Larrea",
-    "ownerAuthored": true,
     "source": "9f63fd5cb535698d050662b796fd83f0954e86c271c093b703b9cf8aa93a2074",
-    "translation": "0ccb5c1b6a58be9a82154fc50e792db815bab1596a984b378a177cc78f3ef241"
+    "translation": "09bddb30eea7b449ac916b64ed7f28509ce3427abd6e89b5e74d0b0945d37d6b",
+    "author": "vinhtantran",
+    "provenance": "240d219879c41c2ba8d021d38fedd425a960f47d529f835602dbe2e483bd76ad"
   },
   "fleetUserMaTokens": {
-    "author": "Xavier Larrea",
-    "ownerAuthored": true,
     "source": "5b2668132693a7f6361ddc0ab4cddde9afea55fbfd9bdf5e110d32e261132b1f",
-    "translation": "5d1208e3cb96de5c04b813f5016703b7a8384751c1a6166209b1624ca993084b"
+    "translation": "93b7551136739773ea5e504c901acefd7337d90eb9aca49f129e679d0d14a6ef",
+    "author": "vinhtantran",
+    "provenance": "240d219879c41c2ba8d021d38fedd425a960f47d529f835602dbe2e483bd76ad"
   },
   "fleetUsersPerDeviceNote": {
     "author": "Xavier Larrea",
@@ -11801,16 +11806,16 @@
     "translation": "8bff746c6090f23a0c3f5cd49919f704c0d9de5e183664a13c91bb5af7af2f69"
   },
   "libraryMove": {
-    "author": "Xavier Larrea",
-    "ownerAuthored": true,
     "source": "b8e9574cdf21b454f56e73acce532808ed8208b2bf083871e0e7a91b95ac25f0",
-    "translation": "c35a0ca1add9e0c07a9aab97a3c52925d75979c4e42ecdd54c6f9aa946f685d4"
+    "translation": "716246d6801ef8ca6c3ae81583a2bb37c859f30a1f1d0e71ddbe76099786236c",
+    "author": "vinhtantran",
+    "provenance": "240d219879c41c2ba8d021d38fedd425a960f47d529f835602dbe2e483bd76ad"
   },
   "libraryMoveFailed": {
-    "author": "Xavier Larrea",
-    "ownerAuthored": true,
     "source": "8791d265a52cec27456bd60d30c23fe030efee4a1ca16b6cf666fd125fbc3fd9",
-    "translation": "0e869a91d18fe8c7a4a256e1ce96e415b046fa9e36c87460e6fcf33599bc173f"
+    "translation": "fec918e560a91a8eb75f4021f83420e11b461cab2cf86a785df13bf4d5702598",
+    "author": "vinhtantran",
+    "provenance": "240d219879c41c2ba8d021d38fedd425a960f47d529f835602dbe2e483bd76ad"
   },
   "libraryMoveHint": {
     "author": "Xavier Larrea",
@@ -12911,16 +12916,16 @@
     "translation": "68b0cda47caa75dbadc9de1cb3be333f330c9f092da121b772c652c642fd188a"
   },
   "mediaSendspinPairingTokenHint": {
-    "author": "Xavier Larrea",
-    "ownerAuthored": true,
     "source": "7a6fa9351ad5de6e480e2d69f4615f22da06fa6d36b4fcddfee88c4b0f6710b3",
-    "translation": "89422f9abc5fa39288271c718aa6498f58d813aaba4568b181620b91118690a0"
+    "translation": "a112b51285db17cc0b1e6639312dc2c2534603039f53a520c0076163af20a25c",
+    "author": "vinhtantran",
+    "provenance": "240d219879c41c2ba8d021d38fedd425a960f47d529f835602dbe2e483bd76ad"
   },
   "mediaSendspinPairingTokenStored": {
-    "author": "Xavier Larrea",
-    "ownerAuthored": true,
     "source": "08c95e1e6d378587e5025adeeb138c365a7c45cc05ed561f5a8b3cdf391d4f15",
-    "translation": "7c197f6438c29631f3e1bdf6c244de4ff81847424680c545eebb70bde1c2bc31"
+    "translation": "2e70dcd9f2ababa3089bbbc74ead8f47e3fc52b606b5c3c5985980e3605e083d",
+    "author": "vinhtantran",
+    "provenance": "240d219879c41c2ba8d021d38fedd425a960f47d529f835602dbe2e483bd76ad"
   },
   "mediaSendspinPairingTokenTitle": {
     "author": "Xavier Larrea",
@@ -13757,10 +13762,15 @@
     "translation": "b500ce464de5e640f98099d24350378e16feb4ee1929f8fcf84b38a96d36ee4d"
   },
   "nativeDashboardsCodeBadTime": {
-    "author": "Xavier Larrea",
-    "ownerAuthored": true,
     "source": "d581ec25e1285eef6f390920ea0a8fb42501a8e4c50b196fcd035b350e55d8d2",
-    "translation": "605121729e9345a500c02a6443b14c59cccb13b0eec87b111add031fbf163a6e"
+    "translation": "20fee5aa37ce34fa0024aecf0f0cfaa4cf9610ca1156de7ca5846c1785f50be2",
+    "author": "vinhtantran",
+    "provenance": "240d219879c41c2ba8d021d38fedd425a960f47d529f835602dbe2e483bd76ad",
+    "maintainerCorrection": {
+      "reviewer": "Xavier Larrea",
+      "originalTranslation": "49de662b64bc64dae9b9b5939375701d56b7f920a1f012e029e23df22c813835",
+      "reason": "Remove the extra space before the comma"
+    }
   },
   "nativeDashboardsCodeCannotHold": {
     "author": "Xavier Larrea",
@@ -13805,10 +13815,10 @@
     "translation": "bece147d6c2bf786a9879016a8528d29d58c6d8147e913c5e454a849fff885d6"
   },
   "nativeDashboardsCodeDrawFailed": {
-    "author": "Xavier Larrea",
-    "ownerAuthored": true,
     "source": "58c8989b16015910a9b602cce74e32b8ec93726dfe7c3bdaf78b92500eae711c",
-    "translation": "db92103cbfa2d5d54d47cf877f419c1c950bf80fbe0cc8ae828a0da1a1732fa5"
+    "translation": "1a2991fbd74692853b369079770805a428cbba4ac79147dff6c9aca050b810ad",
+    "author": "vinhtantran",
+    "provenance": "240d219879c41c2ba8d021d38fedd425a960f47d529f835602dbe2e483bd76ad"
   },
   "nativeDashboardsCodeDrawFailedCard": {
     "author": "Xavier Larrea",
@@ -13817,16 +13827,16 @@
     "translation": "368627f44270ae357e831580834578f94143d881b756a86e954dc6e7d3ccc73f"
   },
   "nativeDashboardsCodeDuplicateId": {
-    "author": "Xavier Larrea",
-    "ownerAuthored": true,
     "source": "b8b4d25f01bb922c5b97e0b6bcec97b37733ba48bc8cd042e2b8f96745b2d59a",
-    "translation": "69da0a617c7d98bb4a5f70f0abac101e48bf79675e80d93ec42494aab536aeb4"
+    "translation": "8b1f395e42d83ad33ecaec4a1ef3b91bdbac924ed217e9b2c9f81fa49b4f3202",
+    "author": "vinhtantran",
+    "provenance": "240d219879c41c2ba8d021d38fedd425a960f47d529f835602dbe2e483bd76ad"
   },
   "nativeDashboardsCodeEarlier": {
-    "author": "Xavier Larrea",
-    "ownerAuthored": true,
     "source": "8cfc603c160fcb648d5963be2432e4837ba5bf6262522ed98eaced7bec68599a",
-    "translation": "3c2964bd31adeab35764e169ea9cab20bd34936a8f273dbbd5031a91356a2d6c"
+    "translation": "ba24a76855f320202a2303bb77136bc3018d94b5472a5d97f6d168122fd117e8",
+    "author": "vinhtantran",
+    "provenance": "240d219879c41c2ba8d021d38fedd425a960f47d529f835602dbe2e483bd76ad"
   },
   "nativeDashboardsCodeEmptyEntry": {
     "author": "Xavier Larrea",
@@ -13841,10 +13851,15 @@
     "translation": "b05018b8ff72bb418d8a9e772502507f2bb8f124edf7b90758c4c852e7204fb4"
   },
   "nativeDashboardsCodeEntryNotMap": {
-    "author": "Xavier Larrea",
-    "ownerAuthored": true,
     "source": "dd30235d56544fad7c208d55e20731aa81c9dc2e245855b4d0466ea6ab550f7e",
-    "translation": "5a00c41ea2608a836c0616928f402f900c0bebe3af35445022b0ffa83c0bda4f"
+    "translation": "5a00c41ea2608a836c0616928f402f900c0bebe3af35445022b0ffa83c0bda4f",
+    "author": "vinhtantran",
+    "provenance": "240d219879c41c2ba8d021d38fedd425a960f47d529f835602dbe2e483bd76ad",
+    "maintainerCorrection": {
+      "reviewer": "Xavier Larrea",
+      "originalTranslation": "3f425aad29d5b7bb0ddce1e80d05b1d64a57f760af9c87e30e3a365975aad7ad",
+      "reason": "Restore the key: value syntax the colon belongs to"
+    }
   },
   "nativeDashboardsCodeExpectFlag": {
     "author": "Xavier Larrea",
@@ -13859,10 +13874,15 @@
     "translation": "27de4af00181506368618d27bb55512242999a92a4fbfd7f54762ea92954c20e"
   },
   "nativeDashboardsCodeExpectMap": {
-    "author": "Xavier Larrea",
-    "ownerAuthored": true,
     "source": "84d94ed38aa3a6d905040b3031eb0b199b7d2de5a692021c110eb16d0a65b3fb",
-    "translation": "8cbe6a3abb966ba92ed69936078efae984ab2c2dae04a4b58264da7ff8dbf46e"
+    "translation": "8cbe6a3abb966ba92ed69936078efae984ab2c2dae04a4b58264da7ff8dbf46e",
+    "author": "vinhtantran",
+    "provenance": "240d219879c41c2ba8d021d38fedd425a960f47d529f835602dbe2e483bd76ad",
+    "maintainerCorrection": {
+      "reviewer": "Xavier Larrea",
+      "originalTranslation": "e0a3d9cdcf6d9ad840d17e1819a49334030b2655a7c1ec7965e5234678285dfd",
+      "reason": "Restore the key: value syntax the colon belongs to"
+    }
   },
   "nativeDashboardsCodeExpectNumber": {
     "author": "Xavier Larrea",
@@ -13955,10 +13975,15 @@
     "translation": "9d950adae3cc69978138c52a43b68b6766ef852dc52765096fb1eb947d4cb199"
   },
   "nativeDashboardsCodeRootNotMap": {
-    "author": "Xavier Larrea",
-    "ownerAuthored": true,
     "source": "30d6d813c1841d58a67cea1a1b5776be77fbc62577dbf90f90a6107113f08873",
-    "translation": "faf66b472b555ed3e632d28f4655516f2749f495df6da324dac9b0bde61ba15b"
+    "translation": "faf66b472b555ed3e632d28f4655516f2749f495df6da324dac9b0bde61ba15b",
+    "author": "vinhtantran",
+    "provenance": "240d219879c41c2ba8d021d38fedd425a960f47d529f835602dbe2e483bd76ad",
+    "maintainerCorrection": {
+      "reviewer": "Xavier Larrea",
+      "originalTranslation": "9e66b9aead757d4b6b5f5c320370f460f8819c6e4bbc5e822f06afcc42ce3fd3",
+      "reason": "Restore the key: value syntax the colon belongs to"
+    }
   },
   "nativeDashboardsCodeSaved": {
     "author": "Xavier Larrea",
@@ -14651,10 +14676,10 @@
     "translation": "9c7a6c2dde8d2b8729692b7e2c91c727fb3859938030141ab270f1eb0221614e"
   },
   "nativeDashboardsEnergyIdleLines": {
-    "author": "Xavier Larrea",
-    "ownerAuthored": true,
     "source": "f72fb22c6a93b91bc148a4acc99a1b5b2146e0c84f9b385057cab5b0607ba555",
-    "translation": "282f2eaa81a10432a67b391b25c786410d6eda648643400c59e07c17b310da92"
+    "translation": "25d7c0cec13c9fca1357662d1abe00f89708dc98a529989dec72e6dd6aebb277",
+    "author": "vinhtantran",
+    "provenance": "240d219879c41c2ba8d021d38fedd425a960f47d529f835602dbe2e483bd76ad"
   },
   "nativeDashboardsEnergyIdleShown": {
     "author": "Xavier Larrea",
@@ -15137,10 +15162,10 @@
     "translation": "4e45ab86f547086c1c31fa891d48d799df387cacb0e049ce340ae8eabf814127"
   },
   "nativeDashboardsGraphSoftBounds": {
-    "author": "Xavier Larrea",
-    "ownerAuthored": true,
     "source": "ce4c81d8c866b2dcebab48212d642309d2b962c79feef435602b4fbbdca55f98",
-    "translation": "84089461dd3c99043fa498935cd19a502c2887e0003a3b70add622de3e7fe371"
+    "translation": "6b58ed3422d9041e5c67d3badfc00224942b13c9b0b97c49f118c7e3a61613b5",
+    "author": "vinhtantran",
+    "provenance": "240d219879c41c2ba8d021d38fedd425a960f47d529f835602dbe2e483bd76ad"
   },
   "nativeDashboardsGraphTimeLabels": {
     "author": "Xavier Larrea",
@@ -15923,10 +15948,10 @@
     "translation": "be293ea359f2dc9031ded42800c768d2fca545b6db57547bf40d046511449853"
   },
   "nativeDashboardsPopupPositionDashboard": {
-    "author": "Xavier Larrea",
-    "ownerAuthored": true,
     "source": "18a1cf980905277c6c54da60d5315cf40efe4272476b9018933eaac6e63325fb",
-    "translation": "514c79fd08ae525ffa9d51903768179d94943f4196b6e3b4731afbae7cb00d2d"
+    "translation": "53d72cc312b33fe6290b8d8b4c0ca7c71c532990f52a707e1bf968a7309a04d6",
+    "author": "vinhtantran",
+    "provenance": "240d219879c41c2ba8d021d38fedd425a960f47d529f835602dbe2e483bd76ad"
   },
   "nativeDashboardsPowerButton": {
     "author": "vinhtantran",
@@ -16049,10 +16074,10 @@
     "translation": "568776aeb435861654644156338042b2a6eab46371bbddf0210f25ca4219f43c"
   },
   "nativeDashboardsReturnToView": {
-    "author": "Xavier Larrea",
-    "ownerAuthored": true,
     "source": "09f63acc101ca35cb370f6c30c32d24f7fc95a364a83bc4bf559d352db7a8856",
-    "translation": "89ba1118e2e89c5c4ffd9ebf95da52c27d01d971fb3d27f401a9fcae9d949c8d"
+    "translation": "25aa50f1f44bf48c3b0deb9ab6a6888f6ac3af0713d8e646aab9f49392015919",
+    "author": "vinhtantran",
+    "provenance": "240d219879c41c2ba8d021d38fedd425a960f47d529f835602dbe2e483bd76ad"
   },
   "nativeDashboardsReturnWhenIdle": {
     "author": "Xavier Larrea",
@@ -16175,10 +16200,15 @@
     "translation": "c22b5b4282f38c4cc54a218d2980705dd59a5469c9ed7442843c9136c888fee5"
   },
   "nativeDashboardsShortNamesHint": {
-    "author": "Xavier Larrea",
-    "ownerAuthored": true,
     "source": "77b95dbcc5728b2b89be5f172565bebaa55f87d752f3ae821b2227a05c0d839a",
-    "translation": "130151f4cc0d8dc5146cef6fabb29e48a25fc1f91a3266144862b9d09c03700b"
+    "translation": "130151f4cc0d8dc5146cef6fabb29e48a25fc1f91a3266144862b9d09c03700b",
+    "author": "vinhtantran",
+    "provenance": "240d219879c41c2ba8d021d38fedd425a960f47d529f835602dbe2e483bd76ad",
+    "maintainerCorrection": {
+      "reviewer": "Xavier Larrea",
+      "originalTranslation": "f2e6ef5612f9c8b8cf4b450d39213e0c37d3185475b90156cf62997257138404",
+      "reason": "Home Assistant puts the device name first in the full name"
+    }
   },
   "nativeDashboardsShow": {
     "author": "vinhtantran",
@@ -16193,10 +16223,15 @@
     "translation": "97ced8b7004cb00978890ec437edb338aaf8a00b20fc5260a4c5f6dbe63cb7cf"
   },
   "nativeDashboardsShowBadgeBackground": {
-    "author": "Xavier Larrea",
-    "ownerAuthored": true,
     "source": "f91eb3f8501f73fc56b205d949214ede9d62a0c22e0d1dd6b3baf44abbc9e36d",
-    "translation": "93a564baeed00ffa4cd3272720a4cb18c31bda07c44c62cab250c4c61a238355"
+    "translation": "93a564baeed00ffa4cd3272720a4cb18c31bda07c44c62cab250c4c61a238355",
+    "author": "vinhtantran",
+    "provenance": "240d219879c41c2ba8d021d38fedd425a960f47d529f835602dbe2e483bd76ad",
+    "maintainerCorrection": {
+      "reviewer": "Xavier Larrea",
+      "originalTranslation": "b2ec6399ea24edb954a3f6038cb870f5dc736b60180fd5f4aa5be94a8430fcd6",
+      "reason": "The switch shows the badge's background fill, not an image"
+    }
   },
   "nativeDashboardsShowCardBackground": {
     "author": "vinhtantran",
@@ -16349,10 +16384,10 @@
     "translation": "323ddb7ec21fb111b5ba5e8ec522ab720dc97a51f00b4a259bd300c0a85bb0a4"
   },
   "nativeDashboardsSpacingViewDefault": {
-    "author": "Xavier Larrea",
-    "ownerAuthored": true,
     "source": "4a22024abe44ac1338af6d19e3ea6ff80177c1f992cf78865c359156e85d676e",
-    "translation": "3c803d2dcd476c426332cd313284b1ef58ec618ebe47a27d5149e808f78a5a8d"
+    "translation": "124e07ee2cc79daa7d7309867190a81b1adfb0a419d9fad9e327c41bef1b959b",
+    "author": "vinhtantran",
+    "provenance": "240d219879c41c2ba8d021d38fedd425a960f47d529f835602dbe2e483bd76ad"
   },
   "nativeDashboardsStack": {
     "author": "Xavier Larrea",
@@ -16619,10 +16654,10 @@
     "translation": "686adbaec29e8b8fe2f52ffa228afe18d19a5f6bae48cb2f5538edb1640d1607"
   },
   "nativeDashboardsTimerInput": {
-    "author": "Xavier Larrea",
-    "ownerAuthored": true,
     "source": "30bd82d90fb4d584e4765ab71b0095b164c0032bc4c285832a5c19d2ee90865e",
-    "translation": "10cf2f10b9ad56adebd1e92a62588311fa0d1fa1635758a7a0523f09f1794f22"
+    "translation": "4edc0c5e6c83bb054ead37ef7c21e0460c7fd99c37fd8b335b4895fa5234bf22",
+    "author": "vinhtantran",
+    "provenance": "240d219879c41c2ba8d021d38fedd425a960f47d529f835602dbe2e483bd76ad"
   },
   "nativeDashboardsTimerKeypad": {
     "author": "Xavier Larrea",
@@ -16643,10 +16678,15 @@
     "translation": "3864ebb07cfcac54598a4f5da8dcd548dcd79dbb4c3ec9db56add4a135a68922"
   },
   "nativeDashboardsTimersHint": {
-    "author": "Xavier Larrea",
-    "ownerAuthored": true,
     "source": "22b502a9981998aa95fb584b36218dee1238d4ebb8da941c0b9f5ece956dae39",
-    "translation": "cdec70adf1c16ad303bd76a714073028d3bd78f8e371c4e9528576cbb68efe03"
+    "translation": "cdec70adf1c16ad303bd76a714073028d3bd78f8e371c4e9528576cbb68efe03",
+    "author": "vinhtantran",
+    "provenance": "240d219879c41c2ba8d021d38fedd425a960f47d529f835602dbe2e483bd76ad",
+    "maintainerCorrection": {
+      "reviewer": "Xavier Larrea",
+      "originalTranslation": "51aed31a93b75cd7b9ddb66f421398ab2efe428d0e5e559ce9115823cbc0d35a",
+      "reason": "Keep the quick timers the card offers to start"
+    }
   },
   "nativeDashboardsTodoHint": {
     "author": "Xavier Larrea",
@@ -16931,22 +16971,22 @@
     "translation": "345ed343af071109eec1bf673e2d6b888440e4a2fcda90d069c208b5ad5b272d"
   },
   "overviewBatterySaverWarnBoth": {
-    "author": "Xavier Larrea",
-    "ownerAuthored": true,
     "source": "07b994d905c6666aedf51d5e38e123c6322a2b2f677eace8f1365a92f3c504f7",
-    "translation": "9e00b9f241eb34edde1791b6c5334f2b8a8921c05eff0d60b36d7c161b0b7d5b"
+    "translation": "3893b0731beaa1a2ce54052b40001c328d1e1dee948c00ea2418dee6d475dcf8",
+    "author": "vinhtantran",
+    "provenance": "240d219879c41c2ba8d021d38fedd425a960f47d529f835602dbe2e483bd76ad"
   },
   "overviewBatterySaverWarnCpu": {
-    "author": "Xavier Larrea",
-    "ownerAuthored": true,
     "source": "55936f7eda775837010883a56bdbfefe429328430656d2122b6afafa7c8be568",
-    "translation": "724d419edc4c4bfeb2aa2f95810344825901be3b2318c68b10bc6afd6f024755"
+    "translation": "d6350eb02d813101a19cca8f91d22bfba82a3d2e584ce0de8cd284c81bd3be36",
+    "author": "vinhtantran",
+    "provenance": "240d219879c41c2ba8d021d38fedd425a960f47d529f835602dbe2e483bd76ad"
   },
   "overviewBatterySaverWarnWifi": {
-    "author": "Xavier Larrea",
-    "ownerAuthored": true,
     "source": "10941daf2badf0d446e9fda770d495e8f8ef461e9db83c8a055a8ce075bf026b",
-    "translation": "18236efbce6bed8eee571ad8ec31e352ef02a7a96ec0ee06a6be0e916e9be2b3"
+    "translation": "216846bca4b761a01199e4a6208fe30a18ac9ae80aa42ff5e1b358ebef4cf60e",
+    "author": "vinhtantran",
+    "provenance": "240d219879c41c2ba8d021d38fedd425a960f47d529f835602dbe2e483bd76ad"
   },
   "overviewBrightness": {
     "author": "vinhtantran",
@@ -19961,10 +20001,15 @@
     "translation": "763de5886528e736e77f19d3de9d3ce398bfe20b0b65ceb4fd9de403983a1244"
   },
   "screensaverDetectionAiLoggingOff": {
-    "author": "Xavier Larrea",
-    "ownerAuthored": true,
     "source": "c0c7f2e975646cfc100e6209127311549efc14855639d2d1eb28ca976d082718",
-    "translation": "5eab7c9a24907da87e8d3bbd51ac98a69ef587161e86aa5a55617741de79a15c"
+    "translation": "5eab7c9a24907da87e8d3bbd51ac98a69ef587161e86aa5a55617741de79a15c",
+    "author": "vinhtantran",
+    "provenance": "240d219879c41c2ba8d021d38fedd425a960f47d529f835602dbe2e483bd76ad",
+    "maintainerCorrection": {
+      "reviewer": "Xavier Larrea",
+      "originalTranslation": "16b4eeec1d71b223f277dd09b0c009429abb1df891833dd978e4635d27f0669d",
+      "reason": "Enable AI logging is the English label shown in Meta's AI service"
+    }
   },
   "screensaverDetectionAiLoggingOn": {
     "author": "Xavier Larrea",
@@ -22516,10 +22561,15 @@
     "translation": "5e4c32f6acfcac7a479a75083a1a9480f028b02eb09e5a0591b531d91c9a9d00"
   },
   "settingAlarmsKeepMusicDescription": {
-    "author": "Xavier Larrea",
-    "ownerAuthored": true,
     "source": "8a5563d9cdef4ab92c20b9eda928a9c83030c80a2b86a4299a26c1b8d955f73c",
-    "translation": "32e7b85a8441db26ca8686156b0aaf087a80d5d65422acddec57edb9b8668025"
+    "translation": "32e7b85a8441db26ca8686156b0aaf087a80d5d65422acddec57edb9b8668025",
+    "author": "vinhtantran",
+    "provenance": "240d219879c41c2ba8d021d38fedd425a960f47d529f835602dbe2e483bd76ad",
+    "maintainerCorrection": {
+      "reviewer": "Xavier Larrea",
+      "originalTranslation": "5952c3e0810b0071377b6d566cf13b32252026db0e255168c9ead996b5000103",
+      "reason": "Silence after is the setting name, so Snooze and Silence after still stop the music"
+    }
   },
   "settingAlarmsKeepMusicTitle": {
     "author": "Xavier Larrea",
@@ -22588,16 +22638,16 @@
     "translation": "44624b53679e4a0d5a9c020ef5bcce23400c9e42904161d93c066d6efb5c7bcd"
   },
   "settingAlarmsSunriseOnNewDescription": {
-    "author": "Xavier Larrea",
-    "ownerAuthored": true,
     "source": "98541905cf512fba68b74cf57dd6a00702a654be3b7f716dc1cf3d3e93d0577e",
-    "translation": "163e506068ee0c9c4d97e62860a8898306b1a44410734f6a5cbc10d8fcf62339"
+    "translation": "bcc60f1f0ef5c83106f19d51ffc3258a9e12cd79e9ef5f5206833fc7821c3277",
+    "author": "vinhtantran",
+    "provenance": "240d219879c41c2ba8d021d38fedd425a960f47d529f835602dbe2e483bd76ad"
   },
   "settingAlarmsSunriseOnNewTitle": {
-    "author": "Xavier Larrea",
-    "ownerAuthored": true,
     "source": "39436e00e9f760dc0779c4653c5730ee24123946bab0ea3df56f37bce94049b6",
-    "translation": "d95ba65f0ebe6b9fabf639ed3c5efa45fcb449a9ed21e0f75192e60a72593895"
+    "translation": "1e7a7b7772d72057738ed516488ace1750b6e6e4fe19c657adcdb13fe3eee095",
+    "author": "vinhtantran",
+    "provenance": "240d219879c41c2ba8d021d38fedd425a960f47d529f835602dbe2e483bd76ad"
   },
   "settingAlarmsToneDescription": {
     "author": "vinhtantran",
@@ -31876,11 +31926,11 @@
     "source": "4a689e82bde0553a5db0d526247592afeb5a549c285831f0c6c5485f160686f7",
     "translation": "bd7932e2691332d28e1d26c1a95ed12f207677e22391699910c0c69094f6ebf8",
     "author": "vinhtantran",
-    "provenance": "5981e751e57a8239d0c682db5912d3974f4363fb456121b069436890358992d7",
+    "provenance": "240d219879c41c2ba8d021d38fedd425a960f47d529f835602dbe2e483bd76ad",
     "maintainerCorrection": {
       "reviewer": "Xavier Larrea",
-      "originalTranslation": "bd6227f72181689f9eff0aae63a6531f1037837ac064cf601eab3134ee38e89f",
-      "reason": "Sync with updated English source for onboarding wizard and Quick Controls"
+      "originalTranslation": "10c05bc9d1ac7775687516ceb69ec07d1819b8553e651c887f47603f46405e3f",
+      "reason": "Use mã thông báo like the rest of the catalog"
     }
   },
   "setupConnectSummary": {
@@ -31897,25 +31947,15 @@
   },
   "setupDashboardHelp": {
     "source": "fc7d87b1d212380d679d5bf3c668bef59579174e65ff0776e2065de2139e2ba7",
-    "translation": "2fd2e183d5ffd7b144c72d7990615d47c1266a8789640ce19fc4267d24063388",
+    "translation": "a9181e40dfae17a293b74be95444cf997f0486e8ae6f3970a90137a234ec464f",
     "author": "vinhtantran",
-    "provenance": "5981e751e57a8239d0c682db5912d3974f4363fb456121b069436890358992d7",
-    "maintainerCorrection": {
-      "reviewer": "Xavier Larrea",
-      "originalTranslation": "8d3fe6f95938f1d35d66babb87e36acd0b3436ae4903cf3d646b3adfeb049199",
-      "reason": "Sync with updated English source for onboarding wizard and Quick Controls"
-    }
+    "provenance": "240d219879c41c2ba8d021d38fedd425a960f47d529f835602dbe2e483bd76ad"
   },
   "setupDashboardSummary": {
     "source": "445954efcf5f6b9df5b183a5ed7e95310606d07a7720e59ee3266582d9c8e360",
-    "translation": "d02b801d2fcd0f29f497bbd3482361ac89dda66589fefe23515ba961fabe3bca",
+    "translation": "d85f7fa262064ee660653a636a455a9fcba95b4ac7d1dade954571fd0a5ae4ad",
     "author": "vinhtantran",
-    "provenance": "5981e751e57a8239d0c682db5912d3974f4363fb456121b069436890358992d7",
-    "maintainerCorrection": {
-      "reviewer": "Xavier Larrea",
-      "originalTranslation": "c5be481a8b5ea6e7c151928a8205253735dbb23ec8b9b5eeccc5e10b6b16f98f",
-      "reason": "Sync with updated English source for onboarding wizard and Quick Controls"
-    }
+    "provenance": "240d219879c41c2ba8d021d38fedd425a960f47d529f835602dbe2e483bd76ad"
   },
   "setupDeviceName": {
     "author": "vinhtantran",
@@ -31955,14 +31995,9 @@
   },
   "setupEnterTokenHelp": {
     "source": "fc55551a170a1fc61d1f0782ab14a8c14046d3d5ca86aaf780a74cd6c57fdbd5",
-    "translation": "cc376937a1584faa362de3edb51162248b7786b56895c10c7ee5b6dfc6f89020",
+    "translation": "2bb52b9ecac956202e40de3990cf28c0ebf714f0473bd4174c030407fafaf9b6",
     "author": "vinhtantran",
-    "provenance": "5981e751e57a8239d0c682db5912d3974f4363fb456121b069436890358992d7",
-    "maintainerCorrection": {
-      "reviewer": "Xavier Larrea",
-      "originalTranslation": "df72fb5344d926a8261892289905a992cb751234cc906c2831c8d6633ed59deb",
-      "reason": "Sync with updated English source for onboarding wizard and Quick Controls"
-    }
+    "provenance": "240d219879c41c2ba8d021d38fedd425a960f47d529f835602dbe2e483bd76ad"
   },
   "setupFinishOnDevice": {
     "author": "vinhtantran",
@@ -33025,10 +33060,10 @@
     "translation": "b99ed3dde9cd96c6570e46233ecb87b6820c8a01a6ddaee8d2a3b7dd0bc7e9b7"
   },
   "todoEmptyHint": {
-    "author": "Xavier Larrea",
-    "ownerAuthored": true,
     "source": "3ad8177fdaeecab0f684a7f944fd9750c6570ccc8e0010e9a2e0c55f10829e0a",
-    "translation": "cbabf0d6b919d1642efcf186a8df5812f25184bb3b195057010e58556a1fb9ec"
+    "translation": "3e32c3c832d6bc864952f245ce9abd9330cb77e1f5ea34934cb23023753e4c15",
+    "author": "vinhtantran",
+    "provenance": "240d219879c41c2ba8d021d38fedd425a960f47d529f835602dbe2e483bd76ad"
   },
   "todoEmptyTitle": {
     "author": "Xavier Larrea",
@@ -33091,10 +33126,15 @@
     "translation": "71315f8450ac903a927a85bcb6dcc06062b3bd7d7b63d00f972afc80c974bbcc"
   },
   "todoMore": {
-    "author": "Xavier Larrea",
-    "ownerAuthored": true,
     "source": "9aacbba8216a6f9127ddfdf3cd3d5eb30d1106fa8d2a6a672caa4924cd607d45",
-    "translation": "925cdd203e4ee667592ce990cad12e407155b2fb38d5189577e51dc5a6b7af95"
+    "translation": "925cdd203e4ee667592ce990cad12e407155b2fb38d5189577e51dc5a6b7af95",
+    "author": "vinhtantran",
+    "provenance": "240d219879c41c2ba8d021d38fedd425a960f47d529f835602dbe2e483bd76ad",
+    "maintainerCorrection": {
+      "reviewer": "Xavier Larrea",
+      "originalTranslation": "dd92626f242bd9df9da287ac68fcda4a918c9ff0d4ce9493ed5e571ec2e92c67",
+      "reason": "Thêm reads as Add next to Thêm mục on the same screen"
+    }
   },
   "todoNoLists": {
     "author": "Xavier Larrea",
@@ -33631,16 +33671,16 @@
     "translation": "ce286b57f92dca64192ea3f655e2ff4dee310e4ff08342e5bba6ef2e38677497"
   },
   "usersBadgeHaToken": {
-    "author": "Xavier Larrea",
-    "ownerAuthored": true,
     "source": "974f7de7f99797b89d960161b45b1a46e32aaca19a31830a6aa6d35ea4fc3573",
-    "translation": "d64e42d7db23beec25a6292d80560d8fd3b549d9137cf6fbb35fc3f9b5b55cd7"
+    "translation": "900c936d7d703c233315282318a2f9d56a65ac8646194c3340817fe8ac699c52",
+    "author": "vinhtantran",
+    "provenance": "240d219879c41c2ba8d021d38fedd425a960f47d529f835602dbe2e483bd76ad"
   },
   "usersBadgeMaToken": {
-    "author": "Xavier Larrea",
-    "ownerAuthored": true,
     "source": "ef282414aa20a9849862e279b1617c0dc005c4dc87010d7cad6804f826c0c7d3",
-    "translation": "9c9d7a72fbf3e03e956c4d063acc98fd4646571393e65bbea4851b71a29b49de"
+    "translation": "ccdae6229096c78c386b6246423021422ac172b166905d9e4e1364070009bac4",
+    "author": "vinhtantran",
+    "provenance": "240d219879c41c2ba8d021d38fedd425a960f47d529f835602dbe2e483bd76ad"
   },
   "usersBadgeMusicAssistant": {
     "author": "Xavier Larrea",
@@ -34197,8 +34237,13 @@
   "usersPermControlsDesc": {
     "source": "9c35bda21c666aaf3412c99707448597ced73dff37382b1cf47b987df1c47916",
     "translation": "de022849907ed3b0c8394c3f8cff3fd6620f65df9d6cc49ff345b363acb63fb9",
-    "author": "Xavier Larrea",
-    "ownerAuthored": true
+    "author": "vinhtantran",
+    "provenance": "240d219879c41c2ba8d021d38fedd425a960f47d529f835602dbe2e483bd76ad",
+    "maintainerCorrection": {
+      "reviewer": "Xavier Larrea",
+      "originalTranslation": "516155fdad2ffbd13ec2071c4b3b9861b9b818dfc8fdde422d8470e1e963dc40",
+      "reason": "Use Chế độ khóa chặt, the Lockdown Mode name used everywhere else"
+    }
   },
   "usersPermControlsTitle": {
     "author": "Xavier Larrea",
@@ -34291,22 +34336,22 @@
     "translation": "937e13f672883828dd1072d66ded39e2a5734f5067a92ee195263b7a34a6f85f"
   },
   "usersPermLockdownDesc": {
-    "author": "Xavier Larrea",
-    "ownerAuthored": true,
     "source": "0179794b0ab1d1d7779dacd0bb4f499cd9bdec95d55668160150dca0caf42334",
-    "translation": "5359c732d132ab4b3d0718d12521ba9a503e203f538e6136b72528d00e39184d"
+    "translation": "3ad874415fe7dc343c37349d900c4e092a9ef129dc3ef2ce15ded901f9100c72",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
   },
   "usersPermLockdownShort": {
-    "author": "Xavier Larrea",
-    "ownerAuthored": true,
     "source": "0025579c0f81df2c00ea2b2f646bea4139d9b5b1aa5f4ccbdb85a10d91aecf66",
-    "translation": "e4b9e14a46c6b723dc8cbbef9e0a21a6b134451df21c1bc497e19a6f5eea790e"
+    "translation": "0324ba8171d53fbc039edf5ef735f6bf8425268835a254a67ed76faa2daa5f29",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
   },
   "usersPermLockdownTitle": {
-    "author": "Xavier Larrea",
-    "ownerAuthored": true,
     "source": "3edcc5d3d478e5228e95c87cfd65b9e85553b766b645ecd81a823e282a3256c7",
-    "translation": "6656f4a3fa0401b33baa50eb0405fbfd5f6b9833e5e36328930cb289fd539d08"
+    "translation": "f83370a6f8ee9ea58e8aefcdd74b5757b0eb3bef4ad9795b3f5628f3bbe31163",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
   },
   "usersPermMaWebDesc": {
     "author": "Xavier Larrea",
@@ -36879,8 +36924,13 @@
   "settingLockdownFaceDisableAllowedTitle": {
     "source": "62393cbd3d98a03b866788515702e41ee320ad446016e0bbed2815f69a7f96c2",
     "translation": "ba9b329936b0dbd87b73d7ebdc2db477d81d468da6ee92bf56162c269ad4a792",
-    "author": "Xavier Larrea",
-    "ownerAuthored": true
+    "author": "vinhtantran",
+    "provenance": "240d219879c41c2ba8d021d38fedd425a960f47d529f835602dbe2e483bd76ad",
+    "maintainerCorrection": {
+      "reviewer": "Xavier Larrea",
+      "originalTranslation": "a9853315c18a5109e381eb31d98947fc1fef247c68cdccf131c1cd4f68465ab0",
+      "reason": "Use Chế độ khóa chặt, the Lockdown Mode name used everywhere else"
+    }
   },
   "usersOptionAllowedOnKiosk": {
     "source": "5f16fe16c261aa72979f327e5b3a17c53480ee4f34b88d5dd064ff72d3b7099d",
@@ -36914,9 +36964,9 @@
   },
   "settingKioskFaceSkipPinAdminDescription": {
     "source": "9cc66adae5783dcf533b2f54813a2d826cd4e6e2da9344f8e4b73118b0a6ba25",
-    "translation": "99c62ede9beb41cb42a577ec5d9214ea2ec73a7bc2a349696d4cbc9b1bb33492",
-    "author": "Xavier Larrea",
-    "ownerAuthored": true
+    "translation": "d8313fd2911d59a1c00578f02d2f5bf7b3b169040d4d0ea7f9fb12c227a2034f",
+    "author": "vinhtantran",
+    "provenance": "240d219879c41c2ba8d021d38fedd425a960f47d529f835602dbe2e483bd76ad"
   },
   "usersPermGlanceTitle": {
     "source": "b7a0bb5f558f4ef03c93c7fc81c0cc5331da074fe453c2de6ec0be0dfb2eba87",
@@ -36932,15 +36982,20 @@
   },
   "settingKioskFaceSkipPinAdminTitle": {
     "source": "c057c01644bc94dc166e3576bb24d0728f6bbe395f2ba25b8304ba7043e37742",
-    "translation": "529b0ae1e709ece74c0ffc8c742bb421a0066eb688a9ec45e14096a6c3e2c61e",
-    "author": "Xavier Larrea",
-    "ownerAuthored": true
+    "translation": "06485d7c879f1f0f26218f0b58931eaa78a41e1134507a15e40b9937723b1ace",
+    "author": "vinhtantran",
+    "provenance": "240d219879c41c2ba8d021d38fedd425a960f47d529f835602dbe2e483bd76ad"
   },
   "settingLockdownFaceDisableAllowedDescription": {
     "source": "cbc3432f00e82d6dda1f4268eecf890b5e450df02f32d1343eb7004988273120",
     "translation": "9762e036c6560476a6d9fd3984749a5d80c67ee684f326eab3615bce6577c75e",
-    "author": "Xavier Larrea",
-    "ownerAuthored": true
+    "author": "vinhtantran",
+    "provenance": "240d219879c41c2ba8d021d38fedd425a960f47d529f835602dbe2e483bd76ad",
+    "maintainerCorrection": {
+      "reviewer": "Xavier Larrea",
+      "originalTranslation": "eb633263ee44dc269b3f6f737044b8055c4d791bc6b6adfb4ac3f3864825f3f7",
+      "reason": "Use Chế độ khóa chặt, the Lockdown Mode name used everywhere else"
+    }
   },
   "settingScreensaverFaceWhoAllowedDescription": {
     "source": "7c87bcca19f82e7211b0dc54979c9f28d2c04fa805f338b5dcaea85844f156e5",
@@ -36963,8 +37018,13 @@
   "settingLockdownFaceRelockAllowedDescription": {
     "source": "1e812de48bfdc2c12344242b2ad0cbfbafe898c6d0604a0838e8a8cff78bac14",
     "translation": "34c1a8afe8ad436934036d7c1a7d472526b61b0e35ecaaa2dc82c568ec455085",
-    "author": "Xavier Larrea",
-    "ownerAuthored": true
+    "author": "vinhtantran",
+    "provenance": "240d219879c41c2ba8d021d38fedd425a960f47d529f835602dbe2e483bd76ad",
+    "maintainerCorrection": {
+      "reviewer": "Xavier Larrea",
+      "originalTranslation": "5d04542b406e76cf57833107bbf7522d53535974fd0b12c4305e8e35f3174477",
+      "reason": "Use Chế độ khóa chặt, the Lockdown Mode name used everywhere else"
+    }
   },
   "usersKioskGuestPermsTitle": {
     "source": "6024c8b4cefd1f2b991b45c508592ece399af0312adc83a5db976eff4c22e8f4",
@@ -37064,9 +37124,14 @@
   },
   "settingLockdownAutoUnlockDescQc": {
     "source": "32b509fcefa4974202e54f2947e2984a6dfbddbe6f95abf7f3124a32034e4915",
-    "translation": "37f7341bd5a4228c5a268628c03c1f269088eccfa58fba894ece7d4ad4f2ea5a",
-    "author": "Xavier Larrea",
-    "ownerAuthored": true
+    "translation": "a629e4b975ebb9bd557db6407cf537ae9c7b894a78a464db2256dad33181f11d",
+    "author": "vinhtantran",
+    "provenance": "240d219879c41c2ba8d021d38fedd425a960f47d529f835602dbe2e483bd76ad",
+    "maintainerCorrection": {
+      "reviewer": "Xavier Larrea",
+      "originalTranslation": "0667ccc4d44e8c29fadba48e8a19c52b0cefd3e270d5c69eaaa8c80d4e8f3561",
+      "reason": "Use Chế độ khóa chặt, the Lockdown Mode name used everywhere else"
+    }
   },
   "settingSendspinMaTokenDescQc": {
     "source": "f70aabace85837c1ef5b3cceddcb697b441053c5d54950553c07fa6ff1f736fc",
@@ -37185,8 +37250,13 @@
   "commonClearAll": {
     "source": "18cf444cd9b5ab597dba598ddf16eed847f9e2c0b2d944370bcd070be9672b93",
     "translation": "fa61578e9a57ba2d0902859772c377d9cf2d3d557f064e4a107b8084d2e87e39",
-    "author": "Xavier Larrea",
-    "ownerAuthored": true
+    "author": "vinhtantran",
+    "provenance": "240d219879c41c2ba8d021d38fedd425a960f47d529f835602dbe2e483bd76ad",
+    "maintainerCorrection": {
+      "reviewer": "Xavier Larrea",
+      "originalTranslation": "9d518d5311abf02a8c0640cab75d0b438aa70954111ed6d43cc6011123581ad7",
+      "reason": "The button deselects every item in the list"
+    }
   },
   "setupStepProgress": {
     "source": "15b61d51e42f4e93cb020470ac4500dae68e0f4d54af8d2f99b1cee547f3abe0",
@@ -37196,9 +37266,9 @@
   },
   "setupTokenHelp": {
     "source": "c14dfb86730c801b2d682f2db14508ecb918969c0fc874f8baebc0721ad9288c",
-    "translation": "cc376937a1584faa362de3edb51162248b7786b56895c10c7ee5b6dfc6f89020",
-    "author": "Xavier Larrea",
-    "ownerAuthored": true
+    "translation": "2bb52b9ecac956202e40de3990cf28c0ebf714f0473bd4174c030407fafaf9b6",
+    "author": "vinhtantran",
+    "provenance": "240d219879c41c2ba8d021d38fedd425a960f47d529f835602dbe2e483bd76ad"
   },
   "setupUsersHeading": {
     "source": "9893c90faa3440ec470b3de15fe3ebf834c1f09f4c12a174fbda90987fedce3c",
@@ -37274,9 +37344,9 @@
   },
   "kioskTutorialEyebrow": {
     "source": "c7baad0c06f64892e6b5a9d2b2c3e2bbbb01f664f9e138f922076582fe7e616c",
-    "translation": "2566630860a187d85a1666c0d2ce862eaafaa696083e33997ca3ffa099d928b0",
-    "author": "Xavier Larrea",
-    "ownerAuthored": true
+    "translation": "2c6615265741ad520766db0464b220ddb0748b50f33e6ec8cfb3ee20be9e41e6",
+    "author": "vinhtantran",
+    "provenance": "240d219879c41c2ba8d021d38fedd425a960f47d529f835602dbe2e483bd76ad"
   },
   "kioskTutorialBody": {
     "source": "352f48f176b487dc9a2b338f10a9bee7399ffc03a292c5b225dc21dc16e09355",

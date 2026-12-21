@@ -18,11 +18,11 @@
   "setupInvalidBaseUrl": "URL cơ sở không hợp lệ",
   "setupBaseUrlHelp": "Đây là địa chỉ bạn dùng để mở Home Assistant, ví dụ https://homeassistant.local:8123.",
   "setupEnterToken": "Nhập mã thông báo truy cập dài hạn",
-  "setupEnterTokenHelp": "Tạo mã trong Home Assistant tại tab Bảo mật của hồ sơ. Khuyến nghị dùng mã của quản trị viên để có đầy đủ tính năng.",
+  "setupEnterTokenHelp": "Tạo mã trong Home Assistant tại thẻ Bảo mật của hồ sơ. Khuyến nghị dùng mã của quản trị viên để có đầy đủ tính năng.",
   "setupValidateContinue": "Xác thực & tiếp tục",
   "setupUnexpectedResponse": "Phản hồi không mong muốn ({error})",
   "baseUrlInvalid": "Nhập URL hợp lệ, ví dụ https://homeassistant.local:8123",
   "baseUrlPath": "Chỉ nhập URL cơ sở, không kèm đường dẫn bảng điều khiển. Ví dụ: https://homeassistant.local:8123",
   "baseUrlQuery": "Chỉ nhập URL cơ sở, không kèm nội dung nào sau cổng. Ví dụ: https://homeassistant.local:8123",
-  "setupTokenHelp": "Tạo mã trong Home Assistant tại tab Bảo mật của hồ sơ. Khuyến nghị dùng mã của quản trị viên để có đầy đủ tính năng."
+  "setupTokenHelp": "Tạo mã trong Home Assistant tại thẻ Bảo mật của hồ sơ. Khuyến nghị dùng mã của quản trị viên để có đầy đủ tính năng."
 }

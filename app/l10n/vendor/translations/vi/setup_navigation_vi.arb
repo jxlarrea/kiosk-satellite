@@ -4,7 +4,7 @@
   "setupConnect": "Kết nối",
   "setupConnectSummary": "URL & mã thông báo Home Assistant",
   "setupDashboard": "Bảng điều khiển",
-  "setupDashboardSummary": "Màn hình trung tâm mặc định",
+  "setupDashboardSummary": "Chế độ xem trung tâm mặc định",
   "setupRecommendedSummary": "Từ đánh thức & mặc định kiosk",
   "setupPermissions": "Quyền",
   "setupPermissionsSummary": "Những gì quá trình thiết lập cần",

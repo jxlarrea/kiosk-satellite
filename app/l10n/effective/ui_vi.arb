@@ -11867,7 +11867,7 @@
       "remoteAdmin": []
     }
   },
-  "kioskTutorialEyebrow": "Điều hướng Compass",
+  "kioskTutorialEyebrow": "Điều hướng La bàn",
   "@kioskTutorialEyebrow": {
     "context": "Kiosk screen > first-launch Compass tutorial",
     "description": "Uppercase eyebrow label at the top of the post-onboarding Compass tutorial card. Keep Compass unchanged.",
@@ -13641,7 +13641,7 @@
       ]
     }
   },
-  "libraryMove": "Chuyển",
+  "libraryMove": "Di chuyển",
   "@libraryMove": {
     "context": "Music Library",
     "description": "Button on the Playing on card of the Speakers sheet. Opens the list of speakers the playing music can move to.",
@@ -13673,7 +13673,7 @@
       ]
     }
   },
-  "libraryMoveFailed": "Nhạc chưa được chuyển.",
+  "libraryMoveFailed": "Nhạc chưa được di chuyển.",
   "@libraryMoveFailed": {
     "context": "Music Library",
     "description": "Shown under the Move music to title after a move failed. The reason follows it.",
@@ -18977,7 +18977,7 @@
       ]
     }
   },
-  "overviewBatterySaverWarnBoth": "Khóa Wi-Fi và khóa đánh thức CPU đang bật trong Chế độ tiết kiệm pin. Quản trị từ xa có thể không truy cập được khi màn hình tắt vì Wi-Fi có thể ngắt kết nối hoặc bộ xử lý chuyển sang ngủ sâu.",
+  "overviewBatterySaverWarnBoth": "Khóa Wi-Fi và khóa đánh thức CPU đang được bật trong Chế độ tiết kiệm pin. Quản trị từ xa có thể không truy cập được khi màn hình tắt vì Wi-Fi có thể ngắt kết nối hoặc bộ xử lý chuyển sang ngủ sâu.",
   "@overviewBatterySaverWarnBoth": {
     "context": "Remote admin > Overview > Quick controls",
     "description": "Confirmation message before turning on Battery Saver Mode remotely when both Wi-Fi lock and CPU wake lock release are enabled.",
@@ -18988,7 +18988,7 @@
       ]
     }
   },
-  "overviewBatterySaverWarnWifi": "Khóa Wi-Fi đang bật trong Chế độ tiết kiệm pin. Quản trị từ xa có thể không truy cập được khi màn hình tắt vì Wi-Fi có thể chuyển sang tiết kiệm điện hoặc ngắt kết nối.",
+  "overviewBatterySaverWarnWifi": "Khóa Wi-Fi đang được bật trong Chế độ tiết kiệm pin. Quản trị từ xa có thể không truy cập được khi màn hình tắt vì Wi-Fi có thể chuyển sang tiết kiệm điện hoặc ngắt kết nối.",
   "@overviewBatterySaverWarnWifi": {
     "context": "Remote admin > Overview > Quick controls",
     "description": "Confirmation message before turning on Battery Saver Mode remotely when Wi-Fi lock release is enabled.",
@@ -18999,7 +18999,7 @@
       ]
     }
   },
-  "overviewBatterySaverWarnCpu": "Khóa đánh thức CPU đang bật trong Chế độ tiết kiệm pin. Quản trị từ xa có thể không truy cập được khi màn hình tắt vì bộ xử lý có thể chuyển sang ngủ sâu.",
+  "overviewBatterySaverWarnCpu": "Khóa đánh thức CPU đang được bật trong Chế độ tiết kiệm pin. Quản trị từ xa có thể không truy cập được khi màn hình tắt vì bộ xử lý có thể chuyển sang ngủ sâu.",
   "@overviewBatterySaverWarnCpu": {
     "context": "Remote admin > Overview > Quick controls",
     "description": "Confirmation message before turning on Battery Saver Mode remotely when CPU wake lock release is enabled.",
@@ -20313,7 +20313,7 @@
       ]
     }
   },
-  "settingAlarmsSunriseOnNewTitle": "Bình minh cho báo thức mới",
+  "settingAlarmsSunriseOnNewTitle": "Chế độ bình minh cho báo thức mới",
   "@settingAlarmsSunriseOnNewTitle": {
     "context": "Settings > Alarms",
     "description": "Setting label.",
@@ -20326,7 +20326,7 @@
       ]
     }
   },
-  "settingAlarmsSunriseOnNewDescription": "Bật bình minh cho mọi báo thức mới, kể cả báo thức đặt bằng giọng nói.",
+  "settingAlarmsSunriseOnNewDescription": "Bật chế độ bình minh cho mọi báo thức mới, kể cả báo thức đặt bằng giọng nói.",
   "@settingAlarmsSunriseOnNewDescription": {
     "context": "Settings > Alarms",
     "description": "Setting description.",
@@ -30254,7 +30254,7 @@
       ]
     }
   },
-  "deviceUpdateOnceAWeek": "Mỗi tuần một lần",
+  "deviceUpdateOnceAWeek": "Mỗi tuần",
   "@deviceUpdateOnceAWeek": {
     "context": "Settings:Device:Updates",
     "description": "Label or explanation on this Device settings page.",
@@ -43076,7 +43076,7 @@
       ]
     }
   },
-  "mediaSendspinPairingTokenHint": "Dán vào Reconfigure Player trong Music Assistant để ghép nối trình phát này.",
+  "mediaSendspinPairingTokenHint": "Dán vào Cấu hình lại Trình phát trong Music Assistant để ghép nối trình phát này.",
   "@mediaSendspinPairingTokenHint": {
     "context": "Settings > Media Player > Sendspin Player",
     "description": "Help below the Sendspin pairing token before any server is paired.",
@@ -43089,7 +43089,7 @@
       ]
     }
   },
-  "mediaSendspinPairingTokenStored": "Đã ghép nối. Dán vào Reconfigure Player trong Music Assistant để ghép nối máy chủ khác.",
+  "mediaSendspinPairingTokenStored": "Đã ghép nối. Dán vào Cấu hình lại Trình phát trong Music Assistant để ghép nối máy chủ khác.",
   "@mediaSendspinPairingTokenStored": {
     "context": "Settings > Media Player > Sendspin Player",
     "description": "Help below the Sendspin pairing token when a pairing record is stored.",
@@ -46897,7 +46897,7 @@
       "remoteAdmin": []
     }
   },
-  "nativeDashboardsSpacingViewDefault": "Theo chế độ xem",
+  "nativeDashboardsSpacingViewDefault": "Mặc định theo chế độ xem",
   "@nativeDashboardsSpacingViewDefault": {
     "context": "Native Dashboards:Editor",
     "description": "First choice of Space between cards in a section's settings, before Custom: the section keeps the space between cards its view has.",
@@ -47771,7 +47771,7 @@
       "remoteAdmin": []
     }
   },
-  "nativeDashboardsGraphSoftBounds": "Mở rộng theo số đo",
+  "nativeDashboardsGraphSoftBounds": "Mở rộng cho vừa",
   "@nativeDashboardsGraphSoftBounds": {
     "context": "Native Dashboards:Editor",
     "description": "Mini graph setting, under its Min and Max: when on, a reading below Min or above Max widens the graph's value scale to show it. When off, Min and Max stay fixed.",
@@ -49493,7 +49493,7 @@
       ]
     }
   },
-  "nativeDashboardsEnergyIdleLines": "Đường không có công suất",
+  "nativeDashboardsEnergyIdleLines": "Đường dây không có điện",
   "@nativeDashboardsEnergyIdleLines": {
     "context": "Native Dashboards:Editor",
     "description": "Label of an Energy flow card setting: how the lines of the diagram that carry no power right now are drawn. Its options are Shown, Dimmed and Hidden.",
@@ -49779,7 +49779,7 @@
       ]
     }
   },
-  "nativeDashboardsTimerInput": "Cách nhập hẹn giờ",
+  "nativeDashboardsTimerInput": "Đầu nhập hẹn giờ",
   "@nativeDashboardsTimerInput": {
     "context": "Native Dashboards:Editor",
     "description": "Timers card setting: how a new timer's length is set on the card after tapping its plus, with buttons that add time or with a number keypad. Options are Buttons and Keypad.",
@@ -51318,7 +51318,7 @@
       ]
     }
   },
-  "nativeDashboardsReturnToView": "Quay về một chế độ xem",
+  "nativeDashboardsReturnToView": "Quay về chế độ xem",
   "@nativeDashboardsReturnToView": {
     "context": "Native Dashboards:Editor",
     "description": "Dashboard settings group: the dashboard goes back to one of its views after nobody has used it for a while.",
@@ -51487,7 +51487,7 @@
       ]
     }
   },
-  "nativeDashboardsPopupPositionDashboard": "Theo bảng điều khiển",
+  "nativeDashboardsPopupPositionDashboard": "Mặc định theo bảng điều khiển",
   "@nativeDashboardsPopupPositionDashboard": {
     "context": "Native Dashboards:Editor",
     "description": "First choice of the Position list in a Popup card's settings, before Bottom and Center: this popup opens where the Position row of Dashboard settings puts the dashboard's popups. It is not about the kiosk's default dashboard.",
@@ -52009,7 +52009,7 @@
       }
     }
   },
-  "nativeDashboardsCodeDrawFailed": "Kiosk không thể vẽ nội dung này: {detail}",
+  "nativeDashboardsCodeDrawFailed": "Kiosk không thể vẽ: {detail}",
   "@nativeDashboardsCodeDrawFailed": {
     "context": "Native Dashboards:Remote editor",
     "description": "Problem found when the kiosk drew typed dashboard code before saving it. {detail} is the error in English.",
@@ -52216,7 +52216,7 @@
       }
     }
   },
-  "nativeDashboardsCodeBadTime": "\"{key}\" phải là giờ, ví dụ 08:30.",
+  "nativeDashboardsCodeBadTime": "\"{key}\" phải là thời gian, ví dụ 08:30.",
   "@nativeDashboardsCodeBadTime": {
     "context": "Native Dashboards:Remote editor",
     "description": "Problem found in typed dashboard code: the after or before of a time condition is no time of day. {key} is the key.",
@@ -52360,7 +52360,7 @@
       }
     }
   },
-  "nativeDashboardsCodeDuplicateId": "Một phần khác của bảng điều khiển đã có id \"{id}\".",
+  "nativeDashboardsCodeDuplicateId": "Một phần khác của bảng điều khiển đã có ID \"{id}\".",
   "@nativeDashboardsCodeDuplicateId": {
     "context": "Native Dashboards:Remote editor",
     "description": "Problem found in typed dashboard code: two cards, two sections or two docks have the same id. {id} is the id.",
@@ -52376,7 +52376,7 @@
       }
     }
   },
-  "nativeDashboardsCodeEarlier": "Vấn đề đã có sẵn trong bảng điều khiển này: {count}",
+  "nativeDashboardsCodeEarlier": "Vấn đề có trong bảng điều khiển này: {count}",
   "@nativeDashboardsCodeEarlier": {
     "context": "Native Dashboards:Remote editor",
     "description": "Line under the code editor that opens a list of the issues the dashboard already had before anything was typed, such as a card with no entity. {count} is how many there are.",
@@ -71498,7 +71498,7 @@
     "context": "First-time setup:Connect",
     "description": "Introduction explaining the required credentials."
   },
-  "setupTokenHelp": "Tạo mã trong Home Assistant tại tab Bảo mật của hồ sơ. Khuyến nghị dùng mã của quản trị viên để có đầy đủ tính năng.",
+  "setupTokenHelp": "Tạo mã trong Home Assistant tại thẻ Bảo mật của hồ sơ. Khuyến nghị dùng mã của quản trị viên để có đầy đủ tính năng.",
   "@setupTokenHelp": {
     "context": "First-time setup:Connect",
     "description": "Help text below the long-lived access token field."
@@ -71585,7 +71585,7 @@
     "context": "First-time setup:Connect",
     "description": "Error heading when the access token field is empty."
   },
-  "setupEnterTokenHelp": "Tạo mã trong Home Assistant tại tab Bảo mật của hồ sơ. Khuyến nghị dùng mã của quản trị viên để có đầy đủ tính năng.",
+  "setupEnterTokenHelp": "Tạo mã trong Home Assistant tại thẻ Bảo mật của hồ sơ. Khuyến nghị dùng mã của quản trị viên để có đầy đủ tính năng.",
   "@setupEnterTokenHelp": {
     "context": "First-time setup:Connect",
     "description": "Instructions for creating an access token."
@@ -71638,7 +71638,7 @@
       ]
     }
   },
-  "setupDashboardHelp": "Hiển thị ở trung tâm điều hướng Compass khi kiosk khởi động.",
+  "setupDashboardHelp": "Hiển thị ở trung tâm điều hướng La bàn khi kiosk khởi động.",
   "@setupDashboardHelp": {
     "context": "First-time setup > Dashboard",
     "description": "Translate the setup instruction or control label.",
@@ -71730,7 +71730,7 @@
     "context": "First-time setup:Navigation",
     "description": "Dashboard step label."
   },
-  "setupDashboardSummary": "Màn hình trung tâm mặc định",
+  "setupDashboardSummary": "Chế độ xem trung tâm mặc định",
   "@setupDashboardSummary": {
     "context": "First-time setup:Navigation",
     "description": "Summary below the dashboard step label."
@@ -72969,7 +72969,7 @@
       ]
     }
   },
-  "todoEmptyHint": "Thêm mục ở trên hoặc yêu cầu trợ lý giọng nói.",
+  "todoEmptyHint": "Thêm mục ở trên hoặc hỏi trợ lý giọng nói.",
   "@todoEmptyHint": {
     "context": "To-do view",
     "description": "Under Nothing here yet, in a list that takes new items.",
@@ -74349,7 +74349,7 @@
       ]
     }
   },
-  "usersBadgeHaToken": "Token HA",
+  "usersBadgeHaToken": "Mã HA",
   "@usersBadgeHaToken": {
     "context": "Settings > Users & Roles",
     "description": "Short tag indicating the user has a personal Home Assistant token.",
@@ -74362,7 +74362,7 @@
       ]
     }
   },
-  "usersBadgeMaToken": "Token MA",
+  "usersBadgeMaToken": "Mã MA",
   "@usersBadgeMaToken": {
     "context": "Settings > Users & Roles",
     "description": "Short tag indicating the user has a personal Music Assistant token.",
@@ -74544,7 +74544,7 @@
       ]
     }
   },
-  "usersPermLockdownShort": "Tắt khóa hoàn toàn",
+  "usersPermLockdownShort": "Tắt khóa chặt",
   "@usersPermLockdownShort": {
     "context": "Settings > Users & Roles",
     "description": "Short capability name in role summaries.",
@@ -74583,7 +74583,7 @@
       ]
     }
   },
-  "usersPermLockdownTitle": "Tắt chế độ khóa hoàn toàn",
+  "usersPermLockdownTitle": "Tắt chế độ khóa chặt",
   "@usersPermLockdownTitle": {
     "context": "Settings > Users & Roles > Edit role",
     "description": "Role permission toggle label.",
@@ -74596,7 +74596,7 @@
       ]
     }
   },
-  "usersPermLockdownDesc": "Cho phép tắt chế độ khóa hoàn toàn bằng mã PIN hoặc hồ sơ của vai trò này.",
+  "usersPermLockdownDesc": "Cho phép tắt chế độ khóa chặt bằng mã PIN hoặc hồ sơ của vai trò này.",
   "@usersPermLockdownDesc": {
     "context": "Settings > Users & Roles > Edit role",
     "description": "Role permission toggle description.",
@@ -74884,7 +74884,7 @@
       ]
     }
   },
-  "settingKioskFaceSkipPinAdminTitle": "Bỏ qua mã PIN khi nhận diện được quản trị viên",
+  "settingKioskFaceSkipPinAdminTitle": "Bỏ qua mã PIN khi nhận diện quản trị viên",
   "@settingKioskFaceSkipPinAdminTitle": {
     "context": "Settings > Kiosk Mode > Ground Control Vision Match",
     "description": "Toggle title allowing recognized Admin users to skip the Kiosk Mode exit PIN.",
@@ -74897,7 +74897,7 @@
       ]
     }
   },
-  "settingKioskFaceSkipPinAdminDescription": "Mở menu mà không hỏi mã PIN khi nhận diện được quản trị viên trước màn hình.",
+  "settingKioskFaceSkipPinAdminDescription": "Mở menu mà không hỏi mã PIN khi nhận diện quản trị viên trước màn hình.",
   "@settingKioskFaceSkipPinAdminDescription": {
     "context": "Settings > Kiosk Mode > Ground Control Vision Match",
     "description": "Toggle description allowing recognized Admin users to skip the Kiosk Mode exit PIN.",
@@ -75193,7 +75193,7 @@
       ]
     }
   },
-  "fleetUserHaTokens": "Token Home Assistant của người dùng",
+  "fleetUserHaTokens": "Mã Home Assistant của người dùng",
   "@fleetUserHaTokens": {
     "context": "Settings > Fleet Management > Profile > Credentials",
     "description": "Credential toggle in a Fleet Sync profile for per-user Home Assistant tokens.",
@@ -75206,7 +75206,7 @@
       ]
     }
   },
-  "fleetUserMaTokens": "Token Music Assistant của người dùng",
+  "fleetUserMaTokens": "Mã Music Assistant của người dùng",
   "@fleetUserMaTokens": {
     "context": "Settings > Fleet Management > Profile > Credentials",
     "description": "Credential toggle in a Fleet Sync profile for per-user Music Assistant tokens.",
@@ -76882,7 +76882,7 @@
       ]
     }
   },
-  "settingLockdownAutoUnlockDescQc": "Tắt Chế độ phong tỏa sau khoảng thời gian này khi được bật từ Điều khiển nhanh. Đặt thành 0 để giữ nguyên khóa.",
+  "settingLockdownAutoUnlockDescQc": "Tắt Chế độ khóa chặt sau khoảng thời gian này khi được bật từ Điều khiển nhanh. Đặt thành 0 để giữ nguyên khóa.",
   "@settingLockdownAutoUnlockDescQc": {
     "context": "Settings > Lockdown Mode",
     "description": "Setting description for Unlock automatically after.",

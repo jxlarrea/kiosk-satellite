@@ -7,6 +7,9 @@ All notable changes to Kiosk Satellite are documented here. Full release notes f
 ### Added
 - **Hungarian localization.** Magyar is available during onboarding and in Settings on the device and in Remote Admin. All 6,206 current messages are translated. Localization Credits lists gnagy78 with a GitHub profile link.
 
+### Changed
+- **Vietnamese wording updates.** Tan Tran reworded 49 Vietnamese messages, including the alarm, Music Library, native dashboard, setup and Users & Roles screens. Lockdown Mode is now called Chế độ khóa chặt everywhere in Vietnamese.
+
 ## v2026.12.28 - 2026-12-20
 
 ### Added

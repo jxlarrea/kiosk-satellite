@@ -14,7 +14,7 @@
   "deviceUpdateEvery12Hours": "Mỗi 12 giờ",
   "deviceUpdateEvery24Hours": "Mỗi 24 giờ",
   "deviceUpdateEvery3Days": "Mỗi 3 ngày",
-  "deviceUpdateOnceAWeek": "Mỗi tuần một lần",
+  "deviceUpdateOnceAWeek": "Mỗi tuần",
   "deviceUpdateGuide": "Hướng dẫn kho lưu trữ tùy chỉnh",
   "deviceUpdateGuideHelp": "Cách lưu trữ tập tin phát hành và các tập tin APK trên mạng của riêng bạn.",
   "deviceInstallFile": "Cài đặt từ tập tin",
