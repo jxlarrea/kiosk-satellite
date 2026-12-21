@@ -9679,9 +9679,20 @@ const voiceMuteTimers = SettingDef<bool>(
 
 /// The choices of Silence after and Dismiss after, in seconds. 0 never
 /// does it.
-const _timerAlertLimits = ['0', '30', '60', '120', '300', '600', '900', '1800'];
+const _timerAlertLimits = [
+  '0',
+  '15',
+  '30',
+  '60',
+  '120',
+  '300',
+  '600',
+  '900',
+  '1800',
+];
 const _timerAlertLimitLabels = {
   '0': 'Never',
+  '15': '15 seconds',
   '30': '30 seconds',
   '60': '1 minute',
   '120': '2 minutes',

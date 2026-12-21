@@ -54,7 +54,7 @@ Plugins with the `host.read` capability can read the same list and follow its ch
 
 The timer sound repeats until the timer is dismissed with **Dismiss** or the stop word. **Timer sound** picks the sound, built in or from the sounds folder. **Timer sound volume** sets its level under the assistant volume. **Mute timer alerts** shows the alert without the sound.
 
-If nobody is around to dismiss a timer, two settings put a limit on the alert. Both are **Never** by default and can be set from 30 seconds to 30 minutes:
+If nobody is around to dismiss a timer, two settings put a limit on the alert. Both are **Never** by default and can be set from 15 seconds to 30 minutes:
 
 - **Silence after** stops the sound after that long. The finished timer stays on screen until it is dismissed, so you can still see that it ended when you come back. Music paused or lowered for the alert comes back, and the stop word still dismisses the timer.
 - **Dismiss after** dismisses the finished timer after that long, as a tap on **Dismiss** does. The sound stops, the alert closes and Home Assistant gets the `dismissed` timer event.
@@ -134,7 +134,7 @@ The rest of the Timers page hides while the switch is off and keeps its settings
 | **Shared timers** page | Share timers, Share with, Show shared timers | Run this kiosk's timers on other kiosks too. See [Shared timers](#shared-timers). |
 | **When a timer ends** page | Timer sound, Timer sound volume | The sound that repeats until the timer is dismissed, built in or from the sounds folder. Its volume is set under the assistant volume. |
 | | Mute timer alerts, Speak when a timer ends | **Mute timer alerts** shows the alert without the sound. **Speak when a timer ends** says a phrase between the alert sounds. |
-| | Silence after, Dismiss after | **Never** by default, or from 30 seconds to 30 minutes. **Silence after** stops the sound and keeps the finished timer on screen. **Dismiss after** dismisses it as a tap on **Dismiss** does. See [When a timer finishes](#when-a-timer-finishes). |
+| | Silence after, Dismiss after | **Never** by default, or from 15 seconds to 30 minutes. **Silence after** stops the sound and keeps the finished timer on screen. **Dismiss after** dismisses it as a tap on **Dismiss** does. See [When a timer finishes](#when-a-timer-finishes). |
 | | Text to speech engine, Language, Voice | Shown with **Speak when a timer ends** on. The Home Assistant text to speech entity that speaks the phrase, with its language and voice. With no engine picked, the first one Home Assistant has speaks it. |
 | Voice timers | Manage timers using Voice Satellite | Opens [Setting timers by voice](#setting-timers-by-voice). |
 
