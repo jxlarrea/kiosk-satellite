@@ -18,6 +18,8 @@
   "settingNavCompassTwoFingerDescription": "Lapozz két ujjal bárhol a képernyőn a nézetek közötti váltáshoz.",
   "settingNavCompassAirSwipeTitle": "Kamerás kézmozdulatok engedélyezése",
   "settingNavCompassAirSwipeDescription": "Legyints a kezeddel balra, jobbra, felfelé vagy lefelé a kamera előtt a nézetek közötti váltáshoz. Ehhez a Beállítások > Kamera alatt be kell kapcsolni a következőt: Kamera bekapcsolása.",
+  "settingNavCompassAirSwipeRequireLookingTitle": "Csak a képernyőre nézve",
+  "settingNavCompassAirSwipeRequireLookingDescription": "Figyelmen kívül hagyja a kézmozgást, amíg senki sem néz a kamerába. Bekapcsolt állapotban a Vision Match arcfelismerését használja, különben az eszközön futó arcérzékelést.",
   "settingNavCompassAirSwipeSensitivityTitle": "Kamerás kézmozdulatok érzékenysége",
   "settingNavCompassAirSwipeSensitivityDescription": "A nagyobb érzékenység a távolabbról tett kisebb vagy gyorsabb mozdulatokra is reagál. Csökkentsd a véletlen aktiválások elkerüléséhez.",
   "navigationTriggerEdges": "Képernyő szélei",

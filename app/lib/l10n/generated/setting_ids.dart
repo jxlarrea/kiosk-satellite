@@ -2852,6 +2852,10 @@ const settingMessageIds = <String, Map<String, String>>{
     "title": "settingNavCompassAirSwipeTitle",
     "description": "settingNavCompassAirSwipeDescription",
   },
+  "nav.compass_air_swipe_require_looking": {
+    "title": "settingNavCompassAirSwipeRequireLookingTitle",
+    "description": "settingNavCompassAirSwipeRequireLookingDescription",
+  },
   "nav.compass_air_swipe_sensitivity": {
     "title": "settingNavCompassAirSwipeSensitivityTitle",
     "description": "settingNavCompassAirSwipeSensitivityDescription",

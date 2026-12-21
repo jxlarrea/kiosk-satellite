@@ -43,6 +43,13 @@ class NativeMotion {
         'sensitivity': sensitivity,
       });
 
+  /// Toggle frontal-gaze gating for camera air swipes live on a running session
+  /// without rebinding CameraX.
+  static Future<void> setAirSwipeRequireLooking(bool requireLooking) => _control
+      .invokeMethod<void>('setAirSwipeRequireLooking', {
+        'requireLooking': requireLooking,
+      });
+
   /// Open the camera preview window on a running session (discussion
   /// #371): for the next [duration] the native side also encodes the
   /// analyzed frames as small JPEGs and emits them as preview ticks
@@ -104,6 +111,7 @@ class NativeMotion {
     bool fingers = false,
     bool airSwipes = false,
     int airSwipeSensitivity = 50,
+    bool airSwipeRequireLooking = true,
     bool remoteFaces = false,
     bool remoteHands = false,
     bool darkLooks = false,
@@ -146,6 +154,7 @@ class NativeMotion {
           'fingers': fingers,
           'airSwipes': airSwipes,
           'airSwipeSensitivity': airSwipeSensitivity,
+          'airSwipeRequireLooking': airSwipeRequireLooking,
           // Vision Match: the face looks, the hand looks or both go to
           // Ground Control. The native side hands each due frame over as a
           // vision tick instead of running its own models for them.

@@ -44641,6 +44641,32 @@
       ]
     }
   },
+  "settingNavCompassAirSwipeRequireLookingTitle": "Nur beim Blick auf den Bildschirm",
+  "@settingNavCompassAirSwipeRequireLookingTitle": {
+    "context": "Settings:Navigation",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Navigation"
+      ],
+      "remoteAdmin": [
+        "Navigation"
+      ]
+    }
+  },
+  "settingNavCompassAirSwipeRequireLookingDescription": "Handbewegungen ignorieren, solange niemand in die Kamera schaut. Nutzt die Gesichtserkennung von Vision Match, wenn sie aktiviert ist, und sonst die Gesichtserkennung auf dem Gerät.",
+  "@settingNavCompassAirSwipeRequireLookingDescription": {
+    "context": "Settings:Navigation",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Navigation"
+      ],
+      "remoteAdmin": [
+        "Navigation"
+      ]
+    }
+  },
   "settingNavCompassAirSwipeSensitivityTitle": "Empfindlichkeit für Luftwischgesten",
   "@settingNavCompassAirSwipeSensitivityTitle": {
     "context": "Settings:Navigation",

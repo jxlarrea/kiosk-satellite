@@ -18,6 +18,8 @@
   "settingNavCompassTwoFingerDescription": "Przesuwaj dwoma palcami w dowolnym miejscu na ekranie, aby przełączać się między widokami.",
   "settingNavCompassAirSwipeTitle": "Włącz gesty w powietrzu przez kamerę",
   "settingNavCompassAirSwipeDescription": "Machnij dłonią w lewo, w prawo, w górę lub w dół przed kamerą, aby przełączać się między widokami. Wymaga opcji Włącz kamerę w Ustawienia > Kamera.",
+  "settingNavCompassAirSwipeRequireLookingTitle": "Tylko podczas patrzenia na ekran",
+  "settingNavCompassAirSwipeRequireLookingDescription": "Ignoruje ruch dłoni, dopóki nikt nie patrzy w stronę kamery. Używa wykrywania twarzy Vision Match, gdy jest włączone, lub wykrywania twarzy na urządzeniu w przeciwnym razie.",
   "settingNavCompassAirSwipeSensitivityTitle": "Czułość gestów w powietrzu",
   "settingNavCompassAirSwipeSensitivityDescription": "Wyższa czułość reaguje na mniejsze lub szybsze ruchy z większej odległości. Zmniejsz ją, aby ograniczyć przypadkowe uruchomienia.",
   "navigationTriggerEdges": "Krawędzie ekranu",

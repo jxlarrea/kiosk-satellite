@@ -488,6 +488,7 @@ class CompassController {
     c.compassCloseToCenter = closeToCenter;
     c.compassCloseOverlays = closeOverlays;
     c.compassShowView = showView;
+    c.motion.airSwipeScreensaverExempt = _isHandOpenedNowPlayingView;
     c.onNativePluginViewPointerDown = markNativeViewTouch;
     c.plugins.onNativeViewTouchHint = pageTouched;
     for (final l in _watched) {
@@ -542,7 +543,14 @@ class CompassController {
       );
     }
     c.compassCenter.value = current.value.isCenter ? kind : '';
+    c.motion.refreshAirSwipeState();
   }
+
+  bool _isHandOpenedNowPlayingView() =>
+      enabled &&
+      currentView.kind == 'now_playing' &&
+      _nowPlayingUp &&
+      c.screensaver.openedByHand;
 
   /// True while a swipe moves: the plugin overlays drawn on top step aside,
   /// since the snapshots under them already show them.
@@ -587,6 +595,9 @@ class CompassController {
     if (c.compassCloseToCenter == closeToCenter) c.compassCloseToCenter = null;
     if (c.compassCloseOverlays == closeOverlays) c.compassCloseOverlays = null;
     if (c.compassShowView == showView) c.compassShowView = null;
+    if (c.motion.airSwipeScreensaverExempt == _isHandOpenedNowPlayingView) {
+      c.motion.airSwipeScreensaverExempt = null;
+    }
     if (c.onNativePluginViewPointerDown == markNativeViewTouch) {
       c.onNativePluginViewPointerDown = null;
     }

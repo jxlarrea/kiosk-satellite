@@ -18,6 +18,8 @@
   "settingNavCompassTwoFingerDescription": "Scorri con due dita in qualsiasi punto dello schermo per spostarti tra le viste.",
   "settingNavCompassAirSwipeTitle": "Abilita gesti aerei con fotocamera",
   "settingNavCompassAirSwipeDescription": "Muovi la mano a sinistra, destra, in alto o in basso davanti alla fotocamera per spostarti tra le viste. Richiede Abilita la fotocamera in Impostazioni > Fotocamera.",
+  "settingNavCompassAirSwipeRequireLookingTitle": "Solo guardando lo schermo",
+  "settingNavCompassAirSwipeRequireLookingDescription": "Ignora i movimenti della mano a meno che qualcuno non sia rivolto verso la fotocamera. Usa il rilevamento del volto di Vision Match quando è attivo o quello sul dispositivo altrimenti.",
   "settingNavCompassAirSwipeSensitivityTitle": "Sensibilità dei gesti aerei",
   "settingNavCompassAirSwipeSensitivityDescription": "Una sensibilità più alta risponde a movimenti più piccoli o rapidi da più lontano. Riducila per evitare attivazioni accidentali.",
   "navigationTriggerEdges": "Bordi dello schermo",

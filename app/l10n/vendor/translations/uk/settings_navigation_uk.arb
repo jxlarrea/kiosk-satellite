@@ -18,6 +18,8 @@
   "settingNavCompassTwoFingerDescription": "Проводьте двома пальцями будь-де на екрані, щоб перемикатися між поданнями.",
   "settingNavCompassAirSwipeTitle": "Увімкнути повітряні свайпи через камеру",
   "settingNavCompassAirSwipeDescription": "Змахніть рукою ліворуч, праворуч, вгору або вниз перед камерою, щоб перемикатися між поданнями. Потрібно ввімкнути Увімкнути камеру у розділі Налаштування > Камера планшета.",
+  "settingNavCompassAirSwipeRequireLookingTitle": "Лише коли дивляться на екран",
+  "settingNavCompassAirSwipeRequireLookingDescription": "Ігнорувати рухи руки, доки ніхто не дивиться в камеру. Використовує виявлення обличчя Vision Match, коли воно ввімкнене, або виявлення обличчя на пристрої в іншому разі.",
   "settingNavCompassAirSwipeSensitivityTitle": "Чутливість повітряних свайпів",
   "settingNavCompassAirSwipeSensitivityDescription": "Вища чутливість реагує на менші або швидші помахи з більшої відстані. Зменште її, щоб уникнути випадкових спрацьовувань.",
   "navigationTriggerEdges": "Краї екрана",

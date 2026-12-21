@@ -44641,6 +44641,32 @@
       ]
     }
   },
+  "settingNavCompassAirSwipeRequireLookingTitle": "Chỉ khi đang nhìn vào màn hình",
+  "@settingNavCompassAirSwipeRequireLookingTitle": {
+    "context": "Settings:Navigation",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Navigation"
+      ],
+      "remoteAdmin": [
+        "Navigation"
+      ]
+    }
+  },
+  "settingNavCompassAirSwipeRequireLookingDescription": "Bỏ qua chuyển động tay trừ khi có người đang hướng mặt về phía camera. Sử dụng phát hiện khuôn mặt của Vision Match khi được bật hoặc phát hiện khuôn mặt trên thiết bị trong trường hợp còn lại.",
+  "@settingNavCompassAirSwipeRequireLookingDescription": {
+    "context": "Settings:Navigation",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Navigation"
+      ],
+      "remoteAdmin": [
+        "Navigation"
+      ]
+    }
+  },
   "settingNavCompassAirSwipeSensitivityTitle": "Độ nhạy vuốt không chạm",
   "@settingNavCompassAirSwipeSensitivityTitle": {
     "context": "Settings:Navigation",

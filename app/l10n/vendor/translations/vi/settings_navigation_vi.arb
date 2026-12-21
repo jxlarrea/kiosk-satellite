@@ -18,6 +18,8 @@
   "settingNavCompassTwoFingerDescription": "Vuốt bằng hai ngón tay ở bất kỳ đâu trên màn hình để chuyển đổi giữa các chế độ xem.",
   "settingNavCompassAirSwipeTitle": "Bật vuốt không chạm qua camera",
   "settingNavCompassAirSwipeDescription": "Vẫy tay sang trái, phải, lên hoặc xuống trước camera để chuyển đổi giữa các chế độ xem. Yêu cầu bật Bật camera trong Cài đặt > Camera.",
+  "settingNavCompassAirSwipeRequireLookingTitle": "Chỉ khi đang nhìn vào màn hình",
+  "settingNavCompassAirSwipeRequireLookingDescription": "Bỏ qua chuyển động tay trừ khi có người đang hướng mặt về phía camera. Sử dụng phát hiện khuôn mặt của Vision Match khi được bật hoặc phát hiện khuôn mặt trên thiết bị trong trường hợp còn lại.",
   "settingNavCompassAirSwipeSensitivityTitle": "Độ nhạy vuốt không chạm",
   "settingNavCompassAirSwipeSensitivityDescription": "Độ nhạy cao hơn giúp nhận diện các cử chỉ nhỏ hoặc nhanh từ khoảng cách xa hơn. Hãy giảm độ nhạy để hạn chế kích hoạt nhầm.",
   "navigationTriggerEdges": "Cạnh màn hình",

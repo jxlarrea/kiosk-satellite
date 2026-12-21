@@ -38008,5 +38008,17 @@
     "translation": "ea15ccadee8238a52abd21192328b3ce648ef9660f5f6229a3b058b64faf20bb",
     "author": "Xavier Larrea",
     "ownerAuthored": true
+  },
+  "settingNavCompassAirSwipeRequireLookingTitle": {
+    "source": "d3965dc21ee3839aa080e7667dde6d7d154b7b0ac7a1848970b1ebf14de2e2ea",
+    "translation": "040686e73f682a2b8db29aac53d974f22c6fafdbd69f3ffd96a660f82c4a1a62",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "settingNavCompassAirSwipeRequireLookingDescription": {
+    "source": "31e8c915d1b38dd8c2e0e92bd432cf7933d2e3a8f65f394fb4c815fde00b962c",
+    "translation": "03eec7916527c088a2e1a92ee1cae859ebcf78d9af830b802668af80d91dc06a",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
   }
 }

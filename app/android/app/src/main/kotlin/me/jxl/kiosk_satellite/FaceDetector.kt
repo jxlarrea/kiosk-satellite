@@ -122,6 +122,9 @@ class FaceDetector(private val context: Context) {
     private var scoreIndex = 1
     private var failed = false
 
+    /** True once the LiteRT interpreter permanently failed to load on this OS. */
+    val isUnavailable: Boolean get() = failed
+
     // Reused across frames: the 192x192 RGB float input (the whole frame
     // letterboxed, mid-gray bars, -1..1) and the two outputs.
     private val input = VisionInput(INPUT, -1f, 1f)

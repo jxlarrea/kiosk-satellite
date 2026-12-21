@@ -18,6 +18,8 @@
   "settingNavCompassTwoFingerDescription": "Wische mit zwei Fingern überall auf dem Bildschirm, um zwischen Ansichten zu wechseln.",
   "settingNavCompassAirSwipeTitle": "Luftwischgesten per Kamera aktivieren",
   "settingNavCompassAirSwipeDescription": "Wische oder winke mit der Hand vor der Kamera nach links, rechts, oben oder unten, um zwischen Ansichten zu wechseln. Erfordert Kamera aktivieren unter Einstellungen > Kamera.",
+  "settingNavCompassAirSwipeRequireLookingTitle": "Nur beim Blick auf den Bildschirm",
+  "settingNavCompassAirSwipeRequireLookingDescription": "Handbewegungen ignorieren, solange niemand in die Kamera schaut. Nutzt die Gesichtserkennung von Vision Match, wenn sie aktiviert ist, und sonst die Gesichtserkennung auf dem Gerät.",
   "settingNavCompassAirSwipeSensitivityTitle": "Empfindlichkeit für Luftwischgesten",
   "settingNavCompassAirSwipeSensitivityDescription": "Eine höhere Empfindlichkeit reagiert auf kleinere oder schnellere Handbewegungen aus größerer Entfernung. Verringere sie, um versehentliche Auslösungen zu reduzieren.",
   "navigationTriggerEdges": "Bildschirmränder",

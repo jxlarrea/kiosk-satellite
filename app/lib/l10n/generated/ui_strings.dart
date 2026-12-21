@@ -3567,6 +3567,8 @@ class UiStrings {
   String get settingNavCompassTwoFingerDescription => _msg('settingNavCompassTwoFingerDescription');
   String get settingNavCompassAirSwipeTitle => _msg('settingNavCompassAirSwipeTitle');
   String get settingNavCompassAirSwipeDescription => _msg('settingNavCompassAirSwipeDescription');
+  String get settingNavCompassAirSwipeRequireLookingTitle => _msg('settingNavCompassAirSwipeRequireLookingTitle');
+  String get settingNavCompassAirSwipeRequireLookingDescription => _msg('settingNavCompassAirSwipeRequireLookingDescription');
   String get settingNavCompassAirSwipeSensitivityTitle => _msg('settingNavCompassAirSwipeSensitivityTitle');
   String get settingNavCompassAirSwipeSensitivityDescription => _msg('settingNavCompassAirSwipeSensitivityDescription');
   String get navigationTriggerEdges => _msg('navigationTriggerEdges');

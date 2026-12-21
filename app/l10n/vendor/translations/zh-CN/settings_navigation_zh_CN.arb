@@ -18,6 +18,8 @@
   "settingNavCompassTwoFingerDescription": "在屏幕任意位置使用双指滑动即可在各视图之间切换。",
   "settingNavCompassAirSwipeTitle": "启用摄像头隔空滑动",
   "settingNavCompassAirSwipeDescription": "在摄像头前向左、向右、向上或向下挥动手掌即可在视图之间切换。需要在“设置 > 摄像头”中开启“启用摄像头”。",
+  "settingNavCompassAirSwipeRequireLookingTitle": "仅在注视屏幕时",
+  "settingNavCompassAirSwipeRequireLookingDescription": "除非有人面向摄像头，否则忽略手部动作。启用 Vision Match 时使用其人脸检测，否则使用设备本地人脸检测。",
   "settingNavCompassAirSwipeSensitivityTitle": "隔空滑动灵敏度",
   "settingNavCompassAirSwipeSensitivityDescription": "灵敏度越高，越容易响应较远距离下幅度更小或更快的挥手动作。调低可减少误触发。",
   "navigationTriggerEdges": "屏幕边缘",

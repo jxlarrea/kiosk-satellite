@@ -305,6 +305,22 @@ class MotionManager extends Manager {
   /// Optional multi-user override deciding whether hand looks are suppressed.
   bool Function()? handsHeldOverride;
 
+  /// True when Now Playing was opened explicitly as a Compass view rather than
+  /// starting on the idle screensaver clock, so camera air swipes stay active
+  /// on that view while shutting down completely during real screensavers.
+  bool Function()? airSwipeScreensaverExempt;
+
+  bool get _screensaverBlocksAirSwipe =>
+      _screensaverActive && !(airSwipeScreensaverExempt?.call() ?? false);
+
+  /// Re-evaluates whether camera air swipes want the camera after Compass view
+  /// transitions (such as entering or leaving a hand-opened Now Playing view).
+  void refreshAirSwipeState() {
+    if (_disposed) return;
+    _sync();
+    _syncAirSwipeHeld();
+  }
+
   /// Lockdown Mode or kiosk mode's Disable Gestures (or the active role when
   /// Users & Roles is configured) suppresses the finger gestures. A session set
   /// up for hands keeps that setup and the native side stops looking
@@ -319,7 +335,7 @@ class MotionManager extends Manager {
   bool _streamHandsHeld = false;
   bool _streamAirSwipeHeld = false;
 
-  bool get _airSwipeHeld => _handsHeld || _screensaverActive;
+  bool get _airSwipeHeld => _handsHeld || _screensaverBlocksAirSwipe;
 
   void _syncAirSwipeHeld() {
     final held = _airSwipeHeld;
@@ -416,11 +432,19 @@ class MotionManager extends Manager {
   bool get _handTestWanted =>
       _handTesting && _support.hands && _settings.get(defs.cameraEnabled);
   bool get _wantPalms => (palmEnabled || _handTestWanted) && _screenOn;
-  bool get _wantAirSwipes => airSwipeEnabled && _screenOn;
+  bool get _wantAirSwipes =>
+      airSwipeEnabled && _screenOn && !_screensaverBlocksAirSwipe;
+  bool get _airSwipeRequireLooking =>
+      _settings.get(defs.navCompassAirSwipeRequireLooking);
 
   /// A session that looks for faces or hands looks through Ground Control
-  /// when Vision Match is on.
-  bool get _wantRemoteFaces => _remoteFaces && _wantFaces;
+  /// when Vision Match is on. Air-swipe gaze verification also uses Ground
+  /// Control face looks while Vision Match > Face Detection is on without
+  /// enabling screensaver [_wantFaces] emissions.
+  bool get _wantRemoteFaces =>
+      _remoteFaces &&
+      (_wantFaces ||
+          (_wantAirSwipes && !_handsHeld && _airSwipeRequireLooking));
   bool get _wantRemoteHands => _remoteHands && _wantPalms;
 
   /// The plugin holding the camera (the SDK's openCamera): the analysis
@@ -991,6 +1015,18 @@ class MotionManager extends Manager {
         }
         return;
       }
+      if (e.key == defs.navCompassAirSwipeRequireLooking.key) {
+        final req = _airSwipeRequireLooking;
+        if (_camera != null && _streamAirSwipes) {
+          unawaited(
+            NativeMotion.setAirSwipeRequireLooking(
+              req,
+            ).catchError((Object _) {}),
+          );
+        }
+        if (_remoteFaces) _sync();
+        return;
+      }
       if (!isGate &&
           !e.key.startsWith('motion.') &&
           !e.key.startsWith('face.') &&
@@ -1231,7 +1267,8 @@ class MotionManager extends Manager {
           .get(defs.navCompassAirSwipeSensitivity)
           .toInt()
           .clamp(1, 100);
-      final remoteFaces = faces && _remoteFaces;
+      final airRequireLooking = _airSwipeRequireLooking;
+      final remoteFaces = _wantRemoteFaces;
       final remoteHands = palms && _remoteHands;
       final preview = _wantPreview;
       final faceMinWidth = faceMinWidthFor(
@@ -1286,6 +1323,7 @@ class MotionManager extends Manager {
             fingers: palms,
             airSwipes: airSwipes,
             airSwipeSensitivity: airSens,
+            airSwipeRequireLooking: airRequireLooking,
             remoteFaces: remoteFaces,
             enroll: _streamEnroll,
             remoteHands: remoteHands,
@@ -1519,6 +1557,7 @@ class MotionManager extends Manager {
         if (!identical(_visionSocket, socket)) return;
         _visionSocket = null;
         _inView(null);
+        unawaited(_native(() => NativeMotion.visionReady(null, null)));
         _visionDown('the vision socket closed');
         if (_camera == null || !_streamRemoteVision) return;
         _visionRetry = Timer(Duration(seconds: _visionRetrySeconds), () {

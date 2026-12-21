@@ -16290,6 +16290,19 @@ const navCompassAirSwipe = SettingDef<bool>(
   section: 'Compass options',
 );
 
+const navCompassAirSwipeRequireLooking = SettingDef<bool>(
+  key: 'nav.compass_air_swipe_require_looking',
+  type: SettingType.boolean,
+  defaultValue: true,
+  title: 'Only when looking at the screen',
+  description:
+      'Ignore hand movement unless someone is facing the camera. Uses Vision '
+      'Match face detection when enabled or on-device face detection otherwise.',
+  category: 'Navigation',
+  section: 'Compass options',
+  dependsOn: 'nav.compass_air_swipe',
+);
+
 const navCompassAirSwipeSensitivity = SettingDef<num>(
   key: 'nav.compass_air_swipe_sensitivity',
   type: SettingType.number,
@@ -17186,6 +17199,7 @@ const List<SettingDef<Object>> allSettings = [
   navCompassEdgeWidth,
   navCompassTwoFinger,
   navCompassAirSwipe,
+  navCompassAirSwipeRequireLooking,
   navCompassAirSwipeSensitivity,
   navCompassAnimation,
   navCompassPosition,

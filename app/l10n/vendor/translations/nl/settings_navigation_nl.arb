@@ -18,6 +18,8 @@
   "settingNavCompassTwoFingerDescription": "Veeg met twee vingers overal op het scherm om tussen weergaven te wisselen.",
   "settingNavCompassAirSwipeTitle": "Luchtgebaren via camera inschakelen",
   "settingNavCompassAirSwipeDescription": "Zwaai of veeg met je hand naar links, rechts, omhoog of omlaag voor de camera om tussen weergaven te wisselen. Vereist Camera inschakelen onder Instellingen > Camera.",
+  "settingNavCompassAirSwipeRequireLookingTitle": "Alleen bij kijken naar het scherm",
+  "settingNavCompassAirSwipeRequireLookingDescription": "Negeer handbewegingen tenzij iemand naar de camera kijkt. Gebruikt gezichtsdetectie van Vision Match wanneer ingeschakeld of anders gezichtsdetectie op het apparaat.",
   "settingNavCompassAirSwipeSensitivityTitle": "Gevoeligheid van luchtgebaren",
   "settingNavCompassAirSwipeSensitivityDescription": "Een hogere gevoeligheid reageert op kleinere of snellere bewegingen vanaf grotere afstand. Verlaag dit om onbedoelde activeringen te verminderen.",
   "navigationTriggerEdges": "Schermranden",

@@ -44641,6 +44641,32 @@
       ]
     }
   },
+  "settingNavCompassAirSwipeRequireLookingTitle": "Csak a képernyőre nézve",
+  "@settingNavCompassAirSwipeRequireLookingTitle": {
+    "context": "Settings:Navigation",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Navigation"
+      ],
+      "remoteAdmin": [
+        "Navigation"
+      ]
+    }
+  },
+  "settingNavCompassAirSwipeRequireLookingDescription": "Figyelmen kívül hagyja a kézmozgást, amíg senki sem néz a kamerába. Bekapcsolt állapotban a Vision Match arcfelismerését használja, különben az eszközön futó arcérzékelést.",
+  "@settingNavCompassAirSwipeRequireLookingDescription": {
+    "context": "Settings:Navigation",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Navigation"
+      ],
+      "remoteAdmin": [
+        "Navigation"
+      ]
+    }
+  },
   "settingNavCompassAirSwipeSensitivityTitle": "Kamerás kézmozdulatok érzékenysége",
   "@settingNavCompassAirSwipeSensitivityTitle": {
     "context": "Settings:Navigation",

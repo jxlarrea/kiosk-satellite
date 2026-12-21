@@ -32,7 +32,7 @@ class AirSwipeTracker(private val context: Context) {
 
         private const val MIN_GLOBAL_COOLDOWN_NS = 480_000_000L
         private const val MIN_SAME_DIR_GAP_NS = 720_000_000L
-        private const val RETURN_GUARD_NS = 950_000_000L
+        private const val RETURN_DEBT_NS = 2_600_000_000L
         private const val MIN_REVERSAL_GAP_NS = 750_000_000L
         private const val TRACE_EVERY = 60
 
@@ -172,17 +172,23 @@ class AirSwipeTracker(private val context: Context) {
     private var lastCommitNs = 0L
     private var lastCommitDir = DIR_NONE
     private var lastCommitEnergy = 0f
-    private var returnGuardDir = DIR_NONE
-    private var returnGuardUntilNs = 0L
+    private var returnDebtDir = DIR_NONE
+    private var returnDebtUntilNs = 0L
+    private var returnDebtMotionSeen = false
+    private var returnDebtSettleStreak = 0
     private var latchedDir = DIR_NONE
     private var latchedRearmed = true
     private var rearmLowStreak = 0
 
     private var runs = 0
     private var avgMs = 0f
+    private var quietStreak = 0
 
     /** Measured single-frame inference latency in milliseconds. */
     val costMs: Float get() = avgMs
+
+    /** True once motion has remained completely still for 4 frames (~265 ms). */
+    val settledQuiet: Boolean get() = quietStreak >= 4
 
     fun warmUp(): Boolean = ensureHandle() != 0L
 
@@ -267,6 +273,9 @@ class AirSwipeTracker(private val context: Context) {
         smoothVy = 0f
         streakDir = DIR_NONE
         streakCount = 0
+        quietStreak = 0
+        latchedRearmed = true
+        rearmLowStreak = 0
     }
 
     /** Full reset only when camera session or hold state resets completely. */
@@ -277,7 +286,9 @@ class AirSwipeTracker(private val context: Context) {
             } catch (_: Throwable) {}
         }
         endBurst()
-        returnGuardDir = DIR_NONE
+        returnDebtDir = DIR_NONE
+        returnDebtMotionSeen = false
+        returnDebtSettleStreak = 0
         latchedDir = DIR_NONE
         latchedRearmed = true
         rearmLowStreak = 0
@@ -352,6 +363,12 @@ class AirSwipeTracker(private val context: Context) {
         val cx = outBuf[NUM_CLASSES + 5]
         val cy = outBuf[NUM_CLASSES + 6]
 
+        if (c8 <= 2 && energy < 0.95f) {
+            quietStreak++
+        } else {
+            quietStreak = 0
+        }
+
         smoothVx = 0.40f * smoothVx + 0.60f * vx
         smoothVy = 0.40f * smoothVy + 0.60f * vy
         pushHistory(cx, cy, energy, c8)
@@ -386,8 +403,11 @@ class AirSwipeTracker(private val context: Context) {
         val minProb = 0.72f - tSens * 0.24f
         val minEnergy = 2.85f - tSens * 0.65f
         val minC8 = (16f - tSens * 4f).roundToInt()
+        val minStepH = 1.65f - tSens * 0.35f
+        val minStepV = 1.25f - tSens * 0.25f
 
-        // Compute recent 4-frame peak kinetic energy, c8 area and centroid chord (dx, dy).
+        // Compute recent 4-frame peak kinetic energy, c8 area, centroid chord
+        // (dx, dy) and peak single-frame ballistic centroid velocity.
         val win = minOf(histCount, WINDOW_LEN)
         var peakEn = 0f
         var peakC8 = 0
@@ -395,6 +415,12 @@ class AirSwipeTracker(private val context: Context) {
         var firstY = -1f
         var lastX = -1f
         var lastY = -1f
+        var prevValidX = -1f
+        var prevValidY = -1f
+        var maxPosStepX = 0f
+        var maxNegStepX = 0f
+        var maxPosStepY = 0f
+        var maxNegStepY = 0f
         var validPts = 0
         for (k in 0 until win) {
             val idx = (histWrite - win + k + HIST_LEN) % HIST_LEN
@@ -404,10 +430,22 @@ class AirSwipeTracker(private val context: Context) {
                 if (validPts == 0) {
                     firstX = histCx[idx]
                     firstY = histCy[idx]
+                } else if (prevValidX >= 0f) {
+                    val sx = histCx[idx] - prevValidX
+                    val sy = histCy[idx] - prevValidY
+                    if (sx > maxPosStepX) maxPosStepX = sx
+                    if (-sx > maxNegStepX) maxNegStepX = -sx
+                    if (sy > maxPosStepY) maxPosStepY = sy
+                    if (-sy > maxNegStepY) maxNegStepY = -sy
                 }
+                prevValidX = histCx[idx]
+                prevValidY = histCy[idx]
                 lastX = histCx[idx]
                 lastY = histCy[idx]
                 validPts++
+            } else {
+                prevValidX = -1f
+                prevValidY = -1f
             }
         }
         val dx = if (validPts >= 2) lastX - firstX else 0f
@@ -431,8 +469,35 @@ class AirSwipeTracker(private val context: Context) {
             }
         }
 
-        if (returnGuardDir != DIR_NONE && nowNs >= returnGuardUntilNs) {
-            returnGuardDir = DIR_NONE
+        // One-shot return-to-rest debt: every swipe creates an opposite-direction
+        // return debt lasting up to 2.6 s (covering watching the 500 ms stage
+        // transition before lowering the hand). Once an opposite return glide
+        // starts and settles back to rest, the debt is paid off immediately.
+        if (returnDebtDir != DIR_NONE) {
+            if (nowNs >= returnDebtUntilNs) {
+                returnDebtDir = DIR_NONE
+                returnDebtMotionSeen = false
+                returnDebtSettleStreak = 0
+            } else if (nowNs - lastCommitNs >= 220_000_000L) {
+                val movingInDebt = when (returnDebtDir) {
+                    DIR_LEFT -> dx >= 0.8f || smoothVx >= 0.20f
+                    DIR_RIGHT -> dx <= -0.8f || smoothVx <= -0.20f
+                    DIR_DOWN -> dy >= 0.8f || smoothVy >= 0.20f
+                    DIR_UP -> dy <= -0.8f || smoothVy <= -0.20f
+                    else -> false
+                }
+                if (movingInDebt && energy >= 0.95f) {
+                    returnDebtMotionSeen = true
+                    returnDebtSettleStreak = 0
+                } else if (returnDebtMotionSeen && energy < 1.05f) {
+                    returnDebtSettleStreak++
+                    if (returnDebtSettleStreak >= 2) {
+                        returnDebtDir = DIR_NONE
+                        returnDebtMotionSeen = false
+                        returnDebtSettleStreak = 0
+                    }
+                }
+            }
         }
 
         var bestDir = DIR_LEFT
@@ -465,15 +530,28 @@ class AirSwipeTracker(private val context: Context) {
             }
         }
 
+        // Allow natural upward elbow-pivot arcs (dy <= 0) while rejecting
+        // diagonal downward hand-lowering drops back to a lap, mouse or desk.
+        val horizRatio = if (dy > 0.35f) 1.65f else 0.92f
         val trajOk = when (candDir) {
-            DIR_LEFT -> dx >= 1.2f && smoothVx >= 0.12f && abs(dx) >= abs(dy) * 0.92f
-            DIR_RIGHT -> dx <= -1.2f && smoothVx <= -0.12f && abs(dx) >= abs(dy) * 0.92f
+            DIR_LEFT ->
+                dx >= 1.2f &&
+                    smoothVx >= 0.12f &&
+                    abs(dx) >= abs(dy) * horizRatio &&
+                    maxPosStepX >= minStepH
+            DIR_RIGHT ->
+                dx <= -1.2f &&
+                    smoothVx <= -0.12f &&
+                    abs(dx) >= abs(dy) * horizRatio &&
+                    maxNegStepX >= minStepH
             DIR_DOWN ->
                 ((dy >= 1.05f && smoothVy >= 0.10f) || dy >= 1.8f) &&
-                    abs(dy) >= abs(dx) * 0.88f
+                    abs(dy) >= abs(dx) * 0.88f &&
+                    maxPosStepY >= minStepV
             DIR_UP ->
                 ((dy <= -1.05f && smoothVy <= -0.10f) || dy <= -1.8f) &&
-                    abs(dy) >= abs(dx) * 0.88f
+                    abs(dy) >= abs(dx) * 0.88f &&
+                    maxNegStepY >= minStepV
             else -> false
         }
 
@@ -505,9 +583,24 @@ class AirSwipeTracker(private val context: Context) {
             streakCount = 0
             return null
         }
-        if (candDir == returnGuardDir && nowNs < returnGuardUntilNs) {
+        if (candDir == returnDebtDir && nowNs < returnDebtUntilNs) {
+            val horizontal = candDir == DIR_LEFT || candDir == DIR_RIGHT
+            val peakStep = when (candDir) {
+                DIR_LEFT -> maxPosStepX
+                DIR_RIGHT -> maxNegStepX
+                DIR_UP -> maxNegStepY
+                DIR_DOWN -> maxPosStepY
+                else -> 0f
+            }
+            val chord = if (horizontal) abs(dx) else abs(dy)
+            val reqWhipStep = if (horizontal) 2.25f else 1.65f
+            val reqChord = if (horizontal) 3.20f else 2.40f
+            val droppingToRest = horizontal && (dy > 0.80f || lastY > 8.5f)
             if (sinceCommitNs < MIN_REVERSAL_GAP_NS ||
-                peakEn < max(reqEn * 1.12f, lastCommitEnergy * 0.82f)
+                droppingToRest ||
+                peakStep < reqWhipStep ||
+                chord < reqChord ||
+                peakEn < max(reqEn * 1.16f, lastCommitEnergy * 0.90f)
             ) {
                 streakCount = 0
                 return null
@@ -529,8 +622,10 @@ class AirSwipeTracker(private val context: Context) {
                 latchedDir = candDir
                 latchedRearmed = false
                 rearmLowStreak = 0
-                returnGuardDir = oppositeOf(candDir)
-                returnGuardUntilNs = nowNs + RETURN_GUARD_NS
+                returnDebtDir = oppositeOf(candDir)
+                returnDebtUntilNs = nowNs + RETURN_DEBT_NS
+                returnDebtMotionSeen = false
+                returnDebtSettleStreak = 0
                 envDirs.fill(0f)
                 streakDir = DIR_NONE
                 streakCount = 0

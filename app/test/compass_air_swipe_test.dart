@@ -111,6 +111,7 @@ void main() {
     _stubOverlayCommands(c);
 
     expect(c.settings.get(defs.navCompassAirSwipe), isFalse);
+    expect(c.settings.get(defs.navCompassAirSwipeRequireLooking), isTrue);
     expect(c.settings.get(defs.navCompassAirSwipeSensitivity), 50);
 
     final compass = CompassController(c)..start();
@@ -218,5 +219,113 @@ void main() {
     compass.dispose();
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 6));
+  });
+
+  test('MotionManager unbinds air-swipe camera during idle screensavers and '
+      'updates gaze gating live', () async {
+    var listens = 0;
+    var activeStreams = 0;
+    Map<Object?, Object?>? lastArgs;
+    final controlCalls = <MethodCall>[];
+
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(
+      const MethodChannel('kiosk_satellite/motion/control'),
+      (call) async {
+        controlCalls.add(call);
+        return null;
+      },
+    );
+    messenger.setMockMethodCallHandler(
+      const MethodChannel('flutter.baseflow.com/permissions/methods'),
+      (call) async => switch (call.method) {
+        'checkPermissionStatus' => 1,
+        _ => null,
+      },
+    );
+    messenger.setMockStreamHandler(
+      const EventChannel('kiosk_satellite/motion'),
+      MockStreamHandler.inline(
+        onListen: (arguments, _) {
+          listens++;
+          activeStreams++;
+          lastArgs = arguments as Map<Object?, Object?>?;
+        },
+        onCancel: (_) => activeStreams--,
+      ),
+    );
+    addTearDown(() {
+      messenger.setMockMethodCallHandler(
+        const MethodChannel('kiosk_satellite/motion/control'),
+        null,
+      );
+      messenger.setMockMethodCallHandler(
+        const MethodChannel('flutter.baseflow.com/permissions/methods'),
+        null,
+      );
+      messenger.setMockStreamHandler(
+        const EventChannel('kiosk_satellite/motion'),
+        null,
+      );
+    });
+
+    SharedPreferences.setMockInitialValues({
+      'ks.camera.enabled': true,
+      'ks.nav.compass_air_swipe': true,
+      'ks.screensaver.dismiss_on_motion': false,
+      'ks.screensaver.dismiss_on_face': false,
+    });
+    final c = AppContainer();
+    await c.settings.init();
+    await c.motion.init();
+    addTearDown(() async {
+      await c.motion.dispose();
+      await c.settings.dispose();
+      await c.bus.dispose();
+      await c.log.dispose();
+    });
+
+    Future<void> pumpBus() async {
+      for (var i = 0; i < 6; i++) {
+        await Future<void>.delayed(Duration.zero);
+      }
+    }
+
+    await pumpBus();
+    expect(activeStreams, 1);
+    expect(lastArgs?['airSwipes'], isTrue);
+    expect(lastArgs?['airSwipeRequireLooking'], isTrue);
+
+    // Toggling Only when looking at the screen updates the running session live
+    // without rebinding CameraX.
+    final beforeListens = listens;
+    await c.settings.setFromJson(
+      defs.navCompassAirSwipeRequireLooking.key,
+      false,
+    );
+    await pumpBus();
+    expect(listens, beforeListens);
+    expect(
+      controlCalls.any(
+        (m) =>
+            m.method == 'setAirSwipeRequireLooking' &&
+            (m.arguments as Map)['requireLooking'] == false,
+      ),
+      isTrue,
+    );
+
+    // Starting the idle screensaver with Dismiss on motion and Dismiss on face
+    // off completely unbinds the camera instead of keeping 15 fps running.
+    c.bus.publish(const ScreensaverStateChanged(active: true));
+    await pumpBus();
+    expect(activeStreams, 0);
+
+    // Leaving the screensaver rebinds air swipes cleanly.
+    c.bus.publish(const ScreensaverStateChanged(active: false));
+    await pumpBus();
+    expect(activeStreams, 1);
+    expect(lastArgs?['airSwipes'], isTrue);
+    expect(lastArgs?['airSwipeRequireLooking'], isFalse);
   });
 }

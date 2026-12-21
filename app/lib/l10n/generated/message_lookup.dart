@@ -3609,6 +3609,10 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'settingNavCompassAirSwipeTitle': (s) => s.settingNavCompassAirSwipeTitle,
   'settingNavCompassAirSwipeDescription': (s) =>
       s.settingNavCompassAirSwipeDescription,
+  'settingNavCompassAirSwipeRequireLookingTitle': (s) =>
+      s.settingNavCompassAirSwipeRequireLookingTitle,
+  'settingNavCompassAirSwipeRequireLookingDescription': (s) =>
+      s.settingNavCompassAirSwipeRequireLookingDescription,
   'settingNavCompassAirSwipeSensitivityTitle': (s) =>
       s.settingNavCompassAirSwipeSensitivityTitle,
   'settingNavCompassAirSwipeSensitivityDescription': (s) =>

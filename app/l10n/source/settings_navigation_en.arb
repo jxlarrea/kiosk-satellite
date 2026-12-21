@@ -234,6 +234,32 @@
       ]
     }
   },
+  "settingNavCompassAirSwipeRequireLookingTitle": "Only when looking at the screen",
+  "@settingNavCompassAirSwipeRequireLookingTitle": {
+    "context": "Settings:Navigation",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Navigation"
+      ],
+      "remoteAdmin": [
+        "Navigation"
+      ]
+    }
+  },
+  "settingNavCompassAirSwipeRequireLookingDescription": "Ignore hand movement unless someone is facing the camera. Uses Vision Match face detection when enabled or on-device face detection otherwise.",
+  "@settingNavCompassAirSwipeRequireLookingDescription": {
+    "context": "Settings:Navigation",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Navigation"
+      ],
+      "remoteAdmin": [
+        "Navigation"
+      ]
+    }
+  },
   "settingNavCompassAirSwipeSensitivityTitle": "Air swipe sensitivity",
   "@settingNavCompassAirSwipeSensitivityTitle": {
     "context": "Settings:Navigation",
