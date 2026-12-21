@@ -1844,6 +1844,32 @@
       ]
     }
   },
+  "calendarEditReadOnlyTitle": "只读",
+  "@calendarEditReadOnlyTitle": {
+    "context": "Settings > Calendar > a calendar",
+    "description": "Switch that keeps this kiosk from adding, changing or deleting the calendar's events. Also the tooltip of the lock on a read-only calendar's row.",
+    "x-locations": {
+      "device": [
+        "Settings > Calendar"
+      ],
+      "remoteAdmin": [
+        "Calendar"
+      ]
+    }
+  },
+  "calendarEditReadOnlyDescription": "无法在此 Kiosk 设备上添加、更改或删除日程。",
+  "@calendarEditReadOnlyDescription": {
+    "context": "Settings > Calendar > a calendar",
+    "description": "Under Read only.",
+    "x-locations": {
+      "device": [
+        "Settings > Calendar"
+      ],
+      "remoteAdmin": [
+        "Calendar"
+      ]
+    }
+  },
   "calendarEditPerson": "人员",
   "@calendarEditPerson": {
     "context": "Settings > Calendar > a calendar",

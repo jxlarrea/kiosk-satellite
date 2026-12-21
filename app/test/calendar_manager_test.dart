@@ -6,6 +6,8 @@ import 'package:kiosk_satellite/core/event_bus.dart';
 import 'package:kiosk_satellite/core/logging.dart';
 import 'package:kiosk_satellite/managers/calendar/calendar_edits.dart';
 import 'package:kiosk_satellite/managers/calendar/calendar_manager.dart';
+import 'package:kiosk_satellite/managers/calendar/calendar_model.dart';
+import 'package:kiosk_satellite/managers/calendar/calendar_requests.dart';
 import 'package:kiosk_satellite/managers/settings/definitions.dart' as defs;
 import 'package:kiosk_satellite/managers/settings/settings_manager.dart';
 import 'package:kiosk_satellite/managers/voice/ha_socket.dart';
@@ -184,6 +186,50 @@ void main() {
     // One not read yet is left to Home Assistant to refuse.
     expect(calendar.calendarAllows('calendar.maya', calendarCreates), isTrue);
     calendar.unwatch(holder);
+  });
+
+  test('a calendar marked Read only takes nothing from this kiosk', () async {
+    await build();
+    await calendar.saveCalendars([
+      for (final c in calendar.calendars.value)
+        c.entity == 'calendar.leo' ? c.copyWith(readOnly: true) : c,
+    ]);
+    await settle();
+    expect(calendar.source('calendar.leo')!.readOnly, isTrue);
+    for (final feature in [calendarCreates, calendarUpdates, calendarDeletes]) {
+      expect(calendar.calendarAllows('calendar.leo', feature), isFalse);
+      expect(calendar.calendarAllows('calendar.sam', feature), isTrue);
+    }
+    // Its integration still takes them: the switch is this kiosk's.
+    expect(calendar.integrationAllows('calendar.leo', calendarCreates), isTrue);
+    final draft = CalendarDraft(
+      summary: 'Dentist',
+      start: DateTime(2026, 10, 22, 16),
+      end: DateTime(2026, 10, 22, 17),
+      allDay: false,
+    );
+    final event = CalendarEvent(
+      summary: 'Dentist',
+      start: draft.start,
+      end: draft.end,
+      allDay: false,
+      calendars: const ['calendar.leo'],
+      uid: 'a',
+    );
+    // The backstop under the screen and voice: nothing is sent.
+    await expectLater(
+      calendar.createEvent('calendar.leo', draft),
+      throwsStateError,
+    );
+    await expectLater(
+      calendar.updateEvent('calendar.leo', event, draft),
+      throwsStateError,
+    );
+    await expectLater(
+      calendar.deleteEvent('calendar.leo', event, 'this'),
+      throwsStateError,
+    );
+    expect(socket.requests, isEmpty);
   });
 
   test('each calendar that is on gets a subscription for the span', () async {

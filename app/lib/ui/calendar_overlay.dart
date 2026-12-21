@@ -1759,7 +1759,9 @@ class CalendarChip extends StatelessWidget {
   final Color tint;
   final Color border;
   final Widget avatar;
-  final VoidCallback onTap;
+
+  /// Null for a chip that shows its calendar and cannot be changed.
+  final VoidCallback? onTap;
 
   /// Its person is at the kiosk or in view: a ring in their color.
   final Color? ring;
@@ -2659,6 +2661,10 @@ class _DayLanes extends StatelessWidget {
             onSlot: args.onNew == null
                 ? null
                 : (lane, start) => args.onNew!(start, lanes[lane].entity),
+            slotLanes: [
+              for (final lane in lanes)
+                cal.calendarAllows(lane.entity, calendarCreates),
+            ],
           ),
         ),
       ],
@@ -2681,6 +2687,7 @@ class _Timeline extends StatefulWidget {
     required this.gap,
     required this.build,
     this.onSlot,
+    this.slotLanes,
   });
 
   final DateTime day;
@@ -2698,6 +2705,10 @@ class _Timeline extends StatefulWidget {
   /// A tap on an empty hour drops a slot there, and a tap on the slot calls
   /// this with its lane and hour. Null when this kiosk takes no new events.
   final void Function(int lane, DateTime start)? onSlot;
+
+  /// Whether each lane takes a slot: not a calendar that takes no new
+  /// events. Every lane does when null.
+  final List<bool>? slotLanes;
 
   @override
   State<_Timeline> createState() => _TimelineState();
@@ -2827,7 +2838,7 @@ class _TimelineState extends State<_Timeline> {
   Widget _lane(int lane) => LayoutBuilder(
     builder: (context, box) {
       final hh = widget.hourHeight;
-      final onSlot = widget.onSlot;
+      final onSlot = (widget.slotLanes?[lane] ?? true) ? widget.onSlot : null;
       final slot = _slot;
       return Stack(
         children: [

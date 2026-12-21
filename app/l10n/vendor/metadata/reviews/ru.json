@@ -38026,5 +38026,17 @@
     "translation": "d70143f27237927cbf82591841d264b86d7e962a6ad08d179faefcf12589878d",
     "author": "Xavier Larrea",
     "ownerAuthored": true
+  },
+  "calendarEditReadOnlyDescription": {
+    "source": "ae0bb84ad9f899303865dc848a1cdcb0cc396d17259ba1ccc053b57a778281a1",
+    "translation": "0fa796b7a285144ee3287535891a6fe993fc8c372c429e64f155a99c10465751",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "calendarEditReadOnlyTitle": {
+    "source": "c49e938577f096991b03005439bbcff52f2f3d183f6f075039e9bbcbbdc8e6bd",
+    "translation": "2b19e845209a8d4ff4eff37b7a2f68e1e97121e398567493ab3edc466f2355be",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
   }
 }

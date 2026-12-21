@@ -209,6 +209,81 @@ void main() {
     expect(store.writes, isEmpty);
   });
 
+  group('a calendar that takes no changes from this kiosk', () {
+    // Leo is marked Read only in Settings.
+    setUp(() {
+      edits = CalendarEdits(
+        store,
+        null,
+        (entity, _) => entity != 'calendar.leo',
+      );
+    });
+
+    test('keeps its copy while the other copies change', () async {
+      store.events['calendar.leo'] = [_copy('calendar.leo', 'a')];
+      store.events['calendar.sam'] = [_copy('calendar.sam', 'b')];
+      await edits.change(
+        _shared,
+        _draft(),
+        calendars: ['calendar.leo', 'calendar.sam'],
+      );
+      expect(store.writes, ['update calendar.sam b this']);
+    });
+
+    test('keeps its copy while the others are deleted', () async {
+      store.events['calendar.leo'] = [_copy('calendar.leo', 'a')];
+      store.events['calendar.sam'] = [_copy('calendar.sam', 'b')];
+      await edits.remove(_shared, 'all');
+      expect(store.writes, ['delete calendar.sam b all']);
+    });
+
+    test('is not written to when the form still lists it', () async {
+      store.events['calendar.leo'] = [_copy('calendar.leo', 'a')];
+      store.events['calendar.sam'] = [_copy('calendar.sam', 'b')];
+      // Sam taken out and Maya added, Leo's locked chip left on.
+      await edits.change(
+        _shared,
+        _draft(),
+        calendars: ['calendar.leo', 'calendar.maya'],
+      );
+      expect(store.writes, [
+        'create calendar.maya',
+        'delete calendar.sam b this',
+      ]);
+    });
+
+    test('needs no uid on its copy', () async {
+      store.events['calendar.leo'] = [_copy('calendar.leo', null)];
+      store.events['calendar.sam'] = [_copy('calendar.sam', 'b')];
+      await edits.remove(_shared, 'this');
+      expect(store.writes, ['delete calendar.sam b this']);
+    });
+
+    test('stops an event that is on no other calendar', () async {
+      store.events['calendar.leo'] = [_copy('calendar.leo', 'a')];
+      final only = CalendarEvent(
+        summary: _shared.summary,
+        start: _start,
+        end: _end,
+        allDay: false,
+        calendars: const ['calendar.leo'],
+      );
+      await expectLater(
+        edits.remove(only, 'this'),
+        throwsA(
+          isA<CalendarEditError>()
+              .having((e) => e.calendar, 'calendar', 'calendar.leo')
+              .having(
+                (e) => e.failure,
+                'failure',
+                CalendarEditFailure.readOnly,
+              ),
+        ),
+      );
+      expect(store.writes, isEmpty);
+    });
+  });
+
   test('an event changed elsewhere meanwhile is gone', () async {
     store.events['calendar.leo'] = [_copy('calendar.leo', 'a')];
     await expectLater(

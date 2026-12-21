@@ -36,6 +36,8 @@
   "calendarOpenHint": "Toon de agenda op deze kiosk.",
   "calendarEditName": "Naam",
   "calendarEditColor": "Kleur",
+  "calendarEditReadOnlyTitle": "Alleen-lezen",
+  "calendarEditReadOnlyDescription": "Afspraken kunnen vanaf deze kiosk niet worden toegevoegd, gewijzigd of verwijderd.",
   "calendarEditPerson": "Persoon",
   "calendarEditPersonHint": "Toont hun foto op de agendalabels.",
   "calendarEditPersonNone": "Geen",

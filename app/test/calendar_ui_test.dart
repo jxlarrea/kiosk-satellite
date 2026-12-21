@@ -912,6 +912,157 @@ void main() {
     },
   );
 
+  testWidgets('a Read only calendar is shown and takes nothing', (
+    tester,
+  ) async {
+    final c = await container();
+    await c.settings.set(defs.calendarAllowEdit, true);
+    await c.settings.set(defs.calendarAllowDelete, true);
+    await c.calendar.saveCalendars([
+      for (final source in c.calendar.calendars.value)
+        source.entity == 'calendar.leo'
+            ? source.copyWith(readOnly: true)
+            : source,
+    ]);
+    tester.view.physicalSize = const Size(1280, 800);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    c.calendar.opening = (view: 'day', date: null);
+    c.calendar.visible.value = true;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Stack(children: [CalendarOverlay(container: c)]),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 50));
+    c.calendar.snapshot.value = CalendarSnapshot(
+      events: _week(),
+      link: CalendarLink.live,
+    );
+    await tester.pump(const Duration(milliseconds: 50));
+    Future<void> settle() async {
+      for (var i = 0; i < 6; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+    }
+
+    Finder inForm(String text) =>
+        find.descendant(of: find.byType(Dialog), matching: find.text(text));
+
+    // New event offers the other two, the first of them picked.
+    await tester.tap(find.text('New event'));
+    await settle();
+    expect(inForm('Leo'), findsNothing);
+    expect(inForm('Sam'), findsOneWidget);
+    expect(inForm('Maya'), findsOneWidget);
+    await tester.tap(find.text('Cancel'));
+    await settle();
+
+    // Its own event has no Edit and no Delete.
+    final taco = find.text('Taco night').first;
+    await tester.ensureVisible(taco);
+    await tester.pump(const Duration(milliseconds: 50));
+    await tester.tap(taco);
+    await settle();
+    expect(find.text('Edit'), findsNothing);
+    expect(find.text('Delete'), findsNothing);
+    await tester.tap(find.text('Done'));
+    await settle();
+
+    // An event it shares can be edited for the other calendar: its own
+    // chip is locked, and a delete names no second calendar.
+    final soccer = find.text('Soccer practice with a long name').first;
+    await tester.ensureVisible(soccer);
+    await tester.pump(const Duration(milliseconds: 50));
+    await tester.tap(soccer);
+    await settle();
+    await tester.tap(find.text('Edit'));
+    await settle();
+    expect(inForm('Leo'), findsOneWidget);
+    expect(find.byIcon(Icons.lock_outline), findsOneWidget);
+    final leo = tester.widget<CalendarChip>(
+      find.ancestor(of: inForm('Leo'), matching: find.byType(CalendarChip)),
+    );
+    expect(leo.onTap, isNull);
+    final sam = tester.widget<CalendarChip>(
+      find.ancestor(of: inForm('Sam'), matching: find.byType(CalendarChip)),
+    );
+    expect(sam.onTap, isNotNull);
+    await tester.tap(find.text('Cancel'));
+    await settle();
+    await tester.tap(find.text('Delete'));
+    await settle();
+    expect(find.textContaining('It comes off every calendar'), findsNothing);
+    await tester.tap(find.text('Cancel'));
+    await settle();
+    await tester.tap(find.text('Done'));
+    await settle();
+
+    // On an empty day its lane, the first, takes no slot. The last does.
+    c.calendar.opening = (
+      view: 'day',
+      date: addDays(dateOnly(DateTime.now()), 5),
+    );
+    c.calendar.reopened.value++;
+    await tester.pump(const Duration(milliseconds: 100));
+    c.calendar.snapshot.value = CalendarSnapshot(
+      events: _week(),
+      link: CalendarLink.live,
+    );
+    await tester.pump(const Duration(milliseconds: 50));
+    final hours = find.byWidgetPredicate(
+      (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
+    );
+    final box = tester.getRect(hours.last);
+    await tester.tapAt(Offset(box.left + box.width * .2, box.center.dy));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.byType(CalendarSlot), findsNothing);
+    await tester.tapAt(Offset(box.right - 30, box.center.dy));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.byType(CalendarSlot), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await letGo(tester, c);
+  });
+
+  testWidgets('Settings > Calendar marks a calendar Read only', (tester) async {
+    final c = await container();
+    c.homeAssistant.connectionOk.value = true;
+    tester.view.physicalSize = const Size(500, 6000);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(MaterialApp(home: SettingsScreen(container: c)));
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(find.text('Calendar').first);
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 120));
+    }
+    expect(find.byTooltip('Read only'), findsNothing);
+    await tester.tap(find.text('calendar.sam'));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(
+      find.text('Events cannot be added, changed or deleted from this kiosk.'),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('Read only'));
+    await tester.pump();
+    await tester.tap(find.text('Save'));
+    for (var i = 0; i < 5; i++) {
+      await tester.pump(const Duration(milliseconds: 120));
+    }
+    expect(c.calendar.source('calendar.sam')!.readOnly, isTrue);
+    expect(c.calendar.source('calendar.leo')!.readOnly, isFalse);
+    // The rest of the calendar is kept, and its row wears the lock.
+    expect(c.calendar.source('calendar.sam')!.name, 'Sam');
+    expect(c.calendar.source('calendar.sam')!.on, isTrue);
+    expect(find.byTooltip('Read only'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    // A changed list syncs, and the socket closes a minute after.
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 61));
+  });
+
   testWidgets('Settings > Calendar lists the calendars over the definitions', (
     tester,
   ) async {

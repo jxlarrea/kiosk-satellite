@@ -36,6 +36,8 @@
   "calendarOpenHint": "Muestra el calendario en este kiosko.",
   "calendarEditName": "Nombre",
   "calendarEditColor": "Color",
+  "calendarEditReadOnlyTitle": "Solo lectura",
+  "calendarEditReadOnlyDescription": "Los eventos no se pueden añadir, cambiar ni eliminar desde este kiosko.",
   "calendarEditPerson": "Persona",
   "calendarEditPersonHint": "Muestra su foto en las etiquetas del calendario.",
   "calendarEditPersonNone": "Ninguna",

@@ -46,6 +46,25 @@ void main() {
       expect(source.initial, 'M');
     });
 
+    test('Read only is saved only when on', () {
+      const open = CalendarSource(
+        entity: 'calendar.maya',
+        name: 'Maya',
+        color: '138,90,156',
+      );
+      const closed = CalendarSource(
+        entity: 'calendar.school',
+        name: 'School',
+        color: '76,111,165',
+        readOnly: true,
+      );
+      expect(open.toJson().containsKey('read_only'), isFalse);
+      expect(closed.toJson()['read_only'], isTrue);
+      expect(decodeCalendars(encodeCalendars([open, closed])), [open, closed]);
+      expect(open.copyWith(readOnly: true), isNot(open));
+      expect(closed.copyWith(name: 'S').readOnly, isTrue);
+    });
+
     test('a new calendar takes the first unused palette color', () {
       final taken = [
         CalendarSource(

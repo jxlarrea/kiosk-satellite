@@ -36,6 +36,8 @@
   "calendarOpenHint": "Mutasd a naptárt ezen a kioszkon.",
   "calendarEditName": "Név",
   "calendarEditColor": "Szín",
+  "calendarEditReadOnlyTitle": "Csak olvasható",
+  "calendarEditReadOnlyDescription": "Erről a kioszkról nem lehet eseményeket hozzáadni, módosítani vagy törölni.",
   "calendarEditPerson": "Személy",
   "calendarEditPersonHint": "Megmutatja a képét a naptárcímkéken.",
   "calendarEditPersonNone": "Nincs",

@@ -36,6 +36,8 @@
   "calendarOpenHint": "Pokaż kalendarz na tym kiosku.",
   "calendarEditName": "Nazwa",
   "calendarEditColor": "Kolor",
+  "calendarEditReadOnlyTitle": "Tylko do odczytu",
+  "calendarEditReadOnlyDescription": "Wydarzeń nie można dodawać, zmieniać ani usuwać z tego kiosku.",
   "calendarEditPerson": "Osoba",
   "calendarEditPersonHint": "Wyświetla zdjęcie tej osoby na etykietach kalendarza.",
   "calendarEditPersonNone": "Brak",

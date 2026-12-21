@@ -14,10 +14,11 @@ Open it from **Calendar** in [Quick Controls](drawer-menu.md) or [Compass naviga
 | --- | --- |
 | Name | The name on its chip and in the Day view. It starts as the entity's name. |
 | Color | One of eight colors or Custom for any other. |
+| Read only | Off by default. Turn it on to show the calendar's events without letting anyone add, change or delete them from this kiosk. See [Read-only calendars](#read-only-calendars). |
 
 When a calendar is picked as a user's **Personal calendar** under [Users & Roles](users.md), that user's linked Home Assistant `person` photo replaces the initial on the calendar's chips and avatars automatically. Turning on **Keep personal calendar and to-do list private** on their user profile hides the calendar whenever another profile or **Guest** is active.
 
-Tap a calendar in the list to change it. **Remove** takes it off the list. The switch next to each calendar turns it off without removing it.
+Tap a calendar in the list to change it. **Remove** takes it off the list. The switch next to each calendar turns it off without removing it. A lock next to the switch marks a calendar set to **Read only**.
 
 ## Views
 
@@ -43,7 +44,7 @@ The calendar is read only until you turn on **Allow adding and editing events** 
 With **Allow adding and editing events** on:
 
 - **New event** is in the top bar on a tablet and a + button there on a short screen such as the Echo Show 5. On a phone it is at the bottom right.
-- In the Day view, tap an empty hour to place a new event slot in that calendar's lane, then tap the slot to start an event there at that hour.
+- In the Day view, tap an empty hour to place a new event slot in that calendar's lane, then tap the slot to start an event there at that hour. Lanes of calendars that take no new events have no slots.
 - The event details have **Edit**.
 
 The form has the title, the calendars it goes on, **All day**, the start and the end, **Repeat**, the location and notes. Pick two or more calendars to put the event on each of them. It shows once, split between their colors, like any [shared event](#shared-events). Changing the calendars of an event you edit adds it to the new ones and takes it off the ones you clear. On a tablet the form is a dialog. On the Echo Show 5 it fills the screen in two columns, with **Cancel** and **Save** at the top. On a phone it is a full page.
@@ -55,6 +56,21 @@ With **Allow deleting events** on, the event details have **Delete**. It asks be
 Saving a change to a repeating event asks whether it covers **This event** or **This and following events**. A new **Repeat** can only start from that day. Deleting one asks for **This event**, **This and following events** or **All events**.
 
 Only calendars whose integration takes changes can be edited, such as Local Calendar, Google Calendar and CalDAV. New event leaves out the others, and their events have no **Edit** or **Delete**. The Calendar screensaver is always read only.
+
+### Read-only calendars
+
+To keep one main calendar for new events and only show the rest, turn on **Read only** for each of the others. Tap a calendar under **Settings > Calendar** or on the remote admin's **Calendar** page to find the switch. It is not shown for a calendar whose integration takes no changes, because that calendar is read only already.
+
+A read-only calendar still shows its events in every view, in the Up next widget and in voice answers. On this kiosk:
+
+- **New event** does not offer it. The form starts on the first calendar in the list that takes events, so with one calendar left that calendar is always picked.
+- Its events have no **Edit** or **Delete**.
+- Its lane in the Day view has no new event slots.
+- Voice requests cannot add, change or cancel its events.
+
+An event that is also on a calendar you can change keeps **Edit** and **Delete**. The form shows the read-only calendar's chip with a lock, and saving or deleting changes only the copies on the other calendars.
+
+The switch applies to this kiosk only. The calendar can still be changed in Home Assistant, in its own app and on other kiosks.
 
 ## Shared events
 
@@ -151,9 +167,9 @@ Then ask the kiosk:
 
 The kiosk you are talking to opens the calendar on the day the request is about, and an event it added, found or changed has a ring around it for a few seconds. Any touch clears the ring.
 
-The kiosk finds the people by the names of its calendars, their entities and their linked users under [Users & Roles](users.md), so "Leo" finds a calendar named Leo or Leo's personal calendar. Everyone, all or family (with no calendar called that) means every calendar. An event added for no one in particular goes on the first calendar in the list. If the agent names someone with no calendar, it asks which one to use. With [Voice Match](voice-match.md#personal-commands) or an active non-Guest profile, "my calendar" is that user's **Personal calendar** under [Users & Roles](users.md) or the calendar matching their name.
+The kiosk finds the people by the names of its calendars, their entities and their linked users under [Users & Roles](users.md), so "Leo" finds a calendar named Leo or Leo's personal calendar. Everyone, all or family (with no calendar called that) means every calendar. An event added for no one in particular goes on the first calendar in the list that is not [read only](#read-only-calendars). If the agent names someone with no calendar, it asks which one to use. With [Voice Match](voice-match.md#personal-commands) or an active non-Guest profile, "my calendar" is that user's **Personal calendar** under [Users & Roles](users.md) or the calendar matching their name.
 
-When more than one event matches a change or a cancel, or the event repeats and you did not say which day, the agent asks which one. An event on several calendars changes or goes on all of them. Only calendars whose integration can take new events, change them or delete them can be changed by voice, such as Local Calendar, Google Calendar and CalDAV. A holiday calendar is read only. The agent says so when a calendar cannot do what you asked.
+When more than one event matches a change or a cancel, or the event repeats and you did not say which day, the agent asks which one. An event on several calendars changes or goes on all of them. Only calendars whose integration can take new events, change them or delete them can be changed by voice, such as Local Calendar, Google Calendar and CalDAV. A holiday calendar is read only, and so is any calendar with **Read only** on under **Settings > Calendar**. The agent says so when a calendar cannot do what you asked.
 
 A request typed into Home Assistant's own chat reaches no kiosk until it names one, as in "add the dentist on the kitchen kiosk", which matches the kiosk's device name or ESPHome name. A kiosk named that way changes the calendar but does not open it.
 

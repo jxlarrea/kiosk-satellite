@@ -36,6 +36,8 @@
   "calendarOpenHint": "Показати календар на цьому кіоску.",
   "calendarEditName": "Назва",
   "calendarEditColor": "Колір",
+  "calendarEditReadOnlyTitle": "Лише для читання",
+  "calendarEditReadOnlyDescription": "Події не можна додавати, змінювати чи видаляти з цього кіоску.",
   "calendarEditPerson": "Особа",
   "calendarEditPersonHint": "Показує її фото на позначках календаря.",
   "calendarEditPersonNone": "Немає",

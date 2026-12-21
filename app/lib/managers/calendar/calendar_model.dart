@@ -13,6 +13,7 @@ class CalendarSource {
     required this.color,
     this.person = '',
     this.on = true,
+    this.readOnly = false,
   });
 
   final String entity;
@@ -22,6 +23,11 @@ class CalendarSource {
 
   /// Off keeps the calendar in the list without showing it anywhere.
   final bool on;
+
+  /// Its events are shown and nothing else: no new events, changes or
+  /// deletes from this kiosk, by touch or by voice, whatever its
+  /// integration takes.
+  final bool readOnly;
 
   /// The first letter of the name, for the avatar disc.
   String get initial {
@@ -35,12 +41,14 @@ class CalendarSource {
     String? color,
     String? person,
     bool? on,
+    bool? readOnly,
   }) => CalendarSource(
     entity: entity,
     name: name ?? this.name,
     color: color ?? this.color,
     person: person ?? this.person,
     on: on ?? this.on,
+    readOnly: readOnly ?? this.readOnly,
   );
 
   Map<String, Object?> toJson() => {
@@ -49,6 +57,7 @@ class CalendarSource {
     'color': color,
     if (person.isNotEmpty) 'person': person,
     'on': on,
+    if (readOnly) 'read_only': true,
   };
 
   static CalendarSource? fromJson(Object? raw) {
@@ -62,6 +71,7 @@ class CalendarSource {
       color: parseRgb(color) == null ? calendarPalette.first.rgb : color,
       person: '${raw['person'] ?? ''}'.trim(),
       on: raw['on'] != false,
+      readOnly: raw['read_only'] == true,
     );
   }
 
@@ -72,10 +82,11 @@ class CalendarSource {
       other.name == name &&
       other.color == color &&
       other.person == person &&
-      other.on == on;
+      other.on == on &&
+      other.readOnly == readOnly;
 
   @override
-  int get hashCode => Object.hash(entity, name, color, person, on);
+  int get hashCode => Object.hash(entity, name, color, person, on, readOnly);
 }
 
 /// The colors a new calendar is given in turn, the canvas's palette. Any

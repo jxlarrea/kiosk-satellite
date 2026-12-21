@@ -285,6 +285,8 @@ class UiStrings {
   String get calendarOpenHint => _msg('calendarOpenHint');
   String get calendarEditName => _msg('calendarEditName');
   String get calendarEditColor => _msg('calendarEditColor');
+  String get calendarEditReadOnlyTitle => _msg('calendarEditReadOnlyTitle');
+  String get calendarEditReadOnlyDescription => _msg('calendarEditReadOnlyDescription');
   String get calendarEditPerson => _msg('calendarEditPerson');
   String get calendarEditPersonHint => _msg('calendarEditPersonHint');
   String get calendarEditPersonNone => _msg('calendarEditPersonNone');

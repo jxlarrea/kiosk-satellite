@@ -39,12 +39,17 @@ class CalendarEditError implements Exception {
 
 /// Adding, changing and deleting events from the calendar's own screen.
 /// An event on several calendars is one event on the screen and one copy
-/// in each calendar, so every write goes to each copy.
+/// in each calendar, so every write goes to each copy this kiosk may
+/// change. A copy on a read-only calendar stays as it is.
 class CalendarEdits {
-  CalendarEdits(this._store, [this._log]);
+  CalendarEdits(this._store, [this._log, this._allows]);
 
   final CalendarStore _store;
   final Logger? _log;
+
+  /// Whether a calendar takes [calendarCreates], [calendarUpdates] or
+  /// [calendarDeletes] from this kiosk. Every calendar does when null.
+  final bool Function(String entity, int feature)? _allows;
 
   /// A new event on each of [calendars]. Two or more give the event the
   /// screen draws once, split between their colors.
@@ -68,7 +73,7 @@ class CalendarEdits {
     required List<String> calendars,
     String scope = 'this',
   }) async {
-    final copies = await _copies(event);
+    final copies = await _copies(event, calendarUpdates);
     // One day of a series keeps the series' rule, so it goes without one,
     // and so does a copy added for that day alone.
     final oneDay = scope == 'this' && event.recurrenceId != null;
@@ -81,7 +86,7 @@ class CalendarEdits {
       );
     }
     for (final calendar in calendars) {
-      if (copies.containsKey(calendar)) continue;
+      if (event.calendars.contains(calendar)) continue;
       await _guard(calendar, () => _store.createEvent(calendar, shape));
     }
     for (final MapEntry(key: calendar, value: copy) in copies.entries) {
@@ -97,7 +102,7 @@ class CalendarEdits {
   /// [event] off every calendar it is on. [scope] is `this`, `following`
   /// or `all` for a repeating event.
   Future<void> remove(CalendarEvent event, String scope) async {
-    final copies = await _copies(event);
+    final copies = await _copies(event, calendarDeletes);
     for (final MapEntry(key: calendar, value: copy) in copies.entries) {
       await _guard(calendar, () => _store.deleteEvent(calendar, copy, scope));
     }
@@ -109,8 +114,22 @@ class CalendarEdits {
 
   /// Each calendar's own copy of [event], read fresh from Home Assistant:
   /// the events the screen draws may come from a poll, which leaves out
-  /// the ids a write needs.
-  Future<Map<String, CalendarEvent>> _copies(CalendarEvent event) async {
+  /// the ids a write needs. Only the calendars that take [feature] from
+  /// this kiosk, and at least one must.
+  Future<Map<String, CalendarEvent>> _copies(
+    CalendarEvent event,
+    int feature,
+  ) async {
+    final open = [
+      for (final calendar in event.calendars)
+        if (_allows?.call(calendar, feature) ?? true) calendar,
+    ];
+    if (open.isEmpty) {
+      throw CalendarEditError(
+        event.calendars.firstOrNull,
+        CalendarEditFailure.readOnly,
+      );
+    }
     final Map<String, List<CalendarEvent>> raw;
     try {
       raw = await _store.readEvents(
@@ -121,7 +140,7 @@ class CalendarEdits {
       throw CalendarEditError(null, CalendarEditFailure.refused, e);
     }
     final out = <String, CalendarEvent>{};
-    for (final calendar in event.calendars) {
+    for (final calendar in open) {
       final copy = calendarCopyOn(raw[calendar] ?? const [], event);
       if (copy == null) {
         throw CalendarEditError(calendar, CalendarEditFailure.gone);

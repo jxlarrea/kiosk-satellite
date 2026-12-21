@@ -37531,5 +37531,17 @@
     "translation": "086ff80b0306086e6ac39815801224597a7072ebd4c6cf7888be658e88699bf5",
     "author": "Xavier Larrea",
     "ownerAuthored": true
+  },
+  "calendarEditReadOnlyDescription": {
+    "source": "ae0bb84ad9f899303865dc848a1cdcb0cc396d17259ba1ccc053b57a778281a1",
+    "translation": "2e8e52a286f0b7db577e2e5f3e9c535ff1e82c8f26c97a0099010fc5e843faf0",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "calendarEditReadOnlyTitle": {
+    "source": "c49e938577f096991b03005439bbcff52f2f3d183f6f075039e9bbcbbdc8e6bd",
+    "translation": "29a946585637e15395b29d880dec6b7555db410f139d997d4feda640a63dec88",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
   }
 }

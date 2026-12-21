@@ -1261,7 +1261,10 @@
   .todo-row .order-handle { margin-right: 4px; }
   .todo-icon-pick { width: 56px; height: 44px; padding: 0; display: grid; place-items: center;
     align-self: flex-start; }
-  .modal-form .todo-hide-row { padding: 4px 0 0; border: 0; }
+  .modal-form .todo-hide-row, .modal-form .calendar-readonly-row { padding: 4px 0 0; border: 0; }
+  .calendar-lock { display: grid; place-items: center; width: 20px; height: 20px;
+    color: var(--muted); margin-right: 8px; }
+  .calendar-lock svg { width: 20px; height: 20px; }
   .calendar-swatches { display: flex; flex-wrap: wrap; gap: 2px; }
   .calendar-swatch { width: 38px; height: 38px; padding: 3px; border: 2px solid transparent;
     border-radius: 50%; background: transparent; display: grid; place-items: center; }

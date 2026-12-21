@@ -92,12 +92,23 @@ void main() {
 
   late _Store store;
   late CalendarRequests requests;
+  late SettingsManager settings;
   final now = DateTime(2026, 10, 19, 9);
+
+  /// The same calendars with [entities] marked Read only in Settings.
+  void readOnly(Set<String> entities) {
+    final events = store.events;
+    store = _Store([
+      for (final c in store.enabled)
+        c.copyWith(readOnly: entities.contains(c.entity)),
+    ])..events.addAll(events);
+    requests = CalendarRequests(settings, store, clock: () => now);
+  }
 
   setUp(() async {
     SharedPreferences.setMockInitialValues({'ks.device.name': 'Kitchen'});
     final log = Logger();
-    final settings = SettingsManager(EventBus(), CommandRegistry(log), log);
+    settings = SettingsManager(EventBus(), CommandRegistry(log), log);
     await settings.init();
     store = _Store(const [
       CalendarSource(
@@ -294,6 +305,52 @@ void main() {
       });
       expect(r['ok'], isFalse);
       expect(r['error'], contains('cannot take new events'));
+    });
+
+    test('with nobody named, the first calendar not Read only', () async {
+      readOnly({'calendar.family'});
+      final r = await requests.handle({
+        'action': 'add',
+        'title': 'Dentist',
+        'start': '2026-10-22 16:00',
+      });
+      expect(r['ok'], isTrue);
+      expect(store.created.single.$1, 'calendar.sam');
+    });
+
+    test('a calendar marked Read only takes no new event', () async {
+      readOnly({'calendar.sam'});
+      final named = await requests.handle({
+        'action': 'add',
+        'title': 'Dentist',
+        'start': '2026-10-22 16:00',
+        'people': 'Sam',
+      });
+      expect(named['ok'], isFalse);
+      expect(named['error'], contains('Sam: this calendar is read only'));
+      expect(store.created, isEmpty);
+      // With another calendar named too, that one still gets it.
+      final both = await requests.handle({
+        'action': 'add',
+        'title': 'Dentist',
+        'start': '2026-10-22 16:00',
+        'people': ['Sam', 'Leo'],
+      });
+      expect(both['ok'], isTrue);
+      expect(store.created.single.$1, 'calendar.leo_school');
+      expect((both['failed']! as List).single, startsWith('Sam: '));
+    });
+
+    test('with every calendar Read only, nothing is added', () async {
+      readOnly({'calendar.family', 'calendar.sam', 'calendar.leo_school'});
+      final r = await requests.handle({
+        'action': 'add',
+        'title': 'Dentist',
+        'start': '2026-10-22 16:00',
+      });
+      expect(r['ok'], isFalse);
+      expect(r['error'], contains('every calendar is read only'));
+      expect(store.created, isEmpty);
     });
 
     test('heard here, it opens the day with the event ringed', () async {
@@ -523,6 +580,66 @@ void main() {
           ('calendar.leo_school', 'b', 'Pizza night'),
         ],
       );
+    });
+
+    test('a copy on a Read only calendar stays as it is', () async {
+      for (final (cal, uid) in [
+        ('calendar.sam', 'a'),
+        ('calendar.leo_school', 'b'),
+      ]) {
+        store.events[cal] = [
+          _event(
+            'Dinner',
+            DateTime(2026, 10, 23, 19),
+            DateTime(2026, 10, 23, 20),
+            cal,
+            uid: uid,
+          ),
+        ];
+      }
+      readOnly({'calendar.leo_school'});
+      final changed = await requests.handle({
+        'action': 'change',
+        'title': 'dinner',
+        'new_title': 'Pizza night',
+      });
+      expect(changed['ok'], isTrue);
+      expect(store.updated.single.$1, 'calendar.sam');
+      final canceled = await requests.handle({
+        'action': 'cancel',
+        'title': 'dinner',
+      });
+      expect(canceled['ok'], isTrue);
+      expect(store.deleted.single.$1, 'calendar.sam');
+    });
+
+    test('an event only on a Read only calendar is not touched', () async {
+      store.events['calendar.sam'] = [
+        _event(
+          'Dinner',
+          DateTime(2026, 10, 23, 19),
+          DateTime(2026, 10, 23, 20),
+          'calendar.sam',
+          uid: 'a',
+        ),
+      ];
+      readOnly({'calendar.sam'});
+      for (final request in [
+        {'action': 'change', 'title': 'dinner', 'new_title': 'Pizza night'},
+        {'action': 'cancel', 'title': 'dinner'},
+      ]) {
+        final r = await requests.handle(request);
+        expect(r['ok'], isFalse);
+        expect(r['error'], contains('Sam: this calendar is read only'));
+      }
+      expect(store.updated, isEmpty);
+      expect(store.deleted, isEmpty);
+      // It can still be read.
+      final found = await requests.handle({
+        'action': 'find',
+        'title': 'dinner',
+      });
+      expect(found['ok'], isTrue);
     });
 
     test('several matches ask which one', () async {

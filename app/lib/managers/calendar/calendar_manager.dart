@@ -147,7 +147,7 @@ class CalendarManager extends Manager implements CalendarStore {
   late final requests = CalendarRequests(_settings, this, clock: _clock);
 
   /// Adding, changing and deleting events from the calendar's own screen.
-  late final edits = CalendarEdits(this, log);
+  late final edits = CalendarEdits(this, log, calendarAllows);
 
   /// What Ground Control keeps for a person by their id, set by the
   /// composition root from the people it sends.
@@ -545,6 +545,13 @@ class CalendarManager extends Manager implements CalendarStore {
       });
 
   Future<void> _write(Map<String, Object?> message) async {
+    // The screen and voice both check first. This is the backstop, worded
+    // as Home Assistant words a calendar that takes no changes.
+    if (source('${message['entity_id']}')?.readOnly ?? false) {
+      throw StateError(
+        'Not supported: ${message['entity_id']} is read only on this kiosk',
+      );
+    }
     try {
       await _socket.request(message, timeout: const Duration(seconds: 20));
     } finally {
@@ -906,10 +913,19 @@ class CalendarManager extends Manager implements CalendarStore {
     }
   }
 
-  /// Whether [entity]'s integration takes new events, changes or deletes,
-  /// Home Assistant's CalendarEntityFeature bits. One not read yet is
-  /// given the benefit of the doubt: Home Assistant refuses it if not.
+  /// Whether [entity] takes new events, changes or deletes from this
+  /// kiosk: not marked Read only under Settings > Calendar, and its
+  /// integration takes them, Home Assistant's CalendarEntityFeature bits.
+  /// One not read yet is given the benefit of the doubt: Home Assistant
+  /// refuses it if not.
   bool calendarAllows(String entity, int feature) {
+    if (source(entity)?.readOnly ?? false) return false;
+    return integrationAllows(entity, feature);
+  }
+
+  /// Whether [entity]'s integration takes [feature], whatever Settings
+  /// says about the calendar.
+  bool integrationAllows(String entity, int feature) {
     final bits = features.value[entity];
     return bits == null || bits & feature != 0;
   }

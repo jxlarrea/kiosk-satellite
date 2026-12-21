@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import '../app_container.dart';
 import '../core/events.dart';
 import '../l10n/messages.dart';
+import '../managers/calendar/calendar_edits.dart';
 import '../managers/calendar/calendar_model.dart';
 import '../managers/settings/definitions.dart' as defs;
 import '../managers/todo/todo_model.dart';
@@ -77,12 +78,27 @@ class CalendarSourcesCard extends StatelessWidget {
               ),
               title: Text(source.name.isEmpty ? source.entity : source.name),
               subtitle: Text(source.entity),
-              trailing: Switch(
-                value: source.on,
-                onChanged: (on) => _save([
-                  for (final c in list)
-                    c.entity == source.entity ? c.copyWith(on: on) : c,
-                ]),
+              trailing: Row(
+                mainAxisSize: MainAxisSize.min,
+                spacing: 8,
+                children: [
+                  if (source.readOnly)
+                    Tooltip(
+                      message: s.calendarEditReadOnlyTitle,
+                      child: Icon(
+                        Icons.lock_outline,
+                        size: 20,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  Switch(
+                    value: source.on,
+                    onChanged: (on) => _save([
+                      for (final c in list)
+                        c.entity == source.entity ? c.copyWith(on: on) : c,
+                    ]),
+                  ),
+                ],
               ),
               onTap: () => _edit(context, source),
             ),
@@ -163,6 +179,7 @@ class _CalendarEditDialogState extends State<_CalendarEditDialog> {
     text: widget.source.name,
   );
   late String _color = widget.source.color;
+  late bool _readOnly = widget.source.readOnly;
 
   @override
   void dispose() {
@@ -312,6 +329,19 @@ class _CalendarEditDialogState extends State<_CalendarEditDialog> {
                   ),
                 ],
               ),
+              // A calendar whose integration takes no changes is read only
+              // already, so there is nothing to switch.
+              if (widget.container.calendar.integrationAllows(
+                widget.source.entity,
+                calendarCreates | calendarUpdates | calendarDeletes,
+              ))
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(s.calendarEditReadOnlyTitle),
+                  subtitle: Text(s.calendarEditReadOnlyDescription),
+                  value: _readOnly,
+                  onChanged: (on) => setState(() => _readOnly = on),
+                ),
             ],
           ),
         ),
@@ -335,6 +365,7 @@ class _CalendarEditDialogState extends State<_CalendarEditDialog> {
                   ? widget.source.name
                   : _name.text.trim(),
               color: _color,
+              readOnly: _readOnly,
             ),
           )),
           child: Text(s.commonSave),

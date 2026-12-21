@@ -36,6 +36,8 @@
   "calendarOpenHint": "Affiche le calendrier sur ce kiosque.",
   "calendarEditName": "Nom",
   "calendarEditColor": "Couleur",
+  "calendarEditReadOnlyTitle": "Lecture seule",
+  "calendarEditReadOnlyDescription": "Les événements ne peuvent pas être ajoutés, modifiés ni supprimés depuis ce kiosque.",
   "calendarEditPerson": "Personne",
   "calendarEditPersonHint": "Affiche sa photo sur les pastilles du calendrier.",
   "calendarEditPersonNone": "Aucune",

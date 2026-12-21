@@ -9,7 +9,7 @@ import { modalShell, parseRgb, pickColor, showToast } from './widgets.js';
    Display and Kiosk cards from the definitions. This module puts the
    Calendars card above them: each calendar with its
    avatar, name and entity, a switch, a tap to edit its name, color and
-   person, and Add a calendar. The list lives in calendar.calendars.
+   Read only, and Add a calendar. The list lives in calendar.calendars.
    Mirrors the device's Settings > Calendar. */
 
 // The device's palette, in its order (calendar_model.dart).
@@ -102,8 +102,9 @@ function button(label, cls, onClick) {
 }
 
 /* ---- the editor ----
-   Name, color (the eight palette swatches and Custom) and person. Remove
-   takes the calendar off the list. */
+   Name, color (the eight palette swatches and Custom) and Read only,
+   which keeps the kiosk from adding, changing or deleting its events.
+   Remove takes the calendar off the list. */
 function openEditor(source) {
   const draft = { ...source };
   const shell = modalShell({ title: source.name || source.entity, width: 460, onDismiss: () => shell.close() });
@@ -157,7 +158,17 @@ function openEditor(source) {
   swatches.appendChild(custom);
   paint();
 
-  form.append(field(t('calendarEditName'), name), field(t('calendarEditColor'), swatches));
+  const readOnly = document.createElement('div');
+  readOnly.className = 'row calendar-readonly-row';
+  const readOnlyInfo = document.createElement('div');
+  readOnlyInfo.className = 'info';
+  readOnlyInfo.innerHTML = '<div class="name"></div><div class="desc"></div>';
+  readOnlyInfo.querySelector('.name').textContent = t('calendarEditReadOnlyTitle');
+  readOnlyInfo.querySelector('.desc').textContent = t('calendarEditReadOnlyDescription');
+  readOnly.append(readOnlyInfo, switchControl(draft.read_only === true, t('calendarEditReadOnlyTitle'),
+    (input) => { draft.read_only = input.checked; }));
+
+  form.append(field(t('calendarEditName'), name), field(t('calendarEditColor'), swatches), readOnly);
   shell.body.appendChild(form);
 
   const remove = button(t('commonRemove'), 'btn-text danger', async () => {
@@ -169,6 +180,8 @@ function openEditor(source) {
   const ok = button(t('commonSave'), 'btn-primary', async () => {
     ok.disabled = true;
     const edited = { ...source, name: name.value.trim() || source.name, color: draft.color };
+    // Kept only when on, as the device saves it.
+    if (draft.read_only === true) edited.read_only = true; else delete edited.read_only;
     const list = calendars().map((c) => (c.entity === source.entity ? edited : c));
     if (await save(list)) shell.close();
     else ok.disabled = false;
@@ -203,7 +216,18 @@ function calendarRow(source) {
   });
   const edit = cameraAction(t('commonEdit'), () => openEditor(source), false, 'pencil');
   edit.classList.add('calendar-action');
-  const row = cameraListRow(source.name || source.entity, source.entity, [edit, toggle],
+  const actions = [edit, toggle];
+  if (source.read_only === true) {
+    // The device's lock beside the switch of a read-only calendar.
+    const lock = document.createElement('span');
+    lock.className = 'calendar-lock';
+    lock.title = t('calendarEditReadOnlyTitle');
+    lock.setAttribute('role', 'img');
+    lock.setAttribute('aria-label', t('calendarEditReadOnlyTitle'));
+    lock.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
+    actions.unshift(lock);
+  }
+  const row = cameraListRow(source.name || source.entity, source.entity, actions,
     { onClick: () => openEditor(source) });
   row.classList.add('calendar-row');
   row.querySelector('.camera-row-main').prepend(avatar(source));

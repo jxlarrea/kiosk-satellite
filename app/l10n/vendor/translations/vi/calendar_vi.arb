@@ -36,6 +36,8 @@
   "calendarOpenHint": "Hiển thị lịch trên kiosk này.",
   "calendarEditName": "Tên",
   "calendarEditColor": "Màu sắc",
+  "calendarEditReadOnlyTitle": "Chỉ đọc",
+  "calendarEditReadOnlyDescription": "Không thể thêm, thay đổi hoặc xóa sự kiện từ kiosk này.",
   "calendarEditPerson": "Người",
   "calendarEditPersonHint": "Hiển thị ảnh của họ trên thẻ lịch.",
   "calendarEditPersonNone": "Không có",

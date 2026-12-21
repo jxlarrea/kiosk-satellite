@@ -228,8 +228,15 @@ class CalendarRequests {
         title = owner.title;
       }
     }
-    // Nobody named: the first calendar, the family one in most homes.
-    if (targets.isEmpty) targets = [_store.enabled.first];
+    // Nobody named: the first calendar that takes events here, the family
+    // one in most homes.
+    if (targets.isEmpty) {
+      final first = _store.enabled.where((c) => !c.readOnly).firstOrNull;
+      if (first == null) {
+        return _fail('every calendar is read only on this kiosk');
+      }
+      targets = [first];
+    }
     final allDay = !start.hasTime;
     final end = parseWhen(field('end'), base: start.at);
     DateTime until;
@@ -255,6 +262,10 @@ class CalendarRequests {
     final existing = await _store.readEvents(day, addDays(day, 1));
     final added = <String>[], already = <String>[], failed = <String>[];
     for (final c in targets) {
+      if (c.readOnly) {
+        failed.add('${c.name}: $_readOnlyHere');
+        continue;
+      }
       final same = (existing[c.entity] ?? const []).any(
         (e) =>
             e.summary.toLowerCase() == title.toLowerCase() &&
@@ -519,7 +530,13 @@ class CalendarRequests {
     }
     final event = found.first;
     final copies = <String, CalendarEvent>{};
+    final closed = <String>[];
     for (final calendar in event.calendars) {
+      // A copy on a read-only calendar stays as it is.
+      if (_readOnly(calendar)) {
+        closed.add(calendar);
+        continue;
+      }
       final copy = calendarCopyOn(raw[calendar] ?? const [], event);
       if (copy == null) continue;
       if (copy.uid == null) {
@@ -533,6 +550,13 @@ class CalendarRequests {
         );
       }
       copies[calendar] = copy;
+    }
+    if (copies.isEmpty && closed.isNotEmpty) {
+      return (
+        event: null,
+        copies: none,
+        failure: _fail('${_nameOf(closed.first)}: $_readOnlyHere'),
+      );
     }
     return (event: event, copies: copies, failure: null);
   }
@@ -783,6 +807,14 @@ class CalendarRequests {
     }
     return entity;
   }
+
+  /// What the agent hears about a calendar marked Read only in Settings.
+  static const _readOnlyHere =
+      'this calendar is read only on this kiosk. Its events can be read, '
+      'not added, changed or removed';
+
+  bool _readOnly(String entity) =>
+      _store.enabled.any((c) => c.entity == entity && c.readOnly);
 
   // ── What the LLM reads ────────────────────────────────────────────────
 

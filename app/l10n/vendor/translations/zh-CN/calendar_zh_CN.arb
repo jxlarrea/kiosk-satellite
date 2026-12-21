@@ -36,6 +36,8 @@
   "calendarOpenHint": "在此 Kiosk 上显示日历。",
   "calendarEditName": "名称",
   "calendarEditColor": "颜色",
+  "calendarEditReadOnlyTitle": "只读",
+  "calendarEditReadOnlyDescription": "无法在此 Kiosk 设备上添加、更改或删除日程。",
   "calendarEditPerson": "人员",
   "calendarEditPersonHint": "在日历标签上显示其照片。",
   "calendarEditPersonNone": "无",
