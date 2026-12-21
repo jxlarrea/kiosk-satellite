@@ -44485,6 +44485,19 @@
       ]
     }
   },
+  "navigationAirSwipesSection": "Kamerás kézmozdulatok",
+  "@navigationAirSwipesSection": {
+    "context": "Settings:Navigation",
+    "description": "Heading of the camera air swipes settings group.",
+    "x-locations": {
+      "device": [
+        "Settings > Navigation"
+      ],
+      "remoteAdmin": [
+        "Navigation"
+      ]
+    }
+  },
   "settingNavStyleTitle": "Navigációs stílus",
   "@settingNavStyleTitle": {
     "context": "Settings:Navigation",

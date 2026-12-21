@@ -3592,6 +3592,7 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'navigationStyleSection': (s) => s.navigationStyleSection,
   'navigationLayoutSection': (s) => s.navigationLayoutSection,
   'navigationOptionsSection': (s) => s.navigationOptionsSection,
+  'navigationAirSwipesSection': (s) => s.navigationAirSwipesSection,
   'settingNavStyleTitle': (s) => s.settingNavStyleTitle,
   'settingNavStyleDescription': (s) => s.settingNavStyleDescription,
   'settingNavCompassLayoutTitle': (s) => s.settingNavCompassLayoutTitle,

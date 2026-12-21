@@ -6,6 +6,7 @@
   "navigationStyleSection": "Стиль навігації",
   "navigationLayoutSection": "Розкладка Compass",
   "navigationOptionsSection": "Параметри Compass",
+  "navigationAirSwipesSection": "Повітряні свайпи",
   "settingNavStyleTitle": "Стиль навігації",
   "settingNavStyleDescription": "Класична залишає бічне меню, оновлення потягуванням вниз і карусель панелі керування. Compass перемикає подання, розташовані хрестом, свайпом.",
   "settingNavCompassLayoutTitle": "Розкладка Compass",

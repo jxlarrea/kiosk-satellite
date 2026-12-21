@@ -6,6 +6,7 @@
   "navigationStyleSection": "Стиль навигации",
   "navigationLayoutSection": "Раскладка Compass",
   "navigationOptionsSection": "Параметры Compass",
+  "navigationAirSwipesSection": "Воздушные свайпы",
   "settingNavStyleTitle": "Стиль навигации",
   "settingNavStyleDescription": "Классическая сохраняет боковое меню, «Потяните для обновления» и карусель панели. Compass переключает виды, расположенные крестом, свайпом.",
   "settingNavCompassLayoutTitle": "Раскладка Compass",

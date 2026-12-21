@@ -6,6 +6,7 @@
   "navigationStyleSection": "Style de navigation",
   "navigationLayoutSection": "Disposition de Compass",
   "navigationOptionsSection": "Options de Compass",
+  "navigationAirSwipesSection": "Balayages aériens",
   "settingNavStyleTitle": "Style de navigation",
   "settingNavStyleDescription": "Classique garde le menu latéral, l'actualisation par glissement et le carrousel de tableau de bord. Compass passe d'une vue à l'autre par glissement, les vues étant disposées en croix.",
   "settingNavCompassLayoutTitle": "Disposition de Compass",

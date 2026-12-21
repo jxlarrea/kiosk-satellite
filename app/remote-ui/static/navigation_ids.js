@@ -75,6 +75,7 @@ export const navigationMessageIds = {
   "Navigation style": "navigationStyleSection",
   "Compass layout": "navigationLayoutSection",
   "Compass options": "navigationOptionsSection",
+  "Air swipes": "navigationAirSwipesSection",
   "Full screen view, pills, shared timers": "settingsMenuTimersSummary",
   "Ground Control": "settingsMenuGroundControl",
   "Voice Match and Vision Match": "settingsMenuGroundControlFeatures",

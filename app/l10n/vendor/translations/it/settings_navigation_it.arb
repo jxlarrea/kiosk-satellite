@@ -6,6 +6,7 @@
   "navigationStyleSection": "Stile di navigazione",
   "navigationLayoutSection": "Disposizione Compass",
   "navigationOptionsSection": "Opzioni di Compass",
+  "navigationAirSwipesSection": "Gesti aerei",
   "settingNavStyleTitle": "Stile di navigazione",
   "settingNavStyleDescription": "Classica mantiene il menu del kiosk, la funzione trascina per aggiornare e il carosello della plancia. Con Compass scorri tra viste disposte a croce.",
   "settingNavCompassLayoutTitle": "Disposizione Compass",

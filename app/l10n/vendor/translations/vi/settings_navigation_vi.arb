@@ -6,6 +6,7 @@
   "navigationStyleSection": "Kiểu điều hướng",
   "navigationLayoutSection": "Bố cục La bàn",
   "navigationOptionsSection": "Tùy chọn La bàn",
+  "navigationAirSwipesSection": "Vuốt không chạm",
   "settingNavStyleTitle": "Kiểu điều hướng",
   "settingNavStyleDescription": "Cổ điển giữ lại menu ngăn kéo, kéo để làm mới và băng chuyền bảng điều khiển. La bàn vuốt chuyển đổi giữa các chế độ xem được bố trí theo hình chữ thập.",
   "settingNavCompassLayoutTitle": "Bố cục La bàn",

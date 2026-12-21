@@ -3555,6 +3555,7 @@ class UiStrings {
   String get navigationStyleSection => _msg('navigationStyleSection');
   String get navigationLayoutSection => _msg('navigationLayoutSection');
   String get navigationOptionsSection => _msg('navigationOptionsSection');
+  String get navigationAirSwipesSection => _msg('navigationAirSwipesSection');
   String get settingNavStyleTitle => _msg('settingNavStyleTitle');
   String get settingNavStyleDescription => _msg('settingNavStyleDescription');
   String get settingNavCompassLayoutTitle => _msg('settingNavCompassLayoutTitle');

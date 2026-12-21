@@ -6,6 +6,7 @@
   "navigationStyleSection": "Navigatiestijl",
   "navigationLayoutSection": "Compass-indeling",
   "navigationOptionsSection": "Compass-opties",
+  "navigationAirSwipesSection": "Luchtgebaren",
   "settingNavStyleTitle": "Navigatiestijl",
   "settingNavStyleDescription": "Klassiek behoudt het zijmenu, trekken om te vernieuwen en de dashboardcarrousel. Met Compass veeg je tussen weergaven die in een kruis liggen.",
   "settingNavCompassLayoutTitle": "Compass-indeling",

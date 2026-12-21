@@ -6,6 +6,7 @@
   "navigationStyleSection": "Navigationsstil",
   "navigationLayoutSection": "Compass-Layout",
   "navigationOptionsSection": "Compass-Optionen",
+  "navigationAirSwipesSection": "Luftwischgesten",
   "settingNavStyleTitle": "Navigationsstil",
   "settingNavStyleDescription": "Klassisch behält das Seitenmenü, Zum Aktualisieren herunterziehen und das Dashboard-Karussell. Mit Compass wischen Sie zwischen Ansichten, die in einem Kreuz angeordnet sind.",
   "settingNavCompassLayoutTitle": "Compass-Layout",

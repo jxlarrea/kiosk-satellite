@@ -6,6 +6,7 @@
   "navigationStyleSection": "Estilo de navegación",
   "navigationLayoutSection": "Diseño de Compass",
   "navigationOptionsSection": "Opciones de Compass",
+  "navigationAirSwipesSection": "Gestos en el aire",
   "settingNavStyleTitle": "Estilo de navegación",
   "settingNavStyleDescription": "Clásica mantiene el menú lateral, deslizar para recargar y el carrusel del panel de control. Compass cambia entre vistas dispuestas en cruz con un deslizamiento.",
   "settingNavCompassLayoutTitle": "Diseño de Compass",

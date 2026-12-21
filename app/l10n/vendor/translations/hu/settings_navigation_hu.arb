@@ -6,6 +6,7 @@
   "navigationStyleSection": "Navigációs stílus",
   "navigationLayoutSection": "Compass elrendezés",
   "navigationOptionsSection": "Compass beállítások",
+  "navigationAirSwipesSection": "Kamerás kézmozdulatok",
   "settingNavStyleTitle": "Navigációs stílus",
   "settingNavStyleDescription": "A Klasszikus megtartja az oldalsó menüt, a lehúzással frissítést és a vezérlőpult-körhintát. A Compass kereszt alakban elrendezett nézetek között lapoz.",
   "settingNavCompassLayoutTitle": "Compass elrendezés",

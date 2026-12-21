@@ -16287,7 +16287,7 @@ const navCompassAirSwipe = SettingDef<bool>(
       'camera to move between views. Requires Enable camera under Settings > '
       'Camera.',
   category: 'Navigation',
-  section: 'Compass options',
+  section: 'Air swipes',
 );
 
 const navCompassAirSwipeRequireLooking = SettingDef<bool>(
@@ -16299,7 +16299,7 @@ const navCompassAirSwipeRequireLooking = SettingDef<bool>(
       'Ignore hand movement unless someone is facing the camera. Uses Vision '
       'Match face detection when enabled or on-device face detection otherwise.',
   category: 'Navigation',
-  section: 'Compass options',
+  section: 'Air swipes',
   dependsOn: 'nav.compass_air_swipe',
 );
 
@@ -16316,7 +16316,7 @@ const navCompassAirSwipeSensitivity = SettingDef<num>(
       'Higher sensitivity responds to smaller or faster waves from farther '
       'away. Lower it to reduce accidental triggers.',
   category: 'Navigation',
-  section: 'Compass options',
+  section: 'Air swipes',
   dependsOn: 'nav.compass_air_swipe',
 );
 
@@ -17198,13 +17198,13 @@ const List<SettingDef<Object>> allSettings = [
   navCompassTrigger,
   navCompassEdgeWidth,
   navCompassTwoFinger,
-  navCompassAirSwipe,
-  navCompassAirSwipeRequireLooking,
-  navCompassAirSwipeSensitivity,
   navCompassAnimation,
   navCompassPosition,
   navCompassReturnMinutes,
   navCompassMenuItems,
+  navCompassAirSwipe,
+  navCompassAirSwipeRequireLooking,
+  navCompassAirSwipeSensitivity,
   startUrl,
   secureProxy,
   autoReloadOnError,

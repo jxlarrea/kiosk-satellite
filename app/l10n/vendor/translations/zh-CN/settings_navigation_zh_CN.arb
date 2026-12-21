@@ -6,6 +6,7 @@
   "navigationStyleSection": "导航方式",
   "navigationLayoutSection": "Compass 布局",
   "navigationOptionsSection": "Compass 选项",
+  "navigationAirSwipesSection": "隔空滑动",
   "settingNavStyleTitle": "导航方式",
   "settingNavStyleDescription": "经典保留抽屉菜单、下拉刷新和仪表盘滑动切换。Compass 将视图排成十字形，滑动即可切换。",
   "settingNavCompassLayoutTitle": "Compass 布局",

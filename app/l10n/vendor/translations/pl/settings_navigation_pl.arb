@@ -6,6 +6,7 @@
   "navigationStyleSection": "Styl nawigacji",
   "navigationLayoutSection": "Układ Kompasu",
   "navigationOptionsSection": "Opcje Kompasu",
+  "navigationAirSwipesSection": "Gesty w powietrzu",
   "settingNavStyleTitle": "Styl nawigacji",
   "settingNavStyleDescription": "Nawigacja klasyczna zachowuje menu boczne, odświeżanie przeciągnięciem i karuzelę pulpitów. Nawigacja Kompas pozwala przesuwać między widokami ułożonymi w krzyż.",
   "settingNavCompassLayoutTitle": "Układ Kompasu",

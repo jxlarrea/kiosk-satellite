@@ -78,6 +78,19 @@
       ]
     }
   },
+  "navigationAirSwipesSection": "Air swipes",
+  "@navigationAirSwipesSection": {
+    "context": "Settings:Navigation",
+    "description": "Heading of the camera air swipes settings group.",
+    "x-locations": {
+      "device": [
+        "Settings > Navigation"
+      ],
+      "remoteAdmin": [
+        "Navigation"
+      ]
+    }
+  },
   "settingNavStyleTitle": "Navigation style",
   "@settingNavStyleTitle": {
     "context": "Settings:Navigation",
