@@ -47,5 +47,12 @@
   "gestureVoiceMute": "Voice Satellite némítása vagy némításának feloldása",
   "gestureOpenAlarmList": "Ébresztőlista megnyitása",
   "gestureOpenTimers": "Időzítők megnyitása",
-  "gestureOpenNextAlarm": "Következő ébresztő megnyitása"
+  "gestureOpenNextAlarm": "Következő ébresztő megnyitása",
+  "gesturePluginViewOpen": "Bővítménynézet megnyitása",
+  "gesturePluginView": "Bővítménynézet",
+  "gesturePluginViews": "Bővítménynézetek",
+  "gesturePluginViewHelp": "Előbb engedélyezz egy nézetekkel rendelkező bővítményt a Bővítménykezelőben.",
+  "gesturePluginViewFailed": "Nem sikerült betölteni a bővítménynézeteket.",
+  "gesturePluginViewClose": "Bővítménynézet bezárása",
+  "gesturePluginViewToggle": "Bővítménynézet átkapcsolása"
 }

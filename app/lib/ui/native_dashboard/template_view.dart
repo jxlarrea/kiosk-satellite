@@ -39,22 +39,53 @@ import 'card_picture.dart';
 /// as the card does. The card keeps its own tap and hold where the
 /// template sets none, and its material comes from the skin's card shell
 /// unless the template's root sets `"shell": false`.
+/// Dispatches header actions into a mounted standalone [TemplateCardView]
+/// so manifest header buttons can run declarative actions defined under
+/// root `"actions": {"<actionId>": {...}}`.
+class TemplateViewActionController {
+  bool Function(String actionId)? _runner;
+
+  bool trigger(String actionId) => _runner?.call(actionId) ?? false;
+}
+
 class TemplateCardView extends StatefulWidget {
   const TemplateCardView({
     super.key,
     required this.template,
-    required this.card,
+    required DashboardCard this.card,
     required this.scope,
     this.helpers = const {},
     this.asset,
     this.config,
     this.plugin,
-  });
+  }) : standalone = false,
+       locals = null,
+       onAction = null,
+       actionController = null;
+
+  const TemplateCardView.standalone({
+    super.key,
+    required this.template,
+    required this.scope,
+    this.helpers = const {},
+    this.asset,
+    this.config,
+    this.plugin,
+    this.locals,
+    this.onAction,
+    this.actionController,
+  }) : card = null,
+       standalone = true;
 
   final Map<String, Object?> template;
-  final DashboardCard card;
+  final DashboardCard? card;
   final CardScope scope;
   final Map<String, Object?> helpers;
+  final bool standalone;
+  final Map<String, Object?>? locals;
+  final Future<bool> Function(Map<String, Object?> action, {String? entity})?
+  onAction;
+  final TemplateViewActionController? actionController;
 
   /// The registry key of an image under the template's plugin assets.
   final String Function(String name)? asset;
@@ -117,10 +148,53 @@ class _TemplateCardViewState extends State<TemplateCardView> {
   /// fails on every draw is there once.
   static final _logged = <String>{};
 
+  Listenable? _users;
+  _Scope? _lastScope;
+
   @override
   void initState() {
     super.initState();
     _listenData();
+    if (widget.standalone) {
+      dashboardSkins.addListener(_changed);
+    }
+    _bindController(widget.actionController);
+  }
+
+  void _bindController(TemplateViewActionController? controller) {
+    if (controller == null) return;
+    controller._runner = _runHeaderAction;
+  }
+
+  bool _runHeaderAction(String actionId) {
+    final rootActions = widget.template['actions'];
+    if (rootActions is! Map) return false;
+    final raw = rootActions[actionId];
+    if (raw is! Map) return false;
+    final scope = _lastScope;
+    if (scope == null || !mounted) return false;
+    final block = _Block(scope, widget.asset);
+    final input = raw['input'];
+    if (input is Map) {
+      if (raw['action'] == 'none') return true;
+      final rest = {...raw}..remove('input');
+      block._ask(
+        block._resolve(input).cast<String, Object?>(),
+        (value) => mounted
+            ? _Block(
+                scope.with_({'value': value}),
+                widget.asset,
+              )._resolve(rest).cast<String, Object?>()
+            : null,
+      );
+      return true;
+    }
+    final resolved = block._carded(
+      block._resolve(raw).cast<String, Object?>(),
+    );
+    scope.card.feedback(TouchFeedback.tap);
+    unawaited(block._dispatch(resolved, entity: scope.entityId));
+    return true;
   }
 
   /// A plugin card tells the plugin whether it is on screen: not on a
@@ -135,7 +209,9 @@ class _TemplateCardViewState extends State<TemplateCardView> {
   }
 
   void _presence() {
-    final type = widget.card.type;
+    final card = widget.card;
+    if (card == null) return;
+    final type = card.type;
     if (!isPluginCardType(type) || widget.scope.preview) return;
     pluginCardPresence.shown(this, type, _shown);
   }
@@ -143,12 +219,24 @@ class _TemplateCardViewState extends State<TemplateCardView> {
   @override
   void didUpdateWidget(TemplateCardView old) {
     super.didUpdateWidget(old);
+    if (old.standalone != widget.standalone) {
+      if (old.standalone) dashboardSkins.removeListener(_changed);
+      if (widget.standalone) dashboardSkins.addListener(_changed);
+    }
+    if (!identical(old.actionController, widget.actionController)) {
+      if (old.actionController?._runner == _runHeaderAction) {
+        old.actionController?._runner = null;
+      }
+      _bindController(widget.actionController);
+    }
     if (old.scope.preview != widget.scope.preview) {
       _shown = !widget.scope.preview && TickerMode.valuesOf(context).enabled;
       _syncClock();
     }
-    if (old.card.type != widget.card.type) {
-      pluginCardPresence.shown(this, old.card.type, false);
+    if (old.card?.type != widget.card?.type) {
+      if (old.card != null) {
+        pluginCardPresence.shown(this, old.card!.type, false);
+      }
       _presence();
     }
     if (old.plugin != widget.plugin) {
@@ -165,7 +253,16 @@ class _TemplateCardViewState extends State<TemplateCardView> {
 
   @override
   void dispose() {
-    pluginCardPresence.shown(this, widget.card.type, false);
+    if (widget.actionController?._runner == _runHeaderAction) {
+      widget.actionController?._runner = null;
+    }
+    if (widget.standalone) {
+      dashboardSkins.removeListener(_changed);
+    }
+    if (widget.card != null) {
+      pluginCardPresence.shown(this, widget.card!.type, false);
+    }
+    _users?.removeListener(_changed);
     _data?.removeListener(_changed);
     _view?.removeListener(_changed);
     _player?.removeListener(_changed);
@@ -275,6 +372,11 @@ class _TemplateCardViewState extends State<TemplateCardView> {
         ..queueUpNext.addListener(_changed)
         ..holdQueue(this);
     }
+    final users = s.user ? widget.scope.manager.users?.changes : null;
+    if (users != _users) {
+      _users?.removeListener(_changed);
+      _users = users?..addListener(_changed);
+    }
     final weather = s.forecastOf;
     if (weather != _forecastOf) {
       if (_forecastOf != null) {
@@ -298,7 +400,7 @@ class _TemplateCardViewState extends State<TemplateCardView> {
       return;
     }
     final manager = widget.scope.manager;
-    final type = widget.card.type;
+    final type = widget.card?.type ?? 'view:${widget.plugin ?? 'plugin'}';
     final plugin = widget.plugin;
     final from = isPluginCardType(type) || plugin == null
         ? type
@@ -418,10 +520,10 @@ class _TemplateCardViewState extends State<TemplateCardView> {
   Widget build(BuildContext context) {
     final scope = widget.scope;
     final card = widget.card;
-    final config = widget.config ?? card.config;
+    final config = widget.config ?? card?.config ?? const {};
     final entity = config['entity'] is String
         ? config['entity'] as String
-        : card.entity;
+        : card?.entity;
     final s = _Scope(
       context: context,
       card: scope,
@@ -431,7 +533,10 @@ class _TemplateCardViewState extends State<TemplateCardView> {
       forecast: _forecast?.value,
       data: _data?.value ?? const {},
       plugin: widget.plugin,
+      locals: widget.locals,
+      onAction: widget.onAction,
     );
+    _lastScope = s;
     final root = widget.template;
     final body = _Block(s, widget.asset).build(root);
     // Read after the build, which is when the scope learned what it reads.
@@ -440,6 +545,9 @@ class _TemplateCardViewState extends State<TemplateCardView> {
       _follow(s);
       _report(s);
     });
+    if (widget.standalone || card == null) {
+      return body;
+    }
     Widget out = body;
     // The card's own tap and hold where the template sets none.
     if (root['tap'] == null && root['hold'] == null) {
@@ -531,6 +639,7 @@ class _Scope implements TemplateScope, TemplateFailures {
     this.data = const {},
     this.plugin,
     Map<String, Object?>? locals,
+    this.onAction,
   }) : locals = locals ?? const {};
 
   final BuildContext context;
@@ -545,12 +654,15 @@ class _Scope implements TemplateScope, TemplateFailures {
   /// blocks show.
   final String? plugin;
   final Map<String, Object?> locals;
+  final Future<bool> Function(Map<String, Object?> action, {String? entity})?
+  onAction;
 
   final entities = <String>{};
   bool seconds = false;
   bool minutes = false;
   final agos = <DateTime>[];
   bool views = false;
+  bool user = false;
   bool player = false;
   bool queue = false;
   bool calendars = false;
@@ -578,6 +690,7 @@ class _Scope implements TemplateScope, TemplateFailures {
       data: data,
       plugin: plugin,
       locals: {...locals, ...more},
+      onAction: onAction,
     );
     // What the child reads, the parent follows.
     child._parent = this;
@@ -708,6 +821,37 @@ class _Scope implements TemplateScope, TemplateFailures {
         _root.todo = true;
         final todo = card.manager.todo;
         return todo == null ? const [] : pluginTodoLists(todo.all);
+      case 'user':
+        _root.user = true;
+        final u = card.manager.users;
+        if (u == null) {
+          return const {
+            'id': 'guest',
+            'name': 'Guest',
+            'isGuest': true,
+            'is_guest': true,
+            'color': '',
+            'personEntity': '',
+            'person_entity': '',
+            'role': 'guest',
+          };
+        }
+        final active = u.activeUser;
+        final role = u.activeRole;
+        return {
+          'id': active.id,
+          'name': active.name,
+          'isGuest': active.isGuest,
+          'is_guest': active.isGuest,
+          'color': active.color,
+          'personEntity': active.personEntity,
+          'person_entity': active.personEntity,
+          'role': role.id,
+          'roleName': role.name,
+          'role_name': role.name,
+          'isAdmin': role.permissions.admin,
+          'is_admin': role.permissions.admin,
+        };
     }
     return null;
   }
@@ -1140,6 +1284,8 @@ class _Block {
     Widget w = switch (block['type']) {
       'box' => _box(block),
       'row' || 'column' => _flex(block),
+      'scroll' => _scroll(block),
+      'grid' => _grid(block),
       'stack' => _stack(block),
       'text' => _text(block),
       'icon' => _icon(block),
@@ -1197,9 +1343,18 @@ class _Block {
               : null,
         );
       }
+      final resolved = _carded(_resolve(a).cast<String, Object?>());
+      final override = s._root.onAction;
+      if (override != null) {
+        if (resolved['action'] == 'none') return null;
+        return () {
+          s.card.feedback(TouchFeedback.tap);
+          unawaited(_dispatch(resolved, entity: entity));
+        };
+      }
       return runCardAction(
         s.card,
-        _carded(_resolve(a).cast<String, Object?>()),
+        resolved,
         entity,
       );
     }
@@ -1230,8 +1385,19 @@ class _Block {
       if (answer == null) return;
       final action = then(answer.value);
       if (action == null) return;
-      await manager.runAction(_carded(action), entity: entity);
+      await _dispatch(_carded(action), entity: entity);
     }());
+  }
+
+  Future<bool> _dispatch(
+    Map<String, Object?> action, {
+    String? entity,
+  }) async {
+    final override = s._root.onAction;
+    if (override != null && await override(action, entity: entity)) {
+      return true;
+    }
+    return s.card.manager.runAction(action, entity: entity);
   }
 
   /// [action] with the card's settings when it is `popup`, which opens the
@@ -1373,7 +1539,8 @@ class _Block {
       _ => CrossAxisAlignment.center,
     };
     final fill = b['fill'] == true;
-    return row
+    final scroll = v(b, 'scroll');
+    final out = row
         ? Row(
             mainAxisAlignment: main,
             crossAxisAlignment: cross,
@@ -1386,6 +1553,166 @@ class _Block {
             mainAxisSize: fill ? MainAxisSize.max : MainAxisSize.min,
             children: items,
           );
+    if (scroll == true || scroll == 'vertical' || scroll == 'horizontal') {
+      final axis = scroll == 'horizontal' || (scroll == true && row)
+          ? Axis.horizontal
+          : Axis.vertical;
+      return SingleChildScrollView(
+        scrollDirection: axis,
+        padding: insets(v(b, 'padding')),
+        child: out,
+      );
+    }
+    return out;
+  }
+
+  Widget _scroll(Map b) {
+    final horizontal = v(b, 'direction') == 'horizontal';
+    final gap = n(b, 'gap') ?? 0;
+    final pad = insets(v(b, 'padding'));
+    List<Widget> rawKids;
+    if (b['items'] != null && b['template'] is Map) {
+      final items = v(b, 'items');
+      final name = b['as'] is String ? b['as'] as String : 'item';
+      final itemTemplate = b['template'] as Map;
+      rawKids = items is List
+          ? [
+              for (final (i, item) in items.take(100).indexed)
+                _Block(
+                  s.with_({name: item, 'index': i}),
+                  asset,
+                ).build(itemTemplate),
+            ]
+          : const [];
+    } else if (b['child'] is Map) {
+      rawKids = [build(b['child'] as Map)];
+    } else {
+      rawKids = children(b);
+    }
+    final spaced = <Widget>[];
+    var shown = false;
+    for (final k in rawKids) {
+      final hidden = k is _Hidden;
+      if (spaced.isNotEmpty && gap > 0 && !hidden && shown) {
+        spaced.add(
+          SizedBox(width: horizontal ? gap : 0, height: horizontal ? 0 : gap),
+        );
+      }
+      if (!hidden) shown = true;
+      spaced.add(k);
+    }
+    final cross = switch (v(b, 'align')) {
+      'start' => CrossAxisAlignment.start,
+      'end' => CrossAxisAlignment.end,
+      'center' => CrossAxisAlignment.center,
+      _ => horizontal ? CrossAxisAlignment.center : CrossAxisAlignment.stretch,
+    };
+    return SingleChildScrollView(
+      scrollDirection: horizontal ? Axis.horizontal : Axis.vertical,
+      padding: pad,
+      child: horizontal
+          ? Row(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: cross,
+              children: spaced,
+            )
+          : Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: cross,
+              children: spaced,
+            ),
+    );
+  }
+
+  Widget _grid(Map b) {
+    final fixedCols = toNum(v(b, 'columns'))?.toInt();
+    final minTileWidth = n(b, 'min_tile_width') ?? 240;
+    final baseGap = n(b, 'gap') ?? 12;
+    final crossGap = n(b, 'cross_gap') ?? baseGap;
+    final mainGap = n(b, 'main_gap') ?? baseGap;
+    final tileHeight = n(b, 'tile_height');
+    final aspect = n(b, 'aspect');
+    final pad = insets(v(b, 'padding'));
+
+    final List<Widget> tiles;
+    if (b['items'] != null && b['template'] is Map) {
+      final items = v(b, 'items');
+      final name = b['as'] is String ? b['as'] as String : 'item';
+      final itemTemplate = b['template'] as Map;
+      tiles = items is List
+          ? [
+              for (final (i, item) in items.take(100).indexed)
+                _Block(
+                  s.with_({name: item, 'index': i}),
+                  asset,
+                ).build(itemTemplate),
+            ].where((w) => w is! _Hidden).toList()
+          : const [];
+    } else {
+      tiles = [
+        for (final k in children(b))
+          if (k is! _Hidden) k,
+      ];
+    }
+    if (tiles.isEmpty) return const SizedBox.shrink();
+
+    Widget layoutFor(int cols) {
+      final columns = cols.clamp(1, 12);
+      final rows = <Widget>[];
+      for (var r = 0; r < tiles.length; r += columns) {
+        if (r > 0 && mainGap > 0) {
+          rows.add(SizedBox(height: mainGap));
+        }
+        final rowCells = <Widget>[];
+        for (var cIdx = 0; cIdx < columns; cIdx++) {
+          if (cIdx > 0 && crossGap > 0) {
+            rowCells.add(SizedBox(width: crossGap));
+          }
+          final idx = r + cIdx;
+          if (idx < tiles.length) {
+            Widget cell = tiles[idx];
+            if (tileHeight != null) {
+              cell = SizedBox(height: tileHeight, child: cell);
+            } else if (aspect != null && aspect > 0) {
+              cell = AspectRatio(aspectRatio: aspect, child: cell);
+            }
+            rowCells.add(Expanded(child: cell));
+          } else {
+            rowCells.add(const Expanded(child: SizedBox.shrink()));
+          }
+        }
+        rows.add(
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: rowCells,
+          ),
+        );
+      }
+      Widget out = Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: rows,
+      );
+      if (pad != null) out = Padding(padding: pad, child: out);
+      return out;
+    }
+
+    if (fixedCols != null && fixedCols > 0) {
+      return layoutFor(fixedCols);
+    }
+    return LayoutBuilder(
+      builder: (context, box) {
+        final avail = box.hasBoundedWidth
+            ? math.max(0.0, box.maxWidth - (pad?.horizontal ?? 0))
+            : minTileWidth * 2;
+        final cols = math.max(
+          1,
+          ((avail + crossGap) / (math.max(80.0, minTileWidth) + crossGap))
+              .floor(),
+        );
+        return layoutFor(cols);
+      },
+    );
   }
 
   // A stack fills its space. Where that has no end, as in a row, it takes
@@ -1655,7 +1982,7 @@ class _Block {
                   asset,
                 )._resolve(change).cast<String, Object?>();
                 s.card.feedback(TouchFeedback.tap);
-                unawaited(s.card.manager.runAction(action, entity: s.entityId));
+                unawaited(_dispatch(action, entity: s.entityId));
               },
       ),
     );
@@ -1673,7 +2000,7 @@ class _Block {
                 asset,
               )._resolve(change).cast<String, Object?>()
             : const {'action': 'toggle'};
-        unawaited(s.card.manager.runAction(action, entity: s.entityId));
+        unawaited(_dispatch(action, entity: s.entityId));
       },
       child: IgnorePointer(
         child: DashboardSwitch(
@@ -1705,7 +2032,7 @@ class _Block {
                 s.with_({'value': next}),
                 asset,
               )._resolve(change).cast<String, Object?>();
-              unawaited(s.card.manager.runAction(action, entity: s.entityId));
+              unawaited(_dispatch(action, entity: s.entityId));
             },
     );
   }
@@ -1723,7 +2050,7 @@ class _Block {
       run: (action) {
         s.card.feedback(TouchFeedback.tap);
         unawaited(
-          s.card.manager.runAction(_carded(action), entity: s.entityId),
+          _dispatch(_carded(action), entity: s.entityId),
         );
       },
       ask: _ask,

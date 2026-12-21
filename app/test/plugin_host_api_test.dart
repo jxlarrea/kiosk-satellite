@@ -138,6 +138,10 @@ void main() {
         'loadDashboard': {'dashboard': 'lovelace'},
         'haNavigate': {'path': 'lovelace/home'},
         'launchApp': {'package': 'com.example.music'},
+        'openPluginView': {
+          'id': 'hello-world/hello-board',
+          'args': ['tasks'],
+        },
         'openKioskLink': {'url': 'ks://alarms'},
         'openAlarms': {'alarm': 'next'},
         'sayAlarm': {'text': 'Snooze 2, 10 minutes'},

@@ -24,7 +24,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 
-/** SDK 1, overlay. The KS colors, shapes and typeface for native overlays. KS builds it and passes a new one when its theme changes. */
+/** SDK 1, overlay or view. The KS colors, shapes and typeface for native overlays and views. KS builds it and passes a new one when its theme changes. */
 public final class KsTheme {
     /** Supplies the KS typeface at a weight from 100 to 900, or null for the platform default. */
     public interface Fonts {
@@ -111,6 +111,58 @@ public final class KsTheme {
         card.setCornerRadius(px(radiusCard()));
         card.setStroke(Math.max(1, px(1)), color("outlineVariant"));
         return card;
+    }
+
+    /** Flat ground color of full-screen KS views such as Calendar and To-do. */
+    public int groundColor() {
+        Integer ground = colors.get("ground");
+        if (ground != null) return ground;
+        return color(dark ? "surfaceContainerLowest" : "surface");
+    }
+
+    /**
+     * Raised primary card surface for full-screen plugin views, matching Calendar and To-do panels:
+     * surfaceContainer on dark and surfaceContainerLowest with a hairline outlineVariant border on light.
+     */
+    public GradientDrawable raisedCard() {
+        GradientDrawable card = new GradientDrawable();
+        card.setColor(color(dark ? "surfaceContainer" : "surfaceContainerLowest"));
+        card.setCornerRadius(px(radiusCard()));
+        if (!dark) card.setStroke(Math.max(1, px(1)), color("outlineVariant"));
+        return card;
+    }
+
+    /** Secondary flat panel surface inside a full-screen plugin view. */
+    public GradientDrawable panel() {
+        GradientDrawable panel = new GradientDrawable();
+        panel.setColor(color(dark ? "surfaceContainerLow" : "surface"));
+        panel.setCornerRadius(px(radiusCard()));
+        return panel;
+    }
+
+    /** Row surface inside a raised card or panel, with radiusRow corners. */
+    public GradientDrawable rowBackground() {
+        GradientDrawable row = new GradientDrawable();
+        row.setColor(color(dark ? "surfaceContainerHigh" : "surfaceContainerLow"));
+        row.setCornerRadius(px(radiusRow()));
+        return row;
+    }
+
+    /** Tappable row background with ripple feedback and primaryContainer fill while selected. */
+    public RippleDrawable tappableRow(boolean selected) {
+        int ink = color(selected ? "onPrimaryContainer" : "onSurface");
+        GradientDrawable fill = new GradientDrawable();
+        fill.setCornerRadius(px(radiusRow()));
+        fill.setColor(color(selected ? "primaryContainer" : (dark ? "surfaceContainerHigh" : "surfaceContainerLow")));
+        if (selected) fill.setStroke(Math.max(1, px(1)), color("primary"));
+        GradientDrawable mask = new GradientDrawable();
+        mask.setCornerRadius(px(radiusRow()));
+        mask.setColor(Color.WHITE);
+        return new RippleDrawable(
+            ColorStateList.valueOf(Color.argb(28, Color.red(ink), Color.green(ink), Color.blue(ink))),
+            fill,
+            mask
+        );
     }
 
     /** Style text with the KS typeface at a size in sp, a weight and a color role. */

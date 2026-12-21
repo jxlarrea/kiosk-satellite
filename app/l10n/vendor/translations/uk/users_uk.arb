@@ -247,5 +247,11 @@
   "pluginQuickControls": "Швидке керування",
   "pluginShowInQuickControls": "Показувати у Швидкому керуванні",
   "pluginAlsoAvailableWhileLockedQc": "Також доступно під час блокування, якщо дозволено Швидке керування.",
-  "usersImportChooseAdmin": "Виберіть принаймні одного користувача з роллю Адміністратор."
+  "usersImportChooseAdmin": "Виберіть принаймні одного користувача з роллю Адміністратор.",
+  "usersPermPluginViewsShort": "Подання плагінів",
+  "usersPermPluginViewsTitle": "Подання плагінів",
+  "usersPermPluginViewsDesc": "Відкриття дозволених повноекранних подань плагінів.",
+  "usersPermAllPluginViewsTitle": "Дозволити всі подання плагінів",
+  "usersPermAllPluginViewsDesc": "Дозволити відкривати всі подання, які надають встановлені плагіни.",
+  "usersPermPluginViewsEmptyHint": "Спочатку встановіть плагін із поданнями в розділі Налаштування > Плагіни."
 }

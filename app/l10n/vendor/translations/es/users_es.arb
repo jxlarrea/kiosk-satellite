@@ -247,5 +247,11 @@
   "pluginQuickControls": "Controles rápidos",
   "pluginShowInQuickControls": "Mostrar en Controles rápidos",
   "pluginAlsoAvailableWhileLockedQc": "También disponible durante el bloqueo si se permiten los Controles rápidos.",
-  "usersImportChooseAdmin": "Elige al menos un usuario Administrador."
+  "usersImportChooseAdmin": "Elige al menos un usuario Administrador.",
+  "usersPermPluginViewsShort": "Vistas de plugins",
+  "usersPermPluginViewsTitle": "Vistas de plugins",
+  "usersPermPluginViewsDesc": "Abrir las vistas de plugins a pantalla completa permitidas.",
+  "usersPermAllPluginViewsTitle": "Permitir todas las vistas de plugins",
+  "usersPermAllPluginViewsDesc": "Permite abrir todas las vistas proporcionadas por los plugins instalados.",
+  "usersPermPluginViewsEmptyHint": "Instala primero un plugin con vistas en Ajustes > Gestor de plugins."
 }

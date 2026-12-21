@@ -32,6 +32,7 @@ class NavigationViewTracker {
 
   late final Listenable _inputs = Listenable.merge([
     c.camera.activeViewId,
+    c.pluginViews.activeViewId,
     c.musicLibrary.visible,
     c.calendar.visible,
     c.todo.visible,
@@ -93,6 +94,8 @@ class NavigationViewTracker {
     if (c.musicLibrary.visible.value) return at('music_library');
     if (c.calendar.visible.value) return at('calendar');
     if (c.todo.visible.value) return at('todo');
+    final pluginView = c.pluginViews.activeViewId.value;
+    if (pluginView != null) return at('plugin_view', pluginView);
     if (c.voiceTimers.visible.value) return at('timers');
     if (c.alarms.visible.value) return at('alarms');
     if (c.intercom.rosterVisible.value) return at('intercom');

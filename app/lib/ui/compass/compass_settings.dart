@@ -616,9 +616,42 @@ class _CompassViewDialogState extends State<_CompassViewDialog> {
     return picked != widget.replacing && widget.layout.holds(picked);
   }
 
+  List<({String id, String label})> get _pluginViews => [
+    for (final v in c.pluginViews.enabledViews)
+      (id: v.id, label: c.pluginViews.pickerLabel(v)),
+  ]..sort((a, b) => a.label.toLowerCase().compareTo(b.label.toLowerCase()));
+
+  late String _pluginView = _startPluginView();
+
+  String _startPluginView() {
+    final views = _pluginViews;
+    final replacing = widget.replacing;
+    if (replacing != null &&
+        replacing.isPluginView &&
+        views.any((v) => v.id == replacing.id)) {
+      return replacing.id;
+    }
+    return views
+            .where(
+              (v) => !widget.layout.holds(
+                CompassView('plugin_view', id: v.id),
+              ),
+            )
+            .firstOrNull
+            ?.id ??
+        views.firstOrNull?.id ??
+        '';
+  }
+
+  bool get _pluginViewTaken {
+    final picked = CompassView('plugin_view', id: _pluginView);
+    return picked != widget.replacing && widget.layout.holds(picked);
+  }
+
   bool _taken(String kind) =>
       kind != 'dashboard' &&
       kind != 'native_dashboard' &&
+      kind != 'plugin_view' &&
       kind != widget.replacing?.kind &&
       widget.layout.holds(CompassView(kind));
 
@@ -655,6 +688,7 @@ class _CompassViewDialogState extends State<_CompassViewDialog> {
     return switch (kind) {
       'dashboard' => strings.compassKindDashboard,
       'native_dashboard' => strings.compassKindNativeDashboard,
+      'plugin_view' => strings.compassKindPluginView,
       'camera' => strings.drawerCameraView,
       _ => compassViewLabel(context, c, CompassView(kind, id: 'x')),
     };
@@ -668,6 +702,10 @@ class _CompassViewDialogState extends State<_CompassViewDialog> {
       _native.isEmpty || _nativeTaken
           ? null
           : CompassView('native_dashboard', path: _native),
+    'plugin_view' =>
+      _pluginView.isEmpty || _pluginViewTaken
+          ? null
+          : CompassView('plugin_view', id: _pluginView),
     final kind => CompassView(kind),
   };
 
@@ -723,6 +761,12 @@ class _CompassViewDialogState extends State<_CompassViewDialog> {
                       ? strings.compassKindTaken
                       : strings.compassKindNativeDashboardHint,
                 )
+              : kind == 'plugin_view'
+              ? Text(
+                  _kind == 'plugin_view' && _pluginViewTaken
+                      ? strings.compassKindTaken
+                      : strings.compassKindPluginViewHint,
+                )
               : null,
           // The dialog's own margin on the left. The icons sit further in,
           // clear of the edge and in line with the dashboard field's chevron.
@@ -772,6 +816,25 @@ class _CompassViewDialogState extends State<_CompassViewDialog> {
                   DropdownMenuItem(value: v.id, child: Text(v.name)),
               ],
               onChanged: (v) => setState(() => _camera = v ?? _camera),
+            ),
+          ),
+        );
+      }
+      if (kind == 'plugin_view' && _kind == 'plugin_view') {
+        final pluginViews = _pluginViews;
+        rows.add(
+          Padding(
+            padding: const EdgeInsets.fromLTRB(24, 0, 24, 12),
+            child: KsDropdown<String>(
+              expand: true,
+              value: pluginViews.any((v) => v.id == _pluginView)
+                  ? _pluginView
+                  : null,
+              items: [
+                for (final v in pluginViews)
+                  DropdownMenuItem(value: v.id, child: Text(v.label)),
+              ],
+              onChanged: (v) => setState(() => _pluginView = v ?? _pluginView),
             ),
           ),
         );

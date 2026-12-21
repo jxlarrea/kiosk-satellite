@@ -532,6 +532,13 @@ class GesturesManager extends Manager {
           'id': a['pluginId'],
           'command': a['command'],
         });
+      case 'plugin_view':
+        if (a['mode'] == 'hide') return _run('hidePluginView', const {});
+        return _run('openPluginView', {
+          'id': a['id'],
+          if (a['mode'] is String) 'mode': a['mode'],
+          if (a['args'] is List) 'args': a['args'],
+        });
       case 'navigate':
         // Someone at the kiosk asked for the view, so a kiosk with no
         // dashboard page shows it in the link page (issue #1934).

@@ -653,5 +653,7 @@
   "nativeDashboardsGrid": "Raster",
   "nativeDashboardsGridHint": "Kaarten in rijen met gelijke kolommen, samen als één kaart.",
   "nativeDashboardsBadgeEntity": "De entiteit van de badge",
-  "nativeDashboardsGridSquare": "Vierkante cellen"
+  "nativeDashboardsGridSquare": "Vierkante cellen",
+  "compassKindPluginView": "Plug-inweergave",
+  "compassKindPluginViewHint": "Weergaven van ingeschakelde plug-ins"
 }

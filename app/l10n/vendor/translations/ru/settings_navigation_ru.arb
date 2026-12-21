@@ -653,5 +653,7 @@
   "nativeDashboardsGrid": "Сетка",
   "nativeDashboardsGridHint": "Карточки в строках из равных столбцов, собранные в одну карточку.",
   "nativeDashboardsBadgeEntity": "Сущность значка",
-  "nativeDashboardsGridSquare": "Квадратные ячейки"
+  "nativeDashboardsGridSquare": "Квадратные ячейки",
+  "compassKindPluginView": "Вид плагина",
+  "compassKindPluginViewHint": "Виды из включённых плагинов"
 }

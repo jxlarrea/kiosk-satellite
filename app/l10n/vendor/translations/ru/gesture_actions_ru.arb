@@ -47,5 +47,12 @@
   "gestureOpenAlarmList": "Открыть список будильников",
   "gestureOpenNextAlarm": "Открыть следующий будильник",
   "gestureOpenTimers": "Открыть таймеры",
-  "gestureToggleEntity": "Переключить"
+  "gestureToggleEntity": "Переключить",
+  "gesturePluginViewOpen": "Открыть вид плагина",
+  "gesturePluginView": "Вид плагина",
+  "gesturePluginViews": "Виды плагинов",
+  "gesturePluginViewHelp": "Сначала включите плагин с видами в менеджере плагинов.",
+  "gesturePluginViewFailed": "Не удалось загрузить виды плагинов.",
+  "gesturePluginViewClose": "Закрыть вид плагина",
+  "gesturePluginViewToggle": "Переключить вид плагина"
 }

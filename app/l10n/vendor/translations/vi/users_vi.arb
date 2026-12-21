@@ -247,5 +247,11 @@
   "pluginQuickControls": "Điều khiển nhanh",
   "pluginShowInQuickControls": "Hiển thị trong Điều khiển nhanh",
   "pluginAlsoAvailableWhileLockedQc": "Cũng khả dụng khi đang khóa nếu Điều khiển nhanh được cho phép.",
-  "usersImportChooseAdmin": "Chọn ít nhất một người dùng Quản trị viên."
+  "usersImportChooseAdmin": "Chọn ít nhất một người dùng Quản trị viên.",
+  "usersPermPluginViewsShort": "Chế độ xem plugin",
+  "usersPermPluginViewsTitle": "Chế độ xem plugin",
+  "usersPermPluginViewsDesc": "Mở các chế độ xem plugin toàn màn hình được phép.",
+  "usersPermAllPluginViewsTitle": "Cho phép mọi chế độ xem plugin",
+  "usersPermAllPluginViewsDesc": "Cho phép mở mọi chế độ xem do các plugin đã cài đặt cung cấp.",
+  "usersPermPluginViewsEmptyHint": "Hãy cài đặt một plugin có chế độ xem trong Cài đặt > Trình quản lý plugin trước."
 }

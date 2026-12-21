@@ -247,5 +247,11 @@
   "pluginQuickControls": "Szybkie ustawienia",
   "pluginShowInQuickControls": "Pokaż w Szybkich ustawieniach",
   "pluginAlsoAvailableWhileLockedQc": "Dostępne także przy zablokowanym kiosku, jeśli Szybkie ustawienia są dozwolone.",
-  "usersImportChooseAdmin": "Wybierz co najmniej jednego użytkownika z rolą Administrator."
+  "usersImportChooseAdmin": "Wybierz co najmniej jednego użytkownika z rolą Administrator.",
+  "usersPermPluginViewsShort": "Widoki wtyczek",
+  "usersPermPluginViewsTitle": "Widoki wtyczek",
+  "usersPermPluginViewsDesc": "Otwieranie dozwolonych pełnoekranowych widoków wtyczek.",
+  "usersPermAllPluginViewsTitle": "Zezwalaj na wszystkie widoki wtyczek",
+  "usersPermAllPluginViewsDesc": "Zezwalaj na otwieranie każdego widoku udostępnianego przez zainstalowane wtyczki.",
+  "usersPermPluginViewsEmptyHint": "Najpierw zainstaluj wtyczkę z widokami w Ustawienia > Menedżer wtyczek."
 }

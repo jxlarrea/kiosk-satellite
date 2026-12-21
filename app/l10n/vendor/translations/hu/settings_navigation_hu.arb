@@ -653,5 +653,7 @@
   "nativeDashboardsGrid": "Rács",
   "nativeDashboardsGridHint": "Kártyák egyenlő oszlopok soraiban, egy kártyaként együtt tartva.",
   "nativeDashboardsBadgeEntity": "A jelvény entitása",
-  "nativeDashboardsGridSquare": "Négyzetes cellák"
+  "nativeDashboardsGridSquare": "Négyzetes cellák",
+  "compassKindPluginView": "Bővítménynézet",
+  "compassKindPluginViewHint": "Engedélyezett bővítmények nézetei"
 }

@@ -653,5 +653,7 @@
   "nativeDashboardsGrid": "Lưới",
   "nativeDashboardsGridHint": "Các thẻ xếp thành hàng với các cột bằng nhau, gộp lại thành một thẻ.",
   "nativeDashboardsBadgeEntity": "Thực thể của huy hiệu",
-  "nativeDashboardsGridSquare": "Ô vuông"
+  "nativeDashboardsGridSquare": "Ô vuông",
+  "compassKindPluginView": "Chế độ xem plugin",
+  "compassKindPluginViewHint": "Chế độ xem từ các plugin đã bật"
 }

@@ -70,6 +70,8 @@ const ICONS = {
 
 const pluginItem = (pluginId, command) => `plugin:${pluginId}/${command}`;
 const isPluginItem = (id) => id.startsWith('plugin:');
+const pluginViewItem = (viewId) => `plugin_view:${viewId}`;
+const isPluginViewItem = (id) => id.startsWith('plugin_view:');
 
 export function decodeDrawerItems(raw) {
   try {
@@ -94,6 +96,18 @@ function insertAtDefault(rows, id) {
     rows.splice(i, 0, id);
     return;
   }
+  if (isPluginViewItem(id)) {
+    let last = -1;
+    for (let i = 0; i < rows.length; i++) {
+      if (isPluginViewItem(rows[i])) last = i;
+    }
+    if (last >= 0) { rows.splice(last + 1, 0, id); return; }
+    const appsAt = rows.indexOf('apps');
+    if (appsAt >= 0) { rows.splice(appsAt + 1, 0, id); return; }
+    const footAt = rows.findIndex((r) => r === 'clear_cache' || r === 'restart' || r === 'exit' || r === 'theme');
+    rows.splice(footAt >= 0 ? footAt : rows.length, 0, id);
+    return;
+  }
   for (let i = DRAWER_ITEM_ORDER.indexOf(id) - 1; i >= 0; i--) {
     const before = rows.indexOf(DRAWER_ITEM_ORDER[i]);
     if (before >= 0) { rows.splice(before + 1, 0, id); return; }
@@ -105,7 +119,11 @@ function insertAtDefault(rows, id) {
 function arrange(items, available) {
   const pool = new Set(available);
   const out = items.shown.filter((id) => pool.has(id));
-  const order = [...available.filter(isPluginItem), ...DRAWER_ITEM_ORDER.filter((id) => pool.has(id))];
+  const order = [
+    ...available.filter(isPluginItem),
+    ...available.filter(isPluginViewItem),
+    ...DRAWER_ITEM_ORDER.filter((id) => pool.has(id)),
+  ];
   for (const id of order) {
     if (!out.includes(id) && shows(items, id)) insertAtDefault(out, id);
   }
@@ -123,6 +141,15 @@ async function pluginActions() {
   }
 }
 
+async function pluginViews() {
+  try {
+    const r = await cmd('getPluginViews');
+    return r?.ok && Array.isArray(r.data) ? r.data.filter((v) => v.quickControls !== false) : [];
+  } catch (_) {
+    return [];
+  }
+}
+
 // The names of the built-in rows on, for the row's summary.
 export function drawerItemsText(raw) {
   return arrange(decodeDrawerItems(raw), DRAWER_ITEM_ORDER).map((id) => t(NAMES[id])).join(', ');
@@ -133,9 +160,10 @@ export function drawerItemsText(raw) {
 // administration switch: while it is off the menu keeps Settings anyway.
 export async function openDrawerItemsPicker(raw, remoteOn) {
   const items = decodeDrawerItems(raw);
-  const actions = await pluginActions();
+  const [actions, views] = await Promise.all([pluginActions(), pluginViews()]);
   const all = [
     ...actions.map((a) => pluginItem(a.pluginId, a.command)),
+    ...views.map((v) => pluginViewItem(v.id)),
     ...DRAWER_ITEM_ORDER,
   ];
   const spec = {
@@ -146,6 +174,12 @@ export async function openDrawerItemsPicker(raw, remoteOn) {
           id: pluginItem(a.pluginId, a.command),
           name: t('drawerPluginAction', { pluginName: String(a.pluginName), actionTitle: String(a.title) }),
           iconPath: ICONS.plugin, group: '', available: a.available === true, raw: a,
+        })),
+        ...views.map((v) => ({
+          id: pluginViewItem(v.id),
+          name: String(v.label || v.title || v.id),
+          sub: String(v.pluginName || ''),
+          iconPath: ICONS.plugin, group: '', available: v.available === true, raw: v,
         })),
         ...DRAWER_ITEM_ORDER.map((id) => ({
           id,

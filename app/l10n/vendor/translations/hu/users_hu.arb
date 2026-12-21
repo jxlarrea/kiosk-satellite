@@ -247,5 +247,11 @@
   "pluginQuickControls": "Gyorsvezérlés",
   "pluginShowInQuickControls": "Megjelenítés a Gyorsvezérlésben",
   "pluginAlsoAvailableWhileLockedQc": "Zárolt állapotban is elérhető, ha a Gyorsvezérlés engedélyezett.",
-  "usersImportChooseAdmin": "Válassz legalább egy Adminisztrátor felhasználót."
+  "usersImportChooseAdmin": "Válassz legalább egy Adminisztrátor felhasználót.",
+  "usersPermPluginViewsShort": "Bővítménynézetek",
+  "usersPermPluginViewsTitle": "Bővítménynézetek",
+  "usersPermPluginViewsDesc": "Engedélyezett teljes képernyős bővítménynézetek megnyitása.",
+  "usersPermAllPluginViewsTitle": "Minden bővítménynézet engedélyezése",
+  "usersPermAllPluginViewsDesc": "A telepített bővítmények által biztosított összes nézet megnyitásának engedélyezése.",
+  "usersPermPluginViewsEmptyHint": "Előbb telepíts egy nézetekkel rendelkező bővítményt a Beállítások > Bővítménykezelő alatt."
 }

@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../managers/native_dashboards/plugin_cards.dart';
+import '../../managers/plugins/plugin_views.dart';
 
 export '../../managers/settings/definitions.dart' show isPluginDashboardSkin;
 
@@ -349,12 +350,18 @@ class SkinBackground {
 /// `src` that starts with `asset:`.
 Set<String> templateImages(Object? template) {
   final images = <String>{};
+  final exprAssets = RegExp(r'asset:([A-Za-z0-9_./-]+)');
   void walk(Object? node) {
     if (node is Map) {
       for (final e in node.entries) {
         final v = e.value;
         if (e.key == 'src' && v is String && v.startsWith('asset:')) {
           images.add(v.substring(6));
+        } else if (v is String && v.startsWith('=')) {
+          for (final match in exprAssets.allMatches(v)) {
+            final found = match.group(1);
+            if (found != null && found.isNotEmpty) images.add(found);
+          }
         }
         walk(v);
       }
@@ -737,10 +744,39 @@ Future<void> loadPluginSkins(
   }
 
   final templates = <String, PluginDashboardTemplate>{};
+  final viewTemplates = <String, PluginViewTemplate>{};
   for (final plugin in plugins) {
     final id = '${plugin['id']}';
     final dashboard = plugin['dashboard'];
     String key(String name) => '$id/$name@${plugin['sha256']}';
+    // Declarative full-screen views the plugin brings.
+    final viewList = plugin['views'];
+    for (final entry in viewList is List ? viewList : const []) {
+      if (entry is! Map ||
+          entry['key'] is! String ||
+          entry['template'] is! String) {
+        continue;
+      }
+      try {
+        final bytes = await asset(id, entry['template'] as String);
+        if (bytes == null) continue;
+        final decoded = jsonDecode(utf8.decode(bytes));
+        if (decoded is! Map) continue;
+        final template = decoded.cast<String, Object?>();
+        for (final name in templateImages(template)) {
+          await image(plugin, name);
+        }
+        final viewId = '$id/${entry['key']}';
+        viewTemplates[viewId] = PluginViewTemplate(
+          id: viewId,
+          pluginId: id,
+          template: template,
+          asset: key,
+        );
+      } catch (e) {
+        warn?.call('View ${entry['key']} of $id could not be read: $e');
+      }
+    }
     // The dashboards it offers to start from.
     final templateList = dashboard is Map ? dashboard['templates'] : null;
     for (final entry in templateList is List ? templateList : const []) {
@@ -874,6 +910,7 @@ Future<void> loadPluginSkins(
     ..clear()
     ..addAll(cardImages);
   pluginDashboardTemplates.value = Map.unmodifiable(templates);
+  pluginViewTemplates.replaceAll(viewTemplates);
   final cardsChanged = cards.isNotEmpty || dashboardPluginCards.all.isNotEmpty;
   dashboardPluginCards.replaceAll(cards);
   dashboardSkins.replaceAll(skins);

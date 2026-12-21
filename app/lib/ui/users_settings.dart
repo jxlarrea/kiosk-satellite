@@ -168,6 +168,7 @@ class _UsersSettingsPanelState extends State<UsersSettingsPanel> {
       if (p.cameras) s.usersPermCamerasShort,
       if (p.intercom) s.usersPermIntercomShort,
       if (p.apps) s.usersPermAppsShort,
+      if (p.pluginViews) s.usersPermPluginViewsShort,
       if (p.unlockLockdown) s.usersPermLockdownShort,
     ];
     return parts.isEmpty ? s.usersPermSummaryNone : parts.join(', ');
@@ -2932,6 +2933,79 @@ class _RoleEditSubpageState extends State<RoleEditSubpage> {
     return rows;
   }
 
+  List<Widget> _buildAllowedPluginViewsRows(BuildContext context) {
+    final s = l10n(context);
+    final configuredViews = c.pluginViews.all;
+    final allowAll = _perms.allowedPluginViews == null;
+    final rows = <Widget>[
+      _switchRow(
+        title: s.usersPermAllPluginViewsTitle,
+        subtitle: s.usersPermAllPluginViewsDesc,
+        value: allowAll,
+        onChanged: _saving
+            ? null
+            : (v) {
+                if (v) {
+                  _updatePerms(_perms.copyWith(allowedPluginViews: null));
+                } else {
+                  _updatePerms(
+                    _perms.copyWith(
+                      allowedPluginViews: [
+                        for (final view in configuredViews) view.id,
+                      ],
+                    ),
+                  );
+                }
+              },
+      ),
+    ];
+    if (!allowAll) {
+      if (configuredViews.isEmpty) {
+        rows.add(
+          SettingsRow(
+            title: Text(
+              s.usersPermPluginViewsEmptyHint,
+              style: TextStyle(
+                fontSize: 13.5,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ),
+        );
+      } else {
+        final allowedSet = _perms.allowedPluginViews!.toSet();
+        for (final view in configuredViews) {
+          rows.add(
+            _switchRow(
+              title: view.title,
+              subtitle: view.pluginName,
+              value: allowedSet.contains(view.id),
+              onChanged: _saving
+                  ? null
+                  : (on) {
+                      final next = {...allowedSet};
+                      on ? next.add(view.id) : next.remove(view.id);
+                      _updatePerms(
+                        _perms.copyWith(
+                          allowedPluginViews: [
+                            for (final item in configuredViews)
+                              if (next.contains(item.id)) item.id,
+                            for (final id in _perms.allowedPluginViews!)
+                              if (!configuredViews.any((v) => v.id == id) &&
+                                  next.contains(id))
+                                id,
+                          ],
+                        ),
+                      );
+                    },
+            ),
+          );
+        }
+      }
+    }
+    return rows;
+  }
+
   @override
   Widget build(BuildContext context) {
     final s = l10n(context);
@@ -3282,6 +3356,16 @@ class _RoleEditSubpageState extends State<RoleEditSubpage> {
                       : (v) => _updatePerms(_perms.copyWith(apps: v)),
                 ),
                 if (_perms.apps) ..._buildAllowedAppsRows(context),
+                _switchRow(
+                  title: s.usersPermPluginViewsTitle,
+                  subtitle: s.usersPermPluginViewsDesc,
+                  value: _perms.pluginViews,
+                  onChanged: _saving
+                      ? null
+                      : (v) => _updatePerms(_perms.copyWith(pluginViews: v)),
+                ),
+                if (_perms.pluginViews)
+                  ..._buildAllowedPluginViewsRows(context),
               ],
             ),
           ],

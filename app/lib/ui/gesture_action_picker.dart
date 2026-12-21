@@ -49,6 +49,7 @@ const _actionGroups = <(String, List<(String, String, IconData)>)>[
       ('hold_mode', 'Toggle hold mode', Icons.pause_circle_outline),
       ('ha_kiosk', 'Toggle HA kiosk mode', Icons.fullscreen),
       ('profile_switcher', 'Switch user', Icons.switch_account_outlined),
+      ('plugin_view', 'Open a plugin view', Icons.dashboard_customize_outlined),
       ('plugin_action', 'Run a plugin action', Icons.extension_outlined),
     ],
   ),
@@ -123,6 +124,44 @@ class GestureActionPicker {
     );
   }
 
+  Future<Map<String, Object?>?> _configurePluginView(
+    Map<String, Object?>? current,
+  ) async {
+    final views = c.pluginViews.enabledViews
+        .where((v) => c.pluginViews.isAvailable(v.id))
+        .toList();
+    return showDialog<Map<String, Object?>>(
+      context: context,
+      builder: (context) => SimpleDialog(
+        title: Text(gestureText(context, 'Plugin view')),
+        children: [
+          if (views.isEmpty)
+            Padding(
+              padding: const EdgeInsets.all(24),
+              child: Text(
+                gestureText(
+                  context,
+                  'Enable a plugin with views in Plugin Manager first.',
+                ),
+              ),
+            ),
+          for (final view in views)
+            SimpleDialogOption(
+              onPressed: () => Navigator.pop(context, <String, Object?>{
+                'type': 'plugin_view',
+                'id': view.id,
+              }),
+              child: ListTile(
+                selected: current?['id'] == view.id,
+                title: Text(view.title),
+                subtitle: Text(view.pluginName),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
   Future<Map<String, Object?>?> pick(Map<String, Object?>? current) async {
     final type = await showDialog<String>(
       context: context,
@@ -171,6 +210,7 @@ class GestureActionPicker {
         : null;
     return switch (type) {
       'plugin_action' => _configurePluginAction(),
+      'plugin_view' => _configurePluginView(carried),
       'toggle' => {'type': 'toggle'},
       // Actions with nothing to configure skip the second dialog.
       'android_settings' ||

@@ -15,6 +15,7 @@ import 'glass_material.dart' show GlassScene;
 import 'skin_material.dart';
 import 'wood_material.dart';
 import '../resized_image.dart';
+import '../theme.dart' show Ks;
 
 /// The three screen classes layouts and conditions use, measured in logical
 /// pixels after Scale UI: a phone in portrait, a short panel like the Echo
@@ -607,6 +608,31 @@ class DashboardTheme {
       inactive: p.inactive,
       haColors: true,
       cardRadius: 18,
+      tapSound: 'tock',
+    );
+  }
+
+  /// Kiosk Satellite's native view palette for standalone declarative plugin views,
+  /// matching Calendar and To-do in both light and dark themes.
+  factory DashboardTheme.kiosk(ThemeData appTheme, {required Color ground}) {
+    final scheme = appTheme.colorScheme;
+    final dark = appTheme.brightness == Brightness.dark;
+    return DashboardTheme._(
+      id: 'kiosk',
+      dark: dark,
+      background: ground,
+      card: dark ? scheme.surfaceContainer : scheme.surfaceContainerLowest,
+      cardBorder: scheme.outlineVariant,
+      box: scheme.surfaceContainerHigh,
+      text: scheme.onSurface,
+      muted: scheme.onSurfaceVariant,
+      primary: scheme.primary,
+      fill: scheme.primary,
+      dialog: dark ? scheme.surfaceContainerHigh : scheme.surfaceContainerLowest,
+      inactive: scheme.outline,
+      fontFamily: Ks.displayFont,
+      haColors: true,
+      cardRadius: Ks.radiusCard,
       tapSound: 'tock',
     );
   }

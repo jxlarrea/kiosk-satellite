@@ -653,5 +653,7 @@
   "nativeDashboardsGrid": "网格",
   "nativeDashboardsGridHint": "按等宽的列排成多行的卡片，组合成一张卡片。",
   "nativeDashboardsBadgeEntity": "徽章的实体",
-  "nativeDashboardsGridSquare": "正方形单元格"
+  "nativeDashboardsGridSquare": "正方形单元格",
+  "compassKindPluginView": "插件视图",
+  "compassKindPluginViewHint": "来自已启用插件的视图"
 }

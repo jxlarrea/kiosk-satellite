@@ -68,7 +68,7 @@ internal class PluginOverlayViews(
         }
     }
 
-    private val fonts = Fonts(assets)
+    private val fonts = PluginFonts(assets)
     private val icons = MdiPaths { letter ->
         val asset = FlutterInjector.instance().flutterLoader().getLookupKeyForAsset("assets/mdi/$letter.json")
         assets.open(asset).bufferedReader().use { it.readText() }
@@ -143,29 +143,6 @@ internal class PluginOverlayViews(
         return KsTheme(args?.get("dark") as? Boolean ?: true, context.resources.displayMetrics.density, colors, fonts, icons)
     }
 
-    /** Rubik, the KS typeface, at real weights from its variable wght axis. */
-    private class Fonts(private val assets: AssetManager) : KsTheme.Fonts {
-        private val path by lazy {
-            try { FlutterInjector.instance().flutterLoader().getLookupKeyForAsset("assets/fonts/Rubik.ttf") } catch (_: Throwable) { null }
-        }
-        private val cache = HashMap<Int, Typeface?>()
-
-        @Synchronized override fun typeface(weight: Int): Typeface? {
-            val rounded = (weight + 50) / 100 * 100
-            return cache.getOrPut(rounded) {
-                val asset = path ?: return@getOrPut null
-                try {
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                        Typeface.Builder(assets, asset).setFontVariationSettings("'wght' $rounded").build()
-                    } else {
-                        val base = Typeface.createFromAsset(assets, asset)
-                        if (rounded >= 600) Typeface.create(base, Typeface.BOLD) else base
-                    }
-                } catch (_: Throwable) { null }
-            }
-        }
-    }
-
     /**
      * Sizes the plugin's view. Flutter gives the frame an exact size. A side
      * the plugin asked to wrap is measured against the space the kiosk has,
@@ -216,6 +193,29 @@ internal class PluginOverlayViews(
         override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {
             val child = getChildAt(0) ?: return
             child.layout(0, 0, child.measuredWidth, child.measuredHeight)
+        }
+    }
+}
+
+/** Rubik, the KS typeface, at real weights from its variable wght axis. */
+internal class PluginFonts(private val assets: AssetManager) : KsTheme.Fonts {
+    private val path by lazy {
+        try { FlutterInjector.instance().flutterLoader().getLookupKeyForAsset("assets/fonts/Rubik.ttf") } catch (_: Throwable) { null }
+    }
+    private val cache = HashMap<Int, Typeface?>()
+
+    @Synchronized override fun typeface(weight: Int): Typeface? {
+        val rounded = (weight + 50) / 100 * 100
+        return cache.getOrPut(rounded) {
+            val asset = path ?: return@getOrPut null
+            try {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    Typeface.Builder(assets, asset).setFontVariationSettings("'wght' $rounded").build()
+                } else {
+                    val base = Typeface.createFromAsset(assets, asset)
+                    if (rounded >= 600) Typeface.create(base, Typeface.BOLD) else base
+                }
+            } catch (_: Throwable) { null }
         }
     }
 }

@@ -247,5 +247,11 @@
   "pluginQuickControls": "Snelle bediening",
   "pluginShowInQuickControls": "Weergeven in Snelle bediening",
   "pluginAlsoAvailableWhileLockedQc": "Ook beschikbaar tijdens vergrendeling als Snelle bediening is toegestaan.",
-  "usersImportChooseAdmin": "Kies minstens één gebruiker met de rol Beheerder."
+  "usersImportChooseAdmin": "Kies minstens één gebruiker met de rol Beheerder.",
+  "usersPermPluginViewsShort": "Plug-inweergaven",
+  "usersPermPluginViewsTitle": "Plug-inweergaven",
+  "usersPermPluginViewsDesc": "Toegestane schermvullende plug-inweergaven openen.",
+  "usersPermAllPluginViewsTitle": "Alle plug-inweergaven toestaan",
+  "usersPermAllPluginViewsDesc": "Het openen van elke weergave van geïnstalleerde plug-ins toestaan.",
+  "usersPermPluginViewsEmptyHint": "Installeer eerst een plug-in met weergaven via Instellingen > Plug-inbeheer."
 }

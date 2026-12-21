@@ -47,5 +47,12 @@
   "gestureVoiceMute": "Tắt hoặc bật tiếng Voice Satellite",
   "gestureOpenAlarmList": "Mở danh sách báo thức",
   "gestureOpenTimers": "Mở bộ hẹn giờ",
-  "gestureOpenNextAlarm": "Mở báo thức tiếp theo"
+  "gestureOpenNextAlarm": "Mở báo thức tiếp theo",
+  "gesturePluginViewOpen": "Mở chế độ xem plugin",
+  "gesturePluginView": "Chế độ xem plugin",
+  "gesturePluginViews": "Chế độ xem plugin",
+  "gesturePluginViewHelp": "Hãy bật một plugin có chế độ xem trong Trình quản lý plugin trước.",
+  "gesturePluginViewFailed": "Không thể tải chế độ xem của plugin.",
+  "gesturePluginViewClose": "Đóng chế độ xem plugin",
+  "gesturePluginViewToggle": "Bật/tắt chế độ xem plugin"
 }

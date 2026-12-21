@@ -73,6 +73,24 @@ Map<String, Object?>? kioskLinkAction(String url) {
       if (extra.isNotEmpty) 'args': extra,
     };
   }
+  // ks://view/<plugin id>/<view key>[/<arg1>...] opens a plugin's
+  // full-screen view, passing any extra path segments as view args.
+  if (name == 'view') {
+    if (args.length == 1 && arg == 'close') {
+      return const {'type': 'plugin_view', 'mode': 'hide'};
+    }
+    if (args.length < 2) return null;
+    final extra = args.skip(2).cast<String>().toList();
+    if (extra.length > maxPluginLinkArgs ||
+        extra.any((a) => a.length > maxPluginLinkArgLength)) {
+      return null;
+    }
+    return {
+      'type': 'plugin_view',
+      'id': '${arg!}/${args[1]!}',
+      if (extra.isNotEmpty) 'args': extra,
+    };
+  }
   // ks://dashboard/<path> and ks://dashboard/<path>/<view> open a native
   // dashboard. Paths are lowercase, so both parts are lowercased.
   if (name == 'dashboard') {

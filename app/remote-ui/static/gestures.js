@@ -48,7 +48,7 @@ const HEADLESS_TRIGGERS = new Set(['button', 'claps', 'plugin']);
 const DISPLAY_ACTIONS = new Set([
   'navigate', 'refresh', 'url', 'camera_view', 'sendspin_player', 'now_playing',
   'music_assistant', 'app_launcher', 'intercom_open', 'screensaver', 'screensaver_stop',
-  'hold_mode', 'ha_kiosk', 'profile_switcher', 'launch_app', 'open_uri', 'android_settings', 'calendar', 'todo',
+  'hold_mode', 'ha_kiosk', 'profile_switcher', 'plugin_view', 'launch_app', 'open_uri', 'android_settings', 'calendar', 'todo',
   'music_library', 'alarms', 'alarm_next', 'timers',
 ]);
 // The buttons that reach the app. The Echo Dot's LineageOS build keeps the
@@ -90,6 +90,7 @@ export const GESTURE_ACTION_GROUPS = [
     ['hold_mode', 'Toggle hold mode', 'pauseCircle'],
     ['ha_kiosk', 'Toggle HA kiosk mode', 'fullscreen'],
     ['profile_switcher', 'Switch user', 'user'],
+    ['plugin_view', 'Open a plugin view', 'grid'],
     ['plugin_action', 'Run a plugin action', 'playCircle'],
   ]],
   ['Android', [
@@ -148,14 +149,23 @@ export function describeGestureTrigger(trigger) {
 // plugin action saves only its IDs, since a plugin can rename itself or its
 // commands in any update, so every row looks the names up when it draws.
 let pluginActionNames = new Map();
+let pluginViewNames = new Map();
 let pluginActionsLoad = null;
 
 export function loadPluginActionNames({ refresh = false } = {}) {
   if (!pluginActionsLoad || refresh) {
-    pluginActionsLoad = cmd('getPluginActions').then((result) => {
-      if (!result.ok || !Array.isArray(result.data)) return pluginActionNames;
-      pluginActionNames = new Map(result.data.map((action) =>
-        [`${action.pluginId}/${action.command}`, { plugin: action.pluginName, title: action.title }]));
+    pluginActionsLoad = Promise.all([
+      cmd('getPluginActions').catch(() => ({ ok: false })),
+      cmd('getPluginViews').catch(() => ({ ok: false })),
+    ]).then(([actionsRes, viewsRes]) => {
+      if (actionsRes?.ok && Array.isArray(actionsRes.data)) {
+        pluginActionNames = new Map(actionsRes.data.map((action) =>
+          [`${action.pluginId}/${action.command}`, { plugin: action.pluginName, title: action.title }]));
+      }
+      if (viewsRes?.ok && Array.isArray(viewsRes.data)) {
+        pluginViewNames = new Map(viewsRes.data.map((view) =>
+          [view.id, { plugin: view.pluginName, title: view.title }]));
+      }
       return pluginActionNames;
     }).catch(() => pluginActionNames);
   }
@@ -167,6 +177,11 @@ export function describeGestureAction(a) {
     // Actions saved before the names were looked up carry their own.
     const names = pluginActionNames.get(`${a.pluginId}/${a.command}`);
     return `${names?.plugin || a.pluginName || a.pluginId}: ${names?.title || a.title || a.command}`;
+  }
+  if (a.type === 'plugin_view') {
+    if (a.mode === 'hide') return gestureText('Close the plugin view');
+    const names = pluginViewNames.get(a.id);
+    return t('gestureOpen', { value: names?.title || a.title || a.id });
   }
   switch (a.type) {
     case 'navigate': return t('gestureGoTo', {value: a.path});
@@ -555,6 +570,17 @@ export async function pickGestureAction(current, { toggle = false } = {}) {
         name: action.title, desc: action.pluginName,
         value: { type, pluginId: action.pluginId, command: action.command },
         selected: carried?.pluginId === action.pluginId && carried?.command === action.command,
+      })));
+    }
+    case 'plugin_view': {
+      const result = await cmd('getPluginViews');
+      if (!result.ok) { await messageBox({ title: gestureText('Plugin views'), message: result.error || gestureText('Could not load plugin views.') }); return null; }
+      const views = (Array.isArray(result.data) ? result.data : []).filter((view) => view.available);
+      if (!views.length) { await messageBox({ title: gestureText('Plugin views'), message: gestureText('Enable a plugin with views in Plugin Manager first.') }); return null; }
+      return gestureListModal(gestureText('Plugin view'), views.map((view) => ({
+        name: view.title || view.label || view.id, desc: view.pluginName,
+        value: { type, id: view.id },
+        selected: carried?.id === view.id,
       })));
     }
     case 'android_settings': case 'sendspin_player': case 'app_launcher':

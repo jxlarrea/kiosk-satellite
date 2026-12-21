@@ -47,5 +47,12 @@
   "gestureOpenAlarmList": "Відкрити список будильників",
   "gestureOpenNextAlarm": "Відкрити наступний будильник",
   "gestureOpenTimers": "Відкрити таймери",
-  "gestureToggleEntity": "Перемкнути"
+  "gestureToggleEntity": "Перемкнути",
+  "gesturePluginViewOpen": "Відкрити подання плагіна",
+  "gesturePluginView": "Подання плагіна",
+  "gesturePluginViews": "Подання плагінів",
+  "gesturePluginViewHelp": "Спочатку ввімкніть плагін із поданнями у менеджері плагінів.",
+  "gesturePluginViewFailed": "Не вдалося завантажити подання плагінів.",
+  "gesturePluginViewClose": "Закрити подання плагіна",
+  "gesturePluginViewToggle": "Перемкнути подання плагіна"
 }

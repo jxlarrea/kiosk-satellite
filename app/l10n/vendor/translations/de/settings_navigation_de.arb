@@ -653,5 +653,7 @@
   "nativeDashboardsGrid": "Raster",
   "nativeDashboardsGridHint": "Karten in Zeilen mit gleich breiten Spalten, zusammengehalten als eine Karte.",
   "nativeDashboardsBadgeEntity": "Die Entität des Badges",
-  "nativeDashboardsGridSquare": "Quadratische Zellen"
+  "nativeDashboardsGridSquare": "Quadratische Zellen",
+  "compassKindPluginView": "Plugin-Ansicht",
+  "compassKindPluginViewHint": "Ansichten aktivierter Plugins"
 }

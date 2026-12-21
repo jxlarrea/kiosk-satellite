@@ -3227,5 +3227,83 @@
         "First-time setup > Users"
       ]
     }
+  },
+  "usersPermPluginViewsShort": "Plugin views",
+  "@usersPermPluginViewsShort": {
+    "context": "Settings > Users & Roles",
+    "description": "Short summary chip label for the Plugin views role permission.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermPluginViewsTitle": "Plugin views",
+  "@usersPermPluginViewsTitle": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Role permission toggle label for full-screen plugin views.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermPluginViewsDesc": "Open allowed full-screen plugin views.",
+  "@usersPermPluginViewsDesc": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Role permission toggle description for full-screen plugin views.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermAllPluginViewsTitle": "Allow all plugin views",
+  "@usersPermAllPluginViewsTitle": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Toggle allowing a role to open every view provided by installed plugins.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermAllPluginViewsDesc": "Allow opening every view provided by installed plugins.",
+  "@usersPermAllPluginViewsDesc": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Description for the Allow all plugin views toggle.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermPluginViewsEmptyHint": "Install a plugin with views in Settings > Plugin Manager first.",
+  "@usersPermPluginViewsEmptyHint": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Hint shown under Plugin views role permissions when no view plugins are installed.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
   }
 }

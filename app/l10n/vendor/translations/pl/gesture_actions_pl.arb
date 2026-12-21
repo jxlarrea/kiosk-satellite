@@ -47,5 +47,12 @@
   "gestureOpenAlarmList": "Otwórz listę budzików",
   "gestureOpenTimers": "Otwórz minutniki",
   "gestureOpenNextAlarm": "Otwórz następny budzik",
-  "gestureToggleEntity": "Przełącz"
+  "gestureToggleEntity": "Przełącz",
+  "gesturePluginViewOpen": "Otwórz widok wtyczki",
+  "gesturePluginView": "Widok wtyczki",
+  "gesturePluginViews": "Widoki wtyczek",
+  "gesturePluginViewHelp": "Najpierw włącz wtyczkę z widokami w menedżerze wtyczek.",
+  "gesturePluginViewFailed": "Nie udało się wczytać widoków wtyczek.",
+  "gesturePluginViewClose": "Zamknij widok wtyczki",
+  "gesturePluginViewToggle": "Przełącz widok wtyczki"
 }

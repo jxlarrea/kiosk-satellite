@@ -47,5 +47,12 @@
   "gestureOpenAlarmList": "打开闹钟列表",
   "gestureOpenNextAlarm": "打开下一个闹钟",
   "gestureOpenTimers": "打开计时器",
-  "gestureToggleEntity": "切换"
+  "gestureToggleEntity": "切换",
+  "gesturePluginViewOpen": "打开插件视图",
+  "gesturePluginView": "插件视图",
+  "gesturePluginViews": "插件视图",
+  "gesturePluginViewHelp": "请先在“插件管理器”中启用提供视图的插件。",
+  "gesturePluginViewFailed": "无法加载插件视图。",
+  "gesturePluginViewClose": "关闭插件视图",
+  "gesturePluginViewToggle": "切换插件视图"
 }

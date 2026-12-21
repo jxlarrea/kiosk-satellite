@@ -9,9 +9,9 @@ import { modalShell } from './widgets.js';
 import { dashboardField, loadDashboards, cachedDashboards, matchDashboard } from './dashboard_picker.js';
 
 const KINDS = ['dashboard', 'native_dashboard', 'menu', 'music_library', 'calendar', 'todo', 'alarms', 'timers',
-  'now_playing', 'camera', 'app_launcher', 'intercom'];
-// Kinds a layout holds several of, each path once.
-const MANY = new Set(['dashboard', 'native_dashboard']);
+  'now_playing', 'camera', 'app_launcher', 'intercom', 'plugin_view'];
+// Kinds a layout holds several of, each path or id once.
+const MANY = new Set(['dashboard', 'native_dashboard', 'plugin_view']);
 const SIDE_LIMIT = 2;
 
 // Stroke icons in the nav rail's style, one per kind.
@@ -28,6 +28,7 @@ const ICONS = {
   camera: '<path d="M3 7h12v10H3zM15 10l6-3v10l-6-3"/>',
   app_launcher: '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
   intercom: '<rect x="6" y="3" width="12" height="18" rx="2"/><circle cx="12" cy="14" r="3"/><path d="M10 7h4"/>',
+  plugin_view: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11"/>',
   add: '<path d="M12 5v14M5 12h14"/>',
 };
 
@@ -47,11 +48,12 @@ function setting(key) {
 function readView(json) {
   if (!json || typeof json !== 'object' || !KINDS.includes(json.kind)) return null;
   if (json.kind === 'camera' && !json.id) return null;
+  if (json.kind === 'plugin_view' && !(typeof json.id === 'string' && json.id.trim() && json.id.includes('/'))) return null;
   if (json.kind === 'native_dashboard' && !(typeof json.path === 'string' && json.path.trim())) return null;
   return {
     kind: json.kind,
-    path: MANY.has(json.kind) && typeof json.path === 'string' ? json.path.trim() : '',
-    id: json.kind === 'camera' ? String(json.id) : '',
+    path: (json.kind === 'dashboard' || json.kind === 'native_dashboard') && typeof json.path === 'string' ? json.path.trim() : '',
+    id: (json.kind === 'camera' || json.kind === 'plugin_view') ? String(json.id).trim() : '',
   };
 }
 
@@ -86,11 +88,16 @@ export function decodeLayout(raw) {
 // What makes two views the same view (CompassView.key): a dashboard view
 // is its path, every other kind the kind alone.
 function viewKey(v) {
+  if (v.kind === 'plugin_view') return `${v.kind}:${v.id}`;
   return MANY.has(v.kind) ? `${v.kind}:${v.path}` : v.kind;
 }
 
 function encodeView(v) {
-  return { kind: v.kind, ...(MANY.has(v.kind) ? { path: v.path } : {}), ...(v.kind === 'camera' ? { id: v.id } : {}) };
+  return {
+    kind: v.kind,
+    ...((v.kind === 'dashboard' || v.kind === 'native_dashboard') ? { path: v.path } : {}),
+    ...((v.kind === 'camera' || v.kind === 'plugin_view') ? { id: v.id } : {}),
+  };
 }
 
 function encodeLayout(l) {
@@ -161,6 +168,26 @@ function nativeTaken(l, path, replacing) {
     && !(replacing && replacing.kind === 'native_dashboard' && replacing.path === v.path));
 }
 
+let pluginViewList = null;
+let pluginViewLoad = null;
+function loadPluginViews() {
+  pluginViewLoad ||= cmd('getPluginViews').then((r) => {
+    pluginViewList = (r?.ok && Array.isArray(r.data) ? r.data : [])
+      .filter((v) => v && v.id && v.enabled)
+      .sort((a, b) => String(a.label || a.title).localeCompare(String(b.label || b.title)));
+    return pluginViewList;
+  }).catch(() => { pluginViewList = []; return pluginViewList; }).finally(() => { pluginViewLoad = null; });
+  return pluginViewLoad;
+}
+function pluginViews() {
+  return pluginViewList || [];
+}
+
+function pluginViewTaken(l, id, replacing) {
+  return allViews(l).some((v) => v.kind === 'plugin_view' && v.id === id
+    && !(replacing && replacing.kind === 'plugin_view' && replacing.id === v.id));
+}
+
 function homePath() {
   const url = String(setting('browser.start_url') || '');
   const base = String(setting('ha.url') || '').replace(/\/+$/, '');
@@ -189,6 +216,10 @@ function viewLabel(v) {
     case 'intercom': return t('drawerIntercom', {}, 'Intercom');
     case 'native_dashboard': return nativeDashboards().find((d) => d.path === v.path)?.title
       || t('compassKindNativeDashboard', {}, 'Native dashboard');
+    case 'plugin_view': {
+      const found = pluginViews().find((p) => p.id === v.id);
+      return found?.label || found?.title || t('compassKindPluginView', {}, 'Plugin view');
+    }
   }
   return v.kind;
 }
@@ -197,6 +228,7 @@ function kindLabel(kind) {
   if (kind === 'dashboard') return t('compassKindDashboard', {}, 'Home Assistant dashboard');
   if (kind === 'camera') return t('drawerCameraView', {}, 'Camera View');
   if (kind === 'native_dashboard') return t('compassKindNativeDashboard', {}, 'Native dashboard');
+  if (kind === 'plugin_view') return t('compassKindPluginView', {}, 'Plugin view');
   return viewLabel({ kind, path: '', id: '' });
 }
 
@@ -207,6 +239,7 @@ function configurable(kind) {
     case 'now_playing': return setting('sendspin.player_active') === true;
     case 'camera': return cameraViews().length > 0;
     case 'native_dashboard': return nativeDashboards().length > 0;
+    case 'plugin_view': return pluginViews().length > 0;
     case 'app_launcher': {
       let apps = [];
       try { apps = JSON.parse(setting('launcher.apps') || '[]') || []; } catch (_) {}
@@ -252,7 +285,9 @@ export function compassLayoutRow(row, s, save) {
     const label = document.createElement('span');
     label.textContent = view ? viewLabel(view) : t('compassAddTile', {}, 'Add');
     b.append(icon(view ? view.kind : 'add', 17), label);
-    if (view && view.kind !== 'menu' && !configurable(view.kind)) b.classList.add('unset');
+    const unset = view && view.kind !== 'menu' && (!configurable(view.kind)
+      || (view.kind === 'plugin_view' && !pluginViews().some((p) => p.id === view.id)));
+    if (unset) b.classList.add('unset');
     return b;
   };
 
@@ -372,6 +407,7 @@ export function compassLayoutRow(row, s, save) {
   if (!cachedDashboards()) loadDashboards().then(render).catch(() => {});
   loadCameraViews().then(render);
   loadNativeDashboards().then(render);
+  loadPluginViews().then(render);
   render();
   return row;
 }
@@ -387,6 +423,9 @@ function pickView({ title, confirm, layout, replacing = null }) {
   return new Promise((resolve) => {
     if (!cameraList) loadCameraViews().then(() => paint());
     if (!nativeList) loadNativeDashboards().then(() => { native = startNative(); paint(); });
+    if (typeof loadPluginViews === 'function') {
+      loadPluginViews().then(() => { pluginView = startPluginView(); paint(); });
+    }
     let kind = replacing ? replacing.kind : null;
     let path = replacing?.kind === 'dashboard' ? replacing.path : '';
     // The native dashboard: the one replaced while the kiosk still has it.
@@ -400,6 +439,15 @@ function pickView({ title, confirm, layout, replacing = null }) {
       return (list.find((d) => !nativeTaken(layout, d.path, replacing)) || list[0])?.path || '';
     };
     let native = startNative();
+    const startPluginView = () => {
+      const list = typeof pluginViews === 'function' ? pluginViews() : [];
+      const taken = typeof pluginViewTaken === 'function' ? pluginViewTaken : () => false;
+      const loadedList = typeof pluginViewList !== 'undefined' ? pluginViewList : null;
+      if (replacing?.kind === 'plugin_view'
+        && (!loadedList || list.some((p) => p.id === replacing.id))) return replacing.id;
+      return (list.find((p) => !taken(layout, p.id, replacing)) || list[0])?.id || '';
+    };
+    let pluginView = startPluginView();
     const views = cameraViews();
     let camera = replacing?.kind === 'camera' ? replacing.id
       : (views.find((v) => v.isDefault)?.id || views[0]?.id || '');
@@ -419,6 +467,9 @@ function pickView({ title, confirm, layout, replacing = null }) {
       if (kind === 'camera') return camera ? { kind, path: '', id: camera } : null;
       if (kind === 'native_dashboard') {
         return native && !nativeTaken(layout, native, replacing) ? { kind, path: native, id: '' } : null;
+      }
+      if (kind === 'plugin_view') {
+        return pluginView && !pluginViewTaken(layout, pluginView, replacing) ? { kind, path: '', id: pluginView } : null;
       }
       return kind ? { kind, path: '', id: '' } : null;
     };
@@ -445,7 +496,10 @@ function pickView({ title, confirm, layout, replacing = null }) {
               : t('compassKindDashboardHint', {}, 'Any view, Custom Pages and app pages'))
               : k === 'native_dashboard' ? (kind === 'native_dashboard' && nativeTaken(layout, native, replacing)
                 ? t('compassKindTaken', {}, 'Already placed')
-                : t('compassKindNativeDashboardHint', {}, 'As many as the layout has room for')) : '';
+                : t('compassKindNativeDashboardHint', {}, 'As many as the layout has room for'))
+              : k === 'plugin_view' ? (kind === 'plugin_view' && pluginViewTaken(layout, pluginView, replacing)
+                ? t('compassKindTaken', {}, 'Already placed')
+                : t('compassKindPluginViewHint', {}, 'Views from enabled plugins')) : '';
         if (sub) { const d = document.createElement('span'); d.className = 'desc'; d.textContent = sub; text.appendChild(d); }
         label.append(icon(k, 20), text, input);
         list.appendChild(label);
@@ -485,6 +539,20 @@ function pickView({ title, confirm, layout, replacing = null }) {
             select.appendChild(o);
           }
           select.addEventListener('change', () => { camera = select.value; });
+          holder.appendChild(select);
+          list.appendChild(holder);
+        }
+        if (k === 'plugin_view' && kind === 'plugin_view') {
+          const holder = document.createElement('div');
+          holder.className = 'compass-kind-extra';
+          const select = document.createElement('select');
+          select.className = 'field';
+          for (const pv of pluginViews()) {
+            const o = document.createElement('option');
+            o.value = pv.id; o.textContent = pv.label || pv.title || pv.id; o.selected = pv.id === pluginView;
+            select.appendChild(o);
+          }
+          select.addEventListener('change', () => { pluginView = select.value; paint(); });
           holder.appendChild(select);
           list.appendChild(holder);
         }

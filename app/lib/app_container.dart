@@ -19,6 +19,7 @@ import 'managers/plugins/plugin_camera.dart';
 import 'managers/plugins/plugin_manager.dart';
 import 'managers/plugins/plugin_host_api.dart';
 import 'managers/plugins/plugin_microphone.dart';
+import 'managers/plugins/plugin_views.dart';
 import 'managers/shizuku/shizuku_manager.dart';
 import 'managers/audio/audio_routing_manager.dart';
 import 'managers/audio/adaptive_volume_manager.dart';
@@ -35,7 +36,8 @@ import 'managers/airplay/airplay_manager.dart';
 import 'managers/dlna/dlna_manager.dart';
 import 'managers/dlna/headless_dlna_player.dart';
 import 'managers/files/files_manager.dart';
-import 'managers/gestures/gesture_mappings.dart' show pluginActionNames;
+import 'managers/gestures/gesture_mappings.dart'
+    show pluginActionNames, pluginViewNames;
 import 'managers/gestures/gestures_manager.dart';
 import 'managers/gestures/hardware_buttons.dart';
 import 'managers/glance/glance_manager.dart';
@@ -309,6 +311,21 @@ class AppContainer {
       ..runAction = gestures.runPluginSettingAction
       ..player = kioskMedia;
     pluginActionNames = plugins.actionNames;
+    pluginViews =
+        PluginViewsManager(plugins, commands.as('plugin_views'))
+          ..registerCommands(isLockedDown: () => kiosk.lockdownActive)
+          ..onWakeForOpen = (() async {
+            await commands.execute('stopScreensaver', const {});
+          })
+          ..onRequestClose = (() {
+            if (!(compassCloseToCenter?.call('plugin_view') ?? false)) {
+              pluginViews.hideView();
+            }
+          });
+    pluginViewNames = (id) {
+      final spec = pluginViews.byId(id);
+      return spec == null ? null : (plugin: spec.pluginName, title: spec.title);
+    };
     // A snapshot binding the camera mid-scan would take it from the scanner.
     deviceCamera.scannerActive = () => motion.scannerHeld;
     motion.onvifStill = deviceCamera.onvifStill;
@@ -488,6 +505,12 @@ class AppContainer {
         covered: nativeDashboards.current.value != null,
       ),
     );
+    pluginViews.activeViewId.addListener(
+      () => browser.setCovered(
+        'plugin view',
+        covered: pluginViews.activeViewId.value != null,
+      ),
+    );
     screensaver.nowPlayingCovers.addListener(
       () => browser.setCovered(
         'now playing',
@@ -587,6 +610,9 @@ class AppContainer {
       ),
       'music_library' => users.canOpenMusicLibrary,
       'music_assistant' => users.canOpenMusicAssistantWeb,
+      'plugin_view' =>
+        !users.rolePermissionsEnforced ||
+            users.activeRole.permissions.allowsPluginView('${a['id'] ?? ''}'),
       _ => true,
     };
     glance.evaluateTap = (inView, atKiosk) => users.evaluateGlanceTap(
@@ -702,6 +728,9 @@ class AppContainer {
   /// native dashboard just set as the default (CompassController.showView).
   Future<bool> Function(CompassView view)? compassShowView;
 
+  /// Marks that the current touch went down inside a native plugin platform view.
+  VoidCallback? onNativePluginViewPointerDown;
+
   late final SettingsManager settings;
   late final DeviceManager device;
   late final AdaptiveLightManager adaptiveLight;
@@ -753,6 +782,7 @@ class AppContainer {
   late final AndroidUpdatePolicyManager androidUpdates;
   late final ShizukuManager shizuku;
   late final PluginManager plugins;
+  late final PluginViewsManager pluginViews;
   late final RemoteManager remote;
   late final FleetManager fleet;
   late final FleetSyncManager fleetSync;
@@ -1479,6 +1509,7 @@ class AppContainer {
     screensaver.nowPlayingCovers.removeListener(
       nativeDashboards.backgroundShown,
     );
+    pluginViews.dispose();
     for (final manager in _ordered.reversed) {
       await manager.dispose();
     }

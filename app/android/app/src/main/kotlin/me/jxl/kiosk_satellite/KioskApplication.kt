@@ -205,6 +205,10 @@ class KioskApplication : Application(), CameraXConfig.Provider {
             me.jxl.kiosk_satellite.plugins.PluginOverlayViews.VIEW_TYPE,
             plugins.overlayViews,
         )
+        engine.platformViewsController.registry.registerViewFactory(
+            me.jxl.kiosk_satellite.plugins.PluginViewHost.VIEW_TYPE,
+            plugins.pluginViews,
+        )
         // A process Android started with no Activity, on a kiosk that was
         // on screen when its last process ended, gets its screen back.
         if (!headless) CrashSelfHeal.watchStart(this)

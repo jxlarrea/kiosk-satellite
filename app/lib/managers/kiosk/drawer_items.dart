@@ -84,6 +84,14 @@ String drawerPluginItem(String pluginId, String command) =>
 
 bool isDrawerPluginItem(String id) => id.startsWith('plugin:');
 
+/// The Quick Controls card of a full-screen plugin view (`<pluginId>/<viewKey>`).
+String drawerPluginViewItem(String viewId) => 'plugin_view:$viewId';
+
+bool isDrawerPluginViewItem(String id) => id.startsWith('plugin_view:');
+
+String? drawerPluginViewId(String id) =>
+    isDrawerPluginViewItem(id) ? id.substring('plugin_view:'.length) : null;
+
 class DrawerItems {
   const DrawerItems({this.shown = const [], this.hidden = const {}});
 
@@ -159,24 +167,29 @@ class DrawerItems {
 
   /// The list without the rows of the plugin [pluginId], once it is gone.
   DrawerItems withoutPlugin(String pluginId) {
-    bool of(String id) => id.startsWith('plugin:$pluginId/');
+    bool of(String id) =>
+        id.startsWith('plugin:$pluginId/') ||
+        id.startsWith('plugin_view:$pluginId/');
     return DrawerItems(
       shown: shown.where((id) => !of(id)).toList(),
       hidden: hidden.where((id) => !of(id)).toSet(),
     );
   }
 
-  /// [pool] in default order: plugin actions first, then the built-ins.
+  /// [pool] in default order: plugin actions and views first, then the built-ins.
   static List<String> _defaultOrder(Set<String> pool) => [
     for (final id in pool)
       if (isDrawerPluginItem(id)) id,
+    for (final id in pool)
+      if (isDrawerPluginViewItem(id)) id,
     for (final id in drawerItemOrder)
       if (pool.contains(id)) id,
   ];
 
   /// Puts [id] right after the closest row that comes before it by
   /// default, or first when none does. Plugin actions go after the ones
-  /// already leading the menu.
+  /// already leading the menu, and plugin views go right after `apps` (or
+  /// after other plugin views).
   static void _insertAtDefault(List<String> rows, String id) {
     if (isDrawerPluginItem(id)) {
       var i = 0;
@@ -184,6 +197,23 @@ class DrawerItems {
         i++;
       }
       rows.insert(i, id);
+      return;
+    }
+    if (isDrawerPluginViewItem(id)) {
+      final lastView = rows.lastIndexWhere(isDrawerPluginViewItem);
+      if (lastView >= 0) {
+        rows.insert(lastView + 1, id);
+        return;
+      }
+      final appsAt = rows.indexOf('apps');
+      if (appsAt >= 0) {
+        rows.insert(appsAt + 1, id);
+        return;
+      }
+      final powerAt = rows.indexWhere(
+        (r) => drawerPowerItems.contains(r) || r == 'clear_cache' || r == 'theme',
+      );
+      rows.insert(powerAt >= 0 ? powerAt : rows.length, id);
       return;
     }
     final at = drawerItemOrder.indexOf(id);

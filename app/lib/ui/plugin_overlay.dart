@@ -10,6 +10,7 @@ import 'package:flutter/services.dart';
 
 import '../managers/plugins/plugin_manager.dart';
 import '../l10n/messages.dart';
+import 'calendar_overlay.dart' show calendarGround;
 import 'theme.dart';
 import 'ui_scale.dart' show UiScaleExempt, UiScaleScope;
 import 'compass/compass_touch_claims.dart';
@@ -89,6 +90,7 @@ Map<String, Object?> pluginOverlayTheme(ThemeData theme) {
       'shadow': scheme.shadow.toARGB32(),
       'scrim': scheme.scrim.toARGB32(),
       'success': (dark ? ksSage : ksSageOnLight).toARGB32(),
+      'ground': calendarGround(theme).toARGB32(),
     },
   };
 }

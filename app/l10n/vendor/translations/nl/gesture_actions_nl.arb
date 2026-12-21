@@ -47,5 +47,12 @@
   "gestureOpenAlarmList": "Alarmlijst openen",
   "gestureOpenNextAlarm": "Volgende alarm openen",
   "gestureOpenTimers": "Timers openen",
-  "gestureToggleEntity": "Schakelen"
+  "gestureToggleEntity": "Schakelen",
+  "gesturePluginViewOpen": "Een plug-inweergave openen",
+  "gesturePluginView": "Plug-inweergave",
+  "gesturePluginViews": "Plug-inweergaven",
+  "gesturePluginViewHelp": "Schakel eerst een plug-in met weergaven in via Plug-inbeheer.",
+  "gesturePluginViewFailed": "Kon plug-inweergaven niet laden.",
+  "gesturePluginViewClose": "Plug-inweergave sluiten",
+  "gesturePluginViewToggle": "Plug-inweergave in- of uitschakelen"
 }

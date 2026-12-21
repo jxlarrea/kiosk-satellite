@@ -47,5 +47,12 @@
   "gestureOpenAlarmList": "Ouvrir la liste des alarmes",
   "gestureOpenNextAlarm": "Ouvrir la prochaine alarme",
   "gestureOpenTimers": "Ouvrir les minuteurs",
-  "gestureToggleEntity": "Basculer"
+  "gestureToggleEntity": "Basculer",
+  "gesturePluginViewOpen": "Ouvrir une vue de plugin",
+  "gesturePluginView": "Vue de plugin",
+  "gesturePluginViews": "Vues de plugin",
+  "gesturePluginViewHelp": "Activez d'abord un plugin proposant des vues dans le Gestionnaire de plugins.",
+  "gesturePluginViewFailed": "Impossible de charger les vues de plugin.",
+  "gesturePluginViewClose": "Fermer la vue de plugin",
+  "gesturePluginViewToggle": "Afficher ou masquer la vue de plugin"
 }

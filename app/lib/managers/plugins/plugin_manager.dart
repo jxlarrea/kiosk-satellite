@@ -23,6 +23,7 @@ import '../settings/definitions.dart' as defs;
 import 'plugin_camera.dart';
 import 'plugin_host_api.dart';
 import 'plugin_microphone.dart';
+import 'plugin_views.dart';
 
 class PluginWindow {
   const PluginWindow({
@@ -176,6 +177,10 @@ class PluginManager extends Manager implements FleetPluginHost {
   /// The running Kiosk Satellite release, which Browse plugins compares
   /// with each listed plugin's minAppVersion.
   String Function() appVersion = () => '';
+  bool _initialized = false;
+  bool get initialized => _initialized;
+  PluginViewsManager? views;
+  void Function(Map<Object?, Object?>)? onNativeViewTouchHint;
   List<Map<String, Object?>> _entities = [];
   final _runtimeEntities = <String, List<Map<String, Object?>>>{};
   static const maxZipBytes = PluginRepository.maxPackageBytes;
@@ -249,8 +254,8 @@ class PluginManager extends Manager implements FleetPluginHost {
       .invokeMethod<Uint8List>('dashboardAsset', {'id': id, 'name': name})
       .timeout(const Duration(seconds: 10));
 
-  /// Plugins that are on and bring native dashboard skins, cards or
-  /// templates, as installed lists them with their manifests.
+  /// Plugins that are on and bring native dashboard skins, cards, templates
+  /// or declarative full-screen views, as installed lists them with their manifests.
   List<Map<String, Object?>> get dashboardSkinPlugins => [
     for (final plugin in installed.value)
       if (enabled.value &&
@@ -259,7 +264,8 @@ class PluginManager extends Manager implements FleetPluginHost {
             (c) =>
                 c == 'dashboard.skin' ||
                 c == 'dashboard.card' ||
-                c == 'dashboard.template',
+                c == 'dashboard.template' ||
+                c == 'view',
           ))
         plugin.cast<String, Object?>(),
   ];
@@ -600,7 +606,11 @@ class PluginManager extends Manager implements FleetPluginHost {
     installed.addListener(publishTiles);
     enabled.addListener(publishTiles);
     _attachSub = bus.on<ActivityAttached>().listen((_) {
-      if (!_disposed && overlays.value.isNotEmpty) overlayEpoch.value++;
+      if (!_disposed &&
+          (overlays.value.isNotEmpty ||
+              (views?.hasActiveNativeView ?? false))) {
+        overlayEpoch.value++;
+      }
     });
     camera?.notifyClosed = (args) => unawaited(
       channel.invokeMethod<void>('cameraClosed', args).catchError((_) {}),
@@ -636,6 +646,11 @@ class PluginManager extends Manager implements FleetPluginHost {
           _setStatusTiles(data['id'] as String, const []);
           _setEntities(data['id'] as String, const []);
           _setOverlays(data['id'] as String, const []);
+          views?.setNativeViews(
+            data['id'] as String,
+            data['session'] as String,
+            const [],
+          );
           _setContentInsets(data['id'] as String, null);
           _setSetup(data['id'] as String, null);
           _setPlayers(data['id'] as String, '', const []);
@@ -659,6 +674,7 @@ class PluginManager extends Manager implements FleetPluginHost {
             _setStatusTiles(data['id'] as String, const []);
             _setEntities(data['id'] as String, const []);
             _setOverlays(data['id'] as String, const []);
+            views?.clearPluginSession(data['id'] as String);
             _setContentInsets(data['id'] as String, null);
             _setSetup(data['id'] as String, null);
             _setPlayers(data['id'] as String, '', const []);
@@ -827,6 +843,22 @@ class PluginManager extends Manager implements FleetPluginHost {
               data['session'] != null) {
             _setOverlays(data['id'] as String, data['overlays'] as List);
           }
+        case 'pluginViews':
+          final data = call.arguments as Map;
+          if (_runtimeSessions[data['id']] == data['session'] &&
+              data['session'] != null) {
+            views?.setNativeViews(
+              data['id'] as String,
+              data['session'] as String,
+              (data['views'] as List? ?? const []).cast<Object?>(),
+            );
+          }
+        case 'viewHeader':
+          views?.onNativeHeader(call.arguments as Map);
+        case 'viewClose':
+          views?.onNativeClose(call.arguments as Map);
+        case 'viewTouch':
+          onNativeViewTouchHint?.call(call.arguments as Map);
         case 'overlaySize':
           final data = call.arguments as Map;
           final id =
@@ -1290,8 +1322,39 @@ class PluginManager extends Manager implements FleetPluginHost {
       if (_disposed) return;
       status.value = _errorText(error);
       log.warn(name, status.value);
+    } finally {
+      if (!_disposed) {
+        _initialized = true;
+        views?.revision.value++;
+      }
     }
   }
+
+  Future<void> updateNativeViewContext(Map<String, Object?> args) =>
+      channel.invokeMethod<void>('viewContext', args).catchError((_) {});
+
+  Future<void> triggerNativeViewAction(Map<String, Object?> args) =>
+      channel.invokeMethod<void>('viewAction', args).catchError((_) {});
+
+  Future<bool> triggerNativeViewBack(Map<String, Object?> args) async {
+    try {
+      return await channel.invokeMethod<bool>('viewBack', args) == true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Future<void> sendViewEvent(
+    String pluginId,
+    String event,
+    Map<String, Object?> payload,
+  ) => channel
+      .invokeMethod<void>('viewEvent', {
+        'id': pluginId,
+        'event': event,
+        'payload': payload,
+      })
+      .catchError((_) {});
 
   Future<Map<String, Object?>> previewRepository(String url) async {
     final preview = await repository.preview(url);
@@ -1943,12 +2006,32 @@ class PluginManager extends Manager implements FleetPluginHost {
       final data = item.remove('charts');
       final cardData = item.remove('cardData');
       final renderers = item.remove('cardRenderers');
+      final registeredViews = item.remove('registeredViews');
       setPluginCardRenderers(
         item['id'] as String,
         enabled.value && item['running'] == true && renderers is List
             ? renderers.whereType<String>()
             : const [],
       );
+      if (enabled.value && item['running'] == true && registeredViews is List) {
+        final sessionFromViews = registeredViews
+            .whereType<Map>()
+            .map((e) => e['session'])
+            .whereType<String>()
+            .firstOrNull;
+        final sess =
+            _runtimeSessions[item['id']] ?? sessionFromViews ?? '';
+        if (sess.isNotEmpty) {
+          _runtimeSessions.putIfAbsent(item['id'] as String, () => sess);
+        }
+        views?.setNativeViews(
+          item['id'] as String,
+          sess,
+          registeredViews.cast<Object?>(),
+        );
+      } else {
+        views?.clearPluginSession(item['id'] as String);
+      }
       pluginCardData.set(
         item['id'] as String,
         enabled.value && item['running'] == true && cardData is Map

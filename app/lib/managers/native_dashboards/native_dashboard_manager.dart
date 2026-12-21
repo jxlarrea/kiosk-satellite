@@ -1992,6 +1992,17 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
     return 'ks://dashboard/${d.path}/$view';
   }
 
+  /// True while a standalone declarative plugin view is open on screen so
+  /// the Home Assistant socket stays open for entity updates and actions.
+  final pluginViewOpen = ValueNotifier<bool>(false);
+
+  void setPluginViewOpen(bool open) {
+    if (pluginViewOpen.value == open) return;
+    pluginViewOpen.value = open;
+    _follow();
+    _reachMoved();
+  }
+
   String? _toldShown;
 
   void _tellShown() {
@@ -2022,7 +2033,8 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
           home.value != null ||
           _keptViews.isNotEmpty ||
           editor.value != null ||
-          screensaver.value != null,
+          screensaver.value != null ||
+          pluginViewOpen.value,
     );
     // A dashboard that opens with no connection, as on a kiosk that starts
     // offline, counts toward the pill too, not only a connection that drops.
@@ -3295,7 +3307,8 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
         current.value != null ||
         home.value != null ||
         editor.value != null ||
-        screensaver.value != null;
+        screensaver.value != null ||
+        pluginViewOpen.value;
     // Connected, or with nothing on screen that wants a connection.
     if (!onScreen || socket.connected.value || !socket.running) {
       _unreachableGrace?.cancel();

@@ -37,6 +37,7 @@ const compassViewKinds = [
   'camera',
   'app_launcher',
   'intercom',
+  'plugin_view',
 ];
 
 /// One of the four sides, or the center.
@@ -66,11 +67,19 @@ class CompassView {
   /// that a layout holds as many as it has room for.
   bool get isNative => kind == 'native_dashboard';
 
+  /// A full-screen plugin view (`<pluginId>/<viewKey>`). Like native
+  /// dashboards, a layout can hold several distinct plugin views.
+  bool get isPluginView => kind == 'plugin_view';
+
   /// What makes two views the same view. A dashboard view is its path:
   /// they all show in the one WebView, so a layout holds several, and so
-  /// does a native dashboard. Every other kind goes in once, so the kind
-  /// alone tells them apart.
-  String get key => isDashboard || isNative ? '$kind:$path' : kind;
+  /// does a native dashboard or plugin view. Every other kind goes in once,
+  /// so the kind alone tells them apart.
+  String get key => isDashboard || isNative
+      ? '$kind:$path'
+      : isPluginView
+      ? '$kind:$id'
+      : kind;
 
   static CompassView? fromJson(Object? json) {
     if (json is! Map) return null;
@@ -79,6 +88,10 @@ class CompassView {
     final path = json['path'];
     final id = json['id'];
     if (kind == 'camera' && (id is! String || id.isEmpty)) return null;
+    if (kind == 'plugin_view' &&
+        (id is! String || id.trim().isEmpty || !id.contains('/'))) {
+      return null;
+    }
     if (kind == 'native_dashboard' &&
         (path is! String || path.trim().isEmpty)) {
       return null;
@@ -89,14 +102,16 @@ class CompassView {
           (kind == 'dashboard' || kind == 'native_dashboard') && path is String
           ? path.trim()
           : '',
-      id: kind == 'camera' && id is String ? id : '',
+      id: (kind == 'camera' || kind == 'plugin_view') && id is String
+          ? id.trim()
+          : '',
     );
   }
 
   Map<String, Object?> toJson() => {
     'kind': kind,
     if (kind == 'dashboard' || kind == 'native_dashboard') 'path': path,
-    if (kind == 'camera') 'id': id,
+    if (kind == 'camera' || kind == 'plugin_view') 'id': id,
   };
 
   @override

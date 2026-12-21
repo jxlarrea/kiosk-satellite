@@ -247,5 +247,11 @@
   "pluginQuickControls": "Быстрое управление",
   "pluginShowInQuickControls": "Показывать в Быстром управлении",
   "pluginAlsoAvailableWhileLockedQc": "Также доступно при блокировке, если Быстрое управление разрешено.",
-  "usersImportChooseAdmin": "Выберите хотя бы одного пользователя с ролью Администратор."
+  "usersImportChooseAdmin": "Выберите хотя бы одного пользователя с ролью Администратор.",
+  "usersPermPluginViewsShort": "Виды плагинов",
+  "usersPermPluginViewsTitle": "Виды плагинов",
+  "usersPermPluginViewsDesc": "Открытие разрешённых полноэкранных видов плагинов.",
+  "usersPermAllPluginViewsTitle": "Разрешить все виды плагинов",
+  "usersPermAllPluginViewsDesc": "Разрешить открывать все виды, предоставляемые установленными плагинами.",
+  "usersPermPluginViewsEmptyHint": "Сначала установите плагин с видами в разделе Настройки > Менеджер плагинов."
 }

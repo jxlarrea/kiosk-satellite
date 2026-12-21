@@ -12698,6 +12698,8 @@ class SettingTile extends StatelessWidget {
     final all = [
       for (final action in drawerPluginActions(c))
         drawerPluginItem('${action['pluginId']}', '${action['command']}'),
+      for (final view in c.pluginViews.all)
+        if (view.quickControls) drawerPluginViewItem(view.id),
       ...drawerItemOrder,
     ];
     final ids = await showItemMultiPicker(

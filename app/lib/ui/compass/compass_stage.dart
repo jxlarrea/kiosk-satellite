@@ -395,7 +395,7 @@ class _CompassGestureLayerState extends State<CompassGestureLayer>
       _gaveUp = true;
       return;
     }
-    if (ctrl.currentView.isDashboard) {
+    if (ctrl.currentView.isDashboard || ctrl.expectsPageHintSince(_downAt)) {
       final hint = ctrl.pageHintSince(_downAt);
       if (hint == null) {
         // The page has not answered yet: wait for it a little, then leave

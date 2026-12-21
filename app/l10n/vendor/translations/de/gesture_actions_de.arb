@@ -47,5 +47,12 @@
   "gestureOpenAlarmList": "Weckerliste öffnen",
   "gestureOpenNextAlarm": "Nächsten Wecker öffnen",
   "gestureOpenTimers": "Timer öffnen",
-  "gestureToggleEntity": "Umschalten"
+  "gestureToggleEntity": "Umschalten",
+  "gesturePluginViewOpen": "Eine Plugin-Ansicht öffnen",
+  "gesturePluginView": "Plugin-Ansicht",
+  "gesturePluginViews": "Plugin-Ansichten",
+  "gesturePluginViewHelp": "Aktiviere zuerst ein Plugin mit Ansichten im Plugin-Manager.",
+  "gesturePluginViewFailed": "Die Plugin-Ansichten konnten nicht geladen werden.",
+  "gesturePluginViewClose": "Plugin-Ansicht schließen",
+  "gesturePluginViewToggle": "Plugin-Ansicht umschalten"
 }

@@ -33,8 +33,9 @@ While a swipe is in motion, the view shrinks to show the views around it and the
 | Camera View | A [camera view](cameras.md) with cameras in it. |
 | App Launcher | The App Launcher on with apps picked. |
 | Intercom | The [intercom](intercom.md) on. |
+| Plugin view | An enabled plugin in [Plugin Manager](plugins.md) that declares views. Each distinct plugin view can go in once. |
 
-Home Assistant dashboard views can go in the layout several times, each view once. Every other kind of view goes in once, so there is one camera view at most. The center can be any of them. By default it is **Home Assistant**, using the active user's **Personal dashboard** under [Users & Roles](users.md) when one is set or the kiosk's default dashboard otherwise.
+Home Assistant dashboard views, native dashboards and plugin views can go in the layout several times, each distinct view once. Every other kind of view goes in once, so there is one camera view at most. The center can be any of them. By default it is **Home Assistant**, using the active user's **Personal dashboard** under [Users & Roles](users.md) when one is set or the kiosk's default dashboard otherwise.
 
 ### Several dashboard views
 
@@ -94,7 +95,7 @@ A page opened by a dashboard link, the **Open URL** action or **Show Music Assis
 
 Back goes to the center view. At the center, back opens Quick Controls when the layout has it. Without Quick Controls, the exit gesture opens Settings.
 
-The close button of a view goes to the center view too. The view in the center has no close button, since closing it would only open it again. This applies to the Music Library, Calendar, To-do, Alarms, Timers, App Launcher, Intercom and Now Playing.
+The close button of a view goes to the center view too. The view in the center has no close button, since closing it would only open it again. This applies to the Music Library, Calendar, To-do, Alarms, Timers, App Launcher, Intercom, Now Playing and plugin views.
 
 Now Playing in the center stays up when touched too. A tap, a double tap and a key press do not close it, alone or alongside a screensaver, and back opens Quick Controls. Motion, face, person and proximity detection do not close it either, whatever **Dismiss "Now Playing" on motion** and the screensaver's detection settings say. Alongside the Calendar screensaver, the calendar's X is hidden too. Swipe to another view to leave it.
 

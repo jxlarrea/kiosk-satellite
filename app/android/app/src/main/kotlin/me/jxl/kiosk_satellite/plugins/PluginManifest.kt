@@ -52,15 +52,16 @@ class PluginManifest(val json: JSONObject) {
         require(value is String && value.matches(APP_VERSION)) { "Invalid minAppVersion" }
         value
     }
-    /** Overlays and screensavers are all a device without a screen would load such a plugin for, unless it says otherwise. */
-    val needsScreen get() = !headless && ("overlay" in capabilities || "screensaver" in capabilities)
+    /** Overlays, views and screensavers are all a device without a screen would load such a plugin for, unless it says otherwise. */
+    val needsScreen get() = !headless && ("overlay" in capabilities || "screensaver" in capabilities || "view" in capabilities)
 
     init {
         require(json.getInt("schemaVersion") == 1) { "Unsupported manifest schema" }
         require(apiVersion == 1) { "This plugin needs a different SDK version" }
         require(minAndroidSdk >= 24) { "Minimum Android SDK must be at least 24" }
-        require(capabilities.all { it in setOf("overlay", "native", "entities", "host.read", "host.control", "shizuku", "screensaver", "noise", "ha", "voice.skin", "voice.text", "vision.match", "voice.match", "camera", "barcode", "microphone", "ma", "screensaver.mode", "player", "device.owner", "dashboard.skin", "dashboard.card", "dashboard.template") }) { "Unsupported plugin capability" }
+        require(capabilities.all { it in setOf("overlay", "native", "entities", "host.read", "host.control", "shizuku", "screensaver", "noise", "ha", "voice.skin", "voice.text", "vision.match", "voice.match", "camera", "barcode", "microphone", "ma", "screensaver.mode", "player", "device.owner", "dashboard.skin", "dashboard.card", "dashboard.template", "view") }) { "Unsupported plugin capability" }
         validateDashboard()
+        validateViews()
         // The room's noise level and the conversation's words are host reads, opted into on their own.
         require("noise" !in capabilities || "host.read" in capabilities) { "Unsupported plugin capability" }
         require("voice.text" !in capabilities || "host.read" in capabilities) { "Unsupported plugin capability" }
@@ -72,6 +73,7 @@ class PluginManifest(val json: JSONObject) {
         // With no code, a plugin declares only what Kiosk Satellite reads from its files, and nothing a plugin runs.
         if (dataOnly) {
             require(capabilities.all { it in DATA_CAPABILITIES }) { "A plugin without code cannot declare this capability" }
+            require(views.all { it.has("template") }) { "A plugin without code needs a template for every view" }
             require(commands.length() == 0 && triggers.length() == 0 && buttons.length() == 0) { "A plugin without code cannot declare commands, triggers or buttons" }
         }
         text(json, "description", 1000)
@@ -349,6 +351,83 @@ class PluginManifest(val json: JSONObject) {
      * A button runs plugin code from the settings page. Its condition may name
      * any top-level setting, since buttons sit apart from the settings list.
      */
+    /**
+     * Full-screen views the plugin offers for Compass navigation, Quick Controls and ks://view links.
+     * A plugin declares `view` exactly when it lists views.
+     */
+    val views: List<JSONObject> get() =
+        json.optJSONArray("views")?.let { array -> (0 until array.length()).map { array.getJSONObject(it) } } ?: emptyList()
+
+    /** Keys of views drawn by a native Android PluginViewFactory rather than a JSON template. */
+    val nativeViewKeys: Set<String> get() =
+        views.filter { !it.has("template") }.map { it.getString("key") }.toSet()
+
+    private fun validateViews() {
+        if (!json.has("views")) {
+            require("view" !in capabilities) { "view capability needs views" }
+            return
+        }
+        val array = json.opt("views") as? JSONArray
+        require(array != null && array.length() > 0) { "Invalid plugin views" }
+        require("view" in capabilities) { "views needs the view capability" }
+        require(array.length() <= MAX_VIEWS) { "Too many plugin views" }
+        val keys = mutableSetOf<String>()
+        for (i in 0 until array.length()) {
+            val view = array.optJSONObject(i)
+            requireNotNull(view) { "Invalid plugin view" }
+            require(view.keys().asSequence().all { it in VIEW_KEYS }) { "Unsupported plugin view entry" }
+            val key = text(view, "key", 40)
+            require(key.matches(Regex("[a-z][a-z0-9-]*")) && keys.add(key)) { "Invalid or duplicate plugin view key" }
+            text(view, "title", 40)
+            if (view.has("icon")) {
+                require(text(view, "icon", 80).matches(Regex("mdi:[a-z0-9]+(?:-[a-z0-9]+)*"))) { "Invalid plugin view icon" }
+            }
+            if (view.has("layout")) {
+                require(view.get("layout") in setOf("standard", "full_bleed")) { "Invalid plugin view layout" }
+            }
+            if (view.has("template")) {
+                val file = text(view, "template", 240)
+                require(PluginPackage.validAssetPath(file) && file.endsWith(".json")) { "Invalid plugin view template" }
+            }
+            if (view.has("quickControls")) {
+                require(view.get("quickControls") is Boolean) { "Invalid plugin view quickControls" }
+            }
+            if (view.has("tabs")) {
+                val tabs = view.optJSONArray("tabs") ?: throw IllegalArgumentException("Invalid plugin view tabs")
+                require(tabs.length() <= PluginViews.MAX_TABS) { "Too many plugin view tabs" }
+                val tabIds = mutableSetOf<String>()
+                for (j in 0 until tabs.length()) {
+                    val tab = tabs.optJSONObject(j) ?: throw IllegalArgumentException("Invalid plugin view tab")
+                    require(tab.keys().asSequence().all { it in setOf("id", "label", "icon") }) { "Unsupported plugin view tab entry" }
+                    val tabId = text(tab, "id", 40)
+                    require(tabId.matches(Regex("[a-z][a-z0-9_-]*")) && tabIds.add(tabId)) { "Invalid or duplicate plugin view tab ID" }
+                    text(tab, "label", 32)
+                    if (tab.has("icon")) {
+                        require(text(tab, "icon", 80).matches(Regex("mdi:[a-z0-9]+(?:-[a-z0-9]+)*"))) { "Invalid plugin view tab icon" }
+                    }
+                }
+            }
+            if (view.has("actions")) {
+                val actions = view.optJSONArray("actions") ?: throw IllegalArgumentException("Invalid plugin view actions")
+                require(actions.length() <= PluginViews.MAX_ACTIONS) { "Too many plugin view actions" }
+                val actionIds = mutableSetOf<String>()
+                for (j in 0 until actions.length()) {
+                    val action = actions.optJSONObject(j) ?: throw IllegalArgumentException("Invalid plugin view action")
+                    require(action.keys().asSequence().all { it in setOf("id", "label", "icon", "primary") }) { "Unsupported plugin view action entry" }
+                    val actionId = text(action, "id", 40)
+                    require(actionId.matches(Regex("[a-z][a-z0-9_-]*")) && actionIds.add(actionId)) { "Invalid or duplicate plugin view action ID" }
+                    text(action, "label", 32)
+                    if (action.has("icon")) {
+                        require(text(action, "icon", 80).matches(Regex("mdi:[a-z0-9]+(?:-[a-z0-9]+)*"))) { "Invalid plugin view action icon" }
+                    }
+                    if (action.has("primary")) {
+                        require(action.get("primary") is Boolean) { "Invalid plugin view action primary flag" }
+                    }
+                }
+            }
+        }
+    }
+
     /**
      * The native dashboard skins the plugin brings, under `dashboard.skins`: each a key, a name, a skin file and
      * the fonts it writes in, all under assets/. A plugin declares `dashboard.skin` exactly when it lists skins.
@@ -730,7 +809,9 @@ class PluginManifest(val json: JSONObject) {
 
     companion object {
         /** The capabilities a data-only plugin can declare: those Kiosk Satellite serves from the plugin's files. */
-        val DATA_CAPABILITIES: Set<String> = setOf("dashboard.skin", "dashboard.card", "dashboard.template")
+        val DATA_CAPABILITIES: Set<String> = setOf("dashboard.skin", "dashboard.card", "dashboard.template", "view")
+        const val MAX_VIEWS = 4
+        private val VIEW_KEYS = setOf("key", "title", "icon", "layout", "template", "quickControls", "tabs", "actions")
         private val CARD_KEYS = setOf("key", "name", "description", "icon", "group", "template", "size", "settings", "popup")
         /** What only a card's list setting takes, as a plugin's own list setting does. */
         private val CARD_LIST_KEYS = setOf("fields", "row", "addTitle", "maxItems", "minItems", "duplicate")

@@ -99,3 +99,82 @@ test('a native dashboard the kiosk still has stays picked', async () => {
     assert.equal((await picker.picked).path, 'office');
   }
 });
+
+test('compassLayoutRow loads plugin views on mount so placed tiles show titles without unset', async () => {
+  const rowStart = source.indexOf('export function compassLayoutRow(');
+  const rowBody = source
+    .slice(rowStart, source.indexOf('\n}\n\n// ── Picking a view', rowStart) + 2)
+    .replace('export function ', 'function ');
+  let viewsLoaded = false;
+  const list = [
+    { id: 'hello-world/hello-board', title: 'Hello Board', label: 'Hello Board', enabled: true },
+    { id: 'hello-world/hello-canvas', title: 'Hello Canvas', label: 'Hello Canvas', enabled: true },
+  ];
+  const makeEl = (tag) => {
+    const el = new Element(tag);
+    el.style = { setProperty() {} };
+    el.classList = {
+      _set: new Set(),
+      add(...c) { c.forEach((x) => this._set.add(x)); },
+      contains(x) { return this._set.has(x); },
+    };
+    return el;
+  };
+  const layoutJson = JSON.stringify({
+    center: { kind: 'dashboard', path: '' },
+    up: [{ kind: 'plugin_view', id: 'hello-world/hello-canvas' }],
+    right: [{ kind: 'plugin_view', id: 'hello-world/hello-board' }],
+    down: [],
+    left: [{ kind: 'menu' }],
+  });
+  const ctx = vm.createContext({
+    SIDE_LIMIT: 2,
+    document: { createElement: makeEl },
+    t: (_k, _a, en) => en,
+    icon: () => makeEl('span'),
+    setting: () => layoutJson,
+    decodeLayout: (raw) => {
+      const m = JSON.parse(raw);
+      return {
+        center: { kind: 'dashboard', path: '', id: '' },
+        up: m.up.map((v) => ({ kind: v.kind, path: '', id: v.id || '' })),
+        right: m.right.map((v) => ({ kind: v.kind, path: '', id: v.id || '' })),
+        down: [],
+        left: [{ kind: 'menu', path: '', id: '' }],
+      };
+    },
+    encodeLayout: (l) => JSON.stringify(l),
+    viewLabel: (v) => {
+      if (v.kind === 'plugin_view') {
+        const p = (viewsLoaded ? list : []).find((x) => x.id === v.id);
+        return p?.label || p?.title || 'Plugin view';
+      }
+      return v.kind;
+    },
+    configurable: (kind) => kind === 'plugin_view' ? (viewsLoaded && list.length > 0) : true,
+    pluginViews: () => (viewsLoaded ? list : []),
+    sideName: (a) => a,
+    pickView: async () => null,
+    cachedDashboards: () => [],
+    loadDashboards: async () => [],
+    loadCameraViews: async () => [],
+    loadNativeDashboards: async () => [],
+    loadPluginViews: async () => { viewsLoaded = true; return list; },
+  });
+  vm.runInContext(`${rowBody}\nglobalThis.compassLayoutRow = compassLayoutRow;`, ctx);
+  const hostRow = makeEl('div');
+  ctx.compassLayoutRow(hostRow, { key: 'nav.compass_layout', value: layoutJson }, async () => {});
+  await new Promise((resolve) => setImmediate(resolve));
+
+  const tiles = all(hostRow).filter((n) => n.tag === 'button' && String(n.className || '').includes('compass-tile'));
+  const pluginTiles = tiles
+    .map((b) => ({
+      label: b.children.find((c) => c.tag === 'span' && c.textContent)?.textContent,
+      unset: b.classList.contains('unset'),
+    }))
+    .filter((t) => t.label === 'Hello Board' || t.label === 'Hello Canvas');
+  assert.deepEqual(pluginTiles, [
+    { label: 'Hello Canvas', unset: false },
+    { label: 'Hello Board', unset: false },
+  ]);
+});

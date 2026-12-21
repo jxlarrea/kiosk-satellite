@@ -59,6 +59,7 @@ enum RoleHaKioskMode {
 
 const Object _keepLibraryHidden = Object();
 const Object _keepAllowedApps = Object();
+const Object _keepAllowedPluginViews = Object();
 
 String? _parseLibraryHiddenOverride(Object? raw, {String? fallback}) {
   if (raw == null || raw == 'default') return null;
@@ -85,6 +86,25 @@ List<String>? _parseAllowedAppsOverride(
       if (item is String) {
         final pkg = item.trim();
         if (pkg.isNotEmpty && seen.add(pkg)) out.add(pkg);
+      }
+    }
+    return List.unmodifiable(out);
+  }
+  return fallback;
+}
+
+List<String>? _parseAllowedPluginViewsOverride(
+  Object? raw, {
+  List<String>? fallback,
+}) {
+  if (raw == null || raw == 'all') return null;
+  if (raw is List) {
+    final out = <String>[];
+    final seen = <String>{};
+    for (final item in raw) {
+      if (item is String) {
+        final id = item.trim();
+        if (id.isNotEmpty && id.contains('/') && seen.add(id)) out.add(id);
       }
     }
     return List.unmodifiable(out);
@@ -120,6 +140,8 @@ class RolePermissions {
     this.intercom = false,
     this.apps = false,
     this.allowedApps,
+    this.pluginViews = false,
+    this.allowedPluginViews,
     this.controls = false,
     this.gestures = false,
     this.glanceActions = false,
@@ -148,6 +170,7 @@ class RolePermissions {
     cameras: true,
     intercom: true,
     apps: true,
+    pluginViews: true,
     controls: true,
     gestures: true,
     glanceActions: true,
@@ -169,6 +192,7 @@ class RolePermissions {
     cameras: true,
     intercom: true,
     apps: true,
+    pluginViews: true,
     controls: true,
     gestures: true,
     glanceActions: true,
@@ -240,6 +264,8 @@ class RolePermissions {
   final bool intercom;
   final bool apps;
   final List<String>? allowedApps;
+  final bool pluginViews;
+  final List<String>? allowedPluginViews;
   final bool controls;
   final bool gestures;
   final bool glanceActions;
@@ -247,6 +273,12 @@ class RolePermissions {
   bool allowsAppPackage(String package) =>
       admin ||
       (apps && (allowedApps == null || allowedApps!.contains(package)));
+
+  bool allowsPluginView(String viewId) =>
+      admin ||
+      (pluginViews &&
+          (allowedPluginViews == null ||
+              allowedPluginViews!.contains(viewId)));
 
   static const permissionKeys = [
     'admin',
@@ -263,27 +295,34 @@ class RolePermissions {
     'cameras',
     'intercom',
     'apps',
+    'pluginViews',
     'controls',
     'gestures',
     'glanceActions',
   ];
 
-  bool allowsDrawerItem(String id) => switch (id) {
-    'settings' || 'clear_cache' || 'restart' || 'exit' => admin,
-    'dashboard' => dashboards || admin,
-    'ha_kiosk' => admin || (dashboards && haKioskMode == RoleHaKioskMode.inherit),
-    'music_assistant' => admin || (media && musicAssistantWeb),
-    'music_library' => admin || (media && musicLibrary),
-    'player' || 'now_playing' => media || admin,
-    'alarms' || 'timers' => alarmsTimers || admin,
-    'calendar' || 'todo' => calendarTodo || admin,
-    'camera' => cameras || admin,
-    'intercom' => intercom || admin,
-    'apps' => apps || admin,
-    'screensaver' || 'lockdown' || 'hold' || 'battery_saver' || 'theme' =>
-      controls || admin,
-    _ => controls || admin,
-  };
+  bool allowsDrawerItem(String id) {
+    if (id.startsWith('plugin_view:')) {
+      return allowsPluginView(id.substring('plugin_view:'.length));
+    }
+    return switch (id) {
+      'settings' || 'clear_cache' || 'restart' || 'exit' => admin,
+      'dashboard' => dashboards || admin,
+      'ha_kiosk' =>
+        admin || (dashboards && haKioskMode == RoleHaKioskMode.inherit),
+      'music_assistant' => admin || (media && musicAssistantWeb),
+      'music_library' => admin || (media && musicLibrary),
+      'player' || 'now_playing' => media || admin,
+      'alarms' || 'timers' => alarmsTimers || admin,
+      'calendar' || 'todo' => calendarTodo || admin,
+      'camera' => cameras || admin,
+      'intercom' => intercom || admin,
+      'apps' => apps || admin,
+      'screensaver' || 'lockdown' || 'hold' || 'battery_saver' || 'theme' =>
+        controls || admin,
+      _ => controls || admin,
+    };
+  }
 
   bool allowsCompassKind(String kind) => switch (kind) {
     'dashboard' || 'native_dashboard' => dashboards || admin,
@@ -295,6 +334,7 @@ class RolePermissions {
     'camera' => cameras || admin,
     'intercom' => intercom || admin,
     'apps' => apps || admin,
+    'plugin_view' => pluginViews || admin,
     'menu' =>
       admin ||
           dashboards ||
@@ -304,6 +344,7 @@ class RolePermissions {
           cameras ||
           intercom ||
           apps ||
+          pluginViews ||
           controls,
     _ => controls || admin,
   };
@@ -337,6 +378,12 @@ class RolePermissions {
             fallback: fallback.allowedApps,
           )
         : fallback.allowedApps;
+    final allowedPluginViewsList = raw.containsKey('allowedPluginViews')
+        ? _parseAllowedPluginViewsOverride(
+            raw['allowedPluginViews'],
+            fallback: fallback.allowedPluginViews,
+          )
+        : fallback.allowedPluginViews;
     final legacyGesturesGlance = raw['gesturesGlance'] is bool
         ? raw['gesturesGlance'] as bool
         : null;
@@ -365,6 +412,8 @@ class RolePermissions {
       intercom: flag('intercom', fallback.intercom),
       apps: flag('apps', fallback.apps),
       allowedApps: allowedAppsList,
+      pluginViews: flag('pluginViews', fallback.pluginViews),
+      allowedPluginViews: allowedPluginViewsList,
       controls: flag('controls', fallback.controls),
       gestures: flag('gestures', legacyGesturesGlance ?? fallback.gestures),
       glanceActions: flag(
@@ -399,6 +448,8 @@ class RolePermissions {
     bool? intercom,
     bool? apps,
     Object? allowedApps = _keepAllowedApps,
+    bool? pluginViews,
+    Object? allowedPluginViews = _keepAllowedPluginViews,
     bool? controls,
     bool? gestures,
     bool? glanceActions,
@@ -411,6 +462,10 @@ class RolePermissions {
     final nextAllowedApps = identical(allowedApps, _keepAllowedApps)
         ? this.allowedApps
         : _parseAllowedAppsOverride(allowedApps);
+    final nextAllowedPluginViews =
+        identical(allowedPluginViews, _keepAllowedPluginViews)
+        ? this.allowedPluginViews
+        : _parseAllowedPluginViewsOverride(allowedPluginViews);
     return RolePermissions(
       admin: false,
       switchProfiles: switchProfiles ?? this.switchProfiles,
@@ -436,6 +491,8 @@ class RolePermissions {
       intercom: intercom ?? this.intercom,
       apps: apps ?? this.apps,
       allowedApps: nextAllowedApps,
+      pluginViews: pluginViews ?? this.pluginViews,
+      allowedPluginViews: nextAllowedPluginViews,
       controls: controls ?? this.controls,
       gestures: gestures ?? this.gestures,
       glanceActions: glanceActions ?? this.glanceActions,
@@ -467,6 +524,8 @@ class RolePermissions {
     'intercom': intercom,
     'apps': apps,
     if (allowedApps != null) 'allowedApps': allowedApps,
+    'pluginViews': pluginViews,
+    if (allowedPluginViews != null) 'allowedPluginViews': allowedPluginViews,
     'controls': controls,
     'gestures': gestures,
     'glanceActions': glanceActions,
@@ -499,6 +558,8 @@ class RolePermissions {
       other.intercom == intercom &&
       other.apps == apps &&
       listEquals(other.allowedApps, allowedApps) &&
+      other.pluginViews == pluginViews &&
+      listEquals(other.allowedPluginViews, allowedPluginViews) &&
       other.controls == controls &&
       other.gestures == gestures &&
       other.glanceActions == glanceActions;
@@ -529,6 +590,8 @@ class RolePermissions {
     intercom,
     apps,
     allowedApps == null ? null : Object.hashAll(allowedApps!),
+    pluginViews,
+    allowedPluginViews == null ? null : Object.hashAll(allowedPluginViews!),
     controls,
     gestures,
     glanceActions,

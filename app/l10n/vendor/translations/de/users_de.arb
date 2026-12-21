@@ -247,5 +247,11 @@
   "pluginQuickControls": "Schnellsteuerung",
   "pluginShowInQuickControls": "In der Schnellsteuerung anzeigen",
   "pluginAlsoAvailableWhileLockedQc": "Auch im gesperrten Zustand verfügbar, wenn die Schnellsteuerung erlaubt ist.",
-  "usersImportChooseAdmin": "Wähle mindestens einen Administrator-Benutzer aus."
+  "usersImportChooseAdmin": "Wähle mindestens einen Administrator-Benutzer aus.",
+  "usersPermPluginViewsShort": "Plugin-Ansichten",
+  "usersPermPluginViewsTitle": "Plugin-Ansichten",
+  "usersPermPluginViewsDesc": "Freigegebene Vollbild-Plugin-Ansichten öffnen.",
+  "usersPermAllPluginViewsTitle": "Alle Plugin-Ansichten erlauben",
+  "usersPermAllPluginViewsDesc": "Das Öffnen aller von installierten Plugins bereitgestellten Ansichten erlauben.",
+  "usersPermPluginViewsEmptyHint": "Installiere zuerst ein Plugin mit Ansichten unter Einstellungen > Plugin-Manager."
 }

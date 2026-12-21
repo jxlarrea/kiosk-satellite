@@ -8824,6 +8824,97 @@
       ]
     }
   },
+  "gesturePluginViewOpen": "Bővítménynézet megnyitása",
+  "@gesturePluginViewOpen": {
+    "context": "Settings > Gestures > Add gesture > Choose an action",
+    "description": "Gesture action option that opens a full-screen plugin view.",
+    "x-locations": {
+      "device": [
+        "Settings > Gestures > Add gesture > Choose an action"
+      ],
+      "remoteAdmin": [
+        "Gestures > Add gesture > Choose an action"
+      ]
+    }
+  },
+  "gesturePluginView": "Bővítménynézet",
+  "@gesturePluginView": {
+    "context": "Settings > Gestures > Add gesture > Choose an action",
+    "description": "Modal title when picking a single plugin view for a gesture.",
+    "x-locations": {
+      "device": [
+        "Settings > Gestures > Add gesture > Choose an action"
+      ],
+      "remoteAdmin": [
+        "Gestures > Add gesture > Choose an action"
+      ]
+    }
+  },
+  "gesturePluginViews": "Bővítménynézetek",
+  "@gesturePluginViews": {
+    "context": "Settings > Gestures > Add gesture > Choose an action",
+    "description": "Dialog heading when plugin views are unavailable or empty.",
+    "x-locations": {
+      "device": [
+        "Settings > Gestures > Add gesture > Choose an action"
+      ],
+      "remoteAdmin": [
+        "Gestures > Add gesture > Choose an action"
+      ]
+    }
+  },
+  "gesturePluginViewHelp": "Előbb engedélyezz egy nézetekkel rendelkező bővítményt a Bővítménykezelőben.",
+  "@gesturePluginViewHelp": {
+    "context": "Settings > Gestures > Add gesture > Choose an action",
+    "description": "Guidance shown when no enabled plugin offers a full-screen view.",
+    "x-locations": {
+      "device": [
+        "Settings > Gestures > Add gesture > Choose an action"
+      ],
+      "remoteAdmin": [
+        "Gestures > Add gesture > Choose an action"
+      ]
+    }
+  },
+  "gesturePluginViewFailed": "Nem sikerült betölteni a bővítménynézeteket.",
+  "@gesturePluginViewFailed": {
+    "context": "Settings > Gestures > Add gesture > Choose an action",
+    "description": "Error message when plugin views could not be queried.",
+    "x-locations": {
+      "device": [
+        "Settings > Gestures > Add gesture > Choose an action"
+      ],
+      "remoteAdmin": [
+        "Gestures > Add gesture > Choose an action"
+      ]
+    }
+  },
+  "gesturePluginViewClose": "Bővítménynézet bezárása",
+  "@gesturePluginViewClose": {
+    "context": "Settings > Gestures > Add gesture > Choose an action",
+    "description": "Gesture action option or description that closes the active plugin view.",
+    "x-locations": {
+      "device": [
+        "Settings > Gestures > Add gesture > Choose an action"
+      ],
+      "remoteAdmin": [
+        "Gestures > Add gesture > Choose an action"
+      ]
+    }
+  },
+  "gesturePluginViewToggle": "Bővítménynézet átkapcsolása",
+  "@gesturePluginViewToggle": {
+    "context": "Settings > Gestures > Add gesture > Choose an action",
+    "description": "Gesture action option or description that toggles a plugin view.",
+    "x-locations": {
+      "device": [
+        "Settings > Gestures > Add gesture > Choose an action"
+      ],
+      "remoteAdmin": [
+        "Gestures > Add gesture > Choose an action"
+      ]
+    }
+  },
   "gestureDescribeCornerTaps": "{count} koppintás a {corner} sarokban",
   "@gestureDescribeCornerTaps": {
     "context": "Settings > Gestures > Configured gestures",
@@ -52600,6 +52691,32 @@
       ]
     }
   },
+  "compassKindPluginView": "Bővítménynézet",
+  "@compassKindPluginView": {
+    "context": "Settings:Navigation",
+    "description": "A kind of Compass view: a full-screen view provided by an installed and enabled plugin.",
+    "x-locations": {
+      "device": [
+        "Settings > Navigation"
+      ],
+      "remoteAdmin": [
+        "Navigation"
+      ]
+    }
+  },
+  "compassKindPluginViewHint": "Engedélyezett bővítmények nézetei",
+  "@compassKindPluginViewHint": {
+    "context": "Settings:Navigation",
+    "description": "Hint under the Plugin view choice in Compass layout settings: a layout can hold several distinct plugin views, each placed once.",
+    "x-locations": {
+      "device": [
+        "Settings > Navigation"
+      ],
+      "remoteAdmin": [
+        "Navigation"
+      ]
+    }
+  },
   "settingAdaptiveBrightnessTitle": "Alkalmazkodó fényerő",
   "@settingAdaptiveBrightnessTitle": {
     "context": "Settings:Screen & Audio:Adaptive brightness",
@@ -77050,6 +77167,84 @@
       "remoteAdmin": [
         "Users & Roles",
         "First-time setup > Users"
+      ]
+    }
+  },
+  "usersPermPluginViewsShort": "Bővítménynézetek",
+  "@usersPermPluginViewsShort": {
+    "context": "Settings > Users & Roles",
+    "description": "Short summary chip label for the Plugin views role permission.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermPluginViewsTitle": "Bővítménynézetek",
+  "@usersPermPluginViewsTitle": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Role permission toggle label for full-screen plugin views.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermPluginViewsDesc": "Engedélyezett teljes képernyős bővítménynézetek megnyitása.",
+  "@usersPermPluginViewsDesc": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Role permission toggle description for full-screen plugin views.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermAllPluginViewsTitle": "Minden bővítménynézet engedélyezése",
+  "@usersPermAllPluginViewsTitle": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Toggle allowing a role to open every view provided by installed plugins.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermAllPluginViewsDesc": "A telepített bővítmények által biztosított összes nézet megnyitásának engedélyezése.",
+  "@usersPermAllPluginViewsDesc": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Description for the Allow all plugin views toggle.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermPluginViewsEmptyHint": "Előbb telepíts egy nézetekkel rendelkező bővítményt a Beállítások > Bővítménykezelő alatt.",
+  "@usersPermPluginViewsEmptyHint": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Hint shown under Plugin views role permissions when no view plugins are installed.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
       ]
     }
   },

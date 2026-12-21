@@ -653,5 +653,7 @@
   "nativeDashboardsGrid": "Siatka",
   "nativeDashboardsGridHint": "Karty w wierszach o równych kolumnach, połączone w jedną kartę.",
   "nativeDashboardsBadgeEntity": "Encja plakietki",
-  "nativeDashboardsGridSquare": "Kwadratowe komórki"
+  "nativeDashboardsGridSquare": "Kwadratowe komórki",
+  "compassKindPluginView": "Widok wtyczki",
+  "compassKindPluginViewHint": "Widoki z włączonych wtyczek"
 }

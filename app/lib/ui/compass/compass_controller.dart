@@ -89,7 +89,8 @@ class CompassController {
     'timers' ||
     'app_launcher' ||
     'intercom' ||
-    'camera' => true,
+    'camera' ||
+    'plugin_view' => true,
     'now_playing' => c.screensaver.nowPlayingCovers.value,
     _ => false,
   };
@@ -157,6 +158,8 @@ class CompassController {
     c.launcher.visible,
     c.intercom.rosterVisible,
     c.nativeDashboards.current,
+    c.pluginViews.activeViewId,
+    c.pluginViews.revision,
   ];
 
   /// The stored layout as it runs. With the remote admin off and no Menu
@@ -190,7 +193,10 @@ class CompassController {
         ? stored
         : stored.withMenu();
     final resolved =
-        (layout.center.kind == 'timers' && !c.settings.get(defs.timersEnabled))
+        ((layout.center.kind == 'timers' &&
+                !c.settings.get(defs.timersEnabled)) ||
+            (layout.center.kind == 'plugin_view' &&
+                c.pluginViews.isDefinitelyUnavailable(layout.center.id)))
         ? layout
               .copyWith(center: CompassView.home)
               .withPersonalDashboard(
@@ -235,6 +241,12 @@ class CompassController {
     if (camera != null &&
         !(before.kind == 'camera' && before.id == camera) &&
         _allowedLocked(CompassView('camera', id: camera))) {
+      return true;
+    }
+    final pluginView = c.pluginViews.activeViewId.value;
+    if (pluginView != null &&
+        !(before.kind == 'plugin_view' && before.id == pluginView) &&
+        _allowedLocked(CompassView('plugin_view', id: pluginView))) {
       return true;
     }
     if (allowedOther(
@@ -316,6 +328,17 @@ class CompassController {
           droppedFromLayout) {
         c.nativeDashboards.close();
         if (_nativeSeen == openNative.path) _nativeSeen = null;
+      }
+    }
+    final openPluginView = c.pluginViews.activeViewId.value;
+    if (openPluginView != null) {
+      final openView = CompassView('plugin_view', id: openPluginView);
+      final droppedFromLayout =
+          beforeLayout.holds(openView) && !_layout.holds(openView);
+      if (!_allowedLocked(openView) ||
+          c.pluginViews.isDefinitelyUnavailable(openPluginView) ||
+          droppedFromLayout) {
+        c.pluginViews.hideView();
       }
     }
 
@@ -443,6 +466,8 @@ class CompassController {
     c.compassCloseToCenter = closeToCenter;
     c.compassCloseOverlays = closeOverlays;
     c.compassShowView = showView;
+    c.onNativePluginViewPointerDown = markNativeViewTouch;
+    c.plugins.onNativeViewTouchHint = pageTouched;
     for (final l in _watched) {
       l.addListener(_onOverlayChanged);
     }
@@ -477,6 +502,10 @@ class CompassController {
     c.intercom.compassView.value = kind == 'intercom';
     c.camera.compassView.value = kind == 'camera';
     c.camera.compassViewId.value = kind == 'camera' ? currentView.id : null;
+    c.pluginViews.compassView.value = kind == 'plugin_view';
+    c.pluginViews.compassViewId.value = kind == 'plugin_view'
+        ? currentView.id
+        : null;
     c.nativeDashboards.compassPath.value = kind == 'native_dashboard'
         ? currentView.path
         : null;
@@ -534,6 +563,12 @@ class CompassController {
     if (c.compassCloseToCenter == closeToCenter) c.compassCloseToCenter = null;
     if (c.compassCloseOverlays == closeOverlays) c.compassCloseOverlays = null;
     if (c.compassShowView == showView) c.compassShowView = null;
+    if (c.onNativePluginViewPointerDown == markNativeViewTouch) {
+      c.onNativePluginViewPointerDown = null;
+    }
+    if (c.plugins.onNativeViewTouchHint == pageTouched) {
+      c.plugins.onNativeViewTouchHint = null;
+    }
     _startTimer?.cancel();
     _verifyTimer?.cancel();
     _settingsSub?.cancel();
@@ -612,6 +647,9 @@ class CompassController {
         );
       }
     }
+    if (view.kind == 'plugin_view') {
+      return perms.allowsPluginView(view.id);
+    }
     final kind = view.kind == 'app_launcher' ? 'apps' : view.kind;
     return perms.allowsCompassKind(kind);
   }
@@ -619,6 +657,7 @@ class CompassController {
   bool _hasSomething(CompassView view) => switch (view.kind) {
     'menu' => true,
     'native_dashboard' => c.nativeDashboards.byPath(view.path) != null,
+    'plugin_view' => c.pluginViews.isAvailable(view.id),
     'now_playing' =>
       compassKindConfigurable(c, view.kind) &&
           c.sendspin.nowPlaying.value != null &&
@@ -705,6 +744,11 @@ class CompassController {
     }
     if (camera != null && (view.kind != 'camera' || view.id != camera)) {
       return 'camera view $camera is open';
+    }
+    final pluginView = c.pluginViews.activeViewId.value;
+    if (pluginView != null &&
+        (view.kind != 'plugin_view' || view.id != pluginView)) {
+      return 'plugin view $pluginView is open';
     }
     return null;
   }
@@ -858,6 +902,7 @@ class CompassController {
   bool _anythingUpBut(CompassView view) {
     bool other(bool up, String kind) => up && view.kind != kind;
     final camera = c.camera.activeViewId.value;
+    final pluginView = c.pluginViews.activeViewId.value;
     final native = c.nativeDashboards.current.value;
     return (native != null && !(view.isNative && view.path == native.path)) ||
         other(c.musicLibrary.visible.value, 'music_library') ||
@@ -867,6 +912,8 @@ class CompassController {
         other(c.voiceTimers.visible.value, 'timers') ||
         other(_nowPlayingUp, 'now_playing') ||
         (camera != null && !(view.kind == 'camera' && view.id == camera)) ||
+        (pluginView != null &&
+            !(view.kind == 'plugin_view' && view.id == pluginView)) ||
         other(c.launcher.visible.value, 'app_launcher') ||
         other(c.intercom.rosterVisible.value, 'intercom') ||
         other(menuVisible.value, 'menu');
@@ -932,6 +979,10 @@ class CompassController {
                 c.nativeDashboards.viewPath.value != targetView)) {
           c.nativeDashboards.open(view.path, view: targetView);
         }
+      case 'plugin_view':
+        if (c.pluginViews.activeViewId.value != view.id) {
+          c.pluginViews.showView(view.id);
+        }
     }
   }
 
@@ -969,6 +1020,11 @@ class CompassController {
     if (native != null && !(view.isNative && view.path == native.path)) {
       c.nativeDashboards.close();
     }
+    final pluginView = c.pluginViews.activeViewId.value;
+    if (pluginView != null &&
+        !(view.kind == 'plugin_view' && view.id == pluginView)) {
+      c.pluginViews.hideView();
+    }
   }
 
   Future<void> _close(CompassView view) async {
@@ -994,6 +1050,10 @@ class CompassController {
       case 'native_dashboard':
         if (c.nativeDashboards.current.value?.path == view.path) {
           c.nativeDashboards.close();
+        }
+      case 'plugin_view':
+        if (c.pluginViews.activeViewId.value == view.id) {
+          c.pluginViews.hideView();
         }
     }
   }
@@ -1349,6 +1409,7 @@ class CompassController {
       c.voiceTimers.visible.value ||
       _nowPlayingUp ||
       c.camera.activeViewId.value != null ||
+      c.pluginViews.activeViewId.value != null ||
       c.launcher.visible.value ||
       c.intercom.rosterVisible.value ||
       c.nativeDashboards.current.value != null ||
@@ -1362,6 +1423,7 @@ class CompassController {
     'timers' => c.voiceTimers.visible.value,
     'now_playing' => _nowPlayingUp,
     'camera' => c.camera.activeViewId.value == view.id,
+    'plugin_view' => c.pluginViews.activeViewId.value == view.id,
     'app_launcher' => c.launcher.visible.value,
     'intercom' => c.intercom.rosterVisible.value,
     'menu' => menuVisible.value,
@@ -1477,9 +1539,20 @@ class CompassController {
 
   CompassPageHint? _hint;
   DateTime? _hintAt;
+  DateTime? _nativeTouchAt;
+
+  void markNativeViewTouch() {
+    _nativeTouchAt = DateTime.now();
+  }
+
+  bool expectsPageHintSince(DateTime since) {
+    final at = _nativeTouchAt;
+    if (at == null) return false;
+    return !at.isBefore(since.subtract(const Duration(milliseconds: 24)));
+  }
 
   /// The page probe's report on the touch that just went down
-  /// (compass_page_script.dart).
+  /// (compass_page_script.dart or PluginViewHost).
   void pageTouched(Object? args) {
     _hint = CompassPageHint.fromJson(args);
     _hintAt = DateTime.now();
@@ -1488,6 +1561,7 @@ class CompassController {
   void clearPageHint() {
     _hint = null;
     _hintAt = null;
+    _nativeTouchAt = null;
   }
 
   /// The page's report, if one came in after [since]: the touch that went
@@ -1764,6 +1838,7 @@ bool compassKindConfigurable(AppContainer c, String kind) => switch (kind) {
     c.settings.get(defs.launcherEnabled) && c.launcher.apps.isNotEmpty,
   'intercom' => c.intercom.enabled,
   'native_dashboard' => c.nativeDashboards.dashboards.value.isNotEmpty,
+  'plugin_view' => c.pluginViews.enabledViews.isNotEmpty,
   _ => false,
 };
 
@@ -1788,6 +1863,7 @@ IconData compassViewIcon(CompassView view) => switch (view.kind) {
   'app_launcher' => Icons.apps_outlined,
   'intercom' => Icons.speaker_phone_outlined,
   'native_dashboard' => Icons.dashboard_customize_outlined,
+  'plugin_view' => Icons.extension_outlined,
   _ => Icons.crop_square,
 };
 
@@ -1836,6 +1912,9 @@ String compassViewLabel(
     case 'native_dashboard':
       return c.nativeDashboards.byPath(view.path)?.title ??
           strings.compassKindNativeDashboard;
+    case 'plugin_view':
+      return c.pluginViews.byId(view.id)?.title ??
+          strings.compassKindPluginView;
   }
   return view.kind;
 }

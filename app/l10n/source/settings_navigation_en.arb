@@ -8283,5 +8283,31 @@
         "Native Dashboards editor"
       ]
     }
+  },
+  "compassKindPluginView": "Plugin view",
+  "@compassKindPluginView": {
+    "context": "Settings:Navigation",
+    "description": "A kind of Compass view: a full-screen view provided by an installed and enabled plugin.",
+    "x-locations": {
+      "device": [
+        "Settings > Navigation"
+      ],
+      "remoteAdmin": [
+        "Navigation"
+      ]
+    }
+  },
+  "compassKindPluginViewHint": "Views from enabled plugins",
+  "@compassKindPluginViewHint": {
+    "context": "Settings:Navigation",
+    "description": "Hint under the Plugin view choice in Compass layout settings: a layout can hold several distinct plugin views, each placed once.",
+    "x-locations": {
+      "device": [
+        "Settings > Navigation"
+      ],
+      "remoteAdmin": [
+        "Navigation"
+      ]
+    }
   }
 }

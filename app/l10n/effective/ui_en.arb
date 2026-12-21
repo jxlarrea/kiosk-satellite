@@ -8824,6 +8824,97 @@
       ]
     }
   },
+  "gesturePluginViewOpen": "Open a plugin view",
+  "@gesturePluginViewOpen": {
+    "context": "Settings > Gestures > Add gesture > Choose an action",
+    "description": "Gesture action option that opens a full-screen plugin view.",
+    "x-locations": {
+      "device": [
+        "Settings > Gestures > Add gesture > Choose an action"
+      ],
+      "remoteAdmin": [
+        "Gestures > Add gesture > Choose an action"
+      ]
+    }
+  },
+  "gesturePluginView": "Plugin view",
+  "@gesturePluginView": {
+    "context": "Settings > Gestures > Add gesture > Choose an action",
+    "description": "Modal title when picking a single plugin view for a gesture.",
+    "x-locations": {
+      "device": [
+        "Settings > Gestures > Add gesture > Choose an action"
+      ],
+      "remoteAdmin": [
+        "Gestures > Add gesture > Choose an action"
+      ]
+    }
+  },
+  "gesturePluginViews": "Plugin views",
+  "@gesturePluginViews": {
+    "context": "Settings > Gestures > Add gesture > Choose an action",
+    "description": "Dialog heading when plugin views are unavailable or empty.",
+    "x-locations": {
+      "device": [
+        "Settings > Gestures > Add gesture > Choose an action"
+      ],
+      "remoteAdmin": [
+        "Gestures > Add gesture > Choose an action"
+      ]
+    }
+  },
+  "gesturePluginViewHelp": "Enable a plugin with views in Plugin Manager first.",
+  "@gesturePluginViewHelp": {
+    "context": "Settings > Gestures > Add gesture > Choose an action",
+    "description": "Guidance shown when no enabled plugin offers a full-screen view.",
+    "x-locations": {
+      "device": [
+        "Settings > Gestures > Add gesture > Choose an action"
+      ],
+      "remoteAdmin": [
+        "Gestures > Add gesture > Choose an action"
+      ]
+    }
+  },
+  "gesturePluginViewFailed": "Could not load plugin views.",
+  "@gesturePluginViewFailed": {
+    "context": "Settings > Gestures > Add gesture > Choose an action",
+    "description": "Error message when plugin views could not be queried.",
+    "x-locations": {
+      "device": [
+        "Settings > Gestures > Add gesture > Choose an action"
+      ],
+      "remoteAdmin": [
+        "Gestures > Add gesture > Choose an action"
+      ]
+    }
+  },
+  "gesturePluginViewClose": "Close the plugin view",
+  "@gesturePluginViewClose": {
+    "context": "Settings > Gestures > Add gesture > Choose an action",
+    "description": "Gesture action option or description that closes the active plugin view.",
+    "x-locations": {
+      "device": [
+        "Settings > Gestures > Add gesture > Choose an action"
+      ],
+      "remoteAdmin": [
+        "Gestures > Add gesture > Choose an action"
+      ]
+    }
+  },
+  "gesturePluginViewToggle": "Toggle the plugin view",
+  "@gesturePluginViewToggle": {
+    "context": "Settings > Gestures > Add gesture > Choose an action",
+    "description": "Gesture action option or description that toggles a plugin view.",
+    "x-locations": {
+      "device": [
+        "Settings > Gestures > Add gesture > Choose an action"
+      ],
+      "remoteAdmin": [
+        "Gestures > Add gesture > Choose an action"
+      ]
+    }
+  },
   "gestureDescribeCornerTaps": "{count} taps in the {corner} corner",
   "@gestureDescribeCornerTaps": {
     "context": "Settings > Gestures > Configured gestures",
@@ -52600,6 +52691,32 @@
       ]
     }
   },
+  "compassKindPluginView": "Plugin view",
+  "@compassKindPluginView": {
+    "context": "Settings:Navigation",
+    "description": "A kind of Compass view: a full-screen view provided by an installed and enabled plugin.",
+    "x-locations": {
+      "device": [
+        "Settings > Navigation"
+      ],
+      "remoteAdmin": [
+        "Navigation"
+      ]
+    }
+  },
+  "compassKindPluginViewHint": "Views from enabled plugins",
+  "@compassKindPluginViewHint": {
+    "context": "Settings:Navigation",
+    "description": "Hint under the Plugin view choice in Compass layout settings: a layout can hold several distinct plugin views, each placed once.",
+    "x-locations": {
+      "device": [
+        "Settings > Navigation"
+      ],
+      "remoteAdmin": [
+        "Navigation"
+      ]
+    }
+  },
   "settingAdaptiveBrightnessTitle": "Adaptive brightness",
   "@settingAdaptiveBrightnessTitle": {
     "context": "Settings:Screen & Audio:Adaptive brightness",
@@ -77050,6 +77167,84 @@
       "remoteAdmin": [
         "Users & Roles",
         "First-time setup > Users"
+      ]
+    }
+  },
+  "usersPermPluginViewsShort": "Plugin views",
+  "@usersPermPluginViewsShort": {
+    "context": "Settings > Users & Roles",
+    "description": "Short summary chip label for the Plugin views role permission.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermPluginViewsTitle": "Plugin views",
+  "@usersPermPluginViewsTitle": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Role permission toggle label for full-screen plugin views.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermPluginViewsDesc": "Open allowed full-screen plugin views.",
+  "@usersPermPluginViewsDesc": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Role permission toggle description for full-screen plugin views.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermAllPluginViewsTitle": "Allow all plugin views",
+  "@usersPermAllPluginViewsTitle": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Toggle allowing a role to open every view provided by installed plugins.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermAllPluginViewsDesc": "Allow opening every view provided by installed plugins.",
+  "@usersPermAllPluginViewsDesc": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Description for the Allow all plugin views toggle.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
+      ]
+    }
+  },
+  "usersPermPluginViewsEmptyHint": "Install a plugin with views in Settings > Plugin Manager first.",
+  "@usersPermPluginViewsEmptyHint": {
+    "context": "Settings > Users & Roles > Edit role",
+    "description": "Hint shown under Plugin views role permissions when no view plugins are installed.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles"
+      ],
+      "remoteAdmin": [
+        "Users & Roles"
       ]
     }
   },

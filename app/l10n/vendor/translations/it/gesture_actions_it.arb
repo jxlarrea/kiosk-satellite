@@ -47,5 +47,12 @@
   "gestureOpenAlarmList": "Apri l'elenco delle sveglie",
   "gestureOpenTimers": "Apri i timer",
   "gestureOpenNextAlarm": "Apri la prossima sveglia",
-  "gestureToggleEntity": "Attiva/disattiva"
+  "gestureToggleEntity": "Attiva/disattiva",
+  "gesturePluginViewOpen": "Apri una vista di un plugin",
+  "gesturePluginView": "Vista del plugin",
+  "gesturePluginViews": "Viste dei plugin",
+  "gesturePluginViewHelp": "Prima abilita in Gestione plugin un plugin che offre viste.",
+  "gesturePluginViewFailed": "Impossibile caricare le viste dei plugin.",
+  "gesturePluginViewClose": "Chiudi la vista del plugin",
+  "gesturePluginViewToggle": "Mostra o nascondi la vista del plugin"
 }

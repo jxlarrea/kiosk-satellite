@@ -653,5 +653,7 @@
   "nativeDashboardsGrid": "Cuadrícula",
   "nativeDashboardsGridHint": "Tarjetas en filas de columnas iguales, juntas como una sola tarjeta.",
   "nativeDashboardsBadgeEntity": "La entidad de la insignia",
-  "nativeDashboardsGridSquare": "Celdas cuadradas"
+  "nativeDashboardsGridSquare": "Celdas cuadradas",
+  "compassKindPluginView": "Vista de plugin",
+  "compassKindPluginViewHint": "Vistas de los plugins activados"
 }

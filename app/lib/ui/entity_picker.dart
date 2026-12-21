@@ -419,6 +419,15 @@ PickSpec drawerItemSpec(BuildContext context, AppContainer container) {
           // Dimmed while its plugin is stopped. The menu leaves it out then.
           available: action['available'] == true,
         ),
+      for (final view in container.pluginViews.all)
+        if (view.quickControls)
+          PickItem(
+            id: drawerPluginViewItem(view.id),
+            name: container.pluginViews.pickerLabel(view),
+            sub: view.pluginName,
+            icon: view.icon ?? 'mdi:view-dashboard-outline',
+            available: container.pluginViews.isAvailable(view.id),
+          ),
       for (final id in drawerItemOrder)
         PickItem(
           id: id,

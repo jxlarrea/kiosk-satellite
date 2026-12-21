@@ -247,5 +247,11 @@
   "pluginQuickControls": "快捷控制",
   "pluginShowInQuickControls": "在快捷控制中显示",
   "pluginAlsoAvailableWhileLockedQc": "允许使用快捷控制时，锁定状态下也可用。",
-  "usersImportChooseAdmin": "请至少选择一位管理员用户。"
+  "usersImportChooseAdmin": "请至少选择一位管理员用户。",
+  "usersPermPluginViewsShort": "插件视图",
+  "usersPermPluginViewsTitle": "插件视图",
+  "usersPermPluginViewsDesc": "打开允许的全屏插件视图。",
+  "usersPermAllPluginViewsTitle": "允许所有插件视图",
+  "usersPermAllPluginViewsDesc": "允许打开已安装插件提供的所有视图。",
+  "usersPermPluginViewsEmptyHint": "请先在“设置 > 插件管理”中安装提供视图的插件。"
 }

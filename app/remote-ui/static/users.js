@@ -272,6 +272,7 @@ function roleSummary(role) {
   if (p.cameras) parts.push(ut('usersPermCamerasShort', 'Cameras'));
   if (p.intercom) parts.push(ut('usersPermIntercomShort', 'Intercom'));
   if (p.apps) parts.push(ut('usersPermAppsShort', 'Apps'));
+  if (p.pluginViews) parts.push(ut('usersPermPluginViewsShort', 'Plugin views'));
   if (p.unlockLockdown) parts.push(ut('usersPermLockdownShort', 'Unlock lockdown'));
   return parts.length ? parts.join(', ') : ut('usersPermSummaryNone', 'View only');
 }
@@ -1782,6 +1783,8 @@ function defaultHouseholdRolePermissions() {
     intercom: true,
     apps: true,
     allowedApps: null,
+    pluginViews: true,
+    allowedPluginViews: null,
     controls: true,
     gestures: true,
     glanceActions: true,
@@ -1834,6 +1837,10 @@ function buildRoleSubpagePanel(existing) {
     todoDelete: normalizeRoleOverride(src.todoDelete),
     allowedApps: Array.isArray(src.allowedApps)
       ? src.allowedApps.filter((p) => typeof p === 'string' && p.trim()).map((p) => p.trim())
+      : null,
+    pluginViews: src.pluginViews !== undefined ? !!src.pluginViews : base.pluginViews,
+    allowedPluginViews: Array.isArray(src.allowedPluginViews)
+      ? src.allowedPluginViews.filter((p) => typeof p === 'string' && p.trim() && p.includes('/')).map((p) => p.trim())
       : null,
     gestures: src.gestures !== undefined
       ? !!src.gestures
@@ -1888,6 +1895,8 @@ function buildRoleSubpagePanel(existing) {
       intercom: !!perms.intercom,
       apps: !!perms.apps,
       allowedApps: Array.isArray(perms.allowedApps) ? perms.allowedApps : null,
+      pluginViews: !!perms.pluginViews,
+      allowedPluginViews: Array.isArray(perms.allowedPluginViews) ? perms.allowedPluginViews : null,
       controls: !!perms.controls,
       gestures: !!perms.gestures,
       glanceActions: !!perms.glanceActions,
@@ -2397,6 +2406,74 @@ function buildRoleSubpagePanel(existing) {
       }
       return out;
     };
+    const pluginViewsMasterRow = makeSwitchRow({
+      key: 'pluginViews',
+      title: ut('usersPermPluginViewsTitle', 'Plugin views'),
+      desc: ut('usersPermPluginViewsDesc', 'Open allowed full-screen plugin views.'),
+    });
+    let installedPluginViews = [];
+    cmd('getPluginViews').then((r) => {
+      installedPluginViews = r?.ok && Array.isArray(r.data)
+        ? r.data.filter((v) => v && typeof v.id === 'string' && v.id.trim())
+        : [];
+      runSync();
+    }).catch(() => {});
+    const buildAllowedPluginViewsRows = () => {
+      const configured = installedPluginViews;
+      const allowAll = !Array.isArray(perms.allowedPluginViews);
+      const allTitle = ut('usersPermAllPluginViewsTitle', 'Allow all plugin views');
+      const allSw = switchControl(allowAll, allTitle, (inp) => {
+        if (inp.checked) {
+          perms.allowedPluginViews = null;
+        } else {
+          perms.allowedPluginViews = configured.map((v) => v.id.trim());
+        }
+        nonAdminSnapshot = { ...perms };
+        runSync();
+        saveLive();
+      });
+      const out = [
+        settingsControlRow(
+          allTitle,
+          ut('usersPermAllPluginViewsDesc', 'Allow opening every view provided by installed plugins.'),
+          allSw.el,
+        ).row,
+      ];
+      if (!allowAll) {
+        if (!configured.length) {
+          const noteRow = document.createElement('div');
+          noteRow.className = 'row';
+          noteRow.style.cssText = 'font-size:13.5px;color:var(--muted);';
+          noteRow.textContent = ut(
+            'usersPermPluginViewsEmptyHint',
+            'Install a plugin with views in Settings > Plugin Manager first.',
+          );
+          out.push(noteRow);
+        } else {
+          const allowedSet = new Set(perms.allowedPluginViews);
+          configured.forEach((view) => {
+            const id = view.id.trim();
+            const label = view.title || view.label || id;
+            const sub = view.pluginName || id;
+            const sw = switchControl(allowedSet.has(id), label, (inp) => {
+              const next = new Set(perms.allowedPluginViews || []);
+              if (inp.checked) next.add(id);
+              else next.delete(id);
+              perms.allowedPluginViews = [
+                ...configured.map((v) => v.id.trim()).filter((vid) => next.has(vid)),
+                ...(perms.allowedPluginViews || []).filter(
+                  (vid) => !configured.some((v) => v.id.trim() === vid) && next.has(vid),
+                ),
+              ];
+              nonAdminSnapshot = { ...perms };
+              saveLive();
+            });
+            out.push(settingsControlRow(label, sub, sw.el).row);
+          });
+        }
+      }
+      return out;
+    };
     nonAdminHost.append(extraHeading, extraCard);
 
     syncers.push(() => {
@@ -2434,6 +2511,8 @@ function buildRoleSubpagePanel(existing) {
         intercomRow,
         appsMasterRow,
         ...(perms.apps ? buildAllowedAppsRows() : []),
+        pluginViewsMasterRow,
+        ...(perms.pluginViews ? buildAllowedPluginViewsRows() : []),
       );
     });
   }

@@ -154,21 +154,29 @@ public interface PluginHost {
     /** Remove this session's chart with the given key. */
     default void removeSeries(String key) { throw new UnsupportedOperationException("Charts are unavailable"); }
     /**
-     * SDK 1, dashboard.card or dashboard.skin. Publishes {@code data} that the plugin's native dashboard cards and skin card
-     * templates read as {@code data.<key>}, such as the operations of a vector drawing or values to show. Data is maps, lists,
+     * SDK 1, dashboard.card, dashboard.skin or view. Publishes {@code data} that the plugin's native dashboard cards, skin card
+     * templates and view templates read as {@code data.<key>}, such as the operations of a vector drawing or values to show. Data is maps, lists,
      * strings, numbers, booleans and null: at most 16 keys and 64 KB in all, and ten changes per second. Publish changes of
      * state, not frames: a drawing's animation channels run in the app. The data ends with the session.
      */
     default void publishCardData(String key, Map<String, Object> data) { throw new UnsupportedOperationException("Dashboard card data is unavailable"); }
-    /** SDK 1, dashboard.card or dashboard.skin. Removes the card data published under {@code key}. */
+    /** SDK 1, dashboard.card, dashboard.skin or view. Removes the card data published under {@code key}. */
     default void removeCardData(String key) { throw new UnsupportedOperationException("Dashboard card data is unavailable"); }
     /**
-     * SDK 1, dashboard.card. Publishes a renderer that draws texture cards: a card template's {@code texture} block
+     * SDK 1, dashboard.card or view. Publishes a renderer that draws texture blocks: a card or view template's {@code texture} block
      * naming {@code key} shows a surface the renderer draws into. At most eight renderers.
      */
     default void publishCardRenderer(String key, CardRenderer.Factory factory) { throw new UnsupportedOperationException("Texture cards are unavailable"); }
-    /** SDK 1, dashboard.card. Removes the renderer published under {@code key}. Its cards show nothing until it is published again. */
+    /** SDK 1, dashboard.card or view. Removes the renderer published under {@code key}. Its cards show nothing until it is published again. */
     default void removeCardRenderer(String key) { throw new UnsupportedOperationException("Texture cards are unavailable"); }
+
+    /**
+     * SDK 1, view. Bind a native Android view factory to a view declared under "views" in the plugin manifest
+     * without a "template". Replacing an existing factory rebuilds the view if it is currently on screen.
+     */
+    default void registerView(String key, PluginViewFactory factory) { throw new UnsupportedOperationException("Plugin views are unavailable"); }
+    /** SDK 1, view. Withdraw the native view factory for {@code key}. Unknown keys are ignored. */
+    default void unregisterView(String key) { throw new UnsupportedOperationException("Plugin views are unavailable"); }
 
     /** SDK 1. Publish or update a tile on the Remote Admin Overview Status panel. Level is "on", "warn", "off" or "". */
     default void publishStatusTile(String key, String title, String level, String text) { throw new UnsupportedOperationException("Status tiles are unavailable"); }

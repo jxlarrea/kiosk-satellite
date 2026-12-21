@@ -236,6 +236,7 @@ class PluginHostApi {
     'getHaEntityState',
     'getDashboardState',
     'getCameraViews',
+    'getPluginViews',
     'getDashboards',
     'getSendspinPlayer',
     'getLauncherApps',
@@ -285,6 +286,8 @@ class PluginHostApi {
     'showMusicAssistant',
     'openCalendar',
     'hideCalendar',
+    'openPluginView',
+    'hidePluginView',
     'openAlarms',
     'hideAlarms',
     'snoozeAlarm',
@@ -363,7 +366,10 @@ class PluginHostApi {
               e.key is! String ||
               (e.key as String).length > 32 ||
               !(e.value is bool ||
-                  (e.value is String && (e.value as String).length <= 2048)),
+                  (e.value is String && (e.value as String).length <= 2048) ||
+                  (name == 'openPluginView' &&
+                      e.key == 'args' &&
+                      e.value is List)),
         )) {
       return false;
     }
@@ -458,6 +464,16 @@ class PluginHostApi {
                     DateTime.tryParse(date) != null));
       case 'openAlarms':
         return keys({'alarm'}) && (params.isEmpty || params['alarm'] == 'next');
+      case 'openPluginView':
+        final rawArgs = params['args'];
+        return keys({'id', 'args'}) &&
+            text('id') &&
+            (!params.containsKey('args') ||
+                (rawArgs is List &&
+                    rawArgs.length <= 8 &&
+                    rawArgs.every(
+                      (a) => a is String && a.isNotEmpty && a.length <= 256,
+                    )));
       case 'sayAlarm':
         // An optional percent, like setVolume's, can only make the speech
         // quieter than the alarm volume (issue #1585).

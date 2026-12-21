@@ -812,6 +812,13 @@ class UiStrings {
   String get gestureOpenAlarmList => _msg('gestureOpenAlarmList');
   String get gestureOpenTimers => _msg('gestureOpenTimers');
   String get gestureOpenNextAlarm => _msg('gestureOpenNextAlarm');
+  String get gesturePluginViewOpen => _msg('gesturePluginViewOpen');
+  String get gesturePluginView => _msg('gesturePluginView');
+  String get gesturePluginViews => _msg('gesturePluginViews');
+  String get gesturePluginViewHelp => _msg('gesturePluginViewHelp');
+  String get gesturePluginViewFailed => _msg('gesturePluginViewFailed');
+  String get gesturePluginViewClose => _msg('gesturePluginViewClose');
+  String get gesturePluginViewToggle => _msg('gesturePluginViewToggle');
   String gestureDescribeCornerTaps(String count, String corner) => _fmt('gestureDescribeCornerTaps', <String, String>{'count': count, 'corner': corner});
   String gestureDescribeCornerHold(String corner, String seconds) => _fmt('gestureDescribeCornerHold', <String, String>{'corner': corner, 'seconds': seconds});
   String gestureDescribeFingerDouble(String count) => _fmt('gestureDescribeFingerDouble', <String, String>{'count': count});
@@ -4196,6 +4203,8 @@ class UiStrings {
   String get nativeDashboardsGridHint => _msg('nativeDashboardsGridHint');
   String get nativeDashboardsBadgeEntity => _msg('nativeDashboardsBadgeEntity');
   String get nativeDashboardsGridSquare => _msg('nativeDashboardsGridSquare');
+  String get compassKindPluginView => _msg('compassKindPluginView');
+  String get compassKindPluginViewHint => _msg('compassKindPluginViewHint');
   String get settingAdaptiveBrightnessTitle => _msg('settingAdaptiveBrightnessTitle');
   String get settingAdaptiveBrightnessDescription => _msg('settingAdaptiveBrightnessDescription');
   String get settingAdaptiveUseEntityTitle => _msg('settingAdaptiveUseEntityTitle');
@@ -6262,6 +6271,12 @@ class UiStrings {
   String get pluginShowInQuickControls => _msg('pluginShowInQuickControls');
   String get pluginAlsoAvailableWhileLockedQc => _msg('pluginAlsoAvailableWhileLockedQc');
   String get usersImportChooseAdmin => _msg('usersImportChooseAdmin');
+  String get usersPermPluginViewsShort => _msg('usersPermPluginViewsShort');
+  String get usersPermPluginViewsTitle => _msg('usersPermPluginViewsTitle');
+  String get usersPermPluginViewsDesc => _msg('usersPermPluginViewsDesc');
+  String get usersPermAllPluginViewsTitle => _msg('usersPermAllPluginViewsTitle');
+  String get usersPermAllPluginViewsDesc => _msg('usersPermAllPluginViewsDesc');
+  String get usersPermPluginViewsEmptyHint => _msg('usersPermPluginViewsEmptyHint');
   String voiceMatchEnrollTitle(String name) => _fmt('voiceMatchEnrollTitle', <String, String>{'name': name});
   String get voiceMatchEnrollStarting => _msg('voiceMatchEnrollStarting');
   String get voiceMatchEnrollReading => _msg('voiceMatchEnrollReading');

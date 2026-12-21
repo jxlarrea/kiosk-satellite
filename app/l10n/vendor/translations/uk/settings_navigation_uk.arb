@@ -653,5 +653,7 @@
   "nativeDashboardsGrid": "Сітка",
   "nativeDashboardsGridHint": "Картки в рядах із рівних стовпців, зібрані в одну картку.",
   "nativeDashboardsBadgeEntity": "Сутність значка",
-  "nativeDashboardsGridSquare": "Квадратні клітинки"
+  "nativeDashboardsGridSquare": "Квадратні клітинки",
+  "compassKindPluginView": "Подання плагіна",
+  "compassKindPluginViewHint": "Подання з увімкнених плагінів"
 }

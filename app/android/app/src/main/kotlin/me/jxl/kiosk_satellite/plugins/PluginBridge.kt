@@ -27,6 +27,7 @@ import me.jxl.kiosk.plugins.OverlayFactory
 import me.jxl.kiosk.plugins.OverlaySpec
 import me.jxl.kiosk.plugins.PlayerListener
 import me.jxl.kiosk.plugins.PluginHost
+import me.jxl.kiosk.plugins.PluginViewFactory
 import me.jxl.kiosk_satellite.Headless
 import org.json.JSONObject
 
@@ -241,6 +242,8 @@ class PluginBridge(private val context: Context, messenger: BinaryMessenger) {
         fun closeStatusTiles() { statusTiles.close(); main.removeCallbacks(statusTileUpdate) }
         val overlays = PluginOverlays<OverlayFactory>()
         fun notifyOverlays() = emit("overlays", mapOf("id" to id, "session" to token, "overlays" to overlays.snapshot()), alive)
+        val views = PluginViews<PluginViewFactory>(manifest.nativeViewKeys)
+        fun notifyViews() = emit("pluginViews", mapOf("id" to id, "session" to token, "views" to views.snapshot()), alive)
         val triggers = PluginTriggers(manifest::hasTrigger)
         /** The same four per second for action settings, so two plugins that run each other's actions cannot spin. */
         val actionBudget = PluginTriggers({ true })
@@ -632,24 +635,32 @@ class PluginBridge(private val context: Context, messenger: BinaryMessenger) {
                 notifyPlayers()
             }
             override fun publishCardData(key: String, data: Map<String, Any>) {
-                check(alive.get() && manifest.capabilities.any { it == "dashboard.card" || it == "dashboard.skin" }) { "Dashboard card or skin access is required" }
+                check(alive.get() && manifest.capabilities.any { it == "dashboard.card" || it == "dashboard.skin" || it == "view" }) { "Dashboard card, skin or view access is required" }
                 cardData.publish(key, data)
                 notifyCardData()
             }
             override fun removeCardData(key: String) {
-                check(alive.get() && manifest.capabilities.any { it == "dashboard.card" || it == "dashboard.skin" }) { "Dashboard card or skin access is required" }
+                check(alive.get() && manifest.capabilities.any { it == "dashboard.card" || it == "dashboard.skin" || it == "view" }) { "Dashboard card, skin or view access is required" }
                 cardData.remove(key)
                 notifyCardData()
             }
             override fun publishCardRenderer(key: String, factory: me.jxl.kiosk.plugins.CardRenderer.Factory) {
-                check(alive.get() && "dashboard.card" in manifest.capabilities) { "Dashboard card access is required" }
+                check(alive.get() && manifest.capabilities.any { it == "dashboard.card" || it == "view" }) { "Dashboard card or view access is required" }
                 cardTextures.publish(token, key, factory)
                 emit("cardRenderers", mapOf("id" to id, "session" to token, "keys" to cardTextures.keys(token)), alive)
             }
             override fun removeCardRenderer(key: String) {
-                check(alive.get() && "dashboard.card" in manifest.capabilities) { "Dashboard card access is required" }
+                check(alive.get() && manifest.capabilities.any { it == "dashboard.card" || it == "view" }) { "Dashboard card or view access is required" }
                 cardTextures.remove(token, key)
                 emit("cardRenderers", mapOf("id" to id, "session" to token, "keys" to cardTextures.keys(token)), alive)
+            }
+            override fun registerView(key: String, factory: PluginViewFactory) {
+                check(alive.get() && "view" in manifest.capabilities) { "Plugin did not declare view access" }
+                views.register(key, factory)
+                notifyViews()
+            }
+            override fun unregisterView(key: String) {
+                if (views.unregister(key)) notifyViews()
             }
             override fun publishSeries(key: String, chart: Map<String, Any>) {
                 charts.publish(key, chart)
@@ -1071,6 +1082,25 @@ class PluginBridge(private val context: Context, messenger: BinaryMessenger) {
         drawn = { view -> emit("overlayDrawn", mapOf("view" to view)) },
     )
 
+    internal val pluginViews = PluginViewHost(
+        context.assets,
+        lookup = { id, token, key, generation ->
+            sessions[id]?.takeIf { it.alive.get() && it.token == token }?.views?.get(key, generation)?.factory
+        },
+        failed = { id, token, error ->
+            worker.execute {
+                val session = sessions[id]
+                if (session != null && session.alive.get() && session.token == token) {
+                    fail(id, error)
+                    emit("changed", snapshot())
+                }
+            }
+        },
+        onHeader = { payload -> emit("viewHeader", payload) },
+        onClose = { payload -> emit("viewClose", payload) },
+        onTouchHint = { hint -> emit("viewTouch", hint) },
+    )
+
     /** Flutter's textures, set by the application once its engine is up. */
     @Volatile var textures: io.flutter.view.TextureRegistry? = null
 
@@ -1103,7 +1133,7 @@ class PluginBridge(private val context: Context, messenger: BinaryMessenger) {
             "cardTextureCreate" -> {
                 val id = id(args)
                 val session = sessions[id]?.takeIf { it.alive.get() } ?: throw IllegalStateException("The plugin is not running")
-                check("dashboard.card" in session.manifest.capabilities) { "The plugin brings no dashboard cards" }
+                check(session.manifest.capabilities.any { it == "dashboard.card" || it == "view" }) { "The plugin brings no dashboard cards or views" }
                 @Suppress("UNCHECKED_CAST")
                 cardTextures.create(
                     id, session.token, args["key"] as? String ?: throw IllegalArgumentException("Missing renderer key"),
@@ -1133,6 +1163,21 @@ class PluginBridge(private val context: Context, messenger: BinaryMessenger) {
                 try {
                     @Suppress("UNCHECKED_CAST")
                     result.success(cardTextureCall(call.method, call.arguments as? Map<String, Any?> ?: emptyMap()))
+                } catch (error: Throwable) {
+                    result.error("plugin_error", error.message ?: error.javaClass.simpleName, null)
+                }
+                return@setMethodCallHandler
+            }
+            if (call.method == "viewContext" || call.method == "viewAction" || call.method == "viewBack") {
+                try {
+                    val args = call.arguments as? Map<*, *> ?: emptyMap<Any, Any>()
+                    val out: Any? = when (call.method) {
+                        "viewContext" -> { pluginViews.updateContext(args); null }
+                        "viewAction" -> { pluginViews.triggerAction(args); null }
+                        "viewBack" -> pluginViews.triggerBack(args)
+                        else -> null
+                    }
+                    result.success(out)
                 } catch (error: Throwable) {
                     result.error("plugin_error", error.message ?: error.javaClass.simpleName, null)
                 }
@@ -1267,8 +1312,9 @@ class PluginBridge(private val context: Context, messenger: BinaryMessenger) {
                             null
                         }
                         "windowEvent" -> { windowEvent(id(args), args); null }
+                        "viewEvent" -> { viewEvent(id(args), args); null }
                         "overlayClosed" -> { overlayClosed(args); null }
-                        "overlayTheme" -> { main.post { overlayViews.setTheme(args) }; null }
+                        "overlayTheme" -> { main.post { overlayViews.setTheme(args); pluginViews.setTheme(args) }; null }
                         "stopAll" -> {
                             sessions.keys.toList().forEach { id ->
                                 try { stopSession(id) } catch (_: Throwable) { /* Continue stopping other plugins. */ }
@@ -1434,7 +1480,7 @@ class PluginBridge(private val context: Context, messenger: BinaryMessenger) {
      */
     private fun dashboardAsset(id: String, name: String): ByteArray {
         check(pluginsEnabled && records.getJSONObject(id).optBoolean("enabled")) { "The plugin is off" }
-        check(manifest(id).capabilities.any { it == "dashboard.skin" || it == "dashboard.card" || it == "dashboard.template" }) { "The plugin brings no dashboard skins, cards or templates" }
+        check(manifest(id).capabilities.any { it == "dashboard.skin" || it == "dashboard.card" || it == "dashboard.template" || it == "view" }) { "The plugin brings no dashboard skins, cards, templates or views" }
         val file = PluginPackage.assetFile(directory(id), name)
         val bytes = file.readBytes()
         val expected = records.getJSONObject(id).optJSONObject("assetSha256")?.optString("assets/$name")
@@ -1475,6 +1521,7 @@ class PluginBridge(private val context: Context, messenger: BinaryMessenger) {
                 .put("charts", org.json.JSONArray(sessions[id]?.charts?.snapshot() ?: emptyList<Any>()))
                 .put("cardData", org.json.JSONObject(sessions[id]?.cardData?.snapshot() ?: emptyMap<String, Any?>()))
                 .put("cardRenderers", org.json.JSONArray(sessions[id]?.let { cardTextures.keys(it.token) } ?: emptyList<String>()))
+                .put("registeredViews", org.json.JSONArray(sessions[id]?.let { s -> s.views.snapshot().map { it + ("session" to s.token) } } ?: emptyList<Any>()))
                 .put("statusTiles", org.json.JSONArray(sessions[id]?.statusTiles?.snapshot() ?: emptyList<Any>()))
                 .put("lights", org.json.JSONArray(sessions[id]?.lights?.values?.toList() ?: emptyList<Any>()))
                 .put("values", manifest.masked(record.optJSONObject("config") ?: JSONObject()))
@@ -1558,7 +1605,7 @@ class PluginBridge(private val context: Context, messenger: BinaryMessenger) {
             // Shizuku stays for stopSession, which opens it to each plugin's stop() and then drains it.
             sessions.forEach { (id, session) ->
                 session.alive.set(false)
-                session.closeCharts(); session.closeCardData(); cardTextures.close(session.token); session.closeStatusTiles(); session.triggers.close(); session.actionBudget.close(); session.closeEntities(); session.closeScreensavers(); session.closePlayers(); session.overlays.close(); session.closeSetup()
+                session.closeCharts(); session.closeCardData(); cardTextures.close(session.token); session.closeStatusTiles(); session.triggers.close(); session.actionBudget.close(); session.closeEntities(); session.closeScreensavers(); session.closePlayers(); session.overlays.close(); session.views.close(); session.closeSetup()
                 emit("hideWindow", mapOf("id" to id))
             }
             for (id in sessions.keys.toList()) {
@@ -1767,7 +1814,7 @@ class PluginBridge(private val context: Context, messenger: BinaryMessenger) {
         val session = sessions.remove(id) ?: return
         session.alive.set(false)
         session.stopping = true
-        session.closeCharts(); session.closeCardData(); cardTextures.close(session.token); session.closeStatusTiles(); session.triggers.close(); session.actionBudget.close(); session.closeEntities(); session.closeScreensavers(); session.closePlayers(); session.overlays.close(); session.closeSetup()
+        session.closeCharts(); session.closeCardData(); cardTextures.close(session.token); session.closeStatusTiles(); session.triggers.close(); session.actionBudget.close(); session.closeEntities(); session.closeScreensavers(); session.closePlayers(); session.overlays.close(); session.views.close(); session.closeSetup()
         session.subscriptions.clear()
         endCamera(session, null, "closed", notifyApp = true)
         endMicrophone(session, null, "closed", notifyApp = true)
@@ -2035,6 +2082,17 @@ class PluginBridge(private val context: Context, messenger: BinaryMessenger) {
         val session = sessions[id] ?: return
         try { session.call { session.plugin!!.onEvent(event, emptyMap()) } }
         catch (error: Throwable) { fail(id, error); throw error }
+    }
+
+    /** Delivers view.action, view.tab, view.shown or view.hidden to code plugins backing a declarative view. */
+    private fun viewEvent(id: String, args: Map<String, Any?>) {
+        val event = args["event"] as? String ?: return
+        require(event in setOf("view.action", "view.tab", "view.shown", "view.hidden")) { "Unknown view event" }
+        val session = sessions[id] ?: return
+        if (!session.alive.get() || session.plugin == null) return
+        val payload = (args["payload"] as? Map<String, Any?>) ?: emptyMap()
+        try { session.call { session.plugin!!.onEvent(event, payload) } }
+        catch (error: Throwable) { fail(id, error); emit("changed", snapshot()); throw error }
     }
 
     /** Back closed an overlay. Stale requests for a replaced overlay are ignored. */

@@ -12,6 +12,7 @@ import '../managers/sendspin/music_assistant_api.dart';
 import '../managers/settings/definitions.dart' as defs;
 import '../managers/update/update_manager.dart';
 import 'kit.dart';
+import 'mdi_icon.dart';
 import 'profile_switcher.dart';
 import 'theme.dart';
 import 'toast.dart';
@@ -119,6 +120,9 @@ class KioskDrawer extends StatelessWidget {
       // back by design.
       'exit' => adminAllowed && !c.homeLauncher.roleHeld.value,
       'theme' => allowed(id),
+      _ when isDrawerPluginViewItem(id) =>
+        allowed(id) &&
+            c.pluginViews.isAvailable(drawerPluginViewId(id) ?? ''),
       _ =>
         isDrawerPluginItem(id) &&
             (!restricted || rolePerms.allowsDrawerItem(id)),
@@ -128,6 +132,8 @@ class KioskDrawer extends StatelessWidget {
           [
             for (final action in c.plugins.drawerActions)
               drawerPluginItem('${action['pluginId']}', '${action['command']}'),
+            for (final view in c.pluginViews.all)
+              if (view.quickControls) drawerPluginViewItem(view.id),
             ...drawerItemOrder,
           ],
           // Settings stays while the remote admin is off and no admin user
@@ -303,6 +309,18 @@ class KioskDrawer extends StatelessWidget {
             }
           },
         );
+    }
+    if (isDrawerPluginViewItem(id)) {
+      final viewId = drawerPluginViewId(id) ?? '';
+      final spec = c.pluginViews.byId(viewId);
+      return item(
+        spec?.icon ?? Icons.extension_outlined,
+        spec != null ? c.pluginViews.pickerLabel(spec) : viewId,
+        () {
+          onClose();
+          c.pluginViews.showView(viewId);
+        },
+      );
     }
     final action = c.plugins.drawerActions.firstWhere(
       (a) => drawerPluginItem('${a['pluginId']}', '${a['command']}') == id,
@@ -687,7 +705,7 @@ extension _MenuView on KioskDrawer {
     ];
     final quick = [
       for (final id in listed)
-        if (!_menuOpens.contains(id) && !drawerPowerItems.contains(id))
+        if (!_opensPage(id) && !drawerPowerItems.contains(id))
           _row(context, id, divided: false),
     ];
     // Settings leads the pages: the first card, locked behind the PIN on a
@@ -711,7 +729,7 @@ extension _MenuView on KioskDrawer {
     final opens = [
       ?settings,
       for (final id in listed)
-        if (_menuOpens.contains(id)) _row(context, id, divided: false),
+        if (_opensPage(id)) _row(context, id, divided: false),
     ];
     final power = [
       for (final id in listed)
@@ -997,7 +1015,7 @@ extension _MenuView on KioskDrawer {
     if (drawerPowerItems.contains(id)) {
       return _MenuLink(icon: icon, label: label, onTap: onTap);
     }
-    if (_menuOpens.contains(id)) {
+    if (_opensPage(id)) {
       return _MenuCard(icon: icon, label: label, onTap: onTap);
     }
     final strings = l10n(context);
@@ -1073,14 +1091,24 @@ class _MenuDisc extends StatelessWidget {
   }
 }
 
-/// An item's glyph: a Material icon, or a product mark drawn in [color].
+bool _opensPage(String id) =>
+    _menuOpens.contains(id) || isDrawerPluginViewItem(id);
+
+/// An item's glyph: a Material icon, an MDI glyph or a product mark drawn in [color].
 Widget _menuGlyph(Object icon, double size, Color color) => icon is String
-    ? SvgPicture.asset(
-        icon,
-        width: size * 0.92,
-        height: size * 0.92,
-        colorFilter: ColorFilter.mode(color, BlendMode.srcIn),
-      )
+    ? (icon.startsWith('mdi:')
+          ? MdiIcon(
+              name: icon,
+              size: size,
+              color: color,
+              fallback: Icons.extension_outlined,
+            )
+          : SvgPicture.asset(
+              icon,
+              width: size * 0.92,
+              height: size * 0.92,
+              colorFilter: ColorFilter.mode(color, BlendMode.srcIn),
+            ))
     : Icon(icon as IconData, size: size, color: color);
 
 /// A quick control: a pill with the circled glyph, the name and, for a

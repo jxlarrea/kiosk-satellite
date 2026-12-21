@@ -74,6 +74,7 @@ import 'ui_scale.dart' show UiScaleExempt, uiScaleFactor;
 import 'lockdown_shield.dart';
 import 'notification_overlay.dart';
 import 'plugin_overlay.dart';
+import 'plugin_view_overlay.dart';
 import 'navigation_view.dart';
 import 'offline_notice.dart';
 import 'dlna_media_overlay.dart';
@@ -198,6 +199,7 @@ class _KioskScreenState extends State<KioskScreen>
     c.launcher.visible,
     c.intercom.rosterVisible,
     c.nativeDashboards.current,
+    c.pluginViews.activeViewId,
     c.screensaver.nowPlayingCovers,
     c.sendspin.fullscreenActive,
     _compass.menuVisible,
@@ -230,6 +232,7 @@ class _KioskScreenState extends State<KioskScreen>
         c.launcher.visible.value ||
         c.intercom.rosterVisible.value ||
         c.nativeDashboards.current.value != null ||
+        c.pluginViews.activeViewId.value != null ||
         _compass.menuVisible.value ||
         _nowPlayingCovers ||
         c.camera.viewCovers.value ||
@@ -257,6 +260,7 @@ class _KioskScreenState extends State<KioskScreen>
     c.voiceTimers.visible,
     c.launcher.visible,
     c.intercom.rosterVisible,
+    c.pluginViews.activeViewId,
   ]);
 
   bool _fullPageCovers() =>
@@ -266,7 +270,8 @@ class _KioskScreenState extends State<KioskScreen>
       c.alarms.visible.value ||
       c.voiceTimers.visible.value ||
       c.launcher.visible.value ||
-      c.intercom.rosterVisible.value;
+      c.intercom.rosterVisible.value ||
+      c.pluginViews.activeViewId.value != null;
 
   /// What the native dashboard's [_HiddenUnder] reads: the pages' covers
   /// and the screensaver's view.
@@ -461,6 +466,7 @@ class _KioskScreenState extends State<KioskScreen>
         !c.todo.visible.value &&
         !c.musicLibrary.visible.value &&
         c.nativeDashboards.current.value == null &&
+        c.pluginViews.activeViewId.value == null &&
         c.camera.activeViewId.value == null &&
         !c.kiosk.lockdownActive &&
         (c.plugins.windows.value.isNotEmpty || c.plugins.backOverlay != null)) {
@@ -488,7 +494,8 @@ class _KioskScreenState extends State<KioskScreen>
           c.calendar.visible.value ||
           c.todo.visible.value ||
           c.musicLibrary.visible.value ||
-          c.nativeDashboards.current.value != null,
+          c.nativeDashboards.current.value != null ||
+          c.pluginViews.activeViewId.value != null,
       overlayUp: c.browser.overlayUrl.value != null,
       overlayOnTop: true,
       cameraViewUp: c.camera.activeViewId.value != null,
@@ -522,6 +529,16 @@ class _KioskScreenState extends State<KioskScreen>
             (c.musicLibrary.backHandler?.call() ?? false)) {
           break;
         }
+        if (c.pluginViews.activeViewId.value != null &&
+            c.pluginViews.activeCanGoBack) {
+          unawaited(() async {
+            if (await c.pluginViews.handleBack()) return;
+            if (!mounted) return;
+            if (_compass.closeToCenter(_compass.currentView.kind)) return;
+            c.pluginViews.hideView();
+          }());
+          break;
+        }
         // The page is a Compass view on a side: back goes to the center
         // without the page closing first.
         if (_compass.closeToCenter(_compass.currentView.kind)) break;
@@ -532,6 +549,7 @@ class _KioskScreenState extends State<KioskScreen>
         c.calendar.visible.value = false;
         c.todo.visible.value = false;
         c.musicLibrary.visible.value = false;
+        c.pluginViews.hideView();
         c.nativeDashboards.close();
       case BackAction.dismissOverlay:
         // A link or rotation page covers the dashboard: back uncovers it.
@@ -639,6 +657,11 @@ class _KioskScreenState extends State<KioskScreen>
     }
     if (!perms.apps && c.launcher.visible.value) {
       c.launcher.visible.value = false;
+    }
+    if (c.pluginViews.activeViewId.value case final viewId?) {
+      if (!perms.allowsPluginView(viewId)) {
+        c.pluginViews.hideView();
+      }
     }
     if (c.browser.overlayUrl.value case final url?) {
       final isMa = isMusicAssistantOrigin(
@@ -1057,6 +1080,7 @@ class _KioskScreenState extends State<KioskScreen>
     c.calendar.visible.addListener(_onOverlayChanged);
     c.todo.visible.addListener(_onOverlayChanged);
     c.musicLibrary.visible.addListener(_onOverlayChanged);
+    c.pluginViews.activeViewId.addListener(_onOverlayChanged);
     c.plugins.windows.addListener(_onOverlayChanged);
     _compass.menuVisible.addListener(_onOverlayChanged);
     c.nativeDashboards.current.addListener(_onOverlayChanged);
@@ -1562,6 +1586,7 @@ class _KioskScreenState extends State<KioskScreen>
         c.calendar.visible.value ||
         c.todo.visible.value ||
         c.musicLibrary.visible.value ||
+        c.pluginViews.activeViewId.value != null ||
         _compass.menuVisible.value ||
         c.nativeDashboards.current.value != null ||
         c.camera.activeViewId.value != null ||
@@ -1903,6 +1928,7 @@ class _KioskScreenState extends State<KioskScreen>
     c.calendar.visible.removeListener(_onOverlayChanged);
     c.todo.visible.removeListener(_onOverlayChanged);
     c.musicLibrary.visible.removeListener(_onOverlayChanged);
+    c.pluginViews.activeViewId.removeListener(_onOverlayChanged);
     c.plugins.windows.removeListener(_onOverlayChanged);
     c.plugins.installed.removeListener(_onDrawerItemsChanged);
     c.homeLauncher.roleHeld.removeListener(_onDrawerItemsChanged);
@@ -1926,6 +1952,7 @@ class _KioskScreenState extends State<KioskScreen>
         c.calendar.visible.value ||
         c.todo.visible.value ||
         c.musicLibrary.visible.value ||
+        c.pluginViews.activeViewId.value != null ||
         _compass.menuVisible.value ||
         c.nativeDashboards.current.value != null ||
         c.dlna.coversScreen ||
@@ -2174,6 +2201,11 @@ class _KioskScreenState extends State<KioskScreen>
                       listenable: _pagesCover,
                       hidden: _pagesHidden,
                       child: MusicLibraryOverlay(container: c),
+                    ),
+                    _HiddenUnder(
+                      listenable: _pagesCover,
+                      hidden: _pagesHidden,
+                      child: PluginViewOverlay(container: c),
                     ),
                     // Draws native dashboard views offscreen for the remote
                     // admin's editor. It shows nothing.
