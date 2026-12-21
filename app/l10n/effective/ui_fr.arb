@@ -44615,6 +44615,58 @@
       ]
     }
   },
+  "settingNavCompassAirSwipeTitle": "Activer les balayages aériens par caméra",
+  "@settingNavCompassAirSwipeTitle": {
+    "context": "Settings:Navigation",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Navigation"
+      ],
+      "remoteAdmin": [
+        "Navigation"
+      ]
+    }
+  },
+  "settingNavCompassAirSwipeDescription": "Faites un geste de la main vers la gauche, la droite, le haut ou le bas devant la caméra pour passer d'une vue à l'autre. Nécessite Activer la caméra dans Paramètres > Caméra.",
+  "@settingNavCompassAirSwipeDescription": {
+    "context": "Settings:Navigation",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Navigation"
+      ],
+      "remoteAdmin": [
+        "Navigation"
+      ]
+    }
+  },
+  "settingNavCompassAirSwipeSensitivityTitle": "Sensibilité des balayages aériens",
+  "@settingNavCompassAirSwipeSensitivityTitle": {
+    "context": "Settings:Navigation",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Navigation"
+      ],
+      "remoteAdmin": [
+        "Navigation"
+      ]
+    }
+  },
+  "settingNavCompassAirSwipeSensitivityDescription": "Une sensibilité plus élevée réagit aux gestes plus petits ou plus rapides effectués de plus loin. Réduisez-la pour limiter les déclenchements involontaires.",
+  "@settingNavCompassAirSwipeSensitivityDescription": {
+    "context": "Settings:Navigation",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Navigation"
+      ],
+      "remoteAdmin": [
+        "Navigation"
+      ]
+    }
+  },
   "navigationTriggerEdges": "Bords de l'écran",
   "@navigationTriggerEdges": {
     "context": "Settings:Navigation",

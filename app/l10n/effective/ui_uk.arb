@@ -44615,6 +44615,58 @@
       ]
     }
   },
+  "settingNavCompassAirSwipeTitle": "Увімкнути повітряні свайпи через камеру",
+  "@settingNavCompassAirSwipeTitle": {
+    "context": "Settings:Navigation",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Navigation"
+      ],
+      "remoteAdmin": [
+        "Navigation"
+      ]
+    }
+  },
+  "settingNavCompassAirSwipeDescription": "Змахніть рукою ліворуч, праворуч, вгору або вниз перед камерою, щоб перемикатися між поданнями. Потрібно ввімкнути Увімкнути камеру у розділі Налаштування > Камера планшета.",
+  "@settingNavCompassAirSwipeDescription": {
+    "context": "Settings:Navigation",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Navigation"
+      ],
+      "remoteAdmin": [
+        "Navigation"
+      ]
+    }
+  },
+  "settingNavCompassAirSwipeSensitivityTitle": "Чутливість повітряних свайпів",
+  "@settingNavCompassAirSwipeSensitivityTitle": {
+    "context": "Settings:Navigation",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Navigation"
+      ],
+      "remoteAdmin": [
+        "Navigation"
+      ]
+    }
+  },
+  "settingNavCompassAirSwipeSensitivityDescription": "Вища чутливість реагує на менші або швидші помахи з більшої відстані. Зменште її, щоб уникнути випадкових спрацьовувань.",
+  "@settingNavCompassAirSwipeSensitivityDescription": {
+    "context": "Settings:Navigation",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Navigation"
+      ],
+      "remoteAdmin": [
+        "Navigation"
+      ]
+    }
+  },
   "navigationTriggerEdges": "Краї екрана",
   "@navigationTriggerEdges": {
     "context": "Settings:Navigation",

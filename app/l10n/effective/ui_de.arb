@@ -44615,6 +44615,58 @@
       ]
     }
   },
+  "settingNavCompassAirSwipeTitle": "Luftwischgesten per Kamera aktivieren",
+  "@settingNavCompassAirSwipeTitle": {
+    "context": "Settings:Navigation",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Navigation"
+      ],
+      "remoteAdmin": [
+        "Navigation"
+      ]
+    }
+  },
+  "settingNavCompassAirSwipeDescription": "Wische oder winke mit der Hand vor der Kamera nach links, rechts, oben oder unten, um zwischen Ansichten zu wechseln. Erfordert Kamera aktivieren unter Einstellungen > Kamera.",
+  "@settingNavCompassAirSwipeDescription": {
+    "context": "Settings:Navigation",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Navigation"
+      ],
+      "remoteAdmin": [
+        "Navigation"
+      ]
+    }
+  },
+  "settingNavCompassAirSwipeSensitivityTitle": "Empfindlichkeit für Luftwischgesten",
+  "@settingNavCompassAirSwipeSensitivityTitle": {
+    "context": "Settings:Navigation",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Navigation"
+      ],
+      "remoteAdmin": [
+        "Navigation"
+      ]
+    }
+  },
+  "settingNavCompassAirSwipeSensitivityDescription": "Eine höhere Empfindlichkeit reagiert auf kleinere oder schnellere Handbewegungen aus größerer Entfernung. Verringere sie, um versehentliche Auslösungen zu reduzieren.",
+  "@settingNavCompassAirSwipeSensitivityDescription": {
+    "context": "Settings:Navigation",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Navigation"
+      ],
+      "remoteAdmin": [
+        "Navigation"
+      ]
+    }
+  },
   "navigationTriggerEdges": "Bildschirmränder",
   "@navigationTriggerEdges": {
     "context": "Settings:Navigation",

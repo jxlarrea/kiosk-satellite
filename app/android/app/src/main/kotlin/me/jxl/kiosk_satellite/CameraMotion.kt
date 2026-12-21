@@ -530,6 +530,7 @@ class CameraMotion(
      *  only on [analysisExecutor]. */
     private var faceDetector: FaceDetector? = null
     private var handTracker: HandTracker? = null
+    private var airSwipeTracker: AirSwipeTracker? = null
 
     /**
      * Vision Match: the face looks go to Ground Control instead of
@@ -573,6 +574,27 @@ class CameraMotion(
     /** Whether hands are judged by the landmark stage and reported with
      *  their finger count (the Show N fingers gesture). Implies palms. */
     @Volatile private var fingersWanted = false
+
+    /** Streaming directional air-swipe navigation for Compass: runs Online
+     *  TSM-MobileNetV2 in short 15 fps bursts only when the motion grid sees
+     *  local movement and idles at zero cost otherwise. */
+    @Volatile private var airSwipeWanted = false
+    @Volatile private var airSwipeHeld = false
+    @Volatile private var airSwipeSensitivity = 50
+    private var airSwipeActiveUntilNs = 0L
+    private var lastAirSwipeFeedNs = 0L
+    private var lastAirWakeCheckNs = 0L
+    private var lastAirPrewakeCacheNs = 0L
+    private var airWakeReady = false
+    private var airWakePrev = IntArray(CELLS)
+    private var airWakeCurr = IntArray(CELLS)
+    private var airCropU = 0.5f
+    private var airCropV = 0.5f
+    private var airCropSide = 1.0f
+    private var lastFaceU = 0.5f
+    private var lastFaceV = 0.5f
+    private var lastFaceWidth = 0f
+    private var lastFaceAtNs = 0L
 
     /** Bumped per presence, so a hold timer from an ended presence
      *  reports nothing. Analyzer state, read on the main thread. */
@@ -931,6 +953,15 @@ class CameraMotion(
                 setHandsHeld((call.arguments as? Map<*, *>)?.get("held") == true)
                 result.success(null)
             }
+            "setAirSwipeHeld" -> {
+                setAirSwipeHeld((call.arguments as? Map<*, *>)?.get("held") == true)
+                result.success(null)
+            }
+            "setAirSwipeSensitivity" -> {
+                val sens = ((call.arguments as? Map<*, *>)?.get("sensitivity") as? Number)?.toInt() ?: 50
+                airSwipeSensitivity = sens.coerceIn(1, 100)
+                result.success(null)
+            }
             // The barcode scanner takes the camera next, and its own
             // CameraX binding must not meet a release still on its way.
             "release" -> {
@@ -1018,6 +1049,28 @@ class CameraMotion(
         if (on) onAnalysis { clearPresence() }
     }
 
+    private fun setAirSwipeHeld(on: Boolean) {
+        if (airSwipeHeld == on) return
+        airSwipeHeld = on
+        Log.i(TAG, if (on) "air swipes held" else "air swipes released")
+        if (on) onAnalysis {
+            clearAirSwipeBurst()
+            airSwipeTracker?.resetSession()
+        }
+    }
+
+    private fun clearAirSwipeBurst() {
+        airSwipeActiveUntilNs = 0L
+        lastAirSwipeFeedNs = 0L
+        airSwipeTracker?.endBurst()
+    }
+
+    private fun resetAirWakeGrid() {
+        airWakeReady = false
+        lastAirWakeCheckNs = 0L
+        lastAirPrewakeCacheNs = 0L
+    }
+
     /** Forget the tracked hand and the recent-activity gate. Analyzer thread. */
     private fun clearPresence() {
         palmCount = 0
@@ -1069,6 +1122,9 @@ class CameraMotion(
         // command cannot be overwritten by queued analyzer configuration.
         paused = args?.get("paused") == true
         handsHeld = args?.get("handsHeld") == true
+        airSwipeHeld = args?.get("airSwipeHeld") == true
+        airSwipeSensitivity =
+            ((args?.get("airSwipeSensitivity") as? Number)?.toInt() ?: 50).coerceIn(1, 100)
         previewUntilNs = 0L
         onAnalysis {
             if (listenGeneration != myListen) return@onAnalysis
@@ -1076,7 +1132,19 @@ class CameraMotion(
             motionWanted = allowAnalysis && args?.get("motion") != false
             facesWanted = allowAnalysis && args?.get("faces") == true
             fingersWanted = allowAnalysis && args?.get("fingers") == true
+            airSwipeWanted = allowAnalysis && args?.get("airSwipes") == true
             palmsWanted = fingersWanted
+            clearAirSwipeBurst()
+            resetAirWakeGrid()
+            airSwipeTracker?.resetSession()
+            if (airSwipeWanted && canReuse && airSwipeTracker == null) {
+                try {
+                    val tracker = AirSwipeTracker(context).also { airSwipeTracker = it }
+                    Log.i(TAG, "air swipe tracker ready: ${tracker.warmUp()}")
+                } catch (e: Throwable) {
+                    Log.e(TAG, "air swipe tracker failed to load: $e", e)
+                }
+            }
             remoteFaces = args?.get("remoteFaces") == true
             remoteHands = args?.get("remoteHands") == true
             darkLooks = args?.get("darkLooks") == true
@@ -1106,7 +1174,7 @@ class CameraMotion(
             // detection is unchanged (see analyze).
             frameIntervalNs = (1_000_000_000.0 / fps).toLong()
             gridStride = 1
-            if (palmsWanted && frameIntervalNs > PALM_FRAME_SLOT_NS) {
+            if ((palmsWanted || airSwipeWanted) && frameIntervalNs > PALM_FRAME_SLOT_NS) {
                 gridStride = (frameIntervalNs / PALM_FRAME_SLOT_NS).toInt().coerceIn(1, 8)
                 frameIntervalNs /= gridStride
             }
@@ -1222,7 +1290,7 @@ class CameraMotion(
     private fun shouldSamplePreviewFrame(now: Long, waitingFirstFrame: Boolean): Boolean {
         if (waitingFirstFrame) return true
         if (deviceCamera?.hasPendingAnalysisSnapshot() == true) return true
-        if (!motionWanted && !facesWanted && !fingersWanted && !previewWanted && pluginFrames == null && !enrollFrames) {
+        if (!motionWanted && !facesWanted && !fingersWanted && !airSwipeWanted && !previewWanted && pluginFrames == null && !enrollFrames) {
             return false
         }
         if (enrollFrames) {
@@ -1230,6 +1298,7 @@ class CameraMotion(
         }
         if (pluginFrames != null && !paused) return true
         if (previewUntilNs > now && !paused && now - lastPreviewNs >= previewIntervalNs) return true
+        if (airSwipeDue(now)) return true
         if (remoteFaces && facesWanted && !paused && !(remoteHands && fingersWanted && !handsHeld) &&
             groundControl.hurried(now)
         ) {
@@ -1350,7 +1419,7 @@ class CameraMotion(
             val jpegHung = deviceCamera?.jpegHung(cameraId) == true
             val legSize =
                 if (captureLevel >= 2) Size(320, 240)
-                else if (palmsWanted || previewWanted || boundVideo || (remoteFaces && facesWanted) || enrollFrames) Size(640, 480)
+                else if (palmsWanted || airSwipeWanted || previewWanted || boundVideo || (remoteFaces && facesWanted) || enrollFrames) Size(640, 480)
                 else Size(320, 240)
             val analysisSize = listOfNotNull(
                 legSize,
@@ -1791,6 +1860,16 @@ class CameraMotion(
                         }
                     }
                 }
+                if (airSwipeWanted) {
+                    analysisExecutor.execute {
+                        try {
+                            val tracker = airSwipeTracker ?: AirSwipeTracker(context).also { airSwipeTracker = it }
+                            Log.i(TAG, "air swipe tracker ready: ${tracker.warmUp()}")
+                        } catch (e: Throwable) {
+                            Log.e(TAG, "air swipe tracker failed to load: $e", e)
+                        }
+                    }
+                }
                 exposureIndex = 0
                 lastExposureCheckNs = 0L
                 exposureRecords = 0
@@ -1951,7 +2030,7 @@ class CameraMotion(
                 Log.d(TAG, "stream restart took ${(now - restarted) / 1_000_000L}ms, lead ${streamPause.leadMs}ms")
             }
         }
-        if (facesWanted || fingersWanted || previewWanted || enrollFrames || pluginFrames != null || previewUntilNs > now) return
+        if (facesWanted || fingersWanted || airSwipeWanted || previewWanted || enrollFrames || pluginFrames != null || previewUntilNs > now) return
         val pauseMs = streamPause.pauseMs(lastProcessedNs, frameIntervalNs, now)
         if (pauseMs == 0L) return
         val restartAt = SystemClock.uptimeMillis() + pauseMs
@@ -1986,7 +2065,7 @@ class CameraMotion(
             if (session != boundSession) return
             lastFrameAtMs = SystemClock.elapsedRealtime()
             deviceCamera?.captureAnalysisFrame(image)
-            if (!motionWanted && !facesWanted && !fingersWanted && !previewWanted && pluginFrames == null && !enrollFrames) return
+            if (!motionWanted && !facesWanted && !fingersWanted && !airSwipeWanted && !previewWanted && pluginFrames == null && !enrollFrames) return
             val now = System.nanoTime()
             if (enrollFrames) {
                 if (!paused && now - lastEnrollNs >= ENROLL_INTERVAL_NS && !groundControl.busy(now)) {
@@ -2011,6 +2090,7 @@ class CameraMotion(
             // for the face looks of someone waiting for a name.
             if (lastProcessedNs != 0L && now - lastProcessedNs < frameIntervalNs) {
                 hurriedFaceLook(image, now, sink)
+                hurriedAirSwipeLook(image, now, sink)
                 return
             }
             lastProcessedNs = now
@@ -2034,6 +2114,11 @@ class CameraMotion(
             if (now < analyzeFromNs) return
 
             val noise = noiseGrid ?: FloatArray(CELLS) { INITIAL_NOISE }.also { noiseGrid = it }
+            if (airSwipeWanted) {
+                System.arraycopy(grid, 0, airWakePrev, 0, CELLS)
+                airWakeReady = true
+                lastAirWakeCheckNs = now
+            }
 
             // The frame's global luminance shift: a light change and the AE
             // gain that answers it move every cell together, and detection
@@ -2044,7 +2129,7 @@ class CameraMotion(
             var sumDelta = 0
             for (i in 0 until CELLS) sumDelta += grid[i] - prev[i]
             val meanDelta = sumDelta / CELLS.toFloat()
-            if (palmsWanted || facesWanted) steerExposure(grid, now)
+            if (palmsWanted || airSwipeWanted || facesWanted) steerExposure(grid, now)
             var sumGrid = 0L
             for (i in 0 until CELLS) sumGrid += grid[i]
             frameMean = (sumGrid / CELLS).toInt()
@@ -2243,6 +2328,12 @@ class CameraMotion(
                 huntStreak = 0
             }
 
+            if (airSwipeWanted && !airSwipeHeld && !paused) {
+                updateAirSwipeFromGrid(image, changed, changedMagnitude, illumination, now, sink)
+            } else if (airSwipeActiveUntilNs != 0L) {
+                clearAirSwipeBurst()
+            }
+
             if (motionWanted && !paused && !illumination && changed >= minChangedCells &&
                 now - lastEmitNs >= EMIT_INTERVAL_NS
             ) {
@@ -2394,14 +2485,177 @@ class CameraMotion(
         height: Float,
         frontal: Boolean,
         score: Float,
-    ): Map<String, Any> = mapOf(
-        "x" to (if (boundFront) 1f - x else x).toDouble(),
-        "y" to y.toDouble(),
-        "width" to width.toDouble(),
-        "height" to height.toDouble(),
-        "frontal" to frontal,
-        "score" to score.toDouble(),
-    )
+    ): Map<String, Any> {
+        lastFaceU = x
+        lastFaceV = y
+        lastFaceWidth = width
+        lastFaceAtNs = System.nanoTime()
+        return mapOf(
+            "x" to (if (boundFront) 1f - x else x).toDouble(),
+            "y" to y.toDouble(),
+            "width" to width.toDouble(),
+            "height" to height.toDouble(),
+            "frontal" to frontal,
+            "score" to score.toDouble(),
+        )
+    }
+
+    private fun airSwipeStepNs(): Long {
+        val cost = airSwipeTracker?.costMs ?: 0f
+        // Stay below the 15 fps period (66.7 ms) whenever single-frame inference
+        // fits within a frame (<53 ms) so active bursts never hit a beat-frequency
+        // cliff that drops every second camera frame down to 7.5 fps.
+        return max(54_000_000L, (cost * 1.25f * 1_000_000f).toLong())
+    }
+
+    private fun airSwipeDue(now: Long): Boolean =
+        airSwipeWanted && !airSwipeHeld && !paused &&
+            now < airSwipeActiveUntilNs &&
+            now - lastAirSwipeFeedNs >= airSwipeStepNs()
+
+    private fun updateAirCrop(now: Long) {
+        if (now - lastFaceAtNs <= 10_000_000_000L && lastFaceWidth in 0.04f..0.15f) {
+            airCropSide = (lastFaceWidth * 5.2f).coerceIn(0.58f, 1.0f)
+            airCropU = lastFaceU.coerceIn(0.25f, 0.75f)
+            airCropV = (lastFaceV + lastFaceWidth * 0.6f).coerceIn(0.25f, 0.75f)
+        } else {
+            airCropU = 0.5f
+            airCropV = 0.5f
+            airCropSide = 1.0f
+        }
+    }
+
+    private fun maybeCacheAirPrewake(image: ImageProxy, now: Long) {
+        if (now < airSwipeActiveUntilNs) return
+        if (now - lastAirPrewakeCacheNs < 320_000_000L) return
+        lastAirPrewakeCacheNs = now
+        updateAirCrop(now)
+        try {
+            val tracker = airSwipeTracker ?: AirSwipeTracker(context).also { airSwipeTracker = it }
+            tracker.cachePrewake(
+                image = image,
+                rotation = CameraRotation.of(image),
+                frontCamera = boundFront,
+                cropU = airCropU,
+                cropV = airCropV,
+                cropSide = airCropSide,
+            )
+        } catch (_: Throwable) {}
+    }
+
+    private fun startAirSwipeBurst(now: Long) {
+        if (now >= airSwipeActiveUntilNs) {
+            // Lock the spatial framing at burst onset and prime TSM from the
+            // cached pre-motion frame so fast 2-3 frame snaps are never missed.
+            updateAirCrop(now)
+            airSwipeTracker?.primeBurst()
+        }
+        airSwipeActiveUntilNs = now + 1_450_000_000L
+    }
+
+    private fun isAirWakeMovement(curr: IntArray, prev: IntArray): Boolean {
+        val noise = noiseGrid
+        var sumDelta = 0
+        for (i in 0 until CELLS) sumDelta += curr[i] - prev[i]
+        val meanDelta = sumDelta / CELLS.toFloat()
+        var changed = 0
+        var rawChanged = 0
+        var brighter = 0
+        var changedMagnitude = 0f
+        for (i in 0 until CELLS) {
+            val delta = curr[i] - prev[i]
+            val threshold = if (noise != null) {
+                (NOISE_K * noise[i]).coerceIn(THRESHOLD_FLOOR, THRESHOLD_CEILING)
+            } else {
+                THRESHOLD_FLOOR
+            }
+            if (abs(delta) >= threshold) {
+                rawChanged++
+                if (delta > 0) brighter++
+            }
+            val magnitude = abs(delta - meanDelta)
+            if (magnitude >= threshold) {
+                changed++
+                changedMagnitude += magnitude
+            }
+        }
+        val sameSign = max(brighter, rawChanged - brighter)
+        val illumination = rawChanged >= VETO_MIN_CELLS &&
+            sameSign * 100 >= rawChanged * SAME_SIGN_PERCENT
+        return !illumination && changed >= 4 && changedMagnitude / changed >= 10.5f
+    }
+
+    private fun hurriedAirSwipeLook(image: ImageProxy, now: Long, sink: EventChannel.EventSink) {
+        if (!airSwipeWanted || airSwipeHeld || paused) return
+        val step = airSwipeStepNs()
+        if (airWakeReady && now - lastAirWakeCheckNs >= step) {
+            lastAirWakeCheckNs = now
+            sampleGridInto(image, airWakeCurr)
+            val woke = isAirWakeMovement(airWakeCurr, airWakePrev)
+            val tmp = airWakePrev
+            airWakePrev = airWakeCurr
+            airWakeCurr = tmp
+            airSwipeTracker?.onMotionActivity(woke, now)
+            if (woke) {
+                startAirSwipeBurst(now)
+            } else {
+                if (now >= airSwipeActiveUntilNs && airSwipeActiveUntilNs != 0L) {
+                    clearAirSwipeBurst()
+                }
+                maybeCacheAirPrewake(image, now)
+            }
+        }
+        if (now < airSwipeActiveUntilNs && now - lastAirSwipeFeedNs >= step) {
+            feedAirSwipe(image, now, sink)
+        }
+    }
+
+    private fun updateAirSwipeFromGrid(
+        image: ImageProxy,
+        changed: Int,
+        changedMagnitude: Float,
+        illumination: Boolean,
+        now: Long,
+        sink: EventChannel.EventSink,
+    ) {
+        val activeMovement = !illumination && changed >= 4 &&
+            changedMagnitude / changed >= 10.5f
+        airSwipeTracker?.onMotionActivity(activeMovement, now)
+        if (activeMovement) {
+            startAirSwipeBurst(now)
+        } else {
+            if (now >= airSwipeActiveUntilNs && airSwipeActiveUntilNs != 0L) {
+                clearAirSwipeBurst()
+            }
+            maybeCacheAirPrewake(image, now)
+        }
+        if (now < airSwipeActiveUntilNs && now - lastAirSwipeFeedNs >= airSwipeStepNs()) {
+            feedAirSwipe(image, now, sink)
+        }
+    }
+
+    private fun feedAirSwipe(image: ImageProxy, now: Long, sink: EventChannel.EventSink) {
+        lastAirSwipeFeedNs = now
+        try {
+            val tracker = airSwipeTracker ?: AirSwipeTracker(context).also { airSwipeTracker = it }
+            val dir = tracker.feed(
+                image = image,
+                rotation = CameraRotation.of(image),
+                frontCamera = boundFront,
+                cropU = airCropU,
+                cropV = airCropV,
+                cropSide = airCropSide,
+                sensitivity = airSwipeSensitivity,
+                nowNs = now,
+            )
+            if (dir != null) {
+                lastSightingNs = now
+                mainHandler.post { sink.success(mapOf("airSwipe" to dir)) }
+            }
+        } catch (t: Throwable) {
+            Log.w(TAG, "air swipe feed failed: $t")
+        }
+    }
 
     /**
      * Vision Match with Face Recognition: a face look from a frame between
@@ -2775,9 +3029,11 @@ class CameraMotion(
             // delivered frame is copied through GL, and at the default
             // 30 fps delivery that copy plus the analyzer's receipt of it
             // cost half a core at idle; at 10 fps a sixth of that.
-            val handRate = if (palmsWanted) {
-                val handFps = ceil(1_000_000_000.0 / PALM_FRAME_SLOT_NS).toInt()
-                val fixed = ranges.filter { it.lower == it.upper && it.upper >= handFps }
+            val handRate = if (palmsWanted || airSwipeWanted) {
+                val handFps = if (palmsWanted) ceil(1_000_000_000.0 / PALM_FRAME_SLOT_NS).toInt() else 0
+                val airFps = if (airSwipeWanted) 15 else 0
+                val neededFps = max(handFps, airFps)
+                val fixed = ranges.filter { it.lower == it.upper && it.upper >= neededFps }
                     .minByOrNull { it.upper }
                 // A fixed rate only helps when it is below the variable
                 // range's ceiling. Some cameras advertise [15,30] and
@@ -2886,14 +3142,17 @@ class CameraMotion(
     }
 
     /** Reduce the Y plane to a [CELLS]-long grid of sparse cell averages. */
-    private fun sampleGrid(image: ImageProxy): IntArray {
+    private fun sampleGrid(image: ImageProxy): IntArray =
+        IntArray(CELLS).also { sampleGridInto(image, it) }
+
+    private fun sampleGridInto(image: ImageProxy, grid: IntArray) {
         val plane = image.planes[0]
         val buffer = plane.buffer
         val rowStride = plane.rowStride
         val pixelStride = plane.pixelStride
         val w = image.width
         val h = image.height
-        val grid = IntArray(CELLS)
+        val limit = buffer.limit()
 
         for (gy in 0 until GRID_H) {
             val y0 = gy * h / GRID_H
@@ -2909,7 +3168,7 @@ class CameraMotion(
                     for (sx in 0 until SAMPLES) {
                         val px = x0 + (x1 - x0) * (sx * 2 + 1) / (SAMPLES * 2)
                         val idx = rowBase + px * pixelStride
-                        if (idx in 0 until buffer.limit()) {
+                        if (idx >= 0 && idx < limit) {
                             sum += buffer.get(idx).toInt() and 0xFF
                             n++
                         }
@@ -2918,7 +3177,6 @@ class CameraMotion(
                 grid[gy * GRID_W + gx] = if (n > 0) sum / n else 0
             }
         }
-        return grid
     }
 
     override fun onCancel(arguments: Any?) {
@@ -2993,6 +3251,8 @@ class CameraMotion(
             faceDetector = null
             handTracker?.close()
             handTracker = null
+            airSwipeTracker?.close()
+            airSwipeTracker = null
         }
         analysisExecutor.shutdown()
     }

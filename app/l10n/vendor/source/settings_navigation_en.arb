@@ -208,6 +208,58 @@
       ]
     }
   },
+  "settingNavCompassAirSwipeTitle": "Enable camera air swipes",
+  "@settingNavCompassAirSwipeTitle": {
+    "context": "Settings:Navigation",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Navigation"
+      ],
+      "remoteAdmin": [
+        "Navigation"
+      ]
+    }
+  },
+  "settingNavCompassAirSwipeDescription": "Flick or wave your hand left, right, up or down in front of the camera to move between views. Requires Enable camera under Settings > Camera.",
+  "@settingNavCompassAirSwipeDescription": {
+    "context": "Settings:Navigation",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Navigation"
+      ],
+      "remoteAdmin": [
+        "Navigation"
+      ]
+    }
+  },
+  "settingNavCompassAirSwipeSensitivityTitle": "Air swipe sensitivity",
+  "@settingNavCompassAirSwipeSensitivityTitle": {
+    "context": "Settings:Navigation",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Navigation"
+      ],
+      "remoteAdmin": [
+        "Navigation"
+      ]
+    }
+  },
+  "settingNavCompassAirSwipeSensitivityDescription": "Higher sensitivity responds to smaller or faster waves from farther away. Lower it to reduce accidental triggers.",
+  "@settingNavCompassAirSwipeSensitivityDescription": {
+    "context": "Settings:Navigation",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Navigation"
+      ],
+      "remoteAdmin": [
+        "Navigation"
+      ]
+    }
+  },
   "navigationTriggerEdges": "Screen edges",
   "@navigationTriggerEdges": {
     "context": "Settings:Navigation",

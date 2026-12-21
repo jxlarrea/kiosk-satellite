@@ -30,6 +30,19 @@ class NativeMotion {
   static Future<void> setHandsHeld(bool held) =>
       _control.invokeMethod<void>('setHandsHeld', {'held': held});
 
+  /// Hold (or release) camera air-swipe inference on a running session without
+  /// rebinding CameraX: active while the screensaver is up, Lockdown Mode is on
+  /// or the active user's role forbids gestures.
+  static Future<void> setAirSwipeHeld(bool held) =>
+      _control.invokeMethod<void>('setAirSwipeHeld', {'held': held});
+
+  /// Update camera air-swipe sensitivity (`1..100`) live on a running session
+  /// without rebinding CameraX.
+  static Future<void> setAirSwipeSensitivity(int sensitivity) => _control
+      .invokeMethod<void>('setAirSwipeSensitivity', {
+        'sensitivity': sensitivity,
+      });
+
   /// Open the camera preview window on a running session (discussion
   /// #371): for the next [duration] the native side also encodes the
   /// analyzed frames as small JPEGs and emits them as preview ticks
@@ -89,12 +102,15 @@ class NativeMotion {
     bool faces = false,
     double faceMinWidth = 0.1,
     bool fingers = false,
+    bool airSwipes = false,
+    int airSwipeSensitivity = 50,
     bool remoteFaces = false,
     bool remoteHands = false,
     bool darkLooks = false,
     bool enroll = false,
     bool paused = false,
     bool handsHeld = false,
+    bool airSwipeHeld = false,
     bool preview = false,
     bool rtsp = false,
     Map<String, Object>? intercom,
@@ -128,6 +144,8 @@ class NativeMotion {
           // Hands (the Show fingers gesture): found, confirmed and counted
           // natively, reported as a hand count and a finger count.
           'fingers': fingers,
+          'airSwipes': airSwipes,
+          'airSwipeSensitivity': airSwipeSensitivity,
           // Vision Match: the face looks, the hand looks or both go to
           // Ground Control. The native side hands each due frame over as a
           // vision tick instead of running its own models for them.
@@ -146,6 +164,7 @@ class NativeMotion {
           // Whether the hand looks are held as the session starts (see
           // [setHandsHeld]).
           'handsHeld': handsHeld,
+          'airSwipeHeld': airSwipeHeld,
           // The camera preview (discussion #371) may be asked for on this
           // session (see [showPreview]): the analysis stream is sized up
           // for it, since its frames are what the preview is made of.
@@ -172,6 +191,7 @@ class NativeMotionTick {
     this.palms,
     this.fingers, {
     this.fingersUp,
+    this.airSwipe,
     this.preview,
     this.vision,
     this.facePosition,
@@ -187,6 +207,10 @@ class NativeMotionTick {
   /// when judged (null otherwise). The thumb is up only when it counts,
   /// on an open hand.
   final List<bool>? fingersUp;
+
+  /// Directional air swipe (`'left'`, `'right'`, `'down'` or `'up'`) when one
+  /// committed on this tick.
+  final String? airSwipe;
 
   final double? faceWidth;
   final int? palms;
@@ -205,6 +229,7 @@ class NativeMotionTick {
 
   bool get isFace => faceWidth != null;
   bool get isPalms => palms != null;
+  bool get isAirSwipe => airSwipe != null;
   bool get isPreview => preview != null;
   bool get isVision => vision != null;
   bool get isFacePosition => facePosition != null || faceGone;
@@ -216,6 +241,10 @@ class NativeMotionTick {
     if (raw is Map) {
       if (raw['ready'] == true) {
         return const NativeMotionTick._(null, null, null, isReady: true);
+      }
+      final airSwipe = raw['airSwipe'];
+      if (airSwipe is String && airSwipe.isNotEmpty) {
+        return NativeMotionTick._(null, null, null, airSwipe: airSwipe);
       }
       final face = raw['face'];
       if (face is num) {

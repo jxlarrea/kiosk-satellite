@@ -44615,6 +44615,58 @@
       ]
     }
   },
+  "settingNavCompassAirSwipeTitle": "Activar gestos en el aire con la cámara",
+  "@settingNavCompassAirSwipeTitle": {
+    "context": "Settings:Navigation",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Navigation"
+      ],
+      "remoteAdmin": [
+        "Navigation"
+      ]
+    }
+  },
+  "settingNavCompassAirSwipeDescription": "Mueve o agita la mano hacia la izquierda, derecha, arriba o abajo frente a la cámara para cambiar entre vistas. Requiere Activar cámara en Configuración > Cámara.",
+  "@settingNavCompassAirSwipeDescription": {
+    "context": "Settings:Navigation",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Navigation"
+      ],
+      "remoteAdmin": [
+        "Navigation"
+      ]
+    }
+  },
+  "settingNavCompassAirSwipeSensitivityTitle": "Sensibilidad de gestos en el aire",
+  "@settingNavCompassAirSwipeSensitivityTitle": {
+    "context": "Settings:Navigation",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Navigation"
+      ],
+      "remoteAdmin": [
+        "Navigation"
+      ]
+    }
+  },
+  "settingNavCompassAirSwipeSensitivityDescription": "Una sensibilidad más alta responde a movimientos más pequeños o rápidos desde más lejos. Redúcela para evitar activaciones accidentales.",
+  "@settingNavCompassAirSwipeSensitivityDescription": {
+    "context": "Settings:Navigation",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Navigation"
+      ],
+      "remoteAdmin": [
+        "Navigation"
+      ]
+    }
+  },
   "navigationTriggerEdges": "Bordes de la pantalla",
   "@navigationTriggerEdges": {
     "context": "Settings:Navigation",

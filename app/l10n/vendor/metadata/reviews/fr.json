@@ -37479,5 +37479,29 @@
     "translation": "aebc68e047cbba01648ac2f81a5610f31697714a650032816f850e8c0de44304",
     "author": "Xavier Larrea",
     "ownerAuthored": true
+  },
+  "settingNavCompassAirSwipeTitle": {
+    "source": "bbd4ee97ad80d1dad53a595d59050bfc84a7a5acf11c96da6f028053c1fd71fb",
+    "translation": "1d0443089dae5acd9fd7bdc19e7b03605d899c2e1fd75e40ba8d3a0c80db299f",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "settingNavCompassAirSwipeDescription": {
+    "source": "2a69dd6a7ab723b8c972e3c9f0f17ca8b239636c2a569703d0f26b8205ab473a",
+    "translation": "bbfb349d6a2d20361e8a5c4dbd51352ea9b0dd46d04dc56a5ed03c5c7ee3cce8",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "settingNavCompassAirSwipeSensitivityTitle": {
+    "source": "d5b9a73990cb6406f2972ee17cd0f73a3d82db8f2f359255592d9702d2ce8071",
+    "translation": "d398ee89cee7f4b663639be3f20d8e5535138c271db8e515fc7b15680981018d",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "settingNavCompassAirSwipeSensitivityDescription": {
+    "source": "cc6acdc0780eff3708cb7c5b8833838df4ebcf430ff0d902fa788b63a8cc6871",
+    "translation": "cbde134acda9a8a9d8029865adedbd980a35c6838caece1d5b68f14ff0951e78",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
   }
 }

@@ -44615,6 +44615,58 @@
       ]
     }
   },
+  "settingNavCompassAirSwipeTitle": "Włącz gesty w powietrzu przez kamerę",
+  "@settingNavCompassAirSwipeTitle": {
+    "context": "Settings:Navigation",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Navigation"
+      ],
+      "remoteAdmin": [
+        "Navigation"
+      ]
+    }
+  },
+  "settingNavCompassAirSwipeDescription": "Machnij dłonią w lewo, w prawo, w górę lub w dół przed kamerą, aby przełączać się między widokami. Wymaga opcji Włącz kamerę w Ustawienia > Kamera.",
+  "@settingNavCompassAirSwipeDescription": {
+    "context": "Settings:Navigation",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Navigation"
+      ],
+      "remoteAdmin": [
+        "Navigation"
+      ]
+    }
+  },
+  "settingNavCompassAirSwipeSensitivityTitle": "Czułość gestów w powietrzu",
+  "@settingNavCompassAirSwipeSensitivityTitle": {
+    "context": "Settings:Navigation",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Navigation"
+      ],
+      "remoteAdmin": [
+        "Navigation"
+      ]
+    }
+  },
+  "settingNavCompassAirSwipeSensitivityDescription": "Wyższa czułość reaguje na mniejsze lub szybsze ruchy z większej odległości. Zmniejsz ją, aby ograniczyć przypadkowe uruchomienia.",
+  "@settingNavCompassAirSwipeSensitivityDescription": {
+    "context": "Settings:Navigation",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Navigation"
+      ],
+      "remoteAdmin": [
+        "Navigation"
+      ]
+    }
+  },
   "navigationTriggerEdges": "Krawędzie ekranu",
   "@navigationTriggerEdges": {
     "context": "Settings:Navigation",

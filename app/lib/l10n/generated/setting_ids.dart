@@ -2848,6 +2848,14 @@ const settingMessageIds = <String, Map<String, String>>{
     "title": "settingNavCompassTwoFingerTitle",
     "description": "settingNavCompassTwoFingerDescription",
   },
+  "nav.compass_air_swipe": {
+    "title": "settingNavCompassAirSwipeTitle",
+    "description": "settingNavCompassAirSwipeDescription",
+  },
+  "nav.compass_air_swipe_sensitivity": {
+    "title": "settingNavCompassAirSwipeSensitivityTitle",
+    "description": "settingNavCompassAirSwipeSensitivityDescription",
+  },
   "nav.compass_animation": {
     "title": "settingNavCompassAnimationTitle",
     "description": "settingNavCompassAnimationDescription",

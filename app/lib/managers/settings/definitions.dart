@@ -16277,6 +16277,36 @@ const navCompassTwoFinger = SettingDef<bool>(
   dependsOnValue: ['edges', 'anywhere'],
 );
 
+const navCompassAirSwipe = SettingDef<bool>(
+  key: 'nav.compass_air_swipe',
+  type: SettingType.boolean,
+  defaultValue: false,
+  title: 'Enable camera air swipes',
+  description:
+      'Flick or wave your hand left, right, up or down in front of the '
+      'camera to move between views. Requires Enable camera under Settings > '
+      'Camera.',
+  category: 'Navigation',
+  section: 'Compass options',
+);
+
+const navCompassAirSwipeSensitivity = SettingDef<num>(
+  key: 'nav.compass_air_swipe_sensitivity',
+  type: SettingType.number,
+  defaultValue: 50,
+  min: 1,
+  max: 100,
+  step: 1,
+  unit: '%',
+  title: 'Air swipe sensitivity',
+  description:
+      'Higher sensitivity responds to smaller or faster waves from farther '
+      'away. Lower it to reduce accidental triggers.',
+  category: 'Navigation',
+  section: 'Compass options',
+  dependsOn: 'nav.compass_air_swipe',
+);
+
 const navCompassAnimation = SettingDef<String>(
   key: 'nav.compass_animation',
   type: SettingType.select,
@@ -17155,6 +17185,8 @@ const List<SettingDef<Object>> allSettings = [
   navCompassTrigger,
   navCompassEdgeWidth,
   navCompassTwoFinger,
+  navCompassAirSwipe,
+  navCompassAirSwipeSensitivity,
   navCompassAnimation,
   navCompassPosition,
   navCompassReturnMinutes,

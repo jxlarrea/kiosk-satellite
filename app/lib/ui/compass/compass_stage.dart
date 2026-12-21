@@ -189,12 +189,14 @@ class _CompassGestureLayerState extends State<CompassGestureLayer>
 
   void _attachHooks(CompassController c) {
     c.animateSlot = _animateTo;
+    c.bounceSlot = _pulseBounce;
     c.onPageHintUpdated = _onPageHintUpdated;
     c.shotsCleared.addListener(_onShotsCleared);
   }
 
   void _detachHooks(CompassController c) {
     if (c.animateSlot == _animateTo) c.animateSlot = null;
+    if (c.bounceSlot == _pulseBounce) c.bounceSlot = null;
     if (c.onPageHintUpdated == _onPageHintUpdated) c.onPageHintUpdated = null;
     c.shotsCleared.removeListener(_onShotsCleared);
   }
@@ -801,17 +803,7 @@ class _CompassGestureLayerState extends State<CompassGestureLayer>
     final from = ctrl.current.value;
     final target = ctrl.layout.step(from, move, available: ctrl.available);
     if (target == null) {
-      final outArm = switch (move) {
-        CompassMove.up => CompassArm.up,
-        CompassMove.right => CompassArm.right,
-        CompassMove.down => CompassArm.down,
-        CompassMove.left => CompassArm.left,
-      };
-      if (from.isCenter || from.arm == outArm) {
-        _claimBounce(from, move, sideways, at);
-        return;
-      }
-      _refuse(move, 'no view in the layout that way');
+      _claimBounce(from, move, sideways, at);
       return;
     }
     _claim(from, move, target, sideways, at);
@@ -981,8 +973,8 @@ class _CompassGestureLayerState extends State<CompassGestureLayer>
     if (!_follow.isActive) unawaited(_follow.start());
   }
 
-  /// Claims a swipe past the end of an arm: pulls the current view against
-  /// elastic resistance and springs it back to rest on release.
+  /// Claims a swipe in a direction with no reachable view: pulls the current
+  /// view against elastic resistance and springs it back to rest on release.
   void _claimBounce(
     CompassSlot from,
     CompassMove move,
@@ -1113,6 +1105,75 @@ class _CompassGestureLayerState extends State<CompassGestureLayer>
     ctrl.stage.value = model;
     _markCaptured(model, metrics, image);
     await _finishCommit(model, _extent * 1.4);
+  }
+
+  /// Elastic bounce pulse when a camera air swipe points in a direction with
+  /// no reachable view.
+  Future<void> _pulseBounce(CompassMove move) async {
+    if (!mounted ||
+        !ctrl.enabled ||
+        !(widget.canAnimate?.call() ?? true)) {
+      return;
+    }
+    if (_model != null) {
+      if (_committing) {
+        _interruptCommit();
+      } else if (_settling) {
+        _anim.stop();
+        _end();
+      } else {
+        return;
+      }
+    }
+    final size = MediaQuery.sizeOf(context);
+    final sideways = move == CompassMove.left || move == CompassMove.right;
+    _extent = sideways ? size.width : size.height;
+    final from = ctrl.current.value;
+    final here = ctrl.currentView;
+    final (posSlots, minX, maxX, minY, maxY) = _positionBounds();
+    final model = CompassStageModel(
+      from: from,
+      move: move,
+      target: from,
+      travel: _moveVector(move),
+      tiles: [
+        CompassTile(
+          view: here,
+          dx: 0,
+          dy: 0,
+          label: compassViewLabel(context, ctrl.c, here),
+          icon: compassViewIcon(here),
+        ),
+      ],
+      zoom: ctrl.zoom,
+      bounce: true,
+      positionSlots: posSlots,
+      posMinX: minX,
+      posMaxX: maxX,
+      posMinY: minY,
+      posMaxY: maxY,
+    );
+    _metrics?.detach();
+    final metrics = _SwipeMetrics();
+    final ratio = MediaQuery.devicePixelRatioOf(context);
+    final width = math.min(size.width * ratio, 1280).round();
+    final image = await ctrl
+        .capture(here, width: width)
+        .timeout(const Duration(milliseconds: 120), onTimeout: () => null);
+    if (!mounted || _model != null || image == null) {
+      image?.dispose();
+      metrics.detach();
+      model.dispose();
+      return;
+    }
+    _metrics = metrics;
+    _model = model;
+    _fingerP = 0;
+    _rawDrag = 0;
+    CompassSwipe.active = true;
+    ctrl.stage.value = model;
+    _markCaptured(model, metrics, image);
+    await _settleBounce(_extent * 3.4);
   }
 
   void _drag(CompassStageModel model, Offset at) {
@@ -1799,12 +1860,19 @@ class _StagePainter extends CustomPainter {
       _fillPaint,
     );
     final here = model.progress < 0.5 ? model.from : model.target;
+    final bounceOffset = model.bounce
+        ? model.travel *
+              (model.progress / _bounceMax).clamp(0.0, 1.0) *
+              (step * 0.35)
+        : Offset.zero;
     for (final slot in slots) {
-      final c = Offset(
-        box.left + pad + unit / 2 + (slot.grid.x - minX) * step,
-        box.top + pad + unit / 2 + (slot.grid.y - minY) * step,
-      );
       final on = slot == here;
+      final c =
+          Offset(
+            box.left + pad + unit / 2 + (slot.grid.x - minX) * step,
+            box.top + pad + unit / 2 + (slot.grid.y - minY) * step,
+          ) +
+          (on ? bounceOffset : Offset.zero);
       _fillPaint.color = (on ? colors.here : colors.dot).withValues(alpha: a);
       canvas.drawCircle(c, unit / 2, _fillPaint);
       if (on) {

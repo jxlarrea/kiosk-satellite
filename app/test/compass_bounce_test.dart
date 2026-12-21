@@ -214,8 +214,9 @@ void main() {
     await tester.pump(const Duration(seconds: 6));
   });
 
-  testWidgets('fast flicks await capture to bounce, chained reverse swipes '
-      'interrupt a settling bounce and cross-arm swipes stand down', (
+  testWidgets('fast flicks await capture to bounce, cross-arm swipes bounce '
+      'in every unavailable direction and chained reverse swipes interrupt a '
+      'settling bounce', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(1000, 600);
@@ -311,14 +312,28 @@ void main() {
     expect(compass.current.value, const CompassSlot(CompassArm.right, 0));
 
     // 2. Swiping across a side (pulling up from the bottom edge while on
-    // right[0]) stands down because you must return toward center first.
+    // right[0]) also bounces elastically and springs back to right[0] to show
+    // that no view sits below this side slot.
+    maxBounceProgress = 0.0;
+    CompassMove? crossBounceMove;
+    void watchCrossMove() {
+      final s = compass.stage.value;
+      if (s != null && s.bounce) crossBounceMove = s.move;
+    }
+
+    compass.stage.addListener(watchCrossMove);
     compass.captureOverride = ({required int width}) async => shot!.clone();
     await tester.timedDragFrom(
       const Offset(500, 588),
       const Offset(0, -250),
       const Duration(milliseconds: 100),
     );
-    await tester.pump(const Duration(milliseconds: 50));
+    for (var i = 0; i < 16; i++) {
+      await tester.pump(const Duration(milliseconds: 25));
+    }
+    compass.stage.removeListener(watchCrossMove);
+    expect(crossBounceMove, CompassMove.down);
+    expect(maxBounceProgress, greaterThan(0.03));
     expect(compass.stage.value, isNull);
     expect(compass.current.value, const CompassSlot(CompassArm.right, 0));
 
@@ -343,6 +358,133 @@ void main() {
     expect(compass.current.value, CompassSlot.center);
 
     compass.stage.removeListener(watchBounce);
+    disposed = true;
+    compass.dispose();
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 6));
+  });
+
+  testWidgets('Anywhere on screen mode scrolls vertical lists on a side arm '
+      'before bouncing at the scroll boundary and two-finger cross-arm swipes '
+      'bounce immediately', (tester) async {
+    tester.view.physicalSize = const Size(1000, 600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    final shot = await tester.runAsync(() => _solidImage(200, 120));
+    addTearDown(() => shot?.dispose());
+
+    SharedPreferences.setMockInitialValues({
+      'ks.nav.compass_trigger': 'anywhere',
+      'ks.nav.compass_layout': jsonEncode({
+        'center': {'kind': 'native_dashboard', 'path': 'wall'},
+        'right': [
+          {'kind': 'alarms'},
+        ],
+      }),
+    });
+    final c = AppContainer();
+    await c.settings.init();
+    c.device.appVersion = 'test';
+    c.nativeDashboards.dashboards.value = {'wall': _native('wall')};
+    _stubOverlayCommands(c);
+
+    final compass = CompassController(c)..start();
+    compass.captureOverride = ({required int width}) async => shot!.clone();
+    final scrollCtrl = ScrollController();
+    var disposed = false;
+    addTearDown(() async {
+      scrollCtrl.dispose();
+      if (!disposed) compass.dispose();
+      await c.settings.dispose();
+      await c.bus.dispose();
+      await c.log.dispose();
+    });
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildTheme(Brightness.dark),
+        localizationsDelegates: appLocalizationsDelegates,
+        supportedLocales: appSupportedLocales,
+        home: Scaffold(
+          body: CompassGestureLayer(
+            controller: compass,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                ListView.builder(
+                  controller: scrollCtrl,
+                  itemCount: 30,
+                  itemExtent: 80,
+                  itemBuilder: (_, i) => Text('row $i'),
+                ),
+                CompassStageView(controller: compass),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    await compass.show(const CompassSlot(CompassArm.right, 0));
+    await tester.pump();
+
+    var bounceCount = 0;
+    CompassMove? lastBounceMove;
+    compass.stage.addListener(() {
+      final s = compass.stage.value;
+      if (s != null && s.bounce) {
+        bounceCount++;
+        lastBounceMove = s.move;
+      }
+    });
+
+    // 1. One-finger interior upward drag scrolls the list without triggering a
+    // cross-arm bounce.
+    await tester.timedDragFrom(
+      const Offset(500, 420),
+      const Offset(0, -220),
+      const Duration(milliseconds: 120),
+    );
+    await tester.pumpAndSettle();
+    expect(scrollCtrl.offset, greaterThan(100));
+    expect(bounceCount, 0);
+
+    // 2. Two-finger parallel upward drag in the middle of the list bounces
+    // immediately even when the list can still scroll vertically.
+    final f1 = await tester.startGesture(const Offset(460, 400));
+    final f2 = await tester.startGesture(const Offset(540, 400));
+    for (var i = 0; i < 6; i++) {
+      await f1.moveBy(const Offset(0, -35));
+      await f2.moveBy(const Offset(0, -35));
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    await f1.up();
+    await f2.up();
+    for (var i = 0; i < 16; i++) {
+      await tester.pump(const Duration(milliseconds: 25));
+    }
+    expect(bounceCount, 1);
+    expect(lastBounceMove, CompassMove.down);
+    expect(compass.current.value, const CompassSlot(CompassArm.right, 0));
+
+    // 3. Pulling down past the top boundary of the list in Anywhere mode
+    // triggers the upward cross-arm bounce cleanly.
+    scrollCtrl.jumpTo(0);
+    await tester.pump();
+    await tester.timedDragFrom(
+      const Offset(500, 180),
+      const Offset(0, 220),
+      const Duration(milliseconds: 120),
+    );
+    for (var i = 0; i < 16; i++) {
+      await tester.pump(const Duration(milliseconds: 25));
+    }
+    expect(bounceCount, 2);
+    expect(lastBounceMove, CompassMove.up);
+    expect(compass.current.value, const CompassSlot(CompassArm.right, 0));
+
     disposed = true;
     compass.dispose();
     await tester.pumpWidget(const SizedBox());
