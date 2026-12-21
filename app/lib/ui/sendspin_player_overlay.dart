@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show RenderAbstractViewport;
 import 'package:intl/intl.dart' show NumberFormat;
 import 'compass/compass_center.dart';
+import 'compass/compass_touch_claims.dart';
 import 'glance_row.dart';
 import 'lyrics_view.dart';
 import 'resized_image.dart';
@@ -3967,7 +3968,9 @@ class _SendspinPlayerOverlayState extends State<SendspinPlayerOverlay> {
 
   AppContainer get c => widget.container;
 
-  bool get _covered => c.screensaver.activeView.value != null;
+  bool get _covered =>
+      c.screensaver.activeView.value != null ||
+      c.nativeDashboards.editor.value != null;
   bool get _visible =>
       !_covered &&
       c.sendspin.nowPlaying.value != null &&
@@ -4048,8 +4051,12 @@ class _SendspinPlayerOverlayState extends State<SendspinPlayerOverlay> {
     c.sendspin.nowPlaying.addListener(_onNowPlaying);
     c.sendspin.voiceActive.addListener(_onVoiceActive);
     c.screensaver.activeView.addListener(_onVisibility);
+    c.nativeDashboards.editor.addListener(_onVisibility);
     _settingsSub = c.bus.on<SettingChanged>().listen((e) {
-      if (e.key == defs.sendspinShowPlayer.key) _onVisibility();
+      if (e.key == defs.sendspinShowPlayer.key ||
+          e.key == defs.sendspinPlayerSize.key) {
+        _onVisibility();
+      }
     });
     _override.addListener(_onOverride);
     // The "Show the Sendspin player" gesture and the kiosk menu entry: a
@@ -4070,6 +4077,7 @@ class _SendspinPlayerOverlayState extends State<SendspinPlayerOverlay> {
     c.sendspin.nowPlaying.removeListener(_onNowPlaying);
     c.sendspin.voiceActive.removeListener(_onVoiceActive);
     c.screensaver.activeView.removeListener(_onVisibility);
+    c.nativeDashboards.editor.removeListener(_onVisibility);
     _settingsSub?.cancel();
     _override.removeListener(_onOverride);
     _reveal?.cancel();
@@ -4190,12 +4198,13 @@ class _SendspinPlayerOverlayState extends State<SendspinPlayerOverlay> {
       builder: (context, constraints) {
         final freeW = (constraints.maxWidth - _cardWidth).clamp(0.0, 1e6);
         final freeH = (constraints.maxHeight - _cardHeight).clamp(0.0, 1e6);
+        Widget claimTouches(Widget child) => CompassClaimTouches(child: child);
         return Stack(
           children: [
             Positioned(
               left: _fx * freeW,
               top: _fy * freeH,
-              child: GestureDetector(
+              child: claimTouches(GestureDetector(
                 onPanUpdate: (d) => setState(() {
                   if (freeW > 0) {
                     _fx = (_fx + d.delta.dx / freeW).clamp(0.0, 1.0);
@@ -4441,7 +4450,7 @@ class _SendspinPlayerOverlayState extends State<SendspinPlayerOverlay> {
                     ),
                   ),
                 ),
-              ),
+              )),
             ),
           ],
         );

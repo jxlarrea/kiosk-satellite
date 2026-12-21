@@ -7,6 +7,7 @@ import 'package:kiosk_satellite/app_container.dart';
 import 'package:kiosk_satellite/core/events.dart';
 import 'package:kiosk_satellite/managers/native_dashboards/dashboard_model.dart';
 import 'package:kiosk_satellite/managers/js_api/js_api_manager.dart';
+import 'package:kiosk_satellite/managers/settings/definitions.dart' as defs;
 import 'package:kiosk_satellite/ui/kiosk_screen.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/native_dashboard_overlay.dart';
 import 'package:kiosk_satellite/ui/plugin_overlay.dart';
@@ -264,6 +265,7 @@ void main() {
     // Over the dashboard in the plane, under the floating player.
     expect(order(), ['plugins', 'player', 'opened']);
     final state = tester.state(layer);
+    final playerState = tester.state(find.byType(SendspinPlayerOverlay));
     container.nativeDashboards.current.value = NativeDashboard.fromJson({
       'schema': 1,
       'id': 'hall',
@@ -285,14 +287,17 @@ void main() {
     });
     await tester.pump();
     // Over the dashboard opened over the plane, as every native dashboard
-    // is under Compass, with the plugins' views kept as they move.
-    expect(order(), ['player', 'opened', 'plugins']);
+    // is under Compass, with the plugins' views and the floating player kept
+    // alive as they move (issues #1772, #2044).
+    expect(order(), ['opened', 'plugins', 'player']);
     expect(tester.state(layer), same(state));
+    expect(tester.state(find.byType(SendspinPlayerOverlay)), same(playerState));
     await tester.pump(const Duration(seconds: 2));
     container.nativeDashboards.current.value = null;
     await tester.pump();
     expect(order(), ['plugins', 'player', 'opened']);
     expect(tester.state(layer), same(state));
+    expect(tester.state(find.byType(SendspinPlayerOverlay)), same(playerState));
     expect(tester.takeException(), isNull);
   });
 
@@ -348,7 +353,6 @@ void main() {
         freezeChannel,
         null,
       );
-      await container.browser.dispose();
       await container.settings.dispose();
       await container.bus.dispose();
       await container.log.dispose();
@@ -395,7 +399,13 @@ void main() {
     // no live timers or HTTP stubs.
     await tester.pump(const Duration(milliseconds: 800));
     expect(container.browser.renderingFrozen, isTrue);
-    for (final view in ['black', 'blank', 'clock', 'local', 'native_dashboard']) {
+    for (final view in [
+      'black',
+      'blank',
+      'clock',
+      'local',
+      'native_dashboard',
+    ]) {
       container.screensaver.activeView.value = view;
       await tester.pump();
       expect(planeOffstage(), isTrue, reason: 'offstage for $view');
@@ -429,6 +439,143 @@ void main() {
     expect(planeOffstage(), isFalse);
     expect(planeTickersEnabled(), isTrue);
     expect(tester.takeException(), isNull);
+    await container.browser.dispose();
+  });
+
+  testWidgets('floating player stays visible and draggable over an opened '
+      'native dashboard and hides while editing (issue #2044)', (tester) async {
+    const freezeChannel = MethodChannel('kiosk_satellite/webview_freeze');
+    tester.view.physicalSize = const Size(1280, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    SharedPreferences.setMockInitialValues({
+      'ks.browser.freeze_on_screensaver': true,
+      'ks.sendspin.show_player': true,
+      'ks.nav.compass_layout':
+          '{"center":{"kind":"native_dashboard","path":"hall"},'
+          '"left":[{"kind":"menu"}]}',
+    });
+    final container = AppContainer();
+    await container.settings.init();
+    await container.browser.init();
+    container.device.appVersion = 'test';
+    container.jsApi = JsApiManager(
+      container.bus,
+      container.commands,
+      container.log,
+      container.device.appVersion,
+    );
+    final activityAttached = Completer<bool>();
+    binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      backgroundChannel,
+      (call) async =>
+          call.method == 'isActivityAttached' ? activityAttached.future : null,
+    );
+    binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      lockChannel,
+      (call) async => null,
+    );
+    binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      freezeChannel,
+      (call) async => 1,
+    );
+    final hall = NativeDashboard.fromJson({
+      'schema': 1,
+      'id': 'hall',
+      'path': 'hall',
+      'title': 'Hall',
+      'views': [
+        {
+          'path': 'main',
+          'title': 'Main',
+          'sections': [
+            {
+              'cards': [
+                {'type': 'heading', 'heading': 'Hall Heading'},
+              ],
+            },
+          ],
+        },
+      ],
+    });
+    container.nativeDashboards.dashboards.value = {'hall': hall};
+    container.nativeDashboards.open('hall');
+    container.browser.setCovered('native dashboard', covered: true);
+
+    addTearDown(() async {
+      container.nativeDashboards.discardEditing();
+      container.nativeDashboards.current.value = null;
+      container.sendspin.nowPlaying.value = null;
+      await tester.pumpWidget(const SizedBox.shrink());
+      activityAttached.complete(true);
+      await tester.pump();
+      binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        backgroundChannel,
+        null,
+      );
+      binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        lockChannel,
+        null,
+      );
+      binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        freezeChannel,
+        null,
+      );
+      await container.settings.dispose();
+      await container.bus.dispose();
+      await container.log.dispose();
+    });
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildTheme(Brightness.light),
+        navigatorObservers: [kioskRouteObserver],
+        home: KioskScreen(container: container),
+      ),
+    );
+    container.browser.onPageLoaded('http://ha.local:8123/lovelace/0');
+    await tester.pump(const Duration(seconds: 2));
+    expect(container.browser.renderingFrozen, isTrue);
+
+    container.sendspin.nowPlaying.value = const {
+      'title': 'Punisher',
+      'artist': 'Phoebe Bridgers',
+      'playing': true,
+      'durationMs': 189000,
+      'positionMs': 15000,
+    };
+    await tester.pump();
+
+    expect(find.text('Hall Heading'), findsOneWidget);
+    expect(find.text('Punisher').hitTestable(), findsOneWidget);
+
+    // Dragging the floating player repositions it without triggering a
+    // Compass swipe away from the native dashboard.
+    final beforePos = container.settings.get(defs.sendspinPlayerPos);
+    await tester.timedDrag(
+      find.text('Punisher'),
+      const Offset(-240, -120),
+      const Duration(milliseconds: 400),
+    );
+    await tester.pump();
+    expect(container.settings.get(defs.sendspinPlayerPos), isNot(beforePos));
+    expect(container.nativeDashboards.current.value?.path, 'hall');
+
+    // Entering edit mode hides the floating player so it does not cover cards
+    // being edited and leaving edit mode brings it back.
+    expect(container.nativeDashboards.edit('hall'), isTrue);
+    await tester.pump();
+    expect(find.text('Punisher'), findsNothing);
+
+    container.nativeDashboards.discardEditing();
+    await tester.pump();
+    expect(find.text('Punisher').hitTestable(), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    container.sendspin.nowPlaying.value = null;
+    container.nativeDashboards.current.value = null;
+    container.browser.setCovered('native dashboard', covered: false);
+    await tester.pump(const Duration(seconds: 6));
     await container.browser.dispose();
   });
 }

@@ -346,9 +346,11 @@ class _KioskScreenState extends State<KioskScreen>
   /// place. Idle while Classic is picked.
   late final CompassController _compass = CompassController(c)..start();
 
-  /// The plugin overlays of the dashboard layer, kept alive as they move
-  /// between the kiosk plane and the native dashboard opened over it.
+  /// The plugin overlays of the dashboard layer and the floating player,
+  /// kept alive as they move between the kiosk plane and a native dashboard
+  /// opened over it.
   final _dashboardLayerKey = GlobalKey(debugLabel: 'plugin dashboard layer');
+  final _floatingPlayerKey = GlobalKey(debugLabel: 'floating player');
 
   /// The page or view on screen, which plugins hear as navigation.view,
   /// and whether the plugin overlays of the views layer show.
@@ -1994,11 +1996,22 @@ class _KioskScreenState extends State<KioskScreen>
         ),
       ),
     );
+    final floatingPlayer = KeyedSubtree(
+      key: _floatingPlayerKey,
+      child: SendspinPlayerOverlay(container: c),
+    );
     Widget dashboardLayerIn({required bool opened}) =>
         ValueListenableBuilder<NativeDashboard?>(
           valueListenable: c.nativeDashboards.current,
           builder: (context, current, _) => (current != null) == opened
               ? dashboardLayer
+              : const SizedBox.shrink(),
+        );
+    Widget floatingPlayerIn({required bool opened}) =>
+        ValueListenableBuilder<NativeDashboard?>(
+          valueListenable: c.nativeDashboards.current,
+          builder: (context, current, _) => (current != null) == opened
+              ? floatingPlayer
               : const SizedBox.shrink(),
         );
     final kioskPlane = Stack(
@@ -2080,7 +2093,7 @@ class _KioskScreenState extends State<KioskScreen>
         // In Classic it sits on the dashboard and slides with the drawer.
         // Under Compass it floats over the views instead (below).
         dashboardLayerIn(opened: false),
-        SendspinPlayerOverlay(container: c),
+        floatingPlayerIn(opened: false),
         if (_consoleOpen)
           WebConsolePanel(
             browser: c.browser,
@@ -2099,6 +2112,7 @@ class _KioskScreenState extends State<KioskScreen>
         children: [
           NativeDashboardOverlay(container: c),
           dashboardLayerIn(opened: true),
+          floatingPlayerIn(opened: true),
         ],
       ),
     );
