@@ -16,7 +16,10 @@ import '../sendspin/music_assistant_api.dart' show MusicAssistantApi;
 import '../settings/definitions.dart' as defs;
 import '../settings/settings_manager.dart';
 import '../todo/todo_model.dart' show decodeTodoSources;
+import '../voice/ha_socket.dart' show HaSocket;
 import 'user_model.dart';
+
+typedef HaAuthInfo = ({String? currentUserId, Set<String> adminUserIds});
 
 typedef HaPersonRecord = ({
   String entity,
@@ -47,22 +50,36 @@ class UserManager extends Manager {
     Future<List<MaUserRecord>?> Function()? fetchMaUsers,
     Future<List<String>?> Function(String? userId)? fetchMaPlaylists,
     Future<String?> Function(String maUserId, String label)? createMaToken,
+    HaSocket? haSocket,
+    Future<HaAuthInfo> Function()? fetchHaAuthInfo,
     this._idleRevertUnit = const Duration(minutes: 1),
-  }) : _groundControlPeople = groundControlPeople ?? _noGcPeople {
+  }) : _groundControlPeople = groundControlPeople ?? _noGcPeople,
+       _haSocket = haSocket {
     _fetchHaStates = fetchHaStates ?? _defaultFetchHaStates;
     _fetchPictureBytes = fetchPictureBytes ?? _defaultFetchPictureBytes;
     _fetchMaUsers = fetchMaUsers ?? _defaultFetchMaUsers;
     _fetchMaPlaylists = fetchMaPlaylists ?? _defaultFetchMaPlaylists;
     _createMaToken = createMaToken ?? _defaultCreateMaToken;
+    _fetchHaAuthInfo =
+        fetchHaAuthInfo ??
+        (haSocket == null && fetchHaStates != null
+            ? _emptyHaAuthInfo
+            : _defaultFetchHaAuthInfo);
   }
 
   static List<Map<String, Object?>> _noGcPeople() => const [];
+
+  static Future<HaAuthInfo> _emptyHaAuthInfo() async => (
+    currentUserId: null,
+    adminUserIds: const <String>{},
+  );
 
   @override
   String get name => 'users';
 
   final SettingsManager _settings;
   final List<Map<String, Object?>> Function() _groundControlPeople;
+  final HaSocket? _haSocket;
   final Duration _idleRevertUnit;
   late Future<List<Map<String, Object?>>> Function() _fetchHaStates;
   late Future<({String type, Uint8List bytes})?> Function(String url)
@@ -70,6 +87,16 @@ class UserManager extends Manager {
   late Future<List<MaUserRecord>?> Function() _fetchMaUsers;
   late Future<List<String>?> Function(String? userId) _fetchMaPlaylists;
   late Future<String?> Function(String maUserId, String label) _createMaToken;
+  late Future<HaAuthInfo> Function() _fetchHaAuthInfo;
+
+  @visibleForTesting
+  void debugSetHaHooks({
+    Future<List<Map<String, Object?>>> Function()? fetchHaStates,
+    Future<HaAuthInfo> Function()? fetchHaAuthInfo,
+  }) {
+    if (fetchHaStates != null) _fetchHaStates = fetchHaStates;
+    if (fetchHaAuthInfo != null) _fetchHaAuthInfo = fetchHaAuthInfo;
+  }
   List<MaUserRecord>? _cachedMaUsers;
   DateTime? _maUsersCachedAt;
   final Map<String, ({List<String> items, DateTime at})> _cachedMaPlaylists =
@@ -975,6 +1002,7 @@ class UserManager extends Manager {
     await _faceLeftSub?.cancel();
     await _voiceSpeakerSub?.cancel();
     await _saverSub?.cancel();
+    await _haSocket?.close();
   }
 
   void _reloadFromSettings({bool initial = false}) {
@@ -1361,6 +1389,86 @@ class UserManager extends Manager {
         .first
         .trim();
     return (type: type.isEmpty ? 'image/jpeg' : type, bytes: r.bodyBytes);
+  }
+
+  Future<HaAuthInfo> _defaultFetchHaAuthInfo() async {
+    final base = _haBase;
+    final token = _settings.get(defs.haToken).trim();
+    if (base.isEmpty || token.isEmpty) {
+      return (currentUserId: null, adminUserIds: const <String>{});
+    }
+    final shared = _haSocket;
+    final socket =
+        shared ??
+        HaSocket(
+          baseUrl: () => _settings.get(defs.haUrl),
+          token: () => _settings.get(defs.haToken),
+        );
+    String? currentUserId;
+    final adminIds = <String>{};
+    try {
+      try {
+        final current = await socket
+            .request(const {'type': 'auth/current_user'})
+            .timeout(const Duration(seconds: 4));
+        if (current is Map) {
+          final id = '${current['id'] ?? ''}'.trim();
+          if (id.isNotEmpty) {
+            currentUserId = id;
+            if (current['is_admin'] == true || current['is_owner'] == true) {
+              adminIds.add(id);
+            }
+          }
+        }
+      } catch (_) {}
+      try {
+        final list = await socket
+            .request(const {'type': 'config/auth/list'})
+            .timeout(const Duration(seconds: 4));
+        if (list is List) {
+          for (final item in list) {
+            if (item is! Map) continue;
+            if (item['system_generated'] == true ||
+                item['is_active'] == false) {
+              continue;
+            }
+            if (item['is_admin'] == true || item['is_owner'] == true) {
+              final id = '${item['id'] ?? ''}'.trim();
+              if (id.isNotEmpty) adminIds.add(id);
+            }
+          }
+        }
+      } catch (_) {}
+    } finally {
+      if (shared == null) {
+        await socket.close();
+      }
+    }
+    return (currentUserId: currentUserId, adminUserIds: adminIds);
+  }
+
+  /// Picks which imported Home Assistant person entities should default to
+  /// `Admin` when no admin role was chosen explicitly: first the owner of
+  /// Kiosk Satellite's Home Assistant token, else any Home Assistant
+  /// administrator account, else a sole imported person.
+  static Set<String> preferredImportedAdminEntities(
+    List<HaPersonRecord> candidates,
+    HaAuthInfo auth,
+  ) {
+    final tokenOwners = <String>{
+      if (auth.currentUserId != null && auth.currentUserId!.isNotEmpty)
+        for (final p in candidates)
+          if (p.haUserId == auth.currentUserId) p.entity,
+    };
+    if (tokenOwners.isNotEmpty) return tokenOwners;
+    final haAdmins = <String>{
+      for (final p in candidates)
+        if (p.haUserId.isNotEmpty && auth.adminUserIds.contains(p.haUserId))
+          p.entity,
+    };
+    if (haAdmins.isNotEmpty) return haAdmins;
+    if (candidates.length == 1) return {candidates.first.entity};
+    return const <String>{};
   }
 
   /// Reads every `person.*` entity from Home Assistant.
@@ -2117,16 +2225,22 @@ class UserManager extends Manager {
         : guestRoleId;
     var added = 0;
 
+    final auth = await _fetchHaAuthInfo();
     final orderedPersons = replaceSetup && requestedList != null
         ? [
             for (final entity in requestedList)
               ?persons.where((x) => x.entity == entity).firstOrNull,
           ]
         : persons;
+    final candidates = [
+      for (final person in orderedPersons)
+        if (!linked.contains(person.entity) &&
+            (filter == null || filter.contains(person.entity)))
+          person,
+    ];
+    final preferredAdmins = preferredImportedAdminEntities(candidates, auth);
 
-    for (final person in orderedPersons) {
-      if (linked.contains(person.entity)) continue;
-      if (filter != null && !filter.contains(person.entity)) continue;
+    for (final person in candidates) {
       final id = _newId('u', person.name, taken);
       taken.add(id);
 
@@ -2172,10 +2286,22 @@ class UserManager extends Manager {
       }
 
       final wantedRole = requestedRoles[person.entity];
+      final isKnownHaAdmin =
+          person.haUserId.isNotEmpty &&
+          (person.haUserId == auth.currentUserId ||
+              auth.adminUserIds.contains(person.haUserId));
       final roleId =
           wantedRole != null && validNonGuestRoleIds.contains(wantedRole)
           ? wantedRole
-          : (!adminExists ? adminRoleId : defaultNonAdminRole);
+          : !adminExists && preferredAdmins.isNotEmpty
+          ? (preferredAdmins.contains(person.entity)
+                ? adminRoleId
+                : defaultNonAdminRole)
+          : !adminExists && preferredAdmins.isEmpty
+          ? (candidates.indexOf(person) == 0
+                ? adminRoleId
+                : defaultNonAdminRole)
+          : (isKnownHaAdmin ? adminRoleId : defaultNonAdminRole);
       if (roles.value
               .where((r) => r.id == roleId)
               .firstOrNull
@@ -2245,9 +2371,19 @@ class UserManager extends Manager {
         }
       } else if (replaceSeededAdmin &&
           _defaultProfileId == defaultAdminUserId) {
-        final newAdmin = current
-            .where((u) => roleOf(u).permissions.admin)
-            .firstOrNull;
+        final tokenOwnerAdmin =
+            auth.currentUserId == null || auth.currentUserId!.isEmpty
+            ? null
+            : current
+                  .where(
+                    (u) =>
+                        roleOf(u).permissions.admin &&
+                        u.haUserId == auth.currentUserId,
+                  )
+                  .firstOrNull;
+        final newAdmin =
+            tokenOwnerAdmin ??
+            current.where((u) => roleOf(u).permissions.admin).firstOrNull;
         if (newAdmin != null) {
           await _settings.set(defs.usersDefaultProfile, newAdmin.id);
         }
@@ -2452,7 +2588,10 @@ class UserManager extends Manager {
               'List Home Assistant person entities for user linking and import.',
           quiet: true,
           handler: (_) async {
-            final persons = await fetchHaPersons();
+            final personsFuture = fetchHaPersons();
+            final authFuture = _fetchHaAuthInfo();
+            final persons = await personsFuture;
+            final auth = await authFuture;
             final byPerson = {
               for (final u in users.value)
                 if (u.personEntity.isNotEmpty) u.personEntity: u.id,
@@ -2472,6 +2611,7 @@ class UserManager extends Manager {
                 if (u.musicAssistantUserId.isNotEmpty) u.musicAssistantUserId,
             };
             return CommandResult.ok({
+              'needsAdmin': _hasOnlyUntouchedSeededAdmin || !hasAdminUser,
               'persons': [
                 for (final (idx, p) in persons.indexed)
                   (() {
@@ -2513,11 +2653,20 @@ class UserManager extends Manager {
                         }
                       }
                     }
+                    final isTokenOwner =
+                        auth.currentUserId != null &&
+                        auth.currentUserId!.isNotEmpty &&
+                        p.haUserId == auth.currentUserId;
+                    final isHaAdmin =
+                        p.haUserId.isNotEmpty &&
+                        auth.adminUserIds.contains(p.haUserId);
                     return {
                       'entity': p.entity,
                       'name': p.name,
                       'color': normalizeUserColor(gcColor, index: idx),
                       if (p.haUserId.isNotEmpty) 'haUserId': p.haUserId,
+                      if (isTokenOwner) 'isTokenOwner': true,
+                      if (isHaAdmin) 'isHaAdmin': true,
                       'picture': p.pictureUrl != null,
                       if (maMatched) 'maMatched': true,
                       'linkedUserId': ?byPerson[p.entity],

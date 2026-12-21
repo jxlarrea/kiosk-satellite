@@ -3212,5 +3212,20 @@
         "Plugin Manager"
       ]
     }
+  },
+  "usersImportChooseAdmin": "Choose at least one Admin user.",
+  "@usersImportChooseAdmin": {
+    "context": "Settings > Users & Roles",
+    "description": "Prompt shown in the Home Assistant person import dialog and first-time setup Users step when no imported person is assigned the Admin role yet. Keep Admin capitalized to match the role name.",
+    "x-locations": {
+      "device": [
+        "Settings > Users & Roles",
+        "First-time setup > Users"
+      ],
+      "remoteAdmin": [
+        "Users & Roles",
+        "First-time setup > Users"
+      ]
+    }
   }
 }

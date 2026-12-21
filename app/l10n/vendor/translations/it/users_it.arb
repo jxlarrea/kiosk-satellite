@@ -246,5 +246,6 @@
   "mediaQuickControlsSection": "Controlli rapidi",
   "pluginQuickControls": "Controlli rapidi",
   "pluginShowInQuickControls": "Mostra in Controlli rapidi",
-  "pluginAlsoAvailableWhileLockedQc": "Disponibile anche durante il blocco se Controlli rapidi è consentito."
+  "pluginAlsoAvailableWhileLockedQc": "Disponibile anche durante il blocco se Controlli rapidi è consentito.",
+  "usersImportChooseAdmin": "Scegli almeno un utente Amministratore."
 }

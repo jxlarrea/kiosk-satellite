@@ -246,5 +246,6 @@
   "mediaQuickControlsSection": "Commandes rapides",
   "pluginQuickControls": "Commandes rapides",
   "pluginShowInQuickControls": "Afficher dans les Commandes rapides",
-  "pluginAlsoAvailableWhileLockedQc": "Également disponible en mode verrouillé si les Commandes rapides sont autorisées."
+  "pluginAlsoAvailableWhileLockedQc": "Également disponible en mode verrouillé si les Commandes rapides sont autorisées.",
+  "usersImportChooseAdmin": "Choisissez au moins un utilisateur Administrateur."
 }

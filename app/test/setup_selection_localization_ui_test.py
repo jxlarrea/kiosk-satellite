@@ -73,13 +73,20 @@ try:
         def language(value):
             page.evaluate("async language=>{(await import('/static/localization.js')).setLanguagePreference(language);const {wizard}=await import('/static/app.js');const w=await import('/static/wizard.js');wizard.steps=w.wizardSteps();w.wizardRender();}", value)
 
-        # Step 3 (index 2): Users step starts with Skip and imports selected people.
+        # Step 3 (index 2): Users step starts with Skip and requires choosing an Admin when HA does not identify one.
         expect(page.locator('#wizardTitle')).to_have_text(translated['setupUsersHeading'])
         expect(page.locator('#wizardNext')).to_have_text(translated['commonSkip'])
         expect(root).to_contain_text('Xavier')
         expect(root).to_contain_text('Maya')
         root.get_by_role('button', name=translated['commonSelectAll'], exact=True).click()
         expect(page.locator('#wizardNext')).to_have_text(translated['commonNext'])
+        expect(page.locator('#wizardNext')).to_be_disabled()
+        expect(root).to_contain_text(translated['usersImportChooseAdmin'])
+        assert state()['users'] == {'person.xavier': 'household', 'person.maya': 'household'}
+        # Promote Xavier's role chip from Household to Admin to confirm who is Admin.
+        root.locator('.row', has_text='Xavier').locator('button.btn-ghost').click()
+        expect(page.locator('#wizardNext')).to_be_enabled()
+        expect(root).not_to_contain_text(translated['usersImportChooseAdmin'])
         expect(root).to_contain_text(translated['usersDefaultOnKiosk'])
         assert state()['users'] == {'person.xavier': 'admin', 'person.maya': 'household'}
         page.locator('#wizardNext').click()

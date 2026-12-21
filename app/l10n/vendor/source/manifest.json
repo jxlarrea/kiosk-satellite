@@ -1,7 +1,7 @@
 {
   "schema": 2,
   "repository": "https://github.com/jxlarrea/kiosk-satellite",
-  "revision": "0c1db8ec540a6a78189a34fa53dd4486c34bee91",
+  "revision": "77c09068f0c85149dcd153da7eacab8b23ef21ed",
   "workingTree": true,
   "files": {
     "about_identity_en.arb": "dd006567f69f846e2e3b73f09ad13784f0022d282ea3101fa9be7fc95175ec2d",
@@ -216,7 +216,7 @@
     "setup_welcome_en.arb": "a26a34d1e8f30df984627884b880f4fda8f410e1ad3a21a9b3399499c4d7be50",
     "sound_picker_en.arb": "3287a30c9f51f864354862d1208ec5b79e87026b6a5521939f71c944b02bb626",
     "todo_en.arb": "59ab6a80ca8fe13e0a730addaa4db4be815d87b0a6e613fb07ba019d36424d76",
-    "users_en.arb": "26bb976504b9140cf58dee1cc030e1c85555b90d4324e0b400d9a17c3802c76a",
+    "users_en.arb": "b07b7fb4fe4be4ff8031b3c69910dc2be424764d6e700f6dc006ad5bf56e76a5",
     "voice_match_enrollment_en.arb": "ff2aa08754f8980780a51ea0e9abd2dd6b39bc89fc504795b93f6686c94e7848",
     "voice_notices_en.arb": "6f7246b1e310900388131a547cfe7045d8e34e8260318e6e62c1bc1808f08abc",
     "voice_results_en.arb": "cf33c193dc7a294f22c5858ca1d19d74436ac0a41737cd5b3723b7bd54e8bb7f",

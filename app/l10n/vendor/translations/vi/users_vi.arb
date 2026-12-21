@@ -246,5 +246,6 @@
   "mediaQuickControlsSection": "Điều khiển nhanh",
   "pluginQuickControls": "Điều khiển nhanh",
   "pluginShowInQuickControls": "Hiển thị trong Điều khiển nhanh",
-  "pluginAlsoAvailableWhileLockedQc": "Cũng khả dụng khi đang khóa nếu Điều khiển nhanh được cho phép."
+  "pluginAlsoAvailableWhileLockedQc": "Cũng khả dụng khi đang khóa nếu Điều khiển nhanh được cho phép.",
+  "usersImportChooseAdmin": "Chọn ít nhất một người dùng Quản trị viên."
 }

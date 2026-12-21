@@ -246,5 +246,6 @@
   "mediaQuickControlsSection": "Snelle bediening",
   "pluginQuickControls": "Snelle bediening",
   "pluginShowInQuickControls": "Weergeven in Snelle bediening",
-  "pluginAlsoAvailableWhileLockedQc": "Ook beschikbaar tijdens vergrendeling als Snelle bediening is toegestaan."
+  "pluginAlsoAvailableWhileLockedQc": "Ook beschikbaar tijdens vergrendeling als Snelle bediening is toegestaan.",
+  "usersImportChooseAdmin": "Kies minstens één gebruiker met de rol Beheerder."
 }

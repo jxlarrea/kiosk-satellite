@@ -6897,6 +6897,7 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'pluginQuickControls': (s) => s.pluginQuickControls,
   'pluginShowInQuickControls': (s) => s.pluginShowInQuickControls,
   'pluginAlsoAvailableWhileLockedQc': (s) => s.pluginAlsoAvailableWhileLockedQc,
+  'usersImportChooseAdmin': (s) => s.usersImportChooseAdmin,
   'voiceMatchEnrollStarting': (s) => s.voiceMatchEnrollStarting,
   'voiceMatchEnrollReading': (s) => s.voiceMatchEnrollReading,
   'voiceMatchEnrollOtherVoice': (s) => s.voiceMatchEnrollOtherVoice,

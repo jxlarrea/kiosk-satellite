@@ -32,6 +32,8 @@ typedef _HaPersonChoice = ({
   String color,
   bool picture,
   bool maMatched,
+  bool isTokenOwner,
+  bool isHaAdmin,
 });
 
 /// First-run onboarding: a six-step wizard, Home Assistant-oriented from
@@ -181,6 +183,46 @@ class _SetupScreenState extends State<SetupScreen> {
   final Map<String, String> _selectedPersons = {};
   String _defaultProfile = defaultAdminUserId;
 
+  bool get _usersStepNeedsAdminChoice =>
+      _selectedPersons.isNotEmpty &&
+      !_selectedPersons.values.contains(adminRoleId);
+
+  Set<String> _preferredAdminEntities(List<_HaPersonChoice> list) {
+    final tokenOwners = <String>{
+      for (final p in list)
+        if (p.isTokenOwner) p.entity,
+    };
+    if (tokenOwners.isNotEmpty) return tokenOwners;
+    final haAdmins = <String>{
+      for (final p in list)
+        if (p.isHaAdmin) p.entity,
+    };
+    if (haAdmins.isNotEmpty) return haAdmins;
+    if (list.length == 1) return {list.first.entity};
+    return const <String>{};
+  }
+
+  void _syncWizardDefaultProfile() {
+    if (_defaultProfile == guestUserId) return;
+    if (_selectedPersons.isEmpty) {
+      _defaultProfile = defaultAdminUserId;
+      return;
+    }
+    if (_selectedPersons.containsKey(_defaultProfile)) return;
+    final tokenAdmin = _haPersons
+        .where(
+          (p) =>
+              p.isTokenOwner && _selectedPersons[p.entity] == adminRoleId,
+        )
+        .firstOrNull
+        ?.entity;
+    final firstAdmin = _selectedPersons.entries
+        .where((e) => e.value == adminRoleId)
+        .firstOrNull
+        ?.key;
+    _defaultProfile = tokenAdmin ?? firstAdmin ?? _selectedPersons.keys.first;
+  }
+
   Future<void> _loadHaPersons() async {
     setState(() => _personsLoading = true);
     final res = await c.commands.execute('usersHaPersons', const {});
@@ -199,6 +241,8 @@ class _SetupScreenState extends State<SetupScreen> {
               ),
               picture: item['picture'] == true,
               maMatched: item['maMatched'] == true,
+              isTokenOwner: item['isTokenOwner'] == true,
+              isHaAdmin: item['isHaAdmin'] == true,
             ),
     ];
     setState(() {
@@ -206,16 +250,7 @@ class _SetupScreenState extends State<SetupScreen> {
       _haPersons = parsed;
       final validEntities = {for (final p in parsed) p.entity};
       _selectedPersons.removeWhere((k, _) => !validEntities.contains(k));
-      if (_selectedPersons.isNotEmpty &&
-          !_selectedPersons.values.contains(adminRoleId)) {
-        _selectedPersons[_selectedPersons.keys.first] = adminRoleId;
-      }
-      if (_defaultProfile != guestUserId &&
-          !_selectedPersons.containsKey(_defaultProfile)) {
-        _defaultProfile = _selectedPersons.isEmpty
-            ? defaultAdminUserId
-            : _selectedPersons.keys.first;
-      }
+      _syncWizardDefaultProfile();
     });
   }
 
@@ -223,20 +258,19 @@ class _SetupScreenState extends State<SetupScreen> {
     setState(() {
       if (_selectedPersons.containsKey(entity)) {
         _selectedPersons.remove(entity);
-        if (_selectedPersons.isNotEmpty &&
-            !_selectedPersons.values.contains(adminRoleId)) {
-          _selectedPersons[_selectedPersons.keys.first] = adminRoleId;
-        }
-        if (_defaultProfile == entity) {
-          _defaultProfile = _selectedPersons.isEmpty
-              ? defaultAdminUserId
-              : _selectedPersons.keys.first;
-        }
+        _syncWizardDefaultProfile();
       } else {
-        final hasAdmin = _selectedPersons.values.contains(adminRoleId);
-        _selectedPersons[entity] = hasAdmin ? householdRoleId : adminRoleId;
-        if (_selectedPersons.length == 1) {
+        final preferred = _preferredAdminEntities(_haPersons);
+        final role = preferred.contains(entity)
+            ? adminRoleId
+            : householdRoleId;
+        final hadAdmin = _selectedPersons.values.contains(adminRoleId);
+        _selectedPersons[entity] = role;
+        if (role == adminRoleId &&
+            (!hadAdmin || _defaultProfile == defaultAdminUserId)) {
           _defaultProfile = entity;
+        } else {
+          _syncWizardDefaultProfile();
         }
       }
     });
@@ -246,13 +280,14 @@ class _SetupScreenState extends State<SetupScreen> {
     final current = _selectedPersons[entity];
     if (current == null) return;
     final next = current == adminRoleId ? householdRoleId : adminRoleId;
-    if (next != adminRoleId) {
-      final adminCount = _selectedPersons.values
-          .where((r) => r == adminRoleId)
-          .length;
-      if (adminCount <= 1) return;
-    }
-    setState(() => _selectedPersons[entity] = next);
+    setState(() {
+      _selectedPersons[entity] = next;
+      if (next == adminRoleId &&
+          _defaultProfile != guestUserId &&
+          _selectedPersons[_defaultProfile] != adminRoleId) {
+        _defaultProfile = entity;
+      }
+    });
   }
 
   void _toggleSelectAllPersons() {
@@ -264,17 +299,16 @@ class _SetupScreenState extends State<SetupScreen> {
         _selectedPersons.clear();
         _defaultProfile = defaultAdminUserId;
       } else {
-        for (final (idx, p) in _haPersons.indexed) {
-          if (!_selectedPersons.containsKey(p.entity)) {
-            final hasAdmin = _selectedPersons.values.contains(adminRoleId);
-            _selectedPersons[p.entity] = hasAdmin && idx > 0
-                ? householdRoleId
-                : adminRoleId;
-          }
+        final preferred = _preferredAdminEntities(_haPersons);
+        for (final p in _haPersons) {
+          _selectedPersons.putIfAbsent(
+            p.entity,
+            () => preferred.contains(p.entity) ? adminRoleId : householdRoleId,
+          );
         }
-        if (_defaultProfile != guestUserId &&
-            !_selectedPersons.containsKey(_defaultProfile)) {
-          _defaultProfile = _haPersons.first.entity;
+        if (_defaultProfile != guestUserId) {
+          _defaultProfile = defaultAdminUserId;
+          _syncWizardDefaultProfile();
         }
       }
     });
@@ -531,6 +565,7 @@ class _SetupScreenState extends State<SetupScreen> {
           _step = 2;
         });
       case 2:
+        if (_usersStepNeedsAdminChoice) return;
         setState(() => _busy = true);
         await c.commands.execute('usersImportHaPersons', {
           'replaceSetup': true,
@@ -1200,6 +1235,14 @@ class _SetupScreenState extends State<SetupScreen> {
             if (_selectedPersons.isEmpty)
               hint(strings.setupUsersSkipHint)
             else ...[
+              if (_usersStepNeedsAdminChoice)
+                Padding(
+                  padding: const EdgeInsets.only(top: 12),
+                  child: NoticeBanner(
+                    text: strings.usersImportChooseAdmin,
+                    kind: NoticeKind.warning,
+                  ),
+                ),
               SectionHeading(strings.setupUsersDefaultHeading),
               _Card([
                 Padding(
@@ -1497,7 +1540,12 @@ class _SetupScreenState extends State<SetupScreen> {
             const SizedBox(width: 12),
           ],
           FilledButton(
-            onPressed: _busy || _changingLanguage ? null : _next,
+            onPressed:
+                _busy ||
+                    _changingLanguage ||
+                    (_step == 2 && _usersStepNeedsAdminChoice)
+                ? null
+                : _next,
             style: FilledButton.styleFrom(padding: buttonPadding),
             child: Text(
               _busy

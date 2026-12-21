@@ -246,5 +246,6 @@
   "mediaQuickControlsSection": "Schnellsteuerung",
   "pluginQuickControls": "Schnellsteuerung",
   "pluginShowInQuickControls": "In der Schnellsteuerung anzeigen",
-  "pluginAlsoAvailableWhileLockedQc": "Auch im gesperrten Zustand verfügbar, wenn die Schnellsteuerung erlaubt ist."
+  "pluginAlsoAvailableWhileLockedQc": "Auch im gesperrten Zustand verfügbar, wenn die Schnellsteuerung erlaubt ist.",
+  "usersImportChooseAdmin": "Wähle mindestens einen Administrator-Benutzer aus."
 }

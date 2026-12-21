@@ -225,6 +225,32 @@ class _UsersSettingsPanelState extends State<UsersSettingsPanel> {
     await _exec('usersDeleteRole', {'id': role.id});
   }
 
+  Set<String> _preferredImportAdmins(
+    List<Map<String, Object?>> list, {
+    required bool needsAdmin,
+  }) {
+    if (list.isEmpty) return const <String>{};
+    if (!needsAdmin) {
+      return {
+        for (final p in list)
+          if (p['isTokenOwner'] == true || p['isHaAdmin'] == true)
+            '${p['entity']}',
+      };
+    }
+    final tokenOwners = <String>{
+      for (final p in list)
+        if (p['isTokenOwner'] == true) '${p['entity']}',
+    };
+    if (tokenOwners.isNotEmpty) return tokenOwners;
+    final haAdmins = <String>{
+      for (final p in list)
+        if (p['isHaAdmin'] == true) '${p['entity']}',
+    };
+    if (haAdmins.isNotEmpty) return haAdmins;
+    if (list.length == 1) return {'${list.first['entity']}'};
+    return const <String>{};
+  }
+
   Future<void> _openImportDialog() async {
     final s = l10n(context);
     setState(() => _busy = true);
@@ -240,7 +266,9 @@ class _UsersSettingsPanelState extends State<UsersSettingsPanel> {
       );
       return;
     }
-    final rawList = (r.data as Map)['persons'];
+    final data = r.data as Map;
+    final needsAdmin = data['needsAdmin'] == true;
+    final rawList = data['persons'];
     final persons = [
       if (rawList is List)
         for (final item in rawList)
@@ -257,50 +285,237 @@ class _UsersSettingsPanelState extends State<UsersSettingsPanel> {
       return;
     }
 
-    final selected = <String>{
-      for (final p in unlinked) '${p['entity']}',
+    final rolesList = c.users.roles.value;
+    final adminRole =
+        rolesList.where((role) => role.id == adminRoleId).firstOrNull ??
+        KioskRole.defaultRoles.first;
+    final nonAdminRole =
+        rolesList.where((role) => role.id == householdRoleId).firstOrNull ??
+        rolesList
+            .where((role) => !role.isGuestRole && !role.permissions.admin)
+            .firstOrNull ??
+        KioskRole.defaultRoles[1];
+    final preferredAdmins = _preferredImportAdmins(
+      unlinked,
+      needsAdmin: needsAdmin,
+    );
+    final selectedRoles = <String, String>{
+      for (final p in unlinked)
+        '${p['entity']}': preferredAdmins.contains('${p['entity']}')
+            ? adminRole.id
+            : nonAdminRole.id,
     };
-    final chosen = await showDialog<Set<String>>(
+
+    final chosen = await showDialog<Map<String, String>>(
       context: context,
       builder: (dialogContext) => StatefulBuilder(
         builder: (dialogContext, setDialogState) {
           final ds = l10n(dialogContext);
+          final theme = Theme.of(dialogContext);
+          final scheme = theme.colorScheme;
+          final size = MediaQuery.sizeOf(dialogContext);
+          final compact = size.width < 420;
+          final hasAdmin = selectedRoles.values.contains(adminRole.id);
+          final missingAdmin =
+              needsAdmin && selectedRoles.isNotEmpty && !hasAdmin;
+
+          void togglePerson(String entity) {
+            setDialogState(() {
+              if (selectedRoles.containsKey(entity)) {
+                selectedRoles.remove(entity);
+              } else {
+                selectedRoles[entity] = preferredAdmins.contains(entity)
+                    ? adminRole.id
+                    : nonAdminRole.id;
+              }
+            });
+          }
+
+          void toggleRole(String entity) {
+            final cur = selectedRoles[entity];
+            if (cur == null) return;
+            setDialogState(() {
+              selectedRoles[entity] = cur == adminRole.id
+                  ? nonAdminRole.id
+                  : adminRole.id;
+            });
+          }
+
           return AlertDialog(
             insetPadding: const EdgeInsets.symmetric(
-              horizontal: 20,
-              vertical: 16,
+              horizontal: 16,
+              vertical: 12,
             ),
             title: Text(ds.usersImportHa),
             content: SizedBox(
-              width: 460,
-              child: EdgeFade(
-                child: SingleChildScrollView(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      for (final (i, p) in unlinked.indexed) ...[
-                        if (i > 0) const Divider(height: 1),
-                        SwitchListTile(
-                          contentPadding: EdgeInsets.zero,
-                          value: selected.contains('${p['entity']}'),
-                          title: Text('${p['name'] ?? p['entity']}'),
-                          subtitle: Text(
-                            p['groundControlId'] != null
-                                ? '${p['entity']} · ${ds.usersBadgeGroundControl}'
-                                : '${p['entity']}',
+              width: 500,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(maxHeight: size.height * 0.62),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Flexible(
+                      child: EdgeFade(
+                        child: SingleChildScrollView(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              for (final (i, p) in unlinked.indexed) ...[
+                                if (i > 0) const Divider(height: 1),
+                                Builder(
+                                  builder: (ctx) {
+                                    final entity = '${p['entity']}';
+                                    final name = '${p['name'] ?? entity}';
+                                    final roleId = selectedRoles[entity];
+                                    final checked = roleId != null;
+                                    final isAdmin = roleId == adminRole.id;
+                                    final color = normalizeUserColor(
+                                      p['color'] is String
+                                          ? p['color'] as String
+                                          : null,
+                                      index: i,
+                                    );
+                                    final previewUser = KioskUser(
+                                      id: entity,
+                                      name: name,
+                                      roleId: roleId ?? nonAdminRole.id,
+                                      color: color,
+                                      personEntity: entity,
+                                    );
+                                    final pic = p['picture'] == true
+                                        ? c.users.pictureRequest(entity)
+                                        : null;
+                                    final subParts = <String>[
+                                      entity,
+                                      if (p['maMatched'] == true)
+                                        'Music Assistant',
+                                      if (p['groundControlId'] != null)
+                                        ds.usersBadgeGroundControl,
+                                    ];
+                                    return InkWell(
+                                      onTap: () => togglePerson(entity),
+                                      child: Padding(
+                                        padding: const EdgeInsets.symmetric(
+                                          vertical: 8,
+                                        ),
+                                        child: Row(
+                                          children: [
+                                            UserAvatar(
+                                              user: previewUser,
+                                              picture: pic,
+                                              size: compact ? 32 : 36,
+                                            ),
+                                            SizedBox(width: compact ? 8 : 12),
+                                            Expanded(
+                                              child: Column(
+                                                crossAxisAlignment:
+                                                    CrossAxisAlignment.start,
+                                                mainAxisSize: MainAxisSize.min,
+                                                children: [
+                                                  Text(
+                                                    name,
+                                                    maxLines: 1,
+                                                    overflow:
+                                                        TextOverflow.ellipsis,
+                                                    style: theme
+                                                        .textTheme
+                                                        .bodyLarge,
+                                                  ),
+                                                  Text(
+                                                    subParts.join(' · '),
+                                                    maxLines: 1,
+                                                    overflow:
+                                                        TextOverflow.ellipsis,
+                                                    style: theme
+                                                        .textTheme
+                                                        .bodySmall
+                                                        ?.copyWith(
+                                                          color: scheme
+                                                              .onSurfaceVariant,
+                                                        ),
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
+                                            SizedBox(width: compact ? 6 : 8),
+                                            if (checked) ...[
+                                              ActionChip(
+                                                visualDensity:
+                                                    VisualDensity.compact,
+                                                backgroundColor: isAdmin
+                                                    ? scheme.secondaryContainer
+                                                    : scheme
+                                                          .surfaceContainerHighest,
+                                                side: BorderSide(
+                                                  color: isAdmin
+                                                      ? scheme.primary
+                                                      : scheme.outlineVariant,
+                                                ),
+                                                label: Row(
+                                                  mainAxisSize:
+                                                      MainAxisSize.min,
+                                                  children: [
+                                                    Text(
+                                                      localizedRoleName(
+                                                        ctx,
+                                                        isAdmin
+                                                            ? adminRole
+                                                            : nonAdminRole,
+                                                      ),
+                                                      style: TextStyle(
+                                                        fontSize: 12,
+                                                        fontWeight:
+                                                            FontWeight.w600,
+                                                        color: isAdmin
+                                                            ? scheme
+                                                                  .onSecondaryContainer
+                                                            : scheme.onSurface,
+                                                      ),
+                                                    ),
+                                                    const SizedBox(width: 2),
+                                                    Icon(
+                                                      Icons.arrow_drop_down,
+                                                      size: 16,
+                                                      color: isAdmin
+                                                          ? scheme
+                                                                .onSecondaryContainer
+                                                          : scheme
+                                                                .onSurfaceVariant,
+                                                    ),
+                                                  ],
+                                                ),
+                                                onPressed: () =>
+                                                    toggleRole(entity),
+                                              ),
+                                              SizedBox(width: compact ? 4 : 8),
+                                            ],
+                                            Switch(
+                                              value: checked,
+                                              onChanged: (_) =>
+                                                  togglePerson(entity),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    );
+                                  },
+                                ),
+                              ],
+                            ],
                           ),
-                          onChanged: (on) => setDialogState(() {
-                            final id = '${p['entity']}';
-                            if (on) {
-                              selected.add(id);
-                            } else {
-                              selected.remove(id);
-                            }
-                          }),
                         ),
-                      ],
-                    ],
-                  ),
+                      ),
+                    ),
+                    if (missingAdmin)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 10),
+                        child: NoticeBanner(
+                          text: ds.usersImportChooseAdmin,
+                          kind: NoticeKind.warning,
+                        ),
+                      ),
+                  ],
                 ),
               ),
             ),
@@ -310,9 +525,12 @@ class _UsersSettingsPanelState extends State<UsersSettingsPanel> {
                 child: Text(ds.commonCancel),
               ),
               FilledButton(
-                onPressed: selected.isEmpty
+                onPressed: selectedRoles.isEmpty || missingAdmin
                     ? null
-                    : () => Navigator.pop(dialogContext, selected),
+                    : () => Navigator.pop(
+                        dialogContext,
+                        Map<String, String>.from(selectedRoles),
+                      ),
                 child: Text(ds.usersImportAction),
               ),
             ],
@@ -321,7 +539,10 @@ class _UsersSettingsPanelState extends State<UsersSettingsPanel> {
       ),
     );
     if (chosen == null || chosen.isEmpty || !mounted) return;
-    await _exec('usersImportHaPersons', {'entities': chosen.toList()});
+    await _exec('usersImportHaPersons', {
+      'entities': chosen.keys.toList(),
+      'roles': chosen,
+    });
   }
 
   void _openUserSubpage([KioskUser? existing]) {

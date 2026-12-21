@@ -246,5 +246,6 @@
   "mediaQuickControlsSection": "快捷控制",
   "pluginQuickControls": "快捷控制",
   "pluginShowInQuickControls": "在快捷控制中显示",
-  "pluginAlsoAvailableWhileLockedQc": "允许使用快捷控制时，锁定状态下也可用。"
+  "pluginAlsoAvailableWhileLockedQc": "允许使用快捷控制时，锁定状态下也可用。",
+  "usersImportChooseAdmin": "请至少选择一位管理员用户。"
 }

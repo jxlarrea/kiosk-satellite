@@ -8,6 +8,7 @@ All notable changes to Kiosk Satellite are documented here. Full release notes f
 - **Hungarian localization.** Magyar is available during onboarding and in Settings on the device and in Remote Admin. All 6,206 current messages are translated. Localization Credits lists gnagy78 with a GitHub profile link.
 
 ### Changed
+- **Role selection and Home Assistant admin detection when importing users.** **Settings > Users & Roles > Import from Home Assistant** previously showed only on and off switches and assigned the **Admin** role to the first person alphabetically when replacing the initial **Admin** placeholder. Both the **Import from Home Assistant** dialog and the first-time setup **Users** step now include an inline **Admin** and **Household** role picker on every selected row, pre-select **Admin** from the owner of Kiosk Satellite's Home Assistant access token (`auth/current_user`) or Home Assistant administrator accounts (`config/auth/list`) instead of alphabetical order and ask you to choose at least one **Admin** user before continuing when no Home Assistant account match is found. Mirrored in the remote admin.
 - **Vietnamese wording updates.** Tan Tran reworded 49 Vietnamese messages, including the alarm, Music Library, native dashboard, setup and Users & Roles screens. Lockdown Mode is now called Chế độ khóa chặt everywhere in Vietnamese.
 
 ## v2026.12.28 - 2026-12-20

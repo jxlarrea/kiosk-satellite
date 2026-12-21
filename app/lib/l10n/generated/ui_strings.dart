@@ -6261,6 +6261,7 @@ class UiStrings {
   String get pluginQuickControls => _msg('pluginQuickControls');
   String get pluginShowInQuickControls => _msg('pluginShowInQuickControls');
   String get pluginAlsoAvailableWhileLockedQc => _msg('pluginAlsoAvailableWhileLockedQc');
+  String get usersImportChooseAdmin => _msg('usersImportChooseAdmin');
   String voiceMatchEnrollTitle(String name) => _fmt('voiceMatchEnrollTitle', <String, String>{'name': name});
   String get voiceMatchEnrollStarting => _msg('voiceMatchEnrollStarting');
   String get voiceMatchEnrollReading => _msg('voiceMatchEnrollReading');

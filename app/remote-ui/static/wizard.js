@@ -130,6 +130,7 @@ export function wizardRender() {
   $('#wizardBack').classList.toggle('hidden', wizard.i === 0);
   const nextLabel = typeof s.nextLabel === 'function' ? s.nextLabel() : s.nextLabel;
   $('#wizardNext').textContent = nextLabel || t('commonNext');
+  $('#wizardNext').disabled = typeof s.canNext === 'function' ? !s.canNext() : false;
   $('#wizardTitle').textContent = s.title;
   $('#wizardLead').textContent = s.lead;
   const body = $('#wizardBody');
@@ -315,6 +316,31 @@ function wizPersonAvatar(person) {
   return disc;
 }
 
+function wizPreferredAdmins(list) {
+  if (!Array.isArray(list) || !list.length) return new Set();
+  const tokenOwners = list.filter((p) => p.isTokenOwner).map((p) => p.entity);
+  if (tokenOwners.length) return new Set(tokenOwners);
+  const haAdmins = list.filter((p) => p.isHaAdmin).map((p) => p.entity);
+  if (haAdmins.length) return new Set(haAdmins);
+  if (list.length === 1) return new Set([list[0].entity]);
+  return new Set();
+}
+
+function wizSyncDefaultProfile() {
+  if (wizard.defaultProfile === 'guest') return;
+  const sel = wizard.selectedPersons || {};
+  const selectedKeys = Object.keys(sel);
+  if (!selectedKeys.length) {
+    wizard.defaultProfile = 'u_admin';
+    return;
+  }
+  if (sel[wizard.defaultProfile]) return;
+  const list = wizard.haPersons || [];
+  const tokenAdmin = list.find((p) => p.isTokenOwner && sel[p.entity] === 'admin')?.entity;
+  const firstAdmin = selectedKeys.find((k) => sel[k] === 'admin');
+  wizard.defaultProfile = tokenAdmin || firstAdmin || selectedKeys[0];
+}
+
 async function wizardLoadHaPersons() {
   wizard.personsLoaded = false;
   const r = await cmd('usersHaPersons', {}).catch(() => null);
@@ -326,13 +352,7 @@ async function wizardLoadHaPersons() {
   for (const k of Object.keys(wizard.selectedPersons)) {
     if (!valid.has(k)) delete wizard.selectedPersons[k];
   }
-  const selectedKeys = Object.keys(wizard.selectedPersons);
-  if (selectedKeys.length && !Object.values(wizard.selectedPersons).includes('admin')) {
-    wizard.selectedPersons[selectedKeys[0]] = 'admin';
-  }
-  if (wizard.defaultProfile !== 'guest' && !wizard.selectedPersons[wizard.defaultProfile]) {
-    wizard.defaultProfile = selectedKeys[0] || 'u_admin';
-  }
+  wizSyncDefaultProfile();
   if (wizard.steps[wizard.i]?.id === 'users') wizardRender();
 }
 
@@ -340,18 +360,16 @@ function wizTogglePerson(entity) {
   wizard.selectedPersons = wizard.selectedPersons || {};
   if (wizard.selectedPersons[entity]) {
     delete wizard.selectedPersons[entity];
-    const remaining = Object.keys(wizard.selectedPersons);
-    if (remaining.length && !Object.values(wizard.selectedPersons).includes('admin')) {
-      wizard.selectedPersons[remaining[0]] = 'admin';
-    }
-    if (wizard.defaultProfile === entity) {
-      wizard.defaultProfile = remaining[0] || 'u_admin';
-    }
+    wizSyncDefaultProfile();
   } else {
-    const hasAdmin = Object.values(wizard.selectedPersons).includes('admin');
-    wizard.selectedPersons[entity] = hasAdmin ? 'household' : 'admin';
-    if (Object.keys(wizard.selectedPersons).length === 1) {
+    const preferred = wizPreferredAdmins(wizard.haPersons || []);
+    const role = preferred.has(entity) ? 'admin' : 'household';
+    const hadAdmin = Object.values(wizard.selectedPersons).includes('admin');
+    wizard.selectedPersons[entity] = role;
+    if (role === 'admin' && (!hadAdmin || wizard.defaultProfile === 'u_admin')) {
       wizard.defaultProfile = entity;
+    } else {
+      wizSyncDefaultProfile();
     }
   }
   wizardRender();
@@ -361,11 +379,11 @@ function wizTogglePersonRole(entity) {
   const current = wizard.selectedPersons?.[entity];
   if (!current) return;
   const next = current === 'admin' ? 'household' : 'admin';
-  if (next !== 'admin') {
-    const admins = Object.values(wizard.selectedPersons).filter((r) => r === 'admin');
-    if (admins.length <= 1) return;
-  }
   wizard.selectedPersons[entity] = next;
+  if (next === 'admin' && wizard.defaultProfile !== 'guest'
+      && wizard.selectedPersons[wizard.defaultProfile] !== 'admin') {
+    wizard.defaultProfile = entity;
+  }
   wizardRender();
 }
 
@@ -377,14 +395,15 @@ function wizToggleSelectAllPersons() {
     wizard.selectedPersons = {};
     wizard.defaultProfile = 'u_admin';
   } else {
-    list.forEach((p, idx) => {
+    const preferred = wizPreferredAdmins(list);
+    list.forEach((p) => {
       if (!wizard.selectedPersons[p.entity]) {
-        const hasAdmin = Object.values(wizard.selectedPersons).includes('admin');
-        wizard.selectedPersons[p.entity] = hasAdmin && idx > 0 ? 'household' : 'admin';
+        wizard.selectedPersons[p.entity] = preferred.has(p.entity) ? 'admin' : 'household';
       }
     });
-    if (wizard.defaultProfile !== 'guest' && !wizard.selectedPersons[wizard.defaultProfile]) {
-      wizard.defaultProfile = list[0]?.entity || 'u_admin';
+    if (wizard.defaultProfile !== 'guest') {
+      wizard.defaultProfile = 'u_admin';
+      wizSyncDefaultProfile();
     }
   }
   wizardRender();
@@ -681,6 +700,11 @@ export function wizardSteps() {
     nextLabel: () => Object.keys(wizard.selectedPersons || {}).length === 0
       ? t('commonSkip')
       : t('commonNext'),
+    canNext: () => {
+      const sel = wizard.selectedPersons || {};
+      const keys = Object.keys(sel);
+      return keys.length === 0 || Object.values(sel).includes('admin');
+    },
     body: (b) => {
       if (wizard.personsLoaded === undefined) {
         wizardLoadHaPersons();
@@ -775,6 +799,11 @@ export function wizardSteps() {
       if (!selectedKeys.length) {
         wizardHint(b, t('setupUsersSkipHint'));
       } else {
+        if (!Object.values(wizard.selectedPersons).includes('admin')) {
+          const warn = wizardHint(b, t('usersImportChooseAdmin'));
+          warn.style.color = 'var(--error)';
+          warn.style.paddingTop = '4px';
+        }
         wizardHeading(b, t('setupUsersDefaultHeading'));
         const defCard = wizardCard(b);
         const options = [
@@ -802,9 +831,13 @@ export function wizardSteps() {
     },
     next: async () => {
       const selected = wizard.selectedPersons || {};
+      const keys = Object.keys(selected);
+      if (keys.length && !Object.values(selected).includes('admin')) {
+        throw wizFail(t('usersImportChooseAdmin'), '');
+      }
       await cmd('usersImportHaPersons', {
         replaceSetup: true,
-        entities: Object.keys(selected),
+        entities: keys,
         roles: selected,
         defaultProfile: wizard.defaultProfile || 'u_admin',
       });

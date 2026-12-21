@@ -52,6 +52,7 @@ void main() {
     List<MaUserRecord>? maUsers,
     Future<List<String>?> Function(String? userId)? fetchMaPlaylists,
     Future<String?> Function(String maUserId, String label)? createMaToken,
+    HaAuthInfo? haAuthInfo,
     Duration idleUnit = const Duration(milliseconds: 40),
   }) async {
     SharedPreferences.setMockInitialValues({});
@@ -74,6 +75,7 @@ void main() {
       fetchMaUsers: maUsers == null ? null : () async => maUsers,
       fetchMaPlaylists: fetchMaPlaylists,
       createMaToken: createMaToken,
+      fetchHaAuthInfo: haAuthInfo == null ? null : () async => haAuthInfo,
       idleRevertUnit: idleUnit,
     );
     await users.init();
@@ -826,6 +828,91 @@ void main() {
     await tester.pumpAndSettle();
     expect(container.users.userById(createdMaya.id)!.requirePinToSwitch, isTrue);
   });
+
+  testWidgets(
+    'Import from Home Assistant dialog lets user confirm Admin role without alphabetical assumption on Echo Show 5',
+    (tester) async {
+      // Echo Show 5 landscape resolution (787x393) to verify fluid layout with zero overflow.
+      tester.view.physicalSize = const Size(787, 393);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      });
+
+      SharedPreferences.setMockInitialValues({});
+      final container = AppContainer();
+      await container.settings.init();
+      await container.settings.set(defs.usersIdleRevertMinutes, '0');
+      container.users.debugSetHaHooks(
+        fetchHaStates: () async => const [
+          {
+            'entity_id': 'person.alice',
+            'state': 'home',
+            'attributes': {'friendly_name': 'Alice'},
+          },
+          {
+            'entity_id': 'person.dima',
+            'state': 'home',
+            'attributes': {'friendly_name': 'Dima'},
+          },
+        ],
+        fetchHaAuthInfo: () async =>
+            (currentUserId: null, adminUserIds: const <String>{}),
+      );
+      await container.users.init();
+      addTearDown(() async {
+        await container.users.dispose();
+      });
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: UsersSettingsPanel(container: container),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.ensureVisible(find.text('Import from Home Assistant'));
+      await tester.tap(find.text('Import from Home Assistant'));
+      await tester.pumpAndSettle();
+
+      // With no HA token owner or HA admin match across multiple people, both start as Household,
+      // the prompt asks to choose at least one Admin user and Import is disabled.
+      expect(find.text('Choose at least one Admin user.'), findsOneWidget);
+      expect(find.widgetWithText(ActionChip, 'Household'), findsNWidgets(2));
+      final importBtnBefore = tester.widget<FilledButton>(
+        find.widgetWithText(FilledButton, 'Import'),
+      );
+      expect(importBtnBefore.onPressed, isNull);
+
+      // Tap Dima's Household chip (the second row) to promote Dima to Admin.
+      await tester.tap(find.widgetWithText(ActionChip, 'Household').at(1));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Choose at least one Admin user.'), findsNothing);
+      final importBtnAfter = tester.widget<FilledButton>(
+        find.widgetWithText(FilledButton, 'Import'),
+      );
+      expect(importBtnAfter.onPressed, isNotNull);
+
+      await tester.tap(find.widgetWithText(FilledButton, 'Import'));
+      await tester.pumpAndSettle();
+
+      final alice = container.users.users.value.firstWhere(
+        (u) => u.name == 'Alice',
+      );
+      final dima = container.users.users.value.firstWhere(
+        (u) => u.name == 'Dima',
+      );
+      expect(alice.roleId, householdRoleId);
+      expect(dima.roleId, adminRoleId);
+      expect(container.users.defaultUser.id, dima.id);
+    },
+  );
 
   test(
     'enforces switchProfiles permission defaults on Admin, Household, Guest and Restricted',
@@ -2390,6 +2477,118 @@ void main() {
         expect(users.resolvedPersonForTodo('todo.groceries'), '');
 
         await users.dispose();
+        await settings.dispose();
+        await bus.dispose();
+      },
+    );
+
+    test(
+      'prefers Home Assistant token owner or HA admins over alphabetical order when importing persons',
+      () async {
+        // Dima is second alphabetically after Alice, and Dima owns the HA token.
+        final users = await bootUsers(
+          haStates: const [
+            {
+              'entity_id': 'person.alice',
+              'state': 'home',
+              'attributes': {'friendly_name': 'Alice', 'user_id': 'ha_alice'},
+            },
+            {
+              'entity_id': 'person.dima',
+              'state': 'home',
+              'attributes': {'friendly_name': 'Dima', 'user_id': 'ha_dima'},
+            },
+          ],
+          haAuthInfo: (
+            currentUserId: 'ha_dima',
+            adminUserIds: const {'ha_alice', 'ha_dima'},
+          ),
+        );
+
+        final listed = await commands.execute('usersHaPersons', const {});
+        expect(listed.ok, isTrue);
+        final listData = listed.data as Map;
+        expect(listData['needsAdmin'], isTrue);
+        final listedPersons = (listData['persons'] as List).cast<Map>();
+        expect(listedPersons[0]['entity'], 'person.alice');
+        expect(listedPersons[0]['isHaAdmin'], isTrue);
+        expect(listedPersons[0]['isTokenOwner'], isNull);
+        expect(listedPersons[1]['entity'], 'person.dima');
+        expect(listedPersons[1]['isHaAdmin'], isTrue);
+        expect(listedPersons[1]['isTokenOwner'], isTrue);
+
+        final imported = await commands.execute(
+          'usersImportHaPersons',
+          const {},
+        );
+        expect(imported.ok, isTrue);
+        final alice = users.users.value.firstWhere((u) => u.name == 'Alice');
+        final dima = users.users.value.firstWhere((u) => u.name == 'Dima');
+        expect(alice.roleId, householdRoleId);
+        expect(dima.roleId, adminRoleId);
+        expect(users.defaultUser.id, dima.id);
+
+        // Once a real Admin user exists, needsAdmin becomes false.
+        final listedAfter = await commands.execute('usersHaPersons', const {});
+        expect((listedAfter.data as Map)['needsAdmin'], isFalse);
+
+        await users.dispose();
+        await settings.dispose();
+        await bus.dispose();
+
+        // Dedicated kiosk token (not linked to any person.*) falls back to HA is_admin users
+        // and honors explicit per-entity role overrides from the import dialog.
+        final users2 = await bootUsers(
+          haStates: const [
+            {
+              'entity_id': 'person.alice',
+              'state': 'home',
+              'attributes': {'friendly_name': 'Alice', 'user_id': 'ha_alice'},
+            },
+            {
+              'entity_id': 'person.dima',
+              'state': 'home',
+              'attributes': {'friendly_name': 'Dima', 'user_id': 'ha_dima'},
+            },
+            {
+              'entity_id': 'person.leo',
+              'state': 'home',
+              'attributes': {'friendly_name': 'Leo', 'user_id': 'ha_leo'},
+            },
+          ],
+          haAuthInfo: (
+            currentUserId: 'ha_kiosk_service',
+            adminUserIds: const {'ha_kiosk_service', 'ha_dima'},
+          ),
+        );
+
+        final imported2 = await commands.execute('usersImportHaPersons', {
+          'entities': ['person.alice', 'person.dima', 'person.leo'],
+          'roles': {
+            'person.alice': 'household',
+            'person.dima': 'admin',
+            'person.leo': 'household',
+          },
+        });
+        expect(imported2.ok, isTrue);
+        expect(
+          users2.users.value.firstWhere((u) => u.name == 'Alice').roleId,
+          householdRoleId,
+        );
+        expect(
+          users2.users.value.firstWhere((u) => u.name == 'Dima').roleId,
+          adminRoleId,
+        );
+        expect(
+          users2.users.value.firstWhere((u) => u.name == 'Leo').roleId,
+          householdRoleId,
+        );
+        expect(
+          users2.defaultUser.name,
+          'Dima',
+        );
+
+        await users2.dispose();
         await settings.dispose();
         await bus.dispose();
       },

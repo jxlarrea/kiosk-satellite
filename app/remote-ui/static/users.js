@@ -616,9 +616,25 @@ function openPinPrompt(user) {
 
 /* ---- Import from Home Assistant ---- */
 
+function preferredImportAdmins(list, needsAdmin) {
+  if (!Array.isArray(list) || !list.length) return new Set();
+  if (!needsAdmin) {
+    return new Set(
+      list.filter((p) => p.isTokenOwner || p.isHaAdmin).map((p) => p.entity),
+    );
+  }
+  const tokenOwners = list.filter((p) => p.isTokenOwner).map((p) => p.entity);
+  if (tokenOwners.length) return new Set(tokenOwners);
+  const haAdmins = list.filter((p) => p.isHaAdmin).map((p) => p.entity);
+  if (haAdmins.length) return new Set(haAdmins);
+  if (list.length === 1) return new Set([list[0].entity]);
+  return new Set();
+}
+
 async function openImportModal() {
   const r = await cmd('usersHaPersons', {}, { timeoutMs: 12000 }).catch(() => null);
   const persons = Array.isArray(r?.data?.persons) ? r.data.persons : [];
+  const needsAdmin = !!r?.data?.needsAdmin;
   const unlinked = persons.filter((p) => !p.linkedUserId);
   if (!unlinked.length) {
     showToast({
@@ -631,41 +647,114 @@ async function openImportModal() {
     return;
   }
 
-  const selected = new Set(unlinked.map((p) => p.entity));
+  const rolesList = status?.roles || [];
+  const adminRole = rolesList.find((x) => x.id === 'admin') || { id: 'admin', name: 'Admin' };
+  const nonAdminRole = rolesList.find((x) => x.id === 'household')
+    || rolesList.find((x) => x.id !== 'guest' && !x.permissions?.admin)
+    || { id: 'household', name: 'Household' };
+  const preferredAdmins = preferredImportAdmins(unlinked, needsAdmin);
+  const selectedRoles = new Map(
+    unlinked.map((p) => [p.entity, preferredAdmins.has(p.entity) ? adminRole.id : nonAdminRole.id]),
+  );
+
   const shell = modalShell({
     title: ut('usersImportHa', 'Import from Home Assistant'),
-    width: 460,
+    width: 520,
     onDismiss: () => shell.close(),
   });
 
   let importBtn = null;
+  const warnRow = hintRow(
+    ut('usersImportChooseAdmin', 'Choose at least one Admin user.'),
+    { warn: true },
+  );
+  warnRow.style.margin = '12px 0 0';
+
+  const rowRefs = new Map();
+  const syncModalState = () => {
+    const hasAdmin = [...selectedRoles.values()].includes(adminRole.id);
+    const missingAdmin = needsAdmin && selectedRoles.size > 0 && !hasAdmin;
+    warnRow.hidden = !missingAdmin;
+    if (importBtn) {
+      importBtn.disabled = selectedRoles.size === 0 || missingAdmin;
+    }
+    rowRefs.forEach((ref, entity) => {
+      const roleId = selectedRoles.get(entity);
+      const checked = !!roleId;
+      const isAdmin = roleId === adminRole.id;
+      ref.sw.input.checked = checked;
+      ref.chip.hidden = !checked;
+      ref.chip.textContent = `${isAdmin ? roleLabel(adminRole) : roleLabel(nonAdminRole)} \u25BE`;
+      ref.chip.style.borderColor = isAdmin ? 'var(--primary)' : '';
+      ref.chip.style.color = isAdmin ? 'var(--primary)' : '';
+    });
+  };
+
   unlinked.forEach((p) => {
-    const sw = switchControl(true, p.name || p.entity, (input) => {
-      if (input.checked) selected.add(p.entity);
-      else selected.delete(p.entity);
-      if (importBtn) importBtn.disabled = selected.size === 0;
+    const chip = document.createElement('button');
+    chip.type = 'button';
+    chip.className = 'btn-ghost';
+    chip.style.cssText = 'height:30px; width:auto; padding:0 12px; font-size:12px; border-radius:999px; flex-shrink:0;';
+    chip.addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      const cur = selectedRoles.get(p.entity);
+      if (!cur) return;
+      selectedRoles.set(p.entity, cur === adminRole.id ? nonAdminRole.id : adminRole.id);
+      syncModalState();
     });
-    const sub = p.groundControlId
-      ? `${p.entity} · ${ut('usersBadgeGroundControl', 'Ground Control')}`
-      : p.entity;
-    const row = cameraListRow(p.name || p.entity, sub, [sw.el], {
-      onClick: () => {
-        sw.input.checked = !sw.input.checked;
-        sw.input.dispatchEvent(new Event('change'));
-      },
+
+    const toggleRow = (checked) => {
+      if (checked) {
+        if (!selectedRoles.has(p.entity)) {
+          selectedRoles.set(
+            p.entity,
+            preferredAdmins.has(p.entity) ? adminRole.id : nonAdminRole.id,
+          );
+        }
+      } else {
+        selectedRoles.delete(p.entity);
+      }
+      syncModalState();
+    };
+
+    const sw = switchControl(true, p.name || p.entity, (input) => toggleRow(input.checked));
+    sw.el.addEventListener('click', (ev) => ev.stopPropagation());
+
+    const subParts = [p.entity];
+    if (p.maMatched) subParts.push('Music Assistant');
+    if (p.groundControlId) subParts.push(ut('usersBadgeGroundControl', 'Ground Control'));
+    const row = cameraListRow(p.name || p.entity, subParts.join(' · '), [chip, sw.el], {
+      onClick: () => toggleRow(!selectedRoles.has(p.entity)),
     });
+    row.classList.add('calendar-row');
+    row.querySelector('.camera-row-main').prepend(
+      avatarDisc({
+        name: p.name || p.entity,
+        color: p.color,
+        personEntity: p.entity,
+        picture: p.picture !== false,
+      }),
+    );
+    rowRefs.set(p.entity, { sw, chip });
     shell.body.appendChild(row);
   });
 
+  shell.body.appendChild(warnRow);
+
   const cancel = button(ut('commonCancel', 'Cancel'), 'btn-text', () => shell.close());
   importBtn = button(ut('usersImportAction', 'Import'), 'btn-primary', async () => {
-    if (!selected.size) return;
+    if (!selectedRoles.size) return;
+    if (needsAdmin && ![...selectedRoles.values()].includes(adminRole.id)) return;
     importBtn.disabled = true;
-    const ok = await exec('usersImportHaPersons', { entities: [...selected] });
+    const ok = await exec('usersImportHaPersons', {
+      entities: [...selectedRoles.keys()],
+      roles: Object.fromEntries(selectedRoles),
+    });
     if (ok) shell.close();
-    else importBtn.disabled = false;
+    else syncModalState();
   });
   shell.foot.append(cancel, importBtn);
+  syncModalState();
 }
 
 /* ---- Second-level User Add / Edit Settings Subpage ---- */

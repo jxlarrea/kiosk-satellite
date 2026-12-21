@@ -246,5 +246,6 @@
   "mediaQuickControlsSection": "Быстрое управление",
   "pluginQuickControls": "Быстрое управление",
   "pluginShowInQuickControls": "Показывать в Быстром управлении",
-  "pluginAlsoAvailableWhileLockedQc": "Также доступно при блокировке, если Быстрое управление разрешено."
+  "pluginAlsoAvailableWhileLockedQc": "Также доступно при блокировке, если Быстрое управление разрешено.",
+  "usersImportChooseAdmin": "Выберите хотя бы одного пользователя с ролью Администратор."
 }

@@ -246,5 +246,6 @@
   "mediaQuickControlsSection": "Gyorsvezérlés",
   "pluginQuickControls": "Gyorsvezérlés",
   "pluginShowInQuickControls": "Megjelenítés a Gyorsvezérlésben",
-  "pluginAlsoAvailableWhileLockedQc": "Zárolt állapotban is elérhető, ha a Gyorsvezérlés engedélyezett."
+  "pluginAlsoAvailableWhileLockedQc": "Zárolt állapotban is elérhető, ha a Gyorsvezérlés engedélyezett.",
+  "usersImportChooseAdmin": "Válassz legalább egy Adminisztrátor felhasználót."
 }

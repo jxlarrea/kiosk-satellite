@@ -515,6 +515,7 @@ class AppContainer {
       log,
       settings,
       groundControlPeople: () => groundControl.people,
+      haSocket: homeAssistant.createSocketClient(),
     );
     browser.startUrlOverride = () => effectiveStartUrl;
     homeAssistant.startUrlOverride = () => effectiveStartUrl;

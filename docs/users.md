@@ -15,9 +15,9 @@ During first-time setup, the optional **Users** step can import people from Home
 Any time after setup, you can rename and customize the initial **Admin** user, create users one by one with **Add user** or bring everyone over at once with **Import from Home Assistant**:
 
 1. Tap **Import from Home Assistant** to read every `person.*` entity on your Home Assistant server.
-2. Pick the people to import. Each imported user keeps their Home Assistant `person` entity, user ID and profile photo.
+2. Pick the people to import and review each selected person's **Admin** or **Household** role right in the dialog. Each imported user keeps their Home Assistant `person` entity, user ID and profile photo.
 3. If Music Assistant or [Ground Control](ground-control.md) is set up, matching accounts are linked automatically by display name. For each matched Music Assistant user, Kiosk Satellite also creates a personal Music Assistant token automatically when the main Music Assistant token has admin access.
-4. When the initial **Admin** profile has not been edited yet, importing from Home Assistant replaces that placeholder automatically with the first imported person as **Admin** (and **Default user on this kiosk**) while assigning the remaining imported people to **Household**.
+4. When the initial **Admin** profile has not been edited yet, importing from Home Assistant replaces that placeholder automatically, pre-selecting **Admin** from the owner of Kiosk Satellite's Home Assistant access token or Home Assistant administrator accounts (or asking you to choose at least one **Admin** user before importing when no account match is found) and setting **Default user on this kiosk** to that administrator.
 
 Opening a user opens a live auto-saving settings page grouped by feature:
 

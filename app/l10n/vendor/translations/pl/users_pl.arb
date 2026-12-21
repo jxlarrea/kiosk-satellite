@@ -246,5 +246,6 @@
   "mediaQuickControlsSection": "Szybkie ustawienia",
   "pluginQuickControls": "Szybkie ustawienia",
   "pluginShowInQuickControls": "Pokaż w Szybkich ustawieniach",
-  "pluginAlsoAvailableWhileLockedQc": "Dostępne także przy zablokowanym kiosku, jeśli Szybkie ustawienia są dozwolone."
+  "pluginAlsoAvailableWhileLockedQc": "Dostępne także przy zablokowanym kiosku, jeśli Szybkie ustawienia są dozwolone.",
+  "usersImportChooseAdmin": "Wybierz co najmniej jednego użytkownika z rolą Administrator."
 }
