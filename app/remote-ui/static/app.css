@@ -614,6 +614,8 @@
      control takes the rest, instead of the two splitting the row and
      leaving a dead gap in the middle. */
   #tab-dashboard .row .info { flex: none; margin-right: 16px; }
+  /* The active user is a list row: its text wraps before the button. */
+  #tab-dashboard .camera-row-main .info { flex: 1; margin-right: 0; }
   #viewJump { flex: 1; max-width: none; }
 
   /* Rows: the device's list rhythm, a readable medium-weight title over a
@@ -1254,6 +1256,7 @@
     display: grid; place-items: center; color: #ffffff; font-size: 16px;
     font-weight: 700; margin-right: 14px; }
   .calendar-row .camera-row-main { display: flex; align-items: center; }
+  .icon-btn.user-switch-icon { display: none; }
   /* To-do (todo.js): a list's icon on a tint of its color, a list that is
      off or gone dimmed, and the editor's icon button and Hide row. */
   .todo-mark { display: grid; place-items: center; font-size: 0; }
@@ -1279,6 +1282,8 @@
   .calendar-swatch.custom.on { color: #ffffff; border-color: var(--outline); }
   @media (max-width: 640px) {
     .calendar-row .calendar-action { display: none; }
+    .btn-ghost.user-switch-label { display: none; }
+    .icon-btn.user-switch-icon { display: inline-flex; }
     .calendar-editor .modal-foot .btn-text { min-width: 0; padding: 0 12px; }
     .alarm-row .alarm-action { display: none; }
     /* Delete, Cancel and Save share a phone's footer: the two text

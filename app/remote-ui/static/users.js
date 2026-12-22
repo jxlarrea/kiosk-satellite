@@ -95,6 +95,14 @@ const ICON_TRASH =
   + ' stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
   + '<path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6h14"/></svg>';
 
+const ICON_SWITCH_USER =
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"'
+  + ' stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+  + '<rect x="7" y="3" width="14" height="14" rx="2"/>'
+  + '<path d="M3 7v12a2 2 0 0 0 2 2h12"/>'
+  + '<circle cx="14" cy="8" r="2"/>'
+  + '<path d="M10 14c.8-1.4 2.2-2 4-2s3.2.6 4 2"/></svg>';
+
 let status = null;
 let lastDrawnStatusJson = '';
 let loading = null;
@@ -2868,9 +2876,15 @@ function buildActiveUserRow() {
   const activeRole = (status.roles || []).find((r) => r.id === status.activeRoleId);
   const actions = [];
   if ((status.selectableIds || []).length > 1) {
-    const switchBtn = button(ut('usersSwitchUser', 'Switch user'), 'btn-ghost', openSwitchModal);
-    switchBtn.style.width = 'auto';
-    actions.push(switchBtn);
+    // The label on a wide screen, an icon button on a phone.
+    const label = ut('usersSwitchUser', 'Switch user');
+    const wide = button(label, 'btn-ghost user-switch-label', openSwitchModal);
+    wide.style.width = 'auto';
+    const narrow = button('', 'icon-btn user-switch-icon', openSwitchModal);
+    narrow.innerHTML = ICON_SWITCH_USER;
+    narrow.title = label;
+    narrow.setAttribute('aria-label', label);
+    actions.push(wide, narrow);
   }
   const activeRow = cameraListRow(
     userLabel(active),
