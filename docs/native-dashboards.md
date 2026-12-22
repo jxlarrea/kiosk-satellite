@@ -177,7 +177,7 @@ An input select or a select picks its option from a list, as in Home Assistant. 
 
 **Corner entity** picks the entity. Left empty, it is the card's own. **Corner action** gives the entity's icon or the button another action. The corner is left out of a card too narrow for it.
 
-Any Tile card can show other entities under its name, such as the temperature and the humidity of a room. Set **Secondary info** to **Entities** and add them. They show in one line, such as `27.4 °C | 46 %`. Tap one to give it a name, which goes before its state. **Color dot** picks an entity whose color shows as a dot in front of them. For a temperature it goes from blue when cold to red when hot, and for any other entity it is the color of its state.
+Any Tile card can show other entities under its name, such as the temperature and the humidity of a room. Set **Secondary info** to **Entities** and add them. They show in one line, such as `27.4 °C · 46 %`. Tap one to give it a name, which goes before its state. **Color dot** picks an entity whose color shows as a dot in front of them. For a temperature it goes from blue when cold to red when hot, and for any other entity it is the color of its state.
 
 A Heading card can show the same at its right end. Set **At the right end** to **States** for the states of its entities or to **How many are on** for a count, such as `3 of 5 on`.
 

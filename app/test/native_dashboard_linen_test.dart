@@ -743,7 +743,7 @@ void main() {
         ],
         'dot_entity': 'sensor.temp',
       }, width: 300);
-      expect(find.text('27.4 °C | Air 46 %'), findsOneWidget);
+      expect(find.text('27.4 °C · Air 46 %'), findsOneWidget);
       expect(find.text('50%'), findsNothing);
     });
 

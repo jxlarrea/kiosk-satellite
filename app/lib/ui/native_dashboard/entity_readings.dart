@@ -30,7 +30,7 @@ Color? readingDotColor(DashboardTheme t, EntityState? s) {
       : t.inactive ?? t.muted;
 }
 
-/// Readings in one line, such as `27.4 °C | 46 %`, with a dot in front
+/// Readings in one line, such as `27.4 °C · 46 %`, with a dot in front
 /// that [dot]'s state colors: what a Tile card can show under its name and
 /// a Heading card at its end. A row's own `name` goes before its reading.
 /// With [count] it is how many of the entities are on instead.
@@ -85,7 +85,7 @@ class EntityReadings extends StatelessWidget {
                     name.trim(),
                   stateText(scope, store[id]),
                 ].join(' '),
-          ].where((part) => part.isNotEmpty).join(' | ');
+          ].where((part) => part.isNotEmpty).join(' · ');
         }
         final words = Text(
           text,
