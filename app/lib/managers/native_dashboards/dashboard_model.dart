@@ -40,6 +40,7 @@ const nativeCardTypes = {
   'clock',
   'mini-media-player',
   'timers',
+  'time-alarm',
   'calendar',
   'todo',
   'profile-switcher',
@@ -888,6 +889,7 @@ class DashboardCard {
     'clock',
     'mini-media-player',
     'timers',
+    'time-alarm',
     'calendar',
     'todo',
     'profile-switcher',
@@ -948,6 +950,9 @@ class DashboardCard {
     // The kiosk's timers across the section, as tall as the timers it
     // lists.
     'timers' => (12, 2),
+    // The kiosk's alarms across the section, as tall as the alarms it
+    // lists, or one row for the next alarm alone.
+    'time-alarm' => (12, config['layout'] == 'compact' ? 1 : 3),
     // The kiosk's calendars across the section, as tall as the events
     // they list, or one row for the next event alone.
     'calendar' => (12, config['layout'] == 'compact' ? 1 : 3),

@@ -15,6 +15,7 @@ import '../../managers/native_dashboards/entity_store.dart';
 import '../../managers/native_dashboards/native_dashboard_manager.dart';
 import '../../managers/native_dashboards/plugin_cards.dart';
 import '../mdi_icon.dart';
+import 'alarm_card.dart';
 import 'calendar_card.dart';
 import 'todo_card.dart';
 import 'profile_switcher_card.dart';
@@ -518,6 +519,7 @@ class _DashboardCardViewState extends State<DashboardCardView> {
     'clock' => DigitalClockCard(card: card, scope: scope),
     'mini-media-player' => MiniMediaPlayerCard(card: card, scope: scope),
     'timers' => TimersCard(card: card, scope: scope),
+    'time-alarm' => AlarmCard(card: card, scope: scope),
     'calendar' => CalendarCard(card: card, scope: scope),
     'todo' => TodoCard(card: card, scope: scope),
     'profile-switcher' => ProfileSwitcherCard(card: card, scope: scope),

@@ -549,6 +549,14 @@ final _samples = <String, Map<String, Object?>>{
     'timer_input': 'keypad',
     'quick_timers': [1, 5, 10],
   },
+  'time-alarm': {
+    'title': 'Alarms',
+    'layout': 'tiles',
+    'alarms': 4,
+    'show_off': false,
+    'alarm_input': 'keypad',
+    'show_skip': false,
+  },
   'calendar': {
     'title': 'Family',
     'layout': 'up-next',

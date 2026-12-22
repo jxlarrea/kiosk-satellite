@@ -30,6 +30,7 @@ import 'package:kiosk_satellite/managers/native_dashboards/entity_store.dart';
 import 'package:kiosk_satellite/managers/native_dashboards/native_dashboard_manager.dart';
 import 'package:kiosk_satellite/managers/native_dashboards/plugin_cards.dart';
 import 'package:kiosk_satellite/ui/kit.dart' show KsDropdown;
+import 'package:kiosk_satellite/ui/native_dashboard/timers_card.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/confirm_dialog.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/template_cards.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/template_view.dart';
@@ -8579,7 +8580,6 @@ void main() {
       addTearDown(() => manager.timers = null);
       // None yet: the quick timers, and the plus for any length.
       await pumpCard(tester, {'type': 'timers'});
-      expect(find.text('Timers'), findsOneWidget);
       expect(find.text('No timers'), findsNothing);
       for (final label in ['1 min', '5 min', '10 min', '15 min']) {
         expect(find.text(label), findsOneWidget);
@@ -8703,6 +8703,70 @@ void main() {
       expect(find.text('1 min'), findsNothing);
       expect(find.bySemanticsLabel('Set a timer'), findsNothing);
       expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a Timers card with a blank title has no header', (
+      tester,
+    ) async {
+      final timers = _FakeTimers();
+      manager.timers = timers;
+      addTearDown(() => manager.timers = null);
+      final clock = find.byWidgetPredicate(
+        (w) => w is MdiIcon && w.name == 'mdi:timer-outline',
+      );
+      final plus = find.bySemanticsLabel('Set a timer');
+      final cross = find.bySemanticsLabel('Cancel');
+      for (final width in [170.0, 196.0, 400.0, 900.0]) {
+        for (final quick in <Object?>[
+          null,
+          false,
+          [1, 2, 3, 5, 10, 60],
+        ]) {
+          for (final input in ['buttons', 'keypad']) {
+            final why = '$width $quick $input';
+            final config = {
+              'type': 'timers',
+              'title': ' ',
+              'quick_timers': ?quick,
+              'timer_input': input,
+            };
+            await pumpCard(tester, config, width: width, height: 700);
+            final chips = quick == false
+                ? 0
+                : quick is List
+                ? quick.length
+                : 4;
+            expect(find.text('Timers'), findsNothing, reason: why);
+            // One on each quick timer and none in a header.
+            expect(clock, findsNWidgets(chips), reason: why);
+            expect(plus, findsOneWidget, reason: why);
+            // The new timer has its own cross.
+            await tester.tap(plus);
+            await tester.pump();
+            expect(find.text('Start'), findsOneWidget, reason: why);
+            expect(plus, findsNothing, reason: why);
+            await tester.tap(cross);
+            await tester.pump();
+            expect(find.text('Start'), findsNothing, reason: why);
+            expect(plus, findsOneWidget, reason: why);
+            expect(tester.takeException(), isNull, reason: why);
+          }
+        }
+      }
+      // With a title the header has the icon, the plus and the cross.
+      await pumpCard(tester, {'type': 'timers', 'title': 'Kitchen'});
+      expect(find.text('Kitchen'), findsOneWidget);
+      expect(clock, findsNWidgets(5));
+      expect(plus, findsOneWidget);
+      await tester.tap(plus);
+      await tester.pumpAndSettle();
+      expect(cross, findsOneWidget);
+      // The height the view guesses before the card has drawn.
+      final m = DashboardMetrics.of(ScreenClass.regular);
+      double guess(String title) => TimersSizes(m).estimate(
+        DashboardCard.fromJson({'type': 'timers', 'title': title}, 'g'),
+      );
+      expect(guess('Kitchen') - guess(''), m.disc + m.gap);
     });
 
     testWidgets('a card measures itself again once its settings change', (
@@ -9777,9 +9841,15 @@ void main() {
         manager.showMoreInfo('climate.office');
         await tester.pumpAndSettle();
 
-        expect(find.byKey(const ValueKey('climate-preset_mode')), findsOneWidget);
+        expect(
+          find.byKey(const ValueKey('climate-preset_mode')),
+          findsOneWidget,
+        );
         expect(find.byKey(const ValueKey('climate-fan_mode')), findsOneWidget);
-        expect(find.byKey(const ValueKey('climate-swing_mode')), findsOneWidget);
+        expect(
+          find.byKey(const ValueKey('climate-swing_mode')),
+          findsOneWidget,
+        );
         expect(
           find.byKey(const ValueKey('climate-swing_horizontal_mode')),
           findsNothing,

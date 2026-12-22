@@ -44,6 +44,11 @@ String quickTimerLabel(UiStrings l, int minutes) =>
     ? l.nativeDashboardsTimerHours('${minutes ~/ 60}')
     : l.nativeDashboardsTimerMinutes('$minutes');
 
+/// The title written over a Timers or a Time Alarm card. Blank leaves the
+/// header out.
+String cardTitleOf(Map<String, dynamic> card) =>
+    '${card['title'] ?? ''}'.trim();
+
 /// How a Timers card draws each timer: a bar under its time, its row or
 /// tile filling with what is left, a dial of ticks, or flip cards.
 const timersStyles = ['bar', 'fill', 'ring', 'flip'];
@@ -84,11 +89,11 @@ class TimersSizes {
   /// columns.
   double tile(String style) => (style == 'flip' ? 230 : 150) * m.rowHeight / 56;
 
-  /// The header and the quick timers, as the card stands with no timer.
+  /// The header, for a card with a title, and the quick timers, as the card
+  /// stands with no timer.
   double estimate(DashboardCard card) =>
       2 * pad +
-      header +
-      gap +
+      (cardTitleOf(card.config).isEmpty ? 0 : header + gap) +
       (quickTimersOf(card).isEmpty ? m.name * 1.4 : chip);
 }
 
@@ -298,7 +303,7 @@ class _TimersCardState extends State<TimersCard>
     final canStart = timers != null && timers.enabled && timers.canStart;
     final composing = canStart && _seconds != null;
     final quick = canStart ? quickTimersOf(widget.card) : const <int>[];
-    final title = '${config['title'] ?? ''}'.trim();
+    final title = cardTitleOf(config);
     final ctl = t.controls;
     final red = t.namedColor('red') ?? const Color(0xFFE5484D);
     final amber = t.namedColor('amber') ?? const Color(0xFFFFB300);
@@ -574,7 +579,7 @@ class _TimersCardState extends State<TimersCard>
       final ticks = size > z.row * 1.5 ? 60 : 36;
       CustomPaint paint(double glow) => CustomPaint(
         size: Size.square(size),
-        painter: _DialPainter(
+        painter: TickDialPainter(
           share: x.share,
           color: x.tone,
           track: x.tone.withValues(alpha: t.dark ? .2 : .16),
@@ -1040,7 +1045,7 @@ class _TimersCardState extends State<TimersCard>
           SizedBox(width: z.gap),
           Expanded(
             child: Text(
-              title.isEmpty ? l.voiceTimers : title,
+              title,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: scope.titleText,
@@ -1077,6 +1082,68 @@ class _TimersCardState extends State<TimersCard>
         fill: t.primary,
         color: on(t.primary),
         height: z.key * .9,
+      );
+      // Start with [clear] before it. The header's cross closes a new timer
+      // and without one it has its own. A narrow card has Start in a line
+      // of its own.
+      Widget finish({Widget? clear}) => LayoutBuilder(
+        builder: (context, box) {
+          final gap = SizedBox(width: z.gap, height: z.gap);
+          final narrow = box.maxWidth < z.key * 5;
+          if (title.isNotEmpty) {
+            return clear == null
+                ? start
+                : Row(
+                    children: [
+                      clear,
+                      gap,
+                      Expanded(child: start),
+                    ],
+                  );
+          }
+          final close = narrow && clear == null
+              ? pill(
+                  label: l.commonCancel,
+                  onTap: _openComposer,
+                  fill: ctl.fill,
+                  color: ctl.icon,
+                  height: z.key * .9,
+                )
+              : button(
+                  label: l.commonCancel,
+                  onTap: _openComposer,
+                  size: z.key * .9,
+                  child: icon('mdi:close', z.key * .43, ctl.icon),
+                );
+          if (!narrow) {
+            return Row(
+              children: [
+                close,
+                gap,
+                if (clear != null) ...[clear, gap],
+                Expanded(child: start),
+              ],
+            );
+          }
+          return Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              start,
+              gap,
+              if (clear == null)
+                close
+              else
+                Row(
+                  children: [
+                    close,
+                    gap,
+                    Expanded(child: clear),
+                  ],
+                ),
+            ],
+          );
+        },
       );
       final List<Widget> parts;
       if (keypad) {
@@ -1166,20 +1233,16 @@ class _TimersCardState extends State<TimersCard>
             ],
           ),
           SizedBox(height: z.gap * .7),
-          Row(
-            children: [
-              pill(
-                label: l.commonClear,
-                onTap: _digits.isEmpty
-                    ? null
-                    : () => setState(() => _digits = ''),
-                fill: ctl.fill,
-                color: ctl.icon,
-                height: z.key * .9,
-              ),
-              SizedBox(width: z.gap),
-              Expanded(child: start),
-            ],
+          finish(
+            clear: pill(
+              label: l.commonClear,
+              onTap: _digits.isEmpty
+                  ? null
+                  : () => setState(() => _digits = ''),
+              fill: ctl.fill,
+              color: ctl.icon,
+              height: z.key * .9,
+            ),
           ),
         ];
       } else {
@@ -1229,7 +1292,7 @@ class _TimersCardState extends State<TimersCard>
             ],
           ),
           SizedBox(height: z.gap),
-          start,
+          finish(),
         ];
       }
       // Keys and buttons as wide as a hand needs on a wide card.
@@ -1252,14 +1315,31 @@ class _TimersCardState extends State<TimersCard>
       );
     }
 
+    // Without a header the plus is at the card's foot: beside the quick
+    // timers where the card has the room, else a button under them.
+    Widget setTimer() => pill(
+      label: l.voiceTimerSetATimer,
+      glyph: 'mdi:plus',
+      onTap: _openComposer,
+      fill: ctl.fill,
+      color: ctl.icon,
+      height: z.chip,
+    );
+
     // Up to four share the card's width, more wrap onto new lines.
-    Widget chips() {
+    Widget chips({bool plus = false}) {
       Widget chip(int minutes) => _Chip(
         label: quickTimerLabel(l, minutes),
         glyph: 'mdi:timer-outline',
         height: z.chip,
         scope: scope,
         onTap: () => unawaited(_start(minutes * 60)),
+      );
+      Widget add() => button(
+        label: l.voiceTimerSetATimer,
+        onTap: _openComposer,
+        size: z.chip,
+        child: icon('mdi:plus', z.chip * .54, ctl.icon),
       );
       return quick.length <= 4
           ? Row(
@@ -1268,44 +1348,64 @@ class _TimersCardState extends State<TimersCard>
                   if (i > 0) SizedBox(width: z.gap * .6),
                   Expanded(child: chip(minutes)),
                 ],
+                if (plus) ...[SizedBox(width: z.gap * .6), add()],
               ],
             )
           : Wrap(
               spacing: z.gap * .6,
               runSpacing: z.gap * .6,
-              children: [for (final minutes in quick) chip(minutes)],
+              children: [
+                for (final minutes in quick) chip(minutes),
+                if (plus) add(),
+              ],
             );
     }
 
+    Widget foot() => LayoutBuilder(
+      builder: (context, box) {
+        if (title.isNotEmpty) return chips();
+        if (quick.isEmpty) return setTimer();
+        final each = (box.maxWidth - z.chip) / quick.length - z.gap * .6;
+        return quick.length > 4 || each >= z.chip * 1.8
+            ? chips(plus: true)
+            : Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  chips(),
+                  SizedBox(height: z.gap),
+                  setTimer(),
+                ],
+              );
+      },
+    );
+
+    // One under the other with a gap between.
+    final parts = [
+      if (title.isNotEmpty) ...[header(), if (composing) composer()],
+      if (list.isNotEmpty)
+        if (vertical) tiles(list) else for (final timer in list) row(timer)
+      else if (!composing && quick.isEmpty)
+        // No timer and none to start here: say so.
+        Text(
+          l.voiceTimersEmpty,
+          maxLines: 1,
+          style: scope.secondaryText.copyWith(height: 1.4),
+        ),
+      if (composing) ...[
+        if (title.isEmpty) composer(),
+      ] else if (quick.isNotEmpty || (canStart && title.isEmpty))
+        foot(),
+    ];
     final content = Padding(
       padding: EdgeInsets.all(z.pad),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          header(),
-          if (composing) ...[SizedBox(height: z.gap), composer()],
-          if (list.isNotEmpty) ...[
-            SizedBox(height: z.gap),
-            if (vertical)
-              tiles(list)
-            else
-              for (final (i, timer) in list.indexed) ...[
-                if (i > 0) SizedBox(height: z.gap),
-                row(timer),
-              ],
-          ] else if (!composing && quick.isEmpty) ...[
-            // No timer and none to start here: say so.
-            SizedBox(height: z.gap),
-            Text(
-              l.voiceTimersEmpty,
-              maxLines: 1,
-              style: scope.secondaryText.copyWith(height: 1.4),
-            ),
-          ],
-          if (!composing && quick.isNotEmpty) ...[
-            SizedBox(height: z.gap),
-            chips(),
+          for (final (i, part) in parts.indexed) ...[
+            if (i > 0) SizedBox(height: z.gap),
+            part,
           ],
         ],
       ),
@@ -1476,11 +1576,11 @@ class _BarPainter extends CustomPainter {
       old.glow != glow;
 }
 
-/// A dial of ticks around a timer, lit from the top clockwise for the
-/// share still to run, the last lit one longer, and all of them glowing
-/// once it rang.
-class _DialPainter extends CustomPainter {
-  _DialPainter({
+/// A dial of ticks, lit from the top clockwise for the share of the time
+/// still to run, the last lit one longer, and all of them glowing once a
+/// timer rang. The Time Alarm card's Ring draws with it too.
+class TickDialPainter extends CustomPainter {
+  TickDialPainter({
     required this.share,
     required this.color,
     required this.track,
@@ -1528,7 +1628,7 @@ class _DialPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_DialPainter old) =>
+  bool shouldRepaint(TickDialPainter old) =>
       old.share != share ||
       old.color != color ||
       old.track != track ||

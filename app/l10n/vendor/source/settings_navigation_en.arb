@@ -4888,6 +4888,117 @@
       ]
     }
   },
+  "nativeDashboardsAlarmCard": "Time Alarm",
+  "@nativeDashboardsAlarmCard": {
+    "context": "Native Dashboards:Editor",
+    "description": "Name of the native dashboard card that shows the alarms of this kiosk, in the Add card picker and over its settings. An alarm here is a wake-up alarm, not a security alarm.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsAlarmHint": "This kiosk's alarms, with a plus to set one",
+  "@nativeDashboardsAlarmHint": {
+    "context": "Native Dashboards:Editor",
+    "description": "What the Time Alarm card shows, under its name in the Add card picker: the wake-up alarms of this kiosk with a plus button that sets a new one.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsAlarmTiles": "Tiles",
+  "@nativeDashboardsAlarmTiles": {
+    "context": "Native Dashboards:Editor",
+    "description": "Time Alarm card setting: the Layout option that shows each alarm in a box of its own, side by side.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsAlarmCount": "Alarms to show",
+  "@nativeDashboardsAlarmCount": {
+    "context": "Native Dashboards:Editor",
+    "description": "Time Alarm card setting: the most alarms the card lists, All or a number. The rest are counted in a line such as +3 more.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsAlarmShowOff": "Show alarms that are off",
+  "@nativeDashboardsAlarmShowOff": {
+    "context": "Native Dashboards:Editor",
+    "description": "Time Alarm card setting: a switch. Off, the card lists only the alarms that are turned on.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsAlarmInput": "Alarm input",
+  "@nativeDashboardsAlarmInput": {
+    "context": "Native Dashboards:Editor",
+    "description": "Time Alarm card setting: how a new alarm's time is set on the card after tapping its plus, on a wheel to scroll or with a number keypad. Options are Wheel and Keypad.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsAlarmWheel": "Wheel",
+  "@nativeDashboardsAlarmWheel": {
+    "context": "Native Dashboards:Editor",
+    "description": "Time Alarm card setting, an option of Alarm input: the hour and the minute are picked by scrolling, as on the Alarms screen.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsAlarmSkipped": "{day} at {time} is skipped",
+  "@nativeDashboardsAlarmSkipped": {
+    "context": "Native Dashboards",
+    "description": "On the Time Alarm card, beside an Undo button, after its Skip button was tapped: the one ring that will not happen. {day} is Today, Tomorrow or a weekday name, {time} is a clock time. Reads as Tomorrow at 6:30 AM is skipped.",
+    "x-locations": {
+      "device": [
+        "Native dashboard with a Time Alarm card"
+      ]
+    },
+    "placeholders": {
+      "day": {
+        "type": "String",
+        "example": "Tomorrow"
+      },
+      "time": {
+        "type": "String",
+        "example": "6:30 AM"
+      }
+    }
+  },
   "nativeDashboardsCalendarHint": "Coming events from your calendars",
   "@nativeDashboardsCalendarHint": {
     "context": "Native Dashboards:Editor",

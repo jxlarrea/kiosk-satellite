@@ -44,7 +44,7 @@ const ICONS = {
 // The card types by kind, as the kiosk's Add card picker groups them, with
 // their names, what they show and their icons.
 const CARD_GROUPS = [
-  ['controls', 'nativeDashboardsControls', ['tile', 'pill', 'light', 'thermostat', 'cover', 'vacuum', 'button', 'mini-media-player', 'timers', 'profile-switcher']],
+  ['controls', 'nativeDashboardsControls', ['tile', 'pill', 'light', 'thermostat', 'cover', 'vacuum', 'button', 'mini-media-player', 'timers', 'time-alarm', 'profile-switcher']],
   ['information', 'nativeDashboardsInformation', ['sensor', 'statistic', 'gauge', 'entities', 'mini-graph', 'clock-weather', 'clock', 'calendar', 'todo', 'energy-flow', 'picture-entity', 'glance', 'badges', 'map', 'template']],
   ['layout', 'nativeDashboardsLayout', ['heading', 'separator', 'navigation', 'picture', 'markdown', 'vertical-stack', 'grid', 'swipe', 'tabs', 'popup']],
 ];
@@ -72,6 +72,7 @@ const CARD_TEXT = {
   clock: ['nativeDashboardsDigitalClock', 'nativeDashboardsDigitalClockHint'],
   'mini-media-player': ['nativeDashboardsMiniMediaPlayer', 'nativeDashboardsMiniMediaPlayerHint'],
   timers: ['voiceTimers', 'nativeDashboardsTimersHint'],
+  'time-alarm': ['nativeDashboardsAlarmCard', 'nativeDashboardsAlarmHint'],
   calendar: ['calendarTitle', 'nativeDashboardsCalendarHint'],
   todo: ['todoTitle', 'nativeDashboardsTodoHint'],
   'profile-switcher': ['usersCardTitle', 'usersCardHint'],
@@ -107,6 +108,7 @@ const CARD_ICONS = {
   clock: 'M2,6A2,2 0 0,0 0,8V16A2,2 0 0,0 2,18H22A2,2 0 0,0 24,16V8A2,2 0 0,0 22,6M2,8H22V16H2M3,9V10.5H6.25L3,15H4.75L8,10.5V9M9.25,9V10.5H10.75V9M12,9V10.5H13.5V15H15V9M17,9A1,1 0 0,0 16,10V14A1,1 0 0,0 17,15H20A1,1 0 0,0 21,14V10A1,1 0 0,0 20,9M17.5,10.5H19.5V13.5H17.5M9.25,13.5V15H10.75V13.5',
   'mini-media-player': 'M16,9H13V14.5A2.5,2.5 0 0,1 10.5,17A2.5,2.5 0 0,1 8,14.5A2.5,2.5 0 0,1 10.5,12C11.07,12 11.58,12.19 12,12.5V7H16V9M19,3A2,2 0 0,1 21,5V19A2,2 0 0,1 19,21H5A2,2 0 0,1 3,19V5A2,2 0 0,1 5,3H19M5,5V19H19V5H5Z',
   timers: 'M12,20A7,7 0 0,1 5,13A7,7 0 0,1 12,6A7,7 0 0,1 19,13A7,7 0 0,1 12,20M19.03,7.39L20.45,5.97C20,5.46 19.55,5 19.04,4.56L17.62,6C16.07,4.74 14.12,4 12,4A9,9 0 0,0 3,13A9,9 0 0,0 12,22C17,22 21,17.97 21,13C21,10.88 20.26,8.93 19.03,7.39M11,14H13V8H11M15,1H9V3H15V1Z',
+  'time-alarm': 'M12,20A7,7 0 0,1 5,13A7,7 0 0,1 12,6A7,7 0 0,1 19,13A7,7 0 0,1 12,20M12,4A9,9 0 0,0 3,13A9,9 0 0,0 12,22A9,9 0 0,0 21,13A9,9 0 0,0 12,4M12.5,8H11V14L15.75,16.85L16.5,15.62L12.5,13.25V8M7.88,3.39L6.6,1.86L2,5.71L3.29,7.24L7.88,3.39M22,5.72L17.4,1.86L16.11,3.39L20.71,7.25L22,5.72Z',
   calendar: 'M19,19H5V8H19M16,1V3H8V1H6V3H5C3.89,3 3,3.89 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V5C21,3.89 20.1,3 19,3H18V1M17,12H12V17H17V12Z',
   todo: 'M3,5H9V11H3V5M5,7V9H7V7H5M11,7H21V9H11V7M11,15H21V17H11V15M5,20L1.5,16.5L2.91,15.09L5,17.17L9.59,12.59L11,14L5,20Z',
   'profile-switcher': 'M12,4A4,4 0 0,1 16,8A4,4 0 0,1 12,12A4,4 0 0,1 8,8A4,4 0 0,1 12,4M12,14C16.42,14 20,15.79 20,18V20H4V18C4,15.79 7.58,14 12,14Z',

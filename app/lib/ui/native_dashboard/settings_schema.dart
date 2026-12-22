@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 
 import '../../l10n/messages.dart';
 import '../../managers/camera/kiosk_cameras.dart';
+import '../../managers/native_dashboards/dashboard_alarms.dart';
 import '../../managers/native_dashboards/dashboard_calendar.dart';
 import '../../managers/native_dashboards/dashboard_todo.dart';
 import '../../managers/native_dashboards/dashboard_users.dart';
@@ -591,6 +592,7 @@ List<SettingGroup> cardSettings(
         type == 'clock' ||
         type == 'map' ||
         type == 'timers' ||
+        (type == 'time-alarm' && alarmLayoutOf(card) != 'compact') ||
         // One row for the next event has no room for a title.
         (type == 'calendar' && calendarLayoutOf(card) != 'compact') ||
         type == 'todo' ||
@@ -729,6 +731,7 @@ List<SettingGroup> cardSettings(
           'clock',
           'mini-media-player',
           'timers',
+          'time-alarm',
           'calendar',
           'todo',
           'profile-switcher',
@@ -766,6 +769,7 @@ List<SettingGroup> cardSettings(
           'clock',
           'mini-media-player',
           'timers',
+          'time-alarm',
           'calendar',
           'todo',
           'energy-flow',
@@ -1501,6 +1505,73 @@ List<SettingGroup> cardSettings(
                 : picked,
           );
         },
+      ),
+    ] else if (type == 'time-alarm') ...[
+      // How the card shows the alarms.
+      SettingRow(
+        id: 'layout',
+        kind: 'select',
+        title: l.nativeDashboardsLayout,
+        value: alarmLayoutOf(card),
+        options: [
+          ('list', l.todoLayoutList),
+          ('tiles', l.nativeDashboardsAlarmTiles),
+          ('next', l.alarmsNextWidget),
+          ('ring', l.nativeDashboardsGaugeRing),
+          ('flip', l.screensaverStyleFlip),
+          ('week', l.calendarViewWeek),
+          ('compact', l.mediaCompact),
+        ],
+        apply: (v) => set('layout', v == 'list' ? null : v),
+      ),
+      // All of them until a count is picked. A line counts the rest.
+      if (alarmCardListing.contains(alarmLayoutOf(card)))
+        SettingRow(
+          id: 'alarms',
+          kind: 'select',
+          title: l.nativeDashboardsAlarmCount,
+          value: '${alarmCountOf(card) ?? 'all'}',
+          options: [
+            ('all', l.entityPickerAll),
+            for (var i = 1; i <= 12; i++) ('$i', '$i'),
+          ],
+          apply: (v) => set('alarms', int.tryParse('$v')),
+        ),
+      if (const {'list', 'tiles'}.contains(alarmLayoutOf(card)))
+        toggle(
+          'show_off',
+          l.nativeDashboardsAlarmShowOff,
+          on: alarmShowsOff(card),
+          store: (v) => v ? null : false,
+        ),
+      // The plus sets an alarm on the card, on a wheel or a keypad. One
+      // row has no plus.
+      if (alarmLayoutOf(card) != 'compact')
+        SettingRow(
+          id: 'alarm_input',
+          kind: 'choice',
+          title: l.nativeDashboardsAlarmInput,
+          value: alarmKeypad(card) ? 'keypad' : 'wheel',
+          options: [
+            ('wheel', l.nativeDashboardsAlarmWheel),
+            ('keypad', l.nativeDashboardsTimerKeypad),
+          ],
+          apply: (v) => set('alarm_input', v == 'keypad' ? v : null),
+        ),
+      if (alarmCardSkipping.contains(alarmLayoutOf(card)))
+        toggle(
+          'show_skip',
+          l.settingAlarmsSkipMinutesTitle,
+          on: alarmShowsSkip(card),
+          store: (v) => v ? null : false,
+        ),
+      // The skin's accent until one is picked.
+      SettingRow(
+        id: 'color',
+        kind: 'color',
+        title: l.settingLedVoiceAccentColorTitle,
+        value: textOf(card['color']),
+        apply: (v) => set('color', v),
       ),
     ] else if (type == 'mini-media-player') ...[
       // The artwork always shows beside the track. mini-media-player's

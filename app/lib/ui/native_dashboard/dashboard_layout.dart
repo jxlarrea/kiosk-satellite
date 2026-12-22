@@ -7,6 +7,7 @@ import 'package:flutter/scheduler.dart';
 
 import '../../managers/native_dashboards/dashboard_model.dart';
 import '../../managers/native_dashboards/plugin_cards.dart';
+import 'alarm_card.dart';
 import 'calendar_card.dart';
 import 'todo_card.dart';
 import 'profile_switcher_card.dart';
@@ -308,6 +309,7 @@ double cardAutoHeight(
     'clock' => clockHeight(card, m),
     'mini-media-player' => miniPlayerHeight(card, m),
     'timers' => timersCardHeight(card, width, m),
+    'time-alarm' => alarmCardHeight(card, width, m),
     'calendar' => calendarCardHeight(card, width, m),
     'todo' => todoCardHeight(card, width, m),
     'profile-switcher' => profileSwitcherCardHeight(card, width, m),

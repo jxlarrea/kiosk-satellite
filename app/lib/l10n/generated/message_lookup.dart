@@ -4042,6 +4042,13 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'nativeDashboardsMiniMediaPlayerHint': (s) =>
       s.nativeDashboardsMiniMediaPlayerHint,
   'nativeDashboardsTimersHint': (s) => s.nativeDashboardsTimersHint,
+  'nativeDashboardsAlarmCard': (s) => s.nativeDashboardsAlarmCard,
+  'nativeDashboardsAlarmHint': (s) => s.nativeDashboardsAlarmHint,
+  'nativeDashboardsAlarmTiles': (s) => s.nativeDashboardsAlarmTiles,
+  'nativeDashboardsAlarmCount': (s) => s.nativeDashboardsAlarmCount,
+  'nativeDashboardsAlarmShowOff': (s) => s.nativeDashboardsAlarmShowOff,
+  'nativeDashboardsAlarmInput': (s) => s.nativeDashboardsAlarmInput,
+  'nativeDashboardsAlarmWheel': (s) => s.nativeDashboardsAlarmWheel,
   'nativeDashboardsCalendarHint': (s) => s.nativeDashboardsCalendarHint,
   'nativeDashboardsCalendarAgenda': (s) => s.nativeDashboardsCalendarAgenda,
   'nativeDashboardsCalendarWeekStrip': (s) =>

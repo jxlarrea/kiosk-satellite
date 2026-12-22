@@ -52,6 +52,8 @@ If you wake up before your alarm, skip it from the screensaver. Shortly before a
 
 **Skip button** under **Settings > Alarms** sets how early the button shows, 10 minutes before the alarm by default. Set it to Off to never show it. Two alarms set to the same minute are skipped together. During a sunrise, Skip also ends the sunrise. Editing a skipped alarm or turning it off and on brings its next ring back.
 
+You can also skip the next ring on a dashboard with the [Time Alarm card](native-dashboards.md#time-alarm-card). It shows which ring is skipped and has an **Undo** until its time is past.
+
 To skip from Home Assistant, press the **Skip next alarm** button the kiosk has in [ESPHome](esphome.md). It skips the next ring at any time, not only while the Skip button shows. Pressing it again skips the ring after that one.
 
 To skip one alarm and leave the others alone, use the `alarm_skip` action with that alarm's `alarm_id`. See [Alarm actions](#alarm-actions).
@@ -273,6 +275,7 @@ data:
 | `snoozed` | It was snoozed. `snoozed_until` holds when it rings again, in UTC. |
 | `stopped` | It was stopped during a ring, a snooze or a sunrise. |
 | `skipped` | Its next ring was skipped before it rang. |
+| `unskipped` | A skipped ring was brought back with **Undo**. |
 | `silenced` | Nobody stopped it before **Silence after** ran out. |
 
 `time` is the alarm's local time and `days` lists the days it repeats on, empty for a one time alarm. `device_id` is the kiosk's ESPHome device, added by Home Assistant.

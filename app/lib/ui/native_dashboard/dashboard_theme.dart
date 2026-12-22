@@ -628,7 +628,9 @@ class DashboardTheme {
       muted: scheme.onSurfaceVariant,
       primary: scheme.primary,
       fill: scheme.primary,
-      dialog: dark ? scheme.surfaceContainerHigh : scheme.surfaceContainerLowest,
+      dialog: dark
+          ? scheme.surfaceContainerHigh
+          : scheme.surfaceContainerLowest,
       inactive: scheme.outline,
       fontFamily: Ks.displayFont,
       haColors: true,
@@ -915,8 +917,14 @@ class DashboardTheme {
     );
   }
 
+  /// This theme with [color] as its accent, a card's own accent color, for
+  /// what the card would draw in the skin's.
+  DashboardTheme withAccent(Color color) => _copy(primary: color, fill: color);
+
   DashboardTheme _copy({
     bool? dark,
+    Color? primary,
+    Color? fill,
     Color? card,
     Color? cardBorder,
     Color? box,
@@ -933,8 +941,8 @@ class DashboardTheme {
     box: box ?? this.box,
     text: text ?? this.text,
     muted: muted ?? this.muted,
-    primary: primary,
-    fill: fill,
+    primary: primary ?? this.primary,
+    fill: fill ?? this.fill,
     tapSound: tapSound,
     glass: glass,
     daylight: daylight,

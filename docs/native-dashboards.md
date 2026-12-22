@@ -92,7 +92,7 @@ A setting with a number has a minus and a plus button around it. Tap the number 
 
 | Group | Cards |
 | --- | --- |
-| Controls | Tile, Pill, Light, Thermostat, Cover, Vacuum, Button and Mini media player |
+| Controls | Tile, Pill, Light, Thermostat, Cover, Vacuum, Button, Mini media player, Timers and Time Alarm |
 | Information | Sensor, Statistic, Gauge, Entities, Mini graph, Clock and weather, Digital clock, Calendar, To-do, Energy flow, Camera, Glance, Badges, Map and Template |
 | Layout | Heading, Separator, Navigation, Picture, Markdown, Stack, Grid, Swipe, Tabs and Popup |
 
@@ -272,11 +272,42 @@ A **Timers** card, under **Controls** in **Add card**, shows the kiosk's timers 
 
 - A paused timer turns amber. A finished one turns red and glows, with **Time's up** and **Dismiss**. Finished timers come first, then the running ones by when they end, and the paused ones last.
 - A running timer has a minute more (**+1**), **Pause** or **Resume** and **Cancel**.
-- The plus in the card's header sets a timer of any length on the card. **Timer input** picks how: **Buttons** starts at 5 minutes with a minute less or more and buttons that add 5, 10 and 30 minutes, and **Keypad** takes the digits from the right, as on a microwave, so 1, 3, 0 is a minute and a half. **Start** starts it and the cross closes it.
+- **Title** puts a title and a timer icon over the card. Leave it blank for a card without them.
+- The plus sets a timer of any length on the card. It is in the header of a card with a title. Without one it is beside the quick timers, or a **Set a timer** button at the foot of the card. **Timer input** picks how: **Buttons** starts at 5 minutes with a minute less or more and buttons that add 5, 10 and 30 minutes, and **Keypad** takes the digits from the right, as on a microwave, so 1, 3, 0 is a minute and a half. **Start** starts it and the cross closes it.
 - **Quick timers** picks the lengths offered as buttons under the timers, 1, 5, 10 and 15 minutes until set. One tap starts a timer of that length.
 - While you edit the dashboard and no timer runs, the card shows two sample timers so you can see the style you pick. Their buttons do nothing.
 - Starting timers needs native Voice Satellite on the kiosk, as in the Timers view. Without it the card still lists and controls the timers.
 - The card is as tall as what it shows and grows and shrinks as timers come and go. Add a **Kiosk state** condition with **Timer running** under **Visibility** to show it only while one runs.
+
+### Time Alarm card
+
+A **Time Alarm** card, under **Controls** in **Add card**, shows the kiosk's [alarms](alarms.md) on the dashboard. You can set an alarm, turn one on or off and skip the next one without leaving the page.
+
+**Layout** picks how the alarms show:
+
+| Layout | What it shows |
+| --- | --- |
+| List | A row for each alarm with its time, its name, the days it repeats on and a switch. The next one has the time until it rings. |
+| Tiles | A tile for each alarm, two to a line where the card has the room, with the seven days under the time. |
+| Next alarm | The next alarm in large text with the time until it rings, over a line for each alarm after it. |
+| Ring | The next alarm inside a dial of ticks, lit for the time left. |
+| Flip Clock | The next alarm's time on flip cards. |
+| Week | The next seven days, each with the times that ring on it. A card half a section wide shows four days. |
+| Compact | The next alarm on one row, the size of a Tile card. |
+
+- **Title** puts a title and an alarm icon over the card. Leave it blank for a card without them.
+- The plus sets an alarm on the card. It is in the header of a card with a title. Without one it is beside **Skip**, or a **Set an alarm** button at the foot of List, Tiles and a card half a section wide. **Alarm input** picks how: **Wheel** turns to the time and **Keypad** takes its digits. Pick the days it repeats on or none for a one time alarm, then tap **Set**. Tap **Edit** in the message that follows to give it a name, music or a sunrise.
+- Tap an alarm to open its details in the Alarms view.
+- **Skip** leaves out the next ring. The card then shows which ring is skipped with an **Undo** until its time is past. Turn it off with **Skip button** in the card's settings.
+- A snoozed alarm turns amber and has a **Stop** button.
+- **Accent color** colors the icon, the switches, the days, the dial, the time left and the **Set** button. The card uses the skin's accent until you pick one. A snoozed alarm stays amber.
+- **Alarms to show** sets the most alarms listed in List, Tiles and Next alarm. The rest are counted in a line such as **+3 more**.
+- **Show alarms that are off**, on until you change it, lists the alarms that are switched off in List and Tiles. The other layouts only show alarms that ring.
+- In Compact, **Set an alarm** opens the Alarms view, since one row has no room for the wheel.
+- A user whose role does not allow alarms sees them but cannot turn them on or off, set one or skip one. **Stop** still works.
+- While you edit the dashboard and no alarm is set, the card shows sample alarms so you can see the layout you pick.
+- Times follow **24-hour clock** under **Settings > Alarms**.
+- The card is as tall as what it shows. Add a **Kiosk state** condition with **Alarm ringing** under **Visibility** to show a card only while one rings.
 
 ### Calendar card
 

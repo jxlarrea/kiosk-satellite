@@ -819,6 +819,7 @@ const editableCardTypes = [
   'clock',
   'mini-media-player',
   'timers',
+  'time-alarm',
   'calendar',
   'todo',
   'profile-switcher',

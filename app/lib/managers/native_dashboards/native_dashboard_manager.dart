@@ -16,6 +16,7 @@ import '../home_assistant/forecast.dart';
 import '../kiosk/kiosk_link.dart';
 import '../camera/kiosk_cameras.dart';
 import 'dashboard_builder.dart';
+import 'dashboard_alarms.dart';
 import 'dashboard_calendar.dart';
 import 'dashboard_todo.dart';
 import 'dashboard_users.dart';
@@ -868,6 +869,9 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
 
   /// The kiosk's timers, for the Timers card. Set by the container.
   DashboardTimers? timers;
+
+  /// The kiosk's alarms, for the Time Alarm card. Set by the container.
+  DashboardAlarms? alarms;
 
   /// The kiosk's calendars, for the Calendar card. Set by the container.
   DashboardCalendar? calendar;

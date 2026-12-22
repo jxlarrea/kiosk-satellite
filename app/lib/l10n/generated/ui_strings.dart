@@ -3957,6 +3957,14 @@ class UiStrings {
   String get nativeDashboardsMiniMediaPlayer => _msg('nativeDashboardsMiniMediaPlayer');
   String get nativeDashboardsMiniMediaPlayerHint => _msg('nativeDashboardsMiniMediaPlayerHint');
   String get nativeDashboardsTimersHint => _msg('nativeDashboardsTimersHint');
+  String get nativeDashboardsAlarmCard => _msg('nativeDashboardsAlarmCard');
+  String get nativeDashboardsAlarmHint => _msg('nativeDashboardsAlarmHint');
+  String get nativeDashboardsAlarmTiles => _msg('nativeDashboardsAlarmTiles');
+  String get nativeDashboardsAlarmCount => _msg('nativeDashboardsAlarmCount');
+  String get nativeDashboardsAlarmShowOff => _msg('nativeDashboardsAlarmShowOff');
+  String get nativeDashboardsAlarmInput => _msg('nativeDashboardsAlarmInput');
+  String get nativeDashboardsAlarmWheel => _msg('nativeDashboardsAlarmWheel');
+  String nativeDashboardsAlarmSkipped(String day, String time) => _fmt('nativeDashboardsAlarmSkipped', <String, String>{'day': day, 'time': time});
   String get nativeDashboardsCalendarHint => _msg('nativeDashboardsCalendarHint');
   String get nativeDashboardsCalendarAgenda => _msg('nativeDashboardsCalendarAgenda');
   String get nativeDashboardsCalendarWeekStrip => _msg('nativeDashboardsCalendarWeekStrip');

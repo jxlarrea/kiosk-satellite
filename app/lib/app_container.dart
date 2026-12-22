@@ -63,12 +63,14 @@ import 'managers/fleet/fleet_manager.dart';
 import 'managers/fleet/fleet_sync_manager.dart';
 import 'managers/intercom/intercom_manager.dart';
 import 'managers/alarms/alarm_manager.dart';
+import 'managers/alarms/alarm_model.dart';
 import 'managers/calendar/calendar_manager.dart';
 import 'managers/calendar/calendar_model.dart';
 import 'managers/todo/todo_manager.dart';
 import 'managers/todo/todo_model.dart';
 import 'managers/camera/kiosk_cameras.dart';
 import 'managers/native_dashboards/dashboard_media.dart';
+import 'managers/native_dashboards/dashboard_alarms.dart';
 import 'managers/native_dashboards/dashboard_calendar.dart';
 import 'managers/native_dashboards/dashboard_todo.dart';
 import 'managers/native_dashboards/dashboard_users.dart';
@@ -311,17 +313,16 @@ class AppContainer {
       ..runAction = gestures.runPluginSettingAction
       ..player = kioskMedia;
     pluginActionNames = plugins.actionNames;
-    pluginViews =
-        PluginViewsManager(plugins, commands.as('plugin_views'))
-          ..registerCommands(isLockedDown: () => kiosk.lockdownActive)
-          ..onWakeForOpen = (() async {
-            await commands.execute('stopScreensaver', const {});
-          })
-          ..onRequestClose = (() {
-            if (!(compassCloseToCenter?.call('plugin_view') ?? false)) {
-              pluginViews.hideView();
-            }
-          });
+    pluginViews = PluginViewsManager(plugins, commands.as('plugin_views'))
+      ..registerCommands(isLockedDown: () => kiosk.lockdownActive)
+      ..onWakeForOpen = (() async {
+        await commands.execute('stopScreensaver', const {});
+      })
+      ..onRequestClose = (() {
+        if (!(compassCloseToCenter?.call('plugin_view') ?? false)) {
+          pluginViews.hideView();
+        }
+      });
     pluginViewNames = (id) {
       final spec = pluginViews.byId(id);
       return spec == null ? null : (plugin: spec.pluginName, title: spec.title);
@@ -427,6 +428,7 @@ class AppContainer {
           ..runKioskAction = gestures.runGestureAction
           ..media = kioskMedia
           ..timers = _KioskDashboardTimers(this)
+          ..alarms = _KioskDashboardAlarms(this)
           ..calendar = _KioskDashboardCalendar(this)
           ..todo = _KioskDashboardTodo(this)
           ..users = _KioskDashboardUsers(this)
@@ -584,14 +586,14 @@ class AppContainer {
     screensaver.allowedFaceInView = users.anyAllowedUserInView;
     motion.handsHeldOverride = () => users.rolePermissionsEnforced
         ? !(users.activeRole.permissions.gestures ||
-            (users.multiUserConfigured && groundControl.faceRecognition))
+              (users.multiUserConfigured && groundControl.faceRecognition))
         : false;
     gestures.touchAndClapsAllowed = () => users.rolePermissionsEnforced
         ? users.activeRole.permissions.gestures
         : true;
     gestures.fingerCameraArmed = () => users.rolePermissionsEnforced
         ? (users.activeRole.permissions.gestures ||
-            (users.multiUserConfigured && groundControl.faceRecognition))
+              (users.multiUserConfigured && groundControl.faceRecognition))
         : true;
     gestures.fingersAllowedForFaces = (inView) => users.allowsFingerGestures(
       facesInView: inView,
@@ -1625,6 +1627,122 @@ class _KioskDashboardTimers implements DashboardTimers {
   @override
   void setRemaining(String id, int seconds) =>
       c.voiceTimers.setRemaining(id, seconds);
+}
+
+class _KioskDashboardAlarms extends ChangeNotifier implements DashboardAlarms {
+  _KioskDashboardAlarms(this.c);
+
+  final AppContainer c;
+  bool _watching = false;
+  Object? _last;
+
+  /// Listens once a card asks, and from then on for the app's life as the
+  /// other cards' sources do.
+  @override
+  Listenable get changes {
+    if (!_watching) {
+      _watching = true;
+      _last = _shown;
+      c.bus.on<AlarmStateChanged>().listen((_) => _tell());
+      c.bus.on<SettingChanged>().listen((e) {
+        if (e.key == alarmsClock24h.key) _tell();
+      });
+      c.users.activeUser.addListener(_tell);
+      c.users.revision.addListener(_tell);
+    }
+    return this;
+  }
+
+  /// What the cards draw. The alarms tell of their state every few
+  /// seconds, and only a change redraws the cards.
+  Object get _shown {
+    final out = skipped(DateTime.now());
+    return (
+      c.alarms.alarms.value,
+      c.alarms.status.value,
+      out?.at,
+      out?.ids.join(','),
+      clock24h,
+      canManage,
+    );
+  }
+
+  void _tell() {
+    final now = _shown;
+    if (now == _last) return;
+    _last = now;
+    notifyListeners();
+  }
+
+  @override
+  List<Alarm> get alarms => c.alarms.alarms.value;
+
+  @override
+  AlarmStatus get status => c.alarms.status.value;
+
+  @override
+  DateTime? upcoming(Alarm alarm, DateTime now) =>
+      c.alarms.upcoming(alarm, now);
+
+  @override
+  bool leftOut(String id, DateTime at) => c.alarms.leavesOut(id, at);
+
+  @override
+  ({List<String> ids, DateTime at})? skipped(DateTime now) =>
+      c.alarms.skippedNext(now);
+
+  @override
+  bool get clock24h => c.settings.get(alarmsClock24h);
+
+  @override
+  bool get canManage => c.users.canManageAlarms;
+
+  @override
+  Future<({Alarm alarm, bool existed})> set(
+    int hour,
+    int minute,
+    List<int> days,
+  ) async {
+    try {
+      final alarm = await c.alarms.save(
+        Alarm(
+          id: newAlarmId(),
+          hour: hour,
+          minute: minute,
+          days: days,
+          sunrise: c.settings.get(alarmsSunriseOnNew),
+        ),
+      );
+      return (alarm: alarm, existed: false);
+    } on DuplicateAlarm catch (e) {
+      if (!e.existing.on) await c.alarms.setEnabled(e.existing.id, true);
+      return (alarm: e.existing, existed: true);
+    }
+  }
+
+  @override
+  Future<void> setEnabled(String id, bool on) => c.alarms.setEnabled(id, on);
+
+  @override
+  Future<void> skip() => c.alarms.skip(source: 'dashboard');
+
+  @override
+  Future<void> unskip() => c.alarms.unskip(source: 'dashboard');
+
+  @override
+  Future<void> stop() => c.alarms.stop(source: 'dashboard');
+
+  @override
+  void open([String? id]) {
+    final perms = c.users.activeRole.permissions;
+    if (c.users.rolePermissionsEnforced &&
+        !perms.admin &&
+        !perms.alarmsTimers) {
+      return;
+    }
+    c.alarms.focus.value = id;
+    c.alarms.visible.value = true;
+  }
 }
 
 class _KioskDashboardCalendar implements DashboardCalendar {

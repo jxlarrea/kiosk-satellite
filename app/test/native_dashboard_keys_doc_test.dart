@@ -43,6 +43,7 @@ const _cardNames = {
   'navigation': 'Navigation',
   'mini-media-player': 'Mini media player',
   'timers': 'Timers',
+  'time-alarm': 'Time Alarm',
   'calendar': 'Calendar',
   'todo': 'To-do',
   'profile-switcher': 'Profile switcher',

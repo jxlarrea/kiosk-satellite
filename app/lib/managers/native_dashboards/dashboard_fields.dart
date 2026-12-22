@@ -990,6 +990,17 @@ final Map<String, Map<String, Field>> cardFields = {
     'timer_input': Field('s', values: ['buttons', 'keypad']),
     'quick_timers': Field('lb', items: Field('n', min: 1, max: 1439)),
   },
+  'time-alarm': const {
+    'title': _textOrNumber,
+    'layout': Field(
+      's',
+      values: ['list', 'tiles', 'next', 'ring', 'flip', 'week', 'compact'],
+    ),
+    'alarms': Field('i', min: 1, max: 12),
+    'show_off': _flag,
+    'alarm_input': Field('s', values: ['wheel', 'keypad']),
+    'show_skip': _flag,
+  },
   'calendar': const {
     'title': _textOrNumber,
     'layout': Field('s', values: ['agenda', 'up-next', 'week', 'compact']),

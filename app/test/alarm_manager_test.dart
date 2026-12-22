@@ -795,6 +795,85 @@ void main() {
     });
   });
 
+  group('Undo a skip (#2061)', () {
+    test('brings the ring of a repeating alarm back', () async {
+      now = DateTime(2026, 10, 1, 21);
+      await build([daily('07:00')]);
+      expect(alarms.skippedNext(), isNull);
+      expect(await alarms.unskip(), isFalse);
+      expect((await registry.execute('alarmUnskip', const {})).ok, isFalse);
+      await alarms.skip();
+      expect(alarms.skippedNext()?.at, DateTime(2026, 10, 2, 7));
+      expect(alarms.skippedNext()?.ids, ['a']);
+      haEvents.clear();
+      expect((await registry.execute('alarmUnskip', const {})).ok, isTrue);
+      expect(haEvents.map((e) => e.data['event_type']), ['unskipped']);
+      expect(alarms.skippedNext(), isNull);
+      expect(alarms.status.value.next?.at, DateTime(2026, 10, 2, 7));
+      now = DateTime(2026, 10, 2, 7, 0, 1);
+      await alarms.check();
+      expect(alarms.status.value.phase, AlarmPhase.ringing);
+    });
+
+    test('turns a one time alarm on again for the same day', () async {
+      now = DateTime(2026, 10, 1, 21);
+      await build([
+        {'id': 'o', 'time': '07:00', 'date': '2026-10-02', 'on': true},
+        daily('07:00'),
+      ]);
+      await alarms.skip();
+      expect(alarms.skippedNext()?.ids, unorderedEquals(['a', 'o']));
+      expect(await alarms.unskip(), isTrue);
+      final once = alarms.alarms.value.singleWhere((a) => a.id == 'o');
+      expect(once.on, isTrue);
+      expect(once.date, '2026-10-02');
+      now = DateTime(2026, 10, 2, 7, 0, 1);
+      await alarms.check();
+      expect(alarms.status.value.ids, unorderedEquals(['a', 'o']));
+    });
+
+    test(
+      'takes the soonest of two skipped rings and keeps the other',
+      () async {
+        now = DateTime(2026, 10, 1, 21);
+        await build([daily('07:00')]);
+        await alarms.skip();
+        await alarms.skip();
+        expect(alarms.status.value.next?.at, DateTime(2026, 10, 4, 7));
+        expect(await alarms.unskip(), isTrue);
+        expect(alarms.status.value.next?.at, DateTime(2026, 10, 2, 7));
+        expect(alarms.skippedNext()?.at, DateTime(2026, 10, 3, 7));
+      },
+    );
+
+    test('is gone once the ring is past or the alarm changed', () async {
+      now = DateTime(2026, 10, 1, 21);
+      await build([daily('07:00')]);
+      await alarms.skip();
+      await alarms.setEnabled('a', false);
+      expect(alarms.skippedNext(), isNull);
+      await alarms.setEnabled('a', true);
+      expect(alarms.skippedNext(), isNull);
+      await alarms.skip();
+      now = DateTime(2026, 10, 2, 7, 0, 1);
+      expect(alarms.skippedNext(), isNull);
+      expect(await alarms.unskip(), isFalse);
+    });
+
+    test('survives a restart', () async {
+      now = DateTime(2026, 10, 1, 21);
+      await build([daily('07:00')]);
+      await alarms.skip();
+      await pumpEventQueue();
+      final runtime = settings.get(defs.alarmsRuntime);
+      await alarms.dispose();
+      await build([daily('07:00')], extra: {'ks.alarms.runtime': runtime});
+      expect(alarms.skippedNext()?.at, DateTime(2026, 10, 2, 7));
+      expect(await alarms.unskip(), isTrue);
+      expect(alarms.status.value.next?.at, DateTime(2026, 10, 2, 7));
+    });
+  });
+
   group('Skips keep their own mark', () {
     test('a skip just after a stopped ring does not ring it again', () async {
       now = DateTime(2026, 10, 2, 6, 55);

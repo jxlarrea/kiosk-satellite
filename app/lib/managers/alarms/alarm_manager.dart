@@ -566,6 +566,10 @@ class AlarmManager extends Manager {
     return at;
   }
 
+  /// Whether alarm [id] leaves its coming ring at [at] out: a skip or a
+  /// stopped sunrise took it.
+  bool leavesOut(String id, DateTime at) => _done(id, at);
+
   /// Whether the ring of alarm [id] at [at] is dealt with: it rang, its
   /// sunrise was stopped or it was skipped.
   bool _done(String id, DateTime at) {
@@ -1357,6 +1361,60 @@ class AlarmManager extends Manager {
     return null;
   }
 
+  /// The soonest ring a skip took out that is still ahead, with every
+  /// alarm skipped at that minute, or null. A one time alarm counts too:
+  /// the skip turned it off and [unskip] turns it back on. Any other
+  /// change to an alarm drops its skip.
+  ({List<String> ids, DateTime at})? skippedNext([DateTime? at]) {
+    final now = (at ?? _clock()).millisecondsSinceEpoch;
+    int? soonest;
+    final ids = <String>[];
+    for (final alarm in alarms.value) {
+      if (alarm.repeats && !alarm.on) continue;
+      for (final ring in _skipped[alarm.id] ?? const <int>{}) {
+        if (ring <= now || (soonest != null && ring > soonest)) continue;
+        if (ring != soonest) ids.clear();
+        soonest = ring;
+        ids.add(alarm.id);
+      }
+    }
+    if (soonest == null) return null;
+    return (ids: ids, at: DateTime.fromMillisecondsSinceEpoch(soonest));
+  }
+
+  /// Undo the skip of the soonest skipped ring, for every alarm skipped at
+  /// that minute: it rings after all, and a one time alarm the skip turned
+  /// off is on again. Other skipped rings stay skipped. False when no
+  /// skipped ring is ahead.
+  Future<bool> unskip({String source = 'button'}) async {
+    final skipped = skippedNext();
+    if (skipped == null) return false;
+    final (:ids, :at) = skipped;
+    for (final id in ids) {
+      final rings = _skipped[id];
+      rings?.remove(at.millisecondsSinceEpoch);
+      if (rings != null && rings.isEmpty) _skipped.remove(id);
+    }
+    // The one time alarms the skip spent, on for that ring again.
+    bool spent(Alarm a) => ids.contains(a.id) && !a.repeats && !a.on;
+    if (alarms.value.any(spent)) {
+      await _settings.set(
+        defs.alarmsList,
+        encodeAlarms([
+          for (final a in alarms.value)
+            spent(a) ? a.copyWith(on: true, date: () => dateKey(at)) : a,
+        ]),
+      );
+      _readAlarms();
+    }
+    log.info(name, '${_describe(ids)}: the ${_hm(at)} ring is back ($source)');
+    _alarmEvent('unskipped', ids);
+    _persist();
+    _publish();
+    await _schedule(_clock());
+    return true;
+  }
+
   /// The soonest ring of [alarm] that a skip took out and that is still
   /// ahead, or null.
   DateTime? _skippedRing(Alarm alarm, DateTime now) {
@@ -1933,6 +1991,20 @@ class AlarmManager extends Manager {
             final alarm = alarms.value.where((a) => a.id == id).firstOrNull;
             return CommandResult.ok(alarm == null ? null : alarmJson(alarm));
           },
+        ),
+      )
+      ..register(
+        Command(
+          name: 'alarmUnskip',
+          description:
+              'Undo a skip: the soonest skipped ring rings after all, for '
+              'every alarm skipped at that minute, and a one time alarm the '
+              'skip turned off is on again. Fails when no skipped ring is '
+              'ahead.',
+          handler: (p) async =>
+              await unskip(source: '${p['source'] ?? 'command'}')
+              ? const CommandResult.ok()
+              : const CommandResult.fail('no skipped alarm'),
         ),
       )
       ..register(

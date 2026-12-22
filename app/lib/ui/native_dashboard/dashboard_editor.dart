@@ -66,6 +66,7 @@ String cardTypeName(BuildContext context, String type) {
     'clock' => l.nativeDashboardsDigitalClock,
     'mini-media-player' => l.nativeDashboardsMiniMediaPlayer,
     'timers' => l.voiceTimers,
+    'time-alarm' => l.nativeDashboardsAlarmCard,
     'calendar' => l.calendarTitle,
     'todo' => l.todoTitle,
     'profile-switcher' => usersMsg(
@@ -113,6 +114,7 @@ String _cardTypeHint(BuildContext context, String type) {
     'clock' => l.nativeDashboardsDigitalClockHint,
     'mini-media-player' => l.nativeDashboardsMiniMediaPlayerHint,
     'timers' => l.nativeDashboardsTimersHint,
+    'time-alarm' => l.nativeDashboardsAlarmHint,
     'calendar' => l.nativeDashboardsCalendarHint,
     'todo' => l.nativeDashboardsTodoHint,
     'profile-switcher' => usersMsg(
@@ -164,6 +166,7 @@ const _cardTypeIcons = {
   'clock': 'mdi:clock-digital',
   'mini-media-player': 'mdi:music-box-outline',
   'timers': 'mdi:timer-outline',
+  'time-alarm': 'mdi:alarm',
   'calendar': 'mdi:calendar',
   'todo': 'mdi:format-list-checks',
   'profile-switcher': 'mdi:account-switch-outline',
@@ -184,6 +187,7 @@ const cardTypeGroups = {
     'button',
     'mini-media-player',
     'timers',
+    'time-alarm',
     'profile-switcher',
   ],
   'information': [
@@ -5885,8 +5889,10 @@ class _ConditionBoxState extends State<_ConditionBox> {
                 r.id,
                 switch (r.id) {
                   'admin' when r.name == 'Admin' => l.usersRoleAdmin,
-                  'household' when r.name == 'Household' => l.usersRoleHousehold,
-                  'restricted' when r.name == 'Restricted' => l.usersRoleRestricted,
+                  'household' when r.name == 'Household' =>
+                    l.usersRoleHousehold,
+                  'restricted' when r.name == 'Restricted' =>
+                    l.usersRoleRestricted,
                   'guest' when r.name == 'Guest' => l.usersRoleGuest,
                   _ => r.name,
                 },
@@ -6089,9 +6095,8 @@ class _PreviewAsDialog extends StatelessWidget {
                             ),
                           ),
                       ],
-                      onChanged: (v) => set(
-                        activeUser: (v == null || v.isEmpty) ? null : v,
-                      ),
+                      onChanged: (v) =>
+                          set(activeUser: (v == null || v.isEmpty) ? null : v),
                     ),
                   ),
                   _Row(
@@ -6104,19 +6109,20 @@ class _PreviewAsDialog extends StatelessWidget {
                           DropdownMenuItem(
                             value: r.id,
                             child: Text(switch (r.id) {
-                              'admin' when r.name == 'Admin' => l.usersRoleAdmin,
+                              'admin' when r.name == 'Admin' =>
+                                l.usersRoleAdmin,
                               'household' when r.name == 'Household' =>
                                 l.usersRoleHousehold,
                               'restricted' when r.name == 'Restricted' =>
                                 l.usersRoleRestricted,
-                              'guest' when r.name == 'Guest' => l.usersRoleGuest,
+                              'guest' when r.name == 'Guest' =>
+                                l.usersRoleGuest,
                               _ => r.name,
                             }),
                           ),
                       ],
-                      onChanged: (v) => set(
-                        activeRole: (v == null || v.isEmpty) ? null : v,
-                      ),
+                      onChanged: (v) =>
+                          set(activeRole: (v == null || v.isEmpty) ? null : v),
                     ),
                   ),
                   _Row(

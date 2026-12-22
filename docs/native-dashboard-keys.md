@@ -750,6 +750,19 @@ Takes any other key too, for its templates to read as `config`.
 | `timer_input` | `buttons`, `keypad` |
 | `quick_timers` | list of numbers, 1 to 1439 or `true` or `false` |
 
+### Time Alarm
+
+`type: time-alarm`
+
+| Key | Value |
+| --- | --- |
+| `title` | text or number |
+| `layout` | `list`, `tiles`, `next`, `ring`, `flip`, `week`, `compact` |
+| `alarms` | whole number, 1 to 12 |
+| `show_off` | `true` or `false` |
+| `alarm_input` | `wheel`, `keypad` |
+| `show_skip` | `true` or `false` |
+
 ### Calendar
 
 `type: calendar`

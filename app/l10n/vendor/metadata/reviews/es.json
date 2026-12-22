@@ -31243,5 +31243,45 @@
     "source": "088895c35c6e0fea9c5ae3bdba68ccf78bfc59bb99fdd5e4b83ae605b83245b0",
     "translation": "5361eeabc8922a91ce2420a35d95cd99b90f591641c5f3fc7972b626deb9dfe8",
     "author": "Xavier Larrea"
+  },
+  "nativeDashboardsAlarmHint": {
+    "source": "a7cae0e64f2a825cc8704db3383fd327adb01047d6375201d4da5e4c51ae001e",
+    "translation": "a81618670555eb1bcf2ef0b1245c87168f52f2268fcc2c0141a11ff438f7b3c0",
+    "author": "Xavier Larrea"
+  },
+  "nativeDashboardsAlarmTiles": {
+    "source": "41d48f0e67f9187fb2a5000f3b6539b97f281ce6e7dbb12282136fb618b64ee0",
+    "translation": "9785244a9b1b4a00319c43da74e25ce27969a9806bf06f2e91b8f0b5ed44624d",
+    "author": "Xavier Larrea"
+  },
+  "nativeDashboardsAlarmWheel": {
+    "source": "b09b65f8b3a4df971eafd2d5a5aaf9a6a289681de4e778eda960beb4c42927b7",
+    "translation": "5e83686d071775284a4ed7c59b9d76829d004ee29ab6a9853226f07210353594",
+    "author": "Xavier Larrea"
+  },
+  "nativeDashboardsAlarmInput": {
+    "source": "5e9ae66a888ebe6a571501dee9c9e3253d10e3f19f4eb19911b2e1e15595c4fe",
+    "translation": "519deedd5064cda6dfc78db102f2e24223b9c7f0000314cc722bd5599c933a71",
+    "author": "Xavier Larrea"
+  },
+  "nativeDashboardsAlarmShowOff": {
+    "source": "76be4ab1f54efb15ab9050ff4c4d251e38abc4397b073f57eec282f82919f50f",
+    "translation": "f3b906d29d8930bdc4bae084c090aca4a6ba309dc88f75c3b58644d2d661a4ce",
+    "author": "Xavier Larrea"
+  },
+  "nativeDashboardsAlarmCount": {
+    "source": "5a566794c026949069dbf2f4a9e68e6932dfbe49014bd93de04c492015dc4bef",
+    "translation": "2a4b51025101088e59bd2c84733240ced118591cec6ba5a81ebb6d4e5cd2151d",
+    "author": "Xavier Larrea"
+  },
+  "nativeDashboardsAlarmCard": {
+    "source": "453fafce2c50be70d96b07851dc096cb75f8b73b333cade130441da272fcfb8e",
+    "translation": "469b9f79a0539df20127cc523c02a3f2ae2e5acddeb69429932e5e880f941749",
+    "author": "Xavier Larrea"
+  },
+  "nativeDashboardsAlarmSkipped": {
+    "source": "0490eafe90c5f532168b4e68b23150ff46719f8502f6577f403a3eb95bc478aa",
+    "translation": "62be4971162a88cc92c89d85241e5240776754dbeda638d23c223402df9ec2bd",
+    "author": "Xavier Larrea"
   }
 }

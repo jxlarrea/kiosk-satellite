@@ -37652,5 +37652,53 @@
     "translation": "18c04c0f13d3565bd6f20607050b186ad192a50d6af4469418689e5554281b30",
     "author": "Xavier Larrea",
     "ownerAuthored": true
+  },
+  "nativeDashboardsAlarmWheel": {
+    "source": "b09b65f8b3a4df971eafd2d5a5aaf9a6a289681de4e778eda960beb4c42927b7",
+    "translation": "b2e538a7903bbcc58753a4d87441f80781d9d7a5c27863a5935b1bc4f2c2f5f9",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "nativeDashboardsAlarmShowOff": {
+    "source": "76be4ab1f54efb15ab9050ff4c4d251e38abc4397b073f57eec282f82919f50f",
+    "translation": "b3e9389525011e9f852cb9553571ff5df105ce079ad27cd1caa66ce3d1f91d5a",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "nativeDashboardsAlarmCount": {
+    "source": "5a566794c026949069dbf2f4a9e68e6932dfbe49014bd93de04c492015dc4bef",
+    "translation": "5c2bc90b2366a2413d1ad83f4054c9eea1f1aacb4461ea55df0411dc1cc54531",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "nativeDashboardsAlarmCard": {
+    "source": "453fafce2c50be70d96b07851dc096cb75f8b73b333cade130441da272fcfb8e",
+    "translation": "617bcd49fd62f050fa364dd9635e8ee983eb72b66b7cd71a83a9bfc596f32a4a",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "nativeDashboardsAlarmHint": {
+    "source": "a7cae0e64f2a825cc8704db3383fd327adb01047d6375201d4da5e4c51ae001e",
+    "translation": "9a71b64c47680cae0365904be2e640f5cc1f674611973c3ccc6d51ccf24286cc",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "nativeDashboardsAlarmTiles": {
+    "source": "41d48f0e67f9187fb2a5000f3b6539b97f281ce6e7dbb12282136fb618b64ee0",
+    "translation": "fbe1aef8d9f4f06ecf896940dc97cfbc52f0b4a9da4d67864512e75cba700476",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "nativeDashboardsAlarmSkipped": {
+    "source": "0490eafe90c5f532168b4e68b23150ff46719f8502f6577f403a3eb95bc478aa",
+    "translation": "6aa58bae0bca8798e69001907e997c7d425ccce8573d46bf7c4af80e2b873990",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "nativeDashboardsAlarmInput": {
+    "source": "5e9ae66a888ebe6a571501dee9c9e3253d10e3f19f4eb19911b2e1e15595c4fe",
+    "translation": "7ad3bfb375276663e0e0e9ac7b654473e548b7625a3c36bcc260122f0c3d4b84",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
   }
 }
