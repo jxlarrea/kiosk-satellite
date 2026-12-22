@@ -2409,6 +2409,62 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
   final _historyDone =
       <String, ({DateTime at, Map<String, List<HistoryPoint>> data})>{};
 
+  final _stateHistory =
+      <
+        String,
+        ({DateTime at, Future<List<({DateTime at, String state})>> data})
+      >{};
+
+  /// The states [id] was in over the last [span], from Home Assistant's
+  /// history, oldest first, each with when it began: what a Mini graph
+  /// shades its graph by. Kept two minutes, as [history] is, and empty
+  /// while there is no connection.
+  Future<List<({DateTime at, String state})>> stateHistory(
+    String id,
+    Duration span,
+  ) {
+    final key = '$id|${span.inMinutes}';
+    final kept = _stateHistory[key];
+    if (kept != null &&
+        DateTime.now().difference(kept.at) < const Duration(minutes: 2)) {
+      return kept.data;
+    }
+    final data = _fetchStateHistory(id, span, key);
+    _stateHistory[key] = (at: DateTime.now(), data: data);
+    return data;
+  }
+
+  Future<List<({DateTime at, String state})>> _fetchStateHistory(
+    String id,
+    Duration span,
+    String key,
+  ) async {
+    final end = DateTime.now().toUtc();
+    final reply = await socket.call({
+      'type': 'history/history_during_period',
+      'start_time': end.subtract(span).toIso8601String(),
+      'end_time': end.toIso8601String(),
+      'entity_ids': [id],
+      'minimal_response': true,
+      'no_attributes': true,
+      'significant_changes_only': false,
+    }, timeout: const Duration(seconds: 20));
+    final result = reply?['result'];
+    if (result is! Map) {
+      // Not kept, so the next ask fetches again.
+      unawaited(_stateHistory.remove(key)?.data);
+      return const [];
+    }
+    return [
+      for (final row in (result[id] as List?) ?? const [])
+        if (row case {'s': final Object s, 'lu': final num at})
+          (
+            at: DateTime.fromMillisecondsSinceEpoch((at * 1000).round()),
+            state: '$s',
+          ),
+    ];
+  }
+
   Future<Map<String, List<HistoryPoint>>> _fetchHistory(
     List<String> ids,
     Duration span,

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
@@ -383,6 +384,7 @@ class _MiniMediaPlayerCardState extends State<MiniMediaPlayerCard> {
     final behind = config['artwork'] == 'cover' && art != null && now != null;
     if (behind && !identical(_backdropOf, art)) _blurBackdrop(art);
     final backdrop = _backdrop;
+    final apart = widget.card.bare && !behind;
     final text = behind ? Colors.white : t.text;
     final muted = behind ? Colors.white.withValues(alpha: .75) : t.muted;
     final buttonFill = behind ? Colors.white.withValues(alpha: .16) : ctl.fill;
@@ -428,26 +430,33 @@ class _MiniMediaPlayerCardState extends State<MiniMediaPlayerCard> {
         label: label,
         child: SizedBox.fromSize(
           size: size,
-          child: Material(
-            color: !on
-                ? buttonFill
-                : behind
-                ? Colors.white.withValues(alpha: .34)
-                : ctl.onFill(t.primary),
-            shape: CircleBorder(
-              side: behind
-                  ? BorderSide.none
-                  : on
-                  ? ctl.shape(size, on: true, accent: t.primary).side
-                  : rim,
-            ),
-            clipBehavior: Clip.antiAlias,
-            child: InkWell(
-              onTap: onTap == null ? null : scope.tapped(onTap),
-              child: Icon(
-                glyph,
-                size: z.controls * .6,
-                color: onTap == null ? ink.withValues(alpha: .35) : ink,
+          child: LiftedControl(
+            theme: t,
+            on: ctl.lifted && !behind,
+            corners: ctl.corners(size),
+            child: Material(
+              color: !on
+                  ? buttonFill
+                  : behind
+                  ? Colors.white.withValues(alpha: .34)
+                  : ctl.onFill(t.primary),
+              shape: t.linen && !behind
+                  ? ctl.shape(size, on: on, accent: t.primary)
+                  : CircleBorder(
+                      side: behind
+                          ? BorderSide.none
+                          : on
+                          ? ctl.shape(size, on: true, accent: t.primary).side
+                          : rim,
+                    ),
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                onTap: onTap == null ? null : scope.tapped(onTap),
+                child: Icon(
+                  glyph,
+                  size: z.controls * .6,
+                  color: onTap == null ? ink.withValues(alpha: .35) : ink,
+                ),
               ),
             ),
           ),
@@ -456,7 +465,11 @@ class _MiniMediaPlayerCardState extends State<MiniMediaPlayerCard> {
     }
 
     final content = Padding(
-      padding: EdgeInsets.all(z.pad),
+      // With no card the room over the artwork is spare, so half of it goes
+      // between the controls and the progress.
+      padding: apart
+          ? EdgeInsets.fromLTRB(z.pad, z.pad * .5, z.pad, z.pad * 1.5)
+          : EdgeInsets.all(z.pad),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -672,6 +685,8 @@ class _MiniMediaPlayerCardState extends State<MiniMediaPlayerCard> {
 
     return CardShell(
       scope: scope,
+      // The corners would cut the ends of a progress on its own.
+      clip: !apart,
       child: Stack(
         children: [
           if (behind) ...[
@@ -702,10 +717,12 @@ class _MiniMediaPlayerCardState extends State<MiniMediaPlayerCard> {
           ],
           content,
           // The track's progress along the card's bottom edge, as
-          // mini-media-player draws it.
+          // mini-media-player draws it. With no card and no artwork behind
+          // there is no edge, so it is a track of its own as wide as the
+          // artwork and the controls over it.
           Positioned(
-            left: 0,
-            right: 0,
+            left: apart ? z.pad : 0,
+            right: apart ? z.pad : 0,
             bottom: 0,
             height: z.bar,
             child: CustomPaint(
@@ -713,6 +730,7 @@ class _MiniMediaPlayerCardState extends State<MiniMediaPlayerCard> {
                 value: now == null ? 0 : _progress(now),
                 track: now == null ? const Color(0x00000000) : track,
                 fill: fill,
+                round: apart,
               ),
             ),
           ),
@@ -754,31 +772,46 @@ Future<ui.Image?> blurredArtwork(Uint8List art) async {
   }
 }
 
-/// The track's progress: a thin track filled to where it has played.
+/// The track's progress: a thin track filled to where it has played, with
+/// [round] ends where it stands on its own.
 class _ProgressBar extends CustomPainter {
   const _ProgressBar({
     required this.value,
     required this.track,
     required this.fill,
+    this.round = false,
   });
 
   final double value;
   final Color track;
   final Color fill;
+  final bool round;
 
   @override
   void paint(Canvas canvas, Size size) {
-    canvas.drawRect(Offset.zero & size, Paint()..color = track);
+    void bar(double width, Color color) {
+      final rect = Offset.zero & Size(width, size.height);
+      final paint = Paint()..color = color;
+      round
+          ? canvas.drawRRect(
+              RRect.fromRectAndRadius(rect, Radius.circular(size.height / 2)),
+              paint,
+            )
+          : canvas.drawRect(rect, paint);
+    }
+
+    bar(size.width, track);
     if (value <= 0) return;
-    canvas.drawRect(
-      Offset.zero & Size(size.width * value, size.height),
-      Paint()..color = fill,
-    );
+    // Round ends need the room of a dot to look right.
+    bar(math.max(size.width * value, round ? size.height : 0), fill);
   }
 
   @override
   bool shouldRepaint(_ProgressBar old) =>
-      old.value != value || old.track != track || old.fill != fill;
+      old.value != value ||
+      old.track != track ||
+      old.fill != fill ||
+      old.round != round;
 }
 
 /// The player's volume, 0 to 100: a slim track filled to the level with a

@@ -3419,7 +3419,11 @@ class _SchemaRowState extends State<_SchemaRow> {
           ),
         );
       case 'buttons':
-        return _NavButtons(row: row, onChanged: changed);
+        return _NavButtons(
+          row: row,
+          manager: widget.manager,
+          onChanged: changed,
+        );
       case 'views':
         return _ViewOrder(row: row, onChanged: changed);
       case 'cards':
@@ -4787,9 +4791,14 @@ class _ViewOrder extends StatelessWidget {
 /// and a remove button, then Add button and, for buttons of its own, Use
 /// the dashboard's views.
 class _NavButtons extends StatelessWidget {
-  const _NavButtons({required this.row, required this.onChanged});
+  const _NavButtons({
+    required this.row,
+    required this.manager,
+    required this.onChanged,
+  });
 
   final SettingRow row;
+  final NativeDashboardManager manager;
   final ValueChanged<Object?> onChanged;
 
   @override
@@ -4814,6 +4823,7 @@ class _NavButtons extends StatelessWidget {
         builder: (_) => _NavButtonDialog(
           button: i == null ? const {} : list[i],
           views: row.options,
+          manager: manager,
         ),
       );
       if (next == null) return;
@@ -5011,8 +5021,13 @@ class _EntityRowDialogState extends State<_EntityRowDialog> {
 /// Edits one Navigation button: its name, icon, icon color and where it
 /// goes, a view of the dashboard or a link such as `ks://calendar`.
 class _NavButtonDialog extends StatefulWidget {
-  const _NavButtonDialog({required this.button, required this.views});
+  const _NavButtonDialog({
+    required this.button,
+    required this.views,
+    required this.manager,
+  });
 
+  final NativeDashboardManager manager;
   final Map<String, Object?> button;
   final List<(String, String)> views;
 
@@ -5038,6 +5053,19 @@ class _NavButtonDialogState extends State<_NavButtonDialog> {
 
   bool get _isView =>
       widget.views.any((v) => v.$1 == widget.button['navigation_path']);
+
+  /// The entities the button's badge counts.
+  late List<String> _badge = badgeEntities(widget.button['badge_entities']);
+
+  Future<void> _addBadge() async {
+    final picked = await showItemMultiPicker(
+      context,
+      title: l10n(context).nativeDashboardsButtonBadge,
+      spec: entitySpec(context, widget.manager.commands, domains: const []),
+    );
+    if (picked == null || !mounted) return;
+    setState(() => _badge = {..._badge, ...picked}.toList());
+  }
 
   @override
   void dispose() {
@@ -5103,6 +5131,39 @@ class _NavButtonDialogState extends State<_NavButtonDialog> {
                     onChanged: (_) => setState(() {}),
                   ),
                 ),
+              _Row(
+                title: l.nativeDashboardsButtonBadge,
+                subtitle: l.nativeDashboardsButtonBadgeHint,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    for (final id in _badge)
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              widget.manager.entities[id]?.friendlyName ?? id,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                          IconButton(
+                            tooltip: l.commonRemove,
+                            icon: const Icon(Icons.close),
+                            onPressed: () => setState(
+                              () => _badge = [..._badge]..remove(id),
+                            ),
+                          ),
+                        ],
+                      ),
+                    TextButton.icon(
+                      onPressed: () => unawaited(_addBadge()),
+                      icon: const Icon(Icons.add),
+                      label: Text(l.nativeDashboardsAddEntity),
+                    ),
+                  ],
+                ),
+              ),
             ],
           ),
         ),
@@ -5131,6 +5192,7 @@ class _NavButtonDialogState extends State<_NavButtonDialog> {
                         ),
                   'navigation_path': path,
                   'icon_color': ?_color,
+                  if (_badge.isNotEmpty) 'badge_entities': _badge,
                 }),
           child: Text(l.commonSave),
         ),

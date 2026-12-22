@@ -31328,5 +31328,10 @@
     "source": "8b0f3c83679ccd4db006312f870b91498c4851d9db4353aba1c883f55f2bb986",
     "translation": "bcce556a5b165bfc8092409e00f81377bcec2285cda79a2e56efa95dcf42160e",
     "author": "Xavier Larrea"
+  },
+  "nativeDashboardsWeatherScene": {
+    "source": "3d6cc7d79884877d95a634f67c0bcb920b7bf473b1381e7f511d34162e403d30",
+    "translation": "5291d59846d3cf678b7c44ec6644366f9d449319a95d8b8c24fca1ef2968e3d7",
+    "author": "Xavier Larrea"
   }
 }

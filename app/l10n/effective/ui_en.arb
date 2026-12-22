@@ -53275,6 +53275,298 @@
       ]
     }
   },
+  "nativeDashboardsThemeLinen": "Linen",
+  "@nativeDashboardsThemeLinen": {
+    "context": "Settings:Native Dashboards:Theme",
+    "description": "The name of the Linen skin of native dashboards: warm white and beige cards and quiet colors. The fabric. A skin name, so in the gender of the word for skin.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards > Theme"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > Theme"
+      ]
+    }
+  },
+  "nativeDashboardsAllOff": "All off",
+  "@nativeDashboardsAllOff": {
+    "context": "Native Dashboards:Cards",
+    "description": "On a Heading card or a square button that counts how many of its entities are on, shown while none of them is.",
+    "x-locations": {
+      "device": [
+        "Native dashboard"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsCountOn": "{on} of {total} on",
+  "@nativeDashboardsCountOn": {
+    "context": "Native Dashboards:Cards",
+    "description": "On a Heading card that counts how many of its entities are on, such as 3 of 5 on. Keep it short.",
+    "x-locations": {
+      "device": [
+        "Native dashboard"
+      ],
+      "remoteAdmin": []
+    },
+    "placeholders": {
+      "on": {
+        "type": "String",
+        "example": "3"
+      },
+      "total": {
+        "type": "String",
+        "example": "5"
+      }
+    }
+  },
+  "nativeDashboardsSquare": "Square",
+  "@nativeDashboardsSquare": {
+    "context": "Native Dashboards:Editor",
+    "description": "Choice of Layout for a Tile or Button card: a square card with its icon at the top left and its name and state at the bottom left.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsCornerEntity": "Corner entity",
+  "@nativeDashboardsCornerEntity": {
+    "context": "Native Dashboards:Editor",
+    "description": "The entity that the icon, the button or the switch in the top right corner of a square Tile card is for.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsCornerIcon": "Corner icon",
+  "@nativeDashboardsCornerIcon": {
+    "context": "Native Dashboards:Editor",
+    "description": "The icon in the top right corner of a square Tile card.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsCornerAction": "Corner action",
+  "@nativeDashboardsCornerAction": {
+    "context": "Native Dashboards:Editor",
+    "description": "What a tap on the top right corner of a square Tile card does.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsDotEntity": "Color dot",
+  "@nativeDashboardsDotEntity": {
+    "context": "Native Dashboards:Editor",
+    "description": "The entity that colors the dot in front of a card's readings, such as a temperature: blue when cold, red when hot.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsHeadingEnd": "At the right end",
+  "@nativeDashboardsHeadingEnd": {
+    "context": "Native Dashboards:Editor",
+    "description": "Heading card: what shows at the right end of the heading. The choices are None, States and How many are on.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsStates": "States",
+  "@nativeDashboardsStates": {
+    "context": "Native Dashboards:Editor",
+    "description": "Choice of what a card shows of its list of entities: the state of each, such as 27 °C and 46 %.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsHowManyOn": "How many are on",
+  "@nativeDashboardsHowManyOn": {
+    "context": "Native Dashboards:Editor",
+    "description": "Choice of what a Heading card shows of its list of entities: how many of them are on, such as 3 of 5 on.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsGraphLatest": "Dot on the latest reading",
+  "@nativeDashboardsGraphLatest": {
+    "context": "Native Dashboards:Editor",
+    "description": "Mini graph card: a dot at the end of each line, on its latest reading.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsGraphLabelsRight": "Value labels on the right",
+  "@nativeDashboardsGraphLabelsRight": {
+    "context": "Native Dashboards:Editor",
+    "description": "Mini graph card: the value labels in a column to the right of the graph. They are over its left edge when this is off.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsGraphLegendUnder": "Names under values",
+  "@nativeDashboardsGraphLegendUnder": {
+    "context": "Native Dashboards:Editor",
+    "description": "Mini graph card: the name of each line under its value, in place of a legend row of its own.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsGraphDashed": "Dashed lines",
+  "@nativeDashboardsGraphDashed": {
+    "context": "Native Dashboards:Editor",
+    "description": "Mini graph card: which of its entities have a dashed line. The choices are the names of the entities.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsGraphShade": "Shade while on",
+  "@nativeDashboardsGraphShade": {
+    "context": "Native Dashboards:Editor",
+    "description": "Mini graph card: the entity, such as an air conditioner, whose time on is shaded behind the lines.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsGraphRangeFrom": "Range from",
+  "@nativeDashboardsGraphRangeFrom": {
+    "context": "Native Dashboards:Editor",
+    "description": "Mini graph card: the lowest value of a range shaded across the graph, such as 24 for a room's good temperatures.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsGraphRangeTo": "Range to",
+  "@nativeDashboardsGraphRangeTo": {
+    "context": "Native Dashboards:Editor",
+    "description": "Mini graph card: the highest value of a range shaded across the graph, such as 27.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsGraphRangeName": "Range name",
+  "@nativeDashboardsGraphRangeName": {
+    "context": "Native Dashboards:Editor",
+    "description": "Mini graph card: the name written inside the range shaded across the graph, such as Good.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsWeatherScene": "Weather scene",
+  "@nativeDashboardsWeatherScene": {
+    "context": "Native Dashboards:Editor",
+    "description": "Clock and weather card: a drawn sky behind the time that follows the weather and the time of day, such as rain at dusk.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsButtonBadge": "Badge entities",
+  "@nativeDashboardsButtonBadge": {
+    "context": "Native Dashboards:Editor",
+    "description": "The entities of a Navigation button: a small number on the button says how many of them are on.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsButtonBadgeHint": "Shows how many are on",
+  "@nativeDashboardsButtonBadgeHint": {
+    "context": "Native Dashboards:Editor",
+    "description": "Under Badge entities in the dialog of a Navigation button. The badge shows how many of the entities are on.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
   "settingAdaptiveBrightnessTitle": "Adaptive brightness",
   "@settingAdaptiveBrightnessTitle": {
     "context": "Settings:Screen & Audio:Adaptive brightness",

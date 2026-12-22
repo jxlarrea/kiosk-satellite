@@ -50,7 +50,12 @@ void main() {
     final recorder = ui.PictureRecorder();
     GraphPainter(
       lines: [
-        (color: const Color(0xFF03A9F4), points: points, thresholds: const []),
+        (
+          color: const Color(0xFF03A9F4),
+          points: points,
+          thresholds: const [],
+          dashed: false,
+        ),
       ],
       width: 5,
       smooth: true,
@@ -140,7 +145,12 @@ void main() {
       ..drawRect(Offset.zero & size, Paint()..color = Colors.black);
     GraphPainter(
       lines: [
-        (color: const Color(0xFFFFFFFF), points: flat, thresholds: const []),
+        (
+          color: const Color(0xFFFFFFFF),
+          points: flat,
+          thresholds: const [],
+          dashed: false,
+        ),
       ],
       width: 5,
       smooth: false,

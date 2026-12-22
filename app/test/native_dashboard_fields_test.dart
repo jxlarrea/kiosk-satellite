@@ -986,7 +986,7 @@ idle_return:
         'title: Home\nskin: $value\nviews:\n  - path: a\n',
         scope: CodeScope.dashboard,
       );
-      for (final id in ['default', 'glass', 'notebook', 'wood']) {
+      for (final id in ['default', 'glass', 'notebook', 'wood', 'linen']) {
         expect(skin(id), isEmpty, reason: id);
       }
       // A plugin's skin by its shape: the plugin may be on another kiosk.
@@ -997,7 +997,7 @@ idle_return:
       expect(issue.args, {
         'key': 'skin',
         'value': 'woood',
-        'values': 'default, glass, notebook, wood, plugin:id/key',
+        'values': 'default, glass, notebook, wood, linen, plugin:id/key',
       });
       expect(issue.line, 2);
       expect(errors(skin('plugin:Neon')), [('unknownValue', 'skin', 2)]);

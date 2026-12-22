@@ -794,7 +794,7 @@ void main() {
     testWidgets('it draws at every size, in every skin and in both themes', (
       tester,
     ) async {
-      for (final skin in ['default', 'glass', 'notebook', 'wood']) {
+      for (final skin in ['default', 'glass', 'notebook', 'wood', 'linen']) {
         for (final brightness in Brightness.values) {
           for (final layout in alarmCardLayouts) {
             for (final (width, screen, scale) in [
@@ -898,7 +898,7 @@ void main() {
           .map((p) => p.painter)
           .whereType<TickDialPainter>()
           .single;
-      for (final skin in ['default', 'glass', 'notebook', 'wood']) {
+      for (final skin in ['default', 'glass', 'notebook', 'wood', 'linen']) {
         for (final layout in alarmCardLayouts) {
           await pumpCard(tester, {
             'layout': layout,

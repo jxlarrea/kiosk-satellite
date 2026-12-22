@@ -238,7 +238,13 @@ void main() {
     final d = dashboard([dock('left')]);
     final card = d.docks.single.cards.single;
     expect(navigationButtons(card, d, (v) => v == null), [
-      (icon: 'mdi:home', name: 'Main', path: 'main', color: null),
+      (
+        icon: 'mdi:home',
+        name: 'Main',
+        path: 'main',
+        color: null,
+        badge: const <String>[],
+      ),
     ]);
     final own = DashboardCard.fromJson({
       'type': 'navigation',
@@ -456,7 +462,13 @@ void main() {
       ],
     }, 'x');
     expect(navigationButtons(card, d, (v) => v == null), [
-      (icon: 'mdi:home', name: 'Main', path: 'main', color: '#ff0000'),
+      (
+        icon: 'mdi:home',
+        name: 'Main',
+        path: 'main',
+        color: '#ff0000',
+        badge: const <String>[],
+      ),
     ]);
   });
 
@@ -531,7 +543,11 @@ void main() {
         reason: '$screen',
       );
       // Vertical Tile fits icon and label: taller than 1 row, shorter than 2.
-      expect(tileRect.height, greaterThan(metrics.rowHeight), reason: '$screen');
+      expect(
+        tileRect.height,
+        greaterThan(metrics.rowHeight),
+        reason: '$screen',
+      );
       expect(
         tileRect.height,
         lessThan(2 * metrics.rowHeight + metrics.gap),

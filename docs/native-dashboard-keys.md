@@ -121,6 +121,7 @@ A card with no `type` is a Tile. `tab_name` and `tab_icon` name a card on a tab 
 | `icon` | icon |
 | `color` | color |
 | `background_color` | color |
+| `show_background` | `true` or `false` |
 | `visibility` | list of [conditions](#visibility-conditions) |
 | `color_rules` | list of objects |
 | `color_rules[].conditions` | list of [conditions](#visibility-conditions) |
@@ -148,6 +149,13 @@ The keys of each card type, besides those of every card.
 | `icon` | icon |
 | `heading_style` | `title`, `subtitle` |
 | `alignment` | `start`, `center`, `end` |
+| `info` | `entities`, `count` |
+| `entities` | list of entity IDs or objects. Needs `entity`. |
+| `entities[].entity` | entity ID |
+| `entities[].name` | text |
+| `entities[].icon` | icon |
+| `entities[].color` | color |
+| `dot_entity` | entity ID |
 
 ### Button
 
@@ -156,7 +164,7 @@ The keys of each card type, besides those of every card.
 | Key | Value |
 | --- | --- |
 | `entity` | entity ID |
-| `layout` | `vertical`, `horizontal` |
+| `layout` | `vertical`, `horizontal`, `square` |
 | `show_icon` | `true` or `false` |
 | `show_name` | `true` or `false` |
 | `show_state` | `true` or `false` |
@@ -217,10 +225,21 @@ The keys of each card type, besides those of every card.
 | Key | Value |
 | --- | --- |
 | `entity` | entity ID |
+| `layout` | `square` |
+| `corner` | `icon`, `entity`, `button`, `switch` |
+| `corner_entity` | entity ID |
+| `corner_icon` | icon |
+| `corner_action` | an [action](#actions) |
 | `vertical` | `true` or `false` |
 | `show_name` | `true` or `false` |
 | `hide_state` | `true` or `false` |
 | `state_content` | text or list of texts |
+| `state_entities` | list of entity IDs or objects. Needs `entity`. |
+| `state_entities[].entity` | entity ID |
+| `state_entities[].name` | text |
+| `state_entities[].icon` | icon |
+| `state_entities[].color` | color |
+| `dot_entity` | entity ID |
 | `show_entity_picture` | `true` or `false` |
 | `features` | list of objects. Needs `type`. |
 | `features[].type` | `light-brightness`, `light-color-temp`, `cover-open-close`, `cover-position`, `select-options`, `fan-speed`, `fan-preset-modes`, `fan-oscillate`, `fan-direction`, `toggle`, `climate-hvac-modes`, `target-temperature`, `lock-commands`, `vacuum-commands`, `alarm-modes`, `numeric-input`, `media-player-volume-slider` |
@@ -478,6 +497,14 @@ Takes any other key too, for its templates to read as `config`.
 | `entities[].icon` | icon |
 | `entities[].color` | color |
 | `entities[].show_state` | `true` or `false` |
+| `entities[].dashed` | `true` or `false` |
+| `shade_entity` | entity ID |
+| `band` | object |
+| `band.from` | number |
+| `band.to` | number |
+| `band.name` | text |
+| `labels_side` | `left`, `right` |
+| `legend_position` | `row`, `state` |
 | `hours_to_show` | number, 0.1 to 8784 |
 | `points_per_hour` | number, 0.001 to 3600 |
 | `aggregate_func` | `avg`, `max`, `min`, `first`, `last` |
@@ -504,6 +531,7 @@ Takes any other key too, for its templates to read as `config`.
 | `show.average` | `true` or `false` |
 | `show.labels` | `true` or `false` |
 | `show.time_labels` | `true` or `false` |
+| `show.latest` | `true` or `false` |
 
 ### Clock and weather
 
@@ -521,6 +549,7 @@ Takes any other key too, for its templates to read as `config`.
 | `hide_am_pm` | `true` or `false` |
 | `show_seconds` | `true` or `false` |
 | `show_current` | `true` or `false` |
+| `weather_scene` | `true` or `false` |
 | `tap_action` | an [action](#actions) |
 | `hold_action` | an [action](#actions) |
 
@@ -739,6 +768,7 @@ Takes any other key too, for its templates to read as `config`.
 | `buttons[].name` | text or number |
 | `buttons[].navigation_path` | view path, `#popup` or link |
 | `buttons[].icon_color` | color |
+| `buttons[].badge_entities` | text or list of texts |
 | `show_name` | `true` or `false` |
 | `icon_size` | number, 12 to 64 |
 

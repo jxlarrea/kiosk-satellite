@@ -13,12 +13,14 @@ import 'template_cards.dart' show reportCardHeight;
 
 /// One button of a Navigation card: its icon, its name, where it goes (a
 /// view path of the dashboard or a `ks://` link, as a `navigate` action's
-/// `navigation_path`) and its icon's color, null for the theme's.
+/// `navigation_path`), its icon's color, null for the theme's, and the
+/// entities its badge counts.
 typedef NavigationButton = ({
   String icon,
   String name,
   String path,
   String? color,
+  List<String> badge,
 });
 
 /// The buttons of a Navigation card [card] on [dashboard]: its own
@@ -42,6 +44,7 @@ List<NavigationButton> navigationButtons(
             name: '${b['name'] ?? ''}',
             path: '${b['navigation_path'] ?? ''}',
             color: textOf(b['icon_color']),
+            badge: badgeEntities(b['badge_entities']),
           ),
     ];
   }
@@ -53,6 +56,7 @@ List<NavigationButton> navigationButtons(
           name: v.title,
           path: v.path,
           color: null,
+          badge: const [],
         ),
   ];
 }
@@ -179,58 +183,82 @@ class NavigationCard extends StatelessWidget {
                         ),
                       )
                     : child;
-                final button = Material(
-                  color: on && !t.sketch
-                      ? t.primary.withValues(alpha: t.dark ? .22 : .14)
-                      : Colors.transparent,
-                  borderRadius: BorderRadius.circular(16),
-                  child: InkWell(
+                // Linen lifts the view on screen as a chip, its icon in the
+                // color of the lettering.
+                final button = LiftedControl(
+                  theme: t,
+                  on: on && t.linen,
+                  corners: BorderRadius.circular(16),
+                  child: Material(
+                    // A shadow would show through while the color fades in.
+                    animationDuration: t.linen
+                        ? Duration.zero
+                        : kThemeChangeDuration,
+                    color: on && t.linen
+                        ? t.box
+                        : on && !t.sketch
+                        ? t.primary.withValues(alpha: t.dark ? .22 : .14)
+                        : Colors.transparent,
                     borderRadius: BorderRadius.circular(16),
-                    onTap: b.path.isEmpty
-                        ? null
-                        : scope.tapped(
-                            () => scope.manager.runAction({
-                              'action': 'navigate',
-                              'navigation_path': b.path,
-                            }),
-                          ),
-                    child: Padding(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: 2,
-                        vertical: tight ? 0 : 4,
-                      ),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          mark(
-                            MdiIcon(
-                              name: b.icon,
-                              size: glyph,
-                              color: own ?? (on ? t.primary : color),
-                              fallback: Icons.circle_outlined,
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(16),
+                      onTap: b.path.isEmpty
+                          ? null
+                          : scope.tapped(
+                              () => scope.manager.runAction({
+                                'action': 'navigate',
+                                'navigation_path': b.path,
+                              }),
                             ),
-                            marked && !named,
-                          ),
-                          if (named) ...[
-                            SizedBox(height: gap),
+                      child: Padding(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 2,
+                          vertical: tight ? 0 : 4,
+                        ),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
                             mark(
-                              _Name(
-                                text: b.name,
-                                lines: lines,
-                                style: TextStyle(
-                                  fontSize: fontSize,
-                                  height: lineHeight,
-                                  fontWeight: on
-                                      ? FontWeight.w600
-                                      : FontWeight.w500,
-                                  color: color,
+                              NavigationBadge(
+                                scope: scope,
+                                entities: b.badge,
+                                size: glyph,
+                                child: MdiIcon(
+                                  name: b.icon,
+                                  size: glyph,
+                                  color:
+                                      own ??
+                                      (on
+                                          ? (t.linen ? t.text : t.primary)
+                                          : t.linen
+                                          ? t.inactive ?? color
+                                          : color),
+                                  fallback: Icons.circle_outlined,
                                 ),
                               ),
-                              marked,
+                              marked && !named,
                             ),
+                            if (named) ...[
+                              SizedBox(height: gap),
+                              mark(
+                                _Name(
+                                  text: b.name,
+                                  lines: lines,
+                                  style: TextStyle(
+                                    fontSize: fontSize,
+                                    height: lineHeight,
+                                    fontWeight: on
+                                        ? FontWeight.w600
+                                        : FontWeight.w500,
+                                    color: color,
+                                  ),
+                                ),
+                                marked,
+                              ),
+                            ],
                           ],
-                        ],
+                        ),
                       ),
                     ),
                   ),
@@ -266,10 +294,7 @@ class NavigationCard extends StatelessWidget {
                     ),
                   );
                 }
-                return ListView(
-                  padding: EdgeInsets.all(pad),
-                  children: items,
-                );
+                return ListView(padding: EdgeInsets.all(pad), children: items);
               }
               return Padding(
                 padding: EdgeInsets.all(pad),
@@ -300,6 +325,88 @@ class NavigationCard extends StatelessWidget {
           );
         },
       ),
+    );
+  }
+}
+
+/// A Navigation button's icon with a badge at its corner that says how
+/// many of [entities] are on, such as the lights of a home, and nothing
+/// while none is. One entity with a number, such as the count of a to-do
+/// list, shows the number itself.
+class NavigationBadge extends StatelessWidget {
+  const NavigationBadge({
+    super.key,
+    required this.scope,
+    required this.entities,
+    required this.size,
+    required this.child,
+  });
+
+  final CardScope scope;
+  final List<String> entities;
+
+  /// The icon's size.
+  final double size;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    if (entities.isEmpty) return child;
+    final store = scope.manager.entities, t = scope.theme;
+    return ListenableBuilder(
+      listenable: Listenable.merge([
+        for (final id in entities) store.watch(id),
+      ]),
+      child: child,
+      builder: (context, child) {
+        final states = [for (final id in entities) store[id]];
+        final number = states.length == 1
+            ? double.tryParse(states.first?.state ?? '')
+            : null;
+        final on = [
+          for (final s in states)
+            if (entityIsActive(s)) s,
+        ];
+        final count = number?.round() ?? on.length;
+        if (count <= 0) return child!;
+        final color = t.domainColor(on.firstOrNull ?? states.first);
+        final fill = t.sketch || t.glass ? t.text : color;
+        final d = (size * .68).clamp(14.0, 22.0);
+        return Stack(
+          clipBehavior: Clip.none,
+          children: [
+            child!,
+            Positioned(
+              left: size * .62,
+              top: -d * .36,
+              child: Container(
+                height: d,
+                constraints: BoxConstraints(minWidth: d),
+                padding: EdgeInsets.symmetric(horizontal: d * .22),
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: fill,
+                  borderRadius: BorderRadius.circular(d / 2),
+                ),
+                child: Text(
+                  count > 99 ? '99+' : '$count',
+                  maxLines: 1,
+                  textScaler: TextScaler.noScaling,
+                  style: TextStyle(
+                    fontSize: d * .62,
+                    height: 1,
+                    fontWeight: FontWeight.w700,
+                    color: fill.computeLuminance() > .4
+                        ? const Color(0xFF1F1F1F)
+                        : const Color(0xFFFFFFFF),
+                    shadows: const [],
+                  ),
+                ),
+              ),
+            ),
+          ],
+        );
+      },
     );
   }
 }

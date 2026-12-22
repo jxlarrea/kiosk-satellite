@@ -616,21 +616,25 @@ class VacuumButtons extends StatelessWidget {
         button: true,
         enabled: onTap != null,
         label: scope.manager.serviceName('vacuum', c.service, c.fallback),
-        child: Material(
-          key: ValueKey('vacuum-${c.service}'),
-          color: ctl.fill,
-          shape: ctl.shape(size),
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            onTap: onTap,
-            child: Center(
-              child: MdiIcon(
-                name: c.icon,
-                size: scope.metrics.rowHeight == 48 ? 20 : 22,
-                color: onTap == null
-                    ? ctl.mutedIcon.withValues(alpha: .45)
-                    : ctl.icon,
-                fallback: Icons.circle_outlined,
+        child: LiftedControl(
+          theme: scope.theme,
+          corners: ctl.corners(size),
+          child: Material(
+            key: ValueKey('vacuum-${c.service}'),
+            color: ctl.fill,
+            shape: ctl.shape(size),
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              onTap: onTap,
+              child: Center(
+                child: MdiIcon(
+                  name: c.icon,
+                  size: scope.metrics.rowHeight == 48 ? 20 : 22,
+                  color: onTap == null
+                      ? ctl.mutedIcon.withValues(alpha: .45)
+                      : ctl.icon,
+                  fallback: Icons.circle_outlined,
+                ),
               ),
             ),
           ),

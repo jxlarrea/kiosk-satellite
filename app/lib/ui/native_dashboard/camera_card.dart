@@ -426,10 +426,14 @@ class _CameraCardState extends State<CameraCard> {
           };
     return CardShell(
       scope: scope,
+      // The picture rounds its own corners below.
+      clip: false,
       child: ClipRRect(
         borderRadius: BorderRadius.circular(m.radius),
         child: Material(
-          color: Colors.black,
+          // With no card the page shows beside a picture that does not fill
+          // it.
+          color: widget.card.bare ? Colors.transparent : Colors.black,
           child: InkWell(
             onTap: tap,
             onLongPress: runCardAction(

@@ -551,18 +551,22 @@ class _AlarmBody {
       label: label,
       child: SizedBox.square(
         dimension: d,
-        child: Material(
-          color: on ? _soft(t.primary) : ctl.fill,
-          shape: ctl.shape(Size.square(d)),
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            onTap: scope.tapped(onTap),
-            child: ExcludeSemantics(
-              child: Center(
-                child: AnimatedRotation(
-                  turns: turns,
-                  duration: const Duration(milliseconds: 200),
-                  child: _icon(icon, d * .54, ctl.icon),
+        child: LiftedControl(
+          theme: t,
+          corners: ctl.corners(Size.square(d)),
+          child: Material(
+            color: on ? _soft(t.primary) : ctl.fill,
+            shape: ctl.shape(Size.square(d)),
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              onTap: scope.tapped(onTap),
+              child: ExcludeSemantics(
+                child: Center(
+                  child: AnimatedRotation(
+                    turns: turns,
+                    duration: const Duration(milliseconds: 200),
+                    child: _icon(icon, d * .54, ctl.icon),
+                  ),
                 ),
               ),
             ),
@@ -591,36 +595,40 @@ class _AlarmBody {
         constraints: BoxConstraints(minWidth: minWidth ?? 0),
         child: SizedBox(
           height: h,
-          child: Material(
-            color: (fill ?? ctl.fill).withValues(
-              alpha: (fill ?? ctl.fill).a * (onTap == null ? .4 : 1),
-            ),
-            shape: ctl.shape(Size(h * 3, h)),
-            clipBehavior: Clip.antiAlias,
-            child: InkWell(
-              onTap: scope.tapped(onTap),
-              child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: h * .4),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    if (icon != null) ...[
-                      _icon(icon, h * .5, ink),
-                      SizedBox(width: h * .14),
-                    ],
-                    Flexible(
-                      child: _text(
-                        label,
-                        TextStyle(
-                          fontFamily: t.fontFamily,
-                          fontSize: m.name,
-                          fontWeight: FontWeight.w600,
-                          color: ink,
+          child: LiftedControl(
+            theme: t,
+            corners: ctl.corners(Size(h * 3, h)),
+            child: Material(
+              color: (fill ?? ctl.fill).withValues(
+                alpha: (fill ?? ctl.fill).a * (onTap == null ? .4 : 1),
+              ),
+              shape: ctl.shape(Size(h * 3, h)),
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                onTap: scope.tapped(onTap),
+                child: Padding(
+                  padding: EdgeInsets.symmetric(horizontal: h * .4),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      if (icon != null) ...[
+                        _icon(icon, h * .5, ink),
+                        SizedBox(width: h * .14),
+                      ],
+                      Flexible(
+                        child: _text(
+                          label,
+                          TextStyle(
+                            fontFamily: t.fontFamily,
+                            fontSize: m.name,
+                            fontWeight: FontWeight.w600,
+                            color: ink,
+                          ),
                         ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),

@@ -678,15 +678,20 @@ class _ThermostatCardState extends State<ThermostatCard> {
     final size = m.rowHeight * .72;
     Widget stepper(IconData icon, double by) => SizedBox.square(
       dimension: size,
-      child: Material(
-        color: ctl.fill == const Color(0x00000000) ? t.box : ctl.fill,
-        shape: ctl.shape(Size.square(size)),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: off || target == null || s == null
-              ? null
-              : scope.tapped(() => _draft.set(s, target + by, key: key)),
-          child: Icon(icon, size: size * .5, color: ctl.icon),
+      child: LiftedControl(
+        theme: t,
+        corners: ctl.corners(Size.square(size)),
+        child: Material(
+          color: ctl.fill == const Color(0x00000000) ? t.box : ctl.fill,
+
+          shape: ctl.shape(Size.square(size)),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: off || target == null || s == null
+                ? null
+                : scope.tapped(() => _draft.set(s, target + by, key: key)),
+            child: Icon(icon, size: size * .5, color: ctl.icon),
+          ),
         ),
       ),
     );
@@ -819,23 +824,31 @@ class _ThermostatCardState extends State<ThermostatCard> {
               : '$setName ${ClimateTargetDraft.shown(s, target + by)}',
           child: SizedBox.square(
             dimension: stepSize,
-            child: IconButton.filled(
-              style: IconButton.styleFrom(
-                backgroundColor: t.controls.fill,
-                foregroundColor: t.controls.icon,
-                side: t.controls.rim == null
+            child: LiftedControl(
+              theme: t,
+              corners: t.controls.corners(Size.square(stepSize)),
+              child: IconButton.filled(
+                style: IconButton.styleFrom(
+                  backgroundColor: t.controls.fill,
+                  foregroundColor: t.controls.icon,
+
+                  shape: t.linen
+                      ? t.controls.shape(Size.square(stepSize))
+                      : null,
+                  side: t.controls.rim == null
+                      ? null
+                      : BorderSide(
+                          color: t.controls.rim!,
+                          width: t.controls.rimWidth,
+                        ),
+                ),
+                padding: EdgeInsets.zero,
+                iconSize: stepSize * .5,
+                onPressed: off || target == null
                     ? null
-                    : BorderSide(
-                        color: t.controls.rim!,
-                        width: t.controls.rimWidth,
-                      ),
+                    : scope.tapped(() => _draft.set(s, target + by, key: key)),
+                icon: Icon(icon),
               ),
-              padding: EdgeInsets.zero,
-              iconSize: stepSize * .5,
-              onPressed: off || target == null
-                  ? null
-                  : scope.tapped(() => _draft.set(s, target + by, key: key)),
-              icon: Icon(icon),
             ),
           ),
         );
@@ -1004,6 +1017,9 @@ class _ThermostatCardState extends State<ThermostatCard> {
                                                 onPick: off ? null : _pick,
                                                 style: TextStyle(
                                                   fontSize: m.big * .85,
+                                                  fontWeight: t.linen
+                                                      ? FontWeight.w700
+                                                      : null,
                                                   height: 1.1,
                                                   color: t.text,
                                                 ),
@@ -1025,6 +1041,9 @@ class _ThermostatCardState extends State<ThermostatCard> {
                                                       ),
                                                 style: TextStyle(
                                                   fontSize: m.big * 1.25,
+                                                  fontWeight: t.linen
+                                                      ? FontWeight.w700
+                                                      : null,
                                                   height: 1.1,
                                                   color: t.text,
                                                 ),
@@ -1233,69 +1252,74 @@ class ModeDropdown extends StatelessWidget {
     );
     return SizedBox(
       height: size.height,
-      child: Material(
-        color: ctl.fill == const Color(0x00000000) ? t.box : ctl.fill,
-        shape: ctl.shape(Size(200, size.height)),
-        child: InkWell(
-          customBorder: ctl.shape(Size(200, size.height)),
-          onTap: enabled
-              ? () async {
-                  final picked = await showSkinMenu(
-                    context,
-                    scope,
-                    options: modes,
-                    current: current,
-                    label: label,
-                    icon: icon,
-                  );
-                  if (picked != null) onPick(picked);
-                }
-              : null,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14),
-            child: Row(
-              children: [
-                MdiIcon(
-                  name:
-                      (current == null ? null : icon?.call(current!)) ??
-                      featureIcon,
-                  size: m.rowHeight == 48 ? 20 : 22,
-                  color: enabled ? t.primary : t.muted,
-                  fallback: Icons.circle_outlined,
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      if (title case final title?)
-                        Text(
-                          title,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: current == null
-                              ? scope.bodyText.copyWith(color: t.muted)
-                              : scope.secondaryText.copyWith(height: 1.2),
-                        ),
-                      if (current != null) ...[
-                        if (title != null) const SizedBox(height: 3),
-                        Text(
-                          label(current!),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: scope.bodyText.copyWith(
-                            fontWeight: FontWeight.w600,
-                            height: 1.2,
-                            color: enabled ? t.text : t.muted,
-                          ),
-                        ),
-                      ],
-                    ],
+      child: LiftedControl(
+        theme: t,
+        corners: ctl.corners(Size(200, size.height)),
+        child: Material(
+          color: ctl.fill == const Color(0x00000000) ? t.box : ctl.fill,
+
+          shape: ctl.shape(Size(200, size.height)),
+          child: InkWell(
+            customBorder: ctl.shape(Size(200, size.height)),
+            onTap: enabled
+                ? () async {
+                    final picked = await showSkinMenu(
+                      context,
+                      scope,
+                      options: modes,
+                      current: current,
+                      label: label,
+                      icon: icon,
+                    );
+                    if (picked != null) onPick(picked);
+                  }
+                : null,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14),
+              child: Row(
+                children: [
+                  MdiIcon(
+                    name:
+                        (current == null ? null : icon?.call(current!)) ??
+                        featureIcon,
+                    size: m.rowHeight == 48 ? 20 : 22,
+                    color: enabled ? t.primary : t.muted,
+                    fallback: Icons.circle_outlined,
                   ),
-                ),
-                Icon(Icons.arrow_drop_down, color: t.muted),
-              ],
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        if (title case final title?)
+                          Text(
+                            title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: current == null
+                                ? scope.bodyText.copyWith(color: t.muted)
+                                : scope.secondaryText.copyWith(height: 1.2),
+                          ),
+                        if (current != null) ...[
+                          if (title != null) const SizedBox(height: 3),
+                          Text(
+                            label(current!),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: scope.bodyText.copyWith(
+                              fontWeight: FontWeight.w600,
+                              height: 1.2,
+                              color: enabled ? t.text : t.muted,
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                  Icon(Icons.arrow_drop_down, color: t.muted),
+                ],
+              ),
             ),
           ),
         ),
@@ -1338,36 +1362,41 @@ class ModeButton extends StatelessWidget {
       button: true,
       selected: on,
       label: label,
-      child: Material(
-        color: ctl.fillFor(on, color),
-        shape: ctl.shape(size, on: on, accent: color),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onTap,
-          onLongPress: onHold,
-          child: Center(
-            child: icon == null
-                ? Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 4),
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(
-                        text ?? label,
-                        maxLines: 1,
-                        style: TextStyle(
-                          fontSize: scope.metrics.state,
-                          fontWeight: on ? FontWeight.w600 : FontWeight.w500,
-                          color: on ? ctl.onIcon(color) : ctl.mutedIcon,
+      child: LiftedControl(
+        theme: scope.theme,
+        corners: ctl.corners(size),
+        child: Material(
+          color: ctl.fillFor(on, color),
+
+          shape: ctl.shape(size, on: on, accent: color),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: onTap,
+            onLongPress: onHold,
+            child: Center(
+              child: icon == null
+                  ? Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 4),
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          text ?? label,
+                          maxLines: 1,
+                          style: TextStyle(
+                            fontSize: scope.metrics.state,
+                            fontWeight: on ? FontWeight.w600 : FontWeight.w500,
+                            color: on ? ctl.onIcon(color) : ctl.mutedIcon,
+                          ),
                         ),
                       ),
+                    )
+                  : MdiIcon(
+                      name: icon!,
+                      size: scope.metrics.rowHeight == 48 ? 20 : 22,
+                      color: on ? ctl.onIcon(color) : ctl.mutedIcon,
+                      fallback: Icons.circle_outlined,
                     ),
-                  )
-                : MdiIcon(
-                    name: icon!,
-                    size: scope.metrics.rowHeight == 48 ? 20 : 22,
-                    color: on ? ctl.onIcon(color) : ctl.mutedIcon,
-                    fallback: Icons.circle_outlined,
-                  ),
+            ),
           ),
         ),
       ),

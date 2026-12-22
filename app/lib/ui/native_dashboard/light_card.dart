@@ -230,34 +230,41 @@ class _LightCardState extends State<LightCard> {
             label: label,
             child: SizedBox.square(
               dimension: d,
-              child: Material(
-                // On Wood a lit button is an inlay in the light's color:
-                // a pale light's own color does not read on pale wood.
-                color: lit
-                    ? t.wood
-                          ? ctl.onFill(accent)
-                          : accent.withValues(alpha: t.dark ? .28 : .22)
-                    : t.box,
-                shape: circle
-                    ? CircleBorder(
-                        side: ctl.rim == null
-                            ? BorderSide.none
-                            : BorderSide(color: ctl.rim!, width: ctl.rimWidth),
-                      )
-                    : ctl.shape(box),
-                clipBehavior: Clip.antiAlias,
-                child: InkWell(
-                  onTap: onTap,
-                  child: Center(
-                    child: MdiIcon(
-                      name: icon,
-                      size: header * .46,
-                      color: lit
-                          ? t.wood
-                                ? ctl.onIcon(accent)
-                                : accent
-                          : ctl.mutedIcon,
-                      fallback: Icons.circle_outlined,
+              child: LiftedControl(
+                theme: t,
+                corners: ctl.corners(box),
+                child: Material(
+                  // On Wood a lit button is an inlay in the light's color:
+                  // a pale light's own color does not read on pale wood.
+                  color: lit
+                      ? t.wood
+                            ? ctl.onFill(accent)
+                            : accent.withValues(alpha: t.dark ? .28 : .22)
+                      : t.box,
+                  shape: circle && !t.linen
+                      ? CircleBorder(
+                          side: ctl.rim == null
+                              ? BorderSide.none
+                              : BorderSide(
+                                  color: ctl.rim!,
+                                  width: ctl.rimWidth,
+                                ),
+                        )
+                      : ctl.shape(box),
+                  clipBehavior: Clip.antiAlias,
+                  child: InkWell(
+                    onTap: onTap,
+                    child: Center(
+                      child: MdiIcon(
+                        name: icon,
+                        size: header * .46,
+                        color: lit
+                            ? t.wood
+                                  ? ctl.onIcon(accent)
+                                  : accent
+                            : ctl.mutedIcon,
+                        fallback: Icons.circle_outlined,
+                      ),
                     ),
                   ),
                 ),
@@ -556,48 +563,60 @@ class _LightSlider extends StatelessWidget {
                       onDone();
                     }
                   : null,
-              child: ClipRRect(
-                borderRadius: radius,
-                child: CustomPaint(
-                  painter: _SliderPainter(
-                    value: value,
-                    track: t.box,
-                    fill: range == null && lit ? shine : null,
-                    range: range,
-                    knob: t.dark || t.glass ? Colors.white : t.text,
-                    rim: ctl.rim,
-                    rimWidth: ctl.rimWidth,
-                    radius: radius,
-                  ),
-                  child: SizedBox(
-                    width: w,
-                    height: h,
-                    child: range == null && lit
-                        ? Align(
-                            alignment: Alignment.centerLeft,
-                            child: Padding(
-                              // Past the fill's edge while it is too short
-                              // to hold the words.
-                              padding: EdgeInsets.only(
-                                left: value * w < 60 ? value * w + 10 : 16,
-                              ),
-                              child: Text(
-                                '$pct%',
-                                style: TextStyle(
-                                  fontSize: scope.metrics.name,
-                                  fontWeight: FontWeight.w600,
-                                  // On the fill once it reaches past the
-                                  // words, else on the track.
-                                  color: value * w < 60
-                                      ? t.text
-                                      : shine.computeLuminance() > .45
-                                      ? Colors.black.withValues(alpha: .62)
-                                      : Colors.white,
+              child: LiftedControl(
+                theme: t,
+                corners: radius,
+                child: ClipRRect(
+                  borderRadius: radius,
+                  child: CustomPaint(
+                    painter: _SliderPainter(
+                      value: value,
+                      track: t.box,
+                      fill: range != null || !lit
+                          ? null
+                          : t.linen
+                          ? ctl.sliderFill(shine)
+                          : shine,
+                      range: range,
+                      knob: t.linen
+                          ? ctl.knob(shine)
+                          : t.dark || t.glass
+                          ? Colors.white
+                          : t.text,
+                      rim: ctl.rim,
+                      rimWidth: ctl.rimWidth,
+                      radius: radius,
+                    ),
+                    child: SizedBox(
+                      width: w,
+                      height: h,
+                      child: range == null && lit
+                          ? Align(
+                              alignment: Alignment.centerLeft,
+                              child: Padding(
+                                // Past the fill's edge while it is too short
+                                // to hold the words.
+                                padding: EdgeInsets.only(
+                                  left: value * w < 60 ? value * w + 10 : 16,
+                                ),
+                                child: Text(
+                                  '$pct%',
+                                  style: TextStyle(
+                                    fontSize: scope.metrics.name,
+                                    fontWeight: FontWeight.w600,
+                                    // On the fill once it reaches past the
+                                    // words, else on the track.
+                                    color: value * w < 60 || t.linen
+                                        ? t.text
+                                        : shine.computeLuminance() > .45
+                                        ? Colors.black.withValues(alpha: .62)
+                                        : Colors.white,
+                                  ),
                                 ),
                               ),
-                            ),
-                          )
-                        : null,
+                            )
+                          : null,
+                    ),
                   ),
                 ),
               ),

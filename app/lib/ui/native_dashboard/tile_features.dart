@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import '../../managers/native_dashboards/entity_store.dart';
 import '../mdi_icon.dart';
 import 'dashboard_cards.dart';
+import 'dashboard_theme.dart';
 import 'dial_cards.dart';
 import 'fan_card.dart';
 import 'light_more_info.dart';
@@ -481,37 +482,42 @@ class _Stepper extends StatelessWidget {
         ),
       ),
     );
-    return Material(
-      color: ctl.fill == const Color(0x00000000) ? t.box : ctl.fill,
-      shape: ctl.shape(size),
-      clipBehavior: Clip.antiAlias,
-      // On a narrow tile the steps give way, so the number still shows.
-      child: LayoutBuilder(
-        builder: (context, box) {
-          final width = (box.maxWidth * .3).clamp(0.0, m.featureHeight * 1.3);
-          return Row(
-            children: [
-              step('mdi:minus', 'down', '-', onDown, width),
-              Expanded(
-                child: Center(
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(
-                      text,
-                      key: ValueKey('$id-value'),
-                      maxLines: 1,
-                      style: scope.bodyText.copyWith(
-                        fontWeight: FontWeight.w600,
-                        fontFeatures: const [FontFeature.tabularFigures()],
+    return LiftedControl(
+      theme: t,
+      corners: ctl.corners(size),
+      child: Material(
+        color: ctl.fill == const Color(0x00000000) ? t.box : ctl.fill,
+
+        shape: ctl.shape(size),
+        clipBehavior: Clip.antiAlias,
+        // On a narrow tile the steps give way, so the number still shows.
+        child: LayoutBuilder(
+          builder: (context, box) {
+            final width = (box.maxWidth * .3).clamp(0.0, m.featureHeight * 1.3);
+            return Row(
+              children: [
+                step('mdi:minus', 'down', '-', onDown, width),
+                Expanded(
+                  child: Center(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        text,
+                        key: ValueKey('$id-value'),
+                        maxLines: 1,
+                        style: scope.bodyText.copyWith(
+                          fontWeight: FontWeight.w600,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
                       ),
                     ),
                   ),
                 ),
-              ),
-              step('mdi:plus', 'up', '+', onUp, width),
-            ],
-          );
-        },
+                step('mdi:plus', 'up', '+', onUp, width),
+              ],
+            );
+          },
+        ),
       ),
     );
   }

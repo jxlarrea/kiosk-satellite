@@ -1008,7 +1008,7 @@ class _NativeDashboardScreenState extends State<NativeDashboardScreen>
                 final scope = CardScope(
                   widget.manager,
                   theme,
-                  cardRadius == null ? m : m.withRadius(cardRadius),
+                  m.forTheme(theme),
                 ).on(dashboard, widget.viewPath);
                 // Visibility conditions re-check as what they read changes.
                 return ListenableBuilder(

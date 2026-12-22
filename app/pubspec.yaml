@@ -213,3 +213,9 @@ flutter:
     - family: PatrickHand
       fonts:
         - asset: assets/fonts/PatrickHand.ttf
+    # The Linen skin of native dashboards writes in it (google/fonts
+    # ofl/montserrat, SIL OFL, license beside the file). A variable TTF with
+    # a wght axis, so its bold names and medium states are real weights.
+    - family: Montserrat
+      fonts:
+        - asset: assets/fonts/Montserrat.ttf

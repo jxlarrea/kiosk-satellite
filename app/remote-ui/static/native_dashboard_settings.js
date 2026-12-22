@@ -1038,6 +1038,7 @@ function editNavButton(button, views) {
       icon: button.icon || '',
       color: button.icon_color || null,
       target: isView ? button.navigation_path : (!button.navigation_path && views.length ? views[0][0] : LINK),
+      badge: [button.badge_entities || []].flat().filter((id) => typeof id === 'string'),
     };
     const shell = modalShell({ title: t('nativeDashboardsEditButton'), width: 460, onDismiss: () => done(null) });
     const done = (v) => { shell.close(); resolve(v); };
@@ -1063,12 +1064,37 @@ function editNavButton(button, views) {
     const paintTarget = () => { urlRow.style.display = target.value === LINK ? '' : 'none'; };
     target.addEventListener('change', () => { st.target = target.value; paintTarget(); });
     paintTarget();
+    // The entities whose count of those on is the button's badge.
+    const badgeBox = el('div');
+    const paintBadge = () => {
+      const add = el('button', 'btn-text nds-add-btn');
+      add.type = 'button';
+      add.append(icon(PLUS), el('span', null, t('nativeDashboardsAddEntity')));
+      add.addEventListener('click', async () => {
+        const ids = await pickItems({ title: t('nativeDashboardsButtonBadge'), spec: entitySpec({ domains: [] }) });
+        if (!ids) return;
+        st.badge = [...new Set([...st.badge, ...ids])];
+        paintBadge();
+      });
+      badgeBox.replaceChildren(...st.badge.map((id) => {
+        const line = el('div', 'nds-badge-entity');
+        const put = (next) => { st.badge = [...new Set(st.badge.map((x) => (x === id ? next : x)).filter(Boolean))]; paintBadge(); };
+        line.append(
+          entityField({ value: id, title: t('nativeDashboardsButtonBadge'), onPick: put }),
+          iconButton(CLOSE, t('commonRemove'), () => put(null)),
+        );
+        return line;
+      }), add);
+    };
+    paintBadge();
     shell.body.append(
       rowShell(t('calendarEditName'), { child: name }),
       rowShell(t('intercomCallButtonIcon'), { child: iconBox }),
       rowShell(t('nativeDashboardsIconColor'), { trailing: colorBox }),
       rowShell(t('nativeDashboardsGoTo'), { child: target }),
       urlRow,
+      rowShell(t('nativeDashboardsButtonBadge'), { child: badgeBox }),
+      el('div', 'nds-note', t('nativeDashboardsButtonBadgeHint')),
     );
     const cancel = el('button', 'btn-text', t('commonCancel'));
     cancel.type = 'button';
@@ -1087,6 +1113,7 @@ function editNavButton(button, views) {
         name: named,
         navigation_path: path,
         ...(st.color ? { icon_color: st.color } : {}),
+        ...(st.badge.length ? { badge_entities: st.badge } : {}),
       });
     });
     shell.foot.append(cancel, save);

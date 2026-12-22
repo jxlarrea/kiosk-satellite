@@ -68,7 +68,7 @@ class FakeFanSocket extends DashboardHaSocket {
 // Home Assistant's fan features.
 const _speed = 1, _sways = 2, _reverses = 4, _presets = 8, _power = 48;
 
-const _skins = ['default', 'glass', 'notebook', 'wood'];
+const _skins = ['default', 'glass', 'notebook', 'wood', 'linen'];
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

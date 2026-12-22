@@ -1303,7 +1303,7 @@ void main() {
         },
       ];
       manager.memoryGiB = 8;
-      for (final skin in ['default', 'glass', 'notebook', 'wood']) {
+      for (final skin in ['default', 'glass', 'notebook', 'wood', 'linen']) {
         for (final brightness in Brightness.values) {
           for (final look in looks) {
             final why = '$skin $brightness $look';

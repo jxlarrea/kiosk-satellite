@@ -804,6 +804,7 @@ void main() {
       ('glass', 'Glass'),
       ('notebook', 'Notebook'),
       ('wood', 'Wood'),
+      ('linen', 'Linen'),
       ('plugin:neon-skins/neon', 'Neon'),
     ]);
 

@@ -313,6 +313,39 @@ class DashboardMetrics {
     iconScale: iconScale,
   );
 
+  /// These metrics for cards drawn in [theme]: with its own corners and,
+  /// on Linen, a larger icon chip that stands closer to the card's edge.
+  DashboardMetrics forTheme(DashboardTheme theme) {
+    final m = switch (theme.cardRadius) {
+      final double radius => withRadius(radius),
+      null => this,
+    };
+    if (!theme.linen) return m;
+    final chip = rowHeight < 56 ? 34.0 : 40.0;
+    return DashboardMetrics._(
+      rowHeight: rowHeight,
+      gap: gap,
+      cardGap: cardGap,
+      padding: padding,
+      sectionGap: sectionGap,
+      columnGap: columnGap,
+      headingHeight: headingHeight,
+      radius: m.radius,
+      disc: chip,
+      featureHeight: featureHeight,
+      inset: (rowHeight - chip) / 2,
+      pad: pad,
+      title: title,
+      name: name,
+      state: state,
+      ring: ring,
+      big: big,
+      spread: spread,
+      textScale: textScale,
+      iconScale: iconScale,
+    );
+  }
+
   /// The grid in edit mode, as Home Assistant spreads it: the outlines
   /// keep the usual gaps between them, and each section has room above it
   /// for its tab.
@@ -410,6 +443,8 @@ class DashboardTheme {
     this.dialog,
     this.sketch = false,
     this.wood = false,
+    this.linen = false,
+    this.lifted = false,
     this.fontFamily,
     this.ownControls,
     this.inactive,
@@ -478,6 +513,8 @@ class DashboardTheme {
     dialog: dialog,
     sketch: sketch,
     wood: wood,
+    linen: linen,
+    lifted: lifted,
     fontFamily: fontFamily,
     ownControls: controls,
     inactive: inactive,
@@ -488,7 +525,7 @@ class DashboardTheme {
   );
 
   /// The theme [id] names, in the app's light or dark: `default`, `glass`,
-  /// `notebook` or `wood`. An unknown id is the Default theme.
+  /// `notebook`, `wood` or `linen`. An unknown id is the Default theme.
   factory DashboardTheme.of(BuildContext context, {String id = 'default'}) {
     final scheme = Theme.of(context).colorScheme;
     final dark = scheme.brightness == Brightness.dark;
@@ -567,6 +604,31 @@ class DashboardTheme {
         tapSound: 'tock',
       );
     }
+    if (id == 'linen') {
+      // Warm paper: white cards with a soft shadow on a page a shade
+      // darker, bold lettering in a soft brown grey and quiet colors, and
+      // the same in warm charcoal at night.
+      final p = dark ? _linenDark : _linenLight;
+      return DashboardTheme._(
+        id: 'linen',
+        dark: dark,
+        linen: true,
+        fontFamily: 'Montserrat',
+        background: p.page,
+        card: p.card,
+        cardBorder: p.border,
+        box: dark ? const Color(0xFF393733) : const Color(0xFFF4F2EF),
+        text: p.text,
+        muted: p.secondary,
+        primary: p.primary,
+        fill: p.primary,
+        dialog: p.card,
+        inactive: p.inactive,
+        haColors: true,
+        cardRadius: 22,
+        tapSound: 'tock',
+      );
+    }
     if (id == 'glass') {
       const white = Color(0xFFFFFFFF);
       return DashboardTheme._(
@@ -639,7 +701,7 @@ class DashboardTheme {
     );
   }
 
-  /// The theme's id: `default`, `glass`, `notebook` or `wood`.
+  /// The theme's id: `default`, `glass`, `notebook`, `wood` or `linen`.
   final String id;
 
   final bool dark;
@@ -669,6 +731,15 @@ class DashboardTheme {
   /// Cards cut from a sheet of wood over a wooden page ([WoodBody], the
   /// Wood skin).
   final bool wood;
+
+  /// Warm paper tones with quiet colors and soft shadows (the Linen skin).
+  /// A card with controls stands out from the page in white, a plain tile
+  /// is a flat fill, and what lies on either contrasts with it.
+  final bool linen;
+
+  /// On Linen, a surface with no shadow of its own, as a plain tile and the
+  /// page itself: the icon chips and the controls on it have one.
+  final bool lifted;
 
   /// The font every card and dialog writes in, or null for the app's.
   final String? fontFamily;
@@ -706,6 +777,7 @@ class DashboardTheme {
   DashboardControls get controls =>
       ownControls ??
       (wood ? _woodControls : null) ??
+      (linen ? _linenControls : null) ??
       (haColors
           ? DashboardControls(
               roundness: .32,
@@ -732,6 +804,128 @@ class DashboardTheme {
         sliderFill: (accent) => soft(accent, dark ? .55 : .42),
         knob: (accent) => dark ? const Color(0xFFFFFFFF) : accent,
       );
+
+  /// Linen's controls, from the surface they are on, so they read on a card
+  /// of its own color too. They stay neutral: a button that is on turns the
+  /// color of the lettering and a slider fills in a darker shade of its
+  /// track. The color of what they drive is left to the icons.
+  DashboardControls get _linenControls {
+    final solid = card.withValues(alpha: 1);
+    final on = Color.lerp(text, solid, .15)!;
+    return DashboardControls(
+      roundness: .35,
+      maxRadius: 16,
+      fill: box,
+      icon: text,
+      mutedIcon: muted,
+      onFill: (_) => on,
+      onIcon: (_) => solid,
+      track: box,
+      sliderFill: (_) => Color.lerp(
+        box,
+        dark || !daylightShadow ? text : const Color(0xFF8A7A62),
+        dark ? .15 : .24,
+      )!,
+      knob: (_) => on,
+      lifted: lifted,
+    );
+  }
+
+  /// The soft shadow under a Linen card, or under an icon chip or a control
+  /// when [small]. None on another skin.
+  List<BoxShadow> linenShadow({bool small = false}) => !linen
+      ? const []
+      : daylightShadow
+      ? [
+          const BoxShadow(
+            color: Color(0x0F3C3228),
+            offset: Offset(0, 1),
+            blurRadius: 2,
+          ),
+          small
+              ? const BoxShadow(
+                  color: Color(0x1A3C3228),
+                  offset: Offset(0, 2),
+                  blurRadius: 6,
+                  spreadRadius: -2,
+                )
+              : const BoxShadow(
+                  color: Color(0x1F3C3228),
+                  offset: Offset(0, 4),
+                  blurRadius: 10,
+                  spreadRadius: -4,
+                ),
+        ]
+      : [
+          const BoxShadow(
+            color: Color(0x4D000000),
+            offset: Offset(0, 1),
+            blurRadius: 2,
+          ),
+          small
+              ? const BoxShadow(
+                  color: Color(0x73000000),
+                  offset: Offset(0, 3),
+                  blurRadius: 7,
+                  spreadRadius: -3,
+                )
+              : const BoxShadow(
+                  color: Color(0x80000000),
+                  offset: Offset(0, 6),
+                  blurRadius: 14,
+                  spreadRadius: -6,
+                ),
+        ];
+
+  /// Whether what lies behind the cards is light, whatever color a card of
+  /// its own background has.
+  bool get daylightShadow => background.computeLuminance() > .4;
+
+  /// The theme a card of [type] draws on: the skin's own, but on Linen a
+  /// flat fill for the cards that only say what something is, which leaves
+  /// the white cards to the ones with controls and content.
+  DashboardTheme forCardType(String type) {
+    // A card on a sheet or in a stack with a color of its own keeps it.
+    if (!linen || card != _palette.card) return this;
+    if (type == 'navigation') {
+      return _copy(
+        card: dark ? const Color(0xFF22211E) : const Color(0xFFF0EEEA),
+        box: dark ? const Color(0xFF3A3936) : const Color(0xFFFFFFFF),
+      );
+    }
+    return const {
+          'tile',
+          'button',
+          'sensor',
+          'statistic',
+          'pill',
+          'badges',
+        }.contains(type)
+        ? _copy(
+            card: dark ? const Color(0xFF22211F) : const Color(0xFFEDEAE6),
+            box: dark ? const Color(0xFF3A3936) : const Color(0xFFFFFFFF),
+            lifted: true,
+          )
+        : this;
+  }
+
+  /// This theme for a card with Show card background off, whose parts lie
+  /// on the page: the buttons, the sliders and the icon discs made for a
+  /// card's surface are made for the page's here, so they do not fade into
+  /// it. Glass, Notebook and Wood tint what is behind a control and need
+  /// only their text to read on the page.
+  DashboardTheme get bare {
+    if (linen) {
+      return _copy(
+        card: background,
+        box: dark ? const Color(0xFF3A3936) : const Color(0xFFFFFFFF),
+        lifted: true,
+      );
+    }
+    if (wood) return _copy(muted: Color.lerp(text, muted, .5));
+    if (glass || sketch || skin?.material != null) return this;
+    return _copy(card: background, box: Color.lerp(background, text, .09));
+  }
 
   /// The two inks of the Wood skin, cream and dark brown, and the wells
   /// and grooves cut into its dark and its pale woods: a well is a button
@@ -816,7 +1010,12 @@ class DashboardTheme {
                 )
               : null,
           borderRadius: BorderRadius.circular(radius),
-          border: Border.all(color: cardBorder),
+          // A Linen tile is a flat fill with no edge. Its cards have a
+          // hairline and a soft shadow.
+          border: linen
+              ? (lifted ? null : Border.all(color: cardBorder, width: .5))
+              : Border.all(color: cardBorder),
+          boxShadow: linen && !lifted ? linenShadow() : null,
         );
 
   /// This theme on a card of its own [color], a card's `background_color`:
@@ -899,6 +1098,7 @@ class DashboardTheme {
       cardBorder: sketch ? ink.withValues(alpha: .85) : cardBorder,
       // A plugin skin's material takes the color as its fill.
       ownFill: skin?.material == null ? null : color,
+      lifted: false,
     );
   }
 
@@ -912,6 +1112,7 @@ class DashboardTheme {
     final on = onCard(color);
     if (glass || wood || sketch || skin?.material != null) return on;
     return on._copy(
+      background: Color.alphaBlend(color, background),
       card: Color.lerp(color, on.text, .06),
       box: Color.lerp(color, on.text, .16),
     );
@@ -923,6 +1124,7 @@ class DashboardTheme {
 
   DashboardTheme _copy({
     bool? dark,
+    Color? background,
     Color? primary,
     Color? fill,
     Color? card,
@@ -932,10 +1134,11 @@ class DashboardTheme {
     Color? muted,
     Color? inactive,
     Color? ownFill,
+    bool? lifted,
   }) => DashboardTheme._(
     id: id,
     dark: dark ?? this.dark,
-    background: background,
+    background: background ?? this.background,
     card: card ?? this.card,
     cardBorder: cardBorder ?? this.cardBorder,
     box: box ?? this.box,
@@ -949,6 +1152,8 @@ class DashboardTheme {
     dialog: dialog,
     sketch: sketch,
     wood: wood,
+    linen: linen,
+    lifted: lifted ?? this.lifted,
     fontFamily: fontFamily,
     ownControls: ownControls,
     inactive: inactive ?? this.inactive,
@@ -961,11 +1166,34 @@ class DashboardTheme {
   /// A Heading card's text: the title in the text color, a subtitle in the
   /// muted one, as Home Assistant's heading styles.
   ///
-  /// On Wood both are in the text color: a heading is written on the page,
+  /// On Linen both are in the text color and the size tells them apart. On
+  /// Wood both are in it too: a heading is written on the page,
   /// which is darker and busier than a card, and the muted color made for
   /// a card is faint there.
   Color headingColor({required bool subtitle}) =>
-      subtitle && !wood ? muted : text;
+      subtitle && !wood && !linen ? muted : text;
+
+  /// The state colors of a skin that draws in Home Assistant's
+  /// ([haColors]): the Default skin's, or Linen's quieter ones.
+  _Palette get _palette => linen
+      ? (dark ? _linenDark : _linenLight)
+      : (dark ? _googleHomeDark : _googleHomeLight);
+
+  /// The color of [celsius] on this skin, from cold blue to hot red: the
+  /// scale of the forecast's bars and of a color dot. Linen has it in its
+  /// quiet colors.
+  Color temperature(double celsius) {
+    if (!linen) return temperatureColor(celsius);
+    final p = _palette;
+    return blendStops(celsius, [
+      (-10, p.blue),
+      (5, p.cyan),
+      (15, p.teal),
+      (24, p.amber),
+      (30, p.orange),
+      (36, p.red),
+    ]);
+  }
 
   /// The color of the skin [name] stands for, which follows the skin and
   /// its light or dark mode where a named color such as `black` is the
@@ -988,7 +1216,11 @@ class DashboardTheme {
     if (name.startsWith('#')) return hexCardColor(name);
     final skin = skinColor(name);
     if (skin != null) return skin;
-    final p = dark ? _googleHomeDark : _googleHomeLight;
+    final p = _palette;
+    if (linen) {
+      final own = _linenNamed[name];
+      if (own != null) return dark ? own.$2 : own.$1;
+    }
     return switch (name) {
       'amber' when haColors => p.amber,
       'blue' || 'indigo' when haColors => p.blue,
@@ -1006,10 +1238,7 @@ class DashboardTheme {
   Color domainColor(EntityState? s) {
     final domain = s?.domain ?? '';
     if (haColors) {
-      return _googleHomeStateColor(
-        s,
-        dark ? _googleHomeDark : _googleHomeLight,
-      );
+      return _googleHomeStateColor(s, _palette);
     }
     return switch (domain) {
       'light' => dark ? const Color(0xFFF2C14E) : const Color(0xFFB87D00),
@@ -1050,6 +1279,10 @@ class DashboardTheme {
   /// On glass it is the color itself, see-through, as the chips' discs are.
   Color soft(Color color, [double? strength]) {
     final k = strength ?? (haColors ? .2 : (dark ? .26 : .16));
+    if (linen && strength == null) {
+      // A light tint over what a chip or a control is made of.
+      return Color.lerp(lifted || dark ? box : card, color, dark ? .09 : .14)!;
+    }
     if (glass) return color.withValues(alpha: (k * 1.7 + .08).clamp(0, .72));
     return Color.lerp(card, color, k)!;
   }
@@ -1064,6 +1297,8 @@ class DashboardTheme {
           glass == other.glass &&
           sketch == other.sketch &&
           wood == other.wood &&
+          linen == other.linen &&
+          lifted == other.lifted &&
           haColors == other.haColors &&
           tapSound == other.tapSound &&
           fontFamily == other.fontFamily &&
@@ -1100,7 +1335,15 @@ class DashboardTheme {
     text,
     muted,
     primary,
-    Object.hash(fill, dialog, inactive, ownFill, identityHashCode(skin)),
+    Object.hash(
+      fill,
+      dialog,
+      inactive,
+      ownFill,
+      identityHashCode(skin),
+      linen,
+      lifted,
+    ),
   );
 }
 
@@ -1152,6 +1395,7 @@ class DashboardControls {
     this.rim,
     this.onRim,
     this.rimWidth = 1,
+    this.lifted = false,
   });
 
   /// A control's corners as a share of its shorter side, up to [maxRadius]:
@@ -1176,6 +1420,11 @@ class DashboardControls {
   final Color track;
   final Color Function(Color accent) sliderFill;
   final Color Function(Color accent) knob;
+
+  /// Whether a control stands over what it is on with a shadow of its own,
+  /// drawn by [LiftedControl]. Linen lifts the controls on its flat tiles and
+  /// on the page.
+  final bool lifted;
 
   /// The corners of a control of [size].
   BorderRadius corners(Size size) => BorderRadius.circular(
@@ -1215,7 +1464,43 @@ class DashboardControls {
     rim: rim ?? this.rim,
     onRim: onRim,
     rimWidth: rimWidth ?? this.rimWidth,
+    lifted: lifted,
   );
+}
+
+/// A control over the soft shadow of the icon chips where the skin lifts its
+/// controls, and as it is everywhere else. Material's own elevation draws a
+/// hard edge under it instead.
+class LiftedControl extends StatelessWidget {
+  const LiftedControl({
+    super.key,
+    required this.theme,
+    required this.corners,
+    required this.child,
+    this.on,
+  });
+
+  final DashboardTheme theme;
+
+  /// The corners of [child], which the shadow follows.
+  final BorderRadius corners;
+  final Widget child;
+
+  /// Whether to lift it, in place of what the theme's controls do.
+  final bool? on;
+
+  @override
+  Widget build(BuildContext context) => on ?? theme.controls.lifted
+      ? DecoratedBox(
+          decoration: BoxDecoration(
+            // Under a fill that is see-through, so the shadow is not.
+            color: theme.card.withValues(alpha: 1),
+            borderRadius: corners,
+            boxShadow: theme.linenShadow(small: true),
+          ),
+          child: child,
+        )
+      : child;
 }
 
 /// What lies behind the cards: the person's own color or image when one
@@ -1755,6 +2040,91 @@ const _Palette _googleHomeDark = (
   lightBlue: Color(0xFF81D4FA),
   teal: Color(0xFF80CBC4),
 );
+
+/// Linen's colors in one mode: the Default skin's parts in warm paper
+/// tones, and the state colors with much of their strength taken out.
+const _Palette _linenLight = (
+  page: Color(0xFFF6F5F3),
+  card: Color(0xFFFFFFFF),
+  border: Color(0x1A3C3228),
+  disabled: Color(0xFFCFC8BC),
+  text: Color(0xFF4F4C49),
+  secondary: Color(0xFF66635F),
+  primary: Color(0xFF587397),
+  icon: Color(0xFF6C7780),
+  inactive: Color(0xFF8B8985),
+  amber: Color(0xFFB8852E),
+  blue: Color(0xFF587397),
+  red: Color(0xFFA75050),
+  green: Color(0xFF6B7F66),
+  orange: Color(0xFFB27C43),
+  cyan: Color(0xFF558081),
+  lightBlue: Color(0xFF668A9F),
+  teal: Color(0xFF527B71),
+);
+
+const _Palette _linenDark = (
+  page: Color(0xFF181715),
+  card: Color(0xFF2F2D2A),
+  border: Color(0x59000000),
+  disabled: Color(0xFF6E6B66),
+  text: Color(0xFFE5E3DD),
+  secondary: Color(0xFFA8A59F),
+  primary: Color(0xFF93ADCF),
+  icon: Color(0xFFA3AEB6),
+  inactive: Color(0xFFA09E9A),
+  amber: Color(0xFFE6C68A),
+  blue: Color(0xFF93ADCF),
+  red: Color(0xFFDA8282),
+  green: Color(0xFFAFC0AC),
+  orange: Color(0xFFEABA89),
+  cyan: Color(0xFFA1C6C7),
+  lightBlue: Color(0xFFA5C6DA),
+  teal: Color(0xFF8EB4AB),
+);
+
+/// The named colors Linen has a quiet one of besides its state colors, by
+/// day and at night.
+const _linenNamed = <String, (Color, Color)>{
+  'pink': (Color(0xFF9E6377), Color(0xFFDBA3B3)),
+  'purple': (Color(0xFF8C7185), Color(0xFFC6ABBF)),
+  'deep-purple': (Color(0xFF75688F), Color(0xFFB4A8CC)),
+  'indigo': (Color(0xFF606883), Color(0xFF9EA7C3)),
+  'light-green': (Color(0xFF7D8B5E), Color(0xFFBDC99E)),
+  'lime': (Color(0xFF8F8B4C), Color(0xFFD0CB92)),
+  'yellow': (Color(0xFFB59A45), Color(0xFFE8D592)),
+  'deep-orange': (Color(0xFFAE6E55), Color(0xFFE2A58E)),
+  'brown': (Color(0xFF806A5B), Color(0xFFC2AA99)),
+  'light-grey': (Color(0xFFB5B1AA), Color(0xFFC9C6C0)),
+  'grey': (Color(0xFF8B8985), Color(0xFFA09E9A)),
+  'dark-grey': (Color(0xFF63605C), Color(0xFF85827D)),
+  'blue-grey': (Color(0xFF6C7780), Color(0xFFA3AEB6)),
+};
+
+/// The color of [value] on a scale of [stops], lowest first, blending
+/// between them.
+Color blendStops(double value, List<(double, Color)> stops) {
+  if (value <= stops.first.$1) return stops.first.$2;
+  for (var i = 1; i < stops.length; i++) {
+    if (value <= stops[i].$1) {
+      final (a, from) = stops[i - 1];
+      final (b, to) = stops[i];
+      return Color.lerp(from, to, (value - a) / (b - a))!;
+    }
+  }
+  return stops.last.$2;
+}
+
+/// A temperature's color on clock-weather-card's scale, cold blue through
+/// green and yellow to hot red, for the bars of the forecast rows.
+Color temperatureColor(double celsius) => blendStops(celsius, const [
+  (-10, Color(0xFF2196F3)),
+  (5, Color(0xFF26C6DA)),
+  (15, Color(0xFF66BB6A)),
+  (22, Color(0xFFFFCA28)),
+  (28, Color(0xFFFFA726)),
+  (35, Color(0xFFEF5350)),
+]);
 
 /// The color [s]'s state takes in the Google Home theme, by Home
 /// Assistant's state color for its domain and state, or the state icon

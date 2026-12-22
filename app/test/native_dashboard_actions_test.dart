@@ -890,7 +890,13 @@ void main() {
     ]) {
       tester.view.physicalSize = size;
       tester.view.devicePixelRatio = 1;
-      for (final skin in const ['default', 'notebook', 'glass', 'wood']) {
+      for (final skin in const [
+        'default',
+        'notebook',
+        'glass',
+        'wood',
+        'linen',
+      ]) {
         for (final brightness in Brightness.values) {
           manager.themeId.value = skin;
           await tester.pumpWidget(

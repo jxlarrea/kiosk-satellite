@@ -96,7 +96,7 @@ A setting with a number has a minus and a plus button around it. Tap the number 
 | Information | Sensor, Statistic, Gauge, Entities, Mini graph, Clock and weather, Digital clock, Calendar, To-do, Energy flow, Camera, Glance, Badges, Map and Template |
 | Layout | Heading, Separator, Navigation, Picture, Markdown, Stack, Grid, Swipe, Tabs and Popup |
 
-Cards from plugins join the group their plugin picks. Each card's settings follow Home Assistant's card of the same name where there is one. A Tile card has the same features as Home Assistant's, such as brightness or cover buttons. It also has the same **Vertical** layout.
+Cards from plugins join the group their plugin picks. Each card's settings follow Home Assistant's card of the same name where there is one. A Tile card has the same features as Home Assistant's, such as brightness or cover buttons. It also has the same **Vertical** layout and a [**Square**](#square-cards) one.
 
 **Features** in a Tile card's settings lists what its entity can show under its name. Up to three show, each in a row of its own. With **Features position** set to **Inline**, the first one sits beside the name.
 
@@ -146,6 +146,8 @@ A Home Assistant media player that can be turned on or off, such as a TV or a re
 
 The Clock and weather card lists the days of the weather entity's daily forecast. For an integration with no daily forecast, the days come from its twice daily forecast or else from its hourly one, as in the screensaver's [Weather forecast](screensavers.md#weather-forecast) widget.
 
+**Weather scene** in the Clock and weather card's settings puts the time over a drawn sky across the top of the card, with the weather now under it in words. Each weather condition has its own sky at dawn, by day, at dusk and at night. The time of day comes from Home Assistant's `sun.sun` or from the kiosk's clock without it. The skies are dimmer in the dark theme.
+
 The Digital clock card centers its title, its time and its date. **Alignment** in its settings puts all three on the **Left** or the **Right** edge of the card, such as a large clock on the left of a view with the weather on its right.
 
 The Digital clock card draws in the skin's font with a light time. **Font Family** in its settings picks one of the [Clock screensaver's fonts](screensavers.md#clock) for the title, the time and the date. **Font weight** sets how heavy the time is, from **Light** to **Black**. **Bold** and **Black** make the date heavier too, which helps a clock over a busy background picture stay readable from across the room. **Default** in either row keeps the card as it is, except that Nunito is bold until a weight is set. A font with a single weight, such as LCD or Casual, only gets heavier at **Bold** and **Black**.
@@ -159,6 +161,25 @@ A Tile card and a Light card have **Show name** under **Appearance** too. With i
 A Picture card shows the image at **Image URL**, or the picture of the entity under **Image entity**, such as a person's photo. Pick an **Entity** to show its name and state across the foot of the picture, as Home Assistant's Picture entity card does. A photo of a car can show the state of its charger that way. **Show name** and **Show state** turn each one off, and the one left shows in the middle. A tap or a hold on a picture with an entity opens the entity's more info, unless **Tap** or **Hold** pick another action. Set **Tap** or **Hold** to **Full screen** to open the picture over the whole screen. Pinch or double tap to zoom, drag to pan and tap the close button or go back to leave. The picture of an **Image entity** keeps following the entity while it is open, so a vacuum's map updates as the vacuum moves.
 
 An input select or a select picks its option from a list, as in Home Assistant. In an Entities card its row shows the option with a drop arrow. A Tile card can show it under the name with the **Select options** feature. Its more info lists every option with the one picked checked. A tap on any of them picks it.
+
+### Square cards
+
+**Layout** in a Tile or Button card's settings has **Square**: the icon at the top left and the name over the state at the bottom left. Give the cards a width of 4 or 6 of 12 columns to put two or three in a row. The card is two rows tall and grows for a Tile card's **Features**.
+
+**Corner** puts something in the top right corner of a square Tile card:
+
+| Corner | What it shows |
+| --- | --- |
+| Icon | An icon, an arrow until you pick one under **Corner icon**. A tap on it is a tap on the card. |
+| Entity | The icon of another entity in the color of its state, such as the speaker of a room. A tap opens its more info. |
+| Button | A button that turns an entity on or off, or locks and unlocks a lock. |
+| Switch | A switch for an entity. |
+
+**Corner entity** picks the entity. Left empty, it is the card's own. **Corner action** gives the entity's icon or the button another action. The corner is left out of a card too narrow for it.
+
+Any Tile card can show other entities under its name, such as the temperature and the humidity of a room. Set **Secondary info** to **Entities** and add them. They show in one line, such as `27.4 °C | 46 %`. Tap one to give it a name, which goes before its state. **Color dot** picks an entity whose color shows as a dot in front of them. For a temperature it goes from blue when cold to red when hot, and for any other entity it is the color of its state.
+
+A Heading card can show the same at its right end. Set **At the right end** to **States** for the states of its entities or to **How many are on** for a count, such as `3 of 5 on`.
 
 ### Icons
 
@@ -175,6 +196,8 @@ Icons from [Custom brand icons](https://github.com/elax46/custom-brand-icons) sh
 Most cards have a **Background color** and many have an **Icon color**. Tap the color circle to pick one. To type a color, tap the values at the top of the color picker and enter it as hex, such as `#FFB347`, or as RGB, such as `255, 179, 71`. An opacity can follow, as in `#FFB34780`, `rgba(255, 179, 71, 0.5)` or `255, 179, 71, 50%`. **Opacity** in the color picker makes the color see-through, so the dashboard's background shows through the card. A see-through color under **Recent** shows over a checkerboard, and a tap on it sets its opacity too. A see-through color is saved as `#rrggbbaa`, the hex color with its opacity last, as CSS writes it. Cards written by hand can also use `rgba(30, 136, 229, 0.5)`.
 
 On **Glass**, the opacity sets how strongly the color tints the glass. At 100% the tint is as strong as before, and lower values let more of the glass show through. On **Notebook** it sets how strongly the marker covers the paper. On **Wood** the color stains the wood, the grain shows through it and the opacity sets how deep the stain is.
+
+Turn **Show card background** off under **Appearance** to draw a card with nothing behind it, as part of the page. A Mini graph under a heading is a good example. Its buttons and sliders take a color that stands out on the page. The setting works in every skin and is on by default. A Heading, a Separator, a Picture, a Map and the cards that hold other cards do not have it, and a Badges card has its own as described under [Badges](#badges). In a dashboard's code it is `show_background: false`. **Background color** is kept on the card and shows again when the background is back on.
 
 In an Entities, Glance or Badges card, each entity can have an **Icon color** of its own. It shows while the entity is on. Turn on **Icon colors when off** to keep each entity's own color while it is off too. An entity that is neither on nor off, such as a sensor, always shows its color. A badge can have a **Background color** of its own as well.
 
@@ -488,6 +511,15 @@ A dashboard with mini-graph-card's `show: labels: true` shows the value labels.
 
 **Min** and **Max** fix the ends of the value scale. Left at **Auto**, the scale follows the readings, so a battery that sat at 15% all day fills the whole graph. With Min at 0 and Max at 100, 15% fills 15% of the graph. A reading past a fixed end is cut off at the edge. Turn on **Stretch to fit readings** to widen the scale for those readings instead, so Min and Max set the least range the graph shows. In the code editor these are mini-graph-card's `lower_bound` and `upper_bound`, and `~` before a number, such as `lower_bound: ~0`, makes only that end stretch.
 
+More options mark up the graph. All are off by default:
+
+- **Dot on the latest reading** under **Show** puts a dot at the end of each line.
+- **Value labels on the right** puts the value labels in a column beside the graph instead of over its left edge.
+- **Names under values** shows each line's name under its value, with a piece of the line, in place of the legend row.
+- **Dashed lines** picks the entities drawn with a dashed line, such as the temperature outside beside the one inside. Nothing is filled under a dashed line.
+- **Shade while on** picks an entity whose time on is shaded behind the lines, such as an air conditioner on a temperature graph.
+- **Range from** and **Range to** shade a range of values across the graph, such as 22 to 25 for a comfortable room. **Range name** is written inside it.
+
 ### Maps
 
 **Map** under **Information** shows people, trackers and zones on a street map, as Home Assistant's map card does. Add the entities under **Entities**: any `person`, `device_tracker` or `zone` with a position. A zone draws as a circle with its icon in the middle. Tap a person or tracker for its more info.
@@ -797,7 +829,7 @@ A view takes the same conditions in **View settings**. While they are not met, N
 - The spacing is part of the dashboard, so it is shared with the dashboard in a fleet.
 - In a dashboard's file it is `spacing` on the dashboard or on a view, with `cards` and `sections` in pixels. A section takes `spacing` with `cards` alone.
 
-**Skin** gives the dashboard a skin of its own, in place of the one under [User Interface](#user-interface). It starts at **Same as Settings**, which follows that setting. Pick **Default**, **Glass**, **Notebook**, **Wood** or a plugin's skin and the dashboard keeps it when the setting changes. Use it to give one dashboard another look, such as a plain skin for the dashboard that is the [screensaver](screensavers.md) while the dashboard of controls stays on Glass.
+**Skin** gives the dashboard a skin of its own, in place of the one under [User Interface](#user-interface). It starts at **Same as Settings**, which follows that setting. Pick **Default**, **Glass**, **Notebook**, **Wood**, **Linen** or a plugin's skin and the dashboard keeps it when the setting changes. Use it to give one dashboard another look, such as a plain skin for the dashboard that is the [screensaver](screensavers.md) while the dashboard of controls stays on Glass.
 
 - All views of the dashboard wear its skin, and so do its docks, its popups and more info. A view cannot have a skin of its own.
 - **Skin** under **Background** shows the background of the dashboard's skin.
@@ -811,11 +843,11 @@ A view takes the same conditions in **View settings**. While they are not met, N
 - **Refresh image** applies only to the image under User Interface.
 - If the image cannot be loaded, the skin's own background shows.
 
-In a dashboard's file the return setting is `idle_return`, with the view's path as `view` and the time as `seconds`. The background is `background` on the dashboard or on a view, with `type` (`skin`, `color` or `image`) and its `color` or `image`. The dashboard's own skin is `skin`: `default`, `glass`, `notebook`, `wood` or a plugin's skin as `plugin:` followed by the plugin's id, `/` and the skin's key.
+In a dashboard's file the return setting is `idle_return`, with the view's path as `view` and the time as `seconds`. The background is `background` on the dashboard or on a view, with `type` (`skin`, `color` or `image`) and its `color` or `image`. The dashboard's own skin is `skin`: `default`, `glass`, `notebook`, `wood`, `linen` or a plugin's skin as `plugin:` followed by the plugin's id, `/` and the skin's key.
 
 ### Docks
 
-A dock holds cards on an edge of the screen, the same on every view, such as a navigation bar at the bottom or a rail on the left. **Add dock** adds one with a Navigation card for the dashboard's views. In its settings pick the **Edge**, its size and its style: **Floating** cards sit apart, **Flat** cards fill the dock edge to edge. **Alignment** sets where the dock's cards go when they do not fill it: **Left**, **Center** or **Right** along a top or bottom dock and **Top**, **Center** or **Bottom** down a left or right one. A Navigation card fills its dock until it is given a size of its own. Give it a width such as 6 of 12 columns to center it along a bar or turn on **Fit to content** under **Size** to size it to its buttons down a rail. A Navigation card's **Buttons** can each go to a view, open one of the dashboard's popups or follow a link. **Go to** lists the views and popups, and a button with no name takes the view's or popup's name.
+A dock holds cards on an edge of the screen, the same on every view, such as a navigation bar at the bottom or a rail on the left. **Add dock** adds one with a Navigation card for the dashboard's views. In its settings pick the **Edge**, its size and its style: **Floating** cards sit apart, **Flat** cards fill the dock edge to edge. **Alignment** sets where the dock's cards go when they do not fill it: **Left**, **Center** or **Right** along a top or bottom dock and **Top**, **Center** or **Bottom** down a left or right one. A Navigation card fills its dock until it is given a size of its own. Give it a width such as 6 of 12 columns to center it along a bar or turn on **Fit to content** under **Size** to size it to its buttons down a rail. A Navigation card's **Buttons** can each go to a view, open one of the dashboard's popups or follow a link. **Go to** lists the views and popups, and a button with no name takes the view's or popup's name. **Badge entities** puts a small number on the button that says how many of the entities you pick are on, such as the lights of the home. It hides when none is. A single entity with a number for a state, such as a count of tasks, shows that number.
 
 A floating dock has two more groups in its settings. A flat dock has neither, since its cards fill it.
 
@@ -935,7 +967,7 @@ In a fleet that shares native dashboards, the new dashboard is saved on the flee
 
 | Setting | What it does |
 | --- | --- |
-| Skin | The look of the cards: **Default**, **Glass**, **Notebook**, **Wood** or a skin from a plugin. A dashboard can have its own under **Skin** in [Dashboard settings](#dashboard-settings). |
+| Skin | The look of the cards: **Default**, **Glass**, **Notebook**, **Wood**, **Linen** or a skin from a plugin. A dashboard can have its own under **Skin** in [Dashboard settings](#dashboard-settings). |
 | Background | The skin's own background, a color, an image on the kiosk or an image URL. A dashboard or a view can have its own under **Background** in [Dashboard settings](#dashboard-settings) and **View settings**. |
 | Refresh image | For an image URL, the minutes between fetches of the image, such as a new photo from a service like Picsum. 0 fetches it only when the address is saved. |
 | UI scale | The size of the cards and everything in them. A view can have its own under **Sizing** in [View settings](#views). |
@@ -948,6 +980,8 @@ In a fleet that shares native dashboards, the new dashboard is saved on the flee
 The **Glass** skin draws its cards and the more info dialog as thick glass. A card frosts what lies behind it, bends it along its rim and catches light from the upper left. Its own background is graphite with ribbons of silk, lighter in the app's light theme and darker in its dark one. Pick a color or an image under **Background** and the glass frosts and bends that instead. It works the same on every device, with **Legacy renderer** on or off.
 
 The **Wood** skin draws its cards as panels of wood on a wooden page: walnut on a slightly darker page in the app's dark theme and pale maple on oak in its light one. Each card has its own stretch of grain, a soft shadow under it and a lit upper left edge. Buttons, sliders and switches are cut into the wood and fill with color when on. The more info dialog, popups and option lists are panels of the same wood over the page. Pick a color or an image under **Background** to put the wooden cards over that instead.
+
+The **Linen** skin has warm white and beige by day and charcoal at night, with bold lettering in the Montserrat font. Cards with controls and content, such as a Light, a Cover or a Thermostat card, are white and raised. Cards that say what something is, such as Tile, Button and Sensor, are flat and beige. Buttons and sliders are neutral, and the color of what they control is in the icons. Give a graph's lines a color by name, such as `blue` or `red`, to have them in the skin's own shades.
 
 ### Dashboard carousel
 

@@ -2445,6 +2445,8 @@ select.field.nde-select { width: auto; height: 38px; margin: 0; font-size: 14px;
 .nds-entity-text { margin-left: 0; font-size: 15px; }
 .nds-sub { margin: 0 0 8px 4px; padding-left: 14px; border-left: 2px solid color-mix(in srgb, var(--primary) 35%, transparent); display: flex; flex-direction: column; }
 .nds-row .field { margin: 0; }
+.nds-badge-entity { display: flex; align-items: center; gap: 4px; margin-bottom: 6px; }
+.nds-badge-entity > :first-child { flex: 1; min-width: 0; }
 .nds-row .dp-field, .nds-condition .dp-field { width: 100%; max-width: none; box-sizing: border-box; }
 .nds-icon-btn { width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center; }
 .nds-icon-btn:disabled { opacity: .35; cursor: default; }

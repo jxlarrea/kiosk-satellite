@@ -176,7 +176,6 @@ class _PopupSheetState extends State<_PopupSheet>
       screen,
     ).withTextScale(m.textScaleOf(m.viewOnScreen));
     final t = DashboardTheme.of(context, id: m.skinOnScreen);
-    final radius = t.cardRadius;
     final dashboard = m.popupDashboard;
     final card = widget.card;
     // Where it opens, how large it is and how it closes: the popup's own
@@ -191,7 +190,7 @@ class _PopupSheetState extends State<_PopupSheet>
     final scope = CardScope(
       m,
       surface,
-      radius == null ? metrics : metrics.withRadius(radius),
+      metrics.forTheme(t),
       dashboard: dashboard,
       viewPath: _viewPath,
     ).forView(m.viewOnScreen);
@@ -545,6 +544,12 @@ class _Header extends StatelessWidget {
       final name = card.name ?? scope.nameOf(s) ?? '';
       final tap = id == null ? null : tapAction(card, id);
       final under = words ?? (s == null ? null : stateText(scope, s));
+      // Round, or the rounded square of Linen's icons.
+      final ShapeBorder disc = t.linen
+          ? RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(m.disc * linenChipRound),
+            )
+          : const CircleBorder();
       return LayoutBuilder(
         builder: (context, box) => Row(
           children: [
@@ -553,9 +558,9 @@ class _Header extends StatelessWidget {
                 color: entityIsActive(s) || wearsStateColor(s)
                     ? t.soft(t.domainColor(s))
                     : t.box,
-                shape: const CircleBorder(),
+                shape: disc,
                 child: InkWell(
-                  customBorder: const CircleBorder(),
+                  customBorder: disc,
                   onTap: runCardAction(scope, tap, id),
                   onLongPress: runCardAction(
                     scope,

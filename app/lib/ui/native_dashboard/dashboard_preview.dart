@@ -1717,8 +1717,7 @@ class _EditPictureState extends State<_EditPicture> {
     final m0 = DashboardMetrics.of(
       screenClassOf(screen),
     ).withTextScale(manager.textScaleOf(view));
-    final cardRadius = theme.cardRadius;
-    final m = cardRadius == null ? m0 : m0.withRadius(cardRadius);
+    final m = m0.forTheme(theme);
     final scope = CardScope(
       manager,
       theme,

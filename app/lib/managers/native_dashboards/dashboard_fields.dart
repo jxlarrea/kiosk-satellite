@@ -451,6 +451,8 @@ const commonCardFields = <String, Field>{
   'icon': _icon,
   'color': _color,
   'background_color': _color,
+  // No card behind what it shows. A Badges card's is about its badges.
+  'show_background': _flag,
   'visibility': _conditions,
   'color_rules': _colorRules,
   'grid_options': _gridOptions,
@@ -622,15 +624,20 @@ const _climateFeatures = Field(
 
 /// The keys of each card type, besides [commonCardFields].
 final Map<String, Map<String, Field>> cardFields = {
-  'heading': const {
+  'heading': {
     'heading': _textOrNumber,
     'icon': _icon,
-    'heading_style': Field('s', values: ['title', 'subtitle']),
+    'heading_style': const Field('s', values: ['title', 'subtitle']),
     'alignment': _ends,
+    // What stands at its right end: the readings of its entities, or how
+    // many of them are on.
+    'info': const Field('s', values: ['entities', 'count']),
+    'entities': _rows(),
+    'dot_entity': _entity,
   },
   'button': const {
     'entity': _entity,
-    'layout': Field('s', values: ['vertical', 'horizontal']),
+    'layout': Field('s', values: ['vertical', 'horizontal', 'square']),
     'show_icon': _flag,
     'show_name': _flag,
     'show_state': _flag,
@@ -651,15 +658,23 @@ final Map<String, Map<String, Field>> cardFields = {
     'color_when_off': _flag,
     'icon_scale': _ownIconScale,
   },
-  'tile': const {
+  'tile': {
     'entity': _entity,
+    // Square, where Home Assistant's own two layouts are `vertical`.
+    'layout': const Field('s', values: ['square']),
+    'corner': const Field('s', values: ['icon', 'entity', 'button', 'switch']),
+    'corner_entity': _entity,
+    'corner_icon': _icon,
+    'corner_action': _action,
     'vertical': _flag,
     'show_name': _flag,
     'hide_state': _flag,
-    'state_content': Field('sl', items: _text),
+    'state_content': const Field('sl', items: _text),
+    'state_entities': _rows(),
+    'dot_entity': _entity,
     'show_entity_picture': _flag,
     'features': _tileFeatures,
-    'features_position': Field('s', values: ['bottom', 'inline']),
+    'features_position': const Field('s', values: ['bottom', 'inline']),
     'icon_scale': _ownIconScale,
     ..._tapAndHold,
   },
@@ -804,7 +819,14 @@ final Map<String, Map<String, Field>> cardFields = {
     ..._tapAndHold,
   },
   'mini-graph': {
-    'entities': _rows(const {'show_state': _flag}),
+    'entities': _rows(const {'show_state': _flag, 'dashed': _flag}),
+    'shade_entity': _entity,
+    'band': const Field(
+      'm',
+      shape: {'from': _number, 'to': _number, 'name': _text},
+    ),
+    'labels_side': const Field('s', values: ['left', 'right']),
+    'legend_position': const Field('s', values: ['row', 'state']),
     'hours_to_show': const Field('n', min: 0.1, max: maxHistoryHours),
     'points_per_hour': const Field('n', min: 0.001, max: 3600),
     'aggregate_func': const Field(
@@ -843,6 +865,7 @@ final Map<String, Map<String, Field>> cardFields = {
         'average': _flag,
         'labels': _flag,
         'time_labels': _flag,
+        'latest': _flag,
       },
     ),
   },
@@ -857,6 +880,7 @@ final Map<String, Map<String, Field>> cardFields = {
     'hide_am_pm': _flag,
     'show_seconds': _flag,
     'show_current': _flag,
+    'weather_scene': _flag,
     ..._tapAndHold,
   },
   'clock': const {
@@ -990,6 +1014,7 @@ final Map<String, Map<String, Field>> cardFields = {
           'name': _textOrNumber,
           'navigation_path': Field('s', format: 'path'),
           'icon_color': _color,
+          'badge_entities': Field('sl', items: _entity),
         },
       ),
     ),

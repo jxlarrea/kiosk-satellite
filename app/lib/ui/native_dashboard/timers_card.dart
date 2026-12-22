@@ -344,16 +344,21 @@ class _TimersCardState extends State<TimersCard>
         child: SizedBox(
           width: wide ? null : d,
           height: d,
-          child: Material(
-            color: bare ? Colors.transparent : fill ?? ctl.fill,
-            shape: bare
-                ? const StadiumBorder()
-                : ctl.shape(wide ? Size(d * 2, d) : Size.square(d)),
-            clipBehavior: Clip.antiAlias,
-            child: InkWell(
-              onTap: onTap == null ? null : scope.tapped(onTap),
-              // The label says it: the glyph or "+1" adds nothing.
-              child: ExcludeSemantics(child: Center(child: child)),
+          child: LiftedControl(
+            theme: t,
+            on: ctl.lifted && !bare,
+            corners: ctl.corners(wide ? Size(d * 2, d) : Size.square(d)),
+            child: Material(
+              color: bare ? Colors.transparent : fill ?? ctl.fill,
+              shape: bare
+                  ? const StadiumBorder()
+                  : ctl.shape(wide ? Size(d * 2, d) : Size.square(d)),
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                onTap: onTap == null ? null : scope.tapped(onTap),
+                // The label says it: the glyph or "+1" adds nothing.
+                child: ExcludeSemantics(child: Center(child: child)),
+              ),
             ),
           ),
         ),
@@ -378,35 +383,39 @@ class _TimersCardState extends State<TimersCard>
         enabled: onTap != null,
         child: SizedBox(
           height: h,
-          child: Material(
-            // Fainter than it was: a skin's fill may be see-through.
-            color: onTap == null ? fill.withValues(alpha: fill.a * .4) : fill,
-            shape: ctl.shape(Size(h * 3, h)),
-            clipBehavior: Clip.antiAlias,
-            child: InkWell(
-              onTap: onTap == null ? null : scope.tapped(onTap),
-              child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: h * .42),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    if (glyph != null) ...[
-                      icon(glyph, h * .5, ink),
-                      SizedBox(width: h * .14),
-                    ],
-                    // Smaller rather than cut on a narrow card.
-                    Flexible(
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Text(
-                          label,
-                          maxLines: 1,
-                          style: pillText.copyWith(color: ink),
+          child: LiftedControl(
+            theme: t,
+            corners: ctl.corners(Size(h * 3, h)),
+            child: Material(
+              // Fainter than it was: a skin's fill may be see-through.
+              color: onTap == null ? fill.withValues(alpha: fill.a * .4) : fill,
+              shape: ctl.shape(Size(h * 3, h)),
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                onTap: onTap == null ? null : scope.tapped(onTap),
+                child: Padding(
+                  padding: EdgeInsets.symmetric(horizontal: h * .42),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      if (glyph != null) ...[
+                        icon(glyph, h * .5, ink),
+                        SizedBox(width: h * .14),
+                      ],
+                      // Smaller rather than cut on a narrow card.
+                      Flexible(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            label,
+                            maxLines: 1,
+                            style: pillText.copyWith(color: ink),
+                          ),
                         ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -1747,33 +1756,37 @@ class _Chip extends StatelessWidget {
       onTap: says == null ? null : scope.tapped(onTap),
       child: SizedBox(
         height: height,
-        child: Material(
-          color: ctl.fill,
-          shape: ctl.shape(Size(height * 3, height)),
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            onTap: scope.tapped(onTap),
-            child: Padding(
-              padding: EdgeInsets.symmetric(
-                horizontal: height * (share ? .2 : .4),
-              ),
-              // Smaller rather than cut on a narrow card.
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (glyph != null) ...[
-                      MdiIcon(
-                        name: glyph!,
-                        size: height * .46,
-                        color: t.primary,
-                        fallback: Icons.circle_outlined,
-                      ),
-                      SizedBox(width: height * .16),
+        child: LiftedControl(
+          theme: t,
+          corners: ctl.corners(Size(height * 3, height)),
+          child: Material(
+            color: ctl.fill,
+            shape: ctl.shape(Size(height * 3, height)),
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              onTap: scope.tapped(onTap),
+              child: Padding(
+                padding: EdgeInsets.symmetric(
+                  horizontal: height * (share ? .2 : .4),
+                ),
+                // Smaller rather than cut on a narrow card.
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (glyph != null) ...[
+                        MdiIcon(
+                          name: glyph!,
+                          size: height * .46,
+                          color: t.primary,
+                          fallback: Icons.circle_outlined,
+                        ),
+                        SizedBox(width: height * .16),
+                      ],
+                      Text(label, maxLines: 1, style: styleOf(scope)),
                     ],
-                    Text(label, maxLines: 1, style: styleOf(scope)),
-                  ],
+                  ),
                 ),
               ),
             ),

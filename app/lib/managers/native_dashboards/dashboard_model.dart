@@ -835,7 +835,21 @@ class DashboardCard {
   bool get featuresInline =>
       config['features_position'] == 'inline' &&
       config['vertical'] != true &&
+      !squareTile &&
       features.isNotEmpty;
+
+  /// Whether a Tile or a Button card stands in a square of the grid: its
+  /// icon at the top left, a corner of its own at the top right and its
+  /// name and state at the bottom.
+  bool get squareTile =>
+      (type == 'tile' || type == 'button') && config['layout'] == 'square';
+
+  /// Whether the card lies on the page with no card behind it, from its
+  /// `show_background`. The types that draw no card, or are all picture,
+  /// have nothing to turn off, and a Badges card's own `show_background`
+  /// is about its badges.
+  bool get bare =>
+      config['show_background'] == false && cardHasBackground(type);
 
   /// The card's size on its section's 12 column grid: `grid_options` when
   /// set, else the size Home Assistant gives the type.
@@ -854,10 +868,11 @@ class DashboardCard {
   }
 
   /// Whether this card can size its height to its content: one of
-  /// [fitsContent], or a vertical Tile or Template card.
+  /// [fitsContent], or a vertical or square Tile or a vertical Template
+  /// card.
   bool get canFitContent =>
       fitsContent(type) ||
-      (type == 'tile' && config['vertical'] == true) ||
+      (type == 'tile' && (config['vertical'] == true || squareTile)) ||
       (type == 'template' && config['layout'] == 'vertical');
 
   /// Whether a card of [type] can be as tall as its content: one of
@@ -1002,7 +1017,7 @@ class DashboardCard {
       6,
       featuresInline
           ? 1
-          : (config['vertical'] == true ? 2 : 1) +
+          : (config['vertical'] == true || squareTile ? 2 : 1) +
                 features.length.clamp(0, maxTileFeatures),
     ),
   };
@@ -1076,6 +1091,21 @@ class DashboardCard {
         else if (row is Map && row['entity'] is String)
           row['entity'] as String,
     for (final row in _entityRows) row['entity'] as String,
+    // A Tile card's corner, and the readings under its name.
+    ?_string(config['corner_entity']),
+    for (final row in listOf(config['state_entities']))
+      if (row is String)
+        row
+      else if (row is Map && row['entity'] is String)
+        row['entity'] as String,
+    // The entity a color dot follows, on a Tile or a Heading card.
+    ?_string(config['dot_entity']),
+    // What a Mini graph shades its graph for.
+    ?_string(config['shade_entity']),
+    // What the badges of a Navigation card's buttons count.
+    if (type == 'navigation')
+      for (final b in listOf(config['buttons']))
+        if (b is Map) ...badgeEntities(b['badge_entities']),
     // A Map card with nothing to show centers on home.
     if (type == 'map') 'zone.home',
     // An Energy flow card's sensors, each in its part's own settings.
@@ -1182,6 +1212,33 @@ bool badgeShowsIcon(
   final bool own => own,
   _ => card['show_icon'] != false,
 };
+
+/// The card types with no card of their own to leave out: words and lines
+/// on the page, a picture from edge to edge, and the cards that only hold
+/// others. A Markdown card has Home Assistant's `text_only`, and a Badges
+/// card draws chips.
+const _noBackgroundTypes = {
+  'heading',
+  'separator',
+  'markdown',
+  'badges',
+  'picture',
+  'map',
+  ...holderCardTypes,
+};
+
+/// Whether a card of [type] draws a card behind what it shows, which its
+/// `show_background` can leave out.
+bool cardHasBackground(String type) => !_noBackgroundTypes.contains(type);
+
+/// The entities a Navigation button's badge counts, from its
+/// `badge_entities`: a list of ids, or one id alone.
+List<String> badgeEntities(Object? raw) => raw == null
+    ? const []
+    : [
+        for (final id in raw is String ? [raw] : listOf(raw))
+          if (id is String && id.isNotEmpty) id,
+      ];
 
 /// Whether a Badges card draws each badge as a chip, on unless
 /// `show_background` is off. Off, a badge is its icon and its text on the

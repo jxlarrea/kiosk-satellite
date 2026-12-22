@@ -383,20 +383,25 @@ class _CoverButton extends StatelessWidget {
     final ctl = scope.theme.controls;
     final size = Size.square(scope.metrics.featureHeight);
     return Expanded(
-      child: Material(
-        color: ctl.fill,
-        shape: ctl.shape(size),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: scope.tapped(onTap),
-          child: Center(
-            child: MdiIcon(
-              name: icon,
-              size: 22,
-              color: onTap == null
-                  ? ctl.mutedIcon.withValues(alpha: .45)
-                  : ctl.icon,
-              fallback: Icons.circle_outlined,
+      child: LiftedControl(
+        theme: scope.theme,
+        corners: ctl.corners(size),
+        child: Material(
+          color: ctl.fill,
+
+          shape: ctl.shape(size),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: scope.tapped(onTap),
+            child: Center(
+              child: MdiIcon(
+                name: icon,
+                size: 22,
+                color: onTap == null
+                    ? ctl.mutedIcon.withValues(alpha: .45)
+                    : ctl.icon,
+                fallback: Icons.circle_outlined,
+              ),
             ),
           ),
         ),
@@ -423,18 +428,23 @@ class _ModeButton extends StatelessWidget {
     final size = Size.square(scope.metrics.featureHeight);
     return SizedBox.fromSize(
       size: size,
-      child: Material(
-        color: ctl.fill,
-        shape: ctl.shape(size),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: scope.tapped(onTap),
-          child: Center(
-            child: MdiIcon(
-              name: icon,
-              size: 20,
-              color: ctl.icon,
-              fallback: Icons.tune,
+      child: LiftedControl(
+        theme: scope.theme,
+        corners: ctl.corners(size),
+        child: Material(
+          color: ctl.fill,
+
+          shape: ctl.shape(size),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: scope.tapped(onTap),
+            child: Center(
+              child: MdiIcon(
+                name: icon,
+                size: 20,
+                color: ctl.icon,
+                fallback: Icons.tune,
+              ),
             ),
           ),
         ),
