@@ -2938,11 +2938,12 @@ class _CategoryContentState extends State<_CategoryContent> {
             ],
           ),
         ],
-        // Return automatically's grants (issue #317), only while it is on:
-        // the launcher without it needs nothing from the OS.
+        // The grants of the ways back (issues #317, #2076), only while one
+        // is on: the launcher without them needs nothing from the OS.
         if (widget.category == 'Launcher' &&
             container.settings.get(launcherEnabled) &&
-            container.settings.get(launcherAutoReturn)) ...[
+            (container.settings.get(launcherAutoReturn) ||
+                container.settings.get(launcherReturnButton))) ...[
           SectionHeading(launcherText(context, 'Required system permissions')),
           SearchLandingTarget(
             id: 'x:launcher_permissions',
@@ -5171,7 +5172,8 @@ class _LauncherAppDisplays extends StatelessWidget {
 }
 
 /// The App Launcher's Required system permissions group (issue #317):
-/// what Return automatically leans on, in the Kiosk group's shape.
+/// what Return automatically leans on, in the Kiosk group's shape. The
+/// return button (issue #2076) on its own needs the overlay grant alone.
 class _LauncherPermissionsTile extends StatefulWidget {
   const _LauncherPermissionsTile({required this.container});
 
@@ -5246,6 +5248,7 @@ class _LauncherPermissionsTileState extends State<_LauncherPermissionsTile>
 
   @override
   Widget build(BuildContext context) {
+    final autoReturn = widget.container.settings.get(launcherAutoReturn);
     return Column(
       children: separatedRows([
         _row(
@@ -5254,35 +5257,42 @@ class _LauncherPermissionsTileState extends State<_LauncherPermissionsTile>
           title: launcherText(context, 'Display over other apps'),
           held: launcherText(
             context,
-            'Kiosk Satellite can bring itself back in the foreground and '
-            'notice touches in the other app.',
+            autoReturn
+                ? 'Kiosk Satellite can bring itself back in the foreground and '
+                      'notice touches in the other app.'
+                : 'The return button can show over the other app and bring '
+                      'the kiosk back.',
           ),
           missing: launcherText(
             context,
-            'Without this the kiosk cannot come back on its own, and '
-            'touches in the other app go unseen.',
+            autoReturn
+                ? 'Without this the kiosk cannot come back on its own, and '
+                      'touches in the other app go unseen.'
+                : 'Without this the return button cannot show over the other app.',
           ),
           onGrant: () => requestOsPermission(Permission.systemAlertWindow),
         ),
-        _row(
-          granted: _perms?.batteryUnrestricted,
-          missingIcon: Icons.battery_alert_outlined,
-          title: launcherText(context, 'Unrestricted battery'),
-          held: launcherText(
-            context,
-            'Allows the process to run in the background without being '
-            'paused or killed.',
+        if (autoReturn)
+          _row(
+            granted: _perms?.batteryUnrestricted,
+            missingIcon: Icons.battery_alert_outlined,
+            title: launcherText(context, 'Unrestricted battery'),
+            held: launcherText(
+              context,
+              'Allows the process to run in the background without being '
+              'paused or killed.',
+            ),
+            missing: launcherText(
+              context,
+              'Android may pause the app behind the other one, and a paused '
+              'clock never brings the kiosk back.',
+            ),
+            onGrant: BackgroundListening.requestBatteryUnrestricted,
           ),
-          missing: launcherText(
-            context,
-            'Android may pause the app behind the other one, and a paused '
-            'clock never brings the kiosk back.',
-          ),
-          onGrant: BackgroundListening.requestBatteryUnrestricted,
-        ),
         // Wait during media and calls reads other apps' media sessions
         // (issue #1055), which Android shows to no one without this.
-        if (widget.container.settings.get(launcherAutoReturnMedia))
+        if (autoReturn &&
+            widget.container.settings.get(launcherAutoReturnMedia))
           _row(
             granted: _perms?.notificationAccess,
             missingIcon: Icons.notifications_off_outlined,

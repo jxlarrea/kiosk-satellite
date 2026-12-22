@@ -20882,6 +20882,32 @@
       ]
     }
   },
+  "settingLauncherReturnButtonTitle": "Terugknop tonen",
+  "@settingLauncherReturnButtonTitle": {
+    "context": "Settings > App Launcher",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > App Launcher > Show return button"
+      ],
+      "remoteAdmin": [
+        "App Launcher > Show return button"
+      ]
+    }
+  },
+  "settingLauncherReturnButtonDescription": "Toont een knop over de andere app die de kiosk terugbrengt. Sleep de knop om hem te verplaatsen.",
+  "@settingLauncherReturnButtonDescription": {
+    "context": "Settings > App Launcher",
+    "description": "Help below this setting.",
+    "x-locations": {
+      "device": [
+        "Settings > App Launcher > Show return button"
+      ],
+      "remoteAdmin": [
+        "App Launcher > Show return button"
+      ]
+    }
+  },
   "settingLauncherAutoReturnTitle": "Automatisch terugkeren",
   "@settingLauncherAutoReturnTitle": {
     "context": "Settings > App Launcher",
@@ -20999,6 +21025,45 @@
       ]
     }
   },
+  "launcherReturnButtonOverlayHeld": "De terugknop kan over de andere app worden getoond en de kiosk terugbrengen.",
+  "@launcherReturnButtonOverlayHeld": {
+    "context": "Settings > App Launcher > Required system permissions",
+    "description": "Label or guidance in this section.",
+    "x-locations": {
+      "device": [
+        "Settings > App Launcher > Required system permissions"
+      ],
+      "remoteAdmin": [
+        "App Launcher > Required system permissions"
+      ]
+    }
+  },
+  "launcherReturnButtonOverlayMissing": "Zonder deze toestemming kan de terugknop niet over de andere app worden getoond.",
+  "@launcherReturnButtonOverlayMissing": {
+    "context": "Settings > App Launcher > Required system permissions",
+    "description": "Label or guidance in this section.",
+    "x-locations": {
+      "device": [
+        "Settings > App Launcher > Required system permissions"
+      ],
+      "remoteAdmin": [
+        "App Launcher > Required system permissions"
+      ]
+    }
+  },
+  "launcherReturnButtonOverlayRemote": "Zonder deze toestemming kan de terugknop niet over de andere app worden getoond. Het toestemmingsscherm verschijnt op de tablet.",
+  "@launcherReturnButtonOverlayRemote": {
+    "context": "Settings > App Launcher > Required system permissions",
+    "description": "Label or guidance in this section.",
+    "x-locations": {
+      "device": [
+        "Settings > App Launcher > Required system permissions"
+      ],
+      "remoteAdmin": [
+        "App Launcher > Required system permissions"
+      ]
+    }
+  },
   "launcherBatteryMissing": "Android kan Kiosk Satellite achter de andere app pauzeren. Een gepauzeerde timer kan de kiosk niet terugbrengen.",
   "@launcherBatteryMissing": {
     "context": "Settings > App Launcher > Required system permissions",
@@ -21064,8 +21129,8 @@
       ]
     }
   },
-  "launcherPermissionsSearch": "De toestemmingen die nodig zijn om automatisch terug te keren.",
-  "@launcherPermissionsSearch": {
+  "launcherReturnPermissionsSearch": "Wat Automatisch terugkeren en Terugknop tonen nodig hebben.",
+  "@launcherReturnPermissionsSearch": {
     "context": "Settings > Search > App Launcher > Required system permissions",
     "description": "Description in settings search results.",
     "x-locations": {

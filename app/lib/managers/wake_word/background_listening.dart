@@ -66,11 +66,19 @@ class BackgroundListening {
       await _channel.invokeMethod<bool>('isBehindAnotherApp') ?? false;
 
   /// Reveal the previous task without closing the dashboard or its session.
-  static Future<bool> returnToBackground() async =>
-      await const MethodChannel(
-        'kiosk_satellite/admin',
-      ).invokeMethod<bool>('moveTaskToBack') ??
-      false;
+  static Future<bool> returnToBackground() async {
+    final moved =
+        await const MethodChannel(
+          'kiosk_satellite/admin',
+        ).invokeMethod<bool>('moveTaskToBack') ??
+        false;
+    if (moved) onReturnedToBackground?.call();
+    return moved;
+  }
+
+  /// The kiosk went back behind the app it had come forward over, once a
+  /// voice interaction or a camera view was done.
+  static void Function()? onReturnedToBackground;
 
   static Future<bool> isBatteryUnrestricted() async =>
       await _channel.invokeMethod<bool>('isBatteryUnrestricted') ?? false;
@@ -195,6 +203,15 @@ class BackgroundListening {
     _installHandler();
   }
 
+  /// The App Launcher's return button over another app was tapped (issue
+  /// #2076).
+  static void Function()? _onReturnTapped;
+
+  static set onReturnTapped(void Function()? handler) {
+    _onReturnTapped = handler;
+    _installHandler();
+  }
+
   /// A display was plugged in or unplugged (issue #1942).
   static void Function()? _onDisplaysChanged;
 
@@ -215,6 +232,7 @@ class BackgroundListening {
         _onAmbientDisplayChanged == null &&
         _onNetworkChanged == null &&
         _onTouchSeen == null &&
+        _onReturnTapped == null &&
         _onDisplaysChanged == null &&
         _onActivityAttached == null &&
         _onDeviceOwnerChanged == null) {
@@ -232,6 +250,7 @@ class BackgroundListening {
       }
       if (call.method == 'volumeChanged') _onVolumeChanged?.call();
       if (call.method == 'touchSeen') _onTouchSeen?.call();
+      if (call.method == 'returnTapped') _onReturnTapped?.call();
       if (call.method == 'displaysChanged') _onDisplaysChanged?.call();
       if (call.method == 'deviceOwnerChanged') _onDeviceOwnerChanged?.call();
       if (call.method == 'activityAttached') {

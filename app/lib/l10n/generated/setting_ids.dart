@@ -1596,6 +1596,10 @@ const settingMessageIds = <String, Map<String, String>>{
     "title": "settingLauncherDisplayTitle",
     "description": "settingLauncherDisplayDescription",
   },
+  "launcher.return_button": {
+    "title": "settingLauncherReturnButtonTitle",
+    "description": "settingLauncherReturnButtonDescription",
+  },
   "launcher.auto_return": {
     "title": "settingLauncherAutoReturnTitle",
     "description": "settingLauncherAutoReturnDescription",

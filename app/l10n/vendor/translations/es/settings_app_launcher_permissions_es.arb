@@ -3,10 +3,13 @@
   "launcherOverlayHeld": "Kiosk Satellite puede volver al primer plano y detectar toques en la otra aplicación.",
   "launcherOverlayMissing": "Sin este permiso, el kiosko no puede volver por sí solo ni detectar toques en la otra aplicación.",
   "launcherOverlayRemote": "Sin este permiso, el kiosko no puede volver por sí solo ni detectar toques en la otra aplicación. La pantalla para concederlo aparece en la tablet.",
+  "launcherReturnButtonOverlayHeld": "El botón para volver puede mostrarse sobre la otra aplicación y traer de vuelta el kiosko.",
+  "launcherReturnButtonOverlayMissing": "Sin este permiso, el botón para volver no puede mostrarse sobre la otra aplicación.",
+  "launcherReturnButtonOverlayRemote": "Sin este permiso, el botón para volver no puede mostrarse sobre la otra aplicación. La pantalla para concederlo aparece en la tablet.",
   "launcherBatteryMissing": "Android puede pausar la aplicación mientras la otra está abierta. Si el temporizador se pausa, el kiosko no vuelve.",
   "launcherBatteryRemote": "Android puede pausar la aplicación mientras la otra está abierta. Si el temporizador se pausa, el kiosko no vuelve. El diálogo para conceder el permiso aparece en la tablet.",
   "launcherNotificationAccessHeld": "El kiosko no vuelve mientras otra aplicación reproduce video o música.",
   "launcherNotificationAccessMissing": "Sin esto el kiosko no puede saber cuándo se reproduce video o música y vuelve de todos modos.",
   "launcherNotificationAccessRemote": "Sin esto el kiosko no puede saber cuándo se reproduce video o música y vuelve de todos modos. La pantalla para conceder el permiso aparece en la tablet.",
-  "launcherPermissionsSearch": "Los permisos que necesita Volver automáticamente."
+  "launcherReturnPermissionsSearch": "Lo que necesitan Volver automáticamente y Mostrar botón para volver."
 }

@@ -20882,6 +20882,32 @@
       ]
     }
   },
+  "settingLauncherReturnButtonTitle": "Visszatérés gomb megjelenítése",
+  "@settingLauncherReturnButtonTitle": {
+    "context": "Settings > App Launcher",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > App Launcher > Show return button"
+      ],
+      "remoteAdmin": [
+        "App Launcher > Show return button"
+      ]
+    }
+  },
+  "settingLauncherReturnButtonDescription": "Egy gombot jelenít meg a másik alkalmazás felett, amely visszahozza a kioszkot. Húzással áthelyezheted.",
+  "@settingLauncherReturnButtonDescription": {
+    "context": "Settings > App Launcher",
+    "description": "Help below this setting.",
+    "x-locations": {
+      "device": [
+        "Settings > App Launcher > Show return button"
+      ],
+      "remoteAdmin": [
+        "App Launcher > Show return button"
+      ]
+    }
+  },
   "settingLauncherAutoReturnTitle": "Automatikus visszatérés",
   "@settingLauncherAutoReturnTitle": {
     "context": "Settings > App Launcher",
@@ -20999,6 +21025,45 @@
       ]
     }
   },
+  "launcherReturnButtonOverlayHeld": "A visszatérés gomb megjelenhet a másik alkalmazás felett, és visszahozhatja a kioszkot.",
+  "@launcherReturnButtonOverlayHeld": {
+    "context": "Settings > App Launcher > Required system permissions",
+    "description": "Label or guidance in this section.",
+    "x-locations": {
+      "device": [
+        "Settings > App Launcher > Required system permissions"
+      ],
+      "remoteAdmin": [
+        "App Launcher > Required system permissions"
+      ]
+    }
+  },
+  "launcherReturnButtonOverlayMissing": "Enélkül a visszatérés gomb nem jelenhet meg a másik alkalmazás felett.",
+  "@launcherReturnButtonOverlayMissing": {
+    "context": "Settings > App Launcher > Required system permissions",
+    "description": "Label or guidance in this section.",
+    "x-locations": {
+      "device": [
+        "Settings > App Launcher > Required system permissions"
+      ],
+      "remoteAdmin": [
+        "App Launcher > Required system permissions"
+      ]
+    }
+  },
+  "launcherReturnButtonOverlayRemote": "Enélkül a visszatérés gomb nem jelenhet meg a másik alkalmazás felett. Az engedélyező képernyő a táblagépen jelenik meg.",
+  "@launcherReturnButtonOverlayRemote": {
+    "context": "Settings > App Launcher > Required system permissions",
+    "description": "Label or guidance in this section.",
+    "x-locations": {
+      "device": [
+        "Settings > App Launcher > Required system permissions"
+      ],
+      "remoteAdmin": [
+        "App Launcher > Required system permissions"
+      ]
+    }
+  },
   "launcherBatteryMissing": "Az Android szüneteltetheti az alkalmazást a másik mögött, a szünetelő óra pedig soha nem hozza vissza a kioszkot.",
   "@launcherBatteryMissing": {
     "context": "Settings > App Launcher > Required system permissions",
@@ -21064,8 +21129,8 @@
       ]
     }
   },
-  "launcherPermissionsSearch": "Az engedélyek, amelyekre az Automatikus visszatérés támaszkodik.",
-  "@launcherPermissionsSearch": {
+  "launcherReturnPermissionsSearch": "Amire az Automatikus visszatérésnek és a Visszatérés gomb megjelenítésének szüksége van.",
+  "@launcherReturnPermissionsSearch": {
     "context": "Settings > Search > App Launcher > Required system permissions",
     "description": "Description in settings search results.",
     "x-locations": {

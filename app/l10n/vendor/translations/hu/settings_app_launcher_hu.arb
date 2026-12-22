@@ -9,6 +9,8 @@
   "launcherDisplayPerApp": "Kijelző alkalmazásonként",
   "launcherDisplayPerAppHint": "Az Alapértelmezett a fent kiválasztott kijelzőt követi.",
   "launcherDisplayDefault": "Alapértelmezett",
+  "settingLauncherReturnButtonTitle": "Visszatérés gomb megjelenítése",
+  "settingLauncherReturnButtonDescription": "Egy gombot jelenít meg a másik alkalmazás felett, amely visszahozza a kioszkot. Húzással áthelyezheted.",
   "settingLauncherAutoReturnTitle": "Automatikus visszatérés",
   "settingLauncherAutoReturnDescription": "Térj vissza a kioszkhoz, amint a másik alkalmazást egy ideje nem érintették.",
   "settingLauncherAutoReturnSecondsTitle": "Visszatérés ennyi idő után (másodperc)",

@@ -211,7 +211,7 @@ const liveSettings = new Map();
 const renderedSettings = new Map();
 const layoutSettings = new Set([
   'ui.language',
-  'launcher.auto_return', 'home.enabled',
+  'launcher.auto_return', 'launcher.return_button', 'home.enabled',
   'browser.auto_reload_on_error', 'screensaver.dismiss_on_motion',
   'screensaver.dismiss_on_face', 'screensaver.dismiss_on_person', 'person.sensor',
   'screen.adaptive_brightness', 'screensaver.clock_night',
@@ -992,10 +992,11 @@ async function renderSettings({ cached = false } = {}) {
       refresh();
     }
 
-    // The App Launcher's group answers for Return automatically alone
-    // (issue #317), so it shows only while that switch is on, following
-    // the toggles in place rather than through a re-render, the same as
-    // the device page.
+    // The App Launcher's group answers for Return automatically (issue
+    // #317) and Show return button (issue #2076), so it shows only while
+    // one of them is on, following the toggles in place rather than
+    // through a re-render, the same as the device page. The button on its
+    // own needs the overlay grant alone, which has its own wording then.
     {
       // Wait during media and calls reads other apps' media sessions (issue
       // #1055), which Android shows to no one without Notification access.
@@ -1004,23 +1005,28 @@ async function renderSettings({ cached = false } = {}) {
         'Without this the kiosk cannot tell when video or music is playing '
           + 'and comes back anyway. The grant screen appears on the tablet.',
         'Grant on device', grantNotifications, pollNotifications);
-      const launcherGroup = group('tab-launcher', [
-        permRow('Display over other apps',
-          'Kiosk Satellite can bring itself back in the foreground and '
-            + 'notice touches in the other app.',
-          'Without this the kiosk cannot come back on its own, and touches '
-            + 'in the other app go unseen. The grant screen appears on the '
-            + 'tablet.',
-          'Grant on device', grantOverlay, pollOverlay),
-        permRow('Unrestricted battery',
-          'Allows the process to run in the background without being '
-            + 'paused or killed.',
-          'Android may pause the app behind the other one, and a paused '
-            + 'clock never brings the kiosk back. The grant dialog appears '
-            + 'on the tablet.',
-          'Grant on device', grantBattery, pollBattery),
-        mediaRow,
-      ]);
+      const returnRow = permRow('Display over other apps',
+        'Kiosk Satellite can bring itself back in the foreground and '
+          + 'notice touches in the other app.',
+        'Without this the kiosk cannot come back on its own, and touches '
+          + 'in the other app go unseen. The grant screen appears on the '
+          + 'tablet.',
+        'Grant on device', grantOverlay, pollOverlay);
+      const buttonRow = permRow('Display over other apps',
+        'The return button can show over the other app and bring the kiosk '
+          + 'back.',
+        'Without this the return button cannot show over the other app. '
+          + 'The grant screen appears on the tablet.',
+        'Grant on device', grantOverlay, pollOverlay);
+      const batteryRow = permRow('Unrestricted battery',
+        'Allows the process to run in the background without being '
+          + 'paused or killed.',
+        'Android may pause the app behind the other one, and a paused '
+          + 'clock never brings the kiosk back. The grant dialog appears '
+          + 'on the tablet.',
+        'Grant on device', grantBattery, pollBattery);
+      const launcherGroup = group('tab-launcher',
+        [returnRow, buttonRow, batteryRow, mediaRow]);
       const tab = document.getElementById('tab-launcher');
       const on = (key) => {
         const cb = tab.querySelector(
@@ -1028,16 +1034,23 @@ async function renderSettings({ cached = false } = {}) {
         return !!cb && cb.checked;
       };
       const sync = () => {
-        const show = on('launcher.enabled') && on('launcher.auto_return');
+        const auto = on('launcher.auto_return');
+        const show = on('launcher.enabled')
+          && (auto || on('launcher.return_button'));
         launcherGroup.forEach((el) => el.classList.toggle('hidden', !show));
-        mediaRow.classList.toggle('hidden', !on('launcher.auto_return_media'));
+        returnRow.classList.toggle('hidden', !auto);
+        buttonRow.classList.toggle('hidden', auto);
+        batteryRow.classList.toggle('hidden', !auto);
+        mediaRow.classList.toggle('hidden',
+          !auto || !on('launcher.auto_return_media'));
       };
       // Delegated: the auto-return row comes and goes with the master
       // switch (dependsOn), so a listener on the row itself would be lost.
       tab.addEventListener('change', (e) => {
         const key = e.target.closest?.('[data-key]')?.dataset.key;
         if (key === 'launcher.enabled' || key === 'launcher.auto_return'
-          || key === 'launcher.auto_return_media') {
+          || key === 'launcher.auto_return_media'
+          || key === 'launcher.return_button') {
           setTimeout(sync, 50);
         }
       });

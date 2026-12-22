@@ -20882,6 +20882,32 @@
       ]
     }
   },
+  "settingLauncherReturnButtonTitle": "Pokaż przycisk powrotu",
+  "@settingLauncherReturnButtonTitle": {
+    "context": "Settings > App Launcher",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > App Launcher > Show return button"
+      ],
+      "remoteAdmin": [
+        "App Launcher > Show return button"
+      ]
+    }
+  },
+  "settingLauncherReturnButtonDescription": "Pokazuje nad inną aplikacją przycisk, który przywraca kiosk. Przeciągnij go, aby go przenieść.",
+  "@settingLauncherReturnButtonDescription": {
+    "context": "Settings > App Launcher",
+    "description": "Help below this setting.",
+    "x-locations": {
+      "device": [
+        "Settings > App Launcher > Show return button"
+      ],
+      "remoteAdmin": [
+        "App Launcher > Show return button"
+      ]
+    }
+  },
   "settingLauncherAutoReturnTitle": "Wracaj automatycznie",
   "@settingLauncherAutoReturnTitle": {
     "context": "Settings > App Launcher",
@@ -20999,6 +21025,45 @@
       ]
     }
   },
+  "launcherReturnButtonOverlayHeld": "Przycisk powrotu może pojawiać się nad inną aplikacją i przywracać kiosk.",
+  "@launcherReturnButtonOverlayHeld": {
+    "context": "Settings > App Launcher > Required system permissions",
+    "description": "Label or guidance in this section.",
+    "x-locations": {
+      "device": [
+        "Settings > App Launcher > Required system permissions"
+      ],
+      "remoteAdmin": [
+        "App Launcher > Required system permissions"
+      ]
+    }
+  },
+  "launcherReturnButtonOverlayMissing": "Bez tego przycisk powrotu nie może pojawić się nad inną aplikacją.",
+  "@launcherReturnButtonOverlayMissing": {
+    "context": "Settings > App Launcher > Required system permissions",
+    "description": "Label or guidance in this section.",
+    "x-locations": {
+      "device": [
+        "Settings > App Launcher > Required system permissions"
+      ],
+      "remoteAdmin": [
+        "App Launcher > Required system permissions"
+      ]
+    }
+  },
+  "launcherReturnButtonOverlayRemote": "Bez tego przycisk powrotu nie może pojawić się nad inną aplikacją. Ekran nadania uprawnienia pojawi się na tablecie.",
+  "@launcherReturnButtonOverlayRemote": {
+    "context": "Settings > App Launcher > Required system permissions",
+    "description": "Label or guidance in this section.",
+    "x-locations": {
+      "device": [
+        "Settings > App Launcher > Required system permissions"
+      ],
+      "remoteAdmin": [
+        "App Launcher > Required system permissions"
+      ]
+    }
+  },
   "launcherBatteryMissing": "Android może wstrzymać aplikację działającą w tle za inną aplikacją, a wstrzymany zegar nigdy nie przywróci kiosku na pierwszy plan.",
   "@launcherBatteryMissing": {
     "context": "Settings > App Launcher > Required system permissions",
@@ -21064,8 +21129,8 @@
       ]
     }
   },
-  "launcherPermissionsSearch": "Uprawnienia, których wymaga funkcja „Wracaj automatycznie”.",
-  "@launcherPermissionsSearch": {
+  "launcherReturnPermissionsSearch": "To, czego wymagają funkcje „Wracaj automatycznie” i „Pokaż przycisk powrotu”.",
+  "@launcherReturnPermissionsSearch": {
     "context": "Settings > Search > App Launcher > Required system permissions",
     "description": "Description in settings search results.",
     "x-locations": {

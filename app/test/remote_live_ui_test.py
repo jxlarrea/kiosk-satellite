@@ -260,6 +260,13 @@ with sync_playwright() as playwright:
     expect(page.locator('#tab-launcher').get_by_text('Required system permissions', exact=True)).to_be_visible()
     change('launcher.auto_return', False)
     expect(page.locator('#tab-launcher').get_by_text('Required system permissions', exact=True)).to_be_hidden()
+    # The return button on its own asks for the overlay grant alone.
+    change('launcher.return_button', True)
+    expect(page.locator('#tab-launcher').get_by_text('Required system permissions', exact=True)).to_be_visible()
+    expect(page.locator('#tab-launcher').get_by_text('Display over other apps', exact=True).locator('visible=true')).to_have_count(1)
+    expect(page.locator('#tab-launcher').get_by_text('Unrestricted battery', exact=True)).to_be_hidden()
+    change('launcher.return_button', False)
+    expect(page.locator('#tab-launcher').get_by_text('Required system permissions', exact=True)).to_be_hidden()
     route('screenaudio')
     context.request.post(base + '/api/commands/testAudioConnected', headers={'Authorization': 'Bearer ' + token}, data='{}')
     expect(page.locator('[data-key="audio.speaker_device"] option[value="usb|1|USB Speaker"]')).to_have_count(1)

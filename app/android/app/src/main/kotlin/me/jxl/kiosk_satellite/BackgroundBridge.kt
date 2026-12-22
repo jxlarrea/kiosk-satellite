@@ -476,6 +476,23 @@ class BackgroundBridge(
                         result.success(watching)
                     }
                 }
+                // The App Launcher's return button over the other app (issue
+                // #2076). A tap comes back as "returnTapped". Answers
+                // whether the button is actually up.
+                "returnButton" -> {
+                    val show = call.argument<Boolean>("show") ?: false
+                    ReturnButtonOverlay.post {
+                        val up = if (show) {
+                            ReturnButtonOverlay.show(context) {
+                                channel.invokeMethod("returnTapped", null)
+                            }
+                        } else {
+                            ReturnButtonOverlay.hide()
+                            false
+                        }
+                        result.success(up)
+                    }
+                }
                 // Whether another app holds a call (issue #1155): VoIP apps
                 // like Zoom put the audio mode in communication for the
                 // whole call. This app never sets the mode, so the answer
@@ -1569,6 +1586,8 @@ class BackgroundBridge(
     fun dispose() {
         readWorker.shutdown()
         channel.setMethodCallHandler(null)
+        // Its taps go to an engine that is on its way out.
+        ReturnButtonOverlay.post { ReturnButtonOverlay.hide() }
         CameraDiagnostics.detach()
         try {
             context.unregisterReceiver(downloadReceiver)

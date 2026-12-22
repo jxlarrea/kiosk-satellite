@@ -9,6 +9,7 @@ import 'package:kiosk_satellite/core/logging.dart';
 import 'package:kiosk_satellite/managers/launcher/app_launcher_manager.dart';
 import 'package:kiosk_satellite/managers/settings/settings_manager.dart';
 import 'package:kiosk_satellite/managers/users/user_manager.dart';
+import 'package:kiosk_satellite/managers/wake_word/background_listening.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// The app launcher (issue #114): whitelist decoding, the overlay's
@@ -465,6 +466,160 @@ void main() {
         async.flushMicrotasks();
         expect(executed, ['bringToFront']);
       });
+    });
+  });
+
+  group('the return button (issue #2076)', () {
+    const channel = MethodChannel('kiosk_satellite/background');
+    const admin = MethodChannel('kiosk_satellite/admin');
+    late List<Object?> buttonCalls;
+    late List<Object?> watchCalls;
+    var granted = true;
+
+    setUp(() {
+      buttonCalls = [];
+      watchCalls = [];
+      granted = true;
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        ..setMockMethodCallHandler(channel, (call) async {
+          switch (call.method) {
+            case 'returnButton':
+              final show = (call.arguments as Map)['show'];
+              buttonCalls.add(show);
+              return show == true && granted;
+            case 'watchTouches':
+              watchCalls.add((call.arguments as Map)['on']);
+              return true;
+          }
+          return null;
+        })
+        ..setMockMethodCallHandler(admin, (call) async => true);
+    });
+
+    tearDown(() {
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        ..setMockMethodCallHandler(channel, null)
+        ..setMockMethodCallHandler(admin, null);
+    });
+
+    Future<void> start({
+      bool launcherOn = true,
+      bool button = true,
+      bool autoReturn = false,
+    }) async {
+      await build({
+        'ks.launcher.enabled': launcherOn,
+        'ks.launcher.apps': twoApps,
+        'ks.launcher.return_button': button,
+        'ks.launcher.auto_return': autoReturn,
+        'ks.launcher.auto_return_media': false,
+      });
+      addTearDown(launcher.dispose);
+    }
+
+    Future<void> away() async {
+      launcher.didChangeAppLifecycleState(AppLifecycleState.paused);
+      await pumpEventQueue();
+    }
+
+    Future<void> back() async {
+      launcher.didChangeAppLifecycleState(AppLifecycleState.resumed);
+      await pumpEventQueue();
+    }
+
+    Future<void> openApp() async {
+      bus.publish(const AppLaunched(package: 'com.a'));
+      await pumpEventQueue();
+      await away();
+    }
+
+    test('is off by default', () async {
+      await build({'ks.launcher.enabled': true, 'ks.launcher.apps': twoApps});
+      await openApp();
+      expect(buttonCalls, isEmpty);
+    });
+
+    test('shows over a launched app without Return automatically', () async {
+      await start();
+      await openApp();
+      expect(buttonCalls, [true]);
+      expect(launcher.returnButtonUp, isTrue);
+      expect(watchCalls, isEmpty);
+    });
+
+    test('shows along with Return automatically', () async {
+      await start(autoReturn: true);
+      await openApp();
+      expect(buttonCalls, [true]);
+      expect(watchCalls, [true]);
+    });
+
+    test('a tap brings the kiosk forward, which hides it', () async {
+      await start();
+      await openApp();
+      await TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .handlePlatformMessage(
+            channel.name,
+            channel.codec.encodeMethodCall(const MethodCall('returnTapped')),
+            null,
+          );
+      await pumpEventQueue();
+      expect(executed, ['bringToFront']);
+      await back();
+      expect(buttonCalls, [true, false]);
+      expect(launcher.returnButtonUp, isFalse);
+    });
+
+    test('stays away when no app was launched', () async {
+      await start();
+      await away();
+      expect(buttonCalls, isEmpty);
+    });
+
+    test('stays away while the App Launcher is off', () async {
+      await start(launcherOn: false);
+      await openApp();
+      expect(buttonCalls, isEmpty);
+    });
+
+    test('goes when its switch or the App Launcher goes off', () async {
+      for (final key in ['launcher.return_button', 'launcher.enabled']) {
+        buttonCalls.clear();
+        await start();
+        await openApp();
+        await settings.setFromJson(key, false);
+        await pumpEventQueue();
+        expect(buttonCalls, [true, false], reason: key);
+      }
+    });
+
+    test('is not up without the grant', () async {
+      granted = false;
+      await start();
+      await openApp();
+      expect(launcher.returnButtonUp, isFalse);
+    });
+
+    test('comes back when a voice interaction ends behind the app', () async {
+      await start(autoReturn: true);
+      await openApp();
+      await back();
+      expect(await BackgroundListening.returnToBackground(), isTrue);
+      await away();
+      expect(buttonCalls, [true, false, true]);
+      expect(watchCalls, [true, false, true]);
+    });
+
+    test('is not put over an app the kiosk did not open', () async {
+      await start();
+      await openApp();
+      await back();
+      // Home, then an app of the person's own choosing.
+      await away();
+      await back();
+      await BackgroundListening.returnToBackground();
+      await away();
+      expect(buttonCalls, [true, false]);
     });
   });
 

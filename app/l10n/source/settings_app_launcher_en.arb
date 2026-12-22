@@ -117,6 +117,32 @@
       ]
     }
   },
+  "settingLauncherReturnButtonTitle": "Show return button",
+  "@settingLauncherReturnButtonTitle": {
+    "context": "Settings > App Launcher",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > App Launcher > Show return button"
+      ],
+      "remoteAdmin": [
+        "App Launcher > Show return button"
+      ]
+    }
+  },
+  "settingLauncherReturnButtonDescription": "Shows a button over the other app that brings the kiosk back. Drag it to move it.",
+  "@settingLauncherReturnButtonDescription": {
+    "context": "Settings > App Launcher",
+    "description": "Help below this setting.",
+    "x-locations": {
+      "device": [
+        "Settings > App Launcher > Show return button"
+      ],
+      "remoteAdmin": [
+        "App Launcher > Show return button"
+      ]
+    }
+  },
   "settingLauncherAutoReturnTitle": "Return automatically",
   "@settingLauncherAutoReturnTitle": {
     "context": "Settings > App Launcher",

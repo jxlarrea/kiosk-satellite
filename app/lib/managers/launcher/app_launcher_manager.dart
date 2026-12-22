@@ -137,6 +137,10 @@ List<LauncherDisplay> decodeLauncherDisplays(Object? raw) => [
 /// app holds the return too (issue #1055), and so does a call (issue
 /// #1155): the clock waits for it to end and then runs its full time
 /// again.
+///
+/// The return button (issue #2076) is the way back by hand: a native
+/// button over the other app (ReturnButtonOverlay), put up by the same
+/// pause that arms auto-return and independent of it.
 class AppLauncherManager extends Manager with WidgetsBindingObserver {
   AppLauncherManager(super.bus, super.commands, super.log, this._settings);
 
@@ -175,6 +179,14 @@ class AppLauncherManager extends Manager with WidgetsBindingObserver {
   /// the full idle time starts over. Null while the clock runs plain.
   _Hold? _heldBy;
   static const _mediaPoll = Duration(seconds: 5);
+
+  /// Whether the last trip off screen was to an app the kiosk opened. Kept
+  /// while the kiosk is on screen: a voice interaction or a camera view can
+  /// bring it forward and send it back behind that same app.
+  bool _awayInLaunchedApp = false;
+
+  /// Whether the return button is up over the other app. Read by the tests.
+  bool returnButtonUp = false;
 
   /// Whether the native touch watch is up for the current arm; false also
   /// while nothing is armed. Read by the tests and the logs.
@@ -406,13 +418,18 @@ class AppLauncherManager extends Manager with WidgetsBindingObserver {
     });
 
     // Auto-return rides on bringToFront, which Android 10+ only honors
-    // with the draw-over-apps grant: send the grant screen when the switch
-    // goes on without it, the same dance as restartApp and the status-bar
-    // shield.
+    // with the draw-over-apps grant, and the return button is drawn with
+    // it: send the grant screen when either switch goes on without it, the
+    // same dance as restartApp and the status-bar shield.
     _settingSub = bus.on<SettingChanged>().listen((e) async {
       // Turning the launcher off closes an overlay already on screen.
       if (e.key == defs.launcherEnabled.key && e.value != true) {
         visible.value = false;
+        await _hideReturnButton();
+        return;
+      }
+      if (e.key == defs.launcherReturnButton.key && e.value != true) {
+        await _hideReturnButton();
         return;
       }
       // A changed whitelist warms its icons right away, so the next open
@@ -422,7 +439,11 @@ class AppLauncherManager extends Manager with WidgetsBindingObserver {
         await _dropRemovedAppDisplays();
         return;
       }
-      if (e.key != defs.launcherAutoReturn.key || e.value != true) return;
+      if ((e.key != defs.launcherAutoReturn.key &&
+              e.key != defs.launcherReturnButton.key) ||
+          e.value != true) {
+        return;
+      }
       try {
         final can =
             await _channel.invokeMethod<bool>('canBringToFront') ?? false;
@@ -442,6 +463,8 @@ class AppLauncherManager extends Manager with WidgetsBindingObserver {
 
     if (Platform.isAndroid) WidgetsBinding.instance.addObserver(this);
     BackgroundListening.onTouchSeen = touchSeen;
+    BackgroundListening.onReturnTapped = returnTapped;
+    BackgroundListening.onReturnedToBackground = sentBack;
     BackgroundListening.onDisplaysChanged = () => unawaited(refreshDisplays());
     await refreshDisplays();
 
@@ -516,24 +539,88 @@ class AppLauncherManager extends Manager with WidgetsBindingObserver {
     final returned = _returned.returned(state);
     if (state == AppLifecycleState.paused) {
       final launched = _launchedAt;
-      // Both flags at runtime: the stored auto-return switch survives the
-      // master switch going off, and must not act while it is.
-      if (launched == null ||
-          DateTime.now().difference(launched) > _armWindow ||
-          !_settings.get(defs.launcherEnabled) ||
-          !_settings.get(defs.launcherAutoReturn)) {
-        return;
-      }
-      final seconds = _settings.get(defs.launcherAutoReturnSeconds).toInt();
-      log.info(name, 'auto-return armed: ${seconds}s idle');
-      _startClock(seconds);
-      unawaited(_watchTouches(true));
-      if (_settings.get(defs.launcherAutoReturnMedia)) {
-        unawaited(_checkMediaAccess());
-      }
+      _awayInLaunchedApp =
+          launched != null &&
+          DateTime.now().difference(launched) <= _armWindow;
+      if (_awayInLaunchedApp) _arm();
     } else if (returned) {
       _disarm();
+      unawaited(_hideReturnButton());
       _launchedAt = null;
+    }
+  }
+
+  /// The kiosk is behind an app it opened: set up the ways back.
+  void _arm() {
+    // Both flags at runtime: the stored switches survive the master switch
+    // going off, and must not act while it is.
+    if (!_settings.get(defs.launcherEnabled)) return;
+    if (_settings.get(defs.launcherReturnButton)) {
+      unawaited(_showReturnButton());
+    }
+    if (!_settings.get(defs.launcherAutoReturn)) return;
+    final seconds = _settings.get(defs.launcherAutoReturnSeconds).toInt();
+    log.info(name, 'auto-return armed: ${seconds}s idle');
+    _startClock(seconds);
+    unawaited(_watchTouches(true));
+    if (_settings.get(defs.launcherAutoReturnMedia)) {
+      unawaited(_checkMediaAccess());
+    }
+  }
+
+  /// The kiosk came forward over a launched app for a voice interaction or
+  /// a camera view and went back behind it, so the ways back are needed
+  /// again. Public because it is a callback.
+  void sentBack() {
+    if (!_awayInLaunchedApp) return;
+    // The pause that follows arms them, unless it got here first.
+    if (Lifecycle.onScreen) {
+      _launchedAt = DateTime.now();
+    } else {
+      _arm();
+    }
+  }
+
+  /// The return button's tap. Public because it is the channel callback.
+  Future<void> returnTapped() async {
+    log.info(name, 'return button: bringing the kiosk back');
+    final result = await commands.execute('bringToFront', const {});
+    if (result.data == false) {
+      log.warn(name, 'the return button needs the draw-over-apps grant');
+    }
+  }
+
+  Future<void> _showReturnButton() async {
+    returnButtonUp = true;
+    final up = await _returnButton(true);
+    // Back on screen or switched off while the answer was on its way.
+    if (!returnButtonUp) return;
+    returnButtonUp = up;
+    if (!up) {
+      log.warn(
+        name,
+        'the return button cannot show (draw-over-apps grant missing?)',
+      );
+    }
+  }
+
+  Future<void> _hideReturnButton() async {
+    if (!returnButtonUp) return;
+    returnButtonUp = false;
+    await _returnButton(false);
+  }
+
+  Future<bool> _returnButton(bool show) async {
+    try {
+      return await _channel.invokeMethod<bool>('returnButton', {
+            'show': show,
+          }) ??
+          false;
+    } on MissingPluginException {
+      return false;
+    } on PlatformException catch (e) {
+      log.warn(name, 'return button failed: $e');
+      return false;
     }
   }
 
@@ -705,8 +792,11 @@ class AppLauncherManager extends Manager with WidgetsBindingObserver {
   Future<void> dispose() async {
     if (Platform.isAndroid) WidgetsBinding.instance.removeObserver(this);
     BackgroundListening.onTouchSeen = null;
+    BackgroundListening.onReturnTapped = null;
+    BackgroundListening.onReturnedToBackground = null;
     BackgroundListening.onDisplaysChanged = null;
     _disarm();
+    unawaited(_hideReturnButton());
     await _launchSub?.cancel();
     await _settingSub?.cancel();
     await _saverSub?.cancel();

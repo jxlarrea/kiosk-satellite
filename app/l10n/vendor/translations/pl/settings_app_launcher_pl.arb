@@ -9,6 +9,8 @@
   "launcherDisplayPerApp": "Ekran dla aplikacji",
   "launcherDisplayPerAppHint": "Domyślny używa ekranu wybranego powyżej.",
   "launcherDisplayDefault": "Domyślny",
+  "settingLauncherReturnButtonTitle": "Pokaż przycisk powrotu",
+  "settingLauncherReturnButtonDescription": "Pokazuje nad inną aplikacją przycisk, który przywraca kiosk. Przeciągnij go, aby go przenieść.",
   "settingLauncherAutoReturnTitle": "Wracaj automatycznie",
   "settingLauncherAutoReturnDescription": "Wracaj do widoku kiosku automatycznie, gdy inna aplikacja przez jakiś czas nie była używana.",
   "settingLauncherAutoReturnSecondsTitle": "Powrót po (s)",

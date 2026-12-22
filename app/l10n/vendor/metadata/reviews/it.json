@@ -37582,5 +37582,41 @@
     "translation": "cafd2a4bc1a72f072c3a2c5740878fb429a328d44c9d84164594939ec1ee18d6",
     "author": "Xavier Larrea",
     "ownerAuthored": true
+  },
+  "launcherReturnButtonOverlayMissing": {
+    "source": "8540e82e13351243c8ad2be15e19b95579e57fff9be8e60aad6c33520b5f6aab",
+    "translation": "89cbb44216e0691a0a04829e68da45c01a2f5aa53f4ab60c54fd3d25e597be8e",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "launcherReturnButtonOverlayHeld": {
+    "source": "636a512f6ab458effd8ef03318bd5b9e36d864255a8cc7264f9980ef1b3ddd13",
+    "translation": "be5bd98e1971c14bee46a92370a8ca2745aeb869493d10dc6ffc5bb205114bb7",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "launcherReturnPermissionsSearch": {
+    "source": "f1c34869d79a5bfb5e515147f05e17cd3e2f3145f4016792732661e4d5933f8d",
+    "translation": "447bd4fb18a8b4bb0e805a8ad191c12c1e8261b8c5addcaed13dee547663d61c",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "settingLauncherReturnButtonTitle": {
+    "source": "668941b3522df7f10fa043df26cca9c3645c2b464219d96c5883f16d70bf0f4f",
+    "translation": "7763a99b3884c62373dbdcbd058da44bfbc0e8e8e69df4ad63c7d3414d76d44b",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "launcherReturnButtonOverlayRemote": {
+    "source": "ff8cd122cbc0af1f7567d9a673a0d5bb8c2b91f1ea3200968558abb13d003039",
+    "translation": "d5a941da7ba6e29b913714a9c8e68db03b59b4764027bc2a0f90a3bd1c395264",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "settingLauncherReturnButtonDescription": {
+    "source": "bd3e85ad0d0ba1ee58ea7db35d7060d961555e7e2e3b94bec397d35c5975b2a4",
+    "translation": "806da5f6d634b35aabc2469fc2217951ba9093eeee90ed6eca8945669c799f30",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
   }
 }

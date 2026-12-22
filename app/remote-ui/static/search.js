@@ -167,7 +167,7 @@ export const SEARCH_EXTRAS = [
     desc: 'The grants the lockdown protections lean on.',
     heading: 'Required system permissions' },
   { tab: 'launcher', title: 'Required system permissions',
-    desc: 'The grants Return automatically leans on.',
+    desc: 'What Return automatically and Show return button need.',
     heading: 'Required system permissions' },
   { tab: 'screenaudio', title: 'Master volume',
     desc: 'The device volume the media and assistant faders scale under.' },

@@ -9,6 +9,8 @@
   "launcherDisplayPerApp": "Schermo per app",
   "launcherDisplayPerAppHint": "Predefinito segue lo schermo scelto sopra.",
   "launcherDisplayDefault": "Predefinito",
+  "settingLauncherReturnButtonTitle": "Mostra pulsante di ritorno",
+  "settingLauncherReturnButtonDescription": "Mostra sopra l'altra app un pulsante che riporta al kiosk. Trascinalo per spostarlo.",
   "settingLauncherAutoReturnTitle": "Torna automaticamente",
   "settingLauncherAutoReturnDescription": "Torna al kiosk quando l'altra app resta inutilizzata per un po'.",
   "settingLauncherAutoReturnSecondsTitle": "Torna dopo (secondi)",

@@ -9,6 +9,8 @@
   "launcherDisplayPerApp": "Дисплей для кожного застосунку",
   "launcherDisplayPerAppHint": "«Типово» використовує дисплей, вибраний вище.",
   "launcherDisplayDefault": "Типово",
+  "settingLauncherReturnButtonTitle": "Показувати кнопку повернення",
+  "settingLauncherReturnButtonDescription": "Показує поверх іншого застосунку кнопку, яка повертає до кіоска. Перетягніть її, щоб перемістити.",
   "settingLauncherAutoReturnTitle": "Повертатися автоматично",
   "settingLauncherAutoReturnDescription": "Повертатися до кіоска, якщо інший застосунок певний час не використовується.",
   "settingLauncherAutoReturnSecondsTitle": "Повертатися через (секунд)",

@@ -3,10 +3,13 @@
   "launcherOverlayHeld": "Kiosk Satellite kann wieder in den Vordergrund wechseln und Berührungen in der anderen App erkennen.",
   "launcherOverlayMissing": "Ohne diese Berechtigung kann der Kiosk nicht selbstständig zurückkehren oder Berührungen in der anderen App erkennen.",
   "launcherOverlayRemote": "Ohne diese Berechtigung kann der Kiosk nicht selbstständig zurückkehren oder Berührungen in der anderen App erkennen. Die Seite zum Erteilen der Berechtigung wird auf dem Tablet angezeigt.",
+  "launcherReturnButtonOverlayHeld": "Die Zurück-Schaltfläche kann über der anderen App angezeigt werden und zum Kiosk zurückführen.",
+  "launcherReturnButtonOverlayMissing": "Ohne diese Berechtigung kann die Zurück-Schaltfläche nicht über der anderen App angezeigt werden.",
+  "launcherReturnButtonOverlayRemote": "Ohne diese Berechtigung kann die Zurück-Schaltfläche nicht über der anderen App angezeigt werden. Die Seite zum Erteilen der Berechtigung wird auf dem Tablet angezeigt.",
   "launcherBatteryMissing": "Android kann die Anwendung pausieren, während die andere App geöffnet ist. Wenn der Timer pausiert wird, kehrt der Kiosk nicht zurück.",
   "launcherBatteryRemote": "Android kann die Anwendung pausieren, während die andere App geöffnet ist. Wenn der Timer pausiert wird, kehrt der Kiosk nicht zurück. Der Dialog zum Erteilen der Berechtigung wird auf dem Tablet angezeigt.",
   "launcherNotificationAccessHeld": "Der Kiosk kehrt nicht zurück, solange eine andere App Video oder Musik abspielt.",
   "launcherNotificationAccessMissing": "Ohne diese Berechtigung erkennt der Kiosk nicht, ob Video oder Musik läuft, und kehrt trotzdem zurück.",
   "launcherNotificationAccessRemote": "Ohne diese Berechtigung erkennt der Kiosk nicht, ob Video oder Musik läuft, und kehrt trotzdem zurück. Der Bildschirm zum Erteilen der Berechtigung wird auf dem Tablet angezeigt.",
-  "launcherPermissionsSearch": "Die Berechtigungen, die für die Funktion „Automatisch zurückkehren“ benötigt werden."
+  "launcherReturnPermissionsSearch": "Was „Automatisch zurückkehren“ und „Zurück-Schaltfläche anzeigen“ benötigen."
 }

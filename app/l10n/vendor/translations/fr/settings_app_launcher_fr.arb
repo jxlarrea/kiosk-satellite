@@ -9,6 +9,8 @@
   "launcherDisplayPerApp": "Écran par application",
   "launcherDisplayPerAppHint": "Par défaut suit l'écran choisi ci-dessus.",
   "launcherDisplayDefault": "Par défaut",
+  "settingLauncherReturnButtonTitle": "Afficher le bouton de retour",
+  "settingLauncherReturnButtonDescription": "Affiche par-dessus l'autre application un bouton qui ramène au kiosque. Faites-le glisser pour le déplacer.",
   "settingLauncherAutoReturnTitle": "Retour automatique",
   "settingLauncherAutoReturnDescription": "Revenir au kiosque une fois que l'autre application est restée inutilisée un moment.",
   "settingLauncherAutoReturnSecondsTitle": "Retour après (secondes)",

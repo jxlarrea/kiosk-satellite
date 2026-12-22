@@ -5,8 +5,9 @@ import 'package:kiosk_satellite/ui/settings_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// The App Launcher page's Required system permissions group (issue #317):
-/// there while Return automatically is on, gone while it is off, and gone
-/// with the launcher itself, however the auto-return switch is stored.
+/// there while Return automatically or Show return button (issue #2076) is
+/// on, gone while both are off, and gone with the launcher itself, however
+/// the switches are stored.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -80,6 +81,36 @@ void main() {
     expect(find.text('Notification access'), findsNothing);
   });
 
+  testWidgets('asks for the overlay grant alone for the return button', (
+    tester,
+  ) async {
+    await open(tester, {
+      'ks.launcher.enabled': true,
+      'ks.launcher.auto_return': false,
+      'ks.launcher.return_button': true,
+    });
+    expect(heading(), findsOneWidget);
+    expect(find.text('Display over other apps'), findsOneWidget);
+    expect(
+      find.text(
+        'Without this the return button cannot show over the other app.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Unrestricted battery'), findsNothing);
+    expect(find.text('Notification access'), findsNothing);
+  });
+
+  testWidgets('shows the return button switch above Return automatically', (
+    tester,
+  ) async {
+    await open(tester, {'ks.launcher.enabled': true});
+    expect(
+      tester.getTopLeft(find.text('Show return button')).dy,
+      lessThan(tester.getTopLeft(find.text('Return automatically')).dy),
+    );
+  });
+
   testWidgets('hides the group while auto-return is off', (tester) async {
     await open(tester, {
       'ks.launcher.enabled': true,
@@ -94,6 +125,7 @@ void main() {
     await open(tester, {
       'ks.launcher.enabled': false,
       'ks.launcher.auto_return': true,
+      'ks.launcher.return_button': true,
     });
     expect(heading(), findsNothing);
   });

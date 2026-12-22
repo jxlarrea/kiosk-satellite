@@ -20882,6 +20882,32 @@
       ]
     }
   },
+  "settingLauncherReturnButtonTitle": "显示返回按钮",
+  "@settingLauncherReturnButtonTitle": {
+    "context": "Settings > App Launcher",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > App Launcher > Show return button"
+      ],
+      "remoteAdmin": [
+        "App Launcher > Show return button"
+      ]
+    }
+  },
+  "settingLauncherReturnButtonDescription": "在其他应用上方显示一个按钮，点按即可返回 Kiosk。拖动可移动按钮。",
+  "@settingLauncherReturnButtonDescription": {
+    "context": "Settings > App Launcher",
+    "description": "Help below this setting.",
+    "x-locations": {
+      "device": [
+        "Settings > App Launcher > Show return button"
+      ],
+      "remoteAdmin": [
+        "App Launcher > Show return button"
+      ]
+    }
+  },
   "settingLauncherAutoReturnTitle": "自动返回",
   "@settingLauncherAutoReturnTitle": {
     "context": "Settings > App Launcher",
@@ -20999,6 +21025,45 @@
       ]
     }
   },
+  "launcherReturnButtonOverlayHeld": "返回按钮可以显示在其他应用上方，并返回 Kiosk。",
+  "@launcherReturnButtonOverlayHeld": {
+    "context": "Settings > App Launcher > Required system permissions",
+    "description": "Label or guidance in this section.",
+    "x-locations": {
+      "device": [
+        "Settings > App Launcher > Required system permissions"
+      ],
+      "remoteAdmin": [
+        "App Launcher > Required system permissions"
+      ]
+    }
+  },
+  "launcherReturnButtonOverlayMissing": "没有此权限，返回按钮无法显示在其他应用上方。",
+  "@launcherReturnButtonOverlayMissing": {
+    "context": "Settings > App Launcher > Required system permissions",
+    "description": "Label or guidance in this section.",
+    "x-locations": {
+      "device": [
+        "Settings > App Launcher > Required system permissions"
+      ],
+      "remoteAdmin": [
+        "App Launcher > Required system permissions"
+      ]
+    }
+  },
+  "launcherReturnButtonOverlayRemote": "没有此权限，返回按钮无法显示在其他应用上方。授权页面会显示在平板上。",
+  "@launcherReturnButtonOverlayRemote": {
+    "context": "Settings > App Launcher > Required system permissions",
+    "description": "Label or guidance in this section.",
+    "x-locations": {
+      "device": [
+        "Settings > App Launcher > Required system permissions"
+      ],
+      "remoteAdmin": [
+        "App Launcher > Required system permissions"
+      ]
+    }
+  },
   "launcherBatteryMissing": "系统可能暂停后台的 Kiosk Satellite，导致自动返回计时停止，无法自动回到 Kiosk 界面。",
   "@launcherBatteryMissing": {
     "context": "Settings > App Launcher > Required system permissions",
@@ -21064,8 +21129,8 @@
       ]
     }
   },
-  "launcherPermissionsSearch": "“自动返回”所依赖的权限。",
-  "@launcherPermissionsSearch": {
+  "launcherReturnPermissionsSearch": "“自动返回”和“显示返回按钮”所需的权限。",
+  "@launcherReturnPermissionsSearch": {
     "context": "Settings > Search > App Launcher > Required system permissions",
     "description": "Description in settings search results.",
     "x-locations": {

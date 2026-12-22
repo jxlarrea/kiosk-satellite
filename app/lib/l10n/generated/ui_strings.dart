@@ -1756,6 +1756,8 @@ class UiStrings {
   String get launcherDisplayPerApp => _msg('launcherDisplayPerApp');
   String get launcherDisplayPerAppHint => _msg('launcherDisplayPerAppHint');
   String get launcherDisplayDefault => _msg('launcherDisplayDefault');
+  String get settingLauncherReturnButtonTitle => _msg('settingLauncherReturnButtonTitle');
+  String get settingLauncherReturnButtonDescription => _msg('settingLauncherReturnButtonDescription');
   String get settingLauncherAutoReturnTitle => _msg('settingLauncherAutoReturnTitle');
   String get settingLauncherAutoReturnDescription => _msg('settingLauncherAutoReturnDescription');
   String get settingLauncherAutoReturnSecondsTitle => _msg('settingLauncherAutoReturnSecondsTitle');
@@ -1765,12 +1767,15 @@ class UiStrings {
   String get launcherOverlayHeld => _msg('launcherOverlayHeld');
   String get launcherOverlayMissing => _msg('launcherOverlayMissing');
   String get launcherOverlayRemote => _msg('launcherOverlayRemote');
+  String get launcherReturnButtonOverlayHeld => _msg('launcherReturnButtonOverlayHeld');
+  String get launcherReturnButtonOverlayMissing => _msg('launcherReturnButtonOverlayMissing');
+  String get launcherReturnButtonOverlayRemote => _msg('launcherReturnButtonOverlayRemote');
   String get launcherBatteryMissing => _msg('launcherBatteryMissing');
   String get launcherBatteryRemote => _msg('launcherBatteryRemote');
   String get launcherNotificationAccessHeld => _msg('launcherNotificationAccessHeld');
   String get launcherNotificationAccessMissing => _msg('launcherNotificationAccessMissing');
   String get launcherNotificationAccessRemote => _msg('launcherNotificationAccessRemote');
-  String get launcherPermissionsSearch => _msg('launcherPermissionsSearch');
+  String get launcherReturnPermissionsSearch => _msg('launcherReturnPermissionsSearch');
   String get settingCalendarDefaultViewTitle => _msg('settingCalendarDefaultViewTitle');
   String get settingCalendarDefaultViewDescription => _msg('settingCalendarDefaultViewDescription');
   String get settingCalendarWeekStartTitle => _msg('settingCalendarWeekStartTitle');

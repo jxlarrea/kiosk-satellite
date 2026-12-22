@@ -20882,6 +20882,32 @@
       ]
     }
   },
+  "settingLauncherReturnButtonTitle": "Показывать кнопку возврата",
+  "@settingLauncherReturnButtonTitle": {
+    "context": "Settings > App Launcher",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > App Launcher > Show return button"
+      ],
+      "remoteAdmin": [
+        "App Launcher > Show return button"
+      ]
+    }
+  },
+  "settingLauncherReturnButtonDescription": "Показывает поверх другого приложения кнопку, которая возвращает в киоск. Перетащите её, чтобы переместить.",
+  "@settingLauncherReturnButtonDescription": {
+    "context": "Settings > App Launcher",
+    "description": "Help below this setting.",
+    "x-locations": {
+      "device": [
+        "Settings > App Launcher > Show return button"
+      ],
+      "remoteAdmin": [
+        "App Launcher > Show return button"
+      ]
+    }
+  },
   "settingLauncherAutoReturnTitle": "Возвращаться автоматически",
   "@settingLauncherAutoReturnTitle": {
     "context": "Settings > App Launcher",
@@ -20999,6 +21025,45 @@
       ]
     }
   },
+  "launcherReturnButtonOverlayHeld": "Кнопка возврата может появляться поверх другого приложения и возвращать в киоск.",
+  "@launcherReturnButtonOverlayHeld": {
+    "context": "Settings > App Launcher > Required system permissions",
+    "description": "Label or guidance in this section.",
+    "x-locations": {
+      "device": [
+        "Settings > App Launcher > Required system permissions"
+      ],
+      "remoteAdmin": [
+        "App Launcher > Required system permissions"
+      ]
+    }
+  },
+  "launcherReturnButtonOverlayMissing": "Без этого кнопка возврата не может появиться поверх другого приложения.",
+  "@launcherReturnButtonOverlayMissing": {
+    "context": "Settings > App Launcher > Required system permissions",
+    "description": "Label or guidance in this section.",
+    "x-locations": {
+      "device": [
+        "Settings > App Launcher > Required system permissions"
+      ],
+      "remoteAdmin": [
+        "App Launcher > Required system permissions"
+      ]
+    }
+  },
+  "launcherReturnButtonOverlayRemote": "Без этого кнопка возврата не может появиться поверх другого приложения. Экран выдачи разрешения появится на планшете.",
+  "@launcherReturnButtonOverlayRemote": {
+    "context": "Settings > App Launcher > Required system permissions",
+    "description": "Label or guidance in this section.",
+    "x-locations": {
+      "device": [
+        "Settings > App Launcher > Required system permissions"
+      ],
+      "remoteAdmin": [
+        "App Launcher > Required system permissions"
+      ]
+    }
+  },
   "launcherBatteryMissing": "Android может приостановить приложение за другим, а приостановленный таймер никогда не вернёт киоск.",
   "@launcherBatteryMissing": {
     "context": "Settings > App Launcher > Required system permissions",
@@ -21064,8 +21129,8 @@
       ]
     }
   },
-  "launcherPermissionsSearch": "Разрешения, на которые опирается «Возвращаться автоматически».",
-  "@launcherPermissionsSearch": {
+  "launcherReturnPermissionsSearch": "Что нужно для «Возвращаться автоматически» и «Показывать кнопку возврата».",
+  "@launcherReturnPermissionsSearch": {
     "context": "Settings > Search > App Launcher > Required system permissions",
     "description": "Description in settings search results.",
     "x-locations": {

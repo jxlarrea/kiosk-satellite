@@ -1513,6 +1513,9 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'launcherDisplayPerApp': (s) => s.launcherDisplayPerApp,
   'launcherDisplayPerAppHint': (s) => s.launcherDisplayPerAppHint,
   'launcherDisplayDefault': (s) => s.launcherDisplayDefault,
+  'settingLauncherReturnButtonTitle': (s) => s.settingLauncherReturnButtonTitle,
+  'settingLauncherReturnButtonDescription': (s) =>
+      s.settingLauncherReturnButtonDescription,
   'settingLauncherAutoReturnTitle': (s) => s.settingLauncherAutoReturnTitle,
   'settingLauncherAutoReturnDescription': (s) =>
       s.settingLauncherAutoReturnDescription,
@@ -1527,13 +1530,18 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'launcherOverlayHeld': (s) => s.launcherOverlayHeld,
   'launcherOverlayMissing': (s) => s.launcherOverlayMissing,
   'launcherOverlayRemote': (s) => s.launcherOverlayRemote,
+  'launcherReturnButtonOverlayHeld': (s) => s.launcherReturnButtonOverlayHeld,
+  'launcherReturnButtonOverlayMissing': (s) =>
+      s.launcherReturnButtonOverlayMissing,
+  'launcherReturnButtonOverlayRemote': (s) =>
+      s.launcherReturnButtonOverlayRemote,
   'launcherBatteryMissing': (s) => s.launcherBatteryMissing,
   'launcherBatteryRemote': (s) => s.launcherBatteryRemote,
   'launcherNotificationAccessHeld': (s) => s.launcherNotificationAccessHeld,
   'launcherNotificationAccessMissing': (s) =>
       s.launcherNotificationAccessMissing,
   'launcherNotificationAccessRemote': (s) => s.launcherNotificationAccessRemote,
-  'launcherPermissionsSearch': (s) => s.launcherPermissionsSearch,
+  'launcherReturnPermissionsSearch': (s) => s.launcherReturnPermissionsSearch,
   'settingCalendarDefaultViewTitle': (s) => s.settingCalendarDefaultViewTitle,
   'settingCalendarDefaultViewDescription': (s) =>
       s.settingCalendarDefaultViewDescription,

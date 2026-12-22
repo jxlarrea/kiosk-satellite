@@ -9,6 +9,8 @@
   "launcherDisplayPerApp": "按应用设置显示屏",
   "launcherDisplayPerAppHint": "“默认”使用上方所选的显示屏。",
   "launcherDisplayDefault": "默认",
+  "settingLauncherReturnButtonTitle": "显示返回按钮",
+  "settingLauncherReturnButtonDescription": "在其他应用上方显示一个按钮，点按即可返回 Kiosk。拖动可移动按钮。",
   "settingLauncherAutoReturnTitle": "自动返回",
   "settingLauncherAutoReturnDescription": "其他应用一段时间未收到触屏操作后，返回 Kiosk。",
   "settingLauncherAutoReturnSecondsTitle": "无触屏操作后返回（秒）",

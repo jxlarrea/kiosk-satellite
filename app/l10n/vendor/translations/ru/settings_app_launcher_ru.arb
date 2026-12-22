@@ -9,6 +9,8 @@
   "launcherDisplayPerApp": "Дисплей для каждого приложения",
   "launcherDisplayPerAppHint": "«По умолчанию» использует дисплей, выбранный выше.",
   "launcherDisplayDefault": "По умолчанию",
+  "settingLauncherReturnButtonTitle": "Показывать кнопку возврата",
+  "settingLauncherReturnButtonDescription": "Показывает поверх другого приложения кнопку, которая возвращает в киоск. Перетащите её, чтобы переместить.",
   "settingLauncherAutoReturnTitle": "Возвращаться автоматически",
   "settingLauncherAutoReturnDescription": "Вернуться в киоск, когда другое приложение какое-то время остаётся без касаний.",
   "settingLauncherAutoReturnSecondsTitle": "Возврат через (с)",

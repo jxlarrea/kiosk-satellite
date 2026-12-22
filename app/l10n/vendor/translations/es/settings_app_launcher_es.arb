@@ -9,6 +9,8 @@
   "launcherDisplayPerApp": "Pantalla por aplicación",
   "launcherDisplayPerAppHint": "Predeterminada sigue la pantalla elegida arriba.",
   "launcherDisplayDefault": "Predeterminada",
+  "settingLauncherReturnButtonTitle": "Mostrar botón para volver",
+  "settingLauncherReturnButtonDescription": "Muestra un botón sobre la otra aplicación que vuelve al kiosko. Arrástralo para moverlo.",
   "settingLauncherAutoReturnTitle": "Volver automáticamente",
   "settingLauncherAutoReturnDescription": "Vuelve al kiosko cuando la otra aplicación lleva un tiempo sin recibir toques.",
   "settingLauncherAutoReturnSecondsTitle": "Volver después de (segundos)",

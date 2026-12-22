@@ -3,10 +3,13 @@
   "launcherOverlayHeld": "Kiosk Satellite peut se remettre lui-même au premier plan et détecter les appuis dans l'autre application.",
   "launcherOverlayMissing": "Sans cela, le kiosque ne peut pas revenir de lui-même, et les appuis dans l'autre application passent inaperçus.",
   "launcherOverlayRemote": "Sans cela, le kiosque ne peut pas revenir de lui-même, et les appuis dans l'autre application passent inaperçus. L'écran d'autorisation apparaît sur la tablette.",
+  "launcherReturnButtonOverlayHeld": "Le bouton de retour peut s'afficher par-dessus l'autre application et ramener le kiosque.",
+  "launcherReturnButtonOverlayMissing": "Sans cela, le bouton de retour ne peut pas s'afficher par-dessus l'autre application.",
+  "launcherReturnButtonOverlayRemote": "Sans cela, le bouton de retour ne peut pas s'afficher par-dessus l'autre application. L'écran d'autorisation apparaît sur la tablette.",
   "launcherBatteryMissing": "Android peut mettre l'application en pause derrière l'autre, et une minuterie en pause ne ramène jamais le kiosque.",
   "launcherBatteryRemote": "Android peut mettre l'application en pause derrière l'autre, et une minuterie en pause ne ramène jamais le kiosque. La boîte de dialogue d'autorisation apparaît sur la tablette.",
   "launcherNotificationAccessHeld": "Le kiosque ne revient pas tant qu'une autre application lit une vidéo ou de la musique.",
   "launcherNotificationAccessMissing": "Sans cela, le kiosque ne peut pas savoir si une vidéo ou de la musique est en lecture et revient quand même.",
   "launcherNotificationAccessRemote": "Sans cela, le kiosque ne peut pas savoir si une vidéo ou de la musique est en lecture et revient quand même. L'écran d'autorisation apparaît sur la tablette.",
-  "launcherPermissionsSearch": "Les autorisations dont Retour automatique a besoin."
+  "launcherReturnPermissionsSearch": "Ce dont Retour automatique et Afficher le bouton de retour ont besoin."
 }

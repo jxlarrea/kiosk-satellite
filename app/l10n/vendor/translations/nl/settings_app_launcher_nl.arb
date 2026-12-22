@@ -9,6 +9,8 @@
   "launcherDisplayPerApp": "Scherm per app",
   "launcherDisplayPerAppHint": "Standaard volgt het hierboven gekozen scherm.",
   "launcherDisplayDefault": "Standaard",
+  "settingLauncherReturnButtonTitle": "Terugknop tonen",
+  "settingLauncherReturnButtonDescription": "Toont een knop over de andere app die de kiosk terugbrengt. Sleep de knop om hem te verplaatsen.",
   "settingLauncherAutoReturnTitle": "Automatisch terugkeren",
   "settingLauncherAutoReturnDescription": "Keer terug naar de kiosk wanneer de andere app enige tijd niet is aangeraakt.",
   "settingLauncherAutoReturnSecondsTitle": "Terugkeer na (seconden)",

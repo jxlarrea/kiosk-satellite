@@ -1475,6 +1475,22 @@ const launcherAppDisplays = SettingDef<String>(
   hidden: true,
 );
 
+// The way back by hand on a device with no Home key and no gesture
+// navigation (issue #2076): a button over an app opened through launchApp.
+// Independent of Return automatically and shown on the same trigger. It
+// needs the same draw-over-apps grant.
+const launcherReturnButton = SettingDef<bool>(
+  key: 'launcher.return_button',
+  type: SettingType.boolean,
+  defaultValue: false,
+  title: 'Show return button',
+  description:
+      'Shows a button over the other app that brings the kiosk back. Drag '
+      'it to move it.',
+  category: 'Launcher',
+  dependsOn: 'launcher.enabled',
+);
+
 // The way back without a gesture or a hand: after an app opened through
 // launchApp (the launcher, a gesture, an ESPHome button), an idle clock brings the
 // kiosk to the front again. Idle, not elapsed (issue #317): a touch
@@ -17219,6 +17235,7 @@ const List<SettingDef<Object>> allSettings = [
   homeKeepPinning,
   launcherEnabled,
   launcherApps,
+  launcherReturnButton,
   launcherAutoReturn,
   launcherAutoReturnSeconds,
   launcherAutoReturnMedia,

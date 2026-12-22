@@ -9,6 +9,8 @@
   "launcherDisplayPerApp": "Display pro App",
   "launcherDisplayPerAppHint": "Standard folgt dem oben gewählten Display.",
   "launcherDisplayDefault": "Standard",
+  "settingLauncherReturnButtonTitle": "Zurück-Schaltfläche anzeigen",
+  "settingLauncherReturnButtonDescription": "Zeigt über der anderen App eine Schaltfläche an, die zum Kiosk zurückführt. Zum Verschieben ziehen.",
   "settingLauncherAutoReturnTitle": "Automatisch zurückkehren",
   "settingLauncherAutoReturnDescription": "Kehrt zum Kiosk zurück, wenn die andere App für eine gewisse Zeit nicht berührt wurde.",
   "settingLauncherAutoReturnSecondsTitle": "Zurückkehren nach (Sekunden)",

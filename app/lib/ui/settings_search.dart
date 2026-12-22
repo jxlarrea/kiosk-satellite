@@ -423,7 +423,7 @@ const List<SettingsSearchEntry> handBuiltSearchEntries = [
   SettingsSearchEntry(
     category: 'Launcher',
     title: 'Required system permissions',
-    description: 'The grants Return automatically leans on.',
+    description: 'What Return automatically and Show return button need.',
     anchorId: 'x:launcher_permissions',
   ),
   SettingsSearchEntry(
