@@ -66,7 +66,8 @@ def api(route):
         data = [{'entity_id': 'weather.original', 'name': 'State', 'state': 'Sunny', 'domain': 'weather'},
                 {'entity_id': 'sensor.original', 'name': 'Weather', 'state': '42', 'domain': 'sensor'},
                 {'entity_id': 'sensor.raw', 'name': 'Weather', 'state': '51 %', 'domain': 'sensor'},
-                {'entity_id': 'sensor.second', 'name': 'State', 'state': 'On', 'domain': 'sensor'}]
+                {'entity_id': 'sensor.second', 'name': 'State', 'state': 'On', 'domain': 'sensor'},
+                {'entity_id': 'image.guest_wifi', 'name': 'Guest', 'state': None, 'domain': 'image'}]
         # Enough rows to need scrolling on a phone.
         data += [{'entity_id': f'light.filler_{i}', 'name': f'Filler light {i}', 'state': 'Unavailable',
                   'domain': 'light'} for i in range(40)]
@@ -159,6 +160,35 @@ try:
         assert entity['config']['attribute'] == 'humidity'
         assert entity['config']['name'] == 'Weather'
         assert entity['config']['label'] == 'My entity'
+
+        # An image entity shows its picture: no value, states or icon rows.
+        def pick(entity_id):
+            field('Entity').locator('.ep-field').click()
+            picker = page.locator('.dash-picker-card')
+            picker.locator('.dp-search').fill(entity_id)
+            picker.locator('.dp-row', has_text=entity_id).click()
+
+        value_rows = [field('Displayed value'), field('Visible states'),
+                      page.locator('.modal-back .row').filter(
+                          has=page.get_by_text('TEST Show icon', exact=True))]
+        root.get_by_text('TEST Entity', exact=True).click()
+        for row in value_rows:
+            expect(row).to_be_visible()
+        pick('image.guest_wifi')
+        for row in value_rows:
+            expect(row).to_be_hidden()
+        expect(page.get_by_text('TEST Show name', exact=True)).to_be_visible()
+        save()
+        entity = next(w for w in json.loads(requests[-1]['screensaver.widgets']) if w['type'] == 'entity')
+        assert entity['config']['entity'] == 'image.guest_wifi'
+        assert entity['config']['attribute'] == ''
+        root.get_by_text('TEST Entity', exact=True).click()
+        for row in value_rows:
+            expect(row).to_be_hidden()
+        pick('sensor.original')
+        for row in value_rows:
+            expect(row).to_be_visible()
+        save()
 
         root.get_by_text('TEST Add widget', exact=True).click()
         field('Widget').locator('select').select_option('battery')

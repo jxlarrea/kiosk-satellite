@@ -420,6 +420,19 @@ void main() {
       expect(entity.attribute, isNull);
     });
 
+    test('an image entity shows its picture, at most 20% of the screen '
+        'wide', () {
+      expect(entityWidgetShowsPicture('image.guest_wifi'), isTrue);
+      expect(entityWidgetShowsPicture(' image.guest_wifi '), isTrue);
+      expect(entityWidgetShowsPicture('sensor.image_count'), isFalse);
+      expect(entityWidgetShowsPicture('camera.door'), isFalse);
+      expect(entityWidgetShowsPicture(''), isFalse);
+      expect(entityWidgetPictureWidth(1000, 1), closeTo(150, 1e-9));
+      expect(entityWidgetPictureWidth(1000, 0.5), closeTo(75, 1e-9));
+      expect(entityWidgetPictureWidth(1000, 1.5), closeTo(200, 1e-9));
+      expect(entityWidgetPictureWidth(1000, 3), closeTo(200, 1e-9));
+    });
+
     test('visible states match the displayed or raw value', () {
       final garage = GlanceEntity(
         entityId: 'cover.garage',

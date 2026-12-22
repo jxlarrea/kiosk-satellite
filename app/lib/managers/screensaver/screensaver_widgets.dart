@@ -58,7 +58,10 @@
 ///      show_name (the name line under the value), show_icon (the icon
 ///      beside the value, issue #912) and color ("r,g,b" icon and text
 ///      color). A blank value hides the whole widget, vignette
-///      included (issue #691).
+///      included (issue #691). An image entity draws its picture in place
+///      of the icon and value (issue #2073), with the same name under it:
+///      see [entityWidgetShowsPicture]. attribute, show_states and
+///      show_icon do nothing there and both editors leave them out.
 /// - enabled: false keeps the entry in the list without drawing it. It
 ///   gives up its corner on the screensaver, but still holds it in the
 ///   list: one widget per corner counts the entries that are off too.
@@ -212,6 +215,20 @@ Map<String, Object?> screensaverWidgetDefaults(String type) => switch (type) {
   },
   _ => const {},
 };
+
+/// Whether the entity widget draws [entityId]'s picture rather than its
+/// reading: an image entity, whose state is only when it last changed.
+bool entityWidgetShowsPicture(String entityId) =>
+    entityId.trim().startsWith('image.');
+
+/// How wide the entity widget draws a picture on a screen [screenWidth]
+/// wide: 15% of it at the default size, corrected by [scale] (the global
+/// and the widget's own scaling together) and never over 20%.
+double entityWidgetPictureWidth(double screenWidth, double scale) {
+  final width = screenWidth * 0.15 * scale;
+  final most = screenWidth * 0.2;
+  return width < most ? width : most;
+}
 
 /// How many days the Up next widget looks ahead: today, today and tomorrow
 /// or the next 7 days.

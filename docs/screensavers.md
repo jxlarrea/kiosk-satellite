@@ -348,7 +348,7 @@ Displays a single Home Assistant entity in a display corner over any mode except
 
 | Setting | Default | Notes |
 | --- | --- | --- |
-| Entity | None | Selected by entity name or ID via the picker. The widget remains hidden until assigned. |
+| Entity | None | Selected by entity name or ID via the picker. The widget remains hidden until assigned. An `image` entity shows its picture. |
 | Name | Empty | Custom label displayed under the value. If left empty, the default Home Assistant entity name displays. |
 | Displayed value | State | Selects whether to display the primary entity state or a specific attribute value. |
 | Visible states | Empty | A comma separated list of values. The widget only shows when its value matches one of them, such as `Open` or `on`. Prefix a value with `!` to hide matching states instead, such as `!none, !unavailable`. Every entry matches against both the displayed value and the raw Home Assistant value while ignoring case. Leave it empty to always show the widget. |
@@ -360,6 +360,8 @@ Displays a single Home Assistant entity in a display corner over any mode except
 The widget hides completely, vignette included, while the value is blank. A text sensor that clears when an alert ends takes the widget with it and brings it back with the next alert. Unknown and Unavailable still display.
 
 Entity formatting matches At a Glance rules: custom Home Assistant icons display when set (falling back to domain defaults), numeric states round to configured precision with units, and state strings convert to clean text. Values update in real time over a live Home Assistant subscription and persist through brief network drops.
+
+Pick an `image` entity to show its picture instead, such as a guest Wi-Fi QR code or a logo. **Name** appears centered under the picture while **Show name** is on. The picture takes 15% of the screen's width. **Scale** and **Global widget scaling** change that up to a maximum of 20%. A tall picture is limited to 40% of the screen's height. A new picture in Home Assistant replaces the one on screen. If Home Assistant is unavailable, the last picture stays up. In the Clock screensaver's Night mode the picture takes the night color. **Displayed value**, **Visible states** and **Show icon** do not apply to pictures and are hidden for an `image` entity.
 
 ## Brightness
 

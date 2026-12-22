@@ -1576,8 +1576,19 @@ export function settingRow(s) {
               entityField.setValue(out.id);
               refs.label.input.placeholder = config.name;
               valueBox.el.disabled = false;
+              fitToEntity();
             },
           });
+          // An image entity shows its picture, which has no value to pick,
+          // to compare with or to put an icon beside. Kept with
+          // entityWidgetShowsPicture in screensaver_widgets.dart.
+          const fitToEntity = () => {
+            const picture = (config.entity || '').trim().startsWith('image.');
+            for (const el of [refs.attribute.wrap, refs.states.wrap,
+              refs.showIcon.wrap, refs.showName.wrap.querySelector('.desc')]) {
+              el.style.display = picture ? 'none' : '';
+            }
+          };
           refs.entity = { wrap: formField(screensaverText('Entity'), entityField.el) };
           // What the widget displays: the state (the default) or one of
           // the entity's attributes, from the value step.
@@ -1625,6 +1636,7 @@ export function settingRow(s) {
           typeBlock.append(refs.entity.wrap, refs.label.wrap,
             refs.attribute.wrap, refs.states.wrap, refs.color.wrap, refs.scale.wrap,
             refs.font.wrap, refs.weight.wrap, refs.showName.wrap, refs.showIcon.wrap);
+          fitToEntity();
           return;
         }
         // Weather: the entity everything is read from, then the line

@@ -6821,45 +6821,49 @@ class _WidgetsEditorState extends State<_WidgetsEditor> {
                           onChanged: (v) => config['label'] = v.trim(),
                         ),
                       ),
-                      LabeledField(
-                        label: screensaverText(context, 'Displayed value'),
-                        child: ChoiceBox(
-                          text: '${config['attribute'] ?? ''}'.isEmpty
-                              ? screensaverText(context, 'State')
-                              : '${config['attribute']}',
-                          onTap: weatherEntity.isEmpty
-                              ? null
-                              : () async {
-                                  final picked = await showEntityValuePicker(
-                                    context,
-                                    widget.container,
-                                    entityId: weatherEntity,
-                                    current: '${config['attribute'] ?? ''}',
-                                  );
-                                  if (picked != null) {
-                                    setDialogState(
-                                      () => config['attribute'] = picked,
+                      // An image entity shows its picture, which has no value
+                      // to pick, to compare with or to put an icon beside.
+                      if (!entityWidgetShowsPicture(weatherEntity)) ...[
+                        LabeledField(
+                          label: screensaverText(context, 'Displayed value'),
+                          child: ChoiceBox(
+                            text: '${config['attribute'] ?? ''}'.isEmpty
+                                ? screensaverText(context, 'State')
+                                : '${config['attribute']}',
+                            onTap: weatherEntity.isEmpty
+                                ? null
+                                : () async {
+                                    final picked = await showEntityValuePicker(
+                                      context,
+                                      widget.container,
+                                      entityId: weatherEntity,
+                                      current: '${config['attribute'] ?? ''}',
                                     );
-                                  }
-                                },
-                        ),
-                      ),
-                      // Compared with the displayed value above, so the
-                      // list follows whatever that shows.
-                      LabeledField(
-                        label: screensaverText(context, 'Visible states'),
-                        child: TextField(
-                          controller: statesCtrl,
-                          decoration: InputDecoration(
-                            helperText: screensaverText(
-                              context,
-                              'Show the widget only when its value is one of these, separated by commas. Prefix a value with ! to hide it instead. Leave empty to always show it.',
-                            ),
-                            helperMaxLines: 4,
+                                    if (picked != null) {
+                                      setDialogState(
+                                        () => config['attribute'] = picked,
+                                      );
+                                    }
+                                  },
                           ),
-                          onChanged: (v) => config['show_states'] = v.trim(),
                         ),
-                      ),
+                        // Compared with the displayed value above, so the
+                        // list follows whatever that shows.
+                        LabeledField(
+                          label: screensaverText(context, 'Visible states'),
+                          child: TextField(
+                            controller: statesCtrl,
+                            decoration: InputDecoration(
+                              helperText: screensaverText(
+                                context,
+                                'Show the widget only when its value is one of these, separated by commas. Prefix a value with ! to hide it instead. Leave empty to always show it.',
+                              ),
+                              helperMaxLines: 4,
+                            ),
+                            onChanged: (v) => config['show_states'] = v.trim(),
+                          ),
+                        ),
+                      ],
                       colorRow(),
                       scaleRow(),
                       fontRow(),
@@ -6868,10 +6872,11 @@ class _WidgetsEditorState extends State<_WidgetsEditor> {
                         screensaverText(context, 'Show name'),
                         'show_name',
                       ),
-                      toggle(
-                        screensaverText(context, 'Show icon'),
-                        'show_icon',
-                      ),
+                      if (!entityWidgetShowsPicture(weatherEntity))
+                        toggle(
+                          screensaverText(context, 'Show icon'),
+                          'show_icon',
+                        ),
                     ],
                   ],
                 ),
