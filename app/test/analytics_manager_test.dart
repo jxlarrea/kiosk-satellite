@@ -1091,6 +1091,7 @@ void main() {
     expect(u['alarms_menu'], isTrue);
     expect(u['alarms_tone'], 'custom');
     expect(u['alarms_snooze_minutes'], '5');
+    expect(u['alarms_stop_word'], 'stop');
     expect(u['alarms_silence_after_minutes'], '10');
     expect(u['alarms_sunrise_minutes'], '30');
     expect(u['alarms_skip_minutes'], '10');

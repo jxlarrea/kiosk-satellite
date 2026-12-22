@@ -37718,5 +37718,17 @@
     "translation": "6ec4822cbda68a478116dea70d307854dcf444dfe39200061d753e54c07fb1af",
     "author": "Xavier Larrea",
     "ownerAuthored": true
+  },
+  "settingAlarmsStopWordDescription": {
+    "source": "7287bd91edbad20a959c2ec1378b3ce2621963b9d0ebc7a1a05e5984170ff49d",
+    "translation": "041fe88247eaac9533516e9017c195e9de3d900973c9be8872587beaa857b7eb",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "settingAlarmsStopWordTitle": {
+    "source": "c9e93a55390bebec706c3bfac50929fe67e92f9ae29e9ffee9a8f949d6f37eec",
+    "translation": "6957fc23a46c295ffdd85818fbcfe7aea08619256c6848546ee94590da461c1e",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
   }
 }

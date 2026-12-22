@@ -284,13 +284,23 @@ class AlarmManager extends Manager {
               e.key == defs.alarmsSilenceAfterMinutes.key ||
               e.key == defs.alarmsSkipMinutes.key) {
             unawaited(_check());
+          } else if (e.key == defs.alarmsStopWord.key &&
+              _s.phase == AlarmPhase.ringing) {
+            unawaited(_armStopWord(true));
           }
         }),
       )
       ..add(
         bus.on<StopWordDetected>().listen((_) {
-          if (_s.phase == AlarmPhase.ringing) {
-            unawaited(stop(source: 'stop word'));
+          if (_s.phase != AlarmPhase.ringing) return;
+          // Under Ignore a timer or an answer can still have it listening.
+          switch (_settings.get(defs.alarmsStopWord)) {
+            case 'ignore':
+              break;
+            case 'snooze':
+              unawaited(snooze(source: 'stop word'));
+            default:
+              unawaited(stop(source: 'stop word'));
           }
         }),
       )
@@ -1617,7 +1627,9 @@ class AlarmManager extends Manager {
     await commands.execute('alarmBrightness', {'level': level});
   }
 
-  Future<void> _armStopWord(bool armed) async {
+  /// Listen for the stop word while a ring wants it. Never under Ignore.
+  Future<void> _armStopWord(bool wanted) async {
+    final armed = wanted && _settings.get(defs.alarmsStopWord) != 'ignore';
     if (_stopWordArmed == armed) return;
     _stopWordArmed = armed;
     await commands.execute('setStopWordArmed', {

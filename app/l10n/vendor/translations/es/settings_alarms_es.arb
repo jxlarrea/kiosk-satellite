@@ -12,6 +12,8 @@
   "settingAlarmsToneDescription": "Suena al volumen de alarma.",
   "settingAlarmsSnoozeMinutesTitle": "Duración de posponer",
   "settingAlarmsSnoozeMinutesDescription": "Cuánto tiempo pospone una alarma el botón Posponer.",
+  "settingAlarmsStopWordTitle": "Acción de la palabra de parada",
+  "settingAlarmsStopWordDescription": "Qué ocurre al decir «stop» mientras suena una alarma. Requiere tener activada «Interrupción con palabra de parada».",
   "settingAlarmsSilenceAfterMinutesTitle": "Silenciar después de",
   "settingAlarmsSilenceAfterMinutesDescription": "Una alarma que nadie detiene se silencia pasado este tiempo.",
   "settingAlarmsSunriseOnNewTitle": "Amanecer en las alarmas nuevas",

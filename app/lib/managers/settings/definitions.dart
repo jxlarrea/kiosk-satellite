@@ -14213,6 +14213,27 @@ int? snoozeMinutesFrom(String pick) {
   return minutes != null && minutes >= 1 && minutes <= 60 ? minutes : null;
 }
 
+/// What the stop word does to a ringing alarm (issue #2084). Not gated on
+/// Stop word interruption: in companion mode the stop word comes from the
+/// integration and that switch says nothing about it.
+const alarmsStopWord = SettingDef<String>(
+  key: 'alarms.stop_word',
+  type: SettingType.select,
+  defaultValue: 'stop',
+  title: 'Stop word action',
+  description:
+      'What saying "stop" does to a ringing alarm. Needs Stop word '
+      'interruption on.',
+  category: 'Alarms',
+  section: 'Defaults',
+  options: ['stop', 'snooze', 'ignore'],
+  optionLabels: {
+    'stop': 'Stop the alarm',
+    'snooze': 'Snooze the alarm',
+    'ignore': 'Ignore',
+  },
+);
+
 const alarmsSilenceAfterMinutes = SettingDef<String>(
   key: 'alarms.silence_after_minutes',
   type: SettingType.select,
@@ -18067,6 +18088,7 @@ const List<SettingDef<Object>> allSettings = [
   alarmsMusic,
   alarmsKeepMusic,
   alarmsSnoozeMinutes,
+  alarmsStopWord,
   alarmsSilenceAfterMinutes,
   alarmsSunriseOnNew,
   alarmsSunriseMinutes,

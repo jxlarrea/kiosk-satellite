@@ -30,13 +30,13 @@ There is one alarm per time and repeat. Setting a time that already has an alarm
 
 The alarm wakes the screen, comes in front of the dashboard or another app and plays its tone on the Android alarm stream, so a muted media volume does not silence it. It rings until one of these happens:
 
-- **Stop** ends it. The stop word stops it too, the same way it stops a timer.
+- **Stop** ends it. The stop word stops it too, the same way it stops a timer. Set **Stop word action** under **Settings > Alarms** to **Snooze the alarm** if you want it to snooze instead, so a "stop" heard by mistake or mumbled half asleep does not end the alarm. Set it to **Ignore** if the stop word should leave alarms alone.
 - **Snooze** holds it off for the snooze length, then it rings again. In the list a snoozed alarm says until when and carries a **Stop** button.
 - **Silence after** runs out and it goes quiet on its own. It counts as stopped, not snoozed.
 
 To stop or snooze without reaching for the screen, map claps or Show fingers to the **Stop the alarm** or **Snooze the alarm** [gesture action](gestures.md).
 
-A tap anywhere else does nothing, so a brush of the hand never ends an alarm. Two alarms set to the same minute ring as one and show both labels. Under Lockdown Mode the screen takes no touch, so the stop word, Home Assistant or the remote admin stop the alarm there.
+A tap anywhere else does nothing, so a brush of the hand never ends an alarm. Two alarms set to the same minute ring as one and show both labels. Under Lockdown Mode the screen takes no touch, so use the stop word, Home Assistant or the remote admin there. With **Stop word action** on **Ignore**, only the last two work.
 
 An alarm rings on its own full screen view, with one exception: when the screensaver is **Clock** or **Weather Mood** and its **Let alarms take over** switch is on (the default), the alarm rings on that screensaver instead. It keeps everything the screensaver is set to, including the font, colors, shadow, background, Night mode and corner widgets. The date line becomes the alarm's label and Snooze and Stop come in under the clock in the screensaver's own colors. A screensaver dimmed by its own brightness setting comes back to normal brightness while the alarm rings and dims again after Stop or Snooze. On Weather Mood the weather bar makes way for the two buttons. If something else is on screen, the alarm starts the screensaver first.
 
@@ -122,6 +122,7 @@ Home Assistant makes the speech with the **Text to speech engine**, **Language**
 | Alarm music | The music an alarm set to Default rings with instead of the tone, picked in the music picker. None by default. The tone rings when the music cannot play. |
 | Keep music playing after Stop | The default for alarms that ring with music and never chose: leave the music playing on its speaker when you stop the alarm, with the speaker's volume, shuffle and repeat put back and Now Playing still following that speaker. Snooze and **Silence after** still stop the music. Off by default. |
 | Snooze length | How long Snooze holds an alarm off, 1 to 60 minutes. 10 minutes by default. |
+| Stop word action | What saying "stop" does to a ringing alarm: **Stop the alarm** (the default), **Snooze the alarm** for the snooze length or **Ignore**. It needs **Stop word interruption** on under **Settings > Voice Satellite > Wake Word**. |
 | Silence after | How long an alarm rings when nobody stops it, 5 to 30 minutes. |
 | Sunrise on new alarms | Turns on Sunrise for every new alarm: alarms set on the kiosk, in the remote admin and by voice. Each alarm keeps its own Sunrise switch after that, so turning this off leaves the alarms already set as they are. Off by default. |
 | Sunrise length | How long the screen takes to brighten before a sunrise alarm, from 1 to 30 minutes. |

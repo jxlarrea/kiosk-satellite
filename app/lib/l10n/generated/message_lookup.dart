@@ -1466,6 +1466,8 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'settingAlarmsSnoozeMinutesTitle': (s) => s.settingAlarmsSnoozeMinutesTitle,
   'settingAlarmsSnoozeMinutesDescription': (s) =>
       s.settingAlarmsSnoozeMinutesDescription,
+  'settingAlarmsStopWordTitle': (s) => s.settingAlarmsStopWordTitle,
+  'settingAlarmsStopWordDescription': (s) => s.settingAlarmsStopWordDescription,
   'settingAlarmsSilenceAfterMinutesTitle': (s) =>
       s.settingAlarmsSilenceAfterMinutesTitle,
   'settingAlarmsSilenceAfterMinutesDescription': (s) =>

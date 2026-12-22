@@ -12,6 +12,8 @@
   "settingAlarmsToneDescription": "Speelt af bij het alarmvolume.",
   "settingAlarmsSnoozeMinutesTitle": "Sluimerduur",
   "settingAlarmsSnoozeMinutesDescription": "Hoelang een alarm wordt uitgesteld met Sluimeren.",
+  "settingAlarmsStopWordTitle": "Actie van stopwoord",
+  "settingAlarmsStopWordDescription": "Wat er gebeurt als je 'stop' zegt terwijl een alarm afgaat. 'Onderbreken met stopwoord' moet aanstaan.",
   "settingAlarmsSilenceAfterMinutesTitle": "Dempen na",
   "settingAlarmsSilenceAfterMinutesDescription": "Een alarm dat niet wordt gestopt, wordt na deze tijd automatisch stil.",
   "settingAlarmsSunriseOnNewTitle": "Zonsopgang bij nieuwe alarmen",

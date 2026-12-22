@@ -20404,6 +20404,32 @@
       ]
     }
   },
+  "settingAlarmsStopWordTitle": "Действие стоп-слова",
+  "@settingAlarmsStopWordTitle": {
+    "context": "Settings > Alarms",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Alarms > Stop word action"
+      ],
+      "remoteAdmin": [
+        "Alarms > Stop word action"
+      ]
+    }
+  },
+  "settingAlarmsStopWordDescription": "Что произойдёт, если сказать «стоп», когда звонит будильник. Нужно включить «Перебивание стоп-словом».",
+  "@settingAlarmsStopWordDescription": {
+    "context": "Settings > Alarms",
+    "description": "Setting description.",
+    "x-locations": {
+      "device": [
+        "Settings > Alarms > Stop word action"
+      ],
+      "remoteAdmin": [
+        "Alarms > Stop word action"
+      ]
+    }
+  },
   "settingAlarmsSilenceAfterMinutesTitle": "Замолкание через",
   "@settingAlarmsSilenceAfterMinutesTitle": {
     "context": "Settings > Alarms",

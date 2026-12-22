@@ -37663,5 +37663,17 @@
     "translation": "a5507383d70bfe0c0494d7431076a048dff90fab0beed2bd350023de1dfe40d4",
     "author": "Xavier Larrea",
     "ownerAuthored": true
+  },
+  "settingAlarmsStopWordTitle": {
+    "source": "c9e93a55390bebec706c3bfac50929fe67e92f9ae29e9ffee9a8f949d6f37eec",
+    "translation": "6b76df5966fe8e7ebbe55dc2bc0193805924d44ea1c2c6e3877aef1c2418bd10",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "settingAlarmsStopWordDescription": {
+    "source": "7287bd91edbad20a959c2ec1378b3ce2621963b9d0ebc7a1a05e5984170ff49d",
+    "translation": "5e1ab0db2fa2d58418e51796d5163c62ee99deb57052cf2e7dc2c6ef64963edd",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
   }
 }

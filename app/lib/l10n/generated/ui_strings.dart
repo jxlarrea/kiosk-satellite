@@ -1719,6 +1719,8 @@ class UiStrings {
   String get settingAlarmsKeepMusicDescription => _msg('settingAlarmsKeepMusicDescription');
   String get settingAlarmsSnoozeMinutesTitle => _msg('settingAlarmsSnoozeMinutesTitle');
   String get settingAlarmsSnoozeMinutesDescription => _msg('settingAlarmsSnoozeMinutesDescription');
+  String get settingAlarmsStopWordTitle => _msg('settingAlarmsStopWordTitle');
+  String get settingAlarmsStopWordDescription => _msg('settingAlarmsStopWordDescription');
   String get settingAlarmsSilenceAfterMinutesTitle => _msg('settingAlarmsSilenceAfterMinutesTitle');
   String get settingAlarmsSilenceAfterMinutesDescription => _msg('settingAlarmsSilenceAfterMinutesDescription');
   String get settingAlarmsSunriseOnNewTitle => _msg('settingAlarmsSunriseOnNewTitle');

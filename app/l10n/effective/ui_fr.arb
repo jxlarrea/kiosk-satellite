@@ -20404,6 +20404,32 @@
       ]
     }
   },
+  "settingAlarmsStopWordTitle": "Action du mot d'arrêt",
+  "@settingAlarmsStopWordTitle": {
+    "context": "Settings > Alarms",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Alarms > Stop word action"
+      ],
+      "remoteAdmin": [
+        "Alarms > Stop word action"
+      ]
+    }
+  },
+  "settingAlarmsStopWordDescription": "Ce qui se passe quand vous dites « stop » pendant qu'une alarme sonne. « Interruption par mot d'arrêt » doit être activé.",
+  "@settingAlarmsStopWordDescription": {
+    "context": "Settings > Alarms",
+    "description": "Setting description.",
+    "x-locations": {
+      "device": [
+        "Settings > Alarms > Stop word action"
+      ],
+      "remoteAdmin": [
+        "Alarms > Stop word action"
+      ]
+    }
+  },
   "settingAlarmsSilenceAfterMinutesTitle": "Silence après",
   "@settingAlarmsSilenceAfterMinutesTitle": {
     "context": "Settings > Alarms",

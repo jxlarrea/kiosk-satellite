@@ -5,6 +5,7 @@ All notable changes to Kiosk Satellite are documented here. Full release notes f
 ## Unreleased
 
 ### Added
+- **Choose what the stop word does to a ringing alarm (#2084).** Saying "stop" always ended a ringing alarm, so a false detection or a "stop" mumbled half asleep could make you oversleep. **Stop word action**, under **Settings > Alarms**, can now be set to **Snooze the alarm**, which rings it again after the snooze length, or to **Ignore**, which leaves it ringing. The default is still **Stop the alarm**. Timers, answers and announcements stop as before. See [Alarms](https://github.com/jxlarrea/kiosk-satellite/blob/main/docs/alarms.md#when-an-alarm-rings).
 - **Open native dashboard popups from Home Assistant (#2089).** A popup on a native dashboard could only be opened with a tap at the kiosk, so an automation had to switch to a dashboard view to show a doorbell camera with its buttons. The new ESPHome action `open_popup` opens a popup named with its dashboard, such as `home#entrance`, and `close_popup` closes it. The popup opens over whatever is on screen, which stays as it was, after the screen turns on and the screensaver stops. It closes by its own **Close after**, and opening it again while it is open restarts that time. The **Close overlays** button closes a popup too. See [ESPHome](https://github.com/jxlarrea/kiosk-satellite/blob/main/docs/esphome.md#open-a-native-dashboard-popup).
 
 ## v2026.12.30 - 2026-12-22

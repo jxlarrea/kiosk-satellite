@@ -14,6 +14,8 @@
   "settingAlarmsMusicDescription": "Suona al posto della suoneria. Se la musica non può essere riprodotta, suona la suoneria.",
   "settingAlarmsSnoozeMinutesTitle": "Durata del posticipo",
   "settingAlarmsSnoozeMinutesDescription": "Per quanto tempo Posticipa rimanda una sveglia.",
+  "settingAlarmsStopWordTitle": "Azione della parola di arresto",
+  "settingAlarmsStopWordDescription": "Cosa succede quando dici \"stop\" mentre suona una sveglia. Richiede \"Interruzione con parola di arresto\" attiva.",
   "settingAlarmsSilenceAfterMinutesTitle": "Silenzia dopo",
   "settingAlarmsSilenceAfterMinutesDescription": "Una sveglia che nessuno ferma si silenzia dopo questo tempo.",
   "settingAlarmsSunriseOnNewTitle": "Alba nelle nuove sveglie",

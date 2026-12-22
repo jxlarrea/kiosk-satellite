@@ -2220,6 +2220,10 @@ const settingMessageIds = <String, Map<String, String>>{
     "title": "settingAlarmsSnoozeMinutesTitle",
     "description": "settingAlarmsSnoozeMinutesDescription",
   },
+  "alarms.stop_word": {
+    "title": "settingAlarmsStopWordTitle",
+    "description": "settingAlarmsStopWordDescription",
+  },
   "alarms.silence_after_minutes": {
     "title": "settingAlarmsSilenceAfterMinutesTitle",
     "description": "settingAlarmsSilenceAfterMinutesDescription",

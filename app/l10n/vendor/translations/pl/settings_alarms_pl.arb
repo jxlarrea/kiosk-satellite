@@ -14,6 +14,8 @@
   "settingAlarmsMusicDescription": "Gra zamiast dźwięku budzika. Jeśli muzyki nie da się odtworzyć, zabrzmi dźwięk budzika.",
   "settingAlarmsSnoozeMinutesTitle": "Długość drzemki",
   "settingAlarmsSnoozeMinutesDescription": "Na jak długo „Drzemka” odsuwa budzik.",
+  "settingAlarmsStopWordTitle": "Działanie słowa zatrzymującego",
+  "settingAlarmsStopWordDescription": "Co się stanie, gdy powiesz „stop”, kiedy dzwoni budzik. Wymaga włączonej opcji „Przerywanie słowem zatrzymującym”.",
   "settingAlarmsSilenceAfterMinutesTitle": "Wyciszenie po",
   "settingAlarmsSilenceAfterMinutesDescription": "Budzik, którego nikt nie wyłączy, ucichnie po tym czasie.",
   "settingAlarmsSunriseOnNewTitle": "Wschód słońca w nowych budzikach",

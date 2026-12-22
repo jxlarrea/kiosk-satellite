@@ -20404,6 +20404,32 @@
       ]
     }
   },
+  "settingAlarmsStopWordTitle": "停止词操作",
+  "@settingAlarmsStopWordTitle": {
+    "context": "Settings > Alarms",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Alarms > Stop word action"
+      ],
+      "remoteAdmin": [
+        "Alarms > Stop word action"
+      ]
+    }
+  },
+  "settingAlarmsStopWordDescription": "闹钟响铃时说出“stop”后的操作。需要开启“停止词打断”。",
+  "@settingAlarmsStopWordDescription": {
+    "context": "Settings > Alarms",
+    "description": "Setting description.",
+    "x-locations": {
+      "device": [
+        "Settings > Alarms > Stop word action"
+      ],
+      "remoteAdmin": [
+        "Alarms > Stop word action"
+      ]
+    }
+  },
   "settingAlarmsSilenceAfterMinutesTitle": "自动静音时间",
   "@settingAlarmsSilenceAfterMinutesTitle": {
     "context": "Settings > Alarms",

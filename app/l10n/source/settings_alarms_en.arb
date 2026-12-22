@@ -208,6 +208,32 @@
       ]
     }
   },
+  "settingAlarmsStopWordTitle": "Stop word action",
+  "@settingAlarmsStopWordTitle": {
+    "context": "Settings > Alarms",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Alarms > Stop word action"
+      ],
+      "remoteAdmin": [
+        "Alarms > Stop word action"
+      ]
+    }
+  },
+  "settingAlarmsStopWordDescription": "What saying \"stop\" does to a ringing alarm. Needs Stop word interruption on.",
+  "@settingAlarmsStopWordDescription": {
+    "context": "Settings > Alarms",
+    "description": "Setting description.",
+    "x-locations": {
+      "device": [
+        "Settings > Alarms > Stop word action"
+      ],
+      "remoteAdmin": [
+        "Alarms > Stop word action"
+      ]
+    }
+  },
   "settingAlarmsSilenceAfterMinutesTitle": "Silence after",
   "@settingAlarmsSilenceAfterMinutesTitle": {
     "context": "Settings > Alarms",

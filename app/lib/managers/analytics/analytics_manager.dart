@@ -954,6 +954,7 @@ class AnalyticsManager extends Manager {
           : 'custom',
       // A string like before the slider, so earlier reports group with it.
       'alarms_snooze_minutes': '${s.get(defs.alarmsSnoozeMinutes).round()}',
+      'alarms_stop_word': s.get(defs.alarmsStopWord),
       'alarms_silence_after_minutes': s.get(defs.alarmsSilenceAfterMinutes),
       'alarms_sunrise_on_new': s.get(defs.alarmsSunriseOnNew),
       'alarms_sunrise_minutes': s.get(defs.alarmsSunriseMinutes),

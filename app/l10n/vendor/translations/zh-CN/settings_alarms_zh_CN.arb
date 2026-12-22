@@ -12,6 +12,8 @@
   "settingAlarmsToneDescription": "以闹钟音量播放。",
   "settingAlarmsSnoozeMinutesTitle": "稍后提醒间隔",
   "settingAlarmsSnoozeMinutesDescription": "选择“稍后提醒”后延迟响铃的时长。",
+  "settingAlarmsStopWordTitle": "停止词操作",
+  "settingAlarmsStopWordDescription": "闹钟响铃时说出“stop”后的操作。需要开启“停止词打断”。",
   "settingAlarmsSilenceAfterMinutesTitle": "自动静音时间",
   "settingAlarmsSilenceAfterMinutesDescription": "闹钟响铃达到设定时长后，如果仍无人关闭，就会自动停止响铃。",
   "settingAlarmsSunriseOnNewTitle": "新闹钟启用模拟日出",

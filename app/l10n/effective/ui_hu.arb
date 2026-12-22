@@ -20404,6 +20404,32 @@
       ]
     }
   },
+  "settingAlarmsStopWordTitle": "Stop szó művelete",
+  "@settingAlarmsStopWordTitle": {
+    "context": "Settings > Alarms",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Alarms > Stop word action"
+      ],
+      "remoteAdmin": [
+        "Alarms > Stop word action"
+      ]
+    }
+  },
+  "settingAlarmsStopWordDescription": "Mi történjen, ha „stop”-ot mondasz, miközben szól az ébresztő. Ehhez a „Stop szóval történő félbeszakítás” legyen bekapcsolva.",
+  "@settingAlarmsStopWordDescription": {
+    "context": "Settings > Alarms",
+    "description": "Setting description.",
+    "x-locations": {
+      "device": [
+        "Settings > Alarms > Stop word action"
+      ],
+      "remoteAdmin": [
+        "Alarms > Stop word action"
+      ]
+    }
+  },
   "settingAlarmsSilenceAfterMinutesTitle": "Elnémítás ennyi idő után",
   "@settingAlarmsSilenceAfterMinutesTitle": {
     "context": "Settings > Alarms",

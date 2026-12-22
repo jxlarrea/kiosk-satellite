@@ -415,6 +415,11 @@ const settingOptionMessageIds = <String, Map<String, String>>{
     "default": "voiceVadDefault",
     "voice-only": "voiceSkinVoiceOnly"
   },
+  "alarms.stop_word": {
+    "stop": "gestureAlarmStop",
+    "snooze": "gestureAlarmSnooze",
+    "ignore": "intercomOptionHangupRingingIgnore"
+  },
   "alarms.silence_after_minutes": {
     "5": "alarmsOption5Minutes",
     "10": "alarmsOption10Minutes",

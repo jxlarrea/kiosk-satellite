@@ -208,6 +208,64 @@ void main() {
     expect(alarms.status.value.next?.at, DateTime(2026, 10, 3, 7));
   });
 
+  test('the stop word stops a ringing alarm by default', () async {
+    now = DateTime(2026, 10, 2, 7, 0, 5);
+    await build([daily('07:00')]);
+    bus.publish(const StopWordDetected());
+    await pumpEventQueue();
+    expect(alarms.status.value.phase, AlarmPhase.idle);
+    expect(alarms.status.value.next?.at, DateTime(2026, 10, 3, 7));
+  });
+
+  test('the stop word can snooze a ringing alarm instead (#2084)', () async {
+    now = DateTime(2026, 10, 2, 7, 0, 5);
+    await build([daily('07:00')], extra: {'ks.alarms.stop_word': 'snooze'});
+    bus.publish(const StopWordDetected());
+    await pumpEventQueue();
+    expect(alarms.status.value.phase, AlarmPhase.snoozed);
+    final until = DateTime(2026, 10, 2, 7, 10, 5);
+    expect(alarms.status.value.snoozedUntil, until);
+    expect(named('setStopWordArmed').last, '{"armed":false,"holder":"alarm"}');
+
+    // A "stop" meant for something else leaves the snooze alone.
+    now = DateTime(2026, 10, 2, 7, 5);
+    bus.publish(const StopWordDetected());
+    await pumpEventQueue();
+    expect(alarms.status.value.phase, AlarmPhase.snoozed);
+    expect(alarms.status.value.snoozedUntil, until);
+
+    // The second ring listens for it again.
+    now = DateTime(2026, 10, 2, 7, 10, 6);
+    await alarms.check();
+    expect(alarms.status.value.phase, AlarmPhase.ringing);
+    expect(named('setStopWordArmed').last, '{"armed":true,"holder":"alarm"}');
+    bus.publish(const StopWordDetected());
+    await pumpEventQueue();
+    expect(alarms.status.value.snoozedUntil, DateTime(2026, 10, 2, 7, 20, 6));
+  });
+
+  test('the stop word can leave a ringing alarm alone (#2084)', () async {
+    now = DateTime(2026, 10, 2, 7, 0, 5);
+    await build([daily('07:00')], extra: {'ks.alarms.stop_word': 'ignore'});
+    expect(alarms.status.value.phase, AlarmPhase.ringing);
+    expect(named('setStopWordArmed'), isEmpty);
+
+    // Heard for a timer that rings at the same time.
+    bus.publish(const StopWordDetected());
+    await pumpEventQueue();
+    expect(alarms.status.value.phase, AlarmPhase.ringing);
+
+    // A new pick counts for the ring going on.
+    await settings.set(defs.alarmsStopWord, 'stop');
+    await pumpEventQueue();
+    expect(named('setStopWordArmed').last, '{"armed":true,"holder":"alarm"}');
+    await settings.set(defs.alarmsStopWord, 'ignore');
+    await pumpEventQueue();
+    expect(named('setStopWordArmed').last, '{"armed":false,"holder":"alarm"}');
+    expect(await alarms.stop(), isTrue);
+    expect(alarms.status.value.phase, AlarmPhase.idle);
+  });
+
   test('silence after ends a ring nobody stops, as stopped', () async {
     now = DateTime(2026, 10, 2, 7, 0, 5);
     await build([daily('07:00')]);

@@ -12,6 +12,8 @@
   "settingAlarmsToneDescription": "Проигрывается на громкости будильника.",
   "settingAlarmsSnoozeMinutesTitle": "Длительность откладывания",
   "settingAlarmsSnoozeMinutesDescription": "На сколько «Отложить» откладывает будильник.",
+  "settingAlarmsStopWordTitle": "Действие стоп-слова",
+  "settingAlarmsStopWordDescription": "Что произойдёт, если сказать «стоп», когда звонит будильник. Нужно включить «Перебивание стоп-словом».",
   "settingAlarmsSilenceAfterMinutesTitle": "Замолкание через",
   "settingAlarmsSilenceAfterMinutesDescription": "Будильник, который никто не остановил, замолкает по прошествии этого времени.",
   "settingAlarmsSunriseOnNewTitle": "Рассвет для новых будильников",

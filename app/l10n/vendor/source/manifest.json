@@ -1,7 +1,7 @@
 {
   "schema": 2,
   "repository": "https://github.com/jxlarrea/kiosk-satellite",
-  "revision": "e599364ee24b5f2072dcb5875b9ddcc4038bc2da",
+  "revision": "e97fd848d71f038405b6f931e9bf844a04eb24fd",
   "workingTree": true,
   "files": {
     "about_identity_en.arb": "dd006567f69f846e2e3b73f09ad13784f0022d282ea3101fa9be7fc95175ec2d",
@@ -70,7 +70,7 @@
     "remote_overview_screen_en.arb": "8a3fd605d0d74a4cedf1ad25e63d7e9edbf7aef47e0fd1603aee7ec50356d8a6",
     "remote_overview_views_en.arb": "121f6971a0bdb83fb9e16a99065cf1c83eddf9008faf1a77614dad76625740d6",
     "screensaver_playback_notices_en.arb": "f0e36db8e13ad2fcb585d7e0255d8f22580617fef5131dd794181b99c0c400bb",
-    "settings_alarms_en.arb": "160a817ef4fb58c0a15ad0dce324100611cae71ce40ea8f6afe06e87fbf6b9f6",
+    "settings_alarms_en.arb": "ade155058f04802727127a934587a86af6f4d4d3902dadf0c92dbcd784b642ce",
     "settings_app_launcher_en.arb": "1bc442570180d0ba056d779e73bcb13d54c50116d72aa185740cd9dd595483a7",
     "settings_app_launcher_permissions_en.arb": "c415b228bbdf3595984bcfda5553361f25b62ccae18a8cb82b8ebe724dce90c4",
     "settings_calendar_en.arb": "dcf629bed1b69deb2df3d0c246428d756e46e0228f1658694b0de2da232dc50e",

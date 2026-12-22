@@ -12,6 +12,8 @@
   "settingAlarmsToneDescription": "Відтворюється з гучністю будильника.",
   "settingAlarmsSnoozeMinutesTitle": "Тривалість відкладення",
   "settingAlarmsSnoozeMinutesDescription": "На скільки кнопка «Відкласти» відкладає будильник.",
+  "settingAlarmsStopWordTitle": "Дія стоп-слова",
+  "settingAlarmsStopWordDescription": "Що станеться, якщо сказати «stop», коли дзвонить будильник. Потрібно ввімкнути «Переривання стоп-словом».",
   "settingAlarmsSilenceAfterMinutesTitle": "Вимкнути через",
   "settingAlarmsSilenceAfterMinutesDescription": "Будильник, який ніхто не зупинив, замовкає через цей час.",
   "settingAlarmsSunriseOnNewTitle": "Світанок для нових будильників",

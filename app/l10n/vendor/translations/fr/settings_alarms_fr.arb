@@ -12,6 +12,8 @@
   "settingAlarmsToneDescription": "Jouée au volume des alarmes.",
   "settingAlarmsSnoozeMinutesTitle": "Durée du report",
   "settingAlarmsSnoozeMinutesDescription": "Durée pendant laquelle Reporter retarde une alarme.",
+  "settingAlarmsStopWordTitle": "Action du mot d'arrêt",
+  "settingAlarmsStopWordDescription": "Ce qui se passe quand vous dites « stop » pendant qu'une alarme sonne. « Interruption par mot d'arrêt » doit être activé.",
   "settingAlarmsSilenceAfterMinutesTitle": "Silence après",
   "settingAlarmsSilenceAfterMinutesDescription": "Une alarme que personne n'arrête se tait après cette durée.",
   "settingAlarmsSunriseOnNewTitle": "Lever du soleil pour les nouvelles alarmes",

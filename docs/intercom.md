@@ -94,7 +94,7 @@ During a call the kiosk holds the screensaver, the dashboard rotation and the re
 > [!WARNING]
 > The stop word and the wake word will most likely trigger during a regular conversation and end the call. Two people talk near an open microphone for the whole call, and the other side's voice plays on the speaker beside it. Only enable this if you truly need to hang up by voice. A [clap or a hand gesture](gestures.md) and a hardware button end a call without false triggers.
 
-Both words need wake word detection running on the kiosk, and the stop word also needs **Stop word interruption** on under **Settings > Voice Satellite > Wake Word**. **Stop word** is the lighter pick for an Echo Show 5 or an Echo Dot: only the stop word model runs during the call, while **Wake word** keeps the wake word models running. With a timer or an alarm ringing, the stop word dismisses it and the call stays. Each room decides for itself, so Fleet Management leaves the setting out of a new profile.
+Both words need wake word detection running on the kiosk, and the stop word also needs **Stop word interruption** on under **Settings > Voice Satellite > Wake Word**. **Stop word** is the lighter pick for an Echo Show 5 or an Echo Dot: only the stop word model runs during the call, while **Wake word** keeps the wake word models running. With a timer or an alarm ringing, the stop word dismisses it and the call stays. If the alarm's **Stop word action** is **Ignore**, the stop word ends the call and the alarm keeps ringing. Each room decides for itself, so Fleet Management leaves the setting out of a new profile.
 
 Voice is raw 16 kHz audio over one WebSocket per call, about 256 kbit/s each way on the local network, and reaches the other kiosk in roughly a quarter of a second.
 

@@ -14,6 +14,8 @@
   "settingAlarmsMusicDescription": "Phát thay cho âm báo. Âm báo sẽ reo nếu không thể phát nhạc.",
   "settingAlarmsSnoozeMinutesTitle": "Thời gian báo lại",
   "settingAlarmsSnoozeMinutesDescription": "Thời gian Báo lại tạm tắt báo thức.",
+  "settingAlarmsStopWordTitle": "Hành động của từ dừng",
+  "settingAlarmsStopWordDescription": "Điều xảy ra khi bạn nói \"stop\" lúc báo thức đang reo. Cần bật \"Ngắt lời bằng từ dừng\".",
   "settingAlarmsSilenceAfterMinutesTitle": "Tắt tiếng sau",
   "settingAlarmsSilenceAfterMinutesDescription": "Báo thức không có ai tắt sẽ tự im lặng sau khoảng thời gian này.",
   "settingAlarmsSunriseOnNewTitle": "Chế độ bình minh cho báo thức mới",
