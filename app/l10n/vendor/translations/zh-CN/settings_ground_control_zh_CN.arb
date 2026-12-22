@@ -63,5 +63,8 @@
   "settingVisionMatchLinkGestureWhoDescription": "手势 > Ground Control Vision Match",
   "settingVisionMatchLinkCalendarFocusDescription": "日历 > Ground Control Vision Match",
   "settingVisionMatchLinkGlanceWhoDescription": "屏保 > 速览 > Ground Control Vision Match",
-  "recognitionCardGlanceActionAllowed": "已允许点击操作"
+  "recognitionCardGlanceActionAllowed": "已允许点击操作",
+  "groundControlAirSwipes": "隔空滑动",
+  "settingVisionMatchAirSwipesTitle": "启用隔空滑动",
+  "settingVisionMatchAirSwipesDescriptionGroundControl": "在 Ground Control 上运行 Compass 摄像头隔空滑动。关闭则在设备上运行。"
 }

@@ -35099,6 +35099,45 @@
       ]
     }
   },
+  "groundControlAirSwipes": "隔空滑动",
+  "@groundControlAirSwipes": {
+    "context": "Settings > Ground Control > Vision Match",
+    "description": "Section heading for Compass camera air swipes on Ground Control. Keep Ground Control and Vision Match unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Ground Control > Vision Match > Air Swipes section heading"
+      ],
+      "remoteAdmin": [
+        "Ground Control > Vision Match > Air Swipes section heading"
+      ]
+    }
+  },
+  "settingVisionMatchAirSwipesTitle": "启用隔空滑动",
+  "@settingVisionMatchAirSwipesTitle": {
+    "context": "Settings > Ground Control > Vision Match",
+    "description": "Setting label. Keep Ground Control and Vision Match unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Ground Control > Vision Match > Air Swipes > Enable Air Swipes"
+      ],
+      "remoteAdmin": [
+        "Ground Control > Vision Match > Air Swipes > Enable Air Swipes"
+      ]
+    }
+  },
+  "settingVisionMatchAirSwipesDescriptionGroundControl": "在 Ground Control 上运行 Compass 摄像头隔空滑动。关闭则在设备上运行。",
+  "@settingVisionMatchAirSwipesDescriptionGroundControl": {
+    "context": "Settings > Ground Control > Vision Match",
+    "description": "Setting help. Keep Ground Control and Vision Match unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Ground Control > Vision Match > Air Swipes > Enable Air Swipes"
+      ],
+      "remoteAdmin": [
+        "Ground Control > Vision Match > Air Swipes > Enable Air Swipes"
+      ]
+    }
+  },
   "haCustomPages": "自定义网页",
   "@haCustomPages": {
     "context": "Settings:Home Assistant:Custom Pages",

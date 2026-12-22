@@ -437,15 +437,20 @@ class MotionManager extends Manager {
   bool get _airSwipeRequireLooking =>
       _settings.get(defs.navCompassAirSwipeRequireLooking);
 
-  /// A session that looks for faces or hands looks through Ground Control
-  /// when Vision Match is on. Air-swipe gaze verification also uses Ground
-  /// Control face looks while Vision Match > Face Detection is on without
-  /// enabling screensaver [_wantFaces] emissions.
+  /// A session that looks for faces, hands or air swipes looks through Ground
+  /// Control when Vision Match is on. Air-swipe gaze verification also uses
+  /// Ground Control face looks when Air Swipes runs on-device while Vision
+  /// Match > Face Detection is on without enabling screensaver [_wantFaces]
+  /// emissions.
   bool get _wantRemoteFaces =>
       _remoteFaces &&
       (_wantFaces ||
-          (_wantAirSwipes && !_handsHeld && _airSwipeRequireLooking));
+          (_wantAirSwipes &&
+              !_remoteAirSwipes &&
+              !_handsHeld &&
+              _airSwipeRequireLooking));
   bool get _wantRemoteHands => _remoteHands && _wantPalms;
+  bool get _wantRemoteAirSwipes => _remoteAirSwipes && _wantAirSwipes;
 
   /// The plugin holding the camera (the SDK's openCamera): the analysis
   /// size and lens it asked for, and who hears when the camera goes. It
@@ -623,6 +628,8 @@ class MotionManager extends Manager {
       _visionMatch && _settings.get(defs.visionMatchFaceDetection);
   bool get _remoteHands =>
       _visionMatch && _settings.get(defs.visionMatchHandGestures);
+  bool get _remoteAirSwipes =>
+      _visionMatch && _settings.get(defs.visionMatchAirSwipes);
 
   /// Face Recognition: Ground Control names who is looking at the kiosk,
   /// for the Face sensor. It rides on the face looks, so with it on they
@@ -684,7 +691,9 @@ class MotionManager extends Manager {
   /// Control.
   bool _streamRemoteFaces = false;
   bool _streamRemoteHands = false;
-  bool get _streamRemoteVision => _streamRemoteFaces || _streamRemoteHands;
+  bool _streamRemoteAirSwipes = false;
+  bool get _streamRemoteVision =>
+      _streamRemoteFaces || _streamRemoteHands || _streamRemoteAirSwipes;
 
   /// When a postponed screensaver was last reported to Ground Control.
   DateTime? _postponeReported;
@@ -895,6 +904,13 @@ class MotionManager extends Manager {
         action: describeGestureAction(mapping.action),
       );
     });
+    bus.on<AirSwipeActed>().listen((e) {
+      _visionSocket?.outcome(
+        'air_swipe',
+        action: e.action,
+        extra: {'direction': e.direction},
+      );
+    });
     // A voice interaction: idle the camera's analysis for its span. The
     // detection comes first (the page suspends wake detection a bridge
     // round trip later), the page's resume ends it.
@@ -979,6 +995,7 @@ class MotionManager extends Manager {
           e.key == defs.visionMatchFaceRecognition.key ||
           e.key == defs.visionMatchPresenceSensors.key ||
           e.key == defs.visionMatchHandGestures.key ||
+          e.key == defs.visionMatchAirSwipes.key ||
           e.key == defs.groundControlEnabled.key ||
           // The hand leg's gates: the mappings themselves and the
           // gesture suppressions.
@@ -1214,6 +1231,7 @@ class MotionManager extends Manager {
             _streamAirSwipes != _wantAirSwipes ||
             _streamRemoteFaces != _wantRemoteFaces ||
             _streamRemoteHands != _wantRemoteHands ||
+            _streamRemoteAirSwipes != _wantRemoteAirSwipes ||
             _streamPreview != _wantPreview ||
             _streamEnroll != _enrolling ||
             _streamRtsp != _rtspDemand ||
@@ -1270,6 +1288,7 @@ class MotionManager extends Manager {
       final airRequireLooking = _airSwipeRequireLooking;
       final remoteFaces = _wantRemoteFaces;
       final remoteHands = palms && _remoteHands;
+      final remoteAirSwipes = _wantRemoteAirSwipes;
       final preview = _wantPreview;
       final faceMinWidth = faceMinWidthFor(
         _settings.get(defs.faceSensitivity).toInt(),
@@ -1282,6 +1301,7 @@ class MotionManager extends Manager {
       _streamAirSwipeHeld = _airSwipeHeld;
       _streamRemoteFaces = remoteFaces;
       _streamRemoteHands = remoteHands;
+      _streamRemoteAirSwipes = remoteAirSwipes;
       _streamEnroll = _enrolling;
       _streamPreview = preview;
       _streamRtsp = _rtspDemand;
@@ -1298,6 +1318,7 @@ class MotionManager extends Manager {
         '${airSwipes ? (_streamAirSwipeHeld ? ' airSwipes held' : ' airSwipes') : ''}'
         '${remoteFaces ? ' faces on Ground Control' : ''}'
         '${remoteHands ? ' hands on Ground Control' : ''}'
+        '${remoteAirSwipes ? ' airSwipes on Ground Control' : ''}'
         '${remoteFaces && _darkLooks ? ' looks in the dark' : ''}'
         '${preview ? ' preview' : ''}'
         '${_streamEnroll ? ' face capture' : ''}'
@@ -1305,7 +1326,6 @@ class MotionManager extends Manager {
         '${motion ? '' : ' motion off'}'
         '${_boundBlind ? ', panel off: restart on wake unless frames flow' : ''})',
       );
-      if (remoteFaces || remoteHands) _openVision();
       _camera =
           NativeMotion.stream(
             fps: fps,
@@ -1327,6 +1347,7 @@ class MotionManager extends Manager {
             remoteFaces: remoteFaces,
             enroll: _streamEnroll,
             remoteHands: remoteHands,
+            remoteAirSwipes: remoteAirSwipes,
             darkLooks: remoteFaces && _darkLooks,
             paused: _voiceTurn,
             handsHeld: _streamHandsHeld,
@@ -1451,6 +1472,7 @@ class MotionManager extends Manager {
               _onCameraLost(transient: transient);
             },
           );
+      if (remoteFaces || remoteHands || remoteAirSwipes) _openVision();
     } finally {
       _starting = false;
     }
@@ -1514,6 +1536,8 @@ class MotionManager extends Manager {
     if (url == null || url.isEmpty) return;
     final s = _settings;
     final deviceName = s.get(defs.deviceName).trim();
+    double? swipesRate;
+    var swipesSupported = false;
     late final VisionMatchSocket socket;
     socket = VisionMatchSocket.open(
       baseUrl: url,
@@ -1526,10 +1550,15 @@ class MotionManager extends Manager {
       ),
       deviceName: deviceName,
       want: [if (_streamRemoteFaces) 'face', if (_streamRemoteHands) 'hands'],
+      swipes: _streamRemoteAirSwipes,
       recognize: _streamRemoteFaces && _recognize,
       onPerson: _inView,
       light: _streamRemoteFaces && _faceLightOn,
       onLight: () => unawaited(_lightFace(socket)),
+      onSwipesReady: (rate, supported) {
+        swipesRate = rate;
+        swipesSupported = supported;
+      },
       onReady: (face, hands) {
         _visionRetrySeconds = 5;
         if (_visionDownSaid) {
@@ -1539,9 +1568,19 @@ class MotionManager extends Manager {
         log.info(
           name,
           'vision on Ground Control: $face face and $hands hand looks a '
-          'second',
+          'second${swipesSupported ? ', $swipesRate air-swipe frames a second' : ''}',
         );
-        unawaited(_native(() => NativeMotion.visionReady(face, hands)));
+        unawaited(
+          _native(
+            () => NativeMotion.visionReady(
+              face,
+              hands,
+              swipes: swipesRate,
+              swipesSupported: swipesSupported,
+              fallbackLocalSwipes: _streamRemoteAirSwipes && !swipesSupported,
+            ),
+          ),
+        );
       },
       onResult: (answer) {
         if (_presenceSensors) _presence.look(answer);
@@ -1557,7 +1596,28 @@ class MotionManager extends Manager {
         if (!identical(_visionSocket, socket)) return;
         _visionSocket = null;
         _inView(null);
-        unawaited(_native(() => NativeMotion.visionReady(null, null)));
+        final swipesOnlyRejected =
+            _streamRemoteAirSwipes &&
+            !_streamRemoteFaces &&
+            !_streamRemoteHands &&
+            !socket.hadReady;
+        unawaited(
+          _native(
+            () => NativeMotion.visionReady(
+              null,
+              null,
+              fallbackLocalSwipes: swipesOnlyRejected,
+            ),
+          ),
+        );
+        if (swipesOnlyRejected) {
+          log.info(
+            name,
+            'Ground Control closed the Air Swipes vision socket before ready; '
+            'running Air Swipes on-device until Ground Control reconnects',
+          );
+          return;
+        }
         _visionDown('the vision socket closed');
         if (_camera == null || !_streamRemoteVision) return;
         _visionRetry = Timer(Duration(seconds: _visionRetrySeconds), () {
@@ -1768,8 +1828,12 @@ class MotionManager extends Manager {
   void _closeVision() {
     _visionRetry?.cancel();
     _visionRetry = null;
+    final hadSocket = _visionSocket != null;
     unawaited(_visionSocket?.close());
     _visionSocket = null;
+    if (hadSocket) {
+      unawaited(_native(() => NativeMotion.visionReady(null, null)));
+    }
     _inView(null);
   }
 
@@ -1846,6 +1910,11 @@ class MotionManager extends Manager {
           want: look.want,
           jpeg: look.jpeg,
           encodeMs: look.encodeMs,
+          burstStart: look.burstStart,
+          prewake: look.prewake,
+          mirror: look.want.contains('swipes') ? look.mirror : null,
+          sensitivity: look.sensitivity,
+          requireLooking: look.requireLooking,
         );
     if (sent) return;
     if (!_voiceTurn) _visionDown('not connected to Ground Control');

@@ -66,11 +66,23 @@ class NativeMotion {
   static Future<void> release() => _control.invokeMethod<void>('release');
 
   /// Vision Match: Ground Control's vision socket is ready and keeps up
-  /// with [face] face looks and [hands] hand looks a second (null when it
-  /// didn't say). The analyzer paces its looks to them. Throws where the
-  /// plugin is missing; callers treat that as best effort.
-  static Future<void> visionReady(double? face, double? hands) => _control
-      .invokeMethod<void>('visionReady', {'face': face, 'hands': hands});
+  /// with [face] face looks, [hands] hand looks and [swipes] air-swipe
+  /// burst frames a second (null when it didn't say). The analyzer paces
+  /// its looks to them. Throws where the plugin is missing; callers treat
+  /// that as best effort.
+  static Future<void> visionReady(
+    double? face,
+    double? hands, {
+    double? swipes,
+    bool swipesSupported = false,
+    bool fallbackLocalSwipes = false,
+  }) => _control.invokeMethod<void>('visionReady', {
+    'face': face,
+    'hands': hands,
+    'swipes': swipes,
+    'swipesSupported': swipesSupported,
+    'fallbackLocalSwipes': fallbackLocalSwipes,
+  });
 
   /// Hold the vision gate of a running session open for [duration] with
   /// nothing moving, so its paced face looks go on: after a touch on a
@@ -114,6 +126,7 @@ class NativeMotion {
     bool airSwipeRequireLooking = true,
     bool remoteFaces = false,
     bool remoteHands = false,
+    bool remoteAirSwipes = false,
     bool darkLooks = false,
     bool enroll = false,
     bool paused = false,
@@ -155,11 +168,12 @@ class NativeMotion {
           'airSwipes': airSwipes,
           'airSwipeSensitivity': airSwipeSensitivity,
           'airSwipeRequireLooking': airSwipeRequireLooking,
-          // Vision Match: the face looks, the hand looks or both go to
-          // Ground Control. The native side hands each due frame over as a
-          // vision tick instead of running its own models for them.
+          // Vision Match: the face looks, the hand looks or air-swipe bursts
+          // go to Ground Control. The native side hands each due frame over as
+          // a vision tick instead of running its own models for them.
           'remoteFaces': remoteFaces,
           'remoteHands': remoteHands,
+          'remoteAirSwipes': remoteAirSwipes,
           // Look for faces in the dark: a face look a second to Ground
           // Control while the frame is dark, with nothing moving.
           if (darkLooks) 'darkLooks': true,
@@ -302,6 +316,7 @@ class NativeMotionTick {
         final want = raw['want'];
         final encodeMs = raw['encode_ms'];
         final enroll = raw['enroll'] == true;
+        final sens = raw['sensitivity'];
         return NativeMotionTick._(
           null,
           null,
@@ -314,6 +329,12 @@ class NativeMotionTick {
             encodeMs: encodeMs is num ? encodeMs.toDouble() : null,
             enroll: enroll,
             mirror: raw['mirror'] == true,
+            burstStart: raw['burst_start'] == true,
+            prewake: raw['prewake'] == true,
+            sensitivity: sens is num ? sens.toInt() : null,
+            requireLooking: raw.containsKey('require_looking')
+                ? raw['require_looking'] != false
+                : null,
           ),
         );
       }
@@ -350,6 +371,10 @@ class VisionLook {
     this.encodeMs,
     this.enroll = false,
     this.mirror = false,
+    this.burstStart = false,
+    this.prewake = false,
+    this.sensitivity,
+    this.requireLooking,
   });
 
   final int id;
@@ -363,6 +388,18 @@ class VisionLook {
 
   /// The camera faces the person: the frame is shown mirrored.
   final bool mirror;
+
+  /// First frame of a new air-swipe motion burst.
+  final bool burstStart;
+
+  /// Pre-motion resting frame priming causal TSM shift buffers.
+  final bool prewake;
+
+  /// Air-swipe sensitivity (`1..100`) when `want` includes `'swipes'`.
+  final int? sensitivity;
+
+  /// Frontal-gaze gating flag when `want` includes `'swipes'`.
+  final bool? requireLooking;
 }
 
 /// One frame of the camera preview (discussion #371), as the native side

@@ -35099,6 +35099,45 @@
       ]
     }
   },
+  "groundControlAirSwipes": "Воздушные свайпы",
+  "@groundControlAirSwipes": {
+    "context": "Settings > Ground Control > Vision Match",
+    "description": "Section heading for Compass camera air swipes on Ground Control. Keep Ground Control and Vision Match unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Ground Control > Vision Match > Air Swipes section heading"
+      ],
+      "remoteAdmin": [
+        "Ground Control > Vision Match > Air Swipes section heading"
+      ]
+    }
+  },
+  "settingVisionMatchAirSwipesTitle": "Включить воздушные свайпы",
+  "@settingVisionMatchAirSwipesTitle": {
+    "context": "Settings > Ground Control > Vision Match",
+    "description": "Setting label. Keep Ground Control and Vision Match unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Ground Control > Vision Match > Air Swipes > Enable Air Swipes"
+      ],
+      "remoteAdmin": [
+        "Ground Control > Vision Match > Air Swipes > Enable Air Swipes"
+      ]
+    }
+  },
+  "settingVisionMatchAirSwipesDescriptionGroundControl": "Выполнять воздушные свайпы через камеру для Compass на Ground Control. Выключите, чтобы выполнять на устройстве.",
+  "@settingVisionMatchAirSwipesDescriptionGroundControl": {
+    "context": "Settings > Ground Control > Vision Match",
+    "description": "Setting help. Keep Ground Control and Vision Match unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Ground Control > Vision Match > Air Swipes > Enable Air Swipes"
+      ],
+      "remoteAdmin": [
+        "Ground Control > Vision Match > Air Swipes > Enable Air Swipes"
+      ]
+    }
+  },
   "haCustomPages": "Свои страницы",
   "@haCustomPages": {
     "context": "Settings:Home Assistant:Custom Pages",

@@ -76,6 +76,7 @@ class HeadlessSettings {
     defs.visionMatchLinkCalendarFocus.key,
     defs.visionMatchLinkTodoFocus.key,
     defs.visionMatchHandGestures.key,
+    defs.visionMatchAirSwipes.key,
     // Voice: listening never leaves the foreground, there is none.
     defs.wakeWordBackground.key,
     defs.wakeWordReturnToBackground.key,

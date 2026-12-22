@@ -63,5 +63,8 @@
   "settingVisionMatchLinkGestureWhoDescription": "Gesty > Ground Control Vision Match",
   "settingVisionMatchLinkCalendarFocusDescription": "Kalendarz > Ground Control Vision Match",
   "settingVisionMatchLinkGlanceWhoDescription": "Wygaszacz ekranu > W skrócie > Ground Control Vision Match",
-  "recognitionCardGlanceActionAllowed": "Akcja dotknięcia dozwolona"
+  "recognitionCardGlanceActionAllowed": "Akcja dotknięcia dozwolona",
+  "groundControlAirSwipes": "Gesty w powietrzu",
+  "settingVisionMatchAirSwipesTitle": "Włącz gesty w powietrzu",
+  "settingVisionMatchAirSwipesDescriptionGroundControl": "Uruchamiaj gesty w powietrzu przez kamerę dla Kompasu na Ground Control. Wyłącz, aby uruchamiać na urządzeniu."
 }

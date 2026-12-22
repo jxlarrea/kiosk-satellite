@@ -113,7 +113,7 @@ When [Users & Roles](users.md) is configured or [Kiosk Mode](kiosk.md) is locked
 - **Swipe trigger** chooses **Screen edges** (the default), **Anywhere on screen** or **Two-finger swipe only**.
 - **Edge swipe width** sets how far from each screen edge a one-finger swipe can start while **Swipe trigger** is set to **Screen edges**.
 - **Enable two-finger swipe** allows two-finger parallel swipes anywhere on screen while **Swipe trigger** is set to **Screen edges** or **Anywhere on screen**.
-- **Enable camera air swipes** lets you flick or wave a hand left, right, up or down in front of the camera to move between views when **Enable camera** is on.
+- **Enable camera air swipes** lets you flick or wave a hand left, right, up or down in front of the camera to move between views when **Enable camera** is on. With [Vision Match](vision-match.md#air-swipes) and **Enable Air Swipes** on, motion bursts run on Ground Control instead of on the device.
 - **Only when looking at the screen** ignores camera air swipes unless someone is facing the screen.
 - **Air swipe sensitivity** tunes how readily camera air swipes trigger on smaller or farther waves.
 - **Swipe animation** chooses **Zoom** or **Slide** when moving between views.

@@ -63,5 +63,8 @@
   "settingVisionMatchLinkGestureWhoDescription": "Gesten > Ground Control Vision Match",
   "settingVisionMatchLinkCalendarFocusDescription": "Kalender > Ground Control Vision Match",
   "settingVisionMatchLinkGlanceWhoDescription": "Bildschirmschoner > Auf einen Blick > Ground Control Vision Match",
-  "recognitionCardGlanceActionAllowed": "Tippaktion erlaubt"
+  "recognitionCardGlanceActionAllowed": "Tippaktion erlaubt",
+  "groundControlAirSwipes": "Luftwischgesten",
+  "settingVisionMatchAirSwipesTitle": "Luftwischgesten aktivieren",
+  "settingVisionMatchAirSwipesDescriptionGroundControl": "Compass-Luftwischgesten per Kamera auf Ground Control ausführen. Ausschalten, um sie auf dem Gerät auszuführen."
 }

@@ -373,4 +373,98 @@ void main() {
     expect(lines.where((l) => l.contains('no face light')), hasLength(1));
     await socket.close();
   });
+
+  test('pipelined air-swipe burst frames negotiate swipes and stream in order', () async {
+    double? swipesFps;
+    var swipesSupported = false;
+    final ready = Completer<void>();
+    final answers = <Map<String, Object?>>[];
+    final socket = VisionMatchSocket.open(
+      baseUrl: 'http://127.0.0.1:${server.port}',
+      token: 'tok',
+      ticket: 'tkt',
+      deviceId: 'office',
+      deviceName: 'Office',
+      want: const ['face'],
+      swipes: true,
+      onSwipesReady: (fps, supported) {
+        swipesFps = fps;
+        swipesSupported = supported;
+      },
+      onReady: (_, _) => ready.complete(),
+      onResult: answers.add,
+      onLost: () {},
+    );
+    final gc = await sockets.stream.first;
+    final messages = StreamIterator(gc);
+    expect(await messages.moveNext(), isTrue);
+    final start = jsonDecode(messages.current as String) as Map;
+    expect(start['want'], ['face']);
+    expect(start['swipes'], isTrue);
+
+    gc.add(
+      jsonEncode({
+        'type': 'ready',
+        'want': ['face', 'swipes'],
+        'swipes': true,
+        'max_looks': {'face': 20.0, 'hands': 10.0, 'swipes': 150.0},
+      }),
+    );
+    await ready.future;
+    expect(swipesSupported, isTrue);
+    expect(swipesFps, 150.0);
+
+    final jpeg = Uint8List.fromList([0xff, 0xd8, 9]);
+    expect(
+      socket.send(
+        id: 41,
+        rotation: 0,
+        want: const ['swipes'],
+        jpeg: jpeg,
+        encodeMs: 2.1,
+        burstStart: true,
+        prewake: true,
+        mirror: true,
+        sensitivity: 65,
+        requireLooking: true,
+      ),
+      isTrue,
+    );
+    expect(
+      socket.send(
+        id: 42,
+        rotation: 0,
+        want: const ['swipes'],
+        jpeg: jpeg,
+        encodeMs: 2.0,
+        mirror: true,
+        sensitivity: 65,
+        requireLooking: true,
+      ),
+      isTrue,
+    );
+
+    expect(await messages.moveNext(), isTrue);
+    final h1 = jsonDecode(messages.current as String) as Map;
+    expect(h1['burst_start'], isTrue);
+    expect(h1['prewake'], isTrue);
+    expect(h1['sensitivity'], 65);
+    expect(await messages.moveNext(), isTrue); // binary 41
+    expect(await messages.moveNext(), isTrue); // header 42
+    expect(await messages.moveNext(), isTrue); // binary 42
+
+    gc.add(jsonEncode({'type': 'result', 'id': 41, 'ms': {'swipes': 2.5}}));
+    gc.add(
+      jsonEncode({
+        'type': 'result',
+        'id': 42,
+        'air_swipe': 'left',
+        'ms': {'swipes': 2.6},
+      }),
+    );
+    await Future<void>.delayed(const Duration(milliseconds: 30));
+    expect(answers.map((a) => a['id']), [41, 42]);
+    expect(answers.last['air_swipe'], 'left');
+    await socket.close();
+  });
 }

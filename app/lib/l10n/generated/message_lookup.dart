@@ -2685,6 +2685,10 @@ late final _testMessages = <String, String Function(UiStrings)>{
       s.settingVisionMatchLinkGlanceWhoDescription,
   'settingVisionMatchLinkCalendarFocusDescription': (s) =>
       s.settingVisionMatchLinkCalendarFocusDescription,
+  'groundControlAirSwipes': (s) => s.groundControlAirSwipes,
+  'settingVisionMatchAirSwipesTitle': (s) => s.settingVisionMatchAirSwipesTitle,
+  'settingVisionMatchAirSwipesDescriptionGroundControl': (s) =>
+      s.settingVisionMatchAirSwipesDescriptionGroundControl,
   'haCustomPages': (s) => s.haCustomPages,
   'haCustomPagesHintDashboard': (s) => s.haCustomPagesHintDashboard,
   'settingHaCustomPagesSocketTitle': (s) => s.settingHaCustomPagesSocketTitle,

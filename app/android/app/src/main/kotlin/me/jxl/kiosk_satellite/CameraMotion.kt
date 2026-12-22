@@ -560,6 +560,7 @@ class CameraMotion(
      *  [nudgeVision]), in [System.nanoTime]. */
     @Volatile private var nudgeUntilNs = 0L
     @Volatile private var remoteHands = false
+    @Volatile private var remoteAirSwipes = false
 
     /**
      * Face Recognition's guided capture: while it runs, a frame goes to
@@ -603,8 +604,12 @@ class CameraMotion(
     private var airLookingUntilNs = 0L
     private var airNotLookingSnoozeActive = false
     private var lastAirGazeCheckNs = 0L
+    private var lastAirSnoozeProbeNs = 0L
     private var lastAirWakeMotionNs = 0L
     private var airBurstFrames = 0
+    private var airBurstPendingStart = false
+    private var airRemoteQuietStreak = 0
+    private var lastRemoteSwipeSentNs = 0L
     private var pendingAirSwipeDir: String? = null
     private var pendingAirSwipeAtNs = 0L
     private var lastFaceU = 0.5f
@@ -1003,11 +1008,34 @@ class CameraMotion(
             // many looks a second it keeps up with.
             "visionReady" -> {
                 val args = call.arguments as? Map<*, *>
-                groundControl.setMaxLooks(
-                    (args?.get("face") as? Number)?.toDouble(),
-                    (args?.get("hands") as? Number)?.toDouble(),
+                val faceRate = (args?.get("face") as? Number)?.toDouble()
+                val handRate = (args?.get("hands") as? Number)?.toDouble()
+                val swipeRate = (args?.get("swipes") as? Number)?.toDouble()
+                val swipesSupported = args?.get("swipesSupported") == true
+                val fallbackLocal = args?.get("fallbackLocalSwipes") == true
+                onAnalysis {
+                    groundControl.setMaxLooks(
+                        faceRate,
+                        handRate,
+                        swipeRate,
+                        swipesSupported,
+                        fallbackLocal,
+                    )
+                    if (fallbackLocal && airSwipeWanted && airSwipeTracker == null) {
+                        try {
+                            val tracker = AirSwipeTracker(context).also { airSwipeTracker = it }
+                            Log.i(TAG, "air swipe tracker fallback ready: ${tracker.warmUp()}")
+                        } catch (e: Throwable) {
+                            Log.e(TAG, "air swipe tracker fallback failed to load: $e", e)
+                        }
+                    }
+                }
+                Log.i(
+                    TAG,
+                    "Ground Control vision ready: ${args?.get("face")} face and " +
+                        "${args?.get("hands")} hand looks a second" +
+                        (if (swipesSupported) ", ${args?.get("swipes")} air-swipe frames a second" else ""),
                 )
-                Log.i(TAG, "Ground Control vision ready: ${args?.get("face")} face and ${args?.get("hands")} hand looks a second")
                 result.success(null)
             }
             // Vision Match: a look's answer, or its failure (no faces and
@@ -1090,6 +1118,8 @@ class CameraMotion(
         airSwipeActiveUntilNs = 0L
         lastAirSwipeFeedNs = 0L
         airBurstFrames = 0
+        airBurstPendingStart = false
+        airRemoteQuietStreak = 0
         airSwipeTracker?.endBurst()
     }
 
@@ -1169,10 +1199,17 @@ class CameraMotion(
             fingersWanted = allowAnalysis && args?.get("fingers") == true
             airSwipeWanted = allowAnalysis && args?.get("airSwipes") == true
             palmsWanted = fingersWanted
+            remoteFaces = args?.get("remoteFaces") == true
+            remoteHands = args?.get("remoteHands") == true
+            remoteAirSwipes = args?.get("remoteAirSwipes") == true
+            airLookingUntilNs = 0L
+            airNotLookingSnoozeActive = false
+            lastAirGazeCheckNs = 0L
+            lastAirSnoozeProbeNs = 0L
             clearAirSwipeBurst()
             resetAirWakeGrid()
             airSwipeTracker?.resetSession()
-            if (airSwipeWanted && canReuse && airSwipeTracker == null) {
+            if (airSwipeWanted && !remoteAirSwipes && canReuse && airSwipeTracker == null) {
                 try {
                     val tracker = AirSwipeTracker(context).also { airSwipeTracker = it }
                     Log.i(TAG, "air swipe tracker ready: ${tracker.warmUp()}")
@@ -1180,8 +1217,6 @@ class CameraMotion(
                     Log.e(TAG, "air swipe tracker failed to load: $e", e)
                 }
             }
-            remoteFaces = args?.get("remoteFaces") == true
-            remoteHands = args?.get("remoteHands") == true
             darkLooks = args?.get("darkLooks") == true
             frameMean = -1
             nudgeUntilNs = 0L
@@ -1895,7 +1930,7 @@ class CameraMotion(
                         }
                     }
                 }
-                if (airSwipeWanted) {
+                if (airSwipeWanted && !remoteAirSwipes) {
                     analysisExecutor.execute {
                         try {
                             val tracker = airSwipeTracker ?: AirSwipeTracker(context).also { airSwipeTracker = it }
@@ -2149,7 +2184,7 @@ class CameraMotion(
             if (now < analyzeFromNs) return
 
             val noise = noiseGrid ?: FloatArray(CELLS) { INITIAL_NOISE }.also { noiseGrid = it }
-            if (airSwipeWanted) {
+            if (airSwipeWanted && !airWakeReady) {
                 System.arraycopy(grid, 0, airWakePrev, 0, CELLS)
                 airWakeReady = true
                 lastAirWakeCheckNs = now
@@ -2364,7 +2399,13 @@ class CameraMotion(
             }
 
             if (airSwipeWanted && !airSwipeHeld && !paused) {
-                updateAirSwipeFromGrid(image, changed, changedMagnitude, illumination, now, sink)
+                if (remoteAirSwipesActive()) {
+                    hurriedAirSwipeLook(image, now, sink)
+                } else {
+                    System.arraycopy(grid, 0, airWakePrev, 0, CELLS)
+                    lastAirWakeCheckNs = now
+                    updateAirSwipeFromGrid(image, changed, changedMagnitude, illumination, now, sink)
+                }
             } else if (airSwipeActiveUntilNs != 0L) {
                 clearAirSwipeBurst()
             }
@@ -2536,7 +2577,13 @@ class CameraMotion(
         )
     }
 
+    private fun remoteAirSwipesActive(): Boolean =
+        remoteAirSwipes && !groundControl.fallbackLocalSwipes
+
     private fun airSwipeStepNs(): Long {
+        if (remoteAirSwipesActive()) {
+            return max(54_000_000L, groundControl.swipeIntervalNs)
+        }
         val cost = airSwipeTracker?.costMs ?: 0f
         // Hold a 54 ms gate whenever single-frame inference fits inside a 15 fps
         // slot (<=66 ms): that skips middle frames on 30 fps cameras while never
@@ -2552,10 +2599,10 @@ class CameraMotion(
     }
 
     private fun updateAirCrop(now: Long) {
-        if (now - lastFaceAtNs <= 10_000_000_000L && lastFaceWidth in 0.04f..0.15f) {
-            airCropSide = (lastFaceWidth * 5.2f).coerceIn(0.58f, 1.0f)
-            airCropU = lastFaceU.coerceIn(0.25f, 0.75f)
-            airCropV = (lastFaceV + lastFaceWidth * 0.6f).coerceIn(0.25f, 0.75f)
+        if (now - lastFaceAtNs <= 10_000_000_000L && lastFaceWidth >= 0.04f) {
+            airCropSide = (lastFaceWidth * 5.6f).coerceIn(0.68f, 1.0f)
+            airCropU = (0.5f + 0.35f * (lastFaceU - 0.5f)).coerceIn(0.26f, 0.74f)
+            airCropV = (lastFaceV + lastFaceWidth * 1.15f).coerceIn(0.22f, 0.88f)
         } else {
             airCropU = 0.5f
             airCropV = 0.5f
@@ -2567,6 +2614,10 @@ class CameraMotion(
         if (now < airSwipeActiveUntilNs) return
         if (now - lastAirPrewakeCacheNs < 320_000_000L) return
         lastAirPrewakeCacheNs = now
+        if (remoteAirSwipesActive()) {
+            groundControl.cachePrewakeRaw(image, CameraRotation.of(image))
+            return
+        }
         updateAirCrop(now)
         try {
             val tracker = airSwipeTracker ?: AirSwipeTracker(context).also { airSwipeTracker = it }
@@ -2583,11 +2634,15 @@ class CameraMotion(
 
     private fun startAirSwipeBurst(now: Long) {
         if (now >= airSwipeActiveUntilNs) {
-            // Lock the spatial framing at burst onset and prime TSM from the
-            // cached pre-motion frame so fast 2-3 frame snaps are never missed.
-            updateAirCrop(now)
             airBurstFrames = 0
-            airSwipeTracker?.primeBurst()
+            airBurstPendingStart = true
+            airRemoteQuietStreak = 0
+            if (!remoteAirSwipesActive()) {
+                // Lock the spatial framing at burst onset and prime TSM from the
+                // cached pre-motion frame so fast 2-3 frame snaps are never missed.
+                updateAirCrop(now)
+                airSwipeTracker?.primeBurst()
+            }
         }
         airSwipeActiveUntilNs = now + 1_450_000_000L
     }
@@ -2693,14 +2748,34 @@ class CameraMotion(
         now: Long,
         sink: EventChannel.EventSink,
     ) {
-        airSwipeTracker?.onMotionActivity(woke, now)
+        if (!remoteAirSwipesActive()) {
+            airSwipeTracker?.onMotionActivity(woke, now)
+        }
         if (woke) {
+            airRemoteQuietStreak = 0
             lastAirWakeMotionNs = now
             val needsGaze = airSwipeRequireLooking && now >= airLookingUntilNs
             if (needsGaze && airNotLookingSnoozeActive) {
                 // Continuous side-desk motion while nobody faces the tablet:
                 // keep TSM asleep (0 inferences) and probe gaze at ~1 Hz.
-                if (useRemoteAirGaze()) {
+                if (remoteAirSwipesActive()) {
+                    if (groundControl.swipesReady &&
+                        !groundControl.swipeBusy(now) &&
+                        now - lastAirSnoozeProbeNs >= AIR_SNOOZE_RECHECK_NS
+                    ) {
+                        lastAirSnoozeProbeNs = now
+                        groundControl.prepareSwipe(
+                            image = image,
+                            burstStart = true,
+                            mirror = boundFront,
+                            sensitivity = airSwipeSensitivity,
+                            requireLooking = true,
+                            now = now,
+                        )?.let { look ->
+                            mainHandler.post { sink.success(look) }
+                        }
+                    }
+                } else if (useRemoteAirGaze()) {
                     maybeRequestRemoteAirGaze(image, now, AIR_SNOOZE_RECHECK_NS, sink)
                 } else if (now - lastAirGazeCheckNs >= AIR_SNOOZE_RECHECK_NS) {
                     if (checkLocalAirGaze(image, now)) {
@@ -2711,7 +2786,8 @@ class CameraMotion(
                 }
             } else {
                 startAirSwipeBurst(now)
-                if (airSwipeRequireLooking &&
+                if (!remoteAirSwipesActive() &&
+                    airSwipeRequireLooking &&
                     useRemoteAirGaze() &&
                     now >= airLookingUntilNs - 800_000_000L
                 ) {
@@ -2719,6 +2795,7 @@ class CameraMotion(
                 }
             }
         } else {
+            airRemoteQuietStreak++
             if (airNotLookingSnoozeActive &&
                 lastAirWakeMotionNs != 0L &&
                 now - lastAirWakeMotionNs >= AIR_SNOOZE_QUIET_RESET_NS
@@ -2799,8 +2876,58 @@ class CameraMotion(
     }
 
     private fun feedAirSwipe(image: ImageProxy, now: Long, sink: EventChannel.EventSink) {
+        if (remoteAirSwipesActive() && (!groundControl.swipesReady || groundControl.swipeBusy(now))) return
         lastAirSwipeFeedNs = now
         airBurstFrames++
+        if (remoteAirSwipesActive()) {
+            if (airBurstPendingStart) {
+                airBurstPendingStart = false
+                val longIdle = lastRemoteSwipeSentNs == 0L || now - lastRemoteSwipeSentNs > 1_800_000_000L
+                val pre = if (longIdle) {
+                    groundControl.prepareSwipePrewake(
+                        mirror = boundFront,
+                        sensitivity = airSwipeSensitivity,
+                        requireLooking = airSwipeRequireLooking,
+                        now = now,
+                    )
+                } else {
+                    groundControl.discardPrewake()
+                    null
+                }
+                if (pre != null) {
+                    mainHandler.post { sink.success(pre) }
+                }
+                if (!groundControl.swipeBusy(now)) {
+                    groundControl.prepareSwipe(
+                        image = image,
+                        burstStart = pre == null && longIdle,
+                        mirror = boundFront,
+                        sensitivity = airSwipeSensitivity,
+                        requireLooking = airSwipeRequireLooking,
+                        now = now,
+                    )?.let { look ->
+                        lastRemoteSwipeSentNs = now
+                        mainHandler.post { sink.success(look) }
+                    }
+                }
+            } else {
+                groundControl.prepareSwipe(
+                    image = image,
+                    burstStart = false,
+                    mirror = boundFront,
+                    sensitivity = airSwipeSensitivity,
+                    requireLooking = airSwipeRequireLooking,
+                    now = now,
+                )?.let { look ->
+                    lastRemoteSwipeSentNs = now
+                    mainHandler.post { sink.success(look) }
+                }
+            }
+            if (airRemoteQuietStreak >= 14) {
+                clearAirSwipeBurst()
+            }
+            return
+        }
         try {
             val tracker = airSwipeTracker ?: AirSwipeTracker(context).also { airSwipeTracker = it }
             val dir = tracker.feed(
@@ -2828,6 +2955,7 @@ class CameraMotion(
                         if (now >= airLookingUntilNs || now - lastAirGazeCheckNs >= staleWindowNs) {
                             if (!checkLocalAirGaze(image, now)) {
                                 Log.i(TAG, "air swipe ($dir) ignored: user not looking at screen")
+                                tracker.cancelLastCommit()
                                 airNotLookingSnoozeActive = true
                                 clearAirSwipeBurst()
                                 return
@@ -2905,9 +3033,10 @@ class CameraMotion(
         if (look.face) {
             val faces = args["faces"] as? List<*> ?: emptyList<Any>()
             val width = GroundControlVision.frontalWidth(faces, look.uprightWidth, look.uprightHeight)
-            updateAirGazeFromRemote(faces, width, now, sink)
+            val swipeWidth = GroundControlVision.swipeFacingWidth(faces, look.uprightWidth, look.uprightHeight)
+            updateAirGazeFromRemote(faces, swipeWidth, now, sink)
             if (facesWanted) {
-                if (faces.isNotEmpty()) lastSightingNs = now
+                if (width != null) lastSightingNs = now
                 reportFacePosition(GroundControlVision.nearest(faces)?.let {
                     facePosition(it.x, it.y, it.width, it.height, it.frontal, it.score)
                 }, sink)
@@ -2925,6 +3054,27 @@ class CameraMotion(
             val (hands, read) = GroundControlVision.handReport(args["hand"] as? Map<*, *>)
             onHandResult(hands, read, look.sentAtNs)
             if (palmCount > 0) lastSightingNs = now
+        }
+        if (look.swipes) {
+            val faces = args["faces"] as? List<*>
+            if (faces != null) {
+                val swipeWidth = GroundControlVision.swipeFacingWidth(faces, look.uprightWidth, look.uprightHeight)
+                updateAirGazeFromRemote(faces, swipeWidth, now, sink)
+            }
+            if (args["snooze"] == true) {
+                airLookingUntilNs = 0L
+                airNotLookingSnoozeActive = true
+                clearAirSwipeBurst()
+            }
+            val dir = args["air_swipe"] as? String
+            if (!dir.isNullOrEmpty()) {
+                if (airSwipeRequireLooking) {
+                    airLookingUntilNs = now + AIR_LOOKING_HOLD_NS
+                }
+                airNotLookingSnoozeActive = false
+                lastSightingNs = now
+                mainHandler.post { sink.success(mapOf("airSwipe" to dir)) }
+            }
         }
     }
 

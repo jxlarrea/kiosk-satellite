@@ -2,10 +2,11 @@
 
 Navigate to **Settings > Ground Control > Vision Match**.
 
-Vision Match has three features:
+Vision Match has four features:
 
 - **Face Detection:** finds the faces looking at the kiosk, so a face can dismiss or postpone the screensaver.
 - **Hand Gestures:** counts the fingers held up on a raised hand for **Show fingers** gestures.
+- **Air Swipes:** reads directional hand waves in front of the camera to move between Compass views.
 - **Face Recognition:** names the person looking at the kiosk from the faces enrolled in Ground Control. Linked users in [Users & Roles](users.md) can switch profiles automatically, skip the kiosk PIN, turn Lockdown Mode off or be the only ones whose face dismisses the screensaver.
 
 Vision Match runs on [Ground Control](ground-control.md), a Home Assistant app or a Docker container that does the vision work off the kiosk. The camera and motion detection stay on the device. Vision Match is off by default. Devices without a screen don't have a Vision Match page.
@@ -14,10 +15,10 @@ Vision Match runs on [Ground Control](ground-control.md), a Home Assistant app o
 
 1. Set up [Ground Control](ground-control.md) and turn on **Enable Ground Control**.
 2. Turn on **Enable camera** under **Settings > Camera**.
-3. Turn on **Enable Vision Match**. Face Detection, Face Recognition and Hand Gestures are on by default.
+3. Turn on **Enable Vision Match**. Face Detection, Face Recognition, Hand Gestures and Air Swipes are on by default.
 4. Enroll each person's face with **Enroll a face**. See [Enrolling a Face](#enrolling-a-face).
 
-**Dismiss on face** and **Postpone on face** under **Settings > Screensaver > Face Detection** work as they do without Ground Control. So do **Show fingers** gestures under **Settings > Gestures**.
+**Dismiss on face** and **Postpone on face** under **Settings > Screensaver > Face Detection** work as they do without Ground Control. So do **Show fingers** gestures under **Settings > Gestures** and **Enable camera air swipes** under **Settings > Navigation**.
 
 ## Settings
 
@@ -37,14 +38,16 @@ Vision Match runs on [Ground Control](ground-control.md), a Home Assistant app o
 | Card position | Bottom left | The corner where both cards show. |
 | **Hand Gestures** | | |
 | Enable Hand Gestures | on | Runs palm and finger gesture detection on Ground Control. When it is off, gesture detection runs on the device. |
+| **Air Swipes** | | |
+| Enable Air Swipes | on | Runs Compass camera air swipes on Ground Control. When it is off, air swipes run on the device. |
 | **Used in other settings** | | |
 | Switch profile with Vision Match, Detect faces, Only allowed users dismiss it, Look for faces in the dark, Face light, Skip PIN when an admin is recognized, Disable Lockdown Mode for allowed users, Turn Lockdown Mode back on, Focus on who is at the kiosk | | The settings on other pages that use Face Recognition, with their values. Tap one to go to that setting. See [Settings That Work With Ground Control](ground-control.md#settings-that-work-with-ground-control). |
 
-Choose the model for each feature in Ground Control under **Settings > Vision Match**. Each feature has a Light and an Accurate model. On an NVIDIA GPU every feature uses Accurate. On a CPU, Face Detection and Hand Gestures use Light. Face Recognition uses Accurate on an x86 CPU or an Apple M-series chip and Light on other ARM CPUs. See [Vision Models](https://github.com/jxlarrea/kiosk-satellite-ground-control/blob/main/docs/vision-match.md#vision-models).
+Choose the model for each feature in Ground Control under **Settings > Vision Match**. Each feature has a Light and an Accurate model. On an NVIDIA GPU every feature uses Accurate. On a CPU, Face Detection and Hand Gestures use Light. Face Recognition and Air Swipes use Accurate on an x86 CPU or an Apple M-series chip and Light on other ARM CPUs. See [Vision Models](https://github.com/jxlarrea/kiosk-satellite-ground-control/blob/main/docs/vision-match.md#vision-models).
 
 ## How It Works
 
-- **Frames go to Ground Control one at a time and only when something moves in front of the camera.** Each frame is a 640x480 JPEG. With **Look for faces in the dark** on, a frame also goes every second while the room is dark. See [In the Dark](screensavers.md#in-the-dark).
+- **Frames go to Ground Control only when something moves in front of the camera.** Each frame is a 640x480 JPEG. Face and hand looks wait for each frame's answer before sending the next one, while **Air Swipes** streams a short 15 fps burst only while local movement is active and stops as soon as the wave settles. With **Look for faces in the dark** on, a frame also goes every second while the room is dark. See [In the Dark](screensavers.md#in-the-dark).
 - **Looks are paced to what the machine running Ground Control can keep up with.** The kiosk looks at most 2 times a second for faces and 4 times a second for hands. With Face Recognition on, it looks up to 5 times a second for the first 2 seconds a face is in view without a name, since a name often takes a second look.
 - **A feature on Ground Control also works on devices that can't run it on their own.** Examples are Android 7 devices for any feature and x86 devices for Hand Gestures.
 - **When Ground Control doesn't answer,** looks for the features on Ground Control wait until it answers again. The log records this once. The models on the device run only for a feature that is turned off on this page.
@@ -78,6 +81,10 @@ With Presence, someone standing still is told apart from an empty room. The **Mo
 The finger count is right more often, including in dim light and for hands a few meters away. On kiosk frames from 1 to 3 m, it was right in 91 to 96% of frames, compared to 28% with the models on the device. A finger reading counts once two hand looks in a row give the same count.
 
 On an Echo Show 5, running Hand Gestures on Ground Control frees about half a second of CPU time for each hand look. **Hand sensitivity** in Ground Control under **Settings > Vision Match** sets the smallest hand counted, so a hand cut off at the edge of the frame doesn't trigger a gesture.
+
+## Air Swipes
+
+With **Enable Air Swipes** on, Compass camera air swipes stream short 15 fps bursts of 640x480 frames to Ground Control only while local movement is active. On Ground Control, **Accurate** locates distant or off-center hands with YOLOv10n and zooms a second causal Online TSM-MobileNetV2 stream onto the wave so wrist and finger flicks from 1.5 to 3 m are read reliably without taxing low-power kiosks like the Echo Show 5. **Only when looking at the screen** uses SCRFD's 3D head yaw and pitch on Ground Control to ignore waves while your head is turned away. Each completed air swipe and the Compass view it moved to appear on Ground Control's **Sessions** page.
 
 ## Face Recognition
 

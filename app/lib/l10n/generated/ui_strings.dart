@@ -2832,6 +2832,9 @@ class UiStrings {
   String get settingVisionMatchLinkGestureWhoDescription => _msg('settingVisionMatchLinkGestureWhoDescription');
   String get settingVisionMatchLinkGlanceWhoDescription => _msg('settingVisionMatchLinkGlanceWhoDescription');
   String get settingVisionMatchLinkCalendarFocusDescription => _msg('settingVisionMatchLinkCalendarFocusDescription');
+  String get groundControlAirSwipes => _msg('groundControlAirSwipes');
+  String get settingVisionMatchAirSwipesTitle => _msg('settingVisionMatchAirSwipesTitle');
+  String get settingVisionMatchAirSwipesDescriptionGroundControl => _msg('settingVisionMatchAirSwipesDescriptionGroundControl');
   String get haCustomPages => _msg('haCustomPages');
   String get haCustomPagesHintDashboard => _msg('haCustomPagesHintDashboard');
   String get settingHaCustomPagesSocketTitle => _msg('settingHaCustomPagesSocketTitle');

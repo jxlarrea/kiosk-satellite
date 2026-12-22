@@ -37724,5 +37724,23 @@
     "translation": "3e41bc3fa9119f632af5f52e62ff46d6b03c6dc1d2b7a73947ed315156785fd1",
     "author": "Xavier Larrea",
     "ownerAuthored": true
+  },
+  "groundControlAirSwipes": {
+    "source": "53e66ea30027dc0b24a89226c07015ec43a271f49eb9de2ac13aee56c05967f3",
+    "translation": "666772551d5640119afbde9c8bafe1053ee30bbc63edbd01c140c6673d155e68",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "settingVisionMatchAirSwipesTitle": {
+    "source": "1bb0c47a2e0ecff2ed54130c5aec0b5107d3adef0f15d9c47155dff74b6305b3",
+    "translation": "dd6e077f691e47cd9b57f260527ba2ae3abf341629fefbb60983d9cdd77f5de3",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "settingVisionMatchAirSwipesDescriptionGroundControl": {
+    "source": "21a4cdd299f246ec8165c54f497e6d9c3f5550c73bbf8b403144d59e09080b00",
+    "translation": "042120c1a7ef68db8645d57c7a0ea397ede21bc2172fffcdbcdd12799966f40f",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
   }
 }

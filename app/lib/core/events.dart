@@ -1231,6 +1231,14 @@ class AirSwipeDetected extends AppEvent {
   final String direction;
 }
 
+/// What Compass navigation did with a camera air swipe, reported to Ground
+/// Control's active vision session.
+class AirSwipeActed extends AppEvent {
+  const AirSwipeActed({required this.direction, required this.action});
+  final String direction;
+  final String action;
+}
+
 // ── Device camera ──────────────────────────────────────────────────────
 
 /// A fresh still from the device's own camera (JPEG bytes). Internal-only

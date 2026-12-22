@@ -63,5 +63,8 @@
   "settingVisionMatchLinkGestureWhoDescription": "Gestes > Ground Control Vision Match",
   "settingVisionMatchLinkCalendarFocusDescription": "Calendrier > Ground Control Vision Match",
   "settingVisionMatchLinkGlanceWhoDescription": "Économiseur d'écran > En un coup d'œil > Ground Control Vision Match",
-  "recognitionCardGlanceActionAllowed": "Action d'appui autorisée"
+  "recognitionCardGlanceActionAllowed": "Action d'appui autorisée",
+  "groundControlAirSwipes": "Balayages aériens",
+  "settingVisionMatchAirSwipesTitle": "Activer les balayages aériens",
+  "settingVisionMatchAirSwipesDescriptionGroundControl": "Exécuter les balayages aériens par caméra de Compass sur Ground Control. Désactiver pour les exécuter sur l'appareil."
 }

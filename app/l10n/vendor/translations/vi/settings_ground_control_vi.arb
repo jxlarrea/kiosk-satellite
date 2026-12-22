@@ -63,5 +63,8 @@
   "settingVisionMatchPresenceSensorsDescription": "Thêm các cảm biến Presence và Looking at the kiosk vào Home Assistant. Camera luôn bật và kiểm tra khuôn mặt bất cứ khi nào có chuyển động, ngay cả khi tắt màn hình.",
   "settingVisionMatchLinkGestureWhoDescription": "Cử chỉ > Ground Control Vision Match",
   "settingVisionMatchLinkGlanceWhoDescription": "Trình bảo vệ màn hình > Xem nhanh > Ground Control Vision Match",
-  "settingVisionMatchLinkCalendarFocusDescription": "Lịch > Ground Control Vision Match"
+  "settingVisionMatchLinkCalendarFocusDescription": "Lịch > Ground Control Vision Match",
+  "groundControlAirSwipes": "Vuốt không chạm",
+  "settingVisionMatchAirSwipesTitle": "Bật vuốt không chạm",
+  "settingVisionMatchAirSwipesDescriptionGroundControl": "Chạy vuốt không chạm qua camera cho La bàn trên Ground Control. Tắt để chạy trực tiếp trên thiết bị."
 }

@@ -8915,6 +8915,21 @@ const visionMatchHandGestures = SettingDef<bool>(
   dependsOn: 'vision_match.enabled',
 );
 
+/// Compass camera air swipes, on Ground Control.
+const visionMatchAirSwipes = SettingDef<bool>(
+  key: 'vision_match.air_swipes',
+  type: SettingType.boolean,
+  defaultValue: true,
+  title: 'Enable Air Swipes',
+  description:
+      'Run Compass camera air swipes on Ground Control. Disable to run '
+      'on-device.',
+  category: 'Ground Control',
+  subpage: 'Vision Match',
+  section: 'Air Swipes',
+  dependsOn: 'vision_match.enabled',
+);
+
 // Voice Match, with Ground Control: Recognition (who is talking), Trimming
 // (other voices cut out between the user's words, and the command ends when
 // they stop) and Isolation (other voices removed under their words too).
@@ -17719,6 +17734,7 @@ const List<SettingDef<Object>> allSettings = [
   visionMatchShowActions,
   visionMatchCardPosition,
   visionMatchHandGestures,
+  visionMatchAirSwipes,
   // Used in other settings stays the last group on the page.
   visionMatchLinkUsersSwitch,
   visionMatchLinkFaceWho,

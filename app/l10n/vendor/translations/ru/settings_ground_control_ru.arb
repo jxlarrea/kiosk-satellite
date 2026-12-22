@@ -63,5 +63,8 @@
   "settingVisionMatchLinkGestureWhoDescription": "Жесты > Ground Control Vision Match",
   "settingVisionMatchLinkCalendarFocusDescription": "Календарь > Ground Control Vision Match",
   "settingVisionMatchLinkGlanceWhoDescription": "Заставка > Сводка > Ground Control Vision Match",
-  "recognitionCardGlanceActionAllowed": "Действие по нажатию разрешено"
+  "recognitionCardGlanceActionAllowed": "Действие по нажатию разрешено",
+  "groundControlAirSwipes": "Воздушные свайпы",
+  "settingVisionMatchAirSwipesTitle": "Включить воздушные свайпы",
+  "settingVisionMatchAirSwipesDescriptionGroundControl": "Выполнять воздушные свайпы через камеру для Compass на Ground Control. Выключите, чтобы выполнять на устройстве."
 }

@@ -432,23 +432,47 @@ struct AirSwipeEngine {
         const bool turned = (rotation == 90 || rotation == 270);
         const int rw = turned ? img_h : img_w;
         const int rh = turned ? img_w : img_h;
-        const int min_dim = std::min(rw, rh);
-        const int side = (crop_side > 0.05f && crop_side < 0.999f)
-            ? std::clamp(static_cast<int>(crop_side * static_cast<float>(min_dim) + 0.5f), 64, min_dim)
-            : min_dim;
-        const int ux0 = std::clamp(static_cast<int>(crop_u * static_cast<float>(rw) - side * 0.5f + 0.5f), 0, rw - side);
-        const int uy0 = std::clamp(static_cast<int>(crop_v * static_cast<float>(rh) - side * 0.5f + 0.5f), 0, rh - side);
-        const float scale = static_cast<float>(side) * (1.0f / static_cast<float>(sz));
+        const int max_ch = std::min(rh, std::max(1, (rw * 3 + 2) / 4));
+        const int max_cw = std::min(rw, std::max(1, (max_ch * 4 + 1) / 3));
+        const bool scaled = (crop_side > 0.05f && crop_side < 0.999f);
+        const int cw = scaled
+            ? std::clamp(
+                static_cast<int>(crop_side * static_cast<float>(max_cw) + 0.5f),
+                std::min(max_cw, 84),
+                max_cw
+            )
+            : max_cw;
+        const int ch = scaled
+            ? std::clamp(
+                static_cast<int>(crop_side * static_cast<float>(max_ch) + 0.5f),
+                std::min(max_ch, 64),
+                max_ch
+            )
+            : max_ch;
+        const int ux0 = std::clamp(
+            static_cast<int>(crop_u * static_cast<float>(rw) - cw * 0.5f + 0.5f),
+            0,
+            rw - cw
+        );
+        const int uy0 = std::clamp(
+            static_cast<int>(crop_v * static_cast<float>(rh) - ch * 0.5f + 0.5f),
+            0,
+            rh - ch
+        );
+        const float scale_x = static_cast<float>(cw) * (1.0f / static_cast<float>(sz));
+        const float scale_y = static_cast<float>(ch) * (1.0f / static_cast<float>(sz));
 
         int ux_tab[kMaxInputSize];
         int uy_tab[kMaxInputSize];
         int gx_tab[kMaxInputSize];
         int gy_tab[kMaxInputSize];
         for (int i = 0; i < sz; ++i) {
-            const int step = static_cast<int>((static_cast<float>(i) + 0.5f) * scale);
-            const int clamped = step < 0 ? 0 : (step >= side ? side - 1 : step);
-            ux_tab[i] = mirror_x ? (ux0 + side - 1 - clamped) : (ux0 + clamped);
-            uy_tab[i] = uy0 + clamped;
+            const int step_x = static_cast<int>((static_cast<float>(i) + 0.5f) * scale_x);
+            const int clamped_x = step_x < 0 ? 0 : (step_x >= cw ? cw - 1 : step_x);
+            const int step_y = static_cast<int>((static_cast<float>(i) + 0.5f) * scale_y);
+            const int clamped_y = step_y < 0 ? 0 : (step_y >= ch ? ch - 1 : step_y);
+            ux_tab[i] = mirror_x ? (ux0 + cw - 1 - clamped_x) : (ux0 + clamped_x);
+            uy_tab[i] = uy0 + clamped_y;
             gx_tab[i] = (i * kGridW) / sz;
             gy_tab[i] = (i * kGridH) / sz;
         }
@@ -625,44 +649,60 @@ struct AirSwipeEngine {
         const float* curr_g,
         float& out_vx,
         float& out_vy,
-        float& out_c3,
-        float& out_c8,
-        float& out_energy,
+        float& out_gate,
+        float& out_med,
+        float& out_area,
         float& out_cx,
         float& out_cy
     ) {
-        int c3 = 0;
-        int c8 = 0;
-        float sum_diff = 0.0f;
-        float w_sum = 0.0f;
+        float diffs[kGridCells];
+        float sorted_diffs[kGridCells];
+        for (int i = 0; i < kGridCells; ++i) {
+            const float d = std::fabs(curr_g[i] - prev_g[i]);
+            diffs[i] = d;
+            sorted_diffs[i] = d;
+        }
+        constexpr int mid = kGridCells / 2;
+        std::nth_element(sorted_diffs, sorted_diffs + mid, sorted_diffs + kGridCells);
+        const float hi_mid = sorted_diffs[mid];
+        float lo_mid = sorted_diffs[0];
+        for (int i = 1; i < mid; ++i) {
+            if (sorted_diffs[i] > lo_mid) lo_mid = sorted_diffs[i];
+        }
+        const float med = 0.5f * (lo_mid + hi_mid);
+        const float gate = std::max(4.8f, 3.2f * med);
+
+        float area = 0.0f;
         float wx_sum = 0.0f;
         float wy_sum = 0.0f;
         for (int gy = 0; gy < kGridH; ++gy) {
             const int row = gy * kGridW;
+            const float fy = static_cast<float>(gy);
             for (int gx = 0; gx < kGridW; ++gx) {
-                const float diff = std::fabs(curr_g[row + gx] - prev_g[row + gx]);
-                sum_diff += diff;
-                if (diff > 3.5f) {
-                    ++c3;
-                    w_sum += diff;
-                    wx_sum += diff * static_cast<float>(gx);
-                    wy_sum += diff * static_cast<float>(gy);
-                }
-                if (diff > 8.0f) {
-                    ++c8;
+                const float excess = diffs[row + gx] - gate;
+                if (excess > 0.0f) {
+                    const float w = std::min(excess * (1.0f / 5.5f), 1.0f);
+                    area += w;
+                    wx_sum += w * static_cast<float>(gx);
+                    wy_sum += w * fy;
                 }
             }
         }
-        out_c3 = static_cast<float>(c3);
-        out_c8 = static_cast<float>(c8);
-        out_energy = sum_diff * (1.0f / static_cast<float>(kGridCells));
-        if (c3 >= 4 && w_sum > 0.0f) {
-            out_cx = wx_sum / w_sum;
-            out_cy = wy_sum / w_sum;
-            const float vx1 = shiftedGridSad(prev_g, curr_g, -1, 0) - shiftedGridSad(prev_g, curr_g, 1, 0);
-            const float vx2 = shiftedGridSad(prev_g, curr_g, -2, 0) - shiftedGridSad(prev_g, curr_g, 2, 0);
-            const float vy1 = shiftedGridSad(prev_g, curr_g, 0, -1) - shiftedGridSad(prev_g, curr_g, 0, 1);
-            const float vy2 = shiftedGridSad(prev_g, curr_g, 0, -2) - shiftedGridSad(prev_g, curr_g, 0, 2);
+        out_gate = gate;
+        out_med = med;
+        out_area = area;
+        if (area >= 3.2f) {
+            out_cx = wx_sum / area;
+            out_cy = wy_sum / area;
+            float clamped_curr[kGridCells];
+            for (int i = 0; i < kGridCells; ++i) {
+                const float delta = std::clamp(curr_g[i] - prev_g[i], -20.0f, 20.0f);
+                clamped_curr[i] = prev_g[i] + delta;
+            }
+            const float vx1 = shiftedGridSad(prev_g, clamped_curr, -1, 0) - shiftedGridSad(prev_g, clamped_curr, 1, 0);
+            const float vx2 = shiftedGridSad(prev_g, clamped_curr, -2, 0) - shiftedGridSad(prev_g, clamped_curr, 2, 0);
+            const float vy1 = shiftedGridSad(prev_g, clamped_curr, 0, -1) - shiftedGridSad(prev_g, clamped_curr, 0, 1);
+            const float vy2 = shiftedGridSad(prev_g, clamped_curr, 0, -2) - shiftedGridSad(prev_g, clamped_curr, 0, 2);
             out_vx = (std::fabs(vx1) >= std::fabs(vx2) * 0.75f) ? vx1 : vx2;
             out_vy = (std::fabs(vy1) >= std::fabs(vy2) * 0.75f) ? vy1 : vy2;
         } else {
@@ -899,9 +939,9 @@ Java_me_jxl_kiosk_1satellite_AirSwipeTracker_nativeStep(
 
     float vx = 0.0f;
     float vy = 0.0f;
-    float c3 = 0.0f;
-    float c8 = 0.0f;
-    float energy = 0.0f;
+    float gate = 0.0f;
+    float med = 0.0f;
+    float area = 0.0f;
     float cx = -1.0f;
     float cy = -1.0f;
     if (engine->has_prev_grid) {
@@ -910,9 +950,9 @@ Java_me_jxl_kiosk_1satellite_AirSwipeTracker_nativeStep(
             engine->curr_grid.data(),
             vx,
             vy,
-            c3,
-            c8,
-            energy,
+            gate,
+            med,
+            area,
             cx,
             cy
         );
@@ -927,9 +967,9 @@ Java_me_jxl_kiosk_1satellite_AirSwipeTracker_nativeStep(
     std::memcpy(out_buf, engine->logits_buf.data(), kNumClasses * sizeof(float));
     out_buf[kNumClasses] = vx;
     out_buf[kNumClasses + 1] = vy;
-    out_buf[kNumClasses + 2] = c3;
-    out_buf[kNumClasses + 3] = c8;
-    out_buf[kNumClasses + 4] = energy;
+    out_buf[kNumClasses + 2] = gate;
+    out_buf[kNumClasses + 3] = med;
+    out_buf[kNumClasses + 4] = area;
     out_buf[kNumClasses + 5] = cx;
     out_buf[kNumClasses + 6] = cy;
     env->SetFloatArrayRegion(out_logits_and_flow, 0, kOutFloats, out_buf);

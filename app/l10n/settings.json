@@ -2975,6 +2975,10 @@
     "title": "settingVisionMatchHandGesturesTitle",
     "description": "settingVisionMatchHandGesturesDescriptionGroundControl"
   },
+  "vision_match.air_swipes": {
+    "title": "settingVisionMatchAirSwipesTitle",
+    "description": "settingVisionMatchAirSwipesDescriptionGroundControl"
+  },
   "vision_match.face_recognition": {
     "title": "settingVisionMatchFaceRecognitionTitle",
     "description": "settingVisionMatchFaceRecognitionDescriptionGroundControl"

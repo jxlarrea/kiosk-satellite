@@ -35099,6 +35099,45 @@
       ]
     }
   },
+  "groundControlAirSwipes": "Balayages aériens",
+  "@groundControlAirSwipes": {
+    "context": "Settings > Ground Control > Vision Match",
+    "description": "Section heading for Compass camera air swipes on Ground Control. Keep Ground Control and Vision Match unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Ground Control > Vision Match > Air Swipes section heading"
+      ],
+      "remoteAdmin": [
+        "Ground Control > Vision Match > Air Swipes section heading"
+      ]
+    }
+  },
+  "settingVisionMatchAirSwipesTitle": "Activer les balayages aériens",
+  "@settingVisionMatchAirSwipesTitle": {
+    "context": "Settings > Ground Control > Vision Match",
+    "description": "Setting label. Keep Ground Control and Vision Match unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Ground Control > Vision Match > Air Swipes > Enable Air Swipes"
+      ],
+      "remoteAdmin": [
+        "Ground Control > Vision Match > Air Swipes > Enable Air Swipes"
+      ]
+    }
+  },
+  "settingVisionMatchAirSwipesDescriptionGroundControl": "Exécuter les balayages aériens par caméra de Compass sur Ground Control. Désactiver pour les exécuter sur l'appareil.",
+  "@settingVisionMatchAirSwipesDescriptionGroundControl": {
+    "context": "Settings > Ground Control > Vision Match",
+    "description": "Setting help. Keep Ground Control and Vision Match unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Ground Control > Vision Match > Air Swipes > Enable Air Swipes"
+      ],
+      "remoteAdmin": [
+        "Ground Control > Vision Match > Air Swipes > Enable Air Swipes"
+      ]
+    }
+  },
   "haCustomPages": "Pages personnalisées",
   "@haCustomPages": {
     "context": "Settings:Home Assistant:Custom Pages",

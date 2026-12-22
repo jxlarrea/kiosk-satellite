@@ -732,6 +732,9 @@ class CompassController {
     final from = current.value;
     final target = _layout.step(from, move, available: available);
     if (target == null) {
+      c.bus.publish(
+        AirSwipeActed(direction: e.direction, action: 'No view that way'),
+      );
       if (bounceSlot != null) {
         unawaited(bounceSlot!(move));
         return;
@@ -742,6 +745,15 @@ class CompassController {
             'no view in the layout that way',
       );
       return;
+    }
+    final targetView = _layout.viewAt(target);
+    if (targetView != null) {
+      c.bus.publish(
+        AirSwipeActed(
+          direction: e.direction,
+          action: describeCompassView(c, targetView),
+        ),
+      );
     }
     c.log.info('compass', 'air swipe (${e.direction}): $from->$target');
     unawaited(animateSlot != null ? animateSlot!(target) : show(target));
@@ -2029,6 +2041,52 @@ IconData compassViewIcon(CompassView view) => switch (view.kind) {
   'plugin_view' => Icons.extension_outlined,
   _ => Icons.crop_square,
 };
+
+/// Plain label for a Compass view when no widget [BuildContext] is needed,
+/// such as Ground Control's vision session outcomes.
+String describeCompassView(AppContainer c, CompassView view) {
+  switch (view.kind) {
+    case 'menu':
+      return 'Quick Controls';
+    case 'dashboard':
+      if (view.path.isEmpty) return 'Home Assistant';
+      final list = DashboardCatalog.current.value;
+      final match = list == null
+          ? null
+          : DashboardCatalog.match(list, view.path);
+      if (match == null) return view.path;
+      final d = match.dashboard;
+      return match.view == null || d.page || d.views.length < 2
+          ? (d.title.isNotEmpty ? d.title : view.path)
+          : match.view!.title;
+    case 'music_library':
+      return 'Music Library';
+    case 'calendar':
+      return 'Calendar';
+    case 'todo':
+      return 'To-do';
+    case 'alarms':
+      return 'Alarms';
+    case 'timers':
+      return 'Timers';
+    case 'now_playing':
+      return 'Now Playing';
+    case 'camera':
+      for (final v in c.camera.config.views) {
+        if (v.id == view.id) return v.name;
+      }
+      return 'Camera';
+    case 'app_launcher':
+      return 'App Launcher';
+    case 'intercom':
+      return 'Intercom';
+    case 'native_dashboard':
+      return c.nativeDashboards.byPath(view.path)?.title ?? 'Native dashboard';
+    case 'plugin_view':
+      return c.pluginViews.byId(view.id)?.title ?? 'Plugin view';
+  }
+  return view.kind;
+}
 
 /// The name a view goes by on the map, the dialog and the swipe.
 String compassViewLabel(
