@@ -264,6 +264,10 @@ class PluginViewsManager extends ChangeNotifier {
   /// Called when a native view invokes `KsViewContext.close()`.
   VoidCallback? onRequestClose;
 
+  /// Whether the active user's Compass layout holds a view, for
+  /// getPluginViews. Set by the container.
+  bool Function(String id)? inCompass;
+
   List<PluginViewSpec> _all = const [];
   final Map<String, Map<String, _NativeViewBinding>> _native = {};
   final Map<String, PluginViewRuntimeState> _states = {};
@@ -673,6 +677,7 @@ class PluginViewsManager extends ChangeNotifier {
               'quickControls': spec.quickControls,
               'enabled': plugins.enabled.value && _isPluginEnabled(spec.pluginId),
               'available': isAvailable(spec.id),
+              'inCompass': inCompass?.call(spec.id) ?? false,
             },
         ]),
       ),

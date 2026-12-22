@@ -322,7 +322,8 @@ class AppContainer {
         if (!(compassCloseToCenter?.call('plugin_view') ?? false)) {
           pluginViews.hideView();
         }
-      });
+      })
+      ..inCompass = _compassHoldsPluginView;
     pluginViewNames = (id) {
       final spec = pluginViews.byId(id);
       return spec == null ? null : (plugin: spec.pluginName, title: spec.title);
@@ -922,6 +923,27 @@ class AppContainer {
     await settings.setFromJson(navCompassLayout.key, layout.encode());
     await compassShowView?.call(view);
     return CommandResult.ok({'navigation': 'compass', 'path': d.path});
+  }
+
+  /// Whether the Compass layout of the active user holds the plugin view
+  /// [id], center or side. Read from the settings as CompassController
+  /// resolves them, since a plugin can ask before the kiosk screen is up.
+  bool _compassHoldsPluginView(String id) {
+    final stored = CompassLayout.decode(settings.get(navCompassLayout))
+        .withPersonalDashboard(
+          nativePath: nativeDashboardPath(effectiveStartUrl),
+          hasPersonalObjectOverride: users.activeUser.value.dashboard
+              .trim()
+              .isNotEmpty,
+        );
+    var layout = settings.get(remoteEnabled) ? stored : stored.withMenu();
+    if (!users.canAdminister) {
+      final role = users.activeRole.permissions;
+      layout = layout.whereSidesAllowed(
+        (view) => !view.isPluginView || role.allowsPluginView(view.id),
+      );
+    }
+    return layout.holds(CompassView('plugin_view', id: id));
   }
 
   void _loadDashboardSkins() {

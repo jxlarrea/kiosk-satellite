@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kiosk_satellite/app_container.dart';
 import 'package:kiosk_satellite/core/app_locales.dart';
+import 'package:kiosk_satellite/core/events.dart';
 import 'package:kiosk_satellite/managers/kiosk/drawer_items.dart';
 import 'package:kiosk_satellite/managers/kiosk/kiosk_link.dart';
 import 'package:kiosk_satellite/managers/navigation/compass_layout.dart';
@@ -11,6 +12,7 @@ import 'package:kiosk_satellite/managers/plugins/plugin_views.dart';
 import 'package:kiosk_satellite/managers/settings/definitions.dart' as defs;
 import 'package:kiosk_satellite/managers/users/user_model.dart';
 import 'package:kiosk_satellite/ui/compass/compass_controller.dart';
+import 'package:kiosk_satellite/ui/navigation_view.dart';
 import 'package:kiosk_satellite/ui/plugin_view_overlay.dart';
 import 'package:kiosk_satellite/ui/theme.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -317,6 +319,98 @@ void main() {
             body: Stack(children: [PluginViewOverlay(container: c)]),
           ),
         );
+
+    Future<void> place(AppContainer c, Map<String, Object?> layout) =>
+        c.settings.setFromJson(defs.navCompassLayout.key, jsonEncode(layout));
+
+    // Read as a plugin does, with no kiosk screen up.
+    Future<Map<String, bool>> placed(AppContainer c) async {
+      final result = await c.commands.execute('getPluginViews', const {});
+      return {
+        for (final view in (result.data! as List).cast<Map>())
+          view['key'] as String: view['inCompass'] as bool,
+      };
+    }
+
+    test('getPluginViews says which views the Compass layout holds', () async {
+      final c = await createContainer();
+      addTearDown(() => disposeContainer(c));
+      expect(await placed(c), {
+        'hello-board': false,
+        'hello-template': false,
+        'hello-canvas': false,
+      });
+
+      await place(c, {
+        'center': {'kind': 'plugin_view', 'id': 'hello-world/hello-canvas'},
+        'right': [
+          {'kind': 'plugin_view', 'id': 'hello-world/hello-board'},
+        ],
+      });
+      expect(await placed(c), {
+        'hello-board': true,
+        'hello-template': false,
+        'hello-canvas': true,
+      });
+
+      await place(c, {
+        'center': {'kind': 'dashboard', 'path': ''},
+      });
+      expect((await placed(c)).values, everyElement(isFalse));
+    });
+
+    test('a side view the active role cannot open is not in Compass', () async {
+      final c = await createContainer();
+      addTearDown(() => disposeContainer(c));
+      await place(c, {
+        'center': {'kind': 'dashboard', 'path': ''},
+        'right': [
+          {'kind': 'plugin_view', 'id': 'hello-world/hello-board'},
+        ],
+      });
+      expect((await placed(c))['hello-board'], isTrue);
+
+      // Kiosk Mode with nobody signed in is the Guest role, which has no
+      // plugin views.
+      await c.settings.set(defs.kioskEnabled, true);
+      c.users.activeUser.value = KioskUser.guest;
+      expect(c.users.canAdminister, isFalse);
+      expect((await placed(c))['hello-board'], isFalse);
+    });
+
+    test('navigation.view follows Compass to a plugin view and away', () async {
+      final c = await createContainer();
+      addTearDown(() => disposeContainer(c));
+      await place(c, {
+        'center': {'kind': 'plugin_view', 'id': 'hello-world/hello-canvas'},
+        'right': [
+          {'kind': 'plugin_view', 'id': 'hello-world/hello-template'},
+          {'kind': 'dashboard', 'path': ''},
+        ],
+      });
+      final compass = CompassController(c)..start();
+      final tracker = NavigationViewTracker(c, compass)..start();
+      addTearDown(() {
+        tracker.dispose();
+        compass.dispose();
+      });
+      await compass.show(CompassSlot.center);
+      final seen = <(String, String?)>[];
+      final sub = c.bus.on<NavigationViewChanged>().listen(
+        (e) => seen.add((e.view, e.id)),
+      );
+      addTearDown(sub.cancel);
+
+      await compass.show(const CompassSlot(CompassArm.right));
+      await compass.show(const CompassSlot(CompassArm.right, 1));
+      await compass.show(CompassSlot.center);
+      await pumpEventQueue();
+      expect(seen, [
+        ('plugin_view', 'hello-world/hello-template'),
+        ('dashboard', null),
+        ('plugin_view', 'hello-world/hello-canvas'),
+      ]);
+    });
 
     testWidgets(
       'renders standard chrome, tabs, header actions, sub-step trail and Back across tablet, short and phone sizes',
