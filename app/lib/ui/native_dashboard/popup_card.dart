@@ -105,7 +105,8 @@ class NativePopupLayer extends StatelessWidget {
               note: l10n(context).nativeDashboardMoreInfoFailed,
               onTap: manager.closePopup,
               child: _PopupSheet(
-                key: ValueKey(card.id),
+                // Two dashboards can hold cards of the same id.
+                key: ValueKey((manager.popupDashboard?.id, card.id)),
                 manager: manager,
                 card: card,
               ),
@@ -141,14 +142,18 @@ class _PopupSheetState extends State<_PopupSheet>
 
   NativeDashboardManager get m => widget.manager;
 
+  /// Read once, as the popup's cards listen to it.
+  late final _viewPath = m.popupViewPath;
+
   @override
   void initState() {
     super.initState();
+    m.popupAsked.addListener(_armAutoClose);
     _armAutoClose();
   }
 
   /// `auto_close`: the popup closes after that long with no
-  /// touch on it.
+  /// touch on it, or since an automation last asked for it.
   void _armAutoClose() {
     _autoClose?.cancel();
     final after = popupAutoClose(widget.card);
@@ -157,6 +162,7 @@ class _PopupSheetState extends State<_PopupSheet>
 
   @override
   void dispose() {
+    m.popupAsked.removeListener(_armAutoClose);
     _autoClose?.cancel();
     _enter.dispose();
     super.dispose();
@@ -171,7 +177,7 @@ class _PopupSheetState extends State<_PopupSheet>
     ).withTextScale(m.textScaleOf(m.viewOnScreen));
     final t = DashboardTheme.of(context, id: m.skinOnScreen);
     final radius = t.cardRadius;
-    final dashboard = m.current.value ?? m.home.value;
+    final dashboard = m.popupDashboard;
     final card = widget.card;
     // Where it opens, how large it is and how it closes: the popup's own
     // keys, else its dashboard's.
@@ -187,7 +193,7 @@ class _PopupSheetState extends State<_PopupSheet>
       surface,
       radius == null ? metrics : metrics.withRadius(radius),
       dashboard: dashboard,
-      viewPath: m.current.value != null ? m.viewPath : m.homeViewPath,
+      viewPath: _viewPath,
     ).forView(m.viewOnScreen);
     final g = popupGeometry(
       look,

@@ -2,6 +2,11 @@
 
 All notable changes to Kiosk Satellite are documented here. Full release notes for each version are available on the [releases page](https://github.com/jxlarrea/kiosk-satellite/releases).
 
+## Unreleased
+
+### Added
+- **Open native dashboard popups from Home Assistant (#2089).** A popup on a native dashboard could only be opened with a tap at the kiosk, so an automation had to switch to a dashboard view to show a doorbell camera with its buttons. The new ESPHome action `open_popup` opens a popup named with its dashboard, such as `home#entrance`, and `close_popup` closes it. The popup opens over whatever is on screen, which stays as it was, after the screen turns on and the screensaver stops. It closes by its own **Close after**, and opening it again while it is open restarts that time. The **Close overlays** button closes a popup too. See [ESPHome](https://github.com/jxlarrea/kiosk-satellite/blob/main/docs/esphome.md#open-a-native-dashboard-popup).
+
 ## v2026.12.30 - 2026-12-22
 
 ### Added

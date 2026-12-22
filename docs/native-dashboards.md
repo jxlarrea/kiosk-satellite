@@ -565,6 +565,7 @@ A **Popup** holds cards that show in a sheet over the dashboard. It takes no roo
 - Its **Cards** list adds, orders and removes its cards, which lay out on the same 12 column grid as a section. A popup holds any card except another popup, a stack of several included.
 - An **Entity** and an **Icon** put that entity's state in the popup's header, and a tap on the icon toggles it.
 - **Close after** closes the popup on its own after that many seconds with no touch.
+- A Home Assistant automation opens it with the [`open_popup`](esphome.md#open-a-native-dashboard-popup) action, such as `home#kitchen` for the popup `#kitchen` on the dashboard `home`.
 - **Position** sets where this popup opens. It starts at **Dashboard default**, which follows **Position** in [Dashboard settings](#dashboard-settings).
 
 Until you change its settings, the popup is a sheet that slides up from the bottom. A swipe down on its header, a tap outside it or back closes it, and so does moving to another view.

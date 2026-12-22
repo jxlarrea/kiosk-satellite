@@ -266,6 +266,7 @@ void main() {
       'hideCalendar',
       'hideMusicLibrary',
       'hideAlarms',
+      'closeNativePopup',
       'hideAppLauncher',
       'hideOverlayPage',
       'showCameraView',
@@ -794,6 +795,7 @@ void main() {
     expect(
       closed,
       containsAll([
+        'closeNativePopup',
         'hideCameraView',
         'hideCalendar',
         'hideMusicLibrary',

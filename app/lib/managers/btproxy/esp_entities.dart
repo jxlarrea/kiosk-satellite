@@ -1910,6 +1910,18 @@ class EspEntitySurface {
     },
     // Drops that page, whoever put it up; nothing up is not an error.
     {'name': 'close_url', 'supportsResponse': true, 'args': []},
+    // A native dashboard's popup over whatever is on screen, named with
+    // its dashboard, such as home#entrance (issue #2089). Answers so a
+    // popup that does not exist reaches the automation as an error.
+    {
+      'name': 'open_popup',
+      'supportsResponse': true,
+      'args': [
+        {'name': 'popup', 'type': 'string'},
+      ],
+    },
+    // Closes the popup on screen, whoever opened it; none is not an error.
+    {'name': 'close_popup', 'supportsResponse': true, 'args': []},
     // A shell command line through Shizuku, as adb shell would run it.
     // Answers with exit_code, stdout and stderr; a command that ran and
     // failed is still a success, and only one that could not run (no
@@ -2227,6 +2239,26 @@ class EspEntitySurface {
         return const {};
       case 'close_url':
         final result = await commands.execute('hideOverlayPage', const {});
+        if (!result.ok) throw StateError(result.error ?? 'refused');
+        return const {};
+      case 'open_popup':
+        // Meant to be seen, as open_url's page is: the screen comes on and
+        // what draws over a popup closes, a camera view and a link page.
+        for (final name in const [
+          'stopScreensaver',
+          'screenOn',
+          'hideCameraView',
+          'hideOverlayPage',
+        ]) {
+          await commands.execute(name, const {});
+        }
+        final result = await commands.execute('openNativePopup', {
+          'popup': '${args['popup'] ?? ''}',
+        });
+        if (!result.ok) throw StateError(result.error ?? 'refused');
+        return const {};
+      case 'close_popup':
+        final result = await commands.execute('closeNativePopup', const {});
         if (!result.ok) throw StateError(result.error ?? 'refused');
         return const {};
       case 'shizuku_command':
@@ -2569,6 +2601,7 @@ class EspEntitySurface {
   /// screensaver is stopped only when it is up, since stopping it lights
   /// the screen.
   Future<void> _closeOverlays() async {
+    await commands.execute('closeNativePopup', const {});
     // Under Compass the views of the layout stay: the kiosk goes to the
     // center instead (CompassController.closeOverlays).
     final compass = await commands.execute('compassCloseOverlays', const {});

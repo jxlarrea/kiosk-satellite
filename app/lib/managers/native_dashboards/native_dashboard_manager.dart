@@ -258,19 +258,24 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
   /// The view on screen: the Native Dashboard screensaver's while it is
   /// up, else the one of the dashboard opened over the kiosk, else the
   /// start dashboard's. A popup, a more info dialog and a question take
-  /// its scales.
+  /// its scales. While a popup of another dashboard is open
+  /// ([openPopupLink]), the view that holds that popup.
   DashboardView? get viewOnScreen {
     if (screensaver.value case final d?) {
       return shownView(d, screensaverViewPath);
     }
     final on = _onScreen;
+    if (_popupHost case final host?
+        when host.dashboard.id != on?.dashboard.id) {
+      return host.view;
+    }
     return on == null ? null : shownView(on.dashboard, on.path);
   }
 
   /// The dashboard on screen: the Native Dashboard screensaver's while it
-  /// is up, else the one opened over the kiosk, else the start dashboard.
-  NativeDashboard? get dashboardOnScreen =>
-      screensaver.value ?? _onScreen?.dashboard;
+  /// is up, else the one an open popup was named with ([openPopupLink]),
+  /// else the one opened over the kiosk, else the start dashboard.
+  NativeDashboard? get dashboardOnScreen => screensaver.value ?? popupDashboard;
 
   /// Moves when the scales of a view on screen may have: one of the two
   /// settings, the dashboard or the view on screen, or an edit.
@@ -284,6 +289,7 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
     editor,
     screensaver,
     screensaverViewPath,
+    popup,
     _edits,
   ]);
 
@@ -671,22 +677,32 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
   DashboardCard? findPopup(String hash) {
     final want = hash.startsWith('#') ? hash.substring(1) : hash;
     if (want.isEmpty) return null;
-    final (d, path) = current.value != null
-        ? (current.value!, viewPath.value)
-        : (home.value, homeViewPath.value);
+    // A card of a popup named with its dashboard goes to that dashboard's.
+    final host = _popupHost;
+    final d = host?.dashboard ?? _onScreen?.dashboard;
     if (d == null) return null;
-    DashboardCard? inView(DashboardView v) {
+    final on = _onScreen;
+    final shown = on != null && on.dashboard.id == d.id
+        ? d.view(on.path.value)
+        : host!.view;
+    return _popupIn(d, want, shown)?.card;
+  }
+
+  /// The Popup card [want] names on [d] and the view that holds it:
+  /// [first] is looked at before the others.
+  static ({DashboardCard card, DashboardView view})? _popupIn(
+    NativeDashboard d,
+    String want, [
+    DashboardView? first,
+  ]) {
+    for (final v in [?first, ...d.views.where((v) => v != first)]) {
       for (final section in [?v.header, ...v.sections, ?v.footer]) {
         for (final c in section.cards) {
-          if (c.isPopup && c.popupHash == want) return c;
+          if (c.isPopup && c.popupHash == want) return (card: c, view: v);
         }
       }
-      return null;
     }
-
-    final shown = d.view(path);
-    return inView(shown) ??
-        d.views.where((v) => v != shown).map(inView).nonNulls.firstOrNull;
+    return null;
   }
 
   /// Opens the popup [hash] names. False when the dashboard has none, or
@@ -700,7 +716,88 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
     return true;
   }
 
+  /// The dashboard and the view the open popup was named with, for one
+  /// that [openPopupLink] opened. Null for a popup a tap opened, which
+  /// belongs to the view under it.
+  ({NativeDashboard dashboard, DashboardView view})? _popupHost;
+
+  /// The dashboard the open popup takes its skin, its look and its links
+  /// from: the one it was named with, else the one on screen.
+  NativeDashboard? get popupDashboard =>
+      _popupHost?.dashboard ?? _onScreen?.dashboard;
+
+  /// The view path the open popup's cards see.
+  ValueListenable<String?> get popupViewPath {
+    final host = _popupHost;
+    final on = _onScreen;
+    if (host != null && host.dashboard.id != on?.dashboard.id) {
+      return ValueNotifier(host.view.path);
+    }
+    return on?.path ?? homeViewPath;
+  }
+
+  /// Moves each time [openPopupLink] asks for a popup, so one that is
+  /// already open starts its auto close over.
+  final popupAsked = ValueNotifier<int>(0);
+
+  /// Opens the popup [link] names, a dashboard's path and the popup's own
+  /// link such as `home#entrance`, over whatever is on screen: the
+  /// dashboard on screen stays as it is, and so does the popup when the
+  /// view under it changes. Answers why it did not open, or null.
+  String? openPopupLink(String link) {
+    final cut = link.indexOf('#');
+    final path = cut < 0 ? '' : link.substring(0, cut).trim().toLowerCase();
+    final want = cut < 0 ? '' : link.substring(cut + 1).trim();
+    if (path.isEmpty || want.isEmpty) {
+      return 'popup must be a dashboard and a popup, such as home#entrance';
+    }
+    if (editor.value case final e?) {
+      return 'kiosk_editing: ${e.dashboard.title}';
+    }
+    final d = byPath(path);
+    if (d == null) return 'no dashboard $path';
+    final on = _onScreen;
+    final found = _popupIn(
+      d,
+      want,
+      on != null && on.dashboard.id == d.id ? d.view(on.path.value) : null,
+    );
+    if (found == null) return 'no popup #$want on $path';
+    // A dialog would cover it, unless it was opened from this very popup.
+    if (popup.value?.id != found.card.id || popupDashboard?.id != d.id) {
+      closeMoreInfo();
+      answerConfirmation(false);
+    }
+    _popupHost = (dashboard: d, view: found.view);
+    popup.value = found.card;
+    popupAsked.value++;
+    onActivity?.call('native_dashboard_popup');
+    return null;
+  }
+
   void closePopup() => popup.value = null;
+
+  /// Closes the popup that belongs to the view on screen, as that view
+  /// goes. One [openPopupLink] opened belongs to none and stays.
+  void _closeViewPopup() {
+    if (_popupHost == null) closePopup();
+  }
+
+  /// The kiosk's own pages, which show under a popup: one opened from a
+  /// popup that belongs to no view would stay hidden behind it.
+  static const _pagesUnderPopup = {
+    'alarm_next',
+    'alarms',
+    'app_launcher',
+    'calendar',
+    'intercom_open',
+    'music_library',
+    'native_dashboard',
+    'navigate',
+    'plugin_view',
+    'timers',
+    'todo',
+  };
 
   /// Opens the popup the plugin of the card with settings [config] brings
   /// for it: its popup template in a sheet, drawn with the card's own
@@ -982,8 +1079,8 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
     moreInfo.addListener(_follow);
     popup.addListener(_follow);
     // A popup belongs to the view it opened over.
-    viewPath.addListener(closePopup);
-    homeViewPath.addListener(closePopup);
+    viewPath.addListener(_closeViewPopup);
+    homeViewPath.addListener(_closeViewPopup);
     editor.addListener(() {
       if (editor.value != null) closePopup();
     });
@@ -994,7 +1091,9 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
     homeViewPath.addListener(refuse);
     editor.addListener(refuse);
     popup.addListener(() {
-      if (popup.value == null) refuse();
+      if (popup.value != null) return;
+      _popupHost = null;
+      refuse();
     });
     _followIdleReturn();
     _follow();
@@ -1281,7 +1380,7 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
     }
     current.value = null;
     closeMoreInfo();
-    popup.value = null;
+    _closeViewPopup();
     answerConfirmation(false);
     openedAt = null;
   }
@@ -1373,7 +1472,7 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
         _idleReturnStartView = null;
         if (closeOverlays) {
           closeMoreInfo();
-          popup.value = null;
+          _closeViewPopup();
           answerConfirmation(false);
         }
         if (e.nowPlaying && keepsViewUnderNowPlaying()) {
@@ -1453,7 +1552,7 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
     if (shown == null || back == null || _idleReturnHeld) return;
     if (screensaver.value == null) {
       closeMoreInfo();
-      popup.value = null;
+      _closeViewPopup();
       answerConfirmation(false);
     } else {
       _idleReturnCloseOverlaysOnWake = true;
@@ -3153,13 +3252,22 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
         }
         final link = kioskLinkAction(path);
         if (link != null && link['type'] == 'native_dashboard') {
+          if (_popupHost != null) closePopup();
           open('${link['path']}', view: link['view'] as String?);
         } else if (link != null && link['type'] == 'plugin_action') {
           await _runPluginLink(link);
         } else if (link != null) {
           await _runKioskLink(link);
         } else if (path.isNotEmpty) {
-          // A bare view path of the dashboard on screen.
+          // A bare view path of the dashboard on screen, or of the one an
+          // open popup was named with.
+          if (_popupHost case final host?) {
+            closePopup();
+            if (host.dashboard.id != _onScreen?.dashboard.id) {
+              open(host.dashboard.path, view: path);
+              return true;
+            }
+          }
           if (current.value case final d?) {
             _show(d, path, viewPath);
           } else if (home.value case final d?) {
@@ -3177,6 +3285,9 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
   /// card action always comes from a tap at the kiosk, which is what
   /// turning the camera on needs, as with a dashboard link (issue #1350).
   Future<CommandResult?> _runKioskLink(Map<String, Object?> action) async {
+    if (_popupHost != null && _pagesUnderPopup.contains(action['type'])) {
+      closePopup();
+    }
     if (action['type'] == 'intercom_video_call') {
       return commands.execute('intercomVideoCall', {
         'id': action['kioskId'] ?? '',
@@ -3459,6 +3570,36 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
           description: 'Close the native dashboard on screen.',
           handler: (_) async {
             close();
+            return const CommandResult.ok();
+          },
+        ),
+      )
+      ..register(
+        Command(
+          name: 'openNativePopup',
+          description:
+              "Open a native dashboard's popup over whatever is on screen. "
+              'Asked for again while it is open, it starts its Close after '
+              'over.',
+          params: const {
+            'popup':
+                "the dashboard's path and the popup's link, such as "
+                'home#entrance',
+          },
+          handler: (p) async {
+            final wrong = openPopupLink('${p['popup'] ?? ''}');
+            return wrong == null
+                ? const CommandResult.ok()
+                : CommandResult.fail(wrong);
+          },
+        ),
+      )
+      ..register(
+        Command(
+          name: 'closeNativePopup',
+          description: 'Close the native dashboard popup on screen, if any.',
+          handler: (_) async {
+            closePopup();
             return const CommandResult.ok();
           },
         ),
@@ -3830,6 +3971,7 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
     confirmation.dispose();
     moreInfo.dispose();
     popup.dispose();
+    popupAsked.dispose();
     editor.value?.dispose();
     editor.dispose();
     themeId.dispose();

@@ -1377,5 +1377,207 @@ void main() {
       await closed(tester);
       expect(tester.takeException(), isNull);
     });
+
+    group('named with its dashboard', () {
+      /// A second dashboard with a popup of the same card id and link.
+      Map<String, Object?> door({Map<String, Object?> own = const {}}) => {
+        'schema': 1,
+        'id': 'door',
+        'path': 'door',
+        'title': 'Door',
+        'popup_width': 400,
+        'popup_position': 'top-left',
+        'views': [
+          {'path': 'main', 'title': 'Main', 'sections': <Object?>[]},
+          {
+            'path': 'yard',
+            'title': 'Yard',
+            'sections': [
+              {
+                'cards': [
+                  {
+                    'type': 'popup',
+                    'name': 'Entrance',
+                    'hash': '#entrance',
+                    ...own,
+                    'cards': [
+                      {
+                        'type': 'pill',
+                        'button_type': 'name',
+                        'name': 'Go to yard',
+                        'tap_action': {
+                          'action': 'navigate',
+                          'navigation_path': 'yard',
+                        },
+                      },
+                      {
+                        'type': 'pill',
+                        'button_type': 'name',
+                        'name': 'Other popup',
+                        'tap_action': {
+                          'action': 'navigate',
+                          'navigation_path': '#Other',
+                        },
+                      },
+                    ],
+                  },
+                  {
+                    'type': 'popup',
+                    'name': 'Other',
+                    'cards': [
+                      {'type': 'heading', 'heading': 'The other one'},
+                    ],
+                  },
+                ],
+              },
+            ],
+          },
+        ],
+      };
+
+      Future<void> withDoor(
+        WidgetTester tester, {
+        Map<String, Object?> own = const {},
+      }) async {
+        await tester.runAsync(() => manager.put(door(own: own)));
+        await show(tester, const Size(1280, 800), const {}, open: false);
+      }
+
+      testWidgets('opens over another dashboard with its own look', (
+        tester,
+      ) async {
+        await withDoor(tester);
+        expect(manager.openPopupLink('door#entrance'), isNull);
+        await tester.pumpAndSettle();
+        expect(find.text('Go to yard'), findsOneWidget);
+        final r = tester.getRect(surface.first);
+        expect(r.topLeft, const Offset(16, 16));
+        expect(r.width, 400);
+        // The dashboard on screen stays.
+        expect(manager.current.value!.path, 'pop');
+        expect(manager.dashboardOnScreen!.path, 'door');
+        await closed(tester);
+        expect(manager.dashboardOnScreen, isNull);
+      });
+
+      testWidgets('opens with no native dashboard on screen', (tester) async {
+        await withDoor(tester);
+        manager.close();
+        expect(manager.openPopupLink(' Door#entrance '), isNull);
+        await tester.pumpAndSettle();
+        expect(manager.popup.value!.name, 'Entrance');
+        expect(manager.current.value, isNull);
+        await closed(tester);
+      });
+
+      testWidgets('stays while the view under it changes, one a tap opened '
+          'closes', (tester) async {
+        await withDoor(tester);
+        expect(manager.openPopup('lights'), isTrue);
+        manager.viewPath.value = 'elsewhere';
+        expect(manager.popup.value, isNull);
+
+        expect(manager.openPopupLink('door#entrance'), isNull);
+        manager.viewPath.value = 'main';
+        manager.close();
+        expect(manager.popup.value, isNotNull);
+        manager.open('pop');
+        expect(manager.popup.value, isNotNull);
+        manager.closePopup();
+
+        // The next popup a tap opens belongs to its view again.
+        expect(manager.openPopup('lights'), isTrue);
+        manager.close();
+        expect(manager.popup.value, isNull);
+        await tester.pumpAndSettle();
+      });
+
+      testWidgets('asked for again it starts its auto close over', (
+        tester,
+      ) async {
+        await withDoor(tester, own: const {'auto_close': 10000});
+        expect(manager.openPopupLink('door#entrance'), isNull);
+        await tester.pump();
+        await tester.pump(const Duration(seconds: 7));
+        expect(manager.openPopupLink('door#entrance'), isNull);
+        await tester.pump(const Duration(seconds: 7));
+        expect(manager.popup.value, isNotNull);
+        await tester.pump(const Duration(seconds: 4));
+        expect(manager.popup.value, isNull);
+        await tester.pumpAndSettle();
+        manager.close();
+      });
+
+      testWidgets('its links go to its own dashboard and close it', (
+        tester,
+      ) async {
+        await withDoor(tester);
+        expect(manager.openPopupLink('door#entrance'), isNull);
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Other popup'));
+        await tester.pumpAndSettle();
+        expect(find.text('The other one'), findsOneWidget);
+
+        expect(manager.openPopupLink('door#entrance'), isNull);
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Go to yard'));
+        await tester.pumpAndSettle();
+        expect(manager.popup.value, isNull);
+        expect(manager.current.value!.path, 'door');
+        expect(manager.viewPath.value, 'yard');
+        manager.close();
+      });
+
+      testWidgets('a page of the kiosk closes it and an action does not', (
+        tester,
+      ) async {
+        await withDoor(tester);
+        final ran = <Object?>[];
+        manager.runKioskAction = (a) async {
+          ran.add(a['type']);
+          return const CommandResult.ok();
+        };
+        expect(manager.openPopupLink('door#entrance'), isNull);
+        await manager.runAction({
+          'action': 'navigate',
+          'navigation_path': 'ks://hold',
+        });
+        expect(manager.popup.value, isNotNull);
+        await manager.runAction({
+          'action': 'navigate',
+          'navigation_path': 'ks://calendar',
+        });
+        expect(manager.popup.value, isNull);
+        expect(ran, ['hold_mode', 'calendar']);
+        await tester.pumpAndSettle();
+        manager.close();
+      });
+
+      testWidgets('the commands open and close it and say what is wrong', (
+        tester,
+      ) async {
+        await withDoor(tester);
+        final commands = manager.commands;
+        Future<String?> open(String popup) async =>
+            (await commands.execute('openNativePopup', {'popup': popup})).error;
+        // The dashboard is always named, with no search through the rest.
+        for (final wrong in ['', '#entrance', 'entrance', 'door', 'door#']) {
+          expect(await open(wrong), contains('home#entrance'), reason: wrong);
+        }
+        expect(await open('gone#entrance'), 'no dashboard gone');
+        expect(await open('pop#entrance'), 'no popup #entrance on pop');
+        expect(manager.popup.value, isNull);
+
+        expect(await open('door#entrance'), isNull);
+        expect(manager.popup.value, isNotNull);
+        for (var i = 0; i < 2; i++) {
+          final r = await commands.execute('closeNativePopup', const {});
+          expect(r.ok, isTrue);
+          expect(manager.popup.value, isNull);
+        }
+        await tester.pumpAndSettle();
+        manager.close();
+      });
+    });
   });
 }
