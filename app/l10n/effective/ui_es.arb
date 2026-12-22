@@ -35099,45 +35099,6 @@
       ]
     }
   },
-  "groundControlAirSwipes": "Gestos en el aire",
-  "@groundControlAirSwipes": {
-    "context": "Settings > Ground Control > Vision Match",
-    "description": "Section heading for Compass camera air swipes on Ground Control. Keep Ground Control and Vision Match unchanged.",
-    "x-locations": {
-      "device": [
-        "Settings > Ground Control > Vision Match > Air Swipes section heading"
-      ],
-      "remoteAdmin": [
-        "Ground Control > Vision Match > Air Swipes section heading"
-      ]
-    }
-  },
-  "settingVisionMatchAirSwipesTitle": "Activar gestos en el aire",
-  "@settingVisionMatchAirSwipesTitle": {
-    "context": "Settings > Ground Control > Vision Match",
-    "description": "Setting label. Keep Ground Control and Vision Match unchanged.",
-    "x-locations": {
-      "device": [
-        "Settings > Ground Control > Vision Match > Air Swipes > Enable Air Swipes"
-      ],
-      "remoteAdmin": [
-        "Ground Control > Vision Match > Air Swipes > Enable Air Swipes"
-      ]
-    }
-  },
-  "settingVisionMatchAirSwipesDescriptionGroundControl": "Ejecuta los gestos en el aire con la cámara de Compass en Ground Control. Desactívalo para ejecutarlos en el dispositivo.",
-  "@settingVisionMatchAirSwipesDescriptionGroundControl": {
-    "context": "Settings > Ground Control > Vision Match",
-    "description": "Setting help. Keep Ground Control and Vision Match unchanged.",
-    "x-locations": {
-      "device": [
-        "Settings > Ground Control > Vision Match > Air Swipes > Enable Air Swipes"
-      ],
-      "remoteAdmin": [
-        "Ground Control > Vision Match > Air Swipes > Enable Air Swipes"
-      ]
-    }
-  },
   "haCustomPages": "Páginas personalizadas",
   "@haCustomPages": {
     "context": "Settings:Home Assistant:Custom Pages",
@@ -44550,19 +44511,6 @@
       ]
     }
   },
-  "navigationAirSwipesSection": "Gestos en el aire",
-  "@navigationAirSwipesSection": {
-    "context": "Settings:Navigation",
-    "description": "Heading of the camera air swipes settings group.",
-    "x-locations": {
-      "device": [
-        "Settings > Navigation"
-      ],
-      "remoteAdmin": [
-        "Navigation"
-      ]
-    }
-  },
   "settingNavStyleTitle": "Estilo de navegación",
   "@settingNavStyleTitle": {
     "context": "Settings:Navigation",
@@ -44682,84 +44630,6 @@
   },
   "settingNavCompassTwoFingerDescription": "Desliza con dos dedos en cualquier parte de la pantalla para cambiar entre vistas.",
   "@settingNavCompassTwoFingerDescription": {
-    "context": "Settings:Navigation",
-    "description": "Help below the setting.",
-    "x-locations": {
-      "device": [
-        "Settings > Navigation"
-      ],
-      "remoteAdmin": [
-        "Navigation"
-      ]
-    }
-  },
-  "settingNavCompassAirSwipeTitle": "Activar gestos en el aire con la cámara",
-  "@settingNavCompassAirSwipeTitle": {
-    "context": "Settings:Navigation",
-    "description": "Setting label.",
-    "x-locations": {
-      "device": [
-        "Settings > Navigation"
-      ],
-      "remoteAdmin": [
-        "Navigation"
-      ]
-    }
-  },
-  "settingNavCompassAirSwipeDescription": "Mueve o agita la mano hacia la izquierda, derecha, arriba o abajo frente a la cámara para cambiar entre vistas. Requiere Activar cámara en Configuración > Cámara.",
-  "@settingNavCompassAirSwipeDescription": {
-    "context": "Settings:Navigation",
-    "description": "Help below the setting.",
-    "x-locations": {
-      "device": [
-        "Settings > Navigation"
-      ],
-      "remoteAdmin": [
-        "Navigation"
-      ]
-    }
-  },
-  "settingNavCompassAirSwipeRequireLookingTitle": "Solo al mirar la pantalla",
-  "@settingNavCompassAirSwipeRequireLookingTitle": {
-    "context": "Settings:Navigation",
-    "description": "Setting label.",
-    "x-locations": {
-      "device": [
-        "Settings > Navigation"
-      ],
-      "remoteAdmin": [
-        "Navigation"
-      ]
-    }
-  },
-  "settingNavCompassAirSwipeRequireLookingDescription": "Ignora el movimiento de la mano a menos que alguien esté mirando hacia la cámara. Usa la detección facial de Vision Match cuando está activada o la detección facial en el dispositivo en caso contrario.",
-  "@settingNavCompassAirSwipeRequireLookingDescription": {
-    "context": "Settings:Navigation",
-    "description": "Help below the setting.",
-    "x-locations": {
-      "device": [
-        "Settings > Navigation"
-      ],
-      "remoteAdmin": [
-        "Navigation"
-      ]
-    }
-  },
-  "settingNavCompassAirSwipeSensitivityTitle": "Sensibilidad de gestos en el aire",
-  "@settingNavCompassAirSwipeSensitivityTitle": {
-    "context": "Settings:Navigation",
-    "description": "Setting label.",
-    "x-locations": {
-      "device": [
-        "Settings > Navigation"
-      ],
-      "remoteAdmin": [
-        "Navigation"
-      ]
-    }
-  },
-  "settingNavCompassAirSwipeSensitivityDescription": "Una sensibilidad más alta responde a movimientos más pequeños o rápidos desde más lejos. Redúcela para evitar activaciones accidentales.",
-  "@settingNavCompassAirSwipeSensitivityDescription": {
     "context": "Settings:Navigation",
     "description": "Help below the setting.",
     "x-locations": {

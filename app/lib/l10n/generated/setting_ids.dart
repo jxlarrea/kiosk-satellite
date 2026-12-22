@@ -2848,18 +2848,6 @@ const settingMessageIds = <String, Map<String, String>>{
     "title": "settingNavCompassTwoFingerTitle",
     "description": "settingNavCompassTwoFingerDescription",
   },
-  "nav.compass_air_swipe": {
-    "title": "settingNavCompassAirSwipeTitle",
-    "description": "settingNavCompassAirSwipeDescription",
-  },
-  "nav.compass_air_swipe_require_looking": {
-    "title": "settingNavCompassAirSwipeRequireLookingTitle",
-    "description": "settingNavCompassAirSwipeRequireLookingDescription",
-  },
-  "nav.compass_air_swipe_sensitivity": {
-    "title": "settingNavCompassAirSwipeSensitivityTitle",
-    "description": "settingNavCompassAirSwipeSensitivityDescription",
-  },
   "nav.compass_animation": {
     "title": "settingNavCompassAnimationTitle",
     "description": "settingNavCompassAnimationDescription",
@@ -2975,10 +2963,6 @@ const settingMessageIds = <String, Map<String, String>>{
   "vision_match.hand_gestures": {
     "title": "settingVisionMatchHandGesturesTitle",
     "description": "settingVisionMatchHandGesturesDescriptionGroundControl",
-  },
-  "vision_match.air_swipes": {
-    "title": "settingVisionMatchAirSwipesTitle",
-    "description": "settingVisionMatchAirSwipesDescriptionGroundControl",
   },
   "vision_match.face_recognition": {
     "title": "settingVisionMatchFaceRecognitionTitle",

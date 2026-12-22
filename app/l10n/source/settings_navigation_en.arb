@@ -78,19 +78,6 @@
       ]
     }
   },
-  "navigationAirSwipesSection": "Air swipes",
-  "@navigationAirSwipesSection": {
-    "context": "Settings:Navigation",
-    "description": "Heading of the camera air swipes settings group.",
-    "x-locations": {
-      "device": [
-        "Settings > Navigation"
-      ],
-      "remoteAdmin": [
-        "Navigation"
-      ]
-    }
-  },
   "settingNavStyleTitle": "Navigation style",
   "@settingNavStyleTitle": {
     "context": "Settings:Navigation",
@@ -210,84 +197,6 @@
   },
   "settingNavCompassTwoFingerDescription": "Swipe with two fingers anywhere on screen to move between views.",
   "@settingNavCompassTwoFingerDescription": {
-    "context": "Settings:Navigation",
-    "description": "Help below the setting.",
-    "x-locations": {
-      "device": [
-        "Settings > Navigation"
-      ],
-      "remoteAdmin": [
-        "Navigation"
-      ]
-    }
-  },
-  "settingNavCompassAirSwipeTitle": "Enable camera air swipes",
-  "@settingNavCompassAirSwipeTitle": {
-    "context": "Settings:Navigation",
-    "description": "Setting label.",
-    "x-locations": {
-      "device": [
-        "Settings > Navigation"
-      ],
-      "remoteAdmin": [
-        "Navigation"
-      ]
-    }
-  },
-  "settingNavCompassAirSwipeDescription": "Flick or wave your hand left, right, up or down in front of the camera to move between views. Requires Enable camera under Settings > Camera.",
-  "@settingNavCompassAirSwipeDescription": {
-    "context": "Settings:Navigation",
-    "description": "Help below the setting.",
-    "x-locations": {
-      "device": [
-        "Settings > Navigation"
-      ],
-      "remoteAdmin": [
-        "Navigation"
-      ]
-    }
-  },
-  "settingNavCompassAirSwipeRequireLookingTitle": "Only when looking at the screen",
-  "@settingNavCompassAirSwipeRequireLookingTitle": {
-    "context": "Settings:Navigation",
-    "description": "Setting label.",
-    "x-locations": {
-      "device": [
-        "Settings > Navigation"
-      ],
-      "remoteAdmin": [
-        "Navigation"
-      ]
-    }
-  },
-  "settingNavCompassAirSwipeRequireLookingDescription": "Ignore hand movement unless someone is facing the camera. Uses Vision Match face detection when enabled or on-device face detection otherwise.",
-  "@settingNavCompassAirSwipeRequireLookingDescription": {
-    "context": "Settings:Navigation",
-    "description": "Help below the setting.",
-    "x-locations": {
-      "device": [
-        "Settings > Navigation"
-      ],
-      "remoteAdmin": [
-        "Navigation"
-      ]
-    }
-  },
-  "settingNavCompassAirSwipeSensitivityTitle": "Air swipe sensitivity",
-  "@settingNavCompassAirSwipeSensitivityTitle": {
-    "context": "Settings:Navigation",
-    "description": "Setting label.",
-    "x-locations": {
-      "device": [
-        "Settings > Navigation"
-      ],
-      "remoteAdmin": [
-        "Navigation"
-      ]
-    }
-  },
-  "settingNavCompassAirSwipeSensitivityDescription": "Higher sensitivity responds to smaller or faster waves from farther away. Lower it to reduce accidental triggers.",
-  "@settingNavCompassAirSwipeSensitivityDescription": {
     "context": "Settings:Navigation",
     "description": "Help below the setting.",
     "x-locations": {

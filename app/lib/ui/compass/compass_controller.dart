@@ -142,13 +142,9 @@ class CompassController {
       c.nativeDashboards.smallDevice ? 5 : _shotLimit;
 
   /// Optional stage-driven transition attached by [CompassGestureLayer],
-  /// used for user-driven close, back, menu and camera air-swipe moves when a
-  /// snapshot can be drawn. Null when no stage layer is mounted (unit tests).
+  /// used for user-driven close, back and menu moves when a snapshot can be
+  /// drawn. Null when no stage layer is mounted (unit tests).
   Future<void> Function(CompassSlot slot)? animateSlot;
-
-  /// Optional stage-driven elastic bounce attached by [CompassGestureLayer]
-  /// when a camera air swipe points past the end of an arm.
-  Future<void> Function(CompassMove move)? bounceSlot;
 
   /// Notified whenever [pageTouched] records or upgrades a touch hint from
   /// the active WebView or native plugin view.
@@ -163,7 +159,6 @@ class CompassController {
   StreamSubscription<UsersDirectoryChanged>? _usersDirSub;
   StreamSubscription<ThemeStateChanged>? _themeSub;
   StreamSubscription<ActivityDetected>? _activitySub;
-  StreamSubscription<AirSwipeDetected>? _airSwipeSub;
   StreamSubscription<UrlChanged>? _urlSub;
   Timer? _returnTimer;
   late final List<Listenable> _watched = [
@@ -466,9 +461,8 @@ class CompassController {
     );
     _activitySub = c.bus
         .on<ActivityDetected>()
-        .where((e) => e.source == 'touch' || e.source == 'gesture')
+        .where((e) => e.source == 'touch')
         .listen((_) => _armReturn());
-    _airSwipeSub = c.bus.on<AirSwipeDetected>().listen(_onAirSwipe);
     _activeUserSub = c.bus.on<ActiveUserChanged>().listen((e) {
       if (menuUnlocked.value && !c.users.canAdminister) {
         menuUnlocked.value = false;
@@ -491,7 +485,6 @@ class CompassController {
     c.compassCloseToCenter = closeToCenter;
     c.compassCloseOverlays = closeOverlays;
     c.compassShowView = showView;
-    c.motion.airSwipeScreensaverExempt = _isHandOpenedNowPlayingView;
     c.onNativePluginViewPointerDown = markNativeViewTouch;
     c.plugins.onNativeViewTouchHint = pageTouched;
     for (final l in _watched) {
@@ -546,14 +539,7 @@ class CompassController {
       );
     }
     c.compassCenter.value = current.value.isCenter ? kind : '';
-    c.motion.refreshAirSwipeState();
   }
-
-  bool _isHandOpenedNowPlayingView() =>
-      enabled &&
-      currentView.kind == 'now_playing' &&
-      _nowPlayingUp &&
-      c.screensaver.openedByHand;
 
   /// True while a swipe moves: the plugin overlays drawn on top step aside,
   /// since the snapshots under them already show them.
@@ -592,15 +578,11 @@ class CompassController {
     c.compassCenter.value = '';
     c.nativeDashboards.compassKeptPaths.value = const [];
     animateSlot = null;
-    bounceSlot = null;
     onPageHintUpdated = null;
     captureOverride = null;
     if (c.compassCloseToCenter == closeToCenter) c.compassCloseToCenter = null;
     if (c.compassCloseOverlays == closeOverlays) c.compassCloseOverlays = null;
     if (c.compassShowView == showView) c.compassShowView = null;
-    if (c.motion.airSwipeScreensaverExempt == _isHandOpenedNowPlayingView) {
-      c.motion.airSwipeScreensaverExempt = null;
-    }
     if (c.onNativePluginViewPointerDown == markNativeViewTouch) {
       c.onNativePluginViewPointerDown = null;
     }
@@ -614,7 +596,6 @@ class CompassController {
     _usersDirSub?.cancel();
     _themeSub?.cancel();
     _activitySub?.cancel();
-    _airSwipeSub?.cancel();
     _urlSub?.cancel();
     if (c.homeAssistant.returnHomeOverride == _returnHomePath) {
       c.homeAssistant.returnHomeOverride = null;
@@ -707,57 +688,6 @@ class CompassController {
     'intercom' => c.intercom.enabled && c.intercom.available,
     _ => compassKindConfigurable(c, view.kind),
   };
-
-  void _onAirSwipe(AirSwipeDetected e) {
-    if (!enabled || !c.settings.get(defs.navCompassAirSwipe)) return;
-    final move = switch (e.direction) {
-      'left' => CompassMove.right,
-      'right' => CompassMove.left,
-      'down' => CompassMove.up,
-      'up' => CompassMove.down,
-      _ => null,
-    };
-    if (move == null) return;
-    final blocked = swipeBlocker;
-    if (blocked != null &&
-        !(blocked == 'a swipe is in motion' && animateSlot != null)) {
-      c.log.info(
-        'compass',
-        'air swipe (${e.direction}) toward ${move.name} from ${current.value} '
-            'skipped: $blocked',
-      );
-      return;
-    }
-    c.bus.publish(const ActivityDetected(source: 'gesture'));
-    final from = current.value;
-    final target = _layout.step(from, move, available: available);
-    if (target == null) {
-      c.bus.publish(
-        AirSwipeActed(direction: e.direction, action: 'No view that way'),
-      );
-      if (bounceSlot != null) {
-        unawaited(bounceSlot!(move));
-        return;
-      }
-      c.log.info(
-        'compass',
-        'air swipe (${e.direction}) toward ${move.name} from $from skipped: '
-            'no view in the layout that way',
-      );
-      return;
-    }
-    final targetView = _layout.viewAt(target);
-    if (targetView != null) {
-      c.bus.publish(
-        AirSwipeActed(
-          direction: e.direction,
-          action: describeCompassView(c, targetView),
-        ),
-      );
-    }
-    c.log.info('compass', 'air swipe (${e.direction}): $from->$target');
-    unawaited(animateSlot != null ? animateSlot!(target) : show(target));
-  }
 
   /// Whether a swipe may start now: Compass is on and the view on screen
   /// is the one the layout says, with nothing else drawn over it. A camera
@@ -2041,52 +1971,6 @@ IconData compassViewIcon(CompassView view) => switch (view.kind) {
   'plugin_view' => Icons.extension_outlined,
   _ => Icons.crop_square,
 };
-
-/// Plain label for a Compass view when no widget [BuildContext] is needed,
-/// such as Ground Control's vision session outcomes.
-String describeCompassView(AppContainer c, CompassView view) {
-  switch (view.kind) {
-    case 'menu':
-      return 'Quick Controls';
-    case 'dashboard':
-      if (view.path.isEmpty) return 'Home Assistant';
-      final list = DashboardCatalog.current.value;
-      final match = list == null
-          ? null
-          : DashboardCatalog.match(list, view.path);
-      if (match == null) return view.path;
-      final d = match.dashboard;
-      return match.view == null || d.page || d.views.length < 2
-          ? (d.title.isNotEmpty ? d.title : view.path)
-          : match.view!.title;
-    case 'music_library':
-      return 'Music Library';
-    case 'calendar':
-      return 'Calendar';
-    case 'todo':
-      return 'To-do';
-    case 'alarms':
-      return 'Alarms';
-    case 'timers':
-      return 'Timers';
-    case 'now_playing':
-      return 'Now Playing';
-    case 'camera':
-      for (final v in c.camera.config.views) {
-        if (v.id == view.id) return v.name;
-      }
-      return 'Camera';
-    case 'app_launcher':
-      return 'App Launcher';
-    case 'intercom':
-      return 'Intercom';
-    case 'native_dashboard':
-      return c.nativeDashboards.byPath(view.path)?.title ?? 'Native dashboard';
-    case 'plugin_view':
-      return c.pluginViews.byId(view.id)?.title ?? 'Plugin view';
-  }
-  return view.kind;
-}
 
 /// The name a view goes by on the map, the dialog and the swipe.
 String compassViewLabel(

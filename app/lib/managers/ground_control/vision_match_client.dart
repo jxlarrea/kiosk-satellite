@@ -36,22 +36,18 @@ import 'ground_control_socket.dart';
 class VisionMatchSocket {
   VisionMatchSocket._(
     this._onReady,
-    this._onSwipesReady,
     this._onResult,
     this._onLost,
     this._log,
     this._onPerson,
     this._light,
     this._onLight,
-    this._swipes,
   );
 
   final bool _light;
   final void Function()? _onLight;
-  final bool _swipes;
 
   final void Function(double? face, double? hands) _onReady;
-  final void Function(double? swipes, bool supported)? _onSwipesReady;
   final void Function(
     Map<String, Object?>? person,
     List<Map<String, Object?>> people,
@@ -64,12 +60,8 @@ class VisionMatchSocket {
   WebSocketChannel? _socket;
   StreamSubscription<Object?>? _sub;
   bool _ready = false;
-  bool _hadReady = false;
   bool _closed = false;
   bool _lostSaid = false;
-
-  /// Whether the socket reached `ready` before closing.
-  bool get hadReady => _hadReady;
 
   /// Frames sent and not answered yet, so a socket that goes answers them
   /// as failed instead of leaving the analyzer waiting, with when each was
@@ -89,11 +81,9 @@ class VisionMatchSocket {
     required String deviceName,
     required List<String> want,
     required void Function(double? face, double? hands) onReady,
-    void Function(double? swipes, bool supported)? onSwipesReady,
     required void Function(Map<String, Object?> answer) onResult,
     required void Function() onLost,
     void Function(String line)? log,
-    bool swipes = false,
     bool recognize = false,
     void Function(
       Map<String, Object?>? person,
@@ -105,21 +95,18 @@ class VisionMatchSocket {
   }) {
     final socket = VisionMatchSocket._(
       onReady,
-      onSwipesReady,
       onResult,
       onLost,
       log,
       onPerson,
       recognize && light,
       onLight,
-      swipes,
     );
     final base = Uri.parse(baseUrl);
     final uri = base.replace(
       scheme: base.scheme == 'https' ? 'wss' : 'ws',
       path: '/api/vision',
     );
-    final startWant = want.isEmpty && swipes ? const ['swipes'] : want;
     unawaited(
       socket._connect(uri, {
         'type': 'start',
@@ -127,8 +114,7 @@ class VisionMatchSocket {
         'ticket': ?ticket,
         'device_id': deviceId,
         'device_name': deviceName,
-        'want': startWant,
-        if (swipes) 'swipes': true,
+        'want': want,
         if (recognize) 'recognize': true,
         if (recognize && light) 'light': true,
       }),
@@ -168,11 +154,6 @@ class VisionMatchSocket {
     required List<String> want,
     required Uint8List jpeg,
     double? encodeMs,
-    bool burstStart = false,
-    bool prewake = false,
-    bool? mirror,
-    int? sensitivity,
-    bool? requireLooking,
   }) {
     final socket = _socket;
     if (!ready || socket == null) return false;
@@ -187,11 +168,6 @@ class VisionMatchSocket {
         'want': want,
         'encode_ms': ?encodeMs,
         'rtt_ms': ?roundTrip,
-        if (burstStart) 'burst_start': true,
-        if (prewake) 'prewake': true,
-        'mirror': ?mirror,
-        'sensitivity': ?sensitivity,
-        'require_looking': ?requireLooking,
       }),
     );
     socket.sink.add(jpeg);
@@ -233,28 +209,13 @@ class VisionMatchSocket {
     switch (e['type']) {
       case 'ready':
         _ready = true;
-        _hadReady = true;
         if (_light && e['light'] != true) {
           _log?.call(
             'this Ground Control has no face light: update it to use '
             'Face light',
           );
         }
-        final readyWant = e['want'];
-        final swipesSupported =
-            e['swipes'] == true ||
-            (readyWant is List && readyWant.contains('swipes'));
-        if (_swipes && !swipesSupported) {
-          _log?.call(
-            'this Ground Control has no Air Swipes: update it to run Air '
-            'Swipes on Ground Control; running on-device instead',
-          );
-        }
         final looks = e['max_looks'];
-        _onSwipesReady?.call(
-          looks is Map ? (looks['swipes'] as num?)?.toDouble() : null,
-          swipesSupported,
-        );
         _onReady(
           looks is Map ? (looks['face'] as num?)?.toDouble() : null,
           looks is Map ? (looks['hands'] as num?)?.toDouble() : null,

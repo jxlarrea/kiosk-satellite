@@ -2685,10 +2685,6 @@ late final _testMessages = <String, String Function(UiStrings)>{
       s.settingVisionMatchLinkGlanceWhoDescription,
   'settingVisionMatchLinkCalendarFocusDescription': (s) =>
       s.settingVisionMatchLinkCalendarFocusDescription,
-  'groundControlAirSwipes': (s) => s.groundControlAirSwipes,
-  'settingVisionMatchAirSwipesTitle': (s) => s.settingVisionMatchAirSwipesTitle,
-  'settingVisionMatchAirSwipesDescriptionGroundControl': (s) =>
-      s.settingVisionMatchAirSwipesDescriptionGroundControl,
   'haCustomPages': (s) => s.haCustomPages,
   'haCustomPagesHintDashboard': (s) => s.haCustomPagesHintDashboard,
   'settingHaCustomPagesSocketTitle': (s) => s.settingHaCustomPagesSocketTitle,
@@ -3598,7 +3594,6 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'navigationStyleSection': (s) => s.navigationStyleSection,
   'navigationLayoutSection': (s) => s.navigationLayoutSection,
   'navigationOptionsSection': (s) => s.navigationOptionsSection,
-  'navigationAirSwipesSection': (s) => s.navigationAirSwipesSection,
   'settingNavStyleTitle': (s) => s.settingNavStyleTitle,
   'settingNavStyleDescription': (s) => s.settingNavStyleDescription,
   'settingNavCompassLayoutTitle': (s) => s.settingNavCompassLayoutTitle,
@@ -3613,17 +3608,6 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'settingNavCompassTwoFingerTitle': (s) => s.settingNavCompassTwoFingerTitle,
   'settingNavCompassTwoFingerDescription': (s) =>
       s.settingNavCompassTwoFingerDescription,
-  'settingNavCompassAirSwipeTitle': (s) => s.settingNavCompassAirSwipeTitle,
-  'settingNavCompassAirSwipeDescription': (s) =>
-      s.settingNavCompassAirSwipeDescription,
-  'settingNavCompassAirSwipeRequireLookingTitle': (s) =>
-      s.settingNavCompassAirSwipeRequireLookingTitle,
-  'settingNavCompassAirSwipeRequireLookingDescription': (s) =>
-      s.settingNavCompassAirSwipeRequireLookingDescription,
-  'settingNavCompassAirSwipeSensitivityTitle': (s) =>
-      s.settingNavCompassAirSwipeSensitivityTitle,
-  'settingNavCompassAirSwipeSensitivityDescription': (s) =>
-      s.settingNavCompassAirSwipeSensitivityDescription,
   'navigationTriggerEdges': (s) => s.navigationTriggerEdges,
   'navigationTriggerAnywhere': (s) => s.navigationTriggerAnywhere,
   'navigationTriggerTwoFinger': (s) => s.navigationTriggerTwoFinger,

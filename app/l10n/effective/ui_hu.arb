@@ -35099,45 +35099,6 @@
       ]
     }
   },
-  "groundControlAirSwipes": "Kamerás kézmozdulatok",
-  "@groundControlAirSwipes": {
-    "context": "Settings > Ground Control > Vision Match",
-    "description": "Section heading for Compass camera air swipes on Ground Control. Keep Ground Control and Vision Match unchanged.",
-    "x-locations": {
-      "device": [
-        "Settings > Ground Control > Vision Match > Air Swipes section heading"
-      ],
-      "remoteAdmin": [
-        "Ground Control > Vision Match > Air Swipes section heading"
-      ]
-    }
-  },
-  "settingVisionMatchAirSwipesTitle": "Kamerás kézmozdulatok engedélyezése",
-  "@settingVisionMatchAirSwipesTitle": {
-    "context": "Settings > Ground Control > Vision Match",
-    "description": "Setting label. Keep Ground Control and Vision Match unchanged.",
-    "x-locations": {
-      "device": [
-        "Settings > Ground Control > Vision Match > Air Swipes > Enable Air Swipes"
-      ],
-      "remoteAdmin": [
-        "Ground Control > Vision Match > Air Swipes > Enable Air Swipes"
-      ]
-    }
-  },
-  "settingVisionMatchAirSwipesDescriptionGroundControl": "A Compass kamerás kézmozdulatainak futtatása a Ground Controlon. Tiltsd le az eszközön való futtatáshoz.",
-  "@settingVisionMatchAirSwipesDescriptionGroundControl": {
-    "context": "Settings > Ground Control > Vision Match",
-    "description": "Setting help. Keep Ground Control and Vision Match unchanged.",
-    "x-locations": {
-      "device": [
-        "Settings > Ground Control > Vision Match > Air Swipes > Enable Air Swipes"
-      ],
-      "remoteAdmin": [
-        "Ground Control > Vision Match > Air Swipes > Enable Air Swipes"
-      ]
-    }
-  },
   "haCustomPages": "Egyéni oldalak",
   "@haCustomPages": {
     "context": "Settings:Home Assistant:Custom Pages",
@@ -44550,19 +44511,6 @@
       ]
     }
   },
-  "navigationAirSwipesSection": "Kamerás kézmozdulatok",
-  "@navigationAirSwipesSection": {
-    "context": "Settings:Navigation",
-    "description": "Heading of the camera air swipes settings group.",
-    "x-locations": {
-      "device": [
-        "Settings > Navigation"
-      ],
-      "remoteAdmin": [
-        "Navigation"
-      ]
-    }
-  },
   "settingNavStyleTitle": "Navigációs stílus",
   "@settingNavStyleTitle": {
     "context": "Settings:Navigation",
@@ -44682,84 +44630,6 @@
   },
   "settingNavCompassTwoFingerDescription": "Lapozz két ujjal bárhol a képernyőn a nézetek közötti váltáshoz.",
   "@settingNavCompassTwoFingerDescription": {
-    "context": "Settings:Navigation",
-    "description": "Help below the setting.",
-    "x-locations": {
-      "device": [
-        "Settings > Navigation"
-      ],
-      "remoteAdmin": [
-        "Navigation"
-      ]
-    }
-  },
-  "settingNavCompassAirSwipeTitle": "Kamerás kézmozdulatok engedélyezése",
-  "@settingNavCompassAirSwipeTitle": {
-    "context": "Settings:Navigation",
-    "description": "Setting label.",
-    "x-locations": {
-      "device": [
-        "Settings > Navigation"
-      ],
-      "remoteAdmin": [
-        "Navigation"
-      ]
-    }
-  },
-  "settingNavCompassAirSwipeDescription": "Legyints a kezeddel balra, jobbra, felfelé vagy lefelé a kamera előtt a nézetek közötti váltáshoz. Ehhez a Beállítások > Kamera alatt be kell kapcsolni a következőt: Kamera bekapcsolása.",
-  "@settingNavCompassAirSwipeDescription": {
-    "context": "Settings:Navigation",
-    "description": "Help below the setting.",
-    "x-locations": {
-      "device": [
-        "Settings > Navigation"
-      ],
-      "remoteAdmin": [
-        "Navigation"
-      ]
-    }
-  },
-  "settingNavCompassAirSwipeRequireLookingTitle": "Csak a képernyőre nézve",
-  "@settingNavCompassAirSwipeRequireLookingTitle": {
-    "context": "Settings:Navigation",
-    "description": "Setting label.",
-    "x-locations": {
-      "device": [
-        "Settings > Navigation"
-      ],
-      "remoteAdmin": [
-        "Navigation"
-      ]
-    }
-  },
-  "settingNavCompassAirSwipeRequireLookingDescription": "Figyelmen kívül hagyja a kézmozgást, amíg senki sem néz a kamerába. Bekapcsolt állapotban a Vision Match arcfelismerését használja, különben az eszközön futó arcérzékelést.",
-  "@settingNavCompassAirSwipeRequireLookingDescription": {
-    "context": "Settings:Navigation",
-    "description": "Help below the setting.",
-    "x-locations": {
-      "device": [
-        "Settings > Navigation"
-      ],
-      "remoteAdmin": [
-        "Navigation"
-      ]
-    }
-  },
-  "settingNavCompassAirSwipeSensitivityTitle": "Kamerás kézmozdulatok érzékenysége",
-  "@settingNavCompassAirSwipeSensitivityTitle": {
-    "context": "Settings:Navigation",
-    "description": "Setting label.",
-    "x-locations": {
-      "device": [
-        "Settings > Navigation"
-      ],
-      "remoteAdmin": [
-        "Navigation"
-      ]
-    }
-  },
-  "settingNavCompassAirSwipeSensitivityDescription": "A nagyobb érzékenység a távolabbról tett kisebb vagy gyorsabb mozdulatokra is reagál. Csökkentsd a véletlen aktiválások elkerüléséhez.",
-  "@settingNavCompassAirSwipeSensitivityDescription": {
     "context": "Settings:Navigation",
     "description": "Help below the setting.",
     "x-locations": {

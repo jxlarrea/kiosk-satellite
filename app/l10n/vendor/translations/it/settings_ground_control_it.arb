@@ -63,8 +63,5 @@
   "settingVisionMatchLinkGestureWhoDescription": "Gesti > Ground Control Vision Match",
   "settingVisionMatchLinkCalendarFocusDescription": "Calendario > Ground Control Vision Match",
   "settingVisionMatchLinkGlanceWhoDescription": "Salvaschermo > A colpo d'occhio > Ground Control Vision Match",
-  "recognitionCardGlanceActionAllowed": "Azione al tocco consentita",
-  "groundControlAirSwipes": "Gesti aerei",
-  "settingVisionMatchAirSwipesTitle": "Abilita i gesti aerei",
-  "settingVisionMatchAirSwipesDescriptionGroundControl": "Esegue i gesti aerei con fotocamera di Compass su Ground Control. Se disattivato, vengono eseguiti sul dispositivo."
+  "recognitionCardGlanceActionAllowed": "Azione al tocco consentita"
 }

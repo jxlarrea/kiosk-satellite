@@ -111,7 +111,7 @@ export function settingsPageText(category, english) {
     : ['Cameras', 'cameras'].includes(category) ? cameraStreamsText(english)
     : ['Launcher', 'launcher'].includes(category) ? launcherText(english)
     : ['Gestures', 'gestures'].includes(category) ? gestureText(english)
-    : ['LED Control', 'leds', 'Navigation', 'navigation'].includes(category) ? navigationText(english)
+    : ['LED Control', 'leds'].includes(category) ? navigationText(english)
     : ['Fleet', 'fleet'].includes(category) ? fleetText(english)
     : ['Plugins', 'plugins'].includes(category) ? pluginText(english)
     : ['Kiosk', 'kiosk', 'Home', 'home', 'Lockdown', 'lockdown'].includes(category) ? kioskText(english)

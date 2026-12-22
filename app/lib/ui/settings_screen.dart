@@ -193,7 +193,6 @@ List<Widget> _sectionedCards(
         final heading = current;
         out.add(
           (def.category == 'ESPHome' ||
-                  def.category == 'Navigation' ||
                   def.category == 'Kiosk' ||
                   def.category == 'Device' ||
                   def.category == 'Home Assistant' ||

@@ -35099,45 +35099,6 @@
       ]
     }
   },
-  "groundControlAirSwipes": "Luftwischgesten",
-  "@groundControlAirSwipes": {
-    "context": "Settings > Ground Control > Vision Match",
-    "description": "Section heading for Compass camera air swipes on Ground Control. Keep Ground Control and Vision Match unchanged.",
-    "x-locations": {
-      "device": [
-        "Settings > Ground Control > Vision Match > Air Swipes section heading"
-      ],
-      "remoteAdmin": [
-        "Ground Control > Vision Match > Air Swipes section heading"
-      ]
-    }
-  },
-  "settingVisionMatchAirSwipesTitle": "Luftwischgesten aktivieren",
-  "@settingVisionMatchAirSwipesTitle": {
-    "context": "Settings > Ground Control > Vision Match",
-    "description": "Setting label. Keep Ground Control and Vision Match unchanged.",
-    "x-locations": {
-      "device": [
-        "Settings > Ground Control > Vision Match > Air Swipes > Enable Air Swipes"
-      ],
-      "remoteAdmin": [
-        "Ground Control > Vision Match > Air Swipes > Enable Air Swipes"
-      ]
-    }
-  },
-  "settingVisionMatchAirSwipesDescriptionGroundControl": "Compass-Luftwischgesten per Kamera auf Ground Control ausführen. Ausschalten, um sie auf dem Gerät auszuführen.",
-  "@settingVisionMatchAirSwipesDescriptionGroundControl": {
-    "context": "Settings > Ground Control > Vision Match",
-    "description": "Setting help. Keep Ground Control and Vision Match unchanged.",
-    "x-locations": {
-      "device": [
-        "Settings > Ground Control > Vision Match > Air Swipes > Enable Air Swipes"
-      ],
-      "remoteAdmin": [
-        "Ground Control > Vision Match > Air Swipes > Enable Air Swipes"
-      ]
-    }
-  },
   "haCustomPages": "Eigene Seiten",
   "@haCustomPages": {
     "context": "Settings:Home Assistant:Custom Pages",
@@ -44550,19 +44511,6 @@
       ]
     }
   },
-  "navigationAirSwipesSection": "Luftwischgesten",
-  "@navigationAirSwipesSection": {
-    "context": "Settings:Navigation",
-    "description": "Heading of the camera air swipes settings group.",
-    "x-locations": {
-      "device": [
-        "Settings > Navigation"
-      ],
-      "remoteAdmin": [
-        "Navigation"
-      ]
-    }
-  },
   "settingNavStyleTitle": "Navigationsstil",
   "@settingNavStyleTitle": {
     "context": "Settings:Navigation",
@@ -44682,84 +44630,6 @@
   },
   "settingNavCompassTwoFingerDescription": "Wische mit zwei Fingern überall auf dem Bildschirm, um zwischen Ansichten zu wechseln.",
   "@settingNavCompassTwoFingerDescription": {
-    "context": "Settings:Navigation",
-    "description": "Help below the setting.",
-    "x-locations": {
-      "device": [
-        "Settings > Navigation"
-      ],
-      "remoteAdmin": [
-        "Navigation"
-      ]
-    }
-  },
-  "settingNavCompassAirSwipeTitle": "Luftwischgesten per Kamera aktivieren",
-  "@settingNavCompassAirSwipeTitle": {
-    "context": "Settings:Navigation",
-    "description": "Setting label.",
-    "x-locations": {
-      "device": [
-        "Settings > Navigation"
-      ],
-      "remoteAdmin": [
-        "Navigation"
-      ]
-    }
-  },
-  "settingNavCompassAirSwipeDescription": "Wische oder winke mit der Hand vor der Kamera nach links, rechts, oben oder unten, um zwischen Ansichten zu wechseln. Erfordert Kamera aktivieren unter Einstellungen > Kamera.",
-  "@settingNavCompassAirSwipeDescription": {
-    "context": "Settings:Navigation",
-    "description": "Help below the setting.",
-    "x-locations": {
-      "device": [
-        "Settings > Navigation"
-      ],
-      "remoteAdmin": [
-        "Navigation"
-      ]
-    }
-  },
-  "settingNavCompassAirSwipeRequireLookingTitle": "Nur beim Blick auf den Bildschirm",
-  "@settingNavCompassAirSwipeRequireLookingTitle": {
-    "context": "Settings:Navigation",
-    "description": "Setting label.",
-    "x-locations": {
-      "device": [
-        "Settings > Navigation"
-      ],
-      "remoteAdmin": [
-        "Navigation"
-      ]
-    }
-  },
-  "settingNavCompassAirSwipeRequireLookingDescription": "Handbewegungen ignorieren, solange niemand in die Kamera schaut. Nutzt die Gesichtserkennung von Vision Match, wenn sie aktiviert ist, und sonst die Gesichtserkennung auf dem Gerät.",
-  "@settingNavCompassAirSwipeRequireLookingDescription": {
-    "context": "Settings:Navigation",
-    "description": "Help below the setting.",
-    "x-locations": {
-      "device": [
-        "Settings > Navigation"
-      ],
-      "remoteAdmin": [
-        "Navigation"
-      ]
-    }
-  },
-  "settingNavCompassAirSwipeSensitivityTitle": "Empfindlichkeit für Luftwischgesten",
-  "@settingNavCompassAirSwipeSensitivityTitle": {
-    "context": "Settings:Navigation",
-    "description": "Setting label.",
-    "x-locations": {
-      "device": [
-        "Settings > Navigation"
-      ],
-      "remoteAdmin": [
-        "Navigation"
-      ]
-    }
-  },
-  "settingNavCompassAirSwipeSensitivityDescription": "Eine höhere Empfindlichkeit reagiert auf kleinere oder schnellere Handbewegungen aus größerer Entfernung. Verringere sie, um versehentliche Auslösungen zu reduzieren.",
-  "@settingNavCompassAirSwipeSensitivityDescription": {
     "context": "Settings:Navigation",
     "description": "Help below the setting.",
     "x-locations": {

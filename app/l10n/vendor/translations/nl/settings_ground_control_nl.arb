@@ -63,8 +63,5 @@
   "settingVisionMatchLinkGestureWhoDescription": "Gebaren > Ground Control Vision Match",
   "settingVisionMatchLinkCalendarFocusDescription": "Agenda > Ground Control Vision Match",
   "settingVisionMatchLinkGlanceWhoDescription": "Schermbeveiliging > In één oogopslag > Ground Control Vision Match",
-  "recognitionCardGlanceActionAllowed": "Tikactie toegestaan",
-  "groundControlAirSwipes": "Luchtgebaren",
-  "settingVisionMatchAirSwipesTitle": "Luchtgebaren inschakelen",
-  "settingVisionMatchAirSwipesDescriptionGroundControl": "Voer Compass-luchtgebaren via camera uit op Ground Control. Schakel uit om dit op het apparaat te doen."
+  "recognitionCardGlanceActionAllowed": "Tikactie toegestaan"
 }

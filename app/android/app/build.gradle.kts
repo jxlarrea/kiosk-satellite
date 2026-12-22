@@ -90,7 +90,6 @@ android {
     // mode, so .task stays compressed.
     androidResources {
         noCompress.add("tflite")
-        noCompress.add("onnx")
     }
 
     compileOptions {

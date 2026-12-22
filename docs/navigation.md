@@ -74,8 +74,6 @@ By default (**Swipe trigger** set to **Screen edges**), one-finger Compass swipe
 
 Two-finger parallel swipes work anywhere on screen while **Enable two-finger swipe** is on or **Swipe trigger** is set to **Two-finger swipe only**. Drag two fingers together in the same direction to move across your Compass layout without reaching for a screen edge. Pinch and zoom gestures are ignored. When **Swipe trigger** is set to **Two-finger swipe only**, all one-finger touches stay with the view even along the screen edges.
 
-With **Enable camera** on under **Settings > Camera** and **Enable camera air swipes** on under **Settings > Navigation > Air swipes**, you can also flick or wave your hand left, right, up or down in front of the camera to move across your Compass layout hands-free. With **Only when looking at the screen** on (the default), hand movement is ignored unless someone is facing the camera (using Vision Match face detection when enabled or on-device face detection otherwise). Air-swipe detection stays idle while the room is still, wakes in short bursts only when the camera sees local movement, sleeps again once movement settles and unbinds or pauses automatically while the screensaver is up, during a voice turn, under Lockdown Mode or when the active user's role has **Gestures** off.
-
 When **Swipe trigger** is set to **Anywhere on screen**, a one-finger swipe anywhere on screen also moves Compass unless it starts on a slider, a color picker, a carousel, a map or a card that scrolls sideways, including custom cards that restrict browser panning with CSS `touch-action` (`pan-y`, `pan-x` or `none`). Add `data-ks-no-swipe` to any element on a web page to keep one-finger swipes on that element with the page (or `data-ks-no-swipe="x"` and `data-ks-no-swipe="y"` for horizontal or vertical swipes only). On a dashboard or list that scrolls vertically, scroll to the top or bottom edge first before a one-finger interior swipe moves up or down.
 
 A swipe only works while the view on screen is the one in the layout. A camera view opened by a doorbell, a ringing alarm, an intercom call, an opened link or the screensaver keeps the swipe off until it closes.
@@ -113,9 +111,6 @@ When [Users & Roles](users.md) is configured or [Kiosk Mode](kiosk.md) is locked
 - **Swipe trigger** chooses **Screen edges** (the default), **Anywhere on screen** or **Two-finger swipe only**.
 - **Edge swipe width** sets how far from each screen edge a one-finger swipe can start while **Swipe trigger** is set to **Screen edges**.
 - **Enable two-finger swipe** allows two-finger parallel swipes anywhere on screen while **Swipe trigger** is set to **Screen edges** or **Anywhere on screen**.
-- **Enable camera air swipes** lets you flick or wave a hand left, right, up or down in front of the camera to move between views when **Enable camera** is on. With [Vision Match](vision-match.md#air-swipes) and **Enable Air Swipes** on, motion bursts run on Ground Control instead of on the device.
-- **Only when looking at the screen** ignores camera air swipes unless someone is facing the screen.
-- **Air swipe sensitivity** tunes how readily camera air swipes trigger on smaller or farther waves.
 - **Swipe animation** chooses **Zoom** or **Slide** when moving between views.
 - **Show position while swiping** shows a small map of the layout in the corner with your place marked.
 - **Return to center** goes back to the center view after no touch for this long. Set it to 0 to stay on the view. It waits while Hold Mode is on and while the Timers view shows a timer that has finished or reached the **Show Timers view when near completion** mark.

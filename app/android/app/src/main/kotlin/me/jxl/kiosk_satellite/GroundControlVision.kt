@@ -33,11 +33,6 @@ import kotlin.math.max
 class GroundControlVision {
     companion object {
         private const val JPEG_QUALITY = 80
-        private const val SWIPE_JPEG_QUALITY = 78
-        private const val MAX_SWIPE_IN_FLIGHT = 6
-        private const val SWIPE_YAW_MAX_DEG = 32.5f
-        private const val SWIPE_PITCH_MIN_DEG = -35f
-        private const val SWIPE_PITCH_MAX_DEG = 20f
         const val ANSWER_TIMEOUT_NS = 2_000_000_000L
 
         // The face looks while someone in view has no name yet: five a
@@ -74,39 +69,6 @@ class GroundControlVision {
             for (face in faces) {
                 val f = face as? Map<*, *> ?: continue
                 if (f["frontal"] != true) continue
-                val w = ((f["box"] as? List<*>)?.getOrNull(2) as? Number)?.toFloat() ?: continue
-                val width = w * uprightWidth / longer
-                if (best == null || width > best) best = width
-            }
-            return best
-        }
-
-        /**
-         * Width of the largest face looking toward the kiosk within Air Swipes'
-         * wider desk-glance cone (up to 40 degrees yaw), matching Ground
-         * Control's `swipe_facing` check so a side-desk tablet at 30 to 40
-         * degrees yaw does not snooze air swipes on 2 Hz face looks.
-         */
-        fun swipeFacingWidth(faces: List<*>, uprightWidth: Int, uprightHeight: Int): Float? {
-            val longer = max(uprightWidth, uprightHeight).toFloat()
-            if (longer <= 0f) return null
-            var best: Float? = null
-            for (face in faces) {
-                val f = face as? Map<*, *> ?: continue
-                if (f["frontal"] != true) {
-                    val yaw = (f["yaw"] as? Number)?.toFloat() ?: continue
-                    val pitch = (f["pitch"] as? Number)?.toFloat() ?: continue
-                    if (yaw > SWIPE_YAW_MAX_DEG || pitch < SWIPE_PITCH_MIN_DEG || pitch > SWIPE_PITCH_MAX_DEG) {
-                        continue
-                    }
-                    val pts = f["points"] as? List<*>
-                    if (pts != null && pts.any { pt ->
-                        val coords = pt as? List<*> ?: return@any true
-                        val px = (coords.getOrNull(0) as? Number)?.toFloat() ?: return@any true
-                        val py = (coords.getOrNull(1) as? Number)?.toFloat() ?: return@any true
-                        px < -0.02f || px > 1.02f || py < -0.02f || py > 1.02f
-                    }) continue
-                }
                 val w = ((f["box"] as? List<*>)?.getOrNull(2) as? Number)?.toFloat() ?: continue
                 val width = w * uprightWidth / longer
                 if (best == null || width > best) best = width
@@ -170,7 +132,6 @@ class GroundControlVision {
         val sentAtNs: Long,
         val face: Boolean,
         val hands: Boolean,
-        val swipes: Boolean = false,
         val uprightWidth: Int,
         val uprightHeight: Int,
     )
@@ -179,24 +140,12 @@ class GroundControlVision {
         private set
     @Volatile var handIntervalNs = 0L
         private set
-    @Volatile var swipeIntervalNs = 0L
-        private set
-    @Volatile var swipesReady = false
-        private set
-    @Volatile var fallbackLocalSwipes = false
-        private set
 
     private var nextId = 0
     private var inFlight: Look? = null
-    private val swipeInFlight = ArrayDeque<Look>()
     private var timedOut = 0
     private var unnamedSinceNs = 0L
     private var lastFaceNs = 0L
-    private var prewakeNv21: ByteArray? = null
-    private var prewakeWidth = 0
-    private var prewakeHeight = 0
-    private var prewakeRotation = 0
-    private var hasPrewake = false
 
     /**
      * Analyzer thread: a face look was answered. [faces] is whether it
@@ -234,141 +183,9 @@ class GroundControlVision {
     /** Looks that got no answer in time since the session started, for the log. */
     val unanswered: Int get() = timedOut
 
-    fun setMaxLooks(
-        face: Double?,
-        hands: Double?,
-        swipes: Double? = null,
-        swipesSupported: Boolean = false,
-        fallbackLocal: Boolean = false,
-    ) {
+    fun setMaxLooks(face: Double?, hands: Double?) {
         faceIntervalNs = if (face != null && face > 0) (1e9 / face).toLong() else 0L
         handIntervalNs = if (hands != null && hands > 0) (1e9 / hands).toLong() else 0L
-        swipeIntervalNs = if (swipes != null && swipes > 0) (1e9 / swipes).toLong() else 0L
-        swipesReady = swipesSupported
-        fallbackLocalSwipes = fallbackLocal
-        if (!swipesSupported) {
-            swipeInFlight.clear()
-        }
-    }
-
-    /** Analyzer thread. True while pipelined swipe frames hit backpressure. */
-    fun swipeBusy(now: Long): Boolean {
-        while (swipeInFlight.isNotEmpty() && now - swipeInFlight.first().sentAtNs >= ANSWER_TIMEOUT_NS) {
-            swipeInFlight.removeFirst()
-            timedOut++
-        }
-        return swipeInFlight.size >= MAX_SWIPE_IN_FLIGHT
-    }
-
-    /** Analyzer thread: copy raw NV21 bytes without encoding JPEG while idle (~0.08 ms). */
-    fun cachePrewakeRaw(image: ImageProxy, rotation: Int) {
-        try {
-            prewakeNv21 = PluginCameraFrames.copy(image, true, prewakeNv21)
-            prewakeWidth = image.width
-            prewakeHeight = image.height
-            prewakeRotation = rotation
-            hasPrewake = true
-        } catch (_: Exception) {
-            hasPrewake = false
-        }
-    }
-
-    /** Analyzer thread: drop a stale cached prewake frame when resuming within 1.8 s. */
-    fun discardPrewake() {
-        hasPrewake = false
-    }
-
-    /** Analyzer thread: encode the cached resting frame once a motion burst actually wakes. */
-    fun prepareSwipePrewake(
-        mirror: Boolean,
-        sensitivity: Int,
-        requireLooking: Boolean,
-        now: Long,
-    ): Map<String, Any>? {
-        if (!hasPrewake || prewakeWidth <= 0 || prewakeHeight <= 0) return null
-        val nv21 = prewakeNv21 ?: return null
-        hasPrewake = false
-        val started = System.nanoTime()
-        val bytes = try {
-            jpegOut.reset()
-            YuvImage(nv21, ImageFormat.NV21, prewakeWidth, prewakeHeight, null)
-                .compressToJpeg(Rect(0, 0, prewakeWidth, prewakeHeight), SWIPE_JPEG_QUALITY, jpegOut)
-            jpegOut.toByteArray()
-        } catch (e: Exception) {
-            android.util.Log.w("GroundControlVision", "prewake frame not encoded: $e")
-            return null
-        }
-        val turned = prewakeRotation == 90 || prewakeRotation == 270
-        val look = Look(
-            id = ++nextId,
-            sentAtNs = now,
-            face = false,
-            hands = false,
-            swipes = true,
-            uprightWidth = if (turned) prewakeHeight else prewakeWidth,
-            uprightHeight = if (turned) prewakeWidth else prewakeHeight,
-        )
-        swipeInFlight.addLast(look)
-        val encodeMs = Math.round((System.nanoTime() - started) / 1e5) / 10.0
-        return mapOf(
-            "vision" to bytes,
-            "id" to look.id,
-            "rotation" to prewakeRotation,
-            "want" to listOf("swipes"),
-            "encode_ms" to encodeMs,
-            "burst_start" to true,
-            "prewake" to true,
-            "mirror" to mirror,
-            "sensitivity" to sensitivity,
-            "require_looking" to requireLooking,
-        )
-    }
-
-    /** Analyzer thread: encode one pipelined 15 fps 640x480 air-swipe burst frame. */
-    fun prepareSwipe(
-        image: ImageProxy,
-        burstStart: Boolean,
-        mirror: Boolean,
-        sensitivity: Int,
-        requireLooking: Boolean,
-        now: Long,
-    ): Map<String, Any>? {
-        val started = System.nanoTime()
-        val bytes = try {
-            val nv21 = PluginCameraFrames.copy(image, true, nv21Scratch).also { nv21Scratch = it }
-            jpegOut.reset()
-            YuvImage(nv21, ImageFormat.NV21, image.width, image.height, null)
-                .compressToJpeg(Rect(0, 0, image.width, image.height), SWIPE_JPEG_QUALITY, jpegOut)
-            jpegOut.toByteArray()
-        } catch (e: Exception) {
-            android.util.Log.w("GroundControlVision", "swipe frame not encoded: $e")
-            return null
-        }
-        val rotation = CameraRotation.of(image)
-        val turned = rotation == 90 || rotation == 270
-        val look = Look(
-            id = ++nextId,
-            sentAtNs = now,
-            face = false,
-            hands = false,
-            swipes = true,
-            uprightWidth = if (turned) image.height else image.width,
-            uprightHeight = if (turned) image.width else image.height,
-        )
-        swipeInFlight.addLast(look)
-        val encodeMs = Math.round((System.nanoTime() - started) / 1e5) / 10.0
-        return mapOf(
-            "vision" to bytes,
-            "id" to look.id,
-            "rotation" to rotation,
-            "want" to listOf("swipes"),
-            "encode_ms" to encodeMs,
-            "burst_start" to burstStart,
-            "prewake" to false,
-            "mirror" to mirror,
-            "sensitivity" to sensitivity,
-            "require_looking" to requireLooking,
-        )
     }
 
     private var nv21Scratch: ByteArray? = null
@@ -410,25 +227,17 @@ class GroundControlVision {
         return mapOf("vision" to bytes, "id" to look.id, "rotation" to rotation, "want" to want, "encode_ms" to encodeMs)
     }
 
-    /** Analyzer thread: the look [id] was answered or failed. The look, or null when it is not waiting. */
+    /** Analyzer thread: the look [id] was answered or failed. The look, or null when it is not the one waiting. */
     fun answered(id: Int): Look? {
-        val look = inFlight
-        if (look != null && look.id == id) {
-            inFlight = null
-            return look
-        }
-        val idx = swipeInFlight.indexOfFirst { it.id == id }
-        if (idx >= 0) {
-            return swipeInFlight.removeAt(idx)
-        }
-        return null
+        val look = inFlight ?: return null
+        if (look.id != id) return null
+        inFlight = null
+        return look
     }
 
     /** Analyzer thread: forget any look in flight, for a new session or a reset gate. */
     fun reset() {
         inFlight = null
-        swipeInFlight.clear()
-        hasPrewake = false
         timedOut = 0
         unnamedSinceNs = 0L
         lastFaceNs = 0L

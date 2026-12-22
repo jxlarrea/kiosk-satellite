@@ -257,7 +257,6 @@ export const voiceTextMessageIds = {
   "Ground Control": "settingsMenuGroundControl",
   "Face Detection": "screensaverDetectionFacePage",
   "Hand Gestures": "gestureHandGestures",
-  "Air Swipes": "groundControlAirSwipes",
   "Face Recognition": "groundControlFaceRecognition",
   "Used in other settings": "groundControlUsedElsewhere",
   "Recognition cards": "groundControlRecognitionCards",

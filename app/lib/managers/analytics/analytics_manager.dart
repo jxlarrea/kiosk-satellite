@@ -831,9 +831,6 @@ class AnalyticsManager extends Manager {
         groundControl['vision_match_hand_gestures'] = s.get(
           defs.visionMatchHandGestures,
         );
-        groundControl['vision_match_air_swipes'] = s.get(
-          defs.visionMatchAirSwipes,
-        );
         if (faces) {
           groundControl['vision_match_presence_sensors'] = s.get(
             defs.visionMatchPresenceSensors,

@@ -333,8 +333,6 @@ class GroundControlManager extends Manager {
     defs.visionMatchFaceRecognition.key,
     defs.visionMatchFaceConfirmsVoice.key,
     defs.visionMatchHandGestures.key,
-    defs.visionMatchAirSwipes.key,
-    defs.navCompassAirSwipe.key,
     defs.screensaverDismissOnFace.key,
     defs.screensaverPostponeOnFace.key,
     defs.gestureMappings.key,
@@ -384,8 +382,6 @@ class GroundControlManager extends Manager {
       'face_confirms_voice':
           faceRecognition && s.get(defs.visionMatchFaceConfirmsVoice),
       'hand_gestures': s.get(defs.visionMatchHandGestures),
-      'air_swipes': s.get(defs.visionMatchAirSwipes),
-      'compass_air_swipe': s.get(defs.navCompassAirSwipe),
       'dismiss_on_face': s.get(defs.screensaverDismissOnFace),
       'postpone_on_face': s.get(defs.screensaverPostponeOnFace),
       'finger_gestures': decodeGestureMappings(

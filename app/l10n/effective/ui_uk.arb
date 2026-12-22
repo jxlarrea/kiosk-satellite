@@ -35099,45 +35099,6 @@
       ]
     }
   },
-  "groundControlAirSwipes": "Повітряні свайпи",
-  "@groundControlAirSwipes": {
-    "context": "Settings > Ground Control > Vision Match",
-    "description": "Section heading for Compass camera air swipes on Ground Control. Keep Ground Control and Vision Match unchanged.",
-    "x-locations": {
-      "device": [
-        "Settings > Ground Control > Vision Match > Air Swipes section heading"
-      ],
-      "remoteAdmin": [
-        "Ground Control > Vision Match > Air Swipes section heading"
-      ]
-    }
-  },
-  "settingVisionMatchAirSwipesTitle": "Увімкнути повітряні свайпи",
-  "@settingVisionMatchAirSwipesTitle": {
-    "context": "Settings > Ground Control > Vision Match",
-    "description": "Setting label. Keep Ground Control and Vision Match unchanged.",
-    "x-locations": {
-      "device": [
-        "Settings > Ground Control > Vision Match > Air Swipes > Enable Air Swipes"
-      ],
-      "remoteAdmin": [
-        "Ground Control > Vision Match > Air Swipes > Enable Air Swipes"
-      ]
-    }
-  },
-  "settingVisionMatchAirSwipesDescriptionGroundControl": "Виконувати повітряні свайпи через камеру для Compass на Ground Control. Вимкніть, щоб виконувати на пристрої.",
-  "@settingVisionMatchAirSwipesDescriptionGroundControl": {
-    "context": "Settings > Ground Control > Vision Match",
-    "description": "Setting help. Keep Ground Control and Vision Match unchanged.",
-    "x-locations": {
-      "device": [
-        "Settings > Ground Control > Vision Match > Air Swipes > Enable Air Swipes"
-      ],
-      "remoteAdmin": [
-        "Ground Control > Vision Match > Air Swipes > Enable Air Swipes"
-      ]
-    }
-  },
   "haCustomPages": "Власні сторінки",
   "@haCustomPages": {
     "context": "Settings:Home Assistant:Custom Pages",
@@ -44550,19 +44511,6 @@
       ]
     }
   },
-  "navigationAirSwipesSection": "Повітряні свайпи",
-  "@navigationAirSwipesSection": {
-    "context": "Settings:Navigation",
-    "description": "Heading of the camera air swipes settings group.",
-    "x-locations": {
-      "device": [
-        "Settings > Navigation"
-      ],
-      "remoteAdmin": [
-        "Navigation"
-      ]
-    }
-  },
   "settingNavStyleTitle": "Стиль навігації",
   "@settingNavStyleTitle": {
     "context": "Settings:Navigation",
@@ -44682,84 +44630,6 @@
   },
   "settingNavCompassTwoFingerDescription": "Проводьте двома пальцями будь-де на екрані, щоб перемикатися між поданнями.",
   "@settingNavCompassTwoFingerDescription": {
-    "context": "Settings:Navigation",
-    "description": "Help below the setting.",
-    "x-locations": {
-      "device": [
-        "Settings > Navigation"
-      ],
-      "remoteAdmin": [
-        "Navigation"
-      ]
-    }
-  },
-  "settingNavCompassAirSwipeTitle": "Увімкнути повітряні свайпи через камеру",
-  "@settingNavCompassAirSwipeTitle": {
-    "context": "Settings:Navigation",
-    "description": "Setting label.",
-    "x-locations": {
-      "device": [
-        "Settings > Navigation"
-      ],
-      "remoteAdmin": [
-        "Navigation"
-      ]
-    }
-  },
-  "settingNavCompassAirSwipeDescription": "Змахніть рукою ліворуч, праворуч, вгору або вниз перед камерою, щоб перемикатися між поданнями. Потрібно ввімкнути Увімкнути камеру у розділі Налаштування > Камера планшета.",
-  "@settingNavCompassAirSwipeDescription": {
-    "context": "Settings:Navigation",
-    "description": "Help below the setting.",
-    "x-locations": {
-      "device": [
-        "Settings > Navigation"
-      ],
-      "remoteAdmin": [
-        "Navigation"
-      ]
-    }
-  },
-  "settingNavCompassAirSwipeRequireLookingTitle": "Лише коли дивляться на екран",
-  "@settingNavCompassAirSwipeRequireLookingTitle": {
-    "context": "Settings:Navigation",
-    "description": "Setting label.",
-    "x-locations": {
-      "device": [
-        "Settings > Navigation"
-      ],
-      "remoteAdmin": [
-        "Navigation"
-      ]
-    }
-  },
-  "settingNavCompassAirSwipeRequireLookingDescription": "Ігнорувати рухи руки, доки ніхто не дивиться в камеру. Використовує виявлення обличчя Vision Match, коли воно ввімкнене, або виявлення обличчя на пристрої в іншому разі.",
-  "@settingNavCompassAirSwipeRequireLookingDescription": {
-    "context": "Settings:Navigation",
-    "description": "Help below the setting.",
-    "x-locations": {
-      "device": [
-        "Settings > Navigation"
-      ],
-      "remoteAdmin": [
-        "Navigation"
-      ]
-    }
-  },
-  "settingNavCompassAirSwipeSensitivityTitle": "Чутливість повітряних свайпів",
-  "@settingNavCompassAirSwipeSensitivityTitle": {
-    "context": "Settings:Navigation",
-    "description": "Setting label.",
-    "x-locations": {
-      "device": [
-        "Settings > Navigation"
-      ],
-      "remoteAdmin": [
-        "Navigation"
-      ]
-    }
-  },
-  "settingNavCompassAirSwipeSensitivityDescription": "Вища чутливість реагує на менші або швидші помахи з більшої відстані. Зменште її, щоб уникнути випадкових спрацьовувань.",
-  "@settingNavCompassAirSwipeSensitivityDescription": {
     "context": "Settings:Navigation",
     "description": "Help below the setting.",
     "x-locations": {

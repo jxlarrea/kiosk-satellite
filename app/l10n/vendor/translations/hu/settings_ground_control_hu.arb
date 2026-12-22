@@ -63,8 +63,5 @@
   "settingVisionMatchPresenceSensorsDescription": "A Jelenlét és a Kioszkra néz érzékelők hozzáadása a Home Assistanthez. A kamera bekapcsolva marad, és az arcokat minden mozgáskor ellenőrzi, kikapcsolt képernyőnél is.",
   "settingVisionMatchLinkGestureWhoDescription": "Gesztusok > Ground Control Vision Match",
   "settingVisionMatchLinkGlanceWhoDescription": "Képernyővédő > Gyors áttekintés > Ground Control Vision Match",
-  "settingVisionMatchLinkCalendarFocusDescription": "Naptár > Ground Control Vision Match",
-  "groundControlAirSwipes": "Kamerás kézmozdulatok",
-  "settingVisionMatchAirSwipesTitle": "Kamerás kézmozdulatok engedélyezése",
-  "settingVisionMatchAirSwipesDescriptionGroundControl": "A Compass kamerás kézmozdulatainak futtatása a Ground Controlon. Tiltsd le az eszközön való futtatáshoz."
+  "settingVisionMatchLinkCalendarFocusDescription": "Naptár > Ground Control Vision Match"
 }

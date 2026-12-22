@@ -8915,21 +8915,6 @@ const visionMatchHandGestures = SettingDef<bool>(
   dependsOn: 'vision_match.enabled',
 );
 
-/// Compass camera air swipes, on Ground Control.
-const visionMatchAirSwipes = SettingDef<bool>(
-  key: 'vision_match.air_swipes',
-  type: SettingType.boolean,
-  defaultValue: true,
-  title: 'Enable Air Swipes',
-  description:
-      'Run Compass camera air swipes on Ground Control. Disable to run '
-      'on-device.',
-  category: 'Ground Control',
-  subpage: 'Vision Match',
-  section: 'Air Swipes',
-  dependsOn: 'vision_match.enabled',
-);
-
 // Voice Match, with Ground Control: Recognition (who is talking), Trimming
 // (other voices cut out between the user's words, and the command ends when
 // they stop) and Isolation (other voices removed under their words too).
@@ -16303,49 +16288,6 @@ const navCompassTwoFinger = SettingDef<bool>(
   dependsOnValue: ['edges', 'anywhere'],
 );
 
-const navCompassAirSwipe = SettingDef<bool>(
-  key: 'nav.compass_air_swipe',
-  type: SettingType.boolean,
-  defaultValue: false,
-  title: 'Enable camera air swipes',
-  description:
-      'Flick or wave your hand left, right, up or down in front of the '
-      'camera to move between views. Requires Enable camera under Settings > '
-      'Camera.',
-  category: 'Navigation',
-  section: 'Air swipes',
-);
-
-const navCompassAirSwipeRequireLooking = SettingDef<bool>(
-  key: 'nav.compass_air_swipe_require_looking',
-  type: SettingType.boolean,
-  defaultValue: true,
-  title: 'Only when looking at the screen',
-  description:
-      'Ignore hand movement unless someone is facing the camera. Uses Vision '
-      'Match face detection when enabled or on-device face detection otherwise.',
-  category: 'Navigation',
-  section: 'Air swipes',
-  dependsOn: 'nav.compass_air_swipe',
-);
-
-const navCompassAirSwipeSensitivity = SettingDef<num>(
-  key: 'nav.compass_air_swipe_sensitivity',
-  type: SettingType.number,
-  defaultValue: 50,
-  min: 1,
-  max: 100,
-  step: 1,
-  unit: '%',
-  title: 'Air swipe sensitivity',
-  description:
-      'Higher sensitivity responds to smaller or faster waves from farther '
-      'away. Lower it to reduce accidental triggers.',
-  category: 'Navigation',
-  section: 'Air swipes',
-  dependsOn: 'nav.compass_air_swipe',
-);
-
 const navCompassAnimation = SettingDef<String>(
   key: 'nav.compass_animation',
   type: SettingType.select,
@@ -17228,9 +17170,6 @@ const List<SettingDef<Object>> allSettings = [
   navCompassPosition,
   navCompassReturnMinutes,
   navCompassMenuItems,
-  navCompassAirSwipe,
-  navCompassAirSwipeRequireLooking,
-  navCompassAirSwipeSensitivity,
   startUrl,
   secureProxy,
   autoReloadOnError,
@@ -17734,7 +17673,6 @@ const List<SettingDef<Object>> allSettings = [
   visionMatchShowActions,
   visionMatchCardPosition,
   visionMatchHandGestures,
-  visionMatchAirSwipes,
   // Used in other settings stays the last group on the page.
   visionMatchLinkUsersSwitch,
   visionMatchLinkFaceWho,

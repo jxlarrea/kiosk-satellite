@@ -2832,9 +2832,6 @@ class UiStrings {
   String get settingVisionMatchLinkGestureWhoDescription => _msg('settingVisionMatchLinkGestureWhoDescription');
   String get settingVisionMatchLinkGlanceWhoDescription => _msg('settingVisionMatchLinkGlanceWhoDescription');
   String get settingVisionMatchLinkCalendarFocusDescription => _msg('settingVisionMatchLinkCalendarFocusDescription');
-  String get groundControlAirSwipes => _msg('groundControlAirSwipes');
-  String get settingVisionMatchAirSwipesTitle => _msg('settingVisionMatchAirSwipesTitle');
-  String get settingVisionMatchAirSwipesDescriptionGroundControl => _msg('settingVisionMatchAirSwipesDescriptionGroundControl');
   String get haCustomPages => _msg('haCustomPages');
   String get haCustomPagesHintDashboard => _msg('haCustomPagesHintDashboard');
   String get settingHaCustomPagesSocketTitle => _msg('settingHaCustomPagesSocketTitle');
@@ -3560,7 +3557,6 @@ class UiStrings {
   String get navigationStyleSection => _msg('navigationStyleSection');
   String get navigationLayoutSection => _msg('navigationLayoutSection');
   String get navigationOptionsSection => _msg('navigationOptionsSection');
-  String get navigationAirSwipesSection => _msg('navigationAirSwipesSection');
   String get settingNavStyleTitle => _msg('settingNavStyleTitle');
   String get settingNavStyleDescription => _msg('settingNavStyleDescription');
   String get settingNavCompassLayoutTitle => _msg('settingNavCompassLayoutTitle');
@@ -3571,12 +3567,6 @@ class UiStrings {
   String get settingNavCompassEdgeWidthDescription => _msg('settingNavCompassEdgeWidthDescription');
   String get settingNavCompassTwoFingerTitle => _msg('settingNavCompassTwoFingerTitle');
   String get settingNavCompassTwoFingerDescription => _msg('settingNavCompassTwoFingerDescription');
-  String get settingNavCompassAirSwipeTitle => _msg('settingNavCompassAirSwipeTitle');
-  String get settingNavCompassAirSwipeDescription => _msg('settingNavCompassAirSwipeDescription');
-  String get settingNavCompassAirSwipeRequireLookingTitle => _msg('settingNavCompassAirSwipeRequireLookingTitle');
-  String get settingNavCompassAirSwipeRequireLookingDescription => _msg('settingNavCompassAirSwipeRequireLookingDescription');
-  String get settingNavCompassAirSwipeSensitivityTitle => _msg('settingNavCompassAirSwipeSensitivityTitle');
-  String get settingNavCompassAirSwipeSensitivityDescription => _msg('settingNavCompassAirSwipeSensitivityDescription');
   String get navigationTriggerEdges => _msg('navigationTriggerEdges');
   String get navigationTriggerAnywhere => _msg('navigationTriggerAnywhere');
   String get navigationTriggerTwoFinger => _msg('navigationTriggerTwoFinger');

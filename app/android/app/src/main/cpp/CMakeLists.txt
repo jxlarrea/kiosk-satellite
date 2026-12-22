@@ -168,16 +168,6 @@ add_executable(kiosk_echo_prototype_test EXCLUDE_FROM_ALL
 target_compile_features(kiosk_echo_prototype_test PRIVATE cxx_std_17)
 target_compile_options(kiosk_echo_prototype_test PRIVATE -Wall -Wextra)
 
-# Streaming directional air-swipe inference (AirSwipeTracker.kt): zero-copy
-# YUV_420_888 plane cropper + ONNX Runtime C API ping-pong TSM runner.
-find_library(android-lib android)
-add_library(kiosk_air_swipe SHARED air_swipe_jni.cpp)
-target_compile_features(kiosk_air_swipe PRIVATE cxx_std_17)
-target_compile_options(kiosk_air_swipe PRIVATE
-    -O3 -Wall -Wextra
-    $<$<STREQUAL:${ANDROID_ABI},armeabi-v7a>:-mfpu=neon>)
-target_link_libraries(kiosk_air_swipe PRIVATE ${android-lib} ${log-lib} dl)
-
 # LocalVQE's GTCRN-AEC as the echo canceller (SoftwareEcho.kt), with AEC3 as
 # the fallback. Last in this file: its 32-bit ARM compile flag applies to the
 # targets created after it.

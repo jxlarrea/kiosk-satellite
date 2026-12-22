@@ -1223,22 +1223,6 @@ class PalmDetected extends AppEvent {
   final List<bool>? fingersUp;
 }
 
-/// A directional hand wave or flick detected by the streaming camera air-swipe
-/// model: `'left'`, `'right'`, `'down'` or `'up'` in the user's physical wave
-/// direction (matching a touch swipe in that direction across the screen).
-class AirSwipeDetected extends AppEvent {
-  const AirSwipeDetected({required this.direction});
-  final String direction;
-}
-
-/// What Compass navigation did with a camera air swipe, reported to Ground
-/// Control's active vision session.
-class AirSwipeActed extends AppEvent {
-  const AirSwipeActed({required this.direction, required this.action});
-  final String direction;
-  final String action;
-}
-
 // ── Device camera ──────────────────────────────────────────────────────
 
 /// A fresh still from the device's own camera (JPEG bytes). Internal-only
