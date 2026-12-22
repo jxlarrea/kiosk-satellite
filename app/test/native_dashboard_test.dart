@@ -8769,6 +8769,163 @@ void main() {
       expect(guess('Kitchen') - guess(''), m.disc + m.gap);
     });
 
+    testWidgets('a narrow Timers card keeps its words and buttons whole', (
+      tester,
+    ) async {
+      final timers = _FakeTimers();
+      manager.timers = timers;
+      addTearDown(() => manager.timers = null);
+      final now = DateTime.now().millisecondsSinceEpoch;
+      VoiceTimer timer(
+        String id,
+        int seconds, {
+        bool active = true,
+        bool finished = false,
+      }) => VoiceTimer(
+        id: id,
+        name: id,
+        totalSeconds: seconds,
+        startedAt: now,
+        active: active,
+        finished: finished,
+        duration: 7200,
+      );
+      final running = [timer('Pasta', 444), timer('Oven', 4335, active: false)];
+      final finished = [timer('Tea', 0, finished: true)];
+      // How much of its size a text is drawn at.
+      double scaleOf(Finder text) =>
+          tester.getRect(text).height / tester.getSize(text).height;
+      // The least that is still easy to read.
+      final readable = greaterThan(.7);
+
+      // Every timer shows its time and its name and has its buttons, inside
+      // the card.
+      for (final width in [150.0, 170.0, 196.0, 240.0, 280.0, 398.0, 700.0]) {
+        for (final style in ['bar', 'fill', 'ring', 'flip']) {
+          for (final layout in ['horizontal', 'vertical']) {
+            final why = '$width $style $layout';
+            timers.running.value = running;
+            timers.finished.value = finished;
+            await pumpCard(
+              tester,
+              {'type': 'timers', 'style': style, 'layout': layout},
+              width: width,
+              height: 1100,
+            );
+            expect(tester.takeException(), isNull, reason: why);
+            final card = tester.getRect(find.byType(DashboardCardView));
+            final parts = [
+              find.textContaining('Tea'),
+              find.textContaining('Oven'),
+              find.text('Dismiss'),
+              find.bySemanticsLabel('+1 min'),
+              find.bySemanticsLabel('Pause'),
+              find.bySemanticsLabel('Resume'),
+              find.bySemanticsLabel('Cancel timer').first,
+              find.bySemanticsLabel('Cancel timer').last,
+              if (style != 'flip') find.text('1:12:15'),
+            ];
+            for (final part in parts) {
+              expect(part, findsOneWidget, reason: '$why $part');
+              final r = tester.getRect(part);
+              expect(r.left, greaterThanOrEqualTo(card.left), reason: why);
+              expect(r.right, lessThanOrEqualTo(card.right), reason: why);
+              expect(r.width, greaterThan(20), reason: '$why $part');
+            }
+            // The time never runs under the buttons beside it.
+            if (style != 'flip') {
+              final time = tester.getRect(find.text('1:12:15'));
+              final resume = tester.getRect(find.bySemanticsLabel('Resume'));
+              expect(time.overlaps(resume), isFalse, reason: why);
+            }
+          }
+        }
+      }
+
+      // The buttons under a timer work.
+      timers.running.value = [timer('Pasta', 444)];
+      timers.finished.value = const [];
+      await pumpCard(tester, {'type': 'timers'}, width: 196, height: 700);
+      await tester.tap(find.bySemanticsLabel('Pause'));
+      await tester.tap(find.bySemanticsLabel('Cancel timer'));
+      await tester.tap(find.bySemanticsLabel('+1 min'));
+      expect(timers.actions, ['Pasta pause', 'Pasta cancel']);
+      expect(timers.set.single.$1, 'Pasta');
+
+      // Quick timers keep a size to read, in as many lines as it takes.
+      timers.running.value = const [];
+      for (final width in [150.0, 196.0, 240.0, 280.0, 398.0]) {
+        for (final title in ['', 'Kitchen']) {
+          for (final quick in [
+            [1, 5, 10, 15],
+            [5, 90],
+            [1, 2, 3, 5, 10, 60, 90],
+          ]) {
+            final why = '$width $title $quick';
+            await pumpCard(
+              tester,
+              {'type': 'timers', 'title': title, 'quick_timers': quick},
+              width: width,
+              height: 700,
+            );
+            for (final minutes in quick) {
+              final label = find.text(minutes == 60 ? '1 h' : '$minutes min');
+              expect(label, findsOneWidget, reason: why);
+              expect(scaleOf(label), readable, reason: '$why $minutes');
+            }
+            expect(tester.takeException(), isNull, reason: why);
+          }
+        }
+      }
+      // Four of them on a half width card are two lines of two, with labels
+      // short enough for the wide letters of a test.
+      await pumpCard(
+        tester,
+        {
+          'type': 'timers',
+          'quick_timers': [60, 120, 180, 240],
+        },
+        width: 196,
+        height: 400,
+      );
+      double y(String text) => tester.getCenter(find.text(text)).dy;
+      expect(y('1 h'), y('2 h'));
+      expect(y('3 h'), y('4 h'));
+      expect(y('3 h'), greaterThan(y('2 h')));
+      await tester.tap(find.text('3 h'));
+      expect(timers.started, [10800]);
+
+      // So does what sets a timer, whose amounts lose the minutes where
+      // the words do not fit. A screen reader still says them.
+      for (final title in ['', 'Kitchen']) {
+        await pumpCard(
+          tester,
+          {'type': 'timers', 'title': title},
+          width: 196,
+          height: 700,
+        );
+        await tester.tap(find.bySemanticsLabel('Set a timer'));
+        await tester.pumpAndSettle();
+        for (final label in ['5:00', '+5', '+10', '+30', 'Start']) {
+          expect(scaleOf(find.text(label)), readable, reason: '$title $label');
+        }
+        await tester.tap(find.bySemanticsLabel('+10 min'));
+        await tester.pump();
+        expect(find.text('15:00'), findsOneWidget);
+        await pumpCard(
+          tester,
+          {'type': 'timers', 'title': title, 'timer_input': 'keypad'},
+          width: 196,
+          height: 700,
+        );
+        for (final label in ['Start', 'Clear']) {
+          expect(scaleOf(find.text(label)), readable, reason: '$title $label');
+        }
+        expect(tester.takeException(), isNull, reason: title);
+        await tester.pumpWidget(const SizedBox());
+      }
+    });
+
     testWidgets('a card measures itself again once its settings change', (
       tester,
     ) async {

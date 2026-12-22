@@ -275,6 +275,7 @@ A **Timers** card, under **Controls** in **Add card**, shows the kiosk's timers 
 - **Title** puts a title and a timer icon over the card. Leave it blank for a card without them.
 - The plus sets a timer of any length on the card. It is in the header of a card with a title. Without one it is beside the quick timers, or a **Set a timer** button at the foot of the card. **Timer input** picks how: **Buttons** starts at 5 minutes with a minute less or more and buttons that add 5, 10 and 30 minutes, and **Keypad** takes the digits from the right, as on a microwave, so 1, 3, 0 is a minute and a half. **Start** starts it and the cross closes it.
 - **Quick timers** picks the lengths offered as buttons under the timers, 1, 5, 10 and 15 minutes until set. One tap starts a timer of that length.
+- On a narrow card, such as one at half width, each timer's buttons are on a line under it and the quick timers take as many lines as they need.
 - While you edit the dashboard and no timer runs, the card shows two sample timers so you can see the style you pick. Their buttons do nothing.
 - Starting timers needs native Voice Satellite on the kiosk, as in the Timers view. Without it the card still lists and controls the timers.
 - The card is as tall as what it shows and grows and shrinks as timers come and go. Add a **Kiosk state** condition with **Timer running** under **Visibility** to show it only while one runs.
