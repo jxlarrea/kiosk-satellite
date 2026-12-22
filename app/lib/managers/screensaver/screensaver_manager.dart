@@ -1253,11 +1253,17 @@ class ScreensaverManager extends Manager with WidgetsBindingObserver {
               'Start the screensaver now. nowPlaying: true marks a session '
               'opened for the Now Playing view, which ends with the view. '
               'It opens like any other view: a page playing media, a '
-              'pauseScreensaver hold and Hold Mode do not stop it.',
+              'pauseScreensaver hold and Hold Mode do not stop it. Fails '
+              'with the reason when the screensaver may not start now.',
           handler: (params) async {
             final nowPlaying = params['nowPlaying'] == true;
-            await start(forNowPlaying: nowPlaying, byHand: nowPlaying);
-            return const CommandResult.ok();
+            final refused = await start(
+              forNowPlaying: nowPlaying,
+              byHand: nowPlaying,
+            );
+            return refused == null
+                ? const CommandResult.ok()
+                : CommandResult.fail(refused);
           },
         ),
       )
@@ -2334,7 +2340,11 @@ class ScreensaverManager extends Manager with WidgetsBindingObserver {
   /// [byHand] opens Now Playing because someone asked for it: page holds
   /// that only keep the screensaver away (media on the page, a
   /// pauseScreensaver hold) and Hold Mode let it through.
-  Future<void> start({
+  ///
+  /// Returns why the start was refused, null when it was not. The remote
+  /// admin shows these sentences and translates them by their exact text
+  /// (l10n/device_text.json).
+  Future<String?> start({
     bool force = false,
     bool forNowPlaying = false,
     bool byHand = false,
@@ -2349,7 +2359,7 @@ class ScreensaverManager extends Manager with WidgetsBindingObserver {
           _syncNowPlayingShown();
           await _applyVisuals();
         }
-        return;
+        return null;
       }
       if (_startedForNowPlaying &&
           (force ||
@@ -2365,7 +2375,7 @@ class ScreensaverManager extends Manager with WidgetsBindingObserver {
         _nowPlayingPromoteTimer?.cancel();
         _nowPlayingPromoteTimer = null;
       }
-      return;
+      return null;
     }
     // Say why a start goes nowhere: a page hold that never gets released
     // (a leaked "interaction running" from the dashboard) otherwise reads
@@ -2378,18 +2388,22 @@ class ScreensaverManager extends Manager with WidgetsBindingObserver {
         if (_assistOverlay) 'voice overlay',
       ];
       log.info(name, 'start refused: ${why.join(', ')}');
-      return;
+      return 'The screensaver cannot start during a voice request, a call, '
+          'a camera view or media playback.';
     }
     // Another app owns the screen; a dim now would dim it (the brightness
     // is the device's), and the idle clock is on hold for the same reason.
     if (_behindAnotherApp && !force) {
       log.debug(name, 'start refused: another app is in front');
-      return;
+      return 'Another app is in front of Kiosk Satellite.';
     }
     // Hold mode refuses every start, commanded ones included: "keep this
     // view on screen" beats a startScreensaver arriving over ESPHome or a
     // gesture (issue #266).
-    if (_settings.get(defs.haHoldMode) && !force && !byHand) return;
+    if (_settings.get(defs.haHoldMode) && !force && !byHand) {
+      log.info(name, 'start refused: Hold mode is on');
+      return 'Hold mode is on. Turn it off to start the screensaver.';
+    }
     // No screensaver under Lockdown Mode unless the owner opted in: by
     // default the locked dashboard stays glanceable. Opted in, it renders
     // under the screen-level shield — visible, but untouchable like
@@ -2397,7 +2411,8 @@ class ScreensaverManager extends Manager with WidgetsBindingObserver {
     if (!force &&
         _settings.get(defs.lockdownEnabled) &&
         !_settings.get(defs.lockdownAllowScreensaver)) {
-      return;
+      log.info(name, 'start refused: Lockdown Mode is on');
+      return 'Lockdown Mode is on and its Allow screensaver setting is off.';
     }
     _active = true;
     _syncFaceLock();
@@ -2420,7 +2435,7 @@ class ScreensaverManager extends Manager with WidgetsBindingObserver {
     // bus a beat later (issue #377). stop() has then already undone
     // everything; carrying on would rebuild the visuals over a session the
     // manager no longer owns, a ghost screensaver no key can dismiss.
-    if (!_active) return;
+    if (!_active) return null;
     // The idle clock can open a session over a panel that is already off,
     // turned off from the dashboard. It starts dark then: the screen-off-
     // only detections must count it as dark and there is no panel left to
@@ -2428,7 +2443,7 @@ class ScreensaverManager extends Manager with WidgetsBindingObserver {
     if ((await commands.execute('isScreenOn', const {})).data == false) {
       _panelDark = true;
     }
-    if (!_active) return;
+    if (!_active) return null;
     log.info(
       name,
       'start ($_effectiveMode)${_panelDark ? ', screen off' : ''}',
@@ -2441,7 +2456,7 @@ class ScreensaverManager extends Manager with WidgetsBindingObserver {
       final shot = await _shot();
       if (!_active) {
         shot?.dispose();
-        return;
+        return null;
       }
       if (shot != null) {
         fadeInShot = shot;
@@ -2453,10 +2468,11 @@ class ScreensaverManager extends Manager with WidgetsBindingObserver {
       _holdDimForFade(fadeDuration);
     }
     await _applyVisuals();
-    if (!_active) return;
+    if (!_active) return null;
     bus.publish(
       ScreensaverStateChanged(active: true, nowPlaying: _nowPlayingSession),
     );
+    return null;
   }
 
   /// Whether this session counts as Now Playing for where the dashboard

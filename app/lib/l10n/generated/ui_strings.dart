@@ -1571,6 +1571,10 @@ class UiStrings {
   String get deviceRestartAndroidOnly => _msg('deviceRestartAndroidOnly');
   String get deviceRestartShizukuRefused => _msg('deviceRestartShizukuRefused');
   String deviceRestartFailed(String error) => _fmt('deviceRestartFailed', <String, String>{'error': error});
+  String get deviceScreensaverHeld => _msg('deviceScreensaverHeld');
+  String get deviceScreensaverOtherApp => _msg('deviceScreensaverOtherApp');
+  String get deviceScreensaverHoldMode => _msg('deviceScreensaverHoldMode');
+  String get deviceScreensaverLockdown => _msg('deviceScreensaverLockdown');
   String get overviewAttention => _msg('overviewAttention');
   String get overviewUpdate => _msg('overviewUpdate');
   String overviewInvitation(String name) => _fmt('overviewInvitation', <String, String>{'name': name});

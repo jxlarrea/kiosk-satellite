@@ -6,5 +6,9 @@
   "deviceRebootPermission": "Um das Gerät neu zu starten, muss Kiosk Satellite als Gerätebesitzer eingerichtet sein oder über eine autorisierte Shizuku-Verbindung verfügen.",
   "deviceRestartAndroidOnly": "Ein Neustart ist nur auf Android verfügbar.",
   "deviceRestartShizukuRefused": "Shizuku hat den Neustart abgelehnt",
-  "deviceRestartFailed": "Neustart fehlgeschlagen: {error}"
+  "deviceRestartFailed": "Neustart fehlgeschlagen: {error}",
+  "deviceScreensaverHeld": "Der Bildschirmschoner kann während einer Sprachanfrage, eines Anrufs, einer Kameraansicht oder einer Medienwiedergabe nicht starten.",
+  "deviceScreensaverOtherApp": "Eine andere App liegt vor Kiosk Satellite.",
+  "deviceScreensaverHoldMode": "Der Pausenmodus ist aktiv. Schalte ihn aus, um den Bildschirmschoner zu starten.",
+  "deviceScreensaverLockdown": "Der Sperrmodus ist aktiv und seine Einstellung „Bildschirmschoner zulassen“ ist ausgeschaltet."
 }

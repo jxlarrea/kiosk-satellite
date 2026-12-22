@@ -444,5 +444,9 @@ const deviceTextMessageIds = <String, String>{
   "Paused while plugged in at or above the minimum battery level.": "deviceBatterySaverPausedHelp",
   "Battery Saver Mode guide": "deviceBatterySaverGuide",
   "Read how each lock and background option behaves across Android manufacturers.": "deviceBatterySaverGuideHelp",
-  "Off: released by Battery Saver Mode.": "deviceLockReleasedByBatterySaver"
+  "Off: released by Battery Saver Mode.": "deviceLockReleasedByBatterySaver",
+  "The screensaver cannot start during a voice request, a call, a camera view or media playback.": "deviceScreensaverHeld",
+  "Another app is in front of Kiosk Satellite.": "deviceScreensaverOtherApp",
+  "Hold mode is on. Turn it off to start the screensaver.": "deviceScreensaverHoldMode",
+  "Lockdown Mode is on and its Allow screensaver setting is off.": "deviceScreensaverLockdown"
 };

@@ -6,5 +6,9 @@
   "deviceRebootPermission": "Redémarrer l'appareil nécessite que Kiosk Satellite soit provisionné comme propriétaire de l'appareil ou dispose d'une connexion Shizuku accordée.",
   "deviceRestartAndroidOnly": "Le redémarrage n'est disponible que sous Android.",
   "deviceRestartShizukuRefused": "Shizuku a refusé le redémarrage",
-  "deviceRestartFailed": "Échec du redémarrage : {error}"
+  "deviceRestartFailed": "Échec du redémarrage : {error}",
+  "deviceScreensaverHeld": "L'économiseur d'écran ne peut pas démarrer pendant une demande vocale, un appel, une vue caméra ou une lecture multimédia.",
+  "deviceScreensaverOtherApp": "Une autre application est affichée devant Kiosk Satellite.",
+  "deviceScreensaverHoldMode": "Le mode maintien est activé. Désactivez-le pour démarrer l'économiseur d'écran.",
+  "deviceScreensaverLockdown": "Le mode verrouillage est activé et son réglage « Autoriser l'économiseur d'écran » est désactivé."
 }

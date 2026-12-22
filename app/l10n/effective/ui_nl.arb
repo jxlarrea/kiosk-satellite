@@ -18600,6 +18600,50 @@
       }
     }
   },
+  "deviceScreensaverHeld": "De schermbeveiliging kan niet starten tijdens een spraakopdracht, een gesprek, een cameraweergave of het afspelen van media.",
+  "@deviceScreensaverHeld": {
+    "context": "Remote admin > Overview > Quick controls > Start screensaver failure",
+    "description": "Explain why the screensaver did not start. Use the established names of Hold mode, Lockdown Mode and the Allow screensaver setting.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Overview > Quick controls"
+      ]
+    }
+  },
+  "deviceScreensaverOtherApp": "Er staat een andere app voor Kiosk Satellite.",
+  "@deviceScreensaverOtherApp": {
+    "context": "Remote admin > Overview > Quick controls > Start screensaver failure",
+    "description": "Explain why the screensaver did not start. Use the established names of Hold mode, Lockdown Mode and the Allow screensaver setting.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Overview > Quick controls"
+      ]
+    }
+  },
+  "deviceScreensaverHoldMode": "De wachtstand is ingeschakeld. Schakel deze uit om de schermbeveiliging te starten.",
+  "@deviceScreensaverHoldMode": {
+    "context": "Remote admin > Overview > Quick controls > Start screensaver failure",
+    "description": "Explain why the screensaver did not start. Use the established names of Hold mode, Lockdown Mode and the Allow screensaver setting.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Overview > Quick controls"
+      ]
+    }
+  },
+  "deviceScreensaverLockdown": "De vergrendelingsmodus is ingeschakeld en de instelling Schermbeveiliging toestaan is uitgeschakeld.",
+  "@deviceScreensaverLockdown": {
+    "context": "Remote admin > Overview > Quick controls > Start screensaver failure",
+    "description": "Explain why the screensaver did not start. Use the established names of Hold mode, Lockdown Mode and the Allow screensaver setting.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Overview > Quick controls"
+      ]
+    }
+  },
   "overviewAttention": "Heeft aandacht nodig",
   "@overviewAttention": {
     "context": "Remote admin > Overview > Needs attention",

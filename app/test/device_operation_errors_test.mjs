@@ -23,6 +23,10 @@ for (const language of ['en', 'es']) {
       ['Update failed: The download stalled: no data arrived for 30 seconds.', t('deviceUpdateFailedDetail', {error:t('updateDownloadStalled', {seconds:'30'})})],
       ['PlatformException(shizuku_error, Grant Shizuku access first, null, null)', `PlatformException(shizuku_error, ${t('shizukuGrantFirst')}, null, null)`],
       ['Install failed: Bad state: The uploaded APK is gone. Upload it again.', t('deviceInstallFailedDetail', {error:t('updateUploadedGone')})],
+      ['The screensaver cannot start during a voice request, a call, a camera view or media playback.', t('deviceScreensaverHeld')],
+      ['Another app is in front of Kiosk Satellite.', t('deviceScreensaverOtherApp')],
+      ['Hold mode is on. Turn it off to start the screensaver.', t('deviceScreensaverHoldMode')],
+      ['Lockdown Mode is on and its Allow screensaver setting is off.', t('deviceScreensaverLockdown')],
       ['Device disconnected', t('deviceDisconnectedError')],
       ['Device response timed out', t('deviceResponseTimedOut')],
     ];

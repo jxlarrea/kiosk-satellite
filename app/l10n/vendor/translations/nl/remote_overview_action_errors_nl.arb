@@ -6,5 +6,9 @@
   "deviceRebootPermission": "Om het apparaat opnieuw te starten, moet Kiosk Satellite als apparaateigenaar zijn ingesteld of moet er een Shizuku-verbinding met toestemming zijn.",
   "deviceRestartAndroidOnly": "Opnieuw starten is alleen beschikbaar op Android.",
   "deviceRestartShizukuRefused": "Shizuku heeft de herstart geweigerd",
-  "deviceRestartFailed": "Opnieuw starten mislukt: {error}"
+  "deviceRestartFailed": "Opnieuw starten mislukt: {error}",
+  "deviceScreensaverHeld": "De schermbeveiliging kan niet starten tijdens een spraakopdracht, een gesprek, een cameraweergave of het afspelen van media.",
+  "deviceScreensaverOtherApp": "Er staat een andere app voor Kiosk Satellite.",
+  "deviceScreensaverHoldMode": "De wachtstand is ingeschakeld. Schakel deze uit om de schermbeveiliging te starten.",
+  "deviceScreensaverLockdown": "De vergrendelingsmodus is ingeschakeld en de instelling Schermbeveiliging toestaan is uitgeschakeld."
 }

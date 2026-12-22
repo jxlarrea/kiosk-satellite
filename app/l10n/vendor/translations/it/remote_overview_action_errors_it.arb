@@ -6,5 +6,9 @@
   "deviceRebootPermission": "Per riavviare il dispositivo, Kiosk Satellite deve essere configurato come proprietario del dispositivo oppure serve una connessione Shizuku autorizzata.",
   "deviceRestartAndroidOnly": "Il riavvio è disponibile solo su Android.",
   "deviceRestartShizukuRefused": "Shizuku ha rifiutato il riavvio",
-  "deviceRestartFailed": "Riavvio non riuscito: {error}"
+  "deviceRestartFailed": "Riavvio non riuscito: {error}",
+  "deviceScreensaverHeld": "Il salvaschermo non può avviarsi durante una richiesta vocale, una chiamata, una vista telecamere o la riproduzione di contenuti multimediali.",
+  "deviceScreensaverOtherApp": "Un'altra app è davanti a Kiosk Satellite.",
+  "deviceScreensaverHoldMode": "La modalità pausa è attiva. Disattivala per avviare il salvaschermo.",
+  "deviceScreensaverLockdown": "La modalità blocco è attiva e la sua impostazione \"Consenti il salvaschermo\" è disattivata."
 }

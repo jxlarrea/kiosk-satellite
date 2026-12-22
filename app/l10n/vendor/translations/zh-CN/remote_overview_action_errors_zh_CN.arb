@@ -6,5 +6,9 @@
   "deviceRebootPermission": "重启设备需要将 Kiosk Satellite 配置为设备所有者，或已授权的 Shizuku 连接。",
   "deviceRestartAndroidOnly": "仅 Android 支持重启。",
   "deviceRestartShizukuRefused": "Shizuku 拒绝了重启请求",
-  "deviceRestartFailed": "重启失败：{error}"
+  "deviceRestartFailed": "重启失败：{error}",
+  "deviceScreensaverHeld": "语音请求、通话、摄像头视图或媒体播放期间无法启动屏保。",
+  "deviceScreensaverOtherApp": "另一个应用正显示在 Kiosk Satellite 前面。",
+  "deviceScreensaverHoldMode": "页面保持模式已开启。请将其关闭以启动屏保。",
+  "deviceScreensaverLockdown": "锁定模式已开启，且其“允许屏保”设置已关闭。"
 }

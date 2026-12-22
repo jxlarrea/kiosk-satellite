@@ -6,5 +6,9 @@
   "deviceRebootPermission": "Ponowne uruchomienie urządzenia wymaga skonfigurowania Kiosk Satellite jako właściciela urządzenia lub przyznanego połączenia z Shizuku.",
   "deviceRestartAndroidOnly": "Ponowne uruchomienie jest dostępne tylko w systemie Android.",
   "deviceRestartShizukuRefused": "Ponowne uruchomienie zostało odrzucone przez Shizuku",
-  "deviceRestartFailed": "Ponowne uruchomienie nie powiodło się: {error}"
+  "deviceRestartFailed": "Ponowne uruchomienie nie powiodło się: {error}",
+  "deviceScreensaverHeld": "Wygaszacz ekranu nie może się uruchomić podczas polecenia głosowego, połączenia, widoku kamer ani odtwarzania multimediów.",
+  "deviceScreensaverOtherApp": "Inna aplikacja jest wyświetlana przed Kiosk Satellite.",
+  "deviceScreensaverHoldMode": "Tryb wstrzymania jest włączony. Wyłącz go, aby uruchomić wygaszacz ekranu.",
+  "deviceScreensaverLockdown": "Tryb blokady jest włączony, a jego ustawienie „Zezwalaj na wygaszacz ekranu” jest wyłączone."
 }

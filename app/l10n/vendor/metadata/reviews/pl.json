@@ -37665,5 +37665,29 @@
     "translation": "fa0bb61d8d41c27ca3383fb7be71676d5c2d5699e563b44699257706476018df",
     "author": "Xavier Larrea",
     "ownerAuthored": true
+  },
+  "deviceScreensaverHeld": {
+    "source": "2693367850ba4d8a8b7a88d7e15ccef97af64d37f181fa2faba5dd25041683a5",
+    "translation": "dad08b3e93bd7c32c4cca6fb9b40f2d7422f83382dff1acb8841dfe1544cb7c9",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "deviceScreensaverOtherApp": {
+    "source": "1ce51e6ef4052022274786030322599eb52defeda22da5187a8db4c7b50eb285",
+    "translation": "70fdeb08f88b5d2992b3fa25b877055003de908f78e9cfe890384445e75cc572",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "deviceScreensaverLockdown": {
+    "source": "8b0f3c83679ccd4db006312f870b91498c4851d9db4353aba1c883f55f2bb986",
+    "translation": "6247d6c834357a60c23a321d63f72f64b275894d278b1921faf99a0a10f5088e",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "deviceScreensaverHoldMode": {
+    "source": "b677ac554e1399c5d2844d31df32f123df3babee11e8a0b9637b86d3c479ab54",
+    "translation": "5a369b5df99614c8bca40aed643cc8f1c69b0a7dc9d8b867837e57b97b617429",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
   }
 }

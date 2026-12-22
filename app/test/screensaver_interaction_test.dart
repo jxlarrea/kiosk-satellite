@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kiosk_satellite/core/command_registry.dart';
@@ -18,6 +20,7 @@ void main() {
   late SettingsManager settings;
   late ScreensaverManager saver;
   late JsApiManager api;
+  late Logger logger;
 
   Future<void> build({int timeout = 60, bool nowPlaying = false}) async {
     SharedPreferences.setMockInitialValues({
@@ -28,7 +31,7 @@ void main() {
       'ks.sendspin.fullscreen_on_play': false,
     });
     bus = EventBus();
-    final log = Logger();
+    final log = logger = Logger();
     commands = CommandRegistry(log);
     settings = SettingsManager(bus, commands, log);
     await settings.init();
@@ -44,6 +47,8 @@ void main() {
       await bus.dispose();
     });
   }
+
+  Iterable<String> lines() => logger.recent.map((e) => e.message);
 
   Future<void> page(bool active, [String reason = 'media']) async {
     await api.handleCall([
@@ -742,5 +747,70 @@ void main() {
     await settings.set(defs.haHoldMode, true);
     await pumpEventQueue();
     expect(saver.isActive, isTrue);
+  });
+
+  Future<CommandResult> command([Map<String, Object?> params = const {}]) =>
+      commands.execute('startScreensaver', params);
+
+  test('a refused start fails with the reason and logs it', () async {
+    await build();
+    await settings.set(defs.haHoldMode, true);
+    await pumpEventQueue();
+    var result = await command();
+    expect(result.ok, isFalse);
+    expect(result.error, startsWith('Hold mode is on.'));
+    expect(lines(), contains('start refused: Hold mode is on'));
+    await settings.set(defs.haHoldMode, false);
+
+    await settings.set(defs.lockdownEnabled, true);
+    await pumpEventQueue();
+    result = await command();
+    expect(result.ok, isFalse);
+    expect(result.error, startsWith('Lockdown Mode is on'));
+    expect(lines(), contains('start refused: Lockdown Mode is on'));
+    await settings.set(defs.lockdownEnabled, false);
+
+    await page(true, 'voice');
+    result = await command();
+    expect(result.ok, isFalse);
+    expect(result.error, startsWith('The screensaver cannot start during'));
+    await page(false, 'voice');
+
+    expect(saver.isActive, isFalse);
+    expect((await command()).ok, isTrue);
+    expect(saver.isActive, isTrue);
+  });
+
+  test('a start is not refused with the screensaver already up', () async {
+    await build();
+    await saver.start();
+    expect((await command()).ok, isTrue);
+  });
+
+  test('Hold Mode does not refuse Now Playing opened by hand', () async {
+    await build(nowPlaying: true);
+    await playing();
+    await settings.set(defs.haHoldMode, true);
+    await pumpEventQueue();
+    expect((await command({'nowPlaying': true})).ok, isTrue);
+  });
+
+  test('the remote admin translates every reason a start is refused', () {
+    final source = File(
+      'lib/managers/screensaver/screensaver_manager.dart',
+    ).readAsStringSync().replaceAll(RegExp(r"'\s*\n\s*'"), '');
+    final body = source.substring(
+      source.indexOf('Future<String?> start({'),
+      source.indexOf('bool get _nowPlayingSession'),
+    );
+    final reasons = RegExp(
+      r"return '([^']+)';",
+    ).allMatches(body).map((m) => m[1]!).toList();
+    expect(reasons, hasLength(4));
+    final ids =
+        jsonDecode(File('l10n/device_text.json').readAsStringSync()) as Map;
+    for (final reason in reasons) {
+      expect(ids, contains(reason));
+    }
   });
 }

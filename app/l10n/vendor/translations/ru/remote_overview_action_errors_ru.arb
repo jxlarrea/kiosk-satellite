@@ -6,5 +6,9 @@
   "deviceRebootPermission": "Для перезапуска устройства Kiosk Satellite должен быть владельцем устройства или подключён через Shizuku.",
   "deviceRestartAndroidOnly": "Перезапуск доступен только на Android.",
   "deviceRestartShizukuRefused": "Shizuku отклонил перезапуск",
-  "deviceRestartFailed": "Не удалось перезапустить: {error}"
+  "deviceRestartFailed": "Не удалось перезапустить: {error}",
+  "deviceScreensaverHeld": "Заставка не может запуститься во время голосового запроса, вызова, просмотра камер или воспроизведения медиа.",
+  "deviceScreensaverOtherApp": "Поверх Kiosk Satellite открыто другое приложение.",
+  "deviceScreensaverHoldMode": "Режим удержания включён. Выключите его, чтобы запустить заставку.",
+  "deviceScreensaverLockdown": "Режим блокировки включён, а его настройка «Разрешить заставку» выключена."
 }

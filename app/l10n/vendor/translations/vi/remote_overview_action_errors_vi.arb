@@ -6,5 +6,9 @@
   "deviceRebootPermission": "Khởi động lại thiết bị cần Kiosk Satellite được cấp quyền chủ sở hữu thiết bị hoặc đã cấp kết nối Shizuku.",
   "deviceRestartAndroidOnly": "Khởi động lại chỉ khả dụng trên Android.",
   "deviceRestartShizukuRefused": "Shizuku đã từ chối yêu cầu khởi động lại",
-  "deviceRestartFailed": "Khởi động lại thất bại: {error}"
+  "deviceRestartFailed": "Khởi động lại thất bại: {error}",
+  "deviceScreensaverHeld": "Không thể khởi động trình bảo vệ màn hình khi đang có yêu cầu bằng giọng nói, cuộc gọi, chế độ xem camera hoặc phát nội dung đa phương tiện.",
+  "deviceScreensaverOtherApp": "Một ứng dụng khác đang hiển thị phía trước Kiosk Satellite.",
+  "deviceScreensaverHoldMode": "Chế độ giữ đang bật. Hãy tắt chế độ này để khởi động trình bảo vệ màn hình.",
+  "deviceScreensaverLockdown": "Chế độ khóa chặt đang bật và cài đặt \"Cho phép trình bảo vệ màn hình\" của chế độ này đang tắt."
 }

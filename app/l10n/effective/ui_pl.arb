@@ -18600,6 +18600,50 @@
       }
     }
   },
+  "deviceScreensaverHeld": "Wygaszacz ekranu nie może się uruchomić podczas polecenia głosowego, połączenia, widoku kamer ani odtwarzania multimediów.",
+  "@deviceScreensaverHeld": {
+    "context": "Remote admin > Overview > Quick controls > Start screensaver failure",
+    "description": "Explain why the screensaver did not start. Use the established names of Hold mode, Lockdown Mode and the Allow screensaver setting.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Overview > Quick controls"
+      ]
+    }
+  },
+  "deviceScreensaverOtherApp": "Inna aplikacja jest wyświetlana przed Kiosk Satellite.",
+  "@deviceScreensaverOtherApp": {
+    "context": "Remote admin > Overview > Quick controls > Start screensaver failure",
+    "description": "Explain why the screensaver did not start. Use the established names of Hold mode, Lockdown Mode and the Allow screensaver setting.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Overview > Quick controls"
+      ]
+    }
+  },
+  "deviceScreensaverHoldMode": "Tryb wstrzymania jest włączony. Wyłącz go, aby uruchomić wygaszacz ekranu.",
+  "@deviceScreensaverHoldMode": {
+    "context": "Remote admin > Overview > Quick controls > Start screensaver failure",
+    "description": "Explain why the screensaver did not start. Use the established names of Hold mode, Lockdown Mode and the Allow screensaver setting.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Overview > Quick controls"
+      ]
+    }
+  },
+  "deviceScreensaverLockdown": "Tryb blokady jest włączony, a jego ustawienie „Zezwalaj na wygaszacz ekranu” jest wyłączone.",
+  "@deviceScreensaverLockdown": {
+    "context": "Remote admin > Overview > Quick controls > Start screensaver failure",
+    "description": "Explain why the screensaver did not start. Use the established names of Hold mode, Lockdown Mode and the Allow screensaver setting.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Overview > Quick controls"
+      ]
+    }
+  },
   "overviewAttention": "Wymaga uwagi",
   "@overviewAttention": {
     "context": "Remote admin > Overview > Needs attention",

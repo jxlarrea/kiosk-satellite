@@ -82,5 +82,49 @@
         "example": "E_VENDOR: restart unavailable"
       }
     }
+  },
+  "deviceScreensaverHeld": "The screensaver cannot start during a voice request, a call, a camera view or media playback.",
+  "@deviceScreensaverHeld": {
+    "context": "Remote admin > Overview > Quick controls > Start screensaver failure",
+    "description": "Explain why the screensaver did not start. Use the established names of Hold mode, Lockdown Mode and the Allow screensaver setting.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Overview > Quick controls"
+      ]
+    }
+  },
+  "deviceScreensaverOtherApp": "Another app is in front of Kiosk Satellite.",
+  "@deviceScreensaverOtherApp": {
+    "context": "Remote admin > Overview > Quick controls > Start screensaver failure",
+    "description": "Explain why the screensaver did not start. Use the established names of Hold mode, Lockdown Mode and the Allow screensaver setting.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Overview > Quick controls"
+      ]
+    }
+  },
+  "deviceScreensaverHoldMode": "Hold mode is on. Turn it off to start the screensaver.",
+  "@deviceScreensaverHoldMode": {
+    "context": "Remote admin > Overview > Quick controls > Start screensaver failure",
+    "description": "Explain why the screensaver did not start. Use the established names of Hold mode, Lockdown Mode and the Allow screensaver setting.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Overview > Quick controls"
+      ]
+    }
+  },
+  "deviceScreensaverLockdown": "Lockdown Mode is on and its Allow screensaver setting is off.",
+  "@deviceScreensaverLockdown": {
+    "context": "Remote admin > Overview > Quick controls > Start screensaver failure",
+    "description": "Explain why the screensaver did not start. Use the established names of Hold mode, Lockdown Mode and the Allow screensaver setting.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Overview > Quick controls"
+      ]
+    }
   }
 }

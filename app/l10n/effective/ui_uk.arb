@@ -18600,6 +18600,50 @@
       }
     }
   },
+  "deviceScreensaverHeld": "Заставка не може запуститися під час голосового запиту, дзвінка, перегляду камер або відтворення медіа.",
+  "@deviceScreensaverHeld": {
+    "context": "Remote admin > Overview > Quick controls > Start screensaver failure",
+    "description": "Explain why the screensaver did not start. Use the established names of Hold mode, Lockdown Mode and the Allow screensaver setting.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Overview > Quick controls"
+      ]
+    }
+  },
+  "deviceScreensaverOtherApp": "Поверх Kiosk Satellite відкрито інший застосунок.",
+  "@deviceScreensaverOtherApp": {
+    "context": "Remote admin > Overview > Quick controls > Start screensaver failure",
+    "description": "Explain why the screensaver did not start. Use the established names of Hold mode, Lockdown Mode and the Allow screensaver setting.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Overview > Quick controls"
+      ]
+    }
+  },
+  "deviceScreensaverHoldMode": "Режим утримання увімкнено. Вимкніть його, щоб запустити заставку.",
+  "@deviceScreensaverHoldMode": {
+    "context": "Remote admin > Overview > Quick controls > Start screensaver failure",
+    "description": "Explain why the screensaver did not start. Use the established names of Hold mode, Lockdown Mode and the Allow screensaver setting.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Overview > Quick controls"
+      ]
+    }
+  },
+  "deviceScreensaverLockdown": "Режим блокування увімкнено, а його налаштування «Дозволити заставку» вимкнено.",
+  "@deviceScreensaverLockdown": {
+    "context": "Remote admin > Overview > Quick controls > Start screensaver failure",
+    "description": "Explain why the screensaver did not start. Use the established names of Hold mode, Lockdown Mode and the Allow screensaver setting.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Overview > Quick controls"
+      ]
+    }
+  },
   "overviewAttention": "Потребує уваги",
   "@overviewAttention": {
     "context": "Remote admin > Overview > Needs attention",

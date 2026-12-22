@@ -6,5 +6,9 @@
   "deviceRebootPermission": "Az eszköz újraindításához a Kiosk Satellite-et eszközgazdaként kell beállítani, vagy engedélyezett Shizuku-kapcsolat szükséges.",
   "deviceRestartAndroidOnly": "Az újraindítás csak Androidon érhető el.",
   "deviceRestartShizukuRefused": "A Shizuku elutasította az újraindítást",
-  "deviceRestartFailed": "Az újraindítás sikertelen: {error}"
+  "deviceRestartFailed": "Az újraindítás sikertelen: {error}",
+  "deviceScreensaverHeld": "A képernyővédő nem indulhat el hangkérés, hívás, kameranézet vagy médialejátszás közben.",
+  "deviceScreensaverOtherApp": "Egy másik alkalmazás van a Kiosk Satellite előtt.",
+  "deviceScreensaverHoldMode": "A Rögzített nézet mód be van kapcsolva. Kapcsold ki a képernyővédő indításához.",
+  "deviceScreensaverLockdown": "A Zárolási mód be van kapcsolva, a „Képernyővédő engedélyezése” beállítása pedig ki van kapcsolva."
 }

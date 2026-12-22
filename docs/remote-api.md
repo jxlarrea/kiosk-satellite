@@ -169,7 +169,8 @@ true` sets the bright-room level for the session instead, which is what
 the screensaver does; `getBrightness` reads the same level, `{ceiling:
 true}` the session's, `{panel: true}` what the panel shows),
 `startScreensaver` / `stopScreensaver` /
-`isScreensaverActive`,
+`isScreensaverActive` (`startScreensaver` fails with the reason in `error`
+when the screensaver cannot start, for example while Hold mode is on),
 `postponeScreensaver` (reset the idle timer, dismissing a showing
 screensaver first), `nextScreensaverSlide` / `previousScreensaverSlide`
 (step a showing photo-mode slideshow; a no-op for other modes, the

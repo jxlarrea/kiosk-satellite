@@ -6,5 +6,9 @@
   "deviceRebootPermission": "Para reiniciar el dispositivo, Kiosk Satellite debe estar configurado como propietario del dispositivo o tener una conexión autorizada con Shizuku.",
   "deviceRestartAndroidOnly": "El reinicio solo está disponible en Android.",
   "deviceRestartShizukuRefused": "Shizuku rechazó el reinicio",
-  "deviceRestartFailed": "No se pudo reiniciar: {error}"
+  "deviceRestartFailed": "No se pudo reiniciar: {error}",
+  "deviceScreensaverHeld": "El protector de pantalla no puede iniciarse durante una petición de voz, una llamada, una vista de cámaras o la reproducción de contenido multimedia.",
+  "deviceScreensaverOtherApp": "Hay otra aplicación delante de Kiosk Satellite.",
+  "deviceScreensaverHoldMode": "El modo de pausa está activado. Desactívalo para iniciar el protector de pantalla.",
+  "deviceScreensaverLockdown": "El modo de bloqueo está activado y su ajuste «Permitir el protector de pantalla» está desactivado."
 }
