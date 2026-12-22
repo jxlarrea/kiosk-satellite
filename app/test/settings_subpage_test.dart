@@ -395,6 +395,7 @@ void main() {
       moved.map((d) => d.key),
       containsAll([
         defs.haKioskMode.key,
+        defs.haDashboardCarousel.key,
         defs.haHaptics.key,
         defs.haTapSound.key,
       ]),

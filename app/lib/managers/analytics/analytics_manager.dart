@@ -1111,6 +1111,7 @@ class AnalyticsManager extends Manager {
       'home_launcher': s.get(defs.homeLauncherEnabled),
       'ha_kiosk_mode': s.get(defs.haKioskMode),
       'dashboard_rotation': s.get(defs.haRotationEnabled),
+      'dashboard_carousel': s.get(defs.haDashboardCarousel),
       // Navigation: the kinds of view the Compass layout holds, joined by
       // commas (a scalar every server takes). Never the dashboard paths or
       // camera views behind them.

@@ -180,6 +180,14 @@ const settingMessageIds = <String, Map<String, String>>{
     "title": "settingShowInQuickControlsTitle",
     "description": "settingQuickControlsItemsDesc",
   },
+  "ha.dashboard_carousel": {
+    "title": "settingHaDashboardCarouselTitle",
+    "description": "settingHaDashboardCarouselDescription",
+  },
+  "ha.carousel_over_cards": {
+    "title": "settingHaCarouselOverCardsTitle",
+    "description": "settingHaCarouselOverCardsDescription",
+  },
   "ha.haptics": {
     "title": "settingHaHapticsTitle",
     "description": "settingHaHapticsDescription",

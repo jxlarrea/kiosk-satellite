@@ -59,15 +59,20 @@ class CompassPageHint {
     required this.vertical,
     required this.top,
     required this.bottom,
+    this.carousel,
   });
 
   factory CompassPageHint.fromJson(Object? json) {
     final map = json is Map ? json : const {};
+    final carousel = map['carousel'];
     return CompassPageHint(
       sideways: map['h'] == true,
       vertical: map['v'] == true,
       top: map['top'] != false,
       bottom: map['bottom'] != false,
+      carousel: carousel is Map
+          ? (previous: carousel['p'] == true, next: carousel['n'] == true)
+          : null,
     );
   }
 
@@ -80,6 +85,10 @@ class CompassPageHint {
   /// Every scroller under the finger is at its top, or at its bottom.
   final bool top;
   final bool bottom;
+
+  /// Whether the dashboard carousel has a view before and after the one on
+  /// screen, or null while it moves nothing here.
+  final ({bool previous, bool next})? carousel;
 }
 
 /// Reads Compass swipes off the raw pointer stream and drives the stage.
@@ -89,7 +98,8 @@ class CompassPageHint {
 /// recognizer here would hold each touch back from the platform view until
 /// the finger lifts. By default one-finger swipes start from the screen
 /// edges and pull inward, while two-finger parallel swipes work anywhere on
-/// screen. When Swipe trigger is set to Anywhere on screen, one-finger
+/// screen. A swipe past the first or last view of a dashboard carousel
+/// starts anywhere too, as the swipes between its views do. When Swipe trigger is set to Anywhere on screen, one-finger
 /// swipes anywhere stand down whenever something under the finger owns that
 /// drag: a Flutter scrollable that scrolled or a slider, map or scroller in
 /// the page.
@@ -167,6 +177,7 @@ class _CompassGestureLayerState extends State<CompassGestureLayer>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    ctrl.layerSize.value = MediaQuery.sizeOf(context);
     final brightness = Theme.of(context).brightness;
     if (_lastBrightness != null && _lastBrightness != brightness) {
       ctrl.clearShots();
@@ -358,7 +369,8 @@ class _CompassGestureLayerState extends State<CompassGestureLayer>
         e.transform,
       );
     }
-    if (!ctrl.enabled) return;
+    // One view alone in the layout: every touch is its own.
+    if (!ctrl.enabled || !ctrl.swipes.value) return;
 
     if (_positions.length > 2) {
       _pointer = null;
@@ -673,6 +685,9 @@ class _CompassGestureLayerState extends State<CompassGestureLayer>
         MediaQuery.maybeGestureSettingsOf(context)?.touchSlop ?? kTouchSlop;
     final decideDistance = math.max(_decideDistance, slop + 6.0);
 
+    // Away from the edges only the swipe past the first or last view of a
+    // dashboard carousel is Compass's while the edges are the trigger.
+    var pastCarousel = false;
     if (ctrl.edgeTrigger) {
       final size = context.size ?? MediaQuery.sizeOf(context);
       final edge = ctrl.edgeWidth;
@@ -681,42 +696,49 @@ class _CompassGestureLayerState extends State<CompassGestureLayer>
       final inTop = _localStart.dy <= edge;
       final inBottom = _localStart.dy >= size.height - edge;
       if (!inLeft && !inRight && !inTop && !inBottom) {
-        _gaveUp = true;
-        return;
-      }
-      if (d.distance < decideDistance) return;
-      final CompassMove move;
-      final bool sideways;
-      if (d.dx.abs() > d.dy.abs() * 1.7) {
-        if (d.dx.abs() < decideDistance) return;
-        sideways = true;
-        move = d.dx < 0 ? CompassMove.right : CompassMove.left;
-      } else if (d.dy.abs() > d.dx.abs() * 1.7) {
-        if (d.dy.abs() < decideDistance) return;
-        sideways = false;
-        move = d.dy < 0 ? CompassMove.down : CompassMove.up;
+        if (!ctrl.carouselOn) {
+          _gaveUp = true;
+          return;
+        }
+        pastCarousel = true;
       } else {
-        _gaveUp = true;
-        return;
+        if (d.distance < decideDistance) return;
+        final CompassMove move;
+        final bool sideways;
+        if (d.dx.abs() > d.dy.abs() * 1.7) {
+          if (d.dx.abs() < decideDistance) return;
+          sideways = true;
+          move = d.dx < 0 ? CompassMove.right : CompassMove.left;
+        } else if (d.dy.abs() > d.dx.abs() * 1.7) {
+          if (d.dy.abs() < decideDistance) return;
+          sideways = false;
+          move = d.dy < 0 ? CompassMove.down : CompassMove.up;
+        } else {
+          _gaveUp = true;
+          return;
+        }
+        final inwardFromEdge = switch (move) {
+          CompassMove.left => inLeft,
+          CompassMove.right => inRight,
+          CompassMove.up => inTop,
+          CompassMove.down => inBottom,
+        };
+        if (inwardFromEdge) {
+          final blocked = _blocked ?? ctrl.swipeBlocker;
+          if (blocked != null) {
+            _refuse(move, blocked);
+            return;
+          }
+          _unconditional = true;
+          _claimTargetOrBounce(move, sideways, at);
+          return;
+        }
+        if (!ctrl.carouselOn) {
+          _gaveUp = true;
+          return;
+        }
+        pastCarousel = true;
       }
-      final inwardFromEdge = switch (move) {
-        CompassMove.left => inLeft,
-        CompassMove.right => inRight,
-        CompassMove.up => inTop,
-        CompassMove.down => inBottom,
-      };
-      if (!inwardFromEdge) {
-        _gaveUp = true;
-        return;
-      }
-      final blocked = _blocked ?? ctrl.swipeBlocker;
-      if (blocked != null) {
-        _refuse(move, blocked);
-        return;
-      }
-      _unconditional = true;
-      _claimTargetOrBounce(move, sideways, at);
-      return;
     }
 
     if (_oneFingerClaimed) {
@@ -741,7 +763,8 @@ class _CompassGestureLayerState extends State<CompassGestureLayer>
     // The dashboard carousel slides the native dashboard on screen to its
     // next or previous view. The dashboard reads that drag itself. Past
     // its first or last view the swipe is Compass's, as below.
-    if (ctrl.carouselTakes(move)) {
+    if (ctrl.carouselTakes(move) ||
+        (pastCarousel && !ctrl.carouselEnds(move))) {
       _gaveUp = true;
       return;
     }
@@ -771,6 +794,17 @@ class _CompassGestureLayerState extends State<CompassGestureLayer>
             '${_hintWait.inMilliseconds}ms',
           );
         }
+        return;
+      }
+      // The carousel in the page has a view that way, or this page has no
+      // carousel to swipe past.
+      final carousel = hint.carousel;
+      final slides =
+          carousel != null &&
+          ((move == CompassMove.left && carousel.previous) ||
+              (move == CompassMove.right && carousel.next));
+      if (slides || (pastCarousel && carousel == null)) {
+        _gaveUp = true;
         return;
       }
       final owned = sideways ? hint.sideways : hint.vertical;

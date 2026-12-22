@@ -960,7 +960,7 @@ Turn on **Enable dashboard carousel** to move between a dashboard's views with a
 - With **Vertical**, a view taller than the screen scrolls first. Swipe up at its bottom for the next view and swipe down at its top for the previous one.
 - Swipes wait in edit mode and while a popup, a more info dialog or a confirmation is open.
 
-With [Compass](navigation.md), a swipe past the first or last view moves to the Compass view on that side with the Compass swipe animation. The swipe back lands on the view you left. A swipe across the carousel's direction moves between Compass views from any view of the dashboard. When you come back that way, the dashboard opens on its first view. A dashboard opened over the layout by a link moves between its own views only.
+With [Compass](navigation.md), a swipe past the first or last view moves to the Compass view on that side with the Compass swipe animation. It can start anywhere on screen unless **Swipe trigger** is **Two-finger swipe only**. The swipe back lands on the view you left. A swipe across the carousel's direction moves between Compass views from any view of the dashboard. When you come back that way, the dashboard opens on its first view. A dashboard opened over the layout by a link moves between its own views only.
 
 ## Plugins
 

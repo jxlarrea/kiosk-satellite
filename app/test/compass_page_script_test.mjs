@@ -70,6 +70,8 @@ function probePage({
     querySelector() {
       return this._queryHit;
     }
+
+    setPointerCapture() {}
   }
 
   const window = {
@@ -339,7 +341,8 @@ test('pointerdown captures inner shadow targets before mutation and live touchmo
   assert.deepEqual(sent.at(-1)[1], { h: true, v: true, top: true, bottom: true });
   listeners.touchend({ touches: [] });
 
-  // 3. Unknown custom card upgrades via setPointerCapture (gotpointercapture)
+  // 3. Unknown custom card upgrades via setPointerCapture. The capture the
+  // browser gives every touch by itself claims nothing.
   listeners.pointerdown({
     pointerId: 9,
     pointerType: 'touch',
@@ -347,12 +350,13 @@ test('pointerdown captures inner shadow targets before mutation and live touchmo
     defaultPrevented: false,
     composedPath: () => [plainDiv],
   });
-  assert.deepEqual(sent.at(-1)[1], { h: false, v: false, top: true, bottom: true });
-  listeners.gotpointercapture({
+  listeners.gotpointercapture?.({
     pointerId: 9,
     pointerType: 'touch',
     composedPath: () => [plainDiv],
   });
+  assert.deepEqual(sent.at(-1)[1], { h: false, v: false, top: true, bottom: true });
+  plainDiv.setPointerCapture(9);
   assert.deepEqual(sent.at(-1)[1], { h: true, v: true, top: true, bottom: true });
   listeners.touchend({ touches: [] });
 

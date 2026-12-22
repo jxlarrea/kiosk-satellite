@@ -1408,8 +1408,6 @@ class SettingsManager extends Manager {
     'browser.pull_to_refresh',
     'browser.pull_to_refresh_clear_cache',
     'kiosk.disable_pull_to_refresh',
-    'ha.dashboard_carousel',
-    'ha.carousel_over_cards',
   ];
 
   static const _legacyGuestKioskKeys = [

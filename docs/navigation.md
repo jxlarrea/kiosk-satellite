@@ -76,11 +76,20 @@ Two-finger parallel swipes work anywhere on screen while **Enable two-finger swi
 
 When **Swipe trigger** is set to **Anywhere on screen**, a one-finger swipe anywhere on screen also moves Compass unless it starts on a slider, a color picker, a carousel, a map or a card that scrolls sideways, including custom cards that restrict browser panning with CSS `touch-action` (`pan-y`, `pan-x` or `none`). Add `data-ks-no-swipe` to any element on a web page to keep one-finger swipes on that element with the page (or `data-ks-no-swipe="x"` and `data-ks-no-swipe="y"` for horizontal or vertical swipes only). On a dashboard or list that scrolls vertically, scroll to the top or bottom edge first before a one-finger interior swipe moves up or down.
 
+A layout with one view has nowhere to swipe to, so Compass takes no swipes at all. Every touch goes to the view, including pulls from the screen edges and two-finger swipes. This suits a dashboard with its own swipe navigation. Quick Controls can only be left out of the layout while the remote admin is on. The exit gesture opens Settings then.
+
 A swipe only works while the view on screen is the one in the layout. A camera view opened by a doorbell, a ringing alarm, an intercom call, an opened link or the screensaver keeps the swipe off until it closes.
 
-### Native dashboard views
+### Dashboard carousel
 
-With **Enable dashboard carousel** on under **Settings > Native Dashboards > User Interface**, a one-finger interior swipe along its **Swipe direction** moves between the views of a native dashboard. In **Screen edges** mode, pulling inward from a screen edge or swiping with two fingers moves directly to the Compass view on that side. In **Anywhere on screen** mode, swiping past the first or last dashboard view moves to the Compass view on that side. See [Dashboard carousel](native-dashboards.md#dashboard-carousel).
+A dashboard with several views can take one place in the layout. Turn on **Enable dashboard carousel** and a one-finger swipe moves between the views of the dashboard on screen. Swipe past its first or last view to move to the Compass view on that side. The swipe back lands on the dashboard view you left.
+
+Home Assistant dashboards and native dashboards each have their own setting, both off by default:
+
+- **Settings > Home Assistant > User Interface** has the one for Home Assistant dashboards. Swipe left for the next view and right for the previous one. Subviews and views hidden from the signed-in user are skipped. A swipe that starts on a slider, a map, a pop-up or a card with its own swipes stays with that card. Turn on **Capture swipe gestures over cards** to also move from cards that react to swipes, such as a video that fills the view. Sliders, maps, pop-ups and rows that scroll sideways keep their swipes either way.
+- **Settings > Native Dashboards > User Interface** has the one for native dashboards, with a **Swipe direction**. See [Dashboard carousel](native-dashboards.md#dashboard-carousel).
+
+The carousel works from anywhere on screen with **Swipe trigger** set to **Screen edges** or **Anywhere on screen**. In **Screen edges** mode, a pull inward from a screen edge skips the rest of the dashboard and moves straight to the Compass view on that side. A two-finger swipe does the same. With **Two-finger swipe only**, one finger moves between the dashboard's views and two fingers move between Compass views.
 
 ### Plugin overlays
 

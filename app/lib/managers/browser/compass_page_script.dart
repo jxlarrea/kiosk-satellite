@@ -16,6 +16,12 @@
 /// * `top` / `bottom`: every scroller under the finger, the document
 ///   included, is at its top or bottom, so a pull past that edge is the
 ///   kiosk's to take.
+/// * `carousel`: with the dashboard carousel (carousel_script.dart) on and a
+///   dashboard view on screen, whether it has a view before (`p`) and after
+///   (`n`) the one on screen. A sideways swipe toward one is the carousel's.
+///   Past the first or last view it is Compass's.
+///
+/// The carousel reads the same answer, so a touch a card owns moves neither.
 ///
 /// Probes at `pointerdown` (before custom elements mutate or detach inner
 /// shadow nodes) with `touchstart` follow-up, and upgrades the hint if a
@@ -27,29 +33,59 @@ const compassPageScript = r'''
   if (window.__ksCompassProbe) return;
   window.__ksCompassProbe = true;
 
-  var BLOCK = /^(input|textarea|select|video|audio|canvas|iframe)$/;
+  var BLOCK = /^(input|textarea|select)$/;
+  var MEDIA = /^(video|audio|canvas|iframe)$/;
   var SHELL = /^(html|body|home-assistant|home-assistant-main|ha-drawer|mwc-drawer|app-drawer-layout|app-header-layout|partial-panel-resolver|ha-panel-lovelace|hui-root|hui-view-container|hui-view|hui-masonry-view|hui-sections-view|hui-panel-view|hui-sidebar)$/;
   var ROLES = /^(slider|scrollbar|dialog|alertdialog)$/;
   var SIBLING_SLIDER = '.bubble-range-slider, .bubble-range-fill, .range-slider, [role="slider"], input[type="range"]';
 
   var active = null;
 
+  // What the carousel may do with this touch, null while it is off or the
+  // page is not on a view it moves between.
+  function carouselReach() {
+    try {
+      return window.__ksCarouselReach ? window.__ksCarouselReach() : null;
+    } catch (_) { return null; }
+  }
+
+  // Capture swipe gestures over cards: the carousel also takes swipes from
+  // cards that only react to swipes. `hard` is what stays with the page
+  // even then (a slider, a map, a dialog, a scroller).
+  function greedy() {
+    return window.__ksCarouselOverCards === true &&
+        window.__ksCarouselEnabled === true;
+  }
+
+  function sideways(state) {
+    return state.carousel && greedy() ? state.hard : state.h;
+  }
+
   function send(state) {
     try {
       if (window.flutter_inappwebview && window.flutter_inappwebview.callHandler) {
-        window.flutter_inappwebview.callHandler('ksCompassTouch', {
-          h: state.h,
+        var msg = {
+          h: sideways(state),
           v: state.v,
           top: state.top,
           bottom: state.bottom
-        });
+        };
+        if (state.carousel) msg.carousel = state.carousel;
+        window.flutter_inappwebview.callHandler('ksCompassTouch', msg);
       }
     } catch (_) {}
   }
 
-  function upgrade(h, v) {
+  // For the carousel: whether the page owns a sideways swipe of the touch
+  // that is down, as known by now.
+  window.__ksCompassOwnsSideways = function () {
+    return !!active && sideways(active);
+  };
+
+  function upgrade(h, v, hard) {
     if (!active) return;
     var changed = false;
+    if (hard && !active.hard) { active.hard = true; changed = true; }
     if (h && !active.h) { active.h = true; changed = true; }
     if (v && !active.v) { active.v = true; changed = true; }
     if (changed) send(active);
@@ -100,7 +136,9 @@ const compassPageScript = r'''
   }
 
   function ownsControl(n, name, cls) {
-    if (BLOCK.test(name) || n.isContentEditable === true) return true;
+    if (BLOCK.test(name) || MEDIA.test(name) || n.isContentEditable === true) {
+      return true;
+    }
     var role = n.getAttribute ? (n.getAttribute('role') || '') : '';
     if (role && ROLES.test(role)) return true;
     if (n.getAttribute && n.getAttribute('aria-modal') === 'true') return true;
@@ -125,7 +163,9 @@ const compassPageScript = r'''
         cls.indexOf('leaflet') !== -1 ||
         cls.indexOf('mapboxgl') !== -1 ||
         cls.indexOf('maplibregl') !== -1 ||
-        cls.indexOf('bubble-pop-up') !== -1) {
+        cls.indexOf('bubble-pop-up') !== -1 ||
+        cls.indexOf('bubble-backdrop') !== -1 ||
+        cls.indexOf('bubble-scroll-lock') !== -1) {
       return true;
     }
     if ((cls.indexOf('swiper-vertical') !== -1 ||
@@ -164,6 +204,8 @@ const compassPageScript = r'''
 
   function inspectPath(path) {
     var h = false, v = false, top = true, bottom = true;
+    // Told apart from `h` only when the carousel asks for it.
+    var hard = !greedy();
     var scrollers = [];
     for (var i = 0; i < path.length; i++) {
       var n = path[i];
@@ -172,15 +214,17 @@ const compassPageScript = r'''
       var cls = (n.getAttribute && n.getAttribute('class')) || '';
 
       var mask = optOut(n, cls);
-      if (mask & 1) h = true;
+      if (mask & 1) { h = true; hard = true; }
       if (mask & 2) v = true;
 
-      if ((!h || !v) && ownsControl(n, name, cls)) {
+      if ((!h || !v || !hard) && ownsControl(n, name, cls)) {
         h = true;
         v = true;
+        if (!MEDIA.test(name)) hard = true;
       } else if (!h && ownsSideways(n, name, cls)) {
         h = true;
       }
+      if (!hard && hasBackgroundSlider(n, name, cls)) hard = true;
 
       var style = null;
       if (!SHELL.test(name) && (!h || !v)) {
@@ -201,12 +245,13 @@ const compassPageScript = r'''
         }
       }
 
-      if (!h && n.scrollWidth > n.clientWidth + 2) {
+      if ((!h || !hard) && n.scrollWidth > n.clientWidth + 2) {
         if (!style) style = getComputedStyle(n);
         var ox = style.overflowX;
         if (ox === 'auto' || ox === 'scroll' || ox === 'overlay' ||
             n.scrollLeft > 0) {
           h = true;
+          hard = true;
         } else {
           scrollers.push([n, n.scrollLeft || 0]);
         }
@@ -228,7 +273,14 @@ const compassPageScript = r'''
         bottom = false;
       }
     }
-    return { h: h, v: v, top: top, bottom: bottom, scrollers: scrollers };
+    return {
+      h: h,
+      v: v,
+      hard: h && hard,
+      top: top,
+      bottom: bottom,
+      scrollers: scrollers
+    };
   }
 
   function checkDefaultPrevented(e) {
@@ -249,6 +301,7 @@ const compassPageScript = r'''
     var state = inspectPath(path);
     state.pointerId = e.pointerId;
     state.moves = 0;
+    state.carousel = carouselReach();
     active = state;
     if (e.defaultPrevented) {
       state.h = true;
@@ -272,13 +325,14 @@ const compassPageScript = r'''
     }
     if (!active) {
       next.moves = 0;
+      next.carousel = carouselReach();
       active = next;
       send(next);
     } else {
       if (next.scrollers.length && !active.scrollers.length) {
         active.scrollers = next.scrollers;
       }
-      upgrade(next.h, next.v);
+      upgrade(next.h, next.v, next.hard);
     }
     checkDefaultPrevented(e);
   }
@@ -295,29 +349,34 @@ const compassPageScript = r'''
     for (var i = 0; i < list.length; i++) {
       var item = list[i];
       if (Math.abs((item[0].scrollLeft || 0) - item[1]) > 0.5) {
-        upgrade(true, false);
+        upgrade(true, false, true);
         break;
       }
     }
     checkDefaultPrevented(e);
   }
 
-  function onGotPointerCapture(e) {
+  // A card taking the touch for itself. Listening for `gotpointercapture`
+  // does not tell: the browser captures every touch for whatever it landed
+  // on, an empty part of the page included, and fires that event for it.
+  function onCapture(el, id) {
     if (!active || (active.h && active.v)) return;
-    if (e.pointerType && e.pointerType !== 'touch') return;
-    if (active.pointerId != null && e.pointerId != null &&
-        active.pointerId !== e.pointerId) {
-      return;
-    }
-    var t = e.composedPath ? e.composedPath()[0] : e.target;
-    if (!(t instanceof Element)) return;
-    var name = t.localName || '';
-    if (SHELL.test(name) || isViewportShell(t, name)) return;
+    if (active.pointerId != null && active.pointerId !== id) return;
+    var name = el.localName || '';
+    if (SHELL.test(name) || isViewportShell(el, name)) return;
     upgrade(true, true);
   }
 
+  var capture = Element.prototype.setPointerCapture;
+  if (capture) {
+    Element.prototype.setPointerCapture = function (id) {
+      try { onCapture(this, id); } catch (_) {}
+      return capture.apply(this, arguments);
+    };
+  }
+
   function onInput() {
-    if (active && (!active.h || !active.v)) upgrade(true, true);
+    if (active) upgrade(true, true, true);
   }
 
   function onEnd(e) {
@@ -339,7 +398,6 @@ const compassPageScript = r'''
   window.addEventListener('touchmove', onTouchMove, { capture: true, passive: true });
   window.addEventListener('touchend', onEnd, { capture: true, passive: true });
   window.addEventListener('touchcancel', onEnd, { capture: true, passive: true });
-  window.addEventListener('gotpointercapture', onGotPointerCapture, { capture: true, passive: true });
   window.addEventListener('input', onInput, { capture: true, passive: true });
 })();
 ''';

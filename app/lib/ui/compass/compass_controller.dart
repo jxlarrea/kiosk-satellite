@@ -9,6 +9,7 @@ import '../../core/events.dart';
 import '../../core/lifecycle.dart';
 import '../../l10n/messages.dart';
 import '../../managers/alarms/alarm_manager.dart';
+import '../../managers/browser/carousel_script.dart';
 import '../../managers/browser/dashboard_page.dart';
 import '../../managers/browser/visibility_mask_script.dart';
 import '../../managers/camera/models.dart';
@@ -16,6 +17,8 @@ import '../../managers/device/screen_capture.dart';
 import '../../managers/home_assistant/custom_pages.dart';
 import '../../managers/home_assistant/home_assistant_manager.dart';
 import '../../managers/kiosk/kiosk_link.dart';
+import '../../managers/native_dashboards/dashboard_model.dart'
+    show NativeDashboard;
 import '../../managers/navigation/compass_layout.dart';
 import '../../managers/sendspin/music_assistant_api.dart';
 import '../../managers/settings/definitions.dart' as defs;
@@ -105,6 +108,24 @@ class CompassController {
 
   CompassLayout _layout = const CompassLayout();
   CompassLayout get layout => _layout;
+
+  /// Whether the layout holds a view to swipe to. With the center alone
+  /// there is none, so every touch is the view's: no swipe, no bounce and
+  /// nothing at the edges of the screen (issue #2077).
+  final swipes = ValueNotifier<bool>(true);
+
+  /// The size of the layer swipes are read on, for [pageEdge]. Set by
+  /// [CompassGestureLayer].
+  final layerSize = ValueNotifier<Size>(Size.zero);
+
+  /// The width of the edge one-finger swipes start from, as a share of the
+  /// screen, for the dashboard carousel in the page: it leaves a swipe
+  /// pulled in from there to Compass. 0 while no swipe starts at an edge.
+  double get pageEdge {
+    final width = layerSize.value.width;
+    if (!swipes.value || !edgeTrigger || width <= 0) return 0;
+    return edgeWidth / width;
+  }
 
   bool get enabled => true;
   bool get zoom => c.settings.get(defs.navCompassAnimation) != 'slide';
@@ -511,6 +532,7 @@ class CompassController {
   /// close and screensaver hold to Compass. The one in the center also
   /// drops its close button, which would only open it again.
   void _syncViewFlags() {
+    swipes.value = _layout.slots.length > 1;
     final kind = enabled ? currentView.kind : '';
     c.musicLibrary.compassView.value = kind == 'music_library';
     c.calendar.compassView.value = kind == 'calendar';
@@ -616,6 +638,8 @@ class CompassController {
     _clearShots();
     shotsCleared.dispose();
     current.dispose();
+    swipes.dispose();
+    layerSize.dispose();
     planeCovered.dispose();
     overlaysHidden.dispose();
     menuVisible.dispose();
@@ -778,8 +802,40 @@ class CompassController {
   // swipe along its direction slides the native dashboard on screen to
   // its next or previous view. The dashboard reads and draws that swipe
   // itself (NativeDashboardScreen). Compass only stands down for it, and
-  // takes the swipe past the dashboard's first or last view as it always
-  // did.
+  // takes the swipe past the dashboard's first or last view, wherever on
+  // the screen it starts.
+  //
+  // Settings > Home Assistant > User Interface > Enable dashboard carousel
+  // is the same for the page's dashboards. The page reads and draws that
+  // swipe (carousel_script.dart) and says with each touch which ways it
+  // can go ([CompassPageHint.carousel]).
+
+  /// The native dashboard the carousel moves as the Compass view on screen,
+  /// with its view.
+  ({NativeDashboard dashboard, String view})? get _nativeCarousel {
+    final view = currentView;
+    if (!view.isNative) return null;
+    final shown = c.nativeDashboards.carouselShown;
+    return shown != null && shown.dashboard.path == view.path ? shown : null;
+  }
+
+  /// Whether the view on screen has a carousel, so a one-finger swipe away
+  /// from the screen edges may still be Compass's: the one past its first
+  /// or last view.
+  bool get carouselOn => currentView.isDashboard
+      ? c.settings.get(defs.haDashboardCarousel)
+      : _nativeCarousel != null;
+
+  /// Whether a swipe toward [move] goes past the first or last view of the
+  /// carousel on screen. For a dashboard in the page, whether it runs the
+  /// way its views lie: the page's hint has the rest.
+  bool carouselEnds(CompassMove move) {
+    final sideways = move == CompassMove.left || move == CompassMove.right;
+    if (currentView.isDashboard) return carouselOn && sideways;
+    return _nativeCarousel != null &&
+        sideways != c.nativeDashboards.carouselVertical.value &&
+        !carouselTakes(move);
+  }
 
   /// Whether a swipe toward [move] belongs to the dashboard carousel: it
   /// is on, the swipe runs along its direction and the native dashboard
@@ -801,8 +857,15 @@ class CompassController {
   /// The view a Compass swipe toward [move] opens the native dashboard
   /// [view] on, with the dashboard carousel on: its last view when the
   /// swipe comes in from past it, so the swipe back out of a dashboard
-  /// lands on the view it left. Null for the view it starts on.
+  /// lands on the view it left. Null for the view it starts on. A dashboard
+  /// in the page opens on [_lastView], which only the page can name.
   String? carouselEntry(CompassView view, CompassMove move) {
+    if (view.isDashboard) {
+      return move == CompassMove.left &&
+              c.settings.get(defs.haDashboardCarousel)
+          ? _lastView
+          : null;
+    }
     final dashboards = c.nativeDashboards;
     if (!dashboards.carousel.value || !view.isNative) return null;
     final back = dashboards.carouselVertical.value
@@ -813,6 +876,27 @@ class CompassController {
     if (dashboard == null) return null;
     final views = dashboards.carouselViews(dashboard);
     return views.isEmpty ? null : views.last.path;
+  }
+
+  static const _lastView = '*last';
+
+  /// [target], a dashboard view's path, or the path of its dashboard's last
+  /// view in the carousel. [target] itself for a Custom Page, a dashboard
+  /// that builds its own views and a page that does not answer in time.
+  Future<String> _lastViewOf(String target) async {
+    if (isCustomPagePath(target) || !c.browser.canCallAsync) return target;
+    final dashboard = viewRoute(target).split('/').first;
+    if (dashboard.isEmpty) return target;
+    try {
+      final key = await c.browser.callAsync(
+        lastDashboardViewJs(dashboard),
+        timeout: const Duration(milliseconds: 1000),
+      );
+      if (key is String && key.isNotEmpty) return '$dashboard/$key';
+    } catch (_) {
+      // No answer: the view the layout holds.
+    }
+    return target;
   }
 
   // ── Moving ──────────────────────────────────────────────────────────
@@ -969,7 +1053,7 @@ class CompassController {
       case 'menu':
         menuVisible.value = true;
       case 'dashboard':
-        await _showDashboard(view.path);
+        await _showDashboard(view.path, last: part == _lastView);
       case 'music_library':
         await c.commands.execute('openMusicLibrary', const {});
       case 'calendar':
@@ -1162,10 +1246,12 @@ class CompassController {
     return true;
   }
 
-  Future<void> _showDashboard(String path) async {
+  /// With [last] a page that moves opens the dashboard on its last view.
+  Future<void> _showDashboard(String path, {bool last = false}) async {
     _pageMoved = false;
     if (_pageStays(path)) return;
-    final target = path.isEmpty ? homePath : path;
+    var target = path.isEmpty ? homePath : path;
+    if (last && target.isNotEmpty) target = await _lastViewOf(target);
     if (target.isEmpty) {
       if (c.browser.currentUrl != c.browser.pageStartUrl) {
         await c.browser.runJs(_markViewJs);
