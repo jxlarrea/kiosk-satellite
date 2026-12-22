@@ -2,7 +2,7 @@
 
 All notable changes to Kiosk Satellite are documented here. Full release notes for each version are available on the [releases page](https://github.com/jxlarrea/kiosk-satellite/releases).
 
-## Unreleased
+## v2026.12.30 - 2026-12-22
 
 ### Added
 - **Dashboard carousel for Home Assistant dashboards.** Swipe left or right on a Home Assistant dashboard to move between its views, as on a native dashboard. A swipe past the first or last view moves to the Compass view on that side and the swipe back lands on the view you left. Subviews and views hidden from the signed-in user are skipped. Swipes that start on a slider, a map, a pop-up or a card with its own swipes stay with that card, and **Capture swipe gestures over cards** also takes swipes from cards that react to them, such as a video that fills the view. **Enable dashboard carousel** is under **Settings > Home Assistant > User Interface** and off by default, also for a kiosk that had it on before `2026.12.28`. See [Navigation](https://github.com/jxlarrea/kiosk-satellite/blob/main/docs/navigation.md#dashboard-carousel).
