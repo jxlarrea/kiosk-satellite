@@ -127,11 +127,8 @@ class PillLevel {
           0,
           100,
           attr('percentage_step', 1),
-          readOnly || down
-              ? null
-              : (f) => call('fan.set_percentage', {
-                  'percentage': (f * 100).round(),
-                }),
+          // To the nearest of the fan's own speeds.
+          readOnly || down ? null : (f) => fanSpeedAction(s, fanSpeedAt(s, f)),
         );
       case 'climate':
         final lo = own('min_value', attr('min_temp', 7));
@@ -316,6 +313,8 @@ class _PillBodyState extends State<_PillBody> {
       }.contains(s?.domain);
       final info = s?.domain == 'media_player'
           ? VolumeRange.of(_config).textAt(_dragging!)
+          : s?.domain == 'fan'
+          ? '${fanSpeedAt(s, _dragging!)}%'
           : pct
           ? '${(_dragging! * 100).round()}%'
           : '${NumberFormat.decimalPattern().format(v)}'

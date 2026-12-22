@@ -19,6 +19,7 @@ import 'glass_material.dart';
 import 'wood_material.dart';
 import 'light_more_info.dart';
 import 'map_card.dart';
+import 'fan_card.dart';
 import 'vacuum_card.dart';
 import 'vacuum_rooms.dart';
 
@@ -494,7 +495,8 @@ class _MoreInfoDialogState extends State<MoreInfoDialog> {
   /// The state of [s] in Home Assistant's words for the dialog footer.
   String _stateWord(CardScope scope, EntityState? s) {
     if (s == null) return '';
-    return s.domain == 'light' || s.domain == 'cover'
+    // Their level shows on the control above it.
+    return const {'light', 'cover', 'fan'}.contains(s.domain)
         ? scope.manager.stateWord(
             s.domain,
             s.state,
@@ -662,8 +664,7 @@ class _MoreInfoDialogState extends State<MoreInfoDialog> {
       // A fan that takes a speed: a bar across its speeds, off at the
       // start. One that takes none keeps the big toggle.
       case 'fan' when fanHasSpeed(s):
-        final count = fanSpeedCount(s);
-        int speed(double v) => fanSpeeds(count)[fanSpeedIndex(v * 100, count)];
+        int speed(double v) => fanSpeedAt(s, v);
         return _BigSlider(
           key: const ValueKey('fan-speed'),
           feel: scope.feedback,
@@ -677,7 +678,10 @@ class _MoreInfoDialogState extends State<MoreInfoDialog> {
           label: m.attributeName('fan', 'percentage', 'Speed'),
           enabled: !off,
           snap: (v) => speed(v) / 100,
-          onDone: (v) => unawaited(m.runAction(fanSpeedAction(id, speed(v)))),
+          onDone: (v) {
+            if (s == null) return;
+            unawaited(m.runAction(fanSpeedAction(s, speed(v))));
+          },
           shown: (v) =>
               speed(v) > 0 ? '${speed(v)}%' : m.stateWord('fan', 'off'),
         );
@@ -880,31 +884,57 @@ class _MoreInfoDialogState extends State<MoreInfoDialog> {
             LightGroupMembers(scope: scope, members: members),
         ];
       // The power button under a fan's speed bar, as under a light's
-      // brightness.
-      case 'fan' when fanHasSpeed(s):
+      // brightness, with its oscillation and direction beside it and its
+      // preset modes under them. A fan with no speed has the big toggle.
+      case 'fan':
         final on = s?.state == 'on';
-        return [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              _CtrlButton(
-                feel: scope.feedback,
-                theme: t,
-                icon: 'mdi:power',
-                label: m.serviceName(
-                  'fan',
-                  on ? 'turn_off' : 'turn_on',
-                  on ? 'Turn off' : 'Turn on',
-                ),
-                fill: on ? t.controls.onFill(color) : null,
-                onTap: off
-                    ? null
-                    : () => unawaited(
-                        m.runAction(call(on ? 'fan.turn_off' : 'fan.turn_on')),
-                      ),
+        final modes = fanPresetModes(s);
+        final buttons = [
+          if (fanHasSpeed(s))
+            _CtrlButton(
+              feel: scope.feedback,
+              theme: t,
+              icon: 'mdi:power',
+              label: m.serviceName(
+                'fan',
+                on ? 'turn_off' : 'turn_on',
+                on ? 'Turn off' : 'Turn on',
               ),
-            ],
-          ),
+              fill: on ? t.controls.onFill(color) : null,
+              onTap: off
+                  ? null
+                  : () => unawaited(
+                      m.runAction(call(on ? 'fan.turn_off' : 'fan.turn_on')),
+                    ),
+            ),
+          for (final c in fanSwitches(s, fanControls(s)))
+            _CtrlButton(
+              feel: scope.feedback,
+              theme: t,
+              icon: c.icon,
+              label: fanAttributeLabel(scope, c.field, c.value),
+              fill: c.on ? t.controls.onFill(color) : null,
+              onTap: off
+                  ? null
+                  : () => unawaited(
+                      m.runAction(call('fan.${c.service}', c.data)),
+                    ),
+            ),
+        ];
+        return [
+          if (buttons.isNotEmpty)
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              spacing: 12,
+              children: buttons,
+            ),
+          if (modes.isNotEmpty)
+            FanPresetDropdown(
+              scope: scope,
+              state: s,
+              modes: modes,
+              title: m.attributeName('fan', 'preset_mode', 'Preset mode'),
+            ),
         ];
       case 'cover':
         Widget button(String icon, String service, String fallback) =>
@@ -998,7 +1028,10 @@ class _MoreInfoDialogState extends State<MoreInfoDialog> {
             if (climateModeFeatures[type] case final spec?
                 when features == null || features & spec.bit != 0)
               if (s?.attributes[spec.list] case final List raw)
-                if ([for (final item in raw) if (item is String) item]
+                if ([
+                      for (final item in raw)
+                        if (item is String) item,
+                    ]
                     case final modes when modes.isNotEmpty)
                   ModeDropdown(
                     key: ValueKey('climate-${spec.field}'),
@@ -2466,10 +2499,7 @@ class _ThermostatState extends State<_Thermostat> {
             SizedBox(height: compact ? 4 : 10),
             Text(
               '${m.attributeName('climate', 'current_temperature', 'Current temperature')} ${_shown(current)}',
-              style: TextStyle(
-                fontSize: compact ? 12.5 : 13.5,
-                color: t.muted,
-              ),
+              style: TextStyle(fontSize: compact ? 12.5 : 13.5, color: t.muted),
             ),
           ],
         ],

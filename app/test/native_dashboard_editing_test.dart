@@ -223,7 +223,24 @@ void main() {
       'light-color-temp',
       'toggle',
     ]);
-    expect(tileFeaturesFor('fan.a'), ['fan-speed', 'toggle']);
+    expect(tileFeaturesFor('fan.a'), [
+      'fan-speed',
+      'fan-preset-modes',
+      'fan-oscillate',
+      'fan-direction',
+      'toggle',
+    ]);
+    expect(tileFeaturesFor('fan.a', {'supported_features': 1 | 8}), [
+      'fan-speed',
+      'fan-preset-modes',
+      'toggle',
+    ]);
+    expect(tileFeaturesFor('fan.a', {'supported_features': 2 | 4}), [
+      'fan-speed',
+      'fan-oscillate',
+      'fan-direction',
+      'toggle',
+    ]);
     expect(tileFeaturesFor('switch.a'), ['toggle']);
     expect(tileFeaturesFor('sensor.a'), isEmpty);
     expect(tileFeaturesFor('climate.a'), [

@@ -22,6 +22,7 @@ import '../../managers/settings/definitions.dart' as defs;
 import '../entity_picker.dart';
 import 'clock_card.dart' show clockCardFont;
 import 'cover_card.dart';
+import 'fan_card.dart';
 import 'vacuum_card.dart';
 import 'dashboard_editor.dart' show cardTypeName;
 import 'dashboard_layout.dart';
@@ -264,8 +265,9 @@ Color? settingColor(Object? value) {
   return namedCardColors[value];
 }
 
-/// The attribute listing a climate mode feature's modes, and the one
-/// holding the current mode (null for the HVAC mode, the entity's state).
+/// The attribute listing the modes of a climate's or a fan's mode feature,
+/// and the one holding the current mode (null for the HVAC mode, the
+/// entity's state).
 const climateModeLists = <String, (String, String?)>{
   'climate-hvac-modes': ('hvac_modes', null),
   'climate-fan-modes': ('fan_modes', 'fan_mode'),
@@ -275,6 +277,7 @@ const climateModeLists = <String, (String, String?)>{
     'swing_horizontal_mode',
   ),
   'climate-preset-modes': ('preset_modes', 'preset_mode'),
+  'fan-preset-modes': ('preset_modes', 'preset_mode'),
 };
 
 /// The features a card's entity offers. With the entity's [attributes], a
@@ -2239,7 +2242,13 @@ List<SettingGroup> cardSettings(
         value: textOf(card['color']),
         apply: (v) => set('color', v),
       ),
-    ] else if (const {'tile', 'button', 'cover', 'vacuum'}.contains(type)) ...[
+    ] else if (const {
+      'tile',
+      'button',
+      'cover',
+      'fan',
+      'vacuum',
+    }.contains(type)) ...[
       SettingRow(
         id: 'icon',
         kind: 'icon',
@@ -2269,6 +2278,22 @@ List<SettingGroup> cardSettings(
             ('vertical', l.nativeDashboardsVertical),
             ('compact', l.mediaCompact),
             ('large', l.nativeDashboardsLarge),
+          ],
+          apply: (v) => set('layout', v == 'horizontal' ? null : v),
+        )
+      // A Fan card's: the same first three, and its speed as a ring around
+      // a large icon.
+      else if (type == 'fan')
+        SettingRow(
+          id: 'layout',
+          kind: 'select',
+          title: l.nativeDashboardsLayout,
+          value: fanLayoutOf(card),
+          options: [
+            ('horizontal', l.nativeDashboardsHorizontal),
+            ('vertical', l.nativeDashboardsVertical),
+            ('compact', l.mediaCompact),
+            ('ring', l.nativeDashboardsGaugeRing),
           ],
           apply: (v) => set('layout', v == 'horizontal' ? null : v),
         )
@@ -2338,7 +2363,7 @@ List<SettingGroup> cardSettings(
             v == 'last_changed' ? 'last_changed' : null,
           ),
         ),
-      if (type == 'cover' || type == 'vacuum')
+      if (const {'cover', 'fan', 'vacuum'}.contains(type))
         // mushroom-cover-card's secondary_info, and mushroom-vacuum-card's.
         SettingRow(
           id: 'secondary_info',
@@ -2357,8 +2382,9 @@ List<SettingGroup> cardSettings(
           apply: (v) => set('secondary_info', v == 'state' ? null : v),
         ),
       // The icon sways while the vacuum cleans and fades in and out on its
-      // way back, as mushroom-vacuum-card's icon_animation.
-      if (type == 'vacuum')
+      // way back, as mushroom-vacuum-card's icon_animation. A fan's turns
+      // while it runs.
+      if (type == 'vacuum' || type == 'fan')
         toggle(
           'icon_animation',
           l.nativeDashboardsVacuumAnimateIcon,
@@ -2617,6 +2643,92 @@ List<SettingGroup> cardSettings(
             placeholder: l.entityPickerChoose,
             allowClear: true,
             apply: (v) => set('battery_entity', v),
+          ),
+        ];
+
+  // The controls a fan shows, of those it supports once it is known and
+  // its layout has room for. All of them follows the fan.
+  final fanOffered = type != 'fan'
+      ? const <String>[]
+      : () {
+          final attributes = switch (card['entity']) {
+            final String id => manager?.entities[id]?.attributes,
+            _ => null,
+          };
+          final can = attributes == null
+              ? fanControlNames
+              : fanControls(
+                  EntityState(
+                    entityId: 'fan.x',
+                    state: 'off',
+                    attributes: attributes,
+                  ),
+                );
+          final own = card['controls'];
+          final compact = fanLayoutOf(card) == 'compact';
+          return [
+            for (final name in fanControlNames)
+              if (!compact || fanCompactControls.contains(name))
+                if (can.contains(name) || (own is List && own.contains(name)))
+                  name,
+          ];
+        }();
+  final fanRows = type != 'fan'
+      ? const <SettingRow>[]
+      : [
+          SettingRow(
+            id: 'controls',
+            kind: 'chips',
+            title: l.nativeDashboardsControls,
+            value: switch (card['controls']) {
+              final List own => [
+                for (final name in fanOffered)
+                  if (own.contains(name)) name,
+              ],
+              _ => fanOffered,
+            },
+            options: [
+              for (final name in fanOffered)
+                (
+                  name,
+                  switch (name) {
+                    'speed' => l.nativeDashboardsFanSpeed,
+                    'preset_modes' => l.nativeDashboardsPresetModes,
+                    'oscillate' => l.nativeDashboardsFanOscillation,
+                    'direction' => l.nativeDashboardsFanDirection,
+                    _ => l.nativeDashboardsPowerButton,
+                  },
+                ),
+            ],
+            // An empty list stays, for a card with no controls, where every
+            // other emptied list is taken off its card. The controls this
+            // layout or this fan has no place for keep their choice.
+            apply: (v) {
+              final picked = v is List ? v : const <Object?>[];
+              final own = card['controls'];
+              final next = [
+                for (final name in fanControlNames)
+                  if (fanOffered.contains(name)
+                      ? picked.contains(name)
+                      : own is! List || own.contains(name))
+                    name,
+              ];
+              return next.length == fanControlNames.length
+                  ? set('controls', null)
+                  : {...card, 'controls': next};
+            },
+          ),
+          // The light of a ceiling fan, an entity of its own in Home
+          // Assistant.
+          SettingRow(
+            id: 'light_entity',
+            kind: 'entity',
+            title: l.nativeDashboardsLightCard,
+            value: textOf(card['light_entity']),
+            domains: const ['light', 'switch'],
+            placeholder: l.entityPickerChoose,
+            allowClear: true,
+            apply: (v) => set('light_entity', v),
           ),
         ];
 
@@ -3047,6 +3159,9 @@ List<SettingGroup> cardSettings(
           'cover-open-close' => l.nativeDashboardsCoverOpenClose,
           'select-options' => l.nativeDashboardsSelectOptions,
           'fan-speed' => l.nativeDashboardsFanSpeed,
+          'fan-preset-modes' => l.nativeDashboardsPresetModes,
+          'fan-oscillate' => l.nativeDashboardsFanOscillation,
+          'fan-direction' => l.nativeDashboardsFanDirection,
           'light-color-temp' => l.nativeDashboardsFeatureLightColorTemp,
           'cover-position' => l.nativeDashboardsFeatureCoverPosition,
           'toggle' => l.nativeDashboardsFeatureToggle,
@@ -3111,8 +3226,8 @@ List<SettingGroup> cardSettings(
               : withFeature(f, 'commands', v),
           parent: 'feature:$f',
         ),
-      // A climate mode feature: a dropdown or buttons, and which of the
-      // entity's modes it offers.
+      // A climate's or a fan's mode feature: a dropdown or buttons, and
+      // which of the entity's modes it offers.
       if (featureOn.contains(f) && climateModeLists.containsKey(f))
         ...() {
           final (list, field) = climateModeLists[f]!;
@@ -3129,7 +3244,7 @@ List<SettingGroup> cardSettings(
               ? m
               : field == null
               ? manager.stateWord('climate', m)
-              : manager.attributeWord('climate', field, m);
+              : manager.attributeWord(f.split('-').first, field, m);
           return [
             SettingRow(
               id: 'style:$f',
@@ -3302,6 +3417,7 @@ List<SettingGroup> cardSettings(
         'picture-entity',
         'picture',
         'cover',
+        'fan',
         'vacuum',
         'template',
         'gauge',
@@ -3357,7 +3473,14 @@ List<SettingGroup> cardSettings(
     card['color_rules'],
     options: [
       if (cardDrawsRuledIcon(card)) ('icon', l.intercomCallButtonIcon),
-      if (const {'tile', 'button', 'cover', 'vacuum', 'pill'}.contains(type) ||
+      if (const {
+            'tile',
+            'button',
+            'cover',
+            'fan',
+            'vacuum',
+            'pill',
+          }.contains(type) ||
           rowsRuled)
         ('color', l.nativeDashboardsIconColor),
       if (type != 'entities' &&
@@ -3438,6 +3561,8 @@ List<SettingGroup> cardSettings(
       SettingGroup('controls', l.nativeDashboardsControls, controls),
     if (type == 'vacuum')
       SettingGroup('controls', l.nativeDashboardsControls, vacuumControls),
+    if (type == 'fan')
+      SettingGroup('controls', l.nativeDashboardsControls, fanRows),
     if (type == 'light') ...[
       SettingGroup('controls', l.nativeDashboardsControls, lightControls),
       SettingGroup('scenes', l.nativeDashboardsTemplateScenes, [lightScenes]),
@@ -5111,6 +5236,7 @@ const ruledIconCardTypes = {
   'tile',
   'button',
   'cover',
+  'fan',
   'vacuum',
   'pill',
   'light',

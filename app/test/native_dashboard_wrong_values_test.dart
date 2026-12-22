@@ -118,6 +118,11 @@ final _samples = <String, Map<String, Object?>>{
         'hvac_modes': ['heat'],
       },
       {
+        'type': 'fan-preset-modes',
+        'style': 'icons',
+        'preset_modes': ['auto'],
+      },
+      {
         'type': 'alarm-modes',
         'modes': ['armed_home', 'disarmed'],
       },
@@ -304,6 +309,16 @@ final _samples = <String, Map<String, Object?>>{
     'entities': [_row, 'sensor.b'],
     'show_fan_speed': true,
     'battery_entity': 'sensor.a',
+    'icon_animation': true,
+    'tap_action': _tap,
+    'hold_action': _hold,
+  },
+  'fan': {
+    'entity': 'fan.a',
+    'layout': 'ring',
+    'secondary_info': 'last-changed',
+    'controls': ['speed', 'preset_modes', 'oscillate', 'direction', 'power'],
+    'light_entity': 'light.a',
     'icon_animation': true,
     'tap_action': _tap,
     'hold_action': _hold,
@@ -829,6 +844,18 @@ void main() {
             'swing_horizontal_modes': ['on', 'off'],
             'preset_modes': ['eco', 'away'],
             'supported_features': 441,
+          },
+        },
+        'fan.a': {
+          's': 'on',
+          'a': {
+            'percentage': 33,
+            'percentage_step': 33.3,
+            'oscillating': true,
+            'direction': 'reverse',
+            'preset_mode': 'auto',
+            'preset_modes': ['auto', 'sleep'],
+            'supported_features': 63,
           },
         },
         'weather.a': {

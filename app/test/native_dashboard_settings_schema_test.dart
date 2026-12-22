@@ -5,6 +5,7 @@ import 'package:kiosk_satellite/managers/native_dashboards/dashboard_model.dart'
 import 'package:kiosk_satellite/ui/native_dashboard/dashboard_skins.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/dashboard_theme.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/settings_schema.dart';
+import 'package:kiosk_satellite/ui/native_dashboard/fan_card.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/vacuum_card.dart';
 
 void main() {
@@ -1028,6 +1029,101 @@ void main() {
       {'type': 'cover-position'},
     ]);
     expect(of(tileAsks, 'confirm_close:$f').apply!(false), feature);
+  });
+
+  testWidgets('a Fan card picks its layout, controls and light, and a Tile the '
+      'features of its fan', (tester) async {
+    final context = await contextOf(tester);
+    List<String> ids(Map<String, Object?> card) => [
+      for (final g in cardSettings(context, card, h24: false))
+        for (final r in g.rows) r.id,
+    ];
+    SettingRow of(Map<String, Object?> card, String id) =>
+        row(cardSettings(context, card, h24: false), id);
+
+    final card = <String, Object?>{'type': 'fan', 'entity': 'fan.bedroom'};
+    expect(
+      ids(card),
+      containsAll([
+        'entity',
+        'icon',
+        'color',
+        'layout',
+        'secondary_info',
+        'icon_animation',
+        'controls',
+        'light_entity',
+      ]),
+    );
+    expect(of(card, 'entity').domains, ['fan']);
+    final layout = of(card, 'layout');
+    expect((layout.kind, layout.value), ('select', 'horizontal'));
+    expect(layout.options, [
+      ('horizontal', 'Horizontal'),
+      ('vertical', 'Vertical'),
+      ('compact', 'Compact'),
+      ('ring', 'Ring'),
+    ]);
+    final ring = layout.apply!('ring');
+    expect(ring['layout'], 'ring');
+    expect(of(ring, 'layout').apply!('horizontal'), card);
+    expect(of(card, 'icon_animation').value, isFalse);
+    expect(of(card, 'icon_animation').apply!(true)['icon_animation'], isTrue);
+    final light = of(card, 'light_entity');
+    expect(
+      (light.kind, light.title, light.allowClear),
+      ('entity', 'Light', true),
+    );
+    expect(light.domains, ['light', 'switch']);
+    final lit = light.apply!('light.bedroom');
+    expect(lit['light_entity'], 'light.bedroom');
+    expect(of(lit, 'light_entity').apply!(null), card);
+
+    // Every control until some are left out.
+    final controls = of(card, 'controls');
+    expect((controls.kind, controls.title), ('chips', 'Controls'));
+    expect(controls.value, fanControlNames);
+    expect(controls.options, [
+      ('speed', 'Fan speed'),
+      ('preset_modes', 'Preset modes'),
+      ('oscillate', 'Oscillation'),
+      ('direction', 'Direction'),
+      ('power', 'Power button'),
+    ]);
+    final two = controls.apply!(['power', 'speed']);
+    expect(two['controls'], ['speed', 'power']);
+    expect(of(two, 'controls').apply!(fanControlNames), card);
+    // None of them stays a card with none.
+    final none = controls.apply!(const <String>[]);
+    expect(none['controls'], isEmpty);
+    expect(of(none, 'controls').value, isEmpty);
+    // A compact card has room for two, and the others keep their choice.
+    final compact = {...card, 'layout': 'compact'};
+    expect(
+      [for (final o in of(compact, 'controls').options) o.$1],
+      ['speed', 'power'],
+    );
+    expect(of(compact, 'controls').apply!(['speed'])['controls'], [
+      'speed',
+      'preset_modes',
+      'oscillate',
+      'direction',
+    ]);
+
+    // A Tile's preset modes are a list or buttons.
+    final tile = <String, Object?>{'type': 'tile', 'entity': 'fan.bedroom'};
+    expect(of(tile, 'feature:fan-preset-modes').title, 'Preset modes');
+    expect(of(tile, 'feature:fan-oscillate').title, 'Oscillation');
+    expect(of(tile, 'feature:fan-direction').title, 'Direction');
+    expect(ids(tile), isNot(contains('style:fan-preset-modes')));
+    final modes = of(tile, 'feature:fan-preset-modes').apply!(true);
+    expect(modes['features'], [
+      {'type': 'fan-preset-modes'},
+    ]);
+    expect(of(modes, 'style:fan-preset-modes').apply!('icons')['features'], [
+      {'type': 'fan-preset-modes', 'style': 'icons'},
+    ]);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('a Vacuum card picks its layout, buttons, fan speed and battery, '

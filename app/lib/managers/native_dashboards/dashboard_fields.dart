@@ -545,6 +545,9 @@ const _tileFeatures = Field(
           'cover-position',
           'select-options',
           'fan-speed',
+          'fan-preset-modes',
+          'fan-oscillate',
+          'fan-direction',
           'toggle',
           'climate-hvac-modes',
           'target-temperature',
@@ -555,8 +558,8 @@ const _tileFeatures = Field(
           'media-player-volume-slider',
         ],
       ),
-      // HVAC modes: buttons or a dropdown. Numeric input: buttons or a
-      // slider.
+      // HVAC and preset modes: buttons or a dropdown. Numeric input:
+      // buttons or a slider.
       'style': Field('s', values: ['icons', 'dropdown', 'buttons', 'slider']),
       // Media player volume: the part of the range the bar covers, in
       // percent.
@@ -564,6 +567,8 @@ const _tileFeatures = Field(
       'max_value': Field('n', min: 0, max: 100),
       'step': Field('n', min: 0.001),
       'hvac_modes': _textList,
+      // Fan preset modes: the modes to show.
+      'preset_modes': _textList,
       // Cover open and close: the buttons that ask first.
       'confirmation': _coverConfirmation,
       // Vacuum commands: the buttons to show.
@@ -780,6 +785,21 @@ final Map<String, Map<String, Field>> cardFields = {
     'entities': _rows(),
     'show_fan_speed': _flag,
     'battery_entity': _entity,
+    'icon_animation': _flag,
+    ..._tapAndHold,
+  },
+  'fan': const {
+    'entity': _entity,
+    'layout': Field('s', values: ['horizontal', 'vertical', 'compact', 'ring']),
+    'secondary_info': Field('s', values: ['state', 'last-changed', 'none']),
+    'controls': Field(
+      'l',
+      items: Field(
+        's',
+        values: ['speed', 'preset_modes', 'oscillate', 'direction', 'power'],
+      ),
+    ),
+    'light_entity': _entity,
     'icon_animation': _flag,
     ..._tapAndHold,
   },

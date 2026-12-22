@@ -92,7 +92,7 @@ A setting with a number has a minus and a plus button around it. Tap the number 
 
 | Group | Cards |
 | --- | --- |
-| Controls | Tile, Pill, Light, Thermostat, Cover, Vacuum, Button, Mini media player, Timers and Time Alarm |
+| Controls | Tile, Pill, Light, Thermostat, Cover, Fan, Vacuum, Button, Mini media player, Timers and Time Alarm |
 | Information | Sensor, Statistic, Gauge, Entities, Mini graph, Clock and weather, Digital clock, Calendar, To-do, Energy flow, Camera, Glance, Badges, Map and Template |
 | Layout | Heading, Separator, Navigation, Picture, Markdown, Stack, Grid, Swipe, Tabs and Popup |
 
@@ -104,7 +104,7 @@ Cards from plugins join the group their plugin picks. Each card's settings follo
 | --- | --- |
 | Light | **Light brightness**, **Light color temperature** and **Toggle** |
 | Cover | **Cover open and close** and **Cover position** |
-| Fan | **Fan speed** and **Toggle** |
+| Fan | **Fan speed**, **Preset modes**, **Oscillation**, **Direction** and **Toggle** |
 | Thermostat | **HVAC modes** and **Target temperature** |
 | Lock | **Lock commands** |
 | Vacuum | **Vacuum commands** |
@@ -118,6 +118,8 @@ Cards from plugins join the group their plugin picks. Each card's settings follo
 - **Cover position** is a bar from closed to open. It is listed only for a cover that takes a position.
 - **Cover open and close** shows an open, a stop and a close button. **Ask before opening** and **Ask before closing** under it make that button ask first, as described under [Tap and hold](#tap-and-hold).
 - **Toggle** shows an off button and an on button.
+- **Fan speed** shows a button for each speed or a bar, as described below. **Preset modes** shows the fan's modes, such as Auto and Sleep, as a dropdown or as buttons, and **Modes** picks which ones.
+- **Oscillation** and **Direction** each show two buttons, one for each way the fan can run. They are listed only for a fan that supports them, and so is **Preset modes**.
 - **HVAC modes** shows the thermostat's modes as a dropdown or as buttons, and **Modes** picks which ones. **Target temperature** shows the target between a step down and a step up. A thermostat that holds a range, as in heat and cool, shows its low and its high target side by side.
 - **Lock commands** shows a lock button and an unlock button.
 - **Vacuum commands** shows a button for each command the vacuum supports: start or pause, stop, clean spot, clean rooms, locate and return to dock. **Buttons** under it picks which ones. The [Vacuum card](#vacuum-card) describes how each button behaves.
@@ -132,7 +134,7 @@ A Cover card's **Position slider** fills as the cover opens. Turn on **Invert sl
 
 A Thermostat card shows the target temperature on a ring, with a step down and a step up beside it. A thermostat that holds a range, as in heat and cool, shows its low and its high target on the ring instead, each with a knob of its own. Drag a knob to move that target, or tap the low or the high target in the middle of the ring to pick the one the step buttons move. The low target stops at the high one. The **Compact** layout and the thermostat's more info show both targets the same way.
 
-A fan's Tile card can show **Fan speed** under its name. A fan with four speeds or fewer gets a button for off and one for each speed, with the speed it runs at filled in. A fan with more speeds gets a bar to drag, which stops at the nearest speed. Each speed is sent as the percentage Home Assistant reports for it, rounded down, such as 16% for the first of six speeds. A fan's more info has the same bar and a power button. A fan with no speed control keeps its on and off toggle.
+A fan's Tile card can show **Fan speed** under its name. A fan with four speeds or fewer gets a button for off and one for each speed, with the speed it runs at filled in. A fan with more speeds gets a bar to drag, which stops at the nearest speed. Each speed is sent as the percentage Home Assistant reports for it, rounded down, such as 16% for the first of six speeds. A fan with no speed control has an off and an on button. The [Fan card](#fan-card) has every control of a fan on one card.
 
 A lock shows its state's color whether it is locked or not: green while locked, red while unlocked or jammed and orange while it locks or unlocks. A battery sensor is green from 70%, orange from 30% and red under that, and its icon follows the charge. Both apply in every theme and on Tile, Pill, Entities, Glance and Badges cards. [Colors and icons by state](#colors-and-icons-by-state) replaces these colors with others.
 
@@ -194,7 +196,7 @@ Tap **Add color or icon**, pick an **Icon**, an **Icon color**, a **Background c
 - The entries are checked in order. The icon is the first **Icon** whose conditions are met, the icon's color is the first **Icon color** and the background is the first **Background color**. While none is met, the card keeps its own icon and colors.
 - An icon color from this list shows whatever the state, also while the entity is off.
 - An icon from this list shows in place of the card's own icon. Where the card shows entity pictures, it shows in place of a person's photo too.
-- Tile, Button, Cover, Vacuum and Pill cards take an icon and both colors. Light, Statistic and Mini graph cards take an icon and a background color. So does a Thermostat card with **Compact style** on, since its dial has no icon. Other cards that have a **Background color** take only that one.
+- Tile, Button, Cover, Fan, Vacuum and Pill cards take an icon and both colors. Light, Statistic and Mini graph cards take an icon and a background color. So does a Thermostat card with **Compact style** on, since its dial has no icon. Other cards that have a **Background color** take only that one.
 - On an Entities, Glance or Badges card, the list applies to each entity by its own state, so one list covers every window on a Badges card. Entities and Glance cards change the icon and its color. A badge takes a background color too.
 - A badge also has **Colors and icons by state** of its own in its settings, for one badge that follows other colors or icons than the rest. They are checked before the card's. A condition with no entity picked reads the badge's entity.
 
@@ -429,6 +431,28 @@ Flow and List are as tall as what they show, and Compact is always one row. With
 A tap on a circle or a row opens more info for its sensor. A **Tap** action of the card's own under **Actions** runs on a tap anywhere on the card in its place, such as a link to a view with more energy cards.
 
 In a dashboard's code the card is `type: energy-flow` with `layout` (`flow`, `list` or `compact`), `title`, `period` (written as the Statistic card's, such as `calendar: {period: day}` for today, and left out for now), `source` (`energy` for Home Assistant's Energy settings, left out for the card's own sensors), the objects `grid`, `solar`, `battery`, `home`, `low_carbon`, `gas` and `water`, the list `devices`, and `dots`, `idle_lines`, `line_width`, `circle_width`, `sort_devices`, `kilo_from`, `kw_decimals` and `max_power`. Each part's sensor is its `entity`.
+
+### Fan card
+
+A Fan card shows a fan's icon, name and speed with the controls the fan supports. It can also show the light of a ceiling fan.
+
+| Layout | What it shows |
+| --- | --- |
+| Horizontal | The icon beside the name with the power button at the end and the other controls in rows under them. |
+| Vertical | The icon over the name with the controls in rows under them. |
+| Compact | One row, with the speed, the light and the power button beside the name. A new compact card spans the section. On a narrow card the speed is left out first, then the light. |
+| Ring | The speed as a ring around a large icon. Drag along the ring to set the speed. |
+
+- **Controls** picks what shows: **Fan speed**, **Preset modes**, **Oscillation**, **Direction** and **Power button**. Only the ones the fan supports are listed. The Compact layout has the speed and the power button.
+- **Fan speed** is a button for off and one for each speed on a fan with four speeds or fewer, and a bar to drag on a fan with more. The bar and the ring stop at the fan's own speeds. If the fan runs in a preset mode that reports no speed, such as Auto on an air purifier, no speed is picked.
+- **Direction** is one button that is lit while the fan runs in reverse. **Oscillation** is one button that is lit while the fan turns from side to side.
+- **Light** picks the light of a ceiling fan, which is an entity of its own in Home Assistant. It takes a light or a switch. Its button turns it on and off, and a hold on the button opens the light's more info. A light that dims has its brightness beside the button, except in the Compact layout.
+- **Animate icon** turns the icon while the fan runs, faster at a higher speed and the other way in reverse. It is off unless you turn it on.
+- **Secondary info** picks what shows under the name: the state, when it last changed or nothing. The state is the speed while the fan runs, followed by its preset mode.
+
+A new card is as tall as its controls. If you set its **Rows**, the controls that do not fit are left out from the end. A tap on the card opens the fan's more info. In a dashboard's code the keys are `layout`, `controls` (a list of `speed`, `preset_modes`, `oscillate`, `direction` and `power`), `light_entity`, `icon_animation` and `secondary_info`.
+
+A fan also works on the Tile, Button, Pill, Entities, Glance and Badges cards. A Pill card of the **Slider** type sets the fan's speed.
 
 ### Vacuum card
 
@@ -684,6 +708,8 @@ A light's more info works as Home Assistant's does:
 - A light group lists its lights under its own controls. Each row has the light's name, its state and its brightness slider, or a switch when the light does not dim. A tap on a row's icon turns that light on or off. A tap on the row opens that light's own more info, with its color controls, and the arrow at the top goes back to the group. Lights hidden in Home Assistant are left out, as in Home Assistant's dialog.
 
 A climate entity's more info has its target temperature, chips for its HVAC modes and dropdowns for its preset, fan, swing and horizontal swing modes when the entity supports them.
+
+A fan's more info has a bar for its speed, which stops at the fan's own speeds, and a power button. Buttons for its oscillation and its direction stand beside the power button and a dropdown under them has its preset modes, when the fan supports them.
 
 A vacuum's more info has a button for each command the vacuum supports and its fan speed, which opens the list of the others. For a vacuum that can clean by area, **Clean rooms** opens its rooms to pick which ones to clean.
 

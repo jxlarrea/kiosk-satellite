@@ -7,6 +7,7 @@ import '../../managers/native_dashboards/entity_store.dart';
 import '../mdi_icon.dart';
 import 'dashboard_cards.dart';
 import 'dial_cards.dart';
+import 'fan_card.dart';
 import 'light_more_info.dart';
 import 'vacuum_card.dart';
 import 'volume_range.dart';
@@ -17,6 +18,9 @@ import 'volume_range.dart';
 /// itself.
 const tileFeatureWidgets = {
   'toggle',
+  'fan-preset-modes',
+  'fan-oscillate',
+  'fan-direction',
   'climate-hvac-modes',
   'target-temperature',
   'cover-position',
@@ -40,6 +44,36 @@ Widget tileFeature(
   final domain = entity?.split('.').first;
   return switch (feature['type']) {
     'toggle' => _ToggleFeature(scope, entity, s, color),
+    'fan-preset-modes' when domain == 'fan' => _FanPresetFeature(
+      scope,
+      feature,
+      s,
+      color,
+    ),
+    // Oscillation and direction: a button for each way, the one the fan
+    // runs filled.
+    'fan-oscillate' when domain == 'fan' => _FanEitherFeature(
+      scope: scope,
+      state: s,
+      color: color,
+      field: 'oscillating',
+      service: 'oscillate',
+      choices: const [
+        (false, 'mdi:arrow-oscillating-off'),
+        (true, 'mdi:arrow-oscillating'),
+      ],
+    ),
+    'fan-direction' when domain == 'fan' => _FanEitherFeature(
+      scope: scope,
+      state: s,
+      color: color,
+      field: 'direction',
+      service: 'set_direction',
+      choices: const [
+        ('reverse', 'mdi:rotate-left'),
+        ('forward', 'mdi:rotate-right'),
+      ],
+    ),
     'climate-hvac-modes' when domain == 'climate' => _HvacModesFeature(
       scope,
       feature,
@@ -183,6 +217,94 @@ class _ToggleFeature extends StatelessWidget {
         color: color,
         onTap: send('turn_on'),
       ),
+    ]);
+  }
+}
+
+/// Fan preset modes: a dropdown of the fan's modes, or a button for each
+/// with `style: icons`, as Home Assistant's fan-preset-modes feature.
+/// `preset_modes` on the feature picks which ones show.
+class _FanPresetFeature extends StatelessWidget {
+  const _FanPresetFeature(this.scope, this.feature, this.state, this.color);
+  final CardScope scope;
+  final Map<String, Object?> feature;
+  final EntityState? state;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = state;
+    final own = feature['preset_modes'];
+    final modes = [
+      for (final m in fanPresetModes(s))
+        if (own is! List || own.contains(m)) m,
+    ];
+    // A dropdown, or past six modes buttons would not fit.
+    if (feature['style'] != 'icons' || modes.length > 6) {
+      return FanPresetDropdown(scope: scope, state: s, modes: modes);
+    }
+    final icons = [for (final m in modes) fanPresetIcon(m)];
+    // Icons only when every mode has one, else Home Assistant's words.
+    final withIcons = icons.every((i) => i != null);
+    final current = s?.attributes['preset_mode'];
+    final down = s == null || s.unavailable;
+    return _buttons([
+      for (final (i, mode) in modes.indexed)
+        ModeButton(
+          key: ValueKey('fan-preset-$mode'),
+          scope: scope,
+          icon: withIcons ? icons[i] : null,
+          label: scope.manager.attributeWord('fan', 'preset_mode', mode),
+          on: !down && s.state == 'on' && current == mode,
+          color: color,
+          onTap: down
+              ? null
+              : scope.tapped(
+                  () => callFan(scope, s, 'set_preset_mode', {
+                    'preset_mode': mode,
+                  }),
+                ),
+        ),
+    ]);
+  }
+}
+
+/// A fan's oscillation or its direction as Home Assistant's features of
+/// the same name: a button for each of its two [choices], the one the
+/// fan's attribute [field] is at filled.
+class _FanEitherFeature extends StatelessWidget {
+  const _FanEitherFeature({
+    required this.scope,
+    required this.state,
+    required this.color,
+    required this.field,
+    required this.service,
+    required this.choices,
+  });
+  final CardScope scope;
+  final EntityState? state;
+  final Color color;
+  final String field;
+  final String service;
+  final List<(Object value, String icon)> choices;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = state;
+    final down = s == null || s.unavailable;
+    return _buttons([
+      for (final (value, icon) in choices)
+        ModeButton(
+          key: ValueKey('fan-$field-$value'),
+          scope: scope,
+          icon: icon,
+          label: fanAttributeLabel(scope, field, value),
+          on: !down && s.attributes[field] == value,
+          color: color,
+          onTap: down
+              ? null
+              : scope.tapped(() => callFan(scope, s, service, {field: value})),
+        ),
     ]);
   }
 }

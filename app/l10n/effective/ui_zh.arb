@@ -45882,6 +45882,58 @@
       "remoteAdmin": []
     }
   },
+  "nativeDashboardsFan": "风扇",
+  "@nativeDashboardsFan": {
+    "context": "Native Dashboards:Editor",
+    "description": "Card type in the Add card picker: a household fan, such as a ceiling fan or an air purifier.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsFanHint": "带风速、模式和灯光的风扇",
+  "@nativeDashboardsFanHint": {
+    "context": "Native Dashboards:Editor",
+    "description": "Hint under Fan in the Add card picker. Modes are the preset modes of the fan, such as Auto or Sleep, and the light is that of a ceiling fan.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsFanOscillation": "摆动",
+  "@nativeDashboardsFanOscillation": {
+    "context": "Native Dashboards:Editor",
+    "description": "A control of the Fan card and a feature of the Tile card: whether the fan turns from side to side.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsFanDirection": "方向",
+  "@nativeDashboardsFanDirection": {
+    "context": "Native Dashboards:Editor",
+    "description": "A control of the Fan card and a feature of the Tile card: which way the fan's blades turn, forward or in reverse.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
   "nativeDashboardsVacuum": "扫地机",
   "@nativeDashboardsVacuum": {
     "context": "Native Dashboards:Editor",

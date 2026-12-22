@@ -1771,8 +1771,8 @@ Color _googleHomeStateColor(EntityState? s, _Palette p) {
       'heat_cool' => p.amber,
       _ => p.red,
     },
-    'cover' || 'valve' || 'humidifier' => p.blue,
-    'fan' => p.cyan,
+    // A fan in the blue of a thermostat that cools, as in the other skins.
+    'cover' || 'valve' || 'humidifier' || 'fan' => p.blue,
     'lock' => switch (state) {
       'locked' => p.green,
       'locking' || 'unlocking' || 'opening' => p.orange,
@@ -2018,14 +2018,29 @@ double? fanPercentage(EntityState? s) {
 int fanSpeedIndex(double percentage, int count) =>
     (percentage * count / 100).round().clamp(0, count);
 
-/// The action that sets a fan to [percentage]: off at 0, as Home
-/// Assistant's own speed buttons turn it off.
-Map<String, Object?> fanSpeedAction(String entity, int percentage) => {
-  'action': 'perform-action',
-  'perform_action': percentage <= 0 ? 'fan.turn_off' : 'fan.set_percentage',
-  'target': {'entity_id': entity},
-  if (percentage > 0) 'data': {'percentage': percentage},
-};
+/// The one of the speeds of [s] nearest to [fraction] of its range, as the
+/// percentage to send.
+int fanSpeedAt(EntityState? s, double fraction) {
+  final count = fanSpeedCount(s);
+  return fanSpeeds(count)[fanSpeedIndex(fraction * 100, count)];
+}
+
+/// The action that sets the fan [s] to [percentage]: off at 0, as Home
+/// Assistant's own speed buttons turn it off. A fan that takes no speed is
+/// turned on, since Home Assistant refuses a percentage for one.
+Map<String, Object?> fanSpeedAction(EntityState s, int percentage) {
+  final speed = percentage > 0 && fanHasSpeed(s);
+  return {
+    'action': 'perform-action',
+    'perform_action': percentage <= 0
+        ? 'fan.turn_off'
+        : speed
+        ? 'fan.set_percentage'
+        : 'fan.turn_on',
+    'target': {'entity_id': s.entityId},
+    if (speed) 'data': {'percentage': percentage},
+  };
+}
 
 /// The color modes a light supports, from Home Assistant's
 /// `supported_color_modes`.

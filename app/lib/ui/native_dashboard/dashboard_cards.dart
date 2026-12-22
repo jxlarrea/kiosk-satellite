@@ -33,6 +33,7 @@ import 'popup_card.dart';
 import 'popup_geometry.dart';
 import 'separator_card.dart';
 import 'vacuum_card.dart';
+import 'fan_card.dart';
 import 'graph_cards.dart';
 import 'more_info.dart';
 import 'navigation_card.dart';
@@ -510,6 +511,7 @@ class _DashboardCardViewState extends State<DashboardCardView> {
     'picture-entity' => CameraCard(card: card, scope: scope),
     'cover' => CoverCard(card: card, scope: scope),
     'vacuum' => VacuumCard(card: card, scope: scope),
+    'fan' => FanCard(card: card, scope: scope),
     'navigation' => NavigationCard(card: card, scope: scope),
     'glance' => GlanceCard(card: card, scope: scope),
     'picture' => PictureCard(card: card, scope: scope),
@@ -842,6 +844,11 @@ String stateText(CardScope scope, EntityState? s) {
       s.state == 'on' &&
       s.attributes['brightness'] is num) {
     return '${((s.attributes['brightness'] as num) / 2.55).round()}%';
+  }
+  // A fan's speed while it runs, as Home Assistant's tile shows it.
+  if (s.domain == 'fan' && s.state == 'on' && fanHasSpeed(s)) {
+    final speed = fanPercentage(s);
+    if (speed != null && speed > 0) return '${speed.round()}%';
   }
   if (s.domain == 'cover' &&
       s.attributes['current_position'] is num &&
@@ -1372,13 +1379,13 @@ class _TileCard extends StatelessWidget {
           onPick: (o) => s == null ? null : pickSelectOption(scope, s, o),
           enabled: s != null && !s.unavailable,
         ),
-        'light-brightness' => _BrightnessFeature(
+        'light-brightness' => BrightnessFeature(
           scope: scope,
           entity: card.entity,
           state: s,
           color: color,
         ),
-        'fan-speed' => _FanSpeedFeature(
+        'fan-speed' => FanSpeedFeature(
           scope: scope,
           entity: card.entity,
           state: s,
@@ -1396,8 +1403,9 @@ class _TileCard extends StatelessWidget {
 
 /// Light brightness: drag or tap along the bar, the light getting one call
 /// when the finger lifts.
-class _BrightnessFeature extends StatelessWidget {
-  const _BrightnessFeature({
+class BrightnessFeature extends StatelessWidget {
+  const BrightnessFeature({
+    super.key,
     required this.scope,
     required this.entity,
     required this.state,
@@ -1440,23 +1448,27 @@ class _BrightnessFeature extends StatelessWidget {
 /// one for each speed while the fan has four or fewer, the one it runs at
 /// filled, and a bar to drag for a fan with more. A fan that takes no
 /// speed has off and on. A fan that runs in a preset mode, such as auto,
-/// reports no speed, and none is filled.
-class _FanSpeedFeature extends StatelessWidget {
-  const _FanSpeedFeature({
+/// reports no speed, and none is filled. With [bar] it is a bar whatever
+/// the number of speeds, for a row too narrow for the buttons.
+class FanSpeedFeature extends StatelessWidget {
+  const FanSpeedFeature({
+    super.key,
     required this.scope,
     required this.entity,
     required this.state,
     required this.color,
+    this.bar = false,
   });
   final CardScope scope;
   final String? entity;
   final EntityState? state;
   final Color color;
+  final bool bar;
 
   void _set(int percentage) {
-    final id = entity;
-    if (id == null) return;
-    unawaited(scope.manager.runAction(fanSpeedAction(id, percentage)));
+    final s = state;
+    if (s == null) return;
+    unawaited(scope.manager.runAction(fanSpeedAction(s, percentage)));
   }
 
   @override
@@ -1465,14 +1477,16 @@ class _FanSpeedFeature extends StatelessWidget {
     final count = fanSpeedCount(s);
     final now = fanPercentage(s);
     final down = s == null || s.unavailable || entity == null;
-    if (count > 4) {
+    if (bar || count > 4) {
       return FeatureSlider(
         scope: scope,
         value: (now ?? 0) / 100,
+        // On in a preset mode that reports no speed.
+        unset: now == null,
+        enabled: !down,
         color: color,
         // To the nearest of the fan's own speeds.
-        onSet: (fraction) =>
-            _set(fanSpeeds(count)[fanSpeedIndex(fraction * 100, count)]),
+        onSet: (fraction) => _set(fanSpeedAt(s, fraction)),
       );
     }
     final speeds = fanSpeeds(count);
@@ -1500,7 +1514,8 @@ class _FanSpeedFeature extends StatelessWidget {
                   ? scope.manager.stateWord('fan', 'on')
                   : '$percentage%',
               on: i == current,
-              color: color,
+              // Off is muted, as a thermostat's.
+              color: i == 0 ? scope.theme.muted : color,
               onTap: down ? null : scope.tapped(() => _set(percentage)),
             ),
           ),

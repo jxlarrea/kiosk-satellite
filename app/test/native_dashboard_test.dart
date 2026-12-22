@@ -6617,11 +6617,7 @@ void main() {
         'grid_options': {'columns': 12},
       });
       final name = tester.getRect(find.text('Hall'));
-      final bar = tester.getRect(
-        find.byWidgetPredicate(
-          (w) => w.runtimeType.toString() == '_BrightnessFeature',
-        ),
-      );
+      final bar = tester.getRect(find.byType(BrightnessFeature));
       // The bar sits to the right of the name, on the same line.
       expect(bar.left, greaterThan(name.right));
       expect((bar.center.dy - name.center.dy).abs(), lessThan(20));

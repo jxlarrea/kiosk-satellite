@@ -3662,6 +3662,10 @@ class UiStrings {
   String get nativeDashboardsAddCard => _msg('nativeDashboardsAddCard');
   String get nativeDashboardsCover => _msg('nativeDashboardsCover');
   String get nativeDashboardsCoverHint => _msg('nativeDashboardsCoverHint');
+  String get nativeDashboardsFan => _msg('nativeDashboardsFan');
+  String get nativeDashboardsFanHint => _msg('nativeDashboardsFanHint');
+  String get nativeDashboardsFanOscillation => _msg('nativeDashboardsFanOscillation');
+  String get nativeDashboardsFanDirection => _msg('nativeDashboardsFanDirection');
   String get nativeDashboardsVacuum => _msg('nativeDashboardsVacuum');
   String get nativeDashboardsVacuumHint => _msg('nativeDashboardsVacuumHint');
   String get nativeDashboardsVacuumBattery => _msg('nativeDashboardsVacuumBattery');

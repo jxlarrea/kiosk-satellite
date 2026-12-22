@@ -15,6 +15,7 @@ import 'camera_card.dart';
 import 'clock_card.dart';
 import 'cover_card.dart';
 import 'vacuum_card.dart';
+import 'fan_card.dart';
 import 'energy_flow_card.dart';
 import 'dashboard_cards.dart';
 import 'dashboard_theme.dart';
@@ -303,6 +304,7 @@ double cardAutoHeight(
     'picture-entity' || 'picture' => width / pictureAspectRatio(card),
     'cover' => coverHeight(card, m),
     'vacuum' => vacuumHeight(card, m),
+    'fan' => fanCardHeight(card, width, m),
     'glance' => glanceHeight(card, width, m),
     'light' => lightCardHeight(card, m),
     'entities' => entitiesHeight(card, m),

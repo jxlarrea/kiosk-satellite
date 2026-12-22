@@ -808,6 +808,7 @@ const editableCardTypes = [
   'tile',
   'cover',
   'vacuum',
+  'fan',
   'light',
   'thermostat',
   'button',
@@ -855,6 +856,7 @@ List<String> cardEntityDomains(String type) => switch (type) {
   'picture-entity' => const ['camera'],
   'cover' => const ['cover'],
   'vacuum' => const ['vacuum'],
+  'fan' => const ['fan'],
   'mini-media-player' => const ['media_player'],
   _ => const [],
 };
@@ -872,6 +874,7 @@ bool cardNeedsEntity(String type) => const {
   'picture-entity',
   'cover',
   'vacuum',
+  'fan',
 }.contains(type);
 
 /// A new card of [type], before its entity is picked.
@@ -917,7 +920,8 @@ Map<String, Object?>? _pluginCard(String type) {
 /// The feature types a tile of [entity] offers in its settings, in the
 /// order the tile draws them. With the entity's [attributes], a feature
 /// the entity cannot do is left out: a color temperature for a light with
-/// none, a position for a cover that only opens and closes.
+/// none, a position for a cover that only opens and closes,
+/// oscillation for a fan that stands still.
 List<String> tileFeaturesFor(
   String? entity, [
   Map<String, Object?>? attributes,
@@ -939,7 +943,14 @@ List<String> tileFeaturesFor(
       // Home Assistant's SET_POSITION.
       if (supported == null || supported & 4 != 0) 'cover-position',
     ],
-    'fan' => const ['fan-speed', 'toggle'],
+    'fan' => [
+      'fan-speed',
+      // Home Assistant's PRESET_MODE, OSCILLATE and DIRECTION.
+      if (supported == null || supported & 8 != 0) 'fan-preset-modes',
+      if (supported == null || supported & 2 != 0) 'fan-oscillate',
+      if (supported == null || supported & 4 != 0) 'fan-direction',
+      'toggle',
+    ],
     'input_select' || 'select' => const ['select-options'],
     'climate' => const ['climate-hvac-modes', 'target-temperature'],
     'lock' => const ['lock-commands'],
