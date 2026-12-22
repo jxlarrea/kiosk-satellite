@@ -173,7 +173,9 @@ target_compile_options(kiosk_echo_prototype_test PRIVATE -Wall -Wextra)
 find_library(android-lib android)
 add_library(kiosk_air_swipe SHARED air_swipe_jni.cpp)
 target_compile_features(kiosk_air_swipe PRIVATE cxx_std_17)
-target_compile_options(kiosk_air_swipe PRIVATE -O3 -Wall -Wextra)
+target_compile_options(kiosk_air_swipe PRIVATE
+    -O3 -Wall -Wextra
+    $<$<STREQUAL:${ANDROID_ABI},armeabi-v7a>:-mfpu=neon>)
 target_link_libraries(kiosk_air_swipe PRIVATE ${android-lib} ${log-lib} dl)
 
 # LocalVQE's GTCRN-AEC as the echo canceller (SoftwareEcho.kt), with AEC3 as

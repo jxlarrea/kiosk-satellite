@@ -9,18 +9,24 @@
 #include <chrono>
 #include <cmath>
 #include <cstdint>
+#include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <mutex>
 #include <new>
 #include <vector>
+
+#ifdef __ARM_NEON
+#include <arm_neon.h>
+#endif
 
 #include "third_party/onnxruntime_c_api.h"
 
 namespace {
 
 constexpr const char* kLogTag = "AirSwipeNative";
-constexpr int kInputSize = 224;
-constexpr int kInputPlane = kInputSize * kInputSize;
+constexpr int kMaxInputSize = 256;
+constexpr int kDefaultInputSize = 224;
 constexpr int kNumClasses = 27;
 constexpr int kOutFloats = kNumClasses + 7;
 constexpr int kNumShifts = 10;
@@ -28,34 +34,29 @@ constexpr int kGridW = 16;
 constexpr int kGridH = 12;
 constexpr int kGridCells = kGridW * kGridH;
 
-struct ShiftSpec {
+struct ShiftBaseSpec {
     int64_t c;
-    int64_t h;
-    int64_t w;
+    int64_t stride;
 };
 
-constexpr std::array<ShiftSpec, kNumShifts> kShiftSpecs = {{
-    {3, 56, 56},
-    {4, 28, 28},
-    {4, 28, 28},
-    {8, 14, 14},
-    {8, 14, 14},
-    {8, 14, 14},
-    {12, 14, 14},
-    {12, 14, 14},
-    {20, 7, 7},
-    {20, 7, 7},
+constexpr std::array<ShiftBaseSpec, kNumShifts> kShiftBaseSpecs = {{
+    {3, 4},
+    {4, 8},
+    {4, 8},
+    {8, 16},
+    {8, 16},
+    {8, 16},
+    {12, 16},
+    {12, 16},
+    {20, 32},
+    {20, 32},
 }};
 
-constexpr size_t totalShiftFloats() {
-    size_t sum = 0;
-    for (const auto& s : kShiftSpecs) {
-        sum += static_cast<size_t>(s.c * s.h * s.w);
-    }
-    return sum;
-}
-
-constexpr size_t kShiftArenaFloats = totalShiftFloats();
+constexpr float kFallbackInputScale = 0.01486438f;
+constexpr int kFallbackInputZeroPoint = 125;
+constexpr std::array<uint8_t, kNumShifts> kFallbackShiftZeroPoints = {
+    125, 109, 112, 114, 144, 130, 138, 140, 120, 131,
+};
 
 constexpr const char* kInputNames[1 + kNumShifts] = {
     "input",
@@ -68,20 +69,6 @@ constexpr const char* kOutputNames[1 + kNumShifts] = {
     "s_out_0", "s_out_1", "s_out_2", "s_out_3", "s_out_4",
     "s_out_5", "s_out_6", "s_out_7", "s_out_8", "s_out_9",
 };
-
-std::once_flag g_lut_once;
-float g_norm_r[256];
-float g_norm_g[256];
-float g_norm_b[256];
-
-void initLuts() {
-    for (int v = 0; v < 256; ++v) {
-        const float f = static_cast<float>(v) * (1.0f / 255.0f);
-        g_norm_r[v] = (f - 0.485f) * (1.0f / 0.229f);
-        g_norm_g[v] = (f - 0.456f) * (1.0f / 0.224f);
-        g_norm_b[v] = (f - 0.406f) * (1.0f / 0.225f);
-    }
-}
 
 std::mutex g_ort_mutex;
 const OrtApi* g_ort = nullptr;
@@ -146,17 +133,28 @@ struct AirSwipeEngine {
     OrtSession* session = nullptr;
     OrtMemoryInfo* mem_info = nullptr;
 
-    std::vector<float> input_buf;
-    std::vector<float> prewake_buf;
-    std::array<std::vector<float>, 2> shift_arena;
+    int input_size = kDefaultInputSize;
+    int input_plane = kDefaultInputSize * kDefaultInputSize;
+    uint8_t input_zp = static_cast<uint8_t>(kFallbackInputZeroPoint);
+    std::array<uint8_t, kNumShifts> shift_zps = kFallbackShiftZeroPoints;
+    std::array<size_t, kNumShifts> shift_offsets{};
+    std::array<size_t, kNumShifts> shift_counts{};
+    size_t shift_arena_bytes = 0;
+
+    uint8_t lut_r[256]{};
+    uint8_t lut_g[256]{};
+    uint8_t lut_b[256]{};
+
+    std::vector<uint8_t> input_buf;
+    std::vector<uint8_t> prewake_buf;
+    std::array<std::vector<uint8_t>, 2> shift_arena;
     std::array<float, kNumClasses> logits_buf{};
     std::array<float, kGridCells> prev_grid{};
     std::array<float, kGridCells> curr_grid{};
     std::array<float, kGridCells> last_primed_grid{};
     bool has_prewake = false;
     bool has_prev_grid = false;
-    bool ever_primed_bg = false;
-    bool idle_primed = false;
+    int idle_prime_needed = 3;
 
     OrtValue* input_tensor = nullptr;
     OrtValue* logits_tensor = nullptr;
@@ -187,10 +185,81 @@ struct AirSwipeEngine {
         }
     }
 
-    bool init(AAssetManager* mgr, const char* asset_name, int num_threads) {
-        std::call_once(g_lut_once, initLuts);
+    void buildQuantLuts(float in_scale, int in_zp) {
+        input_zp = static_cast<uint8_t>(clampByte(in_zp));
+        const float safe_scale = in_scale > 1e-6f ? in_scale : kFallbackInputScale;
+        for (int v = 0; v < 256; ++v) {
+            const float f = static_cast<float>(v) * (1.0f / 255.0f);
+            auto quant = [&](float mean, float std_dev) -> uint8_t {
+                const float norm = (f - mean) * (1.0f / std_dev);
+                const int q = static_cast<int>(std::lrintf(norm / safe_scale)) + in_zp;
+                return static_cast<uint8_t>(clampByte(q));
+            };
+            lut_r[v] = quant(0.485f, 0.229f);
+            lut_g[v] = quant(0.456f, 0.224f);
+            lut_b[v] = quant(0.406f, 0.225f);
+        }
+    }
+
+    void loadQuantMetadata() {
+        float in_scale = kFallbackInputScale;
+        int in_zp = kFallbackInputZeroPoint;
+        shift_zps = kFallbackShiftZeroPoints;
+
+        OrtModelMetadata* meta = nullptr;
+        OrtAllocator* alloc = nullptr;
+        if (!ort->GetAllocatorWithDefaultOptions(&alloc) &&
+            !ort->SessionGetModelMetadata(session, &meta) && meta && alloc) {
+            char* val = nullptr;
+            if (!ort->ModelMetadataLookupCustomMetadataMap(meta, alloc, "input_scale", &val) && val) {
+                const float parsed = std::strtof(val, nullptr);
+                if (parsed > 1e-6f) in_scale = parsed;
+                ignoreOrt(ort, ort->AllocatorFree(alloc, val));
+                val = nullptr;
+            }
+            if (!ort->ModelMetadataLookupCustomMetadataMap(meta, alloc, "input_zero_point", &val) && val) {
+                in_zp = clampByte(std::atoi(val));
+                ignoreOrt(ort, ort->AllocatorFree(alloc, val));
+                val = nullptr;
+            }
+            if (!ort->ModelMetadataLookupCustomMetadataMap(meta, alloc, "shift_zero_points", &val) && val) {
+                const char* cur = val;
+                for (int i = 0; i < kNumShifts && *cur; ++i) {
+                    char* end = nullptr;
+                    const long z = std::strtol(cur, &end, 10);
+                    if (end == cur) break;
+                    shift_zps[i] = static_cast<uint8_t>(clampByte(static_cast<int>(z)));
+                    cur = (*end == ',') ? (end + 1) : end;
+                }
+                ignoreOrt(ort, ort->AllocatorFree(alloc, val));
+            }
+        }
+        if (meta) ort->ReleaseModelMetadata(meta);
+        buildQuantLuts(in_scale, in_zp);
+    }
+
+    void fillRestingShiftArenas() {
+        for (int p = 0; p < 2; ++p) {
+            for (int i = 0; i < kNumShifts; ++i) {
+                std::memset(
+                    shift_arena[p].data() + shift_offsets[i],
+                    shift_zps[i],
+                    shift_counts[i]
+                );
+            }
+        }
+    }
+
+    bool init(AAssetManager* mgr, const char* asset_name, int num_threads, int requested_size) {
         ort = ensureOrtEnv();
         if (!ort) return false;
+
+        if (requested_size >= 128 && requested_size <= kMaxInputSize && (requested_size % 32) == 0) {
+            input_size = requested_size;
+        } else {
+            input_size = kDefaultInputSize;
+        }
+        input_plane = input_size * input_size;
 
         asset = AAssetManager_open(mgr, asset_name, AASSET_MODE_BUFFER);
         if (!asset) {
@@ -208,28 +277,55 @@ struct AirSwipeEngine {
             return false;
         }
         const int threads = std::clamp(num_threads, 1, 4);
-        ignoreOrt(ort, ort->SetIntraOpNumThreads(session_opts, threads));
         ignoreOrt(ort, ort->SetInterOpNumThreads(session_opts, 1));
         ignoreOrt(ort, ort->SetSessionGraphOptimizationLevel(session_opts, ORT_ENABLE_ALL));
         ignoreOrt(ort, ort->AddSessionConfigEntry(session_opts, "session.use_ort_model_bytes_for_initializers", "1"));
         ignoreOrt(ort, ort->AddSessionConfigEntry(session_opts, "session.intra_op.allow_spinning", "0"));
+        ignoreOrt(ort, ort->AddSessionConfigEntry(session_opts, "session.set_denormal_as_zero", "1"));
+
+        ignoreOrt(ort, ort->AddFreeDimensionOverrideByName(session_opts, "in_hw", input_size));
+        ignoreOrt(ort, ort->AddFreeDimensionOverrideByName(session_opts, "s4", input_size / 4));
+        ignoreOrt(ort, ort->AddFreeDimensionOverrideByName(session_opts, "s8", input_size / 8));
+        ignoreOrt(ort, ort->AddFreeDimensionOverrideByName(session_opts, "s16", input_size / 16));
+        ignoreOrt(ort, ort->AddFreeDimensionOverrideByName(session_opts, "s32", input_size / 32));
+
+        bool using_xnnpack = false;
+        if (ort->SessionOptionsAppendExecutionProvider) {
+            char thread_buf[8];
+            std::snprintf(thread_buf, sizeof(thread_buf), "%d", threads);
+            const char* keys[1] = {"intra_op_num_threads"};
+            const char* vals[1] = {thread_buf};
+            OrtStatus* xnn_st = ort->SessionOptionsAppendExecutionProvider(
+                session_opts, "XNNPACK", keys, vals, 1
+            );
+            if (!xnn_st) {
+                using_xnnpack = true;
+            } else {
+                ort->ReleaseStatus(xnn_st);
+            }
+        }
+        // Keep ORT's own intra-op pool at 1 thread when XNNPACK owns conv
+        // threading so the two pools never contend.
+        ignoreOrt(ort, ort->SetIntraOpNumThreads(session_opts, using_xnnpack ? 1 : threads));
 
         if (!checkOrt(ort, ort->CreateSessionFromArray(
                 g_env, model_data, static_cast<size_t>(model_len), session_opts, &session),
                 "CreateSessionFromArray")) {
             return false;
         }
+        loadQuantMetadata();
+
         if (!checkOrt(ort, ort->CreateCpuMemoryInfo(OrtArenaAllocator, OrtMemTypeDefault, &mem_info),
                 "CreateCpuMemoryInfo")) {
             return false;
         }
 
-        input_buf.assign(3 * kInputPlane, 0.0f);
-        prewake_buf.assign(3 * kInputPlane, 0.0f);
-        const int64_t in_shape[4] = {1, 3, kInputSize, kInputSize};
+        input_buf.assign(3 * static_cast<size_t>(input_plane), input_zp);
+        prewake_buf.assign(3 * static_cast<size_t>(input_plane), input_zp);
+        const int64_t in_shape[4] = {1, input_size, input_size, 3};
         if (!checkOrt(ort, ort->CreateTensorWithDataAsOrtValue(
-                mem_info, input_buf.data(), input_buf.size() * sizeof(float),
-                in_shape, 4, ONNX_TENSOR_ELEMENT_DATA_TYPE_FLOAT, &input_tensor),
+                mem_info, input_buf.data(), input_buf.size(),
+                in_shape, 4, ONNX_TENSOR_ELEMENT_DATA_TYPE_UINT8, &input_tensor),
                 "CreateTensor(input)")) {
             return false;
         }
@@ -242,26 +338,35 @@ struct AirSwipeEngine {
             return false;
         }
 
+        shift_arena_bytes = 0;
+        for (int i = 0; i < kNumShifts; ++i) {
+            const int64_t hw = input_size / kShiftBaseSpecs[i].stride;
+            const size_t cnt = static_cast<size_t>(kShiftBaseSpecs[i].c * hw * hw);
+            shift_offsets[i] = shift_arena_bytes;
+            shift_counts[i] = cnt;
+            shift_arena_bytes += cnt;
+        }
         for (int p = 0; p < 2; ++p) {
-            shift_arena[p].assign(kShiftArenaFloats, 0.0f);
-            size_t offset = 0;
+            shift_arena[p].assign(shift_arena_bytes, 0);
+        }
+        fillRestingShiftArenas();
+
+        for (int p = 0; p < 2; ++p) {
             for (int i = 0; i < kNumShifts; ++i) {
-                const auto& sp = kShiftSpecs[i];
-                const size_t count = static_cast<size_t>(sp.c * sp.h * sp.w);
-                const int64_t shape[4] = {1, sp.c, sp.h, sp.w};
+                const int64_t hw = input_size / kShiftBaseSpecs[i].stride;
+                const int64_t shape[4] = {1, kShiftBaseSpecs[i].c, hw, hw};
                 if (!checkOrt(ort, ort->CreateTensorWithDataAsOrtValue(
-                        mem_info, shift_arena[p].data() + offset, count * sizeof(float),
-                        shape, 4, ONNX_TENSOR_ELEMENT_DATA_TYPE_FLOAT, &shift_tensors[p][i]),
+                        mem_info, shift_arena[p].data() + shift_offsets[i], shift_counts[i],
+                        shape, 4, ONNX_TENSOR_ELEMENT_DATA_TYPE_UINT8, &shift_tensors[p][i]),
                         "CreateTensor(shift)")) {
                     return false;
                 }
-                offset += count;
             }
         }
         parity = 0;
 
-        // Warm ORT's arena allocator, prepack buffers and instruction caches
-        // at load time so the user's first gesture never pays a cold-run spike.
+        // Warm ORT's arena allocator, XNNPACK prepack buffers and instruction
+        // caches at load time so the first gesture never pays a cold spike.
         const auto t_cold0 = std::chrono::steady_clock::now();
         if (!step()) return false;
         const auto t_cold1 = std::chrono::steady_clock::now();
@@ -279,9 +384,12 @@ struct AirSwipeEngine {
         __android_log_print(
             ANDROID_LOG_INFO,
             kLogTag,
-            "loaded %s (%lld bytes, threads=%d, cold=%.2fms, hot=%.2fms)",
+            "loaded %s (%lld bytes, %dx%d, xnnpack=%d, threads=%d, cold=%.2fms, hot=%.2fms)",
             asset_name,
             static_cast<long long>(model_len),
+            input_size,
+            input_size,
+            using_xnnpack ? 1 : 0,
             threads,
             cold_ms,
             hot_ms
@@ -290,17 +398,15 @@ struct AirSwipeEngine {
     }
 
     void reset() {
-        std::fill(shift_arena[0].begin(), shift_arena[0].end(), 0.0f);
-        std::fill(shift_arena[1].begin(), shift_arena[1].end(), 0.0f);
+        fillRestingShiftArenas();
         parity = 0;
         has_prewake = false;
         has_prev_grid = false;
-        ever_primed_bg = false;
-        idle_primed = false;
+        idle_prime_needed = 3;
     }
 
     void fillBufferAndGridFromYuv(
-        float* __restrict dst_buf,
+        uint8_t* __restrict dst_nhwc,
         float* __restrict dst_grid,
         const uint8_t* __restrict y_ptr, size_t y_cap,
         const uint8_t* __restrict u_ptr, size_t u_cap,
@@ -313,6 +419,16 @@ struct AirSwipeEngine {
         bool mirror_x,
         float crop_u, float crop_v, float crop_side
     ) {
+        const int sz = input_size;
+        if (img_w <= 0 || img_h <= 0 ||
+            y_row_stride <= 0 || y_pix_stride <= 0 ||
+            u_row_stride <= 0 || u_pix_stride <= 0 ||
+            v_row_stride <= 0 || v_pix_stride <= 0) {
+            std::memset(dst_nhwc, input_zp, static_cast<size_t>(sz * sz * 3));
+            std::fill(dst_grid, dst_grid + kGridCells, 0.0f);
+            return;
+        }
+
         const bool turned = (rotation == 90 || rotation == 270);
         const int rw = turned ? img_h : img_w;
         const int rh = turned ? img_w : img_h;
@@ -322,121 +438,162 @@ struct AirSwipeEngine {
             : min_dim;
         const int ux0 = std::clamp(static_cast<int>(crop_u * static_cast<float>(rw) - side * 0.5f + 0.5f), 0, rw - side);
         const int uy0 = std::clamp(static_cast<int>(crop_v * static_cast<float>(rh) - side * 0.5f + 0.5f), 0, rh - side);
-        const float scale = static_cast<float>(side) * (1.0f / static_cast<float>(kInputSize));
+        const float scale = static_cast<float>(side) * (1.0f / static_cast<float>(sz));
 
-        int ux_tab[kInputSize];
-        int uy_tab[kInputSize];
-        int gx_tab[kInputSize];
-        int gy_tab[kInputSize];
-        for (int i = 0; i < kInputSize; ++i) {
+        int ux_tab[kMaxInputSize];
+        int uy_tab[kMaxInputSize];
+        int gx_tab[kMaxInputSize];
+        int gy_tab[kMaxInputSize];
+        for (int i = 0; i < sz; ++i) {
             const int step = static_cast<int>((static_cast<float>(i) + 0.5f) * scale);
             const int clamped = step < 0 ? 0 : (step >= side ? side - 1 : step);
             ux_tab[i] = mirror_x ? (ux0 + side - 1 - clamped) : (ux0 + clamped);
             uy_tab[i] = uy0 + clamped;
-            gx_tab[i] = (i * kGridW) / kInputSize;
-            gy_tab[i] = (i * kGridH) / kInputSize;
+            gx_tab[i] = (i * kGridW) / sz;
+            gy_tab[i] = (i * kGridH) / sz;
+        }
+
+        // Unify all 4 sensor rotations into per-row base offsets + per-column
+        // byte offsets so every orientation shares the NEON inner loop.
+        size_t y_ybase[kMaxInputSize], u_ybase[kMaxInputSize], v_ybase[kMaxInputSize];
+        size_t y_xoff[kMaxInputSize], u_xoff[kMaxInputSize], v_xoff[kMaxInputSize];
+        size_t max_yb = 0, max_ub = 0, max_vb = 0;
+        size_t max_yx = 0, max_ux = 0, max_vx = 0;
+
+        if (!turned) {
+            const bool flip = (rotation == 180);
+            for (int i = 0; i < sz; ++i) {
+                const int px = std::clamp(flip ? (img_w - 1 - ux_tab[i]) : ux_tab[i], 0, img_w - 1);
+                const int py = std::clamp(flip ? (img_h - 1 - uy_tab[i]) : uy_tab[i], 0, img_h - 1);
+                y_ybase[i] = static_cast<size_t>(py) * static_cast<size_t>(y_row_stride);
+                u_ybase[i] = static_cast<size_t>(py >> 1) * static_cast<size_t>(u_row_stride);
+                v_ybase[i] = static_cast<size_t>(py >> 1) * static_cast<size_t>(v_row_stride);
+                y_xoff[i] = static_cast<size_t>(px) * static_cast<size_t>(y_pix_stride);
+                u_xoff[i] = static_cast<size_t>(px >> 1) * static_cast<size_t>(u_pix_stride);
+                v_xoff[i] = static_cast<size_t>(px >> 1) * static_cast<size_t>(v_pix_stride);
+                max_yb = std::max(max_yb, y_ybase[i]);
+                max_ub = std::max(max_ub, u_ybase[i]);
+                max_vb = std::max(max_vb, v_ybase[i]);
+                max_yx = std::max(max_yx, y_xoff[i]);
+                max_ux = std::max(max_ux, u_xoff[i]);
+                max_vx = std::max(max_vx, v_xoff[i]);
+            }
+        } else {
+            const bool rot90 = (rotation == 90);
+            for (int i = 0; i < sz; ++i) {
+                const int px_iy = std::clamp(rot90 ? uy_tab[i] : (img_w - 1 - uy_tab[i]), 0, img_w - 1);
+                const int py_ix = std::clamp(rot90 ? (img_h - 1 - ux_tab[i]) : ux_tab[i], 0, img_h - 1);
+                y_ybase[i] = static_cast<size_t>(px_iy) * static_cast<size_t>(y_pix_stride);
+                u_ybase[i] = static_cast<size_t>(px_iy >> 1) * static_cast<size_t>(u_pix_stride);
+                v_ybase[i] = static_cast<size_t>(px_iy >> 1) * static_cast<size_t>(v_pix_stride);
+                y_xoff[i] = static_cast<size_t>(py_ix) * static_cast<size_t>(y_row_stride);
+                u_xoff[i] = static_cast<size_t>(py_ix >> 1) * static_cast<size_t>(u_row_stride);
+                v_xoff[i] = static_cast<size_t>(py_ix >> 1) * static_cast<size_t>(v_row_stride);
+                max_yb = std::max(max_yb, y_ybase[i]);
+                max_ub = std::max(max_ub, u_ybase[i]);
+                max_vb = std::max(max_vb, v_ybase[i]);
+                max_yx = std::max(max_yx, y_xoff[i]);
+                max_ux = std::max(max_ux, u_xoff[i]);
+                max_vx = std::max(max_vx, v_xoff[i]);
+            }
+        }
+
+        if (max_yb + max_yx >= y_cap || max_ub + max_ux >= u_cap || max_vb + max_vx >= v_cap) {
+            std::memset(dst_nhwc, input_zp, static_cast<size_t>(sz * sz * 3));
+            std::fill(dst_grid, dst_grid + kGridCells, 0.0f);
+            return;
         }
 
         int grid_sum[kGridCells] = {0};
         int grid_cnt[kGridCells] = {0};
+        for (int iy = 0; iy < sz; ++iy) {
+            const int gy_row = gy_tab[iy] * kGridW;
+            for (int ix = 0; ix < sz; ++ix) {
+                grid_cnt[gy_row + gx_tab[ix]] += 1;
+            }
+        }
 
-        float* __restrict dst_r = dst_buf;
-        float* __restrict dst_g = dst_r + kInputPlane;
-        float* __restrict dst_b = dst_g + kInputPlane;
+        const uint8_t* __restrict lr = lut_r;
+        const uint8_t* __restrict lg = lut_g;
+        const uint8_t* __restrict lb_lut = lut_b;
 
-        auto writePixel = [&](int out_idx, int cell_idx, int px, int py) {
-            const size_t y_idx = static_cast<size_t>(py) * static_cast<size_t>(y_row_stride) +
-                                 static_cast<size_t>(px) * static_cast<size_t>(y_pix_stride);
-            const size_t cx = static_cast<size_t>(px >> 1);
-            const size_t cy = static_cast<size_t>(py >> 1);
-            const size_t u_idx = cy * static_cast<size_t>(u_row_stride) + cx * static_cast<size_t>(u_pix_stride);
-            const size_t v_idx = cy * static_cast<size_t>(v_row_stride) + cx * static_cast<size_t>(v_pix_stride);
-            if (y_idx < y_cap && u_idx < u_cap && v_idx < v_cap) {
-                const int raw_y = static_cast<int>(y_ptr[y_idx]);
-                const int yv = raw_y - 16;
-                const int uv = static_cast<int>(u_ptr[u_idx]) - 128;
-                const int vv = static_cast<int>(v_ptr[v_idx]) - 128;
+#ifdef __ARM_NEON
+        const int16x8_t v16 = vdupq_n_s16(16);
+        const int16x8_t v128 = vdupq_n_s16(128);
+        const uint8x8_t w_r = vdup_n_u8(77);
+        const uint8x8_t w_g = vdup_n_u8(150);
+        const uint8x8_t w_b = vdup_n_u8(29);
+#endif
+
+        for (int iy = 0; iy < sz; ++iy) {
+            const uint8_t* __restrict y_base = y_ptr + y_ybase[iy];
+            const uint8_t* __restrict u_base = u_ptr + u_ybase[iy];
+            const uint8_t* __restrict v_base = v_ptr + v_ybase[iy];
+            uint8_t* __restrict out = dst_nhwc + iy * sz * 3;
+            const int gy_row = gy_tab[iy] * kGridW;
+
+            int ix = 0;
+#ifdef __ARM_NEON
+            for (; ix + 8 <= sz; ix += 8) {
+                uint8_t yb[8], ub[8], vb[8];
+                for (int k = 0; k < 8; ++k) {
+                    yb[k] = y_base[y_xoff[ix + k]];
+                    ub[k] = u_base[u_xoff[ix + k]];
+                    vb[k] = v_base[v_xoff[ix + k]];
+                }
+                const int16x8_t yv = vsubq_s16(vreinterpretq_s16_u16(vmovl_u8(vld1_u8(yb))), v16);
+                const int16x8_t uv = vsubq_s16(vreinterpretq_s16_u16(vmovl_u8(vld1_u8(ub))), v128);
+                const int16x8_t vv = vsubq_s16(vreinterpretq_s16_u16(vmovl_u8(vld1_u8(vb))), v128);
+
+                const int16x4_t y_lo = vget_low_s16(yv), y_hi = vget_high_s16(yv);
+                const int16x4_t u_lo = vget_low_s16(uv), u_hi = vget_high_s16(uv);
+                const int16x4_t v_lo = vget_low_s16(vv), v_hi = vget_high_s16(vv);
+
+                const int32x4_t yl_lo = vmlal_n_s16(vdupq_n_s32(128), y_lo, 298);
+                const int32x4_t yl_hi = vmlal_n_s16(vdupq_n_s32(128), y_hi, 298);
+
+                const uint8x8_t r8 = vqmovun_s16(vcombine_s16(
+                    vshrn_n_s32(vmlal_n_s16(yl_lo, v_lo, 409), 8),
+                    vshrn_n_s32(vmlal_n_s16(yl_hi, v_hi, 409), 8)));
+                const uint8x8_t g8 = vqmovun_s16(vcombine_s16(
+                    vshrn_n_s32(vmlsl_n_s16(vmlsl_n_s16(yl_lo, v_lo, 208), u_lo, 100), 8),
+                    vshrn_n_s32(vmlsl_n_s16(vmlsl_n_s16(yl_hi, v_hi, 208), u_hi, 100), 8)));
+                const uint8x8_t b8 = vqmovun_s16(vcombine_s16(
+                    vshrn_n_s32(vmlal_n_s16(yl_lo, u_lo, 516), 8),
+                    vshrn_n_s32(vmlal_n_s16(yl_hi, u_hi, 516), 8)));
+
+                uint16x8_t lum16 = vmull_u8(r8, w_r);
+                lum16 = vmlal_u8(lum16, g8, w_g);
+                lum16 = vmlal_u8(lum16, b8, w_b);
+
+                uint8_t rb[8], gb[8], bb[8], lum_b[8];
+                vst1_u8(rb, r8);
+                vst1_u8(gb, g8);
+                vst1_u8(bb, b8);
+                vst1_u8(lum_b, vshrn_n_u16(lum16, 8));
+
+                for (int k = 0; k < 8; ++k) {
+                    grid_sum[gy_row + gx_tab[ix + k]] += lum_b[k];
+                    uint8_t* p = out + (ix + k) * 3;
+                    p[0] = lr[rb[k]];
+                    p[1] = lg[gb[k]];
+                    p[2] = lb_lut[bb[k]];
+                }
+            }
+#endif
+            for (; ix < sz; ++ix) {
+                const int yv = static_cast<int>(y_base[y_xoff[ix]]) - 16;
+                const int uv = static_cast<int>(u_base[u_xoff[ix]]) - 128;
+                const int vv = static_cast<int>(v_base[v_xoff[ix]]) - 128;
                 const int yl = 298 * yv + 128;
                 const int r = clampByte((yl + 409 * vv) >> 8);
                 const int g = clampByte((yl - 208 * vv - 100 * uv) >> 8);
                 const int b = clampByte((yl + 516 * uv) >> 8);
-                // Match sRGB Rec.601 luma dynamic range across TV/full-range YUV.
-                grid_sum[cell_idx] += (77 * r + 150 * g + 29 * b) >> 8;
-                grid_cnt[cell_idx] += 1;
-                dst_r[out_idx] = g_norm_r[r];
-                dst_g[out_idx] = g_norm_g[g];
-                dst_b[out_idx] = g_norm_b[b];
-            } else {
-                dst_r[out_idx] = 0.0f;
-                dst_g[out_idx] = 0.0f;
-                dst_b[out_idx] = 0.0f;
-            }
-        };
-
-        if (rotation == 0) {
-            for (int iy = 0; iy < kInputSize; ++iy) {
-                const int py = uy_tab[iy];
-                const size_t y_row = static_cast<size_t>(py) * static_cast<size_t>(y_row_stride);
-                const size_t cy = static_cast<size_t>(py >> 1);
-                const size_t u_row = cy * static_cast<size_t>(u_row_stride);
-                const size_t v_row = cy * static_cast<size_t>(v_row_stride);
-                const int row_out = iy * kInputSize;
-                const int gy_row = gy_tab[iy] * kGridW;
-                for (int ix = 0; ix < kInputSize; ++ix) {
-                    const int px = ux_tab[ix];
-                    const size_t y_idx = y_row + static_cast<size_t>(px) * static_cast<size_t>(y_pix_stride);
-                    const size_t cx = static_cast<size_t>(px >> 1);
-                    const size_t u_idx = u_row + cx * static_cast<size_t>(u_pix_stride);
-                    const size_t v_idx = v_row + cx * static_cast<size_t>(v_pix_stride);
-                    const int out_idx = row_out + ix;
-                    const int cell_idx = gy_row + gx_tab[ix];
-                    if (y_idx < y_cap && u_idx < u_cap && v_idx < v_cap) {
-                        const int raw_y = static_cast<int>(y_ptr[y_idx]);
-                        const int yv = raw_y - 16;
-                        const int uv = static_cast<int>(u_ptr[u_idx]) - 128;
-                        const int vv = static_cast<int>(v_ptr[v_idx]) - 128;
-                        const int yl = 298 * yv + 128;
-                        const int r = clampByte((yl + 409 * vv) >> 8);
-                        const int g = clampByte((yl - 208 * vv - 100 * uv) >> 8);
-                        const int b = clampByte((yl + 516 * uv) >> 8);
-                        grid_sum[cell_idx] += (77 * r + 150 * g + 29 * b) >> 8;
-                        grid_cnt[cell_idx] += 1;
-                        dst_r[out_idx] = g_norm_r[r];
-                        dst_g[out_idx] = g_norm_g[g];
-                        dst_b[out_idx] = g_norm_b[b];
-                    } else {
-                        dst_r[out_idx] = 0.0f;
-                        dst_g[out_idx] = 0.0f;
-                        dst_b[out_idx] = 0.0f;
-                    }
-                }
-            }
-        } else if (rotation == 180) {
-            for (int iy = 0; iy < kInputSize; ++iy) {
-                const int py = img_h - 1 - uy_tab[iy];
-                const int row_out = iy * kInputSize;
-                const int gy_row = gy_tab[iy] * kGridW;
-                for (int ix = 0; ix < kInputSize; ++ix) {
-                    writePixel(row_out + ix, gy_row + gx_tab[ix], img_w - 1 - ux_tab[ix], py);
-                }
-            }
-        } else if (rotation == 90) {
-            for (int iy = 0; iy < kInputSize; ++iy) {
-                const int px = uy_tab[iy];
-                const int row_out = iy * kInputSize;
-                const int gy_row = gy_tab[iy] * kGridW;
-                for (int ix = 0; ix < kInputSize; ++ix) {
-                    writePixel(row_out + ix, gy_row + gx_tab[ix], px, img_h - 1 - ux_tab[ix]);
-                }
-            }
-        } else {
-            for (int iy = 0; iy < kInputSize; ++iy) {
-                const int px = img_w - 1 - uy_tab[iy];
-                const int row_out = iy * kInputSize;
-                const int gy_row = gy_tab[iy] * kGridW;
-                for (int ix = 0; ix < kInputSize; ++ix) {
-                    writePixel(row_out + ix, gy_row + gx_tab[ix], px, ux_tab[ix]);
-                }
+                grid_sum[gy_row + gx_tab[ix]] += (77 * r + 150 * g + 29 * b) >> 8;
+                uint8_t* p = out + ix * 3;
+                p[0] = lr[r];
+                p[1] = lg[g];
+                p[2] = lb_lut[b];
             }
         }
 
@@ -546,7 +703,8 @@ Java_me_jxl_kiosk_1satellite_AirSwipeTracker_nativeCreate(
     jclass,
     jobject asset_manager,
     jstring model_name,
-    jint num_threads
+    jint num_threads,
+    jint input_size
 ) {
     if (!asset_manager || !model_name) return 0;
     AAssetManager* mgr = AAssetManager_fromJava(env, asset_manager);
@@ -554,7 +712,12 @@ Java_me_jxl_kiosk_1satellite_AirSwipeTracker_nativeCreate(
     const char* name_chars = env->GetStringUTFChars(model_name, nullptr);
     if (!name_chars) return 0;
     auto* engine = new (std::nothrow) AirSwipeEngine();
-    const bool ok = engine && engine->init(mgr, name_chars, static_cast<int>(num_threads));
+    const bool ok = engine && engine->init(
+        mgr,
+        name_chars,
+        static_cast<int>(num_threads),
+        static_cast<int>(input_size)
+    );
     env->ReleaseStringUTFChars(model_name, name_chars);
     if (!ok) {
         delete engine;
@@ -624,33 +787,22 @@ Java_me_jxl_kiosk_1satellite_AirSwipeTracker_nativeCachePrewake(
     engine->prev_grid = engine->curr_grid;
     engine->has_prewake = true;
     engine->has_prev_grid = true;
-    if (!engine->ever_primed_bg) {
+
+    if (engine->idle_prime_needed > 0) {
+        // Park TSM's causal shift buffers on the resting background one step per
+        // 320 ms idle tick so low-power ARMv7 devices never stack inferences.
         std::memcpy(
             engine->input_buf.data(),
             engine->prewake_buf.data(),
-            engine->prewake_buf.size() * sizeof(float)
+            engine->prewake_buf.size()
         );
-        for (int i = 0; i < 3; ++i) {
-            if (!engine->step()) break;
+        if (engine->step()) {
+            engine->last_primed_grid = engine->curr_grid;
+            engine->idle_prime_needed -= 1;
+            if (engine->idle_prime_needed == 0) {
+                engine->has_prewake = false;
+            }
         }
-        engine->last_primed_grid = engine->curr_grid;
-        engine->ever_primed_bg = true;
-        engine->idle_primed = true;
-        engine->has_prewake = false;
-    } else if (!engine->idle_primed) {
-        // Park TSM's causal shift buffers on the resting background right after
-        // a gesture burst ends so the next wake frame pays zero extra steps.
-        std::memcpy(
-            engine->input_buf.data(),
-            engine->prewake_buf.data(),
-            engine->prewake_buf.size() * sizeof(float)
-        );
-        for (int i = 0; i < 2; ++i) {
-            if (!engine->step()) break;
-        }
-        engine->last_primed_grid = engine->curr_grid;
-        engine->idle_primed = true;
-        engine->has_prewake = false;
     } else {
         float drift = 0.0f;
         for (int c = 0; c < kGridCells; ++c) {
@@ -660,7 +812,7 @@ Java_me_jxl_kiosk_1satellite_AirSwipeTracker_nativeCachePrewake(
             std::memcpy(
                 engine->input_buf.data(),
                 engine->prewake_buf.data(),
-                engine->prewake_buf.size() * sizeof(float)
+                engine->prewake_buf.size()
             );
             if (engine->step()) {
                 engine->last_primed_grid = engine->curr_grid;
@@ -678,14 +830,16 @@ Java_me_jxl_kiosk_1satellite_AirSwipeTracker_nativePrimePrewake(
 ) {
     if (handle == 0) return;
     auto* engine = reinterpret_cast<AirSwipeEngine*>(handle);
-    if (engine->idle_primed || !engine->has_prewake) return;
+    if (engine->idle_prime_needed <= 0 || !engine->has_prewake) return;
     std::memcpy(
         engine->input_buf.data(),
         engine->prewake_buf.data(),
-        engine->prewake_buf.size() * sizeof(float)
+        engine->prewake_buf.size()
     );
-    engine->step();
-    engine->idle_primed = true;
+    if (engine->step()) {
+        engine->last_primed_grid = engine->curr_grid;
+    }
+    engine->idle_prime_needed = 0;
     engine->has_prewake = false;
 }
 
@@ -765,7 +919,7 @@ Java_me_jxl_kiosk_1satellite_AirSwipeTracker_nativeStep(
     }
     engine->prev_grid = engine->curr_grid;
     engine->has_prev_grid = true;
-    engine->idle_primed = false;
+    engine->idle_prime_needed = 2;
 
     if (!engine->step()) return JNI_FALSE;
 

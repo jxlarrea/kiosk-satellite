@@ -2,6 +2,7 @@ package me.jxl.kiosk_satellite
 
 import android.content.Context
 import android.content.res.AssetManager
+import android.os.Process
 import android.os.SystemClock
 import android.util.Log
 import androidx.camera.core.ImageProxy
@@ -13,8 +14,9 @@ import kotlin.math.roundToInt
 
 /**
  * Streaming directional air-swipe detector backed by Online TSM-MobileNetV2
- * (INT8 static-QOperator ONNX, 224x224, 10 causal temporal-shift buffers)
- * fused with upright 16x12 luma kinetic energy and centroid trajectory checks.
+ * (UINT8 static-QDQ ONNX on XNNPACK, 224x224, 10 causal temporal-shift
+ * buffers) fused with upright 16x12 luma kinetic energy and centroid
+ * trajectory checks.
  *
  * TSM distinguishes intentional hand/finger swipe gestures from background or
  * body motion, while stroke kinetic energy and 4-frame centroid displacement
@@ -24,6 +26,7 @@ class AirSwipeTracker(private val context: Context) {
     companion object {
         private const val TAG = "AirSwipeTracker"
         private const val MODEL_ASSET = "air_swipe_tsm_int8.onnx"
+        private const val INPUT_SIZE = 224
         private const val NUM_CLASSES = 27
         private const val OUT_FLOATS = NUM_CLASSES + 7
         private const val CONFIRM_STREAK = 2
@@ -77,6 +80,7 @@ class AirSwipeTracker(private val context: Context) {
             assetManager: AssetManager,
             modelName: String,
             numThreads: Int,
+            inputSize: Int,
         ): Long
 
         @JvmStatic
@@ -199,15 +203,20 @@ class AirSwipeTracker(private val context: Context) {
             return 0L
         }
         return try {
+            val is64 = Process.is64Bit()
             val cores = Runtime.getRuntime().availableProcessors()
-            val threads = if (cores >= 4) 2 else 1
-            val created = nativeCreate(context.assets, MODEL_ASSET, threads)
+            val threads = when {
+                !is64 && cores >= 4 -> 3
+                cores >= 4 -> 2
+                else -> 1
+            }
+            val created = nativeCreate(context.assets, MODEL_ASSET, threads, INPUT_SIZE)
             if (created == 0L) {
                 failed = true
                 Log.e(TAG, "air swipe model failed to initialize")
             } else {
                 handle = created
-                Log.i(TAG, "air swipe model loaded (threads=$threads)")
+                Log.i(TAG, "air swipe model loaded (${INPUT_SIZE}x$INPUT_SIZE, threads=$threads)")
             }
             created
         } catch (t: Throwable) {

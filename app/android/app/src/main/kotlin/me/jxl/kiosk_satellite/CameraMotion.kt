@@ -1333,7 +1333,7 @@ class CameraMotion(
         }
         if (pluginFrames != null && !paused) return true
         if (previewUntilNs > now && !paused && now - lastPreviewNs >= previewIntervalNs) return true
-        if (airSwipeDue(now)) return true
+        if (airSwipeSampleDue(now)) return true
         if (remoteFaces && facesWanted && !paused && !(remoteHands && fingersWanted && !handsHeld) &&
             groundControl.hurried(now)
         ) {
@@ -2538,16 +2538,18 @@ class CameraMotion(
 
     private fun airSwipeStepNs(): Long {
         val cost = airSwipeTracker?.costMs ?: 0f
-        // Stay below the 15 fps period (66.7 ms) whenever single-frame inference
-        // fits within a frame (<53 ms) so active bursts never hit a beat-frequency
-        // cliff that drops every second camera frame down to 7.5 fps.
-        return max(54_000_000L, (cost * 1.25f * 1_000_000f).toLong())
+        // Hold a 54 ms gate whenever single-frame inference fits inside a 15 fps
+        // slot (<=66 ms): that skips middle frames on 30 fps cameras while never
+        // beat-halving a [15, 15] camera (66.7 ms) down to 7.5 fps under load.
+        return if (cost <= 66f) 54_000_000L else (cost * 1.10f * 1_000_000f).toLong()
     }
 
-    private fun airSwipeDue(now: Long): Boolean =
-        airSwipeWanted && !airSwipeHeld && !paused &&
-            now < airSwipeActiveUntilNs &&
-            now - lastAirSwipeFeedNs >= airSwipeStepNs()
+    private fun airSwipeSampleDue(now: Long): Boolean {
+        if (!airSwipeWanted || airSwipeHeld || paused) return false
+        val step = airSwipeStepNs()
+        if (now < airSwipeActiveUntilNs) return now - lastAirSwipeFeedNs >= step
+        return airWakeReady && now - lastAirWakeCheckNs >= max(step, 100_000_000L)
+    }
 
     private fun updateAirCrop(now: Long) {
         if (now - lastFaceAtNs <= 10_000_000_000L && lastFaceWidth in 0.04f..0.15f) {
@@ -2811,6 +2813,7 @@ class CameraMotion(
                 sensitivity = airSwipeSensitivity,
                 nowNs = now,
             )
+            val slowLocalFace = !android.os.Process.is64Bit() || (faceDetector?.costMs ?: 0f) > 35f
             if (dir != null) {
                 if (airSwipeRequireLooking) {
                     if (useRemoteAirGaze()) {
@@ -2821,8 +2824,7 @@ class CameraMotion(
                             return
                         }
                     } else {
-                        val staleWindowNs =
-                            if ((faceDetector?.costMs ?: 0f) > 35f) 2_200_000_000L else 750_000_000L
+                        val staleWindowNs = if (slowLocalFace) 2_200_000_000L else 750_000_000L
                         if (now >= airLookingUntilNs || now - lastAirGazeCheckNs >= staleWindowNs) {
                             if (!checkLocalAirGaze(image, now)) {
                                 Log.i(TAG, "air swipe ($dir) ignored: user not looking at screen")
@@ -2838,9 +2840,13 @@ class CameraMotion(
                 return
             }
 
+            // Defer unconfirmed local BlazeFace probes on slow 32-bit ARM CPUs
+            // (~180 ms/run) until the stroke settles or passes ~0.9 s so active
+            // waves never drop camera frames mid-gesture.
+            val probeAfterFrames = if (slowLocalFace) 14 else 5
             if (airSwipeRequireLooking &&
                 now >= airLookingUntilNs &&
-                airBurstFrames >= 5 &&
+                (airBurstFrames >= probeAfterFrames || (slowLocalFace && tracker.settledQuiet)) &&
                 !useRemoteAirGaze()
             ) {
                 if (!checkLocalAirGaze(image, now)) {
