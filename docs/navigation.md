@@ -48,6 +48,8 @@ That setting is for Home Assistant dashboard views. A native dashboard goes back
 
 If the page moves to a dashboard view of the layout on its own, such as through a navigation card or the Dashboard view select in Home Assistant, the layout follows so that view is the one you swipe from next.
 
+If the page goes anywhere else from a dashboard view, such as to **History** from Home Assistant's sidebar or to a view the layout does not hold, it is still that dashboard view's page. Open Quick Controls, the calendar or any other view that is not a Home Assistant dashboard view, go back and the page is where you left it. A swipe to another dashboard view shows that view, and the swipe back shows the first one's own view again. To take the page home after a while, use **Return to home dashboard view**.
+
 ### Going to a dashboard from another view
 
 A command that asks for a dashboard view takes the kiosk there from any view. The Dashboard view select in Home Assistant, the **Go to a dashboard view** gesture action and a plugin's `haNavigate` move the kiosk to the dashboard view that holds the path. The view that was on screen, such as Timers or the calendar, closes.

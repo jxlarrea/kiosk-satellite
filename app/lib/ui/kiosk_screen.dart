@@ -2494,6 +2494,10 @@ class _KioskScreenState extends State<KioskScreen>
     final fromStart =
         _rebuildFromStart || _webViewEpoch == 0 || c.browser.currentUrl.isEmpty;
     _rebuildFromStart = false;
+    // Only the first build of a WebView opens a page. The builds after it
+    // keep the WebView and the page it is on.
+    final opens = _openedEpoch != _webViewEpoch;
+    _openedEpoch = _webViewEpoch;
     // The page back for a Compass dashboard view on screen opens on it:
     // Compass could not move a page that was not there yet.
     final view = _compass.currentView;
@@ -2504,9 +2508,18 @@ class _KioskScreenState extends State<KioskScreen>
         view.path.isNotEmpty &&
         c.homeAssistant.baseUrl.isNotEmpty;
     _pageReturning = false;
-    if (onView) return viewPathUrl(c.homeAssistant.baseUrl, view.path);
-    return fromStart ? _initialUrl : c.browser.currentUrl;
+    if (onView) {
+      final url = viewPathUrl(c.homeAssistant.baseUrl, view.path);
+      if (opens) c.browser.notePageLoad(url);
+      return url;
+    }
+    if (!fromStart) return c.browser.currentUrl;
+    if (opens) c.browser.notePageLoad(_initialUrl);
+    return _initialUrl;
   }
+
+  /// The WebView [_rebuildUrl] last opened a page for.
+  int _openedEpoch = -1;
 
   /// The page is being built again after [_onPageNeeded] closed it.
   bool _pageReturning = false;

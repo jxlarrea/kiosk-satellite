@@ -320,6 +320,9 @@ class CompassController {
     if (disallowedMenu || disallowedCurrent) {
       switchToHome = true;
     }
+    // Sent home by their role, a user lands on the home view itself, not
+    // on the page the user before them left there.
+    if (switchToHome) _pageIsOn(null);
     if (!switchToHome) {
       final keptSlot = _layout.slotOf(before);
       if (keptSlot != null) {
@@ -1148,8 +1151,78 @@ class CompassController {
   /// new view to wait for ([dashboardLanded]).
   bool _pageMoved = false;
 
+  /// The dashboard view the page is on, as [_pageSignOf] writes it: the
+  /// one Compass last took it to, whatever page of Home Assistant it went
+  /// on to from there. Null when nobody can say whose page it is.
+  String? _pageSign;
+
+  /// BrowserManager.pageLoads when [_pageSign] was written, for
+  /// [_readPageLoads].
+  int _pageLoads = -1;
+
+  /// What stands for the dashboard view at [path] and the page it leads
+  /// to. A new start URL, or another user's own dashboard, makes the home
+  /// view ("") another page.
+  String _pageSignOf(String path) {
+    final target = path.isEmpty ? homePath : path;
+    return '$path\n${target.isEmpty ? c.browser.pageStartUrl : target}';
+  }
+
+  /// The page is on the dashboard view at [path] from now on, or on none
+  /// Compass knows of for null.
+  void _pageIsOn(String? path) {
+    _pageSign = path == null ? null : _pageSignOf(path);
+    _pageLoads = c.browser.pageLoads;
+  }
+
+  /// The app loaded the page without Compass asking: a command, a WebView
+  /// built again, a user sent back to their own dashboard. The start URL
+  /// is the home view's page. Any other address is a page of the
+  /// dashboard view in hand, as it is when a card leads there. Under
+  /// another view, the Timers say, nobody can tell whose page it is.
+  void _readPageLoads() {
+    if (c.browser.pageLoads == _pageLoads) return;
+    final start = c.browser.pageStartUrl;
+    final view = currentView;
+    _pageIsOn(
+      start.isNotEmpty && c.browser.lastPageLoad == start
+          ? ''
+          : view.isDashboard
+          ? view.path
+          : null,
+    );
+  }
+
+  /// Whether the page is still the one the dashboard view at [path] was
+  /// left with, so going back to that view moves nothing. Someone who
+  /// went from their dashboard to another page of Home Assistant, through
+  /// its sidebar or a card, finds that page again after a look at Quick
+  /// Controls or the calendar (issue #2071). Moving the page there took
+  /// them back to the start URL each time, with a full load when the
+  /// start URL names no dashboard and a wait for a view change that never
+  /// came when it names a dashboard without its view.
+  ///
+  /// The page moves as before when it was last on another dashboard view
+  /// of the layout, when it is on a path another place holds and when it
+  /// has nothing loaded.
+  bool _pageStays(String path) {
+    _readPageLoads();
+    if (_pageSign != _pageSignOf(path)) return false;
+    final url = c.browser.currentUrl;
+    if (url.isEmpty || c.browser.loadFailed.value) return false;
+    final route = compassRouteOfUrl(url, c.homeAssistant.customPages);
+    if (route == null) return true;
+    for (final slot in _layout.slots) {
+      final view = _layout.viewAt(slot);
+      if (view == null || !view.isDashboard || view.path == path) continue;
+      if (_routeOf(view) == route) return false;
+    }
+    return true;
+  }
+
   Future<void> _showDashboard(String path) async {
     _pageMoved = false;
+    if (_pageStays(path)) return;
     final target = path.isEmpty ? homePath : path;
     if (target.isEmpty) {
       if (c.browser.currentUrl != c.browser.pageStartUrl) {
@@ -1157,6 +1230,7 @@ class CompassController {
         await c.commands.execute('loadUrl', {'url': c.browser.pageStartUrl});
         _pageMoved = true;
       }
+      _pageIsOn(path);
       return;
     }
     await c.browser.runJs(_markViewJs);
@@ -1165,6 +1239,8 @@ class CompassController {
       awaitSelfHeal: false,
     );
     _pageMoved = moved == 'navigated';
+    // A page that did not move is asked again the next time.
+    _pageIsOn(moved == 'navigated' || moved == 'already' ? path : null);
   }
 
   /// How long a swipe keeps its snapshot up waiting for the page.
@@ -1240,6 +1316,7 @@ class CompassController {
   /// path the layout does not hold changes nothing, the kiosk is still on
   /// the view it swiped to.
   void _onPageMoved(String url) {
+    _readPageLoads();
     if (!enabled || _switching || stage.value != null) return;
     if (!currentView.isDashboard) return;
     final path = compassRouteOfUrl(url, c.homeAssistant.customPages);
@@ -1252,6 +1329,7 @@ class CompassController {
       if (view == null || !view.isDashboard || slot == current.value) continue;
       if (_routeOf(view) != path) continue;
       current.value = slot;
+      _pageIsOn(view.path);
       _armReturn();
       return;
     }
@@ -1313,6 +1391,9 @@ class CompassController {
       );
       if (moved != 'navigated' && moved != 'already') return moved;
       current.value = slot;
+      // The page is this view's now, on a path the layout may not hold,
+      // and stays there when the kiosk comes back to the view.
+      _pageIsOn(view.path);
       await _closeAllBut(view);
     } finally {
       _switching = false;

@@ -214,6 +214,24 @@ class BrowserManager extends Manager with WidgetsBindingObserver {
     return ha.host.isEmpty ? '' : '${ha.origin}/';
   }
 
+  /// How many times the app put a document of its choice in the page: a
+  /// [loadUrl], or a WebView built on its first address. A page that moves
+  /// by itself, a reload in place and a WebView built again on the page it
+  /// had do not count. Compass reads it to tell whether the page is still
+  /// where it left it.
+  int get pageLoads => _pageLoads;
+  int _pageLoads = 0;
+
+  /// The address of the last of [pageLoads], as it was asked for.
+  String get lastPageLoad => _lastPageLoad;
+  String _lastPageLoad = '';
+
+  /// The page is about to open on [url], by the app's choice ([pageLoads]).
+  void notePageLoad(String url) {
+    _pageLoads++;
+    _lastPageLoad = url;
+  }
+
   /// External page shown OVER the dashboard during its rotation slot (null
   /// when none). The kiosk screen builds and tears down an overlay WebView
   /// from this; the dashboard underneath stays loaded, so the Voice
@@ -1939,6 +1957,7 @@ class BrowserManager extends Manager with WidgetsBindingObserver {
     // An explicit navigation targets the main WebView; an overlay page
     // sitting above it would make the navigation invisible.
     dismissOverlay();
+    notePageLoad(url);
     final mapped = urlMapper?.call(url) ?? url;
     await prepareLoad(mapped);
     if (await reloadIfOwnFragmentUrl(mapped)) return;
