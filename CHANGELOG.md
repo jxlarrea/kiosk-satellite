@@ -2,7 +2,7 @@
 
 All notable changes to Kiosk Satellite are documented here. Full release notes for each version are available on the [releases page](https://github.com/jxlarrea/kiosk-satellite/releases).
 
-## Unreleased
+## v2026.12.31 - 2026-12-22
 
 ### Added
 - **Choose what the stop word does to a ringing alarm (#2084).** Saying "stop" always ended a ringing alarm, so a false detection or a "stop" mumbled half asleep could make you oversleep. **Stop word action**, under **Settings > Alarms**, can now be set to **Snooze the alarm**, which rings it again after the snooze length, or to **Ignore**, which leaves it ringing. The default is still **Stop the alarm**. Timers, answers and announcements stop as before. See [Alarms](https://github.com/jxlarrea/kiosk-satellite/blob/main/docs/alarms.md#when-an-alarm-rings).
