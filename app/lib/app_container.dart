@@ -1022,6 +1022,10 @@ class AppContainer {
         kind: 'color',
         value: settings.get(nativeDashboardsBackgroundColor),
       ),
+      'gradient' => (
+        kind: 'gradient',
+        value: settings.get(nativeDashboardsBackgroundGradient),
+      ),
       'image' when image.isNotEmpty => (kind: 'image', value: image),
       'image_url' when url.isNotEmpty => (kind: 'image', value: url),
       _ => null,

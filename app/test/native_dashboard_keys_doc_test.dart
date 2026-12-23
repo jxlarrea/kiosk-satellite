@@ -95,6 +95,7 @@ String _value(Field f, String key) {
     'service' => 'action such as `light.turn_on`',
     'path' => 'view path, `#popup` or link',
     'bound' => '`~` and a number for a soft bound',
+    'gradient' => 'gradient name such as `aurora` or a CSS gradient',
     _ => 'text',
   };
   final parts = <String>[];

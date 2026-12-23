@@ -106,6 +106,7 @@ void main() {
       ('', 'Default'),
       ('skin', 'Skin'),
       ('color', 'Color'),
+      ('gradient', 'Gradient'),
       ('image', 'Image URL'),
     ]);
 

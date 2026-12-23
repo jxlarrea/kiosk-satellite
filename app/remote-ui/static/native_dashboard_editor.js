@@ -669,7 +669,8 @@ export async function openDashboardEditor(d, { onClose } = {}) {
       said: themeNow[1],
       choices: themes.map(([k, name]) => [k, name]),
       value: themeNow[0],
-      onPick: (v) => { s.dark = v; render(); },
+      // The ready-made gradients of an open panel follow the theme too.
+      onPick: (v) => { s.dark = v; render(); if (!s.panel?.code) s.panel?.refresh?.(); },
     });
     // While code is open the picture is only looked at: an edit under it
     // would leave the code about a dashboard that has moved on.
@@ -1246,7 +1247,7 @@ export async function openDashboardEditor(d, { onClose } = {}) {
     s.panel?.root.remove();
     const panel = settingsPanel({
       load: async () => {
-        const r = await cmd('dashboardSettings', { id: s.id, ...target(p) });
+        const r = await cmd('dashboardSettings', { id: s.id, ...target(p), ...(s.dark ? { dark: s.dark === 'dark' } : {}) });
         return r?.ok ? r.data : null;
       },
       change: (row, value) => setting(p, row, value),
@@ -1457,7 +1458,7 @@ export async function openDashboardEditor(d, { onClose } = {}) {
   // name typed is one step) and the picture drawn right away.
   async function setting(p, row, value) {
     const before = s.doc;
-    const r = await track(cmd('dashboardSetting', { id: s.id, rev: s.rev, ...target(p), row: row.id, value }));
+    const r = await track(cmd('dashboardSetting', { id: s.id, rev: s.rev, ...target(p), ...(s.dark ? { dark: s.dark === 'dark' } : {}), row: row.id, value }));
     if (!r?.ok) {
       if (changedElsewhere(r)) { if (fleetChanged(r)) say(r); await load(); return null; }
       say(r);

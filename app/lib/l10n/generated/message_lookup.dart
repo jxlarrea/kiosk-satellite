@@ -3696,6 +3696,32 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'settingNativeDashboardsBackgroundImageDescription': (s) =>
       s.settingNativeDashboardsBackgroundImageDescription,
   'nativeDashboardsBackgroundImage': (s) => s.nativeDashboardsBackgroundImage,
+  'nativeDashboardsGradient': (s) => s.nativeDashboardsGradient,
+  'nativeDashboardsGradientAurora': (s) => s.nativeDashboardsGradientAurora,
+  'nativeDashboardsGradientTide': (s) => s.nativeDashboardsGradientTide,
+  'nativeDashboardsGradientEmber': (s) => s.nativeDashboardsGradientEmber,
+  'nativeDashboardsGradientDusk': (s) => s.nativeDashboardsGradientDusk,
+  'nativeDashboardsGradientOrchid': (s) => s.nativeDashboardsGradientOrchid,
+  'nativeDashboardsGradientMeadow': (s) => s.nativeDashboardsGradientMeadow,
+  'nativeDashboardsGradientMidnight': (s) => s.nativeDashboardsGradientMidnight,
+  'nativeDashboardsGradientSlate': (s) => s.nativeDashboardsGradientSlate,
+  'nativeDashboardsGradientForest': (s) => s.nativeDashboardsGradientForest,
+  'nativeDashboardsGradientClay': (s) => s.nativeDashboardsGradientClay,
+  'nativeDashboardsGradientSand': (s) => s.nativeDashboardsGradientSand,
+  'nativeDashboardsGradientShape': (s) => s.nativeDashboardsGradientShape,
+  'nativeDashboardsGradientLinear': (s) => s.nativeDashboardsGradientLinear,
+  'nativeDashboardsGradientRadial': (s) => s.nativeDashboardsGradientRadial,
+  'nativeDashboardsGradientAngle': (s) => s.nativeDashboardsGradientAngle,
+  'nativeDashboardsGradientCenter': (s) => s.nativeDashboardsGradientCenter,
+  'nativeDashboardsGradientColors': (s) => s.nativeDashboardsGradientColors,
+  'nativeDashboardsGradientCss': (s) => s.nativeDashboardsGradientCss,
+  'nativeDashboardsGradientLayers': (s) => s.nativeDashboardsGradientLayers,
+  'nativeDashboardsGradientTextOnly': (s) => s.nativeDashboardsGradientTextOnly,
+  'nativeDashboardsGradientInvalid': (s) => s.nativeDashboardsGradientInvalid,
+  'settingNativeDashboardsBackgroundGradientDescription': (s) =>
+      s.settingNativeDashboardsBackgroundGradientDescription,
+  'settingNativeDashboardsBackgroundKindsDescription': (s) =>
+      s.settingNativeDashboardsBackgroundKindsDescription,
   'settingNativeDashboardsBackgroundUrlDescription': (s) =>
       s.settingNativeDashboardsBackgroundUrlDescription,
   'settingNativeDashboardsBackgroundRefreshTitle': (s) =>
@@ -4204,8 +4230,6 @@ late final _testMessages = <String, String Function(UiStrings)>{
       s.nativeDashboardsUserInterfaceSkinHint,
   'settingNativeDashboardsTapSoundSkinDescription': (s) =>
       s.settingNativeDashboardsTapSoundSkinDescription,
-  'settingNativeDashboardsBackgroundSkinDescription': (s) =>
-      s.settingNativeDashboardsBackgroundSkinDescription,
   'nativeDashboardsMarkdown': (s) => s.nativeDashboardsMarkdown,
   'nativeDashboardsMarkdownHint': (s) => s.nativeDashboardsMarkdownHint,
   'nativeDashboardsTemplateCard': (s) => s.nativeDashboardsTemplateCard,

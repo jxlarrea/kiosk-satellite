@@ -712,6 +712,7 @@ const settingOptionMessageIds = <String, Map<String, String>>{
   "dashboards.background": {
     "theme": "nativeDashboardsSkin",
     "color": "calendarEditColor",
+    "gradient": "nativeDashboardsGradient",
     "image": "nativeDashboardsBackgroundImage",
     "image_url": "screensaverModeUrl"
   },

@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 
 import 'dashboard_builder.dart' show dashboardSlug;
+import 'dashboard_gradient.dart';
 import 'dashboard_model.dart';
 import 'plugin_cards.dart';
 
@@ -685,7 +686,8 @@ const ownBackgroundColor = '#1e3a8a';
 /// A dashboard's or a view's `background` once its kind is [kind]: null,
 /// for none of its own, with a kind that is not one of
 /// [ownBackgroundKinds]. A color keeps the one [old] had or starts as
-/// [ownBackgroundColor], and an image keeps the address [old] had.
+/// [ownBackgroundColor], a gradient the same with [defaultGradient], and an
+/// image keeps the address [old] had.
 Map<String, Object?>? backgroundOfKind(Object? old, String kind) {
   String? had(String key) => switch (old) {
     final Map m when m[key] is String => m[key] as String,
@@ -694,14 +696,18 @@ Map<String, Object?>? backgroundOfKind(Object? old, String kind) {
   return switch (kind) {
     'skin' => {'type': 'skin'},
     'color' => {'type': 'color', 'color': had('color') ?? ownBackgroundColor},
+    'gradient' => {
+      'type': 'gradient',
+      'gradient': had('gradient') ?? defaultGradient,
+    },
     'image' => {'type': 'image', 'image': ?had('image')},
     _ => null,
   };
 }
 
-/// A dashboard's or a view's `background` ([old]) with the color or the
-/// address of its kind ([key]: `color` or `image`) set to [value], or
-/// without it when [value] is empty.
+/// A dashboard's or a view's `background` ([old]) with the color, the
+/// gradient or the address of its kind ([key]: `color`, `gradient` or
+/// `image`) set to [value], or without it when [value] is empty.
 Map<String, Object?>? backgroundWith(Object? old, String key, Object? value) {
   if (old is! Map) return null;
   final text = value is String ? value.trim() : '';

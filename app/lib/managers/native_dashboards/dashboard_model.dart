@@ -320,10 +320,11 @@ class NativeDashboard {
 
 /// What a dashboard's or a view's `background` ([raw]) draws behind the
 /// cards: `skin` for the skin's own background, `color` with its `color`,
-/// or `image` with the address in its `image`, a full URL or a path on
-/// Home Assistant such as `/local/wall.jpg`. Null when there is none, or
-/// when it names a color or an image and gives none, and the background
-/// is then the one it would have without it.
+/// `gradient` with a preset's name or CSS in its `gradient`, or `image`
+/// with the address in its `image`, a full URL or a path on Home Assistant
+/// such as `/local/wall.jpg`. Null when there is none, or when it names a
+/// kind and gives nothing for it, and the background is then the one it
+/// would have without it.
 ({String kind, String value})? ownBackground(Object? raw) {
   if (raw is! Map) return null;
   String? text(String key) => switch (raw[key]) {
@@ -336,6 +337,10 @@ class NativeDashboard {
       final String c => (kind: 'color', value: c),
       _ => null,
     },
+    'gradient' => switch (text('gradient')) {
+      final String g => (kind: 'gradient', value: g),
+      _ => null,
+    },
     'image' => switch (text('image')) {
       final String i => (kind: 'image', value: i),
       _ => null,
@@ -345,7 +350,7 @@ class NativeDashboard {
 }
 
 /// The kinds of background a dashboard or a view can have of its own.
-const ownBackgroundKinds = ['skin', 'color', 'image'];
+const ownBackgroundKinds = ['skin', 'color', 'gradient', 'image'];
 
 /// The least and the most a view's own `ui_scale` and `text_scale` and a
 /// card's own `text_scale` can be, in percent: the range of the two

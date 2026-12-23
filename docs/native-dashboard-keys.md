@@ -41,8 +41,9 @@ The app sets `schema`, `id` and `path`. They are not shown in the editor.
 | `spacing.cards` | number, 0 to 64 |
 | `spacing.sections` | number, 0 to 64 |
 | `background` | object. Needs `type`. |
-| `background.type` | `skin`, `color`, `image` |
+| `background.type` | `skin`, `color`, `gradient`, `image` |
 | `background.color` | color |
+| `background.gradient` | gradient name such as `aurora` or a CSS gradient |
 | `background.image` | text |
 | `created_size` | object |
 | `created_size.width` | number, at least 1 |
@@ -69,8 +70,9 @@ The app sets `schema`, `id` and `path`. They are not shown in the editor.
 | `max_columns` | whole number, 1 to 4 |
 | `column_widths` | list of numbers, at least 0.001 |
 | `background` | object. Needs `type`. |
-| `background.type` | `skin`, `color`, `image` |
+| `background.type` | `skin`, `color`, `gradient`, `image` |
 | `background.color` | color |
+| `background.gradient` | gradient name such as `aurora` or a CSS gradient |
 | `background.image` | text |
 | `ui_scale` | whole number, 50 to 200 |
 | `text_scale` | whole number, 50 to 200 |

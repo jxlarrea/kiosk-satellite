@@ -9,6 +9,7 @@ import 'package:intl/intl.dart';
 import '../../l10n/messages.dart';
 import '../../managers/native_dashboards/dashboard_conditions.dart';
 import '../../managers/native_dashboards/dashboard_editing.dart';
+import '../../managers/native_dashboards/dashboard_gradient.dart';
 import '../../managers/native_dashboards/dashboard_model.dart';
 import '../../managers/native_dashboards/native_dashboard_manager.dart';
 import '../../managers/native_dashboards/plugin_cards.dart';
@@ -26,6 +27,7 @@ import 'dashboard_layout.dart';
 import 'dashboard_theme.dart';
 import 'dock_widgets.dart';
 import 'fleet_errors.dart';
+import 'gradient_field.dart';
 import 'settings_schema.dart';
 
 /// The native dashboard editor, on the device: the edit bar, the dashboard
@@ -3377,7 +3379,7 @@ class _SchemaRowState extends State<_SchemaRow> {
           onChanged: changed,
         );
       case 'step':
-        return _StepRow(
+        return StepRow(
           title: row.title,
           value: row.value as int,
           shown: row.shown,
@@ -3397,6 +3399,12 @@ class _SchemaRowState extends State<_SchemaRow> {
           value: row.value as String?,
           title: row.title,
           onChanged: changed,
+        );
+      case 'gradient':
+        return GradientField(
+          value: '${row.value ?? defaultGradient}',
+          dark: row.dark,
+          onChanged: (v, {merge = false}) => widget.onChanged(v, merge: merge),
         );
       case 'chips':
         final on = {...(row.value as List? ?? const []).map((e) => '$e')};
@@ -3845,8 +3853,9 @@ class _SwitchRow extends StatelessWidget {
 /// A number with a step down and a step up beside its title. A tap on the
 /// number types it in place: Done or a tap anywhere else sets it, held to
 /// [min] and [max], and anything but a number leaves the value as it was.
-class _StepRow extends StatefulWidget {
-  const _StepRow({
+class StepRow extends StatefulWidget {
+  const StepRow({
+    super.key,
     required this.title,
     required this.value,
     required this.min,
@@ -3854,6 +3863,7 @@ class _StepRow extends StatefulWidget {
     required this.onChanged,
     this.shown,
     this.step = 1,
+    this.wrap = false,
   });
 
   final String title;
@@ -3862,6 +3872,10 @@ class _StepRow extends StatefulWidget {
   final int max;
   final ValueChanged<int> onChanged;
 
+  /// Whether a step past [max] goes on from [min] and the other way, as an
+  /// angle does.
+  final bool wrap;
+
   /// The value as shown, when not the number itself.
   final String? shown;
 
@@ -3869,10 +3883,10 @@ class _StepRow extends StatefulWidget {
   final int step;
 
   @override
-  State<_StepRow> createState() => _StepRowState();
+  State<StepRow> createState() => _StepRowState();
 }
 
-class _StepRowState extends State<_StepRow> {
+class _StepRowState extends State<StepRow> {
   final _field = TextEditingController();
   final _focus = FocusNode();
 
@@ -3911,6 +3925,9 @@ class _StepRowState extends State<_StepRow> {
   Widget build(BuildContext context) {
     final value = widget.value;
     final min = widget.min, max = widget.max, step = widget.step;
+    int moved(int by) => widget.wrap
+        ? min + (value + by - min) % (max - min + 1)
+        : (value + by).clamp(min, max);
     const style = TextStyle(fontWeight: FontWeight.w600);
     return _Row(
       title: widget.title,
@@ -3918,8 +3935,8 @@ class _StepRowState extends State<_StepRow> {
         mainAxisSize: MainAxisSize.min,
         children: [
           IconButton(
-            onPressed: value > min
-                ? () => widget.onChanged(math.max(min, value - step))
+            onPressed: widget.wrap || value > min
+                ? () => widget.onChanged(moved(-step))
                 : null,
             icon: const Icon(Icons.remove),
           ),
@@ -3964,8 +3981,8 @@ class _StepRowState extends State<_StepRow> {
                   ),
           ),
           IconButton(
-            onPressed: value < max
-                ? () => widget.onChanged(math.min(max, value + step))
+            onPressed: widget.wrap || value < max
+                ? () => widget.onChanged(moved(step))
                 : null,
             icon: const Icon(Icons.add),
           ),
@@ -4273,6 +4290,10 @@ class _DashboardSettingsPanelState extends State<DashboardSettingsPanel> {
             editor.dashboard,
             cardGap: m.cardGap.round(),
             sectionGap: m.columnGap.round(),
+            gradientDark: gradientsDark(
+              context,
+              widget.manager.skinOf(editor.dashboard),
+            ),
           ),
           open: _open,
           onToggle: (key) => setState(() => _open = _open == key ? '' : key),
@@ -4340,6 +4361,10 @@ class _ViewSettingsPanelState extends State<ViewSettingsPanel> {
               sectionGap: m.forView(editor.dashboard, null).columnGap.round(),
               uiScale: (widget.manager.uiScale.value * 100).round(),
               textScale: (widget.manager.textScale.value * 100).round(),
+              gradientDark: gradientsDark(
+                context,
+                widget.manager.skinOf(editor.dashboard),
+              ),
             ),
             open: _open,
             onToggle: (key) => setState(() => _open = _open == key ? '' : key),
@@ -5379,7 +5404,7 @@ List<Widget> _columnWidthRows(
   final equal = shares.every((s) => (s - 1 / shares.length).abs() < .005);
   return [
     for (var i = 0; i < pct.length; i++)
-      _StepRow(
+      StepRow(
         title: l.nativeDashboardsColumnNumber('${i + 1}'),
         value: pct[i],
         shown: '${pct[i]}%',

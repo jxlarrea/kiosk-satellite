@@ -15,6 +15,8 @@ import '../audio/adaptive_volume_curve.dart';
 import '../btproxy/node_name.dart';
 import '../music_library/library_hidden.dart';
 import '../music_library/music_pick.dart';
+import '../native_dashboards/dashboard_gradient.dart'
+    show defaultGradient, isGradient;
 import '../navigation/compass_layout.dart';
 import '../todo/todo_model.dart' show validateTodoSources;
 import '../users/user_model.dart'
@@ -16983,22 +16985,24 @@ const nativeDashboardsTheme = SettingDef<String>(
 );
 
 /// What lies behind the cards: the skin's own background, or one the
-/// person picks that overrides it, a solid color, a photo from the gallery
-/// or an image from the web.
+/// person picks that overrides it, a solid color, a gradient, a photo from
+/// the gallery or an image from the web.
 const nativeDashboardsBackground = SettingDef<String>(
   key: 'dashboards.background',
   type: SettingType.select,
   defaultValue: 'theme',
   title: 'Background',
   description:
-      "What lies behind the cards: the skin's own, a color or an image.",
+      "What lies behind the cards: the skin's own, a color, a gradient or an "
+      'image.',
   category: 'Native Dashboards',
   section: 'Skin',
   subpage: 'User Interface',
-  options: ['theme', 'color', 'image', 'image_url'],
+  options: ['theme', 'color', 'gradient', 'image', 'image_url'],
   optionLabels: {
     'theme': 'Skin',
     'color': 'Color',
+    'gradient': 'Gradient',
     'image': 'Image',
     'image_url': 'Image URL',
   },
@@ -17027,6 +17031,28 @@ const nativeDashboardsBackgroundColor = SettingDef<String>(
   dependsOn: 'dashboards.background',
   dependsOnValue: 'color',
 );
+
+/// The name of one of the app's gradients, which has a look for the light
+/// theme and one for the dark theme, or a gradient as CSS writes it. Both
+/// UIs draw a grid of them for it.
+const nativeDashboardsBackgroundGradient = SettingDef<String>(
+  key: 'dashboards.background_gradient',
+  type: SettingType.string,
+  defaultValue: defaultGradient,
+  title: 'Gradient',
+  description: 'The gradient behind the cards.',
+  category: 'Native Dashboards',
+  section: 'Skin',
+  subpage: 'User Interface',
+  dependsOn: 'dashboards.background',
+  dependsOnValue: 'gradient',
+  validator: validateGradient,
+);
+
+/// A gradient's name or a CSS gradient the app draws.
+String? validateGradient(Object? value) => value is String && isGradient(value)
+    ? null
+    : 'Not a linear-gradient or radial-gradient.';
 
 /// A photo picked from the gallery, never typed: the path of the app's
 /// copy of it in app documents (dashboard_bg), since the picker's own copy
@@ -17233,6 +17259,7 @@ const List<SettingDef<Object>> allSettings = [
   nativeDashboardsTheme,
   nativeDashboardsBackground,
   nativeDashboardsBackgroundColor,
+  nativeDashboardsBackgroundGradient,
   nativeDashboardsBackgroundImage,
   nativeDashboardsBackgroundUrl,
   nativeDashboardsBackgroundRefresh,

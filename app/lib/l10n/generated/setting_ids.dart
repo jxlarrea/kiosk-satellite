@@ -6,11 +6,15 @@ const settingMessageIds = <String, Map<String, String>>{
   },
   "dashboards.background": {
     "title": "voiceBackground",
-    "description": "settingNativeDashboardsBackgroundSkinDescription",
+    "description": "settingNativeDashboardsBackgroundKindsDescription",
   },
   "dashboards.background_color": {
     "title": "settingScreensaverClockBgColorTitle",
     "description": "settingNativeDashboardsBackgroundColorDescription",
+  },
+  "dashboards.background_gradient": {
+    "title": "nativeDashboardsGradient",
+    "description": "settingNativeDashboardsBackgroundGradientDescription",
   },
   "dashboards.background_image": {
     "title": "settingNativeDashboardsBackgroundImageTitle",

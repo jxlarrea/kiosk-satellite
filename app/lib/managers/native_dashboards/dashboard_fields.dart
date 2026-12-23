@@ -18,6 +18,7 @@ import '../settings/definitions.dart'
     show fontFamilyOptions, isPluginDashboardSkin, nativeDashboardsTheme;
 import 'dashboard_editing.dart' show cardEntityDomains, cardNeedsEntity;
 import 'dashboard_energy.dart';
+import 'dashboard_gradient.dart';
 import 'dashboard_model.dart';
 import 'dashboard_popup.dart';
 import 'dashboard_users.dart' show profileSwitcherLayouts;
@@ -265,14 +266,15 @@ Field _rows([Map<String, Field> more = const {}]) => Field(
   ),
 );
 
-/// A dashboard's or a view's own background: the skin's, a color or an
-/// image.
+/// A dashboard's or a view's own background: the skin's, a color, a
+/// gradient or an image.
 const _ownBackground = Field(
   'm',
   needs: ['type'],
   shape: {
     'type': Field('s', values: ownBackgroundKinds),
     'color': _color,
+    'gradient': Field('s', format: 'gradient'),
     'image': _text,
   },
 );
@@ -2066,6 +2068,17 @@ class _Checker {
             at,
             where,
             args: {'key': key},
+          );
+        }
+      case 'gradient':
+        if (!isGradient(value)) {
+          _add(
+            'badGradient',
+            '"$key" must be the name of a gradient such as $defaultGradient, '
+                'a linear-gradient or a radial-gradient.',
+            at,
+            where,
+            args: {'key': key, 'example': defaultGradient},
           );
         }
     }

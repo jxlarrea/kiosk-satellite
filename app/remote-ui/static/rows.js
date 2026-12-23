@@ -13,7 +13,8 @@ import {
   cameraToggle,
   glanceEntityEditor,
 } from './cameras.js';
-import { api, depSatisfied, gatedOn, state } from './core.js';
+import { api, cmd, depSatisfied, gatedOn, state } from './core.js';
+import { gradientField } from './native_dashboard_settings.js';
 import { readOnlyRow } from './device.js';
 import { openEspHomeEntityPicker } from './esphome.js';
 import {
@@ -465,6 +466,36 @@ export function settingRow(s) {
       const next = swatch(s.value || '250,250,250', s.title, rgb => save(rgb));
       button.replaceWith(next);
       button = next;
+      return true;
+    };
+    return row;
+  }
+
+  // The native dashboards' gradient: the grid and the controls the
+  // dashboard editor has, in place of the row's name and field.
+  if (s.key === 'dashboards.background_gradient') {
+    const keep = {};
+    const check = async (gradient) => {
+      const r = await cmd('dashboardGradient', { gradient });
+      return r?.ok ? r.data : null;
+    };
+    // Glass has the ready-made ones in their dark look.
+    const skin = () => (state.settings || []).find((o) => o.key === 'dashboards.theme')?.value;
+    let timer = null;
+    let shown = null;
+    const paint = async () => {
+      shown = skin();
+      const info = await check(s.value);
+      if (!info) return;
+      row.replaceChildren(gradientField({
+        info, keep, check,
+        change: (v) => { clearTimeout(timer); timer = setTimeout(() => save(v), 250); },
+      }));
+    };
+    row.classList.add('gradient-row');
+    paint();
+    row.updateSetting = () => {
+      if (s.value !== keep.value || shown !== skin()) paint();
       return true;
     };
     return row;

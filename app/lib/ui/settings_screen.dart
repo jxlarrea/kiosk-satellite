@@ -99,6 +99,7 @@ import 'wake_activations.dart';
 import 'compass/compass_settings.dart';
 import 'update_helper_settings.dart';
 import 'native_dashboard/dashboards_settings.dart';
+import 'native_dashboard/gradient_field.dart';
 import 'plugin_directory.dart';
 import 'plugin_settings.dart';
 import 'package:kiosk_satellite/core/lifecycle.dart';
@@ -11929,7 +11930,7 @@ class _SliderTileState extends State<_SliderTile> {
 }
 
 /// A single setting rendered by its declared type.
-class SettingTile extends StatelessWidget {
+class SettingTile extends StatelessWidget implements ContinuesRow {
   const SettingTile({
     super.key,
     required this.container,
@@ -12052,6 +12053,9 @@ class SettingTile extends StatelessWidget {
       navigator.pop();
     }
   }
+
+  @override
+  bool get continuesRow => def.key == nativeDashboardsBackgroundGradient.key;
 
   @override
   Widget build(BuildContext context) =>
@@ -12236,6 +12240,24 @@ class SettingTile extends StatelessWidget {
                   ),
                 ),
               ),
+            ),
+          );
+        }
+        // The native dashboards' gradient, drawn as the grid and the
+        // controls the dashboard editor has.
+        if (def.key == nativeDashboardsBackgroundGradient.key) {
+          return Padding(
+            padding: const EdgeInsets.fromLTRB(Ks.inset, 0, Ks.inset, 14),
+            child: GradientField(
+              value: value as String,
+              dark: gradientsDark(
+                context,
+                c.settings.get(nativeDashboardsTheme),
+              ),
+              onChanged: (v, {merge = false}) async {
+                await c.settings.setFromJson(def.key, v);
+                onChanged();
+              },
             ),
           );
         }

@@ -7,11 +7,13 @@ import 'package:flutter/scheduler.dart';
 import '../../managers/calendar/calendar_model.dart' show parseRgb;
 import '../../managers/settings/definitions.dart' show isClockBackgroundUrl;
 
+import '../../managers/native_dashboards/dashboard_gradient.dart';
 import '../../managers/native_dashboards/dashboard_model.dart';
 import '../../managers/native_dashboards/entity_store.dart';
 import 'card_picture.dart' show allowAnimatedImage;
 import 'dashboard_skins.dart';
 import 'glass_material.dart' show GlassScene;
+import 'gradient_background.dart';
 import 'skin_material.dart';
 import 'wood_material.dart';
 import '../resized_image.dart';
@@ -1503,9 +1505,9 @@ class LiftedControl extends StatelessWidget {
       : child;
 }
 
-/// What lies behind the cards: the person's own color or image when one
-/// is set (Settings > Native Dashboards > Theme > Background), else the
-/// theme's background. An image is decoded at the screen's size, and the
+/// What lies behind the cards: the person's own color, gradient or image
+/// when one is set (Settings > Native Dashboards > Theme > Background), else
+/// the theme's background. An image is decoded at the screen's size, and the
 /// theme's background shows until it loads or when it cannot be read.
 class DashboardBackdrop extends StatelessWidget {
   const DashboardBackdrop({
@@ -1557,8 +1559,9 @@ class DashboardBackdrop extends StatelessWidget {
   final DashboardTheme theme;
 
   /// The person's background, or null for the theme's: `color` with
-  /// "r,g,b", a named color or a hex one, `image` with a file's path or an
-  /// address, or `skin` for the theme's own.
+  /// "r,g,b", a named color or a hex one, `gradient` with a preset's name
+  /// or CSS, `image` with a file's path or an address, or `skin` for the
+  /// theme's own.
   final ({String kind, String value})? own;
 
   /// What goes with the request for an image from the web, such as Home
@@ -1601,6 +1604,18 @@ class DashboardBackdrop extends StatelessWidget {
               ],
             )
           : ColoredBox(color: color);
+    }
+    if (o.kind == 'gradient') {
+      // The words on Glass are light in both themes, so it takes a preset
+      // in its dark look.
+      final gradient = readGradient(
+        gradientCss(o.value, dark: theme.glass || theme.dark),
+      );
+      if (gradient == null) return fallback;
+      final drawn = GradientBackground(gradient: gradient);
+      return gradient.covers
+          ? drawn
+          : Stack(fit: StackFit.expand, children: [fallback, drawn]);
     }
     // Decoded to cover the screen and no larger.
     final size =

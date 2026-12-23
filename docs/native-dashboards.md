@@ -836,14 +836,14 @@ A view takes the same conditions in **View settings**. While they are not met, N
 - The skin is part of the dashboard, so it is shared with the dashboard in a fleet. A kiosk without the plugin of a plugin's skin shows the dashboard in the Default skin.
 - Two dashboards in two skins use more memory while both are open, such as the start dashboard under a Native Dashboard screensaver. A skin's images are released when the last dashboard in it closes.
 
-**Background** gives the dashboard a background of its own, in place of the one under [User Interface](#user-interface). It starts at **Default**, which follows that setting. **Skin** shows the skin's own background, **Color** shows a color and **Image URL** shows an image from a full address or from a path on Home Assistant, such as `/local/wall.jpg`.
+**Background** gives the dashboard a background of its own, in place of the one under [User Interface](#user-interface). It starts at **Default**, which follows that setting. **Skin** shows the skin's own background, **Color** shows a color, **Gradient** shows a [gradient](#gradients) and **Image URL** shows an image from a full address or from a path on Home Assistant, such as `/local/wall.jpg`.
 
 - Each view has the same setting under **Background** in **View settings**. It starts at **Dashboard default**. A view with a background of its own shows it in place of the dashboard's.
 - The background is part of the dashboard, so it is shared with the dashboard in a fleet. An image from the kiosk's gallery stays a setting of the kiosk, under User Interface.
 - **Refresh image** applies only to the image under User Interface.
 - If the image cannot be loaded, the skin's own background shows.
 
-In a dashboard's file the return setting is `idle_return`, with the view's path as `view` and the time as `seconds`. The background is `background` on the dashboard or on a view, with `type` (`skin`, `color` or `image`) and its `color` or `image`. The dashboard's own skin is `skin`: `default`, `glass`, `notebook`, `wood`, `linen` or a plugin's skin as `plugin:` followed by the plugin's id, `/` and the skin's key.
+In a dashboard's file the return setting is `idle_return`, with the view's path as `view` and the time as `seconds`. The background is `background` on the dashboard or on a view, with `type` (`skin`, `color`, `gradient` or `image`) and its `color`, `gradient` or `image`. The dashboard's own skin is `skin`: `default`, `glass`, `notebook`, `wood`, `linen` or a plugin's skin as `plugin:` followed by the plugin's id, `/` and the skin's key.
 
 ### Docks
 
@@ -968,7 +968,7 @@ In a fleet that shares native dashboards, the new dashboard is saved on the flee
 | Setting | What it does |
 | --- | --- |
 | Skin | The look of the cards: **Default**, **Glass**, **Notebook**, **Wood**, **Linen** or a skin from a plugin. A dashboard can have its own under **Skin** in [Dashboard settings](#dashboard-settings). |
-| Background | The skin's own background, a color, an image on the kiosk or an image URL. A dashboard or a view can have its own under **Background** in [Dashboard settings](#dashboard-settings) and **View settings**. |
+| Background | The skin's own background, a color, a [gradient](#gradients), an image on the kiosk or an image URL. A dashboard or a view can have its own under **Background** in [Dashboard settings](#dashboard-settings) and **View settings**. |
 | Refresh image | For an image URL, the minutes between fetches of the image, such as a new photo from a service like Picsum. 0 fetches it only when the address is saved. |
 | UI scale | The size of the cards and everything in them. A view can have its own under **Sizing** in [View settings](#views). |
 | Text scale | The size of the text. A view can have its own under **Sizing** in [View settings](#views) and a card under **Size** in its settings. |
@@ -977,11 +977,49 @@ In a fleet that shares native dashboards, the new dashboard is saved on the flee
 | Enable haptics | A short vibration on a tap, with its strength. |
 | Play tap sounds | A sound on a tap, with its volume. |
 
-The **Glass** skin draws its cards and the more info dialog as thick glass. A card frosts what lies behind it, bends it along its rim and catches light from the upper left. Its own background is graphite with ribbons of silk, lighter in the app's light theme and darker in its dark one. Pick a color or an image under **Background** and the glass frosts and bends that instead. It works the same on every device, with **Legacy renderer** on or off.
+The **Glass** skin draws its cards and the more info dialog as thick glass. A card frosts what lies behind it, bends it along its rim and catches light from the upper left. Its own background is graphite with ribbons of silk, lighter in the app's light theme and darker in its dark one. Pick a color, a [gradient](#gradients) or an image under **Background** and the glass frosts and bends that instead. It works the same on every device, with **Legacy renderer** on or off.
 
-The **Wood** skin draws its cards as panels of wood on a wooden page: walnut on a slightly darker page in the app's dark theme and pale maple on oak in its light one. Each card has its own stretch of grain, a soft shadow under it and a lit upper left edge. Buttons, sliders and switches are cut into the wood and fill with color when on. The more info dialog, popups and option lists are panels of the same wood over the page. Pick a color or an image under **Background** to put the wooden cards over that instead.
+The **Wood** skin draws its cards as panels of wood on a wooden page: walnut on a slightly darker page in the app's dark theme and pale maple on oak in its light one. Each card has its own stretch of grain, a soft shadow under it and a lit upper left edge. Buttons, sliders and switches are cut into the wood and fill with color when on. The more info dialog, popups and option lists are panels of the same wood over the page. Pick a color, a [gradient](#gradients) or an image under **Background** to put the wooden cards over that instead.
 
 The **Linen** skin has warm white and beige by day and charcoal at night, with bold lettering in the Montserrat font. Cards with controls and content, such as a Light, a Cover or a Thermostat card, are white and raised. Cards that say what something is, such as Tile, Button and Sensor, are flat and beige. Buttons and sliders are neutral, and the color of what they control is in the icons. Give a graph's lines a color by name, such as `blue` or `red`, to have them in the skin's own shades.
+
+### Gradients
+
+Pick **Gradient** under **Background** to put a gradient behind the cards. It works in every skin and gives the glass of the Glass skin something to frost and bend.
+
+Eleven gradients are ready to use: **Aurora**, **Tide**, **Ember**, **Dusk**, **Orchid**, **Meadow**, **Midnight**, **Slate**, **Forest**, **Clay** and **Sand**. Each has a light look and a dark one and follows the app's theme. The Glass skin always uses the dark look, since its text is light in both themes.
+
+Pick **Custom** to make your own. It starts from the ready-made gradient you had when that one has a single layer:
+
+- **Shape** is **Linear** or **Radial**.
+- **Angle** sets the direction of a linear gradient in degrees. At 90° it runs from left to right and at 180° from top to bottom.
+- **Center** sets where a radial gradient starts, in one of nine places.
+- **Colors** has two to six colors, spaced evenly. Drag a color by its handle to move it and tap its circle to change it.
+- **CSS gradient** holds the gradient as CSS. Paste one from a theme or a gradient generator to use it.
+
+A custom gradient is the same in the light and dark themes.
+
+The CSS can be a `linear-gradient` or a `radial-gradient`, or several of them with commas between them, the one on top first. The last one can be a plain color:
+
+```css
+radial-gradient(circle at 20% 20%, #7c3aed66, transparent 55%),
+radial-gradient(circle at 80% 75%, #0ea5e966, transparent 55%),
+linear-gradient(160deg, #0f172a, #1e1b4b)
+```
+
+- Colors can be hex, `rgb()`, `hsl()`, a CSS color name or `transparent`. Sizes and positions can be percentages, `px`, `em` or `rem`.
+- Conic and repeating gradients, `calc()`, `var()` and images in the CSS are not supported.
+- The other controls are hidden for a gradient with several layers or with more to it than they can show, such as a color with its own position. Change it under **CSS gradient**.
+- Where a gradient is see-through, the skin's own background shows under it.
+- The background of a Home Assistant theme is not picked up on its own. Copy its CSS here.
+
+In a dashboard's file it is `background` with `type: gradient` and the name in small letters or the CSS as `gradient`:
+
+```yaml
+background:
+  type: gradient
+  gradient: aurora
+```
 
 ### Dashboard carousel
 

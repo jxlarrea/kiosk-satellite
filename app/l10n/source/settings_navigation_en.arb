@@ -1070,6 +1070,362 @@
       ]
     }
   },
+  "nativeDashboardsGradient": "Gradient",
+  "@nativeDashboardsGradient": {
+    "context": "Settings:Native Dashboards:User Interface",
+    "description": "Choice of the Background setting of a native dashboard, beside Skin, Color and Image, and the name of the setting under it that picks the gradient.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards > User Interface",
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > User Interface",
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsGradientAurora": "Aurora",
+  "@nativeDashboardsGradientAurora": {
+    "context": "Settings:Native Dashboards:User Interface",
+    "description": "Name of a ready-made gradient behind the cards of a native dashboard, under its picture: teal and blue glows, as the northern lights. A name to translate freely, one short word.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards > User Interface",
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > User Interface",
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsGradientTide": "Tide",
+  "@nativeDashboardsGradientTide": {
+    "context": "Settings:Native Dashboards:User Interface",
+    "description": "Name of a ready-made gradient behind the cards of a native dashboard, under its picture: sea blues. A name to translate freely, one short word.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards > User Interface",
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > User Interface",
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsGradientEmber": "Ember",
+  "@nativeDashboardsGradientEmber": {
+    "context": "Settings:Native Dashboards:User Interface",
+    "description": "Name of a ready-made gradient behind the cards of a native dashboard, under its picture: warm browns and oranges, as a dying fire. A name to translate freely, one short word.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards > User Interface",
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > User Interface",
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsGradientDusk": "Dusk",
+  "@nativeDashboardsGradientDusk": {
+    "context": "Settings:Native Dashboards:User Interface",
+    "description": "Name of a ready-made gradient behind the cards of a native dashboard, under its picture: violet to coral, as the sky after sunset. A name to translate freely, one short word.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards > User Interface",
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > User Interface",
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsGradientOrchid": "Orchid",
+  "@nativeDashboardsGradientOrchid": {
+    "context": "Settings:Native Dashboards:User Interface",
+    "description": "Name of a ready-made gradient behind the cards of a native dashboard, under its picture: purples and pinks, as the flower. A name to translate freely, one short word.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards > User Interface",
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > User Interface",
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsGradientMeadow": "Meadow",
+  "@nativeDashboardsGradientMeadow": {
+    "context": "Settings:Native Dashboards:User Interface",
+    "description": "Name of a ready-made gradient behind the cards of a native dashboard, under its picture: greens, as grassland. A name to translate freely, one short word.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards > User Interface",
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > User Interface",
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsGradientMidnight": "Midnight",
+  "@nativeDashboardsGradientMidnight": {
+    "context": "Settings:Native Dashboards:User Interface",
+    "description": "Name of a ready-made gradient behind the cards of a native dashboard, under its picture: dark blue. A name to translate freely, one short word.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards > User Interface",
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > User Interface",
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsGradientSlate": "Slate",
+  "@nativeDashboardsGradientSlate": {
+    "context": "Settings:Native Dashboards:User Interface",
+    "description": "Name of a ready-made gradient behind the cards of a native dashboard, under its picture: grays, as the stone. A name to translate freely, one short word.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards > User Interface",
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > User Interface",
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsGradientForest": "Forest",
+  "@nativeDashboardsGradientForest": {
+    "context": "Settings:Native Dashboards:User Interface",
+    "description": "Name of a ready-made gradient behind the cards of a native dashboard, under its picture: deep green. A name to translate freely, one short word.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards > User Interface",
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > User Interface",
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsGradientClay": "Clay",
+  "@nativeDashboardsGradientClay": {
+    "context": "Settings:Native Dashboards:User Interface",
+    "description": "Name of a ready-made gradient behind the cards of a native dashboard, under its picture: reddish brown, as the earth. A name to translate freely, one short word.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards > User Interface",
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > User Interface",
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsGradientSand": "Sand",
+  "@nativeDashboardsGradientSand": {
+    "context": "Settings:Native Dashboards:User Interface",
+    "description": "Name of a ready-made gradient behind the cards of a native dashboard, under its picture: beige. A name to translate freely, one short word.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards > User Interface",
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > User Interface",
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsGradientShape": "Shape",
+  "@nativeDashboardsGradientShape": {
+    "context": "Settings:Native Dashboards:User Interface",
+    "description": "Label of the choice between a linear and a radial gradient.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards > User Interface",
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > User Interface",
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsGradientLinear": "Linear",
+  "@nativeDashboardsGradientLinear": {
+    "context": "Settings:Native Dashboards:User Interface",
+    "description": "Choice of Shape: a gradient that runs along a straight line. CSS calls it linear-gradient.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards > User Interface",
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > User Interface",
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsGradientRadial": "Radial",
+  "@nativeDashboardsGradientRadial": {
+    "context": "Settings:Native Dashboards:User Interface",
+    "description": "Choice of Shape: a gradient that runs outward from a center. CSS calls it radial-gradient.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards > User Interface",
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > User Interface",
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsGradientAngle": "Angle",
+  "@nativeDashboardsGradientAngle": {
+    "context": "Settings:Native Dashboards:User Interface",
+    "description": "Label of the angle in degrees a linear gradient runs at.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards > User Interface",
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > User Interface",
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsGradientCenter": "Center",
+  "@nativeDashboardsGradientCenter": {
+    "context": "Settings:Native Dashboards:User Interface",
+    "description": "Label of the place a radial gradient starts from, such as Top right.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards > User Interface",
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > User Interface",
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsGradientColors": "Colors",
+  "@nativeDashboardsGradientColors": {
+    "context": "Settings:Native Dashboards:User Interface",
+    "description": "Heading of the list of colors a gradient goes through.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards > User Interface",
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > User Interface",
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsGradientCss": "CSS gradient",
+  "@nativeDashboardsGradientCss": {
+    "context": "Settings:Native Dashboards:User Interface",
+    "description": "Label of the text field that holds the gradient as CSS code. Keep CSS.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards > User Interface",
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > User Interface",
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsGradientLayers": "This gradient has more than one layer, so it can only be changed here.",
+  "@nativeDashboardsGradientLayers": {
+    "context": "Settings:Native Dashboards:User Interface",
+    "description": "Note under the CSS gradient field when the shape and color controls are hidden. Here means in that field.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards > User Interface",
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > User Interface",
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsGradientTextOnly": "This gradient has settings that can only be changed here.",
+  "@nativeDashboardsGradientTextOnly": {
+    "context": "Settings:Native Dashboards:User Interface",
+    "description": "Note under the CSS gradient field when the shape and color controls are hidden because the gradient has more to it than they show. Here means in that field.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards > User Interface",
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > User Interface",
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsGradientInvalid": "Not a linear-gradient or radial-gradient.",
+  "@nativeDashboardsGradientInvalid": {
+    "context": "Settings:Native Dashboards:User Interface",
+    "description": "Error under the CSS gradient field while the text is no gradient. Keep linear-gradient and radial-gradient, which are CSS names.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards > User Interface",
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > User Interface",
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "settingNativeDashboardsBackgroundGradientDescription": "The gradient behind the cards.",
+  "@settingNativeDashboardsBackgroundGradientDescription": {
+    "context": "Settings:Native Dashboards:User Interface",
+    "description": "Help below the Gradient setting of native dashboards.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards > User Interface"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > User Interface"
+      ]
+    }
+  },
+  "settingNativeDashboardsBackgroundKindsDescription": "What lies behind the cards: the skin's own, a color, a gradient or an image.",
+  "@settingNativeDashboardsBackgroundKindsDescription": {
+    "context": "Settings:Native Dashboards:User Interface",
+    "description": "Help below the Background setting of native dashboards.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards > User Interface"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > User Interface"
+      ]
+    }
+  },
   "settingNativeDashboardsBackgroundUrlDescription": "The address of an image the device fetches.",
   "@settingNativeDashboardsBackgroundUrlDescription": {
     "context": "Settings:Native Dashboards:Theme",
@@ -6570,19 +6926,6 @@
       ]
     }
   },
-  "settingNativeDashboardsBackgroundSkinDescription": "What lies behind the cards: the skin's own, a color or an image.",
-  "@settingNativeDashboardsBackgroundSkinDescription": {
-    "context": "Settings:Native Dashboards:User Interface",
-    "description": "Help below the Background setting of native dashboards. The skin is the look of native dashboards (Default, Glass or Notebook).",
-    "x-locations": {
-      "device": [
-        "Settings > Native Dashboards > User Interface"
-      ],
-      "remoteAdmin": [
-        "Native Dashboards > User Interface"
-      ]
-    }
-  },
   "nativeDashboardsMarkdown": "Markdown",
   "@nativeDashboardsMarkdown": {
     "context": "Native Dashboards:Editor",
@@ -8325,6 +8668,25 @@
     },
     "placeholders": {
       "key": {
+        "type": "String"
+      }
+    }
+  },
+  "nativeDashboardsCodeBadGradient": "\"{key}\" must be the name of a gradient such as {example}, a linear-gradient or a radial-gradient.",
+  "@nativeDashboardsCodeBadGradient": {
+    "context": "Native Dashboards:Remote editor",
+    "description": "Problem found in typed dashboard code: the gradient of a background is neither the name of a ready-made one nor CSS the app draws. {key} is the key and {example} a name. Keep linear-gradient and radial-gradient.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    },
+    "placeholders": {
+      "key": {
+        "type": "String"
+      },
+      "example": {
         "type": "String"
       }
     }

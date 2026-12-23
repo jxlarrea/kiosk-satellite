@@ -16,6 +16,7 @@ import '../../managers/native_dashboards/dashboard_builder.dart'
     show createdOn, duplicateDashboard;
 import '../../managers/native_dashboards/dashboard_conditions.dart';
 import '../../managers/native_dashboards/dashboard_editing.dart';
+import '../../managers/native_dashboards/dashboard_gradient.dart';
 import '../../managers/native_dashboards/native_dashboard_manager.dart';
 import '../../l10n/messages.dart';
 import '../../managers/native_dashboards/dashboard_model.dart';
@@ -30,6 +31,7 @@ import 'dashboard_skins.dart';
 import 'dashboard_template.dart';
 import 'dashboard_theme.dart';
 import 'glass_material.dart';
+import 'gradient_field.dart';
 import 'home_template.dart';
 import 'settings_schema.dart';
 import 'skins_worn.dart';
@@ -260,6 +262,7 @@ class _DashboardPreviewHostState extends State<DashboardPreviewHost> {
               sectionGap: m.forView(d, null).columnGap.round(),
               uiScale: (widget.manager.uiScale.value * 100).round(),
               textScale: (widget.manager.textScale.value * 100).round(),
+              gradientDark: _gradientDark(p, d),
             ),
             part: view.raw,
             title: l.nativeDashboardsViewSettings,
@@ -282,6 +285,7 @@ class _DashboardPreviewHostState extends State<DashboardPreviewHost> {
               d,
               cardGap: m.cardGap.round(),
               sectionGap: m.columnGap.round(),
+              gradientDark: _gradientDark(p, d),
             ),
             part: doc,
             title: l.nativeDashboardsDashboardSettings,
@@ -294,6 +298,19 @@ class _DashboardPreviewHostState extends State<DashboardPreviewHost> {
     }
     return null;
   }
+
+  /// Whether the ready-made gradients of [d] show in their dark look in the
+  /// remote editor, which can ask for a theme the kiosk does not have on.
+  bool _gradientDark(Map<String, Object?> p, NativeDashboard? d) =>
+      gradientsDark(
+        context,
+        widget.manager.skinOf(d),
+        dark: switch (p['dark']) {
+          true || 'true' => true,
+          false || 'false' => false,
+          _ => null,
+        },
+      );
 
   /// What the browser's panels need besides the rows: the people and
   /// kiosks visibility conditions offer.
@@ -777,6 +794,9 @@ class _DashboardPreviewHostState extends State<DashboardPreviewHost> {
                 "its place in the card's devices",
             'view': 'a section or view: the view index',
             'section': 'a section: its index',
+            'dark':
+                'optional: true or false for the theme the ready-made '
+                'gradients show in, the one of the kiosk by default',
           },
           quiet: true,
           handler: (p) async {
@@ -785,6 +805,47 @@ class _DashboardPreviewHostState extends State<DashboardPreviewHost> {
               return const CommandResult.fail('the kiosk screen is not up');
             }
             return host._dashboardSettings(p);
+          },
+        ),
+      )
+      ..register(
+        Command(
+          name: 'dashboardGradient',
+          description:
+              'What a gradient background is, for the remote admin: the '
+              'ready-made ones, and the shape and colors of the one named. '
+              'Nothing is saved.',
+          params: const {
+            'gradient':
+                'optional: a ready-made gradient by name or a CSS gradient, '
+                '$defaultGradient by default',
+            'dark':
+                'optional: true or false for the theme the ready-made ones '
+                'show in, the one of the kiosk by default',
+            'id':
+                'optional: the dashboard whose skin they show for, the skin '
+                'under Settings by default',
+          },
+          quiet: true,
+          handler: (p) async {
+            final host = _host;
+            if (host == null || !host.mounted) {
+              return const CommandResult.fail('the kiosk screen is not up');
+            }
+            final manager = host.widget.manager;
+            return CommandResult.ok(
+              gradientInfo(
+                gradientChoices(l10n(host.context)),
+                switch (p['gradient']) {
+                  final String g => cleanGradient(g),
+                  _ => defaultGradient,
+                },
+                dark: host._gradientDark(
+                  p,
+                  manager.dashboards.value['${p['id']}'],
+                ),
+              ),
+            );
           },
         ),
       )

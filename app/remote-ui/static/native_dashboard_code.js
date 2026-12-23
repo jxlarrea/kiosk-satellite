@@ -58,6 +58,7 @@ const ISSUES = {
   badService: 'nativeDashboardsCodeBadService',
   badTime: 'nativeDashboardsCodeBadTime',
   badBound: 'nativeDashboardsCodeBadBound',
+  badGradient: 'nativeDashboardsCodeBadGradient',
   unknownColor: 'nativeDashboardsCodeUnknownColor',
   badIcon: 'nativeDashboardsCodeBadIcon',
   badMediaQuery: 'nativeDashboardsCodeBadMediaQuery',

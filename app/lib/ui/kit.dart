@@ -17,14 +17,26 @@ import 'toast.dart';
 /// A line between rows, and never after the last one. Inset from the card
 /// edges, One UI style, so the line reads as part of the card rather than a
 /// cut through it. The remote admin's `.row` border follows the same
-/// no-line-after-the-last rule.
+/// no-line-after-the-last rule. A row that [ContinuesRow] has no line above
+/// it either.
 List<Widget> separatedRows(List<Widget> rows) => [
   for (var i = 0; i < rows.length; i++) ...[
     rows[i],
-    if (i < rows.length - 1)
+    if (i < rows.length - 1 && !_continues(rows[i + 1]))
       const Divider(height: 1, indent: Ks.inset, endIndent: Ks.inset),
   ],
 ];
+
+bool _continues(Widget row) => switch (row) {
+  ContinuesRow(:final continuesRow) => continuesRow,
+  _ => false,
+};
+
+/// A settings row that can belong to the one above it, such as the gradients
+/// under Background.
+abstract interface class ContinuesRow {
+  bool get continuesRow;
+}
 
 /// A group of settings rows on one flat, borderless, large-radius card —
 /// One UI's rounded section mask. Clips so row ink stays inside the corners.

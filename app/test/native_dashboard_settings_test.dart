@@ -93,7 +93,7 @@ void main() {
     // image rows only once they are chosen.
     final background = tester.getTopLeft(
       find.text(
-        "What lies behind the cards: the skin's own, a color or an image.",
+        "What lies behind the cards: the skin's own, a color, a gradient or an image.",
       ),
     );
     expect(background.dy, lessThan(haptics.dy));
@@ -171,6 +171,7 @@ void main() {
     expect(defs.nativeDashboardsBackground.options, [
       'theme',
       'color',
+      'gradient',
       'image',
       'image_url',
     ]);

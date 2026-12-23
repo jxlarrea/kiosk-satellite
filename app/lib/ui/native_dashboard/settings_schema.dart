@@ -13,6 +13,7 @@ import '../profile_switcher.dart' show usersMsg;
 import '../../managers/native_dashboards/dashboard_conditions.dart';
 import '../../managers/native_dashboards/dashboard_editing.dart';
 import '../../managers/native_dashboards/dashboard_energy.dart';
+import '../../managers/native_dashboards/dashboard_gradient.dart';
 import '../../managers/native_dashboards/dashboard_model.dart';
 import '../../managers/native_dashboards/dashboard_popup.dart';
 import '../../managers/native_dashboards/entity_store.dart';
@@ -30,6 +31,7 @@ import 'dashboard_skins.dart';
 import 'dashboard_theme.dart';
 import 'energy_flow_settings.dart';
 import 'gauge_card.dart' show gaugeSegments, gaugeStyle;
+import 'gradient_field.dart' show gradientChoices, gradientInfo;
 import 'graph_cards.dart' show graphBand;
 import 'holder_cards.dart' show tabLabel;
 import 'tile_features.dart' show alarmModesOf;
@@ -63,8 +65,10 @@ class SettingGroup {
 /// conditions it shows under: [options] are the colors a rule can give,
 /// with `icon` where it can give an icon, [shown] the entity a condition
 /// that names none is about and [placeholder] what its Entity field says
-/// then), `columns` (column widths in percent) or `note` (a
-/// line of text). [apply] takes the new value and gives the part with it.
+/// then), `columns` (column widths in percent), `gradient` (a ready-made
+/// gradient's name or a CSS gradient, the ready-made ones in their [dark]
+/// look or not) or `note` (a line of text). [apply] takes the new value and
+/// gives the part with it.
 class SettingRow {
   const SettingRow({
     required this.id,
@@ -91,6 +95,7 @@ class SettingRow {
     this.holder,
     this.list,
     this.pinned,
+    this.dark = false,
   });
 
   final String id;
@@ -162,6 +167,10 @@ class SettingRow {
   /// media player card. Its id is empty.
   final PickItem? pinned;
 
+  /// Whether a `gradient` row shows the ready-made gradients in their dark
+  /// look ([gradientsDark]).
+  final bool dark;
+
   /// This row with [apply] in place of its own, such as a badge's setting
   /// that gives the Badges card with the badge changed.
   SettingRow withApply(Map<String, Object?> Function(Object? value) apply) =>
@@ -189,6 +198,7 @@ class SettingRow {
         holder: holder,
         list: list,
         pinned: pinned,
+        dark: dark,
       );
 
   /// For a setting of the whole dashboard, as every row of Dashboard
@@ -229,6 +239,9 @@ class SettingRow {
     // A named color resolves on the kiosk, so the browser gets its RGB.
     if (kind == 'color')
       if (settingColor(value) case final c?) 'rgb': _rgbText(c),
+    // The browser draws the ready-made gradients and has no reader of CSS.
+    if (kind == 'gradient')
+      'gradient': gradientInfo(options, '$value', dark: dark),
     // The same for each named color of a list of colors by value, such as
     // a Gauge's green, amber and red, so its swatches show them.
     if (kind == 'thresholds')
@@ -4159,7 +4172,8 @@ List<SettingGroup> sectionSettings(
 /// Dashboards in percent, which a scale of the view's own starts from.
 /// [cardGap] and [sectionGap] are the room the view takes from its
 /// dashboard between cards and between sections, which a room of its own
-/// starts from.
+/// starts from. The ready-made gradients of its background show in their
+/// dark look with [gradientDark].
 List<SettingGroup> viewSettings(
   BuildContext context,
   DashboardView view, {
@@ -4168,6 +4182,7 @@ List<SettingGroup> viewSettings(
   int textScale = 100,
   int cardGap = 8,
   int sectionGap = 16,
+  bool gradientDark = false,
 }) {
   final l = l10n(context);
   final raw = view.raw;
@@ -4297,6 +4312,7 @@ List<SettingGroup> viewSettings(
         context,
         raw['background'],
         inherit: l.nativeDashboardsPopupPositionDashboard,
+        gradientDark: gradientDark,
         part: (background) => set('background', background),
       ),
     ),
@@ -4680,16 +4696,18 @@ List<SettingRow> spacingRows(
 }
 
 /// The rows of a dashboard's or a view's own background ([raw], its
-/// `background`): its kind, then the color or the address of the kind
-/// picked. [inherit] names the choice of none of its own, which leaves the
+/// `background`): its kind, then the color, the gradient or the address of
+/// the kind picked. [inherit] names the choice of none of its own, which leaves the
 /// background to what it would be without it: the dashboard's for a view,
 /// the one of Settings > Native Dashboards for a dashboard. A view's rows
 /// give the view with the new background through [part], a dashboard's the
-/// document through [doc].
+/// document through [doc]. The ready-made gradients show in their dark look
+/// with [gradientDark].
 List<SettingRow> backgroundRows(
   BuildContext context,
   Object? raw, {
   required String inherit,
+  required bool gradientDark,
   Map<String, Object?> Function(Map<String, Object?>? background)? part,
   Map<String, Object?> Function(
     Map<String, Object?> doc,
@@ -4720,6 +4738,7 @@ List<SettingRow> backgroundRows(
     options: options,
     placeholder: placeholder,
     merge: rowKind == 'text',
+    dark: gradientDark,
     parent: child ? 'background' : null,
     apply: part == null ? null : (v) => part(next(v)),
     applyDoc: doc == null ? null : (d, v) => doc(d, next(v)),
@@ -4736,6 +4755,7 @@ List<SettingRow> backgroundRows(
         ('', inherit),
         ('skin', l.nativeDashboardsSkin),
         ('color', l.calendarEditColor),
+        ('gradient', l.nativeDashboardsGradient),
         ('image', l.screensaverModeUrl),
       ],
     ),
@@ -4746,6 +4766,23 @@ List<SettingRow> backgroundRows(
         l.nativeDashboardsCardBackground,
         textOf(own['color']),
         (v) => backgroundWith(raw, 'color', v),
+        child: true,
+      ),
+    if (kind == 'gradient')
+      row(
+        'background_gradient',
+        'gradient',
+        l.nativeDashboardsGradient,
+        textOf(own['gradient']) ?? defaultGradient,
+        // Only a gradient the app draws is written.
+        (v) => v is String && isGradient(v)
+            ? backgroundWith(
+                raw,
+                'gradient',
+                gradientPresets.containsKey(v) ? v : cleanGradient(v),
+              )
+            : own.cast<String, Object?>(),
+        options: gradientChoices(l),
         child: true,
       ),
     // A full address, or a path on Home Assistant.
@@ -4780,12 +4817,14 @@ List<(String, String)> dashboardSkinChoices(BuildContext context) => [
 /// The settings of the whole dashboard [d], as the Dashboard settings
 /// panel groups them: the order of its views, and the view it goes back to
 /// when no one uses it with how long it waits. Each row changes the
-/// dashboard's document ([SettingRow.applyDoc]).
+/// dashboard's document ([SettingRow.applyDoc]). [gradientDark] is as in
+/// [viewSettings].
 List<SettingGroup> dashboardSettings(
   BuildContext context,
   NativeDashboard d, {
   int cardGap = 8,
   int sectionGap = 16,
+  bool gradientDark = false,
 }) {
   final l = l10n(context);
   final views = d.views;
@@ -4971,6 +5010,7 @@ List<SettingGroup> dashboardSettings(
         context,
         d.raw['background'],
         inherit: l.nativeDashboardsThemeDefault,
+        gradientDark: gradientDark,
         doc: withDashboardBackground,
       ),
     ),
