@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import '../../managers/native_dashboards/entity_store.dart';
 import '../weather_mood_screensaver.dart';
+import 'glass_material.dart';
 
 /// The four skies of a [WeatherScene].
 enum SkyTime { dawn, day, dusk, night }
@@ -64,14 +65,21 @@ class WeatherScene extends StatelessWidget {
   };
 
   @override
-  Widget build(BuildContext context) => ExcludeSemantics(
-    child: RepaintBoundary(
-      child: CustomPaint(
-        painter: _ScenePainter(_known(condition), time, dark),
-        child: const SizedBox.expand(),
-      ),
-    ),
-  );
+  Widget build(BuildContext context) {
+    final painter = _ScenePainter(_known(condition), time, dark);
+    return ExcludeSemantics(
+      // On a glass card the sky is under the glass, which has its edges
+      // all around the card then and not just below the sky.
+      child: GlassScene.maybeOf(context) != null
+          ? UnderGlass(painter: painter)
+          : RepaintBoundary(
+              child: CustomPaint(
+                painter: painter,
+                child: const SizedBox.expand(),
+              ),
+            ),
+    );
+  }
 }
 
 typedef _Palette = ({

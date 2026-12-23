@@ -31,6 +31,10 @@ uniform float uProbe;
 // How far from the card's center, each way, the pane is flat whatever its
 // corners: half its size less the widest its bevel gets.
 uniform vec2 uFlat;
+// 1 where the sharp picture is art under the glass, such as a sky: it is
+// drawn as it is, with only the light on the bevel and the rim over it.
+// Bent and tinted, its crisp shapes would break up at the rim.
+uniform float uArt;
 uniform sampler2D uSharp;
 uniform sampler2D uSoft;
 out vec4 fragColor;
@@ -118,7 +122,7 @@ void main() {
       : (q.x > q.y ? vec2(1., 0.) : vec2(0., 1.)));
   float along = clamp(depth / bevel, 0., 1.);
   float lens = 1. - sqrt(along * (2. - along));
-  float pull = bevel * .9 * lens;
+  float pull = bevel * .9 * lens * (1. - uArt);
   // The bevel shows the scene from further in: squeezed, turned over in
   // the last stretch before the rim, and with blue bent further than red.
   vec2 view = uPlace.xy + (local - normal * pull) * uPlace.zw;
@@ -137,7 +141,14 @@ void main() {
   float luma = dot(frosted, vec3(.2126, .7152, .0722));
   float light = mix(.35, 1., smoothstep(.03, .45, luma));
   float day = smoothstep(.15, .55, luma);
-  color = dress(color, dot(color, vec3(.2126, .7152, .0722)), luma, local);
+  if (uArt > .5) {
+    color = clear;
+    // Close to the light on the rest of the card, whose scene is dark: a
+    // rim that follows the art would step where the art ends.
+    light = min(light, .5);
+  } else {
+    color = dress(color, dot(color, vec3(.2126, .7152, .0722)), luma, local);
+  }
   // The side that faces the light and the side across from it.
   float facing = dot(normal, kLight);
   float lit = max(facing, 0.);

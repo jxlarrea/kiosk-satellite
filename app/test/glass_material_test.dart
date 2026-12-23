@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/glass_material.dart';
 
@@ -216,4 +217,110 @@ void main() {
     await tester.pump();
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('a picture under the glass has the rim at the card edges only', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(300, 300);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final shot = GlobalKey();
+    // A card of 200 by 120 whose picture is 60 high, [top] from its top.
+    Widget card(double top, {bool framed = true}) {
+      final content = SizedBox(
+        width: 200,
+        height: 120,
+        child: Stack(
+          children: [
+            Positioned(
+              left: 0,
+              right: 0,
+              top: top,
+              height: 60,
+              child: const UnderGlass(painter: _Plain()),
+            ),
+          ],
+        ),
+      );
+      return MediaQuery(
+        data: const MediaQueryData(size: Size(300, 300)),
+        child: Directionality(
+          textDirection: TextDirection.ltr,
+          child: Center(
+            child: RepaintBoundary(
+              key: shot,
+              child: framed
+                  ? GlassFrame(
+                      radius: BorderRadius.circular(20),
+                      child: content,
+                    )
+                  : content,
+            ),
+          ),
+        ),
+      );
+    }
+
+    Future<Color Function(int x, int y)> drawn() async {
+      final box =
+          shot.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+      final bytes = (await tester.runAsync(() async {
+        final image = await box.toImage();
+        final data = await image.toByteData();
+        image.dispose();
+        return data;
+      }))!;
+      return (x, y) {
+        final at = (y * 200 + x) * 4;
+        return Color.fromARGB(
+          bytes.getUint8(at + 3),
+          bytes.getUint8(at),
+          bytes.getUint8(at + 1),
+          bytes.getUint8(at + 2),
+        );
+      };
+    }
+
+    // Lighter than the plain picture, as only the rim makes it.
+    bool lit(Color c) => c.a == 1 && c.g > _Plain.color.g + .05;
+
+    await tester.pumpWidget(card(0));
+    await settle(tester);
+    var at = await drawn();
+    expect(lit(at(100, 0)), isTrue, reason: 'the card top');
+    expect(lit(at(0, 40)), isTrue, reason: 'the left edge');
+    expect(lit(at(199, 40)), isTrue, reason: 'the right edge');
+    expect(at(100, 30), _Plain.color, reason: 'the middle is as drawn');
+    expect(at(100, 59), _Plain.color, reason: 'the picture ends in the card');
+    expect(at(0, 0).a, 0, reason: 'the corner is round');
+
+    // Moved to the foot of the card, its edges move with it.
+    await tester.pumpWidget(card(60));
+    await settle(tester);
+    at = await drawn();
+    expect(at(100, 60), _Plain.color);
+    expect(lit(at(100, 119)), isTrue);
+    expect(at(199, 119).a, 0);
+
+    // In no glass card it is only the picture.
+    await tester.pumpWidget(card(0, framed: false));
+    await settle(tester);
+    at = await drawn();
+    expect(at(100, 0), _Plain.color);
+    expect(at(0, 0), _Plain.color);
+    expect(tester.takeException(), isNull);
+  });
+}
+
+class _Plain extends CustomPainter {
+  const _Plain();
+
+  static const color = Color(0xFF336699);
+
+  @override
+  void paint(Canvas canvas, Size size) =>
+      canvas.drawRect(Offset.zero & size, Paint()..color = color);
+
+  @override
+  bool shouldRepaint(_Plain old) => false;
 }

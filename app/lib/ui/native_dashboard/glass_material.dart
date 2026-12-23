@@ -816,10 +816,248 @@ class _RenderGlassPane extends RenderBox {
       ..setFloat(19, 0)
       ..setFloat(20, size.width / 2 - widest)
       ..setFloat(21, size.height / 2 - widest)
+      ..setFloat(22, 0)
       // Smoothed between their pixels: both pictures are smaller than
       // the screen.
       ..setImageSampler(0, sharp!, filterQuality: FilterQuality.low)
       ..setImageSampler(1, soft!, filterQuality: FilterQuality.low);
     context.canvas.drawRect(rect, Paint()..shader = _shader);
+  }
+}
+
+/// A glass card's content, with corners of [radius]: what [UnderGlass] draws
+/// in it lies under the card's bevel and rim. Where the card is not glass,
+/// this does nothing.
+class GlassFrame extends SingleChildRenderObjectWidget {
+  const GlassFrame({super.key, required this.radius, super.child});
+
+  final BorderRadius radius;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderGlassFrame(radius);
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderGlassFrame o) =>
+      o.radius = radius;
+}
+
+class _RenderGlassFrame extends RenderProxyBox {
+  _RenderGlassFrame(this._radius);
+
+  final _under = <_RenderUnderGlass>{};
+
+  BorderRadius _radius;
+  BorderRadius get radius => _radius;
+  set radius(BorderRadius value) {
+    if (value == _radius) return;
+    _radius = value;
+    for (final o in _under) {
+      o.markNeedsPaint();
+    }
+  }
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    super.paint(context, offset);
+    for (final o in _under) {
+      o.movedMaybe();
+    }
+  }
+}
+
+/// A picture that covers part of a glass card, such as a sky, drawn by
+/// [painter] under the card's glass instead of over it: the bevel and the
+/// rim catch the light on it as on the rest of the card. Away from a
+/// [GlassFrame], or without the shaders, it is only the picture.
+class UnderGlass extends LeafRenderObjectWidget {
+  const UnderGlass({super.key, required this.painter});
+
+  final CustomPainter painter;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderUnderGlass(painter, MediaQuery.devicePixelRatioOf(context));
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderUnderGlass o) => o
+    ..painter = painter
+    ..ratio = MediaQuery.devicePixelRatioOf(context);
+}
+
+/// Paints into a layer of its own, so a clock that ticks over it does not
+/// draw it again.
+class _RenderUnderGlass extends RenderBox {
+  _RenderUnderGlass(this._painter, this._ratio);
+
+  CustomPainter _painter;
+  double _ratio;
+  _RenderGlassFrame? _frame;
+  ui.FragmentShader? _shader;
+
+  /// The picture, kept while [painter] draws the same at the same size.
+  ui.Image? _picture;
+
+  /// Where it was in its frame and how large that was when it last painted.
+  Rect? _placed;
+  bool _checking = false;
+
+  set painter(CustomPainter value) {
+    final old = _painter;
+    _painter = value;
+    if (value.runtimeType == old.runtimeType && !value.shouldRepaint(old)) {
+      return;
+    }
+    _dropPicture();
+    markNeedsPaint();
+  }
+
+  set ratio(double value) {
+    if (value == _ratio) return;
+    _ratio = value;
+    _dropPicture();
+    markNeedsPaint();
+  }
+
+  void _dropPicture() {
+    _picture?.dispose();
+    _picture = null;
+  }
+
+  @override
+  bool get isRepaintBoundary => true;
+
+  @override
+  bool get sizedByParent => true;
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) => constraints.biggest;
+
+  @override
+  void performResize() {
+    final old = hasSize ? size : null;
+    super.performResize();
+    if (size != old) _dropPicture();
+  }
+
+  @override
+  bool hitTestSelf(Offset position) => false;
+
+  @override
+  void attach(PipelineOwner owner) {
+    super.attach(owner);
+    RenderObject? above = parent;
+    while (above != null && above is! _RenderGlassFrame) {
+      above = above.parent;
+    }
+    _frame = above as _RenderGlassFrame?;
+    _frame?._under.add(this);
+    if (_frame != null && _glassLoaded == null) {
+      unawaited(
+        _glass.then((loaded) {
+          if (loaded != null && attached) markNeedsPaint();
+        }),
+      );
+    }
+  }
+
+  @override
+  void detach() {
+    _frame?._under.remove(this);
+    _frame = null;
+    super.detach();
+  }
+
+  @override
+  void dispose() {
+    _dropPicture();
+    _shader?.dispose();
+    super.dispose();
+  }
+
+  /// Its place in the frame and the frame's size, as one rectangle.
+  Rect _place(_RenderGlassFrame frame) =>
+      MatrixUtils.transformPoint(getTransformTo(frame), Offset.zero) &
+      frame.size;
+
+  /// Called when the frame painted: where a card above it in a stack came
+  /// or went, or the card got taller, its edges are drawn on the next frame.
+  void movedMaybe() {
+    final frame = _frame;
+    if (_checking || frame == null || _placed == null) return;
+    if (_place(frame) == _placed) return;
+    _checking = true;
+    SchedulerBinding.instance.addPostFrameCallback((_) {
+      _checking = false;
+      if (attached) markNeedsPaint();
+    });
+    SchedulerBinding.instance.scheduleFrame();
+  }
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    if (size.isEmpty) return;
+    final canvas = context.canvas;
+    final frame = _frame, glass = _glassLoaded;
+    if (frame == null || glass == null) {
+      canvas
+        ..save()
+        ..translate(offset.dx, offset.dy);
+      _painter.paint(canvas, size);
+      canvas.restore();
+      return;
+    }
+    final placed = _placed = _place(frame);
+    final at = placed.topLeft;
+    final picture = _picture ??= _draw();
+    final radius = frame.radius;
+    final shader = _shader ??= glass.program.fragmentShader();
+    // The card's own pane with this picture as it is under it, so only the
+    // light on the glass's edges is added.
+    shader
+      ..setFloat(0, placed.width)
+      ..setFloat(1, placed.height)
+      ..setFloat(2, -at.dx)
+      ..setFloat(3, -at.dy)
+      ..setFloat(4, 1)
+      ..setFloat(5, 1)
+      ..setFloat(6, size.width)
+      ..setFloat(7, size.height)
+      ..setFloat(8, radius.topLeft.x)
+      ..setFloat(9, radius.topRight.x)
+      ..setFloat(10, radius.bottomRight.x)
+      ..setFloat(11, radius.bottomLeft.x)
+      ..setFloat(12, _ratio)
+      ..setFloat(13, 0)
+      ..setFloat(14, 0)
+      ..setFloat(15, 0)
+      ..setFloat(16, 0)
+      ..setFloat(17, 0)
+      ..setFloat(18, glass.flipped ? 1 : 0)
+      ..setFloat(19, 0)
+      ..setFloat(20, 0)
+      ..setFloat(21, 0)
+      ..setFloat(22, 1)
+      ..setImageSampler(0, picture, filterQuality: FilterQuality.low)
+      ..setImageSampler(1, picture, filterQuality: FilterQuality.low);
+    canvas
+      ..save()
+      ..translate(offset.dx - at.dx, offset.dy - at.dy)
+      ..drawRect(at & size, Paint()..shader = shader)
+      ..restore();
+  }
+
+  ui.Image _draw() {
+    final recorder = ui.PictureRecorder();
+    _painter.paint(Canvas(recorder)..scale(_ratio), size);
+    final drawn = recorder.endRecording();
+    try {
+      return drawn.toImageSync(
+        math.max(1, (size.width * _ratio).round()),
+        math.max(1, (size.height * _ratio).round()),
+      );
+    } finally {
+      drawn.dispose();
+    }
   }
 }

@@ -675,7 +675,10 @@ class CardShell extends StatelessWidget {
         radius: BorderRadius.circular(scope.metrics.radius),
         tint: scope.theme.card,
         fallback: scope.theme.cardDecoration(scope.metrics.radius),
-        child: child,
+        child: GlassFrame(
+          radius: BorderRadius.circular(scope.metrics.radius),
+          child: child,
+        ),
       );
     }
     // Wood cards are panels cut from one sheet, and a card's own color
