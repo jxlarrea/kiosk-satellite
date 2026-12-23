@@ -18,7 +18,8 @@ import 'settings_schema.dart';
 /// slider filled in the light's own color, an extra button (such as an
 /// Adaptive Lighting switch) and a power button beside the name, color
 /// temperature and color buttons that turn the slider into a warm to cool
-/// or a hue slider, and a row of scene chips under it.
+/// or a hue slider, and a row of scene chips under it. Without its slider
+/// it is one row, as a tile.
 
 /// What the slider of a Light card sets.
 enum LightSliderMode { brightness, temperature, color }
@@ -57,16 +58,27 @@ List<Map<String, Object?>> lightScenes(DashboardCard card) => [
         row.cast<String, Object?>(),
 ];
 
+/// Whether a Light card has its slider, and with it the color temperature
+/// and color buttons, which change what it sets.
+bool lightShowsSlider(DashboardCard card) =>
+    card.config['show_slider'] != false;
+
 /// The height of a Light card: its header, its slider and its scene chips.
+/// The header alone is one row, as tall as the tile beside it.
 double lightCardHeight(DashboardCard card, DashboardMetrics m) {
+  final slider = lightShowsSlider(card);
   final scenes = lightScenes(card).isNotEmpty;
+  if (!slider && !scenes) return m.rowHeight;
   return 2 * m.inset -
       _headerAround(m) +
       _headerHeight(m) +
-      m.gap * 1.5 +
-      m.rowHeight +
-      (scenes ? m.gap * 2.5 + _chipHeight(m) : 0);
+      (slider ? m.gap * 1.5 + m.rowHeight : 0) +
+      (scenes ? _chipsGap(slider, m) + _chipHeight(m) : 0);
 }
+
+/// The room over the scene chips, less right under the header.
+double _chipsGap(bool slider, DashboardMetrics m) =>
+    m.gap * (slider ? 2.5 : 1.5);
 
 double _headerHeight(DashboardMetrics m) => m.rowHeight * .85;
 
@@ -198,6 +210,9 @@ class _LightCardState extends State<LightCard> {
             ? own
             : scope.nameOf(s) ?? id;
         final scenes = lightScenes(card);
+        final hasSlider = lightShowsSlider(card);
+        // The header alone stands in the middle of the card.
+        final alone = !hasSlider && scenes.isEmpty;
         final temperature =
             card.config['show_color_temp_control'] != false &&
             _supportsTemperature(s);
@@ -281,13 +296,18 @@ class _LightCardState extends State<LightCard> {
             on: on,
             unavailable: unavailable,
             child: Padding(
-              padding: EdgeInsets.fromLTRB(
-                m.inset,
-                m.inset - _headerAround(m),
-                m.inset,
-                m.inset,
-              ),
+              padding: alone
+                  ? EdgeInsets.symmetric(horizontal: m.inset)
+                  : EdgeInsets.fromLTRB(
+                      m.inset,
+                      m.inset - _headerAround(m),
+                      m.inset,
+                      m.inset,
+                    ),
               child: Column(
+                mainAxisAlignment: alone
+                    ? MainAxisAlignment.center
+                    : MainAxisAlignment.start,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   SizedBox(
@@ -393,76 +413,78 @@ class _LightCardState extends State<LightCard> {
                       ],
                     ),
                   ),
-                  SizedBox(height: m.gap * 1.5),
-                  SizedBox(
-                    height: slider,
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: _LightSlider(
-                            mode: _mode,
-                            value: value,
-                            lit: on || _drag != null,
-                            shine: shine,
-                            kelvin: _kelvinRange(s),
-                            scope: scope,
-                            enabled:
-                                !unavailable &&
-                                (_mode != LightSliderMode.brightness ||
-                                    lightHasBrightness(s)),
-                            label: name,
-                            onChanged: (v) {
-                              if (_mode == LightSliderMode.brightness) {
-                                _ticks.move(v);
-                              }
-                              setState(() => _drag = v);
-                            },
-                            onDone: () => _done(s),
-                          ),
-                        ),
-                        if (temperature) ...[
-                          SizedBox(width: m.gap * 1.5),
-                          roundButton(
-                            icon: 'mdi:thermometer',
-                            lit: _mode == LightSliderMode.temperature,
-                            accent: t.primary,
-                            label: scope.manager.serviceName(
-                              'light',
-                              'turn_on',
-                              'Color temperature',
-                              field: 'color_temp_kelvin',
-                            ),
-                            circle: false,
-                            size: slider,
-                            onTap: scope.tapped(
-                              () => _setMode(LightSliderMode.temperature),
+                  if (hasSlider) ...[
+                    SizedBox(height: m.gap * 1.5),
+                    SizedBox(
+                      height: slider,
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: _LightSlider(
+                              mode: _mode,
+                              value: value,
+                              lit: on || _drag != null,
+                              shine: shine,
+                              kelvin: _kelvinRange(s),
+                              scope: scope,
+                              enabled:
+                                  !unavailable &&
+                                  (_mode != LightSliderMode.brightness ||
+                                      lightHasBrightness(s)),
+                              label: name,
+                              onChanged: (v) {
+                                if (_mode == LightSliderMode.brightness) {
+                                  _ticks.move(v);
+                                }
+                                setState(() => _drag = v);
+                              },
+                              onDone: () => _done(s),
                             ),
                           ),
+                          if (temperature) ...[
+                            SizedBox(width: m.gap * 1.5),
+                            roundButton(
+                              icon: 'mdi:thermometer',
+                              lit: _mode == LightSliderMode.temperature,
+                              accent: t.primary,
+                              label: scope.manager.serviceName(
+                                'light',
+                                'turn_on',
+                                'Color temperature',
+                                field: 'color_temp_kelvin',
+                              ),
+                              circle: false,
+                              size: slider,
+                              onTap: scope.tapped(
+                                () => _setMode(LightSliderMode.temperature),
+                              ),
+                            ),
+                          ],
+                          if (color) ...[
+                            SizedBox(width: m.gap * 1.5),
+                            roundButton(
+                              icon: 'mdi:palette',
+                              lit: _mode == LightSliderMode.color,
+                              accent: t.primary,
+                              label: scope.manager.serviceName(
+                                'light',
+                                'turn_on',
+                                'Color',
+                                field: 'rgb_color',
+                              ),
+                              circle: false,
+                              size: slider,
+                              onTap: scope.tapped(
+                                () => _setMode(LightSliderMode.color),
+                              ),
+                            ),
+                          ],
                         ],
-                        if (color) ...[
-                          SizedBox(width: m.gap * 1.5),
-                          roundButton(
-                            icon: 'mdi:palette',
-                            lit: _mode == LightSliderMode.color,
-                            accent: t.primary,
-                            label: scope.manager.serviceName(
-                              'light',
-                              'turn_on',
-                              'Color',
-                              field: 'rgb_color',
-                            ),
-                            circle: false,
-                            size: slider,
-                            onTap: scope.tapped(
-                              () => _setMode(LightSliderMode.color),
-                            ),
-                          ),
-                        ],
-                      ],
+                      ),
                     ),
-                  ),
+                  ],
                   if (scenes.isNotEmpty) ...[
-                    SizedBox(height: m.gap * 2.5),
+                    SizedBox(height: _chipsGap(hasSlider, m)),
                     SizedBox(
                       height: _chipHeight(m),
                       child: ListView(

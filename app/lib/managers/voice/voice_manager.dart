@@ -135,6 +135,13 @@ class VoiceManager extends Manager implements CompanionVoice {
     );
   }
 
+  /// On a companion screen, the turn of the kiosk it shows in the same
+  /// states, for plugins. Null when this kiosk is not one. The sensor, the
+  /// lights and the broadcasts follow only this kiosk's own turns.
+  String? get companionState => companionScreen
+      ? satelliteState(_companionView, busy: _companionView.visible)
+      : null;
+
   /// Seconds into the answer (or announcement) playing now and its length,
   /// while the player knows both; the overlay paces a long answer's scroll
   /// to it.

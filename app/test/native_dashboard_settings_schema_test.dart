@@ -982,6 +982,21 @@ void main() {
     expect(asks['confirmation'], {'text': 'Open the garage?', 'close': true});
     expect(of(asks, 'confirm_close').apply!(false), buttons);
 
+    // A Light card's Slider is on until it is turned off, and the buttons
+    // that change what it sets go with it.
+    const light = <String, Object?>{'type': 'light', 'entity': 'light.a'};
+    final shown = of(light, 'show_slider');
+    expect((shown.kind, shown.title, shown.value), ('switch', 'Slider', true));
+    for (final id in ['show_color_temp_control', 'show_color_control']) {
+      expect(of(light, id).parent, 'show_slider');
+    }
+    final bare = shown.apply!(false);
+    expect(bare, {...light, 'show_slider': false});
+    expect(ids(bare), contains('show_power'));
+    expect(ids(bare), isNot(contains('show_color_temp_control')));
+    expect(ids(bare), isNot(contains('show_color_control')));
+    expect(of(bare, 'show_slider').apply!(true), light);
+
     // Invert slider shows under the position slider and is kept only on.
     expect(ids(cover), isNot(contains('invert_position')));
     final slider = {...cover, 'show_position_control': true};

@@ -29,11 +29,16 @@ class PluginVoiceFeed {
     required this.view,
     required this.level,
     required this.settings,
+    this.companionState,
   });
 
   final ValueListenable<AssistView> view;
   final ValueListenable<double> level;
   final SettingsManager settings;
+
+  /// The state of the turn a companion screen shows, null when this kiosk
+  /// is not a companion screen ([VoiceManager.companionState]).
+  final String? Function()? companionState;
 }
 
 /// The calendars of Settings > Calendar and the ones hidden with their
@@ -199,6 +204,7 @@ class PluginHostApi {
   String? _userSent;
   String? _voiceTextSent;
   String _overlaySent = 'hidden';
+  String _companionStateSent = 'idle';
   double _voiceLevelSent = 0;
   String? _screensaverAppearanceSent;
 
@@ -838,7 +844,13 @@ class PluginHostApi {
       'statusLabel',
       'muted',
     ],
-    'getVoiceState': ['enabled', 'state', 'skinSelected', 'overlay'],
+    'getVoiceState': [
+      'enabled',
+      'state',
+      'companion',
+      'skinSelected',
+      'overlay',
+    ],
     'getIntercomState': ['enabled', 'state', 'kiosk', 'dnd'],
     'haStatus': ['configured', 'connected'],
     'getSendspinPlayer': [
@@ -1380,9 +1392,12 @@ class PluginHostApi {
             'KS returned an unexpected read response',
           ).toJson();
         }
+        final companion = name == 'getVoiceState' ? _companionState() : null;
         data = {
           for (final key in fields)
             key: switch (key) {
+              'companion' => companion != null,
+              'state' when companion != null => companion,
               'skinSelected' => _skinSelected(session),
               'overlay' => _overlay(),
               _ => data[key],
@@ -1717,7 +1732,12 @@ class PluginHostApi {
       'voice.interaction',
       {'active': e.active, 'source': e.source.name},
     ),
-    VoiceSatelliteStateChanged e => ('voice.state', {'state': e.state}),
+    // This kiosk's own turns. A companion screen's come from
+    // [_onCompanionState].
+    VoiceSatelliteStateChanged e => (
+      'voice.state',
+      {'state': e.state, 'companion': false},
+    ),
     IntercomStateChanged e => ('intercom.state', intercomSensors(e.status)),
     AlarmStateChanged e => ('alarm.state', alarmState(e.status)),
     WakeWordStateChanged e => (
@@ -1803,6 +1823,27 @@ class PluginHostApi {
     return view.docked ? 'docked' : 'full';
   }
 
+  String? _companionState() => voice?.companionState?.call();
+
+  /// voice.state on a companion screen (issue #2112), which runs no turn of
+  /// its own: the state of the turn it shows. Goes out after the overlay
+  /// event of the same change, the order a local turn has.
+  void _onCompanionState() {
+    final companion = _companionState();
+    final state = companion ?? 'idle';
+    if (state == _companionStateSent) return;
+    _companionStateSent = state;
+    for (final session in _sessions.values) {
+      if (!session.subscriptions.contains('voice.state')) continue;
+      session.pending['voice.state'] = {
+        'state': state,
+        'companion': companion != null,
+        'time': DateTime.now().toUtc().toIso8601String(),
+      };
+      _schedule(session);
+    }
+  }
+
   void _onVoice() {
     _onVoiceLevel();
     _onVoiceSkin();
@@ -1818,6 +1859,7 @@ class PluginHostApi {
         _schedule(session);
       }
     }
+    _onCompanionState();
     final text = _voiceText();
     if (text == null) return;
     final value = jsonEncode(text);

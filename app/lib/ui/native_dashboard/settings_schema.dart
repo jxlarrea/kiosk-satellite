@@ -2637,16 +2637,25 @@ List<SettingGroup> cardSettings(
         apply: (v) => set('toggle_color', v),
       ),
     ],
-    for (final (key, title) in [
-      ('show_power', l.nativeDashboardsPowerButton),
-      ('show_color_temp_control', l.nativeDashboardsColorTempButton),
-      ('show_color_control', l.nativeDashboardsColorButton),
+    for (final (key, title, parent) in [
+      ('show_power', l.nativeDashboardsPowerButton, null),
+      ('show_slider', l.nativeDashboardsPillSlider, null),
+      // They change what the slider sets, so they go with it.
+      if (card['show_slider'] != false) ...[
+        (
+          'show_color_temp_control',
+          l.nativeDashboardsColorTempButton,
+          'show_slider',
+        ),
+        ('show_color_control', l.nativeDashboardsColorButton, 'show_slider'),
+      ],
     ])
       toggle(
         key,
         title,
         on: card[key] != false,
         store: (v) => v ? null : false,
+        parent: parent,
       ),
   ];
   final lightScenes = SettingRow(

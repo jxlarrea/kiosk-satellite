@@ -283,6 +283,7 @@ class AppContainer {
         view: voice.view,
         level: voice.level,
         settings: settings,
+        companionState: () => voice.companionState,
       )
       ..screensaverModes = PluginScreensaverModes(
         read: () => screensaver.modeState,

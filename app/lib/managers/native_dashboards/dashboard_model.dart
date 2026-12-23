@@ -988,7 +988,15 @@ class DashboardCard {
     // A light's card across the section, sized to its rows, and a
     // thermostat's ring with a row under it for each feature, such as its
     // HVAC modes.
-    'light' => (12, 4),
+    'light' => (
+      12,
+      config['show_slider'] != false
+          ? 4
+          : switch (config['scenes']) {
+              final List list when list.isNotEmpty => 2,
+              _ => 1,
+            },
+    ),
     // A compact one is a row with its features under it.
     'thermostat' => (
       12,

@@ -249,6 +249,7 @@ final _samples = <String, Map<String, Object?>>{
     'toggle_color': 'blue',
     'show_name': true,
     'show_power': true,
+    'show_slider': true,
     'show_color_temp_control': true,
     'show_color_control': true,
     'scenes': [

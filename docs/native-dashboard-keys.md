@@ -403,6 +403,7 @@ Takes any other key too, for its templates to read as `config`.
 | `toggle_color` | color |
 | `show_name` | `true` or `false` |
 | `show_power` | `true` or `false` |
+| `show_slider` | `true` or `false` |
 | `show_color_temp_control` | `true` or `false` |
 | `show_color_control` | `true` or `false` |
 | `scenes` | list of entity IDs or objects. Needs `entity`. |

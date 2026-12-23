@@ -1112,6 +1112,7 @@ void main() {
       expect(result['data'], {
         'enabled': true,
         'state': 'responding',
+        'companion': false,
         'skinSelected': false,
         'overlay': 'hidden',
       });
@@ -1123,6 +1124,7 @@ void main() {
       expect(sent, hasLength(1));
       expect(sent.single['event'], 'voice.state');
       expect((sent.single['payload'] as Map)['state'], 'processing');
+      expect((sent.single['payload'] as Map)['companion'], false);
     },
   );
 
@@ -2233,6 +2235,7 @@ void main() {
     late SettingsManager settings;
     late ValueNotifier<AssistView> view;
     late ValueNotifier<double> level;
+    String? companionState;
 
     const answering = AssistView(
       phase: AssistPhase.speaking,
@@ -2248,11 +2251,17 @@ void main() {
       await settings.init();
       view = ValueNotifier(AssistView.hidden);
       level = ValueNotifier(0);
+      companionState = null;
       api = PluginHostApi(
         commands,
         bus,
         (event) async => sent.add(event),
-        voice: PluginVoiceFeed(view: view, level: level, settings: settings),
+        voice: PluginVoiceFeed(
+          view: view,
+          level: level,
+          settings: settings,
+          companionState: () => companionState,
+        ),
       );
       api.open({
         ...session,
@@ -2376,6 +2385,7 @@ void main() {
       expect((await read('getVoiceState'))['data'], {
         'enabled': true,
         'state': 'idle',
+        'companion': false,
         'skinSelected': false,
         'overlay': 'hidden',
       });
@@ -2469,6 +2479,66 @@ void main() {
       level.value = 0.9;
       await settle(70);
       expect(sent, isEmpty);
+    });
+
+    test('voice.state follows the turn a companion screen shows '
+        '(issue #2112)', () async {
+      // Its own Voice Satellite is off and idle throughout.
+      register(
+        'voiceStatus',
+        (_) async =>
+            const CommandResult.ok({'enabled': false, 'state': 'idle'}),
+      );
+      Future<Map> state() async => (await read('getVoiceState'))['data'] as Map;
+      companionState = 'idle';
+      expect(await state(), {
+        'enabled': false,
+        'state': 'idle',
+        'companion': true,
+        'skinSelected': false,
+        'overlay': 'hidden',
+      });
+      subscribe('voice.state');
+      subscribe('voice.overlay');
+
+      companionState = 'listening';
+      view.value = const AssistView(phase: AssistPhase.listening);
+      await settle();
+      // The overlay first, as with a turn of the kiosk's own.
+      expect(sent.map((e) => e['event']), ['voice.overlay', 'voice.state']);
+      expect(sent.last['payload'], containsPair('state', 'listening'));
+      expect(sent.last['payload'], containsPair('companion', true));
+      expect(await state(), containsPair('state', 'listening'));
+      sent.clear();
+
+      // The words change, the state does not: no event.
+      view.value = const AssistView(
+        phase: AssistPhase.listening,
+        command: 'turn on',
+      );
+      await settle();
+      expect(sent, isEmpty);
+
+      for (final (next, phase) in [
+        ('processing', AssistPhase.thinking),
+        ('responding', AssistPhase.speaking),
+      ]) {
+        companionState = next;
+        view.value = AssistView(phase: phase);
+        await settle();
+        expect(sent.single['event'], 'voice.state');
+        expect(sent.single['payload'], containsPair('state', next));
+        sent.clear();
+      }
+
+      // Companion screen mode turned off mid turn: the turn ends here.
+      companionState = null;
+      view.value = AssistView.hidden;
+      await settle();
+      expect(sent.map((e) => e['event']), ['voice.overlay', 'voice.state']);
+      expect(sent.last['payload'], containsPair('state', 'idle'));
+      expect(sent.last['payload'], containsPair('companion', false));
+      expect(await state(), containsPair('companion', false));
     });
 
     test('a plugin hears when the overlay shows, idle or not', () async {

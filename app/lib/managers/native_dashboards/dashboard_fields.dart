@@ -776,6 +776,7 @@ final Map<String, Map<String, Field>> cardFields = {
     'toggle_color': _color,
     'show_name': _flag,
     'show_power': _flag,
+    'show_slider': _flag,
     'show_color_temp_control': _flag,
     'show_color_control': _flag,
     'scenes': _rows(),

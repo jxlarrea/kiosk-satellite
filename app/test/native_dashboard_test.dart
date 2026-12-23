@@ -10461,6 +10461,89 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('a light card with no slider is one row, its buttons kept', (
+      tester,
+    ) async {
+      for (final skin in ['default', 'glass', 'notebook', 'wood', 'linen']) {
+        for (final scenes in [false, true]) {
+          final doc = (jsonDecode(jsonEncode(dialsDoc())) as Map)
+              .cast<String, Object?>();
+          final cards =
+              ((((doc['views'] as List).first as Map)['sections'] as List).first
+                      as Map)['cards']
+                  as List;
+          cards[0] = <String, Object?>{
+            'type': 'light',
+            'entity': 'light.office_cove_lights',
+            'show_slider': false,
+            if (scenes)
+              'scenes': [
+                {'entity': 'scene.read', 'name': 'Read'},
+              ],
+          };
+          doc['close_button'] = false;
+          doc['skin'] = skin;
+          await tester.runAsync(() => manager.put(doc));
+          manager.open('dials');
+          seedDials();
+          manager.entities.applyCompressed({
+            'a': {
+              'scene.read': {
+                's': '2026-12-01T10:00:00',
+                'a': <String, Object?>{},
+              },
+              'light.office_cove_lights': {
+                's': 'on',
+                'a': {
+                  'friendly_name': 'Cove',
+                  'brightness': 204,
+                  'supported_color_modes': ['color_temp', 'hs'],
+                  'color_temp_kelvin': 3000,
+                },
+              },
+            },
+          });
+          await pumpScreen(tester, const Size(1280, 1000));
+          final reason = '$skin, scenes $scenes';
+          final card = find.byType(LightCard);
+          expect(find.text('Cove'), findsOneWidget, reason: reason);
+          expect(find.text('80%'), findsNothing, reason: reason);
+          expect(
+            find.descendant(
+              of: card,
+              matching: find.byWidgetPredicate(
+                (w) => w is Semantics && w.properties.slider == true,
+              ),
+            ),
+            findsNothing,
+            reason: reason,
+          );
+          expect(
+            find.bySemanticsLabel('Color temperature'),
+            findsNothing,
+            reason: reason,
+          );
+          expect(find.text('Read'), scenes ? findsOneWidget : findsNothing);
+          final box = tester.getRect(card);
+          final power = tester.getRect(find.bySemanticsLabel('Cove').last);
+          if (scenes) {
+            expect(box.height, greaterThan(56), reason: reason);
+          } else {
+            // As tall as a tile, its button in the middle.
+            expect(box.height, 56, reason: reason);
+            expect(power.center.dy, closeTo(box.center.dy, .6), reason: reason);
+          }
+          socket.calls.clear();
+          await tester.tapAt(power.center);
+          await tester.pump();
+          expect(socket.calls, [
+            'homeassistant.toggle light.office_cove_lights',
+          ], reason: reason);
+          expect(tester.takeException(), isNull, reason: reason);
+        }
+      }
+    });
+
     testWidgets('a compact thermostat steps and sets its fan and swing', (
       tester,
     ) async {
