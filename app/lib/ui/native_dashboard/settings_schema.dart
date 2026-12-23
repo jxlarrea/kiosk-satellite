@@ -41,7 +41,8 @@ import 'dashboard_theme.dart';
 import 'energy_flow_settings.dart';
 import 'gauge_card.dart' show gaugeSegments, gaugeStyle;
 import 'gradient_field.dart' show gradientChoices, gradientInfo;
-import 'graph_cards.dart' show graphAllValues, graphBand;
+import 'graph_cards.dart'
+    show graphAllValues, graphBand, graphValueBeside, graphValueCanGoBeside;
 import 'holder_cards.dart' show tabLabel;
 import 'tile_features.dart' show alarmModesOf;
 import 'timers_card.dart';
@@ -3493,22 +3494,32 @@ List<SettingGroup> cardSettings(
       max: 3,
       apply: (v) => set('decimals', v is int && v >= 0 ? v : null),
     ),
-    SettingRow(
-      id: 'align_state',
-      kind: 'choice',
-      title: l.nativeDashboardsAlignment,
-      value: switch (card['align_state']) {
-        'center' => 'center',
-        'right' => 'right',
-        _ => 'left',
-      },
-      options: [
-        ('left', l.nativeDashboardsAlignLeft),
-        ('center', l.nativeDashboardsAlignCenter),
-        ('right', l.nativeDashboardsAlignRight),
-      ],
-      apply: (v) => set('align_state', v == 'left' ? null : v),
-    ),
+    // Each of several values needs a name of its own, so only a single one
+    // can go beside the card's (#2117). It is at the right there.
+    if (graphValueCanGoBeside(card))
+      toggle(
+        'state_position',
+        l.nativeDashboardsGraphValueBeside,
+        on: card['state_position'] == 'name',
+        store: (v) => v ? 'name' : null,
+      ),
+    if (!graphValueBeside(card))
+      SettingRow(
+        id: 'align_state',
+        kind: 'choice',
+        title: l.nativeDashboardsAlignment,
+        value: switch (card['align_state']) {
+          'center' => 'center',
+          'right' => 'right',
+          _ => 'left',
+        },
+        options: [
+          ('left', l.nativeDashboardsAlignLeft),
+          ('center', l.nativeDashboardsAlignCenter),
+          ('right', l.nativeDashboardsAlignRight),
+        ],
+        apply: (v) => set('align_state', v == 'left' ? null : v),
+      ),
     // mini-graph-card's `show` switches: name to fill on unless turned
     // off, extrema and average off unless turned on, as there. Its
     // `labels` puts values up the graph's edge and `time_labels`, the
@@ -3578,8 +3589,10 @@ List<SettingGroup> cardSettings(
         on: card['labels_side'] == 'right',
         store: (v) => v ? 'right' : null,
       ),
-    // Several entities that all show their value always have it so.
-    if (show['state'] != false &&
+    // Several entities that all show their value always have it so, and a
+    // value beside the card's name has no room under it.
+    if (!graphValueBeside(card) &&
+        show['state'] != false &&
         show['legend'] != false &&
         !graphAllValues(card))
       toggle(

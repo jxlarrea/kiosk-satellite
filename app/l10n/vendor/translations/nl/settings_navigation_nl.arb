@@ -726,6 +726,7 @@
   "nativeDashboardsGraphLatest": "Stip op de laatste meting",
   "nativeDashboardsGraphLabelsRight": "Waardelabels rechts",
   "nativeDashboardsGraphLegendUnder": "Namen onder de waarden",
+  "nativeDashboardsGraphValueBeside": "Waarde naast de naam",
   "nativeDashboardsGraphDashed": "Stippellijnen",
   "nativeDashboardsGraphKind": "Type grafiek",
   "nativeDashboardsGraphLine": "Lijn",

@@ -726,6 +726,7 @@
   "nativeDashboardsGraphLatest": "Крапка на останньому показанні",
   "nativeDashboardsGraphLabelsRight": "Підписи значень праворуч",
   "nativeDashboardsGraphLegendUnder": "Назви під значеннями",
+  "nativeDashboardsGraphValueBeside": "Значення поруч із назвою",
   "nativeDashboardsGraphDashed": "Пунктирні лінії",
   "nativeDashboardsGraphKind": "Тип діаграми",
   "nativeDashboardsGraphLine": "Лінія",

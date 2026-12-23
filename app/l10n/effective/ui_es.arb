@@ -53864,6 +53864,19 @@
       ]
     }
   },
+  "nativeDashboardsGraphValueBeside": "Valor junto al nombre",
+  "@nativeDashboardsGraphValueBeside": {
+    "context": "Native Dashboards:Editor",
+    "description": "Mini graph card with one value: the value on the same line as the card's name, in place of a row of its own under it. A switch.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
   "nativeDashboardsGraphDashed": "Líneas discontinuas",
   "@nativeDashboardsGraphDashed": {
     "context": "Native Dashboards:Editor",

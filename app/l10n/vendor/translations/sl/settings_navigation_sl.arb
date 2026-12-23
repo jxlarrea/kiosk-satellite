@@ -726,6 +726,7 @@
   "nativeDashboardsGraphLatest": "Pika na zadnjem odčitku",
   "nativeDashboardsGraphLabelsRight": "Oznake vrednosti na desni",
   "nativeDashboardsGraphLegendUnder": "Imena pod vrednostmi",
+  "nativeDashboardsGraphValueBeside": "Vrednost ob imenu",
   "nativeDashboardsGraphDashed": "Črtkane črte",
   "nativeDashboardsGraphKind": "Vrsta grafa",
   "nativeDashboardsGraphLine": "Črta",

@@ -512,6 +512,7 @@ Takes any other key too, for its templates to read as `config`.
 | `stacked` | `true` or `false` |
 | `labels_side` | `left`, `right` |
 | `legend_position` | `row`, `state` |
+| `state_position` | `row`, `name` |
 | `hours_to_show` | number, 0.1 to 8784 |
 | `points_per_hour` | number, 0.001 to 3600 |
 | `group_by` | `interval`, `hour`, `date` |

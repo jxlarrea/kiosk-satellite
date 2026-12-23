@@ -1,0 +1,461 @@
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:kiosk_satellite/core/command_registry.dart';
+import 'package:kiosk_satellite/core/event_bus.dart';
+import 'package:kiosk_satellite/core/logging.dart';
+import 'package:kiosk_satellite/managers/native_dashboards/dashboard_model.dart';
+import 'package:kiosk_satellite/managers/native_dashboards/dashboard_socket.dart';
+import 'package:kiosk_satellite/managers/native_dashboards/native_dashboard_manager.dart';
+import 'package:kiosk_satellite/ui/mdi_icon.dart';
+import 'package:kiosk_satellite/ui/native_dashboard/dashboard_cards.dart';
+import 'package:kiosk_satellite/ui/native_dashboard/dashboard_layout.dart';
+import 'package:kiosk_satellite/ui/native_dashboard/dashboard_theme.dart';
+import 'package:kiosk_satellite/ui/native_dashboard/graph_cards.dart';
+import 'package:kiosk_satellite/ui/native_dashboard/settings_schema.dart';
+import 'package:kiosk_satellite/ui/theme.dart';
+
+class _FakeSocket extends DashboardHaSocket {
+  _FakeSocket(Logger log)
+    : super(baseUrl: () => '', token: () => '', log: log, onEntities: (_) {});
+
+  @override
+  void watch(Set<String> ids, {bool keepOpen = false}) {}
+
+  @override
+  Future<Map?> call(
+    Map<String, Object?> message, {
+    Duration timeout = const Duration(seconds: 15),
+  }) async => null;
+}
+
+const _skins = ['default', 'glass', 'notebook', 'wood', 'linen'];
+
+/// The value of a Mini graph beside the card's name (#2117).
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  late Directory dir;
+  late NativeDashboardManager manager;
+  late BuildContext context;
+
+  setUpAll(() async {
+    for (final font in ['Rubik', 'Inter', 'Montserrat', 'PatrickHand']) {
+      final file = Directory('assets/fonts').listSync().whereType<File>().where(
+        (f) => f.path.contains('/$font') && f.path.endsWith('.ttf'),
+      );
+      if (file.isEmpty) continue;
+      await (FontLoader(font)..addFont(
+            Future.value(ByteData.sublistView(file.first.readAsBytesSync())),
+          ))
+          .load();
+    }
+    dir = await Directory.systemTemp.createTemp('value-beside-test-');
+    final log = Logger();
+    manager = NativeDashboardManager(
+      EventBus(),
+      CommandRegistry(log),
+      log,
+      baseUrl: () => '',
+      token: () => '',
+      language: () => 'en',
+      directory: () async => dir,
+      socket: _FakeSocket(log),
+    );
+    await manager.init();
+    Map<String, Object?> sensor(String state, String name, String unit) => {
+      's': state,
+      'a': {'friendly_name': name, 'unit_of_measurement': unit},
+    };
+    manager.entities.applyCompressed({
+      'a': {
+        'sensor.out': sensor('11.1', 'Outdoor', '°C'),
+        'sensor.in': sensor('22.4', 'Indoor', '°C'),
+        'sensor.power': sensor('4451', 'Power', 'W'),
+        'sensor.pressure': sensor('1014', 'Pressure', 'hPa'),
+        'sensor.words': sensor(
+          'A state of many more words than any card has room for',
+          'Forecast',
+          '',
+        ),
+      },
+    });
+  });
+
+  tearDownAll(() async {
+    manager.dispose();
+    await dir.delete(recursive: true);
+  });
+
+  Map<String, Object?> graph([Map<String, Object?> more = const {}]) => {
+    'type': 'mini-graph',
+    'entities': ['sensor.out'],
+    'state_position': 'name',
+    ...more,
+  };
+
+  Future<void> pump(
+    WidgetTester tester,
+    Map<String, Object?> config, {
+    double width = 357,
+    double? height,
+    String skin = 'default',
+    ScreenClass screen = ScreenClass.regular,
+  }) async {
+    tester.view.physicalSize = const Size(1000, 1400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final card = DashboardCard.fromJson(config, 'a');
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildTheme(Brightness.light),
+        home: Builder(
+          builder: (c) {
+            context = c;
+            final theme = DashboardTheme.of(c, id: skin);
+            final m = DashboardMetrics.of(screen).forTheme(theme);
+            return Material(
+              child: Align(
+                alignment: Alignment.topCenter,
+                child: SizedBox(
+                  width: width,
+                  height: height ?? cardAutoHeight(card, width, m),
+                  child: DashboardCardView(
+                    key: UniqueKey(),
+                    card: card,
+                    scope: CardScope(manager, theme, m),
+                  ),
+                ),
+              ),
+            );
+          },
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+  }
+
+  Rect card(WidgetTester tester) =>
+      tester.getRect(find.byType(DashboardCardView));
+  Size lines(WidgetTester tester) => tester.getSize(
+    find.byWidgetPredicate(
+      (w) => w is CustomPaint && w.painter is GraphPainter,
+    ),
+  );
+
+  RenderParagraph words(WidgetTester tester, String text) =>
+      tester.renderObject<RenderParagraph>(
+        find.descendant(of: find.text(text), matching: find.byType(RichText)),
+      );
+
+  /// Where the line [text] stands on is on screen.
+  double baseline(WidgetTester tester, String text) {
+    final box = words(tester, text);
+    final painter = TextPainter(
+      text: box.text,
+      textDirection: TextDirection.ltr,
+      textScaler: box.textScaler,
+    )..layout();
+    final at = painter.computeDistanceToActualBaseline(TextBaseline.alphabetic);
+    painter.dispose();
+    return box.localToGlobal(Offset(0, at)).dy;
+  }
+
+  double sizeOf(WidgetTester tester, String text) =>
+      words(tester, text).text.style!.fontSize!;
+
+  Map<String, SettingRow> rows(Map<String, Object?> card) => {
+    for (final g in cardSettings(context, card, h24: true, manager: manager))
+      for (final r in g.rows) r.id: r,
+  };
+
+  test('only a single value goes beside the name', () {
+    expect(graphValueBeside(graph()), isTrue);
+    expect(graphValueBeside(graph({'state_position': 'row'})), isFalse);
+    expect(graphValueBeside(graph({'state_position': null})), isFalse);
+    expect(
+      graphValueBeside(
+        graph({
+          'entities': ['sensor.out', 'sensor.in'],
+        }),
+      ),
+      isFalse,
+    );
+    // It is the values that count and not the lines.
+    expect(
+      graphValueBeside(
+        graph({
+          'entities': [
+            'sensor.in',
+            {'entity': 'sensor.out', 'show_state': false},
+          ],
+        }),
+      ),
+      isTrue,
+    );
+    for (final (show, beside) in [
+      ({'state': false}, false),
+      ({'name': false, 'icon': false}, false),
+      ({'name': false}, true),
+      ({'icon': false}, true),
+    ]) {
+      expect(graphValueBeside(graph({'show': show})), beside, reason: '$show');
+    }
+    expect(graphValueBeside(graph({'entities': []})), isFalse);
+  });
+
+  testWidgets('the name and the value share a line in every skin', (
+    tester,
+  ) async {
+    for (final skin in _skins) {
+      for (final screen in ScreenClass.values) {
+        final reason = '$skin $screen';
+        await pump(
+          tester,
+          graph({'state_position': 'row'}),
+          skin: skin,
+          screen: screen,
+        );
+        expect(tester.takeException(), isNull, reason: reason);
+        final usual = card(tester), graphUsual = lines(tester);
+        expect(
+          baseline(tester, '11.1'),
+          greaterThan(baseline(tester, 'Outdoor') + 15),
+          reason: reason,
+        );
+        final value = sizeOf(tester, '11.1');
+
+        await pump(tester, graph(), skin: skin, screen: screen);
+        expect(tester.takeException(), isNull, reason: reason);
+        expect(
+          baseline(tester, '11.1'),
+          closeTo(baseline(tester, 'Outdoor'), .6),
+          reason: reason,
+        );
+        expect(sizeOf(tester, '11.1'), value, reason: reason);
+        // The card is shorter by the row, and its graph as tall as before.
+        expect(card(tester).height, lessThan(usual.height - 30));
+        expect(lines(tester).height, closeTo(graphUsual.height, 1));
+        // The icon first, then the name, and the unit at the right edge.
+        final icon = tester.getRect(find.byType(MdiIcon));
+        final name = tester.getRect(find.text('Outdoor'));
+        final unit = tester.getRect(find.text('°C'));
+        expect(icon.right, lessThan(name.left), reason: reason);
+        expect(icon.center.dy, closeTo(name.center.dy, 1), reason: reason);
+        expect(
+          card(tester).right - unit.right,
+          closeTo(icon.left - card(tester).left, 1),
+          reason: reason,
+        );
+
+        // At a set height the graph takes the room of the row.
+        await pump(
+          tester,
+          graph(),
+          skin: skin,
+          screen: screen,
+          height: usual.height,
+        );
+        expect(tester.takeException(), isNull, reason: reason);
+        expect(
+          lines(tester).height,
+          greaterThan(graphUsual.height + 30),
+          reason: reason,
+        );
+      }
+    }
+  });
+
+  testWidgets('a long name is cut and the value is not', (tester) async {
+    const long = 'Temperature by the north wall of the greenhouse';
+    await pump(tester, graph({'name': long}));
+    expect(tester.takeException(), isNull);
+    expect(words(tester, long).didExceedMaxLines, isTrue);
+    expect(find.byType(MdiIcon), findsOneWidget);
+    final full = sizeOf(tester, '11.1');
+    await pump(tester, graph());
+    expect(sizeOf(tester, '11.1'), full);
+  });
+
+  testWidgets('on a narrow card the icon goes, then the value shrinks', (
+    tester,
+  ) async {
+    Future<double> at(Map<String, Object?> config, double width) async {
+      await pump(tester, config, width: width, screen: ScreenClass.compact);
+      expect(tester.takeException(), isNull, reason: '$width');
+      return baseline(tester, config['name'] as String);
+    }
+
+    final wide = graph({'name': 'Outdoor'});
+    final line = await at(wide, 357);
+    final full = sizeOf(tester, '11.1');
+    expect(find.byType(MdiIcon), findsOneWidget);
+
+    await at(wide, 173);
+    expect(find.byType(MdiIcon), findsNothing);
+    expect(words(tester, 'Outdoor').didExceedMaxLines, isFalse);
+
+    final pressure = graph({
+      'name': 'Pressure',
+      'entities': ['sensor.pressure'],
+    });
+    final narrow = await at(pressure, 173);
+    final value = tester
+        .widgetList<Text>(find.byType(Text))
+        .map((w) => w.data ?? '')
+        .firstWhere((s) => s.startsWith('1') && s.contains('014'));
+    expect(sizeOf(tester, value), lessThan(full));
+    expect(sizeOf(tester, value), greaterThanOrEqualTo(full * .65 - .01));
+    expect(words(tester, 'Pressure').didExceedMaxLines, isFalse);
+    // The names of cards side by side stay on one line, and so do a name
+    // and its smaller value.
+    expect(narrow, closeTo(line, .6));
+    expect(baseline(tester, value), closeTo(narrow, .6));
+  });
+
+  testWidgets('a number shrinks and is never cut', (tester) async {
+    for (final skin in _skins) {
+      await pump(tester, graph(), skin: skin);
+      final full = sizeOf(tester, '11.1');
+      for (final (name, id, start) in [
+        ('Power', 'sensor.power', '4'),
+        ('Pressure', 'sensor.pressure', '1'),
+        ('Outdoor', 'sensor.out', '11.1'),
+      ]) {
+        for (final show in [
+          null,
+          {'name': false},
+        ]) {
+          for (var width = 118.0; width < 210; width += 3.7) {
+            await pump(
+              tester,
+              graph({
+                'name': name,
+                'entities': [id],
+                'show': ?show,
+              }),
+              width: width,
+              skin: skin,
+            );
+            final reason = '$skin $name $width $show';
+            expect(tester.takeException(), isNull, reason: reason);
+            final value = tester
+                .widgetList<Text>(find.byType(Text))
+                .map((w) => w.data ?? '')
+                .firstWhere((s) => s.startsWith(start));
+            expect(
+              words(tester, value).didExceedMaxLines,
+              isFalse,
+              reason: reason,
+            );
+            // The name is whole until the value is as small as it goes for
+            // it.
+            if (show == null && sizeOf(tester, value) > full * .66) {
+              expect(
+                words(tester, name).didExceedMaxLines,
+                isFalse,
+                reason: reason,
+              );
+            }
+          }
+        }
+      }
+    }
+  });
+
+  testWidgets('nothing overflows with other options and sizes', (tester) async {
+    for (final skin in _skins) {
+      for (final width in [90.0, 130.0, 173.0, 240.0, 357.0]) {
+        for (final more in <Map<String, Object?>>[
+          {},
+          {'font_size': 50},
+          {'font_size': 200},
+          {
+            'show': {'name': false},
+          },
+          {
+            'show': {'icon': false},
+          },
+          {
+            'entities': ['sensor.words'],
+          },
+          {'show_background': false},
+          {
+            'show': {'extrema': true, 'average': true, 'time_labels': true},
+          },
+        ]) {
+          await pump(tester, graph(more), width: width, skin: skin);
+          expect(tester.takeException(), isNull, reason: '$skin $width $more');
+        }
+      }
+    }
+  });
+
+  testWidgets('two lines with one value keep their legend', (tester) async {
+    final config = graph({
+      'name': 'Bedroom',
+      'entities': [
+        'sensor.in',
+        {'entity': 'sensor.out', 'show_state': false},
+      ],
+      // Has no room to follow under a value in the name's row.
+      'legend_position': 'state',
+    });
+    await pump(tester, config);
+    expect(tester.takeException(), isNull);
+    expect(baseline(tester, '22.4'), closeTo(baseline(tester, 'Bedroom'), .6));
+    expect(find.text('11.1'), findsNothing);
+    for (final name in ['Indoor', 'Outdoor']) {
+      expect(
+        tester.getRect(find.text(name)).top,
+        greaterThan(tester.getRect(find.text('Bedroom')).bottom),
+      );
+    }
+  });
+
+  testWidgets('several values look as they did', (tester) async {
+    final both = {
+      'name': 'Temperature',
+      'entities': ['sensor.in', 'sensor.out'],
+    };
+    await pump(tester, graph({...both, 'state_position': 'row'}));
+    final tall = card(tester), value = tester.getRect(find.text('11.1'));
+    await pump(tester, graph(both));
+    expect(card(tester), tall);
+    expect(tester.getRect(find.text('11.1')), value);
+  });
+
+  testWidgets('its setting shows for a single value', (tester) async {
+    await pump(tester, graph());
+    final one = graph()..remove('state_position');
+    final setting = rows(one)['state_position']!;
+    expect(setting.title, 'Value beside name');
+    expect(setting.value, isFalse);
+    expect(rows(one).keys, containsAll(['align_state', 'legend_position']));
+    final on = setting.apply!(true);
+    expect(on['state_position'], 'name');
+    expect(rows(on)['state_position']!.value, isTrue);
+    expect(rows(on)['state_position']!.apply!(false), one);
+    // Neither has a value to place then.
+    expect(rows(on).keys, isNot(contains('align_state')));
+    expect(rows(on).keys, isNot(contains('legend_position')));
+
+    // Several values have no such setting and their alignment is back.
+    final several = {
+      ...on,
+      'entities': ['sensor.in', 'sensor.out'],
+    };
+    expect(rows(several).keys, isNot(contains('state_position')));
+    expect(rows(several).keys, contains('align_state'));
+    expect(
+      rows({
+        ...one,
+        'show': {'state': false},
+      }).keys,
+      isNot(contains('state_position')),
+    );
+  });
+}

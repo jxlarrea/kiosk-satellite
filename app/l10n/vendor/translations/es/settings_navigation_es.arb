@@ -726,6 +726,7 @@
   "nativeDashboardsGraphLatest": "Punto en la última lectura",
   "nativeDashboardsGraphLabelsRight": "Etiquetas de valores a la derecha",
   "nativeDashboardsGraphLegendUnder": "Nombres bajo los valores",
+  "nativeDashboardsGraphValueBeside": "Valor junto al nombre",
   "nativeDashboardsGraphDashed": "Líneas discontinuas",
   "nativeDashboardsGraphKind": "Tipo de gráfico",
   "nativeDashboardsGraphLine": "Línea",

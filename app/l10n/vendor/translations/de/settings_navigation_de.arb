@@ -726,6 +726,7 @@
   "nativeDashboardsGraphLatest": "Punkt am neuesten Messwert",
   "nativeDashboardsGraphLabelsRight": "Wertebeschriftung rechts",
   "nativeDashboardsGraphLegendUnder": "Namen unter den Werten",
+  "nativeDashboardsGraphValueBeside": "Wert neben dem Namen",
   "nativeDashboardsGraphDashed": "Gestrichelte Linien",
   "nativeDashboardsGraphKind": "Diagrammtyp",
   "nativeDashboardsGraphLine": "Linie",

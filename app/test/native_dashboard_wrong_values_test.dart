@@ -362,6 +362,7 @@ final _samples = <String, Map<String, Object?>>{
     'band': {'from': 20, 'to': 24, 'name': 'Good'},
     'labels_side': 'right',
     'legend_position': 'state',
+    'state_position': 'name',
     'show': {
       'name': true,
       'icon': true,

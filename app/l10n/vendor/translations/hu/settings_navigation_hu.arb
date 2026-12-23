@@ -726,6 +726,7 @@
   "nativeDashboardsGraphLatest": "Pont a legutóbbi értéken",
   "nativeDashboardsGraphLabelsRight": "Értékfeliratok jobb oldalon",
   "nativeDashboardsGraphLegendUnder": "Nevek az értékek alatt",
+  "nativeDashboardsGraphValueBeside": "Érték a név mellett",
   "nativeDashboardsGraphDashed": "Szaggatott vonalak",
   "nativeDashboardsGraphKind": "Grafikon típusa",
   "nativeDashboardsGraphLine": "Vonal",

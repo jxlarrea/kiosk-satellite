@@ -4290,6 +4290,7 @@ class UiStrings {
   String get nativeDashboardsGraphLatest => _msg('nativeDashboardsGraphLatest');
   String get nativeDashboardsGraphLabelsRight => _msg('nativeDashboardsGraphLabelsRight');
   String get nativeDashboardsGraphLegendUnder => _msg('nativeDashboardsGraphLegendUnder');
+  String get nativeDashboardsGraphValueBeside => _msg('nativeDashboardsGraphValueBeside');
   String get nativeDashboardsGraphDashed => _msg('nativeDashboardsGraphDashed');
   String get nativeDashboardsGraphKind => _msg('nativeDashboardsGraphKind');
   String get nativeDashboardsGraphLine => _msg('nativeDashboardsGraphLine');

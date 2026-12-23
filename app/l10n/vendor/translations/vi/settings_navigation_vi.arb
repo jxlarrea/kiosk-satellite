@@ -726,6 +726,7 @@
   "nativeDashboardsGraphLatest": "Chấm ở giá trị mới nhất",
   "nativeDashboardsGraphLabelsRight": "Nhãn giá trị ở bên phải",
   "nativeDashboardsGraphLegendUnder": "Tên dưới giá trị",
+  "nativeDashboardsGraphValueBeside": "Giá trị bên cạnh tên",
   "nativeDashboardsGraphDashed": "Đường nét đứt",
   "nativeDashboardsGraphKind": "Loại biểu đồ",
   "nativeDashboardsGraphLine": "Đường",

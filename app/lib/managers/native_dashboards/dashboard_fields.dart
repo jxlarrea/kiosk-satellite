@@ -855,6 +855,7 @@ final Map<String, Map<String, Field>> cardFields = {
     'stacked': _flag,
     'labels_side': const Field('s', values: ['left', 'right']),
     'legend_position': const Field('s', values: ['row', 'state']),
+    'state_position': const Field('s', values: ['row', 'name']),
     'hours_to_show': const Field('n', min: 0.1, max: maxHistoryHours),
     'points_per_hour': const Field('n', min: 0.001, max: 3600),
     // A point or bar for each hour or day instead of `points_per_hour`.

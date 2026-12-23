@@ -726,6 +726,7 @@
   "nativeDashboardsGraphLatest": "Point sur la dernière mesure",
   "nativeDashboardsGraphLabelsRight": "Étiquettes de valeurs à droite",
   "nativeDashboardsGraphLegendUnder": "Noms sous les valeurs",
+  "nativeDashboardsGraphValueBeside": "Valeur à côté du nom",
   "nativeDashboardsGraphDashed": "Lignes en pointillés",
   "nativeDashboardsGraphKind": "Type de graphique",
   "nativeDashboardsGraphLine": "Courbe",

@@ -570,6 +570,7 @@ More options mark up the graph. All are off by default:
 - **Dot on the latest reading** under **Show** puts a dot at the end of each line.
 - **Value labels on the right** puts the value labels in a column beside the graph instead of over its left edge.
 - **Names under values** shows each name under its value in place of the legend row. A card with several entities that all show their value always has them there, so the option does not show for it.
+- **Value beside name** puts the value on the same line as the card's name, at the right, with the icon in front of the name. The card is one row shorter, or its graph is taller if the card has a set height. On a narrow card the icon is hidden and the value is smaller if they do not fit. The option shows only when the card has a single value, since several values each need their own name. A card with several lines has it too if only one of them shows its state.
 - **Dashed lines** picks the entities drawn with a dashed line, such as the temperature outside beside the one inside. Nothing is filled under a dashed line.
 - **Shade while on** picks an entity whose time on is shaded behind the lines, such as an air conditioner on a temperature graph.
 - **Range from** and **Range to** shade a range of values across the graph, such as 22 to 25 for a comfortable room. **Range name** is written inside it.

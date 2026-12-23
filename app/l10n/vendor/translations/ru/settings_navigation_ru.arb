@@ -726,6 +726,7 @@
   "nativeDashboardsGraphLatest": "Точка на последнем показании",
   "nativeDashboardsGraphLabelsRight": "Подписи значений справа",
   "nativeDashboardsGraphLegendUnder": "Названия под значениями",
+  "nativeDashboardsGraphValueBeside": "Значение рядом с названием",
   "nativeDashboardsGraphDashed": "Пунктирные линии",
   "nativeDashboardsGraphKind": "Тип графика",
   "nativeDashboardsGraphLine": "Линия",

@@ -77,6 +77,33 @@ bool graphAllValues(Map<String, Object?> config) =>
       _ => false,
     };
 
+/// Whether a Mini graph's value can go beside the card's name: when it is
+/// the only one, since each of several needs a name of its own, and when a
+/// name or an icon shows for it to go beside (#2117).
+bool graphValueCanGoBeside(Map<String, Object?> config) {
+  final show = config['show'];
+  if (show is Map) {
+    if (show['state'] == false) return false;
+    if (show['name'] == false && show['icon'] == false) return false;
+  }
+  final rows = config['entities'];
+  if (rows is! List) return false;
+  return rows
+          .where(
+            (r) =>
+                r is String ||
+                (r is Map && r['entity'] is String && r['show_state'] != false),
+          )
+          .length ==
+      1;
+}
+
+/// Whether a Mini graph's value shows beside the card's name and not in a
+/// row under it: `state_position: name`, kept but not followed while the
+/// card has several values.
+bool graphValueBeside(Map<String, Object?> config) =>
+    config['state_position'] == 'name' && graphValueCanGoBeside(config);
+
 /// A color as a card writes it: a named Home Assistant color or `#rrggbb`.
 Color? _cardColor(DashboardTheme t, Object? value) => t.namedColor(value);
 
@@ -89,9 +116,9 @@ Color? _cardColor(DashboardTheme t, Object? value) => t.namedColor(value);
 /// `align_state`, `smoothing` and `show` (`name`, `icon`, `state`,
 /// `legend`, `fill`, `graph`, `extrema` and `average`). The kiosk's own are `band` (a range shaded
 /// across the graph, with a name), `shade_entity` (shaded while it is on),
-/// `labels_side`, `legend_position`, `stacked` (bars on top of each other
-/// instead of side by side), `show.latest` (a dot on the newest
-/// reading) and `dashed` on an entity.
+/// `labels_side`, `legend_position`, `state_position`, `stacked` (bars on
+/// top of each other instead of side by side), `show.latest` (a dot on the
+/// newest reading) and `dashed` on an entity.
 class MiniGraphCard extends StatefulWidget {
   const MiniGraphCard({super.key, required this.card, required this.scope});
 
@@ -962,6 +989,17 @@ class _MiniGraphCardState extends State<MiniGraphCard> {
           fontWeight: t.linen ? FontWeight.w600 : FontWeight.w300,
           color: t.muted,
         );
+        final nameText = TextStyle(
+          fontSize: z.titleFont,
+          fontWeight: FontWeight.w500,
+          color: t.muted,
+        );
+        final mark = MdiIcon(
+          name: icon,
+          size: z.iconSize,
+          color: t.haColors ? t.domainColor(first) : t.muted,
+          fallback: Icons.show_chart,
+        );
         String unitOf(int i) =>
             '${states[i]?.attributes['unit_of_measurement'] ?? ''}';
         // How wide a name may be for those of the lines [named] and of the
@@ -999,7 +1037,7 @@ class _MiniGraphCardState extends State<MiniGraphCard> {
           };
           final shadeWide = shadeName == null ? null : wide(shadeName);
           painter.dispose();
-          final mark = sample + 7;
+          final before = sample + 7;
           final least = z.legendFont * 4;
           final gaps =
               math.max(0, names.length + (shadeWide == null ? 0 : 1) - 1) *
@@ -1018,19 +1056,19 @@ class _MiniGraphCardState extends State<MiniGraphCard> {
                 room -
                     gaps -
                     byValue.fold(0.0, (sum, i) => sum + values[i]!) -
-                    rest.length * mark -
+                    rest.length * before -
                     (shadeWide == null ? 0 : 19),
               ),
             );
             final wider = rest
                 .where(
-                  (i) => (values[i] ?? 0) > mark + math.min(names[i]!, cap),
+                  (i) => (values[i] ?? 0) > before + math.min(names[i]!, cap),
                 )
                 .toList();
             if (wider.isEmpty) break;
             byValue.addAll(wider);
           }
-          return (i) => math.max(cap, (values[i] ?? 0) - mark);
+          return (i) => math.max(cap, (values[i] ?? 0) - before);
         }
 
         return CardShell(
@@ -1041,40 +1079,43 @@ class _MiniGraphCardState extends State<MiniGraphCard> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               SizedBox(height: z.top),
-              // The name in the secondary color, the icon at the right.
+              // The name in the secondary color, the icon at the right, or
+              // in front of the name with the value at the right.
               SizedBox(
                 height: z.titleRow,
                 child: Padding(
                   padding: EdgeInsets.symmetric(horizontal: z.side),
-                  child: Row(
-                    children: [
-                      if (shows('name'))
-                        Expanded(
-                          child: Text(
-                            name,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: z.titleFont,
-                              fontWeight: FontWeight.w500,
-                              color: t.muted,
-                            ),
-                          ),
+                  child: z.valueBeside
+                      ? _NameAndValue(
+                          name: shows('name') ? name : null,
+                          nameStyle: nameText,
+                          icon: shows('icon') ? mark : null,
+                          iconSize: z.iconSize,
+                          value: value(states[shown.single]),
+                          valueStyle: valueText,
+                          unit: unitOf(shown.single),
+                          unitStyle: unitText,
+                          height: z.titleRow,
                         )
-                      else
-                        const Spacer(),
-                      if (shows('icon'))
-                        MdiIcon(
-                          name: icon,
-                          size: z.iconSize,
-                          color: t.haColors ? t.domainColor(first) : t.muted,
-                          fallback: Icons.show_chart,
+                      : Row(
+                          children: [
+                            if (shows('name'))
+                              Expanded(
+                                child: Text(
+                                  name,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: nameText,
+                                ),
+                              )
+                            else
+                              const Spacer(),
+                            if (shows('icon')) mark,
+                          ],
                         ),
-                    ],
-                  ),
                 ),
               ),
-              if (shows('state'))
+              if (shows('state') && !z.valueBeside)
                 SizedBox(
                   height: z.stateRow,
                   child: Padding(
@@ -1230,6 +1271,179 @@ class _MiniGraphCardState extends State<MiniGraphCard> {
   }
 }
 
+/// A Mini graph's name and its only value on one line (#2117): the icon and
+/// the name at the left, the value at the right, on one baseline. Where
+/// they do not fit the icon goes first, then the value is drawn smaller,
+/// and then the name is cut.
+class _NameAndValue extends StatelessWidget {
+  const _NameAndValue({
+    required this.name,
+    required this.nameStyle,
+    required this.icon,
+    required this.iconSize,
+    required this.value,
+    required this.valueStyle,
+    required this.unit,
+    required this.unitStyle,
+    required this.height,
+  });
+
+  final String? name;
+  final TextStyle nameStyle;
+  final Widget? icon;
+  final double iconSize;
+  final String value;
+  final TextStyle valueStyle;
+  final String unit;
+  final TextStyle unitStyle;
+  final double height;
+
+  static const _gap = 10.0;
+  static const _iconGap = 8.0;
+  static const _unitGap = 3.0;
+
+  /// The smallest the value is drawn for the sake of the name.
+  static const _smallest = .65;
+
+  /// The smallest text it is drawn in at all, before it is cut: only a
+  /// state made of words comes to that.
+  static const _leastText = 11.0;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      final painter = TextPainter(
+        maxLines: 1,
+        textDirection: Directionality.of(context),
+        textScaler: MediaQuery.textScalerOf(context),
+      );
+      final base = DefaultTextStyle.of(context).style;
+      ({double width, double height, double baseline}) size(
+        String text,
+        TextStyle style,
+      ) {
+        painter
+          ..text = TextSpan(text: text, style: base.merge(style))
+          ..layout();
+        return (
+          width: painter.width.ceilToDouble(),
+          height: painter.height,
+          baseline: painter.computeDistanceToActualBaseline(
+            TextBaseline.alphabetic,
+          ),
+        );
+      }
+
+      final words = name == null ? null : size(name!, nameStyle);
+      final number = size(value, valueStyle);
+      final measure = size(unit, unitStyle);
+      final unitGap = unit.isEmpty ? 0.0 : _unitGap;
+      final valueWide = number.width + measure.width;
+      final em = nameStyle.fontSize!;
+      final wide = words?.width ?? 0;
+      // The room of the name and of the value, without what is around them.
+      final all = box.maxWidth - (words == null ? 0 : _gap) - unitGap;
+      final forIcon = iconSize + _iconGap;
+      // A name is owed a word or so before the rest gives way to it, and a
+      // few letters after that.
+      final word = math.min(wide, em * 7);
+      final withIcon =
+          icon != null && (words == null || forIcon + word + valueWide <= all);
+      final room = math.max(1.0, all - (withIcon ? forIcon : 0));
+      final letters = math.min(
+        math.min(wide, em * 4),
+        // Less on a very narrow card, where a number needs it more.
+        math.max(room / 3, room - valueWide / 2),
+      );
+      final least = math.min(_smallest, _leastText / valueStyle.fontSize!);
+      var scale = valueWide <= 0
+          ? 1.0
+          : math
+                .min(
+                  math.max(_smallest, (room - word) / valueWide),
+                  (room - letters) / valueWide,
+                )
+                .clamp(least, 1.0);
+      // The line sits where the value has it at its full size, so the names
+      // of cards side by side line up whatever their values take.
+      final line = (height - number.height) / 2 + number.baseline;
+      var drawn = number, drawnUnit = measure;
+      if (scale < 1) {
+        // Text at a smaller size is not narrower by quite as much, so what
+        // it takes is measured and a little more taken off.
+        final kept = room - word >= valueWide * _smallest ? word : letters;
+        for (var i = 0; i < 4; i++) {
+          drawn = size(value, valueStyle.apply(fontSizeFactor: scale));
+          drawnUnit = size(unit, unitStyle.apply(fontSizeFactor: scale));
+          final over = drawn.width + drawnUnit.width - (room - kept);
+          if (over <= 0 || scale <= least) break;
+          scale = math.max(least, scale * (1 - (over + .5) / valueWide));
+        }
+      }
+      painter.dispose();
+      final valueTop = line - drawn.baseline;
+      // The middle of the name, or of where one would be.
+      final middle = words == null
+          ? height / 2
+          : line - words.baseline + words.height / 2;
+      Widget at(double top, Widget child) => Padding(
+        padding: EdgeInsets.only(top: math.max(0, top)),
+        child: child,
+      );
+      return Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (withIcon) ...[
+            at(math.min(middle - iconSize / 2, height - iconSize), icon!),
+            const SizedBox(width: _iconGap),
+          ],
+          Expanded(
+            child: words == null
+                ? const SizedBox.shrink()
+                : at(
+                    line - words.baseline,
+                    Text(
+                      name!,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: nameStyle,
+                    ),
+                  ),
+          ),
+          if (words != null) const SizedBox(width: _gap),
+          at(
+            valueTop,
+            ConstrainedBox(
+              constraints: BoxConstraints(
+                maxWidth: math.max(0, room - letters - drawnUnit.width),
+              ),
+              child: Text(
+                value,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: valueStyle.apply(fontSizeFactor: scale),
+              ),
+            ),
+          ),
+          if (unit.isNotEmpty)
+            Padding(
+              padding: EdgeInsets.only(
+                left: _unitGap,
+                top: math.max(0, valueTop + valueStyle.fontSize! * scale * .2),
+              ),
+              child: Text(
+                unit,
+                maxLines: 1,
+                softWrap: false,
+                style: unitStyle.apply(fontSizeFactor: scale),
+              ),
+            ),
+        ],
+      );
+    },
+  );
+}
+
 /// A Mini graph's `band`: a range of values shaded across the graph, with
 /// a name inside it, such as a room's good temperatures. Null without both
 /// of its ends.
@@ -1293,7 +1507,9 @@ class MiniGraphSizes {
               .toDouble(),
       entities = card.entityRows.length,
       bare = card.bare,
+      valueBeside = graphValueBeside(card.config),
       legendUnder =
+          !graphValueBeside(card.config) &&
           graphNamesUnder(card.config) &&
           !(card.config['show'] is Map &&
               ((card.config['show'] as Map)['legend'] == false ||
@@ -1307,7 +1523,8 @@ class MiniGraphSizes {
               card.config['shade_entity'] is String) &&
           !(card.config['show'] is Map &&
               (card.config['show'] as Map)['legend'] == false) &&
-          !(graphNamesUnder(card.config) &&
+          !(!graphValueBeside(card.config) &&
+              graphNamesUnder(card.config) &&
               !(card.config['show'] is Map &&
                   (card.config['show'] as Map)['state'] == false)),
       stateShown =
@@ -1344,6 +1561,10 @@ class MiniGraphSizes {
 
   /// Each line's name under its value instead, as [graphNamesUnder] says.
   final bool legendUnder;
+
+  /// Whether the value is in the name's row and has none of its own, as
+  /// [graphValueBeside] says.
+  final bool valueBeside;
 
   /// Whether the legend names the entity the graph is shaded for.
   final bool shadeNamed;
@@ -1385,10 +1606,14 @@ class MiniGraphSizes {
       : m.pad;
   double get titleFont => m.name + 1;
   double get iconSize => m.disc * .66;
-  double get titleRow => titleShown ? iconSize + _titleAround : 0;
+  double get titleRow => !titleShown
+      ? 0
+      : valueBeside
+      ? math.max(iconSize + _titleAround, valueFont * 1.25)
+      : iconSize + _titleAround;
   double get valueFont => m.title * 1.7 * scale;
   double get unitFont => valueFont * .48;
-  double get stateRow => !stateShown
+  double get stateRow => !stateShown || valueBeside
       ? 0
       : legendUnder
       ? valueFont * 1.25 + legendFont * 1.6
