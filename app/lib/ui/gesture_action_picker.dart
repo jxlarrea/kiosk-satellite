@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 import '../app_container.dart';
 import '../l10n/gesture_messages.dart';
 import '../l10n/messages.dart';
+import '../managers/gestures/gesture_mappings.dart';
+import '../managers/kiosk/kiosk_link.dart';
 import 'dashboard_view_picker.dart';
 import 'entity_picker.dart';
 import 'kit.dart';
@@ -162,6 +164,11 @@ class GestureActionPicker {
     );
   }
 
+  /// The chooser entry [action] was picked from. Go to a dashboard view
+  /// saves an action of its own for a native dashboard.
+  static String _choiceOf(Map<String, Object?> action) =>
+      action['type'] == 'native_dashboard' ? 'navigate' : '${action['type']}';
+
   Future<Map<String, Object?>?> pick(Map<String, Object?>? current) async {
     final type = await showDialog<String>(
       context: context,
@@ -205,7 +212,7 @@ class GestureActionPicker {
       ),
     );
     if (type == null || !context.mounted) return null;
-    final carried = current != null && '${current['type']}' == type
+    final carried = current != null && _choiceOf(current) == type
         ? current
         : null;
     return switch (type) {
@@ -446,14 +453,23 @@ class GestureActionPicker {
   Future<Map<String, Object?>?> _configureNavigate(
     Map<String, Object?>? current,
   ) async {
-    // The dashboard picker every dashboard view setting opens.
+    // The dashboard picker every dashboard view setting opens. A native
+    // dashboard is picked by its ks://dashboard link and saved as the
+    // action that link runs.
     final path = await showDashboardPicker(
       context,
       container: c,
       title: gestureText(context, 'Go to a dashboard view'),
-      selected: '${current?['path'] ?? ''}',
+      selected: current?['type'] == 'native_dashboard'
+          ? 'ks://dashboard/${nativeDashboardActionPath(current!)}'
+          : '${current?['path'] ?? ''}',
+      native: true,
     );
-    return path == null ? null : {'type': 'navigate', 'path': path};
+    if (path == null) return null;
+    final link = kioskLinkAction(path);
+    return link?['type'] == 'native_dashboard'
+        ? link
+        : {'type': 'navigate', 'path': path};
   }
 
   /// The kiosk a Call a kiosk gesture rings: every kiosk the intercom

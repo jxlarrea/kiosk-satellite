@@ -92,6 +92,8 @@ String localizedGestureAction(
       return describeGestureAction(action);
     case 'navigate':
       return s.gestureGoTo('${action['path']}');
+    case 'native_dashboard':
+      return s.gestureGoTo(nativeDashboardActionPath(action));
     case 'url':
       return s.gestureOpen('${action['url']}');
     case 'camera_view':

@@ -38,7 +38,7 @@ The action chooser groups options into three categories: Kiosk Satellite, Androi
 
 | Action | Notes |
 | --- | --- |
-| Go to a dashboard view | Select from a dynamic list of your instance's dashboards and views. If the kiosk shows no Home Assistant page, as with a native default dashboard, the view opens in an overlay with a close button. |
+| Go to a dashboard view | Pick a view of a [native dashboard](native-dashboards.md) or of a Home Assistant dashboard. If the kiosk shows no Home Assistant page, as with a native default dashboard, the view opens in an overlay with a close button. |
 | Open a web page | Opens an external URL in an overlay (the same type used for dashboard links), complete with a close button. |
 | Refresh the dashboard | Reloads the active dashboard web page without clearing its cache. |
 | Show a camera view | Displays any configured camera view. This action toggles: performing the exact same gesture again will close the view it just opened. A separate, dedicated close action exists if you simply want to close whatever view is currently visible. |

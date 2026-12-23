@@ -185,6 +185,7 @@ export function describeGestureAction(a) {
   }
   switch (a.type) {
     case 'navigate': return t('gestureGoTo', {value: a.path});
+    case 'native_dashboard': return t('gestureGoTo', {value: nativeDashboardPath(a)});
     case 'url': return t('gestureOpen', {value: a.url});
     case 'refresh': return gestureText('Refresh the dashboard');
     case 'camera_view':
@@ -375,13 +376,25 @@ export async function configureGestureHaEntity(current, spec) {
   return out?.id ? { type: spec.type, entityId: out.id } : null;
 }
 
+// "home/laundry": the native dashboard and view a native_dashboard action
+// opens, or the dashboard alone when it names no view.
+const NATIVE_LINK = 'ks://dashboard/';
+const nativeDashboardPath = (a) => (a.view ? `${a.path}/${a.view}` : a.path);
+
 export async function configureGestureNavigate(current) {
-  // The dashboard picker every dashboard view setting opens.
+  // The dashboard picker every dashboard view setting opens. A native
+  // dashboard is picked by its ks://dashboard link and saved as the action
+  // that link runs.
   const path = await pickDashboard({
     title: gestureText('Go to a dashboard view'),
-    selected: current?.path || null,
+    selected: current?.type === 'native_dashboard'
+      ? NATIVE_LINK + nativeDashboardPath(current) : current?.path || null,
+    native: true,
   });
-  return path ? { type: 'navigate', path } : null;
+  if (!path) return null;
+  if (!path.startsWith(NATIVE_LINK)) return { type: 'navigate', path };
+  const [dashboard, view] = path.slice(NATIVE_LINK.length).split('/');
+  return { type: 'native_dashboard', path: dashboard, ...(view ? { view } : {}) };
 }
 
 export async function configureGestureCameraView(current) {
@@ -543,6 +556,8 @@ export async function configureGestureHaEvent(current) {
 // nothing to configure resolve directly. With toggle, Toggle leads the
 // list: an At a Glance entity's own toggle, with nothing to configure.
 export async function pickGestureAction(current, { toggle = false } = {}) {
+  // Go to a dashboard view saves an action of its own for a native dashboard.
+  const chosen = current?.type === 'native_dashboard' ? 'navigate' : current?.type;
   const items = [];
   if (toggle) {
     items.push({ name: gestureText('Toggle'), selected: current?.type === 'toggle', value: 'toggle', icon: 'toggle' });
@@ -553,13 +568,13 @@ export async function pickGestureAction(current, { toggle = false } = {}) {
     items.push({ header: group });
     for (const [value, label, icon] of actions) {
       items.push({
-        name: gestureText(label), selected: current?.type === value, value, icon,
+        name: gestureText(label), selected: chosen === value, value, icon,
       });
     }
   }
   const type = await gestureListModal(gestureText('Action'), items);
   if (!type) return null;
-  const carried = current?.type === type ? current : null;
+  const carried = chosen === type ? current : null;
   switch (type) {
     case 'plugin_action': {
       const result = await cmd('getPluginActions');

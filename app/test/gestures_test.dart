@@ -165,6 +165,18 @@ void main() {
       );
       expect(
         describeGestureAction({
+          'type': 'native_dashboard',
+          'path': 'home',
+          'view': 'laundry',
+        }),
+        'Go to home/laundry',
+      );
+      expect(
+        describeGestureAction({'type': 'native_dashboard', 'path': 'home'}),
+        'Go to home',
+      );
+      expect(
+        describeGestureAction({
           'type': 'ha_service',
           'domain': 'light',
           'service': 'turn_on',
@@ -282,6 +294,7 @@ void main() {
         'alarmStop',
         'alarmSnooze',
         'openAlarms',
+        'openNativeDashboard',
         'intercomCall',
         'intercomOpen',
         'intercomAnswer',
@@ -381,6 +394,31 @@ void main() {
       expect(executed.single.$1, 'haNavigate');
       expect(executed.single.$2, {'path': 'lovelace/0', 'linkPage': true});
     });
+
+    test(
+      'a native dashboard opens with nothing over it (issue #2101)',
+      () async {
+        await build('[]');
+        const action = {
+          'type': 'native_dashboard',
+          'path': 'home',
+          'view': 'laundry',
+        };
+        expect((await gestures.runPluginSettingAction(action)).ok, isTrue);
+        expect(executed.map((e) => e.$1), [
+          'stopScreensaver',
+          'hideCameraView',
+          'openNativeDashboard',
+        ]);
+        expect(executed.last.$2, {'path': 'home', 'view': 'laundry'});
+
+        // The role check every native dashboard goes through still decides.
+        executed.clear();
+        gestures.roleAllowsAction = (a) => a['type'] != 'native_dashboard';
+        expect((await gestures.runPluginSettingAction(action)).ok, isFalse);
+        expect(executed, isEmpty);
+      },
+    );
 
     test('an unknown id runs nothing', () async {
       await build('[]');

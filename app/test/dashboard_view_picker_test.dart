@@ -5,6 +5,7 @@ import 'package:kiosk_satellite/app_container.dart';
 import 'package:kiosk_satellite/core/command_registry.dart';
 import 'package:kiosk_satellite/managers/settings/definitions.dart' as defs;
 import 'package:kiosk_satellite/ui/dashboard_view_picker.dart';
+import 'package:kiosk_satellite/ui/gesture_action_picker.dart';
 import 'package:kiosk_satellite/ui/kit.dart';
 import 'package:kiosk_satellite/ui/settings_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -216,6 +217,56 @@ void main() {
       expect(picked, isNull);
     });
   }
+
+  testWidgets('Go to a dashboard view takes a native view (issue #2101)', (
+    tester,
+  ) async {
+    final c = await _container(more: true);
+    Map<String, Object?>? action;
+    await _pump(
+      tester,
+      const Size(1200, 800),
+      (context) => TextButton(
+        onPressed: () async => action =
+            await GestureActionPicker(context, c).pick(action) ?? action,
+        child: const Text('open'),
+      ),
+    );
+    Future<void> choose(String dashboard, String view) async {
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Go to a dashboard view'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(dashboard).first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(view));
+      await tester.pumpAndSettle();
+    }
+
+    await choose('Office', 'Desk');
+    expect(action, {
+      'type': 'native_dashboard',
+      'path': 'office',
+      'view': 'main',
+    });
+
+    // Changing it opens on the native view picked before.
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Go to a dashboard view'));
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<DashboardPicker>(find.byType(DashboardPicker)).selected,
+      {'ks://dashboard/office/main'},
+    );
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(action?['path'], 'office');
+
+    // A Home Assistant view is still saved the way it was.
+    await choose('Wall', 'Clock');
+    expect(action, {'type': 'navigate', 'path': 'wall/clock'});
+  });
 
   testWidgets('a double tap on the field leaves one picker open', (
     tester,

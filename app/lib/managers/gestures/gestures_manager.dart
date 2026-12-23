@@ -515,6 +515,7 @@ class GesturesManager extends Manager {
   bool Function(Map<String, Object?> action)? roleAllowsAction;
 
   StreamSubscription<ActiveUserChanged>? _userSub;
+
   /// Run one action object. Public so the editors' "Try it" affordances
   /// (device and remote) can exercise an action without a gesture.
   Future<CommandResult> runGestureAction(Map<String, Object?> action) async {
@@ -688,8 +689,12 @@ class GesturesManager extends Manager {
         // fails with nothing to browse: no source is set up.
         return _run('openMusicLibrary', const {});
       case 'native_dashboard':
-        // A ks://dashboard link: a native dashboard over the kiosk, on the
-        // view the link names.
+        // Go to a dashboard view on a native one, or a ks://dashboard
+        // link: a native dashboard over the kiosk, on the view it names.
+        // Like haNavigate, nothing may cover it: a clap or an At a Glance
+        // tap runs with the screensaver up (issue #2101).
+        await _run('stopScreensaver', const {});
+        await _run('hideCameraView', const {});
         return _run('openNativeDashboard', {
           'path': a['path'],
           if (a['view'] is String) 'view': a['view'],
