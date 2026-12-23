@@ -265,7 +265,8 @@ class CalendarManager extends Manager implements CalendarStore {
       if (c.on && (visibleToActiveUser?.call(c) ?? true)) c,
   ];
 
-  /// An enabled calendar by entity.
+  /// A calendar in Settings by entity, on or off.
+  @override
   CalendarSource? source(String entity) {
     for (final c in calendars.value) {
       if (c.entity == entity) return c;
@@ -448,16 +449,18 @@ class CalendarManager extends Manager implements CalendarStore {
 
   // ── Voice requests ────────────────────────────────────────────────────
 
-  /// Every enabled calendar's own events from [from] up to [to], read once
-  /// from Home Assistant's REST API. Unlike `calendar.get_events` it keeps
-  /// each event's uid and recurrence id, which a change or a cancel needs.
+  /// Every enabled calendar's own events from [from] up to [to], and
+  /// [also]'s when the kiosk does not show it, read once from Home
+  /// Assistant's REST API. Unlike `calendar.get_events` it keeps each
+  /// event's uid and recurrence id, which a change or a cancel needs.
   /// A calendar that cannot be read is left out, and when none can be the
   /// read fails.
   @override
   Future<Map<String, List<CalendarEvent>>> readEvents(
     DateTime from,
-    DateTime to,
-  ) async {
+    DateTime to, {
+    String? also,
+  }) async {
     final base = _settings
         .get(defs.haUrl)
         .trim()
@@ -469,12 +472,12 @@ class CalendarManager extends Manager implements CalendarStore {
     final out = <String, List<CalendarEvent>>{};
     Object? failure;
     await Future.wait([
-      for (final c in enabled)
+      for (final entity in {for (final c in enabled) c.entity, ?also})
         () async {
           try {
             final response = await http
                 .get(
-                  Uri.parse('$base/api/calendars/${c.entity}').replace(
+                  Uri.parse('$base/api/calendars/$entity').replace(
                     queryParameters: {
                       'start': from.toUtc().toIso8601String(),
                       'end': to.toUtc().toIso8601String(),
@@ -487,13 +490,13 @@ class CalendarManager extends Manager implements CalendarStore {
               throw StateError('HTTP ${response.statusCode}');
             }
             final body = jsonDecode(response.body);
-            out[c.entity] = [
+            out[entity] = [
               if (body is List)
-                for (final item in body) ?parseHaEvent(item, c.entity),
+                for (final item in body) ?parseHaEvent(item, entity),
             ];
           } catch (e) {
             failure = e;
-            log.warn('calendar', 'reading ${c.entity} failed: $e');
+            log.warn('calendar', 'reading $entity failed: $e');
           }
         }(),
     ]);

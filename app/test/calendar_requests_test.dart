@@ -24,14 +24,22 @@ class _Store implements CalendarStore {
   /// Calendars that refuse writes, as a read-only one does.
   final readOnly = <String>{};
 
+  /// Calendars in Settings that are turned off.
+  final off = <CalendarSource>[];
+
+  @override
+  CalendarSource? source(String entity) =>
+      [...enabled, ...off].where((c) => c.entity == entity).firstOrNull;
+
   @override
   Future<Map<String, List<CalendarEvent>>> readEvents(
     DateTime from,
-    DateTime to,
-  ) async => {
-    for (final c in enabled)
-      c.entity: [
-        for (final e in events[c.entity] ?? const <CalendarEvent>[])
+    DateTime to, {
+    String? also,
+  }) async => {
+    for (final entity in [for (final c in enabled) c.entity, ?also])
+      entity: [
+        for (final e in events[entity] ?? const <CalendarEvent>[])
           if (e.start.isBefore(to) && e.end.isAfter(from)) e,
       ],
   };
@@ -717,6 +725,123 @@ void main() {
       final r = await requests.handle({'action': 'cancel', 'title': 'holiday'});
       expect(r['ok'], isFalse);
       expect(r['error'], contains('cannot change or remove'));
+    });
+  });
+
+  group('a personal calendar the kiosk does not show', () {
+    const xavier = {
+      'name': 'Xavier',
+      'things': {'calendar': 'calendar.xavier'},
+    };
+
+    Future<Map<String, Object?>> find(
+      Object? people, {
+      Object? speaking = xavier,
+    }) => requests.handle({
+      'action': 'find',
+      'start': '2026-10-19',
+      'people': people,
+      'speaking': speaking,
+      'voiceTurn': true,
+    });
+
+    List<Object?> titles(Map<String, Object?> r) => [
+      for (final e in r['events']! as List) (e as Map)['title'],
+    ];
+
+    void kiosk(List<CalendarSource> calendars) {
+      store = _Store(calendars);
+      requests = CalendarRequests(settings, store, clock: () => now);
+      store.events['calendar.xavier'] = [
+        _event(
+          'Standup',
+          DateTime(2026, 10, 19, 10),
+          DateTime(2026, 10, 19, 11),
+          'calendar.xavier',
+          uid: 'x1',
+        ),
+      ];
+      store.events['calendar.family'] = [
+        _event(
+          'Dinner',
+          DateTime(2026, 10, 19, 19),
+          DateTime(2026, 10, 19, 20),
+          'calendar.family',
+        ),
+      ];
+    }
+
+    test('answers on a kiosk with no calendars', () async {
+      kiosk(const []);
+      for (final people in [
+        ['me'],
+        ['Xavier'],
+        const <String>[],
+      ]) {
+        final r = await find(people);
+        expect(r['ok'], isTrue, reason: '$people: $r');
+        expect(titles(r), ['Standup']);
+        expect(((r['events']! as List).single as Map)['for'], ['Xavier']);
+      }
+      // The calendar screen does not have it, so it stays closed.
+      expect(store.shown, isEmpty);
+    });
+
+    test('takes new events and cancels', () async {
+      kiosk(const []);
+      final added = await requests.handle({
+        'action': 'add',
+        'title': 'Dentist',
+        'start': '2026-10-22 16:00',
+        'speaking': xavier,
+        'voiceTurn': true,
+      });
+      expect(added['result'], 'added');
+      expect(store.created.single.$1, 'calendar.xavier');
+      final gone = await requests.handle({
+        'action': 'cancel',
+        'title': 'standup',
+        'speaking': xavier,
+        'voiceTurn': true,
+      });
+      expect(gone['ok'], isTrue);
+      expect(store.deleted.single.$1, 'calendar.xavier');
+      expect(store.shown, isEmpty);
+    });
+
+    test('is only used when the speaker asks for it', () async {
+      kiosk(const [
+        CalendarSource(
+          entity: 'calendar.family',
+          name: 'Family',
+          color: '72,130,132',
+        ),
+      ]);
+      expect(titles(await find(['me'])), ['Standup']);
+      expect(titles(await find(['Xavier'])), ['Standup']);
+      expect(titles(await find(const <String>[])), ['Dinner']);
+      expect(titles(await find(['everyone'])), ['Dinner']);
+    });
+
+    test('stays out when it is turned off on the kiosk', () async {
+      kiosk(const []);
+      store.off.add(
+        const CalendarSource(
+          entity: 'calendar.xavier',
+          name: 'Xavier',
+          color: '72,130,132',
+          on: false,
+        ),
+      );
+      final r = await find(['me']);
+      expect(r['ok'], isFalse);
+      expect(r['error'], contains('this kiosk has no calendars'));
+    });
+
+    test('is not guessed for a voice nobody placed', () async {
+      kiosk(const []);
+      final r = await find(['me'], speaking: null);
+      expect(r['error'], contains('this kiosk has no calendars'));
     });
   });
 

@@ -11,10 +11,16 @@ import 'calendar_model.dart';
 abstract interface class CalendarStore {
   List<CalendarSource> get enabled;
 
+  /// A calendar in Settings by entity, on or off. Null when it is not there.
+  CalendarSource? source(String entity);
+
+  /// [also] is one more calendar to read, by entity, that [enabled] does
+  /// not have.
   Future<Map<String, List<CalendarEvent>>> readEvents(
     DateTime from,
-    DateTime to,
-  );
+    DateTime to, {
+    String? also,
+  });
 
   Future<void> createEvent(String entity, CalendarDraft draft);
 
@@ -145,6 +151,49 @@ class CalendarRequests {
 
   Future<void> _queue = Future.value();
 
+  /// The speaker's personal calendar while the request in hand is about it
+  /// and this kiosk does not show it. Requests run one at a time.
+  CalendarSource? _own;
+
+  /// The calendars the request in hand works on.
+  List<CalendarSource> get _calendars => [..._store.enabled, ?_own];
+
+  /// The personal calendar the speaker has under Users & Roles, or null
+  /// when the kiosk shows it already, it is turned off here or the request
+  /// is not about it. With no calendars on the kiosk every request is.
+  CalendarSource? _ownFor(Map<String, Object?> data) {
+    final speaking = Speaking.from(data['speaking']);
+    final entity = speaking?.things['calendar'] ?? '';
+    if (speaking == null || !entity.startsWith('calendar.')) return null;
+    final enabled = _store.enabled;
+    if (enabled.any((c) => c.entity == entity)) return null;
+    final own = normalizeKioskName(speaking.name);
+    final about =
+        enabled.isEmpty ||
+        _named(data['people']).any((name) {
+          final word = normalizeKioskName(name);
+          return meansSpeaker(word) || (own.isNotEmpty && word == own);
+        });
+    if (!about) return null;
+    final listed = _store.source(entity);
+    if (listed != null) return listed.on ? listed : null;
+    return CalendarSource(
+      entity: entity,
+      name: speaking.name,
+      color: calendarPalette.first.rgb,
+      person: speaking.things['person'] ?? '',
+    );
+  }
+
+  /// The names in a request's people, a list or comma separated.
+  static List<String> _named(Object? raw) => [
+    for (final name
+        in raw is List
+            ? raw.map((item) => '$item')
+            : '${raw ?? ''}'.split(RegExp(r'[,;]')))
+      name.trim().replaceFirst(RegExp(r"['’]s$"), ''),
+  ];
+
   // Every answer carries the kiosk's date and time, so an agent that got
   // the day wrong can see it.
   Map<String, Object?> _fail(String error, [Map<String, Object?>? more]) => {
@@ -177,7 +226,9 @@ class CalendarRequests {
 
   Future<Map<String, Object?>> _apply(Map<String, Object?> data) async {
     final action = '${data['action'] ?? ''}'.trim().toLowerCase();
-    if (_store.enabled.isEmpty) {
+    _own = _ownFor(data);
+    // The calendar screen only has the kiosk's own calendars.
+    if (_calendars.isEmpty || (action == 'show' && _store.enabled.isEmpty)) {
       return _fail(
         'this kiosk has no calendars. Add them under Settings, Calendar',
       );
@@ -197,8 +248,10 @@ class CalendarRequests {
   }
 
   /// Opens the calendar for a request heard on this kiosk, unless the
-  /// script's Show on the kiosk is off.
+  /// script's Show on the kiosk is off or the request is about a calendar
+  /// the screen does not have.
   bool _shows(Map<String, Object?> data) =>
+      _own == null &&
       data['voiceTurn'] == true &&
       '${data['show'] ?? true}'.toLowerCase() != 'false';
 
@@ -231,7 +284,7 @@ class CalendarRequests {
     // Nobody named: the first calendar that takes events here, the family
     // one in most homes.
     if (targets.isEmpty) {
-      final first = _store.enabled.where((c) => !c.readOnly).firstOrNull;
+      final first = _calendars.where((c) => !c.readOnly).firstOrNull;
       if (first == null) {
         return _fail('every calendar is read only on this kiosk');
       }
@@ -259,7 +312,11 @@ class CalendarRequests {
     );
     // An agent that retries must not add it twice.
     final day = dateOnly(start.at);
-    final existing = await _store.readEvents(day, addDays(day, 1));
+    final existing = await _store.readEvents(
+      day,
+      addDays(day, 1),
+      also: _own?.entity,
+    );
     final added = <String>[], already = <String>[], failed = <String>[];
     for (final c in targets) {
       if (c.readOnly) {
@@ -319,7 +376,7 @@ class CalendarRequests {
       final rest = (possessive ? m[2]! : m[1]!).trim();
       final word = normalizeKioskName(name);
       if (word.isEmpty || rest.isEmpty) continue;
-      for (final c in _store.enabled) {
+      for (final c in _calendars) {
         if (_names(c).contains(word)) {
           return (
             calendar: c,
@@ -350,7 +407,7 @@ class CalendarRequests {
     if (to.difference(from).inDays > 400) {
       return _fail('ask for a year or less at a time');
     }
-    final raw = await _store.readEvents(from, to);
+    final raw = await _store.readEvents(from, to, also: _own?.entity);
     final found = _search(raw, from, to, title, people.found);
     final shown = found.take(40).toList();
     if (_shows(data)) {
@@ -399,7 +456,7 @@ class CalendarRequests {
     String title,
     List<CalendarSource> people,
   ) {
-    final order = [for (final c in _store.enabled) c.entity];
+    final order = [for (final c in _calendars) c.entity];
     final wanted = {for (final c in people) c.entity};
     final events = [
       for (final e in mergeEvents(raw, order))
@@ -499,7 +556,7 @@ class CalendarRequests {
     final today = dateOnly(_clock());
     final from = start == null ? today : dateOnly(start.at);
     final to = addDays(from, start == null ? searchDays : 1);
-    final raw = await _store.readEvents(from, to);
+    final raw = await _store.readEvents(from, to, also: _own?.entity);
     var found = _search(raw, from, to, title, people.found);
     if (start != null && start.hasTime) {
       final exact = [
@@ -698,20 +755,13 @@ class CalendarRequests {
   ({List<CalendarSource> found, List<String> unknown, bool unidentified})
   _resolve(Object? raw, Object? speakingRaw) {
     var unidentified = false;
-    final names = <String>[
-      if (raw is List)
-        for (final item in raw) '$item'
-      else
-        ...'${raw ?? ''}'.split(RegExp(r'[,;]')),
-    ];
     final found = <CalendarSource>[];
     final unknown = <String>[];
-    for (final name in names) {
-      final plain = name.trim().replaceFirst(RegExp(r"['’]s$"), '');
-      final word = normalizeKioskName(plain);
+    final speaking = Speaking.from(speakingRaw);
+    for (final name in _named(raw)) {
+      final word = normalizeKioskName(name);
       if (word.isEmpty) continue;
       if (meansSpeaker(word)) {
-        final speaking = Speaking.from(speakingRaw);
         if (speaking == null) {
           unidentified = true;
         } else if (_calendarOf(speaking) case final c?) {
@@ -722,15 +772,21 @@ class CalendarRequests {
         continue;
       }
       final matches = [
-        for (final c in _store.enabled)
+        for (final c in _calendars)
           if (_names(c).any((n) => _sameName(n, word))) c,
       ];
       if (matches.isEmpty &&
           const {'everyone', 'everybody', 'all', 'family'}.contains(word)) {
-        matches.addAll(_store.enabled);
+        matches.addAll(_calendars);
+      }
+      // Some agents send the speaker's name in place of me.
+      if (matches.isEmpty &&
+          speaking != null &&
+          word == normalizeKioskName(speaking.name)) {
+        if (_calendarOf(speaking) case final c?) matches.add(c);
       }
       if (matches.isEmpty) {
-        unknown.add(name.trim());
+        unknown.add(name);
         continue;
       }
       for (final c in matches) {
@@ -741,7 +797,7 @@ class CalendarRequests {
   }
 
   CalendarSource? _calendarOf(Speaking speaking) =>
-      calendarFor(speaking, _store.enabled);
+      calendarFor(speaking, _calendars);
 
   /// The calendar of [person] among [calendars]: the one Ground Control
   /// has for them, the one set for their Home Assistant person or the one
@@ -799,10 +855,10 @@ class CalendarRequests {
           have.length >= 3 &&
           (have.contains(asked) || asked.contains(have)));
 
-  List<String> _calendarNames() => [for (final c in _store.enabled) c.name];
+  List<String> _calendarNames() => [for (final c in _calendars) c.name];
 
   String _nameOf(String entity) {
-    for (final c in _store.enabled) {
+    for (final c in _calendars) {
       if (c.entity == entity) return c.name;
     }
     return entity;
@@ -814,7 +870,7 @@ class CalendarRequests {
       'not added, changed or removed';
 
   bool _readOnly(String entity) =>
-      _store.enabled.any((c) => c.entity == entity && c.readOnly);
+      _calendars.any((c) => c.entity == entity && c.readOnly);
 
   // ── What the LLM reads ────────────────────────────────────────────────
 

@@ -9,6 +9,7 @@ All notable changes to Kiosk Satellite are documented here. Full release notes f
 - **Missing voice scripts in the docs.** The guides for managing the calendar, alarms, intercom, music and to-do lists by voice did not say what to check when the agent says it has no tool for the request. Importing the blueprint does not create the script. Each guide now has a **Troubleshooting** entry that says to check that the script exists and that it is exposed to Assist.
 
 ### Fixed
+- **Personal calendar not found by voice.** Asking "what's on my calendar?" on a kiosk with no calendars under **Settings > Calendar** answered that the kiosk has no calendars, even if the person talking had a **Personal calendar** under **Users & Roles**. The personal calendar now works by voice on any kiosk.
 - **Native dashboards missing from Go to view.** **Go to view** on the remote admin's **Overview** page only listed Home Assistant dashboards. It now lists native dashboards first. When the kiosk shows one, the field has its name and the picker marks its view as **Showing**.
 
 ## v2026.12.32 - 2026-12-23

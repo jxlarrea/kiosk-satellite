@@ -22,13 +22,18 @@ class _Store implements CalendarStore {
   final refuse = <String, Object>{};
 
   @override
+  CalendarSource? source(String entity) =>
+      enabled.where((c) => c.entity == entity).firstOrNull;
+
+  @override
   Future<Map<String, List<CalendarEvent>>> readEvents(
     DateTime from,
-    DateTime to,
-  ) async => {
-    for (final c in enabled)
-      c.entity: [
-        for (final e in events[c.entity] ?? const <CalendarEvent>[])
+    DateTime to, {
+    String? also,
+  }) async => {
+    for (final entity in [for (final c in enabled) c.entity, ?also])
+      entity: [
+        for (final e in events[entity] ?? const <CalendarEvent>[])
           if (e.start.isBefore(to) && e.end.isAfter(from)) e,
       ],
   };
