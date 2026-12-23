@@ -741,5 +741,14 @@
   "nativeDashboardsGraphRangeName": "Tartomány neve",
   "nativeDashboardsWeatherScene": "Időjárási jelenet",
   "nativeDashboardsButtonBadge": "Jelvény entitásai",
-  "nativeDashboardsButtonBadgeHint": "Megmutatja, hány van bekapcsolva"
+  "nativeDashboardsButtonBadgeHint": "Megmutatja, hány van bekapcsolva",
+  "nativeDashboardsFeatureTextInput": "Szövegbevitel",
+  "nativeDashboardsShowEditIcon": "Szerkesztés ikon megjelenítése",
+  "nativeDashboardsEditValue": "Érték szerkesztése",
+  "nativeDashboardsValueEmpty": "Üres",
+  "nativeDashboardsValueRangeSteps": "{low} és {high} között, {step} lépésközzel",
+  "nativeDashboardsValueRange": "{low} és {high} között",
+  "nativeDashboardsValueTooShort": "Minimális hossz: {count}",
+  "nativeDashboardsValueWrongFormat": "A szöveg formátuma nem megfelelő",
+  "nativeDashboardsValueLength": "{count} / {max} karakter"
 }

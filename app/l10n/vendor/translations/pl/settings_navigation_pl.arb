@@ -741,5 +741,14 @@
   "nativeDashboardsGraphRangeName": "Nazwa zakresu",
   "nativeDashboardsWeatherScene": "Scena pogodowa",
   "nativeDashboardsButtonBadge": "Encje plakietki",
-  "nativeDashboardsButtonBadgeHint": "Pokazuje, ile jest włączonych"
+  "nativeDashboardsButtonBadgeHint": "Pokazuje, ile jest włączonych",
+  "nativeDashboardsFeatureTextInput": "Wprowadzanie tekstu",
+  "nativeDashboardsShowEditIcon": "Pokaż ikonę edycji",
+  "nativeDashboardsEditValue": "Edytuj wartość",
+  "nativeDashboardsValueEmpty": "Puste",
+  "nativeDashboardsValueRangeSteps": "Od {low} do {high} co {step}",
+  "nativeDashboardsValueRange": "Od {low} do {high}",
+  "nativeDashboardsValueTooShort": "Minimalna długość: {count}",
+  "nativeDashboardsValueWrongFormat": "Tekst ma nieprawidłowy format",
+  "nativeDashboardsValueLength": "Znaki: {count} z {max}"
 }

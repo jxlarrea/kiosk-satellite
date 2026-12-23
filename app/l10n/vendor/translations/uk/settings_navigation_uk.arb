@@ -741,5 +741,14 @@
   "nativeDashboardsGraphRangeName": "Назва діапазону",
   "nativeDashboardsWeatherScene": "Погодна сцена",
   "nativeDashboardsButtonBadge": "Сутності лічильника",
-  "nativeDashboardsButtonBadgeHint": "Показує, скільки з них увімкнено"
+  "nativeDashboardsButtonBadgeHint": "Показує, скільки з них увімкнено",
+  "nativeDashboardsFeatureTextInput": "Введення тексту",
+  "nativeDashboardsShowEditIcon": "Показувати піктограму редагування",
+  "nativeDashboardsEditValue": "Редагувати значення",
+  "nativeDashboardsValueEmpty": "Порожньо",
+  "nativeDashboardsValueRangeSteps": "Від {low} до {high} з кроком {step}",
+  "nativeDashboardsValueRange": "Від {low} до {high}",
+  "nativeDashboardsValueTooShort": "Мінімальна довжина: {count}",
+  "nativeDashboardsValueWrongFormat": "Текст має неправильний формат",
+  "nativeDashboardsValueLength": "Символів: {count} із {max}"
 }

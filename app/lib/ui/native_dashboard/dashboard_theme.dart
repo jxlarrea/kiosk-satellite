@@ -2338,6 +2338,7 @@ String domainIcon(EntityState? s, {String? fallbackDomain}) {
       _ => active ? 'mdi:checkbox-marked-circle' : 'mdi:radiobox-blank',
     },
     'button' || 'input_button' => 'mdi:gesture-tap-button',
+    'text' || 'input_text' => 'mdi:form-textbox',
     'weather' => 'mdi:weather-partly-cloudy',
     // A sensor by what it measures, as Home Assistant's device classes.
     'sensor' => switch (s?.attributes['device_class']) {

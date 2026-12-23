@@ -31618,5 +31618,50 @@
     "source": "0e75310b93eb7d83bb3e01aa2141fbbf236580684597da0dbeecb138c57222d1",
     "translation": "b01547ab4ff8be047aac03f2147e7b84a26294d303db7fa4f25c2b8d3541cbee",
     "author": "Xavier Larrea"
+  },
+  "nativeDashboardsShowEditIcon": {
+    "source": "bda69da6ac5b9bf3c6f1197dc4aa6a791b2853efa1121c03cc25b5956ace3dbd",
+    "translation": "ca68021cf98d21febd37e3c67c3c68985879ab070012ac75c3e72fc5ac5487b5",
+    "author": "Xavier Larrea"
+  },
+  "nativeDashboardsValueRange": {
+    "source": "d80b3d53073dbe568cf2a9fb227c9c41493b9a9d8224b1bdfdc26ea5755a698d",
+    "translation": "7f403544797c2c3e20bcf24b38b3dd4f88d3b387f1a7ab915961d9bb2a1959b9",
+    "author": "Xavier Larrea"
+  },
+  "nativeDashboardsValueWrongFormat": {
+    "source": "8313200711bf78047aac802112bc72634fb3f15853b2e1b4d0798029c3253e4e",
+    "translation": "1162d03a96b539489f32cf533f434ae731054de7e4e6d0b754707e45be0f260e",
+    "author": "Xavier Larrea"
+  },
+  "nativeDashboardsValueEmpty": {
+    "source": "106c8dd489d505338d88dc3128918ca265e4b6a1e4dffc32bc0fadf6c94887e8",
+    "translation": "d22e8689353545d81528afdfe0999be183ce0f9517ecd27ae9841370fa57abef",
+    "author": "Xavier Larrea"
+  },
+  "nativeDashboardsValueLength": {
+    "source": "b6aecd078ba3f2c8b427ad590226bd41494e6da98a0c0b0243e1fba74152725f",
+    "translation": "ac97efe54ae64634c93f5f28f3e5dbb793981f0a055cb199c11a5fb2946e91a8",
+    "author": "Xavier Larrea"
+  },
+  "nativeDashboardsValueTooShort": {
+    "source": "24997f1ad6ada114a66579d3e1c98db91960e58849615a3c01e112febb8c1499",
+    "translation": "132913baf91e34a79cf15ab919314d60566668932dc4d6d6a76ee7a3e71e6d99",
+    "author": "Xavier Larrea"
+  },
+  "nativeDashboardsFeatureTextInput": {
+    "source": "4ce7848a983dea851223333f3c0cf9da7cffc8834bb0fefdfa7c6ee105ebfcf4",
+    "translation": "f4b8bf2fd41c147affa926f938bb26e63be6c07c0ec04380d734e1997e9a3c9f",
+    "author": "Xavier Larrea"
+  },
+  "nativeDashboardsEditValue": {
+    "source": "17c98e25601e99c7c1e69943282e4539a481dcb763c8c995df9b007f2a360d0e",
+    "translation": "fd002312f5b271c470aa5535d3c0cf6c4e1d5eb98c95f9fa6362e2a02ac0b639",
+    "author": "Xavier Larrea"
+  },
+  "nativeDashboardsValueRangeSteps": {
+    "source": "f8334d855f7332fcb86870b7413c4598251068ea778c4cf36141410411bb1cdd",
+    "translation": "cc3a2a214a2ac5667a8cc15c12b4c381b93f42312b257e2c696565af7da55436",
+    "author": "Xavier Larrea"
   }
 }

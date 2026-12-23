@@ -741,5 +741,14 @@
   "nativeDashboardsGraphRangeName": "Nome dell'intervallo",
   "nativeDashboardsWeatherScene": "Scena meteo",
   "nativeDashboardsButtonBadge": "Entità del badge",
-  "nativeDashboardsButtonBadgeHint": "Mostra quante sono accese"
+  "nativeDashboardsButtonBadgeHint": "Mostra quante sono accese",
+  "nativeDashboardsFeatureTextInput": "Input di testo",
+  "nativeDashboardsShowEditIcon": "Mostra l'icona di modifica",
+  "nativeDashboardsEditValue": "Modifica valore",
+  "nativeDashboardsValueEmpty": "Vuoto",
+  "nativeDashboardsValueRangeSteps": "Da {low} a {high} con incrementi di {step}",
+  "nativeDashboardsValueRange": "Da {low} a {high}",
+  "nativeDashboardsValueTooShort": "Lunghezza minima: {count}",
+  "nativeDashboardsValueWrongFormat": "Il testo non è nel formato corretto",
+  "nativeDashboardsValueLength": "{count} caratteri su {max}"
 }

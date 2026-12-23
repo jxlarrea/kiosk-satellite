@@ -741,5 +741,14 @@
   "nativeDashboardsGraphRangeName": "范围名称",
   "nativeDashboardsWeatherScene": "天气场景",
   "nativeDashboardsButtonBadge": "徽章实体",
-  "nativeDashboardsButtonBadgeHint": "显示其中有多少个处于开启状态"
+  "nativeDashboardsButtonBadgeHint": "显示其中有多少个处于开启状态",
+  "nativeDashboardsFeatureTextInput": "文本输入",
+  "nativeDashboardsShowEditIcon": "显示编辑图标",
+  "nativeDashboardsEditValue": "编辑数值",
+  "nativeDashboardsValueEmpty": "空",
+  "nativeDashboardsValueRangeSteps": "{low} 至 {high}，步长 {step}",
+  "nativeDashboardsValueRange": "{low} 至 {high}",
+  "nativeDashboardsValueTooShort": "最小长度：{count}",
+  "nativeDashboardsValueWrongFormat": "文本格式不正确",
+  "nativeDashboardsValueLength": "{count}/{max} 个字符"
 }

@@ -1312,6 +1312,10 @@ String? defaultTapKind(String type, String? entity) {
     return 'more-info';
   }
   switch (entity.split('.').first) {
+    // A text or a number is typed into a dialog.
+    case 'input_text' || 'text' || 'input_number' || 'number'
+        when const {'tile', 'button', 'pill'}.contains(type):
+      return 'edit';
     case 'script' || 'scene':
       return 'run';
     case 'button' || 'input_button':

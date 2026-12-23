@@ -456,7 +456,7 @@ class _MoreInfoDialogState extends State<MoreInfoDialog> {
                     since: since,
                     preview: scope.preview,
                     builder: (context, ago) => Text(
-                      '$word · $ago',
+                      word.isEmpty ? ago : '$word · $ago',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(fontSize: 13.5, color: t.muted),
@@ -495,6 +495,8 @@ class _MoreInfoDialogState extends State<MoreInfoDialog> {
   /// The state of [s] in Home Assistant's words for the dialog footer.
   String _stateWord(CardScope scope, EntityState? s) {
     if (s == null) return '';
+    // The box above it has the whole value.
+    if (takesTypedValue(s.entityId) && s.state != 'unavailable') return '';
     // Their level shows on the control above it.
     return const {'light', 'cover', 'fan'}.contains(s.domain)
         ? scope.manager.stateWord(
@@ -725,6 +727,10 @@ class _MoreInfoDialogState extends State<MoreInfoDialog> {
           enabled: !off,
           onPick: (o) => pickSelectOption(scope, s, o),
         );
+      // A text or a number, whole, which a tap edits.
+      case 'input_text' || 'text' || 'input_number' || 'number'
+          when s != null && s.state != 'unavailable':
+        return _ValueBox(scope: scope, state: s, width: width);
     }
     if (toggleDomains.contains(domain) || domain == 'light') {
       return _BigToggle(
@@ -2503,6 +2509,60 @@ class _ThermostatState extends State<_Thermostat> {
             ),
           ],
         ],
+      ),
+    );
+  }
+}
+
+/// A text or a number in more info with a pencil at its end: a tap asks for
+/// another. A long text wraps and the dialog scrolls.
+class _ValueBox extends StatelessWidget {
+  const _ValueBox({
+    required this.scope,
+    required this.state,
+    required this.width,
+  });
+
+  final CardScope scope;
+  final EntityState state;
+  final double width;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = scope.theme;
+    final text = stateText(scope, state);
+    return SizedBox(
+      width: width,
+      child: Material(
+        color: t.box,
+        borderRadius: BorderRadius.circular(14),
+        child: InkWell(
+          key: const ValueKey('more-info-value'),
+          borderRadius: BorderRadius.circular(14),
+          onTap: runCardAction(scope, const {
+            'action': 'edit-value',
+          }, state.entityId),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    text.isEmpty
+                        ? l10n(context).nativeDashboardsValueEmpty
+                        : text,
+                    style: TextStyle(
+                      fontSize: 16,
+                      height: 1.4,
+                      color: text.isEmpty ? t.muted : t.text,
+                    ),
+                  ),
+                ),
+                EditIcon(scope),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }

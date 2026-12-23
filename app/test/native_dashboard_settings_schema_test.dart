@@ -2698,6 +2698,7 @@ void main() {
         'media-player-volume-slider': 'Media player volume slider',
       },
       'input_number.a': {'numeric-input': 'Numeric input'},
+      'input_text.a': {'text-input': 'Text input'},
     };
     for (final MapEntry(key: entity, value: features) in titles.entries) {
       final groups = cardSettings(context, {
@@ -2729,6 +2730,42 @@ void main() {
     expect(row(groups, 'style:numeric-input').apply!('buttons')['features'], [
       {'type': 'numeric-input'},
     ]);
+
+    // Text input: a pencil only when asked for.
+    final text = {
+      'type': 'tile',
+      'entity': 'input_text.a',
+      'features': [
+        {'type': 'text-input'},
+      ],
+    };
+    groups = cardSettings(context, text, h24: false);
+    final pencil = row(groups, 'show_edit_icon:text-input');
+    expect(pencil.value, isFalse);
+    expect(pencil.apply!(true)['features'], [
+      {'type': 'text-input', 'show_edit_icon': true},
+    ]);
+    expect(pencil.apply!(false)['features'], [
+      {'type': 'text-input'},
+    ]);
+    // An Entities card has the same switch once a row is a text or a
+    // number.
+    List<SettingRow> list(List<String> ids) => cardSettings(context, {
+      'type': 'entities',
+      'entities': ids,
+    }, h24: false).expand((g) => g.rows).toList();
+    expect(list(['light.a']).any((r) => r.id == 'show_edit_icon'), isFalse);
+    expect(
+      list([
+        'light.a',
+        'number.a',
+      ]).firstWhere((r) => r.id == 'show_edit_icon').apply!(true),
+      {
+        'type': 'entities',
+        'entities': ['light.a', 'number.a'],
+        'show_edit_icon': true,
+      },
+    );
 
     // Volume: Min and Max in percent under the feature, the whole range
     // while empty.

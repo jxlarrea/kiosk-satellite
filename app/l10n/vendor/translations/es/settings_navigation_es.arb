@@ -741,5 +741,14 @@
   "nativeDashboardsGraphRangeName": "Nombre del rango",
   "nativeDashboardsWeatherScene": "Escena meteorológica",
   "nativeDashboardsButtonBadge": "Entidades de la insignia",
-  "nativeDashboardsButtonBadgeHint": "Muestra cuántas están encendidas"
+  "nativeDashboardsButtonBadgeHint": "Muestra cuántas están encendidas",
+  "nativeDashboardsFeatureTextInput": "Entrada de texto",
+  "nativeDashboardsShowEditIcon": "Mostrar icono de edición",
+  "nativeDashboardsEditValue": "Editar valor",
+  "nativeDashboardsValueEmpty": "Vacío",
+  "nativeDashboardsValueRangeSteps": "De {low} a {high} en pasos de {step}",
+  "nativeDashboardsValueRange": "De {low} a {high}",
+  "nativeDashboardsValueTooShort": "Longitud mínima: {count}",
+  "nativeDashboardsValueWrongFormat": "El texto no tiene el formato correcto",
+  "nativeDashboardsValueLength": "{count} de {max} caracteres"
 }

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math' as math;
 import 'dart:ui' show FramePhase, PlatformDispatcher, Size;
 
 import 'package:crypto/crypto.dart';
@@ -903,9 +904,15 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
   /// where no dialog shows. A question still up counts as refused.
   Future<InputAnswer?> askInput(Map<String, Object?> input) async {
     final spec = ActionInput.of(input);
-    if (spec == null || editor.value != null) return null;
+    return spec == null ? null : _askFor(spec, '${input['title'] ?? ''}');
+  }
+
+  /// Asks for what [spec] describes under [heading]. The rest is as in
+  /// [askInput].
+  Future<InputAnswer?> _askFor(ActionInput spec, String heading) async {
+    if (editor.value != null) return null;
     answerConfirmation(false);
-    final title = '${input['title'] ?? ''}'.trim();
+    final title = heading.trim();
     final question = ActionConfirmation._(
       title.isEmpty ? null : title,
       input: spec,
@@ -916,6 +923,36 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
       () => answerConfirmation(false, question),
     );
     return await question._answer.future ? InputAnswer(question._code) : null;
+  }
+
+  /// Asks for a new value of the text or the number [entityId] and sets it
+  /// in Home Assistant, false when the dialog was left or the call did not
+  /// reach it. [title] names the entity, null for its own name. More info
+  /// opens in its place for an entity that takes no value now, such as one
+  /// that is unavailable.
+  Future<bool> editValue(String entityId, {String? title}) async {
+    final s = entities[entityId];
+    final spec = s == null ? null : ActionInput.forEntity(s);
+    if (s == null || spec == null) {
+      showMoreInfo(entityId);
+      return true;
+    }
+    final short =
+        (_popupHost?.dashboard ?? _onScreen?.dashboard)?.shortNames ?? false;
+    final answer = await _askFor(
+      spec,
+      title ?? (short ? s.shortName : s.friendlyName),
+    );
+    final value = answer?.value;
+    if (value == null) return false;
+    final ok = await socket.callService(
+      s.domain,
+      'set_value',
+      data: {'value': spec.number == null ? value : num.parse(value)},
+      target: {'entity_id': entityId},
+    );
+    _reached(ok);
+    return ok;
   }
 
   /// Someone is typing into [question] or picking in it: its minute starts
@@ -3288,6 +3325,11 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
       // The kiosk's own player, as the Mini media player card steers it.
       case 'player':
         await _player(action);
+      // What a tap on a text or a number does unless the card says
+      // otherwise (see [defaultTapKind]).
+      case 'edit-value':
+        if (entity == null) return true;
+        return editValue(entity, title: textOf(action['title']));
       case 'more-info':
         final id = textOf(action['entity']) ?? entity;
         if (id != null) {
@@ -4085,9 +4127,82 @@ class ActionConfirmation {
   final _answer = Completer<bool>();
 }
 
+/// The range of a number entity and how fine it is, from its `min`, `max`
+/// and `step`.
+@immutable
+class NumberRange {
+  const NumberRange({
+    required this.min,
+    required this.max,
+    required this.step,
+    this.unit,
+  });
+
+  final double min;
+  final double max;
+
+  /// The gap between two values, 0 for a number of any fineness.
+  final double step;
+  final String? unit;
+
+  /// The decimals a value can have. Home Assistant names no such number, so
+  /// they follow from the step and from where the steps start: one for a
+  /// step of 0.5, none for a step of 5. A step that came as a 32 bit float,
+  /// such as 0.10000000149, counts as the 0.1 it stands for.
+  int get decimals => step <= 0
+      ? _most
+      : math.max(_decimalsOf(step, step), _decimalsOf(min, step));
+
+  static const _most = 6;
+
+  static int _decimalsOf(double v, double step) {
+    for (var d = 0; d < _most; d++) {
+      if ((v - double.parse(v.toStringAsFixed(d))).abs() < step * 1e-4) {
+        return d;
+      }
+    }
+    return _most;
+  }
+
+  /// Whether [v] is in the range and on one of its steps.
+  bool takes(double v) {
+    if (!v.isFinite || v < min || v > max) return false;
+    if (step <= 0) return true;
+    final n = (v - min) / step;
+    return (n - n.round()).abs() < 1e-3;
+  }
+
+  /// The value [by] steps from [v], on a step and in the range. From a
+  /// value between two steps it goes to the next one that way.
+  double moved(double v, int by) {
+    final s = step > 0 ? step : 1.0;
+    final n = (v - min) / s;
+    final on = (n - n.round()).abs() < 1e-3;
+    final next = on
+        ? n.round() + by
+        : by > 0
+        ? n.ceil() + by - 1
+        : n.floor() + by + 1;
+    final last = ((max - min) / s + 1e-3).floor();
+    return double.parse(
+      (min + next.clamp(0, last < 0 ? 0 : last) * s).toStringAsFixed(decimals),
+    );
+  }
+}
+
+/// Whether [entity] is a text or a number a person types: its domain has a
+/// `set_value` action in Home Assistant.
+bool takesTypedValue(String? entity) => const {
+  'input_text',
+  'text',
+  'input_number',
+  'number',
+}.contains(entity?.split('.').first);
+
 /// What an action asks for before it runs, as its `input` sets it: a text
 /// typed into a field, a day picked on a calendar, a time or a day and a
-/// time. The action then reads it as `value`.
+/// time. The action then reads it as `value`. [ActionInput.forEntity] asks
+/// for the value of a text or a number entity the same way.
 @immutable
 class ActionInput {
   const ActionInput({
@@ -4099,9 +4214,15 @@ class ActionInput {
     this.clear = false,
     this.min,
     this.max,
+    this.minLength = 0,
+    this.pattern,
+    this.patternWhenEmpty = false,
+    this.password = false,
+    this.number,
+    this.entity = false,
   });
 
-  /// `text`, `date`, `time` or `datetime`.
+  /// `text`, `date`, `time` or `datetime`, or `number` for a number entity.
   final String type;
 
   /// What the dialog starts on: the text in the field, or the day and the
@@ -4125,7 +4246,26 @@ class ActionInput {
   final DateTime? min;
   final DateTime? max;
 
+  /// The fewest characters a text needs.
+  final int minLength;
+
+  /// What the whole text has to match, and whether an empty one does too.
+  final RegExp? pattern;
+  final bool patternWhenEmpty;
+
+  /// Whether the text is a password: typed as dots, into a field that
+  /// starts empty.
+  final bool password;
+
+  /// The range of a number, null for the rest.
+  final NumberRange? number;
+
+  /// Whether this sets the value of an entity: the dialog then says what
+  /// the entity takes.
+  final bool entity;
+
   bool get isText => type == 'text';
+  bool get isNumber => number != null;
   bool get hasDate => type == 'date' || type == 'datetime';
   bool get hasTime => type == 'time' || type == 'datetime';
 
@@ -4150,6 +4290,75 @@ class ActionInput {
     );
   }
 
+  /// What the text or the number [s] takes, from its attributes, starting
+  /// on the value it has. On a text `min` and `max` count characters. Null
+  /// for any other entity and while it is unavailable.
+  static ActionInput? forEntity(EntityState s) {
+    if (!takesTypedValue(s.entityId) || s.state == 'unavailable') return null;
+    final a = s.attributes;
+    double? real(String key) => switch (a[key]) {
+      final num n when n.isFinite => n.toDouble(),
+      _ => null,
+    };
+    if (s.domain == 'number' || s.domain == 'input_number') {
+      final low = real('min') ?? 0, high = real('max') ?? 100;
+      final unit = a['unit_of_measurement'];
+      return ActionInput(
+        type: 'number',
+        value: double.tryParse(s.state),
+        entity: true,
+        number: NumberRange(
+          min: low,
+          max: high < low ? low : high,
+          step: real('step') ?? 1,
+          unit: unit is String && unit.isNotEmpty ? unit : null,
+        ),
+      );
+    }
+    final password = a['mode'] == 'password';
+    final most = real('max')?.round() ?? 255;
+    final least = real('min')?.round() ?? 0;
+    return ActionInput(
+      type: 'text',
+      value: password ? null : typedText(s),
+      entity: true,
+      password: password,
+      required: least > 0,
+      minLength: math.max(0, least),
+      maxLength: most < 1 ? 255 : most,
+      pattern: _whole(a['pattern']),
+      // Home Assistant checks an empty input_text against nothing.
+      patternWhenEmpty: s.domain == 'text',
+    );
+  }
+
+  /// [pattern] over a whole text, as a field on a page checks it. Null for
+  /// none and for one this cannot read, which Home Assistant then checks.
+  static RegExp? _whole(Object? pattern) {
+    if (pattern is! String || pattern.isEmpty) return null;
+    for (final unicode in const [true, false]) {
+      try {
+        return RegExp('^(?:$pattern)\$', unicode: unicode);
+      } on FormatException {
+        continue;
+      }
+    }
+    return null;
+  }
+
+  /// Whether a text of [text] is as long as this needs and no longer. Home
+  /// Assistant counts code points, so an emoji may count as several.
+  bool fits(String text) {
+    final n = text.runes.length;
+    return n >= minLength && n <= maxLength;
+  }
+
+  /// Whether [text] matches [pattern].
+  bool matches(String text) =>
+      pattern == null ||
+      (text.isEmpty && !patternWhenEmpty) ||
+      pattern!.hasMatch(text);
+
   static DateTime? _day(DateTime? t) =>
       t == null ? null : DateTime(t.year, t.month, t.day);
 
@@ -4164,6 +4373,10 @@ class ActionInput {
 
   static String _two(int v) => '$v'.padLeft(2, '0');
 }
+
+/// The text an `input_text` or a `text` holds, exactly as it is. Nothing
+/// for one that never had a text, whose state is `unknown`.
+String typedText(EntityState s) => s.state == 'unknown' ? '' : s.state;
 
 /// A time an `input` names, in the kiosk's own time: ISO text such as
 /// `2026-12-14` or `2026-12-14T14:30:00+01:00`, a time of day such as

@@ -110,6 +110,7 @@ Cards from plugins join the group their plugin picks. Each card's settings follo
 | Vacuum | **Vacuum commands** |
 | Alarm | **Alarm modes** |
 | Number and input number | **Numeric input** |
+| Text and input text | **Text input** |
 | Media player | **Media player volume slider** |
 | Select and input select | **Select options** |
 | Switch, input boolean, humidifier, siren and automation | **Toggle** |
@@ -125,6 +126,7 @@ Cards from plugins join the group their plugin picks. Each card's settings follo
 - **Vacuum commands** shows a button for each command the vacuum supports: start or pause, stop, clean spot, clean rooms, locate and return to dock. **Buttons** under it picks which ones. The [Vacuum card](#vacuum-card) describes how each button behaves.
 - **Alarm modes** shows a button for each mode the alarm arms in and one to disarm it. **Modes** picks which ones.
 - **Numeric input** shows the value between a step down and a step up. Set **Style** to **Slider** for a bar across the number's range.
+- **Text input** shows the text in a field. A tap on it opens a dialog to type another. **Show edit icon** under it adds a pencil at the end of the field.
 - **Media player volume slider** is a bar from 0% to 100%. **Min** and **Max** under it set the part of the volume the bar covers, in percent, such as up to 50% for a loud speaker. A volume set past either end elsewhere shows at that end and stays as it is until the bar is moved.
 - A run of taps on a step button sends one change to Home Assistant, a moment after the last tap.
 
@@ -161,6 +163,17 @@ A Tile card and a Light card have **Show name** under **Appearance** too. With i
 A Picture card shows the image at **Image URL**, or the picture of the entity under **Image entity**, such as a person's photo. Pick an **Entity** to show its name and state across the foot of the picture, as Home Assistant's Picture entity card does. A photo of a car can show the state of its charger that way. **Show name** and **Show state** turn each one off, and the one left shows in the middle. A tap or a hold on a picture with an entity opens the entity's more info, unless **Tap** or **Hold** pick another action. Set **Tap** or **Hold** to **Full screen** to open the picture over the whole screen. Pinch or double tap to zoom, drag to pan and tap the close button or go back to leave. The picture of an **Image entity** keeps following the entity while it is open, so a vacuum's map updates as the vacuum moves.
 
 An input select or a select picks its option from a list, as in Home Assistant. In an Entities card its row shows the option with a drop arrow. A Tile card can show it under the name with the **Select options** feature. Its more info lists every option with the one picked checked. A tap on any of them picks it.
+
+### Text and number helpers
+
+A tap edits the value of an `input_text`, `text`, `input_number` or `number` entity. It works on a Tile, Button or Pill card and on the value in a row of an Entities card. The icon and name of the row open more info, which shows the whole text and edits it the same way. Set the card's **Tap** to **More info** to open that first.
+
+- A text opens in a field with the keyboard. **Confirm** stays off until the text has the length and the pattern set in Home Assistant, and a line under the field says what is missing.
+- A number opens between a step down and a step up, and can be typed too. The line under it shows the entity's lowest and highest number and its step. The step also sets the decimals, so a step of 0.5 takes 19.5 and a step of 1 takes whole numbers only.
+- A text with its mode set to password shows as dots on every card. Its dialog starts empty, so nobody at the kiosk can read the stored one.
+- Nothing changes in Home Assistant until you tap **Confirm**. The dialog closes on its own if nobody touches it for a minute.
+
+**Show edit icon** in an Entities card's settings puts a pencil beside the values a tap edits. It is off by default.
 
 ### Square cards
 
@@ -603,10 +616,10 @@ A **Pill** card is a rounded button: the icon in a circle at its start, the name
 
 - **Switch** turns its entity on and off, and fills with its color while on. A light fills with its own color.
 - **Slider** sets a level by a drag anywhere across the card: a light's brightness, a cover's position, a media player's volume, a fan's speed, a thermostat's target or an input number's value. The card fills up to the level, and the entity gets one call when the finger lifts. A sensor shows its value as a fill between **Min** and **Max**. For a media player, **Min** and **Max** set the part of the volume the card covers, in percent. With **Max** at 50, a drag to the far end sets 50%. A volume set above 50% elsewhere shows as a full card and stays as it is until the card is dragged. A light's slider stops at 1% unless **Slide to turn off** is on.
-- **State** only shows its entity. A tap opens its more info dialog.
+- **State** only shows its entity. A tap opens its more info dialog, or a dialog to edit a text or a number.
 - **Name** is a title with no entity, with any tap action, such as opening a popup.
 
-**Show** picks the name, the icon, the state and when it last changed. **Sub-buttons** adds small buttons for other entities, each with its own name and icon. A tap toggles a sub-button's entity, or opens its more info dialog when it cannot be toggled, and a hold always opens it. **Show name** and **Show state** under **Sub-buttons** apply to all of them. A card two rows or taller puts its sub-buttons in a row under the name.
+**Show** picks the name, the icon, the state and when it last changed. **Sub-buttons** adds small buttons for other entities, each with its own name and icon. A tap toggles a sub-button's entity, edits it when it is a text or a number or opens its more info dialog, and a hold always opens more info. **Show name** and **Show state** under **Sub-buttons** apply to all of them. A card two rows or taller puts its sub-buttons in a row under the name.
 
 ### Swipe and Tabs
 
@@ -739,7 +752,7 @@ Each card's **Tap** and **Hold** pick what it does:
 
 | Action | What it does |
 | --- | --- |
-| Default | What the card does on its own, shown in brackets. A light toggles on a tap and opens more info on a hold. A vacuum opens more info, so a stray tap does not start it. A Clock and weather card opens its weather's more info. A Calendar card opens the calendar. A Camera card opens its camera full screen, so you can turn off **Show full screen button** on a small card. An Energy flow card opens more info for the sensor of the part tapped. |
+| Default | What the card does on its own, shown in brackets. A light toggles on a tap and opens more info on a hold. A vacuum opens more info, so a stray tap does not start it. A text or a number opens a [dialog to edit it](#text-and-number-helpers). A Clock and weather card opens its weather's more info. A Calendar card opens the calendar. A Camera card opens its camera full screen, so you can turn off **Show full screen button** on a small card. An Energy flow card opens more info for the sensor of the part tapped. |
 | Toggle | Turns the entity on or off. A vacuum starts cleaning, and a vacuum that is cleaning returns to its dock. |
 | More info | Opens the entity's details, with its controls. |
 | Full screen | Opens a Picture card's picture over the whole screen. Only a Picture card has it. |

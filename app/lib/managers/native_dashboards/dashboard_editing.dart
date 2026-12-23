@@ -963,6 +963,7 @@ List<String> tileFeaturesFor(
     'vacuum' => const ['vacuum-commands'],
     'alarm_control_panel' => const ['alarm-modes'],
     'number' || 'input_number' => const ['numeric-input'],
+    'text' || 'input_text' => const ['text-input'],
     'media_player' => const ['media-player-volume-slider'],
     'switch' ||
     'input_boolean' ||

@@ -4304,6 +4304,15 @@ class UiStrings {
   String get nativeDashboardsWeatherScene => _msg('nativeDashboardsWeatherScene');
   String get nativeDashboardsButtonBadge => _msg('nativeDashboardsButtonBadge');
   String get nativeDashboardsButtonBadgeHint => _msg('nativeDashboardsButtonBadgeHint');
+  String get nativeDashboardsFeatureTextInput => _msg('nativeDashboardsFeatureTextInput');
+  String get nativeDashboardsShowEditIcon => _msg('nativeDashboardsShowEditIcon');
+  String get nativeDashboardsEditValue => _msg('nativeDashboardsEditValue');
+  String get nativeDashboardsValueEmpty => _msg('nativeDashboardsValueEmpty');
+  String nativeDashboardsValueRangeSteps(String low, String high, String step) => _fmt('nativeDashboardsValueRangeSteps', <String, String>{'low': low, 'high': high, 'step': step});
+  String nativeDashboardsValueRange(String low, String high) => _fmt('nativeDashboardsValueRange', <String, String>{'low': low, 'high': high});
+  String nativeDashboardsValueTooShort(String count) => _fmt('nativeDashboardsValueTooShort', <String, String>{'count': count});
+  String get nativeDashboardsValueWrongFormat => _msg('nativeDashboardsValueWrongFormat');
+  String nativeDashboardsValueLength(String count, String max) => _fmt('nativeDashboardsValueLength', <String, String>{'count': count, 'max': max});
   String get settingAdaptiveBrightnessTitle => _msg('settingAdaptiveBrightnessTitle');
   String get settingAdaptiveBrightnessDescription => _msg('settingAdaptiveBrightnessDescription');
   String get settingAdaptiveUseEntityTitle => _msg('settingAdaptiveUseEntityTitle');

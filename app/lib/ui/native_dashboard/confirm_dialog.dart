@@ -2,7 +2,9 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:intl/intl.dart' show NumberFormat;
 
+import '../../l10n/generated/ui_strings.dart';
 import '../../l10n/messages.dart';
 import '../../managers/native_dashboards/native_dashboard_manager.dart';
 import '../build_failure.dart';
@@ -95,11 +97,28 @@ class _ConfirmDialog extends StatelessWidget {
       child: ConstrainedBox(
         constraints: BoxConstraints(maxHeight: size.height - 32),
         child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(28, 24, 28, 20),
+          // Closer on a screen as short as an Echo Show 5, where the
+          // keyboard leaves about 230 px.
+          padding: input != null && input.entity && size.height < 560
+              ? const EdgeInsets.fromLTRB(20, 14, 20, 12)
+              : const EdgeInsets.fromLTRB(28, 24, 28, 20),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: input != null
+            children: input != null && input.entity
+                // A new value for a text or a number entity.
+                ? [
+                    _ValueEntry(
+                      scope: scope,
+                      title: question.text ?? '',
+                      input: input,
+                      onTouched: () => manager.confirmationTouched(question),
+                      onCancel: () => answer(false),
+                      onDone: (value) =>
+                          manager.answerConfirmation(true, question, value),
+                    ),
+                  ]
+                : input != null
                 // What an action's `input` asks for: a text, a date, a
                 // time or a date and a time.
                 ? [
@@ -771,4 +790,399 @@ class _InputEntryState extends State<_InputEntry> {
       ],
     );
   }
+}
+
+/// The value of a text or a number entity, with Cancel and Confirm under
+/// it: a text field, or a number between a step down and a step up. A line
+/// under the field says what the entity takes, and Confirm waits for a
+/// value that fits. It sends the text as it was typed or the number with a
+/// decimal point.
+class _ValueEntry extends StatefulWidget {
+  const _ValueEntry({
+    required this.scope,
+    required this.title,
+    required this.input,
+    required this.onTouched,
+    required this.onCancel,
+    required this.onDone,
+  });
+
+  final CardScope scope;
+  final String title;
+  final ActionInput input;
+  final VoidCallback onTouched;
+  final VoidCallback onCancel;
+  final ValueChanged<String?> onDone;
+
+  @override
+  State<_ValueEntry> createState() => _ValueEntryState();
+}
+
+class _ValueEntryState extends State<_ValueEntry> {
+  late final TextEditingController _text;
+  final _focus = FocusNode();
+  var _shown = false;
+
+  /// Whether someone typed or stepped. Until then nothing is wrong, and a
+  /// password that starts empty is not sent as an empty one.
+  var _touched = false;
+
+  /// The decimal sign of the app's language.
+  final _point = NumberFormat.decimalPattern().symbols.DECIMAL_SEP;
+
+  NumberRange? get _range => widget.input.number;
+
+  @override
+  void initState() {
+    super.initState();
+    final value = widget.input.value;
+    _text = TextEditingController(
+      text: switch (value) {
+        final double v => _plain(v),
+        null => '',
+        _ => '$value',
+      },
+    );
+    // A number is mostly replaced, a text mostly changed.
+    if (_range != null) {
+      _text.selection = TextSelection(
+        baseOffset: 0,
+        extentOffset: _text.text.length,
+      );
+    }
+  }
+
+  @override
+  void dispose() {
+    _text.dispose();
+    _focus.dispose();
+    super.dispose();
+  }
+
+  /// [v] as it is typed: no zeros at its end and no thousands signs.
+  String _plain(double v) {
+    var text = v.toStringAsFixed(6);
+    text = text.replaceFirst(RegExp(r'\.?0+$'), '');
+    return (text == '-0' ? '0' : text).replaceFirst('.', _point);
+  }
+
+  double? get _number =>
+      double.tryParse(_text.text.trim().replaceFirst(',', '.'));
+
+  /// The text Confirm sends. A space the keyboard put behind a word goes,
+  /// but not in a password.
+  String get _typed => widget.input.password ? _text.text : _text.text.trim();
+
+  bool get _fits {
+    final range = _range;
+    if (range != null) {
+      final v = _number;
+      return v != null && range.takes(v);
+    }
+    if (widget.input.password && !_touched) return false;
+    return widget.input.fits(_typed) && widget.input.matches(_typed);
+  }
+
+  /// The line under the field.
+  String _help(UiStrings l) {
+    final range = _range, input = widget.input;
+    if (range != null) {
+      final low = _plain(range.min), high = _plain(range.max);
+      return range.step > 0
+          ? l.nativeDashboardsValueRangeSteps(low, high, _plain(range.step))
+          : l.nativeDashboardsValueRange(low, high);
+    }
+    final n = _typed.runes.length;
+    if (n < input.minLength) {
+      return l.nativeDashboardsValueTooShort('${input.minLength}');
+    }
+    if (_touched && !input.matches(_typed)) {
+      return l.nativeDashboardsValueWrongFormat;
+    }
+    return n >= input.maxLength
+        ? l.nativeDashboardsValueLength('$n', '${input.maxLength}')
+        : '';
+  }
+
+  void _changed() {
+    setState(() => _touched = true);
+    widget.onTouched();
+  }
+
+  void _move(int by) {
+    final range = _range!;
+    final v = _number;
+    _text.text = _plain(v == null ? range.min : range.moved(v, by));
+    _text.selection = TextSelection.collapsed(offset: _text.text.length);
+    _changed();
+  }
+
+  void _confirm() {
+    if (!_fits) {
+      // The keyboard's own Done would leave the field.
+      _focus.requestFocus();
+      return;
+    }
+    widget.onDone(
+      _range == null ? _typed : '${num.parse(_number!.toStringAsFixed(6))}',
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = l10n(context);
+    final scope = widget.scope, t = scope.theme, m = scope.metrics;
+    final input = widget.input, range = _range, ctl = t.controls;
+    final short = MediaQuery.sizeOf(context).height < 560;
+    final fill = ctl.fill == const Color(0x00000000) ? t.box : ctl.fill;
+    final onPrimary = t.primary.computeLuminance() > .5
+        ? Colors.black
+        : Colors.white;
+    // A red that reads on the dialog, light or dark, whatever the app's
+    // theme is.
+    final red = t.text.computeLuminance() > .5
+        ? const Color(0xFFF2B8B5)
+        : const Color(0xFFB3261E);
+    final fits = _fits, wrong = _touched && !fits;
+    const height = 48.0;
+    final border = OutlineInputBorder(
+      borderRadius: BorderRadius.circular(12),
+      borderSide: wrong ? BorderSide(color: red, width: 1.5) : BorderSide.none,
+    );
+
+    final style = scope.titleText.copyWith(
+      fontSize: range == null ? 16 : 20,
+      fontWeight: range == null ? FontWeight.w500 : null,
+      fontFeatures: range == null ? null : const [FontFeature.tabularFigures()],
+    );
+    Widget? end;
+    if (input.password) {
+      end = IconButton(
+        key: const ValueKey('value-reveal'),
+        tooltip: _shown ? l.pluginHidePassword : l.pluginShowPassword,
+        color: t.muted,
+        icon: Icon(
+          _shown ? Icons.visibility_off_outlined : Icons.visibility_outlined,
+        ),
+        onPressed: scope.tapped(() => setState(() => _shown = !_shown)),
+      );
+    } else if (range == null && _text.text.isNotEmpty) {
+      end = IconButton(
+        key: const ValueKey('value-clear'),
+        tooltip: l.commonClear,
+        color: t.muted,
+        icon: const Icon(Icons.close),
+        onPressed: scope.tapped(() {
+          _text.clear();
+          _focus.requestFocus();
+          _changed();
+        }),
+      );
+    }
+    final field = TextField(
+      key: const ValueKey('value-text'),
+      controller: _text,
+      focusNode: _focus,
+      autofocus: true,
+      obscureText: input.password && !_shown,
+      enableSuggestions: !input.password && range == null,
+      autocorrect: false,
+      textAlign: range == null ? TextAlign.start : TextAlign.center,
+      textAlignVertical: TextAlignVertical.center,
+      keyboardType: range == null
+          ? (input.password ? TextInputType.visiblePassword : null)
+          : TextInputType.numberWithOptions(
+              signed: range.min < 0,
+              decimal: range.decimals > 0,
+            ),
+      textInputAction: TextInputAction.done,
+      inputFormatters: [
+        if (range == null)
+          _CodePointLimit(input.maxLength)
+        else
+          _NumberText(range),
+      ],
+      style: style,
+      cursorColor: t.primary,
+      decoration: InputDecoration(
+        filled: true,
+        fillColor: fill,
+        constraints: const BoxConstraints(minHeight: height),
+        contentPadding: EdgeInsets.symmetric(
+          // The unit stands at the end of a number, so both sides keep
+          // room for it and the number stays in the middle.
+          horizontal: range?.unit == null ? 14 : 48,
+        ),
+        border: border,
+        enabledBorder: border,
+        focusedBorder: wrong
+            ? border
+            : border.copyWith(
+                borderSide: BorderSide(color: t.primary, width: 1.5),
+              ),
+        suffixIcon: end,
+      ),
+      onChanged: (_) => _changed(),
+      onEditingComplete: _confirm,
+    );
+    Widget step(String name, String glyph, String label, int by) {
+      final v = _number;
+      final on = v == null || (by < 0 ? v > range!.min : v < range!.max);
+      return Semantics(
+        button: true,
+        label: label,
+        child: Material(
+          color: fill,
+          borderRadius: BorderRadius.circular(12),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            key: ValueKey('value-$name'),
+            onTap: on ? scope.tapped(() => _move(by)) : null,
+            child: SizedBox(
+              width: 56,
+              height: height,
+              child: Center(
+                child: MdiIcon(
+                  name: glyph,
+                  size: 22,
+                  color: on ? ctl.icon : ctl.mutedIcon.withValues(alpha: .4),
+                  fallback: by < 0 ? Icons.remove : Icons.add,
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          widget.title,
+          maxLines: short ? 1 : 2,
+          overflow: TextOverflow.ellipsis,
+          style: scope.titleText.copyWith(fontSize: m.title),
+        ),
+        SizedBox(height: short ? 8 : 16),
+        if (range == null)
+          field
+        else
+          Row(
+            spacing: 8,
+            children: [
+              step('down', 'mdi:minus', '-', -1),
+              Expanded(
+                child: Stack(
+                  alignment: Alignment.centerRight,
+                  children: [
+                    field,
+                    if (range.unit case final unit?)
+                      IgnorePointer(
+                        child: Padding(
+                          padding: const EdgeInsets.only(right: 14),
+                          child: Text(unit, style: scope.secondaryText),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              step('up', 'mdi:plus', '+', 1),
+            ],
+          ),
+        // It keeps its room while it says nothing, so the buttons stay
+        // where they are.
+        Padding(
+          padding: const EdgeInsets.only(top: 6),
+          child: Text(
+            _help(l),
+            key: const ValueKey('value-help'),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: scope.secondaryText.copyWith(
+              height: 1.4,
+              color: wrong ? red : null,
+            ),
+          ),
+        ),
+        SizedBox(height: short ? 4 : 14),
+        Wrap(
+          alignment: WrapAlignment.end,
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            TextButton(
+              style: TextButton.styleFrom(
+                foregroundColor: t.text,
+                textStyle: scope.titleText,
+                minimumSize: Size(96, short ? 44 : 48),
+              ),
+              onPressed: scope.tapped(widget.onCancel),
+              child: Text(l.commonCancel),
+            ),
+            FilledButton(
+              key: const ValueKey('value-confirm'),
+              style: FilledButton.styleFrom(
+                backgroundColor: t.primary,
+                foregroundColor: onPrimary,
+                disabledBackgroundColor: fill,
+                disabledForegroundColor: t.muted,
+                textStyle: scope.titleText,
+                minimumSize: Size(96, short ? 44 : 48),
+              ),
+              onPressed: fits ? scope.tapped(_confirm) : null,
+              child: Text(l.tlsConfirm),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+/// Stops a text at [max] code points, which is how Home Assistant counts
+/// them.
+class _CodePointLimit extends TextInputFormatter {
+  _CodePointLimit(this.max);
+  final int max;
+
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
+    final runes = newValue.text.runes;
+    if (runes.length <= max) return newValue;
+    if (oldValue.text.runes.length >= max) return oldValue;
+    final text = String.fromCharCodes(runes.take(max));
+    return TextEditingValue(
+      text: text,
+      selection: TextSelection.collapsed(offset: text.length),
+    );
+  }
+}
+
+/// Takes what reads as a number of [range]: a minus only where the range
+/// goes under zero and no more decimals than its steps have, after a point
+/// or a comma. Taking letters away always works, also from a value with
+/// more decimals than that.
+class _NumberText extends TextInputFormatter {
+  _NumberText(NumberRange range)
+    : _shape = RegExp(
+        '^${range.min < 0 ? '-?' : ''}[0-9]*'
+        '${range.decimals > 0 ? '([.,][0-9]{0,${range.decimals}})?' : ''}\$',
+      );
+  final RegExp _shape;
+
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) =>
+      _shape.hasMatch(newValue.text) ||
+          (newValue.text.length < oldValue.text.length &&
+              oldValue.text.contains(newValue.text))
+      ? newValue
+      : oldValue;
 }

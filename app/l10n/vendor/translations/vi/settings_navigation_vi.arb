@@ -741,5 +741,14 @@
   "nativeDashboardsGraphRangeName": "Tên khoảng",
   "nativeDashboardsWeatherScene": "Cảnh thời tiết",
   "nativeDashboardsButtonBadge": "Thực thể của huy hiệu",
-  "nativeDashboardsButtonBadgeHint": "Hiển thị số lượng đang bật"
+  "nativeDashboardsButtonBadgeHint": "Hiển thị số lượng đang bật",
+  "nativeDashboardsFeatureTextInput": "Nhập văn bản",
+  "nativeDashboardsShowEditIcon": "Hiển thị biểu tượng chỉnh sửa",
+  "nativeDashboardsEditValue": "Sửa giá trị",
+  "nativeDashboardsValueEmpty": "Trống",
+  "nativeDashboardsValueRangeSteps": "Từ {low} đến {high}, mỗi bước {step}",
+  "nativeDashboardsValueRange": "Từ {low} đến {high}",
+  "nativeDashboardsValueTooShort": "Độ dài tối thiểu: {count}",
+  "nativeDashboardsValueWrongFormat": "Văn bản không đúng định dạng",
+  "nativeDashboardsValueLength": "{count} trên {max} ký tự"
 }

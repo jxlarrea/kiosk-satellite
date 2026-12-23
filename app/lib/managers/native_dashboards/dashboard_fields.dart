@@ -565,12 +565,15 @@ const _tileFeatures = Field(
           'vacuum-commands',
           'alarm-modes',
           'numeric-input',
+          'text-input',
           'media-player-volume-slider',
         ],
       ),
       // HVAC and preset modes: buttons or a dropdown. Numeric input:
       // buttons or a slider.
       'style': Field('s', values: ['icons', 'dropdown', 'buttons', 'slider']),
+      // Text input: a pencil at the end of the field.
+      'show_edit_icon': _flag,
       // Media player volume: the part of the range the bar covers, in
       // percent.
       'min_value': Field('n', min: 0, max: 100),
@@ -664,6 +667,8 @@ final Map<String, Map<String, Field>> cardFields = {
     'title': _textOrNumber,
     'entities': _rows(const {'show_name': _flag}),
     'color_when_off': _flag,
+    // A pencil beside the texts and numbers a tap edits.
+    'show_edit_icon': _flag,
     'icon_scale': _ownIconScale,
   },
   'tile': {

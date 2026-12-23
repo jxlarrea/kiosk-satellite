@@ -2916,6 +2916,18 @@ List<SettingGroup> cardSettings(
         on: card['color_when_off'] == true,
         store: (v) => v ? true : null,
       ),
+    // A pencil beside the texts and numbers of an Entities card, once it
+    // has one.
+    if (type == 'entities' &&
+        (card['show_edit_icon'] == true ||
+            entityNames(card['entities']).any((e) => takesTypedValue(e.$1))))
+      SettingRow(
+        id: 'show_edit_icon',
+        kind: 'switch',
+        title: l.nativeDashboardsShowEditIcon,
+        value: card['show_edit_icon'] == true,
+        apply: (v) => set('show_edit_icon', v == true ? true : null),
+      ),
   ];
 
   // A Pill card's sub-buttons: each an entity with its own name and
@@ -3496,6 +3508,7 @@ List<SettingGroup> cardSettings(
           'vacuum-commands' => l.nativeDashboardsFeatureVacuumCommands,
           'alarm-modes' => l.nativeDashboardsFeatureAlarmModes,
           'numeric-input' => l.nativeDashboardsFeatureNumericInput,
+          'text-input' => l.nativeDashboardsFeatureTextInput,
           'media-player-volume-slider' => l.nativeDashboardsFeatureVolumeSlider,
           'climate-fan-modes' => l.nativeDashboardsFanModes,
           'climate-swing-modes' => l.nativeDashboardsSwingModes,
@@ -3622,6 +3635,19 @@ List<SettingGroup> cardSettings(
           ],
           apply: (v) =>
               withFeature(f, 'style', v == 'slider' ? 'slider' : null),
+        ),
+      // Text input: a pencil at the end of the field.
+      if (featureOn.contains(f) && f == 'text-input')
+        SettingRow(
+          id: 'show_edit_icon:$f',
+          parent: 'feature:$f',
+          kind: 'switch',
+          title: l.nativeDashboardsShowEditIcon,
+          value: listOf(card['features']).any(
+            (x) => x is Map && x['type'] == f && x['show_edit_icon'] == true,
+          ),
+          apply: (v) =>
+              withFeature(f, 'show_edit_icon', v == true ? true : null),
         ),
       // Volume: the part of the range the bar covers, in percent.
       if (featureOn.contains(f) && f == 'media-player-volume-slider')
@@ -5428,6 +5454,7 @@ List<SettingRow> actionRows(
                 'run' => l.nativeDashboardsActionRun,
                 'press' => l.nativeDashboardsActionPress,
                 'more-info' => l.nativeDashboardsMoreInfo,
+                'edit' => l.nativeDashboardsEditValue,
                 'popup' => l.nativeDashboardsPopup,
                 'calendar' => l.gestureOpenCalendar,
                 'todo' => l.gestureOpenTodo,

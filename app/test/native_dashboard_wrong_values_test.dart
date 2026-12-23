@@ -101,6 +101,7 @@ final _samples = <String, Map<String, Object?>>{
       'light.a',
     ],
     'color_when_off': true,
+    'show_edit_icon': true,
   },
   'tile': {
     'icon_scale': 150,

@@ -218,6 +218,7 @@ The keys of each card type, besides those of every card.
 | `entities[].color` | color |
 | `entities[].show_name` | `true` or `false` |
 | `color_when_off` | `true` or `false` |
+| `show_edit_icon` | `true` or `false` |
 | `icon_scale` | whole number, 50 to 400 |
 
 ### Tile
@@ -244,8 +245,9 @@ The keys of each card type, besides those of every card.
 | `dot_entity` | entity ID |
 | `show_entity_picture` | `true` or `false` |
 | `features` | list of objects. Needs `type`. |
-| `features[].type` | `light-brightness`, `light-color-temp`, `cover-open-close`, `cover-position`, `select-options`, `fan-speed`, `fan-preset-modes`, `fan-oscillate`, `fan-direction`, `toggle`, `climate-hvac-modes`, `target-temperature`, `lock-commands`, `vacuum-commands`, `alarm-modes`, `numeric-input`, `media-player-volume-slider` |
+| `features[].type` | `light-brightness`, `light-color-temp`, `cover-open-close`, `cover-position`, `select-options`, `fan-speed`, `fan-preset-modes`, `fan-oscillate`, `fan-direction`, `toggle`, `climate-hvac-modes`, `target-temperature`, `lock-commands`, `vacuum-commands`, `alarm-modes`, `numeric-input`, `text-input`, `media-player-volume-slider` |
 | `features[].style` | `icons`, `dropdown`, `buttons`, `slider` |
+| `features[].show_edit_icon` | `true` or `false` |
 | `features[].min_value` | number, 0 to 100 |
 | `features[].max_value` | number, 0 to 100 |
 | `features[].step` | number, at least 0.001 |

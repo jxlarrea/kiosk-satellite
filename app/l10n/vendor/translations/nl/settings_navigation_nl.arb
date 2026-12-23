@@ -741,5 +741,14 @@
   "nativeDashboardsGraphRangeName": "Naam van het bereik",
   "nativeDashboardsWeatherScene": "Weerscène",
   "nativeDashboardsButtonBadge": "Entiteiten van de badge",
-  "nativeDashboardsButtonBadgeHint": "Toont hoeveel er aan zijn"
+  "nativeDashboardsButtonBadgeHint": "Toont hoeveel er aan zijn",
+  "nativeDashboardsFeatureTextInput": "Tekstinvoer",
+  "nativeDashboardsShowEditIcon": "Bewerkpictogram tonen",
+  "nativeDashboardsEditValue": "Waarde bewerken",
+  "nativeDashboardsValueEmpty": "Leeg",
+  "nativeDashboardsValueRangeSteps": "{low} tot {high} in stappen van {step}",
+  "nativeDashboardsValueRange": "{low} tot {high}",
+  "nativeDashboardsValueTooShort": "Minimale lengte: {count}",
+  "nativeDashboardsValueWrongFormat": "De tekst heeft niet de juiste indeling",
+  "nativeDashboardsValueLength": "{count} van {max} tekens"
 }

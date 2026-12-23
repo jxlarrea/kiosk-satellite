@@ -741,5 +741,14 @@
   "nativeDashboardsGraphRangeName": "Nom de la plage",
   "nativeDashboardsWeatherScene": "Scène météo",
   "nativeDashboardsButtonBadge": "Entités du badge",
-  "nativeDashboardsButtonBadgeHint": "Affiche combien sont allumées"
+  "nativeDashboardsButtonBadgeHint": "Affiche combien sont allumées",
+  "nativeDashboardsFeatureTextInput": "Saisie de texte",
+  "nativeDashboardsShowEditIcon": "Afficher l'icône de modification",
+  "nativeDashboardsEditValue": "Modifier la valeur",
+  "nativeDashboardsValueEmpty": "Vide",
+  "nativeDashboardsValueRangeSteps": "De {low} à {high} par pas de {step}",
+  "nativeDashboardsValueRange": "De {low} à {high}",
+  "nativeDashboardsValueTooShort": "Longueur minimale : {count}",
+  "nativeDashboardsValueWrongFormat": "Le texte n'a pas le bon format",
+  "nativeDashboardsValueLength": "{count} caractères sur {max}"
 }

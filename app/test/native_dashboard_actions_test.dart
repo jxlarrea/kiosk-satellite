@@ -116,6 +116,9 @@ void main() {
       label(button('sensor.temperature'), 'tap_action'),
       'Default (More info)',
     );
+    expect(label(button('input_text.a'), 'tap_action'), 'Default (Edit value)');
+    expect(label(button('number.a'), 'tap_action'), 'Default (Edit value)');
+    expect(label(button('number.a'), 'hold_action'), 'Default (More info)');
     expect(label(button('light.desk'), 'hold_action'), 'Default (More info)');
     // A Light card's controls are on it: a tap opens more info.
     expect(

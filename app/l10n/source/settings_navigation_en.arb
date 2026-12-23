@@ -9490,5 +9490,150 @@
         "Native Dashboards editor"
       ]
     }
+  },
+  "nativeDashboardsFeatureTextInput": "Text input",
+  "@nativeDashboardsFeatureTextInput": {
+    "context": "Native Dashboards:Editor",
+    "description": "Tile feature: a text helper's text in a field that opens a dialog to edit it.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsShowEditIcon": "Show edit icon",
+  "@nativeDashboardsShowEditIcon": {
+    "context": "Native Dashboards:Editor",
+    "description": "Switch that puts a small pencil beside the texts and numbers a tap edits, on an Entities card and on the Text input feature of a Tile card.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsEditValue": "Edit value",
+  "@nativeDashboardsEditValue": {
+    "context": "Native Dashboards:Editor",
+    "description": "What a tap does on a card for a text or number helper when no action is picked: it opens a dialog to type a new value. Shown after the word Default in the list of actions.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsValueEmpty": "Empty",
+  "@nativeDashboardsValueEmpty": {
+    "context": "Native Dashboards:Dashboards",
+    "description": "Stands in place of a text helper's text on a card when it has none.",
+    "x-locations": {
+      "device": [
+        "Native dashboard"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsValueRangeSteps": "{low} to {high} in steps of {step}",
+  "@nativeDashboardsValueRangeSteps": {
+    "context": "Native Dashboards:Dashboards",
+    "description": "Under the field where a number is typed: the lowest and the highest number accepted and the step between numbers. The unit stands in the field.",
+    "x-locations": {
+      "device": [
+        "Native dashboard > Edit value dialog"
+      ],
+      "remoteAdmin": []
+    },
+    "placeholders": {
+      "low": {
+        "type": "String",
+        "example": "16"
+      },
+      "high": {
+        "type": "String",
+        "example": "30"
+      },
+      "step": {
+        "type": "String",
+        "example": "0.5"
+      }
+    }
+  },
+  "nativeDashboardsValueRange": "{low} to {high}",
+  "@nativeDashboardsValueRange": {
+    "context": "Native Dashboards:Dashboards",
+    "description": "Under the field where a number is typed: the lowest and the highest number accepted, when any number between them is fine. The unit stands in the field.",
+    "x-locations": {
+      "device": [
+        "Native dashboard > Edit value dialog"
+      ],
+      "remoteAdmin": []
+    },
+    "placeholders": {
+      "low": {
+        "type": "String",
+        "example": "0"
+      },
+      "high": {
+        "type": "String",
+        "example": "100"
+      }
+    }
+  },
+  "nativeDashboardsValueTooShort": "Minimum length: {count}",
+  "@nativeDashboardsValueTooShort": {
+    "context": "Native Dashboards:Dashboards",
+    "description": "Under the field where a text is typed, when it is shorter than the entity accepts: how many characters it needs at least.",
+    "x-locations": {
+      "device": [
+        "Native dashboard > Edit value dialog"
+      ],
+      "remoteAdmin": []
+    },
+    "placeholders": {
+      "count": {
+        "type": "String",
+        "example": "4"
+      }
+    }
+  },
+  "nativeDashboardsValueWrongFormat": "This text is not in the right format",
+  "@nativeDashboardsValueWrongFormat": {
+    "context": "Native Dashboards:Dashboards",
+    "description": "Under the field where a text is typed, when it does not match the pattern set on the entity in Home Assistant.",
+    "x-locations": {
+      "device": [
+        "Native dashboard > Edit value dialog"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsValueLength": "{count} of {max} characters",
+  "@nativeDashboardsValueLength": {
+    "context": "Native Dashboards:Dashboards",
+    "description": "Under the field where a text is typed, when it is as long as the entity accepts.",
+    "x-locations": {
+      "device": [
+        "Native dashboard > Edit value dialog"
+      ],
+      "remoteAdmin": []
+    },
+    "placeholders": {
+      "count": {
+        "type": "String",
+        "example": "100"
+      },
+      "max": {
+        "type": "String",
+        "example": "100"
+      }
+    }
   }
 }

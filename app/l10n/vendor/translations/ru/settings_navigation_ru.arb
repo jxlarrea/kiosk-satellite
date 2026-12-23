@@ -741,5 +741,14 @@
   "nativeDashboardsGraphRangeName": "Название диапазона",
   "nativeDashboardsWeatherScene": "Погодная сцена",
   "nativeDashboardsButtonBadge": "Сущности счётчика",
-  "nativeDashboardsButtonBadgeHint": "Показывает, сколько из них включено"
+  "nativeDashboardsButtonBadgeHint": "Показывает, сколько из них включено",
+  "nativeDashboardsFeatureTextInput": "Ввод текста",
+  "nativeDashboardsShowEditIcon": "Показывать значок редактирования",
+  "nativeDashboardsEditValue": "Изменить значение",
+  "nativeDashboardsValueEmpty": "Пусто",
+  "nativeDashboardsValueRangeSteps": "От {low} до {high} с шагом {step}",
+  "nativeDashboardsValueRange": "От {low} до {high}",
+  "nativeDashboardsValueTooShort": "Минимальная длина: {count}",
+  "nativeDashboardsValueWrongFormat": "Неверный формат текста",
+  "nativeDashboardsValueLength": "Символов: {count} из {max}"
 }

@@ -251,6 +251,8 @@ void main() {
     expect(tileFeaturesFor('alarm_control_panel.a'), ['alarm-modes']);
     expect(tileFeaturesFor('number.a'), ['numeric-input']);
     expect(tileFeaturesFor('input_number.a'), ['numeric-input']);
+    expect(tileFeaturesFor('text.a'), ['text-input']);
+    expect(tileFeaturesFor('input_text.a'), ['text-input']);
     expect(tileFeaturesFor('media_player.a'), ['media-player-volume-slider']);
     // With what the entity can do, a feature it cannot is left out.
     expect(

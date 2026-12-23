@@ -7,7 +7,7 @@ import 'package:intl/intl.dart';
 import '../../managers/native_dashboards/dashboard_model.dart';
 import '../../managers/native_dashboards/entity_store.dart';
 import '../../managers/native_dashboards/native_dashboard_manager.dart'
-    show TouchFeedback;
+    show TouchFeedback, takesTypedValue;
 import '../compass/compass_touch_claims.dart';
 import '../mdi_icon.dart';
 import 'dashboard_cards.dart';
@@ -360,7 +360,7 @@ class _PillBodyState extends State<_PillBody> {
 
     final tap = _config['tap_action'] is Map
         ? (_config['tap_action'] as Map).cast<String, Object?>()
-        : type == 'state'
+        : type == 'state' && !takesTypedValue(card.entity)
         ? (card.entity == null ? null : const {'action': 'more-info'})
         : tapAction(card, card.entity);
 
@@ -642,6 +642,7 @@ class _SubButton extends StatelessWidget {
         switch (defaultTapKind('pill', id)) {
           null => null,
           'more-info' => const {'action': 'more-info'},
+          'edit' => {'action': 'edit-value', 'title': ?sub.name},
           _ => const {'action': 'toggle'},
         };
     final hold =

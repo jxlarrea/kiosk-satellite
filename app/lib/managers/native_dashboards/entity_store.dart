@@ -30,7 +30,12 @@ class EntityState {
   final String? ownName;
 
   String get domain => entityId.split('.').first;
-  bool get unavailable => state == 'unavailable' || state == 'unknown';
+
+  /// Whether the entity has no state to show. A text that never had one is
+  /// `unknown` in Home Assistant and takes a text all the same.
+  bool get unavailable =>
+      state == 'unavailable' ||
+      (state == 'unknown' && domain != 'input_text' && domain != 'text');
 
   /// Home Assistant's full name for the entity, its device's name and its
   /// own together: "Freezer Power".

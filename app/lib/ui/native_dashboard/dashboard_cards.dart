@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../compass/compass_touch_claims.dart';
+import '../../l10n/messages.dart';
 import '../../managers/native_dashboards/dashboard_calendar.dart';
 import '../../managers/native_dashboards/dashboard_todo.dart';
 import '../../managers/native_dashboards/dashboard_conditions.dart';
@@ -869,10 +870,36 @@ void pickSelectOption(CardScope scope, EntityState s, String option) {
   );
 }
 
+/// The pencil beside a value a tap edits, on a card that asks for it with
+/// `show_edit_icon`.
+class EditIcon extends StatelessWidget {
+  const EditIcon(this.scope, {super.key});
+  final CardScope scope;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(left: 8),
+    child: MdiIcon(
+      name: 'mdi:pencil-outline',
+      size: 18,
+      color: scope.theme.muted,
+      fallback: Icons.edit_outlined,
+    ),
+  );
+}
+
 /// The words under a card's name: the state in Home Assistant's words, with
 /// a light's brightness or a cover's position when it has one.
 String stateText(CardScope scope, EntityState? s) {
   if (s == null) return '';
+  // A text shows as it is, never as a word of Home Assistant's: "radio_bob"
+  // stays that. A password shows as dots, and as many for any.
+  if ((s.domain == 'input_text' || s.domain == 'text') && !s.unavailable) {
+    final text = typedText(s);
+    return s.attributes['mode'] == 'password' && text.isNotEmpty
+        ? '\u2022' * 8
+        : text;
+  }
   final word = scope.manager.stateWord(
     s.domain,
     s.state,
@@ -943,6 +970,8 @@ Map<String, Object?>? tapAction(DashboardCard card, String? entity) {
   return switch (defaultTapKind(card.type, entity)) {
     null || 'fullscreen' => null,
     'more-info' => const {'action': 'more-info'},
+    // A text or a number, asked for under the card's name.
+    'edit' => {'action': 'edit-value', 'title': ?card.name},
     // The Calendar view, on the view the card names.
     'calendar' => {
       'action': 'navigate',
@@ -1699,6 +1728,7 @@ class _TileCard extends StatelessWidget {
           card.entity,
           s,
           color,
+          name: card.name,
         ),
         // Home Assistant's select options: the option now, which opens the
         // list of the others.
@@ -2585,7 +2615,7 @@ class _EntitiesCard extends StatelessWidget {
                   final id = row['entity'] as String;
                   // What the card's color rules give this row.
                   final ruled = scope.rowColors(context, card, id);
-                  return Row(
+                  Widget line(double width) => Row(
                     children: [
                       // The icon and name open more info, as a row does in
                       // Home Assistant. The switch toggles.
@@ -2686,10 +2716,32 @@ class _EntitiesCard extends StatelessWidget {
                           constraints: const BoxConstraints(maxWidth: 220),
                           child: _RowSelect(scope: scope, state: s!),
                         )
+                      // A text or a number, typed into a dialog.
+                      else if (s != null &&
+                          takesTypedValue(id) &&
+                          s.state != 'unavailable')
+                        ConstrainedBox(
+                          // Under half the row, so the name keeps room on
+                          // a narrow card.
+                          constraints: BoxConstraints(
+                            maxWidth: math.min(220, width * .46),
+                          ),
+                          child: _RowValue(
+                            scope: scope,
+                            state: s,
+                            name: textOf(row['name']),
+                            pencil: card.config['show_edit_icon'] == true,
+                          ),
+                        )
                       else
                         Text(stateText(scope, s), style: scope.secondaryText),
                     ],
                   );
+                  return takesTypedValue(id)
+                      ? LayoutBuilder(
+                          builder: (context, box) => line(box.maxWidth),
+                        )
+                      : line(0);
                 }),
               ),
           ],
@@ -2739,6 +2791,64 @@ class _RowSelect extends StatelessWidget {
             ),
             Icon(Icons.arrow_drop_down, color: t.muted),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// An Entities card row's text or number, which a tap edits. [name] is the
+/// row's own, null for the entity's.
+class _RowValue extends StatelessWidget {
+  const _RowValue({
+    required this.scope,
+    required this.state,
+    required this.name,
+    required this.pencil,
+  });
+
+  final CardScope scope;
+  final EntityState state;
+  final String? name;
+  final bool pencil;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = stateText(scope, state);
+    return InkWell(
+      key: ValueKey('row-value-${state.entityId}'),
+      borderRadius: BorderRadius.circular(8),
+      onTap: runCardAction(scope, {
+        'action': 'edit-value',
+        'title': ?name,
+      }, state.entityId),
+      child: ConstrainedBox(
+        // Wide enough to touch with one letter in it.
+        constraints: BoxConstraints(
+          minWidth: 48,
+          minHeight: math.min(44, scope.metrics.rowHeight),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.only(left: 8),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
+              Flexible(
+                child: Text(
+                  text.isEmpty
+                      ? l10n(context).nativeDashboardsValueEmpty
+                      : text,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: scope.secondaryText.copyWith(
+                    color: text.isEmpty ? null : scope.theme.text,
+                  ),
+                ),
+              ),
+              if (pencil) EditIcon(scope),
+            ],
+          ),
         ),
       ),
     );

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
+import '../../l10n/messages.dart';
 import '../../managers/native_dashboards/entity_store.dart';
 import '../mdi_icon.dart';
 import 'dashboard_cards.dart';
@@ -30,18 +31,21 @@ const tileFeatureWidgets = {
   'alarm-modes',
   'light-color-temp',
   'numeric-input',
+  'text-input',
   'media-player-volume-slider',
 };
 
 /// The feature [feature] of a tile of [entity], in [color], the tile's
-/// own. A feature made for another kind of entity draws nothing.
+/// own. [name] is the name the tile was given, null for the entity's. A
+/// feature made for another kind of entity draws nothing.
 Widget tileFeature(
   CardScope scope,
   Map<String, Object?> feature,
   String? entity,
   EntityState? s,
-  Color color,
-) {
+  Color color, {
+  String? name,
+}) {
   final domain = entity?.split('.').first;
   return switch (feature['type']) {
     'toggle' => _ToggleFeature(scope, entity, s, color),
@@ -126,6 +130,8 @@ Widget tileFeature(
         state: s,
         color: color,
       ),
+    'text-input' when domain == 'text' || domain == 'input_text' =>
+      _TextInputFeature(scope, feature, name, s),
     'media-player-volume-slider' when domain == 'media_player' =>
       _VolumeFeature(scope, feature, entity, s, color),
     _ => const SizedBox.shrink(),
@@ -978,6 +984,70 @@ class _NumericInputFeatureState extends State<_NumericInputFeature> {
                 '${unit is String && unit.isNotEmpty ? ' $unit' : ''}',
       onDown: off || v <= lo ? null : () => move(-step),
       onUp: off || v >= hi ? null : () => move(step),
+    );
+  }
+}
+
+/// Text input: the text of a text entity in a field. A tap asks for
+/// another in a dialog, since the keyboard would cover the card. With
+/// `show_edit_icon` a pencil stands at its end.
+class _TextInputFeature extends StatelessWidget {
+  const _TextInputFeature(this.scope, this.feature, this.name, this.state);
+  final CardScope scope;
+  final Map<String, Object?> feature;
+  final String? name;
+  final EntityState? state;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = scope.theme, ctl = t.controls, m = scope.metrics, s = state;
+    final size = Size(200, m.featureHeight);
+    final down = s == null || s.unavailable;
+    final text = stateText(scope, s);
+    return LiftedControl(
+      theme: t,
+      corners: ctl.corners(size),
+      child: Material(
+        color: ctl.fill == const Color(0x00000000) ? t.box : ctl.fill,
+        shape: ctl.shape(size),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          key: const ValueKey('text-input'),
+          onTap: down
+              ? null
+              : runCardAction(scope, {
+                  'action': 'edit-value',
+                  'title': ?name,
+                }, s.entityId),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14),
+            child: Row(
+              children: [
+                MdiIcon(
+                  name: 'mdi:form-textbox',
+                  size: m.rowHeight == 48 ? 20 : 22,
+                  color: down ? t.muted : t.primary,
+                  fallback: Icons.text_fields,
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    s != null && text.isEmpty
+                        ? l10n(context).nativeDashboardsValueEmpty
+                        : text,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: text.isEmpty || down
+                        ? scope.bodyText.copyWith(color: t.muted)
+                        : scope.bodyText.copyWith(fontWeight: FontWeight.w600),
+                  ),
+                ),
+                if (feature['show_edit_icon'] == true && !down) EditIcon(scope),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
