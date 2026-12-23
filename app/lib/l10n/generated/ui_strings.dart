@@ -3866,7 +3866,7 @@ class UiStrings {
   String get nativeDashboardsHeader => _msg('nativeDashboardsHeader');
   String get nativeDashboardsFooter => _msg('nativeDashboardsFooter');
   String get nativeDashboardsMiniGraph => _msg('nativeDashboardsMiniGraph');
-  String get nativeDashboardsMiniGraphHint => _msg('nativeDashboardsMiniGraphHint');
+  String get nativeDashboardsMiniGraphKindsHint => _msg('nativeDashboardsMiniGraphKindsHint');
   String get nativeDashboardsClockWeather => _msg('nativeDashboardsClockWeather');
   String get nativeDashboardsClockWeatherHint => _msg('nativeDashboardsClockWeatherHint');
   String get nativeDashboardsHoursToShow => _msg('nativeDashboardsHoursToShow');
@@ -4287,6 +4287,14 @@ class UiStrings {
   String get nativeDashboardsGraphLabelsRight => _msg('nativeDashboardsGraphLabelsRight');
   String get nativeDashboardsGraphLegendUnder => _msg('nativeDashboardsGraphLegendUnder');
   String get nativeDashboardsGraphDashed => _msg('nativeDashboardsGraphDashed');
+  String get nativeDashboardsGraphKind => _msg('nativeDashboardsGraphKind');
+  String get nativeDashboardsGraphLine => _msg('nativeDashboardsGraphLine');
+  String get nativeDashboardsGraphBars => _msg('nativeDashboardsGraphBars');
+  String get nativeDashboardsGraphStacked => _msg('nativeDashboardsGraphStacked');
+  String get nativeDashboardsGraphBarTime => _msg('nativeDashboardsGraphBarTime');
+  String get nativeDashboardsGraphOneDay => _msg('nativeDashboardsGraphOneDay');
+  String get nativeDashboardsGraphBarValue => _msg('nativeDashboardsGraphBarValue');
+  String get nativeDashboardsGraphBarColor => _msg('nativeDashboardsGraphBarColor');
   String get nativeDashboardsGraphShade => _msg('nativeDashboardsGraphShade');
   String get nativeDashboardsGraphRangeFrom => _msg('nativeDashboardsGraphRangeFrom');
   String get nativeDashboardsGraphRangeTo => _msg('nativeDashboardsGraphRangeTo');

@@ -48370,8 +48370,8 @@
       "remoteAdmin": []
     }
   },
-  "nativeDashboardsMiniGraphHint": "Датчики та їхня історія у вигляді ліній",
-  "@nativeDashboardsMiniGraphHint": {
+  "nativeDashboardsMiniGraphKindsHint": "Датчики та їхня історія у вигляді ліній або стовпців",
+  "@nativeDashboardsMiniGraphKindsHint": {
     "context": "Native Dashboards:Editor",
     "description": "Line under Mini graph in the Add card picker.",
     "x-locations": {
@@ -53829,6 +53829,110 @@
   "@nativeDashboardsGraphDashed": {
     "context": "Native Dashboards:Editor",
     "description": "Mini graph card: which of its entities have a dashed line. The choices are the names of the entities.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsGraphKind": "Тип діаграми",
+  "@nativeDashboardsGraphKind": {
+    "context": "Native Dashboards:Editor",
+    "description": "Mini graph card: whether the history is drawn as lines or as bars. The choices are Line and Bars.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsGraphLine": "Лінія",
+  "@nativeDashboardsGraphLine": {
+    "context": "Native Dashboards:Editor",
+    "description": "Choice of Graph type on a Mini graph card: the history as a line.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsGraphBars": "Стовпці",
+  "@nativeDashboardsGraphBars": {
+    "context": "Native Dashboards:Editor",
+    "description": "Choice of Graph type on a Mini graph card: the history as bars, one for each hour or day.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsGraphStacked": "Складати стовпці",
+  "@nativeDashboardsGraphStacked": {
+    "context": "Native Dashboards:Editor",
+    "description": "Switch on a Mini graph card drawn as bars with several entities: their bars stand on top of each other instead of side by side.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsGraphBarTime": "Час на стовпець",
+  "@nativeDashboardsGraphBarTime": {
+    "context": "Native Dashboards:Editor",
+    "description": "Mini graph card drawn as bars: how much time each bar covers, such as 15 min, 1 h or 1 day.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsGraphOneDay": "1 день",
+  "@nativeDashboardsGraphOneDay": {
+    "context": "Native Dashboards:Editor",
+    "description": "Choice of Time per bar on a Mini graph card: a bar for each day. Beside choices such as 30 min and 4 h.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsGraphBarValue": "Кожен стовпець показує",
+  "@nativeDashboardsGraphBarValue": {
+    "context": "Native Dashboards:Editor",
+    "description": "Mini graph card drawn as bars: which of the readings of its time a bar shows. The choices are the average, the highest, the lowest, the first and the last.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsGraphBarColor": "Колір стовпців",
+  "@nativeDashboardsGraphBarColor": {
+    "context": "Native Dashboards:Editor",
+    "description": "Mini graph card drawn as bars: the color of the bars.",
     "x-locations": {
       "device": [
         "Native dashboard in edit mode"

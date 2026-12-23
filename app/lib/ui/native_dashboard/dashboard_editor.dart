@@ -105,7 +105,7 @@ String _cardTypeHint(BuildContext context, String type) {
     'swipe' => l.nativeDashboardsSwipeHint,
     'tabs' => l.nativeDashboardsTabsHint,
     'heading' => l.nativeDashboardsHeadingHint,
-    'mini-graph' => l.nativeDashboardsMiniGraphHint,
+    'mini-graph' => l.nativeDashboardsMiniGraphKindsHint,
     'clock-weather' => l.nativeDashboardsClockWeatherHint,
     'picture-entity' => l.nativeDashboardsCameraHint,
     'cover' => l.nativeDashboardsCoverHint,

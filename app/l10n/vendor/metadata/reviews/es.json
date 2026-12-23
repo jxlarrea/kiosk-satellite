@@ -31563,5 +31563,50 @@
     "source": "ddf4ab0582fe3fe12de8f3c77abd15f0ae8f2f82cf677dd3ee99c3929415edca",
     "translation": "22185160aba5f273e2afcb8424e25738dbe6645f9d18ca8eca3b0f0a83d688a5",
     "author": "Xavier Larrea"
+  },
+  "nativeDashboardsGraphBarValue": {
+    "source": "6f469efc84d7598d5bf3cd7f0f87e403f05ee2fcd64adb46b8d2b4f8dc4eaf21",
+    "translation": "f913a66b5599b46d753d51b5937ba96deccb0bece66da371bc259606b3f02887",
+    "author": "Xavier Larrea"
+  },
+  "nativeDashboardsMiniGraphKindsHint": {
+    "source": "8f9cb7ea23120e2158630faa33dea152d774dafbcdde2259401d6a5c50d6f00d",
+    "translation": "32b8b0eb9f34736fecf475d87779eb7234ffbe47a9d7d9014e53979337c95358",
+    "author": "Xavier Larrea"
+  },
+  "nativeDashboardsGraphLine": {
+    "source": "37d4d44d41d084fd9cdb8b4bb560899140c7130f0fa152356949e58963acdcb5",
+    "translation": "0ae1ea31051ce2ac1b99feaabc181c3043cf6da2459379d340adbbdc0376d610",
+    "author": "Xavier Larrea"
+  },
+  "nativeDashboardsGraphOneDay": {
+    "source": "ef861fad7f1d35fe1e8d395d93ac45c24308bc904410e5889b51798701cbfa0b",
+    "translation": "95700f461439c838e7b8d1b88fc52c9de4e61c72946e769fa6c14794dcb50fa6",
+    "author": "Xavier Larrea"
+  },
+  "nativeDashboardsGraphBarTime": {
+    "source": "599a808c55792660386f5880b591a8a71b7c6d663c38d700b75af69761cb7b24",
+    "translation": "a26841b646337a905bb29400625f76f5d3f6dc0d253cf0b4ddb7a7e6f1353925",
+    "author": "Xavier Larrea"
+  },
+  "nativeDashboardsGraphBarColor": {
+    "source": "866b4e86ab35a7419ad676e011b2cf5d8c1412e5adbbc64f2efcbb32096e6fa8",
+    "translation": "8eea720eed4e27ec4e50030379e59a82b39dd49e5b10e667cbc22e384248fded",
+    "author": "Xavier Larrea"
+  },
+  "nativeDashboardsGraphBars": {
+    "source": "1fb9c3994c592e36e0957e8bc3a5385aaeee4d44ecadaea73c6ddefa9bb2cb7b",
+    "translation": "277d0a64abbd30835eeb100887db67921f8741eb52993987f203390712fa63c7",
+    "author": "Xavier Larrea"
+  },
+  "nativeDashboardsGraphKind": {
+    "source": "cac063cc8f2173f7f8b24284e6efa1f9246c802753a563154e5e0c50116de27f",
+    "translation": "1ee99e74c5acd02c67ca6cff77ebea546268d316dcbedd3560d4e785ad891fc8",
+    "author": "Xavier Larrea"
+  },
+  "nativeDashboardsGraphStacked": {
+    "source": "d13f27f9689db9571154f0a8f00e44dccb04f2b0dbee64a289ea9ebbab61f90d",
+    "translation": "1cd0c139a455163693c1ea0fdfaf909c581a7a1b5b9655ba682d6fc821f12b9c",
+    "author": "Xavier Larrea"
   }
 }

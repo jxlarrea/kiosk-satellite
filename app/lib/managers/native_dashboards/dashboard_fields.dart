@@ -827,10 +827,13 @@ final Map<String, Map<String, Field>> cardFields = {
       'm',
       shape: {'from': _number, 'to': _number, 'name': _text},
     ),
+    'stacked': _flag,
     'labels_side': const Field('s', values: ['left', 'right']),
     'legend_position': const Field('s', values: ['row', 'state']),
     'hours_to_show': const Field('n', min: 0.1, max: maxHistoryHours),
     'points_per_hour': const Field('n', min: 0.001, max: 3600),
+    // A point or bar for each hour or day instead of `points_per_hour`.
+    'group_by': const Field('s', values: ['interval', 'hour', 'date']),
     'aggregate_func': const Field(
       's',
       values: ['avg', 'max', 'min', 'first', 'last'],

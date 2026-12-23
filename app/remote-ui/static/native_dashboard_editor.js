@@ -68,7 +68,7 @@ const CARD_TEXT = {
   swipe: ['nativeDashboardsSwipe', 'nativeDashboardsSwipeHint'],
   tabs: ['nativeDashboardsTabs', 'nativeDashboardsTabsHint'],
   entities: ['settingScreensaverGlanceEntitiesTitle', 'nativeDashboardsEntitiesHint'],
-  'mini-graph': ['nativeDashboardsMiniGraph', 'nativeDashboardsMiniGraphHint'],
+  'mini-graph': ['nativeDashboardsMiniGraph', 'nativeDashboardsMiniGraphKindsHint'],
   'clock-weather': ['nativeDashboardsClockWeather', 'nativeDashboardsClockWeatherHint'],
   clock: ['nativeDashboardsDigitalClock', 'nativeDashboardsDigitalClockHint'],
   'mini-media-player': ['nativeDashboardsMiniMediaPlayer', 'nativeDashboardsMiniMediaPlayerHint'],

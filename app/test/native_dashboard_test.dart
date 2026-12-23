@@ -4493,6 +4493,7 @@ void main() {
       await tester.pump();
       expect((thresholds()[1] as Map)['value'], 3000);
       await tester.ensureVisible(find.text('Add color'));
+      await tester.pump();
       await tester.tap(find.text('Add color'));
       await tester.pumpAndSettle();
       expect(thresholds(), hasLength(3));

@@ -1032,7 +1032,12 @@ void main() {
               'type': 'mini-graph',
               'entities': [
                 {'entity': 'sensor.temp', 'name': long, 'show_state': true},
-                {'entity': 'sensor.hum', 'name': 'Hall', 'show_state': true},
+                {
+                  'entity': 'sensor.hum',
+                  'name': 'Hall',
+                  // A hidden value leaves the names a row of their own.
+                  'show_state': position == 'state',
+                },
               ],
               'show': {'name': false},
               'shade_entity': 'climate.ac',
@@ -1085,7 +1090,7 @@ void main() {
       double? usual;
       for (final config in <Map<String, Object?>>[
         {},
-        {'legend_position': 'state'},
+        {'legend_position': 'row'},
         {'legend_position': 'state', 'show_background': false},
         {'shade_entity': 'climate.ac'},
         {
@@ -1116,8 +1121,119 @@ void main() {
       }
     });
 
+    testWidgets('names start or end where their values do', (tester) async {
+      for (final skin in _skins) {
+        for (final (align, shown) in [
+          (null, true),
+          ('center', true),
+          ('right', true),
+          (null, false),
+          ('right', false),
+        ]) {
+          final reason = '$skin $align $shown';
+          await pump(
+            tester,
+            {
+              'type': 'mini-graph',
+              'entities': [
+                {'entity': 'sensor.temp', 'name': 'One'},
+                {
+                  'entity': 'sensor.hum',
+                  'name': 'Another one',
+                  if (!shown) 'show_state': false,
+                },
+              ],
+              'align_state': ?align,
+              'show': {'name': false, 'graph': 'bar'},
+            },
+            skin: skin,
+            width: 420,
+          );
+          expect(tester.takeException(), isNull, reason: reason);
+          Rect column(String text) => tester.getRect(
+            find
+                .ancestor(of: find.text(text), matching: find.byType(Row))
+                .first,
+          );
+          final value = column('27.4'), one = column('One');
+          final another = column('Another one');
+          expect(one.top, greaterThan(value.top), reason: reason);
+          expect(another.top, closeTo(one.top, .5), reason: reason);
+          if (!shown) {
+            // A row of its own, from the same edge.
+            align == 'right'
+                ? expect(another.right, closeTo(value.right, 1), reason: reason)
+                : expect(one.left, closeTo(value.left, 1), reason: reason);
+            continue;
+          }
+          for (final (v, n) in [(value, one), (column('46'), another)]) {
+            final (a, b) = switch (align) {
+              'center' => (v.center.dx, n.center.dx),
+              'right' => (v.right, n.right),
+              _ => (v.left, n.left),
+            };
+            expect(b, closeTo(a, 1), reason: reason);
+          }
+        }
+      }
+    });
+
+    test('names are under the values of several entities', () {
+      expect(
+        graphNamesUnder({
+          'entities': ['a', 'b'],
+        }),
+        isTrue,
+      );
+      expect(
+        graphNamesUnder({
+          'entities': ['a'],
+        }),
+        isFalse,
+      );
+      expect(
+        graphNamesUnder({
+          'entities': ['a', 'b'],
+          'legend_position': 'row',
+        }),
+        isTrue,
+      );
+      expect(
+        graphNamesUnder({
+          'entities': ['a'],
+          'legend_position': 'state',
+        }),
+        isTrue,
+      );
+      expect(
+        graphNamesUnder({
+          'entities': [
+            'a',
+            {'entity': 'b', 'show_state': false},
+          ],
+        }),
+        isFalse,
+      );
+    });
+
     testWidgets('its settings', (tester) async {
       await pump(tester, {'type': 'heading', 'heading': 'A'});
+      final one = <String, Object?>{
+        'type': 'mini-graph',
+        'entities': ['sensor.temp'],
+      };
+      expect(rows(one)['legend_position']!.value, isFalse);
+      final under = rows(one)['legend_position']!.apply!(true);
+      expect(under['legend_position'], 'state');
+      expect(rows(under)['legend_position']!.apply!(false), one);
+      // Names are always under the values of several entities.
+      expect(
+        rows({
+          ...one,
+          'entities': ['sensor.temp', 'sensor.hum'],
+        }).keys,
+        isNot(contains('legend_position')),
+      );
       final card = <String, Object?>{
         'type': 'mini-graph',
         'entities': [

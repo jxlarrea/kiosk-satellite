@@ -32,7 +32,7 @@ import 'dashboard_theme.dart';
 import 'energy_flow_settings.dart';
 import 'gauge_card.dart' show gaugeSegments, gaugeStyle;
 import 'gradient_field.dart' show gradientChoices, gradientInfo;
-import 'graph_cards.dart' show graphBand;
+import 'graph_cards.dart' show graphAllValues, graphBand;
 import 'holder_cards.dart' show tabLabel;
 import 'tile_features.dart' show alarmModesOf;
 import 'timers_card.dart';
@@ -3003,14 +3003,46 @@ List<SettingGroup> cardSettings(
   ];
 
   final show = mapOf(card['show']);
+  // What only lines have is left out for bars.
+  final bars = show['graph'] == 'bar';
+  final daily = card['group_by'] == 'date';
   final graph = [
+    // mini-graph-card's `show.graph`.
+    SettingRow(
+      id: 'graph_type',
+      kind: 'choice',
+      title: l.nativeDashboardsGraphKind,
+      value: bars ? 'bar' : 'line',
+      options: [
+        ('line', l.nativeDashboardsGraphLine),
+        ('bar', l.nativeDashboardsGraphBars),
+      ],
+      apply: (v) {
+        final next = {...show}..remove('graph');
+        if (v == 'bar') next['graph'] = 'bar';
+        return withField(
+          // Lines have their points by the hour.
+          v == 'bar' ? card : withField(card, 'group_by', null),
+          'show',
+          next.isEmpty ? null : next,
+        );
+      },
+    ),
+    if (bars && listOf(card['entities']).length > 1)
+      toggle(
+        'stacked',
+        l.nativeDashboardsGraphStacked,
+        on: card['stacked'] == true,
+        store: (v) => v ? true : null,
+      ),
     SettingRow(
       id: 'hours_to_show',
       kind: 'step',
       title: l.nativeDashboardsHoursToShow,
       value: number('hours_to_show', 24),
-      min: 1,
+      min: bars && daily ? 24 : 1,
       max: 168,
+      step: bars && daily ? 24 : 1,
       // mini-graph-card's defaults are left out.
       apply: (v) => set('hours_to_show', v == 24 ? null : v),
     ),
@@ -3078,21 +3110,24 @@ List<SettingGroup> cardSettings(
           return next;
         },
       ),
-    SettingRow(
-      id: 'line_width',
-      kind: 'step',
-      title: l.nativeDashboardsLineWidth,
-      value: number('line_width', 5),
-      min: 1,
-      max: 10,
-      apply: (v) => set('line_width', v == 5 ? null : v),
-    ),
+    if (!bars)
+      SettingRow(
+        id: 'line_width',
+        kind: 'step',
+        title: l.nativeDashboardsLineWidth,
+        value: number('line_width', 5),
+        min: 1,
+        max: 10,
+        apply: (v) => set('line_width', v == 5 ? null : v),
+      ),
     // The first line's color when it has none of its own and no colors
     // by value apply.
     SettingRow(
       id: 'line_color',
       kind: 'color',
-      title: l.nativeDashboardsLineColor,
+      title: bars
+          ? l.nativeDashboardsGraphBarColor
+          : l.nativeDashboardsLineColor,
       value: switch (card['line_color']) {
         final List list when list.isNotEmpty => '${list.first}',
         final String c => c,
@@ -3125,32 +3160,71 @@ List<SettingGroup> cardSettings(
             : null,
       ),
     ),
-    SettingRow(
-      id: 'points_per_hour',
-      kind: 'select',
-      title: l.nativeDashboardsPointsPerHour,
-      value: switch (card['points_per_hour']) {
-        final num n when n == n.roundToDouble() => '${n.round()}',
-        final num n => '$n',
-        _ => '0.5',
-      },
-      options: [
-        for (final n in const ['0.5', '1', '2', '4', '6', '12', '30', '60'])
-          (n, n),
-      ],
-      // mini-graph-card's default, one point each two hours, left out.
-      apply: (v) {
-        final n = num.tryParse('$v');
-        return set(
-          'points_per_hour',
-          n == null || n == 0.5 ? null : (n == n.round() ? n.round() : n),
-        );
-      },
-    ),
+    if (bars)
+      SettingRow(
+        id: 'bar_time',
+        kind: 'select',
+        title: l.nativeDashboardsGraphBarTime,
+        value: switch (card['group_by']) {
+          'date' => 'date',
+          'hour' => '1',
+          _ => switch (card['points_per_hour']) {
+            final num n when n == n.roundToDouble() => '${n.round()}',
+            final num n => '$n',
+            _ => '0.5',
+          },
+        },
+        options: [
+          for (final minutes in const [5, 10, 15, 30])
+            ('${60 ~/ minutes}', l.nativeDashboardsTimerMinutes('$minutes')),
+          for (final (n, hours) in const [('1', 1), ('0.5', 2), ('0.25', 4)])
+            (n, l.nativeDashboardsTimerHours('$hours')),
+          ('date', l.nativeDashboardsGraphOneDay),
+        ],
+        // A bar for each day takes days to show.
+        apply: (v) {
+          final n = num.tryParse('$v');
+          var next = withField(card, 'group_by', v == 'date' ? 'date' : null);
+          next = withField(
+            next,
+            'points_per_hour',
+            n == null || n == 0.5 ? null : (n == n.round() ? n.round() : n),
+          );
+          return v == 'date' && number('hours_to_show', 24) < 48
+              ? withField(next, 'hours_to_show', 168)
+              : next;
+        },
+      )
+    else
+      SettingRow(
+        id: 'points_per_hour',
+        kind: 'select',
+        title: l.nativeDashboardsPointsPerHour,
+        value: switch (card['points_per_hour']) {
+          final num n when n == n.roundToDouble() => '${n.round()}',
+          final num n => '$n',
+          _ => '0.5',
+        },
+        options: [
+          for (final n in const ['0.5', '1', '2', '4', '6', '12', '30', '60'])
+            (n, n),
+        ],
+        // mini-graph-card's default, one point each two hours, left out.
+        apply: (v) {
+          final n = num.tryParse('$v');
+          return withField(
+            withField(card, 'group_by', null),
+            'points_per_hour',
+            n == null || n == 0.5 ? null : (n == n.round() ? n.round() : n),
+          );
+        },
+      ),
     SettingRow(
       id: 'aggregate_func',
       kind: 'select',
-      title: l.nativeDashboardsPointValue,
+      title: bars
+          ? l.nativeDashboardsGraphBarValue
+          : l.nativeDashboardsPointValue,
       value: switch (card['aggregate_func']) {
         'max' || 'min' || 'first' || 'last' => '${card['aggregate_func']}',
         _ => 'avg',
@@ -3226,15 +3300,20 @@ List<SettingGroup> cardSettings(
         ('icon', l.intercomCallButtonIcon),
         ('state', l.nativeDashboardsInfoState),
         ('legend', l.nativeDashboardsLegend),
-        ('fill', l.nativeDashboardsFill),
+        if (!bars) ('fill', l.nativeDashboardsFill),
         ('extrema', l.nativeDashboardsGraphExtrema),
         ('average', l.nativeDashboardsGraphAverageShown),
         ('labels', l.nativeDashboardsGraphValueLabels),
         ('time_labels', l.nativeDashboardsGraphTimeLabels),
-        ('latest', l.nativeDashboardsGraphLatest),
+        if (!bars) ('latest', l.nativeDashboardsGraphLatest),
       ],
       apply: (v) {
-        final on = {if (v is List) ...v.map((e) => '$e')};
+        final on = {
+          if (v is List) ...v.map((e) => '$e'),
+          // Not offered for bars, and kept as they are for lines.
+          if (bars && show['fill'] != false) 'fill',
+          if (bars && show['latest'] == true) 'latest',
+        };
         final next = {
           ...show,
           for (final key in const ['name', 'icon', 'state', 'legend', 'fill'])
@@ -3251,12 +3330,13 @@ List<SettingGroup> cardSettings(
         return set('show', next.isEmpty ? null : next);
       },
     ),
-    toggle(
-      'smoothing',
-      l.nativeDashboardsSmoothing,
-      on: card['smoothing'] != false,
-      store: (v) => v ? null : false,
-    ),
+    if (!bars)
+      toggle(
+        'smoothing',
+        l.nativeDashboardsSmoothing,
+        on: card['smoothing'] != false,
+        store: (v) => v ? null : false,
+      ),
     if (show['labels'] == true)
       toggle(
         'labels_side',
@@ -3264,14 +3344,18 @@ List<SettingGroup> cardSettings(
         on: card['labels_side'] == 'right',
         store: (v) => v ? 'right' : null,
       ),
-    if (show['state'] != false && show['legend'] != false)
+    // Several entities that all show their value always have it so.
+    if (show['state'] != false &&
+        show['legend'] != false &&
+        !graphAllValues(card))
       toggle(
         'legend_position',
         l.nativeDashboardsGraphLegendUnder,
         on: card['legend_position'] == 'state',
         store: (v) => v ? 'state' : null,
       ),
-    if (entityNames(card['entities']) case final lines when lines.isNotEmpty)
+    if (entityNames(card['entities']) case final lines
+        when lines.isNotEmpty && !bars)
       SettingRow(
         id: 'dashed',
         kind: 'chips',

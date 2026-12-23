@@ -515,10 +515,37 @@ More options mark up the graph. All are off by default:
 
 - **Dot on the latest reading** under **Show** puts a dot at the end of each line.
 - **Value labels on the right** puts the value labels in a column beside the graph instead of over its left edge.
-- **Names under values** shows each line's name under its value, with a piece of the line, in place of the legend row.
+- **Names under values** shows each name under its value in place of the legend row. A card with several entities that all show their value always has them there, so the option does not show for it.
 - **Dashed lines** picks the entities drawn with a dashed line, such as the temperature outside beside the one inside. Nothing is filled under a dashed line.
 - **Shade while on** picks an entity whose time on is shaded behind the lines, such as an air conditioner on a temperature graph.
 - **Range from** and **Range to** shade a range of values across the graph, such as 22 to 25 for a comfortable room. **Range name** is written inside it.
+
+#### Bar charts
+
+Set **Graph type** to **Bars** to draw the history as bars instead of lines. It suits readings such as energy, rain or steps. Several sensors stand side by side in their own colors.
+
+- **Time per bar** is how much time each bar covers, from 5 minutes to 1 day. Bars start on the clock, such as at whole hours, and the ones for a day start at midnight. The last bar covers the time up to now.
+- **Stack bars** puts the bars of several sensors on top of each other instead of side by side, so a stack is as tall as their sum. Use it for parts of a whole in one unit, such as the power of each circuit. The first entity is at the bottom.
+- **Each bar shows** picks the average, highest, lowest, first or last reading of that time. For a sensor that counts up through the day, such as today's energy, pick **Highest** with **1 day** to see each day's total.
+- The scale starts at zero. When the readings are all far from zero, such as a room between 20 and 24 degrees, it starts just under the lowest one so the bars don't all look the same. Set **Min** to 0 to always start at zero.
+- Readings under zero hang below the zero line, such as power sent to the grid.
+- With **Colors by value**, each bar has the color of its own value.
+- Value labels stand beside the bars, not over them.
+
+The number of bars comes from **Hours to show** and **Time per bar**, so 24 hours at 1 h is 24 bars. A bar for each day goes back a week at most in the editor. **Line width**, **Smoothing**, **Fill**, **Dashed lines** and **Dot on the latest reading** are for lines only.
+
+In the code editor this is mini-graph-card's `show: graph: bar`, with `points_per_hour` or `group_by` for the time per bar. `stacked: true` stacks the bars. For example, a bar for each day:
+
+```yaml
+type: mini-graph
+entities: [sensor.energy_today]
+hours_to_show: 168
+group_by: date
+aggregate_func: max
+show:
+  graph: bar
+  time_labels: true
+```
 
 ### Maps
 

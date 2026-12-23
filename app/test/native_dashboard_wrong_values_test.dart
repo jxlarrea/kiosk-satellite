@@ -340,6 +340,8 @@ final _samples = <String, Map<String, Object?>>{
     ],
     'hours_to_show': 24,
     'points_per_hour': 2,
+    'group_by': 'date',
+    'stacked': true,
     'aggregate_func': 'max',
     'decimals': 1,
     'line_width': 4,
