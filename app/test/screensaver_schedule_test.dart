@@ -131,12 +131,12 @@ void main() {
         '(issue #437)', () {
       final entries = parseScreensaverSchedule(
         '[{"at":"08:00","mode":"clock","screen_off":0},'
-        '{"at":"20:00","mode":"black","screen_off":90},'
+        '{"at":"20:00","mode":"black","screen_off":150},'
         '{"at":"22:00","mode":"black","screen_off":"10"},'
         '{"at":"23:00","mode":"black"}]',
       );
       expect(entries[0]['screen_off'], 0);
-      expect(entries[1]['screen_off'], 60);
+      expect(entries[1]['screen_off'], 120);
       expect(entries[1]['screen_off'], isA<int>());
       expect(entries[2].containsKey('screen_off'), isFalse);
       expect(entries[3].containsKey('screen_off'), isFalse);

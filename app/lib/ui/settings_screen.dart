@@ -6064,9 +6064,9 @@ class _ScheduleEditorState extends State<_ScheduleEditor> {
                           ),
                           Expanded(
                             child: Slider(
-                              value: screenOff.clamp(0, 60).toDouble(),
-                              max: 60,
-                              divisions: 60,
+                              value: screenOff.clamp(0, 120).toDouble(),
+                              max: 120,
+                              divisions: 120,
                               onChangeStart: (_) => screenOffBefore = screenOff,
                               onChanged: (v) => setDialogState(
                                 () => entry['screen_off'] = v.round(),

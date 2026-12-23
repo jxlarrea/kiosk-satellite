@@ -31,7 +31,7 @@ setting('screensaver.clock_font_weight','black','select','Clock screensaver',opt
  optionLabels={'black':'Black'},optionMessageIds={'black':'screensaverFontBlack'})
 setting('screensaver.clock_color','250,250,250','string','Clock screensaver')
 setting('screensaver.clock_background_refresh',0,'number','Clock screensaver')
-setting('screensaver.screen_off_minutes',0,'number',min=0,max=60,step=1)
+setting('screensaver.screen_off_minutes',0,'number',min=0,max=120,step=1)
 setting('screensaver.screen_off_black',False,dependsOn='screensaver.screen_off_minutes',dependsOnValue={'gt':0})
 setting('screensaver.schedule_enabled',True,subpage='Scheduled Screensavers')
 original={'at':'19:00','mode':'black','brightness':.2,'motion':False,'screen_off':5,'person':True}

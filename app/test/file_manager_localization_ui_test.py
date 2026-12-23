@@ -153,7 +153,7 @@ try:
         page.evaluate("""async()=>{
           const {settingRow}=await import('/static/rows.js');
           const host=document.createElement('div');host.id='audit-controls';document.body.appendChild(host);
-          host.appendChild(settingRow({key:'screensaver.screen_off_minutes',type:'number',title:'Screen off',description:'',value:0,min:0,max:60,step:1}));
+          host.appendChild(settingRow({key:'screensaver.screen_off_minutes',type:'number',title:'Screen off',description:'',value:0,min:0,max:120,step:1}));
           host.appendChild(settingRow({key:'remote.enabled',type:'boolean',title:'Remote',description:'',value:true}));
         }""")
         host=page.locator('#audit-controls')

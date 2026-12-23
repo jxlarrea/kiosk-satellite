@@ -77,7 +77,7 @@ List<Map<String, Object?>> parseScreensaverSchedule(String json) {
         // absent follows the slider outside the schedule, 0 keeps the
         // panel on for this entry's hours even when that slider is set.
         if (e['screen_off'] is num)
-          'screen_off': (e['screen_off'] as num).clamp(0, 60).toInt(),
+          'screen_off': (e['screen_off'] as num).clamp(0, 120).toInt(),
       });
     }
     entries.sort(

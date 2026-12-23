@@ -2495,7 +2495,7 @@ void main() {
       expect(screenOff['deviceClass'], 'duration');
       expect(screenOff['mode'], 2);
       expect(screenOff['min'], 0);
-      expect(screenOff['max'], 60);
+      expect(screenOff['max'], 120);
       expect(screenOff['step'], 1);
       expect(screenOff['category'], 1);
       await attach();
@@ -2504,8 +2504,8 @@ void main() {
       expect(settings.get(defs.screensaverScreenOffMinutes), 15);
       await Future<void>.delayed(const Duration(milliseconds: 20));
       expect(pushed, contains(('screensaver_screen_off_after', 15)));
-      await surface.handleCommand('screensaver_screen_off_after', 90.0);
-      expect(settings.get(defs.screensaverScreenOffMinutes), 60);
+      await surface.handleCommand('screensaver_screen_off_after', 150.0);
+      expect(settings.get(defs.screensaverScreenOffMinutes), 120);
       await surface.handleCommand('screensaver_screen_off_after', -1.0);
       expect(settings.get(defs.screensaverScreenOffMinutes), 0);
     },

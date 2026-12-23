@@ -458,7 +458,7 @@ class EspEntitySurface {
       def: defs.screensaverScreenOffMinutes,
       fraction: false,
       min: 0,
-      max: 60,
+      max: 120,
       step: 1,
       unit: 'min',
       deviceClass: 'duration',

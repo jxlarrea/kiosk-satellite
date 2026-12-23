@@ -5800,7 +5800,7 @@ const screensaverScreenOffMinutes = SettingDef<num>(
   type: SettingType.number,
   defaultValue: 0,
   min: 0,
-  max: 60,
+  max: 120,
   step: 1,
   unit: ' min',
   title: 'Turn screen off after',
@@ -7268,7 +7268,7 @@ const screensaverScheduleEnabled = SettingDef<bool>(
 );
 
 /// JSON list of `{"at": "HH:MM", "mode": "...", "brightness": 0..1,
-/// "screen_off": 0..60}` entries, kept sorted by time. Each entry applies
+/// "screen_off": 0..120}` entries, kept sorted by time. Each entry applies
 /// from its time until the next entry's; the latest entry of the day
 /// carries over past midnight. The brightness, when present, overrides the
 /// global screensaver brightness while the entry is active; absent (issue
