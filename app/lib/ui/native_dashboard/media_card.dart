@@ -394,12 +394,24 @@ class _MiniMediaPlayerCardState extends State<MiniMediaPlayerCard> {
     // loud for a volume and a track position, so they take it half
     // blended into the card, the knob a little stronger to stay found.
     final quiet = t.id == 'default' && t.haColors && !t.dark;
+    // Linen's slider fill is close to its card by day, so there they are
+    // darker shades of the card.
+    final shaded = t.linen && t.lifted && !t.dark && !behind;
     final fill = behind
         ? Colors.white
         : quiet
         ? Color.lerp(t.card, t.primary, .5)!
+        : shaded
+        ? Color.lerp(t.card, t.text, .4)!
         : ctl.sliderFill(t.primary);
-    final knob = quiet ? Color.lerp(t.card, t.primary, .7)! : fill;
+    final knob = quiet
+        ? Color.lerp(t.card, t.primary, .7)!
+        : shaded
+        ? Color.lerp(t.card, t.text, .6)!
+        : fill;
+    // The progress is the card's bottom edge. Linen's off-white track is
+    // the page's color by day and would cut the card off there.
+    final edge = shaded && !apart;
     // The artwork and the track open the full screen player, or a Home
     // Assistant media player's more info.
     final open = now == null
@@ -728,7 +740,11 @@ class _MiniMediaPlayerCardState extends State<MiniMediaPlayerCard> {
             child: CustomPaint(
               painter: _ProgressBar(
                 value: now == null ? 0 : _progress(now),
-                track: now == null ? const Color(0x00000000) : track,
+                track: now == null
+                    ? const Color(0x00000000)
+                    : edge
+                    ? Color.lerp(t.card, t.text, .1)!
+                    : track,
                 fill: fill,
                 round: apart,
               ),

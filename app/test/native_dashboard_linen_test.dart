@@ -286,6 +286,52 @@ void main() {
       );
     });
 
+    testWidgets(
+      'a Mini media player has its levels in shades of the card by day',
+      (tester) async {
+        manager.entities.applyCompressed({
+          'a': {
+            'media_player.den': e('playing', {
+              'friendly_name': 'Den speaker',
+              'supported_features': 16437,
+              'media_title': 'Teardrop',
+              'media_duration': 330,
+              'media_position': 60,
+            'volume_level': .3,
+            }),
+          },
+        });
+        await pump(tester, {
+          'type': 'mini-media-player',
+          'entity': 'media_player.den',
+        }, width: 360);
+        final t = theme.forCards;
+        final track = Color.lerp(t.card, t.text, .1)!;
+        expect(track.computeLuminance(), lessThan(t.card.computeLuminance()));
+        expect(
+          find.byWidgetPredicate(
+            (w) =>
+                w is CustomPaint &&
+                '${w.painter.runtimeType}' == '_ProgressBar',
+          ),
+          paints
+            ..rect(color: track)
+            ..rect(color: Color.lerp(t.card, t.text, .4)),
+        );
+        expect(
+          find.byWidgetPredicate(
+            (w) =>
+                w is CustomPaint &&
+                '${w.painter.runtimeType}' == '_VolumePainter',
+          ),
+          paints
+            ..rrect(color: t.box)
+            ..rrect(color: Color.lerp(t.card, t.text, .4))
+            ..circle(color: Color.lerp(t.card, t.text, .6)),
+        );
+      },
+    );
+
     testWidgets('text reads on every surface', (tester) async {
       for (final brightness in Brightness.values) {
         await pump(tester, {
