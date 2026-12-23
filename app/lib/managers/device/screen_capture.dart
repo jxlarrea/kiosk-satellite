@@ -1,8 +1,11 @@
 import 'dart:async';
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
-import 'package:flutter/painting.dart';
+import 'package:device_info_plus/device_info_plus.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
 
 /// A generated stand-in for the one thing no capture can show: a panel that
 /// is truly powered off. With the display dark nothing composites frames,
@@ -46,6 +49,64 @@ Future<Uint8List> screenOffPlaceholder({int width = 1280}) async {
 /// fall back to the WebView's own main-thread, page-only capture.
 class ScreenCapture {
   static const _channel = MethodChannel('kiosk_satellite/screen_capture');
+  static const _image = MethodChannel('kiosk_satellite/image');
+
+  /// On the boundary around the whole app (main.dart), for [captureFlutter].
+  static final flutterKey = GlobalKey();
+
+  @visibleForTesting
+  static int? sdkInt;
+
+  /// Android 7 has no PixelCopy, so [capture] never answers there.
+  static Future<bool> _hasPixelCopy() async {
+    try {
+      sdkInt ??= (await DeviceInfoPlugin().androidInfo).version.sdkInt;
+    } catch (_) {
+      return true; // Not Android (tests).
+    }
+    return sdkInt! >= 26;
+  }
+
+  /// What Flutter itself draws, as JPEG, for Android 7 only (issue #2120).
+  /// A WebView is not part of the picture, so this is for a screen that no
+  /// page shows on. Null on Android 8 and later, where [capture] covers it.
+  static Future<Uint8List?> captureFlutter({
+    int width = 1280,
+    int quality = 80,
+  }) async {
+    if (await _hasPixelCopy()) return null;
+    try {
+      final context = flutterKey.currentContext;
+      final boundary = context?.findRenderObject();
+      if (context == null ||
+          !context.mounted ||
+          boundary is! RenderRepaintBoundary ||
+          boundary.size.isEmpty) {
+        return null;
+      }
+      final image = await boundary.toImage(
+        // Never above the panel's own resolution, like the native copy.
+        pixelRatio: math.min(
+          width / boundary.size.width,
+          View.of(context).devicePixelRatio,
+        ),
+      );
+      try {
+        final raw = await image.toByteData(format: ui.ImageByteFormat.rawRgba);
+        if (raw == null) return null;
+        return await _image.invokeMethod<Uint8List>('encodeJpeg', {
+          'rgba': raw.buffer.asUint8List(),
+          'width': image.width,
+          'height': image.height,
+          'quality': quality,
+        });
+      } finally {
+        image.dispose();
+      }
+    } catch (_) {
+      return null;
+    }
+  }
 
   static Future<Uint8List?> capture({
     int width = 1280,

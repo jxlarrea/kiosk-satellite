@@ -16,6 +16,7 @@ import 'core/frame_watchdog.dart';
 import 'core/headless.dart';
 import 'core/ha_http_overrides.dart';
 import 'core/user_authorities.dart';
+import 'managers/device/screen_capture.dart';
 import 'managers/kiosk/kiosk_manager.dart'
     show hidesNavigationBar, hidesStatusBar;
 import 'managers/settings/definitions.dart' as defs;
@@ -395,9 +396,16 @@ class _KioskSatelliteAppState extends State<KioskSatelliteApp>
       // when focus reaches a page's first row. The Scale UI factor sits at
       // the same altitude for the same reason: every route, dialog and
       // overlay scales, with the WebViews opting back out (UiScaleExempt).
-      builder: (context, child) => UiScaler(
-        scale: uiScaleFactor(container.settings.get(defs.uiScale)),
-        child: FocusTraversalGroup(policy: KsTraversalPolicy(), child: child!),
+      // The boundary is what Android 7 takes screenshots from.
+      builder: (context, child) => RepaintBoundary(
+        key: ScreenCapture.flutterKey,
+        child: UiScaler(
+          scale: uiScaleFactor(container.settings.get(defs.uiScale)),
+          child: FocusTraversalGroup(
+            policy: KsTraversalPolicy(),
+            child: child!,
+          ),
+        ),
       ),
       navigatorObservers: [kioskRouteObserver],
       home: _configuredAtStart

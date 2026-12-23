@@ -391,6 +391,7 @@ class BrowserManager extends Manager with WidgetsBindingObserver {
       // of its camera streams. So is Dim's own beside a shared player.
       final covers = e.view != null && e.view != 'dashboard' && e.view != 'dim';
       _saverShowsPage = e.view == 'dashboard';
+      _saverIsWebsite = e.view == 'website';
       _screensaverHasOverlay = covers;
       _dashboardCovered = covers && !_screensaverIsOwnOrigin(e.view);
       _scheduleFreezeSync();
@@ -1017,6 +1018,17 @@ class BrowserManager extends Manager with WidgetsBindingObserver {
                     if (native != null) {
                       return CommandResult.ok(base64Encode(native));
                     }
+                    // Android 7 with no page on screen: the capture below
+                    // would show the page behind it or find none.
+                    if (_flutterOnScreen) {
+                      final drawn = await ScreenCapture.captureFlutter(
+                        width: width,
+                        quality: quality,
+                      );
+                      if (drawn != null) {
+                        return CommandResult.ok(base64Encode(drawn));
+                      }
+                    }
                     // No Activity window (app backgrounded, or Android < 8): the
                     // WebView outlives the Activity, so its page capture still
                     // works.
@@ -1359,6 +1371,18 @@ class BrowserManager extends Manager with WidgetsBindingObserver {
 
   bool _covers(String reason) =>
       !_saverShowsPage || !_pagesUnderDashboardSaver.contains(reason);
+
+  bool _saverIsWebsite = false;
+
+  /// Whether Flutter draws all of what is on screen: something of the
+  /// kiosk's covers the page or there is no page. Not under a website
+  /// screensaver or an overlay page, which are WebViews themselves.
+  bool get _flutterOnScreen {
+    if (_saverIsWebsite) return false;
+    if (_dashboardCovered) return true;
+    if (_coveredBy.any((r) => r != 'overlay page' && _covers(r))) return true;
+    return _controller == null && overlayUrl.value == null;
+  }
 
   /// The origin the dashboard page runs on, the secure context proxy's
   /// while that is on: its localStorage is the page's.
