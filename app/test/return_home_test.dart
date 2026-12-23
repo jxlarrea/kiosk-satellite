@@ -8,6 +8,8 @@ import 'package:kiosk_satellite/managers/settings/definitions.dart' as defs;
 import 'package:kiosk_satellite/managers/settings/settings_manager.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'fake_time.dart';
+
 /// Return to the dashboard (issue #83, #1994): mutual exclusion with view
 /// rotation and honoring the configured timeout whether the screensaver
 /// is up or not. A stub evalJs command stands in for the browser and
@@ -61,25 +63,28 @@ void main() {
     addTearDown(ha.dispose);
   }
 
-  test('enabling rotation forces the return switch off', () async {
+  fakeTimeTest('enabling rotation forces the return switch off', () async {
     await build({'ks.ha.return_home_enabled': true});
     await settings.set(defs.haRotationEnabled, true);
     await pumpEventQueue();
     expect(settings.get(defs.haReturnHomeEnabled), isFalse);
   });
 
-  test('screensaver waits for the return timeout behind the cover', () async {
-    await build({'ks.ha.return_home_enabled': true});
-    bus.publish(const ScreensaverStateChanged(active: true));
-    await _moment();
-    expect(evalCalls, isEmpty);
-    await _idle();
-    expect(evalCalls, hasLength(1));
-    expect(evalCalls.single, contains('lovelace/home'));
-    expect(evalCalls.single, contains('pushState'));
-  });
+  fakeTimeTest(
+    'screensaver waits for the return timeout behind the cover',
+    () async {
+      await build({'ks.ha.return_home_enabled': true});
+      bus.publish(const ScreensaverStateChanged(active: true));
+      await _moment();
+      expect(evalCalls, isEmpty);
+      await _idle();
+      expect(evalCalls, hasLength(1));
+      expect(evalCalls.single, contains('lovelace/home'));
+      expect(evalCalls.single, contains('pushState'));
+    },
+  );
 
-  test(
+  fakeTimeTest(
     'dismissing the screensaver on motion before the timeout keeps the last '
     'view and finishes the remaining countdown',
     () async {
@@ -101,37 +106,46 @@ void main() {
     },
   );
 
-  test('rotation on means no return, even under the screensaver', () async {
-    await build({
-      'ks.ha.return_home_enabled': true,
-      'ks.ha.rotation_enabled': true,
-    });
-    // Both flags stored true (a state the UI cannot produce): the runtime
-    // gate alone must block the return.
-    bus.publish(const ScreensaverStateChanged(active: true));
-    await _idle();
-    expect(evalCalls, isEmpty);
-  });
+  fakeTimeTest(
+    'rotation on means no return, even under the screensaver',
+    () async {
+      await build({
+        'ks.ha.return_home_enabled': true,
+        'ks.ha.rotation_enabled': true,
+      });
+      // Both flags stored true (a state the UI cannot produce): the runtime
+      // gate alone must block the return.
+      bus.publish(const ScreensaverStateChanged(active: true));
+      await _idle();
+      expect(evalCalls, isEmpty);
+    },
+  );
 
-  test('the feature off means no navigation on screensaver start or stop', () async {
-    await build({});
-    bus.publish(const ScreensaverStateChanged(active: true));
-    await _idle();
-    bus.publish(const ScreensaverStateChanged(active: false));
-    await _moment();
-    expect(evalCalls, isEmpty);
-  });
+  fakeTimeTest(
+    'the feature off means no navigation on screensaver start or stop',
+    () async {
+      await build({});
+      bus.publish(const ScreensaverStateChanged(active: true));
+      await _idle();
+      bus.publish(const ScreensaverStateChanged(active: false));
+      await _moment();
+      expect(evalCalls, isEmpty);
+    },
+  );
 
-  test('a bare-origin or native dashboard start URL has no HA view to return to', () async {
-    await build({
-      'ks.ha.return_home_enabled': true,
-      'ks.browser.start_url': 'http://ha.test:8123',
-    });
-    bus.publish(const ScreensaverStateChanged(active: true));
-    await _idle();
-    expect(evalCalls, isEmpty);
+  fakeTimeTest(
+    'a bare-origin or native dashboard start URL has no HA view to return to',
+    () async {
+      await build({
+        'ks.ha.return_home_enabled': true,
+        'ks.browser.start_url': 'http://ha.test:8123',
+      });
+      bus.publish(const ScreensaverStateChanged(active: true));
+      await _idle();
+      expect(evalCalls, isEmpty);
 
-    await settings.set(defs.startUrl, 'ks://dashboard/wall');
-    expect(ha.homeViewPath(), isNull);
-  });
+      await settings.set(defs.startUrl, 'ks://dashboard/wall');
+      expect(ha.homeViewPath(), isNull);
+    },
+  );
 }

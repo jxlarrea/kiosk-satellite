@@ -42,6 +42,15 @@ void main() {
     await pumpEventQueue();
   }
 
+  /// Waits for the folder to go, which is real work on the disk.
+  Future<void> cleared() async {
+    final clock = Stopwatch()..start();
+    while (await cache.exists() && clock.elapsed.inSeconds < 10) {
+      await Future<void>.delayed(const Duration(milliseconds: 5));
+    }
+    expect(await cache.exists(), false);
+  }
+
   setUp(() async {
     support = await Directory.systemTemp.createTemp('immich_cache_test');
     cache = Directory('${support.path}/immich_cache');
@@ -61,15 +70,12 @@ void main() {
     expect(await cache.exists(), true);
 
     await settings.set(defs.screensaverImmichCache, false);
-    await pumpEventQueue();
-
-    expect(await cache.exists(), false);
+    await cleared();
   });
 
   test('a start with the cache off deletes leftover items', () async {
     await build(caching: false);
-
-    expect(await cache.exists(), false);
+    await cleared();
   });
 
   test('a start with the cache on keeps the cached items', () async {

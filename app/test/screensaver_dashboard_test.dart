@@ -10,6 +10,8 @@ import 'package:kiosk_satellite/managers/settings/definitions.dart' as defs;
 import 'package:kiosk_satellite/managers/settings/settings_manager.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'fake_time.dart';
+
 /// The Home Assistant Dashboard screensaver: the screensaver moves the
 /// dashboard's own page to the chosen view as it starts and back as it
 /// ends, over the two commands the Home Assistant manager registers. A
@@ -102,37 +104,46 @@ void main() {
     await ha.dispose();
   });
 
-  test('the dashboard shows the chosen view and goes back after', () async {
-    await build();
-    await saver.start();
-    expect(saver.activeView.value, 'dashboard');
-    expect(pushes, ['wall/clock']);
-    await saver.stop();
-    expect(pushes, ['wall/clock', 'lovelace/lights']);
-    expect(pathname, '/lovelace/lights');
-  });
+  fakeTimeTest(
+    'the dashboard shows the chosen view and goes back after',
+    () async {
+      await build();
+      await saver.start();
+      expect(saver.activeView.value, 'dashboard');
+      expect(pushes, ['wall/clock']);
+      await saver.stop();
+      expect(pushes, ['wall/clock', 'lovelace/lights']);
+      expect(pathname, '/lovelace/lights');
+    },
+  );
 
-  test('a reapply that changes nothing does not navigate again', () async {
-    await build();
-    await saver.start();
-    bus.publish(const NotificationsChanged(count: 1));
-    await pumpEventQueue();
-    expect(pushes, ['wall/clock']);
-  });
+  fakeTimeTest(
+    'a reapply that changes nothing does not navigate again',
+    () async {
+      await build();
+      await saver.start();
+      bus.publish(const NotificationsChanged(count: 1));
+      await pumpEventQueue();
+      expect(pushes, ['wall/clock']);
+    },
+  );
 
-  test('picking another view mid-session moves the page there', () async {
-    await build();
-    await saver.start();
-    await settings.set(defs.screensaverDashboardView, 'wall/weather');
-    await pumpEventQueue();
-    expect(pushes, ['wall/clock', 'wall/weather']);
-    await saver.stop();
-    // The return point is the page before the screensaver, not the first
-    // view it showed.
-    expect(pathname, '/lovelace/lights');
-  });
+  fakeTimeTest(
+    'picking another view mid-session moves the page there',
+    () async {
+      await build();
+      await saver.start();
+      await settings.set(defs.screensaverDashboardView, 'wall/weather');
+      await pumpEventQueue();
+      expect(pushes, ['wall/clock', 'wall/weather']);
+      await saver.stop();
+      // The return point is the page before the screensaver, not the first
+      // view it showed.
+      expect(pathname, '/lovelace/lights');
+    },
+  );
 
-  test('a page moved by Home Assistant meanwhile stays put', () async {
+  fakeTimeTest('a page moved by Home Assistant meanwhile stays put', () async {
     await build();
     await saver.start();
     // browser_mod or a card navigating while the screensaver is up.
@@ -142,7 +153,7 @@ void main() {
     expect(pathname, '/lovelace/cameras');
   });
 
-  test(
+  fakeTimeTest(
     'Return to the dashboard keeps the previous view before the timeout '
     'and lands home once it expires',
     () async {
@@ -164,7 +175,7 @@ void main() {
     },
   );
 
-  test('without a chosen view the page is left alone', () async {
+  fakeTimeTest('without a chosen view the page is left alone', () async {
     await build({'ks.screensaver.dashboard_view': ''});
     await saver.start();
     expect(saver.activeView.value, 'dashboard');
@@ -172,7 +183,7 @@ void main() {
     expect(pushes, isEmpty);
   });
 
-  test('a page that is not Home Assistant is left alone', () async {
+  fakeTimeTest('a page that is not Home Assistant is left alone', () async {
     await build();
     offOrigin = true;
     await saver.start();
@@ -180,7 +191,7 @@ void main() {
     expect(pushes, isEmpty);
   });
 
-  test('a tap dismisses it', () async {
+  fakeTimeTest('a tap dismisses it', () async {
     await build();
     await saver.start();
     saver.notifyActivity('tap');
@@ -210,26 +221,29 @@ void main() {
       await pumpEventQueue();
     }
 
-    test('the dashboard shows and the page gives up the panel', () async {
-      await share(const {});
-      expect(saver.nowPlayingShared, isTrue);
-      expect(saver.activeView.value, 'dashboard');
-      expect(saver.pageReserve.value, panel);
-    });
+    fakeTimeTest(
+      'the dashboard shows and the page gives up the panel',
+      () async {
+        await share(const {});
+        expect(saver.nowPlayingShared, isTrue);
+        expect(saver.activeView.value, 'dashboard');
+        expect(saver.pageReserve.value, panel);
+      },
+    );
 
-    test('with normal brightness for Now Playing too', () async {
+    fakeTimeTest('with normal brightness for Now Playing too', () async {
       await share({'ks.sendspin.fullscreen_override_brightness': true});
       expect(saver.activeView.value, 'dashboard');
       expect(saver.pageReserve.value, panel);
     });
 
-    test('Dim shows the page through a clear layer', () async {
+    fakeTimeTest('Dim shows the page through a clear layer', () async {
       await share({'ks.screensaver.mode': 'dim'});
       expect(saver.activeView.value, 'dim');
       expect(saver.pageReserve.value, panel);
     });
 
-    test('a rotation moves the reserve with the panel', () async {
+    fakeTimeTest('a rotation moves the reserve with the panel', () async {
       await share(const {});
       const portrait = EdgeInsets.only(bottom: 600);
       saver.setNowPlayingShared(true, panel: portrait);
@@ -237,13 +251,13 @@ void main() {
       expect(saver.pageReserve.value, portrait);
     });
 
-    test('other modes keep the page full size', () async {
+    fakeTimeTest('other modes keep the page full size', () async {
       await share({'ks.screensaver.mode': 'clock'});
       expect(saver.activeView.value, 'clock');
       expect(saver.pageReserve.value, EdgeInsets.zero);
     });
 
-    test('the page gets its room back when the music stops', () async {
+    fakeTimeTest('the page gets its room back when the music stops', () async {
       await share(const {});
       bus.publish(
         const SendspinNowPlayingChanged(active: false, playing: false),
@@ -253,13 +267,13 @@ void main() {
       expect(saver.pageReserve.value, EdgeInsets.zero);
     });
 
-    test('and when the screensaver ends', () async {
+    fakeTimeTest('and when the screensaver ends', () async {
       await share(const {});
       await saver.stop();
       expect(saver.pageReserve.value, EdgeInsets.zero);
     });
 
-    test('a full-screen player still covers the page', () async {
+    fakeTimeTest('a full-screen player still covers the page', () async {
       await share({'ks.sendspin.fullscreen_split': false});
       saver.setNowPlayingShared(false);
       await pumpEventQueue();

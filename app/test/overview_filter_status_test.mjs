@@ -20,6 +20,9 @@ function client(read) {
     overviewText: text => text,
     overviewStatus: text => text,
     isHeadless: () => false,
+    // The dashboard page is up, not native dashboards.
+    health: {},
+    document: { querySelector: () => null },
   });
   vm.runInContext(module + '\n' + paint, context);
   return { context, calls, tiles, read: context.readFilterStatus, paint: context.paintHaStatus,

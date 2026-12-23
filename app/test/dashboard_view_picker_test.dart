@@ -240,9 +240,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(Dialog), findsOneWidget);
     // A deliberate outside tap later still closes it.
-    await tester.runAsync(
-      () => Future<void>.delayed(const Duration(milliseconds: 600)),
-    );
+    await tester.pump(const Duration(milliseconds: 600));
     await tester.tapAt(const Offset(10, 10));
     await tester.pumpAndSettle();
     expect(find.byType(Dialog), findsNothing);

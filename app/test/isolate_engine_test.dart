@@ -8,6 +8,14 @@ import 'package:kiosk_satellite/core/permissions.dart';
 import 'package:kiosk_satellite/managers/wake_word/engine.dart';
 import 'package:kiosk_satellite/managers/wake_word/isolate_engine.dart';
 
+/// Let queued port messages land and the ones they lead to, which takes
+/// several turns of the event loop and not a set time.
+Future<void> settle() async {
+  for (var i = 0; i < 10; i++) {
+    await Future<void>.delayed(const Duration(milliseconds: 1));
+  }
+}
+
 /// The half of the wake path every engine shares: the pre-roll ring, the sample
 /// clock it shares with the compute isolate, and the audio stream delegated to
 /// the card. This is the code a wake word's first word of speech depends on.
@@ -25,10 +33,6 @@ void main() {
 
   int samplesIn(List<Uint8List> chunks) =>
       chunks.fold(0, (sum, c) => sum + c.length ~/ 2);
-
-  /// Let queued port messages land.
-  Future<void> settle() =>
-      Future<void>.delayed(const Duration(milliseconds: 2));
 
   group('PreRollBuffer', () {
     test('keeps the clock across chunks', () {
@@ -723,6 +727,6 @@ class _FakeEngine extends IsolateWakeEngine {
   /// Report a detection exactly as a compute isolate would.
   Future<void> fireDetection({required int? wakeEndSample}) async {
     isolate.detect(wakeEndSample: wakeEndSample);
-    await Future<void>.delayed(const Duration(milliseconds: 2));
+    await settle();
   }
 }

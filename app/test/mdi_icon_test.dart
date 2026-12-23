@@ -84,8 +84,9 @@ void main() {
     // looked up yet is the fallback rather than an empty hole.
     expect(find.byIcon(Icons.info_outline), findsOneWidget);
 
-    // An icon looked up before (by the tests above) draws in its first
-    // frame, with no fallback in between.
+    // An icon looked up before draws in its first frame, with no fallback
+    // in between.
+    await tester.runAsync(() => MdiIcons.path('washing-machine'));
     await tester.pumpWidget(icon('mdi:washing-machine'));
     expect(find.byIcon(Icons.info_outline), findsNothing);
     expect(

@@ -9,6 +9,8 @@ import 'package:kiosk_satellite/managers/settings/definitions.dart' as defs;
 import 'package:kiosk_satellite/managers/settings/settings_manager.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'fake_time.dart';
+
 /// Hold mode (issue #266): the ha.hold_mode setting pins the current view.
 /// The screensaver half (no start, dismiss on engage) runs against a real
 /// ScreensaverManager; the HomeAssistantManager half covers the
@@ -33,7 +35,7 @@ void main() {
       await saver.init();
     }
 
-    test('hold refuses every start, commanded ones included', () async {
+    fakeTimeTest('hold refuses every start, commanded ones included', () async {
       await build({
         'ks.screensaver.enabled': true,
         'ks.screensaver.mode': 'black',
@@ -47,7 +49,7 @@ void main() {
       );
     });
 
-    test('engaging hold dismisses a showing screensaver', () async {
+    fakeTimeTest('engaging hold dismisses a showing screensaver', () async {
       await build({
         'ks.screensaver.enabled': true,
         'ks.screensaver.mode': 'black',
@@ -63,17 +65,20 @@ void main() {
       );
     });
 
-    test('releasing the hold lets the screensaver start again', () async {
-      await build({
-        'ks.screensaver.enabled': true,
-        'ks.screensaver.mode': 'black',
-        'ks.ha.hold_mode': true,
-      });
-      await settings.set(defs.haHoldMode, false);
-      await pumpEventQueue();
-      await saver.start();
-      expect(saver.isActive, isTrue);
-    });
+    fakeTimeTest(
+      'releasing the hold lets the screensaver start again',
+      () async {
+        await build({
+          'ks.screensaver.enabled': true,
+          'ks.screensaver.mode': 'black',
+          'ks.ha.hold_mode': true,
+        });
+        await settings.set(defs.haHoldMode, false);
+        await pumpEventQueue();
+        await saver.start();
+        expect(saver.isActive, isTrue);
+      },
+    );
   });
 
   group('home assistant manager under hold', () {
@@ -116,7 +121,7 @@ void main() {
       addTearDown(ha.dispose);
     }
 
-    test('no behind-the-cover return while hold is on', () async {
+    fakeTimeTest('no behind-the-cover return while hold is on', () async {
       await build({
         'ks.ha.return_home_enabled': true,
         'ks.ha.return_home_seconds': 10,
@@ -131,28 +136,34 @@ void main() {
       );
     });
 
-    test('the auto-release clock turns hold off by itself', () async {
+    fakeTimeTest('the auto-release clock turns hold off by itself', () async {
       await build({'ks.ha.hold_release_minutes': 15});
       await settings.set(defs.haHoldMode, true);
       await Future<void>.delayed(const Duration(milliseconds: 300));
       expect(settings.get(defs.haHoldMode), isFalse);
     });
 
-    test('at 0 (the default) the hold never releases itself', () async {
+    fakeTimeTest('at 0 (the default) the hold never releases itself', () async {
       await build({});
       await settings.set(defs.haHoldMode, true);
       await Future<void>.delayed(const Duration(milliseconds: 300));
       expect(settings.get(defs.haHoldMode), isTrue);
     });
 
-    test('a hold that survived a restart still gets its clock', () async {
-      // The setting persists on purpose; init itself must arm the release.
-      await build({'ks.ha.hold_mode': true, 'ks.ha.hold_release_minutes': 15});
-      await Future<void>.delayed(const Duration(milliseconds: 300));
-      expect(settings.get(defs.haHoldMode), isFalse);
-    });
+    fakeTimeTest(
+      'a hold that survived a restart still gets its clock',
+      () async {
+        // The setting persists on purpose; init itself must arm the release.
+        await build({
+          'ks.ha.hold_mode': true,
+          'ks.ha.hold_release_minutes': 15,
+        });
+        await Future<void>.delayed(const Duration(milliseconds: 300));
+        expect(settings.get(defs.haHoldMode), isFalse);
+      },
+    );
 
-    test('moving the slider mid-hold restarts the countdown', () async {
+    fakeTimeTest('moving the slider mid-hold restarts the countdown', () async {
       await build({});
       await settings.set(defs.haHoldMode, true);
       await settings.set(defs.haHoldReleaseMinutes, 15);

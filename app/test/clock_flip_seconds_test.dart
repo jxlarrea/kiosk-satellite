@@ -214,8 +214,11 @@ void main() {
       tester.widgetList<FlipCard>(find.byType(FlipCard)).last.value,
       after.second.toString().padLeft(2, '0'),
     );
-    // A flip takes 700 ms and leaves the card at rest before the next.
-    await tester.pump(const Duration(milliseconds: 750));
+    // A flip takes 700 ms and leaves the card at rest before the next. The
+    // clock's real milliseconds decide when that one starts.
+    for (var i = 0; i < 30 && tester.hasRunningAnimations; i++) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
     expect(tester.hasRunningAnimations, false);
     await tester.pumpWidget(const SizedBox());
   });

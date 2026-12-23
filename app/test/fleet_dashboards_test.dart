@@ -194,7 +194,10 @@ void main() {
       );
       // A dashboard saved on the leader goes out on its own.
       await dashboards.put(doc('b', 'Kitchen', 'kitchen'));
-      await Future<void>.delayed(const Duration(milliseconds: 1800));
+      final clock = Stopwatch()..start();
+      while (pushes.length < 2 && clock.elapsed.inSeconds < 15) {
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+      }
       expect(pushes, hasLength(2));
       expect(pushes.last['dashboards'] as List, hasLength(2));
     });

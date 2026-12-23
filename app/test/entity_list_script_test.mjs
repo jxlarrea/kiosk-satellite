@@ -54,6 +54,7 @@ test('states come from hass when nothing filters the page', () => {
     {
       entity_id: 'sensor.tablet_battery',
       name: 'Tablet Battery',
+      device: null,
       state: 'Unavailable',
       icon: null,
       device_class: null,
@@ -64,6 +65,7 @@ test('states come from hass when nothing filters the page', () => {
     {
       entity_id: 'sun.sun',
       name: 'Sun',
+      device: null,
       state: 'above_horizon',
       icon: null,
       device_class: null,
@@ -96,6 +98,7 @@ test('an entity the filter kept from the page reads as it is now', () => {
   assert.deepEqual(byId['sensor.tablet_battery'], {
     entity_id: 'sensor.tablet_battery',
     name: 'Tablet Battery',
+    device: null,
     state: '100 %',
     icon: null,
     device_class: 'battery',

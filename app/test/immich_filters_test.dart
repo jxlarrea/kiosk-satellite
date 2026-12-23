@@ -192,7 +192,12 @@ void main() {
     await immich.init();
   });
 
-  tearDown(() => server.close(force: true));
+  // Tests put photos of their own in the library.
+  final usual = library;
+  tearDown(() async {
+    library = usual;
+    await server.close(force: true);
+  });
 
   List<String> ids(List<ImmichAsset> assets) => [for (final a in assets) a.id];
 
@@ -217,12 +222,6 @@ void main() {
           'albums': <String>['alb1'],
           'archived': true,
         },
-      ];
-    });
-    tearDown(() {
-      library = [
-        for (final asset in library)
-          if (asset['id'] != 'archived') asset,
       ];
     });
 

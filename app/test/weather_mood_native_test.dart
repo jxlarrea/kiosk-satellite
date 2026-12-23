@@ -404,7 +404,10 @@ void main() {
           ),
         ),
       );
-      for (var i = 0; i < 40; i++) {
+      // The scene renders for real, and some frames more show that it
+      // reports once.
+      for (var i = 0, more = 10; i < 400 && more > 0; i++) {
+        if (ready.contains(token)) more--;
         await tester.runAsync(
           () => Future<void>.delayed(const Duration(milliseconds: 30)),
         );
@@ -429,6 +432,8 @@ void main() {
     tester.view.physicalSize = const Size(640, 360);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
+    addTearDown(WeatherMoodQuality.resetLearned);
+    addTearDown(resetWeatherMoodPrograms);
     final key = GlobalKey();
     final failures = <Object>[];
     Future<List<int>> render(

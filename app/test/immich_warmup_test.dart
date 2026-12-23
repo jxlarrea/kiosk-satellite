@@ -98,7 +98,7 @@ void main() {
 
   /// Waits for [ready] with the real clock: the fake server is real IO.
   Future<void> until(bool Function() ready) async {
-    final deadline = DateTime.now().add(const Duration(seconds: 3));
+    final deadline = DateTime.now().add(const Duration(seconds: 10));
     while (!ready()) {
       if (DateTime.now().isAfter(deadline)) fail('timed out');
       await Future<void>.delayed(const Duration(milliseconds: 10));
@@ -106,6 +106,16 @@ void main() {
   }
 
   List<String> ids(List<ImmichAsset> assets) => [for (final a in assets) a.id];
+
+  /// Waits for the kept playlist to have [id]: the server counts a listing
+  /// before its answer is read here.
+  Future<void> refreshed(String id) async {
+    var kept = const <String>[];
+    await until(() {
+      unawaited(immich.playlist().then((list) => kept = ids(list)));
+      return kept.contains(id);
+    });
+  }
 
   test('the countdown readies the playlist and first photo, and a start '
       'consumes them without the server', () async {
@@ -170,7 +180,8 @@ void main() {
     now = now.add(ImmichManager.playlistTtl + const Duration(seconds: 1));
     // Answered from the kept list, refreshed for the start after.
     expect(ids(await immich.startOrder()), ['a', 'b', 'c']);
-    await until(() => listings == 2);
+    await refreshed('d');
+    expect(listings, 2);
     expect(ids(await immich.startOrder()), ['d']);
     expect(listings, 2);
   });
@@ -297,7 +308,7 @@ void main() {
       ];
       now = now.add(ImmichManager.playlistTtl + const Duration(seconds: 1));
       await immich.startOrder();
-      await until(() => listings == 2);
+      await refreshed('new');
       final order = ids(await immich.startOrder());
       expect(order.toSet(), library.toSet());
       expect(order.sublist(order.length - 3).toSet(), shown);

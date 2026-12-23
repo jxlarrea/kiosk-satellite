@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -18,16 +19,27 @@ class PickerDialog<T> extends StatefulWidget {
 }
 
 class _PickerDialogState<T> extends State<PickerDialog<T>> {
-  final _openedAt = DateTime.now();
+  bool _settled = false;
+  late final Timer _settling;
+
+  @override
+  void initState() {
+    super.initState();
+    _settling = Timer(const Duration(milliseconds: 500), () => _settled = true);
+  }
+
+  @override
+  void dispose() {
+    _settling.cancel();
+    super.dispose();
+  }
 
   void _close(T? value) => Navigator.of(context).pop(value);
 
   /// An outside tap closes the picker, but not the second tap of a double
   /// tap on the field: that lands outside the dialog the first one opened.
   void _outsideTap() {
-    if (DateTime.now().difference(_openedAt).inMilliseconds > 500) {
-      _close(null);
-    }
+    if (_settled) _close(null);
   }
 
   @override

@@ -126,6 +126,15 @@ void main() {
     await pumpEventQueue();
   }
 
+  /// Waits for the tone, whose sound is read from a real file first.
+  Future<void> rings() async {
+    final clock = Stopwatch()..start();
+    while (!native.contains('ring') && clock.elapsed.inSeconds < 10) {
+      await Future<void>.delayed(const Duration(milliseconds: 5));
+    }
+    expect(native, contains('ring'));
+  }
+
   tearDown(() async {
     if (built) await alarms.dispose();
     built = false;
@@ -179,7 +188,7 @@ void main() {
     now = DateTime(2026, 10, 2, 7, 0, 5);
     await build();
     expect(music.map((m) => m.$1), ['musicPickStart']);
-    expect(native, contains('ring'));
+    await rings();
     // Stop has no music left to stop.
     await alarms.stop();
     expect(music.map((m) => m.$1), ['musicPickStart']);
@@ -247,7 +256,7 @@ void main() {
     now = DateTime(2026, 10, 2, 7, 0, 5);
     await build(with_: 'none', fallback: pick);
     expect(music, isEmpty);
-    expect(native, contains('ring'));
+    await rings();
   });
 
   test('None and the default survive the list round trip', () {
@@ -266,7 +275,7 @@ void main() {
     now = DateTime(2026, 10, 2, 7, 0, 5);
     await build(with_: null);
     expect(music, isEmpty);
-    expect(native, contains('ring'));
+    await rings();
   });
 
   test('a random pick and Shuffle only where it means something', () {
@@ -321,52 +330,61 @@ void main() {
     },
   );
 
-  test('per-alarm keepMusic overrides the default in both directions', () async {
-    now = DateTime(2026, 10, 2, 7, 0, 5);
-    await build(keepMusic: true, keepMusicDefault: false);
-    await alarms.stop();
-    expect(music.last.$2, {'owner': 'alarm', 'keepPlaying': true});
+  test(
+    'per-alarm keepMusic overrides the default in both directions',
+    () async {
+      now = DateTime(2026, 10, 2, 7, 0, 5);
+      await build(keepMusic: true, keepMusicDefault: false);
+      await alarms.stop();
+      expect(music.last.$2, {'owner': 'alarm', 'keepPlaying': true});
 
-    await alarms.dispose();
-    built = false;
-    await build(keepMusic: false, keepMusicDefault: true);
-    await alarms.stop();
-    expect(music.last.$2, {'owner': 'alarm'});
-  });
+      await alarms.dispose();
+      built = false;
+      await build(keepMusic: false, keepMusicDefault: true);
+      await alarms.stop();
+      expect(music.last.$2, {'owner': 'alarm'});
+    },
+  );
 
-  test('Snooze and Silence after still stop the music when keepMusic is on', () async {
-    now = DateTime(2026, 10, 2, 7, 0, 5);
-    await build(keepMusic: true);
-    await alarms.snooze();
-    expect(music.last.$1, 'musicPickStop');
-    expect(music.last.$2, {'owner': 'alarm'});
+  test(
+    'Snooze and Silence after still stop the music when keepMusic is on',
+    () async {
+      now = DateTime(2026, 10, 2, 7, 0, 5);
+      await build(keepMusic: true);
+      await alarms.snooze();
+      expect(music.last.$1, 'musicPickStop');
+      expect(music.last.$2, {'owner': 'alarm'});
 
-    now = DateTime(2026, 10, 2, 7, 10, 6);
-    await alarms.check();
-    await pumpEventQueue();
-    expect(alarms.status.value.phase, AlarmPhase.ringing);
+      now = DateTime(2026, 10, 2, 7, 10, 6);
+      await alarms.check();
+      await pumpEventQueue();
+      expect(alarms.status.value.phase, AlarmPhase.ringing);
 
-    // Silence after (default 10 minutes) stops the music.
-    now = DateTime(2026, 10, 2, 7, 20, 6);
-    await alarms.check();
-    await pumpEventQueue();
-    expect(alarms.status.value.phase, AlarmPhase.idle);
-    expect(music.last.$1, 'musicPickStop');
-    expect(music.last.$2, {'owner': 'alarm'});
-  });
+      // Silence after (default 10 minutes) stops the music.
+      now = DateTime(2026, 10, 2, 7, 20, 6);
+      await alarms.check();
+      await pumpEventQueue();
+      expect(alarms.status.value.phase, AlarmPhase.idle);
+      expect(music.last.$1, 'musicPickStop');
+      expect(music.last.$2, {'owner': 'alarm'});
+    },
+  );
 
-  test('deleting or turning off a ringing alarm still stops the music', () async {
-    now = DateTime(2026, 10, 2, 7, 0, 5);
-    await build(keepMusic: true);
-    await alarms.setEnabled('a', false);
-    expect(music.last.$2, {'owner': 'alarm'});
+  test(
+    'deleting or turning off a ringing alarm still stops the music',
+    () async {
+      now = DateTime(2026, 10, 2, 7, 0, 5);
+      await build(keepMusic: true);
+      await alarms.setEnabled('a', false);
+      expect(music.last.$2, {'owner': 'alarm'});
 
-    await alarms.dispose();
-    built = false;
-    await build(keepMusic: true);
-    await alarms.delete('a');
-    expect(music.last.$2, {'owner': 'alarm'});
-  });
+      await alarms.dispose();
+      built = false;
+      await build(keepMusic: true);
+      await alarms.delete('a');
+      expect(music.last.$2, {'owner': 'alarm'});
+    },
+  );
 
   test(
     'a late musicPickStart return after a keep-playing Stop does not stop it',

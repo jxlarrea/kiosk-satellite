@@ -45,6 +45,8 @@ void main() {
   late SettingsManager settings;
   late PersonSensorManager sensor;
   late StreamController<String> lines;
+  // Some tests only read constants and build no sensor.
+  var built = false;
   var attaches = 0;
   late DateTime clock;
 
@@ -81,6 +83,7 @@ void main() {
       },
       now: () => clock,
     );
+    built = true;
     await sensor.init();
   }
 
@@ -100,8 +103,11 @@ void main() {
   });
 
   tearDown(() async {
-    await sensor.dispose();
-    await lines.close();
+    if (built) {
+      await sensor.dispose();
+      await lines.close();
+    }
+    built = false;
     defs.deviceHiddenKeys.clear();
   });
 

@@ -415,6 +415,25 @@ void main() {
       () => solidPng(const Color(0xFF00FF00)),
     ))!;
 
+    // Pictures decode for real, in their own time.
+    Future<void> until(bool Function() ready) async {
+      for (var i = 0; i < 500 && !ready(); i++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 20)),
+        );
+        await tester.pump();
+      }
+    }
+
+    int loaded() => tester
+        .widgetList<RawImage>(find.byType(RawImage))
+        .where((w) => w.image != null)
+        .length;
+
+    // Without the pictures other tests loaded from the same address.
+    PaintingBinding.instance.imageCache
+      ..clear()
+      ..clearLiveImages();
     var body = red;
     final prevFetch = SizedImage.fetch;
     SizedImage.fetch = (_, _) async => body;
@@ -446,12 +465,7 @@ void main() {
         ),
       ),
     );
-    for (var i = 0; i < 4; i++) {
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 20)),
-      );
-      await tester.pump();
-    }
+    await until(() => loaded() == 1);
     expect(find.byType(Image, skipOffstage: false), findsOneWidget);
 
     // Live refresh: keeps the previous Image underneath while fading the new
@@ -459,12 +473,9 @@ void main() {
     body = blue;
     fetch.value = 1;
     await tester.pump();
-    for (var i = 0; i < 4; i++) {
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 20)),
-      );
-      await tester.pump();
-    }
+    await until(() => loaded() == 2);
+    // The fade starts with the frame after.
+    await tester.pump();
     final backdropFade = find.descendant(
       of: find.byType(DashboardBackdrop, skipOffstage: false),
       matching: find.byType(FadeTransition, skipOffstage: false),
@@ -487,12 +498,11 @@ void main() {
     body = green;
     fetch.value = 2;
     await tester.pump();
-    for (var i = 0; i < 4; i++) {
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 20)),
-      );
-      await tester.pump();
-    }
+    await until(
+      () => tester
+          .widgetList<Image>(find.byType(Image, skipOffstage: false))
+          .every((w) => (w.image as SizedImage).fetchCount == 2),
+    );
     expect(find.byType(Image, skipOffstage: false), findsOneWidget);
     expect(backdropFade, findsNothing);
 
