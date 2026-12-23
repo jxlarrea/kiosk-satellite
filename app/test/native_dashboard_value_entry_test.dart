@@ -321,6 +321,50 @@ void main() {
       expect(pencil(), findsOneWidget);
     });
 
+    testWidgets('a tile with a Text input field shows its text once', (
+      tester,
+    ) async {
+      Map<String, Object?> tile(Map<String, Object?> more) => {
+        'type': 'tile',
+        'entity': 'input_text.station',
+        ...more,
+      };
+      const field = {
+        'features': [
+          {'type': 'text-input'},
+        ],
+      };
+      await pump(tester, tile({}));
+      expect(find.text('radio_bob'), findsOneWidget);
+      for (final more in [
+        field,
+        {...field, 'vertical': true},
+        {...field, 'layout': 'square'},
+      ]) {
+        await pump(tester, tile(more));
+        expect(find.text('Station'), findsOneWidget);
+        expect(find.text('radio_bob'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      }
+      // What was picked for the line under the name still shows there.
+      await pump(
+        tester,
+        tile({
+          ...field,
+          'state_content': 'entities',
+          'state_entities': ['input_number.target'],
+        }),
+      );
+      expect(find.textContaining('21.5'), findsOneWidget);
+      // A feature of another kind of entity draws no field.
+      await pump(tester, {
+        'type': 'tile',
+        'entity': 'input_number.target',
+        ...field,
+      });
+      expect(find.textContaining('21.5'), findsOneWidget);
+    });
+
     testWidgets('a password shows as dots and starts empty', (tester) async {
       await pump(tester, rows(['input_text.pin']));
       expect(find.text('hunter2'), findsNothing);

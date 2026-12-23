@@ -1349,7 +1349,14 @@ double tileCardHeight(DashboardCard card, double width, DashboardMetrics m) {
     'input_button',
   }.contains(card.entity?.split('.').first);
   final hasName = showsOwnName(card.config);
-  final hasInfo = !runs && card.config['hide_state'] != true;
+  final hasInfo =
+      !runs &&
+      card.config['hide_state'] != true &&
+      (!card.showsTextField ||
+          const {
+            'last_changed',
+            'entities',
+          }.contains(card.config['state_content']));
   var disc = m.disc * m.iconScale;
   if (disc > m.disc) {
     final room = vertical ? width - 2 * m.inset : (width - 2 * m.inset) / 2;
@@ -1412,7 +1419,9 @@ class _TileCard extends StatelessWidget {
     final inline = card.featuresInline && features.isNotEmpty;
     // What shows under the name, as Home Assistant's tile `hide_state`
     // and `state_content`: the state, when it last changed, or nothing.
-    final state = runs || card.config['hide_state'] == true
+    // A Text input field has the text already.
+    final state =
+        runs || card.config['hide_state'] == true || card.showsTextField
         ? ''
         : stateText(scope, s);
     final readings = card.config['state_content'] == 'entities';

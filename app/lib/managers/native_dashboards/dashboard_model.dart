@@ -834,6 +834,15 @@ class DashboardCard {
         if (f is Map && f['type'] is String) f['type'] as String,
   ];
 
+  /// Whether the tile has its text in a Text input field, so the state
+  /// under its name would only repeat it.
+  bool get showsTextField =>
+      const {'input_text', 'text'}.contains(entity?.split('.').first) &&
+      config['features'] is List &&
+      (config['features'] as List)
+          .take(maxTileFeatures)
+          .any((f) => f is Map && f['type'] == 'text-input');
+
   /// Whether a tile shows its first feature beside its name, as Home
   /// Assistant's `features_position: inline`, rather than in rows under
   /// it. A vertical tile keeps them under it, as in Home Assistant.

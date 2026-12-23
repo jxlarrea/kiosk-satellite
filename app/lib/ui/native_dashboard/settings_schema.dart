@@ -2478,7 +2478,8 @@ List<SettingGroup> cardSettings(
         ),
       if (type == 'tile')
         // What shows under the name, as the tile's hide_state and
-        // state_content.
+        // state_content. A tile with its text in a Text input field does
+        // not repeat it there, so it has no State to pick.
         SettingRow(
           id: 'secondary_info',
           kind: 'select',
@@ -2489,9 +2490,11 @@ List<SettingGroup> cardSettings(
               ? 'last_changed'
               : card['state_content'] == 'entities'
               ? 'entities'
+              : parsed.showsTextField
+              ? 'none'
               : 'state',
           options: [
-            ('state', l.nativeDashboardsInfoState),
+            if (!parsed.showsTextField) ('state', l.nativeDashboardsInfoState),
             ('last_changed', l.nativeDashboardsInfoLastChanged),
             ('entities', l.settingScreensaverGlanceEntitiesTitle),
             ('none', l.fleetNone),

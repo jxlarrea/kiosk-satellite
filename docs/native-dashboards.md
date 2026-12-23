@@ -126,7 +126,7 @@ Cards from plugins join the group their plugin picks. Each card's settings follo
 - **Vacuum commands** shows a button for each command the vacuum supports: start or pause, stop, clean spot, clean rooms, locate and return to dock. **Buttons** under it picks which ones. The [Vacuum card](#vacuum-card) describes how each button behaves.
 - **Alarm modes** shows a button for each mode the alarm arms in and one to disarm it. **Modes** picks which ones.
 - **Numeric input** shows the value between a step down and a step up. Set **Style** to **Slider** for a bar across the number's range.
-- **Text input** shows the text in a field. A tap on it opens a dialog to type another. **Show edit icon** under it adds a pencil at the end of the field.
+- **Text input** shows the text in a field. A tap on it opens a dialog to type another. **Show edit icon** under it adds a pencil at the end of the field. The text does not show again under the name.
 - **Media player volume slider** is a bar from 0% to 100%. **Min** and **Max** under it set the part of the volume the bar covers, in percent, such as up to 50% for a loud speaker. A volume set past either end elsewhere shows at that end and stays as it is until the bar is moved.
 - A run of taps on a step button sends one change to Home Assistant, a moment after the last tap.
 

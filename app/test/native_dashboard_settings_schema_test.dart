@@ -2740,6 +2740,11 @@ void main() {
       ],
     };
     groups = cardSettings(context, text, h24: false);
+    // Its text is in the field, so State is no choice for under the name.
+    final info = row(groups, 'secondary_info');
+    expect(info.value, 'none');
+    expect(info.options.map((o) => o.$1), isNot(contains('state')));
+    expect(info.apply!('last_changed')['state_content'], 'last_changed');
     final pencil = row(groups, 'show_edit_icon:text-input');
     expect(pencil.value, isFalse);
     expect(pencil.apply!(true)['features'], [
