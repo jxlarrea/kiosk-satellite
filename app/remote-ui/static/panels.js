@@ -9,6 +9,7 @@ import { INTRO_INFO_ICON, copyBox, hintRow, introRow, showToast } from './widget
 import { loadSettings } from './settings.js';
 import { radioRow } from './views.js';
 import { currentDashboardPath, dashboardField } from './dashboard_picker.js';
+import { dashboardError } from './native_dashboard_editor.js';
 import { PLAYER_ICONS, cachedList, fixedPlayerSpec, pickField, pickItem, playerSpec } from './entity_picker.js';
 import { messageBox, modalShell } from './widgets.js';
 
@@ -640,6 +641,17 @@ $('#brightness').addEventListener('change', (e) =>
 // Built on first use, not at module load, so nothing here runs before
 // the modules it imports are ready.
 let viewJump = null;
+// A native dashboard opens the way the Dashboard view select in Home
+// Assistant opens it, with the screensaver and a camera view out of the way.
+async function goToView(path) {
+  const native = path.match(/^ks:\/\/dashboard\/([^/]+)(?:\/(.+))?$/);
+  if (!native) { await cmd('haNavigate', { path }); return; }
+  await cmd('stopScreensaver');
+  await cmd('hideCameraView');
+  const [, dashboard, view] = native;
+  const r = await cmd('openNativeDashboard', { path: dashboard, ...(view ? { view } : {}) });
+  if (r && !r.ok) showToast({ title: dashboardError(r.error), kind: 'error' });
+}
 export async function loadViewJump() {
   const base = () => (state.settings || []).find((o) => o.key === 'ha.url')?.value || '';
   if (!viewJump) {
@@ -647,7 +659,8 @@ export async function loadViewJump() {
       title: overviewText('Go to view'),
       mode: 'go',
       showing: () => currentDashboardPath(base()),
-      onPick: (path) => cmd('haNavigate', { path }),
+      native: true,
+      onPick: goToView,
     });
     viewJump.el.id = 'viewJump';
     $('#viewJump').replaceWith(viewJump.el);

@@ -2,6 +2,11 @@
 
 All notable changes to Kiosk Satellite are documented here. Full release notes for each version are available on the [releases page](https://github.com/jxlarrea/kiosk-satellite/releases).
 
+## Unreleased
+
+### Fixed
+- **Native dashboards missing from Go to view.** **Go to view** on the remote admin's **Overview** page only listed Home Assistant dashboards. It now lists native dashboards first. When the kiosk shows one, the field has its name and the picker marks its view as **Showing**.
+
 ## v2026.12.32 - 2026-12-23
 
 ### Added

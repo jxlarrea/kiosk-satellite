@@ -761,7 +761,7 @@ export function dashboardField({ value = '', title, onPick, mode = 'select', sho
       })
       : null;
     const picked = mode === 'go'
-      ? await pickDashboard({ title, mode: 'go', showing: current || null, showingUpdate: fresh })
+      ? await pickDashboard({ title, mode: 'go', showing: current || null, showingUpdate: fresh, native })
       : await pickDashboard({ title, selected: current, native });
     if (picked == null || picked === current) return;
     current = picked;
@@ -862,9 +862,12 @@ export function dashboardViewListRow(value, trailing, leading) {
   return row;
 }
 
-// The page the kiosk shows right now, as a navigation path on the Home
-// Assistant origin, for go mode's Showing mark.
+// The view the kiosk shows right now, for go mode's Showing mark: the link
+// of a native dashboard, which is over the page, else the page as a
+// navigation path on the Home Assistant origin.
 export async function currentDashboardPath(base) {
+  const native = await cmd('nativeDashboardShown').catch(() => null);
+  if (native?.ok && native.data?.link) return native.data.link;
   try {
     const info = await (await api('/api/info')).json();
     return dashboardPathOfUrl(info.currentUrl || '', base);

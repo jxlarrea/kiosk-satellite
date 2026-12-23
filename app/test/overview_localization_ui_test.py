@@ -32,7 +32,7 @@ status = {
     'getVolume': 55, 'getDeviceRebootSupport': dict(supported=True),
     'intercomStatus': dict(enabled=True, available=True, dnd=True),
     'evalJs': json.dumps(dict(enabled=True, built=True, allow=7)),
-    'haListDashboards': [dict(title='Original dashboard', url_path='raw-dashboard'), dict(title='Generated dashboard', url_path='generated')],
+    'haListDashboards': [dict(title='Original native', url_path='ks://dashboard/raw-native', native=True), dict(title='Original dashboard', url_path='raw-dashboard'), dict(title='Generated dashboard', url_path='generated')],
     'cameraGetConfig': dict(views=[dict(id='raw1', name='Default view', cameraIds=['cam1']), dict(id='raw2', name='<b>Original view</b>', cameraIds=['cam2'])], cameras=[dict(id='cam1', name='Original camera'), dict(id='cam2', name='<b>Original camera</b>')]),
 }
 png = base64.b64decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=')
@@ -49,7 +49,7 @@ def api(route):
     if name == 'cancelUpdateDownload': status['getUpdateStatus']['progress'] = None
     result = status.get(name, {})
     if name == 'checkUpdateNow': result = dict(status['getUpdateStatus'], reachable=True)
-    if name == 'haListDashboardViews': result = [dict(title='Default view', route='raw-view')] if params['url_path'] == 'raw-dashboard' else []
+    if name == 'haListDashboardViews': result = [dict(title='Default view', route='raw-view')] if params['url_path'] == 'raw-dashboard' else [dict(title='Native view', route='wash')] if params['url_path'] == 'ks://dashboard/raw-native' else []
     route.fulfill(json=dict(ok=True, data=result))
 
 class Handler(SimpleHTTPRequestHandler):
@@ -114,9 +114,27 @@ try:
         expect(modal).to_have_count(1)
         expect(modal.locator('.dp-name')).to_have_text(label('Go to view'))
         expect(modal.locator('.dp-tile.picked')).to_have_count(0)
+        modal.locator('.dp-dash', has_text='Original dashboard').click()
         with page.expect_response('**/api/commands/haNavigate'):
             modal.locator('.dp-tile', has_text='Default view').click()
         assert ('haNavigate', dict(path='raw-dashboard/raw-view')) in commands
+        expect(modal).to_have_count(0)
+        # Native dashboards are listed too and open over the page, with
+        # nothing left on top of them.
+        root.locator('#viewJump').click()
+        modal.locator('.dp-dash', has_text='Original native').click()
+        before = len(commands)
+        with page.expect_response('**/api/commands/openNativeDashboard'):
+            modal.locator('.dp-tile', has_text='Native view').click()
+        assert commands[before:] == [('stopScreensaver', {}), ('hideCameraView', {}), ('openNativeDashboard', dict(path='raw-native', view='wash'))], commands[before:]
+        # The native view on screen is what the field shows.
+        status['nativeDashboardShown'] = dict(link='ks://dashboard/raw-native/wash')
+        page.evaluate("async()=>{await(await import('/static/panels.js')).loadViewJump();}")
+        expect(root.locator('#viewJump')).to_contain_text('Original native')
+        root.locator('#viewJump').click()
+        expect(modal.locator('.dp-tile .dp-showing')).to_have_count(1)
+        page.wait_for_timeout(600)
+        page.mouse.click(5, 5)
         expect(modal).to_have_count(0)
         with page.expect_response('**/api/commands/intercomSetDnd'): root.locator('#tileDnd').click()
         assert ('intercomSetDnd', dict(on=False)) in commands
