@@ -2787,6 +2787,7 @@ class UiStrings {
   String get groundControlLooking => _msg('groundControlLooking');
   String get groundControlWaitingApproval => _msg('groundControlWaitingApproval');
   String get groundControlApproveHint => _msg('groundControlApproveHint');
+  String get groundControlHaDownHint => _msg('groundControlHaDownHint');
   String get groundControlDeclined => _msg('groundControlDeclined');
   String get groundControlDeclinedHint => _msg('groundControlDeclinedHint');
   String get groundControlNotAccepted => _msg('groundControlNotAccepted');

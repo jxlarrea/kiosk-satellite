@@ -17,6 +17,7 @@
   "settingVisionMatchFaceDetectionDescriptionGroundControl": "在 Ground Control 上运行人脸检测。关闭则在设备上运行。",
   "settingVisionMatchHandGesturesDescriptionGroundControl": "在 Ground Control 上运行手掌和手指手势检测。关闭则在设备上运行。",
   "groundControlWaitingApproval": "等待批准",
+  "groundControlHaDownHint": "Ground Control 无法连接 Home Assistant。信息亭会继续重试。",
   "groundControlApproveHint": "请在 Ground Control 应用的 Kiosks 页面批准此信息亭。",
   "groundControlDeclined": "已拒绝",
   "groundControlDeclinedHint": "此信息亭已在 Ground Control 应用中被拒绝。请在 Kiosks 页面批准它。",

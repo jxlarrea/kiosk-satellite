@@ -200,6 +200,79 @@ void main() {
     expect(gc.status, 'connected');
   });
 
+  /// Runs with the five minutes after a refused token cut short.
+  Future<(GroundControlManager, List<GroundControlServiceChanged>)>
+  startImpatient() => runZoned(
+    () => start(key: ClientKey('test', seed)),
+    zoneSpecification: ZoneSpecification(
+      createTimer: (self, parent, zone, duration, callback) =>
+          parent.createTimer(
+            zone,
+            duration == const Duration(minutes: 5)
+                ? const Duration(milliseconds: 50)
+                : duration,
+            callback,
+          ),
+    ),
+  );
+
+  Future<void> refuse() async {
+    toKiosk.add(jsonEncode({'type': 'error', 'code': 'unauthorized'}));
+    await toKiosk.close(4401, 'unauthorized');
+  }
+
+  test('connects again once Home Assistant takes the token', () async {
+    final (gc, _) = await startImpatient();
+    final answers = ['unreachable: down', 'HTTP 502', null];
+    var asked = 0;
+    gc.checkHomeAssistant = () async => answers[asked++];
+    await until(() => received.isNotEmpty);
+    await refuse();
+    await until(() => gc.status == 'refused');
+    await until(() => received.length == 2);
+    expect(asked, 3);
+    toKiosk.add(jsonEncode({'type': 'people', 'people': <Object>[]}));
+    await until(() => gc.status == 'connected');
+  });
+
+  test('waits for Home Assistant while Ground Control has no answer', () async {
+    // Ground Control could not ask about the token: the first retry is soon.
+    final (gc, published) = await start(key: ClientKey('test', seed));
+    var asked = 0;
+    gc.checkHomeAssistant = () async {
+      asked++;
+      return null;
+    };
+    await until(() => received.isNotEmpty);
+    toKiosk.add(
+      jsonEncode({'type': 'error', 'code': 'home_assistant_unreachable'}),
+    );
+    await toKiosk.close(4503, 'home_assistant_unreachable');
+    await until(() => gc.status == 'waiting_ha');
+    expect(published.where((e) => e.baseUrl != null), isEmpty);
+    await Future<void>.delayed(const Duration(milliseconds: 2100));
+    await until(() => received.length == 2);
+    expect(asked, 0);
+    toKiosk.add(jsonEncode({'type': 'people', 'people': <Object>[]}));
+    await until(() => gc.status == 'connected');
+  });
+
+  test('stops at a token Home Assistant refuses', () async {
+    final (gc, _) = await startImpatient();
+    var asked = 0;
+    gc.checkHomeAssistant = () async {
+      asked++;
+      return 'invalid token';
+    };
+    await until(() => received.isNotEmpty);
+    await refuse();
+    await until(() => asked == 1);
+    await Future<void>.delayed(const Duration(milliseconds: 400));
+    expect(asked, 1);
+    expect(received, hasLength(1));
+    expect(gc.status, 'refused');
+  });
+
   test('goes by a name made from the device id without a name (#15)', () async {
     // Ground Control turns away a hello without a device id.
     final (gc, _) = await start(

@@ -17,6 +17,7 @@
   "settingVisionMatchFaceDetectionDescriptionGroundControl": "Ejecuta la detección de rostros en Ground Control. Desactívalo para ejecutarla en el dispositivo.",
   "settingVisionMatchHandGesturesDescriptionGroundControl": "Ejecuta la detección de gestos de la palma y los dedos en Ground Control. Desactívalo para ejecutarla en el dispositivo.",
   "groundControlWaitingApproval": "Esperando aprobación",
+  "groundControlHaDownHint": "Ground Control no puede conectar con Home Assistant. El kiosco sigue intentándolo.",
   "groundControlApproveHint": "Aprueba este kiosco en la página Kiosks de la app Ground Control.",
   "groundControlDeclined": "Rechazado",
   "groundControlDeclinedHint": "Este kiosco fue rechazado en la app Ground Control. Apruébalo en la página Kiosks.",

@@ -69,6 +69,14 @@ class _GroundControlStatusRowState extends State<GroundControlStatusRow> {
         scheme.tertiary,
         m.baseUrl ?? '',
       ),
+      'waiting_ha' => (
+        voiceText(context, 'Waiting for Home Assistant'),
+        scheme.tertiary,
+        voiceText(
+          context,
+          "Ground Control can't connect to Home Assistant. The kiosk keeps trying.",
+        ),
+      ),
       'refused' => (
         voiceText(context, 'Sign-in refused'),
         scheme.tertiary,

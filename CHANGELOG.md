@@ -14,6 +14,7 @@ All notable changes to Kiosk Satellite are documented here. Full release notes f
 ### Fixed
 - **Personal calendar not found by voice.** Asking "what's on my calendar?" on a kiosk with no calendars under **Settings > Calendar** answered that the kiosk has no calendars, even if the person talking had a **Personal calendar** under **Users & Roles**. The personal calendar now works by voice on any kiosk.
 - **Native dashboards missing from Go to view.** **Go to view** on the remote admin's **Overview** page only listed Home Assistant dashboards. It now lists native dashboards first. When the kiosk shows one, the field has its name and the picker marks its view as **Showing**.
+- **Voice Match and Vision Match off after a Home Assistant outage ([Ground Control #49](https://github.com/jxlarrea/kiosk-satellite-ground-control/issues/49)).** If Ground Control restarted while Home Assistant was down, kiosks showed **Sign-in refused** and didn't connect again until they were restarted. The status is now **Waiting for Home Assistant** while Ground Control can't connect to Home Assistant and the kiosk keeps trying. This needs Ground Control 2026.12.17 or newer. With an older one, the kiosk checks its token with Home Assistant after 5 minutes and connects again if the token is good.
 - **Page dots wrong when a page is hidden.** When a condition hid the last page of a Swipe card while it was on screen, the card moved to the page before it but the dots marked the first page. They now mark the page on screen.
 
 ## v2026.12.32 - 2026-12-23

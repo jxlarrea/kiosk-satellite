@@ -6,6 +6,7 @@
   "settingGroundControlAddressDescription": "Pustite prazno, da se strežnik Ground Control poišče v omrežju. Naslov vnesite, če je Ground Control v drugem omrežju.",
   "groundControlLooking": "Iskanje strežnika Ground Control v omrežju.",
   "groundControlWaitingApproval": "Čakanje na odobritev",
+  "groundControlHaDownHint": "Strežnik Ground Control se ne more povezati s sistemom Home Assistant. Kiosk še naprej poskuša.",
   "groundControlApproveHint": "V aplikaciji Ground Control na strani »Kioski« odobrite ta kiosk.",
   "groundControlDeclined": "Zavrnjeno",
   "groundControlDeclinedHint": "Ta kiosk je bil v aplikaciji Ground Control zavrnjen. Odobrite ga na strani »Kioski«.",

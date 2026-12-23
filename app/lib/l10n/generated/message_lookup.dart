@@ -2618,6 +2618,7 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'groundControlLooking': (s) => s.groundControlLooking,
   'groundControlWaitingApproval': (s) => s.groundControlWaitingApproval,
   'groundControlApproveHint': (s) => s.groundControlApproveHint,
+  'groundControlHaDownHint': (s) => s.groundControlHaDownHint,
   'groundControlDeclined': (s) => s.groundControlDeclined,
   'groundControlDeclinedHint': (s) => s.groundControlDeclinedHint,
   'groundControlNotAccepted': (s) => s.groundControlNotAccepted,

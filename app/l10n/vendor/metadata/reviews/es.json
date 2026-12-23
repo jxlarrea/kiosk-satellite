@@ -31708,5 +31708,10 @@
     "source": "83bddbdc7c01ee2b3992f4aa2001b5bbc6eb177a6afb5882310d412f4a1eac8f",
     "translation": "36528e6872404a54217f7b4be5b18b0c6c2194c3ad0c626feb1e13c079d3841b",
     "author": "Xavier Larrea"
+  },
+  "groundControlHaDownHint": {
+    "source": "67f94cceb5f6a244973dcd9390a9554b05f3fbe4931d7dd2efc07865fc7e6dfb",
+    "translation": "924c9990e09a557b10d3ac88d0a0b0d72949cdbb78e5afa42fc645a9c72c22ba",
+    "author": "Xavier Larrea"
   }
 }

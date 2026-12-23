@@ -246,6 +246,8 @@ const voiceTextMessageIds = <String, String>{
   "Looking for Ground Control on the network.": "groundControlLooking",
   "Waiting for approval": "groundControlWaitingApproval",
   "Approve this kiosk on the Kiosks page of the Ground Control app.": "groundControlApproveHint",
+  "Waiting for Home Assistant": "overviewWaitingHA",
+  "Ground Control can't connect to Home Assistant. The kiosk keeps trying.": "groundControlHaDownHint",
   "Declined": "groundControlDeclined",
   "This kiosk was declined in the Ground Control app. Approve it on the Kiosks page.": "groundControlDeclinedHint",
   "Not accepted": "groundControlNotAccepted",

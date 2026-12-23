@@ -43,6 +43,7 @@ async function paint(tab) {
     connected: ['Connected', 'var(--primary)', names.length ? names.join(', ') : voiceText('Nobody is enrolled yet.')],
     connecting: ['Connecting', 'var(--muted)', status.baseUrl || ''],
     unreachable: ['Not reachable', 'var(--warn)', status.baseUrl || ''],
+    waiting_ha: ['Waiting for Home Assistant', 'var(--warn)', voiceText("Ground Control can't connect to Home Assistant. The kiosk keeps trying.")],
     refused: ['Sign-in refused', 'var(--warn)', voiceText("Home Assistant refused this kiosk's token.")],
     pending: ['Waiting for approval', 'var(--warn)', voiceText('Approve this kiosk on the Kiosks page of the Ground Control app.')],
     declined: ['Declined', 'var(--warn)', voiceText('This kiosk was declined in the Ground Control app. Approve it on the Kiosks page.')],

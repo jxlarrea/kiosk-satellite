@@ -6,6 +6,7 @@
   "settingGroundControlAddressDescription": "Pozostaw puste, aby wyszukać Ground Control w sieci. Wpisz adres, jeśli Ground Control działa w innej sieci.",
   "groundControlLooking": "Wyszukiwanie Ground Control w sieci.",
   "groundControlWaitingApproval": "Oczekiwanie na zatwierdzenie",
+  "groundControlHaDownHint": "Ground Control nie może połączyć się z Home Assistant. Kiosk ponawia próby.",
   "groundControlApproveHint": "Zatwierdź ten kiosk na stronie „Kiosks” w aplikacji Ground Control.",
   "groundControlDeclined": "Odrzucono",
   "groundControlDeclinedHint": "Ten kiosk został odrzucony w aplikacji Ground Control. Zatwierdź go na stronie „Kiosks”.",

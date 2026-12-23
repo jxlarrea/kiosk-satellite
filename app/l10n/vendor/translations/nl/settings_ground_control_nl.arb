@@ -17,6 +17,7 @@
   "settingVisionMatchFaceDetectionDescriptionGroundControl": "Voer gezichtsdetectie uit op Ground Control. Schakel uit om dit op het apparaat te doen.",
   "settingVisionMatchHandGesturesDescriptionGroundControl": "Voer detectie van handpalm- en vingergebaren uit op Ground Control. Schakel uit om dit op het apparaat te doen.",
   "groundControlWaitingApproval": "Wacht op goedkeuring",
+  "groundControlHaDownHint": "Ground Control kan geen verbinding maken met Home Assistant. De kiosk blijft het proberen.",
   "groundControlApproveHint": "Keur deze kiosk goed op de pagina Kiosks van de Ground Control-app.",
   "groundControlDeclined": "Geweigerd",
   "groundControlDeclinedHint": "Deze kiosk is geweigerd in de Ground Control-app. Keur hem goed op de pagina Kiosks.",

@@ -533,7 +533,8 @@ class AppContainer {
       settings,
       socket: homeAssistant.createSocketClient(),
     );
-    groundControl = GroundControlManager(bus, commands, log, settings);
+    groundControl = GroundControlManager(bus, commands, log, settings)
+      ..checkHomeAssistant = homeAssistant.checkConnection;
     recognitionCards = RecognitionCards(bus, commands, log, settings);
     users = UserManager(
       bus,

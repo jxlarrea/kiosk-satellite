@@ -6,6 +6,7 @@
   "settingGroundControlAddressDescription": "Để trống để tìm Ground Control trên mạng cục bộ. Nhập địa chỉ nếu Ground Control nằm trên mạng khác.",
   "groundControlLooking": "Đang tìm Ground Control trên mạng.",
   "groundControlWaitingApproval": "Đang chờ phê duyệt",
+  "groundControlHaDownHint": "Ground Control không thể kết nối tới Home Assistant. Kiosk vẫn tiếp tục thử lại.",
   "groundControlApproveHint": "Phê duyệt kiosk này trên trang Kiosks của ứng dụng Ground Control.",
   "groundControlDeclined": "Đã từ chối",
   "groundControlDeclinedHint": "Kiosk này đã bị từ chối trong ứng dụng Ground Control. Hãy phê duyệt trên trang Kiosks.",

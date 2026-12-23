@@ -17,6 +17,7 @@
   "settingVisionMatchFaceDetectionDescriptionGroundControl": "Виконувати розпізнавання обличчя на Ground Control. Вимкніть, щоб виконувати на пристрої.",
   "settingVisionMatchHandGesturesDescriptionGroundControl": "Виконувати розпізнавання жестів долонею та пальцями на Ground Control. Вимкніть, щоб виконувати на пристрої.",
   "groundControlWaitingApproval": "Очікує схвалення",
+  "groundControlHaDownHint": "Ground Control не може підключитися до Home Assistant. Кіоск продовжує спроби.",
   "groundControlApproveHint": "Схваліть цей кіоск на сторінці Kiosks у застосунку Ground Control.",
   "groundControlDeclined": "Відхилено",
   "groundControlDeclinedHint": "Цей кіоск відхилено в застосунку Ground Control. Схваліть його на сторінці Kiosks.",

@@ -75,9 +75,10 @@ class GroundControlManager extends Manager {
   static const _methods = MethodChannel('kiosk_satellite/ground_control');
   static const _found = EventChannel('kiosk_satellite/ground_control_stream');
 
-  /// off, searching, connecting, connected, unreachable, refused,
-  /// pending (waiting for approval), declined or unsigned (a build
-  /// without the client key).
+  /// off, searching, connecting, connected, unreachable, waiting_ha (Ground
+  /// Control can't ask Home Assistant about the token), refused, pending
+  /// (waiting for approval), declined or unsigned (a build without the
+  /// client key).
   String status = 'off';
   String? baseUrl;
   String version = '';
@@ -301,6 +302,14 @@ class GroundControlManager extends Manager {
   Timer? _retry;
   int _attempt = 0;
   int _generation = 0;
+
+  /// How long to wait before asking about a refused token again.
+  static const _refusedWait = Duration(minutes: 5);
+
+  /// Asks Home Assistant about this kiosk's token: null when it is good,
+  /// `invalid token` when it is not and anything else when it could not be
+  /// asked (HomeAssistantManager.checkConnection).
+  Future<String?> Function()? checkHomeAssistant;
   String? _published;
   String? _publishedTicket;
 
@@ -1162,6 +1171,7 @@ class GroundControlManager extends Manager {
     ticket = null;
     if (code == 4401) {
       _setStatus('refused', null);
+      _retryRefused(gen);
       return;
     }
     if (code == 4403) {
@@ -1169,8 +1179,11 @@ class GroundControlManager extends Manager {
       _setStatus('unsigned', null);
       return;
     }
-    _setStatus('unreachable', null);
-    if (_settings.get(defs.groundControlAddress).trim().isEmpty &&
+    // Ground Control answered, so the address it was found at stays.
+    final waitingForHa = code == 4503;
+    _setStatus(waitingForHa ? 'waiting_ha' : 'unreachable', null);
+    if (!waitingForHa &&
+        _settings.get(defs.groundControlAddress).trim().isEmpty &&
         _discovered.isEmpty) {
       baseUrl = null;
       _setStatus('searching', null);
@@ -1185,6 +1198,24 @@ class GroundControlManager extends Manager {
         baseUrl = _discovered.values.first;
       }
       _connect(gen);
+    });
+  }
+
+  /// Ground Control before 2026.12.17 also says the token was refused when it
+  /// could not reach Home Assistant. Home Assistant counts every refused
+  /// token as a failed login and can ban the address it came from, so the
+  /// kiosk checks its own token first and only connects again with a good one.
+  /// A bad one stops here: a new token starts over in [_apply].
+  void _retryRefused(int gen) {
+    _retry?.cancel();
+    _retry = Timer(_refusedWait, () async {
+      final error = await checkHomeAssistant?.call();
+      if (gen != _generation || !_enabled) return;
+      if (error == null) {
+        _connect(gen);
+      } else if (error != 'invalid token') {
+        _retryRefused(gen);
+      }
     });
   }
 

@@ -38321,5 +38321,11 @@
     "translation": "4f119a8d9a5981ce95bb6763d31d41b15333103deaebd489cbae75fe97e4490b",
     "author": "Xavier Larrea",
     "ownerAuthored": true
+  },
+  "groundControlHaDownHint": {
+    "source": "67f94cceb5f6a244973dcd9390a9554b05f3fbe4931d7dd2efc07865fc7e6dfb",
+    "translation": "97f49d9baf2ef318c084073416814853b4470ab27070be4e18e1c896c63ae7b5",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
   }
 }

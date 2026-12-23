@@ -6,6 +6,7 @@
   "settingGroundControlAddressDescription": "Lascia vuoto per trovare Ground Control sulla rete. Inseriscine uno se Ground Control è su un'altra rete.",
   "groundControlLooking": "Ricerca di Ground Control sulla rete.",
   "groundControlWaitingApproval": "In attesa di approvazione",
+  "groundControlHaDownHint": "Ground Control non riesce a connettersi a Home Assistant. Il kiosk continua a riprovare.",
   "groundControlApproveHint": "Approva questo kiosk nella pagina Kiosks dell'app Ground Control.",
   "groundControlDeclined": "Rifiutato",
   "groundControlDeclinedHint": "Questo kiosk è stato rifiutato nell'app Ground Control. Approvalo nella pagina Kiosks.",

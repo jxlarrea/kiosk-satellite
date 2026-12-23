@@ -34519,6 +34519,19 @@
       ]
     }
   },
+  "groundControlHaDownHint": "Ground Control non riesce a connettersi a Home Assistant. Il kiosk continua a riprovare.",
+  "@groundControlHaDownHint": {
+    "context": "Settings > Ground Control",
+    "description": "Shown under the Ground Control row while its status is Waiting for Home Assistant. Keep Ground Control and Home Assistant unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Ground Control > Ground Control status row"
+      ],
+      "remoteAdmin": [
+        "Ground Control > Ground Control status row"
+      ]
+    }
+  },
   "groundControlDeclined": "Rifiutato",
   "@groundControlDeclined": {
     "context": "Settings > Ground Control",

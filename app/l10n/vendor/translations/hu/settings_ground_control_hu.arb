@@ -6,6 +6,7 @@
   "settingGroundControlAddressDescription": "Hagyd üresen, hogy a hálózaton keresse meg a Ground Controlt. Adj meg egyet, ha a Ground Control másik hálózaton van.",
   "groundControlLooking": "A Ground Control keresése a hálózaton.",
   "groundControlWaitingApproval": "Jóváhagyásra vár",
+  "groundControlHaDownHint": "A Ground Control nem tud csatlakozni a Home Assistanthoz. A kioszk tovább próbálkozik.",
   "groundControlApproveHint": "Hagyd jóvá ezt a kioszkot a Ground Control alkalmazás Kioszkok oldalán.",
   "groundControlDeclined": "Elutasítva",
   "groundControlDeclinedHint": "Ezt a kioszkot elutasították a Ground Control alkalmazásban. Hagyd jóvá a Kioszkok oldalon.",

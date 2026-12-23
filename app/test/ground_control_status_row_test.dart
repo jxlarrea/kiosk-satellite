@@ -125,4 +125,19 @@ void main() {
     expect(find.text('Architecture'), findsNothing);
     expect(find.text('Runs on'), findsNothing);
   });
+
+  testWidgets('says when Ground Control waits for Home Assistant', (
+    tester,
+  ) async {
+    c.groundControl.status = 'waiting_ha';
+    await pump(tester);
+    expect(find.text('Waiting for Home Assistant'), findsOneWidget);
+    expect(
+      find.text(
+        "Ground Control can't connect to Home Assistant. The kiosk keeps trying.",
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Not reachable'), findsNothing);
+  });
 }

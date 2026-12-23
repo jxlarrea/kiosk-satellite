@@ -44,7 +44,8 @@ Some settings outside Settings > Ground Control only work with Ground Control. O
 | Searching | Looking for Ground Control on the network. |
 | Connecting | Ground Control was found or its address entered, and the kiosk is signing in. |
 | Not reachable | The address does not answer. The kiosk tries again after 2 seconds, then waits longer each time, up to a minute. |
-| Sign-in refused | Home Assistant refused the kiosk's token. Check the token under **Settings > Home Assistant**. |
+| Waiting for Home Assistant | Ground Control can't connect to Home Assistant to check the kiosk's token, such as while Home Assistant restarts. The kiosk tries again as often as with **Not reachable**. Needs Ground Control 2026.12.17 or newer. |
+| Sign-in refused | Home Assistant refused the kiosk's token. Check the token under **Settings > Home Assistant**. After 5 minutes the kiosk checks the token with Home Assistant. If the token is good, it connects to Ground Control again. |
 | Waiting for approval | The kiosk connected for the first time. Approve it on the Kiosks page of the Ground Control app. |
 | Declined | The kiosk was declined, or its access removed, in the Ground Control app. Approve it on the Kiosks page. |
 | Not accepted | Ground Control only accepts Kiosk Satellite releases. A build made from the source code without the release key can't connect. |

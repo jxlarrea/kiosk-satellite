@@ -17,6 +17,7 @@
   "settingVisionMatchFaceDetectionDescriptionGroundControl": "Gesichtserkennung auf Ground Control ausführen. Ausschalten, um sie auf dem Gerät auszuführen.",
   "settingVisionMatchHandGesturesDescriptionGroundControl": "Erkennung von Handflächen- und Fingergesten auf Ground Control ausführen. Ausschalten, um sie auf dem Gerät auszuführen.",
   "groundControlWaitingApproval": "Wartet auf Freigabe",
+  "groundControlHaDownHint": "Ground Control kann keine Verbindung zu Home Assistant herstellen. Der Kiosk versucht es weiter.",
   "groundControlApproveHint": "Gib diesen Kiosk auf der Seite Kiosks der Ground Control-App frei.",
   "groundControlDeclined": "Abgelehnt",
   "groundControlDeclinedHint": "Dieser Kiosk wurde in der Ground Control-App abgelehnt. Gib ihn auf der Seite Kiosks frei.",
