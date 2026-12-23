@@ -297,3 +297,9 @@ actions:
 ```
 
 Apps on the kiosk itself, like Tasker or MacroDroid, get the same events as [Android Broadcasts](android-broadcasts.md#alarms). For the kiosk's other events, see [Home Assistant Events](events.md).
+
+## Troubleshooting
+
+| Symptom | Fix |
+| --- | --- |
+| The agent says it cannot set alarms or has no alarm tool | The agent only gets scripts that are exposed to Assist, and importing the blueprint does not create one. Check that a script made from the blueprint exists under **Settings, Automations & scenes, Scripts** in Home Assistant and that it is exposed under **Settings, Voice assistants, Expose**. |

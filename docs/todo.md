@@ -129,3 +129,9 @@ Plugins can read the lists with the names, colors, icons and people set here, wh
 ## Fleet
 
 The To-do category of [Fleet Management](fleet.md) carries the lists with their order, names, colors, icons and switches along with the Display, Editing and Kiosk settings. User list links sync under **Users & Roles**. The lists hidden with **Hide on this kiosk**, the sort order, **Show completed** and the list that was open last stay on each kiosk.
+
+## Troubleshooting
+
+| Symptom | Fix |
+| --- | --- |
+| The agent says it has no access to your lists or no to-do tool | The agent only gets scripts that are exposed to Assist, and importing the blueprint does not create one. Check that a script made from the blueprint exists under **Settings, Automations & scenes, Scripts** in Home Assistant and that it is exposed under **Settings, Voice assistants, Expose**. |

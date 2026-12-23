@@ -183,4 +183,5 @@ The Calendar category carries the calendars with their names and colors along wi
 
 | Symptom | Fix |
 | --- | --- |
+| The agent says it has no access to your calendar or no calendar tool | The agent only gets scripts that are exposed to Assist, and importing the blueprint does not create one. Check that a script made from the blueprint exists under **Settings, Automations & scenes, Scripts** in Home Assistant and that it is exposed under **Settings, Voice assistants, Expose**. |
 | The agent waits about 20 seconds, then says it cannot reach the calendar or that no kiosk answered | The kiosk never took the request. Check that the token under **Settings, Home Assistant** belongs to an administrator. With any other token the kiosk does not listen for the script. The app log says "voice alarms, calls, calendar and music need an administrator token, not listening". A request typed into Home Assistant's own chat also has to name a kiosk. |
