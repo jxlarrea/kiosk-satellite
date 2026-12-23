@@ -69,6 +69,7 @@ void main() {
     'hal-9000',
     'kitt',
     'lens-flares',
+    'aurora',
   ]) {
     testWidgets('$skin stops drawing while a video result plays', (
       tester,

@@ -191,7 +191,7 @@
      box. 44 high, surface 2 fill, 1px border, 12 radius, 12 side padding,
      15 text. Focus is a 1.5 primary border. */
   .field, .row input[type=text], .row input[type=password],
-  .row input[type=number], .row input[type=url], .row select {
+  .row input[type=number], .row input[type=url], .row select, .select-box {
     box-sizing: border-box; height: 44px; padding: 0 12px;
     background: var(--surface-2); border: 1px solid var(--border);
     border-radius: var(--radius-sm); color: var(--text); font-size: 15px; }
@@ -206,14 +206,22 @@
   input::placeholder, textarea::placeholder { color: var(--muted); }
   /* The dropdown: the same box with a 20 chevron, value and chevron on
      the bordered surface. A bare caret beside a row title reads as
-     another title. */
-  select.field, .row select { appearance: none; -webkit-appearance: none;
+     another title. .select-box is the same box as a button, for a choice
+     that opens a dialog of its own. */
+  select.field, .row select, .select-box { appearance: none; -webkit-appearance: none;
     padding-right: 40px; background-repeat: no-repeat;
     background-position: right 12px center; background-size: 20px;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235d6066' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); }
-  :root[data-theme="dark"] select.field, :root[data-theme="dark"] .row select {
+  :root[data-theme="dark"] select.field, :root[data-theme="dark"] .row select,
+  :root[data-theme="dark"] .select-box {
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23b6babf' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); }
   select:disabled { opacity: .45; cursor: default; }
+  .select-box { flex: none; max-width: 260px; font-family: inherit;
+    text-align: start; white-space: nowrap; overflow: hidden;
+    text-overflow: ellipsis; cursor: pointer; }
+  .select-box:hover { border-color: var(--outline); }
+  .select-box:focus-visible { outline: 2px solid var(--primary);
+    outline-offset: 2px; }
   /* A dropdown waiting on its choices (selectLoading in widgets.js, the
      device's KsDropdown loading): a 16 spinner inside the box before a
      muted Loading…, the chevron dimmed. The box itself is not faded. */
@@ -1094,7 +1102,7 @@
        stretches across the row, on the name's left edge, the way dropdown
        rows stack on the device. Never right aligned on its own line. */
     .row input[type=text], .row input[type=password], .row input[type=url],
-    .row select, .row textarea, .row .copy-box,
+    .row select, .row .select-box, .row textarea, .row .copy-box,
     .row > .users-row-control, .row select.users-row-control,
     .row input.users-row-control, .row > .calendar-swatches { flex: 1 1 100%;
       width: 100%; max-width: none; }

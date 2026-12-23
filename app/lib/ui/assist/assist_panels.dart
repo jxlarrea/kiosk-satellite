@@ -315,6 +315,33 @@ const _panels = <String, (PanelShape, PanelStyle, PanelStyle?)>{
     ),
     null,
   ),
+  'aurora': (
+    PanelShape(radius: 24, blur: 12, glass: true),
+    PanelStyle(
+      surface: Color(0x8CFFFFFF),
+      text: Color(0xFF212327),
+      secondary: Color(0xFF5D6066),
+      muted: Color(0xFF6E7178),
+      divider: Color(0x1A000000),
+      badge: Color(0x0F000000),
+      badgeText: Color(0xFF5D6066),
+      up: Color(0xFF0F9D58),
+      down: Color(0xFFEA4335),
+      border: Color(0x14000000),
+    ),
+    PanelStyle(
+      surface: Color(0x14FFFFFF),
+      text: Color(0xFFFFFFFF),
+      secondary: Color(0xFFB4B4B8),
+      muted: Color(0xFFA0A0A6),
+      divider: Color(0x1FFFFFFF),
+      badge: Color(0x1AFFFFFF),
+      badgeText: Color(0xFFB4B4B8),
+      up: Color(0xFF4DDC94),
+      down: Color(0xFFFF7A80),
+      border: Color(0x1FFFFFFF),
+    ),
+  ),
   'ink-blobs': (
     PanelShape(radius: 14, blur: 12, glass: true),
     PanelStyle(

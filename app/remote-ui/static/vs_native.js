@@ -188,9 +188,10 @@ function settingValue(key) {
   return (state.settings || []).find((s) => s.key === key)?.value;
 }
 
-/* Skin or Assistant 2 skin (key): the current skin's name, opening a grid
-   of every skin as a screenshot of its overlay, the device's picker. Keeps
-   the row's own (localized) title and option labels and its key. */
+/* Skin or Assistant 2 skin (key): the current skin's name in a dropdown's
+   box, opening a grid of every skin as a screenshot of its overlay, the
+   device's picker. Keeps the row's own (localized) title and option labels
+   and its key. */
 function skinRow(row, key, current) {
   const title = row.querySelector('.name')?.textContent || voiceText('Skin');
   const desc = row.querySelector('.desc')?.textContent || '';
@@ -213,29 +214,32 @@ function skinRow(row, key, current) {
       skins = [...builtIn, ...def.options.filter((id) => `${id}`.startsWith('plugin:'))
         .map((id) => ({ id, name: skinName(id, `${def.optionLabels?.[id] || id}`) }))];
       current = `${def.value ?? current}`;
-      picker.lastElementChild.textContent = nameOf(current);
+      box.textContent = nameOf(current);
     } catch (_) {}
   };
-  const picker = readOnlyRow(title, desc, nameOf(current), false);
+  const picker = readOnlyRow(title, desc, '', false);
   picker.dataset.key = key;
   picker.style.cursor = 'pointer';
-  picker.tabIndex = 0;
+  const box = document.createElement('button');
+  box.type = 'button';
+  box.className = 'select-box';
+  box.textContent = nameOf(current);
+  box.setAttribute('aria-haspopup', 'dialog');
+  picker.lastElementChild.replaceWith(box);
   const open = async () => {
     await refresh();
     const picked = await openSkinPicker(title, skins, current);
     if (!picked || picked === current) return;
     current = picked;
-    picker.lastElementChild.textContent = nameOf(picked);
+    box.textContent = nameOf(picked);
     api('/api/settings', { method: 'PATCH', body: JSON.stringify({ [key]: picked }) })
       .catch(() => null);
   };
+  // The box's own clicks and keys arrive here too.
   picker.addEventListener('click', open);
-  picker.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); }
-  });
   picker.updateSetting = () => {
     current = `${settingValue(key) ?? current}`;
-    picker.lastElementChild.textContent = nameOf(current);
+    box.textContent = nameOf(current);
     return true;
   };
   row.replaceWith(picker);

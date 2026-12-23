@@ -18,6 +18,7 @@ import '../../managers/voice/voice_notice.dart';
 import '../text_snapshot.dart';
 import '../theme.dart';
 import '../toast.dart';
+import 'art_aurora.dart';
 import 'art_hal.dart';
 import 'art_ink_blobs.dart';
 import 'art_jarvis.dart';
@@ -633,6 +634,16 @@ class _AssistOverlayState extends State<AssistOverlay>
                   reactive: reactive,
                   level: c.voice.level,
                 ),
+              if (skin.art == SkinArt.aurora)
+                IgnorePointer(
+                  child: AuroraArt(
+                    dark: dark,
+                    mode: mode,
+                    reactive: reactive,
+                    level: _glide,
+                    clock: _clock,
+                  ),
+                ),
               // Jarvis's reactor, KITT's voice box and HAL's eye give way to a
               // result panel standing over them in portrait.
               if (skin.art.hasTopSlot)
@@ -850,6 +861,9 @@ class _AssistOverlayState extends State<AssistOverlay>
     final showAnswer = settings.get(defs.voiceShowAnswer);
     final tools = settings.get(defs.voiceShowTools) ? view.tools : const [];
     final thinking = view.phase == AssistPhase.thinking && view.answer.isEmpty;
+    // Aurora's glow fills the bottom of the bubble, under centered text.
+    final aurora = skin.art == SkinArt.aurora;
+    final lineAlign = aurora ? TextAlign.center : null;
     final said =
         (showCommand && view.command.isNotEmpty) ||
         (showAnswer && view.answer.isNotEmpty) ||
@@ -871,6 +885,7 @@ class _AssistOverlayState extends State<AssistOverlay>
             view.speaker,
             view.speakerColor,
             rest: voiceText(context, 'Listening…'),
+            textAlign: lineAlign,
           ),
         ),
       // A realtime transcript arrives as it is spoken, so it wraps: one line
@@ -889,10 +904,11 @@ class _AssistOverlayState extends State<AssistOverlay>
             view.command,
             view.speaker,
             view.speakerColor,
+            textAlign: lineAlign,
           ),
         ),
       for (final tool in tools) _toolLine(skin, palette, lineScale, tool),
-      if (thinking && tools.isEmpty)
+      if (thinking && skin.thinkingDots && tools.isEmpty)
         ThinkingDots(
           skin: skin,
           colors: palette.dots,
@@ -923,7 +939,7 @@ class _AssistOverlayState extends State<AssistOverlay>
               skin.answerWeight,
               palette.answerShadows,
             ),
-            textAlign: TextAlign.left,
+            textAlign: aurora ? TextAlign.center : TextAlign.left,
           ),
         ),
     ];
@@ -941,7 +957,7 @@ class _AssistOverlayState extends State<AssistOverlay>
     );
     final decoration = BoxDecoration(
       color: bubble,
-      borderRadius: BorderRadius.circular(20),
+      borderRadius: BorderRadius.circular(aurora ? 36 : 20),
       border: Border.all(color: palette.answer.withValues(alpha: 0.16)),
       boxShadow: const [
         BoxShadow(
@@ -1015,6 +1031,46 @@ class _AssistOverlayState extends State<AssistOverlay>
                 level: _glide,
                 clock: _clock,
                 fade: c.voice.dockCountdown,
+              ),
+            ),
+          )
+        : aurora
+        ? AnimatedSize(
+            duration: const Duration(milliseconds: 250),
+            curve: Curves.ease,
+            alignment: Alignment.bottomCenter,
+            child: Container(
+              width: width,
+              clipBehavior: Clip.antiAlias,
+              decoration: decoration,
+              child: Stack(
+                children: [
+                  Positioned.fill(
+                    child: IgnorePointer(
+                      child: AuroraArt(
+                        dark: dark,
+                        mode: mode,
+                        reactive: reactive,
+                        level: _glide,
+                        clock: _clock,
+                        reach: _dockedAuroraReach,
+                        countdown: c.voice.dockCountdown,
+                      ),
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(28, 22, 28, 100),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: 6,
+                      children: [
+                        for (final line in lines)
+                          line is Row ? Center(child: line) : line,
+                      ],
+                    ),
+                  ),
+                ],
               ),
             ),
           )
@@ -1477,10 +1533,16 @@ class _AssistOverlayState extends State<AssistOverlay>
       palette.userShadows,
     );
     final textScaler = MediaQuery.textScalerOf(context);
-    final bottom = reactive ? skin.chatBottomReactive : skin.chatBottom;
     // In portrait a result panel stands at the top, down to half the
     // screen at most: the chat stays under it rather than running across.
     final underPanel = portrait && result != null;
+    // Aurora's chat stands clear of the arc, which grows with the screen.
+    // Under a panel it comes down into the glow for the room.
+    final bottom = skin.art == SkinArt.aurora
+        ? auroraReach(size) * (underPanel ? 0.8 : 1.2)
+        : reactive
+        ? skin.chatBottomReactive
+        : skin.chatBottom;
     // Jarvis's, KITT's and HAL's chat starts under their art, so no line
     // crosses it.
     final underArt = skin.art.hasTopSlot && !underPanel;
@@ -1556,7 +1618,10 @@ class _AssistOverlayState extends State<AssistOverlay>
               child: _toolLine(skin, palette, lineScale, tool),
             ),
           ),
-        if (current && view.phase == AssistPhase.thinking && tools.isEmpty)
+        if (current &&
+            skin.thinkingDots &&
+            view.phase == AssistPhase.thinking &&
+            tools.isEmpty)
           _msg(
             skin,
             chatWidth,
@@ -1672,6 +1737,9 @@ const assistWordsKey = ValueKey('assist-words');
 
 /// The docked caption's text against the skin's full-screen sizes.
 const dockedTextScale = 0.55;
+
+/// The height unit of Aurora's glow in the docked bubble ([auroraReach]).
+const _dockedAuroraReach = 100.0;
 
 /// The command and tool lines' size for a Text size of [scale]. Above 100%
 /// they grow at half the answer's rate, so a short screen keeps its height

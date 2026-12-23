@@ -9252,6 +9252,7 @@ bool isPluginVoiceSkin(Object? value) =>
 
 const _voiceSkins = [
   'kiosk-satellite',
+  'aurora',
   'default',
   'google-home',
   'home-assistant',
@@ -9269,6 +9270,7 @@ const _voiceSkins = [
 
 const _voiceSkinLabels = {
   'kiosk-satellite': 'Kiosk Satellite',
+  'aurora': 'Aurora',
   'default': 'Default',
   'google-home': 'Google Home',
   'home-assistant': 'Home Assistant',

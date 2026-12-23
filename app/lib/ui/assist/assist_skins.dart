@@ -14,7 +14,8 @@ enum SkinArt {
   inkBlobs,
   jarvis,
   kitt,
-  hal;
+  hal,
+  aurora;
 
   /// The art stands at the top of the screen with the conversation under
   /// it (Jarvis's reactor, KITT's voice box, HAL's eye) rather than behind
@@ -205,6 +206,7 @@ class AssistSkin {
     this.prefix = '',
     this.crt = false,
     this.voiceOnly = false,
+    this.thinkingDots = true,
   });
 
   final String id;
@@ -274,6 +276,10 @@ class AssistSkin {
   /// Only the Kiosk Satellite mark, its bars moving with the voice: no
   /// text, tool lines or results, for screens too small to read them.
   final bool voiceOnly;
+
+  /// Whether bullets show while thinking. Off for a skin whose art shows
+  /// it well enough alone. A tool's name keeps its frozen ones.
+  final bool thinkingDots;
 
   bool get darkOnly => dark == null;
 
@@ -404,6 +410,42 @@ final assistSkins = <AssistSkin>[
     bar: GradientBar(colors: _bands(kioskSatelliteColors), stops: _quarters),
     dots: DotsStyle.logoBars,
     toolMargin: 10,
+  ),
+  const AssistSkin(
+    id: 'aurora',
+    name: 'Aurora',
+    light: SkinPalette(
+      backdrop: Color(0xFFF5F4F2),
+      opacity: 1,
+      user: Color(0xD94A4E57),
+      answer: Color(0xFF4A4E57),
+      tool: Color(0xFF6A6E77),
+      pill: Color(0xFFFFFFFF),
+      dots: [Color(0xFF8A5CD0), Color(0xFF22A878), Color(0xFF3F8FE0)],
+    ),
+    dark: SkinPalette(
+      backdrop: Color(0xFF212121),
+      opacity: 1,
+      user: Color(0xA6FFFFFF),
+      answer: Color(0xFFFFFFFF),
+      tool: Color(0xFFB4B4B8),
+      pill: Color(0xFF323234),
+      dots: [Color(0xFFB08AE8), Color(0xFF4FD0A0), Color(0xFF6FB0F0)],
+    ),
+    bar: NoBar(),
+    art: SkinArt.aurora,
+    font: 'Inter',
+    gap: 10,
+    centered: true,
+    fadeMs: 350,
+    userSize: 30,
+    answerSize: 38,
+    answerWeight: FontWeight.w500,
+    dotsGap: 8,
+    idleDotSize: 22,
+    toolSize: 22,
+    toolItalic: false,
+    thinkingDots: false,
   ),
   const AssistSkin(
     id: 'default',

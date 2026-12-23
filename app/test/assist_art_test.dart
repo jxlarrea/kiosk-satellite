@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kiosk_satellite/ui/assist/art_aurora.dart';
 import 'package:kiosk_satellite/ui/assist/art_hal.dart';
 import 'package:kiosk_satellite/ui/assist/art_jarvis.dart';
 import 'package:kiosk_satellite/ui/assist/art_kitt.dart';
@@ -223,6 +224,20 @@ void main() {
                                 box: box,
                               ),
                             ),
+                        if (skin.art == SkinArt.aurora)
+                          for (final docked in [false, true])
+                            for (final reactive in [false, true])
+                              Positioned.fill(
+                                child: AuroraArt(
+                                  dark: dark,
+                                  mode: mode,
+                                  reactive: reactive,
+                                  level: level,
+                                  clock: clock,
+                                  reach: docked ? 100 : null,
+                                  countdown: docked ? level : null,
+                                ),
+                              ),
                         if (skin.voiceOnly)
                           for (final reactive in [false, true])
                             Positioned.fill(

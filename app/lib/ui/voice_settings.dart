@@ -691,8 +691,9 @@ String voiceSkinName(
           voiceText(context, 'Unavailable plugin skin')
     : skinName(context, assistSkinById(value));
 
-/// A Skin row, Skin or Assistant 2 skin: the current skin's name,
-/// opening the picker.
+/// A Skin row, Skin or Assistant 2 skin: the current skin's name in the
+/// box the page's dropdowns have, so it reads as a choice. It opens the
+/// picker, as a tap anywhere on the row does.
 class VoiceSkinRow extends StatelessWidget {
   const VoiceSkinRow({
     super.key,
@@ -708,7 +709,18 @@ class VoiceSkinRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final skin = container.settings.get(def);
+    final scheme = Theme.of(context).colorScheme;
+    final tight = tightPane(context);
+    final name = Text(
+      voiceSkinName(context, container, skin),
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: Theme.of(
+        context,
+      ).textTheme.bodyMedium?.copyWith(color: scheme.onSurface),
+    );
     return SettingsRow(
+      stack: true,
       title: Text(def.localizedTitle(context)),
       subtitle: Text(def.localizedDescription(context)),
       onTap: () async {
@@ -718,9 +730,21 @@ class VoiceSkinRow extends StatelessWidget {
           onChanged();
         }
       },
-      trailing: Text(
-        voiceSkinName(context, container, skin),
-        style: Theme.of(context).textTheme.bodyMedium,
+      // The row takes the tap, so a remote control stops here only once.
+      trailing: ControlBox(
+        child: Row(
+          mainAxisSize: tight ? MainAxisSize.max : MainAxisSize.min,
+          children: [
+            if (tight)
+              Expanded(child: name)
+            else
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 220),
+                child: name,
+              ),
+            Icon(Icons.arrow_drop_down, color: scheme.onSurfaceVariant),
+          ],
+        ),
       ),
     );
   }

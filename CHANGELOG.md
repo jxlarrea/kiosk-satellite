@@ -5,7 +5,11 @@ All notable changes to Kiosk Satellite are documented here. Full release notes f
 ## Unreleased
 
 ### Added
+- **Aurora skin for Voice Satellite.** A soft glow of colors along the bottom of the screen with a pale arc that rises with your voice and with the answer. It is dim while nobody talks. While the assistant thinks, the colors move faster and the arc sways. In a docked conversation the glow fills the bottom of the bubble. It has a light and a dark look. Pick **Aurora** under **Settings > Voice Satellite > Appearance**. See [Settings](https://github.com/jxlarrea/kiosk-satellite/blob/main/docs/voice-satellite.md#settings).
 - **Timer ringing and Timer paused conditions for native dashboards (#2096).** The **Kiosk state** condition could only tell if a timer was running, so a Timers card shown with **Timer running** disappeared when its timer finished or was paused, along with **Dismiss** or **Resume**. The condition now also has **Timer ringing**, which lasts until the finished timer is dismissed, and **Timer paused**. Pick all three to keep the card on screen for as long as there is a timer. They work for any card or section. See [Visibility](https://github.com/jxlarrea/kiosk-satellite/blob/main/docs/native-dashboards.md#visibility).
+
+### Changed
+- **Easier to spot skin settings for Voice Satellite.** **Assistant 1 skin** and **Assistant 2 skin** under **Settings > Voice Satellite > Appearance** showed the skin's name as plain text, so it was hard to tell that it could be changed. The name is now in a box with an arrow like the other dropdowns, on the device and in the remote admin.
 
 ## v2026.12.31 - 2026-12-22
 
