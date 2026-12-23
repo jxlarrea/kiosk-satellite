@@ -758,5 +758,8 @@
   "nativeDashboardsDateFormat": "Dátumformátum",
   "nativeDashboardsFormatCustom": "Egyéni",
   "nativeDashboardsTimePattern": "Egyéni időformátum",
-  "nativeDashboardsDatePattern": "Egyéni dátumformátum"
+  "nativeDashboardsDatePattern": "Egyéni dátumformátum",
+  "nativeDashboardsLightState": "Lámpa állapota",
+  "nativeDashboardsLightStateOnOff": "Be/ki",
+  "nativeDashboardsLightStateColorTemp": "Színhőmérséklet"
 }

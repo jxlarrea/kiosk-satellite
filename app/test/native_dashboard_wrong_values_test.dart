@@ -79,6 +79,7 @@ final _samples = <String, Map<String, Object?>>{
     'show_icon': true,
     'show_name': true,
     'show_state': true,
+    'state_content': 'state',
     'tap_action': _tap,
     'hold_action': _hold,
   },

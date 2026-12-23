@@ -758,5 +758,8 @@
   "nativeDashboardsDateFormat": "Format de la date",
   "nativeDashboardsFormatCustom": "Personnalisé",
   "nativeDashboardsTimePattern": "Format de l'heure personnalisé",
-  "nativeDashboardsDatePattern": "Format de la date personnalisé"
+  "nativeDashboardsDatePattern": "Format de la date personnalisé",
+  "nativeDashboardsLightState": "État de la lumière",
+  "nativeDashboardsLightStateOnOff": "Allumé/éteint",
+  "nativeDashboardsLightStateColorTemp": "Température de couleur"
 }

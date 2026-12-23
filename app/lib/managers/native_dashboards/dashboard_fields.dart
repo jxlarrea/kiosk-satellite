@@ -660,6 +660,11 @@ final Map<String, Map<String, Field>> cardFields = {
     'show_icon': _flag,
     'show_name': _flag,
     'show_state': _flag,
+    // What a light's state shows, by the names a Tile's takes (#2118).
+    'state_content': Field(
+      's',
+      values: ['brightness', 'state', 'color_temp_kelvin'],
+    ),
     'icon_scale': _ownIconScale,
     ..._tapAndHold,
   },

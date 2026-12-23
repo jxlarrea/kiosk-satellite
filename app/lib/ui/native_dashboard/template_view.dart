@@ -967,7 +967,9 @@ class _Scope implements TemplateScope, TemplateFailures {
       'color': own ?? t.domainColor(st),
       'active': entityIsActive(st),
       'unavailable': st?.unavailable ?? false,
-      'state': st == null ? '' : stateText(card, st),
+      'state': st == null
+          ? ''
+          : stateText(card, st, content: config['state_content']),
       'level': level?.clamp(0.0, 1.0),
     };
   }

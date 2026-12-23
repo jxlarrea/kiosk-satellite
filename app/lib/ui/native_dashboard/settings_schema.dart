@@ -479,6 +479,41 @@ List<SettingGroup> cardSettings(
     parent: parent,
     apply: (v) => set(key, store(v == true)),
   );
+  // What the state of a Tile's or a Button's light shows while it is on
+  // (#2118), for a light that dims. One Home Assistant cannot reach does
+  // not say what it supports, so it gets every choice.
+  List<SettingRow> lightState({required String parent}) {
+    final id = textOf(card['entity']) ?? '';
+    if (!id.startsWith('light.')) return const [];
+    final s = manager?.entities[id];
+    final known = s != null && !s.unavailable;
+    final value = switch (card['state_content']) {
+      'state' || 'color_temp_kelvin' => card['state_content'] as String,
+      _ => 'brightness',
+    };
+    if (known && !lightHasBrightness(s) && value == 'brightness') {
+      return const [];
+    }
+    return [
+      SettingRow(
+        id: 'light_state',
+        parent: parent,
+        kind: 'select',
+        title: l.nativeDashboardsLightState,
+        value: value,
+        options: [
+          ('brightness', l.screensaverBrightness),
+          ('state', l.nativeDashboardsLightStateOnOff),
+          if (!known ||
+              lightColorModes(s).contains('color_temp') ||
+              value == 'color_temp_kelvin')
+            ('color_temp_kelvin', l.nativeDashboardsLightStateColorTemp),
+        ],
+        apply: (v) => set('state_content', v == 'brightness' ? null : v),
+      ),
+    ];
+  }
+
   // A Digital clock's own way to write its time or date.
   SettingRow pattern(
     String key,
@@ -2679,6 +2714,10 @@ List<SettingGroup> cardSettings(
           card['hide_state'] != true &&
           card['state_content'] == 'entities')
         ...readings('state_entities', parent: 'secondary_info'),
+      if (type == 'tile' &&
+          card['hide_state'] != true &&
+          !const {'last_changed', 'entities'}.contains(card['state_content']))
+        ...lightState(parent: 'secondary_info'),
       if (const {'cover', 'fan', 'vacuum'}.contains(type))
         // mushroom-cover-card's secondary_info, and mushroom-vacuum-card's.
         SettingRow(
@@ -2728,6 +2767,7 @@ List<SettingGroup> cardSettings(
           on: card['show_state'] == true,
           store: (v) => v ? true : null,
         ),
+        if (card['show_state'] == true) ...lightState(parent: 'show_state'),
       ],
     ],
     // Off, the card is its content on the page.

@@ -170,6 +170,7 @@ The keys of each card type, besides those of every card.
 | `show_icon` | `true` or `false` |
 | `show_name` | `true` or `false` |
 | `show_state` | `true` or `false` |
+| `state_content` | `brightness`, `state`, `color_temp_kelvin` |
 | `icon_scale` | whole number, 50 to 400 |
 | `tap_action` | an [action](#actions) |
 | `hold_action` | an [action](#actions) |

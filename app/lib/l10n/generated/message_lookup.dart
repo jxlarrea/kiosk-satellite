@@ -4398,6 +4398,10 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'nativeDashboardsFormatCustom': (s) => s.nativeDashboardsFormatCustom,
   'nativeDashboardsTimePattern': (s) => s.nativeDashboardsTimePattern,
   'nativeDashboardsDatePattern': (s) => s.nativeDashboardsDatePattern,
+  'nativeDashboardsLightState': (s) => s.nativeDashboardsLightState,
+  'nativeDashboardsLightStateOnOff': (s) => s.nativeDashboardsLightStateOnOff,
+  'nativeDashboardsLightStateColorTemp': (s) =>
+      s.nativeDashboardsLightStateColorTemp,
   'settingAdaptiveBrightnessTitle': (s) => s.settingAdaptiveBrightnessTitle,
   'settingAdaptiveBrightnessDescription': (s) =>
       s.settingAdaptiveBrightnessDescription,

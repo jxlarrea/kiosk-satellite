@@ -479,6 +479,15 @@ void main() {
       expect(errors(check('type: clock\ndate_format: long\n')), [
         ('unknownValue', 'date_format', 2),
       ]);
+      // What a Button's light shows (#2118).
+      expect(
+        check('type: button\nentity: light.a\nstate_content: state\n'),
+        isEmpty,
+      );
+      expect(
+        errors(check('type: button\nentity: light.a\nstate_content: hue\n')),
+        [('unknownValue', 'state_content', 3)],
+      );
       // A feature the card does not draw, and a kind of condition or of
       // action there is none of.
       expect(

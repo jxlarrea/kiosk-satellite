@@ -758,5 +758,8 @@
   "nativeDashboardsDateFormat": "Định dạng ngày",
   "nativeDashboardsFormatCustom": "Tùy chỉnh",
   "nativeDashboardsTimePattern": "Định dạng giờ tùy chỉnh",
-  "nativeDashboardsDatePattern": "Định dạng ngày tùy chỉnh"
+  "nativeDashboardsDatePattern": "Định dạng ngày tùy chỉnh",
+  "nativeDashboardsLightState": "Trạng thái đèn",
+  "nativeDashboardsLightStateOnOff": "Bật/tắt",
+  "nativeDashboardsLightStateColorTemp": "Nhiệt độ màu"
 }

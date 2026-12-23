@@ -758,5 +758,8 @@
   "nativeDashboardsDateFormat": "Datumnotatie",
   "nativeDashboardsFormatCustom": "Aangepast",
   "nativeDashboardsTimePattern": "Aangepaste tijdnotatie",
-  "nativeDashboardsDatePattern": "Aangepaste datumnotatie"
+  "nativeDashboardsDatePattern": "Aangepaste datumnotatie",
+  "nativeDashboardsLightState": "Status van het licht",
+  "nativeDashboardsLightStateOnOff": "Aan/uit",
+  "nativeDashboardsLightStateColorTemp": "Kleurtemperatuur"
 }

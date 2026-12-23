@@ -758,5 +758,8 @@
   "nativeDashboardsDateFormat": "日期格式",
   "nativeDashboardsFormatCustom": "自定义",
   "nativeDashboardsTimePattern": "自定义时间格式",
-  "nativeDashboardsDatePattern": "自定义日期格式"
+  "nativeDashboardsDatePattern": "自定义日期格式",
+  "nativeDashboardsLightState": "灯光状态",
+  "nativeDashboardsLightStateOnOff": "开/关",
+  "nativeDashboardsLightStateColorTemp": "色温"
 }

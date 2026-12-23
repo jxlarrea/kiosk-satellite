@@ -758,5 +758,8 @@
   "nativeDashboardsDateFormat": "Формат даты",
   "nativeDashboardsFormatCustom": "Свой",
   "nativeDashboardsTimePattern": "Свой формат времени",
-  "nativeDashboardsDatePattern": "Свой формат даты"
+  "nativeDashboardsDatePattern": "Свой формат даты",
+  "nativeDashboardsLightState": "Состояние света",
+  "nativeDashboardsLightStateOnOff": "Вкл./выкл.",
+  "nativeDashboardsLightStateColorTemp": "Цветовая температура"
 }

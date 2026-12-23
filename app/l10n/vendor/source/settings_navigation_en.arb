@@ -9739,5 +9739,44 @@
         "Native Dashboards"
       ]
     }
+  },
+  "nativeDashboardsLightState": "Light state",
+  "@nativeDashboardsLightState": {
+    "context": "Native Dashboards:Editor",
+    "description": "Setting of a Tile or Button card for a light: what the card's state shows while the light is on. The choices are Brightness, On/Off and Color temperature.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsLightStateOnOff": "On/Off",
+  "@nativeDashboardsLightStateOnOff": {
+    "context": "Native Dashboards:Editor",
+    "description": "Choice of Light state: whether the light is on or off, in place of its brightness.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsLightStateColorTemp": "Color temperature",
+  "@nativeDashboardsLightStateColorTemp": {
+    "context": "Native Dashboards:Editor",
+    "description": "Choice of Light state: the light's color temperature, such as 2700 K.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
   }
 }

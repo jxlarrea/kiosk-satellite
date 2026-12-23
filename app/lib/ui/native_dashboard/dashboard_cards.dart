@@ -900,8 +900,11 @@ class EditIcon extends StatelessWidget {
 }
 
 /// The words under a card's name: the state in Home Assistant's words, with
-/// a light's brightness or a cover's position when it has one.
-String stateText(CardScope scope, EntityState? s) {
+/// a light's brightness or a cover's position when it has one. A Tile's or a
+/// Button's `state_content` picks what a light that is on shows (#2118):
+/// `state` for On or `color_temp_kelvin`, which is the brightness while the
+/// light shows a color.
+String stateText(CardScope scope, EntityState? s, {Object? content}) {
   if (s == null) return '';
   // A text shows as it is, never as a word of Home Assistant's: "radio_bob"
   // stays that. A password shows as dots, and as many for any.
@@ -917,10 +920,16 @@ String stateText(CardScope scope, EntityState? s) {
     deviceClass: s.attributes['device_class'] as String?,
   );
   final unit = s.attributes['unit_of_measurement'];
-  if (s.domain == 'light' &&
-      s.state == 'on' &&
-      s.attributes['brightness'] is num) {
-    return '${((s.attributes['brightness'] as num) / 2.55).round()}%';
+  if (s.domain == 'light' && s.state == 'on' && content != 'state') {
+    final kelvin = s.attributes['color_temp_kelvin'];
+    if (content == 'color_temp_kelvin' &&
+        s.attributes['color_mode'] == 'color_temp' &&
+        kelvin is num) {
+      return '${kelvin.round()} K';
+    }
+    if (s.attributes['brightness'] case final num b) {
+      return '${(b / 2.55).round()}%';
+    }
   }
   // A fan's speed while it runs, as Home Assistant's tile shows it.
   if (s.domain == 'fan' && s.state == 'on' && fanHasSpeed(s)) {
@@ -1429,12 +1438,13 @@ class _TileCard extends StatelessWidget {
     // features_position: inline, the others left out as it does.
     final inline = card.featuresInline && features.isNotEmpty;
     // What shows under the name, as Home Assistant's tile `hide_state`
-    // and `state_content`: the state, when it last changed, or nothing.
+    // and `state_content`: the state, when it last changed, or nothing. For
+    // a light it can name what its state shows too.
     // A Text input field has the text already.
     final state =
         runs || card.config['hide_state'] == true || card.showsTextField
         ? ''
-        : stateText(scope, s);
+        : stateText(scope, s, content: card.config['state_content']);
     final readings = card.config['state_content'] == 'entities';
     final Widget? info =
         (runs && !readings) || card.config['hide_state'] == true
@@ -2283,7 +2293,8 @@ class _ButtonCard extends StatelessWidget {
     final m = scope.metrics, t = scope.theme;
     final color = t.namedColor(card.config['color']) ?? t.domainColor(s);
     // Home Assistant's button `show_icon`, `show_name` and
-    // `show_state`, and a Mushroom template card's `layout`.
+    // `show_state`, and a Mushroom template card's `layout`. A light's state
+    // takes a Tile's `state_content`.
     final square = card.squareTile;
     final horizontal = card.config['layout'] == 'horizontal' || square;
     // Linen's icon beside a name stands in a chip, as a tile's does.
@@ -2322,7 +2333,7 @@ class _ButtonCard extends StatelessWidget {
           );
     final stateWidget = card.config['show_state'] == true && s != null
         ? Text(
-            stateText(scope, s),
+            stateText(scope, s, content: card.config['state_content']),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: scope.secondaryText,

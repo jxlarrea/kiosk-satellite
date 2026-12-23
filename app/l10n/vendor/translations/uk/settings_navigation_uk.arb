@@ -758,5 +758,8 @@
   "nativeDashboardsDateFormat": "Формат дати",
   "nativeDashboardsFormatCustom": "Власний",
   "nativeDashboardsTimePattern": "Власний формат часу",
-  "nativeDashboardsDatePattern": "Власний формат дати"
+  "nativeDashboardsDatePattern": "Власний формат дати",
+  "nativeDashboardsLightState": "Стан світла",
+  "nativeDashboardsLightStateOnOff": "Увімкнено/вимкнено",
+  "nativeDashboardsLightStateColorTemp": "Колірна температура"
 }

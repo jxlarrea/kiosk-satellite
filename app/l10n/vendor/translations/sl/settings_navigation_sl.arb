@@ -758,5 +758,8 @@
   "nativeDashboardsDateFormat": "Oblika zapisa datuma",
   "nativeDashboardsFormatCustom": "Po meri",
   "nativeDashboardsTimePattern": "Oblika zapisa časa po meri",
-  "nativeDashboardsDatePattern": "Oblika zapisa datuma po meri"
+  "nativeDashboardsDatePattern": "Oblika zapisa datuma po meri",
+  "nativeDashboardsLightState": "Stanje luči",
+  "nativeDashboardsLightStateOnOff": "Vklopljeno/izklopljeno",
+  "nativeDashboardsLightStateColorTemp": "Barvna temperatura"
 }

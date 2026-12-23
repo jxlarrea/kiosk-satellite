@@ -4323,6 +4323,9 @@ class UiStrings {
   String get nativeDashboardsFormatCustom => _msg('nativeDashboardsFormatCustom');
   String get nativeDashboardsTimePattern => _msg('nativeDashboardsTimePattern');
   String get nativeDashboardsDatePattern => _msg('nativeDashboardsDatePattern');
+  String get nativeDashboardsLightState => _msg('nativeDashboardsLightState');
+  String get nativeDashboardsLightStateOnOff => _msg('nativeDashboardsLightStateOnOff');
+  String get nativeDashboardsLightStateColorTemp => _msg('nativeDashboardsLightStateColorTemp');
   String get settingAdaptiveBrightnessTitle => _msg('settingAdaptiveBrightnessTitle');
   String get settingAdaptiveBrightnessDescription => _msg('settingAdaptiveBrightnessDescription');
   String get settingAdaptiveUseEntityTitle => _msg('settingAdaptiveUseEntityTitle');
