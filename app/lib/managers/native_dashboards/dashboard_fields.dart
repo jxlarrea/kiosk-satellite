@@ -91,7 +91,13 @@ const _shapes = <String, Map<String, Field>>{
 const _weekdays = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
 
 /// What a `kiosk_state` condition can ask about.
-const kioskStateNames = ['timer_running', 'alarm_ringing', 'ha_unreachable'];
+const kioskStateNames = [
+  'timer_running',
+  'timer_paused',
+  'timer_ringing',
+  'alarm_ringing',
+  'ha_unreachable',
+];
 
 /// A visibility condition, of any kind.
 const conditionFields = <String, Field>{

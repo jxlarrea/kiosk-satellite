@@ -6006,6 +6006,8 @@ class _ConditionBoxState extends State<_ConditionBox> {
         return [
           _chips('state', [
             ('timer_running', l.nativeDashboardsTimerRunning),
+            ('timer_paused', l.nativeDashboardsTimerPaused),
+            ('timer_ringing', l.nativeDashboardsTimerRinging),
             ('alarm_ringing', l.nativeDashboardsAlarmRinging),
             ('ha_unreachable', l.nativeDashboardsHaUnreachable),
           ]),
@@ -6354,6 +6356,8 @@ class _PreviewAsDialog extends StatelessWidget {
                       children: [
                         for (final (key, label) in [
                           ('timer_running', l.nativeDashboardsTimerRunning),
+                          ('timer_paused', l.nativeDashboardsTimerPaused),
+                          ('timer_ringing', l.nativeDashboardsTimerRinging),
                           ('alarm_ringing', l.nativeDashboardsAlarmRinging),
                           ('ha_unreachable', l.nativeDashboardsHaUnreachable),
                         ])

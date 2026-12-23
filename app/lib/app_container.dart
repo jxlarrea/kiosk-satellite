@@ -872,14 +872,14 @@ class AppContainer {
     );
     void states() {
       final next = {
-        if (voiceTimers.timers.value.any((t) => t.active && !t.finished))
-          'timer_running',
+        ...voiceTimers.dashboardStates,
         if (alarms.status.value.phase == AlarmPhase.ringing) 'alarm_ringing',
       };
       if (!setEquals(next, d.kioskStates.value)) d.kioskStates.value = next;
     }
 
     voiceTimers.timers.addListener(states);
+    voiceTimers.alerts.addListener(states);
     alarms.status.addListener(states);
     states();
     d.people = () => [

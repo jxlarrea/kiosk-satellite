@@ -266,6 +266,8 @@
   "nativeDashboardsBefore": "Avant",
   "nativeDashboardsDays": "Jours",
   "nativeDashboardsTimerRunning": "Minuteur en cours",
+  "nativeDashboardsTimerPaused": "Minuteur en pause",
+  "nativeDashboardsTimerRinging": "Minuteur qui sonne",
   "nativeDashboardsAlarmRinging": "Alarme qui sonne",
   "nativeDashboardsHaUnreachable": "Home Assistant injoignable",
   "nativeDashboardsHiddenNow": "Masqué maintenant",

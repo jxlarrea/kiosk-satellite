@@ -266,6 +266,8 @@
   "nativeDashboardsBefore": "Przed",
   "nativeDashboardsDays": "Dni",
   "nativeDashboardsTimerRunning": "Minutnik działa",
+  "nativeDashboardsTimerPaused": "Minutnik wstrzymany",
+  "nativeDashboardsTimerRinging": "Minutnik dzwoni",
   "nativeDashboardsAlarmRinging": "Budzik dzwoni",
   "nativeDashboardsHaUnreachable": "Home Assistant nieosiągalny",
   "nativeDashboardsHiddenNow": "Teraz ukryte",

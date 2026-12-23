@@ -266,6 +266,8 @@
   "nativeDashboardsBefore": "Vor",
   "nativeDashboardsDays": "Tage",
   "nativeDashboardsTimerRunning": "Timer läuft",
+  "nativeDashboardsTimerPaused": "Timer pausiert",
+  "nativeDashboardsTimerRinging": "Timer klingelt",
   "nativeDashboardsAlarmRinging": "Wecker klingelt",
   "nativeDashboardsHaUnreachable": "Home Assistant nicht erreichbar",
   "nativeDashboardsHiddenNow": "Gerade ausgeblendet",

@@ -266,6 +266,8 @@
   "nativeDashboardsBefore": "Trước",
   "nativeDashboardsDays": "Ngày",
   "nativeDashboardsTimerRunning": "Bộ hẹn giờ đang chạy",
+  "nativeDashboardsTimerPaused": "Bộ hẹn giờ đang tạm dừng",
+  "nativeDashboardsTimerRinging": "Bộ hẹn giờ đang reo",
   "nativeDashboardsAlarmRinging": "Báo thức đang reo",
   "nativeDashboardsHaUnreachable": "Không thể kết nối tới Home Assistant",
   "nativeDashboardsHiddenNow": "Hiện đang ẩn",

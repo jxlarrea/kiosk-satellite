@@ -266,6 +266,8 @@
   "nativeDashboardsBefore": "之前",
   "nativeDashboardsDays": "星期",
   "nativeDashboardsTimerRunning": "计时器运行中",
+  "nativeDashboardsTimerPaused": "计时器已暂停",
+  "nativeDashboardsTimerRinging": "计时器响铃中",
   "nativeDashboardsAlarmRinging": "闹钟响铃中",
   "nativeDashboardsHaUnreachable": "无法连接 Home Assistant",
   "nativeDashboardsHiddenNow": "当前已隐藏",

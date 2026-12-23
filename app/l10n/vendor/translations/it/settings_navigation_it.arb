@@ -266,6 +266,8 @@
   "nativeDashboardsBefore": "Prima",
   "nativeDashboardsDays": "Giorni",
   "nativeDashboardsTimerRunning": "Timer in corso",
+  "nativeDashboardsTimerPaused": "Timer in pausa",
+  "nativeDashboardsTimerRinging": "Timer che suona",
   "nativeDashboardsAlarmRinging": "Sveglia che suona",
   "nativeDashboardsHaUnreachable": "Home Assistant non raggiungibile",
   "nativeDashboardsHiddenNow": "Nascosto ora",

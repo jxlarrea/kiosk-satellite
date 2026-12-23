@@ -149,6 +149,15 @@ void main() {
     };
     expect(met(ringing), isFalse);
     expect(met(ringing, inputs(states: {'alarm_ringing'})), isTrue);
+    // Any one of several picked is enough.
+    final anyTimer = {
+      'condition': 'kiosk_state',
+      'state': ['timer_running', 'timer_paused', 'timer_ringing'],
+    };
+    expect(met(anyTimer), isFalse);
+    for (final state in ['timer_running', 'timer_paused', 'timer_ringing']) {
+      expect(met(anyTimer, inputs(states: {state})), isTrue);
+    }
   });
 
   test('and, or and unknown conditions', () {

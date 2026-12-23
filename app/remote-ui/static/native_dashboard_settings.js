@@ -630,6 +630,8 @@ function conditionRows(c, set, extras, depth) {
     case 'kiosk_state':
       rows.push(chips([
         ['timer_running', t('nativeDashboardsTimerRunning')],
+        ['timer_paused', t('nativeDashboardsTimerPaused')],
+        ['timer_ringing', t('nativeDashboardsTimerRinging')],
         ['alarm_ringing', t('nativeDashboardsAlarmRinging')],
         ['ha_unreachable', t('nativeDashboardsHaUnreachable')],
       ], new Set(c.state || []), (picked) => set(withKey(c, 'state', picked))));

@@ -266,6 +266,8 @@
   "nativeDashboardsBefore": "Előtt",
   "nativeDashboardsDays": "Napok",
   "nativeDashboardsTimerRunning": "Időzítő fut",
+  "nativeDashboardsTimerPaused": "Időzítő szünetel",
+  "nativeDashboardsTimerRinging": "Időzítő szól",
   "nativeDashboardsAlarmRinging": "Ébresztő szól",
   "nativeDashboardsHaUnreachable": "A Home Assistant nem érhető el",
   "nativeDashboardsHiddenNow": "Most rejtett",

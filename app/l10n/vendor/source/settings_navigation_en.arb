@@ -3372,6 +3372,32 @@
       "remoteAdmin": []
     }
   },
+  "nativeDashboardsTimerPaused": "Timer paused",
+  "@nativeDashboardsTimerPaused": {
+    "context": "Native Dashboards:Editor",
+    "description": "Kiosk state choice: a timer on the kiosk is paused.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsTimerRinging": "Timer ringing",
+  "@nativeDashboardsTimerRinging": {
+    "context": "Native Dashboards:Editor",
+    "description": "Kiosk state choice: a timer finished and has not been dismissed yet.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
   "nativeDashboardsAlarmRinging": "Alarm ringing",
   "@nativeDashboardsAlarmRinging": {
     "context": "Native Dashboards:Editor",

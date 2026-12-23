@@ -1,7 +1,7 @@
 {
   "schema": 2,
   "repository": "https://github.com/jxlarrea/kiosk-satellite",
-  "revision": "49632bd3423848a27001c51a783aa0fcc6a0a33c",
+  "revision": "ea99b5304192b60921d1aa67c36a93f6e244858c",
   "workingTree": true,
   "files": {
     "about_identity_en.arb": "dd006567f69f846e2e3b73f09ad13784f0022d282ea3101fa9be7fc95175ec2d",
@@ -145,7 +145,7 @@
     "settings_media_player_sendspin_en.arb": "5b77774e4bdc0af258d34fe3a4ee6379ea7df62bbdc2c3cc6583be9de871f7b8",
     "settings_media_player_sonos_en.arb": "daf0a51ab1dc951f25e3091c6ce8125abb0f98b18787a659530e94a79f86b68c",
     "settings_menu_en.arb": "38edc050fb68458838d35967fcdfc5f7616522b8694e1e04d543b01d9f6f09d6",
-    "settings_navigation_en.arb": "a97868bdd25e15666a588c49f66bacfd5df6fa793d6b5f2ba3dab53ff65a1159",
+    "settings_navigation_en.arb": "dfc89a60fcd93842b7d6b64631d9220c9c31dcff0f36c8618fd313d46e47b6ab",
     "settings_screen_audio_adaptive_brightness_en.arb": "b4ff0860c1e18004031b7235da934042d81101bdc0e3e0f9db36af3dd96062ea",
     "settings_screen_audio_adaptive_volume_en.arb": "a6195f2db0a9ef2e20f527b2caed0afd7695c4cee5423aef8a015f43be18a43e",
     "settings_screen_audio_devices_en.arb": "fe204a3ce97097a890e4c1d6f45de836c998aee747daa76f7e543b076c5ae1f6",

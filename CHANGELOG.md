@@ -2,6 +2,11 @@
 
 All notable changes to Kiosk Satellite are documented here. Full release notes for each version are available on the [releases page](https://github.com/jxlarrea/kiosk-satellite/releases).
 
+## Unreleased
+
+### Added
+- **Timer ringing and Timer paused conditions for native dashboards (#2096).** The **Kiosk state** condition could only tell if a timer was running, so a Timers card shown with **Timer running** disappeared when its timer finished or was paused, along with **Dismiss** or **Resume**. The condition now also has **Timer ringing**, which lasts until the finished timer is dismissed, and **Timer paused**. Pick all three to keep the card on screen for as long as there is a timer. They work for any card or section. See [Visibility](https://github.com/jxlarrea/kiosk-satellite/blob/main/docs/native-dashboards.md#visibility).
+
 ## v2026.12.31 - 2026-12-22
 
 ### Added

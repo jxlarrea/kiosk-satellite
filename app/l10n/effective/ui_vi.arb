@@ -47940,6 +47940,32 @@
       "remoteAdmin": []
     }
   },
+  "nativeDashboardsTimerPaused": "Bộ hẹn giờ đang tạm dừng",
+  "@nativeDashboardsTimerPaused": {
+    "context": "Native Dashboards:Editor",
+    "description": "Kiosk state choice: a timer on the kiosk is paused.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsTimerRinging": "Bộ hẹn giờ đang reo",
+  "@nativeDashboardsTimerRinging": {
+    "context": "Native Dashboards:Editor",
+    "description": "Kiosk state choice: a timer finished and has not been dismissed yet.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
   "nativeDashboardsAlarmRinging": "Báo thức đang reo",
   "@nativeDashboardsAlarmRinging": {
     "context": "Native Dashboards:Editor",

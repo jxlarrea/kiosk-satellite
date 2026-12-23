@@ -266,6 +266,8 @@
   "nativeDashboardsBefore": "До",
   "nativeDashboardsDays": "Дні",
   "nativeDashboardsTimerRunning": "Таймер працює",
+  "nativeDashboardsTimerPaused": "Таймер призупинено",
+  "nativeDashboardsTimerRinging": "Таймер дзвонить",
   "nativeDashboardsAlarmRinging": "Будильник дзвонить",
   "nativeDashboardsHaUnreachable": "Home Assistant недоступний",
   "nativeDashboardsHiddenNow": "Зараз приховано",

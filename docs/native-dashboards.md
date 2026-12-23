@@ -303,7 +303,7 @@ A **Timers** card, under **Controls** in **Add card**, shows the kiosk's timers 
 - On a narrow card, such as one at half width, each timer's buttons are on a line under it and the quick timers take as many lines as they need.
 - While you edit the dashboard and no timer runs, the card shows two sample timers so you can see the style you pick. Their buttons do nothing.
 - Starting timers needs native Voice Satellite on the kiosk, as in the Timers view. Without it the card still lists and controls the timers.
-- The card is as tall as what it shows and grows and shrinks as timers come and go. Add a **Kiosk state** condition with **Timer running** under **Visibility** to show it only while one runs.
+- The card is as tall as what it shows and grows and shrinks as timers come and go. Add a **Kiosk state** condition under **Visibility** and pick **Timer running**, **Timer paused** and **Timer ringing** to show it only while there is a timer. With **Timer running** alone, the card is hidden when the timer is paused or finished, and **Resume** and **Dismiss** with it.
 
 ### Time Alarm card
 
@@ -788,7 +788,7 @@ A card or section can show only when every condition is met:
 | Active user | One of the picked [user profiles](users.md) is active on the kiosk. |
 | Active role | The active user holds one of the picked [roles](users.md#roles-and-permissions). |
 | Kiosk | The dashboard shows on one of the kiosks picked. |
-| Kiosk state | An alarm rings, a timer runs or Home Assistant cannot be reached. |
+| Kiosk state | A timer runs, is paused or rings, an alarm rings or Home Assistant cannot be reached. **Timer ringing** lasts until the finished timer is dismissed. With several picked, any one of them is enough. |
 | All of, Any of | A group of conditions, all or any of them met. |
 
 For **Entity state**, the states come from Home Assistant for the entity's kind, with the state the entity is in now. Pick **Other state** to type one the list does not name, such as a template sensor's own state. An entity whose states are free, such as a temperature, takes a typed state.

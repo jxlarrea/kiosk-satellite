@@ -138,6 +138,15 @@ class VoiceTimerManager extends Manager {
   final timers = ValueNotifier<List<VoiceTimer>>(const []);
   final alerts = ValueNotifier<List<VoiceTimer>>(const []);
 
+  /// What the timers give the kiosk state conditions of native dashboards.
+  /// A finished timer rings until it is dismissed, also once Silence after
+  /// has stopped its sound.
+  Set<String> get dashboardStates => {
+    if (timers.value.any((t) => t.active && !t.finished)) 'timer_running',
+    if (timers.value.any((t) => !t.active && !t.finished)) 'timer_paused',
+    if (alerts.value.isNotEmpty) 'timer_ringing',
+  };
+
   /// The full screen timers view is up.
   final visible = ValueNotifier<bool>(false);
 

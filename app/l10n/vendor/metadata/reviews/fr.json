@@ -38031,5 +38031,17 @@
     "translation": "8610f0ff63270407d5eec867eed7804a8a8ccfd15f1ca4dc22b412dca03c6b62",
     "author": "Xavier Larrea",
     "ownerAuthored": true
+  },
+  "nativeDashboardsTimerPaused": {
+    "source": "0e75310b93eb7d83bb3e01aa2141fbbf236580684597da0dbeecb138c57222d1",
+    "translation": "a105d3dc6086dc5150b905a7353b9da947a6e3d50e4e11d0eb3c3c09e1235aa7",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "nativeDashboardsTimerRinging": {
+    "source": "498de542f05bcf2d821dcc6a6e668a3cd7d0d171f76eec4180a1aba2453c7284",
+    "translation": "757716a81a8e4d2622acd1b89b6f0c4f8ee091cbc865d49afb26f5023e28e8d8",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
   }
 }

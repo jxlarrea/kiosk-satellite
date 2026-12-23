@@ -94,7 +94,7 @@ List<Object?> _probes(SettingRow row) {
             },
             {
               'condition': 'kiosk_state',
-              'state': ['timer_running'],
+              'state': ['timer_running', 'timer_paused', 'timer_ringing'],
             },
           ],
         },

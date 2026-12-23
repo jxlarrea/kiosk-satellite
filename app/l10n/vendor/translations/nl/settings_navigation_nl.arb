@@ -266,6 +266,8 @@
   "nativeDashboardsBefore": "Voor",
   "nativeDashboardsDays": "Dagen",
   "nativeDashboardsTimerRunning": "Timer loopt",
+  "nativeDashboardsTimerPaused": "Timer gepauzeerd",
+  "nativeDashboardsTimerRinging": "Timer gaat af",
   "nativeDashboardsAlarmRinging": "Wekker gaat af",
   "nativeDashboardsHaUnreachable": "Home Assistant onbereikbaar",
   "nativeDashboardsHiddenNow": "Nu verborgen",

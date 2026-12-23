@@ -127,7 +127,13 @@ const visibilityConditionTypes = [
 ];
 
 /// What `kiosk_state` can ask about.
-const kioskStateKinds = ['timer_running', 'alarm_ringing', 'ha_unreachable'];
+const kioskStateKinds = [
+  'timer_running',
+  'timer_paused',
+  'timer_ringing',
+  'alarm_ringing',
+  'ha_unreachable',
+];
 
 /// Home Assistant's screen sizes for `screen`, as its visibility editor
 /// writes them into `media_query`.

@@ -3828,6 +3828,8 @@ class UiStrings {
   String get nativeDashboardsBefore => _msg('nativeDashboardsBefore');
   String get nativeDashboardsDays => _msg('nativeDashboardsDays');
   String get nativeDashboardsTimerRunning => _msg('nativeDashboardsTimerRunning');
+  String get nativeDashboardsTimerPaused => _msg('nativeDashboardsTimerPaused');
+  String get nativeDashboardsTimerRinging => _msg('nativeDashboardsTimerRinging');
   String get nativeDashboardsAlarmRinging => _msg('nativeDashboardsAlarmRinging');
   String get nativeDashboardsHaUnreachable => _msg('nativeDashboardsHaUnreachable');
   String get nativeDashboardsHiddenNow => _msg('nativeDashboardsHiddenNow');
