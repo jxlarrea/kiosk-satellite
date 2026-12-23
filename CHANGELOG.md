@@ -19,6 +19,9 @@ All notable changes to Kiosk Satellite are documented here. Full release notes f
 ### Changed
 - **Reason shown when the screensaver cannot start (#2092).** **Start screensaver** on the remote admin's **Overview** page showed a success message even when Hold mode or Lockdown Mode kept the screensaver from starting, and the log had no line about it. A message now gives the reason: Hold mode, Lockdown Mode without **Allow screensaver**, another app in front or a voice request, call, camera view or media playback. The log has the reason too. The `startScreensaver` command of the remote API and the plugin API now fails with that reason instead of returning success.
 
+### Fixed
+- **Followers late to update with Keep followers on this version (#2094).** After the leader of a fleet updated, a follower only updated once its own scheduled check had found the release, up to 12 hours later or a week on the longest schedule. The leader now tells the follower to check right away and then to install. A check that does not find the release and an install that fails are tried again, where before an install was asked for only once. The leader's log says why a follower is still behind. See [Fleet Management](https://github.com/jxlarrea/kiosk-satellite/blob/main/docs/fleet.md#updates).
+
 ## v2026.12.30 - 2026-12-22
 
 ### Added

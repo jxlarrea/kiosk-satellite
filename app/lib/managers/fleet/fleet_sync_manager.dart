@@ -324,6 +324,54 @@ class Follower {
   };
 }
 
+/// What the leader did so far to bring one follower to [target].
+class _AutoUpdate {
+  _AutoUpdate(this.target);
+
+  /// The version name the follower is to run.
+  final String target;
+  final check = _Retry();
+  final install = _Retry();
+
+  /// The follower took the install, so the outcome it reports is that of
+  /// this install and not of one from before.
+  bool started = false;
+
+  /// The install reached the follower's screen or was cancelled there: not
+  /// asked for again for this release.
+  bool leftToDevice = false;
+
+  /// The last reason logged.
+  String? note;
+}
+
+/// When something may be tried again: 15 minutes after the first try, then
+/// twice as long each time, up to 12 hours. Each try is a query to GitHub,
+/// which answers 60 an hour for the whole network.
+class _Retry {
+  static const _first = Duration(minutes: 15);
+  static const _longest = Duration(hours: 12);
+
+  int tries = 0;
+  DateTime? _last;
+
+  bool due(DateTime at) {
+    final last = _last;
+    // A time in the future is a clock that was set back since.
+    if (last == null || last.isAfter(at)) return true;
+    var wait = _first;
+    for (var i = 1; i < tries && wait < _longest; i++) {
+      wait *= 2;
+    }
+    return at.difference(last) >= (wait < _longest ? wait : _longest);
+  }
+
+  void tried(DateTime at) {
+    tries++;
+    _last = at;
+  }
+}
+
 /// One kiosk leads, the others follow.
 ///
 /// The leader keeps a list of followers and pushes each the settings its
@@ -389,9 +437,13 @@ class FleetSyncManager extends Manager {
   DateTime _watchedUntil = DateTime.fromMillisecondsSinceEpoch(0);
   final _subs = <StreamSubscription<Object?>>[];
 
-  /// Followers already told to install a release, by the version asked,
-  /// so Keep followers on this version asks once per release.
-  final _autoUpdated = <String, String>{};
+  /// How far Keep followers on this version got with each follower that is
+  /// behind, by its id.
+  final _autoUpdates = <String, _AutoUpdate>{};
+
+  /// The clock the retries read. Swapped in tests.
+  @visibleForTesting
+  DateTime Function() now = DateTime.now;
 
   /// The fleet install of an uploaded APK under way or the last one done,
   /// as `install` in [status]: which kiosk the APK is going to and how far,
@@ -1468,21 +1520,106 @@ class FleetSyncManager extends Manager {
     }
   }
 
-  /// Keep followers on this version: a follower behind this kiosk that is
-  /// offered exactly this release installs it, once per release.
+  /// Keep followers on this version: a follower behind this kiosk installs
+  /// this release. One that has not found it yet is told to check first: its
+  /// own schedule can be hours to a week away (#2094).
+  ///
+  /// A check that did not find the release and an install that failed are
+  /// tried again, with a longer wait each time. An install that got as far
+  /// as the follower's screen is not, since someone there decides on it.
   Future<void> _maybeAutoUpdate(Follower f) async {
-    if (!_settings.get(defs.fleetAutoUpdate)) return;
-    if (!isNewer(_selfVersion, f.version)) return;
-    final offered = '${f.update?['availableVersion'] ?? ''}';
-    if (offered.isEmpty ||
-        _versionName(offered) != _versionName(_selfVersion)) {
+    if (!_settings.get(defs.fleetAutoUpdate)) {
+      _autoUpdates.remove(f.id);
       return;
     }
-    if (f.update?['progress'] != null) return;
-    if (_autoUpdated[f.id] == offered) return;
-    _autoUpdated[f.id] = offered;
-    log.info(name, 'updating ${f.name} to $offered');
-    await _post('${f.url}/api/commands/installUpdate', {}, token: f.token);
+    if (!isNewer(_selfVersion, f.version)) return;
+    final target = _versionName(_selfVersion);
+    var state = _autoUpdates[f.id];
+    if (state == null || state.target != target) {
+      state = _autoUpdates[f.id] = _AutoUpdate(target);
+    }
+    if (f.update?['progress'] != null || f.update?['installing'] == true) {
+      if (state.install.tries > 0) state.started = true;
+      return;
+    }
+    if (state.started) {
+      switch (f.update?['lastOutcome']) {
+        case 'confirm':
+          state.leftToDevice = true;
+          _autoUpdateNote(f, state, 'the install waits on its screen');
+        case 'cancelled':
+          state.leftToDevice = true;
+          _autoUpdateNote(f, state, 'the install was cancelled there');
+        case 'failed':
+          _autoUpdateNote(f, state, 'the install failed, trying again later');
+        case 'silent':
+          // Handed to Android, which restarts the app on the new version or
+          // reports a failure.
+          return;
+      }
+    }
+    if (state.leftToDevice) return;
+
+    var offered = _versionName('${f.update?['availableVersion'] ?? ''}');
+    if (offered != target) {
+      // A release newer than this kiosk's: a check cannot turn up an older
+      // one.
+      if (offered.isNotEmpty && isNewer(offered, target)) {
+        _autoUpdateNote(
+          f,
+          state,
+          'it is offered $offered, which is newer than this kiosk',
+        );
+        return;
+      }
+      if (!state.check.due(now())) return;
+      state.check.tried(now());
+      log.info(name, 'asking ${f.name} to check for $target');
+      final answer = _jsonOf(
+        await _post('${f.url}/api/commands/checkUpdateNow', {}, token: f.token),
+      );
+      final data = answer?['data'];
+      offered = data is Map
+          ? _versionName('${data['availableVersion'] ?? ''}')
+          : '';
+      if (offered != target) {
+        // A check slower than the request still counts: the next poll reads
+        // what it found.
+        _autoUpdateNote(
+          f,
+          state,
+          data is! Map
+              ? 'no answer to the update check yet'
+              : data['reachable'] == false
+              ? 'it could not reach its update source'
+              : 'its update source offers '
+                    '${offered.isEmpty ? 'no update' : offered}',
+        );
+        return;
+      }
+    }
+    if (!state.install.due(now())) return;
+    state.install.tried(now());
+    log.info(name, 'updating ${f.name} to $target');
+    final res = _jsonOf(
+      await _post('${f.url}/api/commands/installUpdate', {}, token: f.token),
+    );
+    state.started = res?['ok'] == true;
+    if (!state.started) {
+      _autoUpdateNote(
+        f,
+        state,
+        'the install did not start: ${res?['error'] ?? 'no answer'}',
+      );
+    }
+  }
+
+  /// Logs why a follower is still behind, once until the reason changes:
+  /// the leader comes by every few minutes.
+  void _autoUpdateNote(Follower f, _AutoUpdate state, String reason) {
+    if (state.note == reason) return;
+    state.note = reason;
+    log.warn(name, '${f.name} is not on ${state.target}: $reason');
   }
 
   // ── The profile ─────────────────────────────────────────────────────
