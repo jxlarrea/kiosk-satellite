@@ -132,9 +132,10 @@ Both describe a person the same way:
 | Field | Type | Description |
 |---|---|---|
 | `enabled` | `boolean` | Voice Match is on and Ground Control is connected. |
-| `show` | `boolean` | **Show who is talking** is on. |
+| `show` | `boolean` | **Show who is talking** and **Show speaker name** are on. |
+| `showPicture` | `boolean` | **Show who is talking** and **Show speaker profile picture** are on. |
 | `state` | `string` | `none` before the first voice command and after one where nobody was recognized, `matching` while a command waits for its voice to be recognized, `recognized` for an enrolled voice and `unknown` for a voice nobody enrolled. |
-| `speaker` | person or `null` | Who is talking, with `by` added: `voice`, `wake_word`, `only_person` or `face`, how the voice was recognized. `null` while `state` is `none` or `matching`. A voice nobody enrolled has only a `score`. |
+| `speaker` | person or `null` | Who is talking, with `by` added: `voice`, `wake_word`, `only_person` or `face`, how the voice was recognized, and `picture`, `true` when their Home Assistant person has a picture. `null` while `state` is `none` or `matching`. A voice nobody enrolled has only a `score`. |
 
 The speaker stays after the command ends until the next one starts, like the **Speaker** sensor. `kiosksatellite:vision-match` and `kiosksatellite:voice-match` carry the same objects whenever they change. `kiosksatellite:vision-arrival` fires with `{event, who}` when someone recognized arrives at the kiosk (`arrived`) and when they leave (`left`), on the same rule as the [face event](events.md#face). All three reach only the pages that `getVisionMatch()` answers. A photo or a recording of an enrolled person can be recognized as them, so don't use these to unlock anything. See [Face Recognition Is Not Security](vision-match.md#face-recognition-is-not-security).
 

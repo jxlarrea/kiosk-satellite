@@ -61,6 +61,7 @@ export const voiceTextMessageIds = {
   "Light": "deviceThemeLight",
   "Dark": "deviceThemeDark",
   "Reactive activity bar": "voiceReactive",
+  "Ground Control Voice Match": "voiceGroundControlVoiceMatch",
   "Text scale": "settingSendspinFullscreenTextScaleTitle",
   "The size of the overlay text.": "voiceScaleHelp",
   "Wake Word Tester": "voiceTester",

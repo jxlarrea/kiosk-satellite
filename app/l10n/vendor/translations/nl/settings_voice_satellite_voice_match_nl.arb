@@ -15,7 +15,7 @@
   "voiceMatchNobodyEnrolled": "Nog niemand is ingeschreven.",
   "voiceMatchTokenRefused": "Home Assistant heeft het token van deze kiosk geweigerd.",
   "settingVoiceMatchShowSpeakerTitle": "Tonen wie er praat",
-  "settingVoiceMatchShowSpeakerDescription": "De naam van de spreker voor het commando op de spraakoverlay, in hun kleur. Op een apparaat met een lichtring krijgt de luisterboog die kleur.",
+  "settingVoiceMatchShowSpeakerOverlayDescription": "Toont wie er praat op de spraakoverlay, in de eigen kleur. Op een apparaat met een lichtring krijgt de luisterboog die kleur.",
   "settingVoiceMatchAllowEnrollTitle": "Inschrijven hier toestaan",
   "voiceMatchAppHint": "Personen, inschrijven, sessies en instellingen.",
   "voiceMatchOpen": "Openen",

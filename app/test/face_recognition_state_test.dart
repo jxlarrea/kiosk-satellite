@@ -271,6 +271,7 @@ void main() {
       expect(state(), {
         'enabled': true,
         'show': true,
+        'showPicture': true,
         'state': 'none',
         'speaker': null,
       });
@@ -291,6 +292,7 @@ void main() {
       final placed = {
         'enabled': true,
         'show': true,
+        'showPicture': true,
         'state': 'recognized',
         'speaker': {
           'id': 'a1',
@@ -301,6 +303,7 @@ void main() {
           'user': 'u-ana',
           'score': 0.91,
           'by': 'wake_word',
+          'picture': false,
         },
       };
       expect(state(), placed);
@@ -323,6 +326,7 @@ void main() {
         'user': null,
         'score': 0.31,
         'by': null,
+        'picture': false,
       });
     });
 
@@ -341,6 +345,7 @@ void main() {
       expect(state(), {
         'enabled': false,
         'show': true,
+        'showPicture': true,
         'state': 'none',
         'speaker': null,
       });
@@ -355,6 +360,46 @@ void main() {
       await settings.set(defs.voiceMatchShowSpeaker, false);
       await pumpEventQueue();
       expect(voices.last.state['show'], false);
+      expect(voices.last.state['showPicture'], false);
+    });
+
+    test('the name and the picture are passed on each on its own', () async {
+      await settings.set(defs.voiceShowSpeakerName, false);
+      await pumpEventQueue();
+      expect(voices.last.state['show'], false);
+      expect(voices.last.state['showPicture'], true);
+      await settings.set(defs.voiceShowSpeakerName, true);
+      await settings.set(defs.voiceShowSpeakerPicture, false);
+      await pumpEventQueue();
+      expect(voices.last.state['show'], true);
+      expect(voices.last.state['showPicture'], false);
+    });
+
+    test('a speaker linked under Users & Roles comes with that person and '
+        'whether there is a picture', () async {
+      gc.haStateOf = (entity) async => {
+        'attributes': {
+          'friendly_name': 'Maya',
+          'user_id': 'u-maya',
+          if (entity == 'person.maya')
+            'entity_picture': 'https://ha.example.com/maya.png',
+        },
+      };
+      bus.publish(
+        const VoiceSpeakerChanged(
+          'Ana',
+          id: 'a1',
+          color: '#112233',
+          person: 'person.maya',
+          score: 0.9,
+        ),
+      );
+      await pumpEventQueue();
+      final speaker = voices.last.state['speaker'] as Map;
+      expect(speaker['person'], 'person.maya');
+      expect(speaker['personName'], 'Maya');
+      expect(speaker['color'], '#112233');
+      expect(speaker['picture'], true);
     });
   });
 

@@ -49,6 +49,7 @@ class AssistTurn {
     this.answer = '',
     this.speaker = '',
     this.speakerColor,
+    this.speakerPerson = '',
   });
 
   final String command;
@@ -56,9 +57,11 @@ class AssistTurn {
   final String answer;
 
   /// Who said [command], from Voice Match, and their ring color
-  /// (`#RRGGBB`). Empty when not known.
+  /// (`#RRGGBB`). Empty when not known. [speakerPerson] is their Home
+  /// Assistant person, whose picture shows with the command.
   final String speaker;
   final String? speakerColor;
+  final String speakerPerson;
 
   bool get isEmpty => command.isEmpty && tools.isEmpty && answer.isEmpty;
 
@@ -68,6 +71,7 @@ class AssistTurn {
     'answer': answer,
     'speaker': speaker,
     'speakerColor': ?speakerColor,
+    'speakerPerson': speakerPerson,
   };
 
   static AssistTurn fromJson(Object? raw) {
@@ -80,6 +84,7 @@ class AssistTurn {
       speakerColor: raw['speakerColor'] is String
           ? raw['speakerColor'] as String
           : null,
+      speakerPerson: _string(raw['speakerPerson']),
     );
   }
 }
@@ -108,6 +113,7 @@ class AssistView {
     this.assistant = 1,
     this.speaker = '',
     this.speakerColor,
+    this.speakerPerson = '',
   });
 
   static const hidden = AssistView();
@@ -149,9 +155,11 @@ class AssistView {
   final int assistant;
 
   /// Who is talking in the turn in progress, from Voice Match, and their
-  /// ring color (`#RRGGBB`). Empty when not known.
+  /// ring color (`#RRGGBB`). Empty when not known. [speakerPerson] is
+  /// their Home Assistant person, whose picture shows with the command.
   final String speaker;
   final String? speakerColor;
+  final String speakerPerson;
 
   bool get visible => phase != AssistPhase.hidden;
 
@@ -170,6 +178,7 @@ class AssistView {
     'assistant': assistant,
     'speaker': speaker,
     'speakerColor': ?speakerColor,
+    'speakerPerson': speakerPerson,
   };
 
   /// A snapshot from [toJson]. Anything it cannot read reads hidden.
@@ -202,6 +211,7 @@ class AssistView {
       speakerColor: raw['speakerColor'] is String
           ? raw['speakerColor'] as String
           : null,
+      speakerPerson: _string(raw['speakerPerson']),
     );
   }
 
@@ -212,6 +222,7 @@ class AssistView {
     answer: answer,
     speaker: speaker,
     speakerColor: speakerColor,
+    speakerPerson: speakerPerson,
   );
 
   AssistView copyWith({
@@ -228,6 +239,7 @@ class AssistView {
     int? assistant,
     String? speaker,
     String? speakerColor,
+    String? speakerPerson,
   }) => AssistView(
     phase: phase ?? this.phase,
     earlier: earlier ?? this.earlier,
@@ -242,6 +254,7 @@ class AssistView {
     assistant: assistant ?? this.assistant,
     speaker: speaker ?? this.speaker,
     speakerColor: speaker != null ? speakerColor : this.speakerColor,
+    speakerPerson: speaker != null ? speakerPerson ?? '' : this.speakerPerson,
   );
 }
 

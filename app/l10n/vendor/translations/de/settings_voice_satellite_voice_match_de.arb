@@ -15,7 +15,7 @@
   "voiceMatchNobodyEnrolled": "Noch niemand ist eingelernt.",
   "voiceMatchTokenRefused": "Home Assistant hat das Token dieses Kiosks abgelehnt.",
   "settingVoiceMatchShowSpeakerTitle": "Zeigen, wer spricht",
-  "settingVoiceMatchShowSpeakerDescription": "Der Name der sprechenden Person vor dem Befehl im Sprach-Overlay, in ihrer Farbe. Auf einem Gerät mit Lichtring nimmt der Zuhör-Bogen diese Farbe an.",
+  "settingVoiceMatchShowSpeakerOverlayDescription": "Zeigt die sprechende Person im Sprach-Overlay, in ihrer Farbe. Auf einem Gerät mit Lichtring nimmt der Zuhör-Bogen diese Farbe an.",
   "settingVoiceMatchAllowEnrollTitle": "Einlernen hier erlauben",
   "voiceMatchAppHint": "Personen, Einlernen, Sitzungen und Einstellungen.",
   "voiceMatchOpen": "Öffnen",

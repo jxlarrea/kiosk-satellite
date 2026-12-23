@@ -68406,6 +68406,31 @@
     "context": "Settings > Voice Satellite > Appearance",
     "description": "The name of a voice assistant overlay skin that shows no text, only the app logo whose bars move with the voice. Title case like the other skin names."
   },
+  "voiceGroundControlVoiceMatch": "Ground Control Voice Match",
+  "@voiceGroundControlVoiceMatch": {
+    "context": "Settings > Voice Satellite > Appearance > Ground Control Voice Match",
+    "description": "The heading of the settings that need Voice Match, a feature of the companion app Ground Control. Keep both product names unchanged, as in Ground Control Vision Match."
+  },
+  "settingVoiceShowSpeakerNameTitle": "Naam van de spreker tonen",
+  "@settingVoiceShowSpeakerNameTitle": {
+    "context": "Settings > Voice Satellite > Appearance > Ground Control Voice Match",
+    "description": "Translate the visible label or help. Keep Ground Control, Voice Match, Voice Satellite, Kiosk Satellite and Home Assistant unchanged. The speaker is the person talking, not a loudspeaker."
+  },
+  "settingVoiceShowSpeakerNameDescription": "De naam van wie er praat, voor de opdracht.",
+  "@settingVoiceShowSpeakerNameDescription": {
+    "context": "Settings > Voice Satellite > Appearance > Ground Control Voice Match",
+    "description": "Translate the visible label or help. Keep Ground Control, Voice Match, Voice Satellite, Kiosk Satellite and Home Assistant unchanged."
+  },
+  "settingVoiceShowSpeakerPictureTitle": "Profielfoto van de spreker tonen",
+  "@settingVoiceShowSpeakerPictureTitle": {
+    "context": "Settings > Voice Satellite > Appearance > Ground Control Voice Match",
+    "description": "Translate the visible label or help. Keep Ground Control, Voice Match, Voice Satellite, Kiosk Satellite and Home Assistant unchanged. The speaker is the person talking, not a loudspeaker."
+  },
+  "settingVoiceShowSpeakerPictureDescription": "De foto uit Home Assistant of de eerste letter van de naam, met een rand in de kleur van de spreker.",
+  "@settingVoiceShowSpeakerPictureDescription": {
+    "context": "Settings > Voice Satellite > Appearance > Ground Control Voice Match",
+    "description": "Translate the visible label or help. Keep Ground Control, Voice Match, Voice Satellite, Kiosk Satellite and Home Assistant unchanged. It belongs to the setting that shows the picture of the person talking."
+  },
   "voiceAssistant1": "Assistent 1",
   "@voiceAssistant1": {
     "context": "Settings > Voice Satellite > Assistant",
@@ -71338,8 +71363,8 @@
       ]
     }
   },
-  "settingVoiceMatchShowSpeakerDescription": "De naam van de spreker voor het commando op de spraakoverlay, in hun kleur. Op een apparaat met een lichtring krijgt de luisterboog die kleur.",
-  "@settingVoiceMatchShowSpeakerDescription": {
+  "settingVoiceMatchShowSpeakerOverlayDescription": "Toont wie er praat op de spraakoverlay, in de eigen kleur. Op een apparaat met een lichtring krijgt de luisterboog die kleur.",
+  "@settingVoiceMatchShowSpeakerOverlayDescription": {
     "context": "Settings > Voice Satellite > Voice Match",
     "description": "Translate the visible label or help. Keep Voice Match, Voice Satellite, Kiosk Satellite, Home Assistant and ESPHome unchanged.",
     "x-locations": {

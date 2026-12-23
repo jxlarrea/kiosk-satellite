@@ -29,5 +29,10 @@
   "voiceOverlayFullScreen": "Vollbild",
   "voiceOverlayDocked": "Angedockt",
   "voiceListeningEllipsis": "Hört zu…",
-  "voiceSkinVoiceOnly": "Nur Stimme"
+  "voiceSkinVoiceOnly": "Nur Stimme",
+  "voiceGroundControlVoiceMatch": "Ground Control Voice Match",
+  "settingVoiceShowSpeakerNameTitle": "Namen der sprechenden Person anzeigen",
+  "settingVoiceShowSpeakerNameDescription": "Der Name der sprechenden Person vor ihrem Befehl.",
+  "settingVoiceShowSpeakerPictureTitle": "Profilbild der sprechenden Person anzeigen",
+  "settingVoiceShowSpeakerPictureDescription": "Ihr Bild aus Home Assistant oder ihr Anfangsbuchstabe, mit einem Rand in ihrer Farbe."
 }

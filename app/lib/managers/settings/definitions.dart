@@ -9010,9 +9010,8 @@ const voiceMatchShowSpeaker = SettingDef<bool>(
   defaultValue: true,
   title: 'Show who is talking',
   description:
-      "The speaker's name before the command on the voice overlay, in their "
-      'color. On a device with a light ring, the listening arc takes the '
-      'color.',
+      'Shows the person talking on the voice overlay, in their color. On a '
+      'device with a light ring, the listening arc takes the color.',
   category: 'Ground Control',
   subpage: 'Voice Match',
   section: 'Recognition',
@@ -9406,6 +9405,38 @@ const voiceReactiveBar = SettingDef<bool>(
   category: 'Voice Satellite',
   subpage: 'Appearance',
   dependsOn: 'voice.enabled',
+);
+
+/// Appearance > Ground Control Voice Match: what the overlay shows of the
+/// person talking while Show who is talking ([voiceMatchShowSpeaker]) is on.
+const voiceShowSpeakerName = SettingDef<bool>(
+  key: 'voice.show_speaker_name',
+  type: SettingType.boolean,
+  defaultValue: true,
+  title: 'Show speaker name',
+  description: 'The name of the person talking before their command.',
+  category: 'Voice Satellite',
+  subpage: 'Appearance',
+  section: 'Ground Control Voice Match',
+  dependsOn: 'voice.enabled',
+  alsoDependsOn: 'voice_match.show_speaker',
+  groundControl: 'voice',
+);
+
+const voiceShowSpeakerPicture = SettingDef<bool>(
+  key: 'voice.show_speaker_picture',
+  type: SettingType.boolean,
+  defaultValue: true,
+  title: 'Show speaker profile picture',
+  description:
+      'Their Home Assistant picture or their initial, with a border in their '
+      'color.',
+  category: 'Voice Satellite',
+  subpage: 'Appearance',
+  section: 'Ground Control Voice Match',
+  dependsOn: 'voice.enabled',
+  alsoDependsOn: 'voice_match.show_speaker',
+  groundControl: 'voice',
 );
 
 const voiceShowCommand = SettingDef<bool>(
@@ -17812,6 +17843,8 @@ const List<SettingDef<Object>> allSettings = [
   voiceBackgroundOpacity,
   voiceTextScale,
   voiceReactiveBar,
+  voiceShowSpeakerName,
+  voiceShowSpeakerPicture,
   voiceShowCommand,
   voiceShowAnswer,
   voiceShowTools,

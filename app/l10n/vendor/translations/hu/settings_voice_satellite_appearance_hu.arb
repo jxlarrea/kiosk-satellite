@@ -29,5 +29,10 @@
   "voiceOverlayFullScreen": "Teljes képernyő",
   "voiceOverlayDocked": "Dokkolva",
   "voiceListeningEllipsis": "Figyelés…",
-  "voiceSkinVoiceOnly": "Csak Hang"
+  "voiceSkinVoiceOnly": "Csak Hang",
+  "voiceGroundControlVoiceMatch": "Ground Control Voice Match",
+  "settingVoiceShowSpeakerNameTitle": "A beszélő nevének megjelenítése",
+  "settingVoiceShowSpeakerNameDescription": "A beszélő neve a parancsa előtt.",
+  "settingVoiceShowSpeakerPictureTitle": "A beszélő profilképének megjelenítése",
+  "settingVoiceShowSpeakerPictureDescription": "A Home Assistant-beli képe vagy a nevének kezdőbetűje, a saját színű kerettel."
 }

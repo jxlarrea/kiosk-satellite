@@ -26,7 +26,7 @@
   "voiceMatchNobodyEnrolled": "Chưa có ai đăng ký.",
   "voiceMatchTokenRefused": "Home Assistant đã từ chối mã thông báo của kiosk này.",
   "settingVoiceMatchShowSpeakerTitle": "Hiển thị người đang nói",
-  "settingVoiceMatchShowSpeakerDescription": "Tên người nói hiển thị trước câu lệnh trên lớp phủ giọng nói, bằng màu riêng của họ. Trên thiết bị có vòng đèn, vòng cung lắng nghe sẽ chuyển sang màu đó.",
+  "settingVoiceMatchShowSpeakerOverlayDescription": "Hiển thị người đang nói trên lớp phủ giọng nói, bằng màu riêng của họ. Trên thiết bị có vòng đèn, vòng cung lắng nghe sẽ chuyển sang màu đó.",
   "settingVoiceMatchAllowEnrollTitle": "Cho phép đăng ký tại đây",
   "voiceMatchAppHint": "Mọi người, đăng ký, phiên làm việc và cài đặt.",
   "voiceMatchOpen": "Mở",

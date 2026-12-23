@@ -1011,6 +1011,7 @@ void main() {
           'type': 'speaker',
           'name': 'Ana',
           'color': '#56814F',
+          'person': 'person.ana',
           'score': 0.8,
         });
         expect(h.speakers.last?['name'], 'Ana');
@@ -1021,6 +1022,8 @@ void main() {
         async.flushMicrotasks();
         expect(h.views.last.command, 'hi');
         expect(h.views.last.speaker, 'Ana');
+        expect(h.views.last.speakerPerson, 'person.ana');
+        expect(h.views.last.turn.speakerPerson, 'person.ana');
         h.session.onEvent(VaEvent.runEnd, {});
         async.flushMicrotasks();
         expect(turn.ended, isTrue);

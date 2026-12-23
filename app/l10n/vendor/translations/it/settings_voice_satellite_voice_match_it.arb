@@ -26,7 +26,7 @@
   "voiceMatchNobodyEnrolled": "Nessuno è ancora registrato.",
   "voiceMatchTokenRefused": "Home Assistant ha rifiutato il token di questo kiosk.",
   "settingVoiceMatchShowSpeakerTitle": "Mostra chi sta parlando",
-  "settingVoiceMatchShowSpeakerDescription": "Il nome di chi parla prima del comando nella sovrapposizione vocale, nel suo colore. Su un dispositivo con anello luminoso, l'arco di ascolto assume quel colore.",
+  "settingVoiceMatchShowSpeakerOverlayDescription": "Mostra chi sta parlando nella sovrapposizione vocale, nel suo colore. Su un dispositivo con anello luminoso, l'arco di ascolto assume quel colore.",
   "settingVoiceMatchAllowEnrollTitle": "Consenti la registrazione qui",
   "voiceMatchAppHint": "Persone, registrazione, sessioni e impostazioni.",
   "voiceMatchOpen": "Apri",

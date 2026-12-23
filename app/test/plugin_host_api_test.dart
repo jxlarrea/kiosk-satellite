@@ -3046,16 +3046,20 @@ void main() {
     const voice = {
       'enabled': true,
       'show': true,
+      'showPicture': true,
       'state': 'recognized',
-      'speaker': {...ana, 'by': 'voice'},
+      'speaker': {...ana, 'by': 'voice', 'picture': true},
     };
+
+    Map<String, Object?> voiceState = voice;
 
     Future<void> settle([int ms = 150]) =>
         Future<void>.delayed(Duration(milliseconds: ms));
 
     setUp(() {
       register('visionMatchState', (_) async => const CommandResult.ok(vision));
-      register('voiceMatchState', (_) async => const CommandResult.ok(voice));
+      voiceState = voice;
+      register('voiceMatchState', (_) async => CommandResult.ok(voiceState));
     });
 
     test('each needs its own capability', () async {
@@ -3119,6 +3123,45 @@ void main() {
       expect((await read('getVoiceMatch'))['ok'], false);
     });
 
+    test('the picture of the speaker comes as bytes with their id', () async {
+      final asked = <Object?>[];
+      Object? picture = {'type': 'image/png', 'data': 'QUJD'};
+      register('usersPersonPicture', (p) async {
+        asked.add(p['person']);
+        return picture == null
+            ? const CommandResult.fail('no picture')
+            : CommandResult.ok(picture);
+      });
+      // Not without the capability.
+      expect((await read('getSpeakerPicture'))['ok'], false);
+      api.open({
+        ...session,
+        'capabilities': ['host.read', 'voice.match'],
+      });
+      expect((await read('getSpeakerPicture'))['data'], {
+        'id': ana['id'],
+        'data': 'QUJD',
+      });
+      expect(asked, [ana['person']]);
+      picture = null;
+      expect((await read('getSpeakerPicture'))['ok'], false);
+    });
+
+    test('nobody recognized or no picture gives none', () async {
+      api.open({
+        ...session,
+        'capabilities': ['host.read', 'voice.match'],
+      });
+      register('usersPersonPicture', (_) async => fail('not asked'));
+      for (final speaker in [
+        null,
+        {...ana, 'by': 'voice', 'picture': false},
+      ]) {
+        voiceState = {...voice, 'speaker': speaker};
+        expect((await read('getSpeakerPicture'))['ok'], false);
+      }
+    });
+
     test('face.recognition opens nothing anymore', () async {
       api.open({
         ...session,
@@ -3162,7 +3205,11 @@ void main() {
       expect((state['payload'] as Map)['atKiosk'], ana);
       expect((state['payload'] as Map)['people'], hasLength(2));
       final speaker = sent.firstWhere((e) => e['event'] == 'voice.match');
-      expect((speaker['payload'] as Map)['speaker'], {...ana, 'by': 'voice'});
+      expect((speaker['payload'] as Map)['speaker'], {
+        ...ana,
+        'by': 'voice',
+        'picture': true,
+      });
       final arrivals = [
         for (final e in sent)
           if (e['event'] == 'vision.arrival') e['payload'] as Map,
@@ -3215,6 +3262,7 @@ void main() {
       expect(state, {
         'enabled': true,
         'show': false,
+        'showPicture': false,
         'state': 'none',
         'speaker': {
           'id': null,
@@ -3225,11 +3273,13 @@ void main() {
           'user': null,
           'score': 0.31,
           'by': null,
+          'picture': false,
         },
       });
       expect(PluginHostApi.voiceMatch({'state': 'matching'}), {
         'enabled': false,
         'show': false,
+        'showPicture': false,
         'state': 'matching',
         'speaker': null,
       });

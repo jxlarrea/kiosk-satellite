@@ -29,5 +29,10 @@
   "voiceOverlayFullScreen": "Volledig scherm",
   "voiceOverlayDocked": "Compact",
   "voiceListeningEllipsis": "Luisteren…",
-  "voiceSkinVoiceOnly": "Alleen spraak"
+  "voiceSkinVoiceOnly": "Alleen spraak",
+  "voiceGroundControlVoiceMatch": "Ground Control Voice Match",
+  "settingVoiceShowSpeakerNameTitle": "Naam van de spreker tonen",
+  "settingVoiceShowSpeakerNameDescription": "De naam van wie er praat, voor de opdracht.",
+  "settingVoiceShowSpeakerPictureTitle": "Profielfoto van de spreker tonen",
+  "settingVoiceShowSpeakerPictureDescription": "De foto uit Home Assistant of de eerste letter van de naam, met een rand in de kleur van de spreker."
 }

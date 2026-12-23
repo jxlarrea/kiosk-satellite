@@ -29,5 +29,10 @@
   "voiceOverlayFullScreen": "На весь екран",
   "voiceOverlayDocked": "Закріплений",
   "voiceListeningEllipsis": "Слухає…",
-  "voiceSkinVoiceOnly": "Лише голос"
+  "voiceSkinVoiceOnly": "Лише голос",
+  "voiceGroundControlVoiceMatch": "Ground Control Voice Match",
+  "settingVoiceShowSpeakerNameTitle": "Показувати ім'я мовця",
+  "settingVoiceShowSpeakerNameDescription": "Ім'я людини, яка говорить, перед її командою.",
+  "settingVoiceShowSpeakerPictureTitle": "Показувати фото профілю мовця",
+  "settingVoiceShowSpeakerPictureDescription": "Фото з Home Assistant або перша літера імені, з рамкою кольору цієї людини."
 }

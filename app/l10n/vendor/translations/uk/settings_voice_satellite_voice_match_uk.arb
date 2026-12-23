@@ -15,7 +15,7 @@
   "voiceMatchNobodyEnrolled": "Ще ніхто не зареєстрований.",
   "voiceMatchTokenRefused": "Home Assistant відхилив токен цього кіоску.",
   "settingVoiceMatchShowSpeakerTitle": "Показувати, хто говорить",
-  "settingVoiceMatchShowSpeakerDescription": "Ім'я мовця перед командою на голосовому оверлеї, його кольором. На пристрої зі світловим кільцем дуга прослуховування набуває цього кольору.",
+  "settingVoiceMatchShowSpeakerOverlayDescription": "Показує людину, яка говорить, на голосовому оверлеї її кольором. На пристрої зі світловим кільцем дуга прослуховування набуває цього кольору.",
   "settingVoiceMatchAllowEnrollTitle": "Дозволити реєстрацію тут",
   "voiceMatchAppHint": "Люди, реєстрація голосу, сеанси та налаштування.",
   "voiceMatchOpen": "Відкрити",

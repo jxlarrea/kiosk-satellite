@@ -657,6 +657,7 @@ class VoiceSpeakerChanged extends AppEvent {
     this.id,
     this.by,
     this.score,
+    this.person,
   });
 
   /// Empty when a turn starts and for a voice nobody enrolled. That one
@@ -673,8 +674,13 @@ class VoiceSpeakerChanged extends AppEvent {
   /// How the voice was placed: `voice`, `wake_word` or `only_person`.
   final String? by;
 
-  /// The person's ring color in Voice Match, `#RRGGBB`.
+  /// The color of their user under Users & Roles, or their ring color in
+  /// Ground Control without one, `#RRGGBB`.
   final String? color;
+
+  /// Their Home Assistant person (`person.ana`), from their user or from
+  /// Ground Control. Null when not known.
+  final String? person;
 }
 
 /// Voice Match asks this kiosk to record a person's voice (the Voice Match

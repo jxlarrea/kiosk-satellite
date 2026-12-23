@@ -317,6 +317,7 @@ void main() {
       assistant: 2,
       speaker: 'Ana',
       speakerColor: '#ff0000',
+      speakerPerson: 'person.ana',
     );
     final back = AssistView.fromJson(jsonDecode(jsonEncode(view.toJson())));
     expect(back.phase, AssistPhase.speaking);
@@ -331,6 +332,7 @@ void main() {
     expect(back.assistant, 2);
     expect(back.speaker, 'Ana');
     expect(back.speakerColor, '#ff0000');
+    expect(back.speakerPerson, 'person.ana');
     expect(AssistView.fromJson('junk').visible, isFalse);
     expect(AssistView.fromJson({'phase': 'nope'}).visible, isFalse);
   });

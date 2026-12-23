@@ -2100,6 +2100,14 @@ const settingMessageIds = <String, Map<String, String>>{
     "title": "settingVoiceReactiveBarTitle",
     "description": "settingVoiceReactiveBarDescription",
   },
+  "voice.show_speaker_name": {
+    "title": "settingVoiceShowSpeakerNameTitle",
+    "description": "settingVoiceShowSpeakerNameDescription",
+  },
+  "voice.show_speaker_picture": {
+    "title": "settingVoiceShowSpeakerPictureTitle",
+    "description": "settingVoiceShowSpeakerPictureDescription",
+  },
   "voice.show_command": {
     "title": "settingVoiceShowCommandTitle",
     "description": "settingVoiceShowCommandDescription",
@@ -2954,7 +2962,7 @@ const settingMessageIds = <String, Map<String, String>>{
   },
   "voice_match.show_speaker": {
     "title": "settingVoiceMatchShowSpeakerTitle",
-    "description": "settingVoiceMatchShowSpeakerDescription",
+    "description": "settingVoiceMatchShowSpeakerOverlayDescription",
   },
   "voice_match.allow_enroll": {
     "title": "settingVoiceMatchAllowEnrollTitle",

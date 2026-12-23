@@ -66,7 +66,7 @@ If Ground Control goes away mid-conversation, the provider's own speech detectio
 | Answer | Anyone | When set to **Allowed users on this kiosk**, only recognized speakers allowed on this kiosk under [Users & Roles](users.md) are answered. Background TV speech, visitors and other profiles are ignored. |
 | Voice not allowed | Stay quiet | With **Allowed users on this kiosk**, sets what happens when someone else says the wake word: nothing or the error chime. |
 | Speaker sensor | on | Adds a Speaker sensor to this kiosk in Home Assistant. |
-| Show who is talking | on | Puts the speaker's name before the command on the voice overlay, in their color. On a device with a light ring, the listening arc takes the color. |
+| Show who is talking | on | Shows the person talking on the voice overlay, in their color. On a device with a light ring, the listening arc takes the color. See [Name and picture](#name-and-picture). |
 | Allow enrollment here | on | Lets the Ground Control app record a person's voice with this kiosk's microphone. |
 | **Trimming** | | |
 | Enable Trimming | on | Other voices are cut out between the words of the person who said the wake word and the command ends when they stop. Off, Voice Match only says who is talking. |
@@ -92,7 +92,18 @@ The wake word does not listen during an enrollment, so reading the text never st
 
 ## Who Is Talking
 
-With **Show who is talking** on, the name of the person talking shows before their command on the voice overlay, in their profile color under [Users & Roles](users.md) (or their Ground Control color if unlinked), as soon as the voice is recognized. On a device with a light ring, such as an Echo Dot, the listening arc takes the same color.
+With **Show who is talking** on, the picture and the name of the person talking show before their command on the voice overlay as soon as the voice is recognized. Both are in their profile color under [Users & Roles](users.md) (or their Ground Control color if unlinked). On a device with a light ring, such as an Echo Dot, the listening arc takes the same color.
+
+### Name and picture
+
+Two settings under **Settings > Voice Satellite > Appearance > Ground Control Voice Match** choose what the overlay shows. They are there while **Show who is talking** is on.
+
+| Setting | Default | Description |
+|---|---|---|
+| Show speaker name | on | The name of the person talking before their command. |
+| Show speaker profile picture | on | Their Home Assistant picture in a circle with a border in their color. Without a picture, the circle has the first letter of their name. |
+
+The picture is the one of the Home Assistant person in their profile under [Users & Roles](users.md), or of the person set on Ground Control's People page if unlinked. The name and the picture are part of the command's line, so neither shows while **Show what you said** is off.
 
 ## Speaker Sensor
 
@@ -114,7 +125,7 @@ variables:
 
 ## Plugins and Pages
 
-Plugins that declare the `voice.match` capability can read who is talking as soon as the voice is recognized, with their Ground Control id, their Home Assistant person and user, the match score and how the voice was recognized. A voice skin can use it to show the speaker the way the voice overlay does. See [Who is talking](https://github.com/jxlarrea/kiosk-satellite-plugins/blob/main/docs/ks-api.md#who-is-talking). Pages on Home Assistant and custom pages get the same through the [JavaScript API](js-api.md#vision-match-and-voice-match). Any other site loaded in the kiosk doesn't.
+Plugins that declare the `voice.match` capability can read who is talking as soon as the voice is recognized, with their Ground Control id, their Home Assistant person and user, their picture, the match score and how the voice was recognized. A voice skin can use it to show the speaker the way the voice overlay does. See [Who is talking](https://github.com/jxlarrea/kiosk-satellite-plugins/blob/main/docs/ks-api.md#who-is-talking). Pages on Home Assistant and custom pages get the same through the [JavaScript API](js-api.md#vision-match-and-voice-match). Any other site loaded in the kiosk doesn't.
 
 ## Personal Commands
 

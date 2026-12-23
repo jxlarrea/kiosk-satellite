@@ -29,5 +29,10 @@
   "voiceOverlayFullScreen": "全屏",
   "voiceOverlayDocked": "停靠",
   "voiceListeningEllipsis": "正在聆听…",
-  "voiceSkinVoiceOnly": "仅语音"
+  "voiceSkinVoiceOnly": "仅语音",
+  "voiceGroundControlVoiceMatch": "Ground Control Voice Match",
+  "settingVoiceShowSpeakerNameTitle": "显示说话人的名字",
+  "settingVoiceShowSpeakerNameDescription": "在命令前显示说话人的名字。",
+  "settingVoiceShowSpeakerPictureTitle": "显示说话人的头像",
+  "settingVoiceShowSpeakerPictureDescription": "说话人在 Home Assistant 中的头像或名字首字，边框为其对应颜色。"
 }

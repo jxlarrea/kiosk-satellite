@@ -5,6 +5,7 @@ import 'package:kiosk_satellite/app_container.dart';
 import 'package:kiosk_satellite/core/command_registry.dart';
 import 'package:kiosk_satellite/managers/audio/mic_level_monitor.dart';
 import 'package:kiosk_satellite/managers/settings/definitions.dart';
+import 'package:kiosk_satellite/ui/ground_control_tag.dart';
 import 'package:kiosk_satellite/ui/kit.dart';
 import 'package:kiosk_satellite/ui/settings_screen.dart';
 import 'package:kiosk_satellite/ui/settings_search.dart';
@@ -1274,6 +1275,53 @@ void main() {
       expect(find.text(voiceMute.title), findsOneWidget);
       expect(find.text('Status'), findsOneWidget);
 
+      await drain(tester);
+    });
+
+    testWidgets('Appearance has a Voice Match group while Show who is talking '
+        'is on', (tester) async {
+      await boot();
+      await container.settings.set(voiceEnabled, true);
+      tester.view.physicalSize = const Size(500, 2400);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        MaterialApp(home: SettingsScreen(container: container)),
+      );
+      await settle(tester);
+      await tester.tap(find.text('Voice Satellite').first);
+      await settle(tester);
+      await tester.tap(find.widgetWithText(ListTile, 'Appearance'));
+      await settle(tester);
+      const group = 'Ground Control Voice Match';
+      expect(find.text(voiceReactiveBar.title), findsOneWidget);
+      expect(find.text(group), findsNothing);
+      await tester.pageBack();
+      await settle(tester);
+
+      await container.settings.set(groundControlEnabled, true);
+      await container.settings.set(voiceMatchEnabled, true);
+      await settle(tester);
+      await tester.tap(find.widgetWithText(ListTile, 'Appearance'));
+      await settle(tester);
+      expect(find.text(group), findsOneWidget);
+      // After the page's own rows, Preview included.
+      expect(
+        tester.getTopLeft(find.text(group)).dy,
+        greaterThan(tester.getTopLeft(find.text('Preview').first).dy),
+      );
+      for (final def in [voiceShowSpeakerName, voiceShowSpeakerPicture]) {
+        // The tag sits in the title, so the text is more than the title.
+        final row = find.ancestor(
+          of: find.textContaining(def.title),
+          matching: find.byType(SettingTile),
+        );
+        expect(row, findsOneWidget, reason: def.key);
+        expect(
+          find.descendant(of: row, matching: find.byType(GroundControlTag)),
+          findsOneWidget,
+        );
+      }
       await drain(tester);
     });
 

@@ -5972,6 +5972,14 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'voiceOverlayDocked': (s) => s.voiceOverlayDocked,
   'voiceListeningEllipsis': (s) => s.voiceListeningEllipsis,
   'voiceSkinVoiceOnly': (s) => s.voiceSkinVoiceOnly,
+  'voiceGroundControlVoiceMatch': (s) => s.voiceGroundControlVoiceMatch,
+  'settingVoiceShowSpeakerNameTitle': (s) => s.settingVoiceShowSpeakerNameTitle,
+  'settingVoiceShowSpeakerNameDescription': (s) =>
+      s.settingVoiceShowSpeakerNameDescription,
+  'settingVoiceShowSpeakerPictureTitle': (s) =>
+      s.settingVoiceShowSpeakerPictureTitle,
+  'settingVoiceShowSpeakerPictureDescription': (s) =>
+      s.settingVoiceShowSpeakerPictureDescription,
   'voiceAssistant1': (s) => s.voiceAssistant1,
   'voiceAssistant1Help': (s) => s.voiceAssistant1Help,
   'voiceAssistant2': (s) => s.voiceAssistant2,
@@ -6368,8 +6376,8 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'voiceMatchTokenRefused': (s) => s.voiceMatchTokenRefused,
   'settingVoiceMatchShowSpeakerTitle': (s) =>
       s.settingVoiceMatchShowSpeakerTitle,
-  'settingVoiceMatchShowSpeakerDescription': (s) =>
-      s.settingVoiceMatchShowSpeakerDescription,
+  'settingVoiceMatchShowSpeakerOverlayDescription': (s) =>
+      s.settingVoiceMatchShowSpeakerOverlayDescription,
   'settingVoiceMatchAllowEnrollTitle': (s) =>
       s.settingVoiceMatchAllowEnrollTitle,
   'voiceMatchAppHint': (s) => s.voiceMatchAppHint,

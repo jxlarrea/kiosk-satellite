@@ -1170,10 +1170,12 @@ class VoiceSession {
         // placed: the name goes with its line.
         if (name is String && name.isNotEmpty && _phase != _Phase.idle) {
           final color = e['color'];
+          final person = e['person'];
           _show(
             _view.copyWith(
               speaker: name,
               speakerColor: color is String ? color : null,
+              speakerPerson: person is String ? person : '',
             ),
           );
         }

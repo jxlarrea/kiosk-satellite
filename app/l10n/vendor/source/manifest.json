@@ -1,7 +1,7 @@
 {
   "schema": 2,
   "repository": "https://github.com/jxlarrea/kiosk-satellite",
-  "revision": "62639c9ee9263dddbe388414be41e9e782ba09a6",
+  "revision": "17bff61abf4fccdf6c243bf176d479cb6f6e6afd",
   "workingTree": true,
   "files": {
     "about_identity_en.arb": "dd006567f69f846e2e3b73f09ad13784f0022d282ea3101fa9be7fc95175ec2d",
@@ -186,7 +186,7 @@
     "settings_search_en.arb": "d8ea2b418814f507a28a47cfda97d656d3fdf00962a2817f7f390450a49b5a67",
     "settings_search_extras_en.arb": "ae28087a2f70e754cdbd3baeea29e0d7e917be47cbbcf9bcbcd7b97580e67486",
     "settings_todo_en.arb": "2ffed66ceb25207adc793eff77ff8372ced34b7a1643e9c5b65de38b4950b3d3",
-    "settings_voice_satellite_appearance_en.arb": "bd3e37b7c8c6f0319471deedcff6d631c7924cbd1862c012e41cf53e3d19687e",
+    "settings_voice_satellite_appearance_en.arb": "15bb8e8a59a6d7a562874448ab520b65d3c3a2cb760d9eb6717ac9227e2bad93",
     "settings_voice_satellite_assistant_en.arb": "b9e659c5add42205e23fd239413c5b16e9dcb47ccf102bdd65e315d5ad066435",
     "settings_voice_satellite_chimes_en.arb": "7ec11667982cd78a137f9c2120c2051d84baa323dc47b018af133b9ab1e8d059",
     "settings_voice_satellite_companion_en.arb": "82da646cad19b62e6dc39077e2ed9aff2ea96155654125cbddd99c6e1433c6cc",
@@ -197,7 +197,7 @@
     "settings_voice_satellite_setup_en.arb": "0207a0792d48b7752e8353f8e20c4f90ba7bdc6e4210c3ce41aac94fce925788",
     "settings_voice_satellite_tester_en.arb": "fe39cf6c05dec11c5bde90939f5098ecf79a6457e407dfee3a0a4a3d3cf13f12",
     "settings_voice_satellite_timers_en.arb": "38a7fc452decd0b9529dfa6e4e197061e970405056f462f99aa4b1d33c13e05c",
-    "settings_voice_satellite_voice_match_en.arb": "51f9f935a384ab49fa1e5e21c6d3b76cd7334a4d7e6679398f714315a3fe9279",
+    "settings_voice_satellite_voice_match_en.arb": "70b5130a7b511d9fe9843feec92a89c38b5d9d5506fd37f2ec24a9877983f61b",
     "settings_voice_satellite_wake_word_en.arb": "fc617791b32b626dbce0392138554dc9dc131cf717200ff0f654d415009e5e36",
     "settings_web_browsing_cache_security_en.arb": "8e0e89c934290b05090a2228ee8982201258bd05da9c7fd30cc4ef9bc6f54e1a",
     "settings_web_browsing_navigation_en.arb": "0ed30744b2b806003a3bb41499557290ece00fd719410595a97a34a0ee871234",

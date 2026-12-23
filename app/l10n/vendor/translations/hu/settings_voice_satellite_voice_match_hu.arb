@@ -26,7 +26,7 @@
   "voiceMatchNobodyEnrolled": "Még senki sincs regisztrálva.",
   "voiceMatchTokenRefused": "A Home Assistant elutasította ennek a kioszknak a tokenjét.",
   "settingVoiceMatchShowSpeakerTitle": "Ki beszél, megjelenítése",
-  "settingVoiceMatchShowSpeakerDescription": "A beszélő neve a parancs előtt a hangátfedésen, a saját színében. Fénygyűrűs eszközön a figyelő ív veszi fel a színt.",
+  "settingVoiceMatchShowSpeakerOverlayDescription": "Megjeleníti a beszélőt a hangátfedésen, a saját színében. Fénygyűrűs eszközön a figyelő ív veszi fel a színt.",
   "settingVoiceMatchAllowEnrollTitle": "Regisztráció engedélyezése itt",
   "voiceMatchAppHint": "Személyek, regisztráció, munkamenetek és beállítások.",
   "voiceMatchOpen": "Megnyitás",

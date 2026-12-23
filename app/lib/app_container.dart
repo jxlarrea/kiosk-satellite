@@ -74,7 +74,7 @@ import 'managers/native_dashboards/dashboard_alarms.dart';
 import 'managers/native_dashboards/dashboard_calendar.dart';
 import 'managers/native_dashboards/dashboard_todo.dart';
 import 'managers/native_dashboards/dashboard_users.dart';
-import 'managers/users/user_model.dart' show KioskRole, KioskUser;
+import 'managers/users/user_model.dart' show KioskRole, KioskUser, userColorHex;
 import 'managers/native_dashboards/dashboard_timers.dart';
 import 'managers/native_dashboards/native_dashboard_manager.dart';
 import 'managers/music_library/music_library_manager.dart';
@@ -569,6 +569,17 @@ class AppContainer {
       return u.isGuest ? '' : u.name;
     };
     voice.resolveVoiceMatchGate = users.resolveVoiceMatchGate;
+    voice.speakerProfile = (id, name) {
+      final things = thingsOf(id, groundControl.people);
+      final user = users.userForSpeaker(
+        Speaking(id: id, name: name, by: null, things: things),
+      );
+      final person = user?.personEntity ?? '';
+      return (
+        color: user == null ? null : userColorHex(user.color),
+        person: person.isEmpty ? things['person'] ?? '' : person,
+      );
+    };
     groundControl.resolveVoiceMatchGate = users.resolveVoiceMatchGate;
     kiosk.users = users;
     launcher.resolveRoleAccess = () {

@@ -5419,6 +5419,11 @@ class UiStrings {
   String get voiceOverlayDocked => _msg('voiceOverlayDocked');
   String get voiceListeningEllipsis => _msg('voiceListeningEllipsis');
   String get voiceSkinVoiceOnly => _msg('voiceSkinVoiceOnly');
+  String get voiceGroundControlVoiceMatch => _msg('voiceGroundControlVoiceMatch');
+  String get settingVoiceShowSpeakerNameTitle => _msg('settingVoiceShowSpeakerNameTitle');
+  String get settingVoiceShowSpeakerNameDescription => _msg('settingVoiceShowSpeakerNameDescription');
+  String get settingVoiceShowSpeakerPictureTitle => _msg('settingVoiceShowSpeakerPictureTitle');
+  String get settingVoiceShowSpeakerPictureDescription => _msg('settingVoiceShowSpeakerPictureDescription');
   String get voiceAssistant1 => _msg('voiceAssistant1');
   String get voiceAssistant1Help => _msg('voiceAssistant1Help');
   String get voiceAssistant2 => _msg('voiceAssistant2');
@@ -5743,7 +5748,7 @@ class UiStrings {
   String get voiceMatchNobodyEnrolled => _msg('voiceMatchNobodyEnrolled');
   String get voiceMatchTokenRefused => _msg('voiceMatchTokenRefused');
   String get settingVoiceMatchShowSpeakerTitle => _msg('settingVoiceMatchShowSpeakerTitle');
-  String get settingVoiceMatchShowSpeakerDescription => _msg('settingVoiceMatchShowSpeakerDescription');
+  String get settingVoiceMatchShowSpeakerOverlayDescription => _msg('settingVoiceMatchShowSpeakerOverlayDescription');
   String get settingVoiceMatchAllowEnrollTitle => _msg('settingVoiceMatchAllowEnrollTitle');
   String get voiceMatchAppHint => _msg('voiceMatchAppHint');
   String get voiceMatchOpen => _msg('voiceMatchOpen');

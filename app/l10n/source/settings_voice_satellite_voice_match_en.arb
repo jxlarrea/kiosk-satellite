@@ -344,8 +344,8 @@
       ]
     }
   },
-  "settingVoiceMatchShowSpeakerDescription": "The speaker's name before the command on the voice overlay, in their color. On a device with a light ring, the listening arc takes the color.",
-  "@settingVoiceMatchShowSpeakerDescription": {
+  "settingVoiceMatchShowSpeakerOverlayDescription": "Shows the person talking on the voice overlay, in their color. On a device with a light ring, the listening arc takes the color.",
+  "@settingVoiceMatchShowSpeakerOverlayDescription": {
     "context": "Settings > Voice Satellite > Voice Match",
     "description": "Translate the visible label or help. Keep Voice Match, Voice Satellite, Kiosk Satellite, Home Assistant and ESPHome unchanged.",
     "x-locations": {

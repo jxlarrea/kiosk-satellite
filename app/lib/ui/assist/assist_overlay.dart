@@ -15,9 +15,11 @@ import '../../managers/settings/definitions.dart' as defs;
 import '../../managers/voice/assist_view.dart';
 import '../../managers/voice/voice_manager.dart';
 import '../../managers/voice/voice_notice.dart';
+import '../recognition_card_overlay.dart' show PersonDisc;
 import '../text_snapshot.dart';
 import '../theme.dart';
 import '../toast.dart';
+import '../voice_match_enroll_overlay.dart' show personColor;
 import 'art_aurora.dart';
 import 'art_hal.dart';
 import 'art_ink_blobs.dart';
@@ -324,8 +326,32 @@ class _AssistOverlayState extends State<AssistOverlay>
     _clearing = false;
   }
 
+  /// The Home Assistant pictures of the people on the overlay, by person
+  /// entity. Null while one is looked up and for someone without one.
+  final _pictures = <String, String?>{};
+
+  /// Looks up the pictures of the people in [view] not looked up yet.
+  void _loadPictures(AssistView view) {
+    if (!_showPicture) return;
+    for (final person in {
+      view.speakerPerson,
+      for (final turn in view.earlier) turn.speakerPerson,
+    }) {
+      if (person.isEmpty || _pictures.containsKey(person)) continue;
+      _pictures[person] = null;
+      unawaited(
+        c.groundControl.pictureOfPerson(person).then((url) {
+          if (url != null && mounted) setState(() => _pictures[person] = url);
+        }),
+      );
+    }
+  }
+
   void _applyView(AssistView next) {
     _watchFrames(next.visible);
+    // The next conversation looks again: a picture can change.
+    if (next.visible && !_shown.visible) _pictures.clear();
+    _loadPictures(next);
     if (next.visible) _clock.running = true;
     if (!next.visible) {
       _fadedIn = false;
@@ -882,11 +908,11 @@ class _AssistOverlayState extends State<AssistOverlay>
               palette.userShadows,
             ),
             '',
-            view.speaker,
-            view.speakerColor,
+            view.turn,
             rest: voiceText(context, 'Listening…'),
             textAlign: lineAlign,
           ),
+          content: _lineContent(view.turn),
         ),
       // A realtime transcript arrives as it is spoken, so it wraps: one line
       // would hide the words coming in.
@@ -902,10 +928,10 @@ class _AssistOverlayState extends State<AssistOverlay>
               palette.userShadows,
             ),
             view.command,
-            view.speaker,
-            view.speakerColor,
+            view.turn,
             textAlign: lineAlign,
           ),
+          content: _lineContent(view.turn),
         ),
       for (final tool in tools) _toolLine(skin, palette, lineScale, tool),
       if (thinking && skin.thinkingDots && tools.isEmpty)
@@ -1316,27 +1342,88 @@ class _AssistOverlayState extends State<AssistOverlay>
   String _commandText(AssistSkin skin, String command) =>
       '${skin.prefix}${command.trim().replaceAll(RegExp(r'\s+'), ' ')}';
 
-  /// Whether the command lines name who is talking (Show who is talking).
+  /// Whether the command lines show who is talking (Show who is talking).
   bool get _showSpeaker =>
       c.settings.get(defs.groundControlEnabled) &&
       c.settings.get(defs.voiceMatchEnabled) &&
       c.settings.get(defs.voiceMatchShowSpeaker);
 
-  /// A command line: who said it in their color, when Voice Match knows,
-  /// then the command. [rest] stands in for the command while there is
-  /// none yet (Listening… on the docked bubble).
+  /// Appearance > Ground Control Voice Match: their name and their picture.
+  bool get _showName =>
+      _showSpeaker && c.settings.get(defs.voiceShowSpeakerName);
+  bool get _showPicture =>
+      _showSpeaker && c.settings.get(defs.voiceShowSpeakerPicture);
+
+  /// What a command line of [turn] draws of its speaker, for the snapshot
+  /// around it.
+  Object _lineContent(AssistTurn turn) => (
+    turn.command,
+    turn.speaker,
+    turn.speakerColor,
+    _showName,
+    _showPicture,
+    _pictures[turn.speakerPerson],
+  );
+
+  /// The picture of who said [turn], or their initial, in a ring of their
+  /// color: part of the command line, sized to its text.
+  InlineSpan _speakerPicture(AssistTurn turn, double fontSize) {
+    final color = personColor(turn.speakerColor, const Color(0xFF6B7280));
+    return WidgetSpan(
+      alignment: PlaceholderAlignment.middle,
+      child: ExcludeSemantics(
+        child: Padding(
+          padding: EdgeInsets.only(right: fontSize * 0.4),
+          // The span is scaled with the text around it already.
+          child: MediaQuery.withNoTextScaling(
+            child: PersonDisc(
+              name: turn.speaker,
+              color: color,
+              size: fontSize * _pictureScale,
+              ring: fontSize * _pictureScale / 18,
+              picture: _pictures[turn.speakerPerson],
+              token: c.settings.get(defs.haToken),
+              frameBuilder: (context, child, frame, _) =>
+                  _pictureFrame(context, child, frame, color),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// The picture in its circle, the circle in the person's color until it
+  /// has loaded. The docked bubble's lines are images of themselves, which
+  /// are taken again once it has.
+  static Widget _pictureFrame(
+    BuildContext context,
+    Widget child,
+    int? frame,
+    Color color,
+  ) {
+    if (frame == null) return ColoredBox(color: color);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (context.mounted) TextSnapshot.refresh(context);
+    });
+    return child;
+  }
+
+  /// A command line: who said it, their picture and their name in their
+  /// color, when Voice Match knows, then the command. [rest] stands in for
+  /// the command while there is none yet (Listening… on the docked bubble).
   Text _commandLine(
     AssistSkin skin,
     TextStyle style,
     String command,
-    String speaker,
-    String? color, {
+    AssistTurn turn, {
     String rest = '',
     TextAlign? textAlign,
     int? maxLines,
   }) {
     final overflow = maxLines == null ? null : TextOverflow.ellipsis;
-    if (speaker.isEmpty || !_showSpeaker) {
+    final named = _showName;
+    final pictured = _showPicture;
+    if (turn.speaker.isEmpty || !(named || pictured)) {
       return Text(
         command.isEmpty ? rest : _commandText(skin, command),
         textAlign: textAlign,
@@ -1352,19 +1439,24 @@ class _AssistOverlayState extends State<AssistOverlay>
       TextSpan(
         children: [
           if (skin.prefix.isNotEmpty) TextSpan(text: skin.prefix),
-          TextSpan(
-            text: speaker,
-            style: TextStyle(
-              color: speakerTextColor(color, style.color ?? Colors.white),
-              fontWeight: FontWeight.w600,
-              fontVariations: fontVariationsFor(
-                skin.font,
-                style.fontSize ?? 14,
-                FontWeight.w600,
+          if (pictured) _speakerPicture(turn, style.fontSize ?? 14),
+          if (named)
+            TextSpan(
+              text: turn.speaker,
+              style: TextStyle(
+                color: speakerTextColor(
+                  turn.speakerColor,
+                  style.color ?? Colors.white,
+                ),
+                fontWeight: FontWeight.w600,
+                fontVariations: fontVariationsFor(
+                  skin.font,
+                  style.fontSize ?? 14,
+                  FontWeight.w600,
+                ),
               ),
             ),
-          ),
-          if (after.isNotEmpty) TextSpan(text: '  $after'),
+          if (after.isNotEmpty) TextSpan(text: named ? '  $after' : after),
         ],
       ),
       textAlign: textAlign,
@@ -1557,7 +1649,9 @@ class _AssistOverlayState extends State<AssistOverlay>
 
     /// How tall the lines above a turn's answer stand: its command and
     /// tool lines, each with its padding and the gap after it.
-    final showSpeaker = _showSpeaker;
+    final showName = _showName;
+    final showPicture = _showPicture;
+    final showSpeaker = showName || showPicture;
     // The command's line: the command, or who is talking before it is in.
     bool commandLine(AssistTurn turn) =>
         showCommand &&
@@ -1567,7 +1661,10 @@ class _AssistOverlayState extends State<AssistOverlay>
       var height = 0.0;
       if (commandLine(turn)) {
         final line = textScaler.scale(skin.userSize * lineScale);
-        height += line * skin.lineHeight + 8 + skin.gap;
+        height += showPicture && turn.speaker.isNotEmpty
+            ? math.max(line * skin.lineHeight, line * _pictureScale)
+            : line * skin.lineHeight;
+        height += 8 + skin.gap;
       }
       if (showTools) {
         final line = textScaler.scale(skin.toolSize * lineScale) * 1.3;
@@ -1598,8 +1695,7 @@ class _AssistOverlayState extends State<AssistOverlay>
               skin,
               userStyle,
               turn.command,
-              turn.speaker,
-              turn.speakerColor,
+              turn,
               textAlign: textAlign,
               maxLines: 1,
             ),
@@ -1735,6 +1831,9 @@ Color speakerTextColor(String? hex, Color text) {
 /// The full-screen overlay's words, for tests.
 const assistWordsKey = ValueKey('assist-words');
 
+/// The speaker's picture on a command line, in sizes of its text.
+const _pictureScale = 1.6;
+
 /// The docked caption's text against the skin's full-screen sizes.
 const dockedTextScale = 0.55;
 
@@ -1811,8 +1910,9 @@ class _RevealText extends StatefulWidget {
 /// [text] painted once into an image while its shadows blur. Impeller keeps
 /// no raster cache, so every blurred shadow on screen otherwise goes
 /// through offscreen passes again on every frame the bar or the art moves.
-/// Text without a blurred shadow stays as it is.
-Widget _shadowSnapshot(Text text) {
+/// Text without a blurred shadow stays as it is. [content] stands for what
+/// the text shows where its spans hold widgets, which never compare equal.
+Widget _shadowSnapshot(Text text, {Object? content}) {
   var bleed = 0.0;
   for (final s in text.style?.shadows ?? const <Shadow>[]) {
     if (s.blurRadius <= 0) continue;
@@ -1823,7 +1923,11 @@ Widget _shadowSnapshot(Text text) {
   }
   if (bleed == 0) return text;
   return TextSnapshot(
-    content: (text.data ?? text.textSpan, text.style, text.textAlign),
+    content: (
+      content ?? text.data ?? text.textSpan,
+      text.style,
+      text.textAlign,
+    ),
     bleed: bleed.ceilToDouble(),
     child: text,
   );

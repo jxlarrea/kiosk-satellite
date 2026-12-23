@@ -50,7 +50,12 @@ settings = [
     make_setting('voice.skin', 'kiosk-satellite', 'select', subpage='Appearance', options=['kiosk-satellite', 'waveform']),
     make_setting('voice.theme', 'auto', 'select', subpage='Appearance', options=['auto', 'dark', 'light']),
     make_setting('voice.reactive_bar', True, subpage='Appearance'),
+    dict(key='ground_control.enabled', value=True, type='boolean', category='Ground Control', title='Enable Ground Control', description=''),
+    make_setting('voice_match.enabled', True) | dict(category='Ground Control', subpage='Voice Match'),
+    make_setting('voice_match.show_speaker', True) | dict(category='Ground Control', subpage='Voice Match', section='Recognition', dependsOn='voice_match.enabled', dependsOnValue=True),
     make_setting('voice.text_scale', 100, 'number', subpage='Appearance', min=75, max=200, step=5, unit='%'),
+    make_setting('voice.show_speaker_name', True, subpage='Appearance', section='Ground Control Voice Match', dependsOn='voice.enabled', dependsOnValue=True, alsoDependsOn='voice_match.show_speaker', alsoDependsOnValue=True, groundControl='voice'),
+    make_setting('voice.show_speaker_picture', True, subpage='Appearance', section='Ground Control Voice Match', dependsOn='voice.enabled', dependsOnValue=True, alsoDependsOn='voice_match.show_speaker', alsoDependsOnValue=True, groundControl='voice'),
 ]
 
 ha_selects = dict(
@@ -157,6 +162,12 @@ try:
             root.locator('[data-key="voice.reactive_bar"] label.switch').click()
         assert writes[-1] == {'voice.reactive_bar': False}
         assert root.locator('b').count() == 0
+        for key in ['voice.show_speaker_name', 'voice.show_speaker_picture']:
+            expect(root.locator(f'[data-key="{key}"]')).to_be_visible()
+        expect(root.locator('.subpage[data-subpage="Appearance"] h2', has_text='Ground Control Voice Match')).to_be_visible()
+        with page.expect_response('**/api/settings'):
+            root.locator('[data-key="voice.show_speaker_name"] label.switch').click()
+        assert writes[-1] == {'voice.show_speaker_name': False}
         language('en')
         expect(root.get_by_text('Theme', exact=True)).to_be_visible()
         language('es')

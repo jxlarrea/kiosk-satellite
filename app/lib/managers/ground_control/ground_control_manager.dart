@@ -132,9 +132,13 @@ class GroundControlManager extends Manager {
   Future<String?> pictureOf(String personId) async {
     final entity =
         personEntityOf?.call(personId) ?? thingsOf(personId, people)['person'];
-    if (entity == null || entity.isEmpty) return null;
-    return (await _haPerson(entity))?.picture;
+    return entity == null ? null : pictureOfPerson(entity);
   }
+
+  /// The picture of the Home Assistant person [entity], as an address to
+  /// load with the Home Assistant token. Null when they have none.
+  Future<String?> pictureOfPerson(String entity) async =>
+      entity.isEmpty ? null : (await _haPerson(entity))?.picture;
 
   Future<HaPerson?> _haPerson(String entity) =>
       _haPersons[entity] ??= _lookUpHaPerson(entity);
@@ -202,14 +206,16 @@ class GroundControlManager extends Manager {
   /// vision.arrival carry them: Ground Control's id, name and color, the
   /// Home Assistant person they are linked to with its name and user, and
   /// how close the match was (0 to 1). [id] null is someone nobody
-  /// enrolled.
+  /// enrolled. [person] is their Home Assistant person where Users & Roles
+  /// has another than Ground Control.
   Map<String, Object?> who(
     String? id, {
     String name = '',
     String? color,
     double? score,
+    String? person,
   }) {
-    final entity = thingsOf(id, people)['person'] ?? '';
+    final entity = person ?? thingsOf(id, people)['person'] ?? '';
     final ha = entity.isEmpty ? null : _haPersonsKnown[entity];
     final known = id == null
         ? null
@@ -417,6 +423,8 @@ class GroundControlManager extends Manager {
         _speaking = e.name.isEmpty ? null : (id: e.id, name: e.name, by: e.by);
         // A new turn clears the speaker: nothing was placed yet.
         if (e.name.isNotEmpty || e.score != null) _speakerEvent(e);
+        // Its name and picture, for whoever Users & Roles links.
+        if (e.person case final person?) unawaited(_haPerson(person));
         _voiceSpeaker = e;
         _voicePhase = e.name.isNotEmpty
             ? 'recognized'
@@ -561,7 +569,10 @@ class GroundControlManager extends Manager {
   /// Home Assistant person when Ground Control has one, the score and how
   /// it was placed. A voice nobody enrolled comes with an empty name.
   void _speakerEvent(VoiceSpeakerChanged e) {
-    final person = personEntityOf?.call(e.id ?? '') ?? thingsOf(e.id, people)['person'];
+    final person =
+        e.person ??
+        personEntityOf?.call(e.id ?? '') ??
+        thingsOf(e.id, people)['person'];
     bus.publish(
       HaEventRequested('kiosk_satellite_speaker', {
         'event_type': e.name.isEmpty ? 'unknown' : 'recognized',
@@ -681,6 +692,8 @@ class GroundControlManager extends Manager {
     defs.voiceCompanionMode.key,
     defs.voiceMatchEnabled.key,
     defs.voiceMatchShowSpeaker.key,
+    defs.voiceShowSpeakerName.key,
+    defs.voiceShowSpeakerPicture.key,
   };
 
   /// Voice Match runs on this kiosk's voice turns: it is on and Ground
@@ -693,9 +706,11 @@ class GroundControlManager extends Manager {
       status == 'connected';
 
   /// What plugins with the voice.match capability and Home Assistant and
-  /// custom pages read of Voice Match: whether it runs, the Show who is
-  /// talking setting, where the voice turn is and the speaker as [who]
-  /// gives them with how the voice was placed (`by`). The speaker stays
+  /// custom pages read of Voice Match: whether it runs, whether the overlay
+  /// shows the speaker's name (`show`) and picture (`showPicture`), where
+  /// the voice turn is and the speaker as [who] gives them with how the
+  /// voice was placed (`by`) and whether Home Assistant has a picture of
+  /// them (`picture`). The speaker stays
   /// after the turn until the next one starts, like the Speaker sensor. A
   /// voice nobody enrolled has only a score.
   Map<String, Object?> voiceMatchState() {
@@ -703,9 +718,11 @@ class GroundControlManager extends Manager {
     final e = _voiceSpeaker;
     final phase = on ? _voicePhase : 'none';
     final placed = phase == 'recognized' || phase == 'unknown';
+    final shown = _settings.get(defs.voiceMatchShowSpeaker);
     return {
       'enabled': on,
-      'show': _settings.get(defs.voiceMatchShowSpeaker),
+      'show': shown && _settings.get(defs.voiceShowSpeakerName),
+      'showPicture': shown && _settings.get(defs.voiceShowSpeakerPicture),
       'state': phase,
       'speaker': !placed || e == null
           ? null
@@ -715,8 +732,15 @@ class GroundControlManager extends Manager {
                 name: e.name,
                 color: e.color,
                 score: e.score,
+                person: e.name.isEmpty ? null : e.person,
               ),
               'by': e.name.isEmpty ? null : e.by ?? 'voice',
+              'picture':
+                  e.name.isNotEmpty &&
+                  _haPersonsKnown[e.person ??
+                              thingsOf(e.id, people)['person']]
+                          ?.picture !=
+                      null,
             },
     };
   }

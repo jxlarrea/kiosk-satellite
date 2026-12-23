@@ -15,7 +15,7 @@
   "voiceMatchNobodyEnrolled": "尚未录入任何人。",
   "voiceMatchTokenRefused": "Home Assistant 拒绝了此 Kiosk 的令牌。",
   "settingVoiceMatchShowSpeakerTitle": "显示谁在说话",
-  "settingVoiceMatchShowSpeakerDescription": "在语音浮层的命令前以对应颜色显示说话人的名字。在带灯环的设备上，聆听弧会变成该颜色。",
+  "settingVoiceMatchShowSpeakerOverlayDescription": "在语音浮层上以对应颜色显示说话人。在带灯环的设备上，聆听弧会变成该颜色。",
   "settingVoiceMatchAllowEnrollTitle": "允许在此录入",
   "voiceMatchAppHint": "人员、声纹录入、会话和设置。",
   "voiceMatchOpen": "打开",

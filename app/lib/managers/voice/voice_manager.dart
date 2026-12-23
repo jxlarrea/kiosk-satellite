@@ -176,6 +176,28 @@ class VoiceManager extends Manager implements CompanionVoice {
   ({String policy, List<String> people}) Function(String policySetting)?
   resolveVoiceMatchGate;
 
+  /// The user under Users & Roles a recognized voice belongs to: their
+  /// color (`#RRGGBB`, null to keep Ground Control's) and their Home
+  /// Assistant person. [id] and [name] are Ground Control's.
+  ({String? color, String person}) Function(String? id, String name)?
+  speakerProfile;
+
+  /// Ground Control's `speaker` event with [speakerProfile]'s color and
+  /// person, so the overlay, the lights and plugins all show the same.
+  Map<String, Object?> _withProfile(Map<String, Object?> e) {
+    final name = e['name'];
+    final resolve = speakerProfile;
+    if (e['type'] != 'speaker' || name is! String || name.isEmpty) return e;
+    if (resolve == null) return e;
+    final id = e['id'];
+    final profile = resolve(id is String ? id : null, name);
+    return {
+      ...e,
+      'color': profile.color ?? e['color'],
+      'person': profile.person,
+    };
+  }
+
   /// Realtime conversations, for the wake words routed to them.
   late final RealtimeSession _realtime;
 
@@ -2908,6 +2930,10 @@ class VoiceManager extends Manager implements CompanionVoice {
       id: e?['id'] is String ? e!['id'] as String : null,
       by: e?['by'] is String ? e!['by'] as String : null,
       score: e?['score'] is num ? (e!['score'] as num).toDouble() : null,
+      person: switch (e?['person']) {
+        final String p when p.isNotEmpty => p,
+        _ => null,
+      },
     ),
   );
 
@@ -4628,7 +4654,7 @@ class _VoiceMatch implements VoiceMatchPort {
         if (e['type'] == 'speaker' && e['id'] is String) {
           _speaker = e['id'] as String;
         }
-        onEvent(e);
+        onEvent(_voice._withProfile(e));
       },
       log: (line) => _voice.log.info(_voice.name, line),
       follow: follow,

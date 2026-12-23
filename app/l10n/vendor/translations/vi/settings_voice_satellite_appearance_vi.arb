@@ -29,5 +29,10 @@
   "voiceOverlayFullScreen": "Toàn màn hình",
   "voiceOverlayDocked": "Thu gọn",
   "voiceListeningEllipsis": "Đang lắng nghe…",
-  "voiceSkinVoiceOnly": "Chỉ giọng nói"
+  "voiceSkinVoiceOnly": "Chỉ giọng nói",
+  "voiceGroundControlVoiceMatch": "Ground Control Voice Match",
+  "settingVoiceShowSpeakerNameTitle": "Hiển thị tên người nói",
+  "settingVoiceShowSpeakerNameDescription": "Tên người đang nói, trước câu lệnh của họ.",
+  "settingVoiceShowSpeakerPictureTitle": "Hiển thị ảnh hồ sơ của người nói",
+  "settingVoiceShowSpeakerPictureDescription": "Ảnh của họ trong Home Assistant hoặc chữ cái đầu của tên, có viền bằng màu riêng của họ."
 }

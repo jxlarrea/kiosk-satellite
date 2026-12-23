@@ -26,7 +26,7 @@
   "voiceMatchNobodyEnrolled": "Nikt nie jest jeszcze zarejestrowany.",
   "voiceMatchTokenRefused": "Home Assistant odrzucił token tego kiosku.",
   "settingVoiceMatchShowSpeakerTitle": "Pokazuj, kto mówi",
-  "settingVoiceMatchShowSpeakerDescription": "Imię osoby mówiącej przed poleceniem na nakładce głosowej, w jej kolorze. Na urządzeniu z pierścieniem świetlnym ten kolor przyjmuje łuk nasłuchiwania.",
+  "settingVoiceMatchShowSpeakerOverlayDescription": "Pokazuje osobę mówiącą na nakładce głosowej, w jej kolorze. Na urządzeniu z pierścieniem świetlnym ten kolor przyjmuje łuk nasłuchiwania.",
   "settingVoiceMatchAllowEnrollTitle": "Zezwól na rejestrację tutaj",
   "voiceMatchAppHint": "Osoby, rejestracja, sesje i ustawienia.",
   "voiceMatchOpen": "Otwórz",

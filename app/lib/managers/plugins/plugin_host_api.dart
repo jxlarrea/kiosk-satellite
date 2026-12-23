@@ -330,7 +330,7 @@ class PluginHostApi {
   /// Who Voice Match placed in the voice turn, for sessions that also
   /// declare the voice.match capability: a plugin that learns who is
   /// speaking says so in its manifest.
-  static const voiceMatchCommandNames = ['getVoiceMatch'];
+  static const voiceMatchCommandNames = ['getVoiceMatch', 'getSpeakerPicture'];
   static const voiceMatchEventNames = ['voice.match'];
 
   /// Which screensaver shows, for sessions that declare the
@@ -772,10 +772,15 @@ class PluginHostApi {
     return {
       'enabled': state['enabled'] == true,
       'show': state['show'] == true,
+      'showPicture': state['showPicture'] == true,
       'state': states.contains(phase) ? phase : 'none',
       'speaker': speaker == null
           ? null
-          : {...speaker, 'by': placedBy.contains(by) ? by : null},
+          : {
+              ...speaker,
+              'by': placedBy.contains(by) ? by : null,
+              'picture': raw is Map && raw['picture'] == true,
+            },
     };
   }
 
@@ -1209,6 +1214,14 @@ class PluginHostApi {
           'KS command failed or timed out',
         ).toJson();
       }
+    }
+    if (name == 'getSpeakerPicture') {
+      final result = await _speakerPicture();
+      return _session(args) != session
+          ? const CommandResult.fail(
+              'Plugin session is no longer active',
+            ).toJson()
+          : result.toJson();
     }
     if (name == 'getVoiceText') {
       final text = _voiceText();
@@ -1936,6 +1949,37 @@ class PluginHostApi {
   static const _unavailable = CommandResult.fail(
     'KS could not complete this command. The feature may be unavailable.',
   );
+
+  /// The Home Assistant picture of the person Voice Match placed last, as
+  /// base64 bytes, with their id so an answer that comes after the next
+  /// command can be told apart.
+  Future<CommandResult> _speakerPicture() async {
+    try {
+      final state = await commands
+          .execute('voiceMatchState', const {})
+          .timeout(const Duration(seconds: 8));
+      final match = state.ok ? voiceMatch(state.data) : null;
+      final speaker = match?['speaker'];
+      if (speaker is! Map || speaker['picture'] != true) {
+        return const CommandResult.fail('There is no picture');
+      }
+      final loaded = await commands
+          .execute('usersPersonPicture', {'person': speaker['person']})
+          .timeout(const Duration(seconds: 8));
+      final data = loaded.ok && loaded.data is Map
+          ? (loaded.data as Map)['data']
+          : null;
+      if (data is! String || data.isEmpty) {
+        return const CommandResult.fail('The picture could not be loaded');
+      }
+      if (data.length > maxArtworkBytes * 4 ~/ 3 + 4) {
+        return const CommandResult.fail('The picture is too large');
+      }
+      return CommandResult.ok({'id': speaker['id'], 'data': data});
+    } catch (_) {
+      return const CommandResult.fail('KS command failed or timed out');
+    }
+  }
 
   /// The largest artwork getPlayerArtwork sends, in bytes.
   static const maxArtworkBytes = 2 * 1024 * 1024;

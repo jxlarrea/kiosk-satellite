@@ -15,7 +15,7 @@
   "voiceMatchNobodyEnrolled": "Personne n'est encore enregistré.",
   "voiceMatchTokenRefused": "Home Assistant a refusé le jeton de ce kiosque.",
   "settingVoiceMatchShowSpeakerTitle": "Afficher qui parle",
-  "settingVoiceMatchShowSpeakerDescription": "Le nom de la personne qui parle avant la commande sur la superposition vocale, dans sa couleur. Sur un appareil avec un anneau lumineux, l'arc d'écoute prend cette couleur.",
+  "settingVoiceMatchShowSpeakerOverlayDescription": "Affiche la personne qui parle sur la superposition vocale, dans sa couleur. Sur un appareil avec un anneau lumineux, l'arc d'écoute prend cette couleur.",
   "settingVoiceMatchAllowEnrollTitle": "Autoriser l'enregistrement ici",
   "voiceMatchAppHint": "Personnes, enregistrement de la voix, sessions et réglages.",
   "voiceMatchOpen": "Ouvrir",

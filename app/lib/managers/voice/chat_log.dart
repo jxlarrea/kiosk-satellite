@@ -165,6 +165,7 @@ AssistView withoutSentimentTags(AssistView view) => view.copyWith(
               answer: stripSentimentTags(t.answer),
               speaker: t.speaker,
               speakerColor: t.speakerColor,
+              speakerPerson: t.speakerPerson,
             ),
   ],
 );

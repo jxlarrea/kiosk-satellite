@@ -73,6 +73,7 @@ class PersonDisc extends StatelessWidget {
     this.picture,
     this.token = '',
     this.sweep = 1,
+    this.frameBuilder,
   });
 
   final String name;
@@ -82,6 +83,9 @@ class PersonDisc extends StatelessWidget {
   final String? picture;
   final String token;
   final double sweep;
+
+  /// Wraps the picture as it loads, over a disc in [color].
+  final ImageFrameBuilder? frameBuilder;
 
   @override
   Widget build(BuildContext context) {
@@ -122,6 +126,7 @@ class PersonDisc extends StatelessWidget {
                       url,
                       fit: BoxFit.cover,
                       headers: {'Authorization': 'Bearer $token'},
+                      frameBuilder: frameBuilder,
                       errorBuilder: (_, _, _) => letter,
                     ),
                   ),
