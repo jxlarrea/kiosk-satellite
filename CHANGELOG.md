@@ -2,7 +2,7 @@
 
 All notable changes to Kiosk Satellite are documented here. Full release notes for each version are available on the [releases page](https://github.com/jxlarrea/kiosk-satellite/releases).
 
-## Unreleased
+## v2026.12.33 - 2026-12-23
 
 ### Added
 - **On/Off or color temperature as the state of a light (#2118).** Tile and Button cards always showed the brightness of a light that is on, such as 20%. **Light state** under **Appearance** in the card's settings now has **Brightness**, **On/Off** and **Color temperature**. Existing cards keep showing the brightness, except for a Tile card pasted from Home Assistant with `state_content: state`, which now shows On as it does there. See [Cards](https://github.com/jxlarrea/kiosk-satellite/blob/main/docs/native-dashboards.md#cards).
