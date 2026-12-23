@@ -196,6 +196,7 @@ void main() {
         ),
       );
       expect(details['date'], 'March 29, 2025');
+      expect(details['taken'], '2025-03-29T14:22:00.000');
       expect(details['camera'], 'Canon EOS R5');
       expect(details['settings'], '35mm  f/1.8  ISO 400');
       expect(photoCameraLine('Google', 'Pixel 8 Pro'), 'Google Pixel 8 Pro');

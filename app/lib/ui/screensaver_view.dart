@@ -4278,7 +4278,7 @@ class _ScreensaverWebViewState extends State<ScreensaverWebView> {
         _photoScreenOn = e.on;
         unawaited(_setPhotoActivity());
       });
-      widget.container.screensaver.attachSlides(_step);
+      widget.container.screensaver.attachSlides(_step, photos: () => _onScreen);
     }
     _kioskSub = widget.container.bus.on<SettingChanged>().listen((e) {
       if (!mounted) return;
@@ -4345,6 +4345,26 @@ class _ScreensaverWebViewState extends State<ScreensaverWebView> {
   }
 
   /// A photo the Media page reported, or null for anything else.
+  /// The photo or video the page last showed, for the remote API. Empty
+  /// for a camera, which is no media item to name.
+  List<ScreensaverPhoto> _onScreen = const [];
+
+  static List<ScreensaverPhoto> _mediaOnScreen(List<dynamic> args) {
+    final slide = args.isEmpty ? null : args.first;
+    if (slide is! Map || slide['id'] is! String) return const [];
+    final photo = _mediaPhoto(args);
+    return [
+      ScreensaverPhoto(
+        source: 'media',
+        id: slide['id'] as String,
+        isVideo: slide['video'] == true,
+        details: photo == null
+            ? null
+            : () => remotePhotoDetails(photo.id, Uri.parse(photo.url)),
+      ),
+    ];
+  }
+
   static ({String id, String url})? _mediaPhoto(List<dynamic> args) {
     final photo = args.isEmpty ? null : args.first;
     if (photo is! Map) return null;
@@ -4606,6 +4626,7 @@ setInterval(function () {
       },
       onWebViewCreated: (controller) {
         _webView = controller;
+        _onScreen = const [];
         if (_renderPaused) unawaited(controller.pause());
         controller.addJavaScriptHandler(
           handlerName: 'dismiss',
@@ -4633,8 +4654,8 @@ setInterval(function () {
         // The Media page names each photo it loads and shows, so the
         // metadata panel over it can read the photo's EXIF (issue #953):
         // 'photo' as the image starts loading, a head start for the
-        // lookup, and 'slide' once it is on screen (null for a video or a
-        // camera).
+        // lookup, and 'slide' once it is on screen (no url for a video,
+        // null for a camera).
         controller.addJavaScriptHandler(
           handlerName: 'photo',
           callback: (args) {
@@ -4650,6 +4671,7 @@ setInterval(function () {
           handlerName: 'slide',
           callback: (args) {
             widget.container.screensaver.mediaSlide.value = _mediaPhoto(args);
+            _onScreen = _mediaOnScreen(args);
             return null;
           },
         );
@@ -4879,6 +4901,9 @@ class _LocalMediaScreensaverState extends State<LocalMediaScreensaver>
   /// crash and teaches nothing.
   String? _problem;
 
+  /// What the last hand-off put on screen, for the remote API.
+  List<ScreensaverPhoto> _onScreen = const [];
+
   AppContainer get c => widget.container;
 
   @override
@@ -4894,7 +4919,10 @@ class _LocalMediaScreensaverState extends State<LocalMediaScreensaver>
       defs.screensaverGalleryInterval.key,
     }, _refreshPhoto);
 
-    c.screensaver.attachSlides(_step);
+    c.screensaver.attachSlides(
+      _step,
+      photos: () => _problem == null ? _onScreen : const [],
+    );
     _load();
   }
 
@@ -4991,6 +5019,19 @@ class _LocalMediaScreensaverState extends State<LocalMediaScreensaver>
     return dot >= 0 && _videoExt.contains(f.path.substring(dot).toLowerCase());
   }
 
+  ScreensaverPhoto _describe(File file) {
+    final video = _isVideo(file);
+    return ScreensaverPhoto(
+      source: widget.mode,
+      id: file.path,
+      isVideo: video,
+      details: () async => {
+        'fileName': file.uri.pathSegments.last,
+        if (!video) ...await localPhotoDetails(file.path),
+      },
+    );
+  }
+
   Future<void> _show(int index) async {
     await _waitForPhotoScreen();
     if (!mounted) return;
@@ -5068,6 +5109,7 @@ class _LocalMediaScreensaverState extends State<LocalMediaScreensaver>
         setState(() {
           _index = next;
           _image = null;
+          _onScreen = [_describe(file)];
         });
         _retirePhoto(oldPhoto);
         await video.play();
@@ -5117,6 +5159,7 @@ class _LocalMediaScreensaverState extends State<LocalMediaScreensaver>
         _photo = photo;
         _imageAspect = photo.aspect;
         _image = photo.image;
+        _onScreen = [_describe(file)];
       });
       _retirePhoto(oldPhoto);
       if (_files.length > 1) {
@@ -5450,9 +5493,12 @@ Future<Uint8List> fetchScreensaverImage(
 /// One photo the Image URL screensaver fetched, numbered in fetch order so
 /// two answers from the same address still read as two slides.
 class _UrlSlide {
-  const _UrlSlide(this.serial, this.bytes);
+  const _UrlSlide(this.serial, this.url, this.bytes);
 
   final int serial;
+
+  /// The address it was fetched from.
+  final String url;
   final Uint8List bytes;
 }
 
@@ -5507,6 +5553,9 @@ class _ImageUrlScreensaverState extends State<ImageUrlScreensaver>
   /// The address a fetch in flight asked for.
   String? _fetching;
 
+  /// What the last hand-off put on screen, for the remote API.
+  List<ScreensaverPhoto> _onScreen = const [];
+
   AppContainer get c => widget.container;
 
   @override
@@ -5526,7 +5575,10 @@ class _ImageUrlScreensaverState extends State<ImageUrlScreensaver>
       if (_fetching == c.settings.get(defs.screensaverUrlImage).trim()) return;
       unawaited(_reload());
     });
-    c.screensaver.attachSlides(_step);
+    c.screensaver.attachSlides(
+      _step,
+      photos: () => _problem == null ? _onScreen : const [],
+    );
     unawaited(_run(_fetchNext));
   }
 
@@ -5575,6 +5627,7 @@ class _ImageUrlScreensaverState extends State<ImageUrlScreensaver>
       _fetching = url;
       slide = _UrlSlide(
         ++_serial,
+        url,
         await fetchScreensaverImage(url, timeout: _fetchTimeout),
       );
       if (!mounted || !await _present(slide)) return;
@@ -5631,6 +5684,13 @@ class _ImageUrlScreensaverState extends State<ImageUrlScreensaver>
       _problem = null;
       _slide = slide;
       _photo = photo;
+      _onScreen = [
+        ScreensaverPhoto(
+          source: 'url',
+          id: slide.url,
+          details: () => memoryPhotoDetails(slide.bytes),
+        ),
+      ];
     });
     _retirePhoto(old);
     _timer = PausableTimer(_interval, _advance, paused: !_awake);
@@ -5983,6 +6043,9 @@ class _ImmichScreensaverState extends State<ImmichScreensaver>
     _retryDelay = delay * 2 > _retryCeiling ? _retryCeiling : delay * 2;
   }
 
+  /// What the last hand-off put on screen, for the remote API.
+  List<ScreensaverPhoto> _onScreen = const [];
+
   AppContainer get c => widget.container;
 
   @override
@@ -5999,7 +6062,10 @@ class _ImmichScreensaverState extends State<ImmichScreensaver>
       defs.screensaverImmichPairLandscape.key,
     }, _refreshPhoto);
 
-    c.screensaver.attachSlides(_step);
+    c.screensaver.attachSlides(
+      _step,
+      photos: () => _problem == null ? _onScreen : const [],
+    );
     _load();
   }
 
@@ -6091,6 +6157,21 @@ class _ImmichScreensaverState extends State<ImmichScreensaver>
       }
     }
   }
+
+  ScreensaverPhoto _describe(ImmichAsset asset) => ScreensaverPhoto(
+    source: 'immich',
+    id: asset.id,
+    isVideo: asset.isVideo,
+    origin: {
+      for (final (key, pick) in [
+        ('album', asset.album),
+        ('person', asset.person),
+        ('tag', asset.tag),
+      ])
+        if (pick != null) key: pick.toJson(),
+    },
+    details: () => c.immich.assetDetails(asset),
+  );
 
   Future<void> _show(int index) async {
     await _waitForPhotoScreen();
@@ -6212,6 +6293,7 @@ class _ImmichScreensaverState extends State<ImmichScreensaver>
           _pairImage = null;
           _pairAspect = null;
           _pairing = null;
+          _onScreen = [_describe(asset)];
         });
         _claimCorners();
         _retirePhoto(oldPhoto);
@@ -6273,6 +6355,10 @@ class _ImmichScreensaverState extends State<ImmichScreensaver>
         _pairImage = slide.pair?.image;
         _pairAspect = slide.pair?.aspect;
         _pairing = slide.pairing;
+        _onScreen = [
+          _describe(asset),
+          if (slide.pairIndex case final i?) _describe(_assets[i]),
+        ];
       });
       _claimCorners();
       _retirePhoto(oldPhoto);

@@ -17,6 +17,7 @@ import '../camera/models.dart' show encodeCameraViewIds;
 import '../device/screen_capture.dart';
 import '../settings/definitions.dart' as defs;
 import '../settings/settings_manager.dart';
+import 'photo_metadata.dart';
 import 'screensaver_widgets.dart';
 
 /// A slideshow's hand on its own deck: a positive [direction] shows the
@@ -1320,6 +1321,20 @@ class ScreensaverManager extends Manager with WidgetsBindingObserver {
       )
       ..register(
         Command(
+          name: 'getScreensaverPhotos',
+          description:
+              'The photos a slideshow screensaver (Home Assistant Media, '
+              'Local Media, Photo Gallery, Image URL, Immich Media) has on '
+              'screen, with their id and details. Two for a pair, left or '
+              'top first. Empty when no photo is showing',
+          quiet: true,
+          handler: (_) async => CommandResult.ok(
+            await Future.wait([for (final p in photosOnScreen) p.describe()]),
+          ),
+        ),
+      )
+      ..register(
+        Command(
           name: 'pauseScreensaver',
           description: 'Suppress (paused=true) or release the screensaver',
           params: const {'paused': 'true to suppress, false to release'},
@@ -2243,11 +2258,28 @@ class ScreensaverManager extends Manager with WidgetsBindingObserver {
   /// screensavers.
   SlideNavigator? _slides;
 
-  void attachSlides(SlideNavigator navigator) => _slides = navigator;
+  /// What the slideshow in [_slides] has on screen. Null for the Camera
+  /// Streams rotation, which shows no photos.
+  List<ScreensaverPhoto> Function()? _slidePhotos;
+
+  void attachSlides(
+    SlideNavigator navigator, {
+    List<ScreensaverPhoto> Function()? photos,
+  }) {
+    _slides = navigator;
+    _slidePhotos = photos;
+  }
 
   void detachSlides(SlideNavigator navigator) {
-    if (identical(_slides, navigator)) _slides = null;
+    if (_slides != navigator) return;
+    _slides = null;
+    _slidePhotos = null;
   }
+
+  /// The photos and videos on screen: two for an Immich pair, none when the
+  /// running mode is not a photo slideshow or nothing has loaded yet.
+  List<ScreensaverPhoto> get photosOnScreen =>
+      _active ? _slidePhotos?.call() ?? const [] : const [];
 
   /// Steps the showing slideshow by [direction] (1 next, -1 previous).
   /// False when no slideshow is up to step: not an error, the buttons are
@@ -2481,9 +2513,7 @@ class ScreensaverManager extends Manager with WidgetsBindingObserver {
   /// off after still counts, since the music plays on under it.
   bool get _nowPlayingSession =>
       _startedForNowPlaying ||
-      (_sendspinNowPlaying &&
-          sessionWantsNowPlaying &&
-          allowsNowPlaying);
+      (_sendspinNowPlaying && sessionWantsNowPlaying && allowsNowPlaying);
 
   /// "Turn screen off after": once the screensaver has been up this long,
   /// cover the app at zero brightness when requested or power the panel
@@ -3118,6 +3148,7 @@ class ScreensaverManager extends Manager with WidgetsBindingObserver {
     captionFootprint.value = 0;
     mediaSlide.value = null;
     _slides = null;
+    _slidePhotos = null;
     bus.publish(ScreensaverStateChanged(active: false, nowPlaying: nowPlaying));
   }
 

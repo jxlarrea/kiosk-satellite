@@ -203,6 +203,14 @@ function videoHarness(cfg) {
   return { ...h, videos, hass };
 }
 
+test('the app is told the id of a video without a url to read', async () => {
+  const { context: c, hass } = videoHarness({ mediaVideoLength: 'full' });
+  const told = [];
+  c.bridge = (name, arg) => told.push([name, { ...arg }]);
+  await c.playItem(hass, 'v', ['v'], () => {}, 1000);
+  assert.deepEqual(told, [['slide', { id: 'v', video: true }]]);
+});
+
 test('Same as photos moves on from a video when the hold runs out', async () => {
   const { context: c, advance, videos, hass } = videoHarness({ mediaVideoLength: 'interval' });
   let changes = 0;

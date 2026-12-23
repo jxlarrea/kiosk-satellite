@@ -132,6 +132,10 @@ The **Text scaling** slider (50% to 200%) sizes the details text, icons and spac
 
 When a pair of portrait photos is on screen, the overlay overrides your corner selection and uses both bottom corners so each photo's metadata sits directly underneath it. A stacked pair of landscape photos keeps your chosen side and puts each photo's details in the bottom corner of that photo.
 
+## Photo on Screen
+
+The `getScreensaverPhotos` command of the remote API returns the asset ID and the details of the photo on screen, or of both photos of a pair. Use it in a Home Assistant script to archive or tag the photo you are looking at. See [Photos on screen](remote-api.md#photos-on-screen).
+
 ## The Local Cache
 
 With **Cache media locally** enabled, every displayed photo is stored directly on the device. Subsequent playlist loops load images directly from local storage instead of downloading them over the network again. The app caches Immich's screen sized previews rather than full resolution originals, keeping individual file sizes down to a few hundred kilobytes instead of tens of megabytes. When the cache reaches its configured limit, the oldest and least recently viewed items are automatically purged. Lowering the cache limit triggers an immediate cleanup. Videos are never cached locally and will always stream directly from the server. A photo edited in Immich's editor is downloaded again the next time it shows, so the slideshow never shows an older copy of it.

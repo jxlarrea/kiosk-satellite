@@ -175,6 +175,8 @@ when the screensaver cannot start, for example while Hold mode is on),
 screensaver first), `nextScreensaverSlide` / `previousScreensaverSlide`
 (step a showing photo-mode slideshow; a no-op for other modes, the
 result says whether anything stepped),
+`getScreensaverPhotos` (the photos a slideshow has on screen, with their
+details, see [Photos on screen](#photos-on-screen)),
 `setWakeWordActive {active}`, `showCameraView {viewId}`,
 `hideCameraView`, `getCameraViewState` (`{active, viewId, viewName,
 focusedCameraId}`), `cameraGetConfig`, `restartApp`, `rebootDevice`
@@ -223,6 +225,70 @@ with the `id` to dismiss later, notifications stack newest on top up to
 four, and `dismissNotification` without an id clears them all. Home
 Assistant setups can push the same thing as an ESPHome action, see
 [esphome.md](esphome.md)).
+
+## Photos on screen
+
+`getScreensaverPhotos` answers with the photos and videos that a slideshow
+screensaver has on screen: Immich Media, Home Assistant Media, Local Media,
+Photo Gallery and Image URL. `data` is always a list. It has two entries for an
+Immich [photo pair](immich.md#pair-portrait-photos), the left or top photo
+first. It is empty when the screensaver is off, shows something else or has not
+loaded a photo yet.
+
+```json
+{
+  "ok": true,
+  "data": [
+    {
+      "source": "immich",
+      "type": "photo",
+      "id": "5f0c3a52-0d1e-4c5e-9d0b-6a7a0f6f2b11",
+      "album": {"id": "0b9d6f0e-7c0a-4a55-8a5e-2f6f6b1c9a10", "name": "Living room"},
+      "fileName": "IMG_1042.jpg",
+      "taken": "2025-03-29T14:22:00.000Z",
+      "camera": "Canon EOS R5",
+      "exposure": "35mm  f/1.8  ISO 400",
+      "location": "Lima, Peru",
+      "description": "At the lake"
+    }
+  ]
+}
+```
+
+| Field | Content |
+|---|---|
+| `source` | `immich`, `media` (Home Assistant Media), `local`, `gallery` or `url` |
+| `type` | `photo` or `video` |
+| `id` | The Immich asset id, the media content id in Home Assistant, the path of the file on the device or the image URL |
+| `album`, `person`, `tag` | Immich only. The album, person or tag picked in the settings that the photo came from, as `{id, name}`. When a photo matches several picks, only the first is listed. A running slideshow keeps its photos after the picks change and these fields keep naming the pick they came from |
+| `fileName` | Immich, Local Media and Photo Gallery |
+| `taken` | ISO 8601. From Immich it is in UTC. From a photo's own EXIF it is the camera's clock, with no time zone |
+| `camera`, `exposure` | From the photo's EXIF |
+| `location`, `description` | Immich only |
+
+`source`, `type` and `id` are always there. The other fields are left out when
+the photo has no such detail or when Immich or Home Assistant takes more than 3
+seconds to answer. They don't depend on the **Show metadata** setting. Cameras
+in a Home Assistant Media folder are not listed.
+
+From a Home Assistant script, with the token from
+[Calling from Home Assistant automations](#calling-from-home-assistant-automations):
+
+```yaml
+rest_command:
+  tablet_photos:
+    url: "http://<device-ip>:2324/api/commands/getScreensaverPhotos"
+    method: post
+    headers:
+      authorization: "Bearer <token>"
+```
+
+```yaml
+- action: rest_command.tablet_photos
+  response_variable: photos
+- variables:
+    asset_ids: "{{ photos.content.data | map(attribute='id') | list }}"
+```
 
 ## Calling from Home Assistant automations
 

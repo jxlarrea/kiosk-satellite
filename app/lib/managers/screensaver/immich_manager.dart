@@ -27,6 +27,9 @@ class ImmichAsset {
     this.aspect,
     this.durationSeconds,
     this.edit,
+    this.album,
+    this.person,
+    this.tag,
   });
 
   final String id;
@@ -47,6 +50,14 @@ class ImmichAsset {
   /// Immich, or null when the server did not say. Known up front, it lets the
   /// playlist be arranged into pairs without downloading anything.
   final double? aspect;
+
+  /// The picked album, person and tag whose listing brought the asset in,
+  /// each null when the source is not limited to one. An asset several
+  /// picks match has the first. Kept with the asset since a running
+  /// slideshow keeps its playlist when the picks change (issue #2113).
+  final ImmichNamed? album;
+  final ImmichNamed? person;
+  final ImmichNamed? tag;
 }
 
 /// One person or tag picked by name for a filter (issue #345). This is
@@ -1263,12 +1274,16 @@ class ImmichManager extends Manager {
         ? <String?>[null]
         : <String?>[for (final t in tags) t.id];
 
+    final albumsById = {for (final a in albums) a.id: a};
+    final peopleById = {for (final p in people) p.id: p};
+    final tagsById = {for (final t in tags) t.id: t};
+
     final assets = <ImmichAsset>[];
     final created = <String, String>{};
 
     // One listed asset into the playlist, unless a filter drops it or an
     // earlier answer already brought it.
-    bool take(Map item) {
+    bool take(Map item, _Listing listing) {
       final id = item['id'] as String;
       if (created.containsKey(id)) return false;
       if (hiddenByTag.contains(id)) return false;
@@ -1288,6 +1303,9 @@ class ImmichManager extends Manager {
               ? immichDurationSeconds(item['duration'])
               : null,
           edit: isVideo ? null : immichEdit(item),
+          album: albumsById[listing.albumId],
+          person: peopleById[listing.personId],
+          tag: tagsById[listing.tagId],
         ),
       );
       return true;
@@ -1375,7 +1393,7 @@ class ImmichManager extends Manager {
             open.remove(listing);
             break;
           }
-          if (!take(listing.held.removeFirst())) continue;
+          if (!take(listing.held.removeFirst(), listing)) continue;
           taken++;
           if (listing.months != null) listing.fromTimeline++;
         }
@@ -1725,7 +1743,8 @@ class ImmichManager extends Manager {
 
   /// The metadata overlay's lines for [asset]: any of `album`, `date`,
   /// `camera`, `settings` (focal length / aperture / ISO) and `location`,
-  /// absent when the asset does not carry them. Errors return what is known
+  /// absent when the asset does not carry them. `fileName` and `taken` (ISO
+  /// 8601) come along for the remote API. Errors return what is known
   /// (possibly nothing): the overlay is decoration, and a failed lookup must
   /// never disturb the slideshow.
   int _detailsGeneration = 0;
@@ -1776,7 +1795,16 @@ class ImmichManager extends Manager {
 
       final when = exif['dateTimeOriginal'] ?? detail['localDateTime'] ?? '';
       final date = DateTime.tryParse('$when');
-      if (date != null) out['date'] = _formatDate(date);
+      if (date != null) {
+        out['date'] = _formatDate(date);
+        // localDateTime is the camera's clock with a UTC mark that is not
+        // true, so the mark goes.
+        out['taken'] = exif['dateTimeOriginal'] == null
+            ? date.toIso8601String().replaceFirst(RegExp(r'Z$'), '')
+            : date.toIso8601String();
+      }
+      final fileName = '${detail['originalFileName'] ?? ''}';
+      if (fileName.isNotEmpty) out['fileName'] = fileName;
 
       final camera = photoCameraLine(
         '${exif['make'] ?? ''}',

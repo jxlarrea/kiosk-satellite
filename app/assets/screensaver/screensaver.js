@@ -489,7 +489,7 @@ async function playItem(hass, id, playlist, advance, intervalMs) {
         if (epoch === photoEpoch && holdCallback === null) startPhotoHold(advance, holdMs);
       }, { once: true });
     }
-    bridge('slide', null); // no photo details for a video
+    bridge('slide', { id, video: true }); // no url, so no photo details
     showElement(v);
   } else {
     if (/^audio\//.test(resolved.mime_type || '')) {
