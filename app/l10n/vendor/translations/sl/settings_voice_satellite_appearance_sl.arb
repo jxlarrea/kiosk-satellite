@@ -32,7 +32,7 @@
   "voiceSkinVoiceOnly": "Samo glas",
   "voiceGroundControlVoiceMatch": "Ground Control Voice Match",
   "settingVoiceShowSpeakerNameTitle": "Pokaži ime govorca",
-  "settingVoiceShowSpeakerNameDescription": "Ime osebe, ki govori, pred njenim ukazom.",
+  "settingVoiceShowSpeakerNameDescription": "Pred ukazom prikaže ime osebe, ki govori.",
   "settingVoiceShowSpeakerPictureTitle": "Pokaži profilno sliko govorca",
   "settingVoiceShowSpeakerPictureDescription": "Slika osebe iz sistema Home Assistant ali začetnica imena, z obrobo v barvi te osebe."
 }

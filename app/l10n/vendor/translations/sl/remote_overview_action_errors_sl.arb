@@ -8,7 +8,7 @@
   "deviceRestartShizukuRefused": "Aplikacija Shizuku je zavrnila vnovični zagon",
   "deviceRestartFailed": "Vnovični zagon ni uspel: {error}",
   "deviceScreensaverHeld": "Ohranjevalnika zaslona ni mogoče zagnati med glasovno zahtevo, klicem, pogledom kamer ali predvajanjem medijev.",
-  "deviceScreensaverOtherApp": "Pred aplikacijo Kiosk Satellite je odprta druga aplikacija.",
+  "deviceScreensaverOtherApp": "V ospredju je druga aplikacija.",
   "deviceScreensaverHoldMode": "Način zadržanja je vklopljen. Za zagon ohranjevalnika zaslona ga izklopite.",
   "deviceScreensaverLockdown": "Način zaklepa je vklopljen, njegova nastavitev »Dovoli ohranjevalnik zaslona« pa je izklopljena."
 }

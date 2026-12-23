@@ -17,7 +17,7 @@
   "settingAlarmsSnoozeMinutesTitle": "Trajanje dremeža",
   "settingAlarmsSnoozeMinutesDescription": "Za koliko časa dremež odloži alarm.",
   "settingAlarmsStopWordTitle": "Dejanje ob besedi za ustavitev",
-  "settingAlarmsStopWordDescription": "Kaj se zgodi z alarmom, ki zvoni, ko izgovorite »stop«. Vklopljena mora biti možnost »Prekinitev z besedo za ustavitev«.",
+  "settingAlarmsStopWordDescription": "Kaj naj se zgodi, ko med zvonjenjem alarma izgovorite »stop«. Vklopljena mora biti možnost »Prekinitev z besedo za ustavitev«.",
   "settingAlarmsSilenceAfterMinutesTitle": "Utišaj po",
   "settingAlarmsSilenceAfterMinutesDescription": "Alarm, ki ga nihče ne ustavi, po tem času utihne.",
   "settingAlarmsSunriseOnNewTitle": "Sončni vzhod za nove alarme",

@@ -18611,7 +18611,7 @@
       ]
     }
   },
-  "deviceScreensaverOtherApp": "Pred aplikacijo Kiosk Satellite je odprta druga aplikacija.",
+  "deviceScreensaverOtherApp": "V ospredju je druga aplikacija.",
   "@deviceScreensaverOtherApp": {
     "context": "Remote admin > Overview > Quick controls > Start screensaver failure",
     "description": "Explain why the screensaver did not start. Use the established names of Hold mode, Lockdown Mode and the Allow screensaver setting.",
@@ -20461,7 +20461,7 @@
       ]
     }
   },
-  "settingAlarmsStopWordDescription": "Kaj se zgodi z alarmom, ki zvoni, ko izgovorite »stop«. Vklopljena mora biti možnost »Prekinitev z besedo za ustavitev«.",
+  "settingAlarmsStopWordDescription": "Kaj naj se zgodi, ko med zvonjenjem alarma izgovorite »stop«. Vklopljena mora biti možnost »Prekinitev z besedo za ustavitev«.",
   "@settingAlarmsStopWordDescription": {
     "context": "Settings > Alarms",
     "description": "Setting description.",
@@ -47953,7 +47953,7 @@
       "remoteAdmin": []
     }
   },
-  "nativeDashboardsTimerPaused": "Časovnik je zaustavljen",
+  "nativeDashboardsTimerPaused": "Časovnik je začasno ustavljen",
   "@nativeDashboardsTimerPaused": {
     "context": "Native Dashboards:Editor",
     "description": "Kiosk state choice: a timer on the kiosk is paused.",
@@ -53279,7 +53279,7 @@
       }
     }
   },
-  "nativeDashboardsCodeBadGradient": "»{key}« mora biti ime preliva, npr. {example}, ali linear-gradient ali radial-gradient.",
+  "nativeDashboardsCodeBadGradient": "»{key}« mora biti ime preliva, npr. {example}, ali pa linear-gradient oziroma radial-gradient.",
   "@nativeDashboardsCodeBadGradient": {
     "context": "Native Dashboards:Remote editor",
     "description": "Problem found in typed dashboard code: the gradient of a background is neither the name of a ready-made one nor CSS the app draws. {key} is the key and {example} a name. Keep linear-gradient and radial-gradient.",
@@ -53916,7 +53916,7 @@
       ]
     }
   },
-  "nativeDashboardsGraphStacked": "Zloži stolpce",
+  "nativeDashboardsGraphStacked": "Stolpci drug na drugem",
   "@nativeDashboardsGraphStacked": {
     "context": "Native Dashboards:Editor",
     "description": "Switch on a Mini graph card drawn as bars with several entities: their bars stand on top of each other instead of side by side.",
@@ -53994,7 +53994,7 @@
       ]
     }
   },
-  "nativeDashboardsGraphRangeFrom": "Obseg od",
+  "nativeDashboardsGraphRangeFrom": "Območje od",
   "@nativeDashboardsGraphRangeFrom": {
     "context": "Native Dashboards:Editor",
     "description": "Mini graph card: the lowest value of a range shaded across the graph, such as 24 for a room's good temperatures.",
@@ -54007,7 +54007,7 @@
       ]
     }
   },
-  "nativeDashboardsGraphRangeTo": "Obseg do",
+  "nativeDashboardsGraphRangeTo": "Območje do",
   "@nativeDashboardsGraphRangeTo": {
     "context": "Native Dashboards:Editor",
     "description": "Mini graph card: the highest value of a range shaded across the graph, such as 27.",
@@ -54020,7 +54020,7 @@
       ]
     }
   },
-  "nativeDashboardsGraphRangeName": "Ime obsega",
+  "nativeDashboardsGraphRangeName": "Ime območja",
   "@nativeDashboardsGraphRangeName": {
     "context": "Native Dashboards:Editor",
     "description": "Mini graph card: the name written inside the range shaded across the graph, such as Good.",
@@ -54085,7 +54085,7 @@
       ]
     }
   },
-  "nativeDashboardsShowEditIcon": "Prikaži ikono za urejanje",
+  "nativeDashboardsShowEditIcon": "Pokaži ikono za urejanje",
   "@nativeDashboardsShowEditIcon": {
     "context": "Native Dashboards:Editor",
     "description": "Switch that puts a small pencil beside the texts and numbers a tap edits, on an Entities card and on the Text input feature of a Tile card.",
@@ -68468,7 +68468,7 @@
     "context": "Settings > Voice Satellite > Appearance > Ground Control Voice Match",
     "description": "Translate the visible label or help. Keep Ground Control, Voice Match, Voice Satellite, Kiosk Satellite and Home Assistant unchanged. The speaker is the person talking, not a loudspeaker."
   },
-  "settingVoiceShowSpeakerNameDescription": "Ime osebe, ki govori, pred njenim ukazom.",
+  "settingVoiceShowSpeakerNameDescription": "Pred ukazom prikaže ime osebe, ki govori.",
   "@settingVoiceShowSpeakerNameDescription": {
     "context": "Settings > Voice Satellite > Appearance > Ground Control Voice Match",
     "description": "Translate the visible label or help. Keep Ground Control, Voice Match, Voice Satellite, Kiosk Satellite and Home Assistant unchanged."
@@ -71415,7 +71415,7 @@
       ]
     }
   },
-  "settingVoiceMatchShowSpeakerOverlayDescription": "Pokaže osebo, ki govori, v glasovnem prekrivnem sloju, v barvi te osebe. Na napravi s svetlobnim obročem lok poslušanja prevzame to barvo.",
+  "settingVoiceMatchShowSpeakerOverlayDescription": "V glasovnem prekrivnem sloju prikaže osebo, ki govori, v njeni barvi. Na napravi s svetlobnim obročem se v tej barvi med poslušanjem prikaže tudi lok.",
   "@settingVoiceMatchShowSpeakerOverlayDescription": {
     "context": "Settings > Voice Satellite > Voice Match",
     "description": "Translate the visible label or help. Keep Voice Match, Voice Satellite, Kiosk Satellite, Home Assistant and ESPHome unchanged.",

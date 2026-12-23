@@ -26,7 +26,7 @@
   "voiceMatchNobodyEnrolled": "Vpisan ni še nihče.",
   "voiceMatchTokenRefused": "Home Assistant je zavrnil žeton tega kioska.",
   "settingVoiceMatchShowSpeakerTitle": "Pokaži, kdo govori",
-  "settingVoiceMatchShowSpeakerOverlayDescription": "Pokaže osebo, ki govori, v glasovnem prekrivnem sloju, v barvi te osebe. Na napravi s svetlobnim obročem lok poslušanja prevzame to barvo.",
+  "settingVoiceMatchShowSpeakerOverlayDescription": "V glasovnem prekrivnem sloju prikaže osebo, ki govori, v njeni barvi. Na napravi s svetlobnim obročem se v tej barvi med poslušanjem prikaže tudi lok.",
   "settingVoiceMatchAllowEnrollTitle": "Dovoli vpis tukaj",
   "voiceMatchAppHint": "Osebe, vpis, seje in nastavitve.",
   "voiceMatchOpen": "Odpri",
