@@ -753,5 +753,10 @@
   "nativeDashboardsValueLength": "Символов: {count} из {max}",
   "nativeDashboardsPageDotsBelow": "Под карточками",
   "nativeDashboardsPageDotsHeading": "В заголовке",
-  "nativeDashboardsPageDotsNoHeading": "Над этой карточкой нет свободного заголовка, поэтому точки показываются под ней."
+  "nativeDashboardsPageDotsNoHeading": "Над этой карточкой нет свободного заголовка, поэтому точки показываются под ней.",
+  "nativeDashboardsTimeFormat": "Формат времени",
+  "nativeDashboardsDateFormat": "Формат даты",
+  "nativeDashboardsFormatCustom": "Свой",
+  "nativeDashboardsTimePattern": "Свой формат времени",
+  "nativeDashboardsDatePattern": "Свой формат даты"
 }

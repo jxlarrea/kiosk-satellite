@@ -753,5 +753,10 @@
   "nativeDashboardsValueLength": "Символів: {count} із {max}",
   "nativeDashboardsPageDotsBelow": "Під картками",
   "nativeDashboardsPageDotsHeading": "У заголовку",
-  "nativeDashboardsPageDotsNoHeading": "Над цією карткою немає вільного заголовка, тому точки показуються під нею."
+  "nativeDashboardsPageDotsNoHeading": "Над цією карткою немає вільного заголовка, тому точки показуються під нею.",
+  "nativeDashboardsTimeFormat": "Формат часу",
+  "nativeDashboardsDateFormat": "Формат дати",
+  "nativeDashboardsFormatCustom": "Власний",
+  "nativeDashboardsTimePattern": "Власний формат часу",
+  "nativeDashboardsDatePattern": "Власний формат дати"
 }

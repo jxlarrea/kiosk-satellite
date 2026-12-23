@@ -753,5 +753,10 @@
   "nativeDashboardsValueLength": "{count} / {max} karakter",
   "nativeDashboardsPageDotsBelow": "A kártyák alatt",
   "nativeDashboardsPageDotsHeading": "A fejlécben",
-  "nativeDashboardsPageDotsNoHeading": "A kártya fölött nincs szabad fejléc, ezért a pontok alatta jelennek meg."
+  "nativeDashboardsPageDotsNoHeading": "A kártya fölött nincs szabad fejléc, ezért a pontok alatta jelennek meg.",
+  "nativeDashboardsTimeFormat": "Időformátum",
+  "nativeDashboardsDateFormat": "Dátumformátum",
+  "nativeDashboardsFormatCustom": "Egyéni",
+  "nativeDashboardsTimePattern": "Egyéni időformátum",
+  "nativeDashboardsDatePattern": "Egyéni dátumformátum"
 }

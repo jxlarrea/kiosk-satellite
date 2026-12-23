@@ -753,5 +753,10 @@
   "nativeDashboardsValueLength": "{count} trên {max} ký tự",
   "nativeDashboardsPageDotsBelow": "Bên dưới các thẻ",
   "nativeDashboardsPageDotsHeading": "Trong tiêu đề",
-  "nativeDashboardsPageDotsNoHeading": "Không có tiêu đề nào còn trống phía trên thẻ này nên các chấm hiển thị bên dưới."
+  "nativeDashboardsPageDotsNoHeading": "Không có tiêu đề nào còn trống phía trên thẻ này nên các chấm hiển thị bên dưới.",
+  "nativeDashboardsTimeFormat": "Định dạng giờ",
+  "nativeDashboardsDateFormat": "Định dạng ngày",
+  "nativeDashboardsFormatCustom": "Tùy chỉnh",
+  "nativeDashboardsTimePattern": "Định dạng giờ tùy chỉnh",
+  "nativeDashboardsDatePattern": "Định dạng ngày tùy chỉnh"
 }

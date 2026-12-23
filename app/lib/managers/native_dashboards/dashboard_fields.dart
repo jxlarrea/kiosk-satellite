@@ -523,6 +523,14 @@ const _templateRefresh = Field(
 const _ends = Field('s', values: ['start', 'center', 'end']);
 const _clockFormat = Field('sn', values: ['12', '24'], numbersToo: true);
 
+/// A Digital clock card's `time_format`, which can be its own `time_pattern`
+/// too.
+const _digitalClockFormat = Field(
+  'sn',
+  values: ['12', '24', 'custom'],
+  numbersToo: true,
+);
+
 /// The buttons a vacuum shows, of the commands it supports.
 const _vacuumCommands = Field(
   'l',
@@ -903,9 +911,18 @@ final Map<String, Map<String, Field>> cardFields = {
   'clock': const {
     'title': _textOrNumber,
     'clock_size': Field('s', values: ['small', 'medium', 'large']),
-    'time_format': _clockFormat,
+    'time_format': _digitalClockFormat,
+    // Letters such as `H:mm`, for a `time_format` of `custom` (#2116).
+    'time_pattern': _text,
+    'hide_am_pm': _flag,
     'show_seconds': _flag,
     'show_date': _flag,
+    'date_format': Field(
+      's',
+      values: ['full', 'short', 'numeric', 'numeric_year', 'custom'],
+    ),
+    // Letters such as `EEE, d MMM`, for a `date_format` of `custom`.
+    'date_pattern': _text,
     'alignment': _ends,
     // The Clock screensaver's Font Family and Font weight values (#2055).
     'font': Field('s', values: ['default', ...fontFamilyOptions]),

@@ -568,9 +568,13 @@ Takes any other key too, for its templates to read as `config`.
 | --- | --- |
 | `title` | text or number |
 | `clock_size` | `small`, `medium`, `large` |
-| `time_format` | `12`, `24` |
+| `time_format` | `12`, `24`, `custom` |
+| `time_pattern` | text |
+| `hide_am_pm` | `true` or `false` |
 | `show_seconds` | `true` or `false` |
 | `show_date` | `true` or `false` |
+| `date_format` | `full`, `short`, `numeric`, `numeric_year`, `custom` |
+| `date_pattern` | text |
 | `alignment` | `start`, `center`, `end` |
 | `font` | `default`, `rubik`, `nunito`, `inter`, `oswald`, `roboto_slab`, `system`, `serif`, `condensed`, `monospace`, `casual`, `cursive`, `lcd` |
 | `font_weight` | `default`, `light`, `regular`, `medium`, `bold`, `black` |

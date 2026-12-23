@@ -38662,5 +38662,35 @@
     "translation": "9b80c7ee2504e58165ce60240e3cfae62c64b7abd408d2ea5e923bb7d527dbd0",
     "author": "Xavier Larrea",
     "ownerAuthored": true
+  },
+  "nativeDashboardsDatePattern": {
+    "source": "67c376cfb2fe9119d52ee665b6eeb44af194147dd9d4f4150e71cfe2b39edbb5",
+    "translation": "679cab813890cd8f36252f2b973314bd9efc35ea62446f21565ac4bf90a25efa",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "nativeDashboardsTimePattern": {
+    "source": "862ec994d44085290c6607a85d50763a6e58fd7d90585b2b22e3577c1ca6e1de",
+    "translation": "80ab1af3a3d88fe662800b07533bc288048e9c50b25aa2a1c2670db7174554c4",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "nativeDashboardsDateFormat": {
+    "source": "11a7165e909c8327a96387a085a81941f50a6d9b90479db20fea301040d1dfa5",
+    "translation": "b55c799d879f3ac0368b3239b5a5bc7c0e83bcdc487c6b8ee69dd4df7c44508d",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "nativeDashboardsFormatCustom": {
+    "source": "a939be2de7064db57d23b9363993c393f9b6d666e7022d797af567dc2e333bdb",
+    "translation": "3e11bacc901cc868b43164738d8398f75e5d4c16ba79307a67c0a4e852885cf4",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "nativeDashboardsTimeFormat": {
+    "source": "8fe2f14dcbdd3864ae33a467dc4d7e26b0be7a7ab42e90eb550a002c65329b11",
+    "translation": "8153aa1e20acb09d4f0f7797685a06c531594473e913ad2146c0229df508c9cf",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
   }
 }

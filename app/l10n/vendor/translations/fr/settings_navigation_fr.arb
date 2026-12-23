@@ -753,5 +753,10 @@
   "nativeDashboardsValueLength": "{count} caractères sur {max}",
   "nativeDashboardsPageDotsBelow": "Sous les cartes",
   "nativeDashboardsPageDotsHeading": "Dans le titre",
-  "nativeDashboardsPageDotsNoHeading": "Aucun titre libre au-dessus de cette carte, les points s'affichent donc en dessous."
+  "nativeDashboardsPageDotsNoHeading": "Aucun titre libre au-dessus de cette carte, les points s'affichent donc en dessous.",
+  "nativeDashboardsTimeFormat": "Format de l'heure",
+  "nativeDashboardsDateFormat": "Format de la date",
+  "nativeDashboardsFormatCustom": "Personnalisé",
+  "nativeDashboardsTimePattern": "Format de l'heure personnalisé",
+  "nativeDashboardsDatePattern": "Format de la date personnalisé"
 }

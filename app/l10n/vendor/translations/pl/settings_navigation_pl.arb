@@ -753,5 +753,10 @@
   "nativeDashboardsValueLength": "Znaki: {count} z {max}",
   "nativeDashboardsPageDotsBelow": "Pod kartami",
   "nativeDashboardsPageDotsHeading": "W nagłówku",
-  "nativeDashboardsPageDotsNoHeading": "Nad tą kartą nie ma wolnego nagłówka, więc kropki są pod nią."
+  "nativeDashboardsPageDotsNoHeading": "Nad tą kartą nie ma wolnego nagłówka, więc kropki są pod nią.",
+  "nativeDashboardsTimeFormat": "Format godziny",
+  "nativeDashboardsDateFormat": "Format daty",
+  "nativeDashboardsFormatCustom": "Własny",
+  "nativeDashboardsTimePattern": "Własny format godziny",
+  "nativeDashboardsDatePattern": "Własny format daty"
 }

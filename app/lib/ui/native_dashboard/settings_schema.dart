@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/widgets.dart';
 
+import '../../core/locale_dates.dart' show patternDate;
 import '../../l10n/messages.dart';
 import '../../managers/camera/kiosk_cameras.dart';
 import '../../managers/native_dashboards/dashboard_alarms.dart';
@@ -21,7 +22,15 @@ import '../../managers/native_dashboards/native_dashboard_manager.dart';
 import '../../managers/native_dashboards/plugin_cards.dart';
 import '../../managers/settings/definitions.dart' as defs;
 import '../entity_picker.dart';
-import 'clock_card.dart' show clockCardFont;
+import 'clock_card.dart'
+    show
+        clockCardDate,
+        clockCardDateFormat,
+        clockCardFont,
+        clockCardTime,
+        clockCardTimeFormat,
+        clockDatePatternDefault,
+        clockTimePatternDefault;
 import 'cover_card.dart';
 import 'fan_card.dart';
 import 'vacuum_card.dart';
@@ -470,6 +479,46 @@ List<SettingGroup> cardSettings(
     parent: parent,
     apply: (v) => set(key, store(v == true)),
   );
+  // A Digital clock's own way to write its time or date.
+  SettingRow pattern(
+    String key,
+    String title, {
+    required String placeholder,
+    required String parent,
+  }) => SettingRow(
+    id: key,
+    kind: 'text',
+    title: title,
+    value: card[key] is String ? card[key] as String : '',
+    placeholder: placeholder,
+    parent: parent,
+    merge: true,
+    apply: (v) {
+      final text = '${v ?? ''}'.trim();
+      return set(key, text.isEmpty ? null : text);
+    },
+  );
+  // The [letters] a pattern takes and what each writes at [at], such as
+  // "EEE = Wed", in the language of dates. Written in one go, since some
+  // letters on their own ask for the locale's own format.
+  SettingRow letters(
+    String key,
+    List<String> letters,
+    DateTime at, {
+    required String parent,
+  }) {
+    final written = (patternDate(letters.join('|'), at) ?? '').split('|');
+    return SettingRow(
+      id: '${key}_note',
+      kind: 'note',
+      parent: parent,
+      title: [
+        for (final (i, letter) in letters.indexed)
+          if (i < written.length) '$letter = ${written[i]}',
+      ].join(' · '),
+    );
+  }
+
   // Show name on a Tile and a Light card, which Home Assistant's have no
   // switch for: it hides the name as an emptied Name field does there. Off
   // too for a card that came with `name: ""`.
@@ -1443,7 +1492,8 @@ List<SettingGroup> cardSettings(
       ),
     ] else if (type == 'clock') ...[
       // Home Assistant's Clock card: clock_size, show_seconds and
-      // time_format, and the date under it.
+      // time_format, and the date under it. Both can be written in a
+      // pattern of their own (#2116).
       SettingRow(
         id: 'clock_size',
         kind: 'choice',
@@ -1460,28 +1510,124 @@ List<SettingGroup> cardSettings(
         ],
         apply: (v) => set('clock_size', v == 'medium' ? null : v),
       ),
-      toggle(
-        'time_format',
-        l.settingScreensaverClock24hTitle,
-        on: switch ('${card['time_format'] ?? ''}') {
-          '24' => true,
-          '12' => false,
-          _ => h24,
-        },
-        store: (v) => v ? '24' : '12',
-      ),
-      toggle(
-        'show_seconds',
-        l.settingScreensaverClockSecondsTitle,
-        on: card['show_seconds'] == true,
-        store: (v) => v ? true : null,
-      ),
+      // The time as it reads at five past four in the afternoon, so 12
+      // hours and 24 are told apart at any time of day.
+      ...() {
+        final format = clockCardTimeFormat(card, h24: h24);
+        final sample = DateTime(2026, 1, 1, 16, 5, 9);
+        String time(Map<String, Object?> config) {
+          final (digits, amPm) = clockCardTime(config, sample, h24: h24);
+          return amPm == null ? digits : '$digits $amPm';
+        }
+
+        return [
+          SettingRow(
+            id: 'time_format',
+            kind: 'select',
+            title: l.nativeDashboardsTimeFormat,
+            // 12 hours with no AM or PM is a choice of its own here and
+            // clock-weather-card's hide_am_pm in the card.
+            value: format == '12' && card['hide_am_pm'] == true
+                ? '12_plain'
+                : format,
+            options: [
+              ('24', time(const {'time_format': '24'})),
+              ('12', time(const {'time_format': '12'})),
+              (
+                '12_plain',
+                time(const {'time_format': '12', 'hide_am_pm': true}),
+              ),
+              ('custom', l.nativeDashboardsFormatCustom),
+            ],
+            apply: (v) {
+              var next = set('time_format', v == '12_plain' ? '12' : v);
+              next = withField(
+                next,
+                'hide_am_pm',
+                v == '12_plain' ? true : null,
+              );
+              return v == 'custom'
+                  ? next
+                  : withField(next, 'time_pattern', null);
+            },
+          ),
+          if (format == 'custom') ...[
+            pattern(
+              'time_pattern',
+              l.nativeDashboardsTimePattern,
+              placeholder: clockTimePatternDefault(h24: h24),
+              parent: 'time_format',
+            ),
+            letters('time_pattern', const [
+              'HH',
+              'h',
+              'mm',
+              'ss',
+              'a',
+            ], sample, parent: 'time_format'),
+          ] else
+            toggle(
+              'show_seconds',
+              l.settingScreensaverClockSecondsTitle,
+              on: card['show_seconds'] == true,
+              store: (v) => v ? true : null,
+            ),
+        ];
+      }(),
       toggle(
         'show_date',
         l.settingScreensaverClockDateTitle,
         on: card['show_date'] == true,
         store: (v) => v ? true : null,
       ),
+      // How the date reads, each choice named by today's date (#2116).
+      if (card['show_date'] == true)
+        ...() {
+          final now = DateTime.now();
+          final format = clockCardDateFormat(card);
+          return [
+            SettingRow(
+              id: 'date_format',
+              kind: 'select',
+              title: l.nativeDashboardsDateFormat,
+              value: format,
+              options: [
+                for (final f in const [
+                  'full',
+                  'short',
+                  'numeric',
+                  'numeric_year',
+                ])
+                  (f, clockCardDate({'date_format': f}, now)),
+                ('custom', l.nativeDashboardsFormatCustom),
+              ],
+              parent: 'show_date',
+              apply: (v) {
+                final next = set('date_format', v == 'full' ? null : v);
+                return v == 'custom'
+                    ? next
+                    : withField(next, 'date_pattern', null);
+              },
+            ),
+            if (format == 'custom') ...[
+              pattern(
+                'date_pattern',
+                l.nativeDashboardsDatePattern,
+                placeholder: clockDatePatternDefault,
+                parent: 'show_date',
+              ),
+              letters('date_pattern', const [
+                'EEE',
+                'EEEE',
+                'd',
+                'MMM',
+                'MMMM',
+                'MM',
+                'yyyy',
+              ], now, parent: 'show_date'),
+            ],
+          ];
+        }(),
       // The title, the time and the date at the card's left or right
       // edge, centered until set (#1884).
       SettingRow(

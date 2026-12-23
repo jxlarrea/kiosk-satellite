@@ -54256,6 +54256,71 @@
       ]
     }
   },
+  "nativeDashboardsTimeFormat": "Oblika zapisa časa",
+  "@nativeDashboardsTimeFormat": {
+    "context": "Native Dashboards:Editor",
+    "description": "Digital clock card setting: how the time is written. The choices are the same time written in each format, such as 16:05 and 4:05 PM, and Custom.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsDateFormat": "Oblika zapisa datuma",
+  "@nativeDashboardsDateFormat": {
+    "context": "Native Dashboards:Editor",
+    "description": "Digital clock card setting: how the date is written. The choices are today's date written in each format, such as Wed, Dec 23 and 12/23, and Custom.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsFormatCustom": "Po meri",
+  "@nativeDashboardsFormatCustom": {
+    "context": "Native Dashboards:Editor",
+    "description": "Choice of the Digital clock card settings Time format and Date format: the user types a format of their own.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsTimePattern": "Oblika zapisa časa po meri",
+  "@nativeDashboardsTimePattern": {
+    "context": "Native Dashboards:Editor",
+    "description": "Digital clock card setting: text field for the user's own time format in letters, such as HH:mm. Shown when Time format is Custom.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsDatePattern": "Oblika zapisa datuma po meri",
+  "@nativeDashboardsDatePattern": {
+    "context": "Native Dashboards:Editor",
+    "description": "Digital clock card setting: text field for the user's own date format in letters, such as EEE, d MMM. Shown when Date format is Custom.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
   "settingAdaptiveBrightnessTitle": "Prilagodljiva svetlost",
   "@settingAdaptiveBrightnessTitle": {
     "context": "Settings:Screen & Audio:Adaptive brightness",

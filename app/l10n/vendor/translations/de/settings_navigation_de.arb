@@ -753,5 +753,10 @@
   "nativeDashboardsValueLength": "{count} von {max} Zeichen",
   "nativeDashboardsPageDotsBelow": "Unter den Karten",
   "nativeDashboardsPageDotsHeading": "In der Überschrift",
-  "nativeDashboardsPageDotsNoHeading": "Über dieser Karte ist keine freie Überschrift, daher stehen die Punkte darunter."
+  "nativeDashboardsPageDotsNoHeading": "Über dieser Karte ist keine freie Überschrift, daher stehen die Punkte darunter.",
+  "nativeDashboardsTimeFormat": "Zeitformat",
+  "nativeDashboardsDateFormat": "Datumsformat",
+  "nativeDashboardsFormatCustom": "Eigenes",
+  "nativeDashboardsTimePattern": "Eigenes Zeitformat",
+  "nativeDashboardsDatePattern": "Eigenes Datumsformat"
 }

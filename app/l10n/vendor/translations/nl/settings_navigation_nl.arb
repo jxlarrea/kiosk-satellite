@@ -753,5 +753,10 @@
   "nativeDashboardsValueLength": "{count} van {max} tekens",
   "nativeDashboardsPageDotsBelow": "Onder de kaarten",
   "nativeDashboardsPageDotsHeading": "In de kop",
-  "nativeDashboardsPageDotsNoHeading": "Er staat geen vrije kop boven deze kaart, dus de punten staan eronder."
+  "nativeDashboardsPageDotsNoHeading": "Er staat geen vrije kop boven deze kaart, dus de punten staan eronder.",
+  "nativeDashboardsTimeFormat": "Tijdnotatie",
+  "nativeDashboardsDateFormat": "Datumnotatie",
+  "nativeDashboardsFormatCustom": "Aangepast",
+  "nativeDashboardsTimePattern": "Aangepaste tijdnotatie",
+  "nativeDashboardsDatePattern": "Aangepaste datumnotatie"
 }

@@ -154,6 +154,32 @@ The Clock and weather card lists the days of the weather entity's daily forecast
 
 The Digital clock card centers its title, its time and its date. **Alignment** in its settings puts all three on the **Left** or the **Right** edge of the card, such as a large clock on the left of a view with the weather on its right.
 
+**Time format** in the Digital clock card's settings writes the time in 24 hours, in 12 hours or in 12 hours without AM/PM. The card follows the kiosk's own format until you pick one. With **Show date** on, **Date format** has these choices:
+
+| Date format | English (US) | English (UK) |
+| --- | --- | --- |
+| Full, the default | Wednesday, December 23 | Wednesday 23 December |
+| Short | Wed, Dec 23 | Wed 23 Dec |
+| Numeric | 12/23 | 23/12 |
+| Numeric with the year | 12/23/2026 | 23/12/2026 |
+
+The list shows each one as today's date in the language and region of the kiosk.
+
+Pick **Custom** in either list to type your own format with these letters:
+
+| Letters | Writes |
+| --- | --- |
+| `EEE`, `EEEE` | Wed, Wednesday |
+| `d`, `dd` | The day, such as 5 or 05 |
+| `M`, `MM`, `MMM`, `MMMM` | 12, 12, Dec, December |
+| `yy`, `yyyy` | 26, 2026 |
+| `H`, `HH` | The hour from 0 to 23, such as 9 or 09 |
+| `h`, `hh` | The hour from 1 to 12, such as 4 or 04 |
+| `mm`, `ss` | Minutes and seconds |
+| `a` | AM or PM |
+
+Uppercase and lowercase letters are different: `MM` is the month and `mm` is the minutes. `EEE d MMM` writes Wed 23 Dec and `H:mm` writes 9:05. Put words in single quotes, such as `EEEE 'the' d`. Names of days and months are in the kiosk's language. A custom time shows seconds only if it has `ss`, so **Show seconds** is hidden.
+
 The Digital clock card draws in the skin's font with a light time. **Font Family** in its settings picks one of the [Clock screensaver's fonts](screensavers.md#clock) for the title, the time and the date. **Font weight** sets how heavy the time is, from **Light** to **Black**. **Bold** and **Black** make the date heavier too, which helps a clock over a busy background picture stay readable from across the room. **Default** in either row keeps the card as it is, except that Nunito is bold until a weight is set. A font with a single weight, such as LCD or Casual, only gets heavier at **Bold** and **Black**.
 
 An entity with a picture, such as a person with a photo, shows the picture in place of its icon in Entities and Glance cards, as in Home Assistant. A Tile card shows it with **Show entity picture**. An icon set on the card or the entity in the card's list replaces the picture.

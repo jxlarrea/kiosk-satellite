@@ -4318,6 +4318,11 @@ class UiStrings {
   String get nativeDashboardsPageDotsBelow => _msg('nativeDashboardsPageDotsBelow');
   String get nativeDashboardsPageDotsHeading => _msg('nativeDashboardsPageDotsHeading');
   String get nativeDashboardsPageDotsNoHeading => _msg('nativeDashboardsPageDotsNoHeading');
+  String get nativeDashboardsTimeFormat => _msg('nativeDashboardsTimeFormat');
+  String get nativeDashboardsDateFormat => _msg('nativeDashboardsDateFormat');
+  String get nativeDashboardsFormatCustom => _msg('nativeDashboardsFormatCustom');
+  String get nativeDashboardsTimePattern => _msg('nativeDashboardsTimePattern');
+  String get nativeDashboardsDatePattern => _msg('nativeDashboardsDatePattern');
   String get settingAdaptiveBrightnessTitle => _msg('settingAdaptiveBrightnessTitle');
   String get settingAdaptiveBrightnessDescription => _msg('settingAdaptiveBrightnessDescription');
   String get settingAdaptiveUseEntityTitle => _msg('settingAdaptiveUseEntityTitle');

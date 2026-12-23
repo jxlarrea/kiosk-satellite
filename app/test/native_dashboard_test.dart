@@ -8387,6 +8387,30 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('a digital clock writes its own time and date', (
+      tester,
+    ) async {
+      // #2116.
+      await pumpCard(tester, {
+        'type': 'clock',
+        'time_format': 'custom',
+        'time_pattern': "'Hour' H",
+        'show_date': true,
+        'date_format': 'custom',
+        'date_pattern': "'Day' d",
+      });
+      final now = DateTime.now();
+      expect(find.text('Hour ${now.hour}', findRichText: true), findsOneWidget);
+      expect(find.text('Day ${now.day}'), findsOneWidget);
+      await pumpCard(tester, {
+        'type': 'clock',
+        'show_date': true,
+        'date_format': 'short',
+      });
+      expect(find.text(shortDate(DateTime.now())), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('a digital clock lines up its title, time and date', (
       tester,
     ) async {

@@ -753,5 +753,10 @@
   "nativeDashboardsValueLength": "{count} caratteri su {max}",
   "nativeDashboardsPageDotsBelow": "Sotto le schede",
   "nativeDashboardsPageDotsHeading": "Nell'intestazione",
-  "nativeDashboardsPageDotsNoHeading": "Non c'è un'intestazione libera sopra questa scheda, quindi i punti sono mostrati sotto."
+  "nativeDashboardsPageDotsNoHeading": "Non c'è un'intestazione libera sopra questa scheda, quindi i punti sono mostrati sotto.",
+  "nativeDashboardsTimeFormat": "Formato dell'ora",
+  "nativeDashboardsDateFormat": "Formato della data",
+  "nativeDashboardsFormatCustom": "Personalizzato",
+  "nativeDashboardsTimePattern": "Formato dell'ora personalizzato",
+  "nativeDashboardsDatePattern": "Formato della data personalizzato"
 }

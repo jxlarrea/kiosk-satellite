@@ -753,5 +753,10 @@
   "nativeDashboardsValueLength": "Znaki: {count} od {max}",
   "nativeDashboardsPageDotsBelow": "Pod karticami",
   "nativeDashboardsPageDotsHeading": "V naslovu",
-  "nativeDashboardsPageDotsNoHeading": "Nad to kartico ni prostega naslova, zato so pike prikazane pod njo."
+  "nativeDashboardsPageDotsNoHeading": "Nad to kartico ni prostega naslova, zato so pike prikazane pod njo.",
+  "nativeDashboardsTimeFormat": "Oblika zapisa časa",
+  "nativeDashboardsDateFormat": "Oblika zapisa datuma",
+  "nativeDashboardsFormatCustom": "Po meri",
+  "nativeDashboardsTimePattern": "Oblika zapisa časa po meri",
+  "nativeDashboardsDatePattern": "Oblika zapisa datuma po meri"
 }
