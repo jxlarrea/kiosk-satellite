@@ -2,10 +2,10 @@
 
 All notable changes to Kiosk Satellite are documented here. Full release notes for each version are available on the [releases page](https://github.com/jxlarrea/kiosk-satellite/releases).
 
-## Unreleased
+## v2026.12.32 - 2026-12-23
 
 ### Added
-- **Slovenian localization.** Slovenščina is available during onboarding and in Settings on the device and in Remote Admin. All 6,330 current messages are translated. Localization Credits lists vednolacni with a GitHub profile link.
+- **Slovenian localization.** Slovenščina is available during onboarding and in Settings on the device and in Remote Admin. All 6,335 current messages are translated. Localization Credits lists vednolacni with a GitHub profile link.
 - **Aurora skin for Voice Satellite.** A soft glow of colors along the bottom of the screen with a pale arc that rises with your voice and with the answer. It is dim while nobody talks. While the assistant thinks, the colors move faster and the arc sways. In a docked conversation the glow fills the bottom of the bubble. It has a light and a dark look. Pick **Aurora** under **Settings > Voice Satellite > Appearance**. See [Settings](https://github.com/jxlarrea/kiosk-satellite/blob/main/docs/voice-satellite.md#settings).
 - **Timer ringing and Timer paused conditions for native dashboards (#2096).** The **Kiosk state** condition could only tell if a timer was running, so a Timers card shown with **Timer running** disappeared when its timer finished or was paused, along with **Dismiss** or **Resume**. The condition now also has **Timer ringing**, which lasts until the finished timer is dismissed, and **Timer paused**. Pick all three to keep the card on screen for as long as there is a timer. They work for any card or section. See [Visibility](https://github.com/jxlarrea/kiosk-satellite/blob/main/docs/native-dashboards.md#visibility).
 - **Edit text and number helpers on native dashboards (#2097).** Text entities could only be read, so a value such as a Wi-Fi name or a note had to be changed in Home Assistant. A tap on an `input_text`, `text`, `input_number` or `number` entity now opens a dialog to type a new value, on Tile, Button and Pill cards and on the value in a row of an Entities card. It respects the length, pattern, range and step set in Home Assistant. Tile cards have a new **Text input** feature, and **Show edit icon** adds a pencil beside values that can be edited. See [Text and number helpers](https://github.com/jxlarrea/kiosk-satellite/blob/main/docs/native-dashboards.md#text-and-number-helpers).
