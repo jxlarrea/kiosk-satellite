@@ -181,6 +181,13 @@ void main() {
       );
     });
 
+    test('notes what the page had before the seed', () {
+      final script = buildHaAutoLoginScript(token: 'llat')!;
+      final note = script.indexOf('window.__ksStoredSession = ');
+      expect(note, isNonNegative);
+      expect(note, lessThan(script.indexOf('localStorage.setItem')));
+    });
+
     test('no token, nothing injected', () {
       expect(buildHaAutoLoginScript(token: null), isNull);
       expect(buildHaAutoLoginScript(token: '   '), isNull);

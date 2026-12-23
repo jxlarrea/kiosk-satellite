@@ -544,6 +544,7 @@ class AppContainer {
       haSocket: homeAssistant.createSocketClient(),
     );
     browser.startUrlOverride = () => effectiveStartUrl;
+    browser.haTokenOverride = () => effectiveHaWebToken;
     homeAssistant.startUrlOverride = () => effectiveStartUrl;
     musicLibrary.maTokenForPicker = users.resolveMaTokenForPicker;
     musicLibrary.activeMaToken = () => effectiveMaToken;

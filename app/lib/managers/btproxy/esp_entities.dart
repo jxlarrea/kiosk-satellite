@@ -2366,7 +2366,7 @@ class EspEntitySurface {
           if (_nativeShown == null) _send('dashboard_view', null);
           return;
         }
-        _send('url', e.url);
+        _sendPage(e.url);
         // A native dashboard over the page is what the select shows.
         if (_nativeShown != null) return;
         final match = matchDashboardView(e.url, _dashboardViews);
@@ -2395,7 +2395,7 @@ class EspEntitySurface {
         );
       }),
     );
-    _subs.add(bus.on<PageChanged>().listen((e) => _send('url', e.url)));
+    _subs.add(bus.on<PageChanged>().listen((e) => _sendPage(e.url)));
     // The dashboard set may have moved, or the page's connection is back
     // after an outage: the only moments the list is re-read. Never on a
     // timer, since a changed list re-registers the device (issue #362).
@@ -3069,6 +3069,12 @@ class EspEntitySurface {
     }
   }
 
+  /// Home Assistant refuses a state longer than 255 characters, writes an
+  /// error to its log and shows the entity as unknown (issue #2095), so a
+  /// longer address is cut there.
+  Future<void> _sendPage(String url) =>
+      _send('url', url.length > 255 ? url.substring(0, 255) : url);
+
   Future<void> _send(String objectId, Object? value) async {
     if (_isExcluded(objectId)) return;
     try {
@@ -3256,7 +3262,7 @@ class EspEntitySurface {
     }
     if (url.startsWith('http')) {
       _pageUrl = url;
-      await _send('url', url);
+      await _sendPage(url);
     }
     // A native dashboard on screen is what the select shows.
     final native = await commands.execute('nativeDashboardShown', const {});

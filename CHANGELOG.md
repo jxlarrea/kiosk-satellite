@@ -21,6 +21,8 @@ All notable changes to Kiosk Satellite are documented here. Full release notes f
 
 ### Fixed
 - **Followers late to update with Keep followers on this version (#2094).** After the leader of a fleet updated, a follower only updated once its own scheduled check had found the release, up to 12 hours later or a week on the longest schedule. The leader now tells the follower to check right away and then to install. A check that does not find the release and an install that fails are tried again, where before an install was asked for only once. The leader's log says why a follower is still behind. See [Fleet Management](https://github.com/jxlarrea/kiosk-satellite/blob/main/docs/fleet.md#updates).
+- **Dashboard left on the Home Assistant login page (#2095).** The dashboard could end up on Home Assistant's login page with **Log in automatically** on and stay there until the kiosk restarted, while its entities kept working. The kiosk now loads the dashboard again within a second and tries again with longer waits if the login page comes back, up to 30 minutes apart. It waits while someone is using the login page. The log says if Home Assistant refused the access token or the page had no stored session. **Retry** on the offline notice also opens the dashboard instead of the login page.
+- **Current page unknown for long addresses (#2095).** Home Assistant does not accept a state longer than 255 characters, so a longer address showed the **Current page** sensor as unknown and wrote an error to Home Assistant's log. The sensor now shows the first 255 characters.
 
 ## v2026.12.30 - 2026-12-22
 

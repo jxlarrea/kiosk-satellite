@@ -50,6 +50,11 @@ import 'dart:convert';
 /// Log out would. It is a marker stored in the page, so the replacing
 /// happens once per toggle: a person who then logs in by hand, say because
 /// the token stopped working, is not signed out again on every load.
+///
+/// `__ksStoredSession` keeps what the page had before the seed, for the log
+/// line about a dashboard that ended on the login page (login_page.dart).
+/// The frontend writes the text `null` when Home Assistant refuses its
+/// session, so `refused` and `missing` can be told apart.
 String? buildHaAutoLoginScript({required String? token, String? replace}) {
   final trimmed = token?.trim();
   if (trimmed == null || trimmed.isEmpty) return null;
@@ -60,6 +65,8 @@ String? buildHaAutoLoginScript({required String? token, String? replace}) {
       'var replace = $marker !== null && '
       'localStorage.getItem("ks-auto-login-replaced") !== $marker;'
       'var stored = localStorage.getItem("hassTokens");'
+      'window.__ksStoredSession = stored === null ? "missing"'
+      ' : stored === "null" ? "refused" : "present";'
       'if (stored) {'
       'try {'
       'var s = JSON.parse(stored);'
