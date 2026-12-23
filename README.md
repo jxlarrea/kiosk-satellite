@@ -35,7 +35,7 @@
 &bull; **Native voice control:** Kiosk Satellite is a Home Assistant Assist satellite on its own, with [Voice Satellite](https://kiosksatellite.com/docs/voice-satellite/) built in: ten skins, timers, announcements and wake word detection that works with the screen off or, with background listening enabled, while another app is open. Nothing to install in Home Assistant.
 
 <p align="center">
-  <img src="assets/vs-demo.gif" alt="Hands-free voice control with Voice Satellite" width="650" />
+  <img src="assets/vs-demo.webp" alt="Hands-free voice control with Voice Satellite" width="650" />
 </p>
 
 &bull; **Dashboard performance:** Optional [optimizations](https://kiosksatellite.com/docs/optimizations/) reduce unnecessary dashboard updates and pause rendering during screensavers to lower CPU and GPU usage on older devices. Voice and the Home Assistant connection stay active.
