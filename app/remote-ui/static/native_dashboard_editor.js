@@ -1087,6 +1087,8 @@ export async function openDashboardEditor(d, { onClose } = {}) {
   async function edit(op, args, { withPreview = true } = {}) {
     if (s.busy) return null;
     s.busy = true;
+    // A setting on its way back has the revision this edit is made on.
+    await Promise.allSettled([...saving]);
     const before = s.doc;
     const ticket = withPreview ? ++s.asked : s.asked;
     if (withPreview) {
@@ -1139,9 +1141,11 @@ export async function openDashboardEditor(d, { onClose } = {}) {
   }
 
   async function swap(from, to) {
-    const doc = from.pop();
-    if (!doc || s.busy) return;
+    if (s.busy) return;
     s.busy = true;
+    await Promise.allSettled([...saving]);
+    const doc = from.pop();
+    if (!doc) { s.busy = false; return; }
     const ticket = ++s.asked;
     status.textContent = '';
     root.classList.add('loading');
@@ -1363,11 +1367,11 @@ export async function openDashboardEditor(d, { onClose } = {}) {
 
   // After an edit elsewhere, the panel reads its part again, or closes
   // when the part is gone.
-  function afterEdit() {
+  async function afterEdit() {
     const p = s.panel;
     if (!p) return;
     // The dashboard is never gone while its editor is open.
-    if (p.kind === 'dashboard') { p.refresh(); return; }
+    if (p.kind === 'dashboard') { await p.refresh(); return; }
     const view = s.doc?.views?.[p.kind === 'view' || p.kind === 'dock' ? viewIndex() : p.view ?? p.at?.view];
     const docks = s.doc?.docks || [];
     const cardOf = (at) => {
@@ -1389,7 +1393,7 @@ export async function openDashboardEditor(d, { onClose } = {}) {
       const rows = card?.type === 'energy-flow' ? card?.devices : card?.entities;
       if (!rows?.[p.badge]) { openPanel({ ...p, badge: null, open: rowsGroup(p) }); return; }
     }
-    p.refresh();
+    await p.refresh();
   }
 
   // The buttons under a panel's groups: a section's Duplicate and Remove,
@@ -1460,7 +1464,8 @@ export async function openDashboardEditor(d, { onClose } = {}) {
     const before = s.doc;
     const r = await track(cmd('dashboardSetting', { id: s.id, rev: s.rev, ...target(p), ...(s.dark ? { dark: s.dark === 'dark' } : {}), row: row.id, value }));
     if (!r?.ok) {
-      if (changedElsewhere(r)) { if (fleetChanged(r)) say(r); await load(); return null; }
+      // The panel shows what the kiosk holds, not the change it refused.
+      if (changedElsewhere(r)) { if (fleetChanged(r)) say(r); await load(); await afterEdit(); return null; }
       say(r);
       return null;
     }

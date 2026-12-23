@@ -260,3 +260,36 @@ test('a change lost with the kiosk gone does not hold up the next', async () => 
   await settle();
   assert.equal(at().field.value, '33 s');
 });
+
+test('quick picks go one after the other and the panel ends on the last', async () => {
+  const { p, sent } = await panel();
+  const dots = () => all(p.root).find((n) => n.type === 'checkbox');
+  const first = dots();
+  for (const on of [false, true, false]) { first.checked = on; first.fire('change'); }
+  await settle();
+  assert.deepEqual(sent.map((c) => c.value), [false]);
+  sent[0].answer();
+  await settle();
+  // Not drawn between them, so the switch does not jump back.
+  assert.equal(dots(), first);
+  sent[1].answer();
+  await settle();
+  sent[2].answer();
+  await settle();
+  assert.deepEqual(sent.map((c) => c.value), [false, true, false]);
+  assert.notEqual(dots(), first);
+});
+
+test('a pick that was not saved goes back to the saved value', async () => {
+  const { p, sent } = await panel();
+  const dots = () => all(p.root).find((n) => n.type === 'checkbox');
+  for (const answer of [() => sent.at(-1).answer(false), () => sent.at(-1).drop()]) {
+    dots().checked = false;
+    dots().fire('change');
+    await settle();
+    answer();
+    await settle();
+    assert.equal(dots().checked, true);
+  }
+  assert.equal(sent.length, 2);
+});

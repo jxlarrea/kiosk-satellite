@@ -1671,14 +1671,12 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
     final transport = fleetTransport;
     if (token != null && transport != null) {
       final old = dashboards.value[d.id];
-      final saved = await transport.save(
+      final (doc: saved, :at) = await transport.save(
         token,
         d.toJson(),
         base ?? (old == null ? null : dashboardRev(old)),
       );
-      final kept = await _store(NativeDashboard.fromJson(saved));
-      await _markFleet({..._fleetIds, kept.id});
-      return kept;
+      return _oneAtATime(() => _keepSaved(saved, at));
     }
     final clash = byPath(d.path);
     if (clash != null && clash.id != d.id) {
@@ -1745,8 +1743,14 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
     final token = _fleetToken;
     final transport = fleetTransport;
     if (token != null && transport != null && _fleetIds.contains(id)) {
-      await transport.delete(token, id, dashboardRev(d));
-      await _markFleet({..._fleetIds}..remove(id));
+      final at = await transport.delete(token, id, dashboardRev(d));
+      return _oneAtATime(() async {
+        if (at != null) _changedAt[id] = at;
+        await _markFleet({..._fleetIds}..remove(id));
+        final removed = await _remove(id);
+        await _dropMissing();
+        return removed;
+      });
     }
     final removed = await _remove(id);
     await _dropMissing();
@@ -1798,9 +1802,43 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
 
   int _writes = 0;
 
+  // Told apart from the counts of the leader's last run, which start over.
+  final _run =
+      '${DateTime.now().microsecondsSinceEpoch}-'
+      '${math.Random().nextInt(1 << 32)}';
+
+  @override
+  FleetMark get fleetMark => FleetMark(_run, _changes.value);
+
+  /// The follower: when the leader took this kiosk's last change of each
+  /// dashboard, and what the last push held. A push older than a change
+  /// made here would undo it, and an answer older than the last push would
+  /// undo what another kiosk changed.
+  final _changedAt = <String, FleetMark>{};
+  FleetMark? _pushedAt;
+
+  /// The follower: keeps [doc] as the leader stored it at [at], unless a
+  /// newer push came before the answer.
+  Future<NativeDashboard> _keepSaved(
+    Map<String, Object?> doc,
+    FleetMark? at,
+  ) async {
+    final d = NativeDashboard.fromJson(doc);
+    final pushed = _pushedAt;
+    if (at != null && pushed != null && at.isBefore(pushed)) {
+      return dashboards.value[d.id] ?? d;
+    }
+    if (at != null) _changedAt[d.id] = at;
+    final kept = await _store(d);
+    await _markFleet({..._fleetIds, kept.id});
+    return kept;
+  }
+
   /// The members' changes, one at a time: each checks its revision against
   /// what the one before it stored, so of two at once the second is told
-  /// the dashboard changed.
+  /// the dashboard changed. A follower's pushes and the leader's answers to
+  /// its changes take turns the same way, so neither writes over the other
+  /// halfway.
   Future<void> _memberTurn = Future.value();
 
   Future<T> _oneAtATime<T>(Future<T> Function() change) {
@@ -1810,12 +1848,12 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
   }
 
   @override
-  Future<Map<String, Object?>> memberSave(
+  Future<({Map<String, Object?> doc, FleetMark? at})> memberSave(
     Map<String, Object?> doc,
     String? base,
   ) => _oneAtATime(() => _memberSave(doc, base));
 
-  Future<Map<String, Object?>> _memberSave(
+  Future<({Map<String, Object?> doc, FleetMark? at})> _memberSave(
     Map<String, Object?> doc,
     String? base,
   ) async {
@@ -1848,16 +1886,17 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
     if (old == null && (clash != null || dashboards.value.containsKey(d.id))) {
       d = _moved(d, const {});
     }
-    return (await _store(d)).toJson();
+    final stored = await _store(d);
+    return (doc: stored.toJson(), at: fleetMark);
   }
 
   @override
-  Future<void> memberDelete(String id, String? base) =>
+  Future<FleetMark?> memberDelete(String id, String? base) =>
       _oneAtATime(() => _memberDelete(id, base));
 
-  Future<void> _memberDelete(String id, String? base) async {
+  Future<FleetMark?> _memberDelete(String id, String? base) async {
     final old = dashboards.value[id];
-    if (old == null) return;
+    if (old == null) return fleetMark;
     if (dashboardRev(old) != base) {
       throw const DashboardFleetException(
         'changed',
@@ -1865,14 +1904,28 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
       );
     }
     await _remove(id);
+    final at = fleetMark;
     await _dropMissing();
+    return at;
   }
 
   @override
-  Future<List<Map<String, Object?>>> applyFleet(
+  Future<({List<Map<String, Object?>> own, bool behind})> applyFleet(
+    List<Map<String, Object?>> docs,
+    String token, {
+    FleetMark? at,
+  }) => _oneAtATime(() => _applyFleet(docs, token, at));
+
+  Future<({List<Map<String, Object?>> own, bool behind})> _applyFleet(
     List<Map<String, Object?>> docs,
     String token,
+    FleetMark? at,
   ) async {
+    _pushedAt = at;
+    // What this push knows less about than this kiosk: it changed or
+    // deleted them after the push was put together.
+    _changedAt.removeWhere((_, m) => at == null || !at.isBefore(m));
+    final newer = _changedAt.keys.toSet();
     final incoming = <String, NativeDashboard>{};
     for (final raw in docs) {
       try {
@@ -1882,8 +1935,10 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
         log.warn(name, 'Skipped a dashboard from the fleet: $e');
       }
     }
+    incoming.removeWhere((id, _) => newer.contains(id));
     // What the fleet shared before and the leader no longer holds.
     for (final id in _fleetIds) {
+      if (newer.contains(id)) continue;
       if (!incoming.containsKey(id)) await _remove(id);
     }
     // A dashboard of this kiosk's own whose id or path the fleet uses moves
@@ -1909,22 +1964,31 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
         await _store(d);
       }
     }
-    await _markFleet(incoming.keys.toSet(), token: token);
+    final shared = {
+      ...incoming.keys,
+      ...newer.where(dashboards.value.containsKey),
+    };
+    await _markFleet(shared, token: token);
     await _dropMissing();
-    return [
-      for (final d in dashboards.value.values)
-        if (!incoming.containsKey(d.id)) d.toJson(),
-    ];
+    return (
+      own: [
+        for (final d in dashboards.value.values)
+          if (!shared.contains(d.id)) d.toJson(),
+      ],
+      behind: newer.isNotEmpty,
+    );
   }
 
   @override
-  Future<void> joinedFleet(Map<String, Object?> doc, String ownId) async {
-    final d = NativeDashboard.fromJson(doc);
+  Future<void> joinedFleet(
+    Map<String, Object?> doc,
+    String ownId, {
+    FleetMark? at,
+  }) => _oneAtATime(() async {
     // The leader may have given it a new id.
-    if (d.id != ownId) await _remove(ownId);
-    await _store(d);
-    await _markFleet({..._fleetIds, d.id});
-  }
+    if (doc['id'] != ownId) await _remove(ownId);
+    await _keepSaved(doc, at);
+  });
 
   /// [d] under an id and path of its own, free here and in [taken].
   NativeDashboard _moved(NativeDashboard d, Set<String> taken) {
@@ -1940,6 +2004,8 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
   Future<void> releaseFleet() async {
     if (_fleetToken == null && _fleetIds.isEmpty) return;
     _fleetToken = null;
+    _changedAt.clear();
+    _pushedAt = null;
     await _markFleet(const {});
     log.info(name, 'The fleet no longer shares dashboards, they stay here');
   }

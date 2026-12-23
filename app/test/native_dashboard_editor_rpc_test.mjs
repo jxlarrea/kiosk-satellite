@@ -123,6 +123,9 @@ function setup() {
   let timerId = 0;
   let watchCallback = null;
   let panelOpts = null;
+  let refreshes = 0;
+  // Set by a test to hold the answer to a setting back.
+  let hold = null;
   let revNum = 1;
   let doc = {
     id: 'home',
@@ -186,7 +189,7 @@ function setup() {
     modalShell: () => ({ card: new Element('div', document), head: new Element('div', document), body: new Element('div', document), foot: new Element('div', document), back: new Element('div', document), close() {} }),
     settingsPanel: (opts) => {
       panelOpts = opts;
-      return { root: new Element('aside', document), refresh: () => {}, flush: () => Promise.resolve() };
+      return { root: new Element('aside', document), refresh: async () => { refreshes++; }, flush: () => Promise.resolve() };
     },
     codePanel: () => ({ root: new Element('aside', document), refresh: () => {}, flush: () => Promise.resolve(), leave: async () => true }),
     iconPaths: async () => [],
@@ -218,6 +221,8 @@ function setup() {
         };
       }
       if (name === 'dashboardSetting') {
+        await hold;
+        if (params.rev !== `rev-${revNum}`) return { ok: false, error: `stale rev, now rev-${revNum}` };
         revNum++;
         doc.views[0].sections[0].cards[0].name = params.value;
         return {
@@ -245,6 +250,8 @@ function setup() {
     window,
     timers,
     getPanel: () => panelOpts,
+    refreshes: () => refreshes,
+    hold: (promise) => { hold = promise; },
     pushUpdate: (results) => watchCallback?.(results),
     setForeignChange: () => {
       revNum++;
@@ -314,4 +321,38 @@ test('panel setting changes render immediately and own save pushes skip dashboar
   await env.pushUpdate({ revs: { home: foreignRev } });
   await flush();
   assert.deepEqual(env.calls.map(([n]) => n), ['dashboardPreview', 'dashboardGet']);
+});
+
+test('a setting refused because the dashboard changed elsewhere is read again', async () => {
+  const env = setup();
+  await env.open();
+  walk(env.document.body).filter((n) => n.className.startsWith('nde-card'))[0].fire('dblclick');
+  const panel = env.getPanel();
+  env.setForeignChange();
+  const before = env.refreshes();
+  assert.equal(await panel.change({ id: 'name' }, 'Kitchen'), null);
+  assert.equal(env.refreshes(), before + 1);
+  // The next one is made on the copy just read.
+  assert.ok(await panel.change({ id: 'name' }, 'Kitchen'));
+});
+
+test('an edit waits for the setting before it', async () => {
+  const env = setup();
+  await env.open();
+  const cards = walk(env.document.body).filter((n) => n.className.startsWith('nde-card'));
+  cards[0].fire('dblclick');
+  cards[0].fire('click');
+  const duplicate = walk(env.document.body).find((n) => n.title === 'fleetDuplicate');
+  env.calls.length = 0;
+  let answer;
+  env.hold(new Promise((resolve) => { answer = resolve; }));
+  const saved = env.getPanel().change({ id: 'name' }, 'Kitchen');
+  duplicate.fire('click');
+  await flush();
+  assert.deepEqual(env.calls.map(([n]) => n), ['dashboardSetting']);
+  answer();
+  await saved;
+  await flush();
+  const edit = env.calls.find(([n]) => n === 'dashboardEdit');
+  assert.equal(edit[1].rev, 'rev-2');
 });

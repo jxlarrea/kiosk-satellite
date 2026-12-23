@@ -1,5 +1,7 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -29,7 +31,7 @@ void main() {
   late SettingsManager settings;
   late CommandRegistry commands;
   late List<http.Request> sent;
-  late Map<String, Object? Function(http.Request)> answers;
+  late Map<String, FutureOr<Object?> Function(http.Request)> answers;
   var built = false;
 
   Map<String, Object?> doc(String id, String title, String path) => {
@@ -122,7 +124,7 @@ void main() {
         sent.add(req);
         final answer = answers['${req.method} ${req.url.path}'];
         if (answer == null) return http.Response('not found', 404);
-        final out = answer(req);
+        final out = await answer(req);
         if (out is http.Response) return out;
         return http.Response(jsonEncode(out), 200);
       });
@@ -304,6 +306,35 @@ void main() {
         expect(dashboards.dashboards.value['a']!.title, 'From the hall');
       },
     );
+
+    test('a push says how new it is, next to the answers to members', () async {
+      await lead();
+      final stored = await dashboards.put(doc('a', 'Home', 'home'));
+      await commands.execute('fleetSyncNow', const {});
+      final before = FleetMark.parse(pushes.last['dashboardsAt'])!;
+      final r = await commands.execute('fleetDashboardSave', {
+        'member': 'bed',
+        'doc': doc('a', 'Home 2', 'home'),
+        'base': NativeDashboardManager.dashboardRev(stored),
+      });
+      final saved = FleetMark.parse((r.data as Map)['at'])!;
+      expect(before.isBefore(saved), isTrue);
+      final gone = await commands.execute('fleetDashboardDelete', {
+        'member': 'bed',
+        'id': 'a',
+        'base': NativeDashboardManager.dashboardRev(
+          dashboards.dashboards.value['a']!,
+        ),
+      });
+      final deleted = FleetMark.parse((gone.data as Map)['at'])!;
+      expect(saved.isBefore(deleted), isTrue);
+      // The next push holds both.
+      await commands.execute('fleetSyncNow', const {});
+      final after = FleetMark.parse(pushes.last['dashboardsAt'])!;
+      expect(after.isBefore(deleted), isFalse);
+      // Another run of the leader counts anew: nothing to compare.
+      expect(before.isBefore(const FleetMark('other', 1 << 40)), isFalse);
+    });
 
     test('a member delete goes on the stored revision', () async {
       await lead();
@@ -498,6 +529,141 @@ void main() {
       expect(dashboards.dashboards.value.keys, ['a']);
     });
 
+    // A leader that counts its changes, as the real one does.
+    group('a push put together before a change made here', () {
+      late int count;
+      Map<String, Object?> at([int? n]) => {'run': 'r', 'n': n ?? count};
+
+      Future<CommandResult> pushAt(
+        int n,
+        List<Map<String, Object?>> docs, {
+        String run = 'r',
+      }) => commands.execute('fleetApply', {
+        'revision': 'at-$n',
+        'version': '2026.9.19',
+        'settings': const <String, Object?>{},
+        'dashboards': docs,
+        'dashboardToken': 'tok',
+        'dashboardsAt': {'run': run, 'n': n},
+      });
+
+      Future<void> counted() async {
+        await follow();
+        count = 1;
+        final save = answers['POST /api/fleet/dashboards']!;
+        answers['POST /api/fleet/dashboards'] = (req) {
+          count++;
+          final out = save(req) as Map;
+          return {
+            ...out,
+            'data': {...out['data'] as Map, 'at': at()},
+          };
+        };
+        final delete = answers['POST /api/fleet/dashboards/delete']!;
+        answers['POST /api/fleet/dashboards/delete'] = (req) {
+          count++;
+          delete(req);
+          return {
+            'ok': true,
+            'data': {'at': at()},
+          };
+        };
+      }
+
+      String title(String id) => dashboards.dashboards.value[id]!.title;
+
+      test('does not undo it, and is asked for again', () async {
+        await counted();
+        await pushAt(1, [doc('a', 'One', 'home'), doc('b', 'Den', 'den')]);
+        await dashboards.put(doc('a', 'Two', 'home'));
+        await dashboards.put(doc('a', 'Three', 'home'));
+        // Sent before the second save, with another kiosk's change to b.
+        final r = await pushAt(2, [
+          doc('a', 'Two', 'home'),
+          doc('b', 'Den 2', 'den'),
+        ]);
+        expect(title('a'), 'Three');
+        expect(title('b'), 'Den 2');
+        expect((r.data as Map)['appliedRevision'], '');
+        expect(settings.get(defs.fleetAppliedRevision), '');
+        // The next change is made on the copy the leader holds.
+        await dashboards.put(doc('a', 'Four', 'home'));
+        expect(held['a']!['title'], 'Four');
+        // The push that has them all is taken, as is any change after it.
+        final whole = await pushAt(4, [
+          doc('a', 'Four', 'home'),
+          doc('b', 'Den 2', 'den'),
+        ]);
+        expect((whole.data as Map)['appliedRevision'], 'at-4');
+        expect(settings.get(defs.fleetAppliedRevision), 'at-4');
+        await pushAt(5, [doc('a', 'From the hall', 'home')]);
+        expect(title('a'), 'From the hall');
+        expect(dashboards.dashboards.value.keys, ['a']);
+      });
+
+      test(
+        'keeps a new dashboard and does not bring back a deleted one',
+        () async {
+          await counted();
+          await pushAt(1, [doc('a', 'Home', 'home')]);
+          await dashboards.put(doc('new', 'New', 'new'));
+          await dashboards.delete('a');
+          final saves = sent.length;
+          final r = await pushAt(1, [doc('a', 'Home', 'home')]);
+          expect((r.data as Map)['appliedRevision'], '');
+          expect(dashboards.dashboards.value.keys, ['new']);
+          // The leader has it: it is not sent as one of this kiosk's own.
+          await Future<void>.delayed(const Duration(milliseconds: 100));
+          expect(sent.length, saves);
+          expect(dashboards.fromFleet('new'), isTrue);
+        },
+      );
+
+      test('counts for nothing after the leader started again', () async {
+        await counted();
+        await pushAt(1, [doc('a', 'One', 'home')]);
+        await dashboards.put(doc('a', 'Two', 'home'));
+        await pushAt(1, [doc('a', 'Leader', 'home')], run: 'again');
+        expect(title('a'), 'Leader');
+      });
+
+      test(
+        'an answer older than the last push leaves the push alone',
+        () async {
+          await counted();
+          await pushAt(1, [doc('a', 'One', 'home')]);
+          // Another kiosk changes it right after the leader took this one,
+          // and that push lands before the answer does.
+          answers['POST /api/fleet/dashboards'] = (req) =>
+              Future<Map<String, Object?>>(() async {
+                await pushAt(3, [doc('a', 'From the hall', 'home')]);
+                return {
+                  'ok': true,
+                  'data': {
+                    'doc': (jsonDecode(req.body) as Map)['doc'],
+                    'at': at(2),
+                  },
+                };
+              });
+          final kept = await dashboards.put(doc('a', 'Two', 'home'));
+          expect(kept.title, 'From the hall');
+          expect(title('a'), 'From the hall');
+        },
+      );
+
+      test(
+        'one from a leader that does not count is taken as before',
+        () async {
+          await counted();
+          await pushAt(1, [doc('a', 'One', 'home')]);
+          await dashboards.put(doc('a', 'Two', 'home'));
+          final r = await push([doc('a', 'Leader', 'home')]);
+          expect(title('a'), 'Leader');
+          expect((r.data as Map)['appliedRevision'], 'r1');
+        },
+      );
+    });
+
     test('the fleet survives a restart', () async {
       await follow();
       await push([doc('lead', 'Home', 'home')]);
@@ -535,6 +701,104 @@ void main() {
     dashboards.discardEditing();
     expect(dashboards.editor.value, isNull);
   });
+
+  test('quick edits on a follower all stay while pushes come late', () async {
+    final home = await Directory.systemTemp.createTemp('fleet-two');
+    addTearDown(() => home.delete(recursive: true));
+    Future<NativeDashboardManager> kiosk(String name) async {
+      final own = await Directory('${home.path}/$name').create();
+      final log = Logger();
+      final m = NativeDashboardManager(
+        EventBus(),
+        CommandRegistry(log),
+        log,
+        baseUrl: () => '',
+        token: () => '',
+        language: () => 'en',
+        directory: () async => own,
+        socket: _QuietSocket(log),
+      );
+      await m.init();
+      return m;
+    }
+
+    final leader = await kiosk('leader');
+    final follower = await kiosk('follower');
+    final random = math.Random(7);
+    Future<void> wire() =>
+        Future<void>.delayed(Duration(milliseconds: random.nextInt(12)));
+    follower.fleetTransport = _Wire(leader, wire);
+    Future<void> push() async {
+      final docs = leader.fleetDocuments();
+      final at = leader.fleetMark;
+      await wire();
+      await follower.applyFleet(docs, 'tok', at: at);
+    }
+
+    await leader.put(doc('a', 'Start', 'home'));
+    await leader.put(doc('b', 'Den', 'den'));
+    await push();
+    var pushing = true;
+    final pushes = () async {
+      while (pushing) {
+        await push();
+      }
+    }();
+    String? title(NativeDashboardManager m, String id) =>
+        m.dashboards.value[id]?.title;
+    for (var i = 0; i < 60; i++) {
+      // Refused when a late push had put the edit before it back.
+      await follower.put(doc('a', 'Edit $i', 'home'));
+      expect(title(follower, 'a'), 'Edit $i');
+      expect(title(leader, 'a'), 'Edit $i');
+      if (i % 7 == 0) await leader.put(doc('b', 'Den $i', 'den'));
+      if (i == 20) await follower.put(doc('c', 'New', 'new'));
+      if (i == 40) await follower.delete('c');
+      if (i > 20 && i < 40) expect(title(follower, 'c'), 'New');
+      if (i > 40) expect(title(follower, 'c'), isNull);
+      await wire();
+      expect(title(follower, 'a'), 'Edit $i');
+    }
+    pushing = false;
+    await pushes;
+    await push();
+    expect(
+      jsonEncode(follower.fleetDocuments()),
+      jsonEncode(leader.fleetDocuments()),
+    );
+  });
+}
+
+/// A follower's way to a leader in the same test, as slow as [wait].
+class _Wire implements DashboardFleetTransport {
+  _Wire(this.leader, this.wait);
+
+  final NativeDashboardManager leader;
+  final Future<void> Function() wait;
+
+  @override
+  String get leaderName => 'Leader';
+
+  Future<T> _call<T>(Future<T> Function() ask) async {
+    await wait();
+    final answer = await ask();
+    await wait();
+    return answer;
+  }
+
+  @override
+  Future<({Map<String, Object?> doc, FleetMark? at})> save(
+    String token,
+    Map<String, Object?> doc,
+    String? base,
+  ) => _call(() => leader.memberSave(doc, base));
+
+  @override
+  Future<FleetMark?> delete(String token, String id, String? base) =>
+      _call(() => leader.memberDelete(id, base));
+
+  @override
+  Future<bool> reachable(String token) async => true;
 }
 
 /// A Home Assistant socket that never connects.

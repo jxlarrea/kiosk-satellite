@@ -1209,6 +1209,7 @@ class FleetSyncManager extends Manager {
     final wanted = profilePlugins(profile);
     await _sendPackages(f, wanted, force: force);
     final docs = profileDashboards(profile);
+    final docsAt = docs == null ? null : dashboards?.fleetMark;
     // The follower's way back for its dashboard changes, good only for
     // this kiosk's dashboard endpoints and only while it follows here.
     final memberToken = docs == null ? null : await _memberToken(f.id);
@@ -1220,6 +1221,7 @@ class FleetSyncManager extends Manager {
       if (docs != null && memberToken != null) ...{
         'dashboards': docs,
         'dashboardToken': memberToken,
+        'dashboardsAt': ?docsAt?.toJson(),
       },
     }, token: f.token);
     final body = _jsonOf(res);
@@ -1762,7 +1764,10 @@ class FleetSyncManager extends Manager {
               doc.cast<String, Object?>(),
               p['base'] as String?,
             );
-            return CommandResult.ok({'doc': saved});
+            return CommandResult.ok({
+              'doc': saved.doc,
+              'at': ?saved.at?.toJson(),
+            });
           },
         ),
       )
@@ -1780,11 +1785,11 @@ class FleetSyncManager extends Manager {
           handler: (p) async {
             final why = _memberRefused('${p['member'] ?? ''}');
             if (why != null) return CommandResult.fail('fleet_refused: $why');
-            await dashboards!.memberDelete(
+            final at = await dashboards!.memberDelete(
               '${p['id'] ?? ''}',
               p['base'] as String?,
             );
-            return const CommandResult.ok();
+            return CommandResult.ok({'at': ?at?.toJson()});
           },
         ),
       )
@@ -3016,8 +3021,10 @@ class FleetSyncManager extends Manager {
     final applied = changes.isEmpty
         ? 0
         : await _settings.import(changes, source: 'fleet');
-    await _applyDashboards(p);
-    final revision = '${p['revision'] ?? ''}';
+    // A push this kiosk could not take whole leaves it without a revision,
+    // so the leader pushes again.
+    final whole = await _applyDashboards(p);
+    final revision = whole ? '${p['revision'] ?? ''}' : '';
     await _settings.set(defs.fleetSyncedKeys, jsonEncode(wanted.keys.toList()));
     await _settings.set(defs.fleetAppliedRevision, revision);
     await _settings.set(
@@ -3045,31 +3052,35 @@ class FleetSyncManager extends Manager {
   /// The native dashboards of a push: the leader's set replaces the one the
   /// fleet shared before, and this kiosk's own dashboards go to the leader,
   /// which sends them back to every member. A push without them means the
-  /// profile stopped sharing them: they stay, as this kiosk's own.
-  Future<void> _applyDashboards(Map<String, Object?> p) async {
+  /// profile stopped sharing them: they stay, as this kiosk's own. False
+  /// when a dashboard was skipped because this kiosk changed it after the
+  /// push was put together.
+  Future<bool> _applyDashboards(Map<String, Object?> p) async {
     final host = dashboards;
-    if (host == null) return;
+    if (host == null) return true;
     final docs = p['dashboards'];
     final token = p['dashboardToken'];
     if (docs is! List || token is! String || token.isEmpty) {
       await host.releaseFleet();
-      return;
+      return true;
     }
-    final own = await host.applyFleet([
-      for (final d in docs)
-        if (d is Map) d.cast<String, Object?>(),
-    ], token);
-    if (own.isEmpty) return;
+    final (:own, :behind) = await host.applyFleet(
+      [
+        for (final d in docs)
+          if (d is Map) d.cast<String, Object?>(),
+      ],
+      token,
+      at: FleetMark.parse(p['dashboardsAt']),
+    );
+    if (own.isEmpty) return !behind;
     // After the answer to this push: the leader is busy until then.
     unawaited(
       Future<void>(() async {
         final transport = dashboardTransport;
         for (final doc in own) {
           try {
-            await host.joinedFleet(
-              await transport.save(token, doc, null),
-              '${doc['id']}',
-            );
+            final saved = await transport.save(token, doc, null);
+            await host.joinedFleet(saved.doc, '${doc['id']}', at: saved.at);
             log.info(
               name,
               'shared the dashboard ${doc['title']} with the fleet',
@@ -3080,6 +3091,7 @@ class FleetSyncManager extends Manager {
         }
       }),
     );
+    return !behind;
   }
 
   /// How the native dashboards reach the leader this kiosk follows.
@@ -3674,10 +3686,13 @@ class _LeaderDashboards implements DashboardFleetTransport {
   /// the leader back to the revision this kiosk last applied, and the
   /// leader would take this kiosk for in step while it still held the
   /// change.
-  Future<void> _stale() => _fleet._settings.set(defs.fleetAppliedRevision, '');
+  Future<void> _stale() async {
+    if (_fleet._settings.get(defs.fleetAppliedRevision).isEmpty) return;
+    await _fleet._settings.set(defs.fleetAppliedRevision, '');
+  }
 
   @override
-  Future<Map<String, Object?>> save(
+  Future<({Map<String, Object?> doc, FleetMark? at})> save(
     String token,
     Map<String, Object?> doc,
     String? base,
@@ -3694,18 +3709,25 @@ class _LeaderDashboards implements DashboardFleetTransport {
         leader: leaderName,
       );
     }
-    return saved.cast<String, Object?>();
+    // Again, for a push that was applied while the leader answered.
+    await _stale();
+    return (
+      doc: saved.cast<String, Object?>(),
+      at: FleetMark.parse(data['at']),
+    );
   }
 
   @override
-  Future<void> delete(String token, String id, String? base) async {
+  Future<FleetMark?> delete(String token, String id, String? base) async {
     await _stale();
-    _answer(
+    final data = _answer(
       await _fleet._post('${_url()}/delete', {
         'id': id,
         'base': base,
       }, token: token),
     );
+    await _stale();
+    return FleetMark.parse(data['at']);
   }
 
   @override

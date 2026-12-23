@@ -760,7 +760,7 @@ export function settingsPanel({
         if (next) st.data = { ...st.data, ...next };
         // Drawn again when it did not save too, back on the saved number,
         // but not under a press: the next number held draws it.
-        if (!held.size) paint();
+        if (!held.size && !queued) paint();
       });
       return sent;
     };
@@ -769,11 +769,24 @@ export function settingsPanel({
     typing.set(row.id, entry.now);
   }
 
-  async function set(row, value) {
+  // Any other change goes after the ones before it have come back, so a
+  // quick second pick is made on what the first one saved.
+  let queued = 0;
+  function set(row, value) {
     // A number still held goes first.
-    if (held.size) await Promise.all([...held.values()].map((h) => h.now()));
-    const next = await change(row, value);
-    if (next) { st.data = { ...st.data, ...next }; paint(); }
+    for (const h of [...held.values()]) h.now();
+    queued++;
+    sent = sent.then(async () => {
+      let next = null;
+      try { next = await change(row, value); } catch (_) { next = null; }
+      queued--;
+      if (next) st.data = { ...st.data, ...next };
+      // One that was not saved goes back to the saved value, but what was
+      // typed stays to be put right. The last change on its way draws.
+      const typed = ['text', 'template', 'json'].includes(row.kind);
+      if (!queued && !typing.size && (next || !typed)) paint();
+    });
+    return sent;
   }
 
   function rowFor(row, data) {
