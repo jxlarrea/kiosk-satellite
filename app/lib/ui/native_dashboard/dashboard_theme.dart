@@ -607,9 +607,9 @@ class DashboardTheme {
       );
     }
     if (id == 'linen') {
-      // Warm paper: white cards with a soft shadow on a page a shade
-      // darker, bold lettering in a soft brown grey and quiet colors, and
-      // the same in warm charcoal at night.
+      // Warm paper: flat beige cards ([forCards]) on a lighter page with
+      // off-white controls, bold lettering in a soft brown grey and quiet
+      // colors, and the same in warm charcoal at night.
       final p = dark ? _linenDark : _linenLight;
       return DashboardTheme._(
         id: 'linen',
@@ -813,7 +813,7 @@ class DashboardTheme {
   /// track. The color of what they drive is left to the icons.
   DashboardControls get _linenControls {
     final solid = card.withValues(alpha: 1);
-    final on = Color.lerp(text, solid, .15)!;
+    final on = Color.lerp(text, solid, dark ? .35 : .15)!;
     return DashboardControls(
       roundness: .35,
       maxRadius: 16,
@@ -833,82 +833,54 @@ class DashboardTheme {
     );
   }
 
-  /// The soft shadow under a Linen card, or under an icon chip or a control
-  /// when [small]. None on another skin.
-  List<BoxShadow> linenShadow({bool small = false}) => !linen
+  /// The soft shadow under an icon chip or a control on Linen. None on
+  /// another skin.
+  List<BoxShadow> get linenShadow => !linen
       ? const []
       : daylightShadow
-      ? [
-          const BoxShadow(
+      ? const [
+          BoxShadow(
             color: Color(0x0F3C3228),
             offset: Offset(0, 1),
             blurRadius: 2,
           ),
-          small
-              ? const BoxShadow(
-                  color: Color(0x1A3C3228),
-                  offset: Offset(0, 2),
-                  blurRadius: 6,
-                  spreadRadius: -2,
-                )
-              : const BoxShadow(
-                  color: Color(0x1F3C3228),
-                  offset: Offset(0, 4),
-                  blurRadius: 10,
-                  spreadRadius: -4,
-                ),
+          BoxShadow(
+            color: Color(0x1A3C3228),
+            offset: Offset(0, 2),
+            blurRadius: 6,
+            spreadRadius: -2,
+          ),
         ]
-      : [
-          const BoxShadow(
+      : const [
+          BoxShadow(
             color: Color(0x4D000000),
             offset: Offset(0, 1),
             blurRadius: 2,
           ),
-          small
-              ? const BoxShadow(
-                  color: Color(0x73000000),
-                  offset: Offset(0, 3),
-                  blurRadius: 7,
-                  spreadRadius: -3,
-                )
-              : const BoxShadow(
-                  color: Color(0x80000000),
-                  offset: Offset(0, 6),
-                  blurRadius: 14,
-                  spreadRadius: -6,
-                ),
+          BoxShadow(
+            color: Color(0x73000000),
+            offset: Offset(0, 3),
+            blurRadius: 7,
+            spreadRadius: -3,
+          ),
         ];
 
   /// Whether what lies behind the cards is light, whatever color a card of
   /// its own background has.
   bool get daylightShadow => background.computeLuminance() > .4;
 
-  /// The theme a card of [type] draws on: the skin's own, but on Linen a
-  /// flat fill for the cards that only say what something is, which leaves
-  /// the white cards to the ones with controls and content.
-  DashboardTheme forCardType(String type) {
+  /// The theme the cards of a dashboard draw on: the skin's own, but on
+  /// Linen a flat fill with the controls raised on it, the same for every
+  /// card and the navigation bar. The skin's own card color is left to the
+  /// dialogs.
+  DashboardTheme get forCards {
     // A card on a sheet or in a stack with a color of its own keeps it.
     if (!linen || card != _palette.card) return this;
-    if (type == 'navigation') {
-      return _copy(
-        card: dark ? const Color(0xFF22211E) : const Color(0xFFF0EEEA),
-        box: dark ? const Color(0xFF3A3936) : const Color(0xFFFFFFFF),
-      );
-    }
-    return const {
-          'tile',
-          'button',
-          'sensor',
-          'statistic',
-          'pill',
-          'badges',
-        }.contains(type)
-        ? _copy(
-            card: dark ? const Color(0xFF22211F) : const Color(0xFFEDEAE6),
-            box: dark ? const Color(0xFF3A3936) : const Color(0xFFFFFFFF),
-            lifted: true,
-          )
-        : this;
+    return _copy(
+      card: dark ? const Color(0xFF22211F) : const Color(0xFFEDEAE6),
+      box: dark ? const Color(0xFF31302D) : const Color(0xFFF8F6F3),
+      lifted: true,
+    );
   }
 
   /// This theme for a card with Show card background off, whose parts lie
@@ -920,7 +892,7 @@ class DashboardTheme {
     if (linen) {
       return _copy(
         card: background,
-        box: dark ? const Color(0xFF3A3936) : const Color(0xFFFFFFFF),
+        box: dark ? const Color(0xFF31302D) : const Color(0xFFEDEAE6),
         lifted: true,
       );
     }
@@ -1012,12 +984,8 @@ class DashboardTheme {
                 )
               : null,
           borderRadius: BorderRadius.circular(radius),
-          // A Linen tile is a flat fill with no edge. Its cards have a
-          // hairline and a soft shadow.
-          border: linen
-              ? (lifted ? null : Border.all(color: cardBorder, width: .5))
-              : Border.all(color: cardBorder),
-          boxShadow: linen && !lifted ? linenShadow() : null,
+          // A Linen card is a flat fill with no edge.
+          border: linen ? null : Border.all(color: cardBorder),
         );
 
   /// This theme on a card of its own [color], a card's `background_color`:
@@ -1498,7 +1466,7 @@ class LiftedControl extends StatelessWidget {
             // Under a fill that is see-through, so the shadow is not.
             color: theme.card.withValues(alpha: 1),
             borderRadius: corners,
-            boxShadow: theme.linenShadow(small: true),
+            boxShadow: theme.linenShadow,
           ),
           child: child,
         )

@@ -457,7 +457,7 @@ class _DashboardCardViewState extends State<DashboardCardView> {
         ? scope.theme.onCard(color)
         : framed
         ? scope.theme
-        : scope.theme.forCardType(card.type);
+        : scope.theme.forCards;
     Widget view = _byType(
       card,
       identical(theme, scope.theme) ? scope : scope.withTheme(theme),
@@ -1061,8 +1061,8 @@ class CardDisc extends StatelessWidget {
   Widget build(BuildContext context) {
     final d = size ?? scope.metrics.disc;
     final t = scope.theme, ctl = t.controls;
-    // Linen's is a rounded square, raised on a flat tile and flat on a
-    // raised card, with a light tint of the color when lit.
+    // Linen's is a rounded square, raised on a card in the skin's color and
+    // flat on one of its own color, with a light tint of the color when lit.
     if (t.linen) {
       return Container(
         width: d,
@@ -1071,7 +1071,7 @@ class CardDisc extends StatelessWidget {
         decoration: BoxDecoration(
           color: active ? t.soft(color) : t.box,
           borderRadius: BorderRadius.circular(d * linenChipRound),
-          boxShadow: t.lifted ? t.linenShadow(small: true) : null,
+          boxShadow: t.lifted ? t.linenShadow : null,
         ),
         child: MdiIcon(
           name: icon,

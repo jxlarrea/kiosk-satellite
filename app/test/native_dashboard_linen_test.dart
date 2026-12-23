@@ -221,26 +221,54 @@ void main() {
   };
 
   group('the skin', () {
-    testWidgets('it keeps white for the cards with controls', (tester) async {
-      await pump(tester, {'type': 'tile', 'entity': 'light.sofa'});
+    testWidgets('every card and the navigation bar have one color', (
+      tester,
+    ) async {
+      for (final brightness in Brightness.values) {
+        final colors = <Color?>{};
+        for (final card in <Map<String, Object?>>[
+          {'type': 'tile', 'entity': 'light.sofa'},
+          {'type': 'button', 'entity': 'light.sofa'},
+          {'type': 'light', 'entity': 'light.sofa'},
+          {
+            'type': 'entities',
+            'entities': ['light.sofa'],
+          },
+          {'type': 'clock'},
+          {
+            'type': 'navigation',
+            'items': [
+              {'name': 'Home', 'icon': 'mdi:home'},
+            ],
+          },
+        ]) {
+          await pump(tester, card, brightness: brightness);
+          final looks = tester
+              .widgetList<DecoratedBox>(
+                find.descendant(
+                  of: find.byType(DashboardCardView),
+                  matching: find.byType(DecoratedBox),
+                ),
+              )
+              .map((d) => d.decoration)
+              .whereType<BoxDecoration>()
+              .where((d) => d.color == theme.forCards.card);
+          expect(looks, isNotEmpty, reason: '${card['type']}');
+          expect(looks.first.border, isNull, reason: '${card['type']}');
+          expect(looks.first.boxShadow, isNull, reason: '${card['type']}');
+          colors.add(looks.first.color);
+        }
+        expect(colors, hasLength(1));
+      }
       expect(theme.id, 'linen');
       expect(theme.fontFamily, 'Montserrat');
-      expect(theme.card, const Color(0xFFFFFFFF));
-      for (final type in ['tile', 'button', 'sensor', 'statistic', 'pill']) {
-        final flat = theme.forCardType(type);
-        expect(flat.card, isNot(theme.card), reason: type);
-        expect(flat.lifted, isTrue, reason: type);
-        expect(flat.controls.lifted, isTrue, reason: type);
-      }
-      for (final type in ['light', 'cover', 'thermostat', 'entities']) {
-        expect(theme.forCardType(type), theme, reason: type);
-      }
+      expect(theme.forCards.controls.lifted, isTrue);
       // A card in a stack or a popup of its own color keeps that color.
       final sheet = theme.onSheet(const Color(0xFF33557A));
-      expect(sheet.forCardType('tile').card, sheet.card);
-      // Another skin's cards are all the same.
+      expect(sheet.forCards.card, sheet.card);
+      // Another skin's cards are as the skin has them.
       final other = DashboardTheme.of(context);
-      expect(other.forCardType('tile'), same(other));
+      expect(other.forCards, same(other));
     });
 
     testWidgets('its controls are neutral and its icons colored', (
@@ -269,12 +297,7 @@ void main() {
           return x > y ? x / y : y / x;
         }
 
-        for (final t in [
-          theme,
-          theme.bare,
-          theme.forCardType('tile'),
-          theme.forCardType('navigation'),
-        ]) {
+        for (final t in [theme, theme.bare, theme.forCards]) {
           expect(contrast(t.text, t.card), greaterThan(4.5));
           expect(contrast(t.muted, t.card), greaterThan(4.5));
           expect(contrast(t.text, t.box), greaterThan(4.5));
@@ -440,7 +463,7 @@ void main() {
             (w) =>
                 w is DecoratedBox &&
                 w.decoration is BoxDecoration &&
-                (w.decoration as BoxDecoration).color == theme.card,
+                (w.decoration as BoxDecoration).color == theme.forCards.card,
           ),
         )
         .evaluate()
@@ -644,8 +667,15 @@ void main() {
           }
           expect(tester.takeException(), isNull, reason: '$skin $type');
         }
-        // A raised card keeps its controls flat.
+        // The same with its background. On a color of its own they are flat.
         await pump(tester, card, skin: 'linen', width: 360);
+        expect(shadows, findsWidgets, reason: type);
+        await pump(
+          tester,
+          {...card, 'background_color': 'red'},
+          skin: 'linen',
+          width: 360,
+        );
         expect(shadows, findsNothing, reason: type);
       }
     });

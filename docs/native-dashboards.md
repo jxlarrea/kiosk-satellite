@@ -1029,7 +1029,7 @@ The **Glass** skin draws its cards and the more info dialog as thick glass. A ca
 
 The **Wood** skin draws its cards as panels of wood on a wooden page: walnut on a slightly darker page in the app's dark theme and pale maple on oak in its light one. Each card has its own stretch of grain, a soft shadow under it and a lit upper left edge. Buttons, sliders and switches are cut into the wood and fill with color when on. The more info dialog, popups and option lists are panels of the same wood over the page. Pick a color, a [gradient](#gradients) or an image under **Background** to put the wooden cards over that instead.
 
-The **Linen** skin has warm white and beige by day and charcoal at night, with bold lettering in the Montserrat font. Cards with controls and content, such as a Light, a Cover or a Thermostat card, are white and raised. Cards that say what something is, such as Tile, Button and Sensor, are flat and beige. Buttons and sliders are neutral, and the color of what they control is in the icons. Give a graph's lines a color by name, such as `blue` or `red`, to have them in the skin's own shades.
+The **Linen** skin has warm white and beige by day and charcoal at night, with bold lettering in the Montserrat font. All cards and the navigation bar are flat and have the same color. Buttons and sliders are raised and neutral, and the color of what they control is in the icons. Give a graph's lines a color by name, such as `blue` or `red`, to have them in the skin's own shades.
 
 ### Gradients
 
