@@ -7,7 +7,7 @@
 /// navigates (the navCapture flag the kiosk screen pushes), to the
 /// frontmost WebView over the bare dashboard. Left used to open the
 /// drawer from here, which left a remote-driven card no way to move left
-/// (issue #745); back opens it now (see back_nav.dart). The kiosk screen
+/// (issue #745); back opens Quick Controls now (see back_nav.dart). The kiosk screen
 /// asks this table what an arriving press means where the UI currently
 /// stands, and leaves everything it can to the framework's own focus
 /// traversal (arrows walk the focusable rows, select taps the focused
@@ -74,18 +74,20 @@ enum KeyNavAction {
   /// also land somewhere behind it.
   swallow,
 
-  /// The drawer is open (an edge swipe opened it) but holds no focus yet:
-  /// focus its first entry so the arrows have somewhere to start.
-  focusDrawer,
+  /// Quick Controls is up but holds no focus, or holds it with no ring
+  /// drawn: the press shows where the arrows start and does nothing else.
+  focusMenu,
 }
 
 /// The decision for one navigation key, from where the UI stands.
 ///
 /// [overlayUp] is any surface out of the feature's scope sitting over the
-/// kiosk: the app launcher, a camera view, a rotation page. [routeCovered]
+/// kiosk: the app launcher, a camera view, a rotation page. [menuOpen] is
+/// Quick Controls, and [menuFocused] that one of its controls holds focus
+/// with its ring drawn. [routeCovered]
 /// is any route pushed over the kiosk screen — the settings route, a
 /// dialog, a picker — each a focus scope of its own that the framework's
-/// traversal bootstraps and walks by itself; grabbing the drawer's focus
+/// traversal bootstraps and walks by itself; grabbing Quick Controls' focus
 /// from under an "Exit Application" confirm would send the arrows behind
 /// the modal.
 KeyNavAction decideNavKey({
@@ -94,8 +96,8 @@ KeyNavAction decideNavKey({
   bool nowPlayingControls = false,
   required bool overlayUp,
   required bool routeCovered,
-  required bool drawerOpen,
-  required bool drawerFocused,
+  required bool menuOpen,
+  required bool menuFocused,
 }) {
   // Lockdown swallows keys like its shield swallows touches: nothing on
   // screen may answer.
@@ -107,8 +109,8 @@ KeyNavAction decideNavKey({
     return nowPlayingControls ? KeyNavAction.pass : KeyNavAction.swallow;
   }
   if (overlayUp || routeCovered) return KeyNavAction.pass;
-  if (drawerOpen) {
-    return drawerFocused ? KeyNavAction.pass : KeyNavAction.focusDrawer;
+  if (menuOpen) {
+    return menuFocused ? KeyNavAction.pass : KeyNavAction.focusMenu;
   }
   // Over the bare kiosk the keys belong to the WebView. One that reaches
   // Flutter anyway (no WebView to take it) is consumed, or a focus search

@@ -10,8 +10,8 @@ void main() {
     bool screensaverActive = false,
     bool overlayUp = false,
     bool routeCovered = false,
-    bool drawerOpen = false,
-    bool drawerFocused = false,
+    bool menuOpen = false,
+    bool menuFocused = false,
     bool nowPlayingControls = false,
   }) => decideNavKey(
     lockdown: lockdown,
@@ -19,8 +19,8 @@ void main() {
     nowPlayingControls: nowPlayingControls,
     overlayUp: overlayUp,
     routeCovered: routeCovered,
-    drawerOpen: drawerOpen,
-    drawerFocused: drawerFocused,
+    menuOpen: menuOpen,
+    menuFocused: menuFocused,
   );
 
   group('decideNavKey', () {
@@ -61,26 +61,28 @@ void main() {
       expect(decide(screensaverActive: true), KeyNavAction.swallow);
     });
 
-    test('an open drawer without focus gets focused first', () {
-      expect(decide(drawerOpen: true), KeyNavAction.focusDrawer);
+    test('Quick Controls without focus gets focused first', () {
+      expect(decide(menuOpen: true), KeyNavAction.focusMenu);
     });
 
-    test('an open, focused drawer leaves the arrows to focus traversal', () {
-      expect(decide(drawerOpen: true, drawerFocused: true), KeyNavAction.pass);
+    test('focused Quick Controls leaves the arrows to focus traversal', () {
+      expect(decide(menuOpen: true, menuFocused: true), KeyNavAction.pass);
     });
 
     test('a covering route - settings, a dialog - owns its keys', () {
       expect(decide(routeCovered: true), KeyNavAction.pass);
-      expect(decide(routeCovered: true, drawerOpen: true), KeyNavAction.pass);
+      expect(decide(routeCovered: true, menuOpen: true), KeyNavAction.pass);
     });
 
     test('launcher, camera view and rotation pages are left alone', () {
       expect(decide(overlayUp: true), KeyNavAction.pass);
+      // Over Quick Controls too: its focus is not the one to move.
+      expect(decide(overlayUp: true, menuOpen: true), KeyNavAction.pass);
     });
 
-    test('screensaver outranks an open drawer left behind it', () {
+    test('screensaver outranks Quick Controls left behind it', () {
       expect(
-        decide(screensaverActive: true, drawerOpen: true, drawerFocused: true),
+        decide(screensaverActive: true, menuOpen: true, menuFocused: true),
         KeyNavAction.swallow,
       );
     });

@@ -305,6 +305,13 @@ class KioskManager extends Manager with WidgetsBindingObserver {
   /// with a tap action. Never under Blackout, which shows nothing to tap.
   final glanceThroughShield = ValueNotifier<bool>(false);
 
+  /// Whether the last input was a navigation key and not a touch. Quick
+  /// Controls draws its focus ring only while this holds, so a tablet used
+  /// by touch never shows one. Flutter's own highlight mode does not do
+  /// here: a volume key or a back gesture's key press turns it on, and the
+  /// keys the dashboard page takes never reach it.
+  final keysDriving = ValueNotifier<bool>(false);
+
   bool get _glanceThrough =>
       lockdownActive &&
       _screensaverUp &&
@@ -989,6 +996,7 @@ class KioskManager extends Manager with WidgetsBindingObserver {
         // A dpad press MainActivity handed to the dashboard: activity,
         // like the keys and touches Flutter sees itself.
         case 'pageKey':
+          keysDriving.value = true;
           bus.publish(const ActivityDetected(source: 'key'));
         case 'userInput':
           bus.publish(const UserInputObserved());

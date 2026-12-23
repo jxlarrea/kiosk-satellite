@@ -2,6 +2,11 @@
 
 All notable changes to Kiosk Satellite are documented here. Full release notes for each version are available on the [releases page](https://github.com/jxlarrea/kiosk-satellite/releases).
 
+## Unreleased
+
+### Fixed
+- **Quick Controls with a TV remote.** Back on a remote opened Quick Controls, but the arrows did nothing there and no item could be started. The arrows now move through every control, with a ring around the one you are on. Select activates it. It works the same with a D-pad or a keyboard. The ring only shows while keys are used, so nothing changes on a touchscreen. See [Using a remote or a keyboard](https://github.com/jxlarrea/kiosk-satellite/blob/main/docs/drawer-menu.md#using-a-remote-or-a-keyboard).
+
 ## v2026.12.33 - 2026-12-23
 
 ### Added

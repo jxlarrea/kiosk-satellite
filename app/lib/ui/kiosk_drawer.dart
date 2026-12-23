@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
@@ -33,7 +34,11 @@ class KioskDrawer extends StatelessWidget {
     this.restricted = false,
     this.tiles = true,
     this.onUnlock,
+    this.focus,
   });
+
+  /// The scope a remote's arrows walk (see [focusQuickControls]).
+  final FocusScopeNode? focus;
 
   /// Compass navigation's Menu view: the same items as tiles across the
   /// screen instead of rows in a pane (see [_tilesView]).
@@ -712,6 +717,7 @@ extension _MenuView on KioskDrawer {
     // locked kiosk.
     final Widget? settings = items.contains('settings')
         ? _MenuCard(
+            keys: c.kiosk.keysDriving,
             icon: Icons.settings_outlined,
             label: strings.commonSettings,
             onTap: () {
@@ -721,6 +727,7 @@ extension _MenuView on KioskDrawer {
           )
         : restricted && onUnlock != null
         ? _MenuCard(
+            keys: c.kiosk.keysDriving,
             icon: Icons.lock_outline,
             label: strings.commonSettings,
             onTap: onUnlock!,
@@ -735,23 +742,32 @@ extension _MenuView on KioskDrawer {
       for (final id in listed)
         if (drawerPowerItems.contains(id)) _row(context, id, divided: false),
     ];
+    // A ring around the whole switch would not say which of its buttons the
+    // remote is on, so each icon has its own.
+    Widget themeIcon(IconData icon) => _FocusRing(
+      keys: c.kiosk.keysDriving,
+      ofParent: true,
+      radius: 14,
+      outset: 5,
+      child: Icon(icon),
+    );
     final theming = items.contains('theme')
         ? SegmentedButton<String>(
             showSelectedIcon: false,
             segments: [
               ButtonSegment(
                 value: 'dark',
-                icon: const Icon(Icons.dark_mode_outlined),
+                icon: themeIcon(Icons.dark_mode_outlined),
                 tooltip: strings.drawerThemeDark,
               ),
               ButtonSegment(
                 value: 'light',
-                icon: const Icon(Icons.light_mode_outlined),
+                icon: themeIcon(Icons.light_mode_outlined),
                 tooltip: strings.drawerThemeLight,
               ),
               ButtonSegment(
                 value: 'system',
-                icon: const Icon(Icons.brightness_auto_outlined),
+                icon: themeIcon(Icons.brightness_auto_outlined),
                 tooltip: strings.drawerThemeAndroid,
               ),
             ],
@@ -772,26 +788,29 @@ extension _MenuView on KioskDrawer {
         ? null
         : ValueListenableBuilder<UpdateInfo?>(
             valueListenable: c.update.available,
-            builder: (context, info, _) => info == null
-                ? TextButton(
-                    style: footStyle,
-                    onPressed: () => _checkNow(context),
-                    child: Text(
-                      strings.drawerVersion(
-                        c.device.buildNumber.isEmpty
-                            ? c.device.appVersion
-                            : '${c.device.appVersion} (${c.device.buildNumber})',
+            builder: (context, info, _) => _FocusRing(
+              keys: c.kiosk.keysDriving,
+              child: info == null
+                  ? TextButton(
+                      style: footStyle,
+                      onPressed: () => _checkNow(context),
+                      child: Text(
+                        strings.drawerVersion(
+                          c.device.buildNumber.isEmpty
+                              ? c.device.appVersion
+                              : '${c.device.appVersion} (${c.device.buildNumber})',
+                        ),
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: scheme.onSurfaceVariant,
+                        ),
                       ),
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: scheme.onSurfaceVariant,
-                      ),
+                    )
+                  : FilledButton.tonalIcon(
+                      onPressed: () => _offerUpdate(context, info),
+                      icon: const Icon(Icons.system_update_outlined),
+                      label: Text(strings.drawerUpdateAvailable),
                     ),
-                  )
-                : FilledButton.tonalIcon(
-                    onPressed: () => _offerUpdate(context, info),
-                    icon: const Icon(Icons.system_update_outlined),
-                    label: Text(strings.drawerUpdateAvailable),
-                  ),
+            ),
           );
     final locked = c.kiosk.locked && restricted
         ? Chip(
@@ -809,7 +828,7 @@ extension _MenuView on KioskDrawer {
             side: BorderSide.none,
           )
         : null;
-    return Material(
+    final page = Material(
       color: scheme.surface,
       child: SafeArea(
         child: LayoutBuilder(
@@ -977,7 +996,11 @@ extension _MenuView on KioskDrawer {
                       children: [
                         Expanded(child: title),
                         ?locked,
-                        CompassProfileSwitcherPill(container: c),
+                        _FocusRing(
+                          keys: c.kiosk.keysDriving,
+                          radius: 24,
+                          child: CompassProfileSwitcherPill(container: c),
+                        ),
                       ],
                     ),
                   ),
@@ -1000,6 +1023,10 @@ extension _MenuView on KioskDrawer {
         ),
       ),
     );
+    final scope = focus;
+    return scope == null
+        ? page
+        : _MenuFocus(scope: scope, keys: c.kiosk.keysDriving, child: page);
   }
 
   /// One item of the Quick Controls view: a quick control pill, a page
@@ -1013,10 +1040,20 @@ extension _MenuView on KioskDrawer {
     required VoidCallback onTap,
   }) {
     if (drawerPowerItems.contains(id)) {
-      return _MenuLink(icon: icon, label: label, onTap: onTap);
+      return _MenuLink(
+        keys: c.kiosk.keysDriving,
+        icon: icon,
+        label: label,
+        onTap: onTap,
+      );
     }
     if (_opensPage(id)) {
-      return _MenuCard(icon: icon, label: label, onTap: onTap);
+      return _MenuCard(
+        keys: c.kiosk.keysDriving,
+        icon: icon,
+        label: label,
+        onTap: onTap,
+      );
     }
     final strings = l10n(context);
     bool? on;
@@ -1032,6 +1069,7 @@ extension _MenuView on KioskDrawer {
         name = strings.compassBatterySaver;
     }
     return _MenuPill(
+      keys: c.kiosk.keysDriving,
       icon: icon,
       label: name,
       onTap: onTap,
@@ -1116,6 +1154,7 @@ Widget _menuGlyph(Object icon, double size, Color color) => icon is String
 /// its disc turns light.
 class _MenuPill extends StatelessWidget {
   const _MenuPill({
+    required this.keys,
     required this.icon,
     required this.label,
     required this.onTap,
@@ -1123,6 +1162,7 @@ class _MenuPill extends StatelessWidget {
     this.state,
   });
 
+  final ValueListenable<bool> keys;
   final Object icon;
   final String label;
   final VoidCallback onTap;
@@ -1138,51 +1178,56 @@ class _MenuPill extends StatelessWidget {
     return Semantics(
       toggled: on,
       button: true,
-      child: Material(
-        color: lit ? scheme.primary : scheme.surfaceContainer,
-        borderRadius: BorderRadius.circular(20),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: Row(
-              spacing: 12,
-              children: [
-                _MenuDisc(
-                  icon: icon,
-                  size: 36,
-                  color: lit ? scheme.onPrimary : null,
-                  glyph: lit ? scheme.primary : null,
-                ),
-                Expanded(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        label,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.titleSmall?.copyWith(
-                          fontWeight: FontWeight.w600,
-                          color: ink,
-                        ),
-                      ),
-                      if (state != null)
+      child: _FocusRing(
+        keys: keys,
+        child: Material(
+          color: lit ? scheme.primary : scheme.surfaceContainer,
+          borderRadius: BorderRadius.circular(20),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: onTap,
+            // The ring marks the focus.
+            focusColor: Colors.transparent,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: Row(
+                spacing: 12,
+                children: [
+                  _MenuDisc(
+                    icon: icon,
+                    size: 36,
+                    color: lit ? scheme.onPrimary : null,
+                    glyph: lit ? scheme.primary : null,
+                  ),
+                  Expanded(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
                         Text(
-                          state!,
+                          label,
                           maxLines: 1,
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: lit
-                                ? scheme.onPrimary.withValues(alpha: 0.8)
-                                : scheme.onSurfaceVariant,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.titleSmall?.copyWith(
+                            fontWeight: FontWeight.w600,
+                            color: ink,
                           ),
                         ),
-                    ],
+                        if (state != null)
+                          Text(
+                            state!,
+                            maxLines: 1,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: lit
+                                  ? scheme.onPrimary.withValues(alpha: 0.8)
+                                  : scheme.onSurfaceVariant,
+                            ),
+                          ),
+                      ],
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
@@ -1195,11 +1240,13 @@ class _MenuPill extends StatelessWidget {
 /// glyph over its name.
 class _MenuCard extends StatelessWidget {
   const _MenuCard({
+    required this.keys,
     required this.icon,
     required this.label,
     required this.onTap,
   });
 
+  final ValueListenable<bool> keys;
   final Object icon;
   final String label;
   final VoidCallback onTap;
@@ -1208,47 +1255,51 @@ class _MenuCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    return Material(
-      color: scheme.surfaceContainer,
-      borderRadius: BorderRadius.circular(20),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: LayoutBuilder(
-          builder: (context, box) {
-            final small = box.maxWidth < 100;
-            final style =
-                (small
-                        ? theme.textTheme.labelMedium
-                        : theme.textTheme.titleSmall)
-                    ?.copyWith(fontWeight: FontWeight.w500, height: 1.2);
-            // Room for two lines under every disc, so the discs line up
-            // across the row whether a name wraps or not.
-            final labelHeight = (style?.fontSize ?? 14) * 1.2 * 2;
-            return Padding(
-              padding: const EdgeInsets.all(8),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                spacing: small ? 6 : 10,
-                children: [
-                  _MenuDisc(
-                    icon: icon,
-                    size: (box.maxWidth * 0.4).clamp(32.0, 56.0),
-                  ),
-                  SizedBox(
-                    height: labelHeight,
-                    child: Text(
-                      label,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      textAlign: TextAlign.center,
-                      style: style,
+    return _FocusRing(
+      keys: keys,
+      child: Material(
+        color: scheme.surfaceContainer,
+        borderRadius: BorderRadius.circular(20),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          focusColor: Colors.transparent,
+          child: LayoutBuilder(
+            builder: (context, box) {
+              final small = box.maxWidth < 100;
+              final style =
+                  (small
+                          ? theme.textTheme.labelMedium
+                          : theme.textTheme.titleSmall)
+                      ?.copyWith(fontWeight: FontWeight.w500, height: 1.2);
+              // Room for two lines under every disc, so the discs line up
+              // across the row whether a name wraps or not.
+              final labelHeight = (style?.fontSize ?? 14) * 1.2 * 2;
+              return Padding(
+                padding: const EdgeInsets.all(8),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  spacing: small ? 6 : 10,
+                  children: [
+                    _MenuDisc(
+                      icon: icon,
+                      size: (box.maxWidth * 0.4).clamp(32.0, 56.0),
                     ),
-                  ),
-                ],
-              ),
-            );
-          },
+                    SizedBox(
+                      height: labelHeight,
+                      child: Text(
+                        label,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        textAlign: TextAlign.center,
+                        style: style,
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            },
+          ),
         ),
       ),
     );
@@ -1258,11 +1309,13 @@ class _MenuCard extends StatelessWidget {
 /// Restart Device and Exit Application, quiet at the foot of the menu.
 class _MenuLink extends StatelessWidget {
   const _MenuLink({
+    required this.keys,
     required this.icon,
     required this.label,
     required this.onTap,
   });
 
+  final ValueListenable<bool> keys;
   final Object icon;
   final String label;
   final VoidCallback onTap;
@@ -1270,17 +1323,162 @@ class _MenuLink extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = Theme.of(context).colorScheme.error;
-    return TextButton.icon(
-      onPressed: onTap,
-      style: TextButton.styleFrom(
-        foregroundColor: color,
-        padding: const EdgeInsets.symmetric(horizontal: 8),
-        minimumSize: const Size(0, 40),
-        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-        visualDensity: VisualDensity.compact,
+    return _FocusRing(
+      keys: keys,
+      child: TextButton.icon(
+        onPressed: onTap,
+        style: TextButton.styleFrom(
+          foregroundColor: color,
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          minimumSize: const Size(0, 40),
+          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          visualDensity: VisualDensity.compact,
+        ),
+        icon: _menuGlyph(icon, 20, color),
+        label: Text(label),
       ),
-      icon: _menuGlyph(icon, 20, color),
-      label: Text(label),
     );
   }
+}
+
+/// Focus the first control of Quick Controls, for a remote's arrows to
+/// start from. The first below the header: the profile switcher up there
+/// is one press up. A control that already holds focus keeps it.
+void focusQuickControls(FocusScopeNode scope) {
+  final held = scope.focusedChild;
+  if (held != null) {
+    held.requestFocus();
+    return;
+  }
+  final nodes = ReadingOrderTraversalPolicy()
+      .sortDescendants(scope.traversalDescendants, scope)
+      .toList();
+  if (nodes.isEmpty) return;
+  final first = nodes.firstWhere(
+    (node) =>
+        node.context
+            ?.findAncestorWidgetOfExactType<CompassProfileSwitcherPill>() ==
+        null,
+    orElse: () => nodes.first,
+  );
+  first.requestFocus();
+  if (first.context case final context?) {
+    Scrollable.ensureVisible(
+      context,
+      alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtStart,
+    );
+  }
+}
+
+/// Holds Quick Controls' focus scope, and focuses its first control when
+/// the view opens on a kiosk driven with a remote. One driven by touch
+/// leaves the focus where it was.
+class _MenuFocus extends StatefulWidget {
+  const _MenuFocus({
+    required this.scope,
+    required this.keys,
+    required this.child,
+  });
+
+  final FocusScopeNode scope;
+  final ValueListenable<bool> keys;
+  final Widget child;
+
+  @override
+  State<_MenuFocus> createState() => _MenuFocusState();
+}
+
+class _MenuFocusState extends State<_MenuFocus> {
+  @override
+  void initState() {
+    super.initState();
+    if (!widget.keys.value) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      // Never from under a dialog or Settings.
+      if (!mounted || !(ModalRoute.of(context)?.isCurrent ?? true)) return;
+      focusQuickControls(widget.scope);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      FocusScope(node: widget.scope, child: widget.child);
+}
+
+/// The ring that shows which control a remote is on. Only drawn while keys
+/// and not touches drive the kiosk, over the control so nothing moves.
+class _FocusRing extends StatelessWidget {
+  const _FocusRing({
+    required this.keys,
+    required this.child,
+    this.radius = 20,
+    this.outset = 0,
+    this.ofParent = false,
+  });
+
+  final ValueListenable<bool> keys;
+  final Widget child;
+  final double radius;
+
+  /// How far outside [child] the ring is drawn.
+  final double outset;
+
+  /// Follow the focus of the control [child] is in, not of one inside it.
+  final bool ofParent;
+
+  @override
+  Widget build(BuildContext context) {
+    final ring = Builder(
+      builder: (context) {
+        final focused = Focus.of(context).hasFocus;
+        return ValueListenableBuilder<bool>(
+          valueListenable: keys,
+          child: child,
+          builder: (context, driving, child) => CustomPaint(
+            foregroundPainter: focused && driving
+                ? _RingPainter(
+                    color: Theme.of(context).colorScheme.onSurface,
+                    radius: radius,
+                    outset: outset,
+                  )
+                : null,
+            child: child,
+          ),
+        );
+      },
+    );
+    return ofParent
+        ? ring
+        : Focus(canRequestFocus: false, skipTraversal: true, child: ring);
+  }
+}
+
+class _RingPainter extends CustomPainter {
+  const _RingPainter({
+    required this.color,
+    required this.radius,
+    required this.outset,
+  });
+
+  final Color color;
+  final double radius;
+  final double outset;
+
+  static const _width = 3.0;
+
+  @override
+  void paint(Canvas canvas, Size size) => canvas.drawRRect(
+    RRect.fromRectAndRadius(
+      (Offset.zero & size).inflate(outset - _width / 2),
+      Radius.circular(radius - _width / 2),
+    ),
+    Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = _width
+      ..color = color,
+  );
+
+  @override
+  bool shouldRepaint(_RingPainter old) =>
+      old.color != color || old.radius != radius || old.outset != outset;
 }

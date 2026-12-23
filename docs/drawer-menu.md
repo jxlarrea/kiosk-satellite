@@ -4,6 +4,10 @@ The **Quick Controls** view in [Compass navigation](navigation.md) holds the sho
 
 While [Kiosk Mode](kiosk.md) is locked without an active admin user, the exit gesture and PIN unlock full Quick Controls. Turning on **Allow Quick Controls while locked** under **Settings > Kiosk Mode** keeps a restricted Quick Controls view in the Compass layout showing only the items allowed by the active user's role (or the **Guest** role when nobody is signed in), with **Settings** locked behind the PIN.
 
+## Using a Remote or a Keyboard
+
+On a device with a remote, such as a Fire TV or an Android TV box, press Back at the center view to open Quick Controls. Press the arrows to move between the controls and Select or Enter to activate the one with the ring around it. If no ring shows yet, the first press shows it. Press Back again to close Quick Controls.
+
 ## Choosing the Entries
 
 Navigate to **Settings > Navigation > Quick Controls items** or **Settings > Device > Quick Controls items** in the **User Interface** group. The same row is available in the remote admin. It opens a picker with every entry Quick Controls can show:
