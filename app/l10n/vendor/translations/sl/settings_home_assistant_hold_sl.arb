@@ -1,0 +1,12 @@
+{
+  "@@locale": "sl",
+  "settingHaHoldModeTitle": "Način zadržanja",
+  "settingHaHoldModeDescription": "Ohrani trenutni pogled na zaslonu. Dokler ne izklopite načina zadržanja, so ohranjevalnik zaslona, menjavanje pogledov nadzorne plošče in časovnik za vrnitev na domači pogled začasno ustavljeni.",
+  "settingHaHoldReleaseMinutesTitle": "Samodejno končaj zadržanje po",
+  "settingHaHoldReleaseMinutesDescription": "Po nastavljenem času sam izklopi način zadržanja. Nastavite 0, da zadržanje traja do ročnega izklopa.",
+  "haHoldHint": "Pripetje trenutnega pogleda, samodejna sprostitev, vnos v meniju",
+  "haNever": "Nikoli",
+  "haMinutes": "{minutes} min",
+  "haHours": "{hours} h",
+  "haHoursMinutes": "{hours} h {minutes} min"
+}

@@ -1,0 +1,13 @@
+{
+  "@@locale": "sl",
+  "esphomeNearby": "Naprave v bližini",
+  "esphomeNearbySearch": "Naprave Bluetooth, ki jih zazna ta kiosk, in njihova imena, če so znana.",
+  "esphomeNearbyEmpty": "Še nič ni zaznano.",
+  "esphomeNearbyWaiting": "Še nič ni zaznano. Naprave se prikažejo tukaj, ko posrednik začne iskati.",
+  "esphomeRotating": "(spremenljiv naslov)",
+  "esphomeNearbyCount": "Prikazano od začetka seznama: {count} od {total}.",
+  "esphomeSlots": "Največje število sočasno povezanih naprav prek tega posrednika: {count}. Home Assistant povezave z dodatnimi napravami usmeri prek drugih posrednikov.",
+  "esphomeSecondsAgo": "pred {count} s",
+  "esphomeMinutesAgo": "pred {count} min",
+  "esphomeHoursAgo": "pred {count} h"
+}

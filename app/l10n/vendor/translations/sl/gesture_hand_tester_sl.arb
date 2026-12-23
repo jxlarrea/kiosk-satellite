@@ -1,0 +1,20 @@
+{
+  "@@locale": "sl",
+  "gestureTester": "Preizkus kretenj z roko",
+  "gestureOpenTester": "Odpri preizkus",
+  "gestureCameraFirst": "Najprej vklopite kamero v nastavitvah kamere.",
+  "gestureTesterHelp": "Oglejte si, katere prste prepozna kamera, da se naučite, kako držati roko.",
+  "gestureHandHelp": "Dvignite roko do višine ramen, obrnite dlan proti kameri in razprite prste. Če prst povsem upognete, se ne šteje. Če želite pokazati štiri prste, palec upognite čez dlan. Palec se šteje samo pri odprti dlani.",
+  "gestureTesterPaused": "Ko je preizkus odprt, kretnje ne sprožijo dejanj.",
+  "gestureShowHand": "Pokažite roko kameri.",
+  "gestureTesterTrigger": "Sproži: {action}",
+  "gestureNoCount": "Nobena kretnja ne uporablja tega števila.",
+  "gestureNoHand": "V kadru ni roke",
+  "gestureReadingHand": "Prepoznavanje roke",
+  "gestureNoFingers": "Noben prst ni iztegnjen",
+  "gestureHandsCount": "Število rok v kadru: {count}. Upošteva se večja roka.",
+  "gestureTesterSearch": "Sprotni prikaz prstov, ki jih prepozna kamera.",
+  "gestureHoldConfirmed": "Pridržanje potrjeno",
+  "gestureHoldProgress": "Napredek pridržanja: {progress}",
+  "gestureTesterHoldDuration": "Trajanje pridržanja: {duration}"
+}

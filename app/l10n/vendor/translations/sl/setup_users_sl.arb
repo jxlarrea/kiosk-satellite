@@ -1,0 +1,11 @@
+{
+  "@@locale": "sl",
+  "setupUsersHeading": "Kdo uporablja ta kiosk?",
+  "setupUsersLead": "Po želji zdaj uvozite osebe iz sistema Home Assistant. V razdelku Nastavitve > Uporabniki in vloge lahko kadar koli povežete koledarje, Music Assistant in Ground Control ter nastavite dovoljenja.",
+  "setupUsersHaPeople": "Osebe v sistemu Home Assistant",
+  "setupUsersSkipHint": "Preskočite ta korak, če želite obdržati en sam privzeti skrbniški profil s polnim dostopom in brez izbirnika profilov na zaslonu.",
+  "setupUsersNone": "V sistemu Home Assistant ni bilo najdenih entitet oseb. Uporabljen bo privzeti skrbniški profil, uporabnike pa lahko kadar koli dodate v razdelku Nastavitve > Uporabniki in vloge.",
+  "setupUsersDefaultHeading": "Privzeti profil",
+  "setupUsersDefaultHelp": "Aktiven je ob zagonu kioska in ko kiosk preide v nedejavnost. Na skupni stenski plošči izberite »Gost«, da omejite dostop obiskovalcev.",
+  "setupUsersGuestOption": "Gost (omejena dovoljenja)"
+}

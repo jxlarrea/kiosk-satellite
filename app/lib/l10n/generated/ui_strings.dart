@@ -23,7 +23,7 @@ class UiStrings {
   static final Map<String, Map<String, String>> _decoded = {};
   static final Map<String, Uint8List> _compressed = {};
   static Future<void>? _initializing;
-  static const Set<String> _catalogTags = <String>{'de', 'en', 'es', 'fr', 'hu', 'it', 'nl', 'pl', 'ru', 'uk', 'vi', 'zh-CN'};
+  static const Set<String> _catalogTags = <String>{'de', 'en', 'es', 'fr', 'hu', 'it', 'nl', 'pl', 'ru', 'sl', 'uk', 'vi', 'zh-CN'};
   static const Map<String, String> _baseFallbacks = <String, String>{'zh': 'zh-CN'};
   static final RegExp _placeholder = RegExp(r'\{([a-z][A-Za-z0-9]*)\}');
 
@@ -135,6 +135,7 @@ class UiStrings {
     Locale('nl'),
     Locale('pl'),
     Locale('ru'),
+    Locale('sl'),
     Locale('uk'),
     Locale('vi'),
     Locale('zh'),

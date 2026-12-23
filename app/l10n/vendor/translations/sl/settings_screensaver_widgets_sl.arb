@@ -1,0 +1,23 @@
+{
+  "@@locale": "sl",
+  "settingScreensaverWidgetsEnabledTitle": "Omogoči pripomočke ohranjevalnika zaslona",
+  "settingScreensaverWidgetsEnabledDescription": "Majhni prekrivni elementi v kotih ohranjevalnika zaslona.",
+  "settingScreensaverWidgetsTitle": "Pripomočki",
+  "settingScreensaverWidgetsDescription": "Majhni prekrivni elementi v kotih ohranjevalnika zaslona.",
+  "settingScreensaverWidgetScaleTitle": "Splošna velikost pripomočkov",
+  "settingScreensaverWidgetScaleDescription": "Prilagodi velikost vseh pripomočkov hkrati, da se bolje prilegajo vašemu zaslonu. Vsak pripomoček ohrani svojo velikost glede na druge.",
+  "settingScreensaverWidgetFontTitle": "Splošna pisava",
+  "settingScreensaverWidgetFontDescription": "Pisava za vse pripomočke. Za posamezen pripomoček lahko izberete drugo pisavo.",
+  "settingScreensaverWidgetFontWeightTitle": "Splošna debelina pisave",
+  "settingScreensaverWidgetFontWeightDescription": "Debelina pisave za vse pripomočke. Pri možnosti »Privzeto« vsaka vrstica ohrani svojo debelino pisave. Za posamezen pripomoček lahko izberete drugo debelino.",
+  "settingScreensaverWidgetTextShadowTitle": "Senca besedila",
+  "settingScreensaverWidgetTextShadowDescription": "Besedilu pripomočkov doda senco za boljšo berljivost na fotografijah.",
+  "settingScreensaverVignetteStrengthTitle": "Moč vinjete",
+  "settingScreensaverVignetteStrengthDescription": "Stopnja zatemnitve ozadja za pripomočki, da so ti berljivi tudi na svetlih fotografijah. Vrednost 0 izklopi zatemnitev.",
+  "screensaverOverlayWidgetsEmpty": "Še ni pripomočkov",
+  "screensaverOverlayShow": "Pokaži ta pripomoček",
+  "screensaverOverlayRemove": "Odstrani pripomoček",
+  "screensaverOverlayAdd": "Dodaj pripomoček",
+  "screensaverOverlayAddHelp": "Majhna ura, vreme, baterija ali entiteta v kotu.",
+  "screensaverOverlayWidgetsHint": "Prekrivni elementi v kotih in njihova velikost"
+}

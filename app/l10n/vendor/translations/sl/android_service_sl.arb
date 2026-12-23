@@ -1,0 +1,13 @@
+{
+  "@@locale": "sl",
+  "androidServiceChannelHelp": "Prikazano, ko storitev Kiosk Satellite skrbi, da aplikacija deluje tudi ob izklopljenem zaslonu ali kadar je v ospredju druga aplikacija.",
+  "androidServiceListening": "posluša aktivacijsko besedo",
+  "androidServiceRtspAudio": "zvok mikrofona RTSP je omogočen",
+  "androidServiceEsphome": "deluje kot strežnik ESPHome",
+  "androidServiceBluetooth": "posreduje podatke naprav Bluetooth",
+  "androidServiceCamera": "spremlja kamero",
+  "androidServiceLocation": "sporoča lokacijo",
+  "androidServiceRemote": "omogoča oddaljeno skrbništvo",
+  "androidServiceKiosk": "varuje kioskni način",
+  "androidServiceSessions": "ohranja povezavo s sistemom Home Assistant"
+}

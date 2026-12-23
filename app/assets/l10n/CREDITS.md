@@ -9,6 +9,7 @@
 - rononline (nl)
 - ThePnx (pl)
 - Iaroslav Iadryshnikov (ru)
+- vednolacni (sl)
 - kdinya (uk)
 - Tan Tran (vi)
 - panda-star357 (zh-CN)

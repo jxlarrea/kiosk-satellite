@@ -1,0 +1,16 @@
+{
+  "@@locale": "sl",
+  "screensaverOverlayEntity": "Entiteta",
+  "screensaverOverlayNotSet": "Ni nastavljeno",
+  "screensaverOverlayName": "Ime",
+  "screensaverOverlayNameHelp": "Pustite prazno, da se uporabi ime iz sistema Home Assistant.",
+  "screensaverOverlayValue": "Prikazana vrednost",
+  "screensaverOverlayTapAction": "Dejanje ob dotiku",
+  "screensaverOverlayShowConfirmation": "Pokaži potrditev",
+  "screensaverOverlayShowConfirmationHelp": "Ko se dejanje izvede, prikaže sporočilo. Napake so vedno prikazane.",
+  "screensaverOverlayState": "Stanje",
+  "screensaverOverlayEntityRequired": "Izberite entiteto.",
+  "screensaverOverlaySearching": "Iskanje …",
+  "screensaverOverlayUnreachable": "Home Assistant ni dosegljiv",
+  "screensaverOverlayNoAnswer": "Naprava se ni odzvala."
+}

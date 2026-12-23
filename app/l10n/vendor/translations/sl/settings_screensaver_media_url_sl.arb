@@ -1,0 +1,8 @@
+{
+  "@@locale": "sl",
+  "settingScreensaverUrlImageDescription": "Naslov slike, ki jo naprava znova pridobi za vsak diapozitiv.",
+  "settingScreensaverUrlIntervalDescription": "Kako dolgo je prikazana fotografija pred naslednjim prenosom slike.",
+  "screensaverMediaUrlPage": "Ohranjevalnik zaslona s spletno sliko",
+  "screensaverMediaUrlPageHint": "URL, trajanje prikaza, prehod, metapodatki",
+  "screensaverMediaUrlMetadata": "Metapodatki spletne slike"
+}

@@ -1,0 +1,15 @@
+{
+  "@@locale": "sl",
+  "settingMotionSensorTitle": "Senzor gibanja",
+  "settingMotionSensorDescription": "Gibanje izpostavi kot senzor v sistemu Home Assistant. OPOZORILO: Kamera ostane stalno vklopljena, tudi ko je zaslon izklopljen.",
+  "settingMotionSensorOffDelayTitle": "Počisti po",
+  "settingMotionSensorOffDelayDescription": "Sekunde brez gibanja, preden senzor sporoči, da gibanja ni.",
+  "settingMotionFpsTitle": "Hitrost sličic za zaznavanje gibanja",
+  "settingMotionFpsDescription": "Število sličic na sekundo, ki jih kamera analizira za zaznavanje gibanja. Nižja vrednost manj obremeni procesor. Za zaznavanje osebe, ki se približuje, zadostujeta 2 sličici na sekundo.",
+  "settingMotionStartDelayTitle": "Zakasnitev zagona",
+  "settingMotionStartDelayDescription": "Po zagonu kamere toliko časa ne upošteva gibanja. Nastavitev je namenjena napravam, pri katerih se kamera ob odpiranju fizično premakne.",
+  "settingMotionSensitivityTitle": "Občutljivost zaznavanja gibanja",
+  "settingMotionSensitivityDescription": "Pri višji vrednosti senzor zazna manjše premike. Pri vrednosti 1 je potrebna velika sprememba v kadru, pri vrednosti 100 pa zadostuje že najmanjši premik.",
+  "cameraMotionPage": "Senzor gibanja",
+  "cameraMotionHint": "Senzor gibanja za sistem Home Assistant in skupne nastavitve zaznavanja"
+}

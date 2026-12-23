@@ -1,0 +1,12 @@
+{
+  "@@locale": "sl",
+  "settingMediaVolumeTitle": "Glasnost medijev",
+  "settingMediaVolumeDescription": "Glasnost glasbe in videa je določena kot delež glavne glasnosti. Ko v vmesniku strežnika Music Assistant spremenite glasnost predvajalnika Sendspin, se ta drsnik premakne.",
+  "settingAssistantVolumeTitle": "Glasnost pomočnika",
+  "settingAssistantVolumeDescription": "Glasovni odgovori in zvočni signali se predvajajo s tem deležem glavne glasnosti, neodvisno od glasnosti medijev.",
+  "settingIntercomVolumeTitle": "Glasnost interkoma",
+  "settingIntercomVolumeDescription": "Glas drugega kioska in razglasi se predvajajo s tem deležem glavne glasnosti.",
+  "screenAudioVolume": "Glasnost zvoka",
+  "screenAudioMasterVolume": "Glavna glasnost",
+  "screenAudioMasterHelp": "Glasnost naprave. Glasnosti medijev, interkoma in pomočnika se spreminjajo sorazmerno z njo."
+}

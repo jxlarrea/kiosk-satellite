@@ -1,0 +1,23 @@
+{
+  "@@locale": "sl",
+  "settingScreensaverGalleryItemsTitle": "Fotografije",
+  "settingScreensaverGalleryItemsDescription": "Fotografije in videoposnetki, ki jih prikazuje ta ohranjevalnik zaslona. Izbrani so iz galerije v napravi; nova izbira zamenja prejšnjo.",
+  "settingScreensaverGalleryIntervalTitle": "Sekunde na fotografijo",
+  "settingScreensaverGalleryShuffleTitle": "Naključni vrstni red",
+  "settingScreensaverGalleryShuffleDescription": "Izbor prikazuje v naključnem vrstnem redu.",
+  "settingScreensaverGalleryTransitionTitle": "Prehod",
+  "settingScreensaverGalleryTransitionDescription": "Kako ena fotografija preide v naslednjo.",
+  "settingScreensaverGalleryFillTitle": "Zapolni zaslon",
+  "settingScreensaverGalleryFillDescription": "»Izklopljeno« prikaže celotno fotografijo med črnima pasovoma. »Pametno« poveča fotografije s podobnim razmerjem stranic, kot ga ima zaslon, preostale pa prikaže na zamegljenem ozadju. »Vedno« poveča vse fotografije in obreže dele, ki segajo čez rob zaslona.",
+  "settingScreensaverGalleryEdgeTapsTitle": "Menjava diapozitivov z dotikom robov",
+  "settingScreensaverGalleryEdgeTapsDescription": "Z dotikom leve petine zaslona prikažete prejšnji diapozitiv, z dotikom desne pa naslednjega. Ohranjevalnik zaslona ostane odprt.",
+  "screensaverMediaGalleryPage": "Ohranjevalnik zaslona z galerijo fotografij",
+  "screensaverMediaGalleryHint": "Fotografije, čas prikaza, naključni vrstni red, prehod",
+  "screensaverMediaLoadingPhotos": "Nalaganje fotografij …",
+  "screensaverMediaCopying": "Kopiranje fotografije {index} od {total} …",
+  "screensaverMediaCopyFailed": "Fotografij ni bilo mogoče kopirati",
+  "screensaverMediaSmallerSelection": "Poskusite z manjšim izborom.",
+  "screensaverMediaNoPhotos": "Ni izbranih fotografij",
+  "screensaverMediaSelected": "Izbrano: {count}",
+  "screensaverMediaPickOnDevice": "Nič še ni izbrano. Izbiro opravite v napravi."
+}

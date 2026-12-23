@@ -1,0 +1,15 @@
+{
+  "@@locale": "sl",
+  "cameraViewerConnecting": "Povezovanje …",
+  "cameraViewerReconnecting": "Vnovično povezovanje …",
+  "cameraViewerTrying": "Poskus s protokolom {transport} …",
+  "cameraViewerCannotDecode": "Ta naprava ne podpira dekodiranja kodeka {codec}",
+  "cameraViewerCannotDecodeStream": "Ta naprava ne more dekodirati tega pretoka",
+  "cameraViewerHaRetry": "Home Assistant ni dosegljiv. Nov poskus čez {seconds} s",
+  "cameraViewerServerRetry": "Strežnik kamer ni dosegljiv. Nov poskus čez {seconds} s",
+  "cameraViewerConnectionRetry": "Povezava ni uspela. Nov poskus čez {seconds} s",
+  "cameraViewerStartDelayedRetry": "Strežnik kamer ni mogel zagnati tega pretoka. Nov poskus čez {seconds} s",
+  "cameraViewerMissingRetry": "Pretoka ni na strežniku kamer. Nov poskus čez {seconds} s",
+  "cameraViewerLoginRetry": "Strežnik kamer je zavrnil prijavo. Nov poskus čez {seconds} s",
+  "cameraViewerDoubleTapHint": "Za zapiranje se dvakrat dotaknite zaslona"
+}

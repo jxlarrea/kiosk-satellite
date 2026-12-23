@@ -1,0 +1,9 @@
+{
+  "@@locale": "sl",
+  "pluginShizuku13OrLaterIsRequiredTapForSetup": "Potrebujete aplikacijo Shizuku (različico 13 ali novejšo). Za navodila za nastavitev se dotaknite tega sporočila.",
+  "pluginStartShizukuOnThisDeviceTapForSetupInstructions": "V tej napravi zaženite aplikacijo Shizuku. Za navodila za nastavitev se dotaknite tega sporočila.",
+  "pluginShizukuGrantsKioskSatelliteShellOrRootAccessInstalled": "Shizuku aplikaciji Kiosk Satellite omogoči dostop do lupine ali korenski dostop. Nameščeni vtičniki se izvajajo v aplikaciji Kiosk Satellite, zato dostop odobrite, samo če jim zaupate.",
+  "pluginSetUp": "Nastavi",
+  "pluginGrantAccess": "Odobri dostop",
+  "pluginApproveThePermissionRequestOnTheKiosk": "Odobrite zahtevo za dovoljenje na kiosku."
+}

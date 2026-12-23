@@ -1,0 +1,20 @@
+{
+  "@@locale": "sl",
+  "settingLauncherEnabledTitle": "Omogoči zaganjalnik aplikacij",
+  "settingLauncherEnabledDescription": "Omogoča odpiranje izbranih nameščenih aplikacij iz kioska.",
+  "settingLauncherAppsDescription": "Aplikacije, ki jih ponuja zaganjalnik.",
+  "settingLauncherDisplayTitle": "Zaslon za odpiranje aplikacij",
+  "settingLauncherDisplayDescription": "Zaslon, na katerem se odprejo aplikacije.",
+  "launcherDisplayMissing": "Ta zaslon ni priključen. Aplikacije se odprejo na zaslonu kioska.",
+  "launcherDisplayPerApp": "Zaslon za posamezno aplikacijo",
+  "launcherDisplayPerAppHint": "Pri možnosti »Privzeto« se uporabi zgoraj izbrani zaslon.",
+  "launcherDisplayDefault": "Privzeto",
+  "settingLauncherReturnButtonTitle": "Pokaži gumb za vrnitev",
+  "settingLauncherReturnButtonDescription": "Nad drugo aplikacijo prikaže gumb za vrnitev v kiosk. Premaknete ga tako, da ga povlečete.",
+  "settingLauncherAutoReturnTitle": "Samodejna vrnitev",
+  "settingLauncherAutoReturnDescription": "Kiosk se znova prikaže, ko v drugi aplikaciji nekaj časa ni dotikov.",
+  "settingLauncherAutoReturnSecondsTitle": "Vrnitev po (v sekundah)",
+  "settingLauncherAutoReturnSecondsDescription": "Čas brez dotika v drugi aplikaciji, preden se kiosk vrne.",
+  "settingLauncherAutoReturnHoldTitle": "Počakaj med predvajanjem medijev in klici",
+  "settingLauncherAutoReturnHoldDescription": "Med predvajanjem videa ali glasbe in med klici se kiosk ne vrne."
+}

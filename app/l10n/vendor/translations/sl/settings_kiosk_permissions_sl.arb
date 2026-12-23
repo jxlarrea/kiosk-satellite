@@ -1,0 +1,11 @@
+{
+  "@@locale": "sl",
+  "kioskForeground": "Aplikacija Kiosk Satellite se lahko sama vrne v ospredje.",
+  "kioskOverlayMissing": "Brez tega se kiosk ne more sam vrniti, zaščita zaklepa pa prekrije samo aplikacijo.",
+  "kioskGuardHeld": "Ko je zaslon zaščiten, se podokno z obvestili in zaslon nedavnih aplikacij samodejno zapreta.",
+  "kioskGuardMissing": "Brez tega dovoljenja podokno z obvestili in zaslon nedavnih aplikacij ostaneta dostopna. V razdelku »Dostopnost« omogočite aplikacijo Kiosk Satellite.",
+  "kioskOverlayRemote": "Brez tega se kiosk ne more sam vrniti. Zaslon za odobritev se prikaže na tablici.",
+  "kioskGuardRemote": "Brez tega dovoljenja podokno z obvestili in zaslon nedavnih aplikacij ostaneta dostopna. Na tablici v razdelku »Dostopnost« omogočite aplikacijo Kiosk Satellite.",
+  "kioskGrantDevice": "Odobri v napravi",
+  "kioskOpenSettingsDevice": "Odpri nastavitve v napravi"
+}

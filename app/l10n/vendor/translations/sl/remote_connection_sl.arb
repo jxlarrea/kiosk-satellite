@@ -1,0 +1,11 @@
+{
+  "@@locale": "sl",
+  "remoteReconnecting": "Vnovično povezovanje …",
+  "remoteConnectionLost": "Povezava z napravo {name} je bila prekinjena. Ko bo povezava znova vzpostavljena, bo stran samodejno spet delovala.",
+  "remoteConnectionLostUnnamed": "Povezava s kioskom je bila prekinjena. Ko bo povezava znova vzpostavljena, bo stran samodejno spet delovala.",
+  "remoteReloadPage": "Znova naloži stran",
+  "remoteUpdated": "Aplikacija Kiosk Satellite je bila posodobljena",
+  "remoteUpdatedHelp": "Na napravi zdaj deluje različica {version}{build}. Ta stran pripada prejšnji različici in se bo znova naložila čez {seconds} s.",
+  "remoteBuild": " (gradnja {build})",
+  "remoteReloadNow": "Znova naloži zdaj"
+}

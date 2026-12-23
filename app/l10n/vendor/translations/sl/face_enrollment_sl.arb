@@ -1,0 +1,23 @@
+{
+  "@@locale": "sl",
+  "faceEnrollTitle": "Vpis obraza: {name}",
+  "faceEnrollStepOf": "Korak {step} od {total}",
+  "faceEnrollStepLook": "Poglejte v zaslon",
+  "faceEnrollStepSideA": "Glavo malo obrnite na eno stran",
+  "faceEnrollStepSideB": "Zdaj malo na drugo stran",
+  "faceEnrollStepFar": "Stopite korak nazaj",
+  "faceEnrollHintNoFace": "Obraza ni v kadru",
+  "faceEnrollHintSeveral": "V kadru naj bo samo ena oseba",
+  "faceEnrollHintCloser": "Stopite malo bližje",
+  "faceEnrollHintFarther": "Stopite še malo nazaj",
+  "faceEnrollHintTurnMore": "Glavo obrnite še malo",
+  "faceEnrollHintTurnLess": "Glavo obrnite malo nazaj",
+  "faceEnrollHintOtherSide": "Zdaj na drugo stran",
+  "faceEnrollHintDark": "Pretemno je, obraza ni videti",
+  "faceEnrollHintOtherFace": "To je drug obraz",
+  "faceEnrollSaved": "Obraz osebe {name} je vpisan",
+  "faceEnrollSavedPartly": "Obraz je vpisan le delno. Za dokončanje ga vpišite znova.",
+  "faceEnrollTooShort": "Obraz ni bil viden dovolj dolgo. Nič ni bilo shranjeno.",
+  "faceEnrollUnavailable": "Prepoznavanje obraza zahteva strežnik Ground Control z vklopljenima funkcijama Vision Match in »Prepoznavanje obraza«.",
+  "faceEnrollLost": "Povezava s strežnikom Ground Control je bila prekinjena. Nič ni bilo shranjeno."
+}

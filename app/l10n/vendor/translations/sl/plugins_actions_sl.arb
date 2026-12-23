@@ -1,0 +1,16 @@
+{
+  "@@locale": "sl",
+  "pluginActions": "Dejanja",
+  "pluginKioskDrawer": "Meni kioska",
+  "pluginToAssignAGestureOpenGesturesAndChooseRun": "Za dodelitev kretnje odprite Kretnje in izberite »Zaženi dejanje vtičnika«.",
+  "pluginShowInKioskDrawer": "Pokaži v meniju kioska",
+  "pluginAlsoAvailableWhileLockedIfTheKioskDrawerIs": "Na voljo tudi med zaklepom, če je meni kioska dovoljen.",
+  "pluginExposeToHomeAssistant": "Izpostavi sistemu Home Assistant",
+  "pluginAddsAButtonToTheKioskEsphomeDeviceRequires": "Doda gumb napravi ESPHome tega kioska. Zahteva ESPHome in izvorne entitete.",
+  "pluginConfigureName": "Konfiguriraj vtičnik {name}",
+  "pluginThePluginDidNotAnswerInTime": "Vtičnik se ni pravočasno odzval.",
+  "pluginNoChoicesYetRefreshToLookForThem": "Še ni možnosti. Osvežite, da jih poiščete.",
+  "pluginThisChoiceIsNoLongerListed": "Te možnosti ni več na seznamu.",
+  "pluginDashboardLink": "Povezava za nadzorno ploščo",
+  "pluginDashboardLinkHint": "Gumb na nadzorni plošči nastavite tako, da se ob dotiku odpre ta povezava."
+}

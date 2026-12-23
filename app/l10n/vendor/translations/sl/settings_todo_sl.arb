@@ -1,0 +1,18 @@
+{
+  "@@locale": "sl",
+  "settingTodoOpenOnTitle": "Začetni seznam",
+  "settingTodoOpenOnDescription": "Seznam, s katerim se pogled odpre.",
+  "todoOpenOnFirst": "Prvi seznam",
+  "todoOpenOnLast": "Nazadnje odprti seznam",
+  "settingTodoAddAgainDescription": "Med dodajanjem predlaga prej dokončana opravila.",
+  "settingTodoAllowEditTitle": "Dovoli dodajanje in urejanje opravil",
+  "settingTodoAllowEditDescription": "Doda polje za dodajanje in urejevalnik opravil.",
+  "settingTodoAllowDeleteTitle": "Dovoli brisanje opravil",
+  "settingTodoAllowDeleteDescription": "Doda gumba »Izbriši« in »Počisti dokončana«.",
+  "settingTodoFaceFocusDescription": "Odpre seznam osebe, prepoznane pri kiosku.",
+  "settingKioskAllowTodoDescription": "Odpiranje seznamov opravil iz menija kioska.",
+  "settingsMenuTodoSummary": "Seznami opravil iz sistema Home Assistant",
+  "fleetTheListsHiddenOnAKiosk": "seznami, skriti na posameznem kiosku",
+  "settingVisionMatchLinkTodoFocusDescription": "Opravila > Ground Control Vision Match",
+  "gestureOpenTodo": "Odpri sezname opravil"
+}

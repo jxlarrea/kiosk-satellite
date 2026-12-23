@@ -1,0 +1,20 @@
+{
+  "@@locale": "sl",
+  "settingSendspinFullscreenTitle": "Pokaži »Zdaj se predvaja« na ohranjevalniku zaslona",
+  "settingSendspinFullscreenDescription": "Med predvajanjem medijev prikaže »Zdaj se predvaja« na ohranjevalniku zaslona. Prikaz je celozaslonski, razen če je vklopljeno »Pokaži ob ohranjevalniku zaslona«.",
+  "settingSendspinFullscreenSplitTitle": "Pokaži ob ohranjevalniku zaslona",
+  "settingSendspinFullscreenSplitDescription": "Ohranjevalnik zaslona ostane viden poleg »Zdaj se predvaja«. Na pokončnih zaslonih je ohranjevalnik nad predvajalnikom. Majhni zasloni ohranijo celozaslonski predvajalnik.",
+  "settingSendspinFullscreenPhotoFillTitle": "Zapolni zaslon",
+  "settingSendspinFullscreenPhotoFillDescription": "Ko je pogled »Zdaj se predvaja« prikazan ob ohranjevalniku zaslona, ta možnost preglasi nastavitev zapolnitve zaslona s fotografijami. »Privzeto« uporabi nastavitev posameznega ohranjevalnika. »Izklopljeno« prikaže celotno fotografijo med črnima pasovoma. »Pametno« poveča fotografije s podobnim razmerjem stranic, kot ga ima zaslon, preostale pa prikaže na zamegljenem ozadju. »Vedno« poveča vse fotografije in obreže dele, ki segajo čez rob zaslona.",
+  "settingSendspinFullscreenOverrideBrightnessTitle": "Preglasi svetlost ohranjevalnika zaslona",
+  "settingSendspinFullscreenOverrideBrightnessDescription": "Ko je »Zdaj se predvaja« prikazan ob ohranjevalniku zaslona, uporabi običajno svetlost zaslona namesto svetlosti ohranjevalnika. To preglasi tudi načrtovano svetlost ohranjevalnika.",
+  "mediaScreensaverHeading": "Ohranjevalnik zaslona",
+  "mediaDefaultFill": "Privzeto",
+  "mediaFillOff": "Izklopljeno",
+  "mediaFillSmart": "Pametno",
+  "mediaFillAlways": "Vedno",
+  "settingSendspinFullscreenSplitHideArtTitle": "Skrij naslovnico albuma",
+  "settingSendspinFullscreenSplitHideArtDescription": "Ko je »Zdaj se predvaja« prikazan ob ohranjevalniku zaslona, prikaže samo podatke o skladbi in kontrolnike.",
+  "settingSendspinFullscreenSplitHideLyricsTitle": "Skrij besedilo pesmi",
+  "settingSendspinFullscreenSplitHideLyricsDescription": "Ko je »Zdaj se predvaja« prikazan ob ohranjevalniku zaslona, odstrani gumb za besedilo pesmi in besedilo pesmi."
+}

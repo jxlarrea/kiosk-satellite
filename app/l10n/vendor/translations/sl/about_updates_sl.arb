@@ -1,0 +1,19 @@
+{
+  "@@locale": "sl",
+  "aboutCheckNow": "Preveri posodobitve zdaj",
+  "aboutChecking": "Preverjanje …",
+  "aboutCheckFailed": "Preverjanje posodobitev ni uspelo. Ali se lahko naprava poveže s storitvijo GitHub?",
+  "aboutOverlayMissing": "Manjka dovoljenje »Prikaz čez druge aplikacije«",
+  "aboutOverlayHelp": "Brez njega se aplikacija po posodobitvi ne more znova odpreti. Zaslon za odobritev se prikaže na tablici.",
+  "aboutDownloadProgress": "Prenašanje … {percent} %",
+  "aboutDownloadFailed": "Posodobitev ni uspela: {error}",
+  "aboutAlreadyCurrent": "Že posodobljeno",
+  "aboutInstallHelp": "Prenos poteka na tablici. Namestitev morate potrditi na njenem zaslonu.",
+  "aboutSystem": "Sistem",
+  "aboutSystemVersion": "Različica ROM",
+  "aboutSystemVerifying": "Preverjanje …",
+  "aboutSystemInstalling": "Nameščanje …",
+  "aboutSystemRestartHelp": "Naprava se za namestitev posodobitve dvakrat znova zažene in je nekaj minut brez povezave.",
+  "aboutSystemManual": "Na voljo je nova sistemska slika",
+  "aboutSystemManualHelp": "Različica {version} nove sistemske slike za Echo Dot se namesti ročno, ne kot posodobitev."
+}

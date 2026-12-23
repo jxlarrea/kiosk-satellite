@@ -1,0 +1,7 @@
+{
+  "@@locale": "sl",
+  "pluginCloseWindow": "Zapri okno {name}",
+  "pluginScanTitle": "Preberite kodo",
+  "pluginScanHelp": "Kodo držite znotraj okvirja.",
+  "pluginScanSource": "Na zahtevo vtičnika {name}"
+}

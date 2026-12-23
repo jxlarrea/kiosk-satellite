@@ -1,0 +1,19 @@
+{
+  "@@locale": "sl",
+  "settingCameraAllowH265Title": "Dovoli pretoke H.265",
+  "settingCameraAllowH265Description": "Pretoke kamer H.265 predvaja nespremenjene. Naprava, ki ne more dekodirati H.265, namesto tega prikaže prazno sliko.",
+  "settingCameraPreferHlsTitle": "Daj prednost HLS pred WebRTC",
+  "settingCameraPreferHlsGo2RtcDescription": "Za pretoke kamer s strežnika Go2RTC in iz sistema Home Assistant najprej uporabi HLS. To je primerno za naprave, ki ne podpirajo predvajanja prek WebRTC. Zakasnitev se poveča za nekaj sekund.",
+  "settingCameraSnapshotWhileConnectingTitle": "Med povezovanjem pokaži posnetek",
+  "settingCameraSnapshotWhileConnectingDescription": "Do začetka pretoka v živo prikaže statično sliko.",
+  "settingCameraSingleAudioTitle": "Predvajaj zvok posamezne kamere",
+  "settingCameraSingleAudioDescription": "Predvaja zvok kamere, ko je na zaslonu samo ena kamera. Mreže z več kamerami ostanejo brez zvoka.",
+  "settingCameraPinchZoomTitle": "Povečava posamezne kamere z razmikom prstov",
+  "settingCameraPinchZoomDescription": "Ko je na zaslonu samo ena kamera, lahko sliko povečate z dvema prstoma. Za premikanje povlecite po sliki, za ponastavitev pa se je dvakrat dotaknite.",
+  "settingCameraAutoDismissSecondsTitle": "Samodejno zapri po",
+  "settingCameraAutoDismissCompassDescription": "Odprt pogled kamer po tem času zapre. Vrednost 0 ga pusti odprtega. Ne vpliva na ohranjevalnik zaslona s pretoki kamer. V postavitvi Compass namesto tega velja »Vrnitev v središče«.",
+  "cameraStreamsPlayback": "Predvajanje",
+  "cameraStreamsOff": "Izklopljeno",
+  "cameraStreamsSeconds": "{seconds} s",
+  "cameraStreamsGridHelp": "V mrežah z več kamerami se prikazuje samo slika brez zvoka. Za manj zmogljive naprave v pogledih uporabite pretoke Go2RTC z nižjo ločljivostjo in po želji nastavite ločen celozaslonski pretok."
+}

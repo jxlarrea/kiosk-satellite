@@ -1,0 +1,19 @@
+{
+  "@@locale": "sl",
+  "settingEsphomeEnabledTitle": "Omogoči ESPHome",
+  "settingEsphomeEnabledDescription": "Ta kiosk sistemu Home Assistant predstavi kot napravo ESPHome, njegove senzorje in kontrolnike pa kot izvorne entitete. Home Assistant napravo samodejno odkrije.",
+  "settingEsphomeEntitiesTitle": "Izpostavi entitete kioska",
+  "settingEsphomeEntitiesDescription": "Senzorje in kontrolnike te naprave ponudi kot entitete ESPHome.",
+  "settingEsphomeExcludedEntitiesTitle": "Izključene entitete",
+  "settingEsphomeExcludedEntitiesDescription": "Izberite entitete, ki jih želite izključiti iz sistema Home Assistant. Vse druge razpoložljive entitete so izpostavljene. Ob shranjevanju se povezava s strežnikom ESPHome znova vzpostavi.",
+  "settingEsphomeNodeNameTitle": "Ime vozlišča",
+  "settingEsphomeNodeNameDescription": "Ime tega kioska v omrežju. Home Assistant iz njega sestavi imena dejanj. Če spremenite ime kioska, se spremenijo tudi imena teh dejanj.",
+  "settingEsphomeNodeNamePlaceholder": "Nastavi se ob prvem zagonu",
+  "settingBtproxyKeyTitle": "Šifrirni ključ",
+  "settingBtproxyKeyDescription": "Ko vas sistem Home Assistant pozove k vnosu šifrirnega ključa, prilepite ta ključ. Ustvari se samodejno ob prvem zagonu.",
+  "settingBtproxyKeyPlaceholder": "Ustvari se ob prvem zagonu",
+  "settingBtproxyPortTitle": "Vrata API",
+  "settingBtproxyPortDescription": "Vrata, na katera se poveže Home Assistant. Če polje pustite prazno, se uporabijo standardna vrata ESPHome (6053).",
+  "esphomeStartFailed": "Strežnika ESPHome ni bilo mogoče zagnati: {error}",
+  "esphomeExcludedInvalid": "Izberite seznam ID-jev entitet."
+}

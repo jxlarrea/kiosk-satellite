@@ -98,6 +98,7 @@ void main() {
     'hu',
     'it',
     'nl',
+    'sl',
     'uk',
     'vi',
   ]) {
@@ -107,6 +108,7 @@ void main() {
       'hu': 'gnagy78',
       'it': 'spita90',
       'nl': 'rononline',
+      'sl': 'vednolacni',
       'uk': 'kdinya',
       'vi': 'vinhtantran',
     }[tag]!;

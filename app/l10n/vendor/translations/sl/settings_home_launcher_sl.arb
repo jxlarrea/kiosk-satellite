@@ -1,0 +1,7 @@
+{
+  "@@locale": "sl",
+  "settingHomeLauncherEnabledTitle": "Deluj kot začetni zaslon",
+  "settingHomeLauncherEnabledDescription": "Aplikacijo Kiosk Satellite nastavi kot začetni zaslon naprave: kiosk se zažene ob vklopu, ob vsakem pritisku na gumb za začetni zaslon pa se vrnete v kiosk. Če se aplikacija večkrat zapored ne zažene, se nastavitev sama izklopi in obnovi prejšnji zaganjalnik.",
+  "settingHomeKeepPinningTitle": "Ohrani pripenjanje zaslona",
+  "settingHomeKeepPinningDescription": "Zaslon pripne tudi takrat, ko je aplikacija Kiosk Satellite nastavljena kot začetni zaslon. Na sistemski ravni blokira dostop do nedavnih aplikacij in gumb »Nazaj«. Če aplikacija ni lastnik naprave, se znova prikaže pogovorno okno za potrditev pripenjanja."
+}

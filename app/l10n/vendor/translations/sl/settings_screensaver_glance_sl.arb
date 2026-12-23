@@ -1,0 +1,21 @@
+{
+  "@@locale": "sl",
+  "settingScreensaverGlanceEnabledTitle": "Na prvi pogled",
+  "settingScreensaverGlanceEnabledDescription": "Na ohranjevalniku zaslona prikaže vrstico s stanji entitet Home Assistant.",
+  "settingScreensaverGlanceEntitiesTitle": "Entitete",
+  "settingScreensaverGlanceEntitiesDescription": "Največ štiri entitete za prikaz, vsaka z neobveznim imenom po meri.",
+  "settingScreensaverGlanceNowPlayingTitle": "Pokaži v »Zdaj se predvaja«",
+  "settingScreensaverGlanceNowPlayingDescription": "Vrstico prikaže v celozaslonskem pogledu »Zdaj se predvaja«. Ostane skrita, ko je prikazano besedilo pesmi.",
+  "settingScreensaverGlanceHapticsTitle": "Haptični odziv",
+  "settingScreensaverGlanceHapticsDescription": "Vibrira, ko se dotaknete entitete z dejanjem ob dotiku. Zahteva vibracijski motor.",
+  "settingScreensaverGlanceTapSoundDescription": "Predvaja kratek zvok, ko se dotaknete entitete z dejanjem ob dotiku.",
+  "settingScreensaverGlanceTapSoundVolumeDescription": "Glasnost zvoka ob dotiku kot delež glasnosti medijev.",
+  "settingScreensaverGlanceFaceWhoDescription": "Pri možnosti »Izbrane osebe« se dejanja ob dotiku izvedejo samo, ko je pri kiosku prepoznana ena od spodaj izbranih oseb.",
+  "settingScreensaverGlanceFacePeopleDescription": "Izberite, kdo lahko izvaja dejanja ob dotiku. Če ni izbran nihče, jih lahko izvaja vsaka prepoznana oseba.",
+  "screensaverOverlayShowing": "Prikazano",
+  "screensaverOverlayNone": "Še nobene",
+  "screensaverOverlayGlancePage": "Na prvi pogled",
+  "screensaverOverlayGlanceHint": "Entitete, prikazane nad ohranjevalnikom zaslona",
+  "glanceUnavailable": "Ni na voljo",
+  "glanceUnknown": "Neznano"
+}

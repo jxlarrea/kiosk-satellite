@@ -1,0 +1,17 @@
+{
+  "@@locale": "sl",
+  "esphomeLocation": "Lokacija",
+  "esphomeLocationSearch": "Dovoljenje za lokacijo, ki ga potrebujejo senzorji lokacije.",
+  "esphomeBluetoothSearch": "Dovoljenje »Naprave v bližini«, ki ga posrednik Bluetooth potrebuje za iskanje.",
+  "esphomeLocationMissing": "Brez tega dovoljenja ni mogoče prebrati podatkov iz sprejemnika GPS, zato stanje senzorjev lokacije ostane neznano.",
+  "esphomeLocationServicesOff": "Lokacija je v nastavitvah naprave izklopljena, zato sprejemnik ne posreduje ničesar.",
+  "esphomeLocationApproximate": "Dovoljena je samo približna lokacija, sprejemnik GPS pa potrebuje natančno lokacijo.",
+  "esphomeLocationGranted": "Senzorji lokacije lahko berejo podatke iz sprejemnika GPS.",
+  "esphomeBluetoothGranted": "Posrednik lahko išče naprave Bluetooth v bližini.",
+  "esphomeBluetoothMissing": "Brez tega posrednik ne more iskati naprav.",
+  "esphomeBluetoothLocationMissing": "Android posreduje rezultate iskanja naprav Bluetooth, vključno s podatki o oddajnikih, samo če je odobreno dovoljenje za lokacijo. Posrednik nikoli ne bere položaja naprave.",
+  "esphomeBluetoothLocationOff": "Lokacija je v nastavitvah naprave izklopljena, zato iskanje naprav Bluetooth ne najde ničesar.",
+  "esphomeBluetoothBeacons": "Iskanje naprav Bluetooth lahko zazna oddajnike.",
+  "esphomeSent": "Poslano",
+  "esphomeNotsaved": "Ni shranjeno"
+}

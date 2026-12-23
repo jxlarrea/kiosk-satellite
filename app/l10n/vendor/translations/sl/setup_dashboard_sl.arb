@@ -1,0 +1,9 @@
+{
+  "@@locale": "sl",
+  "setupChooseDashboard": "Izberite nadzorno ploščo",
+  "setupDashboardHelp": "Ob zagonu kioska se prikaže v središču navigacije Compass.",
+  "setupDashboardCompassHint": "Hitri kontrolniki so levo od osrednje nadzorne plošče. V razdelku Nastavitve > Navigacija lahko kadar koli dodate poglede »Koledar«, »Opravila«, »Glasbena knjižnica« ali »Izvorne nadzorne plošče«.",
+  "setupSelectDashboard": "Izberite nadzorno ploščo",
+  "setupSelectDashboardHelp": "Izberite nadzorno ploščo, ki jo bo kiosk prikazoval. Pozneje jo lahko spremenite v nastavitvah.",
+  "setupHeadlessGrants": "Ta naprava nima zaslona, zato Android na njej ne more zahtevati teh dovoljenj. Vsako odobrite prek adb in nato tukaj dokončajte nastavitev."
+}

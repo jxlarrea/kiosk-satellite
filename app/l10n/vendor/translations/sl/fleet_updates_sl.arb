@@ -1,0 +1,11 @@
+{
+  "@@locale": "sl",
+  "fleetUpdateTheFleet": "Posodobi floto",
+  "fleetUpdateTheWholeFleetToTheKioskSatelliteVersion": "Celotno floto posodobi na različico aplikacije Kiosk Satellite, ki jo uporablja vodja.",
+  "fleetKeepFollowersOnThisVersion": "Ohrani sledilce na tej različici",
+  "fleetAutomaticallyUpdateAllFollowersToTheKioskSatelliteVersion": "Vse sledilce samodejno posodobi na različico aplikacije Kiosk Satellite, ki jo uporablja vodja.",
+  "fleetNothingToUpdate": "Ničesar ni treba posodobiti",
+  "fleetUpdating": "Posodabljanje",
+  "fleetNamesInstalling": "Nameščanje: {names}.",
+  "fleetSearchUpdates": "Na vsakega sledilca namesti izdajo, ki mu je na voljo, nato izvede namestitev še na tem kiosku."
+}

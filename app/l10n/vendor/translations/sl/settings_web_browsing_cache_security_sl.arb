@@ -1,0 +1,16 @@
+{
+  "@@locale": "sl",
+  "settingDisableCacheTitle": "Onemogoči predpomnilnik",
+  "settingDisableCacheDescription": "Podatke vedno pridobi iz omrežja in ob nalaganju zavrže predpomnjene podatke strani. Tako se po vnovični objavi nadzorne plošče vedno prikaže najnovejša različica. Ker je postopek počasen, ga uporabljajte kot pomoč pri razvoju.",
+  "settingAllowMixedContentTitle": "Dovoli mešano vsebino",
+  "settingAllowMixedContentDescription": "Stranem HTTPS dovoli nalaganje nezaščitenih virov HTTP. To pomaga, kadar nadzorna plošča https:// vsebuje vsebino http://, ki jo vanjo vključi Home Assistant.",
+  "settingIgnoreSslErrorsTitle": "Prezri napake SSL",
+  "settingIgnoreSslErrorsDescription": "Sprejme nezaupanja vredna ali samopodpisana potrdila. Uporabljajte samo v svojem omrežju, saj onemogoči preverjanje potrdil.",
+  "settingBrowserUserAgentTitle": "Uporabniški agent po meri",
+  "settingBrowserUserAgentDescription": "Spletnim mestom se pošlje namesto privzetega uporabniškega agenta. Pustite prazno, če želite uporabiti privzetega.",
+  "webGeolocationSection": "Geolokacija HTML5",
+  "settingWebGeolocationTitle": "Omogoči dostop do geolokacije",
+  "settingWebGeolocationDescription": "Spletnim stranem, na primer stranem z vremenskim radarjem ali zemljevidom, omogoči dostop do lokacije naprave. Dostop lahko zahtevajo samo strani, naložene prek HTTPS.",
+  "webGeolocationPermissionHeld": "Strani lahko berejo lokacijo naprave.",
+  "webGeolocationPermissionMissing": "Brez tega strani ne morejo brati lokacije naprave."
+}

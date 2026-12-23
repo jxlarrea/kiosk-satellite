@@ -1,0 +1,21 @@
+{
+  "@@locale": "sl",
+  "settingNotificationsTransparencyTitle": "Prosojnost",
+  "settingNotificationsTransparencyDescription": "Zaslon v ozadju je viden skozi kartice obvestil. Besedilo in ikone ostanejo neprosojni.",
+  "settingNotificationsBlurTitle": "Zameglitev ozadja",
+  "settingNotificationsBlurDescription": "Zamegli, kar je vidno skozi prosojno kartico obvestila. Opomba: zameglitve ni mogoče uporabiti nad površino nadzorne plošče Home Assistant.",
+  "settingNotificationsChimeFileTitle": "Zvok obvestila",
+  "settingNotificationsChimeFileDescription": "Aplikacija bere zvočne datoteke iz mape Android/data/me.jxl.kiosk_satellite/files/sounds v napravi. Do te mape lahko dostopate tudi v upravitelju datotek.",
+  "settingNotificationsVolumeTitle": "Glasnost obvestil",
+  "settingNotificationsVolumeDescription": "Kako glasno se predvaja zvok obvestila, neodvisno od glasnosti medijev in pomočnika.",
+  "settingNotificationsAlarmStreamTitle": "Prezri glavno glasnost",
+  "settingNotificationsAlarmStreamDescription": "Zvok obvestila predvaja prek zvočnega toka za alarme. Glavna glasnost nanj potem ne vpliva.",
+  "esphomeNotifications": "Obvestila",
+  "esphomeNotificationsHelp": "Prosojnost, zameglitev, zvok obvestila, preizkusno obvestilo",
+  "esphomeAppearance": "Videz",
+  "esphomeSound": "Zvok",
+  "esphomeNotificationTest": "Preizkusno obvestilo",
+  "esphomeNotificationHelp": "Home Assistant pošilja obvestila z dejanjem {action}. Z gumbom »Preizkusi« prikažete preizkusno obvestilo nad nadzorno ploščo.",
+  "esphomeNotificationBody": "Tako je videti in zveni obvestilo iz sistema Home Assistant.",
+  "esphomeNotificationSearch": "Dejanje sistema Home Assistant za pošiljanje obvestil in gumb za prikaz obvestila."
+}

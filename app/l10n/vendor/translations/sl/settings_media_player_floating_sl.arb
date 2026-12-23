@@ -1,0 +1,15 @@
+{
+  "@@locale": "sl",
+  "settingSendspinShowPlayerTitle": "Pokaži plavajoči predvajalnik",
+  "settingSendspinShowPlayerDescription": "Med predvajanjem glasbe nad nadzorno ploščo prikaže majhno okno s trenutno skladbo, naslovnico, podatki o skladbi in napredkom. Povlecite ga kamor koli; položaj se zapomni.",
+  "settingSendspinPlayerSizeTitle": "Velikost predvajalnika",
+  "settingSendspinPlayerSizeDescription": "Možnost »Kompaktno« prikaže majhno, nevsiljivo okno s trenutno skladbo. Možnost »Veliko s kontrolniki« doda gumbe za prejšnjo in naslednjo skladbo ter za predvajanje in premor. Gumbi so prilagojeni dotiku in upravljajo celotno skupino predvajalnikov.",
+  "settingSendspinPausedHideMinutesTitle": "Skrij začasno ustavljen predvajalnik po",
+  "settingSendspinPausedHideMinutesDescription": "Kako dolgo začasno ustavljen predvajalnik ostane na zaslonu. Velja za plavajoči predvajalnik in pogled »Zdaj se predvaja«.",
+  "settingSendspinDismissKeepsPlayingTitle": "Ob zaprtju nadaljuj predvajanje",
+  "settingSendspinDismissKeepsPlayingDescription": "Ko plavajoči predvajalnik odrinete stran, se skrije, glasba pa se ne ustavi.",
+  "mediaFloatingPage": "Plavajoči predvajalnik",
+  "mediaFloatingHint": "Majhna kartica nad nadzorno ploščo",
+  "mediaCompact": "Kompaktno",
+  "mediaLargeControls": "Veliko s kontrolniki"
+}

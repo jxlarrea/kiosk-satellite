@@ -1,0 +1,21 @@
+{
+  "@@locale": "sl",
+  "searchInstallApk": "Naložite datoteko APK aplikacije Kiosk Satellite prek oddaljenega skrbništva in jo namestite.",
+  "searchPermissionsHelp": "Vsa dovoljenja Androida, ki jih aplikacija lahko uporablja, z njihovim stanjem: mikrofon, kamera, obvestila, neomejena poraba baterije, prikaz čez druge aplikacije, spreminjanje sistemskih nastavitev, zaščita sistemskega vmesnika, skrbnik naprave, dostop do vseh datotek, dostop do podatkov o uporabi in lokacija.",
+  "searchServiceStatus": "Stanje storitve",
+  "searchServiceHelp": "Ali storitev Kiosk Satellite deluje in kaj ohranja dejavno.",
+  "searchServicePermissions": "Dovoljenja, ki jih potrebuje storitev Kiosk Satellite.",
+  "searchIntercomKiosks": "Znani kioski in podatek o tem, kateri lahko sprejmejo klic.",
+  "searchHaValidate": "Preverite veljavnost naslova URL in žetona v svojem sistemu Home Assistant.",
+  "searchHaProxy": "Če sistem Home Assistant uporablja navaden HTTP, do njega dostopajte prek varnega posrednika v aplikaciji.",
+  "searchHaDashboard": "Izberite nadzorno ploščo in pogled, ki ju kiosk prikazuje.",
+  "searchKioskPermissions": "Dovoljenja, potrebna za delovanje zaščit kiosknega načina in načina zaklepa.",
+  "searchHomeStatus": "Stanje začetnega zaslona",
+  "searchHomeHelp": "Ali je Kiosk Satellite začetni zaslon naprave in kje ga dokončno nastavite kot privzetega.",
+  "searchMasterVolume": "Glasnost naprave, glede na katero drsnika določata glasnost medijev in pomočnika.",
+  "searchSmallClock": "Pripomoček z uro v kotu ohranjevalnika zaslona.",
+  "searchBattery": "Pripomoček z baterijo v kotu ohranjevalnika zaslona: napolnjenost te naprave.",
+  "searchWeatherForecast": "Pripomoček z napovedjo v kotu ohranjevalnika zaslona: prihodnji dnevi z najvišjimi in najnižjimi temperaturami.",
+  "searchPersonPermission": "Dovoljenje »Dostop do dnevnikov«, ki ga potrebuje senzor osebe v napravi.",
+  "searchSonosSpeakers": "Zvočniki Sonos, ki jih ta naprava pozna, iskanje po omrežju in polje za naslov."
+}

@@ -1,0 +1,19 @@
+{
+  "@@locale": "sl",
+  "settingEqualizerEnabledTitle": "Omogoči izenačevalnik",
+  "settingEqualizerEnabledDescription": "Oblikuje zvok glasbe, pomočnika, zvočnih signalov in interkoma. Zvoka videoposnetkov in nadzorne plošče ne izenačuje.",
+  "settingEqualizerBand1Title": "100 Hz",
+  "settingEqualizerBand1Description": "Nizki toni. Majhni zvočniki pri ojačanju tega območja hitro popačijo zvok.",
+  "settingEqualizerBand2Title": "300 Hz",
+  "settingEqualizerBand2Description": "Nižji srednji toni. Znižanje odpravi škatlast ali bobneč zvok.",
+  "settingEqualizerBand3Title": "1 kHz",
+  "settingEqualizerBand3Description": "Srednji toni. V tem območju je večina frekvenc človeškega glasu.",
+  "settingEqualizerBand4Title": "3 kHz",
+  "settingEqualizerBand4Description": "Višji srednji toni. Ojačanje izboljša razločnost govora.",
+  "settingEqualizerBand5Title": "10 kHz",
+  "settingEqualizerBand5Description": "Visoki toni.",
+  "settingEqualizerPreampTitle": "Samodejno predojačanje",
+  "settingEqualizerPreampDescription": "Zniža raven za največje ojačanje, da zvočnik ne popači zvoka in odpravljanje odmeva še naprej deluje.",
+  "screenAudioEqualizer": "Izenačevalnik",
+  "screenAudioEqualizerHint": "Nizki, srednji in visoki toni, predojačanje"
+}

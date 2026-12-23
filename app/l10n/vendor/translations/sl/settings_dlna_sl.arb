@@ -1,0 +1,10 @@
+{
+  "@@locale": "sl",
+  "settingDlnaEnabledTitle": "Omogoči sprejemnik DLNA",
+  "settingDlnaEnabledDescription": "Prikazuje slike in predvaja medije, poslane iz sistema Home Assistant ali katere koli aplikacije DLNA. Naprava se prikaže kot predvajalnik medijev z imenom naprave.",
+  "settingDlnaAudioBackgroundTitle": "Ohrani zvok v ozadju",
+  "settingDlnaAudioBackgroundDescription": "Poslani zvok se predvaja, ne da bi prevzel zaslon.",
+  "settingDlnaPortTitle": "Vrata strežnika",
+  "settingDlnaPortDescription": "Številka vrat, ki jih uporablja sprejemnik, se vpiše ob zagonu. Če želite uporabiti druga vrata, spremenite številko. Če polje izpraznite, sprejemnik znova sam izbere vrata.",
+  "settingDlnaPortPlaceholder": "Nastavijo se ob zagonu sprejemnika"
+}

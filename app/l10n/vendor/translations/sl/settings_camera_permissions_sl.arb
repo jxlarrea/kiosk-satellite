@@ -1,0 +1,12 @@
+{
+  "@@locale": "sl",
+  "cameraNoCamera": "Ni zaznane kamere",
+  "cameraNoCameraHelp": "Naprava ne poroča o nobeni kameri, ki bi jo bilo mogoče uporabiti.",
+  "cameraCameraPermission": "Manjka dovoljenje za kamero",
+  "cameraCameraPermissionHelp": "Brez njega kamere ni mogoče uporabljati. Pogovorno okno za odobritev se prikaže na zaslonu tablice.",
+  "cameraGrantOnDevice": "Odobri v napravi",
+  "cameraCameraBlocked": "Dostop je blokiran. Android ne bo več zahteval dovoljenja, zato dostop omogočite v nastavitvah aplikacije.",
+  "cameraCameraNeeded": "Brez tega kamere ni mogoče uporabljati.",
+  "cameraAppSettings": "Nastavitve aplikacije",
+  "cameraAnalysisPaused": "Aplikacija ne prejema sličic iz izbrane kamere. Zaznavanje gibanja, obraza in rok je začasno ustavljeno."
+}

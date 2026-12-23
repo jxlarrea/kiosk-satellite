@@ -1,0 +1,23 @@
+{
+  "@@locale": "sl",
+  "screensaverMediaTransitionNone": "Brez",
+  "screensaverMediaTransitionFade": "Prelivanje",
+  "screensaverMediaTransitionSlide": "Drsenje",
+  "screensaverMediaTransitionZoom": "Povečava",
+  "screensaverMediaTransitionKenBurns": "Ken Burns",
+  "screensaverMediaTransitionRandom": "Naključno",
+  "screensaverMediaFillOff": "Izklopljeno",
+  "screensaverMediaFillSmart": "Pametno",
+  "screensaverMediaFillAlways": "Vedno",
+  "settingScreensaverVideoLengthTitle": "Dolžina videoposnetka",
+  "settingScreensaverVideoLengthDescription": "Kako dolgo se predvaja vsak videoposnetek pred naslednjim.",
+  "screensaverMediaVideoLengthFull": "Celoten videoposnetek",
+  "screensaverMediaVideoLengthInterval": "Enako kot fotografije",
+  "screensaverMediaVideoLength15": "Do 15 sekund",
+  "screensaverMediaVideoLength30": "Do 30 sekund",
+  "screensaverMediaVideoLength60": "Do 1 minute",
+  "screensaverMediaVideoLength120": "Do 2 minut",
+  "screensaverMediaVideoLength300": "Do 5 minut",
+  "settingScreensaverImageIntervalDescription": "Kako dolgo je prikazana vsaka slika pred naslednjo.",
+  "settingScreensaverPhotoIntervalDescription": "Kako dolgo je prikazana vsaka fotografija pred naslednjo."
+}

@@ -1,0 +1,6 @@
+{
+  "@@locale": "sl",
+  "setupServiceHelp": "Aplikacija deluje tudi ob izklopljenem zaslonu ali kadar je v ospredju druga aplikacija. Povezava s sistemom Home Assistant ostane aktivna. Še naprej delujejo tudi druge funkcije, kot sta zaznavanje gibanja in posrednik Bluetooth. Spodnja dovoljenja so neobvezna, vendar priporočena. Vsako pomaga ohraniti delovanje aplikacije pri izklopljenem zaslonu.",
+  "setupBatteryMissing": "Android lahko aplikacijo pri izklopljenem zaslonu začasno ustavi in s tem prekine povezavo s sistemom Home Assistant.",
+  "setupOverlayMissing": "Brez tega storitev po zrušitvi ne more znova zagnati kioska."
+}

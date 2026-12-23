@@ -1,0 +1,5 @@
+{
+  "@@locale": "sl",
+  "voiceDisconnected": "Home Assistant ni povezan",
+  "voiceValidate": "Najprej preverite povezavo v nastavitvah Home Assistant."
+}

@@ -1,0 +1,14 @@
+{
+  "@@locale": "sl",
+  "voiceMicHeld": "Mehanizem za zaznavanje aktivacijske besede lahko zazna vaš glas.",
+  "voiceMicBlocked": "Dostop je blokiran. Android ne bo več zahteval dovoljenja, zato dostop omogočite v nastavitvah aplikacije.",
+  "voiceMicMissing": "Brez tega dovoljenja aplikacija ne posluša aktivacijske besede.",
+  "voiceForegroundHeld": "Kiosk Satellite se lahko prikaže v ospredju, ko vas sliši.",
+  "voiceForegroundMissing": "Brez tega dovoljenja aplikacija zazna aktivacijsko besedo, vendar se nanjo ne odzove.",
+  "voiceNotificationHeld": "Stalno obvestilo, ki omogoča poslušanje v ozadju.",
+  "voiceNotificationMissing": "Potrebno za zanesljivo poslušanje v ozadju.",
+  "voiceBatteryHeld": "Android bo poslušalnik pustil delovati.",
+  "voiceBatteryMissing": "Brez tega se poslušalnik po nekaj urah ustavi.",
+  "voicePermissionDirections": "Odobrite jih v sami napravi: povlecite z levega roba → Nastavitve → Voice Satellite → Zahtevana sistemska dovoljenja.",
+  "voicePermissionsSearch": "Dovoljenje za uporabo mikrofona in druga dovoljenja za zaznavanje aktivacijske besede."
+}

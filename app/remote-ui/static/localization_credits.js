@@ -54,6 +54,12 @@ export const localizationCredits = {
       "login": "MrYadro"
     }
   ],
+  "sl": [
+    {
+      "name": "vednolacni",
+      "login": "vednolacni"
+    }
+  ],
   "uk": [
     {
       "name": "kdinya",
@@ -73,4 +79,4 @@ export const localizationCredits = {
     }
   ]
 };
-export const localizationLanguageNames = {"de": "Deutsch", "en": "English", "es": "Español", "fr": "Français", "hu": "Magyar", "it": "Italiano", "nl": "Nederlands", "pl": "Polski", "ru": "Русский", "uk": "Українська", "vi": "Tiếng Việt", "zh-CN": "简体中文"};
+export const localizationLanguageNames = {"de": "Deutsch", "en": "English", "es": "Español", "fr": "Français", "hu": "Magyar", "it": "Italiano", "nl": "Nederlands", "pl": "Polski", "ru": "Русский", "sl": "Slovenščina", "uk": "Українська", "vi": "Tiếng Việt", "zh-CN": "简体中文"};

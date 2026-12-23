@@ -1,0 +1,16 @@
+{
+  "@@locale": "sl",
+  "settingScreensaverGlanceScaleTitle": "Velikost vrstice",
+  "settingScreensaverGlanceScaleDescription": "Prilagodi velikost vrstice, da se bolje prilega vašemu zaslonu.",
+  "settingScreensaverGlanceFontTitle": "Pisava",
+  "settingScreensaverGlanceFontDescription": "Pisava, s katero je izrisana vrstica.",
+  "settingScreensaverGlanceFontWeightTitle": "Debelina pisave",
+  "settingScreensaverGlanceFontWeightDescription": "Debelina pisave v vrstici. Pri možnosti »Privzeto« so imena izpisana navadno, vrednosti pa polkrepko.",
+  "settingScreensaverGlanceHideNamesTitle": "Skrij imena",
+  "settingScreensaverGlanceHideNamesDescription": "Prikaže le ikono in povečano vrednost.",
+  "settingScreensaverGlanceBwIconsTitle": "Enobarvne ikone",
+  "settingScreensaverGlanceBwIconsDescription": "Vse ikone ohrani v nevtralni sivi namesto v barvi stanja.",
+  "settingScreensaverGlanceTextOnlyTitle": "Slog plavajočega besedila",
+  "settingScreensaverGlanceTextOnlyDescription": "Entitete prikaže kot plavajoče besedilo namesto kot značke.",
+  "screensaverOverlayAppearance": "Videz"
+}

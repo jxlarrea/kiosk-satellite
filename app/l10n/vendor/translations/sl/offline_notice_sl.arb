@@ -1,0 +1,9 @@
+{
+  "@@locale": "sl",
+  "offlineDashboard": "Nadzorna plošča ni na voljo",
+  "offlineNetwork": "Ni omrežne povezave",
+  "offlinePageHelp": "Strani ni bilo mogoče naložiti.",
+  "offlineNetworkHelp": "Ko bo omrežje spet na voljo, se bo nadzorna plošča znova prikazala.",
+  "offlineLost": "Omrežna povezava je prekinjena",
+  "offlineRestored": "Omrežna povezava je znova vzpostavljena"
+}

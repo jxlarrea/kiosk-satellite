@@ -1,0 +1,21 @@
+{
+  "@@locale": "sl",
+  "settingIntercomAnswerModeTitle": "Način sprejemanja",
+  "settingIntercomAnswerModeDescription": "Pri možnosti »Zvonjenje« klic sprejmete na zaslonu. Pri možnosti »Samodejno sprejmi« se klic samodejno vzpostavi po zvočnem signalu.",
+  "settingIntercomRingSecondsTitle": "Zvoni",
+  "settingIntercomRingSecondsDescription": "Kako dolgo klic zvoni, preden velja za zgrešenega.",
+  "settingIntercomRingSoundTitle": "Zvok zvonjenja",
+  "settingIntercomRingSoundVolumeDescription": "Predvaja se z glasnostjo zvonjenja.",
+  "settingIntercomRingVolumeTitle": "Glasnost zvonjenja",
+  "settingIntercomRingVolumeDescription": "Kako glasno zvoni klic, neodvisno od glasnosti medijev.",
+  "settingIntercomAcceptAnnouncementsTitle": "Sprejemaj razglase",
+  "settingIntercomAcceptAnnouncementsDescription": "Predvaja »Razglas vsem« z drugih kioskov.",
+  "intercomOptionAnswerRing": "Zvonjenje",
+  "intercomOptionAnswerAuto": "Samodejno sprejmi",
+  "intercomOptionAnswerDnd": "Ne moti",
+  "intercomOptionAnswer15": "15 sekund",
+  "intercomOptionAnswer30": "30 sekund",
+  "intercomOptionAnswer45": "45 sekund",
+  "intercomOptionAnswer60": "60 sekund",
+  "intercomAnswerSection": "Sprejemanje"
+}

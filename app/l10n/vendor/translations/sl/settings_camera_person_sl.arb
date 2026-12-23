@@ -1,0 +1,7 @@
+{
+  "@@locale": "sl",
+  "settingPersonSensorTitle": "Omogoči senzor osebe",
+  "settingPersonSensorDescription": "Senzor osebe v napravi izpostavi sistemu Home Assistant kot senzor zasedenosti. Zahteva spodaj navedeno dovoljenje »Dostop do dnevnikov«.",
+  "cameraPersonPage": "Senzor osebe",
+  "cameraPersonHint": "Senzor zasedenosti v sistemu Home Assistant na podlagi senzorja osebe v napravi"
+}

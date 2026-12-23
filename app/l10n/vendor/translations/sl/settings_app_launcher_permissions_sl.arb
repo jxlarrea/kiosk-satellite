@@ -1,0 +1,15 @@
+{
+  "@@locale": "sl",
+  "launcherOverlayHeld": "Aplikacija Kiosk Satellite se lahko sama vrne v ospredje in zazna dotike v drugi aplikaciji.",
+  "launcherOverlayMissing": "Brez tega se kiosk ne more sam vrniti, dotiki v drugi aplikaciji pa ostanejo nezaznani.",
+  "launcherOverlayRemote": "Brez tega se kiosk ne more sam vrniti, dotiki v drugi aplikaciji pa ostanejo nezaznani. Zaslon za odobritev se prikaže na tablici.",
+  "launcherReturnButtonOverlayHeld": "Gumb za vrnitev se lahko prikaže nad drugo aplikacijo in vas vrne v kiosk.",
+  "launcherReturnButtonOverlayMissing": "Brez tega se gumb za vrnitev ne more prikazati nad drugo aplikacijo.",
+  "launcherReturnButtonOverlayRemote": "Brez tega se gumb za vrnitev ne more prikazati nad drugo aplikacijo. Zaslon za odobritev se prikaže na tablici.",
+  "launcherBatteryMissing": "Android lahko začasno ustavi aplikacijo v ozadju. Dokler je njen časovnik ustavljen, se kiosk ne more samodejno vrniti.",
+  "launcherBatteryRemote": "Android lahko začasno ustavi aplikacijo v ozadju. Dokler je njen časovnik ustavljen, se kiosk ne more samodejno vrniti. Pogovorno okno za odobritev se prikaže na tablici.",
+  "launcherNotificationAccessHeld": "Kiosk se ne vrne, dokler se v drugi aplikaciji predvaja video ali glasba.",
+  "launcherNotificationAccessMissing": "Brez tega kiosk ne more zaznati, kdaj se predvaja video ali glasba, zato se vseeno vrne.",
+  "launcherNotificationAccessRemote": "Brez tega kiosk ne more zaznati, kdaj se predvaja video ali glasba, zato se vseeno vrne. Zaslon za odobritev se prikaže na tablici.",
+  "launcherReturnPermissionsSearch": "Dovoljenja, ki jih potrebujeta možnosti »Samodejna vrnitev« in »Pokaži gumb za vrnitev«."
+}
