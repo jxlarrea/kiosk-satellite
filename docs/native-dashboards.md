@@ -623,7 +623,15 @@ A **Pill** card is a rounded button: the icon in a circle at its start, the name
 
 ### Swipe and Tabs
 
-A **Swipe** card holds several cards in one place and shows one at a time. Swipe sideways to go to the next or the previous one, or tap a dot under them. **Auto advance** goes to the next one on its own every so many seconds, back to the first after the last. **Page dots** shows or hides the dots. **Loop pages** lets a swipe on the last card go on to the first and a swipe back on the first go to the last, so a set of cameras can be gone through in one direction without an end. It is off unless you turn it on.
+A **Swipe** card holds several cards in one place and shows one at a time. Swipe sideways to go to the next or the previous one or tap a dot. **Auto advance** goes to the next one on its own every so many seconds, back to the first after the last. **Loop pages** lets a swipe on the last card go on to the first and a swipe back on the first go to the last, so a set of cameras can be gone through in one direction without an end. It is off unless you turn it on.
+
+**Page dots** on a Swipe card sets where its dots go:
+
+- **Below the cards** puts them in a row of their own under the cards. This is the default.
+- **In the heading** puts them at the right end of the closest Heading card above it in the same section or popup, after the states or the count it shows. The Swipe card is then shorter by the row of dots, so it lines up with the sections next to it. With more than 8 pages the heading shows a number such as `3 / 12`, which cannot be tapped.
+- **Off** hides them.
+
+A heading takes the dots of one Swipe card. If there is no heading above the card, if it is hidden or if it already has the dots of another Swipe card, the dots show below the cards. In a dashboard's file the setting is `dots_position: heading` on the Swipe card. `show_dots: false` hides the dots.
 
 A **Tabs** card shows a row of tabs over its cards, one tab at a time. Each tab is one card. To put several cards on one tab, make that tab a stack or a grid. A tab takes its card's name, title or heading unless you set **Name** and **Icon** under **Tab** in that card's settings. **Default tab** is the tab it opens on. **Alignment** puts the row of tabs on the **Left**, in the **Center** or on the **Right** of the card. Tabs that do not fit in the row scroll sideways.
 

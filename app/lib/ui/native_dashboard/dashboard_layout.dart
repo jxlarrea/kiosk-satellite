@@ -33,8 +33,17 @@ import 'timers_card.dart';
 /// in: the view's header or footer or one of its sections. Null for a
 /// card that is in none, as a popup's.
 class CardPlacement {
-  const CardPlacement(this.card, this.rect, {this.section});
+  const CardPlacement(
+    this.card,
+    this.rect, {
+    this.section,
+    DashboardCard? drawn,
+  }) : drawn = drawn ?? card;
   final DashboardCard card;
+
+  /// [card] as it is drawn: a heading and a Swipe card linked by the page
+  /// dots that stand in the heading ([linkPageDots]), else [card] itself.
+  final DashboardCard drawn;
   final Rect rect;
   final DashboardSection? section;
 }
@@ -177,7 +186,12 @@ ViewLayout layoutView(
     );
     for (final p in packed.cards) {
       cards.add(
-        CardPlacement(p.card, p.rect.shift(Offset(left, 0)), section: header),
+        CardPlacement(
+          p.card,
+          p.rect.shift(Offset(left, 0)),
+          section: header,
+          drawn: p.drawn,
+        ),
       );
     }
     headerRect = Rect.fromLTWH(left, 0, inner, packed.height);
@@ -219,7 +233,14 @@ ViewLayout layoutView(
       shows: shows,
     );
     for (final p in packed.cards) {
-      cards.add(CardPlacement(p.card, p.rect.shift(origin), section: section));
+      cards.add(
+        CardPlacement(
+          p.card,
+          p.rect.shift(origin),
+          section: section,
+          drawn: p.drawn,
+        ),
+      );
     }
     sections.add(
       Rect.fromLTWH(origin.dx, origin.dy, sectionWidth, packed.height),
@@ -246,7 +267,12 @@ ViewLayout layoutView(
     );
     for (final p in packed.cards) {
       cards.add(
-        CardPlacement(p.card, p.rect.shift(Offset(left, y)), section: footer),
+        CardPlacement(
+          p.card,
+          p.rect.shift(Offset(left, y)),
+          section: footer,
+          drawn: p.drawn,
+        ),
       );
     }
     footerRect = Rect.fromLTWH(left, y, inner, packed.height);
@@ -481,8 +507,9 @@ int measureKey(DashboardCard card) =>
   final headings = <int>{};
   final titles = <int>{};
   var row = 0, col = 0, lineRows = 0;
-  final placed = <(DashboardCard, int, int, int, int)>[];
-  for (final card in sectionCards) {
+  final placed = <(DashboardCard, DashboardCard, int, int, int, int)>[];
+  final linked = linkPageDots(sectionCards);
+  for (final (i, card) in sectionCards.indexed) {
     // A popup shows over the dashboard when opened, not in its section:
     // only the editor, which shows every card ([shows] null), places it.
     if (card.isPopup && shows != null) continue;
@@ -496,7 +523,7 @@ int measureKey(DashboardCard card) =>
       col = 0;
       lineRows = 0;
     }
-    placed.add((card, row, col, w, h));
+    placed.add((card, linked[i], row, col, w, h));
     for (var r = row; r < row + h; r++) {
       while (tracks.length <= r) {
         tracks.add(m.rowHeight);
@@ -508,7 +535,7 @@ int measureKey(DashboardCard card) =>
         final width = w * cell + (w - 1) * m.cardGap;
         autoTall[r] = math.max(
           autoTall[r] ?? 0,
-          cardAutoHeight(card, width, m, shows: shows),
+          cardAutoHeight(linked[i], width, m, shows: shows),
         );
       } else {
         fixed.add(r);
@@ -538,7 +565,7 @@ int measureKey(DashboardCard card) =>
     acc += t + m.cardGap;
   }
   final cards = [
-    for (final (card, r, c, w, h) in placed)
+    for (final (card, drawn, r, c, w, h) in placed)
       CardPlacement(
         card,
         Rect.fromLTRB(
@@ -547,6 +574,7 @@ int measureKey(DashboardCard card) =>
           c * (cell + m.cardGap) + w * cell + (w - 1) * m.cardGap,
           trackTop[r + h - 1] + tracks[r + h - 1],
         ),
+        drawn: drawn,
       ),
   ];
   return (cards: cards, height: tracks.isEmpty ? 0.0 : acc - m.cardGap);

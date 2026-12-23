@@ -354,6 +354,9 @@ List<SettingGroup> cardSettings(
   // The type of the card this one is inside, such as `tabs` for a tab's
   // card, which then names its tab.
   String? holder,
+  // Whether a heading above a Swipe card can take its page dots
+  // ([swipeHasHeading]).
+  bool hasHeading = true,
 }) {
   final l = l10n(context);
   final type = '${card['type'] ?? 'tile'}';
@@ -977,7 +980,8 @@ List<SettingGroup> cardSettings(
       ),
     ],
     // A Swipe card turns its pages on its own every few seconds when
-    // asked, shows a dot for each page under them, and goes round from
+    // asked, shows a dot for each page under them or in the heading above
+    // it, and goes round from
     // its last page to its first when it loops.
     if (swipe) ...[
       SettingRow(
@@ -992,12 +996,32 @@ List<SettingGroup> cardSettings(
         max: 60,
         apply: (v) => set('autoplay', v is num && v > 0 ? v.round() : null),
       ),
-      toggle(
-        'show_dots',
-        l.nativeDashboardsPageDots,
-        on: card['show_dots'] != false,
-        store: (v) => v ? null : false,
+      SettingRow(
+        id: 'dots_position',
+        kind: 'select',
+        title: l.nativeDashboardsPageDots,
+        value: card['show_dots'] == false
+            ? 'off'
+            : parsed.wantsDotsInHeading
+            ? 'heading'
+            : 'below',
+        options: [
+          ('below', l.nativeDashboardsPageDotsBelow),
+          ('heading', l.nativeDashboardsPageDotsHeading),
+          ('off', l.screensaverOff),
+        ],
+        apply: (v) => withField(
+          set('show_dots', v == 'off' ? false : null),
+          'dots_position',
+          v == 'heading' ? v : null,
+        ),
       ),
+      if (parsed.wantsDotsInHeading && !hasHeading)
+        SettingRow(
+          id: 'dots_position_note',
+          kind: 'note',
+          title: l.nativeDashboardsPageDotsNoHeading,
+        ),
       toggle(
         'loop',
         l.nativeDashboardsLoopPages,

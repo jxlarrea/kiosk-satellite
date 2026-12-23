@@ -21,6 +21,7 @@ import 'dashboard_layout.dart';
 import 'dock_widgets.dart';
 import 'dashboard_theme.dart';
 import 'glass_material.dart';
+import 'holder_cards.dart';
 import 'skins_worn.dart';
 import 'texture_view.dart';
 
@@ -1192,22 +1193,27 @@ class _NativeDashboardScreenState extends State<NativeDashboardScreen>
                                           RepaintBoundary(
                                             child: SizedBox(
                                               height: layout.height,
-                                              child: Stack(
-                                                children: [
-                                                  for (final p in layout.cards)
-                                                    Positioned.fromRect(
-                                                      rect: p.rect,
-                                                      child: DashboardCardView(
-                                                        key: ValueKey(
-                                                          p.card.id,
-                                                        ),
-                                                        card: p.card,
-                                                        scope: own.forSection(
-                                                          p.section,
-                                                        ),
+                                              child: PageDotsHost(
+                                                child: Stack(
+                                                  children: [
+                                                    for (final p
+                                                        in layout.cards)
+                                                      Positioned.fromRect(
+                                                        rect: p.rect,
+                                                        child:
+                                                            DashboardCardView(
+                                                              key: ValueKey(
+                                                                p.card.id,
+                                                              ),
+                                                              card: p.drawn,
+                                                              scope: own
+                                                                  .forSection(
+                                                                    p.section,
+                                                                  ),
+                                                            ),
                                                       ),
-                                                    ),
-                                                ],
+                                                  ],
+                                                ),
                                               ),
                                             ),
                                           ),
@@ -1523,14 +1529,14 @@ class _Placements {
     }
     for (var i = 0; i < cards.length; i++) {
       final a = cards[i], b = other.cards[i];
-      if (!identical(a.card, b.card) || a.rect != b.rect) return false;
+      if (!identical(a.drawn, b.drawn) || a.rect != b.rect) return false;
     }
     return true;
   }
 
   @override
   int get hashCode => Object.hashAll([
-    for (final c in cards) Object.hash(identityHashCode(c.card), c.rect),
+    for (final c in cards) Object.hash(identityHashCode(c.drawn), c.rect),
   ]);
 }
 

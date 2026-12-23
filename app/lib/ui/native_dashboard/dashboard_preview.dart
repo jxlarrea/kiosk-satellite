@@ -156,11 +156,12 @@ class _DashboardPreviewHostState extends State<DashboardPreviewHost> {
             final int i when i >= 0 && i < d.views.length => d.views[i],
             _ => null,
           };
-          final picked = cardAt(doc, (
+          final place = (
             view: (a['view'] as num).toInt(),
             section: (a['section'] as num).toInt(),
             card: (a['card'] as num).toInt(),
-          ));
+          );
+          final picked = cardAt(doc, place);
           // A card inside it, by its place in each holder on the way.
           final path = childPath(p['child']);
           final card = cardInside(picked, path);
@@ -193,6 +194,7 @@ class _DashboardPreviewHostState extends State<DashboardPreviewHost> {
               views: d.views,
               manager: widget.manager,
               holder: holder is String ? holder : null,
+              hasHeading: swipeHasHeading(doc, place, path),
             ),
             part: card,
             title: cardTypeName(context, '${card['type'] ?? 'tile'}'),

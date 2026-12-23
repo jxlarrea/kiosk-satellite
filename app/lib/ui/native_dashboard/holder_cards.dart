@@ -13,6 +13,10 @@ import 'dashboard_cards.dart';
 import 'dashboard_layout.dart';
 import 'dashboard_theme.dart';
 
+/// Whether a Swipe card keeps a row for its page dots under its cards.
+bool _dotsBelow(DashboardCard card) =>
+    card.config['show_dots'] != false && !card.dotsInHeading;
+
 /// The height of a Swipe card's row of page dots.
 double _dotsHeight(DashboardMetrics m) => math.max(18, m.gap * 2);
 
@@ -30,7 +34,8 @@ List<DashboardCard> _shown(
 ];
 
 /// A Swipe card's height at [width]: its tallest page, so it keeps its
-/// size from page to page, and the dots under it.
+/// size from page to page, and the dots under it unless the heading above
+/// it has them.
 double swipeHeight(
   DashboardCard card,
   double width,
@@ -41,7 +46,7 @@ double swipeHeight(
   final tall = pages.isEmpty
       ? m.rowHeight
       : pages.map((c) => stackedHeight(c, width, m)).reduce(math.max);
-  return tall + (card.config['show_dots'] == false ? 0 : _dotsHeight(m));
+  return tall + (_dotsBelow(card) ? _dotsHeight(m) : 0);
 }
 
 /// A Tabs card's height at [width]: its row of tabs over its tallest tab,
@@ -118,8 +123,165 @@ class ShownCardsBuilder extends StatelessWidget {
   }
 }
 
+/// The page a Swipe card shows and how to turn it to another, for the page
+/// dots in the heading above it.
+class SwipePages {
+  final page = ValueNotifier(0);
+  void Function(int page)? turn;
+}
+
+/// Where the Swipe cards and the headings of a view or a popup meet: each
+/// Swipe card's pages by its id. The same dashboard can be on screen more
+/// than once, as in the remote editor's picture, so each has its own.
+class PageDotsHost extends StatefulWidget {
+  const PageDotsHost({super.key, required this.child});
+
+  final Widget child;
+
+  static SwipePages? _of(BuildContext context, String id) => context
+      .getInheritedWidgetOfExactType<_PageDots>()
+      ?.pages
+      .putIfAbsent(id, SwipePages.new);
+
+  @override
+  State<PageDotsHost> createState() => _PageDotsHostState();
+}
+
+class _PageDotsHostState extends State<PageDotsHost> {
+  final _pages = <String, SwipePages>{};
+
+  @override
+  Widget build(BuildContext context) =>
+      _PageDots(pages: _pages, child: widget.child);
+}
+
+class _PageDots extends InheritedWidget {
+  const _PageDots({required this.pages, required super.child});
+
+  final Map<String, SwipePages> pages;
+
+  @override
+  bool updateShouldNotify(_PageDots old) => false;
+}
+
+/// The most pages a heading shows as dots. More would crowd out its title,
+/// so it shows them as a number, such as 3 / 12.
+const headingDotsMost = 8;
+
+/// A heading, [child], with the page dots of the Swipe card under it at its
+/// right end, after the states or the count it shows there. It has none
+/// while the Swipe card has a single page.
+class HeadingPageDots extends StatelessWidget {
+  const HeadingPageDots({
+    super.key,
+    required this.swipe,
+    required this.scope,
+    required this.child,
+  });
+
+  final DashboardCard swipe;
+  final CardScope scope;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final pages = PageDotsHost._of(context, swipe.id);
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Expanded(child: child),
+        ShownCardsBuilder(
+          card: swipe,
+          scope: scope,
+          builder: (context, shows) {
+            final count = _shown(swipe, shows).length;
+            if (count < 2) return const SizedBox.shrink();
+            Widget dots(int page) => Padding(
+              // With the room each dot keeps at its sides, a full gap.
+              padding: EdgeInsets.only(left: scope.metrics.gap - 4),
+              child: count > headingDotsMost
+                  ? Center(
+                      widthFactor: 1,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 4),
+                        child: Text(
+                          '${page + 1} / $count',
+                          style: TextStyle(
+                            fontSize: scope.metrics.state + .5,
+                            fontWeight: FontWeight.w600,
+                            color: scope.theme.text,
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                          ),
+                        ),
+                      ),
+                    )
+                  : _Dots(
+                      count: count,
+                      page: page,
+                      theme: scope.theme,
+                      onTap: (i) => pages?.turn?.call(i),
+                    ),
+            );
+            if (pages == null) return dots(0);
+            return ValueListenableBuilder(
+              valueListenable: pages.page,
+              builder: (context, page, _) => dots(math.min(page, count - 1)),
+            );
+          },
+        ),
+      ],
+    );
+  }
+}
+
+/// A dot for each page, the one that shows drawn longer. A tap on one turns
+/// to its page.
+class _Dots extends StatelessWidget {
+  const _Dots({
+    required this.count,
+    required this.page,
+    required this.theme,
+    required this.onTap,
+  });
+
+  final int count;
+  final int page;
+  final DashboardTheme theme;
+  final ValueChanged<int> onTap;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      for (var i = 0; i < count; i++)
+        GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () => onTap(i),
+          child: Center(
+            widthFactor: 1,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 200),
+                width: i == page ? 18 : 7,
+                height: 7,
+                decoration: BoxDecoration(
+                  color: i == page
+                      ? theme.text.withValues(alpha: .75)
+                      : theme.muted.withValues(alpha: .4),
+                  borderRadius: BorderRadius.circular(4),
+                ),
+              ),
+            ),
+          ),
+        ),
+    ],
+  );
+}
+
 /// Its cards one at a time, swiped through sideways, with a dot for each
-/// page under them that also turns to it. `autoplay` turns the pages on
+/// page that also turns to it, under them or in the heading above. `autoplay` turns the pages on
 /// its own every that many seconds, back to the first after the last.
 /// With `loop` a swipe past the last page goes on to the first, and one
 /// back from the first to the last.
@@ -149,6 +311,9 @@ class _SwipeCardState extends State<SwipeCard> {
   int _count = 0;
   Timer? _autoplay;
 
+  /// Where the heading above reads the page from.
+  SwipePages? _shared;
+
   bool get _loops => widget.card.config['loop'] == true;
 
   /// A pager that opens on the card at [page].
@@ -162,8 +327,39 @@ class _SwipeCardState extends State<SwipeCard> {
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _share();
+  }
+
+  void _share() {
+    _shared = PageDotsHost._of(context, widget.card.id)?..turn = _turn;
+    _tell();
+  }
+
+  /// Gives the heading the page that shows once the frame being built is
+  /// done, as the heading may be built already.
+  void _tell() {
+    if (_shared == null || _shared!.page.value == _page) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _shared?.page.value = _page;
+    });
+  }
+
+  /// Turns to the card at [page], as a tap on its dot does.
+  void _turn(int page) {
+    if (!_pages.hasClients) return;
+    _pages.animateToPage(
+      _loops ? _at + page - _page : page,
+      duration: const Duration(milliseconds: 300),
+      curve: Curves.easeInOut,
+    );
+  }
+
+  @override
   void didUpdateWidget(SwipeCard old) {
     super.didUpdateWidget(old);
+    if (old.card.id != widget.card.id) _share();
     if ((old.card.config['loop'] == true) != _loops) {
       // A pager of its own for each, opened on the page that shows. The
       // old one goes once its pages have let go of it.
@@ -203,6 +399,7 @@ class _SwipeCardState extends State<SwipeCard> {
   @override
   void dispose() {
     _autoplay?.cancel();
+    if (_shared?.turn == _turn) _shared?.turn = null;
     _pages.dispose();
     super.dispose();
   }
@@ -225,11 +422,15 @@ class _SwipeCardState extends State<SwipeCard> {
       return const SizedBox.shrink();
     }
     final loops = _loops;
-    if (_page >= pages.length) _page = 0;
+    if (_page >= pages.length) {
+      // The page that showed went: the pager stops at the last one, and a
+      // looping one starts over.
+      _page = loops ? 0 : pages.length - 1;
+      _tell();
+    }
     // A page came or went: the one that shows stays where the pager is.
     if (loops && pages.length != _count) _first = _at - _page;
     _count = pages.length;
-    final dots = widget.card.config['show_dots'] != false && pages.length > 1;
     return LayoutBuilder(
       builder: (context, box) {
         final width = box.maxWidth;
@@ -252,6 +453,7 @@ class _SwipeCardState extends State<SwipeCard> {
                       _at = i;
                       _page = loops ? (i - _first) % _count : i;
                     });
+                    _shared?.page.value = _page;
                     _arm();
                   },
                   itemBuilder: (context, i) {
@@ -270,40 +472,21 @@ class _SwipeCardState extends State<SwipeCard> {
                 ),
               ),
             ),
-            if (dots)
+            // One page alone has no dots and keeps their room.
+            if (_dotsBelow(widget.card))
               SizedBox(
                 height: _dotsHeight(m),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    for (var i = 0; i < pages.length; i++)
-                      GestureDetector(
-                        behavior: HitTestBehavior.opaque,
-                        onTap: () => _pages.animateToPage(
-                          loops ? _at + i - _page : i,
-                          duration: const Duration(milliseconds: 300),
-                          curve: Curves.easeInOut,
-                        ),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 4),
-                          child: AnimatedContainer(
-                            duration: const Duration(milliseconds: 200),
-                            width: i == _page ? 18 : 7,
-                            height: 7,
-                            decoration: BoxDecoration(
-                              color: i == _page
-                                  ? t.text.withValues(alpha: .75)
-                                  : t.muted.withValues(alpha: .4),
-                              borderRadius: BorderRadius.circular(4),
-                            ),
-                          ),
+                child: pages.length < 2
+                    ? null
+                    : Center(
+                        child: _Dots(
+                          count: pages.length,
+                          page: _page,
+                          theme: t,
+                          onTap: _turn,
                         ),
                       ),
-                  ],
-                ),
-              )
-            else if (widget.card.config['show_dots'] != false)
-              SizedBox(height: _dotsHeight(m)),
+              ),
           ],
         );
       },

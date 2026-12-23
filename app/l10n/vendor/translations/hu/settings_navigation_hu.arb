@@ -750,5 +750,8 @@
   "nativeDashboardsValueRange": "{low} és {high} között",
   "nativeDashboardsValueTooShort": "Minimális hossz: {count}",
   "nativeDashboardsValueWrongFormat": "A szöveg formátuma nem megfelelő",
-  "nativeDashboardsValueLength": "{count} / {max} karakter"
+  "nativeDashboardsValueLength": "{count} / {max} karakter",
+  "nativeDashboardsPageDotsBelow": "A kártyák alatt",
+  "nativeDashboardsPageDotsHeading": "A fejlécben",
+  "nativeDashboardsPageDotsNoHeading": "A kártya fölött nincs szabad fejléc, ezért a pontok alatta jelennek meg."
 }

@@ -520,6 +520,7 @@ final _samples = <String, Map<String, Object?>>{
     ],
     'autoplay': 5,
     'show_dots': true,
+    'dots_position': 'heading',
     'loop': true,
   },
   'tabs': {

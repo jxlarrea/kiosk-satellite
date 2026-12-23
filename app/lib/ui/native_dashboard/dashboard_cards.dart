@@ -367,7 +367,14 @@ bool _sameCardScope(CardScope a, CardScope b) =>
 
 bool _sameCard(DashboardCard a, DashboardCard b) =>
     identical(a, b) ||
-    (a.id == b.id && a.ruled == b.ruled && _jsonEquals(a.config, b.config));
+    (a.id == b.id &&
+        a.ruled == b.ruled &&
+        a.dotsInHeading == b.dotsInHeading &&
+        _sameDotsOf(a.dotsOf, b.dotsOf) &&
+        _jsonEquals(a.config, b.config));
+
+bool _sameDotsOf(DashboardCard? a, DashboardCard? b) =>
+    identical(a, b) || (a != null && b != null && _sameCard(a, b));
 
 /// One card of a native dashboard, by its type. Types this app does not
 /// draw yet show their type name, so nothing on a dashboard goes missing
@@ -456,6 +463,10 @@ class _DashboardCardViewState extends State<DashboardCardView> {
       identical(theme, scope.theme) ? scope : scope.withTheme(theme),
     );
     if (bare) view = _InFrame(corners: true, child: view);
+    // The page dots of the Swipe card under it, whatever draws the heading.
+    if (card.dotsOf case final swipe?) {
+      view = HeadingPageDots(swipe: swipe, scope: scope, child: view);
+    }
     // A touch on the card is where a popup set to open next to what
     // opened it goes.
     return _built = Listener(
@@ -2464,29 +2475,41 @@ class _HeadingCard extends StatelessWidget {
     // Its entities' readings, or how many of them are on, at its end.
     final info = card.config['info'];
     if (info != 'entities' && info != 'count') return words;
-    return Row(
-      children: [
-        Expanded(child: words),
-        SizedBox(width: scope.metrics.gap),
-        ConstrainedBox(
-          constraints: BoxConstraints(
-            maxWidth: MediaQuery.sizeOf(context).width / 2,
-          ),
-          child: Padding(
-            padding: const EdgeInsets.only(right: _headingSide),
-            child: EntityReadings(
-              scope: scope,
-              rows: card.config['entities'],
-              count: info == 'count',
-              dot: textOf(card.config['dot_entity']),
-              style: scope.secondaryText.copyWith(
-                fontSize: scope.metrics.state + .5,
-                color: scope.theme.wood ? scope.theme.text : scope.theme.muted,
+    final gap = scope.metrics.gap;
+    return LayoutBuilder(
+      builder: (context, box) => Row(
+        children: [
+          Expanded(child: words),
+          SizedBox(width: gap),
+          ConstrainedBox(
+            // Never wider than the heading, which page dots can narrow.
+            constraints: BoxConstraints(
+              maxWidth: math.max(
+                0,
+                math.min(
+                  MediaQuery.sizeOf(context).width / 2,
+                  box.maxWidth - gap,
+                ),
+              ),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.only(right: _headingSide),
+              child: EntityReadings(
+                scope: scope,
+                rows: card.config['entities'],
+                count: info == 'count',
+                dot: textOf(card.config['dot_entity']),
+                style: scope.secondaryText.copyWith(
+                  fontSize: scope.metrics.state + .5,
+                  color: scope.theme.wood
+                      ? scope.theme.text
+                      : scope.theme.muted,
+                ),
               ),
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

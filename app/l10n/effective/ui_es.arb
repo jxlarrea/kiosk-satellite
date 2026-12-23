@@ -54204,6 +54204,45 @@
       }
     }
   },
+  "nativeDashboardsPageDotsBelow": "Debajo de las tarjetas",
+  "@nativeDashboardsPageDotsBelow": {
+    "context": "Native Dashboards:Editor",
+    "description": "Swipe card setting Page dots: the row of page dots stands under the cards.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsPageDotsHeading": "En el encabezado",
+  "@nativeDashboardsPageDotsHeading": {
+    "context": "Native Dashboards:Editor",
+    "description": "Swipe card setting Page dots: the page dots stand in the Heading card above the Swipe card, at its right end.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsPageDotsNoHeading": "No hay ningún encabezado libre encima de esta tarjeta, por lo que los puntos se muestran debajo.",
+  "@nativeDashboardsPageDotsNoHeading": {
+    "context": "Native Dashboards:Editor",
+    "description": "Note under the Swipe card setting Page dots, when In the heading is picked and no Heading card stands above the card, or another Swipe card already has its dots there.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
   "settingAdaptiveBrightnessTitle": "Brillo adaptativo",
   "@settingAdaptiveBrightnessTitle": {
     "context": "Settings:Screen & Audio:Adaptive brightness",

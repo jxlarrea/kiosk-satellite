@@ -54204,6 +54204,45 @@
       }
     }
   },
+  "nativeDashboardsPageDotsBelow": "A kártyák alatt",
+  "@nativeDashboardsPageDotsBelow": {
+    "context": "Native Dashboards:Editor",
+    "description": "Swipe card setting Page dots: the row of page dots stands under the cards.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsPageDotsHeading": "A fejlécben",
+  "@nativeDashboardsPageDotsHeading": {
+    "context": "Native Dashboards:Editor",
+    "description": "Swipe card setting Page dots: the page dots stand in the Heading card above the Swipe card, at its right end.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsPageDotsNoHeading": "A kártya fölött nincs szabad fejléc, ezért a pontok alatta jelennek meg.",
+  "@nativeDashboardsPageDotsNoHeading": {
+    "context": "Native Dashboards:Editor",
+    "description": "Note under the Swipe card setting Page dots, when In the heading is picked and no Heading card stands above the card, or another Swipe card already has its dots there.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
   "settingAdaptiveBrightnessTitle": "Alkalmazkodó fényerő",
   "@settingAdaptiveBrightnessTitle": {
     "context": "Settings:Screen & Audio:Adaptive brightness",

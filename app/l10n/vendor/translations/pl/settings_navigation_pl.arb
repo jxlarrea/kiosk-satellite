@@ -750,5 +750,8 @@
   "nativeDashboardsValueRange": "Od {low} do {high}",
   "nativeDashboardsValueTooShort": "Minimalna długość: {count}",
   "nativeDashboardsValueWrongFormat": "Tekst ma nieprawidłowy format",
-  "nativeDashboardsValueLength": "Znaki: {count} z {max}"
+  "nativeDashboardsValueLength": "Znaki: {count} z {max}",
+  "nativeDashboardsPageDotsBelow": "Pod kartami",
+  "nativeDashboardsPageDotsHeading": "W nagłówku",
+  "nativeDashboardsPageDotsNoHeading": "Nad tą kartą nie ma wolnego nagłówka, więc kropki są pod nią."
 }

@@ -750,5 +750,8 @@
   "nativeDashboardsValueRange": "Từ {low} đến {high}",
   "nativeDashboardsValueTooShort": "Độ dài tối thiểu: {count}",
   "nativeDashboardsValueWrongFormat": "Văn bản không đúng định dạng",
-  "nativeDashboardsValueLength": "{count} trên {max} ký tự"
+  "nativeDashboardsValueLength": "{count} trên {max} ký tự",
+  "nativeDashboardsPageDotsBelow": "Bên dưới các thẻ",
+  "nativeDashboardsPageDotsHeading": "Trong tiêu đề",
+  "nativeDashboardsPageDotsNoHeading": "Không có tiêu đề nào còn trống phía trên thẻ này nên các chấm hiển thị bên dưới."
 }

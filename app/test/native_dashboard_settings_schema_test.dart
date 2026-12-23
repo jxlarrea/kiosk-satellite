@@ -2011,7 +2011,43 @@ void main() {
     }, h24: false);
     expect(row(groups, 'autoplay').apply!(5)['autoplay'], 5);
     expect(row(groups, 'autoplay').apply!(0).containsKey('autoplay'), isFalse);
-    expect(row(groups, 'show_dots').apply!(false)['show_dots'], false);
+    // Page dots under the cards, in the heading above or off. Under the
+    // cards is the default and writes nothing.
+    var dots = row(groups, 'dots_position');
+    expect(dots.options.map((o) => o.$1), ['below', 'heading', 'off']);
+    expect(dots.value, 'below');
+    expect(dots.apply!('off')['show_dots'], false);
+    expect(dots.apply!('heading')['dots_position'], 'heading');
+    for (final (has, noted) in [(true, false), (false, true)]) {
+      groups = cardSettings(
+        context,
+        {'type': 'swipe', 'cards': <Object?>[], 'dots_position': 'heading'},
+        h24: false,
+        hasHeading: has,
+      );
+      dots = row(groups, 'dots_position');
+      expect(dots.value, 'heading');
+      expect(dots.apply!('below').containsKey('dots_position'), isFalse);
+      // With no heading to go in, a note says where the dots are.
+      expect(
+        groups.expand((g) => g.rows).any((r) => r.id == 'dots_position_note'),
+        noted,
+      );
+    }
+    // A card saved with the switch off stays off, and picking a place
+    // turns its dots on again.
+    groups = cardSettings(context, {
+      'type': 'swipe',
+      'cards': <Object?>[],
+      'show_dots': false,
+    }, h24: false);
+    dots = row(groups, 'dots_position');
+    expect(dots.value, 'off');
+    expect(dots.apply!('heading'), {
+      'type': 'swipe',
+      'cards': <Object?>[],
+      'dots_position': 'heading',
+    });
     // Loop pages is off unless it is turned on, and leaves nothing off.
     expect(row(groups, 'loop').value, false);
     expect(row(groups, 'loop').apply!(true)['loop'], true);
@@ -2113,7 +2149,7 @@ void main() {
     expect(autoplay.cleaned(null), 20);
     expect(autoplay.cleaned(double.nan), 20);
     // Only a number row's value is touched.
-    expect(row(groups, 'show_dots').cleaned(false), false);
+    expect(row(groups, 'loop').cleaned(false), false);
     // The browser always gets the bounds, a row with none of its own too.
     SettingRow bare({int? min, int? max}) => SettingRow(
       id: 'n',

@@ -995,6 +995,7 @@ final Map<String, Map<String, Field>> cardFields = {
     'cards': Field('l'),
     'autoplay': Field('n', min: 1, max: 86400),
     'show_dots': _flag,
+    'dots_position': Field('s', values: ['below', 'heading']),
     'loop': _flag,
     'icon_scale': _ownIconScale,
   },

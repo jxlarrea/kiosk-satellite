@@ -750,5 +750,8 @@
   "nativeDashboardsValueRange": "Da {low} a {high}",
   "nativeDashboardsValueTooShort": "Lunghezza minima: {count}",
   "nativeDashboardsValueWrongFormat": "Il testo non è nel formato corretto",
-  "nativeDashboardsValueLength": "{count} caratteri su {max}"
+  "nativeDashboardsValueLength": "{count} caratteri su {max}",
+  "nativeDashboardsPageDotsBelow": "Sotto le schede",
+  "nativeDashboardsPageDotsHeading": "Nell'intestazione",
+  "nativeDashboardsPageDotsNoHeading": "Non c'è un'intestazione libera sopra questa scheda, quindi i punti sono mostrati sotto."
 }

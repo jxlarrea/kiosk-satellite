@@ -1345,6 +1345,36 @@ Map<String, Object?>? cardInside(Map<String, Object?> card, List<int> path) {
   return at;
 }
 
+/// Whether the page dots of the Swipe card at [at], or at [path] inside it,
+/// have a heading to go in ([linkPageDots]). The cards of a dock and those
+/// inside another card but a popup have none above them.
+bool swipeHasHeading(Map<String, Object?> doc, CardAt at, List<int> path) {
+  final List<Object?> beside;
+  final int place;
+  if (path.isEmpty) {
+    if (dockOfSection(at.section) != null) return false;
+    beside = _cards(doc, at.view, at.section);
+    place = at.card;
+  } else {
+    final holder = cardInside(
+      cardAt(doc, at),
+      path.sublist(0, path.length - 1),
+    );
+    if (holder?['type'] != 'popup') return false;
+    beside = holder!['cards'] as List;
+    place = path.last;
+  }
+  // As if it asked for them there, whatever it is set to.
+  final cards = [
+    for (final (i, c) in beside.indexed)
+      DashboardCard.fromJson({
+        if (c is Map) ...c.cast<String, Object?>(),
+        if (i == place) ...{'show_dots': true, 'dots_position': 'heading'},
+      }, '$i'),
+  ];
+  return linkPageDots(cards)[place].dotsInHeading;
+}
+
 /// The Text scale in percent the card at [path] inside [card] takes from
 /// the cards that hold it: the `text_scale` of the nearest one with its
 /// own. Null when none has one, and the card takes its view's.

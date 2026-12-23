@@ -4,6 +4,9 @@ All notable changes to Kiosk Satellite are documented here. Full release notes f
 
 ## Unreleased
 
+### Added
+- **Page dots of a Swipe card in the heading (#2110).** The dots of a Swipe card took a row under its cards, so its section was taller than the ones next to it. **Page dots** on the card is now a list with **Below the cards**, **In the heading** and **Off**. **In the heading** puts the dots at the right end of the Heading card above it, after the states or the count it shows. A tap on a dot turns the page. With more than 8 pages the heading shows a number such as 3 / 12. Existing dashboards keep their dots where they are.
+
 ### Changed
 - **Text shown once with the Text input feature (#2097).** A Tile card with **Text input** showed the text twice, under the name and in the field. It now shows only in the field. **Last changed** and readings of other entities still show under the name when they are picked.
 - **Missing voice scripts in the docs.** The guides for managing the calendar, alarms, intercom, music and to-do lists by voice did not say what to check when the agent says it has no tool for the request. Importing the blueprint does not create the script. Each guide now has a **Troubleshooting** entry that says to check that the script exists and that it is exposed to Assist.
@@ -11,6 +14,7 @@ All notable changes to Kiosk Satellite are documented here. Full release notes f
 ### Fixed
 - **Personal calendar not found by voice.** Asking "what's on my calendar?" on a kiosk with no calendars under **Settings > Calendar** answered that the kiosk has no calendars, even if the person talking had a **Personal calendar** under **Users & Roles**. The personal calendar now works by voice on any kiosk.
 - **Native dashboards missing from Go to view.** **Go to view** on the remote admin's **Overview** page only listed Home Assistant dashboards. It now lists native dashboards first. When the kiosk shows one, the field has its name and the picker marks its view as **Showing**.
+- **Page dots wrong when a page is hidden.** When a condition hid the last page of a Swipe card while it was on screen, the card moved to the page before it but the dots marked the first page. They now mark the page on screen.
 
 ## v2026.12.32 - 2026-12-23
 

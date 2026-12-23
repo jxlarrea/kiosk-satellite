@@ -750,5 +750,8 @@
   "nativeDashboardsValueRange": "Від {low} до {high}",
   "nativeDashboardsValueTooShort": "Мінімальна довжина: {count}",
   "nativeDashboardsValueWrongFormat": "Текст має неправильний формат",
-  "nativeDashboardsValueLength": "Символів: {count} із {max}"
+  "nativeDashboardsValueLength": "Символів: {count} із {max}",
+  "nativeDashboardsPageDotsBelow": "Під картками",
+  "nativeDashboardsPageDotsHeading": "У заголовку",
+  "nativeDashboardsPageDotsNoHeading": "Над цією карткою немає вільного заголовка, тому точки показуються під нею."
 }

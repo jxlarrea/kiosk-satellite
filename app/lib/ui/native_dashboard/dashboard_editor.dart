@@ -28,6 +28,7 @@ import 'dashboard_theme.dart';
 import 'dock_widgets.dart';
 import 'fleet_errors.dart';
 import 'gradient_field.dart';
+import 'holder_cards.dart';
 import 'settings_schema.dart';
 
 /// The native dashboard editor, on the device: the edit bar, the dashboard
@@ -1346,7 +1347,9 @@ class DashboardEditCanvasState extends State<DashboardEditCanvas> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => PageDotsHost(child: _canvas(context));
+
+  Widget _canvas(BuildContext context) {
     final l = l10n(context);
     // The docks keep the usual room between cards. The view's cards take
     // its own, once the view drawn is known.
@@ -1869,7 +1872,7 @@ class DashboardEditCanvasState extends State<DashboardEditCanvas> {
                                                           selected
                                                       ? _picked
                                                       : null,
-                                                  card: p.card,
+                                                  card: p.drawn,
                                                   at: cardAtOf[p.card]!,
                                                   hidden: _hiddenNow(
                                                     p.card,
@@ -3005,6 +3008,7 @@ class _CardSettingsPanelState extends State<CardSettingsPanel> {
               views: editor.dashboard.views,
               manager: widget.scope.manager,
               holder: _holder,
+              hasHeading: swipeHasHeading(editor.doc, widget.at, _path),
             );
         // A card with no General group opens on its first.
         final open = _open == 'general' && groups.first.key != 'general'

@@ -4314,6 +4314,9 @@ class UiStrings {
   String nativeDashboardsValueTooShort(String count) => _fmt('nativeDashboardsValueTooShort', <String, String>{'count': count});
   String get nativeDashboardsValueWrongFormat => _msg('nativeDashboardsValueWrongFormat');
   String nativeDashboardsValueLength(String count, String max) => _fmt('nativeDashboardsValueLength', <String, String>{'count': count, 'max': max});
+  String get nativeDashboardsPageDotsBelow => _msg('nativeDashboardsPageDotsBelow');
+  String get nativeDashboardsPageDotsHeading => _msg('nativeDashboardsPageDotsHeading');
+  String get nativeDashboardsPageDotsNoHeading => _msg('nativeDashboardsPageDotsNoHeading');
   String get settingAdaptiveBrightnessTitle => _msg('settingAdaptiveBrightnessTitle');
   String get settingAdaptiveBrightnessDescription => _msg('settingAdaptiveBrightnessDescription');
   String get settingAdaptiveUseEntityTitle => _msg('settingAdaptiveUseEntityTitle');

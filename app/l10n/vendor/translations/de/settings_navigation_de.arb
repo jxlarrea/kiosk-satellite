@@ -750,5 +750,8 @@
   "nativeDashboardsValueRange": "{low} bis {high}",
   "nativeDashboardsValueTooShort": "Mindestlänge: {count}",
   "nativeDashboardsValueWrongFormat": "Der Text hat nicht das richtige Format",
-  "nativeDashboardsValueLength": "{count} von {max} Zeichen"
+  "nativeDashboardsValueLength": "{count} von {max} Zeichen",
+  "nativeDashboardsPageDotsBelow": "Unter den Karten",
+  "nativeDashboardsPageDotsHeading": "In der Überschrift",
+  "nativeDashboardsPageDotsNoHeading": "Über dieser Karte ist keine freie Überschrift, daher stehen die Punkte darunter."
 }

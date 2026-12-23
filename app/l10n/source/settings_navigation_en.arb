@@ -9635,5 +9635,44 @@
         "example": "100"
       }
     }
+  },
+  "nativeDashboardsPageDotsBelow": "Below the cards",
+  "@nativeDashboardsPageDotsBelow": {
+    "context": "Native Dashboards:Editor",
+    "description": "Swipe card setting Page dots: the row of page dots stands under the cards.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsPageDotsHeading": "In the heading",
+  "@nativeDashboardsPageDotsHeading": {
+    "context": "Native Dashboards:Editor",
+    "description": "Swipe card setting Page dots: the page dots stand in the Heading card above the Swipe card, at its right end.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsPageDotsNoHeading": "There is no free heading above this card, so the dots show below it.",
+  "@nativeDashboardsPageDotsNoHeading": {
+    "context": "Native Dashboards:Editor",
+    "description": "Note under the Swipe card setting Page dots, when In the heading is picked and no Heading card stands above the card, or another Swipe card already has its dots there.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
   }
 }

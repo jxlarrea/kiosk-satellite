@@ -750,5 +750,8 @@
   "nativeDashboardsValueRange": "{low} 至 {high}",
   "nativeDashboardsValueTooShort": "最小长度：{count}",
   "nativeDashboardsValueWrongFormat": "文本格式不正确",
-  "nativeDashboardsValueLength": "{count}/{max} 个字符"
+  "nativeDashboardsValueLength": "{count}/{max} 个字符",
+  "nativeDashboardsPageDotsBelow": "卡片下方",
+  "nativeDashboardsPageDotsHeading": "标题中",
+  "nativeDashboardsPageDotsNoHeading": "此卡片上方没有可用的标题，因此圆点显示在卡片下方。"
 }

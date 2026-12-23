@@ -750,5 +750,8 @@
   "nativeDashboardsValueRange": "От {low} до {high}",
   "nativeDashboardsValueTooShort": "Минимальная длина: {count}",
   "nativeDashboardsValueWrongFormat": "Неверный формат текста",
-  "nativeDashboardsValueLength": "Символов: {count} из {max}"
+  "nativeDashboardsValueLength": "Символов: {count} из {max}",
+  "nativeDashboardsPageDotsBelow": "Под карточками",
+  "nativeDashboardsPageDotsHeading": "В заголовке",
+  "nativeDashboardsPageDotsNoHeading": "Над этой карточкой нет свободного заголовка, поэтому точки показываются под ней."
 }

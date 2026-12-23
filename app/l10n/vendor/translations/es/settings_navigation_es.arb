@@ -750,5 +750,8 @@
   "nativeDashboardsValueRange": "De {low} a {high}",
   "nativeDashboardsValueTooShort": "Longitud mínima: {count}",
   "nativeDashboardsValueWrongFormat": "El texto no tiene el formato correcto",
-  "nativeDashboardsValueLength": "{count} de {max} caracteres"
+  "nativeDashboardsValueLength": "{count} de {max} caracteres",
+  "nativeDashboardsPageDotsBelow": "Debajo de las tarjetas",
+  "nativeDashboardsPageDotsHeading": "En el encabezado",
+  "nativeDashboardsPageDotsNoHeading": "No hay ningún encabezado libre encima de esta tarjeta, por lo que los puntos se muestran debajo."
 }

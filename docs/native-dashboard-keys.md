@@ -718,6 +718,7 @@ Takes any other key too, for its templates to read as `config`.
 | `cards` | list of cards |
 | `autoplay` | number, 1 to 86400 |
 | `show_dots` | `true` or `false` |
+| `dots_position` | `below`, `heading` |
 | `loop` | `true` or `false` |
 | `icon_scale` | whole number, 50 to 400 |
 

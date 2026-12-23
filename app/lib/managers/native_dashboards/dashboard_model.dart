@@ -679,7 +679,13 @@ class DashboardSection {
 }
 
 class DashboardCard {
-  DashboardCard._(this.config, this.id, {this.ruled});
+  DashboardCard._(
+    this.config,
+    this.id, {
+    this.ruled,
+    this.dotsOf,
+    this.dotsInHeading = false,
+  });
 
   factory DashboardCard.fromJson(
     Map<String, Object?> json,
@@ -696,6 +702,21 @@ class DashboardCard {
   /// were checked: [withRuled] made this card. Null on a card as it is
   /// stored.
   final RuledColors? ruled;
+
+  /// On a heading, the Swipe card whose page dots stand at its right end.
+  /// Set by [linkPageDots], null on a card as it is stored.
+  final DashboardCard? dotsOf;
+
+  /// On a Swipe card, whether its page dots stand in the heading above it
+  /// and not under its cards. Set by [linkPageDots].
+  final bool dotsInHeading;
+
+  /// Whether a Swipe card asks for its page dots in the heading above it,
+  /// from its `dots_position`.
+  bool get wantsDotsInHeading =>
+      type == 'swipe' &&
+      config['show_dots'] != false &&
+      config['dots_position'] == 'heading';
 
   /// The card's `color_rules`: the colors and the icon it wears while
   /// their conditions are met, in place of its own.
@@ -722,6 +743,8 @@ class DashboardCard {
           }),
     id,
     ruled: colors,
+    dotsOf: dotsOf,
+    dotsInHeading: dotsInHeading,
   );
 
   /// Whether the card's icon color comes from a color rule, so it shows
@@ -1259,6 +1282,52 @@ List<String> badgeEntities(Object? raw) => raw == null
 /// page, as Home Assistant's heading badges are.
 bool badgesShowBackground(Map<String, Object?> card) =>
     card['show_background'] != false;
+
+/// The linked copy of each card [linkPageDots] made and the card it was
+/// linked to, so the same cards give the same copies each time.
+final _dotLinks = Expando<(DashboardCard, DashboardCard)>();
+
+DashboardCard _linkedDots(
+  DashboardCard card,
+  DashboardCard other,
+  DashboardCard Function() make,
+) {
+  final kept = _dotLinks[card];
+  if (kept != null && identical(kept.$1, other)) return kept.$2;
+  final made = make();
+  _dotLinks[card] = (other, made);
+  return made;
+}
+
+/// [cards] of one section or popup, in order, with the page dots of its
+/// Swipe cards linked to its headings. The dots of a Swipe card that asks
+/// for them there ([DashboardCard.wantsDotsInHeading]) go in the closest
+/// heading before it. A heading takes the dots of one Swipe card, the
+/// first. A Swipe card with no heading left keeps its dots under its cards.
+List<DashboardCard> linkPageDots(List<DashboardCard> cards) {
+  if (!cards.any((c) => c.wantsDotsInHeading)) return cards;
+  final out = [...cards];
+  int? heading;
+  for (final (i, card) in cards.indexed) {
+    if (card.type == 'heading') {
+      heading = i;
+    } else if (heading != null && card.wantsDotsInHeading) {
+      final at = heading;
+      out[at] = _linkedDots(
+        cards[at],
+        card,
+        () => DashboardCard._(cards[at].config, cards[at].id, dotsOf: card),
+      );
+      out[i] = _linkedDots(
+        card,
+        cards[at],
+        () => DashboardCard._(card.config, card.id, dotsInHeading: true),
+      );
+      heading = null;
+    }
+  }
+  return out;
+}
 
 /// The card types whose color rules color each entity of their list.
 const rowRuledCardTypes = {'entities', 'glance', 'badges'};

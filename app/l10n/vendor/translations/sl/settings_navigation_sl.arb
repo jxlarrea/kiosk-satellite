@@ -750,5 +750,8 @@
   "nativeDashboardsValueRange": "Od {low} do {high}",
   "nativeDashboardsValueTooShort": "Najmanjša dolžina: {count}",
   "nativeDashboardsValueWrongFormat": "Besedilo ni v pravilni obliki",
-  "nativeDashboardsValueLength": "Znaki: {count} od {max}"
+  "nativeDashboardsValueLength": "Znaki: {count} od {max}",
+  "nativeDashboardsPageDotsBelow": "Pod karticami",
+  "nativeDashboardsPageDotsHeading": "V naslovu",
+  "nativeDashboardsPageDotsNoHeading": "Nad to kartico ni prostega naslova, zato so pike prikazane pod njo."
 }
