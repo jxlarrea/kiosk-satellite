@@ -182,6 +182,8 @@ actions:
 
 The speaker fetches the answer from Home Assistant and the chimes from the kiosk, over HTTP on port **2329**.
 
+A slow text-to-speech engine can take several seconds to make an answer. The done chime and the follow-up wait until the answer has had time to play. If the kiosk still has no complete audio 30 seconds after it sent the answer to the speaker, it ends the answer. A long answer gets more time.
+
 > [!WARNING]
 > A speaker that cannot reach the kiosk on port 2329 plays the answers but stays silent for the chimes. Speakers on a separate VLAN need a firewall rule from the speaker to the kiosk on that port.
 

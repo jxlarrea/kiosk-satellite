@@ -97,10 +97,13 @@ void main() {
   const ours = {'media_content_id': 'http://ha:8123/api/tts_proxy/abc123.mp3'};
   const chime = 'http://192.168.1.5:40000/token/done.mp3';
 
+  /// [measure] answers a sound's length, [audioAfter] is how long its first
+  /// audio took.
   RemoteSpeaker speakerFor(
     _Ha ha,
     List<String> ended, {
     Future<double?> Function(String, Duration)? measure,
+    Duration audioAfter = Duration.zero,
     List<Duration>? progress,
     FakeAsync? time,
     int Function()? volume,
@@ -108,7 +111,14 @@ void main() {
     ha: ha,
     onEnded: (id, {error}) => ended.add(id),
     onProgress: (id, position, length) => progress?.add(length),
-    measure: measure,
+    measure: measure == null
+        ? null
+        : (url, timeout) async {
+            final seconds = await measure(url, timeout);
+            return seconds == null
+                ? null
+                : (seconds: seconds, audioAfter: audioAfter);
+          },
     volume: volume,
     log: (_) {},
     now: time == null ? null : () => DateTime(2026).add(time.elapsed),
@@ -649,7 +659,8 @@ void main() {
             positions.add(position);
             progress.add(length);
           },
-          measure: (url, timeout) => measured.future,
+          measure: (url, timeout) async =>
+              (seconds: (await measured.future)!, audioAfter: Duration.zero),
           log: (_) {},
           now: () => DateTime(2026).add(async.elapsed),
         );
@@ -740,6 +751,144 @@ void main() {
         ha.change('idle');
         expect(ended, hasLength(1));
         async.elapse(const Duration(seconds: 10));
+        expect(ended, hasLength(1));
+      });
+    });
+  });
+
+  group('a speech engine that takes seconds to have audio (#2126)', () {
+    const idle = {'s': 'idle', 'a': <String, Object?>{}};
+
+    // When a sound of [seconds] ends, in milliseconds after it was sent, on
+    // a player that reports nothing. Its length is known at [measuredAt].
+    int endOf({
+      required double seconds,
+      required int audioAfter,
+      required int measuredAt,
+      RemoteSound kind = RemoteSound.speech,
+    }) {
+      late int end;
+      fakeAsync((async) {
+        final ended = <String>[];
+        final speaker = speakerFor(
+          _Ha(idle),
+          ended,
+          measure: (url, timeout) =>
+              Future.delayed(Duration(milliseconds: measuredAt), () => seconds),
+          audioAfter: Duration(milliseconds: audioAfter),
+          time: async,
+        );
+        speaker.play(_Ha.entity, url, normal: false, kind: kind, text: 'Yes.');
+        async.flushMicrotasks();
+        while (ended.isEmpty && async.elapsed < const Duration(minutes: 2)) {
+          async.elapse(const Duration(milliseconds: 10));
+        }
+        end = async.elapsed.inMilliseconds;
+      });
+      return end;
+    }
+
+    test('does not cut the answer: it ends 2 s after it can have played', () {
+      for (final (wait, seconds) in [
+        (100, 4.0),
+        (3500, 4.0),
+        (8000, 4.0),
+        (8000, 1.5),
+        (25000, 4.0),
+      ]) {
+        expect(
+          endOf(seconds: seconds, audioAfter: wait, measuredAt: wait + 100),
+          wait + (seconds * 1000).round() + 2000,
+          reason: '$seconds s of speech after $wait ms',
+        );
+      }
+    });
+
+    test('nor an announcement', () {
+      expect(
+        endOf(
+          seconds: 3,
+          audioAfter: 5000,
+          measuredAt: 5100,
+          kind: RemoteSound.notification,
+        ),
+        10000,
+      );
+    });
+
+    test('a streamed answer ends by its first audio, not its last', () {
+      expect(endOf(seconds: 27, audioAfter: 1000, measuredAt: 11000), 30000);
+    });
+
+    test('reports where the sound is from its first audio', () {
+      fakeAsync((async) {
+        final positions = <Duration>[];
+        final speaker = RemoteSpeaker(
+          ha: _Ha(idle),
+          onEnded: (id, {error}) {},
+          onProgress: (id, position, length) => positions.add(position),
+          measure: (url, timeout) => Future.delayed(
+            const Duration(milliseconds: 3700),
+            () => (seconds: 4.0, audioAfter: const Duration(seconds: 3)),
+          ),
+          log: (_) {},
+          now: () => DateTime(2026).add(async.elapsed),
+        );
+        speaker.play(_Ha.entity, url, normal: false);
+        async.elapse(const Duration(seconds: 4));
+        expect(positions, [const Duration(milliseconds: 700)]);
+        speaker.dispose();
+      });
+    });
+
+    test('a player that stops for a moment before it can have played it '
+        'does not end it', () {
+      fakeAsync((async) {
+        final ha = _Ha(idle);
+        final ended = <String>[];
+        final speaker = speakerFor(
+          ha,
+          ended,
+          measure: (url, timeout) =>
+              Future.delayed(const Duration(milliseconds: 3600), () => 4),
+          audioAfter: const Duration(milliseconds: 3500),
+          time: async,
+        );
+        speaker.play(_Ha.entity, url, normal: false);
+        async.elapse(const Duration(seconds: 4));
+        ha.change('playing');
+        async.elapse(const Duration(seconds: 1));
+        ha.change('idle');
+        expect(ended, isEmpty);
+        ha.change('playing');
+        async.elapse(const Duration(milliseconds: 2600));
+        ha.change('idle');
+        expect(ended, hasLength(1));
+      });
+    });
+
+    test('Music Assistant answering before it can have played it is not '
+        'its end', () {
+      fakeAsync((async) {
+        final ha = _Ha({
+          's': 'idle',
+          'a': {'mass_player_type': 'player'},
+        })..holdPlay = Completer<void>();
+        final ended = <String>[];
+        final speaker = speakerFor(
+          ha,
+          ended,
+          measure: (url, timeout) =>
+              Future.delayed(const Duration(milliseconds: 3600), () => 4),
+          audioAfter: const Duration(milliseconds: 3500),
+          time: async,
+        );
+        speaker.play(_Ha.entity, url, normal: false);
+        async.elapse(const Duration(seconds: 5));
+        ha.holdPlay!.complete();
+        async.elapse(const Duration(milliseconds: 4400));
+        expect(ended, isEmpty);
+        async.elapse(const Duration(milliseconds: 100));
         expect(ended, hasLength(1));
       });
     });

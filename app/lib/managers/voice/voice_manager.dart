@@ -263,8 +263,9 @@ class VoiceManager extends Manager implements CompanionVoice {
     return null;
   }
 
-  /// How long the audio at [url] plays, fetched and measured on the kiosk.
-  Future<double?> _measure(String url, Duration timeout) async {
+  /// How long the audio at [url] plays and how long Home Assistant took to
+  /// have the first of it, fetched and measured on the kiosk.
+  Future<MeasuredSound?> _measure(String url, Duration timeout) async {
     var target = url;
     if (target.startsWith('/')) {
       target =
@@ -279,9 +280,13 @@ class VoiceManager extends Manager implements CompanionVoice {
       'timeoutMs': timeout.inMilliseconds,
     });
     final data = result.data;
-    return result.ok && data is Map
-        ? (data['seconds'] as num?)?.toDouble()
-        : null;
+    if (!result.ok || data is! Map || data['seconds'] is! num) return null;
+    return (
+      seconds: (data['seconds'] as num).toDouble(),
+      audioAfter: Duration(
+        milliseconds: (data['audioAfterMs'] as num?)?.toInt() ?? 0,
+      ),
+    );
   }
 
   /// The custom wake words Home Assistant offered on its last request.

@@ -17,6 +17,10 @@ import 'dart:async';
 import 'assist_view.dart' show estimateSpeechSeconds;
 import 'ha_socket.dart';
 
+/// How long a sound plays, and how long after it was asked for the first of
+/// its audio came. A speech engine may take seconds to have any.
+typedef MeasuredSound = ({double seconds, Duration audioAfter});
+
 /// How a remote sound's end is known.
 enum RemoteSound {
   /// The assistant's answer: the player's state, and the sound's measured
@@ -52,9 +56,9 @@ class RemoteSpeaker {
   final void Function(String id, Duration position, Duration length)?
   onProgress;
 
-  /// How long the audio at a URL plays, in seconds, or null. Home Assistant
-  /// measured it for the dashboard integration (tts-audio-duration).
-  final Future<double?> Function(String url, Duration timeout)? measure;
+  /// Measures the audio at a URL, or null. Home Assistant measured it for
+  /// the dashboard integration (tts-audio-duration).
+  final Future<MeasuredSound?> Function(String url, Duration timeout)? measure;
 
   /// The volume announcements play at, 1 to 100, or 0 for the player's
   /// own (issue #1882). Read for every sound, so a change from Home
@@ -137,16 +141,7 @@ class RemoteSpeaker {
     if (!identical(_current, play)) return id;
     watch?.onChange = () {
       if (!identical(_current, play)) return;
-      final started = play.startedAt;
-      final length = play.length;
-      play.evaluate(
-        watch.state,
-        log,
-        lengthPlayed:
-            started != null &&
-            length != null &&
-            _now().difference(started) >= length,
-      );
+      play.evaluate(watch.state, log, lengthPlayed: _lengthPlayed(play));
       if (play.done) _finish(play);
     };
     log(
@@ -231,7 +226,7 @@ class RemoteSpeaker {
     _cancelRestore();
     if (normal && _snapshot == null) await _takeSnapshot(entity);
     final measured = await measure?.call(url, timerMeasureTimeout);
-    final seconds = measured ?? _timerEstimate(text);
+    final seconds = measured?.seconds ?? _timerEstimate(text);
     final id = 'remote-${++_next}';
     final media = await _forSpeaker(entity, url);
     log('timer phrase on $entity announce=${!normal} media=$media');
@@ -292,11 +287,8 @@ class RemoteSpeaker {
   /// Music Assistant answered the announcement. Before the sound's length
   /// has gone by the answer cannot be its end: the length decides.
   void _answered(_Play play) {
-    final started = play.startedAt;
     final length = play.length;
-    if (started != null &&
-        length != null &&
-        _now().difference(started) >= length) {
+    if (_lengthPlayed(play)) {
       log('Music Assistant finished the ${play.kind.name}');
       _finish(play);
       return;
@@ -306,27 +298,46 @@ class RemoteSpeaker {
     if (length != null) _armLength(play, length);
   }
 
+  /// Whether [play] can have played whole: its length is known and has gone
+  /// by since there was audio to play.
+  bool _lengthPlayed(_Play play) {
+    final audio = play.audioAt;
+    final length = play.length;
+    return audio != null &&
+        length != null &&
+        _now().difference(audio) >= length;
+  }
+
   Future<void> _measure(_Play play, String url) async {
     final started = play.startedAt;
     if (measure == null || started == null) return;
-    final seconds = await measure!(url, const Duration(seconds: 60));
-    if (seconds == null || play.finished) return;
-    final length = Duration(milliseconds: (seconds * 1000).round());
-    log('${play.kind.name} measured at ${seconds.toStringAsFixed(2)}s');
+    final sound = await measure!(url, const Duration(seconds: 60));
+    if (sound == null || play.finished) return;
+    final length = Duration(milliseconds: (sound.seconds * 1000).round());
+    final wait = sound.audioAfter.inMilliseconds / 1000;
+    log(
+      '${play.kind.name} measured at ${sound.seconds.toStringAsFixed(2)}s, '
+      'first audio after ${wait.toStringAsFixed(2)}s',
+    );
+    final audio = started.add(sound.audioAfter);
     play.measured = true;
     play.length = length;
-    onProgress?.call(play.id, _now().difference(started), length);
+    play.audioAt = audio;
+    onProgress?.call(play.id, _now().difference(audio), length);
     _armLength(play, length);
   }
 
-  /// Ends [play] by its [length], counted from when it was sent, not from
-  /// when its length came back: a streamed answer is measured only once
-  /// Home Assistant has all of it, seconds into its playback. A sound
-  /// Music Assistant answers for is given more, its answer ends it.
+  /// Ends [play] by its [length], counted from when Home Assistant had the
+  /// first of its audio. Not from when it was sent: a slow speech engine
+  /// takes seconds to have any, and the speaker waits for it (issue #2126).
+  /// Not from when its length came back either: a streamed answer is
+  /// measured only once Home Assistant has all of it, seconds into its
+  /// playback. A sound Music Assistant answers for is given more, its
+  /// answer ends it.
   void _armLength(_Play play, Duration length) {
-    final started = play.startedAt!;
+    final audio = play.audioAt!;
     final pad = play.answersAtEnd ? durationPad + announcerPad : durationPad;
-    final left = length + pad - _now().difference(started);
+    final left = length + pad - _now().difference(audio);
     play.deadline?.cancel();
     play.deadline = Timer(left.isNegative ? Duration.zero : left, () {
       log('${play.kind.name} over by its length');
@@ -668,7 +679,12 @@ class _Play {
   _Watch? watch;
   String? initialState;
   String? initialContent;
+
+  /// When it was sent to the player.
   DateTime? startedAt;
+
+  /// When there was audio of it to play, known with its [length].
+  DateTime? audioAt;
   bool sawPlaying = false;
   bool sawOurs = false;
   bool measured = false;
@@ -681,8 +697,8 @@ class _Play {
   Timer? deadline;
 
   /// Judges the player's latest state against the one from before.
-  /// [lengthPlayed]: the sound's measured length has gone by since it was
-  /// sent.
+  /// [lengthPlayed]: the sound's measured length has gone by since there
+  /// was audio of it.
   void evaluate(
     _State now,
     void Function(String) log, {
