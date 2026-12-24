@@ -101,7 +101,8 @@ class EchoImageSettings {
   /// carries the media and intercom volumes it was set at, so a Dot that
   /// gets the equalizer on an update moves to those levels with it. The
   /// Echo Dot (3rd gen)'s preset was set by ear on the device, at the same
-  /// volumes.
+  /// volumes. The Echo (2nd gen) has none on purpose: its equalizer starts
+  /// off with every band at 0 dB.
   static const equalizerPresets =
       <String, Map<defs.SettingDef<Object>, Object>>{
         'biscuit': {

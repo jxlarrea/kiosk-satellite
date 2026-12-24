@@ -225,17 +225,20 @@ void main() {
       expect(settings.get(defs.mediaVolume), 50);
     });
 
-    test('the Echo Shows and other devices stay flat and off', () async {
+    test('the Echo, the Shows and others stay flat and off', () async {
       for (final (updater, codename) in [
         ('echo', 'crown'),
         ('echo', 'athena'),
         ('echo', 'cronos'),
         ('echo', 'checkers'),
+        ('biscuit', 'radar'),
         (null, 'biscuit'),
       ]) {
         await boot({}, updater, codename);
         expect(settings.get(defs.equalizerEnabled), isFalse, reason: codename);
-        expect(settings.get(defs.equalizerBand4), 0, reason: codename);
+        for (final band in defs.equalizerBands) {
+          expect(settings.get(band), 0, reason: codename);
+        }
         expect(settings.get(defs.mediaVolume), 100, reason: codename);
         expect(settings.get(defs.intercomVolume), 60, reason: codename);
         await pins!.dispose();
