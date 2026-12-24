@@ -96,12 +96,12 @@ void main() {
   }
 
   for (final (updater, codename, gain) in [
-    ('echo', 'crown', 24),
-    ('echo', 'athena', 24),
-    ('echo', 'cronos', 20),
-    ('echo', 'checkers', 20),
+    ('echo', 'crown', 16),
+    ('echo', 'athena', 16),
+    ('echo', 'cronos', 12),
+    ('echo', 'checkers', 12),
     ('biscuit', 'biscuit', 5),
-    ('biscuit', 'donut', 27),
+    ('biscuit', 'donut', 19),
     ('biscuit', 'radar', 10),
   ]) {
     test('the $codename adds $gain dB under the user\'s gain', () async {

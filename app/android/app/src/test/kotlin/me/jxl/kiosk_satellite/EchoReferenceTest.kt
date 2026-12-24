@@ -27,6 +27,10 @@ class EchoReferenceTest {
             queue(buf, samples.size, channels = 1, bytesPerSample = 2)
         }
 
+        fun pushBuffer(buf: ByteBuffer, frames: Int, channels: Int = 1, bytesPerSample: Int = 2) {
+            queue(buf, frames, channels = channels, bytesPerSample = bytesPerSample)
+        }
+
         fun holdTail(presented: Long, mixed: Long, nowNs: Long) {
             keepPlaying(presented, mixed, nowNs)
         }
@@ -117,6 +121,39 @@ class EchoReferenceTest {
             assertArrayEquals(roundTrip(batch3.copyOfRange(2000, 4000)), tailLater)
             assertTrue(q.drained)
             assertEquals(null, q.take(1_300_000_000L))
+        } finally {
+            SoftwareEcho.setEnabledForTest(false)
+        }
+    }
+
+    @Test
+    fun readOnlyDirectAndHeapBuffersQueueSamplesWithoutMovingCallerPosition() {
+        SoftwareEcho.setEnabledForTest(true)
+        try {
+            val samples = ShortArray(640) { ((it * 37) % 12000 - 6000).toShort() }
+            val direct = ByteBuffer.allocateDirect(samples.size * 2 + 16).order(ByteOrder.LITTLE_ENDIAN)
+            direct.position(8)
+            for (s in samples) direct.putShort(s)
+            direct.position(8).limit(8 + samples.size * 2)
+            val roDirect = direct.asReadOnlyBuffer().order(ByteOrder.LITTLE_ENDIAN)
+
+            val qDirect = FakeQueue(16000)
+            qDirect.pushBuffer(roDirect, samples.size)
+            assertEquals(8, roDirect.position())
+            qDirect.speakerFrames = samples.size.toLong()
+            assertArrayEquals(roundTrip(samples), qDirect.take(1_000_000L)!!)
+
+            val heap = ByteBuffer.allocate(samples.size * 2 + 12).order(ByteOrder.LITTLE_ENDIAN)
+            heap.position(4)
+            for (s in samples) heap.putShort(s)
+            heap.position(4).limit(4 + samples.size * 2)
+            val roHeap = heap.asReadOnlyBuffer().order(ByteOrder.LITTLE_ENDIAN)
+
+            val qHeap = FakeQueue(16000)
+            qHeap.pushBuffer(roHeap, samples.size)
+            assertEquals(4, roHeap.position())
+            qHeap.speakerFrames = samples.size.toLong()
+            assertArrayEquals(roundTrip(samples), qHeap.take(1_000_000L)!!)
         } finally {
             SoftwareEcho.setEnabledForTest(false)
         }

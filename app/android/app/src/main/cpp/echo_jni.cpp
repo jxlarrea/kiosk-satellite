@@ -942,11 +942,14 @@ Java_me_jxl_kiosk_1satellite_ReferenceResampler_nativeProcessDirect(
     JNIEnv* env, jclass, jlong handle, jobject directBuf, jint byteOffset,
     jint frames, jint channels, jint bytesPerSample,
     jshortArray ring, jint ringWriteAt, jint ringCap) {
-    if (handle == 0 || directBuf == nullptr || frames <= 0 || channels <= 0) return 0;
+    if (handle == 0 || directBuf == nullptr || frames <= 0 || channels <= 0) return -1;
+    // Android ART returns nullptr here for read-only direct ByteBuffers such as
+    // Media3 TeeAudioProcessor's asReadOnlyBuffer(). Return -1 so the caller
+    // takes the byteScratch or Kotlin fallback instead of dropping the audio.
     auto* addr = static_cast<const uint8_t*>(env->GetDirectBufferAddress(directBuf));
     const jlong cap = env->GetDirectBufferCapacity(directBuf);
     const jlong frameBytes = static_cast<jlong>(channels) * bytesPerSample;
-    if (addr == nullptr || byteOffset < 0 || byteOffset + frames * frameBytes > cap) return 0;
+    if (addr == nullptr || byteOffset < 0 || byteOffset + frames * frameBytes > cap) return -1;
     auto* r = reinterpret_cast<NativeResampler*>(handle);
     return processRawPcmIntoRing(
         env, r, addr + byteOffset, frames, channels, bytesPerSample, ring, ringWriteAt, ringCap);
@@ -957,10 +960,10 @@ Java_me_jxl_kiosk_1satellite_ReferenceResampler_nativeProcessBytes(
     JNIEnv* env, jclass, jlong handle, jbyteArray pcmBytes, jint byteOffset,
     jint frames, jint channels, jint bytesPerSample,
     jshortArray ring, jint ringWriteAt, jint ringCap) {
-    if (handle == 0 || pcmBytes == nullptr || frames <= 0 || channels <= 0) return 0;
+    if (handle == 0 || pcmBytes == nullptr || frames <= 0 || channels <= 0) return -1;
     const jsize len = env->GetArrayLength(pcmBytes);
     const int frameBytes = channels * bytesPerSample;
-    if (byteOffset < 0 || byteOffset + frames * frameBytes > len) return 0;
+    if (byteOffset < 0 || byteOffset + frames * frameBytes > len) return -1;
     auto* r = reinterpret_cast<NativeResampler*>(handle);
     constexpr int kByteChunkFrames = 512;
     uint8_t rawBuf[kByteChunkFrames * 8];

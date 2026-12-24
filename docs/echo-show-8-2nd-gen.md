@@ -38,7 +38,7 @@ Each model also has its own stop word, so **Stop word interruption** works as it
 
 Keep the Show's master volume at 60% and Kiosk Satellite's media player and assistant volumes at 100%. That fills a room. The Show's amplifier is far stronger than its speakers need, so the image holds the speaker 6 dB under the amplifier's full output even at 100%. A fresh install of the image starts at these levels.
 
-The microphones come in raw, so Kiosk Satellite adds a 24 dB base gain under **Microphone gain** on this Show. The slider's 0 dB is the right level for the device.
+The microphones come in raw, so Kiosk Satellite adds a 16 dB base gain under **Microphone gain** on this Show. The slider's 0 dB is the right level for the device.
 
 ## The Button
 

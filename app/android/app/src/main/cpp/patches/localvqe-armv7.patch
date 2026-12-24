@@ -48,8 +48,8 @@ index 0000000..4cfcc5f
 +// 0% CPU between hops; spins briefly across back-to-back splits inside
 +// [begin_hop, end_hop] and parks cleanly if preempted or in a sequential span.
 +struct daf_pool {
-+    static constexpr int kWorkerSpinTries = 4096;
-+    static constexpr int kCallerSpinTries = 512;
++    static constexpr int kWorkerSpinTries = 65536;
++    static constexpr int kCallerSpinTries = 4096;
 +
 +    std::mutex mu;
 +    std::condition_variable cv_go;

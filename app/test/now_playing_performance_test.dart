@@ -255,11 +255,12 @@ void main() {
     'floating player ticks progress without rebuilding static card widgets',
     (tester) async {
       await boot(tester);
-      c.sendspin.nowPlaying.value = {
+      final live = <String, dynamic>{
         ...c.sendspin.nowPlaying.value!,
-        'positionMs': 30490,
+        'positionMs': 30000,
         'receivedAt': DateTime.now().millisecondsSinceEpoch,
       };
+      c.sendspin.nowPlaying.value = live;
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(
@@ -270,9 +271,7 @@ void main() {
       await tester.pump();
       final titleWidget = tester.widget(find.text('Song'));
       expect(find.text('0:30'), findsOneWidget);
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 25)),
-      );
+      live['receivedAt'] = DateTime.now().millisecondsSinceEpoch - 1000;
       await tester.pump(const Duration(seconds: 1));
       expect(tester.widget(find.text('Song')), same(titleWidget));
       expect(find.text('0:31'), findsOneWidget);

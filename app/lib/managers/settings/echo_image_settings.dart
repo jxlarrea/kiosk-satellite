@@ -24,13 +24,13 @@ import 'settings_manager.dart';
 ///
 /// The raw microphone also comes in quieter than Amazon's processing used
 /// to deliver it, so each device has a base gain under Microphone gain
-/// ([micGainBaseDb]): 24 dB on both Echo Show 8 generations and 20 dB on
-/// both Echo Show 5 generations, the make-up gain of their old paths, 5 dB
-/// on the Echo Dot (2nd gen), 10 dB on the Echo (2nd gen) and 27 dB on the
-/// Echo Dot (3rd gen), whose microphones read room noise 27 dB lower than
-/// the Dot 2nd gen's (-72 against -45 dBFS). The slider stays the user's and
-/// moves from there, so its 0 dB is the device's right level. An Echo whose
-/// speaker needs it also
+/// ([micGainBaseDb]): 16 dB on both Echo Show 8 generations, 12 dB on
+/// both Echo Show 5 generations, 5 dB on the Echo Dot (2nd gen), 10 dB on
+/// the Echo (2nd gen) and 19 dB on the Echo Dot (3rd gen), placing quiet
+/// room noise around -54 dBFS on the low-noise MEMS microphones so normal
+/// speech lands around -24 dBFS with headroom for loud speech over music.
+/// The slider stays the user's and moves from there, so its 0 dB is the
+/// device's right level. An Echo whose speaker needs it also
 /// starts with an equalizer of its own and the volumes that go with it
 /// ([equalizerPresets]), set once and the user's from then on. A gain set for the old path would add on top, so
 /// the first start with the base gain puts the slider back to 0 dB once
@@ -83,12 +83,12 @@ class EchoImageSettings {
 
   /// The base gain of each Echo by codename.
   static const baseGainDb = {
-    'crown': 24,
-    'athena': 24,
-    'cronos': 20,
-    'checkers': 20,
+    'crown': 16,
+    'athena': 16,
+    'cronos': 12,
+    'checkers': 12,
     'biscuit': 5,
-    'donut': 27,
+    'donut': 19,
     'radar': 10,
   };
 

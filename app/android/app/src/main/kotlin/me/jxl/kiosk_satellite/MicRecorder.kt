@@ -102,6 +102,37 @@ class MicRecorder(context: Context, messenger: BinaryMessenger) : EventChannel.S
             return Math.pow(10.0, total / 20.0)
         }
 
+        private const val SOFT_KNEE = 16384.0
+        private const val SOFT_HEADROOM = 14500.0
+
+        /**
+         * Multiply 16-bit little-endian samples in place with a soft-knee peak
+         * limiter above -6 dBFS when boosting. Normal speech stays linear,
+         * while loud or close speech over music compresses smoothly toward
+         * -0.5 dBFS instead of hard-clipping into a flat top or wrapping sign.
+         */
+        internal fun amplifyPcm16(buf: ByteArray, length: Int, gain: Double) {
+            var i = 0
+            val end = length - 1
+            val boost = gain > 1.0
+            while (i < end) {
+                val sample = ((buf[i + 1].toInt() shl 8) or (buf[i].toInt() and 0xFF)).toShort()
+                val raw = sample * gain
+                val absRaw = kotlin.math.abs(raw)
+                var scaled = if (boost && absRaw > SOFT_KNEE) {
+                    val limited = SOFT_KNEE + SOFT_HEADROOM * kotlin.math.tanh((absRaw - SOFT_KNEE) / SOFT_HEADROOM)
+                    (if (raw < 0.0) -limited else limited).toInt()
+                } else {
+                    raw.toInt()
+                }
+                if (scaled > Short.MAX_VALUE.toInt()) scaled = Short.MAX_VALUE.toInt()
+                if (scaled < Short.MIN_VALUE.toInt()) scaled = Short.MIN_VALUE.toInt()
+                buf[i] = (scaled and 0xFF).toByte()
+                buf[i + 1] = ((scaled shr 8) and 0xFF).toByte()
+                i += 2
+            }
+        }
+
         /** The input types a channel pick applies to. */
         private val USB_INPUT_TYPES = setOf(
             AudioDeviceInfo.TYPE_USB_DEVICE,
@@ -392,6 +423,7 @@ class MicRecorder(context: Context, messenger: BinaryMessenger) : EventChannel.S
         opened.startRecording()
         val channelIdx = wantChannel - 1
         worker = thread(name = "vsww-mic") {
+            runCatching { android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_AUDIO) }
             var cur = opened
             // A fixed capture's one rung starts out gating: silence never
             // walks from it and only reopens it in place.
@@ -821,25 +853,8 @@ class MicRecorder(context: Context, messenger: BinaryMessenger) : EventChannel.S
         return true
     }
 
-    /**
-     * Multiply 16-bit little-endian samples in place, saturating at full
-     * scale. Clipping rather than wrapping matters: a wrapped sample flips
-     * sign and reads to a wake word model as an impulse, which is worse than
-     * the flat top clipping gives.
-     */
-    private fun amplify(buf: ByteArray, length: Int, gain: Double) {
-        var i = 0
-        val end = length - 1
-        while (i < end) {
-            val sample = ((buf[i + 1].toInt() shl 8) or (buf[i].toInt() and 0xFF)).toShort()
-            var scaled = (sample * gain).toInt()
-            if (scaled > Short.MAX_VALUE.toInt()) scaled = Short.MAX_VALUE.toInt()
-            if (scaled < Short.MIN_VALUE.toInt()) scaled = Short.MIN_VALUE.toInt()
-            buf[i] = (scaled and 0xFF).toByte()
-            buf[i + 1] = ((scaled shr 8) and 0xFF).toByte()
-            i += 2
-        }
-    }
+    private fun amplify(buf: ByteArray, length: Int, gain: Double) =
+        amplifyPcm16(buf, length, gain)
 
     private fun gainDbOf(factor: Double): Double =
         if (factor == 1.0) 0.0 else 20.0 * Math.log10(factor)

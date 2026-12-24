@@ -145,6 +145,7 @@ abstract class PresentedQueue(rate: Int) : EchoReference.Source {
     private var queuedFrom = 0L
 
     private var monoScratch = FloatArray(0)
+    private var byteScratch = ByteArray(0)
 
     private fun copyFromRing(dst: ShortArray, dstOff: Int, ringOff: Int, count: Int) {
         if (count <= 0) return
@@ -225,21 +226,35 @@ abstract class PresentedQueue(rate: Int) : EchoReference.Source {
                 queuedHead = 0
                 queuedFrom = written * EchoReference.RATE / rate
             }
-            if (resampler.hasNative && (view.isDirect || view.hasArray())) {
+            if (resampler.hasNative) {
                 val maxOut = resampler.maxNativeOutput(frames).coerceAtLeast(1)
                 ensureRingCapacity(maxOut)
                 val writeAt = (queuedHead + queuedLength) % queued.size
-                val produced = if (view.isDirect) {
-                    resampler.processDirectIntoRing(
+                val produced = when {
+                    view.isDirect && !view.isReadOnly -> resampler.processDirectIntoRing(
                         view, view.position(), frames, channels, bytesPerSample,
                         queued, writeAt, queued.size,
                     )
-                } else {
-                    resampler.processBytesIntoRing(
+                    view.hasArray() && !view.isReadOnly -> resampler.processBytesIntoRing(
                         view.array(), view.arrayOffset() + view.position(),
                         frames, channels, bytesPerSample,
                         queued, writeAt, queued.size,
                     )
+                    else -> {
+                        // Media3's TeeAudioProcessor hands SinkTap a read-only
+                        // DirectByteBuffer, where JNI GetDirectBufferAddress
+                        // returns null and array() throws. Copy into reusable
+                        // byteScratch so native NEON resampling still runs.
+                        val byteLen = frames * channels * bytesPerSample
+                        if (byteScratch.size < byteLen) byteScratch = ByteArray(byteLen)
+                        val pos = view.position()
+                        view.get(byteScratch, 0, byteLen)
+                        view.position(pos)
+                        resampler.processBytesIntoRing(
+                            byteScratch, 0, frames, channels, bytesPerSample,
+                            queued, writeAt, queued.size,
+                        )
+                    }
                 }
                 if (produced >= 0) {
                     queuedLength += produced

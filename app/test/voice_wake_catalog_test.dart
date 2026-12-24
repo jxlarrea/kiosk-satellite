@@ -108,7 +108,7 @@ void main() {
     );
   });
 
-  test('the wake words take half a preset less while the kiosk plays', () {
+  test('the wake words lower their gates while the kiosk plays', () {
     WakeWordConfig config(WakeWordEngineType engine, {num fineTune = 0}) =>
         buildWakeConfig(
           engine: engine,
@@ -119,7 +119,7 @@ void main() {
           stopWord: true,
         );
     final vsww = config(WakeWordEngineType.vsWakeWord);
-    expect(vsww.models.single.playbackConfidenceScale, closeTo(0.95, 1e-9));
+    expect(vsww.models.single.playbackConfidenceScale, closeTo(0.85, 1e-9));
     expect(vsww.models.single.playbackCutoff, isNull);
     final mww = config(WakeWordEngineType.microWakeWord);
     expect(mww.models.single.playbackConfidenceScale, closeTo(0.95, 1e-9));
@@ -132,7 +132,7 @@ void main() {
         WakeWordEngineType.vsWakeWord,
         fineTune: 5,
       ).models.single.playbackConfidenceScale,
-      closeTo(0.85, 1e-9),
+      closeTo(0.75, 1e-9),
     );
     // The stop word keeps its thresholds.
     for (final c in [vsww, mww, oww]) {

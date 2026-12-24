@@ -263,13 +263,17 @@ double owwCutoffFor(String sensitivity, {bool stop = false, double tune = 0}) {
   return (base + offset - 0.1 * tune).clamp(0.1, 0.99).toDouble();
 }
 
-/// How much less the wake words take while the kiosk plays audio: half the
-/// step between two presets, on top of the sensitivity and the fine-tune.
-/// Only for the kiosk's own players, which the echo canceller takes out, so
-/// what is left is a residue that costs the wake word some score rather than
-/// a song the model has to tell apart from it. Amazon's engine lowers its
-/// own threshold while music plays and gets none. The stop word keeps its
-/// own, since one that fires too easily pauses the music.
+/// How much less the wake words take while the kiosk plays audio, on top of
+/// the sensitivity and the fine-tune. Only for the kiosk's own players, which
+/// the echo canceller takes out, so what is left is a residue that costs the
+/// wake word some score rather than a song the model has to tell apart from
+/// it. vsWakeWord aligns the full phoneme sequence and takes 0.15 less on its
+/// logit gates so consonants softened by double-talk over loud music still
+/// clear the bar without yelling. microWakeWord and openWakeWord score a
+/// single probability and keep a 0.05 step. Amazon's engine lowers its own
+/// threshold while music plays and gets none. The stop word keeps its own,
+/// since one that fires too easily pauses the music.
+const playbackVswwConfidenceStep = 0.15;
 const playbackConfidenceStep = 0.05;
 const playbackOwwCutoffStep = 0.05;
 
@@ -326,6 +330,7 @@ WakeWordConfig buildWakeConfig({
     pryonLocale: pryonLocale,
   );
   final models = listenedWakeWords(activeIds, offered);
+  final vsww = engine == WakeWordEngineType.vsWakeWord;
   final oww = engine == WakeWordEngineType.openWakeWord;
   final pryon = engine == WakeWordEngineType.pryon;
   final tune = wakeTuneFor(fineTune);
@@ -335,6 +340,7 @@ WakeWordConfig buildWakeConfig({
     final scale = confidenceScaleFor(sensitivity, stop: stop, tune: t);
     final cutoff = oww ? owwCutoffFor(sensitivity, stop: stop, tune: t) : null;
     final boost = !stop && !pryon;
+    final step = vsww ? playbackVswwConfidenceStep : playbackConfidenceStep;
     return WakeWordModelRef(
       id: w.id,
       wakeWord: w.phrase,
@@ -345,7 +351,7 @@ WakeWordConfig buildWakeConfig({
           ? pryonThresholdOffsetFor(sensitivity, stop: stop, tune: t)
           : 0.0,
       playbackConfidenceScale: boost && !oww
-          ? scale - playbackConfidenceStep
+          ? (scale - step).clamp(0.5, 2.0).toDouble()
           : null,
       playbackCutoff: boost && cutoff != null
           ? (cutoff - playbackOwwCutoffStep).clamp(0.1, 0.99).toDouble()

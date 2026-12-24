@@ -40,7 +40,7 @@ Each model also has its own stop word, so **Stop word interruption** works as it
 
 Keep the Show's media volume at 70% and Kiosk Satellite's media player and assistant volumes at 100%. The Show has the same speaker as the Echo Show 5 (2nd gen). That fills a room, and the wake word still works over music. A fresh install of the image starts at these levels.
 
-Kiosk Satellite 2026.11.14 and newer add a 20 dB base gain to the Show's microphone, so 0 dB under **Microphone gain** is the right level.
+Kiosk Satellite 2026.11.14 and newer add a 12 dB base gain to the Show's microphone, so 0 dB under **Microphone gain** is the right level.
 
 ## The Button
 
