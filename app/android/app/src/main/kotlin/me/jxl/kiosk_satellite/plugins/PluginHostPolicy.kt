@@ -10,6 +10,7 @@ internal object PluginHostPolicy {
     fun validEvent(event: String) = event in events || entityEvent(event)
     val events = setOf(
         "screensaver.state", "screensaver.countdown", "screensaver.view", "screensaver.appearance",
+        "screensaver.slide",
         "screen.state", "screen.brightness", "screen.ambient",
         "device.power", "device.network", "device.volume", "device.light", "device.key",
         "detection.motion", "detection.face", "detection.proximity",

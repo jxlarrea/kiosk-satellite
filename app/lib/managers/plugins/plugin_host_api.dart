@@ -542,6 +542,7 @@ class PluginHostApi {
     'screensaver.countdown',
     'screensaver.view',
     'screensaver.appearance',
+    'screensaver.slide',
     'screen.state',
     'screen.brightness',
     'screen.ambient',
@@ -1546,6 +1547,22 @@ class PluginHostApi {
       }
       _schedule(session);
     }
+  }
+
+  /// Hands a slide step to the plugin whose screensaver is on screen: 1 is
+  /// the next slide, -1 the previous. Queued in order, so quick presses each
+  /// arrive. False when the plugin does not follow screensaver.slide.
+  bool stepScreensaver(String pluginId, int direction) {
+    final session = _sessions[pluginId];
+    if (_disposed ||
+        session == null ||
+        !session.subscriptions.contains('screensaver.slide')) {
+      return false;
+    }
+    _queueOrdered(session.owner, 'screensaver.slide', {
+      'direction': direction < 0 ? 'previous' : 'next',
+    }, (_) => true);
+    return true;
   }
 
   /// Run one Music Assistant command for a plugin. Answers like [haCall].

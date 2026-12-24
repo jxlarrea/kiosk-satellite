@@ -173,8 +173,9 @@ true}` the session's, `{panel: true}` what the panel shows),
 when the screensaver cannot start, for example while Hold mode is on),
 `postponeScreensaver` (reset the idle timer, dismissing a showing
 screensaver first), `nextScreensaverSlide` / `previousScreensaverSlide`
-(step a showing photo-mode slideshow; a no-op for other modes, the
-result says whether anything stepped),
+(step a showing photo-mode slideshow, Camera Streams rotation or plugin
+screensaver with slides; a no-op for other modes, the result says whether
+anything stepped),
 `getScreensaverPhotos` (the photos a slideshow has on screen, with their
 details, see [Photos on screen](#photos-on-screen)),
 `setWakeWordActive {active}`, `showCameraView {viewId}`,

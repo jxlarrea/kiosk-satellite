@@ -163,6 +163,33 @@ void main() {
     expect(plugins.screensaverAlarms('plugin:hello-world:other'), isFalse);
   });
 
+  // Discussion #2128: only a native renderer that takes touch can close
+  // itself.
+  test('a screensaver closes itself only as a touch view', () async {
+    await native('hostSession', {
+      'id': 'hello-world',
+      'session': 'first',
+      'capabilities': ['screensaver', 'host.control'],
+    });
+    Future<void> publish(Map<String, Object?> renderer) =>
+        native('screensavers', {
+          'id': 'hello-world',
+          'session': 'first',
+          'screensavers': [
+            {'key': 'photos', 'title': 'Photos', ...renderer},
+          ],
+        });
+    const mode = 'plugin:hello-world:photos';
+    await publish({'view': true, 'touch': true, 'closes': true});
+    expect(plugins.screensaverCloses(mode), isTrue);
+    await publish({'view': true, 'touch': true});
+    expect(plugins.screensaverCloses(mode), isFalse);
+    await publish({'view': true, 'touch': false, 'closes': true});
+    expect(plugins.screensaverCloses(mode), isFalse);
+    await publish({'html': '<p>Photos</p>', 'closes': true});
+    expect(plugins.screensaverCloses(mode), isFalse);
+  });
+
   test(
     'screensaver mode options notify remote admin only when the list changes',
     () async {

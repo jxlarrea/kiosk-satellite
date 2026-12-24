@@ -1498,6 +1498,47 @@ void main() {
     });
   });
 
+  test('screensaver.slide reaches the plugin asked for, once per step', () async {
+    api.open({
+      ...session,
+      'capabilities': ['host.read', 'screensaver'],
+    });
+    const other = {'id': 'other', 'session': 'two'};
+    api.open({
+      ...other,
+      'capabilities': ['host.read', 'screensaver'],
+    });
+    final id = session['id'] as String;
+    expect(api.stepScreensaver(id, 1), isFalse);
+    for (final s in [session, other]) {
+      api.subscription({
+        ...s,
+        'event': 'screensaver.slide',
+        'subscribed': true,
+      });
+    }
+    // Quick presses are not merged into one.
+    expect(api.stepScreensaver(id, 1), isTrue);
+    expect(api.stepScreensaver(id, 1), isTrue);
+    expect(api.stepScreensaver(id, -1), isTrue);
+    await Future<void>.delayed(const Duration(milliseconds: 150));
+    expect(sent.map((e) => (e['id'], e['event'])).toSet(), {
+      (id, 'screensaver.slide'),
+    });
+    expect(sent.map((e) => (e['payload'] as Map)['direction']), [
+      'next',
+      'next',
+      'previous',
+    ]);
+    api.subscription({
+      ...session,
+      'event': 'screensaver.slide',
+      'subscribed': false,
+    });
+    expect(api.stepScreensaver(id, 1), isFalse);
+    expect(api.stepScreensaver('missing', 1), isFalse);
+  });
+
   group('Home Assistant access', () {
     late _FakeHa ha;
     late PluginHostApi haApi;

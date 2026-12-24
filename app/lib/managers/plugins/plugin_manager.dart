@@ -223,6 +223,16 @@ class PluginManager extends Manager implements FleetPluginHost {
     return renderer?['view'] == true && renderer?['touch'] == true;
   }
 
+  /// Whether [mode] closes itself: a native renderer published with touch
+  /// and closes, whose every touch is the plugin's (discussion #2128).
+  bool screensaverCloses(String mode) =>
+      screensaverTouch(mode) && screensavers.value[mode]?['closes'] == true;
+
+  /// Hands a slide step to [pluginId]'s screensaver: 1 is the next slide,
+  /// -1 the previous. False when the plugin does not follow them.
+  bool stepScreensaver(String pluginId, int direction) =>
+      _hostReads.stepScreensaver(pluginId, direction);
+
   /// Whether an alarm rings on [mode] instead of on its own view: a native
   /// renderer published with touch and alarms, which draws the ring and
   /// its Snooze and Stop itself (issue #1794).

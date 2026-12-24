@@ -334,6 +334,8 @@ class AppContainer {
     motion.onvifStill = deviceCamera.onvifStill;
     settings.pluginScreensavers = () => plugins.screensaverOptions;
     screensaver.pluginTouch = plugins.screensaverTouch;
+    screensaver.pluginCloses = plugins.screensaverCloses;
+    screensaver.pluginStep = plugins.stepScreensaver;
     screensaver.compassCenterIsNowPlaying = () =>
         compassCenter.value == 'now_playing';
     screensaver.dashboardPageInUse = () => browser.pageNeeded.value;

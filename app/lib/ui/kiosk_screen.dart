@@ -96,6 +96,7 @@ import 'kiosk_drawer.dart';
 import 'sendspin_player_overlay.dart';
 import 'assist/assist_overlay.dart';
 import 'toast.dart';
+import 'touch_activity_listener.dart';
 import 'settings_screen.dart';
 import 'face_enroll_overlay.dart';
 import 'voice_match_enroll_overlay.dart';
@@ -2178,9 +2179,10 @@ class _KioskScreenState extends State<KioskScreen>
         body: CompassGestureLayer(
           controller: _compass,
           canAnimate: () => _activityAttached,
-          child: Listener(
-            onPointerDown: (_) =>
+          child: TouchActivityListener(
+            onTouch: () =>
                 c.bus.publish(const ActivityDetected(source: 'touch')),
+            onDrag: c.screensaver.touchDragged,
             child: PopScope(
               canPop: false,
               onPopInvokedWithResult: (didPop, _) {

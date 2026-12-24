@@ -367,9 +367,10 @@ void main() {
     // reach its view and a double tap closes it. Without touch it keeps
     // the single-tap dismissal every other mode has.
     const pluginMode = 'plugin:night_light:light';
-    Future<void> buildPlugin({required bool touch}) async {
+    Future<void> buildPlugin({required bool touch, bool closes = false}) async {
       await build(pluginMode);
       saver.pluginTouch = (mode) => touch && mode == pluginMode;
+      saver.pluginCloses = (mode) => closes && mode == pluginMode;
       now = DateTime(2026, 11, 3, 21);
       saver.clock = () => now;
       await saver.start();
@@ -388,6 +389,92 @@ void main() {
       saver.notifyActivity('touch');
       await pumpEventQueue();
       expect(saver.activeView.value, isNull);
+    });
+
+    // Two quick swipes through photos are not a double tap (discussion
+    // #2128).
+    test('a drag opens no double tap', () async {
+      await buildPlugin(touch: true);
+      for (var i = 0; i < 4; i++) {
+        saver.notifyActivity('touch');
+        now = now.add(const Duration(milliseconds: 60));
+        saver.touchDragged();
+        now = now.add(const Duration(milliseconds: 190));
+      }
+      await pumpEventQueue();
+      expect(saver.activeView.value, pluginMode);
+      // Two taps after the swipes still close it.
+      saver.notifyActivity('touch');
+      now = now.add(const Duration(milliseconds: 250));
+      saver.notifyActivity('touch');
+      await pumpEventQueue();
+      expect(saver.activeView.value, isNull);
+    });
+
+    test('a plugin renderer that closes itself ignores every touch', () async {
+      await buildPlugin(touch: true, closes: true);
+      for (var i = 0; i < 4; i++) {
+        saver.notifyActivity('touch');
+        saver.notifyActivity('tap');
+        now = now.add(const Duration(milliseconds: 250));
+      }
+      await pumpEventQueue();
+      expect(saver.activeView.value, pluginMode);
+      // stopScreensaver, which the plugin calls, ends it.
+      await saver.stop();
+      await pumpEventQueue();
+      expect(saver.activeView.value, isNull);
+    });
+
+    test('a plugin renderer that closes itself still closes on motion, a key '
+        'and back', () async {
+      for (final source in ['motion', 'key', 'close']) {
+        await buildPlugin(touch: true, closes: true);
+        saver.notifyActivity(source);
+        await pumpEventQueue();
+        expect(saver.activeView.value, isNull, reason: source);
+      }
+    });
+
+    test('a ring on a plugin renderer that closes itself ignores a double '
+        'tap', () async {
+      await buildPlugin(touch: true, closes: true);
+      saver.alarmTakeover.value = 'ringing';
+      saver.notifyActivity('touch');
+      now = now.add(const Duration(milliseconds: 250));
+      saver.notifyActivity('touch');
+      await pumpEventQueue();
+      expect(saver.activeView.value, pluginMode);
+    });
+
+    test('the slide actions reach the plugin on screen', () async {
+      await buildPlugin(touch: true);
+      final steps = <(String, int)>[];
+      var takes = true;
+      saver.pluginStep = (id, direction) {
+        steps.add((id, direction));
+        return takes;
+      };
+      expect(await saver.stepSlide(1), isTrue);
+      expect(await saver.stepSlide(-1), isTrue);
+      expect(steps, [('night_light', 1), ('night_light', -1)]);
+      takes = false;
+      expect(await saver.stepSlide(1), isFalse);
+      // Nothing to step once it is gone.
+      await saver.stop();
+      steps.clear();
+      expect(await saver.stepSlide(1), isFalse);
+      expect(steps, isEmpty);
+    });
+
+    test('the slide actions leave a mode with no slides alone', () async {
+      await build('clock');
+      await saver.start();
+      await pumpEventQueue();
+      var asked = false;
+      saver.pluginStep = (_, _) => asked = true;
+      expect(await saver.stepSlide(1), isFalse);
+      expect(asked, isFalse);
     });
 
     test('a touch plugin renderer still closes on motion', () async {

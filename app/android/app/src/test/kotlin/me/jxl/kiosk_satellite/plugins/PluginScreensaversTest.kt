@@ -55,6 +55,19 @@ class PluginScreensaversTest {
         assertEquals("second", renderers.view("bedside", renderers.snapshot().single()["generation"] as Int))
     }
 
+    @Test fun aViewClosesItselfOnlyWithTouch() {
+        val renderers = PluginScreensavers<String> { 1L }
+        renderers.publishView("photos", "Photos", "first", touch = true)
+        assertEquals(false, renderers.snapshot().single()["closes"])
+        renderers.publishView("photos", "Photos", "second", touch = true, closes = true)
+        assertEquals(true, renderers.snapshot().single()["closes"])
+        try {
+            renderers.publishView("photos", "Photos", "third", touch = false, closes = true)
+            fail("Closing itself without touch accepted")
+        } catch (_: IllegalArgumentException) {}
+        assertEquals("second", renderers.view("photos", renderers.snapshot().single()["generation"] as Int))
+    }
+
     @Test fun viewsShareKeysAndLimitsWithDocuments() {
         var now = 1L
         val renderers = PluginScreensavers<String> { now }

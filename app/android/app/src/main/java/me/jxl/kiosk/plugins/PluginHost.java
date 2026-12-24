@@ -138,6 +138,12 @@ public interface PluginHost {
      * double tap end it, and a double tap moves the alarm to its own screen. Older KS releases throw.
      */
     default void publishScreensaverView(String key, String title, OverlayFactory factory, boolean touch, boolean alarms) { throw new UnsupportedOperationException("Alarm screensavers are unavailable"); }
+    /**
+     * SDK 1, screensaver and host.control. As above, but with closes true KS stops closing the screensaver on a double
+     * tap, during an alarm too. Every touch is the view's, and it closes the screensaver itself with stopScreensaver.
+     * It needs touch true. Motion, a face, the wake word and the back button still close it. Older KS releases throw.
+     */
+    default void publishScreensaverView(String key, String title, OverlayFactory factory, boolean touch, boolean alarms, boolean closes) { throw new UnsupportedOperationException("Screensavers that close themselves are unavailable"); }
     /** SDK 1, screensaver. Remove a renderer. KS retains the session with a black background. */
     default void removeScreensaver(String key) { throw new UnsupportedOperationException("Screensavers are unavailable"); }
     /**

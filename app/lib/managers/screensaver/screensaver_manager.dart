@@ -199,6 +199,14 @@ class ScreensaverManager extends Manager with WidgetsBindingObserver {
   /// Wired at the composition root, like the settings' plugin lookups.
   bool Function(String mode) pluginTouch = (_) => false;
 
+  /// Whether that renderer closes itself, so no touch dismisses it
+  /// (discussion #2128). Wired the same way.
+  bool Function(String mode) pluginCloses = (_) => false;
+
+  /// Hands a slide step to the plugin whose screensaver is on screen. False
+  /// when the plugin takes none. Wired the same way.
+  bool Function(String pluginId, int direction) pluginStep = (_, _) => false;
+
   /// Whether Now Playing is the view Compass rests on, while the center
   /// is the place on screen (AppContainer.compassCenter). Wired at the
   /// composition root.
@@ -606,6 +614,11 @@ class ScreensaverManager extends Manager with WidgetsBindingObserver {
   static const _tapDebounce = Duration(milliseconds: 120);
   static const _doubleTapWindow = Duration(milliseconds: 400);
 
+  /// A finger that came down turned into a drag. It is not a tap, so it
+  /// opens no double tap: two quick swipes through photos must not close
+  /// the screensaver (discussion #2128).
+  void touchDragged() => _tapChainStart = null;
+
   /// Wall clock for dismissal timing and schedule boundaries.
   @visibleForTesting
   DateTime Function() clock = DateTime.now;
@@ -687,6 +700,15 @@ class ScreensaverManager extends Manager with WidgetsBindingObserver {
       (_nowPlayingHoldsTouch &&
           !nowPlayingShared &&
           _settings.get(defs.sendspinFullscreenDoubleTap));
+
+  /// Whether every touch belongs to the plugin screensaver on screen, which
+  /// closes itself. Not while Now Playing has taken the whole slot over.
+  bool get _pluginOwnsTouch {
+    final view = activeView.value;
+    return (!_nowPlayingTakeover || nowPlayingShared) &&
+        defs.isPluginScreensaver(view) &&
+        pluginCloses(view!);
+  }
 
   /// When a touch last landed on a timer pill or a Now Playing control,
   /// the transport, the toggles or a queue row. The view reports it from
@@ -1302,7 +1324,8 @@ class ScreensaverManager extends Manager with WidgetsBindingObserver {
           description:
               'Show the next slide of a running slideshow screensaver '
               '(Home Assistant Media, Local Media, Photo Gallery, Immich '
-              'Media), or the next view of a Camera Streams rotation; a '
+              'Media), the next view of a Camera Streams rotation or the '
+              'next slide of a plugin screensaver that has slides; a '
               'no-op for every other mode. Returns whether there was '
               'anything to step',
           handler: (_) async => CommandResult.ok(await stepSlide(1)),
@@ -1313,7 +1336,8 @@ class ScreensaverManager extends Manager with WidgetsBindingObserver {
           name: 'previousScreensaverSlide',
           description:
               'Show the previous slide of a running slideshow screensaver, '
-              'or the previous view of a Camera Streams rotation; a no-op '
+              'the previous view of a Camera Streams rotation or the previous '
+              'slide of a plugin screensaver that has slides; a no-op '
               'for every other mode. Returns whether there was anything '
               'to step',
           handler: (_) async => CommandResult.ok(await stepSlide(-1)),
@@ -1568,10 +1592,12 @@ class ScreensaverManager extends Manager with WidgetsBindingObserver {
   }
 
   /// Whether [source] is a tap on a plugin screensaver that takes touch,
-  /// the one way a ring showing on it closes without its own buttons.
+  /// the one way a ring showing on it closes without its own buttons. Not
+  /// one that closes itself.
   bool _closesMidRing(String source) =>
       (source == 'touch' || source == 'touch_page' || source == 'tap') &&
       defs.isPluginScreensaver(activeView.value) &&
+      !_pluginOwnsTouch &&
       _doubleTapToDismiss;
 
   void _handleActivity(String source) {
@@ -1687,6 +1713,7 @@ class ScreensaverManager extends Manager with WidgetsBindingObserver {
             source == 'tap')) {
       return;
     }
+    if (_active && _pluginOwnsTouch && _isTouch(source)) return;
     if (_active &&
         _doubleTapToDismiss &&
         (source == 'touch' ||
@@ -2285,8 +2312,16 @@ class ScreensaverManager extends Manager with WidgetsBindingObserver {
   /// False when no slideshow is up to step: not an error, the buttons are
   /// meant to be pressable at any time.
   Future<bool> stepSlide(int direction) async {
+    if (!_active || direction == 0) return false;
     final navigator = _slides;
-    if (navigator == null || !_active || direction == 0) return false;
+    if (navigator == null) {
+      // A plugin's screensaver steps its own slides (discussion #2128),
+      // unless Now Playing covers it.
+      final view = activeView.value;
+      return (!_nowPlayingTakeover || nowPlayingShared) &&
+          defs.isPluginScreensaver(view) &&
+          pluginStep(view!.split(':')[1], direction);
+    }
     await navigator(direction);
     return true;
   }

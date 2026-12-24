@@ -52,17 +52,19 @@ internal class PluginScreensavers<F : Any>(private val directory: File? = null, 
     /**
      * With [touch], single taps reach the view and the kiosk closes the screensaver on a double tap. With [alarms],
      * an alarm rings on the view instead of on its own screen (issue #1794). The view draws Snooze and Stop then, so
-     * it needs touch.
+     * it needs touch. With [closes], the double tap is the view's too and it closes the screensaver itself.
      */
-    @Synchronized fun publishView(key: String, title: String, factory: F, touch: Boolean = false, alarms: Boolean = false) {
+    @Synchronized fun publishView(key: String, title: String, factory: F, touch: Boolean = false, alarms: Boolean = false, closes: Boolean = false) {
         require(key.matches(Regex("[a-z][a-z0-9_]{0,39}"))) { "Invalid screensaver key" }
         require(title.isNotBlank() && title.length <= 80) { "Invalid screensaver title" }
         require(touch || !alarms) { "A screensaver that takes alarms over needs touch" }
+        require(touch || !closes) { "A screensaver that closes itself needs touch" }
         require(items.containsKey(key) || items.size < 4) { "At most four screensavers are supported" }
         budget()
         factories[key] = factory
         items[key] = mapOf(
-            "key" to key, "title" to title, "view" to true, "touch" to touch, "alarms" to alarms, "generation" to ++generation,
+            "key" to key, "title" to title, "view" to true, "touch" to touch, "alarms" to alarms, "closes" to closes,
+            "generation" to ++generation,
         )
     }
 

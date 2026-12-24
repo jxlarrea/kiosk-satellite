@@ -616,11 +616,15 @@ class PluginBridge(private val context: Context, messenger: BinaryMessenger) {
                 publishScreensaverView(key, title, factory, false)
             override fun publishScreensaverView(key: String, title: String, factory: OverlayFactory, touch: Boolean) =
                 publishScreensaverView(key, title, factory, touch, false)
-            override fun publishScreensaverView(key: String, title: String, factory: OverlayFactory, touch: Boolean, alarms: Boolean) {
+            override fun publishScreensaverView(key: String, title: String, factory: OverlayFactory, touch: Boolean, alarms: Boolean) =
+                publishScreensaverView(key, title, factory, touch, alarms, false)
+            override fun publishScreensaverView(key: String, title: String, factory: OverlayFactory, touch: Boolean, alarms: Boolean, closes: Boolean) {
                 check(alive.get() && "screensaver" in manifest.capabilities) { "Screensaver capability is required" }
                 // Snooze and Stop are host.control commands: without them the view could not end the ring.
                 check(!alarms || "host.control" in manifest.capabilities) { "SDK 1 host.control access is required to take alarms over" }
-                screensavers.publishView(key, title, factory, touch, alarms)
+                // stopScreensaver is one too: without it the view could not close itself.
+                check(!closes || "host.control" in manifest.capabilities) { "SDK 1 host.control access is required to close the screensaver" }
+                screensavers.publishView(key, title, factory, touch, alarms, closes)
                 notifyScreensavers()
             }
             override fun publishPlayer(key: String, title: String, listener: PlayerListener) {
