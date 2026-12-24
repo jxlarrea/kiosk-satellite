@@ -58,8 +58,8 @@ object SoftwareEcho {
     private const val VQE_MODEL_200K = "localvqe-v1.4-aec-200K-f32.gguf"
     private const val VQE_MODEL_49K = "localvqe-pi-aec-v1-49k-f32.gguf"
 
-    /** Hop budget (us) for accepting 200K at first load (62.5% of 16 ms hop). */
-    private const val VQE_200K_MAX_BENCH_US = 10_000
+    /** Hop budget (us) for accepting 200K at first load (68.75% of 16 ms hop). */
+    private const val VQE_200K_MAX_BENCH_US = 11_000
     /** Consecutive active chunks exceeding 75% real-time before stepping down 200K -> 49K. */
     private const val VQE_200K_SLOW_CHUNKS = 20
 
@@ -404,6 +404,7 @@ object SoftwareEcho {
      * 8. Its own module, so it runs while the canceller's rests.
      */
     private var nsHandle = 0L
+    private var humanNsHandle = 0L
 
     /** Whether the suppressor runs. */
     @Volatile var noiseSuppression = false
@@ -422,9 +423,20 @@ object SoftwareEcho {
                 noiseSuppression = false
                 nativeDestroy(nsHandle)
                 nsHandle = 0L
+                if (humanNsHandle != 0L) {
+                    nativeDestroy(humanNsHandle)
+                    humanNsHandle = 0L
+                }
             }
         }
     }
+
+    /**
+     * Wake-word detection, Assist STT and Voice Match listen on the consonant-preserving
+     * ASR tap while no hands-free Intercom call or Realtime duplex conversation is active.
+     */
+    internal fun usesAsrTap(intercomOnly: Boolean, realtime: Boolean): Boolean =
+        !intercomOnly && !realtime
 
     /**
      * A source's recent samples, placed in time: [end] is one past the last
@@ -639,12 +651,26 @@ object SoftwareEcho {
 
     /** One capture chunk of 16 kHz mono PCM16 whose last frame was heard at [heardNs], cleaned in place. */
     fun process(chunk: ByteArray, heardNs: Long) {
-        if (!enabled && !noiseSuppression) return
+        process(chunk, heardNs, null)
+    }
+
+    /**
+     * Clean [chunk] in place (using the ASR tap during normal wake-word and Assist listening,
+     * or the Human-Ear tap during Intercom and Realtime duplex calls). When [humanChunk] is
+     * provided during ASR-tap listening, it receives the simultaneous full-suppression
+     * Human-Ear tap for RTSP audio streaming and this method returns true.
+     */
+    fun process(chunk: ByteArray, heardNs: Long, humanChunk: ByteArray?): Boolean {
+        if (!enabled && !noiseSuppression) return false
         synchronized(lock) {
+            val wantAsr = vqe != 0L && usesAsrTap(residualGate.intercomOnly, residualGate.realtime)
+            val splitTarget = if (wantAsr && humanChunk != null && humanChunk.size >= chunk.size) humanChunk else null
             // Arbitration's levels come before the gate and the suppressor,
             // which only make the floor quieter.
-            if (cancel(chunk, heardNs)) MicLevels.add(levels, chunk.size / FRAME_BYTES)
+            val cancelled = cancel(chunk, heardNs, wantAsr, splitTarget)
+            if (cancelled) MicLevels.add(levels, chunk.size / FRAME_BYTES)
             else MicLevels.measure(chunk)
+            val split = cancelled && splitTarget != null
             val ns = nsHandle
             if (ns != 0L) {
                 var at = 0
@@ -652,7 +678,19 @@ object SoftwareEcho {
                     nativeNsProcess(ns, chunk, at)
                     at += FRAME_BYTES
                 }
+                if (split) {
+                    if (humanNsHandle == 0L) humanNsHandle = nativeNsCreate(RATE)
+                    val hns = humanNsHandle
+                    if (hns != 0L) {
+                        var hat = 0
+                        while (hat + FRAME_BYTES <= chunk.size) {
+                            nativeNsProcess(hns, splitTarget!!, hat)
+                            hat += FRAME_BYTES
+                        }
+                    }
+                }
             }
+            return split
         }
     }
 
@@ -660,7 +698,12 @@ object SoftwareEcho {
      * The canceller's share of [process], under [lock]. True when it ran,
      * with each frame's level before the gate in [levels].
      */
-    private fun cancel(chunk: ByteArray, heardNs: Long): Boolean {
+    private fun cancel(
+        chunk: ByteArray,
+        heardNs: Long,
+        wantAsr: Boolean,
+        splitHumanOut: ByteArray?,
+    ): Boolean {
         if (!enabled) return false
         run {
             val h = if (vqe != 0L) vqe else handle
@@ -716,7 +759,8 @@ object SoftwareEcho {
                 if (aec3Pending && vqe != 0L) switchToAec3()
                 else if (vqe49kPending && vqe != 0L) switchTo49K()
                 if (vqe != 0L) {
-                    idleThroughVqe(chunk, frames)
+                    val vqeWantAsr = wantAsr && vqe != 0L
+                    idleThroughVqe(chunk, frames, vqeWantAsr, if (vqeWantAsr) splitHumanOut else null)
                     return true
                 }
                 return false
@@ -755,8 +799,18 @@ object SoftwareEcho {
                 if (activePlayed.size < frames) activePlayed = IntArray(frames)
                 if (activeLeft.size < frames) activeLeft = IntArray(frames)
                 mixFrames(frames, need)
+                val pcmArg: ByteArray
+                val asrArg: ByteArray?
+                if (wantAsr && splitHumanOut != null) {
+                    System.arraycopy(chunk, 0, splitHumanOut, 0, chunk.size)
+                    pcmArg = splitHumanOut
+                    asrArg = chunk
+                } else {
+                    pcmArg = chunk
+                    asrArg = if (wantAsr) chunk else null
+                }
                 nativeVqeActiveChunk(
-                    h, chunk, refChunk, frames,
+                    h, pcmArg, asrArg, refChunk, frames,
                     activeHeard, activePlayed, activeLeft, levels, delayInfo,
                 )
                 for (f in 0 until frames) {
@@ -888,11 +942,26 @@ object SoftwareEcho {
     }
 
     /** Nothing plays: pass the whole chunk through LocalVQE's delay in one JNI call. */
-    private fun idleThroughVqe(chunk: ByteArray, frames: Int) {
+    private fun idleThroughVqe(
+        chunk: ByteArray,
+        frames: Int,
+        wantAsr: Boolean,
+        splitHumanOut: ByteArray?,
+    ) {
         if (frames <= 0) return
         if (idleHeard.size < frames) idleHeard = IntArray(frames)
         if (levels.size < frames) levels = DoubleArray(frames)
-        nativeVqeIdleChunk(vqe, chunk, frames, idleHeard, levels)
+        val pcmArg: ByteArray
+        val asrArg: ByteArray?
+        if (wantAsr && splitHumanOut != null) {
+            System.arraycopy(chunk, 0, splitHumanOut, 0, chunk.size)
+            pcmArg = splitHumanOut
+            asrArg = chunk
+        } else {
+            pcmArg = chunk
+            asrArg = if (wantAsr) chunk else null
+        }
+        nativeVqeIdleChunk(vqe, pcmArg, asrArg, frames, idleHeard, levels)
         for (f in 0 until frames) {
             val level = idleHeard[f]
             rememberHeard(level)
@@ -1030,10 +1099,11 @@ object SoftwareEcho {
     @JvmStatic private external fun nativeVqeBenchHopUs(handle: Long): Int
     @JvmStatic private external fun nativeVqeRender(handle: Long, pcm: ByteArray, offset: Int)
     @JvmStatic private external fun nativeVqeCapture(handle: Long, pcm: ByteArray, offset: Int, work: Boolean)
-    @JvmStatic private external fun nativeVqeIdleChunk(handle: Long, pcm: ByteArray, frames: Int, inMeanAbs: IntArray, outMeanSq: DoubleArray)
+    @JvmStatic private external fun nativeVqeIdleChunk(handle: Long, pcm: ByteArray, asrPcm: ByteArray?, frames: Int, inMeanAbs: IntArray, outMeanSq: DoubleArray)
     @JvmStatic private external fun nativeVqeActiveChunk(
         handle: Long,
         pcm: ByteArray,
+        asrPcm: ByteArray?,
         refPcm: ShortArray,
         frames: Int,
         inMeanAbs: IntArray,

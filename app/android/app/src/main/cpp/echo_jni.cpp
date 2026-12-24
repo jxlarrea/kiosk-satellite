@@ -224,7 +224,8 @@ struct Vqe {
     localvqe_ctx_t ctx = 0;
     std::mutex lock;
     int16_t raw[kRing]{};              // the microphone by absolute sample index
-    int16_t clean[kRing]{};            // the canceller's output, same index
+    int16_t clean[kRing]{};            // Human-Ear canceller output, same index
+    int16_t cleanAsr[kRing]{};         // ASR and wake-word canceller output, same index
     int64_t received = 0;              // microphone samples in
     int64_t cleanFrom = 0, cleanTo = 0;  // [from, to): processed samples available
     bool working = false;
@@ -232,7 +233,7 @@ struct Vqe {
     int64_t hopStart = 0;              // index of the first sample of the pending hop
     int pending = 0;                   // samples gathered for it
     int64_t hops = 0;                  // hops run in this session
-    int16_t micHop[kHop]{}, refHop[kHop]{}, outHop[kHop]{};
+    int16_t micHop[kHop]{}, refHop[kHop]{}, outHop[kHop]{}, outAsrHop[kHop]{};
     int16_t ref[kFrame]{};             // the reference frame of the next capture
     bool haveRef = false;
 };
@@ -240,8 +241,9 @@ struct Vqe {
 Vqe* vqe(jlong handle) { return reinterpret_cast<Vqe*>(handle); }
 
 // Push one microphone frame, run a hop when one is complete (while working),
-// and write the frame kLatency samples back into block.
-void vqeFrame(Vqe* v, int16_t* block, bool work) {
+// and write the frame kLatency samples back into block (Human-Ear tap) and
+// optional asrBlock (ASR and wake-word tap).
+void vqeFrame(Vqe* v, int16_t* block, int16_t* asrBlock, bool work) {
     const int64_t at = v->received;
     for (int i = 0; i < kFrame; ++i) v->raw[(at + i) & (kRing - 1)] = block[i];
     v->received += kFrame;
@@ -263,7 +265,13 @@ void vqeFrame(Vqe* v, int16_t* block, bool work) {
             v->micHop[v->pending] = block[i];
             v->refHop[v->pending] = v->haveRef ? v->ref[i] : 0;
             if (++v->pending == kHop) {
-                localvqe_process_frame_s16(v->ctx, v->micHop, v->refHop, kHop, v->outHop);
+                if (asrBlock != nullptr) {
+                    localvqe_process_frame_dual_s16(
+                        v->ctx, v->micHop, v->refHop, kHop, v->outHop, v->outAsrHop);
+                } else {
+                    localvqe_process_frame_s16(
+                        v->ctx, v->micHop, v->refHop, kHop, v->outHop);
+                }
                 // A hop's output is the hop before it. The session's first
                 // hop would give the 256 samples before the session, which
                 // the canceller never saw: the clean range starts after it.
@@ -271,7 +279,11 @@ void vqeFrame(Vqe* v, int16_t* block, bool work) {
                     v->cleanFrom = v->cleanTo = v->hopStart;
                 } else {
                     const int64_t first = v->hopStart - kHop;
-                    for (int j = 0; j < kHop; ++j) v->clean[(first + j) & (kRing - 1)] = v->outHop[j];
+                    for (int j = 0; j < kHop; ++j) {
+                        const int idx = (first + j) & (kRing - 1);
+                        v->clean[idx] = v->outHop[j];
+                        v->cleanAsr[idx] = (asrBlock != nullptr) ? v->outAsrHop[j] : v->outHop[j];
+                    }
                     v->cleanTo = v->hopStart;
                 }
                 v->hopStart += kHop;
@@ -283,8 +295,17 @@ void vqeFrame(Vqe* v, int16_t* block, bool work) {
     const int64_t out = at - kLatency;
     for (int i = 0; i < kFrame; ++i) {
         const int64_t n = out + i;
-        if (n < 0) { block[i] = 0; continue; }
-        block[i] = (n >= v->cleanFrom && n < v->cleanTo) ? v->clean[n & (kRing - 1)] : v->raw[n & (kRing - 1)];
+        if (n < 0) {
+            block[i] = 0;
+            if (asrBlock != nullptr) asrBlock[i] = 0;
+            continue;
+        }
+        const int idx = n & (kRing - 1);
+        const bool inClean = (n >= v->cleanFrom && n < v->cleanTo);
+        block[i] = inClean ? v->clean[idx] : v->raw[idx];
+        if (asrBlock != nullptr) {
+            asrBlock[i] = inClean ? v->cleanAsr[idx] : v->raw[idx];
+        }
     }
 }
 
@@ -405,7 +426,7 @@ Java_me_jxl_kiosk_1satellite_SoftwareEcho_nativeVqeCapture(
     env->GetByteArrayRegion(pcm, offset, kFrame * 2, reinterpret_cast<jbyte*>(block));
     {
         std::lock_guard<std::mutex> guard(v->lock);
-        vqeFrame(v, block, work == JNI_TRUE);
+        vqeFrame(v, block, nullptr, work == JNI_TRUE);
     }
     env->SetByteArrayRegion(pcm, offset, kFrame * 2, reinterpret_cast<const jbyte*>(block));
 }
@@ -416,12 +437,15 @@ Java_me_jxl_kiosk_1satellite_SoftwareEcho_nativeVqeCapture(
 // delayed outgoing frame's mean square (0..1) into [outMeanSq].
 extern "C" JNIEXPORT void JNICALL
 Java_me_jxl_kiosk_1satellite_SoftwareEcho_nativeVqeIdleChunk(
-    JNIEnv* env, jclass, jlong handle, jbyteArray pcm, jint frames,
+    JNIEnv* env, jclass, jlong handle, jbyteArray pcm, jbyteArray asrPcm, jint frames,
     jintArray inMeanAbs, jdoubleArray outMeanSq) {
     if (frames <= 0) return;
     auto* v = vqe(handle);
+    const bool wantAsr = (asrPcm != nullptr);
+    const bool sameOut = wantAsr && (env->IsSameObject(pcm, asrPcm) == JNI_TRUE);
     constexpr int kBatch = 16;
     int16_t buf[kBatch * kFrame];
+    int16_t asrBuf[kBatch * kFrame];
     jint absBuf[kBatch];
     jdouble sqBuf[kBatch];
     constexpr double kSqScale = 1.0 / (static_cast<double>(kFrame) * 32768.0 * 32768.0);
@@ -434,13 +458,14 @@ Java_me_jxl_kiosk_1satellite_SoftwareEcho_nativeVqeIdleChunk(
             std::lock_guard<std::mutex> guard(v->lock);
             for (int f = 0; f < n; ++f) {
                 int16_t* block = buf + f * kFrame;
+                int16_t* asrBlock = wantAsr ? (asrBuf + f * kFrame) : nullptr;
                 int32_t sumAbs = 0;
                 for (int i = 0; i < kFrame; ++i) {
                     const int32_t s = block[i];
                     sumAbs += s < 0 ? -s : s;
                 }
                 absBuf[f] = sumAbs / kFrame;
-                vqeFrame(v, block, false);
+                vqeFrame(v, block, asrBlock, false);
                 int64_t sumSq = 0;
                 for (int i = 0; i < kFrame; ++i) {
                     const int64_t s = block[i];
@@ -450,7 +475,13 @@ Java_me_jxl_kiosk_1satellite_SoftwareEcho_nativeVqeIdleChunk(
             }
         }
         env->SetByteArrayRegion(
-            pcm, done * kFrame * 2, n * kFrame * 2, reinterpret_cast<const jbyte*>(buf));
+            pcm, done * kFrame * 2, n * kFrame * 2,
+            reinterpret_cast<const jbyte*>(sameOut ? asrBuf : buf));
+        if (wantAsr && !sameOut) {
+            env->SetByteArrayRegion(
+                asrPcm, done * kFrame * 2, n * kFrame * 2,
+                reinterpret_cast<const jbyte*>(asrBuf));
+        }
         env->SetIntArrayRegion(inMeanAbs, done, n, absBuf);
         env->SetDoubleArrayRegion(outMeanSq, done, n, sqBuf);
         done += n;
@@ -460,17 +491,24 @@ Java_me_jxl_kiosk_1satellite_SoftwareEcho_nativeVqeIdleChunk(
 // Active capture batch: feed [frames] 10 ms reference frames and clean [frames]
 // 10 ms microphone frames in one JNI call and one lock acquisition, writing
 // per-frame raw mic mean |sample| into [inMeanAbs], reference mean |sample|
-// into [refMeanAbs], cleaned mean |sample| into [outMeanAbs], cleaned mean
-// square (0..1) into [outMeanSq] and the current delay snapshot into [delayOut].
+// into [refMeanAbs], Human-Ear cleaned mean |sample| into [outMeanAbs],
+// Human-Ear cleaned mean square (0..1) into [outMeanSq] and the current delay
+// snapshot into [delayOut]. When [asrPcm] equals [pcm], the ASR tap is written
+// back to [pcm]; when [asrPcm] is a distinct array, [pcm] receives the
+// Human-Ear tap and [asrPcm] receives the ASR tap.
 extern "C" JNIEXPORT void JNICALL
 Java_me_jxl_kiosk_1satellite_SoftwareEcho_nativeVqeActiveChunk(
-    JNIEnv* env, jclass, jlong handle, jbyteArray pcm, jshortArray refPcm, jint frames,
+    JNIEnv* env, jclass, jlong handle, jbyteArray pcm, jbyteArray asrPcm,
+    jshortArray refPcm, jint frames,
     jintArray inMeanAbs, jintArray refMeanAbs, jintArray outMeanAbs,
     jdoubleArray outMeanSq, jintArray delayOut) {
     if (frames <= 0) return;
     auto* v = vqe(handle);
+    const bool wantAsr = (asrPcm != nullptr);
+    const bool sameOut = wantAsr && (env->IsSameObject(pcm, asrPcm) == JNI_TRUE);
     constexpr int kBatch = 16;
     int16_t buf[kBatch * kFrame];
+    int16_t asrBuf[kBatch * kFrame];
     int16_t refBuf[kBatch * kFrame];
     jint heardBuf[kBatch];
     jint playedBuf[kBatch];
@@ -489,6 +527,7 @@ Java_me_jxl_kiosk_1satellite_SoftwareEcho_nativeVqeActiveChunk(
             refPcm, done * kFrame, n * kFrame, reinterpret_cast<jshort*>(refBuf));
         for (int f = 0; f < n; ++f) {
             int16_t* block = buf + f * kFrame;
+            int16_t* asrBlock = wantAsr ? (asrBuf + f * kFrame) : nullptr;
             const int16_t* refBlock = refBuf + f * kFrame;
             int32_t sumHeard = 0;
             int32_t sumPlayed = 0;
@@ -502,7 +541,7 @@ Java_me_jxl_kiosk_1satellite_SoftwareEcho_nativeVqeActiveChunk(
             playedBuf[f] = sumPlayed / kFrame;
             std::memcpy(v->ref, refBlock, kFrame * sizeof(int16_t));
             v->haveRef = true;
-            vqeFrame(v, block, true);
+            vqeFrame(v, block, asrBlock, true);
             int32_t sumLeft = 0;
             int64_t sumSq = 0;
             for (int i = 0; i < kFrame; ++i) {
@@ -514,7 +553,13 @@ Java_me_jxl_kiosk_1satellite_SoftwareEcho_nativeVqeActiveChunk(
             sqBuf[f] = static_cast<double>(sumSq) * kSqScale;
         }
         env->SetByteArrayRegion(
-            pcm, done * kFrame * 2, n * kFrame * 2, reinterpret_cast<const jbyte*>(buf));
+            pcm, done * kFrame * 2, n * kFrame * 2,
+            reinterpret_cast<const jbyte*>(sameOut ? asrBuf : buf));
+        if (wantAsr && !sameOut) {
+            env->SetByteArrayRegion(
+                asrPcm, done * kFrame * 2, n * kFrame * 2,
+                reinterpret_cast<const jbyte*>(asrBuf));
+        }
         env->SetIntArrayRegion(inMeanAbs, done, n, heardBuf);
         env->SetIntArrayRegion(refMeanAbs, done, n, playedBuf);
         env->SetIntArrayRegion(outMeanAbs, done, n, leftBuf);

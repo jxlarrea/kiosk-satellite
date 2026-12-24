@@ -2,6 +2,11 @@
 
 All notable changes to Kiosk Satellite are documented here. Full release notes for each version are available on the [releases page](https://github.com/jxlarrea/kiosk-satellite/releases).
 
+## Unreleased
+
+### Changed
+- **Nonlinear speaker harmonic cancellation and dual-tap wake word post-filtering in GTCRN.** At high volume, small tablet and smart speaker drivers add 2nd and 3rd harmonic distortion that a linear adaptive filter leaves behind, forcing the neural mask to clamp down on overlapping speech consonants. The adaptive front-end of the 200K and 49K LocalVQE models now runs two short orthogonal nonlinear Hammerstein channels alongside the linear filter to subtract speaker harmonics before the neural mask runs. A single neural pass also synthesizes two separate outputs: a full-suppression tap for Intercom calls, Realtime voice conversations and RTSP camera audio streams and a consonant-preserving ASR tap for wake word detection, Assist commands and Voice Match.
+
 ## v2026.12.35 - 2026-12-24
 
 ### Added

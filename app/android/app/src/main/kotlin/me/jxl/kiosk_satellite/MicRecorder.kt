@@ -719,21 +719,29 @@ class MicRecorder(context: Context, messenger: BinaryMessenger) : EventChannel.S
                     else -> buf.copyOf(read)
                 }
                 if (chunk.isEmpty()) continue
+                val tap = rtspAudioTap
+                var humanOut: ByteArray? = null
                 // A realtime conversation cancelling its own voice in
                 // software: everything downstream hears the cleaned audio.
                 if (SoftwareEcho.enabled || SoftwareEcho.noiseSuppression) {
-                    SoftwareEcho.process(
+                    val humanScratch = if (tap != null) ByteArray(chunk.size) else null
+                    val split = SoftwareEcho.process(
                         chunk,
                         captureClock.heard(capturedFrames, shape.rateHz, System.nanoTime()),
+                        humanScratch,
                     )
+                    if (split && humanScratch != null) humanOut = humanScratch
                 } else {
                     MicLevels.measure(chunk)
                 }
                 // Boost cleaned speech after cancellation. Boosting the speaker
                 // echo first can clip it and make nearby speech disappear.
-                if (gain != 1.0) amplify(chunk, chunk.size, gain)
+                if (gain != 1.0) {
+                    amplify(chunk, chunk.size, gain)
+                    if (humanOut != null) amplify(humanOut, humanOut.size, gain)
+                }
                 val startNs = System.nanoTime() - chunk.size * 1_000_000_000L / 32000
-                rtspAudioTap?.invoke(chunk, startNs / 1000)
+                tap?.invoke(humanOut ?: chunk, startNs / 1000)
                 me.jxl.kiosk_satellite.plugins.PluginMicrophoneFrames.offer(chunk, startNs)
                 frames.offer(chunk)
             }

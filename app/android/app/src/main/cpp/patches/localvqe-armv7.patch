@@ -24,7 +24,7 @@ index be703e7..5159cd5 100644
  
 diff --git a/ggml/daf_fft.h b/ggml/daf_fft.h
 new file mode 100644
-index 0000000..4cfcc5f
+index 0000000..1151314
 --- /dev/null
 +++ b/ggml/daf_fft.h
 @@ -0,0 +1,355 @@
@@ -384,7 +384,7 @@ index 0000000..4cfcc5f
 +    for (; m < h; m++) { out[2*m] = zr[m] * s; out[2*m + 1] = zi[m] * s; }
 +}
 diff --git a/ggml/daf_frontend.cpp b/ggml/daf_frontend.cpp
-index 23ad059..ba97ff3 100644
+index 23ad059..13abd1c 100644
 --- a/ggml/daf_frontend.cpp
 +++ b/ggml/daf_frontend.cpp
 @@ -3,55 +3,225 @@
@@ -405,6 +405,21 @@ index 23ad059..ba97ff3 100644
 -        for (; j & bit; bit >>= 1) j ^= bit;
 -        j ^= bit;
 -        if (i < j) { std::swap(re[i], re[j]); std::swap(im[i], im[j]); }
+-    }
+-    for (size_t len = 2; len <= n; len <<= 1) {
+-        const double ang = (inv ? 2.0 : -2.0) * M_PI / (double)len;
+-        const double wr = cos(ang), wi = sin(ang);
+-        for (size_t i = 0; i < n; i += len) {
+-            double cr = 1.0, ci = 0.0;
+-            for (size_t k = 0; k < len / 2; k++) {
+-                const float ur = re[i+k], ui = im[i+k];
+-                const float vr = (float)(re[i+k+len/2]*cr - im[i+k+len/2]*ci);
+-                const float vi = (float)(re[i+k+len/2]*ci + im[i+k+len/2]*cr);
+-                re[i+k] = ur + vr;       im[i+k] = ui + vi;
+-                re[i+k+len/2] = ur - vr; im[i+k+len/2] = ui - vi;
+-                const double ncr = cr*wr - ci*wi;
+-                ci = cr*wi + ci*wr; cr = ncr;
+-            }
 +// ── NEON helpers ───────────────────────────────────────────────────────────
 +// Every vector loop below keeps the scalar code's per-element operation
 +// order (products rounded before the add: vmla/vmls are unfused, and this
@@ -540,21 +555,7 @@ index 23ad059..ba97ff3 100644
 +    for (; k + 4 <= cnt; k += 4) {
 +        const float32x4_t s = daf_sigmoid4(vld1q_f32(z + k));
 +        vst1q_f32(out + k, vaddq_f32(s, s));
-     }
--    for (size_t len = 2; len <= n; len <<= 1) {
--        const double ang = (inv ? 2.0 : -2.0) * M_PI / (double)len;
--        const double wr = cos(ang), wi = sin(ang);
--        for (size_t i = 0; i < n; i += len) {
--            double cr = 1.0, ci = 0.0;
--            for (size_t k = 0; k < len / 2; k++) {
--                const float ur = re[i+k], ui = im[i+k];
--                const float vr = (float)(re[i+k+len/2]*cr - im[i+k+len/2]*ci);
--                const float vi = (float)(re[i+k+len/2]*ci + im[i+k+len/2]*cr);
--                re[i+k] = ur + vr;       im[i+k] = ui + vi;
--                re[i+k+len/2] = ur - vr; im[i+k+len/2] = ui - vi;
--                const double ncr = cr*wr - ci*wi;
--                ci = cr*wi + ci*wr; cr = ncr;
--            }
++    }
 +#endif
 +    for (; k < cnt; k++) out[k] = 2.0f * daf_sigmoid(z[k]);
 +}
@@ -661,7 +662,7 @@ index 23ad059..ba97ff3 100644
      fe.hg.assign(8, 0);
      fe.hb.assign((size_t)NB*16, 0);
      fe.hp.assign((size_t)N*8, 0);
-@@ -152,13 +323,54 @@ void daf_reset(daf_frontend& fe) {
+@@ -152,13 +323,85 @@ void daf_reset(daf_frontend& fe) {
      fe.gcc_Si.assign(daf_frontend::G_NFFT/2 + 1, 0);
      fe.mic_ring.assign(daf_frontend::G_WIN, 0);
      fe.ref_ring.assign(daf_frontend::G_WIN, 0);
@@ -692,12 +693,43 @@ index 23ad059..ba97ff3 100644
 +    fe.E2r.resize(NB); fe.E2i.resize(NB);
 +    fe.kz_r.resize(NB); fe.kz_i.resize(NB);
 +    fe.yr1.resize(NB); fe.yi1.resize(NB); fe.x2_1.resize(NB); fe.psum1.resize(NB);
++
++    const size_t nl_tot = (size_t)daf_frontend::K_NL * daf_frontend::MAX_N_NL * NB;
++    fe.Hr_nl.assign(nl_tot + 16, 0.0f);
++    fe.Hi_nl.assign(nl_tot + 16, 0.0f);
++    fe.Xr_nl_r.assign(nl_tot + 16, 0.0f);
++    fe.Xr_nl_i.assign(nl_tot + 16, 0.0f);
++    fe.P_nl.assign(nl_tot + 16, daf_frontend::P_INIT_NL);
++    fe.u_old.assign((size_t)daf_frontend::K_NL * M, 0.0f);
++    fe.x_nl_head = 0;
++    fe.p_nl_idx = 0;
++    fe.nl_hp_prev_in = 0.0f;
++    fe.nl_hp_prev_out = 0.0f;
++    fe.nl_ema_x2 = 1e-5f;
++    fe.nl_ema_xg = 0.0f;
++    fe.nl_beta_odd = 0.0f;
++    fe.u_cur.resize((size_t)daf_frontend::K_NL * M);
++    fe.Ur_nl.resize((size_t)daf_frontend::K_NL * NB);
++    fe.Ui_nl.resize((size_t)daf_frontend::K_NL * NB);
++    fe.Yr_nl.resize(NB);
++    fe.Yi_nl.resize(NB);
++    fe.Yr_nl1.resize(NB);
++    fe.Yi_nl1.resize(NB);
++    fe.X2_nl.resize((size_t)daf_frontend::K_NL * NB);
++    fe.mu_nl.resize(nl_tot);
++    fe.Rt_nl.resize(NB);
++    fe.h2_lin_max.resize(NB);
 +}
 +
 +void daf_resume(daf_frontend& fe) {
 +    std::fill(fe.Xr_r.begin(), fe.Xr_r.end(), 0.0f);
 +    std::fill(fe.Xr_i.begin(), fe.Xr_i.end(), 0.0f);
 +    std::fill(fe.x_old.begin(), fe.x_old.end(), 0.0f);
++    std::fill(fe.Xr_nl_r.begin(), fe.Xr_nl_r.end(), 0.0f);
++    std::fill(fe.Xr_nl_i.begin(), fe.Xr_nl_i.end(), 0.0f);
++    std::fill(fe.u_old.begin(), fe.u_old.end(), 0.0f);
++    fe.nl_hp_prev_in = 0.0f;
++    fe.nl_hp_prev_out = 0.0f;
 +    std::fill(fe.ref_dline.begin(), fe.ref_dline.end(), 0.0f);
 +    std::fill(fe.mic_ring.begin(), fe.mic_ring.end(), 0.0f);
 +    std::fill(fe.ref_ring.begin(), fe.ref_ring.end(), 0.0f);
@@ -716,7 +748,7 @@ index 23ad059..ba97ff3 100644
  }
  
  // torch GRUCell: gates [r,z,n]; h' = (1-z)*n + z*h
-@@ -177,9 +389,9 @@ static void gru_cell(const float* x, int nin, float* h, int nh,
+@@ -177,9 +420,9 @@ static void gru_cell(const float* x, int nin, float* h, int nh,
          gh[g] = t;
      }
      for (int i = 0; i < nh; i++) {
@@ -729,7 +761,7 @@ index 23ad059..ba97ff3 100644
          h[i] = (1.0f - z) * n + z * h[i];
      }
  }
-@@ -200,21 +412,83 @@ static void cos_ln(const float* in, float* out, const float* w, const float* b,
+@@ -200,21 +443,105 @@ static void cos_ln(const float* in, float* out, const float* w, const float* b,
  static inline float log10e(float x) { return log10f(x + 1e-10f); }
  
  // ── GCC-PHAT (gated growing sum); updates fe.cur_shift every hop ───────────
@@ -773,6 +805,28 @@ index 23ad059..ba97ff3 100644
 +    } else {
 +        std::fill(fe.Xr_r.begin(), fe.Xr_r.end(), 0.0f);
 +        std::fill(fe.Xr_i.begin(), fe.Xr_i.end(), 0.0f);
++    }
++    if (fe.hammerstein_mode > 0) {
++        const int n_nl = (fe.hammerstein_mode == 2) ? 32 : 16;
++        const size_t ch_stride = (size_t)daf_frontend::MAX_N_NL * NB;
++        std::vector<float> nHr_nl(fe.Hr_nl.size(), 0.0f), nHi_nl(fe.Hi_nl.size(), 0.0f);
++        std::vector<float> nP_nl(fe.P_nl.size(), daf_frontend::P_INIT_NL);
++        for (int c = 0; c < daf_frontend::K_NL; c++) {
++            for (int p = 0; p < n_nl; p++) {
++                const int src_p = p + dp;
++                if (src_p >= 0 && src_p < n_nl) {
++                    const size_t dst_o = c * ch_stride + (size_t)p * NB;
++                    const size_t src_o = c * ch_stride + (size_t)src_p * NB;
++                    std::memcpy(&nHr_nl[dst_o], &fe.Hr_nl[src_o], NB * sizeof(float));
++                    std::memcpy(&nHi_nl[dst_o], &fe.Hi_nl[src_o], NB * sizeof(float));
++                    std::memcpy(&nP_nl[dst_o],  &fe.P_nl[src_o],  NB * sizeof(float));
++                }
++            }
++        }
++        fe.Hr_nl.swap(nHr_nl); fe.Hi_nl.swap(nHi_nl); fe.P_nl.swap(nP_nl);
++        std::fill(fe.Xr_nl_r.begin(), fe.Xr_nl_r.end(), 0.0f);
++        std::fill(fe.Xr_nl_i.begin(), fe.Xr_nl_i.end(), 0.0f);
++        fe.x_nl_head = 0;
 +    }
 +    fe.cur_shift = new_shift;
 +}
@@ -820,7 +874,7 @@ index 23ad059..ba97ff3 100644
          std::memset(pad.data() + W, 0, (NF - W) * sizeof(float));
          rfft(pad.data(), NF, Dr.data(), Di.data());
          for (int k = 0; k <= NF/2; k++) {
-@@ -225,6 +499,7 @@ static void gcc_update(daf_frontend& fe) {
+@@ -225,6 +552,7 @@ static void gcc_update(daf_frontend& fe) {
              fe.gcc_Si[k] += si / mag;
          }
      }
@@ -828,7 +882,7 @@ index 23ad059..ba97ff3 100644
      irfft(fe.gcc_Sr.data(), fe.gcc_Si.data(), NF, c.data());
      int best = 0; float peak = c[0], asum = 0;
      for (int l = 0; l < daf_frontend::G_MAXLAG; l++) {
-@@ -233,22 +508,320 @@ static void gcc_update(daf_frontend& fe) {
+@@ -233,22 +561,575 @@ static void gcc_update(daf_frontend& fe) {
      }
      const float conf = peak / (asum / daf_frontend::G_MAXLAG + 1e-12f);
      fe.gcc_conf = conf;
@@ -1133,6 +1187,261 @@ index 23ad059..ba97ff3 100644
 +    update_filter_range(fe, 0, N, er, ei, mu);
 +}
 +
++// Hammerstein nonlinear basis and 2-channel diagonal Kalman helpers
++static inline int daf_n_nl(const daf_frontend& fe) {
++    return (fe.hammerstein_mode == 2) ? 32 : 16;
++}
++static inline size_t nl_row(int c, int p) {
++    return ((size_t)c * daf_frontend::MAX_N_NL + (size_t)p) * daf_frontend::NB;
++}
++static inline size_t nl_xrow(const daf_frontend& fe, int c, int p, int n_nl) {
++    return ((size_t)c * daf_frontend::MAX_N_NL + (size_t)((fe.x_nl_head + p) & (n_nl - 1))) * daf_frontend::NB;
++}
++
++static void nl_prepare_and_predict(daf_frontend& fe, const float* x_cur) {
++    const int M = daf_frontend::M, NB = daf_frontend::NB, NF = daf_frontend::NFFT;
++    const int n_nl = daf_n_nl(fe);
++    float g_even_buf[daf_frontend::M];
++    float g_odd_buf[daf_frontend::M];
++    float bx2 = 0.0f, bxg = 0.0f;
++    int i = 0;
++#if DAF_NEON
++    float32x4_t vbx2 = vdupq_n_f32(0.0f), vbxg = vdupq_n_f32(0.0f);
++    const float32x4_t v2 = vdupq_n_f32(2.0f), v2_5 = vdupq_n_f32(2.5f),
++                      v4 = vdupq_n_f32(4.0f), v0_4 = vdupq_n_f32(0.4f);
++    for (; i + 4 <= M; i += 4) {
++        const float32x4_t vx = vld1q_f32(x_cur + i);
++        const float32x4_t t2 = daf_tanh4(vmulq_f32(v2, vx));
++        const float32x4_t ge = vmulq_f32(v2, vmulq_f32(vx, t2));
++        const float32x4_t t25 = daf_tanh4(vmulq_f32(v2_5, vx));
++        const float32x4_t go = vmulq_f32(v4, vsubq_f32(vx, vmulq_f32(v0_4, t25)));
++        vst1q_f32(g_even_buf + i, ge);
++        vst1q_f32(g_odd_buf + i, go);
++        vbx2 = vmlaq_f32(vbx2, vx, vx);
++        vbxg = vmlaq_f32(vbxg, vx, go);
++    }
++    float tx2[4], txg[4];
++    vst1q_f32(tx2, vbx2); vst1q_f32(txg, vbxg);
++    bx2 = tx2[0] + tx2[1] + tx2[2] + tx2[3];
++    bxg = txg[0] + txg[1] + txg[2] + txg[3];
++#endif
++    for (; i < M; i++) {
++        const float x = x_cur[i];
++        const float ge = 2.0f * x * daf_tanh(2.0f * x);
++        const float go = 4.0f * (x - 0.4f * daf_tanh(2.5f * x));
++        g_even_buf[i] = ge;
++        g_odd_buf[i] = go;
++        bx2 += x * x;
++        bxg += x * go;
++    }
++
++    fe.nl_ema_x2 = 0.96f * fe.nl_ema_x2 + 0.04f * (bx2 / (float)M);
++    fe.nl_ema_xg = 0.96f * fe.nl_ema_xg + 0.04f * (bxg / (float)M);
++    const float new_beta = (fe.nl_ema_x2 > 1e-6f)
++        ? std::min(2.5f, std::max(0.0f, fe.nl_ema_xg / fe.nl_ema_x2))
++        : 0.0f;
++    const float beta0 = fe.nl_beta_odd;
++    const float dbeta = (new_beta - beta0) / (float)M;
++    fe.nl_beta_odd = new_beta;
++
++    float* u0 = fe.u_cur.data();
++    float* u1 = fe.u_cur.data() + M;
++    float prev_in = fe.nl_hp_prev_in, prev_out = fe.nl_hp_prev_out;
++    for (int n = 0; n < M; n++) {
++        const float ge = g_even_buf[n];
++        const float hp = ge - prev_in + 0.985f * prev_out;
++        prev_in = ge;
++        prev_out = hp;
++        u0[n] = hp;
++        u1[n] = g_odd_buf[n] - (beta0 + dbeta * (float)n) * x_cur[n];
++    }
++    fe.nl_hp_prev_in = prev_in;
++    fe.nl_hp_prev_out = prev_out;
++
++    fe.x_nl_head = (fe.x_nl_head + n_nl - 1) & (n_nl - 1);
++    auto pred_ch = [&](int c, float* yr_dst, float* yi_dst) {
++        float tmp_fft[daf_frontend::NFFT];
++        float* uo = fe.u_old.data() + (size_t)c * M;
++        const float* uc = fe.u_cur.data() + (size_t)c * M;
++        std::memcpy(tmp_fft, uo, M * sizeof(float));
++        std::memcpy(tmp_fft + M, uc, M * sizeof(float));
++        std::memcpy(uo, uc, M * sizeof(float));
++        float* ur = fe.Ur_nl.data() + (size_t)c * NB;
++        float* ui = fe.Ui_nl.data() + (size_t)c * NB;
++        rfft(tmp_fft, NF, ur, ui);
++        const size_t ox0 = nl_xrow(fe, c, 0, n_nl);
++        std::memcpy(&fe.Xr_nl_r[ox0], ur, NB * sizeof(float));
++        std::memcpy(&fe.Xr_nl_i[ox0], ui, NB * sizeof(float));
++
++        std::fill(yr_dst, yr_dst + NB, 0.0f);
++        std::fill(yi_dst, yi_dst + NB, 0.0f);
++        float* x2c = fe.X2_nl.data() + (size_t)c * NB;
++        std::fill(x2c, x2c + NB, 0.0f);
++        for (int p = 0; p < n_nl; p++) {
++            const float* hr = &fe.Hr_nl[nl_row(c, p)];
++            const float* hi = &fe.Hi_nl[nl_row(c, p)];
++            const float* xr = &fe.Xr_nl_r[nl_xrow(fe, c, p, n_nl)];
++            const float* xi = &fe.Xr_nl_i[nl_xrow(fe, c, p, n_nl)];
++            int k = 0;
++#if DAF_NEON
++            for (; k + 4 <= NB; k += 4) {
++                const float32x4_t Hr = vld1q_f32(hr + k), Hi = vld1q_f32(hi + k);
++                const float32x4_t Xr = vld1q_f32(xr + k), Xi = vld1q_f32(xi + k);
++                vst1q_f32(yr_dst + k, vaddq_f32(vld1q_f32(yr_dst + k), vmlsq_f32(vmulq_f32(Hr, Xr), Hi, Xi)));
++                vst1q_f32(yi_dst + k, vaddq_f32(vld1q_f32(yi_dst + k), vmlaq_f32(vmulq_f32(Hr, Xi), Hi, Xr)));
++                vst1q_f32(x2c + k, vaddq_f32(vld1q_f32(x2c + k), vmlaq_f32(vmulq_f32(Xr, Xr), Xi, Xi)));
++            }
++#endif
++            for (; k < NB; k++) {
++                yr_dst[k] += hr[k]*xr[k] - hi[k]*xi[k];
++                yi_dst[k] += hr[k]*xi[k] + hi[k]*xr[k];
++                x2c[k] += xr[k]*xr[k] + xi[k]*xi[k];
++            }
++        }
++    };
++
++    float* yr0 = fe.Yr_nl.data();
++    float* yi0 = fe.Yi_nl.data();
++    float* yr1 = fe.Yr_nl1.data();
++    float* yi1 = fe.Yi_nl1.data();
++    if (fe.pool && daf_frontend::K_NL == 2) {
++        fe.pool->run2([&]() { pred_ch(0, yr0, yi0); }, [&]() { pred_ch(1, yr1, yi1); });
++    } else {
++        pred_ch(0, yr0, yi0);
++        pred_ch(1, yr1, yi1);
++    }
++    for (int k = 0; k < NB; k++) {
++        yr0[k] += yr1[k];
++        yi0[k] += yi1[k];
++    }
++}
++
++static void nl_kalman_update(daf_frontend& fe, const float* er, const float* ei,
++                             const float* gb_, const float* spart) {
++    const int NB = daf_frontend::NB, M = daf_frontend::M, NF = daf_frontend::NFFT;
++    const int n_nl = daf_n_nl(fe);
++    float drive_gate = 1.0f;
++    if (fe.hammerstein_mode == 3) {
++        drive_gate = std::min(1.0f, std::max(0.0f, (fe.nl_ema_x2 - 1.5e-3f) / 6.0e-3f));
++        if (drive_gate <= 0.0f) return;
++    }
++
++    const float A2 = daf_frontend::A_DECAY_NL * daf_frontend::A_DECAY_NL;
++    float* Rt_nl = fe.Rt_nl.data();
++    float* h2_max = fe.h2_lin_max.data();
++    const float inv_n = 1.0f / (float)(daf_frontend::K_NL * n_nl);
++    for (int k = 0; k < NB; k++) {
++        Rt_nl[k] = (er[k]*er[k] + ei[k]*ei[k]) * inv_n;
++        h2_max[k] = 0.0f;
++    }
++    for (int p = 0; p < n_nl; p++) {
++        const float* hrl = &fe.Hr[(size_t)p * NB];
++        const float* hil = &fe.Hi[(size_t)p * NB];
++        for (int k = 0; k < NB; k++) {
++            const float h2l = hrl[k]*hrl[k] + hil[k]*hil[k];
++            if (h2l > h2_max[k]) h2_max[k] = h2l;
++        }
++    }
++
++    const int p_proj = fe.p_nl_idx;
++    auto upd_ch = [&](int c) {
++        const float* x2_ = fe.X2_nl.data() + (size_t)c * NB;
++        const float* x2_lin = fe.X2.data();
++        for (int p = 0; p < n_nl; p++) {
++            const size_t o = nl_row(c, p), ox = nl_xrow(fe, c, p, n_nl);
++            float* pp = &fe.P_nl[o];
++            float* hr = &fe.Hr_nl[o];
++            float* hi = &fe.Hi_nl[o];
++            const float* hrl = &fe.Hr[(size_t)p * NB];
++            const float* hil = &fe.Hi[(size_t)p * NB];
++            const float* xr = &fe.Xr_nl_r[ox];
++            const float* xi = &fe.Xr_nl_i[ox];
++            const float sp_val = 0.60f * drive_gate * spart[p];
++            int k = 0;
++#if DAF_NEON
++            const float32x4_t half = vdupq_n_f32(0.5f), one = vdupq_n_f32(1.0f),
++                zero = vdupq_n_f32(0.0f), eps = vdupq_n_f32(1e-10f), pmin = vdupq_n_f32(1e-12f),
++                pfloor = vdupq_n_f32(1e-6f), a2 = vdupq_n_f32(A2), a2c = vdupq_n_f32(1.0f - A2),
++                vreg_l = vdupq_n_f32(0.08f), vreg_c = vdupq_n_f32(2e-3f),
++                vcap_p = vdupq_n_f32(0.36f), vcap_m = vdupq_n_f32(0.09f),
++                sp = vdupq_n_f32(sp_val);
++            for (; k + 4 <= NB; k += 4) {
++                const float32x4_t P = vld1q_f32(pp + k), x2 = vld1q_f32(x2_ + k);
++                const float32x4_t x2_reg = vaddq_f32(vmlaq_f32(x2, vreg_l, vld1q_f32(x2_lin + k)), vreg_c);
++                const float32x4_t Pe = vaddq_f32(vmulq_f32(vmulq_f32(half, P), x2_reg), vld1q_f32(Rt_nl + k));
++                float32x4_t m = daf_div(P, vaddq_f32(Pe, eps));
++                m = vmulq_f32(m, vmulq_f32(vld1q_f32(gb_ + k), sp));
++                const float32x4_t s = vmulq_f32(m, x2_reg);
++                const uint32x4_t big = vcgtq_f32(s, one);
++                if (vgetq_lane_u32(big, 0) | vgetq_lane_u32(big, 1) |
++                    vgetq_lane_u32(big, 2) | vgetq_lane_u32(big, 3))
++                    m = vbslq_f32(big, vmulq_f32(m, daf_div(one, s)), m);
++                const float32x4_t fac = vmaxq_f32(vsubq_f32(one, vmulq_f32(vmulq_f32(half, m), x2)), zero);
++                const float32x4_t Hr0 = vld1q_f32(hr + k), Hi0 = vld1q_f32(hi + k);
++                const float32x4_t Er4 = vld1q_f32(er + k), Ei4 = vld1q_f32(ei + k);
++                const float32x4_t Xr = vld1q_f32(xr + k), Xi = vld1q_f32(xi + k);
++                float32x4_t Hr = vmlaq_f32(Hr0, m, vmlaq_f32(vmulq_f32(Er4, Xr), Ei4, Xi));
++                float32x4_t Hi = vmlaq_f32(Hi0, m, vmlsq_f32(vmulq_f32(Ei4, Xr), Er4, Xi));
++                const float32x4_t Hrl = vld1q_f32(hrl + k), Hil = vld1q_f32(hil + k);
++                const float32x4_t h2_l = vmlaq_f32(vmulq_f32(Hrl, Hrl), Hil, Hil);
++                const float32x4_t h2_cap = vmaxq_f32(vmulq_f32(vcap_p, h2_l),
++                                                     vmulq_f32(vcap_m, vld1q_f32(h2_max + k)));
++                const float32x4_t h2_new = vmlaq_f32(vmulq_f32(Hr, Hr), Hi, Hi);
++                const uint32x4_t over = vcgtq_f32(h2_new, h2_cap);
++                if (vgetq_lane_u32(over, 0) | vgetq_lane_u32(over, 1) |
++                    vgetq_lane_u32(over, 2) | vgetq_lane_u32(over, 3)) {
++                    const float32x4_t sc = daf_sqrt4(daf_div(h2_cap, vaddq_f32(h2_new, eps)));
++                    Hr = vbslq_f32(over, vmulq_f32(Hr, sc), Hr);
++                    Hi = vbslq_f32(over, vmulq_f32(Hi, sc), Hi);
++                }
++                vst1q_f32(hr + k, Hr);
++                vst1q_f32(hi + k, Hi);
++                const float32x4_t h2 = vaddq_f32(vmlaq_f32(vmulq_f32(Hr, Hr), Hi, Hi), pfloor);
++                const float32x4_t np = vaddq_f32(vmulq_f32(vmulq_f32(a2, fac), P), vmulq_f32(a2c, h2));
++                vst1q_f32(pp + k, vmaxq_f32(np, pmin));
++            }
++#endif
++            for (; k < NB; k++) {
++                float P = pp[k];
++                const float x2 = x2_[k];
++                const float x2_reg = x2 + 0.08f * x2_lin[k] + 2e-3f;
++                const float Pe = 0.5f * P * x2_reg + Rt_nl[k];
++                float m_ = (P / (Pe + 1e-10f)) * gb_[k] * sp_val;
++                const float s = m_ * x2_reg;
++                if (s > 1.0f) m_ *= 1.0f / s;
++                const float fac = std::max(1.0f - 0.5f * m_ * x2, 0.0f);
++                float nr = hr[k] + m_ * (er[k]*xr[k] + ei[k]*xi[k]);
++                float ni = hi[k] + m_ * (ei[k]*xr[k] - er[k]*xi[k]);
++                const float h2_l = hrl[k]*hrl[k] + hil[k]*hil[k];
++                const float h2_cap = std::max(0.36f * h2_l, 0.09f * h2_max[k]);
++                const float h2_new = nr*nr + ni*ni;
++                if (h2_new > h2_cap) {
++                    const float sc = sqrtf(h2_cap / (h2_new + 1e-10f));
++                    nr *= sc;
++                    ni *= sc;
++                }
++                hr[k] = nr;
++                hi[k] = ni;
++                const float h2 = nr*nr + ni*ni + 1e-6f;
++                pp[k] = std::max(A2 * fac * P + (1.0f - A2) * h2, 1e-12f);
++            }
++        }
++        float local_buf[daf_frontend::NFFT];
++        float* hrc = &fe.Hr_nl[nl_row(c, p_proj)];
++        float* hic = &fe.Hi_nl[nl_row(c, p_proj)];
++        irfft(hrc, hic, NF, local_buf);
++        std::memset(local_buf + M, 0, M * sizeof(float));
++        rfft(local_buf, NF, hrc, hic);
++    };
++
++    if (fe.pool && daf_frontend::K_NL == 2) {
++        fe.pool->run2([&]() { upd_ch(0); }, [&]() { upd_ch(1); });
++    } else {
++        for (int c = 0; c < daf_frontend::K_NL; c++) upd_ch(c);
++    }
++    fe.p_nl_idx = (fe.p_nl_idx + 1) % n_nl;
++}
++
  // ── one M-sample filter block ──────────────────────────────────────────────
  static void daf_block(daf_frontend& fe, const float* d_cur, const float* x_cur,
                        float* e_out) {
@@ -1157,7 +1466,7 @@ index 23ad059..ba97ff3 100644
  
      // analysis
      std::memcpy(xn.data(), fe.x_old.data(), M * sizeof(float));
-@@ -256,76 +829,93 @@ static void daf_block(daf_frontend& fe, const float* d_cur, const float* x_cur,
+@@ -256,76 +1137,100 @@ static void daf_block(daf_frontend& fe, const float* d_cur, const float* x_cur,
      std::memcpy(fe.x_old.data(), x_cur, M * sizeof(float));
      rfft(xn.data(), NF, Xr_.data(), Xi_.data());
  
@@ -1189,10 +1498,15 @@ index 23ad059..ba97ff3 100644
 -                }
 -            }
 -            for (int k = 0; k < kn; k++) { yr[k0+k] = ar[k]; yi[k0+k] = ai[k]; }
--        }
--    }
 +    // echo prediction, X2 + meanP and the partition branch's |H|^2 and P sums
 +    block_stats(fe, Yr.data(), Yi.data(), X2.data(), meanP.data(), ph2.data(), ppm.data());
++    if (fe.hammerstein_mode > 0) {
++        nl_prepare_and_predict(fe, x_cur);
++        for (int k = 0; k < NB; k++) {
++            Yr[k] += fe.Yr_nl[k];
++            Yi[k] += fe.Yi_nl[k];
+         }
+     }
      irfft(Yr.data(), Yi.data(), NF, buf.data());
      for (int i = 0; i < M; i++) e_out[i] = d_cur[i] - buf[M + i];
  
@@ -1311,7 +1625,7 @@ index 23ad059..ba97ff3 100644
      }
      // global branch: fg = mean over bins, LN6+raw -> GRU(10->8)
      std::fill(fg.begin(), fg.end(), 0.0f);
-@@ -336,95 +926,64 @@ static void daf_block(daf_frontend& fe, const float* d_cur, const float* x_cur,
+@@ -336,95 +1241,76 @@ static void daf_block(daf_frontend& fe, const float* d_cur, const float* x_cur,
      gru_cell(fb.data(), 10, fe.hg.data(), 8,
               fe.g_wih.data(), fe.g_whh.data(), fe.g_bih.data(), fe.g_bhh.data(),
               gi.data(), gh.data());
@@ -1401,22 +1715,11 @@ index 23ad059..ba97ff3 100644
 +        lane_dot(hbS.data(), 16, SB, NB, fe.head_w.data(), fe.head_b[0], zb.data());
 +        for (int k = 0; k < NB; k++) {
 +            for (int i = 0; i < 16; i++) fe.hb[(size_t)k*16 + i] = hbS[(size_t)i*SB + k];
-         }
++        }
 +        daf_sigmoid2_lanes(zb.data(), NB, gbin.data());
 +    };
 +    auto run_parts = [&]() {
-         for (int p = 0; p < N; p++) {
--            float* __restrict hr = &fe.Hr[(size_t)p*NB];
--            float* __restrict hi = &fe.Hi[(size_t)p*NB];
--            const float* __restrict xr = &fe.Xr_r[(size_t)p*NB];
--            const float* __restrict xi = &fe.Xr_i[(size_t)p*NB];
--            const float* __restrict mp = &mu[(size_t)p*NB];
--            const float* __restrict err = er; const float* __restrict eii = ei;
--            for (int k = 0; k < NB; k++) {
--                // E * mu * conj(X)
--                hr[k] += mp[k] * (err[k]*xr[k] + eii[k]*xi[k]);
--                hi[k] += mp[k] * (eii[k]*xr[k] - err[k]*xi[k]);
--            }
++        for (int p = 0; p < N; p++) {
 +            const float h2 = ph2[p], pm = ppm[p];
 +            float f2[2] = { log10e(h2 / NB), log10e(pm / NB) };
 +            float mean = 0.5f*(f2[0]+f2[1]);
@@ -1431,7 +1734,13 @@ index 23ad059..ba97ff3 100644
 +                  fe.p_wih.data(), fe.p_whh.data(), fe.p_bih.data(), fe.p_bhh.data(),
 +                  gip.data(), ghp.data());
 +        lane_dot(hpS.data(), 8, SP, N, fe.p_head_w.data(), fe.p_head_b[0], zp.data());
-+        for (int p = 0; p < N; p++) {
+         for (int p = 0; p < N; p++) {
+-            float* __restrict hr = &fe.Hr[(size_t)p*NB];
+-            float* __restrict hi = &fe.Hi[(size_t)p*NB];
+-            const float* __restrict xr = &fe.Xr_r[(size_t)p*NB];
+-            const float* __restrict xi = &fe.Xr_i[(size_t)p*NB];
+-            const float* __restrict mp = &mu[(size_t)p*NB];
+-            const float* __restrict err = er; const float* __restrict eii = ei;
 +            for (int i = 0; i < 8; i++) fe.hp[(size_t)p*8 + i] = hpS[(size_t)i*SP + p];
 +        }
 +        daf_sigmoid2_lanes(zp.data(), N, spart.data());
@@ -1451,16 +1760,31 @@ index 23ad059..ba97ff3 100644
 +    kalman_update(fe, Er.data(), Ei.data(), X2.data(), Rt.data(), gbin.data(), spart.data(),
 +                  mu.data(), more0 ? Yr.data() : nullptr, more0 ? Yi.data() : nullptr);
 +    for (int it = 1; it < daf_frontend::K_ITER; it++) {
++        if (fe.hammerstein_mode > 0) {
+             for (int k = 0; k < NB; k++) {
+-                // E * mu * conj(X)
+-                hr[k] += mp[k] * (err[k]*xr[k] + eii[k]*xi[k]);
+-                hi[k] += mp[k] * (eii[k]*xr[k] - err[k]*xi[k]);
++                Yr[k] += fe.Yr_nl[k];
++                Yi[k] += fe.Yi_nl[k];
+             }
+         }
 +        irfft(Yr.data(), Yi.data(), NF, buf.data());
 +        std::memset(xn.data(), 0, M * sizeof(float));
 +        for (int i = 0; i < M; i++) xn[M + i] = d_cur[i] - buf[M + i];
 +        rfft(xn.data(), NF, E2r.data(), E2i.data());
 +        update_filter(fe, E2r.data(), E2i.data(), mu.data());
 +        if (it + 1 < daf_frontend::K_ITER) predict_echo(fe, Yr.data(), Yi.data());
++    }
++    if (fe.hammerstein_mode > 0) {
++        nl_kalman_update(fe,
++                         (daf_frontend::K_ITER > 1) ? E2r.data() : Er.data(),
++                         (daf_frontend::K_ITER > 1) ? E2i.data() : Ei.data(),
++                         gbin.data(), spart.data());
      }
      // round-robin overlap-save constraint
      {
-@@ -438,14 +997,16 @@ static void daf_block(daf_frontend& fe, const float* d_cur, const float* x_cur,
+@@ -438,14 +1324,16 @@ static void daf_block(daf_frontend& fe, const float* d_cur, const float* x_cur,
  
  void daf_process(daf_frontend& fe, const float* mic, const float* ref,
                   int hop, float* e_out, float* yhat_out) {
@@ -1481,7 +1805,7 @@ index 23ad059..ba97ff3 100644
          // ref delay line (linear ring)
          for (int i = 0; i < M; i++)
              fe.ref_dline[(fe.ref_dpos + i) % DL] = ref[o + i];
-@@ -465,6 +1026,7 @@ void daf_process(daf_frontend& fe, const float* mic, const float* ref,
+@@ -465,6 +1353,7 @@ void daf_process(daf_frontend& fe, const float* mic, const float* ref,
      }
      if (yhat_out)
          for (int i = 0; i < hop; i++) yhat_out[i] = mic[i] - e_out[i];
@@ -1489,7 +1813,7 @@ index 23ad059..ba97ff3 100644
  }
  
  void daf_prime_delay(daf_frontend& fe, const float* mic, const float* ref, int n) {
-@@ -479,10 +1041,10 @@ void daf_prime_delay(daf_frontend& fe, const float* mic, const float* ref, int n
+@@ -479,10 +1368,10 @@ void daf_prime_delay(daf_frontend& fe, const float* mic, const float* ref, int n
      int best_shift = 0;
      float best_conf = 0.0f;
      for (int o = 0; o + M <= n; o += M) {
@@ -1505,10 +1829,10 @@ index 23ad059..ba97ff3 100644
          if (fe.n_seen >= W && ((fe.n_seen - W) % daf_frontend::G_HOP) < M) {
              gcc_update(fe);
 diff --git a/ggml/daf_frontend.h b/ggml/daf_frontend.h
-index f86c597..21aa91a 100644
+index f86c597..e5fd3eb 100644
 --- a/ggml/daf_frontend.h
 +++ b/ggml/daf_frontend.h
-@@ -13,11 +13,15 @@
+@@ -13,20 +13,29 @@
   */
  
  #include "localvqe_graph.h"
@@ -1520,11 +1844,25 @@ index f86c597..21aa91a 100644
  struct daf_frontend {
      bool loaded = false;
      bool enable_prealign = true;  // off => cur_shift stays 0 (parity tests)
++    int hammerstein_mode = 3;     // 0=off, 1=N_nl=16, 2=N_nl=32, 3=adaptive drive-gated N_nl=16
 +    std::shared_ptr<daf_pool> pool;
  
      // ---- filter constants ----
      static constexpr int M = 128;          // block (8 ms)
-@@ -48,6 +52,7 @@ struct daf_frontend {
+     static constexpr int N = 128;          // partitions (1.024 s span)
++    static constexpr int K_NL = 2;         // nonlinear basis channels (even, odd)
++    static constexpr int MAX_N_NL = 32;    // max nonlinear partitions (256 ms)
+     static constexpr int NFFT = 256;
+     static constexpr int NB = 129;         // bins
+     static constexpr int K_ITER = 2;       // data-reuse updates per block
+     static constexpr float A_DECAY = 0.999f;
++    static constexpr float A_DECAY_NL = 0.9995f;
+     static constexpr float P_INIT = 1e3f;
++    static constexpr float P_INIT_NL = 0.25f;
+ 
+     // ---- GCC constants ----
+     static constexpr int G_WIN = 16384;
+@@ -48,6 +57,7 @@ struct daf_frontend {
      std::vector<float> P;                  // (N, NB)
      std::vector<float> x_old;              // (M)
      int p_idx = 0;
@@ -1532,7 +1870,7 @@ index f86c597..21aa91a 100644
  
      // controller state
      std::vector<float> hg;                 // (8)
-@@ -56,23 +61,40 @@ struct daf_frontend {
+@@ -56,23 +66,54 @@ struct daf_frontend {
  
      // GCC state
      std::vector<float> gcc_Sr, gcc_Si;     // (G_NFFT/2+1)
@@ -1577,10 +1915,24 @@ index f86c597..21aa91a 100644
 +    std::vector<float> xb, hbS, gib, ghb, xp, hpS, gip, ghp, zb, zp, ph2, ppm, E2r, E2i;
 +    std::vector<float> kz_r, kz_i, yr1, yi1, x2_1, psum1;
 +    std::vector<float> gcc_Xr, gcc_Xi, gcc_Dr, gcc_Di, gcc_pad, gcc_c;
++
++    // Hammerstein nonlinear Kalman state and scratch
++    std::vector<float> Hr_nl, Hi_nl;       // (K_NL, MAX_N_NL, NB)
++    std::vector<float> Xr_nl_r, Xr_nl_i;   // (K_NL, MAX_N_NL, NB) ring
++    std::vector<float> P_nl;               // (K_NL, MAX_N_NL, NB)
++    std::vector<float> u_old;              // (K_NL, M)
++    int x_nl_head = 0;
++    int p_nl_idx = 0;
++    float nl_hp_prev_in = 0.0f;
++    float nl_hp_prev_out = 0.0f;
++    float nl_ema_x2 = 1e-5f;
++    float nl_ema_xg = 0.0f;
++    float nl_beta_odd = 0.0f;
++    std::vector<float> u_cur, Ur_nl, Ui_nl, Yr_nl, Yi_nl, Yr_nl1, Yi_nl1, X2_nl, mu_nl, Rt_nl, h2_lin_max;
  };
  
  /// Load daf.* tensors from the model. Returns false (and leaves
-@@ -91,6 +113,23 @@ bool daf_init_tensors(daf_frontend& fe, const std::map<std::string, NpyArray>& t
+@@ -91,6 +132,23 @@ bool daf_init_tensors(daf_frontend& fe, const std::map<std::string, NpyArray>& t
  /// Reset all online state (new utterance).
  void daf_reset(daf_frontend& fe);
  
@@ -1793,7 +2145,7 @@ index dcb4aea..6ff7bda 100644
      cp.mem_size = (size_t)n_op * (ggml_tensor_overhead() + 32) + ggml_graph_overhead_custom(n_op, false);
      cp.mem_buffer = nullptr;
 diff --git a/ggml/localvqe_api.cpp b/ggml/localvqe_api.cpp
-index 7feffba..520e6f3 100644
+index 7feffba..a5455d0 100644
 --- a/ggml/localvqe_api.cpp
 +++ b/ggml/localvqe_api.cpp
 @@ -8,8 +8,12 @@
@@ -1851,7 +2203,35 @@ index 7feffba..520e6f3 100644
      std::string last_error;
  
      // Compact / low-power line (arch="gtcrn"): the DAF front-end above runs on
-@@ -268,6 +300,40 @@ static localvqe_ctx_t make_ctx(const char* model_path,
+@@ -70,9 +102,12 @@ struct localvqe_ctx {
+     // GTCRN streaming-frame state (built lazily on the first frame call).
+     GtcrnStream* gt_stream = nullptr;
+     std::vector<float> gt_bufE, gt_bufY;   // 512-sample STFT analysis buffers
+-    std::vector<float> gt_acc, gt_wenv;    // 512-sample ISTFT overlap-add accumulators
++    std::vector<float> gt_acc, gt_acc_asr, gt_wenv; // 512-sample ISTFT overlap-add accumulators
+     float gt_pow = 0.0f;                   // running e-power (EMA) for the gain
+     bool gt_pow_init = false;
++    int gt_asr_mode = 4;
++    float gt_asr_floor = 0.25f;
++    float gt_daf_rho = 0.15f;
+ #endif
+ 
+     // Front-end-only build (2.7K release): mask graph never built; each
+@@ -86,10 +121,12 @@ struct localvqe_ctx {
+     // Per-frame scratch: the 512-sample analysis window fed to the graph.
+     std::vector<float> mic_window;
+     std::vector<float> ref_window;
+-    std::vector<float> enh_window;  // 512-sample graph output before OLA
++    std::vector<float> enh_window;      // 512-sample graph output before OLA
++    std::vector<float> enh_window_asr;  // 512-sample ASR tap output before OLA
+ 
+     // Synthesis OLA accumulator (512 floats, shifts by hop each frame).
+     std::vector<float> ola;
++    std::vector<float> ola_asr;
+ 
+     // Residual-echo noise gate. Off by default; user opts in via
+     // localvqe_set_noise_gate. Operates per-hop on the post-OLA output.
+@@ -268,6 +305,42 @@ static localvqe_ctx_t make_ctx(const char* model_path,
      (void)frontend_path;
  #endif
  
@@ -1883,8 +2263,10 @@ index 7feffba..520e6f3 100644
 +            ctx->mic_window.assign(n_fft, 0.0f);
 +            ctx->ref_window.assign(n_fft, 0.0f);
 +            ctx->enh_window.assign(n_fft, 0.0f);
++            ctx->enh_window_asr.assign(n_fft, 0.0f);
 +            ctx->ola.assign(n_fft, 0.0f);
-+            ctx->s16_conv_buf.assign(3 * hop, 0.0f);
++            ctx->ola_asr.assign(n_fft, 0.0f);
++            ctx->s16_conv_buf.assign(4 * hop, 0.0f);
 +            return reinterpret_cast<localvqe_ctx_t>(ctx);
 +        }
 +    }
@@ -1892,7 +2274,19 @@ index 7feffba..520e6f3 100644
      if (!load_graph_model_ex(model_path, ctx->graph_model,
                               backend_name, device_index, true, n_threads)) {
          delete ctx;
-@@ -415,8 +481,10 @@ LOCALVQE_API void localvqe_free(localvqe_ctx_t handle) {
+@@ -303,8 +376,10 @@ static localvqe_ctx_t make_ctx(const char* model_path,
+     ctx->mic_window.assign(n_fft, 0.0f);
+     ctx->ref_window.assign(n_fft, 0.0f);
+     ctx->enh_window.assign(n_fft, 0.0f);
++    ctx->enh_window_asr.assign(n_fft, 0.0f);
+     ctx->ola.assign(n_fft, 0.0f);
+-    ctx->s16_conv_buf.assign(3 * hop, 0.0f);
++    ctx->ola_asr.assign(n_fft, 0.0f);
++    ctx->s16_conv_buf.assign(4 * hop, 0.0f);
+ 
+     return reinterpret_cast<localvqe_ctx_t>(ctx);
+ }
+@@ -415,8 +490,10 @@ LOCALVQE_API void localvqe_free(localvqe_ctx_t handle) {
          return;
      }
  #endif
@@ -1905,7 +2299,21 @@ index 7feffba..520e6f3 100644
      delete ctx;
  }
  
-@@ -458,6 +526,8 @@ static void stream_one_frame(localvqe_ctx* ctx, const float* mic,
+@@ -440,7 +517,8 @@ static void build_window(std::vector<float>& hist, const float* new_hop,
+ // synthesis-window peak, so emitting zeros for the first hop and
+ // peak-amplitude content for the second creates an audible step.
+ static void stream_one_frame(localvqe_ctx* ctx, const float* mic,
+-                             const float* ref, float* out) {
++                             const float* ref, float* out,
++                             float* out_asr = nullptr) {
+     auto& hp = ctx->graph_model.hparams;
+     int n_fft = hp.n_fft;
+     int hop   = hp.hop_length;
+@@ -455,9 +533,12 @@ static void stream_one_frame(localvqe_ctx* ctx, const float* mic,
+             localvqe::apply_noise_gate(out, hop,
+                                        ctx->noise_gate_threshold_dbfs);
+         }
++        if (out_asr) std::memcpy(out_asr, out, hop * sizeof(float));
          return;
      }
  
@@ -1914,7 +2322,7 @@ index 7feffba..520e6f3 100644
      if (ctx->daf.loaded) {
          daf_process(ctx->daf, mic, ref, hop,
                      ctx->daf_e.data(), ctx->daf_yhat.data());
-@@ -467,9 +537,16 @@ static void stream_one_frame(localvqe_ctx* ctx, const float* mic,
+@@ -467,9 +548,21 @@ static void stream_one_frame(localvqe_ctx* ctx, const float* mic,
      build_window(ctx->pcm_hist_mic, mic, hop, ctx->mic_window.data());
      build_window(ctx->pcm_hist_ref, ref, hop, ctx->ref_window.data());
  
@@ -1924,17 +2332,76 @@ index 7feffba..520e6f3 100644
 +    if (ctx->use_native) {
 +        ne_process_frame(ctx->native_eng,
 +                         ctx->mic_window.data(), ctx->ref_window.data(),
-+                         ctx->enh_window.data());
++                         ctx->enh_window.data(),
++                         out_asr ? ctx->enh_window_asr.data() : nullptr);
 +    } else {
 +        process_frame_graph(ctx->stream_graph, ctx->graph_model,
 +                            ctx->mic_window.data(), ctx->ref_window.data(),
 +                            ctx->enh_window.data());
++        if (out_asr) {
++            std::memcpy(ctx->enh_window_asr.data(), ctx->enh_window.data(),
++                        (size_t)n_fft * sizeof(float));
++        }
 +    }
 +    if (pool) pool->end_hop();
  
      // OLA scale below: v1's DCT codec has no analysis window so the two
      // overlapping frame contributions must be halved; v1.1's sqrt-Hann²
-@@ -575,11 +652,15 @@ static int process_gtcrn_frame(localvqe_ctx* ctx, const float* mic,
+@@ -487,6 +580,14 @@ static void stream_one_frame(localvqe_ctx* ctx, const float* mic,
+     std::memmove(ctx->ola.data(), ctx->ola.data() + hop,
+                  (n_fft - hop) * sizeof(float));
+     std::memset(ctx->ola.data() + (n_fft - hop), 0, hop * sizeof(float));
++
++    if (out_asr) {
++        for (int i = 0; i < n_fft; i++) ctx->ola_asr[i] += ctx->enh_window_asr[i];
++        for (int i = 0; i < hop; i++) out_asr[i] = ctx->ola_asr[i] * scale;
++        std::memmove(ctx->ola_asr.data(), ctx->ola_asr.data() + hop,
++                     (n_fft - hop) * sizeof(float));
++        std::memset(ctx->ola_asr.data() + (n_fft - hop), 0, hop * sizeof(float));
++    }
+ }
+ 
+ #ifdef LOCALVQE_HAS_GTCRN
+@@ -543,8 +644,18 @@ static void gtcrn_stream_reset(localvqe_ctx* ctx) {
+     std::fill(ctx->gt_bufE.begin(), ctx->gt_bufE.end(), 0.0f);
+     std::fill(ctx->gt_bufY.begin(), ctx->gt_bufY.end(), 0.0f);
+     std::fill(ctx->gt_acc.begin(), ctx->gt_acc.end(), 0.0f);
++    std::fill(ctx->gt_acc_asr.begin(), ctx->gt_acc_asr.end(), 0.0f);
+     std::fill(ctx->gt_wenv.begin(), ctx->gt_wenv.end(), 0.0f);
+     ctx->gt_pow = 0.0f; ctx->gt_pow_init = false;
++    ctx->gt_daf_rho = 0.15f;
++}
++
++static inline float gt_asr_band_weight(int f) {
++    const float hz = (float)f * 31.25f;
++    if (hz < 200.0f) return 0.0f;
++    if (hz < 900.0f) return 0.25f + 0.75f * ((hz - 200.0f) / 700.0f);
++    if (hz <= 6500.0f) return 1.0f;
++    return std::max(0.4f, 1.0f - 0.6f * (hz - 6500.0f) / 1500.0f);
+ }
+ 
+ // One streaming hop (256 samples) for a GTCRN model: DAF front-end (online) ->
+@@ -553,7 +664,8 @@ static void gtcrn_stream_reset(localvqe_ctx* ctx) {
+ // Real-time / low-latency counterpart of process_gtcrn_clip; not bit-identical
+ // to it (online DAF acquisition + running gain vs whole-clip).
+ static int process_gtcrn_frame(localvqe_ctx* ctx, const float* mic,
+-                               const float* ref, float* out) {
++                               const float* ref, float* out,
++                               float* out_asr = nullptr) {
+     const int H = 256, N = 512;
+     if (!ctx->gt_stream) {
+         ctx->gt_stream = new (std::nothrow) GtcrnStream();
+@@ -562,7 +674,8 @@ static int process_gtcrn_frame(localvqe_ctx* ctx, const float* mic,
+             delete ctx->gt_stream; ctx->gt_stream = nullptr; return -1;
+         }
+         ctx->gt_bufE.assign(N, 0.0f); ctx->gt_bufY.assign(N, 0.0f);
+-        ctx->gt_acc.assign(N, 0.0f);  ctx->gt_wenv.assign(N, 0.0f);
++        ctx->gt_acc.assign(N, 0.0f);  ctx->gt_acc_asr.assign(N, 0.0f);
++        ctx->gt_wenv.assign(N, 0.0f);
+         gtcrn_stream_reset(ctx);
+     }
+ 
+@@ -575,11 +688,15 @@ static int process_gtcrn_frame(localvqe_ctx* ctx, const float* mic,
      double p = 0.0;
      for (int i = 0; i < H; ++i) p += (double)e[i] * e[i];
      p /= H;
@@ -1954,7 +2421,7 @@ index 7feffba..520e6f3 100644
  
      // 3. slide the 512-sample analysis buffers, append this hop RAW. The gain is
      //    applied uniformly to the whole window below, so a frame is never split
-@@ -593,8 +674,7 @@ static int process_gtcrn_frame(localvqe_ctx* ctx, const float* mic,
+@@ -593,8 +710,7 @@ static int process_gtcrn_frame(localvqe_ctx* ctx, const float* mic,
      float winE[512], winY[512];
      for (int n = 0; n < N; ++n) { winE[n] = bE[n] * gain; winY[n] = bY[n] * gain; }
      float re_e[257], im_e[257], re_y[257], im_y[257], spe[514], spy[514], osp[514];
@@ -1964,7 +2431,67 @@ index 7feffba..520e6f3 100644
      for (int f = 0; f < 257; ++f) {
          spe[f * 2] = re_e[f]; spe[f * 2 + 1] = im_e[f];
          spy[f * 2] = re_y[f]; spy[f * 2 + 1] = im_y[f];
-@@ -646,7 +726,9 @@ LOCALVQE_API int localvqe_process_f32(localvqe_ctx_t handle,
+@@ -604,17 +720,58 @@ static int process_gtcrn_frame(localvqe_ctx* ctx, const float* mic,
+     ctx->gt_stream->step(spe, spy, osp);
+ 
+     // 6. inverse frame, undo the gain so the OLA mixes original-scale frames.
+-    float ore[257], oim[257], ft[512];
++    float ore[257], oim[257], ft[512], ft_asr[512];
+     for (int f = 0; f < 257; ++f) { ore[f] = osp[f * 2]; oim[f] = osp[f * 2 + 1]; }
+     ctx->gt_host->istft_frame(ore, oim, ft);
+     float inv = 1.0f / gain;
+     for (int n = 0; n < N; ++n) ft[n] *= inv;
+ 
++    const bool make_gt_asr = (out_asr != nullptr && ctx->gt_asr_mode > 0 && ctx->gt_asr_floor > 0.0f);
++    if (make_gt_asr) {
++        float eff_floor = ctx->gt_asr_floor;
++        if (ctx->gt_asr_mode == 4) {
++            float p_mic = 0.0f, p_ref = 0.0f, p_enh = 0.0f;
++            for (int f = 7; f < 210; ++f) {
++                p_mic += re_e[f]*re_e[f] + im_e[f]*im_e[f];
++                p_ref += re_y[f]*re_y[f] + im_y[f]*im_y[f];
++                p_enh += ore[f]*ore[f] + oim[f]*oim[f];
++            }
++            if (p_ref > 1e-4f && p_enh < 0.05f * (p_mic + 1e-9f)) {
++                const float cur_rho = p_mic / (p_ref + 1e-7f);
++                const float alpha = (cur_rho < ctx->gt_daf_rho) ? 0.85f : 0.992f;
++                ctx->gt_daf_rho = alpha * ctx->gt_daf_rho + (1.0f - alpha) * cur_rho;
++            }
++            const float q_daf = std::min(1.0f, std::max(0.08f, 1.0f - 0.92f * ((ctx->gt_daf_rho - 0.025f) / 0.095f)));
++            eff_floor = ctx->gt_asr_floor * q_daf;
++        }
++        float ore_a[257], oim_a[257];
++        ore_a[0] = ore[0]; oim_a[0] = oim[0];
++        for (int f = 1; f < 257; ++f) {
++            const float a = std::min(1.0f, eff_floor * gt_asr_band_weight(f));
++            const float oma = 1.0f - a;
++            ore_a[f] = oma * ore[f] + a * re_e[f];
++            oim_a[f] = oma * oim[f] + a * im_e[f];
++        }
++        ctx->gt_host->istft_frame(ore_a, oim_a, ft_asr);
++        for (int n = 0; n < N; ++n) ft_asr[n] *= inv;
++    }
++
+     // 7. overlap-add (50%), emit the now-complete hop, slide the accumulators.
+     const std::vector<float>& w2 = ctx->gt_host->win2();
+     float* acc = ctx->gt_acc.data(); float* we = ctx->gt_wenv.data();
+     for (int n = 0; n < N; ++n) { acc[n] += ft[n]; we[n] += w2[n]; }
+     for (int i = 0; i < H; ++i) out[i] = (we[i] > 1e-11f) ? acc[i] / we[i] : 0.0f;
++    if (out_asr) {
++        if (make_gt_asr) {
++            float* acc_a = ctx->gt_acc_asr.data();
++            for (int n = 0; n < N; ++n) acc_a[n] += ft_asr[n];
++            for (int i = 0; i < H; ++i) out_asr[i] = (we[i] > 1e-11f) ? acc_a[i] / we[i] : 0.0f;
++            std::memmove(acc_a, acc_a + H, (size_t)H * sizeof(float));
++            std::memset(acc_a + H, 0, (size_t)H * sizeof(float));
++        } else {
++            std::memcpy(out_asr, out, (size_t)H * sizeof(float));
++        }
++    }
+     std::memmove(acc, acc + H, (size_t)H * sizeof(float)); std::memset(acc + H, 0, (size_t)H * sizeof(float));
+     std::memmove(we, we + H, (size_t)H * sizeof(float));   std::memset(we + H, 0, (size_t)H * sizeof(float));
+ 
+@@ -646,7 +803,9 @@ LOCALVQE_API int localvqe_process_f32(localvqe_ctx_t handle,
          return -2;
      }
  
@@ -1975,7 +2502,23 @@ index 7feffba..520e6f3 100644
          reset_stream_graph(ctx->stream_graph, ctx->graph_model);
      if (ctx->daf.loaded) daf_reset(ctx->daf);
      // Standalone front-end: the whole clip is available here (callers pass the
-@@ -790,6 +872,68 @@ LOCALVQE_API void localvqe_reset(localvqe_ctx_t handle) {
+@@ -780,16 +939,89 @@ LOCALVQE_API void localvqe_reset(localvqe_ctx_t handle) {
+         return;
+     }
+ #endif
+-    if (!ctx->daf_standalone)
++    if (ctx->use_native) {
++        ne_reset(ctx->native_eng);
++        ctx->native_eng.daf_rho = 0.15f;
++    } else if (!ctx->daf_standalone) {
+         reset_stream_graph(ctx->stream_graph, ctx->graph_model);
++    }
+     if (ctx->daf.loaded) daf_reset(ctx->daf);
+     std::fill(ctx->pcm_hist_mic.begin(), ctx->pcm_hist_mic.end(), 0.0f);
+     std::fill(ctx->pcm_hist_ref.begin(), ctx->pcm_hist_ref.end(), 0.0f);
+     std::fill(ctx->ola.begin(), ctx->ola.end(), 0.0f);
++    std::fill(ctx->ola_asr.begin(), ctx->ola_asr.end(), 0.0f);
+     // Note: gate config is intentionally NOT reset — it's caller-set
      // policy, not stream state.
  }
  
@@ -1989,6 +2532,7 @@ index 7feffba..520e6f3 100644
 +        std::fill(ctx->gt_bufE.begin(), ctx->gt_bufE.end(), 0.0f);
 +        std::fill(ctx->gt_bufY.begin(), ctx->gt_bufY.end(), 0.0f);
 +        std::fill(ctx->gt_acc.begin(), ctx->gt_acc.end(), 0.0f);
++        std::fill(ctx->gt_acc_asr.begin(), ctx->gt_acc_asr.end(), 0.0f);
 +        std::fill(ctx->gt_wenv.begin(), ctx->gt_wenv.end(), 0.0f);
 +        ctx->gt_pow = 0.0f; ctx->gt_pow_init = false;
 +        return;
@@ -2001,6 +2545,7 @@ index 7feffba..520e6f3 100644
 +    std::fill(ctx->pcm_hist_mic.begin(), ctx->pcm_hist_mic.end(), 0.0f);
 +    std::fill(ctx->pcm_hist_ref.begin(), ctx->pcm_hist_ref.end(), 0.0f);
 +    std::fill(ctx->ola.begin(), ctx->ola.end(), 0.0f);
++    std::fill(ctx->ola_asr.begin(), ctx->ola_asr.end(), 0.0f);
 +}
 +
 +LOCALVQE_API int localvqe_echo_delay(localvqe_ctx_t handle) {
@@ -2033,6 +2578,10 @@ index 7feffba..520e6f3 100644
 +    if (!handle) return;
 +    auto* ctx = reinterpret_cast<localvqe_ctx*>(handle);
 +    if (ctx->daf.loaded) daf_relock(ctx->daf);
++    ctx->native_eng.daf_rho = 0.15f;
++#ifdef LOCALVQE_HAS_GTCRN
++    ctx->gt_daf_rho = 0.15f;
++#endif
 +}
 +
 +LOCALVQE_API void localvqe_seed_delay(localvqe_ctx_t handle, int shift_samples) {
@@ -2044,8 +2593,75 @@ index 7feffba..520e6f3 100644
  LOCALVQE_API int localvqe_set_noise_gate(localvqe_ctx_t handle,
                                          int enabled,
                                          float threshold_dbfs) {
+@@ -810,4 +1042,66 @@ LOCALVQE_API int localvqe_get_noise_gate(localvqe_ctx_t handle,
+     return 0;
+ }
+ 
++LOCALVQE_API int localvqe_set_hammerstein(localvqe_ctx_t handle, int mode) {
++    if (!handle) return -1;
++    auto* ctx = reinterpret_cast<localvqe_ctx*>(handle);
++    ctx->daf.hammerstein_mode = mode;
++    if (ctx->daf.loaded) daf_reset(ctx->daf);
++    return 0;
++}
++
++LOCALVQE_API int localvqe_set_asr_postfilter(localvqe_ctx_t handle, int mode, float floor_gain) {
++    if (!handle) return -1;
++    auto* ctx = reinterpret_cast<localvqe_ctx*>(handle);
++    ctx->native_eng.asr_mode = mode;
++    ctx->native_eng.asr_floor = floor_gain;
++#ifdef LOCALVQE_HAS_GTCRN
++    ctx->gt_asr_mode = mode;
++    ctx->gt_asr_floor = floor_gain;
++#endif
++    return 0;
++}
++
++LOCALVQE_API int localvqe_process_frame_dual_f32(localvqe_ctx_t handle,
++                                                const float* mic, const float* ref,
++                                                int hop_samples, float* out_human,
++                                                float* out_asr) {
++    if (!handle) return -1;
++    auto* ctx = reinterpret_cast<localvqe_ctx*>(handle);
++#ifdef LOCALVQE_HAS_GTCRN
++    if (ctx->is_gtcrn) {
++        if (hop_samples != 256) {
++            ctx->last_error = "GTCRN streaming hop must be 256 samples";
++            return -2;
++        }
++        return process_gtcrn_frame(ctx, mic, ref, out_human, out_asr);
++    }
++#endif
++    if (hop_samples != ctx->graph_model.hparams.hop_length) return -2;
++    stream_one_frame(ctx, mic, ref, out_human, out_asr);
++    return 0;
++}
++
++LOCALVQE_API int localvqe_process_frame_dual_s16(localvqe_ctx_t handle,
++                                                const int16_t* mic, const int16_t* ref,
++                                                int hop_samples, int16_t* out_human,
++                                                int16_t* out_asr) {
++    if (!handle) return -1;
++    auto* ctx = reinterpret_cast<localvqe_ctx*>(handle);
++    if (hop_samples <= 0) return -2;
++    ensure_size(ctx->s16_conv_buf, (size_t)4 * hop_samples);
++    float* mic_f = ctx->s16_conv_buf.data();
++    float* ref_f = mic_f + hop_samples;
++    float* out_h = ref_f + hop_samples;
++    float* out_a = out_h + hop_samples;
++    s16_to_f32(mic, mic_f, hop_samples);
++    s16_to_f32(ref, ref_f, hop_samples);
++    int ret = localvqe_process_frame_dual_f32(
++        handle, mic_f, ref_f, hop_samples, out_h, out_asr ? out_a : nullptr);
++    if (ret != 0) return ret;
++    f32_to_s16(out_h, out_human, hop_samples);
++    if (out_asr) f32_to_s16(out_a, out_asr, hop_samples);
++    return 0;
++}
++
+ } // extern "C"
 diff --git a/ggml/localvqe_api.h b/ggml/localvqe_api.h
-index 841f050..d18bfc4 100644
+index 841f050..6887369 100644
 --- a/ggml/localvqe_api.h
 +++ b/ggml/localvqe_api.h
 @@ -240,6 +240,54 @@ LOCALVQE_API int localvqe_process_frame_s16(localvqe_ctx_t ctx,
@@ -2103,6 +2719,24 @@ index 841f050..d18bfc4 100644
  /**
   * Configure the residual-echo noise gate.
   *
+@@ -278,6 +326,17 @@ LOCALVQE_API int localvqe_get_noise_gate(localvqe_ctx_t ctx,
+                                         int* enabled_out,
+                                         float* threshold_dbfs_out);
+ 
++LOCALVQE_API int localvqe_set_hammerstein(localvqe_ctx_t ctx, int mode);
++LOCALVQE_API int localvqe_set_asr_postfilter(localvqe_ctx_t ctx, int mode, float floor_gain);
++LOCALVQE_API int localvqe_process_frame_dual_f32(localvqe_ctx_t ctx,
++                                                const float* mic, const float* ref,
++                                                int hop_samples, float* out_human,
++                                                float* out_asr);
++LOCALVQE_API int localvqe_process_frame_dual_s16(localvqe_ctx_t ctx,
++                                                const int16_t* mic, const int16_t* ref,
++                                                int hop_samples, int16_t* out_human,
++                                                int16_t* out_asr);
++
+ #ifdef __cplusplus
+ }
+ #endif
 diff --git a/ggml/localvqe_graph.cpp b/ggml/localvqe_graph.cpp
 index e9188e9..b6f5d75 100644
 --- a/ggml/localvqe_graph.cpp
@@ -2118,7 +2752,7 @@ index e9188e9..b6f5d75 100644
      FILE* f = fopen(path, "rb");
      if (!f) {
 diff --git a/ggml/native_engine.cpp b/ggml/native_engine.cpp
-index 4ed5f95..c45b03d 100644
+index 4ed5f95..8503321 100644
 --- a/ggml/native_engine.cpp
 +++ b/ggml/native_engine.cpp
 @@ -1,43 +1,22 @@
@@ -2584,27 +3218,9 @@ index 4ed5f95..c45b03d 100644
 +                    vst1q_f32(tmp, s0[k]); vst1q_f32(tmp + 4, s1[k]);
 +                    std::memcpy(ys[k] + ft, tmp, tn * sizeof(float));
 +                }
-             }
++            }
 +        }
-     }
--#ifdef __AVX512BF16__
--    // BF16 path (vdpbf16ps): one uint32 lane carries an r-pair of bf16
--    // window samples; each dot instruction accumulates BOTH rows of the
--    // pair into f32 lanes — 2x MAC throughput vs f32 FMA. Accumulation
--    // stays f32; only the conv inputs/weights are rounded to bf16.
--    {
--        static thread_local std::vector<uint32_t> rp;
--        const int np = cv.kh / 2;
--        const int L = (sF == 1) ? cv.Fp : half;
--        rp.resize((size_t)cv.C_in * np * (sF == 1 ? 1 : 2) * L + 64);
--        for (int ci = 0; ci < cv.C_in; ci++)
--            for (int p = 0; p < np; p++) {
--                if (sF == 1) {
--                    const float* r0 = &cv.win[((size_t)ci * cv.kh + 2*p) * cv.Fp];
--                    const float* r1 = &cv.win[((size_t)ci * cv.kh + 2*p + 1) * cv.Fp];
--                    uint32_t* d = &rp[((size_t)ci * np + p) * L];
--                    for (int i = 0; i < cv.Fp; i++)
--                        d[i] = (uint32_t)f32_bf16(r0[i]) | ((uint32_t)f32_bf16(r1[i]) << 16);
++    }
 +    for (; o < o_end; o++) {
 +        float* yr = y + (size_t)o * FO;
 +        const float* wo = &cv.w[(size_t)o * w_stride];
@@ -2627,9 +3243,27 @@ index 4ed5f95..c45b03d 100644
 +            else {
 +                float tmp[8]; vst1q_f32(tmp, a0); vst1q_f32(tmp + 4, a1);
 +                std::memcpy(yr + ft, tmp, tn * sizeof(float));
-+            }
+             }
 +        }
-+    }
+     }
+-#ifdef __AVX512BF16__
+-    // BF16 path (vdpbf16ps): one uint32 lane carries an r-pair of bf16
+-    // window samples; each dot instruction accumulates BOTH rows of the
+-    // pair into f32 lanes — 2x MAC throughput vs f32 FMA. Accumulation
+-    // stays f32; only the conv inputs/weights are rounded to bf16.
+-    {
+-        static thread_local std::vector<uint32_t> rp;
+-        const int np = cv.kh / 2;
+-        const int L = (sF == 1) ? cv.Fp : half;
+-        rp.resize((size_t)cv.C_in * np * (sF == 1 ? 1 : 2) * L + 64);
+-        for (int ci = 0; ci < cv.C_in; ci++)
+-            for (int p = 0; p < np; p++) {
+-                if (sF == 1) {
+-                    const float* r0 = &cv.win[((size_t)ci * cv.kh + 2*p) * cv.Fp];
+-                    const float* r1 = &cv.win[((size_t)ci * cv.kh + 2*p + 1) * cv.Fp];
+-                    uint32_t* d = &rp[((size_t)ci * np + p) * L];
+-                    for (int i = 0; i < cv.Fp; i++)
+-                        d[i] = (uint32_t)f32_bf16(r0[i]) | ((uint32_t)f32_bf16(r1[i]) << 16);
 +#elif defined(__ARM_NEON)
 +    // ARMv7 NEON F32: specialized kw==4 path using vld1q_f32 + vmlaq_lane_f32
 +    // (native 1-cycle VMLA.F32 Qd, Qn, Dm[lane] on Cortex-A53/A73 with zero
@@ -3183,7 +3817,7 @@ index 4ed5f95..c45b03d 100644
      ne.loaded = !ne.s4d_ar.empty() && !ne.enc[0].c1.w.empty();
      ne_reset(ne);
      return ne.loaded;
-@@ -448,83 +853,105 @@ void ne_reset(native_engine& ne) {
+@@ -448,83 +853,122 @@ void ne_reset(native_engine& ne) {
      std::fill(ne.s4d_hi.begin(), ne.s4d_hi.end(), 0.0f);
  }
  
@@ -3212,18 +3846,34 @@ index 4ed5f95..c45b03d 100644
 -    for (int i = 0; i < n1; i++) out[i] = silu(out[i]) + y[i];
 +    conv_run(ne, bl.c2, tmp, out);
 +    silu_add_inplace(out, y, n1);
++}
++
++static inline float ne_asr_band_weight(int mode, int f) {
++    // Bin f corresponds to (f + 1) * 31.25 Hz (NFFT=512 at 16 kHz)
++    const float hz = (float)(f + 1) * 31.25f;
++    if (mode == 1) {
++        if (hz < 180.0f) return 0.0f;
++        if (hz < 350.0f) return (hz - 180.0f) / 170.0f;
++        if (hz <= 7200.0f) return 1.0f;
++        return std::max(0.4f, 1.0f - 0.6f * (hz - 7200.0f) / 800.0f);
++    }
++    // Modes 2, 3 and 4 protect vowel F1/F2 and consonant bursts (900-6500 Hz) while keeping music bass suppressed
++    if (hz < 200.0f) return 0.0f;
++    if (hz < 900.0f) return 0.25f + 0.75f * ((hz - 200.0f) / 700.0f);
++    if (hz <= 6500.0f) return 1.0f;
++    return std::max(0.4f, 1.0f - 0.6f * (hz - 6500.0f) / 1500.0f);
  }
  
  void ne_process_frame(native_engine& ne, const float* mic_win,
-                       const float* ref_win, float* out_win) {
+-                      const float* ref_win, float* out_win) {
 -    g_taps.clear();
++                      const float* ref_win, float* out_win,
++                      float* out_win_asr) {
 +    if (g_taps_on) g_taps.clear();
      const int F = ne.F;
 -    static thread_local std::vector<float> re(512), im(512);
 -    static thread_local std::vector<float> micS(2 * 256), refS(2 * 256);
-+    float micS[2 * 256], refS[2 * 256];
-+    float micF[2 * 256], refF[2 * 256];
- 
+-
 -    auto analysis = [&](const float* w, float* spec) {  // spec (2, F): [re|im]
 -        for (int n = 0; n < 512; n++) { re[n] = w[n] * ne.win512[n]; im[n] = 0.0f; }
 -        fft_ip(re, im, false);
@@ -3231,7 +3881,9 @@ index 4ed5f95..c45b03d 100644
 -    };
 -    analysis(mic_win, micS.data());
 -    analysis(ref_win, refS.data());
--
++    float micS[2 * 256], refS[2 * 256];
++    float micF[2 * 256], refF[2 * 256];
+ 
 -    // FE power-law: x / (mag^(1-c)) with mag = sqrt(re^2+im^2+1e-12)
 -    static thread_local std::vector<float> micF(2 * 256), refF(2 * 256);
 -    auto fe = [&](const float* s, float* d) {
@@ -3350,7 +4002,7 @@ index 4ed5f95..c45b03d 100644
      win_write(ne.ref_win, C2, dmax, F2, far_e2, F2, 0);
      const float scl = 1.0f / sqrtf((float)F2);
      for (int d = 0; d < dmax; d++)
-@@ -532,15 +959,20 @@ void ne_process_frame(native_engine& ne, const float* mic_win,
+@@ -532,15 +976,20 @@ void ne_process_frame(native_engine& ne, const float* mic_win,
              const float* kr = &ne.K_win[((size_t)h * dmax + d) * F2];
              const float* qr = &Q[(size_t)h * F2];
              float s = 0;
@@ -3375,7 +4027,7 @@ index 4ed5f95..c45b03d 100644
      for (int d = 0; d < dmax; d++) {
          float acc = ne.sb[0];
          for (int h = 0; h < H; h++)
-@@ -562,84 +994,143 @@ void ne_process_frame(native_engine& ne, const float* mic_win,
+@@ -562,84 +1011,143 @@ void ne_process_frame(native_engine& ne, const float* mic_win,
          for (int d = 0; d < dmax; d++) {
              const float a = attn[d];
              const float* rr = &ne.ref_win[((size_t)c * dmax + d) * F2];
@@ -3573,7 +4225,7 @@ index 4ed5f95..c45b03d 100644
          for (int co = 0; co < Cn; co++) {
              std::memcpy(dst + (size_t)co * (2 * Fd),
                          t3 + (size_t)co * Fd, Fd * sizeof(float));
-@@ -647,54 +1138,89 @@ void ne_process_frame(native_engine& ne, const float* mic_win,
+@@ -647,54 +1155,156 @@ void ne_process_frame(native_engine& ne, const float* mic_win,
                          t3 + (size_t)(co + Cn) * Fd, Fd * sizeof(float));
          }
          const int n2 = Cn * 2 * Fd;
@@ -3662,6 +4314,51 @@ index 4ed5f95..c45b03d 100644
 +    tap("enh", er, F);
 +    tap("enh_i", ei, F);
 +
++    float er_asr[256], ei_asr[256];
++    const bool make_asr = (out_win_asr != nullptr && ne.asr_mode > 0 && ne.asr_floor > 0.0f);
++    if (make_asr) {
++        float eff_floor = ne.asr_floor;
++        if (ne.asr_mode == 4) {
++            float p_mic = 0.0f, p_ref = 0.0f, p_enh = 0.0f;
++            for (int f = 6; f < 210; f++) {
++                p_mic += micS[f]*micS[f] + micS[F + f]*micS[F + f];
++                p_ref += refS[f]*refS[f] + refS[F + f]*refS[F + f];
++                p_enh += er[f]*er[f] + ei[f]*ei[f];
++            }
++            if (p_ref > 1e-4f && p_enh < 0.05f * (p_mic + 1e-9f)) {
++                const float cur_rho = p_mic / (p_ref + 1e-7f);
++                const float alpha = (cur_rho < ne.daf_rho) ? 0.85f : 0.992f;
++                ne.daf_rho = alpha * ne.daf_rho + (1.0f - alpha) * cur_rho;
++            }
++            const float q_daf = std::min(1.0f, std::max(0.08f, 1.0f - 0.92f * ((ne.daf_rho - 0.025f) / 0.095f)));
++            eff_floor = ne.asr_floor * q_daf;
++        }
++        if (ne.asr_mode == 1 || ne.asr_mode == 2 || ne.asr_mode == 4) {
++            const int bmode = (ne.asr_mode == 4) ? 2 : ne.asr_mode;
++            for (int f = 0; f < F; f++) {
++                const float a = std::min(1.0f, eff_floor * ne_asr_band_weight(bmode, f));
++                const float oma = 1.0f - a;
++                er_asr[f] = oma * er[f] + a * micS[f];
++                ei_asr[f] = oma * ei[f] + a * micS[F + f];
++            }
++        } else {
++            for (int f = 0; f < F; f++) {
++                const float gmin = std::min(1.0f, eff_floor * ne_asr_band_weight(ne.asr_mode, f));
++                const float mag_e = sqrtf(er[f]*er[f] + ei[f]*ei[f]);
++                const float mag_m = sqrtf(micS[f]*micS[f] + micS[F + f]*micS[F + f]);
++                const float fl = gmin * mag_m;
++                if (mag_e >= fl || fl <= 1e-12f) {
++                    er_asr[f] = er[f];
++                    ei_asr[f] = ei[f];
++                } else {
++                    const float lift = (1.0f - mag_e / fl) * gmin;
++                    er_asr[f] = er[f] + lift * micS[f];
++                    ei_asr[f] = ei[f] + lift * micS[F + f];
++                }
++            }
++        }
++    }
++
 +    if (ne.pool) {
 +        ne.pool->run2(
 +            [&]() {
@@ -3671,6 +4368,17 @@ index 4ed5f95..c45b03d 100644
 +                re[256] = 2.0f * er[F - 1]; im[256] = 0.0f;
 +                irfft(re, im, 512, wbuf);
 +                for (int n = 0; n < 512; n++) out_win[n] = wbuf[n] * ne.win512[n];
++                if (out_win_asr) {
++                    if (make_asr) {
++                        re[0] = 0.0f; im[0] = 0.0f;
++                        for (int k = 0; k < F - 1; k++) { re[k + 1] = er_asr[k]; im[k + 1] = ei_asr[k]; }
++                        re[256] = 2.0f * er_asr[F - 1]; im[256] = 0.0f;
++                        irfft(re, im, 512, wbuf);
++                        for (int n = 0; n < 512; n++) out_win_asr[n] = wbuf[n] * ne.win512[n];
++                    } else {
++                        std::memcpy(out_win_asr, out_win, 512 * sizeof(float));
++                    }
++                }
 +                for (auto& b : ne.enc) { conv_shift(b.c1); conv_shift(b.c2); }
 +            },
 +            [&]() {
@@ -3687,6 +4395,17 @@ index 4ed5f95..c45b03d 100644
 +        re[256] = 2.0f * er[F - 1]; im[256] = 0.0f;
 +        irfft(re, im, 512, wbuf);
 +        for (int n = 0; n < 512; n++) out_win[n] = wbuf[n] * ne.win512[n];
++        if (out_win_asr) {
++            if (make_asr) {
++                re[0] = 0.0f; im[0] = 0.0f;
++                for (int k = 0; k < F - 1; k++) { re[k + 1] = er_asr[k]; im[k + 1] = ei_asr[k]; }
++                re[256] = 2.0f * er_asr[F - 1]; im[256] = 0.0f;
++                irfft(re, im, 512, wbuf);
++                for (int n = 0; n < 512; n++) out_win_asr[n] = wbuf[n] * ne.win512[n];
++            } else {
++                std::memcpy(out_win_asr, out_win, 512 * sizeof(float));
++            }
++        }
 +        for (auto& b : ne.enc) { conv_shift(b.c1); conv_shift(b.c2); }
 +        for (auto& d : ne.dec) { conv_shift(d.res); conv_shift(d.deconv); }
 +        win_shift(ne.K_win, H, dmax, F2);
@@ -3697,7 +4416,7 @@ index 4ed5f95..c45b03d 100644
 +    if (own_hop) ne.pool->end_hop();
  }
 diff --git a/ggml/native_engine.h b/ggml/native_engine.h
-index 4267af7..c310f64 100644
+index 4267af7..6711ae3 100644
 --- a/ggml/native_engine.h
 +++ b/ggml/native_engine.h
 @@ -1,27 +1,9 @@
@@ -3743,7 +4462,7 @@ index 4267af7..c310f64 100644
      ne_norm n1, n2;
      ne_conv c1, c2;
  };
-@@ -45,43 +28,45 @@ struct ne_dec {
+@@ -45,43 +28,49 @@ struct ne_dec {
      ne_conv res, deconv;
  };
  
@@ -3753,6 +4472,9 @@ index 4267af7..c310f64 100644
      bool loaded = false;
 +    bool use_fp16 = false;
 +    int n_threads = 1;
++    int asr_mode = 4;      // 0=off, 1=broadband, 2=consonant-weighted, 3=mag-gated, 4=DAF-quality-gated consonant floor
++    float asr_floor = 0.25f;
++    float daf_rho = 0.15f; // tracked single-talk |E_daf|^2 / |Y_hat|^2 ratio
      int F = 256, dmax = 16, Hal = 16, bn_h = 80;
      float power_c = 0.3f;
  
@@ -3804,8 +4526,10 @@ index 4267af7..c310f64 100644
 -/// Drop-in for process_frame_graph: 512-sample PCM windows in, synthesis
 -/// window out (caller OLAs).
  void ne_process_frame(native_engine& ne, const float* mic_win,
-                       const float* ref_win, float* out_win);
+-                      const float* ref_win, float* out_win);
 -/// Debug taps: after a frame, these hold the latest per-block outputs
 -/// (C, F) — populated only when ne_debug_taps(true) was called.
++                      const float* ref_win, float* out_win,
++                      float* out_win_asr = nullptr);
  void ne_debug_taps(bool on);
  const std::vector<std::pair<std::string, std::vector<float>>>& ne_taps();
