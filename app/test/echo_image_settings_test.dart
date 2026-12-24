@@ -102,6 +102,7 @@ void main() {
     ('echo', 'checkers', 20),
     ('biscuit', 'biscuit', 5),
     ('biscuit', 'donut', 27),
+    ('biscuit', 'radar', 10),
   ]) {
     test('the $codename adds $gain dB under the user\'s gain', () async {
       await boot({}, updater, codename);
