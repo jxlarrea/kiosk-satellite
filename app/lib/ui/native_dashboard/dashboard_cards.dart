@@ -972,7 +972,8 @@ String stateText(CardScope scope, EntityState? s, {Object? content}) {
       s.state == 'open') {
     return '$word, ${s.attributes['current_position']}%';
   }
-  if (unit is String && unit.isNotEmpty) {
+  // Home Assistant keeps the unit of a sensor that is unavailable.
+  if (unit is String && unit.isNotEmpty && !s.unavailable) {
     return '${stateNumber(scope, s)} $unit';
   }
   return word;
@@ -2601,14 +2602,18 @@ class _SensorCard extends StatelessWidget {
                   TextSpan(
                     children: [
                       TextSpan(
-                        text: s == null ? '' : stateNumber(scope, s),
+                        text: s == null
+                            ? ''
+                            : s.unavailable
+                            ? stateText(scope, s)
+                            : stateNumber(scope, s),
                         style: TextStyle(
                           fontSize: m.title * 1.3,
                           fontWeight: FontWeight.w500,
                           color: t.text,
                         ),
                       ),
-                      if (unit is String)
+                      if (unit is String && !(s?.unavailable ?? true))
                         TextSpan(text: ' $unit', style: scope.secondaryText),
                     ],
                   ),

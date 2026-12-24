@@ -838,7 +838,7 @@ class _MiniGraphCardState extends State<MiniGraphCard> {
           _ => null,
         };
         String value(EntityState? s) {
-          if (s == null) return '–';
+          if (s == null || s.unavailable) return '–';
           return stateNumber(scope, s, decimals: decimals);
         }
 
@@ -1000,8 +1000,10 @@ class _MiniGraphCardState extends State<MiniGraphCard> {
           color: t.haColors ? t.domainColor(first) : t.muted,
           fallback: Icons.show_chart,
         );
-        String unitOf(int i) =>
-            '${states[i]?.attributes['unit_of_measurement'] ?? ''}';
+        // Home Assistant keeps the unit of a sensor that is unavailable.
+        String unitOf(int i) => states[i]?.unavailable ?? true
+            ? ''
+            : '${states[i]?.attributes['unit_of_measurement'] ?? ''}';
         // How wide a name may be for those of the lines [named] and of the
         // shading to fit in [room], and no less than a few letters. With
         // [over] each is under its value and may be as wide as that.

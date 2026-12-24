@@ -73,6 +73,8 @@ void main() {
       'a': {
         'sensor.out': sensor('11.1', 'Outdoor', '°C'),
         'sensor.in': sensor('22.4', 'Indoor', '°C'),
+        'sensor.down': sensor('unavailable', 'Garden', '°C'),
+        'sensor.new': sensor('unknown', 'Attic', '°C'),
         'sensor.power': sensor('4451', 'Power', 'W'),
         'sensor.pressure': sensor('1014', 'Pressure', 'hPa'),
         'sensor.words': sensor(
@@ -171,6 +173,41 @@ void main() {
     for (final g in cardSettings(context, card, h24: true, manager: manager))
       for (final r in g.rows) r.id: r,
   };
+
+  testWidgets('a sensor with no reading has a dash and no unit', (
+    tester,
+  ) async {
+    for (final place in ['row', 'name']) {
+      await pump(tester, {
+        'type': 'mini-graph',
+        'entities': ['sensor.down'],
+        'state_position': place,
+      });
+      expect(find.text('–'), findsOneWidget, reason: place);
+      expect(find.text('°C'), findsNothing, reason: place);
+      expect(find.text('unavailable'), findsNothing, reason: place);
+    }
+    // The other one keeps its own.
+    await pump(tester, {
+      'type': 'mini-graph',
+      'entities': ['sensor.in', 'sensor.new'],
+    });
+    expect(find.text('22.4'), findsOneWidget);
+    expect(find.text('–'), findsOneWidget);
+    expect(find.text('°C'), findsOneWidget);
+  });
+
+  testWidgets('a Tile and a Sensor card name such a state with no unit', (
+    tester,
+  ) async {
+    for (final type in ['tile', 'sensor']) {
+      await pump(tester, {'type': type, 'entity': 'sensor.down'}, height: 124);
+      expect(find.textContaining('navailable'), findsOneWidget, reason: type);
+      expect(find.textContaining('°C'), findsNothing, reason: type);
+      await pump(tester, {'type': type, 'entity': 'sensor.in'}, height: 124);
+      expect(find.textContaining('°C'), findsOneWidget, reason: type);
+    }
+  });
 
   test('only a single value goes beside the name', () {
     expect(graphValueBeside(graph()), isTrue);

@@ -379,9 +379,9 @@ void main() {
       await pump(tester, chips, skin: 'linen', brightness: Brightness.dark);
       expect(
         iconColor(tester, 'mdi:format-list-bulleted'),
-        const Color(0xFFC6ABBF),
+        const Color(0xFFCBA8C2),
       );
-      expect(iconColor(tester, 'mdi:sofa'), const Color(0xFFE6C68A));
+      expect(iconColor(tester, 'mdi:sofa'), const Color(0xFFEEC473));
     });
   });
 }
