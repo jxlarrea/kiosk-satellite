@@ -113,14 +113,49 @@ This happens because Fire OS runs a service called `AudioRecordPermissionEnforce
 
 Because the app is restarted after the kill, its first update check runs about 20 seconds later and the **Update available** notice appears at the same time as the prompt whenever a newer release exists. The two are not related.
 
-There is currently no way to stop this behavior. Spoofing the installer package to `com.amazon.venezia` does not work because the Arcus allowlist handles the second half of the test and there is no method to insert an app onto that list. If a device could be provisioned as a device owner, the grant would be set through a persistent policy and outlast the enforcer, but no Fire tablet can be provisioned that way (see the final row in the table below). Tapping "Allow" on the next microphone request is the whole of it. A stable Wi-Fi connection makes the runtime revoke rarer and the **App uptime** sensor in Home Assistant shows when the app was restarted by it.
+There is currently no way to stop this behavior, but Home Assistant can [grant the permission again](#grant-it-again-from-home-assistant) through Shizuku. Spoofing the installer package to `com.amazon.venezia` does not work because the Arcus allowlist handles the second half of the test and there is no method to insert an app onto that list. If a device could be provisioned as a device owner, the grant would be set through a persistent policy and outlast the enforcer, but no Fire tablet can be provisioned that way (see the final row in the table below). Without Shizuku, tap "Allow" on the next microphone request. A stable Wi-Fi connection makes the runtime revoke rarer and the **App uptime** sensor in Home Assistant shows when the app was restarted by it.
+
+### Grant It Again from Home Assistant
+
+This automation runs each time the app starts and grants the microphone permission through [Shizuku](shizuku.md). It needs:
+
+* Shizuku running, with Kiosk Satellite allowed under **Settings > Device > Shizuku**.
+* The kiosk added to Home Assistant through [ESPHome](esphome.md) with **Expose kiosk entities** on.
+
+Replace `kitchen_tablet` with the name of your kiosk:
+
+```yaml
+alias: Restore the kiosk microphone permission
+mode: restart
+triggers:
+  - trigger: state
+    entity_id: sensor.kitchen_tablet_app_uptime
+    not_to:
+      - unavailable
+      - unknown
+actions:
+  - delay: 15
+  - action: esphome.kitchen_tablet_shizuku_command
+    data:
+      command: pm grant me.jxl.kiosk_satellite android.permission.RECORD_AUDIO
+      timeout: 0
+    response_variable: result
+```
+
+The revoke restarts the app, which changes **App uptime** and starts the automation. The delay gives the app time to connect to Shizuku. The automation also runs when the kiosk reconnects to Home Assistant. That is harmless, since granting a permission the app already has changes nothing.
+
+| After the grant | What to do |
+| --- | --- |
+| Intercom calls | Nothing. The next call uses the microphone. |
+| Wake word | Press **Restart app** in Home Assistant if the wake word does not respond. It asks for the microphone as soon as the app starts, so the prompt can appear before the grant. |
+| Tablet reboot | Start Shizuku again. When it is started over ADB it stops at every reboot and the automation fails until it runs again. |
 
 ## What to Know Before Provisioning
 
 | Quirk | Effect | What to do |
 | --- | --- | --- |
 | Fire OS 8 blocks apps from clearing the lock screen | A screen turned off by the app wakes onto the lock screen and goes to sleep again seconds later (see above). Fire OS 7 is not affected by this. | Run `adb shell locksettings set-disabled true` and either reboot or restart the System UI once. |
-| Fire OS revokes the microphone from sideloaded apps | The microphone permission is stripped at every boot and can also be stripped on a running tablet, usually after a Wi-Fi reconnect. Android kills the app when that happens, the app restarts and asks again on the next mic open (see above). Camera and location permissions are completely untouched. | Tap "Allow" on the prompt when it reappears. There is no way to pre empt this. |
+| Fire OS revokes the microphone from sideloaded apps | The microphone permission is stripped at every boot and can also be stripped on a running tablet, usually after a Wi-Fi reconnect. Android kills the app when that happens, the app restarts and asks again on the next mic open (see above). Camera and location permissions are completely untouched. | Tap "Allow" on the prompt when it reappears or [grant it again from Home Assistant](#grant-it-again-from-home-assistant) through Shizuku. |
 | Wireless debugging disables itself after every reboot, generating a new port | A setup process that ends in a reboot will instantly sever your ADB connection. | Use a physical cable, or turn Wireless debugging back on manually afterward and read the new port from the device's settings page. |
 | Amazon's WebView lacks WebRTC support | Camera cards in a web dashboard cannot play over WebRTC. The app's own camera view and the native dashboard Camera card play cameras natively and are not affected. | Use the app's [camera view](cameras.md) or a native dashboard Camera card for live cameras. |
 | Bluetooth scanning requires location services | Fire OS 8 is based on Android 11, where a scanner lacking the Location permission and Location Based Services runs but hears nothing. | Grant the location permission via the ADB block above and ensure **Location Based Services** is on in the device's Settings. The "Nearby devices" row on the Bluetooth Proxy page clearly indicates if this is blocking scans. See [ESPHome](esphome.md). |
