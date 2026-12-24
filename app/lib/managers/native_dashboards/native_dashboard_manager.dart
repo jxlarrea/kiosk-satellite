@@ -1133,6 +1133,7 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
       refuse();
     });
     _followIdleReturn();
+    _followOptionList();
     _follow();
   }
 
@@ -1606,6 +1607,73 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
     } finally {
       _idleReturnApplying = false;
     }
+  }
+
+  // ── The list of options on screen ───────────────────────────────────
+  // A select's options, or a thermostat's modes, open in a list over the
+  // dashboard. The list is its own page over the whole kiosk, so nothing
+  // that closes the dashboard closes it. The manager takes it off the
+  // screen when what it was opened over changes or is covered.
+
+  VoidCallback? _closeOptionList;
+  final _optionListSubs = <StreamSubscription<Object?>>[];
+
+  /// Whether a list of options is on screen.
+  @visibleForTesting
+  bool get optionListOpen => _closeOptionList != null;
+
+  /// Keeps [close], which takes the list of options just opened off the
+  /// screen, to call when the dashboard under it goes. A list still open
+  /// closes first: one shows at a time.
+  void optionListOpened(VoidCallback close) {
+    closeOptionList();
+    _closeOptionList = close;
+  }
+
+  /// Forgets [close] once its list is off the screen.
+  void optionListClosed(VoidCallback close) {
+    if (identical(_closeOptionList, close)) _closeOptionList = null;
+  }
+
+  /// Takes the list of options on screen off it, picking none.
+  void closeOptionList() {
+    final close = _closeOptionList;
+    _closeOptionList = null;
+    close?.call();
+  }
+
+  void _followOptionList() {
+    // The dashboard or its view changes, an edit starts or ends, or a
+    // dialog or a popup opens, changes or closes.
+    for (final n in <Listenable>[
+      current,
+      viewPath,
+      home,
+      homeViewPath,
+      compassPath,
+      editor,
+      moreInfo,
+      popup,
+      screensaver,
+      screensaverViewPath,
+    ]) {
+      n.addListener(closeOptionList);
+    }
+    // Something of the kiosk covers the dashboard.
+    _optionListSubs.addAll([
+      bus.on<ScreensaverStateChanged>().listen((e) {
+        if (e.active) closeOptionList();
+      }),
+      bus.on<FullscreenViewChanged>().listen((e) {
+        if (e.shown) closeOptionList();
+      }),
+      bus.on<VoiceInteractionChanged>().listen((e) {
+        if (e.active && e.reason != 'media') closeOptionList();
+      }),
+      bus.on<CameraViewStateChanged>().listen((e) {
+        if (e.active) closeOptionList();
+      }),
+    ]);
   }
 
   /// Opens the more info dialog of [entityId] over the dashboard.
@@ -4115,6 +4183,10 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
     _idleReturnTimer?.cancel();
     _idleReturnVoiceCeiling?.cancel();
     for (final sub in _idleReturnSubs) {
+      await sub.cancel();
+    }
+    closeOptionList();
+    for (final sub in _optionListSubs) {
       await sub.cancel();
     }
     _cacheWrite?.cancel();

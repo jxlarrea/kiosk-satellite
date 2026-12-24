@@ -3286,6 +3286,12 @@ class _CheckboxPainter extends CustomPainter {
 /// Notebook and a card elsewhere, as the more info dialog is. The one
 /// [current] is checked. Resolves to the option picked, or null when the
 /// list is dismissed.
+///
+/// The list is a page over the whole kiosk, so it would stay when the
+/// dashboard under it closes. It goes, with no option picked, when the
+/// manager says what it was opened over changed or is covered
+/// ([NativeDashboardManager.closeOptionList]), and when the widget of
+/// [context] is gone, as its card is once a condition hides it.
 Future<String?> showSkinMenu(
   BuildContext context,
   CardScope scope, {
@@ -3304,25 +3310,41 @@ Future<String?> showSkinMenu(
     box.localToGlobal(Offset.zero, ancestor: overlay),
     box.localToGlobal(box.size.bottomRight(Offset.zero), ancestor: overlay),
   );
-  return navigator.push<String>(
-    PageRouteBuilder<String>(
-      opaque: false,
-      barrierDismissible: true,
-      barrierColor: Colors.transparent,
-      transitionDuration: const Duration(milliseconds: 120),
-      reverseTransitionDuration: const Duration(milliseconds: 90),
-      pageBuilder: (context, _, _) => _SkinMenu(
-        scope: scope,
-        anchor: anchor,
-        options: options,
-        current: current,
-        label: label ?? (o) => o,
-        icon: icon,
-      ),
-      transitionsBuilder: (context, animation, _, child) =>
-          FadeTransition(opacity: animation, child: child),
+  final route = PageRouteBuilder<String>(
+    opaque: false,
+    barrierDismissible: true,
+    barrierColor: Colors.transparent,
+    transitionDuration: const Duration(milliseconds: 120),
+    reverseTransitionDuration: const Duration(milliseconds: 90),
+    pageBuilder: (context, _, _) => _SkinMenu(
+      scope: scope,
+      anchor: anchor,
+      options: options,
+      current: current,
+      label: label ?? (o) => o,
+      icon: icon,
     ),
+    transitionsBuilder: (context, animation, _, child) =>
+        FadeTransition(opacity: animation, child: child),
   );
+  final manager = scope.manager;
+  void close() {
+    if (!route.isActive || !navigator.mounted) return;
+    navigator.removeRoute(route);
+  }
+
+  // After each frame the kiosk draws: the list has nothing to stand
+  // beside once the widget that opened it is gone.
+  void watch(Duration _) {
+    if (!route.isActive) return;
+    if (!context.mounted) return close();
+    WidgetsBinding.instance.addPostFrameCallback(watch);
+  }
+
+  final picked = navigator.push<String>(route);
+  manager.optionListOpened(close);
+  WidgetsBinding.instance.addPostFrameCallback(watch);
+  return picked.whenComplete(() => manager.optionListClosed(close));
 }
 
 class _SkinMenu extends StatelessWidget {
