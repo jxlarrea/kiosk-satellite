@@ -35,6 +35,8 @@ class MicGainTest {
     @Test
     fun baseGainIsBoundedOnItsOwn() {
         assertEquals(48.0, db(MicRecorder.gainFactor(0.0, 100.0)), 1e-9)
-        assertEquals(1.0, MicRecorder.gainFactor(0.0, -10.0), 0.0)
+        assertEquals(-3.0, db(MicRecorder.gainFactor(0.0, -3.0)), 1e-9)
+        assertEquals(1.0, MicRecorder.gainFactor(3.0, -3.0), 0.0)
+        assertEquals(-24.0, db(MicRecorder.gainFactor(0.0, -100.0)), 1e-9)
     }
 }

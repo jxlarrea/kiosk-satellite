@@ -73,7 +73,7 @@ Each model also has its own stop word, so **Stop word interruption** works as it
 
 ## Microphone Gain
 
-The microphones come in raw and quiet, so Kiosk Satellite adds a 10 dB base gain under **Microphone gain** on this Echo. The slider's 0 dB is the right level for the device. A gain you set on an older version goes back to 0 dB once.
+The microphones come in raw and quiet, so Kiosk Satellite adds a 2 dB base gain under **Microphone gain** on this Echo. The slider's 0 dB is the right level for the device. A gain you set on an older version goes back to 0 dB once.
 
 If the wake word is barely heard, one of the microphones may be weak. The image's guide shows how to [check each one](https://github.com/jxlarrea/lineageos-echo-kiosk-satellite/blob/main/docs/echo-2nd-gen.md#voice).
 
