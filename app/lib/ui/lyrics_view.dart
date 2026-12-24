@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../app_container.dart';
+import '../core/events.dart';
 import '../managers/sendspin/lyrics.dart';
 import '../managers/settings/definitions.dart' as defs;
 import 'theme.dart';
@@ -11,10 +12,9 @@ import 'theme.dart';
 /// scrolling itself so the current line stays put (issue #43).
 ///
 /// The position it follows is Sendspin's, extrapolated from the last update
-/// the same way the progress bar does it. That position is server-synced —
-/// the whole player exists to keep audio aligned to it — so the highlight
-/// tracks what is actually coming out of the speaker rather than what a
-/// media_player entity last reported.
+/// the same way the progress bar does it. That position is server-synced,
+/// so the highlight tracks what is actually coming out of the speaker rather
+/// than what a media_player entity last reported.
 class LyricsView extends StatefulWidget {
   const LyricsView({
     super.key,
@@ -25,12 +25,12 @@ class LyricsView extends StatefulWidget {
 
   final AppContainer container;
 
-  /// The current line's size; the others are drawn slightly smaller.
+  /// The current line's size. The others are drawn slightly smaller.
   final double fontSize;
 
   /// Centre the lines rather than ranging them left. Beside the cover they
-  /// read as a column of text and want a left edge; stacked underneath a
-  /// centred cover they want to share its axis.
+  /// read as a column of text and want a left edge, while stacked underneath
+  /// a centred cover they want to share its axis.
   final bool centred;
 
   @override
@@ -41,24 +41,35 @@ class _LyricsViewState extends State<LyricsView> {
   static const _lineKeyPrefix = 'lyric-';
 
   final _scroll = ScrollController();
+  StreamSubscription<SettingChanged>? _offsetSub;
   Timer? _tick;
   int _index = -1;
 
   @override
   void initState() {
     super.initState();
-    widget.container.sendspin.lyrics.addListener(_onLyricsChanged);
-    // Ten times a second. At four the line could land a quarter second late
-    // on its own, which is enough to read as lagging the voice; the work is
-    // an integer comparison and a rebuild only when the line actually
-    // changes.
-    _tick = Timer.periodic(const Duration(milliseconds: 100), (_) => _sync());
+    _attachContainer(widget.container);
     _sync();
+  }
+
+  void _attachContainer(AppContainer container) {
+    container.sendspin.lyrics.addListener(_onLyricsChanged);
+    container.sendspin.nowPlaying.addListener(_onPlaybackChanged);
+    _offsetSub = container.bus.on<SettingChanged>().listen((e) {
+      if (e.key == defs.sendspinLyricsOffset.key) _sync();
+    });
+  }
+
+  void _detachContainer(AppContainer container) {
+    container.sendspin.lyrics.removeListener(_onLyricsChanged);
+    container.sendspin.nowPlaying.removeListener(_onPlaybackChanged);
+    _offsetSub?.cancel();
+    _offsetSub = null;
   }
 
   @override
   void dispose() {
-    widget.container.sendspin.lyrics.removeListener(_onLyricsChanged);
+    _detachContainer(widget.container);
     _tick?.cancel();
     _scroll.dispose();
     super.dispose();
@@ -67,10 +78,19 @@ class _LyricsViewState extends State<LyricsView> {
   @override
   void didUpdateWidget(covariant LyricsView oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (oldWidget.container != widget.container) {
+      _detachContainer(oldWidget.container);
+      _attachContainer(widget.container);
+      _sync();
+    }
     if (oldWidget.fontSize != widget.fontSize ||
         oldWidget.centred != widget.centred) {
       _scrollToCurrent(animate: false);
     }
+  }
+
+  void _onPlaybackChanged() {
+    if (mounted) _sync();
   }
 
   void _onLyricsChanged() {
@@ -107,16 +127,28 @@ class _LyricsViewState extends State<LyricsView> {
   }
 
   void _sync() {
+    _tick?.cancel();
+    _tick = null;
     final lines = widget.container.sendspin.lyrics.value;
     if (lines.isEmpty) return;
-    final next = currentLyricIndex(lines, _position());
-    if (next == _index) return;
-    // A jump of more than a line is not the song advancing: it is a track
-    // joined mid-way, a seek, or the lyrics arriving late. Land there
-    // rather than scrolling the whole way through the song.
-    final jumped = (next - _index).abs() > 1;
-    setState(() => _index = next);
-    _scrollToCurrent(animate: !jumped);
+    final pos = _position();
+    final next = currentLyricIndex(lines, pos);
+    if (next != _index) {
+      // A jump of more than a line is not the song advancing: it is a track
+      // joined mid-way, a seek or the lyrics arriving late. Land there
+      // rather than scrolling the whole way through the song.
+      final jumped = (next - _index).abs() > 1;
+      setState(() => _index = next);
+      _scrollToCurrent(animate: !jumped);
+    }
+    final now = widget.container.sendspin.nowPlaying.value;
+    if (now?['playing'] == true && next + 1 < lines.length) {
+      final waitMs = (lines[next + 1].at - pos).inMilliseconds;
+      _tick = Timer(
+        Duration(milliseconds: waitMs <= 0 ? 16 : waitMs + 8),
+        _sync,
+      );
+    }
   }
 
   void _scrollToCurrent({required bool animate}) {
@@ -146,68 +178,69 @@ class _LyricsViewState extends State<LyricsView> {
       valueListenable: widget.container.sendspin.lyrics,
       builder: (context, lines, _) {
         if (lines.isEmpty) return const SizedBox.shrink();
-        return ShaderMask(
-          // Fade both ends so lines arrive and leave rather than being cut
-          // off against the panel edge.
-          shaderCallback: (bounds) => const LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              Colors.transparent,
-              Colors.white,
-              Colors.white,
-              Colors.transparent,
-            ],
-            stops: [0.0, 0.18, 0.82, 1.0],
-          ).createShader(bounds),
-          blendMode: BlendMode.dstIn,
-          // Every line is built, not just the visible ones. A lazy list only
-          // creates what is on screen, so the key of a line further down
-          // resolves to nothing and there is no context to scroll to — which
-          // left a track joined mid-way sitting on its first verse forever,
-          // highlighting a line nobody could see. A song is a few dozen
-          // short Text widgets; building them all costs nothing.
-          child: SingleChildScrollView(
-            controller: _scroll,
-            // No dragging: this is a screensaver, and a lyric scrolled by a
-            // passing hand would never find its way back.
-            physics: const NeverScrollableScrollPhysics(),
-            padding: const EdgeInsets.symmetric(vertical: 90),
-            child: Column(
-              crossAxisAlignment: widget.centred
-                  ? CrossAxisAlignment.center
-                  : CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                for (final (index, line) in lines.indexed)
-                  Padding(
-                    key: _lineContexts.putIfAbsent(
-                      index,
-                      () => GlobalKey(debugLabel: '$_lineKeyPrefix$index'),
-                    ),
-                    padding: const EdgeInsets.symmetric(vertical: 7),
-                    child: AnimatedDefaultTextStyle(
-                      duration: const Duration(milliseconds: 250),
-                      style: TextStyle(
-                        fontFamily: Ks.displayFont,
-                        color: index == _index ? Colors.white : Colors.white38,
-                        fontSize: index == _index
-                            ? widget.fontSize
-                            : widget.fontSize * 0.88,
-                        fontWeight: index == _index
-                            ? FontWeight.w700
-                            : FontWeight.w500,
-                        height: 1.3,
-                      ),
-                      child: Text(
-                        line.text,
-                        textAlign: widget.centred
-                            ? TextAlign.center
-                            : TextAlign.left,
-                      ),
-                    ),
-                  ),
+        return RepaintBoundary(
+          child: ShaderMask(
+            // Fade both ends so lines arrive and leave rather than being cut
+            // off against the panel edge.
+            shaderCallback: (bounds) => const LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                Colors.transparent,
+                Colors.white,
+                Colors.white,
+                Colors.transparent,
               ],
+              stops: [0.0, 0.18, 0.82, 1.0],
+            ).createShader(bounds),
+            blendMode: BlendMode.dstIn,
+            // Every line is built, not just the visible ones. A lazy list only
+            // creates what is on screen, so the key of a line further down
+            // resolves to nothing and there is no context to scroll to, which
+            // left a track joined mid-way sitting on its first verse forever.
+            // A song is a few dozen short Text widgets.
+            child: SingleChildScrollView(
+              controller: _scroll,
+              // No dragging: this is a screensaver, and a lyric scrolled by a
+              // passing hand would never find its way back.
+              physics: const NeverScrollableScrollPhysics(),
+              padding: const EdgeInsets.symmetric(vertical: 90),
+              child: Column(
+                crossAxisAlignment: widget.centred
+                    ? CrossAxisAlignment.center
+                    : CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  for (final (index, line) in lines.indexed)
+                    Padding(
+                      key: _lineContexts.putIfAbsent(
+                        index,
+                        () => GlobalKey(debugLabel: '$_lineKeyPrefix$index'),
+                      ),
+                      padding: const EdgeInsets.symmetric(vertical: 7),
+                      child: AnimatedDefaultTextStyle(
+                        duration: const Duration(milliseconds: 250),
+                        style: TextStyle(
+                          fontFamily: Ks.displayFont,
+                          color: index == _index ? Colors.white : Colors.white38,
+                          fontSize: index == _index
+                              ? widget.fontSize
+                              : widget.fontSize * 0.88,
+                          fontWeight: index == _index
+                              ? FontWeight.w700
+                              : FontWeight.w500,
+                          height: 1.3,
+                        ),
+                        child: Text(
+                          line.text,
+                          textAlign: widget.centred
+                              ? TextAlign.center
+                              : TextAlign.left,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
             ),
           ),
         );

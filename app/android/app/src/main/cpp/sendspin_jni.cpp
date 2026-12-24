@@ -336,6 +336,7 @@ public:
         int64_t timestamp;  // server time, kept in step with the library
         std::string title;
     };
+    mutable std::mutex report_mutex;
     std::optional<Report> report;
     uint32_t skew_ms = 0;
 
@@ -367,10 +368,11 @@ public:
         return sendspin::SendspinClient::now_us();
     }
 
-    void track_report(const sendspin::TrackMetadata& md) {
+    uint32_t track_report(const sendspin::TrackMetadata& md) {
+        std::lock_guard<std::mutex> lock(this->report_mutex);
         if (!md.progress) {
             this->report.reset();
-            return;
+            return 0;
         }
         const auto& p = *md.progress;
         std::string title(md.title.value_or(std::string_view{}));
@@ -380,7 +382,7 @@ public:
             // A title or artwork delta re-sends the same progress. The library
             // still restamps it, so follow suit.
             last->timestamp = md.timestamp;
-            return;
+            return last->progress;
         }
         bool same_track = last && last->title == title && last->duration == p.track_duration;
         int64_t now_us = client_now_us();
@@ -407,12 +409,10 @@ public:
         if (p.playback_speed == 0) this->paused_at_us = now_us;
         last = Report{p.track_progress, progress,    p.track_duration,
                       p.playback_speed, md.timestamp, std::move(title)};
+        return progress;
     }
 
-    // MetadataRole::get_track_progress_ms() on the corrected report.
-    int corrected_progress_ms() const {
-        if (!this->report) return 0;
-        const auto& r = *this->report;
+    int corrected_progress_ms_locked(const Report& r) const {
         int64_t calculated = r.progress;
         int64_t client_target = r.speed != 0 ? this->client->get_client_time(r.timestamp) : 0;
         if (client_target != 0) {
@@ -421,6 +421,29 @@ public:
         }
         if (r.duration != 0) calculated = std::min(calculated, static_cast<int64_t>(r.duration));
         return static_cast<int>(std::max(calculated, static_cast<int64_t>(0)));
+    }
+
+    // MetadataRole::get_track_progress_ms() on the corrected report.
+    int corrected_progress_ms() const {
+        std::lock_guard<std::mutex> lock(this->report_mutex);
+        if (!this->report) return 0;
+        return this->corrected_progress_ms_locked(*this->report);
+    }
+
+    // Live track progress computed on demand when Kotlin asks for it rather
+    // than 100 times per second on loop_thread.
+    int live_progress_ms() {
+        if (this->metadata == nullptr) {
+            return this->progress_ms.load(std::memory_order_relaxed);
+        }
+        const bool active = this->stream_active.load(std::memory_order_relaxed);
+        std::lock_guard<std::mutex> lock(this->report_mutex);
+        if (this->report && (active || this->report->speed != 0)) {
+            int val = this->corrected_progress_ms_locked(*this->report);
+            this->progress_ms.store(val, std::memory_order_relaxed);
+            return val;
+        }
+        return this->progress_ms.load(std::memory_order_relaxed);
     }
 
     void post(std::function<void()> fn) {
@@ -454,9 +477,7 @@ public:
             this->connected.store(now_connected, std::memory_order_relaxed);
             this->paired.store(now_connected && now_paired, std::memory_order_relaxed);
             this->time_synced.store(now_synced, std::memory_order_relaxed);
-            if (this->metadata != nullptr &&
-                (now_active || (this->report && this->report->speed != 0))) {
-                this->progress_ms.store(this->corrected_progress_ms(), std::memory_order_relaxed);
+            if (this->metadata != nullptr && now_active) {
                 this->duration_ms.store(static_cast<int>(this->metadata->get_track_duration_ms()),
                                         std::memory_order_relaxed);
             }
@@ -504,9 +525,14 @@ public:
                 }
             }
 
-            // Stay at 10 ms while syncing clocks or streaming audio, and relax
-            // to 50 ms once idle and time-synced (100 ms while disconnected).
-            const int sleep_ms = !now_connected ? 100 : ((now_active || !now_synced) ? 10 : 50);
+            // Socket I/O, time sync bursts and audio decode/sync run on their
+            // own threads (SsProto and SsSync). Stay at 10 ms here only while
+            // syncing clocks or waiting for a stream's first music frame, and
+            // relax to 50 ms during steady-state playback (100 ms disconnected).
+            const bool starting_audio =
+                now_active && this->audio_start_pending.load(std::memory_order_relaxed);
+            const int sleep_ms =
+                !now_connected ? 100 : ((!now_synced || starting_audio) ? 10 : 50);
             std::unique_lock<std::mutex> lock(this->queue_mutex);
             this->queue_cv.wait_for(
                 lock, std::chrono::milliseconds(sleep_ms), [this] {
@@ -544,8 +570,20 @@ public:
         const size_t out_bytes_per_sample = static_cast<size_t>(out_bits / 8);
         const size_t in_frame_bytes = static_cast<size_t>(format.channels) * in_bytes_per_sample;
         const size_t out_frame_bytes = static_cast<size_t>(format.channels) * out_bytes_per_sample;
-        const size_t frames =
-            std::min(pcm.size() / in_frame_bytes, this->pcm_capacity / out_frame_bytes);
+        size_t max_frames = this->pcm_capacity / out_frame_bytes;
+        if (!this->audio_start_pending.load(std::memory_order_relaxed) && format.sample_rate > 0) {
+            // Once AudioTrack is primed, each non-blocking write accepts about
+            // timeout_ms of audio. Capping staged slices avoids re-copying and
+            // re-unpacking the tail of 4096-frame FLAC blocks 3-4 times, while
+            // SyncTask loops immediately with zero sleep whenever written > 0.
+            const size_t slice_frames = std::max<size_t>(
+                1536,
+                (static_cast<size_t>(format.sample_rate) *
+                 (static_cast<size_t>(timeout_ms) + 15)) /
+                    1000);
+            max_frames = std::min(max_frames, slice_frames);
+        }
+        const size_t frames = std::min(pcm.size() / in_frame_bytes, max_frames);
         if (frames == 0) return 0;
 
         const size_t out_bytes = frames * out_frame_bytes;
@@ -592,6 +630,9 @@ public:
     }
 
     void on_stream_end() override {
+        if (this->metadata != nullptr) {
+            this->progress_ms.store(this->corrected_progress_ms(), std::memory_order_relaxed);
+        }
         this->stream_active.store(false, std::memory_order_release);
         JNIEnv* env = get_env();
         if (env == nullptr) return;
@@ -626,7 +667,7 @@ public:
     // --- MetadataRoleListener ----------------------------------------------
 
     void on_track_metadata(const sendspin::TrackMetadata& md) override {
-        this->track_report(md);
+        const uint32_t report_progress = this->track_report(md);
         if (md.progress) {
             this->progress_ms.store(this->corrected_progress_ms(), std::memory_order_relaxed);
             this->duration_ms.store(static_cast<int>(md.progress->track_duration),
@@ -641,7 +682,7 @@ public:
         jstring artwork_url = to_jstring(env, md.artwork_url);
         jint year = md.year ? static_cast<jint>(*md.year) : -1;
         jint track = md.track ? static_cast<jint>(*md.track) : -1;
-        jlong progress = md.progress ? static_cast<jlong>(this->report->progress) : -1;
+        jlong progress = md.progress ? static_cast<jlong>(report_progress) : -1;
         jlong duration = md.progress ? static_cast<jlong>(md.progress->track_duration) : -1;
         env->CallVoidMethod(this->callbacks, this->mid_metadata, title, artist, album,
                             album_artist, artwork_url, year, track, progress, duration,
@@ -653,7 +694,10 @@ public:
     }
 
     void on_metadata_clear() override {
-        this->report.reset();
+        {
+            std::lock_guard<std::mutex> lock(this->report_mutex);
+            this->report.reset();
+        }
         this->progress_ms.store(0, std::memory_order_relaxed);
         this->duration_ms.store(0, std::memory_order_relaxed);
     }
@@ -1127,7 +1171,7 @@ Java_me_jxl_kiosk_1satellite_sendspin_NativeSendspin_nativeGetTrackProgressMs(JN
                                                                               jobject /*thiz*/,
                                                                               jlong handle) {
     Bridge* bridge = bridge_from(handle);
-    return bridge != nullptr ? bridge->progress_ms.load(std::memory_order_relaxed) : 0;
+    return bridge != nullptr ? bridge->live_progress_ms() : 0;
 }
 
 extern "C" JNIEXPORT jint JNICALL

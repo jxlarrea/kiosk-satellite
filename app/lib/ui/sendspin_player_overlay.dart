@@ -49,6 +49,47 @@ String _transportLabel(BuildContext context, String command) =>
 /// Flutter on its image view path). The text moves one physical pixel at
 /// a time, which at its speed is a few dozen frames a second, and nothing
 /// is drawn while it holds. It stops where tickers are muted.
+/// Shared cadence for scrolling [_Marquee] lines so title and artist advance
+/// on the same frame instead of driving two out-of-phase hybrid-composition
+/// repaints over the WebView platform view.
+class _MarqueeClock {
+  _MarqueeClock._(this.stepUs);
+
+  final int stepUs;
+  final _listeners = <VoidCallback>[];
+  Timer? _timer;
+
+  static final _clocks = <int, _MarqueeClock>{};
+
+  static void attach(int stepUs, VoidCallback cb) {
+    final clock = _clocks.putIfAbsent(stepUs, () => _MarqueeClock._(stepUs));
+    if (!clock._listeners.contains(cb)) {
+      clock._listeners.add(cb);
+    }
+    clock._timer ??= Timer.periodic(
+      Duration(microseconds: stepUs),
+      clock._fire,
+    );
+  }
+
+  static void detach(int stepUs, VoidCallback cb) {
+    final clock = _clocks[stepUs];
+    if (clock == null) return;
+    clock._listeners.remove(cb);
+    if (clock._listeners.isEmpty) {
+      clock._timer?.cancel();
+      clock._timer = null;
+      _clocks.remove(stepUs);
+    }
+  }
+
+  void _fire(Timer _) {
+    for (final cb in List<VoidCallback>.of(_listeners)) {
+      if (_listeners.contains(cb)) cb();
+    }
+  }
+}
+
 class _Marquee extends StatefulWidget {
   const _Marquee({required this.text, this.style});
 
@@ -58,6 +99,7 @@ class _Marquee extends StatefulWidget {
   static const gap = 48.0;
   static const pxPerSecond = 24.0;
   static const hold = Duration(seconds: 2);
+  static const minStepSeconds = 0.050;
 
   @override
   State<_Marquee> createState() => _MarqueeState();
@@ -74,7 +116,10 @@ class _MarqueeState extends State<_Marquee> {
   /// One physical pixel, in logical pixels.
   double _pixel = 1;
 
-  Timer? _timer;
+  Timer? _holdTimer;
+  int? _clockStepUs;
+  int _stepPixels = 1;
+  int _ticks = 0;
   ValueListenable<TickerModeData>? _tickerMode;
 
   @override
@@ -95,9 +140,19 @@ class _MarqueeState extends State<_Marquee> {
     if (old.text != widget.text) _restart();
   }
 
+  void _stopClock() {
+    _holdTimer?.cancel();
+    _holdTimer = null;
+    final stepUs = _clockStepUs;
+    if (stepUs != null) {
+      _clockStepUs = null;
+      _MarqueeClock.detach(stepUs, _onTick);
+    }
+  }
+
   @override
   void dispose() {
-    _timer?.cancel();
+    _stopClock();
     _tickerMode?.removeListener(_restart);
     _offset.dispose();
     super.dispose();
@@ -105,27 +160,34 @@ class _MarqueeState extends State<_Marquee> {
 
   /// Back to the start and its hold, or still while muted or fitting.
   void _restart() {
-    _timer?.cancel();
-    _timer = null;
+    _stopClock();
+    _ticks = 0;
     _offset.value = 0;
     if (_distance <= 0 || !(_tickerMode?.value.enabled ?? true)) return;
-    _timer = Timer(_Marquee.hold, _scroll);
+    _holdTimer = Timer(_Marquee.hold, _scroll);
   }
 
-  /// A pixel a tick. The tick count includes the ticks a busy moment
-  /// missed, so the speed holds.
+  /// Whole physical pixels per shared tick, capped at 20 Hz so scrolling text
+  /// over a WebView platform view does not push hybrid composition past 15-20 fps.
   void _scroll() {
-    final step = Duration(
-      microseconds: (1e6 * _pixel / _Marquee.pxPerSecond).round(),
+    _holdTimer = null;
+    _ticks = 0;
+    _stepPixels = max(
+      1,
+      (_Marquee.minStepSeconds * _Marquee.pxPerSecond / _pixel).ceil(),
     );
-    _timer = Timer.periodic(step, (timer) {
-      final moved = timer.tick * _pixel;
-      if (moved >= _distance) {
-        _restart();
-        return;
-      }
-      _offset.value = moved;
-    });
+    final stepUs = (1e6 * _stepPixels * _pixel / _Marquee.pxPerSecond).round();
+    _clockStepUs = stepUs;
+    _MarqueeClock.attach(stepUs, _onTick);
+  }
+
+  void _onTick() {
+    final moved = (++_ticks) * _stepPixels * _pixel;
+    if (moved >= _distance) {
+      _restart();
+      return;
+    }
+    _offset.value = moved;
   }
 
   /// The text's width changed what the loop covers: start it over, after
@@ -168,16 +230,18 @@ class _MarqueeState extends State<_Marquee> {
               valueListenable: _offset,
               builder: (context, offset, row) =>
                   Transform.translate(offset: Offset(-offset, 0), child: row),
-              child: OverflowBox(
-                maxWidth: double.infinity,
-                alignment: Alignment.centerLeft,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(widget.text, maxLines: 1, style: widget.style),
-                    const SizedBox(width: _Marquee.gap),
-                    Text(widget.text, maxLines: 1, style: widget.style),
-                  ],
+              child: RepaintBoundary(
+                child: OverflowBox(
+                  maxWidth: double.infinity,
+                  alignment: Alignment.centerLeft,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(widget.text, maxLines: 1, style: widget.style),
+                      const SizedBox(width: _Marquee.gap),
+                      Text(widget.text, maxLines: 1, style: widget.style),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -1942,45 +2006,47 @@ class _QueueViewState extends State<_QueueView> {
             : items.sublist(0, current);
         final upcoming = current < 0 ? items : items.sublist(current + 1);
         _scrollToNowPlaying(items, current);
-        return ShaderMask(
-          shaderCallback: (bounds) => const LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              Colors.transparent,
-              Colors.white,
-              Colors.white,
-              Colors.transparent,
-            ],
-            stops: [0.0, 0.06, 0.94, 1.0],
-          ).createShader(bounds),
-          blendMode: BlendMode.dstIn,
-          child: ValueListenableBuilder<int>(
-            valueListenable: container.sendspin.queueUpNext,
-            builder: (context, upNext, _) => ListView(
-              controller: _scroll,
-              padding: const EdgeInsets.symmetric(vertical: 24),
-              children: [
-                if (chapterMode)
-                  _heading(mediaText(context, 'Chapters'), count: items.length),
-                for (final (i, item) in played.indexed)
-                  _row(
-                    item,
-                    key: i == played.length - 1 ? _lastPlayedKey : null,
-                  ),
-                if (current >= 0) ...[
-                  _heading(
-                    mediaText(context, 'Now playing'),
-                    key: _nowPlayingKey,
-                  ),
-                  _row(items[current]),
-                ],
-                _heading(
-                  mediaText(context, 'Up next'),
-                  count: chapterMode ? upcoming.length : upNext,
-                ),
-                for (final item in upcoming) _row(item),
+        return RepaintBoundary(
+          child: ShaderMask(
+            shaderCallback: (bounds) => const LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                Colors.transparent,
+                Colors.white,
+                Colors.white,
+                Colors.transparent,
               ],
+              stops: [0.0, 0.06, 0.94, 1.0],
+            ).createShader(bounds),
+            blendMode: BlendMode.dstIn,
+            child: ValueListenableBuilder<int>(
+              valueListenable: container.sendspin.queueUpNext,
+              builder: (context, upNext, _) => ListView(
+                controller: _scroll,
+                padding: const EdgeInsets.symmetric(vertical: 24),
+                children: [
+                  if (chapterMode)
+                    _heading(mediaText(context, 'Chapters'), count: items.length),
+                  for (final (i, item) in played.indexed)
+                    _row(
+                      item,
+                      key: i == played.length - 1 ? _lastPlayedKey : null,
+                    ),
+                  if (current >= 0) ...[
+                    _heading(
+                      mediaText(context, 'Now playing'),
+                      key: _nowPlayingKey,
+                    ),
+                    _row(items[current]),
+                  ],
+                  _heading(
+                    mediaText(context, 'Up next'),
+                    count: chapterMode ? upcoming.length : upNext,
+                  ),
+                  for (final item in upcoming) _row(item),
+                ],
+              ),
             ),
           ),
         );
@@ -3686,6 +3752,31 @@ class _NowPlayingProgressState extends State<_NowPlayingProgress> {
     super.dispose();
   }
 
+  void _scheduleTick() {
+    _tick?.cancel();
+    _tick = null;
+    final now = c.sendspin.nowPlaying.value;
+    final ticking =
+        widget.active &&
+        now != null &&
+        now['playing'] == true &&
+        ((now['durationMs'] as num?)?.toInt() ?? 0) > 0;
+    if (!ticking) return;
+    final wall = DateTime.now().millisecondsSinceEpoch;
+    final pos = _seekMs != null && _seekAt != null && wall - _seekAt! < 6000
+        ? _seekMs!
+        : playbackPositionMs(now, wall);
+    // _clock rounds at 500 ms past each whole second. Align the next tick to
+    // that flip so Now Playing updates once per second instead of twice.
+    final intoCycle = ((pos + 500) % 1000 + 1000) % 1000;
+    final waitMs = (1000 - intoCycle + 8).clamp(250, 1000);
+    _tick = Timer(Duration(milliseconds: waitMs), () {
+      if (!mounted) return;
+      setState(() {});
+      _scheduleTick();
+    });
+  }
+
   void _onNowPlaying() {
     final now = c.sendspin.nowPlaying.value;
     final key = '${now?['mediaUri']}|${now?['title']}|${now?['artist']}';
@@ -3697,24 +3788,12 @@ class _NowPlayingProgressState extends State<_NowPlayingProgress> {
       _seekMs = null;
       _seekAt = null;
     }
-    final ticking =
-        widget.active &&
-        now?['playing'] == true &&
-        ((now?['durationMs'] as num?)?.toInt() ?? 0) > 0;
-    if (ticking && _tick == null) {
-      _tick = Timer.periodic(
-        const Duration(milliseconds: 500),
-        (_) => setState(() {}),
-      );
-    } else if (!ticking) {
-      _tick?.cancel();
-      _tick = null;
-    }
     final receivedAt = (now?['receivedAt'] as num?)?.toInt();
     if (_seekAt != null && receivedAt != null && receivedAt > _seekAt!) {
       _seekMs = null;
       _seekAt = null;
     }
+    _scheduleTick();
     if (mounted && widget.active) setState(() {});
   }
 
@@ -3987,21 +4066,8 @@ class _SendspinPlayerOverlayState extends State<SendspinPlayerOverlay> {
   StreamSubscription<SettingChanged>? _settingsSub;
 
   void _syncVisuals() {
-    final now = c.sendspin.nowPlaying.value;
-    final ticking =
-        _visible &&
-        now?['playing'] == true &&
-        ((now?['durationMs'] as num?)?.toInt() ?? 0) > 0;
-    if (ticking && _tick == null) {
-      _tick = Timer.periodic(
-        const Duration(seconds: 1),
-        (_) => setState(() {}),
-      );
-    } else if (!ticking) {
-      _tick?.cancel();
-      _tick = null;
-    }
     if (_visible) {
+      final now = c.sendspin.nowPlaying.value;
       final url = '${now?['artworkUrl'] ?? ''}';
       if (url != _artUrl) _loadArtwork(url);
     }
@@ -4014,9 +4080,6 @@ class _SendspinPlayerOverlayState extends State<SendspinPlayerOverlay> {
 
   /// Position as fractions of the free area (screen minus card), 0..1.
   late double _fx, _fy;
-
-  /// Ticks the progress bar between metadata pushes.
-  Timer? _tick;
 
   /// Dismissals and reveals live in [SendspinManager.cardOverride] so the
   /// kiosk menu can read and flip them; this widget owns the transitions.
@@ -4088,7 +4151,6 @@ class _SendspinPlayerOverlayState extends State<SendspinPlayerOverlay> {
     _settingsSub?.cancel();
     _override.removeListener(_onOverride);
     _reveal?.cancel();
-    _tick?.cancel();
     _pausedHide?.cancel();
     super.dispose();
   }
@@ -4184,23 +4246,6 @@ class _SendspinPlayerOverlayState extends State<SendspinPlayerOverlay> {
         .replaceAll(' — ', ' · ');
     final playing = now['playing'] == true;
 
-    // The floating progress follows the same chapter as the full view.
-    var duration = (now['durationMs'] as num?)?.toInt() ?? 0;
-    var position = playbackPositionMs(
-      now,
-      DateTime.now().millisecondsSinceEpoch,
-    );
-    final chapters = audiobookChapters(
-      now,
-      unnamedChapter: (number) => l10n(context).mediaUnnamedChapter('$number'),
-    );
-    final chapterIndex = currentChapterIndex(chapters, position, duration);
-    if (chapterIndex >= 0) {
-      final chapter = chapters[chapterIndex];
-      duration = chapter.durationMs;
-      position -= chapter.startMs;
-    }
-
     return LayoutBuilder(
       builder: (context, constraints) {
         final freeW = (constraints.maxWidth - _cardWidth).clamp(0.0, 1e6);
@@ -4211,7 +4256,8 @@ class _SendspinPlayerOverlayState extends State<SendspinPlayerOverlay> {
             Positioned(
               left: _fx * freeW,
               top: _fy * freeH,
-              child: claimTouches(GestureDetector(
+              child: RepaintBoundary(
+                child: claimTouches(GestureDetector(
                 onPanUpdate: (d) => setState(() {
                   if (freeW > 0) {
                     _fx = (_fx + d.delta.dx / freeW).clamp(0.0, 1.0);
@@ -4353,57 +4399,11 @@ class _SendspinPlayerOverlayState extends State<SendspinPlayerOverlay> {
                                     // whole playback group (controller role),
                                     // shown only when the server accepts them.
                                     if (_large) _controls(now, playing, scheme),
-                                    if (duration > 0) ...[
-                                      ClipRRect(
-                                        borderRadius: BorderRadius.circular(2),
-                                        child: LinearProgressIndicator(
-                                          value: (position / duration).clamp(
-                                            0.0,
-                                            1.0,
-                                          ),
-                                          minHeight: 3,
-                                          backgroundColor:
-                                              scheme.surfaceContainerHighest,
-                                        ),
-                                      ),
-                                      const SizedBox(height: 3),
-                                      Row(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.spaceBetween,
-                                        children: [
-                                          Text(
-                                            _clock(position),
-                                            style:
-                                                (_large
-                                                        ? theme
-                                                              .textTheme
-                                                              .labelMedium
-                                                        : theme
-                                                              .textTheme
-                                                              .labelSmall)
-                                                    ?.copyWith(
-                                                      color: scheme
-                                                          .onSurfaceVariant,
-                                                    ),
-                                          ),
-                                          Text(
-                                            _clock(duration),
-                                            style:
-                                                (_large
-                                                        ? theme
-                                                              .textTheme
-                                                              .labelMedium
-                                                        : theme
-                                                              .textTheme
-                                                              .labelSmall)
-                                                    ?.copyWith(
-                                                      color: scheme
-                                                          .onSurfaceVariant,
-                                                    ),
-                                          ),
-                                        ],
-                                      ),
-                                    ],
+                                    _FloatingCardProgress(
+                                      container: c,
+                                      large: _large,
+                                      active: _visible,
+                                    ),
                                   ],
                                 ),
                               ),
@@ -4458,10 +4458,137 @@ class _SendspinPlayerOverlayState extends State<SendspinPlayerOverlay> {
                   ),
                 ),
               )),
+              ),
             ),
           ],
         );
       },
+    );
+  }
+}
+
+/// Owns the floating card's 1 Hz progress tick so artwork, transport controls
+/// and marquee TextPainters do not rebuild every second over the WebView.
+class _FloatingCardProgress extends StatefulWidget {
+  const _FloatingCardProgress({
+    required this.container,
+    required this.large,
+    required this.active,
+  });
+
+  final AppContainer container;
+  final bool large;
+  final bool active;
+
+  @override
+  State<_FloatingCardProgress> createState() => _FloatingCardProgressState();
+}
+
+class _FloatingCardProgressState extends State<_FloatingCardProgress> {
+  AppContainer get c => widget.container;
+  Timer? _tick;
+
+  @override
+  void initState() {
+    super.initState();
+    c.sendspin.nowPlaying.addListener(_onChanged);
+    _scheduleTick();
+  }
+
+  @override
+  void didUpdateWidget(_FloatingCardProgress oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.container != widget.container) {
+      oldWidget.container.sendspin.nowPlaying.removeListener(_onChanged);
+      c.sendspin.nowPlaying.addListener(_onChanged);
+    }
+    if (oldWidget.active != widget.active ||
+        oldWidget.container != widget.container) {
+      _scheduleTick();
+    }
+  }
+
+  @override
+  void dispose() {
+    c.sendspin.nowPlaying.removeListener(_onChanged);
+    _tick?.cancel();
+    super.dispose();
+  }
+
+  void _onChanged() {
+    _scheduleTick();
+    if (mounted && widget.active) setState(() {});
+  }
+
+  void _scheduleTick() {
+    _tick?.cancel();
+    _tick = null;
+    final now = c.sendspin.nowPlaying.value;
+    final ticking =
+        widget.active &&
+        now != null &&
+        now['playing'] == true &&
+        ((now['durationMs'] as num?)?.toInt() ?? 0) > 0;
+    if (!ticking) return;
+    final wall = DateTime.now().millisecondsSinceEpoch;
+    final pos = playbackPositionMs(now, wall);
+    final intoCycle = ((pos + 500) % 1000 + 1000) % 1000;
+    final waitMs = (1000 - intoCycle + 8).clamp(250, 1000);
+    _tick = Timer(Duration(milliseconds: waitMs), () {
+      if (!mounted) return;
+      setState(() {});
+      _scheduleTick();
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final now = c.sendspin.nowPlaying.value;
+    if (now == null) return const SizedBox.shrink();
+    var duration = (now['durationMs'] as num?)?.toInt() ?? 0;
+    if (duration <= 0) return const SizedBox.shrink();
+    var position = playbackPositionMs(
+      now,
+      DateTime.now().millisecondsSinceEpoch,
+    );
+    final chapters = audiobookChapters(
+      now,
+      unnamedChapter: (number) => l10n(context).mediaUnnamedChapter('$number'),
+    );
+    final chapterIndex = currentChapterIndex(chapters, position, duration);
+    if (chapterIndex >= 0) {
+      final chapter = chapters[chapterIndex];
+      duration = chapter.durationMs;
+      position -= chapter.startMs;
+    }
+    if (duration <= 0) return const SizedBox.shrink();
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final labelStyle =
+        (widget.large ? theme.textTheme.labelMedium : theme.textTheme.labelSmall)
+            ?.copyWith(color: scheme.onSurfaceVariant);
+    return RepaintBoundary(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(2),
+            child: LinearProgressIndicator(
+              value: (position / duration).clamp(0.0, 1.0),
+              minHeight: 3,
+              backgroundColor: scheme.surfaceContainerHighest,
+            ),
+          ),
+          const SizedBox(height: 3),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(_clock(position), style: labelStyle),
+              Text(_clock(duration), style: labelStyle),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }

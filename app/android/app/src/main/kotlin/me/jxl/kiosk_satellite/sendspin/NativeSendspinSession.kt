@@ -65,6 +65,7 @@ class NativeSendspinSession(
         private const val PCM_STAGING_BYTES = 65_536
 
         private const val FEEDBACK_INTERVAL_MS = 10L
+        private const val FEEDBACK_LOCKED_INTERVAL_MS = 20L
         private const val POSITION_PUSH_INTERVAL_MS = 5_000L
 
         // How long a stream start waits for its music to play, and a seek
@@ -514,8 +515,13 @@ class NativeSendspinSession(
                         )
                     }
                 }
+                val sleepMs = if (audible.get() && output.isClockSettled) {
+                    FEEDBACK_LOCKED_INTERVAL_MS
+                } else {
+                    FEEDBACK_INTERVAL_MS
+                }
                 try {
-                    Thread.sleep(FEEDBACK_INTERVAL_MS)
+                    Thread.sleep(sleepMs)
                 } catch (_: InterruptedException) {
                     break
                 }

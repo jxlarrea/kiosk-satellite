@@ -43,7 +43,7 @@ object SoftwareEcho {
         System.loadLibrary("kiosk_echo")
         true
     } catch (e: Throwable) {
-        Log.w(TAG, "native library unavailable: ${e.message}")
+        runCatching { Log.w(TAG, "native library unavailable: ${e.message}") }
         false
     }
 
@@ -174,6 +174,8 @@ object SoftwareEcho {
         private val room = IntArray(ROOM_FRAMES)
         private var roomCount = 0
         private var roomAt = 0
+        private var roomDirty = true
+        private var cachedRoomLevel: Int? = null
         private val heard = IntArray(WINDOW)
         private val left = IntArray(WINDOW)
         private val removed = DoubleArray(WINDOW)
@@ -209,12 +211,16 @@ object SoftwareEcho {
             room[roomAt] = level
             roomAt = (roomAt + 1) % ROOM_FRAMES
             if (roomCount < ROOM_FRAMES) roomCount++
+            roomDirty = true
         }
 
         private fun roomLevel(): Int? {
             if (roomCount < 200) return null
+            if (!roomDirty) return cachedRoomLevel
             val sorted = room.copyOf(roomCount).also { it.sort() }
-            return sorted[roomCount / 5]
+            cachedRoomLevel = sorted[roomCount / 5]
+            roomDirty = false
+            return cachedRoomLevel
         }
 
         fun roomFloor(): Int? = roomLevel()
@@ -234,24 +240,26 @@ object SoftwareEcho {
             }
             heard[count] = heardLevel
             left[count] = leftLevel
-            removed[count] = 20 * kotlin.math.log10(maxOf(heardLevel, 1) / maxOf(leftLevel, 1).toDouble())
+            if (judge) {
+                removed[count] = 20 * kotlin.math.log10(maxOf(heardLevel, 1) / maxOf(leftLevel, 1).toDouble())
+            }
             if (++count < WINDOW) return null
             count = 0
             val medHeard = heard.copyOf().also { it.sort() }[WINDOW / 2]
-            val sortedLeft = left.copyOf().also { it.sort() }
             if (medHeard < 50) return null     // too quiet to judge
+            val sortedLeft = left.copyOf().also { it.sort() }
             // Unknown until the microphone has had 2 s with nothing playing,
             // which music playing from the start never gives it.
             val roomNow = roomLevel()
             lastLeft = sortedLeft[WINDOW / 2]
             lastRemovedDb = 20 * kotlin.math.log10(medHeard / maxOf(lastLeft, 1).toDouble())
             lastRoomRatio = roomNow?.let { lastLeft / maxOf(it, 10).toDouble() } ?: Double.NaN
+            if (!judge) return null
             val best = removed.copyOf().also { it.sort() }[WINDOW * 3 / 4]
             val bestRatio = roomNow?.let { sortedLeft[WINDOW / 4] / maxOf(it, 10).toDouble() }
             // A stretch GTCRN cleans well counts whatever the room. One it
             // does not waits for the room: on a quiet device little comes
             // off because there was little echo to begin with.
-            if (!judge) return null
             val good = best >= MIN_REMOVED_DB || (bestRatio != null && bestRatio <= MAX_ROOM_RATIO)
             if (!good && bestRatio == null) return null
             val bad = !good
@@ -478,6 +486,10 @@ object SoftwareEcho {
     @Volatile var enabled = false
         private set
 
+    internal fun setEnabledForTest(on: Boolean) {
+        enabled = on
+    }
+
     /**
      * The canceller this process last ran, "gtcrn" or "aec3", empty until
      * one has, and why: "picked" in Microphone settings, "detected" by
@@ -620,6 +632,10 @@ object SoftwareEcho {
     /** Each frame's level after the canceller and before the gate, for [MicLevels]. */
     private var levels = DoubleArray(0)
     private var idleHeard = IntArray(0)
+    private var refChunk = ShortArray(0)
+    private var activeHeard = IntArray(0)
+    private var activePlayed = IntArray(0)
+    private var activeLeft = IntArray(0)
 
     /** One capture chunk of 16 kHz mono PCM16 whose last frame was heard at [heardNs], cleaned in place. */
     fun process(chunk: ByteArray, heardNs: Long) {
@@ -730,28 +746,25 @@ object SoftwareEcho {
                     stream.cursor.place(heard - need)
                 }
             }
-            var at = 0
             var switchTo = false
             val watchCpu = vqe != 0L && vqeModelName == VQE_MODEL_200K && !vqe49kPending && !aec3Pending
             val chunkStartNs = if (watchCpu) System.nanoTime() else 0L
-            for (f in 0 until frames) {
-                mixFrame(f)
-                for (i in 0 until FRAME) {
-                    val v = mix[i].toInt()
-                    mixBytes[i * 2] = v.toByte()
-                    mixBytes[i * 2 + 1] = (v shr 8).toByte()
-                }
-                var heard = meanAbs(chunk, at)
-                var played = meanAbs(mixBytes, 0)
-                if (vqe != 0L) {
-                    nativeVqeRender(h, mixBytes, 0)
-                    nativeVqeCapture(h, chunk, at, true)
-                    // the frame that came back is vqeDelay frames old; align played
-                    // to the acoustic echo lag so EchoCheck measures real echo frames.
-                    heard = rememberHeard(heard)
-                    played = rememberPlayed(played)
+            if (vqe != 0L) {
+                if (refChunk.size < need) refChunk = ShortArray(need)
+                if (activeHeard.size < frames) activeHeard = IntArray(frames)
+                if (activePlayed.size < frames) activePlayed = IntArray(frames)
+                if (activeLeft.size < frames) activeLeft = IntArray(frames)
+                mixFrames(frames, need)
+                nativeVqeActiveChunk(
+                    h, chunk, refChunk, frames,
+                    activeHeard, activePlayed, activeLeft, levels, delayInfo,
+                )
+                for (f in 0 until frames) {
+                    val heard = rememberHeard(activeHeard[f])
+                    val played = rememberPlayed(activePlayed[f])
+                    val left = activeLeft[f]
                     if (played >= 100) {
-                        when (EchoCheck.playing(heard, meanAbs(chunk, at), checking)) {
+                        when (EchoCheck.playing(heard, left, checking)) {
                             AEC3 -> switchTo = true
                             GTCRN -> {
                                 report("echo cancellation: GTCRN (detected: %.0f dB under the microphone)".format(EchoCheck.lastRemovedDb))
@@ -760,31 +773,38 @@ object SoftwareEcho {
                             }
                         }
                     }
-                } else {
-                    nativeRender(h, mixBytes, 0)
-                    nativeCapture(h, chunk, at)
-                }
-                levels[f] = MicLevels.meanSquare(chunk, at)
-                // LocalVQE 200K suppresses single-talk echo by 40-50 dB without
-                // gating. WebRTC AEC3 uses ResidualEchoGate, and any slow CPU
-                // that falls back to 49K attenuates single-talk residual echo
-                // toward the measured room floor during realtime answers while
-                // opening immediately on double talk.
-                val left = meanAbs(chunk, at)
-                if (vqe == 0L && residualGate.suppress(heard, played, left, subtractionOnly = usesPrototype)) {
-                    java.util.Arrays.fill(chunk, at, at + FRAME_BYTES, 0)
-                } else if (vqe != 0L && vqeModelName == VQE_MODEL_49K && residualGate.realtime) {
-                    if (vqe49kHangover > 0) vqe49kHangover--
-                    if (played >= 100 && heard >= 60) {
-                        val floor = (EchoCheck.roomFloor() ?: 15).coerceAtLeast(10)
-                        if (left >= maxOf(heard * 0.22, floor * 3.0)) {
-                            vqe49kHangover = 20
-                        } else if (vqe49kHangover == 0 && left > floor) {
-                            attenuateFrame(chunk, at, floor.toFloat() / left.toFloat())
+                    if (vqeModelName == VQE_MODEL_49K && residualGate.realtime) {
+                        if (vqe49kHangover > 0) vqe49kHangover--
+                        if (played >= 100 && heard >= 60) {
+                            val floor = (EchoCheck.roomFloor() ?: 15).coerceAtLeast(10)
+                            if (left >= maxOf(heard * 0.22, floor * 3.0)) {
+                                vqe49kHangover = 20
+                            } else if (vqe49kHangover == 0 && left > floor) {
+                                attenuateFrame(chunk, f * FRAME_BYTES, floor.toFloat() / left.toFloat())
+                            }
                         }
                     }
                 }
-                at += FRAME_BYTES
+            } else {
+                var at = 0
+                for (f in 0 until frames) {
+                    mixFrame(f)
+                    for (i in 0 until FRAME) {
+                        val v = mix[i].toInt()
+                        mixBytes[i * 2] = v.toByte()
+                        mixBytes[i * 2 + 1] = (v shr 8).toByte()
+                    }
+                    val heard = meanAbs(chunk, at)
+                    val played = meanAbs(mixBytes, 0)
+                    nativeRender(h, mixBytes, 0)
+                    nativeCapture(h, chunk, at)
+                    levels[f] = MicLevels.meanSquare(chunk, at)
+                    val left = meanAbs(chunk, at)
+                    if (residualGate.suppress(heard, played, left, subtractionOnly = usesPrototype)) {
+                        java.util.Arrays.fill(chunk, at, at + FRAME_BYTES, 0)
+                    }
+                    at += FRAME_BYTES
+                }
             }
             if (watchCpu && frames > 0) {
                 val elapsedNs = System.nanoTime() - chunkStartNs
@@ -803,7 +823,7 @@ object SoftwareEcho {
                 }
             }
             for (stream in streams.values) stream.cursor.advance(need)
-            if (vqe != 0L) reportDelay()
+            if (vqe != 0L) reportDelay(alreadyLoaded = true)
             if (switchTo) aec3Pending = true
         }
         return true
@@ -834,8 +854,8 @@ object SoftwareEcho {
      * 4 s of a sound it follows each new estimate, and an estimate from a
      * short sound can be wrong: the log then shows it move to the right one.
      */
-    private fun reportDelay() {
-        nativeVqeDelayInfo(vqe, delayInfo)
+    private fun reportDelay(alreadyLoaded: Boolean = false) {
+        if (!alreadyLoaded) nativeVqeDelayInfo(vqe, delayInfo)
         val delay = delayInfo[0]
         val kept = delayInfo[2] == 1
         if (delay < 0 || (delay == loggedDelay && kept == loggedKept)) return
@@ -899,6 +919,33 @@ object SoftwareEcho {
             val out = (raw * scale).toInt().coerceIn(-32768, 32767)
             pcm[idx] = out.toByte()
             pcm[idx + 1] = (out shr 8).toByte()
+        }
+    }
+
+    /** All [frames] ([need] samples) of this chunk from every source, summed into [refChunk]. */
+    private fun mixFrames(frames: Int, need: Int) {
+        java.util.Arrays.fill(refChunk, 0, need, 0)
+        var firstStream = true
+        for (stream in streams.values) {
+            if (stream.length == 0 || stream.cursor.at == ReferenceCursor.UNPLACED) continue
+            val first = stream.end - stream.length
+            val cursorAt = stream.cursor.at
+            val startIdx = (first - cursorAt).coerceIn(0L, need.toLong()).toInt()
+            val endIdx = (first + stream.length - cursorAt).coerceIn(0L, need.toLong()).toInt()
+            if (startIdx >= endIdx) continue
+            val srcOff = (cursorAt + startIdx - first).toInt()
+            val len = endIdx - startIdx
+            if (firstStream) {
+                System.arraycopy(stream.samples, srcOff, refChunk, startIdx, len)
+                firstStream = false
+            } else {
+                for (i in 0 until len) {
+                    val dst = startIdx + i
+                    refChunk[dst] = (refChunk[dst] + stream.samples[srcOff + i])
+                        .coerceIn(-32768, 32767)
+                        .toShort()
+                }
+            }
         }
     }
 
@@ -984,6 +1031,17 @@ object SoftwareEcho {
     @JvmStatic private external fun nativeVqeRender(handle: Long, pcm: ByteArray, offset: Int)
     @JvmStatic private external fun nativeVqeCapture(handle: Long, pcm: ByteArray, offset: Int, work: Boolean)
     @JvmStatic private external fun nativeVqeIdleChunk(handle: Long, pcm: ByteArray, frames: Int, inMeanAbs: IntArray, outMeanSq: DoubleArray)
+    @JvmStatic private external fun nativeVqeActiveChunk(
+        handle: Long,
+        pcm: ByteArray,
+        refPcm: ShortArray,
+        frames: Int,
+        inMeanAbs: IntArray,
+        refMeanAbs: IntArray,
+        outMeanAbs: IntArray,
+        outMeanSq: DoubleArray,
+        delayOut: IntArray,
+    )
     @JvmStatic private external fun nativeVqeDelayMs(handle: Long): Double
     @JvmStatic private external fun nativeVqeDelayInfo(handle: Long, out: IntArray)
     @JvmStatic private external fun nativeVqeRelock(handle: Long)

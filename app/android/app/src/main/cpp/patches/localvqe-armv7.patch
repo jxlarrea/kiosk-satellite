@@ -27,7 +27,7 @@ new file mode 100644
 index 0000000..4cfcc5f
 --- /dev/null
 +++ b/ggml/daf_fft.h
-@@ -0,0 +1,320 @@
+@@ -0,0 +1,355 @@
 +#pragma once
 +// Real FFT shared by the DAF front-end, GTCRN STFT, and native_engine.
 +#include <cmath>
@@ -45,13 +45,18 @@ index 0000000..4cfcc5f
 +
 +// Lightweight 1-helper-thread task runner shared across a single 16 ms hop
 +// by daf_frontend and native_engine when n_threads >= 2. Sleeps on cv_go with
-+// 0% CPU between hops; spins across back-to-back splits inside [begin_hop, end_hop].
++// 0% CPU between hops; spins briefly across back-to-back splits inside
++// [begin_hop, end_hop] and parks cleanly if preempted or in a sequential span.
 +struct daf_pool {
++    static constexpr int kWorkerSpinTries = 4096;
++    static constexpr int kCallerSpinTries = 512;
++
 +    std::mutex mu;
 +    std::condition_variable cv_go;
 +    std::atomic<uint32_t> job_seq{0};
 +    std::atomic<uint32_t> done_seq{0};
 +    std::atomic<bool> hop_open{false};
++    std::atomic<bool> worker_parked{false};
 +    bool stop = false;
 +
 +    void (*worker_fn)(void*) = nullptr;
@@ -81,7 +86,11 @@ index 0000000..4cfcc5f
 +    }
 +
 +    void end_hop() {
-+        hop_open.store(false, std::memory_order_release);
++        hop_open.store(false, std::memory_order_seq_cst);
++        if (worker_parked.load(std::memory_order_seq_cst)) {
++            std::lock_guard<std::mutex> lk(mu);
++            cv_go.notify_one();
++        }
 +    }
 +
 +    template <typename F0, typename F1>
@@ -92,12 +101,21 @@ index 0000000..4cfcc5f
 +        worker_fn = [](void* p) { (*static_cast<T1*>(p))(); };
 +        worker_arg = &f1;
 +        const uint32_t next = job_seq.load(std::memory_order_relaxed) + 1;
-+        job_seq.store(next, std::memory_order_release);
++        job_seq.store(next, std::memory_order_seq_cst);
++        if (worker_parked.load(std::memory_order_seq_cst)) {
++            std::lock_guard<std::mutex> lk(mu);
++            cv_go.notify_one();
++        }
 +        f0();
++        int spins = 0;
 +        while (done_seq.load(std::memory_order_acquire) != next) {
++            if (++spins > kCallerSpinTries && (spins & 63) == 0) {
++                std::this_thread::yield();
++            } else {
 +#if defined(__ARM_NEON) || defined(__aarch64__)
-+            __asm__ __volatile__("yield" ::: "memory");
++                __asm__ __volatile__("yield" ::: "memory");
 +#endif
++            }
 +        }
 +        if (auto_hop) end_hop();
 +    }
@@ -107,25 +125,42 @@ index 0000000..4cfcc5f
 +        for (;;) {
 +            {
 +                std::unique_lock<std::mutex> lk(mu);
++                worker_parked.store(true, std::memory_order_seq_cst);
 +                cv_go.wait(lk, [&]() {
 +                    return stop || hop_open.load(std::memory_order_acquire) ||
 +                           job_seq.load(std::memory_order_acquire) != seen;
 +                });
++                worker_parked.store(false, std::memory_order_relaxed);
 +                if (stop) break;
 +            }
++            int idle_spins = 0;
 +            for (;;) {
 +                const uint32_t cur = job_seq.load(std::memory_order_acquire);
 +                if (cur != seen) {
 +                    seen = cur;
++                    idle_spins = 0;
 +                    worker_fn(worker_arg);
 +                    done_seq.store(seen, std::memory_order_release);
 +                    continue;
 +                }
 +                if (!hop_open.load(std::memory_order_acquire)) break;
++                if (++idle_spins > kWorkerSpinTries) {
++                    std::unique_lock<std::mutex> lk(mu);
++                    worker_parked.store(true, std::memory_order_seq_cst);
++                    cv_go.wait(lk, [&]() {
++                        return stop || !hop_open.load(std::memory_order_acquire) ||
++                               job_seq.load(std::memory_order_acquire) != seen;
++                    });
++                    worker_parked.store(false, std::memory_order_relaxed);
++                    idle_spins = 0;
++                    if (stop) break;
++                    continue;
++                }
 +#if defined(__ARM_NEON) || defined(__aarch64__)
 +                __asm__ __volatile__("yield" ::: "memory");
 +#endif
 +            }
++            if (stop) break;
 +        }
 +    }
 +};

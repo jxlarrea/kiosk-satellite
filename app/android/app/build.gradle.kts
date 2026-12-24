@@ -112,7 +112,7 @@ android {
 
         externalNativeBuild {
             cmake {
-                arguments("-DANDROID_STL=c++_static")
+                arguments("-DANDROID_STL=c++_static", "-DANDROID_ARM_MODE=arm")
                 // Explicit local opt-in for acoustic tests on the two test kiosks.
                 val prototype = providers.gradleProperty("kioskEchoPrototype").orNull == "true"
                 arguments("-DKIOSK_ECHO_PROTOTYPE=${if (prototype) "ON" else "OFF"}")
@@ -168,11 +168,9 @@ android {
 // Flutter adds ABI offsets to split APK version codes. Our updater can move
 // between universal and split downloads, so every output needs the same code.
 // Split APKs also drop large model assets that their ABI never loads:
-// MediaPipe ships no x86_64 native library for hand_landmarker.task, and
-// 32-bit ARM never selects the 200K LocalVQE model.
+// MediaPipe ships no x86_64 native library for hand_landmarker.task.
 val abiExcludedAssets = mapOf(
     "x86_64" to setOf("assets/hand_landmarker.task"),
-    "armeabi-v7a" to setOf("assets/localvqe/localvqe-v1.4-aec-200K-f32.gguf"),
 )
 
 android.applicationVariants.configureEach {

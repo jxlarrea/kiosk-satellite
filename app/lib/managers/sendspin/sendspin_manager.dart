@@ -1424,11 +1424,14 @@ class SendspinManager extends Manager {
           }
           // A paused queue has no more progress polls. Keep its corrected
           // position until playback resumes or a different item arrives.
+          final nowMs = DateTime.now().millisecondsSinceEpoch;
           final engineTime =
               _maPositionAt == 0 ||
-              (_playing &&
-                  DateTime.now().millisecondsSinceEpoch - _maPositionAt >
-                      20000);
+              (_playing && nowMs - _maPositionAt > 20000);
+          final posOnly =
+              !track &&
+              map.containsKey('positionMs') &&
+              map.keys.every((k) => k == 'positionMs');
           _status = {
             ..._status,
             for (final e in map.entries)
@@ -1440,9 +1443,26 @@ class SendspinManager extends Manager {
                 e.key: e.value,
             if (map.containsKey('artworkUrl') && _sessionArtShown != null)
               'artworkUrl': _sessionArtShown,
-            if (engineTime || map.containsKey('title'))
-              'receivedAt': DateTime.now().millisecondsSinceEpoch,
+            if (engineTime || map.containsKey('title')) 'receivedAt': nowMs,
           };
+          // Steady-state 5 s engine position ticks that agree with the live
+          // wall-clock extrapolation already shown on screen do not need to
+          // re-broadcast a cloned nowPlaying snapshot to every UI and remote
+          // listener.
+          if (posOnly && _remote == null && _playing && nowPlaying.value != null) {
+            if (!engineTime) return null;
+            final shown = nowPlaying.value!;
+            final shownPos = (shown['positionMs'] as num?)?.toInt();
+            final shownAt = (shown['receivedAt'] as num?)?.toInt();
+            final incomingPos = (_status['positionMs'] as num?)?.toInt();
+            if (shown['playing'] == true &&
+                incomingPos != null &&
+                shownPos != null &&
+                shownAt != null &&
+                (incomingPos - (shownPos + (nowMs - shownAt))).abs() < 400) {
+              return null;
+            }
+          }
         case 'artworkChanged':
           _onArtworkChanged((map['seq'] as num?)?.toInt() ?? 0);
         case 'volumeChanged':
@@ -3713,16 +3733,24 @@ class SendspinManager extends Manager {
   /// server sends no time events for a queue of its own accord and the
   /// queue's live elapsed time is what keeps the bar and the lyrics on
   /// the audio either way.
+  int _queuePollSeconds = 0;
+
   void _syncQueuePoll() {
     final remote = _remote;
     final want = remote == null
         ? _watcher != null && _playing
         : remote is MaRemotePlayer && nowPlaying.value?['playing'] == true;
-    if (want == (_queuePoll != null)) return;
+    final periodSeconds = remote == null ? 15 : 5;
+    if (want && _queuePoll != null && _queuePollSeconds == periodSeconds) {
+      return;
+    }
+    if (!want && _queuePoll == null) return;
     _queuePoll?.cancel();
     _queuePoll = null;
+    _queuePollSeconds = 0;
     if (!want) return;
-    _queuePoll = Timer.periodic(const Duration(seconds: 5), (_) {
+    _queuePollSeconds = periodSeconds;
+    _queuePoll = Timer.periodic(Duration(seconds: periodSeconds), (_) {
       final target = _remote ?? _watcher;
       if (target is MaRemotePlayer) {
         unawaited(target.pollQueue());

@@ -45,8 +45,8 @@ class NativeAudioOutput {
         // Short gain ramp on every (re)start so a flush never pops.
         private const val SOFT_START_MS = 35L
 
-        /** How much the equalizer works on at a time, 85 ms at 48 kHz. */
-        private const val EQUALIZER_SLICE_FRAMES = 4096
+        /** How much the equalizer works on at a time, 32 ms at 48 kHz. */
+        private const val EQUALIZER_SLICE_FRAMES = 1536
 
         private val getLatencyMethod = runCatching {
             AudioTrack::class.java.getMethod("getLatency")
@@ -104,6 +104,9 @@ class NativeAudioOutput {
     @Volatile private var softStartBeganMs = 0L
 
     val isStarted: Boolean get() = started
+    val isClockSettled: Boolean
+        get() = started &&
+            (presentationClock.source == "timestamp" || !presentationClock.canPollTimestamp)
 
     fun matchesFormat(sampleRate: Int, channels: Int, bitDepth: Int): Boolean =
         started &&
@@ -296,10 +299,19 @@ class NativeAudioOutput {
                 break
             }
             if (n == 0) {
-                if (SystemClock.elapsedRealtime() >= deadline) break
+                val now = SystemClock.elapsedRealtime()
+                if (now >= deadline) break
+                // Once the gain ramp is done, any bytes already accepted in this
+                // call brought the 250 ms AudioTrack buffer to capacity. Return
+                // immediately so the native sync task advances without 2 ms spin
+                // sleeps or redundant staging copies.
+                if (softStartBeganMs == 0L && buffer.position() > startPos) break
                 zeroWrites++
+                val paceMs = (halBufferUs / 3000L).coerceIn(4L, 16L)
+                val waitMs = minOf(deadline - now, if (zeroWrites == 1) 4L else paceMs)
+                if (waitMs <= 0L) break
                 try {
-                    Thread.sleep(if (zeroWrites > 4) 4 else 2)
+                    Thread.sleep(waitMs)
                 } catch (_: InterruptedException) {
                     break
                 }

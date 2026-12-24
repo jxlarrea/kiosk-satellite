@@ -6,6 +6,8 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kiosk_satellite/app_container.dart';
+import 'package:kiosk_satellite/managers/sendspin/lyrics.dart';
+import 'package:kiosk_satellite/ui/lyrics_view.dart';
 import 'package:kiosk_satellite/ui/sendspin_player_overlay.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -245,6 +247,101 @@ void main() {
       expect(backdrop.image, isNotNull);
       expect(backdrop.image!.width, 160);
       expect(backdrop.fit, BoxFit.cover);
+      await tester.pumpWidget(const SizedBox());
+    },
+  );
+
+  testWidgets(
+    'floating player ticks progress without rebuilding static card widgets',
+    (tester) async {
+      await boot(tester);
+      c.sendspin.nowPlaying.value = {
+        ...c.sendspin.nowPlaying.value!,
+        'positionMs': 30490,
+        'receivedAt': DateTime.now().millisecondsSinceEpoch,
+      };
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: Stack(children: [SendspinPlayerOverlay(container: c)]),
+          ),
+        ),
+      );
+      await tester.pump();
+      final titleWidget = tester.widget(find.text('Song'));
+      expect(find.text('0:30'), findsOneWidget);
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 25)),
+      );
+      await tester.pump(const Duration(seconds: 1));
+      expect(tester.widget(find.text('Song')), same(titleWidget));
+      expect(find.text('0:31'), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+    },
+  );
+
+  testWidgets(
+    'lyrics view sleeps between lines and reschedules on pause and seek',
+    (tester) async {
+      await boot(tester);
+      final baseAt = DateTime.now().millisecondsSinceEpoch;
+      c.sendspin.nowPlaying.value = {
+        'title': 'Song',
+        'artist': 'Artist',
+        'playing': true,
+        'durationMs': 200000,
+        'positionMs': 1000,
+        'receivedAt': baseAt,
+      };
+      c.sendspin.lyrics.value = const [
+        LyricLine(Duration(seconds: 1), 'First line'),
+        LyricLine(Duration(seconds: 20), 'Second line'),
+      ];
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(body: LyricsView(container: c, fontSize: 24)),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 300));
+      // Between 1s and 20s no 100 ms polling frames are scheduled.
+      await tester.pump(const Duration(seconds: 2));
+      expect(tester.binding.hasScheduledFrame, isFalse);
+
+      // Pause cancels the upcoming line timer cleanly.
+      c.sendspin.nowPlaying.value = {
+        ...c.sendspin.nowPlaying.value!,
+        'playing': false,
+        'positionMs': 19500,
+      };
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.pump(const Duration(seconds: 2));
+      final firstStyle = tester.widget<AnimatedDefaultTextStyle>(
+        find
+            .ancestor(
+              of: find.text('First line'),
+              matching: find.byType(AnimatedDefaultTextStyle),
+            )
+            .first,
+      );
+      expect(firstStyle.style.fontWeight, FontWeight.w700);
+
+      // Seeking past 20s highlights the second line immediately.
+      c.sendspin.nowPlaying.value = {
+        ...c.sendspin.nowPlaying.value!,
+        'playing': true,
+        'positionMs': 20100,
+        'receivedAt': DateTime.now().millisecondsSinceEpoch,
+      };
+      await tester.pump();
+      final secondStyle = tester.widget<AnimatedDefaultTextStyle>(
+        find
+            .ancestor(
+              of: find.text('Second line'),
+              matching: find.byType(AnimatedDefaultTextStyle),
+            )
+            .first,
+      );
+      expect(secondStyle.style.fontWeight, FontWeight.w700);
       await tester.pumpWidget(const SizedBox());
     },
   );

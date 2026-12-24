@@ -81,7 +81,11 @@ object EchoReference {
     internal fun snapshot(): Array<Source> = snapshotArray
 
     fun audible() {
-        val now = SystemClock.elapsedRealtime()
+        val now = try {
+            SystemClock.elapsedRealtime()
+        } catch (_: RuntimeException) {
+            System.nanoTime() / 1_000_000L
+        }
         lastAudibleMs = now
         if (now - lastNotifiedMs >= 500L) {
             lastNotifiedMs = now
@@ -134,10 +138,39 @@ abstract class PresentedQueue(rate: Int) : EchoReference.Source {
     @Volatile var gain = 1f
 
     private var queued = ShortArray(EchoReference.RATE)
+    private var queuedHead = 0
     private var queuedLength = 0
 
-    /** The 16 kHz position of queued[0]. */
+    /** The 16 kHz position of logical sample 0 at [queuedHead]. */
     private var queuedFrom = 0L
+
+    private var monoScratch = FloatArray(0)
+
+    private fun copyFromRing(dst: ShortArray, dstOff: Int, ringOff: Int, count: Int) {
+        if (count <= 0) return
+        val start = (queuedHead + ringOff) % queued.size
+        val first = minOf(count, queued.size - start)
+        System.arraycopy(queued, start, dst, dstOff, first)
+        if (first < count) {
+            System.arraycopy(queued, 0, dst, dstOff + first, count - first)
+        }
+    }
+
+    private fun advanceRing(count: Int) {
+        if (count <= 0) return
+        queuedHead = (queuedHead + count) % queued.size
+        queuedLength -= count
+        queuedFrom += count
+        if (queuedLength == 0) queuedHead = 0
+    }
+
+    private fun ensureRingCapacity(extra: Int) {
+        if (queuedLength + extra <= queued.size) return
+        val next = ShortArray(maxOf(queued.size * 2, queuedLength + extra))
+        copyFromRing(next, 0, 0, queuedLength)
+        queued = next
+        queuedHead = 0
+    }
 
     /**
      * What the speaker still plays after the player stopped or flushed its
@@ -178,6 +211,7 @@ abstract class PresentedQueue(rate: Int) : EchoReference.Source {
             // Nothing listens: count the frames, keep nothing.
             synchronized(lock) {
                 written += frames
+                queuedHead = 0
                 queuedLength = 0
                 queuedFrom = written * EchoReference.RATE / rate
                 tailLength = 0
@@ -186,28 +220,56 @@ abstract class PresentedQueue(rate: Int) : EchoReference.Source {
             }
             return
         }
-        val mono = FloatArray(frames)
-        var at = view.position()
-        for (i in 0 until frames) {
-            var sum = 0f
-            for (c in 0 until channels) {
-                sum += if (bytesPerSample == 4) {
-                    view.getInt(at) / 2147483648f
-                } else {
-                    view.getShort(at) / 32768f
-                }
-                at += bytesPerSample
-            }
-            mono[i] = sum / channels
-        }
-        val out = resampler.process(mono)
         synchronized(lock) {
-            if (queuedLength == 0) queuedFrom = written * EchoReference.RATE / rate
-            if (queuedLength + out.size > queued.size) {
-                queued = queued.copyOf(maxOf(queued.size * 2, queuedLength + out.size))
+            if (queuedLength == 0) {
+                queuedHead = 0
+                queuedFrom = written * EchoReference.RATE / rate
             }
+            if (resampler.hasNative && (view.isDirect || view.hasArray())) {
+                val maxOut = resampler.maxNativeOutput(frames).coerceAtLeast(1)
+                ensureRingCapacity(maxOut)
+                val writeAt = (queuedHead + queuedLength) % queued.size
+                val produced = if (view.isDirect) {
+                    resampler.processDirectIntoRing(
+                        view, view.position(), frames, channels, bytesPerSample,
+                        queued, writeAt, queued.size,
+                    )
+                } else {
+                    resampler.processBytesIntoRing(
+                        view.array(), view.arrayOffset() + view.position(),
+                        frames, channels, bytesPerSample,
+                        queued, writeAt, queued.size,
+                    )
+                }
+                if (produced >= 0) {
+                    queuedLength += produced
+                    written += frames
+                    if (gain > 0f) EchoReference.audible()
+                    return
+                }
+            }
+            if (monoScratch.size < frames) monoScratch = FloatArray(frames)
+            val mono = if (monoScratch.size == frames) monoScratch else FloatArray(frames)
+            var at = view.position()
+            for (i in 0 until frames) {
+                var sum = 0f
+                for (c in 0 until channels) {
+                    sum += if (bytesPerSample == 4) {
+                        view.getInt(at) / 2147483648f
+                    } else {
+                        view.getShort(at) / 32768f
+                    }
+                    at += bytesPerSample
+                }
+                mono[i] = sum / channels
+            }
+            val out = resampler.process(if (mono.size == frames) mono else mono.copyOf(frames))
+            ensureRingCapacity(out.size)
+            var dst = (queuedHead + queuedLength) % queued.size
+            val cap = queued.size
             for (i in out.indices) {
-                queued[queuedLength + i] = (out[i].coerceIn(-1f, 1f) * 32767f).toInt().toShort()
+                queued[dst] = (out[i].coerceIn(-1f, 1f) * 32767f).toInt().toShort()
+                if (++dst == cap) dst = 0
             }
             queuedLength += out.size
             written += frames
@@ -218,10 +280,12 @@ abstract class PresentedQueue(rate: Int) : EchoReference.Source {
     /** Start over: nothing queued, nothing written, at [newRate]. */
     protected fun restart(newRate: Int = rate) {
         synchronized(lock) {
+            queuedHead = 0
             queuedLength = 0
             queuedFrom = 0
             written = 0
             if (newRate != rate) {
+                resampler.close()
                 rate = newRate
                 resampler = ReferenceResampler(newRate, EchoReference.RATE)
             } else {
@@ -249,15 +313,13 @@ abstract class PresentedQueue(rate: Int) : EchoReference.Source {
             val pending = dueLocked(Long.MAX_VALUE)
             val next = ShortArray(pending + playing)
             System.arraycopy(tail, tailGiven, next, 0, pending)
-            System.arraycopy(queued, 0, next, pending, playing)
+            copyFromRing(next, pending, 0, playing)
             tail = next
             tailLength = next.size
             tailGiven = 0
             tailReady = pending + played.toInt()
             tailNs = nowNs
-            System.arraycopy(queued, playing, queued, 0, queuedLength - playing)
-            queuedLength -= playing
-            queuedFrom += playing
+            advanceRing(playing)
         }
     }
 
@@ -278,7 +340,9 @@ abstract class PresentedQueue(rate: Int) : EchoReference.Source {
     protected fun closeAfterTail() {
         synchronized(lock) {
             closed = true
+            queuedHead = 0
             queuedLength = 0
+            resampler.close()
             if (tailGiven >= tailLength) tailNs = System.nanoTime()
         }
         if (!SoftwareEcho.enabled) EchoReference.remove(this)
@@ -306,12 +370,10 @@ abstract class PresentedQueue(rate: Int) : EchoReference.Source {
         val out = ShortArray(due + upto)
         System.arraycopy(tail, tailGiven, out, 0, due)
         tailGiven += due
-        System.arraycopy(queued, 0, out, due, upto)
+        copyFromRing(out, due, 0, upto)
         val g = gain
         if (g != 1f) for (i in out.indices) out[i] = (out[i] * g).toInt().toShort()
-        System.arraycopy(queued, upto, queued, 0, queuedLength - upto)
-        queuedLength -= upto
-        queuedFrom += upto
+        advanceRing(upto)
         isDrained = queuedLength == 0 && tailGiven >= tailLength
         return out
     }
