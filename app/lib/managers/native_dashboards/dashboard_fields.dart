@@ -914,6 +914,7 @@ final Map<String, Map<String, Field>> cardFields = {
     'show_seconds': _flag,
     'show_current': _flag,
     'weather_scene': _flag,
+    'weather_scene_animation': _flag,
     ..._tapAndHold,
   },
   'clock': const {

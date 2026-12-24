@@ -4305,6 +4305,7 @@ class UiStrings {
   String get nativeDashboardsGraphRangeTo => _msg('nativeDashboardsGraphRangeTo');
   String get nativeDashboardsGraphRangeName => _msg('nativeDashboardsGraphRangeName');
   String get nativeDashboardsWeatherScene => _msg('nativeDashboardsWeatherScene');
+  String get nativeDashboardsWeatherSceneAnimate => _msg('nativeDashboardsWeatherSceneAnimate');
   String get nativeDashboardsButtonBadge => _msg('nativeDashboardsButtonBadge');
   String get nativeDashboardsButtonBadgeHint => _msg('nativeDashboardsButtonBadgeHint');
   String get nativeDashboardsFeatureTextInput => _msg('nativeDashboardsFeatureTextInput');

@@ -9478,6 +9478,19 @@
       ]
     }
   },
+  "nativeDashboardsWeatherSceneAnimate": "Animate scene",
+  "@nativeDashboardsWeatherSceneAnimate": {
+    "context": "Native Dashboards:Editor",
+    "description": "Clock and weather card, under Weather scene: the drawn sky moves, with drifting clouds and falling rain or snow. A switch.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
   "nativeDashboardsButtonBadge": "Badge entities",
   "@nativeDashboardsButtonBadge": {
     "context": "Native Dashboards:Editor",

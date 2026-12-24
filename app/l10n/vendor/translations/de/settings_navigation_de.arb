@@ -741,6 +741,7 @@
   "nativeDashboardsGraphRangeTo": "Bereich bis",
   "nativeDashboardsGraphRangeName": "Name des Bereichs",
   "nativeDashboardsWeatherScene": "Wetterszene",
+  "nativeDashboardsWeatherSceneAnimate": "Szene animieren",
   "nativeDashboardsButtonBadge": "Entitäten des Badges",
   "nativeDashboardsButtonBadgeHint": "Zeigt, wie viele an sind",
   "nativeDashboardsFeatureTextInput": "Texteingabe",

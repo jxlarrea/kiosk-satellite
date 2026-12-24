@@ -297,7 +297,7 @@ void main() {
               'media_title': 'Teardrop',
               'media_duration': 330,
               'media_position': 60,
-            'volume_level': .3,
+              'volume_level': .3,
             }),
           },
         });
@@ -1475,6 +1475,156 @@ void main() {
         'hide_weather': true,
       }, width: 420);
       expect(find.byType(WeatherScene), findsNothing);
+    });
+
+    group('in motion', () {
+      /// [condition] at [time] in motion, on for as long as [on].
+      Widget scene(
+        String? condition,
+        SkyTime time, {
+        bool on = true,
+        bool reduced = false,
+        double width = 420,
+        bool dark = false,
+      }) => MediaQuery(
+        data: MediaQueryData(disableAnimations: reduced),
+        child: TickerMode(
+          enabled: on,
+          child: Center(
+            child: SizedBox(
+              width: width,
+              height: 140,
+              child: WeatherScene(
+                condition: condition,
+                time: time,
+                dark: dark,
+                animate: true,
+              ),
+            ),
+          ),
+        ),
+      );
+
+      Future<int> drawn(WidgetTester tester) async =>
+          (await tester.runAsync(() async {
+            final image =
+                await (tester.renderObject(find.byType(RepaintBoundary).last)
+                        as RenderRepaintBoundary)
+                    .toImage();
+            final data = await image.toByteData();
+            image.dispose();
+            return Object.hashAll(data!.buffer.asUint8List());
+          }))!;
+
+      Future<void> run(WidgetTester tester, double seconds) async {
+        for (var i = 0; i < seconds * 10; i++) {
+          await tester.pump(const Duration(milliseconds: 100));
+        }
+      }
+
+      testWidgets('every condition moves at every time', (tester) async {
+        for (final time in SkyTime.values) {
+          for (final condition in [...weatherMoodConditions, null]) {
+            await tester.pumpWidget(
+              scene(condition, time, dark: time.index.isOdd),
+            );
+            final first = await drawn(tester);
+            await run(tester, 3);
+            expect(tester.takeException(), isNull);
+            expect(await drawn(tester), isNot(first), reason: '$condition');
+          }
+        }
+        // On a narrow card and a wide one too.
+        for (final width in [90.0, 1200.0]) {
+          for (final condition in weatherMoodConditions) {
+            await tester.pumpWidget(
+              scene(condition, SkyTime.night, width: width),
+            );
+            await run(tester, .5);
+            expect(tester.takeException(), isNull);
+          }
+        }
+        expect(weatherScenesMoving, 1);
+        await tester.pumpWidget(const SizedBox());
+        expect(weatherScenesMoving, 0);
+      });
+
+      testWidgets('it stops off screen and goes on from there', (tester) async {
+        await tester.pumpWidget(scene('rainy', SkyTime.day));
+        await run(tester, 1);
+        await tester.pumpWidget(scene('rainy', SkyTime.day, on: false));
+        expect(weatherScenesMoving, 0);
+        final stopped = await drawn(tester);
+        // Nothing is left that would wake the app.
+        expect(tester.binding.hasScheduledFrame, isFalse);
+        await run(tester, 2);
+        expect(await drawn(tester), stopped);
+        await tester.pumpWidget(scene('rainy', SkyTime.day));
+        expect(weatherScenesMoving, 1);
+        await run(tester, .5);
+        expect(await drawn(tester), isNot(stopped));
+        await tester.pumpWidget(const SizedBox());
+      });
+
+      testWidgets('it holds still while animations are off', (tester) async {
+        await tester.pumpWidget(scene('snowy', SkyTime.day, reduced: true));
+        final still = await drawn(tester);
+        expect(weatherScenesMoving, 0);
+        await run(tester, 1);
+        expect(await drawn(tester), still);
+      });
+
+      test('no more pictures than the motion needs or the GPU can take', () {
+        // Clouds 15 times a second, rain 20 and the sun 10, on any screen.
+        expect(weatherSceneRefreshes('cloudy', 60, 8), 4);
+        expect(weatherSceneRefreshes('cloudy', 120, 8), 8);
+        expect(weatherSceneRefreshes('pouring', 60, 11), 3);
+        expect(weatherSceneRefreshes('sunny', 60, 11), 6);
+        // Where the screen takes 30 ms to draw, a scene leaves half free.
+        expect(weatherSceneRefreshes('pouring', 60, 30), 4);
+        expect(weatherSceneRefreshes('cloudy', 60, 30), 4);
+        expect(weatherSceneRefreshes('something-new', 60, 0), 6);
+      });
+
+      testWidgets('it is a setting of the card, on at first, in every skin', (
+        tester,
+      ) async {
+        final card = {'type': 'clock-weather', 'entity': 'weather.home'};
+        await pump(tester, card, width: 420);
+        expect(rows(card).keys, isNot(contains('weather_scene_animation')));
+        final moving = {...card, 'weather_scene': true};
+        final row = rows(moving)['weather_scene_animation']!;
+        expect(row.value, true);
+        final still = row.apply!(false);
+        expect(still['weather_scene_animation'], false);
+        expect(rows(still)['weather_scene_animation']!.apply!(true), moving);
+        await pump(tester, still, width: 420, laidOut: true);
+        expect(weatherScenesMoving, 0);
+        for (final skin in _skins) {
+          for (final brightness in Brightness.values) {
+            await pump(
+              tester,
+              moving,
+              width: 420,
+              skin: skin,
+              brightness: brightness,
+              laidOut: true,
+            );
+            await run(tester, .5);
+            expect(tester.takeException(), isNull, reason: skin);
+            expect(weatherScenesMoving, 1, reason: skin);
+          }
+        }
+        // The weather changes under it.
+        for (final condition in ['pouring', 'snowy', 'windy', 'sunny']) {
+          change('weather.home', condition);
+          await run(tester, .3);
+          expect(tester.takeException(), isNull);
+          expect(weatherScenesMoving, 1);
+        }
+        await tester.pumpWidget(const SizedBox());
+        expect(weatherScenesMoving, 0);
+      });
     });
   });
 }

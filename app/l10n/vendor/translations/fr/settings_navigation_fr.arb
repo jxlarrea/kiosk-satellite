@@ -741,6 +741,7 @@
   "nativeDashboardsGraphRangeTo": "Plage à",
   "nativeDashboardsGraphRangeName": "Nom de la plage",
   "nativeDashboardsWeatherScene": "Scène météo",
+  "nativeDashboardsWeatherSceneAnimate": "Animer la scène",
   "nativeDashboardsButtonBadge": "Entités du badge",
   "nativeDashboardsButtonBadgeHint": "Affiche combien sont allumées",
   "nativeDashboardsFeatureTextInput": "Saisie de texte",

@@ -741,6 +741,7 @@
   "nativeDashboardsGraphRangeTo": "Območje do",
   "nativeDashboardsGraphRangeName": "Ime območja",
   "nativeDashboardsWeatherScene": "Vremenski prizor",
+  "nativeDashboardsWeatherSceneAnimate": "Animiraj prizor",
   "nativeDashboardsButtonBadge": "Entitete značke",
   "nativeDashboardsButtonBadgeHint": "Prikaže, koliko jih je vklopljenih",
   "nativeDashboardsFeatureTextInput": "Vnos besedila",

@@ -741,6 +741,7 @@
   "nativeDashboardsGraphRangeTo": "Khoảng đến",
   "nativeDashboardsGraphRangeName": "Tên khoảng",
   "nativeDashboardsWeatherScene": "Cảnh thời tiết",
+  "nativeDashboardsWeatherSceneAnimate": "Tạo hiệu ứng cho cảnh",
   "nativeDashboardsButtonBadge": "Thực thể của huy hiệu",
   "nativeDashboardsButtonBadgeHint": "Hiển thị số lượng đang bật",
   "nativeDashboardsFeatureTextInput": "Nhập văn bản",

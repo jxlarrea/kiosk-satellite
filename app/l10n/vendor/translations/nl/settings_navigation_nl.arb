@@ -741,6 +741,7 @@
   "nativeDashboardsGraphRangeTo": "Bereik tot",
   "nativeDashboardsGraphRangeName": "Naam van het bereik",
   "nativeDashboardsWeatherScene": "Weerscène",
+  "nativeDashboardsWeatherSceneAnimate": "Scène animeren",
   "nativeDashboardsButtonBadge": "Entiteiten van de badge",
   "nativeDashboardsButtonBadgeHint": "Toont hoeveel er aan zijn",
   "nativeDashboardsFeatureTextInput": "Tekstinvoer",

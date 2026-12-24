@@ -1450,6 +1450,14 @@ List<SettingGroup> cardSettings(
               on: card['weather_scene'] == true,
               store: (v) => v ? true : null,
             ),
+          if ((clock || weather) && card['weather_scene'] == true)
+            toggle(
+              'weather_scene_animation',
+              l.nativeDashboardsWeatherSceneAnimate,
+              on: card['weather_scene_animation'] != false,
+              store: (v) => v ? null : false,
+              parent: 'weather_scene',
+            ),
           toggle(
             'hide_clock',
             l.nativeDashboardsShowClock,

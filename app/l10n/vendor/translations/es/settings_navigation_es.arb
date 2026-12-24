@@ -741,6 +741,7 @@
   "nativeDashboardsGraphRangeTo": "Rango hasta",
   "nativeDashboardsGraphRangeName": "Nombre del rango",
   "nativeDashboardsWeatherScene": "Escena meteorológica",
+  "nativeDashboardsWeatherSceneAnimate": "Animar escena",
   "nativeDashboardsButtonBadge": "Entidades de la insignia",
   "nativeDashboardsButtonBadgeHint": "Muestra cuántas están encendidas",
   "nativeDashboardsFeatureTextInput": "Entrada de texto",

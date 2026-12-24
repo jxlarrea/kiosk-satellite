@@ -741,6 +741,7 @@
   "nativeDashboardsGraphRangeTo": "Діапазон до",
   "nativeDashboardsGraphRangeName": "Назва діапазону",
   "nativeDashboardsWeatherScene": "Погодна сцена",
+  "nativeDashboardsWeatherSceneAnimate": "Анімувати сцену",
   "nativeDashboardsButtonBadge": "Сутності лічильника",
   "nativeDashboardsButtonBadgeHint": "Показує, скільки з них увімкнено",
   "nativeDashboardsFeatureTextInput": "Введення тексту",

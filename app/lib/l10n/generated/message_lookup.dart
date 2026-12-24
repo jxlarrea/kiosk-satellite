@@ -4383,6 +4383,8 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'nativeDashboardsGraphRangeTo': (s) => s.nativeDashboardsGraphRangeTo,
   'nativeDashboardsGraphRangeName': (s) => s.nativeDashboardsGraphRangeName,
   'nativeDashboardsWeatherScene': (s) => s.nativeDashboardsWeatherScene,
+  'nativeDashboardsWeatherSceneAnimate': (s) =>
+      s.nativeDashboardsWeatherSceneAnimate,
   'nativeDashboardsButtonBadge': (s) => s.nativeDashboardsButtonBadge,
   'nativeDashboardsButtonBadgeHint': (s) => s.nativeDashboardsButtonBadgeHint,
   'nativeDashboardsFeatureTextInput': (s) => s.nativeDashboardsFeatureTextInput,

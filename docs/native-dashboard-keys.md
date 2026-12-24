@@ -560,6 +560,7 @@ Takes any other key too, for its templates to read as `config`.
 | `show_seconds` | `true` or `false` |
 | `show_current` | `true` or `false` |
 | `weather_scene` | `true` or `false` |
+| `weather_scene_animation` | `true` or `false` |
 | `tap_action` | an [action](#actions) |
 | `hold_action` | an [action](#actions) |
 

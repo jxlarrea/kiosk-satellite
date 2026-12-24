@@ -2818,7 +2818,12 @@ class _ClockWeatherCardState extends State<ClockWeatherCard> {
     final scene = Stack(
       children: [
         Positioned.fill(
-          child: WeatherScene(condition: shown, time: time, dark: t.dark),
+          child: WeatherScene(
+            condition: shown,
+            time: time,
+            dark: t.dark,
+            animate: config['weather_scene_animation'] != false,
+          ),
         ),
         Positioned(
           left: z.pad + 2,

@@ -1,7 +1,10 @@
+import 'dart:async';
 import 'dart:math' as math;
+import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 
 import '../../managers/native_dashboards/entity_store.dart';
 import '../weather_mood_screensaver.dart';
@@ -44,6 +47,7 @@ class WeatherScene extends StatelessWidget {
     required this.condition,
     required this.time,
     required this.dark,
+    this.animate = false,
   });
 
   /// Home Assistant's weather condition, or null for a few clouds.
@@ -52,6 +56,10 @@ class WeatherScene extends StatelessWidget {
 
   /// Whether the card is dark.
   final bool dark;
+
+  /// Whether the sky moves: clouds drift, rain and snow fall. It holds
+  /// still while Android's animations are off.
+  final bool animate;
 
   /// The color for words on the scene: dark or white, by its sky.
   static Color ink(String? condition, SkyTime time, bool dark) =>
@@ -68,9 +76,11 @@ class WeatherScene extends StatelessWidget {
   Widget build(BuildContext context) {
     final painter = _ScenePainter(_known(condition), time, dark);
     return ExcludeSemantics(
-      // On a glass card the sky is under the glass, which has its edges
-      // all around the card then and not just below the sky.
-      child: GlassScene.maybeOf(context) != null
+      child: animate && !MediaQuery.disableAnimationsOf(context)
+          ? _MovingScene(painter)
+          // On a glass card the sky is under the glass, which has its edges
+          // all around the card then and not just below the sky.
+          : GlassScene.maybeOf(context) != null
           ? UnderGlass(painter: painter)
           : RepaintBoundary(
               child: CustomPaint(
@@ -80,6 +90,144 @@ class WeatherScene extends StatelessWidget {
             ),
     );
   }
+}
+
+/// How many weather scenes are moving on screen now, for tests.
+@visibleForTesting
+int weatherScenesMoving = 0;
+
+/// How many pictures a second a moving scene takes. Everything on screen is
+/// drawn again with each one, so none takes more than its motion needs: a
+/// cloud moves less than a fifth of a pixel in a tenth of a second.
+int _paceOf(String condition) => switch (condition) {
+  'clear' || 'exceptional' => 10,
+  'partlycloudy' || 'cloudy' || 'fog' => 15,
+  _ => 20,
+};
+
+/// How many refreshes of a screen with [hertz] of them a second are between
+/// two pictures of a moving scene, where drawing the screen once takes
+/// [cost] milliseconds. A slow GPU gets fewer pictures, so a scene never
+/// takes more than half of its time from the rest of the dashboard.
+@visibleForTesting
+int weatherSceneRefreshes(String condition, double hertz, double cost) =>
+    math.max(
+      math.max(1, (hertz / _paceOf(WeatherScene._known(condition))).round()),
+      (2 * cost * hertz / 1000).ceil(),
+    );
+
+/// A scene in motion. It stops where it is while its view is offstage or
+/// under a screensaver.
+class _MovingScene extends StatefulWidget {
+  const _MovingScene(this.still);
+
+  /// The same scene holding still.
+  final _ScenePainter still;
+
+  @override
+  State<_MovingScene> createState() => _MovingSceneState();
+}
+
+class _MovingSceneState extends State<_MovingScene> {
+  /// The seconds the scene has moved for.
+  final _seconds = ValueNotifier<double>(0);
+  late _MovingPainter _painter = _MovingPainter(widget.still, _seconds);
+  Timer? _wait;
+  int? _frame;
+  Duration? _last;
+  bool _shown = false;
+
+  /// What drawing the screen once has taken of late, in milliseconds.
+  double _cost = 0;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final shown = TickerMode.valuesOf(context).enabled;
+    if (shown == _shown) return;
+    _shown = shown;
+    if (shown) {
+      _start();
+    } else {
+      _stop();
+    }
+  }
+
+  @override
+  void didUpdateWidget(_MovingScene old) {
+    super.didUpdateWidget(old);
+    if (!widget.still.shouldRepaint(old.still)) return;
+    _painter.dispose();
+    _painter = _MovingPainter(widget.still, _seconds);
+  }
+
+  @override
+  void dispose() {
+    if (_shown) _stop();
+    _painter.dispose();
+    _seconds.dispose();
+    super.dispose();
+  }
+
+  void _start() {
+    weatherScenesMoving++;
+    SchedulerBinding.instance.addTimingsCallback(_drawn);
+    _request();
+  }
+
+  void _stop() {
+    weatherScenesMoving--;
+    SchedulerBinding.instance.removeTimingsCallback(_drawn);
+    _wait?.cancel();
+    _wait = null;
+    final frame = _frame;
+    if (frame != null) {
+      SchedulerBinding.instance.cancelFrameCallbackWithId(frame);
+    }
+    _frame = _last = null;
+  }
+
+  void _drawn(List<ui.FrameTiming> frames) {
+    for (final frame in frames) {
+      // A single slow picture, as when a view opens, counts for little.
+      final took = math.min(frame.rasterDuration.inMicroseconds / 1000, 100);
+      _cost += (took - _cost) * .05;
+    }
+  }
+
+  void _request() =>
+      _frame = SchedulerBinding.instance.scheduleFrameCallback(_step);
+
+  void _step(Duration now) {
+    _frame = null;
+    final last = _last;
+    _last = now;
+    if (last != null) {
+      // After a hitch the scene goes on from where it was.
+      final passed = (now - last).inMicroseconds / 1e6;
+      _seconds.value += passed.clamp(0.0, .2);
+    }
+    // Wakes between two refreshes of the screen, half of one before the
+    // one it is for, so the pictures are evenly apart.
+    final rate = View.of(context).display.refreshRate;
+    final hertz = rate.isFinite && rate >= 24 ? rate : 60.0;
+    final refreshes = weatherSceneRefreshes(
+      widget.still.condition,
+      hertz,
+      _cost,
+    );
+    _wait = Timer(
+      Duration(microseconds: ((refreshes - .5) * 1e6 / hertz).round()),
+      _request,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) => GlassScene.maybeOf(context) != null
+      ? UnderGlass(painter: widget.still, moving: _painter)
+      : RepaintBoundary(
+          child: CustomPaint(painter: _painter, child: const SizedBox.expand()),
+        );
 }
 
 typedef _Palette = ({
@@ -350,14 +498,244 @@ class _ScenePainter extends CustomPainter {
       old.condition != condition || old.time != time || old.dark != dark;
 }
 
+/// Draws [still] as it is after [seconds] of motion.
+class _MovingPainter extends CustomPainter {
+  _MovingPainter(this.still, this.seconds) : super(repaint: seconds);
+
+  final _ScenePainter still;
+  final ValueNotifier<double> seconds;
+  _Scene? _scene;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (size.width <= 0 || size.height <= 0) return;
+    final scale = size.height / _Scene.h, w = size.width / scale;
+    var scene = _scene;
+    if (scene == null || scene.w != w) {
+      scene?.dispose();
+      scene = _scene = _Scene.moving(
+        w,
+        still.condition,
+        still.time,
+        still.dark,
+        _Tones.of(still.condition, still.time, still.dark),
+      );
+    }
+    canvas
+      ..save()
+      ..clipRect(Offset.zero & size)
+      ..scale(scale);
+    scene.play(canvas, seconds.value);
+    canvas.restore();
+  }
+
+  void dispose() {
+    _scene?.dispose();
+    _scene = null;
+  }
+
+  @override
+  bool shouldRepaint(_MovingPainter old) => old != this;
+}
+
+/// A slow sway of a part of a scene: how many seconds it takes there and
+/// back, how far it goes each way and where in its way it starts.
+typedef _Sway = (double seconds, double reach, double from);
+
+/// Where [sway] is after [s] seconds. It starts from 0.
+double _swayed(_Sway sway, double s) =>
+    sway.$2 *
+    (math.sin(2 * math.pi * (s / sway.$1 + sway.$3)) -
+        math.sin(2 * math.pi * sway.$3));
+
+/// 0 to 1 with a soft start and end.
+double _soft(double v) {
+  final k = v.clamp(0.0, 1.0);
+  return k * k * (3 - 2 * k);
+}
+
+/// The small shapes of a moving scene in one mesh, so all of its rain or
+/// its snow is a single draw. Plain colored triangles, which every graphics
+/// driver draws right.
+class _Mesh {
+  var _points = Float32List(1536);
+  var _colors = Int32List(768);
+  int _count = 0;
+
+  void _point(double x, double y, int color) {
+    if (_count == _colors.length) {
+      _points = Float32List(_count * 4)..setAll(0, _points);
+      _colors = Int32List(_count * 2)..setAll(0, _colors);
+    }
+    _points[_count * 2] = x;
+    _points[_count * 2 + 1] = y;
+    _colors[_count++] = color;
+  }
+
+  static const _sides = 12;
+  static final _circle = [
+    for (var i = 0; i <= _sides; i++)
+      Offset.fromDirection(i * 2 * math.pi / _sides),
+  ];
+
+  void disc(double x, double y, double r, int color) {
+    for (var i = 0; i < _sides; i++) {
+      final a = _circle[i], b = _circle[i + 1];
+      _point(x, y, color);
+      _point(x + a.dx * r, y + a.dy * r, color);
+      _point(x + b.dx * r, y + b.dy * r, color);
+    }
+  }
+
+  /// A line [width] wide with a point at each end.
+  void line(double x, double y, double dx, double dy, double width, int color) {
+    final long = math.sqrt(dx * dx + dy * dy);
+    if (long == 0) return;
+    final half = width / 2;
+    final ax = dx / long * half, ay = dy / long * half;
+    final ex = x + dx, ey = y + dy;
+    final x1 = x - ay, y1 = y + ax, x2 = x + ay, y2 = y - ax;
+    final x3 = ex - ay, y3 = ey + ax, x4 = ex + ay, y4 = ey - ax;
+    _point(x1, y1, color);
+    _point(x2, y2, color);
+    _point(x3, y3, color);
+    _point(x3, y3, color);
+    _point(x2, y2, color);
+    _point(x4, y4, color);
+    _point(x1, y1, color);
+    _point(x2, y2, color);
+    _point(x - ax, y - ay, color);
+    _point(x3, y3, color);
+    _point(x4, y4, color);
+    _point(ex + ax, ey + ay, color);
+  }
+
+  /// A star with four points, its sides curved in.
+  void star(double x, double y, double r, int color) {
+    const side = [
+      (0.0, 1.0),
+      (.0625, .5625),
+      (.25, .25),
+      (.5625, .0625),
+      (1.0, 0.0),
+    ];
+    for (final (sx, sy) in const [(1, 1), (1, -1), (-1, 1), (-1, -1)]) {
+      for (var i = 0; i < 4; i++) {
+        final (ax, ay) = side[i];
+        final (bx, by) = side[i + 1];
+        _point(x, y, color);
+        _point(x + ax * r * sx, y + ay * r * sy, color);
+        _point(x + bx * r * sx, y + by * r * sy, color);
+      }
+    }
+  }
+
+  void draw(Canvas canvas) {
+    if (_count == 0) return;
+    final vertices = ui.Vertices.raw(
+      VertexMode.triangles,
+      Float32List.sublistView(_points, 0, _count * 2),
+      colors: Int32List.sublistView(_colors, 0, _count),
+    );
+    canvas.drawVertices(vertices, BlendMode.dst, _paint);
+    vertices.dispose();
+    _count = 0;
+  }
+
+  static final _paint = Paint();
+}
+
+/// A drop, a flake or a stone on its way down a moving scene: where its
+/// column is, where it comes in, how far it falls, how much of that it has
+/// behind it at the start and how much of it it falls each second.
+class _Falling {
+  _Falling({
+    required this.i,
+    required this.x,
+    required this.top,
+    required this.long,
+    required this.start,
+    required this.speed,
+    required this.size,
+    required this.turn,
+  });
+
+  final int i;
+  final double x, top, long, start, speed;
+
+  /// Its own size and turn among the others, 0 to 1.
+  final double size, turn;
+
+  /// Whether it is one of the near ones, which are larger and faster.
+  bool get near => i.isOdd;
+}
+
 /// One drawing of a scene, [w] wide in units where it is [h] high.
 class _Scene {
   _Scene(this.canvas, this.w, this.condition, this.time, this.dark, this.t)
-    : _aside = ((380 - w) * .7).clamp(0.0, 90.0).toDouble();
+    : _aside = ((380 - w) * .7).clamp(0.0, 90.0).toDouble(),
+      _parts = null;
+
+  /// A scene to [play]. What only moves as a whole, such as a cloud, is
+  /// drawn once here and moved from then on.
+  _Scene.moving(this.w, this.condition, this.time, this.dark, this.t)
+    : _aside = ((380 - w) * .7).clamp(0.0, 90.0).toDouble(),
+      _parts = [] {
+    draw();
+  }
 
   static const h = 140.0;
 
-  final Canvas canvas;
+  late Canvas canvas;
+
+  /// The parts of a moving scene from back to front, each drawn as it is
+  /// after some seconds, or null for a scene that holds still.
+  final List<void Function(double s)>? _parts;
+  final _pictures = <ui.Picture>[];
+  final _mesh = _Mesh();
+
+  void play(Canvas on, double s) {
+    canvas = on;
+    for (final part in _parts!) {
+      part(s);
+    }
+  }
+
+  void dispose() {
+    for (final picture in _pictures) {
+      picture.dispose();
+    }
+    _pictures.clear();
+  }
+
+  /// A part drawn by [draw] that holds still, or that has a [sway] once the
+  /// scene moves.
+  void _part(void Function() draw, [_Sway? sway]) {
+    final parts = _parts;
+    if (parts == null) return draw();
+    final recorder = ui.PictureRecorder();
+    canvas = Canvas(recorder);
+    draw();
+    final picture = recorder.endRecording();
+    _pictures.add(picture);
+    parts.add(
+      sway == null
+          ? (_) => canvas.drawPicture(picture)
+          : (s) => canvas
+              ..save()
+              ..translate(_swayed(sway, s), 0)
+              ..drawPicture(picture)
+              ..restore(),
+    );
+  }
+
+  /// A part that is drawn by [still] in a scene that holds still, and anew
+  /// by [moving] each time in one that moves.
+  void _live(void Function() still, void Function(double s) moving) {
+    final parts = _parts;
+    parts == null ? still() : parts.add(moving);
+  }
+
   final double w;
   final String condition;
   final SkyTime time;
@@ -378,16 +756,18 @@ class _Scene {
   double x(double fromRight) => w - fromRight + _aside;
 
   void draw() {
-    _fill(
-      Path()..addRect(Rect.fromLTWH(0, 0, w, h)),
-      t.sky,
-      stops: const [0, .55, 1],
-    );
-    if (t.glowing > 0) {
-      _low
-          ? _glow(Offset(x(110), 118), 190, t.glow, .95 * t.glowing)
-          : _glow(Offset(x(96), 40), 150, t.glow, .95 * t.glowing);
-    }
+    _part(() {
+      _fill(
+        Path()..addRect(Rect.fromLTWH(0, 0, w, h)),
+        t.sky,
+        stops: const [0, .55, 1],
+      );
+      if (t.glowing > 0) {
+        _low
+            ? _glow(Offset(x(110), 118), 190, t.glow, .95 * t.glowing)
+            : _glow(Offset(x(96), 40), 150, t.glow, .95 * t.glowing);
+      }
+    });
     switch (condition) {
       case 'clear':
         if (_night) _stars();
@@ -403,18 +783,22 @@ class _Scene {
           },
         );
         if (_low) {
-          _bars([(262, 131, 300, 12, .57)], _mix(t.top, t.foot, .7));
-          _behind(_small, 200, 88, .9, .9);
-          _behind(_small, 60, 30, .9, .92);
-          _cloud(_full, 126, 78, 1.05);
+          _bars(
+            [(262, 131, 300, 12, .57)],
+            _mix(t.top, t.foot, .7),
+            const [(42, 11, 0)],
+          );
+          _behind(_small, 200, 88, .9, .9, const (32, 22, 0));
+          _behind(_small, 60, 30, .9, .92, const (28, -18, 0));
+          _cloud(_full, 126, 78, 1.05, sway: const (23, 25, 0));
         } else {
-          _behind(_small, 200, 26, .9, .9);
-          _cloud(_full, 170, 62, 1);
-          _cloud(_small, 62, 60, .9, opacity: .92);
+          _behind(_small, 200, 26, .9, .9, const (32, 22, 0));
+          _cloud(_full, 170, 62, 1, sway: const (23, 27, 0));
+          _cloud(_small, 62, 60, .9, opacity: .92, sway: const (19, -18, 0));
         }
       case 'cloudy':
-        _behind(_long, 232, 4, .8, .75);
-        _behind(_full, 84, 0, .95, .85);
+        _behind(_long, 232, 4, .8, .75, const (40, 18, 0));
+        _behind(_full, 84, 0, .95, .85, const (36, -18, 0));
         _cloud(
           _full,
           176,
@@ -422,51 +806,108 @@ class _Scene {
           .95,
           foot: _mix(t.top, t.foot, .7),
           opacity: .95,
+          sway: const (28, 25, 0),
         );
-        _bank(110, 74, 5, _mix(_back, t.top, .3), _backFoot, .8, 1.1);
-        _bank(118, 92, 8, _mix(t.top, _back, .25), t.foot, .95);
-        _bank(127, 112, 21, t.top, t.foot);
+        _bank(
+          110,
+          74,
+          5,
+          _mix(_back, t.top, .3),
+          _backFoot,
+          opacity: .8,
+          size: 1.1,
+          sway: const (45, 11, 0),
+        );
+        _bank(
+          118,
+          92,
+          8,
+          _mix(t.top, _back, .25),
+          t.foot,
+          opacity: .95,
+          sway: const (35, -14, 0),
+        );
+        _bank(127, 112, 21, t.top, t.foot, sway: const (28, 18, 0));
       case 'fog':
         _sunOrMoon(rings: false, veil: .55);
-        _bars([
-          (236, 34, 150, 10, .38),
-          (120, 50, 140, 12, .42),
-          (250, 66, 190, 13, .46),
-          (150, 84, 170, 13, .52),
-          (300, 101, 230, 14, .55),
-          (w + 20 + _aside, 115, w - 150, 13, .5),
-          (110, 116, 150, 13, .6),
-          (w + 20 + _aside, 127, w + 60, 26, .75),
-        ], t.top);
+        _bars(
+          [
+            (236, 34, 150, 10, .38),
+            (120, 50, 140, 12, .42),
+            (250, 66, 190, 13, .46),
+            (150, 84, 170, 13, .52),
+            (300, 101, 230, 14, .55),
+            (w + 20 + _aside, 115, w - 150, 13, .5),
+            (110, 116, 150, 13, .6),
+            (w + 20 + _aside, 127, w + 60, 26, .75),
+          ],
+          t.top,
+          const [
+            (20, 24, 0),
+            (23, -23, 0),
+            (26, 22, 0),
+            (29, -21, 0),
+            (32, 20, 0),
+            (35, -15, 0),
+            (38, 18, 0),
+            (36, 6, 0),
+          ],
+          .16,
+        );
       case 'exceptional':
         if (_night) _stars(.5, .8);
         _ringed();
-        _bars([
-          (250, 24, 120, 5, .5),
-          (120, 16, 100, 4, .45),
-          (270, 118, 180, 7, .6),
-          (150, 128, 190, 9, .65),
-          (64, 108, 90, 5, .5),
-        ], t.top);
+        _bars(
+          [
+            (250, 24, 120, 5, .5),
+            (120, 16, 100, 4, .45),
+            (270, 118, 180, 7, .6),
+            (150, 128, 190, 9, .65),
+            (64, 108, 90, 5, .5),
+          ],
+          t.top,
+          const [
+            (30, 17, 0),
+            (25, -14, 0),
+            (36, 20, 0),
+            (42, -14, 0),
+            (28, 13, 0),
+          ],
+        );
       case 'rainy':
-        _rain(26);
+        _rain(26, falling: (14, 55));
         _deck();
       case 'pouring':
-        _rain(56, from: 262, top: 50, long: (15, 26), thick: (1.7, 2.6));
+        _rain(
+          56,
+          falling: (26, 95),
+          from: 262,
+          top: 50,
+          long: (15, 26),
+          thick: (1.7, 2.6),
+        );
         _deck(heavy: true);
       case 'lightning':
+        // The bolts come out from behind the clouds.
+        _bolt(118, 35, 1.65, every: 9, first: .97);
+        _bolt(50, 33, 1.2, opacity: .75, every: 9, first: .45);
         _deck(heavy: true);
-        _bolt(118, 40, 1.3);
-        _bolt(52, 42, .8, .75);
       case 'lightning-rainy':
-        _rain(42, from: 250, top: 50, long: (13, 21), thick: (1.6, 2.3));
+        _rain(
+          42,
+          falling: (18, 80),
+          from: 250,
+          top: 50,
+          long: (13, 21),
+          thick: (1.6, 2.3),
+        );
+        _bolt(112, 35, 1.65, every: 8, first: .97);
         _deck(heavy: true);
-        _bolt(112, 40, 1.3);
       case 'snowy':
         _deck();
         _snow(34, 52);
       case 'snowy-rainy':
-        _rain(16);
+        _rain(16, falling: (8, 50));
         _deck();
         _snow(17, 56);
       case 'hail':
@@ -475,7 +916,14 @@ class _Scene {
       case 'windy':
         if (_night) _stars(.7);
         _sunOrMoon();
-        _cloud(_small, 70, _low ? 40 : 66, .85, opacity: .95);
+        _cloud(
+          _small,
+          70,
+          _low ? 40 : 66,
+          .85,
+          opacity: .95,
+          sway: const (18, 25, 0),
+        );
         _gusts(const [
           (178, 62, 58, 9, true),
           (180, 84, 134, 12, true),
@@ -483,9 +931,16 @@ class _Scene {
           (290, 118, 176, 10, true),
         ]);
       case 'windy-variant':
-        _behind(_long, 238, 0, .8, .8);
-        _cloud(_full, 90, 4, 1);
-        _cloud(_full, 176, 24, .85, foot: _mix(t.top, t.foot, .7));
+        _behind(_long, 238, 0, .8, .8, const (24, 25, 0));
+        _cloud(_full, 90, 4, 1, sway: const (20, 22, 0));
+        _cloud(
+          _full,
+          176,
+          24,
+          .85,
+          foot: _mix(t.top, t.foot, .7),
+          sway: const (18, 29, .1),
+        );
         _gusts(const [
           (178, 78, 62, 9, true),
           (178, 96, 130, 12, true),
@@ -548,6 +1003,7 @@ class _Scene {
     Color? top,
     Color? foot,
     double opacity = 1,
+    _Sway? sway,
   }) {
     final left = x(right), b = shape.foot;
     final path = Path()
@@ -569,26 +1025,60 @@ class _Scene {
       );
     }
     final upper = top ?? t.top;
-    _fill(
-      path,
-      [upper, upper, foot ?? t.foot],
-      stops: const [0, .45, 1],
-      opacity: opacity,
+    _part(
+      () => _fill(
+        path,
+        [upper, upper, foot ?? t.foot],
+        stops: const [0, .45, 1],
+        opacity: opacity,
+      ),
+      sway,
     );
   }
 
-  void _behind(_Cloud shape, double right, double y, double s, double o) =>
-      _cloud(shape, right, y, s, top: _back, foot: _backFoot, opacity: o);
+  void _behind(
+    _Cloud shape,
+    double right,
+    double y,
+    double s,
+    double o, [
+    _Sway? sway,
+  ]) => _cloud(
+    shape,
+    right,
+    y,
+    s,
+    top: _back,
+    foot: _backFoot,
+    opacity: o,
+    sway: sway,
+  );
 
   /// The clouds that rain, snow and lightning come from, across the top.
   void _deck({bool heavy = false}) {
-    _behind(_long, 236, -22, .9, .7);
-    _behind(_full, 150, -12, 1, .8);
-    _behind(_full, 40, -16, 1, .8);
-    if (heavy) _behind(_long, 150, -26, 1.2, .95);
-    _cloud(_full, 198, 3, .92);
-    _cloud(_long, 98, -3, .95, foot: _mix(t.top, t.foot, .85));
-    if (heavy) _cloud(_small, 128, 21, 1, top: _mix(t.top, t.foot, .25));
+    _behind(_long, 236, -22, .9, .7, const (35, 13, 0));
+    _behind(_full, 150, -12, 1, .8, const (31, 13, .3));
+    _behind(_full, 40, -16, 1, .8, const (33, 13, .1));
+    if (heavy) _behind(_long, 150, -26, 1.2, .95, const (40, 11, .5));
+    _cloud(_full, 198, 3, .92, sway: const (24, 18, 0));
+    _cloud(
+      _long,
+      98,
+      -3,
+      .95,
+      foot: _mix(t.top, t.foot, .85),
+      sway: const (27, 16, .45),
+    );
+    if (heavy) {
+      _cloud(
+        _small,
+        128,
+        21,
+        1,
+        top: _mix(t.top, t.foot, .25),
+        sway: const (20, 22, .2),
+      );
+    }
   }
 
   /// Cloud tops from edge to edge, low under the words and rising to the
@@ -598,10 +1088,11 @@ class _Scene {
     double right,
     int seed,
     Color top,
-    Color foot, [
+    Color foot, {
     double opacity = 1,
     double size = 1,
-  ]) {
+    _Sway? sway,
+  }) {
     final random = math.Random(seed);
     double pick(double a, double b) => a + (b - a) * random.nextDouble();
     final path = Path();
@@ -616,35 +1107,54 @@ class _Scene {
         ..addRect(Rect.fromLTRB(at - r, y, at + r, math.max(y, h) + 2));
       at += r * pick(1.05, 1.4);
     }
-    _fill(path, [top, foot], opacity: opacity);
+    _part(() => _fill(path, [top, foot], opacity: opacity), sway);
   }
 
   /// Long thin clouds with round ends: the distance of each from the right,
-  /// its top, width, height and opacity.
-  void _bars(List<(double, double, double, double, double)> bars, Color color) {
-    for (final (right, y, width, height, opacity) in bars) {
-      if (width <= height) continue;
-      canvas.drawRRect(
-        RRect.fromRectAndRadius(
-          Rect.fromLTWH(x(right), y, width, height),
-          Radius.circular(height / 2),
-        ),
-        Paint()..color = color.withValues(alpha: opacity),
-      );
+  /// its top, width, height and opacity. In a moving scene each has its one
+  /// of [sways], and grows fainter and stronger by [breath] of its opacity.
+  void _bars(
+    List<(double, double, double, double, double)> bars,
+    Color color,
+    List<_Sway> sways, [
+    double breath = 0,
+  ]) {
+    void draw(double? s) {
+      for (final (i, (right, y, width, height, opacity)) in bars.indexed) {
+        if (width <= height) continue;
+        final moved = s == null ? 0.0 : _swayed(sways[i], s);
+        final lit = s == null || breath == 0
+            ? 1.0
+            : 1 + _swayed((13 + i * 2.1, breath, 0), s);
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(
+            Rect.fromLTWH(x(right) + moved, y, width, height),
+            Radius.circular(height / 2),
+          ),
+          Paint()..color = color.withValues(alpha: opacity * lit),
+        );
+      }
     }
+
+    _live(() => draw(null), draw);
   }
 
   /// The thin clouds a low sun stands behind.
   void _strata() {
-    _bars([
-      (230, 112, 150, 6, .82),
-      (150, 121, 190, 7, .82),
-      (92, 104, 74, 5, .82),
-    ], _mix(t.top, t.foot, .35));
-    _bars([(262, 131, 300, 12, .82)], _mix(t.top, t.foot, .7));
+    _bars(
+      [(230, 112, 150, 6, .82), (150, 121, 190, 7, .82), (92, 104, 74, 5, .82)],
+      _mix(t.top, t.foot, .35),
+      const [(28, 17, 0), (35, -14, 0), (23, 14, .2)],
+    );
+    _bars(
+      [(262, 131, 300, 12, .82)],
+      _mix(t.top, t.foot, .7),
+      const [(42, 11, 0)],
+    );
   }
 
-  /// The sun, low at dawn and larger at dusk, or the moon.
+  /// The sun, low at dawn and larger at dusk, or the moon. The rings around
+  /// it swell and settle one after the other in a moving scene.
   Offset _sunOrMoon({
     bool rings = true,
     double veil = 1,
@@ -660,13 +1170,30 @@ class _Scene {
         };
     final center = Offset(x(right), y);
     if (rings) {
-      for (final (k, opacity)
-          in _night
-              ? const [(3.0, .07), (1.9, .10)]
-              : const [(4.4, .22), (3.0, .31), (1.95, .44)]) {
-        _disc(center, r * k, t.halo, opacity * veil);
+      final halo = _night
+          ? const [(3.0, .07), (1.9, .10)]
+          : const [(4.4, .22), (3.0, .31), (1.95, .44)];
+      void draw(double? s) {
+        for (final (i, (k, opacity)) in halo.indexed) {
+          final swell = s == null
+              ? 0.0
+              : _swayed((9, 1, (i + 1 - halo.length) * .12), s);
+          _disc(
+            center,
+            r * k * (1 + .035 * swell),
+            t.halo,
+            opacity * veil * (1 + .1 * swell),
+          );
+        }
       }
+
+      _live(() => draw(null), draw);
     }
+    _part(() => _body(center, r, veil));
+    return center;
+  }
+
+  void _body(Offset center, double r, double veil) {
     final disc = Rect.fromCircle(center: center, radius: r);
     if (_night) {
       canvas.drawPath(
@@ -682,7 +1209,7 @@ class _Scene {
         ),
         Paint()..color = t.body.withValues(alpha: veil),
       );
-      return center;
+      return;
     }
     _disc(center, r, t.body, veil);
     final glow = switch (time) {
@@ -691,7 +1218,6 @@ class _Scene {
       _ => null,
     };
     if (glow != null) _fill(Path()..addOval(disc), glow, opacity: veil);
-    return center;
   }
 
   /// The sun or the moon in rings, with a bright spot at each side: a sky
@@ -707,31 +1233,52 @@ class _Scene {
         SkyTime.night => (112, 64, 17),
       },
     );
-    for (final (r, width, opacity) in const [
-      (46.0, 5.0, .55),
-      (52.0, 2.0, .3),
-      (82.0, 2.5, .28),
-    ]) {
-      canvas.drawCircle(
-        center,
-        r,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = width
-          ..color = t.halo.withValues(alpha: opacity),
-      );
+    void draw(double? s) {
+      final swell = s == null ? 0.0 : _swayed(const (10, 1, 0), s);
+      for (final (r, width, opacity, way) in const [
+        (46.0, 5.0, .55, 1),
+        (52.0, 2.0, .3, -1),
+        (82.0, 2.5, .28, 1),
+      ]) {
+        canvas.drawCircle(
+          center,
+          r * (1 + .012 * swell * way),
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = width
+            ..color = t.halo.withValues(
+              alpha: opacity * (1 + .22 * swell * way),
+            ),
+        );
+      }
+      for (final side in const [-1, 1]) {
+        final glint = s == null ? 0.0 : _swayed((7, .14, side > 0 ? 0 : .5), s);
+        _disc(
+          center.translate(46 * side * (1 + .012 * swell), 0),
+          6 * (1 + glint),
+          t.body,
+          .75,
+        );
+      }
     }
-    for (final side in const [-46.0, 46.0]) {
-      _disc(center.translate(side, 0), 6, t.body, .75);
-    }
+
+    _live(() => draw(null), draw);
   }
 
-  /// Stars across the sky, faint behind the words.
+  /// The few stars with four points: from the right, height and size.
+  static const _points = [
+    (186.0, 30.0, 4.6),
+    (34.0, 84.0, 5.4),
+    (146.0, 92.0, 3.6),
+  ];
+
+  /// Stars across the sky, faint behind the words. In a moving scene they
+  /// twinkle in four sets, each at its own pace.
   void _stars([double amount = 1, double veil = 1]) {
     // The same stars each time it is drawn.
     final random = math.Random(11);
     final moon = Offset(x(92), 46);
-    final faint = Path(), soft = Path(), bright = Path();
+    final stars = <(Offset, double, double)>[];
     for (var i = 0; i < (w / 12 * amount).floor(); i++) {
       final at = Offset(
         6 + random.nextDouble() * math.max(0, w - 12),
@@ -739,46 +1286,116 @@ class _Scene {
       );
       final size = random.nextDouble(), light = random.nextBool();
       if ((at - moon).distance < 40) continue;
-      final words = at.dx < 215 && at.dy < 100;
-      (words
-              ? faint
-              : light
-              ? bright
-              : soft)
-          .addOval(
-            Rect.fromCircle(
-              center: at,
-              radius: words ? .5 + size * .3 : .6 + size * .75,
-            ),
-          );
-    }
-    final color = dark ? const Color(0xFFD9DEEA) : Colors.white;
-    for (final (path, opacity) in [(faint, .35), (soft, .6), (bright, .9)]) {
-      canvas.drawPath(
-        path,
-        Paint()..color = color.withValues(alpha: opacity * veil),
+      stars.add(
+        at.dx < 215 && at.dy < 100
+            ? (at, .5 + size * .3, .35)
+            : (at, .6 + size * .75, light ? .9 : .6),
       );
     }
-    // A few with four points.
-    final points = Path();
-    for (final (right, y, s) in const [
-      (186.0, 30.0, 4.6),
-      (34.0, 84.0, 5.4),
-      (146.0, 92.0, 3.6),
-    ]) {
-      final cx = x(right);
-      points
-        ..moveTo(cx, y - s)
-        ..quadraticBezierTo(cx, y, cx + s, y)
-        ..quadraticBezierTo(cx, y, cx, y + s)
-        ..quadraticBezierTo(cx, y, cx - s, y)
-        ..quadraticBezierTo(cx, y, cx, y - s)
-        ..close();
-    }
-    canvas.drawPath(
-      points,
-      Paint()..color = t.body.withValues(alpha: .9 * veil),
+    final color = dark ? const Color(0xFFD9DEEA) : Colors.white;
+    final white = _rgb(color), gold = _rgb(t.body);
+    _live(
+      () {
+        for (final opacity in const [.35, .6, .9]) {
+          final path = Path();
+          for (final (at, r, light) in stars) {
+            if (light != opacity) continue;
+            path.addOval(Rect.fromCircle(center: at, radius: r));
+          }
+          canvas.drawPath(
+            path,
+            Paint()..color = color.withValues(alpha: opacity * veil),
+          );
+        }
+        final points = Path();
+        for (final (right, y, s) in _points) {
+          final cx = x(right);
+          points
+            ..moveTo(cx, y - s)
+            ..quadraticBezierTo(cx, y, cx + s, y)
+            ..quadraticBezierTo(cx, y, cx, y + s)
+            ..quadraticBezierTo(cx, y, cx - s, y)
+            ..quadraticBezierTo(cx, y, cx, y - s)
+            ..close();
+        }
+        canvas.drawPath(
+          points,
+          Paint()..color = t.body.withValues(alpha: .9 * veil),
+        );
+      },
+      (s) {
+        double dimmed(double seconds) =>
+            .5 - .5 * math.cos(2 * math.pi * s / seconds);
+        for (final (i, (at, r, light)) in stars.indexed) {
+          final set = i % 4;
+          final dim = dimmed(5 + set * 1.7) * (set == 3 ? .22 : .55);
+          _mesh.disc(at.dx, at.dy, r, white | _alpha(light * veil * (1 - dim)));
+        }
+        for (final (i, (right, y, size)) in _points.indexed) {
+          _mesh.star(
+            x(right),
+            y,
+            size * (1 - .32 * dimmed(6 + i * 2.3)),
+            gold | _alpha(.9 * veil),
+          );
+        }
+        _mesh.draw(canvas);
+      },
     );
+  }
+
+  /// A color for [_mesh] is one of these with an [_alpha] in it.
+  static int _rgb(Color color) => color.toARGB32() & 0xFFFFFF;
+  static int _alpha(double opacity) =>
+      (opacity.clamp(0.0, 1.0) * 255).round() << 24;
+
+  /// [count] of what falls in a moving scene, spread over its right side.
+  /// Each falls [speed] a second or a little less, and comes in behind the
+  /// clouds above [top], or under the words at the left.
+  List<_Falling> _falls(int count, double from, double top, double speed) {
+    final random = math.Random(count * 7 + 5);
+    return [
+      for (var i = 0; i < count; i++)
+        () {
+          final right =
+              from +
+              (-12 - from) * (i + .5 + (random.nextDouble() - .5) * .7) / count;
+          final start = right > 186 ? 100.0 : top - 14;
+          final long = h + 26 - start;
+          final pace = (i.isOdd ? 1 : .8) * (.88 + .24 * random.nextDouble());
+          return _Falling(
+            i: i,
+            x: x(right),
+            top: start,
+            long: long,
+            // Steps of the golden ratio leave no rows and no gaps.
+            start: i * .618 % 1,
+            speed: speed * pace / long,
+            size: random.nextDouble(),
+            turn: random.nextDouble(),
+          );
+        }(),
+    ];
+  }
+
+  /// Where each of [falls] is after [s] seconds, moved left by [lean] of
+  /// its way down, and how much of it shows: it fades in as it comes in.
+  void _fall(
+    List<_Falling> falls,
+    double s,
+    double lean,
+    void Function(_Falling p, double x, double y, double seen) put,
+  ) {
+    for (final p in falls) {
+      final along = p.start + s * p.speed, falling = along.floor();
+      final down = (along - falling) * p.long;
+      // Its next fall is a little to the side of this one.
+      final aside = falling == 0
+          ? 0.0
+          : ((falling * .618 + p.i * .37) % 1 - .5) * 8;
+      put(p, p.x + aside - (down - 45) * lean, p.top + down, _soft(down / 14));
+    }
+    _mesh.draw(canvas);
   }
 
   /// [count] places spread over the scene's right side under its clouds,
@@ -801,8 +1418,12 @@ class _Scene {
     }
   }
 
+  /// [count] drops, or in a moving scene as many as [falling] says, at its
+  /// speed. Those are fewer, smaller and fainter: rain that falls draws the
+  /// eye far more than rain that holds still.
   void _rain(
     int count, {
+    required (int, double) falling,
     double from = 228,
     double top = 54,
     (double, double) long = const (9, 15),
@@ -812,6 +1433,24 @@ class _Scene {
     final color = bright && t.storm <= .3
         ? _mix(t.top, const Color(0xFF4E7086), .78)
         : _mix(t.top, Colors.white, .35);
+    if (_parts != null) {
+      final (many, speed) = falling;
+      final falls = _falls(many, from, top, speed), tint = _rgb(color);
+      return _live(
+        () {},
+        (s) => _fall(falls, s, .27, (p, x, y, seen) {
+          final length = .8 * (long.$1 + (long.$2 - long.$1) * p.size);
+          _mesh.line(
+            x,
+            y,
+            -length * .27,
+            length,
+            .8 * (p.near ? thick.$2 : thick.$1),
+            tint | _alpha((p.near ? .5 : .3) * seen),
+          );
+        }),
+      );
+    }
     final random = math.Random(count);
     final drops = [<Offset>[], <Offset>[], <Offset>[], <Offset>[]];
     _scatter(count, from, top, random, (i, at) {
@@ -833,6 +1472,45 @@ class _Scene {
   }
 
   void _snow(int count, double top) {
+    final color = dark ? const Color(0xFFDCE4EA) : Colors.white;
+    if (_parts != null) {
+      final falls = _falls(count, 236, top, 13), tint = _rgb(color);
+      final every = math.max(2, count ~/ 4);
+      return _live(
+        () {},
+        (s) => _fall(falls, s, 0, (p, x, y, seen) {
+          // Each floats from side to side on its way.
+          final cx =
+              x + 4 * math.sin(2 * math.pi * (s / (6 + p.size * 3) + p.turn));
+          if (p.i % every != 1) {
+            _mesh.disc(
+              cx,
+              y,
+              1.2 + p.size * 1.6,
+              tint | _alpha((p.near ? .92 : .68) * seen),
+            );
+            return;
+          }
+          final r = 5 + p.size * 2, shade = tint | _alpha(seen);
+          final turn = p.turn + s * (p.turn > .5 ? .25 : -.25);
+          for (var arm = 0; arm < 6; arm++) {
+            final a = turn + arm * math.pi / 3;
+            final ax = math.cos(a) * r, ay = math.sin(a) * r;
+            _mesh.line(cx, y, ax, ay, 1.2, shade);
+            for (final bend in const [.7, -.7]) {
+              _mesh.line(
+                cx + ax * .58,
+                y + ay * .58,
+                math.cos(a + bend) * r * .4,
+                math.sin(a + bend) * r * .4,
+                1.2,
+                shade,
+              );
+            }
+          }
+        }),
+      );
+    }
     final random = math.Random(count + 3);
     final far = Path(), near = Path(), flakes = <Offset>[];
     final every = math.max(2, count ~/ 4);
@@ -858,7 +1536,6 @@ class _Scene {
         }
       }
     });
-    final color = dark ? const Color(0xFFDCE4EA) : Colors.white;
     canvas
       ..drawPath(far, Paint()..color = color.withValues(alpha: .68))
       ..drawPath(near, Paint()..color = color.withValues(alpha: .92))
@@ -873,6 +1550,34 @@ class _Scene {
   }
 
   void _hail() {
+    final color = dark ? const Color(0xFFE3EAEF) : Colors.white;
+    final under = _mix(t.foot, const Color(0xFF8FA3B1), .5);
+    if (_parts != null) {
+      final falls = _falls(13, 240, 58, 60);
+      final tint = _rgb(color), below = _rgb(under);
+      return _live(
+        () {},
+        (s) => _fall(falls, s, .3, (p, x, y, seen) {
+          final r = 2.2 + p.size * 1.6;
+          _mesh
+            ..line(
+              x + r * .9,
+              y - r * 2.2,
+              r * .9,
+              -r * 2.6,
+              1.2,
+              tint | _alpha(.35 * seen),
+            )
+            ..disc(x, y, r, tint | _alpha(.8 * seen))
+            ..disc(
+              x + r * .25,
+              y + r * .3,
+              r * .55,
+              below | _alpha(.35 * seen),
+            );
+        }),
+      );
+    }
     final random = math.Random(4);
     final stones = Path(), shade = Path(), trails = <Offset>[];
     _scatter(24, 240, 58, random, (i, at) {
@@ -885,7 +1590,6 @@ class _Scene {
         ..add(at.translate(r * .9, -r * 2.2))
         ..add(at.translate(r * 1.8, -r * 4.8));
     });
-    final color = dark ? const Color(0xFFE3EAEF) : Colors.white;
     canvas
       ..drawPoints(
         ui.PointMode.lines,
@@ -896,50 +1600,59 @@ class _Scene {
           ..strokeCap = StrokeCap.round,
       )
       ..drawPath(stones, Paint()..color = color.withValues(alpha: .95))
-      ..drawPath(
-        shade,
-        Paint()
-          ..color = _mix(
-            t.foot,
-            const Color(0xFF8FA3B1),
-            .5,
-          ).withValues(alpha: .35),
-      );
+      ..drawPath(shade, Paint()..color = under.withValues(alpha: .35));
   }
 
-  void _bolt(double right, double y, double s, [double opacity = 1]) {
+  /// A bolt of lightning. In a moving scene it strikes [every] so many
+  /// seconds and fades to a faint one between, [first] being where in that
+  /// time it starts. Only the sky around it lights up with it.
+  void _bolt(
+    double right,
+    double y,
+    double s, {
+    double opacity = 1,
+    required double every,
+    required double first,
+  }) {
     final color = dark ? const Color(0xFFF2D28C) : const Color(0xFFFFE3A0);
-    final cx = x(right);
-    _glow(Offset(cx, y + 26 * s), 46 * s, color, .55 * opacity);
-    canvas.drawPath(
-      Path()
-        ..moveTo(cx + 7 * s, y)
-        ..lineTo(cx - 9 * s, y + 27 * s)
-        ..lineTo(cx, y + 27 * s)
-        ..lineTo(cx - 6 * s, y + 52 * s)
-        ..lineTo(cx + 14 * s, y + 20 * s)
-        ..lineTo(cx + 4 * s, y + 20 * s)
-        ..lineTo(cx + 13 * s, y)
-        ..close(),
-      Paint()..color = color.withValues(alpha: opacity),
-    );
+    final cx = x(right), middle = Offset(cx, y + 26 * s);
+    final bolt = Path()
+      ..moveTo(cx + 7 * s, y)
+      ..lineTo(cx - 9 * s, y + 27 * s)
+      ..lineTo(cx, y + 27 * s)
+      ..lineTo(cx - 6 * s, y + 52 * s)
+      ..lineTo(cx + 14 * s, y + 20 * s)
+      ..lineTo(cx + 4 * s, y + 20 * s)
+      ..lineTo(cx + 13 * s, y)
+      ..close();
+    void draw(double glow, double lit) {
+      _glow(middle, 46 * s, color, glow * opacity);
+      canvas.drawPath(
+        bolt,
+        Paint()..color = color.withValues(alpha: opacity * lit),
+      );
+    }
+
+    _live(() => draw(.55, 1), (seconds) {
+      final lit = _strike((seconds / every + first) % 1 * every);
+      draw(.6 * (lit - .2), lit);
+    });
   }
+
+  /// How lit a bolt is [after] so many seconds from its strike: up at once,
+  /// a dip, up again and a slow fade.
+  static double _strike(double after) => after < .12
+      ? .3 + .7 * after / .12
+      : after < .24
+      ? 1 - .45 * (after - .12) / .12
+      : after < .36
+      ? .55 + .45 * (after - .24) / .12
+      : .3 + .7 * math.exp((.36 - after) / 1.1);
 
   /// Wind: lines that curl at their end, up or down. Each has its distance
-  /// from the right, its height, its length and the size of its curl.
+  /// from the right, its height, its length and the size of its curl. In a
+  /// moving scene each runs in along its line and out through its curl.
   void _gusts(List<(double, double, double, double, bool)> gusts) {
-    final path = Path();
-    for (final (right, y, length, r, up) in gusts) {
-      path
-        ..moveTo(x(right), y)
-        ..relativeLineTo(length, 0)
-        ..relativeArcToPoint(
-          Offset(-r, up ? -r : r),
-          radius: Radius.circular(r),
-          largeArc: true,
-          clockwise: !up,
-        );
-    }
     final white = dark
         ? .35
         : switch (time) {
@@ -947,14 +1660,63 @@ class _Scene {
             SkyTime.night => .3,
             _ => .5,
           };
-    canvas.drawPath(
-      path,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 2.6
-        ..strokeCap = StrokeCap.round
-        ..strokeJoin = StrokeJoin.round
-        ..color = _mix(t.top, Colors.white, white).withValues(alpha: .9),
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.6
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round
+      ..color = _mix(t.top, Colors.white, white).withValues(alpha: .9);
+    _live(
+      () {
+        final path = Path();
+        for (final (right, y, length, r, up) in gusts) {
+          path
+            ..moveTo(x(right), y)
+            ..relativeLineTo(length, 0)
+            ..relativeArcToPoint(
+              Offset(-r, up ? -r : r),
+              radius: Radius.circular(r),
+              largeArc: true,
+              clockwise: !up,
+            );
+        }
+        canvas.drawPath(path, paint);
+      },
+      (s) {
+        final path = Path();
+        for (final (i, (right, y, length, r, up)) in gusts.indexed) {
+          // Each lasts six seconds and one starts every two, so there is
+          // always one on its way.
+          const every = 8.0;
+          final at = (s / every + .42 + i * .25) % 1 * every;
+          final long = length + r * math.pi * 1.5;
+          final tail = long * _soft((at - 3.6) / 2.6);
+          final head = long * _soft(at / 2.6);
+          if (head - tail < .5) continue;
+          final left = x(right);
+          if (tail < length) {
+            path
+              ..moveTo(left + tail, y)
+              ..lineTo(left + math.min(head, length), y);
+          }
+          if (head > length) {
+            // The curl is three quarters of a circle that starts at the
+            // end of the line.
+            final from = math.max(0.0, tail - length) / r;
+            final way = up ? -1 : 1;
+            path.arcTo(
+              Rect.fromCircle(
+                center: Offset(left + length, y + r * way),
+                radius: r,
+              ),
+              -way * math.pi / 2 + from * way,
+              ((head - length) / r - from) * way,
+              tail >= length,
+            );
+          }
+        }
+        canvas.drawPath(path, paint);
+      },
     );
   }
 }

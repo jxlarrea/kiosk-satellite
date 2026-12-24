@@ -741,6 +741,7 @@
   "nativeDashboardsGraphRangeTo": "范围上限",
   "nativeDashboardsGraphRangeName": "范围名称",
   "nativeDashboardsWeatherScene": "天气场景",
+  "nativeDashboardsWeatherSceneAnimate": "场景动画",
   "nativeDashboardsButtonBadge": "徽章实体",
   "nativeDashboardsButtonBadgeHint": "显示其中有多少个处于开启状态",
   "nativeDashboardsFeatureTextInput": "文本输入",

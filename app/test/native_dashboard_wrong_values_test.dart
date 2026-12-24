@@ -390,6 +390,7 @@ final _samples = <String, Map<String, Object?>>{
     'show_seconds': true,
     'show_current': true,
     'weather_scene': true,
+    'weather_scene_animation': true,
     'tap_action': _tap,
     'hold_action': _hold,
   },

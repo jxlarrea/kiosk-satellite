@@ -5,11 +5,13 @@ All notable changes to Kiosk Satellite are documented here. Full release notes f
 ## Unreleased
 
 ### Added
+- **Animated weather scenes on the Clock and weather card (#2124).** The sky behind the time was a still picture. With **Weather scene** on it now moves: clouds drift, rain, snow and hail fall, stars twinkle and lightning strikes now and then. Each weather condition has its own motion at dawn, by day, at dusk and at night, in every skin. Turn off **Animate scene** in the card's settings to keep it still. The scene is only drawn as often as its motion needs, 10 to 20 times a second, and stops while the card is off screen, under the screensaver or when Android's animations are off. See [Cards](https://github.com/jxlarrea/kiosk-satellite/blob/main/docs/native-dashboards.md#cards).
 - **Transition for lights on native dashboards (#2123).** A light changed from a native dashboard jumped to its new brightness or color, and no card had a way to ask for a fade. **Transition** under **Controls** in a Light card's settings sets how many seconds the light takes to change from its power button, its slider and the more info it opens. A Tile or a Button card with a light has it under **Actions**. In a dashboard's code the key is `transition` and any card takes it. See [Cards](https://github.com/jxlarrea/kiosk-satellite/blob/main/docs/native-dashboards.md#cards).
 - **Selects on the Light card (#2122).** The presets of a WLED light are a select in Home Assistant and had no place on the Light card. **Scenes** in the card's settings now also takes selects and input selects. Each one is a chip with a drop arrow beside the scene chips. It shows the option picked and a tap opens the list of the others. With no option picked it shows the name of the select. Existing cards look the same. See [Cards](https://github.com/jxlarrea/kiosk-satellite/blob/main/docs/native-dashboards.md#cards).
 
 ### Changed
 - **Lights fade over 2 seconds on native dashboards (#2123).** Every change to a light from a native dashboard now has a 2 second transition: on and off, brightness, color and color temperature, from any card and from more info. A light that cannot fade changes at once, as before. Set **Transition** to **Off** on a card to send none. An action that calls a light with its own `transition` keeps it.
+- **Lightning behind the clouds.** The bolts in the weather scene of the Clock and weather card were drawn over the clouds. They now come out from behind them and are a little longer.
 - **Scene chips in the colors of the skin.** The icon of a scene chip on a Light card had the same color in every skin. It now has the skin's own color of that name, as the icon of a Tile card does. Linen has its muted colors.
 
 ### Fixed

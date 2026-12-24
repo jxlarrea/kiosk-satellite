@@ -741,6 +741,7 @@
   "nativeDashboardsGraphRangeTo": "Intervallo a",
   "nativeDashboardsGraphRangeName": "Nome dell'intervallo",
   "nativeDashboardsWeatherScene": "Scena meteo",
+  "nativeDashboardsWeatherSceneAnimate": "Anima scena",
   "nativeDashboardsButtonBadge": "Entità del badge",
   "nativeDashboardsButtonBadgeHint": "Mostra quante sono accese",
   "nativeDashboardsFeatureTextInput": "Input di testo",

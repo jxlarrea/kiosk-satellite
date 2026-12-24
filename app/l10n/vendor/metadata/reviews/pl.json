@@ -38211,5 +38211,11 @@
     "translation": "9dd3bf78c01b10342280470a8a149062653a411e8dad8f7d866fab6659caefbf",
     "author": "Xavier Larrea",
     "ownerAuthored": true
+  },
+  "nativeDashboardsWeatherSceneAnimate": {
+    "source": "0e235f5775ecdf691cb08941d1969fbc16d15910338fb0111457b62804a6a77f",
+    "translation": "ca488d2b3f18041dbf874047750c8e77bea59e1f86edf328dc0f12484acdd49e",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
   }
 }

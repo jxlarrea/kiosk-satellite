@@ -156,6 +156,8 @@ The Clock and weather card lists the days of the weather entity's daily forecast
 
 **Weather scene** in the Clock and weather card's settings puts the time over a drawn sky across the top of the card, with the weather now under it in words. Each weather condition has its own sky at dawn, by day, at dusk and at night. The time of day comes from Home Assistant's `sun.sun` or from the kiosk's clock without it. The skies are dimmer in the dark theme.
 
+The sky moves: clouds drift, rain, snow and hail fall, stars twinkle and lightning strikes now and then. Turn off **Animate scene** under **Weather scene** to keep it still. The scene is drawn 10 to 20 times a second depending on the weather, and less often on a kiosk with a slow GPU. It stops while the card is off screen, under the screensaver or when Android's animations are off. In a dashboard's code `weather_scene_animation: false` keeps it still.
+
 The Digital clock card centers its title, its time and its date. **Alignment** in its settings puts all three on the **Left** or the **Right** edge of the card, such as a large clock on the left of a view with the weather on its right.
 
 **Time format** in the Digital clock card's settings writes the time in 24 hours, in 12 hours or in 12 hours without AM/PM. The card follows the kiosk's own format until you pick one. With **Show date** on, **Date format** has these choices:

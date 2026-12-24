@@ -741,6 +741,7 @@
   "nativeDashboardsGraphRangeTo": "Zakres do",
   "nativeDashboardsGraphRangeName": "Nazwa zakresu",
   "nativeDashboardsWeatherScene": "Scena pogodowa",
+  "nativeDashboardsWeatherSceneAnimate": "Animuj scenę",
   "nativeDashboardsButtonBadge": "Encje plakietki",
   "nativeDashboardsButtonBadgeHint": "Pokazuje, ile jest włączonych",
   "nativeDashboardsFeatureTextInput": "Wprowadzanie tekstu",

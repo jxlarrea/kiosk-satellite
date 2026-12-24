@@ -741,6 +741,7 @@
   "nativeDashboardsGraphRangeTo": "Tartomány vége",
   "nativeDashboardsGraphRangeName": "Tartomány neve",
   "nativeDashboardsWeatherScene": "Időjárási jelenet",
+  "nativeDashboardsWeatherSceneAnimate": "Jelenet animálása",
   "nativeDashboardsButtonBadge": "Jelvény entitásai",
   "nativeDashboardsButtonBadgeHint": "Megmutatja, hány van bekapcsolva",
   "nativeDashboardsFeatureTextInput": "Szövegbevitel",

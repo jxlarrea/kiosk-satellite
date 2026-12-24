@@ -33,7 +33,8 @@ uniform float uProbe;
 uniform vec2 uFlat;
 // 1 where the sharp picture is art under the glass, such as a sky: it is
 // drawn as it is, with only the light on the bevel and the rim over it.
-// Bent and tinted, its crisp shapes would break up at the rim.
+// Bent and tinted, its crisp shapes would break up at the rim. 2 leaves the
+// art out and draws only that light, to lay over art that moves.
 uniform float uArt;
 uniform sampler2D uSharp;
 uniform sampler2D uSoft;
@@ -122,7 +123,7 @@ void main() {
       : (q.x > q.y ? vec2(1., 0.) : vec2(0., 1.)));
   float along = clamp(depth / bevel, 0., 1.);
   float lens = 1. - sqrt(along * (2. - along));
-  float pull = bevel * .9 * lens * (1. - uArt);
+  float pull = bevel * .9 * lens * (1. - min(uArt, 1.));
   // The bevel shows the scene from further in: squeezed, turned over in
   // the last stretch before the rim, and with blue bent further than red.
   vec2 view = uPlace.xy + (local - normal * pull) * uPlace.zw;
@@ -156,12 +157,17 @@ void main() {
   // The bevel is in its own shade just inside the lit rim, and across the
   // pane the light it gathered pools warm inside the far rim.
   float shade = exp(-pow((depth - 4.5) / 4., 2.));
-  color *= 1. - .14 * shade * lit * day;
-  color += vec3(1., .95, .88) * .18 * lens * lens * back * light;
+  float dim = .14 * shade * lit * day;
+  vec3 bright = vec3(1., .95, .88) * .18 * lens * lens * back * light;
   // The rim catches the light: a thin line all around, bright where it
   // faces the light and with an echo across from it.
   float line = exp(-pow(max(-dist, 0.) / 1.3, 2.));
   float shine = .25 + .75 * pow(lit, 1.5) + .4 * pow(back, 1.5);
-  color += vec3(.5) * line * shine * light;
+  bright += vec3(.5) * line * shine * light;
+  if (uArt > 1.5) {
+    fragColor = vec4(bright, dim) * cover;
+    return;
+  }
+  color = color * (1. - dim) + bright;
   fragColor = vec4(clamp(color, 0., 1.) * cover, cover);
 }
