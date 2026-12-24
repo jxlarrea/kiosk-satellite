@@ -16,7 +16,8 @@ import 'settings_schema.dart';
 /// The Light card: a room's lights on one card, as the light control card
 /// people build from Mushroom cards. The light's icon and name over a wide
 /// slider filled in the light's own color, an extra button (such as an
-/// Adaptive Lighting switch) and a power button beside the name, color
+/// Adaptive Lighting switch or the presets of a WLED light) and a power
+/// button beside the name, color
 /// temperature and color buttons that turn the slider into a warm to cool
 /// or a hue slider, and a row of scene chips under it. Without its slider
 /// it is one row, as a tile.
@@ -63,8 +64,44 @@ List<Map<String, Object?>> lightScenes(DashboardCard card) => [
 /// Whether a row of a Light card's `scenes` is a select or an input select.
 bool lightSceneIsSelect(Map<String, Object?> row) {
   final id = row['entity'];
-  return id is String &&
-      (id.startsWith('select.') || id.startsWith('input_select.'));
+  return id is String && _isSelectId(id);
+}
+
+bool _isSelectId(String id) =>
+    id.startsWith('select.') || id.startsWith('input_select.');
+
+/// Opens the list of the options of the select [s] beside the widget of
+/// [context] and picks the one tapped.
+Future<void> _pickFrom(
+  BuildContext context,
+  CardScope scope,
+  EntityState s, {
+  bool alignRight = false,
+}) async {
+  final picked = await showSkinMenu(
+    context,
+    scope,
+    options: selectOptions(s),
+    current: s.pickedOption,
+    alignRight: alignRight,
+  );
+  if (picked != null) pickSelectOption(scope, s, picked);
+}
+
+/// How large [text] draws on one line in [style].
+Size _lineSize(BuildContext context, String text, TextStyle style) {
+  final painter = TextPainter(
+    text: TextSpan(
+      text: text,
+      style: DefaultTextStyle.of(context).style.merge(style),
+    ),
+    textDirection: TextDirection.ltr,
+    textScaler: MediaQuery.textScalerOf(context),
+    maxLines: 1,
+  )..layout();
+  final size = painter.size;
+  painter.dispose();
+  return size;
 }
 
 /// The share of the chips' row a select's chip may take, so a long option
@@ -247,6 +284,10 @@ class _LightCardState extends State<LightCard> {
           required VoidCallback? onTap,
           bool circle = true,
           double? size,
+          // A button that opens a list is never lit: its icon's color,
+          // and the option picked for a screen reader.
+          Color? listIcon,
+          String? option,
         }) {
           // The header's power and extra buttons a little smaller than
           // the header, their icons the size of the slider's buttons'.
@@ -254,8 +295,9 @@ class _LightCardState extends State<LightCard> {
           final box = Size.square(d);
           return Semantics(
             button: true,
-            toggled: lit,
+            toggled: listIcon == null ? lit : null,
             label: label,
+            value: option,
             child: SizedBox.square(
               dimension: d,
               child: LiftedControl(
@@ -290,7 +332,7 @@ class _LightCardState extends State<LightCard> {
                             ? t.wood
                                   ? ctl.onIcon(accent)
                                   : accent
-                            : ctl.mutedIcon,
+                            : listIcon ?? ctl.mutedIcon,
                         fallback: Icons.circle_outlined,
                       ),
                     ),
@@ -302,6 +344,15 @@ class _LightCardState extends State<LightCard> {
         }
 
         final extra = textOf(card.config['toggle_entity']);
+        final select = extra != null && _isSelectId(extra) ? extra : null;
+        // No name with Show name off or a `name` of no text. The buttons
+        // keep their place, and their labels still say the name.
+        final title = Text(
+          showsOwnName(card.config) ? name : '',
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: scope.titleText,
+        );
         return Opacity(
           opacity: unavailable ? .5 : 1,
           child: CardShell(
@@ -361,16 +412,15 @@ class _LightCardState extends State<LightCard> {
                                   ),
                                   SizedBox(width: m.inset),
                                   Expanded(
-                                    // No name with Show name off or a
-                                    // `name` of no text. The buttons
-                                    // keep their place, and their labels
-                                    // still say the name.
-                                    child: Text(
-                                      showsOwnName(card.config) ? name : '',
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: scope.titleText,
-                                    ),
+                                    child: select == null
+                                        ? title
+                                        : _TitleWithOption(
+                                            select: select,
+                                            title: title,
+                                            named: showsOwnName(card.config),
+                                            height: header,
+                                            scope: scope,
+                                          ),
                                   ),
                                 ],
                               ),
@@ -383,26 +433,63 @@ class _LightCardState extends State<LightCard> {
                             valueListenable: scope.manager.entities.watch(
                               extra,
                             ),
-                            builder: (context, x, _) => roundButton(
-                              icon:
-                                  textOf(card.config['toggle_icon']) ??
-                                  x?.icon ??
-                                  domainIcon(x),
-                              lit: entityIsActive(x),
-                              accent:
-                                  settingColor(card.config['toggle_color']) ??
-                                  const Color(0xFFFFC107),
-                              label: scope.nameOf(x) ?? extra,
-                              onTap: x == null || x.unavailable
-                                  ? null
-                                  : scope.tapped(
-                                      () => unawaited(
-                                        scope.run(const {
-                                          'action': 'toggle',
-                                        }, entity: extra),
+                            builder: (context, x, _) {
+                              final own = textOf(card.config['toggle_icon']);
+                              if (select != null) {
+                                final option = x?.pickedOption;
+                                final down =
+                                    x == null ||
+                                    x.unavailable ||
+                                    selectOptions(x).isEmpty;
+                                return Opacity(
+                                  opacity: down ? .5 : 1,
+                                  child: roundButton(
+                                    icon:
+                                        own ??
+                                        x?.icon ??
+                                        'mdi:format-list-bulleted',
+                                    lit: false,
+                                    accent: t.text,
+                                    listIcon:
+                                        t.namedColor(
+                                          card.config['toggle_color'],
+                                        ) ??
+                                        (option == null
+                                            ? ctl.mutedIcon
+                                            : t.text),
+                                    label: scope.nameOf(x) ?? select,
+                                    option: option,
+                                    onTap: down
+                                        ? null
+                                        : () => unawaited(
+                                            _pickFrom(
+                                              context,
+                                              scope,
+                                              x,
+                                              alignRight: true,
+                                            ),
+                                          ),
+                                  ),
+                                );
+                              }
+                              return roundButton(
+                                icon: own ?? x?.icon ?? domainIcon(x),
+                                lit: entityIsActive(x),
+                                accent:
+                                    settingColor(card.config['toggle_color']) ??
+                                    const Color(0xFFFFC107),
+                                label: scope.nameOf(x) ?? extra,
+                                onTap: x == null || x.unavailable
+                                    ? null
+                                    : scope.tapped(
+                                        () => unawaited(
+                                          scope.run(const {
+                                            'action': 'toggle',
+                                          }, entity: extra),
+                                        ),
                                       ),
-                                    ),
-                            ),
+                              );
+                            },
                           ),
                         ],
                         if (card.config['show_power'] != false) ...[
@@ -531,6 +618,53 @@ class _LightCardState extends State<LightCard> {
   }
 }
 
+/// The name of a Light card over the option picked in the select on its
+/// extra button. The header keeps its height, so at a Text scale where two
+/// lines do not fit the name stands alone.
+class _TitleWithOption extends StatelessWidget {
+  const _TitleWithOption({
+    required this.select,
+    required this.title,
+    required this.named,
+    required this.height,
+    required this.scope,
+  });
+
+  final String select;
+  final Text title;
+
+  /// Whether [title] says a name. The option has the line without one.
+  final bool named;
+  final double height;
+  final CardScope scope;
+
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder<EntityState?>(
+    valueListenable: scope.manager.entities.watch(select),
+    builder: (context, s, _) {
+      final option = s?.pickedOption;
+      if (option == null) return title;
+      final style = scope.secondaryText;
+      final line = Text(
+        option,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: style,
+      );
+      if (!named) return line;
+      final both =
+          _lineSize(context, title.data!, scope.titleText).height +
+          _lineSize(context, option, style).height;
+      if (both > height) return title;
+      return Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [title, line],
+      );
+    },
+  );
+}
+
 /// The wide slider of a Light card: the brightness filled in the light's
 /// color, or the warm to cool or hue range with a knob at the value.
 class _LightSlider extends StatelessWidget {
@@ -635,29 +769,12 @@ class _LightSlider extends StatelessWidget {
                       width: w,
                       height: h,
                       child: range == null && lit
-                          ? Align(
-                              alignment: Alignment.centerLeft,
-                              child: Padding(
-                                // Past the fill's edge while it is too short
-                                // to hold the words.
-                                padding: EdgeInsets.only(
-                                  left: value * w < 60 ? value * w + 10 : 16,
-                                ),
-                                child: Text(
-                                  '$pct%',
-                                  style: TextStyle(
-                                    fontSize: scope.metrics.name,
-                                    fontWeight: FontWeight.w600,
-                                    // On the fill once it reaches past the
-                                    // words, else on the track.
-                                    color: value * w < 60 || t.linen
-                                        ? t.text
-                                        : shine.computeLuminance() > .45
-                                        ? Colors.black.withValues(alpha: .62)
-                                        : Colors.white,
-                                  ),
-                                ),
-                              ),
+                          ? _SliderLabel(
+                              text: '$pct%',
+                              fill: value * w,
+                              width: w,
+                              shine: shine,
+                              scope: scope,
                             )
                           : null,
                     ),
@@ -667,6 +784,73 @@ class _LightSlider extends StatelessWidget {
             ),
           );
         },
+      ),
+    );
+  }
+}
+
+/// The percentage on a Light card's slider, always on one line. It stands
+/// on the fill, or past the fill's edge while the fill is too short to hold
+/// it. A slider too narrow for either has it across the edge, each part in
+/// the color that reads on what is under it. One narrower than the words
+/// has none.
+class _SliderLabel extends StatelessWidget {
+  const _SliderLabel({
+    required this.text,
+    required this.fill,
+    required this.width,
+    required this.shine,
+    required this.scope,
+  });
+
+  final String text;
+
+  /// How far the fill reaches, and the slider's width.
+  final double fill;
+  final double width;
+  final Color shine;
+  final CardScope scope;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = scope.theme;
+    final style = TextStyle(
+      fontSize: scope.metrics.name,
+      fontWeight: FontWeight.w600,
+    );
+    final words = _lineSize(context, text, style).width;
+    if (words > width) return const SizedBox.shrink();
+    final past = fill < 60 && fill + 10 + words + 4 <= width;
+    final left = past ? fill + 10 : math.min(16.0, (width - words) / 2);
+    final onTrack = t.text;
+    final onFill = t.linen
+        ? t.text
+        : shine.computeLuminance() > .45
+        ? Colors.black.withValues(alpha: .62)
+        : Colors.white;
+    Widget label(Color color, {List<Shadow>? shadows}) => Text(
+      text,
+      maxLines: 1,
+      softWrap: false,
+      style: style.copyWith(color: color, shadows: shadows),
+    );
+    final edge = (fill - left) / words;
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: Padding(
+        padding: EdgeInsets.only(left: left),
+        child: edge <= 0
+            ? label(onTrack)
+            : edge >= 1 || onFill == onTrack
+            ? label(onFill)
+            : ShaderMask(
+                blendMode: BlendMode.srcIn,
+                shaderCallback: (box) => LinearGradient(
+                  colors: [onFill, onFill, onTrack, onTrack],
+                  stops: [0, edge, edge, 1],
+                ).createShader(box),
+                child: label(Colors.white, shadows: const []),
+              ),
       ),
     );
   }
@@ -852,17 +1036,7 @@ class _SelectChip extends StatelessWidget {
           ),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
-            onTap: down
-                ? null
-                : () async {
-                    final picked = await showSkinMenu(
-                      context,
-                      scope,
-                      options: options,
-                      current: option,
-                    );
-                    if (picked != null) pickSelectOption(scope, s, picked);
-                  },
+            onTap: down ? null : () => unawaited(_pickFrom(context, scope, s)),
             child: Padding(
               // Less room after the arrow, which has its own around it.
               padding: EdgeInsets.only(left: h * .36, right: h * .14),

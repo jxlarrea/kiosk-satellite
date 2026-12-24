@@ -3328,6 +3328,9 @@ class _CheckboxPainter extends CustomPainter {
 /// manager says what it was opened over changed or is covered
 /// ([NativeDashboardManager.closeOptionList]), and when the widget of
 /// [context] is gone, as its card is once a condition hides it.
+///
+/// The list lines up with the left edge of the widget, or with its right
+/// edge with [alignRight], for a button at the right end of a card.
 Future<String?> showSkinMenu(
   BuildContext context,
   CardScope scope, {
@@ -3335,6 +3338,7 @@ Future<String?> showSkinMenu(
   String? current,
   String Function(String option)? label,
   String? Function(String option)? icon,
+  bool alignRight = false,
 }) {
   final box = context.findRenderObject() as RenderBox?;
   final navigator = Navigator.of(context);
@@ -3359,6 +3363,7 @@ Future<String?> showSkinMenu(
       current: current,
       label: label ?? (o) => o,
       icon: icon,
+      alignRight: alignRight,
     ),
     transitionsBuilder: (context, animation, _, child) =>
         FadeTransition(opacity: animation, child: child),
@@ -3391,6 +3396,7 @@ class _SkinMenu extends StatelessWidget {
     required this.current,
     required this.label,
     required this.icon,
+    required this.alignRight,
   });
 
   final CardScope scope;
@@ -3399,6 +3405,7 @@ class _SkinMenu extends StatelessWidget {
   final String? current;
   final String Function(String option) label;
   final String? Function(String option)? icon;
+  final bool alignRight;
 
   static const _row = 48.0;
 
@@ -3430,7 +3437,10 @@ class _SkinMenu extends StatelessWidget {
       math.max(anchor.width, 200.0),
       math.min(360.0, screen.width - 16),
     );
-    final left = anchor.left.clamp(8.0, screen.width - width - 8);
+    final left = (alignRight ? anchor.right - width : anchor.left).clamp(
+      8.0,
+      screen.width - width - 8,
+    );
     // Under the anchor when it fits, else over it when it fits there.
     // On a short screen such as an Echo Show 5 where neither side alone can
     // hold a menu, let it overlap the anchor so the whole list still fits.

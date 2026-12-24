@@ -6,6 +6,10 @@ All notable changes to Kiosk Satellite are documented here. Full release notes f
 
 ### Added
 - **Echo (2nd gen) guide.** A new [Echo (2nd gen)](https://github.com/jxlarrea/kiosk-satellite/blob/main/docs/echo-2nd-gen.md) guide covers the Kiosk Satellite Edition image for the 2017 Echo (`radar`, model XC56PY): setup, the wake word engines, the microphone gain, the equalizer, the buttons, the light ring and system updates.
+- **Presets on the extra button of the Light card (#2136).** A select among the scene chips makes the Light card taller. **Extra button** in the card's settings now also takes a select or an input select, such as the presets of a WLED light. Its button beside the power button opens the list of options. The option picked shows under the light's name and the card keeps its height. See [Cards](https://github.com/jxlarrea/kiosk-satellite/blob/main/docs/native-dashboards.md#cards).
+
+### Fixed
+- **Percentage on two lines on a narrow Light card.** On a Light card half a section wide on a small screen, the brightness on the slider could wrap with the % sign under the number. It now stays on one line and moves onto the filled part when there is no room beside it. A slider too narrow for the number shows none.
 
 ## v2026.12.34 - 2026-12-24
 
