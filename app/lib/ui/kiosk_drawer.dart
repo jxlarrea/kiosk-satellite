@@ -850,7 +850,6 @@ extension _MenuView on KioskDrawer {
             // between sections.
             final afterHeader = compact ? 18.0 : 32.0;
             final betweenSections = compact ? 16.0 : 28.0;
-            const headingHeight = 28.0;
             const footHeight = 40.0;
             final titleStyle =
                 (compact
@@ -875,6 +874,16 @@ extension _MenuView on KioskDrawer {
               return height;
             }
 
+            final headingStyle = theme.textTheme.labelMedium?.copyWith(
+              color: scheme.onSurfaceVariant,
+              fontWeight: FontWeight.w600,
+              letterSpacing: 1,
+            );
+            // The line of the heading and the room under it.
+            final headingHeight = math.max(
+              28.0,
+              lineHeight('Hg', headingStyle) + 12,
+            );
             // Large system text needs more than the usual header.
             final headerHeight = math.max(
               wide ? (compact ? 48.0 : 64.0) : 56.0,
@@ -889,11 +898,7 @@ extension _MenuView on KioskDrawer {
                 alignment: Alignment.topLeft,
                 child: Text(
                   text.toUpperCase(),
-                  style: theme.textTheme.labelMedium?.copyWith(
-                    color: scheme.onSurfaceVariant,
-                    fontWeight: FontWeight.w600,
-                    letterSpacing: 1,
-                  ),
+                  style: headingStyle,
                 ),
               ),
             );

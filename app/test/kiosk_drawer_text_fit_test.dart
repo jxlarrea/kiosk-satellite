@@ -96,6 +96,17 @@ void main() {
           reason: name,
         );
       }
+      // The section headings keep their distance from what they are over.
+      final heading = tester.getRect(find.text('OPEN'));
+      final below = tester.getRect(
+        find
+            .ancestor(
+              of: find.text('Settings'),
+              matching: find.byType(Material),
+            )
+            .first,
+      );
+      expect(below.top - heading.bottom, greaterThanOrEqualTo(11));
       // The header and the pills overflow when they are too short.
       expect(tester.takeException(), isNull);
     });
