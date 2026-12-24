@@ -2805,6 +2805,7 @@ class _ClockWeatherCardState extends State<ClockWeatherCard> {
     required String? condition,
     required SkyTime time,
     required String current,
+    required BorderRadius sceneRadius,
     required Widget child,
   }) {
     if (!z.weatherScene) {
@@ -2822,7 +2823,10 @@ class _ClockWeatherCardState extends State<ClockWeatherCard> {
             condition: shown,
             time: time,
             dark: t.dark,
-            animate: config['weather_scene_animation'] != false,
+            animate:
+                !widget.scope.preview &&
+                config['weather_scene_animation'] != false,
+            borderRadius: sceneRadius,
           ),
         ),
         Positioned(
@@ -2965,13 +2969,31 @@ class _ClockWeatherCardState extends State<ClockWeatherCard> {
         final temperatures = [
           for (final d in days) ...[deg(d.low), deg(d.high)],
         ];
+        final localClip =
+            !widget.card.bare &&
+            !t.glass &&
+            !t.wood &&
+            t.skin?.material == null &&
+            !t.sketch;
+        final ownCorners = localClip && cardRoundsOwnCorners(context);
+        final cardCorner = Radius.circular(m.radius);
+        final cardRadius = ownCorners
+            ? BorderRadius.all(cardCorner)
+            : BorderRadius.zero;
+        final sceneRadius = !ownCorners
+            ? BorderRadius.zero
+            : z.rows == 0
+            ? cardRadius
+            : BorderRadius.vertical(top: cardCorner);
         return CardShell(
           scope: scope,
+          clip: !localClip,
           child: Material(
             type: MaterialType.transparency,
             // A tap and a hold run the card's actions, more info on the
             // weather by default.
             child: InkWell(
+              borderRadius: ownCorners ? cardRadius : null,
               onTap: runCardAction(
                 scope,
                 tapAction(widget.card, _entity),
@@ -2990,6 +3012,7 @@ class _ClockWeatherCardState extends State<ClockWeatherCard> {
                   DateTime.now(),
                   condition: condition,
                 ),
+                sceneRadius: sceneRadius,
                 current: [
                   if (z.weather && condition != null) ...[
                     scope.manager.stateWord('weather', condition),

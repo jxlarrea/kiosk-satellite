@@ -754,6 +754,13 @@ class CardShell extends StatelessWidget {
   }
 }
 
+/// Whether a card rounds its own corners rather than standing inside a
+/// framed stack whose outer card already clips it.
+bool cardRoundsOwnCorners(BuildContext context) {
+  final frame = context.getInheritedWidgetOfExactType<_InFrame>();
+  return frame == null || frame.corners;
+}
+
 /// Marks the cards of a stack drawn as one card: each leaves out the card
 /// behind it, as the stack's frame is. A card with Show card background
 /// off leaves its own out the same way.

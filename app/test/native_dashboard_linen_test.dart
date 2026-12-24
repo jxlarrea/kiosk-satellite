@@ -1667,6 +1667,19 @@ void main() {
           expect(tester.takeException(), isNull);
           expect(weatherScenesMoving, 1);
         }
+        // Default and Linen cards clip the sky inside its own boundary
+        // instead of wrapping the whole card in a composited ClipRRect.
+        for (final skin in ['default', 'linen']) {
+          await pump(tester, moving, width: 420, skin: skin, laidOut: true);
+          expect(
+            find.descendant(
+              of: find.byType(DashboardCardView),
+              matching: find.byType(ClipRRect),
+            ),
+            findsNothing,
+            reason: skin,
+          );
+        }
         await tester.pumpWidget(const SizedBox());
         expect(weatherScenesMoving, 0);
       });

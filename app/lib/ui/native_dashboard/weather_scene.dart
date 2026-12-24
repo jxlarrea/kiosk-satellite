@@ -48,6 +48,7 @@ class WeatherScene extends StatelessWidget {
     required this.time,
     required this.dark,
     this.animate = false,
+    this.borderRadius = BorderRadius.zero,
   });
 
   /// Home Assistant's weather condition, or null for a few clouds.
@@ -60,6 +61,10 @@ class WeatherScene extends StatelessWidget {
   /// Whether the sky moves: clouds drift, rain and snow fall. It holds
   /// still while Android's animations are off.
   final bool animate;
+
+  /// Corner rounding applied inside the scene's own repaint boundary when
+  /// the hosting card skips an outer composited clip layer.
+  final BorderRadius borderRadius;
 
   /// The color for words on the scene: dark or white, by its sky.
   static Color ink(String? condition, SkyTime time, bool dark) =>
@@ -74,13 +79,15 @@ class WeatherScene extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final painter = _ScenePainter(_known(condition), time, dark);
+    final glass = GlassScene.maybeOf(context) != null;
+    final corners = glass ? BorderRadius.zero : borderRadius;
+    final painter = _ScenePainter(_known(condition), time, dark, corners);
     return ExcludeSemantics(
       child: animate && !MediaQuery.disableAnimationsOf(context)
-          ? _MovingScene(painter)
+          ? _MovingScene(painter, ratio: MediaQuery.devicePixelRatioOf(context))
           // On a glass card the sky is under the glass, which has its edges
           // all around the card then and not just below the sky.
-          : GlassScene.maybeOf(context) != null
+          : glass
           ? UnderGlass(painter: painter)
           : RepaintBoundary(
               child: CustomPaint(
@@ -119,10 +126,11 @@ int weatherSceneRefreshes(String condition, double hertz, double cost) =>
 /// A scene in motion. It stops where it is while its view is offstage or
 /// under a screensaver and while its card is scrolled out of the view.
 class _MovingScene extends StatefulWidget {
-  const _MovingScene(this.still);
+  const _MovingScene(this.still, {required this.ratio});
 
   /// The same scene holding still.
   final _ScenePainter still;
+  final double ratio;
 
   @override
   State<_MovingScene> createState() => _MovingSceneState();
@@ -131,10 +139,15 @@ class _MovingScene extends StatefulWidget {
 class _MovingSceneState extends State<_MovingScene> {
   /// The seconds the scene has moved for.
   final _seconds = ValueNotifier<double>(0);
-  late _MovingPainter _painter = _MovingPainter(widget.still, _seconds);
+  late _MovingPainter _painter = _MovingPainter(
+    widget.still,
+    _seconds,
+    widget.ratio,
+  );
   Timer? _wait;
   int? _frame;
   Duration? _last;
+  ScrollableState? _scrollable;
   ScrollPosition? _scroll;
   bool _shown = false;
 
@@ -144,7 +157,8 @@ class _MovingSceneState extends State<_MovingScene> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final scroll = Scrollable.maybeOf(context)?.position;
+    _scrollable = Scrollable.maybeOf(context);
+    final scroll = _scrollable?.position;
     if (scroll != _scroll) {
       _scroll?.removeListener(_resume);
       _scroll = scroll?..addListener(_resume);
@@ -168,7 +182,9 @@ class _MovingSceneState extends State<_MovingScene> {
 
   /// Whether any of the scene is inside the view that scrolls it.
   bool get _inSight {
-    final view = Scrollable.maybeOf(context)?.context.findRenderObject();
+    final scrollable = _scrollable;
+    if (scrollable == null || !scrollable.mounted) return true;
+    final view = scrollable.context.findRenderObject();
     final box = context.findRenderObject();
     if (view is! RenderBox || box is! RenderBox) return true;
     return (Offset.zero & view.size).overlaps(
@@ -183,9 +199,11 @@ class _MovingSceneState extends State<_MovingScene> {
   void didUpdateWidget(_MovingScene old) {
     super.didUpdateWidget(old);
     _resume();
-    if (!widget.still.shouldRepaint(old.still)) return;
+    if (!widget.still.shouldRepaint(old.still) && old.ratio == widget.ratio) {
+      return;
+    }
     _painter.dispose();
-    _painter = _MovingPainter(widget.still, _seconds);
+    _painter = _MovingPainter(widget.still, _seconds, widget.ratio);
   }
 
   @override
@@ -236,8 +254,9 @@ class _MovingSceneState extends State<_MovingScene> {
       final passed = (now - last).inMicroseconds / 1e6;
       _seconds.value += passed.clamp(0.0, .2);
     }
-    // Wakes between two refreshes of the screen, half of one before the
-    // one it is for, so the pictures are evenly apart.
+    // Wakes between two refreshes of the screen, three quarters of one
+    // before the one it is for so frame dispatch and timer jitter do not
+    // slip past it to the next refresh.
     final rate = View.of(context).display.refreshRate;
     final hertz = rate.isFinite && rate >= 24 ? rate : 60.0;
     final refreshes = weatherSceneRefreshes(
@@ -245,8 +264,12 @@ class _MovingSceneState extends State<_MovingScene> {
       hertz,
       _cost,
     );
+    if (refreshes <= 1) {
+      _request();
+      return;
+    }
     _wait = Timer(
-      Duration(microseconds: ((refreshes - .5) * 1e6 / hertz).round()),
+      Duration(microseconds: ((refreshes - .75) * 1e6 / hertz).round()),
       _request,
     );
   }
@@ -497,20 +520,29 @@ final _Cloud _small = (
 );
 
 class _ScenePainter extends CustomPainter {
-  const _ScenePainter(this.condition, this.time, this.dark);
+  const _ScenePainter(
+    this.condition,
+    this.time,
+    this.dark, [
+    this.borderRadius = BorderRadius.zero,
+  ]);
 
   final String condition;
   final SkyTime time;
   final bool dark;
+  final BorderRadius borderRadius;
 
   @override
   void paint(Canvas canvas, Size size) {
     if (size.width <= 0 || size.height <= 0) return;
     final scale = size.height / _Scene.h;
-    canvas
-      ..save()
-      ..clipRect(Offset.zero & size)
-      ..scale(scale);
+    canvas.save();
+    if (borderRadius == BorderRadius.zero) {
+      canvas.clipRect(Offset.zero & size);
+    } else {
+      canvas.clipRRect(borderRadius.toRRect(Offset.zero & size));
+    }
+    canvas.scale(scale);
     _Scene(
       canvas,
       size.width / scale,
@@ -524,36 +556,51 @@ class _ScenePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_ScenePainter old) =>
-      old.condition != condition || old.time != time || old.dark != dark;
+      old.condition != condition ||
+      old.time != time ||
+      old.dark != dark ||
+      old.borderRadius != borderRadius;
 }
 
 /// Draws [still] as it is after [seconds] of motion.
 class _MovingPainter extends CustomPainter {
-  _MovingPainter(this.still, this.seconds) : super(repaint: seconds);
+  _MovingPainter(this.still, this.seconds, this.ratio)
+    : super(repaint: seconds);
 
   final _ScenePainter still;
   final ValueNotifier<double> seconds;
+  final double ratio;
   _Scene? _scene;
+  double _density = 0;
 
   @override
   void paint(Canvas canvas, Size size) {
     if (size.width <= 0 || size.height <= 0) return;
     final scale = size.height / _Scene.h, w = size.width / scale;
+    final density = math
+        .min(scale * math.min(ratio, 2.25), 2048 / math.max(w, _Scene.h))
+        .clamp(.5, 4.0)
+        .toDouble();
     var scene = _scene;
-    if (scene == null || scene.w != w) {
+    if (scene == null || scene.w != w || (_density - density).abs() > .01) {
       scene?.dispose();
+      _density = density;
       scene = _scene = _Scene.moving(
         w,
+        density,
         still.condition,
         still.time,
         still.dark,
         _Tones.of(still.condition, still.time, still.dark),
       );
     }
-    canvas
-      ..save()
-      ..clipRect(Offset.zero & size)
-      ..scale(scale);
+    canvas.save();
+    if (still.borderRadius == BorderRadius.zero) {
+      canvas.clipRect(Offset.zero & size);
+    } else {
+      canvas.clipRRect(still.borderRadius.toRRect(Offset.zero & size));
+    }
+    canvas.scale(scale);
     scene.play(canvas, seconds.value);
     canvas.restore();
   }
@@ -583,95 +630,242 @@ double _soft(double v) {
   return k * k * (3 - 2 * k);
 }
 
-/// The small shapes of a moving scene in one mesh, so all of its rain or
-/// its snow is a single draw. Plain colored triangles, which every graphics
-/// driver draws right.
+/// The small shapes of a moving scene in one indexed mesh, so all of its
+/// rain, snow or lightning is a single draw of plain colored triangles.
 class _Mesh {
-  var _points = Float32List(1536);
-  var _colors = Int32List(768);
-  int _count = 0;
+  var _points = Float32List(1024);
+  var _colors = Int32List(512);
+  var _indices = Uint16List(1536);
+  int _vCount = 0;
+  int _iCount = 0;
 
-  void _point(double x, double y, int color) {
-    if (_count == _colors.length) {
-      _points = Float32List(_count * 4)..setAll(0, _points);
-      _colors = Int32List(_count * 2)..setAll(0, _colors);
+  void _ensure(int verts, int indices) {
+    if (_vCount + verts > _colors.length) {
+      var next = _colors.length * 2;
+      while (next < _vCount + verts) {
+        next *= 2;
+      }
+      _points = Float32List(next * 2)..setAll(0, _points);
+      _colors = Int32List(next)..setAll(0, _colors);
     }
-    _points[_count * 2] = x;
-    _points[_count * 2 + 1] = y;
-    _colors[_count++] = color;
-  }
-
-  static const _sides = 12;
-  static final _circle = [
-    for (var i = 0; i <= _sides; i++)
-      Offset.fromDirection(i * 2 * math.pi / _sides),
-  ];
-
-  void disc(double x, double y, double r, int color) {
-    for (var i = 0; i < _sides; i++) {
-      final a = _circle[i], b = _circle[i + 1];
-      _point(x, y, color);
-      _point(x + a.dx * r, y + a.dy * r, color);
-      _point(x + b.dx * r, y + b.dy * r, color);
+    if (_iCount + indices > _indices.length) {
+      var next = _indices.length * 2;
+      while (next < _iCount + indices) {
+        next *= 2;
+      }
+      _indices = Uint16List(next)..setAll(0, _indices);
     }
   }
 
-  /// A line [width] wide with a point at each end.
-  void line(double x, double y, double dx, double dy, double width, int color) {
-    final long = math.sqrt(dx * dx + dy * dy);
-    if (long == 0) return;
-    final half = width / 2;
-    final ax = dx / long * half, ay = dy / long * half;
-    final ex = x + dx, ey = y + dy;
-    final x1 = x - ay, y1 = y + ax, x2 = x + ay, y2 = y - ax;
-    final x3 = ex - ay, y3 = ey + ax, x4 = ex + ay, y4 = ey - ax;
-    _point(x1, y1, color);
-    _point(x2, y2, color);
-    _point(x3, y3, color);
-    _point(x3, y3, color);
-    _point(x2, y2, color);
-    _point(x4, y4, color);
-    _point(x1, y1, color);
-    _point(x2, y2, color);
-    _point(x - ax, y - ay, color);
-    _point(x3, y3, color);
-    _point(x4, y4, color);
-    _point(ex + ax, ey + ay, color);
+  static Float32List _ring(int sides) {
+    final out = Float32List(sides * 2);
+    for (var i = 0; i < sides; i++) {
+      final a = i * 2 * math.pi / sides;
+      out[i * 2] = math.cos(a);
+      out[i * 2 + 1] = math.sin(a);
+    }
+    return out;
   }
 
-  /// A star with four points, its sides curved in.
-  void star(double x, double y, double r, int color) {
-    const side = [
-      (0.0, 1.0),
-      (.0625, .5625),
-      (.25, .25),
-      (.5625, .0625),
-      (1.0, 0.0),
-    ];
-    for (final (sx, sy) in const [(1, 1), (1, -1), (-1, 1), (-1, -1)]) {
-      for (var i = 0; i < 4; i++) {
-        final (ax, ay) = side[i];
-        final (bx, by) = side[i + 1];
-        _point(x, y, color);
-        _point(x + ax * r * sx, y + ay * r * sy, color);
-        _point(x + bx * r * sx, y + by * r * sy, color);
+  static final _oct = _ring(8);
+  static final _dodec = _ring(12);
+  static final _glowRing = _ring(48);
+
+  void _fanRing(
+    double x,
+    double y,
+    double r,
+    Float32List ring,
+    int sides,
+    int centerColor,
+    int edgeColor,
+  ) {
+    _ensure(sides + 1, sides * 3);
+    final pts = _points, cols = _colors, idx = _indices;
+    final base = _vCount;
+    var p = base * 2;
+    pts[p] = x;
+    pts[p + 1] = y;
+    cols[base] = centerColor;
+    p += 2;
+    for (var i = 0; i < sides; i++) {
+      pts[p] = x + ring[i * 2] * r;
+      pts[p + 1] = y + ring[i * 2 + 1] * r;
+      cols[base + 1 + i] = edgeColor;
+      p += 2;
+    }
+    var k = _iCount;
+    for (var i = 0; i < sides; i++) {
+      idx[k] = base;
+      idx[k + 1] = base + 1 + i;
+      idx[k + 2] = base + 1 + (i + 1 == sides ? 0 : i + 1);
+      k += 3;
+    }
+    _vCount = base + sides + 1;
+    _iCount = k;
+  }
+
+  void disc(double x, double y, double r, int color) => r <= 2.2
+      ? _fanRing(x, y, r, _oct, 8, color, color)
+      : _fanRing(x, y, r, _dodec, 12, color, color);
+
+  void glow(double x, double y, double r, int centerColor, int edgeColor) =>
+      _fanRing(x, y, r, _glowRing, 48, centerColor, edgeColor);
+
+  /// A line [len] long along unit vector ([ux], [uy]) with a point at each end.
+  void lineUnit(
+    double x,
+    double y,
+    double ux,
+    double uy,
+    double len,
+    double half,
+    int color,
+  ) {
+    if (len <= 0) return;
+    _ensure(6, 12);
+    final ax = ux * half, ay = uy * half;
+    final ex = x + ux * len, ey = y + uy * len;
+    final pts = _points, cols = _colors, idx = _indices;
+    final b = _vCount;
+    final p = b * 2;
+    pts[p] = x - ay;
+    pts[p + 1] = y + ax;
+    pts[p + 2] = x + ay;
+    pts[p + 3] = y - ax;
+    pts[p + 4] = ex - ay;
+    pts[p + 5] = ey + ax;
+    pts[p + 6] = ex + ay;
+    pts[p + 7] = ey - ax;
+    pts[p + 8] = x - ax;
+    pts[p + 9] = y - ay;
+    pts[p + 10] = ex + ax;
+    pts[p + 11] = ey + ay;
+    for (var i = 0; i < 6; i++) {
+      cols[b + i] = color;
+    }
+    final k = _iCount;
+    idx[k] = b;
+    idx[k + 1] = b + 1;
+    idx[k + 2] = b + 2;
+    idx[k + 3] = b + 2;
+    idx[k + 4] = b + 1;
+    idx[k + 5] = b + 3;
+    idx[k + 6] = b;
+    idx[k + 7] = b + 1;
+    idx[k + 8] = b + 4;
+    idx[k + 9] = b + 2;
+    idx[k + 10] = b + 3;
+    idx[k + 11] = b + 5;
+    _vCount = b + 6;
+    _iCount = k + 12;
+  }
+
+  static final _starPerimeter = () {
+    const side = [(0.0, 1.0), (.0625, .5625), (.25, .25), (.5625, .0625)];
+    final out = Float32List(32);
+    var n = 0;
+    // Walk all four 90-degree rotations so adjacent points form a closed
+    // 16-vertex ring around the center.
+    for (final (qx, qy) in const [(1, 1), (1, -1), (-1, -1), (-1, 1)]) {
+      final swap = qx != qy;
+      for (final (ax, ay) in side) {
+        out[n++] = (swap ? ay : ax) * qx;
+        out[n++] = (swap ? ax : ay) * qy;
       }
     }
+    return out;
+  }();
+
+  /// A star with four points, its sides curved in.
+  void star(double x, double y, double r, int color) =>
+      _fanRing(x, y, r, _starPerimeter, 16, color, color);
+
+  /// A seven-cornered lightning bolt partitioned into five convex triangles.
+  void bolt(double cx, double y, double s, int color) {
+    _ensure(7, 15);
+    final pts = _points, cols = _colors, idx = _indices;
+    final b = _vCount, p = b * 2;
+    pts[p] = cx + 7 * s;
+    pts[p + 1] = y;
+    pts[p + 2] = cx - 9 * s;
+    pts[p + 3] = y + 27 * s;
+    pts[p + 4] = cx;
+    pts[p + 5] = y + 27 * s;
+    pts[p + 6] = cx - 6 * s;
+    pts[p + 7] = y + 52 * s;
+    pts[p + 8] = cx + 14 * s;
+    pts[p + 9] = y + 20 * s;
+    pts[p + 10] = cx + 4 * s;
+    pts[p + 11] = y + 20 * s;
+    pts[p + 12] = cx + 13 * s;
+    pts[p + 13] = y;
+    for (var i = 0; i < 7; i++) {
+      cols[b + i] = color;
+    }
+    final k = _iCount;
+    idx[k] = b;
+    idx[k + 1] = b + 1;
+    idx[k + 2] = b + 2;
+    idx[k + 3] = b;
+    idx[k + 4] = b + 2;
+    idx[k + 5] = b + 5;
+    idx[k + 6] = b;
+    idx[k + 7] = b + 5;
+    idx[k + 8] = b + 6;
+    idx[k + 9] = b + 2;
+    idx[k + 10] = b + 3;
+    idx[k + 11] = b + 4;
+    idx[k + 12] = b + 2;
+    idx[k + 13] = b + 4;
+    idx[k + 14] = b + 5;
+    _vCount = b + 7;
+    _iCount = k + 15;
   }
 
   void draw(Canvas canvas) {
-    if (_count == 0) return;
+    if (_iCount == 0) return;
     final vertices = ui.Vertices.raw(
       VertexMode.triangles,
-      Float32List.sublistView(_points, 0, _count * 2),
-      colors: Int32List.sublistView(_colors, 0, _count),
+      Float32List.sublistView(_points, 0, _vCount * 2),
+      colors: Int32List.sublistView(_colors, 0, _vCount),
+      indices: Uint16List.sublistView(_indices, 0, _iCount),
     );
     canvas.drawVertices(vertices, BlendMode.dst, _paint);
     vertices.dispose();
-    _count = 0;
+    _vCount = 0;
+    _iCount = 0;
   }
 
   static final _paint = Paint();
+}
+
+/// One sprite to pack into a moving scene's atlas before animation begins.
+class _AtlasPart {
+  _AtlasPart(this.bounds, this.sway, void Function() draw) : draws = [draw];
+
+  Rect bounds;
+  final _Sway? sway;
+  final List<void Function()> draws;
+}
+
+/// Consecutive sprites drawn in a single [Canvas.drawRawAtlas] call.
+class _AtlasBatch {
+  _AtlasBatch(this.transforms, this.rects, this.movers);
+
+  final Float32List transforms;
+  final Float32List rects;
+  final List<(int, double, _Sway)> movers;
+
+  static final _paint = Paint()..filterQuality = FilterQuality.low;
+
+  void draw(Canvas canvas, ui.Image atlas, double s) {
+    for (var i = 0; i < movers.length; i++) {
+      final (txIndex, baseLeft, sway) = movers[i];
+      transforms[txIndex] = baseLeft + _swayed(sway, s);
+    }
+    canvas.drawRawAtlas(atlas, transforms, rects, null, null, null, _paint);
+  }
 }
 
 /// A drop, a flake or a stone on its way down a moving scene: where its
@@ -703,66 +897,192 @@ class _Falling {
 class _Scene {
   _Scene(this.canvas, this.w, this.condition, this.time, this.dark, this.t)
     : _aside = ((380 - w) * .7).clamp(0.0, 90.0).toDouble(),
+      _steps = null,
       _parts = null;
 
-  /// A scene to [play]. What only moves as a whole, such as a cloud, is
-  /// drawn once here and moved from then on.
-  _Scene.moving(this.w, this.condition, this.time, this.dark, this.t)
-    : _aside = ((380 - w) * .7).clamp(0.0, 90.0).toDouble(),
+  /// A scene to [play]. What holds still or moves as a whole, such as the
+  /// sky and every cloud, is rasterized once into a shared sprite atlas at
+  /// [density] pixels per scene unit and drawn as textured quads from then on.
+  _Scene.moving(
+    this.w,
+    double density,
+    this.condition,
+    this.time,
+    this.dark,
+    this.t,
+  ) : _aside = ((380 - w) * .7).clamp(0.0, 90.0).toDouble(),
+      _steps = [],
       _parts = [] {
     draw();
+    _bake(density);
+    _steps = null;
   }
 
   static const h = 140.0;
 
   late Canvas canvas;
 
+  /// Intermediate steps collected while building a moving scene: each is an
+  /// [_AtlasPart] or a live `void Function(double s)`.
+  List<Object>? _steps;
+
   /// The parts of a moving scene from back to front, each drawn as it is
   /// after some seconds, or null for a scene that holds still.
   final List<void Function(double s)>? _parts;
-  final _pictures = <ui.Picture>[];
+  ui.Image? _atlas;
   final _mesh = _Mesh();
+  final _fillPaint = Paint();
+  final _strokePaint = Paint()..style = PaintingStyle.stroke;
 
   void play(Canvas on, double s) {
     canvas = on;
-    for (final part in _parts!) {
-      part(s);
+    final parts = _parts!;
+    for (var i = 0; i < parts.length; i++) {
+      parts[i](s);
     }
   }
 
   void dispose() {
-    for (final picture in _pictures) {
-      picture.dispose();
-    }
-    _pictures.clear();
+    _atlas?.dispose();
+    _atlas = null;
   }
 
   /// A part drawn by [draw] that holds still, or that has a [sway] once the
-  /// scene moves.
-  void _part(void Function() draw, [_Sway? sway]) {
-    final parts = _parts;
-    if (parts == null) return draw();
+  /// scene moves. [bounds] is its extent in scene units, or the whole sky
+  /// when omitted.
+  void _part(void Function() draw, [_Sway? sway, Rect? bounds]) {
+    final steps = _steps;
+    if (steps == null) return draw();
+    var minDx = 0.0, maxDx = 0.0;
+    if (sway != null) {
+      final base = math.sin(2 * math.pi * sway.$3);
+      final a = sway.$2 * (-1 - base), b = sway.$2 * (1 - base);
+      minDx = math.min(a, b);
+      maxDx = math.max(a, b);
+    }
+    final visible = Rect.fromLTRB(-maxDx, 0, w - minDx, h);
+    final clipped = bounds == null
+        ? Rect.fromLTWH(0, 0, w, h)
+        : bounds.inflate(1).intersect(visible.inflate(1));
+    if (clipped.width <= 0 || clipped.height <= 0) return;
+    if (sway == null && steps.isNotEmpty && steps.last is _AtlasPart) {
+      final prev = steps.last as _AtlasPart;
+      if (prev.sway == null) {
+        prev.bounds = prev.bounds.expandToInclude(clipped);
+        prev.draws.add(draw);
+        return;
+      }
+    }
+    steps.add(_AtlasPart(clipped, sway, draw));
+  }
+
+  /// Packs every [_AtlasPart] into one [ui.Image] and batches consecutive
+  /// parts into single [Canvas.drawRawAtlas] calls.
+  void _bake(double density) {
+    final steps = _steps!, out = _parts!;
+    final atlasParts = [
+      for (final step in steps)
+        if (step is _AtlasPart) step,
+    ];
+    if (atlasParts.isEmpty) {
+      for (final step in steps) {
+        out.add(step as void Function(double));
+      }
+      return;
+    }
+    var atlasW = math.max(4, (w * density).ceil() + 4);
+    for (final p in atlasParts) {
+      atlasW = math.max(atlasW, (p.bounds.width * density).ceil() + 4);
+    }
+    var cursorX = 0, cursorY = 0, shelfH = 0;
+    final placements = <(int x, int y, int cw, int ch, double sw, double sh)>[];
+    for (final p in atlasParts) {
+      final sw = p.bounds.width * density, sh = p.bounds.height * density;
+      final cw = sw.ceil() + 3, ch = sh.ceil() + 3;
+      if (cursorX > 0 && cursorX + cw > atlasW) {
+        cursorX = 0;
+        cursorY += shelfH + 1;
+        shelfH = 0;
+      }
+      placements.add((cursorX, cursorY, cw, ch, sw, sh));
+      cursorX += cw + 1;
+      if (ch > shelfH) shelfH = ch;
+    }
+    final atlasH = math.max(1, cursorY + shelfH);
     final recorder = ui.PictureRecorder();
-    canvas = Canvas(recorder);
-    draw();
+    final atlasCanvas = Canvas(recorder);
+    for (var i = 0; i < atlasParts.length; i++) {
+      final p = atlasParts[i];
+      final (cx, cy, cw, ch, _, _) = placements[i];
+      final ox = cx + 1.0, oy = cy + 1.0;
+      atlasCanvas
+        ..save()
+        ..clipRect(
+          Rect.fromLTWH(
+            cx.toDouble(),
+            cy.toDouble(),
+            cw.toDouble(),
+            ch.toDouble(),
+          ),
+        )
+        ..translate(ox - p.bounds.left * density, oy - p.bounds.top * density)
+        ..scale(density);
+      canvas = atlasCanvas;
+      for (final fn in p.draws) {
+        fn();
+      }
+      atlasCanvas.restore();
+    }
     final picture = recorder.endRecording();
-    _pictures.add(picture);
-    parts.add(
-      sway == null
-          ? (_) => canvas.drawPicture(picture)
-          : (s) => canvas
-              ..save()
-              ..translate(_swayed(sway, s), 0)
-              ..drawPicture(picture)
-              ..restore(),
-    );
+    final image = _atlas = picture.toImageSync(atlasW, atlasH);
+    picture.dispose();
+
+    final invDensity = 1 / density;
+    var partIdx = 0;
+    var i = 0;
+    while (i < steps.length) {
+      final step = steps[i];
+      if (step is! _AtlasPart) {
+        out.add(step as void Function(double));
+        i++;
+        continue;
+      }
+      var end = i + 1;
+      while (end < steps.length && steps[end] is _AtlasPart) {
+        end++;
+      }
+      final count = end - i;
+      final transforms = Float32List(count * 4);
+      final rects = Float32List(count * 4);
+      final movers = <(int, double, _Sway)>[];
+      for (var j = 0; j < count; j++) {
+        final p = steps[i + j] as _AtlasPart;
+        final (cx, cy, _, _, sw, sh) = placements[partIdx++];
+        final ox = cx + 1.0, oy = cy + 1.0;
+        final base = j * 4;
+        transforms[base] = invDensity;
+        transforms[base + 1] = 0;
+        transforms[base + 2] = p.bounds.left;
+        transforms[base + 3] = p.bounds.top;
+        rects[base] = ox;
+        rects[base + 1] = oy;
+        rects[base + 2] = ox + sw;
+        rects[base + 3] = oy + sh;
+        if (p.sway case final sway?) {
+          movers.add((base + 2, p.bounds.left, sway));
+        }
+      }
+      final batch = _AtlasBatch(transforms, rects, movers);
+      out.add((s) => batch.draw(canvas, image, s));
+      i = end;
+    }
   }
 
   /// A part that is drawn by [still] in a scene that holds still, and anew
   /// by [moving] each time in one that moves.
   void _live(void Function() still, void Function(double s) moving) {
-    final parts = _parts;
-    parts == null ? still() : parts.add(moving);
+    final steps = _steps;
+    steps == null ? still() : steps.add(moving);
   }
 
   final double w;
@@ -786,10 +1106,18 @@ class _Scene {
 
   void draw() {
     _part(() {
-      _fill(
-        Path()..addRect(Rect.fromLTWH(0, 0, w, h)),
-        t.sky,
-        stops: const [0, .55, 1],
+      final skyBox = _steps == null
+          ? Rect.fromLTWH(0, 0, w, h)
+          : Rect.fromLTWH(-2, -2, w + 4, h + 4);
+      canvas.drawRect(
+        skyBox,
+        Paint()
+          ..shader = ui.Gradient.linear(
+            Offset.zero,
+            const Offset(0, h),
+            t.sky,
+            const [0, .55, 1],
+          ),
       );
       if (t.glowing > 0) {
         _low
@@ -918,7 +1246,7 @@ class _Scene {
         _deck(heavy: true);
       case 'lightning':
         // The bolts come out from behind the clouds.
-        _bolt(118, 35, 1.65, every: 9, first: .97);
+        _bolt(118, 35, 1.65, every: 9, first: .97, flush: false);
         _bolt(50, 33, 1.2, opacity: .75, every: 9, first: .45);
         _deck(heavy: true);
       case 'lightning-rainy':
@@ -1002,26 +1330,24 @@ class _Scene {
   /// triangles and not a radial gradient, for the same drivers.
   void _glow(Offset at, double radius, Color color, double opacity) {
     const parts = 48;
-    canvas.drawVertices(
-      ui.Vertices(
-        VertexMode.triangleFan,
-        [
-          at,
-          for (var i = 0; i <= parts; i++)
-            at + Offset.fromDirection(i * 2 * math.pi / parts, radius),
-        ],
-        colors: [
-          color.withValues(alpha: opacity),
-          for (var i = 0; i <= parts; i++) color.withValues(alpha: 0),
-        ],
-      ),
-      BlendMode.dst,
-      Paint(),
+    final vertices = ui.Vertices(
+      VertexMode.triangleFan,
+      [
+        at,
+        for (var i = 0; i <= parts; i++)
+          at + Offset.fromDirection(i * 2 * math.pi / parts, radius),
+      ],
+      colors: [
+        color.withValues(alpha: opacity),
+        for (var i = 0; i <= parts; i++) color.withValues(alpha: 0),
+      ],
     );
+    canvas.drawVertices(vertices, BlendMode.dst, _Mesh._paint);
+    vertices.dispose();
   }
 
   void _disc(Offset at, double r, Color color, [double opacity = 1]) => canvas
-      .drawCircle(at, r, Paint()..color = color.withValues(alpha: opacity));
+      .drawCircle(at, r, _fillPaint..color = color.withValues(alpha: opacity));
 
   /// A [shape] with its left side [right] from the scene's.
   void _cloud(
@@ -1062,6 +1388,7 @@ class _Scene {
         opacity: opacity,
       ),
       sway,
+      path.getBounds(),
     );
   }
 
@@ -1136,7 +1463,11 @@ class _Scene {
         ..addRect(Rect.fromLTRB(at - r, y, at + r, math.max(y, h) + 2));
       at += r * pick(1.05, 1.4);
     }
-    _part(() => _fill(path, [top, foot], opacity: opacity), sway);
+    _part(
+      () => _fill(path, [top, foot], opacity: opacity),
+      sway,
+      path.getBounds(),
+    );
   }
 
   /// Long thin clouds with round ends: the distance of each from the right,
@@ -1149,7 +1480,8 @@ class _Scene {
     double breath = 0,
   ]) {
     void draw(double? s) {
-      for (final (i, (right, y, width, height, opacity)) in bars.indexed) {
+      for (var i = 0; i < bars.length; i++) {
+        final (right, y, width, height, opacity) = bars[i];
         if (width <= height) continue;
         final moved = s == null ? 0.0 : _swayed(sways[i], s);
         final lit = s == null || breath == 0
@@ -1160,7 +1492,7 @@ class _Scene {
             Rect.fromLTWH(x(right) + moved, y, width, height),
             Radius.circular(height / 2),
           ),
-          Paint()..color = color.withValues(alpha: opacity * lit),
+          _fillPaint..color = color.withValues(alpha: opacity * lit),
         );
       }
     }
@@ -1203,7 +1535,8 @@ class _Scene {
           ? const [(3.0, .07), (1.9, .10)]
           : const [(4.4, .22), (3.0, .31), (1.95, .44)];
       void draw(double? s) {
-        for (final (i, (k, opacity)) in halo.indexed) {
+        for (var i = 0; i < halo.length; i++) {
+          final (k, opacity) = halo[i];
           final swell = s == null
               ? 0.0
               : _swayed((9, 1, (i + 1 - halo.length) * .12), s);
@@ -1218,7 +1551,11 @@ class _Scene {
 
       _live(() => draw(null), draw);
     }
-    _part(() => _body(center, r, veil));
+    _part(
+      () => _body(center, r, veil),
+      null,
+      Rect.fromCircle(center: center, radius: r + 1),
+    );
     return center;
   }
 
@@ -1272,8 +1609,7 @@ class _Scene {
         canvas.drawCircle(
           center,
           r * (1 + .012 * swell * way),
-          Paint()
-            ..style = PaintingStyle.stroke
+          _strokePaint
             ..strokeWidth = width
             ..color = t.halo.withValues(
               alpha: opacity * (1 + .22 * swell * way),
@@ -1355,12 +1691,22 @@ class _Scene {
       (s) {
         double dimmed(double seconds) =>
             .5 - .5 * math.cos(2 * math.pi * s / seconds);
-        for (final (i, (at, r, light)) in stars.indexed) {
-          final set = i % 4;
-          final dim = dimmed(5 + set * 1.7) * (set == 3 ? .22 : .55);
+        final d0 = dimmed(5.0) * .55;
+        final d1 = dimmed(6.7) * .55;
+        final d2 = dimmed(8.4) * .55;
+        final d3 = dimmed(10.1) * .22;
+        for (var i = 0; i < stars.length; i++) {
+          final (at, r, light) = stars[i];
+          final dim = switch (i & 3) {
+            0 => d0,
+            1 => d1,
+            2 => d2,
+            _ => d3,
+          };
           _mesh.disc(at.dx, at.dy, r, white | _alpha(light * veil * (1 - dim)));
         }
-        for (final (i, (right, y, size)) in _points.indexed) {
+        for (var i = 0; i < _points.length; i++) {
+          final (right, y, size) = _points[i];
           _mesh.star(
             x(right),
             y,
@@ -1413,9 +1759,11 @@ class _Scene {
     List<_Falling> falls,
     double s,
     double lean,
-    void Function(_Falling p, double x, double y, double seen) put,
-  ) {
-    for (final p in falls) {
+    void Function(_Falling p, double x, double y, double seen) put, {
+    bool flush = true,
+  }) {
+    for (var i = 0; i < falls.length; i++) {
+      final p = falls[i];
       final along = p.start + s * p.speed, falling = along.floor();
       final down = (along - falling) * p.long;
       // Its next fall is a little to the side of this one.
@@ -1424,7 +1772,7 @@ class _Scene {
           : ((falling * .618 + p.i * .37) % 1 - .5) * 8;
       put(p, p.x + aside - (down - 45) * lean, p.top + down, _soft(down / 14));
     }
-    _mesh.draw(canvas);
+    if (flush) _mesh.draw(canvas);
   }
 
   /// [count] places spread over the scene's right side under its clouds,
@@ -1447,6 +1795,10 @@ class _Scene {
     }
   }
 
+  static final _rainSpan = math.sqrt(1 + .27 * .27);
+  static final _rainUx = -.27 / _rainSpan;
+  static final _rainUy = 1 / _rainSpan;
+
   /// [count] drops, or in a moving scene as many as [falling] says, at its
   /// speed. Those are fewer, smaller and fainter: rain that falls draws the
   /// eye far more than rain that holds still.
@@ -1465,19 +1817,23 @@ class _Scene {
     if (_parts != null) {
       final (many, speed) = falling;
       final falls = _falls(many, from, top, speed), tint = _rgb(color);
+      // In lightning-rainy the bolt follows right behind the rain and draws
+      // in the same mesh flush before the clouds.
+      final flush = condition != 'lightning-rainy';
       return _live(
         () {},
         (s) => _fall(falls, s, .27, (p, x, y, seen) {
           final length = .8 * (long.$1 + (long.$2 - long.$1) * p.size);
-          _mesh.line(
+          _mesh.lineUnit(
             x,
             y,
-            -length * .27,
-            length,
-            .8 * (p.near ? thick.$2 : thick.$1),
+            _rainUx,
+            _rainUy,
+            length * _rainSpan,
+            .4 * (p.near ? thick.$2 : thick.$1),
             tint | _alpha((p.near ? .5 : .3) * seen),
           );
-        }),
+        }, flush: flush),
       );
     }
     final random = math.Random(count);
@@ -1499,6 +1855,30 @@ class _Scene {
       );
     }
   }
+
+  /// Unit offsets, unit directions and length ratios for the six arms and
+  /// twelve forks of a branched snowflake at zero rotation.
+  static final _flakeLines = () {
+    final out = Float32List(18 * 5);
+    var n = 0;
+    for (var arm = 0; arm < 6; arm++) {
+      final a = arm * math.pi / 3;
+      final ax = math.cos(a), ay = math.sin(a);
+      out[n++] = 0;
+      out[n++] = 0;
+      out[n++] = ax;
+      out[n++] = ay;
+      out[n++] = 1;
+      for (final bend in const [.7, -.7]) {
+        out[n++] = ax * .58;
+        out[n++] = ay * .58;
+        out[n++] = math.cos(a + bend);
+        out[n++] = math.sin(a + bend);
+        out[n++] = .4;
+      }
+    }
+    return out;
+  }();
 
   void _snow(int count, double top) {
     final color = dark ? const Color(0xFFDCE4EA) : Colors.white;
@@ -1522,20 +1902,20 @@ class _Scene {
           }
           final r = 5 + p.size * 2, shade = tint | _alpha(seen);
           final turn = p.turn + s * (p.turn > .5 ? .25 : -.25);
-          for (var arm = 0; arm < 6; arm++) {
-            final a = turn + arm * math.pi / 3;
-            final ax = math.cos(a) * r, ay = math.sin(a) * r;
-            _mesh.line(cx, y, ax, ay, 1.2, shade);
-            for (final bend in const [.7, -.7]) {
-              _mesh.line(
-                cx + ax * .58,
-                y + ay * .58,
-                math.cos(a + bend) * r * .4,
-                math.sin(a + bend) * r * .4,
-                1.2,
-                shade,
-              );
-            }
+          final c = math.cos(turn), sn = math.sin(turn);
+          final lines = _flakeLines;
+          for (var n = 0; n < lines.length; n += 5) {
+            final ox = lines[n], oy = lines[n + 1];
+            final ux = lines[n + 2], uy = lines[n + 3];
+            _mesh.lineUnit(
+              cx + (ox * c - oy * sn) * r,
+              y + (ox * sn + oy * c) * r,
+              ux * c - uy * sn,
+              ux * sn + uy * c,
+              r * lines[n + 4],
+              .6,
+              shade,
+            );
           }
         }),
       );
@@ -1578,6 +1958,10 @@ class _Scene {
       );
   }
 
+  static final _hailSpan = math.sqrt(.9 * .9 + 2.6 * 2.6);
+  static final _hailUx = .9 / _hailSpan;
+  static final _hailUy = -2.6 / _hailSpan;
+
   void _hail() {
     final color = dark ? const Color(0xFFE3EAEF) : Colors.white;
     final under = _mix(t.foot, const Color(0xFF8FA3B1), .5);
@@ -1589,12 +1973,13 @@ class _Scene {
         (s) => _fall(falls, s, .3, (p, x, y, seen) {
           final r = 2.2 + p.size * 1.6;
           _mesh
-            ..line(
+            ..lineUnit(
               x + r * .9,
               y - r * 2.2,
-              r * .9,
-              -r * 2.6,
-              1.2,
+              _hailUx,
+              _hailUy,
+              r * _hailSpan,
+              .6,
               tint | _alpha(.35 * seen),
             )
             ..disc(x, y, r, tint | _alpha(.8 * seen))
@@ -1642,9 +2027,22 @@ class _Scene {
     double opacity = 1,
     required double every,
     required double first,
+    bool flush = true,
   }) {
     final color = dark ? const Color(0xFFF2D28C) : const Color(0xFFFFE3A0);
     final cx = x(right), middle = Offset(cx, y + 26 * s);
+    if (_parts != null) {
+      final tint = _rgb(color);
+      return _live(() {}, (seconds) {
+        final lit = _strike((seconds / every + first) % 1 * every);
+        final glow = .6 * (lit - .2) * opacity;
+        if (glow > 0) {
+          _mesh.glow(middle.dx, middle.dy, 46 * s, tint | _alpha(glow), tint);
+        }
+        _mesh.bolt(cx, y, s, tint | _alpha(opacity * lit));
+        if (flush) _mesh.draw(canvas);
+      });
+    }
     final bolt = Path()
       ..moveTo(cx + 7 * s, y)
       ..lineTo(cx - 9 * s, y + 27 * s)
@@ -1654,18 +2052,8 @@ class _Scene {
       ..lineTo(cx + 4 * s, y + 20 * s)
       ..lineTo(cx + 13 * s, y)
       ..close();
-    void draw(double glow, double lit) {
-      _glow(middle, 46 * s, color, glow * opacity);
-      canvas.drawPath(
-        bolt,
-        Paint()..color = color.withValues(alpha: opacity * lit),
-      );
-    }
-
-    _live(() => draw(.55, 1), (seconds) {
-      final lit = _strike((seconds / every + first) % 1 * every);
-      draw(.6 * (lit - .2), lit);
-    });
+    _glow(middle, 46 * s, color, .55 * opacity);
+    canvas.drawPath(bolt, _fillPaint..color = color.withValues(alpha: opacity));
   }
 
   /// How lit a bolt is [after] so many seconds from its strike: up at once,
@@ -1695,6 +2083,7 @@ class _Scene {
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round
       ..color = _mix(t.top, Colors.white, white).withValues(alpha: .9);
+    final movingPath = Path();
     _live(
       () {
         final path = Path();
@@ -1712,8 +2101,9 @@ class _Scene {
         canvas.drawPath(path, paint);
       },
       (s) {
-        final path = Path();
-        for (final (i, (right, y, length, r, up)) in gusts.indexed) {
+        movingPath.reset();
+        for (var i = 0; i < gusts.length; i++) {
+          final (right, y, length, r, up) = gusts[i];
           // Each lasts six seconds and one starts every two, so there is
           // always one on its way.
           const every = 8.0;
@@ -1724,7 +2114,7 @@ class _Scene {
           if (head - tail < .5) continue;
           final left = x(right);
           if (tail < length) {
-            path
+            movingPath
               ..moveTo(left + tail, y)
               ..lineTo(left + math.min(head, length), y);
           }
@@ -1733,7 +2123,7 @@ class _Scene {
             // end of the line.
             final from = math.max(0.0, tail - length) / r;
             final way = up ? -1 : 1;
-            path.arcTo(
+            movingPath.arcTo(
               Rect.fromCircle(
                 center: Offset(left + length, y + r * way),
                 radius: r,
@@ -1744,7 +2134,7 @@ class _Scene {
             );
           }
         }
-        canvas.drawPath(path, paint);
+        canvas.drawPath(movingPath, paint);
       },
     );
   }

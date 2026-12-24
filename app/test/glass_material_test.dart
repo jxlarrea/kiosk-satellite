@@ -310,6 +310,102 @@ void main() {
     expect(at(0, 0), _Plain.color);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('a glass pane skips the top covered by a picture under glass', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(300, 300);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final shot = GlobalKey();
+    Widget card(double? pictureHeight) => MediaQuery(
+      data: const MediaQueryData(size: Size(300, 300)),
+      child: Directionality(
+        textDirection: TextDirection.ltr,
+        child: GlassScene(
+          enabled: true,
+          child: Stack(
+            children: [
+              const Positioned.fill(
+                child: GlassSource(child: ColoredBox(color: Color(0xFFCC4422))),
+              ),
+              Center(
+                child: RepaintBoundary(
+                  key: shot,
+                  child: SizedBox(
+                    width: 200,
+                    height: 120,
+                    child: GlassBody(
+                      radius: BorderRadius.circular(20),
+                      tint: const Color(0x6B1C1C1E),
+                      fallback: const BoxDecoration(color: Color(0xFF123456)),
+                      child: GlassFrame(
+                        radius: BorderRadius.circular(20),
+                        child: Stack(
+                          children: [
+                            if (pictureHeight != null)
+                              Positioned(
+                                left: 0,
+                                right: 0,
+                                top: 0,
+                                height: pictureHeight,
+                                child: const UnderGlass(painter: _Plain()),
+                              ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    Future<Color Function(int x, int y)> drawn() async {
+      final box =
+          shot.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+      final bytes = (await tester.runAsync(() async {
+        final image = await box.toImage();
+        final data = await image.toByteData();
+        image.dispose();
+        return data;
+      }))!;
+      return (x, y) {
+        final at = (y * 200 + x) * 4;
+        return Color.fromARGB(
+          bytes.getUint8(at + 3),
+          bytes.getUint8(at),
+          bytes.getUint8(at + 1),
+          bytes.getUint8(at + 2),
+        );
+      };
+    }
+
+    // Half covered: the picture shows above, the tinted glass below with no
+    // transparent gap at the seam.
+    await tester.pumpWidget(card(60));
+    await settle(tester);
+    var at = await drawn();
+    expect(at(100, 30), _Plain.color);
+    expect(at(100, 59).a, 1);
+    expect(at(100, 60).a, 1);
+    expect(at(100, 90).r > at(100, 90).b, isTrue);
+
+    // Fully covered and then uncovered again: the glass returns in full.
+    await tester.pumpWidget(card(120));
+    await settle(tester);
+    at = await drawn();
+    expect(at(100, 90), _Plain.color);
+
+    await tester.pumpWidget(card(null));
+    await settle(tester);
+    at = await drawn();
+    expect(at(100, 30).r > at(100, 30).b, isTrue);
+    expect(tester.takeException(), isNull);
+  });
 }
 
 class _Plain extends CustomPainter {
