@@ -911,11 +911,22 @@ extension _MenuView on KioskDrawer {
             // columns.
             final quickColumns = wide ? quick.length.clamp(3, 5) : 2;
             final pillWidth = (inner - gap * (quickColumns - 1)) / quickColumns;
-            final pillHeight = compact ? 52.0 : 64.0;
+            final pillHeight = math.max(
+              compact ? 52.0 : 64.0,
+              lineHeight('Hg', theme.textTheme.titleSmall) +
+                  lineHeight('Hg', theme.textTheme.bodySmall) +
+                  8,
+            );
             final quickRows = (quick.length / quickColumns).ceil();
             // Square cards, in one row while they stay big enough to read.
-            final minCard = compact ? 76.0 : (wide ? 96.0 : 88.0);
-            final maxCard = compact ? 112.0 : 136.0;
+            // Large text needs wider cards, or a name breaks inside a word.
+            final nameWidth =
+                MediaQuery.textScalerOf(context).scale(14) / 14 * 72;
+            final minCard = math.max(
+              compact ? 76.0 : (wide ? 96.0 : 88.0),
+              nameWidth,
+            );
+            final maxCard = math.max(compact ? 112.0 : 136.0, nameWidth);
             var openColumns = math.max(1, opens.length);
             double cardSide() =>
                 (inner - gap * (openColumns - 1)) / openColumns;
@@ -923,6 +934,10 @@ extension _MenuView on KioskDrawer {
               openColumns--;
             }
             final card = math.min(cardSide(), maxCard);
+            final cardHeight = math.max(
+              card,
+              _MenuCard.heightFor(context, card),
+            );
             final openRows = (opens.length / openColumns).ceil();
 
             final used =
@@ -937,7 +952,9 @@ extension _MenuView on KioskDrawer {
                           betweenSections) +
                 (opens.isEmpty
                     ? 0
-                    : headingHeight + openRows * card + (openRows - 1) * gap) +
+                    : headingHeight +
+                          openRows * cardHeight +
+                          (openRows - 1) * gap) +
                 footHeight;
             // Whatever is left goes above the foot, so the version and
             // Restart and Exit sit at the bottom of the screen.
@@ -1038,7 +1055,7 @@ extension _MenuView on KioskDrawer {
                   ],
                   if (opens.isNotEmpty) ...[
                     heading(strings.compassOpen),
-                    grid(opens, card, card),
+                    grid(opens, card, cardHeight),
                   ],
                   SizedBox(height: footRoom),
                   footer,
@@ -1277,6 +1294,32 @@ class _MenuCard extends StatelessWidget {
   final String label;
   final VoidCallback onTap;
 
+  static const double _padding = 8;
+
+  static bool _small(double width) => width < 100;
+
+  static double _spacing(double width) => _small(width) ? 6 : 10;
+
+  static double _discSize(double width) => (width * 0.4).clamp(32.0, 56.0);
+
+  static TextStyle? _labelStyle(ThemeData theme, double width) =>
+      (_small(width) ? theme.textTheme.labelMedium : theme.textTheme.titleSmall)
+          ?.copyWith(fontWeight: FontWeight.w500, height: 1.2);
+
+  /// Room for two lines under every disc, so the discs line up across the
+  /// row whether a name wraps or not.
+  static double _labelHeight(BuildContext context, double width) {
+    final size = _labelStyle(Theme.of(context), width)?.fontSize ?? 14;
+    return MediaQuery.textScalerOf(context).scale(size) * 1.2 * 2;
+  }
+
+  /// The height a card this wide needs for its disc and two lines.
+  static double heightFor(BuildContext context, double width) =>
+      _padding * 2 +
+      _discSize(width) +
+      _spacing(width) +
+      _labelHeight(context, width);
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -1292,33 +1335,22 @@ class _MenuCard extends StatelessWidget {
           focusColor: Colors.transparent,
           child: LayoutBuilder(
             builder: (context, box) {
-              final small = box.maxWidth < 100;
-              final style =
-                  (small
-                          ? theme.textTheme.labelMedium
-                          : theme.textTheme.titleSmall)
-                      ?.copyWith(fontWeight: FontWeight.w500, height: 1.2);
-              // Room for two lines under every disc, so the discs line up
-              // across the row whether a name wraps or not.
-              final labelHeight = (style?.fontSize ?? 14) * 1.2 * 2;
+              final width = box.maxWidth;
               return Padding(
-                padding: const EdgeInsets.all(8),
+                padding: const EdgeInsets.all(_padding),
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
-                  spacing: small ? 6 : 10,
+                  spacing: _spacing(width),
                   children: [
-                    _MenuDisc(
-                      icon: icon,
-                      size: (box.maxWidth * 0.4).clamp(32.0, 56.0),
-                    ),
+                    _MenuDisc(icon: icon, size: _discSize(width)),
                     SizedBox(
-                      height: labelHeight,
+                      height: _labelHeight(context, width),
                       child: Text(
                         label,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         textAlign: TextAlign.center,
-                        style: style,
+                        style: _labelStyle(theme, width),
                       ),
                     ),
                   ],

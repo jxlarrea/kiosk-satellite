@@ -10,7 +10,7 @@ All notable changes to Kiosk Satellite are documented here. Full release notes f
 
 ### Fixed
 - **Cut off label on the Update available button.** The bottom of the label and the icon was cut off on the **Update available** button in Quick Controls. Both now show in full.
-- **Header of Quick Controls with large text.** With a large font size set in Android, the app name and the device name did not fit the header of Quick Controls. The header is now as tall as they need.
+- **Quick Controls with large text.** With a large font size set in Android, the header and the quick controls were too short for their text and names on the page cards could lose their last letters. They now grow with the text.
 
 ## v2026.12.35 - 2026-12-24
 
