@@ -117,7 +117,7 @@ int weatherSceneRefreshes(String condition, double hertz, double cost) =>
     );
 
 /// A scene in motion. It stops where it is while its view is offstage or
-/// under a screensaver.
+/// under a screensaver and while its card is scrolled out of the view.
 class _MovingScene extends StatefulWidget {
   const _MovingScene(this.still);
 
@@ -135,6 +135,7 @@ class _MovingSceneState extends State<_MovingScene> {
   Timer? _wait;
   int? _frame;
   Duration? _last;
+  ScrollPosition? _scroll;
   bool _shown = false;
 
   /// What drawing the screen once has taken of late, in milliseconds.
@@ -143,7 +144,15 @@ class _MovingSceneState extends State<_MovingScene> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final shown = TickerMode.valuesOf(context).enabled;
+    final scroll = Scrollable.maybeOf(context)?.position;
+    if (scroll != _scroll) {
+      _scroll?.removeListener(_resume);
+      _scroll = scroll?..addListener(_resume);
+    }
+    _show(TickerMode.valuesOf(context).enabled);
+  }
+
+  void _show(bool shown) {
     if (shown == _shown) return;
     _shown = shown;
     if (shown) {
@@ -153,9 +162,27 @@ class _MovingSceneState extends State<_MovingScene> {
     }
   }
 
+  /// The view scrolled or was laid out again, so the scene may be in sight.
+  /// Where it is now is known a frame later, when [_step] looks.
+  void _resume() => _show(TickerMode.valuesOf(context).enabled);
+
+  /// Whether any of the scene is inside the view that scrolls it.
+  bool get _inSight {
+    final view = Scrollable.maybeOf(context)?.context.findRenderObject();
+    final box = context.findRenderObject();
+    if (view is! RenderBox || box is! RenderBox) return true;
+    return (Offset.zero & view.size).overlaps(
+      MatrixUtils.transformRect(
+        box.getTransformTo(view),
+        Offset.zero & box.size,
+      ),
+    );
+  }
+
   @override
   void didUpdateWidget(_MovingScene old) {
     super.didUpdateWidget(old);
+    _resume();
     if (!widget.still.shouldRepaint(old.still)) return;
     _painter.dispose();
     _painter = _MovingPainter(widget.still, _seconds);
@@ -164,6 +191,7 @@ class _MovingSceneState extends State<_MovingScene> {
   @override
   void dispose() {
     if (_shown) _stop();
+    _scroll?.removeListener(_resume);
     _painter.dispose();
     _seconds.dispose();
     super.dispose();
@@ -203,6 +231,7 @@ class _MovingSceneState extends State<_MovingScene> {
     final last = _last;
     _last = now;
     if (last != null) {
+      if (!_inSight) return _show(false);
       // After a hitch the scene goes on from where it was.
       final passed = (now - last).inMicroseconds / 1e6;
       _seconds.value += passed.clamp(0.0, .2);

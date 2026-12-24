@@ -1566,6 +1566,51 @@ void main() {
         await tester.pumpWidget(const SizedBox());
       });
 
+      testWidgets('it stops while it is scrolled out of view', (tester) async {
+        final scroll = ScrollController();
+        addTearDown(scroll.dispose);
+        Widget view(double above) => Directionality(
+          textDirection: TextDirection.ltr,
+          child: SingleChildScrollView(
+            controller: scroll,
+            child: Column(
+              children: [
+                SizedBox(height: above),
+                scene('rainy', SkyTime.day),
+                const SizedBox(height: 3000),
+              ],
+            ),
+          ),
+        );
+        await tester.pumpWidget(view(0));
+        await run(tester, 1);
+        expect(weatherScenesMoving, 1);
+        // Partly in view it goes on.
+        scroll.jumpTo(100);
+        await run(tester, 1);
+        expect(weatherScenesMoving, 1);
+        scroll.jumpTo(400);
+        await run(tester, 1);
+        expect(weatherScenesMoving, 0);
+        expect(tester.binding.hasScheduledFrame, isFalse);
+        // Scrolling elsewhere does not leave it running.
+        scroll.jumpTo(900);
+        await run(tester, 1);
+        expect(weatherScenesMoving, 0);
+        scroll.jumpTo(60);
+        await run(tester, 1);
+        expect(weatherScenesMoving, 1);
+        // Out of view and back by a change of the cards above it.
+        await tester.pumpWidget(view(2000));
+        await run(tester, 1);
+        expect(weatherScenesMoving, 0);
+        await tester.pumpWidget(view(0));
+        await run(tester, 1);
+        expect(weatherScenesMoving, 1);
+        await tester.pumpWidget(const SizedBox());
+        expect(weatherScenesMoving, 0);
+      });
+
       testWidgets('it holds still while animations are off', (tester) async {
         await tester.pumpWidget(scene('snowy', SkyTime.day, reduced: true));
         final still = await drawn(tester);
