@@ -806,6 +806,13 @@ extension _MenuView on KioskDrawer {
                       ),
                     )
                   : FilledButton.tonalIcon(
+                      // The theme's vertical padding leaves too little of
+                      // the foot's height and clips the label.
+                      style: FilledButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(horizontal: 20),
+                        minimumSize: const Size(0, 40),
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      ),
                       onPressed: () => _offerUpdate(context, info),
                       icon: const Icon(Icons.system_update_outlined),
                       label: Text(strings.drawerUpdateAvailable),
@@ -845,7 +852,35 @@ extension _MenuView on KioskDrawer {
             final betweenSections = compact ? 16.0 : 28.0;
             const headingHeight = 28.0;
             const footHeight = 40.0;
-            final headerHeight = wide ? (compact ? 48.0 : 64.0) : 56.0;
+            final titleStyle =
+                (compact
+                        ? theme.textTheme.titleLarge
+                        : theme.textTheme.headlineSmall)
+                    ?.copyWith(
+                      fontFamily: Ks.displayFont,
+                      fontWeight: FontWeight.w600,
+                    );
+            final nameStyle = theme.textTheme.bodyMedium?.copyWith(
+              color: scheme.onSurfaceVariant,
+            );
+            double lineHeight(String text, TextStyle? style) {
+              final painter = TextPainter(
+                text: TextSpan(text: text, style: style),
+                textDirection: Directionality.of(context),
+                textScaler: MediaQuery.textScalerOf(context),
+                maxLines: 1,
+              )..layout();
+              final height = painter.height;
+              painter.dispose();
+              return height;
+            }
+
+            // Large system text needs more than the usual header.
+            final headerHeight = math.max(
+              wide ? (compact ? 48.0 : 64.0) : 56.0,
+              lineHeight('Kiosk Satellite', titleStyle) +
+                  lineHeight(c.device.deviceName, nameStyle),
+            );
             final inner = box.maxWidth - pad * 2;
 
             Widget heading(String text) => SizedBox(
@@ -925,22 +960,13 @@ extension _MenuView on KioskDrawer {
                         'Kiosk Satellite',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style:
-                            (compact
-                                    ? theme.textTheme.titleLarge
-                                    : theme.textTheme.headlineSmall)
-                                ?.copyWith(
-                                  fontFamily: Ks.displayFont,
-                                  fontWeight: FontWeight.w600,
-                                ),
+                        style: titleStyle,
                       ),
                       Text(
                         c.device.deviceName,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: scheme.onSurfaceVariant,
-                        ),
+                        style: nameStyle,
                       ),
                     ],
                   ),
