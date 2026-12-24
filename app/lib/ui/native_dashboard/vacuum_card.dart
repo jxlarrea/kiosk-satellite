@@ -187,7 +187,7 @@ void callVacuum(
   String service, [
   Map<String, Object?>? data,
 ]) => unawaited(
-  scope.manager.runAction({
+  scope.run({
     'action': 'perform-action',
     'perform_action': 'vacuum.$service',
     'target': {'entity_id': entity},

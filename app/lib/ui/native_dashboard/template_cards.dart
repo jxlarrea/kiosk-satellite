@@ -211,10 +211,7 @@ class MarkdownCard extends StatelessWidget {
                 onTapLink: (_, href, _) {
                   if (href == null || href.isEmpty) return;
                   scope.feedback(TouchFeedback.tap);
-                  scope.manager.runAction({
-                    'action': 'navigate',
-                    'navigation_path': href,
-                  });
+                  scope.run({'action': 'navigate', 'navigation_path': href});
                 },
                 imageBuilder: (uri, _, alt) => _image(uri, alt),
               ),

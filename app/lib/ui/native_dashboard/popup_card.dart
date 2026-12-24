@@ -194,6 +194,8 @@ class _PopupSheetState extends State<_PopupSheet>
       metrics.forTheme(t),
       dashboard: dashboard,
       viewPath: _viewPath,
+      // The popup's own, for its header and the cards it holds.
+      transition: lightTransitionOf(card.config['transition']),
     ).forView(m.viewOnScreen);
     final g = popupGeometry(
       look,

@@ -205,7 +205,7 @@ class NavigationCard extends StatelessWidget {
                       onTap: b.path.isEmpty
                           ? null
                           : scope.tapped(
-                              () => scope.manager.runAction({
+                              () => scope.run({
                                 'action': 'navigate',
                                 'navigation_path': b.path,
                               }),

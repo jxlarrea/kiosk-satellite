@@ -486,7 +486,7 @@ class _MemberRow extends StatelessWidget {
         final on = entityIsActive(s);
         final b = s?.attributes['brightness'];
         void turn(bool on, [Map<String, Object?>? data]) => unawaited(
-          m.runAction({
+          scope.run({
             'action': 'perform-action',
             'perform_action': on ? 'light.turn_on' : 'light.turn_off',
             'target': {'entity_id': id},

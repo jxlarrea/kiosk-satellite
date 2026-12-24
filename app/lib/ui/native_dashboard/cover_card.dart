@@ -122,7 +122,7 @@ class _CoverCardState extends State<CoverCard> {
     final id = card.entity;
     if (id == null) return;
     unawaited(
-      scope.manager.runAction({
+      scope.run({
         'action': 'perform-action',
         'perform_action': 'cover.$service',
         'target': {'entity_id': id},

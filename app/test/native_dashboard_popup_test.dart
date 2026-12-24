@@ -74,7 +74,12 @@ class _FakeSocket extends DashboardHaSocket {
     Map<String, Object?> data = const {},
     Map<String, Object?>? target,
   }) async {
-    calls.add('$domain.$service ${target?['entity_id'] ?? ''}'.trim());
+    calls.add(
+      [
+        '$domain.$service ${target?['entity_id'] ?? ''}'.trim(),
+        if (data.isNotEmpty) '$data',
+      ].join(' '),
+    );
     return true;
   }
 }
@@ -1074,7 +1079,21 @@ void main() {
       // Each runs its own tap: an entity's toggles it.
       await tester.tap(find.text('Desk lamp'));
       await tester.pump();
-      expect(socket.calls, ['homeassistant.toggle light.l0']);
+      expect(socket.calls, ['light.toggle light.l0 {transition: 2}']);
+      await closed(tester);
+
+      // The popup's own transition is the one its header's lights take.
+      socket.calls.clear();
+      await show(tester, tablet, const {
+        'entity': 'light.hall',
+        'transition': 4,
+        'sub_button': [
+          {'entity': 'light.l0', 'name': 'Desk lamp', 'show_name': true},
+        ],
+      });
+      await tester.tap(find.text('Desk lamp'));
+      await tester.pump();
+      expect(socket.calls, ['light.toggle light.l0 {transition: 4}']);
       await closed(tester);
 
       // With no subtitle the line is the entity's state, as before.

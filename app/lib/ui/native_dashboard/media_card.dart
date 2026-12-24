@@ -175,7 +175,7 @@ class _MiniMediaPlayerCardState extends State<MiniMediaPlayerCard> {
 
   /// Calls the Home Assistant media player's [action].
   Future<void> _call(String action, [Map<String, Object?> data = const {}]) =>
-      widget.scope.manager.runAction({
+      widget.scope.run({
         'action': 'perform-action',
         'perform_action': 'media_player.$action',
         'target': {'entity_id': widget.card.entity},
@@ -681,7 +681,7 @@ class _MiniMediaPlayerCardState extends State<MiniMediaPlayerCard> {
                     Icons.library_music_outlined,
                     l.libraryTitle,
                     () => unawaited(
-                      scope.manager.runAction(const {
+                      scope.run(const {
                         'action': 'navigate',
                         'navigation_path': 'ks://music-library',
                       }),

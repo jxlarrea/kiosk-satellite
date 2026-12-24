@@ -1623,7 +1623,7 @@ void main() {
       await tester.tap(find.text('Bright'));
       await tester.tap(find.bySemanticsLabel('Close').first);
       expect(socket.calls, [
-        'homeassistant.toggle light.office_cove_lights',
+        'light.toggle light.office_cove_lights {transition: 2}',
         'script.scene_office_showcase',
         'cover.close_cover cover.office_curtains',
       ]);
@@ -2022,9 +2022,9 @@ void main() {
       await tester.flingFrom(box.center, const Offset(0, 120), 800);
       await tester.flingFrom(box.center, const Offset(0, -120), 800);
       expect(socket.calls, [
-        'homeassistant.turn_on light.hall_lamp',
-        'homeassistant.turn_on light.hall_lamp',
-        'homeassistant.turn_on light.hall_lamp',
+        'light.turn_on light.hall_lamp {transition: 2}',
+        'light.turn_on light.hall_lamp {transition: 2}',
+        'light.turn_on light.hall_lamp {transition: 2}',
       ]);
       manager.entities.applyCompressed({
         'c': {
@@ -2036,7 +2036,10 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.bySemanticsLabel('Turn off'), findsOneWidget);
       await tester.flingFrom(box.center, const Offset(0, 120), 800);
-      expect(socket.calls.last, 'homeassistant.turn_off light.hall_lamp');
+      expect(
+        socket.calls.last,
+        'light.turn_off light.hall_lamp {transition: 2}',
+      );
     });
 
     testWidgets('a hold opens more info, with Home Assistant words', (
@@ -2064,8 +2067,8 @@ void main() {
       await tester.tap(find.bySemanticsLabel('Apagar'));
       await tester.tap(find.bySemanticsLabel('6500 K'));
       expect(socket.calls, [
-        'light.turn_off light.office_cove_lights',
-        'light.turn_on light.office_cove_lights {color_temp_kelvin: 6500}',
+        'light.turn_off light.office_cove_lights {transition: 2}',
+        'light.turn_on light.office_cove_lights {color_temp_kelvin: 6500, transition: 2}',
       ]);
       // Back, or a tap outside, closes it.
       manager.closeMoreInfo();
@@ -2888,7 +2891,9 @@ void main() {
       }
       await tester.tap(find.byType(DashboardSwitch));
       await tester.pump();
-      expect(socket.calls, ['homeassistant.toggle light.office_cove_lights']);
+      expect(socket.calls, [
+        'light.toggle light.office_cove_lights {transition: 2}',
+      ]);
       expect(tester.takeException(), isNull);
     });
 
@@ -6813,7 +6818,7 @@ void main() {
       await slide(.5);
       expect(
         socket.calls.last,
-        'light.turn_on light.desk {color_temp_kelvin: 4000}',
+        'light.turn_on light.desk {color_temp_kelvin: 4000, transition: 2}',
       );
 
       // Cover position, and a cover that only opens and closes.
@@ -10468,8 +10473,8 @@ void main() {
       await tester.tap(find.text('Read'));
       await tester.pump();
       expect(socket.calls, [
-        'light.turn_on light.office_cove_lights {brightness_pct: 50}',
-        'homeassistant.toggle light.office_cove_lights',
+        'light.turn_on light.office_cove_lights {brightness_pct: 50, transition: 2}',
+        'light.toggle light.office_cove_lights {transition: 2}',
         'scene.turn_on scene.read',
       ]);
       // The color temperature button turns the slider warm to cool, and a
@@ -10480,7 +10485,7 @@ void main() {
       await tester.tapAt(tester.getRect(slider).center);
       await tester.pump();
       expect(socket.calls, [
-        'light.turn_on light.office_cove_lights {color_temp_kelvin: 4250}',
+        'light.turn_on light.office_cove_lights {color_temp_kelvin: 4250, transition: 2}',
       ]);
       expect(tester.takeException(), isNull);
     });
@@ -10561,7 +10566,7 @@ void main() {
           await tester.tapAt(power.center);
           await tester.pump();
           expect(socket.calls, [
-            'homeassistant.toggle light.office_cove_lights',
+            'light.toggle light.office_cove_lights {transition: 2}',
           ], reason: reason);
           expect(tester.takeException(), isNull, reason: reason);
         }
@@ -11322,18 +11327,18 @@ void main() {
           box.top + (box.height - 100 * scale) / 2 + y * scale,
         );
         await tester.tapAt(at(10, 10));
-        expect(socket.calls.last, 'light.turn_off light.desk');
+        expect(socket.calls.last, 'light.turn_off light.desk {transition: 2}');
         await tester.dragFrom(at(5, 90), Offset(66 * scale, 0));
         await tester.pump();
         expect(
           socket.calls.last,
-          'light.turn_on light.desk {brightness_pct: 70.0}',
+          'light.turn_on light.desk {brightness_pct: 70.0, transition: 2}',
         );
         // Where the drawing has no hit, the card takes the tap.
         final before = socket.calls.length;
         await tester.tapAt(at(50, 50));
         expect(socket.calls.length, before + 1);
-        expect(socket.calls.last, 'homeassistant.toggle light.desk');
+        expect(socket.calls.last, 'light.toggle light.desk {transition: 2}');
         await tester.pumpWidget(const SizedBox());
         await tester.pump(const Duration(seconds: 3));
         expect(tester.takeException(), isNull);
@@ -11479,7 +11484,7 @@ void main() {
         await tester.tapAt(at(40, 30));
         expect(socket.calls.last, 'script.pick {row: r0}');
         await tester.tapAt(at(40, 90));
-        expect(socket.calls.last, 'homeassistant.toggle light.desk');
+        expect(socket.calls.last, 'light.toggle light.desk {transition: 2}');
 
         // Dragging up scrolls the list (and not the parent scroll view).
         // TestGesture's initial slop consumes ~20 px, so dragging up by
@@ -11681,7 +11686,7 @@ void main() {
         await tester.pump();
         expect(
           socket.calls.last,
-          'light.turn_on light.desk {brightness_pct: 70.0}',
+          'light.turn_on light.desk {brightness_pct: 70.0, transition: 2}',
         );
 
         // Explicit scale: -1 on axis: 'y' adds +25 when the finger moves up
@@ -13759,10 +13764,13 @@ void main() {
       expect(find.text('Level 100%'), findsOneWidget);
       // Its actions work their expressions out first.
       await tester.tap(find.text('Warm'));
-      expect(socket.calls.last, 'light.turn_on light.desk {kelvin: 2700}');
+      expect(
+        socket.calls.last,
+        'light.turn_on light.desk {kelvin: 2700, transition: 2}',
+      );
       // The card's own tap stays where the template sets none.
       await tester.tap(find.text('Desk'));
-      expect(socket.calls.last, 'homeassistant.toggle light.desk');
+      expect(socket.calls.last, 'light.toggle light.desk {transition: 2}');
       await tester.pumpWidget(const SizedBox());
       await tester.pump();
       expect(socket.watched, isNot(contains('sensor.outside')));
@@ -13988,7 +13996,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 50));
       await touch.up();
       await tester.pump();
-      expect(socket.calls, ['homeassistant.toggle light.desk']);
+      expect(socket.calls, ['light.toggle light.desk {transition: 2}']);
     });
 
     testWidgets('a template that reads views follows the open view', (

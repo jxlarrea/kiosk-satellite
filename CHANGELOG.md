@@ -5,9 +5,11 @@ All notable changes to Kiosk Satellite are documented here. Full release notes f
 ## Unreleased
 
 ### Added
+- **Transition for lights on native dashboards (#2123).** A light changed from a native dashboard jumped to its new brightness or color, and no card had a way to ask for a fade. **Transition** under **Controls** in a Light card's settings sets how many seconds the light takes to change from its power button, its slider and the more info it opens. A Tile or a Button card with a light has it under **Actions**. In a dashboard's code the key is `transition` and any card takes it. See [Cards](https://github.com/jxlarrea/kiosk-satellite/blob/main/docs/native-dashboards.md#cards).
 - **Selects on the Light card (#2122).** The presets of a WLED light are a select in Home Assistant and had no place on the Light card. **Scenes** in the card's settings now also takes selects and input selects. Each one is a chip with a drop arrow beside the scene chips. It shows the option picked and a tap opens the list of the others. With no option picked it shows the name of the select. Existing cards look the same. See [Cards](https://github.com/jxlarrea/kiosk-satellite/blob/main/docs/native-dashboards.md#cards).
 
 ### Changed
+- **Lights fade over 2 seconds on native dashboards (#2123).** Every change to a light from a native dashboard now has a 2 second transition: on and off, brightness, color and color temperature, from any card and from more info. A light that cannot fade changes at once, as before. Set **Transition** to **Off** on a card to send none. An action that calls a light with its own `transition` keeps it.
 - **Scene chips in the colors of the skin.** The icon of a scene chip on a Light card had the same color in every skin. It now has the skin's own color of that name, as the icon of a Tile card does. Linen has its muted colors.
 
 ### Fixed

@@ -398,6 +398,39 @@ Object graphBoundValue(double value, {required bool soft}) {
   return soft ? '~$n' : n;
 }
 
+/// The seconds a light takes to reach what a native dashboard sets, on a
+/// card with no `transition` of its own (#2123), and the most a card may
+/// ask for, which is Home Assistant's own limit.
+const lightTransitionDefault = 2;
+const lightTransitionMost = 6553;
+
+/// The most seconds the Transition row of a card's settings takes, as
+/// Home Assistant's own field does.
+const lightTransitionRowMost = 300;
+
+/// The services of a light that take a `transition`.
+const lightTransitionServices = {'turn_on', 'turn_off', 'toggle'};
+
+/// The seconds a card's lights take to change, from its `transition`
+/// ([value]), or null for a card that has none of its own.
+num? lightTransitionOf(Object? value) =>
+    value is num && value.isFinite && value >= 0
+    ? (value > lightTransitionMost ? lightTransitionMost : value)
+    : null;
+
+/// [data] of a call to a light with the seconds the light takes to change:
+/// [transition], the card's own, else [lightTransitionDefault]. Data that
+/// names its own keeps it. A transition of 0 adds none, so the light
+/// changes as it does by itself.
+Map<String, Object?> withLightTransition(
+  Map<String, Object?> data,
+  num? transition,
+) {
+  if (data.containsKey('transition')) return data;
+  final seconds = transition ?? lightTransitionDefault;
+  return seconds > 0 ? {...data, 'transition': seconds} : data;
+}
+
 /// The least and the most seconds a Markdown or Template card's own
 /// `refresh_interval` can be. Home Assistant renders a template that
 /// reads the time once a minute by itself.

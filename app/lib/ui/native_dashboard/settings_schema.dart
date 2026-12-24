@@ -515,6 +515,26 @@ List<SettingGroup> cardSettings(
     ];
   }
 
+  // The seconds a card's light takes to change (#2123): 2 unless the card
+  // says, and Off for a light that changes as it does by itself. A
+  // fraction of a second written in code shows as it is.
+  SettingRow lightTransition() {
+    final seconds =
+        lightTransitionOf(card['transition']) ?? lightTransitionDefault;
+    return SettingRow(
+      id: 'transition',
+      kind: 'step',
+      title: l.settingScreensaverMediaTransitionTitle,
+      value: seconds.round(),
+      shown: seconds == 0
+          ? l.screensaverOff
+          : '${seconds == seconds.roundToDouble() ? seconds.round() : seconds} s',
+      min: 0,
+      max: lightTransitionRowMost,
+      apply: (v) => set('transition', v == lightTransitionDefault ? null : v),
+    );
+  }
+
   // A Digital clock's own way to write its time or date.
   SettingRow pattern(
     String key,
@@ -2844,6 +2864,7 @@ List<SettingGroup> cardSettings(
         store: (v) => v ? null : false,
         parent: parent,
       ),
+    lightTransition(),
   ];
   final lightScenes = SettingRow(
     id: 'scenes',
@@ -4235,6 +4256,11 @@ List<SettingGroup> cardSettings(
             apply: (v) => set('calendar_view', v == 'default' ? null : v),
           ),
         ...action('hold_action', l.gestureHoldPress),
+        // A Tile's or a Button's light, which its tap, its features and
+        // its more info change.
+        if (const {'tile', 'button'}.contains(type) &&
+            (textOf(card['entity']) ?? '').startsWith('light.'))
+          lightTransition(),
       ]),
     // Any card with a background or an icon to color.
     if (!const {'heading', 'separator', 'popup'}.contains(type))

@@ -191,7 +191,7 @@ class _LightCardState extends State<LightCard> {
     final off =
         _mode == LightSliderMode.brightness && data['brightness_pct'] == 0;
     unawaited(
-      widget.scope.manager.runAction({
+      widget.scope.run({
         'action': 'perform-action',
         'perform_action': off ? 'light.turn_off' : 'light.turn_on',
         'target': {'entity_id': id},
@@ -397,7 +397,7 @@ class _LightCardState extends State<LightCard> {
                                   ? null
                                   : scope.tapped(
                                       () => unawaited(
-                                        scope.manager.runAction(const {
+                                        scope.run(const {
                                           'action': 'toggle',
                                         }, entity: extra),
                                       ),
@@ -416,7 +416,7 @@ class _LightCardState extends State<LightCard> {
                                 ? null
                                 : scope.tapped(
                                     () => unawaited(
-                                      scope.manager.runAction(const {
+                                      scope.run(const {
                                         'action': 'toggle',
                                       }, entity: id),
                                     ),
@@ -780,9 +780,7 @@ class _SceneChip extends StatelessWidget {
                 ? null
                 : scope.tapped(
                     () => unawaited(
-                      scope.manager.runAction(const {
-                        'action': 'toggle',
-                      }, entity: id),
+                      scope.run(const {'action': 'toggle'}, entity: id),
                     ),
                   ),
             child: Padding(

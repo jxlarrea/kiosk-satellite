@@ -465,6 +465,8 @@ const commonCardFields = <String, Field>{
   'color_rules': _colorRules,
   'grid_options': _gridOptions,
   'text_scale': _ownScale,
+  // The seconds the card's lights take to change.
+  'transition': Field('n', min: 0, max: lightTransitionMost),
   'tab_name': _text,
   'tab_icon': _icon,
 };

@@ -380,6 +380,7 @@ class _PillBodyState extends State<_PillBody> {
           preview: scope.preview,
           dashboard: scope.dashboard,
           viewPath: scope.viewPath,
+          transition: scope.transition,
         );
         final filled = switch (type) {
           'switch' => active ? 1.0 : 0.0,
@@ -486,7 +487,7 @@ class _PillBodyState extends State<_PillBody> {
                   }
                 });
                 if (action != null) {
-                  unawaited(scope.manager.runAction(action));
+                  unawaited(scope.run(action));
                 }
               },
               onHorizontalDragCancel: () => setState(() => _dragging = null),

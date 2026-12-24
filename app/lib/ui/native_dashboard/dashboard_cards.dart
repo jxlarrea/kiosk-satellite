@@ -63,6 +63,7 @@ class CardScope {
     this.dashboard,
     this.viewPath,
     this.verticalDock,
+    this.transition,
   });
   final NativeDashboardManager manager;
   final DashboardTheme theme;
@@ -71,6 +72,17 @@ class CardScope {
   /// Whether the dock this card stands in runs down a side (`true`) or
   /// along the top or bottom (`false`). Null outside a dock.
   final bool? verticalDock;
+
+  /// The seconds a light takes to change from this card: its `transition`,
+  /// else that of the card that holds it. Null for the usual
+  /// [lightTransitionDefault].
+  final num? transition;
+
+  /// Runs [action] as [NativeDashboardManager.runAction] does, for this
+  /// card: a light it toggles or calls fades over the card's
+  /// [transition], and so do the controls of the more info it opens.
+  Future<bool> run(Map<String, Object?> action, {String? entity}) =>
+      manager.runAction(action, entity: entity, transition: transition);
 
   /// This scope with [theme] in place of its own, as for a card of its own
   /// background color.
@@ -82,6 +94,7 @@ class CardScope {
     dashboard: dashboard,
     viewPath: viewPath,
     verticalDock: verticalDock,
+    transition: transition,
   );
 
   /// The dashboard the cards are on, and its view on screen, for the
@@ -129,11 +142,13 @@ class CardScope {
     color: theme.text,
   );
 
-  /// This scope for [card]: with the card's own Text scale when it has
-  /// one, which the cards it holds then take too.
+  /// This scope for [card]: with the card's own Text scale and its own
+  /// `transition` when it has them, which the cards it holds then take
+  /// too.
   CardScope forCard(DashboardCard card) {
     final own = metrics.forCard(card);
-    return identical(own, metrics)
+    final fade = lightTransitionOf(card.config['transition']) ?? transition;
+    return identical(own, metrics) && fade == transition
         ? this
         : CardScope(
             manager,
@@ -143,6 +158,7 @@ class CardScope {
             dashboard: dashboard,
             viewPath: viewPath,
             verticalDock: verticalDock,
+            transition: fade,
           );
   }
 
@@ -161,6 +177,7 @@ class CardScope {
             dashboard: dashboard,
             viewPath: viewPath,
             verticalDock: verticalDock,
+            transition: transition,
           );
   }
 
@@ -178,6 +195,7 @@ class CardScope {
             dashboard: dashboard,
             viewPath: viewPath,
             verticalDock: verticalDock,
+            transition: transition,
           );
   }
 
@@ -195,6 +213,7 @@ class CardScope {
         dashboard: dashboard,
         viewPath: viewPath,
         verticalDock: next,
+        transition: transition,
       );
     }
     final own = metrics.withSpacing(cards: dock.cardSpacing);
@@ -208,6 +227,7 @@ class CardScope {
             dashboard: dashboard,
             viewPath: viewPath,
             verticalDock: next,
+            transition: transition,
           );
   }
 
@@ -222,6 +242,7 @@ class CardScope {
           dashboard: dashboard,
           viewPath: viewPath,
           verticalDock: vertical,
+          transition: transition,
         );
 
   /// This scope with square cards, for a flat dock.
@@ -233,6 +254,7 @@ class CardScope {
     dashboard: dashboard,
     viewPath: viewPath,
     verticalDock: verticalDock,
+    transition: transition,
   );
 
   /// This scope on [dashboard], showing the view at [viewPath].
@@ -245,6 +267,7 @@ class CardScope {
         dashboard: dashboard,
         viewPath: viewPath,
         verticalDock: verticalDock,
+        transition: transition,
       );
 
   /// Drawn offscreen for the remote admin's editor: a still picture, no
@@ -360,6 +383,7 @@ bool _sameCardScope(CardScope a, CardScope b) =>
     (identical(a.manager, b.manager) &&
         a.preview == b.preview &&
         a.verticalDock == b.verticalDock &&
+        a.transition == b.transition &&
         identical(a.viewPath, b.viewPath) &&
         a.theme == b.theme &&
         a.metrics == b.metrics &&
@@ -872,7 +896,7 @@ void pickSelectOption(CardScope scope, EntityState s, String option) {
   if (option == s.state) return;
   scope.feedback(TouchFeedback.tap);
   unawaited(
-    scope.manager.runAction({
+    scope.run({
       'action': 'perform-action',
       'perform_action': '${s.domain}.select_option',
       'target': {'entity_id': s.entityId},
@@ -1032,7 +1056,7 @@ VoidCallback? runCardAction(
   if (action == null || action['action'] == 'none') return null;
   return () {
     scope.feedback(TouchFeedback.tap);
-    unawaited(scope.manager.runAction(action, entity: id));
+    unawaited(scope.run(action, entity: id));
   };
 }
 
@@ -1827,7 +1851,7 @@ class BrightnessFeature extends StatelessWidget {
       if (id == null) return;
       final pct = (fraction * 100).round().clamp(0, 100);
       unawaited(
-        scope.manager.runAction({
+        scope.run({
           'action': 'perform-action',
           'perform_action': pct == 0 ? 'light.turn_off' : 'light.turn_on',
           'target': {'entity_id': id},
@@ -1862,7 +1886,7 @@ class FanSpeedFeature extends StatelessWidget {
   void _set(int percentage) {
     final s = state;
     if (s == null) return;
-    unawaited(scope.manager.runAction(fanSpeedAction(s, percentage)));
+    unawaited(scope.run(fanSpeedAction(s, percentage)));
   }
 
   @override
@@ -2201,7 +2225,7 @@ class _CoverFeature extends StatelessWidget {
                 ? null
                 : scope.tapped(
                     () => unawaited(
-                      scope.manager.runAction({
+                      scope.run({
                         'action': 'perform-action',
                         'perform_action': 'cover.$service',
                         'target': {'entity_id': entity},
@@ -2747,7 +2771,7 @@ class _EntitiesCard extends StatelessWidget {
                               : (_) {
                                   scope.feedback(TouchFeedback.tap);
                                   unawaited(
-                                    scope.manager.runAction(const {
+                                    scope.run(const {
                                       'action': 'toggle',
                                     }, entity: s.entityId),
                                   );

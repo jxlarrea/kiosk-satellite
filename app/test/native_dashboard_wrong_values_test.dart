@@ -52,6 +52,7 @@ const _common = <String, Object?>{
   'show_background': true,
   'grid_options': {'columns': 6, 'rows': 2},
   'text_scale': 90,
+  'transition': 3,
   'tab_name': 'Tab',
   'tab_icon': 'mdi:tab',
 };

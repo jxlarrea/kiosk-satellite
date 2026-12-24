@@ -484,8 +484,8 @@ void main() {
       await tester.tap(find.bySemanticsLabel('Color #FF0000'));
       await tester.tap(find.bySemanticsLabel('3000 K'));
       expect(socket.calls, [
-        'light.turn_on light.lamp {rgb_color: [255, 0, 0]}',
-        'light.turn_on light.lamp {color_temp_kelvin: 3000}',
+        'light.turn_on light.lamp {rgb_color: [255, 0, 0], transition: 2}',
+        'light.turn_on light.lamp {color_temp_kelvin: 3000, transition: 2}',
       ]);
       expect(tester.takeException(), isNull);
     });
@@ -539,7 +539,9 @@ void main() {
       // Red is to the right and the middle is white: halfway out is 50%.
       await tester.tapAt(box.center + const Offset(80, 0));
       await tester.pump();
-      expect(socket.calls, ['light.turn_on light.lamp {hs_color: [0, 50]}']);
+      expect(socket.calls, [
+        'light.turn_on light.lamp {hs_color: [0, 50], transition: 2}',
+      ]);
       // A drag follows the finger, up and down too, and sends where it
       // ends: straight down from the middle is 90 degrees.
       socket.calls.clear();
@@ -548,7 +550,9 @@ void main() {
         const Offset(0, 120),
       );
       await tester.pump();
-      expect(socket.calls, ['light.turn_on light.lamp {hs_color: [90, 100]}']);
+      expect(socket.calls, [
+        'light.turn_on light.lamp {hs_color: [90, 100], transition: 2}',
+      ]);
       // Brightness comes back with its own button.
       await tester.tap(find.bySemanticsLabel('Brightness'));
       await tester.pumpAndSettle();
@@ -614,9 +618,9 @@ void main() {
       await tester.tapAt(box.bottomCenter - const Offset(0, 1));
       await tester.tapAt(box.topCenter + const Offset(0, 1));
       expect(socket.calls, [
-        'light.turn_on light.lamp {color_temp_kelvin: 4250}',
-        'light.turn_on light.lamp {color_temp_kelvin: 6500}',
-        'light.turn_on light.lamp {color_temp_kelvin: 2000}',
+        'light.turn_on light.lamp {color_temp_kelvin: 4250, transition: 2}',
+        'light.turn_on light.lamp {color_temp_kelvin: 6500, transition: 2}',
+        'light.turn_on light.lamp {color_temp_kelvin: 2000, transition: 2}',
       ]);
       expect(tester.takeException(), isNull);
     });
@@ -666,9 +670,9 @@ void main() {
         ),
       );
       expect(socket.calls, [
-        'light.turn_on light.kitchen_a {brightness_pct: 25}',
-        'light.turn_on light.kitchen_b',
-        'light.turn_off light.kitchen_a',
+        'light.turn_on light.kitchen_a {brightness_pct: 25, transition: 2}',
+        'light.turn_on light.kitchen_b {transition: 2}',
+        'light.turn_off light.kitchen_a {transition: 2}',
       ]);
       // A tap on a row opens that light's own more info, with a way back.
       expect(find.byType(BackButtonIcon), findsNothing);

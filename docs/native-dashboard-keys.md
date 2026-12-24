@@ -134,6 +134,7 @@ A card with no `type` is a Tile. `tab_name` and `tab_icon` name a card on a tab 
 | `grid_options.columns` | whole number, 1 to 12 |
 | `grid_options.rows` | whole number, 1 to 12 or `auto` |
 | `text_scale` | whole number, 50 to 200 |
+| `transition` | number, 0 to 6553 |
 | `tab_name` | text |
 | `tab_icon` | icon |
 

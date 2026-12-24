@@ -145,7 +145,7 @@ Future<bool> _call(
   String service,
   String entity, [
   Map<String, Object?> data = const {},
-]) => scope.manager.runAction({
+]) => scope.run({
   'action': 'perform-action',
   'perform_action': service,
   'target': {'entity_id': entity},
@@ -200,11 +200,11 @@ class _ToggleFeature extends StatelessWidget {
     final domain = id?.split('.').first ?? '';
     final on = !down && s.state == 'on';
     final off = !down && s.state == 'off';
+    // A light's own service, which takes the seconds it fades over.
+    final of = domain == 'light' ? 'light' : 'homeassistant';
     VoidCallback? send(String service) => down
         ? null
-        : scope.tapped(
-            () => unawaited(_call(scope, 'homeassistant.$service', id)),
-          );
+        : scope.tapped(() => unawaited(_call(scope, '$of.$service', id)));
     return _buttons([
       ModeButton(
         key: const ValueKey('toggle-off'),

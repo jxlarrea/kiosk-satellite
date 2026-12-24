@@ -1679,11 +1679,19 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
   /// Opens the more info dialog of [entityId] over the dashboard.
   /// [opens] is how a cover opens, from the card that opened the dialog
   /// (its `opens`), for the dialog to draw it so.
-  void showMoreInfo(String entityId, {String? opens}) {
+  /// [transition] is that card's `transition`, the seconds a light takes
+  /// to change, which the dialog's controls keep.
+  void showMoreInfo(String entityId, {String? opens, num? transition}) {
     _moreInfoGroups.clear();
     moreInfoOpens = opens;
+    moreInfoTransition = transition;
     moreInfo.value = entityId;
   }
+
+  /// The seconds a light takes to change from the more info dialog, from
+  /// the card that opened it, or null for [lightTransitionDefault]. A
+  /// group's members keep it in their own dialogs.
+  num? moreInfoTransition;
 
   /// How the cover in the more info dialog opens, from the card that opened
   /// it, or null for the dialog's own default.
@@ -3406,7 +3414,16 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
   /// not reach Home Assistant, so a control can put back what it showed.
   /// An action with `confirmation` asks first and runs on Confirm. A
   /// question refused answers false too.
-  Future<bool> runAction(Map<String, Object?> action, {String? entity}) async {
+  ///
+  /// [transition] is the `transition` of the card the action comes from,
+  /// in seconds. A light it toggles or calls takes that long to change,
+  /// or [lightTransitionDefault] with none, and the more info it opens
+  /// keeps it for its own controls ([withLightTransition]).
+  Future<bool> runAction(
+    Map<String, Object?> action, {
+    String? entity,
+    num? transition,
+  }) async {
     // An action that asks nothing starts at once, as it always did.
     if (_asks(action) && !await _confirmed(action)) return false;
     switch (action['action']) {
@@ -3424,11 +3441,16 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
           // A vacuum has no toggle in Home Assistant: it starts, and one
           // that cleans goes back to its dock, or stops where it has none.
           'vacuum' => ('vacuum', _vacuumToggle(entities[entity])),
+          // A light's own toggle, which takes the seconds it fades over.
+          'light' => ('light', 'toggle'),
           _ => ('homeassistant', 'toggle'),
         };
         final ok = await socket.callService(
           d,
           s,
+          data: d == 'light'
+              ? withLightTransition(const {}, transition)
+              : const {},
           target: {'entity_id': entity},
         );
         _reached(ok);
@@ -3438,12 +3460,17 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
         final dot = name.indexOf('.');
         if (dot <= 0) return true;
         final target = action['target'];
+        final domain = name.substring(0, dot);
+        final service = name.substring(dot + 1);
+        final data = action['data'] is Map
+            ? (action['data'] as Map).cast<String, Object?>()
+            : const <String, Object?>{};
         final ok = await socket.callService(
-          name.substring(0, dot),
-          name.substring(dot + 1),
-          data: action['data'] is Map
-              ? (action['data'] as Map).cast<String, Object?>()
-              : const {},
+          domain,
+          service,
+          data: domain == 'light' && lightTransitionServices.contains(service)
+              ? withLightTransition(data, transition)
+              : data,
           target: target is Map && target.isNotEmpty
               ? target.cast<String, Object?>()
               : null,
@@ -3467,7 +3494,11 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
       case 'more-info':
         final id = textOf(action['entity']) ?? entity;
         if (id != null) {
-          showMoreInfo(id, opens: textOf(action['cover_opens']));
+          showMoreInfo(
+            id,
+            opens: textOf(action['cover_opens']),
+            transition: transition,
+          );
         }
       // A plugin card's own popup: `card` is the card's settings, which
       // the card's template or its default tap put there.

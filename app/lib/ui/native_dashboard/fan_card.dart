@@ -101,7 +101,7 @@ void callFan(
   String service, [
   Map<String, Object?>? data,
 ]) => unawaited(
-  scope.manager.runAction({
+  scope.run({
     'action': 'perform-action',
     'perform_action': 'fan.$service',
     'target': {'entity_id': s.entityId},
@@ -367,9 +367,7 @@ class FanCard extends StatelessWidget {
             ? null
             : scope.tapped(
                 () => unawaited(
-                  scope.manager.runAction(const {
-                    'action': 'toggle',
-                  }, entity: lightId),
+                  scope.run(const {'action': 'toggle'}, entity: lightId),
                 ),
               ),
         onHold: runCardAction(scope, const {'action': 'more-info'}, lightId),
@@ -789,7 +787,7 @@ class _FanRingState extends State<_FanRing> {
       });
     });
     if (s != null) {
-      unawaited(widget.scope.manager.runAction(fanSpeedAction(s, speed)));
+      unawaited(widget.scope.run(fanSpeedAction(s, speed)));
     }
   }
 
