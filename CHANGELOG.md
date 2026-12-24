@@ -2,7 +2,7 @@
 
 All notable changes to Kiosk Satellite are documented here. Full release notes for each version are available on the [releases page](https://github.com/jxlarrea/kiosk-satellite/releases).
 
-## Unreleased
+## v2026.12.36 - 2026-12-24
 
 ### Changed
 - **Stronger colors in the light theme of the Linen skin.** The colors of icons, graphs, dials and temperature bars are a little less muted and as easy to read as before. The page, cards and text are the same.
