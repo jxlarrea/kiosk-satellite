@@ -2,7 +2,7 @@
 
 All notable changes to Kiosk Satellite are documented here. Full release notes for each version are available on the [releases page](https://github.com/jxlarrea/kiosk-satellite/releases).
 
-## Unreleased
+## v2026.12.35 - 2026-12-24
 
 ### Added
 - **Echo (2nd gen) guide.** A new [Echo (2nd gen)](https://github.com/jxlarrea/kiosk-satellite/blob/main/docs/echo-2nd-gen.md) guide covers the Kiosk Satellite Edition image for the 2017 Echo (`radar`, model XC56PY): setup, the wake word engines, the microphone gain, the equalizer, the buttons, the light ring and system updates.
