@@ -2033,17 +2033,17 @@ const _Palette _linenLight = (
   disabled: Color(0xFFCFC8BC),
   text: Color(0xFF4F4C49),
   secondary: Color(0xFF66635F),
-  primary: Color(0xFF587397),
-  icon: Color(0xFF6C7780),
+  primary: Color(0xFF4F73A3),
+  icon: Color(0xFF697783),
   inactive: Color(0xFF8B8985),
-  amber: Color(0xFFB8852E),
-  blue: Color(0xFF587397),
-  red: Color(0xFFA75050),
-  green: Color(0xFF6B7F66),
-  orange: Color(0xFFB27C43),
-  cyan: Color(0xFF558081),
-  lightBlue: Color(0xFF668A9F),
-  teal: Color(0xFF527B71),
+  amber: Color(0xFFBE821D),
+  blue: Color(0xFF4F73A3),
+  red: Color(0xFFB64444),
+  green: Color(0xFF668160),
+  orange: Color(0xFFBA7833),
+  cyan: Color(0xFF4B8183),
+  lightBlue: Color(0xFF5B8BA7),
+  teal: Color(0xFF497D70),
 );
 
 const _Palette _linenDark = (
@@ -2069,19 +2069,19 @@ const _Palette _linenDark = (
 /// The named colors Linen has a quiet one of besides its state colors, by
 /// day and at night.
 const _linenNamed = <String, (Color, Color)>{
-  'pink': (Color(0xFF9E6377), Color(0xFFE59DB2)),
-  'purple': (Color(0xFF8C7185), Color(0xFFCBA8C2)),
-  'deep-purple': (Color(0xFF75688F), Color(0xFFB6A6D4)),
-  'indigo': (Color(0xFF606883), Color(0xFF9BA7CB)),
-  'light-green': (Color(0xFF7D8B5E), Color(0xFFBBCB92)),
-  'lime': (Color(0xFF8F8B4C), Color(0xFFD3CC7F)),
-  'yellow': (Color(0xFFB59A45), Color(0xFFEED47A)),
-  'deep-orange': (Color(0xFFAE6E55), Color(0xFFEE9F81)),
-  'brown': (Color(0xFF806A5B), Color(0xFFC7A892)),
+  'pink': (Color(0xFFA95D76), Color(0xFFE59DB2)),
+  'purple': (Color(0xFF926E89), Color(0xFFCBA8C2)),
+  'deep-purple': (Color(0xFF77659A), Color(0xFFB6A6D4)),
+  'indigo': (Color(0xFF5D688C), Color(0xFF9BA7CB)),
+  'light-green': (Color(0xFF7B8C53), Color(0xFFBBCB92)),
+  'lime': (Color(0xFF908B3E), Color(0xFFD3CC7F)),
+  'yellow': (Color(0xFFB99933), Color(0xFFEED47A)),
+  'deep-orange': (Color(0xFFBA6848), Color(0xFFEE9F81)),
+  'brown': (Color(0xFF856855), Color(0xFFC7A892)),
   'light-grey': (Color(0xFFB5B1AA), Color(0xFFC7C6C4)),
   'grey': (Color(0xFF8B8985), Color(0xFF9F9E9C)),
   'dark-grey': (Color(0xFF63605C), Color(0xFF838280)),
-  'blue-grey': (Color(0xFF6C7780), Color(0xFFA0AFB9)),
+  'blue-grey': (Color(0xFF697783), Color(0xFFA0AFB9)),
 };
 
 /// The color of [value] on a scale of [stops], lowest first, blending

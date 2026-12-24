@@ -373,9 +373,9 @@ void main() {
       await pump(tester, chips, skin: 'linen');
       expect(
         iconColor(tester, 'mdi:format-list-bulleted'),
-        const Color(0xFF8C7185),
+        const Color(0xFF926E89),
       );
-      expect(iconColor(tester, 'mdi:sofa'), const Color(0xFFB8852E));
+      expect(iconColor(tester, 'mdi:sofa'), const Color(0xFFBE821D));
       await pump(tester, chips, skin: 'linen', brightness: Brightness.dark);
       expect(
         iconColor(tester, 'mdi:format-list-bulleted'),

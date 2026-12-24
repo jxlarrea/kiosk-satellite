@@ -275,7 +275,7 @@ void main() {
       tester,
     ) async {
       await pump(tester, {'type': 'tile', 'entity': 'light.sofa'});
-      const amber = Color(0xFFB8852E), blue = Color(0xFF587397);
+      const amber = Color(0xFFBE821D), blue = Color(0xFF4F73A3);
       final ctl = theme.controls;
       expect(ctl.onFill(amber), ctl.onFill(blue));
       expect(ctl.sliderFill(amber), ctl.sliderFill(blue));
@@ -1157,7 +1157,7 @@ void main() {
           .lines[1]
           .color;
       await pump(tester, card, skin: 'linen', width: 420);
-      expect(second(), const Color(0xFFA75050));
+      expect(second(), const Color(0xFFB64444));
       await pump(tester, card, skin: 'default', width: 420);
       expect(second(), const Color(0xFF3498DB));
     });
