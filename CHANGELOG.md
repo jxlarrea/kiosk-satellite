@@ -2,7 +2,7 @@
 
 All notable changes to Kiosk Satellite are documented here. Full release notes for each version are available on the [releases page](https://github.com/jxlarrea/kiosk-satellite/releases).
 
-## Unreleased
+## v2026.12.34 - 2026-12-24
 
 ### Added
 - **Slide buttons for plugin screensavers (#2128).** **Screensaver next slide** and **Screensaver previous slide** in Home Assistant only stepped the built-in slideshows and Camera Streams. They now also step a plugin's screensaver when the plugin supports it, through the new `screensaver.slide` event. See [Step slides](https://github.com/jxlarrea/kiosk-satellite-plugins/blob/main/docs/screensavers.md#step-slides).
