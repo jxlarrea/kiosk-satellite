@@ -108,6 +108,7 @@ actions:
 
 | Device | Lights |
 | --- | --- |
+| [Echo (2nd gen)](echo-2nd-gen.md) on its Kiosk Satellite Edition image | 12-light ring |
 | [Echo Dot (2nd gen)](echo-dot.md) on its LineageOS build | 12-light ring |
 | [Echo Dot (3rd gen)](echo-dot-3rd-gen.md) on its Kiosk Satellite Edition image | 12-light ring |
 
