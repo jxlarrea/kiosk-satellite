@@ -4,7 +4,14 @@ All notable changes to Kiosk Satellite are documented here. Full release notes f
 
 ## Unreleased
 
+### Added
+- **Selects on the Light card (#2122).** The presets of a WLED light are a select in Home Assistant and had no place on the Light card. **Scenes** in the card's settings now also takes selects and input selects. Each one is a chip with a drop arrow beside the scene chips. It shows the option picked and a tap opens the list of the others. With no option picked it shows the name of the select. Existing cards look the same. See [Cards](https://github.com/jxlarrea/kiosk-satellite/blob/main/docs/native-dashboards.md#cards).
+
+### Changed
+- **Scene chips in the colors of the skin.** The icon of a scene chip on a Light card had the same color in every skin. It now has the skin's own color of that name, as the icon of a Tile card does. Linen has its muted colors.
+
 ### Fixed
+- **Selects with no option picked (#2122).** A select with no option picked is Unknown in Home Assistant, as a WLED preset is while the light is not on a saved preset. Such a select was grayed out on native dashboards and its list did not open. Its options can now be picked from the **Select options** feature of a Tile card, from its row in an Entities card and from its more info. A scene that never ran is Unknown too. Its Tile card was grayed out and its chip on a Light card did nothing. Both now work as any other scene.
 - **Quick Controls with a TV remote.** Back on a remote opened Quick Controls, but the arrows did nothing there and no item could be started. The arrows now move through every control, with a ring around the one you are on. Select activates it. It works the same with a D-pad or a keyboard. The ring only shows while keys are used, so nothing changes on a touchscreen. See [Using a remote or a keyboard](https://github.com/jxlarrea/kiosk-satellite/blob/main/docs/drawer-menu.md#using-a-remote-or-a-keyboard).
 
 ## v2026.12.33 - 2026-12-23

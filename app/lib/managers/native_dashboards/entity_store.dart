@@ -32,10 +32,26 @@ class EntityState {
   String get domain => entityId.split('.').first;
 
   /// Whether the entity has no state to show. A text that never had one is
-  /// `unknown` in Home Assistant and takes a text all the same.
+  /// `unknown` in Home Assistant and takes a text all the same. So does a
+  /// select with none of its options picked, such as a WLED light's preset
+  /// while the light is on no saved preset, which still takes a pick, and
+  /// a scene that never ran, which still runs.
   bool get unavailable =>
       state == 'unavailable' ||
-      (state == 'unknown' && domain != 'input_text' && domain != 'text');
+      (state == 'unknown' && !_usableUnknown.contains(domain));
+
+  static const _usableUnknown = {
+    'input_text',
+    'text',
+    'input_select',
+    'select',
+    'scene',
+  };
+
+  /// The option an input select or a select has picked, null while it has
+  /// none: its state is then `unknown`, or `unavailable`.
+  String? get pickedOption =>
+      state == 'unknown' || state == 'unavailable' ? null : state;
 
   /// Home Assistant's full name for the entity, its device's name and its
   /// own together: "Freezer Power".

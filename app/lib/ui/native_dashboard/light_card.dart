@@ -48,7 +48,9 @@ bool _supportsColor(EntityState? s) => lightColorModes(
   s,
 ).any((m) => const {'hs', 'xy', 'rgb', 'rgbw', 'rgbww'}.contains(m));
 
-/// The scene chips of a Light card: its `scenes`, plain ids or rows.
+/// The scene chips of a Light card: its `scenes`, plain ids or rows. A
+/// scene or a script is a chip that runs it, and a select or an input
+/// select one that opens the list of its options.
 List<Map<String, Object?>> lightScenes(DashboardCard card) => [
   if (card.config['scenes'] case final List list)
     for (final row in list)
@@ -57,6 +59,17 @@ List<Map<String, Object?>> lightScenes(DashboardCard card) => [
       else if (row is Map && row['entity'] is String)
         row.cast<String, Object?>(),
 ];
+
+/// Whether a row of a Light card's `scenes` is a select or an input select.
+bool lightSceneIsSelect(Map<String, Object?> row) {
+  final id = row['entity'];
+  return id is String &&
+      (id.startsWith('select.') || id.startsWith('input_select.'));
+}
+
+/// The share of the chips' row a select's chip may take, so a long option
+/// leaves the next chip in sight.
+const _selectChipShare = .58;
 
 /// Whether a Light card has its slider, and with it the color temperature
 /// and color buttons, which change what it sets.
@@ -487,15 +500,24 @@ class _LightCardState extends State<LightCard> {
                     SizedBox(height: _chipsGap(hasSlider, m)),
                     SizedBox(
                       height: _chipHeight(m),
-                      child: ListView(
-                        controller: _chips,
-                        scrollDirection: Axis.horizontal,
-                        children: [
-                          for (final (i, row) in scenes.indexed) ...[
-                            if (i > 0) SizedBox(width: m.gap),
-                            _SceneChip(row: row, scope: scope),
+                      child: LayoutBuilder(
+                        builder: (context, box) => ListView(
+                          controller: _chips,
+                          scrollDirection: Axis.horizontal,
+                          children: [
+                            for (final (i, row) in scenes.indexed) ...[
+                              if (i > 0) SizedBox(width: m.gap),
+                              if (lightSceneIsSelect(row))
+                                _SelectChip(
+                                  row: row,
+                                  scope: scope,
+                                  maxWidth: box.maxWidth * _selectChipShare,
+                                )
+                              else
+                                _SceneChip(row: row, scope: scope),
+                            ],
                           ],
-                        ],
+                        ),
                       ),
                     ),
                   ],
@@ -741,7 +763,9 @@ class _SceneChip extends StatelessWidget {
     return ValueListenableBuilder<EntityState?>(
       valueListenable: scope.manager.entities.watch(id),
       builder: (context, s, _) {
-        final color = settingColor(row['color']) ?? t.text;
+        // The skin's own color of that name, as on a tile: Linen's are
+        // quiet.
+        final color = t.namedColor(row['color']) ?? t.text;
         final chip = Material(
           color: Colors.transparent,
           shape: StadiumBorder(
@@ -784,6 +808,111 @@ class _SceneChip extends StatelessWidget {
           ),
         );
         return SizedBox(height: h, child: chip);
+      },
+    );
+  }
+}
+
+/// A select's chip among the scene chips: its icon in its color, the
+/// option picked and a drop arrow. A tap opens the list of its options, as
+/// a tile's Select options feature does. With none picked, as a WLED
+/// light's preset is while the light is not on a saved preset, it shows
+/// the select's name and still opens.
+class _SelectChip extends StatelessWidget {
+  const _SelectChip({
+    required this.row,
+    required this.scope,
+    required this.maxWidth,
+  });
+
+  final Map<String, Object?> row;
+  final CardScope scope;
+
+  /// The widest the chip gets. A longer option is cut short.
+  final double maxWidth;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = scope.theme, m = scope.metrics;
+    final id = row['entity'] as String;
+    final h = _chipHeight(m);
+    return ValueListenableBuilder<EntityState?>(
+      valueListenable: scope.manager.entities.watch(id),
+      builder: (context, s, _) {
+        final options = selectOptions(s);
+        final option = s?.pickedOption;
+        final name = textOf(row['name']) ?? scope.nameOf(s) ?? id;
+        final down = s == null || s.unavailable || options.isEmpty;
+        final color = t.namedColor(row['color']) ?? t.text;
+        final chip = Material(
+          color: Colors.transparent,
+          shape: StadiumBorder(
+            side: BorderSide(
+              color: t.sketch ? t.cardBorder : t.muted.withValues(alpha: .35),
+              width: t.sketch ? 1.4 : 1,
+            ),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: down
+                ? null
+                : () async {
+                    final picked = await showSkinMenu(
+                      context,
+                      scope,
+                      options: options,
+                      current: option,
+                    );
+                    if (picked != null) pickSelectOption(scope, s, picked);
+                  },
+            child: Padding(
+              // Less room after the arrow, which has its own around it.
+              padding: EdgeInsets.only(left: h * .36, right: h * .14),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  MdiIcon(
+                    name:
+                        textOf(row['icon']) ??
+                        s?.icon ??
+                        'mdi:format-list-bulleted',
+                    size: h * .5,
+                    color: color,
+                    fallback: Icons.format_list_bulleted,
+                  ),
+                  SizedBox(width: h * .18),
+                  Flexible(
+                    child: Text(
+                      option ?? name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: option == null
+                          ? scope.captionText.copyWith(color: t.muted)
+                          : scope.captionText,
+                    ),
+                  ),
+                  Icon(Icons.arrow_drop_down, size: h * .6, color: t.muted),
+                ],
+              ),
+            ),
+          ),
+        );
+        return Opacity(
+          opacity: down ? .5 : 1,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: maxWidth),
+            child: SizedBox(
+              height: h,
+              child: Semantics(
+                button: true,
+                enabled: !down,
+                label: name,
+                value: option,
+                child: chip,
+              ),
+            ),
+          ),
+        );
       },
     );
   }

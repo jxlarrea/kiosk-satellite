@@ -1765,7 +1765,8 @@ class _TileCard extends StatelessWidget {
         'select-options' => ModeDropdown(
           scope: scope,
           modes: selectOptions(s),
-          current: s?.state,
+          // Empty while none is picked, as Home Assistant's is.
+          current: s?.pickedOption,
           label: (o) => o,
           title: null,
           featureIcon: 'mdi:format-list-bulleted',
@@ -2806,6 +2807,7 @@ class _RowSelect extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = scope.theme;
     final options = selectOptions(state);
+    final option = state.pickedOption;
     return InkWell(
       borderRadius: BorderRadius.circular(8),
       onTap: state.unavailable
@@ -2815,7 +2817,7 @@ class _RowSelect extends StatelessWidget {
                 context,
                 scope,
                 options: options,
-                current: state.state,
+                current: option,
               );
               if (picked != null) pickSelectOption(scope, state, picked);
             },
@@ -2826,10 +2828,13 @@ class _RowSelect extends StatelessWidget {
           children: [
             Flexible(
               child: Text(
-                state.state,
+                // With none picked, Home Assistant's word for the state.
+                option ?? stateText(scope, state),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: scope.secondaryText.copyWith(color: t.text),
+                style: scope.secondaryText.copyWith(
+                  color: option == null ? t.muted : t.text,
+                ),
               ),
             ),
             Icon(Icons.arrow_drop_down, color: t.muted),

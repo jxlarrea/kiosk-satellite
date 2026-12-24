@@ -2853,7 +2853,8 @@ List<SettingGroup> cardSettings(
       for (final row in listOf(card['scenes']))
         if (row is Map) row.cast<String, Object?>() else {'entity': '$row'},
     ],
-    domains: const ['scene', 'script'],
+    // A select or an input select is a chip that opens its options.
+    domains: const ['scene', 'script', 'select', 'input_select'],
     colors: true,
     options: entityNames(card['scenes']),
     apply: (v) => set('scenes', v is List && v.isNotEmpty ? v : null),

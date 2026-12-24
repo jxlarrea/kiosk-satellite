@@ -623,6 +623,8 @@ void main() {
       'scenes',
     );
     expect(scenes.rowNames, isFalse);
+    // A select is a chip too, beside the scenes and scripts.
+    expect(scenes.domains, ['scene', 'script', 'select', 'input_select']);
     // What the switch of a row writes.
     const plain = <String, Object?>{'entity': 'light.desk', 'name': 'Desk'};
     expect(showsOwnName(plain), isTrue);
