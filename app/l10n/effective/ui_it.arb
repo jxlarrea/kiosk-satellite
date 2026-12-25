@@ -37397,6 +37397,97 @@
       ]
     }
   },
+  "settingIntercomAutoAnswerForTitle": "Rispondi automaticamente a",
+  "@settingIntercomAutoAnswerForTitle": {
+    "context": "Settings > Intercom > Answer",
+    "description": "Setting label, shown when Answer mode is Ring. A box with the kiosks picked follows it.",
+    "x-locations": {
+      "device": [
+        "Settings > Intercom > Answer"
+      ],
+      "remoteAdmin": [
+        "Intercom > Answer"
+      ]
+    }
+  },
+  "settingIntercomAutoAnswerForDescription": "Le chiamate da questi kiosk si aprono dopo un segnale acustico.",
+  "@settingIntercomAutoAnswerForDescription": {
+    "context": "Settings > Intercom > Answer",
+    "description": "Help below this setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Intercom > Answer"
+      ],
+      "remoteAdmin": [
+        "Intercom > Answer"
+      ]
+    }
+  },
+  "settingIntercomAlwaysRingForTitle": "Squilla sempre per",
+  "@settingIntercomAlwaysRingForTitle": {
+    "context": "Settings > Intercom > Answer",
+    "description": "Setting label, shown when Answer mode is Answer automatically. A box with the callers picked follows it.",
+    "x-locations": {
+      "device": [
+        "Settings > Intercom > Answer"
+      ],
+      "remoteAdmin": [
+        "Intercom > Answer"
+      ]
+    }
+  },
+  "settingIntercomAlwaysRingForDescription": "Le chiamate di questi chiamanti squillano invece di ricevere una risposta automatica.",
+  "@settingIntercomAlwaysRingForDescription": {
+    "context": "Settings > Intercom > Answer",
+    "description": "Help below this setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Intercom > Answer"
+      ],
+      "remoteAdmin": [
+        "Intercom > Answer"
+      ]
+    }
+  },
+  "intercomCallersNone": "Nessun chiamante scelto",
+  "@intercomCallersNone": {
+    "context": "Settings > Intercom > Answer > Always ring for",
+    "description": "Value of the Always ring for row when no caller is picked.",
+    "x-locations": {
+      "device": [
+        "Settings > Intercom > Answer > Always ring for"
+      ],
+      "remoteAdmin": [
+        "Intercom > Answer > Always ring for"
+      ]
+    }
+  },
+  "intercomCallersNotKiosks": "Chiamanti che non sono kiosk",
+  "@intercomCallersNotKiosks": {
+    "context": "Settings > Intercom > Answer > Always ring for",
+    "description": "First choice in the Always ring for picker, above the kiosks. It stands for every caller that is not a kiosk.",
+    "x-locations": {
+      "device": [
+        "Settings > Intercom > Answer > Always ring for"
+      ],
+      "remoteAdmin": [
+        "Intercom > Answer > Always ring for"
+      ]
+    }
+  },
+  "intercomCallersNotKiosksHint": "Ad esempio un videocitofono",
+  "@intercomCallersNotKiosksHint": {
+    "context": "Settings > Intercom > Answer > Always ring for",
+    "description": "Second line of the choice Callers that are not kiosks. Keep it short: the row cuts a long line off.",
+    "x-locations": {
+      "device": [
+        "Settings > Intercom > Answer > Always ring for"
+      ],
+      "remoteAdmin": [
+        "Intercom > Answer > Always ring for"
+      ]
+    }
+  },
   "settingIntercomRingSecondsTitle": "Durata dello squillo",
   "@settingIntercomRingSecondsTitle": {
     "context": "Settings > Intercom > Answer",

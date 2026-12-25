@@ -1482,6 +1482,188 @@ void main() {
       expect(jsonDecode(told.body)['action'], 'answer');
     });
 
+    group('the callers the answer mode treats apart (issue #2139)', () {
+      Future<Object?> ringFrom({
+        String id = 'kitchen',
+        String name = 'Kitchen',
+        String address = '192.168.1.70',
+        String kind = 'call',
+      }) async {
+        answers['POST /api/intercom/call/c1'] = (_) => {'ok': true};
+        final r = await commands.execute('intercomIncoming', {
+          'call': 'c1',
+          'kind': kind,
+          'from': {'id': id, 'name': name, 'port': 2324},
+          'address': address,
+          'token': tokenFor('c1'),
+        });
+        return (r.data as Map)['status'];
+      }
+
+      /// What Kiosk Phone sends: an id on no list, from this very device.
+      Future<Object?> ringFromPhone() =>
+          ringFrom(id: 'c0ffee', name: 'ALP-600', address: '127.0.0.1');
+
+      String list(List<String> ids) =>
+          IntercomCaller.encode([for (final id in ids) IntercomCaller(id, '')]);
+
+      const auto = {'ks.intercom.answer_mode': 'auto'};
+
+      /// A fresh kiosk. The one before it goes first: left alone it would
+      /// answer its call and keep the microphone the next test needs.
+      Future<void> kiosk({Map<String, Object> prefs = const {}}) async {
+        if (built) await intercom.dispose();
+        built = false;
+        await build(prefs: prefs);
+      }
+
+      test('both lists start empty and change nothing', () async {
+        await kiosk();
+        expect(settings.get(defs.intercomAutoAnswerFor), '[]');
+        expect(settings.get(defs.intercomAlwaysRingFor), '[]');
+        expect(await ringFrom(), 'ringing');
+        await kiosk(prefs: auto);
+        expect(await ringFromPhone(), 'auto');
+      });
+
+      test('Ring opens a call from a picked kiosk on its own', () async {
+        await kiosk(
+          prefs: {
+            'ks.intercom.auto_answer_for': list(['kitchen']),
+          },
+        );
+        expect(await ringFrom(), 'auto');
+        await settle(150);
+        expect(intercom.state, 'in_call');
+      });
+
+      test('Ring still rings for everyone else', () async {
+        await kiosk(
+          prefs: {
+            'ks.intercom.auto_answer_for': list(['bedroom']),
+          },
+        );
+        expect(await ringFrom(), 'ringing');
+        expect(intercom.call?.autoAnswerAt, isNull);
+        await settle(100);
+        expect(intercom.state, 'ringing');
+      });
+
+      test('Answer automatically rings for a picked kiosk', () async {
+        await kiosk(
+          prefs: {
+            ...auto,
+            'ks.intercom.always_ring_for': list(['kitchen']),
+          },
+        );
+        expect(await ringFrom(), 'ringing');
+        expect(intercom.call?.autoAnswerAt, isNull);
+        await settle(100);
+        expect(intercom.state, 'ringing');
+        // It counts as missed after Ring for, as any ringing call does.
+        await settle(150);
+        expect(intercom.call?.reason, 'missed');
+      });
+
+      test('a door phone rings while kiosks are answered', () async {
+        final prefs = {
+          ...auto,
+          'ks.intercom.always_ring_for': list([defs.intercomNotKiosks]),
+        };
+        await kiosk(prefs: prefs);
+        expect(await ringFromPhone(), 'ringing');
+        await kiosk(prefs: prefs);
+        expect(await ringFrom(), 'auto');
+        // A caller on the network that is on no list is not a kiosk either.
+        await kiosk(prefs: prefs);
+        expect(
+          await ringFrom(id: 'c0ffee', address: '192.168.1.99'),
+          'ringing',
+        );
+      });
+
+      test('a plugin with the id of a kiosk is not one', () async {
+        await kiosk(
+          prefs: {
+            ...auto,
+            'ks.intercom.always_ring_for': list([defs.intercomNotKiosks]),
+          },
+        );
+        expect(await ringFrom(address: '127.0.0.1'), 'ringing');
+      });
+
+      test('each answer mode keeps to its own list', () async {
+        final both = {
+          'ks.intercom.auto_answer_for': list(['kitchen']),
+          'ks.intercom.always_ring_for': list([
+            'kitchen',
+            defs.intercomNotKiosks,
+          ]),
+        };
+        // The callers that must ring never open once the mode is Ring.
+        await kiosk(
+          prefs: {
+            'ks.intercom.always_ring_for': both['ks.intercom.always_ring_for']!,
+          },
+        );
+        expect(await ringFrom(), 'ringing');
+        await kiosk(prefs: both);
+        expect(await ringFromPhone(), 'ringing');
+        await kiosk(prefs: {...both, ...auto});
+        expect(await ringFrom(), 'ringing');
+      });
+
+      test('Do not disturb and announcements ignore the lists', () async {
+        final prefs = {
+          'ks.intercom.auto_answer_for': list(['kitchen']),
+          'ks.intercom.always_ring_for': list(['kitchen']),
+        };
+        await kiosk(prefs: {...prefs, 'ks.intercom.answer_mode': 'dnd'});
+        expect(await ringFrom(), 'dnd');
+        await kiosk(prefs: {...prefs, ...auto});
+        expect(await ringFrom(kind: 'broadcast'), 'listening');
+      });
+
+      test('a damaged list is an empty one', () async {
+        await kiosk(prefs: {...auto, 'ks.intercom.always_ring_for': 'nope'});
+        expect(await ringFrom(), 'auto');
+        expect(IntercomCaller.parse('{"id":"kitchen"}'), isEmpty);
+        expect(
+          IntercomCaller.parse('[{"id":""},{"id":"a"},{"id":"a"},7]').single.id,
+          'a',
+        );
+      });
+
+      test('the rows follow the answer mode', () async {
+        await build(prefs: {'ks.camera.enabled': true});
+        bool shown(defs.SettingDef<Object> def) => settings.visible(def);
+        expect(shown(defs.intercomAutoAnswerFor), true);
+        expect(shown(defs.intercomAlwaysRingFor), false);
+        expect(shown(defs.intercomAutoAnswerCamera), false);
+        // A kiosk that opens on its own under Ring can do so on camera.
+        await settings.set(defs.intercomAutoAnswerFor, list(['kitchen']));
+        expect(shown(defs.intercomAutoAnswerCamera), true);
+        await settings.set(defs.intercomVideo, false);
+        expect(shown(defs.intercomAutoAnswerCamera), false);
+        await settings.set(defs.intercomVideo, true);
+        await settings.set(defs.intercomAnswerMode, 'auto');
+        expect(shown(defs.intercomAutoAnswerFor), false);
+        expect(shown(defs.intercomAlwaysRingFor), true);
+        expect(shown(defs.intercomAutoAnswerCamera), true);
+        await settings.set(defs.intercomAnswerMode, 'dnd');
+        expect(shown(defs.intercomAutoAnswerFor), false);
+        expect(shown(defs.intercomAlwaysRingFor), false);
+        expect(shown(defs.intercomAutoAnswerCamera), false);
+        final row = settings
+            .describe(keys: {defs.intercomAutoAnswerCamera.key})
+            .single;
+        expect(row['orDependsOn'], defs.intercomAutoAnswerFor.key);
+        expect(row['orDependsOnValue'], {
+          'ne': ['', '[]'],
+        });
+      });
+    });
+
     test('a broadcast is taken at once and its frames play', () async {
       await build();
       final r = await commands.execute('intercomIncoming', {

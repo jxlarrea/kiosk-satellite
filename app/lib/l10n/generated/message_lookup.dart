@@ -2873,6 +2873,17 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'settingIntercomAnswerModeTitle': (s) => s.settingIntercomAnswerModeTitle,
   'settingIntercomAnswerModeDescription': (s) =>
       s.settingIntercomAnswerModeDescription,
+  'settingIntercomAutoAnswerForTitle': (s) =>
+      s.settingIntercomAutoAnswerForTitle,
+  'settingIntercomAutoAnswerForDescription': (s) =>
+      s.settingIntercomAutoAnswerForDescription,
+  'settingIntercomAlwaysRingForTitle': (s) =>
+      s.settingIntercomAlwaysRingForTitle,
+  'settingIntercomAlwaysRingForDescription': (s) =>
+      s.settingIntercomAlwaysRingForDescription,
+  'intercomCallersNone': (s) => s.intercomCallersNone,
+  'intercomCallersNotKiosks': (s) => s.intercomCallersNotKiosks,
+  'intercomCallersNotKiosksHint': (s) => s.intercomCallersNotKiosksHint,
   'settingIntercomRingSecondsTitle': (s) => s.settingIntercomRingSecondsTitle,
   'settingIntercomRingSecondsDescription': (s) =>
       s.settingIntercomRingSecondsDescription,

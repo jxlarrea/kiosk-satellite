@@ -7,6 +7,7 @@ All notable changes to Kiosk Satellite are documented here. Full release notes f
 ### Added
 - **History in more info (#2138).** A chart button at the top of an entity's more info on native dashboards shows its history over 24 hours or 7 days, and over 30 days for sensors with long-term statistics. Numbers are a line, thermostats show their target and when they were heating or cooling, and doors, lights and other states are a colored bar with a list of the changes. Touch or drag across the graph to read a moment. See [History](https://github.com/jxlarrea/kiosk-satellite/blob/main/docs/native-dashboards.md#history).
 - **History action for cards (#2138).** **History** under **Tap**, **Hold** and the other actions of a native dashboard card opens the entity's more info on its history.
+- **Answer intercom calls by caller (#2139).** Answer mode applied to every call, so a kiosk set to answer automatically also answered a door phone by itself. With **Answer automatically** picked, the new **Always ring for** lists the callers that still ring, such as other kiosks or **Callers that are not kiosks** for a door phone in a plugin. With **Ring** picked, **Answer automatically for** lists the kiosks whose calls open after a chime. Each mode keeps its own list. See [Exceptions to the answer mode](https://github.com/jxlarrea/kiosk-satellite/blob/main/docs/intercom.md#exceptions-to-the-answer-mode).
 
 ## v2026.12.36 - 2026-12-24
 

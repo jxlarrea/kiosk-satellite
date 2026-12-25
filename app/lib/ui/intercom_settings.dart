@@ -10,7 +10,8 @@ import '../core/app_locales.dart';
 import '../l10n/messages.dart';
 import '../core/events.dart';
 import '../managers/device/device_details.dart';
-import '../managers/intercom/intercom_manager.dart' show IntercomManager;
+import '../managers/intercom/intercom_manager.dart'
+    show IntercomCaller, IntercomManager;
 import '../managers/settings/definitions.dart' as defs;
 import 'compass/compass_center.dart';
 import 'entity_picker.dart';
@@ -281,6 +282,213 @@ class _IntercomCallButtonsRowState extends State<IntercomCallButtonsRow> {
       onChanged: (rows) async {
         await c.settings.set(defs.intercomCallButtons, jsonEncode(rows));
         if (mounted) setState(() {});
+      },
+    );
+  }
+}
+
+/// The callers a row can pick, for the shared picker: the Kiosks list with
+/// the ones that are off dimmed, then the picked ones no longer on it. Only
+/// Always ring for starts with the callers that are not kiosks: a door phone
+/// answered with nobody at the kiosk lets whoever is outside listen in.
+/// Mirrored on the remote admin (intercom.js).
+PickSpec intercomCallersSpec(
+  BuildContext context,
+  AppContainer container,
+  defs.SettingDef<String> def,
+) {
+  final strings = l10n(context);
+  return PickSpec(
+    key: 'intercom:${def.key}',
+    loader: () async {
+      final r = await container.commands.execute('intercomStatus', const {});
+      final data = r.data;
+      if (!r.ok || data is! Map) return null;
+      final found = <PickItem>[
+        for (final k in (data['kiosks'] as List?) ?? const [])
+          if (k is Map && '${k['id'] ?? ''}'.isNotEmpty)
+            PickItem(
+              id: '${k['id']}',
+              name: '${k['name'] ?? ''}'.isEmpty
+                  ? '${k['id']}'
+                  : '${k['name']}',
+              sub: '${k['address'] ?? ''}'.isEmpty ? null : '${k['address']}',
+              subMono: true,
+              state: k['status'] == 'offline'
+                  ? strings.voiceTimersShareOffline
+                  : null,
+              icon: 'mdi:tablet',
+              available: k['status'] != 'offline',
+            ),
+      ];
+      final ids = {defs.intercomNotKiosks, for (final k in found) k.id};
+      return PickList([
+        if (def.key == defs.intercomAlwaysRingFor.key)
+          PickItem(
+            id: defs.intercomNotKiosks,
+            name: strings.intercomCallersNotKiosks,
+            sub: strings.intercomCallersNotKiosksHint,
+            icon: 'mdi:phone',
+          ),
+        ...found,
+        for (final c in IntercomCaller.parse(container.settings.get(def)))
+          if (!ids.contains(c.id))
+            PickItem(
+              id: c.id,
+              name: c.name.isEmpty ? c.id : c.name,
+              state: strings.voiceTimersShareOffline,
+              icon: 'mdi:tablet',
+              available: false,
+            ),
+      ]);
+    },
+    searchHint: strings.voiceTimersShareSearch,
+    noGroup: '',
+    byGroupName: false,
+    chips: false,
+    headings: false,
+    ordered: false,
+    emptyText: (context) => l10n(context).voiceTimersShareEmpty,
+  );
+}
+
+/// Answer automatically for and Always ring for: the callers the answer mode
+/// treats apart, by name in a box that opens the shared picker. Mirrored on
+/// the remote admin (rows.js).
+class IntercomCallersRow extends StatefulWidget {
+  const IntercomCallersRow({
+    super.key,
+    required this.container,
+    required this.def,
+    required this.onChanged,
+  });
+
+  final AppContainer container;
+  final defs.SettingDef<String> def;
+
+  /// Runs after the list changed, here or on the remote admin.
+  final VoidCallback onChanged;
+
+  @override
+  State<IntercomCallersRow> createState() => _IntercomCallersRowState();
+}
+
+class _IntercomCallersRowState extends State<IntercomCallersRow> {
+  AppContainer get c => widget.container;
+  StreamSubscription<SettingChanged>? _sub;
+
+  /// Whether the list was asked for yet.
+  bool _loaded = false;
+
+  List<IntercomCaller> get _picks =>
+      IntercomCaller.parse(c.settings.get(widget.def));
+
+  @override
+  void initState() {
+    super.initState();
+    _sub = c.bus.on<SettingChanged>().listen((e) {
+      if (e.key != widget.def.key || !mounted) return;
+      setState(() {});
+      widget.onChanged();
+    });
+  }
+
+  @override
+  void dispose() {
+    _sub?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _pick(PickSpec spec) async {
+    final ids = await showItemMultiPicker(
+      context,
+      title: widget.def.localizedTitle(context),
+      spec: spec,
+      selected: [for (final p in _picks) p.id],
+    );
+    if (ids == null) return;
+    // Named from the list, so a renamed kiosk is stored under its new name.
+    // The callers that are not kiosks are named in the language of whoever
+    // looks, so no name is stored for them.
+    final list = PickCatalog.of(spec.key).value;
+    final stored = {for (final p in _picks) p.id: p.name};
+    await c.settings.set(
+      widget.def,
+      IntercomCaller.encode([
+        for (final id in ids)
+          IntercomCaller(
+            id,
+            id == defs.intercomNotKiosks
+                ? ''
+                : list?.find(id)?.name ?? stored[id] ?? '',
+          ),
+      ]),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final spec = intercomCallersSpec(context, c, widget.def);
+    if (!_loaded) {
+      _loaded = true;
+      PickCatalog.load(spec.key, spec.loader);
+    }
+    final picks = _picks;
+    return ValueListenableBuilder<PickList?>(
+      valueListenable: PickCatalog.of(spec.key),
+      builder: (context, list, _) {
+        final scheme = Theme.of(context).colorScheme;
+        final strings = l10n(context);
+        // The name the kiosk has now, or the one stored with the pick.
+        final names = [
+          for (final p in picks)
+            p.id == defs.intercomNotKiosks
+                ? strings.intercomCallersNotKiosks
+                : list?.find(p.id)?.name ?? (p.name.isEmpty ? p.id : p.name),
+        ];
+        final none = widget.def.key == defs.intercomAlwaysRingFor.key
+            ? strings.intercomCallersNone
+            : strings.voiceTimersShareNone;
+        final field = ControlBox(
+          onTap: () => _pick(spec),
+          child: Row(
+            children: [
+              Icon(
+                Icons.tablet_android_outlined,
+                size: 20,
+                color: picks.isEmpty ? scheme.onSurfaceVariant : scheme.primary,
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  picks.isEmpty ? none : names.join(', '),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 15,
+                    color: picks.isEmpty
+                        ? scheme.onSurfaceVariant
+                        : scheme.onSurface,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Icon(
+                Icons.keyboard_arrow_down,
+                size: 20,
+                color: scheme.onSurfaceVariant,
+              ),
+            ],
+          ),
+        );
+        return SettingsRow(
+          title: Text(widget.def.localizedTitle(context)),
+          stack: true,
+          subtitle: Text(widget.def.localizedDescription(context)),
+          trailing: tightPane(context)
+              ? field
+              : SizedBox(width: 300, child: field),
+        );
       },
     );
   }

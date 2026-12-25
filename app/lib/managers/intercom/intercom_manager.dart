@@ -111,6 +111,37 @@ class IntercomKiosk {
   }
 }
 
+/// A caller picked under Answer automatically for or Always ring for: the id
+/// it calls with and the name it had when it was picked.
+class IntercomCaller {
+  const IntercomCaller(this.id, this.name);
+  final String id;
+  final String name;
+
+  /// The saved pick list: a JSON list of `{id, name}`.
+  static List<IntercomCaller> parse(String raw) {
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is! List) return const [];
+      final seen = <String>{};
+      return [
+        for (final entry in decoded)
+          if (entry is Map &&
+              entry['id'] is String &&
+              (entry['id'] as String).isNotEmpty &&
+              seen.add(entry['id'] as String))
+            IntercomCaller(entry['id'] as String, '${entry['name'] ?? ''}'),
+      ];
+    } catch (_) {
+      return const [];
+    }
+  }
+
+  static String encode(Iterable<IntercomCaller> callers) => jsonEncode([
+    for (final c in callers) {'id': c.id, 'name': c.name},
+  ]);
+}
+
 /// The call this kiosk is on, or was on until the card closes.
 class IntercomCall {
   IntercomCall({
@@ -2676,7 +2707,7 @@ class IntercomManager extends Manager {
       _armConnectTimeout();
       return CommandResult.ok({'status': 'listening'});
     }
-    final auto = _settings.get(defs.intercomAnswerMode) == 'auto';
+    final auto = _answersItself(peer);
     _setState('ringing');
     log.info(name, '${peer['name']} is calling');
     unawaited(_ring(short: auto));
@@ -2706,6 +2737,27 @@ class IntercomManager extends Manager {
       'video': videoEnabled,
     });
   }
+
+  /// Whether a call from [peer] opens on its own: the answer mode, turned
+  /// around for the callers that mode's own list names (issue #2139). Do not
+  /// disturb never gets here.
+  bool _answersItself(Map<String, Object?> peer) {
+    final id = '${peer['id']}';
+    if (_settings.get(defs.intercomAnswerMode) != 'auto') {
+      return IntercomCaller.parse(
+        _settings.get(defs.intercomAutoAnswerFor),
+      ).any((c) => c.id == id);
+    }
+    return !IntercomCaller.parse(_settings.get(defs.intercomAlwaysRingFor)).any(
+      (c) => c.id == id || (c.id == defs.intercomNotKiosks && !_isKiosk(peer)),
+    );
+  }
+
+  /// Whether [peer] is a kiosk from the Kiosks list. A call from this very
+  /// device is a plugin's, whatever it says it is.
+  bool _isKiosk(Map<String, Object?> peer) =>
+      _kiosks.containsKey('${peer['id']}') &&
+      InternetAddress.tryParse('${peer['address']}')?.isLoopback != true;
 
   /// A call or an announcement coming in wakes a dark screen and brings
   /// the kiosk in front of whatever app covers it, the way a wake word

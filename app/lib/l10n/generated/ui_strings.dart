@@ -3006,6 +3006,13 @@ class UiStrings {
   String get kioskSetDevice => _msg('kioskSetDevice');
   String get settingIntercomAnswerModeTitle => _msg('settingIntercomAnswerModeTitle');
   String get settingIntercomAnswerModeDescription => _msg('settingIntercomAnswerModeDescription');
+  String get settingIntercomAutoAnswerForTitle => _msg('settingIntercomAutoAnswerForTitle');
+  String get settingIntercomAutoAnswerForDescription => _msg('settingIntercomAutoAnswerForDescription');
+  String get settingIntercomAlwaysRingForTitle => _msg('settingIntercomAlwaysRingForTitle');
+  String get settingIntercomAlwaysRingForDescription => _msg('settingIntercomAlwaysRingForDescription');
+  String get intercomCallersNone => _msg('intercomCallersNone');
+  String get intercomCallersNotKiosks => _msg('intercomCallersNotKiosks');
+  String get intercomCallersNotKiosksHint => _msg('intercomCallersNotKiosksHint');
   String get settingIntercomRingSecondsTitle => _msg('settingIntercomRingSecondsTitle');
   String get settingIntercomRingSecondsDescription => _msg('settingIntercomRingSecondsDescription');
   String get settingIntercomRingSoundTitle => _msg('settingIntercomRingSoundTitle');

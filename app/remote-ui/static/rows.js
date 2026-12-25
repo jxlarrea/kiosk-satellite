@@ -52,6 +52,8 @@ import { drawerItemsText, openDrawerItemsPicker } from './drawer_items.js';
 import { decodeLibraryHidden, encodeLibraryHidden, libraryHiddenText, openLibraryHiddenPicker } from './library_hidden.js';
 import { calendarTodoText, loadTodoLists, openCalendarTodoPicker } from './todo.js';
 import { compassLayoutRow } from './compass.js';
+import { ALWAYS_RING_FOR, AUTO_ANSWER_FOR, callersPicked, callersSpec, callersText,
+  openCallersPicker } from './intercom.js';
 import { KIOSK_ICON, openShareWithPicker, shareKiosksSpec, shareWithPicked, shareWithText } from './timers.js';
 import { groundControlTag, groundControlValueText } from './ground_control.js';
 import { SEARCH_CATEGORY_TABS, jumpToResult } from './search.js';
@@ -739,6 +741,28 @@ export function settingRow(s) {
     }, { iconPath: KIOSK_ICON });
     // The names the kiosks have now, once the network answers.
     const spec = shareKiosksSpec();
+    onListLoaded(spec.key, field.el, paint);
+    loadList(spec);
+    bindUpdate(field.el, paint);
+    paint();
+    row.classList.add('dp-field-row');
+    row.appendChild(field.el);
+    return row;
+  }
+
+  // Answer automatically for and Always ring for on the Intercom page,
+  // mirroring the device's rows: the picked callers by name in the same box
+  // as Share with. Stored as a JSON list of {id, name}.
+  if (s.key === AUTO_ANSWER_FOR || s.key === ALWAYS_RING_FOR) {
+    const paint = () => { field.setText(callersText(s.key)); field.setIcon(callersPicked(s.key)); };
+    const field = choiceBox(callersText(s.key), async () => {
+      const value = await openCallersPicker(s.key, s.title);
+      if (value == null) return;
+      await save(value);
+      paint();
+    }, { iconPath: KIOSK_ICON });
+    // The names the kiosks have now, once the device answers.
+    const spec = callersSpec(s.key);
     onListLoaded(spec.key, field.el, paint);
     loadList(spec);
     bindUpdate(field.el, paint);

@@ -13,7 +13,7 @@ import {
   updateMicChannelRow,
 } from './audio.js';
 import { MIC_GROUP_NOTE, cameraAction, cameraIcon, exportFileName } from './cameras.js';
-import { $, api, cacheSettings, cmd, depSatisfied, state, syncOffRows } from './core.js';
+import { $, api, cacheSettings, cmd, depSatisfied, gatedOn, state, syncOffRows } from './core.js';
 import { readOnlyRow, renderAnalyticsIntro, renderBatterySaverPage, renderUpdateHelper, renderUpdateSourceDocs } from './device.js';
 import { adbHint, permissionSpecs } from './permissions.js';
 import { renderServicePage } from './service.js';
@@ -300,7 +300,7 @@ async function flushSettingsUpdates() {
     }
     const shapeChanged = JSON.stringify({ ...previous, value: null })
       !== JSON.stringify({ ...setting, value: null });
-    const hasDependants = state.settings.some(s => s.dependsOn === setting.key || s.alsoDependsOn === setting.key);
+    const hasDependants = gatedOn(state.settings, setting.key).length > 0;
     // Background listening, wake word arbitration and the stop word each
     // gate one row in their own card. Their live update can use the same
     // dependency placement as a local save.
@@ -336,11 +336,13 @@ async function flushSettingsUpdates() {
     // Hang up call when pressing this button reveals Hang up button while
     // ringing in its own card (issue #991), Video calls reveals Video
     // quality and both Video calls and Answer mode gate Answer with camera
-    // on, in place like the switches above.
+    // on, as does a kiosk picked in Answer automatically for, in place like
+    // the switches above.
     // Show progress bar reveals its color and transparency in the Immich
     // Slideshow card (issue #1522), and Fill the screen reveals Crop around
     // faces there (issue #1552), in place the same way.
     if (!shapeChanged && ['intercom.hangup_key', 'intercom.video', 'intercom.answer_mode',
+      'intercom.auto_answer_for',
       'screensaver.immich_progress_bar', 'screensaver.immich_fill',
       'users.vision_switch', 'users.vision_switch_pin',
       'users.voice_switch', 'users.voice_switch_pin',

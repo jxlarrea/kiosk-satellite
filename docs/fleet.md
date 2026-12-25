@@ -100,6 +100,7 @@ Settings that scale the UI, control screen brightness, or manage volume often de
 | `intercom.volume` Intercom volume | Screen & Audio |
 | `intercom.ring_volume` Ring volume | Intercom |
 | `intercom.answer_mode` Answer mode, which carries Do not disturb | Intercom |
+| `intercom.auto_answer_for` Answer automatically for, `intercom.always_ring_for` Always ring for | Intercom |
 | `intercom.hangup_voice` Hang up call by saying | Intercom |
 | `voice.mute` Mute, `voice.tts_output` Play sounds on, `voice.tts_output_volume` Announcement volume | Voice Satellite |
 

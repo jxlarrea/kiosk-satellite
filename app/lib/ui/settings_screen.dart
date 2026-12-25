@@ -3279,6 +3279,19 @@ class _CategoryContentState extends State<_CategoryContent> {
         id: intercomCallButtons.key,
         child: IntercomCallButtonsRow(container: container),
       ),
+    // The callers the answer mode treats apart: names and a checkbox list,
+    // in the place of the text field. Mirrored on the remote (rows.js).
+    if (widget.category == 'Intercom')
+      for (final def in [intercomAutoAnswerFor, intercomAlwaysRingFor])
+        def.key: SearchLandingTarget(
+          id: def.key,
+          child: IntercomCallersRow(
+            container: container,
+            def: def,
+            // A kiosk picked here reveals Answer with camera on.
+            onChanged: () => setState(() {}),
+          ),
+        ),
     if (widget.category == 'ESPHome')
       esphomeExcludedEntities.key: SearchLandingTarget(
         id: esphomeExcludedEntities.key,

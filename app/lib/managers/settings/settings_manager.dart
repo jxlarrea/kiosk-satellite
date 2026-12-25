@@ -1220,8 +1220,11 @@ class SettingsManager extends Manager {
   /// is on, or it has none.
   bool visible(SettingDef<Object> def) {
     // Both gates must hold, each through its own chain; a row with one
-    // gate has the second trivially satisfied.
-    return _gateHolds(def.dependsOn, def.dependsSatisfiedBy) &&
+    // gate has the second trivially satisfied. The first one may name an
+    // alternative that stands in for it.
+    return (_gateHolds(def.dependsOn, def.dependsSatisfiedBy) ||
+            (def.orDependsOn != null &&
+                _gateHolds(def.orDependsOn, def.orDependsSatisfiedBy))) &&
         _gateHolds(def.alsoDependsOn, def.alsoDependsSatisfiedBy);
   }
 
@@ -1266,6 +1269,8 @@ class SettingsManager extends Manager {
         if (def.alsoDependsOn != null) 'alsoDependsOn': def.alsoDependsOn,
         if (def.alsoDependsOn != null)
           'alsoDependsOnValue': def.alsoDependsOnValue,
+        if (def.orDependsOn != null) 'orDependsOn': def.orDependsOn,
+        if (def.orDependsOn != null) 'orDependsOnValue': def.orDependsOnValue,
         if (def.offWhen != null) 'offWhen': def.offWhen,
         if (def.offWhen != null) 'offWhenValue': def.offWhenValue,
         if (def.offNote != null) 'offNote': def.offNote,

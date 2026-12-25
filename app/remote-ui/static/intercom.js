@@ -4,10 +4,11 @@ import { api, cmd, state } from './core.js';
 import { attachSoundSelect, attachSoundUpload, loadSettings } from './settings.js';
 import { syncGatedRows } from './rows.js';
 import { radioRow } from './views.js';
-import { entitySpec, pickField, pickItem } from './entity_picker.js';
+import { cachedList, entitySpec, pickField, pickItem, pickItems } from './entity_picker.js';
 import { currentPath, showTab } from './tabs.js';
 import { copyBox, hintRow, modalShell, showToast } from './widgets.js';
 import { listSetting } from './plugin_lists.js';
+import { KIOSK_ICON } from './timers.js';
 
 /* ---- Intercom ----
    Kiosks on the same network talk to each other. The generic renderer
@@ -193,6 +194,90 @@ function decorateRows(tab) {
     attachSoundUpload(soundRow, attachSoundSelect(soundRow, soundDef));
   }
 
+}
+
+/* ---- the callers the answer mode treats apart ---- */
+
+export const AUTO_ANSWER_FOR = 'intercom.auto_answer_for';
+export const ALWAYS_RING_FOR = 'intercom.always_ring_for';
+
+// The pick for every caller that is not a kiosk, the device's
+// intercomNotKiosks.
+const NOT_KIOSKS = 'not_kiosks';
+// A phone (mdi phone).
+const PHONE_ICON = 'M6.62,10.79C8.06,13.62 10.38,15.94 13.21,17.38L15.41,15.18C15.69,14.9 16.08,14.82 16.43,14.93C17.55,15.3 18.75,15.5 20,15.5A1,1 0 0,1 21,16.5V20A1,1 0 0,1 20,21A17,17 0 0,1 3,4A1,1 0 0,1 4,3H7.5A1,1 0 0,1 8.5,4C8.5,5.25 8.7,6.45 9.07,7.57C9.18,7.92 9.1,8.31 8.82,8.59L6.62,10.79Z';
+
+function pickedCallers(key) {
+  try {
+    const list = JSON.parse(`${byKey(key)?.value || '[]'}`);
+    return Array.isArray(list) ? list.filter((c) => c && typeof c.id === 'string' && c.id) : [];
+  } catch (_) {
+    return [];
+  }
+}
+
+// The callers a row can pick, for the shared picker: the Kiosks list with
+// the ones that are off dimmed, then the picked ones no longer on it. Only
+// Always ring for starts with the callers that are not kiosks: a door phone
+// answered with nobody at the kiosk lets whoever is outside listen in.
+// The device's intercomCallersSpec.
+export function callersSpec(key) {
+  return {
+    key: `intercom:${key}`,
+    loader: async () => {
+      const r = await cmd('intercomStatus').catch(() => null);
+      if (!r?.ok) return null;
+      const found = (Array.isArray(r.data?.kiosks) ? r.data.kiosks : [])
+        .filter((k) => k && k.id)
+        .map((k) => ({
+          id: String(k.id), name: String(k.name || k.id),
+          sub: k.address ? String(k.address) : null, subMono: true,
+          state: k.status === 'offline' ? t('voiceTimersShareOffline') : null,
+          iconPath: KIOSK_ICON, group: '', available: k.status !== 'offline', raw: k,
+        }));
+      const ids = new Set([NOT_KIOSKS, ...found.map((k) => k.id)]);
+      const away = pickedCallers(key).filter((c) => !ids.has(c.id)).map((c) => ({
+        id: c.id, name: c.name || c.id, sub: null, state: t('voiceTimersShareOffline'),
+        iconPath: KIOSK_ICON, group: '', available: false, raw: c,
+      }));
+      const others = key === ALWAYS_RING_FOR ? [{
+        id: NOT_KIOSKS, name: t('intercomCallersNotKiosks'), sub: t('intercomCallersNotKiosksHint'),
+        iconPath: PHONE_ICON, group: '', available: true, raw: {},
+      }] : [];
+      return { items: [...others, ...found, ...away], notes: {} };
+    },
+    searchHint: t('voiceTimersShareSearch'),
+    emptyText: t('voiceTimersShareEmpty'),
+    noGroup: '', chips: false, headings: false, byGroupName: false, keep: null,
+    ordered: false,
+  };
+}
+
+// Whether any caller is picked: the row's icon wears the primary color then.
+export const callersPicked = (key) => pickedCallers(key).length > 0;
+
+// The picked callers by the name each has now, at rest in the row.
+export function callersText(key) {
+  const items = cachedList(`intercom:${key}`)?.items || [];
+  const names = pickedCallers(key).map((c) => (c.id === NOT_KIOSKS ? t('intercomCallersNotKiosks')
+    : items.find((i) => i.id === c.id)?.name || c.name || c.id));
+  if (names.length) return names.join(', ');
+  return t(key === ALWAYS_RING_FOR ? 'intercomCallersNone' : 'voiceTimersShareNone');
+}
+
+// Opens the picker. Resolves to the value to store, named from the list so
+// a renamed kiosk is stored under its new name, or null when dismissed.
+export async function openCallersPicker(key, title) {
+  const spec = callersSpec(key);
+  const stored = Object.fromEntries(pickedCallers(key).map((c) => [c.id, c.name]));
+  const ids = await pickItems({ title, spec, selected: pickedCallers(key).map((c) => c.id) });
+  if (!ids) return null;
+  const items = cachedList(spec.key)?.items || [];
+  return JSON.stringify(ids.map((id) => ({
+    id,
+    // Its name is in the language of whoever looks, so none is stored.
+    name: id === NOT_KIOSKS ? '' : items.find((i) => i.id === id)?.name || stored[id] || '',
+  })));
 }
 
 /* ---- call buttons ---- */

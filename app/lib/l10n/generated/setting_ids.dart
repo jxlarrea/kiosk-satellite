@@ -1504,6 +1504,14 @@ const settingMessageIds = <String, Map<String, String>>{
     "title": "settingIntercomAnswerModeTitle",
     "description": "settingIntercomAnswerModeDescription",
   },
+  "intercom.auto_answer_for": {
+    "title": "settingIntercomAutoAnswerForTitle",
+    "description": "settingIntercomAutoAnswerForDescription",
+  },
+  "intercom.always_ring_for": {
+    "title": "settingIntercomAlwaysRingForTitle",
+    "description": "settingIntercomAlwaysRingForDescription",
+  },
   "intercom.auto_answer_camera": {
     "title": "settingIntercomAutoAnswerCameraTitle",
     "description": "settingIntercomAutoAnswerCameraDescription",

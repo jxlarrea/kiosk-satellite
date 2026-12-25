@@ -46,6 +46,8 @@ class SettingDef<T> {
     this.dependsOnValue = true,
     this.alsoDependsOn,
     this.alsoDependsOnValue = true,
+    this.orDependsOn,
+    this.orDependsOnValue = true,
     this.offWhen,
     this.offWhenValue = true,
     this.offNote,
@@ -160,6 +162,20 @@ class SettingDef<T> {
 
   bool alsoDependsSatisfiedBy(Object? value) =>
       _satisfies(value, alsoDependsOnValue);
+
+  /// Another way to meet [dependsOn], for a row that means something under
+  /// either of two settings (Answer with camera on: Answer automatically
+  /// picked, OR a kiosk picked in Answer automatically for). One of the two
+  /// has to hold, each through its own chain, and [alsoDependsOn] still has
+  /// to hold beside them. Search and the subpage rules follow [dependsOn]
+  /// alone.
+  final String? orDependsOn;
+
+  /// The value [orDependsOn] must hold, the shape of [dependsOnValue].
+  final Object orDependsOnValue;
+
+  bool orDependsSatisfiedBy(Object? value) =>
+      _satisfies(value, orDependsOnValue);
 
   /// Key of a setting that switches this row off while it holds
   /// [offWhenValue]. Unlike [dependsOn] the row stays, greyed out with
@@ -13807,6 +13823,44 @@ const intercomAnswerMode = SettingDef<String>(
   dependsOn: 'intercom.enabled',
 );
 
+/// The kiosks whose calls open on their own while [intercomAnswerMode] is
+/// Ring (issue #2139): a JSON list of `{id, name}`, the ids the discovery
+/// knows them by. Apart from [intercomAlwaysRingFor], so switching the
+/// answer mode never turns the callers that have to ring into the ones that
+/// are answered with nobody at the kiosk.
+const intercomAutoAnswerFor = SettingDef<String>(
+  key: 'intercom.auto_answer_for',
+  type: SettingType.string,
+  defaultValue: '[]',
+  title: 'Answer automatically for',
+  description: 'Calls from these kiosks open after a chime.',
+  category: 'Intercom',
+  section: 'Answer',
+  dependsOn: 'intercom.answer_mode',
+  dependsOnValue: 'ring',
+);
+
+/// The callers that still ring while [intercomAnswerMode] is Answer
+/// automatically (issue #2139), the shape of [intercomAutoAnswerFor]. The id
+/// [intercomNotKiosks] stands for every caller that is not a kiosk.
+const intercomAlwaysRingFor = SettingDef<String>(
+  key: 'intercom.always_ring_for',
+  type: SettingType.string,
+  defaultValue: '[]',
+  title: 'Always ring for',
+  description: 'These callers ring instead of being answered automatically.',
+  category: 'Intercom',
+  section: 'Answer',
+  dependsOn: 'intercom.answer_mode',
+  dependsOnValue: 'auto',
+);
+
+/// The pick in [intercomAlwaysRingFor] for the callers that are not kiosks,
+/// such as a door phone a plugin puts through. Those are on no list to pick
+/// from, and one plugin places all its calls under one id. Not the shape of
+/// a kiosk's id, which is 16 hex digits.
+const intercomNotKiosks = 'not_kiosks';
+
 /// Opt in to the one case where the camera goes on with nobody tapping: a
 /// call that opens on its own, from a caller with their camera on. Each
 /// kiosk decides for its own room, so it never travels with a fleet.
@@ -13821,6 +13875,10 @@ const intercomAutoAnswerCamera = SettingDef<bool>(
   perDevice: true,
   dependsOn: 'intercom.answer_mode',
   dependsOnValue: 'auto',
+  orDependsOn: 'intercom.auto_answer_for',
+  orDependsOnValue: {
+    'ne': ['', '[]'],
+  },
   alsoDependsOn: 'intercom.video',
 );
 
@@ -15235,6 +15293,9 @@ const fleetDefaultExcluded = {
   'intercom.ring_volume',
   // The answer mode carries Do not disturb, which each room sets for itself.
   'intercom.answer_mode',
+  // Who each answer mode makes an exception for goes with the mode.
+  'intercom.auto_answer_for',
+  'intercom.always_ring_for',
   // A word that ends the call is for the room that needs it.
   'intercom.hangup_voice',
   // Voice Satellite's mute is the room's, and every room plays its sounds
@@ -15891,6 +15952,63 @@ const fleetFormerDefaultExcluded = <Set<String>>[
     'intercom.volume',
     'intercom.ring_volume',
     'intercom.answer_mode',
+    'voice.mute',
+    'voice.tts_output',
+    'voice.tts_output_volume',
+    'dashboards.ui_scale',
+    'dashboards.text_scale',
+    'browser.render_scale',
+  },
+  // Before the callers the answer mode treats apart joined (issue #2139).
+  {
+    'browser.zoom',
+    'screensaver.website_zoom',
+    'screensaver.clock_scale',
+    'screensaver.widget_scale',
+    'screensaver.immich_metadata_scale',
+    'screensaver.glance_scale',
+    'face.preview_scale',
+    'sendspin.player_size',
+    'screen.default_brightness',
+    'screen.adaptive_min_brightness',
+    'screen.adaptive_max_brightness',
+    'screen.adaptive_dark_lux',
+    'screen.adaptive_bright_lux',
+    'screen.adaptive_use_entity',
+    'screen.adaptive_light_entity',
+    'screensaver.brightness_level',
+    'screensaver.dim_level',
+    'audio.media_volume',
+    'audio.assistant_volume',
+    'notifications.volume',
+    'ha.tap_sound_volume',
+    'voice_chimes.wake_volume',
+    'voice_chimes.done_volume',
+    'voice_chimes.error_volume',
+    'voice_chimes.alert_volume',
+    'voice_chimes.announce_volume',
+    'audio.adaptive_volume_assistant',
+    'audio.adaptive_volume_media',
+    'audio.adaptive_volume_intercom',
+    'audio.adaptive_volume_curve',
+    'screensaver.gallery_items',
+    'screensaver.local_folder',
+    'screensaver.clock_background',
+    'notifications.chime_file',
+    'launcher.apps',
+    'launcher.display',
+    'motion.sensitivity',
+    'motion.fps',
+    'face.sensitivity',
+    'camera.snapshot_resolution',
+    'motion.use_entity',
+    'motion.entity',
+    'browser.cutout_mode',
+    'screen.orientation',
+    'intercom.volume',
+    'intercom.ring_volume',
+    'intercom.answer_mode',
+    'intercom.hangup_voice',
     'voice.mute',
     'voice.tts_output',
     'voice.tts_output_volume',
@@ -18127,6 +18245,8 @@ const List<SettingDef<Object>> allSettings = [
   intercomKey,
   intercomMenu,
   intercomAnswerMode,
+  intercomAutoAnswerFor,
+  intercomAlwaysRingFor,
   intercomAutoAnswerCamera,
   intercomRingSeconds,
   intercomRingSound,

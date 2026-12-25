@@ -72,6 +72,20 @@ A kiosk in [Lockdown Mode](kiosk.md#lockdown-mode) answers as Do not disturb. A 
 
 The **Ring sound** is a built-in telephone ring by default, or a file from the same sounds folder as the [notification sound](esphome.md#sounds), put there with the Add a sound row on the device or the remote admin. Either plays at the **Ring volume**, 70% by default and apart from the media volume. Before the setting existed the ring played at the notification volume, so an updated kiosk starts on that level.
 
+### Exceptions to the answer mode
+
+A list under **Answer mode** names the callers it treats differently. Each answer mode has its own list and only the list of the current mode counts, so switching modes never makes a caller that has to ring open on its own.
+
+| Answer mode | List | What it does |
+| --- | --- | --- |
+| Ring | **Answer automatically for** | Calls from these kiosks open on their own after the chime and the countdown. Every other call rings. |
+| Answer automatically | **Always ring for** | These callers ring as they do under Ring. Every other call opens on its own. |
+| Do not disturb | None | Nobody gets through. |
+
+Both lists start empty and offer the kiosks from the **Kiosks** list. **Always ring for** also offers **Callers that are not kiosks**. Pick it to answer calls between rooms automatically while a door phone still rings. It covers every caller missing from the Kiosks list and every call a plugin on this kiosk places, such as a SIP door phone in Kiosk Phone. A kiosk that has not been found on the network yet also counts as one, so its calls ring until it is.
+
+Announcements do not use the lists. **Accept announcements** decides about those.
+
 ## In a call
 
 | Talk mode | How it works |
@@ -112,7 +126,7 @@ On the roster, a kiosk that takes video has a video button beside its call butto
 
 Your camera goes on when you press video on the roster, tap a `ks://intercom/<kiosk id>/video` [dashboard link](dashboard-links.md), press **Video** on a ringing call or press **Camera** during a call. A hardware button, Home Assistant and the remote admin always answer with the camera off. **Answer automatically** does too unless you turn on **Answer with camera on**.
 
-**Answer with camera on** appears under **Settings > Intercom > Answer** when **Answer mode** is **Answer automatically**. It is off by default. With it on, a call from a kiosk with its camera on opens with this kiosk's camera on as well, so people at the other kiosk can see the room with nobody at this kiosk pressing anything. The countdown reads **Camera on in 3 s**, and pressing **Voice only** or **Decline** stops the camera from turning on. A voice call stays voice only. The setting needs **Enable camera** and is never synced by Fleet Management.
+**Answer with camera on** appears under **Settings > Intercom > Answer** when **Answer mode** is **Answer automatically** or a kiosk is picked in **Answer automatically for**. It is off by default. With it on, a call from a kiosk with its camera on opens with this kiosk's camera on as well, so people at the other kiosk can see the room with nobody at this kiosk pressing anything. The countdown reads **Camera on in 3 s**, and pressing **Voice only** or **Decline** stops the camera from turning on. A voice call stays voice only. The setting needs **Enable camera** and is never synced by Fleet Management.
 
 Any call can add video later: press **Camera** while you talk.
 
@@ -199,7 +213,7 @@ response_variable: result
 
 ## Fleet Management
 
-The Intercom category syncs like the others. The key travels only as a credential, on by default in new profiles, so a fleet shares one key without anyone typing it. The intercom volume stays out of new profiles like the other volumes. So does the answer mode, so Do not disturb on one kiosk never mutes the rest of the fleet. Add **Answer mode** back to a profile to share it. **Hang up call by saying** stays out of new profiles too, since it belongs on the kiosks that need it.
+The Intercom category syncs like the others. The key travels only as a credential, on by default in new profiles, so a fleet shares one key without anyone typing it. The intercom volume stays out of new profiles like the other volumes. So does the answer mode, so Do not disturb on one kiosk never mutes the rest of the fleet. The two lists of [exceptions to the answer mode](#exceptions-to-the-answer-mode) stay out with it. Add **Answer mode** and the lists back to a profile to share them. **Hang up call by saying** stays out of new profiles too, since it belongs on the kiosks that need it.
 
 ## Remote API
 

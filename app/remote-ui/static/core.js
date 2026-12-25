@@ -200,6 +200,9 @@ export function dependsSatisfiedBy(value, want) {
 // SettingsManager.visible(). Transitive, a dependency must hold and itself
 // be shown, and a second gate (alsoDependsOn, the flip clock's night card
 // color under both Night mode and the Flip style) must hold the same way.
+// The first gate may name an alternative that stands in for it (orDependsOn,
+// Answer with camera on under Answer automatically or a kiosk picked in
+// Answer automatically for).
 // The chain ignores the `hidden` flag: a row may gate on a hidden
 // bookkeeping flag (the media playlist rows on media_is_folder), while
 // hidden rows themselves are simply never rendered.
@@ -210,7 +213,8 @@ export function depSatisfied(s, byKey) {
     if (!dep) return true;
     return dependsSatisfiedBy(dep.value, want) && depSatisfied(dep, byKey);
   };
-  return holds(s.dependsOn, s.dependsOnValue)
+  return (holds(s.dependsOn, s.dependsOnValue)
+    || (!!s.orDependsOn && holds(s.orDependsOn, s.orDependsOnValue)))
     && holds(s.alsoDependsOn, s.alsoDependsOnValue);
 }
 
@@ -249,10 +253,10 @@ export function syncOffRows() {
   }
 }
 
-// The rows whose gates name `key`, either one: what a flip of that setting
+// The rows whose gates name `key`, any of them: what a flip of that setting
 // can reach directly.
 export function gatedOn(all, key) {
-  return all.filter((o) => o.dependsOn === key || o.alsoDependsOn === key);
+  return all.filter((o) => o.dependsOn === key || o.alsoDependsOn === key || o.orDependsOn === key);
 }
 
 export function paintLogin() {
