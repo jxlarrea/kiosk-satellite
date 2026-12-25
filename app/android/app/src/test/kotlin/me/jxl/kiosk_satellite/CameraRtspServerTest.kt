@@ -424,6 +424,28 @@ class CameraRtspServerTest {
             first.close(); second.close()
         } finally { server.close() }
     }
+    @Test fun prepareRetryClearsVideoFailureSoWaitingDescribeWaitsForParameters() {
+        val demand = LinkedBlockingQueue<Boolean>()
+        val server = server(demand)
+        try {
+            Peer(server.localPort).use { first ->
+                val response = java.util.concurrent.CompletableFuture.supplyAsync { first.request("DESCRIBE") }
+                assertEquals(true, demand.poll(2, TimeUnit.SECONDS))
+                server.fail("exhausted")
+                assertTrue(response.get(2, TimeUnit.SECONDS).contains("503 Service Unavailable"))
+            }
+            // A fast-polling viewer reconnects inside the 2s idle window while demand stays true.
+            server.prepareRetry()
+            assertNull(server.error)
+            Peer(server.localPort).use { second ->
+                val response = java.util.concurrent.CompletableFuture.supplyAsync { second.request("DESCRIBE") }
+                Thread.sleep(150)
+                assertFalse(response.isDone)
+                server.config(listOf(sps, pps))
+                assertTrue(response.get(2, TimeUnit.SECONDS).startsWith("RTSP/1.0 200"))
+            }
+        } finally { server.close() }
+    }
     @Test fun repeatedRestartClosesAcceptedClientsAndReleasesThePort() {
         val demand = LinkedBlockingQueue<Boolean>()
         var server = server(demand)

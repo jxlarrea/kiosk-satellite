@@ -47,4 +47,63 @@ class CameraCapturePolicyTest {
         policy.reset()
         assertEquals(0, policy.level("front"))
     }
+
+    @Test fun dropsAfterHealthyStreamKeepCurrentLevelInsteadOfExhausting() {
+        val policy = CameraCapturePolicy(workingStreamMs = 15_000L)
+        repeat(10) {
+            assertTrue(policy.advance("front", streamedMs = 15_000L))
+            assertEquals(0, policy.level("front"))
+            assertFalse(policy.exhausted("front"))
+        }
+        // An immediate startup failure on the next bind still advances and stays bounded.
+        assertTrue(policy.advance("front", streamedMs = 500L))
+        assertEquals(1, policy.level("front"))
+        repeat(5) {
+            assertTrue(policy.advance("front", streamedMs = 60_000L))
+            assertEquals(1, policy.level("front"))
+        }
+    }
+
+    @Test fun exhaustionExpiresToZeroWhenNothingWorkedYet() {
+        var clockMs = 1_000L
+        val policy = CameraCapturePolicy(
+            nowMs = { clockMs },
+            workingStreamMs = 15_000L,
+            exhaustedCooldownMs = 120_000L,
+        )
+        repeat(3) { assertTrue(policy.advance("front", streamedMs = 0L)) }
+        assertTrue(policy.exhausted("front"))
+        assertEquals(120_000L, policy.exhaustedRemainingMs("front"))
+
+        clockMs += 119_999L
+        assertTrue(policy.exhausted("front"))
+        assertEquals(1L, policy.exhaustedRemainingMs("front"))
+
+        clockMs += 1L
+        assertFalse(policy.exhausted("front"))
+        assertEquals(0, policy.level("front"))
+        assertEquals(0L, policy.exhaustedRemainingMs("front"))
+    }
+
+    @Test fun exhaustionExpiresToLowestProvenWorkingFallbackLevel() {
+        var clockMs = 10_000L
+        val policy = CameraCapturePolicy(
+            nowMs = { clockMs },
+            workingStreamMs = 15_000L,
+            exhaustedCooldownMs = 120_000L,
+        )
+        // Level 0 fails at bind time and level 1 streams cleanly for an hour.
+        assertTrue(policy.advance("front", streamedMs = 0L))
+        assertEquals(1, policy.level("front"))
+        policy.noteWorking("front", usedLevel = 1)
+
+        // Later, back-to-back startup failures push the camera to exhaustion.
+        assertTrue(policy.advance("front", streamedMs = 0L))
+        assertTrue(policy.advance("front", streamedMs = 0L))
+        assertTrue(policy.exhausted("front"))
+
+        clockMs += 120_000L
+        assertFalse(policy.exhausted("front"))
+        assertEquals(1, policy.level("front"))
+    }
 }

@@ -152,6 +152,13 @@ class CameraRtspServer(
         clients.filter { !it.http && (!keepPendingClients || it.playing) }.forEach { it.close() }
     }
 
+    /** Clear a camera error when a scheduled retry begins while viewers still want video. */
+    fun prepareRetry() {
+        synchronized(formatReady) {
+            if (listenerError == null) videoError = null
+        }
+    }
+
     /** Viewers reconnect for new parameter sets while the listening port stays open. */
     @Synchronized fun reconfigureVideo(width: Int, height: Int, fps: Int, bitrate: Int) {
         onvif?.updateVideo(width, height, fps, bitrate)

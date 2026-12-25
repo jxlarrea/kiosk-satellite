@@ -350,6 +350,9 @@ class CameraMotion(
         private const val PREVIEW_MIN_INTERVAL_NS = 100_000_000L
         private const val PREVIEW_DUTY = 3L
         private const val PREVIEW_JPEG_QUALITY = 70
+        private const val RTSP_EXHAUSTED_MESSAGE =
+            "This camera could not start RTSP after trying simpler capture configurations. " +
+                "Motion detection and snapshots remain available."
     }
 
     private val eventChannel = EventChannel(messenger, CHANNEL)
@@ -397,6 +400,11 @@ class CameraMotion(
     private val capturePolicy = CameraCapturePolicy()
     private val legacyAnalysis by lazy { CameraLegacyAnalysis.of(context) }
     private var captureCameraId: String? = null
+    @Volatile private var firstVideoFrameAtMs = 0L
+    @Volatile private var lastVideoFrameAtMs = 0L
+    private var exhaustedRetry: Runnable? = null
+    private val analysisWanted: Boolean
+        get() = motionWanted || facesWanted || fingersWanted || previewWanted || pluginFrames != null || enrollFrames
     private var closingCamera: CameraInfo? = null
     private var closingEncoder: CameraRtspEncoder? = null
     private var previewAnalysis: CameraPreviewAnalysis? = null
@@ -704,8 +712,10 @@ class CameraMotion(
         }
         if (existing?.listening == true && config["enabled"] == true && sameRtspEndpoint(rtspConfig, config)) {
             setRtspAudio(false)
+            cancelExhaustedRetry()
             if (boundRtsp) releaseCamera()
             capturePolicy.reset()
+            captureCameraId = null
             rtspConfig = config
             rtspError = null
             existing.reconfigureVideo(
@@ -731,10 +741,14 @@ class CameraMotion(
         }
         val listenerId = listenerSession
         stopOnvifDiscovery()
+        cancelExhaustedRetry()
         rtsp?.close()
         rtsp = null
         onvifService = null
-        if (config != rtspConfig) capturePolicy.reset()
+        if (config != rtspConfig) {
+            capturePolicy.reset()
+            captureCameraId = null
+        }
         rtspConfig = config
         rtspError = null
         if (config["enabled"] != true) {
@@ -784,7 +798,18 @@ class CameraMotion(
                     if (auth) user else null, password,
                     { android.util.Base64.encodeToString(it, android.util.Base64.NO_WRAP) },
                     { wanted -> mainHandler.post {
-                        if (!disposed) rtspChannel.invokeMethod("demand", wanted)
+                        if (disposed) return@post
+                        val currentServer = rtsp
+                        val exhaustedId = captureCameraId?.takeIf {
+                            wanted && currentServer != null && capturePolicy.exhausted(it)
+                        }
+                        if (exhaustedId != null && currentServer != null) {
+                            currentServer.fail(RTSP_EXHAUSTED_MESSAGE)
+                            scheduleExhaustedRetry(exhaustedId, currentServer)
+                            return@post
+                        }
+                        if (!wanted) cancelExhaustedRetry()
+                        rtspChannel.invokeMethod("demand", wanted)
                     } },
                     { rtspEncoder?.keyFrame() },
                     { event, message, cause -> CameraDiagnostics.record(listenerId, event, message,
@@ -1139,7 +1164,38 @@ class CameraMotion(
         }
     }
 
+    private fun cancelExhaustedRetry() {
+        exhaustedRetry?.let(mainHandler::removeCallbacks)
+        exhaustedRetry = null
+    }
+
+    private fun scheduleExhaustedRetry(cameraId: String, server: CameraRtspServer) {
+        cancelExhaustedRetry()
+        val delayMs = capturePolicy.exhaustedRemainingMs(cameraId)
+        if (delayMs <= 0L) return
+        val task = Runnable {
+            exhaustedRetry = null
+            if (disposed || rtsp !== server || !server.demand) return@Runnable
+            if (capturePolicy.exhausted(cameraId)) {
+                scheduleExhaustedRetry(cameraId, server)
+                return@Runnable
+            }
+            server.prepareRetry()
+            rtspChannel.invokeMethod("demand", true)
+        }
+        exhaustedRetry = task
+        mainHandler.postDelayed(task, delayMs)
+    }
+
+    private fun videoStreamedMs(): Long {
+        val first = firstVideoFrameAtMs
+        val last = lastVideoFrameAtMs
+        return if (first > 0L && last >= first) last - first else 0L
+    }
+
     private fun start(facing: CameraSelector, sink: EventChannel.EventSink) {
+        firstVideoFrameAtMs = 0L
+        lastVideoFrameAtMs = 0L
         val mySession = ++session
         val previousDiagnostic = diagnosticSession
         diagnosticSession = CameraDiagnostics.session("camera")
@@ -1175,15 +1231,29 @@ class CameraMotion(
 
     private fun retryRtsp(facing: CameraSelector, sink: EventChannel.EventSink, reason: String): Boolean {
         val id = captureCameraId ?: return false
-        if (!boundVideo || !capturePolicy.advance(id)) return false
+        val previousLevel = capturePolicy.level(id)
+        val streamedMs = videoStreamedMs()
+        if (!boundVideo || !capturePolicy.advance(id, streamedMs)) return false
+        val nextLevel = capturePolicy.level(id)
         val wasRtsp = boundRtsp
+        val videoConfig = boundVideoConfig
         val intercom = boundIntercom
         val server = boundRtspServer
-        Log.w(TAG, "RTSP camera $id retry with capture fallback ${capturePolicy.level(id)}: $reason")
-        CameraDiagnostics.record(diagnosticSession, "fallback", "camera=$id, next=${capturePolicy.level(id)}: $reason")
-        releaseCamera(keepPendingRtspClients = capturePolicy.level(id) < 3)
+        if (nextLevel == previousLevel) {
+            Log.w(TAG, "RTSP camera $id retry at capture level $nextLevel after ${streamedMs / 1000}s stream: $reason")
+            CameraDiagnostics.record(
+                diagnosticSession,
+                "stream retry",
+                "camera=$id, level=$nextLevel, streamedMs=$streamedMs: $reason",
+            )
+        } else {
+            Log.w(TAG, "RTSP camera $id retry with capture fallback $nextLevel: $reason")
+            CameraDiagnostics.record(diagnosticSession, "fallback", "camera=$id, next=$nextLevel: $reason")
+        }
+        releaseCamera(keepPendingRtspClients = true)
         boundRtsp = wasRtsp
         boundRtspServer = server
+        boundVideoConfig = videoConfig
         boundIntercom = intercom
         activeFacing = facing
         start(facing, sink)
@@ -1325,14 +1395,21 @@ class CameraMotion(
                     CameraCharacteristics.INFO_SUPPORTED_HARDWARE_LEVEL,
                 ) == CameraCharacteristics.INFO_SUPPORTED_HARDWARE_LEVEL_LEGACY
             CameraDiagnostics.record(diagnosticId, "camera inventory", cameraInventory(context))
-            if (boundVideo && capturePolicy.level(cameraId) >= 3) {
-                CameraDiagnostics.record(diagnosticId, "RTSP exhausted", "camera=$cameraId, continuing with detection and snapshots")
-                if (boundRtsp) rtsp?.fail("This camera could not start RTSP after trying simpler capture configurations. " +
-                    "Motion detection and snapshots remain available.")
+            if (boundVideo && capturePolicy.exhausted(cameraId)) {
+                val detail = if (analysisWanted) "continuing with detection and snapshots" else "retrying after cooldown"
+                CameraDiagnostics.record(diagnosticId, "RTSP exhausted", "camera=$cameraId, $detail")
+                val currentServer = rtsp
+                if (boundRtsp && currentServer != null) {
+                    currentServer.fail(RTSP_EXHAUSTED_MESSAGE)
+                    if (currentServer.demand) scheduleExhaustedRetry(cameraId, currentServer)
+                    rtspChannel.invokeMethod("demand", false)
+                }
                 if (boundIntercom != null) IntercomVideoHub.fail("This camera could not start video.")
                 boundRtsp = false
                 boundIntercom = null
+                if (!analysisWanted) return@addListener
             }
+            if (boundRtsp) cancelExhaustedRetry()
             val captureLevel = if (boundVideo) capturePolicy.level(cameraId) else 0
             val pluginSize = pluginFrames
             val includeAnalysis = !boundRtsp || rtspConfig["analysis"] != false || pluginSize != null
@@ -1630,7 +1707,13 @@ class CameraMotion(
                                         IntercomVideoHub.config(units)
                                     } },
                                     { units, time -> if (session == mySession) {
-                                        if (!includeAnalysis || usePreviewAnalysis) lastFrameAtMs = SystemClock.elapsedRealtime()
+                                        val nowMs = SystemClock.elapsedRealtime()
+                                        if (firstVideoFrameAtMs == 0L) firstVideoFrameAtMs = nowMs
+                                        lastVideoFrameAtMs = nowMs
+                                        if (nowMs - firstVideoFrameAtMs >= CameraCapturePolicy.WORKING_STREAM_MS) {
+                                            capturePolicy.noteWorking(cameraId, captureLevel)
+                                        }
+                                        if (!includeAnalysis || usePreviewAnalysis) lastFrameAtMs = nowMs
                                         videoServer?.frame(units, time)
                                         IntercomVideoHub.frame(units, time)
                                     } },
@@ -2705,6 +2788,8 @@ class CameraMotion(
         boundCamera?.let { closingCamera = it.cameraInfo }
         previewAnalysis?.let { closingPreviewAnalysis = it }
         previewAnalysis = null
+        firstVideoFrameAtMs = 0L
+        lastVideoFrameAtMs = 0L
         boundCamera = null
         deviceCamera?.sharedCapture = null
         deviceCamera?.sharedVideoSnapshot = null
@@ -2947,6 +3032,8 @@ class CameraMotion(
         deviceCamera?.clearSharedAnalysis()
         deviceCamera?.sharedDiagnosticSession = null
         deviceCamera?.motionSessionActive = false
+        firstVideoFrameAtMs = 0L
+        lastVideoFrameAtMs = 0L
         boundCamera = null
         stopFollowingDisplayRotation()
         forgetStreamRestart()
@@ -2976,6 +3063,7 @@ class CameraMotion(
         listenGeneration++
         setRtspAudio(false)
         rtspChannel.setMethodCallHandler(null)
+        cancelExhaustedRetry()
         stopOnvifDiscovery()
         rtsp?.close()
         rtsp = null
