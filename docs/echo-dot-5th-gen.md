@@ -9,7 +9,7 @@ The [Echo Dot (2nd gen)](echo-dot.md), the [Echo Dot (3rd gen)](echo-dot-3rd-gen
 
 ## Why This Image
 
-- **All three microphones work together.** The image combines them and aims at the front of the Dot, which lowers noise from the sides and the back. Kiosk Satellite runs its own echo canceller over the result. See [Microphones](#microphones).
+- **All three microphones work together.** The image finds the direction a voice comes from, all the way around the Dot, and lowers noise from the other directions. Kiosk Satellite runs its own echo canceller over the result. See [Microphones](#microphones).
 - **A corrected speaker.** The image evens out the speaker's sound and lifts the bass. See [Equalizer](#equalizer).
 - **Kiosk Satellite is installed on first boot.** Once the Dot is on Wi-Fi, the latest Kiosk Satellite release is downloaded, installed, given every permission it needs and made the device owner. There are no adb commands to run for it and Kiosk Satellite's updates install without a confirmation.
 - **System updates.** Kiosk Satellite shows new releases of the image and installs them, also from Home Assistant. See [System Updates](#system-updates).
@@ -76,7 +76,9 @@ Install only the models you plan to use. They share the Dot's small storage with
 
 The microphones come in quiet, so Kiosk Satellite adds a 19 dB base gain under **Microphone gain** on this Dot. The slider's 0 dB is the right level for the device.
 
-The front of the Dot is the side opposite the power cord. Point it at the place you talk from. If the Dot has to sit sideways, set the direction with the image's [beam angle](https://github.com/jxlarrea/lineageos-echo-kiosk-satellite/blob/main/docs/echo-dot-5th-gen.md#voice) instead.
+The Dot picks up voices from every side, so it does not matter which way it faces. The image listens in all directions until someone talks, then follows the voice. While music plays it stays on all directions, which keeps echo cancellation steady.
+
+To fix the direction instead or use a single microphone, see [Voice](https://github.com/jxlarrea/lineageos-echo-kiosk-satellite/blob/main/docs/echo-dot-5th-gen.md#voice) in the image's guide.
 
 ## Equalizer
 
