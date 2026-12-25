@@ -21888,6 +21888,19 @@
       ]
     }
   },
+  "cameraUsbUnsupported": "Đã kết nối camera USB nhưng Android trên thiết bị này không hỗ trợ.",
+  "@cameraUsbUnsupported": {
+    "context": "Settings > Camera",
+    "description": "Warning on the Camera page while a USB camera is plugged in that Android does not offer to apps on this device.",
+    "x-locations": {
+      "device": [
+        "Settings > Camera"
+      ],
+      "remoteAdmin": [
+        "Camera"
+      ]
+    }
+  },
   "cameraFlashlightHeading": "Đèn pin",
   "@cameraFlashlightHeading": {
     "context": "Settings > Camera > Flashlight",

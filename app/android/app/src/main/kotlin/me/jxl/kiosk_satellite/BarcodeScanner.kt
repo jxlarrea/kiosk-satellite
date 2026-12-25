@@ -207,6 +207,7 @@ class BarcodeScanner(
 
         val gen = ++sessionGeneration
         val mainExecutor = ContextCompat.getMainExecutor(activity)
+        restartStaleCameraX(activity)
         val future = ProcessCameraProvider.getInstance(activity)
         future.addListener({
             if (disposed || gen != sessionGeneration) {
@@ -222,24 +223,14 @@ class BarcodeScanner(
             }
             provider = camProvider
 
-            val hasFront = runCatching {
-                camProvider.hasCamera(CameraSelector.DEFAULT_FRONT_CAMERA)
-            }.getOrDefault(false)
-            val hasBack = runCatching {
-                camProvider.hasCamera(CameraSelector.DEFAULT_BACK_CAMERA)
-            }.getOrDefault(false)
-            val availableFacings = (if (hasFront) 1 else 0) + (if (hasBack) 1 else 0)
-
-            val wantFront = facingName != "back"
-            if ((wantFront && !hasFront) || (!wantFront && !hasBack)) {
+            val available = listOf("front", "back", "external").filter {
+                runCatching { camProvider.hasCamera(cameraSelectorFor(it)) }.getOrDefault(false)
+            }
+            if (facingName !in available) {
                 result.error("unsupported", "Requested camera is unavailable", null)
                 return@addListener
             }
-            val selector = if (wantFront) {
-                CameraSelector.DEFAULT_FRONT_CAMERA
-            } else {
-                CameraSelector.DEFAULT_BACK_CAMERA
-            }
+            val selector = cameraSelectorFor(facingName)
 
             releaseBoundCamera()
 
@@ -355,13 +346,13 @@ class BarcodeScanner(
             result.success(
                 mapOf(
                     "textureId" to producer.id(),
-                    "facing" to if (wantFront) "front" else "back",
-                    "cameras" to availableFacings,
+                    "facing" to facingName,
+                    "cameras" to available.size,
                     "torch" to initialTorch,
                     "bufferWidth" to res.width.toDouble(),
                     "bufferHeight" to res.height.toDouble(),
                     "rotationDegrees" to rot,
-                    "mirror" to wantFront,
+                    "mirror" to (facingName == "front"),
                     "handlesCropAndRotation" to producer.handlesCropAndRotation(),
                 )
             )

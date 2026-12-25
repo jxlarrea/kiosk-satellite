@@ -241,7 +241,8 @@ const settingOptionMessageIds = <String, Map<String, String>>{
   },
   "camera.device": {
     "front": "cameraFront",
-    "back": "cameraBack"
+    "back": "cameraBack",
+    "external": "cameraExternal"
   },
   "camera.rotation": {
     "0": "cameraRotationAutomatic",

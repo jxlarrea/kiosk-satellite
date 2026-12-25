@@ -438,6 +438,40 @@ with sync_playwright() as playwright:
     change('voice.enabled', False)
     assert not errors, errors
 
+    # The Camera page follows USB cameras that come and go.
+    def cameras(*facings, unsupported=False):
+        context.request.post(base + '/api/commands/testCameras',
+            headers={'Authorization': 'Bearer ' + token}, data=json.dumps({'facings': facings, 'unsupported': unsupported}))
+
+    cameras()
+    change('camera.enabled', True)
+    page.locator('#tabs button[data-tab="camera"]').click()
+    camera_tab = page.locator('#tab-camera')
+    camera_row = camera_tab.locator('[data-key="camera.device"]')
+    expect(camera_tab.locator('.camera-missing-notice')).to_be_visible()
+    cameras('external')
+    expect(camera_tab.locator('.camera-missing-notice')).to_have_count(0)
+    expect(camera_row).to_contain_text('External')
+    expect(camera_row.locator('select')).to_have_count(0)
+    cameras('front', 'external')
+    expect(camera_row.locator('option')).to_have_text(['Front', 'External'])
+    camera_row.locator('select').select_option('external')
+    page.wait_for_timeout(500)
+    expect(camera_row.locator('select')).to_have_value('external')
+    cameras('front')
+    expect(camera_row.locator('select')).to_have_count(0)
+    expect(camera_row).to_contain_text('Front')
+    usb_notice = camera_tab.locator('.camera-usb-notice')
+    expect(usb_notice).to_have_count(0)
+    cameras('front', unsupported=True)
+    expect(usb_notice).to_have_text('A USB camera is connected, but Android on this device does not support it.')
+    cameras(unsupported=True)
+    expect(camera_tab.locator('.camera-missing-notice + .camera-usb-notice')).to_be_visible()
+    cameras('front')
+    expect(usb_notice).to_have_count(0)
+    change('camera.device', 'front')
+    change('camera.enabled', False)
+
     # TLS has its own Device page and uses the shared copy control and dialog.
     # It follows Remote Administration and Battery Saver Mode.
     page.locator('#tabs button[data-tab="device"]').click()

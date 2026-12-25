@@ -24,11 +24,21 @@ import androidx.lifecycle.LifecycleRegistry
 /** Checks CameraX's actual size negotiation without starting another camera session. */
 internal class CameraStreamCapabilities(
     private val context: Context,
+    private val encodes: (Size, Int, Int) -> Boolean = { size, fps, bitrate ->
+        h264SurfaceEncoders(size, fps, bitrate).isNotEmpty()
+    },
     private val snapshot: (Size) -> ImageCapture,
 ) {
     private val main = Handler(Looper.getMainLooper())
     private val cache = mutableMapOf<List<Any>, Map<String, List<String>>>()
     private val pending = mutableMapOf<List<Any>, MutableList<(Map<String, List<String>>?, Exception?) -> Unit>>()
+
+    /** Which sizes each camera accepted, with analysis and without, per
+     *  camera, snapshot size and rotation. Every size tried makes CameraX set
+     *  up the running camera again, up to six times. A webcam that answers in
+     *  200 ms was busy with that for 20 seconds and a snapshot taken then
+     *  looked like a hung camera, so a size is only ever tried once. */
+    private val accepted = mutableMapOf<List<Any>, MutableMap<Size, Pair<Boolean, Boolean>>>()
 
     @OptIn(ExperimentalCamera2Interop::class)
     fun read(facing: String, fps: Int, bitrate: Int, snapshotSize: Size,
@@ -36,15 +46,10 @@ internal class CameraStreamCapabilities(
         @Suppress("DEPRECATION")
         val rotation = (context.getSystemService(Context.WINDOW_SERVICE) as WindowManager).defaultDisplay.rotation
         val key = listOf(facing, fps, bitrate, snapshotSize, rotation)
-        cache[key]?.let { done(it, null); return }
         pending[key]?.let { it.add(done); return }
         pending[key] = mutableListOf(done)
         fun finish(value: Map<String, List<String>>?, error: Exception?) {
             val callbacks = pending.remove(key) ?: return
-            if (value != null) {
-                if (cache.size >= 8) cache.remove(cache.keys.first())
-                cache[key] = value
-            }
             callbacks.forEach { it(value, error) }
         }
         val timeout = Runnable { finish(null, IllegalStateException("Camera capabilities timed out")) }
@@ -54,8 +59,7 @@ internal class CameraStreamCapabilities(
             if (!pending.containsKey(key)) return@addListener
             try {
                 val provider = future.get()
-                val requested = if (facing == "back") CameraSelector.DEFAULT_BACK_CAMERA else CameraSelector.DEFAULT_FRONT_CAMERA
-                val selector = resolveCameraSelector(provider, requested)
+                val selector = resolveCameraSelector(provider, cameraSelectorFor(facing))
                     ?: throw IllegalStateException("No usable camera is available")
                 val info = selector.filter(provider.availableCameraInfos).first()
                 val camera2 = Camera2CameraInfo.from(info)
@@ -67,11 +71,22 @@ internal class CameraStreamCapabilities(
                     ?.getOutputSizes(android.graphics.SurfaceTexture::class.java).orEmpty()
                     .filter { it.width > 0 && it.height > 0 }.distinct()
                     .sortedWith(compareBy({ it.width.toLong() * it.height }, { it.width }, { it.height }))
+                // The camera itself, not the facing asked for: that stands for
+                // another one once a USB camera is plugged in or unplugged.
+                val camera = listOf(camera2.cameraId, sizes, snapshotSize, rotation, previewAnalysis)
+                val cached = camera + listOf(fps, bitrate)
+                cache[cached]?.let {
+                    main.removeCallbacks(timeout)
+                    finish(it, null)
+                    return@addListener
+                }
+                if (accepted.size >= 8 && camera !in accepted) accepted.remove(accepted.keys.first())
+                val known = accepted.getOrPut(camera) { mutableMapOf() }
                 val rotate = info.getSensorRotationDegrees(rotation) % 180 != 0
                 val rejected = mutableListOf<String>()
                 val candidates = sizes.filter { size ->
                     val output = if (rotate) Size(size.height, size.width) else size
-                    h264SurfaceEncoders(output, fps, bitrate).isNotEmpty().also {
+                    encodes(output, fps, bitrate).also {
                         if (!it) rejected.add(size.toString())
                     }
                 }
@@ -83,19 +98,25 @@ internal class CameraStreamCapabilities(
                     try {
                         if (index == candidates.size) {
                             main.removeCallbacks(timeout)
-                            finish(mapOf("withAnalysis" to withAnalysis, "withoutAnalysis" to withoutAnalysis,
+                            val value = mapOf("withAnalysis" to withAnalysis, "withoutAnalysis" to withoutAnalysis,
                                 "encoderRejected" to rejected,
                                 "captureRejected" to candidates.map { it.toString() }.filter {
                                     it !in withAnalysis && it !in withoutAnalysis
-                                }), null)
+                                })
+                            if (cache.size >= 8) cache.remove(cache.keys.first())
+                            cache[cached] = value
+                            finish(value, null)
                             return
                         }
                         val size = candidates[index++]
-                        for (analysis in listOf(true, false)) {
-                            if (accepts(provider, selector, size, snapshotSize, rotation, analysis, previewAnalysis)) {
-                                (if (analysis) withAnalysis else withoutAnalysis).add(size.toString())
-                            }
+                        val (with, without) = known.getOrPut(size) {
+                            Pair(
+                                accepts(provider, selector, size, snapshotSize, rotation, true, previewAnalysis),
+                                accepts(provider, selector, size, snapshotSize, rotation, false, previewAnalysis),
+                            )
                         }
+                        if (with) withAnalysis.add(size.toString())
+                        if (without) withoutAnalysis.add(size.toString())
                         // Yield between sizes so a live stream and the UI keep running.
                         main.post { step() }
                     } catch (e: Exception) {

@@ -22,6 +22,7 @@
   "cameraBack": "Задня",
   "cameraExternal": "Зовнішня",
   "cameraOnlyCamera": "Єдина камера на цьому пристрої.",
+  "cameraUsbUnsupported": "USB-камеру підключено, але Android на цьому пристрої її не підтримує.",
   "cameraFlashlightHeading": "Ліхтарик",
   "settingCameraFlashlightTitle": "Увімкнути ліхтарик",
   "settingCameraFlashlightDescription": "Використовувати спалах камери як постійне світло."

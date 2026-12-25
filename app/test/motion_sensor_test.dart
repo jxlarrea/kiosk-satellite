@@ -306,6 +306,50 @@ void main() {
     expect(listens, 2, reason: 'a held session is rebound on the attach');
   });
 
+  test('a session moves when its USB camera comes or goes', () async {
+    await build({
+      'ks.camera.enabled': true,
+      'ks.motion.sensor': true,
+      'ks.camera.device': 'external',
+    });
+    await pump();
+    expect(listens, 1);
+
+    bus.publish(
+      const CamerasChanged(facings: ['front'], changed: {'external'}),
+    );
+    await pump();
+    expect(listens, 2, reason: 'the camera left stands in');
+
+    bus.publish(
+      const CamerasChanged(
+        facings: ['front', 'external'],
+        changed: {'external'},
+      ),
+    );
+    await pump();
+    expect(listens, 3, reason: 'the USB camera is back');
+
+    bus.publish(const CamerasChanged(facings: [], changed: {'external'}));
+    await pump();
+    expect(listens, 3, reason: 'no camera to bind');
+    expect(sink, isNull);
+  });
+
+  test('a session on another camera keeps running', () async {
+    await build({'ks.camera.enabled': true, 'ks.motion.sensor': true});
+    await pump();
+    expect(listens, 1);
+    bus.publish(
+      const CamerasChanged(
+        facings: ['front', 'external'],
+        changed: {'external'},
+      ),
+    );
+    await pump();
+    expect(listens, 1);
+  });
+
   test('a camera bound under a dark panel is restarted on wake', () async {
     await build({'ks.camera.enabled': true});
     await pump();

@@ -184,6 +184,204 @@ void main() {
     );
   });
 
+  group('USB cameras', () {
+    late List<String> cameras;
+    late List<CamerasChanged> changes;
+    late List<String> probed;
+    // Holds the measuring of a camera while set.
+    Completer<void>? measuring;
+    const channel = MethodChannel('kiosk_satellite/camera');
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+
+    Future<DeviceCameraManager> start([
+      Map<String, Object> initial = const {},
+    ]) async {
+      probed = [];
+      messenger.setMockMethodCallHandler(channel, (call) async {
+        switch (call.method) {
+          case 'hasCamera':
+            return cameras.isNotEmpty;
+          case 'facings':
+            return cameras;
+          case 'streamCapabilities':
+            probed.add((call.arguments as Map)['camera'] as String);
+            await measuring?.future;
+            return null;
+          default:
+            return null;
+        }
+      });
+      await build(initial);
+      changes = [];
+      bus.on<CamerasChanged>().listen(changes.add);
+      final manager = camera();
+      await manager.init();
+      await pumpEventQueue();
+      addTearDown(() async {
+        await manager.dispose();
+        await settings.dispose();
+        await bus.dispose();
+        messenger.setMockMethodCallHandler(channel, null);
+      });
+      return manager;
+    }
+
+    // What UsbCameraWatch.kt sends.
+    Future<void> listed(
+      List<String> facings, {
+      bool unplugged = false,
+      bool replugged = false,
+      bool unsupported = false,
+    }) async {
+      cameras = facings;
+      await messenger.handlePlatformMessage(
+        channel.name,
+        channel.codec.encodeMethodCall(
+          MethodCall('camerasListed', {
+            'facings': facings,
+            'unplugged': unplugged,
+            'replugged': replugged,
+            'unsupported': unsupported,
+          }),
+        ),
+        (_) {},
+      );
+      await pumpEventQueue();
+    }
+
+    List<String> options() => settings.optionsFor(defs.cameraDevice);
+
+    test('one listed after the start turns up without a restart', () async {
+      cameras = [];
+      final manager = await start();
+      expect(manager.cameraKnownAbsent, isTrue);
+      await listed([]);
+      expect(changes, isEmpty);
+
+      await listed(['external']);
+      expect(manager.cameraKnownAbsent, isFalse);
+      expect(manager.knownFacings, ['external']);
+      expect(changes.single.facings, ['external']);
+      expect(
+        (await commands.execute('hasDeviceCamera', const {})).data,
+        isTrue,
+      );
+      expect((await commands.execute('getCameraFacings', const {})).data, [
+        'external',
+      ]);
+    });
+
+    test('the picker offers the cameras the device has', () async {
+      cameras = ['front'];
+      await start();
+      expect(options(), ['front']);
+      final updates = <String>[];
+      bus.on<SettingOptionsChanged>().listen((e) => updates.add(e.key));
+
+      await listed(['external', 'front']);
+      expect(options(), ['front', 'external']);
+      expect(updates, ['camera.device']);
+
+      // Unplugged, the saved pick stays in the list.
+      await settings.set(defs.cameraDevice, 'external');
+      await listed(['front'], unplugged: true);
+      expect(options(), ['front', 'external']);
+      expect(settings.get(defs.cameraDevice), 'external');
+    });
+
+    test('a camera that is not connected can still be saved', () async {
+      cameras = ['front'];
+      await start();
+      expect(await settings.setFromJson('camera.device', 'external'), isTrue);
+      expect(settings.get(defs.cameraDevice), 'external');
+    });
+
+    test('only an unplugged camera leaves', () async {
+      cameras = ['front', 'external'];
+      final manager = await start();
+      await listed(['front']);
+      expect(manager.knownFacings, ['front', 'external']);
+      expect(changes, isEmpty);
+
+      await listed(['front'], unplugged: true);
+      expect(manager.knownFacings, ['front']);
+      expect(changes.single.changed, {'external'});
+      expect(changes.single.affects('front'), isFalse);
+      expect(changes.single.affects('external'), isTrue);
+    });
+
+    test('a new camera is measured before anything opens it', () async {
+      cameras = [];
+      await start({'ks.camera.enabled': true, 'ks.camera.device': 'external'});
+      probed.clear();
+      measuring = Completer<void>();
+      addTearDown(() => measuring = null);
+      await listed(['external']);
+      expect(probed, ['external']);
+      expect(changes, isEmpty);
+      measuring!.complete();
+      await pumpEventQueue();
+      expect(changes.single.facings, ['external']);
+
+      // Unplugged again while it was measured: said once, at once.
+      changes.clear();
+      measuring = Completer<void>();
+      await listed(['external'], replugged: true);
+      expect(changes, isEmpty);
+      await listed([], unplugged: true);
+      expect(changes.single.facings, isEmpty);
+      expect(changes.single.changed, {'external'});
+      measuring!.complete();
+      await pumpEventQueue();
+      expect(changes, hasLength(1));
+    });
+
+    test('a USB camera Android does not list is said once', () async {
+      cameras = ['front'];
+      await start();
+      final updates = <String>[];
+      bus.on<SettingOptionsChanged>().listen((e) => updates.add(e.key));
+      Object? described() =>
+          settings.describe(keys: {'camera.device'}).single['usbUnsupported'];
+      expect(described(), isFalse);
+      await listed(['front'], unsupported: true);
+      await listed(['front'], unsupported: true);
+      expect(settings.usbCameraUnsupported, isTrue);
+      expect(described(), isTrue);
+      expect(updates, ['camera.device']);
+      expect(changes, isEmpty);
+      await listed(['front']);
+      expect(settings.usbCameraUnsupported, isFalse);
+      expect(described(), isFalse);
+    });
+
+    test('a replugged camera counts as changed', () async {
+      cameras = ['front', 'external'];
+      await start();
+      await listed(['front', 'external'], unplugged: true, replugged: true);
+      expect(changes.single.changed, {'external'});
+    });
+
+    test('the first list is not a change', () async {
+      cameras = ['front', 'back'];
+      await start();
+      await listed(['front', 'back']);
+      expect(changes, isEmpty);
+    });
+
+    test('the streaming sizes are read again for the camera in use', () async {
+      cameras = ['front'];
+      await start({'ks.camera.enabled': true, 'ks.camera.device': 'external'});
+      probed.clear();
+      await listed(['front', 'external']);
+      await Future<void>.delayed(const Duration(milliseconds: 2100));
+      // Once before anything opens the new camera and once more in case
+      // another camera was still in use then.
+      expect(probed, ['external', 'external']);
+    });
+  });
+
   group('detection snapshot privacy', () {
     late int captures;
     late List<CameraSnapshotTaken> published;

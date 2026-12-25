@@ -31893,5 +31893,10 @@
     "source": "1be9df13b2d736200fb3f1e2ea66ae5af79e9915017f9e38e5affe74bc5b80a3",
     "translation": "388b9a1d1517ea21f12c756478ebb53197b10876e6c37d4463c68265090f7a40",
     "author": "Xavier Larrea"
+  },
+  "cameraUsbUnsupported": {
+    "source": "fa120d5bd8f45e89f5e971c5ff3963b405b082f2de57062d42452fdea77c0d62",
+    "translation": "31c71af6cb935d1b3447f552997e4d910203dec51ebbdc829e1256f5783a241d",
+    "author": "Xavier Larrea"
   }
 }

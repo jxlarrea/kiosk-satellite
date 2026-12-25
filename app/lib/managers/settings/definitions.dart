@@ -6717,8 +6717,9 @@ const cameraDevice = SettingDef<String>(
   title: 'Camera',
   description: 'Which camera to use.',
   category: 'Camera',
-  options: ['front', 'back'],
-  optionLabels: {'front': 'Front', 'back': 'Back'},
+  // Only the cameras the device has are offered (SettingsManager.optionsFor).
+  options: ['front', 'back', 'external'],
+  optionLabels: {'front': 'Front', 'back': 'Back', 'external': 'External'},
   dependsOn: 'camera.enabled',
   perDevice: true,
 );

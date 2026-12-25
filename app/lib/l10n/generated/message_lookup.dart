@@ -1620,6 +1620,7 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'cameraBack': (s) => s.cameraBack,
   'cameraExternal': (s) => s.cameraExternal,
   'cameraOnlyCamera': (s) => s.cameraOnlyCamera,
+  'cameraUsbUnsupported': (s) => s.cameraUsbUnsupported,
   'cameraFlashlightHeading': (s) => s.cameraFlashlightHeading,
   'settingCameraFlashlightTitle': (s) => s.settingCameraFlashlightTitle,
   'settingCameraFlashlightDescription': (s) =>

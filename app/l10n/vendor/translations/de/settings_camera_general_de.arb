@@ -22,6 +22,7 @@
   "cameraBack": "Rückkamera",
   "cameraExternal": "Externe Kamera",
   "cameraOnlyCamera": "Die einzige Kamera dieses Geräts.",
+  "cameraUsbUnsupported": "Eine USB-Kamera ist verbunden, wird auf diesem Gerät aber von Android nicht unterstützt.",
   "cameraFlashlightHeading": "Taschenlampe",
   "settingCameraFlashlightTitle": "Taschenlampe einschalten",
   "settingCameraFlashlightDescription": "Nutzt den Kamerablitz als Dauerlicht."

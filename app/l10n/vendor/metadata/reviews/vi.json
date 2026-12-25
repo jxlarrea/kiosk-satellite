@@ -38403,5 +38403,11 @@
     "translation": "81064fea9c3f0211dda7e4a0c53bdf06373bf6a33df3eb697da1b2337f9e1d67",
     "author": "Xavier Larrea",
     "ownerAuthored": true
+  },
+  "cameraUsbUnsupported": {
+    "source": "fa120d5bd8f45e89f5e971c5ff3963b405b082f2de57062d42452fdea77c0d62",
+    "translation": "a2f9c7a648a36581d34d9362abd1ad5402adb425e7bee3a7581aeeddb00f24c7",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
   }
 }

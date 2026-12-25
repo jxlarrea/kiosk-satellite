@@ -3340,6 +3340,29 @@ void main() {
         await commands.execute('intercomHangup', const {});
       });
 
+      test('a USB camera is one of the cameras to switch to', () async {
+        cameraFacings = ['front'];
+        await inCallWithCamera();
+        expect(intercom.status()['canSwitchCamera'], false);
+        cameraFacings = ['external', 'front'];
+        bus.publish(
+          const CamerasChanged(
+            facings: ['external', 'front'],
+            changed: {'external'},
+          ),
+        );
+        await settle(10);
+        expect(intercom.status()['canSwitchCamera'], true);
+        await commands.execute('intercomSwitchCamera', const {});
+        expect(demands.last?['facing'], 'external');
+        await intercom.video.handle(
+          const MethodCall('self', {'width': 640, 'height': 480}),
+        );
+        await commands.execute('intercomSwitchCamera', const {});
+        expect(demands.last?['facing'], 'front');
+        await commands.execute('intercomHangup', const {});
+      });
+
       test('one camera has nothing to switch to', () async {
         cameraFacings = ['front'];
         await inCallWithCamera();

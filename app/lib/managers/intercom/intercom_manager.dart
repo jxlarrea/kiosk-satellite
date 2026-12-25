@@ -5,7 +5,8 @@ import 'dart:math' show Random, sqrt;
 import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart' show sha256;
-import 'package:flutter/foundation.dart' show ValueNotifier, visibleForTesting;
+import 'package:flutter/foundation.dart'
+    show ValueNotifier, listEquals, visibleForTesting;
 import 'package:http/http.dart' as http;
 import 'package:shelf/shelf_io.dart' as shelf_io;
 import 'package:permission_handler/permission_handler.dart';
@@ -579,8 +580,9 @@ class IntercomManager extends Manager {
   Duration cameraSwitchWait = const Duration(seconds: 8);
   Timer? _cameraSwitchTimer;
 
-  /// Whether this device has a front and a back camera to switch between.
-  bool _bothCameras = false;
+  /// The cameras this device has to switch between, in the order the call
+  /// goes through them.
+  List<String> _cameras = const [];
 
   /// Asks for the camera. Swapped in tests.
   Future<bool> Function() cameraPermission = () =>
@@ -1133,7 +1135,7 @@ class IntercomManager extends Manager {
     'video': videoEnabled,
     'cameraReady': cameraReady,
     'autoAnswerCamera': _settings.get(defs.intercomAutoAnswerCamera),
-    'canSwitchCamera': cameraReady && _bothCameras,
+    'canSwitchCamera': cameraReady && _cameras.length > 1,
     'self': {'id': _selfId, 'name': _selfName},
     'call': _call?.toJson(),
     'kiosks':
@@ -2401,18 +2403,21 @@ class IntercomManager extends Manager {
     // which hid the video buttons until the app was restarted (issue
     // #1933), so the list is read again each time an Activity attaches.
     _subs.add(bus.on<ActivityAttached>().listen((_) => _readCameras()));
+    // A USB camera can come and go (issue #2140).
+    _subs.add(bus.on<CamerasChanged>().listen((_) => _readCameras()));
     unawaited(_readCameras());
   }
 
   Future<void> _readCameras() async {
     final r = await commands.execute('getCameraFacings', const {});
     if (!r.ok || r.data is! List) return;
-    final facings = r.data as List;
-    final has = facings.isNotEmpty;
-    final both = facings.contains('front') && facings.contains('back');
-    if (has == _hasCamera && both == _bothCameras) return;
-    _hasCamera = has;
-    _bothCameras = both;
+    final facings = [
+      for (final f in defs.cameraDevice.options!)
+        if ((r.data as List).contains(f)) f,
+    ];
+    if (_hasCamera != null && listEquals(facings, _cameras)) return;
+    _hasCamera = facings.isNotEmpty;
+    _cameras = facings;
     _changed();
   }
 
@@ -2576,18 +2581,18 @@ class IntercomManager extends Manager {
     }),
   );
 
-  /// Moves the call to the other camera. The Camera setting stays as it is,
+  /// Moves the call to the next camera. The Camera setting stays as it is,
   /// so the next call starts there again.
   Future<CommandResult> _switchCamera() async {
     final c = _call;
     if (c == null) return const CommandResult.fail('no call');
-    if (!c.cameraOn || !_bothCameras) {
+    if (!c.cameraOn || _cameras.length < 2) {
       return const CommandResult.fail('camera unavailable');
     }
     if (c.switchedFrom != null) return const CommandResult.ok();
-    final from = c.lens ?? _settings.get(defs.cameraDevice);
+    final String from = c.lens ?? _settings.get(defs.cameraDevice);
     c.switchedFrom = from;
-    c.lens = from == 'back' ? 'front' : 'back';
+    c.lens = _cameras[(_cameras.indexOf(from) + 1) % _cameras.length];
     _cameraSwitchTimer = Timer(cameraSwitchWait, () {
       if (_call == c) _onCameraFailed();
     });

@@ -24,6 +24,7 @@ import {
   updateAdaptiveBrightnessRows,
   updateAdaptiveVolumeRows,
   updateCameraFacingsRow,
+  updateUsbCameraNotice,
   updateCameraGrantNotice,
   updateCameraAnalysisNotice,
   updateCameraSnapshotPanel,
@@ -363,6 +364,13 @@ async function flushSettingsUpdates() {
         updateMotionCameraRows();
         continue;
       }
+    }
+    // A USB camera was plugged in or unplugged (issue #2140): the Camera
+    // tab reads which cameras there are again and is drawn from that.
+    if (shapeChanged && setting.key === 'camera.device') {
+      state.cameraFacings = undefined;
+      rebuild = true;
+      continue;
     }
     // The text to speech pickers repaint themselves, and the rows they
     // gate (the engine's Language and Voice, Play sounds on's Play as) come
@@ -1823,6 +1831,7 @@ kioskText('Lockdown Mode makes the dashboard non-interactive, arms every ' +
   // Awaited: the panels below read state.cameraPresent from it.
   await updateNoCameraNotice();
   await updateCameraFacingsRow();
+  updateUsbCameraNotice();
   await updateCameraGrantNotice();
   updateCameraAnalysisNotice();
   updateCameraSnapshotPanel();

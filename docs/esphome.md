@@ -125,7 +125,7 @@ Every item in this list corresponds directly to a kiosk setting. They are fully 
 | **Theme** | select | Options are Auto, Light, or Dark. Selecting Light or Dark forcibly pins the dashboard theme, overriding both the on device schedule and the app theme sync for as long as it is active. If theme sync is enabled, pinning the theme will flip the app's internal screens as well. |
 | **Screensaver mode**, **Clock style** | select | Provides the exact same options found on the device settings pages. |
 | **Default dashboard** | select | The dashboard the kiosk starts on, returns to with the Go to dashboard button and reloads after a crash or restart. Same options as the Dashboard view select, native dashboards included. Changing it rewrites the start URL but leaves the page where it is, so an automation can make a night dashboard the one the kiosk always comes back to and use the Dashboard view select when it should show right away. |
-| **Camera facing** | select | Requires both a front and back physical camera. |
+| **Camera facing** | select | Front, Back or External for a USB camera. Requires more than one camera. |
 | **Intercom do not disturb** | switch | The [intercom's](intercom.md) answer mode as Do not disturb, on or off. Listed while the intercom is on. |
 | **Intercom answer mode** | select | Ring, Answer automatically or Do not disturb. Listed while the intercom is on. |
 | **LED Control** | light | Turns **Enable LED Control** on the [LED Control](led-control.md) page on or off and sets its master **Brightness**. Listed on devices with lights Kiosk Satellite can drive, such as the Echo Dot. |

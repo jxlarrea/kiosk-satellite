@@ -47,4 +47,15 @@ class CameraFacingsTest {
         addCamera("1", 255)
         assertEquals(listOf("front"), cameraFacings(context))
     }
+
+    @Test
+    fun eachFacingHasItsOwnSelector() {
+        for (facing in listOf("front", "back", "external")) {
+            assertEquals(facing, facingName(cameraSelectorFor(facing)))
+        }
+        assertEquals("front", facingName(cameraSelectorFor(null)))
+        @androidx.annotation.OptIn(androidx.camera.core.ExperimentalLensFacing::class)
+        val external = androidx.camera.core.CameraSelector.LENS_FACING_EXTERNAL
+        assertEquals(external, cameraSelectorFor("external").lensFacing)
+    }
 }

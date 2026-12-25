@@ -23,8 +23,11 @@ internal fun cameraStreamResolutions(context: Context, facing: String): List<Str
             }
         } catch (_: Exception) { null }
     }
-    val lens = if (facing == "back") CameraCharacteristics.LENS_FACING_BACK
-        else CameraCharacteristics.LENS_FACING_FRONT
+    val lens = when (facing) {
+        "back" -> CameraCharacteristics.LENS_FACING_BACK
+        "external" -> CameraCharacteristics.LENS_FACING_EXTERNAL
+        else -> CameraCharacteristics.LENS_FACING_FRONT
+    }
     val camera = cameras.firstOrNull { it.get(CameraCharacteristics.LENS_FACING) == lens }
         ?: cameras.firstOrNull() ?: return emptyList()
     return camera.get(CameraCharacteristics.SCALER_STREAM_CONFIGURATION_MAP)

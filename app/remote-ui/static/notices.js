@@ -51,7 +51,7 @@ export async function updateNoCameraNotice() {
   anchor.insertAdjacentElement('afterend', row);
 }
 
-/* Single-camera hardware (Echo Show 5: front only) gets no front/back
+/* Single-camera hardware (Echo Show 5: front only) gets no camera
    picker, mirroring the device: the camera.device select is replaced by a
    plain row naming the only camera. The capture falls back to the camera
    present regardless of the stored value. */
@@ -76,6 +76,22 @@ export async function updateCameraFacingsRow() {
   const row = readOnlyRow(cameraText('Camera'), cameraText('The only camera this device has.'), label);
   row.dataset.key = 'camera.device';
   sel.replaceWith(row);
+}
+
+/* A USB camera Android does not list on this device: the page says so, on
+   a device with cameras of its own as well as on one without. */
+export function updateUsbCameraNotice() {
+  const tab = document.getElementById('tab-camera');
+  if (!tab) return;
+  tab.querySelector('.camera-usb-notice')?.remove();
+  const setting = (state.settings || []).find((s) => s.key === 'camera.device');
+  if (!setting?.usbUnsupported) return;
+  const after = tab.querySelector('.camera-missing-notice')
+    || tab.querySelector('[data-key="camera.enabled"]');
+  after?.insertAdjacentElement('afterend', hintRow(
+    cameraText('A USB camera is connected, but Android on this device does not support it.'),
+    { warn: true, className: 'camera-usb-notice' },
+  ));
 }
 
 export async function updateCameraGrantNotice() {

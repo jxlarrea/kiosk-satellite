@@ -22,6 +22,7 @@
   "cameraBack": "Achterzijde",
   "cameraExternal": "Extern",
   "cameraOnlyCamera": "De enige camera die dit apparaat heeft.",
+  "cameraUsbUnsupported": "Er is een USB-camera aangesloten, maar Android ondersteunt deze niet op dit apparaat.",
   "cameraFlashlightHeading": "Zaklamp",
   "settingCameraFlashlightTitle": "Zaklamp inschakelen",
   "settingCameraFlashlightDescription": "Gebruik de cameraflitser als continu licht."

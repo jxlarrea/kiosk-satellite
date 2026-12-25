@@ -22,6 +22,7 @@
   "cameraBack": "Zadnja",
   "cameraExternal": "Zunanja",
   "cameraOnlyCamera": "Edina kamera v tej napravi.",
+  "cameraUsbUnsupported": "Kamera USB je priključena, vendar je Android v tej napravi ne podpira.",
   "cameraFlashlightHeading": "Svetilka",
   "settingCameraFlashlightTitle": "Vklopi svetilko",
   "settingCameraFlashlightDescription": "Bliskavico kamere uporabi kot stalno luč."

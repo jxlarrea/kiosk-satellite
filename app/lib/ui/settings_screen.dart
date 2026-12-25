@@ -3699,6 +3699,14 @@ class _CategoryContentState extends State<_CategoryContent> {
       cameraEnabled.key: Column(
         children: [
           _NoCameraRow(container: container),
+          if (container.settings.usbCameraUnsupported)
+            WarnRow(
+              cameraText(
+                context,
+                'A USB camera is connected, but Android on this device does '
+                'not support it.',
+              ),
+            ),
           if (container.deviceCamera.effectiveEnabled) ...[
             _CameraGrantRow(key: UniqueKey()),
             ValueListenableBuilder<bool>(

@@ -21888,6 +21888,19 @@
       ]
     }
   },
+  "cameraUsbUnsupported": "USB-камеру підключено, але Android на цьому пристрої її не підтримує.",
+  "@cameraUsbUnsupported": {
+    "context": "Settings > Camera",
+    "description": "Warning on the Camera page while a USB camera is plugged in that Android does not offer to apps on this device.",
+    "x-locations": {
+      "device": [
+        "Settings > Camera"
+      ],
+      "remoteAdmin": [
+        "Camera"
+      ]
+    }
+  },
   "cameraFlashlightHeading": "Ліхтарик",
   "@cameraFlashlightHeading": {
     "context": "Settings > Camera > Flashlight",

@@ -22,6 +22,7 @@
   "cameraBack": "Sau",
   "cameraExternal": "Gắn ngoài",
   "cameraOnlyCamera": "Camera duy nhất mà thiết bị này có.",
+  "cameraUsbUnsupported": "Đã kết nối camera USB nhưng Android trên thiết bị này không hỗ trợ.",
   "cameraFlashlightHeading": "Đèn pin",
   "settingCameraFlashlightTitle": "Bật đèn pin",
   "settingCameraFlashlightDescription": "Dùng đèn flash camera làm đèn chiếu sáng liên tục."

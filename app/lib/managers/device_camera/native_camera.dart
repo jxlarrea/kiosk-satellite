@@ -9,6 +9,37 @@ import 'camera_resolutions.dart';
 class NativeCamera {
   static const _channel = MethodChannel('kiosk_satellite/camera');
 
+  /// [listener] hears every list of the lens facings the native side reads
+  /// on its own: after a USB camera is plugged in or unplugged and a few
+  /// times after the start. `unplugged` is true when a USB camera went, so
+  /// a facing missing from the list is gone and not still to come.
+  /// `replugged` is true when an unplugged one is back. `unsupported` is
+  /// true while a USB camera is connected that Android does not list.
+  static void onCamerasListed(
+    void Function(
+      List<String> facings, {
+      bool unplugged,
+      bool replugged,
+      bool unsupported,
+    })?
+    listener,
+  ) {
+    _channel.setMethodCallHandler(
+      listener == null
+          ? null
+          : (call) async {
+              final args = call.arguments;
+              if (call.method != 'camerasListed' || args is! Map) return;
+              listener(
+                (args['facings'] as List).whereType<String>().toList(),
+                unplugged: args['unplugged'] == true,
+                replugged: args['replugged'] == true,
+                unsupported: args['unsupported'] == true,
+              );
+            },
+    );
+  }
+
   static Future<CameraStreamingCapabilities> streamCapabilities(
     Map<String, Object> config,
   ) async {
@@ -22,7 +53,7 @@ class NativeCamera {
     return CameraStreamingCapabilities.fromJson(result);
   }
 
-  /// A JPEG still from [camera] ('front' or 'back') turned [rotation]
+  /// A JPEG still from [camera] ('front', 'back' or 'external') turned [rotation]
   /// more degrees clockwise (the Camera rotation setting), aimed at
   /// [width]x[height] (CameraX lands on the nearest size the hardware
   /// offers). Throws a [PlatformException] when the capture fails, or a
@@ -45,7 +76,7 @@ class NativeCamera {
   static Future<bool> hasCamera() async =>
       await _channel.invokeMethod<bool>('hasCamera') ?? false;
 
-  /// The lens facings the device offers ('front'/'back'). Probed through
+  /// The lens facings the device offers ('front'/'back'/'external'). Probed through
   /// Camera2 directly, so it answers even where CameraX cannot initialize.
   static Future<List<String>> facings() async =>
       (await _channel.invokeMethod<List<Object?>>(

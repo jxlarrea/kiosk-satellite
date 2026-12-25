@@ -6,6 +6,7 @@ import android.graphics.ImageFormat
 import android.graphics.Rect
 import android.hardware.camera2.CameraCharacteristics
 import android.hardware.camera2.CameraManager
+import android.os.Looper
 import android.util.Range
 import android.util.Size
 import android.util.SizeF
@@ -69,7 +70,7 @@ class CameraStreamCapabilitiesTest {
             .addCamera("0", characteristics)
         ProcessCameraProvider.configureInstance(Camera2Config.defaultConfig())
         provider = ProcessCameraProvider.getInstance(context).get(10, TimeUnit.SECONDS)
-        capabilities = CameraStreamCapabilities(context) {
+        capabilities = CameraStreamCapabilities(context, encodes = { _, _, _ -> true }) {
             ImageCapture.Builder()
                 .setResolutionSelector(videoResolutionSelector(size, exact = true))
                 .build().also { captures.add(it) }
@@ -100,6 +101,26 @@ class CameraStreamCapabilitiesTest {
         assertTrue(ShadowLog.getLogsForTag("LifecycleCameraRepository").none {
             it.msg.contains("invalid camera")
         })
+    }
+
+    @Test fun aCameraIsMeasuredOnce() {
+        fun read(facing: String, fps: Int): Map<String, List<String>>? {
+            var value: Map<String, List<String>>? = null
+            capabilities.read(facing, fps, 1_000_000, size) { result, error ->
+                assertNull(error)
+                value = result
+            }
+            shadowOf(Looper.getMainLooper()).idle()
+            return value
+        }
+        val first = read("back", 15)
+        assertEquals(listOf("640x480"), first?.get("withAnalysis"))
+        assertEquals(1, captures.size)
+        // Neither another frame rate nor the facing of a camera that is not
+        // connected, which this one stands in for, tries the sizes again.
+        assertEquals(first, read("back", 10))
+        assertEquals(first, read("external", 15))
+        assertEquals(1, captures.size)
     }
 
     @Test fun rejectedProbeDoesNotBreakLaterProbesOrAnotherOwner() {

@@ -22,6 +22,7 @@
   "cameraBack": "Hátsó",
   "cameraExternal": "Külső",
   "cameraOnlyCamera": "A készülék egyetlen kamerája.",
+  "cameraUsbUnsupported": "Egy USB-kamera csatlakoztatva van, de az Android ezen az eszközön nem támogatja.",
   "cameraFlashlightHeading": "Zseblámpa",
   "settingCameraFlashlightTitle": "Zseblámpa bekapcsolása",
   "settingCameraFlashlightDescription": "A kamera vakuját használja állandó fényként."

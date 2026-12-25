@@ -21888,6 +21888,19 @@
       ]
     }
   },
+  "cameraUsbUnsupported": "Eine USB-Kamera ist verbunden, wird auf diesem Gerät aber von Android nicht unterstützt.",
+  "@cameraUsbUnsupported": {
+    "context": "Settings > Camera",
+    "description": "Warning on the Camera page while a USB camera is plugged in that Android does not offer to apps on this device.",
+    "x-locations": {
+      "device": [
+        "Settings > Camera"
+      ],
+      "remoteAdmin": [
+        "Camera"
+      ]
+    }
+  },
   "cameraFlashlightHeading": "Taschenlampe",
   "@cameraFlashlightHeading": {
     "context": "Settings > Camera > Flashlight",

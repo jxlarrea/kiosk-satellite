@@ -872,6 +872,15 @@ class MotionManager extends Manager {
       }
       _sync();
     });
+    // A USB camera was plugged in or unplugged (issue #2140). A session on
+    // that camera ended with it, and one that ran on another camera in its
+    // place moves over.
+    bus.on<CamerasChanged>().listen((e) {
+      if (!e.affects(_cameraInUse)) return;
+      _resetCameraFailure();
+      _stop();
+      if (e.facings.isNotEmpty) _sync();
+    });
     // The postpone leg follows the panel: a screen someone turned off has
     // no screensaver worth holding back, so the camera goes with it.
     bus.on<BatterySaverChanged>().listen((_) => _sync());
@@ -1150,6 +1159,14 @@ class MotionManager extends Manager {
     unawaited(_start());
   }
 
+  /// The camera a session binds. A plugin that asked for a lens gets it for
+  /// as long as it holds the camera, and every leg rides along on that lens
+  /// meanwhile.
+  String get _cameraInUse =>
+      _plugin?.facing ??
+      _intercomVideo?['facing'] as String? ??
+      _settings.get(defs.cameraDevice);
+
   Future<void> _start() async {
     if (_camera != null || _starting) return;
     _starting = true;
@@ -1166,13 +1183,8 @@ class MotionManager extends Manager {
           .get(defs.motionSensitivity)
           .toInt()
           .clamp(1, 100);
-      // A plugin that asked for a lens gets it for as long as it holds
-      // the camera, and every leg rides along on that lens meanwhile.
       final plugin = _plugin;
-      final String camera =
-          plugin?.facing ??
-          _intercomVideo?['facing'] as String? ??
-          _settings.get(defs.cameraDevice);
+      final camera = _cameraInUse;
       final (snapW, snapH) = snapshotResolution(
         _settings.get(defs.cameraSnapshotResolution),
       );

@@ -1835,6 +1835,7 @@ class UiStrings {
   String get cameraBack => _msg('cameraBack');
   String get cameraExternal => _msg('cameraExternal');
   String get cameraOnlyCamera => _msg('cameraOnlyCamera');
+  String get cameraUsbUnsupported => _msg('cameraUsbUnsupported');
   String get cameraFlashlightHeading => _msg('cameraFlashlightHeading');
   String get settingCameraFlashlightTitle => _msg('settingCameraFlashlightTitle');
   String get settingCameraFlashlightDescription => _msg('settingCameraFlashlightDescription');

@@ -18,6 +18,7 @@ import androidx.camera.camera2.interop.ExperimentalCamera2Interop
 import androidx.camera.core.CameraInfo
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.CameraState
+import androidx.camera.core.ExperimentalLensFacing
 import androidx.camera.core.ImageAnalysis
 import androidx.camera.core.ImageCapture
 import androidx.camera.core.ImageCaptureException
@@ -196,12 +197,43 @@ class DeviceCamera(
         return true
     }
 
+    private val usbCameras = UsbCameraWatch(
+        context,
+        list = { answer -> CameraEnumeration.read(context, answer) },
+        usbCameras = { usbCameraCount(context) },
+        report = ::camerasListed,
+    )
+
     init {
         channel.setMethodCallHandler(this)
+        usbCameras.start()
     }
 
     fun dispose() {
+        usbCameras.stop()
         channel.setMethodCallHandler(null)
+    }
+
+    /** The cameras were listed again. The Dart side compares the list with
+     *  the one it knows and binds the camera again where that is needed. */
+    private fun camerasListed(listing: UsbCameraWatch.Listing) {
+        noteStaleCameraX(context, listing)
+        freshenCameraX()
+        channel.invokeMethod(
+            "camerasListed",
+            mapOf(
+                "facings" to listing.facings,
+                "unplugged" to listing.unplugged,
+                "replugged" to listing.replugged,
+                "unsupported" to listing.unsupported,
+            ),
+        )
+    }
+
+    /** Restart a CameraX that lost a USB camera, unless a session runs on
+     *  it. The session's next bind does it then. */
+    private fun freshenCameraX() {
+        if (!motionSessionActive && !busy) restartStaleCameraX(context)
     }
 
     /** The capture use case both the ephemeral path and [CameraMotion]'s
@@ -210,7 +242,7 @@ class DeviceCamera(
      *  rotation is baked in at build time: assigning targetRotation on a
      *  bound use case resets its pipeline, which fragile legacy HALs have
      *  answered by silently dropping the in-flight capture. */
-    private val streamCapabilities by lazy { CameraStreamCapabilities(context, ::buildCapture) }
+    private val streamCapabilities by lazy { CameraStreamCapabilities(context, snapshot = ::buildCapture) }
 
     @OptIn(ExperimentalCamera2Interop::class)
     fun buildCapture(target: Size = DEFAULT_TARGET): ImageCapture {
@@ -236,12 +268,7 @@ class DeviceCamera(
     override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
         when (call.method) {
             "snapshot" -> {
-                val cameraName = call.argument<String>("camera")
-                val facing = if (cameraName == "back") {
-                    CameraSelector.DEFAULT_BACK_CAMERA
-                } else {
-                    CameraSelector.DEFAULT_FRONT_CAMERA
-                }
+                val facing = cameraSelectorFor(call.argument<String>("camera"))
                 val target = Size(
                     call.argument<Int>("width") ?: DEFAULT_TARGET.width,
                     call.argument<Int>("height") ?: DEFAULT_TARGET.height,
@@ -275,15 +302,18 @@ class DeviceCamera(
             } catch (e: Exception) {
                 result.error("camera", "Could not read camera resolutions: ${e.message}", null)
             }
-            "streamCapabilities" -> streamCapabilities.read(
-                call.argument<String>("camera") ?: "front",
-                (call.argument<Number>("fps")?.toInt() ?: 10).coerceIn(5, 30),
-                (call.argument<Number>("bitrate")?.toInt() ?: 500_000).coerceIn(100_000, 8_000_000),
-                Size(call.argument<Number>("snapshotWidth")?.toInt() ?: 640,
-                    call.argument<Number>("snapshotHeight")?.toInt() ?: 480),
-            ) { value, error ->
-                if (error != null) result.error("camera", "Could not check streaming sizes: ${error.message}", null)
-                else result.success(value)
+            "streamCapabilities" -> {
+                freshenCameraX()
+                streamCapabilities.read(
+                    call.argument<String>("camera") ?: "front",
+                    (call.argument<Number>("fps")?.toInt() ?: 10).coerceIn(5, 30),
+                    (call.argument<Number>("bitrate")?.toInt() ?: 500_000).coerceIn(100_000, 8_000_000),
+                    Size(call.argument<Number>("snapshotWidth")?.toInt() ?: 640,
+                        call.argument<Number>("snapshotHeight")?.toInt() ?: 480),
+                ) { value, error ->
+                    if (error != null) result.error("camera", "Could not check streaming sizes: ${error.message}", null)
+                    else result.success(value)
+                }
             }
             else -> result.notImplemented()
         }
@@ -303,7 +333,7 @@ class DeviceCamera(
         val diagnosticId = snapshotDiagnostic
         val startedAt = android.os.SystemClock.elapsedRealtime()
         CameraDiagnostics.record(diagnosticId, "request", "parent=$sharedDiagnosticSession, " +
-            "camera=${if (facing == CameraSelector.DEFAULT_FRONT_CAMERA) "front" else "back"}, requested=$target, " +
+            "camera=${facingName(facing)}, requested=$target, " +
             "mode=${if (sharedCapture != null) "shared JPEG" else if (sharedVideoSnapshot != null) "video" else if (sharedAnalysis) "analysis" else "standalone"}")
         var completed = false
         // The idle path parks its teardown here so that EVERY exit — a
@@ -391,6 +421,7 @@ class DeviceCamera(
         done: (ByteArray?, String?) -> Unit,
         parkCleanup: (() -> Unit) -> Unit,
     ) {
+        restartStaleCameraX(context)
         val future = ProcessCameraProvider.getInstance(context)
         future.addListener({
             val provider = try {
@@ -730,16 +761,40 @@ class DeviceCamera(
  *  a Raspberry Pi. Camera2 only, no CameraX: safe to call before — or
  *  instead of — CameraX init, which is exactly what [KioskApplication]'s
  *  limiter and the settings pickers need. */
-internal fun cameraFacings(context: Context): List<String> = try {
+internal fun cameraFacings(context: Context): List<String> =
+    readCameras(context)?.facings ?: emptyList()
+
+/**
+ * The cameras Android lists.
+ *
+ * @property ids every id, with a facing or without.
+ * @property external whether one is a USB camera on Android's external
+ *   camera support. Its level says so even where the vendor calls it front.
+ * @property legacy whether one has the level of an old camera HAL, which can
+ *   list a USB camera as if it were built in.
+ */
+internal data class CameraList(
+    val facings: List<String>,
+    val ids: List<String> = facings,
+    val external: Boolean = "external" in facings,
+    val legacy: Boolean = false,
+)
+
+/** The [CameraList], or null when the camera service did not answer. */
+internal fun readCameras(context: Context): CameraList? = try {
     val manager =
         context.getSystemService(Context.CAMERA_SERVICE) as CameraManager
-    manager.cameraIdList.mapNotNull { id ->
+    val ids = manager.cameraIdList.toList()
+    val levels = mutableSetOf<Int?>()
+    val facings = ids.mapNotNull { id ->
         // One entry whose characteristics cannot be read (a HAL padding
         // its list with an id it cannot describe) drops that entry, not
         // the cameras that answer.
         val facing = try {
-            manager.getCameraCharacteristics(id)
-                .get(CameraCharacteristics.LENS_FACING)
+            manager.getCameraCharacteristics(id).let {
+                levels += it.get(CameraCharacteristics.INFO_SUPPORTED_HARDWARE_LEVEL)
+                it.get(CameraCharacteristics.LENS_FACING)
+            }
         } catch (e: Exception) {
             Log.w("DeviceCamera", "camera $id: characteristics unreadable: $e")
             null
@@ -751,10 +806,36 @@ internal fun cameraFacings(context: Context): List<String> = try {
             else -> null
         }
     }.distinct()
+    CameraList(
+        facings,
+        ids,
+        external = "external" in facings ||
+            CameraCharacteristics.INFO_SUPPORTED_HARDWARE_LEVEL_EXTERNAL in levels,
+        legacy = CameraCharacteristics.INFO_SUPPORTED_HARDWARE_LEVEL_LEGACY in levels,
+    )
 } catch (e: Exception) {
     Log.w("DeviceCamera", "camera enumeration failed: $e")
-    emptyList()
+    null
 }
+
+/** The selector for a Camera setting value. */
+internal fun cameraSelectorFor(facing: String?): CameraSelector = when (facing) {
+    "back" -> CameraSelector.DEFAULT_BACK_CAMERA
+    "external" -> EXTERNAL_CAMERA
+    else -> CameraSelector.DEFAULT_FRONT_CAMERA
+}
+
+/** The Camera setting value of a [cameraSelectorFor] selector. */
+internal fun facingName(selector: CameraSelector): String = when (selector) {
+    CameraSelector.DEFAULT_BACK_CAMERA -> "back"
+    EXTERNAL_CAMERA -> "external"
+    else -> "front"
+}
+
+@OptIn(ExperimentalLensFacing::class)
+private val EXTERNAL_CAMERA: CameraSelector = CameraSelector.Builder()
+    .requireLensFacing(CameraSelector.LENS_FACING_EXTERNAL)
+    .build()
 
 /** [cameraFacings] for main thread callers. The list is a binder call into
  *  the camera service, and a camera service that never answers (seen on a
@@ -773,24 +854,28 @@ internal object CameraEnumeration {
     }
 
     // Main thread only.
-    private val waiting = mutableListOf<(List<String>) -> Unit>()
+    private val waiting = mutableListOf<(CameraList?) -> Unit>()
     private var listing = false
 
     /** Main thread only. [answer] runs once, on the main thread. */
-    fun facings(context: Context, answer: (List<String>) -> Unit) {
+    fun facings(context: Context, answer: (List<String>) -> Unit) =
+        read(context) { answer(it?.facings ?: emptyList()) }
+
+    /** The whole list, null when it failed or timed out. */
+    fun read(context: Context, answer: (CameraList?) -> Unit) {
         var answered = false
         lateinit var timeout: Runnable
-        val once = { facings: List<String> ->
+        val once = { cameras: CameraList? ->
             if (!answered) {
                 answered = true
                 main.removeCallbacks(timeout)
-                answer(facings)
+                answer(cameras)
             }
         }
         timeout = Runnable {
             Log.w("DeviceCamera", "camera enumeration did not answer in ${TIMEOUT_MS / 1000}s")
             waiting.remove(once)
-            once(emptyList())
+            once(null)
         }
         main.postDelayed(timeout, TIMEOUT_MS)
         waiting.add(once)
@@ -798,12 +883,12 @@ internal object CameraEnumeration {
         listing = true
         val app = context.applicationContext
         worker.execute {
-            val facings = cameraFacings(app)
+            val cameras = readCameras(app)
             main.post {
                 listing = false
                 val callers = waiting.toList()
                 waiting.clear()
-                callers.forEach { it(facings) }
+                callers.forEach { it(cameras) }
             }
         }
     }
@@ -911,6 +996,44 @@ internal fun rejectedCamerasMessage(context: Context, provider: ProcessCameraPro
  * restarted on every retry. Main thread only.
  */
 private var cameraXHadCamera = false
+
+/** Whether CameraX is missing a USB camera Android lists, because it was
+ *  unplugged and plugged back in (see [cameraXHadCamera]). Main thread only. */
+private var cameraXStale = false
+
+/** Compare CameraX's cameras with a new [listing]. Main thread only. */
+internal fun noteStaleCameraX(context: Context, listing: UsbCameraWatch.Listing) {
+    // A CameraX that never had a camera reads the list when it starts.
+    if (!cameraXHadCamera) return
+    val listed = if (listing.usb) listing.facings
+        else listing.facings.filter { it == UsbCameraWatch.EXTERNAL }
+    if (listed.isEmpty()) return
+    val future = ProcessCameraProvider.getInstance(context)
+    if (!future.isDone) return
+    val known = try {
+        future.get().availableCameraInfos
+    } catch (_: Exception) {
+        return
+    }
+    cameraXStale = listed.any { cameraSelectorFor(it).filter(known).isEmpty() }
+}
+
+/** Shut a CameraX that [noteStaleCameraX] found stale down. The next
+ *  getInstance starts it with every camera. Ends any session still bound,
+ *  so callers release theirs first. Main thread only. */
+internal fun restartStaleCameraX(context: Context) {
+    if (!cameraXStale) return
+    cameraXStale = false
+    val future = ProcessCameraProvider.getInstance(context)
+    if (!future.isDone) return
+    try {
+        Log.i("DeviceCamera", "restarting CameraX, it is missing a USB camera")
+        future.get().shutdownAsync()
+        cameraXHadCamera = false
+    } catch (e: Exception) {
+        Log.w("DeviceCamera", "CameraX restart failed: $e")
+    }
+}
 
 /** The cameras whose lens facing CameraX can read, as the selector for
  *  [KioskApplication]'s availableCamerasLimiter. Some HALs pad the camera

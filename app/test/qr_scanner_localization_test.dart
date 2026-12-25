@@ -50,7 +50,7 @@ class _Scanner extends BarcodeScannerBackend {
   var failed = false;
   final directions = <CameraFacing>[];
   var cameras = 2;
-  final missing = <CameraFacing>{};
+  final missing = {CameraFacing.external};
   Completer<void>? startGate;
 
   @override
@@ -282,12 +282,31 @@ void main() {
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());
   });
-  testWidgets('no available camera stops after one fallback attempt', (
+  testWidgets('a USB camera is the next one to switch to', (tester) async {
+    scanner.missing
+      ..clear()
+      ..add(CameraFacing.back);
+    await show(tester, (_) {});
+    expect(scanner.directions, [CameraFacing.front]);
+    await tester.tap(action('Cambiar de cámara'));
+    await tester.pumpAndSettle();
+    expect(scanner.directions, [
+      CameraFacing.front,
+      CameraFacing.back,
+      CameraFacing.external,
+    ]);
+    await tester.tap(action('Cambiar de cámara'));
+    await tester.pumpAndSettle();
+    expect(scanner.directions.last, CameraFacing.front);
+    expect(find.text('No se pudo iniciar la cámara.'), findsNothing);
+    await tester.pumpWidget(const SizedBox());
+  });
+  testWidgets('no available camera stops after trying each one', (
     tester,
   ) async {
-    scanner.missing.addAll([CameraFacing.front, CameraFacing.back]);
+    scanner.missing.addAll(CameraFacing.values);
     await show(tester, (_) {});
-    expect(scanner.directions, [CameraFacing.front, CameraFacing.back]);
+    expect(scanner.directions, CameraFacing.values);
     expect(find.text('No se pudo iniciar la cámara.'), findsOneWidget);
     await tester.tap(find.byTooltip('Cancelar'));
     await tester.pumpAndSettle();

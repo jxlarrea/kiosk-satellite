@@ -1056,11 +1056,7 @@ class CameraMotion(
         activeSink = sink
         val fps = (args?.get("fps") as? Number)?.toDouble()?.coerceIn(0.5, 30.0) ?: 2.0
         val sensitivity = (args?.get("sensitivity") as? Number)?.toInt()?.coerceIn(1, 100) ?: 40
-        val facing = if (args?.get("camera") == "back") {
-            CameraSelector.DEFAULT_BACK_CAMERA
-        } else {
-            CameraSelector.DEFAULT_FRONT_CAMERA
-        }
+        val facing = cameraSelectorFor(args?.get("camera") as? String)
         val snapW = (args?.get("snapshotWidth") as? Number)?.toInt()
         val snapH = (args?.get("snapshotHeight") as? Number)?.toInt()
         val startDelayMs =
@@ -1278,6 +1274,8 @@ class CameraMotion(
         mySession: Int,
         diagnosticId: String,
     ) {
+        // The session before this one is closed by now.
+        restartStaleCameraX(context)
         val future = ProcessCameraProvider.getInstance(context)
         // Both the timeout and the listener run on the main thread, so the
         // flag needs no synchronization; it keeps a provider that resolves

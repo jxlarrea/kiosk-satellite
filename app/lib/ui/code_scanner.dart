@@ -7,7 +7,18 @@ import 'package:flutter/services.dart';
 import '../l10n/messages.dart';
 import 'theme.dart';
 
-enum CameraFacing { front, back }
+enum CameraFacing {
+  front,
+  back,
+  external;
+
+  /// The facing for a Camera setting value.
+  static CameraFacing of(Object? name) =>
+      values.asNameMap()[name] ?? CameraFacing.front;
+
+  /// The one the camera button goes to.
+  CameraFacing get next => values[(index + 1) % values.length];
+}
 
 enum TorchState { unavailable, off, on }
 
@@ -233,7 +244,7 @@ class MethodChannelBarcodeScanner extends BarcodeScannerBackend {
   }) async {
     try {
       final reply = await _channel.invokeMapMethod<String, Object?>('start', {
-        'facing': facing == CameraFacing.back ? 'back' : 'front',
+        'facing': facing.name,
         'formatMask': barcodeFormatMask(formats),
       });
       if (reply == null) {
@@ -241,9 +252,7 @@ class MethodChannelBarcodeScanner extends BarcodeScannerBackend {
       }
       return BarcodeScannerSession(
         textureId: (reply['textureId'] as num?)?.toInt(),
-        facing: reply['facing'] == 'back'
-            ? CameraFacing.back
-            : CameraFacing.front,
+        facing: CameraFacing.of(reply['facing']),
         availableCameras: (reply['cameras'] as num?)?.toInt() ?? 1,
         torch: _parseTorch(reply['torch'] as String?),
         transform: _parseTransform(reply),
@@ -375,7 +384,7 @@ class _CodeScannerState extends State<CodeScanner> {
     }
     widget.cancel?.then((reason) => _finish(CodeScanOutcome.failed(reason)));
     _syncBrightness();
-    unawaited(_startCamera(widget.facing, allowFallback: true));
+    unawaited(_startCamera(widget.facing));
   }
 
   /// Full brightness only while the light shows and the scanner is open.
@@ -386,9 +395,10 @@ class _CodeScannerState extends State<CodeScanner> {
     widget.lightScreen?.call(lit);
   }
 
+  /// Starts [target], or the next camera after it the device has.
   Future<void> _startCamera(
     CameraFacing target, {
-    required bool allowFallback,
+    int fallbacks = 2,
   }) async {
     final epoch = ++_epoch;
     try {
@@ -405,11 +415,8 @@ class _CodeScannerState extends State<CodeScanner> {
       });
     } on BarcodeScannerException catch (e) {
       if (!mounted || _done || epoch != _epoch || e.code == 'canceled') return;
-      if (allowFallback && e.code == 'unsupported') {
-        final fallback = target == CameraFacing.front
-            ? CameraFacing.back
-            : CameraFacing.front;
-        await _startCamera(fallback, allowFallback: false);
+      if (fallbacks > 0 && e.code == 'unsupported') {
+        await _startCamera(target.next, fallbacks: fallbacks - 1);
         return;
       }
       setState(() {
@@ -447,10 +454,7 @@ class _CodeScannerState extends State<CodeScanner> {
     }
     setState(() => _switching = true);
     try {
-      final next = session.facing == CameraFacing.front
-          ? CameraFacing.back
-          : CameraFacing.front;
-      await _startCamera(next, allowFallback: false);
+      await _startCamera(session.facing.next);
     } finally {
       if (mounted) setState(() => _switching = false);
     }

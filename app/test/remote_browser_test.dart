@@ -84,6 +84,34 @@ void main() {
           },
         ),
       );
+      // The cameras as DeviceCameraManager answers for them.
+      var cameras = <String>['front', 'back'];
+      commands.register(
+        Command(
+          name: 'hasDeviceCamera',
+          description: '',
+          handler: (_) async => CommandResult.ok(cameras.isNotEmpty),
+        ),
+      );
+      commands.register(
+        Command(
+          name: 'getCameraFacings',
+          description: '',
+          handler: (_) async => CommandResult.ok(cameras),
+        ),
+      );
+      commands.register(
+        Command(
+          name: 'testCameras',
+          description: '',
+          handler: (p) async {
+            cameras = (p['facings'] as List).cast<String>();
+            settings.updateCameraFacings(cameras);
+            settings.updateUsbCameraUnsupported(p['unsupported'] == true);
+            return const CommandResult.ok();
+          },
+        ),
+      );
       commands.register(
         Command(
           name: 'testSetSetting',

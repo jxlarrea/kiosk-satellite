@@ -163,6 +163,18 @@ class EspEntitySurface {
   /// stored on every device.
   static const _dashboardViewsKey = 'mqtt_dashboard_views';
   bool _deviceCameraPresent = false;
+
+  /// The Camera facing options in the catalog, empty without the select.
+  Set<String> _listedFacings = const {};
+
+  /// Whether the catalog is missing entities for the cameras there are now
+  /// (issue #2140). A camera that went keeps its entities: Home Assistant
+  /// drops what it knows about an entity that leaves the list, and a USB
+  /// camera is often only plugged in somewhere else.
+  bool missesCamera(List<String> facings) =>
+      facings.isNotEmpty &&
+      (!_deviceCameraPresent ||
+          (facings.length > 1 && !_listedFacings.containsAll(facings)));
   bool _screensaverActive = false;
 
   /// Whether the Now Playing view is on screen, mirrored from the
@@ -389,9 +401,9 @@ class EspEntitySurface {
           'mdi:clock-digital',
           defs.screensaverClockStyle,
         ),
-        // Front/back camera pick (issue #296): catalog-gated below on the
-        // device actually having both facings, like the camera switches
-        // are gated on the hardware existing at all.
+        // The camera pick (issue #296): catalog-gated below on the device
+        // actually having more than one, like the camera switches are
+        // gated on the hardware existing at all.
         'camera_device': (
           'Camera facing',
           'mdi:camera-flip-outline',
@@ -613,9 +625,7 @@ class EspEntitySurface {
     final facingList = facings.ok && facings.data is List
         ? [for (final f in facings.data as List) '$f']
         : const <String>[];
-    final bothFacings =
-        facingList.isEmpty ||
-        (facingList.contains('front') && facingList.contains('back'));
+    final facingChoice = facingList.length != 1;
     final stats = await commands.execute('getStats', const {});
     final cpuTempPresent =
         stats.ok && stats.data is Map && (stats.data as Map)['temp'] != null;
@@ -669,6 +679,9 @@ class EspEntitySurface {
     // (issue #339). Off, the camera answers a "Camera off" frame and the
     // motion sensor reads unknown.
     _deviceCameraPresent = cameraPresent;
+    _listedFacings = cameraPresent && facingChoice
+        ? _settings.optionsFor(defs.cameraDevice).toSet()
+        : const {};
     // The Restart device button exists only where a restart can land
     // (issue #528): device owner, or a granted Shizuku connection. Asked at
     // build like the hardware probes; the manager restarts the server when
@@ -1266,7 +1279,7 @@ class EspEntitySurface {
         },
       ],
       for (final e in _settingSelects.entries)
-        if ((e.key != 'camera_device' || (cameraPresent && bothFacings)) &&
+        if ((e.key != 'camera_device' || (cameraPresent && facingChoice)) &&
             (e.key != 'intercom_answer_mode' || intercomOn) &&
             (e.key != 'led_idle_effect' || _ledsListed) &&
             (!e.key.startsWith('vs_') || _voiceNative))

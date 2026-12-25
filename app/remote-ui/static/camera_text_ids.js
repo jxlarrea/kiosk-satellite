@@ -91,6 +91,7 @@ export const cameraTextMessageIds = {
   "Front": "cameraFront",
   "External": "cameraExternal",
   "The only camera this device has.": "cameraOnlyCamera",
+  "A USB camera is connected, but Android on this device does not support it.": "cameraUsbUnsupported",
   "Motion Sensor": "cameraMotionPage",
   "Home Assistant motion sensor and shared detection settings": "cameraMotionHint",
   "Enable person sensor": "settingPersonSensorTitle",

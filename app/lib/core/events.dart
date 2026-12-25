@@ -231,6 +231,25 @@ class DeviceSensorAppeared extends AppEvent {
   final String sensor;
 }
 
+/// A camera came or went while the app runs: a USB camera plugged in or
+/// unplugged, or one the camera service listed only after the app started
+/// (issue #2140). Internal: published by DeviceCameraManager.
+class CamerasChanged extends AppEvent {
+  const CamerasChanged({required this.facings, required this.changed});
+
+  /// The lens facings the device has now: `front`, `back` and `external`.
+  final List<String> facings;
+
+  /// The facings that came or went. A camera unplugged and plugged back in
+  /// counts too, since a session on it ended.
+  final Set<String> changed;
+
+  /// Whether a session that uses [facing] has to be bound again. Without
+  /// that camera, whichever one is there stands in for it.
+  bool affects(String facing) =>
+      changed.contains(facing) || !facings.contains(facing);
+}
+
 /// The light level adaptive brightness follows moved, or its source did
 /// (issue #911): the device's own sensor, or a Home Assistant entity in
 /// its place. [lux] is null while the source has nothing to report yet,

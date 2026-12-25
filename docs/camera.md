@@ -17,7 +17,7 @@ For devices that were already using the **Dismiss on motion** feature before the
 | Setting | Default | Notes |
 | --- | --- | --- |
 | Enable camera | off | The master switch. All settings below depend on this being turned on. |
-| Camera | Front | Choose Front or Back. This single choice applies to every camera feature. On devices with only one camera, this picker acts as a plain label. A USB or monitor webcam that is the only camera shows as External. |
+| Camera | Front | Choose Front, Back or External. External is a USB camera or the webcam built into a monitor. Only the cameras the device has are listed. This single choice applies to every camera feature. On devices with only one camera, this picker acts as a plain label. |
 | Camera rotation | Automatic | Turn the camera image 90° clockwise, 180° or 90° counterclockwise. Use it when the picture shows sideways or upside down, such as a USB webcam on a device that reports the wrong orientation for it. The rotation applies to snapshots, the RTSP and ONVIF stream, intercom video, the camera preview, face and hand detection, Vision Match and plugins. **Automatic** uses the orientation the camera reports. |
 | Snapshot resolution | 480p | Choose 480p, 720p, or 1080p on the 4:3 ladder. This maps to the nearest resolution the hardware offers. A single 480p frame is approximately 30 KB. |
 | Disable snapshots on detection | off | Prevent automatic snapshots triggered by detection while keeping motion, face, presence and gesture detection working. Manual requests and continuous snapshots can still capture images. |
@@ -32,7 +32,7 @@ A frame is captured and published to the Camera entity under the following condi
 * **On an interval:** If **Continuous snapshots** is turned on.
 * **On motion:** Once per motion session, unless **Disable snapshots on detection** is turned on. When motion is detected, it captures a single frame upon arrival, rather than a continuous stream of frames while someone stands there.
 * **When requested:** Whenever Home Assistant asks the camera entity for a picture, such as when a dashboard card or the entity's more-info dialog shows it.
-* **On a camera switch:** When you change **Camera** between front and back, so the entity shows what the new camera sees.
+* **On a camera switch:** When you change **Camera**, so the entity shows what the new camera sees.
 
 When Home Assistant connects, it needs one frame to mark the Camera entity available. KS sends a black frame without opening the camera, so the entity stays black until something requests a snapshot.
 
@@ -177,7 +177,7 @@ With [ESPHome](esphome.md) **Expose kiosk entities** turned on, the camera adds 
 | Screensaver motion detection | switch | The remote Dismiss on motion toggle. Pairs nicely with the Camera enabled switch for staged wake ups. |
 | Screensaver face detection | switch | The remote Dismiss on face toggle. Motion maintains precedence on the device, allowing an automation to flip the motion switch to use faces by day and raw motion by night. |
 | Flashlight | switch | Turns the camera flashlight on or off, like **Turn on flashlight** in the settings. Only available on devices with a camera flash. |
-| Camera facing | select | The remote **Camera** pick: Front or Back, applying to every camera feature at once. Switching it captures a fresh frame from the newly selected camera a moment later, allowing an automation to flip a phone to its back camera for use as a baby monitor, and back again. Like the switches, it functions even with the camera off. Only available on devices with both cameras. |
+| Camera facing | select | The remote **Camera** pick: Front, Back or External, applying to every camera feature at once. Switching it captures a fresh frame from the newly selected camera a moment later, allowing an automation to flip a phone to its back camera for use as a baby monitor, and back again. Like the switches, it functions even with the camera off. Only available on devices with more than one camera. |
 
 Disabling the camera keeps every one of these entities in place: the camera simply shows a "Camera off" frame, and the Motion sensor reads unknown until the camera is re-enabled. The entity list only changes if the hardware itself changes. This means an automation that arms the camera when someone is home and disarms it when they leave will never force the device to re-register with Home Assistant. On camera-less hardware, none of these entities will exist, though the Screenshot camera will be available either way.
 
@@ -198,7 +198,8 @@ Some camera drivers never answer a JPEG capture and can leave the camera unusabl
 ## Hardware Notes
 
 * **No usable camera:** Some custom ROMs (such as LineageOS ports on Echo Show hardware) have no camera support at all, even if the physical hardware is present. The Camera page will state this up front, and no camera entities will be published. If a device has a physical privacy shutter, closing it disconnects the camera completely and looks identical to the app.
-* **Single camera:** The Front/Back picker turns into a simple label naming the one camera the device has. A USB or monitor webcam, like the one built into a monitor on a Raspberry Pi, is named External. The app checks for cameras when it starts, so restart it after connecting one. The app automatically handles devices whose ROM falsely advertises cameras they do not possess. It also handles camera HALs that pad their lists with a phantom camera whose lens facing cannot be read (common on cheap Unisoc tablets) by skipping the phantom and using the real camera. Failed captures will report a real error instead of simply hanging.
+* **Single camera:** The **Camera** picker turns into a simple label naming the one camera the device has. The app automatically handles devices whose ROM falsely advertises cameras they do not possess. It also handles camera HALs that pad their lists with a phantom camera whose lens facing cannot be read (common on cheap Unisoc tablets) by skipping the phantom and using the real camera. Failed captures will report a real error instead of simply hanging.
+* **USB cameras:** A USB camera works when Android lists it. It is named External, like the webcam built into a monitor on a Raspberry Pi. You can plug it in or unplug it while the app runs. It shows up within a few seconds. While the USB camera you picked is unplugged, the camera features use another camera if the device has one and go back once you plug it in again. Some devices have no USB camera support in Android at all, even if another app can use the camera through its own USB driver. The camera does not show up on those and the Camera page says that a USB camera is connected but not supported.
 
 ## The Remote Admin
 

@@ -22,6 +22,7 @@
   "cameraBack": "Posteriore",
   "cameraExternal": "Esterna",
   "cameraOnlyCamera": "L'unica fotocamera di questo dispositivo.",
+  "cameraUsbUnsupported": "È collegata una fotocamera USB, ma Android non la supporta su questo dispositivo.",
   "cameraFlashlightHeading": "Torcia",
   "settingCameraFlashlightTitle": "Accendi la torcia",
   "settingCameraFlashlightDescription": "Usa il flash della fotocamera come luce fissa."

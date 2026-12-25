@@ -958,7 +958,7 @@ class _KioskScreenState extends State<KioskScreen>
               help: request.message ?? l10n(context).pluginScanHelp,
               source: l10n(context).pluginScanSource(name),
               formats: codeScanFormats(request.formats),
-              facing: facing == 'back' ? CameraFacing.back : CameraFacing.front,
+              facing: CameraFacing.of(facing),
               timeout: request.timeout,
               cancel: cancel,
               closeOnError: true,

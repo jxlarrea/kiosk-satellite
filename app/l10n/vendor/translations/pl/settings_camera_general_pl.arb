@@ -22,6 +22,7 @@
   "cameraBack": "Tylna",
   "cameraExternal": "Zewnętrzna",
   "cameraOnlyCamera": "Jedyna kamera tego urządzenia.",
+  "cameraUsbUnsupported": "Kamera USB jest podłączona, ale Android na tym urządzeniu jej nie obsługuje.",
   "cameraFlashlightHeading": "Latarka",
   "settingCameraFlashlightTitle": "Włącz latarkę",
   "settingCameraFlashlightDescription": "Użyj lampy błyskowej kamery jako stałego światła."

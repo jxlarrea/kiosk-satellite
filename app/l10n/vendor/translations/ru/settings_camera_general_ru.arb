@@ -22,6 +22,7 @@
   "cameraBack": "Задняя",
   "cameraExternal": "Внешняя",
   "cameraOnlyCamera": "Единственная камера этого устройства.",
+  "cameraUsbUnsupported": "USB-камера подключена, но Android на этом устройстве её не поддерживает.",
   "cameraFlashlightHeading": "Фонарик",
   "settingCameraFlashlightTitle": "Включить фонарик",
   "settingCameraFlashlightDescription": "Использовать вспышку камеры как постоянный свет."

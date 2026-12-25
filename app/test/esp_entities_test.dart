@@ -1556,6 +1556,36 @@ void main() {
     expect(settings.get(defs.cameraDevice), 'front');
   });
 
+  test('a USB camera joins the camera facing select', () async {
+    cameraFacings = ['front'];
+    settings.updateCameraFacings(cameraFacings);
+    var ids = [for (final d in await surface.build()) d['objectId']];
+    expect(ids, isNot(contains('camera_device')));
+    expect(surface.missesCamera(['front']), isFalse);
+    expect(surface.missesCamera(['front', 'external']), isTrue);
+
+    cameraFacings = ['front', 'external'];
+    settings.updateCameraFacings(cameraFacings);
+    final catalog = await surface.build();
+    final select = catalog.firstWhere((d) => d['objectId'] == 'camera_device');
+    expect(select['options'], ['Front', 'External']);
+    expect(surface.missesCamera(cameraFacings), isFalse);
+    // One that went keeps its entities.
+    expect(surface.missesCamera(['front']), isFalse);
+    expect(surface.missesCamera([]), isFalse);
+
+    await surface.handleCommand('camera_device', 'External');
+    expect(settings.get(defs.cameraDevice), 'external');
+  });
+
+  test('a camera found late is missing from the catalog', () async {
+    cameraPresent = false;
+    cameraFacings = [];
+    await surface.build();
+    expect(surface.missesCamera([]), isFalse);
+    expect(surface.missesCamera(['external']), isTrue);
+  });
+
   test('a setting flipped from Home Assistant names its caller', () async {
     // A switch written by an automation and one written on the device look
     // the same in the settings line without this, and the difference is
