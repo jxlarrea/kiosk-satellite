@@ -5,7 +5,7 @@ This setup has been verified on a 3rd generation Echo Dot (`donut`) from 2018 ru
 > [!CAUTION]
 > The image is only for the Echo Dot (3rd gen) released in 2018, model D9N29T. Amazon also sold a revised Echo Dot (3rd gen) in 2019 and 2020, model C78MP8, with different hardware, and neither the unlock nor the image works on it. Check the model number on the bottom of the Dot first.
 
-The [Echo Dot (2nd gen)](echo-dot.md) and the [Echo (2nd gen)](echo-2nd-gen.md) have their own images and guides.
+The [Echo Dot (2nd gen)](echo-dot.md), the [Echo Dot (5th gen)](echo-dot-5th-gen.md) and the [Echo (2nd gen)](echo-2nd-gen.md) have their own images and guides.
 
 ## Why This Image
 
