@@ -423,7 +423,7 @@ class MicRecorder(context: Context, messenger: BinaryMessenger) : EventChannel.S
         opened.startRecording()
         val channelIdx = wantChannel - 1
         worker = thread(name = "vsww-mic") {
-            runCatching { android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_AUDIO) }
+            runCatching { android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_URGENT_AUDIO) }
             var cur = opened
             // A fixed capture's one rung starts out gating: silence never
             // walks from it and only reopens it in place.
@@ -462,6 +462,11 @@ class MicRecorder(context: Context, messenger: BinaryMessenger) : EventChannel.S
             // pairing it with what the speaker played then (SoftwareEcho).
             var capturedFrames = 0L
             val captureClock = CaptureClock()
+            var recordBufferNs = runCatching {
+                cur.bufferSizeInFrames * 1_000_000_000L / shape.rateHz
+            }.getOrDefault(0L)
+            var lastReadDoneNs = 0L
+            var overflowed = false
 
             // The walk's verdicts also go to the app log, the one people
             // send: logcat alone left a deaf capture looking healthy there.
@@ -515,6 +520,11 @@ class MicRecorder(context: Context, messenger: BinaryMessenger) : EventChannel.S
                 announcedAudio = false
                 capturedFrames = 0
                 captureClock.reset()
+                recordBufferNs = runCatching {
+                    next.bufferSizeInFrames * 1_000_000_000L / shape.rateHz
+                }.getOrDefault(0L)
+                lastReadDoneNs = 0L
+                overflowed = false
                 buf = ByteArray(shape.chunkBytes)
             }
 
@@ -594,8 +604,13 @@ class MicRecorder(context: Context, messenger: BinaryMessenger) : EventChannel.S
 
             while (frames.isOpen) {
                 val readStartNs = System.nanoTime()
+                if (lastReadDoneNs != 0L && recordBufferNs > 0L && readStartNs - lastReadDoneNs >= recordBufferNs) {
+                    overflowed = true
+                }
                 readSince.set(readStartNs)
                 val read = cur.read(buf, 0, buf.size)
+                val readDoneNs = System.nanoTime()
+                lastReadDoneNs = readDoneNs
                 val stalled = readSince.getAndSet(0L) == STALLED
                 if (!frames.isOpen) break
                 if (stalled) {
@@ -624,10 +639,14 @@ class MicRecorder(context: Context, messenger: BinaryMessenger) : EventChannel.S
                 }
                 errorRun = 0
                 capturedFrames += read / (2 * shape.channels)
+                val blocked = readDoneNs - readStartNs >= RATE_BLOCKED_READ_NS
+                if (overflowed && blocked) {
+                    overflowed = false
+                    captureClock.reset()
+                }
                 if (windowNs == 0L) {
                     reads++
-                    val blocked = System.nanoTime() - readStartNs >= RATE_BLOCKED_READ_NS
-                    if (blocked || reads >= RATE_WINDOW_AFTER_READS) windowNs = System.nanoTime()
+                    if (blocked || reads >= RATE_WINDOW_AFTER_READS) windowNs = readDoneNs
                 } else {
                     framesRead += read / (2 * shape.channels)
                 }
@@ -794,7 +813,7 @@ class MicRecorder(context: Context, messenger: BinaryMessenger) : EventChannel.S
             AudioRecord.Builder()
                 .setAudioSource(shape.source)
                 .setAudioFormat(format)
-                .setBufferSizeInBytes(max(minBuf, chunk * 4))
+                .setBufferSizeInBytes(max(minBuf, chunk * 8))
                 .build()
         } catch (e: SecurityException) {
             throw e

@@ -79,8 +79,9 @@ object SoftwareEcho {
 
     @Volatile private var vqeModelName = ""
 
-    /** Last locked echo delay in samples on the current output, seeded across capture reopens. */
+    /** Last locked pre-filter shift and physical echo lag in samples on the current output. */
     @Volatile private var rememberedDelaySamples = -1
+    @Volatile private var rememberedLagSamples = -1
 
     private var appContext: Context? = null
 
@@ -379,7 +380,8 @@ object SoftwareEcho {
                 val seeded = rememberedDelaySamples
                 if (seeded >= 0) {
                     nativeVqeSeedDelay(created, seeded)
-                    report("GTCRN starting with previous ${seeded / 16} ms delay")
+                    val shownSamples = effectiveLagSamples(rememberedLagSamples, seeded)
+                    report("GTCRN starting with previous ${shownSamples / 16} ms delay")
                 }
                 return created
             }
@@ -594,6 +596,7 @@ object SoftwareEcho {
                     enabled = true
                     checking = method == AUTO
                     loggedDelay = -1
+                    loggedLag = -1
                     loggedKept = false
                     outputMoved = false
                     ran(GTCRN, if (checking) "testing" else if (method.startsWith(DETECTED)) "detected" else "picked")
@@ -776,6 +779,7 @@ object SoftwareEcho {
                 if (vqe != 0L) {
                     nativeVqeRelock(vqe)
                     loggedDelay = -1
+                    loggedLag = -1
                     loggedKept = false
                     report("GTCRN echo delay measured again: the sound moved to another output")
                 }
@@ -894,12 +898,27 @@ object SoftwareEcho {
 
     fun outputMoved() {
         rememberedDelaySamples = -1
+        rememberedLagSamples = -1
         outputMoved = true
         updateFastSettle()
     }
 
-    /** GTCRN's echo delay as last logged: the delay in samples, and whether it is kept. */
+    internal fun effectiveLagSamples(lagSamples: Int, shiftSamples: Int): Int =
+        if (lagSamples >= 0) lagSamples else shiftSamples
+
+    internal fun resolvedDelayMs(
+        nativeDelayMs: Double,
+        rememberedLag: Int,
+        rememberedShift: Int,
+    ): Double {
+        if (!nativeDelayMs.isNaN()) return nativeDelayMs
+        val fallback = effectiveLagSamples(rememberedLag, rememberedShift)
+        return if (fallback >= 0) fallback / 16.0 else Double.NaN
+    }
+
+    /** GTCRN's echo delay as last logged: pre-filter shift, physical lag and lock state. */
     private var loggedDelay = -1
+    private var loggedLag = -1
     private var loggedKept = false
     private val delayInfo = IntArray(4)
 
@@ -911,16 +930,21 @@ object SoftwareEcho {
     private fun reportDelay(alreadyLoaded: Boolean = false) {
         if (!alreadyLoaded) nativeVqeDelayInfo(vqe, delayInfo)
         val delay = delayInfo[0]
+        val lag = delayInfo[1]
         val kept = delayInfo[2] == 1
-        if (delay < 0 || (delay == loggedDelay && kept == loggedKept)) return
-        loggedDelay = delay
-        loggedKept = kept
+        if (delay < 0) return
+        if (lag >= 0) loggedLag = lag
         if (kept) {
             rememberedDelaySamples = delay
+            if (lag >= 0) rememberedLagSamples = lag
             updateFastSettle()
         }
-        report("GTCRN echo delay %d ms (the echo is %d ms behind the reference)%s".format(
-            delay / 16, delayInfo[1] / 16,
+        if (delay == loggedDelay && kept == loggedKept) return
+        loggedDelay = delay
+        loggedKept = kept
+        val shownMs = effectiveLagSamples(lag, delay) / 16
+        report("GTCRN echo delay %d ms (filter shift %d ms)%s".format(
+            shownMs, delay / 16,
             if (kept) ", kept from here on" else ", still measuring (${delayInfo[3]} of 10 windows of sound)",
         ))
     }
@@ -935,7 +959,11 @@ object SoftwareEcho {
     /** Records this frame's reference level and returns the level aligned to the echo delay. */
     private fun rememberPlayed(played: Int): Int {
         playedRing[playedAt] = played
-        val lagFrames = (if (loggedDelay > 0) loggedDelay / FRAME else 0).coerceIn(0, PLAYED_RING - vqeDelay - 1)
+        val lagSamples = effectiveLagSamples(
+            if (loggedLag >= 0) loggedLag else rememberedLagSamples,
+            if (loggedDelay >= 0) loggedDelay else rememberedDelaySamples,
+        )
+        val lagFrames = (if (lagSamples > 0) lagSamples / FRAME else 0).coerceIn(0, PLAYED_RING - vqeDelay - 1)
         val idx = (playedAt - vqeDelay - lagFrames + PLAYED_RING * 2) % PLAYED_RING
         playedAt = (playedAt + 1) % PLAYED_RING
         return playedRing[idx]
@@ -1066,7 +1094,7 @@ object SoftwareEcho {
             stream.cursor.reset()
         }
         val delayMs = when {
-            vqe != 0L -> nativeVqeDelayMs(vqe)
+            vqe != 0L -> resolvedDelayMs(nativeVqeDelayMs(vqe), rememberedLagSamples, rememberedDelaySamples)
             handle != 0L -> nativeStats(handle)[1]
             else -> return
         }
