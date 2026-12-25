@@ -26,9 +26,10 @@ import 'settings_manager.dart';
 /// model, so each device has a base gain under Microphone gain
 /// ([micGainBaseDb]): 16 dB on both Echo Show 8 generations, 12 dB on
 /// both Echo Show 5 generations, -3 dB on the Echo Dot (2nd gen), 2 dB on
-/// the Echo (2nd gen) and 19 dB on the Echo Dot (3rd gen), placing quiet
-/// room noise around -54 dBFS across all of them so normal speech lands
-/// around -24 dBFS with headroom for loud speech over music.
+/// the Echo (2nd gen) and 19 dB on both the Echo Dot (3rd gen) and the
+/// Echo Dot (5th gen), placing quiet room noise around -54 dBFS across all
+/// of them so normal speech lands around -24 dBFS with headroom for loud
+/// speech over music.
 /// The slider stays the user's and moves from there, so its 0 dB is the
 /// device's right level. An Echo whose speaker needs it also
 /// starts with an equalizer of its own and the volumes that go with it
@@ -43,8 +44,8 @@ import 'settings_manager.dart';
 /// 1st generation Echo Show 8 and `athena` the 2nd generation one, `cronos`
 /// the 2nd generation Echo Show 5 and `checkers` the 1st generation one.
 /// The Echo Dots and the Echo share the `biscuit` updater: `biscuit` is the
-/// 2nd generation Echo Dot, `donut` the 3rd generation one and `radar` the
-/// 2nd generation Echo.
+/// 2nd generation Echo Dot, `donut` the 3rd generation one, `cannoli` the
+/// 5th generation one and `radar` the 2nd generation Echo.
 class EchoImageSettings {
   EchoImageSettings(
     this._settings,
@@ -90,6 +91,7 @@ class EchoImageSettings {
     'biscuit': -3,
     'donut': 19,
     'radar': 2,
+    'cannoli': 19,
   };
 
   /// The equalizer each Echo starts with, by codename, set by ear over our
