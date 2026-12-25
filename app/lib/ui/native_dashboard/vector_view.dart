@@ -10,6 +10,7 @@ import 'package:path_parsing/path_parsing.dart';
 
 import '../compass/compass_touch_claims.dart';
 import '../mdi_icon.dart';
+import 'clock_card.dart' show cardFontFamily;
 import 'dashboard_skins.dart';
 import 'template_expr.dart';
 
@@ -38,8 +39,8 @@ import 'template_expr.dart';
 /// * `arc` cx, cy, r, start, sweep: degrees clockwise from 3 o'clock.
 /// * `poly` points (`[x, y, x, y...]` or `[[x, y]...]`), closed, smooth.
 /// * `path` d, SVG path data.
-/// * `text` x, y, text, size, weight, align (`start`, `center`, `end`),
-///   baseline (`top`, `middle`, `bottom`).
+/// * `text` x, y, text, size, weight, font (as the Clock card's), align
+///   (`start`, `center`, `end`), baseline (`top`, `middle`, `bottom`).
 /// * `icon` cx, cy, size, icon. `image` x, y, w, h, src (`asset:<file>`),
 ///   fit, r.
 /// * `group` ops, translate `[x, y]`, rotate (degrees), scale, origin
@@ -1826,7 +1827,8 @@ class _VectorPainter extends CustomPainter {
       'bold' => FontWeight.w700,
       _ => FontWeight.w400,
     };
-    final key = '$text|$size|${color.toARGB32()}|$weight';
+    final family = cardFontFamily(v('font')) ?? fontFamily;
+    final key = '$text|$size|${color.toARGB32()}|$weight|$family';
     final painter = _texts[key] ??= () {
       if (_texts.length > 64) _texts.clear();
       return TextPainter(
@@ -1836,7 +1838,7 @@ class _VectorPainter extends CustomPainter {
             fontSize: size,
             color: color,
             fontWeight: weight,
-            fontFamily: fontFamily,
+            fontFamily: family,
           ),
         ),
         textDirection: TextDirection.ltr,

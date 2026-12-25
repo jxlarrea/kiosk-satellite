@@ -46,18 +46,22 @@ class ClockSizes {
 
 /// A Digital clock card's `font`, one of the Clock screensaver's Font
 /// Family values, or null for the skin's own font (#2055).
-String? clockCardFont(Map<String, Object?> config) {
-  final font = config['font'];
-  return font is String && fontFamilyOptions.contains(font) ? font : null;
-}
+String? clockCardFont(Map<String, Object?> config) =>
+    namedCardFont(config['font']);
 
-/// The family a Digital clock card's [font] draws in, or null for the
-/// skin's own. System is Android's default family by name, since no family
-/// at all would leave the card in the skin's font.
-String? clockCardFontFamily(String? font) => switch (font) {
+/// [font] when it is one of the Clock screensaver's Font Family values,
+/// else null for the skin's own font.
+String? namedCardFont(Object? font) =>
+    font is String && fontFamilyOptions.contains(font) ? font : null;
+
+/// The family [font] draws in, or null for the skin's own font. Digital
+/// clock cards and the text of templates (#2147) both choose from these.
+/// System is Android's default family by name, since no family at all would
+/// leave the card in the skin's font.
+String? cardFontFamily(Object? font) => switch (namedCardFont(font)) {
   null => null,
   'system' => 'sans-serif',
-  _ => clockFontFamily(font),
+  final name => clockFontFamily(name),
 };
 
 /// The weight of a Digital clock card's time: its `font_weight`, or the
@@ -268,7 +272,7 @@ class _DigitalClockCardState extends State<DigitalClockCard> {
     // The card's own font and weight, the skin's font and a light time
     // until set (#2055).
     final font = clockCardFont(config);
-    final family = clockCardFontFamily(font);
+    final family = cardFontFamily(font);
     final weight = clockCardWeight(config);
     return CardShell(
       scope: scope,

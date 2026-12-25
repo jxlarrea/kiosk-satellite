@@ -16,6 +16,7 @@ import '../../managers/native_dashboards/plugin_cards.dart';
 import '../../managers/todo/todo_model.dart';
 import '../compass/compass_touch_claims.dart';
 import '../mdi_icon.dart';
+import 'clock_card.dart' show cardFontFamily;
 import 'dashboard_cards.dart';
 import 'dashboard_skins.dart';
 import 'dashboard_theme.dart';
@@ -1766,7 +1767,7 @@ class _Block {
       color: c(b, 'color') ?? s.card.theme.text,
       height: n(b, 'line_height'),
       letterSpacing: n(b, 'spacing'),
-      fontFamily: s.card.theme.fontFamily,
+      fontFamily: cardFontFamily(v(b, 'font')) ?? s.card.theme.fontFamily,
       shadows: s.card.theme.textShadows,
     );
     final textAlign = switch (v(b, 'align')) {
