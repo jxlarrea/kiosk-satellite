@@ -11,6 +11,9 @@ All notable changes to Kiosk Satellite are documented here. Full release notes f
 - **USB camera next to a built-in one (#2140).** **Camera** under **Settings > Camera** only offered Front and Back, so a USB camera could not be picked on a device that also has its own camera. It now also offers **External** when one is connected. **Camera facing** in Home Assistant, **Switch camera** in intercom calls and the barcode scanner include it too. See [Hardware Notes](https://github.com/jxlarrea/kiosk-satellite/blob/main/docs/camera.md#hardware-notes).
 - **Microphone gain for the Echo Dot (5th gen).** On its Kiosk Satellite Edition image, the 5th generation Echo Dot (`cannoli`) has a 19 dB base gain under **Microphone gain**, since its microphones come in raw and quiet. The slider's 0 dB is the right level for the device.
 
+### Changed
+- **No APK upload on the Echo Dot (5th gen).** Its storage is too small to hold an uploaded APK while it installs, so every upload failed there with **Not enough free space**. The remote admin no longer shows **Install from file** on it and **Install on the fleet** skips it. Updates from GitHub, from a custom repository and through **Update the fleet** work as before.
+
 ### Fixed
 - **USB camera not found until the app restarted (#2140).** The app looked for cameras once when it started, so a USB camera connected later or listed late by Android after a reboot showed as **No camera detected**. It now looks again when a USB camera is plugged in or unplugged and a few times in the first two minutes. The camera features start using the camera without a restart. Unplugging a USB camera and plugging it back in works too. The Camera page also says so when a USB camera is connected but Android on the device does not support it.
 

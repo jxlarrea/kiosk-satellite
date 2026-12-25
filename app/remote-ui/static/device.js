@@ -158,8 +158,10 @@ export function renderUpdateSourceDocs(panel) {
    the Updates page, above the custom repository guide. An upload already
    waiting on the device (an earlier session, or a leader that pushed it)
    gets an Install row first, and an install in flight is ridden the
-   moment the page renders. */
+   moment the page renders. Left out on a device without the storage for
+   one (uploaded_apk_support.dart). */
 function renderUploadInstall(panel) {
+  if (state.device?.takesUploadedApk === false) return;
   const card = document.createElement('div');
   card.className = 'card';
   const pick = readOnlyRow(deviceText('Install from file'),

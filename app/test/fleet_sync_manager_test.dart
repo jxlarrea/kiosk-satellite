@@ -2070,6 +2070,23 @@ void main() {
         sent.where((q) => q.url.path == '/api/commands/installUploadedApk'),
         isEmpty,
       );
+
+      // One without the storage for an upload is not sent the file.
+      sent.clear();
+      answers['GET /api/fleet/status'] = (_) => {
+        'id': 'bed',
+        'version': '2026.9.19',
+        'leaderId': 'me',
+        'update': {'takesUploadedApk': false},
+      };
+      await commands.execute('fleetSyncNow', const {});
+      final small = await commands.execute('fleetInstallUploaded', {
+        'id': 'bed',
+      });
+      expect((small.data as Map)['skipped'], {
+        'Bedroom': 'no storage for an uploaded APK',
+      });
+      expect(sent.where((q) => q.url.path == '/api/update/upload'), isEmpty);
     });
 
     test('followers mirror the leader\'s custom wake word models', () async {

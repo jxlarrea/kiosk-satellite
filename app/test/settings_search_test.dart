@@ -55,6 +55,16 @@ void main() {
   );
 
   group('buildSettingsSearchIndex', () {
+    test('leaves Install from file out where uploads do not fit', () {
+      bool found(List<SettingsSearchEntry> entries) =>
+          entries.any((e) => e.anchorId == 'x:update_upload');
+      expect(found(index), isTrue);
+      expect(
+        found(buildSettingsSearchIndex(_pages, takesUploads: false)),
+        isFalse,
+      );
+    });
+
     test('carries every non-hidden definition of a registered category', () {
       final keys = index.map((e) => e.defKey).whereType<String>().toSet();
       for (final def in allSettings) {

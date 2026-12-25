@@ -2707,6 +2707,11 @@ class FleetSyncManager extends Manager {
           skipped[f.name] = 'offline';
           continue;
         }
+        // Known from its status: nothing is sent only to be refused.
+        if (f.update?['takesUploadedApk'] == false) {
+          skipped[f.name] = 'no storage for an uploaded APK';
+          continue;
+        }
         log.info(name, 'sending v$version to ${f.name}');
         install
           ..['sendingTo'] = f.name
@@ -2979,6 +2984,7 @@ class FleetSyncManager extends Manager {
               'progress': u['progress'],
               'installing': u['installing'],
               'lastOutcome': u['lastOutcome'],
+              'takesUploadedApk': u['takesUploadedApk'],
             }
           : null,
     };

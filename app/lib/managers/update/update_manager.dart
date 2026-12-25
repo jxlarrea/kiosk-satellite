@@ -16,6 +16,7 @@ import '../../core/events.dart';
 import '../../core/manager.dart';
 import 'release_apk.dart';
 import 'update_http_client.dart';
+import 'uploaded_apk_support.dart';
 
 /// A newer release on GitHub, ready to fetch.
 class UpdateInfo {
@@ -271,6 +272,10 @@ class UpdateManager extends Manager {
   bool _installing = false;
   bool get installing => _installing;
 
+  /// Whether this device has the storage for an uploaded APK
+  /// (uploaded_apk_support.dart). Read at init. Tests set it.
+  bool takesUploads = true;
+
   /// Read once at init, not through the getDeviceInfo command: that command
   /// gathers CPU load, whose sampler pays a 500ms paired read whenever it is
   /// called twice in quick succession — exactly what the About page's
@@ -348,6 +353,7 @@ class UpdateManager extends Manager {
       final android = await DeviceInfoPlugin().androidInfo;
       _sdkInt = android.version.sdkInt;
       supportedAbis = android.supportedAbis;
+      takesUploads = takesUploadedApk(android.device);
     }
     await _sweepInstalledApks();
     // The installer's asynchronous outcomes. Success never arrives: Android
@@ -446,6 +452,7 @@ class UpdateManager extends Manager {
             'lastError': _lastError,
             'canRelaunch': await canRelaunch(),
             'uploaded': _uploaded?.toJson(),
+            'takesUploadedApk': takesUploads,
             'installing': _installing,
             // Only worth asking Android while there is something to install.
             if (available.value != null) 'silent': await _installsSilently(),
@@ -1140,14 +1147,20 @@ class UpdateManager extends Manager {
 
   /// Streams an uploaded APK into the updates folder and inspects it
   /// (issue #566). Throws a [StateError] with the reason when the file is
-  /// refused: too big for the free space, cut short, not an APK, another
-  /// app's package, or an older build than the one running. The accepted
-  /// file waits for [installUploaded]; a new upload replaces it. Returns
+  /// refused: a device without the storage for one, too big for the free
+  /// space, cut short, not an APK, another app's package, or an older
+  /// build than the one running. The accepted file waits for [installUploaded]; a new upload replaces it. Returns
   /// what was accepted, as getUpdateStatus reports it.
   Future<Map<String, Object?>> receiveUpload(
     Stream<List<int>> body, {
     int? length,
   }) async {
+    if (!takesUploads) {
+      throw StateError(
+        'This device does not have the storage for an uploaded APK. Update '
+        'it from GitHub or a custom repository.',
+      );
+    }
     if (progress.value != null) {
       throw StateError('A download is running. Wait for it to finish.');
     }

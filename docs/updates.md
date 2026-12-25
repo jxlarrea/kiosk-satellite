@@ -85,9 +85,11 @@ What the kiosk refuses, with the reason shown in the browser:
 * An older build than the one running. Downgrades are refused before the upload is kept, since Android would not install one either.
 * An APK the cache cannot hold twice. The installer copies the file into its session, so the kiosk needs about twice the APK's size free, and says how much it has.
 
+The Echo Dot (5th gen) has no **Install from file** row, since its storage is too small to hold an uploaded APK while it installs. It updates from GitHub or a [custom repository](#custom-repository) like any other kiosk.
+
 The universal APK from the [releases page](https://github.com/jxlarrea/kiosk-satellite/releases) works on every device. An architecture APK only installs on a device of that architecture.
 
-A leader of a [fleet](fleet.md) gets a second choice on the confirmation, **Install on the fleet**: the leader streams the uploaded APK to each online follower, which checks it under the same rules and installs it, and then installs its own copy last so it stays up to drive the others. A follower already on that build is skipped. Kiosks on the built-in **Updates only** profile take part like any other follower.
+A leader of a [fleet](fleet.md) gets a second choice on the confirmation, **Install on the fleet**: the leader streams the uploaded APK to each online follower, which checks it under the same rules and installs it, and then installs its own copy last so it stays up to drive the others. A follower already on that build is skipped and so is an Echo Dot (5th gen), which takes no uploads. **Update the fleet** still updates it. Kiosks on the built-in **Updates only** profile take part like any other follower.
 
 The same page on the kiosk shows what was uploaded and can start the install from the device.
 

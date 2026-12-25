@@ -17,6 +17,7 @@ import '../../core/events.dart';
 import '../../core/manager.dart';
 import '../settings/settings_manager.dart';
 import '../settings/definitions.dart' as defs;
+import '../update/uploaded_apk_support.dart';
 import '../wake_word/background_listening.dart';
 import 'device_details.dart';
 import 'ip_addresses.dart';
@@ -978,6 +979,9 @@ class DeviceManager extends Manager {
       // No screen at all (core/headless.dart): the remote admin leaves the
       // display pages and controls out.
       'headless': Headless.active,
+      // Off where an uploaded APK never fits: the remote admin leaves
+      // Install from file out.
+      'takesUploadedApk': takesUploadedApk(device),
       'screenWidth': details.screenWidth,
       'screenHeight': details.screenHeight,
       'screenDensity': details.screenDensity,

@@ -11,6 +11,7 @@ import 'package:kiosk_satellite/core/event_bus.dart';
 import 'package:kiosk_satellite/core/events.dart';
 import 'package:kiosk_satellite/core/logging.dart';
 import 'package:kiosk_satellite/managers/update/update_manager.dart';
+import 'package:kiosk_satellite/managers/update/uploaded_apk_support.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
 /// The update notice can sit on the drawer for half a day (the periodic check
@@ -1041,6 +1042,35 @@ void main() {
       final none = await registry.execute('installUploadedApk', const {});
       expect(none.ok, isFalse);
       expect(none.error, contains('no uploaded APK'));
+    });
+
+    test('a device without the storage for an upload refuses it before '
+        'reading any of it', () async {
+      await update.init();
+      expect((await status())['takesUploadedApk'], isTrue);
+      update.takesUploads = false;
+      expect((await status())['takesUploadedApk'], isFalse);
+      var read = false;
+      Stream<List<int>> body() async* {
+        read = true;
+        yield [1, 2, 3];
+      }
+
+      final r = await registry.execute('receiveUploadedUpdate', {
+        'stream': body(),
+        'length': 3,
+      });
+      expect(r.ok, isFalse);
+      expect(r.error, contains('does not have the storage'));
+      expect(read, isFalse);
+      expect((await status())['uploaded'], isNull);
+    });
+
+    test('only the 5th generation Echo Dot takes no uploads', () {
+      expect(takesUploadedApk('cannoli'), isFalse);
+      for (final device in ['donut', 'biscuit', 'radar', 'gts8wifi', null]) {
+        expect(takesUploadedApk(device), isTrue, reason: '$device');
+      }
     });
 
     test('another package, a downgrade, a short upload and a non-APK are '

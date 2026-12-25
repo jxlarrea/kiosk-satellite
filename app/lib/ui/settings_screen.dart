@@ -601,6 +601,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           for (final (category, title, _, subtitle) in _categories)
             if (_categoryShown(category)) (category, title, subtitle),
         ],
+        takesUploads: widget.container.update.takesUploads,
         pageText: (text) => navigationText(context, text),
         deviceTextFor: (text) => deviceText(context, text),
         haTextFor: (text) => haText(context, text),
@@ -4285,14 +4286,15 @@ class _CategoryContentState extends State<_CategoryContent> {
         // An APK uploaded through the remote admin (issue #566): the
         // upload itself happens in a browser, the install can be started
         // from either side.
-        SettingsCard(
-          children: [
-            SearchLandingTarget(
-              id: 'x:update_upload',
-              child: _UploadedApkRow(container: container),
-            ),
-          ],
-        ),
+        if (container.update.takesUploads)
+          SettingsCard(
+            children: [
+              SearchLandingTarget(
+                id: 'x:update_upload',
+                child: _UploadedApkRow(container: container),
+              ),
+            ],
+          ),
         // Last: how to host a repository of your own, for whoever picked
         // Custom Repository above and wonders what goes in the folder.
         SettingsCard(

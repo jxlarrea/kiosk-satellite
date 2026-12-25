@@ -248,6 +248,8 @@ export function searchSettingsIndex(query) {
       if (e.tab === 'voicesatellite' && e.heading) e.heading = settingsPageText(e.tab, e.heading);
     }
     if (e.onlyWith && !shown(e.onlyWith)) return;
+    // The row goes with the uploads (renderUploadInstall in device.js).
+    if (e.anchor === 'x:update_upload' && state.device?.takesUploadedApk === false) return;
     const title = e.title.toLowerCase();
     const hay = `${title} ${e.desc.toLowerCase()} ${(e.englishAlias || '').toLowerCase()}`;
     if (!terms.every((t) => hay.includes(t))) return;

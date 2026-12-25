@@ -69,6 +69,21 @@ try:
         expect(results.get_by_text('Test connection', exact=True)).to_have_count(0)
         field.fill('Missing description')
         expect(results.get_by_text('Missing description', exact=True)).to_be_visible()
+        # Install from file goes where the device takes no uploads.
+        field.fill('Install from file')
+        expect(results.get_by_text('Install from file', exact=True)).to_be_visible()
+        shown = """async (takes) => {
+          (await import('/static/core.js')).state.device = {takesUploadedApk: takes};
+          const panel = document.createElement('div');
+          (await import('/static/device.js')).renderUpdateSourceDocs(panel);
+          return [!!panel.querySelector('[data-search-id="x:update_upload"]'),
+            !!panel.querySelector('[data-search-id="x:update_docs"]')];
+        }"""
+        assert page.evaluate(shown, True) == [True, True]
+        assert page.evaluate(shown, False) == [False, True]
+        field.fill('Install from fil')
+        expect(results.get_by_text('Install from file', exact=True)).to_have_count(0)
+        page.evaluate("async () => { delete (await import('/static/core.js')).state.device; }")
         field.fill('Test connection')
         results.get_by_text('Test connection', exact=True).click()
         expect(page.locator('[data-search-id="x:shizuku:identity"]')).to_have_class('row shizuku-action search-hit')

@@ -600,6 +600,7 @@ List<SettingsSearchEntry> buildSettingsSearchIndex(
   String Function(String)? browserTextFor,
   String Function(SettingDef<Object>)? titleFor,
   String Function(SettingDef<Object>)? descriptionFor,
+  bool takesUploads = true,
 }) {
   final categories = {for (final p in pages) p.$1};
   return [
@@ -650,6 +651,8 @@ List<SettingsSearchEntry> buildSettingsSearchIndex(
         ),
     for (final entry in handBuiltSearchEntries)
       if (categories.contains(entry.category) &&
+          // The row goes with the uploads (UpdateManager.takesUploads).
+          (takesUploads || entry.anchorId != 'x:update_upload') &&
           // The grant goes with its page (deviceHiddenKeys).
           !(entry.anchorId == 'x:person_log_access' &&
               deviceHiddenKeys.contains(screensaverDismissOnPerson.key)) &&
