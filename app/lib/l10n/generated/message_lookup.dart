@@ -4405,6 +4405,13 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'nativeDashboardsLightStateOnOff': (s) => s.nativeDashboardsLightStateOnOff,
   'nativeDashboardsLightStateColorTemp': (s) =>
       s.nativeDashboardsLightStateColorTemp,
+  'nativeDashboardsHistory': (s) => s.nativeDashboardsHistory,
+  'nativeDashboardsHistoryMinToMax': (s) => s.nativeDashboardsHistoryMinToMax,
+  'nativeDashboardsHistoryEmpty': (s) => s.nativeDashboardsHistoryEmpty,
+  'nativeDashboardsHistoryOffline': (s) => s.nativeDashboardsHistoryOffline,
+  'nativeDashboardsHistoryEventOnce': (s) => s.nativeDashboardsHistoryEventOnce,
+  'nativeDashboardsHistoryPressed': (s) => s.nativeDashboardsHistoryPressed,
+  'nativeDashboardsHistoryActivated': (s) => s.nativeDashboardsHistoryActivated,
   'settingAdaptiveBrightnessTitle': (s) => s.settingAdaptiveBrightnessTitle,
   'settingAdaptiveBrightnessDescription': (s) =>
       s.settingAdaptiveBrightnessDescription,

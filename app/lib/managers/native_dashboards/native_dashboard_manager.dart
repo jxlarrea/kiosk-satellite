@@ -24,6 +24,7 @@ import 'dashboard_users.dart';
 import 'dashboard_conditions.dart';
 import 'dashboard_editing.dart';
 import 'dashboard_energy.dart';
+import 'dashboard_history.dart';
 import 'dashboard_media.dart';
 import 'dashboard_timers.dart';
 import 'dashboard_model.dart';
@@ -661,6 +662,10 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
 
   /// The entity whose more info dialog is up, or null.
   final moreInfo = ValueNotifier<String?>(null);
+
+  /// Whether the more info dialog shows the entity's history in place of
+  /// its controls.
+  final moreInfoHistory = ValueNotifier<bool>(false);
 
   /// The native dashboard the Native Dashboard screensaver shows and the
   /// path of its view, set by the screensaver while it is up. Its states
@@ -1681,11 +1686,41 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
   /// (its `opens`), for the dialog to draw it so.
   /// [transition] is that card's `transition`, the seconds a light takes
   /// to change, which the dialog's controls keep.
-  void showMoreInfo(String entityId, {String? opens, num? transition}) {
+  /// [history] opens it on the entity's history.
+  void showMoreInfo(
+    String entityId, {
+    String? opens,
+    num? transition,
+    bool history = false,
+  }) {
     _moreInfoGroups.clear();
+    _historyFirst = history;
+    moreInfoHistory.value = history;
     moreInfoOpens = opens;
     moreInfoTransition = transition;
     moreInfo.value = entityId;
+  }
+
+  /// Whether the more info on screen opened on its history, which Back then
+  /// closes rather than go to controls nobody opened.
+  bool _historyFirst = false;
+
+  /// Shows the history of the entity in the more info dialog, or its
+  /// controls again.
+  void toggleMoreInfoHistory() {
+    if (moreInfo.value == null) return;
+    _historyFirst = false;
+    moreInfoHistory.value = !moreInfoHistory.value;
+  }
+
+  /// Goes back from the history in the more info dialog to the controls it
+  /// was opened from. False when it was not opened from them.
+  bool moreInfoHistoryBack() {
+    if (moreInfo.value == null || !moreInfoHistory.value || _historyFirst) {
+      return false;
+    }
+    moreInfoHistory.value = false;
+    return true;
   }
 
   /// The seconds a light takes to change from the more info dialog, from
@@ -1712,6 +1747,7 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
     if (group == null || group == entityId) return;
     _moreInfoGroups.add(group);
     moreInfoOpens = null;
+    moreInfoHistory.value = false;
     moreInfo.value = entityId;
   }
 
@@ -1720,6 +1756,7 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
   bool moreInfoBack() {
     if (_moreInfoGroups.isEmpty || moreInfo.value == null) return false;
     moreInfoOpens = null;
+    moreInfoHistory.value = false;
     moreInfo.value = _moreInfoGroups.removeLast();
     return true;
   }
@@ -1727,6 +1764,7 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
   void closeMoreInfo() {
     _moreInfoGroups.clear();
     moreInfo.value = null;
+    moreInfoHistory.value = false;
   }
 
   /// Saves [doc], replacing the dashboard with the same id. Refuses a path
@@ -2644,6 +2682,69 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
     ];
   }
 
+  /// The history of [id] over [range] for its more info, asked the way
+  /// Home Assistant's own more info asks: a sensor it keeps statistics of
+  /// by those, in rows of five minutes over a day and of an hour over more,
+  /// and anything else by its states. Null while Home Assistant does not
+  /// answer.
+  Future<HistoryAnswer?> entityHistory(String id, HistoryRange range) async {
+    final s = entities[id];
+    final kind = historyKindOf(id, s);
+    final now = DateTime.now();
+    final start = range.start(now).toUtc().toIso8601String();
+    final end = now.toUtc().toIso8601String();
+    var longTerm = false;
+    if (historyKeepsStatistics(s)) {
+      final (about, stats) = await (
+        socket.call({
+          'type': 'recorder/get_statistics_metadata',
+          'statistic_ids': [id],
+        }, timeout: const Duration(seconds: 20)),
+        socket.call({
+          'type': 'recorder/statistics_during_period',
+          'start_time': start,
+          'end_time': end,
+          'statistic_ids': [id],
+          'period': range == HistoryRange.day ? '5minute' : 'hour',
+          'types': kind == HistoryKind.meter
+              ? ['state', 'mean']
+              : ['mean', 'min', 'max'],
+        }, timeout: const Duration(seconds: 30)),
+      ).wait;
+      if (about == null || stats == null) return null;
+      longTerm = switch (about['result']) {
+        final List list => list.isNotEmpty,
+        _ => false,
+      };
+      final rows = HistoryAnswer.statsOf(switch (stats['result']) {
+        final Map result => result[id],
+        _ => null,
+      });
+      if (rows.isNotEmpty) {
+        return HistoryAnswer(stats: rows, longTerm: longTerm);
+      }
+    }
+    // The states a month back are gone.
+    if (range == HistoryRange.month) return HistoryAnswer(longTerm: longTerm);
+    // What a thermostat measured and an event's type are attributes.
+    final whole = kind == HistoryKind.climate || id.startsWith('event.');
+    final reply = await socket.call({
+      'type': 'history/history_during_period',
+      'start_time': start,
+      'end_time': end,
+      'entity_ids': [id],
+      'minimal_response': !whole,
+      'no_attributes': !whole,
+      'significant_changes_only': false,
+    }, timeout: const Duration(seconds: 30));
+    final result = reply?['result'];
+    if (result is! Map) return null;
+    return HistoryAnswer(
+      rows: HistoryAnswer.rowsOf(result[id]),
+      longTerm: longTerm,
+    );
+  }
+
   Future<Map<String, List<HistoryPoint>>> _fetchHistory(
     List<String> ids,
     Duration span,
@@ -3491,13 +3592,15 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
       case 'edit-value':
         if (entity == null) return true;
         return editValue(entity, title: textOf(action['title']));
-      case 'more-info':
+      // `history` is more info on the entity's history.
+      case 'more-info' || 'history':
         final id = textOf(action['entity']) ?? entity;
         if (id != null) {
           showMoreInfo(
             id,
             opens: textOf(action['cover_opens']),
             transition: transition,
+            history: action['action'] == 'history',
           );
         }
       // A plugin card's own popup: `card` is the card's settings, which
@@ -3721,7 +3824,10 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
           description:
               "Show an entity's more info dialog over the native dashboard "
               'on screen, or close it.',
-          params: const {'entity_id': 'the entity, or empty to close it'},
+          params: const {
+            'entity_id': 'the entity, or empty to close it',
+            'history': 'true to open it on the history of the entity',
+          },
           handler: (p) async {
             final id = '${p['entity_id'] ?? ''}'.trim();
             if (id.isEmpty) {
@@ -3736,7 +3842,7 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
                 'no native dashboard is on screen',
               );
             }
-            showMoreInfo(id);
+            showMoreInfo(id, history: '${p['history']}' == 'true');
             return const CommandResult.ok();
           },
         ),
@@ -4237,6 +4343,7 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
     answerConfirmation(false);
     confirmation.dispose();
     moreInfo.dispose();
+    moreInfoHistory.dispose();
     popup.dispose();
     popupAsked.dispose();
     editor.value?.dispose();

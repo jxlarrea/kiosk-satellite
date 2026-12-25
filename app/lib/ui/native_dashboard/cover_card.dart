@@ -91,9 +91,9 @@ String coverCloseIcon(EntityState? s, [Object? opens]) => switch (opens) {
 Map<String, Object?>? withCoverOpens(
   Map<String, Object?>? action,
   Object? opens,
-) => action == null || action['action'] != 'more-info' || opens == null
-    ? action
-    : {...action, 'cover_opens': opens};
+) => const {'more-info', 'history'}.contains(action?['action']) && opens != null
+    ? {...?action, 'cover_opens': opens}
+    : action;
 
 /// A Cover card, as mushroom-cover-card: the cover's icon in a disc tinted
 /// by its state, its name and its state or when it last changed (or

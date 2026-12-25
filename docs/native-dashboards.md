@@ -813,6 +813,7 @@ Each card's **Tap** and **Hold** pick what it does:
 | Default | What the card does on its own, shown in brackets. A light toggles on a tap and opens more info on a hold. A vacuum opens more info, so a stray tap does not start it. A text or a number opens a [dialog to edit it](#text-and-number-helpers). A Clock and weather card opens its weather's more info. A Calendar card opens the calendar. A Camera card opens its camera full screen, so you can turn off **Show full screen button** on a small card. An Energy flow card opens more info for the sensor of the part tapped. |
 | Toggle | Turns the entity on or off. A vacuum starts cleaning, and a vacuum that is cleaning returns to its dock. |
 | More info | Opens the entity's details, with its controls. |
+| History | Opens the entity's details on its [history](#history). |
 | Full screen | Opens a Picture card's picture over the whole screen. Only a Picture card has it. |
 | Perform action | Runs a Home Assistant action, with its target and data. |
 | Navigate | Goes to another view of the dashboard. |
@@ -845,6 +846,22 @@ A fan's more info has a bar for its speed, which stops at the fan's own speeds, 
 A vacuum's more info has a button for each command the vacuum supports and its fan speed, which opens the list of the others. For a vacuum that can clean by area, **Clean rooms** opens its rooms to pick which ones to clean.
 
 A person or a device tracker with a position shows on a map in its more info, as in Home Assistant's dialog, with its state under the map. Drag the map to pan, pinch or double tap to zoom and tap the full screen button to open it over the whole screen. The map moves with the person while the dialog is open. A person or a tracker with no position, such as one that is home by a router alone, shows only its state. The map comes from Home Assistant, as the [Map card](#maps)'s does.
+
+#### History
+
+The chart button at the top of more info shows the entity's history in place of its controls. A second tap on it brings the controls back. To open the history from a card right away, pick **History** under the card's **Tap** or **Hold**.
+
+What it shows goes by the entity, as in Home Assistant:
+
+- **Numbers**, such as a temperature, are a line with the lowest, average and highest value under it. Over 7 and 30 days, the line is the average and the band around it goes from the lowest to the highest reading.
+- **Meters**, such as an energy sensor, are a line of the meter's reading.
+- **Thermostats, humidifiers and water heaters** are a line of the current value with the target as a dashed line. The shaded parts are when the device was heating, cooling, humidifying or drying, with the total time under the graph.
+- **Buttons, events and scenes** have a mark for each time they ran and a list of the times.
+- **Everything else**, such as a door, a light, a person or a washer, is a bar with a color for each state and a list of the changes with how long each one lasted.
+
+Touch or drag across the graph to read a moment. It goes back to now five seconds after you let go. A gray or striped part is when the entity was unavailable.
+
+It opens on the last 24 hours, with a button for 7 days. Sensors with long-term statistics in Home Assistant also have 30 days. Home Assistant deletes the history of everything else after 10 days by default. An entity left out of Home Assistant's recorder has no history to show.
 
 ### Visibility
 

@@ -2,6 +2,12 @@
 
 All notable changes to Kiosk Satellite are documented here. Full release notes for each version are available on the [releases page](https://github.com/jxlarrea/kiosk-satellite/releases).
 
+## Unreleased
+
+### Added
+- **History in more info (#2138).** A chart button at the top of an entity's more info on native dashboards shows its history over 24 hours or 7 days, and over 30 days for sensors with long-term statistics. Numbers are a line, thermostats show their target and when they were heating or cooling, and doors, lights and other states are a colored bar with a list of the changes. Touch or drag across the graph to read a moment. See [History](https://github.com/jxlarrea/kiosk-satellite/blob/main/docs/native-dashboards.md#history).
+- **History action for cards (#2138).** **History** under **Tap**, **Hold** and the other actions of a native dashboard card opens the entity's more info on its history.
+
 ## v2026.12.36 - 2026-12-24
 
 ### Changed

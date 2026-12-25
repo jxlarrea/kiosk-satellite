@@ -9804,5 +9804,320 @@
         "Native Dashboards"
       ]
     }
+  },
+  "nativeDashboardsHistory": "History",
+  "@nativeDashboardsHistory": {
+    "context": "Native Dashboards:Editor",
+    "description": "The history of an entity: the button at the top of its more info dialog and the action of a card's tap or hold that opens more info on the history.",
+    "x-locations": {
+      "device": [
+        "Native dashboard"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsHistoryDays": "{days} d",
+  "@nativeDashboardsHistoryDays": {
+    "context": "Native Dashboards:Cards",
+    "description": "More info dialog, history: a number of days, short, such as 7 d on the button for the last 7 days and in how long a state lasted.",
+    "x-locations": {
+      "device": [
+        "Native dashboard"
+      ],
+      "remoteAdmin": []
+    },
+    "placeholders": {
+      "days": {
+        "type": "String",
+        "example": "7"
+      }
+    }
+  },
+  "nativeDashboardsHistoryDaysHours": "{days} d {hours} h",
+  "@nativeDashboardsHistoryDaysHours": {
+    "context": "Native Dashboards:Cards",
+    "description": "More info dialog, history: how long a state lasted, in days and hours, short.",
+    "x-locations": {
+      "device": [
+        "Native dashboard"
+      ],
+      "remoteAdmin": []
+    },
+    "placeholders": {
+      "days": {
+        "type": "String",
+        "example": "2"
+      },
+      "hours": {
+        "type": "String",
+        "example": "5"
+      }
+    }
+  },
+  "nativeDashboardsHistoryFor": "For {duration}",
+  "@nativeDashboardsHistoryFor": {
+    "context": "Native Dashboards:Cards",
+    "description": "More info dialog, history: how long the entity has been in the state it is in now, under that state.",
+    "x-locations": {
+      "device": [
+        "Native dashboard"
+      ],
+      "remoteAdmin": []
+    },
+    "placeholders": {
+      "duration": {
+        "type": "String",
+        "example": "42 min"
+      }
+    }
+  },
+  "nativeDashboardsHistoryMinToMax": "Min to max",
+  "@nativeDashboardsHistoryMinToMax": {
+    "context": "Native Dashboards:Cards",
+    "description": "More info dialog, history: legend of the band around the line of averages, from the lowest to the highest reading.",
+    "x-locations": {
+      "device": [
+        "Native dashboard"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsHistoryEmpty": "No history in this period",
+  "@nativeDashboardsHistoryEmpty": {
+    "context": "Native Dashboards:Cards",
+    "description": "More info dialog, history: shown in place of the graph when Home Assistant has nothing for the hours or days picked.",
+    "x-locations": {
+      "device": [
+        "Native dashboard"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsHistoryOffline": "Home Assistant does not answer",
+  "@nativeDashboardsHistoryOffline": {
+    "context": "Native Dashboards:Cards",
+    "description": "More info dialog, history: shown in place of the graph when it could not be read, over a Try again button.",
+    "x-locations": {
+      "device": [
+        "Native dashboard"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsHistoryOnce": "{state} once, {duration} in total",
+  "@nativeDashboardsHistoryOnce": {
+    "context": "Native Dashboards:Cards",
+    "description": "More info dialog, history: how often something was on in the period, when it was once. State is a word such as Open.",
+    "x-locations": {
+      "device": [
+        "Native dashboard"
+      ],
+      "remoteAdmin": []
+    },
+    "placeholders": {
+      "state": {
+        "type": "String",
+        "example": "Open"
+      },
+      "duration": {
+        "type": "String",
+        "example": "39 min"
+      }
+    }
+  },
+  "nativeDashboardsHistoryTimes": "{state} {count} times, {duration} in total",
+  "@nativeDashboardsHistoryTimes": {
+    "context": "Native Dashboards:Cards",
+    "description": "More info dialog, history: how often something was on in the period, always more than once. State is a word such as Open. Word it so it reads right for any number.",
+    "x-locations": {
+      "device": [
+        "Native dashboard"
+      ],
+      "remoteAdmin": []
+    },
+    "placeholders": {
+      "state": {
+        "type": "String",
+        "example": "Open"
+      },
+      "count": {
+        "type": "String",
+        "example": "6"
+      },
+      "duration": {
+        "type": "String",
+        "example": "39 min"
+      }
+    }
+  },
+  "nativeDashboardsHistoryEventOnce": "Once",
+  "@nativeDashboardsHistoryEventOnce": {
+    "context": "Native Dashboards:Cards",
+    "description": "More info dialog, history: a button was pressed or an event fired one time in the period.",
+    "x-locations": {
+      "device": [
+        "Native dashboard"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsHistoryEvents": "{count} times",
+  "@nativeDashboardsHistoryEvents": {
+    "context": "Native Dashboards:Cards",
+    "description": "More info dialog, history: how often a button was pressed or an event fired in the period, never one. Word it so it reads right for any number.",
+    "x-locations": {
+      "device": [
+        "Native dashboard"
+      ],
+      "remoteAdmin": []
+    },
+    "placeholders": {
+      "count": {
+        "type": "String",
+        "example": "6"
+      }
+    }
+  },
+  "nativeDashboardsHistoryLastAt": "Last at {time}",
+  "@nativeDashboardsHistoryLastAt": {
+    "context": "Native Dashboards:Cards",
+    "description": "More info dialog, history: when a button was last pressed or an event last fired.",
+    "x-locations": {
+      "device": [
+        "Native dashboard"
+      ],
+      "remoteAdmin": []
+    },
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "2:02 PM"
+      }
+    }
+  },
+  "nativeDashboardsHistoryFromTo": "{from} to {to}",
+  "@nativeDashboardsHistoryFromTo": {
+    "context": "Native Dashboards:Cards",
+    "description": "More info dialog, history: when the state touched on the bar began and ended.",
+    "x-locations": {
+      "device": [
+        "Native dashboard"
+      ],
+      "remoteAdmin": []
+    },
+    "placeholders": {
+      "from": {
+        "type": "String",
+        "example": "9:10 AM"
+      },
+      "to": {
+        "type": "String",
+        "example": "9:14 AM"
+      }
+    }
+  },
+  "nativeDashboardsHistorySince": "Since {time}",
+  "@nativeDashboardsHistorySince": {
+    "context": "Native Dashboards:Cards",
+    "description": "More info dialog, history: when the state touched on the bar began, for the one that still holds.",
+    "x-locations": {
+      "device": [
+        "Native dashboard"
+      ],
+      "remoteAdmin": []
+    },
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "9:10 AM"
+      }
+    }
+  },
+  "nativeDashboardsHistoryUntil": "Until {time}",
+  "@nativeDashboardsHistoryUntil": {
+    "context": "Native Dashboards:Cards",
+    "description": "More info dialog, history: when the state touched on the bar ended, for one that began before the period.",
+    "x-locations": {
+      "device": [
+        "Native dashboard"
+      ],
+      "remoteAdmin": []
+    },
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "9:10 AM"
+      }
+    }
+  },
+  "nativeDashboardsHistorySetTo": "{state}, set to {target}",
+  "@nativeDashboardsHistorySetTo": {
+    "context": "Native Dashboards:Cards",
+    "description": "More info dialog, history: what a thermostat does and its target. State is a word such as Heating, or a time.",
+    "x-locations": {
+      "device": [
+        "Native dashboard"
+      ],
+      "remoteAdmin": []
+    },
+    "placeholders": {
+      "state": {
+        "type": "String",
+        "example": "Heating"
+      },
+      "target": {
+        "type": "String",
+        "example": "21.0 °C"
+      }
+    }
+  },
+  "nativeDashboardsHistorySetBetween": "{state}, set to {low} to {high}",
+  "@nativeDashboardsHistorySetBetween": {
+    "context": "Native Dashboards:Cards",
+    "description": "More info dialog, history: what a thermostat does and the two ends of its target range. State is a word such as Heating, or a time.",
+    "x-locations": {
+      "device": [
+        "Native dashboard"
+      ],
+      "remoteAdmin": []
+    },
+    "placeholders": {
+      "state": {
+        "type": "String",
+        "example": "Heating"
+      },
+      "low": {
+        "type": "String",
+        "example": "20.0 °C"
+      },
+      "high": {
+        "type": "String",
+        "example": "24.0 °C"
+      }
+    }
+  },
+  "nativeDashboardsHistoryPressed": "Pressed",
+  "@nativeDashboardsHistoryPressed": {
+    "context": "Native Dashboards:Cards",
+    "description": "More info dialog, history: a line in the list of times a button was pressed.",
+    "x-locations": {
+      "device": [
+        "Native dashboard"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsHistoryActivated": "Activated",
+  "@nativeDashboardsHistoryActivated": {
+    "context": "Native Dashboards:Cards",
+    "description": "More info dialog, history: a line in the list of times a scene was activated.",
+    "x-locations": {
+      "device": [
+        "Native dashboard"
+      ],
+      "remoteAdmin": []
+    }
   }
 }

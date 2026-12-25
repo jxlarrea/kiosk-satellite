@@ -1204,6 +1204,32 @@ class DashboardTheme {
     };
   }
 
+  /// The colors that tell the states of one entity apart in its history, as
+  /// many as there are to tell apart at a glance, in the order they are
+  /// given out.
+  List<Color> get historyColors => [
+    if (sketch) ...[
+      dark ? const Color(0xFF7FB0E6) : const Color(0xFF2F6FB0),
+      dark ? const Color(0xFFB9A0E6) : const Color(0xFF6B4FA3),
+      dark ? const Color(0xFFF0A95D) : const Color(0xFFC4541F),
+      dark ? const Color(0xFF7CC795) : const Color(0xFF2F7D4A),
+    ] else if (wood) ...[
+      dark ? const Color(0xFF8FC5D2) : const Color(0xFF2F6673),
+      dark ? const Color(0xFFEE9770) : const Color(0xFFB4532A),
+      dark ? const Color(0xFFAFC781) : const Color(0xFF56702F),
+      dark ? const Color(0xFFD9A7C7) : const Color(0xFF7D4468),
+    ] else if (glass) ...const [
+      Color(0xFF8AB4F8),
+      Color(0xFFD0A2FA),
+      Color(0xFFFCC934),
+      Color(0xFF81C995),
+    ] else
+      for (final name in const ['blue', 'purple', 'amber', 'green'])
+        ?namedColor(name),
+    for (final name in const ['teal', 'pink', 'deep-orange', 'cyan', 'lime'])
+      ?namedColor(name),
+  ];
+
   /// The color a domain lights up in, by the entity's state where it matters.
   Color domainColor(EntityState? s) {
     final domain = s?.domain ?? '';

@@ -352,6 +352,10 @@ void main() {
     expect(row(card, 'tap_action:confirm').apply!(false)['tap_action'], {
       'action': 'toggle',
     });
+    // More info on the entity's history is an action too.
+    final hold = row(card, 'hold_action');
+    expect(hold.options, contains(('history', 'History')));
+    expect(hold.apply!('history')['hold_action'], {'action': 'history'});
     // Hold has its own.
     card = row(card, 'hold_action').apply!('more-info');
     expect(row(card, 'hold_action:confirm').value, isFalse);

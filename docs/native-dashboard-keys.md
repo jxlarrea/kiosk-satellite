@@ -989,7 +989,7 @@ What `tap_action`, `hold_action` and `double_tap_action` hold. Each action uses 
 
 | Key | Value |
 | --- | --- |
-| `action` | `toggle`, `perform-action`, `call-service`, `kiosk-action`, `player`, `more-info`, `popup`, `navigate`, `fullscreen`, `none` |
+| `action` | `toggle`, `perform-action`, `call-service`, `kiosk-action`, `player`, `more-info`, `history`, `popup`, `navigate`, `fullscreen`, `none` |
 | `confirmation` | `true` or `false` or object |
 | `confirmation.text` | text or number |
 | `perform_action` | action such as `light.turn_on` |

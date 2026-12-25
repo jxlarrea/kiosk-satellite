@@ -1791,7 +1791,9 @@ class GraphPainter extends CustomPainter {
     return out;
   }
 
-  static List<HistoryPoint> _thinPoints(List<HistoryPoint> src, int maxPoints) {
+  /// [src] in [maxPoints] or so, keeping the lowest and the highest of each
+  /// stretch, so no peak is lost.
+  static List<HistoryPoint> thinPoints(List<HistoryPoint> src, int maxPoints) {
     if (src.length <= maxPoints || maxPoints < 4) return src;
     final out = <HistoryPoint>[src.first];
     final interior = src.length - 2;
@@ -2146,7 +2148,7 @@ class GraphPainter extends CustomPainter {
     final ends = <(Color, Offset)>[];
     for (final l in lines) {
       if (bars || l.points.length < 2) continue;
-      final sampled = _thinPoints(l.points, maxPts);
+      final sampled = thinPoints(l.points, maxPts);
       final pts = [for (final p in sampled) at(p)];
       final path = Path()..moveTo(pts.first.dx, pts.first.dy);
       for (var i = 1; i < pts.length; i++) {

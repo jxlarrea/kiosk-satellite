@@ -180,6 +180,7 @@ const actionFields = <String, Field>{
       'kiosk-action',
       'player',
       'more-info',
+      'history',
       'popup',
       'navigate',
       'fullscreen',
