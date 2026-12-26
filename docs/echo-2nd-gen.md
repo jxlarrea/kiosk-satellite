@@ -8,7 +8,7 @@ This guide covers the 2nd generation Echo (`radar`) from 2017 running the [Kiosk
 ## Why This Image
 
 - **Both speaker drivers play.** The image sends the high frequencies to the tweeter and the rest to the woofer. It also evens out the speaker's sound and lifts the bass. See [Equalizer](#equalizer).
-- **A raw microphone for the wake word.** Kiosk Satellite gets one of the Echo's seven microphones as captured, with nothing removed from it, and runs its own echo canceller over it. See [Microphone Gain](#microphone-gain).
+- **All seven microphones work together.** The image finds the direction a voice comes from, anywhere around the Echo. It then lowers noise from the other directions. Kiosk Satellite runs its own echo canceller over the result. This needs image 2026.12.2 or newer. See [Microphones](#microphones).
 - **Kiosk Satellite is installed on first boot.** Once the Echo is on Wi-Fi, the latest Kiosk Satellite release is downloaded, installed, given every permission it needs and made the device owner. There are no adb commands to run for it and Kiosk Satellite's updates install without a confirmation.
 - **System updates.** Kiosk Satellite shows new releases of the image and installs them, also from Home Assistant. See [System Updates](#system-updates).
 - **The buttons reach Kiosk Satellite.** The Action button and the volume buttons come in as broadcasts from the image, with no accessibility service. See [The Buttons](#the-buttons).
@@ -71,9 +71,13 @@ With **Amazon** picked, a **Wake word language** select shows up under the engin
 
 Each model also has its own stop word, so **Stop word interruption** works as it does with the other engines. Saying "stop" ends a ringing timer or a reply.
 
-## Microphone Gain
+## Microphones
 
-The microphones come in raw and quiet, so Kiosk Satellite adds a 2 dB base gain under **Microphone gain** on this Echo. The slider's 0 dB is the right level for the device. A gain you set on an older version goes back to 0 dB once.
+Image 2026.12.2 and newer combine all seven microphones. The Echo picks up voices from every side, so it does not matter which way it faces. The image listens in all directions until someone talks, then follows the voice and lowers noise from the other directions. While music plays it stays on all directions, which keeps echo cancellation steady. Older images record from one microphone.
+
+To fix the direction instead or use a single microphone, see [Voice](https://github.com/jxlarrea/lineageos-echo-kiosk-satellite/blob/main/docs/echo-2nd-gen.md#voice) in the image's guide.
+
+The microphones come in quiet, so Kiosk Satellite adds a 2 dB base gain under **Microphone gain** on this Echo. The slider's 0 dB is the right level for the device. A gain you set on an older version goes back to 0 dB once.
 
 If the wake word is barely heard, one of the microphones may be weak. The image's guide shows how to [check each one](https://github.com/jxlarrea/lineageos-echo-kiosk-satellite/blob/main/docs/echo-2nd-gen.md#voice).
 

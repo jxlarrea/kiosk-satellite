@@ -9,7 +9,7 @@ The [Echo Dot (2nd gen)](echo-dot.md), the [Echo Dot (3rd gen)](echo-dot-3rd-gen
 
 ## Why This Image
 
-- **All three microphones work together.** The image finds the direction a voice comes from, all the way around the Dot, and lowers noise from the other directions. Kiosk Satellite runs its own echo canceller over the result. See [Microphones](#microphones).
+- **All three microphones work together.** The image finds the direction a voice comes from, anywhere around the Dot. It then lowers noise from the other directions. Kiosk Satellite runs its own echo canceller over the result. See [Microphones](#microphones).
 - **A corrected speaker.** The image evens out the speaker's sound and lifts the bass. See [Equalizer](#equalizer).
 - **Kiosk Satellite is installed on first boot.** Once the Dot is on Wi-Fi, the latest Kiosk Satellite release is downloaded, installed, given every permission it needs and made the device owner. There are no adb commands to run for it and Kiosk Satellite's updates install without a confirmation.
 - **System updates.** Kiosk Satellite shows new releases of the image and installs them, also from Home Assistant. See [System Updates](#system-updates).

@@ -9,7 +9,7 @@ The [Echo Dot (2nd gen)](echo-dot.md), the [Echo Dot (5th gen)](echo-dot-5th-gen
 
 ## Why This Image
 
-- **A raw microphone for the wake word.** Kiosk Satellite gets one of the Dot's four microphones as captured, with nothing removed from it, and runs its own echo canceller over it. See [Volume](#volume).
+- **All four microphones work together.** The image finds the direction a voice comes from, anywhere around the Dot. It then lowers noise from the other directions. Kiosk Satellite runs its own echo canceller over the result. This needs image 2026.12.5 or newer. See [Microphones](#microphones).
 - **Kiosk Satellite is installed on first boot.** Once the Dot is on Wi-Fi, the latest Kiosk Satellite release is downloaded, installed, given every permission it needs and made the device owner. There are no adb commands to run for it and Kiosk Satellite's updates install without a confirmation.
 - **System updates.** Kiosk Satellite shows new releases of the image and installs them, also from Home Assistant. See [System Updates](#system-updates).
 - **The buttons reach Kiosk Satellite.** The Action button and the volume buttons come in as broadcasts from the image, with no accessibility service, and the privacy button's state always matches what Kiosk Satellite shows. See [The Buttons](#the-buttons).
@@ -72,7 +72,13 @@ Each model also has its own stop word, so **Stop word interruption** works as it
 
 Keep the Dot's master volume at 80% and Kiosk Satellite's assistant and intercom volumes at 100%, with the media volume at 85%. Turn music down in Kiosk Satellite or Music Assistant rather than with the master volume. A fresh install of Kiosk Satellite starts at these media and intercom volumes, and a Dot that updates moves to them once, together with the equalizer preset below. To set the master volume to 80% from adb, run `adb shell biscuit_service volume set 12`.
 
-The microphones come in raw and quiet, so Kiosk Satellite adds a 24 dB base gain under **Microphone gain** on this Dot. The slider's 0 dB is the right level for the device. The image keeps the microphones' own gain low, since the Dot's speaker already drives them close to full scale at full volume.
+## Microphones
+
+Image 2026.12.5 and newer combine all four microphones. The Dot picks up voices from every side, so it does not matter which way it faces. The image listens in all directions until someone talks, then follows the voice and lowers noise from the other directions. While music plays it stays on all directions, which keeps echo cancellation steady. Older images record from one microphone.
+
+To fix the direction instead or use a single microphone, see [Voice](https://github.com/jxlarrea/lineageos-echo-kiosk-satellite/blob/main/docs/echo-dot-3rd-gen.md#voice) in the image's guide.
+
+The microphones come in quiet, so Kiosk Satellite adds a 24 dB base gain under **Microphone gain** on this Dot. The slider's 0 dB is the right level for the device. The image keeps the microphones' own gain low, since the Dot's speaker already drives them close to full scale at full volume.
 
 ## Equalizer
 
