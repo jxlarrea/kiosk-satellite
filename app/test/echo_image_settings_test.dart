@@ -101,7 +101,7 @@ void main() {
     ('echo', 'cronos', 12),
     ('echo', 'checkers', 12),
     ('biscuit', 'biscuit', 3),
-    ('biscuit', 'donut', 19),
+    ('biscuit', 'donut', 24),
     ('biscuit', 'radar', 2),
     ('biscuit', 'cannoli', 22),
   ]) {

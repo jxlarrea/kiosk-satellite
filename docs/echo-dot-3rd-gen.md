@@ -72,7 +72,7 @@ Each model also has its own stop word, so **Stop word interruption** works as it
 
 Keep the Dot's master volume at 80% and Kiosk Satellite's assistant and intercom volumes at 100%, with the media volume at 85%. Turn music down in Kiosk Satellite or Music Assistant rather than with the master volume. A fresh install of Kiosk Satellite starts at these media and intercom volumes, and a Dot that updates moves to them once, together with the equalizer preset below. To set the master volume to 80% from adb, run `adb shell biscuit_service volume set 12`.
 
-The microphones come in raw and quiet, so Kiosk Satellite adds a 19 dB base gain under **Microphone gain** on this Dot. The slider's 0 dB is the right level for the device. The image keeps the microphones' own gain low, since the Dot's speaker already drives them close to full scale at full volume.
+The microphones come in raw and quiet, so Kiosk Satellite adds a 24 dB base gain under **Microphone gain** on this Dot. The slider's 0 dB is the right level for the device. The image keeps the microphones' own gain low, since the Dot's speaker already drives them close to full scale at full volume.
 
 ## Equalizer
 

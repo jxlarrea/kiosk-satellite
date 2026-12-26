@@ -25,11 +25,11 @@ import 'settings_manager.dart';
 /// The raw microphone differs from Amazon's old processed level on each
 /// model, so each device has a base gain under Microphone gain
 /// ([micGainBaseDb]): 16 dB on both Echo Show 8 generations, 12 dB on
-/// both Echo Show 5 generations, 2 dB on the Echo (2nd gen) and 19 dB on
-/// the Echo Dot (3rd gen), placing quiet room noise around -54 dBFS so
-/// normal speech lands around -24 dBFS with headroom for loud speech over
-/// music. The Echo Dot (2nd gen) at 3 dB and the Echo Dot (5th gen) at
-/// 22 dB sit 6 and 3 dB above the values matched to that level.
+/// both Echo Show 5 generations and 2 dB on the Echo (2nd gen), placing
+/// quiet room noise around -54 dBFS so normal speech lands around -24 dBFS
+/// with headroom for loud speech over music. The Echo Dots sit above the
+/// values matched to that level: the 2nd gen at 3 dB by 6 dB, the 3rd gen
+/// at 24 dB by 5 dB and the 5th gen at 22 dB by 3 dB.
 /// The slider stays the user's and moves from there, so its 0 dB is the
 /// device's right level. An Echo whose speaker needs it also
 /// starts with an equalizer of its own and the volumes that go with it
@@ -89,7 +89,7 @@ class EchoImageSettings {
     'cronos': 12,
     'checkers': 12,
     'biscuit': 3,
-    'donut': 19,
+    'donut': 24,
     'radar': 2,
     'cannoli': 22,
   };
