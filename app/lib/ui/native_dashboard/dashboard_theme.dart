@@ -2496,9 +2496,6 @@ class _NotebookPainter extends CustomPainter {
       old.paper != paper || old.dark != dark;
 }
 
-/// A box drawn by hand in ink: each side a slightly bowed stroke, drawn
-/// twice and running a little past its corners, as a pen would. The wobble
-/// is seeded by the box's size, so a card keeps its outline frame to frame.
 /// A Notebook card's own color, as if colored in with a marker: a wash in
 /// the shape of the hand-drawn outline, a little off it, multiplied onto
 /// the page so the ruled lines show through, with the streaks a marker
@@ -2564,28 +2561,34 @@ class SketchFillPainter extends CustomPainter {
       old.color != color || old.paperIsLight != paperIsLight;
 }
 
+/// One stroke of a hand-drawn box: from [start] to [end], bowed towards
+/// [bow].
+typedef _InkStroke = ({Offset start, Offset bow, Offset end});
+
+/// A box drawn by hand in ink: each side a slightly bowed stroke, drawn
+/// twice and running a little past its corners, as a pen would. The wobble
+/// is seeded by the box's size, so a card keeps its outline frame to frame.
 class SketchBoxPainter extends CustomPainter {
   const SketchBoxPainter({required this.color, this.width = 1.4});
+
+  /// How far inside the box the ink runs.
+  static const inset = 2.0;
 
   final Color color;
   final double width;
 
-  @override
-  void paint(Canvas canvas, Size size) {
+  /// The strokes around a box of [size]: its top, right, bottom and left,
+  /// then the same sides again for the thinner second pass.
+  static List<_InkStroke> _strokes(Size size) {
     final random = math.Random((size.width * 31 + size.height * 17).round());
     double jitter(double by) => (random.nextDouble() * 2 - 1) * by;
-    final pen = Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = width
-      ..strokeCap = StrokeCap.round;
-    const inset = 2.0;
     final corners = [
       Offset(inset, inset),
       Offset(size.width - inset, inset),
       Offset(size.width - inset, size.height - inset),
       Offset(inset, size.height - inset),
     ];
+    final strokes = <_InkStroke>[];
     for (var pass = 0; pass < 2; pass++) {
       for (var i = 0; i < 4; i++) {
         final a = corners[i], b = corners[(i + 1) % 4];
@@ -2595,17 +2598,66 @@ class SketchBoxPainter extends CustomPainter {
         final start = a - along * (1.5 + jitter(1.5)) + normal * jitter(.8);
         final end = b + along * (1.5 + jitter(1.5)) + normal * jitter(.8);
         final bow = (a + b) / 2 + normal * jitter((b - a).distance * .006 + 1);
-        canvas.drawPath(
-          Path()
-            ..moveTo(start.dx, start.dy)
-            ..quadraticBezierTo(bow.dx, bow.dy, end.dx, end.dy),
-          pen..strokeWidth = pass == 0 ? width : width * .55,
-        );
+        strokes.add((start: start, bow: bow, end: end));
       }
+    }
+    return strokes;
+  }
+
+  /// The area inside the ink of a box of [size], up to the middle of the
+  /// first pass, the thicker one.
+  static Path inside(Size size) {
+    // Too small to have an inside.
+    if (size.width <= inset * 2 || size.height <= inset * 2) return Path();
+    final [top, right, bottom, left, ...] = _strokes(size);
+    return Path()
+      ..moveTo(left.end.dx, top.start.dy)
+      ..quadraticBezierTo(top.bow.dx, top.bow.dy, right.start.dx, top.end.dy)
+      ..quadraticBezierTo(
+        right.bow.dx,
+        right.bow.dy,
+        right.end.dx,
+        bottom.start.dy,
+      )
+      ..quadraticBezierTo(
+        bottom.bow.dx,
+        bottom.bow.dy,
+        left.start.dx,
+        bottom.end.dy,
+      )
+      ..quadraticBezierTo(left.bow.dx, left.bow.dy, left.end.dx, top.start.dy)
+      ..close();
+  }
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final pen = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round;
+    for (final (i, s) in _strokes(size).indexed) {
+      canvas.drawPath(
+        Path()
+          ..moveTo(s.start.dx, s.start.dy)
+          ..quadraticBezierTo(s.bow.dx, s.bow.dy, s.end.dx, s.end.dy),
+        pen..strokeWidth = i < 4 ? width : width * .55,
+      );
     }
   }
 
   @override
   bool shouldRepaint(SketchBoxPainter old) =>
       old.color != color || old.width != width;
+}
+
+/// Clips to the inside of the outline a [SketchBoxPainter] draws around a
+/// box of the same size, so what fills a card ends under the ink.
+class SketchBoxClipper extends CustomClipper<Path> {
+  const SketchBoxClipper();
+
+  @override
+  Path getClip(Size size) => SketchBoxPainter.inside(size);
+
+  @override
+  bool shouldReclip(SketchBoxClipper oldClipper) => false;
 }

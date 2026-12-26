@@ -731,11 +731,12 @@ class _MiniMediaPlayerCardState extends State<MiniMediaPlayerCard> {
           // The track's progress along the card's bottom edge, as
           // mini-media-player draws it. With no card and no artwork behind
           // there is no edge, so it is a track of its own as wide as the
-          // artwork and the controls over it.
+          // artwork and the controls over it. On Notebook it lies on the
+          // ink, which runs a little inside the card's edge.
           Positioned(
             left: apart ? z.pad : 0,
             right: apart ? z.pad : 0,
-            bottom: 0,
+            bottom: t.sketch && !apart ? SketchBoxPainter.inset : 0,
             height: z.bar,
             child: CustomPaint(
               painter: _ProgressBar(

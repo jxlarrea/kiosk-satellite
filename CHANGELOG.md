@@ -2,6 +2,11 @@
 
 All notable changes to Kiosk Satellite are documented here. Full release notes for each version are available on the [releases page](https://github.com/jxlarrea/kiosk-satellite/releases).
 
+## Unreleased
+
+### Fixed
+- **Card content cut to rounded corners in the Notebook skin (#2151).** The ink outline of a Notebook card is square, but what filled the card was cut to rounded corners and showed a little past the lines. Content now fills the card up to the ink. This covers plugin cards and the Camera, Map and Pill cards. The progress bar of the Mini media player now lies on the ink instead of under it.
+
 ## v2026.12.39 - 2026-12-26
 
 ### Changed

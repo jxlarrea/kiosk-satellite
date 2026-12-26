@@ -594,8 +594,11 @@ class MapCard extends StatelessWidget {
     final titled = title is String && title.trim().isNotEmpty;
     final editing = scope.preview || scope.manager.editor.value != null;
     final map = ClipRRect(
-      // Under a title, only its foot meets the card's corners.
-      borderRadius: titled
+      // Under a title, only its foot meets the card's corners. Notebook's
+      // are square and [CardShell] clips to its ink.
+      borderRadius: scope.theme.sketch
+          ? BorderRadius.zero
+          : titled
           ? BorderRadius.vertical(bottom: Radius.circular(m.radius))
           : BorderRadius.circular(m.radius),
       child: MapView(

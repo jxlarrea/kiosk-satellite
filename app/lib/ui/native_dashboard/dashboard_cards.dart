@@ -669,7 +669,7 @@ class CardShell extends StatelessWidget {
   final bool on;
   final bool unavailable;
 
-  /// Whether to clip [child] to the card's rounded corners. Cards whose
+  /// Whether to clip [child] to the card's shape, as [CardClip] does. Cards whose
   /// content stays inside their inset and use local ink shapes skip this so
   /// child repaint boundaries do not push a composited clip layer each frame.
   final bool clip;
@@ -729,12 +729,7 @@ class CardShell extends StatelessWidget {
     }
     final box = DecoratedBox(
       decoration: scope.theme.cardDecoration(scope.metrics.radius),
-      child: clip
-          ? ClipRRect(
-              borderRadius: BorderRadius.circular(scope.metrics.radius),
-              child: child,
-            )
-          : child,
+      child: clip ? CardClip(scope: scope, child: child) : child,
     );
     // Notebook cards are drawn by hand in ink over the page, and a card's
     // own color is marker inside the ink.
@@ -751,6 +746,29 @@ class CardShell extends StatelessWidget {
             child: box,
           )
         : box;
+  }
+}
+
+/// Clips [child], as large as its card, to the card's shape: its rounded
+/// corners, or on Notebook the inside of its ink outline, which is square.
+/// A card with no ink of its own keeps the rounded corners there too.
+class CardClip extends StatelessWidget {
+  const CardClip({super.key, required this.scope, required this.child});
+
+  final CardScope scope;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final inked =
+        scope.theme.sketch &&
+        context.getInheritedWidgetOfExactType<_InFrame>() == null;
+    return inked
+        ? ClipPath(clipper: const SketchBoxClipper(), child: child)
+        : ClipRRect(
+            borderRadius: BorderRadius.circular(scope.metrics.radius),
+            child: child,
+          );
   }
 }
 

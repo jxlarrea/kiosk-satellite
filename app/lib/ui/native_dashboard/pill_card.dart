@@ -499,8 +499,8 @@ class _PillBodyState extends State<_PillBody> {
           scope: pill,
           on: active,
           unavailable: s?.unavailable ?? false,
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(pill.metrics.radius),
+          child: CardClip(
+            scope: pill,
             child: Stack(
               children: [
                 Positioned(

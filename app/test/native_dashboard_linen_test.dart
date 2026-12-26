@@ -629,7 +629,9 @@ void main() {
           final side = shown ? 0.0 : view.scope.metrics.inset;
           expect(at.left - card.left, side, reason: skin);
           expect(card.right - at.right, side, reason: skin);
-          expect(at.bottom, card.bottom, reason: skin);
+          // On Notebook it lies on the ink around the card.
+          final ink = shown && skin == 'notebook' ? SketchBoxPainter.inset : 0;
+          expect(card.bottom - at.bottom, ink, reason: skin);
           // No corners cut its ends.
           expect(
             find.ancestor(of: bar, matching: find.byType(ClipRRect)),
