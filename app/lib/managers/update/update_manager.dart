@@ -276,6 +276,11 @@ class UpdateManager extends Manager {
   /// (uploaded_apk_support.dart). Read at init. Tests set it.
   bool takesUploads = true;
 
+  /// Whether the updates folder is in RAM, as on the 5th generation Echo
+  /// Dot (see StagedUpdate.kt). An APK there takes about 100 MB of memory,
+  /// so it never outlives its install attempt. Read at init.
+  bool _stagesInMemory = false;
+
   /// Read once at init, not through the getDeviceInfo command: that command
   /// gathers CPU load, whose sampler pays a 500ms paired read whenever it is
   /// called twice in quick succession — exactly what the About page's
@@ -355,6 +360,7 @@ class UpdateManager extends Manager {
       supportedAbis = android.supportedAbis;
       takesUploads = takesUploadedApk(android.device);
     }
+    _stagesInMemory = await _readStagesInMemory();
     await _sweepInstalledApks();
     // The installer's asynchronous outcomes. Success never arrives: Android
     // kills the process as it swaps the code, and the relaunch receiver
@@ -1105,6 +1111,7 @@ class UpdateManager extends Manager {
       _downloadClient = null;
       _abort = null;
       client.close();
+      await _clearMemoryStaging();
       progress.value = null;
     }
   }
@@ -1124,7 +1131,7 @@ class UpdateManager extends Manager {
   /// update (issue #1359). At startup an APK that is not newer than the
   /// running version has been installed or never will be, and a half
   /// upload belongs to a request that is gone. A newer download stays: a
-  /// declined install reuses it (issue #170).
+  /// declined install reuses it (issue #170), except in RAM.
   Future<void> _sweepInstalledApks() async {
     try {
       final dir = Directory('${(await getTemporaryDirectory()).path}/updates');
@@ -1132,12 +1139,40 @@ class UpdateManager extends Manager {
       final named = RegExp(r'^kiosk-satellite-update-(.+)-[^-]+\.apk$');
       await for (final file in dir.list()) {
         final version = named.firstMatch(file.uri.pathSegments.last)?[1];
-        if (version != null && _isNewer(version, _currentVersion)) continue;
+        if (!_stagesInMemory &&
+            version != null &&
+            _isNewer(version, _currentVersion)) {
+          continue;
+        }
         await file.delete(recursive: true);
         log.info(name, 'deleted ${file.uri.pathSegments.last} from the cache');
       }
     } catch (e) {
       log.warn(name, 'could not clean the update cache: $e');
+    }
+  }
+
+  Future<bool> _readStagesInMemory() async {
+    try {
+      return await _installer.invokeMethod<bool>('stagesInMemory') ?? false;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Empties an updates folder that is in RAM once an attempt is over,
+  /// however it ended. The installer already deletes the APK before it
+  /// commits, so this is for a download or an install that stopped earlier.
+  Future<void> _clearMemoryStaging() async {
+    if (!_stagesInMemory) return;
+    _uploaded = null;
+    try {
+      await for (final file in (await _updatesDir()).list()) {
+        await file.delete(recursive: true);
+        log.info(name, 'deleted ${file.uri.pathSegments.last} from memory');
+      }
+    } catch (e) {
+      log.warn(name, 'could not empty the update folder: $e');
     }
   }
 
@@ -1288,6 +1323,7 @@ class UpdateManager extends Manager {
       await _resumeKioskIfPaused();
       return _fail('Install failed: $e');
     } finally {
+      await _clearMemoryStaging();
       _installing = false;
       bus.publish(const UpdateStateChanged());
     }

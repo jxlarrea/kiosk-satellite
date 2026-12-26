@@ -123,7 +123,7 @@ Then set up the Button gestures on the Dot's own remote admin. The other categor
 
 ## Storage and App Updates
 
-The Dot has 512 MB of flash in total, with about 130 MB free next to Kiosk Satellite and the files of Amazon's engine. App updates are downloaded into memory, so the download takes no storage.
+The Dot has 512 MB of flash in total, with about 130 MB free next to Kiosk Satellite and the files of Amazon's engine. App updates are downloaded into memory, so the download takes no storage. The download is deleted from memory before the install starts, so trying again after a failed install downloads the update again.
 
 There is no **Install from file** on the Dot, since its storage is too small to hold an uploaded APK while it installs. **Install on the fleet** skips it for the same reason. Update it from GitHub, from a [custom repository](updates.md#custom-repository) or with **Update the fleet**.
 

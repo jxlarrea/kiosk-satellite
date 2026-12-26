@@ -232,6 +232,9 @@ class ApkInstaller(private val context: Context, messenger: BinaryMessenger) {
                 }
                 // Free bytes on the cache volume, for the upload's space check.
                 "freeSpace" -> work(result) { StatFs(context.cacheDir.path).availableBytes }
+                "stagesInMemory" -> work(result) {
+                    StagedUpdate.inMemory(File(context.cacheDir, "updates"))
+                }
                 else -> result.notImplemented()
             }
         }
@@ -333,12 +336,12 @@ class ApkInstaller(private val context: Context, messenger: BinaryMessenger) {
         try {
             if (useShizuku) {
                 Log.i(TAG, "installing through Shizuku")
-                return shizuku.install(apk, ::prepareForSilentReplacement)
+                return shizuku.install(apk) { handedOver(apk) }
             }
             val nativeSilent = canInstallNativelySilently()
             if (!nativeSilent && !useSystemInstaller) {
                 Log.i(TAG, "trying the update helper")
-                if (helper.install(apk, ::prepareForSilentReplacement)) return "silent"
+                if (helper.install(apk) { handedOver(apk) }) return "silent"
                 Log.i(TAG, "update helper unavailable before commit; requesting system installer fallback")
                 return "fallback"
             }
@@ -373,6 +376,7 @@ class ApkInstaller(private val context: Context, messenger: BinaryMessenger) {
                         apk.inputStream().use { it.copyTo(out) }
                         session.fsync(out)
                     }
+                    StagedUpdate.release(apk)
                     val flags = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE
                     } else {
@@ -403,6 +407,13 @@ class ApkInstaller(private val context: Context, messenger: BinaryMessenger) {
             resumeScannerAfterPackageReplacementFailure()
             throw e
         }
+    }
+
+    /** The other installer has its own copy of [apk] and only the commit is
+     *  left, after which nothing falls back to the file. */
+    private fun handedOver(apk: File) {
+        StagedUpdate.release(apk)
+        prepareForSilentReplacement()
     }
 
     /** A confirm screen needs no handoff: it stays in front of the kiosk

@@ -41,6 +41,8 @@ void main() {
   // it reports for the space check (#566).
   Map<String, Object?>? inspected;
   int? freeSpace;
+  // Whether the native side says the updates folder is in RAM.
+  var stagesInMemory = false;
 
   /// One GitHub release object, as the releases list carries them.
   Map<String, Object?> entry(
@@ -92,10 +94,12 @@ void main() {
       'versionCode': 5,
     };
     freeSpace = null;
+    stagesInMemory = false;
     kioskCalls = [];
     messenger.setMockMethodCallHandler(installer, (call) async {
       if (call.method == 'inspectApk') return inspected;
       if (call.method == 'freeSpace') return freeSpace;
+      if (call.method == 'stagesInMemory') return stagesInMemory;
       if (call.method == 'needsConfirmation') {
         if ((call.arguments as Map?)?['useShizuku'] == true) {
           if (!shizukuReady) {
@@ -575,6 +579,76 @@ void main() {
     expect(await older.exists(), isFalse);
     expect(await part.exists(), isFalse);
     expect(await newer.exists(), isTrue);
+  });
+
+  group('an updates folder in RAM', () {
+    List<FileSystemEntity> staged() =>
+        Directory('${cache.path}/updates').listSync();
+
+    setUp(() => stagesInMemory = true);
+
+    test('is emptied at startup, a newer download included', () async {
+      final dir = Directory('${cache.path}/updates');
+      await dir.create(recursive: true);
+      await File(
+        '${dir.path}/kiosk-satellite-update-1.1.0-0123456789ab.apk',
+      ).writeAsBytes([1]);
+
+      await update.init();
+
+      expect(staged(), isEmpty);
+    });
+
+    test('keeps no APK after it went to the installer', () async {
+      await notice('1.1.0');
+      update.clientFactory = () => MockClient(
+        (request) async => isReleaseQuery(request)
+            ? http.Response(releases([entry('1.1.0', size: 2048)]), 200)
+            : http.Response.bytes(List.filled(2048, 7), 200),
+      );
+
+      expect(await update.downloadAndInstall(), isNull);
+
+      expect(installed, hasLength(1));
+      expect(staged(), isEmpty);
+    });
+
+    test('keeps no APK after the installer failed', () async {
+      helperCommitFailure = true;
+      await notice('1.1.0');
+      update.clientFactory = () => MockClient(
+        (request) async => isReleaseQuery(request)
+            ? http.Response(release('1.1.0'), 200)
+            : http.Response.bytes([1, 2, 3], 200),
+      );
+
+      expect(await update.downloadAndInstall(), contains('Update failed'));
+
+      expect(staged(), isEmpty);
+    });
+
+    test('keeps no part of a download that broke off', () async {
+      await notice('1.1.0');
+      update.clientFactory = () => MockClient.streaming((request, _) async {
+        if (isReleaseQuery(request)) {
+          return http.StreamedResponse(
+            Stream.value(utf8.encode(release('1.1.0'))),
+            200,
+          );
+        }
+        Stream<List<int>> broken() async* {
+          yield List.filled(1024, 7);
+          throw const SocketException('connection reset');
+        }
+
+        return http.StreamedResponse(broken(), 200, contentLength: 4096);
+      });
+
+      expect(await update.downloadAndInstall(), contains('Update failed'));
+
+      expect(installed, isEmpty);
+      expect(staged(), isEmpty);
+    });
   });
 
   test('a cached APK from the previous release is never reused, even at '

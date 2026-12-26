@@ -7,6 +7,9 @@ All notable changes to Kiosk Satellite are documented here. Full release notes f
 ### Changed
 - **Beamforming in the Echo guides.** The guides for the [Echo Dot (2nd gen)](https://github.com/jxlarrea/kiosk-satellite/blob/main/docs/echo-dot.md#microphones), [Echo Dot (3rd gen)](https://github.com/jxlarrea/kiosk-satellite/blob/main/docs/echo-dot-3rd-gen.md#microphones) and [Echo (2nd gen)](https://github.com/jxlarrea/kiosk-satellite/blob/main/docs/echo-2nd-gen.md#microphones) now cover the 360-degree beamforming of their Kiosk Satellite Edition images, which use all of the device's microphones and follow the voice. The Echo Dot (5th gen) guide already did.
 
+### Fixed
+- **Memory held by app updates on the Echo Dot (5th gen).** Its image keeps app downloads in RAM and the downloaded APK stayed there during the install and after a failed one, which took about 100 MB of the Dot's 465 MB. The APK is now deleted as soon as Android has its own copy, before the install starts. A failed or canceled download is deleted right away and anything left over is deleted when the app starts. Devices that download updates to storage still keep the APK, so a declined install can be retried without downloading it again.
+
 ## v2026.12.38 - 2026-12-25
 
 ### Changed
