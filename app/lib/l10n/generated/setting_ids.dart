@@ -2160,6 +2160,10 @@ const settingMessageIds = <String, Map<String, String>>{
     "title": "settingVoiceMuteTimersTitle",
     "description": "settingVoiceMuteTimersDescription",
   },
+  "timers.alarm_stream": {
+    "title": "settingTimersAlarmStreamTitle",
+    "description": "settingTimersAlarmStreamDescription",
+  },
   "timers.silence_after": {
     "title": "settingTimersSilenceAfterTitle",
     "description": "settingTimersSilenceAfterDescription",

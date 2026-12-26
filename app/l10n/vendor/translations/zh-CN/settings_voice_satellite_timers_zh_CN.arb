@@ -8,6 +8,8 @@
   "settingVoiceTimerAlertPillDescription": "点击浮条停止提醒。",
   "settingVoiceMuteTimersTitle": "计时器提醒静音",
   "settingVoiceMuteTimersDescription": "显示提醒，但不播放声音。",
+  "settingTimersAlarmStreamTitle": "忽略主音量",
+  "settingTimersAlarmStreamDescription": "通过闹钟音频流播放计时器提示音和播报内容。此时它们的音量仅由“计时器提示音音量”决定。",
   "settingVoiceTimerNameOnAlertTitle": "在提醒中显示名称",
   "settingVoiceTimerNameOnAlertDescription": "提醒下方的计时器名称。",
   "settingVoiceTimerSpeakTitle": "计时器结束时播报",

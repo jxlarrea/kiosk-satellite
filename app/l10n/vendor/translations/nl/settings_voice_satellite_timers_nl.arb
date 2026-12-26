@@ -8,6 +8,8 @@
   "settingVoiceTimerAlertPillDescription": "Tik op het label om de waarschuwing te stoppen.",
   "settingVoiceMuteTimersTitle": "Timerwaarschuwingen dempen",
   "settingVoiceMuteTimersDescription": "Toon de waarschuwing zonder geluid.",
+  "settingTimersAlarmStreamTitle": "Hoofdvolume negeren",
+  "settingTimersAlarmStreamDescription": "Speelt het timergeluid en de tekst af via de alarmstream. Alleen Volume van het timergeluid bepaalt dan hoe luid ze zijn.",
   "settingVoiceTimerNameOnAlertTitle": "De naam op de waarschuwing tonen",
   "settingVoiceTimerNameOnAlertDescription": "Toon de timernaam onder de waarschuwing.",
   "settingVoiceTimerSpeakTitle": "Uitspreken wanneer een timer afloopt",

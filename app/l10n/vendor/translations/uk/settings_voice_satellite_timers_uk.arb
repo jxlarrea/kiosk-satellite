@@ -8,6 +8,8 @@
   "settingVoiceTimerAlertPillDescription": "Торкніться індикатора, щоб зупинити сповіщення.",
   "settingVoiceMuteTimersTitle": "Вимкнути звук сповіщень таймерів",
   "settingVoiceMuteTimersDescription": "Показувати сповіщення без звуку.",
+  "settingTimersAlarmStreamTitle": "Ігнорувати головну гучність",
+  "settingTimersAlarmStreamDescription": "Відтворює звук таймера й фразу через потік будильника. Тоді їхню гучність визначає лише «Гучність звуку таймера».",
   "settingVoiceTimerNameOnAlertTitle": "Показувати назву в сповіщенні",
   "settingVoiceTimerNameOnAlertDescription": "Назва таймера під сповіщенням.",
   "settingVoiceTimerSpeakTitle": "Говорити, коли таймер завершується",

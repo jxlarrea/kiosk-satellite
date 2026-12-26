@@ -71594,6 +71594,32 @@
       ]
     }
   },
+  "settingTimersAlarmStreamTitle": "Ignora il volume principale",
+  "@settingTimersAlarmStreamTitle": {
+    "context": "Settings > Timers",
+    "description": "Setting label. The same switch as on Settings > ESPHome > Notifications, for timers.",
+    "x-locations": {
+      "device": [
+        "Settings > Timers > When a timer ends"
+      ],
+      "remoteAdmin": [
+        "Timers > When a timer ends"
+      ]
+    }
+  },
+  "settingTimersAlarmStreamDescription": "Riproduce il suono del timer e la frase sul flusso della sveglia. Solo Volume del suono del timer ne regola allora l'intensità.",
+  "@settingTimersAlarmStreamDescription": {
+    "context": "Settings > Timers",
+    "description": "Help below the setting. Timer sound volume is the setting above it. The phrase is the one of Speak when a timer ends.",
+    "x-locations": {
+      "device": [
+        "Settings > Timers > When a timer ends"
+      ],
+      "remoteAdmin": [
+        "Timers > When a timer ends"
+      ]
+    }
+  },
   "settingTimersSilenceAfterTitle": "Silenzia dopo",
   "@settingTimersSilenceAfterTitle": {
     "context": "Settings > Timers",

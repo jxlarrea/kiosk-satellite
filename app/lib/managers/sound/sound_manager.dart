@@ -130,6 +130,11 @@ class SoundManager extends Manager {
           .clamp(0, 1)
           .toDouble();
 
+  /// Whether the [kind] chime ignores the master volume: the timer sound
+  /// with its switch on (issue #2157).
+  bool _onAlarmStream(String? kind) =>
+      kind == 'alert' && (settings?.get(timersAlarmStream) ?? false);
+
   Future<Map<String, double>> _refreshVoiceChimes() async {
     final generation = ++_refreshGeneration;
     final durations = <String, double>{};
@@ -272,6 +277,7 @@ class SoundManager extends Manager {
               'id': 'voice-preview',
               'source': source,
               'volume': _chimeVolume(kind),
+              if (_onAlarmStream(kind)) 'alarm': true,
             });
             return ok == true
                 ? const CommandResult.ok()
@@ -309,6 +315,10 @@ class SoundManager extends Manager {
             'stream':
                 'play while downloading, for sources still being generated '
                 '(TTS); cache is ignored (default false)',
+            'alarmStream':
+                'true plays it on the alarm stream, where neither the master '
+                'nor the assistant volume changes how loud it is (default '
+                'false)',
           },
           handler: (p) async {
             final url = p['url'] as String?;
@@ -341,6 +351,8 @@ class SoundManager extends Manager {
               'volume':
                   ((p['volume'] as num?)?.toDouble() ?? 1.0) *
                   (chime == null ? 1.0 : _chimeVolume(chime)),
+              if (p['alarmStream'] == true || _onAlarmStream(chime))
+                'alarm': true,
             });
             if (ok != true) {
               _ephemeral.remove(id);
@@ -373,6 +385,7 @@ class SoundManager extends Manager {
               'id': id,
               'source': source,
               'volume': _chimeVolume(kind),
+              if (_onAlarmStream(kind)) 'alarm': true,
             });
             if (ok != true) {
               return const CommandResult.fail('native playback failed');
@@ -497,6 +510,7 @@ class SoundManager extends Manager {
               'id': id,
               'source': source,
               'volume': _chimeVolume('alert'),
+              if (_onAlarmStream('alert')) 'alarm': true,
             });
             return ok == true
                 ? CommandResult.ok({'id': id})

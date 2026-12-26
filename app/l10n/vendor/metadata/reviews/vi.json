@@ -38431,5 +38431,17 @@
     "translation": "8a280a8792697ed3f31209c27e286cd6ee8065765640fa5d74a25cf3ae0ef941",
     "author": "Xavier Larrea",
     "ownerAuthored": true
+  },
+  "settingTimersAlarmStreamTitle": {
+    "source": "af03233193f50d8f6f5220519cbb77967c6ce823c45bea23b2f5a04a822eac60",
+    "translation": "c3566c190adc6dcb7c8dc7ededf1a996e7a119597c5f94b7c0b04f549d3f44be",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "settingTimersAlarmStreamDescription": {
+    "source": "9790b4858372b74f9fb1390ca63e44f3e7744a6a63baa4834ea0875cfa6f9d76",
+    "translation": "b888c3d4cc53e9820c1664e48079e90149aacea4469db9ec46bc130ad0506afb",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
   }
 }

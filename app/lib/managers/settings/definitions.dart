@@ -10169,6 +10169,26 @@ const voiceChimeTimerVolume = SettingDef<num>(
   dependsOn: 'timers.enabled',
 );
 
+/// The timer sound and the spoken phrase on Android's alarm stream (issue
+/// #2157), the timers' own [notificationsAlarmStream]: a kiosk left quiet
+/// after the morning radio still has to be heard over the cooking. Neither
+/// the master volume nor the assistant volume reaches them there, so Timer
+/// sound volume is the whole of their loudness. Off by default: a kiosk
+/// turned down keeps its timers turned down.
+const timersAlarmStream = SettingDef<bool>(
+  key: 'timers.alarm_stream',
+  type: SettingType.boolean,
+  defaultValue: false,
+  title: 'Ignore master volume',
+  description:
+      'Play the timer sound and the phrase on the alarm stream. Only Timer '
+      'sound volume then sets how loud they are.',
+  category: 'Timers',
+  subpage: 'When a timer ends',
+  section: 'When a timer ends',
+  dependsOn: 'timers.enabled',
+);
+
 const voiceChimeAnnounceVolume = SettingDef<num>(
   key: 'voice_chimes.announce_volume',
   type: SettingType.number,
@@ -17995,6 +18015,7 @@ const List<SettingDef<Object>> allSettings = [
   voiceTimersReceive,
   voiceChimeTimer,
   voiceChimeTimerVolume,
+  timersAlarmStream,
   voiceMuteTimers,
   timersSilenceAfter,
   timersDismissAfter,

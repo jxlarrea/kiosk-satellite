@@ -31908,5 +31908,15 @@
     "source": "63cf06e0b05e1a3c2622a7e5c0623d82dc1c63f8d62c9a3d318d05ed75021a48",
     "translation": "882ce0caf38131bf8f641f1d476b2633cd630fb485f622c0ba9ba7cff2bd0d1e",
     "author": "Xavier Larrea"
+  },
+  "settingTimersAlarmStreamTitle": {
+    "source": "af03233193f50d8f6f5220519cbb77967c6ce823c45bea23b2f5a04a822eac60",
+    "translation": "8684fb158c7a898a058791d1b3fbefa84d493c034383ce7f52eff7ca60aa1625",
+    "author": "Xavier Larrea"
+  },
+  "settingTimersAlarmStreamDescription": {
+    "source": "9790b4858372b74f9fb1390ca63e44f3e7744a6a63baa4834ea0875cfa6f9d76",
+    "translation": "3b64d4b7395b12e10330131551beee209b467098ed0a21ad47fb9ed20656a9d7",
+    "author": "Xavier Larrea"
   }
 }

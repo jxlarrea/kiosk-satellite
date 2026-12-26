@@ -240,6 +240,7 @@ void main() {
     expect(keys((d) => d.subpage == 'When a timer ends'), [
       defs.voiceChimeTimer.key,
       defs.voiceChimeTimerVolume.key,
+      defs.timersAlarmStream.key,
       defs.voiceMuteTimers.key,
       defs.timersSilenceAfter.key,
       defs.timersDismissAfter.key,
@@ -255,6 +256,8 @@ void main() {
     expect(defs.timersViewScale.subpage, isNull);
     expect(defs.timersShowOnStart.defaultValue, isTrue);
     expect(defs.timersPauseScreensaver.defaultValue, isFalse);
+    // Off until someone turns it on: a kiosk turned down stays quiet.
+    expect(defs.timersAlarmStream.defaultValue, isFalse);
     expect(defs.timersShowBeforeEnd.min, 30);
     expect(defs.timersShowBeforeEnd.max, 300);
     expect(defs.timersShowBeforeEnd.step, 30);

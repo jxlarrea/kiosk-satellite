@@ -16,6 +16,8 @@
   "settingVoiceTimerAlertPillDescription": "Érintsd meg a kapszulát a riasztás leállításához.",
   "settingVoiceMuteTimersTitle": "Időzítőriasztások elnémítása",
   "settingVoiceMuteTimersDescription": "Mutasd a riasztást hang nélkül.",
+  "settingTimersAlarmStreamTitle": "Fő hangerő figyelmen kívül hagyása",
+  "settingTimersAlarmStreamDescription": "Az időzítőhang és a kifejezés lejátszása az ébresztő adatfolyamán. Így csak az Időzítőhang hangereje határozza meg, milyen hangosak.",
   "settingVoiceTimerNameOnAlertTitle": "Név megjelenítése a riasztáson",
   "settingVoiceTimerNameOnAlertDescription": "Az időzítő neve a riasztás alatt.",
   "settingVoiceTimerSpeakTitle": "Beszéd az időzítő lejártakor",

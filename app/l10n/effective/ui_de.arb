@@ -71594,6 +71594,32 @@
       ]
     }
   },
+  "settingTimersAlarmStreamTitle": "Hauptlautstärke ignorieren",
+  "@settingTimersAlarmStreamTitle": {
+    "context": "Settings > Timers",
+    "description": "Setting label. The same switch as on Settings > ESPHome > Notifications, for timers.",
+    "x-locations": {
+      "device": [
+        "Settings > Timers > When a timer ends"
+      ],
+      "remoteAdmin": [
+        "Timers > When a timer ends"
+      ]
+    }
+  },
+  "settingTimersAlarmStreamDescription": "Gibt den Timer-Ton und den Satz über den Weckerkanal wieder. Dann bestimmt nur die Lautstärke des Timer-Tons, wie laut sie sind.",
+  "@settingTimersAlarmStreamDescription": {
+    "context": "Settings > Timers",
+    "description": "Help below the setting. Timer sound volume is the setting above it. The phrase is the one of Speak when a timer ends.",
+    "x-locations": {
+      "device": [
+        "Settings > Timers > When a timer ends"
+      ],
+      "remoteAdmin": [
+        "Timers > When a timer ends"
+      ]
+    }
+  },
   "settingTimersSilenceAfterTitle": "Stumm nach",
   "@settingTimersSilenceAfterTitle": {
     "context": "Settings > Timers",

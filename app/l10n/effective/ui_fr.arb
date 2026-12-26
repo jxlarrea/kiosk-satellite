@@ -71594,6 +71594,32 @@
       ]
     }
   },
+  "settingTimersAlarmStreamTitle": "Ignorer le volume principal",
+  "@settingTimersAlarmStreamTitle": {
+    "context": "Settings > Timers",
+    "description": "Setting label. The same switch as on Settings > ESPHome > Notifications, for timers.",
+    "x-locations": {
+      "device": [
+        "Settings > Timers > When a timer ends"
+      ],
+      "remoteAdmin": [
+        "Timers > When a timer ends"
+      ]
+    }
+  },
+  "settingTimersAlarmStreamDescription": "Joue le son du minuteur et la phrase sur le flux d'alarme. Seul le Volume du son du minuteur règle alors leur niveau.",
+  "@settingTimersAlarmStreamDescription": {
+    "context": "Settings > Timers",
+    "description": "Help below the setting. Timer sound volume is the setting above it. The phrase is the one of Speak when a timer ends.",
+    "x-locations": {
+      "device": [
+        "Settings > Timers > When a timer ends"
+      ],
+      "remoteAdmin": [
+        "Timers > When a timer ends"
+      ]
+    }
+  },
   "settingTimersSilenceAfterTitle": "Silence après",
   "@settingTimersSilenceAfterTitle": {
     "context": "Settings > Timers",

@@ -8,6 +8,8 @@
   "settingVoiceTimerAlertPillDescription": "Touchez la pastille pour arrêter l'alerte.",
   "settingVoiceMuteTimersTitle": "Couper les alertes de minuteur",
   "settingVoiceMuteTimersDescription": "Affiche l'alerte sans le son.",
+  "settingTimersAlarmStreamTitle": "Ignorer le volume principal",
+  "settingTimersAlarmStreamDescription": "Joue le son du minuteur et la phrase sur le flux d'alarme. Seul le Volume du son du minuteur règle alors leur niveau.",
   "settingVoiceTimerNameOnAlertTitle": "Afficher le nom sur l'alerte",
   "settingVoiceTimerNameOnAlertDescription": "Le nom du minuteur sous l'alerte.",
   "settingVoiceTimerSpeakTitle": "Parler quand un minuteur se termine",

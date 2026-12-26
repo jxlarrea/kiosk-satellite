@@ -16,6 +16,8 @@
   "settingVoiceTimerAlertPillDescription": "Za ustavitev opozorila se dotaknite značke.",
   "settingVoiceMuteTimersTitle": "Utišaj opozorila časovnikov",
   "settingVoiceMuteTimersDescription": "Prikaže opozorilo brez zvoka.",
+  "settingTimersAlarmStreamTitle": "Prezri glavno glasnost",
+  "settingTimersAlarmStreamDescription": "Zvok časovnika in besedilo predvaja prek zvočnega toka za alarme. Njuno glasnost potem določa samo Glasnost zvoka časovnika.",
   "settingVoiceTimerNameOnAlertTitle": "Pokaži ime na opozorilu",
   "settingVoiceTimerNameOnAlertDescription": "Ime časovnika pod opozorilom.",
   "settingVoiceTimerSpeakTitle": "Izgovori besedilo ob izteku časovnika",

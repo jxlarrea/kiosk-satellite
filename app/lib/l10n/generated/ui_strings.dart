@@ -5761,6 +5761,8 @@ class UiStrings {
   String get settingTimersPauseScreensaverDescription => _msg('settingTimersPauseScreensaverDescription');
   String get settingTimersViewScaleTitle => _msg('settingTimersViewScaleTitle');
   String get settingTimersViewScaleDescription => _msg('settingTimersViewScaleDescription');
+  String get settingTimersAlarmStreamTitle => _msg('settingTimersAlarmStreamTitle');
+  String get settingTimersAlarmStreamDescription => _msg('settingTimersAlarmStreamDescription');
   String get settingTimersSilenceAfterTitle => _msg('settingTimersSilenceAfterTitle');
   String get settingTimersSilenceAfterDescription => _msg('settingTimersSilenceAfterDescription');
   String get settingTimersDismissAfterTitle => _msg('settingTimersDismissAfterTitle');

@@ -71594,6 +71594,32 @@
       ]
     }
   },
+  "settingTimersAlarmStreamTitle": "Ignoruj głośność główną",
+  "@settingTimersAlarmStreamTitle": {
+    "context": "Settings > Timers",
+    "description": "Setting label. The same switch as on Settings > ESPHome > Notifications, for timers.",
+    "x-locations": {
+      "device": [
+        "Settings > Timers > When a timer ends"
+      ],
+      "remoteAdmin": [
+        "Timers > When a timer ends"
+      ]
+    }
+  },
+  "settingTimersAlarmStreamDescription": "Odtwarza dźwięk minutnika i frazę w strumieniu budzika. O ich głośności decyduje wtedy tylko „Głośność dźwięku minutnika”.",
+  "@settingTimersAlarmStreamDescription": {
+    "context": "Settings > Timers",
+    "description": "Help below the setting. Timer sound volume is the setting above it. The phrase is the one of Speak when a timer ends.",
+    "x-locations": {
+      "device": [
+        "Settings > Timers > When a timer ends"
+      ],
+      "remoteAdmin": [
+        "Timers > When a timer ends"
+      ]
+    }
+  },
   "settingTimersSilenceAfterTitle": "Wyciszenie po",
   "@settingTimersSilenceAfterTitle": {
     "context": "Settings > Timers",

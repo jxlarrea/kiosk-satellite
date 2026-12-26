@@ -886,6 +886,14 @@ class VoiceManager extends Manager implements CompanionVoice {
               return commands.execute('playSound', {
                 'url': url,
                 'stream': true,
+                // The phrase of a ringing timer goes where its sound goes
+                // (issue #2157), at the same volume: on the alarm stream
+                // the assistant volume does not reach it.
+                if (p['kind'] == 'timer' &&
+                    _settings.get(defs.timersAlarmStream)) ...{
+                  'alarmStream': true,
+                  'volume': _settings.get(defs.voiceChimeTimerVolume) / 100,
+                },
               });
             }
             final id = await _speaker.play(

@@ -104,6 +104,7 @@ void main() {
         expect(args['id'], (result.data as Map)['id']);
         expect(args['volume'], 1.0);
         expect(args['absolute'], isNot(true));
+        expect(args.containsKey('alarm'), isFalse);
         expect(
           await File(args['source'] as String).readAsBytes(),
           await File('assets/sounds/timer-alert.mp3').readAsBytes(),

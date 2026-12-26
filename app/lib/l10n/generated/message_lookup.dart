@@ -6377,6 +6377,9 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'settingTimersViewScaleTitle': (s) => s.settingTimersViewScaleTitle,
   'settingTimersViewScaleDescription': (s) =>
       s.settingTimersViewScaleDescription,
+  'settingTimersAlarmStreamTitle': (s) => s.settingTimersAlarmStreamTitle,
+  'settingTimersAlarmStreamDescription': (s) =>
+      s.settingTimersAlarmStreamDescription,
   'settingTimersSilenceAfterTitle': (s) => s.settingTimersSilenceAfterTitle,
   'settingTimersSilenceAfterDescription': (s) =>
       s.settingTimersSilenceAfterDescription,

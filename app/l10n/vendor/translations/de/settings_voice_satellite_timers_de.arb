@@ -8,6 +8,8 @@
   "settingVoiceTimerAlertPillDescription": "Tipp auf die Anzeige, um den Alarm zu beenden.",
   "settingVoiceMuteTimersTitle": "Timer-Alarme stummschalten",
   "settingVoiceMuteTimersDescription": "Zeigt den Alarm ohne Ton.",
+  "settingTimersAlarmStreamTitle": "Hauptlautstärke ignorieren",
+  "settingTimersAlarmStreamDescription": "Gibt den Timer-Ton und den Satz über den Weckerkanal wieder. Dann bestimmt nur die Lautstärke des Timer-Tons, wie laut sie sind.",
   "settingVoiceTimerNameOnAlertTitle": "Namen im Alarm anzeigen",
   "settingVoiceTimerNameOnAlertDescription": "Der Timer-Name unter dem Alarm.",
   "settingVoiceTimerSpeakTitle": "Ansage, wenn ein Timer abläuft",

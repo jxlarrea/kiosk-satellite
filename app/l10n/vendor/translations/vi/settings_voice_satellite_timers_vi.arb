@@ -16,6 +16,8 @@
   "settingVoiceTimerAlertPillDescription": "Chạm vào thẻ nổi để tắt chuông báo.",
   "settingVoiceMuteTimersTitle": "Tắt tiếng chuông báo bộ hẹn giờ",
   "settingVoiceMuteTimersDescription": "Hiển thị thông báo mà không phát âm thanh.",
+  "settingTimersAlarmStreamTitle": "Bỏ qua âm lượng chính",
+  "settingTimersAlarmStreamDescription": "Phát âm thanh bộ hẹn giờ và câu thoại trên luồng báo thức. Khi đó chỉ Âm lượng âm thanh bộ hẹn giờ quyết định độ to của chúng.",
   "settingVoiceTimerNameOnAlertTitle": "Hiển thị tên trên thông báo",
   "settingVoiceTimerNameOnAlertDescription": "Tên bộ hẹn giờ nằm bên dưới thông báo.",
   "settingVoiceTimerSpeakTitle": "Đọc thông báo khi bộ hẹn giờ kết thúc",

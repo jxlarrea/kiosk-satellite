@@ -16,6 +16,8 @@
   "settingVoiceTimerAlertPillDescription": "Tocca l'indicatore per interrompere l'avviso.",
   "settingVoiceMuteTimersTitle": "Silenzia gli avvisi dei timer",
   "settingVoiceMuteTimersDescription": "Mostra l'avviso senza il suono.",
+  "settingTimersAlarmStreamTitle": "Ignora il volume principale",
+  "settingTimersAlarmStreamDescription": "Riproduce il suono del timer e la frase sul flusso della sveglia. Solo Volume del suono del timer ne regola allora l'intensità.",
   "settingVoiceTimerNameOnAlertTitle": "Mostra il nome nell'avviso",
   "settingVoiceTimerNameOnAlertDescription": "Il nome del timer sotto l'avviso.",
   "settingVoiceTimerSpeakTitle": "Parla quando un timer termina",

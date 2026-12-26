@@ -37,6 +37,8 @@ void main() {
   late _HolderWakeWord wakeWord;
   late VoiceManager voice;
   late EventBus bus;
+  late CommandRegistry commands;
+  late SettingsManager settings;
 
   setUp(() async {
     support = await Directory.systemTemp.createTemp('ks_timer_stop_word');
@@ -48,8 +50,8 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     bus = EventBus();
     final log = Logger();
-    final commands = CommandRegistry(log);
-    final settings = SettingsManager(bus, commands, log);
+    commands = CommandRegistry(log);
+    settings = SettingsManager(bus, commands, log);
     await settings.init();
     await settings.set(defs.voiceTimerSpeak, false);
     esphome = BtProxyManager(bus, commands, log, settings);
@@ -126,5 +128,43 @@ void main() {
     expect(timerHolds, [true, false, true, false]);
     expect(wakeWord.holders, isEmpty);
     await sub.cancel();
+  });
+
+  // Issue #2157: the phrase follows the timer sound onto the alarm stream
+  // and takes its volume there. Other speech stays where it was.
+  test('Ignore master volume covers the phrase of a timer', () async {
+    final sounds = <Map<String, dynamic>>[];
+    commands.register(
+      Command(
+        name: 'playSound',
+        description: '',
+        handler: (p) async {
+          sounds.add(p);
+          return const CommandResult.ok({'id': 'snd1'});
+        },
+      ),
+    );
+    Future<Map<String, dynamic>> speak(String kind) async {
+      await commands.execute('voiceSpeak', {
+        'url': 'http://ha.test/a.mp3',
+        'kind': kind,
+      });
+      return sounds.last;
+    }
+
+    await settings.set(defs.voiceChimeTimerVolume, 60);
+    expect(await speak('timer'), {
+      'url': 'http://ha.test/a.mp3',
+      'stream': true,
+    });
+    await settings.set(defs.timersAlarmStream, true);
+    final phrase = await speak('timer');
+    expect(phrase['alarmStream'], isTrue);
+    expect(phrase['volume'], closeTo(0.6, 1e-9));
+    for (final kind in ['speech', 'announcement']) {
+      final other = await speak(kind);
+      expect(other.containsKey('alarmStream'), isFalse, reason: kind);
+      expect(other.containsKey('volume'), isFalse, reason: kind);
+    }
   });
 }

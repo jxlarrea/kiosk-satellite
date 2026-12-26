@@ -1499,6 +1499,7 @@ void main() {
       for (final def in [
         voiceChimeTimer,
         voiceChimeTimerVolume,
+        timersAlarmStream,
         voiceMuteTimers,
         timersSilenceAfter,
         timersDismissAfter,

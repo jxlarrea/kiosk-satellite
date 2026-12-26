@@ -8,6 +8,8 @@
   "settingVoiceTimerAlertPillDescription": "Коснитесь плашки, чтобы остановить оповещение.",
   "settingVoiceMuteTimersTitle": "Заглушить оповещения таймеров",
   "settingVoiceMuteTimersDescription": "Показывать оповещение без звука.",
+  "settingTimersAlarmStreamTitle": "Игнорировать общую громкость",
+  "settingTimersAlarmStreamDescription": "Звук таймера и фраза играют через поток будильника. Тогда их громкость задаёт только «Громкость звука таймера».",
   "settingVoiceTimerNameOnAlertTitle": "Показывать название в оповещении",
   "settingVoiceTimerNameOnAlertDescription": "Название таймера под оповещением.",
   "settingVoiceTimerSpeakTitle": "Произносить при завершении таймера",

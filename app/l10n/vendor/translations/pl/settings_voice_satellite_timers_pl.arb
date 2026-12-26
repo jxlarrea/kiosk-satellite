@@ -16,6 +16,8 @@
   "settingVoiceTimerAlertPillDescription": "Dotknij zaokrąglonej etykiety, aby zatrzymać alert.",
   "settingVoiceMuteTimersTitle": "Wycisz alerty minutników",
   "settingVoiceMuteTimersDescription": "Pokazuj alert bez dźwięku.",
+  "settingTimersAlarmStreamTitle": "Ignoruj głośność główną",
+  "settingTimersAlarmStreamDescription": "Odtwarza dźwięk minutnika i frazę w strumieniu budzika. O ich głośności decyduje wtedy tylko „Głośność dźwięku minutnika”.",
   "settingVoiceTimerNameOnAlertTitle": "Pokazuj nazwę w alercie",
   "settingVoiceTimerNameOnAlertDescription": "Nazwa minutnika pod alertem.",
   "settingVoiceTimerSpeakTitle": "Odczytuj komunikat po zakończeniu minutnika",

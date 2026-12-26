@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kiosk_satellite/core/command_registry.dart';
 import 'package:kiosk_satellite/core/event_bus.dart';
 import 'package:kiosk_satellite/core/logging.dart';
+import 'package:kiosk_satellite/managers/settings/definitions.dart';
 import 'package:kiosk_satellite/managers/settings/settings_manager.dart';
 import 'package:kiosk_satellite/managers/sound/sound_manager.dart';
 // ignore: depend_on_referenced_packages
@@ -141,6 +142,38 @@ void main() {
     expect(plays.last['volume'], 0);
     await commands.execute('previewVoiceChime', {'kind': 'done'});
     expect(plays.last['volume'], 1);
+  });
+
+  // Issue #2157: the switch takes the timer sound off the master volume,
+  // whoever asks for it, and leaves the other chimes where they were.
+  test('Ignore master volume covers the timer sound alone', () async {
+    const alert = 'https://ha.test/voice_satellite/sounds/alert.mp3';
+    const wake = 'https://ha.test/voice_satellite/sounds/wake.mp3';
+    final timerSounds = <(String, Map<String, dynamic>)>[
+      ('playTimerChime', {}),
+      ('playVoiceChime', {'kind': 'alert'}),
+      ('previewVoiceChime', {'kind': 'alert'}),
+      ('playSound', {'url': alert}),
+    ];
+    await settings.setFromJson('voice_chimes.alert_volume', 40);
+    for (final (command, params) in timerSounds) {
+      await commands.execute(command, params);
+      expect(plays.last.containsKey('alarm'), isFalse, reason: command);
+    }
+    await settings.set(timersAlarmStream, true);
+    for (final (command, params) in timerSounds) {
+      await commands.execute(command, params);
+      expect(plays.last['alarm'], isTrue, reason: command);
+      expect(plays.last['volume'], closeTo(0.4, 1e-9), reason: command);
+    }
+    for (final (command, params) in <(String, Map<String, dynamic>)>[
+      ('playVoiceChime', {'kind': 'announce'}),
+      ('previewVoiceChime', {'kind': 'done'}),
+      ('playSound', {'url': wake}),
+    ]) {
+      await commands.execute(command, params);
+      expect(plays.last.containsKey('alarm'), isFalse, reason: command);
+    }
   });
 
   test('only the five canonical chime URLs select local sounds', () {

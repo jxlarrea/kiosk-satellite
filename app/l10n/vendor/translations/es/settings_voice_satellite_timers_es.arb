@@ -8,6 +8,8 @@
   "settingVoiceTimerAlertPillDescription": "Toca el indicador para detener la alerta.",
   "settingVoiceMuteTimersTitle": "Silenciar las alertas de temporizador",
   "settingVoiceMuteTimersDescription": "Muestra la alerta sin sonido.",
+  "settingTimersAlarmStreamTitle": "Ignorar el volumen principal",
+  "settingTimersAlarmStreamDescription": "Reproduce el sonido del temporizador y la frase por el canal de alarma. Solo el Volumen del sonido del temporizador define entonces su intensidad.",
   "settingVoiceTimerNameOnAlertTitle": "Mostrar el nombre en la alerta",
   "settingVoiceTimerNameOnAlertDescription": "El nombre del temporizador debajo de la alerta.",
   "settingVoiceTimerSpeakTitle": "Hablar cuando termina un temporizador",
