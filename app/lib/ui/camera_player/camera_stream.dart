@@ -13,6 +13,7 @@ import '../../managers/camera/kiosk_cameras.dart';
 import '../native_dashboard/camera_peer.dart';
 import '../video_surface.dart';
 import 'mjpeg_stream.dart';
+import 'webrtc_error_log.dart';
 
 /// A status line for a camera tile, in the kiosk's language.
 typedef CameraStatus = String Function(UiStrings s);
@@ -183,6 +184,7 @@ class CameraStream extends ChangeNotifier {
   Future<void> _connectWebRtc() async {
     final generation = ++_generation;
     _setStatus((s) => s.cameraViewerConnecting);
+    WebRtcErrorLog.listen(log);
     late final CameraPeer peer;
     peer = newPeer((failure) {
       if (_generation != generation || _peer != peer) return;
@@ -212,12 +214,15 @@ class CameraStream extends ChangeNotifier {
         if (_generation != generation) return;
         final video = await peer.inboundVideo();
         if (video == null || _generation != generation) return;
-        log.debug(
-          'camera',
-          '$cameraId: ${video.codec} decoded by '
-              '${video.decoder.isEmpty ? 'an unnamed decoder' : video.decoder} '
-              'at ${video.fps.round()} fps',
-        );
+        final line =
+            '$cameraId: ${video.codec} decoded by '
+            '${video.decoder.isEmpty ? 'an unnamed decoder' : video.decoder} '
+            'at ${video.fps.round()} fps';
+        if (isDecoderFallback(video.decoder)) {
+          log.warn('camera', '$line, the hardware decoder did not take it');
+        } else {
+          log.debug('camera', line);
+        }
       });
       if (audio) {
         if (_soundMuted) unawaited(peer.muteSound(true));

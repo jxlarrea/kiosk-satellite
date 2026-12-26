@@ -18,11 +18,14 @@ import '../../managers/camera/kiosk_cameras.dart';
 /// the library's own default, and every camera then carried candidates
 /// on 127.0.0.1 that no server can reach, each one pinged and failing for
 /// as long as the stream plays.
+///
+/// Its errors go to the app log (WebRtcErrorLog): they are the only word on
+/// why a hardware decoder did not take a stream.
 Future<void> cameraWebRtcReady() async {
   if (_webRtcInitialized) return;
   await (_webRtcReady ??= WebRTC.initialize(
     options: {
-      'logSeverity': 'none',
+      'logSeverity': 'error',
       'networkIgnoreMask': ['adapterTypeLoopback'],
       'androidAudioConfiguration': {
         'androidAudioAttributesUsageType': 'media',
@@ -618,6 +621,10 @@ class CameraPeerFailure {
   @override
   String toString() => why;
 }
+
+/// Whether a decoder's name says software stands in for the hardware one, as
+/// in `c2.android.avc.decoder (fallback from: OMX.MTK.VIDEO.DECODER.AVC)`.
+bool isDecoderFallback(String decoder) => decoder.contains('(fallback from:');
 
 /// A codec's mime type as a person writes it: `video/H265` is `H.265`.
 String codecLabel(String? mimeType) {
