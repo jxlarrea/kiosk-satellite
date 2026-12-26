@@ -707,8 +707,12 @@ Map<String, Object?>? queueTrackSnapshot(
   final duration = liveDuration is num && liveDuration > 0
       ? liveDuration
       : (item['duration'] as num?) ?? (media['duration'] as num?);
-  final elapsed = queue['elapsed_time'] as num?;
-  final measuredAt = queue['elapsed_time_last_updated'] as num?;
+  final corrected = queue['corrected_elapsed_time'] as num?;
+  final elapsed = corrected ?? (queue['elapsed_time'] as num?);
+  final measuredAt = corrected != null
+      ? null
+      : (queue['elapsed_time_last_updated'] as num?);
+  final playbackSpeed = queue['playback_speed'] as num?;
   // A radio queue's elapsed time counts from the moment the station was
   // tuned in, not from the start of the song the stream metadata names,
   // and nothing in the queue says where that song is. A duration beside
@@ -729,6 +733,8 @@ Map<String, Object?>? queueTrackSnapshot(
     if (duration != null && !radio) 'durationMs': (duration * 1000).round(),
     'positionMs': ((elapsed ?? 0) * 1000).round(),
     if (measuredAt != null) 'positionAtMs': (measuredAt * 1000).round(),
+    if (playbackSpeed != null && playbackSpeed > 0)
+      'playbackSpeed': playbackSpeed.toDouble(),
     'shuffle': queue['shuffle_enabled'] == true,
     'repeat': repeatMode('${queue['repeat_mode'] ?? ''}'),
     // The queue's identity beside the track's, so a watcher can tell a

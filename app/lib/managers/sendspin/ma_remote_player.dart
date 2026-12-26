@@ -968,23 +968,49 @@ class MaRemotePlayer implements RemotePlayer {
         previous['queueItemId'] == snap['queueItemId'] &&
         previous['mediaUri'] == snap['mediaUri'] &&
         previous['playing'] == playing;
-    // The elapsed time in a queue dict is live at the moment the server
-    // serializes it, while its stamp ('positionAtMs') marks when the
-    // server last heard from the player, which for a Sendspin player can
-    // be half a minute back. Extrapolating from the stamp counted that
-    // gap twice and ran the bar twenty seconds ahead of the audio; the
-    // arrival time is the base.
+    final now = DateTime.now().millisecondsSinceEpoch;
+    var positionMs = (snap['positionMs'] as num?)?.toInt() ?? 0;
+    final measuredAt = (snap['positionAtMs'] as num?)?.toInt();
+    final speed = (snap['playbackSpeed'] as num?)?.toDouble() ?? 1.0;
+    final durationMs = (snap['durationMs'] as num?)?.toInt() ?? 0;
+    var timeFresh = true;
+    if (playing && measuredAt != null) {
+      final gapMs = now - measuredAt;
+      // Music Assistant stores queue.elapsed_time as an anchor paired with
+      // elapsed_time_last_updated and derives the live position from both.
+      // When the server has not refreshed that anchor since playback started,
+      // dropping the stamp resets the progress bar on every queue poll
+      // (issue #2155). Only stamps from an unsynced clock are ignored and
+      // only recently measured stamps count as fresh for local rebasing.
+      if (gapMs >= -5000) {
+        final deltaMs = gapMs > 0 && speed > 0 ? (gapMs * speed).round() : 0;
+        final candidate = positionMs + deltaMs;
+        final plausible = durationMs > 0
+            ? candidate <= durationMs + 15000
+            : gapMs <= 86400000;
+        if (plausible) {
+          positionMs = durationMs > 0 ? min(candidate, durationMs) : candidate;
+          timeFresh = gapMs < 5000;
+        } else {
+          timeFresh = false;
+        }
+      } else {
+        timeFresh = false;
+      }
+    }
     _emit({
       for (final e in snap.entries)
-        if (e.key != 'state' && e.key != 'positionAtMs') e.key: e.value,
-      'receivedAt': DateTime.now().millisecondsSinceEpoch,
+        if (e.key != 'state' &&
+            e.key != 'positionAtMs' &&
+            e.key != 'playbackSpeed')
+          e.key: e.value,
+      'positionMs': positionMs,
+      'receivedAt': now,
       'playing': playing,
       'supportedCommands': commands,
       'volume': ?_volume,
       'muted': ?_muted,
-      // A time the server just measured, in a queue dict or a time
-      // event alike: what the local player's position follows.
-      'timeFresh': true,
+      'timeFresh': timeFresh,
       if (keepPosition) ...{
         'positionMs': previous['positionMs'],
         'receivedAt': previous['receivedAt'],

@@ -3254,7 +3254,10 @@ class SendspinManager extends Manager {
       _status = {
         ..._status,
         for (final e in track.entries)
-          if (e.key != 'state' && e.key != 'positionAtMs') e.key: e.value,
+          if (e.key != 'state' &&
+              e.key != 'positionAtMs' &&
+              e.key != 'playbackSpeed')
+            e.key: e.value,
         'receivedAt': DateTime.now().millisecondsSinceEpoch,
       };
       _uiPlaying = false;
