@@ -2,7 +2,7 @@
 
 All notable changes to Kiosk Satellite are documented here. Full release notes for each version are available on the [releases page](https://github.com/jxlarrea/kiosk-satellite/releases).
 
-## Unreleased
+## v2026.12.39 - 2026-12-26
 
 ### Changed
 - **Beamforming in the Echo guides.** The guides for the [Echo Dot (2nd gen)](https://github.com/jxlarrea/kiosk-satellite/blob/main/docs/echo-dot.md#microphones), [Echo Dot (3rd gen)](https://github.com/jxlarrea/kiosk-satellite/blob/main/docs/echo-dot-3rd-gen.md#microphones) and [Echo (2nd gen)](https://github.com/jxlarrea/kiosk-satellite/blob/main/docs/echo-2nd-gen.md#microphones) now cover the 360-degree beamforming of their Kiosk Satellite Edition images, which use all of the device's microphones and follow the voice. The Echo Dot (5th gen) guide already did.
