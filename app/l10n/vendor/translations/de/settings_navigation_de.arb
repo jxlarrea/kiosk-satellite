@@ -727,6 +727,8 @@
   "nativeDashboardsGraphLabelsRight": "Wertebeschriftung rechts",
   "nativeDashboardsGraphLegendUnder": "Namen unter den Werten",
   "nativeDashboardsGraphValueBeside": "Wert neben dem Namen",
+  "nativeDashboardsGraphNameSize": "Größe des Namens",
+  "nativeDashboardsGraphNameAlignment": "Ausrichtung des Namens",
   "nativeDashboardsGraphDashed": "Gestrichelte Linien",
   "nativeDashboardsGraphKind": "Diagrammtyp",
   "nativeDashboardsGraphLine": "Linie",

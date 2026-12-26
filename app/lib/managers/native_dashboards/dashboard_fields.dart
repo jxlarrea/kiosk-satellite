@@ -880,6 +880,8 @@ final Map<String, Map<String, Field>> cardFields = {
     ),
     'font_size': const Field('n', min: 50, max: 200),
     'align_state': const Field('s', values: ['left', 'center', 'right']),
+    'name_size': const Field('n', min: 50, max: 200),
+    'align_name': const Field('s', values: ['top', 'bottom']),
     'smoothing': _flag,
     'height': const Field('n', min: 24, max: 400),
     // The value scale's ends: a number, or `~` and one for a soft end.

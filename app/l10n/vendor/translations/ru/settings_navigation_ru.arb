@@ -727,6 +727,8 @@
   "nativeDashboardsGraphLabelsRight": "Подписи значений справа",
   "nativeDashboardsGraphLegendUnder": "Названия под значениями",
   "nativeDashboardsGraphValueBeside": "Значение рядом с названием",
+  "nativeDashboardsGraphNameSize": "Размер названия",
+  "nativeDashboardsGraphNameAlignment": "Выравнивание названия",
   "nativeDashboardsGraphDashed": "Пунктирные линии",
   "nativeDashboardsGraphKind": "Тип графика",
   "nativeDashboardsGraphLine": "Линия",

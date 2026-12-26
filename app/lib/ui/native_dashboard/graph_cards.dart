@@ -104,6 +104,11 @@ bool graphValueCanGoBeside(Map<String, Object?> config) {
 bool graphValueBeside(Map<String, Object?> config) =>
     config['state_position'] == 'name' && graphValueCanGoBeside(config);
 
+/// Whether the name of a Mini graph with its value beside it starts at the
+/// top of the value and not on its baseline: `align_name: top` (#2152).
+bool graphNameAtTop(Map<String, Object?> config) =>
+    config['align_name'] == 'top' && graphValueBeside(config);
+
 /// A color as a card writes it: a named Home Assistant color or `#rrggbb`.
 Color? _cardColor(DashboardTheme t, Object? value) => t.namedColor(value);
 
@@ -116,9 +121,10 @@ Color? _cardColor(DashboardTheme t, Object? value) => t.namedColor(value);
 /// `align_state`, `smoothing` and `show` (`name`, `icon`, `state`,
 /// `legend`, `fill`, `graph`, `extrema` and `average`). The kiosk's own are `band` (a range shaded
 /// across the graph, with a name), `shade_entity` (shaded while it is on),
-/// `labels_side`, `legend_position`, `state_position`, `stacked` (bars on
-/// top of each other instead of side by side), `show.latest` (a dot on the
-/// newest reading) and `dashed` on an entity.
+/// `labels_side`, `legend_position`, `state_position`, `name_size` (the
+/// name's `font_size`), `align_name`, `stacked` (bars on top of each other
+/// instead of side by side), `show.latest` (a dot on the newest reading)
+/// and `dashed` on an entity.
 class MiniGraphCard extends StatefulWidget {
   const MiniGraphCard({super.key, required this.card, required this.scope});
 
@@ -1098,6 +1104,7 @@ class _MiniGraphCardState extends State<MiniGraphCard> {
                           unit: unitOf(shown.single),
                           unitStyle: unitText,
                           height: z.titleRow,
+                          top: graphNameAtTop(_config),
                         )
                       : Row(
                           children: [
@@ -1274,9 +1281,9 @@ class _MiniGraphCardState extends State<MiniGraphCard> {
 }
 
 /// A Mini graph's name and its only value on one line (#2117): the icon and
-/// the name at the left, the value at the right, on one baseline. Where
-/// they do not fit the icon goes first, then the value is drawn smaller,
-/// and then the name is cut.
+/// the name at the left, the value at the right, on one baseline or with
+/// [top] from one height down (#2152). Where they do not fit the icon goes
+/// first, then the value is drawn smaller, and then the name is cut.
 class _NameAndValue extends StatelessWidget {
   const _NameAndValue({
     required this.name,
@@ -1288,6 +1295,7 @@ class _NameAndValue extends StatelessWidget {
     required this.unit,
     required this.unitStyle,
     required this.height,
+    required this.top,
   });
 
   final String? name;
@@ -1299,6 +1307,19 @@ class _NameAndValue extends StatelessWidget {
   final String unit;
   final TextStyle unitStyle;
   final double height;
+
+  /// Whether the tops of the name and of the value are level, and not what
+  /// they stand on.
+  final bool top;
+
+  /// How tall a capital or a digit is in each font a skin draws these in,
+  /// for its size.
+  static double _capOf(String? font) => switch (font) {
+    'Inter' => .727,
+    'Montserrat' => .7,
+    'PatrickHand' => .661,
+    _ => .716,
+  };
 
   static const _gap = 10.0;
   static const _iconGap = 8.0;
@@ -1366,9 +1387,6 @@ class _NameAndValue extends StatelessWidget {
                   (room - letters) / valueWide,
                 )
                 .clamp(least, 1.0);
-      // The line sits where the value has it at its full size, so the names
-      // of cards side by side line up whatever their values take.
-      final line = (height - number.height) / 2 + number.baseline;
       var drawn = number, drawnUnit = measure;
       if (scale < 1) {
         // Text at a smaller size is not narrower by quite as much, so what
@@ -1383,11 +1401,31 @@ class _NameAndValue extends StatelessWidget {
         }
       }
       painter.dispose();
-      final valueTop = line - drawn.baseline;
+      double capOf(TextStyle style, [double by = 1]) {
+        final own = base.merge(style);
+        return own.fontSize! * by * _capOf(own.fontFamily);
+      }
+
+      // What is level sits where the value has it at its full size, so the
+      // names of cards side by side line up whatever their values take. A
+      // name larger than the value moves it as far as it needs to fit.
+      final full = (height - number.height) / 2 + number.baseline;
+      final numberCap = top ? capOf(valueStyle) : 0.0;
+      final wordsCap = top ? capOf(nameStyle) : 0.0;
+      final level = words == null
+          ? full - numberCap
+          : math.max(
+              math.max(number.baseline - numberCap, words.baseline - wordsCap),
+              math.min(
+                full - numberCap,
+                height - (words.height - words.baseline + wordsCap),
+              ),
+            );
+      final valueTop =
+          level + (top ? capOf(valueStyle, scale) : 0) - drawn.baseline;
+      final nameTop = words == null ? 0.0 : level + wordsCap - words.baseline;
       // The middle of the name, or of where one would be.
-      final middle = words == null
-          ? height / 2
-          : line - words.baseline + words.height / 2;
+      final middle = words == null ? height / 2 : nameTop + words.height / 2;
       Widget at(double top, Widget child) => Padding(
         padding: EdgeInsets.only(top: math.max(0, top)),
         child: child,
@@ -1403,7 +1441,7 @@ class _NameAndValue extends StatelessWidget {
             child: words == null
                 ? const SizedBox.shrink()
                 : at(
-                    line - words.baseline,
+                    nameTop,
                     Text(
                       name!,
                       maxLines: 1,
@@ -1507,6 +1545,15 @@ class MiniGraphSizes {
                   : 1.0)
               .clamp(.5, 2.0)
               .toDouble(),
+      nameScale =
+          (card.config['name_size'] is num
+                  ? (card.config['name_size'] as num) / 100
+                  : 1.0)
+              .clamp(.5, 2.0)
+              .toDouble(),
+      nameShown =
+          !(card.config['show'] is Map &&
+              (card.config['show'] as Map)['name'] == false),
       entities = card.entityRows.length,
       bare = card.bare,
       valueBeside = graphValueBeside(card.config),
@@ -1552,6 +1599,10 @@ class MiniGraphSizes {
 
   final DashboardMetrics m;
   final double scale;
+
+  /// The card's `name_size`: how large its name is next to its usual size.
+  final double nameScale;
+  final bool nameShown;
   final int entities;
 
   /// Whether the card has no background: the graph then starts where the
@@ -1606,13 +1657,19 @@ class MiniGraphSizes {
       : titleShown
       ? m.pad - _titleAround / 2
       : m.pad;
-  double get titleFont => m.name + 1;
+  double get titleFont => (m.name + 1) * nameScale;
   double get iconSize => m.disc * .66;
+
+  /// The room a name larger than usual needs, in the font with the tallest
+  /// line.
+  double get _largeName => nameShown && nameScale > 1 ? titleFont * 1.4 : 0;
   double get titleRow => !titleShown
       ? 0
-      : valueBeside
-      ? math.max(iconSize + _titleAround, valueFont * 1.25)
-      : iconSize + _titleAround;
+      : [
+          iconSize + _titleAround,
+          _largeName,
+          if (valueBeside) valueFont * 1.25,
+        ].reduce(math.max);
   double get valueFont => m.title * 1.7 * scale;
   double get unitFont => valueFont * .48;
   double get stateRow => !stateShown || valueBeside

@@ -4381,6 +4381,9 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'nativeDashboardsGraphLabelsRight': (s) => s.nativeDashboardsGraphLabelsRight,
   'nativeDashboardsGraphLegendUnder': (s) => s.nativeDashboardsGraphLegendUnder,
   'nativeDashboardsGraphValueBeside': (s) => s.nativeDashboardsGraphValueBeside,
+  'nativeDashboardsGraphNameSize': (s) => s.nativeDashboardsGraphNameSize,
+  'nativeDashboardsGraphNameAlignment': (s) =>
+      s.nativeDashboardsGraphNameAlignment,
   'nativeDashboardsGraphDashed': (s) => s.nativeDashboardsGraphDashed,
   'nativeDashboardsGraphKind': (s) => s.nativeDashboardsGraphKind,
   'nativeDashboardsGraphLine': (s) => s.nativeDashboardsGraphLine,

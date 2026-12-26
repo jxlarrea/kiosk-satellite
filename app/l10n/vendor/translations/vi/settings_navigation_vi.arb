@@ -727,6 +727,8 @@
   "nativeDashboardsGraphLabelsRight": "Nhãn giá trị ở bên phải",
   "nativeDashboardsGraphLegendUnder": "Tên dưới giá trị",
   "nativeDashboardsGraphValueBeside": "Giá trị bên cạnh tên",
+  "nativeDashboardsGraphNameSize": "Kích thước tên",
+  "nativeDashboardsGraphNameAlignment": "Căn chỉnh tên",
   "nativeDashboardsGraphDashed": "Đường nét đứt",
   "nativeDashboardsGraphKind": "Loại biểu đồ",
   "nativeDashboardsGraphLine": "Đường",

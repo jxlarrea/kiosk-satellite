@@ -3523,6 +3523,18 @@ List<SettingGroup> cardSettings(
       step: 5,
       apply: (v) => set('font_size', v == 100 ? null : v),
     ),
+    if (show['name'] != false)
+      SettingRow(
+        id: 'name_size',
+        kind: 'step',
+        title: l.nativeDashboardsGraphNameSize,
+        value: number('name_size', 100),
+        shown: '${number('name_size', 100)} %',
+        min: 50,
+        max: 200,
+        step: 5,
+        apply: (v) => set('name_size', v == 100 ? null : v),
+      ),
     SettingRow(
       id: 'decimals',
       kind: 'step',
@@ -3541,6 +3553,19 @@ List<SettingGroup> cardSettings(
         l.nativeDashboardsGraphValueBeside,
         on: card['state_position'] == 'name',
         store: (v) => v ? 'name' : null,
+      ),
+    // Only beside the value is there something to line the name up with.
+    if (graphValueBeside(card) && show['name'] != false)
+      SettingRow(
+        id: 'align_name',
+        kind: 'choice',
+        title: l.nativeDashboardsGraphNameAlignment,
+        value: card['align_name'] == 'top' ? 'top' : 'bottom',
+        options: [
+          ('top', l.nativeDashboardsMarginTop),
+          ('bottom', l.nativeDashboardsMarginBottom),
+        ],
+        apply: (v) => set('align_name', v == 'top' ? 'top' : null),
       ),
     if (!graphValueBeside(card))
       SettingRow(

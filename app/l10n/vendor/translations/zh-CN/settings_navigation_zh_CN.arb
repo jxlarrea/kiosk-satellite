@@ -727,6 +727,8 @@
   "nativeDashboardsGraphLabelsRight": "数值标签显示在右侧",
   "nativeDashboardsGraphLegendUnder": "名称显示在数值下方",
   "nativeDashboardsGraphValueBeside": "数值显示在名称旁边",
+  "nativeDashboardsGraphNameSize": "名称大小",
+  "nativeDashboardsGraphNameAlignment": "名称对齐",
   "nativeDashboardsGraphDashed": "虚线",
   "nativeDashboardsGraphKind": "图表类型",
   "nativeDashboardsGraphLine": "折线",

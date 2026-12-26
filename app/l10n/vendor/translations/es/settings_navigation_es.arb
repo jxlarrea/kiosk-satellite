@@ -727,6 +727,8 @@
   "nativeDashboardsGraphLabelsRight": "Etiquetas de valores a la derecha",
   "nativeDashboardsGraphLegendUnder": "Nombres bajo los valores",
   "nativeDashboardsGraphValueBeside": "Valor junto al nombre",
+  "nativeDashboardsGraphNameSize": "Tamaño del nombre",
+  "nativeDashboardsGraphNameAlignment": "Alineación del nombre",
   "nativeDashboardsGraphDashed": "Líneas discontinuas",
   "nativeDashboardsGraphKind": "Tipo de gráfico",
   "nativeDashboardsGraphLine": "Línea",

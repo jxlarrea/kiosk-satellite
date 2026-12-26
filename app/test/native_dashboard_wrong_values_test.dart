@@ -364,6 +364,8 @@ final _samples = <String, Map<String, Object?>>{
     'labels_side': 'right',
     'legend_position': 'state',
     'state_position': 'name',
+    'name_size': 120,
+    'align_name': 'top',
     'show': {
       'name': true,
       'icon': true,

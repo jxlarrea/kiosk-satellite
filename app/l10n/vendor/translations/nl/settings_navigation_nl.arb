@@ -727,6 +727,8 @@
   "nativeDashboardsGraphLabelsRight": "Waardelabels rechts",
   "nativeDashboardsGraphLegendUnder": "Namen onder de waarden",
   "nativeDashboardsGraphValueBeside": "Waarde naast de naam",
+  "nativeDashboardsGraphNameSize": "Grootte van de naam",
+  "nativeDashboardsGraphNameAlignment": "Uitlijning van de naam",
   "nativeDashboardsGraphDashed": "Stippellijnen",
   "nativeDashboardsGraphKind": "Type grafiek",
   "nativeDashboardsGraphLine": "Lijn",

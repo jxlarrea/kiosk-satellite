@@ -4,6 +4,9 @@ All notable changes to Kiosk Satellite are documented here. Full release notes f
 
 ## Unreleased
 
+### Added
+- **Name size and alignment on the Mini graph card (#2152).** The size of the card's name could only be changed with the card's text scale, which also changes the value and the time labels. **Name size** under **Graph** now sets it alone, from 50 to 200 %. With **Value beside name** on, **Name alignment** lines up the name with the top of the value instead of the bottom. Existing cards look the same. See [Mini graphs](https://github.com/jxlarrea/kiosk-satellite/blob/main/docs/native-dashboards.md#mini-graphs).
+
 ### Fixed
 - **Card content cut to rounded corners in the Notebook skin (#2151).** The ink outline of a Notebook card is square, but what filled the card was cut to rounded corners and showed a little past the lines. Content now fills the card up to the ink. This covers plugin cards and the Camera, Map and Pill cards. The progress bar of the Mini media player now lies on the ink instead of under it.
 

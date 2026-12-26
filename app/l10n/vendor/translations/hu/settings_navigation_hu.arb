@@ -727,6 +727,8 @@
   "nativeDashboardsGraphLabelsRight": "Értékfeliratok jobb oldalon",
   "nativeDashboardsGraphLegendUnder": "Nevek az értékek alatt",
   "nativeDashboardsGraphValueBeside": "Érték a név mellett",
+  "nativeDashboardsGraphNameSize": "Név mérete",
+  "nativeDashboardsGraphNameAlignment": "Név igazítása",
   "nativeDashboardsGraphDashed": "Szaggatott vonalak",
   "nativeDashboardsGraphKind": "Grafikon típusa",
   "nativeDashboardsGraphLine": "Vonal",

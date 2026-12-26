@@ -727,6 +727,8 @@
   "nativeDashboardsGraphLabelsRight": "Oznake vrednosti na desni",
   "nativeDashboardsGraphLegendUnder": "Imena pod vrednostmi",
   "nativeDashboardsGraphValueBeside": "Vrednost ob imenu",
+  "nativeDashboardsGraphNameSize": "Velikost imena",
+  "nativeDashboardsGraphNameAlignment": "Poravnava imena",
   "nativeDashboardsGraphDashed": "Črtkane črte",
   "nativeDashboardsGraphKind": "Vrsta grafa",
   "nativeDashboardsGraphLine": "Črta",

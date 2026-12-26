@@ -53981,6 +53981,32 @@
       ]
     }
   },
+  "nativeDashboardsGraphNameSize": "Розмір назви",
+  "@nativeDashboardsGraphNameSize": {
+    "context": "Native Dashboards:Editor",
+    "description": "Mini graph card setting: the size of the card's name, in percent of its usual size. Beside State size.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsGraphNameAlignment": "Вирівнювання назви",
+  "@nativeDashboardsGraphNameAlignment": {
+    "context": "Native Dashboards:Editor",
+    "description": "Mini graph card with its value beside its name: whether the top or the bottom of the name is level with the value's. Choices Top and Bottom.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
   "nativeDashboardsGraphDashed": "Пунктирні лінії",
   "@nativeDashboardsGraphDashed": {
     "context": "Native Dashboards:Editor",
