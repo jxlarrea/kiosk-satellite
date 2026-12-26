@@ -198,106 +198,96 @@ Java_me_jxl_kiosk_1satellite_SoftwareEcho_nativeDestroy(JNIEnv*, jclass, jlong h
     delete from(handle);
 }
 
-#ifdef KIOSK_LOCALVQE
-// ── LocalVQE (GTCRN-AEC) ────────────────────────────────────────────────────
-// The neural canceller works on 256-sample hops (16 ms) and its output trails
-// its input by one hop while SoftwareEcho hands over 160-sample frames. It
-// also reads the microphone kCausalLead samples (20 ms) behind the playback
-// reference so devices with a tiny physical DMA echo lag (6 to 8 ms on direct
-// tinyalsa Echo HALs) still have 20 ms of causal margin against clock jitter
-// and AudioTrack reuse shifts. Every frame therefore comes back kLatency
-// samples late (480 samples for hop framing and overlap plus kCausalLead).
-// Idle frames while nothing plays run through the same delay as they are so
-// switching between the two never repeats or drops audio.
-#include "localvqe_api.h"
+#ifdef KIOSK_KS_AEC
+// KS-AEC hybrid adaptive DSP and INT8 neural echo canceller.
+// Processes native 160-sample (10 ms) hops at 16 kHz and trails by one 10 ms
+// STFT overlap-add hop plus kCausalLead (20 ms) so devices with tiny physical
+// DMA echo lags (6 to 8 ms on direct tinyalsa Echo HALs) keep 20 ms of causal
+// margin against clock jitter and AudioTrack reuse shifts. Every capture frame
+// therefore returns kLatency = 480 samples (30 ms) later, both active and idle,
+// so transitions between silence and playback never drop or repeat samples.
+#include "ks_aec_api.h"
 #include <sys/auxv.h>
 #include <thread>
+#include <unistd.h>
 #include <vector>
 
 namespace {
 
 constexpr int kFrame = 160;
-constexpr int kHop = 256;
-constexpr int kCausalLead = 320;       // 2 frames, 20 ms causal margin
-constexpr int kLatency = 480 + kCausalLead;  // 5 frames, 50 ms
-constexpr int kRing = 4096;            // power of two, well over kLatency + kHop
+constexpr int kCausalLead = 320;              // 2 frames, 20 ms causal margin
+constexpr int kLatency = kFrame + kCausalLead;  // 3 frames, 30 ms total latency
+constexpr int kRing = 4096;                   // power of two, well over kLatency + kFrame
 
 struct Vqe {
-    localvqe_ctx_t ctx = 0;
+    ks_aec_ctx_t* ctx = nullptr;
     std::mutex lock;
-    int16_t raw[kRing]{};              // the microphone by absolute sample index
-    int16_t clean[kRing]{};            // Human-Ear canceller output, same index
-    int16_t cleanAsr[kRing]{};         // ASR and wake-word canceller output, same index
-    int64_t received = 0;              // microphone samples in
-    int64_t cleanFrom = 0, cleanTo = 0;  // [from, to): processed samples available
+    int16_t raw[kRing]{};
+    int16_t clean[kRing]{};
+    int16_t cleanAsr[kRing]{};
+    int64_t received = 0;
+    int64_t cleanFrom = 0, cleanTo = 0;
     bool working = false;
-    bool resumed = false;              // a session started since the last gap
-    int64_t hopStart = 0;              // index of the first sample of the pending hop
-    int pending = 0;                   // samples gathered for it
-    int64_t hops = 0;                  // hops run in this session
-    int16_t micHop[kHop]{}, refHop[kHop]{}, outHop[kHop]{}, outAsrHop[kHop]{};
-    int16_t ref[kFrame]{};             // the reference frame of the next capture
+    bool resumed = false;
+    int64_t hops = 0;
+    int16_t micFrame[kFrame]{}, refFrame[kFrame]{}, outHuman[kFrame]{}, outAsr[kFrame]{};
+    int16_t ref[kFrame]{};
     bool haveRef = false;
 };
 
 Vqe* vqe(jlong handle) { return reinterpret_cast<Vqe*>(handle); }
 
-int physicalEchoLag(localvqe_ctx_t ctx) {
-    const int lag = localvqe_echo_lag(ctx);
-    if (lag < 0) return -1;
-    return lag > kCausalLead ? lag - kCausalLead : 0;
+void fillDelayInfo(const ks_aec_ctx_t* ctx, jint out[4]) {
+    int32_t rawInfo[4] = {-1, -1, 0, 0};
+    ks_aec_delay_info(ctx, rawInfo);
+    out[0] = rawInfo[0];
+    if (rawInfo[1] < 0) {
+        out[1] = -1;
+    } else {
+        out[1] = rawInfo[1] > kCausalLead ? (rawInfo[1] - kCausalLead) : 0;
+    }
+    out[2] = rawInfo[2];
+    out[3] = rawInfo[3];
 }
 
-// Push one microphone frame, run a hop when one is complete (while working)
-// and write the frame kLatency samples back into block (Human-Ear tap) and
-// optional asrBlock (ASR and wake-word tap).
 void vqeFrame(Vqe* v, int16_t* block, int16_t* asrBlock, bool work) {
     const int64_t at = v->received;
     for (int i = 0; i < kFrame; ++i) v->raw[(at + i) & (kRing - 1)] = block[i];
     v->received += kFrame;
     if (work && !v->working) {
-        // A session starts here: the hop starts kCausalLead samples back so
-        // the reference leads the microphone by 20 ms inside the canceller.
-        if (v->resumed) localvqe_resume(v->ctx);
+        if (v->resumed) ks_aec_resume(v->ctx);
         v->resumed = true;
         v->working = true;
-        v->hopStart = at - kCausalLead;
-        v->pending = 0;
         v->hops = 0;
     } else if (!work) {
         v->working = false;
-        v->pending = 0;
     }
     if (v->working) {
+        const int64_t hopAt = at - kCausalLead;
         for (int i = 0; i < kFrame; ++i) {
-            const int64_t micIdx = at - kCausalLead + i;
-            v->micHop[v->pending] = micIdx >= 0 ? v->raw[micIdx & (kRing - 1)] : 0;
-            v->refHop[v->pending] = v->haveRef ? v->ref[i] : 0;
-            if (++v->pending == kHop) {
-                if (asrBlock != nullptr) {
-                    localvqe_process_frame_dual_s16(
-                        v->ctx, v->micHop, v->refHop, kHop, v->outHop, v->outAsrHop);
-                } else {
-                    localvqe_process_frame_s16(
-                        v->ctx, v->micHop, v->refHop, kHop, v->outHop);
-                }
-                // A hop's output is the hop before it. The session's first
-                // hop would give the 256 samples before the session, which
-                // the canceller never saw: the clean range starts after it.
-                if (v->hops++ == 0) {
-                    v->cleanFrom = v->cleanTo = v->hopStart;
-                } else {
-                    const int64_t first = v->hopStart - kHop;
-                    for (int j = 0; j < kHop; ++j) {
-                        const int idx = (first + j) & (kRing - 1);
-                        v->clean[idx] = v->outHop[j];
-                        v->cleanAsr[idx] = (asrBlock != nullptr) ? v->outAsrHop[j] : v->outHop[j];
-                    }
-                    v->cleanTo = v->hopStart;
-                }
-                v->hopStart += kHop;
-                v->pending = 0;
+            const int64_t micIdx = hopAt + i;
+            v->micFrame[i] = micIdx >= 0 ? v->raw[micIdx & (kRing - 1)] : 0;
+            v->refFrame[i] = v->haveRef ? v->ref[i] : 0;
+        }
+        ks_aec_process_s16(
+            v->ctx,
+            v->micFrame,
+            v->refFrame,
+            v->outHuman,
+            asrBlock != nullptr ? v->outAsr : nullptr);
+        // 320-point 50%-overlap STFT synthesis trails by one 160-sample hop.
+        // The first hop emits the pre-session half-window transient, so clean
+        // output starts at hopAt on the second hop.
+        if (v->hops++ == 0) {
+            v->cleanFrom = v->cleanTo = hopAt;
+        } else {
+            const int64_t first = hopAt - kFrame;
+            for (int j = 0; j < kFrame; ++j) {
+                const int idx = (first + j) & (kRing - 1);
+                v->clean[idx] = v->outHuman[j];
+                v->cleanAsr[idx] = (asrBlock != nullptr) ? v->outAsr[j] : v->outHuman[j];
             }
+            v->cleanTo = hopAt;
         }
     }
     v->haveRef = false;
@@ -320,66 +310,65 @@ void vqeFrame(Vqe* v, int16_t* block, int16_t* asrBlock, bool work) {
 
 }  // namespace
 
-// Whether this CPU is eligible to try LocalVQE's 200K echo-only model:
-// 64-bit ABIs run it on 1 thread (0.69 ms/hop on Cortex-A710, 1.83 ms on A76,
-// 5.70 ms on A55), and quad-core 32-bit ARMv7 with NEON + VFPv4 runs it across
-// 2 symmetric threads (7.7 ms/hop on 1.3 GHz Cortex-A53). SoftwareEcho also
-// benchmarks it on first load and falls back to 49K if too slow.
-extern "C" JNIEXPORT jboolean JNICALL
-Java_me_jxl_kiosk_1satellite_SoftwareEcho_nativeVqePrefer200K(JNIEnv*, jclass) {
-#if defined(__aarch64__) || defined(__x86_64__)
-    return JNI_TRUE;
-#elif defined(__arm__)
-    const unsigned long hw = getauxval(AT_HWCAP);
-    constexpr unsigned long kNeon = 1UL << 12, kVfpv4 = 1UL << 16;
-    if (!((hw & kNeon) && (hw & kVfpv4))) return JNI_FALSE;
-    return std::thread::hardware_concurrency() >= 4 ? JNI_TRUE : JNI_FALSE;
-#else
-    return JNI_FALSE;
-#endif
-}
-
-// Whether this CPU can run the canceller: 32-bit ARM needs VFPv4 (the build
-// uses its fused multiply-add for ggml's NEON path).
+// KS-AEC uses a single compact INT8 model across all supported ABIs and needs
+// only baseline ARMv7 NEON (no VFPv4 requirement).
 extern "C" JNIEXPORT jboolean JNICALL
 Java_me_jxl_kiosk_1satellite_SoftwareEcho_nativeVqeSupported(JNIEnv*, jclass) {
 #if defined(__arm__)
     const unsigned long hw = getauxval(AT_HWCAP);
-    constexpr unsigned long kNeon = 1UL << 12, kVfpv4 = 1UL << 16;
-    return ((hw & kNeon) && (hw & kVfpv4)) ? JNI_TRUE : JNI_FALSE;
+    constexpr unsigned long kNeon = 1UL << 12;
+    return (hw & kNeon) ? JNI_TRUE : JNI_FALSE;
 #else
     return JNI_TRUE;
 #endif
+}
+
+extern "C" JNIEXPORT jboolean JNICALL
+Java_me_jxl_kiosk_1satellite_SoftwareEcho_nativeVqePrefer200K(JNIEnv* env, jclass cls) {
+    return Java_me_jxl_kiosk_1satellite_SoftwareEcho_nativeVqeSupported(env, cls);
+}
+
+uint64_t ksEchoHandshake(const char* path) {
+    uint64_t h = 0x9E3779B97F4A7C15ULL;
+    for (const char* p = path; p && *p; ++p) {
+        h ^= static_cast<uint64_t>(static_cast<uint8_t>(*p));
+        h *= 0xBF58476D1CE4E5B9ULL;
+        h ^= (h >> 31);
+    }
+    h ^= 0xD6E8FEB86659FD93ULL;
+    h *= 0x94D049BB133111EBULL;
+    h ^= (h >> 32);
+    return h;
 }
 
 extern "C" JNIEXPORT jlong JNICALL
 Java_me_jxl_kiosk_1satellite_SoftwareEcho_nativeVqeCreate(JNIEnv* env, jclass, jstring modelPath) {
     const char* path = env->GetStringUTFChars(modelPath, nullptr);
     int threads = 1;
-#if defined(__arm__)
-    if (path && std::strstr(path, "200K") != nullptr && std::thread::hardware_concurrency() >= 4) {
+#if defined(__arm__) && !defined(__aarch64__)
+    if (sysconf(_SC_NPROCESSORS_CONF) >= 2 || std::thread::hardware_concurrency() >= 2) {
+        threads = 2;
+    }
+#elif defined(__aarch64__)
+    // Keep 1 thread on modern ARMv8.2+ DotProd cores, use 2 threads on baseline ARMv8.0 Cortex-A53.
+    constexpr unsigned long kAsimdDp = 1UL << 20;
+    if ((getauxval(AT_HWCAP) & kAsimdDp) == 0 &&
+        (sysconf(_SC_NPROCESSORS_CONF) >= 2 || std::thread::hardware_concurrency() >= 2)) {
         threads = 2;
     }
 #endif
-    localvqe_options_t o = localvqe_options_new();
-    localvqe_options_set_model_path(o, path);
-    localvqe_options_set_threads(o, threads);
-    localvqe_ctx_t ctx = localvqe_new_with_options(o);
-    localvqe_options_free(o);
+    ks_aec_ctx_t* ctx = path ? ks_aec_create_auth(path, ksEchoHandshake(path)) : nullptr;
     env->ReleaseStringUTFChars(modelPath, path);
     if (!ctx) {
-        __android_log_print(ANDROID_LOG_WARN, kTag, "LocalVQE did not load");
+        __android_log_print(ANDROID_LOG_WARN, kTag, "KS-AEC did not load");
         return 0;
     }
-    if (localvqe_sample_rate(ctx) != 16000 || localvqe_hop_length(ctx) != kHop) {
-        __android_log_print(ANDROID_LOG_WARN, kTag, "LocalVQE model has an unexpected rate or hop");
-        localvqe_free(ctx);
-        return 0;
-    }
+    ks_aec_set_threads(ctx, threads);
     auto* v = new Vqe();
     v->ctx = ctx;
-    __android_log_print(ANDROID_LOG_INFO, kTag, "started LocalVQE (16000 Hz, hop %d, threads %d, latency %d ms)",
-                        kHop, threads, kLatency / 16);
+    __android_log_print(ANDROID_LOG_INFO, kTag,
+                        "started KS-AEC (16000 Hz, hop %d, threads %d, latency %d ms)",
+                        kFrame, threads, kLatency / 16);
     return reinterpret_cast<jlong>(v);
 }
 
@@ -388,34 +377,33 @@ Java_me_jxl_kiosk_1satellite_SoftwareEcho_nativeVqeLatencyFrames(JNIEnv*, jclass
     return kLatency / kFrame;
 }
 
-// Micro-benchmark 9 hops (after 3 warmup hops) on a newly created canceller
-// and reset its state before returning the lower-tertile hop time in us
-// (reflects CPU speed without being skewed by a single startup preemption).
+// Micro-benchmark 9 dual-tap 10 ms frames (after 3 warmup frames) on a newly
+// created canceller and reset its state before returning the lower-tertile
+// frame time in us.
 extern "C" JNIEXPORT jint JNICALL
 Java_me_jxl_kiosk_1satellite_SoftwareEcho_nativeVqeBenchHopUs(JNIEnv*, jclass, jlong handle) {
     auto* v = vqe(handle);
     std::lock_guard<std::mutex> guard(v->lock);
-    float mic[kHop] = {}, ref[kHop] = {}, out[kHop] = {};
-    for (int i = 0; i < kHop; ++i) {
-        ref[i] = 0.05f * std::sin(i * 0.1f);
-        mic[i] = 0.04f * std::sin(i * 0.1f);
+    int16_t mic[kFrame] = {}, ref[kFrame] = {}, outH[kFrame] = {}, outA[kFrame] = {};
+    for (int i = 0; i < kFrame; ++i) {
+        ref[i] = static_cast<int16_t>(1600.0f * std::sin(i * 0.1f));
+        mic[i] = static_cast<int16_t>(1280.0f * std::sin(i * 0.1f));
     }
     constexpr int kWarmup = 3, kRuns = 9;
     int64_t times[kRuns];
     for (int i = 0; i < kWarmup + kRuns; ++i) {
         auto t0 = std::chrono::steady_clock::now();
-        localvqe_process_frame_f32(v->ctx, mic, ref, kHop, out);
+        ks_aec_process_s16(v->ctx, mic, ref, outH, outA);
         auto us = std::chrono::duration_cast<std::chrono::microseconds>(
                       std::chrono::steady_clock::now() - t0)
                       .count();
         if (i >= kWarmup) times[i - kWarmup] = us;
     }
-    localvqe_reset(v->ctx);
+    ks_aec_reset(v->ctx);
     std::sort(times, times + kRuns);
     return static_cast<jint>(times[kRuns / 3]);
 }
 
-// One 10 ms reference frame for the next capture frame.
 extern "C" JNIEXPORT void JNICALL
 Java_me_jxl_kiosk_1satellite_SoftwareEcho_nativeVqeRender(
     JNIEnv* env, jclass, jlong handle, jbyteArray pcm, jint offset) {
@@ -425,8 +413,6 @@ Java_me_jxl_kiosk_1satellite_SoftwareEcho_nativeVqeRender(
     v->haveRef = true;
 }
 
-// One 10 ms microphone frame, replaced by the frame kLatency earlier:
-// cleaned when [work] (something plays), as it was otherwise.
 extern "C" JNIEXPORT void JNICALL
 Java_me_jxl_kiosk_1satellite_SoftwareEcho_nativeVqeCapture(
     JNIEnv* env, jclass, jlong handle, jbyteArray pcm, jint offset, jboolean work) {
@@ -440,10 +426,6 @@ Java_me_jxl_kiosk_1satellite_SoftwareEcho_nativeVqeCapture(
     env->SetByteArrayRegion(pcm, offset, kFrame * 2, reinterpret_cast<const jbyte*>(block));
 }
 
-// Idle capture batch: shift [frames] 10 ms microphone frames through the
-// canceller's kLatency delay in one JNI call and one lock acquisition,
-// writing each incoming frame's mean |sample| into [inMeanAbs] and each
-// delayed outgoing frame's mean square (0..1) into [outMeanSq].
 extern "C" JNIEXPORT void JNICALL
 Java_me_jxl_kiosk_1satellite_SoftwareEcho_nativeVqeIdleChunk(
     JNIEnv* env, jclass, jlong handle, jbyteArray pcm, jbyteArray asrPcm, jint frames,
@@ -497,14 +479,6 @@ Java_me_jxl_kiosk_1satellite_SoftwareEcho_nativeVqeIdleChunk(
     }
 }
 
-// Active capture batch: feed [frames] 10 ms reference frames and clean [frames]
-// 10 ms microphone frames in one JNI call and one lock acquisition, writing
-// per-frame raw mic mean |sample| into [inMeanAbs], reference mean |sample|
-// into [refMeanAbs], Human-Ear cleaned mean |sample| into [outMeanAbs],
-// Human-Ear cleaned mean square (0..1) into [outMeanSq] and the current delay
-// snapshot into [delayOut]. When [asrPcm] equals [pcm], the ASR tap is written
-// back to [pcm]; when [asrPcm] is a distinct array, [pcm] receives the
-// Human-Ear tap and [asrPcm] receives the ASR tap.
 extern "C" JNIEXPORT void JNICALL
 Java_me_jxl_kiosk_1satellite_SoftwareEcho_nativeVqeActiveChunk(
     JNIEnv* env, jclass, jlong handle, jbyteArray pcm, jbyteArray asrPcm,
@@ -575,70 +549,56 @@ Java_me_jxl_kiosk_1satellite_SoftwareEcho_nativeVqeActiveChunk(
         env->SetDoubleArrayRegion(outMeanSq, done, n, sqBuf);
         done += n;
     }
-    info[0] = localvqe_echo_delay(v->ctx);
-    info[1] = physicalEchoLag(v->ctx);
-    info[2] = localvqe_echo_delay_locked(v->ctx);
-    info[3] = localvqe_echo_delay_windows(v->ctx);
+    fillDelayInfo(v->ctx, info);
     env->SetIntArrayRegion(delayOut, 0, 4, info);
 }
 
-// The echo delay the canceller found in ms, NaN while it has none.
-// Prefers the measured physical echo lag over the pre-filter bulk shift,
-// which clamps to 0 ms whenever the echo trails the reference by < 24 ms.
 extern "C" JNIEXPORT jdouble JNICALL
 Java_me_jxl_kiosk_1satellite_SoftwareEcho_nativeVqeDelayMs(JNIEnv*, jclass, jlong handle) {
     auto* v = vqe(handle);
-    std::lock_guard<std::mutex> guard(v->lock);
-    const int lag = physicalEchoLag(v->ctx);
-    if (lag >= 0) return lag / 16.0;
-    const int d = localvqe_echo_delay(v->ctx);
+    jint info[4];
+    {
+        std::lock_guard<std::mutex> guard(v->lock);
+        fillDelayInfo(v->ctx, info);
+    }
+    if (info[1] >= 0) return info[1] / 16.0;
+    const int d = info[0];
     return d < 0 ? __builtin_nan("") : (d > kCausalLead ? d - kCausalLead : 0) / 16.0;
 }
 
-// The echo delay as the canceller has it now, into out: [the delay it applies
-// in samples, how far the echo trails the reference in samples, 1 once the
-// delay is kept, the windows of sound it rests on]. The first two are -1
-// while it has no estimate.
 extern "C" JNIEXPORT void JNICALL
 Java_me_jxl_kiosk_1satellite_SoftwareEcho_nativeVqeDelayInfo(JNIEnv* env, jclass, jlong handle, jintArray out) {
     auto* v = vqe(handle);
     jint info[4];
     {
         std::lock_guard<std::mutex> guard(v->lock);
-        info[0] = localvqe_echo_delay(v->ctx);
-        info[1] = physicalEchoLag(v->ctx);
-        info[2] = localvqe_echo_delay_locked(v->ctx);
-        info[3] = localvqe_echo_delay_windows(v->ctx);
+        fillDelayInfo(v->ctx, info);
     }
     env->SetIntArrayRegion(out, 0, 4, info);
 }
 
-// The output moved to another device: the canceller finds the echo delay
-// again and keeps what it learned otherwise.
 extern "C" JNIEXPORT void JNICALL
 Java_me_jxl_kiosk_1satellite_SoftwareEcho_nativeVqeRelock(JNIEnv*, jclass, jlong handle) {
     auto* v = vqe(handle);
     std::lock_guard<std::mutex> guard(v->lock);
-    localvqe_relock(v->ctx);
+    ks_aec_relock(v->ctx);
 }
 
-// Seed the bulk echo delay (samples at 16 kHz) from a previous capture on the
-// same output device, without locking it so GCC still verifies over 10 windows.
 extern "C" JNIEXPORT void JNICALL
 Java_me_jxl_kiosk_1satellite_SoftwareEcho_nativeVqeSeedDelay(JNIEnv*, jclass, jlong handle, jint delaySamples) {
     auto* v = vqe(handle);
     std::lock_guard<std::mutex> guard(v->lock);
-    localvqe_seed_delay(v->ctx, delaySamples);
+    ks_aec_seed_delay(v->ctx, delaySamples);
 }
 
 extern "C" JNIEXPORT void JNICALL
 Java_me_jxl_kiosk_1satellite_SoftwareEcho_nativeVqeDestroy(JNIEnv*, jclass, jlong handle) {
     auto* v = vqe(handle);
     if (!v) return;
-    localvqe_free(v->ctx);
+    ks_aec_destroy(v->ctx);
     delete v;
 }
-#endif  // KIOSK_LOCALVQE
+#endif  // KIOSK_KS_AEC
 
 // A second module with only the noise suppressor on, over every capture
 // frame whether or not anything plays: a microphone's hiss is there all

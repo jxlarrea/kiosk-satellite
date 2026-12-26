@@ -7,6 +7,9 @@ All notable changes to Kiosk Satellite are documented here. Full release notes f
 ### Added
 - **Name size and alignment on the Mini graph card (#2152).** The size of the card's name could only be changed with the card's text scale, which also changes the value and the time labels. **Name size** under **Graph** now sets it alone, from 50 to 200 %. With **Value beside name** on, **Name alignment** lines up the name with the top of the value instead of the bottom. Existing cards look the same. See [Mini graphs](https://github.com/jxlarrea/kiosk-satellite/blob/main/docs/native-dashboards.md#mini-graphs).
 
+### Changed
+- **KS-AEC software echo cancellation engine.** Software echo cancellation now runs on KS-AEC instead of LocalVQE's GTCRN models under **Settings > Screen & Audio > Echo cancellation method**. KS-AEC combines a 10 ms adaptive Kalman and nonlinear speaker-harmonic DSP front-end with a single 1.1 MB INT8 dual-head neural model, delivering a phoneme-preserving tap strictly for wake word detection alongside a dedicated pitch-harmonic voice tap for Assist, Voice Match, realtime conversations, intercom calls, plugins and the RTSP stream. Native 10 ms framing lowers capture latency from 50 ms to 30 ms, reduces bundled model assets from 5.1 MB to 1.1 MB and supports 32-bit ARMv7 NEON devices without VFPv4 in addition to 64-bit processors. See [Echo Cancellation](https://github.com/jxlarrea/kiosk-satellite/blob/main/docs/microphone.md#echo-cancellation).
+
 ### Fixed
 - **Card content cut to rounded corners in the Notebook skin (#2151).** The ink outline of a Notebook card is square, but what filled the card was cut to rounded corners and showed a little past the lines. Content now fills the card up to the ink. This covers plugin cards and the Camera, Map and Pill cards. The progress bar of the Mini media player now lies on the ink instead of under it.
 

@@ -25,7 +25,7 @@
   "screenAudioCaptureRawMicrophone": "Необроблений сигнал мікрофона (за замовчуванням)",
   "screenAudioCaptureVoiceCommunication": "Голосовий зв'язок",
   "settingMicEchoCancellationMethodTitle": "Метод ехопоглинання",
-  "settingMicEchoCancellationMethodDescription": "Автоматично перевіряє GTCRN, поки кіоск відтворює звуки, і перемикається на AEC3, якщо лишається забагато відлуння. Виберіть Автоматично, щоб повторити перевірку.",
-  "screenAudioEchoMethodGtcrnDetected": "GTCRN (виявлено)",
+  "settingMicEchoCancellationMethodDescription": "Автоматично перевіряє KS-AEC, поки кіоск відтворює звуки, і перемикається на AEC3, якщо лишається забагато відлуння. Виберіть Автоматично, щоб повторити перевірку.",
+  "screenAudioEchoMethodGtcrnDetected": "KS-AEC (виявлено)",
   "screenAudioEchoMethodAec3Detected": "AEC3 (виявлено)"
 }

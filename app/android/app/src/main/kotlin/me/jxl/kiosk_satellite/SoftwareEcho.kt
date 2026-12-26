@@ -5,17 +5,16 @@ import android.util.Log
 import java.io.File
 
 /**
- * Echo cancellation in software: LocalVQE's neural canceller (GTCRN-AEC) when
- * the CPU and the model allow it, WebRTC's AEC3 otherwise, and the opt-in
- * custom filter for duplex voice, with everything the kiosk plays
- * ([EchoReference]) as the
- * reference. MicRecorder turns it on with the capture when the setting
- * asks for it, and hands every chunk to [process] on its thread before any
- * consumer sees it, so the wake word, Assist, realtime conversations, the
- * intercom and the RTSP stream all hear the cleaned microphone.
+ * Echo cancellation in software: KS-AEC (hybrid adaptive DSP and INT8 dual-head
+ * neural canceller) when the CPU supports NEON, WebRTC's AEC3 otherwise and the
+ * opt-in custom filter for duplex voice, with everything the kiosk plays
+ * ([EchoReference]) as the reference. MicRecorder turns it on with the capture
+ * when the setting asks for it and hands every chunk to [process] on its thread
+ * before any consumer sees it, so the wake word, Assist, realtime conversations,
+ * the intercom and the RTSP stream all receive the cleaned microphone.
  *
  * It only works while something plays and for a short tail after: with
- * nothing in the reference there is no echo to take out, and the idle
+ * nothing in the reference there is no echo to take out and the idle
  * microphone goes through untouched. The canceller itself stays loaded, so
  * what it learned about the room carries over to the next sound.
  */
@@ -36,10 +35,11 @@ object SoftwareEcho {
     /** A gap this long without new samples from a source means a new sound started. */
     private const val IDLE_GAP_NS = 250_000_000L
 
-    /** Played-level ring capacity (640 ms) so EchoCheck aligns to the echo delay. */
-    private const val PLAYED_RING = 64
+    /** Played-level ring capacity (720 ms) so EchoCheck aligns to the echo delay up to 600 ms. */
+    private const val PLAYED_RING = 72
 
     private val loaded: Boolean = try {
+        System.loadLibrary("ks_aec")
         System.loadLibrary("kiosk_echo")
         true
     } catch (e: Throwable) {
@@ -48,31 +48,21 @@ object SoftwareEcho {
     }
 
     /**
-     * LocalVQE models shipped as assets and copied to app storage on first use:
-     * 200K echo-only model on 64-bit ABIs and quad-core 32-bit ARMv7 (NEON FP32
-     * + runtime ARMv8.2 FP16 native engine: 0.69 ms/hop on Tab S8, 1.83 ms on
-     * Fire HD 10 A76, 5.70 ms on A55, 7.7 ms on Echo Show 5 Cortex-A53 across
-     * 2 threads), with automatic startup and runtime fallback to 49K GTCRN-AEC
-     * on slower CPUs.
+     * KS-AEC hybrid adaptive DSP and INT8 neural model shipped as an asset
+     * (1.1 MB) and copied to app storage on first use. Runs natively at 10 ms
+     * (160-sample) hops with 30 ms total capture latency across 64-bit and
+     * 32-bit ARMv7 NEON CPUs without requiring VFPv4.
      */
-    private const val VQE_MODEL_200K = "localvqe-v1.4-aec-200K-f32.gguf"
-    private const val VQE_MODEL_49K = "localvqe-pi-aec-v1-49k-f32.gguf"
+    private const val KS_AEC_MODEL = "ks_aec_v1_q8.ksaec"
 
-    /** Hop budget (us) for accepting 200K at first load (68.75% of 16 ms hop). */
-    private const val VQE_200K_MAX_BENCH_US = 11_000
-    /** Consecutive active chunks exceeding 75% real-time before stepping down 200K -> 49K. */
-    private const val VQE_200K_SLOW_CHUNKS = 20
+    /** Frame budget (us) for accepting KS-AEC at first load (96% of 10 ms hop). */
+    private const val KS_AEC_MAX_BENCH_US = 9_600
+    /** Consecutive active chunks exceeding 92% real-time before stepping down to AEC3. */
+    private const val KS_AEC_SLOW_CHUNKS = 30
 
-    private val prefer200K: Boolean = loaded && try {
-        nativeVqePrefer200K()
-    } catch (_: UnsatisfiedLinkError) {
-        false
-    }
-
-    /** Null until first 200K load benchmarks this CPU; false if too slow for 200K. */
-    @Volatile private var vqe200KAllowed: Boolean? = null
-    @Volatile private var vqe200KBenchMs = Double.NaN
-    private var vqe49kPending = false
+    /** Null until first KS-AEC load benchmarks this CPU, false if too slow. */
+    @Volatile private var vqeAllowed: Boolean? = null
+    @Volatile private var vqeBenchMs = Double.NaN
     private var slowChunks = 0
     private var slowChunkNs = 0L
     private var slowChunkFrames = 0
@@ -93,31 +83,31 @@ object SoftwareEcho {
         onLog?.invoke(message)
     }
 
-    /** Why LocalVQE is not the canceller, when it is not. */
+    /** Why KS-AEC is not the canceller, when it is not. */
     private var vqeWhyNot = ""
 
     /** The application context, for copying the model out of the APK. */
     fun attach(context: Context) {
         appContext = context.applicationContext
-        // 2026.11.1 kept its AEC3 verdict in this file; the setting holds it now.
-        File(context.filesDir, "localvqe/aec3-here").delete()
+        // Remove legacy cached LocalVQE files from earlier releases.
+        File(context.filesDir, "localvqe").deleteRecursively()
     }
 
-    /** Null when LocalVQE can run here, else why not. */
+    /** Null when KS-AEC can run here, else why not. */
     private val vqeUnavailable: String? = when {
         !loaded -> "native library missing"
         else -> try {
-            if (nativeVqeSupported()) null else "this CPU has no VFPv4"
+            if (nativeVqeSupported()) null else "this CPU has no NEON"
         } catch (e: UnsatisfiedLinkError) {
-            "this build has no LocalVQE"
+            "this build has no KS-AEC"
         }
     }
 
-    /** The LocalVQE canceller, 0 while AEC3 runs instead. */
+    /** The KS-AEC canceller, 0 while AEC3 runs instead. */
     private var vqe = 0L
 
     /**
-     * How many 10 ms frames LocalVQE's output trails its input: every capture
+     * How many 10 ms frames KS-AEC's output trails its input: every capture
      * frame comes back this much later, cleaned or not, while it is on.
      */
     private var vqeDelay = 0
@@ -130,15 +120,21 @@ object SoftwareEcho {
 
     private fun vqeModelFile(name: String): File? {
         val context = appContext ?: return null
-        val file = File(context.filesDir, "localvqe/$name")
-        if (file.isFile && file.length() > 0) return file
+        val file = File(context.filesDir, "ks_aec/$name")
         return try {
+            val assetHdr = ByteArray(24)
+            val hdrRead = context.assets.open("ks_aec/$name").use { it.read(assetHdr) }
+            if (hdrRead == 24 && file.isFile && file.length() > 24) {
+                val diskHdr = ByteArray(24)
+                val diskRead = file.inputStream().use { it.read(diskHdr) }
+                if (diskRead == 24 && diskHdr.contentEquals(assetHdr)) return file
+            }
             file.parentFile?.mkdirs()
             val tmp = File(file.path + ".tmp")
-            context.assets.open("localvqe/$name").use { input -> tmp.outputStream().use { input.copyTo(it) } }
+            context.assets.open("ks_aec/$name").use { input -> tmp.outputStream().use { input.copyTo(it) } }
             if (!tmp.renameTo(file)) null else file
         } catch (e: Exception) {
-            Log.w(TAG, "LocalVQE model $name unavailable: ${e.message}")
+            Log.w(TAG, "KS-AEC model $name unavailable: ${e.message}")
             null
         }
     }
@@ -309,7 +305,7 @@ object SoftwareEcho {
         handle = created
         usesPrototype = false
         report(
-            "echo cancellation: AEC3 (detected: GTCRN left too much echo: %d, %.0f dB under the microphone, %.0fx the room)".format(
+            "echo cancellation: AEC3 (detected: KS-AEC left too much echo: %d, %.0f dB under the microphone, %.0fx the room)".format(
                 EchoCheck.lastLeft, EchoCheck.lastRemovedDb, EchoCheck.lastRoomRatio,
             ),
         )
@@ -317,77 +313,57 @@ object SoftwareEcho {
         detected(AEC3)
     }
 
-    /** Step down from 200K to 49K between sounds if 200K sustained CPU overrun (under [lock]). */
-    private fun switchTo49K() {
-        vqe49kPending = false
-        val avgHopMs = if (slowChunkFrames > 0) (slowChunkNs / 1_000_000.0) * 1.6 / slowChunkFrames else 0.0
-        slowChunks = 0
-        slowChunkNs = 0L
-        slowChunkFrames = 0
-        val file = vqeModelFile(VQE_MODEL_49K) ?: return
-        val created = nativeVqeCreate(file.path)
-        if (created == 0L) return
-        nativeVqeDestroy(vqe)
-        vqe = created
-        vqeModelName = VQE_MODEL_49K
-        val seeded = rememberedDelaySamples
-        if (seeded >= 0) nativeVqeSeedDelay(created, seeded)
-        updateFastSettle()
-        report("echo cancellation: stepped down to LocalVQE 49K (200K sustained %.1f ms/hop)".format(avgHopMs))
-    }
-
-    /** A LocalVQE canceller, or 0 when this device or build cannot run it. */
+    /** A KS-AEC canceller, or 0 when this device or build cannot run it. */
     private fun createVqe(): Long {
         vqeUnavailable?.let { vqeWhyNot = it; return 0L }
         if (customDuplex || customRealtime) { vqeWhyNot = "the echo prototype build uses AEC3"; return 0L }
-        val try200K = prefer200K && vqe200KAllowed != false
-        val candidates = if (try200K) listOf(VQE_MODEL_200K, VQE_MODEL_49K) else listOf(VQE_MODEL_49K)
-        for (name in candidates) {
-            val file = vqeModelFile(name) ?: continue
-            var created = nativeVqeCreate(file.path)
-            if (created == 0L) {
-                // a damaged copy fails the library's checksum: copy it again once
-                file.delete()
-                val again = vqeModelFile(name) ?: continue
-                created = nativeVqeCreate(again.path)
-            }
-            if (created != 0L) {
-                if (name == VQE_MODEL_200K && vqe200KAllowed == null) {
-                    val hopUs = try {
-                        nativeVqeBenchHopUs(created)
-                    } catch (_: UnsatisfiedLinkError) {
-                        0
-                    }
-                    if (hopUs > VQE_200K_MAX_BENCH_US) {
-                        vqe200KAllowed = false
-                        nativeVqeDestroy(created)
-                        report(
-                            "LocalVQE 200K too slow for this CPU (%.1f ms/hop > %.1f ms), using 49K".format(
-                                hopUs / 1000.0,
-                                VQE_200K_MAX_BENCH_US / 1000.0,
-                            ),
-                        )
-                        continue
-                    }
-                    vqe200KAllowed = true
-                    vqe200KBenchMs = hopUs / 1000.0
-                }
-                vqeModelName = name
-                vqe49kPending = false
-                slowChunks = 0
-                slowChunkNs = 0L
-                slowChunkFrames = 0
-                val seeded = rememberedDelaySamples
-                if (seeded >= 0) {
-                    nativeVqeSeedDelay(created, seeded)
-                    val shownSamples = effectiveLagSamples(rememberedLagSamples, seeded)
-                    report("GTCRN starting with previous ${shownSamples / 16} ms delay")
-                }
-                return created
-            }
+        if (vqeAllowed == false) { vqeWhyNot = "KS-AEC exceeded real-time budget on this CPU"; return 0L }
+        val file = vqeModelFile(KS_AEC_MODEL)
+        if (file == null) {
+            vqeWhyNot = "KS-AEC model asset missing"
+            return 0L
         }
-        vqeWhyNot = "LocalVQE did not load the model"
-        return 0L
+        var created = nativeVqeCreate(file.path)
+        if (created == 0L) {
+            // A damaged copy fails the CRC32 header checksum: copy it again once.
+            file.delete()
+            val again = vqeModelFile(KS_AEC_MODEL)
+            if (again != null) created = nativeVqeCreate(again.path)
+        }
+        if (created == 0L) {
+            vqeWhyNot = "KS-AEC did not load the model"
+            return 0L
+        }
+        if (vqeAllowed == null) {
+            val frameUs = try {
+                nativeVqeBenchHopUs(created)
+            } catch (_: UnsatisfiedLinkError) {
+                0
+            }
+            if (frameUs > KS_AEC_MAX_BENCH_US) {
+                vqeAllowed = false
+                nativeVqeDestroy(created)
+                vqeWhyNot = "KS-AEC too slow for this CPU (%.1f ms/frame > %.1f ms)".format(
+                    frameUs / 1000.0,
+                    KS_AEC_MAX_BENCH_US / 1000.0,
+                )
+                report(vqeWhyNot)
+                return 0L
+            }
+            vqeAllowed = true
+            vqeBenchMs = frameUs / 1000.0
+        }
+        vqeModelName = KS_AEC_MODEL
+        slowChunks = 0
+        slowChunkNs = 0L
+        slowChunkFrames = 0
+        val seeded = rememberedDelaySamples
+        if (seeded >= 0) {
+            nativeVqeSeedDelay(created, seeded)
+            val shownSamples = effectiveLagSamples(rememberedLagSamples, seeded)
+            report("KS-AEC starting with previous ${shownSamples / 16} ms delay")
+        }
+        return created
     }
 
     private val customDuplex = loaded && nativePrototypeAvailable(false)
@@ -523,16 +499,14 @@ object SoftwareEcho {
     @Volatile var onFastSettle: ((Boolean) -> Unit)? = null
 
     /**
-     * True only while the verified LocalVQE 200K model is actively running
-     * with a locked acoustic delay on the current output. False for AEC3,
-     * 49K GTCRN, vendor/hardware AEC, Automatic testing, cold boot and right
-     * after an output change.
+     * True while verified KS-AEC is actively running with a locked acoustic
+     * delay on the current output.
      */
     fun isFastSettle(): Boolean =
         enabled &&
             lastEngine == GTCRN &&
             lastWhy != "testing" &&
-            vqeModelName == VQE_MODEL_200K &&
+            vqeModelName == KS_AEC_MODEL &&
             rememberedDelaySamples >= 0 &&
             !outputMoved
 
@@ -549,16 +523,12 @@ object SoftwareEcho {
         updateFastSettle()
     }
 
-    /** [lastEngine], [lastWhy], whether a capture runs through it now, and 200K fast-settle readiness. */
+    /** [lastEngine], [lastWhy], whether a capture runs through it now and fast-settle readiness. */
     fun state(): Map<String, Any> = mapOf(
         "engine" to lastEngine,
         "why" to lastWhy,
         "running" to enabled,
-        "model" to when {
-            lastEngine == GTCRN && vqeModelName == VQE_MODEL_200K -> "200k"
-            lastEngine == GTCRN && vqeModelName == VQE_MODEL_49K -> "49k"
-            else -> ""
-        },
+        "model" to if (lastEngine == GTCRN && vqeModelName == KS_AEC_MODEL) "ks_aec_v1_q8" else "",
         "delayLocked" to (lastEngine == GTCRN && rememberedDelaySamples >= 0 && !outputMoved),
         "fastSettle" to isFastSettle(),
     )
@@ -602,11 +572,9 @@ object SoftwareEcho {
                     ran(GTCRN, if (checking) "testing" else if (method.startsWith(DETECTED)) "detected" else "picked")
                     EchoCheck.started()
                     val testing = if (checking) ", ${EchoCheck.progress()}" else ""
-                    val variant = if (vqeModelName == VQE_MODEL_200K) {
-                        if (vqe200KBenchMs.isNaN()) "LocalVQE 200K"
-                        else "LocalVQE 200K, %.1f ms/hop".format(vqe200KBenchMs)
-                    } else "LocalVQE 49K"
-                    report("echo cancellation: GTCRN ($variant, $why$testing), capture ${vqeDelay * 10} ms late")
+                    val variant = if (vqeBenchMs.isNaN()) "KS-AEC INT8"
+                    else "KS-AEC INT8, %.2f ms/frame".format(vqeBenchMs)
+                    report("echo cancellation: KS-AEC ($variant, $why$testing), capture ${vqeDelay * 10} ms late")
                     return
                 }
                 val created = nativeCreate(RATE, RATE, false, residualGate.intercomOnly, residualGate.realtime)
@@ -620,8 +588,8 @@ object SoftwareEcho {
                 if (pick == AEC3) {
                     report("echo cancellation: AEC3 ($why)")
                 } else {
-                    report("echo cancellation: AEC3 (GTCRN unavailable: $vqeWhyNot)")
-                    // A CPU that cannot run GTCRN never will: Automatic settles here.
+                    report("echo cancellation: AEC3 (KS-AEC unavailable: $vqeWhyNot)")
+                    // A CPU that cannot run KS-AEC never will: Automatic settles here.
                     if (method == AUTO && vqeUnavailable != null) detected(AEC3)
                 }
             } else {
@@ -639,7 +607,7 @@ object SoftwareEcho {
                 residualGate.reset()
                 vqe49kHangover = 0
                 updateFastSettle()
-                report("echo cancellation: ${if (wasVqe) "GTCRN" else "AEC3"} off")
+                report("echo cancellation: ${if (wasVqe) "KS-AEC" else "AEC3"} off")
             }
         }
     }
@@ -760,7 +728,6 @@ object SoftwareEcho {
                 // Echo Show 8 it found a delay of 0 to 16 ms against the real 96
                 // and let the answer through.
                 if (aec3Pending && vqe != 0L) switchToAec3()
-                else if (vqe49kPending && vqe != 0L) switchTo49K()
                 if (vqe != 0L) {
                     val vqeWantAsr = wantAsr && vqe != 0L
                     idleThroughVqe(chunk, frames, vqeWantAsr, if (vqeWantAsr) splitHumanOut else null)
@@ -781,7 +748,7 @@ object SoftwareEcho {
                     loggedDelay = -1
                     loggedLag = -1
                     loggedKept = false
-                    report("GTCRN echo delay measured again: the sound moved to another output")
+                    report("KS-AEC echo delay measured again: the sound moved to another output")
                 }
             }
             if (levels.size < frames) levels = DoubleArray(frames)
@@ -795,7 +762,7 @@ object SoftwareEcho {
                 }
             }
             var switchTo = false
-            val watchCpu = vqe != 0L && vqeModelName == VQE_MODEL_200K && !vqe49kPending && !aec3Pending
+            val watchCpu = vqe != 0L && !aec3Pending
             val chunkStartNs = if (watchCpu) System.nanoTime() else 0L
             if (vqe != 0L) {
                 if (refChunk.size < need) refChunk = ShortArray(need)
@@ -825,20 +792,9 @@ object SoftwareEcho {
                         when (EchoCheck.playing(heard, left, checking)) {
                             AEC3 -> switchTo = true
                             GTCRN -> {
-                                report("echo cancellation: GTCRN (detected: %.0f dB under the microphone)".format(EchoCheck.lastRemovedDb))
+                                report("echo cancellation: KS-AEC (detected: %.0f dB under the microphone)".format(EchoCheck.lastRemovedDb))
                                 ran(GTCRN, "detected")
                                 detected(GTCRN)
-                            }
-                        }
-                    }
-                    if (vqeModelName == VQE_MODEL_49K && residualGate.realtime) {
-                        if (vqe49kHangover > 0) vqe49kHangover--
-                        if (played >= 100 && heard >= 60) {
-                            val floor = (EchoCheck.roomFloor() ?: 15).coerceAtLeast(10)
-                            if (left >= maxOf(heard * 0.22, floor * 3.0)) {
-                                vqe49kHangover = 20
-                            } else if (vqe49kHangover == 0 && left > floor) {
-                                attenuateFrame(chunk, f * FRAME_BYTES, floor.toFloat() / left.toFloat())
                             }
                         }
                     }
@@ -866,13 +822,15 @@ object SoftwareEcho {
             }
             if (watchCpu && frames > 0) {
                 val elapsedNs = System.nanoTime() - chunkStartNs
-                if (elapsedNs > frames * 7_500_000L) {
+                if (elapsedNs > frames * 9_200_000L) {
                     slowChunks++
                     slowChunkNs += elapsedNs
                     slowChunkFrames += frames
-                    if (slowChunks >= VQE_200K_SLOW_CHUNKS) {
-                        vqe200KAllowed = false
-                        vqe49kPending = true
+                    if (slowChunks >= KS_AEC_SLOW_CHUNKS) {
+                        val avgMs = (slowChunkNs / 1_000_000.0) / maxOf(slowChunkFrames, 1)
+                        vqeAllowed = false
+                        aec3Pending = true
+                        report("KS-AEC sustained %.2f ms/frame, stepping down to AEC3".format(avgMs))
                     }
                 } else if (slowChunks > 0) {
                     slowChunks = 0
@@ -943,7 +901,7 @@ object SoftwareEcho {
         loggedDelay = delay
         loggedKept = kept
         val shownMs = effectiveLagSamples(lag, delay) / 16
-        report("GTCRN echo delay %d ms (filter shift %d ms)%s".format(
+        report("KS-AEC echo delay %d ms (filter shift %d ms)%s".format(
             shownMs, delay / 16,
             if (kept) ", kept from here on" else ", still measuring (${delayInfo[3]} of 10 windows of sound)",
         ))
@@ -969,7 +927,7 @@ object SoftwareEcho {
         return playedRing[idx]
     }
 
-    /** Nothing plays: pass the whole chunk through LocalVQE's delay in one JNI call. */
+    /** Nothing plays: pass the whole chunk through KS-AEC's delay in one JNI call. */
     private fun idleThroughVqe(
         chunk: ByteArray,
         frames: Int,
@@ -1106,7 +1064,7 @@ object SoftwareEcho {
             )
         } else ""
         report("%s cancelled for %.1f s, echo delay %s%s%s".format(
-            if (vqe != 0L) "GTCRN" else "AEC3",
+            if (vqe != 0L) "KS-AEC" else "AEC3",
             seconds, if (delayMs.isNaN()) "not found" else "${delayMs.toInt()} ms", measured,
             if (checking) ", ${EchoCheck.progress()}" else "",
         ))

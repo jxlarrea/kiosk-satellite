@@ -1,10 +1,17 @@
 import 'package:flutter/services.dart';
 
+/// Paired 16 kHz mono PCM16 chunks from native capture: [pcm] is the clean
+/// human-ear voice tap (Assist STT, Voice Match, pre-roll, RTSP and plugins)
+/// and [wake] is the phoneme-preserving wake-word detector tap (identical to
+/// [pcm] when single-tap cancellation or raw capture is active).
+typedef DualMicChunk = ({Uint8List pcm, Uint8List wake});
+
 /// Dart side of the native 16 kHz mono PCM16 microphone stream (Android
 /// `MicRecorder`, EventChannel `kiosk_satellite/mic`).
 ///
 /// Listening starts capture; cancelling the subscription stops it and releases
-/// the mic. Each event is a chunk of little-endian 16-bit PCM bytes.
+/// the mic. Each event is either a single chunk of little-endian 16-bit PCM
+/// bytes or a 2-element list `[cleanPcm, wakePcm]` when KS-AEC dual-tap runs.
 class NativeMic {
   static const _channel = EventChannel('kiosk_satellite/mic');
 
@@ -37,10 +44,10 @@ class NativeMic {
   /// 'auto:aec3').
   static String echoMethod = 'auto';
 
-  /// True only when verified 64-bit LocalVQE 200K is actively running with a
-  /// locked acoustic delay on the current output (pushed by AudioRoutingManager).
-  /// False for AEC3, 32-bit 49K GTCRN, vendor AEC, Automatic testing, and
-  /// cold-boot / post-output-change before delay lock.
+  /// True only when verified KS-AEC is actively running with a locked
+  /// acoustic delay on the current output (pushed by AudioRoutingManager).
+  /// False for AEC3, vendor AEC, Automatic testing and cold-boot or
+  /// post-output-change starts before delay lock.
   static bool fastEchoSettle = false;
 
   /// WebRTC's noise suppressor over the capture.
@@ -79,7 +86,22 @@ class NativeMic {
     }
   }
 
-  Stream<Uint8List> stream() => _channel
+  /// Decodes a single-tap [Uint8List] event (Realtime, Intercom, AEC3 or raw
+  /// mic) or a dual-tap 2-element list `[cleanPcm, wakePcm]` from `EventChannel`.
+  /// Must check `is Uint8List` before `is List` because `Uint8List` implements
+  /// `List<int>` in Dart.
+  static DualMicChunk decodeEvent(Object? e) {
+    if (e is Uint8List) {
+      return (pcm: e, wake: e);
+    }
+    if (e is List && e.length >= 2 && e[0] is Uint8List && e[1] is Uint8List) {
+      return (pcm: e[0] as Uint8List, wake: e[1] as Uint8List);
+    }
+    final bytes = e as Uint8List;
+    return (pcm: bytes, wake: bytes);
+  }
+
+  Stream<DualMicChunk> dualStream() => _channel
       .receiveBroadcastStream({
         if (deviceSelector.isNotEmpty) 'device': deviceSelector,
         'source': captureMode,
@@ -100,5 +122,7 @@ class NativeMic {
         if (warning is String) onWarning?.call(warning);
         return false;
       })
-      .map((e) => e as Uint8List);
+      .map(decodeEvent);
+
+  Stream<Uint8List> stream() => dualStream().map((c) => c.pcm);
 }

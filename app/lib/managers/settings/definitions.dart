@@ -7367,14 +7367,13 @@ const micSoftwareEchoCancellation = SettingDef<bool>(
   perDevice: true,
 );
 
-/// Which echo canceller runs (SoftwareEcho.kt): LocalVQE's GTCRN or
-/// WebRTC's AEC3. Automatic runs GTCRN and judges it while the kiosk plays:
-/// a microphone that comes through a vendor's own adaptive canceller
-/// leaves an echo GTCRN cannot follow. Its verdict is stored as
-/// `auto:gtcrn` or `auto:aec3` and shown as "(detected)"
-/// (SettingsManager.optionsFor), and picking Automatic again starts the
-/// test over. A system update starts it over too, since it can change the
-/// microphone path (AudioRoutingManager).
+/// Which echo canceller runs (SoftwareEcho.kt): KS-AEC or WebRTC's AEC3.
+/// Automatic runs KS-AEC and judges it while the kiosk plays: a microphone
+/// that comes through a vendor's own adaptive canceller can leave a moving
+/// residual echo. Its verdict is stored as `auto:gtcrn` or `auto:aec3` and
+/// shown as "(detected)" (SettingsManager.optionsFor) and picking Automatic
+/// again starts the test over. A system update starts it over too, since it
+/// can change the microphone path (AudioRoutingManager).
 const micEchoCancellationMethod = SettingDef<String>(
   key: 'audio.echo_cancellation_method',
   type: SettingType.select,
@@ -7382,14 +7381,14 @@ const micEchoCancellationMethod = SettingDef<String>(
   options: ['auto', 'gtcrn', 'aec3'],
   optionLabels: {
     'auto': 'Automatic (default)',
-    'gtcrn': 'GTCRN',
+    'gtcrn': 'KS-AEC',
     'aec3': 'AEC3',
-    'auto:gtcrn': 'GTCRN (detected)',
+    'auto:gtcrn': 'KS-AEC (detected)',
     'auto:aec3': 'AEC3 (detected)',
   },
   title: 'Echo cancellation method',
   description:
-      'Automatic tests GTCRN while the kiosk plays sounds and switches to '
+      'Automatic tests KS-AEC while the kiosk plays sounds and switches to '
       'AEC3 if it leaves too much echo. Pick Automatic to test again.',
   category: 'Screen & Audio',
   section: 'Microphone settings',

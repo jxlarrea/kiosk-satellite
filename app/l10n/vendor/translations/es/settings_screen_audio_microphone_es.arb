@@ -25,7 +25,7 @@
   "screenAudioCaptureRawMicrophone": "Micrófono sin procesar (predeterminado)",
   "screenAudioCaptureVoiceCommunication": "Comunicación de voz",
   "settingMicEchoCancellationMethodTitle": "Método de cancelación de eco",
-  "settingMicEchoCancellationMethodDescription": "Automático prueba GTCRN mientras el kiosko reproduce sonidos y cambia a AEC3 si deja demasiado eco. Elige Automático para repetir la prueba.",
-  "screenAudioEchoMethodGtcrnDetected": "GTCRN (detectado)",
+  "settingMicEchoCancellationMethodDescription": "Automático prueba KS-AEC mientras el kiosko reproduce sonidos y cambia a AEC3 si deja demasiado eco. Elige Automático para repetir la prueba.",
+  "screenAudioEchoMethodGtcrnDetected": "KS-AEC (detectado)",
   "screenAudioEchoMethodAec3Detected": "AEC3 (detectado)"
 }

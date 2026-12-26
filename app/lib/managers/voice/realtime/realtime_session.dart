@@ -60,11 +60,11 @@ class RealtimeOptions {
   /// conversation with the error chime instead of quietly.
   final bool rejectChime;
 
-  /// Verified 64-bit LocalVQE 200K is running with a locked acoustic delay:
-  /// echo is cancelled from the first words, so realtime settling can finish
-  /// after [RealtimeSession.fastSettleAtLeast] and
+  /// Verified KS-AEC is running with a locked acoustic delay: echo is
+  /// cancelled from the first words, so realtime settling can finish after
+  /// [RealtimeSession.fastSettleAtLeast] and
   /// [RealtimeSession.fastSettledAfter] quiet chunks instead of waiting a full
-  /// second. Always false for AEC3, 49K GTCRN, vendor AEC, and unlocked starts.
+  /// second. Always false for AEC3, vendor AEC and unlocked starts.
   final bool fastEchoSettle;
 }
 
@@ -585,8 +585,8 @@ class RealtimeSession {
   static const settledAfter = 6;
 
   /// Shorter quiet-chunk count when [RealtimeOptions.fastEchoSettle] is true
-  /// (verified 64-bit LocalVQE 200K with a locked acoustic delay): 3 x 80 ms
-  /// chunks confirm the first syllable's echo is already suppressed.
+  /// (verified KS-AEC with a locked acoustic delay): 3 x 80 ms chunks confirm
+  /// the first syllable's echo is already suppressed.
   static const fastSettledAfter = 3;
 
   /// The settling never ends sooner: the echo of an answer's first words

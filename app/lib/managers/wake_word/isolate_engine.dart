@@ -10,6 +10,7 @@ import '../../core/permissions.dart';
 import '../audio/mic_hub.dart';
 import 'engine.dart';
 import 'pcm_ring.dart';
+import 'vsww/native_mic.dart';
 import 'wake_msg.dart';
 
 export 'wake_msg.dart' show WakeMsg;
@@ -161,13 +162,17 @@ abstract class IsolateWakeEngine extends WakeWordEngine {
   })
     // Through the hub, not NativeMic directly: the clap detector shares
     // the capture, and MicRecorder only serves one native listener.
-    : _mic = mic ?? (() => MicHub.instance.stream()),
+    // Dual-tap streaming feeds Head 2 (wake) only to the wake-word detector
+    // isolate while Head 1 (clean voice) feeds pre-roll, wakeClip and Assist STT.
+    : _dualMic = mic != null
+          ? (() => mic().map((b) => (pcm: b, wake: b)))
+          : (() => MicHub.instance.dualStream()),
        _spawn = spawner ?? _spawnIsolate,
        _micPermission = micPermission ?? _requestMicPermission;
 
   @protected
   final Logger log;
-  final MicSource _mic;
+  final Stream<DualMicChunk> Function() _dualMic;
   final IsolateSpawner _spawn;
   final MicPermission _micPermission;
 
@@ -227,7 +232,7 @@ abstract class IsolateWakeEngine extends WakeWordEngine {
   Isolate? _isolate;
   SendPort? _isolatePort;
   ReceivePort? _fromIsolate;
-  StreamSubscription<Uint8List>? _audioSub;
+  StreamSubscription<DualMicChunk>? _audioSub;
   DetectionCallback? _onDetection;
   StopDetectionCallback? _onStopDetection;
   EngineFailureCallback? _onFailure;
@@ -410,7 +415,7 @@ abstract class IsolateWakeEngine extends WakeWordEngine {
     // The mic EventChannel stays on the main isolate; per chunk we hand the raw
     // bytes to the compute isolate (unless detection is paused), keep a short
     // pre-roll, and feed the page's audio stream when it wants one.
-    _audioSub = _mic().listen(_onMicChunk, onError: _onMicError);
+    _audioSub = _dualMic().listen(_onMicChunk, onError: _onMicError);
     _running = true;
     log.info(
       tag,
@@ -463,16 +468,15 @@ abstract class IsolateWakeEngine extends WakeWordEngine {
     return startMs;
   }
 
-  void _onMicChunk(Uint8List bytes) {
+  void _onMicChunk(DualMicChunk chunk) {
     if (_injecting) return;
-    _feed(bytes);
+    _feed(chunk.pcm, chunk.wake);
   }
 
-  void _feed(Uint8List bytes) {
-    // Detection (skipped while a voice turn owns the audio). The stop word is
-    // the exception: it only matters *during* a turn, so an armed stop
-    // classifier keeps the audio flowing even with wake detection paused.
-    if (!_detectionPaused || _stopArmed) _isolatePort?.send(bytes);
+  void _feed(Uint8List bytes, [Uint8List? wakeBytes]) {
+    // Detection listens to the phoneme-preserving wake tap while pre-roll,
+    // wakeClip and Assist STT listen to the studio-clean human voice tap.
+    if (!_detectionPaused || _stopArmed) _isolatePort?.send(wakeBytes ?? bytes);
     _preRoll.add(bytes);
     _wakeRing.add(bytes);
     _recent?.add(bytes);

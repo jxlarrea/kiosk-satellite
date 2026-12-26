@@ -25,7 +25,7 @@
   "screenAudioMicrophoneLevel": "Уровень микрофона",
   "screenAudioMicrophoneLevelHelp": "Говорите оттуда, где пользуетесь устройством; подстройте усиление так, чтобы обычная речь доходила примерно до конца зелёной зоны.",
   "settingMicEchoCancellationMethodTitle": "Метод подавления эха",
-  "settingMicEchoCancellationMethodDescription": "Автоматически проверяет GTCRN, пока киоск воспроизводит звуки, и переключается на AEC3, если остаётся слишком много эха. Выберите «Автоматически», чтобы повторить проверку.",
-  "screenAudioEchoMethodGtcrnDetected": "GTCRN (определено)",
+  "settingMicEchoCancellationMethodDescription": "Автоматически проверяет KS-AEC, пока киоск воспроизводит звуки, и переключается на AEC3, если остаётся слишком много эха. Выберите «Автоматически», чтобы повторить проверку.",
+  "screenAudioEchoMethodGtcrnDetected": "KS-AEC (определено)",
   "screenAudioEchoMethodAec3Detected": "AEC3 (определено)"
 }

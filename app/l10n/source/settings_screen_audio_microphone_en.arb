@@ -65,7 +65,7 @@
       ]
     }
   },
-  "settingMicEchoCancellationMethodDescription": "Automatic tests GTCRN while the kiosk plays sounds and switches to AEC3 if it leaves too much echo. Pick Automatic to test again.",
+  "settingMicEchoCancellationMethodDescription": "Automatic tests KS-AEC while the kiosk plays sounds and switches to AEC3 if it leaves too much echo. Pick Automatic to test again.",
   "@settingMicEchoCancellationMethodDescription": {
     "context": "Settings:Screen & Audio:Microphone settings",
     "description": "Help below the setting.",
@@ -273,7 +273,7 @@
       ]
     }
   },
-  "screenAudioEchoMethodGtcrnDetected": "GTCRN (detected)",
+  "screenAudioEchoMethodGtcrnDetected": "KS-AEC (detected)",
   "@screenAudioEchoMethodGtcrnDetected": {
     "context": "Settings:Screen & Audio:Microphone settings",
     "description": "Heading, choice, status or guidance shown in this group.",

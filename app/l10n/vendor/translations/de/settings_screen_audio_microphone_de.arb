@@ -25,7 +25,7 @@
   "screenAudioCaptureRawMicrophone": "Rohes Mikrofon (Standard)",
   "screenAudioCaptureVoiceCommunication": "Sprachkommunikation",
   "settingMicEchoCancellationMethodTitle": "Methode der Echounterdrückung",
-  "settingMicEchoCancellationMethodDescription": "Automatisch testet GTCRN, während der Kiosk Töne abspielt, und wechselt zu AEC3, wenn zu viel Echo übrig bleibt. Wähle Automatisch, um erneut zu testen.",
-  "screenAudioEchoMethodGtcrnDetected": "GTCRN (erkannt)",
+  "settingMicEchoCancellationMethodDescription": "Automatisch testet KS-AEC, während der Kiosk Töne abspielt, und wechselt zu AEC3, wenn zu viel Echo übrig bleibt. Wähle Automatisch, um erneut zu testen.",
+  "screenAudioEchoMethodGtcrnDetected": "KS-AEC (erkannt)",
   "screenAudioEchoMethodAec3Detected": "AEC3 (erkannt)"
 }

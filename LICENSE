@@ -37,3 +37,11 @@ Independent plugins have the additional permission described in
 PLUGIN-EXCEPTION.md. The plugin SDK interfaces under
 app/android/app/src/main/java/me/jxl/kiosk/plugins/ are separately licensed
 under Apache-2.0, with the license included in that directory.
+
+The KS-AEC echo cancellation engine libraries under
+app/android/app/src/main/jniLibs/ (libks_aec.so), header
+app/android/app/src/main/cpp/include/ks_aec_api.h and model under
+app/android/app/src/main/assets/ks_aec/ are not covered by this license.
+They are under the Kiosk Satellite KS-AEC License in KS-AEC-LICENSE.md:
+they may only be used as part of an unmodified Kiosk Satellite application
+and may not be redistributed or used apart from it.

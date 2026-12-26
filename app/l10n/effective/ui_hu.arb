@@ -56110,7 +56110,7 @@
       ]
     }
   },
-  "settingMicEchoCancellationMethodDescription": "Az Automatikus a GTCRN-t teszteli, miközben a kioszk hangokat játszik le, és AEC3-ra vált, ha túl sok visszhang marad. Az újrateszteléshez válaszd az Automatikus lehetőséget.",
+  "settingMicEchoCancellationMethodDescription": "Az Automatikus a KS-AEC-et teszteli, miközben a kioszk hangokat játszik le, és AEC3-ra vált, ha túl sok visszhang marad. Az újrateszteléshez válaszd az Automatikus lehetőséget.",
   "@settingMicEchoCancellationMethodDescription": {
     "context": "Settings:Screen & Audio:Microphone settings",
     "description": "Help below the setting.",
@@ -56318,7 +56318,7 @@
       ]
     }
   },
-  "screenAudioEchoMethodGtcrnDetected": "GTCRN (észlelt)",
+  "screenAudioEchoMethodGtcrnDetected": "KS-AEC (észlelt)",
   "@screenAudioEchoMethodGtcrnDetected": {
     "context": "Settings:Screen & Audio:Microphone settings",
     "description": "Heading, choice, status or guidance shown in this group.",

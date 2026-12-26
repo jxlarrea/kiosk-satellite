@@ -19439,10 +19439,15 @@
     "translation": "359efc9c351ea00d37705a4a887b9649085d883a60eedcdde1f7169cca8cfcb6"
   },
   "screenAudioEchoMethodGtcrnDetected": {
+    "source": "74c8ba1e1d28bfcde5e67217fc7bbb89981ab79d85ab7f6ff524abe5d7e99346",
+    "translation": "f993b8c78efb6a4cc74ae72210dc12ead9a3f2b7ec1c69fa7c47088e98e508d1",
     "author": "spita90",
     "provenance": "a9c13469b8478f83914e3db126b0efe3401a55a2955d95208ceb573065d33a10",
-    "source": "3df089835481a83dd4a54b4c750cccb36e9d33bfa5f8e1e722f940aab7718c05",
-    "translation": "d77f34f8016b5ddb68cafe1dff86d8d26b86891ad06f4a945283f9185a394b76"
+    "maintainerCorrection": {
+      "reviewer": "Xavier Larrea",
+      "originalTranslation": "d77f34f8016b5ddb68cafe1dff86d8d26b86891ad06f4a945283f9185a394b76",
+      "reason": "Rename GTCRN echo canceller option to KS-AEC"
+    }
   },
   "screenAudioEqualizer": {
     "author": "spita90",
@@ -26008,10 +26013,15 @@
     "translation": "2c45335a0627213fa17a4c92f252197116cf3ac794d1f73eea37c1298d9e4813"
   },
   "settingMicEchoCancellationMethodDescription": {
+    "source": "8cf2fca9dfbf2c572156f2f3f2615e7dc29dee2f8c49fb3397d7686484298287",
+    "translation": "bc042a82435447672886bad81c12af9131eda51eca8c03a52dd767c9098ad83b",
     "author": "spita90",
     "provenance": "a9c13469b8478f83914e3db126b0efe3401a55a2955d95208ceb573065d33a10",
-    "source": "b71bc17a4d31022edcc4b112df93700fba06f5904c041e44cdae1a6c530c6528",
-    "translation": "21ee47eb7e66da9e66f6a73f282db21e941f75744d70a0c156c8bbcff9ffa70f"
+    "maintainerCorrection": {
+      "reviewer": "Xavier Larrea",
+      "originalTranslation": "21ee47eb7e66da9e66f6a73f282db21e941f75744d70a0c156c8bbcff9ffa70f",
+      "reason": "Rename GTCRN echo canceller option to KS-AEC"
+    }
   },
   "settingMicEchoCancellationMethodTitle": {
     "author": "spita90",

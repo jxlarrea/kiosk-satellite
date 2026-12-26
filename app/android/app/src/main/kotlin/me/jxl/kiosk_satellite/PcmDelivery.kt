@@ -7,9 +7,18 @@ internal class PcmDelivery(
     private val maxBytes: Int,
     private val post: (Runnable) -> Boolean,
     private val remove: (Runnable) -> Unit,
-    private val deliver: (ByteArray) -> Unit,
+    private val deliverDual: (ByteArray, ByteArray?) -> Unit,
 ) {
-    private val pending = ArrayDeque<ByteArray>()
+    constructor(
+        maxBytes: Int,
+        post: (Runnable) -> Boolean,
+        remove: (Runnable) -> Unit,
+        deliver: (ByteArray) -> Unit,
+    ) : this(maxBytes, post, remove, { pcm, _ -> deliver(pcm) })
+
+    private class Frame(val pcm: ByteArray, val wakePcm: ByteArray?)
+
+    private val pending = ArrayDeque<Frame>()
     private var pendingBytes = 0
     private var scheduled = false
     @Volatile var isOpen = true
@@ -21,9 +30,9 @@ internal class PcmDelivery(
 
     private val drain = Runnable { drainOne() }
 
-    /** The caller gives up ownership of [pcm] and must not modify it later. */
+    /** The caller gives up ownership of [pcm] and [wakePcm] and must not modify them later. */
     @Synchronized
-    fun offer(pcm: ByteArray) {
+    fun offer(pcm: ByteArray, wakePcm: ByteArray? = null) {
         if (!isOpen || pcm.isEmpty()) return
         if (pcm.size > maxBytes) {
             droppedChunks++
@@ -32,15 +41,15 @@ internal class PcmDelivery(
         // Stale speech is not useful after a UI stall. Keep the newest
         // bounded window instead of retaining every capture until resume.
         while (pendingBytes > maxBytes - pcm.size) {
-            pendingBytes -= pending.removeFirst().size
+            pendingBytes -= pending.removeFirst().pcm.size
             droppedChunks++
         }
-        pending.addLast(pcm)
+        pending.addLast(Frame(pcm, wakePcm))
         pendingBytes += pcm.size
         schedule()
     }
 
-    /** Called on the platform thread, like [deliver]. */
+    /** Called on the platform thread, like [deliverDual]. */
     @Synchronized
     fun close() {
         isOpen = false
@@ -57,12 +66,12 @@ internal class PcmDelivery(
     }
 
     private fun drainOne() {
-        val pcm = synchronized(this) {
+        val frame = synchronized(this) {
             if (!isOpen) return
-            pending.pollFirst()?.also { pendingBytes -= it.size }
+            pending.pollFirst()?.also { pendingBytes -= it.pcm.size }
         }
         try {
-            if (pcm != null) deliver(pcm)
+            if (frame != null) deliverDual(frame.pcm, frame.wakePcm)
         } finally {
             synchronized(this) {
                 scheduled = false

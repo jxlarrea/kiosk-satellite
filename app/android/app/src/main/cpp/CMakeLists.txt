@@ -172,8 +172,8 @@ add_executable(kiosk_barcode_test EXCLUDE_FROM_ALL
 target_compile_features(kiosk_barcode_test PRIVATE cxx_std_20)
 target_link_libraries(kiosk_barcode_test PRIVATE ZXing::ZXing)
 
-# Software echo cancellation for realtime conversations (SoftwareEcho.kt):
-# WebRTC's audio processing module and a JNI bridge.
+# Software echo cancellation (SoftwareEcho.kt): precompiled KS-AEC library
+# (jniLibs/<abi>/libks_aec.so) with WebRTC AEC3 as fallback.
 include(webrtc_apm.cmake)
 
 add_library(kiosk_echo SHARED echo_jni.cpp)
@@ -186,6 +186,16 @@ if(TARGET webrtc_apm)
     target_compile_options(webrtc_apm PRIVATE $<$<NOT:$<CONFIG:Debug>>:-O3>)
 endif()
 target_link_libraries(kiosk_echo PRIVATE webrtc_apm ${log-lib})
+
+if(NOT ANDROID_ABI STREQUAL "x86")
+    add_library(ks_aec_prebuilt SHARED IMPORTED)
+    set_target_properties(ks_aec_prebuilt PROPERTIES
+        IMPORTED_LOCATION "${CMAKE_CURRENT_LIST_DIR}/../jniLibs/${ANDROID_ABI}/libks_aec.so"
+    )
+    target_include_directories(kiosk_echo PRIVATE "${CMAKE_CURRENT_LIST_DIR}/include")
+    target_compile_definitions(kiosk_echo PRIVATE KIOSK_KS_AEC=1)
+    target_link_libraries(kiosk_echo PRIVATE ks_aec_prebuilt)
+endif()
 
 option(KIOSK_ECHO_PROTOTYPE "Use the experimental canceller for duplex audio tests" OFF)
 option(KIOSK_ECHO_PROTOTYPE_REALTIME "Include realtime voice in experimental acoustic tests" OFF)
@@ -211,16 +221,3 @@ add_executable(kiosk_echo_prototype_test EXCLUDE_FROM_ALL
     kiosk_echo_prototype.cpp ../../test/cpp/echo_prototype_test.cpp)
 target_compile_features(kiosk_echo_prototype_test PRIVATE cxx_std_17)
 target_compile_options(kiosk_echo_prototype_test PRIVATE -Wall -Wextra)
-
-# LocalVQE's GTCRN-AEC as the echo canceller (SoftwareEcho.kt), with AEC3 as
-# the fallback. Last in this file: its 32-bit ARM compile flag applies to the
-# targets created after it.
-include(localvqe.cmake)
-target_sources(kiosk_echo PRIVATE ${LOCALVQE_API_SOURCE})
-target_compile_definitions(kiosk_echo PRIVATE KIOSK_LOCALVQE=1 LOCALVQE_BUILD)
-target_link_libraries(kiosk_echo PRIVATE dvqe_graph)
-foreach(vqe_target IN ITEMS dvqe_graph ggml ggml-cpu ggml-base)
-    if(TARGET ${vqe_target})
-        target_compile_options(${vqe_target} PRIVATE $<$<NOT:$<CONFIG:Debug>>:-O3>)
-    endif()
-endforeach()

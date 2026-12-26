@@ -19589,10 +19589,10 @@
     "translation": "fc13a3a4c7e7adc687d7d4146369153b4b4a3277e753cd60328e9db3bcc1396f"
   },
   "screenAudioEchoMethodGtcrnDetected": {
+    "source": "74c8ba1e1d28bfcde5e67217fc7bbb89981ab79d85ab7f6ff524abe5d7e99346",
+    "translation": "af25a5bef948c1638bc83617fa0156fbaa8be6bf77622d16762925b382a01699",
     "author": "Xavier Larrea",
-    "ownerAuthored": true,
-    "source": "3df089835481a83dd4a54b4c750cccb36e9d33bfa5f8e1e722f940aab7718c05",
-    "translation": "73517a00d03696260d3a068e894c59da307f36d43de90e67f4dfc96a985a725a"
+    "ownerAuthored": true
   },
   "screenAudioEqualizer": {
     "author": "Xavier Larrea",
@@ -26203,10 +26203,10 @@
     "translation": "1a71affb8b613be1c7d36b1a7335dba32bd2ac608a0de4cb857a4a1e27d718e3"
   },
   "settingMicEchoCancellationMethodDescription": {
+    "source": "8cf2fca9dfbf2c572156f2f3f2615e7dc29dee2f8c49fb3397d7686484298287",
+    "translation": "dee6ce3667541382243f7c4af68282b0d26bd47b5598cdb8c82b6639ac7fac94",
     "author": "Xavier Larrea",
-    "ownerAuthored": true,
-    "source": "b71bc17a4d31022edcc4b112df93700fba06f5904c041e44cdae1a6c530c6528",
-    "translation": "c09ce9b27494b41b7898792a2b9d0fe2f5cfd4dda69550ed869268e480f6f327"
+    "ownerAuthored": true
   },
   "settingMicEchoCancellationMethodTitle": {
     "author": "Xavier Larrea",

@@ -56110,7 +56110,7 @@
       ]
     }
   },
-  "settingMicEchoCancellationMethodDescription": "Automatisch test GTCRN terwijl de kiosk geluid afspeelt en schakelt over naar AEC3 als er te veel echo overblijft. Kies Automatisch om opnieuw te testen.",
+  "settingMicEchoCancellationMethodDescription": "Automatisch test KS-AEC terwijl de kiosk geluid afspeelt en schakelt over naar AEC3 als er te veel echo overblijft. Kies Automatisch om opnieuw te testen.",
   "@settingMicEchoCancellationMethodDescription": {
     "context": "Settings:Screen & Audio:Microphone settings",
     "description": "Help below the setting.",
@@ -56318,7 +56318,7 @@
       ]
     }
   },
-  "screenAudioEchoMethodGtcrnDetected": "GTCRN (gedetecteerd)",
+  "screenAudioEchoMethodGtcrnDetected": "KS-AEC (gedetecteerd)",
   "@screenAudioEchoMethodGtcrnDetected": {
     "context": "Settings:Screen & Audio:Microphone settings",
     "description": "Heading, choice, status or guidance shown in this group.",

@@ -199,7 +199,7 @@ class SettingsManager extends Manager {
   }
 
   /// Automatic and the two cancellers, the one Automatic settled on in
-  /// place of its own entry (shown as "GTCRN (detected)"). Picking
+  /// place of its own entry (shown as "KS-AEC (detected)"). Picking
   /// Automatic again drops the verdict.
   List<String> _echoMethodOptions() {
     final current = get(micEchoCancellationMethod);

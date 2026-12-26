@@ -56110,7 +56110,7 @@
       ]
     }
   },
-  "settingMicEchoCancellationMethodDescription": "Opcja „Automatycznie” testuje GTCRN podczas odtwarzania dźwięków przez kiosk i przełącza się na AEC3, jeśli GTCRN pozostawia zbyt silne echo. Wybierz „Automatycznie”, aby przeprowadzić test ponownie.",
+  "settingMicEchoCancellationMethodDescription": "Opcja „Automatycznie” testuje KS-AEC podczas odtwarzania dźwięków przez kiosk i przełącza się na AEC3, jeśli KS-AEC pozostawia zbyt silne echo. Wybierz „Automatycznie”, aby przeprowadzić test ponownie.",
   "@settingMicEchoCancellationMethodDescription": {
     "context": "Settings:Screen & Audio:Microphone settings",
     "description": "Help below the setting.",
@@ -56318,7 +56318,7 @@
       ]
     }
   },
-  "screenAudioEchoMethodGtcrnDetected": "GTCRN (wykryto)",
+  "screenAudioEchoMethodGtcrnDetected": "KS-AEC (wykryto)",
   "@screenAudioEchoMethodGtcrnDetected": {
     "context": "Settings:Screen & Audio:Microphone settings",
     "description": "Heading, choice, status or guidance shown in this group.",

@@ -417,7 +417,9 @@ class MicRecorder(context: Context, messenger: BinaryMessenger) : EventChannel.S
         // platform thread must not retain an unlimited history of audio.
         val frames = PcmDelivery(
             CHUNK_BYTES * 4, mainHandler::post, mainHandler::removeCallbacks,
-        ) { sink.success(it) }
+        ) { pcm, wakePcm ->
+            if (wakePcm != null) sink.success(listOf(pcm, wakePcm)) else sink.success(pcm)
+        }
         delivery = frames
         recording = true
         opened.startRecording()
@@ -740,16 +742,17 @@ class MicRecorder(context: Context, messenger: BinaryMessenger) : EventChannel.S
                 if (chunk.isEmpty()) continue
                 val tap = rtspAudioTap
                 var humanOut: ByteArray? = null
-                // A realtime conversation cancelling its own voice in
-                // software: everything downstream hears the cleaned audio.
+                // When KS-AEC runs in dual-tap mode, chunk receives the phoneme-preserving
+                // wake-word tap (Head 2) while humanOut receives the studio-clean human voice
+                // tap (Head 1) for Assist STT, Voice Match, pre-roll, RTSP and plugins.
                 if (SoftwareEcho.enabled || SoftwareEcho.noiseSuppression) {
-                    val humanScratch = if (tap != null) ByteArray(chunk.size) else null
+                    val humanScratch = ByteArray(chunk.size)
                     val split = SoftwareEcho.process(
                         chunk,
                         captureClock.heard(capturedFrames, shape.rateHz, System.nanoTime()),
                         humanScratch,
                     )
-                    if (split && humanScratch != null) humanOut = humanScratch
+                    if (split) humanOut = humanScratch
                 } else {
                     MicLevels.measure(chunk)
                 }
@@ -760,9 +763,10 @@ class MicRecorder(context: Context, messenger: BinaryMessenger) : EventChannel.S
                     if (humanOut != null) amplify(humanOut, humanOut.size, gain)
                 }
                 val startNs = System.nanoTime() - chunk.size * 1_000_000_000L / 32000
-                tap?.invoke(humanOut ?: chunk, startNs / 1000)
-                me.jxl.kiosk_satellite.plugins.PluginMicrophoneFrames.offer(chunk, startNs)
-                frames.offer(chunk)
+                val clean = humanOut ?: chunk
+                tap?.invoke(clean, startNs / 1000)
+                me.jxl.kiosk_satellite.plugins.PluginMicrophoneFrames.offer(clean, startNs)
+                frames.offer(clean, if (humanOut != null) chunk else null)
             }
         }
     }

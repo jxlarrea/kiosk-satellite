@@ -43,9 +43,11 @@ def check(directory, version, build_number, sdk):
             if actual != expected:
                 raise RuntimeError(f"Unexpected architectures in {name}: {sorted(actual)}")
             for abi in actual:
-                for library in ("libapp.so", "libflutter.so"):
+                for library in ("libapp.so", "libflutter.so", "libkiosk_echo.so", "libks_aec.so"):
                     if f"lib/{abi}/{library}" not in files:
                         raise RuntimeError(f"Missing {abi}/{library} in {name}")
+            if "assets/ks_aec/ks_aec_v1_q8.ksaec" not in files:
+                raise RuntimeError(f"Missing assets/ks_aec/ks_aec_v1_q8.ksaec in {name}")
         certificate = subprocess.check_output(
             [str(tools / "apksigner"), "verify", "--print-certs", str(apk)], text=True,
         )

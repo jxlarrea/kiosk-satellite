@@ -56110,7 +56110,7 @@
       ]
     }
   },
-  "settingMicEchoCancellationMethodDescription": "»Samodejno« preizkusi GTCRN, medtem ko kiosk predvaja zvoke, in preklopi na AEC3, če ostane preveč odmeva. Za ponoven preizkus izberite »Samodejno«.",
+  "settingMicEchoCancellationMethodDescription": "»Samodejno« preizkusi KS-AEC, medtem ko kiosk predvaja zvoke, in preklopi na AEC3, če ostane preveč odmeva. Za ponoven preizkus izberite »Samodejno«.",
   "@settingMicEchoCancellationMethodDescription": {
     "context": "Settings:Screen & Audio:Microphone settings",
     "description": "Help below the setting.",
@@ -56318,7 +56318,7 @@
       ]
     }
   },
-  "screenAudioEchoMethodGtcrnDetected": "GTCRN (zaznano)",
+  "screenAudioEchoMethodGtcrnDetected": "KS-AEC (zaznano)",
   "@screenAudioEchoMethodGtcrnDetected": {
     "context": "Settings:Screen & Audio:Microphone settings",
     "description": "Heading, choice, status or guidance shown in this group.",

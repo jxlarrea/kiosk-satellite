@@ -56110,7 +56110,7 @@
       ]
     }
   },
-  "settingMicEchoCancellationMethodDescription": "Tự động sẽ kiểm tra GTCRN khi kiosk phát âm thanh và chuyển sang AEC3 nếu vẫn còn quá nhiều tiếng vọng. Chọn Tự động để kiểm tra lại.",
+  "settingMicEchoCancellationMethodDescription": "Tự động sẽ kiểm tra KS-AEC khi kiosk phát âm thanh và chuyển sang AEC3 nếu vẫn còn quá nhiều tiếng vọng. Chọn Tự động để kiểm tra lại.",
   "@settingMicEchoCancellationMethodDescription": {
     "context": "Settings:Screen & Audio:Microphone settings",
     "description": "Help below the setting.",
@@ -56318,7 +56318,7 @@
       ]
     }
   },
-  "screenAudioEchoMethodGtcrnDetected": "GTCRN (đã phát hiện)",
+  "screenAudioEchoMethodGtcrnDetected": "KS-AEC (đã phát hiện)",
   "@screenAudioEchoMethodGtcrnDetected": {
     "context": "Settings:Screen & Audio:Microphone settings",
     "description": "Heading, choice, status or guidance shown in this group.",

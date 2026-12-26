@@ -117,4 +117,20 @@ class PcmDeliveryTest {
         delivery.offer(byteArrayOf(3, 4))
         assertFalse(delivery.isOpen)
     }
+
+    @Test fun dualTapDeliveryPairsCleanAndWakeBuffersInOrder() {
+        val platform = PlatformQueue()
+        val pairs = mutableListOf<Pair<ByteArray, ByteArray?>>()
+        val delivery = PcmDelivery(16, platform::post, platform::remove) { clean, wake ->
+            pairs.add(clean to wake)
+        }
+        delivery.offer(byteArrayOf(10, 20), byteArrayOf(30, 40))
+        delivery.offer(byteArrayOf(50, 60), null)
+        platform.drain()
+        assertEquals(2, pairs.size)
+        assertArrayEquals(byteArrayOf(10, 20), pairs[0].first)
+        assertArrayEquals(byteArrayOf(30, 40), pairs[0].second)
+        assertArrayEquals(byteArrayOf(50, 60), pairs[1].first)
+        assertNull(pairs[1].second)
+    }
 }
