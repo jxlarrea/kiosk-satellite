@@ -76,6 +76,7 @@ class MainActivity : FlutterActivity() {
     private var webViewFreeze: WebViewFreeze? = null
     private var webViewRecovery: WebViewRecovery? = null
     private var webViewBackdrop: WebViewBackdrop? = null
+    private val detachedSurfaces = DetachedSurfaces()
 
     /** See dispatchKeyEvent: where native focus sits while Flutter owns
      *  the navigation keys. */
@@ -163,6 +164,7 @@ class MainActivity : FlutterActivity() {
         }
         val mode = prefs.getString("flutter.ks.browser.cutout_mode", null) ?: "always"
         CutoutLayout.apply(this, mode)
+        findViewById<FlutterView>(FLUTTER_VIEW_ID)?.let(detachedSurfaces::watch)
         findViewById<View>(FLUTTER_VIEW_ID)?.let {
             if (it is FlutterView) CutoutLayout.withholdCaptionBar(it)
         }

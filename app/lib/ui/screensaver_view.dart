@@ -5365,7 +5365,7 @@ class _LocalMediaScreensaverState extends State<LocalMediaScreensaver>
         );
         if (transition == 'kenburns') {
           // Stills drift for the whole hold; videos supply their own
-          // motion and just crossfade (the default branch of _handOff).
+          // motion and just crossfade (the default branch of slideHandOff).
           // The drift wraps only the photo: the blurred backdrop stays
           // static behind it, so it rasterizes once per slide instead of
           // re-blurring the whole screen on every animation frame.
@@ -5438,7 +5438,7 @@ class _LocalMediaScreensaverState extends State<LocalMediaScreensaver>
                   children: [...previous, ?current],
                 ),
                 transitionBuilder: (child, animation) =>
-                    _handOff(transition, key, child, animation),
+                    slideHandOff(transition, key, child, animation),
                 child: slide,
               ),
             );
@@ -5855,7 +5855,7 @@ class _ImageUrlScreensaverState extends State<ImageUrlScreensaver>
                 children: [...previous, ?current],
               ),
               transitionBuilder: (child, animation) =>
-                  _handOff(transition, key, child, animation),
+                  slideHandOff(transition, key, child, animation),
               child: current,
             ),
           );
@@ -6916,7 +6916,7 @@ class _ImmichScreensaverState extends State<ImmichScreensaver>
                   children: [...previous, ?current],
                 ),
                 transitionBuilder: (child, animation) =>
-                    _handOff(transition, key, child, animation),
+                    slideHandOff(transition, key, child, animation),
                 child: slide,
               ),
             );
@@ -7579,34 +7579,49 @@ Duration _switchDuration(String transition) => switch (transition) {
   _ => const Duration(milliseconds: 500),
 };
 
-Widget _handOff(
+/// The motion of one slide during a hand-off.
+///
+/// Every transition nests the same widgets and only swaps the animations.
+/// AnimatedSwitcher wraps the outgoing slide again with the incoming slide's
+/// transition, which Random picks anew for each slide. A different nesting
+/// would unmount the outgoing slide in the middle of its exit, and a video
+/// on a platform view would then lose its native surface and get a second
+/// one for the last few frames (issue #2163).
+@visibleForTesting
+Widget slideHandOff(
   String transition,
   Key currentKey,
   Widget child,
   Animation<double> animation,
 ) {
+  Animation<double> opacity = kAlwaysCompleteAnimation;
+  Animation<Offset> position = const AlwaysStoppedAnimation(Offset.zero);
+  Animation<double> scale = kAlwaysCompleteAnimation;
   switch (transition) {
     case 'slide':
       // A push: the newcomer enters from the right while the incumbent
       // leaves left. The outgoing child's animation runs in reverse, so
       // its zero-target tween walks it off the opposite edge.
-      final tween = child.key == currentKey
-          ? Tween(begin: const Offset(1, 0), end: Offset.zero)
-          : Tween(begin: const Offset(-1, 0), end: Offset.zero);
-      return SlideTransition(position: animation.drive(tween), child: child);
+      position = animation.drive(
+        child.key == currentKey
+            ? Tween(begin: const Offset(1, 0), end: Offset.zero)
+            : Tween(begin: const Offset(-1, 0), end: Offset.zero),
+      );
     case 'zoom':
       // One shared tween reads as a zoom-through: the newcomer settles
       // down from 1.08 as the incumbent, reversed, swells into it.
-      return FadeTransition(
-        opacity: animation,
-        child: ScaleTransition(
-          scale: animation.drive(Tween(begin: 1.08, end: 1.0)),
-          child: child,
-        ),
-      );
-    default: // fade — and the crossfade half of Ken Burns
-      return FadeTransition(opacity: animation, child: child);
+      opacity = animation;
+      scale = animation.drive(Tween(begin: 1.08, end: 1.0));
+    default: // fade, and the crossfade half of Ken Burns
+      opacity = animation;
   }
+  return FadeTransition(
+    opacity: opacity,
+    child: SlideTransition(
+      position: position,
+      child: ScaleTransition(scale: scale, child: child),
+    ),
+  );
 }
 
 /// The Ken Burns drift: a slow constant-velocity zoom anchored to a corner,
