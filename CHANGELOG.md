@@ -2,6 +2,11 @@
 
 All notable changes to Kiosk Satellite are documented here. Full release notes for each version are available on the [releases page](https://github.com/jxlarrea/kiosk-satellite/releases).
 
+## Unreleased
+
+### Changed
+- **More microphone gain on two Echo Dots.** The base gain under **Microphone gain** is 6 dB higher on the Echo Dot (2nd gen), from -3 to 3 dB, and 3 dB higher on the Echo Dot (5th gen), from 19 to 22 dB. The slider's 0 dB is still the right level for both.
+
 ## v2026.12.37 - 2026-12-25
 
 ### Added

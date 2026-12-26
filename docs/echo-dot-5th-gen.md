@@ -74,7 +74,7 @@ Install only the models you plan to use. They share the Dot's small storage with
 
 ## Microphones
 
-The microphones come in quiet, so Kiosk Satellite adds a 19 dB base gain under **Microphone gain** on this Dot. The slider's 0 dB is the right level for the device.
+The microphones come in quiet, so Kiosk Satellite adds a 22 dB base gain under **Microphone gain** on this Dot. The slider's 0 dB is the right level for the device.
 
 The Dot picks up voices from every side, so it does not matter which way it faces. The image listens in all directions until someone talks, then follows the voice. While music plays it stays on all directions, which keeps echo cancellation steady.
 
