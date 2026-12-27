@@ -16325,17 +16325,39 @@ String effectiveHostname(String typed, String deviceName) {
   return esphomeNodeFromDeviceName(deviceName);
 }
 
-/// The name this kiosk goes by in Ground Control: the hostname above,
-/// else `kiosk-satellite-` and the end of the fleet id (the Android ID),
-/// the name the Bluetooth proxy takes without one. So a kiosk with no
-/// device name and no mDNS name still connects (Ground Control #15).
-/// Empty only while the fleet id is not written yet.
+/// The id for this kiosk in Ground Control: its fleet id (seeded from the
+/// Android ID so a rename keeps the same entry and two devices of the same
+/// model stay separate), else the hostname when no fleet id is set.
 String groundControlDeviceId(String typed, String deviceName, String fleetId) {
+  final id = esphomeNodeSlug(fleetId);
+  if (id.isNotEmpty) return id;
+  return effectiveHostname(typed, deviceName);
+}
+
+/// The name-based Ground Control ids an earlier version used for this kiosk,
+/// sent in hello so Ground Control moves an existing entry to the fleet id
+/// without asking for approval again.
+List<String> groundControlLegacyDeviceIds(
+  String typed,
+  String deviceName,
+  String fleetId,
+) {
+  final current = groundControlDeviceId(typed, deviceName, fleetId);
+  if (current.isEmpty) return const [];
+  final out = <String>[];
   final named = effectiveHostname(typed, deviceName);
-  if (named.isNotEmpty) return named;
-  final id = esphomeNodeSlug(fleetId).replaceAll('-', '');
-  if (id.isEmpty) return '';
-  return 'kiosk-satellite-${id.length > 6 ? id.substring(id.length - 6) : id}';
+  if (named.isNotEmpty && named != current) out.add(named);
+  final fromName = esphomeNodeFromDeviceName(deviceName);
+  if (fromName.isNotEmpty && fromName != current && !out.contains(fromName)) {
+    out.add(fromName);
+  }
+  final compact = esphomeNodeSlug(fleetId).replaceAll('-', '');
+  if (compact.isNotEmpty) {
+    final short =
+        'kiosk-satellite-${compact.length > 6 ? compact.substring(compact.length - 6) : compact}';
+    if (short != current && !out.contains(short)) out.add(short);
+  }
+  return out;
 }
 
 const uiLanguage = SettingDef<String>(

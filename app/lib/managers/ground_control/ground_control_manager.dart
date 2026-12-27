@@ -421,7 +421,10 @@ class GroundControlManager extends Manager {
         if (e.key == defs.groundControlEnabled.key ||
             e.key == defs.groundControlAddress.key ||
             e.key == defs.haToken.key ||
-            e.key == defs.deviceName.key) {
+            e.key == defs.fleetId.key ||
+            e.key == defs.deviceName.key ||
+            (e.key == defs.deviceHostname.key &&
+                _settings.get(defs.fleetId).isEmpty)) {
           unawaited(_apply());
         }
       }),
@@ -996,10 +999,12 @@ class GroundControlManager extends Manager {
         ? (info.data as Map).cast<String, Object?>()
         : const <String, Object?>{};
     final deviceName = _settings.get(defs.deviceName).trim();
+    final legacy = legacyDeviceIds;
     return {
       'type': 'hello',
       'token': _settings.get(defs.haToken),
       'device_id': deviceId,
+      if (legacy.isNotEmpty) 'legacy_ids': legacy,
       'name': deviceName.isNotEmpty ? deviceName : '${data['name'] ?? ''}',
       'model': '${data['model'] ?? ''}',
       'version': '${data['appVersion'] ?? ''}',
@@ -1008,10 +1013,16 @@ class GroundControlManager extends Manager {
     };
   }
 
-  /// Allow enrollment here or a Voice Match feature changed: the service
-  /// lists the kiosk to match.
+  /// Allow enrollment here or a Voice Match feature changed: update the
+  /// kiosk entry on Ground Control.
   void _sendSettings() {
-    _send({'type': 'settings', 'enroll': _enrollAllowed, 'features': features});
+    final deviceName = _settings.get(defs.deviceName).trim();
+    _send({
+      'type': 'settings',
+      if (deviceName.isNotEmpty) 'name': deviceName,
+      'enroll': _enrollAllowed,
+      'features': features,
+    });
   }
 
   /// Signs the service's challenge into the hello and sends it.
@@ -1043,8 +1054,16 @@ class GroundControlManager extends Manager {
     }
   }
 
-  /// The id this kiosk goes by in Ground Control, for the session sockets too.
+  /// The id for this kiosk in Ground Control and on the session sockets.
   String get deviceId => defs.groundControlDeviceId(
+    _settings.get(defs.deviceHostname),
+    _settings.get(defs.deviceName).trim(),
+    _settings.get(defs.fleetId),
+  );
+
+  /// Earlier name-based ids for this kiosk so Ground Control can migrate its
+  /// existing entry to [deviceId].
+  List<String> get legacyDeviceIds => defs.groundControlLegacyDeviceIds(
     _settings.get(defs.deviceHostname),
     _settings.get(defs.deviceName).trim(),
     _settings.get(defs.fleetId),

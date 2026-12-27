@@ -273,43 +273,90 @@ void main() {
     expect(gc.status, 'refused');
   });
 
-  test('goes by a name made from the device id without a name (#15)', () async {
-    // Ground Control turns away a hello without a device id.
-    final (gc, _) = await start(
-      key: ClientKey('test', seed),
-      fleetId: '9F3c0aD41E7b2A6c',
+  test(
+    'uses the full fleet id when no device name is set (#15, #52)',
+    () async {
+      // Ground Control turns away a hello without a device id.
+      final (gc, _) = await start(
+        key: ClientKey('test', seed),
+        fleetId: '9F3c0aD41E7b2A6c',
+      );
+      await until(() => received.isNotEmpty);
+      expect(received.single['device_id'], '9f3c0ad41e7b2a6c');
+      expect(received.single['legacy_ids'], ['kiosk-satellite-7b2a6c']);
+      expect(gc.deviceId, '9f3c0ad41e7b2a6c');
+    },
+  );
+
+  test('keeps the fleet id as device_id across renames (#52)', () async {
+    final bus = EventBus();
+    final log = Logger();
+    final commands = CommandRegistry(log);
+    final settings = SettingsManager(bus, commands, log);
+    await settings.init();
+    await settings.set(defs.voiceEnabled, true);
+    await settings.set(defs.voiceMatchEnabled, true);
+    await settings.set(defs.groundControlEnabled, true);
+    await settings.set(defs.deviceName, 'Kitchen Tablet');
+    await settings.set(defs.fleetId, '9f3c0ad41e7b2a6c');
+    await settings.set(
+      defs.groundControlAddress,
+      'http://127.0.0.1:${server.port}',
     );
+    final gc = GroundControlManager(
+      bus,
+      commands,
+      log,
+      settings,
+      clientKey: () async => ClientKey('test', seed),
+    );
+    addTearDown(gc.dispose);
+    await gc.init();
+
     await until(() => received.isNotEmpty);
-    expect(received.single['device_id'], 'kiosk-satellite-7b2a6c');
-    expect(gc.deviceId, 'kiosk-satellite-7b2a6c');
+    expect(received.single['device_id'], '9f3c0ad41e7b2a6c');
+    expect(received.single['name'], 'Kitchen Tablet');
+    expect(received.single['legacy_ids'], [
+      'ks-kitchen-tablet',
+      'kiosk-satellite-7b2a6c',
+    ]);
+    expect(gc.deviceId, '9f3c0ad41e7b2a6c');
+
+    await settings.set(defs.deviceName, 'New Kitchen 8');
+    await settings.set(defs.deviceHostname, 'ks-new-kitchen-8');
+    await until(() => received.where((m) => m['type'] == 'hello').length == 2);
+    final afterRename = received.lastWhere((m) => m['type'] == 'hello');
+    expect(afterRename['device_id'], '9f3c0ad41e7b2a6c');
+    expect(afterRename['name'], 'New Kitchen 8');
   });
 
-  test('goes by its device name when it has one', () async {
-    await start(
-      key: ClientKey('test', seed),
-      deviceName: 'Kitchen Tablet',
-      fleetId: '9f3c0ad41e7b2a6c',
-    );
-    await until(() => received.isNotEmpty);
-    expect(received.single['device_id'], 'ks-kitchen-tablet');
-  });
-
-  test('the Ground Control id falls back in order', () {
-    expect(defs.groundControlDeviceId('Hall', 'Kitchen', 'abc123def'), 'hall');
-    expect(
-      defs.groundControlDeviceId('', 'Kitchen', 'abc123def'),
-      'ks-kitchen',
-    );
-    expect(
-      defs.groundControlDeviceId('', '', 'abc123def'),
-      'kiosk-satellite-123def',
-    );
-    expect(
-      defs.groundControlDeviceId('', '\u{1F600}', 'abc'),
-      'kiosk-satellite-abc',
-    );
-    expect(defs.groundControlDeviceId('', '', ''), '');
-  });
+  test(
+    'the Ground Control id prefers the fleet id and falls back to hostname',
+    () {
+      expect(
+        defs.groundControlDeviceId('Hall', 'Kitchen', 'abc123def'),
+        'abc123def',
+      );
+      expect(
+        defs.groundControlDeviceId('', 'Kitchen', 'abc123def'),
+        'abc123def',
+      );
+      expect(defs.groundControlDeviceId('', '', 'abc123def'), 'abc123def');
+      expect(defs.groundControlDeviceId('', '\u{1F600}', 'abc'), 'abc');
+      expect(defs.groundControlDeviceId('Hall', 'Kitchen', ''), 'hall');
+      expect(defs.groundControlDeviceId('', 'Kitchen', ''), 'ks-kitchen');
+      expect(defs.groundControlDeviceId('', '', ''), '');
+      expect(
+        defs.groundControlLegacyDeviceIds('Hall', 'Kitchen', 'abc123def'),
+        ['hall', 'kiosk-satellite-123def'],
+      );
+      expect(defs.groundControlLegacyDeviceIds('', 'Kitchen', 'abc123def'), [
+        'ks-kitchen',
+        'kiosk-satellite-123def',
+      ]);
+      expect(defs.groundControlLegacyDeviceIds('', 'Kitchen', ''), isEmpty);
+    },
+  );
 
   test('signs exactly what Ground Control checks', () async {
     // The signature ground_control/clients.py makes with the same seed.
