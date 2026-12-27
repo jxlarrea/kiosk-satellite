@@ -7,7 +7,7 @@
   "settingMicEchoCancellationMethodTitle": "Visszhangcsökkentés módja",
   "settingMicEchoCancellationMethodDescription": "Az Automatikus a KS-AEC-et teszteli, miközben a kioszk hangokat játszik le, és AEC3-ra vált, ha túl sok visszhang marad. Az újrateszteléshez válaszd az Automatikus lehetőséget.",
   "settingMicNoiseSuppressionTitle": "Zajcsökkentés",
-  "settingMicNoiseSuppressionDescription": "Kiveszi a sistergést a mikrofonból. Megváltoztatja, amit az ébresztőszó hall, ezért sistergő mikrofonnál kapcsold be.",
+  "settingMicNoiseSuppressionDescription": "Eltávolítja az állandó mikrofonsistergést, a szobai utózengést és a hálózati búgást a hangparancsokból, a hívásokból és az adatfolyamokból anélkül, hogy megváltoztatná, amit az ébresztőszó hall.",
   "settingMicChannelTitle": "Mikrofoncsatorna",
   "settingMicChannelDescription": "A többcsatornás mikrofonok gyakran egy csatornát tartanak fenn a beszédfelismerésre; ennek kiválasztása javíthatja az észlelést.",
   "settingMicGainDbTitle": "Mikrofonerősítés",

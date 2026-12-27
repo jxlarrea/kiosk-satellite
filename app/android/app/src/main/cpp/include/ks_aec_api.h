@@ -53,7 +53,7 @@ KS_AEC_API void ks_aec_process_s16(
 // Writes [applied_shift_samples, physical_lag_samples, delay_confident_flag, gcc_window_count] into info4.
 KS_AEC_API void ks_aec_delay_info(const ks_aec_ctx_t* ctx, int32_t info4[4]);
 
-// KS-DSP mode bitmask for Tap 1 (out_human160) enhancement and frontend processing.
+// KS-AEC mode bitmask for Tap 1 (out_human160) voice cleanup and echo post-filtering.
 // Tap 2 (out_asr160) always preserves idle pass-through for wake-word safety.
 enum ks_dsp_flags_e {
     KS_DSP_NONE             = 0u,
@@ -63,7 +63,8 @@ enum ks_dsp_flags_e {
     KS_DSP_AUTO_LEVEL_HUMAN = (1u << 3),  // Tap 1 neural-VAD-gated far-field speech auto-leveler
     KS_DSP_ALWAYS_VAD       = (1u << 4),  // Keep 10 ms echo-immune neural VAD active during idle
     KS_DSP_FUSE_WAKE_ECHO   = (1u << 5),  // Blend 50/50 Head 1 + Head 2 on Tap 2 strictly during active echo
-    KS_DSP_DEFAULT_SUITE    = (KS_DSP_DENOISE_HUMAN | KS_DSP_HUM_NOTCH | KS_DSP_DEREVERB_HUMAN | KS_DSP_ALWAYS_VAD | KS_DSP_FUSE_WAKE_ECHO),
+    KS_DSP_ECHO_POSTFILTER  = (1u << 6),  // Tap 1 single-talk loudspeaker echo residual post-filter
+    KS_DSP_DEFAULT_SUITE    = (KS_DSP_DENOISE_HUMAN | KS_DSP_HUM_NOTCH | KS_DSP_DEREVERB_HUMAN | KS_DSP_ALWAYS_VAD | KS_DSP_FUSE_WAKE_ECHO | KS_DSP_ECHO_POSTFILTER),
 };
 
 typedef struct ks_dsp_telemetry {

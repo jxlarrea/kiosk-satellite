@@ -56136,7 +56136,7 @@
       ]
     }
   },
-  "settingMicNoiseSuppressionDescription": "Usuwa szum z mikrofonu. Zmienia to, co słyszy wykrywanie słowa wybudzającego, więc włącz tę opcję tylko dla mikrofonu, który szumi.",
+  "settingMicNoiseSuppressionDescription": "Usuwa stały szum mikrofonu, pogłos pomieszczenia i przydźwięk sieciowy z poleceń głosowych, połączeń oraz strumieni bez zmieniania tego, co słyszy wykrywanie słowa wybudzającego.",
   "@settingMicNoiseSuppressionDescription": {
     "context": "Settings:Screen & Audio:Microphone settings",
     "description": "Help below the setting.",

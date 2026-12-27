@@ -60,12 +60,13 @@ object SoftwareEcho {
     /** Consecutive active chunks exceeding 92% real-time before stepping down to AEC3. */
     private const val KS_AEC_SLOW_CHUNKS = 30
 
-    // KS-DSP mode flags matching ks_dsp_flags_e in ks_aec_api.h.
+    // KS-AEC voice cleanup mode flags matching ks_dsp_flags_e in ks_aec_api.h.
     private const val KS_DSP_DENOISE_HUMAN = 1 shl 0
     private const val KS_DSP_HUM_NOTCH = 1 shl 1
     private const val KS_DSP_DEREVERB_HUMAN = 1 shl 2
     private const val KS_DSP_AUTO_LEVEL_HUMAN = 1 shl 3
     private const val KS_DSP_FUSE_WAKE_ECHO = 1 shl 5
+    private const val KS_DSP_ECHO_POSTFILTER = 1 shl 6
     /** Above this hop benchmark (ms), legacy 32-bit CPUs skip idle denoise and dual-head wake fusion. */
     private const val KS_DSP_LIGHT_CPU_MS = 7.5
 
@@ -395,7 +396,7 @@ object SoftwareEcho {
         }
     }
 
-    /** Hints that a new spoken answer is about to enter the speaker so KS-DSP refreshes neural recurrent state on its onset. */
+    /** Hints that a new spoken answer is about to enter the speaker so KS-AEC refreshes neural recurrent state on its onset. */
     fun notifyUtteranceStart() {
         synchronized(lock) {
             if (enabled && vqe != 0L) nativeVqeNotifyUtterance(vqe)
@@ -413,12 +414,18 @@ object SoftwareEcho {
             me.jxl.kiosk_satellite.plugins.PluginMicrophoneFrames.sink != null
 
     private fun wantIdleDsp(): Boolean =
-        vqe != 0L && dspFullBudget() && (liveHumanStreamOpen() || noiseSuppression)
+        vqe != 0L && dspFullBudget() && noiseSuppression && liveHumanStreamOpen()
 
     private fun desiredDspFlags(): Int {
-        var flags = KS_DSP_HUM_NOTCH or KS_DSP_DEREVERB_HUMAN
+        var flags = KS_DSP_ECHO_POSTFILTER
         if (dspFullBudget()) {
-            flags = flags or KS_DSP_DENOISE_HUMAN or KS_DSP_FUSE_WAKE_ECHO
+            flags = flags or KS_DSP_FUSE_WAKE_ECHO
+        }
+        if (noiseSuppression) {
+            flags = flags or KS_DSP_HUM_NOTCH or KS_DSP_DEREVERB_HUMAN
+            if (dspFullBudget()) {
+                flags = flags or KS_DSP_DENOISE_HUMAN
+            }
         }
         return flags
     }
@@ -463,6 +470,7 @@ object SoftwareEcho {
                     humanNsHandle = 0L
                 }
             }
+            syncDspFlags()
         }
     }
 
@@ -581,7 +589,7 @@ object SoftwareEcho {
         updateFastSettle()
     }
 
-    /** [lastEngine], [lastWhy], whether a capture runs through it now, KS-DSP telemetry and fast-settle readiness. */
+    /** [lastEngine], [lastWhy], whether a capture runs through it now, KS-AEC telemetry and fast-settle readiness. */
     fun state(): Map<String, Any> {
         val dspActive = lastEngine == GTCRN && vqeModelName == KS_AEC_MODEL
         val tel = FloatArray(6)
@@ -599,7 +607,7 @@ object SoftwareEcho {
             "engine" to lastEngine,
             "why" to lastWhy,
             "running" to enabled,
-            "model" to if (dspActive) "ks_dsp_v1_q8" else "",
+            "model" to if (dspActive) "ks_aec_v1_q8" else "",
             "dsp" to dspActive,
             "dspIdleActive" to idleActive,
             "dspFlags" to if (hasLiveVqe) tel[5].toInt() else 0,
@@ -654,8 +662,8 @@ object SoftwareEcho {
                     ran(GTCRN, if (checking) "testing" else if (method.startsWith(DETECTED)) "detected" else "picked")
                     EchoCheck.started()
                     val testing = if (checking) ", ${EchoCheck.progress()}" else ""
-                    val variant = if (vqeBenchMs.isNaN()) "KS-DSP INT8"
-                    else "KS-DSP INT8, %.2f ms/frame".format(vqeBenchMs)
+                    val variant = if (vqeBenchMs.isNaN()) "KS-AEC INT8"
+                    else "KS-AEC INT8, %.2f ms/frame".format(vqeBenchMs)
                     report("echo cancellation: KS-AEC ($variant, $why$testing), capture ${vqeDelay * 10} ms late")
                     return
                 }
@@ -717,32 +725,37 @@ object SoftwareEcho {
     fun process(chunk: ByteArray, heardNs: Long, humanChunk: ByteArray?): Boolean {
         if (!enabled && !noiseSuppression) return false
         synchronized(lock) {
-            val wantAsr = vqe != 0L && usesAsrTap(residualGate.intercomOnly, residualGate.realtime)
-            val splitTarget = if (wantAsr && humanChunk != null && humanChunk.size >= chunk.size) humanChunk else null
+            val asrTapMode = usesAsrTap(residualGate.intercomOnly, residualGate.realtime)
+            val wantAsr = vqe != 0L && asrTapMode
+            val splitTarget = if (humanChunk != null && humanChunk.size >= chunk.size) humanChunk else null
             // Arbitration's levels come before the gate and the suppressor,
             // which only make the floor quieter.
-            val cancelled = cancel(chunk, heardNs, wantAsr, splitTarget)
+            val cancelled = cancel(chunk, heardNs, wantAsr, if (wantAsr) splitTarget else null)
             if (cancelled) MicLevels.add(levels, chunk.size / FRAME_BYTES)
             else MicLevels.measure(chunk)
-            val split = cancelled && splitTarget != null
-            // KS-DSP cleans Tap 1 with neural denoising, dereverb and hum cancellation while
-            // keeping Tap 2 untouched for wake-word detection, so WebRTC NS is only needed on AEC3 or raw capture.
+            var split = cancelled && wantAsr && splitTarget != null
+            // KS-AEC cleans the voice tap with neural denoising, dereverberation and hum removal
+            // while keeping the wake tap untouched. When AEC3, a light-budget CPU or raw capture
+            // runs instead, run WebRTC NS on the voice tap so wake word detection stays untouched.
             val ns = if (vqe != 0L && dspFullBudget()) 0L else nsHandle
             if (ns != 0L) {
-                var at = 0
-                while (at + FRAME_BYTES <= chunk.size) {
-                    nativeNsProcess(ns, chunk, at)
-                    at += FRAME_BYTES
-                }
-                if (split) {
-                    if (humanNsHandle == 0L) humanNsHandle = nativeNsCreate(RATE)
-                    val hns = humanNsHandle
-                    if (hns != 0L) {
+                if (splitTarget != null && asrTapMode) {
+                    if (!split) {
+                        System.arraycopy(chunk, 0, splitTarget, 0, chunk.size)
+                        split = true
+                    }
+                    if (liveHumanStreamOpen()) {
                         var hat = 0
-                        while (hat + FRAME_BYTES <= chunk.size) {
-                            nativeNsProcess(hns, splitTarget!!, hat)
+                        while (hat + FRAME_BYTES <= splitTarget.size) {
+                            nativeNsProcess(ns, splitTarget, hat)
                             hat += FRAME_BYTES
                         }
+                    }
+                } else {
+                    var at = 0
+                    while (at + FRAME_BYTES <= chunk.size) {
+                        nativeNsProcess(ns, chunk, at)
+                        at += FRAME_BYTES
                     }
                 }
             }
@@ -1025,7 +1038,7 @@ object SoftwareEcho {
         return playedRing[idx]
     }
 
-    /** Nothing plays: pass the whole chunk through KS-DSP's delay (and on-demand Tap 1 cleanup when [work] is true) in one JNI call. */
+    /** Nothing plays: pass the whole chunk through KS-AEC's delay (and on-demand Tap 1 cleanup when [work] is true) in one JNI call. */
     private fun idleThroughVqe(
         chunk: ByteArray,
         frames: Int,

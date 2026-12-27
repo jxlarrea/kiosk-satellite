@@ -50,8 +50,8 @@ class NativeMic {
   /// post-output-change starts before delay lock.
   static bool fastEchoSettle = false;
 
-  /// WebRTC's noise suppressor over the capture.
-  static bool noiseSuppression = false;
+  /// Voice-tap noise suppression (KS-AEC neural cleanup or WebRTC NS).
+  static bool noiseSuppression = true;
 
   /// 1-based channel of a multichannel microphone to capture; 0 lets the
   /// platform downmix (which averages every channel together).

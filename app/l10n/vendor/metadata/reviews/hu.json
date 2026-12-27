@@ -24890,10 +24890,15 @@
     "provenance": "bf1d7e9e1e6c4e6a68012b621595696940ad7e3262cb0a0160de9b7e72d69560"
   },
   "settingMicNoiseSuppressionDescription": {
-    "source": "d47f99407d0dd6ab0412d0df160a435d782fe9f27df08adefb78e949fa7abdc1",
-    "translation": "2da7d3b00c98903b72e238fd14721e189b3b1e13f8ac4eb5d2fb0d78d216f32b",
+    "source": "025f54b93163f6409ec285d214ae72debe83dd10e70867b00012eb9e362ab1a1",
+    "translation": "e3cf96df7626080e39f279acdc2c8255a204d3f729d3cdeec21044cfa3eb0783",
     "author": "gnagy78",
-    "provenance": "bf1d7e9e1e6c4e6a68012b621595696940ad7e3262cb0a0160de9b7e72d69560"
+    "provenance": "bf1d7e9e1e6c4e6a68012b621595696940ad7e3262cb0a0160de9b7e72d69560",
+    "maintainerCorrection": {
+      "reviewer": "Xavier Larrea",
+      "originalTranslation": "2da7d3b00c98903b72e238fd14721e189b3b1e13f8ac4eb5d2fb0d78d216f32b",
+      "reason": "Update Noise suppression description for voice-tap cleanup"
+    }
   },
   "settingMicChannelTitle": {
     "source": "1eecc95b617749756929ce61a6f59b7a41b4854b5290e070afbcdeceadd92e40",

@@ -26082,15 +26082,15 @@
     "translation": "3503a4174d5ff13463052ef19f7ad92f51a2364251491766b245a30f6f5849e2"
   },
   "settingMicNoiseSuppressionDescription": {
+    "source": "025f54b93163f6409ec285d214ae72debe83dd10e70867b00012eb9e362ab1a1",
+    "translation": "cc95da31612b094d89f4ff8da3c1c5fd75d59e7bd8da8a210523887fdbfeb6b5",
     "author": "kdinya",
-    "maintainerCorrection": {
-      "originalTranslation": "18cf53f550d8acd2495e0d7d4927a01b1d0b08718986decd4b3f29ab6e796d8d",
-      "reason": "Noise suppression is WebRTC's now and works on the raw microphone; the hint says what it is for.",
-      "reviewer": "Xavier Larrea"
-    },
     "provenance": "46fa6328ce5f92c4d1875a765a15713fb19dae857f4fdbdc7af8818fa64498a3",
-    "source": "d47f99407d0dd6ab0412d0df160a435d782fe9f27df08adefb78e949fa7abdc1",
-    "translation": "8435dc79672ef3609765e784a6681fa9367d1e78d362985065db514202a1fb5e"
+    "maintainerCorrection": {
+      "reviewer": "Xavier Larrea",
+      "originalTranslation": "18cf53f550d8acd2495e0d7d4927a01b1d0b08718986decd4b3f29ab6e796d8d",
+      "reason": "Update Noise suppression description for voice-tap cleanup"
+    }
   },
   "settingMicNoiseSuppressionTitle": {
     "author": "kdinya",

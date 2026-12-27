@@ -56136,7 +56136,7 @@
       ]
     }
   },
-  "settingMicNoiseSuppressionDescription": "Odstrani šum iz zvoka mikrofona. Ker dušenje spremeni vhodni zvok za zaznavanje aktivacijske besede, ga vklopite, če mikrofon šumi.",
+  "settingMicNoiseSuppressionDescription": "Iz glasovnih ukazov, klicev in pretokov odstrani enakomeren šum mikrofona, prostorski odmev ter omrežno brnenje, ne da bi spremenilo vhodni zvok za zaznavanje aktivacijske besede.",
   "@settingMicNoiseSuppressionDescription": {
     "context": "Settings:Screen & Audio:Microphone settings",
     "description": "Help below the setting.",

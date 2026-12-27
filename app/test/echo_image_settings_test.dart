@@ -7,9 +7,9 @@ import 'package:kiosk_satellite/managers/settings/echo_image_settings.dart';
 import 'package:kiosk_satellite/managers/settings/settings_manager.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// The Echo images keep Capture mode, Capture format, Echo cancellation and
-/// Noise suppression hidden and at the image's values on every start,
-/// whatever was stored before, and put a base gain under Microphone gain.
+/// The Echo images keep Capture mode, Capture format and Echo cancellation
+/// hidden and at the image's values on every start regardless of what was
+/// stored before. They also put a base gain under Microphone gain.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -56,36 +56,37 @@ void main() {
           defs.micCaptureMode,
           defs.micCaptureFormat,
           defs.micSoftwareEchoCancellation,
-          defs.micNoiseSuppression,
         ]) {
           expect(defs.deviceHiddenKeys, contains(def.key));
           expect(defs.devicePinnedKeys, contains(def.key));
         }
+        expect(defs.deviceHiddenKeys, isNot(contains(defs.micNoiseSuppression.key)));
+        expect(defs.devicePinnedKeys, isNot(contains(defs.micNoiseSuppression.key)));
         expect(settings.get(defs.micCaptureMode), 'mic');
         expect(settings.get(defs.micCaptureFormat), 'auto');
         expect(settings.get(defs.micSoftwareEchoCancellation), isTrue);
-        expect(settings.get(defs.micNoiseSuppression), isFalse);
+        expect(settings.get(defs.micNoiseSuppression), isTrue);
       });
 
-      test('stored values go back to the image\'s', () async {
+      test('stored values go back to the image\'s while noise suppression stays user-controlled', () async {
         await boot({
           'ks.audio.mic_capture_mode': 'voice_communication',
           'ks.audio.mic_capture_format': 'hardware',
           'ks.audio.software_echo_cancellation': false,
-          'ks.audio.mic_noise_suppression': true,
+          'ks.audio.mic_noise_suppression': false,
         }, updater);
         expect(settings.get(defs.micCaptureMode), 'mic');
         expect(settings.get(defs.micCaptureFormat), 'auto');
         expect(settings.get(defs.micSoftwareEchoCancellation), isTrue);
-        expect(settings.get(defs.micNoiseSuppression), isFalse);
+        expect(settings.get(defs.micNoiseSuppression), isTrue);
       });
 
-      test('a later change is put back', () async {
+      test('a later change is put back except for noise suppression', () async {
         await boot({}, updater);
         await settings.set(defs.micCaptureMode, 'voice_communication');
         await settings.set(defs.micCaptureFormat, 'hardware');
         await settings.set(defs.micSoftwareEchoCancellation, false);
-        await settings.set(defs.micNoiseSuppression, true);
+        await settings.set(defs.micNoiseSuppression, false);
         await settle();
         expect(settings.get(defs.micCaptureMode), 'mic');
         expect(settings.get(defs.micCaptureFormat), 'auto');
@@ -256,7 +257,7 @@ void main() {
   test('an Echo Show the image does not name has no base gain', () async {
     await boot({}, 'echo', 'unknown');
     expect(EchoImageSettings.micGainBaseDb, 0);
-    expect(defs.deviceHiddenKeys, contains(defs.micNoiseSuppression.key));
+    expect(defs.deviceHiddenKeys, contains(defs.micSoftwareEchoCancellation.key));
   });
 
   test('any other device has no base gain', () async {

@@ -5,7 +5,7 @@
   "settingMicSoftwareEchoCancellationTitle": "回声消除",
   "settingMicSoftwareEchoCancellationDescription": "从麦克风中消除 Kiosk 自身的声音，避免唤醒词引擎和助手听到这些声音。除非麦克风自带回声消除且开启此项后效果变差，否则请保持开启。",
   "settingMicNoiseSuppressionTitle": "降噪",
-  "settingMicNoiseSuppressionDescription": "减少麦克风的底噪。此设置会改变唤醒词识别收到的音频；麦克风有明显底噪时再开启。",
+  "settingMicNoiseSuppressionDescription": "消除语音指令、通话和音频流中的持续麦克风底噪、房间残响和电源交流声，且不会改变唤醒词识别收到的音频。",
   "settingMicChannelTitle": "麦克风声道",
   "settingMicChannelDescription": "多声道麦克风通常有专供语音识别的声道，选择该声道可能改善检测。",
   "settingMicGainDbTitle": "麦克风增益",

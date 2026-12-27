@@ -26102,10 +26102,15 @@
     "translation": "5aee1f98a99d913dcfc372ea612a95ac75aa446e8fbe87f2e2b6a5ce83009b34"
   },
   "settingMicNoiseSuppressionDescription": {
+    "source": "025f54b93163f6409ec285d214ae72debe83dd10e70867b00012eb9e362ab1a1",
+    "translation": "7dd1ad2d255a423ad3ed81b31af54343b334a1abd54c4d89db747a84b77789ce",
     "author": "panda-star357",
     "provenance": "864e9c0589edb3ed13d90d41de78d2a4e48b25a2b5a1ed919db45e139ab47b1f",
-    "source": "d47f99407d0dd6ab0412d0df160a435d782fe9f27df08adefb78e949fa7abdc1",
-    "translation": "438e18832843f65afb6e865bbd9c24153d2b9883754a0e740c9ff041d08c6931"
+    "maintainerCorrection": {
+      "reviewer": "Xavier Larrea",
+      "originalTranslation": "438e18832843f65afb6e865bbd9c24153d2b9883754a0e740c9ff041d08c6931",
+      "reason": "Update Noise suppression description for voice-tap cleanup"
+    }
   },
   "settingMicNoiseSuppressionTitle": {
     "author": "panda-star357",

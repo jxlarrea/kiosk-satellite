@@ -56136,7 +56136,7 @@
       ]
     }
   },
-  "settingMicNoiseSuppressionDescription": "Kiveszi a sistergést a mikrofonból. Megváltoztatja, amit az ébresztőszó hall, ezért sistergő mikrofonnál kapcsold be.",
+  "settingMicNoiseSuppressionDescription": "Eltávolítja az állandó mikrofonsistergést, a szobai utózengést és a hálózati búgást a hangparancsokból, a hívásokból és az adatfolyamokból anélkül, hogy megváltoztatná, amit az ébresztőszó hall.",
   "@settingMicNoiseSuppressionDescription": {
     "context": "Settings:Screen & Audio:Microphone settings",
     "description": "Help below the setting.",

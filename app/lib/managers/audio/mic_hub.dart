@@ -59,7 +59,7 @@ class MicHub {
   Stream<Uint8List> tap() => _tap.stream;
 
   /// Passive tap of the un-denoised wake/ambient tap (`Tap 2`), preserving
-  /// true room noise floor and acoustic transients when KS-DSP isolates speech on Tap 1.
+  /// true room noise floor and acoustic transients when KS-AEC isolates speech on Tap 1.
   Stream<Uint8List> wakeTap() => _wakeTap.stream;
 
   Stream<DualMicChunk> _openDual() {

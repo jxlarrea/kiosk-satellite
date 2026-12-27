@@ -16,9 +16,8 @@ import 'settings_manager.dart';
 /// The images always record from the raw microphone in the automatic
 /// format, so Capture mode and Capture format are hidden
 /// from both settings UIs and kept on Raw microphone and Automatic. Echo
-/// cancellation and Noise suppression are hidden too and kept on and off:
-/// Amazon's own echo canceller is out of the raw path, and the suppressor
-/// changes what the wake word hears. A value stored before, imported or
+/// cancellation is hidden too and kept on because Amazon's own echo
+/// canceller is out of the raw path. A value stored before, imported or
 /// pushed by Fleet goes back, at boot and on any later change, the same way
 /// HeadlessSettings (headless_settings.dart) pins its values.
 ///
@@ -77,7 +76,6 @@ class EchoImageSettings {
           defs.micCaptureMode: 'mic',
           defs.micCaptureFormat: 'auto',
           defs.micSoftwareEchoCancellation: true,
-          defs.micNoiseSuppression: false,
         },
         _ => const {},
       };

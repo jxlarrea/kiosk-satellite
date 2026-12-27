@@ -56136,7 +56136,7 @@
       ]
     }
   },
-  "settingMicNoiseSuppressionDescription": "Прибирає шипіння з мікрофона. Воно змінює те, що чує слово активації, тож вмикайте його для мікрофона, який шипить.",
+  "settingMicNoiseSuppressionDescription": "Прибирає постійне шипіння мікрофона, реверберацію кімнати та мережевий гул із голосових команд, дзвінків і потоків, не змінюючи те, що чує слово активації.",
   "@settingMicNoiseSuppressionDescription": {
     "context": "Settings:Screen & Audio:Microphone settings",
     "description": "Help below the setting.",

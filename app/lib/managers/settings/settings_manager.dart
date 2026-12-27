@@ -658,6 +658,18 @@ class SettingsManager extends Manager {
       }
       await setInternal(ksAecAutoMigration, '1');
     }
+    // Voice-tap noise suppression runs on KS-AEC's separate voice tap (or
+    // WebRTC NS on the voice tap) without touching wake word detection, so
+    // existing installs turn it on once on upgrade and can turn it off later.
+    const noiseSuppressionOnMigration =
+        'audio.mic_noise_suppression_on.migrated';
+    if (internal(noiseSuppressionOnMigration).isEmpty) {
+      if (!get(micNoiseSuppression)) {
+        await _prefs.setBool(_prefix + micNoiseSuppression.key, true);
+        log.info(name, 'turned noise suppression on on upgrade');
+      }
+      await setInternal(noiseSuppressionOnMigration, '1');
+    }
     // Expose kiosk entities used to be off by default. A configured kiosk
     // that never chose keeps it off, so ESPHome running only for the
     // Bluetooth proxy does not suddenly serve every entity. New installs

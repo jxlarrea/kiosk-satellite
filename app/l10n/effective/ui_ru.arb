@@ -56136,7 +56136,7 @@
       ]
     }
   },
-  "settingMicNoiseSuppressionDescription": "Убирает шипение из микрофона. Это меняет то, что слышит слово пробуждения; включайте для шипящего микрофона.",
+  "settingMicNoiseSuppressionDescription": "Убирает постоянное шипение микрофона, реверберацию комнаты и сетевой гул из голосовых команд, звонков и потоков, не меняя то, что слышит слово пробуждения.",
   "@settingMicNoiseSuppressionDescription": {
     "context": "Settings:Screen & Audio:Microphone settings",
     "description": "Help below the setting.",

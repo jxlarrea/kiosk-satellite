@@ -91,7 +91,7 @@
       ]
     }
   },
-  "settingMicNoiseSuppressionDescription": "Takes the hiss out of the microphone. It changes what the wake word hears, so turn it on for a microphone that hisses.",
+  "settingMicNoiseSuppressionDescription": "Removes steady microphone hiss, room echo tails and mains hum from voice commands, calls and streams without changing what the wake word hears.",
   "@settingMicNoiseSuppressionDescription": {
     "context": "Settings:Screen & Audio:Microphone settings",
     "description": "Help below the setting.",

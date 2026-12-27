@@ -56136,7 +56136,7 @@
       ]
     }
   },
-  "settingMicNoiseSuppressionDescription": "Vermindert ruis in het microfoonsignaal. Dit verandert wat de wekwoorddetectie hoort; schakel het in voor een microfoon die ruist.",
+  "settingMicNoiseSuppressionDescription": "Verwijdert constante microfoonruis, nagalm in de ruimte en netbrom uit spraakopdrachten, gesprekken en streams zonder te veranderen wat de wekwoorddetectie hoort.",
   "@settingMicNoiseSuppressionDescription": {
     "context": "Settings:Screen & Audio:Microphone settings",
     "description": "Help below the setting.",

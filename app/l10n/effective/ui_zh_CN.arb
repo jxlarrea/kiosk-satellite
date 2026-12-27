@@ -56136,7 +56136,7 @@
       ]
     }
   },
-  "settingMicNoiseSuppressionDescription": "减少麦克风的底噪。此设置会改变唤醒词识别收到的音频；麦克风有明显底噪时再开启。",
+  "settingMicNoiseSuppressionDescription": "消除语音指令、通话和音频流中的持续麦克风底噪、房间残响和电源交流声，且不会改变唤醒词识别收到的音频。",
   "@settingMicNoiseSuppressionDescription": {
     "context": "Settings:Screen & Audio:Microphone settings",
     "description": "Help below the setting.",

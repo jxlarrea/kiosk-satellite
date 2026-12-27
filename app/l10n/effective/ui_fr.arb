@@ -56136,7 +56136,7 @@
       ]
     }
   },
-  "settingMicNoiseSuppressionDescription": "Supprime le souffle du microphone. Elle modifie ce que le mot de réveil entend, activez-la donc pour un microphone qui souffle.",
+  "settingMicNoiseSuppressionDescription": "Supprime le souffle continu du microphone, la réverbération de la pièce et le bourdonnement secteur des commandes vocales, des appels et des flux sans modifier ce que le mot de réveil entend.",
   "@settingMicNoiseSuppressionDescription": {
     "context": "Settings:Screen & Audio:Microphone settings",
     "description": "Help below the setting.",

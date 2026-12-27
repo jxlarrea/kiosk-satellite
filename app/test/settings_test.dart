@@ -244,16 +244,32 @@ void main() {
   });
 
   test(
-    'the microphone defaults: the raw capture, cancelled, at unity',
+    'the microphone defaults: the raw capture, cancelled and denoised, at unity',
     () async {
       await build({});
       expect(settings.get(defs.micCaptureMode), 'mic');
       expect(settings.get(defs.micSoftwareEchoCancellation), isTrue);
-      expect(settings.get(defs.micNoiseSuppression), isFalse);
+      expect(settings.get(defs.micNoiseSuppression), isTrue);
       expect(settings.get(defs.micGainDb), 0);
       expect(settings.get(defs.micCaptureFormat), 'auto');
     },
   );
+
+  for (final stored in [null, true, false]) {
+    test('noise suppression migrates on once (stored: $stored)', () async {
+      await build({'ks.audio.mic_noise_suppression': ?stored});
+      expect(settings.get(defs.micNoiseSuppression), isTrue);
+
+      // A user can turn it off again after upgrading or on a fresh install.
+      await settings.set(defs.micNoiseSuppression, false);
+      final bus = EventBus();
+      final reopened = SettingsManager(bus, CommandRegistry(log), log);
+      await reopened.init();
+      expect(reopened.get(defs.micNoiseSuppression), isFalse);
+      await reopened.dispose();
+      await bus.dispose();
+    });
+  }
 
   for (final stored in [null, true, false]) {
     test('echo cancellation migrates on once (stored: $stored)', () async {

@@ -5,7 +5,7 @@
   "settingMicSoftwareEchoCancellationTitle": "Подавление эха",
   "settingMicSoftwareEchoCancellationDescription": "Убирает собственные звуки киоска из микрофона, чтобы слово пробуждения и ассистент их не слышали. Оставьте включённым, если микрофон с собственным подавлением эха не звучит с ним хуже.",
   "settingMicNoiseSuppressionTitle": "Подавление шума",
-  "settingMicNoiseSuppressionDescription": "Убирает шипение из микрофона. Это меняет то, что слышит слово пробуждения; включайте для шипящего микрофона.",
+  "settingMicNoiseSuppressionDescription": "Убирает постоянное шипение микрофона, реверберацию комнаты и сетевой гул из голосовых команд, звонков и потоков, не меняя то, что слышит слово пробуждения.",
   "settingMicChannelTitle": "Канал микрофона",
   "settingMicChannelDescription": "Многоканальные микрофоны часто резервируют канал под распознавание речи; его выбор может улучшить определение.",
   "settingMicGainDbTitle": "Усиление микрофона",

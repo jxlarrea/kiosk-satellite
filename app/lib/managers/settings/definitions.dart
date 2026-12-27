@@ -7402,20 +7402,19 @@ const micEchoCancellationMethod = SettingDef<String>(
 bool isEchoMethodVerdict(Object? previous, Object? value) =>
     previous == 'auto' && value is String && value.startsWith('auto:');
 
-/// WebRTC's noise suppressor over the capture (SoftwareEcho.kt), on any
-/// source: the raw microphone's hiss carried straight into intercom calls
-/// on an Echo Show 8. Off by default, since it changes what the wake word
-/// hears. The key is the old platform suppressor's, so a kiosk that had it
-/// on keeps it on. The Echo images hide it and keep it off
-/// (echo_image_settings.dart).
+/// Voice-tap noise cleanup (SoftwareEcho.kt): KS-AEC neural denoising,
+/// dereverberation and 50/60 Hz hum removal when KS-AEC is active, falling
+/// back to WebRTC's noise suppressor on the voice tap otherwise. On by
+/// default because the wake-word tap bypasses denoising and stays untouched.
 const micNoiseSuppression = SettingDef<bool>(
   key: 'audio.mic_noise_suppression',
   type: SettingType.boolean,
-  defaultValue: false,
+  defaultValue: true,
   title: 'Noise suppression',
   description:
-      'Takes the hiss out of the microphone. It changes what the wake '
-      'word hears, so turn it on for a microphone that hisses.',
+      'Removes steady microphone hiss, room echo tails and mains hum from '
+      'voice commands, calls and streams without changing what the wake '
+      'word hears.',
   category: 'Screen & Audio',
   section: 'Microphone settings',
   subpage: 'Microphone settings',
