@@ -25,6 +25,9 @@ internal class ReferenceCursor {
     /** Samples left of the settling after a fresh place. */
     private var settling = 0
 
+    /** True while within [SETTLING] of a fresh placement. */
+    val isSettling: Boolean get() = settling > 0
+
     /**
      * The chunk the clocks place at [start]: where it is read from. True
      * when the cursor moved there, false when it followed on.

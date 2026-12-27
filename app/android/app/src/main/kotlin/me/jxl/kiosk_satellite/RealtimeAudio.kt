@@ -47,11 +47,13 @@ class RealtimeAudio(context: Context, messenger: BinaryMessenger) {
     companion object {
         private const val TAG = "RealtimeAudio"
         /**
-         * The track's own buffer. Generous: the answer arrives several
-         * times faster than it plays, so this is headroom against the
-         * writer being held up, not latency, and a flush empties it.
+         * The track's own buffer (240 ms, 6x [SLICE_MS]). Answers queue in
+         * [PlaybackPcmQueue] as fast as they arrive, while keeping the
+         * AudioTrack buffer compact lets [leadIn] prefill the full start
+         * threshold with silence before calling play() so AudioFlinger never
+         * starts empty or hits post-underrun CBLK_DISABLED.
          */
-        private const val BUFFER_MS = 600
+        private const val BUFFER_MS = 240
 
         /** Answer audio goes to the track in slices, so a flush lands between them. */
         private const val SLICE_MS = 40
@@ -87,6 +89,10 @@ class RealtimeAudio(context: Context, messenger: BinaryMessenger) {
 
     /** Monotonic timestamp of the last accepted track write, 0 before the first. */
     @Volatile private var lastWriteNs = 0L
+
+    /** Guarded by [lock]: whether the AudioTrack is actively playing and whether the next utterance needs lead-in. */
+    private var playing = false
+    private var needLeadIn = true
 
     private val volumeListener: () -> Unit = { applyVolume() }
 
@@ -134,10 +140,11 @@ class RealtimeAudio(context: Context, messenger: BinaryMessenger) {
             AudioTrack.Builder()
                 .setAudioAttributes(
                     AudioAttributes.Builder()
-                        // Media, like the chimes and text to speech: Android
-                        // puts the master on it.
+                        // Media with CONTENT_TYPE_MUSIC, matching SoundPlayer
+                        // chimes, Assist TTS and Sendspin so vendor speaker
+                        // DSPs never switch crossover/EQ profiles mid-stream.
                         .setUsage(AudioAttributes.USAGE_MEDIA)
-                        .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+                        .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
                         .build(),
                 )
                 .setAudioFormat(
@@ -165,10 +172,13 @@ class RealtimeAudio(context: Context, messenger: BinaryMessenger) {
         queue = PlaybackPcmQueue(lock)
         synchronized(lock) {
             headBefore = 0L
+            headOffset = head(newTrack)
             streamWritten = 0L
             answerWritten = 0L
             answerDone = 0L
             lastWriteNs = 0L
+            playing = false
+            needLeadIn = true
             pieces.clear()
         }
         track = newTrack
@@ -177,8 +187,6 @@ class RealtimeAudio(context: Context, messenger: BinaryMessenger) {
         val equalizer = Equalizer.Stream(sampleRate, 1)
         SoftwareEcho.setMode(this, ResidualEchoGate.Mode.REALTIME)
         applyVolume()
-        newTrack.play()
-        synchronized(lock) { headOffset = head(newTrack) }
         val pending = queue
         val thread = Thread({ feed(newTrack, pending, equalizer) }, "ks-realtime")
         writer = thread
@@ -193,7 +201,11 @@ class RealtimeAudio(context: Context, messenger: BinaryMessenger) {
     /** Stream frames played since start, across flushes. Under [lock]. */
     private fun streamPlayed(): Long {
         val t = track ?: return headBefore
-        return headBefore + maxOf(0L, head(t) - headOffset)
+        val h = head(t)
+        if (h < headOffset && headOffset - h < 0x8000_0000L) {
+            headOffset = 0L
+        }
+        return headBefore + maxOf(0L, h - headOffset)
     }
 
     /** Answer frames played since start: silence does not count. Under [lock]. */
@@ -219,51 +231,75 @@ class RealtimeAudio(context: Context, messenger: BinaryMessenger) {
         runCatching { Process.setThreadPriority(Process.THREAD_PRIORITY_URGENT_AUDIO) }
         val slice = rate * 2 * SLICE_MS / 1000
         while (track === t) {
+            val pollMs = synchronized(lock) { if (playing) 20L else 100L }
             val chunk = try {
-                pending.poll()
+                pending.poll(pollMs)
             } catch (_: InterruptedException) {
                 break
             }
             if (track !== t) break
-            if (chunk != null) {
-                if (!leadIn(t, pending, chunk)) continue
-                // Equalized as a whole before any of it is written, so the
-                // tap below hands the canceller what the speaker plays.
-                equalizer.process(chunk.pcm, 0, chunk.pcm.size)
-                var offset = 0
-                while (offset < chunk.pcm.size && track === t) {
-                    val n = try {
-                        pending.write(chunk) { pcm ->
-                            if (track !== t) return@write -1
-                            val length = minOf(slice, pcm.size - offset)
-                            // A nonblocking write and the tap stay inside
-                            // the flush lock. Only accepted bytes enter the
-                            // reference, with no wait for speaker playback.
-                            val accepted = t.write(pcm, offset, length, AudioTrack.WRITE_NON_BLOCKING)
-                            if (accepted > 0) {
-                                tap?.wrote(pcm, offset, accepted)
-                                pieces.addLast(longArrayOf(streamWritten, accepted / 2L))
-                                streamWritten += accepted / 2
-                                lastWriteNs = System.nanoTime()
-                            }
-                            accepted
+            if (chunk == null) {
+                var idlePaused = false
+                synchronized(lock) {
+                    if (track === t && playing && lastWriteNs != 0L) {
+                        val idleNs = System.nanoTime() - lastWriteNs
+                        if (idleNs >= (SLICE_MS + 20L) * 1_000_000L &&
+                            streamPlayed() + rate / 100 >= streamWritten
+                        ) {
+                            // Hand the final mixer tail to EchoReference and pause cleanly as
+                            // soon as queued answer frames reach the playback head so AudioFlinger
+                            // never hits BUFFER TIMEOUT underrun or traps Turn 1's tail in queued.
+                            tap?.stopping()
+                            runCatching { t.pause() }
+                            playing = false
+                            needLeadIn = true
+                            idlePaused = true
                         }
-                    } catch (e: Exception) {
-                        Log.w(TAG, "write failed: ${e.message}")
-                        -1
-                    }
-                    if (n == null || n < 0) break
-                    if (n == 0) {
-                        try {
-                            Thread.sleep(10)
-                        } catch (_: InterruptedException) {
-                            return
-                        }
-                    } else {
-                        offset += n
                     }
                 }
+                if (idlePaused) tap?.afterIdleGap()
                 continue
+            }
+            if (!leadIn(t, pending, chunk)) continue
+            // Equalized as a whole before any of it is written, so the
+            // tap below hands the canceller what the speaker plays.
+            equalizer.process(chunk.pcm, 0, chunk.pcm.size)
+            var offset = 0
+            while (offset < chunk.pcm.size && track === t) {
+                val n = try {
+                    pending.write(chunk) { pcm ->
+                        if (track !== t) return@write -1
+                        val length = minOf(slice, pcm.size - offset)
+                        // A nonblocking write and the tap stay inside
+                        // the flush lock. Only accepted bytes enter the
+                        // reference, with no wait for speaker playback.
+                        val accepted = t.write(pcm, offset, length, AudioTrack.WRITE_NON_BLOCKING)
+                        if (accepted > 0) {
+                            tap?.wrote(pcm, offset, accepted)
+                            pieces.addLast(longArrayOf(streamWritten, accepted / 2L))
+                            streamWritten += accepted / 2
+                            lastWriteNs = System.nanoTime()
+                            if (!playing) {
+                                runCatching { t.play() }
+                                playing = true
+                            }
+                        }
+                        accepted
+                    }
+                } catch (e: Exception) {
+                    Log.w(TAG, "write failed: ${e.message}")
+                    -1
+                }
+                if (n == null || n < 0) break
+                if (n == 0) {
+                    try {
+                        Thread.sleep(10)
+                    } catch (_: InterruptedException) {
+                        return
+                    }
+                } else {
+                    offset += n
+                }
             }
         }
     }
@@ -272,21 +308,50 @@ class RealtimeAudio(context: Context, messenger: BinaryMessenger) {
      * Feeds short silent steps ahead of an answer until [TrackTap.pollSettled]
      * confirms a live AudioTrack timestamp (at most [LeadInProcessor.MAX_MS]),
      * matching Media3's [LeadInProcessor] without feeding continuous silence
-     * between turns. Returns false if [chunk] was flushed while settling.
+     * between turns. Latches once per utterance so a slow HAL never inserts
+     * silence between the first and second chunks of an answer. Returns false
+     * if [chunk] was flushed while settling.
      */
     private fun leadIn(t: AudioTrack, pending: PlaybackPcmQueue, chunk: PlaybackPcmQueue.Chunk): Boolean {
         val tapNow = tap ?: return true
-        val last = lastWriteNs
-        if (last != 0L && System.nanoTime() - last > TrackClock.FRESH_NS) {
-            val drained = synchronized(lock) { streamPlayed() >= streamWritten }
-            if (drained) tapNow.afterIdleGap()
+        val now = System.nanoTime()
+        var runLeadIn = false
+        var idleGap = false
+        synchronized(lock) {
+            if (track !== t) return true
+            val idleNs = if (lastWriteNs == 0L) 0L else now - lastWriteNs
+            val drained = streamPlayed() + rate / 50 >= streamWritten ||
+                idleNs > (BUFFER_MS + 300L) * 1_000_000L
+            if (lastWriteNs != 0L && idleNs > TrackClock.FRESH_NS && drained) {
+                if (playing) {
+                    tapNow.stopping()
+                    runCatching { t.pause() }
+                    playing = false
+                }
+                idleGap = true
+                needLeadIn = true
+            }
+            if (needLeadIn) {
+                needLeadIn = false
+                runLeadIn = true
+            }
         }
-        if (!SoftwareEcho.enabled || tapNow.pollSettled()) return true
-        val stepBytes = maxOf(2, rate / 100 * 2)
+        if (idleGap) tapNow.afterIdleGap()
+        val alreadyPlaying = synchronized(lock) { playing }
+        if (!runLeadIn || !SoftwareEcho.enabled || (alreadyPlaying && tapNow.pollSettled())) {
+            if (runLeadIn) SoftwareEcho.notifyUtteranceStart()
+            return true
+        }
+        val stepFrames = maxOf(1, rate / 100)
+        val stepBytes = stepFrames * 2
         val silence = ByteArray(stepBytes)
-        var remaining = LeadInProcessor.MAX_MS / 10
-        var cushion = 2
-        while (remaining > 0 && track === t && !tapNow.pollSettled()) {
+        val trackFrames = runCatching { t.bufferSizeInFrames }.getOrDefault(0)
+        // Prefill the full AudioTrack buffer while paused before calling play()
+        // so AudioFlinger starts mixing immediately with zero startup underrun,
+        // then wait up to LeadInProcessor.MAX_MS (360 ms) for 3 validated HAL timestamps.
+        var cushion = if (alreadyPlaying) 0 else ((trackFrames + stepFrames - 1) / stepFrames).coerceIn(4, 28)
+        var remaining = cushion + (LeadInProcessor.MAX_MS / 10)
+        while (remaining > 0 && track === t && (cushion > 0 || !tapNow.pollSettled())) {
             val n = try {
                 pending.write(chunk) {
                     if (track !== t) return@write -1
@@ -295,6 +360,10 @@ class RealtimeAudio(context: Context, messenger: BinaryMessenger) {
                         tapNow.wrote(silence, 0, accepted)
                         streamWritten += accepted / 2
                         lastWriteNs = System.nanoTime()
+                    }
+                    if (!playing && (cushion <= 1 || accepted < stepBytes)) {
+                        runCatching { t.play() }
+                        playing = true
                     }
                     accepted
                 }
@@ -310,6 +379,15 @@ class RealtimeAudio(context: Context, messenger: BinaryMessenger) {
                     cushion--
                     continue
                 }
+            } else {
+                synchronized(lock) {
+                    if (track === t && !playing) {
+                        runCatching { t.play() }
+                        playing = true
+                    }
+                }
+                cushion = 0
+                remaining--
             }
             try {
                 Thread.sleep(10)
@@ -318,6 +396,7 @@ class RealtimeAudio(context: Context, messenger: BinaryMessenger) {
                 return false
             }
         }
+        SoftwareEcho.notifyUtteranceStart()
         return true
     }
 
@@ -348,9 +427,15 @@ class RealtimeAudio(context: Context, messenger: BinaryMessenger) {
             streamWritten = stream
             answerWritten = heard
             lastWriteNs = 0L
+            // Briefly transition through play() so Android executes the pending
+            // flush and zeroes playbackHeadPosition before headOffset/tap read it,
+            // then pause immediately so the empty track never underruns while listening.
             runCatching { t.play() }
             headOffset = head(t)
             tap?.flushed()
+            runCatching { t.pause() }
+            playing = false
+            needLeadIn = true
             return heard
         }
     }
@@ -364,17 +449,19 @@ class RealtimeAudio(context: Context, messenger: BinaryMessenger) {
 
     private fun stop() {
         val t = track ?: return
+        val tapNow: TrackTap?
         synchronized(lock) {
             track = null
             queue.clear()
+            runCatching { t.pause() }
+            tapNow = tap
+            tap = null
         }
+        tapNow?.close()
         SoftwareEcho.setMode(this, null)
-        tap?.close()
-        tap = null
         val thread = writer
         writer = null
         output = null
-        runCatching { t.pause() }
         thread?.interrupt()
         Thread {
             runCatching { thread?.join(500) }

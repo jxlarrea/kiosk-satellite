@@ -181,7 +181,10 @@ class AudioRoutingBridge(context: Context, messenger: BinaryMessenger) {
                     EchoReference.playedWithin((call.argument<Number>("ms") ?: 0).toLong()),
                 )
                 "holdFocus" -> {
-                    AudioFocus.hold(context, call.argument<Boolean>("active") == true)
+                    val active = call.argument<Boolean>("active") == true
+                    val enrollment = call.argument<Boolean>("enrollment") == true
+                    AudioFocus.hold(context, active)
+                    SoftwareEcho.setVoiceInteraction(active, enrollment)
                     result.success(true)
                 }
                 // The speaker equalizer's settings (Equalizer.kt).

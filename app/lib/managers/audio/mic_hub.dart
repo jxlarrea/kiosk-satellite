@@ -28,6 +28,7 @@ class MicHub {
   StreamController<Uint8List>? _out;
   StreamController<DualMicChunk>? _dualOut;
   final _tap = StreamController<Uint8List>.broadcast();
+  final _wakeTap = StreamController<Uint8List>.broadcast();
   StreamSubscription<DualMicChunk>? _native;
   Future<void> _pending = Future.value();
 
@@ -57,6 +58,10 @@ class MicHub {
   /// nothing the wake word engine was not already hearing.
   Stream<Uint8List> tap() => _tap.stream;
 
+  /// Passive tap of the un-denoised wake/ambient tap (`Tap 2`), preserving
+  /// true room noise floor and acoustic transients when KS-DSP isolates speech on Tap 1.
+  Stream<Uint8List> wakeTap() => _wakeTap.stream;
+
   Stream<DualMicChunk> _openDual() {
     if (dualOpener != null) return dualOpener!();
     if (!identical(_opener, _defaultOpener)) {
@@ -82,6 +87,7 @@ class MicHub {
                 _out?.add(chunk.pcm);
                 _dualOut?.add(chunk);
                 if (_tap.hasListener) _tap.add(chunk.pcm);
+                if (_wakeTap.hasListener) _wakeTap.add(chunk.wake);
               },
               onError: (Object e) {
                 _out?.addError(e);

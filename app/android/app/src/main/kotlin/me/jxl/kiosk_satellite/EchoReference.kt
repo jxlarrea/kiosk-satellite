@@ -105,7 +105,10 @@ object EchoReference {
         if (id == 0) return
         val last = outputDevice
         outputDevice = id
-        if (last != 0 && last != id) SoftwareEcho.outputMoved()
+        if (last != 0 && last != id) {
+            TrackClock.measuredByRate.clear()
+            SoftwareEcho.outputMoved()
+        }
     }
 
     /** Whether anything played recently enough to still be echoing. */
@@ -413,12 +416,28 @@ abstract class PresentedQueue(rate: Int) : EchoReference.Source {
  * talking and keeps the echo path it learned across a chime, an answer
  * and a song.
  */
-class TrackClock(private val track: AudioTrack) {
-    val rate = track.sampleRate
-    private val timestamp = AudioTimestamp()
+class TrackClock internal constructor(
+    val rate: Int,
+    private val bufferFrames: Long,
+    private val readHead: () -> Long,
+    private val readTimestamp: (LongArray) -> Boolean,
+    private val readEstimatedLatencyUs: () -> Long,
+    private val nowNs: () -> Long = System::nanoTime,
+    private val recordSharedLatency: Boolean = true,
+) {
     private val headClock = me.jxl.kiosk_satellite.sendspin.PlaybackClock()
+    private val tsOut = LongArray(2)
     private val lock = Object()
     private var headBase = 0L
+    private var maxHeadSeen = 0L
+    private var flushedFrames = 0L
+    private var lastAcceptedRawTs = 0L
+    private var settledAfterPos = 0L
+    private var startedNs = 0L
+    private var refTsPos = 0L
+    private var refTsNs = 0L
+    private var goodTsSamples = 0
+    private var tsRejected = false
 
     /**
      * The latency the track's timestamps last measured, kept across resets:
@@ -432,11 +451,56 @@ class TrackClock(private val track: AudioTrack) {
         /** The last measured latency per sample rate, for the next track at that rate. */
         val measuredByRate = java.util.concurrent.ConcurrentHashMap<Int, Long>()
 
+        /** Records a validated hardware sink latency measurement once head smoothing has converged. */
+        fun recordHardwareLatency(rate: Int, latencyUs: Long) {
+            if (rate > 0 && latencyUs in 25_000L..250_000L) {
+                measuredByRate.compute(rate) { _, prev ->
+                    if (prev == null) latencyUs else (prev * 7 + latencyUs) / 8
+                }
+            }
+        }
+
         /** How old a timestamp may be and still place the speaker. */
         const val FRESH_NS = 500_000_000L
-    }
 
-    private val bufferFrames = runCatching { track.bufferSizeInFrames.toLong() }.getOrDefault(0L)
+        /** Maximum rate discrepancy between consecutive HAL timestamps (6 ms, matching PresentationClock). */
+        private const val MAX_RATE_ERROR_NS = 6_000_000L
+
+        /** Default upper bound on speaker sink latency past the AudioTrack buffer. */
+        private const val MAX_SINK_LATENCY_US = 180_000L
+
+        /** Consecutive rate-consistent advancing timestamps required before trusting AudioTimestamp. */
+        private const val MIN_VALID_SAMPLES = 3
+
+        private fun bufferFramesOf(track: AudioTrack): Long =
+            runCatching { track.bufferSizeInFrames.toLong() }.getOrDefault(0L)
+
+        private fun headReader(track: AudioTrack): () -> Long = {
+            runCatching { track.playbackHeadPosition.toLong() and 0xFFFFFFFFL }.getOrDefault(0L)
+        }
+
+        private fun timestampReader(track: AudioTrack): (LongArray) -> Boolean {
+            val timestamp = AudioTimestamp()
+            return { out: LongArray ->
+                val ok = runCatching { track.getTimestamp(timestamp) }.getOrDefault(false)
+                if (ok) {
+                    out[0] = timestamp.framePosition and 0xFFFFFFFFL
+                    out[1] = timestamp.nanoTime
+                }
+                ok
+            }
+        }
+
+        private fun estimatedLatencyReader(track: AudioTrack): () -> Long = {
+            val rate = track.sampleRate
+            val buf = bufferFramesOf(track)
+            val bufferUs = if (rate > 0) buf * 1_000_000L / rate else 0L
+            runCatching {
+                val total = (AudioTrack::class.java.getMethod("getLatency").invoke(track) as Int) * 1000L
+                (total - bufferUs).coerceIn(0L, 1_000_000L)
+            }.getOrDefault(0L)
+        }
+    }
 
     /**
      * Whether the track has given a timestamp since [reset]. Until then the
@@ -452,6 +516,16 @@ class TrackClock(private val track: AudioTrack) {
 
     init {
         reset()
+    }
+
+    constructor(track: AudioTrack, recordSharedLatency: Boolean = true) : this(
+        rate = track.sampleRate,
+        bufferFrames = bufferFramesOf(track),
+        readHead = headReader(track),
+        readTimestamp = timestampReader(track),
+        readEstimatedLatencyUs = estimatedLatencyReader(track),
+        recordSharedLatency = recordSharedLatency,
+    ) {
         // Where the track plays, now and whenever Android moves it.
         runCatching {
             track.routedDevice?.let { EchoReference.routed(it.id) }
@@ -464,63 +538,163 @@ class TrackClock(private val track: AudioTrack) {
         }
     }
 
+    private fun resetTimestampValidationLocked(now: Long) {
+        startedNs = now
+        refTsPos = 0L
+        refTsNs = 0L
+        goodTsSamples = 0
+        tsRejected = false
+        settled = false
+    }
+
     /** The track's frames start over from its head now. */
     fun reset() {
         synchronized(lock) {
-            headBase = head()
+            val h = head()
+            if (maxHeadSeen > h && maxHeadSeen - h < 0x8000_0000L) {
+                // Android resets playbackHeadPosition to 0 on AudioTrack.flush() while
+                // keeping AudioTimestamp.framePosition cumulative across flushes.
+                flushedFrames += maxHeadSeen - h
+            }
+            maxHeadSeen = h
+            headBase = h
+            settledAfterPos = maxOf(h + flushedFrames, lastAcceptedRawTs)
             headClock.reset()
-            settled = false
+            resetTimestampValidationLocked(nowNs())
         }
     }
 
     /**
      * The track drained and sat idle past [FRESH_NS] without a flush: keep
-     * [headBase] and [measuredLatencyUs], and require a fresh timestamp before
-     * the next sound starts.
+     * [headBase] and [measuredLatencyUs] while requiring validated timestamps
+     * past the current head before trusting AudioTimestamp on the next sound.
      */
     fun markIdle() {
         synchronized(lock) {
-            settled = false
+            val h = currentHeadLocked()
+            settledAfterPos = maxOf(h + flushedFrames, lastAcceptedRawTs)
+            resetTimestampValidationLocked(nowNs())
         }
     }
 
-    private fun latencyUs(): Long =
-        if (measuredLatencyUs >= 0) measuredLatencyUs else estimatedLatencyUs()
-
-    private fun head(): Long =
-        runCatching { track.playbackHeadPosition.toLong() and 0xFFFFFFFFL }.getOrDefault(0L)
-
-    /** Android's own figure for the track's latency past its buffer, when it gives one. */
-    private fun estimatedLatencyUs(): Long {
-        val bufferUs = bufferFrames * 1_000_000L / rate
-        return runCatching {
-            val total = (AudioTrack::class.java.getMethod("getLatency").invoke(track) as Int) * 1000L
-            (total - bufferUs).coerceIn(0L, 1_000_000L)
-        }.getOrDefault(0L)
+    private fun latencyUs(): Long {
+        if (measuredLatencyUs >= 0) return measuredLatencyUs
+        val peer = measuredByRate.values.firstOrNull()
+        return peer ?: estimatedLatencyUs()
     }
 
+    private fun head(): Long = readHead()
+
+    /**
+     * Reads [head] under [lock] and detects deferred AudioTrack.flush() head
+     * resets (when flush() ran while paused and playbackHeadPosition only drops
+     * to 0 once play()/write() resumes), preventing negative head - headBase
+     * from wrapping to 4.29 billion frames inside [PlaybackClock].
+     */
+    private fun currentHeadLocked(): Long {
+        val h = head()
+        if (h < headBase && headBase - h < 0x8000_0000L) {
+            flushedFrames += maxOf(maxHeadSeen, headBase)
+            headBase = 0L
+            maxHeadSeen = h
+            settledAfterPos = maxOf(flushedFrames, lastAcceptedRawTs)
+            headClock.reset()
+            resetTimestampValidationLocked(nowNs())
+        } else if (h > maxHeadSeen) {
+            maxHeadSeen = h
+        }
+        return h
+    }
+
+    /** Android's own figure for the track's latency past its buffer, when it gives one. */
+    private fun estimatedLatencyUs(): Long = readEstimatedLatencyUs()
+
     /** Frames the mixer has taken since [reset]: the speaker still plays those past [presented]. */
-    fun mixed(): Long = synchronized(lock) { (head() - headBase).coerceAtLeast(0L) }
+    fun mixed(): Long = synchronized(lock) { (currentHeadLocked() - headBase).coerceAtLeast(0L) }
 
     /** Frames presented since [reset], never past [written]. */
     fun presented(written: Long): Long = synchronized(lock) {
-        val now = System.nanoTime()
-        val head = headClock.position(head() - headBase, now, written, rate, bufferFrames)
-        // A timestamp is taken whenever it is fresh and agrees with the
-        // head: a stream fed in bursts (the realtime voice) stops its
-        // timestamps between them, and the head alone moves in mixer
-        // steps a few milliseconds apart, which on speech costs the
-        // canceller half of what it takes out.
-        val ok = runCatching { track.getTimestamp(timestamp) }.getOrDefault(false)
-        if (ok && now - timestamp.nanoTime in 0..FRESH_NS) {
-            val at = (timestamp.framePosition and 0xFFFFFFFFL) - headBase +
-                (now - timestamp.nanoTime) * rate / 1_000_000_000L
-            if (at in 0..head && head - at < rate / 4) {
-                val lagUs = (head - at) * 1_000_000L / rate
-                settled = true
-                measuredLatencyUs = if (measuredLatencyUs < 0) lagUs else (measuredLatencyUs * 7 + lagUs) / 8
-                measuredByRate[rate] = measuredLatencyUs
-                return@synchronized at.coerceAtMost(written)
+        val now = nowNs()
+        val relHead = (currentHeadLocked() - headBase).coerceAtLeast(0L)
+        val head = headClock.position(relHead, now, written, rate, bufferFrames)
+        val ok = if (written > 0L && !tsRejected) readTimestamp(tsOut) else false
+        if (ok && tsOut[1] >= startedNs && now - tsOut[1] in 0..FRESH_NS) {
+            val rawPos = tsOut[0]
+            val tsNs = tsOut[1]
+            val estUs = estimatedLatencyUs()
+            val maxSinkEstimateUs = maxOf(MAX_SINK_LATENCY_US, estUs + 50_000L)
+            val maxSinkFrames = rate * maxSinkEstimateUs / 1_000_000L
+            if (flushedFrames > 0L &&
+                (rawPos < lastAcceptedRawTs ||
+                    (flushedFrames > maxSinkFrames && rawPos < headBase + flushedFrames - maxSinkFrames)) &&
+                rawPos <= headBase + relHead
+            ) {
+                // Vendor HAL reset AudioTimestamp.framePosition to 0 on flush() instead of keeping it cumulative.
+                flushedFrames = 0L
+                lastAcceptedRawTs = 0L
+                settledAfterPos = headBase
+            }
+            if (rawPos > settledAfterPos) {
+                val at = rawPos - headBase - flushedFrames +
+                    (now - tsNs) * rate / 1_000_000_000L
+                val topHead = maxOf(head, relHead)
+                val lagUs = if (at in 0..topHead) (relHead - at).coerceAtLeast(0L) * 1_000_000L / rate else -1L
+                val knownUs = if (measuredLatencyUs >= 0L) measuredLatencyUs else measuredByRate.values.firstOrNull()
+                val minSinkUs = when {
+                    knownUs != null && knownUs > 0L -> (knownUs - 40_000L).coerceAtLeast(10_000L)
+                    estUs >= 45_000L -> 20_000L
+                    else -> 0L
+                }
+                val maxSinkUs = when {
+                    knownUs != null && knownUs > 0L -> knownUs + 40_000L
+                    estUs > 0L -> maxOf(estUs + 45_000L, 120_000L).coerceAtMost(MAX_SINK_LATENCY_US)
+                    else -> MAX_SINK_LATENCY_US
+                }
+                val lagOk = lagUs in minSinkUs..maxSinkUs
+                if (tsNs != refTsNs) {
+                    if (!lagOk) {
+                        if (settled) {
+                            tsRejected = true
+                        } else {
+                            refTsNs = 0L
+                            refTsPos = 0L
+                            goodTsSamples = 0
+                        }
+                    } else if (refTsNs == 0L) {
+                        refTsNs = tsNs
+                        refTsPos = rawPos
+                        goodTsSamples = 1
+                    } else {
+                        val deltaNs = tsNs - refTsNs
+                        val deltaFrames = rawPos - refTsPos
+                        val rateErrorNs = kotlin.math.abs(deltaFrames * 1_000_000_000L / rate - deltaNs)
+                        if (deltaNs > 0L && deltaFrames > 0L && rateErrorNs <= MAX_RATE_ERROR_NS) {
+                            refTsNs = tsNs
+                            refTsPos = rawPos
+                            goodTsSamples++
+                            if (goodTsSamples >= MIN_VALID_SAMPLES) {
+                                lastAcceptedRawTs = rawPos
+                                settled = true
+                                measuredLatencyUs =
+                                    if (measuredLatencyUs < 0L) lagUs else (measuredLatencyUs * 7 + lagUs) / 8
+                                if (recordSharedLatency) {
+                                    measuredByRate[rate] = measuredLatencyUs
+                                }
+                            }
+                        } else if (settled) {
+                            // Reject live timestamp stream once consecutive HAL reports violate audio rate
+                            // (e.g. Samsung Tab S8 second-stream stall/retrograde correction) and hold latencyUs().
+                            tsRejected = true
+                        } else {
+                            refTsNs = tsNs
+                            refTsPos = rawPos
+                            goodTsSamples = 1
+                        }
+                    }
+                }
+                if (settled && !tsRejected && lagOk) {
+                    return@synchronized at.coerceAtMost(written)
+                }
             }
         }
         (head - latencyUs() * rate / 1_000_000L).coerceIn(0L, written)
@@ -539,8 +713,9 @@ class TrackTap(
     private val channels: Int,
     private val bytesPerSample: Int = 2,
     private val clock: (() -> Long)? = null,
+    staticClip: Boolean = false,
 ) : PresentedQueue(rate) {
-    private val trackClock = TrackClock(track)
+    private val trackClock = TrackClock(track, recordSharedLatency = !staticClip)
 
     /** See [TrackClock.settled]. */
     val settled: Boolean get() = clock != null || trackClock.settled
@@ -611,7 +786,13 @@ class SinkTap : PresentedQueue(48000), androidx.media3.exoplayer.audio.TeeAudioP
     @Volatile private var trackClock: TrackClock? = null
 
     /** See [TrackClock.settled]. */
-    val settled: Boolean get() = trackClock?.settled == true
+    val settled: Boolean
+        get() {
+            val clock = trackClock ?: return false
+            if (clock.settled) return true
+            presented()
+            return clock.settled
+        }
 
     init {
         EchoReference.add(this)
@@ -679,7 +860,7 @@ class SinkTap : PresentedQueue(48000), androidx.media3.exoplayer.audio.TeeAudioP
 class LeadInProcessor(private val settled: () -> Boolean) :
     androidx.media3.common.audio.BaseAudioProcessor() {
     companion object {
-        const val MAX_MS = 300
+        const val MAX_MS = 480
     }
 
     private var frameBytes = 2

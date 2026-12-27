@@ -149,19 +149,28 @@ class AudioRoutingManager extends Manager {
         return;
       }
       final wasActive = _interactions.isNotEmpty;
+      final wasEnroll = _interactions.contains(
+        VoiceInteractionChanged.enrollmentReason,
+      );
       if (e.active) {
         _interactions.add(e.reason);
       } else {
         _interactions.remove(e.reason);
       }
       final active = _interactions.isNotEmpty;
-      if (active == wasActive) return;
+      final enroll = _interactions.contains(
+        VoiceInteractionChanged.enrollmentReason,
+      );
+      if (active == wasActive && enroll == wasEnroll) return;
       unawaited(
-        _channel.invokeMethod<void>('holdFocus', {'active': active}).catchError(
-          (Object error) {
-            log.warn(name, 'audio focus change failed: $error');
-          },
-        ),
+        _channel
+            .invokeMethod<void>('holdFocus', {
+              'active': active,
+              'enrollment': enroll,
+            })
+            .catchError((Object error) {
+              log.warn(name, 'audio focus change failed: $error');
+            }),
       );
     });
 

@@ -59,7 +59,9 @@ class GesturesManager extends Manager {
     Stream<Uint8List> Function()? micStream,
     Future<PermissionOutcome> Function()? micPermission,
     this.handClock,
-  }) : _micStream = micStream ?? (() => MicHub.instance.stream()),
+  }) : _micStream =
+           micStream ??
+           (() => MicHub.instance.dualStream().map((c) => c.wake)),
        _micPermission =
            micPermission ?? (() => requestOsPermission(Permission.microphone));
 

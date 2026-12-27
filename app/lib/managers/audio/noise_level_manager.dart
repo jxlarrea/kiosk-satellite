@@ -47,8 +47,10 @@ class NoiseLevelManager extends Manager {
     @visibleForTesting Future<PermissionOutcome> Function()? micPermission,
     @visibleForTesting Future<bool> Function(Duration within)? playedWithin,
     @visibleForTesting DateTime Function()? now,
-  }) : _tap = tap ?? (() => MicHub.instance.tap()),
-       _micStream = micStream ?? (() => MicHub.instance.stream()),
+  }) : _tap = tap ?? (() => MicHub.instance.wakeTap()),
+       _micStream =
+           micStream ??
+           (() => MicHub.instance.dualStream().map((c) => c.wake)),
        _micPermission =
            micPermission ?? (() => requestOsPermission(Permission.microphone)),
        _playedWithin = playedWithin ?? _nativePlayedWithin,

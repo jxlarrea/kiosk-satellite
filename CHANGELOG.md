@@ -2,6 +2,14 @@
 
 All notable changes to Kiosk Satellite are documented here. Full release notes for each version are available on the [releases page](https://github.com/jxlarrea/kiosk-satellite/releases).
 
+## Unreleased
+
+### Changed
+- **KS-DSP voice cleanup on KS-AEC.** KS-AEC now includes the KS-DSP neural voice cleanup and echo-immune VAD suite (`ks_aec_v1_q8.ksaec` and `libks_aec.so`). The voice tap used by Assist, Voice Match, realtime conversations, intercom calls, plugins and the RTSP stream now removes steady microphone hiss, room reverberation tails and 50/60 Hz mains hum during playback and on demand whenever a live voice turn, call, plugin listener or stream is open (or when **Noise suppression** is turned on), without running WebRTC's noise suppressor on top of it. The wake word tap keeps raw room audio while idle so wake word detection, adaptive volume room-noise metering and acoustic clap detection behave the same as before. See [Echo Cancellation](https://github.com/jxlarrea/kiosk-satellite/blob/main/docs/microphone.md#echo-cancellation).
+
+### Fixed
+- **Brief echo leaks and audio stutters at the start of spoken answers.** Starting a realtime answer over background music or right after a mid-sentence barge-in could briefly stutter or let the first words of the assistant's reply bleed into the microphone. `RealtimeAudio` now prefills its playback buffer while paused and waits for validated hardware timestamps before unmuting, Sendspin bounds its presentation clock around the hardware sink latency across startup and underrun recovery instead of trusting synthetic stall timestamps, short static sound effects no longer skew shared track latency estimates and KS-DSP refreshes sibilant onset adaptation across ducked music and post-barge-in turns.
+
 ## v2026.12.40 - 2026-12-26
 
 ### Added

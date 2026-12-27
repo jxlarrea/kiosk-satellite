@@ -14,7 +14,7 @@ internal class PlaybackPcmQueue(val lock: Any = Any()) {
         chunks.offer(Chunk(pcm, generation))
     }
 
-    fun poll(): Chunk? = chunks.poll(100, TimeUnit.MILLISECONDS)
+    fun poll(timeoutMs: Long = 100L): Chunk? = chunks.poll(timeoutMs, TimeUnit.MILLISECONDS)
 
     fun clear() = synchronized(lock) {
         generation++

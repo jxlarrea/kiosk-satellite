@@ -464,7 +464,7 @@ class SoundPlayer(context: Context, messenger: BinaryMessenger) {
             track.write(pcm, 0, pcm.size)
             track.setVolume(effectiveVolume(id))
             clipTaps.remove(id)?.close()
-            clipTaps[id] = TrackTap(track, clip.sampleRate, channels).also {
+            clipTaps[id] = TrackTap(track, clip.sampleRate, channels, staticClip = true).also {
                 it.gain = effectiveVolume(id)
                 it.wrote(pcm, 0, pcm.size)
             }

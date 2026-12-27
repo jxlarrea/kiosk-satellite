@@ -221,4 +221,58 @@ class PresentationClockTest {
         assertEquals(0, sample(2_050, null, 0))
         assertTrue(clock.fallbackReason == null)
     }
+
+    @Test fun startupSinkFillAndMidStreamUnderrunPreserve78MsLatencyAndRelockTimestamp() {
+        val sr = 44_100
+        val sinkFrames = 3_440L // 78 ms HAL sink pipe on Galaxy Tab S8
+        val headClock = PlaybackClock()
+        val pClock = PresentationClock().also { it.reset(1_000_000_000L, 109_000L) }
+
+        var nowNs = 1_000_000_000L
+        var written = 22_050L
+        // Poll 1: AudioFlinger starts pulling first mixer block before sink pipe is full.
+        nowNs += 20_000_000L
+        headClock.position(441L, nowNs, written, sr, 4_410L)
+
+        // Polls at 110..330 ms: HAL sink has pulled 78 ms ahead of DAC while PlaybackClock's
+        // 500 ms filter still trails rawHead. Passing maxOf(head, rawHead) while not on
+        // playback_head must calibrate latencyUs immediately to ~78 ms instead of 0..56 ms.
+        for (ms in listOf(110L, 220L, 330L)) {
+            nowNs = 1_000_000_000L + ms * 1_000_000L
+            val dacFrames = ms * sr / 1_000L
+            val rawHead = dacFrames + sinkFrames
+            written = rawHead + 11_025L
+            val head = headClock.position(rawHead, nowNs, written, sr, 4_410L)
+            val headForClock = if (pClock.source != "playback_head") maxOf(head, rawHead) else head
+            pClock.position(nowNs, headForClock, written, sr, dacFrames, nowNs)
+        }
+        assertEquals("timestamp", pClock.source)
+        assertTrue("startup calibration must stay near 78 ms, got ${pClock.latencyUs}", pClock.latencyUs in 75_000L..81_000L)
+
+        // At t = 1.68 s, track hits 1 buffer underrun and pauses for 660 ms before restartIfDisabled.
+        val underrunAtMs = 1_680L
+        nowNs = 1_000_000_000L + underrunAtMs * 1_000_000L
+        val pausedDac = 1_600L * sr / 1_000L
+        val pausedHead = pausedDac + sinkFrames
+        written = pausedHead
+        val headAtUnderrun = headClock.position(pausedHead, nowNs, written, sr, 4_410L)
+        pClock.rerouted(nowNs, pClock.latencyUs)
+        val posDuringUnderrun = pClock.position(nowNs, headAtUnderrun, written, sr, pausedDac, nowNs)
+        assertEquals("playback_head", pClock.source)
+        assertTrue(abs(posDuringUnderrun - pausedDac) <= sr * 4 / 1_000)
+
+        // 660 ms later, writes resume and AudioTrack::restartIfDisabled clocks out advancing timestamps.
+        for (step in 1..3) {
+            val resumeMs = underrunAtMs + 660L + step * 40L
+            nowNs = 1_000_000_000L + resumeMs * 1_000_000L
+            val dacFrames = pausedDac + (step * 40L) * sr / 1_000L
+            val rawHead = dacFrames + sinkFrames
+            written = rawHead + 11_025L
+            val head = headClock.position(rawHead, nowNs, written, sr, 4_410L)
+            val headForClock = if (pClock.source != "playback_head") maxOf(head, rawHead) else head
+            pClock.position(nowNs, headForClock, written, sr, dacFrames, nowNs)
+        }
+        assertEquals("timestamp", pClock.source)
+        assertTrue("re-locked latency must stay near 78 ms, got ${pClock.latencyUs}", pClock.latencyUs in 75_000L..81_000L)
+    }
 }

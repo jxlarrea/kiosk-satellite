@@ -364,6 +364,9 @@ Java_me_jxl_kiosk_1satellite_SoftwareEcho_nativeVqeCreate(JNIEnv* env, jclass, j
         return 0;
     }
     ks_aec_set_threads(ctx, threads);
+    ks_aec_set_dsp_flags(
+        ctx,
+        KS_DSP_DENOISE_HUMAN | KS_DSP_HUM_NOTCH | KS_DSP_DEREVERB_HUMAN | KS_DSP_FUSE_WAKE_ECHO);
     auto* v = new Vqe();
     v->ctx = ctx;
     __android_log_print(ANDROID_LOG_INFO, kTag,
@@ -429,11 +432,12 @@ Java_me_jxl_kiosk_1satellite_SoftwareEcho_nativeVqeCapture(
 extern "C" JNIEXPORT void JNICALL
 Java_me_jxl_kiosk_1satellite_SoftwareEcho_nativeVqeIdleChunk(
     JNIEnv* env, jclass, jlong handle, jbyteArray pcm, jbyteArray asrPcm, jint frames,
-    jintArray inMeanAbs, jdoubleArray outMeanSq) {
+    jintArray inMeanAbs, jdoubleArray outMeanSq, jboolean work) {
     if (frames <= 0) return;
     auto* v = vqe(handle);
     const bool wantAsr = (asrPcm != nullptr);
     const bool sameOut = wantAsr && (env->IsSameObject(pcm, asrPcm) == JNI_TRUE);
+    const bool idleWork = (work == JNI_TRUE);
     constexpr int kBatch = 16;
     int16_t buf[kBatch * kFrame];
     int16_t asrBuf[kBatch * kFrame];
@@ -456,10 +460,12 @@ Java_me_jxl_kiosk_1satellite_SoftwareEcho_nativeVqeIdleChunk(
                     sumAbs += s < 0 ? -s : s;
                 }
                 absBuf[f] = sumAbs / kFrame;
-                vqeFrame(v, block, asrBlock, false);
+                const int64_t outAt = v->received - kLatency;
+                vqeFrame(v, block, asrBlock, idleWork);
                 int64_t sumSq = 0;
                 for (int i = 0; i < kFrame; ++i) {
-                    const int64_t s = block[i];
+                    const int64_t nIdx = outAt + i;
+                    const int64_t s = (nIdx >= 0) ? v->raw[nIdx & (kRing - 1)] : 0;
                     sumSq += s * s;
                 }
                 sqBuf[f] = static_cast<double>(sumSq) * kSqScale;
@@ -527,10 +533,12 @@ Java_me_jxl_kiosk_1satellite_SoftwareEcho_nativeVqeActiveChunk(
             vqeFrame(v, block, asrBlock, true);
             int32_t sumLeft = 0;
             int64_t sumSq = 0;
+            const int16_t* levelSrc = (asrBlock != nullptr) ? asrBlock : block;
             for (int i = 0; i < kFrame; ++i) {
                 const int32_t s = block[i];
                 sumLeft += s < 0 ? -s : s;
-                sumSq += static_cast<int64_t>(s) * s;
+                const int64_t ls = levelSrc[i];
+                sumSq += ls * ls;
             }
             leftBuf[f] = sumLeft / kFrame;
             sqBuf[f] = static_cast<double>(sumSq) * kSqScale;
@@ -589,6 +597,40 @@ Java_me_jxl_kiosk_1satellite_SoftwareEcho_nativeVqeSeedDelay(JNIEnv*, jclass, jl
     auto* v = vqe(handle);
     std::lock_guard<std::mutex> guard(v->lock);
     ks_aec_seed_delay(v->ctx, delaySamples);
+}
+
+extern "C" JNIEXPORT void JNICALL
+Java_me_jxl_kiosk_1satellite_SoftwareEcho_nativeVqeSetDspFlags(JNIEnv*, jclass, jlong handle, jint flags) {
+    auto* v = vqe(handle);
+    std::lock_guard<std::mutex> guard(v->lock);
+    ks_aec_set_dsp_flags(v->ctx, static_cast<uint32_t>(flags));
+}
+
+extern "C" JNIEXPORT void JNICALL
+Java_me_jxl_kiosk_1satellite_SoftwareEcho_nativeVqeNotifyUtterance(JNIEnv*, jclass, jlong handle) {
+    auto* v = vqe(handle);
+    if (!v) return;
+    std::lock_guard<std::mutex> guard(v->lock);
+    ks_aec_notify_utterance(v->ctx);
+}
+
+extern "C" JNIEXPORT void JNICALL
+Java_me_jxl_kiosk_1satellite_SoftwareEcho_nativeVqeTelemetry(JNIEnv* env, jclass, jlong handle, jfloatArray out) {
+    auto* v = vqe(handle);
+    ks_dsp_telemetry_t tel{};
+    {
+        std::lock_guard<std::mutex> guard(v->lock);
+        ks_aec_get_telemetry(v->ctx, &tel);
+    }
+    const jfloat vals[6] = {
+        tel.vad_prob,
+        tel.speech_clarity,
+        tel.auto_level_gain_db,
+        tel.hum_removed_db,
+        static_cast<jfloat>(tel.hum_freq_hz),
+        static_cast<jfloat>(tel.dsp_flags),
+    };
+    env->SetFloatArrayRegion(out, 0, 6, vals);
 }
 
 extern "C" JNIEXPORT void JNICALL
