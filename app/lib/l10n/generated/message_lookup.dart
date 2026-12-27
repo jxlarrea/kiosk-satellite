@@ -6288,6 +6288,9 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'voiceRealtimeSaveValidate': (s) => s.voiceRealtimeSaveValidate,
   'voiceRealtimeNotConfigured': (s) => s.voiceRealtimeNotConfigured,
   'voiceRealtimeValidated': (s) => s.voiceRealtimeValidated,
+  'settingVoiceRealtimeCameraTitle': (s) => s.settingVoiceRealtimeCameraTitle,
+  'settingVoiceRealtimeCameraDescription': (s) =>
+      s.settingVoiceRealtimeCameraDescription,
   'voiceDisconnected': (s) => s.voiceDisconnected,
   'voiceValidate': (s) => s.voiceValidate,
   'voiceTester': (s) => s.voiceTester,

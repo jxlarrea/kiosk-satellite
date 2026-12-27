@@ -8619,6 +8619,20 @@ const voiceRealtimeMcpToken = SettingDef<String>(
   dependsOnValue: 'custom',
 );
 
+const voiceRealtimeCamera = SettingDef<bool>(
+  key: 'voice.realtime_camera',
+  type: SettingType.boolean,
+  defaultValue: false,
+  title: 'Camera snapshots',
+  description:
+      'Lets the model take a snapshot from this kiosk\'s camera or your '
+      'configured cameras when asked.',
+  category: 'Voice Satellite',
+  subpage: 'Realtime',
+  section: 'Camera',
+  dependsOn: 'voice.enabled',
+);
+
 // Ground Control: Kiosk Satellite Ground Control, a Home Assistant app or
 // Docker container, runs what is too heavy for a kiosk on a capable machine.
 // The kiosk signs in with its Home Assistant token and finds it by mDNS
@@ -17934,6 +17948,7 @@ const List<SettingDef<Object>> allSettings = [
   voiceRealtimeTools,
   voiceRealtimeMcpUrl,
   voiceRealtimeMcpToken,
+  voiceRealtimeCamera,
   groundControlEnabled,
   groundControlAddress,
   voiceMatchEnabled,

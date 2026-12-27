@@ -58,5 +58,7 @@
   "settingVoiceRealtimeXaiWebSearchTitle": "网页搜索",
   "settingVoiceRealtimeXaiWebSearchDescription": "允许模型在网上查询信息。",
   "settingVoiceRealtimeXaiXSearchTitle": "X 搜索",
-  "settingVoiceRealtimeXaiXSearchDescription": "允许模型搜索 X 上的帖子。"
+  "settingVoiceRealtimeXaiXSearchDescription": "允许模型搜索 X 上的帖子。",
+  "settingVoiceRealtimeCameraTitle": "摄像头快照",
+  "settingVoiceRealtimeCameraDescription": "允许模型在被要求时从本终端摄像头或已配置的摄像头拍摄快照。"
 }

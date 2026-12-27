@@ -70908,6 +70908,16 @@
     "context": "Settings > Voice Satellite > Realtime",
     "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
   },
+  "settingVoiceRealtimeCameraTitle": "Camera-momentopnamen",
+  "@settingVoiceRealtimeCameraTitle": {
+    "context": "Settings > Voice Satellite > Realtime",
+    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
+  },
+  "settingVoiceRealtimeCameraDescription": "Laat het model op verzoek een momentopname maken met de camera van deze kiosk of je ingestelde camera's.",
+  "@settingVoiceRealtimeCameraDescription": {
+    "context": "Settings > Voice Satellite > Realtime",
+    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
+  },
   "voiceDisconnected": "Home Assistant niet verbonden",
   "@voiceDisconnected": {
     "context": "Settings > Voice Satellite",

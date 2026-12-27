@@ -38483,5 +38483,17 @@
     "translation": "401f43f6eb8af4ce2558fb5a4f4d19ac8af45fe4f8a8367664ed9e62c7662fcb",
     "author": "Xavier Larrea",
     "ownerAuthored": true
+  },
+  "settingVoiceRealtimeCameraTitle": {
+    "source": "ab195cb9bee3b0788f488888d3d9a4061dcfca5aa7a3f98556bbe58e4827e910",
+    "translation": "e5b3b339b18e46867b256a6c4fe2a9c87612ccc4ddaeed0c974ca4a397b6f567",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "settingVoiceRealtimeCameraDescription": {
+    "source": "4d35ef9143dde63aaba428e93f4de5ff56096af086b0219db8de995e9997668a",
+    "translation": "215a6525fd6930c404d87de28a8514ca9617b2f45df3cdf7c1564494d4dc1e9d",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
   }
 }

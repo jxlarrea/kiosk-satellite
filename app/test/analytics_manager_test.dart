@@ -720,6 +720,7 @@ void main() {
       expect(u['vs_answers_1'], 'openai');
       expect(u['vs_answers_2'], 'assist');
       expect(u['vs_realtime_tools'], 'home_assistant');
+      expect(u['vs_realtime_camera'], isFalse);
       expect(u['vs_realtime_talk_over'], isTrue);
       expect(u['vs_realtime_instructions'], isTrue);
       expect(u['vs_realtime_openai_model'], 'gpt-realtime-mini');

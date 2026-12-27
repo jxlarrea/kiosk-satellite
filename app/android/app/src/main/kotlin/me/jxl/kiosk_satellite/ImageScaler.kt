@@ -142,6 +142,26 @@ class ImageScaler(context: Context, messenger: BinaryMessenger) {
                         main.post { result.success(value) }
                     }
                 }
+                "scaleToolImage" -> {
+                    val bytes = call.argument<ByteArray>("bytes")
+                    val maxEdge = (call.argument<Int>("maxEdge") ?: 1024).coerceIn(64, 4096)
+                    val maxBytes = (call.argument<Int>("maxBytes") ?: 524_288).coerceAtLeast(32_768)
+                    val quality = (call.argument<Int>("quality") ?: 82).coerceIn(30, 95)
+                    if (bytes == null || bytes.isEmpty()) {
+                        result.success(mapOf("ok" to false))
+                        return@setMethodCallHandler
+                    }
+                    pool.execute {
+                        val value = try {
+                            scaleToolImage(bytes, maxEdge, maxBytes, quality)
+                                ?: mapOf("ok" to false)
+                        } catch (e: Throwable) {
+                            Log.w(TAG, "scaleToolImage failed: ${e.javaClass.simpleName}")
+                            mapOf("ok" to false)
+                        }
+                        main.post { result.success(value) }
+                    }
+                }
                 else -> result.notImplemented()
             }
         }
@@ -251,6 +271,123 @@ class ImageScaler(context: Context, messenger: BinaryMessenger) {
         } finally {
             bitmap.recycle()
         }
+    }
+
+    /**
+     * Bounds a still image for a realtime voice tool result: upright, at most
+     * [maxEdge] on its long side and compressed to JPEG when larger than
+     * [maxEdge], heavier than [maxBytes] or carrying an EXIF rotation.
+     */
+    private fun scaleToolImage(
+        bytes: ByteArray,
+        maxEdge: Int,
+        maxBytes: Int,
+        quality: Int,
+    ): Map<String, Any>? {
+        if (isAnimated(bytes)) return null
+        val mime = detectStaticMime(bytes) ?: return null
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
+        val rawWidth = bounds.outWidth
+        val rawHeight = bounds.outHeight
+        if (rawWidth <= 0 || rawHeight <= 0) return null
+        val orientation = orientationOf(bytes)
+        val swaps = orientation in 5..8
+        val uprightWidth = if (swaps) rawHeight else rawWidth
+        val uprightHeight = if (swaps) rawWidth else rawHeight
+        val longest = maxOf(uprightWidth, uprightHeight)
+        if (orientation == ExifInterface.ORIENTATION_NORMAL &&
+            longest <= maxEdge &&
+            bytes.size <= maxBytes
+        ) {
+            return mapOf("ok" to true, "bytes" to bytes, "mimeType" to mime)
+        }
+        val scale = if (longest > maxEdge) maxEdge.toFloat() / longest else 1f
+        val targetWidth = (uprightWidth * scale).toInt().coerceAtLeast(1)
+        val targetHeight = (uprightHeight * scale).toInt().coerceAtLeast(1)
+        val storedWidth = if (swaps) targetHeight else targetWidth
+        val storedHeight = if (swaps) targetWidth else targetHeight
+        var sample = 1
+        fun fits(next: Int) = rawWidth / next >= storedWidth && rawHeight / next >= storedHeight
+        if (mime == "image/jpeg") {
+            while (sample < 8 && fits(sample * 2)) sample *= 2
+        } else {
+            while (rawWidth.toLong() * rawHeight / (sample.toLong() * sample) > MAX_WHOLE_PIXELS &&
+                fits(sample * 2)
+            ) {
+                sample *= 2
+            }
+        }
+        val options = BitmapFactory.Options().apply {
+            inSampleSize = sample
+            inPreferredConfig = Bitmap.Config.ARGB_8888
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                inPreferredColorSpace = ColorSpace.get(ColorSpace.Named.SRGB)
+            }
+        }
+        var decoded = BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options) ?: return null
+        while (decoded.width >= storedWidth * 2 && decoded.height >= storedHeight * 2) {
+            val half = Bitmap.createScaledBitmap(decoded, decoded.width / 2, decoded.height / 2, true)
+            if (half !== decoded) decoded.recycle()
+            decoded = half
+        }
+        val matrix = Matrix()
+        orient(matrix, orientation)
+        val decodedUprightWidth = if (swaps) decoded.height else decoded.width
+        val decodedUprightHeight = if (swaps) decoded.width else decoded.height
+        matrix.postScale(
+            targetWidth.toFloat() / decodedUprightWidth,
+            targetHeight.toFloat() / decodedUprightHeight,
+        )
+        val scaled = Bitmap.createBitmap(targetWidth, targetHeight, Bitmap.Config.ARGB_8888)
+        try {
+            val canvas = android.graphics.Canvas(scaled)
+            if (decoded.hasAlpha()) {
+                canvas.drawColor(android.graphics.Color.WHITE)
+            }
+            val box = android.graphics.RectF(0f, 0f, decoded.width.toFloat(), decoded.height.toFloat())
+            matrix.mapRect(box)
+            matrix.postTranslate(-box.left, -box.top)
+            canvas.drawBitmap(decoded, matrix, Paint(Paint.FILTER_BITMAP_FLAG))
+        } finally {
+            decoded.recycle()
+        }
+        try {
+            val out = java.io.ByteArrayOutputStream(minOf(targetWidth * targetHeight / 3, 524_288))
+            if (!scaled.compress(Bitmap.CompressFormat.JPEG, quality, out)) return null
+            return mapOf("ok" to true, "bytes" to out.toByteArray(), "mimeType" to "image/jpeg")
+        } finally {
+            scaled.recycle()
+        }
+    }
+
+    private fun detectStaticMime(bytes: ByteArray): String? {
+        if (bytes.size >= 4 &&
+            bytes[0] == 0xFF.toByte() &&
+            bytes[1] == 0xD8.toByte() &&
+            bytes[2] == 0xFF.toByte()
+        ) {
+            return "image/jpeg"
+        }
+        if (bytes.size >= 8 &&
+            bytes[0] == 0x89.toByte() &&
+            bytes[1] == 0x50.toByte() &&
+            bytes[2] == 0x4E.toByte() &&
+            bytes[3] == 0x47.toByte() &&
+            bytes[4] == 0x0D.toByte() &&
+            bytes[5] == 0x0A.toByte() &&
+            bytes[6] == 0x1A.toByte() &&
+            bytes[7] == 0x0A.toByte()
+        ) {
+            return "image/png"
+        }
+        if (bytes.size >= 12 &&
+            String(bytes, 0, 4, Charsets.US_ASCII) == "RIFF" &&
+            String(bytes, 8, 4, Charsets.US_ASCII) == "WEBP"
+        ) {
+            return "image/webp"
+        }
+        return null
     }
 
     private fun orientationOf(bytes: ByteArray): Int = try {

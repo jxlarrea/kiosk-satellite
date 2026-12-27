@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
 
@@ -18,11 +19,129 @@ class McpTool {
   final Map<String, Object?> inputSchema;
 }
 
-/// What a tool call came back with: its text, and whether the server
-/// flagged it as an error.
+/// A validated static inline image (JPEG, PNG or WebP) carried by a tool
+/// result. Image payloads never go into diagnostic logs.
+class McpImage {
+  const McpImage({required this.mimeType, required this.data});
+
+  final String mimeType;
+
+  /// Clean single-line base64 without whitespace.
+  final String data;
+
+  /// Upper bound on a single raw tool image before on-device downscaling.
+  static const maxInputBytes = 8 * 1024 * 1024;
+  static const maxEncodedInputLength = ((maxInputBytes + 2) ~/ 3) * 4;
+  static const maxCount = 4;
+
+  static String? normalizeMime(String? raw) {
+    final lower = (raw ?? '').split(';').first.trim().toLowerCase();
+    return switch (lower) {
+      'image/jpeg' || 'image/jpg' => 'image/jpeg',
+      'image/png' => 'image/png',
+      'image/webp' => 'image/webp',
+      _ => null,
+    };
+  }
+
+  /// Detects a static JPEG, PNG or non-animated WebP from magic bytes.
+  static String? detectMime(Uint8List bytes) {
+    if (bytes.length >= 4 &&
+        bytes[0] == 0xFF &&
+        bytes[1] == 0xD8 &&
+        bytes[2] == 0xFF) {
+      return 'image/jpeg';
+    }
+    if (bytes.length >= 8 &&
+        bytes[0] == 0x89 &&
+        bytes[1] == 0x50 &&
+        bytes[2] == 0x4E &&
+        bytes[3] == 0x47 &&
+        bytes[4] == 0x0D &&
+        bytes[5] == 0x0A &&
+        bytes[6] == 0x1A &&
+        bytes[7] == 0x0A) {
+      if (_isAnimatedPng(bytes)) return null;
+      return 'image/png';
+    }
+    if (bytes.length >= 12 &&
+        bytes[0] == 0x52 &&
+        bytes[1] == 0x49 &&
+        bytes[2] == 0x46 &&
+        bytes[3] == 0x46 &&
+        bytes[8] == 0x57 &&
+        bytes[9] == 0x45 &&
+        bytes[10] == 0x42 &&
+        bytes[11] == 0x50) {
+      if (bytes.length >= 21 &&
+          bytes[12] == 0x56 &&
+          bytes[13] == 0x50 &&
+          bytes[14] == 0x38 &&
+          bytes[15] == 0x58 &&
+          (bytes[20] & 0x02) != 0) {
+        return null;
+      }
+      return 'image/webp';
+    }
+    return null;
+  }
+
+  static bool _isAnimatedPng(Uint8List bytes) {
+    if (bytes.length < 33) return false;
+    final view = ByteData.sublistView(bytes);
+    var i = 8;
+    while (i + 12 <= bytes.length) {
+      final length = view.getInt32(i);
+      if (length < 0 || i + 12 + length > bytes.length) return false;
+      final type = view.getUint32(i + 4);
+      // acTL chunk before IDAT marks an APNG with more than one frame.
+      if (type == 0x6163544C) {
+        return length >= 8 && view.getInt32(i + 8) > 1;
+      }
+      if (type == 0x49444154 || type == 0x49454E44) return false;
+      i += 12 + length;
+    }
+    return false;
+  }
+
+  static McpImage? fromBytes(Uint8List bytes, {String? mimeType}) {
+    if (bytes.isEmpty || bytes.length > maxInputBytes) return null;
+    final detected = detectMime(bytes);
+    if (detected == null) return null;
+    if (mimeType != null && mimeType.trim().isNotEmpty) {
+      final declared = normalizeMime(mimeType);
+      if (declared != detected) return null;
+    }
+    return McpImage(mimeType: detected, data: base64Encode(bytes));
+  }
+
+  static McpImage? parseBlock(Map item) {
+    final mime = item['mimeType'];
+    final rawData = item['data'];
+    if (mime is! String || rawData is! String) return null;
+    final declared = normalizeMime(mime);
+    if (declared == null) return null;
+    final cleaned = rawData.replaceAll(RegExp(r'\s+'), '');
+    if (cleaned.isEmpty || cleaned.length > maxEncodedInputLength) {
+      return null;
+    }
+    try {
+      final bytes = base64Decode(cleaned);
+      return fromBytes(bytes, mimeType: declared);
+    } on FormatException {
+      return null;
+    }
+  }
+
+  Uint8List decodeBytes() => base64Decode(data);
+}
+
+/// What a tool call came back with: its text, any inline images and
+/// whether the server flagged it as an error.
 class McpResult {
-  const McpResult(this.text, {this.error = false});
+  const McpResult(this.text, {this.error = false, this.images = const []});
   final String text;
+  final List<McpImage> images;
   final bool error;
 }
 
@@ -252,15 +371,40 @@ class McpClient {
       result = await call(arguments);
     }
     final parts = <String>[];
+    final images = <McpImage>[];
+    final isError = result['isError'] == true;
     final content = result['content'];
     if (content is List) {
       for (final item in content) {
-        if (item is Map && item['type'] == 'text') parts.add('${item['text']}');
+        if (item is! Map) continue;
+        final type = item['type'];
+        if (type == 'text') {
+          parts.add('${item['text']}');
+        } else if (type == 'image' && !isError) {
+          if (images.length >= McpImage.maxCount) {
+            return const McpResult(
+              'The tool returned too many images (at most 4 are supported).',
+              error: true,
+            );
+          }
+          final parsed = McpImage.parseBlock(item);
+          if (parsed == null) {
+            return const McpResult(
+              'The tool returned an invalid, unsupported or oversized image.',
+              error: true,
+            );
+          }
+          images.add(parsed);
+        }
       }
     }
     final structured = result['structuredContent'];
     if (parts.isEmpty && structured != null) parts.add(jsonEncode(structured));
-    return McpResult(parts.join('\n'), error: result['isError'] == true);
+    return McpResult(
+      parts.join('\n'),
+      error: isError,
+      images: images.isEmpty ? const [] : List.unmodifiable(images),
+    );
   }
 
   /// Which of the kiosk's [added] arguments the call was refused for

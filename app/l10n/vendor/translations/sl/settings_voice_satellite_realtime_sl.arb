@@ -58,5 +58,7 @@
   "voiceRealtimeConfigure": "Konfiguriraj",
   "voiceRealtimeSaveValidate": "Shrani in preveri",
   "voiceRealtimeNotConfigured": "Ni konfigurirano",
-  "voiceRealtimeValidated": "Povezava preverjena"
+  "voiceRealtimeValidated": "Povezava preverjena",
+  "settingVoiceRealtimeCameraTitle": "Posnetki kamere",
+  "settingVoiceRealtimeCameraDescription": "Modelu omogoča, da na zahtevo zajame posnetek s kamero tega kioska ali nastavljenimi kamerami."
 }

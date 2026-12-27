@@ -717,6 +717,7 @@ class AnalyticsManager extends Manager {
         if (wakeWord2.isNotEmpty) 'vs_answers_2': answers[1],
         if (realtime.isNotEmpty) ...{
           'vs_realtime_tools': s.get(defs.voiceRealtimeTools),
+          'vs_realtime_camera': s.get(defs.voiceRealtimeCamera),
           'vs_realtime_talk_over': s.get(defs.voiceRealtimeTalkOver),
           'vs_realtime_instructions': s
               .get(defs.voiceRealtimeInstructions)

@@ -39,6 +39,7 @@ The microphone permission is required. **Keep listening in the background** also
 | Realtime | Providers | A row per provider with its status. **Configure** opens its API key, model, voice and endpoint, plus **Reasoning effort** for OpenAI, Gemini and Vercel AI Gateway, xAI's **Web Search** and **X Search** switches and Gemini's **Google Search** and **Ignore talk not meant for it** switches, and **Save & Validate** stores them once the provider connects. **Clear** removes them. |
 | | Instructions, End after silence, Speech speed, Session duration, Talk over answers, Talk over sensitivity | How the conversation behaves, sounds, ends and carries over, for every provider. |
 | | Tools | What the model can control. See [Realtime conversations](#realtime-conversations). |
+| | Camera snapshots | Lets the model take a single snapshot from this kiosk's camera or your configured cameras when asked. Off by default. See [Camera snapshots](#camera-snapshots). |
 | Wake Word | Wake word engine | vsWakeWord (default), microWakeWord or openWakeWord. All models ship with the app. On the Echo (2nd gen), Echo Dot (2nd, 3rd and 5th gen), Echo Show 5 (1st and 2nd gen) and Echo Show 8 (1st and 2nd gen) images, Amazon's engine also shows up when its files are installed. See [Wake Word](echo-dot.md#wake-word) in the Echo Dot docs. |
 | | Wake word 1 and 2 | Home Assistant's selects. Wake word 2 is answered by Assistant 2. |
 | | Wake word sensitivity, Fine-tune sensitivity, Wake word noise gate | How easily the wake word triggers. **Fine-tune sensitivity** adjusts it in smaller steps on each kiosk, from -10 to +10, and 0 keeps the sensitivity as picked. Raise it if you often have to repeat the wake word and lower it if the kiosk wakes by mistake. The stop word has its own fine-tune below. While the kiosk plays music or another sound of its own with echo cancellation on, the wake word takes half a sensitivity step less, and the app log notes each change. The noise gate skips inference while the room is quiet to save CPU. |
@@ -111,7 +112,7 @@ A wake word answered by a realtime provider starts a conversation with a speech 
 
 **Vercel AI Gateway.** One Vercel key reaches the realtime models of OpenAI, xAI, Google and ElevenLabs, billed to your Vercel credits. Create the key under **AI Gateway > API Keys** in the [Vercel dashboard](https://vercel.com/dashboard) and paste it into the Vercel AI Gateway provider's **API key**. **Model** lists the gateway's realtime models by provider, such as `openai/gpt-realtime-mini` or `google/gemini-3.8-live`, and defaults to `openai/gpt-realtime-2`. **Voice** lists the voices of the model's provider. The OpenAI and Grok models work as they do with those providers directly. The Gemini models work like Gemini (see below) but without **Google Search**, a thinking level or **Ignore talk not meant for it**. With ElevenLabs the provider decides when you finished talking, as it does with Grok. The gateway's GPT-Live models are not listed.
 
-**Controlling your home.** With **Tools** on **Home Assistant**, the model uses Home Assistant's **Model Context Protocol Server** integration. Add it under **Settings > Devices & services** in Home Assistant. The model can use the entities exposed to Assist, and the scripts exposed to Assist become tools too. Timers work as they do with Assist on Home Assistant 2026.10 or later. Older versions leave the timer tools out of realtime conversations. **Custom MCP server** points at another server that speaks Streamable HTTP. **None** leaves the tools to a relay that adds its own.
+**Controlling your home.** With **Tools** on **Home Assistant**, the model uses Home Assistant's **Model Context Protocol Server** integration. Add it under **Settings > Devices & services** in Home Assistant. The model can use the entities exposed to Assist, and the scripts exposed to Assist become tools too. Static JPEG, PNG and WebP images returned by an MCP tool are resized on the kiosk and forwarded to direct OpenAI and Gemini 3+ conversations so the model can inspect them. Timers work as they do with Assist on Home Assistant 2026.10 or later. Older versions leave the timer tools out of realtime conversations. **Custom MCP server** points at another server that speaks Streamable HTTP. **None** leaves the tools to a relay that adds its own.
 
 **Which room.** Each conversation starts with the kiosk's name and its area in Home Assistant, so "turn on the lights" means the lights in the kiosk's area unless you name another one. Set the area on the kiosk's device in Home Assistant. The Assist satellite entity stays idle during a conversation, so automations that need to know which kiosk is talking should check the kiosk's [Voice Satellite](#home-assistant-entities-and-actions) sensor.
 
@@ -154,6 +155,30 @@ If a script declares a `ks_device_id` or `ks_device_name` field, the kiosk hides
 
 > [!NOTE]
 > The model's voice always plays on the kiosk, even with **Play sounds on** set to a media player. Only the chimes follow that setting. Providers bill realtime models by the minute of audio, and a conversation ends after nine minutes at most.
+
+### Camera snapshots
+
+Turn on **Camera snapshots** under **Settings > Voice Satellite > Realtime** to let the model look through this kiosk's camera or your configured cameras when you ask. It is off by default. Only a single still image is captured per request and resized on the kiosk before it is sent. No continuous video stream is opened.
+
+Cameras do not need to be exposed to Assist in Home Assistant and this feature works even when **Tools** is set to **None**. Direct OpenAI and Gemini 3+ realtime sessions support camera snapshots and MCP image results. On xAI Grok and Vercel AI Gateway, a camera tool call returns an error telling the model that no image was delivered so it does not guess.
+
+#### This kiosk's camera
+
+1. Turn on **Enable camera** under **Settings > Camera** and grant the camera permission if prompted. **Camera** (Front, Back or External) and **Camera rotation** on that page apply to these snapshots as well. See [Device Camera](camera.md).
+2. Turn on **Camera snapshots** under **Settings > Voice Satellite > Realtime**.
+3. Wake the assistant and ask about what is in front of the screen without naming another camera, such as *"What do you see?"*, *"What am I holding?"* or *"How does this look?"* When no other camera is named, this kiosk's own camera is used by default.
+
+#### Other camera streams
+
+Any camera added under **Settings > Camera Streams** is available to the assistant as long as it has a snapshot source:
+
+- **Home Assistant cameras** imported or added under **Camera Streams** use their picture directly over the kiosk's Home Assistant connection. They do not need to be exposed to Assist.
+- **Go2RTC streams** use Go2RTC's `frame.jpeg` endpoint.
+- **WHEP or custom snapshot cameras** work when **Snapshot while connecting** on that camera is set to **From a Home Assistant camera** or **From a URL** (JPEG, PNG or WebP). Cameras with **Snapshot while connecting** set to **Off** are left out. See [Snapshot While Connecting](cameras.md#snapshot-while-connecting).
+
+A camera only needs to exist in **Camera Streams**. It does not need to be placed in any camera view.
+
+To ask about one, mention the camera by the name it has in **Camera Streams**, such as *"Check the doorbell package camera"*, *"Is the garage door open on the garage camera?"* or *"Check the print on the 3D printer camera."* You can also ask the assistant to check and compare more than one camera in the same conversation.
 
 ## Play sounds on a media player
 

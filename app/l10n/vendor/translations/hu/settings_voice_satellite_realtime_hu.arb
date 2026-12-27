@@ -58,5 +58,7 @@
   "voiceRealtimeConfigure": "Beállítás",
   "voiceRealtimeSaveValidate": "Mentés és ellenőrzés",
   "voiceRealtimeNotConfigured": "Nincs beállítva",
-  "voiceRealtimeValidated": "A kapcsolat ellenőrizve"
+  "voiceRealtimeValidated": "A kapcsolat ellenőrizve",
+  "settingVoiceRealtimeCameraTitle": "Kamerapillanatképek",
+  "settingVoiceRealtimeCameraDescription": "Lehetővé teszi, hogy a modell kérésre pillanatképet készítsen ennek a kioszknak a kamerájával vagy a beállított kameráiddal."
 }

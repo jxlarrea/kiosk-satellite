@@ -125,6 +125,7 @@ RealtimeBackend gatewayBackend(
           log: log,
           readyTimeout: readyTimeout,
           speakerInSetup: true,
+          allowToolImages: false,
         )
       : OpenAiRealtimeBackend(
           config: upstream,
@@ -132,6 +133,7 @@ RealtimeBackend gatewayBackend(
           connector: gateway,
           log: log,
           readyTimeout: readyTimeout,
+          allowToolImages: false,
         );
 }
 

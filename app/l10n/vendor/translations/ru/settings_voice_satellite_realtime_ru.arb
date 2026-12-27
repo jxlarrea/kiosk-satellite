@@ -58,5 +58,7 @@
   "voiceRealtimeConfigure": "Настроить",
   "voiceRealtimeSaveValidate": "Сохранить и проверить",
   "voiceRealtimeNotConfigured": "Не настроено",
-  "voiceRealtimeValidated": "Соединение проверено"
+  "voiceRealtimeValidated": "Соединение проверено",
+  "settingVoiceRealtimeCameraTitle": "Снимки с камер",
+  "settingVoiceRealtimeCameraDescription": "Позволяет модели по запросу делать снимок с камеры этого киоска или настроенных камер."
 }

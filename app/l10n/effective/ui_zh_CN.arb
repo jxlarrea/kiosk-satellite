@@ -70908,6 +70908,16 @@
     "context": "Settings > Voice Satellite > Realtime",
     "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
   },
+  "settingVoiceRealtimeCameraTitle": "摄像头快照",
+  "@settingVoiceRealtimeCameraTitle": {
+    "context": "Settings > Voice Satellite > Realtime",
+    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
+  },
+  "settingVoiceRealtimeCameraDescription": "允许模型在被要求时从本终端摄像头或已配置的摄像头拍摄快照。",
+  "@settingVoiceRealtimeCameraDescription": {
+    "context": "Settings > Voice Satellite > Realtime",
+    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
+  },
   "voiceDisconnected": "Home Assistant 未连接",
   "@voiceDisconnected": {
     "context": "Settings > Voice Satellite",

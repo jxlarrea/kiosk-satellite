@@ -104,6 +104,7 @@ import 'managers/settings/settings_manager.dart';
 import 'managers/update/android_update_policy_manager.dart';
 import 'managers/update/system_update_manager.dart';
 import 'managers/update/update_manager.dart';
+import 'managers/voice/realtime/realtime_tools.dart';
 import 'managers/voice/voice_manager.dart';
 import 'managers/voice/voice_requests_manager.dart';
 import 'managers/ground_control/ground_control_manager.dart';
@@ -256,7 +257,43 @@ class AppContainer {
       btProxy,
       wakeWord,
       haSocket: homeAssistant.createSocketClient(),
-    );
+    )
+      ..realtimeCameraToolbox = () => CameraToolbox(
+        cameras: () async {
+          final choices = <RealtimeCameraChoice>[];
+          if (!Headless.active &&
+              settings.get(cameraEnabled) &&
+              await deviceCamera.cameraPresent()) {
+            choices.add(
+              const RealtimeCameraChoice(
+                id: CameraToolbox.kioskCameraId,
+                name: 'This kiosk',
+                kiosk: true,
+              ),
+            );
+          }
+          for (final source in camera.config.cameras) {
+            if (!source.hasSnapshot || source.missing) continue;
+            choices.add(
+              RealtimeCameraChoice(
+                id: source.id,
+                name: source.name,
+                entityId: source.snapshotEntity ?? source.entityId,
+              ),
+            );
+          }
+          return choices;
+        },
+        capture: (choice) async {
+          if (choice.kiosk) {
+            return (
+              bytes: await deviceCamera.onvifStill(),
+              mimeType: 'image/jpeg',
+            );
+          }
+          return camera.fetchSnapshot(choice.id);
+        },
+      );
     notifications = NotificationManager(bus, commands, log, settings);
     update = UpdateManager(
       bus,

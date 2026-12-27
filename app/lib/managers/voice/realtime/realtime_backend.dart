@@ -221,7 +221,8 @@ abstract class RealtimeBackend {
   Future<void> close();
 }
 
-/// [value] for a log line: JSON when it is JSON, cut at [max] characters.
+/// [value] for a log line: JSON when it is JSON, cut at [max] characters,
+/// with any inline image data URL redacted.
 String realtimeLogText(Object? value, {int max = 300}) {
   String text;
   try {
@@ -229,6 +230,7 @@ String realtimeLogText(Object? value, {int max = 300}) {
   } catch (_) {
     text = '$value';
   }
+  text = text.replaceAll(RegExp(r'data:image/[^"\s]+'), 'data:image/***');
   return text.length > max ? '${text.substring(0, max)}...' : text;
 }
 

@@ -1230,6 +1230,22 @@ class CameraManager extends Manager {
     return _homeAssistant.cameraStreamUrl(entityId);
   }
 
+  /// Fetches one still picture of [cameraId] from its configured snapshot
+  /// source (Home Assistant proxy, Go2RTC `frame.jpeg` or snapshot URL).
+  Future<({Uint8List bytes, String mimeType})> fetchSnapshot(
+    String cameraId, {
+    bool fullscreen = true,
+  }) async {
+    final camera = cameraById(cameraId);
+    if (camera == null) throw StateError('Camera not found.');
+    final target = _snapshotTarget(camera, fullscreen: fullscreen);
+    if (target == null) {
+      throw StateError('Camera "${camera.name}" has no snapshot source.');
+    }
+    final fetched = await _fetchSnapshotTarget(target);
+    return (bytes: fetched.data, mimeType: fetched.type.mimeType);
+  }
+
   /// A loopback URL serving one still picture of [cameraId], shown on its
   /// tile until the live stream's first frame (issue #1663). It comes from
   /// a Home Assistant camera's proxy (the camera itself, or the entity
@@ -1371,18 +1387,11 @@ class CameraManager extends Manager {
     await request.response.close();
   }
 
-  /// Serve one snapshot: a single-use token bought from [snapshotEndpoint],
-  /// fetched upstream with the credentials the player cannot send. Bounded,
-  /// since a camera that is down can leave Go2RTC waiting for a frame that
-  /// never comes, and the tile only wants the picture while it connects.
-  Future<void> _serveSnapshot(HttpRequest request, String token) async {
-    final response = request.response;
-    final target = _snapshotPending.remove(token);
-    if (target == null) {
-      response.statusCode = HttpStatus.notFound;
-      await response.close();
-      return;
-    }
+  static const _maxSnapshotBytes = 8 * 1024 * 1024;
+
+  Future<({Uint8List data, ContentType type})> _fetchSnapshotTarget(
+    _SnapshotTarget target,
+  ) async {
     final client = HttpClient()
       ..connectionTimeout = const Duration(seconds: 10);
     if (target.allowInvalidCertificate) {
@@ -1397,7 +1406,7 @@ class CameraManager extends Manager {
           );
     }
     try {
-      final bytes = await () async {
+      return await () async {
         final upstreamRequest = await client.getUrl(target.uri);
         final authorization = target.authorization;
         if (authorization != null) {
@@ -1417,10 +1426,32 @@ class CameraManager extends Manager {
         }
         final builder = BytesBuilder(copy: false);
         await for (final chunk in upstream) {
+          if (builder.length + chunk.length > _maxSnapshotBytes) {
+            throw const HttpException('Snapshot exceeds 8 MB limit');
+          }
           builder.add(chunk);
         }
         return (data: builder.takeBytes(), type: contentType!);
       }().timeout(const Duration(seconds: 15));
+    } finally {
+      client.close(force: true);
+    }
+  }
+
+  /// Serve one snapshot: a single-use token bought from [snapshotEndpoint],
+  /// fetched upstream with the credentials the player cannot send. Bounded,
+  /// since a camera that is down can leave Go2RTC waiting for a frame that
+  /// never comes, and the tile only wants the picture while it connects.
+  Future<void> _serveSnapshot(HttpRequest request, String token) async {
+    final response = request.response;
+    final target = _snapshotPending.remove(token);
+    if (target == null) {
+      response.statusCode = HttpStatus.notFound;
+      await response.close();
+      return;
+    }
+    try {
+      final bytes = await _fetchSnapshotTarget(target);
       response.statusCode = HttpStatus.ok;
       response.headers.contentType = bytes.type;
       response.headers.set(HttpHeaders.cacheControlHeader, 'no-store');
@@ -1432,8 +1463,6 @@ class CameraManager extends Manager {
         response.statusCode = HttpStatus.badGateway;
         await response.close();
       } catch (_) {}
-    } finally {
-      client.close(force: true);
     }
   }
 

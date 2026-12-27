@@ -58,5 +58,7 @@
   "voiceRealtimeConfigure": "Instellen",
   "voiceRealtimeSaveValidate": "Opslaan en valideren",
   "voiceRealtimeNotConfigured": "Niet geconfigureerd",
-  "voiceRealtimeValidated": "Verbinding gevalideerd"
+  "voiceRealtimeValidated": "Verbinding gevalideerd",
+  "settingVoiceRealtimeCameraTitle": "Camera-momentopnamen",
+  "settingVoiceRealtimeCameraDescription": "Laat het model op verzoek een momentopname maken met de camera van deze kiosk of je ingestelde camera's."
 }

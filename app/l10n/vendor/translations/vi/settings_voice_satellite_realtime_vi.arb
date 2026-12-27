@@ -58,5 +58,7 @@
   "voiceRealtimeConfigure": "Cấu hình",
   "voiceRealtimeSaveValidate": "Lưu & Xác thực",
   "voiceRealtimeNotConfigured": "Chưa cấu hình",
-  "voiceRealtimeValidated": "Đã xác thực kết nối"
+  "voiceRealtimeValidated": "Đã xác thực kết nối",
+  "settingVoiceRealtimeCameraTitle": "Ảnh chụp nhanh camera",
+  "settingVoiceRealtimeCameraDescription": "Cho phép mô hình chụp ảnh nhanh từ camera của kiosk này hoặc các camera đã cấu hình khi được yêu cầu."
 }

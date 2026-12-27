@@ -58,5 +58,7 @@
   "voiceRealtimeConfigure": "Configurar",
   "voiceRealtimeSaveValidate": "Guardar y validar",
   "voiceRealtimeNotConfigured": "Sin configurar",
-  "voiceRealtimeValidated": "Conexión validada"
+  "voiceRealtimeValidated": "Conexión validada",
+  "settingVoiceRealtimeCameraTitle": "Capturas de cámara",
+  "settingVoiceRealtimeCameraDescription": "Permite que el modelo tome una captura con la cámara de este kiosko o tus cámaras configuradas cuando se lo pidas."
 }

@@ -1,8 +1,10 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:math' as math;
+import 'dart:typed_data';
 
 import 'mcp_client.dart';
+import 'realtime_image.dart';
 
 /// A tool as the model sees it.
 class RealtimeToolSpec {
@@ -32,11 +34,21 @@ class RealtimeToolOutput {
     this.text, {
     this.error = false,
     this.endConversation = false,
+    this.images = const [],
   });
 
   /// Handed to the model as the call's output.
   final String text;
   final bool error;
+
+  /// Inline images returned by the tool, kept out of text and logs.
+  final List<McpImage> images;
+
+  static const unsupportedImages = RealtimeToolOutput(
+    '{"error": "This realtime provider or model does not support image tool '
+    'results. No image was delivered. Do not describe an earlier image."}',
+    error: true,
+  );
 
   /// The model asked to end the conversation.
   final bool endConversation;
@@ -94,11 +106,186 @@ class LocalToolbox implements RealtimeToolbox {
   void close() {}
 }
 
+/// One camera offered to a realtime model for on-demand stills.
+class RealtimeCameraChoice {
+  const RealtimeCameraChoice({
+    required this.id,
+    required this.name,
+    this.entityId,
+    this.kiosk = false,
+  });
+
+  final String id;
+  final String name;
+  final String? entityId;
+  final bool kiosk;
+}
+
+/// Built-in on-demand camera snapshot tool: captures one still frame from
+/// this kiosk's camera or a configured camera when the user asks the
+/// assistant to look at something.
+class CameraToolbox implements RealtimeToolbox {
+  CameraToolbox({
+    required this.cameras,
+    required this.capture,
+    ToolImageNormalizer? normalizeImage,
+  }) : _normalizeImage = normalizeImage ?? normalizeToolImage;
+
+  static const cameraSnapshot = 'camera_snapshot';
+  static const kioskCameraId = 'kiosk';
+
+  final FutureOr<List<RealtimeCameraChoice>> Function() cameras;
+  final Future<({Uint8List bytes, String mimeType})> Function(
+    RealtimeCameraChoice camera,
+  ) capture;
+  final ToolImageNormalizer _normalizeImage;
+
+  @override
+  Future<List<RealtimeToolSpec>> list() async {
+    final available = await cameras();
+    final hasKiosk = available.any((c) => c.kiosk);
+    final listed = [
+      for (final c in available)
+        c.kiosk
+            ? '${c.id} (this kiosk\'s own camera, facing the person and room)'
+            : '${c.id} (${c.name})',
+    ];
+    final cameraDesc = available.isEmpty
+        ? 'Which camera to capture.'
+        : 'Which camera to capture. Available: ${listed.join(', ')}.'
+              '${hasKiosk ? ' Omit or pass "$kioskCameraId" for this kiosk\'s camera.' : ''}';
+    return [
+      RealtimeToolSpec(
+        name: cameraSnapshot,
+        description:
+            'Capture a single fresh camera snapshot on demand to see what is '
+            'in front of this kiosk or inspect a configured camera. Call it '
+            'when the user asks what you see, what they are holding or asks '
+            'to visually check a camera.',
+        parameters: {
+          'type': 'object',
+          'properties': <String, Object?>{
+            'camera': <String, Object?>{
+              'type': 'string',
+              'description': cameraDesc,
+              if (available.isNotEmpty)
+                'enum': [for (final c in available) c.id],
+            },
+          },
+        },
+      ),
+    ];
+  }
+
+  @override
+  Future<RealtimeToolOutput> call(
+    String name,
+    Map<String, Object?> args,
+  ) async {
+    if (name != cameraSnapshot) {
+      return RealtimeToolOutput(
+        jsonEncode({'error': 'unknown tool $name'}),
+        error: true,
+      );
+    }
+    final available = await cameras();
+    if (available.isEmpty) {
+      return RealtimeToolOutput(
+        jsonEncode({
+          'error':
+              'No camera is available on this kiosk. Turn on the device '
+              'camera under Settings > Camera or add a camera with snapshots '
+              'under Settings > Camera Streams.',
+        }),
+        error: true,
+      );
+    }
+    final requested = '${args['camera'] ?? ''}'.trim();
+    final picked = _resolve(available, requested);
+    if (picked == null) {
+      final options = [
+        for (final c in available) '${c.id} (${c.name})',
+      ].join(', ');
+      return RealtimeToolOutput(
+        jsonEncode({
+          'error': requested.isEmpty
+              ? 'Specify which camera to capture. Available: $options'
+              : 'Unknown camera "$requested". Available: $options',
+        }),
+        error: true,
+      );
+    }
+    try {
+      final raw = await capture(picked);
+      final scaled = await _normalizeImage(raw.bytes, mimeType: raw.mimeType);
+      if (scaled == null) {
+        return RealtimeToolOutput(
+          jsonEncode({
+            'error': 'Camera "${picked.name}" returned an unreadable image.',
+          }),
+          error: true,
+        );
+      }
+      return RealtimeToolOutput(
+        jsonEncode({'camera': picked.id, 'name': picked.name}),
+        images: [scaled],
+      );
+    } catch (e) {
+      return RealtimeToolOutput(
+        jsonEncode({'error': 'Could not capture "${picked.name}": $e'}),
+        error: true,
+      );
+    }
+  }
+
+  static RealtimeCameraChoice? _resolve(
+    List<RealtimeCameraChoice> available,
+    String requested,
+  ) {
+    if (requested.isEmpty) {
+      return available.where((c) => c.kiosk).firstOrNull ??
+          (available.length == 1 ? available.single : null);
+    }
+    final lower = requested.toLowerCase();
+    for (final c in available) {
+      if (c.id == requested) return c;
+    }
+    for (final c in available) {
+      if (c.id.toLowerCase() == lower ||
+          c.name.toLowerCase() == lower ||
+          (c.entityId != null && c.entityId!.toLowerCase() == lower)) {
+        return c;
+      }
+    }
+    if (const {'kiosk', 'this', 'self', 'device', 'front', 'local'}
+        .contains(lower)) {
+      final kiosk = available.where((c) => c.kiosk).firstOrNull;
+      if (kiosk != null) return kiosk;
+    }
+    final partial = [
+      for (final c in available)
+        if (c.name.toLowerCase().contains(lower)) c,
+    ];
+    return partial.length == 1 ? partial.single : null;
+  }
+
+  @override
+  String originalName(String name) => name;
+
+  @override
+  void close() {}
+}
+
 /// Tools from an MCP server: Home Assistant's own MCP Server integration,
 /// or another one the user points at.
 class McpToolbox implements RealtimeToolbox {
-  McpToolbox(this._client, {this.notFound, DateTime Function()? now})
-    : _now = now ?? DateTime.now;
+  McpToolbox(
+    this._client, {
+    this.notFound,
+    DateTime Function()? now,
+    ToolImageNormalizer? normalizeImage,
+  }) : _now = now ?? DateTime.now,
+       _normalizeImage = normalizeImage ?? normalizeToolImage;
 
   final McpClient _client;
 
@@ -107,6 +294,7 @@ class McpToolbox implements RealtimeToolbox {
   final String? notFound;
 
   final DateTime Function() _now;
+  final ToolImageNormalizer _normalizeImage;
 
   /// Model-safe name to the server's name.
   final _names = <String, String>{};
@@ -239,7 +427,27 @@ class McpToolbox implements RealtimeToolbox {
   ) async {
     try {
       final result = await _client.callTool(original, args);
-      return RealtimeToolOutput(result.text, error: result.error);
+      if (result.error || result.images.isEmpty) {
+        return RealtimeToolOutput(result.text, error: result.error);
+      }
+      final images = <McpImage>[];
+      for (final raw in result.images) {
+        final scaled = await _normalizeImage(
+          raw.decodeBytes(),
+          mimeType: raw.mimeType,
+        );
+        if (scaled == null) {
+          return RealtimeToolOutput(
+            jsonEncode({'error': 'The tool returned an unreadable image.'}),
+            error: true,
+          );
+        }
+        images.add(scaled);
+      }
+      return RealtimeToolOutput(
+        result.text,
+        images: List.unmodifiable(images),
+      );
     } on TimeoutException {
       return RealtimeToolOutput(
         jsonEncode({'error': 'Home Assistant did not answer in time'}),

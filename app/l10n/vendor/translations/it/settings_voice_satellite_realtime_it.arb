@@ -58,5 +58,7 @@
   "voiceRealtimeConfigure": "Configura",
   "voiceRealtimeSaveValidate": "Salva e verifica",
   "voiceRealtimeNotConfigured": "Non configurato",
-  "voiceRealtimeValidated": "Connessione verificata"
+  "voiceRealtimeValidated": "Connessione verificata",
+  "settingVoiceRealtimeCameraTitle": "Istantanee della fotocamera",
+  "settingVoiceRealtimeCameraDescription": "Consente al modello di acquisire un'istantanea dalla fotocamera di questo chiosco o dalle telecamere configurate su richiesta."
 }

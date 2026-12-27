@@ -58,5 +58,7 @@
   "voiceRealtimeConfigure": "Konfigurieren",
   "voiceRealtimeSaveValidate": "Speichern und prüfen",
   "voiceRealtimeNotConfigured": "Nicht konfiguriert",
-  "voiceRealtimeValidated": "Verbindung geprüft"
+  "voiceRealtimeValidated": "Verbindung geprüft",
+  "settingVoiceRealtimeCameraTitle": "Kamera-Schnappschüsse",
+  "settingVoiceRealtimeCameraDescription": "Lässt das Modell auf Anfrage einen Schnappschuss mit der Kamera dieses Kiosks oder deinen eingerichteten Kameras aufnehmen."
 }

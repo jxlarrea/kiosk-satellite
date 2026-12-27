@@ -4,6 +4,7 @@ import 'dart:typed_data';
 
 import 'package:web_socket_channel/io.dart';
 
+import 'mcp_client.dart';
 import 'realtime_backend.dart';
 import 'realtime_tools.dart';
 
@@ -190,10 +191,22 @@ class OpenAiRealtimeBackend implements RealtimeBackend {
     RealtimeConnector? connector,
     this.log,
     this.readyTimeout = const Duration(seconds: 10),
+    this.allowToolImages = true,
   }) : _connector = connector ?? connectRealtimeSocket;
 
   final RealtimeConfig config;
   final RealtimeToolbox toolbox;
+
+  /// Direct OpenAI Realtime sessions accept `input_image` user items. xAI
+  /// and the Vercel AI Gateway protocol do not.
+  final bool allowToolImages;
+  bool get _supportsToolImages =>
+      allowToolImages && config.provider == RealtimeProvider.openai;
+
+  int _imageSeq = 0;
+  int _turnEpoch = 0;
+  final _imageAcksByItem = <String, Completer<bool>>{};
+  final _imageAcksByEvent = <String, Completer<bool>>{};
 
   final RealtimeConnector _connector;
   final void Function(String line)? log;
@@ -595,6 +608,7 @@ class OpenAiRealtimeBackend implements RealtimeBackend {
 
   @override
   void interrupted(String itemId, int playedMs) {
+    _turnEpoch++;
     if (_responding && !_serverInterrupted && !_cancelled) {
       _send({'type': 'response.cancel'});
       _cancelled = true;
@@ -633,7 +647,13 @@ class OpenAiRealtimeBackend implements RealtimeBackend {
         Timer(const Duration(seconds: 2), _markReady);
       case 'error':
         _onError(msg['error']);
+      case 'conversation.item.added' || 'conversation.item.created':
+        if (msg['item'] case final Map item) {
+          final ack = _imageAcksByItem['${item['id'] ?? ''}'];
+          if (ack != null && !ack.isCompleted) ack.complete(true);
+        }
       case 'input_audio_buffer.speech_started':
+        _turnEpoch++;
         _serverInterrupted = _responding && !_clientTurns;
         _emit(RealtimeSpeechStarted(audioMs: _audioMs(msg['audio_start_ms'])));
       case 'input_audio_buffer.speech_stopped':
@@ -788,6 +808,12 @@ class OpenAiRealtimeBackend implements RealtimeBackend {
   void _onError(Object? error) {
     final map = error is Map ? error : const {};
     final code = '${map['code'] ?? ''}';
+    final imageAck = _imageAcksByEvent['${map['event_id'] ?? ''}'];
+    if (imageAck != null) {
+      log?.call('image item refused (${code.isEmpty ? 'error' : code})');
+      if (!imageAck.isCompleted) imageAck.complete(false);
+      return;
+    }
     final message = '${map['message'] ?? 'error'}';
     log?.call('error $code: $message');
     if (_ready && _benign(code, message)) return;
@@ -823,6 +849,7 @@ class OpenAiRealtimeBackend implements RealtimeBackend {
       return;
     }
     _calls++;
+    final epoch = _turnEpoch;
     final display = toolbox.originalName(name);
     _emit(RealtimeToolActivity(display));
     Map<String, Object?> args;
@@ -833,7 +860,45 @@ class OpenAiRealtimeBackend implements RealtimeBackend {
       log?.call('tool $display: unreadable arguments ($e)');
       args = const {};
     }
-    final output = await toolbox.call(name, args);
+    RealtimeToolOutput output;
+    try {
+      output = await toolbox.call(name, args);
+    } catch (e) {
+      output = RealtimeToolOutput(jsonEncode({'error': '$e'}), error: true);
+    }
+    if (!output.error && output.images.isNotEmpty) {
+      if (!_supportsToolImages) {
+        output = RealtimeToolOutput.unsupportedImages;
+      } else {
+        final delivered = await _deliverToolImages(
+          callId: callId,
+          toolName: display,
+          images: output.images,
+          epoch: epoch,
+        );
+        if (!delivered) {
+          output = RealtimeToolOutput(
+            jsonEncode({
+              'error':
+                  'The image could not be delivered to this turn. '
+                  'Do not describe an earlier image as current.',
+            }),
+            error: true,
+          );
+        } else {
+          final base = output.text.trim();
+          output = RealtimeToolOutput(
+            base.isEmpty
+                ? jsonEncode({
+                    'ok': true,
+                    'note': 'Fresh image attached in conversation.',
+                  })
+                : '$base\n(Fresh image attached in conversation.)',
+            endConversation: output.endConversation,
+          );
+        }
+      }
+    }
     _calls--;
     if (output.error) {
       log?.call('tool $display failed: ${realtimeLogText(output.text)}');
@@ -856,6 +921,68 @@ class OpenAiRealtimeBackend implements RealtimeBackend {
     _answerTools();
   }
 
+  /// OpenAI's `function_call_output` takes a string only. Inject the tool's
+  /// images as a user message item first and wait for the server to confirm
+  /// it before returning the tool output, keeping [_calls] nonzero so
+  /// `response.create` cannot race ahead of the image.
+  Future<bool> _deliverToolImages({
+    required String callId,
+    required String toolName,
+    required List<McpImage> images,
+    required int epoch,
+  }) async {
+    if (_closing || !_ready || epoch != _turnEpoch) return false;
+    final seq = ++_imageSeq;
+    final itemId = 'ks_img_$seq';
+    final eventId = 'ks_img_ev_$seq';
+    final ack = Completer<bool>();
+    _imageAcksByItem[itemId] = ack;
+    _imageAcksByEvent[eventId] = ack;
+    try {
+      _send({
+        'type': 'conversation.item.create',
+        'event_id': eventId,
+        'item': {
+          'id': itemId,
+          'type': 'message',
+          'role': 'user',
+          'content': [
+            {
+              'type': 'input_text',
+              'text': 'Image output from tool $toolName (call $callId).',
+            },
+            for (final img in images)
+              {
+                'type': 'input_image',
+                'image_url': 'data:${img.mimeType};base64,${img.data}',
+              },
+          ],
+        },
+      });
+      final accepted = await ack.future.timeout(
+        const Duration(seconds: 8),
+        onTimeout: () => false,
+      );
+      if (!accepted || _closing) return false;
+      if (epoch != _turnEpoch) {
+        _send({'type': 'conversation.item.delete', 'item_id': itemId});
+        return false;
+      }
+      return true;
+    } finally {
+      _imageAcksByItem.remove(itemId);
+      _imageAcksByEvent.remove(eventId);
+    }
+  }
+
+  void _cancelImageAcks() {
+    for (final ack in _imageAcksByItem.values) {
+      if (!ack.isCompleted) ack.complete(false);
+    }
+    _imageAcksByItem.clear();
+    _imageAcksByEvent.clear();
+  }
+
   /// Once an answer's tool calls are all back and the answer itself is
   /// done, ask the model to answer the outputs.
   void _answerTools() {
@@ -866,6 +993,7 @@ class OpenAiRealtimeBackend implements RealtimeBackend {
 
   void _finish({String? error}) {
     _readyTimer?.cancel();
+    _cancelImageAcks();
     if (_events.isClosed) return;
     if (error != null) log?.call('closed: $error');
     _emit(RealtimeClosed(error: error));
@@ -888,6 +1016,7 @@ class OpenAiRealtimeBackend implements RealtimeBackend {
   Future<void> close() async {
     if (_closing) return;
     _closing = true;
+    _cancelImageAcks();
     _readyTimer?.cancel();
     await _sub?.cancel();
     await _socket?.close();

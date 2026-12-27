@@ -79,6 +79,7 @@ class HeadlessSettings {
     // Voice: listening never leaves the foreground, there is none.
     defs.wakeWordBackground.key,
     defs.wakeWordReturnToBackground.key,
+    defs.voiceRealtimeCamera.key,
     // Timers: no Timers view to open or screensaver to hold.
     defs.timersDisplay.key,
     defs.timersShowOnStart.key,
@@ -158,6 +159,7 @@ class HeadlessSettings {
     defs.homeLauncherEnabled: false,
     defs.cameraEnabled: false,
     defs.cameraRtspEnabled: false,
+    defs.voiceRealtimeCamera: false,
     defs.adaptiveBrightness: false,
     defs.wakeWordBackground: true,
     defs.wakeWordReturnToBackground: false,

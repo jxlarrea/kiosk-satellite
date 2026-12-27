@@ -58,5 +58,7 @@
   "voiceRealtimeConfigure": "Налаштувати",
   "voiceRealtimeSaveValidate": "Зберегти й перевірити",
   "voiceRealtimeNotConfigured": "Не налаштовано",
-  "voiceRealtimeValidated": "З'єднання перевірено"
+  "voiceRealtimeValidated": "З'єднання перевірено",
+  "settingVoiceRealtimeCameraTitle": "Знімки з камер",
+  "settingVoiceRealtimeCameraDescription": "Дозволяє моделі на запит робити знімок із камери цього кіоску або налаштованих камер."
 }

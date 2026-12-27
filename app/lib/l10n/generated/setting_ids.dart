@@ -2316,6 +2316,10 @@ const settingMessageIds = <String, Map<String, String>>{
     "title": "settingVoiceRealtimeMcpTokenTitle",
     "description": "settingVoiceRealtimeMcpTokenDescription",
   },
+  "voice.realtime_camera": {
+    "title": "settingVoiceRealtimeCameraTitle",
+    "description": "settingVoiceRealtimeCameraDescription",
+  },
   "voice.overlay_mode": {
     "title": "settingVoiceOverlayModeTitle",
     "description": "settingVoiceOverlayModeDescription",

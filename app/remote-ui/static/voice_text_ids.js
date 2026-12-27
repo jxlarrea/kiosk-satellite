@@ -217,6 +217,7 @@ export const voiceTextMessageIds = {
   "Connected.": "haConnectedRemote",
   "Realtime": "voiceRealtime",
   "Home Assistant tools": "voiceRealtimeToolsSection",
+  "Camera": "settingsMenuCamera",
   "Add the MCP Server integration in Home Assistant to control your home.": "voiceRealtimeMcpMissing",
   "Validate connection": "haValidateConnection",
   "Validate": "haValidate",

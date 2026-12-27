@@ -58,5 +58,7 @@
   "voiceRealtimeConfigure": "Configurer",
   "voiceRealtimeSaveValidate": "Enregistrer et valider",
   "voiceRealtimeNotConfigured": "Non configuré",
-  "voiceRealtimeValidated": "Connexion validée"
+  "voiceRealtimeValidated": "Connexion validée",
+  "settingVoiceRealtimeCameraTitle": "Instantanés de caméra",
+  "settingVoiceRealtimeCameraDescription": "Permet au modèle de prendre un instantané avec la caméra de ce kiosque ou vos caméras configurées sur demande."
 }
