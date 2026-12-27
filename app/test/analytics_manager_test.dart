@@ -1048,7 +1048,7 @@ void main() {
     expect(u['echo_canceller_why'], 'unavailable');
     echoState = {'engine': 'gtcrn', 'why': 'testing', 'running': false};
     u = await usage();
-    expect(u['echo_canceller'], 'gtcrn');
+    expect(u['echo_canceller'], 'ks_aec');
     expect(u['echo_canceller_why'], 'testing');
     // No capture has run the canceller since the app started.
     echoState = {'engine': '', 'why': '', 'running': false};

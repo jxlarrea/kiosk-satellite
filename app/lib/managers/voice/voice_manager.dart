@@ -4717,7 +4717,12 @@ class _VoiceMatch implements VoiceMatchPort {
         // verdict as the one it picked.
         'echo_cancellation': !s.get(defs.micSoftwareEchoCancellation)
             ? 'off'
-            : s.get(defs.micEchoCancellationMethod).replaceFirst('auto:', ''),
+            : switch (s
+                  .get(defs.micEchoCancellationMethod)
+                  .replaceFirst('auto:', '')) {
+                'gtcrn' => 'ks_aec',
+                final m => m,
+              },
         'noise_suppression': s.get(defs.micNoiseSuppression),
         'gain_db': s.get(defs.micGainDb),
         if (_voice._realtime.busy)
