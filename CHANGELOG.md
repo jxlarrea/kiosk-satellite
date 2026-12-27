@@ -2,7 +2,7 @@
 
 All notable changes to Kiosk Satellite are documented here. Full release notes for each version are available on the [releases page](https://github.com/jxlarrea/kiosk-satellite/releases).
 
-## Unreleased
+## v2026.12.40 - 2026-12-26
 
 ### Added
 - **Camera snapshots and MCP image tool results in realtime conversations (#2166).** MCP tools that return static JPEG, PNG or WebP image blocks now deliver those images to direct OpenAI and Gemini 3+ realtime conversations after downscaling oversized frames on the kiosk. **Settings > Voice Satellite > Realtime** also has a new **Camera snapshots** switch under **Camera**, off by default. With it on, the model can capture a single still picture on request from this kiosk's camera or from any camera configured under **Settings > Camera Streams** that has a snapshot source, with no continuous video stream. Providers that do not accept tool images, such as xAI Grok and Vercel AI Gateway, return a clear tool error instead of guessing. Mirrored in the remote admin. See [Camera snapshots](https://github.com/jxlarrea/kiosk-satellite/blob/main/docs/voice-satellite.md#camera-snapshots).
