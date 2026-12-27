@@ -96,6 +96,12 @@ object EchoReference {
     /** The output device the last tapped track played to, 0 before the first. */
     @Volatile private var outputDevice = 0
 
+    internal val currentOutputDevice: Int get() = outputDevice
+
+    internal fun seedOutputDevice(id: Int) {
+        if (id != 0 && outputDevice == 0) outputDevice = id
+    }
+
     /**
      * A tapped track plays to the output device [id]. When that is another
      * one than the last track's, the echo arrives at another delay and the

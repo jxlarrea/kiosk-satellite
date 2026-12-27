@@ -93,6 +93,7 @@ class RealtimeAudio(context: Context, messenger: BinaryMessenger) {
     /** Guarded by [lock]: whether the AudioTrack is actively playing and whether the next utterance needs lead-in. */
     private var playing = false
     private var needLeadIn = true
+    private var drainedSinceNs = 0L
 
     private val volumeListener: () -> Unit = { applyVolume() }
 
@@ -179,6 +180,7 @@ class RealtimeAudio(context: Context, messenger: BinaryMessenger) {
             lastWriteNs = 0L
             playing = false
             needLeadIn = true
+            drainedSinceNs = 0L
             pieces.clear()
         }
         track = newTrack
@@ -242,18 +244,25 @@ class RealtimeAudio(context: Context, messenger: BinaryMessenger) {
                 var idlePaused = false
                 synchronized(lock) {
                     if (track === t && playing && lastWriteNs != 0L) {
-                        val idleNs = System.nanoTime() - lastWriteNs
-                        if (idleNs >= (SLICE_MS + 20L) * 1_000_000L &&
-                            streamPlayed() + rate / 100 >= streamWritten
-                        ) {
-                            // Hand the final mixer tail to EchoReference and pause cleanly as
-                            // soon as queued answer frames reach the playback head so AudioFlinger
-                            // never hits BUFFER TIMEOUT underrun or traps Turn 1's tail in queued.
-                            tap?.stopping()
-                            runCatching { t.pause() }
-                            playing = false
-                            needLeadIn = true
-                            idlePaused = true
+                        val now = System.nanoTime()
+                        if (streamPlayed() + rate / 100 >= streamWritten) {
+                            if (drainedSinceNs == 0L) drainedSinceNs = now
+                            // Wait 140 ms past buffer drain (and at least 180 ms past the
+                            // last write) so WebSocket packet jitter never pauses mid-answer,
+                            // while still pausing well before AudioFlinger's 300 ms buffer
+                            // timeout disables the shared track block.
+                            if (now - drainedSinceNs >= 140_000_000L &&
+                                now - lastWriteNs >= 180_000_000L
+                            ) {
+                                tap?.stopping()
+                                runCatching { t.pause() }
+                                playing = false
+                                needLeadIn = true
+                                drainedSinceNs = 0L
+                                idlePaused = true
+                            }
+                        } else {
+                            drainedSinceNs = 0L
                         }
                     }
                 }
@@ -279,6 +288,7 @@ class RealtimeAudio(context: Context, messenger: BinaryMessenger) {
                             pieces.addLast(longArrayOf(streamWritten, accepted / 2L))
                             streamWritten += accepted / 2
                             lastWriteNs = System.nanoTime()
+                            drainedSinceNs = 0L
                             if (!playing) {
                                 runCatching { t.play() }
                                 playing = true
@@ -360,6 +370,7 @@ class RealtimeAudio(context: Context, messenger: BinaryMessenger) {
                         tapNow.wrote(silence, 0, accepted)
                         streamWritten += accepted / 2
                         lastWriteNs = System.nanoTime()
+                        drainedSinceNs = 0L
                     }
                     if (!playing && (cushion <= 1 || accepted < stepBytes)) {
                         runCatching { t.play() }
@@ -427,6 +438,7 @@ class RealtimeAudio(context: Context, messenger: BinaryMessenger) {
             streamWritten = stream
             answerWritten = heard
             lastWriteNs = 0L
+            drainedSinceNs = 0L
             // Briefly transition through play() so Android executes the pending
             // flush and zeroes playbackHeadPosition before headOffset/tap read it,
             // then pause immediately so the empty track never underruns while listening.
@@ -453,6 +465,7 @@ class RealtimeAudio(context: Context, messenger: BinaryMessenger) {
         synchronized(lock) {
             track = null
             queue.clear()
+            tap?.stopping()
             runCatching { t.pause() }
             tapNow = tap
             tap = null

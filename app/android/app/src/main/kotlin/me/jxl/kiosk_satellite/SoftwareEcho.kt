@@ -79,6 +79,14 @@ object SoftwareEcho {
 
     @Volatile private var vqeModelName = ""
 
+    /** Maximum physical echo shift persisted across restarts (250 ms at 16 kHz). */
+    private const val MAX_PERSISTED_DELAY_SAMPLES = 250 * 16
+    private const val PREFS_NAME = "ks_aec_state"
+    private const val KEY_DELAY_SAMPLES = "delay_samples"
+    private const val KEY_LAG_SAMPLES = "lag_samples"
+    private const val KEY_ROUTE_ID = "route_id"
+    private const val KEY_FINGERPRINT = "build_fingerprint"
+
     /** Last locked pre-filter shift and physical echo lag in samples on the current output. */
     @Volatile private var rememberedDelaySamples = -1
     @Volatile private var rememberedLagSamples = -1
@@ -96,11 +104,50 @@ object SoftwareEcho {
     /** Why KS-AEC is not the canceller, when it is not. */
     private var vqeWhyNot = ""
 
+    private fun savePersistedDelay(delaySamples: Int, lagSamples: Int) {
+        val ctx = appContext ?: return
+        if (delaySamples !in 0..MAX_PERSISTED_DELAY_SAMPLES) return
+        runCatching {
+            ctx.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+                .edit()
+                .putInt(KEY_DELAY_SAMPLES, delaySamples)
+                .putInt(KEY_LAG_SAMPLES, lagSamples)
+                .putInt(KEY_ROUTE_ID, EchoReference.currentOutputDevice)
+                .putString(KEY_FINGERPRINT, android.os.Build.FINGERPRINT)
+                .apply()
+        }
+    }
+
+    private fun clearPersistedDelay() {
+        val ctx = appContext ?: return
+        runCatching {
+            ctx.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+                .edit()
+                .clear()
+                .apply()
+        }
+    }
+
     /** The application context, for copying the model out of the APK. */
     fun attach(context: Context) {
-        appContext = context.applicationContext
+        val app = context.applicationContext
+        appContext = app
         // Remove legacy cached LocalVQE files from earlier releases.
-        File(context.filesDir, "localvqe").deleteRecursively()
+        File(app.filesDir, "localvqe").deleteRecursively()
+        runCatching {
+            val prefs = app.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            val savedFp = prefs.getString(KEY_FINGERPRINT, null)
+            val savedDelay = prefs.getInt(KEY_DELAY_SAMPLES, -1)
+            val savedLag = prefs.getInt(KEY_LAG_SAMPLES, -1)
+            val savedRoute = prefs.getInt(KEY_ROUTE_ID, 0)
+            if (savedFp == android.os.Build.FINGERPRINT && savedDelay in 0..MAX_PERSISTED_DELAY_SAMPLES) {
+                rememberedDelaySamples = savedDelay
+                rememberedLagSamples = savedLag
+                EchoReference.seedOutputDevice(savedRoute)
+            } else if (savedFp != null) {
+                prefs.edit().clear().apply()
+            }
+        }
     }
 
     /** Null when KS-AEC can run here, else why not. */
@@ -968,6 +1015,7 @@ object SoftwareEcho {
     fun outputMoved() {
         rememberedDelaySamples = -1
         rememberedLagSamples = -1
+        clearPersistedDelay()
         outputMoved = true
         updateFastSettle()
     }
@@ -1006,6 +1054,9 @@ object SoftwareEcho {
         if (kept) {
             rememberedDelaySamples = delay
             if (lag >= 0) rememberedLagSamples = lag
+            if (delayInfo[3] >= 8) {
+                savePersistedDelay(delay, rememberedLagSamples)
+            }
             updateFastSettle()
         }
         if (delay == loggedDelay && kept == loggedKept) return
