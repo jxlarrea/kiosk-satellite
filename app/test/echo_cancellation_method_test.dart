@@ -161,4 +161,36 @@ void main() {
     expect(defs.isEchoMethodVerdict('auto:aec3', 'auto'), isFalse);
     expect(defs.isEchoMethodVerdict('auto', 'gtcrn'), isFalse);
   });
+
+  test('upgrade resets old AEC3 and auto:aec3 choices to Automatic once', () async {
+    await boot({
+      'ks.audio.echo_cancellation_method': 'auto:aec3',
+      'ks.internal.audio.echo_method_build': 'b1',
+    });
+    expect(settings.get(defs.micEchoCancellationMethod), 'auto');
+    expect(NativeMic.echoMethod, 'auto');
+
+    // Once KS-AEC runs Automatic and settles on auto:aec3, future restarts keep it.
+    await detected('aec3');
+    await settle();
+    expect(settings.get(defs.micEchoCancellationMethod), 'auto:aec3');
+    await audio!.dispose();
+    final saved = {
+      'ks.audio.echo_cancellation_method': 'auto:aec3',
+      'ks.internal.audio.echo_method_build': 'b1',
+      'ks.internal.audio.ks_aec_auto.migrated':
+          settings.internal('audio.ks_aec_auto.migrated'),
+    };
+    await boot(saved);
+    expect(settings.get(defs.micEchoCancellationMethod), 'auto:aec3');
+
+    // Manual aec3 from an older install also resets once on upgrade, while explicit gtcrn stays.
+    await audio!.dispose();
+    await boot({'ks.audio.echo_cancellation_method': 'aec3'});
+    expect(settings.get(defs.micEchoCancellationMethod), 'auto');
+
+    await audio!.dispose();
+    await boot({'ks.audio.echo_cancellation_method': 'gtcrn'});
+    expect(settings.get(defs.micEchoCancellationMethod), 'gtcrn');
+  });
 }

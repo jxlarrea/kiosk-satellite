@@ -641,6 +641,23 @@ class SettingsManager extends Manager {
       }
       await setInternal(softwareEchoMigration, '1');
     }
+    // KS-AEC supports 32-bit ARMv7 devices without VFPv4, slower panels and
+    // up to 600 ms speaker delays where LocalVQE GTCRN fell back to AEC3.
+    // Reset AEC3 and AEC3 (detected) to Automatic once so existing installs
+    // evaluate KS-AEC on upgrade while keeping explicit KS-AEC picks intact.
+    const ksAecAutoMigration = 'audio.ks_aec_auto.migrated';
+    if (internal(ksAecAutoMigration).isEmpty) {
+      final storedMethod = _prefs.get(_prefix + micEchoCancellationMethod.key);
+      if (storedMethod == 'aec3' || storedMethod == 'auto:aec3') {
+        await _prefs.remove(_prefix + micEchoCancellationMethod.key);
+        await setInternal('audio.echo_method_build', '');
+        log.info(
+          name,
+          'reset Echo cancellation method ($storedMethod) to Automatic for KS-AEC on upgrade',
+        );
+      }
+      await setInternal(ksAecAutoMigration, '1');
+    }
     // Expose kiosk entities used to be off by default. A configured kiosk
     // that never chose keeps it off, so ESPHome running only for the
     // Bluetooth proxy does not suddenly serve every entity. New installs
