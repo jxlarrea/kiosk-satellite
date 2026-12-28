@@ -301,6 +301,47 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets("a title beside the list's icon is written as every card's", (
+    tester,
+  ) async {
+    for (final skin in const [
+      'default',
+      'glass',
+      'notebook',
+      'wood',
+      'linen',
+    ]) {
+      for (final brightness in Brightness.values) {
+        for (final (layout, height) in const [
+          ('list', null),
+          ('compact', 56.0),
+          ('count', 120.0),
+        ]) {
+          await show(
+            tester,
+            cell(
+              {...chores, 'layout': layout, 'title': 'House'},
+              400,
+              height: height,
+              skin: skin,
+            ),
+            brightness: brightness,
+          );
+          final style = tester.widget<Text>(find.text('House')).style!;
+          final title = tester
+              .widget<DashboardCardView>(find.byType(DashboardCardView))
+              .scope
+              .titleText;
+          final reason = '$skin ${brightness.name} $layout';
+          expect(style.fontSize, title.fontSize, reason: reason);
+          expect(style.fontWeight, title.fontWeight, reason: reason);
+          expect(style.color, title.color, reason: reason);
+          expect(tester.takeException(), isNull, reason: reason);
+        }
+      }
+    }
+  });
+
   testWidgets('a checkbox checks off with Undo, or asks first', (tester) async {
     await show(tester, cell(chores, 400));
     await tester.tap(find.byType(DashboardCheckbox).first, warnIfMissed: false);

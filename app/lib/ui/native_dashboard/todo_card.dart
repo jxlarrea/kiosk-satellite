@@ -386,6 +386,7 @@ class _TodoBody extends StatelessWidget {
   Color get _amber =>
       _fade(t.dark ? const Color(0xFFFCC934) : const Color(0xFFB06000));
 
+  TextStyle get _title => scope.titleText.copyWith(height: 1.3, color: _ink);
   TextStyle get _name => scope.bodyText.copyWith(height: 1.3, color: _ink);
   TextStyle get _second =>
       scope.secondaryText.copyWith(height: 1.3, color: _muted);
@@ -731,7 +732,7 @@ class _TodoBody extends StatelessWidget {
                   title.isEmpty ? list.name : title,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: _name,
+                  style: _title,
                 ),
                 Text.rich(
                   sub,
@@ -1443,7 +1444,7 @@ class _TodoBody extends StatelessWidget {
                       title.isEmpty ? list.name : title,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: _name,
+                      style: _title,
                     ),
                     Text.rich(
                       wide
@@ -1491,7 +1492,7 @@ class _TodoBody extends StatelessWidget {
                   title.isEmpty ? list.name : title,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: _name,
+                  style: _title,
                 ),
               ),
             ],

@@ -326,6 +326,37 @@ void main() {
 
     Finder rich(String text) => find.text(text, findRichText: true);
 
+    testWidgets("its title is written as a Timers card's", (tester) async {
+      for (final skin in const [
+        'default',
+        'glass',
+        'notebook',
+        'wood',
+        'linen',
+      ]) {
+        for (final brightness in Brightness.values) {
+          for (final width in const [220.0, 400.0]) {
+            final styles = <TextStyle?>[];
+            for (final type in const ['time-alarm', 'timers']) {
+              await pumpCard(
+                tester,
+                {'type': type, 'title': 'Kitchen'},
+                width: width,
+                brightness: brightness,
+                skin: skin,
+              );
+              styles.add(tester.widget<Text>(find.text('Kitchen')).style);
+            }
+            expect(
+              styles.first,
+              styles.last,
+              reason: '$skin ${brightness.name} at $width',
+            );
+          }
+        }
+      }
+    });
+
     testWidgets('a list has every alarm with its switch', (tester) async {
       await pumpCard(tester, {'title': 'Mornings'});
       double top(String text) => tester.getTopLeft(rich(text)).dy;

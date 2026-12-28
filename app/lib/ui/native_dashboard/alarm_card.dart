@@ -691,16 +691,7 @@ class _AlarmBody {
                 children: [
                   _disc(snoozed: about && (next?.snoozed ?? false)),
                   SizedBox(width: z.gap),
-                  Expanded(
-                    child: _text(
-                      title,
-                      TextStyle(
-                        fontSize: narrow ? m.title * .8 : m.title,
-                        fontWeight: FontWeight.w500,
-                        color: t.text,
-                      ),
-                    ),
-                  ),
+                  Expanded(child: _text(title, scope.titleText)),
                 ],
               ),
             ),

@@ -291,6 +291,7 @@ void main() {
       Map<String, Object?> config, {
       double width = 400,
       Brightness brightness = Brightness.light,
+      String skin = 'default',
     }) async {
       // The view gives Compact its one row. The other layouts take the
       // height of what they list.
@@ -309,7 +310,7 @@ void main() {
                   card: card,
                   scope: CardScope(
                     manager,
-                    DashboardTheme.of(context),
+                    DashboardTheme.of(context, id: skin),
                     DashboardMetrics.of(ScreenClass.regular),
                   ),
                 ),
@@ -363,6 +364,33 @@ void main() {
         expect(shown.height, 7 * m.rowHeight + 6 * m.cardGap, reason: holder);
         expect(shown.width, 400, reason: holder);
         expect(tester.takeException(), isNull, reason: holder);
+      }
+    });
+
+    testWidgets("its title is written as every card's", (tester) async {
+      for (final skin in const [
+        'default',
+        'glass',
+        'notebook',
+        'wood',
+        'linen',
+      ]) {
+        for (final brightness in Brightness.values) {
+          await pumpCard(
+            tester,
+            {'title': 'Family'},
+            brightness: brightness,
+            skin: skin,
+          );
+          expect(
+            tester.widget<Text>(find.text('Family')).style,
+            tester
+                .widget<DashboardCardView>(find.byType(DashboardCardView))
+                .scope
+                .titleText,
+            reason: '$skin ${brightness.name}',
+          );
+        }
       }
     });
 

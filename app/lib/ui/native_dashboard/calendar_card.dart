@@ -387,7 +387,7 @@ class _CalendarBody extends StatelessWidget {
       title,
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
-      style: scope.titleText.copyWith(fontSize: m.name * 1.1),
+      style: scope.titleText,
     ),
   );
 
