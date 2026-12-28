@@ -2,7 +2,7 @@ name: kiosk_satellite
 description: "Modern kiosk browser for Home Assistant — companion app for Voice Satellite."
 publish_to: 'none'
 
-version: 2026.12.41+422
+version: 2026.12.42+423
 
 environment:
   sdk: ^3.12.2
