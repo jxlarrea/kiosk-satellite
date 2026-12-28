@@ -63,7 +63,8 @@ class RomProfileTest {
             {
               "rom": {
                 "id": "thinksmart-lineage",
-                "name": "LineageOS 20 for Lenovo ThinkSmart View",
+                "name": "LineageOS 20 for Smart Displays",
+                "device": "Lenovo ThinkSmart View",
                 "versionProperty": "ro.thinksmart.release",
                 "buildDateProperty": "ro.build.date.utc",
                 "maintainer": "Jane Doe",
@@ -133,7 +134,8 @@ class RomProfileTest {
         assertTrue(profile.isPresent)
         assertEquals("thinksmart-lineage", profile.id)
         val rom = profile.rom!!
-        assertEquals("LineageOS 20 for Lenovo ThinkSmart View", rom.name)
+        assertEquals("LineageOS 20 for Smart Displays", rom.name)
+        assertEquals("Lenovo ThinkSmart View", rom.device)
         assertEquals("2026.12.01", rom.version)
         assertEquals("2026-12-01", rom.buildDate)
         assertEquals("Jane Doe", rom.maintainer)
@@ -219,13 +221,32 @@ class RomProfileTest {
             codename = "crown",
         )
         assertEquals("echo", show.id)
-        assertEquals("LineageOS for the Echo Show", show.rom?.name)
+        assertEquals("LineageOS 18.1 Kiosk Satellite Edition", show.rom?.name)
+        assertEquals("Echo Show 8 (1st gen)", show.rom?.device)
         assertEquals("2026.11.10", show.rom?.version)
         assertEquals(
             "https://github.com/jxlarrea/lineageos-echo-kiosk-satellite",
             show.rom?.repository,
         )
+        assertEquals(
+            "https://github.com/jxlarrea/lineageos-echo-kiosk-satellite/blob/main/docs/echo-show-8.md",
+            show.rom?.guideUrl,
+        )
         assertEquals(16.0, show.hardware.micBaseGainDb!!, 0.001)
+
+        val expectedDevices = mapOf(
+            "radar" to "Echo (2nd gen)",
+            "biscuit" to "Echo Dot (2nd gen)",
+            "donut" to "Echo Dot (3rd gen)",
+            "cannoli" to "Echo Dot (5th gen)",
+            "checkers" to "Echo Show 5 (1st gen)",
+            "cronos" to "Echo Show 5 (2nd gen)",
+            "crown" to "Echo Show 8 (1st gen)",
+            "athena" to "Echo Show 8 (2nd gen)",
+        )
+        for ((codename, modelName) in expectedDevices) {
+            assertEquals(modelName, RomProfile.echoDeviceModel(codename))
+        }
 
         val cm14Dot = RomProfile.load(
             files = listOf(missing),
@@ -238,6 +259,9 @@ class RomProfileTest {
             codename = "biscuit",
         )
         assertEquals("biscuit", cm14Dot.id)
+        assertEquals("CyanogenMod 14.1 Kiosk Satellite Edition", cm14Dot.rom?.name)
+        assertEquals("Echo Dot (2nd gen)", cm14Dot.rom?.device)
+        assertNull(cm14Dot.rom?.guideUrl)
         assertEquals(
             "https://github.com/jxlarrea/lineageos-biscuit-kiosk-satellite",
             cm14Dot.rom?.repository,

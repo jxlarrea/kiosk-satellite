@@ -215,6 +215,7 @@ class SystemUpdateBridge(
                         mapOf(
                             "id" to u.id,
                             "name" to profile.rom?.name,
+                            "device" to profile.rom?.device,
                             "repository" to profile.rom?.repository,
                             "rebootMode" to profile.ota?.rebootMode,
                             "supportsCustomUrl" to (

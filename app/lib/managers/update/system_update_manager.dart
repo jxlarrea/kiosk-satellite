@@ -90,13 +90,20 @@ class SystemUpdateManager extends Manager {
   static Future<SystemUpdateSource?> _detectSource() async {
     switch (await RomSystemUpdateSource.detect()) {
       case 'biscuit':
+        final cfg = await RomSystemUpdateSource.readConfig();
         final android = await DeviceInfoPlugin().androidInfo;
         return BiscuitSystemUpdateSource(
           sdkInt: android.version.sdkInt,
           device: android.device,
+          romName: cfg?['name'] as String?,
+          deviceModel: cfg?['device'] as String?,
         );
       case 'echo':
-        return EchoSystemUpdateSource();
+        final cfg = await RomSystemUpdateSource.readConfig();
+        return EchoSystemUpdateSource(
+          romName: cfg?['name'] as String?,
+          deviceModel: cfg?['device'] as String?,
+        );
       case 'rom':
         return CustomRomSystemUpdateSource.fromChannel();
     }

@@ -8,6 +8,7 @@ class RomIdentityInfo {
   const RomIdentityInfo({
     this.id,
     this.name,
+    this.device,
     this.version,
     this.buildDate,
     this.maintainer,
@@ -29,6 +30,7 @@ class RomIdentityInfo {
     return RomIdentityInfo(
       id: s('id'),
       name: s('name'),
+      device: s('device') ?? s('model'),
       version: s('version'),
       buildDate: s('buildDate'),
       maintainer: s('maintainer'),
@@ -42,6 +44,7 @@ class RomIdentityInfo {
 
   final String? id;
   final String? name;
+  final String? device;
   final String? version;
   final String? buildDate;
   final String? maintainer;
@@ -53,6 +56,7 @@ class RomIdentityInfo {
 
   bool get hasAny =>
       name != null ||
+      device != null ||
       version != null ||
       buildDate != null ||
       maintainer != null ||
@@ -64,6 +68,7 @@ class RomIdentityInfo {
   Map<String, Object?> toJson() => {
     if (id != null) 'id': id,
     if (name != null) 'name': name,
+    if (device != null) 'device': device,
     if (version != null) 'version': version,
     if (buildDate != null) 'buildDate': buildDate,
     if (maintainer != null) 'maintainer': maintainer,

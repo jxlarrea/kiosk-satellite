@@ -13636,6 +13636,9 @@ class _SystemAboutSectionState extends State<_SystemAboutSection> {
         if (romName != null && romName.isNotEmpty) {
           tiles.add(row(strings.aboutSystemRom, romName));
         }
+        if (rom?.device != null && rom!.device!.isNotEmpty) {
+          tiles.add(row(strings.deviceModel, rom.device!));
+        }
         if (version != null && version.isNotEmpty) {
           tiles.add(
             row(

@@ -143,7 +143,7 @@ void main() {
           final data = status.data! as Map;
           expect(data['supported'], isTrue);
           expect(data['currentVersion'], '2026.10.4');
-          expect(data['title'], 'LineageOS for the Echo Show');
+          expect(data['title'], 'LineageOS 18.1 Kiosk Satellite Edition');
           expect(
             data['repository'],
             'https://github.com/jxlarrea/lineageos-echo-kiosk-satellite',
@@ -186,7 +186,8 @@ void main() {
         'lastError': '',
         'checkError': '',
         'checked': 0,
-        'title': 'LineageOS for the Echo Dot',
+        'title':
+            'LineageOS 18.1 Kiosk Satellite Edition for Echo Dot (2nd gen)',
         'repository':
             'https://github.com/jxlarrea/lineageos-echo-kiosk-satellite',
         'manualVersion': null,
@@ -321,7 +322,8 @@ void main() {
       updater = 'rom';
       romConfig = {
         'id': 'rom',
-        'name': 'LineageOS 20 for ThinkSmart View',
+        'name': 'LineageOS 20 for Smart Displays',
+        'device': 'Lenovo ThinkSmart View',
         'repository': 'https://github.com/example/thinksmart-rom',
         'rebootMode': 'seamless',
         'supportsCustomUrl': true,
@@ -333,7 +335,10 @@ void main() {
       final status = await commands.execute('getSystemUpdateStatus', const {});
       final data = status.data! as Map;
       expect(data['supported'], isTrue);
-      expect(data['title'], 'LineageOS 20 for ThinkSmart View');
+      expect(
+        data['title'],
+        'LineageOS 20 for Smart Displays (Lenovo ThinkSmart View)',
+      );
       expect(data['repository'], 'https://github.com/example/thinksmart-rom');
       expect(data['rebootMode'], 'seamless');
       expect(data['supportsCustomUrl'], isTrue);

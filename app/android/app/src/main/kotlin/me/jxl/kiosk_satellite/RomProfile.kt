@@ -34,6 +34,7 @@ import java.util.concurrent.TimeUnit
 data class RomIdentity(
     val id: String? = null,
     val name: String? = null,
+    val device: String? = null,
     val version: String? = null,
     val buildDate: String? = null,
     val maintainer: String? = null,
@@ -45,6 +46,7 @@ data class RomIdentity(
 ) {
     val hasAny: Boolean
         get() = !name.isNullOrBlank() ||
+            !device.isNullOrBlank() ||
             !version.isNullOrBlank() ||
             !buildDate.isNullOrBlank() ||
             !maintainer.isNullOrBlank() ||
@@ -56,6 +58,7 @@ data class RomIdentity(
     fun toMap(): Map<String, Any?> = mapOf(
         "id" to id,
         "name" to name,
+        "device" to device,
         "version" to version,
         "buildDate" to buildDate,
         "maintainer" to maintainer,
@@ -269,6 +272,7 @@ data class RomProfile(
                 RomIdentity(
                     id = romId,
                     name = romObj?.optNonBlank("name"),
+                    device = romObj?.optNonBlank("device") ?: romObj?.optNonBlank("model"),
                     version = resolvedVersion,
                     buildDate = resolvedBuildDate,
                     maintainer = romObj?.optNonBlank("maintainer") ?: romObj?.optNonBlank("author"),
@@ -383,11 +387,18 @@ data class RomProfile(
             }
             val version = property(if (isBiscuit) "ro.biscuit.release" else "ro.echo.release")
                 .trim().ifEmpty { null }
-            val title = if (isBiscuit) {
-                "LineageOS for the Echo Dot"
+            val lineageVersion = property("ro.lineage.build.version").trim().ifEmpty { "18.1" }
+            val title = if (cm14) {
+                "CyanogenMod 14.1 Kiosk Satellite Edition"
             } else {
-                "LineageOS for the Echo Show"
+                "LineageOS $lineageVersion Kiosk Satellite Edition"
             }
+            val deviceModel = echoDeviceModel(codename)
+                ?: property("ro.product.model")
+                    .replace("(KS)", "")
+                    .trim()
+                    .ifEmpty { null }
+            val guideUrl = if (cm14) null else echoGuideUrl(codename)
             val baseGain = when (codename) {
                 "crown", "athena" -> 16.0
                 "cronos", "checkers" -> 12.0
@@ -402,10 +413,12 @@ data class RomProfile(
                 rom = RomIdentity(
                     id = if (isBiscuit) "biscuit" else "echo",
                     name = title,
+                    device = deviceModel,
                     version = version,
                     maintainer = "Xavier Larrea",
                     maintainerUrl = "https://github.com/jxlarrea",
                     repository = repo,
+                    guideUrl = guideUrl,
                     license = "Apache-2.0",
                 ),
                 hardware = RomHardwareConfig(
@@ -434,6 +447,8 @@ data class RomProfile(
 
             val pId = prop("ro.kiosk_satellite.rom.id")
             val pName = prop("ro.kiosk_satellite.rom.name")
+            val pDevice = prop("ro.kiosk_satellite.rom.device")
+                ?: prop("ro.kiosk_satellite.rom.model")
             val pVersion = prop("ro.kiosk_satellite.rom.version")
             val pBuildDate = prop("ro.kiosk_satellite.rom.build_date")
             val pMaintainer = prop("ro.kiosk_satellite.rom.maintainer")
@@ -444,13 +459,24 @@ data class RomProfile(
             val pLicense = prop("ro.kiosk_satellite.rom.license")
 
             val mergedRom = if (base.rom != null ||
-                listOf(pId, pName, pVersion, pBuildDate, pMaintainer, pWebsite, pRepo, pGuide, pLicense)
-                    .any { it != null }
+                listOf(
+                    pId,
+                    pName,
+                    pDevice,
+                    pVersion,
+                    pBuildDate,
+                    pMaintainer,
+                    pWebsite,
+                    pRepo,
+                    pGuide,
+                    pLicense,
+                ).any { it != null }
             ) {
                 val r = base.rom ?: RomIdentity()
                 r.copy(
                     id = pId ?: r.id,
                     name = pName ?: r.name,
+                    device = pDevice ?: r.device,
                     version = pVersion ?: r.version,
                     buildDate = pBuildDate ?: r.buildDate,
                     maintainer = pMaintainer ?: r.maintainer,
@@ -511,6 +537,33 @@ data class RomProfile(
                 ota = mergedOta,
                 buttons = mergedButtons,
             )
+        }
+
+        internal fun echoDeviceModel(codename: String): String? = when (codename) {
+            "radar" -> "Echo (2nd gen)"
+            "biscuit" -> "Echo Dot (2nd gen)"
+            "donut" -> "Echo Dot (3rd gen)"
+            "cannoli" -> "Echo Dot (5th gen)"
+            "checkers" -> "Echo Show 5 (1st gen)"
+            "cronos" -> "Echo Show 5 (2nd gen)"
+            "crown" -> "Echo Show 8 (1st gen)"
+            "athena" -> "Echo Show 8 (2nd gen)"
+            else -> null
+        }
+
+        private fun echoGuideUrl(codename: String): String? {
+            val doc = when (codename) {
+                "radar" -> "echo-2nd-gen.md"
+                "biscuit" -> "echo-dot.md"
+                "donut" -> "echo-dot-3rd-gen.md"
+                "cannoli" -> "echo-dot-5th-gen.md"
+                "checkers" -> "echo-show-5-1st-gen.md"
+                "cronos" -> "echo-show-5.md"
+                "crown" -> "echo-show-8.md"
+                "athena" -> "echo-show-8-2nd-gen.md"
+                else -> return null
+            }
+            return "https://github.com/jxlarrea/lineageos-echo-kiosk-satellite/blob/main/docs/$doc"
         }
 
         private fun JSONObject.optNonBlank(key: String): String? =

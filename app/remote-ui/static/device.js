@@ -916,6 +916,9 @@ export async function loadAboutInfo() {
     if (romName) {
       sysRows.push([{id: 'aboutSystemRom'}, romName]);
     }
+    if (rom?.device) {
+      sysRows.push([{id: 'deviceModel'}, rom.device]);
+    }
     const verText = sys?.currentVersion || rom?.version;
     if (sys) {
       const sysVersion = document.createElement('a');

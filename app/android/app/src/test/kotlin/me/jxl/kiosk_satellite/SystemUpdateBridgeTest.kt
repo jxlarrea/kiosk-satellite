@@ -73,7 +73,8 @@ class SystemUpdateBridgeTest {
         val profile = RomProfile(
             id = "thinksmart",
             rom = RomIdentity(
-                name = "LineageOS 20 for ThinkSmart View",
+                name = "LineageOS 20 for Smart Displays",
+                device = "Lenovo ThinkSmart View",
                 repository = "https://github.com/example/thinksmart-rom",
             ),
             ota = RomOtaConfig(
@@ -89,7 +90,8 @@ class SystemUpdateBridgeTest {
         assertEquals(
             mapOf(
                 "id" to "rom",
-                "name" to "LineageOS 20 for ThinkSmart View",
+                "name" to "LineageOS 20 for Smart Displays",
+                "device" to "Lenovo ThinkSmart View",
                 "repository" to "https://github.com/example/thinksmart-rom",
                 "rebootMode" to "seamless",
                 "supportsCustomUrl" to true,

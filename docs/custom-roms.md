@@ -217,7 +217,8 @@ Using a JSON file under `/etc/kiosk-satellite/rom.json` avoids Android 7 and 8's
   "schemaVersion": 1,
   "rom": {
     "id": "thinksmart-lineage",
-    "name": "LineageOS 20 for Lenovo ThinkSmart View",
+    "name": "LineageOS 20 for Smart Displays",
+    "device": "Lenovo ThinkSmart View",
     "versionProperty": "ro.kiosk_satellite.rom.version",
     "version": "2026.12.1",
     "buildDate": "2026-12-28",
@@ -309,6 +310,7 @@ Whenever `rom` has at least one field (or an OTA service is active), Kiosk Satel
 | --- | --- | --- |
 | `id` | `ro.kiosk_satellite.rom.id` | Stable identifier used for first-run default and preset markers |
 | `name` | `ro.kiosk_satellite.rom.name` | Display name shown on the **ROM** row and Home Assistant's **Firmware** entity |
+| `device` | `ro.kiosk_satellite.rom.device` | Optional **Device model** row (useful when one ROM project supports multiple hardware models) |
 | `version` | `ro.kiosk_satellite.rom.version` | Installed ROM release (or read dynamically from `versionProperty`) |
 | `buildDate` | `ro.kiosk_satellite.rom.build_date` | Optional build date row (or read dynamically from `buildDateProperty`) |
 | `maintainer` | `ro.kiosk_satellite.rom.maintainer` | Optional **Author** row |

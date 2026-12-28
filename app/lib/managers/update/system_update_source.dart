@@ -227,11 +227,37 @@ abstract class RomSystemUpdateSource implements SystemUpdateSource {
   }
 }
 
+/// Human-readable Echo model name for a Kiosk Satellite Edition codename.
+String? echoDeviceModel(String? codename) => switch (codename) {
+  'radar' => 'Echo (2nd gen)',
+  'biscuit' => 'Echo Dot (2nd gen)',
+  'donut' => 'Echo Dot (3rd gen)',
+  'cannoli' => 'Echo Dot (5th gen)',
+  'checkers' => 'Echo Show 5 (1st gen)',
+  'cronos' => 'Echo Show 5 (2nd gen)',
+  'crown' => 'Echo Show 8 (1st gen)',
+  'athena' => 'Echo Show 8 (2nd gen)',
+  _ => null,
+};
+
+String _formatRomTitle(String base, String? model) {
+  if (model == null || model.isEmpty) return base;
+  if (base.toLowerCase().contains(model.toLowerCase())) return base;
+  if (!model.contains('(')) return '$base ($model)';
+  if (!base.toLowerCase().contains(' for ')) return '$base for $model';
+  return '$base, $model';
+}
+
 /// BiscuitService, inside the Echo Dot image's system_server. It installs
 /// the newest release through TWRP, rebooting twice. Both Dot images have
 /// it (`ro.biscuit.ota`), each reading the releases of its own repository.
 class BiscuitSystemUpdateSource extends RomSystemUpdateSource {
-  BiscuitSystemUpdateSource({required this.sdkInt, required this.device});
+  BiscuitSystemUpdateSource({
+    required this.sdkInt,
+    required this.device,
+    this.romName,
+    this.deviceModel,
+  });
 
   /// The CM14.1 image, which gets no more releases.
   static const _cm14Image = 'jxlarrea/lineageos-biscuit-kiosk-satellite';
@@ -243,11 +269,23 @@ class BiscuitSystemUpdateSource extends RomSystemUpdateSource {
   /// Android 7.1 on the CM14.1 image, Android 11 on the new one.
   final int sdkInt;
   final String device;
+  final String? romName;
+  final String? deviceModel;
 
   bool get _cm14 => sdkInt < 30;
 
   @override
-  String get title => 'LineageOS for the Echo Dot';
+  String get title {
+    final base = (romName != null && romName!.trim().isNotEmpty)
+        ? romName!.trim()
+        : (_cm14
+              ? 'CyanogenMod 14.1 Kiosk Satellite Edition'
+              : 'LineageOS 18.1 Kiosk Satellite Edition');
+    final model = (deviceModel != null && deviceModel!.trim().isNotEmpty)
+        ? deviceModel!.trim()
+        : echoDeviceModel(device);
+    return _formatRomTitle(base, model);
+  }
 
   @override
   String get repository =>
@@ -266,8 +304,26 @@ class BiscuitSystemUpdateSource extends RomSystemUpdateSource {
 /// EchoService, the Echo Show images' updater (`ro.echo.ota`). It reads
 /// only the releases tagged with the Show's codename.
 class EchoSystemUpdateSource extends RomSystemUpdateSource {
+  EchoSystemUpdateSource({
+    this.device,
+    this.romName,
+    this.deviceModel,
+  });
+
+  final String? device;
+  final String? romName;
+  final String? deviceModel;
+
   @override
-  String get title => 'LineageOS for the Echo Show';
+  String get title {
+    final base = (romName != null && romName!.trim().isNotEmpty)
+        ? romName!.trim()
+        : 'LineageOS 18.1 Kiosk Satellite Edition';
+    final model = (deviceModel != null && deviceModel!.trim().isNotEmpty)
+        ? deviceModel!.trim()
+        : echoDeviceModel(device);
+    return _formatRomTitle(base, model);
+  }
 
   @override
   String get repository => 'https://github.com/${RomSystemUpdateSource.image}';
@@ -280,18 +336,23 @@ class EchoSystemUpdateSource extends RomSystemUpdateSource {
 class CustomRomSystemUpdateSource extends RomSystemUpdateSource {
   CustomRomSystemUpdateSource({
     String? title,
+    String? deviceModel,
     String? repository,
     this.configuredRebootMode,
     this.customUrlSupported = false,
-  }) : title = (title != null && title.trim().isNotEmpty)
-           ? title.trim()
-           : 'Custom ROM',
+  }) : title = _formatRomTitle(
+         (title != null && title.trim().isNotEmpty)
+             ? title.trim()
+             : 'Custom ROM',
+         deviceModel?.trim(),
+       ),
        repository = repository?.trim() ?? '';
 
   static Future<CustomRomSystemUpdateSource> fromChannel() async {
     final cfg = await RomSystemUpdateSource.readConfig();
     return CustomRomSystemUpdateSource(
       title: cfg?['name'] as String?,
+      deviceModel: cfg?['device'] as String?,
       repository: cfg?['repository'] as String?,
       configuredRebootMode: cfg?['rebootMode'] as String?,
       customUrlSupported: cfg?['supportsCustomUrl'] == true,

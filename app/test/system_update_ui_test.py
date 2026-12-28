@@ -114,7 +114,8 @@ try:
         system.clear()
         system.update(supported=False)
         info_rom = dict(
-            name='LineageOS 20 for ThinkSmart View',
+            name='LineageOS 20 for Smart Displays',
+            device='Lenovo ThinkSmart View',
             version='2026.12.01',
             buildDate='2026-12-01',
             maintainer='Jane Doe',
@@ -125,7 +126,9 @@ try:
             license='Apache-2.0',
         )
         root = about()
-        expect(root).to_contain_text('LineageOS 20 for ThinkSmart View')
+        expect(root).to_contain_text('LineageOS 20 for Smart Displays')
+        expect(root).to_contain_text(translated['deviceModel'])
+        expect(root).to_contain_text('Lenovo ThinkSmart View')
         expect(root).to_contain_text('2026.12.01')
         expect(root).to_contain_text('2026-12-01')
         expect(root.get_by_role('link', name='Jane Doe')).to_have_attribute('href', 'https://github.com/janedoe')
