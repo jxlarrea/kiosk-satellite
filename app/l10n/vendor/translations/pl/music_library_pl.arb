@@ -47,6 +47,8 @@
   "settingLibrarySourcePickerTitle": "Pokazuj wybór źródła",
   "settingLibrarySourcePickerDescription": "Pokazuj wybór źródła w bibliotece. Wyłącz, aby biblioteka zawsze korzystała ze źródła ustawionego powyżej.",
   "settingLibrarySpeakerPillDescription": "Pokazuj wybór głośnika u góry biblioteki.",
+  "settingLibraryHiddenSpeakersTitle": "Pokazuj ukryte głośniki",
+  "settingLibraryHiddenSpeakersDescription": "Pokazuj głośniki ukryte w Music Assistant.",
   "libraryDensityComfortable": "Komfortowa",
   "libraryDensityStandard": "Standardowa",
   "libraryDensityCompact": "Kompaktowa",

@@ -13064,6 +13064,32 @@
       ]
     }
   },
+  "settingLibraryHiddenSpeakersTitle": "Показувати приховані динаміки",
+  "@settingLibraryHiddenSpeakersTitle": {
+    "context": "Music Library",
+    "description": "Setting title: a switch that lists speakers hidden in Music Assistant in the library's Speakers sheet.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Music Library"
+      ],
+      "remoteAdmin": [
+        "Media Player > Music Library"
+      ]
+    }
+  },
+  "settingLibraryHiddenSpeakersDescription": "Показує динаміки, приховані в Music Assistant.",
+  "@settingLibraryHiddenSpeakersDescription": {
+    "context": "Music Library",
+    "description": "Setting description for Show hidden speakers. Hidden means the option Hide this player in the user interface in Music Assistant.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Music Library"
+      ],
+      "remoteAdmin": [
+        "Media Player > Music Library"
+      ]
+    }
+  },
   "settingLibraryHiddenTitle": "Показувати списки й теки",
   "@settingLibraryHiddenTitle": {
     "context": "Music Library",

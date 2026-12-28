@@ -47,6 +47,8 @@
   "settingLibrarySourcePickerTitle": "Bronkeuze tonen",
   "settingLibrarySourcePickerDescription": "Toont de bronkeuze in de bibliotheek. Zet uit om de bibliotheek op de hierboven gekozen bron te houden.",
   "settingLibrarySpeakerPillDescription": "Toont de luidsprekerkeuze bovenaan de bibliotheek.",
+  "settingLibraryHiddenSpeakersTitle": "Verborgen luidsprekers tonen",
+  "settingLibraryHiddenSpeakersDescription": "Toont de luidsprekers die in Music Assistant verborgen zijn.",
   "libraryDensityComfortable": "Ruim",
   "libraryDensityStandard": "Standaard",
   "libraryDensityCompact": "Compact",

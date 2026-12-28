@@ -1141,6 +1141,8 @@ class UiStrings {
   String get settingLibrarySourcePickerTitle => _msg('settingLibrarySourcePickerTitle');
   String get settingLibrarySourcePickerDescription => _msg('settingLibrarySourcePickerDescription');
   String get settingLibrarySpeakerPillDescription => _msg('settingLibrarySpeakerPillDescription');
+  String get settingLibraryHiddenSpeakersTitle => _msg('settingLibraryHiddenSpeakersTitle');
+  String get settingLibraryHiddenSpeakersDescription => _msg('settingLibraryHiddenSpeakersDescription');
   String get settingLibraryHiddenTitle => _msg('settingLibraryHiddenTitle');
   String get settingLibraryHiddenDescription => _msg('settingLibraryHiddenDescription');
   String libraryHiddenCount(String count) => _fmt('libraryHiddenCount', <String, String>{'count': count});

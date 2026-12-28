@@ -47,6 +47,8 @@
   "settingLibrarySourcePickerTitle": "Forrásválasztás megjelenítése",
   "settingLibrarySourcePickerDescription": "Megmutatja a forrásválasztót a könyvtárban. Kapcsold ki, hogy a könyvtár a fent beállított forráson maradjon.",
   "settingLibrarySpeakerPillDescription": "Megmutatja a hangszóróválasztót a könyvtár tetején.",
+  "settingLibraryHiddenSpeakersTitle": "Rejtett hangszórók megjelenítése",
+  "settingLibraryHiddenSpeakersDescription": "Megmutatja a Music Assistantben elrejtett hangszórókat.",
   "settingLibraryHiddenTitle": "Listák és mappák megjelenítése",
   "settingLibraryHiddenDescription": "Válaszd ki, mit mutasson a könyvtár a Könyvtár és a Tallózás alatt.",
   "libraryHiddenCount": "Elrejtve: {count}",

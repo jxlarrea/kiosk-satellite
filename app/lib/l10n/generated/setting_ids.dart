@@ -2860,6 +2860,10 @@ const settingMessageIds = <String, Map<String, String>>{
     "title": "settingSendspinSpeakerPillTitle",
     "description": "settingLibrarySpeakerPillDescription",
   },
+  "library.hidden_speakers": {
+    "title": "settingLibraryHiddenSpeakersTitle",
+    "description": "settingLibraryHiddenSpeakersDescription",
+  },
   "library.hidden": {
     "title": "settingLibraryHiddenTitle",
     "description": "settingLibraryHiddenDescription",

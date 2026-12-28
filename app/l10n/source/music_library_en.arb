@@ -519,6 +519,32 @@
       ]
     }
   },
+  "settingLibraryHiddenSpeakersTitle": "Show hidden speakers",
+  "@settingLibraryHiddenSpeakersTitle": {
+    "context": "Music Library",
+    "description": "Setting title: a switch that lists speakers hidden in Music Assistant in the library's Speakers sheet.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Music Library"
+      ],
+      "remoteAdmin": [
+        "Media Player > Music Library"
+      ]
+    }
+  },
+  "settingLibraryHiddenSpeakersDescription": "List the speakers that are hidden in Music Assistant.",
+  "@settingLibraryHiddenSpeakersDescription": {
+    "context": "Music Library",
+    "description": "Setting description for Show hidden speakers. Hidden means the option Hide this player in the user interface in Music Assistant.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Music Library"
+      ],
+      "remoteAdmin": [
+        "Media Player > Music Library"
+      ]
+    }
+  },
   "settingLibraryHiddenTitle": "Show lists and folders",
   "@settingLibraryHiddenTitle": {
     "context": "Music Library",

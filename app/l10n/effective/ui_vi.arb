@@ -13064,6 +13064,32 @@
       ]
     }
   },
+  "settingLibraryHiddenSpeakersTitle": "Hiển thị loa bị ẩn",
+  "@settingLibraryHiddenSpeakersTitle": {
+    "context": "Music Library",
+    "description": "Setting title: a switch that lists speakers hidden in Music Assistant in the library's Speakers sheet.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Music Library"
+      ],
+      "remoteAdmin": [
+        "Media Player > Music Library"
+      ]
+    }
+  },
+  "settingLibraryHiddenSpeakersDescription": "Liệt kê các loa bị ẩn trong Music Assistant.",
+  "@settingLibraryHiddenSpeakersDescription": {
+    "context": "Music Library",
+    "description": "Setting description for Show hidden speakers. Hidden means the option Hide this player in the user interface in Music Assistant.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Music Library"
+      ],
+      "remoteAdmin": [
+        "Media Player > Music Library"
+      ]
+    }
+  },
   "settingLibraryHiddenTitle": "Hiển thị danh sách và thư mục",
   "@settingLibraryHiddenTitle": {
     "context": "Music Library",

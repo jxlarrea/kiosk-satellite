@@ -12447,6 +12447,20 @@ const librarySpeakerPill = SettingDef<bool>(
   section: 'User Interface',
 );
 
+/// The players hidden in Music Assistant, under Other speakers and Move in
+/// the Speakers sheet (issue #2184). Group leaves them out either way. The
+/// followed player shows on the sheet's own card, hidden or not.
+const libraryHiddenSpeakers = SettingDef<bool>(
+  key: 'library.hidden_speakers',
+  type: SettingType.boolean,
+  defaultValue: true,
+  title: 'Show hidden speakers',
+  description: 'List the speakers that are hidden in Music Assistant.',
+  category: 'Sendspin',
+  subpage: 'Music Library',
+  section: 'User Interface',
+);
+
 /// The lists and Browse folders the library leaves out, per source, as
 /// JSON (library_hidden.dart). Edited in a checkbox dialog of what each
 /// source lists, on the device and in the remote admin.
@@ -18153,6 +18167,7 @@ const List<SettingDef<Object>> allSettings = [
   libraryNavigation,
   librarySourcePicker,
   librarySpeakerPill,
+  libraryHiddenSpeakers,
   libraryHidden,
   librarySort,
   libraryAlbumArtists,

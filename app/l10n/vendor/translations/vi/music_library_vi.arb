@@ -47,6 +47,8 @@
   "settingLibrarySourcePickerTitle": "Hiển thị lựa chọn nguồn",
   "settingLibrarySourcePickerDescription": "Hiển thị bộ chọn nguồn trong thư viện. Tắt để giữ thư viện ở nguồn đã đặt ở trên.",
   "settingLibrarySpeakerPillDescription": "Hiển thị bộ chọn loa ở đầu thư viện.",
+  "settingLibraryHiddenSpeakersTitle": "Hiển thị loa bị ẩn",
+  "settingLibraryHiddenSpeakersDescription": "Liệt kê các loa bị ẩn trong Music Assistant.",
   "settingLibraryHiddenTitle": "Hiển thị danh sách và thư mục",
   "settingLibraryHiddenDescription": "Chọn nội dung thư viện hiển thị trong Thư viện và Duyệt.",
   "libraryHiddenCount": "Đã ẩn: {count}",

@@ -42,6 +42,12 @@ void main() {
             'players': [
               {'id': 'ma:kitchen', 'name': 'Kitchen', 'group': 'ma'},
               {'id': 'ma:office', 'name': 'Office', 'group': 'ma'},
+              {
+                'id': 'ma:attic',
+                'name': 'Attic',
+                'group': 'ma',
+                'hidden': true,
+              },
               if (sonos && p['rooms'] == true) ...[
                 {'id': 'sonos:RINCON_A', 'name': 'Den', 'group': 'sonos'},
                 {'id': 'sonos:RINCON_B', 'name': 'Patio', 'group': 'sonos'},
@@ -113,6 +119,23 @@ void main() {
       ['ma:kitchen', 'sonos:RINCON_B'],
     );
     expect(find.text('Kitchen, Patio'), findsOneWidget);
+  });
+
+  testWidgets('a player hidden in Music Assistant is not offered', (
+    tester,
+  ) async {
+    await open(tester);
+    await tester.tap(find.text('All speakers'));
+    await settle(tester);
+    expect(find.text('Office'), findsOneWidget);
+    expect(find.text('Attic'), findsNothing);
+  });
+
+  testWidgets('a hidden player picked earlier still reads its name', (
+    tester,
+  ) async {
+    await open(tester, picks: ['ma:attic']);
+    expect(find.text('Attic'), findsOneWidget);
   });
 
   testWidgets('without Sonos the list is plain', (tester) async {

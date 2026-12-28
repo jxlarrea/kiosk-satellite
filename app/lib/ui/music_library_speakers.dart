@@ -7,6 +7,7 @@ import '../l10n/generated/ui_strings.dart';
 import '../l10n/messages.dart';
 import '../managers/music_library/music_library_manager.dart';
 import '../managers/sendspin/remote_player.dart';
+import '../managers/settings/definitions.dart' show libraryHiddenSpeakers;
 import 'kit.dart';
 import 'music_library_overlay.dart' show LibraryMenuText;
 import 'theme.dart';
@@ -150,6 +151,16 @@ class _SpeakersSheetState extends State<_SpeakersSheet> {
     });
   }
 
+  /// The source's speakers the sheet offers: all of them, or without the
+  /// ones hidden in Music Assistant.
+  List<LibrarySpeaker> get _offered {
+    final hidden = c.settings.get(libraryHiddenSpeakers);
+    return [
+      for (final sp in _speakers ?? const <LibrarySpeaker>[])
+        if (hidden || !sp.hidden) sp,
+    ];
+  }
+
   Future<void> _follow(LibrarySpeaker speaker) async {
     setState(() => _following = speaker.pick);
     final ok = await c.musicLibrary.follow(speaker);
@@ -184,7 +195,7 @@ class _SpeakersSheetState extends State<_SpeakersSheet> {
         if (m.inGroup) 'ma:${m.id}',
     };
     return [
-      for (final sp in _speakers ?? const <LibrarySpeaker>[])
+      for (final sp in _offered)
         if (sp.pick != pick && !sp.self && !grouped.contains(sp.pick)) sp,
     ];
   }
@@ -223,7 +234,7 @@ class _SpeakersSheetState extends State<_SpeakersSheet> {
     final current = source == null || c.musicLibrary.pickIn(source);
     final prompt = widget.prompt ?? (current ? null : s.libraryPickSpeakerHint);
     final speakers = [
-      for (final sp in _speakers ?? const <LibrarySpeaker>[])
+      for (final sp in _offered)
         if (sp.pick != pick) sp,
     ];
     final members = [

@@ -31953,5 +31953,15 @@
     "source": "4f8460d1c0cf0474059e7861999e06ba1cb3ef5ed2cb439cca50dbf59670a286",
     "translation": "a2743cab8239679e495735b7b82739876b8431dcaf15bb86f57689d618c54fa2",
     "author": "Xavier Larrea"
+  },
+  "settingLibraryHiddenSpeakersDescription": {
+    "source": "4d61ec3f7c9a8d511828a03c5dbb153cef403c4e7cd4f7474056ea6dcb802fad",
+    "translation": "8b81f553b03a20741eb8a1e5a2ca1baaea345f5dc963d69800714641d5900be6",
+    "author": "Xavier Larrea"
+  },
+  "settingLibraryHiddenSpeakersTitle": {
+    "source": "ea7e42c152f9d046938d2dcb4ab4f2bac9bf6965e09bef678fda27b734383aa0",
+    "translation": "0ab17eff208e7a51f2c466ab870c531f63fa009db1e11db4873ce5c5e17f844f",
+    "author": "Xavier Larrea"
   }
 }

@@ -2200,7 +2200,8 @@ class SendspinManager extends Manager {
             'The players the Now Playing surfaces can follow, grouped by '
             'source: Music Assistant players, Home Assistant media players, '
             'Sonos rooms. Returns id, name, group and availability per '
-            'player and a note per group that could not be listed. With '
+            'player and a note per group that could not be listed. A player '
+            'hidden in Music Assistant has hidden true. With '
             'source set, only that group. With speakers true, the Home '
             'Assistant group keeps Music Assistant\'s own entities, for '
             'pickers that play sounds on a player. With rooms true, the '
@@ -2896,7 +2897,10 @@ class SendspinManager extends Manager {
   /// has no business in the list: "This device" already is that choice,
   /// and picking it remotely would take offline the very player being
   /// followed. Music Assistant knows it by the Sendspin client id, bare or
-  /// behind a universal player: [MusicAssistantApi.standsFor].
+  /// behind a universal player: [MusicAssistantApi.standsFor]. The players
+  /// Music Assistant hides stay in, marked: voice requests, moves and
+  /// automations name their player out of this list, so each picker leaves
+  /// them out itself (issue #2184).
   Future<List<Map<String, Object?>>> _maPlayers() async {
     final result = await _api().call('players/all');
     if (!result.ok) throw StateError(result.error ?? 'no answer');
@@ -2918,6 +2922,7 @@ class SendspinManager extends Manager {
             'name': '${p['display_name'] ?? p['name'] ?? p['player_id']}',
             'group': 'ma',
             'available': p['available'] == true,
+            if (MusicAssistantApi.isHidden(p)) 'hidden': true,
           },
         )
         .toList()

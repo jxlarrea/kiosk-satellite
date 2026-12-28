@@ -184,13 +184,16 @@ export function playerSpec(source, { speakers = false } = {}) {
 // The players the speaker selection pill can offer: Music Assistant's
 // players and every Sonos room, each under its source's name with chips
 // to show one source. Sonos is left out while it knows no speakers, and
-// one source alone reads as a plain list. The device's speakerPillSpec.
+// one source alone reads as a plain list. Players hidden in Music
+// Assistant never join a group from the pill, so the list leaves them out.
+// The device's speakerPillSpec.
 export function speakerPillSpec() {
   return {
     key: 'players:pill',
     loader: loadPillPlayers,
     searchHint: mediaText('Search players'),
-    noGroup: '', chips: true, headings: true, byGroupName: false, keep: null,
+    noGroup: '', chips: true, headings: true, byGroupName: false,
+    keep: (item) => item.raw.hidden !== true,
     noteText: mediaError,
   };
 }

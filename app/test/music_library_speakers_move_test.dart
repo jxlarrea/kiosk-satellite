@@ -41,7 +41,10 @@ class _Api extends MusicAssistantApi {
   }) async {
     switch (command) {
       case 'players/all':
-        return const MusicAssistantResult.success(_players, {});
+        return MusicAssistantResult.success([
+          for (final p in _players)
+            {...p, ...?server.marks['${p['player_id']}']},
+        ], const {});
       case 'player_queues/get_active_queue':
         return const MusicAssistantResult.success({'queue_id': 'upstairs'}, {});
       case 'player_queues/transfer':
@@ -75,6 +78,9 @@ class _Api extends MusicAssistantApi {
 
 class _Server {
   final sent = <Map<String, Object?>>[];
+
+  /// More fields for a player, by its id.
+  final marks = <String, Map<String, Object?>>{};
   String? refuse;
 }
 
@@ -296,6 +302,85 @@ void main() {
       await settle(tester);
     });
   }
+
+  group('players hidden in Music Assistant (issue #2184)', () {
+    void hide() => server.marks.addAll({
+      'patio': {'hide_in_ui': true},
+      'garage': {'hidden': true},
+      'upstairs': {'hide_in_ui': true},
+    });
+
+    testWidgets('are listed while Show hidden speakers is on', (tester) async {
+      final c = await container(tester);
+      hide();
+      await open(tester, c, const Size(1280, 800));
+      expect(c.settings.get(defs.libraryHiddenSpeakers), isTrue);
+      expect(find.text('Patio'), findsOneWidget);
+      expect(find.text('Garage'), findsOneWidget);
+    });
+
+    testWidgets('stay out of Other speakers and Move with it off', (
+      tester,
+    ) async {
+      final c = await container(tester);
+      hide();
+      server.marks.remove('garage');
+      server.marks['kitchen'] = {'hide_in_ui': true};
+      await tester.runAsync(
+        () => c.settings.set(defs.libraryHiddenSpeakers, false),
+      );
+      await open(tester, c, const Size(1280, 800));
+      expect(find.text('Patio'), findsNothing);
+      expect(find.text('Garage'), findsOneWidget);
+      // The followed player keeps its card, hidden or not.
+      expect(find.text('Upstairs Hallway Display + 1'), findsOneWidget);
+      // Garage is the only speaker left and cannot play, so there is
+      // nowhere to move to.
+      expect(find.widgetWithText(FilledButton, 'Move'), findsNothing);
+    });
+
+    testWidgets('leave a note when nothing else is left', (tester) async {
+      final c = await container(tester);
+      hide();
+      server.marks['kitchen'] = {'hide_in_ui': true};
+      server.marks['upabc123'] = {'hide_in_ui': true};
+      await tester.runAsync(() async {
+        await c.settings.set(defs.libraryHiddenSpeakers, false);
+        await c.settings.set(defs.sendspinEnabled, false);
+      });
+      await open(tester, c, const Size(1280, 800));
+      expect(tester.takeException(), isNull);
+      expect(find.text('No other speakers.'), findsOneWidget);
+    });
+
+    testWidgets('can still be named by a command', (tester) async {
+      final c = await container(tester);
+      hide();
+      await tester.runAsync(() async {
+        await c.settings.set(defs.libraryHiddenSpeakers, false);
+        final listed = await c.commands.execute('mediaPlayers', const {
+          'source': 'ma',
+        });
+        final rows = ((listed.data as Map)['players'] as List).cast<Map>();
+        expect(
+          {
+            for (final r in rows)
+              if (r['hidden'] == true) r['id'],
+          },
+          {'ma:patio', 'ma:garage', 'ma:upstairs'},
+        );
+        expect(
+          rows.firstWhere((r) => r['id'] == 'ma:kitchen').containsKey('hidden'),
+          isFalse,
+        );
+        final moved = await c.commands.execute('mediaPlayerMove', const {
+          'player': 'Patio',
+        });
+        expect(moved.ok, isTrue, reason: moved.error);
+      });
+      expect(server.sent.single['target_queue_id'], 'patio');
+    });
+  });
 
   testWidgets('a move that fails says why and leaves the list up', (
     tester,

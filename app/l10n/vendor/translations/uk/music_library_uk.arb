@@ -47,6 +47,8 @@
   "settingLibrarySourcePickerTitle": "Показувати вибір джерела",
   "settingLibrarySourcePickerDescription": "Показує вибір джерела в бібліотеці. Вимкніть, щоб бібліотека лишалася на джерелі, вибраному вище.",
   "settingLibrarySpeakerPillDescription": "Показує вибір динаміка вгорі бібліотеки.",
+  "settingLibraryHiddenSpeakersTitle": "Показувати приховані динаміки",
+  "settingLibraryHiddenSpeakersDescription": "Показує динаміки, приховані в Music Assistant.",
   "libraryDensityComfortable": "Простора",
   "libraryDensityStandard": "Стандартна",
   "libraryDensityCompact": "Компактна",

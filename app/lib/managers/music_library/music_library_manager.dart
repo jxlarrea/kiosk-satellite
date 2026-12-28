@@ -72,6 +72,7 @@ class LibrarySpeaker {
     required this.name,
     this.available = true,
     this.self = false,
+    this.hidden = false,
   });
 
   /// The player pick it writes: '' for this device, else `ma:`, `ha:` or
@@ -82,6 +83,9 @@ class LibrarySpeaker {
 
   /// This device's own player.
   final bool self;
+
+  /// Hidden in Music Assistant.
+  final bool hidden;
 }
 
 /// The Music Library: a full screen overlay that browses Music Assistant,
@@ -742,6 +746,7 @@ class MusicLibraryManager extends Manager {
           pick: '${r['id']}',
           name: '${r['name']}',
           available: r['available'] != false,
+          hidden: r['hidden'] == true,
         ),
     ];
     return (

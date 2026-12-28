@@ -185,6 +185,7 @@ The **User Interface** group below them sets how the library looks:
 | List view | Shows the library's lists, such as **Artists** and **Albums**, and the search results of one kind as rows instead of tiles. Discover and the albums on an artist's page keep their tiles. Off by default. |
 | Show source selection | Shows the source picker in the library. Turn it off to keep the library on the **Source** set above, so nobody at the kiosk can switch it. The source can still be changed in Settings and in the remote admin. On by default. |
 | Show speaker selection pill | Shows the speaker pill at the top of the library, which opens the speaker picker. A play with no speaker picked still asks for one, and on a screen without room for the volume slider the player bar's volume button still opens the picker. On by default. |
+| Show hidden speakers | Lists the players hidden in Music Assistant under **Other speakers** and **Move** in the speaker picker. Turn it off to leave them out, such as the members of a speaker group you always play as a whole. The speaker you are playing on shows either way, and **Group** always leaves hidden players out. On by default. |
 
 The **Voice Control** group opens the guide to [playing music by voice](#playing-music-by-voice).
 

@@ -292,7 +292,9 @@ PickSpec playerSpec(
 /// The players the speaker selection pill can offer (issue #974): Music
 /// Assistant's players and every Sonos room, each under its source's
 /// name with chips to show one source. Sonos is left out while it knows
-/// no speakers, and one source alone reads as a plain list.
+/// no speakers, and one source alone reads as a plain list. Players hidden
+/// in Music Assistant never join a group from the pill, so the list leaves
+/// them out.
 PickSpec speakerPillSpec(BuildContext context, CommandRegistry commands) =>
     PickSpec(
       key: 'players:pill',
@@ -300,6 +302,7 @@ PickSpec speakerPillSpec(BuildContext context, CommandRegistry commands) =>
       searchHint: mediaText(context, 'Search players'),
       noGroup: '',
       byGroupName: false,
+      keep: (item) => item.raw['hidden'] != true,
       noteText: mediaError,
     );
 
@@ -1522,7 +1525,8 @@ class _ItemRow extends StatelessWidget {
                               ),
                             ),
                             // An entity Home Assistant hides, marked the way
-                            // Home Assistant marks it.
+                            // Home Assistant marks it, or a player Music
+                            // Assistant hides.
                             if (item.raw['hidden'] == true) ...[
                               const SizedBox(width: 6),
                               Icon(

@@ -918,6 +918,10 @@ late final _testMessages = <String, String Function(UiStrings)>{
       s.settingLibrarySourcePickerDescription,
   'settingLibrarySpeakerPillDescription': (s) =>
       s.settingLibrarySpeakerPillDescription,
+  'settingLibraryHiddenSpeakersTitle': (s) =>
+      s.settingLibraryHiddenSpeakersTitle,
+  'settingLibraryHiddenSpeakersDescription': (s) =>
+      s.settingLibraryHiddenSpeakersDescription,
   'settingLibraryHiddenTitle': (s) => s.settingLibraryHiddenTitle,
   'settingLibraryHiddenDescription': (s) => s.settingLibraryHiddenDescription,
   'libraryDensityComfortable': (s) => s.libraryDensityComfortable,

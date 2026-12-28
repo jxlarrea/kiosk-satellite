@@ -994,6 +994,7 @@ void main() {
       'ks.library.grid_density': 'compact',
       'ks.library.source_picker': false,
       'ks.library.speaker_pill': false,
+      'ks.library.hidden_speakers': false,
     }, firstDelay: const Duration(days: 1));
     await UsageCounters.bump(settings, 'library_opens');
     for (var i = 0; i < 6; i++) {
@@ -1006,6 +1007,7 @@ void main() {
     expect(u['library_menu'], isFalse);
     expect(u['library_now_playing_button'], isTrue);
     expect(u['library_kiosk_allowed'], isTrue);
+    expect(u['library_hidden_speakers'], isFalse);
     expect(u['library_idle_close_minutes'], '2');
     expect(u['library_grid_density'], 'compact');
     expect(u['library_navigation'], 'auto');
