@@ -6,10 +6,49 @@
 
 1. Install and start Shizuku using its [official setup guide](https://shizuku.rikka.app/guide/setup/).
 2. Open **Settings > Device > Shizuku** and tap **Shizuku access**.
-3. Approve the request on the kiosk. If you previously denied access permanently, allow Kiosk Satellite in the Shizuku app.
+3. Approve the request on the kiosk. If the device has no screen, [grant access over ADB](#devices-without-a-screen) instead. If you previously denied access permanently, allow Kiosk Satellite in the Shizuku app.
 4. Tap **Test connection** to read the helper's process identity. This test does not change device settings.
 
 KS supports Shizuku server API 13 and later. A service started through ADB normally runs as Android's shell user and must be started again after a reboot. Root access requires a rooted device and Shizuku running as root. KS does not root the device or start Shizuku automatically.
+
+## Devices without a screen
+
+An Echo Dot and other [headless](echo-dot.md#headless-mode) devices have no screen to approve the request on, so set everything up over ADB:
+
+1. Download the APK from [Shizuku's releases](https://github.com/RikkaApps/Shizuku/releases) and install it:
+
+   ```bash
+   adb install shizuku.apk
+   ```
+
+2. Grant Kiosk Satellite access:
+
+   ```bash
+   adb shell pm grant me.jxl.kiosk_satellite moe.shizuku.manager.permission.API_V23
+   ```
+
+3. Start Shizuku:
+
+   ```bash
+   adb shell 'p=$(pm path moe.shizuku.privileged.api | sed s/package://); $(dirname $p)/lib/*/libshizuku.so'
+   ```
+
+   It ends with `shizuku_starter exit with 0`.
+
+4. Open **Settings > Device > Shizuku** in the remote admin and click **Test**.
+
+Shizuku only reads the grant when it starts. If it was already running at step 2, run step 3 again. The grant stays after a reboot, but Shizuku has to be started again with step 3.
+
+Shizuku started this way runs as the shell user. Some plugins need it to run as root, such as the ones that play AirPlay 2 in sync with other speakers. On the Echo Dot and Echo (2nd gen) images, turn on root ADB before step 3:
+
+```bash
+adb shell biscuit_service adb root on
+adb root
+```
+
+If you use ADB over Wi-Fi, run `adb connect <device ip>` again after `adb root`. Root ADB has to stay on for as long as Shizuku runs as root. ADB on these images accepts any computer without asking, so anyone on your network can then take full control of the device. Only do this on a network you trust.
+
+Kiosk Satellite itself does not need Shizuku on these images. It is already the device owner with every permission it needs, so updates and **Restart Device** work without it.
 
 ## Updates
 
@@ -58,7 +97,7 @@ Authenticated admin clients can use these commands:
 | Command | Parameters | Result |
 | --- | --- | --- |
 | `getShizukuState` | None | Availability, permission status and backend UID/version when connected. |
-| `requestShizukuPermission` | None | Requests the approval prompt on the kiosk and returns the current state. Read the state again after approval. |
+| `requestShizukuPermission` | None | Requests the approval prompt on the kiosk and returns the current state. Read the state again after approval. On a [device without a screen](#devices-without-a-screen) it opens no prompt and fails with the adb command to run instead. |
 | `runShizukuAction` | `action` | Runs one of the actions below. |
 | `runShizukuCommand` | `command`, `timeout` | Runs a shell command line, as `adb shell` would, and returns `exit_code`, `stdout`, `stderr`, `timed_out` and `truncated`. `timeout` is in seconds, up to 25, and 0 is 10. It fails with the reason when Shizuku is not installed, not running, too old or not allowed. |
 

@@ -27248,6 +27248,17 @@
       ]
     }
   },
+  "deviceHeadlessAdbShizuku": "此设备没有屏幕。请使用此命令通过 adb 授予访问权限，然后重新启动 Shizuku。",
+  "@deviceHeadlessAdbShizuku": {
+    "context": "Settings:Device:Shizuku",
+    "description": "Grant instructions on a device without a screen. The adb command is in a copy box under the text.",
+    "x-locations": {
+      "remoteAdmin": [
+        "Device > Shizuku",
+        "Plugin Manager > a plugin > Shizuku access"
+      ]
+    }
+  },
   "deviceHeadlessAdbNotifications": "此设备没有屏幕。请通过 adb 授予：adb shell pm grant me.jxl.kiosk_satellite android.permission.POST_NOTIFICATIONS",
   "@deviceHeadlessAdbNotifications": {
     "context": "Settings:Device",

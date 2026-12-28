@@ -47,6 +47,7 @@
   "deviceHardwareButtonsHeld": "Pritiski na gumbe naprave se posredujejo funkciji kretenj in integraciji Voice Satellite.",
   "deviceHardwareButtonsMissing": "Gumbi naprave nimajo učinka, dokler storitev za gumbe ni vklopljena.",
   "deviceHeadlessAdbMicrophone": "Ta naprava nima zaslona. Dovoljenje odobrite prek adb: adb shell pm grant me.jxl.kiosk_satellite android.permission.RECORD_AUDIO",
+  "deviceHeadlessAdbShizuku": "Ta naprava nima zaslona. Dostop odobrite prek adb s tem ukazom, nato znova zaženite Shizuku.",
   "deviceHeadlessAdbNotifications": "Ta naprava nima zaslona. Dovoljenje odobrite prek adb: adb shell pm grant me.jxl.kiosk_satellite android.permission.POST_NOTIFICATIONS",
   "deviceHeadlessAdbLocation": "Ta naprava nima zaslona. Dovoljenje odobrite prek adb: adb shell pm grant me.jxl.kiosk_satellite android.permission.ACCESS_FINE_LOCATION",
   "deviceHeadlessAdbBluetooth": "Ta naprava nima zaslona. Dovoljenje odobrite prek adb: adb shell pm grant me.jxl.kiosk_satellite android.permission.BLUETOOTH_SCAN, nato enako za BLUETOOTH_CONNECT",

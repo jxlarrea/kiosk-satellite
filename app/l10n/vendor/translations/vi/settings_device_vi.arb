@@ -47,6 +47,7 @@
   "deviceHardwareButtonsHeld": "Các nút trên thiết bị có thể điều khiển cử chỉ và Voice Satellite.",
   "deviceHardwareButtonsMissing": "Các nút trên thiết bị sẽ không hoạt động cho đến khi dịch vụ nút bấm được bật.",
   "deviceHeadlessAdbMicrophone": "Thiết bị này không có màn hình. Hãy cấp quyền qua adb: adb shell pm grant me.jxl.kiosk_satellite android.permission.RECORD_AUDIO",
+  "deviceHeadlessAdbShizuku": "Thiết bị này không có màn hình. Hãy cấp quyền truy cập qua adb bằng lệnh này, sau đó khởi chạy lại Shizuku.",
   "deviceHeadlessAdbNotifications": "Thiết bị này không có màn hình. Hãy cấp quyền qua adb: adb shell pm grant me.jxl.kiosk_satellite android.permission.POST_NOTIFICATIONS",
   "deviceHeadlessAdbLocation": "Thiết bị này không có màn hình. Hãy cấp quyền qua adb: adb shell pm grant me.jxl.kiosk_satellite android.permission.ACCESS_FINE_LOCATION",
   "deviceHeadlessAdbBluetooth": "Thiết bị này không có màn hình. Hãy cấp quyền qua adb: adb shell pm grant me.jxl.kiosk_satellite android.permission.BLUETOOTH_SCAN, sau đó làm tương tự cho BLUETOOTH_CONNECT",

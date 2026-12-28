@@ -416,6 +416,7 @@
   "The device buttons reach gestures and Voice Satellite.": "deviceHardwareButtonsHeld",
   "The device buttons do nothing until the button service is switched on.": "deviceHardwareButtonsMissing",
   "This device has no screen. Grant it over adb: adb shell pm grant me.jxl.kiosk_satellite android.permission.RECORD_AUDIO": "deviceHeadlessAdbMicrophone",
+  "This device has no screen. Grant access over adb with this command, then start Shizuku again.": "deviceHeadlessAdbShizuku",
   "This device has no screen. Grant it over adb: adb shell pm grant me.jxl.kiosk_satellite android.permission.POST_NOTIFICATIONS": "deviceHeadlessAdbNotifications",
   "This device has no screen. Grant it over adb: adb shell pm grant me.jxl.kiosk_satellite android.permission.ACCESS_FINE_LOCATION": "deviceHeadlessAdbLocation",
   "This device has no screen. Grant it over adb: adb shell pm grant me.jxl.kiosk_satellite android.permission.BLUETOOTH_SCAN, then the same for BLUETOOTH_CONNECT": "deviceHeadlessAdbBluetooth",

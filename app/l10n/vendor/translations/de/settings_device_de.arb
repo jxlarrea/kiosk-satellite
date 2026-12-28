@@ -47,6 +47,7 @@
   "deviceHardwareButtonsHeld": "Die Tasten des Geräts erreichen Gesten und Voice Satellite.",
   "deviceHardwareButtonsMissing": "Die Tasten des Geräts tun nichts, bis der Tastendienst eingeschaltet ist.",
   "deviceHeadlessAdbMicrophone": "Dieses Gerät hat keinen Bildschirm. Über adb erteilen: adb shell pm grant me.jxl.kiosk_satellite android.permission.RECORD_AUDIO",
+  "deviceHeadlessAdbShizuku": "Dieses Gerät hat keinen Bildschirm. Erteile den Zugriff mit diesem Befehl über adb und starte Shizuku dann erneut.",
   "deviceHeadlessAdbNotifications": "Dieses Gerät hat keinen Bildschirm. Über adb erteilen: adb shell pm grant me.jxl.kiosk_satellite android.permission.POST_NOTIFICATIONS",
   "deviceHeadlessAdbLocation": "Dieses Gerät hat keinen Bildschirm. Über adb erteilen: adb shell pm grant me.jxl.kiosk_satellite android.permission.ACCESS_FINE_LOCATION",
   "deviceHeadlessAdbBluetooth": "Dieses Gerät hat keinen Bildschirm. Über adb erteilen: adb shell pm grant me.jxl.kiosk_satellite android.permission.BLUETOOTH_SCAN, dann dasselbe für BLUETOOTH_CONNECT",

@@ -2036,6 +2036,7 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'deviceHardwareButtonsHeld': (s) => s.deviceHardwareButtonsHeld,
   'deviceHardwareButtonsMissing': (s) => s.deviceHardwareButtonsMissing,
   'deviceHeadlessAdbMicrophone': (s) => s.deviceHeadlessAdbMicrophone,
+  'deviceHeadlessAdbShizuku': (s) => s.deviceHeadlessAdbShizuku,
   'deviceHeadlessAdbNotifications': (s) => s.deviceHeadlessAdbNotifications,
   'deviceHeadlessAdbLocation': (s) => s.deviceHeadlessAdbLocation,
   'deviceHeadlessAdbBluetooth': (s) => s.deviceHeadlessAdbBluetooth,

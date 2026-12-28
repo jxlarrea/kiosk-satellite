@@ -52,6 +52,7 @@ export const pluginTextMessageIds = {
   "Connected with root access": "deviceShizukuRoot",
   "Connected with shell access": "deviceShizukuShell",
   "Tap to grant access. Approve the request on this kiosk.": "deviceShizukuGrant",
+  "This device has no screen. Grant access over adb with this command, then start Shizuku again.": "deviceHeadlessAdbShizuku",
   "Allow Kiosk Satellite in the Shizuku app.": "deviceShizukuDenied",
   "Shizuku 13 or later is required. Tap for setup instructions.": "pluginShizuku13OrLaterIsRequiredTapForSetup",
   "Start Shizuku on this device. Tap for setup instructions.": "pluginStartShizukuOnThisDeviceTapForSetupInstructions",

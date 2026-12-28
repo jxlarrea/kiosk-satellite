@@ -47,6 +47,7 @@
   "deviceHardwareButtonsHeld": "De knoppen van het apparaat bereiken gebaren en Voice Satellite.",
   "deviceHardwareButtonsMissing": "De knoppen van het apparaat doen niets tot de knoppendienst is ingeschakeld.",
   "deviceHeadlessAdbMicrophone": "Dit apparaat heeft geen scherm. Verleen het via adb: adb shell pm grant me.jxl.kiosk_satellite android.permission.RECORD_AUDIO",
+  "deviceHeadlessAdbShizuku": "Dit apparaat heeft geen scherm. Verleen toegang via adb met deze opdracht en start Shizuku daarna opnieuw.",
   "deviceHeadlessAdbNotifications": "Dit apparaat heeft geen scherm. Verleen het via adb: adb shell pm grant me.jxl.kiosk_satellite android.permission.POST_NOTIFICATIONS",
   "deviceHeadlessAdbLocation": "Dit apparaat heeft geen scherm. Verleen het via adb: adb shell pm grant me.jxl.kiosk_satellite android.permission.ACCESS_FINE_LOCATION",
   "deviceHeadlessAdbBluetooth": "Dit apparaat heeft geen scherm. Verleen het via adb: adb shell pm grant me.jxl.kiosk_satellite android.permission.BLUETOOTH_SCAN, en daarna hetzelfde voor BLUETOOTH_CONNECT",

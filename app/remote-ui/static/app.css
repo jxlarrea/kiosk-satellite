@@ -960,6 +960,12 @@
   .copy-box.person-grant-command .copy-value { white-space: normal;
     overflow: visible; text-overflow: clip; word-break: break-all;
     text-align: left; }
+  /* The Shizuku grant command of a device without a screen, under its text. */
+  .copy-box.shizuku-grant-command { display: flex; order: 9; height: auto;
+    min-height: 44px; margin-top: 10px; padding-top: 8px;
+    padding-bottom: 8px; width: 100%; max-width: none; }
+  .copy-box.shizuku-grant-command .copy-value { white-space: normal;
+    overflow-wrap: anywhere; }
   .copy-box .copy-disc { width: 36px; height: 36px; }
   .copy-box .copy-disc.done { color: var(--primary); }
   .copy-box:not(:disabled):hover .copy-disc { background: var(--surface);

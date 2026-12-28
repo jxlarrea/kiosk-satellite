@@ -32188,5 +32188,10 @@
     "source": "418c8c8116fbd4818ec52fe4880a16abc95db8b9b797272da6d3df5e4aeb8d1f",
     "translation": "ed081ad2877b504f4bf75aa5aa752978c98d64450e72537648ab4d67c366fc53",
     "author": "Xavier Larrea"
+  },
+  "deviceHeadlessAdbShizuku": {
+    "source": "720d3669acd6073c955efdd97c0faf181e0a9f5eb714937963c50fb70b5b5f66",
+    "translation": "1a5bfd1d8153d593e34da0ee237931ee7e43d42fca0bd4b27c2e96bf23f35dd1",
+    "author": "Xavier Larrea"
   }
 }

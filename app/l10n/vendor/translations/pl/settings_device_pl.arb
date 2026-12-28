@@ -47,6 +47,7 @@
   "deviceHardwareButtonsHeld": "Naciśnięcia przycisków urządzenia docierają do gestów i Voice Satellite.",
   "deviceHardwareButtonsMissing": "Przyciski urządzenia nie działają, dopóki usługa przycisków nie zostanie włączona.",
   "deviceHeadlessAdbMicrophone": "To urządzenie nie ma ekranu. Przyznaj uprawnienie przez adb: adb shell pm grant me.jxl.kiosk_satellite android.permission.RECORD_AUDIO",
+  "deviceHeadlessAdbShizuku": "To urządzenie nie ma ekranu. Przyznaj dostęp przez adb tym poleceniem, a potem uruchom Shizuku ponownie.",
   "deviceHeadlessAdbNotifications": "To urządzenie nie ma ekranu. Przyznaj uprawnienie przez adb: adb shell pm grant me.jxl.kiosk_satellite android.permission.POST_NOTIFICATIONS",
   "deviceHeadlessAdbLocation": "To urządzenie nie ma ekranu. Przyznaj uprawnienie przez adb: adb shell pm grant me.jxl.kiosk_satellite android.permission.ACCESS_FINE_LOCATION",
   "deviceHeadlessAdbBluetooth": "To urządzenie nie ma ekranu. Przyznaj uprawnienie przez adb: adb shell pm grant me.jxl.kiosk_satellite android.permission.BLUETOOTH_SCAN, a potem to samo dla BLUETOOTH_CONNECT",

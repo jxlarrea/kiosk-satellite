@@ -27248,6 +27248,17 @@
       ]
     }
   },
+  "deviceHeadlessAdbShizuku": "Dit apparaat heeft geen scherm. Verleen toegang via adb met deze opdracht en start Shizuku daarna opnieuw.",
+  "@deviceHeadlessAdbShizuku": {
+    "context": "Settings:Device:Shizuku",
+    "description": "Grant instructions on a device without a screen. The adb command is in a copy box under the text.",
+    "x-locations": {
+      "remoteAdmin": [
+        "Device > Shizuku",
+        "Plugin Manager > a plugin > Shizuku access"
+      ]
+    }
+  },
   "deviceHeadlessAdbNotifications": "Dit apparaat heeft geen scherm. Verleen het via adb: adb shell pm grant me.jxl.kiosk_satellite android.permission.POST_NOTIFICATIONS",
   "@deviceHeadlessAdbNotifications": {
     "context": "Settings:Device",

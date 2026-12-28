@@ -47,6 +47,7 @@
   "deviceHardwareButtonsHeld": "Le pressioni dei tasti del dispositivo arrivano ai gesti e a Voice Satellite.",
   "deviceHardwareButtonsMissing": "I tasti del dispositivo non fanno nulla finché il servizio dei tasti non viene attivato.",
   "deviceHeadlessAdbMicrophone": "Questo dispositivo non ha uno schermo. Concedila tramite adb: adb shell pm grant me.jxl.kiosk_satellite android.permission.RECORD_AUDIO",
+  "deviceHeadlessAdbShizuku": "Questo dispositivo non ha uno schermo. Concedi l'accesso tramite adb con questo comando, poi avvia di nuovo Shizuku.",
   "deviceHeadlessAdbNotifications": "Questo dispositivo non ha uno schermo. Concedila tramite adb: adb shell pm grant me.jxl.kiosk_satellite android.permission.POST_NOTIFICATIONS",
   "deviceHeadlessAdbLocation": "Questo dispositivo non ha uno schermo. Concedila tramite adb: adb shell pm grant me.jxl.kiosk_satellite android.permission.ACCESS_FINE_LOCATION",
   "deviceHeadlessAdbBluetooth": "Questo dispositivo non ha uno schermo. Concedila tramite adb: adb shell pm grant me.jxl.kiosk_satellite android.permission.BLUETOOTH_SCAN, poi fai lo stesso per BLUETOOTH_CONNECT",

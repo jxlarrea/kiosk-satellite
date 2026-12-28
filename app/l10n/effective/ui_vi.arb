@@ -27248,6 +27248,17 @@
       ]
     }
   },
+  "deviceHeadlessAdbShizuku": "Thiết bị này không có màn hình. Hãy cấp quyền truy cập qua adb bằng lệnh này, sau đó khởi chạy lại Shizuku.",
+  "@deviceHeadlessAdbShizuku": {
+    "context": "Settings:Device:Shizuku",
+    "description": "Grant instructions on a device without a screen. The adb command is in a copy box under the text.",
+    "x-locations": {
+      "remoteAdmin": [
+        "Device > Shizuku",
+        "Plugin Manager > a plugin > Shizuku access"
+      ]
+    }
+  },
   "deviceHeadlessAdbNotifications": "Thiết bị này không có màn hình. Hãy cấp quyền qua adb: adb shell pm grant me.jxl.kiosk_satellite android.permission.POST_NOTIFICATIONS",
   "@deviceHeadlessAdbNotifications": {
     "context": "Settings:Device",

@@ -10,12 +10,59 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:kiosk_satellite/core/command_registry.dart';
 import 'package:kiosk_satellite/core/event_bus.dart';
 import 'package:kiosk_satellite/core/events.dart';
+import 'package:kiosk_satellite/core/headless.dart';
 import 'package:kiosk_satellite/core/logging.dart';
 import 'package:kiosk_satellite/managers/settings/settings_manager.dart';
 import 'package:kiosk_satellite/managers/shizuku/shizuku_manager.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  test(
+    'a device without a screen gets the adb command, not a prompt',
+    () async {
+      SharedPreferences.setMockInitialValues({});
+      Headless.debugActive = true;
+      final log = Logger(), bus = EventBus();
+      final commands = CommandRegistry(log);
+      final manager = ShizukuManager(bus, commands, log);
+      final methods = <String>[];
+      var native = <String, Object?>{
+        'status': 'permission_required',
+        'granted': false,
+      };
+      final messenger =
+          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(ShizukuManager.channel, (call) async {
+        methods.add(call.method);
+        return native;
+      });
+      addTearDown(() async {
+        Headless.debugActive = false;
+        messenger.setMockMethodCallHandler(ShizukuManager.channel, null);
+        await manager.dispose();
+        await bus.dispose();
+      });
+      await manager.init();
+      for (final status in ['permission_required', 'denied']) {
+        native = {'status': status, 'granted': false};
+        final refused = await commands.execute('requestShizukuPermission', {});
+        expect(refused.ok, false);
+        expect(refused.error, contains(ShizukuManager.grantCommand));
+        final command = await commands.execute('runShizukuCommand', {
+          'command': 'id',
+        });
+        expect(command.error, contains(ShizukuManager.grantCommand));
+      }
+      native = {'status': 'ready', 'granted': true, 'uid': 2000};
+      expect((await commands.execute('requestShizukuPermission', {})).ok, true);
+      expect(methods, isNot(contains('requestPermission')));
+      expect(methods.toSet(), {'state'});
+
+      Headless.debugActive = false;
+      await commands.execute('requestShizukuPermission', {});
+      expect(methods.last, 'requestPermission');
+    },
+  );
   test(
     'no startup actions, allowlisted requests and verified grant outcomes',
     () async {

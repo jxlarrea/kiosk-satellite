@@ -38797,5 +38797,11 @@
     "translation": "17186b74f0718d9754509e250d19df79c9e0cb0cc98aba0e115702dc02eeeaca",
     "author": "Xavier Larrea",
     "ownerAuthored": true
+  },
+  "deviceHeadlessAdbShizuku": {
+    "source": "720d3669acd6073c955efdd97c0faf181e0a9f5eb714937963c50fb70b5b5f66",
+    "translation": "b60b17882c9c6f6ab84c694196eabb0ef1830c7417d26b87a9f5e5784b39e1d1",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
   }
 }

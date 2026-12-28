@@ -2232,6 +2232,7 @@ class UiStrings {
   String get deviceHardwareButtonsHeld => _msg('deviceHardwareButtonsHeld');
   String get deviceHardwareButtonsMissing => _msg('deviceHardwareButtonsMissing');
   String get deviceHeadlessAdbMicrophone => _msg('deviceHeadlessAdbMicrophone');
+  String get deviceHeadlessAdbShizuku => _msg('deviceHeadlessAdbShizuku');
   String get deviceHeadlessAdbNotifications => _msg('deviceHeadlessAdbNotifications');
   String get deviceHeadlessAdbLocation => _msg('deviceHeadlessAdbLocation');
   String get deviceHeadlessAdbBluetooth => _msg('deviceHeadlessAdbBluetooth');

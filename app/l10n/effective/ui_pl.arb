@@ -27248,6 +27248,17 @@
       ]
     }
   },
+  "deviceHeadlessAdbShizuku": "To urządzenie nie ma ekranu. Przyznaj dostęp przez adb tym poleceniem, a potem uruchom Shizuku ponownie.",
+  "@deviceHeadlessAdbShizuku": {
+    "context": "Settings:Device:Shizuku",
+    "description": "Grant instructions on a device without a screen. The adb command is in a copy box under the text.",
+    "x-locations": {
+      "remoteAdmin": [
+        "Device > Shizuku",
+        "Plugin Manager > a plugin > Shizuku access"
+      ]
+    }
+  },
   "deviceHeadlessAdbNotifications": "To urządzenie nie ma ekranu. Przyznaj uprawnienie przez adb: adb shell pm grant me.jxl.kiosk_satellite android.permission.POST_NOTIFICATIONS",
   "@deviceHeadlessAdbNotifications": {
     "context": "Settings:Device",

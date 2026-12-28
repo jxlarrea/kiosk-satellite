@@ -8,6 +8,7 @@ import 'package:flutter/painting.dart' show EdgeInsets;
 import 'package:flutter/services.dart';
 
 import '../../core/command_registry.dart';
+import '../../core/headless.dart';
 import '../../core/manager.dart';
 import '../../core/events.dart';
 import '../../ui/mdi_icon.dart';
@@ -20,6 +21,7 @@ import '../native_dashboards/dashboard_media.dart';
 import '../native_dashboards/plugin_cards.dart';
 import '../sendspin/plugin_ma_socket.dart';
 import '../settings/definitions.dart' as defs;
+import '../shizuku/shizuku_manager.dart';
 import 'plugin_camera.dart';
 import 'plugin_host_api.dart';
 import 'plugin_microphone.dart';
@@ -1590,6 +1592,13 @@ class PluginManager extends Manager implements FleetPluginHost {
   };
 
   Future<Map<String, Object?>> refreshShizuku({String? requestFor}) async {
+    // Shizuku would open its prompt where nobody can see it.
+    if (requestFor != null && Headless.active) {
+      final state = await refreshShizuku();
+      final reason = ShizukuManager.notReadyReason(state);
+      if (reason != null) throw StateError(reason);
+      return state;
+    }
     final value = await channel
         .invokeMapMethod<String, Object?>(
           requestFor == null ? 'shizukuState' : 'requestShizukuPermission',

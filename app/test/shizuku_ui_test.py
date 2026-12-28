@@ -100,8 +100,53 @@ try:
             assert root.locator('[data-shizuku-action=identity]').evaluate("el => getComputedStyle(el).borderRadius") != '0px'
             assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
             page.screenshot(path=f'/tmp/kiosk-shizuku-device-{theme}.png', full_page=True)
+        # Without a screen nobody can answer the prompt: the adb command stands in for the button.
+        command = 'adb shell pm grant me.jxl.kiosk_satellite moe.shizuku.manager.permission.API_V23'
+        no_screen = 'This device has no screen. Grant access over adb with this command, then start Shizuku again.'
+        update = "async () => (await import('/static/live.js')).receiveUpdate('shizuku')"
+        rerender = "async (on) => { (await import('/static/headless.js')).applyHeadless(on); (await import('/static/shizuku.js')).renderShizukuPage(document.querySelector('#tab-device [data-subpage=Shizuku]')); }"
+        box = root.locator('.shizuku-grant-command')
+        expect(box).to_have_count(0)
+        asked = len(requests)
+        for status in ['permission_required', 'denied']:
+            state = dict(status=status, available=True, granted=False)
+            page.evaluate(rerender, True)
+            expect(root.locator('[data-connection] .desc')).to_have_text(no_screen)
+            expect(grant).to_be_hidden()
+            expect(box).to_have_count(1)
+            expect(box.locator('.copy-value')).to_have_text(command)
+        page.evaluate(update)
+        expect(box).to_have_count(1)
+        assert box.bounding_box()['y'] > root.locator('[data-connection] .desc').bounding_box()['y'], 'The command belongs under its text'
+        assert box.evaluate('el => el.scrollHeight <= el.clientHeight + 1'), 'The command is cut off'
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+        page.screenshot(path='/tmp/kiosk-shizuku-headless-390.png')
+        assert '#devices-without-a-screen' in root.locator('.plugin-guide-row').get_attribute('href')
+        page.set_viewport_size(dict(width=1100, height=1300))
+        page.evaluate("document.documentElement.dataset.theme = 'light'")
+        page.screenshot(path='/tmp/kiosk-shizuku-headless-1100.png')
+        state = dict(status='ready', available=True, granted=True, uid=2000)
+        page.evaluate(update)
+        expect(box).to_have_count(0)
+        expect(root.locator('[data-connection] .desc')).to_have_text('Connected with shell access')
+        assert len(requests) == asked
+        # The plugin's own card carries the same command.
+        plugin_card = page.evaluate('''async () => {
+          const { updatePluginShizuku } = await import('/static/plugins.js');
+          const card = document.createElement('div');
+          card.innerHTML = '<div class="row"><div class="info"><div class="desc"></div></div><button></button></div>';
+          const read = () => ({ desc: card.querySelector('.desc').textContent, button: card.querySelector('.row > button').style.display, command: card.querySelector('.shizuku-grant-command .copy-value')?.textContent ?? null });
+          updatePluginShizuku(card, { status: 'permission_required' });
+          const missing = read();
+          updatePluginShizuku(card, { status: 'ready', uid: 0 });
+          return [missing, read()];
+        }''')
+        assert plugin_card == [dict(desc=no_screen, button='none', command=command), dict(desc='Connected with root access', button='none', command=None)], plugin_card
+        page.evaluate(rerender, False)
         state = dict(status='unavailable', available=False, granted=False)
-        page.evaluate("async () => (await import('/static/live.js')).receiveUpdate('shizuku')")
+        page.evaluate(update)
+        expect(root.locator('[data-connection] .desc')).to_have_text('Start Shizuku on this device.')
+        assert root.locator('.plugin-guide-row').get_attribute('href') == 'https://shizuku.rikka.app/guide/setup/'
         expect(root.get_by_role('button', name='Test', exact=True)).to_be_disabled()
         page.evaluate("async () => (await import('/static/tabs.js')).showTab('device', {refresh:false})")
         page.wait_for_timeout(300)

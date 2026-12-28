@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../../core/command_registry.dart';
 import '../../core/events.dart';
+import '../../core/headless.dart';
 import '../../core/manager.dart';
 import '../wake_word/permission_descriptions.dart';
 
@@ -45,6 +46,13 @@ class ShizukuManager extends Manager {
               : const {},
           handler: (args) async {
             try {
+              // Shizuku would open its prompt where nobody can see it.
+              if (name == 'requestShizukuPermission' && Headless.active) {
+                final reason = notReadyReason(await refresh());
+                return reason == null
+                    ? CommandResult.ok(state.value)
+                    : CommandResult.fail(reason);
+              }
               return CommandResult.ok(
                 name == 'runShizukuAction'
                     ? await run(args['action'] as String? ?? '')
@@ -91,6 +99,13 @@ class ShizukuManager extends Manager {
     );
   }
 
+  /// Grants the access on a device without a screen, where nobody can answer
+  /// Shizuku's prompt. Shizuku reads the grant when its server starts, so it
+  /// has to be started again afterwards.
+  static const grantCommand =
+      'adb shell pm grant me.jxl.kiosk_satellite '
+      'moe.shizuku.manager.permission.API_V23';
+
   /// Why a command cannot run right now, or null when Shizuku is ready.
   /// Each answer names the one thing to fix on the kiosk.
   static String? notReadyReason(Map<String, Object?> state) =>
@@ -98,8 +113,14 @@ class ShizukuManager extends Manager {
         'ready' => null,
         'unavailable' when state['installed'] == false =>
           'Shizuku is not installed on this device',
+        'unavailable' when Headless.active =>
+          'Shizuku is not running. Start it over ADB',
         'unavailable' => 'Shizuku is not running. Start it in the Shizuku app',
         'unsupported' => 'Update Shizuku to version 13 or later',
+        'permission_required' || 'denied' when Headless.active =>
+          'Kiosk Satellite is not allowed in Shizuku and this device has no '
+              'screen to approve it on. Run "$grantCommand" and start '
+              'Shizuku again',
         'permission_required' || 'denied' =>
           'Kiosk Satellite is not allowed in Shizuku. Tap Shizuku access '
               'under Settings > Device > Shizuku',

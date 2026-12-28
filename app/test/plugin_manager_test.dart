@@ -14,10 +14,12 @@ import 'package:kiosk_satellite/ui/entity_picker.dart';
 import 'package:kiosk_satellite/core/command_registry.dart';
 import 'package:kiosk_satellite/core/event_bus.dart';
 import 'package:kiosk_satellite/core/events.dart';
+import 'package:kiosk_satellite/core/headless.dart';
 import 'package:kiosk_satellite/core/logging.dart';
 import 'package:kiosk_satellite/managers/plugins/plugin_manager.dart';
 import 'package:kiosk_satellite/managers/settings/definitions.dart'
     show screensaverMode;
+import 'package:kiosk_satellite/managers/shizuku/shizuku_manager.dart';
 import 'package:kiosk_satellite/ui/plugin_overlay.dart';
 import 'package:kiosk_satellite/ui/ui_scale.dart';
 import 'package:kiosk_satellite/ui/kit.dart';
@@ -99,6 +101,28 @@ void main() {
     'title': 'Hello World',
     'message': message,
     'buttonLabel': 'Say hello',
+  });
+
+  test('Shizuku never prompts on a device without a screen', () async {
+    Headless.debugActive = true;
+    var status = 'permission_required';
+    final asked = <String>[];
+    messenger.setMockMethodCallHandler(PluginManager.channel, (call) async {
+      asked.add(call.method);
+      return {'status': status, 'granted': status == 'ready'};
+    });
+    addTearDown(() => Headless.debugActive = false);
+    final refused = await commands.execute('requestPluginShizukuPermission', {
+      'id': 'hello-world',
+    });
+    expect(refused.ok, isFalse);
+    expect(refused.error, contains(ShizukuManager.grantCommand));
+    status = 'ready';
+    final ready = await commands.execute('requestPluginShizukuPermission', {
+      'id': 'hello-world',
+    });
+    expect(ready.ok, isTrue);
+    expect(asked, isNot(contains('requestShizukuPermission')));
   });
 
   test('screensavers reject stale sessions and clear on disable', () async {

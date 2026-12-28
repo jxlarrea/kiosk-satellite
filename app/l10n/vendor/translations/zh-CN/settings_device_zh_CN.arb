@@ -47,6 +47,7 @@
   "deviceHardwareButtonsHeld": "设备按钮可以触发手势和 Voice Satellite。",
   "deviceHardwareButtonsMissing": "在开启按钮服务之前，设备按钮不起作用。",
   "deviceHeadlessAdbMicrophone": "此设备没有屏幕。请通过 adb 授予：adb shell pm grant me.jxl.kiosk_satellite android.permission.RECORD_AUDIO",
+  "deviceHeadlessAdbShizuku": "此设备没有屏幕。请使用此命令通过 adb 授予访问权限，然后重新启动 Shizuku。",
   "deviceHeadlessAdbNotifications": "此设备没有屏幕。请通过 adb 授予：adb shell pm grant me.jxl.kiosk_satellite android.permission.POST_NOTIFICATIONS",
   "deviceHeadlessAdbLocation": "此设备没有屏幕。请通过 adb 授予：adb shell pm grant me.jxl.kiosk_satellite android.permission.ACCESS_FINE_LOCATION",
   "deviceHeadlessAdbBluetooth": "此设备没有屏幕。请通过 adb 授予：adb shell pm grant me.jxl.kiosk_satellite android.permission.BLUETOOTH_SCAN，然后对 BLUETOOTH_CONNECT 执行相同操作",

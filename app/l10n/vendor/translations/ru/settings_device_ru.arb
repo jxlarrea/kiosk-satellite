@@ -47,6 +47,7 @@
   "deviceHardwareButtonsHeld": "Кнопки устройства доходят до жестов и Voice Satellite.",
   "deviceHardwareButtonsMissing": "Кнопки устройства ничего не делают, пока не включена служба кнопок.",
   "deviceHeadlessAdbMicrophone": "У этого устройства нет экрана. Выдайте через adb: adb shell pm grant me.jxl.kiosk_satellite android.permission.RECORD_AUDIO",
+  "deviceHeadlessAdbShizuku": "У этого устройства нет экрана. Выдайте доступ через adb этой командой, затем запустите Shizuku снова.",
   "deviceHeadlessAdbNotifications": "У этого устройства нет экрана. Выдайте через adb: adb shell pm grant me.jxl.kiosk_satellite android.permission.POST_NOTIFICATIONS",
   "deviceHeadlessAdbLocation": "У этого устройства нет экрана. Выдайте через adb: adb shell pm grant me.jxl.kiosk_satellite android.permission.ACCESS_FINE_LOCATION",
   "deviceHeadlessAdbBluetooth": "У этого устройства нет экрана. Выдайте через adb: adb shell pm grant me.jxl.kiosk_satellite android.permission.BLUETOOTH_SCAN, затем то же для BLUETOOTH_CONNECT",

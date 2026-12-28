@@ -47,6 +47,7 @@
   "deviceHardwareButtonsHeld": "Les boutons de l'appareil atteignent les gestes et Voice Satellite.",
   "deviceHardwareButtonsMissing": "Les boutons de l'appareil ne font rien tant que le service des boutons n'est pas activé.",
   "deviceHeadlessAdbMicrophone": "Cet appareil n'a pas d'écran. Accordez-la par adb : adb shell pm grant me.jxl.kiosk_satellite android.permission.RECORD_AUDIO",
+  "deviceHeadlessAdbShizuku": "Cet appareil n'a pas d'écran. Accordez l'accès par adb avec cette commande, puis redémarrez Shizuku.",
   "deviceHeadlessAdbNotifications": "Cet appareil n'a pas d'écran. Accordez-la par adb : adb shell pm grant me.jxl.kiosk_satellite android.permission.POST_NOTIFICATIONS",
   "deviceHeadlessAdbLocation": "Cet appareil n'a pas d'écran. Accordez-la par adb : adb shell pm grant me.jxl.kiosk_satellite android.permission.ACCESS_FINE_LOCATION",
   "deviceHeadlessAdbBluetooth": "Cet appareil n'a pas d'écran. Accordez-la par adb : adb shell pm grant me.jxl.kiosk_satellite android.permission.BLUETOOTH_SCAN, puis de même pour BLUETOOTH_CONNECT",

@@ -11,6 +11,7 @@ import { dashboardField } from './dashboard_picker.js';
 import { actionField, cameraViewSpec, entityDomains, fieldVisible, iconField, listSetting, numberControl } from './plugin_lists.js';
 import { choiceControl, refreshPluginSetup, setupButtonRow } from './plugin_setup.js';
 import { copyBox, hintRow, introRow, messageBox, modalShell, showToast, swatch } from './widgets.js';
+import { SHIZUKU_HEADLESS_GRANT, needsAdbGrant, paintShizukuGrant, shizukuSetupUrl } from './shizuku.js';
 import { SUBPAGE_ICONS, subpageIcon } from './icons.js';
 import { marked } from './vendor-marked.js';
 import DOMPurify from './vendor-purify.js';
@@ -1126,7 +1127,7 @@ function render(root, state) {
             updatePluginShizuku(access, state);
             showToast({ title: 'Shizuku', message: pluginText('Approve the permission request on the kiosk.') });
           }, button);
-        } else window.open('https://shizuku.rikka.app/guide/setup/', '_blank', 'noopener,noreferrer');
+        } else window.open(shizukuSetupUrl(), '_blank', 'noopener,noreferrer');
       };
       row.append(button); access.append(row, hintRow(pluginText('Shizuku grants Kiosk Satellite shell or root access. Installed plugins run inside KS, so only grant access if you trust them.')));
       page.append(access);
@@ -1184,7 +1185,7 @@ function render(root, state) {
   }
 }
 
-function updatePluginShizuku(container, state) {
+export function updatePluginShizuku(container, state) {
   const status = state?.status || 'unavailable';
   container.dataset.status = status;
   const descriptions = {
@@ -1194,9 +1195,11 @@ function updatePluginShizuku(container, state) {
     unsupported: pluginText('Shizuku 13 or later is required.'),
     unavailable: pluginText('Start Shizuku on this device.'),
   };
-  container.querySelector('.desc').textContent = descriptions[status] || descriptions.unavailable;
-  const button = container.querySelector('button');
-  button.style.display = status === 'ready' ? 'none' : '';
+  const adbGrant = needsAdbGrant(status);
+  container.querySelector('.desc').textContent = adbGrant ? pluginText(SHIZUKU_HEADLESS_GRANT) : descriptions[status] || descriptions.unavailable;
+  paintShizukuGrant(container.querySelector('.row'), status);
+  const button = container.querySelector('.row > button');
+  button.style.display = status === 'ready' || adbGrant ? 'none' : '';
   button.disabled = false;
   button.textContent = status === 'permission_required' ? pluginText('Grant access') : pluginText('Set up');
 }

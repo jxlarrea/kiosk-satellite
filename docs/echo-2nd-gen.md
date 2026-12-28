@@ -110,6 +110,7 @@ The ring shows voice activity, timers, alarms, intercom calls, notifications and
 - A plugin that publishes entities, reacts to Voice Satellite or talks to Home Assistant runs as it would anywhere else.
 - A plugin built around overlays or screensavers does not install. The Plugin Manager shows **This plugin needs a screen** and keeps its Install button disabled. A fleet leader that tries to push one shows the same reason on the Echo's row.
 - A plugin can declare that it also runs without a screen. It then installs and leaves out its overlays and screensavers on the Echo.
+- If a plugin needs Shizuku, grant the access over ADB, since the Echo has no screen to approve it on. See [Devices without a screen](shizuku.md#devices-without-a-screen).
 
 The **LED Control** page drives the light ring itself, so the ring needs no plugin.
 
