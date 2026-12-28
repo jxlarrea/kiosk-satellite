@@ -33,13 +33,21 @@ class NavigationViewTracker {
   late final Listenable _inputs = Listenable.merge([
     c.camera.activeViewId,
     c.pluginViews.activeViewId,
+    c.pluginViews.compassViewId,
     c.musicLibrary.visible,
+    c.musicLibrary.compassView,
     c.calendar.visible,
+    c.calendar.compassView,
     c.todo.visible,
+    c.todo.compassView,
     c.alarms.visible,
+    c.alarms.compassView,
     c.voiceTimers.visible,
+    c.voiceTimers.compassView,
     c.intercom.rosterVisible,
+    c.intercom.compassView,
     c.launcher.visible,
+    c.launcher.compassView,
     c.browser.overlayUrl,
     c.screensaver.activeView,
     c.screensaver.nowPlayingCovers,
@@ -91,12 +99,36 @@ class NavigationViewTracker {
         nowPlaying: c.sendspin.fullscreenLayout.value,
       );
     }
-    if (c.musicLibrary.visible.value) return at('music_library');
-    if (c.calendar.visible.value) return at('calendar');
-    if (c.todo.visible.value) return at('todo');
     final pluginView = c.pluginViews.activeViewId.value;
-    if (pluginView != null) return at('plugin_view', pluginView);
+    // Non-Compass overlays draw above the active Compass page, with Timers
+    // at the top of the full-screen page group.
+    if (c.voiceTimers.visible.value && !c.voiceTimers.compassView.value) {
+      return at('timers');
+    }
+    if (pluginView != null && !c.pluginViews.showingCompassView) {
+      return at('plugin_view', pluginView);
+    }
+    if (c.musicLibrary.visible.value && !c.musicLibrary.compassView.value) {
+      return at('music_library');
+    }
+    if (c.todo.visible.value && !c.todo.compassView.value) return at('todo');
+    if (c.calendar.visible.value && !c.calendar.compassView.value) {
+      return at('calendar');
+    }
+    if (c.alarms.visible.value && !c.alarms.compassView.value) {
+      return at('alarms');
+    }
+    if (c.intercom.rosterVisible.value && !c.intercom.compassView.value) {
+      return at('intercom');
+    }
+    if (c.launcher.visible.value && !c.launcher.compassView.value) {
+      return at('app_launcher');
+    }
     if (c.voiceTimers.visible.value) return at('timers');
+    if (pluginView != null) return at('plugin_view', pluginView);
+    if (c.musicLibrary.visible.value) return at('music_library');
+    if (c.todo.visible.value) return at('todo');
+    if (c.calendar.visible.value) return at('calendar');
     if (c.alarms.visible.value) return at('alarms');
     if (c.intercom.rosterVisible.value) return at('intercom');
     if (c.launcher.visible.value) return at('app_launcher');

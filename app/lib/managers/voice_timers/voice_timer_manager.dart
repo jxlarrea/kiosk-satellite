@@ -288,6 +288,7 @@ class VoiceTimerManager extends Manager {
             _closeTimer?.cancel();
             await commands.execute('screenOn', const {});
             await commands.execute('bringToFront', const {});
+            await commands.execute('stopScreensaver', const {});
             visible.value = true;
             return const CommandResult.ok();
           },

@@ -213,4 +213,38 @@ void main() {
     c.dlna.stopPlayback();
     expect(tracker.viewsLayerHidden.value, isFalse);
   });
+
+  test('non-Compass overlays report above the active Compass page', () async {
+    // Music Library is the active Compass page and Timers opens over it.
+    c.musicLibrary.compassView.value = true;
+    c.musicLibrary.visible.value = true;
+    expect(now()['view'], 'music_library');
+
+    c.voiceTimers.visible.value = true;
+    expect(now()['view'], 'timers');
+
+    c.voiceTimers.visible.value = false;
+    expect(now()['view'], 'music_library');
+
+    // Timers is the active Compass page and Alarms opens over it.
+    c.musicLibrary.visible.value = false;
+    c.musicLibrary.compassView.value = false;
+    c.voiceTimers.compassView.value = true;
+    c.voiceTimers.visible.value = true;
+    expect(now()['view'], 'timers');
+
+    c.alarms.visible.value = true;
+    expect(now()['view'], 'alarms');
+
+    c.alarms.visible.value = false;
+    expect(now()['view'], 'timers');
+
+    // Outside Compass, Timers also sits above Music Library.
+    c.voiceTimers.compassView.value = false;
+    c.voiceTimers.visible.value = false;
+    c.musicLibrary.visible.value = true;
+    expect(now()['view'], 'music_library');
+    c.voiceTimers.visible.value = true;
+    expect(now()['view'], 'timers');
+  });
 }

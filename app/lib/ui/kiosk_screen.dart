@@ -277,6 +277,60 @@ class _KioskScreenState extends State<KioskScreen>
       c.intercom.rosterVisible.value ||
       c.pluginViews.activeViewId.value != null;
 
+  late final Listenable _compassPageFlags = Listenable.merge([
+    c.musicLibrary.compassView,
+    c.calendar.compassView,
+    c.todo.compassView,
+    c.alarms.compassView,
+    c.voiceTimers.compassView,
+    c.launcher.compassView,
+    c.intercom.compassView,
+    c.pluginViews.compassViewId,
+  ]);
+
+  bool get _nonCompassTimersUp =>
+      c.voiceTimers.visible.value && !c.voiceTimers.compassView.value;
+
+  bool get _anyNonCompassFullPageUp =>
+      (c.musicLibrary.visible.value && !c.musicLibrary.compassView.value) ||
+      (c.calendar.visible.value && !c.calendar.compassView.value) ||
+      (c.todo.visible.value && !c.todo.compassView.value) ||
+      (c.alarms.visible.value && !c.alarms.compassView.value) ||
+      _nonCompassTimersUp ||
+      (c.launcher.visible.value && !c.launcher.compassView.value) ||
+      (c.intercom.rosterVisible.value && !c.intercom.compassView.value) ||
+      (c.pluginViews.activeViewId.value != null &&
+          !c.pluginViews.showingCompassView);
+
+  /// What hides one of the full-screen pages: the surfaces above the group,
+  /// a non-Compass Timers overlay over the pages below it or any non-Compass
+  /// full-screen overlay opened on top of the active Compass view.
+  late final Listenable _fullPageOverlayCover = Listenable.merge([
+    _pagesCover,
+    _fullPages,
+    _compassPageFlags,
+  ]);
+
+  bool _underCoverOrOverlay({required bool isCompass}) =>
+      _underCover() ||
+      _nonCompassTimersUp ||
+      (isCompass &&
+          (_anyNonCompassFullPageUp ||
+              _nowPlayingCovers ||
+              screensaverHidesDashboard(c.screensaver.activeView.value)));
+
+  bool _pagesHiddenOrOverlay({required bool isCompass}) =>
+      _pagesHidden() ||
+      _nonCompassTimersUp ||
+      (isCompass && _anyNonCompassFullPageUp);
+
+  bool _timersHidden() =>
+      _underCover() ||
+      (c.voiceTimers.compassView.value &&
+          (_anyNonCompassFullPageUp ||
+              _nowPlayingCovers ||
+              screensaverHidesDashboard(c.screensaver.activeView.value)));
+
   /// What the native dashboard's [_HiddenUnder] reads: the pages' covers
   /// and the screensaver's view.
   late final Listenable _dashboardCover = Listenable.merge([
@@ -532,19 +586,52 @@ class _KioskScreenState extends State<KioskScreen>
       case BackAction.closeDrawerAndBack:
         break;
       case BackAction.hideLauncher:
-        // The library steps back out of an opened album first.
+        if (_nonCompassTimersUp) {
+          c.voiceTimers.visible.value = false;
+          break;
+        }
+        final nonCompassUp = _anyNonCompassFullPageUp;
+        // The library steps back out of an opened album first when it is on
+        // top rather than covered by another overlay.
         if (c.musicLibrary.visible.value &&
+            (!c.musicLibrary.compassView.value || !nonCompassUp) &&
             (c.musicLibrary.backHandler?.call() ?? false)) {
           break;
         }
         if (c.pluginViews.activeViewId.value != null &&
+            (!c.pluginViews.showingCompassView || !nonCompassUp) &&
             c.pluginViews.activeCanGoBack) {
           unawaited(() async {
             if (await c.pluginViews.handleBack()) return;
             if (!mounted) return;
-            if (_compass.closeToCenter(_compass.currentView.kind)) return;
+            if (!nonCompassUp &&
+                _compass.closeToCenter(_compass.currentView.kind)) {
+              return;
+            }
             c.pluginViews.hideView();
           }());
+          break;
+        }
+        if (nonCompassUp) {
+          if (!c.launcher.compassView.value) c.launcher.visible.value = false;
+          if (!c.intercom.compassView.value) {
+            c.intercom.rosterVisible.value = false;
+          }
+          if (!c.alarms.compassView.value) c.alarms.visible.value = false;
+          if (!c.voiceTimers.compassView.value) {
+            c.voiceTimers.visible.value = false;
+          }
+          if (!c.calendar.compassView.value) c.calendar.visible.value = false;
+          if (!c.todo.compassView.value) c.todo.visible.value = false;
+          if (!c.musicLibrary.compassView.value) {
+            c.musicLibrary.visible.value = false;
+          }
+          if (!c.pluginViews.showingCompassView) c.pluginViews.hideView();
+          final native = c.nativeDashboards.current.value;
+          if (native != null &&
+              c.nativeDashboards.compassPath.value != native.path) {
+            c.nativeDashboards.close();
+          }
           break;
         }
         // The page is a Compass view on a side: back goes to the center
@@ -2227,59 +2314,73 @@ class _KioskScreenState extends State<KioskScreen>
                   // Below the screensaver: an abandoned launcher gives way
                     // to it (the manager also closes on screensaver start).
                     _HiddenUnder(
-                      listenable: _coverAbove,
-                      hidden: _underCover,
+                      listenable: _fullPageOverlayCover,
+                      hidden: () => _underCoverOrOverlay(
+                        isCompass: c.launcher.compassView.value,
+                      ),
                       child: AppLauncherOverlay(container: c),
                     ),
                     // The intercom's Call a kiosk screen, the launcher's
                     // twin: full screen, below the screensaver, closed by
                     // the manager when a call starts.
                     _HiddenUnder(
-                      listenable: _coverAbove,
-                      hidden: _underCover,
+                      listenable: _fullPageOverlayCover,
+                      hidden: () => _underCoverOrOverlay(
+                        isCompass: c.intercom.compassView.value,
+                      ),
                       child: IntercomRosterOverlay(container: c),
                     ),
                     // The alarm list, the launcher's twin again: full
                     // screen, below the screensaver.
                     _HiddenUnder(
-                      listenable: _coverAbove,
-                      hidden: _underCover,
+                      listenable: _fullPageOverlayCover,
+                      hidden: () => _underCoverOrOverlay(
+                        isCompass: c.alarms.compassView.value,
+                      ),
                       child: AlarmsOverlay(container: c),
-                    ),
-                    // The timers view, the alarm list's twin: full screen,
-                    // below the screensaver. A timer near its end or
-                    // finished dismisses the screensaver and holds it
-                    // instead of showing over it (VoiceTimerManager).
-                    _HiddenUnder(
-                      listenable: _coverAbove,
-                      hidden: _underCover,
-                      child: TimersOverlay(container: c),
                     ),
                     // The family calendar, the launcher's twin as well:
                     // full screen, below the screensaver.
                     _HiddenUnder(
-                      listenable: _pagesCover,
-                      hidden: _pagesHidden,
+                      listenable: _fullPageOverlayCover,
+                      hidden: () => _pagesHiddenOrOverlay(
+                        isCompass: c.calendar.compassView.value,
+                      ),
                       child: CalendarOverlay(container: c),
                     ),
                     // The to-do lists, the same kind of page.
                     _HiddenUnder(
-                      listenable: _pagesCover,
-                      hidden: _pagesHidden,
+                      listenable: _fullPageOverlayCover,
+                      hidden: () => _pagesHiddenOrOverlay(
+                        isCompass: c.todo.compassView.value,
+                      ),
                       child: TodoOverlay(container: c),
                     ),
                     // The music library, the same kind of page: full
                     // screen, below the screensaver, so Now Playing opened
                     // from its player bar comes up over it.
                     _HiddenUnder(
-                      listenable: _pagesCover,
-                      hidden: _pagesHidden,
+                      listenable: _fullPageOverlayCover,
+                      hidden: () => _pagesHiddenOrOverlay(
+                        isCompass: c.musicLibrary.compassView.value,
+                      ),
                       child: MusicLibraryOverlay(container: c),
                     ),
                     _HiddenUnder(
-                      listenable: _pagesCover,
-                      hidden: _pagesHidden,
+                      listenable: _fullPageOverlayCover,
+                      hidden: () => _pagesHiddenOrOverlay(
+                        isCompass: c.pluginViews.showingCompassView,
+                      ),
                       child: PluginViewOverlay(container: c),
+                    ),
+                    // The timers view: full screen, below the screensaver and
+                    // above the other full-screen pages so started, near-end
+                    // and finished timers (shared ones included) show over an
+                    // open Music Library, Calendar, To-do or Plugin View.
+                    _HiddenUnder(
+                      listenable: _fullPageOverlayCover,
+                      hidden: _timersHidden,
+                      child: TimersOverlay(container: c),
                     ),
                     // Draws native dashboard views offscreen for the remote
                     // admin's editor. It shows nothing.
