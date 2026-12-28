@@ -63,7 +63,7 @@ typedef VacuumCommand = ({
 /// vacuum that is docked or idle, and Return to dock on one that is docked
 /// or on its way.
 List<VacuumCommand> vacuumCommands(EntityState? s, [Object? wanted]) {
-  final features = (s?.attributes['supported_features'] as num?)?.toInt();
+  final features = s?.supportedFeatures;
   bool has(int bit) => features == null || features & bit != 0;
   bool asked(String name) => wanted is! List || wanted.contains(name);
   final state = s?.state;
@@ -131,7 +131,7 @@ List<VacuumCommand> vacuumCommands(EntityState? s, [Object? wanted]) {
 
 /// The fan speeds the vacuum [s] takes, none for one that takes no speed.
 List<String> vacuumFanSpeeds(EntityState? s) {
-  final features = (s?.attributes['supported_features'] as num?)?.toInt();
+  final features = s?.supportedFeatures;
   if (features != null && features & _fanSpeed == 0) return const [];
   return [
     if (s?.attributes['fan_speed_list'] case final List list)

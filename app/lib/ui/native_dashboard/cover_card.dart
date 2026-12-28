@@ -17,7 +17,7 @@ const _setTilt = 128;
 /// `show_buttons_control`, `show_position_control` and
 /// `show_tilt_position_control`, kept to what the cover supports.
 List<String> coverControls(DashboardCard card, EntityState? s) {
-  final features = (s?.attributes['supported_features'] as num?)?.toInt();
+  final features = s?.supportedFeatures;
   bool has(int bit) => features == null || features & bit != 0;
   return [
     if (card.config['show_buttons_control'] == true &&
@@ -299,8 +299,14 @@ class _CoverCardState extends State<CoverCard> {
   }
 
   Widget _control(String mode, EntityState? s, Color color) {
-    final position = (s?.attributes['current_position'] as num?)?.toDouble();
-    final tilt = (s?.attributes['current_tilt_position'] as num?)?.toDouble();
+    final position = switch (s?.attributes['current_position']) {
+      final num n => n.toDouble(),
+      _ => null,
+    };
+    final tilt = switch (s?.attributes['current_tilt_position']) {
+      final num n => n.toDouble(),
+      _ => null,
+    };
     switch (mode) {
       case 'position':
         // An inverted slider fills as the cover closes, so the fill is
@@ -329,7 +335,7 @@ class _CoverCardState extends State<CoverCard> {
           }),
         );
     }
-    final features = (s?.attributes['supported_features'] as num?)?.toInt();
+    final features = s?.supportedFeatures;
     bool has(int bit) => features == null || features & bit != 0;
     final state = s?.state;
     // A button does nothing while its work is done or under way.

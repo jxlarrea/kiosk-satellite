@@ -353,10 +353,16 @@ class HaRemotePlayer implements RemotePlayer {
   }) {
     final playing = state == 'playing' || state == 'buffering';
     final paused = state == 'paused';
-    final features = (attributes['supported_features'] as num?)?.toInt() ?? 0;
+    final features = switch (attributes['supported_features']) {
+      final num n => n.toInt(),
+      _ => 0,
+    };
     bool has(int bit) => features & bit != 0;
     final contentId = '${attributes['media_content_id'] ?? ''}'.trim();
-    final volume = (attributes['volume_level'] as num?)?.toDouble();
+    final volume = switch (attributes['volume_level']) {
+      final num n => n.toDouble(),
+      _ => null,
+    };
     // A Sonos entity's TV or line-in input, which Home Assistant passes
     // on as the speaker's own resource URI: nothing to show but the
     // input's name, and by default not even that.
@@ -404,8 +410,14 @@ class HaRemotePlayer implements RemotePlayer {
       if (has(featureVolumeSet)) 'volume',
     ];
     final now = DateTime.now().millisecondsSinceEpoch;
-    final duration = (attributes['media_duration'] as num?)?.toDouble();
-    var position = (attributes['media_position'] as num?)?.toDouble() ?? 0;
+    final duration = switch (attributes['media_duration']) {
+      final num n => n.toDouble(),
+      _ => null,
+    };
+    var position = switch (attributes['media_position']) {
+      final num n => n.toDouble(),
+      _ => 0.0,
+    };
     final updatedAt = attributes['media_position_updated_at'];
     if (playing && updatedAt is String) {
       final stamp = DateTime.tryParse(updatedAt);

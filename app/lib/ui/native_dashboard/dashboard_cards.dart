@@ -966,7 +966,7 @@ String stateText(CardScope scope, EntityState? s, {Object? content}) {
   final word = scope.manager.stateWord(
     s.domain,
     s.state,
-    deviceClass: s.attributes['device_class'] as String?,
+    deviceClass: s.deviceClass,
   );
   final unit = s.attributes['unit_of_measurement'];
   if (s.domain == 'light' && s.state == 'on' && content != 'state') {

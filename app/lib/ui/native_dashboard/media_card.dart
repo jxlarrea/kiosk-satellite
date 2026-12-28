@@ -295,8 +295,7 @@ class _MiniMediaPlayerCardState extends State<MiniMediaPlayerCard> {
     final supported =
         (now?['supportedCommands'] as List?)?.map((e) => '$e').toSet() ??
         const <String>{};
-    final features =
-        (entity?.attributes['supported_features'] as num?)?.toInt() ?? 0;
+    final features = entity?.supportedFeatures ?? 0;
     // A Home Assistant media player that is on with no track still takes
     // play and its volume. A Sonos drops a station's track a while after
     // it stops and goes idle with no title, and play starts the station
@@ -313,7 +312,10 @@ class _MiniMediaPlayerCardState extends State<MiniMediaPlayerCard> {
         : (supported.isEmpty && !ha) || supported.contains(command);
     final restingVolume =
         resting && features & HaRemotePlayer.featureVolumeSet != 0
-        ? entity?.attributes['volume_level'] as num?
+        ? switch (entity?.attributes['volume_level']) {
+            final num n => n,
+            _ => null,
+          }
         : null;
     Future<void> control(String command) => ha
         ? _call(switch (command) {

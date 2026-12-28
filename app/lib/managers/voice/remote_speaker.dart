@@ -557,7 +557,10 @@ class _State {
   String? state;
   Map<String, Object?> attributes = {};
 
-  String? get content => attributes['media_content_id'] as String?;
+  String? get content => switch (attributes['media_content_id']) {
+    final String s => s,
+    _ => null,
+  };
   bool get active => state == 'playing' || state == 'buffering';
 
   /// `a` adds an entity whole, `c` changes it (`+` new values, `-` removed
@@ -601,9 +604,15 @@ class _State {
         ? 0.0
         : DateTime.now().difference(updated).inMilliseconds / 1000;
     final position =
-        ((attributes['media_position'] as num?)?.toDouble() ?? 0) +
+        (switch (attributes['media_position']) {
+          final num n => n.toDouble(),
+          _ => 0.0,
+        }) +
         (elapsed > 0 ? elapsed : 0);
-    final duration = (attributes['media_duration'] as num?)?.toDouble();
+    final duration = switch (attributes['media_duration']) {
+      final num n => n.toDouble(),
+      _ => null,
+    };
     return _Snapshot(
       entity: entity,
       id: id,

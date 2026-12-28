@@ -3874,8 +3874,9 @@ List<SettingGroup> cardSettings(
               if (x is Map && x['type'] == f) x.cast<String, Object?>(),
           ].first;
           final all = [
-            for (final m in (attributes[list] as List? ?? const []))
-              if (m is String) m,
+            if (attributes[list] case final List raw)
+              for (final m in raw)
+                if (m is String) m,
           ];
           final own = feature[list];
           String word(String m) => manager == null

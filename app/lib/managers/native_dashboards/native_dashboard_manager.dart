@@ -3452,7 +3452,7 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
     if (dot <= 0) return const [];
     final domain = entityId.substring(0, dot);
     final e = entities[entityId];
-    final deviceClass = e?.attributes['device_class'] as String?;
+    final deviceClass = e?.deviceClass;
     final found = <String>[];
     final options = e?.attributes['options'];
     if (options is List && options.isNotEmpty) {

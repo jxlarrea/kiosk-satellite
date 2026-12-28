@@ -72,6 +72,26 @@ class EntityState {
     _ => null,
   };
 
+  String? get deviceClass => switch (attributes['device_class']) {
+    final String c when c.isNotEmpty => c,
+    _ => null,
+  };
+
+  String? get unit => switch (attributes['unit_of_measurement']) {
+    final String u => u,
+    _ => null,
+  };
+
+  String? get entityPicture => switch (attributes['entity_picture']) {
+    final String p when p.isNotEmpty => p,
+    _ => null,
+  };
+
+  int? get supportedFeatures => switch (attributes['supported_features']) {
+    final num n => n.toInt(),
+    _ => null,
+  };
+
   EntityState copyWith({
     String? state,
     Map<String, Object?>? attributes,

@@ -2959,10 +2959,16 @@ class _ClockWeatherCardState extends State<ClockWeatherCard> {
       builder: (context, _) {
         final weather = _entity == null ? null : store[_entity!];
         final condition = weather?.state;
-        final unit = weather?.attributes['temperature_unit'] as String? ?? '°C';
+        final unit = switch (weather?.attributes['temperature_unit']) {
+          final String u when u.isNotEmpty => u,
+          _ => '°C',
+        };
         final nowTemp =
             double.tryParse(sensor == null ? '' : store[sensor]?.state ?? '') ??
-            (weather?.attributes['temperature'] as num?)?.toDouble();
+            switch (weather?.attributes['temperature']) {
+              final num n => n.toDouble(),
+              _ => null,
+            };
         // A day with a low and no high is the night left of today, from
         // an integration with a twice daily forecast.
         final days = [

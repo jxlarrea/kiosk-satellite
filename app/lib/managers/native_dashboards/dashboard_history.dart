@@ -363,7 +363,13 @@ List<HistoryMoment> _momentsOf(
     // The same moment again is an entity that came back.
     final at = DateTime.tryParse(r.state)?.toLocal();
     if (at == null || at.isBefore(from) || at.isAfter(now)) continue;
-    out[at] ??= (at: at, type: r.attributes['event_type'] as String?);
+    out[at] ??= (
+      at: at,
+      type: switch (r.attributes['event_type']) {
+        final String t => t,
+        _ => null,
+      },
+    );
   }
   return out.values.toList()..sort((a, b) => a.at.compareTo(b.at));
 }

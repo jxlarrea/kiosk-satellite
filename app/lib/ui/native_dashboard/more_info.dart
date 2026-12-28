@@ -535,7 +535,7 @@ class _MoreInfoDialogState extends State<MoreInfoDialog> {
         ? scope.manager.stateWord(
             s.domain,
             s.state,
-            deviceClass: s.attributes['device_class'] as String?,
+            deviceClass: s.deviceClass,
           )
         : stateText(scope, s);
   }
@@ -673,7 +673,7 @@ class _MoreInfoDialogState extends State<MoreInfoDialog> {
               : m.stateWord(
                   'cover',
                   s.state,
-                  deviceClass: s.attributes['device_class'] as String?,
+                  deviceClass: s.deviceClass,
                 ),
           label: m.attributeName('cover', 'current_position', 'Position'),
           enabled: !off,
@@ -1055,7 +1055,7 @@ class _MoreInfoDialogState extends State<MoreInfoDialog> {
           final List list => list.whereType<String>().toList(),
           _ => const <String>[],
         };
-        final features = (s?.attributes['supported_features'] as num?)?.toInt();
+        final features = s?.supportedFeatures;
         final selects = <Widget>[
           for (final type in const [
             'climate-preset-modes',

@@ -302,7 +302,7 @@ MapPlace _place(
         (zone
             ? (passive ? mapPassiveZoneColor : mapZoneColor)
             : mapMarkerColor),
-    picture: s.attributes['entity_picture'] as String?,
+    picture: s.entityPicture,
     zone: zone,
     radius: _number(s.attributes['radius'])?.toDouble() ?? 0,
     passive: passive,

@@ -300,7 +300,7 @@ class _MoreInfoHistoryState extends State<MoreInfoHistory> {
     return scope.manager.stateWord(
       widget.entityId.split('.').first,
       state,
-      deviceClass: s?.attributes['device_class'] as String?,
+      deviceClass: s?.deviceClass,
     );
   }
 

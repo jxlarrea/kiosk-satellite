@@ -366,7 +366,7 @@ class PictureCard extends StatelessWidget {
           : ValueListenableBuilder<EntityState?>(
               valueListenable: scope.manager.entities.watch(entity),
               builder: (context, s, _) => picture(
-                s?.attributes['entity_picture'] as String? ??
+                s?.entityPicture ??
                     textOf(card.config['image']),
               ),
             ),
@@ -516,7 +516,7 @@ class _FullscreenPictureState extends State<_FullscreenPicture> {
                           entity,
                         ),
                         builder: (context, s, _) => _picture(
-                          s?.attributes['entity_picture'] as String? ??
+                          s?.entityPicture ??
                               widget.image,
                         ),
                       ),

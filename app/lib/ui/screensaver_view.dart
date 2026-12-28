@@ -2927,15 +2927,32 @@ class _EntityWidgetOverlayState extends State<EntityWidgetOverlay> {
   /// known is kept rather than lost.
   void _onState(String entityId, Map<String, Object?> state) {
     if (!mounted || entityId != _entity.entityId) return;
-    final attributes = (state['attributes'] as Map?) ?? const {};
+    final attributes = state['attributes'] is Map
+        ? state['attributes'] as Map
+        : const {};
     final attribute = _entity.attribute;
     setState(() {
       _entity = _entity.merge(
-        state: state['state'] as String?,
-        name: attributes['friendly_name'] as String?,
-        icon: attributes['icon'] as String?,
-        deviceClass: attributes['device_class'] as String?,
-        unit: attributes['unit_of_measurement'] as String?,
+        state: switch (state['state']) {
+          final String s => s,
+          _ => null,
+        },
+        name: switch (attributes['friendly_name']) {
+          final String s => s,
+          _ => null,
+        },
+        icon: switch (attributes['icon']) {
+          final String s => s,
+          _ => null,
+        },
+        deviceClass: switch (attributes['device_class']) {
+          final String s => s,
+          _ => null,
+        },
+        unit: switch (attributes['unit_of_measurement']) {
+          final String s => s,
+          _ => null,
+        },
         attributeValue: attribute != null && attributes.containsKey(attribute)
             ? glanceAttributeText(attributes[attribute])
             : null,

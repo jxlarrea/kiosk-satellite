@@ -43,6 +43,7 @@ const entityListScript = r'''
       return first === first.toLowerCase() && first !== first.toUpperCase()
         ? left.charAt(0).toUpperCase() + left.slice(1) : left;
     }
+    function str(v) { return typeof v === 'string' && v ? v : null; }
     var out = [];
     Object.keys(hass.states).forEach(function (id) {
       var s = hass.states[id], e = ents[id] || {};
@@ -50,7 +51,7 @@ const entityListScript = r'''
       if (live && typeof live.s === 'string') {
         s = Object.assign({}, s, { state: live.s, attributes: live.a || {} });
       }
-      var a = s.attributes || {};
+      var a = (s && typeof s.attributes === 'object' && s.attributes) || {};
       var dev = (e.device_id && devs[e.device_id]) || null;
       var areaId = e.area_id || (dev && dev.area_id);
       var own = e.name == null ? '' : String(e.name).trim();
@@ -61,15 +62,16 @@ const entityListScript = r'''
       }
       var state = s.state;
       try { if (hass.formatEntityState) state = hass.formatEntityState(s); } catch (_) {}
+      var friendly = typeof a.friendly_name === 'string' ? a.friendly_name.trim() : '';
       out.push({
         entity_id: id,
-        name: own || a.friendly_name || devName || id,
+        name: own || friendly || devName || id,
         device: own && devName && own.toLowerCase() !== devName.toLowerCase() ? devName : null,
         state: String(state),
-        icon: a.icon || e.icon || null,
-        device_class: a.device_class || null,
-        unit: a.unit_of_measurement || null,
-        area: areaId && areas[areaId] ? areas[areaId].name : null,
+        icon: str(a.icon) || str(e.icon),
+        device_class: str(a.device_class),
+        unit: str(a.unit_of_measurement),
+        area: areaId && areas[areaId] ? str(areas[areaId].name) : null,
         hidden: !!e.hidden
       });
     });

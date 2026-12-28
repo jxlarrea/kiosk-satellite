@@ -288,7 +288,9 @@ class HomeAssistantManager extends Manager {
                 if (p['domains'] is List)
                   for (final d in p['domains'] as List) '$d',
               ],
-              deviceClass: p['device_class'] as String?,
+              deviceClass: p['device_class'] is String
+                  ? p['device_class'] as String
+                  : null,
             );
             if (entities == null) {
               return const CommandResult.fail('could not list entities');
@@ -314,7 +316,7 @@ class HomeAssistantManager extends Manager {
           handler: (p) async {
             final matches = await searchEntities(
               '${p['query'] ?? ''}',
-              filter: p['filter'] as String?,
+              filter: p['filter'] is String ? p['filter'] as String : null,
             );
             return matches == null
                 ? const CommandResult.fail('could not list entities')
@@ -2127,9 +2129,14 @@ class HomeAssistantManager extends Manager {
     for (final state in states) {
       final id = '${state['entity_id'] ?? ''}';
       if (id.isEmpty) continue;
-      final attributes = (state['attributes'] as Map?) ?? const {};
+      final attributes = state['attributes'] is Map
+          ? state['attributes'] as Map
+          : const {};
       if (filter == 'illuminance' && !_isIlluminance(attributes)) continue;
-      final name = '${attributes['friendly_name'] ?? _prettifyEntityId(id)}';
+      final friendly = attributes['friendly_name'];
+      final name = friendly is String && friendly.trim().isNotEmpty
+          ? friendly
+          : _prettifyEntityId(id);
       if (needle.isNotEmpty &&
           !id.toLowerCase().contains(needle) &&
           !name.toLowerCase().contains(needle)) {
@@ -2319,15 +2326,23 @@ class HomeAssistantManager extends Manager {
         if ('${state['entity_id'] ?? ''}'.isNotEmpty)
           (() {
             final id = '${state['entity_id']}';
-            final a = (state['attributes'] as Map?) ?? const {};
+            final a = state['attributes'] is Map
+                ? state['attributes'] as Map
+                : const {};
             final reg = registry[id];
             final areaId =
                 reg?['area_id'] ?? deviceAreas['${reg?['device_id']}'];
-            final unit = a['unit_of_measurement'] as String?;
+            final unit = switch (a['unit_of_measurement']) {
+              final String s when s.isNotEmpty => s,
+              _ => null,
+            };
             final deviceName = deviceNames['${reg?['device_id']}'];
             final named = entityListName(
               fallback: _prettifyEntityId(id),
-              friendlyName: a['friendly_name']?.toString(),
+              friendlyName: switch (a['friendly_name']) {
+                final String s => s,
+                _ => null,
+              },
               ownName: entityOwnName(
                 name: reg?['name'],
                 originalName: reg?['original_name'],
@@ -2336,13 +2351,23 @@ class HomeAssistantManager extends Manager {
               ),
               deviceName: deviceName,
             );
+            final icon = switch (a['icon']) {
+              final String s when s.isNotEmpty => s,
+              _ => switch (reg?['icon']) {
+                final String s when s.isNotEmpty => s,
+                _ => null,
+              },
+            };
             return _entityRow({
               'entity_id': id,
               'name': named.name,
               'device': named.device,
               'state': formatStateFallback('${state['state'] ?? ''}', unit),
-              'icon': a['icon'] ?? reg?['icon'],
-              'device_class': a['device_class'],
+              'icon': icon,
+              'device_class': switch (a['device_class']) {
+                final String s when s.isNotEmpty => s,
+                _ => null,
+              },
               'unit': unit,
               'area': areaId == null ? null : areas['$areaId'],
               'hidden': reg?['hidden_by'] != null,
@@ -2356,11 +2381,20 @@ class HomeAssistantManager extends Manager {
   static Map<String, Object?> _entityRow(Map<String, Object?> e) {
     final id = '${e['entity_id']}';
     final domain = id.split('.').first;
-    final deviceClass = e['device_class'] as String?;
+    final deviceClass = switch (e['device_class']) {
+      final String s when s.isNotEmpty => s,
+      _ => null,
+    };
+    final unit = switch (e['unit']) {
+      final String s when s.isNotEmpty => s,
+      _ => null,
+    };
     final icon = e['icon'];
     return {
       ...e,
       'domain': domain,
+      'device_class': deviceClass,
+      'unit': unit,
       'icon': icon is String && icon.isNotEmpty
           ? icon
           : defaultEntityIcon(domain, deviceClass),

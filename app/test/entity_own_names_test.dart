@@ -473,6 +473,170 @@ console.log(JSON.stringify(out));
       expect(store['sensor.x']!.shortName, 'sensor.x');
       expect(store['sensor.x']!.friendlyName, 'sensor.x');
     });
+
+    test('non-string and non-numeric attributes fall back cleanly (#2175)', () {
+      final state = EntityState(
+        entityId: 'sensor.bad_attrs',
+        state: '42',
+        attributes: const {
+          'friendly_name': false,
+          'icon': false,
+          'device_class': false,
+          'unit_of_measurement': false,
+          'entity_picture': true,
+          'supported_features': 'all',
+        },
+      );
+      expect(state.friendlyName, 'sensor.bad_attrs');
+      expect(state.icon, isNull);
+      expect(state.deviceClass, isNull);
+      expect(state.unit, isNull);
+      expect(state.entityPicture, isNull);
+      expect(state.supportedFeatures, isNull);
+    });
+  });
+
+  test('haListEntities and entityListScript ignore boolean and numeric '
+      'attributes (#2175)', () async {
+    const badStates = [
+      {
+        'entity_id': 'sensor.bool_false',
+        'state': '42',
+        'attributes': {
+          'friendly_name': false,
+          'icon': false,
+          'device_class': false,
+          'unit_of_measurement': false,
+        },
+      },
+      {
+        'entity_id': 'sensor.bool_true',
+        'state': '19.5',
+        'attributes': {
+          'friendly_name': true,
+          'icon': 123,
+          'device_class': true,
+          'unit_of_measurement': 100,
+        },
+      },
+      {
+        'entity_id': 'sensor.bad_attrs_map',
+        'state': 'ok',
+        'attributes': false,
+      },
+    ];
+
+    HttpOverrides.global = null;
+    final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+    server.listen((request) async {
+      if (!WebSocketTransformer.isUpgradeRequest(request)) {
+        request.response.headers.contentType = ContentType.json;
+        request.response.write(jsonEncode(badStates));
+        await request.response.close();
+        return;
+      }
+      final socket = await WebSocketTransformer.upgrade(request);
+      socket.add(jsonEncode({'type': 'auth_required'}));
+      socket.listen((raw) {
+        final msg = jsonDecode(raw as String) as Map<String, dynamic>;
+        if (msg['type'] == 'auth') {
+          socket.add(jsonEncode({'type': 'auth_ok'}));
+          return;
+        }
+        final Object? result = switch (msg['type']) {
+          'config/area_registry/list' => const <Object?>[],
+          'config/device_registry/list' => const <Object?>[],
+          'config/entity_registry/list' => [
+            {
+              'entity_id': 'sensor.bool_false',
+              'icon': 'mdi:flash',
+            },
+          ],
+          'frontend/get_translations' => {'resources': <String, Object?>{}},
+          _ => null,
+        };
+        socket.add(
+          jsonEncode({
+            'id': msg['id'],
+            'type': 'result',
+            'success': true,
+            'result': result,
+          }),
+        );
+      });
+    });
+    addTearDown(() => server.close(force: true));
+
+    SharedPreferences.setMockInitialValues({
+      'ks.ha.url': 'http://127.0.0.1:${server.port}',
+      'ks.ha.token': 'token',
+    });
+    final bus = EventBus();
+    final log = Logger();
+    final commands = CommandRegistry(log);
+    final settings = SettingsManager(bus, commands, log);
+    await settings.init();
+    final ha = HomeAssistantManager(bus, commands, log, settings)
+      ..pageInUse = () => false;
+    await ha.init();
+    addTearDown(ha.dispose);
+
+    final cmdResult = await commands.execute('haListEntities', {
+      'icons': true,
+    });
+    expect(cmdResult.ok, isTrue, reason: '${cmdResult.error}');
+    final restById = {
+      for (final e in (cmdResult.data as List).cast<Map>())
+        '${e['entity_id']}': e,
+    };
+    expect(restById['sensor.bool_false']!['name'], 'Bool False');
+    expect(restById['sensor.bool_false']!['icon'], 'mdi:flash');
+    expect(restById['sensor.bool_false']!['device_class'], isNull);
+    expect(restById['sensor.bool_false']!['unit'], isNull);
+    expect(restById['sensor.bool_false']!['state'], '42');
+
+    expect(restById['sensor.bool_true']!['name'], 'Bool True');
+    expect(restById['sensor.bool_true']!['icon'], 'mdi:eye');
+    expect(restById['sensor.bool_true']!['device_class'], isNull);
+    expect(restById['sensor.bool_true']!['unit'], isNull);
+    expect(restById['sensor.bool_true']!['state'], '19.5');
+
+    expect(restById['sensor.bad_attrs_map']!['name'], 'Bad Attrs Map');
+    expect(restById['sensor.bad_attrs_map']!['device_class'], isNull);
+
+    final hass = {
+      'language': 'en',
+      'config': {'version': '2026.12.3'},
+      'states': {for (final s in badStates) s['entity_id']: s},
+      'areas': <String, Object?>{},
+      'devices': <String, Object?>{},
+      'entities': {
+        'sensor.bool_false': {'icon': 'mdi:flash'},
+      },
+    };
+    final jsRes = await Process.run('node', [
+      '--input-type=module',
+      '-e',
+      '''
+import { runInNewContext } from 'node:vm';
+const document = { querySelector: () => ({ hass: ${jsonEncode(hass)} }) };
+console.log(runInNewContext(${jsonEncode(entityListScript)}, { document, window: {} }));
+''',
+    ]);
+    expect(jsRes.exitCode, 0, reason: '${jsRes.stderr}');
+    final pageDecoded = jsonDecode((jsRes.stdout as String).trim()) as Map;
+    final pageById = {
+      for (final e in (pageDecoded['entities'] as List).cast<Map>())
+        '${e['entity_id']}': e,
+    };
+    expect(pageById['sensor.bool_false']!['name'], 'sensor.bool_false');
+    expect(pageById['sensor.bool_false']!['icon'], 'mdi:flash');
+    expect(pageById['sensor.bool_false']!['device_class'], isNull);
+    expect(pageById['sensor.bool_false']!['unit'], isNull);
+    expect(pageById['sensor.bool_true']!['name'], 'sensor.bool_true');
+    expect(pageById['sensor.bool_true']!['icon'], isNull);
+    expect(pageById['sensor.bool_true']!['device_class'], isNull);
+    expect(pageById['sensor.bool_true']!['unit'], isNull);
   });
 
   test('the names are kept for the next start, for the entities a stored '
