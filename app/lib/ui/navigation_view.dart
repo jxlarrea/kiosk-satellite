@@ -12,9 +12,10 @@ import 'compass/compass_controller.dart';
 /// The view is the topmost surface in the kiosk's stack, the screensaver
 /// left out (plugins hear it through screensaver.state) except Now
 /// Playing, which reports itself while it is on screen with how it is
-/// drawn. On the dashboard it also names a native dashboard's
-/// confirmation, more info dialog or popup when one is up. Each change is
-/// published as [NavigationViewChanged].
+/// drawn. On the dashboard it reports whether a native dashboard or the
+/// WebView page is on screen and names a native dashboard's confirmation,
+/// more info dialog or popup when one is up. Each change is published as
+/// [NavigationViewChanged].
 class NavigationViewTracker {
   NavigationViewTracker(this.c, this.compass);
 
@@ -22,7 +23,11 @@ class NavigationViewTracker {
   final CompassController compass;
 
   final view = ValueNotifier<NavigationViewChanged>(
-    const NavigationViewChanged(mode: 'compass', view: 'dashboard'),
+    const NavigationViewChanged(
+      mode: 'compass',
+      view: 'dashboard',
+      type: 'webview',
+    ),
   );
 
   /// The views layer stands down under the screensaver, Quick Controls and a
@@ -58,6 +63,8 @@ class NavigationViewTracker {
     compass.menuVisible,
     compass.current,
     compass.overlaysHidden,
+    c.nativeDashboards.current,
+    c.nativeDashboards.home,
     c.nativeDashboards.moreInfo,
     c.nativeDashboards.popup,
     c.nativeDashboards.confirmation,
@@ -140,6 +147,9 @@ class NavigationViewTracker {
     return NavigationViewChanged(
       mode: mode,
       view: 'dashboard',
+      type: dashboards.current.value != null || dashboards.home.value != null
+          ? 'native'
+          : 'webview',
       dialog: dashboards.confirmation.value != null
           ? 'confirmation'
           : dashboards.moreInfo.value != null

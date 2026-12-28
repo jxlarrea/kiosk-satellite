@@ -1464,14 +1464,16 @@ class CalendarViewChanged extends AppEvent {
 }
 
 /// The page or view on screen changed: the dashboard, an overlay page, a
-/// KS page such as the calendar, a camera view, Now Playing or the menu.
-/// [mode] is the navigation style, classic or compass. [id] is the camera
-/// view's ID, null for every other view. Internal: plugins hear it as
-/// navigation.view.
+/// KS page such as the calendar, a camera view, Now Playing or Quick
+/// Controls. [mode] is `compass`. [type] is `native` or `webview` while
+/// [view] is `dashboard`, null for every other view. [id] is the camera or
+/// plugin view's ID, null for every other view. Internal: plugins hear it
+/// as navigation.view.
 class NavigationViewChanged extends AppEvent {
   const NavigationViewChanged({
     required this.mode,
     required this.view,
+    this.type,
     this.id,
     this.dialog,
     this.nowPlaying,
@@ -1479,6 +1481,12 @@ class NavigationViewChanged extends AppEvent {
 
   final String mode;
   final String view;
+
+  /// Which kind of dashboard is on screen while [view] is `dashboard`:
+  /// `native` for a native dashboard or `webview` for the WebView page.
+  /// Null for every other view.
+  final String? type;
+
   final String? id;
 
   /// What a native dashboard shows over its view while [view] is the
@@ -1494,6 +1502,7 @@ class NavigationViewChanged extends AppEvent {
   Map<String, Object?> toJson() => {
     'mode': mode,
     'view': view,
+    'type': type,
     'id': id,
     'dialog': dialog,
     'nowPlayingLayout': nowPlaying?.layout,
@@ -1507,12 +1516,13 @@ class NavigationViewChanged extends AppEvent {
       other is NavigationViewChanged &&
       other.mode == mode &&
       other.view == view &&
+      other.type == type &&
       other.id == id &&
       other.dialog == dialog &&
       other.nowPlaying == nowPlaying;
 
   @override
-  int get hashCode => Object.hash(mode, view, id, dialog, nowPlaying);
+  int get hashCode => Object.hash(mode, view, type, id, dialog, nowPlaying);
 }
 
 /// How the Now Playing view is drawn, as the view reports it after each

@@ -238,8 +238,9 @@ class PluginHostApi {
   /// The page or view on screen, for getNavigationView. The kiosk screen
   /// publishes the first one as it starts.
   NavigationViewChanged _navigationView = const NavigationViewChanged(
-    mode: 'classic',
+    mode: 'compass',
     view: 'dashboard',
+    type: 'webview',
   );
 
   static const commandNames = [

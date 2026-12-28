@@ -2189,8 +2189,28 @@ void main() {
   group('Navigation view (issue #1366)', () {
     test('getNavigationView reads the view on screen', () async {
       expect((await read('getNavigationView'))['data'], {
-        'mode': 'classic',
+        'mode': 'compass',
         'view': 'dashboard',
+        'type': 'webview',
+        'id': null,
+        'dialog': null,
+        'nowPlayingLayout': null,
+        'nowPlayingPanel': null,
+        'nowPlayingSide': null,
+        'nowPlayingControls': null,
+      });
+      bus.publish(
+        const NavigationViewChanged(
+          mode: 'compass',
+          view: 'dashboard',
+          type: 'native',
+        ),
+      );
+      await Future<void>.delayed(Duration.zero);
+      expect((await read('getNavigationView'))['data'], {
+        'mode': 'compass',
+        'view': 'dashboard',
+        'type': 'native',
         'id': null,
         'dialog': null,
         'nowPlayingLayout': null,
@@ -2205,6 +2225,7 @@ void main() {
       expect((await read('getNavigationView'))['data'], {
         'mode': 'compass',
         'view': 'camera',
+        'type': null,
         'id': 'a1',
         'dialog': null,
         'nowPlayingLayout': null,
@@ -2219,16 +2240,18 @@ void main() {
       subscribe('navigation.view');
       bus.publish(
         const NavigationViewChanged(
-          mode: 'classic',
+          mode: 'compass',
           view: 'dashboard',
+          type: 'native',
           dialog: 'popup',
         ),
       );
       await Future<void>.delayed(const Duration(milliseconds: 180));
       expect(sent.single['event'], 'navigation.view');
       expect(sent.single['payload'], {
-        'mode': 'classic',
+        'mode': 'compass',
         'view': 'dashboard',
+        'type': 'native',
         'id': null,
         'dialog': 'popup',
         'nowPlayingLayout': null,
@@ -2259,6 +2282,7 @@ void main() {
       const drawn = {
         'mode': 'compass',
         'view': 'now_playing',
+        'type': null,
         'id': null,
         'dialog': null,
         'nowPlayingLayout': 'vertical',

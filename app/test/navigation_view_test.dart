@@ -44,6 +44,7 @@ void main() {
     expect(now(), {
       'mode': 'compass',
       'view': 'dashboard',
+      'type': 'webview',
       'id': null,
       'dialog': null,
       'nowPlayingLayout': null,
@@ -55,13 +56,16 @@ void main() {
 
     c.browser.overlayUrl.value = 'https://example.com';
     expect(now()['view'], 'overlay_page');
+    expect(now()['type'], isNull);
     c.calendar.visible.value = true;
     expect(now()['view'], 'calendar');
+    expect(now()['type'], isNull);
     // A camera view comes up over the calendar.
     c.camera.activeViewId.value = 'a1';
     expect(now(), {
       'mode': 'compass',
       'view': 'camera',
+      'type': null,
       'id': 'a1',
       'dialog': null,
       'nowPlayingLayout': null,
@@ -150,6 +154,7 @@ void main() {
     expect(now(), {
       'mode': 'compass',
       'view': 'now_playing',
+      'type': null,
       'id': null,
       'dialog': null,
       'nowPlayingLayout': 'vertical',
@@ -246,5 +251,94 @@ void main() {
     expect(now()['view'], 'music_library');
     c.voiceTimers.visible.value = true;
     expect(now()['view'], 'timers');
+  });
+
+  // Plugins tell a native dashboard from the WebView page (issue #2192).
+  test('distinguishes native and webview dashboards', () async {
+    final hall = NativeDashboard.fromJson({
+      'schema': 1,
+      'id': 'hall',
+      'title': 'Hall',
+      'path': 'hall',
+      'views': [
+        {
+          'title': 'Main',
+          'path': 'main',
+          'sections': [
+            {
+              'cards': [
+                {'type': 'popup', 'hash': '#door'},
+              ],
+            },
+          ],
+        },
+      ],
+    });
+    final office = NativeDashboard.fromJson({
+      'schema': 1,
+      'id': 'office',
+      'title': 'Office',
+      'path': 'office',
+      'views': [
+        {'title': 'Main', 'path': 'main', 'sections': const []},
+      ],
+    });
+    final dashboards = c.nativeDashboards;
+    dashboards.dashboards.value = {'hall': hall, 'office': office};
+
+    expect(now()['view'], 'dashboard');
+    expect(now()['type'], 'webview');
+
+    // A popup link opened over the WebView page keeps type on webview.
+    expect(dashboards.openPopupLink('hall#door'), isNull);
+    expect(now()['type'], 'webview');
+    expect(now()['dialog'], 'popup');
+    dashboards.closePopup();
+    expect(now()['dialog'], isNull);
+
+    // Opening a native dashboard over the page reports type: native.
+    expect(dashboards.open('hall'), isTrue);
+    expect(now()['view'], 'dashboard');
+    expect(now()['type'], 'native');
+
+    // Switching to another native dashboard stays on type: native without
+    // firing another navigation.view event.
+    final countBeforeSwitch = published.length;
+    expect(dashboards.open('office'), isTrue);
+    expect(now()['type'], 'native');
+    expect(published.length, countBeforeSwitch);
+
+    // A full-screen page over the native dashboard clears type, and closing
+    // it brings type: native back.
+    c.calendar.visible.value = true;
+    expect(now()['view'], 'calendar');
+    expect(now()['type'], isNull);
+    c.calendar.visible.value = false;
+    expect(now()['view'], 'dashboard');
+    expect(now()['type'], 'native');
+
+    // Closing the native dashboard returns to the WebView page.
+    dashboards.close();
+    expect(now()['view'], 'dashboard');
+    expect(now()['type'], 'webview');
+
+    // A native start dashboard drawn in place also reports type: native.
+    dashboards.setHomeLink('ks://dashboard/hall');
+    expect(dashboards.current.value, isNull);
+    expect(dashboards.home.value, same(hall));
+    expect(now()['view'], 'dashboard');
+    expect(now()['type'], 'native');
+
+    dashboards.setHomeLink('http://ha.local:8123/lovelace/0');
+    expect(now()['type'], 'webview');
+
+    // Under Compass, a ks://dashboard start URL opens as the center native
+    // dashboard and reports type: native as well.
+    dashboards.homeInPlace = () => false;
+    await c.settings.set(defs.startUrl, 'ks://dashboard/hall');
+    await Future<void>.delayed(Duration.zero);
+    expect(dashboards.current.value?.path, 'hall');
+    expect(now()['view'], 'dashboard');
+    expect(now()['type'], 'native');
   });
 }
