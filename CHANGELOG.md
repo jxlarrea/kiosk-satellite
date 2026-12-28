@@ -2,7 +2,7 @@
 
 All notable changes to Kiosk Satellite are documented here. Full release notes for each version are available on the [releases page](https://github.com/jxlarrea/kiosk-satellite/releases).
 
-## Unreleased
+## v2026.12.43 - 2026-12-28
 
 ### Added
 - **Clickable links and copy buttons in plugin setup results (#2207).** Setup buttons in a plugin previously reported only plain text, so temporary local download, pairing or export URLs had to be selected by hand in Remote Admin. `PluginHost.setupResult(run, state, message, url, linkLabel)` now attaches a validated `http` or `https` URL (up to 2000 characters, without credentials) and an optional button label (up to 40 characters, defaulting to **Open link**). Remote Admin and the on-device settings page render a button that opens the link in a browser tab alongside a **Copy link** button with plain-HTTP clipboard fallback. Live setup polling also preserves active text selection and copied button state when the status line has not changed. See [Returning a link](https://github.com/jxlarrea/kiosk-satellite-plugins/blob/main/docs/setup-controls.md#returning-a-link).
