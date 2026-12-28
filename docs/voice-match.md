@@ -79,8 +79,8 @@ If Ground Control goes away mid-conversation, the provider's own speech detectio
 
 A voice is recognized best on the kinds of device it was enrolled on, so enrollment always records with a kiosk's own microphone. Enroll each person once on every kind of device they talk to, such as once on an Echo Show and once on an Echo Dot.
 
-1. In the Ground Control app, open **People** and choose **Enroll a person** or open a person to enroll them on another kind of device.
-2. Pick the kiosk to record on. Only kiosks with **Allow enrollment here** on are listed.
+1. In the Ground Control app, open **People** and pick the person or choose **Add a person**. Then choose **Enroll** next to the kind of device.
+2. Pick the kiosk to record on and choose **Start**. Only kiosks with **Allow enrollment here** on are listed.
 3. Read the text aloud for about 45 seconds while walking slowly around the room.
 
 While the person reads:
@@ -121,7 +121,7 @@ variables:
        | map('states') | first | default('') }}
 ```
 
-**For LLM conversation agents**, expose each kiosk's Speaker sensor to Assist and add the instructions block from the Ground Control app's Settings page to the agent's instructions. The agent reads the sensor with GetLiveContext on each request, so it knows who is talking even when the conversation continues from an earlier command. The agent needs the Assist API.
+**For LLM conversation agents**, expose each kiosk's Speaker sensor to Assist and paste the template from **Settings > System > Tell your assistant who is speaking** in the Ground Control app at the end of the agent's instructions. The agent reads the sensor with GetLiveContext on each request, so it knows who is talking even when the conversation continues from an earlier command. The agent needs the Assist API.
 
 ## Plugins and Pages
 

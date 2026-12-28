@@ -50,7 +50,7 @@ Choose the model for each feature in Ground Control under **Settings > Vision Ma
 - **When Ground Control doesn't answer,** looks for the features on Ground Control wait until it answers again. The log records this once. The models on the device run only for a feature that is turned off on this page.
 - **Ground Control saves the results as vision sessions** on its **Sessions** page. Each session also lists what the kiosk did, such as when the screensaver was dismissed or postponed and each finger gesture with its action. While **Keep frames** is on in Ground Control's **Settings > Vision Match**, it keeps up to 8 frames of each session. Deleting a session also deletes its frames.
 
-Ground Control's Kiosks page shows which Vision Match features each kiosk has on.
+The **Features** tab of each kiosk's page in Ground Control shows which Vision Match features the kiosk has on.
 
 ## Face Detection
 
