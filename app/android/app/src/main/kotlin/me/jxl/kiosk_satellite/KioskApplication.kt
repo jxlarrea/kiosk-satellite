@@ -195,6 +195,7 @@ class KioskApplication : Application(), CameraXConfig.Provider {
         HardwareKeys.attach(applicationContext, messenger)
         LedBridge(applicationContext, messenger)
         Flashlight.register(applicationContext, messenger)
+        RomBridge(applicationContext, messenger)
         SystemUpdateBridge(applicationContext, messenger)
         plugins = me.jxl.kiosk_satellite.plugins.PluginBridge(applicationContext, messenger)
         // Texture cards draw into surfaces Flutter shows.

@@ -343,6 +343,85 @@
       }
     }
   },
+  "aboutSystemRom": "ROM",
+  "@aboutSystemRom": {
+    "context": "Settings > About > System",
+    "description": "Row label naming the custom Android ROM installed on the device. Keep ROM as is where customary.",
+    "x-locations": {
+      "device": [
+        "Settings > About > System"
+      ],
+      "remoteAdmin": [
+        "About > System"
+      ]
+    }
+  },
+  "aboutSystemBuildDate": "Build dátuma",
+  "@aboutSystemBuildDate": {
+    "context": "Settings > About > System",
+    "description": "Row label for the build date of the installed custom ROM.",
+    "x-locations": {
+      "device": [
+        "Settings > About > System"
+      ],
+      "remoteAdmin": [
+        "About > System"
+      ]
+    }
+  },
+  "aboutSystemGuide": "Dokumentáció",
+  "@aboutSystemGuide": {
+    "context": "Settings > About > System",
+    "description": "Row label linking to the custom ROM setup and documentation page.",
+    "x-locations": {
+      "device": [
+        "Settings > About > System"
+      ],
+      "remoteAdmin": [
+        "About > System"
+      ]
+    }
+  },
+  "aboutSystemRestartSingleHelp": "Az eszköz a frissítés telepítéséhez újraindul, és néhány percig offline lesz.",
+  "@aboutSystemRestartSingleHelp": {
+    "context": "Settings > About > System",
+    "description": "Guidance below release notes before a single-reboot ROM system update installs.",
+    "x-locations": {
+      "device": [
+        "Settings > About > System"
+      ],
+      "remoteAdmin": [
+        "About > System > install a version"
+      ]
+    }
+  },
+  "aboutSystemRestartSeamlessHelp": "A frissítés a háttérben települ, miközben a kioszk tovább működik, majd újraindítást kér.",
+  "@aboutSystemRestartSeamlessHelp": {
+    "context": "Settings > About > System",
+    "description": "Guidance below release notes before a seamless A/B ROM system update installs.",
+    "x-locations": {
+      "device": [
+        "Settings > About > System"
+      ],
+      "remoteAdmin": [
+        "About > System > install a version"
+      ]
+    }
+  },
+  "aboutSystemRestartNow": "Újraindítás a befejezéshez",
+  "@aboutSystemRestartNow": {
+    "context": "Settings > About > System",
+    "description": "Button label shown once a seamless A/B ROM update finished installing in the background and needs a reboot to switch slots.",
+    "x-locations": {
+      "device": [
+        "Settings > About > System"
+      ],
+      "remoteAdmin": [
+        "About > System",
+        "Overview > Needs attention"
+      ]
+    }
+  },
   "alarmsTitle": "Ébresztők",
   "@alarmsTitle": {
     "context": "Alarms",
@@ -28245,6 +28324,90 @@
       ]
     }
   },
+  "deviceWriteSettingsAdb": "Ezen az eszközön nincs hozzá beállítási képernyő. Add meg adb-n keresztül: adb shell appops set me.jxl.kiosk_satellite WRITE_SETTINGS allow",
+  "@deviceWriteSettingsAdb": {
+    "context": "Settings:Device:Permissions Manager",
+    "description": "Label or explanation on this Device settings page.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Permissions Manager"
+      ],
+      "remoteAdmin": [
+        "Device > Permissions Manager"
+      ]
+    },
+    "x-notes": "Keep the ADB command exactly as written."
+  },
+  "deviceAllFilesAdb": "Ezen az eszközön nincs hozzá beállítási képernyő. Add meg adb-n keresztül: adb shell appops set me.jxl.kiosk_satellite MANAGE_EXTERNAL_STORAGE allow",
+  "@deviceAllFilesAdb": {
+    "context": "Settings:Device:Permissions Manager",
+    "description": "Label or explanation on this Device settings page.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Permissions Manager"
+      ],
+      "remoteAdmin": [
+        "Device > Permissions Manager"
+      ]
+    },
+    "x-notes": "Keep the ADB command exactly as written."
+  },
+  "deviceUsageAccessAdb": "Ezen az eszközön nincs hozzá beállítási képernyő. Add meg adb-n keresztül: adb shell appops set me.jxl.kiosk_satellite GET_USAGE_STATS allow",
+  "@deviceUsageAccessAdb": {
+    "context": "Settings:Device:Permissions Manager",
+    "description": "Label or explanation on this Device settings page.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Permissions Manager"
+      ],
+      "remoteAdmin": [
+        "Device > Permissions Manager"
+      ]
+    },
+    "x-notes": "Keep the ADB command exactly as written."
+  },
+  "deviceNotificationAccessAdb": "Ezen az eszközön nincs hozzá beállítási képernyő. Add meg adb-n keresztül: adb shell cmd notification allow_listener me.jxl.kiosk_satellite/.MediaSessionListener",
+  "@deviceNotificationAccessAdb": {
+    "context": "Settings:Device:Permissions Manager",
+    "description": "Label or explanation on this Device settings page.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Permissions Manager"
+      ],
+      "remoteAdmin": [
+        "Device > Permissions Manager"
+      ]
+    },
+    "x-notes": "Keep the ADB command exactly as written."
+  },
+  "deviceAdminAdb": "Ezen az eszközön nincs hozzá beállítási képernyő. Add meg adb-n keresztül: adb shell dpm set-active-admin me.jxl.kiosk_satellite/.KioskAdminReceiver",
+  "@deviceAdminAdb": {
+    "context": "Settings:Device:Permissions Manager",
+    "description": "Label or explanation on this Device settings page.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Permissions Manager"
+      ],
+      "remoteAdmin": [
+        "Device > Permissions Manager"
+      ]
+    },
+    "x-notes": "Keep the ADB command exactly as written."
+  },
+  "deviceUiGuardAdb": "Ezen az eszközön nincs hozzá beállítási képernyő. Add meg adb-n keresztül: adb shell settings put secure enabled_accessibility_services me.jxl.kiosk_satellite/me.jxl.kiosk_satellite.KioskAccessibilityService",
+  "@deviceUiGuardAdb": {
+    "context": "Settings:Device:Permissions Manager",
+    "description": "Label or explanation on this Device settings page.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Permissions Manager"
+      ],
+      "remoteAdmin": [
+        "Device > Permissions Manager"
+      ]
+    },
+    "x-notes": "Keep the ADB command exactly as written."
+  },
   "settingRemoteEnabledTitle": "Távoli kezelés",
   "@settingRemoteEnabledTitle": {
     "context": "Settings:Device:Remote Administration",
@@ -31451,6 +31614,32 @@
   "@settingAndroidUpdateWindowEndDescription": {
     "context": "Settings:Device:Updates",
     "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Updates"
+      ],
+      "remoteAdmin": [
+        "Device > Updates"
+      ]
+    }
+  },
+  "deviceRomUpdateUrlTitle": "ROM-frissítési csatorna URL-je",
+  "@deviceRomUpdateUrlTitle": {
+    "context": "Settings:Device:Updates",
+    "description": "Row label for configuring a custom offline release feed URL on a supporting custom ROM.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Updates"
+      ],
+      "remoteAdmin": [
+        "Device > Updates"
+      ]
+    }
+  },
+  "deviceRomUpdateUrlHelp": "Egyéni kiadási URL a ROM frissítéséhez offline hálózaton. Hagyd üresen a ROM alapértelmezett csatornájához.",
+  "@deviceRomUpdateUrlHelp": {
+    "context": "Settings:Device:Updates",
+    "description": "Explanation shown below the ROM update feed URL row when no custom URL is set.",
     "x-locations": {
       "device": [
         "Settings > Device > Updates"

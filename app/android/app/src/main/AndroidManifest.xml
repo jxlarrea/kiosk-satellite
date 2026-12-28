@@ -400,5 +400,19 @@
             <action android:name="android.intent.action.MAIN"/>
             <category android:name="android.intent.category.HOME"/>
         </intent>
+        <!-- Custom ROM integration services (me.jxl.kiosk.rom), so standalone
+             privileged ROM helper packages remain visible on Android 11+. -->
+        <intent>
+            <action android:name="me.jxl.kiosk.rom.IRomUpdateService"/>
+        </intent>
+        <intent>
+            <action android:name="me.jxl.kiosk.rom.IRomLedService"/>
+        </intent>
+        <intent>
+            <action android:name="me.jxl.kiosk.rom.IRomButtonService"/>
+        </intent>
+        <intent>
+            <action android:name="me.jxl.kiosk.rom.IRomPermissionService"/>
+        </intent>
     </queries>
 </manifest>

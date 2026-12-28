@@ -15,5 +15,11 @@
   "aboutSystemInstalling": "正在安装…",
   "aboutSystemRestartHelp": "设备会重启两次以安装更新，期间离线几分钟。",
   "aboutSystemManual": "有新镜像可用",
-  "aboutSystemManualHelp": "新的 Echo Dot 镜像 {version} 版需要手动安装，无法作为更新安装。"
+  "aboutSystemManualHelp": "新的 Echo Dot 镜像 {version} 版需要手动安装，无法作为更新安装。",
+  "aboutSystemRom": "ROM",
+  "aboutSystemBuildDate": "构建日期",
+  "aboutSystemGuide": "文档",
+  "aboutSystemRestartSingleHelp": "设备会重启以安装更新，期间离线几分钟。",
+  "aboutSystemRestartSeamlessHelp": "更新会在后台安装，期间设备继续运行，完成后再提示重启。",
+  "aboutSystemRestartNow": "重启以完成更新"
 }

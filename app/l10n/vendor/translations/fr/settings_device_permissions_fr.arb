@@ -59,5 +59,11 @@
   "deviceNotificationAccess": "Accès aux notifications",
   "deviceNotificationAccessHeld": "Lecture en cours peut suivre les applications qui diffusent sur cet appareil.",
   "deviceNotificationAccessMissing": "Sans cela, Android ne liste aucune session multimédia, donc Lecture en cours ne peut pas suivre les applications qui diffusent sur cet appareil.",
-  "deviceNotificationAccessIdle": "Permet à Lecture en cours de suivre les applications qui diffusent sur cet appareil."
+  "deviceNotificationAccessIdle": "Permet à Lecture en cours de suivre les applications qui diffusent sur cet appareil.",
+  "deviceWriteSettingsAdb": "Cet appareil n'a pas d'écran de paramètres pour cela. Accordez-la via adb : adb shell appops set me.jxl.kiosk_satellite WRITE_SETTINGS allow",
+  "deviceAllFilesAdb": "Cet appareil n'a pas d'écran de paramètres pour cela. Accordez-la via adb : adb shell appops set me.jxl.kiosk_satellite MANAGE_EXTERNAL_STORAGE allow",
+  "deviceUsageAccessAdb": "Cet appareil n'a pas d'écran de paramètres pour cela. Accordez-la via adb : adb shell appops set me.jxl.kiosk_satellite GET_USAGE_STATS allow",
+  "deviceNotificationAccessAdb": "Cet appareil n'a pas d'écran de paramètres pour cela. Accordez-la via adb : adb shell cmd notification allow_listener me.jxl.kiosk_satellite/.MediaSessionListener",
+  "deviceAdminAdb": "Cet appareil n'a pas d'écran de paramètres pour cela. Accordez-la via adb : adb shell dpm set-active-admin me.jxl.kiosk_satellite/.KioskAdminReceiver",
+  "deviceUiGuardAdb": "Cet appareil n'a pas d'écran de paramètres pour cela. Accordez-la via adb : adb shell settings put secure enabled_accessibility_services me.jxl.kiosk_satellite/me.jxl.kiosk_satellite.KioskAccessibilityService"
 }

@@ -15,5 +15,11 @@
   "aboutSystemInstalling": "Instalando…",
   "aboutSystemRestartHelp": "El dispositivo se reinicia dos veces para instalar la actualización y queda sin conexión unos minutos.",
   "aboutSystemManual": "Nueva imagen disponible",
-  "aboutSystemManualHelp": "La versión {version} de la nueva imagen del Echo Dot se instala a mano, no como una actualización."
+  "aboutSystemManualHelp": "La versión {version} de la nueva imagen del Echo Dot se instala a mano, no como una actualización.",
+  "aboutSystemRom": "ROM",
+  "aboutSystemBuildDate": "Fecha de compilación",
+  "aboutSystemGuide": "Documentación",
+  "aboutSystemRestartSingleHelp": "El dispositivo se reinicia para instalar la actualización y queda sin conexión unos minutos.",
+  "aboutSystemRestartSeamlessHelp": "La actualización se instala en segundo plano mientras el quiosco sigue funcionando y luego pide reiniciar.",
+  "aboutSystemRestartNow": "Reiniciar para terminar"
 }

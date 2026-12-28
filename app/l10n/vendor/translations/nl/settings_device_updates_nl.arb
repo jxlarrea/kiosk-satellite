@@ -71,5 +71,7 @@
   "settingAndroidUpdateWindowStartTitle": "Installeren vanaf",
   "settingAndroidUpdateWindowStartDescription": "Lokale tijd waarop het dagelijkse venster voor installeren en herstarten begint.",
   "settingAndroidUpdateWindowEndTitle": "Installeren tot",
-  "settingAndroidUpdateWindowEndDescription": "Lokale tijd waarop het venster sluit. Een venster over middernacht eindigt de volgende dag."
+  "settingAndroidUpdateWindowEndDescription": "Lokale tijd waarop het venster sluit. Een venster over middernacht eindigt de volgende dag.",
+  "deviceRomUpdateUrlTitle": "URL van ROM-updatefeed",
+  "deviceRomUpdateUrlHelp": "Aangepaste releasefeed-URL voor ROM-updates op een offline netwerk. Laat leeg voor de standaardfeed van de ROM."
 }

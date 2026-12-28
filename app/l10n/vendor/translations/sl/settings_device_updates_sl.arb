@@ -71,5 +71,7 @@
   "settingAndroidUpdateWindowStartTitle": "Namesti od",
   "settingAndroidUpdateWindowStartDescription": "Lokalni čas, ko se odpre dnevno okno za namestitev in vnovični zagon.",
   "settingAndroidUpdateWindowEndTitle": "Namesti do",
-  "settingAndroidUpdateWindowEndDescription": "Lokalni čas, ko se okno zapre. Okno, ki sega čez polnoč, se konča naslednji dan."
+  "settingAndroidUpdateWindowEndDescription": "Lokalni čas, ko se okno zapre. Okno, ki sega čez polnoč, se konča naslednji dan.",
+  "deviceRomUpdateUrlTitle": "URL vira posodobitev ROM",
+  "deviceRomUpdateUrlHelp": "URL vira izdaj po meri za posodobitve ROM v omrežju brez interneta. Pustite prazno za privzeti vir ROM."
 }

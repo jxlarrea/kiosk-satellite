@@ -59,5 +59,11 @@
   "deviceNotificationAccess": "Dostop do obvestil",
   "deviceNotificationAccessHeld": "»Zdaj se predvaja« lahko spremlja aplikacije, ki v tej napravi predvajajo medije.",
   "deviceNotificationAccessMissing": "Brez tega Android ne navede nobene seje medijev, zato »Zdaj se predvaja« ne more spremljati aplikacij, ki v tej napravi predvajajo medije.",
-  "deviceNotificationAccessIdle": "Funkciji »Zdaj se predvaja« omogoča spremljanje aplikacij, ki v tej napravi predvajajo medije."
+  "deviceNotificationAccessIdle": "Funkciji »Zdaj se predvaja« omogoča spremljanje aplikacij, ki v tej napravi predvajajo medije.",
+  "deviceWriteSettingsAdb": "Ta naprava nima zaslona z nastavitvami za to dovoljenje. Dovoljenje odobrite prek adb: adb shell appops set me.jxl.kiosk_satellite WRITE_SETTINGS allow",
+  "deviceAllFilesAdb": "Ta naprava nima zaslona z nastavitvami za to dovoljenje. Dovoljenje odobrite prek adb: adb shell appops set me.jxl.kiosk_satellite MANAGE_EXTERNAL_STORAGE allow",
+  "deviceUsageAccessAdb": "Ta naprava nima zaslona z nastavitvami za to dovoljenje. Dovoljenje odobrite prek adb: adb shell appops set me.jxl.kiosk_satellite GET_USAGE_STATS allow",
+  "deviceNotificationAccessAdb": "Ta naprava nima zaslona z nastavitvami za to dovoljenje. Dovoljenje odobrite prek adb: adb shell cmd notification allow_listener me.jxl.kiosk_satellite/.MediaSessionListener",
+  "deviceAdminAdb": "Ta naprava nima zaslona z nastavitvami za to dovoljenje. Dovoljenje odobrite prek adb: adb shell dpm set-active-admin me.jxl.kiosk_satellite/.KioskAdminReceiver",
+  "deviceUiGuardAdb": "Ta naprava nima zaslona z nastavitvami za to dovoljenje. Dovoljenje odobrite prek adb: adb shell settings put secure enabled_accessibility_services me.jxl.kiosk_satellite/me.jxl.kiosk_satellite.KioskAccessibilityService"
 }

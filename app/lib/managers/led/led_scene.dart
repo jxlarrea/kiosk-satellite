@@ -274,13 +274,88 @@ List<Rgb> renderLedFrame(
   required int pixels,
   Duration t = Duration.zero,
 }) {
+  if (pixels <= 0) return const [];
   final accent = scene.accent ?? scene.color;
+  final colors = scene.palette ?? [scene.color];
+  final ms = t.inMicroseconds / 1000;
+  // A single RGB status light cannot travel around a ring, so spatial effects
+  // express themselves over time instead of collapsing to a static blend.
+  if (pixels == 1) {
+    final Rgb single = switch (scene.effect) {
+      LedEffect.solid || LedEffect.arc => scene.color,
+      LedEffect.breathe || LedEffect.wave || LedEffect.drift => () {
+        final f = 0.15 + 0.85 * _wave(t, const Duration(milliseconds: 3000));
+        return _scale(_cyclic(colors, ms / 9000), f);
+      }(),
+      LedEffect.pulse || LedEffect.comet || LedEffect.sweep || LedEffect.pendulum => () {
+        final f = 0.2 + 0.8 * _wave(t, const Duration(milliseconds: 1200));
+        return _scale(_cyclic(colors, ms / 6000), f);
+      }(),
+      LedEffect.blend => _mix(
+        colors.first,
+        scene.palette != null && colors.length > 1 ? colors[1] : accent,
+        _wave(t, const Duration(milliseconds: 1400)),
+      ),
+      LedEffect.spin || LedEffect.orbit || LedEffect.twinOrbit => () {
+        final f = _wave(t, const Duration(milliseconds: 1000));
+        final candidate = scene.palette != null && colors.length > 1
+            ? colors[1]
+            : accent;
+        final second = candidate == colors.first
+            ? _scale(colors.first, 0.15)
+            : candidate;
+        return _mix(colors.first, second, f);
+      }(),
+      LedEffect.chase || LedEffect.marquee => () {
+        final step = t.inMilliseconds ~/ 250;
+        if (colors.length > 1) return colors[step % colors.length];
+        final alt = accent == scene.color ? 0 : accent;
+        return step.isEven ? scene.color : alt;
+      }(),
+      LedEffect.fan => () {
+        final x = ms / 800;
+        final blade = x.floor();
+        final f = 0.1 + 0.9 * math.pow(0.5 + 0.5 * math.cos(2 * math.pi * x), 4);
+        return _scale(_cyclic(colors, (blade % 3) / 3), f.toDouble());
+      }(),
+      LedEffect.countdown => _scale(scene.color, scene.fraction.clamp(0.0, 1.0)),
+      LedEffect.heartbeat => () {
+        final x = ms % 1200;
+        final f = math.max(_bump(x, 90, 55), 0.7 * _bump(x, 330, 65));
+        return _scale(colors.first, 0.08 + 0.92 * f);
+      }(),
+      LedEffect.shimmer => () {
+        final f = 0.5 + 0.5 * math.sin(2 * math.pi * (ms / 4000));
+        return _scale(_cyclic(colors, ms / 12000), 0.3 + 0.7 * f);
+      }(),
+      LedEffect.sparkle => _spark(colors, 0, ms),
+      LedEffect.fill => () {
+        final u = ms % 3200 / 3200;
+        final f = u < 0.45
+            ? (u / 0.45)
+            : u < 0.55
+            ? 1.0
+            : (1 - (u - 0.55) / 0.45);
+        return _scale(colors.first, f.clamp(0.0, 1.0));
+      }(),
+      LedEffect.flicker => () {
+        final s = ms / 1000;
+        final heat =
+            (math.sin(2 * math.pi * 3.1 * s) +
+                    math.sin(2 * math.pi * 5.3 * s) +
+                    math.sin(2 * math.pi * 8.9 * s)) /
+                6 +
+            0.5;
+        return _scale(_linear(colors, heat), 0.55 + 0.45 * heat);
+      }(),
+      LedEffect.rotate || LedEffect.cycle => _cyclic(colors, ms / 6000),
+    };
+    return [scene.brightness >= 1 ? single : _dim(single, scene.brightness)];
+  }
   // An arc covers a quarter of the row, at least one light.
   final arcLength = math.max(1, (pixels / 4).round());
-  final colors = scene.palette ?? [scene.color];
   // The colors laid once around the row, light by light.
   Rgb around(int i) => _cyclic(colors, i / math.max(1, pixels));
-  final ms = t.inMicroseconds / 1000;
   final List<Rgb> frame;
   switch (scene.effect) {
     case LedEffect.solid:

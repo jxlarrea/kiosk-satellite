@@ -59,5 +59,11 @@
   "deviceNotificationAccess": "Értesítések elérése",
   "deviceNotificationAccessHeld": "A Most szól követheti az ezen az eszközön lejátszó alkalmazásokat.",
   "deviceNotificationAccessMissing": "Enélkül az Android nem listáz médiamunkameneteket, így a Most szól nem tudja követni az ezen az eszközön lejátszó alkalmazásokat.",
-  "deviceNotificationAccessIdle": "Lehetővé teszi, hogy a Most szól kövesse az ezen az eszközön lejátszó alkalmazásokat."
+  "deviceNotificationAccessIdle": "Lehetővé teszi, hogy a Most szól kövesse az ezen az eszközön lejátszó alkalmazásokat.",
+  "deviceWriteSettingsAdb": "Ezen az eszközön nincs hozzá beállítási képernyő. Add meg adb-n keresztül: adb shell appops set me.jxl.kiosk_satellite WRITE_SETTINGS allow",
+  "deviceAllFilesAdb": "Ezen az eszközön nincs hozzá beállítási képernyő. Add meg adb-n keresztül: adb shell appops set me.jxl.kiosk_satellite MANAGE_EXTERNAL_STORAGE allow",
+  "deviceUsageAccessAdb": "Ezen az eszközön nincs hozzá beállítási képernyő. Add meg adb-n keresztül: adb shell appops set me.jxl.kiosk_satellite GET_USAGE_STATS allow",
+  "deviceNotificationAccessAdb": "Ezen az eszközön nincs hozzá beállítási képernyő. Add meg adb-n keresztül: adb shell cmd notification allow_listener me.jxl.kiosk_satellite/.MediaSessionListener",
+  "deviceAdminAdb": "Ezen az eszközön nincs hozzá beállítási képernyő. Add meg adb-n keresztül: adb shell dpm set-active-admin me.jxl.kiosk_satellite/.KioskAdminReceiver",
+  "deviceUiGuardAdb": "Ezen az eszközön nincs hozzá beállítási képernyő. Add meg adb-n keresztül: adb shell settings put secure enabled_accessibility_services me.jxl.kiosk_satellite/me.jxl.kiosk_satellite.KioskAccessibilityService"
 }

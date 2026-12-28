@@ -71,5 +71,7 @@
   "settingAndroidUpdateWindowStartTitle": "Telepítés ettől",
   "settingAndroidUpdateWindowStartDescription": "Helyi idő, amikor a telepítésre és újraindításra szolgáló napi ablak megnyílik.",
   "settingAndroidUpdateWindowEndTitle": "Telepítés eddig",
-  "settingAndroidUpdateWindowEndDescription": "Helyi idő, amikor az ablak bezárul. Az éjfélen átnyúló ablak másnap ér véget."
+  "settingAndroidUpdateWindowEndDescription": "Helyi idő, amikor az ablak bezárul. Az éjfélen átnyúló ablak másnap ér véget.",
+  "deviceRomUpdateUrlTitle": "ROM-frissítési csatorna URL-je",
+  "deviceRomUpdateUrlHelp": "Egyéni kiadási URL a ROM frissítéséhez offline hálózaton. Hagyd üresen a ROM alapértelmezett csatornájához."
 }

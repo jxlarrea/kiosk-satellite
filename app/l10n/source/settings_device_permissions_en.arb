@@ -782,5 +782,89 @@
         "Device > Permissions Manager"
       ]
     }
+  },
+  "deviceWriteSettingsAdb": "This device has no settings screen for it. Grant it over adb: adb shell appops set me.jxl.kiosk_satellite WRITE_SETTINGS allow",
+  "@deviceWriteSettingsAdb": {
+    "context": "Settings:Device:Permissions Manager",
+    "description": "Label or explanation on this Device settings page.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Permissions Manager"
+      ],
+      "remoteAdmin": [
+        "Device > Permissions Manager"
+      ]
+    },
+    "x-notes": "Keep the ADB command exactly as written."
+  },
+  "deviceAllFilesAdb": "This device has no settings screen for it. Grant it over adb: adb shell appops set me.jxl.kiosk_satellite MANAGE_EXTERNAL_STORAGE allow",
+  "@deviceAllFilesAdb": {
+    "context": "Settings:Device:Permissions Manager",
+    "description": "Label or explanation on this Device settings page.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Permissions Manager"
+      ],
+      "remoteAdmin": [
+        "Device > Permissions Manager"
+      ]
+    },
+    "x-notes": "Keep the ADB command exactly as written."
+  },
+  "deviceUsageAccessAdb": "This device has no settings screen for it. Grant it over adb: adb shell appops set me.jxl.kiosk_satellite GET_USAGE_STATS allow",
+  "@deviceUsageAccessAdb": {
+    "context": "Settings:Device:Permissions Manager",
+    "description": "Label or explanation on this Device settings page.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Permissions Manager"
+      ],
+      "remoteAdmin": [
+        "Device > Permissions Manager"
+      ]
+    },
+    "x-notes": "Keep the ADB command exactly as written."
+  },
+  "deviceNotificationAccessAdb": "This device has no settings screen for it. Grant it over adb: adb shell cmd notification allow_listener me.jxl.kiosk_satellite/.MediaSessionListener",
+  "@deviceNotificationAccessAdb": {
+    "context": "Settings:Device:Permissions Manager",
+    "description": "Label or explanation on this Device settings page.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Permissions Manager"
+      ],
+      "remoteAdmin": [
+        "Device > Permissions Manager"
+      ]
+    },
+    "x-notes": "Keep the ADB command exactly as written."
+  },
+  "deviceAdminAdb": "This device has no settings screen for it. Grant it over adb: adb shell dpm set-active-admin me.jxl.kiosk_satellite/.KioskAdminReceiver",
+  "@deviceAdminAdb": {
+    "context": "Settings:Device:Permissions Manager",
+    "description": "Label or explanation on this Device settings page.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Permissions Manager"
+      ],
+      "remoteAdmin": [
+        "Device > Permissions Manager"
+      ]
+    },
+    "x-notes": "Keep the ADB command exactly as written."
+  },
+  "deviceUiGuardAdb": "This device has no settings screen for it. Grant it over adb: adb shell settings put secure enabled_accessibility_services me.jxl.kiosk_satellite/me.jxl.kiosk_satellite.KioskAccessibilityService",
+  "@deviceUiGuardAdb": {
+    "context": "Settings:Device:Permissions Manager",
+    "description": "Label or explanation on this Device settings page.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Permissions Manager"
+      ],
+      "remoteAdmin": [
+        "Device > Permissions Manager"
+      ]
+    },
+    "x-notes": "Keep the ADB command exactly as written."
   }
 }

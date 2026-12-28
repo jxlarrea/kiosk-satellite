@@ -97,6 +97,7 @@ import 'managers/service/service_manager.dart';
 import 'managers/sound/sound_manager.dart';
 import 'managers/settings/echo_defaults.dart';
 import 'managers/settings/echo_image_settings.dart';
+import 'managers/settings/rom_settings.dart';
 import 'managers/settings/headless_settings.dart';
 import 'managers/settings/provisioning.dart';
 import 'managers/navigation/compass_layout.dart';
@@ -1505,17 +1506,20 @@ class AppContainer {
             : const CommandResult.fail('Compass is off'),
       ),
     );
-    // An Echo image's first start: before the provisioning below, which
-    // may override it, and before any manager reads its settings.
+    // An Echo or custom ROM image's first start: before the provisioning
+    // below, which may override it, and before any manager reads its settings.
     await EchoDefaults(settings, log).apply();
+    final romSettings = RomSettings(settings, bus, log);
+    await romSettings.applyDefaults();
     // Apply any adb/MDM intent provisioning before other managers read
     // their settings; the channel also handles pushes while running.
     await ProvisioningChannel(settings, log).init();
     // A device without a screen hides and pins the display settings before
     // any manager reads them.
     if (Headless.active) await HeadlessSettings(settings, bus, log).init();
-    // The Echo images pin their own few settings on every start.
+    // The Echo and custom ROM images pin their own settings on every start.
     await EchoImageSettings(settings, bus, log).init();
+    await romSettings.init();
     await device.init();
     jsApi = JsApiManager(bus, commands, log, device.appVersion)
       ..faceRecognitionOrigins = (() => browser.faceRecognitionOrigins)
@@ -1571,9 +1575,10 @@ class AppContainer {
       await manager.init();
     }
     if (Headless.active) {
-      // Without a screen there is no DLNA overlay to own the player, and
-      // the buttons reach the app through their own service.
+      // Without a screen there is no DLNA overlay to own the player.
       HeadlessDlnaPlayer(dlna, device.mediaGain, log).start();
+    }
+    if (Headless.active || Headless.romButtons) {
       await HardwareButtons(
         bus: bus,
         commands: commands,

@@ -26,22 +26,43 @@ object RomRenderer {
     private const val DISABLE_IMPELLER = "flutter.ks.render.disable_impeller"
     private const val DISABLED_BY = "flutter.ks.render.disabled_by"
     private const val LEGACY_WEBVIEW = "flutter.ks.render.legacy_webview"
+    private const val HYBRID_OVERLAYS = "flutter.ks.render.hybrid_plugin_overlays"
     private const val APPLIED = "flutter.ks.render.rom_legacy_applied"
 
-    fun requested(property: (String) -> String): Boolean = property(PROPERTY) == "1"
+    fun requested(property: (String) -> String): Boolean =
+        property(PROPERTY).trim().lowercase().let { it == "1" || it == "true" }
 
     /** Call before [RendererGuard.engineArgs] reads the setting. */
-    fun apply(context: Context, property: (String) -> String = Headless::property) {
-        if (!requested(property)) return
+    fun apply(
+        context: Context,
+        property: (String) -> String = Headless::property,
+        profile: RomProfile = RomProfile.current,
+    ) {
+        val both = requested(property)
+        val hw = profile.hardware
+        val disableImpeller = hw.disableImpeller ?: if (both) true else null
+        val legacyWebView = hw.legacyWebView ?: if (both) true else null
+        val hybridOverlays = hw.hybridPluginOverlays
+        if (disableImpeller == null && legacyWebView == null && hybridOverlays == null) return
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         if (prefs.getBoolean(APPLIED, false)) return
         // commit(), not apply(): the engine reads these a moment from now.
-        prefs.edit()
-            .putBoolean(DISABLE_IMPELLER, true)
-            .putString(DISABLED_BY, "rom")
-            .putBoolean(LEGACY_WEBVIEW, true)
-            .putBoolean(APPLIED, true)
-            .commit()
-        Log.i(TAG, "$PROPERTY is set; using the legacy renderers")
+        val editor = prefs.edit().putBoolean(APPLIED, true)
+        if (disableImpeller != null) {
+            editor.putBoolean(DISABLE_IMPELLER, disableImpeller)
+            if (disableImpeller) editor.putString(DISABLED_BY, "rom")
+        }
+        if (legacyWebView != null) {
+            editor.putBoolean(LEGACY_WEBVIEW, legacyWebView)
+        }
+        if (hybridOverlays != null) {
+            editor.putBoolean(HYBRID_OVERLAYS, hybridOverlays)
+        }
+        editor.commit()
+        Log.i(
+            TAG,
+            "applied ROM renderer preferences (disableImpeller=$disableImpeller " +
+                "legacyWebView=$legacyWebView hybridPluginOverlays=$hybridOverlays)",
+        )
     }
 }

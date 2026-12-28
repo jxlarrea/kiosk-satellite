@@ -15,5 +15,11 @@
   "aboutSystemInstalling": "Đang cài đặt…",
   "aboutSystemRestartHelp": "Thiết bị sẽ khởi động lại hai lần để cài đặt bản cập nhật và sẽ ngoại tuyến trong vài phút.",
   "aboutSystemManual": "Có bản dựng hệ thống mới",
-  "aboutSystemManualHelp": "Phiên bản {version} của bản dựng hệ thống Echo Dot mới phải được cài đặt thủ công, không qua cập nhật tự động."
+  "aboutSystemManualHelp": "Phiên bản {version} của bản dựng hệ thống Echo Dot mới phải được cài đặt thủ công, không qua cập nhật tự động.",
+  "aboutSystemRom": "ROM",
+  "aboutSystemBuildDate": "Ngày dựng",
+  "aboutSystemGuide": "Tài liệu",
+  "aboutSystemRestartSingleHelp": "Thiết bị sẽ khởi động lại để cài đặt bản cập nhật và sẽ ngoại tuyến trong vài phút.",
+  "aboutSystemRestartSeamlessHelp": "Bản cập nhật được cài đặt trong nền khi kiosk vẫn hoạt động, sau đó yêu cầu khởi động lại.",
+  "aboutSystemRestartNow": "Khởi động lại để hoàn tất"
 }

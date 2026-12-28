@@ -49,7 +49,15 @@ import '../managers/music_library/music_library_manager.dart'
 import '../managers/plugins/plugin_players.dart' show PluginPlayers;
 import '../managers/screen/adaptive_light_manager.dart' show followsLightEntity;
 import '../managers/service/service_manager.dart'
-    show batteryAdbHint, overlayAdbHint;
+    show
+        allFilesAdbHint,
+        batteryAdbHint,
+        deviceAdminAdbHint,
+        notificationAccessAdbHint,
+        overlayAdbHint,
+        uiGuardAdbHint,
+        usageAccessAdbHint,
+        writeSettingsAdbHint;
 import '../managers/settings/export_filename.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'brightness_curve_editor.dart';
@@ -2417,6 +2425,12 @@ class _CategoryContentState extends State<_CategoryContent> {
       onTap: onTap,
     );
     return [
+      if (container.systemUpdate.supported || device.romInfo != null)
+        _SystemAboutSection(
+          container: container,
+          githubMark: _githubMark,
+          onOpenLink: _openLink,
+        ),
       SectionHeading(supportText(context, 'App')),
       SettingsCard(
         children: [
@@ -4294,6 +4308,10 @@ class _CategoryContentState extends State<_CategoryContent> {
                 child: _UploadedApkRow(container: container),
               ),
             ],
+          ),
+        if (container.systemUpdate.supportsCustomUrl)
+          SettingsCard(
+            children: [_RomCustomUrlRow(container: container)],
           ),
         // Last: how to host a repository of your own, for whoever picked
         // Custom Repository above and wonders what goes in the folder.
@@ -10660,39 +10678,41 @@ class _DevicePermissionsTileState extends State<_DevicePermissionsTile>
           onGrant: BackgroundListening.requestBatteryUnrestricted,
           adbHint: perms?.batteryRequestable == false ? batteryAdbHint : null,
         ),
-        _row(
-          granted: perms?.camera,
-          needed: settings.get(cameraEnabled),
-          missingIcon: Icons.videocam_off_outlined,
-          title: devicePermissionDescriptions['camera']!.title,
-          held: devicePermissionDescriptions['camera']!.description,
-          missing: 'The camera is switched on and cannot be opened.',
-          idle:
-              'Needed by motion detection, camera snapshots and pages '
-              'that ask for the camera.',
-          onGrant: () => ensureOsPermission(Permission.camera),
-        ),
-        _row(
-          granted: perms?.bluetooth,
-          needed: settings.get(btproxyEnabled),
-          missingIcon: Icons.bluetooth_disabled_outlined,
-          title: devicePermissionDescriptions['bluetooth']!.title,
-          held: devicePermissionDescriptions['bluetooth']!.description,
-          // Name the actual blocker: the pair, the location grant, or the
-          // system-wide location switch (issues #240, #246; location gates
-          // Bluetooth scanning on every Android version).
-          missing: perms?.bluetoothPair == false
-              ? 'The Bluetooth proxy is switched on and cannot scan.'
-              : perms?.location == false
-              ? 'Bluetooth scanning needs the Location permission.'
-              : 'Location is off in the device settings, so Bluetooth '
-                    'scanning finds nothing.',
-          idle: 'Needed by the Bluetooth proxy to scan for devices.',
-          // On 12+ that is the "Nearby devices" pair; below it is the
-          // location permission (and the location switch), the gate scan
-          // results actually ride on there (issue #240).
-          onGrant: SystemPermissions.requestBluetooth,
-        ),
+        if (perms?.hasCamera != false)
+          _row(
+            granted: perms?.camera,
+            needed: settings.get(cameraEnabled),
+            missingIcon: Icons.videocam_off_outlined,
+            title: devicePermissionDescriptions['camera']!.title,
+            held: devicePermissionDescriptions['camera']!.description,
+            missing: 'The camera is switched on and cannot be opened.',
+            idle:
+                'Needed by motion detection, camera snapshots and pages '
+                'that ask for the camera.',
+            onGrant: () => ensureOsPermission(Permission.camera),
+          ),
+        if (perms?.hasBluetooth != false)
+          _row(
+            granted: perms?.bluetooth,
+            needed: settings.get(btproxyEnabled),
+            missingIcon: Icons.bluetooth_disabled_outlined,
+            title: devicePermissionDescriptions['bluetooth']!.title,
+            held: devicePermissionDescriptions['bluetooth']!.description,
+            // Name the actual blocker: the pair, the location grant, or the
+            // system-wide location switch (issues #240, #246; location gates
+            // Bluetooth scanning on every Android version).
+            missing: perms?.bluetoothPair == false
+                ? 'The Bluetooth proxy is switched on and cannot scan.'
+                : perms?.location == false
+                ? 'Bluetooth scanning needs the Location permission.'
+                : 'Location is off in the device settings, so Bluetooth '
+                      'scanning finds nothing.',
+            idle: 'Needed by the Bluetooth proxy to scan for devices.',
+            // On 12+ that is the "Nearby devices" pair; below it is the
+            // location permission (and the location switch), the gate scan
+            // results actually ride on there (issue #240).
+            onGrant: SystemPermissions.requestBluetooth,
+          ),
         _row(
           granted: perms?.notification,
           // The service's notification is part of every install's deal.
@@ -10741,6 +10761,9 @@ class _DevicePermissionsTileState extends State<_DevicePermissionsTile>
               "Needed to set the panel's real brightness rather than "
               'dimming the app window.',
           onGrant: () => _requestVia('writeSettings'),
+          adbHint: perms?.writeSettingsRequestable == false
+              ? writeSettingsAdbHint
+              : null,
         ),
         _row(
           granted: _uiGuard,
@@ -10757,6 +10780,7 @@ class _DevicePermissionsTileState extends State<_DevicePermissionsTile>
               'protects the screen.',
           action: 'Enable',
           onGrant: widget.container.kiosk.openUiGuardSettings,
+          adbHint: perms?.uiGuardRequestable == false ? uiGuardAdbHint : null,
         ),
         // Never marked needed: the Screen entity falls back to a dark
         // panel without it, which is a lesser version of
@@ -10773,6 +10797,9 @@ class _DevicePermissionsTileState extends State<_DevicePermissionsTile>
               'blacking it out.',
           action: 'Enable',
           onGrant: () => _requestVia('deviceAdmin'),
+          adbHint: perms?.deviceAdminRequestable == false
+              ? deviceAdminAdbHint
+              : null,
         ),
         // Same shape as Device admin: without it the File Manager still
         // works on the app's own folder, a lesser version of the feature
@@ -10788,6 +10815,7 @@ class _DevicePermissionsTileState extends State<_DevicePermissionsTile>
               'Lets the File Manager browse the shared storage instead of '
               'only the app folder.',
           onGrant: () => _requestVia('allFiles'),
+          adbHint: perms?.allFilesRequestable == false ? allFilesAdbHint : null,
         ),
         // Same shape again: without it the Foreground app sensor still
         // reports Kiosk Satellite itself, it just cannot name other apps.
@@ -10802,6 +10830,9 @@ class _DevicePermissionsTileState extends State<_DevicePermissionsTile>
               'Lets the Foreground app sensor name apps other than '
               'Kiosk Satellite.',
           onGrant: () => _requestVia('usageAccess'),
+          adbHint: perms?.usageAccessRequestable == false
+              ? usageAccessAdbHint
+              : null,
         ),
         // The Local Media Session player reads other apps' sessions
         // through it, so it counts as missing only while it is picked.
@@ -10816,6 +10847,9 @@ class _DevicePermissionsTileState extends State<_DevicePermissionsTile>
               'Playing cannot follow the apps playing on this device.',
           idle: 'Lets Now Playing follow the apps playing on this device.',
           onGrant: () => _requestVia('notificationAccess'),
+          adbHint: perms?.notificationAccessRequestable == false
+              ? notificationAccessAdbHint
+              : null,
         ),
         // Pages ask for this themselves when they need it, and Bluetooth
         // scanning cannot run without it on any Android version: the scan
@@ -13414,6 +13448,421 @@ class _RtspPageState extends State<_RtspPage> {
     return l10n(
       context,
     ).cameraDurationHours('${s ~/ 3600}', '${(s % 3600) ~/ 60}');
+  }
+}
+
+/// The System group at the top of Settings > About: ROM identity, attribution
+/// and OTA status, matching the remote admin's About > System card.
+class _SystemAboutSection extends StatefulWidget {
+  const _SystemAboutSection({
+    required this.container,
+    required this.githubMark,
+    required this.onOpenLink,
+  });
+
+  final AppContainer container;
+  final String githubMark;
+  final void Function(String url) onOpenLink;
+
+  @override
+  State<_SystemAboutSection> createState() => _SystemAboutSectionState();
+}
+
+class _SystemAboutSectionState extends State<_SystemAboutSection> {
+  bool _checking = false;
+  bool _acting = false;
+
+  Future<void> _checkNow() async {
+    if (_checking) return;
+    setState(() => _checking = true);
+    final res = await widget.container.commands.execute(
+      'checkSystemUpdateNow',
+      const {},
+    );
+    if (!mounted) return;
+    setState(() => _checking = false);
+    final data = res.data is Map ? res.data as Map : const {};
+    if (!res.ok || data['reachable'] == false) {
+      showToast(
+        context,
+        title: deviceText(context, 'Updates'),
+        message: supportText(
+          context,
+          'Update check failed. Can the device reach GitHub?',
+        ),
+        kind: ToastKind.error,
+      );
+    } else if (data['availableVersion'] == null) {
+      showToast(
+        context,
+        title: deviceText(context, 'Updates'),
+        message: supportText(context, 'You are on the latest version.'),
+      );
+    }
+  }
+
+  String _restartHelp(BuildContext context, String? rebootMode) {
+    final strings = l10n(context);
+    return switch (rebootMode) {
+      'single' => strings.aboutSystemRestartSingleHelp,
+      'seamless' => strings.aboutSystemRestartSeamlessHelp,
+      _ => strings.aboutSystemRestartHelp,
+    };
+  }
+
+  Future<void> _confirmAndInstall(String version, String notes) async {
+    final sys = widget.container.systemUpdate;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l10n(context).deviceInstallVersion(version)),
+        content: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 460, maxHeight: 360),
+          child: SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  notes.trim().isEmpty
+                      ? supportText(context, 'No release notes.')
+                      : notes.trim(),
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  _restartHelp(context, sys.rebootMode),
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(l10n(context).commonCancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(deviceText(context, 'Install')),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    setState(() => _acting = true);
+    final res = await widget.container.commands.execute(
+      'installSystemUpdate',
+      const {},
+    );
+    if (!mounted) return;
+    setState(() => _acting = false);
+    if (!res.ok) {
+      showToast(
+        context,
+        title: deviceText(context, 'Updates'),
+        message: l10n(context).aboutDownloadFailed(
+          res.error ?? supportText(context, 'device unreachable'),
+        ),
+        kind: ToastKind.error,
+      );
+    }
+  }
+
+  Future<void> _completeReboot() async {
+    setState(() => _acting = true);
+    final res = await widget.container.commands.execute(
+      'completeSystemUpdateReboot',
+      const {},
+    );
+    if (!mounted) return;
+    setState(() => _acting = false);
+    if (!res.ok) {
+      showToast(
+        context,
+        title: deviceText(context, 'Updates'),
+        message: l10n(context).aboutDownloadFailed(
+          res.error ?? supportText(context, 'device unreachable'),
+        ),
+        kind: ToastKind.error,
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final sys = widget.container.systemUpdate;
+    final rom = widget.container.device.romInfo;
+    final strings = l10n(context);
+    final maxTrailing = MediaQuery.sizeOf(context).width * .48;
+
+    Widget row(
+      String name,
+      String value, {
+      String? subtitle,
+      VoidCallback? onTap,
+    }) => ListTile(
+      title: Text(name),
+      subtitle: subtitle == null ? null : Text(subtitle),
+      trailing: ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: maxTrailing),
+        child: Text(
+          value,
+          textAlign: TextAlign.end,
+          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+            color: onTap == null ? null : Theme.of(context).colorScheme.primary,
+          ),
+        ),
+      ),
+      onTap: onTap,
+    );
+
+    return ListenableBuilder(
+      listenable: Listenable.merge([sys.status, sys.manual]),
+      builder: (context, _) {
+        final st = sys.status.value;
+        final manual = sys.manual.value;
+        final romName = rom?.name ?? sys.title;
+        final version = (st != null && st.current.isNotEmpty)
+            ? st.current
+            : rom?.version;
+        final repo = (rom?.repository?.isNotEmpty == true)
+            ? rom!.repository!
+            : (sys.repository ?? '');
+        final tiles = <Widget>[];
+
+        if (romName != null && romName.isNotEmpty) {
+          tiles.add(row(strings.aboutSystemRom, romName));
+        }
+        if (version != null && version.isNotEmpty) {
+          tiles.add(
+            row(
+              strings.aboutSystemVersion,
+              _checking ? supportText(context, 'Checking…') : version,
+              onTap: sys.supported && !_checking && st?.busy != true
+                  ? _checkNow
+                  : null,
+            ),
+          );
+        }
+        if (rom?.buildDate != null) {
+          tiles.add(row(strings.aboutSystemBuildDate, rom!.buildDate!));
+        }
+        if (sys.supported && st != null) {
+          final errText = st.error.isNotEmpty && !st.busy
+              ? strings.aboutDownloadFailed(st.error)
+              : null;
+          if (st.busy) {
+            final label = switch (st.state) {
+              'downloading' => strings.aboutDownloadProgress(
+                '${((st.progress ?? 0) * 100).round()}',
+              ),
+              'verifying' => strings.aboutSystemVerifying,
+              _ => strings.aboutSystemInstalling,
+            };
+            tiles.add(row(deviceText(context, 'Updates'), label));
+          } else if (st.rebootRequired) {
+            tiles.add(
+              SettingsRow(
+                title: Text(supportText(context, 'Update available')),
+                subtitle: errText == null ? null : Text(errText),
+                trailing: OutlinedButton(
+                  onPressed: _acting ? null : _completeReboot,
+                  child: Text(strings.aboutSystemRestartNow),
+                ),
+              ),
+            );
+          } else if (st.available) {
+            tiles.add(
+              SettingsRow(
+                title: Text(supportText(context, 'Update available')),
+                subtitle: errText == null ? null : Text(errText),
+                trailing: OutlinedButton(
+                  onPressed: _acting
+                      ? null
+                      : () => _confirmAndInstall(st.latest, st.notes),
+                  child: Text(strings.deviceInstallVersion(st.latest)),
+                ),
+              ),
+            );
+          } else if (manual != null) {
+            tiles.add(
+              row(
+                strings.aboutSystemManual,
+                deviceText(context, 'Open guide'),
+                subtitle: strings.aboutSystemManualHelp(manual.version),
+                onTap: () => widget.onOpenLink(manual.url),
+              ),
+            );
+          } else {
+            tiles.add(
+              row(
+                deviceText(context, 'Updates'),
+                supportText(context, 'Up to date'),
+                subtitle: errText,
+              ),
+            );
+          }
+        }
+        if (rom?.maintainer != null) {
+          tiles.add(
+            row(
+              supportText(context, 'Author'),
+              rom!.maintainer!,
+              onTap: rom.maintainerUrl == null
+                  ? null
+                  : () => widget.onOpenLink(rom.maintainerUrl!),
+            ),
+          );
+        }
+        if (rom?.website != null) {
+          tiles.add(
+            row(
+              supportText(context, 'Website'),
+              rom!.website!.replaceFirst(RegExp(r'^https?://'), ''),
+              onTap: () => widget.onOpenLink(rom.website!),
+            ),
+          );
+        }
+        if (rom?.guideUrl != null) {
+          tiles.add(
+            row(
+              strings.aboutSystemGuide,
+              deviceText(context, 'Open guide'),
+              onTap: () => widget.onOpenLink(rom!.guideUrl!),
+            ),
+          );
+        }
+        if (repo.isNotEmpty) {
+          final isGithub = repo.startsWith('https://github.com/');
+          final display = isGithub
+              ? repo.substring('https://github.com/'.length)
+              : repo.replaceFirst(RegExp(r'^https?://'), '');
+          tiles.add(
+            ListTile(
+              title: Text(supportText(context, 'Source code')),
+              trailing: ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: maxTrailing),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (isGithub) ...[
+                      SvgPicture.string(
+                        widget.githubMark,
+                        height: 15,
+                        colorFilter: ColorFilter.mode(
+                          Theme.of(context).colorScheme.onSurface,
+                          BlendMode.srcIn,
+                        ),
+                      ),
+                      const SizedBox(width: 5),
+                    ],
+                    Flexible(
+                      child: Text(
+                        display,
+                        style: Theme.of(context).textTheme.bodyMedium,
+                        textAlign: TextAlign.end,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              onTap: () => widget.onOpenLink(repo),
+            ),
+          );
+        }
+        if (rom?.license != null) {
+          tiles.add(row(supportText(context, 'License'), rom!.license!));
+        }
+        if (tiles.isEmpty) return const SizedBox.shrink();
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            SectionHeading(strings.aboutSystem),
+            SettingsCard(children: tiles),
+          ],
+        );
+      },
+    );
+  }
+}
+
+/// Optional custom release feed URL row on Settings > Device > Updates for a
+/// custom ROM updater that supports offline mirrors.
+class _RomCustomUrlRow extends StatefulWidget {
+  const _RomCustomUrlRow({required this.container});
+
+  final AppContainer container;
+
+  @override
+  State<_RomCustomUrlRow> createState() => _RomCustomUrlRowState();
+}
+
+class _RomCustomUrlRowState extends State<_RomCustomUrlRow> {
+  Future<void> _edit() async {
+    final current = widget.container.systemUpdate.status.value?.customUrl ?? '';
+    final controller = TextEditingController(text: current);
+    final next = await showDialog<String>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l10n(context).deviceRomUpdateUrlTitle),
+        content: TextField(
+          controller: controller,
+          decoration: const InputDecoration(
+            hintText: 'http://nas.local/rom-releases.json',
+          ),
+          autofocus: true,
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(l10n(context).commonCancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, controller.text.trim()),
+            child: Text(l10n(context).commonSave),
+          ),
+        ],
+      ),
+    );
+    controller.dispose();
+    if (next == null || !mounted) return;
+    final res = await widget.container.commands.execute(
+      'setSystemUpdateCustomUrl',
+      {'url': next},
+    );
+    if (!mounted) return;
+    if (!res.ok) {
+      showToast(
+        context,
+        title: l10n(context).deviceRomUpdateUrlTitle,
+        message: res.error,
+        kind: ToastKind.error,
+      );
+    } else {
+      setState(() {});
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final sys = widget.container.systemUpdate;
+    return ValueListenableBuilder(
+      valueListenable: sys.status,
+      builder: (context, st, _) {
+        final url = st?.customUrl ?? '';
+        return ListTile(
+          title: Text(l10n(context).deviceRomUpdateUrlTitle),
+          subtitle: Text(
+            url.isNotEmpty ? url : l10n(context).deviceRomUpdateUrlHelp,
+          ),
+          trailing: const Icon(Icons.edit_outlined),
+          onTap: _edit,
+        );
+      },
+    );
   }
 }
 

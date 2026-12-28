@@ -15,6 +15,7 @@ import '../../core/headless.dart';
 import '../../core/command_registry.dart';
 import '../../core/events.dart';
 import '../../core/manager.dart';
+import '../../core/rom_profile.dart';
 import '../settings/settings_manager.dart';
 import '../settings/definitions.dart' as defs;
 import '../update/uploaded_apk_support.dart';
@@ -57,6 +58,10 @@ class DeviceManager extends Manager {
 
   /// Empty until [init] reads it.
   String buildNumber = '';
+
+  /// Custom ROM metadata declared by `rom.json` or `ro.kiosk_satellite.rom.*`,
+  /// or null when running on stock Android without ROM metadata.
+  RomIdentityInfo? romInfo;
 
   /// Android API level, or null off Android. Worth reporting: most of what
   /// bites a kiosk on this platform is versioned by it, not by the marketing
@@ -215,6 +220,8 @@ class DeviceManager extends Manager {
       abis = List<String>.unmodifiable(android.supportedAbis);
       osVersion = 'Android ${android.version.release}';
       sdkInt = android.version.sdkInt;
+      final romProfile = await RomChannel.readProfile();
+      romInfo = romProfile.rom;
     } else if (Platform.isIOS) {
       final ios = await deviceInfo.iosInfo;
       model = ios.utsname.machine;
@@ -994,6 +1001,7 @@ class DeviceManager extends Manager {
       'package': packageName,
       'webviewPackage': details.webviewPackage,
       'webviewVersion': details.webviewVersion,
+      if (romInfo != null) 'rom': romInfo!.toJson(),
     };
   }
 }

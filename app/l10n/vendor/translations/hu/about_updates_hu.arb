@@ -15,5 +15,11 @@
   "aboutSystemInstalling": "Telepítés…",
   "aboutSystemRestartHelp": "Az eszköz a frissítés telepítéséhez kétszer újraindul, és néhány percig offline lesz.",
   "aboutSystemManual": "Új rendszerkép érhető el",
-  "aboutSystemManualHelp": "Az új Echo Dot rendszerkép {version} verziója kézzel telepíthető, nem frissítésként."
+  "aboutSystemManualHelp": "Az új Echo Dot rendszerkép {version} verziója kézzel telepíthető, nem frissítésként.",
+  "aboutSystemRom": "ROM",
+  "aboutSystemBuildDate": "Build dátuma",
+  "aboutSystemGuide": "Dokumentáció",
+  "aboutSystemRestartSingleHelp": "Az eszköz a frissítés telepítéséhez újraindul, és néhány percig offline lesz.",
+  "aboutSystemRestartSeamlessHelp": "A frissítés a háttérben települ, miközben a kioszk tovább működik, majd újraindítást kér.",
+  "aboutSystemRestartNow": "Újraindítás a befejezéshez"
 }

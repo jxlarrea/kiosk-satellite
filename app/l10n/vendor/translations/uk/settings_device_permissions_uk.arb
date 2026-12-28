@@ -59,5 +59,11 @@
   "deviceNotificationAccess": "Доступ до сповіщень",
   "deviceNotificationAccessHeld": "«Зараз грає» може стежити за застосунками, які відтворюють медіа на цьому пристрої.",
   "deviceNotificationAccessMissing": "Без цього Android не показує медіасеансів, тому «Зараз грає» не може стежити за застосунками, які відтворюють медіа на цьому пристрої.",
-  "deviceNotificationAccessIdle": "Дає змогу «Зараз грає» стежити за застосунками, які відтворюють медіа на цьому пристрої."
+  "deviceNotificationAccessIdle": "Дає змогу «Зараз грає» стежити за застосунками, які відтворюють медіа на цьому пристрої.",
+  "deviceWriteSettingsAdb": "Цей пристрій не має відповідного екрана налаштувань. Надайте його через adb: adb shell appops set me.jxl.kiosk_satellite WRITE_SETTINGS allow",
+  "deviceAllFilesAdb": "Цей пристрій не має відповідного екрана налаштувань. Надайте його через adb: adb shell appops set me.jxl.kiosk_satellite MANAGE_EXTERNAL_STORAGE allow",
+  "deviceUsageAccessAdb": "Цей пристрій не має відповідного екрана налаштувань. Надайте його через adb: adb shell appops set me.jxl.kiosk_satellite GET_USAGE_STATS allow",
+  "deviceNotificationAccessAdb": "Цей пристрій не має відповідного екрана налаштувань. Надайте його через adb: adb shell cmd notification allow_listener me.jxl.kiosk_satellite/.MediaSessionListener",
+  "deviceAdminAdb": "Цей пристрій не має відповідного екрана налаштувань. Надайте його через adb: adb shell dpm set-active-admin me.jxl.kiosk_satellite/.KioskAdminReceiver",
+  "deviceUiGuardAdb": "Цей пристрій не має відповідного екрана налаштувань. Надайте його через adb: adb shell settings put secure enabled_accessibility_services me.jxl.kiosk_satellite/me.jxl.kiosk_satellite.KioskAccessibilityService"
 }

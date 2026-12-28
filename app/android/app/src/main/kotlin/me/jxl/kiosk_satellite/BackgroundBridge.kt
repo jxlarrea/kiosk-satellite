@@ -516,9 +516,17 @@ class BackgroundBridge(
                 "canRequestBringToFront" -> result.success(resolves(overlayIntent()))
                 "canRequestBatteryUnrestricted" ->
                     result.success(resolves(batteryIntent()))
+                "permissionCapabilities" -> result.success(permissionCapabilities())
                 "isHeadless" -> result.success(Headless.active(context))
                 "volumeClaim" -> result.success(
-                    Headless.active(context) && Headless.volumeClaim,
+                    (Headless.active(context) || RomProfile.current.buttons.volumeClaim) &&
+                        Headless.volumeClaim,
+                )
+                "romButtons" -> result.success(
+                    Headless.active(context) ||
+                        Headless.actionBroadcast ||
+                        Headless.volumeClaim ||
+                        RomProfile.current.buttons.privacyBroadcast,
                 )
                 "pryon" -> result.success(PryonService.available)
                 "bringToFront" -> result.success(bringToFront())
@@ -1572,6 +1580,61 @@ class BackgroundBridge(
         intent.resolveActivity(context.packageManager) != null
     } catch (_: Exception) {
         false
+    }
+
+    /**
+     * Which special-access Settings screens exist on this ROM and which
+     * hardware features the ROM declares, so stripped custom ROMs show ADB
+     * hints instead of non-functional Grant buttons and omit inapplicable
+     * hardware permission rows.
+     */
+    private fun permissionCapabilities(): Map<String, Boolean> {
+        val pkgUri = Uri.parse("package:${context.packageName}")
+        val pm = context.packageManager
+        val writeSettings = resolves(
+            Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS, pkgUri),
+        ) || resolves(Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS))
+        val allFiles = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            resolves(Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, pkgUri)) ||
+                resolves(Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION))
+        } else {
+            true
+        }
+        val usageAccess = resolves(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS, pkgUri)) ||
+            resolves(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS))
+        val notificationAccess = resolves(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+        val deviceAdmin = resolves(
+            Intent(DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN).putExtra(
+                DevicePolicyManager.EXTRA_DEVICE_ADMIN,
+                ComponentName(context, KioskAdminReceiver::class.java),
+            ),
+        )
+        val uiGuard = resolves(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+        val locationSettings = resolves(Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS))
+        val hasCamera = try {
+            pm.hasSystemFeature(PackageManager.FEATURE_CAMERA_ANY)
+        } catch (_: Exception) {
+            true
+        }
+        val hasBluetooth = try {
+            pm.hasSystemFeature(PackageManager.FEATURE_BLUETOOTH_LE) ||
+                pm.hasSystemFeature(PackageManager.FEATURE_BLUETOOTH)
+        } catch (_: Exception) {
+            true
+        }
+        return mapOf(
+            "overlay" to resolves(overlayIntent()),
+            "battery" to resolves(batteryIntent()),
+            "writeSettings" to writeSettings,
+            "allFiles" to allFiles,
+            "usageAccess" to usageAccess,
+            "notificationAccess" to notificationAccess,
+            "deviceAdmin" to deviceAdmin,
+            "uiGuard" to uiGuard,
+            "locationSettings" to locationSettings,
+            "hasCamera" to hasCamera,
+            "hasBluetooth" to hasBluetooth,
+        )
     }
 
     /** Open a settings screen; false when the device has none for it. */

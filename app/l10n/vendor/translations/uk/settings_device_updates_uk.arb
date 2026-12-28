@@ -71,5 +71,7 @@
   "settingAndroidUpdateWindowStartTitle": "Встановлювати з",
   "settingAndroidUpdateWindowStartDescription": "Локальний час початку щоденного вікна для встановлення й перезапуску.",
   "settingAndroidUpdateWindowEndTitle": "Встановлювати до",
-  "settingAndroidUpdateWindowEndDescription": "Локальний час завершення вікна. Вікно, що переходить через північ, закінчується наступного дня."
+  "settingAndroidUpdateWindowEndDescription": "Локальний час завершення вікна. Вікно, що переходить через північ, закінчується наступного дня.",
+  "deviceRomUpdateUrlTitle": "URL каналу оновлень ROM",
+  "deviceRomUpdateUrlHelp": "Власна URL-адреса стрічки випусків для оновлень ROM в автономній мережі. Залиште порожнім для стандартного джерела ROM."
 }

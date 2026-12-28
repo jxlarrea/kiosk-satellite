@@ -580,6 +580,9 @@ class DeviceDetails(
      * 100% with both at zero, so it counts as absent.
      */
     private fun battery(): Map<String, Any?>? {
+        if (RomProfile.current.hardware.hasBattery == false) {
+            return mapOf("present" to false, "level" to null, "temp" to null)
+        }
         val intent = try {
             context.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
         } catch (e: Exception) {
@@ -721,6 +724,7 @@ class DeviceDetails(
         "model" to Build.MODEL,
         "androidBuild" to Build.DISPLAY,
         "fingerprint" to Build.FINGERPRINT,
+        "rom" to RomProfile.current.rom?.takeIf { it.hasAny }?.toMap(),
         "ram" to ram(),
         "storage" to storage(),
         "screen" to screen(),
@@ -1319,14 +1323,16 @@ class DeviceDetails(
                 .getMethod("get", String::class.java, String::class.java)
                 .invoke(null, "debug.ks.video_platform_view", "") as String
         }.getOrDefault("") == "1"
+        val romForced = RomProfile.current.hardware.platformVideoFirst == true
         val exynos = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
             Build.SOC_MANUFACTURER.equals("Samsung", ignoreCase = true)
         val pixel = Build.MANUFACTURER.equals("Google", ignoreCase = true) &&
             Build.MODEL.startsWith("Pixel", ignoreCase = true)
-        val first = forced || exynos || pixel
+        val first = forced || romForced || exynos || pixel
         if (first) {
             val reason = when {
                 forced -> "forced"
+                romForced -> "ROM profile"
                 exynos -> "Exynos ${Build.SOC_MODEL}"
                 else -> Build.MODEL
             }

@@ -71,5 +71,7 @@
   "settingAndroidUpdateWindowStartTitle": "安装开始时间",
   "settingAndroidUpdateWindowStartDescription": "每天允许安装并重启的时间段开始的本地时间。",
   "settingAndroidUpdateWindowEndTitle": "安装结束时间",
-  "settingAndroidUpdateWindowEndDescription": "时间段结束的本地时间。跨过午夜的时间段在次日结束。"
+  "settingAndroidUpdateWindowEndDescription": "时间段结束的本地时间。跨过午夜的时间段在次日结束。",
+  "deviceRomUpdateUrlTitle": "ROM 更新源地址",
+  "deviceRomUpdateUrlHelp": "用于离线网络下获取 ROM 更新的自定义发布源地址。留空则使用 ROM 的默认更新源。"
 }

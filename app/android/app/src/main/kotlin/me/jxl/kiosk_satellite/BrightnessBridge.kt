@@ -153,13 +153,21 @@ class BrightnessBridge(
     init {
         reportedMax = configInt("config_screenBrightnessSettingMaximum")
         frameworkMax = frameworkInt("BRIGHTNESS_ON")
+        val reportedMin = configInt("config_screenBrightnessSettingMinimum")
+        val hw = RomProfile.current.hardware
+        val romScale = BrightnessScale.rom(
+            hw.brightnessMin,
+            hw.brightnessMax,
+            reportedMin,
+            reportedMax,
+        )
         val known = BrightnessScale.known(Build.MANUFACTURER, Build.MODEL)
         val overstated = BrightnessScale.overstates(
             reportedMax, Build.MANUFACTURER, Build.VERSION.SDK_INT,
         )
-        fixed = known != null || overstated
-        scale = known ?: BrightnessScale.of(
-            configInt("config_screenBrightnessSettingMinimum"),
+        fixed = (romScale != null && hw.brightnessMax != null) || known != null || overstated
+        scale = romScale ?: known ?: BrightnessScale.of(
+            reportedMin,
             if (overstated) BrightnessScale.default.max else reportedMax,
         )
         channel.setMethodCallHandler { call, result ->
@@ -172,13 +180,26 @@ class BrightnessBridge(
                 "range" -> result.success(range())
                 "canWrite" -> result.success(canWrite())
                 "requestWrite" -> {
-                    context.startActivity(
-                        Intent(
-                            Settings.ACTION_MANAGE_WRITE_SETTINGS,
-                            Uri.parse("package:${context.packageName}"),
-                        ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-                    )
-                    result.success(null)
+                    val opened = try {
+                        context.startActivity(
+                            Intent(
+                                Settings.ACTION_MANAGE_WRITE_SETTINGS,
+                                Uri.parse("package:${context.packageName}"),
+                            ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                        )
+                        true
+                    } catch (_: Exception) {
+                        try {
+                            context.startActivity(
+                                Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS)
+                                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                            )
+                            true
+                        } catch (_: Exception) {
+                            false
+                        }
+                    }
+                    result.success(opened)
                 }
                 else -> result.notImplemented()
             }

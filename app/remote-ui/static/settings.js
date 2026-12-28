@@ -1988,6 +1988,11 @@ kioskText('Lockdown Mode makes the dashboard non-interactive, arms every ' +
 
     const paint = (all) => {
       for (const { spec, row, info, state } of rendered) {
+        if (spec.feature && all[spec.feature] === false) {
+          row.style.display = 'none';
+          continue;
+        }
+        row.style.display = '';
         const ok = all[spec.key] === true;
         const unknownState = all[spec.key] === undefined;
         // A spec text may be a function of the full payload (the Bluetooth

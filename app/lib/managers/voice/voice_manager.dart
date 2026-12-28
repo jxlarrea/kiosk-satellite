@@ -12,6 +12,7 @@ import '../../core/command_registry.dart';
 import '../../core/events.dart';
 import '../../core/headless.dart';
 import '../../core/manager.dart';
+import '../../core/rom_profile.dart';
 import '../../l10n/generated/ui_strings.dart';
 import '../btproxy/bt_proxy_manager.dart';
 import '../analytics/usage_counters.dart';
@@ -736,6 +737,12 @@ class VoiceManager extends Manager implements CompanionVoice {
             }
             if (!enabled) {
               return const CommandResult.fail('Voice Satellite is off');
+            }
+            final privacy = RomChannel.privacy.value;
+            if (!muted && privacy.micHardwareLocked && privacy.micMuted) {
+              return const CommandResult.fail(
+                'the hardware microphone switch is muted',
+              );
             }
             await _settings.set(defs.voiceMute, muted, source: 'command');
             return CommandResult.ok(muted);

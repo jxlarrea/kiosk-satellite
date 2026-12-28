@@ -15,5 +15,11 @@
   "aboutSystemInstalling": "Installation…",
   "aboutSystemRestartHelp": "L'appareil redémarre deux fois pour installer la mise à jour et reste hors ligne quelques minutes.",
   "aboutSystemManual": "Nouvelle image disponible",
-  "aboutSystemManualHelp": "La version {version} de la nouvelle image de l'Echo Dot s'installe à la main, pas comme une mise à jour."
+  "aboutSystemManualHelp": "La version {version} de la nouvelle image de l'Echo Dot s'installe à la main, pas comme une mise à jour.",
+  "aboutSystemRom": "ROM",
+  "aboutSystemBuildDate": "Date de compilation",
+  "aboutSystemGuide": "Documentation",
+  "aboutSystemRestartSingleHelp": "L'appareil redémarre pour installer la mise à jour et reste hors ligne quelques minutes.",
+  "aboutSystemRestartSeamlessHelp": "La mise à jour s'installe en arrière-plan pendant que le kiosque continue de fonctionner, puis demande à redémarrer.",
+  "aboutSystemRestartNow": "Redémarrer pour terminer"
 }

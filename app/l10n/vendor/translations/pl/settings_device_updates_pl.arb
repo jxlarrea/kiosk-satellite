@@ -71,5 +71,7 @@
   "settingAndroidUpdateWindowStartTitle": "Instaluj od",
   "settingAndroidUpdateWindowStartDescription": "Godzina (czas lokalny) otwarcia codziennego okna instalacji i ponownego uruchomienia.",
   "settingAndroidUpdateWindowEndTitle": "Instaluj do",
-  "settingAndroidUpdateWindowEndDescription": "Godzina (czas lokalny) zamknięcia okna. Okno obejmujące północ kończy się następnego dnia."
+  "settingAndroidUpdateWindowEndDescription": "Godzina (czas lokalny) zamknięcia okna. Okno obejmujące północ kończy się następnego dnia.",
+  "deviceRomUpdateUrlTitle": "Adres URL kanału aktualizacji ROM",
+  "deviceRomUpdateUrlHelp": "Niestandardowy adres URL kanału wydań do aktualizacji ROM w sieci offline. Pozostaw puste, aby użyć domyślnego kanału ROM."
 }

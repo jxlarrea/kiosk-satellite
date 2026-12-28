@@ -16,6 +16,7 @@ import android.util.Log
 import android.view.KeyEvent
 import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodChannel
+import me.jxl.kiosk.rom.RomContract
 
 /**
  * Button presses on a device without a screen, from [HeadlessKeyService] to
@@ -62,8 +63,10 @@ object HardwareKeys {
 
     fun attach(context: Context, messenger: BinaryMessenger) {
         audio = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+        val headless = Headless.active(context)
+        val romButtons = RomProfile.current.buttons
         // Listed in Accessibility settings only where it has a job.
-        if (Headless.active(context)) {
+        if (headless) {
             if (Headless.actionBroadcast) {
                 // An earlier version may have enabled the service: both
                 // would hand over every press, so it goes.
@@ -75,6 +78,16 @@ object HardwareKeys {
             watchMicMute(context)
             BiscuitVolumeButtons.attach(context) { direction ->
                 main.post { channel?.invokeMethod("volumeKey", mapOf("direction" to direction)) }
+            }
+        } else {
+            if (Headless.actionBroadcast) watchActionButton(context)
+            if (romButtons.privacyBroadcast || Headless.actionBroadcast) watchMicMute(context)
+            if (Headless.volumeClaim) {
+                BiscuitVolumeButtons.attach(context) { direction ->
+                    main.post {
+                        channel?.invokeMethod("volumeKey", mapOf("direction" to direction))
+                    }
+                }
             }
         }
         channel = MethodChannel(messenger, CHANNEL).apply {
@@ -154,45 +167,59 @@ object HardwareKeys {
      * the accessibility service's keys.
      */
     private fun watchActionButton(context: Context) {
-        context.registerReceiver(
-            object : BroadcastReceiver() {
-                override fun onReceive(context: Context, intent: Intent) {
-                    val at = intent.getLongExtra("eventTime", SystemClock.uptimeMillis())
-                    val action = if (intent.getBooleanExtra("down", false)) {
-                        KeyEvent.ACTION_DOWN
-                    } else {
-                        KeyEvent.ACTION_UP
-                    }
-                    onKey(KeyEvent(at, at, action, KeyEvent.KEYCODE_HELP, 0))
+        val filter = IntentFilter().apply {
+            addAction(BISCUIT_ACTION_BUTTON)
+            addAction(RomContract.ACTION_BUTTON_BROADCAST)
+            addAction(RomContract.ACTION_BUTTON_EVENT)
+        }
+        val receiver = object : BroadcastReceiver() {
+            override fun onReceive(context: Context, intent: Intent) {
+                val at = intent.getLongExtra("eventTime", SystemClock.uptimeMillis())
+                val action = if (intent.getBooleanExtra("down", false)) {
+                    KeyEvent.ACTION_DOWN
+                } else {
+                    KeyEvent.ACTION_UP
                 }
-            },
-            IntentFilter(BISCUIT_ACTION_BUTTON),
-        )
+                val code = intent.getIntExtra("keyCode", KeyEvent.KEYCODE_HELP)
+                onKey(KeyEvent(at, at, action, code, 0))
+            }
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            context.registerReceiver(receiver, filter, Context.RECEIVER_EXPORTED)
+        } else {
+            context.registerReceiver(receiver, filter)
+        }
         broadcastButtons = true
     }
 
     private fun watchMicMute(context: Context) {
-        val filter = IntentFilter(BISCUIT_MIC_MUTE_CHANGED)
-        if (Build.VERSION.SDK_INT >= 28) {
-            filter.addAction(AudioManager.ACTION_MICROPHONE_MUTE_CHANGED)
+        val filter = IntentFilter(BISCUIT_MIC_MUTE_CHANGED).apply {
+            addAction(RomContract.ACTION_MIC_MUTE_CHANGED)
+            if (Build.VERSION.SDK_INT >= 28) {
+                addAction(AudioManager.ACTION_MICROPHONE_MUTE_CHANGED)
+            }
         }
-        context.registerReceiver(
-            object : BroadcastReceiver() {
-                override fun onReceive(context: Context, intent: Intent) {
-                    // The ROM's broadcast is sticky: registering replays
-                    // the last change, and at start the setting is what
-                    // Dart pushes, not what happened before.
-                    if (isInitialStickyBroadcast) return
-                    val muted = if (intent.hasExtra(BISCUIT_EXTRA_MUTED)) {
+        val receiver = object : BroadcastReceiver() {
+            override fun onReceive(context: Context, intent: Intent) {
+                // The ROM's broadcast is sticky: registering replays
+                // the last change, and at start the setting is what
+                // Dart pushes, not what happened before.
+                if (isInitialStickyBroadcast) return
+                val muted = when {
+                    intent.hasExtra(BISCUIT_EXTRA_MUTED) ->
                         intent.getBooleanExtra(BISCUIT_EXTRA_MUTED, false)
-                    } else {
-                        audio?.isMicrophoneMute ?: return
-                    }
-                    channel?.invokeMethod("micMute", mapOf("muted" to muted))
+                    intent.hasExtra("muted") ->
+                        intent.getBooleanExtra("muted", false)
+                    else -> audio?.isMicrophoneMute ?: return
                 }
-            },
-            filter,
-        )
+                channel?.invokeMethod("micMute", mapOf("muted" to muted))
+            }
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            context.registerReceiver(receiver, filter, Context.RECEIVER_EXPORTED)
+        } else {
+            context.registerReceiver(receiver, filter)
+        }
     }
 
     /** What the Echo Dot's LineageOS framework broadcasts when its

@@ -77,6 +77,14 @@ class SystemUpdateManager extends Manager {
 
   bool get supported => _source != null;
 
+  String? get title => _source?.title;
+
+  String? get repository => _source?.repository;
+
+  String? get rebootMode => status.value?.rebootMode ?? _source?.rebootMode;
+
+  bool get supportsCustomUrl => _source?.supportsCustomUrl == true;
+
   Timer? _timer;
 
   static Future<SystemUpdateSource?> _detectSource() async {
@@ -89,6 +97,8 @@ class SystemUpdateManager extends Manager {
         );
       case 'echo':
         return EchoSystemUpdateSource();
+      case 'rom':
+        return CustomRomSystemUpdateSource.fromChannel();
     }
     return null;
   }
@@ -169,6 +179,52 @@ class SystemUpdateManager extends Manager {
             return const CommandResult.ok(true);
           },
         ),
+      )
+      ..register(
+        Command(
+          name: 'completeSystemUpdateReboot',
+          description:
+              'Reboot to finish applying a seamless A/B system update once '
+              'state is reboot_required',
+          handler: (_) async {
+            if (!supported) return _unsupported();
+            await refresh();
+            final s = status.value;
+            if (s == null) return _noAnswer();
+            if (!s.rebootRequired) {
+              return CommandResult.fail('no pending update reboot');
+            }
+            if (!await completeReboot()) {
+              return CommandResult.fail('the restart did not start');
+            }
+            return const CommandResult.ok(true);
+          },
+        ),
+      )
+      ..register(
+        Command(
+          name: 'setSystemUpdateCustomUrl',
+          description:
+              'Set or clear the custom release feed URL on a ROM updater '
+              'that supports offline mirrors',
+          params: const {'url': 'the feed URL, or empty to reset'},
+          handler: (p) async {
+            final source = _source;
+            if (source == null) return _unsupported();
+            if (!source.supportsCustomUrl) {
+              return CommandResult.fail(
+                'this ROM updater does not support a custom feed URL',
+              );
+            }
+            final url = '${p['url'] ?? ''}'.trim();
+            final ok = await source.setCustomUrl(url);
+            if (!ok) {
+              return CommandResult.fail('the ROM updater rejected the URL');
+            }
+            await refresh();
+            return const CommandResult.ok(true);
+          },
+        ),
       );
     final source = _source;
     if (source == null) return;
@@ -191,6 +247,8 @@ class SystemUpdateManager extends Manager {
 
   Map<String, Object?> _json(SystemUpdateStatus s) {
     final m = manual.value;
+    final rebootMode = s.rebootMode ?? _source?.rebootMode;
+    final supportsCustomUrl = _source?.supportsCustomUrl == true;
     return {
       ...s.toJson(),
       'title': _source?.title,
@@ -198,6 +256,8 @@ class SystemUpdateManager extends Manager {
       'manualVersion': m?.version,
       'manualNotes': m?.notes,
       'manualUrl': m?.url,
+      'rebootMode': ?rebootMode,
+      if (supportsCustomUrl) 'supportsCustomUrl': true,
     };
   }
 
@@ -262,6 +322,19 @@ class SystemUpdateManager extends Manager {
       return started;
     } catch (e) {
       log.warn(name, 'install failed: $e');
+      return false;
+    }
+  }
+
+  Future<bool> completeReboot() async {
+    final source = _source;
+    if (source == null) return false;
+    try {
+      final started = await source.completeReboot();
+      log.info(name, 'reboot ${started ? 'started' : 'refused'}');
+      return started;
+    } catch (e) {
+      log.warn(name, 'reboot failed: $e');
       return false;
     }
   }

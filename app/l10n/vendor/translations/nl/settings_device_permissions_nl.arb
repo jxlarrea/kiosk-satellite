@@ -59,5 +59,11 @@
   "deviceNotificationAccess": "Meldingentoegang",
   "deviceNotificationAccessHeld": "Speelt nu kan de apps volgen die media afspelen op dit apparaat.",
   "deviceNotificationAccessMissing": "Zonder deze toestemming toont Android geen mediasessies. Speelt nu kan de apps die media afspelen op dit apparaat dan niet volgen.",
-  "deviceNotificationAccessIdle": "Hiermee kan Speelt nu de apps volgen die media afspelen op dit apparaat."
+  "deviceNotificationAccessIdle": "Hiermee kan Speelt nu de apps volgen die media afspelen op dit apparaat.",
+  "deviceWriteSettingsAdb": "Dit apparaat heeft hiervoor geen instellingenscherm. Verleen de toestemming via adb: adb shell appops set me.jxl.kiosk_satellite WRITE_SETTINGS allow",
+  "deviceAllFilesAdb": "Dit apparaat heeft hiervoor geen instellingenscherm. Verleen de toestemming via adb: adb shell appops set me.jxl.kiosk_satellite MANAGE_EXTERNAL_STORAGE allow",
+  "deviceUsageAccessAdb": "Dit apparaat heeft hiervoor geen instellingenscherm. Verleen de toestemming via adb: adb shell appops set me.jxl.kiosk_satellite GET_USAGE_STATS allow",
+  "deviceNotificationAccessAdb": "Dit apparaat heeft hiervoor geen instellingenscherm. Verleen de toestemming via adb: adb shell cmd notification allow_listener me.jxl.kiosk_satellite/.MediaSessionListener",
+  "deviceAdminAdb": "Dit apparaat heeft hiervoor geen instellingenscherm. Verleen de toestemming via adb: adb shell dpm set-active-admin me.jxl.kiosk_satellite/.KioskAdminReceiver",
+  "deviceUiGuardAdb": "Dit apparaat heeft hiervoor geen instellingenscherm. Verleen de toestemming via adb: adb shell settings put secure enabled_accessibility_services me.jxl.kiosk_satellite/me.jxl.kiosk_satellite.KioskAccessibilityService"
 }

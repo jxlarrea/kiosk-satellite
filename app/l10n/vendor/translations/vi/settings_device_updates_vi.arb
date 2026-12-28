@@ -71,5 +71,7 @@
   "settingAndroidUpdateWindowStartTitle": "Cài đặt từ",
   "settingAndroidUpdateWindowStartDescription": "Giờ địa phương bắt đầu khung giờ hằng ngày để cài đặt và khởi động lại.",
   "settingAndroidUpdateWindowEndTitle": "Cài đặt đến",
-  "settingAndroidUpdateWindowEndDescription": "Giờ địa phương kết thúc khung giờ. Khung giờ qua nửa đêm sẽ kết thúc vào ngày hôm sau."
+  "settingAndroidUpdateWindowEndDescription": "Giờ địa phương kết thúc khung giờ. Khung giờ qua nửa đêm sẽ kết thúc vào ngày hôm sau.",
+  "deviceRomUpdateUrlTitle": "URL nguồn cập nhật ROM",
+  "deviceRomUpdateUrlHelp": "URL nguồn phát hành tùy chỉnh để cập nhật ROM trên mạng ngoại tuyến. Để trống để dùng nguồn mặc định của ROM."
 }

@@ -38675,5 +38675,89 @@
     "translation": "aec3c1ee95d3faa16d6c04eb4fe7b630ca103b0bd6a5c8195de8c81ffb2a6dc2",
     "author": "Xavier Larrea",
     "ownerAuthored": true
+  },
+  "aboutSystemRestartNow": {
+    "source": "f4eb71396be19c2f034f412af094bb044e580efefad7d36d88edc12ef4bf3caa",
+    "translation": "bce9a090eb3b8ea1d4f4eba0418c150f69025226f1403f252cf534b4c0643e03",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "deviceNotificationAccessAdb": {
+    "source": "bd858b13a20693c7c0ce75dc573c5fc8e110eff33a61ceb0689ecd78863819d0",
+    "translation": "ca68b4b1d538c62c770976c7638994cfa9d65f485480012d1c1f7682d75968f6",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "deviceRomUpdateUrlTitle": {
+    "source": "ad301bacd777f3b340588285d059f81c6b9a0317abe22c48dc418c7edee8f778",
+    "translation": "b3eb4440a5e28cda6522875f144b9f6320c661fefa5bd512a6ce0a9f8643e91c",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "deviceUiGuardAdb": {
+    "source": "bf52e302a2b42d2f8f06da08e075b48d938d18a2ea5ecbee9dd9b71879df7b35",
+    "translation": "b39452d98b5a7f49b39b6eb460b8d0341c38f28f0cb5fef85faa21cf6707a354",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "aboutSystemRom": {
+    "source": "6597a28b3e9f051cce9e9c72d5d7dc8553c701b772e4dd40105e1f500b55fb7a",
+    "translation": "2e33d39c6d1e08f6be4001e8347a1b06d496d8529e709f965d2a21ca5b427a88",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "deviceUsageAccessAdb": {
+    "source": "1dbda1cb0d6dbb711680b3ec853f0740ed624b5692d6029c0346abba0f041550",
+    "translation": "74b6346a0de3545583b031bb97367ceed4dc32e1b12a2240ef8c015491fc9868",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "aboutSystemRestartSeamlessHelp": {
+    "source": "67dd13a4bafe5b6e0f268c5c07faedda8b9991c100ffb1c1e8ac708794858c32",
+    "translation": "52eb294a38153d1a73ecb405208089e0d6bcbf8b3f0db3fad9cf7d2375b63279",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "aboutSystemRestartSingleHelp": {
+    "source": "1799c1c34c97813241a6eabd9c4b79735450a5367430c93153b029206d426b0c",
+    "translation": "66085aba9a504ca3cbd5e62ef553df0647388f2cfedf0be85a053e1a8b3588cc",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "aboutSystemGuide": {
+    "source": "ac98eb88b233cbdf4e28aa174e4b76a9a8901f868805e5cab2dd90351ef07756",
+    "translation": "c2ec0b49f5bf46cb66c556a4cfec1c55606d9e255113917525d9f44bc88d2ffa",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "deviceAllFilesAdb": {
+    "source": "d77cb4f036dcaa3f75a5b54f8fb066426bfe95ed00ea32d3ef9ef4ed605b3ecf",
+    "translation": "5005a350f1be33d1c231e4cc0fce2456edb033bcbb63121a71fa53158155933a",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "deviceWriteSettingsAdb": {
+    "source": "e6c6059b433cf38f06a7ee6867f47f7967b53d730bc121879b3e396b9bf468e4",
+    "translation": "182562fb9a3861a1c4bfd1aaaec322fce3dc6d9d02ff876e44efbe6427cf62ee",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "deviceAdminAdb": {
+    "source": "823bbc20199adda64bd3525cb905ec3803936ed4ec8d29ce0e3218eaa25df433",
+    "translation": "f54d3df4e448d174e1eb3290d8dd0eb41c35397708da0db4f0da858ef2bb6b77",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "aboutSystemBuildDate": {
+    "source": "bd38ed4aa9cb3b9a9343f75ba2c58a265a6c2b43a217641697f2fdae1b7ebb41",
+    "translation": "00602406dcacdd68ee4f1b1a835103ad0f718cb94e6d8d1b9079f3a6c1882580",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "deviceRomUpdateUrlHelp": {
+    "source": "98b9412641a46ef0090f6bbc69e60e71eb1d20496f6b4e62734a78aebf13da63",
+    "translation": "17d04407f7fc746df2cf634c8a66d1b19a84fac6f485e3dd11a19c1f6308e6d1",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
   }
 }

@@ -15,5 +15,11 @@
   "aboutSystemInstalling": "Wird installiert ...",
   "aboutSystemRestartHelp": "Das Gerät startet zur Installation des Updates zweimal neu und ist dabei einige Minuten offline.",
   "aboutSystemManual": "Neues Image verfügbar",
-  "aboutSystemManualHelp": "Version {version} des neuen Echo-Dot-Images wird von Hand installiert, nicht als Update."
+  "aboutSystemManualHelp": "Version {version} des neuen Echo-Dot-Images wird von Hand installiert, nicht als Update.",
+  "aboutSystemRom": "ROM",
+  "aboutSystemBuildDate": "Build-Datum",
+  "aboutSystemGuide": "Dokumentation",
+  "aboutSystemRestartSingleHelp": "Das Gerät startet zur Installation des Updates neu und ist dabei einige Minuten offline.",
+  "aboutSystemRestartSeamlessHelp": "Das Update wird im Hintergrund installiert, während das Kiosk weiterläuft, und fragt danach nach einem Neustart.",
+  "aboutSystemRestartNow": "Zum Abschließen neu starten"
 }

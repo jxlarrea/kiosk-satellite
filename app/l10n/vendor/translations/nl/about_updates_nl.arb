@@ -15,5 +15,11 @@
   "aboutSystemInstalling": "Installeren…",
   "aboutSystemRestartHelp": "Het apparaat start twee keer opnieuw op om de update te installeren en is een paar minuten offline.",
   "aboutSystemManual": "Nieuwe image beschikbaar",
-  "aboutSystemManualHelp": "Versie {version} van de nieuwe Echo Dot-image installeer je met de hand, niet als update."
+  "aboutSystemManualHelp": "Versie {version} van de nieuwe Echo Dot-image installeer je met de hand, niet als update.",
+  "aboutSystemRom": "ROM",
+  "aboutSystemBuildDate": "Builddatum",
+  "aboutSystemGuide": "Documentatie",
+  "aboutSystemRestartSingleHelp": "Het apparaat start opnieuw op om de update te installeren en is een paar minuten offline.",
+  "aboutSystemRestartSeamlessHelp": "De update wordt op de achtergrond geïnstalleerd terwijl de kiosk blijft draaien en vraagt daarna om opnieuw op te starten.",
+  "aboutSystemRestartNow": "Opnieuw opstarten om te voltooien"
 }

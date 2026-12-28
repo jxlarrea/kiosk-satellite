@@ -191,36 +191,48 @@ void main() {
     });
 
     test('move over time and show something', () {
-      for (final style in ledIdleLooks.keys) {
-        final scene = look(style);
-        final frames = {
-          for (var ms = 0; ms < 12000; ms += 250)
-            renderLedFrame(
-              scene,
-              pixels: 12,
-              t: Duration(milliseconds: ms),
-            ).join(','),
-        };
-        expect(
-          frames.any((f) => f.split(',').any((c) => c != '0')),
-          isTrue,
-          reason: '$style is dark',
-        );
-        if (style != 'solid') {
-          expect(frames.length, greaterThan(1), reason: '$style stands still');
+      for (final pixels in [1, 12]) {
+        for (final style in ledIdleLooks.keys) {
+          final scene = look(style);
+          final frames = {
+            for (var ms = 0; ms < 12000; ms += 250)
+              renderLedFrame(
+                scene,
+                pixels: pixels,
+                t: Duration(milliseconds: ms),
+              ).join(','),
+          };
+          expect(
+            frames.any((f) => f.split(',').any((c) => c != '0')),
+            isTrue,
+            reason: '$style ($pixels px) is dark',
+          );
+          if (style != 'solid') {
+            expect(
+              frames.length,
+              greaterThan(1),
+              reason: '$style ($pixels px) stands still',
+            );
+          }
         }
       }
     });
 
     test('the still pose of every look shows light', () {
-      for (final style in ledIdleLooks.keys) {
-        final scene = look(style);
-        final frame = renderLedFrame(
-          scene,
-          pixels: 12,
-          t: ledStillPose(scene.effect),
-        );
-        expect(frame.any((c) => c != 0), isTrue, reason: style);
+      for (final pixels in [1, 12]) {
+        for (final style in ledIdleLooks.keys) {
+          final scene = look(style);
+          final frame = renderLedFrame(
+            scene,
+            pixels: pixels,
+            t: ledStillPose(scene.effect),
+          );
+          expect(
+            frame.any((c) => c != 0),
+            isTrue,
+            reason: '$style ($pixels px)',
+          );
+        }
       }
     });
 

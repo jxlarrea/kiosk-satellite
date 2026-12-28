@@ -32,7 +32,7 @@ internal object StorageHealth {
     private val BLOCK_NAME = Regex("mmcblk\\d+")
 
     val current: Reading? by lazy {
-        if (SystemUpdater.current == null) null else read(File("/sys/block"))
+        read(File("/sys/block"))
     }
 
     /** The first eMMC under [block] with a reading. An SD card has none. */

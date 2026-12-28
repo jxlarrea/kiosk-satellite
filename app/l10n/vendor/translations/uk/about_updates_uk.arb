@@ -15,5 +15,11 @@
   "aboutSystemInstalling": "Встановлення…",
   "aboutSystemRestartHelp": "Пристрій двічі перезапускається, щоб встановити оновлення, і кілька хвилин не в мережі.",
   "aboutSystemManual": "Доступний новий образ",
-  "aboutSystemManualHelp": "Версія {version} нового образу Echo Dot встановлюється вручну, а не як оновлення."
+  "aboutSystemManualHelp": "Версія {version} нового образу Echo Dot встановлюється вручну, а не як оновлення.",
+  "aboutSystemRom": "ROM",
+  "aboutSystemBuildDate": "Дата збірки",
+  "aboutSystemGuide": "Документація",
+  "aboutSystemRestartSingleHelp": "Пристрій перезапускається, щоб встановити оновлення, і кілька хвилин не в мережі.",
+  "aboutSystemRestartSeamlessHelp": "Оновлення встановлюється у фоновому режимі під час роботи кіоску, а потім запитує перезапуск.",
+  "aboutSystemRestartNow": "Перезапустити для завершення"
 }

@@ -71,5 +71,7 @@
   "settingAndroidUpdateWindowStartTitle": "Installer à partir de",
   "settingAndroidUpdateWindowStartDescription": "Heure locale de début de la plage quotidienne d'installation et de redémarrage.",
   "settingAndroidUpdateWindowEndTitle": "Installer jusqu'à",
-  "settingAndroidUpdateWindowEndDescription": "Heure locale de fin de la plage. Une plage qui passe minuit se termine le lendemain."
+  "settingAndroidUpdateWindowEndDescription": "Heure locale de fin de la plage. Une plage qui passe minuit se termine le lendemain.",
+  "deviceRomUpdateUrlTitle": "URL du flux de mise à jour de la ROM",
+  "deviceRomUpdateUrlHelp": "URL personnalisée du flux de versions pour les mises à jour de la ROM sur un réseau hors ligne. Laissez vide pour le flux par défaut de la ROM."
 }

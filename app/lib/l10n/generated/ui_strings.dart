@@ -170,6 +170,12 @@ class UiStrings {
   String get aboutSystemRestartHelp => _msg('aboutSystemRestartHelp');
   String get aboutSystemManual => _msg('aboutSystemManual');
   String aboutSystemManualHelp(String version) => _fmt('aboutSystemManualHelp', <String, String>{'version': version});
+  String get aboutSystemRom => _msg('aboutSystemRom');
+  String get aboutSystemBuildDate => _msg('aboutSystemBuildDate');
+  String get aboutSystemGuide => _msg('aboutSystemGuide');
+  String get aboutSystemRestartSingleHelp => _msg('aboutSystemRestartSingleHelp');
+  String get aboutSystemRestartSeamlessHelp => _msg('aboutSystemRestartSeamlessHelp');
+  String get aboutSystemRestartNow => _msg('aboutSystemRestartNow');
   String get alarmsTitle => _msg('alarmsTitle');
   String get alarmsSetAnAlarm => _msg('alarmsSetAnAlarm');
   String get alarmsNone => _msg('alarmsNone');
@@ -2318,6 +2324,12 @@ class UiStrings {
   String get deviceNotificationAccessHeld => _msg('deviceNotificationAccessHeld');
   String get deviceNotificationAccessMissing => _msg('deviceNotificationAccessMissing');
   String get deviceNotificationAccessIdle => _msg('deviceNotificationAccessIdle');
+  String get deviceWriteSettingsAdb => _msg('deviceWriteSettingsAdb');
+  String get deviceAllFilesAdb => _msg('deviceAllFilesAdb');
+  String get deviceUsageAccessAdb => _msg('deviceUsageAccessAdb');
+  String get deviceNotificationAccessAdb => _msg('deviceNotificationAccessAdb');
+  String get deviceAdminAdb => _msg('deviceAdminAdb');
+  String get deviceUiGuardAdb => _msg('deviceUiGuardAdb');
   String get settingRemoteEnabledTitle => _msg('settingRemoteEnabledTitle');
   String get settingRemoteEnabledDescription => _msg('settingRemoteEnabledDescription');
   String get settingRemotePortTitle => _msg('settingRemotePortTitle');
@@ -2560,6 +2572,8 @@ class UiStrings {
   String get settingAndroidUpdateWindowStartDescription => _msg('settingAndroidUpdateWindowStartDescription');
   String get settingAndroidUpdateWindowEndTitle => _msg('settingAndroidUpdateWindowEndTitle');
   String get settingAndroidUpdateWindowEndDescription => _msg('settingAndroidUpdateWindowEndDescription');
+  String get deviceRomUpdateUrlTitle => _msg('deviceRomUpdateUrlTitle');
+  String get deviceRomUpdateUrlHelp => _msg('deviceRomUpdateUrlHelp');
   String get settingUiLanguageTitle => _msg('settingUiLanguageTitle');
   String get settingUiLanguageDescription => _msg('settingUiLanguageDescription');
   String get settingUiThemeTitle => _msg('settingUiThemeTitle');

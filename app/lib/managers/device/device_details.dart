@@ -294,12 +294,17 @@ class DeviceDetails {
   /// MediaTek's DuraSpeed is installed and on (see DeviceDetails.kt).
   bool get duraSpeed => _map('webview')?['duraSpeed'] == true;
 
+  /// Custom ROM metadata from `/system/etc/kiosk-satellite/rom.json` or
+  /// `ro.kiosk_satellite.rom.*` (RomProfile.kt), null on stock ROMs.
+  Map<String, Object?>? get rom => _map('rom');
+
   Map<String, Object?> toJson() => {
     'brand': brand,
     'manufacturer': manufacturer,
     'model': model,
     'androidBuild': androidBuild,
     'fingerprint': fingerprint,
+    if (rom != null) 'rom': rom,
     'ram': {'free': ramFree, 'total': ramTotal, 'low': ramLow},
     'storage': {
       'free': storageFree,

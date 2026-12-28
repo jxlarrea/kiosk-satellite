@@ -77,6 +77,8 @@ export const setupTextMessageIds = {
   "Kiosk Satellite can bring itself back in the foreground.": "deviceOverlayHeld",
   "This device has no settings screen for it. Grant it over adb: adb shell dumpsys deviceidle whitelist +me.jxl.kiosk_satellite": "deviceBatteryAdb",
   "This device has no settings screen for it. Grant it over adb: adb shell appops set me.jxl.kiosk_satellite SYSTEM_ALERT_WINDOW allow": "deviceOverlayAdb",
+  "This device has no settings screen for it. Grant it over adb: adb shell appops set me.jxl.kiosk_satellite WRITE_SETTINGS allow": "deviceWriteSettingsAdb",
+  "This device has no settings screen for it. Grant it over adb: adb shell dpm set-active-admin me.jxl.kiosk_satellite/.KioskAdminReceiver": "deviceAdminAdb",
   "The backup must contain a JSON object.": "setupBackupObject",
   "This is not a Kiosk Satellite configuration file.": "setupBackupKind",
   "The backup contains no settings.": "setupBackupSettings",

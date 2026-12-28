@@ -39,5 +39,5 @@ interface LedDevice {
 object LedDevices {
     /** The lights on this device, or null where there are none we drive. */
     fun detect(context: Context): LedDevice? =
-        BiscuitLedRing.probe(context)
+        BiscuitLedRing.probe(context) ?: RomLedDevice.probe(context)
 }

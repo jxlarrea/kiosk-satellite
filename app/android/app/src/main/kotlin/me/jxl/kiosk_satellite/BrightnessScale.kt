@@ -99,5 +99,15 @@ internal data class BrightnessScale(val min: Int, val max: Int) {
                 else -> null
             }
         }
+
+        /**
+         * An explicit scale declared by a custom ROM in `rom.json` or
+         * `ro.kiosk_satellite.brightness_*`, or null when the ROM leaves the
+         * scale to Android's framework resources.
+         */
+        fun rom(min: Int?, max: Int?, fallbackMin: Int? = null, fallbackMax: Int? = null): BrightnessScale? {
+            if (min == null && max == null) return null
+            return of(min ?: fallbackMin, max ?: fallbackMax)
+        }
     }
 }

@@ -37,20 +37,25 @@ object Headless {
             if (it) Log.i(TAG, "no screen on this device; running headless")
         }
 
-    private fun detect(context: Context): Boolean = try {
-        val dm = context.getSystemService(Context.DISPLAY_SERVICE) as DisplayManager
-        val display = dm.getDisplay(Display.DEFAULT_DISPLAY)
-        if (display == null) {
-            true
-        } else {
-            val size = Point()
-            @Suppress("DEPRECATION")
-            display.getRealSize(size)
-            maxOf(size.x, size.y) < MAX_STUB_PX
+    private fun detect(context: Context): Boolean {
+        val forced = property("ro.kiosk_satellite.headless").trim().lowercase()
+        if (forced == "1" || forced == "true") return true
+        if (RomProfile.current.hardware.headless == true) return true
+        return try {
+            val dm = context.getSystemService(Context.DISPLAY_SERVICE) as DisplayManager
+            val display = dm.getDisplay(Display.DEFAULT_DISPLAY)
+            if (display == null) {
+                true
+            } else {
+                val size = Point()
+                @Suppress("DEPRECATION")
+                display.getRealSize(size)
+                maxOf(size.x, size.y) < MAX_STUB_PX
+            }
+        } catch (e: Exception) {
+            Log.w(TAG, "display probe failed: $e")
+            false
         }
-    } catch (e: Exception) {
-        Log.w(TAG, "display probe failed: $e")
-        false
     }
 
     private var awake: PowerManager.WakeLock? = null
@@ -94,14 +99,21 @@ object Headless {
      * (`ro.biscuit.action_broadcast`). The button then needs no
      * accessibility service.
      */
-    val actionBroadcast: Boolean by lazy { property("ro.biscuit.action_broadcast") == "1" }
+    val actionBroadcast: Boolean
+        get() = property("ro.biscuit.action_broadcast") == "1" ||
+            property("ro.kiosk_satellite.action_broadcast") == "1" ||
+            RomProfile.current.buttons.actionBroadcast
 
     /**
      * The same ROM lets an app claim the volume buttons from BiscuitService
-     * (`ro.biscuit.volume_claim`): presses then arrive as a broadcast instead
-     * of changing the volume, so they can steer a player elsewhere.
+     * or IRomButtonService (`ro.biscuit.volume_claim` or `rom.json`): presses
+     * then arrive as a broadcast instead of changing the volume, so they can
+     * steer a player elsewhere.
      */
-    val volumeClaim: Boolean by lazy { property("ro.biscuit.volume_claim") == "1" }
+    val volumeClaim: Boolean
+        get() = property("ro.biscuit.volume_claim") == "1" ||
+            property("ro.kiosk_satellite.volume_claim") == "1" ||
+            RomProfile.current.buttons.volumeClaim
 
     /** A system property, empty when it is not set. */
     fun property(name: String): String = runCatching {

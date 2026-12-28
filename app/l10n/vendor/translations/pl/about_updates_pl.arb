@@ -15,5 +15,11 @@
   "aboutSystemInstalling": "Instalowanie…",
   "aboutSystemRestartHelp": "Urządzenie uruchomi się ponownie dwa razy, aby zainstalować aktualizację, i przez kilka minut będzie niedostępne.",
   "aboutSystemManual": "Dostępny jest nowy obraz",
-  "aboutSystemManualHelp": "Wersję {version} nowego obrazu dla Echo Dot instaluje się ręcznie, nie jako aktualizację."
+  "aboutSystemManualHelp": "Wersję {version} nowego obrazu dla Echo Dot instaluje się ręcznie, nie jako aktualizację.",
+  "aboutSystemRom": "ROM",
+  "aboutSystemBuildDate": "Data kompilacji",
+  "aboutSystemGuide": "Dokumentacja",
+  "aboutSystemRestartSingleHelp": "Urządzenie uruchomi się ponownie, aby zainstalować aktualizację, i przez kilka minut będzie niedostępne.",
+  "aboutSystemRestartSeamlessHelp": "Aktualizacja instaluje się w tle podczas działania kiosku, a następnie prosi o ponowne uruchomienie.",
+  "aboutSystemRestartNow": "Uruchom ponownie, aby zakończyć"
 }

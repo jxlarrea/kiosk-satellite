@@ -990,6 +990,8 @@ class RemoteManager extends Manager {
       'androidVersion': info['osVersion'],
       'sdkInt': info['sdkInt'],
       'androidBuild': det['androidBuild'],
+      if (det['rom'] != null || info['rom'] != null)
+        'rom': det['rom'] ?? info['rom'],
       'appVersion': info['appVersion'],
       'ip': info['ip'],
       'ipv6': info['ipv6'],

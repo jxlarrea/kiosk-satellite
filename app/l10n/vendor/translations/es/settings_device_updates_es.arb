@@ -71,5 +71,7 @@
   "settingAndroidUpdateWindowStartTitle": "Instalar desde",
   "settingAndroidUpdateWindowStartDescription": "Hora local en que empieza el horario diario para instalar y reiniciar.",
   "settingAndroidUpdateWindowEndTitle": "Instalar hasta",
-  "settingAndroidUpdateWindowEndDescription": "Hora local en que termina el horario. Si pasa de la medianoche, termina al día siguiente."
+  "settingAndroidUpdateWindowEndDescription": "Hora local en que termina el horario. Si pasa de la medianoche, termina al día siguiente.",
+  "deviceRomUpdateUrlTitle": "URL de actualizaciones de la ROM",
+  "deviceRomUpdateUrlHelp": "URL personalizada de versiones para actualizar la ROM en una red sin internet. Déjalo en blanco para usar el origen predeterminado de la ROM."
 }

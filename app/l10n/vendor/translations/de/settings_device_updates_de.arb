@@ -71,5 +71,7 @@
   "settingAndroidUpdateWindowStartTitle": "Installieren ab",
   "settingAndroidUpdateWindowStartDescription": "Ortszeit, zu der das tägliche Zeitfenster für Installation und Neustart beginnt.",
   "settingAndroidUpdateWindowEndTitle": "Installieren bis",
-  "settingAndroidUpdateWindowEndDescription": "Ortszeit, zu der das Zeitfenster endet. Ein Fenster über Mitternacht endet am nächsten Tag."
+  "settingAndroidUpdateWindowEndDescription": "Ortszeit, zu der das Zeitfenster endet. Ein Fenster über Mitternacht endet am nächsten Tag.",
+  "deviceRomUpdateUrlTitle": "ROM-Update-Feed-URL",
+  "deviceRomUpdateUrlHelp": "Eigene Release-Feed-URL für ROM-Updates in einem Offline-Netzwerk. Leer lassen für den Standard-Feed der ROM."
 }

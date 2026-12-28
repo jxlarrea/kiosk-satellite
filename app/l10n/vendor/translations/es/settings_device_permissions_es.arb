@@ -59,5 +59,11 @@
   "deviceNotificationAccess": "Acceso a notificaciones",
   "deviceNotificationAccessHeld": "Reproduciendo Ahora puede seguir las aplicaciones que reproducen contenido en este dispositivo.",
   "deviceNotificationAccessMissing": "Sin este permiso, Android no muestra ninguna sesión multimedia, por lo que Reproduciendo Ahora no puede seguir las aplicaciones que reproducen contenido en este dispositivo.",
-  "deviceNotificationAccessIdle": "Permite que Reproduciendo Ahora siga las aplicaciones que reproducen contenido en este dispositivo."
+  "deviceNotificationAccessIdle": "Permite que Reproduciendo Ahora siga las aplicaciones que reproducen contenido en este dispositivo.",
+  "deviceWriteSettingsAdb": "Este dispositivo no tiene una pantalla de configuración para este permiso. Concédelo mediante ADB: adb shell appops set me.jxl.kiosk_satellite WRITE_SETTINGS allow",
+  "deviceAllFilesAdb": "Este dispositivo no tiene una pantalla de configuración para este permiso. Concédelo mediante ADB: adb shell appops set me.jxl.kiosk_satellite MANAGE_EXTERNAL_STORAGE allow",
+  "deviceUsageAccessAdb": "Este dispositivo no tiene una pantalla de configuración para este permiso. Concédelo mediante ADB: adb shell appops set me.jxl.kiosk_satellite GET_USAGE_STATS allow",
+  "deviceNotificationAccessAdb": "Este dispositivo no tiene una pantalla de configuración para este permiso. Concédelo mediante ADB: adb shell cmd notification allow_listener me.jxl.kiosk_satellite/.MediaSessionListener",
+  "deviceAdminAdb": "Este dispositivo no tiene una pantalla de configuración para este permiso. Concédelo mediante ADB: adb shell dpm set-active-admin me.jxl.kiosk_satellite/.KioskAdminReceiver",
+  "deviceUiGuardAdb": "Este dispositivo no tiene una pantalla de configuración para este permiso. Concédelo mediante ADB: adb shell settings put secure enabled_accessibility_services me.jxl.kiosk_satellite/me.jxl.kiosk_satellite.KioskAccessibilityService"
 }

@@ -15,5 +15,11 @@
   "aboutSystemInstalling": "Installazione…",
   "aboutSystemRestartHelp": "Il dispositivo si riavvia due volte per installare l'aggiornamento e resta offline per qualche minuto.",
   "aboutSystemManual": "Nuova immagine disponibile",
-  "aboutSystemManualHelp": "La versione {version} della nuova immagine per Echo Dot si installa a mano, non come aggiornamento."
+  "aboutSystemManualHelp": "La versione {version} della nuova immagine per Echo Dot si installa a mano, non come aggiornamento.",
+  "aboutSystemRom": "ROM",
+  "aboutSystemBuildDate": "Data di compilazione",
+  "aboutSystemGuide": "Documentazione",
+  "aboutSystemRestartSingleHelp": "Il dispositivo si riavvia per installare l'aggiornamento e resta offline per qualche minuto.",
+  "aboutSystemRestartSeamlessHelp": "L'aggiornamento viene installato in background mentre il chiosco continua a funzionare, poi chiede di riavviare.",
+  "aboutSystemRestartNow": "Riavvia per completare"
 }

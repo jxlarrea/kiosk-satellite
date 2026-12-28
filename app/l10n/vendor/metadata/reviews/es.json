@@ -32003,5 +32003,75 @@
     "source": "dc67d6e9b8f2332cce696c1ef39383b9da89d2744fbfa1259b01a9120a39ce34",
     "translation": "df37374fb28c3fcca7f5e5c1465fe51cea9d2581e04e85ccb92c084393289c30",
     "author": "Xavier Larrea"
+  },
+  "aboutSystemRestartNow": {
+    "source": "f4eb71396be19c2f034f412af094bb044e580efefad7d36d88edc12ef4bf3caa",
+    "translation": "1461f4357d95d682ddd191ceaedbc7ca34244baf11a8f04b46531abf877b132d",
+    "author": "Xavier Larrea"
+  },
+  "aboutSystemGuide": {
+    "source": "ac98eb88b233cbdf4e28aa174e4b76a9a8901f868805e5cab2dd90351ef07756",
+    "translation": "e0d07848277c3b0d3962cf1e1da658d289d15336d2fe74fb09ed7ab9c7512d41",
+    "author": "Xavier Larrea"
+  },
+  "deviceNotificationAccessAdb": {
+    "source": "bd858b13a20693c7c0ce75dc573c5fc8e110eff33a61ceb0689ecd78863819d0",
+    "translation": "0c7edd121865a24aeea0e80baa1bb81ae65b05e7aeb3c5b2b068ad6ba45bda0d",
+    "author": "Xavier Larrea"
+  },
+  "aboutSystemRestartSeamlessHelp": {
+    "source": "67dd13a4bafe5b6e0f268c5c07faedda8b9991c100ffb1c1e8ac708794858c32",
+    "translation": "d6245e9ab7382ceaf19b24eef39d1e768c6320ddac9dfd3e0075aafe6500fc19",
+    "author": "Xavier Larrea"
+  },
+  "deviceRomUpdateUrlHelp": {
+    "source": "98b9412641a46ef0090f6bbc69e60e71eb1d20496f6b4e62734a78aebf13da63",
+    "translation": "dd3565f145a89983d27dd667478b143cc9a0c14186f3ad68b10a7b41614592d5",
+    "author": "Xavier Larrea"
+  },
+  "deviceWriteSettingsAdb": {
+    "source": "e6c6059b433cf38f06a7ee6867f47f7967b53d730bc121879b3e396b9bf468e4",
+    "translation": "9bb65ad0323ae5e7f5df4f8718258e37b78064bb4337b9ddc44eaa414d7e7299",
+    "author": "Xavier Larrea"
+  },
+  "aboutSystemBuildDate": {
+    "source": "bd38ed4aa9cb3b9a9343f75ba2c58a265a6c2b43a217641697f2fdae1b7ebb41",
+    "translation": "a4e64c027a757b3025b10667f755d18fb48deeb016c39b01e73ab0e6f0bc761d",
+    "author": "Xavier Larrea"
+  },
+  "deviceUsageAccessAdb": {
+    "source": "1dbda1cb0d6dbb711680b3ec853f0740ed624b5692d6029c0346abba0f041550",
+    "translation": "75d454c08982c80a5456bcbcf49895b4ac4ca66d18c039c68feb8d7324fd5ee4",
+    "author": "Xavier Larrea"
+  },
+  "aboutSystemRestartSingleHelp": {
+    "source": "1799c1c34c97813241a6eabd9c4b79735450a5367430c93153b029206d426b0c",
+    "translation": "a044ab1640c1fd2354d81428bf4e19229fda632fdbec5e4fc8d3b7ec4f4a0e3d",
+    "author": "Xavier Larrea"
+  },
+  "deviceAdminAdb": {
+    "source": "823bbc20199adda64bd3525cb905ec3803936ed4ec8d29ce0e3218eaa25df433",
+    "translation": "aa454fa1328cbddd049af9cf3678fd433a7921fe07cbd63ea9e27c222b275767",
+    "author": "Xavier Larrea"
+  },
+  "deviceRomUpdateUrlTitle": {
+    "source": "ad301bacd777f3b340588285d059f81c6b9a0317abe22c48dc418c7edee8f778",
+    "translation": "46069097837ea27d18fc775745a1709c758c27ae087d2c43887fbadfad45d22b",
+    "author": "Xavier Larrea"
+  },
+  "deviceUiGuardAdb": {
+    "source": "bf52e302a2b42d2f8f06da08e075b48d938d18a2ea5ecbee9dd9b71879df7b35",
+    "translation": "30a805f5b2be59ab9fe5299f4c74aecf1df1277fd732cdc15bcaf987eb152447",
+    "author": "Xavier Larrea"
+  },
+  "aboutSystemRom": {
+    "source": "6597a28b3e9f051cce9e9c72d5d7dc8553c701b772e4dd40105e1f500b55fb7a",
+    "translation": "2e33d39c6d1e08f6be4001e8347a1b06d496d8529e709f965d2a21ca5b427a88",
+    "author": "Xavier Larrea"
+  },
+  "deviceAllFilesAdb": {
+    "source": "d77cb4f036dcaa3f75a5b54f8fb066426bfe95ed00ea32d3ef9ef4ed605b3ecf",
+    "translation": "f41e993dd288e8219744e37568b4dbcd394854a9dc768b43b23fa96ab9ef35d7",
+    "author": "Xavier Larrea"
   }
 }

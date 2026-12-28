@@ -330,7 +330,7 @@ class MicRecorder(context: Context, messenger: BinaryMessenger) : EventChannel.S
         val selector = args?.get("device") as? String
         inputSelector = selector
         val fixed = fixedCapture(
-            SystemUpdater.current != null,
+            SystemUpdater.current != null || RomProfile.current.hardware.fixedMicCapture == true,
             AudioRouting.resolve(selector, source = true)?.type,
             appContext.getSystemService(AudioManager::class.java)
                 .getDevices(AudioManager.GET_DEVICES_INPUTS).map { it.type },

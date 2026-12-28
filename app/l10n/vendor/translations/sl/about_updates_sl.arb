@@ -15,5 +15,11 @@
   "aboutSystemInstalling": "Nameščanje …",
   "aboutSystemRestartHelp": "Naprava se za namestitev posodobitve dvakrat znova zažene in je nekaj minut brez povezave.",
   "aboutSystemManual": "Na voljo je nova sistemska slika",
-  "aboutSystemManualHelp": "Različica {version} nove sistemske slike za Echo Dot se namesti ročno, ne kot posodobitev."
+  "aboutSystemManualHelp": "Različica {version} nove sistemske slike za Echo Dot se namesti ročno, ne kot posodobitev.",
+  "aboutSystemRom": "ROM",
+  "aboutSystemBuildDate": "Datum gradnje",
+  "aboutSystemGuide": "Dokumentacija",
+  "aboutSystemRestartSingleHelp": "Naprava se za namestitev posodobitve znova zažene in je nekaj minut brez povezave.",
+  "aboutSystemRestartSeamlessHelp": "Posodobitev se namesti v ozadju, medtem ko kiosk še naprej deluje, nato pa zahteva ponovni zagon.",
+  "aboutSystemRestartNow": "Znova zaženi za dokončanje"
 }

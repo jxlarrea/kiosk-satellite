@@ -10,6 +10,7 @@ import android.view.Display
 import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.StandardMethodCodec
+import me.jxl.kiosk.rom.RomContract
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import org.junit.Assert.*
@@ -46,6 +47,69 @@ class SystemUpdateBridgeTest {
         )
         // The Dot-only features do not make an updater.
         assertNull(SystemUpdater.detect(props("ro.biscuit.pryon" to "1")))
+        // Generic third-party custom ROM updater property.
+        val generic = SystemUpdater.detect(
+            props(
+                "ro.kiosk_satellite.ota" to "1",
+                "ro.kiosk_satellite.ota.package" to "org.example.romota",
+            ),
+        )
+        assertNotNull(generic)
+        assertEquals("rom", generic!!.id)
+        assertEquals("org.example.romota", generic.packageName)
+        assertEquals(RomContract.ACTION_UPDATE_SERVICE, generic.descriptor)
+        // Echo properties still take precedence if both are set.
+        assertEquals(
+            SystemUpdater.ECHO,
+            SystemUpdater.detect(
+                props("ro.echo.ota" to "1", "ro.kiosk_satellite.ota" to "1"),
+            ),
+        )
+    }
+
+    @Test
+    fun customRomUpdaterSupportsConfigRebootAndCustomUrl() {
+        val custom = SystemUpdater.custom(packageName = "org.example.romota")
+        val profile = RomProfile(
+            id = "thinksmart",
+            rom = RomIdentity(
+                name = "LineageOS 20 for ThinkSmart View",
+                repository = "https://github.com/example/thinksmart-rom",
+            ),
+            ota = RomOtaConfig(
+                packageName = "org.example.romota",
+                rebootMode = "seamless",
+                supportsCustomUrl = true,
+            ),
+        )
+        val service = FakeUpdater(custom)
+        val bridge = Bridge(custom, profile)
+
+        assertEquals("rom", bridge.call("updater"))
+        assertEquals(
+            mapOf(
+                "id" to "rom",
+                "name" to "LineageOS 20 for ThinkSmart View",
+                "repository" to "https://github.com/example/thinksmart-rom",
+                "rebootMode" to "seamless",
+                "supportsCustomUrl" to true,
+            ),
+            bridge.call("config"),
+        )
+        assertEquals(STATUS, bridge.call("status"))
+        assertEquals(true, bridge.call("check"))
+        assertEquals(true, bridge.call("install"))
+        assertEquals(true, bridge.call("completeReboot"))
+        assertEquals(
+            true,
+            bridge.call("setCustomUrl", mapOf("url" to "https://ota.lan/feed.json")),
+        )
+        assertEquals(listOf(1, 2, 3, 4, 5), service.codes)
+        assertEquals(
+            List(5) { RomContract.ACTION_UPDATE_SERVICE },
+            service.descriptors,
+        )
+        assertEquals(listOf("https://ota.lan/feed.json"), service.stringArgs)
     }
 
     @Test
@@ -99,42 +163,53 @@ class SystemUpdateBridgeTest {
     }
 
     /** The ROM's updater, answering the bind the bridge makes. */
-    private inner class FakeUpdater(updater: SystemUpdater) : Binder() {
+    private inner class FakeUpdater(private val updater: SystemUpdater) : Binder() {
         val codes = mutableListOf<Int>()
         val descriptors = mutableListOf<String>()
+        val stringArgs = mutableListOf<String>()
 
         init {
             shadowOf(context).setComponentNameAndServiceForBindServiceForIntent(
                 Intent(updater.descriptor).setPackage(updater.packageName),
-                ComponentName(updater.packageName, "${updater.packageName}.Service"),
+                ComponentName(updater.packageName!!, "${updater.packageName}.Service"),
                 this,
             )
         }
 
         override fun onTransact(code: Int, data: Parcel, reply: Parcel?, flags: Int): Boolean {
             codes += code
-            for (d in SystemUpdater.entries) {
+            val knownDescriptors = SystemUpdater.entries.map { it.descriptor } +
+                listOf(RomContract.ACTION_UPDATE_SERVICE)
+            for (descriptor in knownDescriptors.distinct()) {
                 data.setDataPosition(0)
-                if (runCatching { data.enforceInterface(d.descriptor) }.isSuccess) descriptors += d.descriptor
+                if (runCatching { data.enforceInterface(descriptor) }.isSuccess) {
+                    descriptors += descriptor
+                    if (code == updater.setCustomUrlCode) {
+                        stringArgs += (data.readString() ?: "")
+                    }
+                }
             }
             reply!!.writeNoException()
-            if (code == 8) reply.writeString(STATUS) else reply.writeInt(1)
+            if (code == updater.statusCode) reply.writeString(STATUS) else reply.writeInt(1)
             return true
         }
     }
 
     /** The bridge behind a messenger that plays Dart's side of the channel. */
-    private inner class Bridge(updater: SystemUpdater?) : BinaryMessenger {
+    private inner class Bridge(
+        updater: SystemUpdater?,
+        profile: RomProfile = RomProfile(),
+    ) : BinaryMessenger {
         private var handler: BinaryMessenger.BinaryMessageHandler? = null
 
         init {
-            SystemUpdateBridge(context, this, updater)
+            SystemUpdateBridge(context, this, updater, profile)
         }
 
-        fun call(method: String): Any? {
+        fun call(method: String, arguments: Any? = null): Any? {
             var answer: ByteBuffer? = null
             var answered = false
-            val message = StandardMethodCodec.INSTANCE.encodeMethodCall(MethodCall(method, null))
+            val message = StandardMethodCodec.INSTANCE.encodeMethodCall(MethodCall(method, arguments))
                 .apply { order(ByteOrder.nativeOrder()); rewind() }
             handler!!.onMessage(message) {
                 answer = it

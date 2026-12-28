@@ -10,6 +10,7 @@ import '../../core/app_locales.dart';
 import '../../l10n/generated/ui_strings.dart';
 import '../../core/events.dart';
 import '../../core/manager.dart';
+import '../../core/rom_profile.dart';
 import '../files/files_manager.dart' show legacyStorage;
 import '../gestures/gesture_mappings.dart';
 import '../launcher/app_launcher_manager.dart' show decodeLauncherAppDisplays;
@@ -18,6 +19,7 @@ import '../settings/settings_manager.dart';
 import '../users/user_manager.dart';
 import '../users/user_model.dart';
 import 'package:kiosk_satellite/core/lifecycle.dart';
+import '../wake_word/background_listening.dart';
 import '../wake_word/system_permissions.dart' show SystemPermissions;
 
 /// Whether the status bar stays hidden: its Screen setting, or kiosk mode
@@ -286,7 +288,14 @@ class KioskManager extends Manager with WidgetsBindingObserver {
       await _invoke<bool>('hasUiGuard') ?? false;
 
   /// Open Android's Accessibility settings, where the guard is enabled.
-  Future<void> openUiGuardSettings() => _invoke<void>('openUiGuardSettings');
+  /// On a custom ROM exposing IRomPermissionService, grant directly first.
+  Future<void> openUiGuardSettings() async {
+    if (await RomChannel.hasPermissionService()) {
+      await RomChannel.grantPermissions(const ['uiGuard']);
+      if (await uiGuardEnabled()) return;
+    }
+    await _invoke<void>('openUiGuardSettings');
+  }
 
   /// Let touches through the screen-level lockdown shield (or stop again):
   /// the exit gesture's PIN dialog is ordinary Flutter UI underneath it.
@@ -713,6 +722,21 @@ class KioskManager extends Manager with WidgetsBindingObserver {
             'bluetoothConnect': Permission.bluetoothConnect,
           };
           final which = p['which'];
+          final allAsked = which is List
+              ? [for (final name in which) '$name']
+              : p['full'] == true
+              ? [
+                  for (final k in known.keys)
+                    if (k != 'location' &&
+                        k != 'bluetoothScan' &&
+                        k != 'bluetoothConnect')
+                      k,
+                  'deviceAdmin',
+                ]
+              : const ['microphone'];
+          if (await RomChannel.hasPermissionService()) {
+            await RomChannel.grantPermissions(allAsked);
+          }
           final wanted = which is List
               ? [
                   for (final name in which)
@@ -837,15 +861,19 @@ class KioskManager extends Manager with WidgetsBindingObserver {
               ? which.contains('deviceAdmin')
               : p['full'] == true;
           if (askAdmin) {
-            try {
-              await _adminChannel.invokeMethod('requestScreenOffAdmin');
+            if (await BackgroundListening.isScreenOffAvailable()) {
               results['deviceAdmin'] = true;
-            } catch (_) {
+            } else {
               try {
-                await _backgroundChannel.invokeMethod('requestScreenOffAdmin');
+                await _adminChannel.invokeMethod('requestScreenOffAdmin');
                 results['deviceAdmin'] = true;
               } catch (_) {
-                results['deviceAdmin'] = false;
+                try {
+                  await _backgroundChannel.invokeMethod('requestScreenOffAdmin');
+                  results['deviceAdmin'] = true;
+                } catch (_) {
+                  results['deviceAdmin'] = false;
+                }
               }
             }
           }

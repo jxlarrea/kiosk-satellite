@@ -19,15 +19,23 @@ base_status = dict(supported=True, currentVersion='2026.10.6', availableVersion=
                    title='LineageOS for the Echo Dot', repository=IMAGE,
                    manualVersion=None, manualNotes=None, manualUrl=None)
 system = dict(base_status)
+info_rom = None
 commands = []
 
 def api(route):
     path = route.request.url.split('/api/', 1)[1]
     commands.append(path)
     if path == 'info':
-        return route.fulfill(json=dict(appVersion='2026.10.40', buildNumber=340, buildMode='release',
-                                       package='me.jxl.kiosk_satellite', headless=True, sdkInt=30))
-    data = {'commands/getSystemUpdateStatus': system, 'commands/getUpdateStatus': {}}.get(path, {})
+        payload = dict(appVersion='2026.10.40', buildNumber=340, buildMode='release',
+                       package='me.jxl.kiosk_satellite', headless=True, sdkInt=30)
+        if info_rom is not None:
+            payload['rom'] = info_rom
+        return route.fulfill(json=payload)
+    data = {
+        'commands/getSystemUpdateStatus': system,
+        'commands/getUpdateStatus': {},
+        'commands/completeSystemUpdateReboot': True,
+    }.get(path, {})
     route.fulfill(json=dict(ok=True, data=data))
 
 class Handler(SimpleHTTPRequestHandler):
@@ -101,6 +109,41 @@ try:
             item.get_by_role('button', name=translated['deviceOpenGuide']).click()
         assert popup.value.url == GUIDE, popup.value.url
         assert not any(c == 'commands/installSystemUpdate' for c in commands), commands
+
+        # A third-party custom ROM without an OTA service still shows its System card metadata.
+        system.clear()
+        system.update(supported=False)
+        info_rom = dict(
+            name='LineageOS 20 for ThinkSmart View',
+            version='2026.12.01',
+            buildDate='2026-12-01',
+            maintainer='Jane Doe',
+            maintainerUrl='https://github.com/janedoe',
+            website='https://example.org/thinksmart',
+            guideUrl='https://example.org/thinksmart/docs',
+            repository='https://github.com/janedoe/thinksmart-rom',
+            license='Apache-2.0',
+        )
+        root = about()
+        expect(root).to_contain_text('LineageOS 20 for ThinkSmart View')
+        expect(root).to_contain_text('2026.12.01')
+        expect(root).to_contain_text('2026-12-01')
+        expect(root.get_by_role('link', name='Jane Doe')).to_have_attribute('href', 'https://github.com/janedoe')
+        expect(root.get_by_role('link', name='janedoe/thinksmart-rom')).to_have_attribute(
+            'href', 'https://github.com/janedoe/thinksmart-rom')
+        expect(root).to_contain_text('Apache-2.0')
+
+        # A seamless A/B custom ROM waiting on reboot renders Restart now and triggers completeSystemUpdateReboot.
+        system.clear()
+        system.update(base_status, state='reboot_required', rebootMode='seamless',
+                      title='LineageOS 20 for ThinkSmart View',
+                      repository='https://github.com/janedoe/thinksmart-rom')
+        root = about()
+        restart_btn = root.get_by_role('button', name=translated['aboutSystemRestartNow'])
+        expect(restart_btn).to_have_count(1)
+        restart_btn.click()
+        page.wait_for_timeout(100)
+        assert 'commands/completeSystemUpdateReboot' in commands, commands
         assert not errors, errors
         browser.close()
 finally:

@@ -71,5 +71,7 @@
   "settingAndroidUpdateWindowStartTitle": "Installa dalle",
   "settingAndroidUpdateWindowStartDescription": "Ora locale di inizio della fascia giornaliera per installare e riavviare.",
   "settingAndroidUpdateWindowEndTitle": "Installa fino alle",
-  "settingAndroidUpdateWindowEndDescription": "Ora locale di fine della fascia. Una fascia che supera la mezzanotte termina il giorno dopo."
+  "settingAndroidUpdateWindowEndDescription": "Ora locale di fine della fascia. Una fascia che supera la mezzanotte termina il giorno dopo.",
+  "deviceRomUpdateUrlTitle": "URL del feed di aggiornamento della ROM",
+  "deviceRomUpdateUrlHelp": "URL personalizzato del feed di rilascio per gli aggiornamenti della ROM su una rete offline. Lascia vuoto per usare il feed predefinito della ROM."
 }

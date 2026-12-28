@@ -59,5 +59,11 @@
   "deviceNotificationAccess": "Accesso alle notifiche",
   "deviceNotificationAccessHeld": "In riproduzione può seguire le app che riproducono contenuti su questo dispositivo.",
   "deviceNotificationAccessMissing": "Senza questa autorizzazione Android non elenca alcuna sessione multimediale, quindi In riproduzione non può seguire le app che riproducono contenuti su questo dispositivo.",
-  "deviceNotificationAccessIdle": "Consente a In riproduzione di seguire le app che riproducono contenuti su questo dispositivo."
+  "deviceNotificationAccessIdle": "Consente a In riproduzione di seguire le app che riproducono contenuti su questo dispositivo.",
+  "deviceWriteSettingsAdb": "Questo dispositivo non ha una schermata delle impostazioni per questa autorizzazione. Concedila tramite adb: adb shell appops set me.jxl.kiosk_satellite WRITE_SETTINGS allow",
+  "deviceAllFilesAdb": "Questo dispositivo non ha una schermata delle impostazioni per questa autorizzazione. Concedila tramite adb: adb shell appops set me.jxl.kiosk_satellite MANAGE_EXTERNAL_STORAGE allow",
+  "deviceUsageAccessAdb": "Questo dispositivo non ha una schermata delle impostazioni per questa autorizzazione. Concedila tramite adb: adb shell appops set me.jxl.kiosk_satellite GET_USAGE_STATS allow",
+  "deviceNotificationAccessAdb": "Questo dispositivo non ha una schermata delle impostazioni per questa autorizzazione. Concedila tramite adb: adb shell cmd notification allow_listener me.jxl.kiosk_satellite/.MediaSessionListener",
+  "deviceAdminAdb": "Questo dispositivo non ha una schermata delle impostazioni per questa autorizzazione. Concedila tramite adb: adb shell dpm set-active-admin me.jxl.kiosk_satellite/.KioskAdminReceiver",
+  "deviceUiGuardAdb": "Questo dispositivo non ha una schermata delle impostazioni per questa autorizzazione. Concedila tramite adb: adb shell settings put secure enabled_accessibility_services me.jxl.kiosk_satellite/me.jxl.kiosk_satellite.KioskAccessibilityService"
 }
