@@ -13,6 +13,7 @@ import 'dashboard_theme.dart';
 import 'dial_cards.dart';
 import 'light_card.dart' show lightColor;
 import 'more_info.dart' show ChangedAgoBuilder;
+import 'scrolling_cards.dart';
 import 'template_cards.dart' show reportCardHeight;
 
 /// Home Assistant's fan features, by their `supported_features` bits. The
@@ -664,17 +665,16 @@ class FanCard extends StatelessWidget {
         if (card.autoHeight) child else Positioned.fill(child: child),
       ],
     );
+    final unavailable = s == null || s.unavailable;
+    final content = Material(
+      type: MaterialType.transparency,
+      child: card.autoHeight ? reportCardHeight(card, stack) : stack,
+    );
     return CardShell(
       scope: scope,
       on: entityIsActive(s),
       unavailable: s?.unavailable ?? false,
-      child: Opacity(
-        opacity: s == null || s.unavailable ? .5 : 1,
-        child: Material(
-          type: MaterialType.transparency,
-          child: card.autoHeight ? reportCardHeight(card, stack) : stack,
-        ),
-      ),
+      child: unavailable ? Opacity(opacity: .5, child: content) : content,
     );
   }
 }
@@ -817,40 +817,42 @@ class _FanRingState extends State<_FanRing> {
         onDone: _done,
         onTap: widget.onTap,
         onHold: widget.onHold,
-        child: CustomPaint(
-          painter: DialPainter(
-            value: value,
-            track: t.box,
-            color: widget.color,
-            stroke: stroke,
-            knob: widget.enabled && known,
-          ),
-          child: Stack(
-            children: [
-              Center(child: widget.child),
-              // The speed stands in the ring's opening.
-              if (text.isNotEmpty)
-                Align(
-                  alignment: const Alignment(0, .94),
-                  child: ExcludeSemantics(
-                    child: SizedBox(
-                      width: size * .5,
-                      height: size * .2,
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Text(
-                          text,
-                          style: TextStyle(
-                            fontSize: m.title,
-                            fontWeight: FontWeight.w600,
-                            color: t.text,
+        child: RepaintBoundary(
+          child: CustomPaint(
+            painter: DialPainter(
+              value: value,
+              track: t.box,
+              color: widget.color,
+              stroke: stroke,
+              knob: widget.enabled && known,
+            ),
+            child: Stack(
+              children: [
+                Center(child: widget.child),
+                // The speed stands in the ring's opening.
+                if (text.isNotEmpty)
+                  Align(
+                    alignment: const Alignment(0, .94),
+                    child: ExcludeSemantics(
+                      child: SizedBox(
+                        width: size * .5,
+                        height: size * .2,
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            text,
+                            style: TextStyle(
+                              fontSize: m.title,
+                              fontWeight: FontWeight.w600,
+                              color: t.text,
+                            ),
                           ),
                         ),
                       ),
                     ),
                   ),
-                ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -880,7 +882,7 @@ class _Turning extends StatefulWidget {
 }
 
 class _TurningState extends State<_Turning>
-    with SingleTickerProviderStateMixin {
+    with SingleTickerProviderStateMixin, ViewportSightMixin {
   AnimationController? _turn;
 
   /// A turn in 2.4 s at the lowest speed and in .8 s at the highest.
@@ -895,21 +897,28 @@ class _TurningState extends State<_Turning>
   }
 
   @override
+  void onSightChanged() => _follow();
+
+  @override
   void didUpdateWidget(_Turning old) {
     super.didUpdateWidget(old);
+    refreshViewportSight();
     if (old.on != widget.on || old.speed != widget.speed) _follow();
   }
 
-  // One controller for the card's life: it stops with the fan and goes on
-  // from where it stood.
+  // One controller for the card's life: it stops with the fan or when scrolled
+  // out of sight and goes on from where it stood.
   void _follow() {
-    if (!widget.on) {
+    if (!widget.on || !cardInSight) {
       _turn?.stop();
       return;
     }
-    (_turn ??= AnimationController(vsync: this))
-      ..duration = _period
-      ..repeat();
+    final turn = _turn ??= AnimationController(vsync: this);
+    if (turn.duration != _period || !turn.isAnimating) {
+      turn
+        ..duration = _period
+        ..repeat();
+    }
   }
 
   @override
@@ -922,9 +931,11 @@ class _TurningState extends State<_Turning>
   Widget build(BuildContext context) {
     final turn = _turn;
     if (turn == null || !widget.on) return widget.child;
-    return RotationTransition(
-      turns: widget.reverse ? ReverseAnimation(turn) : turn,
-      child: RepaintBoundary(child: widget.child),
+    return RepaintBoundary(
+      child: RotationTransition(
+        turns: widget.reverse ? ReverseAnimation(turn) : turn,
+        child: RepaintBoundary(child: widget.child),
+      ),
     );
   }
 }

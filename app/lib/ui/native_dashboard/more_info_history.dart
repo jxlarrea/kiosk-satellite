@@ -81,8 +81,29 @@ class _MoreInfoHistoryState extends State<MoreInfoHistory> {
   Timer? _wait;
 
   /// The moment touched, from 0 at the start of the range to 1 at now.
-  double? _touched;
+  final _touched = ValueNotifier<double?>(null);
   Timer? _untouch;
+
+  static (String, DateFormat)? _hhMmCache;
+  static (String, DateFormat)? _mmmdCache;
+
+  static DateFormat _hhMmFormat() {
+    final loc = Intl.getCurrentLocale();
+    final c = _hhMmCache;
+    if (c != null && c.$1 == loc) return c.$2;
+    final fmt = DateFormat('HH:mm');
+    _hhMmCache = (loc, fmt);
+    return fmt;
+  }
+
+  static DateFormat _mmmdFormat() {
+    final loc = Intl.getCurrentLocale();
+    final c = _mmmdCache;
+    if (c != null && c.$1 == loc) return c.$2;
+    final fmt = DateFormat.MMMd();
+    _mmmdCache = (loc, fmt);
+    return fmt;
+  }
 
   /// The color each state has, kept while the dialog is up so a state looks
   /// the same over every range.
@@ -141,6 +162,7 @@ class _MoreInfoHistoryState extends State<MoreInfoHistory> {
     _timer.cancel();
     _wait?.cancel();
     _untouch?.cancel();
+    _touched.dispose();
     super.dispose();
   }
 
@@ -176,9 +198,9 @@ class _MoreInfoHistoryState extends State<MoreInfoHistory> {
   void _pick(HistoryRange range) {
     if (range == _range) return;
     _untouch?.cancel();
+    _touched.value = null;
     setState(() {
       _range = range;
-      _touched = null;
       _failed = false;
     });
     unawaited(_ask());
@@ -186,13 +208,13 @@ class _MoreInfoHistoryState extends State<MoreInfoHistory> {
 
   void _touch(double at) {
     _untouch?.cancel();
-    setState(() => _touched = at.clamp(0.0, 1.0));
+    _touched.value = at.clamp(0.0, 1.0);
   }
 
   void _lift() {
     _untouch?.cancel();
     _untouch = Timer(_touchHolds, () {
-      if (mounted) setState(() => _touched = null);
+      if (mounted) _touched.value = null;
     });
   }
 
@@ -235,7 +257,7 @@ class _MoreInfoHistoryState extends State<MoreInfoHistory> {
   double _font(double size) => t.sketch ? size * 1.15 : size;
 
   String _clock(DateTime at) => MediaQuery.alwaysUse24HourFormatOf(context)
-      ? DateFormat('HH:mm').format(at)
+      ? _hhMmFormat().format(at)
       : twelveHourFormat().format(at);
 
   /// [at] as the range on screen needs it: the time over a day, the weekday
@@ -243,7 +265,7 @@ class _MoreInfoHistoryState extends State<MoreInfoHistory> {
   String _when(DateTime at) => switch (_range) {
     HistoryRange.day => _clock(at),
     HistoryRange.week => '${shortWeekdayName(at)} ${_clock(at)}',
-    HistoryRange.month => DateFormat.MMMd().format(at),
+    HistoryRange.month => _mmmdFormat().format(at),
   };
 
   String _span(Duration d) {
@@ -417,60 +439,63 @@ class _MoreInfoHistoryState extends State<MoreInfoHistory> {
     );
   }
 
-  Widget _headline(BuildContext context, HistoryView? view) {
-    final (value, sub) = _reads(context, view);
-    return Row(
-      children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                value,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: 24,
-                  height: 1.2,
-                  fontWeight: FontWeight.w600,
-                  fontFeatures: const [FontFeature.tabularFigures()],
-                  color: t.text,
+  Widget _headline(BuildContext context, HistoryView? view) => Row(
+    children: [
+      Expanded(
+        child: ValueListenableBuilder<double?>(
+          valueListenable: _touched,
+          builder: (context, _, _) {
+            final (value, sub) = _reads(context, view);
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  value,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 24,
+                    height: 1.2,
+                    fontWeight: FontWeight.w600,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                    color: t.text,
+                  ),
                 ),
-              ),
-              Text(
-                sub,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: _font(13),
-                  height: 1.4,
-                  color: t.muted,
+                Text(
+                  sub,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: _font(13),
+                    height: 1.4,
+                    color: t.muted,
+                  ),
                 ),
-              ),
-            ],
-          ),
+              ],
+            );
+          },
         ),
-        const SizedBox(width: 12),
-        _RangePicker(
-          scope: scope,
-          ranges: _ranges,
-          picked: _range,
-          label: (r) => r == HistoryRange.day
-              ? l10n(context).alarmsDurationHours('24')
-              : l10n(context).nativeDashboardsHistoryDays('${r.span.inDays}'),
-          fontSize: _font(14),
-          onPick: _pick,
-        ),
-      ],
-    );
-  }
+      ),
+      const SizedBox(width: 12),
+      _RangePicker(
+        scope: scope,
+        ranges: _ranges,
+        picked: _range,
+        label: (r) => r == HistoryRange.day
+            ? l10n(context).alarmsDurationHours('24')
+            : l10n(context).nativeDashboardsHistoryDays('${r.span.inDays}'),
+        fontSize: _font(14),
+        onPick: _pick,
+      ),
+    ],
+  );
 
   /// The value over the graph and the line under it: the entity now, or at
   /// the moment touched.
   (String, String) _reads(BuildContext context, HistoryView? view) {
     final l = l10n(context);
     final s = widget.state;
-    final touched = _touched;
+    final touched = _touched.value;
     if (view != null && touched != null && !view.isEmpty) {
       final at = view.from.add(view.to.difference(view.from) * touched);
       return switch (view.kind) {
@@ -717,8 +742,9 @@ class _MoreInfoHistoryState extends State<MoreInfoHistory> {
       HistoryRange.month => const Duration(days: 7),
     };
     final clock = MediaQuery.alwaysUse24HourFormatOf(context)
-        ? DateFormat('HH:mm')
+        ? _hhMmFormat()
         : twelveHourFormat(short: true);
+    final mmmd = _mmmdFormat();
     final span = view.to.difference(view.from).inMilliseconds;
     return [
       for (final at in GraphPainter.timeTicks(view.from, view.to, step))
@@ -727,7 +753,7 @@ class _MoreInfoHistoryState extends State<MoreInfoHistory> {
           switch (_range) {
             HistoryRange.day => clock.format(at),
             HistoryRange.week => shortWeekdayName(at),
-            HistoryRange.month => DateFormat.MMMd().format(at),
+            HistoryRange.month => mmmd.format(at),
           },
         ),
     ];
@@ -815,33 +841,57 @@ class _MoreInfoHistoryState extends State<MoreInfoHistory> {
             final style = DefaultTextStyle.of(context).style.merge(_axis);
             final column = scale.column(style, scaler);
             final wide = math.max(1.0, box.maxWidth - column);
+            final chartSize = Size(box.maxWidth, widget.graphHeight + timeRow);
+            final cursorColor = t.text.withValues(alpha: .55);
+            final dotRim = (t.dialog ?? t.card).withValues(alpha: 1);
             return _touchable(
               wide,
               Semantics(
                 label: l.nativeDashboardsHistory,
-                child: RepaintBoundary(
-                  child: CustomPaint(
-                    size: Size(box.maxWidth, widget.graphHeight + timeRow),
-                    painter: HistoryGraphPainter(
-                      view: view,
-                      scale: scale,
-                      times: _times(view),
-                      column: column,
-                      timeRow: timeRow,
-                      touched: _touched,
-                      style: style,
-                      scaler: scaler,
-                      color: color,
-                      targetColor: target,
-                      runningColors: {
-                        for (final a in doing) a: _actionColor(a),
-                      },
-                      gapColor: t.muted.withValues(alpha: .16),
-                      gridColor: t.text.withValues(alpha: .1),
-                      cursorColor: t.text.withValues(alpha: .55),
-                      dotRim: (t.dialog ?? t.card).withValues(alpha: 1),
+                child: Stack(
+                  children: [
+                    RepaintBoundary(
+                      child: CustomPaint(
+                        size: chartSize,
+                        painter: HistoryGraphPainter(
+                          view: view,
+                          scale: scale,
+                          times: _times(view),
+                          column: column,
+                          timeRow: timeRow,
+                          touched: null,
+                          style: style,
+                          scaler: scaler,
+                          color: color,
+                          targetColor: target,
+                          runningColors: {
+                            for (final a in doing) a: _actionColor(a),
+                          },
+                          gapColor: t.muted.withValues(alpha: .16),
+                          gridColor: t.text.withValues(alpha: .1),
+                          cursorColor: cursorColor,
+                          dotRim: dotRim,
+                        ),
+                      ),
                     ),
-                  ),
+                    RepaintBoundary(
+                      child: IgnorePointer(
+                        child: CustomPaint(
+                          size: chartSize,
+                          painter: _HistoryGraphCursorPainter(
+                            touched: _touched,
+                            view: view,
+                            scale: scale,
+                            column: column,
+                            timeRow: timeRow,
+                            color: color,
+                            cursorColor: cursorColor,
+                            dotRim: dotRim,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             );
@@ -988,46 +1038,70 @@ class _MoreInfoHistoryState extends State<MoreInfoHistory> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         LayoutBuilder(
-          builder: (context, box) => _touchable(
-            box.maxWidth,
-            Semantics(
-              label: l.nativeDashboardsHistory,
-              child: RepaintBoundary(
-                child: CustomPaint(
-                  size: Size(box.maxWidth, 44 + timeRow),
-                  painter: HistoryBarPainter(
-                    spans: [
-                      if (events)
-                        for (final m in view.moments)
-                          (from: x(m.at), to: x(m.at), color: t.primary)
-                      else
-                        for (final s in view.states)
-                          if (s.state != 'unavailable')
-                            (
-                              from: x(s.from),
-                              to: x(s.to),
-                              color: _stateColor(s.state),
-                            ),
-                    ],
-                    marks: events,
-                    gaps: [
-                      for (final s in view.states)
-                        if (s.state == 'unavailable') (x(s.from), x(s.to)),
-                    ],
-                    idle: _idle,
-                    ground: t.controls.track,
-                    rim: t.sketch ? t.cardBorder : null,
-                    times: _times(view),
-                    timeRow: timeRow,
-                    touched: _touched,
-                    style: DefaultTextStyle.of(context).style.merge(_axis),
-                    scaler: scaler,
-                    cursorColor: t.text,
-                  ),
+          builder: (context, box) {
+            final barSize = Size(box.maxWidth, 44 + timeRow);
+            final rim = t.sketch ? t.cardBorder : null;
+            return _touchable(
+              box.maxWidth,
+              Semantics(
+                label: l.nativeDashboardsHistory,
+                child: Stack(
+                  children: [
+                    RepaintBoundary(
+                      child: CustomPaint(
+                        size: barSize,
+                        painter: HistoryBarPainter(
+                          spans: [
+                            if (events)
+                              for (final m in view.moments)
+                                (from: x(m.at), to: x(m.at), color: t.primary)
+                            else
+                              for (final s in view.states)
+                                if (s.state != 'unavailable')
+                                  (
+                                    from: x(s.from),
+                                    to: x(s.to),
+                                    color: _stateColor(s.state),
+                                  ),
+                          ],
+                          marks: events,
+                          gaps: [
+                            for (final s in view.states)
+                              if (s.state == 'unavailable')
+                                (x(s.from), x(s.to)),
+                          ],
+                          idle: _idle,
+                          ground: t.controls.track,
+                          rim: rim,
+                          times: _times(view),
+                          timeRow: timeRow,
+                          touched: null,
+                          style: DefaultTextStyle.of(context).style.merge(
+                            _axis,
+                          ),
+                          scaler: scaler,
+                          cursorColor: t.text,
+                        ),
+                      ),
+                    ),
+                    RepaintBoundary(
+                      child: IgnorePointer(
+                        child: CustomPaint(
+                          size: barSize,
+                          painter: _HistoryBarCursorPainter(
+                            touched: _touched,
+                            timeRow: timeRow,
+                            rim: rim,
+                            cursorColor: t.text,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
-            ),
-          ),
+            );
+          },
         ),
         if (summary != null) ...[
           const SizedBox(height: 12),
@@ -1600,6 +1674,127 @@ class HistoryBarPainter extends CustomPainter {
       timeRow != old.timeRow ||
       style != old.style ||
       scaler != old.scaler ||
+      cursorColor != old.cursorColor;
+}
+
+/// Scrubbing cursor painted in its own layer over [HistoryGraphPainter] so
+/// finger drags never re-rasterize the static chart or axis labels.
+class _HistoryGraphCursorPainter extends CustomPainter {
+  _HistoryGraphCursorPainter({
+    required this.touched,
+    required this.view,
+    required this.scale,
+    required this.column,
+    required this.timeRow,
+    required this.color,
+    required this.cursorColor,
+    required this.dotRim,
+  }) : super(repaint: touched);
+
+  final ValueListenable<double?> touched;
+  final HistoryView view;
+  final HistoryScale scale;
+  final double column;
+  final double timeRow;
+  final Color color;
+  final Color cursorColor;
+  final Color dotRim;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final at = touched.value;
+    if (at == null) return;
+    final wide = math.max(1.0, size.width - column);
+    final tall = math.max(1.0, size.height - timeRow);
+    final span = math.max(1, view.to.difference(view.from).inMilliseconds);
+    double x(DateTime t) =>
+        (t.difference(view.from).inMilliseconds / span).clamp(0.0, 1.0) * wide;
+    double y(double v) =>
+        8 + (1 - (v - scale.low) / (scale.high - scale.low)) * (tall - 22);
+    final p = historyPointAt(
+      view,
+      view.from.add(view.to.difference(view.from) * at),
+    );
+    final cx = p == null ? at * wide : x(p.at);
+    canvas.drawLine(
+      Offset(cx, 0),
+      Offset(cx, tall),
+      Paint()
+        ..color = cursorColor
+        ..strokeWidth = 1.5,
+    );
+    if (p == null) return;
+    final cy = y(p.value);
+    canvas
+      ..drawCircle(Offset(cx, cy), 7.25, Paint()..color = dotRim)
+      ..drawCircle(Offset(cx, cy), 4.75, Paint()..color = color);
+  }
+
+  @override
+  bool shouldRepaint(_HistoryGraphCursorPainter old) =>
+      !identical(touched, old.touched) ||
+      !identical(view, old.view) ||
+      scale != old.scale ||
+      column != old.column ||
+      timeRow != old.timeRow ||
+      color != old.color ||
+      cursorColor != old.cursorColor ||
+      dotRim != old.dotRim;
+}
+
+/// Scrubbing cursor painted in its own layer over [HistoryBarPainter].
+class _HistoryBarCursorPainter extends CustomPainter {
+  _HistoryBarCursorPainter({
+    required this.touched,
+    required this.timeRow,
+    required this.rim,
+    required this.cursorColor,
+  }) : super(repaint: touched);
+
+  final ValueListenable<double?> touched;
+  final double timeRow;
+  final Color? rim;
+  final Color cursorColor;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final at = touched.value;
+    if (at == null) return;
+    final tall = size.height - timeRow;
+    final box = Offset.zero & Size(size.width, tall);
+    final shape = RRect.fromRectAndRadius(
+      box,
+      Radius.circular(rim == null ? 12 : 7),
+    );
+    canvas
+      ..save()
+      ..clipRRect(shape)
+      ..drawRect(
+        Rect.fromLTWH(
+          (at * size.width - 1).clamp(0.0, size.width - 2),
+          0,
+          2,
+          tall,
+        ),
+        Paint()..color = cursorColor,
+      )
+      ..restore();
+    if (rim case final color?) {
+      canvas.drawRRect(
+        shape.deflate(.7),
+        Paint()
+          ..color = color
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.4,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_HistoryBarCursorPainter old) =>
+      !identical(touched, old.touched) ||
+      timeRow != old.timeRow ||
+      rim != old.rim ||
       cursorColor != old.cursorColor;
 }
 

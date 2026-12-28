@@ -49,10 +49,12 @@ class NativeMoreInfoLayer extends StatelessWidget {
             child: BuildFailureScope(
               note: l10n(context).nativeDashboardMoreInfoFailed,
               onTap: manager.closeMoreInfo,
-              child: MoreInfoDialog(
-                key: ValueKey(id),
-                manager: manager,
-                entityId: id,
+              child: RepaintBoundary(
+                child: MoreInfoDialog(
+                  key: ValueKey(id),
+                  manager: manager,
+                  entityId: id,
+                ),
               ),
             ),
           ),
@@ -102,6 +104,14 @@ class _MoreInfoDialogState extends State<MoreInfoDialog> {
   }, 'more-info-map');
 
   NativeDashboardManager get m => widget.manager;
+  late Listenable _watched = _buildWatched();
+
+  Listenable _buildWatched() => Listenable.merge([
+    m.entities.watch(widget.entityId),
+    m.words,
+    m.precisions,
+    m.moreInfoHistory,
+  ]);
 
   @override
   void initState() {
@@ -119,6 +129,14 @@ class _MoreInfoDialogState extends State<MoreInfoDialog> {
           });
         }),
       );
+    }
+  }
+
+  @override
+  void didUpdateWidget(MoreInfoDialog old) {
+    super.didUpdateWidget(old);
+    if (old.entityId != widget.entityId || old.manager != widget.manager) {
+      _watched = _buildWatched();
     }
   }
 
@@ -200,12 +218,7 @@ class _MoreInfoDialogState extends State<MoreInfoDialog> {
           ),
         ),
         ListenableBuilder(
-          listenable: Listenable.merge([
-            m.entities.watch(widget.entityId),
-            m.words,
-            m.precisions,
-            m.moreInfoHistory,
-          ]),
+          listenable: _watched,
           builder: (context, _) {
             final s = m.entities.watch(widget.entityId).value;
             final phone = screen == ScreenClass.phone;
@@ -234,52 +247,54 @@ class _MoreInfoDialogState extends State<MoreInfoDialog> {
                 ? BorderRadius.vertical(top: Radius.circular(round))
                 : BorderRadius.circular(round);
             final vPad = compactClimate ? 12.0 : _footGap;
-            Widget panel = Material(
-              // On glass the pane under it carries the color and the rim.
-              // On wood the panel under it is the surface.
-              color: t.glass || t.wood ? Colors.transparent : panelColor,
-              shape: RoundedRectangleBorder(borderRadius: radius),
-              textStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: t.text,
-                shadows: t.textShadows,
-                fontFamily: t.fontFamily,
-              ),
-              clipBehavior: Clip.antiAlias,
-              // The history and close buttons keep the dialog's top right
-              // corner on every layout. The header leaves room for them.
-              child: Stack(
-                children: [
-                  ConstrainedBox(
-                    constraints: BoxConstraints(
-                      maxHeight: size.height - (phone ? 48 : 32),
+            Widget panel = RepaintBoundary(
+              child: Material(
+                // On glass the pane under it carries the color and the rim.
+                // On wood the panel under it is the surface.
+                color: t.glass || t.wood ? Colors.transparent : panelColor,
+                shape: RoundedRectangleBorder(borderRadius: radius),
+                textStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: t.text,
+                  shadows: t.textShadows,
+                  fontFamily: t.fontFamily,
+                ),
+                clipBehavior: Clip.antiAlias,
+                // The history and close buttons keep the dialog's top right
+                // corner on every layout. The header leaves room for them.
+                child: Stack(
+                  children: [
+                    ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxHeight: size.height - (phone ? 48 : 32),
+                      ),
+                      child: SingleChildScrollView(
+                        padding: phone
+                            ? const EdgeInsets.fromLTRB(24, 12, 24, _footGap)
+                            : EdgeInsets.fromLTRB(28, vPad, 28, vPad),
+                        child: content,
+                      ),
                     ),
-                    child: SingleChildScrollView(
-                      padding: phone
-                          ? const EdgeInsets.fromLTRB(24, 12, 24, _footGap)
-                          : EdgeInsets.fromLTRB(28, vPad, 28, vPad),
-                      child: content,
+                    Positioned(
+                      // In line with the area and the name.
+                      top: phone ? 12 : _footGap - 8,
+                      right: phone ? 8 : 12,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          _HistoryButton(scope: scope),
+                          IconButton(
+                            tooltip: MaterialLocalizations.of(
+                              context,
+                            ).closeButtonTooltip,
+                            color: t.muted,
+                            onPressed: m.closeMoreInfo,
+                            icon: const Icon(Icons.close),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                  Positioned(
-                    // In line with the area and the name.
-                    top: phone ? 12 : _footGap - 8,
-                    right: phone ? 8 : 12,
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        _HistoryButton(scope: scope),
-                        IconButton(
-                          tooltip: MaterialLocalizations.of(
-                            context,
-                          ).closeButtonTooltip,
-                          color: t.muted,
-                          onPressed: m.closeMoreInfo,
-                          icon: const Icon(Icons.close),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             );
             // Glass bends and frosts what lies under the dialog, as the
@@ -496,14 +511,16 @@ class _MoreInfoDialogState extends State<MoreInfoDialog> {
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(fontSize: 13.5, color: t.muted),
                   )
-                : ChangedAgoBuilder(
-                    since: since,
-                    preview: scope.preview,
-                    builder: (context, ago) => Text(
-                      word.isEmpty ? ago : '$word · $ago',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontSize: 13.5, color: t.muted),
+                : RepaintBoundary(
+                    child: ChangedAgoBuilder(
+                      since: since,
+                      preview: scope.preview,
+                      builder: (context, ago) => Text(
+                        word.isEmpty ? ago : '$word · $ago',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(fontSize: 13.5, color: t.muted),
+                      ),
                     ),
                   ),
           );
@@ -1554,9 +1571,10 @@ class _BigSliderState extends State<_BigSlider> {
         ? ' K'
         : '';
     final number = text.substring(0, text.length - unit.length);
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
+    return RepaintBoundary(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
         Text.rich(
           TextSpan(
             children: [
@@ -1717,6 +1735,7 @@ class _BigSliderState extends State<_BigSlider> {
           },
         ),
       ],
+      ),
     );
   }
 
@@ -1815,9 +1834,10 @@ class _CoverWindowState extends State<_CoverWindow> {
     // state. The line keeps its height either way, so nothing under it
     // moves while the cover is dragged.
     final showPercent = widget.positioned;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
+    return RepaintBoundary(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
         SizedBox(
           height: 46,
           child: Center(
@@ -1951,6 +1971,7 @@ class _CoverWindowState extends State<_CoverWindow> {
           },
         ),
       ],
+      ),
     );
   }
 }
@@ -2310,6 +2331,13 @@ class _CtrlButton extends StatelessWidget {
     final t = theme;
     final ctl = t.controls;
     const size = Size.square(56);
+    // A picked tab wears the theme's primary rim.
+    final shape = selected
+        ? RoundedRectangleBorder(
+            borderRadius: ctl.corners(size),
+            side: BorderSide(color: t.primary, width: 2),
+          )
+        : ctl.shape(size);
     return Semantics(
       button: true,
       selected: selected || fill != null,
@@ -2318,15 +2346,9 @@ class _CtrlButton extends StatelessWidget {
         message: label,
         child: Material(
           color: fill ?? ctl.fill,
-          // A picked tab wears the theme's primary rim.
-          shape: selected
-              ? RoundedRectangleBorder(
-                  borderRadius: ctl.corners(size),
-                  side: BorderSide(color: t.primary, width: 2),
-                )
-              : ctl.shape(size),
-          clipBehavior: Clip.antiAlias,
+          shape: shape,
           child: InkWell(
+            customBorder: shape,
             onTap: onTap == null
                 ? null
                 : () {

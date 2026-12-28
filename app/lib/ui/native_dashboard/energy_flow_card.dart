@@ -14,6 +14,7 @@ import '../mdi_icon.dart';
 import 'dashboard_cards.dart';
 import 'dashboard_layout.dart' show measuredCardHeights;
 import 'dashboard_theme.dart';
+import 'scrolling_cards.dart';
 import 'statistic_card.dart' show statisticRefresh;
 import 'template_cards.dart' show reportCardHeight;
 
@@ -336,9 +337,19 @@ class _EnergyFlowCardState extends State<EnergyFlowCard> {
   /// card comes up before the connection does.
   Timer? _retry;
   int _unanswered = 0;
+  bool _shown = true;
+  bool _staleWhileHidden = false;
+  late Listenable _watchedEntities = _buildWatchedEntities();
 
   DashboardCard get card => widget.card;
   CardScope get scope => widget.scope;
+
+  Listenable _buildWatchedEntities() {
+    final store = scope.manager.entities;
+    return Listenable.merge([
+      for (final id in energyEntityIds(card.config)) store.watch(id),
+    ]);
+  }
 
   String get _question => energyPeriodOf(card.config) == null
       ? ''
@@ -351,8 +362,24 @@ class _EnergyFlowCardState extends State<EnergyFlowCard> {
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final shown = TickerMode.valuesOf(context).enabled;
+    final back = shown && !_shown;
+    _shown = shown;
+    if (back && _staleWhileHidden) {
+      _staleWhileHidden = false;
+      unawaited(_load());
+    }
+  }
+
+  @override
   void didUpdateWidget(EnergyFlowCard old) {
     super.didUpdateWidget(old);
+    if (!identical(old.card, widget.card) ||
+        old.scope.manager != widget.scope.manager) {
+      _watchedEntities = _buildWatchedEntities();
+    }
     if (_question != _asked) _start();
   }
 
@@ -378,7 +405,13 @@ class _EnergyFlowCardState extends State<EnergyFlowCard> {
     }
     _over = scope.manager.energyPeriodNow(card.config);
     unawaited(_load());
-    _timer = Timer.periodic(statisticRefresh, (_) => unawaited(_load()));
+    _timer = Timer.periodic(statisticRefresh, (_) {
+      if (_shown) {
+        unawaited(_load());
+      } else {
+        _staleWhileHidden = true;
+      }
+    });
   }
 
   Future<void> _load() async {
@@ -420,9 +453,7 @@ class _EnergyFlowCardState extends State<EnergyFlowCard> {
     // room it is given.
     final sized = layout != 'compact' && card.autoHeight;
     final body = ListenableBuilder(
-      listenable: Listenable.merge([
-        for (final id in energyEntityIds(config)) store.watch(id),
-      ]),
+      listenable: _watchedEntities,
       builder: (context, _) => _EnergyBody(
         card: card,
         scope: scope,
@@ -1815,7 +1846,7 @@ class _FlowDots extends StatefulWidget {
   State<_FlowDots> createState() => _FlowDotsState();
 }
 
-class _FlowDotsState extends State<_FlowDots> {
+class _FlowDotsState extends State<_FlowDots> with ViewportSightMixin {
   bool _listening = false;
   final _beat = ValueNotifier<int>(0);
 
@@ -1823,15 +1854,9 @@ class _FlowDotsState extends State<_FlowDots> {
   /// dot keeps its place as readings change.
   final _along = <String, double>{};
   var _runs = <(String, _LineTrack, Color, double)>[];
-  bool _shown = true;
 
   @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    // A view kept offstage, or under a screensaver, moves nothing.
-    _shown = TickerMode.valuesOf(context).enabled;
-    _sync();
-  }
+  void onSightChanged() => _sync();
 
   @override
   void didUpdateWidget(_FlowDots old) {
@@ -1870,7 +1895,7 @@ class _FlowDotsState extends State<_FlowDots> {
       // leave together.
       _along.putIfAbsent(run.$1, () => (i * .37) % 1);
     }
-    if (_runs.isEmpty || !_shown) {
+    if (_runs.isEmpty || !cardInSight) {
       _stop();
     } else if (!_listening) {
       _listening = true;

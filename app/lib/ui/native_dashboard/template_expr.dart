@@ -333,6 +333,10 @@ class _Parser {
   int _at = 0;
 
   static const _maxLength = 2000;
+  static final _numStartRe = RegExp(r'[0-9.]');
+  static final _digitRe = RegExp(r'[0-9]');
+  static final _numberRe = RegExp(r'[0-9]*\.?[0-9]+([eE][-+]?[0-9]+)?');
+  static final _identRe = RegExp(r'[A-Za-z_][A-Za-z0-9_]*');
 
   static List<_Token> _tokenize(String s) {
     if (s.length > _maxLength) {
@@ -347,12 +351,9 @@ class _Parser {
         i++;
         continue;
       }
-      if (RegExp(r'[0-9.]').hasMatch(c) &&
-          (c != '.' ||
-              (i + 1 < s.length && RegExp(r'[0-9]').hasMatch(s[i + 1])))) {
-        final m = RegExp(
-          r'[0-9]*\.?[0-9]+([eE][-+]?[0-9]+)?',
-        ).matchAsPrefix(s, i)!;
+      if (_numStartRe.hasMatch(c) &&
+          (c != '.' || (i + 1 < s.length && _digitRe.hasMatch(s[i + 1])))) {
+        final m = _numberRe.matchAsPrefix(s, i)!;
         out.add(_Token('num', m[0]!, num.parse(m[0]!)));
         i = m.end;
         continue;
@@ -370,7 +371,7 @@ class _Parser {
         i = j + 1;
         continue;
       }
-      final word = RegExp(r'[A-Za-z_][A-Za-z0-9_]*').matchAsPrefix(s, i);
+      final word = _identRe.matchAsPrefix(s, i);
       if (word != null) {
         out.add(_Token('name', word[0]!));
         i = word.end;

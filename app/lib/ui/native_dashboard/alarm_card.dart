@@ -21,6 +21,7 @@ import '../toast.dart';
 import 'dashboard_cards.dart';
 import 'dashboard_layout.dart' show measuredCardHeights;
 import 'dashboard_theme.dart';
+import 'scrolling_cards.dart';
 import 'template_cards.dart' show reportCardHeight;
 import 'timers_card.dart' show TickDialPainter, cardTitleOf;
 
@@ -121,11 +122,10 @@ class AlarmCard extends StatefulWidget {
   State<AlarmCard> createState() => _AlarmCardState();
 }
 
-class _AlarmCardState extends State<AlarmCard> {
+class _AlarmCardState extends State<AlarmCard> with ViewportSightMixin {
   DashboardAlarms? get _source => widget.scope.manager.alarms;
   Listenable? _listened;
   Timer? _tick;
-  bool _shown = true;
 
   /// The new alarm being set on the card, while [_composing]: its time
   /// from the wheel, or the digits typed and AM or PM.
@@ -142,10 +142,11 @@ class _AlarmCardState extends State<AlarmCard> {
   }
 
   @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    _shown = TickerMode.valuesOf(context).enabled;
+  void onSightChanged() {
     _follow();
+    if (cardInSight && _hasActiveTimersOrAlarms) {
+      setState(() {});
+    }
   }
 
   @override
@@ -171,7 +172,20 @@ class _AlarmCardState extends State<AlarmCard> {
   }
 
   void _changed() {
-    if (mounted) setState(() {});
+    if (!mounted) return;
+    setState(() {});
+    _follow();
+  }
+
+  bool get _hasActiveTimersOrAlarms {
+    final s = _source;
+    if (s == null) return false;
+    final editing =
+        widget.scope.preview || widget.scope.manager.editor.value != null;
+    return _composing ||
+        editing ||
+        s.alarms.isNotEmpty ||
+        s.status.phase == AlarmPhase.snoozed;
   }
 
   /// A redraw at each minute's turn while the card shows, so the time left
@@ -179,7 +193,7 @@ class _AlarmCardState extends State<AlarmCard> {
   void _follow() {
     _tick?.cancel();
     _tick = null;
-    if (!_shown || _source == null) return;
+    if (!cardInSight || !_hasActiveTimersOrAlarms) return;
     final now = alarmCardClock();
     _tick = Timer(
       Duration(seconds: 60 - now.second, milliseconds: 5 - now.millisecond),
@@ -266,25 +280,28 @@ class _AlarmCardState extends State<AlarmCard> {
     final source = _source;
     final layout = alarmLayoutOf(card.config);
     // Times follow Settings > Alarms' clock, as in the Alarms view.
+    final ambient24h = MediaQuery.alwaysUse24HourFormatOf(context);
+    final want24h = source?.clock24h ?? ambient24h;
+    Widget inner = LayoutBuilder(
+      builder: (context, box) => _AlarmBody(
+        state: this,
+        card: card,
+        scope: scope,
+        source: source,
+        layout: layout,
+        now: alarmCardClock(),
+        width: box.maxWidth,
+      ).build(context),
+    );
+    if (want24h != ambient24h) {
+      inner = MediaQuery(
+        data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: want24h),
+        child: inner,
+      );
+    }
     final body = Material(
       type: MaterialType.transparency,
-      child: MediaQuery(
-        data: MediaQuery.of(context).copyWith(
-          alwaysUse24HourFormat:
-              source?.clock24h ?? MediaQuery.alwaysUse24HourFormatOf(context),
-        ),
-        child: LayoutBuilder(
-          builder: (context, box) => _AlarmBody(
-            state: this,
-            card: card,
-            scope: scope,
-            source: source,
-            layout: layout,
-            now: alarmCardClock(),
-            width: box.maxWidth,
-          ).build(context),
-        ),
-      ),
+      child: inner,
     );
     return CardShell(
       scope: scope,
@@ -546,6 +563,7 @@ class _AlarmBody {
   }) {
     final d = size ?? z.button;
     final ctl = t.controls;
+    final shape = ctl.shape(Size.square(d));
     return Semantics(
       button: true,
       label: label,
@@ -556,9 +574,9 @@ class _AlarmBody {
           corners: ctl.corners(Size.square(d)),
           child: Material(
             color: on ? _soft(t.primary) : ctl.fill,
-            shape: ctl.shape(Size.square(d)),
-            clipBehavior: Clip.antiAlias,
+            shape: shape,
             child: InkWell(
+              customBorder: shape,
               onTap: scope.tapped(onTap),
               child: ExcludeSemantics(
                 child: Center(
@@ -588,6 +606,7 @@ class _AlarmBody {
     final h = height ?? z.pill;
     final ctl = t.controls;
     final ink = color ?? ctl.icon;
+    final shape = ctl.shape(Size(h * 3, h));
     return Semantics(
       button: true,
       enabled: onTap != null,
@@ -602,9 +621,9 @@ class _AlarmBody {
               color: (fill ?? ctl.fill).withValues(
                 alpha: (fill ?? ctl.fill).a * (onTap == null ? .4 : 1),
               ),
-              shape: ctl.shape(Size(h * 3, h)),
-              clipBehavior: Clip.antiAlias,
+              shape: shape,
               child: InkWell(
+                customBorder: shape,
                 onTap: scope.tapped(onTap),
                 child: Padding(
                   padding: EdgeInsets.symmetric(horizontal: h * .4),
@@ -1084,20 +1103,21 @@ class _AlarmBody {
     final color = snooze ? _amber : t.primary;
     final radius = BorderRadius.circular(m.radius * .6);
     final rim = t.controls.rim;
+    final shape = RoundedRectangleBorder(
+      borderRadius: radius,
+      side: t.sketch && rim != null
+          ? BorderSide(color: rim, width: t.controls.rimWidth)
+          : BorderSide.none,
+    );
     return Material(
       color: t.glass
           ? Colors.white.withValues(alpha: on ? .17 : .05)
           : on
           ? color.withValues(alpha: t.dark ? .1 : .07)
           : t.controls.fill,
-      shape: RoundedRectangleBorder(
-        borderRadius: radius,
-        side: t.sketch && rim != null
-            ? BorderSide(color: rim, width: t.controls.rimWidth)
-            : BorderSide.none,
-      ),
-      clipBehavior: Clip.antiAlias,
+      shape: shape,
       child: InkWell(
+        customBorder: shape,
         onTap: _open(alarm.id),
         child: Padding(
           padding: EdgeInsetsDirectional.fromSTEB(
@@ -1417,26 +1437,28 @@ class _AlarmBody {
       next.at.minute,
     );
     final dial = _opens(
-      CustomPaint(
-        size: Size.square(size),
-        painter: TickDialPainter(
-          share: next.at.difference(now).inSeconds / _dialSpan.inSeconds,
-          color: tone,
-          track: tone.withValues(alpha: t.dark ? .2 : .18),
-          ticks: 60,
-        ),
-        child: SizedBox.square(
-          dimension: size,
-          child: Padding(
-            padding: EdgeInsets.all(size * .19),
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Column(
-                children: [
-                  Text(digits, style: _digits(size * .21, t.text)),
-                  if (suffix.isNotEmpty)
-                    Text(suffix, style: _digits(size * .082, t.muted)),
-                ],
+      RepaintBoundary(
+        child: CustomPaint(
+          size: Size.square(size),
+          painter: TickDialPainter(
+            share: next.at.difference(now).inSeconds / _dialSpan.inSeconds,
+            color: tone,
+            track: tone.withValues(alpha: t.dark ? .2 : .18),
+            ticks: 60,
+          ),
+          child: SizedBox.square(
+            dimension: size,
+            child: Padding(
+              padding: EdgeInsets.all(size * .19),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Column(
+                  children: [
+                    Text(digits, style: _digits(size * .21, t.text)),
+                    if (suffix.isNotEmpty)
+                      Text(suffix, style: _digits(size * .082, t.muted)),
+                  ],
+                ),
               ),
             ),
           ),
@@ -1550,16 +1572,18 @@ class _AlarmBody {
             child: child,
           );
     Widget face(String value) => framed(
-      FlipCard(
-        value: value,
-        width: h * 1.16,
-        height: h,
-        fontSize: h * .66,
-        digitColor: t.text,
-        cardColor: board,
-        backdropColor: Colors.black.withValues(alpha: t.dark ? .45 : .14),
-        fontFamily: t.fontFamily,
-        weight: FontWeight.w600,
+      RepaintBoundary(
+        child: FlipCard(
+          value: value,
+          width: h * 1.16,
+          height: h,
+          fontSize: h * .66,
+          digitColor: t.text,
+          cardColor: board,
+          backdropColor: Colors.black.withValues(alpha: t.dark ? .45 : .14),
+          fontFamily: t.fontFamily,
+          weight: FontWeight.w600,
+        ),
       ),
       h * .09,
     );
@@ -2056,33 +2080,38 @@ class _AlarmBody {
     final faint = big.copyWith(color: t.muted.withValues(alpha: .55));
     TextSpan digit(int i) =>
         TextSpan(text: d[i], style: i < typed ? faint : big);
-    Widget key(String k, {String? icon, String? label}) => Expanded(
-      child: Padding(
-        padding: EdgeInsets.all(z.gap * .35),
-        child: Semantics(
-          button: true,
-          label: label ?? k,
-          child: SizedBox(
-            height: z.key,
-            child: Material(
-              color: ctl.fill,
-              shape: ctl.shape(Size(z.key * 2, z.key)),
-              clipBehavior: Clip.antiAlias,
-              child: InkWell(
-                onTap: scope.tapped(() => state._type(icon == null ? k : null)),
-                child: ExcludeSemantics(
-                  child: Center(
-                    child: icon != null
-                        ? _icon(icon, z.key * .46, ctl.icon)
-                        : Text(k, style: _digits(z.key * .42, ctl.icon)),
+    Widget key(String k, {String? icon, String? label}) {
+      final keyShape = ctl.shape(Size(z.key * 2, z.key));
+      return Expanded(
+        child: Padding(
+          padding: EdgeInsets.all(z.gap * .35),
+          child: Semantics(
+            button: true,
+            label: label ?? k,
+            child: SizedBox(
+              height: z.key,
+              child: Material(
+                color: ctl.fill,
+                shape: keyShape,
+                child: InkWell(
+                  customBorder: keyShape,
+                  onTap: scope.tapped(
+                    () => state._type(icon == null ? k : null),
+                  ),
+                  child: ExcludeSemantics(
+                    child: Center(
+                      child: icon != null
+                          ? _icon(icon, z.key * .46, ctl.icon)
+                          : Text(k, style: _digits(z.key * .42, ctl.icon)),
+                    ),
                   ),
                 ),
               ),
             ),
           ),
         ),
-      ),
-    );
+      );
+    }
     return [
       Row(
         children: [
@@ -2128,9 +2157,11 @@ class _AlarmBody {
   Widget _halves() {
     final ctl = t.controls;
     final h = z.pill;
+    final amPm = DateFormat('a');
     Widget half(bool pm) {
       final on = state._pm == pm;
       final size = Size(h * (narrow ? 1.05 : 1.4), h);
+      final shape = RoundedRectangleBorder(borderRadius: ctl.corners(size));
       return Semantics(
         button: true,
         selected: on,
@@ -2138,15 +2169,15 @@ class _AlarmBody {
           size: size,
           child: Material(
             color: on ? _soft(t.primary) : Colors.transparent,
-            shape: RoundedRectangleBorder(borderRadius: ctl.corners(size)),
-            clipBehavior: Clip.antiAlias,
+            shape: shape,
             child: InkWell(
+              customBorder: shape,
               onTap: scope.tapped(() => state._half(pm)),
               child: Center(
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
                   child: Text(
-                    DateFormat('a').format(DateTime(2000, 1, 1, pm ? 21 : 9)),
+                    amPm.format(DateTime(2000, 1, 1, pm ? 21 : 9)),
                     style: _name.copyWith(color: on ? _word : t.muted),
                   ),
                 ),
@@ -2175,27 +2206,41 @@ class _AlarmBody {
 class _DashedPainter extends CustomPainter {
   const _DashedPainter({required this.color, required this.radius});
 
+  static final _cache = <(Size, double), Path>{};
+
   final Color color;
   final double radius;
 
-  @override
-  void paint(Canvas canvas, Size size) {
-    final path = Path()
+  static Path _pathFor(Size size, double radius) {
+    final key = (size, radius);
+    if (_cache[key] case final cached?) return cached;
+    final base = Path()
       ..addRRect(
         RRect.fromRectAndRadius(
           (Offset.zero & size).deflate(.7),
           Radius.circular(radius),
         ),
       );
+    final out = Path();
+    for (final metric in base.computeMetrics()) {
+      for (var at = 0.0; at < metric.length; at += 7) {
+        out.addPath(
+          metric.extractPath(at, math.min(at + 4, metric.length)),
+          Offset.zero,
+        );
+      }
+    }
+    if (_cache.length > 64) _cache.clear();
+    return _cache[key] = out;
+  }
+
+  @override
+  void paint(Canvas canvas, Size size) {
     final paint = Paint()
       ..color = color
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.4;
-    for (final metric in path.computeMetrics()) {
-      for (var at = 0.0; at < metric.length; at += 7) {
-        canvas.drawPath(metric.extractPath(at, at + 4), paint);
-      }
-    }
+    canvas.drawPath(_pathFor(size, radius), paint);
   }
 
   @override

@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
@@ -14,6 +15,7 @@ import '../toast.dart';
 import 'dashboard_cards.dart';
 import 'dashboard_layout.dart' show measuredCardHeights;
 import 'dashboard_theme.dart';
+import 'scrolling_cards.dart';
 import 'template_cards.dart' show reportCardHeight;
 
 /// The quick timers a Timers card offers until it sets its own, in
@@ -120,11 +122,13 @@ class TimersCard extends StatefulWidget {
 }
 
 class _TimersCardState extends State<TimersCard>
-    with SingleTickerProviderStateMixin {
+    with SingleTickerProviderStateMixin, ViewportSightMixin {
+  static final _timerTextWidths =
+      <(String, TextStyle, TextDirection, TextScaler), double>{};
+
   DashboardTimers? get _timers => widget.scope.manager.timers;
   Listenable? _watched;
   Timer? _tick;
-  bool _shown = true;
 
   /// The new timer being set on the card, null while it is closed: its
   /// length with buttons, or the digits typed on the keypad.
@@ -144,10 +148,12 @@ class _TimersCardState extends State<TimersCard>
   }
 
   @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    _shown = TickerMode.valuesOf(context).enabled;
+  void onSightChanged() {
     _follow();
+    if (cardInSight &&
+        (_timers?.running.value.any((x) => x.active) ?? false)) {
+      setState(() {});
+    }
   }
 
   @override
@@ -174,7 +180,8 @@ class _TimersCardState extends State<TimersCard>
   /// glow while one rings.
   void _follow() {
     final t = _timers;
-    final running = _shown && (t?.running.value.any((x) => x.active) ?? false);
+    final running =
+        cardInSight && (t?.running.value.any((x) => x.active) ?? false);
     if (running && _tick == null) {
       final now = DateTime.now();
       _tick = Timer(Duration(milliseconds: 1000 - now.millisecond + 5), () {
@@ -187,7 +194,7 @@ class _TimersCardState extends State<TimersCard>
       _tick?.cancel();
       _tick = null;
     }
-    final ringing = _shown && (t?.finished.value.isNotEmpty ?? false);
+    final ringing = cardInSight && (t?.finished.value.isNotEmpty ?? false);
     if (ringing && !_pulse.isAnimating) {
       _pulse.repeat(reverse: true);
     } else if (!ringing && _pulse.isAnimating) {
@@ -338,6 +345,9 @@ class _TimersCardState extends State<TimersCard>
       bool wide = false,
     }) {
       final d = size ?? z.button;
+      final shape = bare
+          ? const StadiumBorder()
+          : ctl.shape(wide ? Size(d * 2, d) : Size.square(d));
       return Semantics(
         button: true,
         label: label,
@@ -350,11 +360,9 @@ class _TimersCardState extends State<TimersCard>
             corners: ctl.corners(wide ? Size(d * 2, d) : Size.square(d)),
             child: Material(
               color: bare ? Colors.transparent : fill ?? ctl.fill,
-              shape: bare
-                  ? const StadiumBorder()
-                  : ctl.shape(wide ? Size(d * 2, d) : Size.square(d)),
-              clipBehavior: Clip.antiAlias,
+              shape: shape,
               child: InkWell(
+                customBorder: shape,
                 onTap: onTap == null ? null : scope.tapped(onTap),
                 // The label says it: the glyph or "+1" adds nothing.
                 child: ExcludeSemantics(child: Center(child: child)),
@@ -375,6 +383,7 @@ class _TimersCardState extends State<TimersCard>
       double? height,
     }) {
       final h = height ?? z.button;
+      final shape = ctl.shape(Size(h * 3, h));
       final ink = onTap == null
           ? color.withValues(alpha: color.a * .55)
           : color;
@@ -389,9 +398,9 @@ class _TimersCardState extends State<TimersCard>
             child: Material(
               // Fainter than it was: a skin's fill may be see-through.
               color: onTap == null ? fill.withValues(alpha: fill.a * .4) : fill,
-              shape: ctl.shape(Size(h * 3, h)),
-              clipBehavior: Clip.antiAlias,
+              shape: shape,
               child: InkWell(
+                customBorder: shape,
                 onTap: onTap == null ? null : scope.tapped(onTap),
                 child: Padding(
                   padding: EdgeInsets.symmetric(horizontal: h * .42),
@@ -563,45 +572,49 @@ class _TimersCardState extends State<TimersCard>
     /// A ringing timer glows in its color, here behind its row or tile.
     Widget glowing(bool finished, Widget child, {double? radius}) {
       if (!finished) return child;
-      return AnimatedBuilder(
-        animation: _pulse,
-        builder: (context, child) => DecoratedBox(
-          decoration: BoxDecoration(
-            color: red.withValues(alpha: .08 + .1 * _pulse.value),
-            borderRadius: BorderRadius.circular(radius ?? m.radius * .55),
+      return RepaintBoundary(
+        child: AnimatedBuilder(
+          animation: _pulse,
+          builder: (context, child) => DecoratedBox(
+            decoration: BoxDecoration(
+              color: red.withValues(alpha: .08 + .1 * _pulse.value),
+              borderRadius: BorderRadius.circular(radius ?? m.radius * .55),
+            ),
+            child: child,
           ),
           child: child,
         ),
-        child: child,
       );
     }
 
     Widget bar(VoiceTimer timer, double thickness) {
       final x = look(timer);
-      return SizedBox(
-        height: thickness * 1.8,
-        child: x.finished
-            ? AnimatedBuilder(
-                animation: _pulse,
-                builder: (context, _) => CustomPaint(
+      return RepaintBoundary(
+        child: SizedBox(
+          height: thickness * 1.8,
+          child: x.finished
+              ? AnimatedBuilder(
+                  animation: _pulse,
+                  builder: (context, _) => CustomPaint(
+                    painter: _BarPainter(
+                      share: 1,
+                      color: x.tone,
+                      track: ctl.track,
+                      thickness: thickness,
+                      glow: _pulse.value,
+                    ),
+                  ),
+                )
+              : CustomPaint(
                   painter: _BarPainter(
-                    share: 1,
+                    share: x.share,
                     color: x.tone,
                     track: ctl.track,
                     thickness: thickness,
-                    glow: _pulse.value,
+                    striped: x.paused,
                   ),
                 ),
-              )
-            : CustomPaint(
-                painter: _BarPainter(
-                  share: x.share,
-                  color: x.tone,
-                  track: ctl.track,
-                  thickness: thickness,
-                  striped: x.paused,
-                ),
-              ),
+        ),
       );
     }
 
@@ -622,12 +635,14 @@ class _TimersCardState extends State<TimersCard>
           child: Center(child: child),
         ),
       );
-      return x.finished
-          ? AnimatedBuilder(
-              animation: _pulse,
-              builder: (context, _) => paint(_pulse.value),
-            )
-          : paint(0);
+      return RepaintBoundary(
+        child: x.finished
+            ? AnimatedBuilder(
+                animation: _pulse,
+                builder: (context, _) => paint(_pulse.value),
+              )
+            : paint(0),
+      );
     }
 
     /// The time left on flip cards: minutes and seconds, with the hours
@@ -676,16 +691,18 @@ class _TimersCardState extends State<TimersCard>
                   ],
                 ),
               ),
-            FlipCard(
-              value: pair,
-              width: height * 1.12,
-              height: height,
-              fontSize: height * .64,
-              digitColor: digit,
-              cardColor: card,
-              backdropColor: hinge,
-              fontFamily: t.fontFamily,
-              weight: FontWeight.w600,
+            RepaintBoundary(
+              child: FlipCard(
+                value: pair,
+                width: height * 1.12,
+                height: height,
+                fontSize: height * .64,
+                digitColor: digit,
+                cardColor: card,
+                backdropColor: hinge,
+                fontFamily: t.fontFamily,
+                weight: FontWeight.w600,
+              ),
             ),
           ],
         ],
@@ -769,11 +786,16 @@ class _TimersCardState extends State<TimersCard>
               ),
               Positioned.fill(
                 child: x.finished
-                    ? AnimatedBuilder(
-                        animation: _pulse,
-                        builder: (context, _) => Opacity(
-                          opacity: .55 + .45 * _pulse.value,
-                          child: fill,
+                    ? RepaintBoundary(
+                        child: AnimatedBuilder(
+                          animation: _pulse,
+                          builder: (context, _) => ColoredBox(
+                            color: x.tone.withValues(
+                              alpha:
+                                  (t.dark ? .24 : .2) *
+                                  (.55 + .45 * _pulse.value),
+                            ),
+                          ),
                         ),
                       )
                     : FractionallySizedBox(
@@ -1032,18 +1054,21 @@ class _TimersCardState extends State<TimersCard>
 
     /// The width [value] takes in [style] with the text around it.
     double widthOf(BuildContext context, String value, TextStyle style) {
+      final merged = DefaultTextStyle.of(context).style.merge(style);
+      final dir = Directionality.of(context);
+      final scaler = MediaQuery.textScalerOf(context);
+      final key = (value, merged, dir, scaler);
+      if (_timerTextWidths[key] case final cached?) return cached;
       final painter = TextPainter(
-        text: TextSpan(
-          text: value,
-          style: DefaultTextStyle.of(context).style.merge(style),
-        ),
-        textDirection: Directionality.of(context),
-        textScaler: MediaQuery.textScalerOf(context),
+        text: TextSpan(text: value, style: merged),
+        textDirection: dir,
+        textScaler: scaler,
         maxLines: 1,
       )..layout();
       final width = painter.width;
       painter.dispose();
-      return width;
+      if (_timerTextWidths.length > 256) _timerTextWidths.clear();
+      return _timerTextWidths[key] = width;
     }
 
     /// The least a card has inside for [row]: room for the longest time,
@@ -1121,11 +1146,13 @@ class _TimersCardState extends State<TimersCard>
                       heightFactor: x.share,
                       widthFactor: 1,
                       child: x.finished
-                          ? AnimatedBuilder(
-                              animation: _pulse,
-                              builder: (context, _) => ColoredBox(
-                                color: x.tone.withValues(
-                                  alpha: .18 + .16 * _pulse.value,
+                          ? RepaintBoundary(
+                              child: AnimatedBuilder(
+                                animation: _pulse,
+                                builder: (context, _) => ColoredBox(
+                                  color: x.tone.withValues(
+                                    alpha: .18 + .16 * _pulse.value,
+                                  ),
                                 ),
                               ),
                             )
@@ -1411,47 +1438,50 @@ class _TimersCardState extends State<TimersCard>
             math.min(6, _digits.length + k.length),
           );
         });
-        Widget keyButton(String k, {String? glyph, String? label}) => Expanded(
-          child: Padding(
-            padding: EdgeInsets.all(z.gap * .3),
-            child: Semantics(
-              button: true,
-              label: label ?? k,
-              child: SizedBox(
-                height: z.key,
-                child: Material(
-                  color: ctl.fill,
-                  shape: ctl.shape(Size(z.key * 2, z.key)),
-                  clipBehavior: Clip.antiAlias,
-                  child: InkWell(
-                    onTap: scope.tapped(
-                      glyph == null
-                          ? () => key(k)
-                          : () => setState(
-                              () => _digits = _digits.isEmpty
-                                  ? ''
-                                  : _digits.substring(0, _digits.length - 1),
-                            ),
-                    ),
-                    child: ExcludeSemantics(
-                      child: Center(
-                        child: glyph != null
-                            ? icon(glyph, z.key * .46, ctl.icon)
-                            : Text(
-                                k,
-                                style: tabular.copyWith(
-                                  fontSize: z.key * .4,
-                                  color: ctl.icon,
-                                ),
+        Widget keyButton(String k, {String? glyph, String? label}) {
+          final keyShape = ctl.shape(Size(z.key * 2, z.key));
+          return Expanded(
+            child: Padding(
+              padding: EdgeInsets.all(z.gap * .3),
+              child: Semantics(
+                button: true,
+                label: label ?? k,
+                child: SizedBox(
+                  height: z.key,
+                  child: Material(
+                    color: ctl.fill,
+                    shape: keyShape,
+                    child: InkWell(
+                      customBorder: keyShape,
+                      onTap: scope.tapped(
+                        glyph == null
+                            ? () => key(k)
+                            : () => setState(
+                                () => _digits = _digits.isEmpty
+                                    ? ''
+                                    : _digits.substring(0, _digits.length - 1),
                               ),
+                      ),
+                      child: ExcludeSemantics(
+                        child: Center(
+                          child: glyph != null
+                              ? icon(glyph, z.key * .46, ctl.icon)
+                              : Text(
+                                  k,
+                                  style: tabular.copyWith(
+                                    fontSize: z.key * .4,
+                                    color: ctl.icon,
+                                  ),
+                                ),
+                        ),
                       ),
                     ),
                   ),
                 ),
               ),
             ),
-          ),
-        );
+          );
+        }
         parts = [
           Center(
             child: FittedBox(
@@ -1749,6 +1779,7 @@ class _Chip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = scope.theme, ctl = t.controls;
+    final shape = ctl.shape(Size(height * 3, height));
     return Semantics(
       button: true,
       label: says,
@@ -1761,9 +1792,9 @@ class _Chip extends StatelessWidget {
           corners: ctl.corners(Size(height * 3, height)),
           child: Material(
             color: ctl.fill,
-            shape: ctl.shape(Size(height * 3, height)),
-            clipBehavior: Clip.antiAlias,
+            shape: shape,
             child: InkWell(
+              customBorder: shape,
               onTap: scope.tapped(onTap),
               child: Padding(
                 padding: EdgeInsets.symmetric(
@@ -1838,12 +1869,16 @@ class _BarPainter extends CustomPainter {
       r,
     );
     if (glow > 0) {
-      canvas.drawRRect(
-        part,
-        Paint()
-          ..color = color.withValues(alpha: .25 + .35 * glow)
-          ..maskFilter = MaskFilter.blur(BlurStyle.normal, thickness),
-      );
+      final peak = .25 + .35 * glow;
+      canvas
+        ..drawRRect(
+          part.inflate(thickness * .9),
+          Paint()..color = color.withValues(alpha: peak * .32),
+        )
+        ..drawRRect(
+          part.inflate(thickness * .42),
+          Paint()..color = color.withValues(alpha: peak * .52),
+        );
     }
     canvas.drawRRect(
       part,
@@ -1916,14 +1951,27 @@ class TickDialPainter extends CustomPainter {
       ..strokeCap = StrokeCap.round
       ..strokeWidth = width;
     if (glow > 0) {
+      final ring = outer - length / 2;
+      final spread = length * 1.5;
+      final rMax = ring + spread;
+      final rMin = math.max(0.0, ring - spread);
+      final peak = .18 + .32 * glow;
       canvas.drawCircle(
         center,
-        outer - length / 2,
+        ring,
         Paint()
-          ..color = color.withValues(alpha: .15 + .3 * glow)
           ..style = PaintingStyle.stroke
-          ..strokeWidth = length * 1.4
-          ..maskFilter = MaskFilter.blur(BlurStyle.normal, length),
+          ..strokeWidth = spread * 2
+          ..shader = ui.Gradient.radial(
+            center,
+            rMax,
+            [
+              color.withValues(alpha: 0),
+              color.withValues(alpha: peak),
+              color.withValues(alpha: 0),
+            ],
+            [rMin / rMax, ring / rMax, 1.0],
+          ),
       );
     }
     for (var i = 0; i < ticks; i++) {

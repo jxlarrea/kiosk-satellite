@@ -76,10 +76,10 @@ class _TemplatedBuilderState extends State<TemplatedBuilder> {
   @override
   void didUpdateWidget(TemplatedBuilder old) {
     super.didUpdateWidget(old);
-    if (!mapEquals(old.fields, widget.fields) ||
-        jsonEncode(widget.variables) != _variables) {
+    final nextVars = jsonEncode(widget.variables);
+    if (!mapEquals(old.fields, widget.fields) || nextVars != _variables) {
       _release();
-      _watch();
+      _watch(nextVars);
     }
     if (old.refreshSeconds != widget.refreshSeconds) {
       _refresh?.cancel();
@@ -112,16 +112,14 @@ class _TemplatedBuilderState extends State<TemplatedBuilder> {
     });
   }
 
-  void _watch() {
-    _variables = jsonEncode(widget.variables);
+  void _watch([String? encodedVars]) {
+    _variables = encodedVars ?? jsonEncode(widget.variables);
     for (final MapEntry(key: field, value: raw) in widget.fields.entries) {
       if (!isTemplate(raw)) continue;
+      final key = NativeDashboardManager.templateKey(raw, widget.variables);
       final value = widget.manager.watchTemplate(raw, widget.variables);
       value.addListener(_changed);
-      _watched[field] = (
-        key: NativeDashboardManager.templateKey(raw, widget.variables),
-        value: value,
-      );
+      _watched[field] = (key: key, value: value);
     }
   }
 
@@ -317,51 +315,55 @@ MarkdownStyleSheet markdownStyle(BuildContext context, CardScope scope) {
 }
 
 /// Lays [child] out as tall as it wants, whatever room it has, and tells
-/// [onHeight] that height after each layout that changed it, and again
-/// once [measure] changes: a card whose settings changed is measured
-/// under a new key, even when it stands as tall as before.
+/// [onHeight] (or [onMeasured] with the laid-out width) that height after
+/// each layout that changed it, and again once [measure] changes: a card
+/// whose settings changed is measured under a new key, even when it stands
+/// as tall as before.
 class ReportHeight extends SingleChildRenderObjectWidget {
   const ReportHeight({
     super.key,
-    required this.onHeight,
+    this.onHeight,
+    this.onMeasured,
     this.measure,
     required super.child,
   });
 
-  final ValueChanged<double> onHeight;
+  final ValueChanged<double>? onHeight;
+  final void Function(double width, double height)? onMeasured;
 
-  /// What the height is reported for, such as a card's settings and its
-  /// width.
+  /// What the height is reported for, such as a card's settings.
   final Object? measure;
 
   @override
   RenderObject createRenderObject(BuildContext context) =>
-      _RenderReportHeight(onHeight, measure);
+      _RenderReportHeight(onHeight, onMeasured, measure);
 
   @override
   void updateRenderObject(BuildContext context, RenderObject renderObject) =>
       (renderObject as _RenderReportHeight)
         ..onHeight = onHeight
+        ..onMeasured = onMeasured
         ..measure = measure;
 }
 
 /// Reports [card]'s height at the width it is laid out at to
-/// [measuredCardHeights], for a card sized to its content.
-Widget reportCardHeight(DashboardCard card, Widget child) => LayoutBuilder(
-  builder: (context, box) => ReportHeight(
-    measure: (measureKey(card), box.maxWidth.round()),
-    onHeight: (h) => measuredCardHeights.report(card, box.maxWidth, h),
-    child: child,
-  ),
+/// [measuredCardHeights], for a card sized to its content, directly from
+/// layout constraints without an extra LayoutBuilder pass.
+Widget reportCardHeight(DashboardCard card, Widget child) => ReportHeight(
+  measure: measureKey(card),
+  onMeasured: (w, h) => measuredCardHeights.report(card, w, h),
+  child: child,
 );
 
 final _leadingBlankLines = RegExp(r'^(?:[ \t]*\r?\n)+');
 
 class _RenderReportHeight extends RenderProxyBox {
-  _RenderReportHeight(this.onHeight, this._measure);
+  _RenderReportHeight(this.onHeight, this.onMeasured, this._measure);
 
-  ValueChanged<double> onHeight;
+  ValueChanged<double>? onHeight;
+  void Function(double width, double height)? onMeasured;
   double? _told;
+  int? _toldWidth;
   final _clipLayer = LayerHandle<ClipRectLayer>();
 
   Object? _measure;
@@ -369,6 +371,7 @@ class _RenderReportHeight extends RenderProxyBox {
     if (value == _measure) return;
     _measure = value;
     _told = null;
+    _toldWidth = null;
     markNeedsLayout();
   }
 
@@ -385,6 +388,11 @@ class _RenderReportHeight extends RenderProxyBox {
       size = constraints.smallest;
       return;
     }
+    final widthKey = onMeasured != null ? constraints.maxWidth.round() : null;
+    if (widthKey != _toldWidth) {
+      _toldWidth = widthKey;
+      _told = null;
+    }
     child.layout(
       constraints.copyWith(minHeight: 0, maxHeight: double.infinity),
       parentUsesSize: true,
@@ -393,7 +401,8 @@ class _RenderReportHeight extends RenderProxyBox {
     final h = child.size.height;
     if (_told != h) {
       _told = h;
-      onHeight(h);
+      onHeight?.call(h);
+      onMeasured?.call(constraints.maxWidth, h);
     }
   }
 

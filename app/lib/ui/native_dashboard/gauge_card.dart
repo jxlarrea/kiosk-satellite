@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../managers/native_dashboards/dashboard_model.dart';
 import '../../managers/native_dashboards/entity_store.dart';
 import 'dashboard_cards.dart';
+import 'scrolling_cards.dart';
 import 'template_cards.dart' show cardColor;
 
 /// The ways a Gauge card draws its reading, by its `gauge_style`: Home
@@ -190,6 +191,10 @@ class GaugeCard extends StatelessWidget {
       };
     }
 
+    final animate =
+        !scope.preview &&
+        TickerMode.valuesOf(context).enabled &&
+        inScrollersSight(context, scrollersAround(context));
     return CardShell(
       scope: scope,
       unavailable: s?.state == 'unavailable',
@@ -208,12 +213,13 @@ class GaugeCard extends StatelessWidget {
           ),
           child: Padding(
             padding: EdgeInsets.all(m.inset),
-            // The value moves to a new reading rather than jumping.
+            // The value moves to a new reading rather than jumping, or snaps
+            // immediately while offscreen.
             child: TweenAnimationBuilder<double>(
               tween: Tween(end: fraction),
-              duration: scope.preview
-                  ? Duration.zero
-                  : const Duration(milliseconds: 450),
+              duration: animate
+                  ? const Duration(milliseconds: 450)
+                  : Duration.zero,
               curve: Curves.easeOutCubic,
               builder: (context, f, _) => painted(f),
             ),
@@ -455,23 +461,22 @@ class _Classic extends StatelessWidget {
           builder: (context, box) {
             final g = classicGauge(box.biggest);
             final inner = g.radius - g.stroke / 2;
-            return CustomPaint(
-              painter: painter,
-              child: Stack(
-                children: [
-                  Positioned(
-                    left: g.center.dx - inner * .78,
-                    width: inner * 1.56,
-                    top: g.center.dy - inner * .62,
-                    height: inner * .62,
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      alignment: Alignment.bottomCenter,
-                      child: value(inner * .5),
-                    ),
+            return Stack(
+              fit: StackFit.expand,
+              children: [
+                RepaintBoundary(child: CustomPaint(painter: painter)),
+                Positioned(
+                  left: g.center.dx - inner * .78,
+                  width: inner * 1.56,
+                  top: g.center.dy - inner * .62,
+                  height: inner * .62,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.bottomCenter,
+                    child: value(inner * .5),
                   ),
-                ],
-              ),
+                ),
+              ],
             );
           },
         ),
@@ -511,43 +516,42 @@ class _Ring extends StatelessWidget {
       final g = ringGauge(box.biggest);
       final inner = g.radius - g.stroke / 2;
       final outer = g.radius + g.stroke / 2;
-      return CustomPaint(
-        painter: painter,
-        child: Stack(
-          children: [
-            Positioned(
-              left: g.center.dx - inner * .8,
-              width: inner * 1.6,
-              top: g.center.dy - inner * .5,
-              height: inner * .9,
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: value(inner * .55),
-              ),
+      return Stack(
+        fit: StackFit.expand,
+        children: [
+          RepaintBoundary(child: CustomPaint(painter: painter)),
+          Positioned(
+            left: g.center.dx - inner * .8,
+            width: inner * 1.6,
+            top: g.center.dy - inner * .5,
+            height: inner * .9,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: value(inner * .55),
             ),
-            if (name.isNotEmpty)
-              Positioned(
-                left: g.center.dx - outer * .55,
-                width: outer * 1.1,
-                top: g.center.dy + outer * .62,
-                height: outer * .38,
-                child: Center(
-                  child: Text(
-                    name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    textAlign: TextAlign.center,
-                    style: scope.secondaryText.copyWith(
-                      fontSize: math.min(
-                        scope.metrics.state,
-                        math.max(9.0, outer * .17),
-                      ),
+          ),
+          if (name.isNotEmpty)
+            Positioned(
+              left: g.center.dx - outer * .55,
+              width: outer * 1.1,
+              top: g.center.dy + outer * .62,
+              height: outer * .38,
+              child: Center(
+                child: Text(
+                  name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
+                  style: scope.secondaryText.copyWith(
+                    fontSize: math.min(
+                      scope.metrics.state,
+                      math.max(9.0, outer * .17),
                     ),
                   ),
                 ),
               ),
-          ],
-        ),
+            ),
+        ],
       );
     },
   );
@@ -600,7 +604,7 @@ class _Bar extends StatelessWidget {
           SizedBox(height: m.gap),
           SizedBox(
             height: thickness,
-            child: CustomPaint(painter: painter),
+            child: RepaintBoundary(child: CustomPaint(painter: painter)),
           ),
         ],
       ),

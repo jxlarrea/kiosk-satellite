@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -609,42 +610,86 @@ class _ColorRuled extends StatefulWidget {
 }
 
 class _ColorRuledState extends State<_ColorRuled> {
-  late Listenable _changes = widget.scope.manager.colorRuleChanges(widget.card);
+  Listenable? _changes;
+  double _width = 0;
 
   /// The card wearing the colors it was last given, kept while they stay
   /// the same so what it holds is not made again.
   DashboardCard? _worn;
+  List<RuledColors>? _rowRuled;
+
+  List<RuledColors> _evalRows(VisibilityInputs inputs) => [
+    for (final row in widget.card.entityRows)
+      ruledColors(widget.card.colorRules, row['entity'] as String?, inputs),
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+    _bind();
+  }
 
   @override
   void didUpdateWidget(_ColorRuled old) {
     super.didUpdateWidget(old);
     if (!identical(old.card, widget.card) ||
         !identical(old.scope.manager, widget.scope.manager)) {
-      _changes = widget.scope.manager.colorRuleChanges(widget.card);
+      _unbind();
       _worn = null;
+      _rowRuled = null;
+      _bind();
     }
+  }
+
+  @override
+  void dispose() {
+    _unbind();
+    super.dispose();
+  }
+
+  void _bind() {
+    _changes = widget.scope.manager.colorRuleChanges(widget.card)
+      ..addListener(_onChanged);
+  }
+
+  void _unbind() {
+    _changes?.removeListener(_onChanged);
+    _changes = null;
+  }
+
+  void _onChanged() {
+    if (!mounted) return;
+    final card = widget.card;
+    final inputs = widget.scope.manager.visibilityInputs(_width);
+    if (card.rulesColorRows) {
+      final nextRows = _evalRows(inputs);
+      if (listEquals(_rowRuled, nextRows)) return;
+      setState(() {
+        _rowRuled = nextRows;
+        _worn = card.withRuled(unruled);
+      });
+      return;
+    }
+    final next = ruledColors(card.colorRules, card.entity, inputs);
+    if (_worn?.ruled == next) return;
+    setState(() => _worn = card.withRuled(next));
   }
 
   @override
   Widget build(BuildContext context) {
     final card = widget.card, scope = widget.scope;
-    final width = MediaQuery.sizeOf(context).width;
-    return ListenableBuilder(
-      listenable: _changes,
-      builder: (context, _) {
-        final colors = card.rulesColorRows
-            ? unruled
-            : ruledColors(
-                card.colorRules,
-                card.entity,
-                scope.manager.visibilityInputs(width),
-              );
-        final worn = _worn?.ruled == colors
-            ? _worn!
-            : _worn = card.withRuled(colors);
-        return DashboardCardView(card: worn, scope: scope);
-      },
-    );
+    _width = MediaQuery.sizeOf(context).width;
+    final inputs = scope.manager.visibilityInputs(_width);
+    if (card.rulesColorRows) {
+      _rowRuled ??= _evalRows(inputs);
+      final worn = _worn ??= card.withRuled(unruled);
+      return DashboardCardView(card: worn, scope: scope);
+    }
+    final colors = ruledColors(card.colorRules, card.entity, inputs);
+    final worn = _worn?.ruled == colors
+        ? _worn!
+        : _worn = card.withRuled(colors);
+    return DashboardCardView(card: worn, scope: scope);
   }
 }
 
@@ -728,25 +773,26 @@ class CardShell extends StatelessWidget {
         child: child,
       );
     }
-    final box = DecoratedBox(
-      decoration: scope.theme.cardDecoration(scope.metrics.radius),
-      child: clip ? CardClip(scope: scope, child: child) : child,
-    );
+    final inner = clip ? CardClip(scope: scope, child: child) : child;
     // Notebook cards are drawn by hand in ink over the page, and a card's
     // own color is marker inside the ink.
     final t = scope.theme;
-    return t.sketch
-        ? CustomPaint(
-            painter: t.card.a == 0
-                ? null
-                : SketchFillPainter(
-                    color: t.card,
-                    paperIsLight: t.background.computeLuminance() > .4,
-                  ),
-            foregroundPainter: SketchBoxPainter(color: t.cardBorder),
-            child: box,
-          )
-        : box;
+    if (t.sketch) {
+      return CustomPaint(
+        painter: t.card.a == 0
+            ? null
+            : SketchFillPainter(
+                color: t.card,
+                paperIsLight: t.background.computeLuminance() > .4,
+              ),
+        foregroundPainter: SketchBoxPainter(color: t.cardBorder),
+        child: inner,
+      );
+    }
+    return DecoratedBox(
+      decoration: t.cardDecoration(scope.metrics.radius),
+      child: inner,
+    );
   }
 }
 
@@ -2122,9 +2168,11 @@ class _FeatureSliderState extends State<FeatureSlider> {
     final gradient = widget.gradient;
     // A value not known shows once a finger gives the bar one.
     final shown = _dragging != null || _held.held || !widget.unset;
-    // A drag on the slider moves it, never a Compass swipe.
-    return CompassClaimTouches(
-      child: LayoutBuilder(
+    // A drag on the slider moves it, never a Compass swipe. Isolated in its
+    // own repaint boundary so dragging only repaints the slider bar.
+    return RepaintBoundary(
+      child: CompassClaimTouches(
+        child: LayoutBuilder(
         builder: (context, box) {
           double at(Offset p) => (p.dx / box.maxWidth).clamp(0, 1).toDouble();
           return Semantics(
@@ -2240,6 +2288,7 @@ class _FeatureSliderState extends State<FeatureSlider> {
           );
         },
       ),
+      ),
     );
   }
 }
@@ -2265,16 +2314,16 @@ class _CoverFeature extends StatelessWidget {
     final ctl = scope.theme.controls;
     // As tall as the feature row: the corners follow its height.
     final size = Size.square(scope.metrics.featureHeight);
+    final shape = ctl.shape(size);
     Widget button(String icon, String service, String label) => Expanded(
       child: LiftedControl(
         theme: scope.theme,
         corners: ctl.corners(size),
         child: Material(
           color: ctl.fill,
-
-          shape: ctl.shape(size),
-          clipBehavior: Clip.antiAlias,
+          shape: shape,
           child: InkWell(
+            customBorder: shape,
             onTap: entity == null
                 ? null
                 : scope.tapped(
@@ -2714,6 +2763,7 @@ class _EntitiesCard extends StatelessWidget {
         scaled ? FittedBox(fit: BoxFit.scaleDown, child: icon) : icon;
     return CardShell(
       scope: scope,
+      clip: false,
       child: Padding(
         padding: EdgeInsets.symmetric(
           horizontal: m.pad,
@@ -3162,12 +3212,22 @@ class _SwitchPainter extends CustomPainter {
     final rest = t.glass
         ? Colors.white
         : (t.dark ? const Color(0xFFBDBDBD) : const Color(0xFFFAFAFA));
+    final shadowCenter = knob.translate(0, 1);
     canvas.drawCircle(
-      knob.translate(0, 1),
-      10,
+      shadowCenter,
+      12.4,
       Paint()
-        ..color = Colors.black.withValues(alpha: .28)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1.6),
+        ..shader = ui.Gradient.radial(
+          shadowCenter,
+          12.4,
+          const [
+            Color(0x47000000),
+            Color(0x3D000000),
+            Color(0x18000000),
+            Color(0x00000000),
+          ],
+          const [0, .68, .86, 1],
+        ),
     );
     canvas.drawCircle(
       knob,
@@ -3259,13 +3319,30 @@ class _CheckboxPainter extends CustomPainter {
   void _tick(Canvas canvas, Rect r, Color color, {double over = 0}) {
     if (at <= 0) return;
     final w = r.width;
-    final path = Path()
-      ..moveTo(r.left + w * .24, r.top + w * .53)
-      ..lineTo(r.left + w * .43, r.top + w * .72)
-      ..lineTo(r.left + w * (.78 + over), r.top + w * (.30 - over * 1.2));
-    final metric = path.computeMetrics().first;
+    final p0 = Offset(r.left + w * .24, r.top + w * .53);
+    final p1 = Offset(r.left + w * .43, r.top + w * .72);
+    final p2 = Offset(r.left + w * (.78 + over), r.top + w * (.30 - over * 1.2));
+    final path = Path()..moveTo(p0.dx, p0.dy);
+    if (at >= 1) {
+      path
+        ..lineTo(p1.dx, p1.dy)
+        ..lineTo(p2.dx, p2.dy);
+    } else {
+      final d1 = (p1 - p0).distance;
+      final d2 = (p2 - p1).distance;
+      final reach = (d1 + d2) * at;
+      if (reach <= d1) {
+        final end = Offset.lerp(p0, p1, d1 > 0 ? reach / d1 : 0)!;
+        path.lineTo(end.dx, end.dy);
+      } else {
+        final end = Offset.lerp(p1, p2, d2 > 0 ? (reach - d1) / d2 : 0)!;
+        path
+          ..lineTo(p1.dx, p1.dy)
+          ..lineTo(end.dx, end.dy);
+      }
+    }
     canvas.drawPath(
-      metric.extractPath(0, metric.length * at),
+      path,
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = math.max(1.6, w * .12)

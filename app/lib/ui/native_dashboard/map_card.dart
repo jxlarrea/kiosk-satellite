@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/gestures.dart' show kDoubleTapSlop, kDoubleTapTimeout;
 import 'package:flutter/material.dart';
 
@@ -188,10 +189,12 @@ List<double> _multiply(List<double> a, List<double> b) => [
           (col == 4 ? a[row * 5 + 4] : 0),
 ];
 
+final _mapWhitespace = RegExp(r'\s+');
+
 /// The letters a marker shows for [name] with no picture, as Home
 /// Assistant's: the first letter of up to three words.
 String mapInitials(String name) => [
-  for (final w in name.trim().split(RegExp(r'\s+')))
+  for (final w in name.trim().split(_mapWhitespace))
     if (w.isNotEmpty) w.characters.first,
 ].take(3).join().toUpperCase();
 
@@ -249,6 +252,41 @@ class MapPlace {
   Rect get box => zone && radius > 0
       ? Rect.fromCircle(center: world, radius: mapMetersToWorld(radius, lat))
       : Rect.fromLTWH(world.dx, world.dy, 0, 0);
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is MapPlace &&
+          other.id == id &&
+          other.lat == lat &&
+          other.lon == lon &&
+          other.name == name &&
+          other.label == label &&
+          other.icon == icon &&
+          other.color == color &&
+          other.picture == picture &&
+          other.zone == zone &&
+          other.radius == radius &&
+          other.passive == passive &&
+          other.accuracy == accuracy &&
+          other.focus == focus;
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    lat,
+    lon,
+    name,
+    label,
+    icon,
+    color,
+    picture,
+    zone,
+    radius,
+    passive,
+    accuracy,
+    focus,
+  );
 }
 
 /// The places a Map card's [rows] are at now: each row's entity with a
@@ -345,6 +383,9 @@ class MapCamera extends ChangeNotifier {
   double get zoom => _zoom;
   double _zoom = mapDefaultZoom;
 
+  int get revision => _revision;
+  int _revision = 0;
+
   /// A world unit in logical pixels.
   double get scale => mapTileSize * math.pow(2, _zoom).toDouble();
 
@@ -354,6 +395,7 @@ class MapCamera extends ChangeNotifier {
     if (center == _center && zoom == _zoom) return;
     _center = center;
     _zoom = zoom;
+    _revision++;
     if (!quiet) notifyListeners();
   }
 }
@@ -399,6 +441,7 @@ class MapTiles extends ChangeNotifier {
   final _tiles = <int, _MapTile>{};
   var _queue = <_MapTile>[];
   int _loading = 0;
+  int _revision = 0;
   bool _pumping = false;
   bool _quiet = false;
   bool _disposed = false;
@@ -406,6 +449,9 @@ class MapTiles extends ChangeNotifier {
   ({Offset center, double zoom, Size size})? _view;
 
   static int _key(int z, int x, int y) => (z * 0x100000 + x) * 0x100000 + y;
+
+  /// Monotonic counter bumped whenever loaded tiles change.
+  int get revision => _revision;
 
   /// How many tiles are loading now.
   int get loading => _loading;
@@ -480,6 +526,7 @@ class MapTiles extends ChangeNotifier {
 
   /// Lets every tile go, for a map whose tiles now come from elsewhere.
   void reset() {
+    if (_tiles.isNotEmpty) _revision++;
     for (final t in _tiles.values) {
       t.info?.dispose();
       t.info = null;
@@ -525,6 +572,7 @@ class MapTiles extends ChangeNotifier {
         } else {
           t.info = info;
           t.failures = 0;
+          _revision++;
           if (!_quiet) notifyListeners();
         }
         _pump();
@@ -710,6 +758,10 @@ class MapView extends StatefulWidget {
 class _MapViewState extends State<MapView> {
   final _camera = MapCamera();
   late final _tiles = MapTiles(source: _tile);
+  late final Listenable _tileRepaint = Listenable.merge([_camera, _tiles]);
+  late Listenable _watchedEntities = _buildWatchedEntities();
+  bool _shown = true;
+  bool _trailsStale = false;
 
   /// The map's size, from its last layout.
   Size _size = Size.zero;
@@ -757,6 +809,17 @@ class _MapViewState extends State<MapView> {
       if (!'${row['entity']}'.startsWith('zone.')) '${row['entity']}',
   ];
 
+  Listenable _buildWatchedEntities() {
+    final manager = widget.scope.manager;
+    final ids = {
+      for (final row in widget.card.entityRows) '${row['entity']}',
+      'zone.home',
+    };
+    return Listenable.merge([
+      for (final id in ids) manager.entities.watch(id),
+    ]);
+  }
+
   @override
   void initState() {
     super.initState();
@@ -767,16 +830,29 @@ class _MapViewState extends State<MapView> {
     } else {
       _trails = trails;
       _trailKey = '$_hours|$_trackIds';
-      _trailTimer = Timer(
-        const Duration(minutes: 5),
-        () => unawaited(_loadTrails()),
-      );
+      _armTrailTimer(const Duration(minutes: 5));
+    }
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final shown = TickerMode.valuesOf(context).enabled;
+    final back = shown && !_shown;
+    _shown = shown;
+    if (back && _trailsStale) {
+      _trailsStale = false;
+      unawaited(_loadTrails());
     }
   }
 
   @override
   void didUpdateWidget(MapView old) {
     super.didUpdateWidget(old);
+    if (!identical(old.card, widget.card) ||
+        old.scope.manager != widget.scope.manager) {
+      _watchedEntities = _buildWatchedEntities();
+    }
     if ('$_hours|$_trackIds' != _trailKey) unawaited(_loadTrails());
   }
 
@@ -823,27 +899,28 @@ class _MapViewState extends State<MapView> {
       };
     });
     // Again every few minutes, sooner when Home Assistant did not answer.
-    _trailTimer = Timer(
+    _armTrailTimer(
       got.isEmpty ? const Duration(minutes: 1) : const Duration(minutes: 5),
-      () => unawaited(_loadTrails()),
     );
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final manager = widget.scope.manager;
-    final ids = {
-      for (final row in widget.card.entityRows) '${row['entity']}',
-      'zone.home',
-    };
-    return ListenableBuilder(
-      listenable: Listenable.merge([
-        for (final id in ids) manager.entities.watch(id),
-      ]),
-      builder: (context, _) =>
-          LayoutBuilder(builder: (context, box) => _map(context, box.biggest)),
-    );
+  void _armTrailTimer(Duration delay) {
+    _trailTimer?.cancel();
+    _trailTimer = Timer(delay, () {
+      if (_shown) {
+        unawaited(_loadTrails());
+      } else {
+        _trailsStale = true;
+      }
+    });
   }
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: _watchedEntities,
+    builder: (context, _) =>
+        LayoutBuilder(builder: (context, box) => _map(context, box.biggest)),
+  );
 
   /// Fits the map to its places, unless moved by hand: at once, then as
   /// they move when `auto_fit` follows them.
@@ -960,25 +1037,30 @@ class _MapViewState extends State<MapView> {
         clipBehavior: Clip.hardEdge,
         children: [
           Positioned.fill(
-            child: CustomPaint(
-              painter: _TilePainter(
-                camera: _camera,
-                tiles: _tiles,
-                background: style == 'dark'
-                    ? const Color(0xFF262626)
-                    : const Color(0xFFF2EFE9),
-                filter: _filter,
+            child: RepaintBoundary(
+              child: CustomPaint(
+                painter: _TilePainter(
+                  camera: _camera,
+                  tiles: _tiles,
+                  repaint: _tileRepaint,
+                  background: style == 'dark'
+                      ? const Color(0xFF262626)
+                      : const Color(0xFFF2EFE9),
+                  filter: _filter,
+                ),
               ),
             ),
           ),
           Positioned.fill(
-            child: IgnorePointer(
-              child: CustomPaint(
-                painter: _MapPainter(
-                  camera: _camera,
-                  places: places,
-                  trails: _trails,
-                  accuracy: _config['show_accuracy'] != false,
+            child: RepaintBoundary(
+              child: IgnorePointer(
+                child: CustomPaint(
+                  painter: _MapPainter(
+                    camera: _camera,
+                    places: places,
+                    trails: _trails,
+                    accuracy: _config['show_accuracy'] != false,
+                  ),
                 ),
               ),
             ),
@@ -1172,12 +1254,17 @@ class _TilePainter extends CustomPainter {
   _TilePainter({
     required this.camera,
     required this.tiles,
+    required Listenable repaint,
     required this.background,
     required this.filter,
-  }) : super(repaint: Listenable.merge([camera, tiles]));
+  }) : cameraRev = camera.revision,
+       tilesRev = tiles.revision,
+       super(repaint: repaint);
 
   final MapCamera camera;
   final MapTiles tiles;
+  final int cameraRev;
+  final int tilesRev;
   final Color background;
   final ColorFilter? filter;
 
@@ -1249,7 +1336,13 @@ class _TilePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_TilePainter old) => true;
+  bool shouldRepaint(_TilePainter old) =>
+      !identical(camera, old.camera) ||
+      !identical(tiles, old.tiles) ||
+      cameraRev != old.cameraRev ||
+      tilesRev != old.tilesRev ||
+      background != old.background ||
+      filter != old.filter;
 }
 
 /// Zones, accuracy circles and trails, under the markers.
@@ -1259,9 +1352,11 @@ class _MapPainter extends CustomPainter {
     required this.places,
     required this.trails,
     required this.accuracy,
-  }) : super(repaint: camera);
+  }) : cameraRev = camera.revision,
+       super(repaint: camera);
 
   final MapCamera camera;
+  final int cameraRev;
   final List<MapPlace> places;
 
   /// Where each tracker went, in world units, by entity.
@@ -1331,7 +1426,12 @@ class _MapPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_MapPainter old) => true;
+  bool shouldRepaint(_MapPainter old) =>
+      !identical(camera, old.camera) ||
+      cameraRev != old.cameraRev ||
+      accuracy != old.accuracy ||
+      !identical(trails, old.trails) ||
+      !listEquals(places, old.places);
 }
 
 /// A tracker on the map: its picture or initials in a ring of its color,
@@ -1435,10 +1535,12 @@ class _Marker extends StatelessWidget {
 class _PinPainter extends CustomPainter {
   const _PinPainter(this.color);
 
+  static final _paths = <Size, Path>{};
+
   final Color color;
 
-  @override
-  void paint(Canvas canvas, Size size) {
+  static Path _pathFor(Size size) {
+    if (_paths[size] case final cached?) return cached;
     final w = size.width, h = size.height;
     final r = w / 2 - 2;
     final head = Offset(w / 2, r + 2);
@@ -1446,7 +1548,7 @@ class _PinPainter extends CustomPainter {
     final tip = Offset(w / 2, h - 1);
     final d = (tip - head).distance;
     final a = math.acos(r / d);
-    final down = math.pi / 2;
+    const down = math.pi / 2;
     final path = Path()
       ..moveTo(tip.dx, tip.dy)
       ..lineTo(
@@ -1460,6 +1562,13 @@ class _PinPainter extends CustomPainter {
         false,
       )
       ..close();
+    if (_paths.length > 16) _paths.clear();
+    return _paths[size] = path;
+  }
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final path = _pathFor(size);
     canvas.drawShadow(path, const Color(0xFF000000), 3, false);
     canvas.drawPath(path, Paint()..color = color);
     canvas.drawPath(

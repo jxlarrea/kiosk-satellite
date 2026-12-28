@@ -2273,7 +2273,8 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
   /// Keeps the entities [ids] subscribed for [owner], a template card that
   /// reads them, until [releaseEntities].
   void holdEntities(Object owner, Set<String> ids) {
-    if (setEquals(_heldIds[owner], ids)) return;
+    final held = _heldIds[owner];
+    if (ids.isEmpty ? held == null : setEquals(held, ids)) return;
     final before = _heldIds.values.expand((s) => s).toSet();
     if (ids.isEmpty) {
       _heldIds.remove(owner);
@@ -3087,7 +3088,7 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
       value.value = r;
       // Saved with the next write of the entities' states.
       if (r.error == null) {
-        _stateCache = {..._stateCache, 'template:$key': r.text};
+        _stateCache['template:$key'] = r.text;
       }
     }
 

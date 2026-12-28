@@ -869,28 +869,26 @@ class _ColorTempFeature extends StatelessWidget {
         s?.state == 'on' &&
         s?.attributes['color_mode'] == 'color_temp' &&
         k != null;
-    return Opacity(
-      opacity: takes ? 1 : .4,
-      child: FeatureSlider(
-        scope: scope,
-        value: shows ? ((k - lo) / (hi - lo)).clamp(0, 1).toDouble() : .5,
-        unset: !shows,
-        color: color,
-        gradient: [
-          for (var i = 0; i <= 6; i++)
-            kelvinColor((lo + (hi - lo) * i / 6).round()),
-        ],
-        enabled: takes && s != null && !s.unavailable && id != null,
-        onSet: (fraction) {
-          if (id == null) return;
-          final kelvin = (((lo + (hi - lo) * fraction) / 50).round() * 50)
-              .clamp(lo.ceil(), hi.floor());
-          unawaited(
-            _call(scope, 'light.turn_on', id, {'color_temp_kelvin': kelvin}),
-          );
-        },
-      ),
+    final slider = FeatureSlider(
+      scope: scope,
+      value: shows ? ((k - lo) / (hi - lo)).clamp(0, 1).toDouble() : .5,
+      unset: !shows,
+      color: color,
+      gradient: [
+        for (var i = 0; i <= 6; i++)
+          kelvinColor((lo + (hi - lo) * i / 6).round()),
+      ],
+      enabled: takes && s != null && !s.unavailable && id != null,
+      onSet: (fraction) {
+        if (id == null) return;
+        final kelvin = (((lo + (hi - lo) * fraction) / 50).round() * 50)
+            .clamp(lo.ceil(), hi.floor());
+        unawaited(
+          _call(scope, 'light.turn_on', id, {'color_temp_kelvin': kelvin}),
+        );
+      },
     );
+    return takes ? slider : Opacity(opacity: .4, child: slider);
   }
 }
 
@@ -1004,15 +1002,16 @@ class _TextInputFeature extends StatelessWidget {
     final size = Size(200, m.featureHeight);
     final down = s == null || s.unavailable;
     final text = stateText(scope, s);
+    final shape = ctl.shape(size);
     return LiftedControl(
       theme: t,
       corners: ctl.corners(size),
       child: Material(
         color: ctl.fill == const Color(0x00000000) ? t.box : ctl.fill,
-        shape: ctl.shape(size),
-        clipBehavior: Clip.antiAlias,
+        shape: shape,
         child: InkWell(
           key: const ValueKey('text-input'),
+          customBorder: shape,
           onTap: down
               ? null
               : runCardAction(scope, {

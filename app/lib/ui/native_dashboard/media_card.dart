@@ -15,6 +15,7 @@ import 'card_picture.dart' show allowAnimatedImage;
 import 'dashboard_cards.dart';
 import 'dashboard_theme.dart';
 import 'media_cover.dart';
+import 'scrolling_cards.dart';
 import '../resized_image.dart';
 
 /// A Mini media player card's measures, which it draws by and the layout
@@ -125,8 +126,6 @@ class _MiniMediaPlayerCardState extends State<MiniMediaPlayerCard> {
   PlayerArt? _cover;
   ({Uint8List art, int px, bool faded})? _coverWanted;
   Uint8List? _coverDone;
-  Timer? _tick;
-  bool _shown = true;
 
   /// The volume while a finger sets it, and a little after, until the
   /// player reports it back.
@@ -212,17 +211,9 @@ class _MiniMediaPlayerCardState extends State<MiniMediaPlayerCard> {
       });
 
   @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    _shown = TickerMode.valuesOf(context).enabled;
-    _follow();
-  }
-
-  @override
   void dispose() {
     _followed?.nowPlaying.removeListener(_follow);
     _entity?.removeListener(_entityChanged);
-    _tick?.cancel();
     _volumeSettle?.cancel();
     _backdrop?.dispose();
     _dropCover();
@@ -282,8 +273,7 @@ class _MiniMediaPlayerCardState extends State<MiniMediaPlayerCard> {
     );
   }
 
-  /// Fetches new artwork and moves the progress each second while it
-  /// plays and shows.
+  /// Fetches new artwork when the track changes.
   void _follow() {
     final now = _now;
     final url = '${now?['artworkUrl'] ?? ''}';
@@ -306,32 +296,7 @@ class _MiniMediaPlayerCardState extends State<MiniMediaPlayerCard> {
         _dropCover();
       }
     }
-    final ticking =
-        _shown &&
-        now?['playing'] == true &&
-        ((now?['durationMs'] as num?)?.toInt() ?? 0) > 0;
-    if (ticking && _tick == null) {
-      _tick = Timer.periodic(const Duration(seconds: 1), (_) {
-        if (mounted) setState(() {});
-      });
-    } else if (!ticking) {
-      _tick?.cancel();
-      _tick = null;
-    }
     if (mounted) setState(() {});
-  }
-
-  /// How far the track has played, 0 to 1, moved on from the last report
-  /// while it plays.
-  double _progress(Map<String, Object?> now) {
-    final duration = (now['durationMs'] as num?)?.toInt() ?? 0;
-    if (duration <= 0) return 0;
-    var position = (now['positionMs'] as num?)?.toInt() ?? 0;
-    final at = (now['receivedAt'] as num?)?.toInt();
-    if (now['playing'] == true && at != null) {
-      position += DateTime.now().millisecondsSinceEpoch - at;
-    }
-    return (position / duration).clamp(0.0, 1.0);
   }
 
   /// Sends the volume at most every 150 ms while it moves, and the last.
@@ -535,6 +500,15 @@ class _MiniMediaPlayerCardState extends State<MiniMediaPlayerCard> {
           : on && !behind
           ? ctl.onIcon(t.primary)
           : icon;
+      final shape = t.linen && !picture
+          ? ctl.shape(size, on: on, accent: t.primary)
+          : CircleBorder(
+              side: picture
+                  ? BorderSide.none
+                  : on
+                  ? ctl.shape(size, on: true, accent: t.primary).side
+                  : rim,
+            );
       return Semantics(
         button: true,
         toggled: lit,
@@ -553,17 +527,9 @@ class _MiniMediaPlayerCardState extends State<MiniMediaPlayerCard> {
                   : behind
                   ? Colors.white.withValues(alpha: .34)
                   : ctl.onFill(t.primary),
-              shape: t.linen && !picture
-                  ? ctl.shape(size, on: on, accent: t.primary)
-                  : CircleBorder(
-                      side: picture
-                          ? BorderSide.none
-                          : on
-                          ? ctl.shape(size, on: true, accent: t.primary).side
-                          : rim,
-                    ),
-              clipBehavior: Clip.antiAlias,
+              shape: shape,
               child: InkWell(
+                customBorder: shape,
                 onTap: onTap == null ? null : scope.tapped(onTap),
                 child: Icon(
                   glyph,
@@ -628,14 +594,10 @@ class _MiniMediaPlayerCardState extends State<MiniMediaPlayerCard> {
               tv: entity?.attributes['device_class'] == 'tv',
               progress: now == null || length <= 0
                   ? null
-                  : IgnorePointer(
-                      child: CustomPaint(
-                        painter: _ProgressBar(
-                          value: _progress(now),
-                          track: Colors.white.withValues(alpha: .26),
-                          fill: Colors.white,
-                        ),
-                      ),
+                  : _PlaybackProgress(
+                      now: now,
+                      track: Colors.white.withValues(alpha: .26),
+                      fill: Colors.white,
                     ),
               onTap: tap,
               onHold: hold,
@@ -911,19 +873,15 @@ class _MiniMediaPlayerCardState extends State<MiniMediaPlayerCard> {
             right: apart ? z.pad : 0,
             bottom: t.sketch && !apart ? SketchBoxPainter.inset : 0,
             height: z.bar,
-            child: IgnorePointer(
-              child: CustomPaint(
-                painter: _ProgressBar(
-                  value: now == null ? 0 : _progress(now),
-                  track: now == null
-                      ? const Color(0x00000000)
-                      : edge
-                      ? Color.lerp(t.card, t.text, .1)!
-                      : track,
-                  fill: fill,
-                  round: apart,
-                ),
-              ),
+            child: _PlaybackProgress(
+              now: now,
+              track: now == null
+                  ? const Color(0x00000000)
+                  : edge
+                  ? Color.lerp(t.card, t.text, .1)!
+                  : track,
+              fill: fill,
+              round: apart,
             ),
           ),
         ],
@@ -991,23 +949,120 @@ Future<ui.Image?> blurredArtwork(Uint8List art) async {
   }
 }
 
-/// The track's progress: a thin track filled to where it has played, with
-/// [round] ends where it stands on its own.
-class _ProgressBar extends CustomPainter {
-  const _ProgressBar({
-    required this.value,
+/// How far [now] has played, 0 to 1, moved on from the last report while it
+/// plays.
+double _playbackProgressOf(Map<String, Object?>? now) {
+  if (now == null) return 0;
+  final duration = (now['durationMs'] as num?)?.toInt() ?? 0;
+  if (duration <= 0) return 0;
+  var position = (now['positionMs'] as num?)?.toInt() ?? 0;
+  final at = (now['receivedAt'] as num?)?.toInt();
+  if (now['playing'] == true && at != null) {
+    position += DateTime.now().millisecondsSinceEpoch - at;
+  }
+  return (position / duration).clamp(0.0, 1.0);
+}
+
+/// Self-contained playback progress bar that ticks once a second inside its
+/// own [RepaintBoundary] while playing and in sight, without rebuilding
+/// [MiniMediaPlayerCard].
+class _PlaybackProgress extends StatefulWidget {
+  const _PlaybackProgress({
+    required this.now,
     required this.track,
     required this.fill,
     this.round = false,
   });
 
-  final double value;
+  final Map<String, Object?>? now;
+  final Color track;
+  final Color fill;
+  final bool round;
+
+  @override
+  State<_PlaybackProgress> createState() => _PlaybackProgressState();
+}
+
+class _PlaybackProgressState extends State<_PlaybackProgress>
+    with ViewportSightMixin {
+  final _repaint = ValueNotifier<int>(0);
+  Timer? _tick;
+
+  bool get _active {
+    final now = widget.now;
+    return cardInSight &&
+        now != null &&
+        now['playing'] == true &&
+        ((now['durationMs'] as num?)?.toInt() ?? 0) > 0;
+  }
+
+  @override
+  void onSightChanged() {
+    _sync();
+    if (sightInitialized && cardInSight && widget.now?['playing'] == true) {
+      _repaint.value++;
+    }
+  }
+
+  @override
+  void didUpdateWidget(_PlaybackProgress old) {
+    super.didUpdateWidget(old);
+    _sync();
+  }
+
+  void _sync() {
+    if (_active && _tick == null) {
+      _tick = Timer.periodic(const Duration(seconds: 1), (_) {
+        if (mounted) _repaint.value++;
+      });
+    } else if (!_active && _tick != null) {
+      _tick?.cancel();
+      _tick = null;
+    }
+  }
+
+  @override
+  void dispose() {
+    _tick?.cancel();
+    _repaint.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => RepaintBoundary(
+    child: IgnorePointer(
+      child: CustomPaint(
+        painter: _ProgressBar(
+          now: widget.now,
+          repaint: _repaint,
+          track: widget.track,
+          fill: widget.fill,
+          round: widget.round,
+        ),
+      ),
+    ),
+  );
+}
+
+/// The track's progress: a thin track filled to where it has played, with
+/// [round] ends where it stands on its own.
+class _ProgressBar extends CustomPainter {
+  const _ProgressBar({
+    required this.now,
+    required Listenable repaint,
+    required this.track,
+    required this.fill,
+    this.round = false,
+  }) : super(repaint: repaint);
+
+  final Map<String, Object?>? now;
   final Color track;
   final Color fill;
   final bool round;
 
   @override
   void paint(Canvas canvas, Size size) {
+    final value = _playbackProgressOf(now);
     void bar(double width, Color color) {
       final rect = Offset.zero & Size(width, size.height);
       final paint = Paint()..color = color;
@@ -1027,7 +1082,7 @@ class _ProgressBar extends CustomPainter {
 
   @override
   bool shouldRepaint(_ProgressBar old) =>
-      old.value != value ||
+      !identical(old.now, now) ||
       old.track != track ||
       old.fill != fill ||
       old.round != round;
@@ -1071,15 +1126,17 @@ class _VolumeSlider extends StatelessWidget {
             onHorizontalDragUpdate: (d) =>
                 onChanged(last = at(d.localPosition.dx)),
             onHorizontalDragEnd: (_) => onEnd(last),
-            child: CustomPaint(
-              size: Size(box.maxWidth, box.maxHeight),
-              // The knob in the fill's color or a stronger one: a white
-              // one was lost on a light card.
-              painter: _VolumePainter(
-                value: value / 100,
-                track: track,
-                fill: fill,
-                knob: knob,
+            child: RepaintBoundary(
+              child: CustomPaint(
+                size: Size(box.maxWidth, box.maxHeight),
+                // The knob in the fill's color or a stronger one: a white
+                // one was lost on a light card.
+                painter: _VolumePainter(
+                  value: value / 100,
+                  track: track,
+                  fill: fill,
+                  knob: knob,
+                ),
               ),
             ),
           ),

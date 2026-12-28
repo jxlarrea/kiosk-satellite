@@ -3237,20 +3237,31 @@ class _ClockWeatherCardState extends State<ClockWeatherCard> {
                                 ),
                                 SizedBox(width: gap),
                                 Expanded(
-                                  child: CustomPaint(
-                                    painter: _TemperatureBar(
-                                      lo: lo,
-                                      hi: hi,
-                                      low: (d.low ?? d.high)!,
-                                      high: (d.high ?? d.low)!,
-                                      now: i == 0 ? nowTemp : null,
-                                      track: t.box,
-                                      color: (v) => t.temperature(celsius(v)),
-                                      knob: t.card,
-                                      knobRim: t.text,
-                                      thickness: t.linen ? 8 : 14,
-                                    ),
-                                    child: SizedBox(height: z.row),
+                                  child: Builder(
+                                    builder: (_) {
+                                      final lowVal = (d.low ?? d.high)!;
+                                      final highVal = (d.high ?? d.low)!;
+                                      return CustomPaint(
+                                        painter: _TemperatureBar(
+                                          lo: lo,
+                                          hi: hi,
+                                          low: lowVal,
+                                          high: highVal,
+                                          lowColor: t.temperature(
+                                            celsius(lowVal),
+                                          ),
+                                          highColor: t.temperature(
+                                            celsius(highVal),
+                                          ),
+                                          now: i == 0 ? nowTemp : null,
+                                          track: t.box,
+                                          knob: t.card,
+                                          knobRim: t.text,
+                                          thickness: t.linen ? 8 : 14,
+                                        ),
+                                        child: SizedBox(height: z.row),
+                                      );
+                                    },
                                   ),
                                 ),
                                 SizedBox(width: gap),
@@ -3376,14 +3387,15 @@ double clockWeatherHeight(DashboardCard card, DashboardMetrics m) =>
 /// from its low to its high in the colors of those temperatures, and for
 /// today a ring at the temperature now.
 class _TemperatureBar extends CustomPainter {
-  _TemperatureBar({
+  const _TemperatureBar({
     required this.lo,
     required this.hi,
     required this.low,
     required this.high,
+    required this.lowColor,
+    required this.highColor,
     required this.now,
     required this.track,
-    required this.color,
     required this.knob,
     required this.knobRim,
     this.thickness = 14,
@@ -3391,9 +3403,9 @@ class _TemperatureBar extends CustomPainter {
 
   final double thickness;
   final double lo, hi, low, high;
+  final Color lowColor, highColor;
   final double? now;
   final Color track, knob, knobRim;
-  final Color Function(double) color;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -3413,7 +3425,7 @@ class _TemperatureBar extends CustomPainter {
       RRect.fromRectAndRadius(span, r),
       Paint()
         ..shader = LinearGradient(
-          colors: [color(low), color(high)],
+          colors: [lowColor, highColor],
         ).createShader(span),
     );
     final n = now;
@@ -3433,5 +3445,16 @@ class _TemperatureBar extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_TemperatureBar old) => true;
+  bool shouldRepaint(_TemperatureBar old) =>
+      old.lo != lo ||
+      old.hi != hi ||
+      old.low != low ||
+      old.high != high ||
+      old.lowColor != lowColor ||
+      old.highColor != highColor ||
+      old.now != now ||
+      old.track != track ||
+      old.knob != knob ||
+      old.knobRim != knobRim ||
+      old.thickness != thickness;
 }

@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 
 import '../../managers/native_dashboards/dashboard_model.dart';
 import '../../managers/native_dashboards/entity_store.dart';
@@ -14,6 +13,7 @@ import 'dashboard_cards.dart';
 import 'dashboard_theme.dart';
 import 'light_card.dart' show lightColor;
 import 'more_info.dart' show ChangedAgoBuilder;
+import 'scrolling_cards.dart';
 import 'volume_range.dart';
 
 /// What a Pill card is, by its `button_type`:
@@ -261,7 +261,7 @@ class _PillBody extends StatefulWidget {
 
 class _PillBodyState extends State<_PillBody> {
   /// The level under the finger while a slider is dragged.
-  double? _dragging;
+  final _dragging = ValueNotifier<double?>(null);
   final _held = SentLevel();
   late final _ticks = StepTicks(
     () => widget.scope.feedback(TouchFeedback.tick),
@@ -269,6 +269,7 @@ class _PillBodyState extends State<_PillBody> {
 
   @override
   void dispose() {
+    _dragging.dispose();
     _held.clear();
     super.dispose();
   }
@@ -291,46 +292,19 @@ class _PillBodyState extends State<_PillBody> {
             : t.domainColor(s));
     final active = entityIsActive(s);
     final level = type == 'slider' ? PillLevel.of(s, _config) : null;
-    final fraction =
-        _dragging ?? (level == null ? 0.0 : _held.of(level.fraction));
+    final heldFraction = level == null ? 0.0 : _held.of(level.fraction);
     final showName = _config['show_name'] != false;
     final showIcon = _config['show_icon'] != false;
     final showState =
         _config['show_state'] ?? (type != 'name' && card.entity != null);
     final subs = PillSub.of(_config);
 
-    // What shows under the name: the level while it is dragged, else the
-    // state and when it last changed, as asked.
-    Widget? infoLine;
-    if (_dragging != null && level != null) {
-      final v = level.valueAt(_dragging!);
-      final unit = s?.attributes['unit_of_measurement'];
-      final pct = const {
-        'light',
-        'cover',
-        'media_player',
-        'fan',
-      }.contains(s?.domain);
-      final info = s?.domain == 'media_player'
-          ? VolumeRange.of(_config).textAt(_dragging!)
-          : s?.domain == 'fan'
-          ? '${fanSpeedAt(s, _dragging!)}%'
-          : pct
-          ? '${(_dragging! * 100).round()}%'
-          : '${NumberFormat.decimalPattern().format(v)}'
-                '${unit is String ? ' $unit' : ''}';
-      if (info.isNotEmpty) {
-        infoLine = Text(
-          info,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: scope.secondaryText,
-        );
-      }
-    } else if (s != null) {
+    // Static info line when not dragging.
+    Widget? restInfoLine;
+    if (s != null) {
       final stateWord = showState == true ? stateText(scope, s) : '';
       if (_config['show_last_changed'] == true && s.lastChanged != null) {
-        infoLine = ChangedAgoBuilder(
+        restInfoLine = ChangedAgoBuilder(
           since: s.lastChanged,
           preview: scope.preview,
           builder: (context, ago) => Text(
@@ -344,7 +318,7 @@ class _PillBodyState extends State<_PillBody> {
           ),
         );
       } else if (stateWord.isNotEmpty) {
-        infoLine = Text(
+        restInfoLine = Text(
           stateWord,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
@@ -352,6 +326,39 @@ class _PillBodyState extends State<_PillBody> {
         );
       }
     }
+    final infoLine = level == null
+        ? restInfoLine
+        : ValueListenableBuilder<double?>(
+            valueListenable: _dragging,
+            builder: (context, dragVal, _) {
+              if (dragVal == null) {
+                return restInfoLine ?? const SizedBox.shrink();
+              }
+              final v = level.valueAt(dragVal);
+              final unit = s?.attributes['unit_of_measurement'];
+              final pct = const {
+                'light',
+                'cover',
+                'media_player',
+                'fan',
+              }.contains(s?.domain);
+              final info = s?.domain == 'media_player'
+                  ? VolumeRange.of(_config).textAt(dragVal)
+                  : s?.domain == 'fan'
+                  ? '${fanSpeedAt(s, dragVal)}%'
+                  : pct
+                  ? '${(dragVal * 100).round()}%'
+                  : '${formatDecimal(v, v == v.roundToDouble() ? 0 : 2)}'
+                        '${unit is String ? ' $unit' : ''}';
+              if (info.isEmpty) return const SizedBox.shrink();
+              return Text(
+                info,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: scope.secondaryText,
+              );
+            },
+          );
     final name = card.name ?? scope.nameOf(s) ?? card.entity ?? '';
     final icon =
         card.icon ??
@@ -382,9 +389,9 @@ class _PillBodyState extends State<_PillBody> {
           viewPath: scope.viewPath,
           transition: scope.transition,
         );
-        final filled = switch (type) {
+        final baseFilled = switch (type) {
           'switch' => active ? 1.0 : 0.0,
-          'slider' => fraction,
+          'slider' => heldFraction,
           _ => 0.0,
         };
         final fill = t.soft(color, t.dark ? .42 : .32);
@@ -467,7 +474,7 @@ class _PillBodyState extends State<_PillBody> {
           double at(Offset p) => (p.dx / box.maxWidth).clamp(0, 1).toDouble();
           void drag(double v) {
             _ticks.move(v);
-            setState(() => _dragging = v);
+            _dragging.value = v;
           }
 
           body = CompassClaimTouches(
@@ -476,25 +483,29 @@ class _PillBodyState extends State<_PillBody> {
               onHorizontalDragUpdate: (d) => drag(at(d.localPosition)),
               onHorizontalDragEnd: (_) {
                 _ticks.end();
-                final v = _dragging;
+                final v = _dragging.value;
                 final action = v == null ? null : level.actionFor(v);
-                setState(() {
-                  _dragging = null;
-                  if (v != null && action != null) {
+                _dragging.value = null;
+                if (v != null && action != null) {
+                  setState(() {
                     _held.sent(v, level.fraction, () {
                       if (mounted) setState(() {});
                     });
-                  }
-                });
+                  });
+                }
                 if (action != null) {
                   unawaited(scope.run(action));
                 }
               },
-              onHorizontalDragCancel: () => setState(() => _dragging = null),
+              onHorizontalDragCancel: () => _dragging.value = null,
               child: body,
             ),
           );
         }
+        final animate =
+            !scope.preview &&
+            TickerMode.valuesOf(context).enabled &&
+            inScrollersSight(context, scrollersAround(context));
         return CardShell(
           scope: pill,
           on: active,
@@ -508,19 +519,25 @@ class _PillBodyState extends State<_PillBody> {
                   top: 0,
                   bottom: 0,
                   width: box.maxWidth,
-                  child: TweenAnimationBuilder<double>(
-                    tween: Tween(end: filled),
-                    duration: _dragging != null || scope.preview
-                        ? Duration.zero
-                        : const Duration(milliseconds: 300),
-                    curve: Curves.easeOutCubic,
-                    builder: (context, f, _) => Align(
-                      alignment: Alignment.centerLeft,
-                      child: FractionallySizedBox(
-                        widthFactor: f.clamp(0.0, 1.0),
-                        heightFactor: 1,
-                        child: ColoredBox(color: fill),
-                      ),
+                  child: RepaintBoundary(
+                    child: ValueListenableBuilder<double?>(
+                      valueListenable: _dragging,
+                      builder: (context, dragVal, _) =>
+                          TweenAnimationBuilder<double>(
+                            tween: Tween(end: dragVal ?? baseFilled),
+                            duration: dragVal != null || !animate
+                                ? Duration.zero
+                                : const Duration(milliseconds: 300),
+                            curve: Curves.easeOutCubic,
+                            builder: (context, f, _) => Align(
+                              alignment: Alignment.centerLeft,
+                              child: FractionallySizedBox(
+                                widthFactor: f.clamp(0.0, 1.0),
+                                heightFactor: 1,
+                                child: ColoredBox(color: fill),
+                              ),
+                            ),
+                          ),
                     ),
                   ),
                 ),

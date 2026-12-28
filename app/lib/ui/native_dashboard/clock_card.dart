@@ -9,6 +9,7 @@ import '../../managers/settings/definitions.dart' show fontFamilyOptions;
 import '../clock_faces.dart';
 import 'dashboard_cards.dart';
 import 'dashboard_theme.dart';
+import 'scrolling_cards.dart';
 
 /// A Digital clock card's measures, which it draws by and the layout sizes
 /// it with: its title, the time at its `clock_size` (small, medium or
@@ -118,6 +119,17 @@ const clockDatePatternDefault = 'EEE, d MMM';
 /// AM or PM at the end of a pattern, which the card draws small.
 final _trailingAmPm = RegExp(r'\s*a+$');
 
+final _clockFormats = <(String, String), DateFormat>{};
+
+DateFormat _cachedClockFormat(String pattern) {
+  final locale = Intl.getCurrentLocale();
+  final key = (pattern, locale);
+  final hit = _clockFormats[key];
+  if (hit != null) return hit;
+  if (_clockFormats.length >= 32) _clockFormats.remove(_clockFormats.keys.first);
+  return _clockFormats[key] = DateFormat(pattern, locale);
+}
+
 /// The card's time at [now] and the AM or PM it draws small after it. A
 /// custom pattern that cannot be written falls back to the device's format.
 (String, String?) clockCardTime(
@@ -132,7 +144,7 @@ final _trailingAmPm = RegExp(r'\s*a+$');
     final digits = pattern.replaceFirst(_trailingAmPm, '');
     if (digits.isNotEmpty && digits != pattern) {
       final time = patternDate(digits, now);
-      if (time != null) return (time, DateFormat('a').format(now));
+      if (time != null) return (time, _cachedClockFormat('a').format(now));
     }
     final time = patternDate(pattern, now);
     if (time != null) return (time, null);
@@ -140,8 +152,10 @@ final _trailingAmPm = RegExp(r'\s*a+$');
   final on24 = format == 'custom' ? h24 : format == '24';
   final seconds = config['show_seconds'] == true ? ':ss' : '';
   return (
-    DateFormat('${on24 ? 'HH' : 'h'}:mm$seconds').format(now),
-    on24 || config['hide_am_pm'] == true ? null : DateFormat('a').format(now),
+    _cachedClockFormat('${on24 ? 'HH' : 'h'}:mm$seconds').format(now),
+    on24 || config['hide_am_pm'] == true
+        ? null
+        : _cachedClockFormat('a').format(now),
   );
 }
 
@@ -167,12 +181,13 @@ String clockCardDate(Map<String, Object?> config, DateTime now) {
 }
 
 final _quoted = RegExp("'[^']*'");
+final _secondsLetter = RegExp('[sS]');
 
 /// Whether the card shows seconds, and so ticks on each: with
 /// `show_seconds`, or by a letter of a custom pattern.
 bool clockCardSeconds(Map<String, Object?> config) {
   bool typed(String key) =>
-      _pattern(config[key]).replaceAll(_quoted, '').contains(RegExp('[sS]'));
+      _pattern(config[key]).replaceAll(_quoted, '').contains(_secondsLetter);
   return ('${config['time_format']}' == 'custom'
           ? typed('time_pattern')
           : config['show_seconds'] == true) ||
@@ -205,37 +220,55 @@ class DigitalClockCard extends StatefulWidget {
   State<DigitalClockCard> createState() => _DigitalClockCardState();
 }
 
-class _DigitalClockCardState extends State<DigitalClockCard> {
+class _DigitalClockCardState extends State<DigitalClockCard>
+    with ViewportSightMixin {
   Timer? _tick;
-  bool _shown = true;
+  final _timeTick = ValueNotifier<int>(0);
+  int? _lastDateDay;
 
   bool get _seconds => clockCardSeconds(widget.card.config);
+
+  bool get _dateHasSeconds {
+    final config = widget.card.config;
+    return config['show_date'] == true &&
+        config['date_format'] == 'custom' &&
+        _pattern(
+          config['date_pattern'],
+        ).replaceAll(_quoted, '').contains(_secondsLetter);
+  }
+
+  @override
+  void onSightChanged() {
+    if (cardInSight && mounted) _timeTick.value++;
+    _schedule();
+  }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _shown = TickerMode.valuesOf(context).enabled;
     _schedule();
   }
 
   @override
   void didUpdateWidget(DigitalClockCard old) {
     super.didUpdateWidget(old);
+    refreshViewportSight();
     if (clockCardSeconds(old.card.config) != _seconds) _schedule();
   }
 
   @override
   void dispose() {
     _tick?.cancel();
+    _timeTick.dispose();
     super.dispose();
   }
 
   /// The next redraw: at the next second while it shows seconds, else at
-  /// the minute's turn. None while offstage.
+  /// the minute's turn. None while offstage or scrolled out of sight.
   void _schedule() {
     _tick?.cancel();
     _tick = null;
-    if (!_shown) return;
+    if (!cardInSight) return;
     final now = DateTime.now();
     final wait = _seconds
         ? Duration(milliseconds: 1000 - now.millisecond + 5)
@@ -245,7 +278,12 @@ class _DigitalClockCardState extends State<DigitalClockCard> {
           );
     _tick = Timer(wait, () {
       if (!mounted) return;
-      setState(() {});
+      final cur = DateTime.now();
+      if (_dateHasSeconds || cur.day != _lastDateDay) {
+        setState(() {});
+      } else {
+        _timeTick.value++;
+      }
       _schedule();
     });
   }
@@ -256,11 +294,8 @@ class _DigitalClockCardState extends State<DigitalClockCard> {
     final config = widget.card.config;
     final z = ClockSizes(widget.card, scope.metrics);
     final now = DateTime.now();
-    final (time, amPm) = clockCardTime(
-      config,
-      now,
-      h24: MediaQuery.alwaysUse24HourFormatOf(context),
-    );
+    _lastDateDay = now.day;
+    final h24 = MediaQuery.alwaysUse24HourFormatOf(context);
     final title = '${config['title'] ?? ''}'.trim();
     // The title, the time and the date on one edge of the card or centered
     // (#1884).
@@ -276,6 +311,7 @@ class _DigitalClockCardState extends State<DigitalClockCard> {
     final weight = clockCardWeight(config);
     return CardShell(
       scope: scope,
+      clip: false,
       child: Padding(
         padding: EdgeInsets.all(z.pad),
         child: Column(
@@ -296,42 +332,58 @@ class _DigitalClockCardState extends State<DigitalClockCard> {
               ),
               const SizedBox(height: 4),
             ],
-            // Smaller rather than cut on a narrow card.
-            Align(
-              alignment: side,
-              child: SizedBox(
-                height: z.timeFont * 1.1,
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: side,
-                  child: Text.rich(
-                    TextSpan(
-                      text: time,
-                      children: [
-                        if (amPm != null)
+            // Smaller rather than cut on a narrow card. Isolated in its own
+            // repaint boundary so second ticks only repaint the digits.
+            RepaintBoundary(
+              child: ValueListenableBuilder<int>(
+                valueListenable: _timeTick,
+                builder: (context, _, _) {
+                  final (time, amPm) = clockCardTime(
+                    config,
+                    DateTime.now(),
+                    h24: h24,
+                  );
+                  return Align(
+                    alignment: side,
+                    child: SizedBox(
+                      height: z.timeFont * 1.1,
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: side,
+                        child: Text.rich(
                           TextSpan(
-                            text: ' $amPm',
-                            style: TextStyle(fontSize: z.timeFont * .36),
+                            text: time,
+                            children: [
+                              if (amPm != null)
+                                TextSpan(
+                                  text: ' $amPm',
+                                  style: TextStyle(fontSize: z.timeFont * .36),
+                                ),
+                            ],
                           ),
-                      ],
+                          maxLines: 1,
+                          style: TextStyle(
+                            fontSize: z.timeFont,
+                            fontFamily: family,
+                            fontWeight: weight,
+                            // Inter's cut for large type, as on the Clock
+                            // screensaver.
+                            fontVariations: font == null
+                                ? null
+                                : clockFontVariations(
+                                    clockOpticalSize(font),
+                                    weight,
+                                  ),
+                            color: t.text,
+                            height: 1,
+                            // The digits keep their width as they change.
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                          ),
+                        ),
+                      ),
                     ),
-                    maxLines: 1,
-                    style: TextStyle(
-                      fontSize: z.timeFont,
-                      fontFamily: family,
-                      fontWeight: weight,
-                      // Inter's cut for large type, as on the Clock
-                      // screensaver.
-                      fontVariations: font == null
-                          ? null
-                          : clockFontVariations(clockOpticalSize(font), weight),
-                      color: t.text,
-                      height: 1,
-                      // The digits keep their width as they change.
-                      fontFeatures: const [FontFeature.tabularFigures()],
-                    ),
-                  ),
-                ),
+                  );
+                },
               ),
             ),
             if (z.dated) ...[

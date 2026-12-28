@@ -990,13 +990,28 @@ EnergyFlows energyFlows(
   );
 }
 
-/// What a card with a period shows: [over]'s rows, each split on its own
-/// and added up, in watt hours.
-EnergyFlows _periodFlows(
-  Map<String, Object?> config,
-  EntityState? Function(String id) state,
-  EnergyPeriod over,
-) {
+typedef _PeriodTotals = ({
+  double fromGrid,
+  double toGrid,
+  double solar,
+  double charging,
+  double discharging,
+  double home,
+  double solarToHome,
+  double solarToGrid,
+  double solarToBattery,
+  double gridToHome,
+  double gridToBattery,
+  double batteryToHome,
+  double batteryToGrid,
+  Set<String> silent,
+  Map<String, double> meterTotals,
+});
+
+final _periodTotalsCache = Map<EnergyPeriod, _PeriodTotals>.identity();
+
+_PeriodTotals _totalsOfPeriod(EnergyPeriod over) {
+  if (_periodTotalsCache[over] case final cached?) return cached;
   final m = over.meters;
   bool known(Iterable<String> ids) => ids.any(over.rows.containsKey);
   // Energy comes in kWh, whatever the sensor's own unit.
@@ -1034,21 +1049,19 @@ EnergyFlows _periodFlows(
   final homeKnown = m.home != null && known([m.home!]);
   final home = homeKnown ? rows([m.home!]) : const <int, double>{};
 
-  var sums = (
-    fromGrid: 0.0,
-    toGrid: 0.0,
-    solar: 0.0,
-    charging: 0.0,
-    discharging: 0.0,
-    home: 0.0,
-    solarToHome: 0.0,
-    solarToGrid: 0.0,
-    solarToBattery: 0.0,
-    gridToHome: 0.0,
-    gridToBattery: 0.0,
-    batteryToHome: 0.0,
-    batteryToGrid: 0.0,
-  );
+  var fromGridSum = 0.0,
+      toGridSum = 0.0,
+      solarSum = 0.0,
+      chargingSum = 0.0,
+      dischargingSum = 0.0,
+      homeSum = 0.0,
+      solarToHome = 0.0,
+      solarToGrid = 0.0,
+      solarToBattery = 0.0,
+      gridToHome = 0.0,
+      gridToBattery = 0.0,
+      batteryToHome = 0.0,
+      batteryToGrid = 0.0;
   for (final t in {
     ...fromGrid.keys,
     ...toGrid.keys,
@@ -1057,34 +1070,36 @@ EnergyFlows _periodFlows(
     ...toBattery.keys,
     ...home.keys,
   }) {
+    final fg = fromGrid[t] ?? 0;
+    final tg = toGrid[t] ?? 0;
+    final so = solar[t] ?? 0;
+    final tb = toBattery[t] ?? 0;
+    final fb = fromBattery[t] ?? 0;
     final split = energySplit(
-      fromGrid: fromGrid[t] ?? 0,
-      toGrid: toGrid[t] ?? 0,
-      solar: solar[t] ?? 0,
-      toBattery: toBattery[t] ?? 0,
-      fromBattery: fromBattery[t] ?? 0,
+      fromGrid: fg,
+      toGrid: tg,
+      solar: so,
+      toBattery: tb,
+      fromBattery: fb,
       usedTotal: switch (home[t]) {
         null => null,
         final used => used > 0 ? used : 0,
       },
     );
-    sums = (
-      fromGrid: sums.fromGrid + (fromGrid[t] ?? 0),
-      toGrid: sums.toGrid + (toGrid[t] ?? 0),
-      solar: sums.solar + (solar[t] ?? 0),
-      charging: sums.charging + (toBattery[t] ?? 0),
-      discharging: sums.discharging + (fromBattery[t] ?? 0),
-      home: sums.home + split.usedTotal,
-      solarToHome: sums.solarToHome + split.usedSolar,
-      solarToGrid: sums.solarToGrid + split.solarToGrid,
-      solarToBattery: sums.solarToBattery + split.solarToBattery,
-      gridToHome: sums.gridToHome + split.usedGrid,
-      gridToBattery: sums.gridToBattery + split.gridToBattery,
-      batteryToHome: sums.batteryToHome + split.usedBattery,
-      batteryToGrid: sums.batteryToGrid + split.batteryToGrid,
-    );
+    fromGridSum += fg;
+    toGridSum += tg;
+    solarSum += so;
+    chargingSum += tb;
+    dischargingSum += fb;
+    homeSum += split.usedTotal;
+    solarToHome += split.usedSolar;
+    solarToGrid += split.solarToGrid;
+    solarToBattery += split.solarToBattery;
+    gridToHome += split.usedGrid;
+    gridToBattery += split.gridToBattery;
+    batteryToHome += split.usedBattery;
+    batteryToGrid += split.batteryToGrid;
   }
-  double none(double v) => v > 0 ? v : 0;
 
   final silent = <String>{
     if (m.hasGrid && !known([...m.fromGrid, ...m.toGrid])) 'grid',
@@ -1099,6 +1114,45 @@ EnergyFlows _periodFlows(
   if (m.home != null ? !homeKnown : silent.containsAll(sources)) {
     silent.add('home');
   }
+
+  final meterTotals = <String, double>{
+    for (final e in over.rows.entries)
+      e.key: e.value.values.fold(0.0, (a, b) => a + b),
+  };
+
+  final result = (
+    fromGrid: fromGridSum,
+    toGrid: toGridSum,
+    solar: solarSum,
+    charging: chargingSum,
+    discharging: dischargingSum,
+    home: homeSum,
+    solarToHome: solarToHome,
+    solarToGrid: solarToGrid,
+    solarToBattery: solarToBattery,
+    gridToHome: gridToHome,
+    gridToBattery: gridToBattery,
+    batteryToHome: batteryToHome,
+    batteryToGrid: batteryToGrid,
+    silent: silent,
+    meterTotals: meterTotals,
+  );
+  if (_periodTotalsCache.length > 32) _periodTotalsCache.clear();
+  return _periodTotalsCache[over] = result;
+}
+
+/// What a card with a period shows: [over]'s rows, each split on its own
+/// and added up, in watt hours.
+EnergyFlows _periodFlows(
+  Map<String, Object?> config,
+  EntityState? Function(String id) state,
+  EnergyPeriod over,
+) {
+  final m = over.meters;
+  final sums = _totalsOfPeriod(over);
+  bool known(Iterable<String> ids) => ids.any(over.rows.containsKey);
+  double none(double v) => v > 0 ? v : 0;
+  final silent = {...sums.silent};
 
   // What the grid gave less its fossil part, or the part itself for a
   // sensor of the low-carbon share.
@@ -1131,17 +1185,17 @@ EnergyFlows _periodFlows(
     final unit = over.energy.contains(first)
         ? null
         : over.units[first] ?? energyOwnUnit(state(first));
+    final times = unit == null ? 1000.0 : 1.0;
+    var sum = 0.0;
+    for (final id in ids) {
+      sum += sums.meterTotals[id] ?? 0;
+    }
     return EnergyDevice(
       index: index,
       part: name,
       sensor: first,
       config: part,
-      watts: known(ids)
-          ? rows(
-              ids,
-              times: unit == null ? 1000 : 1,
-            ).values.fold(0.0, (a, b) => a + b).abs()
-          : null,
+      watts: known(ids) ? (sum * times).abs() : null,
       unit: unit,
       energy: unit == null,
     );

@@ -15,6 +15,7 @@ import '../resized_image.dart';
 import 'dashboard_cards.dart';
 import 'dashboard_layout.dart' show measuredCardHeights;
 import 'dashboard_theme.dart';
+import 'scrolling_cards.dart';
 import 'template_cards.dart' show reportCardHeight;
 
 /// The time a Calendar card goes by. Tests set their own.
@@ -92,11 +93,12 @@ class CalendarCard extends StatefulWidget {
   State<CalendarCard> createState() => _CalendarCardState();
 }
 
-class _CalendarCardState extends State<CalendarCard> {
+class _CalendarCardState extends State<CalendarCard> with ViewportSightMixin {
   DashboardCalendar? get _source => widget.scope.manager.calendar;
   DashboardCalendar? _listened;
   Timer? _tick;
-  bool _shown = true;
+  bool _dirtyOffstage = false;
+  int _drawnMinute = -1;
 
   @override
   void initState() {
@@ -105,10 +107,18 @@ class _CalendarCardState extends State<CalendarCard> {
   }
 
   @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    _shown = TickerMode.valuesOf(context).enabled;
+  void onSightChanged() {
     _follow();
+    if (!sightInitialized) return;
+    if (cardStageShown && _dirtyOffstage) {
+      _dirtyOffstage = false;
+      setState(() {});
+      return;
+    }
+    if (cardInSight &&
+        calendarCardClock().millisecondsSinceEpoch ~/ 60000 != _drawnMinute) {
+      setState(() {});
+    }
   }
 
   @override
@@ -136,7 +146,12 @@ class _CalendarCardState extends State<CalendarCard> {
   }
 
   void _changed() {
-    if (mounted) setState(() {});
+    if (!mounted) return;
+    if (!cardStageShown) {
+      _dirtyOffstage = true;
+      return;
+    }
+    setState(() {});
   }
 
   /// While the card shows it keeps its days' events coming and redraws at
@@ -147,7 +162,7 @@ class _CalendarCardState extends State<CalendarCard> {
     _tick?.cancel();
     _tick = null;
     if (source == null) return;
-    if (!_shown) {
+    if (!cardStageShown) {
       source.unwatch(this);
       return;
     }
@@ -157,6 +172,7 @@ class _CalendarCardState extends State<CalendarCard> {
         ? calendarDaysOf(widget.card.config)
         : calendarLookAhead;
     source.watch(this, today, addDays(today, days));
+    if (!cardInSight) return;
     _tick = Timer(
       Duration(seconds: 60 - now.second, milliseconds: 5 - now.millisecond),
       () {
@@ -172,6 +188,31 @@ class _CalendarCardState extends State<CalendarCard> {
     final scope = widget.scope, card = widget.card;
     final source = _source;
     final layout = calendarLayoutOf(card.config);
+    final now = calendarCardClock();
+    _drawnMinute = now.millisecondsSinceEpoch ~/ 60000;
+    final ambient24h = MediaQuery.alwaysUse24HourFormatOf(context);
+    final want24h = source?.clock24h ?? ambient24h;
+    Widget inner = _CalendarBody(
+      card: card,
+      scope: scope,
+      source: source,
+      layout: layout,
+      now: now,
+    );
+    if (want24h != ambient24h) {
+      inner = MediaQuery(
+        data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: want24h),
+        child: Builder(
+          builder: (context) => _CalendarBody(
+            card: card,
+            scope: scope,
+            source: source,
+            layout: layout,
+            now: now,
+          ),
+        ),
+      );
+    }
     final body = Material(
       type: MaterialType.transparency,
       child: InkWell(
@@ -179,21 +220,7 @@ class _CalendarCardState extends State<CalendarCard> {
         onLongPress: runCardAction(scope, holdAction(card, null), null),
         // Times follow Settings > Calendar's clock, as in the Calendar
         // view.
-        child: MediaQuery(
-          data: MediaQuery.of(context).copyWith(
-            alwaysUse24HourFormat:
-                source?.clock24h ?? MediaQuery.alwaysUse24HourFormatOf(context),
-          ),
-          child: Builder(
-            builder: (context) => _CalendarBody(
-              card: card,
-              scope: scope,
-              source: source,
-              layout: layout,
-              now: calendarCardClock(),
-            ),
-          ),
-        ),
+        child: inner,
       ),
     );
     return CardShell(
@@ -206,7 +233,7 @@ class _CalendarCardState extends State<CalendarCard> {
 }
 
 class _CalendarBody extends StatelessWidget {
-  const _CalendarBody({
+  _CalendarBody({
     required this.card,
     required this.scope,
     required this.source,
@@ -219,6 +246,7 @@ class _CalendarBody extends StatelessWidget {
   final DashboardCalendar? source;
   final String layout;
   final DateTime now;
+  final _colorCache = <String, Color>{};
 
   DashboardTheme get t => scope.theme;
   DashboardMetrics get m => scope.metrics;
@@ -233,13 +261,13 @@ class _CalendarBody extends StatelessWidget {
 
   /// A calendar's color, lifted a step on a dark card as the Calendar
   /// view lifts it.
-  Color _color(String entity) {
+  Color _color(String entity) => _colorCache.putIfAbsent(entity, () {
     final rgb = parseRgb(_calendar(entity)?.color ?? '');
     final color = rgb == null
         ? t.primary
         : Color.fromARGB(255, rgb.$1, rgb.$2, rgb.$3);
     return t.dark ? Color.lerp(color, Colors.white, .3)! : color;
-  }
+  });
 
   List<Color> _colors(CalendarEvent e) => [
     for (final id in e.calendars) _color(id),

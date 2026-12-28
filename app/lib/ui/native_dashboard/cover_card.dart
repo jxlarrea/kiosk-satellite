@@ -139,11 +139,10 @@ class _CoverCardState extends State<CoverCard> {
   @override
   Widget build(BuildContext context) {
     final id = card.entity;
+    if (id == null) return _build(context, null);
     final store = scope.manager.entities;
     return ValueListenableBuilder<EntityState?>(
-      valueListenable: id == null
-          ? ValueNotifier<EntityState?>(null)
-          : store.watch(id),
+      valueListenable: store.watch(id),
       builder: (context, s, _) => _build(context, s),
     );
   }
@@ -214,87 +213,86 @@ class _CoverCardState extends State<CoverCard> {
               ),
             ],
           );
+    final unavailable = s == null || s.unavailable;
+    final content = Material(
+      type: MaterialType.transparency,
+      child: Stack(
+        children: [
+          // The ink under the whole card, as a tile's: the controls sit
+          // above it and take their own taps.
+          Positioned.fill(
+            child: InkWell(
+              onTap: runCardAction(
+                scope,
+                withCoverOpens(tapAction(card, id), card.config['opens']),
+                id,
+              ),
+              onLongPress: runCardAction(
+                scope,
+                withCoverOpens(holdAction(card, id), card.config['opens']),
+                id,
+              ),
+            ),
+          ),
+          Padding(
+            // Beside its name the disc is centered in a row of the
+            // grid, which already leaves the card's inset over and
+            // under it.
+            padding: vertical
+                ? EdgeInsets.all(m.inset)
+                : EdgeInsets.fromLTRB(
+                    m.inset,
+                    0,
+                    m.inset,
+                    mode == null ? 0 : m.inset,
+                  ),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                IgnorePointer(
+                  child: vertical
+                      ? head
+                      : ConstrainedBox(
+                          constraints: BoxConstraints(
+                            minHeight: m.rowHeight,
+                          ),
+                          child: head,
+                        ),
+                ),
+                if (mode != null) ...[
+                  if (vertical) SizedBox(height: m.gap),
+                  SizedBox(
+                    height: m.featureHeight,
+                    child: Row(
+                      children: [
+                        Expanded(child: _control(mode, s, color)),
+                        // Several controls take turns, as in Mushroom.
+                        if (controls.length > 1) ...[
+                          SizedBox(width: m.gap),
+                          _ModeButton(
+                            scope: scope,
+                            icon: switch (controls[(_mode + 1) %
+                                controls.length]) {
+                              'position' => 'mdi:arrow-up-down',
+                              'tilt' => 'mdi:rotate-right',
+                              _ => 'mdi:gesture-tap-button',
+                            },
+                            onTap: () => setState(() => _mode++),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
     return CardShell(
       scope: scope,
-      child: Opacity(
-        opacity: s == null || s.unavailable ? .5 : 1,
-        child: Material(
-          type: MaterialType.transparency,
-          child: Stack(
-            children: [
-              // The ink under the whole card, as a tile's: the controls sit
-              // above it and take their own taps.
-              Positioned.fill(
-                child: InkWell(
-                  onTap: runCardAction(
-                    scope,
-                    withCoverOpens(tapAction(card, id), card.config['opens']),
-                    id,
-                  ),
-                  onLongPress: runCardAction(
-                    scope,
-                    withCoverOpens(holdAction(card, id), card.config['opens']),
-                    id,
-                  ),
-                ),
-              ),
-              Padding(
-                // Beside its name the disc is centered in a row of the
-                // grid, which already leaves the card's inset over and
-                // under it.
-                padding: vertical
-                    ? EdgeInsets.all(m.inset)
-                    : EdgeInsets.fromLTRB(
-                        m.inset,
-                        0,
-                        m.inset,
-                        mode == null ? 0 : m.inset,
-                      ),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    IgnorePointer(
-                      child: vertical
-                          ? head
-                          : ConstrainedBox(
-                              constraints: BoxConstraints(
-                                minHeight: m.rowHeight,
-                              ),
-                              child: head,
-                            ),
-                    ),
-                    if (mode != null) ...[
-                      if (vertical) SizedBox(height: m.gap),
-                      SizedBox(
-                        height: m.featureHeight,
-                        child: Row(
-                          children: [
-                            Expanded(child: _control(mode, s, color)),
-                            // Several controls take turns, as in Mushroom.
-                            if (controls.length > 1) ...[
-                              SizedBox(width: m.gap),
-                              _ModeButton(
-                                scope: scope,
-                                icon: switch (controls[(_mode + 1) %
-                                    controls.length]) {
-                                  'position' => 'mdi:arrow-up-down',
-                                  'tilt' => 'mdi:rotate-right',
-                                  _ => 'mdi:gesture-tap-button',
-                                },
-                                onTap: () => setState(() => _mode++),
-                              ),
-                            ],
-                          ],
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
+      child: unavailable ? Opacity(opacity: .5, child: content) : content,
     );
   }
 
@@ -388,16 +386,16 @@ class _CoverButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final ctl = scope.theme.controls;
     final size = Size.square(scope.metrics.featureHeight);
+    final shape = ctl.shape(size);
     return Expanded(
       child: LiftedControl(
         theme: scope.theme,
         corners: ctl.corners(size),
         child: Material(
           color: ctl.fill,
-
-          shape: ctl.shape(size),
-          clipBehavior: Clip.antiAlias,
+          shape: shape,
           child: InkWell(
+            customBorder: shape,
             onTap: scope.tapped(onTap),
             child: Center(
               child: MdiIcon(
@@ -432,6 +430,7 @@ class _ModeButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final ctl = scope.theme.controls;
     final size = Size.square(scope.metrics.featureHeight);
+    final shape = ctl.shape(size);
     return SizedBox.fromSize(
       size: size,
       child: LiftedControl(
@@ -439,10 +438,9 @@ class _ModeButton extends StatelessWidget {
         corners: ctl.corners(size),
         child: Material(
           color: ctl.fill,
-
-          shape: ctl.shape(size),
-          clipBehavior: Clip.antiAlias,
+          shape: shape,
           child: InkWell(
+            customBorder: shape,
             onTap: scope.tapped(onTap),
             child: Center(
               child: MdiIcon(

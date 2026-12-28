@@ -309,6 +309,11 @@ class ClimateTargetDraft {
       from = math.min(to, math.max(from, target(s, low) ?? from));
     }
     final next = ((v / st).round() * st).clamp(from, to).toDouble();
+    if (_values[key] == next &&
+        delay > Duration.zero &&
+        (_send?.isActive ?? false)) {
+      return;
+    }
     _values[key] = next;
     // A range is set whole: Home Assistant takes both ends.
     final data = key == single
@@ -676,6 +681,7 @@ class _ThermostatCardState extends State<ThermostatCard> {
     final scope = widget.scope, card = widget.card;
     final m = scope.metrics, t = scope.theme, ctl = t.controls;
     final size = m.rowHeight * .72;
+    final stepShape = ctl.shape(Size.square(size));
     Widget stepper(IconData icon, double by) => SizedBox.square(
       dimension: size,
       child: LiftedControl(
@@ -683,10 +689,9 @@ class _ThermostatCardState extends State<ThermostatCard> {
         corners: ctl.corners(Size.square(size)),
         child: Material(
           color: ctl.fill == const Color(0x00000000) ? t.box : ctl.fill,
-
-          shape: ctl.shape(Size.square(size)),
-          clipBehavior: Clip.antiAlias,
+          shape: stepShape,
           child: InkWell(
+            customBorder: stepShape,
             onTap: off || target == null || s == null
                 ? null
                 : scope.tapped(() => _draft.set(s, target + by, key: key)),
@@ -960,8 +965,9 @@ class _ThermostatCardState extends State<ThermostatCard> {
                                   holdAction(card, id),
                                   id,
                                 ),
-                                child: CustomPaint(
-                                  painter: range
+                                child: RepaintBoundary(
+                                  child: CustomPaint(
+                                    painter: range
                                       ? DialPainter(
                                           value: frac(low ?? lo),
                                           high: frac(high ?? hi),
@@ -1072,6 +1078,7 @@ class _ThermostatCardState extends State<ThermostatCard> {
                                         ),
                                       ),
                                     ),
+                                  ),
                                   ),
                                 ),
                               ),
@@ -1358,6 +1365,7 @@ class ModeButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final ctl = scope.theme.controls;
     final size = Size.square(scope.metrics.featureHeight);
+    final shape = ctl.shape(size, on: on, accent: color);
     return Semantics(
       button: true,
       selected: on,
@@ -1367,10 +1375,9 @@ class ModeButton extends StatelessWidget {
         corners: ctl.corners(size),
         child: Material(
           color: ctl.fillFor(on, color),
-
-          shape: ctl.shape(size, on: on, accent: color),
-          clipBehavior: Clip.antiAlias,
+          shape: shape,
           child: InkWell(
+            customBorder: shape,
             onTap: onTap,
             onLongPress: onHold,
             child: Center(
@@ -1413,11 +1420,11 @@ class _Card extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => CardShell(
-    scope: scope,
-    child: Opacity(
-      opacity: dimmed ? .5 : 1,
-      child: Material(type: MaterialType.transparency, child: child),
-    ),
-  );
+  Widget build(BuildContext context) {
+    final content = Material(type: MaterialType.transparency, child: child);
+    return CardShell(
+      scope: scope,
+      child: dimmed ? Opacity(opacity: .5, child: content) : content,
+    );
+  }
 }

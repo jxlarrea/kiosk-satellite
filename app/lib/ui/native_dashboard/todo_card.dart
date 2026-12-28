@@ -185,6 +185,7 @@ class _TodoCardState extends State<TodoCard> {
   void didUpdateWidget(TodoCard old) {
     super.didUpdateWidget(old);
     if (!todoSwitchOf(widget.card.config).contains(_picked)) _picked = null;
+    _drawn = null;
     _listen();
     _follow();
   }
@@ -271,6 +272,7 @@ class _TodoCardState extends State<TodoCard> {
     if (_drawn != null && next != null && _drawn!.sameAs(next)) {
       return;
     }
+    _drawn = next;
     _scheduleTick();
     setState(() {});
   }
@@ -316,7 +318,7 @@ class _TodoCardState extends State<TodoCard> {
 
   @override
   Widget build(BuildContext context) {
-    _drawn = _captureSnapshot();
+    _drawn ??= _captureSnapshot();
     final scope = widget.scope, card = widget.card;
     final layout = todoLayoutOf(card.config);
     final body = Material(
@@ -333,7 +335,10 @@ class _TodoCardState extends State<TodoCard> {
           picked: _picked,
           onPick: (entity) {
             scope.feedback(TouchFeedback.tap);
-            setState(() => _picked = entity);
+            setState(() {
+              _picked = entity;
+              _drawn = null;
+            });
             _scheduleTick();
           },
         ),

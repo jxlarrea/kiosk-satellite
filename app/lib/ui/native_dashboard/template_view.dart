@@ -22,6 +22,7 @@ import 'dashboard_skins.dart';
 import 'dashboard_theme.dart';
 import 'more_info.dart'
     show changedAgo, changedAgoBucket, changedAgoNextDelay, changedAgoResumed;
+import 'scrolling_cards.dart';
 import 'template_cards.dart';
 import 'template_expr.dart';
 import 'texture_view.dart';
@@ -701,6 +702,20 @@ class _Scope implements TemplateScope, TemplateFailures {
   _Scope? _parent;
   _Scope get _root => _parent?._root ?? this;
 
+  static final _dateFormats = <(String, String?), DateFormat>{};
+
+  static DateFormat _cachedDateFormat(String pattern, String? locale) {
+    final key = (pattern, locale);
+    if (_dateFormats[key] case final cached?) return cached;
+    if (_dateFormats.length > 64) _dateFormats.clear();
+    return _dateFormats[key] = DateFormat(pattern, locale);
+  }
+
+  final _entityMaps = <String, Map<String, Object?>>{};
+  Map<String, Object?>? _skinMap;
+  Map<String, Object?>? _sizeMap;
+  Map<String, Object?>? _userMap;
+
   EntityState? _state(String? id) {
     if (id == null || id.isEmpty || !id.contains('.')) return null;
     _root.entities.add(id);
@@ -709,7 +724,7 @@ class _Scope implements TemplateScope, TemplateFailures {
 
   Map<String, Object?>? _entityMap(EntityState? st) => st == null
       ? null
-      : {
+      : (_root._entityMaps[st.entityId] ??= {
           'id': st.entityId,
           'state': st.state,
           'attributes': st.attributes,
@@ -720,7 +735,7 @@ class _Scope implements TemplateScope, TemplateFailures {
           'unavailable': st.unavailable,
           'text': stateText(card, st),
           'last_changed': st.lastChanged?.toIso8601String(),
-        };
+        });
 
   Color _skin(String key) {
     final t = card.theme;
@@ -749,7 +764,7 @@ class _Scope implements TemplateScope, TemplateFailures {
       case 'config':
         return config;
       case 'skin':
-        return {
+        return _root._skinMap ??= {
           for (final k in const [
             'text',
             'muted',
@@ -765,19 +780,21 @@ class _Scope implements TemplateScope, TemplateFailures {
           'dark': card.theme.dark,
         };
       case 'size':
-        final m = card.metrics;
-        return {
-          'title': m.title,
-          'name': m.name,
-          'state': m.state,
-          'disc': m.disc,
-          'inset': m.inset,
-          'pad': m.pad,
-          'gap': m.gap,
-          'radius': m.radius,
-          'row': m.rowHeight,
-          'feature': m.featureHeight,
-        };
+        return _root._sizeMap ??= () {
+          final m = card.metrics;
+          return <String, Object?>{
+            'title': m.title,
+            'name': m.name,
+            'state': m.state,
+            'disc': m.disc,
+            'inset': m.inset,
+            'pad': m.pad,
+            'gap': m.gap,
+            'radius': m.radius,
+            'row': m.rowHeight,
+            'feature': m.featureHeight,
+          };
+        }();
       case 'now':
         _root.minutes = true;
         return _NowMap(this);
@@ -824,35 +841,37 @@ class _Scope implements TemplateScope, TemplateFailures {
         return todo == null ? const [] : pluginTodoLists(todo.all);
       case 'user':
         _root.user = true;
-        final u = card.manager.users;
-        if (u == null) {
-          return const {
-            'id': 'guest',
-            'name': 'Guest',
-            'isGuest': true,
-            'is_guest': true,
-            'color': '',
-            'personEntity': '',
-            'person_entity': '',
-            'role': 'guest',
+        return _root._userMap ??= () {
+          final u = card.manager.users;
+          if (u == null) {
+            return const <String, Object?>{
+              'id': 'guest',
+              'name': 'Guest',
+              'isGuest': true,
+              'is_guest': true,
+              'color': '',
+              'personEntity': '',
+              'person_entity': '',
+              'role': 'guest',
+            };
+          }
+          final active = u.activeUser;
+          final role = u.activeRole;
+          return <String, Object?>{
+            'id': active.id,
+            'name': active.name,
+            'isGuest': active.isGuest,
+            'is_guest': active.isGuest,
+            'color': active.color,
+            'personEntity': active.personEntity,
+            'person_entity': active.personEntity,
+            'role': role.id,
+            'roleName': role.name,
+            'role_name': role.name,
+            'isAdmin': role.permissions.admin,
+            'is_admin': role.permissions.admin,
           };
-        }
-        final active = u.activeUser;
-        final role = u.activeRole;
-        return {
-          'id': active.id,
-          'name': active.name,
-          'isGuest': active.isGuest,
-          'is_guest': active.isGuest,
-          'color': active.color,
-          'personEntity': active.personEntity,
-          'person_entity': active.personEntity,
-          'role': role.id,
-          'roleName': role.name,
-          'role_name': role.name,
-          'isAdmin': role.permissions.admin,
-          'is_admin': role.permissions.admin,
-        };
+        }();
     }
     return null;
   }
@@ -899,12 +918,12 @@ class _Scope implements TemplateScope, TemplateFailures {
         final t = _time(a.isEmpty ? null : a[0]);
         final pattern = a.length > 1 ? toText(a[1]) : 'yMMMd';
         if (t == null) return '';
-        return DateFormat(pattern, _locale()).format(t);
+        return _cachedDateFormat(pattern, _locale()).format(t);
       case 'time':
         final t = _time(a.isEmpty ? null : a[0]);
         if (t == null) return '';
         final h24 = MediaQuery.alwaysUse24HourFormatOf(context);
-        return DateFormat(h24 ? 'HH:mm' : 'h:mm a', _locale()).format(t);
+        return _cachedDateFormat(h24 ? 'HH:mm' : 'h:mm a', _locale()).format(t);
       case 'ago':
         final t = _time(a.isEmpty ? null : a[0]);
         if (t != null) _root.agos.add(t);
@@ -1204,7 +1223,7 @@ class _Block {
 
   Object? v(Map block, String key) {
     final cache = _parsed[block] ??= {};
-    return (cache[key] ??= TemplateValue(block[key])).of(s);
+    return (cache[key] ??= TemplateValue.cached(block[key])).of(s);
   }
 
   double? n(Map block, String key) => toNum(v(block, key))?.toDouble();
@@ -1317,8 +1336,10 @@ class _Block {
             );
     }
     final spin = block['spin'];
-    if (spin is Map && truthy(TemplateValue(spin['while'] ?? true).of(s))) {
-      final speed = toNum(TemplateValue(spin['speed'] ?? 90).of(s)) ?? 90;
+    if (spin is Map &&
+        truthy(TemplateValue.cached(spin['while'] ?? true).of(s))) {
+      final speed =
+          toNum(TemplateValue.cached(spin['speed'] ?? 90).of(s)) ?? 90;
       w = _Spin(degreesPerSecond: speed.toDouble(), child: w);
     }
     w = _actions(block, w);
@@ -1417,9 +1438,9 @@ class _Block {
           : e.value is List
           ? [
               for (final x in e.value as List)
-                x is Map ? _resolve(x) : TemplateValue(x).of(s),
+                x is Map ? _resolve(x) : TemplateValue.cached(x).of(s),
             ]
-          : TemplateValue(e.value).of(s),
+          : TemplateValue.cached(e.value).of(s),
   };
 
   Widget _box(Map b) {
@@ -1483,7 +1504,7 @@ class _Block {
   Gradient? _gradient(Map g) {
     final colors = [
       for (final x in (g['colors'] as List? ?? const []))
-        ?(x is Color ? x : _color(TemplateValue(x).of(s))),
+        ?(x is Color ? x : _color(TemplateValue.cached(x).of(s))),
     ];
     if (colors.length < 2) return null;
     Alignment at(Object? x, Alignment d) => align(x) ?? d;
@@ -1787,7 +1808,7 @@ class _Block {
       ];
       if (names.isNotEmpty) {
         final more = b.containsKey('more')
-            ? (_parsed[b] ??= {})['more'] ??= TemplateValue(b['more'])
+            ? (_parsed[b] ??= {})['more'] ??= TemplateValue.cached(b['more'])
             : null;
         return _FitList(
           names: names,
@@ -2291,24 +2312,35 @@ class _Spin extends StatefulWidget {
   State<_Spin> createState() => _SpinState();
 }
 
-class _SpinState extends State<_Spin> with SingleTickerProviderStateMixin {
+class _SpinState extends State<_Spin>
+    with SingleTickerProviderStateMixin, ViewportSightMixin {
   late final AnimationController _turn = AnimationController(
     vsync: this,
     duration: _period,
-  )..repeat();
+  );
 
   Duration get _period => Duration(
     milliseconds: (360000 / widget.degreesPerSecond.abs().clamp(1, 3600))
         .round(),
   );
 
+  void _syncSpin() {
+    if (cardInSight) {
+      if (!_turn.isAnimating) _turn.repeat();
+    } else if (_turn.isAnimating) {
+      _turn.stop();
+    }
+  }
+
+  @override
+  void onSightChanged() => _syncSpin();
+
   @override
   void didUpdateWidget(_Spin old) {
     super.didUpdateWidget(old);
     if (old.degreesPerSecond != widget.degreesPerSecond) {
-      _turn
-        ..duration = _period
-        ..repeat();
+      _turn.duration = _period;
+      if (cardInSight) _turn.repeat();
     }
   }
 
@@ -2319,9 +2351,11 @@ class _SpinState extends State<_Spin> with SingleTickerProviderStateMixin {
   }
 
   @override
-  Widget build(BuildContext context) => RotationTransition(
-    turns: widget.degreesPerSecond < 0 ? ReverseAnimation(_turn) : _turn,
-    child: widget.child,
+  Widget build(BuildContext context) => RepaintBoundary(
+    child: RotationTransition(
+      turns: widget.degreesPerSecond < 0 ? ReverseAnimation(_turn) : _turn,
+      child: RepaintBoundary(child: widget.child),
+    ),
   );
 }
 

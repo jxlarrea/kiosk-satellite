@@ -16,6 +16,8 @@ import 'dashboard_cards.dart';
 import 'card_picture.dart';
 import 'scrolling_cards.dart';
 
+final _aspectRatioSep = RegExp(r'[:x/]');
+
 /// The width over the height a Picture entity card keeps, from Home
 /// Assistant's `aspect_ratio` ("16:9", "16x9", "4:3", or a height in
 /// percent of the width such as "56.25%"), 16:9 when it has none.
@@ -25,7 +27,7 @@ double pictureAspectRatio(DashboardCard card) {
     final pct = double.tryParse(raw.substring(0, raw.length - 1));
     if (pct != null && pct > 0) return 100 / pct;
   }
-  final parts = raw.split(RegExp(r'[:x/]'));
+  final parts = raw.split(_aspectRatioSep);
   if (parts.length == 2) {
     final w = double.tryParse(parts[0]), h = double.tryParse(parts[1]);
     if (w != null && h != null && w > 0 && h > 0) return w / h;
@@ -111,17 +113,29 @@ class _CameraCardState extends State<CameraCard> {
   @override
   void initState() {
     super.initState();
-    // A fresh picture every ten seconds for a still camera or every minute
-    // when the camera serves an animated image so a multi-frame loop plays
-    // through without being cut short.
-    _refresh = Timer.periodic(const Duration(seconds: 10), (_) {
-      if (!mounted || !_shown || !_inView || _playing) return;
-      _ticks++;
-      if (_animatedStill && _ticks % 6 != 0) return;
-      _freshPicture();
-    });
     widget.scope.manager.editor.addListener(_follow);
     _freshPicture();
+    _syncRefresh();
+  }
+
+  /// Arms the 10-second still-snapshot refresh timer only while visible and
+  /// not actively streaming live video.
+  void _syncRefresh() {
+    final wantRefresh = mounted && _shown && _inView && !_playing;
+    if (wantRefresh && _refresh == null) {
+      // A fresh picture every ten seconds for a still camera or every minute
+      // when the camera serves an animated image so a multi-frame loop plays
+      // through without being cut short.
+      _refresh = Timer.periodic(const Duration(seconds: 10), (_) {
+        if (!mounted || !_shown || !_inView || _playing) return;
+        _ticks++;
+        if (_animatedStill && _ticks % 6 != 0) return;
+        _freshPicture();
+      });
+    } else if (!wantRefresh && _refresh != null) {
+      _refresh?.cancel();
+      _refresh = null;
+    }
   }
 
   /// A new picture: a new link for a kiosk camera, which fetches anew.
@@ -228,9 +242,11 @@ class _CameraCardState extends State<CameraCard> {
     final want = _live && _shown && _inView && !_editing && source != null;
     if (!want) {
       _stop();
+      _syncRefresh();
       return;
     }
     if (_video == null && _stream == null && !_starting) unawaited(_start());
+    _syncRefresh();
   }
 
   Future<void> _start() async {
@@ -275,6 +291,7 @@ class _CameraCardState extends State<CameraCard> {
         _streamLive = stream.live;
         _streamProtocol = stream.protocol;
       });
+      _syncRefresh();
     });
     setState(() => _stream = stream);
     stream.start();
@@ -309,6 +326,7 @@ class _CameraCardState extends State<CameraCard> {
         '${video.value.size.width.round()}x${video.value.size.height.round()}',
       );
       setState(() => _video = video);
+      _syncRefresh();
     } catch (e) {
       _log('could not play $what: $e');
       // The picture stays, and the video is tried again in a while.
@@ -385,15 +403,19 @@ class _CameraCardState extends State<CameraCard> {
     final video = _video, stream = _stream;
     final Widget? moving;
     if (stream != null && _streamLive) {
-      moving = CameraStreamPicture(stream: stream, fit: fit);
+      moving = RepaintBoundary(
+        child: CameraStreamPicture(stream: stream, fit: fit),
+      );
     } else if (video != null && video.value.isInitialized) {
-      moving = FittedBox(
-        fit: fit,
-        clipBehavior: Clip.hardEdge,
-        child: SizedBox(
-          width: video.value.size.width,
-          height: video.value.size.height,
-          child: VideoPlayer(video),
+      moving = RepaintBoundary(
+        child: FittedBox(
+          fit: fit,
+          clipBehavior: Clip.hardEdge,
+          child: SizedBox(
+            width: video.value.size.width,
+            height: video.value.size.height,
+            child: VideoPlayer(video),
+          ),
         ),
       );
     } else {
@@ -582,42 +604,42 @@ class _Footer extends StatelessWidget {
   Widget build(BuildContext context) {
     final m = scope.metrics;
     final id = card.entity;
-    return ValueListenableBuilder<EntityState?>(
-      valueListenable: id == null
-          ? ValueNotifier<EntityState?>(null)
-          : scope.manager.entities.watch(id),
-      builder: (context, s, _) => Container(
-        color: const Color(0x4D000000),
-        // The name and the button's icon stand where a card's words do:
-        // the button keeps room of its own around its icon.
-        padding: EdgeInsets.fromLTRB(
-          m.pad,
-          fullscreen == null ? 10 : 4,
-          fullscreen == null ? m.pad : m.pad - _FullscreenButton.around,
-          fullscreen == null ? 10 : 4,
-        ),
-        child: DefaultTextStyle.merge(
-          style: TextStyle(fontSize: m.name, color: Colors.white),
-          child: Row(
-            children: [
-              if (showName)
-                Expanded(
-                  child: Text(
-                    card.name ?? name ?? scope.nameOf(s) ?? id ?? '',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
+    Widget bar(EntityState? s) => Container(
+      color: const Color(0x4D000000),
+      // The name and the button's icon stand where a card's words do:
+      // the button keeps room of its own around its icon.
+      padding: EdgeInsets.fromLTRB(
+        m.pad,
+        fullscreen == null ? 10 : 4,
+        fullscreen == null ? m.pad : m.pad - _FullscreenButton.around,
+        fullscreen == null ? 10 : 4,
+      ),
+      child: DefaultTextStyle.merge(
+        style: TextStyle(fontSize: m.name, color: Colors.white),
+        child: Row(
+          children: [
+            if (showName)
+              Expanded(
+                child: Text(
+                  card.name ?? name ?? scope.nameOf(s) ?? id ?? '',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
-              if (!showName) const Spacer(),
-              if (showState) Text(s == null ? '' : stateText(scope, s)),
-              if (fullscreen != null) ...[
-                const SizedBox(width: 4),
-                _FullscreenButton(onTap: fullscreen!),
-              ],
+              ),
+            if (!showName) const Spacer(),
+            if (showState) Text(s == null ? '' : stateText(scope, s)),
+            if (fullscreen != null) ...[
+              const SizedBox(width: 4),
+              _FullscreenButton(onTap: fullscreen!),
             ],
-          ),
+          ],
         ),
       ),
+    );
+    if (id == null) return bar(null);
+    return ValueListenableBuilder<EntityState?>(
+      valueListenable: scope.manager.entities.watch(id),
+      builder: (context, s, _) => bar(s),
     );
   }
 }

@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
@@ -88,20 +89,27 @@ Future<void> _pickFrom(
   if (picked != null) pickSelectOption(scope, s, picked);
 }
 
+final _lineSizeCache = <(String, TextStyle, TextScaler), Size>{};
+
 /// How large [text] draws on one line in [style].
 Size _lineSize(BuildContext context, String text, TextStyle style) {
+  final merged = DefaultTextStyle.of(context).style.merge(style);
+  final scaler = MediaQuery.textScalerOf(context);
+  final key = (text, merged, scaler);
+  final hit = _lineSizeCache[key];
+  if (hit != null) return hit;
   final painter = TextPainter(
-    text: TextSpan(
-      text: text,
-      style: DefaultTextStyle.of(context).style.merge(style),
-    ),
+    text: TextSpan(text: text, style: merged),
     textDirection: TextDirection.ltr,
-    textScaler: MediaQuery.textScalerOf(context),
+    textScaler: scaler,
     maxLines: 1,
   )..layout();
   final size = painter.size;
   painter.dispose();
-  return size;
+  if (_lineSizeCache.length >= 256) {
+    _lineSizeCache.remove(_lineSizeCache.keys.first);
+  }
+  return _lineSizeCache[key] = size;
 }
 
 /// The share of the chips' row a select's chip may take, so a long option
@@ -834,22 +842,28 @@ class _SliderLabel extends StatelessWidget {
       softWrap: false,
       style: style.copyWith(color: color, shadows: shadows),
     );
-    final edge = (fill - left) / words;
+    final splitX = fill - left;
     return Align(
       alignment: Alignment.centerLeft,
       child: Padding(
         padding: EdgeInsets.only(left: left),
-        child: edge <= 0
+        child: splitX <= 0
             ? label(onTrack)
-            : edge >= 1 || onFill == onTrack
+            : splitX >= words || onFill == onTrack
             ? label(onFill)
-            : ShaderMask(
-                blendMode: BlendMode.srcIn,
-                shaderCallback: (box) => LinearGradient(
-                  colors: [onFill, onFill, onTrack, onTrack],
-                  stops: [0, edge, edge, 1],
-                ).createShader(box),
-                child: label(Colors.white, shadows: const []),
+            : Text(
+                text,
+                maxLines: 1,
+                softWrap: false,
+                style: style.copyWith(
+                  shadows: const [],
+                  foreground: Paint()
+                    ..shader = ui.Gradient.linear(
+                      Offset(splitX - .25, 0),
+                      Offset(splitX + .25, 0),
+                      [onFill, onTrack],
+                    ),
+                ),
               ),
       ),
     );

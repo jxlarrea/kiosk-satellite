@@ -60,25 +60,22 @@ class ProfileSwitcherCard extends StatelessWidget {
       );
       return CardShell(scope: scope, child: body);
     }
-    return ListenableBuilder(
-      listenable: feed.changes,
-      builder: (context, _) {
-        if (layout == 'chips') {
-          return CardShell(
-            scope: scope,
-            child: reportCardHeight(card, _buildChipsBody(context, feed)),
-          );
-        }
-        return CardShell(
-          scope: scope,
-          child: _buildCompactBody(
+    return CardShell(
+      scope: scope,
+      child: ListenableBuilder(
+        listenable: feed.changes,
+        builder: (context, _) {
+          if (layout == 'chips') {
+            return reportCardHeight(card, _buildChipsBody(context, feed));
+          }
+          return _buildCompactBody(
             context,
             active: feed.activeUser,
             role: feed.activeRole,
             feed: feed,
-          ),
-        );
-      },
+          );
+        },
+      ),
     );
   }
 

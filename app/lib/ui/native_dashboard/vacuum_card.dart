@@ -11,6 +11,7 @@ import 'dashboard_cards.dart';
 import 'dashboard_theme.dart';
 import 'dial_cards.dart';
 import 'more_info.dart';
+import 'scrolling_cards.dart';
 import 'vacuum_rooms.dart';
 
 /// Home Assistant's vacuum features, by their `supported_features` bits.
@@ -553,29 +554,27 @@ class VacuumCard extends StatelessWidget {
         ),
       ),
     };
+    final content = Material(
+      type: MaterialType.transparency,
+      child: Stack(
+        children: [
+          // The ink under the whole card, as a tile's: the controls sit
+          // above it and take their own taps.
+          Positioned.fill(
+            child: InkWell(
+              onTap: runCardAction(scope, tapAction(card, id), id),
+              onLongPress: runCardAction(scope, holdAction(card, id), id),
+            ),
+          ),
+          Positioned.fill(child: body),
+        ],
+      ),
+    );
     return CardShell(
       scope: scope,
       on: active,
       unavailable: s?.unavailable ?? false,
-      child: Opacity(
-        opacity: down ? .5 : 1,
-        child: Material(
-          type: MaterialType.transparency,
-          child: Stack(
-            children: [
-              // The ink under the whole card, as a tile's: the controls sit
-              // above it and take their own taps.
-              Positioned.fill(
-                child: InkWell(
-                  onTap: runCardAction(scope, tapAction(card, id), id),
-                  onLongPress: runCardAction(scope, holdAction(card, id), id),
-                ),
-              ),
-              Positioned.fill(child: body),
-            ],
-          ),
-        ),
-      ),
+      child: down ? Opacity(opacity: .5, child: content) : content,
     );
   }
 }
@@ -602,6 +601,7 @@ class VacuumButtons extends StatelessWidget {
     final ctl = scope.theme.controls;
     final side = scope.metrics.featureHeight;
     final size = Size.square(side);
+    final shape = ctl.shape(size);
     final id = entity;
     Widget button(VacuumCommand c) {
       final onTap = c.enabled && id != null
@@ -622,9 +622,9 @@ class VacuumButtons extends StatelessWidget {
           child: Material(
             key: ValueKey('vacuum-${c.service}'),
             color: ctl.fill,
-            shape: ctl.shape(size),
-            clipBehavior: Clip.antiAlias,
+            shape: shape,
             child: InkWell(
+              customBorder: shape,
               onTap: onTap,
               child: Center(
                 child: MdiIcon(
@@ -832,7 +832,8 @@ class _Sway extends StatefulWidget {
   State<_Sway> createState() => _SwayState();
 }
 
-class _SwayState extends State<_Sway> with SingleTickerProviderStateMixin {
+class _SwayState extends State<_Sway>
+    with SingleTickerProviderStateMixin, ViewportSightMixin {
   AnimationController? _turn;
 
   @override
@@ -842,24 +843,31 @@ class _SwayState extends State<_Sway> with SingleTickerProviderStateMixin {
   }
 
   @override
+  void onSightChanged() => _follow();
+
+  @override
   void didUpdateWidget(_Sway old) {
     super.didUpdateWidget(old);
+    refreshViewportSight();
     if (old.mode != widget.mode) _follow();
   }
 
   // One controller for the card's life: it stops while the icon stands
-  // still and starts over when the vacuum goes back to work.
+  // still or is scrolled out of sight and resumes when back in view.
   void _follow() {
-    if (widget.mode == _SwayMode.still) {
+    if (widget.mode == _SwayMode.still || !cardInSight) {
       _turn?.stop();
       return;
     }
+    final period = Duration(
+      milliseconds: widget.mode == _SwayMode.cleaning ? 3200 : 1800,
+    );
     final turn = _turn ??= AnimationController(vsync: this);
-    turn
-      ..duration = Duration(
-        milliseconds: widget.mode == _SwayMode.cleaning ? 3200 : 1800,
-      )
-      ..repeat();
+    if (turn.duration != period || !turn.isAnimating) {
+      turn
+        ..duration = period
+        ..repeat();
+    }
   }
 
   @override
@@ -873,15 +881,17 @@ class _SwayState extends State<_Sway> with SingleTickerProviderStateMixin {
     final turn = _turn;
     if (turn == null || widget.mode == _SwayMode.still) return widget.child;
     final child = RepaintBoundary(child: widget.child);
-    return AnimatedBuilder(
-      animation: turn,
-      child: child,
-      builder: (context, child) {
-        final wave = math.sin(turn.value * 2 * math.pi);
-        return widget.mode == _SwayMode.cleaning
-            ? Transform.rotate(angle: wave * .42, child: child)
-            : Opacity(opacity: .7 + .3 * wave, child: child);
-      },
+    return RepaintBoundary(
+      child: AnimatedBuilder(
+        animation: turn,
+        child: child,
+        builder: (context, child) {
+          final wave = math.sin(turn.value * 2 * math.pi);
+          return widget.mode == _SwayMode.cleaning
+              ? Transform.rotate(angle: wave * .42, child: child)
+              : Opacity(opacity: .7 + .3 * wave, child: child);
+        },
+      ),
     );
   }
 }

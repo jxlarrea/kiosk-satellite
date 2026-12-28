@@ -929,9 +929,25 @@ class _NativeDashboardScreenState extends State<NativeDashboardScreen>
   }
 
   /// A card sized by what it shows measured a new height: the views lay
-  /// out again around it.
+  /// out again around it, or wait until the screen is back onstage.
+  bool _measuredOffstage = false;
+
   void _measured() {
-    if (mounted) setState(() {});
+    if (!mounted) return;
+    if (!TickerMode.valuesOf(context).enabled) {
+      _measuredOffstage = true;
+      return;
+    }
+    setState(() {});
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_measuredOffstage && TickerMode.valuesOf(context).enabled) {
+      _measuredOffstage = false;
+      setState(() {});
+    }
   }
 
   @override
@@ -966,8 +982,6 @@ class _NativeDashboardScreenState extends State<NativeDashboardScreen>
         widget.manager.themeId,
         // A plugin skin that loads, changes or goes.
         dashboardSkins,
-        widget.manager.background,
-        widget.manager.backgroundFetch,
         widget.manager.textScale,
       ]),
       builder: (context, _) {
@@ -1011,11 +1025,25 @@ class _NativeDashboardScreenState extends State<NativeDashboardScreen>
                   theme,
                   m.forTheme(theme),
                 ).on(dashboard, widget.viewPath);
-                // Visibility conditions re-check as what they read changes.
-                return ListenableBuilder(
-                  listenable: widget.manager.visibilityChanges(dashboard, view),
-                  builder: (context, _) {
-                    final inputs = widget.manager.visibilityInputs(size.width);
+                // Visibility conditions re-check only when one of their
+                // boolean outcomes flips.
+                final visConditions = [
+                  for (final v in dashboard.views) ...[
+                    v.raw['visibility'],
+                    ...v.visibilityLists,
+                  ],
+                  ...dashboard.dockVisibilityLists,
+                ];
+                return VisibilityGate(
+                  manager: widget.manager,
+                  conditions: visConditions,
+                  watchKey: (dashboard, view.path),
+                  width: size.width,
+                  enabled: true,
+                  builder: (context, visInputs) {
+                    final inputs =
+                        visInputs ??
+                        widget.manager.visibilityInputs(size.width);
                     bool shows(Object? visibility) =>
                         visibilityMet(visibility, inputs);
                     // A theme can keep the page's left edge clear (Notebook's
@@ -1351,6 +1379,8 @@ class _NativeDashboardScreenState extends State<NativeDashboardScreen>
                   child: ListenableBuilder(
                     listenable: Listenable.merge([
                       widget.viewPath,
+                      widget.manager.background,
+                      widget.manager.backgroundFetch,
                       ?widget.editor,
                     ]),
                     builder: (context, _) {

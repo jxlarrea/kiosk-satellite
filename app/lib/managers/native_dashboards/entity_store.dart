@@ -29,7 +29,10 @@ class EntityState {
   /// entity with no name of its own, and until Home Assistant has said.
   final String? ownName;
 
-  String get domain => entityId.split('.').first;
+  String get domain {
+    final dot = entityId.indexOf('.');
+    return dot < 0 ? entityId : entityId.substring(0, dot);
+  }
 
   /// Whether the entity has no state to show. A text that never had one is
   /// `unknown` in Home Assistant and takes a text all the same. So does a
@@ -146,6 +149,27 @@ DateTime? _time(Object? seconds) => seconds is num
     ? DateTime.fromMillisecondsSinceEpoch((seconds * 1000).round())
     : null;
 
+bool _sameAttrValue(Object? a, Object? b) {
+  if (identical(a, b) || a == b) return true;
+  if (a is List && b is List) {
+    if (a.length != b.length) return false;
+    for (var i = 0; i < a.length; i++) {
+      if (!_sameAttrValue(a[i], b[i])) return false;
+    }
+    return true;
+  }
+  if (a is Map && b is Map) {
+    if (a.length != b.length) return false;
+    for (final e in a.entries) {
+      if (!b.containsKey(e.key) || !_sameAttrValue(e.value, b[e.key])) {
+        return false;
+      }
+    }
+    return true;
+  }
+  return false;
+}
+
 /// Every entity a native dashboard shows, one listenable each, so a state
 /// change rebuilds only the cards that read that entity.
 class EntityStore {
@@ -222,7 +246,7 @@ class EntityStore {
             for (final e in (plus['a'] as Map).entries) {
               final k = '${e.key}';
               final v = e.value;
-              if (!nextAttrs.containsKey(k) || nextAttrs[k] != v) {
+              if (!nextAttrs.containsKey(k) || !_sameAttrValue(nextAttrs[k], v)) {
                 (mutableAttrs ??= Map<String, Object?>.of(nextAttrs))[k] = v;
               }
             }

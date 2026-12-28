@@ -119,6 +119,7 @@ class NavigationCard extends StatelessWidget {
     final width = MediaQuery.sizeOf(context).width;
     return CardShell(
       scope: scope,
+      clip: false,
       child: ListenableBuilder(
         listenable: viewPath ?? const AlwaysStoppedAnimation(0),
         builder: (context, _) {

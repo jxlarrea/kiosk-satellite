@@ -123,8 +123,19 @@ class _SkinCardShellState extends State<SkinCardShell> {
         ],
       );
     }
-    // An opacity of 1 draws the card as it is, at no cost.
-    card = Opacity(opacity: m.opacity.clamp(0.0, 1.0), child: card);
+    // Skip Opacity when no state of this material uses alpha < 1.0:
+    // RenderOpacity sets alwaysNeedsCompositing even at full alpha, while
+    // materials that fade on press/on/unavailable keep Opacity mounted so
+    // pointer-down never changes tree shape under an active tap.
+    final fades = [
+      base,
+      base.on,
+      base.pressed,
+      base.unavailable,
+    ].any((s) => (s?.opacity ?? 1) < 1);
+    if (fades) {
+      card = Opacity(opacity: m.opacity.clamp(0.0, 1.0), child: card);
+    }
     if (!widget.material.reactsToPress) return card;
     return Listener(
       behavior: HitTestBehavior.translucent,
