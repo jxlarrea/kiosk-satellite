@@ -50,7 +50,7 @@ The settings page is organized into five main sections: Server Connection, Media
 
 Your playlist refreshes from the server every time the screensaver starts. Any newly uploaded photos or album edits will show up during the next screensaver session.
 
-The playlist holds up to 10,000 photos and videos. If the albums, people and tags you picked match more than that, each of them gets an equal share of the playlist, starting with its newest media. A pick with less media than its share leaves the rest to the others.
+Large libraries are fetched in rolling windows of 1,000 photos and videos so the entire selection is used without filling a small kiosk's memory. With **Shuffle** on, each window samples across the full library while tracking what has already been shown. With **Shuffle** off, windows step chronologically from newest to oldest. When multiple albums, people or tags are picked, each window is shared equally between them and a pick with less media than its share leaves the rest to the others.
 
 ## Filters
 

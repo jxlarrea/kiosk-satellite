@@ -6089,6 +6089,62 @@ class _ImmichScreensaverState extends State<ImmichScreensaver>
   /// See the Local Media state's [_stepping].
   Future<void>? _stepping;
 
+  /// Background fetch of the next rolling window once playback nears the
+  /// end of [_assets] on a large library.
+  Future<void>? _refilling;
+  int _windowEpoch = 0;
+
+  static const _maxBackHistory = 100;
+
+  void _maybeRefillWindow() {
+    if (_refilling != null || !c.immich.hasMoreWindow || _assets.isEmpty) {
+      return;
+    }
+    final lead = _assets.length < 80 ? (_assets.length ~/ 2).clamp(1, 40) : 40;
+    if (_assets.length - (_index + _span) > lead) return;
+    final epoch = _windowEpoch;
+    late final Future<void> run;
+    run = _refillWindow(epoch).whenComplete(() {
+      if (identical(_refilling, run)) _refilling = null;
+    });
+    _refilling = run;
+  }
+
+  Future<void> _refillWindow(int epoch) async {
+    try {
+      final more = await c.immich.nextWindow();
+      if (!mounted || epoch != _windowEpoch || more.isEmpty || _assets.isEmpty) {
+        return;
+      }
+      final size = MediaQuery.of(context).size;
+      final pairPortrait = c.settings.get(defs.screensaverImmichPairPortrait);
+      final pairLandscape = c.settings.get(defs.screensaverImmichPairLandscape);
+      final arranged = (pairPortrait || pairLandscape) && size.height > 0
+          ? arrangeImmichPairs(
+              more,
+              screenAspect: size.width / size.height,
+              portrait: pairPortrait,
+              landscape: pairLandscape,
+            )
+          : more;
+      final trim = _index > _maxBackHistory ? _index - _maxBackHistory : 0;
+      if (trim > 0) _prepared.clear();
+      setState(() {
+        _assets = [
+          if (trim > 0) ..._assets.sublist(trim) else ..._assets,
+          ...arranged,
+        ];
+        _index -= trim;
+        if (_pairIndex != null) _pairIndex = _pairIndex! - trim;
+      });
+      if (trim > 0 && _image != null && _stepping == null) {
+        _prefetch(_index + _span);
+      }
+    } catch (e) {
+      c.log.debug('screensaver', 'immich window refill skipped: $e');
+    }
+  }
+
   /// The next or previous slide on request. Forward steps over both halves
   /// of a showing pair, as the hold does; back goes to the photo before the
   /// pair's first, which may bring the first back as its partner.
@@ -6149,6 +6205,8 @@ class _ImmichScreensaverState extends State<ImmichScreensaver>
       _failures = 0;
       _lastFailure = null;
       _retryDelay = widget.retryFloor;
+      _windowEpoch++;
+      _refilling = null;
       setState(() {
         _assets = arranged;
         _problem = null;
@@ -6322,6 +6380,7 @@ class _ImmichScreensaverState extends State<ImmichScreensaver>
         _prepared.clear();
         await video.play();
         _startVideoHold(video);
+        _maybeRefillWindow();
       } catch (e) {
         c.log.warn('screensaver', 'immich video failed (${asset.id}): $e');
         await opened?.dispose();
@@ -6381,9 +6440,10 @@ class _ImmichScreensaverState extends State<ImmichScreensaver>
       _retirePhoto(oldPhoto);
       _retirePhoto(oldPairPhoto);
       _timer = null;
+      _maybeRefillWindow();
       if (_assets.length > _span) {
         _timer = PausableTimer(_interval, _advance, paused: !_awake);
-        _prefetch(next + _span);
+        _prefetch(_index + _span);
       }
     }
     _retire(old);

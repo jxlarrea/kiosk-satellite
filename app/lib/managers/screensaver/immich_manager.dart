@@ -415,6 +415,117 @@ List<Rect> immichFaceBoxes(Object? answer) {
 /// A photo whose shape the server did not report stays where it is and
 /// takes its chances with the display-time check, which measures the file
 /// itself.
+/// Non-zero 64-bit hash of an Immich asset id for [ImmichSeenSet].
+int immichAssetHash(String id) {
+  var h = -0x340d631b7bdddcdb; // FNV-1a 64-bit offset basis
+  for (var i = 0; i < id.length; i++) {
+    h ^= id.codeUnitAt(i);
+    h *= 0x100000001b3;
+  }
+  // SplitMix64 finalizer so low bits index power-of-two tables uniformly.
+  h = (h ^ (h >>> 30)) * -0x40a7b892e31b1a47;
+  h = (h ^ (h >>> 27)) * -0x6b2fb644ecceee15;
+  h = h ^ (h >>> 31);
+  return h == 0 ? 1 : h;
+}
+
+/// Compact open-addressed 64-bit hash set backed by unboxed [Int64List]
+/// storage so the Dart garbage collector never scans its entries and a
+/// 100,000-asset lap fits in 1 to 2 MB instead of boxed Strings.
+class ImmichSeenSet {
+  ImmichSeenSet({this.maxEntries = defaultMaxEntries});
+
+  static const defaultMaxEntries = 131072;
+  static const _minSlots = 256;
+
+  final int maxEntries;
+  Int64List _slots = Int64List(_minSlots);
+  int _length = 0;
+
+  int get length => _length;
+  bool get isEmpty => _length == 0;
+  bool get isNotEmpty => _length > 0;
+  int get byteLength => _slots.lengthInBytes;
+
+  bool contains(String id) => containsHash(immichAssetHash(id));
+
+  bool containsHash(int hash) {
+    final h = hash == 0 ? 1 : hash;
+    final mask = _slots.length - 1;
+    var i = h & mask;
+    while (true) {
+      final v = _slots[i];
+      if (v == 0) return false;
+      if (v == h) return true;
+      i = (i + 1) & mask;
+    }
+  }
+
+  /// Adds [id] and answers whether it was new. Clears the table first if
+  /// [maxEntries] is full so memory stays bounded on any library size.
+  bool add(String id) => addHash(immichAssetHash(id));
+
+  bool addHash(int hash) {
+    final h = hash == 0 ? 1 : hash;
+    if (_length >= maxEntries) {
+      if (containsHash(h)) return false;
+      clear();
+    }
+    if ((_length + 1) * 2 > _slots.length) {
+      _grow();
+    }
+    final mask = _slots.length - 1;
+    var i = h & mask;
+    while (true) {
+      final v = _slots[i];
+      if (v == 0) {
+        _slots[i] = h;
+        _length++;
+        return true;
+      }
+      if (v == h) return false;
+      i = (i + 1) & mask;
+    }
+  }
+
+  void clear() {
+    if (_slots.length != _minSlots) {
+      _slots = Int64List(_minSlots);
+    } else {
+      _slots.fillRange(0, _slots.length, 0);
+    }
+    _length = 0;
+  }
+
+  void retainIds(Iterable<String> keep) {
+    if (_length == 0) return;
+    final kept = <int>[];
+    for (final id in keep) {
+      final h = immichAssetHash(id);
+      if (containsHash(h)) kept.add(h);
+    }
+    clear();
+    for (final h in kept) {
+      addHash(h);
+    }
+  }
+
+  void _grow() {
+    final old = _slots;
+    _slots = Int64List(old.length * 2);
+    final mask = _slots.length - 1;
+    for (var j = 0; j < old.length; j++) {
+      final v = old[j];
+      if (v == 0) continue;
+      var i = v & mask;
+      while (_slots[i] != 0) {
+        i = (i + 1) & mask;
+      }
+      _slots[i] = v;
+    }
+  }
+}
+
 List<ImmichAsset> arrangeImmichPairs(
   List<ImmichAsset> assets, {
   required double screenAspect,
@@ -426,48 +537,125 @@ List<ImmichAsset> arrangeImmichPairs(
     portrait: portrait,
     landscape: landscape,
   );
-  if (pairing == null) return assets;
+  if (pairing == null || assets.length < 2) return assets;
   bool pairs(ImmichAsset a) => !a.isVideo && immichPairPhoto(pairing, a.aspect);
-  final remaining = [...assets];
+  final count = assets.length;
+  final taken = Uint8List(count);
   final out = <ImmichAsset>[];
-  while (remaining.isNotEmpty) {
-    final asset = remaining.removeAt(0);
+  var partner = 1;
+  for (var i = 0; i < count; i++) {
+    if (taken[i] != 0) continue;
+    final asset = assets[i];
     out.add(asset);
     if (!pairs(asset)) continue;
-    // The next pairable photo anywhere ahead, pulled back to sit beside
-    // this one. None left means this photo shows on its own, which is the
-    // honest answer at the tail of the playlist.
-    final partner = remaining.indexWhere(pairs);
-    if (partner >= 0) out.add(remaining.removeAt(partner));
+    // Monotonic forward cursor so pairing the whole window stays O(N)
+    // without copying or shifting lists.
+    if (partner <= i) partner = i + 1;
+    while (partner < count &&
+        (taken[partner] != 0 || !pairs(assets[partner]))) {
+      partner++;
+    }
+    if (partner < count) {
+      taken[partner] = 1;
+      out.add(assets[partner]);
+      partner++;
+    }
   }
   return out;
 }
 
 /// One album, person and tag combination of the playlist's listing: how
-/// far it has been read and what it read that the playlist has yet to
-/// take.
+/// far it has been read across rolling windows and what it read that the
+/// current window has yet to take.
 class _Listing {
-  _Listing(this.albumId, this.personId, this.tagId);
+  _Listing(
+    this.albumId,
+    this.personId,
+    this.tagId, {
+    this.sharedAlbum = false,
+  });
 
   final String? albumId;
   final String? personId;
   final String? tagId;
+  final bool sharedAlbum;
 
-  /// The search's next page, null once it answered its last.
+  /// Next metadata search page, null once the search answered its last.
   int? page = 1;
 
-  /// How many assets the search answered.
+  /// Monotonic page counter for mock servers that ignore takenBefore.
+  int fallbackNextPage = 1;
+
+  /// Keyset timestamp cursor for chronological paging without deep OFFSET.
+  DateTime? cursorBefore;
+  Set<String> boundaryIds = const {};
+
+  /// How many assets the search answered so far in this lap.
   int found = 0;
 
-  /// The months of the album's timeline still to read, null until the
-  /// search is done and the timeline is asked.
+  /// Album timeline months left to read (pre-3.0 fallback or large shared
+  /// album random month sampling).
   Queue<String>? months;
 
-  /// Read from the server and not offered to the playlist yet.
+  /// Read from the server and not offered to a window yet.
   final held = Queue<Map>();
 
-  /// How many assets the playlist took from the timeline.
+  /// How many assets the playlist took from the timeline in this batch.
   int fromTimeline = 0;
+
+  /// True once this combination has no more unseen assets in this lap.
+  bool exhausted = false;
+
+  void resetLap() {
+    page = 1;
+    fallbackNextPage = 1;
+    cursorBefore = null;
+    boundaryIds = const {};
+    found = 0;
+    months = null;
+    held.clear();
+    fromTimeline = 0;
+    exhausted = false;
+  }
+}
+
+/// Active multi-window cursor and filter snapshot for a library larger than
+/// [ImmichManager.windowSize].
+class _WindowStream {
+  _WindowStream({
+    required this.shuffle,
+    required this.trackSeen,
+    required this.photosOnly,
+    required this.withExif,
+    required this.excluded,
+    required this.favorite,
+    required this.takenAfter,
+    required this.takenBefore,
+    required this.hiddenByTag,
+    required this.ownedOnly,
+    required this.albumsById,
+    required this.peopleById,
+    required this.tagsById,
+    required this.listings,
+  });
+
+  final bool shuffle;
+  final bool trackSeen;
+  final bool photosOnly;
+  final bool withExif;
+  final Set<String> excluded;
+  final bool favorite;
+  final DateTime? takenAfter;
+  final DateTime? takenBefore;
+  final ImmichSeenSet hiddenByTag;
+  final bool ownedOnly;
+  final Map<String, ImmichNamed> albumsById;
+  final Map<String, ImmichNamed> peopleById;
+  final Map<String, ImmichNamed> tagsById;
+  final List<_Listing> listings;
+
+  int batchesRead = 0;
+  bool singleWindowComplete = true;
 }
 
 /// The Immich Media screensaver's server side: connection validation, album
@@ -488,10 +676,17 @@ class ImmichManager extends Manager {
   @override
   String get name => 'immich';
 
-  /// Never grows past this many playlist entries, however large the library:
-  /// ids are small, but an unbounded list on a 1 GB tablet is a leak with
-  /// extra steps.
-  static const _maxPlaylist = 10000;
+  /// Default rolling window size kept in memory at once (~3 hours at 10s
+  /// per slide). Large libraries stream or sample further windows on demand
+  /// instead of holding 60,000 to 100,000 assets on a 1 GB device.
+  static const defaultWindowSize = 1000;
+
+  @visibleForTesting
+  int windowSize = defaultWindowSize;
+
+  /// Minimum unshown slides a large-library window keeps before a new
+  /// session tops it up ahead of playback.
+  int get _minSessionLead => windowSize < 100 ? (windowSize ~/ 2).clamp(1, 50) : 100;
 
   String get _base {
     var url = _settings.get(defs.screensaverImmichUrl).trim();
@@ -555,8 +750,25 @@ class ImmichManager extends Manager {
   List<ImmichAsset>? _deck;
   List<ImmichAsset>? _deckSource;
   Set<String> _deckIds = const {};
-  final _shown = <String>{};
+  final _shown = ImmichSeenSet();
   final _random = Random();
+
+  /// True when the entire matching library fit inside a single window, so
+  /// sessions can reuse [_playlist] without paging or sampling further.
+  bool _complete = true;
+
+  /// Whether the server holds more assets beyond the current window.
+  bool get hasMoreWindow => !_complete;
+
+  /// Persistent cursor state across windows for libraries larger than
+  /// [windowSize], cleared on [_forgetDeck].
+  _WindowStream? _stream;
+  Future<List<ImmichAsset>>? _windowRefill;
+
+  /// Whether the configured server supports POST /api/search/random and
+  /// honors takenBefore on POST /api/search/metadata. Reset on URL change.
+  bool _randomSupported = true;
+  bool _honorsTakenBefore = true;
 
   /// The settings whose change makes the kept playlist and the warm start
   /// wrong. The rest (transition, fill, metadata, cache size) leave the
@@ -598,6 +810,8 @@ class ImmichManager extends Manager {
       if ((e.key == defs.screensaverImmichUrl.key ||
               e.key == defs.screensaverImmichApiKey.key) &&
           !_settings.importing) {
+        _randomSupported = true;
+        _honorsTakenBefore = true;
         if (_settings.get(defs.screensaverImmichValidated)) {
           unawaited(_settings.set(defs.screensaverImmichValidated, false));
         }
@@ -728,6 +942,13 @@ class ImmichManager extends Manager {
     _playlistAt = null;
     _warmOrder = null;
     _warmImage = null;
+    // Drop cached window state on fresh retries while preserving _shown and
+    // _stream cursors so a retry after an outage keeps lap progress.
+    if (!_complete) {
+      _deck = null;
+      _deckSource = null;
+      _deckIds = const {};
+    }
   }
 
   /// A different pool or order: the lap starts over on the next listing.
@@ -738,6 +959,8 @@ class ImmichManager extends Manager {
     _deckSource = null;
     _deckIds = const {};
     _shown.clear();
+    _complete = true;
+    _stream = null;
   }
 
   /// The idle clock moved. With the Immich slideshow due, get the next
@@ -813,13 +1036,30 @@ class ImmichManager extends Manager {
   }
 
   Future<List<ImmichAsset>> _startOrder() async {
-    final deck = _dealt(await playlist());
-    return [
-      for (final a in deck)
+    final current = await playlist();
+    if (_complete) {
+      final deck = _dealt(current);
+      return [
+        for (final a in deck)
+          if (!_shown.contains(a.id)) a,
+        for (final a in deck)
+          if (_shown.contains(a.id)) a,
+      ];
+    }
+    var unshown = [
+      for (final a in current)
         if (!_shown.contains(a.id)) a,
-      for (final a in deck)
-        if (_shown.contains(a.id)) a,
     ];
+    if (unshown.length < _minSessionLead) {
+      final more = await nextWindow();
+      final seenInOrder = {for (final a in unshown) a.id};
+      unshown = [
+        ...unshown,
+        for (final a in more)
+          if (seenInOrder.add(a.id)) a,
+      ];
+    }
+    return unshown.isEmpty ? current : unshown;
   }
 
   /// The deck for [assets], kept while the listing is the same one. A new
@@ -846,7 +1086,7 @@ class ImmichManager extends Manager {
     _deck = next;
     _deckSource = assets;
     _deckIds = {for (final a in next) a.id};
-    _shown.retainAll(_deckIds);
+    _shown.retainIds(_deckIds);
     return next;
   }
 
@@ -854,29 +1094,75 @@ class ImmichManager extends Manager {
   /// could not be. Once every entry had one the next lap starts, shuffled
   /// again when the setting says so.
   void markShown(ImmichAsset asset) {
-    final deck = _deck;
-    if (deck == null || !_deckIds.contains(asset.id)) return;
+    if (_complete) {
+      final deck = _deck;
+      if (deck == null || !_deckIds.contains(asset.id)) return;
+      if (!_shown.add(asset.id)) return;
+      if (_warmOrder != null) {
+        _warmOrder = null;
+        _warmImage = null;
+      }
+      if (_shown.length < _deckIds.length) return;
+      _shown.clear();
+      if (_settings.get(defs.screensaverImmichShuffle)) {
+        _deck = [...deck]..shuffle(_random);
+      }
+      return;
+    }
+    if (!_deckIds.contains(asset.id)) return;
     if (!_shown.add(asset.id)) return;
-    // A start readied before this showed would lead with it again.
     if (_warmOrder != null) {
       _warmOrder = null;
       _warmImage = null;
     }
-    if (_shown.length < _deckIds.length) return;
-    _shown.clear();
-    if (_settings.get(defs.screensaverImmichShuffle)) {
-      _deck = [...deck]..shuffle(_random);
-    }
+  }
+
+  /// Fetches the next rolling window for a library larger than
+  /// [windowSize], advancing chronological cursors or sampling unseen
+  /// random items across the full library. Empty when the whole library
+  /// already fits in [_playlist].
+  Future<List<ImmichAsset>> nextWindow() {
+    if (_complete) return Future.value(const []);
+    return _windowRefill ??= () async {
+      try {
+        final generation = _playlistGeneration;
+        final stream = _stream;
+        if (stream == null) return const <ImmichAsset>[];
+        final more = await _readStreamWindow(stream, windowSize);
+        if (generation != _playlistGeneration || more.isEmpty) {
+          return const <ImmichAsset>[];
+        }
+        final keptUnshown = [
+          for (final a in _playlist ?? const <ImmichAsset>[])
+            if (!_shown.contains(a.id)) a,
+        ];
+        final ids = <String>{};
+        final combined = <ImmichAsset>[
+          for (final a in keptUnshown)
+            if (ids.add(a.id)) a,
+          for (final a in more)
+            if (ids.add(a.id)) a,
+        ];
+        _playlist = List.unmodifiable(combined);
+        _playlistAt = clock();
+        _deckIds = ids;
+        return more;
+      } finally {
+        _windowRefill = null;
+      }
+    }();
   }
 
   /// The kept playlist, listed from the server when there is none. A kept
   /// list older than [playlistTtl] is answered as it is and refreshed in
-  /// the background for the next start.
+  /// the background for the next start when the whole library fits in one
+  /// window; larger libraries advance window by window instead of resetting
+  /// back to page 1 every ten minutes.
   Future<List<ImmichAsset>> playlist() {
     final kept = _playlist;
     final at = _playlistAt;
     if (kept != null && at != null) {
-      if (clock().difference(at) > playlistTtl) {
+      if (_complete && clock().difference(at) > playlistTtl) {
         unawaited(_refreshPlaylist().catchError((_) => const <ImmichAsset>[]));
       }
       return Future.value(kept);
@@ -887,17 +1173,23 @@ class ImmichManager extends Manager {
   Future<List<ImmichAsset>> _refreshPlaylist() =>
       _playlistRefresh ??= () async {
         try {
-          // A filter changed while the server was answering would leave
-          // the old answer kept until the playlist goes stale, and the
-          // callers waiting here would start on it. List again until a
-          // listing finishes on the settings it started with.
           while (true) {
             final generation = _playlistGeneration;
-            final assets = await listAssets();
+            final shuffle = _settings.get(defs.screensaverImmichShuffle);
+            final stream =
+                (!_complete && _stream != null && _stream!.shuffle == shuffle)
+                ? _stream!
+                : await _openWindowStream(shuffle: shuffle);
+            final assets = await _readStreamWindow(stream, windowSize);
             if (generation != _playlistGeneration) continue;
+            _complete = stream.singleWindowComplete;
+            _stream = _complete ? null : stream;
             if (assets.isNotEmpty) {
               _playlist = List.unmodifiable(assets);
               _playlistAt = clock();
+              if (!_complete) {
+                _deckIds = {for (final a in assets) a.id};
+              }
             }
             return assets;
           }
@@ -1235,6 +1527,7 @@ class ImmichManager extends Manager {
     DateTime? takenAfter,
     DateTime? takenBefore,
     bool withPeople = false,
+    bool photosOnly = false,
   }) async {
     final response = await http
         .post(
@@ -1246,6 +1539,7 @@ class ImmichManager extends Manager {
             'withExif': withExif,
             'visibility': 'timeline',
             'isArchived': false,
+            if (photosOnly) 'type': 'IMAGE',
             if (withPeople) 'withPeople': true,
             if (albumId != null && albumId.isNotEmpty) 'albumIds': [albumId],
             if (personId != null) 'personIds': [personId],
@@ -1260,6 +1554,62 @@ class ImmichManager extends Manager {
     _throwUnlessOk(response, scope: 'asset.read');
     return (jsonDecode(response.body) as Map<String, dynamic>)['assets']
         as Map<String, dynamic>;
+  }
+
+  /// Uniform random sample across the entire matching pool via Immich's
+  /// `POST /api/search/random` (needs only `asset.read`). Returns null when
+  /// the server does not implement the endpoint so callers fall back to
+  /// `/api/search/metadata`.
+  Future<List<Map>?> _searchRandom({
+    required int size,
+    String? albumId,
+    bool withExif = false,
+    String? personId,
+    String? tagId,
+    bool favorite = false,
+    DateTime? takenAfter,
+    DateTime? takenBefore,
+    bool withPeople = false,
+    bool photosOnly = false,
+  }) async {
+    if (!_randomSupported) return null;
+    final response = await http
+        .post(
+          Uri.parse('$_base/api/search/random'),
+          headers: {..._headers, 'Content-Type': 'application/json'},
+          body: jsonEncode({
+            'size': size.clamp(1, 1000),
+            'withExif': withExif,
+            'visibility': 'timeline',
+            'isArchived': false,
+            if (photosOnly) 'type': 'IMAGE',
+            if (withPeople) 'withPeople': true,
+            if (albumId != null && albumId.isNotEmpty) 'albumIds': [albumId],
+            if (personId != null) 'personIds': [personId],
+            if (tagId != null) 'tagIds': [tagId],
+            if (favorite) 'isFavorite': true,
+            if (takenAfter != null) 'takenAfter': takenAfter.toIso8601String(),
+            if (takenBefore != null)
+              'takenBefore': takenBefore.toIso8601String(),
+          }),
+        )
+        .timeout(const Duration(seconds: 20));
+    if (response.statusCode == 404) {
+      _randomSupported = false;
+      return null;
+    }
+    _throwUnlessOk(response, scope: 'asset.read');
+    final decoded = jsonDecode(response.body);
+    if (decoded is List) return decoded.cast<Map>();
+    if (decoded is Map) {
+      final items =
+          (decoded['assets'] is Map
+              ? (decoded['assets'] as Map)['items']
+              : decoded['items'])
+          as List?;
+      if (items != null) return items.cast<Map>();
+    }
+    return const [];
   }
 
   /// [scope] is the Immich permission the endpoint checks, so a 403 can
@@ -1279,41 +1629,42 @@ class ImmichManager extends Manager {
     );
   }
 
-  /// The playlist: every image and video of the configured source that
-  /// passes the filters, in the server's order (newest first). The view
-  /// shuffles if asked to.
-  ///
-  /// "Photos only" drops the videos here, at the source: motion/live photos
-  /// often land in Immich as short video assets, and a two-second clip
-  /// between stills makes the whole slideshow feel broken (issue #32).
-  ///
-  /// Several albums, people or tags mean "any of these", so the search runs
-  /// once per album, person and tag combination and the answers are merged
-  /// by id, then put back in newest-first order since each run was sorted
-  /// on its own. A selection larger than [_maxPlaylist] is shared equally
-  /// between the combinations, each giving its newest: read one after the
-  /// other to the end, the first picks of the alphabetical lists filled
-  /// the playlist and the last ones never showed (issue #1863). Excluded
-  /// people cannot be asked of the server on this API,
-  /// so every asset comes back with its people and the ones carrying an
-  /// excluded person are dropped here (issue #345). Excluded tags cannot be
-  /// asked of it either, and an asset's tags do not come back with a
-  /// search, so the assets carrying each excluded tag are listed first and
-  /// dropped by id (issue #645). Exclusion wins over every other filter.
-  ///
-  /// An album's search on Immich before 3.0 answers only what the key's
-  /// user owns, so what other people added to the album is read from its
-  /// timeline after each search and merged in the same way (issue #1827).
-  Future<List<ImmichAsset>> listAssets() async {
+  /// One chronological window of the configured source and filters (newest
+  /// first), capped at [limit] (defaults to [windowSize]). Direct callers
+  /// get a deterministic chronological slice while [startOrder] and
+  /// [nextWindow] stream or sample further windows across the full library.
+  Future<List<ImmichAsset>> listAssets({int? limit}) async {
+    final stream = await _openWindowStream(shuffle: false, trackSeen: false);
+    return _readStreamWindow(stream, limit ?? windowSize);
+  }
+
+  Future<_WindowStream> _openWindowStream({
+    required bool shuffle,
+    bool trackSeen = true,
+  }) async {
     final albums = _albumPicks;
-    final sharedAlbums = albums.isEmpty
-        ? await _sharedAlbumsForLibrary()
-        : const <ImmichNamed>[];
+    final sharedIds = <String>{};
+    List<ImmichNamed> sharedAlbums = const [];
+    if (albums.isEmpty) {
+      sharedAlbums = await _sharedAlbumsForLibrary();
+      for (final a in sharedAlbums) {
+        sharedIds.add(a.id);
+      }
+    } else if (shuffle) {
+      // Check which picked albums are shared so Shuffle avoids flat
+      // /api/search/random on shared albums where Immich filters by userIds.
+      try {
+        for (final album in await _albums()) {
+          if (album['shared'] == true) sharedIds.add('${album['id']}');
+        }
+      } catch (_) {
+        for (final a in albums) {
+          sharedIds.add(a.id);
+        }
+      }
+    }
     final sourceAlbums = albums.isEmpty ? sharedAlbums : albums;
     final photosOnly = _settings.get(defs.screensaverImmichPhotosOnly);
-    // The EXIF comes along only when something wants it: pairing photos
-    // needs every photo's shape up front to arrange the playlist, and it
-    // is the one feature that does.
     final withExif =
         _settings.get(defs.screensaverImmichPairPortrait) ||
         _settings.get(defs.screensaverImmichPairLandscape);
@@ -1348,26 +1699,61 @@ class ImmichManager extends Manager {
     final tagIds = tags.isEmpty
         ? <String?>[null]
         : <String?>[for (final t in tags) t.id];
+    final ownedOnly = sourceAlbums.isNotEmpty && await _searchIsOwnedOnly();
+    return _WindowStream(
+      shuffle: shuffle,
+      trackSeen: trackSeen,
+      photosOnly: photosOnly,
+      withExif: withExif,
+      excluded: excluded,
+      favorite: favorite,
+      takenAfter: takenAfter,
+      takenBefore: takenBefore,
+      hiddenByTag: hiddenByTag,
+      ownedOnly: ownedOnly,
+      albumsById: {for (final a in sourceAlbums) a.id: a},
+      peopleById: {for (final p in people) p.id: p},
+      tagsById: {for (final t in tags) t.id: t},
+      listings: [
+        for (final albumId in albumIds)
+          for (final personId in personIds)
+            for (final tagId in tagIds)
+              _Listing(
+                albumId,
+                personId,
+                tagId,
+                sharedAlbum: albumId != null && sharedIds.contains(albumId),
+              ),
+      ],
+    );
+  }
 
-    final albumsById = {for (final a in sourceAlbums) a.id: a};
-    final peopleById = {for (final p in people) p.id: p};
-    final tagsById = {for (final t in tags) t.id: t};
-
+  Future<List<ImmichAsset>> _readStreamWindow(
+    _WindowStream stream,
+    int target,
+  ) async {
+    if (target <= 0) return const [];
     final assets = <ImmichAsset>[];
     final created = <String, String>{};
 
-    // One listed asset into the playlist, unless a filter drops it or an
-    // earlier answer already brought it.
-    bool take(Map item, _Listing listing) {
-      final id = item['id'] as String;
+    bool passesFilters(Map item, String id) {
       if (created.containsKey(id)) return false;
-      if (hiddenByTag.contains(id)) return false;
+      if (stream.hiddenByTag.contains(id)) return false;
       if (_isArchived(item)) return false;
       final isVideo = item['type'] == 'VIDEO';
-      if (photosOnly && isVideo) return false;
-      if (excluded.isNotEmpty && _carriesAnyOf(item['people'], excluded)) {
+      if (stream.photosOnly && isVideo) return false;
+      if (stream.excluded.isNotEmpty &&
+          _carriesAnyOf(item['people'], stream.excluded)) {
         return false;
       }
+      return true;
+    }
+
+    bool take(Map item, _Listing listing, {required bool skipSeen}) {
+      final id = '${item['id']}';
+      if (!passesFilters(item, id)) return false;
+      if (skipSeen && stream.trackSeen && _shown.contains(id)) return false;
+      final isVideo = item['type'] == 'VIDEO';
       created[id] = '${item['fileCreatedAt'] ?? ''}';
       assets.add(
         ImmichAsset(
@@ -1378,103 +1764,323 @@ class ImmichManager extends Manager {
               ? immichDurationSeconds(item['duration'])
               : null,
           edit: isVideo ? null : immichEdit(item),
-          album: albumsById[listing.albumId],
-          person: peopleById[listing.personId],
-          tag: tagsById[listing.tagId],
+          album: stream.albumsById[listing.albumId],
+          person: stream.peopleById[listing.personId],
+          tag: stream.tagsById[listing.tagId],
         ),
       );
       return true;
     }
 
-    final ownedOnly = sourceAlbums.isNotEmpty && await _searchIsOwnedOnly();
+    DateTime? effectiveBefore(_Listing listing) {
+      final cursor = _honorsTakenBefore ? listing.cursorBefore : null;
+      final bound = stream.takenBefore;
+      if (cursor == null) return bound;
+      if (bound == null) return cursor;
+      return bound.isBefore(cursor) ? bound : cursor;
+    }
 
-    // More of what [listing] holds: the next page of its search, then, for
-    // an album whose search leaves out what other people added, a month of
-    // its timeline at a time. False once it has no more.
-    Future<bool> more(_Listing listing) async {
+    Future<bool> moreChronological(_Listing listing) async {
       final page = listing.page;
       if (page != null) {
+        final pageSize = (_honorsTakenBefore
+                ? 500 + listing.boundaryIds.length
+                : 500)
+            .clamp(1, 1000);
         final result = await _search(
           page: page,
-          size: 500,
+          size: pageSize,
           albumId: listing.albumId,
-          withExif: withExif,
+          withExif: stream.withExif,
           personId: listing.personId,
           tagId: listing.tagId,
-          favorite: favorite,
-          takenAfter: takenAfter,
-          takenBefore: takenBefore,
-          withPeople: excluded.isNotEmpty,
+          favorite: stream.favorite,
+          takenAfter: stream.takenAfter,
+          takenBefore: effectiveBefore(listing),
+          withPeople: stream.excluded.isNotEmpty,
+          photosOnly: stream.photosOnly,
         );
         final items = (result['items'] as List).cast<Map>();
-        listing.found += items.length;
-        listing.held.addAll(items);
+        if (_honorsTakenBefore &&
+            listing.cursorBefore != null &&
+            page == 1 &&
+            items.isNotEmpty) {
+          final firstAt = immichUtc(items.first['fileCreatedAt']);
+          if (firstAt != null && firstAt.isAfter(listing.cursorBefore!)) {
+            // A mock server that ignores takenBefore: fall back to page
+            // numbers so tests that slice by page still walk forward.
+            _honorsTakenBefore = false;
+            listing.page = listing.fallbackNextPage;
+            listing.cursorBefore = null;
+            listing.boundaryIds = const {};
+            return moreChronological(listing);
+          }
+        }
+        var added = 0;
+        for (final item in items) {
+          if (listing.boundaryIds.contains('${item['id']}')) continue;
+          listing.held.add(item);
+          added++;
+        }
+        listing.found += added;
         final next = result['nextPage'];
-        listing.page = next == null
-            ? null
-            : next is num
-            ? next.toInt()
-            : int.tryParse('$next') ?? page + 1;
+        if (next == null || items.isEmpty) {
+          listing.page = null;
+        } else {
+          final nextPage = next is num
+              ? next.toInt()
+              : int.tryParse('$next') ?? (page + 1);
+          listing.fallbackNextPage++;
+          final firstAt = immichUtc(items.first['fileCreatedAt']);
+          final lastAt = immichUtc(items.last['fileCreatedAt']);
+          if (_honorsTakenBefore &&
+              firstAt != null &&
+              lastAt != null &&
+              lastAt.isBefore(firstAt)) {
+            listing.cursorBefore = lastAt;
+            listing.page = 1;
+            listing.boundaryIds = {
+              for (final item in items)
+                if (immichUtc(item['fileCreatedAt']) == lastAt)
+                  '${item['id']}',
+            };
+          } else {
+            listing.page = nextPage;
+          }
+        }
         return true;
       }
       final albumId = listing.albumId;
-      if (albumId == null || !ownedOnly) return false;
+      if (albumId == null || !stream.ownedOnly) {
+        listing.exhausted = true;
+        return false;
+      }
       try {
         final months = listing.months ??= Queue.of(
           await _timelineMonths(
             listing,
-            favorite: favorite,
-            takenAfter: takenAfter,
-            takenBefore: takenBefore,
+            favorite: stream.favorite,
+            takenAfter: stream.takenAfter,
+            takenBefore: stream.takenBefore,
           ),
         );
-        if (months.isEmpty) return false;
+        if (months.isEmpty) {
+          listing.exhausted = true;
+          return false;
+        }
         listing.held.addAll(
           await _timelineMonth(
             listing,
             months.removeFirst(),
-            favorite: favorite,
-            takenAfter: takenAfter,
-            takenBefore: takenBefore,
+            favorite: stream.favorite,
+            takenAfter: stream.takenAfter,
+            takenBefore: stream.takenBefore,
           ),
         );
         return true;
       } catch (e) {
-        // The search's answer stands: what the key's user added still
-        // shows, as it did before the timeline was read at all.
         log.warn(name, 'album $albumId: timeline not read ($e)');
+        listing.exhausted = true;
         return false;
       }
     }
 
-    final listings = [
-      for (final albumId in albumIds)
-        for (final personId in personIds)
-          for (final tagId in tagIds) _Listing(albumId, personId, tagId),
-    ];
-    var merged = listings.length > 1;
-    final open = [...listings];
-    while (open.isNotEmpty && assets.length < _maxPlaylist) {
-      // Each listing still open gets an equal share of the room left. One
-      // that ends short of its share leaves the rest to the next round, so
-      // a selection that fits is read whole, one listing after the other.
-      final room = _maxPlaylist - assets.length;
-      final share = room < open.length ? 1 : room ~/ open.length;
-      for (final listing in [...open]) {
-        var taken = 0;
-        while (taken < share && assets.length < _maxPlaylist) {
-          if (listing.held.isEmpty) {
-            if (await more(listing)) continue;
-            open.remove(listing);
-            break;
+    Future<bool> moreShuffled(_Listing listing, int want) async {
+      if (!listing.sharedAlbum && _randomSupported) {
+        final askSize = (want * 2).clamp(200, 1000);
+        for (var attempt = 0; attempt < 2; attempt++) {
+          final sample = await _searchRandom(
+            size: askSize,
+            albumId: listing.albumId,
+            withExif: stream.withExif,
+            personId: listing.personId,
+            tagId: listing.tagId,
+            favorite: stream.favorite,
+            takenAfter: stream.takenAfter,
+            takenBefore: stream.takenBefore,
+            withPeople: stream.excluded.isNotEmpty,
+            photosOnly: stream.photosOnly,
+          );
+          if (sample == null) break; // 404: fall through to metadata path
+          if (sample.length < askSize) {
+            // The server returned its entire matching pool in one call.
+            final copy = [...sample]..shuffle(_random);
+            listing.held.addAll(copy);
+            listing.page = null;
+            listing.exhausted = true;
+            return listing.held.isNotEmpty;
           }
-          if (!take(listing.held.removeFirst(), listing)) continue;
-          taken++;
-          if (listing.months != null) listing.fromTimeline++;
+          var valid = 0;
+          final unseen = <Map>[];
+          for (final item in sample) {
+            final id = '${item['id']}';
+            if (!passesFilters(item, id)) continue;
+            valid++;
+            if (!stream.trackSeen || !_shown.contains(id)) {
+              unseen.add(item);
+            }
+          }
+          listing.held.addAll(unseen);
+          // Once >90% of the matching pool has already shown in this lap,
+          // mark this listing done for the lap rather than oversampling.
+          if (valid == 0 || unseen.length * 10 < valid) {
+            listing.exhausted = true;
+            return listing.held.isNotEmpty;
+          }
+          if (listing.held.length >= want) return true;
+        }
+        if (_randomSupported) {
+          if (listing.held.isEmpty) listing.exhausted = true;
+          return listing.held.isNotEmpty;
+        }
+      }
+
+      // Shared album (or a server without /api/search/random): read page 1
+      // first so small albums finish in one call, and sample random months
+      // when a shared album exceeds a single page.
+      if (listing.albumId != null &&
+          listing.sharedAlbum &&
+          listing.page == 1 &&
+          listing.months == null) {
+        final result = await _search(
+          page: 1,
+          size: 500,
+          albumId: listing.albumId,
+          withExif: stream.withExif,
+          personId: listing.personId,
+          tagId: listing.tagId,
+          favorite: stream.favorite,
+          takenAfter: stream.takenAfter,
+          takenBefore: stream.takenBefore,
+          withPeople: stream.excluded.isNotEmpty,
+          photosOnly: stream.photosOnly,
+        );
+        final items = (result['items'] as List).cast<Map>();
+        listing.found += items.length;
+        final hasMoreSearch = result['nextPage'] != null;
+        if (!hasMoreSearch && !stream.ownedOnly) {
+          final copy = [...items]..shuffle(_random);
+          listing.held.addAll(copy);
+          listing.page = null;
+          listing.exhausted = true;
+          return listing.held.isNotEmpty;
+        }
+        try {
+          final months = await _allTimelineMonths(
+            listing,
+            favorite: stream.favorite,
+            takenAfter: stream.takenAfter,
+            takenBefore: stream.takenBefore,
+          );
+          months.shuffle(_random);
+          listing.months = Queue.of(months);
+          listing.page = null;
+        } catch (_) {
+          listing.held.addAll([...items]..shuffle(_random));
+          listing.page = result['nextPage'] == null ? null : 2;
+          if (listing.page == null) listing.exhausted = true;
+          return listing.held.isNotEmpty;
+        }
+      }
+
+      if (listing.albumId != null &&
+          listing.sharedAlbum &&
+          listing.months != null) {
+        while (listing.months!.isNotEmpty) {
+          final month = listing.months!.removeFirst();
+          final monthItems = await _sharedAlbumMonthItems(
+            listing,
+            month,
+            stream: stream,
+          );
+          if (monthItems.isEmpty) continue;
+          monthItems.shuffle(_random);
+          listing.held.addAll(monthItems);
+          if (listing.months!.isEmpty) listing.exhausted = true;
+          return true;
+        }
+        listing.exhausted = true;
+        return false;
+      }
+
+      return moreChronological(listing);
+    }
+
+    Future<void> fillPass({required bool skipSeen}) async {
+      for (final listing in stream.listings) {
+        listing.fromTimeline = 0;
+      }
+      final open = [
+        for (final listing in stream.listings)
+          if (!listing.exhausted || listing.held.isNotEmpty) listing,
+      ];
+      while (open.isNotEmpty && assets.length < target) {
+        final room = target - assets.length;
+        final share = room < open.length ? 1 : room ~/ open.length;
+        for (final listing in [...open]) {
+          var taken = 0;
+          while (taken < share && assets.length < target) {
+            if (listing.held.isEmpty) {
+              if (listing.exhausted) {
+                open.remove(listing);
+                break;
+              }
+              final hasMore = stream.shuffle
+                  ? await moreShuffled(listing, share - taken)
+                  : await moreChronological(listing);
+              if (hasMore) continue;
+              listing.exhausted = true;
+              open.remove(listing);
+              break;
+            }
+            if (!take(
+              listing.held.removeFirst(),
+              listing,
+              skipSeen: skipSeen,
+            )) {
+              continue;
+            }
+            taken++;
+            if (listing.months != null && stream.ownedOnly) {
+              listing.fromTimeline++;
+            }
+          }
         }
       }
     }
-    for (final listing in listings) {
+
+    final firstBatch = stream.batchesRead == 0;
+    await fillPass(skipSeen: !firstBatch);
+    stream.batchesRead++;
+
+    final allDrained = stream.listings.every(
+      (l) => l.exhausted && l.held.isEmpty,
+    );
+    if (firstBatch && allDrained) {
+      stream.singleWindowComplete = true;
+    } else {
+      stream.singleWindowComplete = false;
+      if (allDrained) {
+        // Reached the end of a multi-window lap across the full library:
+        // start a fresh lap and top up the remaining slots of this window.
+        if (stream.trackSeen) {
+          _shown.clear();
+          for (final a in assets) {
+            _shown.add(a.id);
+          }
+        }
+        for (final l in stream.listings) {
+          l.resetLap();
+        }
+        stream.batchesRead = 1;
+        if (assets.length < target) {
+          await fillPass(skipSeen: true);
+        }
+      }
+    }
+
+    var merged = stream.listings.length > 1;
+    for (final listing in stream.listings) {
       if (listing.fromTimeline == 0) continue;
       merged = true;
       log.debug(
@@ -1483,12 +2089,98 @@ class ImmichManager extends Manager {
         'search left out, read from its timeline',
       );
     }
-    if (merged) {
-      // ISO 8601 timestamps sort as strings; the server's own order is
-      // newest first, and the merge should read the same way.
+    if (stream.shuffle && !stream.singleWindowComplete) {
+      assets.shuffle(_random);
+    } else if (!stream.shuffle && merged) {
       assets.sort((a, b) => created[b.id]!.compareTo(created[a.id]!));
     }
     return assets;
+  }
+
+  /// Every month bucket of an album's timeline inside the date window,
+  /// regardless of how many assets the owner search found, for random
+  /// month sampling across large shared albums.
+  Future<List<String>> _allTimelineMonths(
+    _Listing listing, {
+    required bool favorite,
+    required DateTime? takenAfter,
+    required DateTime? takenBefore,
+  }) async {
+    final buckets = [
+      for (final bucket
+          in await _timeline(
+                'buckets',
+                albumId: listing.albumId!,
+                personId: listing.personId,
+                tagId: listing.tagId,
+                favorite: favorite,
+              )
+              as List)
+        if (bucket is Map) bucket,
+    ];
+    return [
+      for (final bucket in buckets)
+        if (immichBucketInWindow(
+          '${bucket['timeBucket']}',
+          takenAfter,
+          takenBefore,
+        ))
+          '${bucket['timeBucket']}',
+    ];
+  }
+
+  /// One month of a large shared album for shuffled sampling: full search
+  /// metadata on Immich 3+ (carrying edits and people), timeline bucket on
+  /// Immich before 3.0.
+  Future<List<Map>> _sharedAlbumMonthItems(
+    _Listing listing,
+    String month, {
+    required _WindowStream stream,
+  }) async {
+    if (stream.ownedOnly) {
+      final items = await _timelineMonth(
+        listing,
+        month,
+        favorite: stream.favorite,
+        takenAfter: stream.takenAfter,
+        takenBefore: stream.takenBefore,
+      );
+      return [...items];
+    }
+    final start = immichUtc(month);
+    if (start == null) return const [];
+    final monthStart = start.subtract(const Duration(days: 1));
+    final monthEnd = DateTime.utc(start.year, start.month + 1, 2);
+    final after =
+        stream.takenAfter != null && stream.takenAfter!.isAfter(monthStart)
+        ? stream.takenAfter
+        : monthStart;
+    final before =
+        stream.takenBefore != null && stream.takenBefore!.isBefore(monthEnd)
+        ? stream.takenBefore
+        : monthEnd;
+    final out = <Map>[];
+    var page = 1;
+    while (page <= 20) {
+      final res = await _search(
+        page: page,
+        size: 500,
+        albumId: listing.albumId,
+        withExif: stream.withExif,
+        personId: listing.personId,
+        tagId: listing.tagId,
+        favorite: stream.favorite,
+        takenAfter: after,
+        takenBefore: before,
+        withPeople: stream.excluded.isNotEmpty,
+        photosOnly: stream.photosOnly,
+      );
+      out.addAll((res['items'] as List).cast<Map>());
+      final next = res['nextPage'];
+      if (next == null) break;
+      page = next is num ? next.toInt() : int.tryParse('$next') ?? (page + 1);
+    }
+    return out;
   }
 
   /// Whether an album's search answers only what the key's user and their
@@ -1624,13 +2316,13 @@ class ImmichManager extends Manager {
   /// it is never shown anyway. The album, people and tag picks are OR-ed
   /// combinations that cannot narrow a single search, and exclusion has to
   /// win over all of them regardless.
-  Future<Set<String>> _assetsTagged(
+  Future<ImmichSeenSet> _assetsTagged(
     List<ImmichNamed> tags, {
     required bool favorite,
     DateTime? takenAfter,
     DateTime? takenBefore,
   }) async {
-    final ids = <String>{};
+    final ids = ImmichSeenSet();
     for (final tag in tags) {
       var page = 1;
       for (var pages = 0; pages < _maxExcludedPages; pages++) {

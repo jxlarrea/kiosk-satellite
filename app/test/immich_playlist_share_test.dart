@@ -59,8 +59,14 @@ void main() {
             (body['personIds'] as List?)?.single as String? ??
             (body['tagIds'] as List).single as String;
         searches.add(pick);
+        final before = body['takenBefore'] is String
+            ? DateTime.parse(body['takenBefore'] as String).toUtc()
+            : null;
         final step = album != null && major == 2 ? 8 : 1;
-        final found = [for (var n = 0; n < library[pick]!; n += step) n];
+        final found = [
+          for (var n = 0; n < library[pick]!; n += step)
+            if (before == null || !taken(n).isAfter(before)) n,
+        ];
         final page = (body['page'] as num).toInt();
         final size = (body['size'] as num).toInt();
         final from = (page - 1) * size;
@@ -139,6 +145,7 @@ void main() {
     final settings = SettingsManager(bus, commands, log);
     await settings.init();
     final immich = ImmichManager(bus, commands, log, settings);
+    immich.windowSize = 10000;
     await immich.init();
     final held = {for (final id in library.keys) id: <int>[]};
     for (final asset in await immich.listAssets()) {
