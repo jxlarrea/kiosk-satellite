@@ -209,6 +209,14 @@ public interface PluginHost {
     default void setContentInsets(int left, int top, int right, int bottom) { throw new UnsupportedOperationException("Content insets are unavailable"); }
     /** True on a device without a screen, where overlays, windows and screensavers are never shown. A plugin that declares "headless": true checks this and skips them. */
     default boolean isHeadless() { return false; }
+    /**
+     * SDK 1. An application Context scoped to this plugin session, on devices with or without a screen, for system
+     * services, broadcast receivers and bound services. File, cache, database and SharedPreferences paths belong to
+     * this plugin. Bound services and registered receivers are released automatically if they remain when the session
+     * ends. Use overlays, views or screensavers for UI, runAction or executeCommand to open apps, device.owner methods
+     * for Android settings and openCamera or openMicrophone for the camera and microphone.
+     */
+    default android.content.Context applicationContext() { throw new UnsupportedOperationException("Application context is unavailable"); }
     /** Show or update this plugin's one floating window. Text is plain text. */
     void showWindow(String title, String message, String buttonLabel);
     void hideWindow();

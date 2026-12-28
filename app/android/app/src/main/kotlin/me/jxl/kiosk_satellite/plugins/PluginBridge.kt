@@ -363,6 +363,21 @@ class PluginBridge(private val context: Context, messenger: BinaryMessenger) {
         }
         /** Shizuku stays open while stop() runs, so a plugin can undo root changes such as iptables rules. */
         private fun shizukuOpen() = (alive.get() || stopping) && "shizuku" in manifest.capabilities
+        private var appContext: PluginApplicationContext? = null
+        @Synchronized fun applicationContext(): Context {
+            check(alive.get() || stopping) { "Plugin session has ended" }
+            return appContext ?: PluginApplicationContext.create(
+                base = context.applicationContext ?: context,
+                pluginId = id,
+                pluginRoot = File(pluginData, id),
+                isAlive = alive::get,
+                isStopping = { stopping },
+            ).also { appContext = it }
+        }
+        @Synchronized fun closeApplicationContext() {
+            appContext?.close()
+            appContext = null
+        }
         val alive = AtomicBoolean(true)
         /** True while plugin.stop() runs. Every other host call is already revoked. */
         @Volatile var stopping = false
@@ -735,6 +750,7 @@ class PluginBridge(private val context: Context, messenger: BinaryMessenger) {
                 emit("contentInsets", mapOf("id" to id, "session" to token, "insets" to insets), alive)
             }
             override fun isHeadless() = headless
+            override fun applicationContext(): Context = this@Session.applicationContext()
             override fun log(message: String) = emit("log", mapOf("id" to id, "message" to message.take(1000)), alive)
             override fun nativeLibraryPath(name: String): String {
                 check(alive.get() && "native" in manifest.capabilities)
@@ -1550,6 +1566,7 @@ class PluginBridge(private val context: Context, messenger: BinaryMessenger) {
         packages.listFiles()?.filter { it.name.removeSuffix(".zip") !in installedHashes }
             ?.forEach { it.delete() }
         pluginData.listFiles()?.filter { !records.has(it.name) }?.forEach { PluginPackage.deleteTree(it) }
+        PluginApplicationContext.deleteOrphanSharedPreferences(context, records.keys().asSequence().toSet())
         // Existing installations keep running. New installations start with plugins off.
         if (!prefs.contains("pluginsEnabled")) {
             check(prefs.edit().putBoolean("pluginsEnabled", pluginsEnabled).commit())
@@ -1836,6 +1853,7 @@ class PluginBridge(private val context: Context, messenger: BinaryMessenger) {
         }
         finally {
             session.stopping = false
+            session.closeApplicationContext()
             session.drainShizuku()
             session.executor.shutdownNow()
             session.closeCameraThread()
@@ -1865,16 +1883,23 @@ class PluginBridge(private val context: Context, messenger: BinaryMessenger) {
         if (dir.name !in loadedHashes) dir.deleteRecursively()
         // The plugin wrote some of it, so links go without what they point to.
         PluginPackage.deleteTree(File(pluginData, id))
+        PluginApplicationContext.deletePluginSharedPreferences(context, id)
     }
 
     /** Where dataDirectory points. It goes with the rest of plugin-data on uninstall. */
     private fun storageDir(id: String) = File(pluginData, "$id/files")
 
-    /** What the plugin keeps in its storage. exists is false until the plugin first asks for the directory. */
+    /** What the plugin keeps in its storage. exists is false until the plugin first asks for a directory. */
     private fun storage(id: String): Map<String, Any> {
-        val dir = storageDir(id)
-        val (bytes, files) = PluginPackage.treeSize(dir)
-        return mapOf("exists" to dir.isDirectory, "bytes" to bytes, "files" to files)
+        val dirs = PluginApplicationContext.storageDirs(File(pluginData, id))
+        var bytes = 0L
+        var files = 0
+        for (dir in dirs) {
+            val (dirBytes, dirFiles) = PluginPackage.treeSize(dir)
+            bytes += dirBytes
+            files += dirFiles
+        }
+        return mapOf("exists" to dirs.any { it.isDirectory }, "bytes" to bytes, "files" to files)
     }
 
     /**
@@ -1884,9 +1909,9 @@ class PluginBridge(private val context: Context, messenger: BinaryMessenger) {
     private fun clearStorage(id: String) {
         val running = sessions.containsKey(id)
         if (running) try { stopSession(id) } catch (error: Throwable) { fail(id, error); throw error }
-        val dir = storageDir(id)
-        dir.listFiles()?.forEach { PluginPackage.deleteTree(it) }
-        check(dir.listFiles().isNullOrEmpty()) { "Cannot delete every file. Try again." }
+        val dirs = PluginApplicationContext.storageDirs(File(pluginData, id))
+        for (dir in dirs) dir.listFiles()?.forEach { PluginPackage.deleteTree(it) }
+        check(dirs.all { it.listFiles().isNullOrEmpty() }) { "Cannot delete every file. Try again." }
         if (running && records.getJSONObject(id).optBoolean("enabled")) enable(id)
         emit("changed", snapshot())
     }
