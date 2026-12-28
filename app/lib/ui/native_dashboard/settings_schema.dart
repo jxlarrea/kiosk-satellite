@@ -2298,7 +2298,7 @@ List<SettingGroup> cardSettings(
         apply: (v) => set('alignment', v == 'center' ? null : v),
       ),
     ] else if (type == 'picture') ...[
-      // Its entity's name and state across the picture's foot.
+      // Its entity's name, state and last update across the picture's foot.
       if (textOf(card['entity']) != null) ...[
         toggle(
           'show_name',
@@ -2311,6 +2311,12 @@ List<SettingGroup> cardSettings(
           l.nativeDashboardsShowState,
           on: card['show_state'] != false,
           store: (v) => v ? null : false,
+        ),
+        toggle(
+          'show_last_updated',
+          l.nativeDashboardsShowLastUpdated,
+          on: card['show_last_updated'] == true,
+          store: (v) => v ? true : null,
         ),
       ],
       SettingRow(

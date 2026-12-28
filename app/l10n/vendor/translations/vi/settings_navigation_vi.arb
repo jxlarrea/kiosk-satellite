@@ -319,6 +319,7 @@
   "nativeDashboardsInfoLastChanged": "Thay đổi lần cuối",
   "nativeDashboardsShowEntityPicture": "Hiển thị ảnh thực thể",
   "nativeDashboardsShowState": "Hiển thị trạng thái",
+  "nativeDashboardsShowLastUpdated": "Hiển thị lần cập nhật cuối",
   "nativeDashboardsShowBadgeBackground": "Hiển thị nền",
   "nativeDashboardsShowName": "Hiển thị tên",
   "nativeDashboardsGraphHeight": "Chiều cao biểu đồ",

@@ -319,6 +319,7 @@
   "nativeDashboardsInfoLastChanged": "Utolsó változás",
   "nativeDashboardsShowEntityPicture": "Entitáskép megjelenítése",
   "nativeDashboardsShowState": "Állapot megjelenítése",
+  "nativeDashboardsShowLastUpdated": "Utolsó frissítés megjelenítése",
   "nativeDashboardsShowBadgeBackground": "Háttér megjelenítése",
   "nativeDashboardsShowName": "Név megjelenítése",
   "nativeDashboardsGraphHeight": "Grafikon magassága",

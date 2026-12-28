@@ -319,6 +319,7 @@
   "nativeDashboardsInfoLastChanged": "Nazadnje spremenjeno",
   "nativeDashboardsShowEntityPicture": "Pokaži sliko entitete",
   "nativeDashboardsShowState": "Pokaži stanje",
+  "nativeDashboardsShowLastUpdated": "Pokaži čas zadnje posodobitve",
   "nativeDashboardsShowBadgeBackground": "Pokaži ozadje",
   "nativeDashboardsShowName": "Pokaži ime",
   "nativeDashboardsGraphHeight": "Višina grafa",

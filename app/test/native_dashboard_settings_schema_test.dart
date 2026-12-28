@@ -275,8 +275,13 @@ void main() {
     expect(entity.title, 'Entity');
     expect(entity.allowClear, isTrue);
     expect(entity.domains, isNull);
-    // Its name and the two switches come with the entity.
-    for (final id in ['name', 'show_name', 'show_state']) {
+    // Its name and the switches come with the entity.
+    for (final id in [
+      'name',
+      'show_name',
+      'show_state',
+      'show_last_updated',
+    ]) {
       expect(has(plain, id), isFalse, reason: id);
     }
     final picked = entity.apply!('sensor.charger');
@@ -284,6 +289,13 @@ void main() {
     final groups = of(picked);
     expect(row(groups, 'show_name').value, isTrue);
     expect(row(groups, 'show_state').value, isTrue);
+    // The last update is off until asked for (#2199).
+    final updated = row(groups, 'show_last_updated');
+    expect(updated.title, 'Show last updated');
+    expect(updated.value, isFalse);
+    final on = updated.apply!(true);
+    expect(on, {...picked, 'show_last_updated': true});
+    expect(row(of(on), 'show_last_updated').apply!(false), picked);
     // Only off is written.
     final hidden = row(groups, 'show_name').apply!(false);
     expect(hidden['show_name'], isFalse);

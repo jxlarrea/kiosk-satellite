@@ -48873,6 +48873,17 @@
       "remoteAdmin": []
     }
   },
+  "nativeDashboardsShowLastUpdated": "Pokaži čas zadnje posodobitve",
+  "@nativeDashboardsShowLastUpdated": {
+    "context": "Native Dashboards:Editor",
+    "description": "Switch of a Picture card, under Show name and Show state: show the date and time the entity was last updated.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
   "nativeDashboardsShowBadgeBackground": "Pokaži ozadje",
   "@nativeDashboardsShowBadgeBackground": {
     "context": "Native Dashboards:Editor",

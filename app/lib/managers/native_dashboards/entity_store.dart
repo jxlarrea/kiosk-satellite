@@ -175,6 +175,10 @@ bool _sameAttrValue(Object? a, Object? b) {
 class EntityStore {
   final _notifiers = <String, ValueNotifier<EntityState?>>{};
 
+  /// When Home Assistant last wrote each entity, kept apart from its state
+  /// so an update that changes nothing else redraws only what shows it.
+  final _updated = <String, ValueNotifier<DateTime?>>{};
+
   /// Each entity's own name from Home Assistant's entity registry.
   final _names = <String, String>{};
 
@@ -201,6 +205,24 @@ class EntityStore {
   ValueListenable<EntityState?> watch(String entityId) =>
       _notifiers.putIfAbsent(entityId, () => ValueNotifier(null));
 
+  /// The listenable for when Home Assistant last updated [entityId], its
+  /// attributes included, so it moves while the state stays the same. Home
+  /// Assistant updates every camera and image entity each five minutes for
+  /// its access token.
+  ValueListenable<DateTime?> watchUpdated(String entityId) =>
+      _updatedOf(entityId);
+
+  ValueNotifier<DateTime?> _updatedOf(String id) =>
+      _updated.putIfAbsent(id, () => ValueNotifier(null));
+
+  /// Takes the time of an update from a compressed state or a part of one.
+  /// Home Assistant leaves `lu` out when it is the same as `lc`.
+  void _setUpdated(String id, Object? raw) {
+    if (raw is! Map) return;
+    final at = _time(raw['lu']) ?? _time(raw['lc']);
+    if (at != null) _updatedOf(id).value = at;
+  }
+
   EntityState? operator [](String entityId) => _notifiers[entityId]?.value;
 
   Iterable<EntityState> get states =>
@@ -223,7 +245,10 @@ class EntityStore {
           value,
           ownName: _names['$key'],
         );
-        if (state != null) _set('$key', state);
+        if (state != null) {
+          _setUpdated('$key', value);
+          _set('$key', state);
+        }
       }
     }
     final changed = event['c'];
@@ -237,6 +262,7 @@ class EntityStore {
         var nextLastChanged = current.lastChanged;
         Map<String, Object?>? mutableAttrs;
         final plus = value['+'];
+        _setUpdated(id, plus);
         if (plus is Map) {
           if (plus['s'] is String) nextState = plus['s'] as String;
           if (plus['lc'] != null) {
@@ -286,6 +312,7 @@ class EntityStore {
     final removed = event['r'];
     if (removed is List) {
       for (final id in removed) {
+        _updated['$id']?.value = null;
         _set('$id', null);
       }
     }
@@ -302,14 +329,23 @@ class EntityStore {
         confirmed: false,
         ownName: _names[key],
       );
-      if (state != null) _set(key, state);
+      if (state != null) {
+        _setUpdated(key, value);
+        _set(key, state);
+      }
     }
   }
 
   /// What the disk cache keeps: the confirmed states of [ids].
   Map<String, Object?> snapshot(Iterable<String> ids) => {
     for (final id in ids)
-      if (this[id] case final EntityState s when s.confirmed) id: s.toJson(),
+      if (this[id] case final EntityState s when s.confirmed)
+        id: {
+          ...s.toJson(),
+          if (_updated[id]?.value case final DateTime at
+              when at != s.lastChanged)
+            'lu': at.millisecondsSinceEpoch / 1000,
+        },
   };
 
   void dispose() {
@@ -317,5 +353,9 @@ class EntityStore {
       n.dispose();
     }
     _notifiers.clear();
+    for (final n in _updated.values) {
+      n.dispose();
+    }
+    _updated.clear();
   }
 }

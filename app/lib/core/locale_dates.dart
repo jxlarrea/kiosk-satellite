@@ -129,6 +129,18 @@ String longDate(DateTime date) =>
 String shortDateTime(DateTime date) =>
     _safe((locale) => DateFormat.MMMEd(locale).add_jms(), date);
 
+/// "Aug 2, 2:32 PM" / "2 aug, 14:32", with the year for a date of another
+/// one (the Picture card's last update).
+String dateAndTime(DateTime date, {required bool h24}) {
+  final day = _safe(
+    (locale) => date.year == DateTime.now().year
+        ? DateFormat.MMMd(locale)
+        : DateFormat.yMMMd(locale),
+    date,
+  );
+  return '$day, ${(h24 ? DateFormat('HH:mm') : twelveHourFormat()).format(date)}';
+}
+
 String _safe(DateFormat Function(String?) make, DateTime date) {
   try {
     return make(null).format(date); // null reads Intl.defaultLocale

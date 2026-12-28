@@ -744,6 +744,7 @@ final Map<String, Map<String, Field>> cardFields = {
     'entity': _entity,
     'show_name': _flag,
     'show_state': _flag,
+    'show_last_updated': _flag,
     'fit_mode': _fits,
     'aspect_ratio': _textOrNumber,
     ..._tapAndHold,

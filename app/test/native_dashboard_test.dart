@@ -1498,6 +1498,7 @@ void main() {
       final store = EntityStore();
       var notifications = 0;
       store.watch('sensor.grid').addListener(() => notifications++);
+      final updated = store.watchUpdated('sensor.grid');
       store.applyCompressed({
         'a': {
           'sensor.grid': {
@@ -1521,6 +1522,11 @@ void main() {
         },
       });
       expect(notifications, 1);
+      // What shows the time of the last update still learns of it (#2199).
+      expect(
+        updated.value,
+        DateTime.fromMillisecondsSinceEpoch(1700000005 * 1000),
+      );
       // A state-only update reuses the immutable attributes map without copying.
       store.applyCompressed({
         'c': {
@@ -5595,6 +5601,102 @@ void main() {
       await tester.tap(find.byType(PictureCard));
       await tester.longPress(find.byType(PictureCard));
       expect(manager.moreInfo.value, isNull);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a Picture card shows when its entity was last updated', (
+      tester,
+    ) async {
+      final year = DateTime.now().year;
+      double at(int day, int hour, int minute) =>
+          DateTime(year, 3, day, hour, minute).millisecondsSinceEpoch / 1000;
+      final taken = DateTime(year, 3, 1, 18, 20);
+      manager.entities.applyCompressed({
+        'a': {
+          'camera.gate': {
+            's': 'idle',
+            'a': {'friendly_name': 'Gate', 'access_token': 'a'},
+            'lc': at(2, 9, 0),
+            'lu': at(4, 14, 5),
+          },
+          'image.gate': {
+            's': taken.toUtc().toIso8601String(),
+            'a': {'friendly_name': 'Gate picture'},
+            'lc': at(1, 18, 20),
+            'lu': at(4, 14, 5),
+          },
+        },
+      });
+      Map<String, Object?> card([Map<String, Object?> more = const {}]) => {
+        'type': 'picture',
+        'image': '/local/gate.png',
+        'entity': 'camera.gate',
+        'show_last_updated': true,
+        ...more,
+      };
+      // Off until asked for.
+      await pumpCard(tester, card({'show_last_updated': false}));
+      expect(find.textContaining('Mar'), findsNothing);
+      // The last update, not the last change of the state, on a line under
+      // the name.
+      await pumpCard(tester, card());
+      final time = find.text('Mar 4, 2:05 PM');
+      expect(time, findsOneWidget);
+      final name = tester.getRect(find.text('Gate'));
+      expect(tester.getRect(time).top, greaterThanOrEqualTo(name.bottom));
+      expect(tester.getRect(time).left, name.left);
+      // An update that leaves the state alone moves it.
+      manager.entities.applyCompressed({
+        'c': {
+          'camera.gate': {
+            '+': {
+              'lu': at(4, 14, 10),
+              'a': {'access_token': 'b'},
+            },
+          },
+        },
+      });
+      await tester.pump();
+      expect(find.text('Mar 4, 2:10 PM'), findsOneWidget);
+      // So does a change of state, which comes with `lc` alone.
+      manager.entities.applyCompressed({
+        'c': {
+          'camera.gate': {
+            '+': {'s': 'recording', 'lc': at(5, 8, 0)},
+          },
+        },
+      });
+      await tester.pump();
+      expect(find.text('Mar 5, 8:00 AM'), findsOneWidget);
+      // On its own it sits in the middle.
+      await pumpCard(tester, card({'show_name': false, 'show_state': false}));
+      expect(find.text('Gate'), findsNothing);
+      expect(
+        tester.getCenter(find.text('Mar 5, 8:00 AM')).dx,
+        closeTo(tester.getCenter(find.byType(PictureCard)).dx, .5),
+      );
+      // An image entity gives the time of its picture.
+      await pumpCard(
+        tester,
+        card({'entity': 'image.gate', 'show_state': false}),
+      );
+      expect(find.text('Mar 1, 6:20 PM'), findsOneWidget);
+      // An unavailable entity has no time, and no empty band.
+      manager.entities.applyCompressed({
+        'c': {
+          'camera.gate': {
+            '+': {'s': 'unavailable', 'lc': at(6, 8, 0)},
+          },
+        },
+      });
+      await pumpCard(tester, card());
+      expect(find.text('Unavailable'), findsOneWidget);
+      expect(find.textContaining('Mar'), findsNothing);
+      await pumpCard(tester, card({'show_name': false, 'show_state': false}));
+      expect(find.textContaining('Mar'), findsNothing);
+      // The disk cache keeps the time.
+      final cached = manager.entities.snapshot(['image.gate']);
+      expect((cached['image.gate'] as Map)['lu'], at(4, 14, 5));
       expect(tester.takeException(), isNull);
     });
 

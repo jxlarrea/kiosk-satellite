@@ -203,6 +203,7 @@ final _samples = <String, Map<String, Object?>>{
     'entity': 'sensor.a',
     'show_name': true,
     'show_state': true,
+    'show_last_updated': true,
     'fit_mode': 'contain',
     'aspect_ratio': '16:9',
     'tap_action': _tap,

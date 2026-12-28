@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../../core/locale_dates.dart';
 import '../../managers/native_dashboards/dashboard_conditions.dart';
 import '../../managers/native_dashboards/dashboard_model.dart';
 import '../../managers/native_dashboards/entity_store.dart';
@@ -321,9 +322,10 @@ class _GlanceItem extends StatelessWidget {
 /// of an entity (`image_entity`), filling the card, with a tap action.
 /// With an `entity` it is Home Assistant's Picture entity card: a band
 /// across the picture's foot has the entity's name and state, unless
-/// `show_name` and `show_state` turn them off, and a tap opens its more
-/// info. A tap or a hold set to `fullscreen` opens the picture over the
-/// whole screen ([showFullscreenPicture]).
+/// `show_name` and `show_state` turn them off, with the date and time it
+/// was last updated under them where `show_last_updated` asks for it, and
+/// a tap opens its more info. A tap or a hold set to `fullscreen` opens the
+/// picture over the whole screen ([showFullscreenPicture]).
 class PictureCard extends StatelessWidget {
   const PictureCard({super.key, required this.card, required this.scope});
 
@@ -361,6 +363,8 @@ class PictureCard extends StatelessWidget {
     final about = shown ?? entity;
     final showName = shown != null && card.config['show_name'] != false;
     final showState = shown != null && card.config['show_state'] != false;
+    final showUpdated =
+        shown != null && card.config['show_last_updated'] == true;
     final image = SizedBox.expand(
       child: entity == null
           ? picture(textOf(card.config['image']))
@@ -394,7 +398,7 @@ class PictureCard extends StatelessWidget {
         child: InkWell(
           onTap: act(tapAction(card, shown)),
           onLongPress: act(holdAction(card, shown)),
-          child: showName || showState
+          child: showName || showState || showUpdated
               ? Stack(
                   fit: StackFit.expand,
                   children: [
@@ -409,6 +413,7 @@ class PictureCard extends StatelessWidget {
                         entity: shown,
                         showName: showName,
                         showState: showState,
+                        showUpdated: showUpdated,
                       ),
                     ),
                   ],
@@ -556,7 +561,8 @@ class _FullscreenPictureState extends State<_FullscreenPicture> {
 
 /// The band across a picture's foot with its entity's name and state, as
 /// Home Assistant's Picture entity card draws it: the name at the start
-/// and the state at the end, or the one of them shown in the middle.
+/// and the state at the end, or the one of them shown in the middle. When
+/// the entity was last updated goes on a line of its own under them.
 class _PictureFooter extends StatelessWidget {
   const _PictureFooter({
     required this.card,
@@ -564,6 +570,7 @@ class _PictureFooter extends StatelessWidget {
     required this.entity,
     required this.showName,
     required this.showState,
+    required this.showUpdated,
   });
 
   final DashboardCard card;
@@ -571,15 +578,50 @@ class _PictureFooter extends StatelessWidget {
   final String entity;
   final bool showName;
   final bool showState;
+  final bool showUpdated;
+
+  /// The time to show for [s]. An image entity's state is the time of its
+  /// picture, where its last update is only when Home Assistant renewed its
+  /// access token. An unavailable entity has none: a camera that is gone
+  /// still gets a new token every five minutes.
+  DateTime? _updated(EntityState? s) {
+    if (s == null || s.unavailable) return null;
+    final at = s.domain == 'image'
+        ? DateTime.tryParse(s.state)
+        : scope.manager.entities.watchUpdated(entity).value;
+    return at?.toLocal();
+  }
 
   @override
   Widget build(BuildContext context) {
     final m = scope.metrics;
-    return ValueListenableBuilder<EntityState?>(
-      valueListenable: scope.manager.entities.watch(entity),
-      builder: (context, s, _) {
+    final entities = scope.manager.entities;
+    final states = entities.watch(entity);
+    return ListenableBuilder(
+      // An update that leaves the state alone only matters for its time.
+      listenable: showUpdated
+          ? Listenable.merge([states, entities.watchUpdated(entity)])
+          : states,
+      builder: (context, _) {
+        final s = states.value;
         final name = card.name ?? scope.nameOf(s) ?? entity;
         final state = s == null ? '' : stateText(scope, s);
+        final at = showUpdated ? _updated(s) : null;
+        if (!showName && !showState && at == null) {
+          return const SizedBox.shrink();
+        }
+        final both = showName && showState;
+        final line = both
+            ? Row(
+                children: [
+                  Expanded(child: Text(name)),
+                  const SizedBox(width: 12),
+                  Text(state),
+                ],
+              )
+            : showName || showState
+            ? Text(showName ? name : state, textAlign: TextAlign.center)
+            : null;
         return Container(
           color: const Color(0x4D000000),
           padding: EdgeInsets.symmetric(horizontal: m.pad, vertical: 10),
@@ -591,15 +633,24 @@ class _PictureFooter extends StatelessWidget {
             ),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            child: showName && showState
-                ? Row(
+            child: at == null
+                ? line!
+                : Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Expanded(child: Text(name)),
-                      const SizedBox(width: 12),
-                      Text(state),
+                      ?line,
+                      if (line != null) const SizedBox(height: 2),
+                      Text(
+                        dateAndTime(
+                          at,
+                          h24: MediaQuery.alwaysUse24HourFormatOf(context),
+                        ),
+                        textAlign: both ? TextAlign.start : TextAlign.center,
+                        style: TextStyle(fontSize: m.state),
+                      ),
                     ],
-                  )
-                : Text(showName ? name : state, textAlign: TextAlign.center),
+                  ),
           ),
         );
       },

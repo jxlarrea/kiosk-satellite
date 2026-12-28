@@ -332,6 +332,7 @@ The keys of each card type, besides those of every card.
 | `entity` | entity ID |
 | `show_name` | `true` or `false` |
 | `show_state` | `true` or `false` |
+| `show_last_updated` | `true` or `false` |
 | `fit_mode` | `cover`, `contain`, `fill` |
 | `aspect_ratio` | text or number |
 | `tap_action` | an [action](#actions) |

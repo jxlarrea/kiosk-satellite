@@ -319,6 +319,7 @@
   "nativeDashboardsInfoLastChanged": "Остання зміна",
   "nativeDashboardsShowEntityPicture": "Показувати зображення сутності",
   "nativeDashboardsShowState": "Показувати стан",
+  "nativeDashboardsShowLastUpdated": "Показувати час останнього оновлення",
   "nativeDashboardsShowBadgeBackground": "Показувати тло",
   "nativeDashboardsShowName": "Показувати назву",
   "nativeDashboardsGraphHeight": "Висота графіка",
