@@ -735,6 +735,7 @@
   "nativeDashboardsGraphValueBeside": "Значення поруч із назвою",
   "nativeDashboardsGraphNameSize": "Розмір назви",
   "nativeDashboardsGraphNameAlignment": "Вирівнювання назви",
+  "nativeDashboardsGraphCompactHeader": "Компактний заголовок",
   "nativeDashboardsGraphDashed": "Пунктирні лінії",
   "nativeDashboardsGraphKind": "Тип діаграми",
   "nativeDashboardsGraphLine": "Лінія",

@@ -34,7 +34,8 @@ class _FakeSocket extends DashboardHaSocket {
 
 const _skins = ['default', 'glass', 'notebook', 'wood', 'linen'];
 
-/// The value of a Mini graph beside the card's name (#2117).
+/// The name and the value over a Mini graph: beside each other (#2117), the
+/// name's size and alignment (#2152) and a compact header (#2203).
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   late Directory dir;
@@ -601,6 +602,153 @@ void main() {
     ).keys;
     expect(none, isNot(contains('name_size')));
     expect(none, isNot(contains('align_name')));
+  });
+
+  Map<String, Object?> compact([Map<String, Object?> more = const {}]) =>
+      graph({'state_position': null, 'compact_header': true, ...more});
+
+  testWidgets('a compact header leaves more to the graph (#2203)', (
+    tester,
+  ) async {
+    for (final skin in _skins) {
+      for (final screen in ScreenClass.values) {
+        for (final more in <Map<String, Object?>>[
+          {},
+          {
+            'show': {'icon': false},
+          },
+          {'font_size': 50, 'name_size': 200},
+          {'font_size': 200, 'name_size': 50},
+          {
+            'entities': ['sensor.in', 'sensor.out'],
+            'name': 'Climate',
+          },
+        ]) {
+          final reason = '$skin $screen $more';
+          final title = more['name'] as String? ?? 'Outdoor';
+          await pump(
+            tester,
+            compact({...more, 'compact_header': false}),
+            skin: skin,
+            screen: screen,
+          );
+          final usual = card(tester), graphUsual = lines(tester);
+          final value = sizeOf(tester, '11.1'), name = sizeOf(tester, title);
+
+          await pump(tester, compact(more), skin: skin, screen: screen);
+          expect(tester.takeException(), isNull, reason: reason);
+          // Fit to content, the card is shorter and its graph as tall.
+          expect(
+            card(tester).height,
+            lessThan(usual.height - 12),
+            reason: reason,
+          );
+          expect(lines(tester).height, closeTo(graphUsual.height, 1));
+          expect(sizeOf(tester, '11.1'), value, reason: reason);
+          expect(sizeOf(tester, title), name, reason: reason);
+          // The name is as far from the top as from the side, with the
+          // value right under it and over the graph.
+          final side = tester.getRect(find.text(title)).left;
+          expect(
+            capTop(tester, title) - card(tester).top,
+            closeTo(side - card(tester).left, 2.5),
+            reason: reason,
+          );
+          final apart = capTop(tester, '11.1') - baseline(tester, title);
+          expect(
+            apart,
+            inInclusiveRange(3, (name + value) * .35),
+            reason: reason,
+          );
+          final graphTop = tester
+              .getRect(
+                find.byWidgetPredicate(
+                  (w) => w is CustomPaint && w.painter is GraphPainter,
+                ),
+              )
+              .top;
+          expect(baseline(tester, '11.1'), lessThan(graphTop), reason: reason);
+
+          // At a set height the graph takes the room.
+          await pump(
+            tester,
+            compact(more),
+            skin: skin,
+            screen: screen,
+            height: usual.height,
+          );
+          expect(tester.takeException(), isNull, reason: reason);
+          expect(
+            lines(tester).height,
+            greaterThan(graphUsual.height + 12),
+            reason: reason,
+          );
+        }
+      }
+    }
+  });
+
+  testWidgets('a compact header fits narrow cards and other options', (
+    tester,
+  ) async {
+    for (final skin in _skins) {
+      for (final width in [70.0, 107.0, 173.0, 357.0]) {
+        for (final more in <Map<String, Object?>>[
+          {},
+          {'font_size': 200, 'name_size': 200},
+          {'align_state': 'right'},
+          {'legend_position': 'state'},
+          {'show_background': false},
+          {
+            'entities': ['sensor.words'],
+          },
+          {
+            'entities': [
+              'sensor.in',
+              {'entity': 'sensor.out', 'show_state': false},
+            ],
+          },
+          for (final show in [
+            {'name': false},
+            {'icon': false},
+            {'state': false},
+            {'name': false, 'icon': false},
+            {'name': false, 'state': false},
+            {'name': false, 'icon': false, 'state': false},
+            {'extrema': true, 'average': true, 'labels': true},
+          ])
+            {'show': show},
+        ]) {
+          await pump(tester, compact(more), width: width, skin: skin);
+          expect(tester.takeException(), isNull, reason: '$skin $width $more');
+        }
+      }
+    }
+  });
+
+  testWidgets('the setting of the compact header', (tester) async {
+    await pump(tester, graph());
+    final one = graph()..remove('state_position');
+    final setting = rows(one)['compact_header']!;
+    expect((setting.title, setting.value), ('Compact header', false));
+    final on = setting.apply!(true);
+    expect(on, {...one, 'compact_header': true});
+    expect(rows(on)['compact_header']!.value, isTrue);
+    expect(rows(on)['compact_header']!.apply!(false), one);
+    // A value beside the name is one row already, and the card looks the
+    // same with the key.
+    expect(rows(graph()).keys, isNot(contains('compact_header')));
+    final beside = card(tester).height;
+    await pump(tester, graph({'compact_header': true}));
+    expect(card(tester).height, beside);
+    // Nothing is over the graph then.
+    expect(
+      rows({
+        ...one,
+        'show': {'name': false, 'icon': false, 'state': false},
+      }).keys,
+      isNot(contains('compact_header')),
+    );
   });
 
   testWidgets('two lines with one value keep their legend', (tester) async {

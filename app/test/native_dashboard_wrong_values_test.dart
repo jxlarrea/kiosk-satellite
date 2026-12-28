@@ -367,6 +367,7 @@ final _samples = <String, Map<String, Object?>>{
     'state_position': 'name',
     'name_size': 120,
     'align_name': 'top',
+    'compact_header': true,
     'show': {
       'name': true,
       'icon': true,

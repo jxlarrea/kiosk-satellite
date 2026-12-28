@@ -3602,6 +3602,17 @@ List<SettingGroup> cardSettings(
         ],
         apply: (v) => set('align_name', v == 'top' ? 'top' : null),
       ),
+    // A value beside the name leaves no second row to bring closer (#2203).
+    if (!graphValueBeside(card) &&
+        (show['name'] != false ||
+            show['icon'] != false ||
+            show['state'] != false))
+      toggle(
+        'compact_header',
+        l.nativeDashboardsGraphCompactHeader,
+        on: card['compact_header'] == true,
+        store: (v) => v ? true : null,
+      ),
     if (!graphValueBeside(card))
       SettingRow(
         id: 'align_state',

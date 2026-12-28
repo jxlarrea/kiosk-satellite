@@ -4323,6 +4323,7 @@ class UiStrings {
   String get nativeDashboardsGraphValueBeside => _msg('nativeDashboardsGraphValueBeside');
   String get nativeDashboardsGraphNameSize => _msg('nativeDashboardsGraphNameSize');
   String get nativeDashboardsGraphNameAlignment => _msg('nativeDashboardsGraphNameAlignment');
+  String get nativeDashboardsGraphCompactHeader => _msg('nativeDashboardsGraphCompactHeader');
   String get nativeDashboardsGraphDashed => _msg('nativeDashboardsGraphDashed');
   String get nativeDashboardsGraphKind => _msg('nativeDashboardsGraphKind');
   String get nativeDashboardsGraphLine => _msg('nativeDashboardsGraphLine');

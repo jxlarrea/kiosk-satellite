@@ -4408,6 +4408,8 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'nativeDashboardsGraphNameSize': (s) => s.nativeDashboardsGraphNameSize,
   'nativeDashboardsGraphNameAlignment': (s) =>
       s.nativeDashboardsGraphNameAlignment,
+  'nativeDashboardsGraphCompactHeader': (s) =>
+      s.nativeDashboardsGraphCompactHeader,
   'nativeDashboardsGraphDashed': (s) => s.nativeDashboardsGraphDashed,
   'nativeDashboardsGraphKind': (s) => s.nativeDashboardsGraphKind,
   'nativeDashboardsGraphLine': (s) => s.nativeDashboardsGraphLine,

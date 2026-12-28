@@ -735,6 +735,7 @@
   "nativeDashboardsGraphValueBeside": "Valeur à côté du nom",
   "nativeDashboardsGraphNameSize": "Taille du nom",
   "nativeDashboardsGraphNameAlignment": "Alignement du nom",
+  "nativeDashboardsGraphCompactHeader": "En-tête compact",
   "nativeDashboardsGraphDashed": "Lignes en pointillés",
   "nativeDashboardsGraphKind": "Type de graphique",
   "nativeDashboardsGraphLine": "Courbe",

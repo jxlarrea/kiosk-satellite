@@ -735,6 +735,7 @@
   "nativeDashboardsGraphValueBeside": "Érték a név mellett",
   "nativeDashboardsGraphNameSize": "Név mérete",
   "nativeDashboardsGraphNameAlignment": "Név igazítása",
+  "nativeDashboardsGraphCompactHeader": "Kompakt fejléc",
   "nativeDashboardsGraphDashed": "Szaggatott vonalak",
   "nativeDashboardsGraphKind": "Grafikon típusa",
   "nativeDashboardsGraphLine": "Vonal",

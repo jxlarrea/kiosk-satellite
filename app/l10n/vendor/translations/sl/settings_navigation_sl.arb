@@ -735,6 +735,7 @@
   "nativeDashboardsGraphValueBeside": "Vrednost ob imenu",
   "nativeDashboardsGraphNameSize": "Velikost imena",
   "nativeDashboardsGraphNameAlignment": "Poravnava imena",
+  "nativeDashboardsGraphCompactHeader": "Kompaktna glava",
   "nativeDashboardsGraphDashed": "Črtkane črte",
   "nativeDashboardsGraphKind": "Vrsta grafa",
   "nativeDashboardsGraphLine": "Črta",

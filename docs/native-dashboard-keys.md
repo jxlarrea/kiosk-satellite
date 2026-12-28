@@ -529,6 +529,7 @@ Takes any other key too, for its templates to read as `config`.
 | `align_state` | `left`, `center`, `right` |
 | `name_size` | number, 50 to 200 |
 | `align_name` | `top`, `bottom` |
+| `compact_header` | `true` or `false` |
 | `smoothing` | `true` or `false` |
 | `height` | number, 24 to 400 |
 | `lower_bound` | number or `~` and a number for a soft bound |

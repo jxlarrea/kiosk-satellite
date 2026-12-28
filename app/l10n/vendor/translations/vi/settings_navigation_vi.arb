@@ -735,6 +735,7 @@
   "nativeDashboardsGraphValueBeside": "Giá trị bên cạnh tên",
   "nativeDashboardsGraphNameSize": "Kích thước tên",
   "nativeDashboardsGraphNameAlignment": "Căn chỉnh tên",
+  "nativeDashboardsGraphCompactHeader": "Tiêu đề thu gọn",
   "nativeDashboardsGraphDashed": "Đường nét đứt",
   "nativeDashboardsGraphKind": "Loại biểu đồ",
   "nativeDashboardsGraphLine": "Đường",

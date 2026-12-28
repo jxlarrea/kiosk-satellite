@@ -109,6 +109,12 @@ bool graphValueBeside(Map<String, Object?> config) =>
 bool graphNameAtTop(Map<String, Object?> config) =>
     config['align_name'] == 'top' && graphValueBeside(config);
 
+/// Whether a Mini graph's name and value take only the room of their text
+/// over the graph: `compact_header: true` (#2203), kept but not followed
+/// while the value is beside the name, which is a single row already.
+bool graphCompactHeader(Map<String, Object?> config) =>
+    config['compact_header'] == true && !graphValueBeside(config);
+
 /// A color as a card writes it: a named Home Assistant color or `#rrggbb`.
 Color? _cardColor(DashboardTheme t, Object? value) => t.namedColor(value);
 
@@ -122,9 +128,10 @@ Color? _cardColor(DashboardTheme t, Object? value) => t.namedColor(value);
 /// `legend`, `fill`, `graph`, `extrema` and `average`). The kiosk's own are `band` (a range shaded
 /// across the graph, with a name), `shade_entity` (shaded while it is on),
 /// `labels_side`, `legend_position`, `state_position`, `name_size` (the
-/// name's `font_size`), `align_name`, `stacked` (bars on top of each other
-/// instead of side by side), `show.latest` (a dot on the newest reading)
-/// and `dashed` on an entity.
+/// name's `font_size`), `align_name`, `compact_header` (less room around
+/// the name and the value), `stacked` (bars on top of each other instead of
+/// side by side), `show.latest` (a dot on the newest reading) and `dashed`
+/// on an entity.
 class MiniGraphCard extends StatefulWidget {
   const MiniGraphCard({super.key, required this.card, required this.scope});
 
@@ -999,6 +1006,7 @@ class _MiniGraphCardState extends State<MiniGraphCard> {
           fontSize: z.titleFont,
           fontWeight: FontWeight.w500,
           color: t.muted,
+          height: z.compact ? MiniGraphSizes.nameLine : null,
         );
         final mark = MdiIcon(
           name: icon,
@@ -1115,6 +1123,14 @@ class _MiniGraphCardState extends State<MiniGraphCard> {
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: nameText,
+                                  // A row no taller than its text has no
+                                  // room for the system's larger font, as
+                                  // the value's has none.
+                                  textScaler: z.compact
+                                      ? MediaQuery.textScalerOf(
+                                          context,
+                                        ).clamp(maxScaleFactor: 1)
+                                      : null,
                                 ),
                               )
                             else
@@ -1124,6 +1140,7 @@ class _MiniGraphCardState extends State<MiniGraphCard> {
                         ),
                 ),
               ),
+              if (z.beforeValue > 0) SizedBox(height: z.beforeValue),
               if (shows('state') && !z.valueBeside)
                 SizedBox(
                   height: z.stateRow,
@@ -1138,7 +1155,7 @@ class _MiniGraphCardState extends State<MiniGraphCard> {
                             : (int _) => double.infinity;
                         return FittedBox(
                           fit: BoxFit.scaleDown,
-                          alignment: Alignment(side, .9),
+                          alignment: Alignment(side, z.compact ? -1 : .9),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -1538,6 +1555,14 @@ class MiniGraphSizes {
   /// each.
   static const _titleAround = 12.0;
 
+  /// The lines of the name and of the value in a compact header, for the
+  /// size of their text, and how much of each is over its capitals or its
+  /// digits.
+  static const nameLine = 1.25;
+  static const _nameOver = .28;
+  static const _valueLine = 1.15;
+  static const _valueOver = .2;
+
   MiniGraphSizes(DashboardCard card, this.m)
     : scale =
           (card.config['font_size'] is num
@@ -1557,6 +1582,7 @@ class MiniGraphSizes {
       entities = card.entityRows.length,
       bare = card.bare,
       valueBeside = graphValueBeside(card.config),
+      compact = graphCompactHeader(card.config),
       legendUnder =
           !graphValueBeside(card.config) &&
           graphNamesUnder(card.config) &&
@@ -1619,6 +1645,10 @@ class MiniGraphSizes {
   /// [graphValueBeside] says.
   final bool valueBeside;
 
+  /// Whether the rows over the graph are only as tall as their text, as
+  /// [graphCompactHeader] says.
+  final bool compact;
+
   /// Whether the legend names the entity the graph is shaded for.
   final bool shadeNamed;
   final bool stateShown;
@@ -1651,35 +1681,55 @@ class MiniGraphSizes {
 
   /// The room over the first row. The name's row is taller than its icon,
   /// so less room over it leaves the icon as far from the card's top as
-  /// from its side.
+  /// from its side. In a compact header it is the text itself that is.
   double get top => bare
       ? m.gap / 2
+      : compact
+      ? math.max(
+          0,
+          m.pad -
+              (nameShown
+                  ? titleFont * _nameOver
+                  : titleShown || !stateShown
+                  ? 0
+                  : valueFont * _valueOver),
+        )
       : titleShown
       ? m.pad - _titleAround / 2
       : m.pad;
   double get titleFont => (m.name + 1) * nameScale;
-  double get iconSize => m.disc * .66;
+  double get iconSize =>
+      compact ? math.min(m.disc * .66, titleRow) : m.disc * .66;
 
   /// The room a name larger than usual needs, in the font with the tallest
   /// line.
   double get _largeName => nameShown && nameScale > 1 ? titleFont * 1.4 : 0;
   double get titleRow => !titleShown
       ? 0
+      : compact
+      ? (nameShown ? titleFont : m.name + 1) * nameLine
       : [
           iconSize + _titleAround,
           _largeName,
           if (valueBeside) valueFont * 1.25,
         ].reduce(math.max);
+
+  /// What keeps the value off the name where their rows have no room to
+  /// spare.
+  double get beforeValue =>
+      compact && titleShown && stateShown ? m.gap * .3 : 0;
   double get valueFont => m.title * 1.7 * scale;
   double get unitFont => valueFont * .48;
   double get stateRow => !stateShown || valueBeside
       ? 0
+      : compact
+      ? valueFont * _valueLine + (legendUnder ? legendFont * 1.4 : 0)
       : legendUnder
       ? valueFont * 1.25 + legendFont * 1.6
       : valueFont * 1.6;
   double get legendFont => m.name + 1;
-  double get legendRow => legendShown ? legendFont * 2.6 : 0;
-  double get beforeGraph => m.gap * 1.5;
+  double get legendRow => legendShown ? legendFont * (compact ? 2 : 2.6) : 0;
+  double get beforeGraph => m.gap * (compact ? .5 : 1.5);
   double get infoFont => m.name + 1;
   double get infoLine => 1.4;
 
@@ -1689,7 +1739,13 @@ class MiniGraphSizes {
 
   /// The height above the graph.
   double get head =>
-      top + titleRow + stateRow + legendRow + infoRow + beforeGraph;
+      top +
+      titleRow +
+      beforeValue +
+      stateRow +
+      legendRow +
+      infoRow +
+      beforeGraph;
 
   /// The graph's height at [width], with the row of time labels under it
   /// and the room of the value labels above and below its lines.

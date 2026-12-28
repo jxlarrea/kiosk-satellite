@@ -735,6 +735,7 @@
   "nativeDashboardsGraphValueBeside": "Wert neben dem Namen",
   "nativeDashboardsGraphNameSize": "Größe des Namens",
   "nativeDashboardsGraphNameAlignment": "Ausrichtung des Namens",
+  "nativeDashboardsGraphCompactHeader": "Kompakte Kopfzeile",
   "nativeDashboardsGraphDashed": "Gestrichelte Linien",
   "nativeDashboardsGraphKind": "Diagrammtyp",
   "nativeDashboardsGraphLine": "Linie",

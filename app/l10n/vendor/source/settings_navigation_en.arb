@@ -9398,6 +9398,19 @@
       ]
     }
   },
+  "nativeDashboardsGraphCompactHeader": "Compact header",
+  "@nativeDashboardsGraphCompactHeader": {
+    "context": "Native Dashboards:Editor",
+    "description": "Mini graph card: less room around the card's name and value, which leaves more for the graph under them. The header is that name and value, not the header of a dashboard. A switch.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
   "nativeDashboardsGraphDashed": "Dashed lines",
   "@nativeDashboardsGraphDashed": {
     "context": "Native Dashboards:Editor",
