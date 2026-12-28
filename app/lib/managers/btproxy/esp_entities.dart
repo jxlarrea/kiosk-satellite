@@ -1290,7 +1290,9 @@ class EspEntitySurface {
             'icon': e.value.$2,
             'options': [
               for (final option in _settings.optionsFor(e.value.$3))
-                e.value.$3.optionLabels?[option] ?? option,
+                _settings.optionLabel(e.value.$3, option) ??
+                    e.value.$3.optionLabels?[option] ??
+                    option,
             ],
             'category': 1,
           },
@@ -2667,7 +2669,10 @@ class EspEntitySurface {
       final text = '$value';
       String? stored;
       for (final option in _settings.optionsFor(def)) {
-        if (option == text || def.optionLabels?[option] == text) {
+        final label = _settings.optionLabel(def, option);
+        if (option == text ||
+            label == text ||
+            def.optionLabels?[option] == text) {
           stored = option;
           break;
         }
@@ -3051,7 +3056,12 @@ class EspEntitySurface {
       final def = entry.value.$3;
       if (def.key == e.key) {
         final stored = '${e.value}';
-        _send(entry.key, def.optionLabels?[stored] ?? stored);
+        _send(
+          entry.key,
+          _settings.optionLabel(def, stored) ??
+              def.optionLabels?[stored] ??
+              stored,
+        );
         return;
       }
     }
@@ -3183,7 +3193,12 @@ class EspEntitySurface {
     for (final entry in _settingSelects.entries) {
       final def = entry.value.$3;
       final stored = _settings.get(def);
-      await _send(entry.key, def.optionLabels?[stored] ?? stored);
+      await _send(
+        entry.key,
+        _settings.optionLabel(def, stored) ??
+            def.optionLabels?[stored] ??
+            stored,
+      );
     }
     for (final entry in _settingNumbers.entries) {
       final raw = _settings.get(entry.value.def);

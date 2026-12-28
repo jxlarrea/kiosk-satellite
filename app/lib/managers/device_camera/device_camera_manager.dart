@@ -81,9 +81,9 @@ class DeviceCameraManager extends Manager {
     if (_disposed) return;
     // The sizes are another camera's while the USB camera picked is not
     // connected. The size saved for it stays.
-    const external = 'external';
-    if (_settings.get(defs.cameraDevice) == external &&
-        _facings?.contains(external) == false) {
+    final picked = _settings.get(defs.cameraDevice);
+    if (defs.cameraBaseFacing(picked) == 'external' &&
+        _facings?.contains(picked) == false) {
       return;
     }
     // A backup can change the facing after the size. Wait for the whole batch.
@@ -142,18 +142,20 @@ class DeviceCameraManager extends Manager {
   Future<List<String>> cameraFacings() async {
     if (_facings != null) return _facings!;
     try {
-      final facings = await NativeCamera.facings();
+      final listed = await NativeCamera.cameras();
       // A list the native side sent meanwhile is the newer one.
-      if (_facings == null) _setFacings(facings);
+      if (_facings == null) {
+        _setFacings(listed.facings, labels: listed.labels);
+      }
       return _facings!;
     } catch (_) {
       return const [];
     }
   }
 
-  void _setFacings(List<String> facings) {
+  void _setFacings(List<String> facings, {Map<String, String>? labels}) {
     _facings = facings;
-    _settings.updateCameraFacings(facings);
+    _settings.updateCameraFacings(facings, labels: labels);
   }
 
   /// How long the motion session gets to take the new camera before the
@@ -171,6 +173,7 @@ class DeviceCameraManager extends Manager {
   /// The native side read the cameras again (issue #2140).
   Future<void> _camerasListed(
     List<String> facings, {
+    Map<String, String>? labels,
     bool unplugged = false,
     bool replugged = false,
     bool unsupported = false,
@@ -193,12 +196,21 @@ class DeviceCameraManager extends Manager {
     final changed = {
       ...now.difference(known),
       ...known.difference(now),
-      if (replugged) 'external',
+      if (replugged) ...{
+        'external',
+        for (final f in facings)
+          if (defs.cameraBaseFacing(f) == 'external') f,
+      },
     };
-    if (changed.isEmpty) return;
+    if (changed.isEmpty) {
+      if (labels != null) {
+        _settings.updateCameraFacings(_facings ?? facings, labels: labels);
+      }
+      return;
+    }
     final wasPresent = _present;
     _present = facings.isNotEmpty;
-    _setFacings(facings);
+    _setFacings(facings, labels: labels);
     // The first answer this run, and nobody was told there is no camera.
     if (before == null && wasPresent != false) return;
     log.info(

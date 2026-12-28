@@ -46,6 +46,7 @@ internal class UsbCameraWatch(
         val unplugged: Boolean,
         val replugged: Boolean,
         val unsupported: Boolean = false,
+        val labels: Map<String, String> = emptyMap(),
     )
 
     companion object {
@@ -131,15 +132,15 @@ internal class UsbCameraWatch(
         if (attached != true || afterMs >= UNSUPPORTED_AFTER_MS || connected == 0) {
             noteUnsupported(cameras, connected, pluggedIn = attached == true)
         }
-        val external = EXTERNAL in facings
+        val external = cameras.externalCount > 0
         val back = attached == true && external && unplugged
         val listing = Listing(facings, usb = attached != null, unplugged = unplugged, replugged = back,
-            unsupported = unsupported)
+            unsupported = unsupported, labels = cameras.labels)
         if (attached == true && external) unplugged = false
         val done = when (attached) {
-            true -> external
-            false -> !external
-            null -> facings.isNotEmpty() && (external || connected == 0)
+            true -> cameras.externalCount >= connected.coerceAtLeast(1)
+            false -> cameras.externalCount <= connected
+            null -> facings.isNotEmpty() && (cameras.externalCount >= connected || connected == 0)
         }
         if (done) {
             round++

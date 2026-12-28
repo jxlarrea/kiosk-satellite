@@ -39243,5 +39243,35 @@
     "translation": "3eafdeadfaa9f2648836d5ca5704ea42cebd39bfe1797e2e33a27db2a898eb33",
     "author": "Xavier Larrea",
     "ownerAuthored": true
+  },
+  "cameraLensUltrawide": {
+    "source": "a06e9a94b64af1540ccf163f2fed60ed9bee75a650a709d0826711388212bf44",
+    "translation": "39b5d29c1fa5ad0d5416ca36442b53832141da48793139f431ad643e6fc9e372",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "cameraFacingNumbered": {
+    "source": "21169d5ab13dd5ae057e46ef15a0e2a7bdb3c0cf867aa5e077c376d9d8ccd012",
+    "translation": "b12c9c24c7f9a83a98752737d66c8989b88667f29ea2f9515729f2322e25f4dc",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "cameraLensWide": {
+    "source": "cb6c7c78e30230292d152bb5a70db46274ee6daad4a7fd9485fb04fcee8eca7d",
+    "translation": "1cd9a3e89bb15c48540132b7f5fa02582925bee873749428b6fc4aaa4580f14e",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "cameraFacingLens": {
+    "source": "499e5c2007442607d8244fc7231e1708836ebd65d882e528b992a1b7904c6439",
+    "translation": "ea0f7388195766c231f406a2bd6b9186d1d759824eb15d0262c417e5d80dbb6b",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "cameraLensTelephoto": {
+    "source": "6104bfbceeb3fa8725347a3eb4b9a2643945611d53df2a37e1377e1e25f21ce4",
+    "translation": "b91cd864e435928f23bcd22ee9bfa9899fb0504e9a1d310934c2c27f7253f7a4",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
   }
 }

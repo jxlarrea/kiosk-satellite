@@ -273,6 +273,91 @@
       ]
     }
   },
+  "cameraLensWide": "Wide",
+  "@cameraLensWide": {
+    "context": "Settings > Camera",
+    "description": "Standard wide-angle lens qualifier when a device has multiple cameras on the same side.",
+    "x-locations": {
+      "device": [
+        "Settings > Camera"
+      ],
+      "remoteAdmin": [
+        "Camera"
+      ]
+    }
+  },
+  "cameraLensUltrawide": "Ultrawide",
+  "@cameraLensUltrawide": {
+    "context": "Settings > Camera",
+    "description": "Ultrawide lens qualifier when a device has multiple cameras on the same side.",
+    "x-locations": {
+      "device": [
+        "Settings > Camera"
+      ],
+      "remoteAdmin": [
+        "Camera"
+      ]
+    }
+  },
+  "cameraLensTelephoto": "Telephoto",
+  "@cameraLensTelephoto": {
+    "context": "Settings > Camera",
+    "description": "Telephoto zoom lens qualifier when a device has multiple cameras on the same side.",
+    "x-locations": {
+      "device": [
+        "Settings > Camera"
+      ],
+      "remoteAdmin": [
+        "Camera"
+      ]
+    }
+  },
+  "cameraFacingLens": "{facing} ({lens})",
+  "@cameraFacingLens": {
+    "context": "Settings > Camera",
+    "description": "Camera picker label combining a camera side (Front, Back or External) with its lens type (Wide, Ultrawide or Telephoto).",
+    "x-locations": {
+      "device": [
+        "Settings > Camera"
+      ],
+      "remoteAdmin": [
+        "Camera"
+      ]
+    },
+    "placeholders": {
+      "facing": {
+        "type": "String",
+        "description": "Localized camera side such as Front, Back or External."
+      },
+      "lens": {
+        "type": "String",
+        "description": "Localized lens qualifier such as Wide, Ultrawide or Telephoto."
+      }
+    }
+  },
+  "cameraFacingNumbered": "{facing} {number}",
+  "@cameraFacingNumbered": {
+    "context": "Settings > Camera",
+    "description": "Numbered camera or lens label when multiple cameras share the same side and lens type.",
+    "x-locations": {
+      "device": [
+        "Settings > Camera"
+      ],
+      "remoteAdmin": [
+        "Camera"
+      ]
+    },
+    "placeholders": {
+      "facing": {
+        "type": "String",
+        "description": "Localized camera side or lens name."
+      },
+      "number": {
+        "type": "String",
+        "description": "1-based camera number."
+      }
+    }
+  },
   "cameraOnlyCamera": "The only camera this device has.",
   "@cameraOnlyCamera": {
     "context": "Settings > Camera",

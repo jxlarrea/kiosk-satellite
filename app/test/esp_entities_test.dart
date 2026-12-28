@@ -1578,6 +1578,38 @@ void main() {
     expect(settings.get(defs.cameraDevice), 'external');
   });
 
+  test(
+    'multiple lenses sharing a facing appear with lens labels in ESPHome',
+    () async {
+      cameraFacings = ['back', 'front', 'back:2', 'front:3'];
+      settings.updateCameraFacings(
+        cameraFacings,
+        labels: {
+          'front': 'Front (Wide)',
+          'front:3': 'Front (Ultrawide)',
+          'back': 'Back (Wide)',
+          'back:2': 'Back (Ultrawide)',
+        },
+      );
+      final catalog = await surface.build();
+      final select = catalog.firstWhere((d) => d['objectId'] == 'camera_device');
+      expect(select['options'], [
+        'Front (Wide)',
+        'Front (Ultrawide)',
+        'Back (Wide)',
+        'Back (Ultrawide)',
+      ]);
+
+      await surface.handleCommand('camera_device', 'Front (Ultrawide)');
+      expect(settings.get(defs.cameraDevice), 'front:3');
+      await surface.handleCommand('camera_device', 'back:2');
+      expect(settings.get(defs.cameraDevice), 'back:2');
+      // Existing automations using the base label still land on the primary lens.
+      await surface.handleCommand('camera_device', 'Back');
+      expect(settings.get(defs.cameraDevice), 'back');
+    },
+  );
+
   test('a camera found late is missing from the catalog', () async {
     cameraPresent = false;
     cameraFacings = [];

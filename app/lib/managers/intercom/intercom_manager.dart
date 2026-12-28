@@ -2411,10 +2411,18 @@ class IntercomManager extends Manager {
   Future<void> _readCameras() async {
     final r = await commands.execute('getCameraFacings', const {});
     if (!r.ok || r.data is! List) return;
-    final facings = [
-      for (final f in defs.cameraDevice.options!)
-        if ((r.data as List).contains(f)) f,
+    final listed = [
+      for (final item in r.data as List)
+        if (item is String && defs.isCameraDeviceOption(item)) item,
     ];
+    final facings = <String>[];
+    for (final base in defs.cameraDevice.options!) {
+      for (final f in listed) {
+        if (defs.cameraBaseFacing(f) == base && !facings.contains(f)) {
+          facings.add(f);
+        }
+      }
+    }
     if (_hasCamera != null && listEquals(facings, _cameras)) return;
     _hasCamera = facings.isNotEmpty;
     _cameras = facings;
@@ -2591,8 +2599,14 @@ class IntercomManager extends Manager {
     }
     if (c.switchedFrom != null) return const CommandResult.ok();
     final String from = c.lens ?? _settings.get(defs.cameraDevice);
+    final currentIndex = _cameras.indexOf(from);
+    final fallbackIndex = currentIndex >= 0
+        ? currentIndex
+        : _cameras.indexWhere(
+            (cam) => defs.cameraBaseFacing(cam) == defs.cameraBaseFacing(from),
+          );
     c.switchedFrom = from;
-    c.lens = _cameras[(_cameras.indexOf(from) + 1) % _cameras.length];
+    c.lens = _cameras[(fallbackIndex + 1) % _cameras.length];
     _cameraSwitchTimer = Timer(cameraSwitchWait, () {
       if (_call == c) _onCameraFailed();
     });

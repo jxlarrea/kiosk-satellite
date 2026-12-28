@@ -578,4 +578,73 @@ void main() {
     expect(result.ok, isTrue);
     expect(settings.get(defs.cameraEnabled), isFalse);
   });
+
+  test(
+    'multiple cameras sharing a facing keep canonical order and lens labels',
+    () async {
+      const channel = MethodChannel('kiosk_satellite/camera');
+      final messenger =
+          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(channel, (call) async {
+        switch (call.method) {
+          case 'hasCamera':
+            return true;
+          case 'cameras':
+            return [
+              {'key': 'back', 'label': 'Back (Wide)'},
+              {'key': 'front', 'label': 'Front (Wide)'},
+              {'key': 'back:2', 'label': 'Back (Ultrawide)'},
+              {'key': 'front:3', 'label': 'Front (Ultrawide)'},
+            ];
+          default:
+            return null;
+        }
+      });
+      addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+
+      await build({});
+      final manager = camera();
+      await manager.init();
+      await pumpEventQueue();
+      addTearDown(manager.dispose);
+
+      expect(settings.optionsFor(defs.cameraDevice), [
+        'front',
+        'front:3',
+        'back',
+        'back:2',
+      ]);
+      expect(settings.optionLabel(defs.cameraDevice, 'front'), 'Front (Wide)');
+      expect(
+        settings.optionLabel(defs.cameraDevice, 'front:3'),
+        'Front (Ultrawide)',
+      );
+      expect(settings.optionLabel(defs.cameraDevice, 'back'), 'Back (Wide)');
+      expect(
+        settings.optionLabel(defs.cameraDevice, 'back:2'),
+        'Back (Ultrawide)',
+      );
+
+      final described = settings
+          .describe(keys: {defs.cameraDevice.key})
+          .single;
+      expect(described['options'], ['front', 'front:3', 'back', 'back:2']);
+      expect(described['optionLabels'], {
+        'front': 'Front (Wide)',
+        'front:3': 'Front (Ultrawide)',
+        'back': 'Back (Wide)',
+        'back:2': 'Back (Ultrawide)',
+        'external': 'External',
+      });
+
+      expect(await settings.setFromJson('camera.device', 'back:2'), isTrue);
+      expect(settings.get(defs.cameraDevice), 'back:2');
+      expect(await settings.setFromJson('camera.device', 'front:3'), isTrue);
+      expect(settings.get(defs.cameraDevice), 'front:3');
+      expect(
+        await settings.setFromJson('camera.device', 'invalid:1'),
+        isFalse,
+      );
+    },
+  );
 }

@@ -70,7 +70,7 @@ export async function updateCameraFacingsRow() {
   const tab = document.getElementById('tab-camera');
   const sel = tab.querySelector('[data-key="camera.device"]');
   if (!sel) return;
-  const facing = state.cameraFacings[0];
+  const facing = String(state.cameraFacings[0] || '').split(':')[0];
   const label = facing === 'back' ? cameraText('Back')
     : facing === 'external' ? cameraText('External') : cameraText('Front');
   const row = readOnlyRow(cameraText('Camera'), cameraText('The only camera this device has.'), label);

@@ -262,6 +262,27 @@ export function t(id, values = {}, fallback = id) {
   return formatMessage(pattern, values);
 }
 
+export function localizeCameraOption(english) {
+  const normalized = english === 'front' ? 'Front'
+    : english === 'back' ? 'Back'
+    : english === 'external' ? 'External' : String(english ?? '');
+  if (cameraTextMessageIds[normalized]) return cameraText(normalized);
+  const withLens = /^(Front|Back|External) \((Wide|Ultrawide|Telephoto)(?: (\d+))?\)$/.exec(normalized);
+  if (withLens) {
+    const facing = cameraText(withLens[1]);
+    const lensBase = cameraText(withLens[2]);
+    const lens = withLens[3]
+      ? t('cameraFacingNumbered', { facing: lensBase, number: withLens[3] })
+      : lensBase;
+    return t('cameraFacingLens', { facing, lens });
+  }
+  const numbered = /^(Front|Back|External) (\d+)$/.exec(normalized);
+  if (numbered) {
+    return t('cameraFacingNumbered', { facing: cameraText(numbered[1]), number: numbered[2] });
+  }
+  return normalized;
+}
+
 export function localizeSetting(setting) {
   const englishTitle = setting.englishTitle ?? setting.title;
   const englishDescription = setting.englishDescription ?? setting.description;
@@ -269,9 +290,13 @@ export function localizeSetting(setting) {
     ...setting,
     englishOptionLabels: setting.englishOptionLabels ?? setting.optionLabels,
     englishPlaceholder: setting.englishPlaceholder ?? setting.placeholder,
-    optionLabels: setting.optionMessageIds ? Object.fromEntries(
-      Object.entries(setting.englishOptionLabels ?? setting.optionLabels ?? {}).map(([value, label]) =>
-        [value, t(setting.optionMessageIds[value], {}, label)])) : setting.optionLabels,
+    optionLabels: setting.key === 'camera.device' && (setting.englishOptionLabels ?? setting.optionLabels)
+      ? Object.fromEntries(
+        Object.entries(setting.englishOptionLabels ?? setting.optionLabels).map(([value, label]) =>
+          [value, localizeCameraOption(label)]))
+      : setting.optionMessageIds ? Object.fromEntries(
+        Object.entries(setting.englishOptionLabels ?? setting.optionLabels ?? {}).map(([value, label]) =>
+          [value, t(setting.optionMessageIds[value], {}, label)])) : setting.optionLabels,
     placeholder: setting.placeholderMessageId ? t(setting.placeholderMessageId, {}, setting.englishPlaceholder ?? setting.placeholder) : setting.placeholder,
     englishTitle,
     englishDescription,

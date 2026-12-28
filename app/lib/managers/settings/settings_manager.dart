@@ -75,13 +75,27 @@ class SettingsManager extends Manager {
     bus.publish(SettingOptionsChanged(cameraRtspResolution.key));
   }
 
-  /// The lens facings the device has, or null before they are known. Set by
+  /// The cameras the device has, or null before they are known. Set by
   /// DeviceCameraManager at start and whenever a USB camera comes or goes.
   List<String>? _cameraFacings;
+  Map<String, String> _cameraLabels = const {};
+  final Map<String, String> _rememberedCameraLabels = {};
 
-  void updateCameraFacings(List<String> facings) {
-    if (_cameraFacings?.join(',') == facings.join(',')) return;
+  void updateCameraFacings(
+    List<String> facings, {
+    Map<String, String>? labels,
+  }) {
+    final nextLabels = labels == null
+        ? _cameraLabels
+        : Map<String, String>.unmodifiable(labels);
+    final sameFacings = _cameraFacings?.join(',') == facings.join(',');
+    final sameLabels =
+        _cameraLabels.length == nextLabels.length &&
+        _cameraLabels.entries.every((e) => nextLabels[e.key] == e.value);
+    if (sameFacings && sameLabels) return;
     _cameraFacings = List.unmodifiable(facings);
+    _cameraLabels = nextLabels;
+    _rememberedCameraLabels.addAll(nextLabels);
     bus.publish(SettingOptionsChanged(cameraDevice.key));
   }
 
@@ -102,10 +116,36 @@ class SettingsManager extends Manager {
     final known = _cameraFacings ?? const [];
     final facings = known.isEmpty ? const ['front', 'back'] : known;
     final current = get(cameraDevice);
-    return [
-      for (final option in cameraDevice.options!)
-        if (option == current || facings.contains(option)) option,
-    ];
+    final result = <String>[];
+    for (final base in cameraDevice.options!) {
+      for (final option in facings) {
+        if (cameraBaseFacing(option) == base && !result.contains(option)) {
+          result.add(option);
+        }
+      }
+      if (cameraBaseFacing(current) == base && !result.contains(current)) {
+        result.add(current);
+      }
+    }
+    return result;
+  }
+
+  String _cameraOptionLabel(String option) {
+    final explicit = _cameraLabels[option];
+    if (explicit != null) return explicit;
+    final options = _cameraDeviceOptions();
+    final remembered = _rememberedCameraLabels[option];
+    if (remembered != null &&
+        !options.any((o) => o != option && _cameraLabels[o] == remembered)) {
+      return remembered;
+    }
+    final base = cameraBaseFacing(option);
+    final baseLabel = cameraDevice.optionLabels?[base] ?? 'Front';
+    final sameGroup = options
+        .where((o) => cameraBaseFacing(o) == base)
+        .toList();
+    if (sameGroup.length <= 1) return baseLabel;
+    return '$baseLabel ${sameGroup.indexOf(option) + 1}';
   }
 
   /// The displays apps can open on (issue #1942): the kiosk's own first,
@@ -254,6 +294,8 @@ class SettingsManager extends Manager {
   String? optionLabel(SettingDef<Object> def, String value) =>
       def.key == cameraRtspResolution.key
       ? cameraResolutionLabel(value)
+      : def.key == cameraDevice.key
+      ? _cameraOptionLabel(value)
       : def.key == voiceAmazonLocale.key
       ? PryonCatalog.localeLabel(value)
       // A display reads as Android names it, the kiosk's own included.
@@ -1264,7 +1306,7 @@ class SettingsManager extends Manager {
                       isCameraStreamResolution(value)) ||
                   // A camera, connected right now or not.
                   (def.key == cameraDevice.key &&
-                      cameraDevice.options!.contains(value)) ||
+                      isCameraDeviceOption(value)) ||
                   // A display by name, connected right now or not.
                   def.key == launcherDisplay.key ||
                   (def.key == screensaverMode.key &&
@@ -1361,6 +1403,9 @@ class SettingsManager extends Manager {
         if (def.optionLabels != null)
           'optionLabels': {
             ...?def.optionLabels,
+            if (def.key == cameraDevice.key)
+              for (final option in optionsFor(def))
+                option: optionLabel(def, option)!,
             if (def.key == launcherDisplay.key)
               for (final option in optionsFor(def))
                 option: optionLabel(def, option)!,

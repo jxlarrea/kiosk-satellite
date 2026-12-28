@@ -6759,6 +6759,21 @@ const cameraDevice = SettingDef<String>(
   perDevice: true,
 );
 
+final RegExp _cameraDevicePattern = RegExp(
+  r'^(front|back|external)(:[A-Za-z0-9._-]+)?$',
+);
+
+bool isCameraDeviceOption(String value) => _cameraDevicePattern.hasMatch(value);
+
+String cameraBaseFacing(String value) {
+  final colon = value.indexOf(':');
+  final base = colon >= 0 ? value.substring(0, colon) : value;
+  return switch (base) {
+    'back' || 'external' || 'front' => base,
+    _ => 'front',
+  };
+}
+
 /// Whether the barcode scanner lights the code with a white screen around
 /// a smaller preview, for a front camera with little light on the code
 /// (issue #1148). Hidden: set from the button in the scanner, which

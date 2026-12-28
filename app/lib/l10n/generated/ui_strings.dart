@@ -1849,6 +1849,11 @@ class UiStrings {
   String get cameraFront => _msg('cameraFront');
   String get cameraBack => _msg('cameraBack');
   String get cameraExternal => _msg('cameraExternal');
+  String get cameraLensWide => _msg('cameraLensWide');
+  String get cameraLensUltrawide => _msg('cameraLensUltrawide');
+  String get cameraLensTelephoto => _msg('cameraLensTelephoto');
+  String cameraFacingLens(String facing, String lens) => _fmt('cameraFacingLens', <String, String>{'facing': facing, 'lens': lens});
+  String cameraFacingNumbered(String facing, String number) => _fmt('cameraFacingNumbered', <String, String>{'facing': facing, 'number': number});
   String get cameraOnlyCamera => _msg('cameraOnlyCamera');
   String get cameraUsbUnsupported => _msg('cameraUsbUnsupported');
   String get cameraFlashlightHeading => _msg('cameraFlashlightHeading');

@@ -223,6 +223,7 @@ class DeviceCamera(
             "camerasListed",
             mapOf(
                 "facings" to listing.facings,
+                "labels" to listing.labels,
                 "unplugged" to listing.unplugged,
                 "replugged" to listing.replugged,
                 "unsupported" to listing.unsupported,
@@ -297,6 +298,13 @@ class DeviceCamera(
             // The lens facings that exist, for pickers that should not
             // offer a camera the device does not have.
             "facings" -> CameraEnumeration.facings(context) { result.success(it) }
+            "cameras" -> CameraEnumeration.read(context) { cameras ->
+                result.success(
+                    cameras?.options?.map {
+                        mapOf("key" to it.key, "label" to it.label)
+                    } ?: emptyList<Map<String, String>>(),
+                )
+            }
             "streamResolutions" -> try {
                 result.success(cameraStreamResolutions(context, call.argument<String>("camera") ?: "front"))
             } catch (e: Exception) {
@@ -764,6 +772,150 @@ class DeviceCamera(
 internal fun cameraFacings(context: Context): List<String> =
     readCameras(context)?.facings ?: emptyList()
 
+internal enum class CameraLensKind(val english: String) {
+    ULTRAWIDE("Ultrawide"),
+    WIDE("Wide"),
+    TELEPHOTO("Telephoto"),
+}
+
+internal data class CameraOption(
+    val key: String,
+    val cameraId: String,
+    val facing: String,
+    val label: String,
+)
+
+internal data class RawCameraEntry(
+    val cameraId: String,
+    val facing: String,
+    val eq35mm: Double? = null,
+)
+
+internal data class RequestedCamera(
+    val key: String,
+    val facing: String,
+    val cameraId: String?,
+)
+
+internal fun parseRequestedCamera(raw: String?): RequestedCamera {
+    val text = raw?.trim().orEmpty()
+    val colon = text.indexOf(':')
+    val base = if (colon >= 0) text.substring(0, colon) else text
+    val facing = when (base) {
+        "back", "external", "front" -> base
+        else -> return RequestedCamera("front", "front", null)
+    }
+    val id = if (colon >= 0) text.substring(colon + 1).takeIf { it.isNotEmpty() } else null
+    val key = if (id != null) "$facing:$id" else facing
+    return RequestedCamera(key, facing, id)
+}
+
+internal fun isCameraXBackwardCompatible(id: String, capabilities: IntArray?): Boolean =
+    id == "0" ||
+        id == "1" ||
+        capabilities == null ||
+        CameraCharacteristics.REQUEST_AVAILABLE_CAPABILITIES_BACKWARD_COMPATIBLE in capabilities
+
+internal fun focalLength35mm(
+    focalLengthMm: Float?,
+    physicalWidthMm: Float?,
+    physicalHeightMm: Float?,
+    activeWidthPx: Int? = null,
+    activeHeightPx: Int? = null,
+    pixelWidthPx: Int? = null,
+    pixelHeightPx: Int? = null,
+): Double? {
+    if (focalLengthMm == null || focalLengthMm <= 0f) return null
+    if (physicalWidthMm == null || physicalWidthMm <= 0f) return null
+    if (physicalHeightMm == null || physicalHeightMm <= 0f) return null
+    val widthMm =
+        if (activeWidthPx != null && pixelWidthPx != null && activeWidthPx in 1 until pixelWidthPx) {
+            physicalWidthMm * activeWidthPx.toDouble() / pixelWidthPx.toDouble()
+        } else {
+            physicalWidthMm.toDouble()
+        }
+    val heightMm =
+        if (activeHeightPx != null && pixelHeightPx != null && activeHeightPx in 1 until pixelHeightPx) {
+            physicalHeightMm * activeHeightPx.toDouble() / pixelHeightPx.toDouble()
+        } else {
+            physicalHeightMm.toDouble()
+        }
+    val diagonal = kotlin.math.hypot(widthMm, heightMm)
+    if (diagonal <= 0.0) return null
+    val eq35 = focalLengthMm.toDouble() * 43.266615305567875 / diagonal
+    return eq35.takeIf { it.isFinite() && it in 4.0..1000.0 }
+}
+
+private fun lensKindFor35mm(eq35mm: Double?): CameraLensKind? = when {
+    eq35mm == null -> null
+    eq35mm < 20.0 -> CameraLensKind.ULTRAWIDE
+    eq35mm < 45.0 -> CameraLensKind.WIDE
+    else -> CameraLensKind.TELEPHOTO
+}
+
+private fun facingEnglish(facing: String): String = when (facing) {
+    "back" -> "Back"
+    "external" -> "External"
+    else -> "Front"
+}
+
+internal fun buildCameraOptions(entries: List<RawCameraEntry>): List<CameraOption> {
+    if (entries.isEmpty()) return emptyList()
+    val byFacing = entries.groupBy { it.facing }
+    val optionsById = mutableMapOf<String, CameraOption>()
+    for ((facing, group) in byFacing) {
+        val baseTitle = facingEnglish(facing)
+        if (group.size == 1) {
+            val single = group.first()
+            optionsById[single.cameraId] = CameraOption(
+                key = facing,
+                cameraId = single.cameraId,
+                facing = facing,
+                label = baseTitle,
+            )
+            continue
+        }
+        val kinds = group.map { lensKindFor35mm(it.eq35mm) }.toMutableList()
+        if (group.size == 2 && kinds[0] == CameraLensKind.WIDE && kinds[1] == CameraLensKind.WIDE) {
+            val f0 = group[0].eq35mm
+            val f1 = group[1].eq35mm
+            if (f0 != null && f1 != null) {
+                val wider = minOf(f0, f1)
+                val narrower = maxOf(f0, f1)
+                if (wider < 24.0 && narrower / wider >= 1.25) {
+                    kinds[if (f0 <= f1) 0 else 1] = CameraLensKind.ULTRAWIDE
+                }
+            }
+        }
+        val distinctNonNull = kinds.filterNotNull().distinct()
+        val sameForAll = kinds.all { it == kinds.first() }
+        val kindCounts = kinds.filterNotNull().groupingBy { it }.eachCount()
+        val seenPerKind = mutableMapOf<CameraLensKind, Int>()
+        for ((index, entry) in group.withIndex()) {
+            val key = if (index == 0) facing else "$facing:${entry.cameraId}"
+            val kind = kinds[index]
+            val label = when {
+                sameForAll || distinctNonNull.isEmpty() || kind == null ->
+                    "$baseTitle ${index + 1}"
+                (kindCounts[kind] ?: 0) == 1 ->
+                    "$baseTitle (${kind.english})"
+                else -> {
+                    val number = (seenPerKind[kind] ?: 0) + 1
+                    seenPerKind[kind] = number
+                    "$baseTitle (${kind.english} $number)"
+                }
+            }
+            optionsById[entry.cameraId] = CameraOption(
+                key = key,
+                cameraId = entry.cameraId,
+                facing = facing,
+                label = label,
+            )
+        }
+    }
+    return entries.mapNotNull { optionsById[it.cameraId] }
+}
+
 /**
  * The cameras Android lists.
  *
@@ -776,9 +928,14 @@ internal fun cameraFacings(context: Context): List<String> =
 internal data class CameraList(
     val facings: List<String>,
     val ids: List<String> = facings,
-    val external: Boolean = "external" in facings,
+    val external: Boolean = facings.any { parseRequestedCamera(it).facing == "external" },
     val legacy: Boolean = false,
-)
+    val labels: Map<String, String> = emptyMap(),
+    val options: List<CameraOption> = emptyList(),
+) {
+    val externalCount: Int
+        get() = facings.count { parseRequestedCamera(it).facing == "external" }
+}
 
 /** The [CameraList], or null when the camera service did not answer. */
 internal fun readCameras(context: Context): CameraList? = try {
@@ -786,51 +943,107 @@ internal fun readCameras(context: Context): CameraList? = try {
         context.getSystemService(Context.CAMERA_SERVICE) as CameraManager
     val ids = manager.cameraIdList.toList()
     val levels = mutableSetOf<Int?>()
-    val facings = ids.mapNotNull { id ->
+    val entries = ids.mapNotNull { id ->
         // One entry whose characteristics cannot be read (a HAL padding
         // its list with an id it cannot describe) drops that entry, not
         // the cameras that answer.
-        val facing = try {
-            manager.getCameraCharacteristics(id).let {
+        val characteristics = try {
+            manager.getCameraCharacteristics(id).also {
                 levels += it.get(CameraCharacteristics.INFO_SUPPORTED_HARDWARE_LEVEL)
-                it.get(CameraCharacteristics.LENS_FACING)
             }
         } catch (e: Exception) {
             Log.w("DeviceCamera", "camera $id: characteristics unreadable: $e")
             null
-        }
-        when (facing) {
+        } ?: return@mapNotNull null
+        val capabilities = characteristics.get(CameraCharacteristics.REQUEST_AVAILABLE_CAPABILITIES)
+        if (!isCameraXBackwardCompatible(id, capabilities)) return@mapNotNull null
+        val facing = when (characteristics.get(CameraCharacteristics.LENS_FACING)) {
             CameraCharacteristics.LENS_FACING_FRONT -> "front"
             CameraCharacteristics.LENS_FACING_BACK -> "back"
             CameraCharacteristics.LENS_FACING_EXTERNAL -> "external"
             else -> null
-        }
-    }.distinct()
+        } ?: return@mapNotNull null
+        val focal = characteristics.get(CameraCharacteristics.LENS_INFO_AVAILABLE_FOCAL_LENGTHS)
+            ?.filter { it > 0f }
+            ?.minOrNull()
+        val physical = characteristics.get(CameraCharacteristics.SENSOR_INFO_PHYSICAL_SIZE)
+        val active = characteristics.get(CameraCharacteristics.SENSOR_INFO_ACTIVE_ARRAY_SIZE)
+        val pixel = characteristics.get(CameraCharacteristics.SENSOR_INFO_PIXEL_ARRAY_SIZE)
+        RawCameraEntry(
+            cameraId = id,
+            facing = facing,
+            eq35mm = focalLength35mm(
+                focalLengthMm = focal,
+                physicalWidthMm = physical?.width,
+                physicalHeightMm = physical?.height,
+                activeWidthPx = active?.width(),
+                activeHeightPx = active?.height(),
+                pixelWidthPx = pixel?.width,
+                pixelHeightPx = pixel?.height,
+            ),
+        )
+    }
+    val options = buildCameraOptions(entries)
+    val facings = options.map { it.key }
+    val labels = options.associate { it.key to it.label }
     CameraList(
         facings,
         ids,
-        external = "external" in facings ||
+        external = facings.any { parseRequestedCamera(it).facing == "external" } ||
             CameraCharacteristics.INFO_SUPPORTED_HARDWARE_LEVEL_EXTERNAL in levels,
         legacy = CameraCharacteristics.INFO_SUPPORTED_HARDWARE_LEVEL_LEGACY in levels,
+        labels = labels,
+        options = options,
     )
 } catch (e: Exception) {
     Log.w("DeviceCamera", "camera enumeration failed: $e")
     null
 }
 
+private val customSelectorNames: MutableMap<CameraSelector, String> =
+    java.util.Collections.synchronizedMap(java.util.WeakHashMap())
+
+@OptIn(ExperimentalLensFacing::class)
+private fun lensFacingConstant(facing: String): Int = when (facing) {
+    "back" -> CameraSelector.LENS_FACING_BACK
+    "external" -> CameraSelector.LENS_FACING_EXTERNAL
+    else -> CameraSelector.LENS_FACING_FRONT
+}
+
 /** The selector for a Camera setting value. */
-internal fun cameraSelectorFor(facing: String?): CameraSelector = when (facing) {
-    "back" -> CameraSelector.DEFAULT_BACK_CAMERA
-    "external" -> EXTERNAL_CAMERA
-    else -> CameraSelector.DEFAULT_FRONT_CAMERA
+@OptIn(ExperimentalCamera2Interop::class, ExperimentalLensFacing::class)
+internal fun cameraSelectorFor(facing: String?): CameraSelector {
+    val requested = parseRequestedCamera(facing)
+    val cameraId = requested.cameraId
+    if (cameraId == null) {
+        return when (requested.facing) {
+            "back" -> CameraSelector.DEFAULT_BACK_CAMERA
+            "external" -> EXTERNAL_CAMERA
+            else -> CameraSelector.DEFAULT_FRONT_CAMERA
+        }
+    }
+    return CameraSelector.Builder()
+        .requireLensFacing(lensFacingConstant(requested.facing))
+        .addCameraFilter { infos ->
+            infos.filter { info ->
+                try {
+                    Camera2CameraInfo.from(info).cameraId == cameraId
+                } catch (_: Exception) {
+                    false
+                }
+            }
+        }
+        .build()
+        .also { customSelectorNames[it] = requested.key }
 }
 
 /** The Camera setting value of a [cameraSelectorFor] selector. */
-internal fun facingName(selector: CameraSelector): String = when (selector) {
-    CameraSelector.DEFAULT_BACK_CAMERA -> "back"
-    EXTERNAL_CAMERA -> "external"
-    else -> "front"
-}
+internal fun facingName(selector: CameraSelector): String =
+    customSelectorNames[selector] ?: when (selector) {
+        CameraSelector.DEFAULT_BACK_CAMERA -> "back"
+        EXTERNAL_CAMERA -> "external"
+        else -> "front"
+    }
 
 @OptIn(ExperimentalLensFacing::class)
 private val EXTERNAL_CAMERA: CameraSelector = CameraSelector.Builder()
@@ -1006,7 +1219,7 @@ internal fun noteStaleCameraX(context: Context, listing: UsbCameraWatch.Listing)
     // A CameraX that never had a camera reads the list when it starts.
     if (!cameraXHadCamera) return
     val listed = if (listing.usb) listing.facings
-        else listing.facings.filter { it == UsbCameraWatch.EXTERNAL }
+        else listing.facings.filter { parseRequestedCamera(it).facing == UsbCameraWatch.EXTERNAL }
     if (listed.isEmpty()) return
     val future = ProcessCameraProvider.getInstance(context)
     if (!future.isDone) return
@@ -1082,14 +1295,23 @@ internal fun resolveCameraSelector(
     provider: ProcessCameraProvider,
     requested: CameraSelector,
 ): CameraSelector? {
-    val hasRequested = try {
-        provider.hasCamera(requested)
+    fun has(selector: CameraSelector): Boolean = try {
+        provider.hasCamera(selector)
     } catch (_: Exception) {
         false
     }
-    if (hasRequested) {
+    if (has(requested)) {
         cameraXHadCamera = true
         return requested
+    }
+    val parsed = parseRequestedCamera(facingName(requested))
+    if (parsed.cameraId != null) {
+        val sameFacing = cameraSelectorFor(parsed.facing)
+        if (has(sameFacing)) {
+            cameraXHadCamera = true
+            Log.w("DeviceCamera", "configured camera ${parsed.key} missing; using ${parsed.facing}")
+            return sameFacing
+        }
     }
     val fallback = provider.availableCameraInfos.firstOrNull()?.cameraSelector
     if (fallback != null) {

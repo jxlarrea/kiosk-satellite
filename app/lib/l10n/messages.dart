@@ -558,13 +558,49 @@ String haConnectionError(BuildContext context, String error) =>
     ? l10n(context).haUnreachable(error.substring('unreachable: '.length))
     : haText(context, error);
 
+String localizeCameraOption(BuildContext context, String english) {
+  final normalized = switch (english) {
+    'front' => 'Front',
+    'back' => 'Back',
+    'external' => 'External',
+    _ => english,
+  };
+  if (cameraTextMessageIds.containsKey(normalized)) {
+    return cameraText(context, normalized);
+  }
+  final strings = l10n(context);
+  final withLens = RegExp(
+    r'^(Front|Back|External) \((Wide|Ultrawide|Telephoto)(?: (\d+))?\)$',
+  ).firstMatch(normalized);
+  if (withLens != null) {
+    final facing = cameraText(context, withLens[1]!);
+    final lensBase = cameraText(context, withLens[2]!);
+    final lens = withLens[3] == null
+        ? lensBase
+        : strings.cameraFacingNumbered(lensBase, withLens[3]!);
+    return strings.cameraFacingLens(facing, lens);
+  }
+  final numbered = RegExp(
+    r'^(Front|Back|External) (\d+)$',
+  ).firstMatch(normalized);
+  if (numbered != null) {
+    return strings.cameraFacingNumbered(
+      cameraText(context, numbered[1]!),
+      numbered[2]!,
+    );
+  }
+  return normalized;
+}
+
 extension LocalizedSettingChoices on SettingDef<Object> {
   String localizedOption(BuildContext context, String value, String fallback) =>
-      messageById(
-        l10n(context),
-        settingOptionMessageIds[key]?[value],
-        fallback,
-      );
+      key == 'camera.device'
+      ? localizeCameraOption(context, fallback)
+      : messageById(
+          l10n(context),
+          settingOptionMessageIds[key]?[value],
+          fallback,
+        );
   String? localizedPlaceholder(BuildContext context) => placeholder == null
       ? null
       : messageById(

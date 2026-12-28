@@ -153,9 +153,11 @@ class BarcodeScanner(
         when (call.method) {
             "start" -> {
                 val args = call.arguments as? Map<*, *>
-                val facing = (args?.get("facing") as? String) ?: "front"
+                val camera = (args?.get("camera") as? String)
+                    ?: (args?.get("facing") as? String)
+                    ?: "front"
                 val formatMask = (args?.get("formatMask") as? Number)?.toInt() ?: 0
-                start(facing, formatMask, result)
+                start(camera, formatMask, result)
             }
             "toggleTorch" -> {
                 val cam = camera
@@ -223,14 +225,25 @@ class BarcodeScanner(
             }
             provider = camProvider
 
-            val available = listOf("front", "back", "external").filter {
+            val listed = cameraFacings(activity)
+            val ordered = listOf("front", "back", "external").flatMap { base ->
+                val matching = listed.filter { parseRequestedCamera(it).facing == base }
+                matching.ifEmpty { listOf(base) }
+            }
+            val available = ordered.filter {
                 runCatching { camProvider.hasCamera(cameraSelectorFor(it)) }.getOrDefault(false)
             }
-            if (facingName !in available) {
+            val requested = parseRequestedCamera(facingName)
+            val chosen = when {
+                requested.key in available -> requested.key
+                requested.cameraId != null && requested.facing in available -> requested.facing
+                else -> null
+            }
+            if (chosen == null) {
                 result.error("unsupported", "Requested camera is unavailable", null)
                 return@addListener
             }
-            val selector = cameraSelectorFor(facingName)
+            val selector = cameraSelectorFor(chosen)
 
             releaseBoundCamera()
 
@@ -343,16 +356,19 @@ class BarcodeScanner(
                 ?: Size(1280, 720)
             val rot = previewUseCase.resolutionInfo?.rotationDegrees
                 ?: bound.cameraInfo.sensorRotationDegrees
+            val chosenFacing = parseRequestedCamera(chosen).facing
             result.success(
                 mapOf(
                     "textureId" to producer.id(),
-                    "facing" to facingName,
+                    "facing" to chosenFacing,
+                    "camera" to chosen,
                     "cameras" to available.size,
+                    "availableCameras" to available,
                     "torch" to initialTorch,
                     "bufferWidth" to res.width.toDouble(),
                     "bufferHeight" to res.height.toDouble(),
                     "rotationDegrees" to rot,
-                    "mirror" to (facingName == "front"),
+                    "mirror" to (bound.cameraInfo.lensFacing == CameraSelector.LENS_FACING_FRONT),
                     "handlesCropAndRotation" to producer.handlesCropAndRotation(),
                 )
             )

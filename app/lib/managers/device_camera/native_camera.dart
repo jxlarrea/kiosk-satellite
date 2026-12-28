@@ -18,6 +18,7 @@ class NativeCamera {
   static void onCamerasListed(
     void Function(
       List<String> facings, {
+      Map<String, String>? labels,
       bool unplugged,
       bool replugged,
       bool unsupported,
@@ -30,8 +31,17 @@ class NativeCamera {
           : (call) async {
               final args = call.arguments;
               if (call.method != 'camerasListed' || args is! Map) return;
+              final rawLabels = args['labels'];
+              final labels = rawLabels is Map
+                  ? <String, String>{
+                      for (final e in rawLabels.entries)
+                        if (e.key is String && e.value is String)
+                          e.key as String: e.value as String,
+                    }
+                  : null;
               listener(
                 (args['facings'] as List).whereType<String>().toList(),
+                labels: labels,
                 unplugged: args['unplugged'] == true,
                 replugged: args['replugged'] == true,
                 unsupported: args['unsupported'] == true,
@@ -76,13 +86,34 @@ class NativeCamera {
   static Future<bool> hasCamera() async =>
       await _channel.invokeMethod<bool>('hasCamera') ?? false;
 
-  /// The lens facings the device offers ('front'/'back'/'external'). Probed through
+  /// The cameras the device offers (`front`/`back`/`external`, plus
+  /// `<facing>:<id>` for additional cameras sharing a facing). Probed through
   /// Camera2 directly, so it answers even where CameraX cannot initialize.
   static Future<List<String>> facings() async =>
       (await _channel.invokeMethod<List<Object?>>(
         'facings',
       ))?.whereType<String>().toList() ??
       const [];
+
+  /// The camera keys and their display labels. Falls back to [facings] when a
+  /// test mock only implements `facings`.
+  static Future<({List<String> facings, Map<String, String>? labels})>
+  cameras() async {
+    final raw = await _channel.invokeMethod<List<Object?>>('cameras');
+    if (raw == null) return (facings: await facings(), labels: null);
+    final keys = <String>[];
+    final labels = <String, String>{};
+    for (final entry in raw) {
+      if (entry is! Map) continue;
+      final key = entry['key'];
+      final label = entry['label'];
+      if (key is String && key.isNotEmpty) {
+        keys.add(key);
+        if (label is String && label.isNotEmpty) labels[key] = label;
+      }
+    }
+    return (facings: keys, labels: labels);
+  }
 
   /// Sizes available to the selected camera's video surface, without opening it.
   static Future<List<String>> streamResolutions(String camera) async =>
