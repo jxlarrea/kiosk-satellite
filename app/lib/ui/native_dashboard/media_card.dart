@@ -194,19 +194,25 @@ class _MiniMediaPlayerCardState extends State<MiniMediaPlayerCard> {
 
   /// What [s] plays, read as the kiosk reads a Home Assistant media
   /// player it follows, with its artwork at its full address. A player
-  /// that plays with no title, such as an Android TV app over ADB, goes by
-  /// the name of its app. An idle player that still has its track, such as
-  /// a Music Assistant player a while after a pause, keeps showing it, so
-  /// play starts its queue again.
+  /// that plays with no title, such as an Android TV app over ADB or an LG
+  /// TV, goes by the name of its app, else its source, else its own name.
+  /// An idle player that still has its track, such as a Music Assistant
+  /// player a while after a pause, keeps showing it, so play starts its
+  /// queue again.
   Map<String, Object?>? _entityPlays(EntityState? s) {
     if (s == null || s.unavailable) return null;
     var attributes = s.attributes;
-    final app = '${attributes['app_name'] ?? ''}'.trim();
+    String word(String key) => '${attributes[key] ?? ''}'.trim();
     final active = const {'playing', 'buffering', 'paused'}.contains(s.state);
-    if (active &&
-        '${attributes['media_title'] ?? ''}'.trim().isEmpty &&
-        app.isNotEmpty) {
-      attributes = {...attributes, 'media_title': app};
+    if (active && word('media_title').isEmpty) {
+      attributes = {
+        ...attributes,
+        'media_title': [
+          word('app_name'),
+          word('source'),
+          s.friendlyName,
+        ].firstWhere((name) => name.isNotEmpty),
+      };
     }
     final now = HaRemotePlayer.snapshotFrom(
       state: s.state,
@@ -406,12 +412,16 @@ class _MiniMediaPlayerCardState extends State<MiniMediaPlayerCard> {
             _ => 'media_$command',
           })
         : media!.control(command);
-    final title = '${now?['title'] ?? ''}';
+    final reported = '${now?['title'] ?? ''}';
+    // A Home Assistant media player that goes by its own name for want of a
+    // title says it once, as the title.
+    final named = ha && now != null && reported == entity?.friendlyName.trim();
+    final title = named ? scope.nameOf(entity) ?? reported : reported;
     final artist = [
       now?['artist'],
       now?['album'],
     ].where((v) => v != null && '$v'.isNotEmpty).join(' · ');
-    final player = now == null
+    final player = now == null || named
         ? ''
         : ha
         ? scope.nameOf(entity) ?? ''
@@ -647,7 +657,11 @@ class _MiniMediaPlayerCardState extends State<MiniMediaPlayerCard> {
               title: title,
               artist: '${now?['artist'] ?? ''}',
               album: '${now?['album'] ?? ''}',
-              player: ha ? scope.nameOf(entity) ?? '' : media?.playerName ?? '',
+              player: named
+                  ? ''
+                  : ha
+                  ? scope.nameOf(entity) ?? ''
+                  : media?.playerName ?? '',
               art: _cover,
               loading:
                   _artPending || (art != null && !identical(_coverDone, art)),

@@ -389,6 +389,74 @@ void main() {
     }
   });
 
+  // Issue #2196: an LG TV plays with a source and a picture, no title.
+  testWidgets('a player that plays with no title still shows', (tester) async {
+    final picture = await tester.runAsync(() => _png(const Color(0xFFE50914)));
+    media.art['http://ha.local/icon.png'] = picture!;
+    void lg(String state, {String? source, bool image = true}) =>
+        manager.entities.applyCompressed({
+          'a': {
+            'media_player.den': {
+              's': state,
+              'a': {
+                'friendly_name': 'Den TV',
+                'device_class': 'tv',
+                // Pause, volume set, previous, next and play.
+                'supported_features': 1 | 4 | 16 | 32 | 16384,
+                'volume_level': .3,
+                'media_title': null,
+                'source': ?source,
+                if (image) 'entity_picture': 'http://ha.local/icon.png',
+              },
+            },
+          },
+        });
+    const den = {'entity': 'media_player.den'};
+    for (final layout in [null, 'cover', 'poster']) {
+      for (final state in ['playing', 'buffering', 'paused']) {
+        final reason = '$layout $state';
+        lg(state, source: 'Netflix');
+        await pump(tester, {...den, 'layout': ?layout});
+        expect(find.text('Netflix'), findsOneWidget, reason: reason);
+        expect(find.text('Nothing playing'), findsNothing, reason: reason);
+        // With no source either it goes by its name, said once.
+        lg(state, image: false);
+        await tester.pump();
+        expect(find.text('Den TV'), findsOneWidget, reason: reason);
+        expect(find.text('Nothing playing'), findsNothing, reason: reason);
+        expect(tester.takeException(), isNull, reason: reason);
+      }
+      // Idle, a source is not something that plays.
+      lg('idle', source: 'Netflix');
+      await tester.pump();
+      expect(find.text('Netflix'), findsNothing);
+      expect(find.text('Nothing playing'), findsOneWidget);
+    }
+    // The picture and every control the player takes are there.
+    lg('playing', source: 'Netflix');
+    await pump(tester, den);
+    await tester.pump();
+    expect(
+      find.descendant(
+        of: find.byType(MiniMediaPlayerCard),
+        matching: find.byType(Image),
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Den TV'), findsOneWidget);
+    expect(find.bySemanticsLabel('Volume'), findsOneWidget);
+    socket.calls.clear();
+    for (final label in ['Previous track', 'Pause', 'Next track']) {
+      await tester.tap(find.bySemanticsLabel(label));
+    }
+    await tester.pump();
+    expect(socket.calls, [
+      'media_player.media_previous_track',
+      'media_player.media_pause',
+      'media_player.media_next_track',
+    ]);
+  });
+
   testWidgets('a Cover and a Poster get a power button once asked for', (
     tester,
   ) async {
