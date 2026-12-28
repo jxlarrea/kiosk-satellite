@@ -14,6 +14,7 @@ import '../../managers/sendspin/ha_remote_player.dart';
 import 'card_picture.dart' show allowAnimatedImage;
 import 'dashboard_cards.dart';
 import 'dashboard_theme.dart';
+import 'media_cover.dart';
 import '../resized_image.dart';
 
 /// A Mini media player card's measures, which it draws by and the layout
@@ -38,11 +39,20 @@ class MiniPlayerSizes {
   double get controlsGap => (m.gap * 1.75).roundToDouble();
 
   double get height => 2 * pad + art + controlsGap + controls;
+
+  /// With its controls hidden, only the artwork and the track.
+  double get bareHeight => 2 * pad + art;
 }
 
-/// The height a Mini media player card takes sized to its content.
-double miniPlayerHeight(DashboardCard card, DashboardMetrics m) =>
-    MiniPlayerSizes(m).height;
+/// The height a Mini media player card takes sized to its content at
+/// [width].
+double miniPlayerHeight(DashboardCard card, double width, DashboardMetrics m) {
+  if (miniPlayerLayoutOf(card.config) case final layout?) {
+    return PlayerCoverSizes(m).height(layout, width);
+  }
+  final z = MiniPlayerSizes(m);
+  return card.config['show_controls'] == false ? z.bareHeight : z.height;
+}
 
 /// The kiosk's own player as a card, as the floating player shows it: the
 /// square artwork beside the title, the artist and the speaker it plays
@@ -61,6 +71,11 @@ double miniPlayerHeight(DashboardCard card, DashboardMetrics m) =>
 /// player. A player Home Assistant can turn on or off gets a power button
 /// in the card's top right corner (`show_power`), lit while it is on. A
 /// player that is on with no track keeps play and its volume.
+///
+/// With `show_controls` off it is only the artwork and the track, with no
+/// row under them. Its `layout` can also be `cover` or `poster`, which
+/// [PlayerCover] draws: no controls either, and the power button only once
+/// `show_power` is set.
 ///
 /// A `tap_action` or a `hold_action` of the card's own runs anywhere on it
 /// but its controls, with nothing playing too.
@@ -100,6 +115,16 @@ class _MiniMediaPlayerCardState extends State<MiniMediaPlayerCard> {
   /// (see [blurredArtwork]), and the artwork it was made from.
   ui.Image? _backdrop;
   Uint8List? _backdropOf;
+
+  /// Whether the track's artwork is still being fetched.
+  bool _artPending = false;
+
+  /// The artwork as the Cover and Poster layouts draw it, what it was asked
+  /// to be made from and the last artwork that was made ready. The one
+  /// before stays up until the next is ready.
+  PlayerArt? _cover;
+  ({Uint8List art, int px, bool faded})? _coverWanted;
+  Uint8List? _coverDone;
   Timer? _tick;
   bool _shown = true;
 
@@ -122,6 +147,7 @@ class _MiniMediaPlayerCardState extends State<MiniMediaPlayerCard> {
         old.scope.manager != widget.scope.manager) {
       _listen();
     }
+    if (miniPlayerLayoutOf(widget.card.config) == null) _dropCover();
   }
 
   /// Follows the card's Home Assistant media player, or the kiosk's
@@ -199,7 +225,43 @@ class _MiniMediaPlayerCardState extends State<MiniMediaPlayerCard> {
     _tick?.cancel();
     _volumeSettle?.cancel();
     _backdrop?.dispose();
+    _dropCover();
     super.dispose();
+  }
+
+  void _dropCover() {
+    _cover?.dispose();
+    _cover = null;
+    _coverWanted = null;
+    _coverDone = null;
+  }
+
+  /// Makes [art] ready for the Cover or the Poster layout with its short
+  /// side [px] pixels, once for each track, and again when the card grows
+  /// past what it has.
+  void _bakeCover(Uint8List art, {required int px, required bool faded}) {
+    final had = _coverWanted;
+    if (had != null &&
+        identical(had.art, art) &&
+        had.faded == faded &&
+        had.px >= px) {
+      return;
+    }
+    final wanted = (art: art, px: px, faded: faded);
+    _coverWanted = wanted;
+    unawaited(
+      countedArtwork(PlayerArt.from(art, px: px, faded: faded)).then((made) {
+        if (!mounted || _coverWanted != wanted) {
+          made?.dispose();
+          return;
+        }
+        setState(() {
+          _cover?.dispose();
+          _cover = made;
+          _coverDone = art;
+        });
+      }),
+    );
   }
 
   /// Blurs [art] for the background, once. The last backdrop stays until
@@ -207,7 +269,7 @@ class _MiniMediaPlayerCardState extends State<MiniMediaPlayerCard> {
   void _blurBackdrop(Uint8List art) {
     _backdropOf = art;
     unawaited(
-      blurredArtwork(art).then((image) {
+      countedArtwork(blurredArtwork(art)).then((image) {
         if (!mounted || _backdropOf != art) {
           image?.dispose();
           return;
@@ -228,12 +290,20 @@ class _MiniMediaPlayerCardState extends State<MiniMediaPlayerCard> {
     if (url != _artUrl) {
       _artUrl = url;
       _art = null;
+      _artPending = url.isNotEmpty;
       if (url.isNotEmpty) {
         unawaited(
-          (_media?.artwork(url) ?? Future.value()).then((bytes) {
-            if (mounted && _artUrl == url) setState(() => _art = bytes);
+          countedArtwork(_media?.artwork(url) ?? Future.value()).then((bytes) {
+            if (!mounted || _artUrl != url) return;
+            setState(() {
+              _art = bytes;
+              _artPending = false;
+              if (bytes == null) _dropCover();
+            });
           }),
         );
+      } else {
+        _dropCover();
       }
     }
     final ticking =
@@ -295,6 +365,9 @@ class _MiniMediaPlayerCardState extends State<MiniMediaPlayerCard> {
     final now = _now;
     final playing = now?['playing'] == true;
     final config = widget.card.config;
+    final layout = miniPlayerLayoutOf(config);
+    // The Cover and Poster layouts have no controls of their own.
+    final controls = layout == null && config['show_controls'] != false;
     final supported =
         (now?['supportedCommands'] as List?)?.map((e) => '$e').toSet() ??
         const <String>{};
@@ -338,10 +411,12 @@ class _MiniMediaPlayerCardState extends State<MiniMediaPlayerCard> {
         ? scope.nameOf(entity) ?? ''
         : media?.playerName ?? '';
     final library =
+        controls &&
         !ha &&
         config['show_library'] != false &&
         (media?.libraryAvailable ?? false);
     final volume =
+        controls &&
         config['show_volume'] != false &&
         (now == null
             ? restingVolume != null
@@ -372,7 +447,9 @@ class _MiniMediaPlayerCardState extends State<MiniMediaPlayerCard> {
     final asleep = off || entity?.state == 'standby';
     final power =
         ha &&
-        config['show_power'] != false &&
+        (layout == null
+            ? config['show_power'] != false
+            : config['show_power'] == true) &&
         features &
                 (HaRemotePlayer.featureTurnOn |
                     HaRemotePlayer.featureTurnOff) !=
@@ -386,7 +463,16 @@ class _MiniMediaPlayerCardState extends State<MiniMediaPlayerCard> {
     final art = _art;
     // mini-media-player's artwork: cover lays it over the whole card as
     // well, blurred under a shade the words and controls read on in white.
-    final behind = config['artwork'] == 'cover' && art != null && now != null;
+    final behind =
+        layout == null &&
+        config['artwork'] == 'cover' &&
+        art != null &&
+        now != null;
+    // The power button on a Cover's or a Poster's artwork takes the color of
+    // the ground under the words, so it reads on a bright picture too.
+    final ground = layout != null && now != null
+        ? _cover?.tone ?? groundTone(t.primary)
+        : null;
     if (behind && !identical(_backdropOf, art)) _blurBackdrop(art);
     final backdrop = _backdrop;
     final apart = widget.card.bare && !behind;
@@ -443,7 +529,12 @@ class _MiniMediaPlayerCardState extends State<MiniMediaPlayerCard> {
     }) {
       final size = Size.square(z.controls);
       final on = lit ?? false;
-      final ink = on && !behind ? ctl.onIcon(t.primary) : icon;
+      final picture = behind || ground != null;
+      final ink = ground != null
+          ? Colors.white
+          : on && !behind
+          ? ctl.onIcon(t.primary)
+          : icon;
       return Semantics(
         button: true,
         toggled: lit,
@@ -452,18 +543,20 @@ class _MiniMediaPlayerCardState extends State<MiniMediaPlayerCard> {
           size: size,
           child: LiftedControl(
             theme: t,
-            on: ctl.lifted && !behind,
+            on: ctl.lifted && !picture,
             corners: ctl.corners(size),
             child: Material(
-              color: !on
+              color: ground != null
+                  ? ground.withValues(alpha: .8)
+                  : !on
                   ? buttonFill
                   : behind
                   ? Colors.white.withValues(alpha: .34)
                   : ctl.onFill(t.primary),
-              shape: t.linen && !behind
+              shape: t.linen && !picture
                   ? ctl.shape(size, on: on, accent: t.primary)
                   : CircleBorder(
-                      side: behind
+                      side: picture
                           ? BorderSide.none
                           : on
                           ? ctl.shape(size, on: true, accent: t.primary).side
@@ -484,6 +577,75 @@ class _MiniMediaPlayerCardState extends State<MiniMediaPlayerCard> {
       );
     }
 
+    Widget powerButton() => button(
+      Icons.power_settings_new,
+      asleep
+          ? scope.manager.serviceName('media_player', 'turn_on', 'Turn on')
+          : scope.manager.serviceName('media_player', 'turn_off', 'Turn off'),
+      powerAction == null ? null : () => unawaited(_call(powerAction)),
+      lit: !asleep,
+    );
+
+    if (layout != null) {
+      final length = (now?['durationMs'] as num?)?.toInt() ?? 0;
+      return CardShell(
+        scope: scope,
+        child: LayoutBuilder(
+          builder: (context, box) {
+            final size = box.biggest;
+            final scaler = MediaQuery.textScalerOf(context);
+            if (art != null && now != null) {
+              final side = layout == 'poster'
+                  ? PlayerCover.posterSide(scope, size, scaler)
+                  : null;
+              final faded = side == null && PlayerCover.wide(size);
+              final drawn = side ?? (faded ? size.height : size.longestSide);
+              // In steps, so a card being resized is not made again at
+              // every size.
+              final px =
+                  (drawn * MediaQuery.devicePixelRatioOf(context) / 160)
+                      .ceil() *
+                  160;
+              _bakeCover(
+                art,
+                px: px.clamp(160, scope.manager.smallDevice ? 640 : 1120),
+                faded: faded,
+              );
+            }
+            return PlayerCover(
+              scope: scope,
+              layout: layout,
+              size: size,
+              playing: now != null,
+              paused: now != null && !playing,
+              title: title,
+              artist: '${now?['artist'] ?? ''}',
+              album: '${now?['album'] ?? ''}',
+              player: ha ? scope.nameOf(entity) ?? '' : media?.playerName ?? '',
+              art: _cover,
+              loading:
+                  _artPending || (art != null && !identical(_coverDone, art)),
+              tv: entity?.attributes['device_class'] == 'tv',
+              progress: now == null || length <= 0
+                  ? null
+                  : IgnorePointer(
+                      child: CustomPaint(
+                        painter: _ProgressBar(
+                          value: _progress(now),
+                          track: Colors.white.withValues(alpha: .26),
+                          fill: Colors.white,
+                        ),
+                      ),
+                    ),
+              onTap: tap,
+              onHold: hold,
+              power: power ? powerButton() : null,
+            );
+          },
+        ),
+      );
+    }
+
     final content = Padding(
       // With no card the room over the artwork is spare, so half of it goes
       // between the controls and the progress.
@@ -492,6 +654,10 @@ class _MiniMediaPlayerCardState extends State<MiniMediaPlayerCard> {
           : EdgeInsets.all(z.pad),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
+        // Alone, the track stands in the middle of a taller card.
+        mainAxisAlignment: controls
+            ? MainAxisAlignment.start
+            : MainAxisAlignment.center,
         children: [
           SizedBox(
             height: z.art,
@@ -590,117 +756,100 @@ class _MiniMediaPlayerCardState extends State<MiniMediaPlayerCard> {
                   ),
                 ),
                 // The power button in the card's top right corner.
-                if (power) ...[
+                if (power) ...[SizedBox(width: m.gap), powerButton()],
+              ],
+            ),
+          ),
+          if (controls) SizedBox(height: z.controlsGap),
+          if (controls)
+            SizedBox(
+              height: z.controls,
+              child: Row(
+                children: [
+                  button(
+                    Icons.skip_previous,
+                    l.mediaPreviousTrack,
+                    has('previous')
+                        ? () => unawaited(control('previous'))
+                        : null,
+                  ),
                   SizedBox(width: m.gap),
                   button(
-                    Icons.power_settings_new,
-                    asleep
-                        ? scope.manager.serviceName(
-                            'media_player',
-                            'turn_on',
-                            'Turn on',
-                          )
-                        : scope.manager.serviceName(
-                            'media_player',
-                            'turn_off',
-                            'Turn off',
-                          ),
-                    powerAction == null
-                        ? null
-                        : () => unawaited(_call(powerAction)),
-                    lit: !asleep,
+                    playing ? Icons.pause : Icons.play_arrow,
+                    playing ? l.mediaPause : l.mediaPlay,
+                    has(playing ? 'pause' : 'play')
+                        ? () => unawaited(control(playing ? 'pause' : 'play'))
+                        : null,
                   ),
-                ],
-              ],
-            ),
-          ),
-          SizedBox(height: z.controlsGap),
-          SizedBox(
-            height: z.controls,
-            child: Row(
-              children: [
-                button(
-                  Icons.skip_previous,
-                  l.mediaPreviousTrack,
-                  has('previous') ? () => unawaited(control('previous')) : null,
-                ),
-                SizedBox(width: m.gap),
-                button(
-                  playing ? Icons.pause : Icons.play_arrow,
-                  playing ? l.mediaPause : l.mediaPlay,
-                  has(playing ? 'pause' : 'play')
-                      ? () => unawaited(control(playing ? 'pause' : 'play'))
-                      : null,
-                ),
-                SizedBox(width: m.gap),
-                button(
-                  Icons.skip_next,
-                  l.mediaNextTrack,
-                  has('next') ? () => unawaited(control('next')) : null,
-                ),
-                SizedBox(width: mutes ? m.gap : m.inset),
-                // The speaker mutes and unmutes, as the one beside the
-                // Now Playing view's volume.
-                if (mutes)
-                  Semantics(
-                    button: true,
-                    label: silenced ? l.mediaUnmute : l.mediaMute,
-                    child: InkResponse(
-                      onTap: scope.tapped(
-                        () => unawaited(
-                          ha
-                              ? _call('volume_mute', {
-                                  'is_volume_muted': !silenced,
-                                })
-                              : media!.toggleMute().then((_) {
-                                  if (mounted) setState(() {});
-                                }),
-                        ),
-                      ),
-                      radius: z.controls * .55,
-                      child: SizedBox.square(
-                        dimension: z.controls,
-                        child: Icon(
-                          silenced
-                              ? Icons.volume_off_rounded
-                              : Icons.volume_up_rounded,
-                          size: z.controls * .6,
-                          color: muted,
-                        ),
-                      ),
-                    ),
-                  ),
-                Expanded(
-                  child: volume
-                      ? _VolumeSlider(
-                          value:
-                              _volume ??
-                              (volumeLevel ?? 0).toDouble().clamp(0, 100),
-                          track: track,
-                          fill: fill,
-                          knob: knob,
-                          label: l.mediaVolume,
-                          onChanged: _setVolume,
-                          onEnd: (v) => _setVolume(v, last: true),
-                        )
-                      : const SizedBox(),
-                ),
-                if (library) ...[
-                  SizedBox(width: m.inset),
+                  SizedBox(width: m.gap),
                   button(
-                    Icons.library_music_outlined,
-                    l.libraryTitle,
-                    () => unawaited(
-                      scope.run(const {
-                        'action': 'navigate',
-                        'navigation_path': 'ks://music-library',
-                      }),
-                    ),
+                    Icons.skip_next,
+                    l.mediaNextTrack,
+                    has('next') ? () => unawaited(control('next')) : null,
                   ),
+                  SizedBox(width: mutes ? m.gap : m.inset),
+                  // The speaker mutes and unmutes, as the one beside the
+                  // Now Playing view's volume.
+                  if (mutes)
+                    Semantics(
+                      button: true,
+                      label: silenced ? l.mediaUnmute : l.mediaMute,
+                      child: InkResponse(
+                        onTap: scope.tapped(
+                          () => unawaited(
+                            ha
+                                ? _call('volume_mute', {
+                                    'is_volume_muted': !silenced,
+                                  })
+                                : media!.toggleMute().then((_) {
+                                    if (mounted) setState(() {});
+                                  }),
+                          ),
+                        ),
+                        radius: z.controls * .55,
+                        child: SizedBox.square(
+                          dimension: z.controls,
+                          child: Icon(
+                            silenced
+                                ? Icons.volume_off_rounded
+                                : Icons.volume_up_rounded,
+                            size: z.controls * .6,
+                            color: muted,
+                          ),
+                        ),
+                      ),
+                    ),
+                  Expanded(
+                    child: volume
+                        ? _VolumeSlider(
+                            value:
+                                _volume ??
+                                (volumeLevel ?? 0).toDouble().clamp(0, 100),
+                            track: track,
+                            fill: fill,
+                            knob: knob,
+                            label: l.mediaVolume,
+                            onChanged: _setVolume,
+                            onEnd: (v) => _setVolume(v, last: true),
+                          )
+                        : const SizedBox(),
+                  ),
+                  if (library) ...[
+                    SizedBox(width: m.inset),
+                    button(
+                      Icons.library_music_outlined,
+                      l.libraryTitle,
+                      () => unawaited(
+                        scope.run(const {
+                          'action': 'navigate',
+                          'navigation_path': 'ks://music-library',
+                        }),
+                      ),
+                    ),
+                  ],
                 ],
-              ],
+              ),
             ),
-          ),
         ],
       ),
     );

@@ -802,7 +802,9 @@ Takes any other key too, for its templates to read as `config`.
 | Key | Value |
 | --- | --- |
 | `entity` | entity ID |
+| `layout` | `cover`, `poster` |
 | `artwork` | `cover` |
+| `show_controls` | `true` or `false` |
 | `show_volume` | `true` or `false` |
 | `show_library` | `true` or `false` |
 | `show_power` | `true` or `false` |

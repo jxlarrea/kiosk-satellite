@@ -589,7 +589,9 @@ final _samples = <String, Map<String, Object?>>{
   },
   'mini-media-player': {
     'entity': 'media_player.den',
+    'layout': 'cover',
     'artwork': 'cover',
+    'show_controls': true,
     'show_volume': true,
     'show_library': true,
     'show_power': true,

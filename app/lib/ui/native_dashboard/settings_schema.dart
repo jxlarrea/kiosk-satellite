@@ -39,6 +39,7 @@ import 'dashboard_layout.dart';
 import 'dashboard_skins.dart';
 import 'dashboard_theme.dart';
 import 'energy_flow_settings.dart';
+import 'media_cover.dart';
 import 'gauge_card.dart' show gaugeSegments, gaugeStyle;
 import 'gradient_field.dart' show gradientChoices, gradientInfo;
 import 'graph_cards.dart'
@@ -1881,37 +1882,65 @@ List<SettingGroup> cardSettings(
         apply: (v) => set('color', v),
       ),
     ] else if (type == 'mini-media-player') ...[
-      // The artwork always shows beside the track. mini-media-player's
-      // artwork: cover lays it behind the whole card as well.
-      toggle(
-        'artwork',
-        l.nativeDashboardsShowArtworkBackground,
-        on: card['artwork'] == 'cover',
-        store: (v) => v ? 'cover' : null,
+      // The player with its controls, or only the artwork and the words.
+      SettingRow(
+        id: 'layout',
+        kind: 'select',
+        title: l.nativeDashboardsLayout,
+        value: miniPlayerLayoutOf(card) ?? 'standard',
+        options: [
+          ('standard', l.nativeDashboardsPlayerStandard),
+          ('cover', l.nativeDashboardsPlayerCover),
+          ('poster', l.nativeDashboardsPlayerPoster),
+        ],
+        apply: (v) => set('layout', v == 'standard' ? null : v),
       ),
-      toggle(
-        'show_volume',
-        l.mediaShowVolume,
-        on: card['show_volume'] != false,
-        store: (v) => v ? null : false,
-      ),
-      // The library plays on the kiosk's player, so a Home Assistant
-      // media player's card has no way into it.
-      if (textOf(card['entity']) == null)
+      if (miniPlayerLayoutOf(card) == null) ...[
+        // The artwork always shows beside the track. mini-media-player's
+        // artwork: cover lays it behind the whole card as well.
         toggle(
-          'show_library',
-          l.nativeDashboardsLibraryButton,
-          on: card['show_library'] != false,
+          'artwork',
+          l.nativeDashboardsShowArtworkBackground,
+          on: card['artwork'] == 'cover',
+          store: (v) => v ? 'cover' : null,
+        ),
+        toggle(
+          'show_controls',
+          l.nativeDashboardsShowControls,
+          on: card['show_controls'] != false,
           store: (v) => v ? null : false,
-        )
+        ),
+        if (card['show_controls'] != false) ...[
+          toggle(
+            'show_volume',
+            l.mediaShowVolume,
+            on: card['show_volume'] != false,
+            store: (v) => v ? null : false,
+          ),
+          // The library plays on the kiosk's player, so a Home Assistant
+          // media player's card has no way into it.
+          if (textOf(card['entity']) == null)
+            toggle(
+              'show_library',
+              l.nativeDashboardsLibraryButton,
+              on: card['show_library'] != false,
+              store: (v) => v ? null : false,
+            ),
+        ],
+      ],
       // A Home Assistant media player's power button, where it can be
       // turned on or off. The kiosk's own player has no power to switch.
-      else
+      // Over the artwork of the other layouts it is one to ask for.
+      if (textOf(card['entity']) != null)
         toggle(
           'show_power',
           l.nativeDashboardsPowerButton,
-          on: card['show_power'] != false,
-          store: (v) => v ? null : false,
+          on: miniPlayerLayoutOf(card) == null
+              ? card['show_power'] != false
+              : card['show_power'] == true,
+          store: miniPlayerLayoutOf(card) == null
+              ? (v) => v ? null : false
+              : (v) => v ? true : null,
         ),
     ] else if (type == 'calendar') ...[
       // How the card lays its events out.

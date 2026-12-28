@@ -33,6 +33,7 @@ import 'dashboard_theme.dart';
 import 'glass_material.dart';
 import 'gradient_field.dart';
 import 'home_template.dart';
+import 'media_cover.dart';
 import 'settings_schema.dart';
 import 'skins_worn.dart';
 import 'wood_material.dart' show woodBoards;
@@ -1406,7 +1407,10 @@ class _PreviewSession {
               enabled: false,
               // The edit canvas holds what a drag lifts over the page, which
               // asks for an overlay above it as a screen has.
-              child: Overlay(initialEntries: [_page]),
+              child: ScrollConfiguration(
+                behavior: const _PreviewScroll(),
+                child: Overlay(initialEntries: [_page]),
+              ),
             ),
           ),
         ),
@@ -1521,6 +1525,7 @@ class _PreviewSession {
 
   bool _assetsBusy() =>
       PaintingBinding.instance.imageCache.pendingImageCount > 0 ||
+      playerArtworkPending > 0 ||
       woodBoards.busy;
 
   /// Draws [doc]'s view [path], sized to its parts, and gives what loads
@@ -1670,8 +1675,34 @@ class _Input {
   final String path;
 }
 
+/// The scrolling of a picture's views, which load their images right away.
+/// Flutter holds an image back while its view scrolls fast, and to tell how
+/// fast that is it asks for a screen, which a picture has none of.
+class _PreviewScroll extends ScrollBehavior {
+  const _PreviewScroll();
+
+  @override
+  ScrollPhysics getScrollPhysics(BuildContext context) =>
+      super.getScrollPhysics(context).applyTo(const _PreviewPhysics());
+}
+
+class _PreviewPhysics extends ScrollPhysics {
+  const _PreviewPhysics({super.parent});
+
+  @override
+  _PreviewPhysics applyTo(ScrollPhysics? ancestor) =>
+      _PreviewPhysics(parent: buildParent(ancestor));
+
+  @override
+  bool recommendDeferredLoading(
+    double velocity,
+    ScrollMetrics metrics,
+    BuildContext context,
+  ) => false;
+}
+
 /// Cards on [path] and the docks that ask Home Assistant for history,
-/// statistics, forecasts or rendered templates after they mount.
+/// statistics, forecasts, rendered templates or artwork after they mount.
 List<String> _asyncCardList(
   Map<String, Object?> doc,
   String path,
@@ -1683,6 +1714,7 @@ List<String> _asyncCardList(
     'clock-weather',
     'markdown',
     'template',
+    'mini-media-player',
   };
   final skinCards = isPluginDashboardSkin(skin)
       ? dashboardSkins[skin]?.of(dark: false).cards.keys.toSet() ?? const {}

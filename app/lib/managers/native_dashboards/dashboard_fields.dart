@@ -1075,7 +1075,9 @@ final Map<String, Map<String, Field>> cardFields = {
   },
   'mini-media-player': const {
     'entity': _entity,
+    'layout': Field('s', values: ['cover', 'poster']),
     'artwork': Field('s', values: ['cover']),
+    'show_controls': _flag,
     'show_volume': _flag,
     'show_library': _flag,
     'show_power': _flag,
