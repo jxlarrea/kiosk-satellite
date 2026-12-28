@@ -246,4 +246,29 @@ void main() {
       }
     },
   );
+
+  testWidgets(
+    'GroundControlStatusRow draws hairline dividers between status and metadata rows',
+    (tester) async {
+      final container = await containerFor(tester);
+      container.groundControl
+        ..status = 'connected'
+        ..baseUrl = 'http://192.168.0.40:10901'
+        ..version = '2026.12.28'
+        ..install = const {'arch': 'aarch64', 'install': 'docker', 'gpu': 'cuda'};
+      await tester.pumpWidget(app(container));
+      await tester.pumpAndSettle();
+
+      final statusCard = find.ancestor(
+        of: find.text('Ground Control app'),
+        matching: find.byType(Card),
+      );
+      // 7 rows in the top card (Enable Ground Control, Address, Ground Control,
+      // Ground Control app, Version, Architecture, Runs on) -> 6 dividers.
+      expect(
+        find.descendant(of: statusCard, matching: find.byType(Divider)),
+        findsNWidgets(6),
+      );
+    },
+  );
 }

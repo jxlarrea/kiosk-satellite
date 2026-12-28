@@ -135,7 +135,7 @@ class _GroundControlStatusRowState extends State<GroundControlStatusRow> {
     final arch = '${m.install['arch'] ?? ''}';
     return Column(
       mainAxisSize: MainAxisSize.min,
-      children: [
+      children: separatedRows([
         status,
         // The app's page in Home Assistant, or the container's own page,
         // over the dashboard like a tapped dashboard link.
@@ -158,7 +158,7 @@ class _GroundControlStatusRowState extends State<GroundControlStatusRow> {
         if (arch.isNotEmpty) value('Architecture', arch),
         if (m.install.isNotEmpty)
           value('Runs on', GroundControlManager.runsOn(m.install)),
-      ],
+      ]),
     );
   }
 }
