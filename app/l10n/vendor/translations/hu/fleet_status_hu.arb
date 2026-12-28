@@ -66,5 +66,6 @@
   "fleetErrorOtherLeader": "Az a kioszk már egy másik vezetőt követ.",
   "fleetPluginsNames": "Bővítmények: {names}",
   "fleetCouldNotInstallNameReason": "{name} telepítése sikertelen: {reason}",
-  "fleetReinstallNameOnThisKioskToSyncIt": "Telepítsd újra ezt ezen a kioszkon a szinkronizáláshoz: {name}"
+  "fleetReinstallNameOnThisKioskToSyncIt": "Telepítsd újra ezt ezen a kioszkon a szinkronizáláshoz: {name}",
+  "fleetGcBackedUpTime": "Mentve: {time}"
 }

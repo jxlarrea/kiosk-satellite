@@ -550,4 +550,54 @@ void main() {
     expect(gc.features['settings_sync'], isFalse);
     expect(gc.features['automatic_backups'], isTrue);
   });
+
+  test('fleetStatus exposes groundControl summary only when enabled', () async {
+    SharedPreferences.setMockInitialValues({
+      'ks.fleet.id': 'tablet-5',
+      'ks.device.name': 'Test S8',
+      'ks.ground_control.enabled': true,
+      'ks.ground_control.fleet_enabled': false,
+      'ks.ground_control.fleet_sync': true,
+      'ks.ground_control.fleet_backups': true,
+    });
+    final bus = EventBus();
+    final log = Logger();
+    final commands = CommandRegistry(log);
+    final settings = SettingsManager(bus, commands, log);
+    await settings.init();
+    var gcStatus = 'connected';
+    final fleet = FleetSyncManager(bus, commands, log, settings)
+      ..groundControlDescribe = () => {
+        'status': gcStatus,
+        'baseUrl': 'http://192.168.0.40:10901',
+        'appUrl': 'http://192.168.0.40:10901',
+      };
+    await fleet.init();
+    addTearDown(() async {
+      await fleet.dispose();
+      await settings.dispose();
+      await bus.dispose();
+      await log.dispose();
+    });
+
+    expect(fleet.status()['groundControl'], isNull);
+
+    final backupTime = DateTime.now().millisecondsSinceEpoch - 120000;
+    await settings.set(defs.groundControlFleetEnabled, true);
+    await settings.set(defs.groundControlLastBackupAt, backupTime);
+    final gc = fleet.status()['groundControl'] as Map<String, Object?>?;
+    expect(gc, isNotNull);
+    expect(gc!['connected'], isTrue);
+    expect(gc['status'], 'connected');
+    expect(gc['baseUrl'], 'http://192.168.0.40:10901');
+    expect(gc['settingsSync'], isTrue);
+    expect(gc['automaticBackups'], isTrue);
+    expect(gc['lastBackupAt'], backupTime);
+
+    gcStatus = 'unreachable';
+    expect(
+      (fleet.status()['groundControl'] as Map<String, Object?>)['connected'],
+      isFalse,
+    );
+  });
 }

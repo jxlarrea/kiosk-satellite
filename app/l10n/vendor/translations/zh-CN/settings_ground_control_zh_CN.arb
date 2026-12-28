@@ -74,5 +74,6 @@
   "settingGroundControlFleetSyncTitle": "启用设置同步",
   "settingGroundControlFleetSyncDescription": "通过 Ground Control 同步设备群设置、配置文件、插件和原生仪表盘，即使主控 Kiosk 设备离线，从设备也能保持同步。",
   "settingGroundControlFleetBackupsTitle": "启用自动备份",
-  "settingGroundControlFleetBackupsDescription": "允许 Ground Control 按其备份计划备份此 Kiosk 设备的设置、凭据和原生仪表盘。"
+  "settingGroundControlFleetBackupsDescription": "允许 Ground Control 按其备份计划备份此 Kiosk 设备的设置、凭据和原生仪表盘。",
+  "groundControlTagFleet": "此设置需要 Kiosk Satellite Ground Control。Ground Control 是一款在你家中电脑上运行的独立应用。此设置使用设备群管理，仅在“设置 > Ground Control > 设备群管理”中开启设备群管理时显示。"
 }

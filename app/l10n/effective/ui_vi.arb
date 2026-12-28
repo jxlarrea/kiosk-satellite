@@ -5883,6 +5883,84 @@
       ]
     }
   },
+  "fleetGroundControlFleetSync": "Đồng bộ đội thiết bị Ground Control",
+  "@fleetGroundControlFleetSync": {
+    "context": "Settings > Fleet Management",
+    "description": "Section heading on Settings > Fleet Management shown when Ground Control Fleet Management is enabled. Keep Ground Control unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Fleet Management > Ground Control Fleet Sync"
+      ],
+      "remoteAdmin": [
+        "Fleet Management > Ground Control Fleet Sync"
+      ]
+    }
+  },
+  "fleetGcSyncLeading": "Đang đồng bộ đội thiết bị này qua Ground Control.",
+  "@fleetGcSyncLeading": {
+    "context": "Settings > Fleet Management > Ground Control Fleet Sync",
+    "description": "Subtitle under Settings Sync when this kiosk leads a fleet through Ground Control. Keep Ground Control unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Fleet Management > Ground Control Fleet Sync"
+      ],
+      "remoteAdmin": [
+        "Fleet Management > Ground Control Fleet Sync"
+      ]
+    }
+  },
+  "fleetGcSyncFollowing": "Được đồng bộ qua Ground Control, ngay cả khi thiết bị dẫn đầu ngoại tuyến.",
+  "@fleetGcSyncFollowing": {
+    "context": "Settings > Fleet Management > Ground Control Fleet Sync",
+    "description": "Subtitle under Settings Sync when this kiosk follows a leader through Ground Control. Keep Ground Control unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Fleet Management > Ground Control Fleet Sync"
+      ],
+      "remoteAdmin": [
+        "Fleet Management > Ground Control Fleet Sync"
+      ]
+    }
+  },
+  "fleetGcSyncReady": "Sẵn sàng đồng bộ qua Ground Control.",
+  "@fleetGcSyncReady": {
+    "context": "Settings > Fleet Management > Ground Control Fleet Sync",
+    "description": "Subtitle under Settings Sync when Ground Control Settings Sync is enabled and connected on an unassigned kiosk. Keep Ground Control unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Fleet Management > Ground Control Fleet Sync"
+      ],
+      "remoteAdmin": [
+        "Fleet Management > Ground Control Fleet Sync"
+      ]
+    }
+  },
+  "fleetGcBackupsSummary": "Cài đặt, thông tin xác thực và Bảng điều khiển gốc.",
+  "@fleetGcBackupsSummary": {
+    "context": "Settings > Fleet Management > Ground Control Fleet Sync",
+    "description": "Subtitle under Automatic Backups describing what Ground Control backs up. Use the localized term for Native Dashboards.",
+    "x-locations": {
+      "device": [
+        "Settings > Fleet Management > Ground Control Fleet Sync"
+      ],
+      "remoteAdmin": [
+        "Fleet Management > Ground Control Fleet Sync"
+      ]
+    }
+  },
+  "fleetGcTurnedOff": "Đã tắt trong cài đặt Ground Control.",
+  "@fleetGcTurnedOff": {
+    "context": "Settings > Fleet Management > Ground Control Fleet Sync",
+    "description": "Subtitle shown when either Settings Sync or Automatic Backups is turned off under Settings > Ground Control > Fleet Management. Keep Ground Control unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Fleet Management > Ground Control Fleet Sync"
+      ],
+      "remoteAdmin": [
+        "Fleet Management > Ground Control Fleet Sync"
+      ]
+    }
+  },
   "fleetAddAKiosk": "Thêm kiosk",
   "@fleetAddAKiosk": {
     "context": "Settings > Fleet Management > Add a kiosk and device invitation prompt",
@@ -7769,6 +7847,25 @@
       }
     },
     "x-notes": "Keep placeholders unchanged. Names and technical values are supplied by the app."
+  },
+  "fleetGcBackedUpTime": "Đã sao lưu {time}",
+  "@fleetGcBackedUpTime": {
+    "context": "Settings > Fleet Management > Ground Control Fleet Sync",
+    "description": "Status showing when Ground Control last backed up this kiosk, such as Backed up just now or Backed up 2 h ago.",
+    "x-locations": {
+      "device": [
+        "Settings > Fleet Management > Ground Control Fleet Sync"
+      ],
+      "remoteAdmin": [
+        "Fleet Management > Ground Control Fleet Sync"
+      ]
+    },
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    },
+    "x-notes": "Keep placeholders unchanged."
   },
   "fleetSwitchKiosk": "Chuyển đổi kiosk",
   "@fleetSwitchKiosk": {
@@ -35247,6 +35344,19 @@
   "@groundControlTagVoice": {
     "context": "Settings, GC tag",
     "description": "Dialog text for a setting that needs Voice Match. Keep Ground Control, Face Recognition, Vision Match, Voice Match, Kiosk Satellite and Home Assistant unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > GC tag > dialog"
+      ],
+      "remoteAdmin": [
+        "GC tag > dialog"
+      ]
+    }
+  },
+  "groundControlTagFleet": "Cài đặt này cần Kiosk Satellite Ground Control. Ground Control là một ứng dụng riêng chạy trên máy tính trong nhà bạn. Cài đặt này sử dụng Quản lý đội thiết bị và chỉ hiển thị khi Quản lý đội thiết bị đang bật trong Cài đặt > Ground Control > Quản lý đội thiết bị.",
+  "@groundControlTagFleet": {
+    "context": "Settings, GC tag",
+    "description": "Dialog text for a row that uses Ground Control Fleet Management. Keep Ground Control, Fleet Management, Kiosk Satellite and Home Assistant unchanged.",
     "x-locations": {
       "device": [
         "Settings > GC tag > dialog"

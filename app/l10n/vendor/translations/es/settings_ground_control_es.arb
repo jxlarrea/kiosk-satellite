@@ -74,5 +74,6 @@
   "settingGroundControlFleetSyncTitle": "Activar sincronización de ajustes",
   "settingGroundControlFleetSyncDescription": "Sincroniza los ajustes de la flota, los perfiles, los complementos y los paneles nativos mediante Ground Control para que los kioskos seguidores se mantengan sincronizados aunque el kiosko líder esté sin conexión.",
   "settingGroundControlFleetBackupsTitle": "Activar copias de seguridad automáticas",
-  "settingGroundControlFleetBackupsDescription": "Permite que Ground Control haga copias de seguridad de los ajustes, las credenciales y los paneles nativos de este kiosko según su programación."
+  "settingGroundControlFleetBackupsDescription": "Permite que Ground Control haga copias de seguridad de los ajustes, las credenciales y los paneles nativos de este kiosko según su programación.",
+  "groundControlTagFleet": "Este ajuste necesita Kiosk Satellite Ground Control. Ground Control es una aplicación aparte que se ejecuta en un ordenador de tu casa. El ajuste usa Gestión de flotas y solo aparece mientras Gestión de flotas está activada en Configuración > Ground Control > Gestión de flotas."
 }

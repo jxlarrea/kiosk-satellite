@@ -600,6 +600,19 @@
       ]
     }
   },
+  "groundControlTagFleet": "This setting needs Kiosk Satellite Ground Control. Ground Control is a separate app that runs on a computer in your home. The setting uses Fleet Management and only shows while Fleet Management is on in Settings > Ground Control > Fleet Management.",
+  "@groundControlTagFleet": {
+    "context": "Settings, GC tag",
+    "description": "Dialog text for a row that uses Ground Control Fleet Management. Keep Ground Control, Fleet Management, Kiosk Satellite and Home Assistant unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > GC tag > dialog"
+      ],
+      "remoteAdmin": [
+        "GC tag > dialog"
+      ]
+    }
+  },
   "settingVisionMatchLinkKioskPinDescription": "Kiosk Mode > Ground Control Vision Match",
   "@settingVisionMatchLinkKioskPinDescription": {
     "context": "Settings > Ground Control > Vision Match > Used in other settings",

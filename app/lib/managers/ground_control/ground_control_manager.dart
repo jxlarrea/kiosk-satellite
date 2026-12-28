@@ -1261,6 +1261,10 @@ class GroundControlManager extends Manager {
         }),
       ).timeout(const Duration(seconds: 30));
       if (res.statusCode == 200) {
+        await _settings.set(
+          defs.groundControlLastBackupAt,
+          DateTime.now().millisecondsSinceEpoch,
+        );
         log.info(name, 'sent $kind configuration backup to Ground Control');
       } else {
         log.warn(

@@ -66,5 +66,6 @@
   "fleetErrorOtherLeader": "Kiosk đó đã theo dõi một thiết bị dẫn đầu khác rồi.",
   "fleetPluginsNames": "Plugin: {names}",
   "fleetCouldNotInstallNameReason": "Không thể cài đặt {name}: {reason}",
-  "fleetReinstallNameOnThisKioskToSyncIt": "Cài đặt lại {name} trên kiosk này để đồng bộ"
+  "fleetReinstallNameOnThisKioskToSyncIt": "Cài đặt lại {name} trên kiosk này để đồng bộ",
+  "fleetGcBackedUpTime": "Đã sao lưu {time}"
 }

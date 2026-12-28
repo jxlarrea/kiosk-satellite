@@ -66,5 +66,6 @@
   "fleetErrorOtherLeader": "Die kiosk volgt al een andere leider.",
   "fleetPluginsNames": "Plug-ins: {names}",
   "fleetCouldNotInstallNameReason": "Kan {name} niet installeren: {reason}",
-  "fleetReinstallNameOnThisKioskToSyncIt": "Installeer {name} opnieuw op deze kiosk om het te synchroniseren"
+  "fleetReinstallNameOnThisKioskToSyncIt": "Installeer {name} opnieuw op deze kiosk om het te synchroniseren",
+  "fleetGcBackedUpTime": "Back-up gemaakt {time}"
 }

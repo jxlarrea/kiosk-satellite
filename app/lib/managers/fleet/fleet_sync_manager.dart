@@ -466,6 +466,10 @@ class FleetSyncManager extends Manager {
   /// leaves them out of the fleet.
   FleetDashboardHost? dashboards;
 
+  /// Ground Control's live connection description, set by the app container.
+  /// Null falls back to [_gc] in standalone tests.
+  Map<String, Object?> Function()? groundControlDescribe;
+
   /// Plugin packages a leader sent ahead of its push, by hash.
   final _staged = <String, Uint8List>{};
   bool _applyingPlugins = false;
@@ -633,6 +637,13 @@ class FleetSyncManager extends Manager {
     // a setting change is.
     _subs.add(
       bus.on<RemoteStatusChanged>().listen((e) {
+        if (e.topic == 'ground-control') {
+          if (_settings.get(defs.groundControlEnabled) &&
+              _settings.get(defs.groundControlFleetEnabled)) {
+            _publish();
+          }
+          return;
+        }
         if (e.topic == 'plugin-settings') {
           unawaited(_onPluginsChanged());
           return;
@@ -915,9 +926,15 @@ class FleetSyncManager extends Manager {
     }
     if (e.key == defs.groundControlEnabled.key ||
         e.key == defs.groundControlFleetEnabled.key ||
-        e.key == defs.groundControlFleetSync.key) {
+        e.key == defs.groundControlFleetSync.key ||
+        e.key == defs.groundControlFleetBackups.key ||
+        e.key == defs.groundControlLastBackupAt.key) {
       _publish();
-      if (gcSyncConnected) _scheduleGcWork();
+      if (e.key != defs.groundControlFleetBackups.key &&
+          e.key != defs.groundControlLastBackupAt.key &&
+          gcSyncConnected) {
+        _scheduleGcWork();
+      }
       return;
     }
     if (e.key == defs.fleetFollowers.key || e.key == defs.fleetProfiles.key) {
@@ -3699,6 +3716,7 @@ class FleetSyncManager extends Manager {
               'lastSyncAt': _settings.get(defs.fleetLastSyncAt).toInt(),
             },
       'invite': inv == null ? null : {'leader': inv['leader'], 'at': inv['at']},
+      'groundControl': _groundControlFleetStatus(),
       'categories': [
         for (final c in defs.fleetSyncCategories)
           {'id': c.$1, 'title': c.$2, 'note': c.$3},
@@ -3823,6 +3841,28 @@ class FleetSyncManager extends Manager {
       gcSyncConnected && (leader?['gc'] == true || _gcServingFollower);
   bool _gcServingFollower = false;
 
+  Map<String, Object?>? _groundControlFleetStatus() {
+    if (!_settings.get(defs.groundControlEnabled) ||
+        !_settings.get(defs.groundControlFleetEnabled)) {
+      return null;
+    }
+    final desc = groundControlDescribe?.call() ?? const <String, Object?>{};
+    final rawStatus = '${desc['status'] ?? ''}';
+    final statusWord = rawStatus.isNotEmpty
+        ? rawStatus
+        : (_gc.ready ? 'connected' : 'searching');
+    final connected = statusWord == 'connected' || _gc.ready;
+    return {
+      'status': statusWord,
+      'connected': connected,
+      'baseUrl': '${desc['baseUrl'] ?? _gc.baseUrl ?? ''}',
+      'appUrl': '${desc['appUrl'] ?? ''}',
+      'settingsSync': _settings.get(defs.groundControlFleetSync),
+      'automaticBackups': _settings.get(defs.groundControlFleetBackups),
+      'lastBackupAt': _settings.get(defs.groundControlLastBackupAt).toInt(),
+    };
+  }
+
   void _onGroundControlService(GroundControlServiceChanged e) {
     _gc
       ..baseUrl = e.baseUrl
@@ -3835,6 +3875,10 @@ class FleetSyncManager extends Manager {
             _settings.get(defs.fleetId),
           );
     _gcUploadedBlobs.clear();
+    if (_settings.get(defs.groundControlEnabled) &&
+        _settings.get(defs.groundControlFleetEnabled)) {
+      _publish();
+    }
     if (!_gc.ready) {
       _gcServingFollower = false;
       return;

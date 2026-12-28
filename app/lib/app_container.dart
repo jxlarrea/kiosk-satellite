@@ -580,6 +580,7 @@ class AppContainer {
     );
     groundControl = GroundControlManager(bus, commands, log, settings)
       ..checkHomeAssistant = homeAssistant.checkConnection;
+    fleetSync.groundControlDescribe = groundControl.describe;
     recognitionCards = RecognitionCards(bus, commands, log, settings);
     users = UserManager(
       bus,

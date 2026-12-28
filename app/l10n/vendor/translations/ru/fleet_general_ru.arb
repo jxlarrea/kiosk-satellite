@@ -11,5 +11,11 @@
   "fleetLearnWhichSettingsSyncAndWhichDoNotIn": "Узнайте, какие настройки синхронизируются, а какие нет, в ",
   "fleetFleetManagementDocumentation": "документации по управлению группой киосков",
   "fleetMore": "Ещё",
-  "fleetSearchFollowers": "Киоски, которыми управляет этот, их состояние и способ добавить новый."
+  "fleetSearchFollowers": "Киоски, которыми управляет этот, их состояние и способ добавить новый.",
+  "fleetGroundControlFleetSync": "Синхронизация группы Ground Control",
+  "fleetGcSyncLeading": "Синхронизация этой группы через Ground Control.",
+  "fleetGcSyncFollowing": "Синхронизируется через Ground Control, даже когда ведущий киоск не в сети.",
+  "fleetGcSyncReady": "Готов к синхронизации через Ground Control.",
+  "fleetGcBackupsSummary": "Настройки, учётные данные и нативные панели.",
+  "fleetGcTurnedOff": "Отключено в настройках Ground Control."
 }

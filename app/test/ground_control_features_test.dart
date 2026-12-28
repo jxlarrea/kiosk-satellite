@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kiosk_satellite/app_container.dart';
 import 'package:kiosk_satellite/core/app_locales.dart';
+import 'package:kiosk_satellite/core/command_registry.dart';
 import 'package:kiosk_satellite/managers/settings/definitions.dart' as defs;
 import 'package:kiosk_satellite/ui/settings_screen.dart';
 import 'package:kiosk_satellite/ui/theme.dart';
@@ -186,4 +187,63 @@ void main() {
     expect(container.settings.get(defs.groundControlFleetBackups), isTrue);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets(
+    'Settings > Fleet Management shows Ground Control Fleet Sync only when enabled across screen sizes',
+    (tester) async {
+      final container = await containerFor(tester);
+      container.fleetSync.groundControlDescribe = () => {
+        'status': 'connected',
+        'baseUrl': 'http://192.168.0.40:10901',
+        'appUrl': 'http://192.168.0.40:10901',
+      };
+      container.commands.register(
+        Command(
+          name: 'fleetStatus',
+          description: 'fixture',
+          quiet: true,
+          handler: (_) async => CommandResult.ok(container.fleetSync.status()),
+        ),
+      );
+
+      Widget fleetApp() => MaterialApp(
+        locale: const Locale('en'),
+        supportedLocales: appSupportedLocales,
+        localizationsDelegates: appLocalizationsDelegates,
+        theme: buildTheme(Brightness.light),
+        home: CategorySettingsScreen(
+          container: container,
+          title: 'Fleet Management',
+          category: 'Fleet',
+        ),
+      );
+
+      // Hidden when Ground Control Fleet Management is disabled.
+      await tester.pumpWidget(fleetApp());
+      await tester.pumpAndSettle();
+      expect(find.text('Ground Control Fleet Sync'), findsNothing);
+
+      // Enable Ground Control Fleet Management and simulate a recent backup.
+      await container.settings.set(defs.groundControlFleetEnabled, true);
+      await container.settings.set(
+        defs.groundControlLastBackupAt,
+        DateTime.now().millisecondsSinceEpoch - 5000,
+      );
+      await tester.pumpAndSettle();
+
+      for (final size in const [
+        Size(1200, 800), // Samsung S8 landscape
+        Size(787, 393), // Echo Show 5 landscape
+        Size(360, 800), // Narrow phone portrait
+      ]) {
+        tester.view.physicalSize = size;
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull, reason: 'overflow at $size');
+        expect(find.text('Ground Control Fleet Sync'), findsOneWidget);
+        expect(find.textContaining('Settings Sync'), findsOneWidget);
+        expect(find.textContaining('Automatic Backups'), findsOneWidget);
+        expect(find.text('Backed up just now'), findsOneWidget);
+      }
+    },
+  );
 }

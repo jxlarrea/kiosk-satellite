@@ -175,6 +175,8 @@ If you run [Ground Control](ground-control.md), navigate to **Settings > Ground 
 
 With **Enable Settings Sync** on across a fleet, one kiosk still has **Lead this fleet** turned on under **Settings > Fleet Management** and pushes changes to its followers. You can run multiple independent fleets through the same Ground Control server, for example one fleet for wall tablets and another fleet with different settings for headless speakers. Ground Control keeps the latest vault copy for each fleet on your server so followers continue syncing and saving Native Dashboard changes while their leader kiosk is powered off or unreachable. If a leader kiosk is replaced or no longer available, open the Ground Control app and click **Make fleet leader** on another connected kiosk under **Settings > Fleet Management** or on that kiosk's page under **Kiosks**. Ground Control transfers that fleet's saved state to the new leader without re-inviting followers and automatically steps the previous leader down if it reconnects later.
 
+With **Enable Fleet Management** on, **Settings > Fleet Management** also shows a **Ground Control Fleet Sync** section right below **Lead this fleet** displaying live **Settings Sync** and **Automatic Backups** status (including the most recent backup time) and linking directly to **Settings > Ground Control > Fleet Management**.
+
 Kiosks that do not use Ground Control continue using standard peer-to-peer Fleet Management without any changes.
 
 ## Never Synced

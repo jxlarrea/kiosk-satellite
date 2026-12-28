@@ -11,5 +11,11 @@
   "fleetLearnWhichSettingsSyncAndWhichDoNotIn": "要了解哪些设置会同步、哪些不会同步，请参阅 ",
   "fleetFleetManagementDocumentation": "设备群管理文档",
   "fleetMore": "更多",
-  "fleetSearchFollowers": "查看此设备管理的 Kiosk 设备及其状态，并添加设备。"
+  "fleetSearchFollowers": "查看此设备管理的 Kiosk 设备及其状态，并添加设备。",
+  "fleetGroundControlFleetSync": "Ground Control 设备群同步",
+  "fleetGcSyncLeading": "正在通过 Ground Control 同步此设备群。",
+  "fleetGcSyncFollowing": "通过 Ground Control 同步，即使主控设备离线也能保持同步。",
+  "fleetGcSyncReady": "已准备好通过 Ground Control 同步。",
+  "fleetGcBackupsSummary": "设置、凭据和原生仪表盘。",
+  "fleetGcTurnedOff": "已在 Ground Control 设置中关闭。"
 }

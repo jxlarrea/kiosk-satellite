@@ -38575,5 +38575,53 @@
     "translation": "b917f9c7291a7f25adb6ef0c57b662e2c8e245f8c8c25481a361076f7f68b02f",
     "author": "Xavier Larrea",
     "ownerAuthored": true
+  },
+  "groundControlTagFleet": {
+    "source": "a5a7efd288fe490718e7cc0128bfb31adfbe8bbf8782c976db1626df7265bc7e",
+    "translation": "41f70b2007d5b8e9c8a1fc9b2f4c6c5a95dedf76e046d725068d610d76638341",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "fleetGroundControlFleetSync": {
+    "source": "71531e4ddca075b60693609d9bec3fa2542a82e3bf5de3fe70f1e206ac6ccc7c",
+    "translation": "f0a521c4e4cbbdf8354c7ee07bac21c61d417cc6e9459c6f8f5a95395483211e",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "fleetGcSyncLeading": {
+    "source": "22d8755999ba56ea801373ab2c52020d8e95754c070ca357a6f14d063786123d",
+    "translation": "6cd135f815bd89ac9211cace9f31df418717b777b71a13d87da352660b2270eb",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "fleetGcSyncFollowing": {
+    "source": "6ee9e5ab3e66dc267ba0c4c30688a762052c661ea8dd60ff6b7ec8ce91561f31",
+    "translation": "27d1ee92b2f12368abe34649a69723ac8d7184da0cd46e5774bfd08cb590e644",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "fleetGcSyncReady": {
+    "source": "67af8e9697d7807ba303e10fdd4982ede80d70a09836bca8a8e552138e40a21c",
+    "translation": "0299208c78c61251cc7bbfeee93e5e0e581a038b68543d837e053fe267a96306",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "fleetGcBackupsSummary": {
+    "source": "558b72ae9473496edda010d4bf0ac45d4565d2137a1f6397039fffd9d6c98375",
+    "translation": "bb9e0e1566dfff43fac9aa040a7069f469efa652c11cc0cc10c2da9f93e206a1",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "fleetGcTurnedOff": {
+    "source": "fb64d0a32ee5f7226c67b976e9ba3289d458387b3751afbf038f350a9eab5800",
+    "translation": "ec7c168c0093c33fdaf13e2b39916fdbe2fb298c011cb93282a1048761728186",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "fleetGcBackedUpTime": {
+    "source": "418c8c8116fbd4818ec52fe4880a16abc95db8b9b797272da6d3df5e4aeb8d1f",
+    "translation": "39d56001163ff965b91c633717e47d519d91d2fd2291023f23b2f732e0fc639f",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
   }
 }

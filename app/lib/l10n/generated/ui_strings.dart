@@ -601,6 +601,12 @@ class UiStrings {
   String get fleetFleetManagementDocumentation => _msg('fleetFleetManagementDocumentation');
   String get fleetMore => _msg('fleetMore');
   String get fleetSearchFollowers => _msg('fleetSearchFollowers');
+  String get fleetGroundControlFleetSync => _msg('fleetGroundControlFleetSync');
+  String get fleetGcSyncLeading => _msg('fleetGcSyncLeading');
+  String get fleetGcSyncFollowing => _msg('fleetGcSyncFollowing');
+  String get fleetGcSyncReady => _msg('fleetGcSyncReady');
+  String get fleetGcBackupsSummary => _msg('fleetGcBackupsSummary');
+  String get fleetGcTurnedOff => _msg('fleetGcTurnedOff');
   String get fleetAddAKiosk => _msg('fleetAddAKiosk');
   String get fleetAddAKioskFollowerAcceptsOnScreenOrRemoteAdmin => _msg('fleetAddAKioskFollowerAcceptsOnScreenOrRemoteAdmin');
   String get fleetSendInvitation => _msg('fleetSendInvitation');
@@ -733,6 +739,7 @@ class UiStrings {
   String fleetPluginsNames(String names) => _fmt('fleetPluginsNames', <String, String>{'names': names});
   String fleetCouldNotInstallNameReason(String name, String reason) => _fmt('fleetCouldNotInstallNameReason', <String, String>{'name': name, 'reason': reason});
   String fleetReinstallNameOnThisKioskToSyncIt(String name) => _fmt('fleetReinstallNameOnThisKioskToSyncIt', <String, String>{'name': name});
+  String fleetGcBackedUpTime(String time) => _fmt('fleetGcBackedUpTime', <String, String>{'time': time});
   String get fleetSwitchKiosk => _msg('fleetSwitchKiosk');
   String get fleetKiosksOnThisNetworkWithTheRemoteAdminOn => _msg('fleetKiosksOnThisNetworkWithTheRemoteAdminOn');
   String get fleetNoOtherKioskFoundOnThisNetworkAKioskDetail => _msg('fleetNoOtherKioskFoundOnThisNetworkAKioskDetail');
@@ -2844,6 +2851,7 @@ class UiStrings {
   String get groundControlTagTitle => _msg('groundControlTagTitle');
   String get groundControlTagVision => _msg('groundControlTagVision');
   String get groundControlTagVoice => _msg('groundControlTagVoice');
+  String get groundControlTagFleet => _msg('groundControlTagFleet');
   String get settingVisionMatchLinkKioskPinDescription => _msg('settingVisionMatchLinkKioskPinDescription');
   String get settingVisionMatchLinkLockdownDescription => _msg('settingVisionMatchLinkLockdownDescription');
   String get groundControlRecognitionCards => _msg('groundControlRecognitionCards');

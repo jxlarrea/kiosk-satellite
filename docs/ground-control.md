@@ -35,7 +35,7 @@ Each feature Ground Control runs has its own page on the Ground Control page bel
 
 ## Settings That Work With Ground Control
 
-Some settings outside Settings > Ground Control only work with Ground Control. One example is **Detect faces** under **Settings > Screensaver > Face Detection > Ground Control Vision Match**. These settings have a **GC** tag after their title with Vision Match's face icon or Voice Match's voice icon. They appear only while that feature is on. Tap the tag to see what it means. The Vision Match page lists them with their values under **Used in other settings**. Tap one to go to that setting.
+Some settings outside Settings > Ground Control only work with Ground Control. One example is **Detect faces** under **Settings > Screensaver > Face Detection > Ground Control Vision Match**. These rows have a **GC** tag after their title with Vision Match's face icon, Voice Match's voice icon or Fleet Management's hub icon. They appear only while that feature is on. Tap the tag to see what it means. The Vision Match page lists its linked settings with their values under **Used in other settings**, and **Settings > Fleet Management** shows a **Ground Control Fleet Sync** section while Fleet Management is enabled in Ground Control. Tap any linked row to go to that setting.
 
 ## Status
 

@@ -74,5 +74,6 @@
   "settingGroundControlFleetSyncTitle": "Włącz synchronizację ustawień",
   "settingGroundControlFleetSyncDescription": "Synchronizuj ustawienia floty, profile, wtyczki i Natywne pulpity przez Ground Control, aby kioski podległe pozostawały zsynchronizowane nawet wtedy, gdy kiosk lidera jest offline.",
   "settingGroundControlFleetBackupsTitle": "Włącz automatyczne kopie zapasowe",
-  "settingGroundControlFleetBackupsDescription": "Pozwól Ground Control tworzyć kopie zapasowe ustawień, danych uwierzytelniających i Natywnych pulpitów tego kiosku zgodnie z harmonogramem kopii zapasowych."
+  "settingGroundControlFleetBackupsDescription": "Pozwól Ground Control tworzyć kopie zapasowe ustawień, danych uwierzytelniających i Natywnych pulpitów tego kiosku zgodnie z harmonogramem kopii zapasowych.",
+  "groundControlTagFleet": "To ustawienie wymaga Kiosk Satellite Ground Control. Ground Control to osobna aplikacja działająca na komputerze w Twoim domu. Ustawienie korzysta z funkcji Zarządzanie flotą i jest widoczne tylko wtedy, gdy Zarządzanie flotą jest włączone w Ustawienia > Ground Control > Zarządzanie flotą."
 }

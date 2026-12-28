@@ -11,5 +11,11 @@
   "fleetLearnWhichSettingsSyncAndWhichDoNotIn": "Lees welke instellingen wel en niet worden gesynchroniseerd in de ",
   "fleetFleetManagementDocumentation": "documentatie over vlootbeheer",
   "fleetMore": "Meer",
-  "fleetSearchFollowers": "De kiosken die door deze kiosk worden geleid, hun status en een optie om een kiosk toe te voegen."
+  "fleetSearchFollowers": "De kiosken die door deze kiosk worden geleid, hun status en een optie om een kiosk toe te voegen.",
+  "fleetGroundControlFleetSync": "Ground Control-vlootsynchronisatie",
+  "fleetGcSyncLeading": "Synchroniseert deze vloot via Ground Control.",
+  "fleetGcSyncFollowing": "Gesynchroniseerd via Ground Control, zelfs wanneer de leider offline is.",
+  "fleetGcSyncReady": "Klaar om te synchroniseren via Ground Control.",
+  "fleetGcBackupsSummary": "Instellingen, inloggegevens en Native dashboards.",
+  "fleetGcTurnedOff": "Uitgeschakeld in de Ground Control-instellingen."
 }

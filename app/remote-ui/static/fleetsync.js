@@ -1,9 +1,10 @@
 import { fleetStatusText, profileName } from './fleet-messages.js';
-import { fleetText, t, navigationText, localizeSetting, pluginError } from './localization.js';
+import { fleetText, voiceText, t, navigationText, localizeSetting, pluginError } from './localization.js';
+import { groundControlTag } from './ground_control.js';
 import { watchUpdates } from './live.js';
 import { cmd, state } from './core.js';
 import { settingRow } from './rows.js';
-import { SEARCH_CATEGORY_TABS } from './search.js';
+import { SEARCH_CATEGORY_TABS, jumpToResult } from './search.js';
 import { applySubpageView, currentPath, refreshNavigationText, setCurrentPath, showTab } from './tabs.js';
 import { SUBPAGE_ICONS } from './icons.js';
 import { banner, hintRow, messageBox, localizedMessageBox, modalShell, showToast } from './widgets.js';
@@ -732,6 +733,16 @@ export async function renderFleetPage({ fetch = true } = {}) {
     tab.appendChild(card);
   }
 
+  if (status.groundControl) {
+    const [h, card] = titled(fleetText('Ground Control Fleet Sync'));
+    card.dataset.searchId = 'x:fleet_ground_control';
+    card.append(
+      gcFleetRow(status.groundControl, 'sync', { leading, following: !!following }),
+      gcFleetRow(status.groundControl, 'backups', { leading, following: !!following }),
+    );
+    tab.append(h, card);
+  }
+
   if (enabled && leading) {
     // Followers.
     const [h, card] = titled(fleetText('Followers'));
@@ -887,6 +898,96 @@ function ago(at) {
   const h = Math.floor(m / 60);
   if (h < 48) return t("fleetCountHAgo", {count: h});
   return t("fleetCountDaysAgo", {count: Math.floor(h / 24)});
+}
+
+const CHEVRON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"'
+  + ' stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'
+  + '<path d="m9 18 6-6-6-6"/></svg>';
+
+function gcConnectionState(gc) {
+  const base = gc.baseUrl || '';
+  const states = {
+    connected: [voiceText('Connected'), 'ok', base],
+    connecting: [voiceText('Connecting'), '', base],
+    unreachable: [voiceText('Not reachable'), 'warn', base],
+    waiting_ha: [voiceText('Waiting for Home Assistant'), 'warn', voiceText("Ground Control can't connect to Home Assistant. The kiosk keeps trying.")],
+    refused: [voiceText('Sign-in refused'), 'warn', voiceText("Home Assistant refused this kiosk's token.")],
+    pending: [voiceText('Waiting for approval'), 'warn', voiceText('Approve this kiosk on the Kiosks page of the Ground Control app.')],
+    declined: [voiceText('Declined'), 'warn', voiceText('This kiosk was declined in the Ground Control app. Approve it on the Kiosks page.')],
+    unsigned: [voiceText('Not accepted'), 'warn', voiceText("This build of Kiosk Satellite can't connect to Ground Control.")],
+  };
+  return states[gc.status] || [voiceText('Searching'), '', voiceText('Looking for Ground Control on the network.')];
+}
+
+function gcFleetRow(gc, kind, { leading = false, following = false } = {}) {
+  const connected = gc.connected === true;
+  const [connWord, connTone, connDetail] = gcConnectionState(gc);
+  let title;
+  let subtitle;
+  let statusLabel;
+  let tone = '';
+  let targetKey;
+  if (kind === 'sync') {
+    title = voiceText('Settings Sync');
+    targetKey = 'ground_control.fleet_sync';
+    if (!gc.settingsSync) {
+      subtitle = fleetText('Turned off in Ground Control settings.');
+      statusLabel = t('groundControlValueOff', {}, 'Off');
+    } else if (!connected) {
+      subtitle = connDetail || voiceText('Looking for Ground Control on the network.');
+      statusLabel = connWord;
+      tone = connTone;
+    } else {
+      subtitle = leading
+        ? fleetText('Syncing this fleet through Ground Control.')
+        : following
+        ? fleetText('Synced through Ground Control, even when the leader is offline.')
+        : fleetText('Ready to sync through Ground Control.');
+      statusLabel = voiceText('Connected');
+      tone = 'ok';
+    }
+  } else {
+    title = voiceText('Automatic Backups');
+    targetKey = 'ground_control.fleet_backups';
+    const lastBackupAt = Number(gc.lastBackupAt) || 0;
+    if (!gc.automaticBackups) {
+      subtitle = fleetText('Turned off in Ground Control settings.');
+      statusLabel = t('groundControlValueOff', {}, 'Off');
+    } else {
+      subtitle = !connected && connDetail
+        ? connDetail
+        : fleetText('Settings, credentials and Native Dashboards.');
+      if (lastBackupAt > 0) {
+        statusLabel = t('fleetGcBackedUpTime', { time: ago(lastBackupAt) }, `Backed up ${ago(lastBackupAt)}`);
+        tone = connected ? 'ok' : '';
+      } else if (connected) {
+        statusLabel = t('groundControlValueOn', {}, 'On');
+        tone = 'ok';
+      } else {
+        statusLabel = connWord;
+        tone = connTone;
+      }
+    }
+  }
+  const row = infoRow(title, subtitle);
+  row.classList.add('setting-link');
+  row.querySelector('.name').append(' ', groundControlTag('fleet'));
+  const st = document.createElement('span');
+  st.className = 'fleet-status' + (tone ? ' ' + tone : '');
+  st.textContent = statusLabel;
+  const chev = document.createElement('span');
+  chev.className = 'chev';
+  chev.innerHTML = CHEVRON;
+  const trail = document.createElement('div');
+  trail.style.cssText = 'display:flex; align-items:center; gap:6px; flex:none; margin-left:auto;';
+  trail.append(st, chev);
+  row.appendChild(trail);
+  row.addEventListener('click', () => jumpToResult({
+    tab: 'groundcontrol',
+    key: targetKey,
+    sub: 'Fleet Management',
+  }));
+  return row;
 }
 
 /* ---- the banner on a follower's synced categories ---- */

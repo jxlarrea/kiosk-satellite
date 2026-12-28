@@ -30,17 +30,24 @@ void main() {
                 settingTitle(context, defs.screensaverDismissOnFace),
                 // In the Ground Control Vision Match group too.
                 settingTitle(context, defs.screensaverFaceWho),
+                const GroundControlTag(feature: 'fleet'),
               ],
             ),
           ),
         ),
       );
-      expect(find.text('GC'), findsNWidgets(2));
-      expect(find.byType(GroundControlTag), findsNWidgets(2));
+      expect(find.text('GC'), findsNWidgets(3));
+      expect(find.byType(GroundControlTag), findsNWidgets(3));
       await tester.tap(find.byType(GroundControlTag).first);
       await tester.pumpAndSettle();
       expect(find.text('A Ground Control setting'), findsOneWidget);
       expect(find.textContaining('Face Recognition'), findsOneWidget);
+      await tester.tap(find.text('Close'));
+      await tester.pumpAndSettle();
+      expect(find.byType(AlertDialog), findsNothing);
+      await tester.tap(find.byType(GroundControlTag).last);
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Fleet Management'), findsOneWidget);
       await tester.tap(find.text('Close'));
       await tester.pumpAndSettle();
       expect(find.byType(AlertDialog), findsNothing);

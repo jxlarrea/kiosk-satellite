@@ -74,5 +74,6 @@
   "settingGroundControlFleetSyncTitle": "Abilita sincronizzazione impostazioni",
   "settingGroundControlFleetSyncDescription": "Sincronizza impostazioni della flotta, profili, plugin e plance native tramite Ground Control in modo che i follower restino sincronizzati anche quando il kiosk leader è offline.",
   "settingGroundControlFleetBackupsTitle": "Abilita backup automatici",
-  "settingGroundControlFleetBackupsDescription": "Consente a Ground Control di eseguire il backup delle impostazioni, delle credenziali e delle plance native di questo kiosk secondo la pianificazione dei backup."
+  "settingGroundControlFleetBackupsDescription": "Consente a Ground Control di eseguire il backup delle impostazioni, delle credenziali e delle plance native di questo kiosk secondo la pianificazione dei backup.",
+  "groundControlTagFleet": "Questa impostazione richiede Kiosk Satellite Ground Control. Ground Control è un'app separata che viene eseguita su un computer di casa tua. L'impostazione usa Gestione flotta e viene mostrata solo quando Gestione flotta è attiva in Impostazioni > Ground Control > Gestione flotta."
 }

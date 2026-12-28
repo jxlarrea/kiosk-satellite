@@ -11,5 +11,11 @@
   "fleetLearnWhichSettingsSyncAndWhichDoNotIn": "Tudd meg, mely beállítások szinkronizálódnak és melyek nem, a ",
   "fleetFleetManagementDocumentation": "Flottakezelés dokumentációjában",
   "fleetMore": "Továbbiak",
-  "fleetSearchFollowers": "Azok a kioszkok, amelyeket ez vezet, az állapotuk és egy mód új hozzáadására."
+  "fleetSearchFollowers": "Azok a kioszkok, amelyeket ez vezet, az állapotuk és egy mód új hozzáadására.",
+  "fleetGroundControlFleetSync": "Ground Control flottaszinkronizálás",
+  "fleetGcSyncLeading": "A flotta szinkronizálása a Ground Controlon keresztül.",
+  "fleetGcSyncFollowing": "A Ground Controlon keresztül szinkronizálva, akkor is, ha a vezető offline állapotban van.",
+  "fleetGcSyncReady": "Kész a szinkronizálásra a Ground Controlon keresztül.",
+  "fleetGcBackupsSummary": "Beállítások, hitelesítő adatok és Natív vezérlőpultok.",
+  "fleetGcTurnedOff": "Kikapcsolva a Ground Control beállításaiban."
 }

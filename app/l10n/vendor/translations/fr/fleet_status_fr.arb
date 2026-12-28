@@ -66,5 +66,6 @@
   "fleetErrorOtherLeader": "Ce kiosque suit déjà un autre leader.",
   "fleetPluginsNames": "Plugins : {names}",
   "fleetCouldNotInstallNameReason": "Impossible d'installer {name} : {reason}",
-  "fleetReinstallNameOnThisKioskToSyncIt": "Réinstallez {name} sur ce kiosque pour le synchroniser"
+  "fleetReinstallNameOnThisKioskToSyncIt": "Réinstallez {name} sur ce kiosque pour le synchroniser",
+  "fleetGcBackedUpTime": "Sauvegardé {time}"
 }

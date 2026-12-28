@@ -66,5 +66,6 @@
   "fleetErrorOtherLeader": "Цей кіоск уже підпорядкований іншому головному пристрою.",
   "fleetPluginsNames": "Плагіни: {names}",
   "fleetCouldNotInstallNameReason": "Не вдалося встановити {name}: {reason}",
-  "fleetReinstallNameOnThisKioskToSyncIt": "Перевстановіть {name} на цьому кіоску, щоб синхронізувати його"
+  "fleetReinstallNameOnThisKioskToSyncIt": "Перевстановіть {name} на цьому кіоску, щоб синхронізувати його",
+  "fleetGcBackedUpTime": "Резервна копія {time}"
 }

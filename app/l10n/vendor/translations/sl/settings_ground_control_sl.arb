@@ -74,5 +74,6 @@
   "settingGroundControlFleetSyncTitle": "Omogoči sinhronizacijo nastavitev",
   "settingGroundControlFleetSyncDescription": "Sinhronizira nastavitve flote, profile, vtičnike in Izvorne nadzorne plošče prek strežnika Ground Control, tako da sledilci ostanejo sinhronizirani tudi, ko vodilni kiosk ni dosegljiv.",
   "settingGroundControlFleetBackupsTitle": "Omogoči samodejno varnostno kopiranje",
-  "settingGroundControlFleetBackupsDescription": "Dovoli strežniku Ground Control, da po svojem urniku varnostnega kopiranja ustvari varnostno kopijo nastavitev, poverilnic in Izvornih nadzornih plošč tega kioska."
+  "settingGroundControlFleetBackupsDescription": "Dovoli strežniku Ground Control, da po svojem urniku varnostnega kopiranja ustvari varnostno kopijo nastavitev, poverilnic in Izvornih nadzornih plošč tega kioska.",
+  "groundControlTagFleet": "Ta nastavitev zahteva aplikacijo Kiosk Satellite Ground Control. Ground Control je ločena aplikacija, ki deluje na računalniku v vašem domu. Nastavitev uporablja funkcijo Upravljanje flote in je prikazana samo, ko je funkcija Upravljanje flote vklopljena v razdelku Nastavitve > Ground Control > Upravljanje flote."
 }

@@ -8740,6 +8740,19 @@ const groundControlFleetBackups = SettingDef<bool>(
   dependsOn: 'ground_control.fleet_enabled',
 );
 
+/// When Ground Control last stored a configuration backup from this kiosk,
+/// milliseconds since the epoch, for the Ground Control Fleet Sync card.
+const groundControlLastBackupAt = SettingDef<num>(
+  key: 'ground_control.last_backup_at',
+  type: SettingType.number,
+  defaultValue: 0,
+  title: 'Last Ground Control backup',
+  description: 'Internal: when Ground Control last stored a backup.',
+  category: 'Ground Control',
+  hidden: true,
+  perDevice: true,
+);
+
 // Vision Match, with Ground Control: the camera's face and hand looks run on
 // Ground Control instead of this device, each feature by its own switch. The
 // camera and motion detection stay here, and motion still decides when a
@@ -18094,6 +18107,7 @@ const List<SettingDef<Object>> allSettings = [
   groundControlFleetEnabled,
   groundControlFleetSync,
   groundControlFleetBackups,
+  groundControlLastBackupAt,
   voiceWakeWordSensitivity,
   voiceWakeWordFineTune,
   voiceNoiseGate,

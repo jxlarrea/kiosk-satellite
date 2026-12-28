@@ -66,5 +66,6 @@
   "fleetErrorOtherLeader": "Ten kiosk podlega już innemu liderowi floty.",
   "fleetPluginsNames": "Wtyczki: {names}",
   "fleetCouldNotInstallNameReason": "Nie udało się zainstalować „{name}”: {reason}",
-  "fleetReinstallNameOnThisKioskToSyncIt": "Zainstaluj ponownie „{name}” na tym kiosku, aby włączyć synchronizację"
+  "fleetReinstallNameOnThisKioskToSyncIt": "Zainstaluj ponownie „{name}” na tym kiosku, aby włączyć synchronizację",
+  "fleetGcBackedUpTime": "Kopia zapasowa {time}"
 }

@@ -66,5 +66,6 @@
   "fleetErrorOtherLeader": "Dieser Kiosk folgt bereits einem anderen Leiter.",
   "fleetPluginsNames": "Plugins: {names}",
   "fleetCouldNotInstallNameReason": "{name} konnte nicht installiert werden: {reason}",
-  "fleetReinstallNameOnThisKioskToSyncIt": "Installiere {name} auf diesem Kiosk neu, um es zu synchronisieren"
+  "fleetReinstallNameOnThisKioskToSyncIt": "Installiere {name} auf diesem Kiosk neu, um es zu synchronisieren",
+  "fleetGcBackedUpTime": "Gesichert {time}"
 }

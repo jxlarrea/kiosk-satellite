@@ -422,6 +422,12 @@ late final _testMessages = <String, String Function(UiStrings)>{
       s.fleetFleetManagementDocumentation,
   'fleetMore': (s) => s.fleetMore,
   'fleetSearchFollowers': (s) => s.fleetSearchFollowers,
+  'fleetGroundControlFleetSync': (s) => s.fleetGroundControlFleetSync,
+  'fleetGcSyncLeading': (s) => s.fleetGcSyncLeading,
+  'fleetGcSyncFollowing': (s) => s.fleetGcSyncFollowing,
+  'fleetGcSyncReady': (s) => s.fleetGcSyncReady,
+  'fleetGcBackupsSummary': (s) => s.fleetGcBackupsSummary,
+  'fleetGcTurnedOff': (s) => s.fleetGcTurnedOff,
   'fleetAddAKiosk': (s) => s.fleetAddAKiosk,
   'fleetAddAKioskFollowerAcceptsOnScreenOrRemoteAdmin': (s) =>
       s.fleetAddAKioskFollowerAcceptsOnScreenOrRemoteAdmin,
@@ -2688,6 +2694,7 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'groundControlTagTitle': (s) => s.groundControlTagTitle,
   'groundControlTagVision': (s) => s.groundControlTagVision,
   'groundControlTagVoice': (s) => s.groundControlTagVoice,
+  'groundControlTagFleet': (s) => s.groundControlTagFleet,
   'settingVisionMatchLinkKioskPinDescription': (s) =>
       s.settingVisionMatchLinkKioskPinDescription,
   'settingVisionMatchLinkLockdownDescription': (s) =>

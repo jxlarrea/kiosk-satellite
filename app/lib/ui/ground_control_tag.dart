@@ -22,6 +22,9 @@ const _voicePath =
     '7.56 18.78,10.61 16.76,12.63L15.08,10.94C15.92,9.76 15.92,8.23 15.08,'
     '7.05L16.76,5.36M20.07,2C24,6.05 23.97,12.11 20.07,16L18.44,14.37C21.21,'
     '11.19 21.21,6.65 18.44,3.63L20.07,2Z';
+const _fleetPath =
+    'M17,16l-4-4V8.82C14.16,8.4,15,7.3,15,6c0-1.66-1.34-3-3-3S9,4.34,9,6c0,'
+    '1.3,0.84,2.4,2,2.82V12l-4,4H3v5h5v-3.05l4-4.2l4,4.2V21h5v-5H17z';
 
 /// The GC tag after the title of a setting outside Settings > Ground
 /// Control that only works with it ([SettingDef.groundControl]): the
@@ -54,7 +57,7 @@ class GroundControlTag extends StatelessWidget {
               children: [
                 SvgPicture.string(
                   '<svg viewBox="0 0 24 24"><path d="'
-                  '${feature == 'voice' ? _voicePath : faceRecognitionIconPath}"/></svg>',
+                  '${feature == 'voice' ? _voicePath : feature == 'fleet' ? _fleetPath : faceRecognitionIconPath}"/></svg>',
                   width: 14,
                   height: 14,
                   colorFilter: ColorFilter.mode(ink, BlendMode.srcIn),
@@ -87,7 +90,11 @@ Future<void> showGroundControlTagInfo(BuildContext context, String feature) {
     builder: (context) => AlertDialog(
       title: Text(t.groundControlTagTitle),
       content: Text(
-        feature == 'voice' ? t.groundControlTagVoice : t.groundControlTagVision,
+        switch (feature) {
+          'voice' => t.groundControlTagVoice,
+          'fleet' => t.groundControlTagFleet,
+          _ => t.groundControlTagVision,
+        },
       ),
       actions: [
         TextButton(

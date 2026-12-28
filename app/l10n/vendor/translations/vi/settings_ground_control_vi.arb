@@ -74,5 +74,6 @@
   "settingGroundControlFleetSyncTitle": "Bật Đồng bộ cài đặt",
   "settingGroundControlFleetSyncDescription": "Đồng bộ cài đặt đội thiết bị, hồ sơ, plugin và Bảng điều khiển gốc thông qua Ground Control để các thiết bị theo dõi luôn được đồng bộ ngay cả khi kiosk dẫn đầu ngoại tuyến.",
   "settingGroundControlFleetBackupsTitle": "Bật Sao lưu tự động",
-  "settingGroundControlFleetBackupsDescription": "Cho phép Ground Control sao lưu cài đặt, thông tin xác thực và Bảng điều khiển gốc của kiosk này theo lịch sao lưu."
+  "settingGroundControlFleetBackupsDescription": "Cho phép Ground Control sao lưu cài đặt, thông tin xác thực và Bảng điều khiển gốc của kiosk này theo lịch sao lưu.",
+  "groundControlTagFleet": "Cài đặt này cần Kiosk Satellite Ground Control. Ground Control là một ứng dụng riêng chạy trên máy tính trong nhà bạn. Cài đặt này sử dụng Quản lý đội thiết bị và chỉ hiển thị khi Quản lý đội thiết bị đang bật trong Cài đặt > Ground Control > Quản lý đội thiết bị."
 }

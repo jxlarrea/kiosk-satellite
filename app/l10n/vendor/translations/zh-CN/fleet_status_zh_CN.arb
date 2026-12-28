@@ -66,5 +66,6 @@
   "fleetErrorOtherLeader": "该 Kiosk 设备已在从其他主设备同步设置。",
   "fleetPluginsNames": "插件：{names}",
   "fleetCouldNotInstallNameReason": "无法安装 {name}：{reason}",
-  "fleetReinstallNameOnThisKioskToSyncIt": "请在此设备上重新安装 {name} 以进行同步"
+  "fleetReinstallNameOnThisKioskToSyncIt": "请在此设备上重新安装 {name} 以进行同步",
+  "fleetGcBackedUpTime": "已于 {time} 备份"
 }

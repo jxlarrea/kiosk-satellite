@@ -66,5 +66,6 @@
   "fleetErrorOtherLeader": "Этот киоск уже следует за другим ведущим.",
   "fleetPluginsNames": "Плагины: {names}",
   "fleetCouldNotInstallNameReason": "Не удалось установить {name}: {reason}",
-  "fleetReinstallNameOnThisKioskToSyncIt": "Переустановите {name} на этом киоске, чтобы синхронизировать его"
+  "fleetReinstallNameOnThisKioskToSyncIt": "Переустановите {name} на этом киоске, чтобы синхронизировать его",
+  "fleetGcBackedUpTime": "Резервная копия {time}"
 }

@@ -177,5 +177,11 @@ export const fleetTextMessageIds = {
   "Users & Roles": "usersTitle",
   "the default user and allowed users on a kiosk": "fleetUsersPerDeviceNote",
   "User Home Assistant tokens": "fleetUserHaTokens",
-  "User Music Assistant tokens": "fleetUserMaTokens"
+  "User Music Assistant tokens": "fleetUserMaTokens",
+  "Ground Control Fleet Sync": "fleetGroundControlFleetSync",
+  "Syncing this fleet through Ground Control.": "fleetGcSyncLeading",
+  "Synced through Ground Control, even when the leader is offline.": "fleetGcSyncFollowing",
+  "Ready to sync through Ground Control.": "fleetGcSyncReady",
+  "Settings, credentials and Native Dashboards.": "fleetGcBackupsSummary",
+  "Turned off in Ground Control settings.": "fleetGcTurnedOff"
 };

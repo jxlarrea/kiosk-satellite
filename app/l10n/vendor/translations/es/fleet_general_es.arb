@@ -11,5 +11,11 @@
   "fleetLearnWhichSettingsSyncAndWhichDoNotIn": "Consulta qué ajustes se sincronizan y cuáles no en la ",
   "fleetFleetManagementDocumentation": "documentación de gestión de flota",
   "fleetMore": "Más",
-  "fleetSearchFollowers": "Los kioskos que siguen a este, su estado y la opción de añadir uno."
+  "fleetSearchFollowers": "Los kioskos que siguen a este, su estado y la opción de añadir uno.",
+  "fleetGroundControlFleetSync": "Sincronización de flota de Ground Control",
+  "fleetGcSyncLeading": "Sincronizando esta flota mediante Ground Control.",
+  "fleetGcSyncFollowing": "Sincronizado mediante Ground Control, incluso cuando el líder está sin conexión.",
+  "fleetGcSyncReady": "Listo para sincronizar mediante Ground Control.",
+  "fleetGcBackupsSummary": "Ajustes, credenciales y paneles nativos.",
+  "fleetGcTurnedOff": "Desactivado en los ajustes de Ground Control."
 }

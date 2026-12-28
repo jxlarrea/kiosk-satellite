@@ -11,5 +11,11 @@
   "fleetLearnWhichSettingsSyncAndWhichDoNotIn": "Tìm hiểu cài đặt nào được đồng bộ và cài đặt nào không trong ",
   "fleetFleetManagementDocumentation": "Tài liệu Quản lý đội thiết bị",
   "fleetMore": "Thêm",
-  "fleetSearchFollowers": "Các kiosk mà thiết bị này dẫn đầu, trạng thái của chúng và cách thêm thiết bị mới."
+  "fleetSearchFollowers": "Các kiosk mà thiết bị này dẫn đầu, trạng thái của chúng và cách thêm thiết bị mới.",
+  "fleetGroundControlFleetSync": "Đồng bộ đội thiết bị Ground Control",
+  "fleetGcSyncLeading": "Đang đồng bộ đội thiết bị này qua Ground Control.",
+  "fleetGcSyncFollowing": "Được đồng bộ qua Ground Control, ngay cả khi thiết bị dẫn đầu ngoại tuyến.",
+  "fleetGcSyncReady": "Sẵn sàng đồng bộ qua Ground Control.",
+  "fleetGcBackupsSummary": "Cài đặt, thông tin xác thực và Bảng điều khiển gốc.",
+  "fleetGcTurnedOff": "Đã tắt trong cài đặt Ground Control."
 }

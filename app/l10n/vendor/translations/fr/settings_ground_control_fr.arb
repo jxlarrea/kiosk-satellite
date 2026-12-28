@@ -74,5 +74,6 @@
   "settingGroundControlFleetSyncTitle": "Activer la synchronisation des paramètres",
   "settingGroundControlFleetSyncDescription": "Synchroniser les paramètres de flotte, les profils, les extensions et les tableaux de bord natifs via Ground Control afin que les suiveurs restent synchronisés même lorsque le kiosque chef de file est hors ligne.",
   "settingGroundControlFleetBackupsTitle": "Activer les sauvegardes automatiques",
-  "settingGroundControlFleetBackupsDescription": "Autoriser Ground Control à sauvegarder les paramètres, les identifiants et les tableaux de bord natifs de ce kiosque selon sa planification."
+  "settingGroundControlFleetBackupsDescription": "Autoriser Ground Control à sauvegarder les paramètres, les identifiants et les tableaux de bord natifs de ce kiosque selon sa planification.",
+  "groundControlTagFleet": "Ce paramètre nécessite Kiosk Satellite Ground Control. Ground Control est une application distincte qui tourne sur un ordinateur de votre maison. Le paramètre utilise Gestion de flotte et ne s'affiche que lorsque Gestion de flotte est activée dans Paramètres > Ground Control > Gestion de flotte."
 }

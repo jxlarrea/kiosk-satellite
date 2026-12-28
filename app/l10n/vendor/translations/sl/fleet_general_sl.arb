@@ -11,5 +11,11 @@
   "fleetLearnWhichSettingsSyncAndWhichDoNotIn": "Katere nastavitve se sinhronizirajo in katere ne, je opisano tukaj: ",
   "fleetFleetManagementDocumentation": "Dokumentacija za upravljanje flote",
   "fleetMore": "Več",
-  "fleetSearchFollowers": "Kioski, ki jih ta kiosk vodi, njihovo stanje in možnost dodajanja novega."
+  "fleetSearchFollowers": "Kioski, ki jih ta kiosk vodi, njihovo stanje in možnost dodajanja novega.",
+  "fleetGroundControlFleetSync": "Sinhronizacija flote Ground Control",
+  "fleetGcSyncLeading": "Sinhroniziranje te flote prek strežnika Ground Control.",
+  "fleetGcSyncFollowing": "Sinhronizirano prek strežnika Ground Control, tudi ko vodilni kiosk ni dosegljiv.",
+  "fleetGcSyncReady": "Pripravljeno za sinhronizacijo prek strežnika Ground Control.",
+  "fleetGcBackupsSummary": "Nastavitve, poverilnice in Izvorne nadzorne plošče.",
+  "fleetGcTurnedOff": "Izklopljeno v nastavitvah Ground Control."
 }
