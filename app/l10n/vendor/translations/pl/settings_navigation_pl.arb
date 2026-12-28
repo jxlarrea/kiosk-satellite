@@ -508,6 +508,7 @@
   "nativeDashboardsTimerMinutes": "{count} min",
   "nativeDashboardsTimerHours": "{count} godz.",
   "nativeDashboardsLibraryButton": "Przycisk biblioteki muzycznej",
+  "nativeDashboardsSourceButton": "Przycisk źródła",
   "nativeDashboardsKioskPlayer": "Odtwarzacz tego kiosku",
   "nativeDashboardsKioskPlayerHint": "Odtwarzacz, który pokazuje ekran „Teraz odtwarzane” na tym kiosku.",
   "nativeDashboardsFitContent": "Dopasuj do zawartości",

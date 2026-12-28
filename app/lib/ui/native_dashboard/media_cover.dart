@@ -251,7 +251,7 @@ class PlayerCover extends StatelessWidget {
     required this.progress,
     required this.onTap,
     required this.onHold,
-    this.power,
+    this.buttons = const [],
   });
 
   final CardScope scope;
@@ -277,9 +277,23 @@ class PlayerCover extends StatelessWidget {
   final Widget? progress;
   final VoidCallback? onTap;
   final VoidCallback? onHold;
-  final Widget? power;
+
+  /// The round buttons in the top right corner, the power button last.
+  final List<Widget> buttons;
 
   DashboardMetrics get m => scope.metrics;
+
+  /// How wide [buttons] are, 0 with none.
+  double get _buttonsWidth => buttons.isEmpty
+      ? 0
+      : buttons.length * MiniPlayerSizes(m).controls +
+            (buttons.length - 1) * m.gap;
+
+  /// Whether the icon in place of an artwork has room beside the words and
+  /// [buttons]. It makes way for the words where two buttons are too wide.
+  bool get _glyphFits =>
+      buttons.length < 2 ||
+      size.width - _buttonsWidth - size.height * .74 >= size.width * .4;
 
   /// Whether the artwork stands at the side of the words at [size]: a card
   /// of three rows across a section, on a phone too.
@@ -332,13 +346,17 @@ class PlayerCover extends StatelessWidget {
               child: InkWell(onTap: onTap, onLongPress: onHold),
             ),
           ),
-        if (power != null)
+        if (buttons.isNotEmpty)
           Positioned(
             top: _oneRow
                 ? (size.height - MiniPlayerSizes(m).controls) / 2
                 : edge,
             right: edge,
-            child: power!,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              spacing: m.gap,
+              children: buttons,
+            ),
           ),
       ],
     );
@@ -513,11 +531,11 @@ class PlayerCover extends StatelessWidget {
             width: h,
             child: _picture(art.picture),
           )
-        else if (!loading)
+        else if (!loading && _glyphFits)
           Positioned(
             top: 0,
-            // Beside the power button rather than under it.
-            right: power == null ? 0 : MiniPlayerSizes(m).controls,
+            // Beside the buttons rather than under them.
+            right: _buttonsWidth,
             bottom: 0,
             width: h,
             child: Center(
@@ -528,12 +546,13 @@ class PlayerCover extends StatelessWidget {
           left: m.pad,
           top: top,
           right: math.max(
-            // The icon in place of an artwork makes way for the button.
-            h * .74 +
-                (power == null || art != null
-                    ? 0
-                    : MiniPlayerSizes(m).controls),
-            power == null ? 0 : MiniPlayerSizes(m).controls + 2 * m.inset,
+            // The icon in place of an artwork makes way for the buttons.
+            art != null
+                ? h * .74
+                : _glyphFits
+                ? h * .74 + _buttonsWidth
+                : 0,
+            buttons.isEmpty ? 0 : _buttonsWidth + 2 * m.inset,
           ),
           bottom: top + MiniPlayerSizes(m).bar,
           child: Column(
@@ -754,21 +773,22 @@ class PlayerCover extends StatelessWidget {
     );
     final head = _marked(Icons.speaker_outlined, player, m.state, t.muted);
     if (across) {
-      // Beside the power button rather than under it.
-      final right =
-          h * .12 + (power == null ? 0 : MiniPlayerSizes(m).controls + m.inset);
+      // Beside the buttons rather than under them.
+      final right = h * .12 + (buttons.isEmpty ? 0 : _buttonsWidth + m.inset);
+      final glyph = _glyphFits ? h * .62 : 0.0;
       return Stack(
         children: [
-          Positioned(
-            top: 0,
-            bottom: 0,
-            right: right,
-            child: Center(child: _glyph(h * .62, faded)),
-          ),
+          if (_glyphFits)
+            Positioned(
+              top: 0,
+              bottom: 0,
+              right: right,
+              child: Center(child: _glyph(glyph, faded)),
+            ),
           Positioned(
             left: m.pad,
             top: top,
-            right: right + h * .62 + m.gap,
+            right: right + glyph + m.gap,
             bottom: top,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

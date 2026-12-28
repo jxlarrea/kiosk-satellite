@@ -508,6 +508,7 @@
   "nativeDashboardsTimerMinutes": "{count} 分钟",
   "nativeDashboardsTimerHours": "{count} 小时",
   "nativeDashboardsLibraryButton": "音乐库按钮",
+  "nativeDashboardsSourceButton": "来源按钮",
   "nativeDashboardsKioskPlayer": "此 Kiosk 的播放器",
   "nativeDashboardsKioskPlayerHint": "此 Kiosk 上“正在播放”显示的播放器。",
   "nativeDashboardsFitContent": "适应内容",

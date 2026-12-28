@@ -508,6 +508,7 @@
   "nativeDashboardsTimerMinutes": "{count} perc",
   "nativeDashboardsTimerHours": "{count} ó",
   "nativeDashboardsLibraryButton": "Zenei könyvtár gomb",
+  "nativeDashboardsSourceButton": "Forrás gomb",
   "nativeDashboardsKioskPlayer": "Ennek a kioszknak a lejátszója",
   "nativeDashboardsKioskPlayerHint": "A lejátszó, amelyet a Most szól mutat ezen a kioszkon.",
   "nativeDashboardsFitContent": "Illesztés a tartalomhoz",

@@ -51178,6 +51178,19 @@
       ]
     }
   },
+  "nativeDashboardsSourceButton": "Bouton de la source",
+  "@nativeDashboardsSourceButton": {
+    "context": "Native Dashboards:Editor",
+    "description": "Setting of the Mini media player card: shows a button that lists the sources of the Home Assistant media player, such as the inputs of a TV or a receiver.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
   "nativeDashboardsKioskPlayer": "Lecteur de ce kiosque",
   "@nativeDashboardsKioskPlayer": {
     "context": "Native Dashboards:Editor",

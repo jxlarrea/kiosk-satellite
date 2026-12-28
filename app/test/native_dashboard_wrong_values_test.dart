@@ -596,6 +596,7 @@ final _samples = <String, Map<String, Object?>>{
     'show_controls': true,
     'show_volume': true,
     'show_library': true,
+    'show_source': true,
     'show_power': true,
     'tap_action': {'action': 'none'},
     'hold_action': {'action': 'more-info'},

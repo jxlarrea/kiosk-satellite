@@ -508,6 +508,7 @@
   "nativeDashboardsTimerMinutes": "{count} phút",
   "nativeDashboardsTimerHours": "{count} giờ",
   "nativeDashboardsLibraryButton": "Nút Thư viện nhạc",
+  "nativeDashboardsSourceButton": "Nút chọn nguồn phát",
   "nativeDashboardsKioskPlayer": "Trình phát của kiosk này",
   "nativeDashboardsKioskPlayerHint": "Trình phát mà Đang phát hiển thị trên kiosk này.",
   "nativeDashboardsFitContent": "Vừa khít nội dung",

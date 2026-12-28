@@ -1928,6 +1928,15 @@ List<SettingGroup> cardSettings(
             ),
         ],
       ],
+      // The button that lists a Home Assistant media player's sources,
+      // where it has some. The kiosk's own player has none.
+      if (textOf(card['entity']) != null)
+        toggle(
+          'show_source',
+          l.nativeDashboardsSourceButton,
+          on: card['show_source'] == true,
+          store: (v) => v ? true : null,
+        ),
       // A Home Assistant media player's power button, where it can be
       // turned on or off. The kiosk's own player has no power to switch.
       // Over the artwork of the other layouts it is one to ask for.

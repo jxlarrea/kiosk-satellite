@@ -508,6 +508,7 @@
   "nativeDashboardsTimerMinutes": "{count} Min.",
   "nativeDashboardsTimerHours": "{count} Std.",
   "nativeDashboardsLibraryButton": "Schaltfläche für die Musikbibliothek",
+  "nativeDashboardsSourceButton": "Schaltfläche für die Quelle",
   "nativeDashboardsKioskPlayer": "Player dieses Kiosks",
   "nativeDashboardsKioskPlayerHint": "Der Player, den „Jetzt läuft“ auf diesem Kiosk anzeigt.",
   "nativeDashboardsFitContent": "An Inhalt anpassen",

@@ -1082,6 +1082,7 @@ final Map<String, Map<String, Field>> cardFields = {
     'show_controls': _flag,
     'show_volume': _flag,
     'show_library': _flag,
+    'show_source': _flag,
     'show_power': _flag,
     ..._tapAndHold,
   },

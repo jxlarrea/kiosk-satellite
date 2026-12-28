@@ -10,6 +10,8 @@ import '../../l10n/messages.dart';
 import '../../managers/native_dashboards/dashboard_media.dart';
 import '../../managers/native_dashboards/dashboard_model.dart';
 import '../../managers/native_dashboards/entity_store.dart';
+import '../../managers/native_dashboards/native_dashboard_manager.dart'
+    show TouchFeedback;
 import '../../managers/sendspin/ha_remote_player.dart';
 import 'card_picture.dart' show allowAnimatedImage;
 import 'dashboard_cards.dart';
@@ -55,6 +57,21 @@ double miniPlayerHeight(DashboardCard card, double width, DashboardMetrics m) {
   return card.config['show_controls'] == false ? z.bareHeight : z.height;
 }
 
+/// The sources the Home Assistant media player [s] can switch to, such as
+/// the inputs of a TV, in its own order. Empty for one that takes none.
+List<String> playerSources(EntityState? s) {
+  if (s == null ||
+      s.unavailable ||
+      (s.supportedFeatures ?? 0) & HaRemotePlayer.featureSelectSource == 0) {
+    return const [];
+  }
+  return {
+    if (s.attributes['source_list'] case final List list)
+      for (final source in list)
+        if (source is String && source.trim().isNotEmpty) source,
+  }.toList();
+}
+
 /// The kiosk's own player as a card, as the floating player shows it: the
 /// square artwork beside the title, the artist and the speaker it plays
 /// on, and with mini-media-player's `artwork: cover` the artwork over the
@@ -71,7 +88,10 @@ double miniPlayerHeight(DashboardCard card, double width, DashboardMetrics m) {
 /// Library button stays hidden, since the library plays on the kiosk's
 /// player. A player Home Assistant can turn on or off gets a power button
 /// in the card's top right corner (`show_power`), lit while it is on. A
-/// player that is on with no track keeps play and its volume.
+/// player that is on with no track keeps play and its volume. With
+/// `show_source` a player with sources, such as a TV or a receiver, gets a
+/// button that lists them, at the end of the controls or beside the power
+/// button where there are none.
 ///
 /// With `show_controls` off it is only the artwork and the track, with no
 /// row under them. Its `layout` can also be `cover` or `poster`, which
@@ -209,6 +229,27 @@ class _MiniMediaPlayerCardState extends State<MiniMediaPlayerCard> {
         'target': {'entity_id': widget.card.entity},
         'data': data,
       });
+
+  /// Opens the list of [sources] beside the button of [context], the one
+  /// [current] checked, and switches the player to the one tapped. The one
+  /// it is on is sent too, since not every player knows its own source.
+  Future<void> _pickSource(
+    BuildContext context,
+    List<String> sources,
+    String? current,
+  ) async {
+    final scope = widget.scope;
+    final picked = await showSkinMenu(
+      context,
+      scope,
+      options: sources,
+      current: current,
+      alignRight: true,
+    );
+    if (picked == null || !mounted) return;
+    scope.feedback(TouchFeedback.tap);
+    await _call('select_source', {'source': picked});
+  }
 
   @override
   void dispose() {
@@ -424,6 +465,13 @@ class _MiniMediaPlayerCardState extends State<MiniMediaPlayerCard> {
         : !off && features & HaRemotePlayer.featureTurnOff != 0
         ? 'turn_off'
         : null;
+    final sources = ha && config['show_source'] == true
+        ? playerSources(entity)
+        : const <String>[];
+    final source = switch (entity?.attributes['source']) {
+      final String s when s.isNotEmpty => s,
+      _ => null,
+    };
     final ctl = t.controls;
     final art = _art;
     // mini-media-player's artwork: cover lays it over the whole card as
@@ -491,6 +539,7 @@ class _MiniMediaPlayerCardState extends State<MiniMediaPlayerCard> {
       String label,
       VoidCallback? onTap, {
       bool? lit,
+      String? value,
     }) {
       final size = Size.square(z.controls);
       final on = lit ?? false;
@@ -513,6 +562,7 @@ class _MiniMediaPlayerCardState extends State<MiniMediaPlayerCard> {
         button: true,
         toggled: lit,
         label: label,
+        value: value,
         child: SizedBox.fromSize(
           size: size,
           child: LiftedControl(
@@ -550,6 +600,16 @@ class _MiniMediaPlayerCardState extends State<MiniMediaPlayerCard> {
           : scope.manager.serviceName('media_player', 'turn_off', 'Turn off'),
       powerAction == null ? null : () => unawaited(_call(powerAction)),
       lit: !asleep,
+    );
+
+    // Its own context, for the list to open beside it.
+    Widget sourceButton() => Builder(
+      builder: (context) => button(
+        Icons.input,
+        scope.manager.attributeName('media_player', 'source', 'Source'),
+        () => unawaited(_pickSource(context, sources, source)),
+        value: source,
+      ),
     );
 
     if (layout != null) {
@@ -601,13 +661,20 @@ class _MiniMediaPlayerCardState extends State<MiniMediaPlayerCard> {
                     ),
               onTap: tap,
               onHold: hold,
-              power: power ? powerButton() : null,
+              buttons: [
+                if (sources.isNotEmpty) sourceButton(),
+                if (power) powerButton(),
+              ],
             );
           },
         ),
       );
     }
 
+    final corner = [
+      if (!controls && sources.isNotEmpty) sourceButton(),
+      if (power) powerButton(),
+    ];
     final content = Padding(
       // With no card the room over the artwork is spare, so half of it goes
       // between the controls and the progress.
@@ -623,193 +690,240 @@ class _MiniMediaPlayerCardState extends State<MiniMediaPlayerCard> {
         children: [
           SizedBox(
             height: z.art,
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: _TrackTouch(
-                    // The card under it takes the touches then.
-                    through: ownTap,
-                    onTap: tap,
-                    onHold: hold,
-                    child: Row(
-                      children: [
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(
-                            (m.radius * .6).clamp(4, 14),
-                          ),
-                          child: SizedBox.square(
-                            dimension: z.art,
-                            child: art != null
-                                ? allowAnimatedImage(
-                                    context,
-                                    Image(
-                                      image: resizedMemoryImage(
-                                        art,
-                                        width: cache,
-                                      ),
-                                      fit: BoxFit.cover,
-                                      gaplessPlayback: true,
-                                    ),
-                                  )
-                                : ColoredBox(
-                                    color: t.box,
-                                    child: Icon(
-                                      Icons.music_note,
-                                      size: z.art * .45,
-                                      color: t.muted,
-                                    ),
-                                  ),
-                          ),
-                        ),
-                        SizedBox(width: m.inset),
-                        Expanded(
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                now == null ? l.libraryNothingPlaying : title,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: now == null
-                                    ? scope.bodyText.copyWith(color: muted)
-                                    : scope.titleText.copyWith(color: text),
+            child: LayoutBuilder(
+              builder: (context, box) {
+                final stacked =
+                    corner.length > 1 &&
+                    box.maxWidth - z.art - m.inset - 2 * (z.controls + m.gap) <
+                        z.art;
+                return Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: _TrackTouch(
+                        // The card under it takes the touches then.
+                        through: ownTap,
+                        onTap: tap,
+                        onHold: hold,
+                        child: Row(
+                          children: [
+                            ClipRRect(
+                              borderRadius: BorderRadius.circular(
+                                (m.radius * .6).clamp(4, 14),
                               ),
-                              if (artist.isNotEmpty) ...[
-                                const SizedBox(height: 3),
-                                Text(
-                                  artist,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: scope.secondaryText.copyWith(
-                                    color: muted,
-                                  ),
-                                ),
-                              ],
-                              if (player.isNotEmpty) ...[
-                                const SizedBox(height: 3),
-                                Row(
-                                  children: [
-                                    Icon(
-                                      Icons.speaker_outlined,
-                                      size: m.state + 2,
-                                      color: muted,
-                                    ),
-                                    const SizedBox(width: 4),
-                                    Flexible(
-                                      child: Text(
-                                        player,
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: scope.secondaryText.copyWith(
-                                          color: muted,
+                              child: SizedBox.square(
+                                dimension: z.art,
+                                child: art != null
+                                    ? allowAnimatedImage(
+                                        context,
+                                        Image(
+                                          image: resizedMemoryImage(
+                                            art,
+                                            width: cache,
+                                          ),
+                                          fit: BoxFit.cover,
+                                          gaplessPlayback: true,
                                         ),
+                                      )
+                                    : ColoredBox(
+                                        color: t.box,
+                                        child: Icon(
+                                          Icons.music_note,
+                                          size: z.art * .45,
+                                          color: t.muted,
+                                        ),
+                                      ),
+                              ),
+                            ),
+                            SizedBox(width: m.inset),
+                            Expanded(
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    now == null
+                                        ? l.libraryNothingPlaying
+                                        : title,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: now == null
+                                        ? scope.bodyText.copyWith(color: muted)
+                                        : scope.titleText.copyWith(color: text),
+                                  ),
+                                  if (artist.isNotEmpty) ...[
+                                    const SizedBox(height: 3),
+                                    Text(
+                                      artist,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: scope.secondaryText.copyWith(
+                                        color: muted,
                                       ),
                                     ),
                                   ],
-                                ),
-                              ],
-                            ],
-                          ),
+                                  if (player.isNotEmpty) ...[
+                                    const SizedBox(height: 3),
+                                    Row(
+                                      children: [
+                                        Icon(
+                                          Icons.speaker_outlined,
+                                          size: m.state + 2,
+                                          color: muted,
+                                        ),
+                                        const SizedBox(width: 4),
+                                        Flexible(
+                                          child: Text(
+                                            player,
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: scope.secondaryText.copyWith(
+                                              color: muted,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ],
+                                ],
+                              ),
+                            ),
+                          ],
                         ),
-                      ],
+                      ),
                     ),
-                  ),
-                ),
-                // The power button in the card's top right corner.
-                if (power) ...[SizedBox(width: m.gap), powerButton()],
-              ],
+                    // The power button in the card's top right corner. With no
+                    // controls to end, the sources go beside it, or under it
+                    // where the two would leave the title no room.
+                    if (corner.isNotEmpty) ...[
+                      SizedBox(width: m.gap),
+                      Flex(
+                        direction: stacked ? Axis.vertical : Axis.horizontal,
+                        mainAxisSize: MainAxisSize.min,
+                        spacing: stacked
+                            ? math.min(m.gap, z.art - 2 * z.controls)
+                            : m.gap,
+                        children: stacked ? corner.reversed.toList() : corner,
+                      ),
+                    ],
+                  ],
+                );
+              },
             ),
           ),
           if (controls) SizedBox(height: z.controlsGap),
           if (controls)
             SizedBox(
               height: z.controls,
-              child: Row(
-                children: [
-                  button(
-                    Icons.skip_previous,
-                    l.mediaPreviousTrack,
-                    has('previous')
-                        ? () => unawaited(control('previous'))
-                        : null,
-                  ),
-                  SizedBox(width: m.gap),
-                  button(
-                    playing ? Icons.pause : Icons.play_arrow,
-                    playing ? l.mediaPause : l.mediaPlay,
-                    has(playing ? 'pause' : 'play')
-                        ? () => unawaited(control(playing ? 'pause' : 'play'))
-                        : null,
-                  ),
-                  SizedBox(width: m.gap),
-                  button(
-                    Icons.skip_next,
-                    l.mediaNextTrack,
-                    has('next') ? () => unawaited(control('next')) : null,
-                  ),
-                  SizedBox(width: mutes ? m.gap : m.inset),
-                  // The speaker mutes and unmutes, as the one beside the
-                  // Now Playing view's volume.
-                  if (mutes)
-                    Semantics(
-                      button: true,
-                      label: silenced ? l.mediaUnmute : l.mediaMute,
-                      child: InkResponse(
-                        onTap: scope.tapped(
+              child: LayoutBuilder(
+                builder: (context, box) {
+                  // A card too narrow for all of them keeps the button at
+                  // the end, and the volume makes way for it.
+                  final end = sources.isNotEmpty || library;
+                  final plain =
+                      3 * z.controls +
+                      2 * m.gap +
+                      (end ? m.inset + z.controls : 0);
+                  final spare = box.maxWidth - plain;
+                  final mute = mutes && (!end || spare >= m.gap + z.controls);
+                  final slider =
+                      volume &&
+                      (!end ||
+                          spare >= (mute ? m.gap + z.controls : m.inset) + 24);
+                  final apart = !end || spare >= m.inset
+                      ? m.inset
+                      : math.max(0.0, (spare + m.inset) / 2);
+                  return Row(
+                    children: [
+                      button(
+                        Icons.skip_previous,
+                        l.mediaPreviousTrack,
+                        has('previous')
+                            ? () => unawaited(control('previous'))
+                            : null,
+                      ),
+                      SizedBox(width: m.gap),
+                      button(
+                        playing ? Icons.pause : Icons.play_arrow,
+                        playing ? l.mediaPause : l.mediaPlay,
+                        has(playing ? 'pause' : 'play')
+                            ? () =>
+                                  unawaited(control(playing ? 'pause' : 'play'))
+                            : null,
+                      ),
+                      SizedBox(width: m.gap),
+                      button(
+                        Icons.skip_next,
+                        l.mediaNextTrack,
+                        has('next') ? () => unawaited(control('next')) : null,
+                      ),
+                      SizedBox(width: mute ? m.gap : apart),
+                      // The speaker mutes and unmutes, as the one beside the
+                      // Now Playing view's volume.
+                      if (mute)
+                        Semantics(
+                          button: true,
+                          label: silenced ? l.mediaUnmute : l.mediaMute,
+                          child: InkResponse(
+                            onTap: scope.tapped(
+                              () => unawaited(
+                                ha
+                                    ? _call('volume_mute', {
+                                        'is_volume_muted': !silenced,
+                                      })
+                                    : media!.toggleMute().then((_) {
+                                        if (mounted) setState(() {});
+                                      }),
+                              ),
+                            ),
+                            radius: z.controls * .55,
+                            child: SizedBox.square(
+                              dimension: z.controls,
+                              child: Icon(
+                                silenced
+                                    ? Icons.volume_off_rounded
+                                    : Icons.volume_up_rounded,
+                                size: z.controls * .6,
+                                color: muted,
+                              ),
+                            ),
+                          ),
+                        ),
+                      Expanded(
+                        child: slider
+                            ? _VolumeSlider(
+                                value:
+                                    _volume ??
+                                    (volumeLevel ?? 0).toDouble().clamp(0, 100),
+                                track: track,
+                                fill: fill,
+                                knob: knob,
+                                label: l.mediaVolume,
+                                onChanged: _setVolume,
+                                onEnd: (v) => _setVolume(v, last: true),
+                              )
+                            : const SizedBox(),
+                      ),
+                      if (sources.isNotEmpty) ...[
+                        SizedBox(width: apart),
+                        sourceButton(),
+                      ],
+                      if (library) ...[
+                        SizedBox(width: apart),
+                        button(
+                          Icons.library_music_outlined,
+                          l.libraryTitle,
                           () => unawaited(
-                            ha
-                                ? _call('volume_mute', {
-                                    'is_volume_muted': !silenced,
-                                  })
-                                : media!.toggleMute().then((_) {
-                                    if (mounted) setState(() {});
-                                  }),
+                            scope.run(const {
+                              'action': 'navigate',
+                              'navigation_path': 'ks://music-library',
+                            }),
                           ),
                         ),
-                        radius: z.controls * .55,
-                        child: SizedBox.square(
-                          dimension: z.controls,
-                          child: Icon(
-                            silenced
-                                ? Icons.volume_off_rounded
-                                : Icons.volume_up_rounded,
-                            size: z.controls * .6,
-                            color: muted,
-                          ),
-                        ),
-                      ),
-                    ),
-                  Expanded(
-                    child: volume
-                        ? _VolumeSlider(
-                            value:
-                                _volume ??
-                                (volumeLevel ?? 0).toDouble().clamp(0, 100),
-                            track: track,
-                            fill: fill,
-                            knob: knob,
-                            label: l.mediaVolume,
-                            onChanged: _setVolume,
-                            onEnd: (v) => _setVolume(v, last: true),
-                          )
-                        : const SizedBox(),
-                  ),
-                  if (library) ...[
-                    SizedBox(width: m.inset),
-                    button(
-                      Icons.library_music_outlined,
-                      l.libraryTitle,
-                      () => unawaited(
-                        scope.run(const {
-                          'action': 'navigate',
-                          'navigation_path': 'ks://music-library',
-                        }),
-                      ),
-                    ),
-                  ],
-                ],
+                      ],
+                    ],
+                  );
+                },
               ),
             ),
         ],

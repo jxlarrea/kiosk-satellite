@@ -508,6 +508,7 @@
   "nativeDashboardsTimerMinutes": "{count} min",
   "nativeDashboardsTimerHours": "{count} h",
   "nativeDashboardsLibraryButton": "Botón de la biblioteca musical",
+  "nativeDashboardsSourceButton": "Botón de fuente",
   "nativeDashboardsKioskPlayer": "Reproductor de este kiosko",
   "nativeDashboardsKioskPlayerHint": "El reproductor que muestra Reproduciendo Ahora en este kiosko.",
   "nativeDashboardsFitContent": "Ajustar al contenido",

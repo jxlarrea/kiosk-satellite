@@ -508,6 +508,7 @@
   "nativeDashboardsTimerMinutes": "{count} min",
   "nativeDashboardsTimerHours": "{count} u",
   "nativeDashboardsLibraryButton": "Knop voor muziekbibliotheek",
+  "nativeDashboardsSourceButton": "Knop voor bron",
   "nativeDashboardsKioskPlayer": "Speler van deze kiosk",
   "nativeDashboardsKioskPlayerHint": "De speler die Speelt nu op deze kiosk toont.",
   "nativeDashboardsFitContent": "Passend bij inhoud",

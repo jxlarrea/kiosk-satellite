@@ -508,6 +508,7 @@
   "nativeDashboardsTimerMinutes": "{count} хв",
   "nativeDashboardsTimerHours": "{count} год",
   "nativeDashboardsLibraryButton": "Кнопка музичної бібліотеки",
+  "nativeDashboardsSourceButton": "Кнопка джерела",
   "nativeDashboardsKioskPlayer": "Плеєр цього кіоску",
   "nativeDashboardsKioskPlayerHint": "Плеєр, який показує режим «Зараз грає» на цьому кіоску.",
   "nativeDashboardsFitContent": "За вмістом",

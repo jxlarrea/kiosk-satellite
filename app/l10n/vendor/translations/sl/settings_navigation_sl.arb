@@ -508,6 +508,7 @@
   "nativeDashboardsTimerMinutes": "{count} min",
   "nativeDashboardsTimerHours": "{count} h",
   "nativeDashboardsLibraryButton": "Gumb »Glasbena knjižnica«",
+  "nativeDashboardsSourceButton": "Gumb za vir",
   "nativeDashboardsKioskPlayer": "Predvajalnik tega kioska",
   "nativeDashboardsKioskPlayerHint": "Predvajalnik, ki ga na tem kiosku prikazuje »Zdaj se predvaja«.",
   "nativeDashboardsFitContent": "Prilagodi vsebini",

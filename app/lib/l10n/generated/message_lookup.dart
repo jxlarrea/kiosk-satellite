@@ -4203,6 +4203,7 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'nativeDashboardsTimerInput': (s) => s.nativeDashboardsTimerInput,
   'nativeDashboardsTimerKeypad': (s) => s.nativeDashboardsTimerKeypad,
   'nativeDashboardsLibraryButton': (s) => s.nativeDashboardsLibraryButton,
+  'nativeDashboardsSourceButton': (s) => s.nativeDashboardsSourceButton,
   'nativeDashboardsKioskPlayer': (s) => s.nativeDashboardsKioskPlayer,
   'nativeDashboardsKioskPlayerHint': (s) => s.nativeDashboardsKioskPlayerHint,
   'nativeDashboardsFitContent': (s) => s.nativeDashboardsFitContent,
