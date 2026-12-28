@@ -32,9 +32,9 @@ public interface PluginHost {
         default void onClosed(String reason) {}
     }
 
-    /** SDK 1, host.read, host.control or screensaver.mode. Asynchronous documented KS commands. */
+    /** SDK 1, host.read, host.control, screensaver.mode or voice.speak. Asynchronous documented KS commands. */
     default void executeCommand(String command, Map<String, Object> arguments, CommandCallback callback) { throw new UnsupportedOperationException("SDK 1 required"); }
-    /** SDK 1, host.read. Events arrive through onEvent("ks." + event, payload). */
+    /** SDK 1, host.read or voice.speak. Events arrive through onEvent("ks." + event, payload). */
     default void subscribe(String event) { throw new UnsupportedOperationException("SDK 1 required"); }
     /** SDK 1. Stop observing an event. All subscriptions end with the session. */
     default void unsubscribe(String event) { throw new UnsupportedOperationException("SDK 1 required"); }

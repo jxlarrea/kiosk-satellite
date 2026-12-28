@@ -405,8 +405,9 @@ class PluginBridge(private val context: Context, messenger: BinaryMessenger) {
                 log("Changed the $namespace setting $key to ${value.take(200)} with device owner access")
             }
             override fun executeCommand(command: String, arguments: Map<String, Any>, callback: PluginHost.CommandCallback) {
-                check(alive.get() && manifest.capabilities.any { it == "host.read" || it == "host.control" || it == "screensaver.mode" || it == "screensaver" }) { "Host capability is required" }
-                require(command.length in 1..80 && arguments.size <= 2 && arguments.all { it.key.length <= 32 && (it.value is Boolean || (it.value is String && (it.value as String).length <= 2048)) }) { "Invalid host request" }
+                check(alive.get() && manifest.capabilities.any { it == "host.read" || it == "host.control" || it == "screensaver.mode" || it == "screensaver" || it == "voice.speak" }) { "Host capability is required" }
+                val maxArgs = if (command == "speak") 4 else 2
+                require(command.length in 1..80 && arguments.size <= maxArgs && arguments.all { it.key.length <= 32 && (it.value is Boolean || (it.value is String && (it.value as String).length <= 2048)) }) { "Invalid host request" }
                 commandBudget.acquire()
                 val copied = HashMap(arguments)
                 val completed = AtomicBoolean(false)
@@ -585,7 +586,7 @@ class PluginBridge(private val context: Context, messenger: BinaryMessenger) {
                 emit("barcodeCancel", mapOf("id" to id, "session" to token, "scan" to current.id), alive)
             }
             override fun subscribe(event: String) {
-                check(alive.get() && "host.read" in manifest.capabilities) { "SDK 1 host.read access is required" }
+                check(alive.get() && ("host.read" in manifest.capabilities || (event == "voice.speech" && "voice.speak" in manifest.capabilities))) { "SDK 1 host.read access is required" }
                 require(PluginHostPolicy.validEvent(event)) { "Unknown KS event" }
                 if (PluginHostPolicy.entityEvent(event) && event !in subscriptions) {
                     require(subscriptions.count { PluginHostPolicy.entityEvent(it) } < 16) { "At most 16 entity subscriptions per plugin" }
@@ -593,7 +594,7 @@ class PluginBridge(private val context: Context, messenger: BinaryMessenger) {
                 if (subscriptions.add(event)) emit("hostSubscription", mapOf("id" to id, "session" to token, "event" to event, "subscribed" to true), alive)
             }
             override fun unsubscribe(event: String) {
-                check(alive.get() && "host.read" in manifest.capabilities) { "SDK 1 host.read access is required" }
+                check(alive.get() && ("host.read" in manifest.capabilities || (event == "voice.speech" && "voice.speak" in manifest.capabilities))) { "SDK 1 host.read access is required" }
                 require(PluginHostPolicy.validEvent(event)) { "Unknown KS event" }
                 if (subscriptions.remove(event)) emit("hostSubscription", mapOf("id" to id, "session" to token, "event" to event, "subscribed" to false), alive)
             }

@@ -588,6 +588,14 @@ class PluginPackageTest {
         assertFalse(PluginManifest(caps("microphone")).needsScreen)
         rejects { PluginManifest(caps("microphone").apply { remove("entryClass"); remove("commands") }) }
     }
+    @Test fun voiceSpeakStandsOnItsOwnAndVoiceProfileIsValidEvent() {
+        fun caps(vararg names: String) = manifest().put("capabilities", org.json.JSONArray(names.toList()))
+        assertEquals(setOf("voice.speak"), PluginManifest(caps("voice.speak")).capabilities)
+        assertEquals(setOf("host.read", "voice.speak"), PluginManifest(caps("host.read", "voice.speak")).capabilities)
+        assertFalse(PluginManifest(caps("voice.speak")).needsScreen)
+        rejects { PluginManifest(caps("voice.speak").apply { remove("entryClass"); remove("commands") }) }
+        for (event in listOf("voice.profile", "voice.speech")) assertTrue(PluginHostPolicy.validEvent(event))
+    }
     @Test fun aVoiceSkinNamesItsPictureUnderAssets() {
         fun skin(thumbnail: Any?) = manifest()
             .put("capabilities", org.json.JSONArray(listOf("overlay", "host.read", "voice.skin")))

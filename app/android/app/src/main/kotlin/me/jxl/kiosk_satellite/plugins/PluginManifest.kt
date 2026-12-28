@@ -59,7 +59,7 @@ class PluginManifest(val json: JSONObject) {
         require(json.getInt("schemaVersion") == 1) { "Unsupported manifest schema" }
         require(apiVersion == 1) { "This plugin needs a different SDK version" }
         require(minAndroidSdk >= 24) { "Minimum Android SDK must be at least 24" }
-        require(capabilities.all { it in setOf("overlay", "native", "entities", "host.read", "host.control", "shizuku", "screensaver", "noise", "ha", "voice.skin", "voice.text", "vision.match", "voice.match", "camera", "barcode", "microphone", "ma", "screensaver.mode", "player", "device.owner", "dashboard.skin", "dashboard.card", "dashboard.template", "view") }) { "Unsupported plugin capability" }
+        require(capabilities.all { it in setOf("overlay", "native", "entities", "host.read", "host.control", "shizuku", "screensaver", "noise", "ha", "voice.skin", "voice.text", "voice.speak", "vision.match", "voice.match", "camera", "barcode", "microphone", "ma", "screensaver.mode", "player", "device.owner", "dashboard.skin", "dashboard.card", "dashboard.template", "view") }) { "Unsupported plugin capability" }
         validateDashboard()
         validateViews()
         // The room's noise level and the conversation's words are host reads, opted into on their own.

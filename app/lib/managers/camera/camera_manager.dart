@@ -978,9 +978,12 @@ class CameraManager extends Manager {
   }
 
   void _onVoiceInteraction(VoiceInteractionChanged event) {
-    // An announcement from Home Assistant plays over the view, with its
-    // card on top, as it does over the screensaver (#1441, #1530).
-    if (event.reason == VoiceInteractionChanged.announcementReason) return;
+    // An announcement from Home Assistant or audio-only plugin speech plays
+    // over the view, as it does over the screensaver (#1441, #1530).
+    if (event.reason == VoiceInteractionChanged.announcementReason ||
+        event.reason == VoiceInteractionChanged.pluginSpeechReason) {
+      return;
+    }
     _interactions.update(event);
     // Music plays behind the view and never takes the screen from it, so
     // it neither closes the view nor keeps it closed.

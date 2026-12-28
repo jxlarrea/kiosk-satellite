@@ -28,6 +28,7 @@ import 'companion_voice.dart';
 import 'chat_log.dart';
 import 'custom_wake_models.dart';
 import 'ha_socket.dart';
+import 'reactive_level.dart';
 import 'realtime/gateway_realtime.dart';
 import 'realtime/gemini_live_backend.dart';
 import 'realtime/mcp_client.dart';
@@ -35,6 +36,7 @@ import 'realtime/openai_realtime_backend.dart';
 import 'realtime/realtime_backend.dart';
 import 'realtime/realtime_player.dart';
 import 'realtime/realtime_session.dart';
+import 'realtime/realtime_speech.dart';
 import 'realtime/realtime_tools.dart';
 import 'remote_speaker.dart';
 import 'voice_match_client.dart';
@@ -122,18 +124,38 @@ class VoiceManager extends Manager implements CompanionVoice {
   /// Satellite sensor reports it. Home Assistant's own satellite entity
   /// stays idle through a realtime conversation, which runs no pipeline.
   String _satelliteState = 'idle';
+  int? _satelliteAssistant;
+
+  /// Which Assistant (1 or 2) owns the turn active or lingering now, or
+  /// null when idle or playing a passive announcement.
+  int? get activeAssistant {
+    if (companionScreen) return null;
+    if (view.value.phase == AssistPhase.announcement ||
+        (_sessionMade && _session.announcing)) {
+      return null;
+    }
+    if (busy || view.value.visible) return _assistant;
+    return null;
+  }
 
   void _publishSatelliteState() {
     final next = satelliteState(view.value, busy: busy);
-    if (next == _satelliteState) return;
+    final assistant = activeAssistant;
+    if (next == _satelliteState && assistant == _satelliteAssistant) return;
     _satelliteState = next;
+    _satelliteAssistant = assistant;
     bus.publish(
       VoiceSatelliteStateChanged(
         next,
         announcement: view.value.phase == AssistPhase.announcement,
+        assistant: assistant,
       ),
     );
   }
+
+  /// Bumps when non-setting state behind [voiceProfile] changes, such as
+  /// custom or external wake word models or realtime validation state.
+  final profileRevision = ValueNotifier<int>(0);
 
   /// On a companion screen, the turn of the kiosk it shows in the same
   /// states, for plugins. Null when this kiosk is not one. The sensor, the
@@ -546,14 +568,40 @@ class VoiceManager extends Manager implements CompanionVoice {
         }),
       )
       ..add(
-        bus.on<SoundEnded>().listen(
-          (e) => _session.onSoundEnded(e.id, error: e.error),
-        ),
+        bus.on<SoundEnded>().listen((e) {
+          _session.onSoundEnded(e.id, error: e.error);
+          _onPluginSpeechSoundEnded(e.id, error: e.error);
+        }),
       )
       ..add(
-        bus.on<SoundLevel>().listen(
-          (e) => _session.onSoundLevel(e.id, e.level),
-        ),
+        bus.on<SoundLevel>().listen((e) {
+          _session.onSoundLevel(e.id, e.level);
+          _onPluginSpeechSoundLevel(e.id, e.level);
+        }),
+      )
+      ..add(
+        bus.on<AlarmStateChanged>().listen((e) {
+          final ringing = e.status['phase'] == 'ringing';
+          _alarmRinging = ringing;
+          if (ringing && _pluginSpeech != null) {
+            unawaited(_cancelActivePluginSpeech());
+          }
+        }),
+      )
+      ..add(
+        bus.on<IntercomStateChanged>().listen((e) {
+          final active = const {
+            'calling',
+            'ringing',
+            'in_call',
+            'broadcasting',
+            'listening',
+          }.contains(e.status['state']);
+          _intercomBusy = active;
+          if (active && _pluginSpeech != null) {
+            unawaited(_cancelActivePluginSpeech());
+          }
+        }),
       )
       // The remote admin's status rows follow Home Assistant taking or
       // dropping the satellite and the wake word starting or stopping,
@@ -1106,9 +1154,10 @@ class VoiceManager extends Manager implements CompanionVoice {
             if (!enabled) {
               return const CommandResult.fail('Voice Satellite is off');
             }
-            if (_session.busy) {
+            if (_session.busy || _realtime.busy) {
               return const CommandResult.fail('a turn is on screen');
             }
+            if (_pluginSpeech != null) await _cancelActivePluginSpeech();
             final slot = (p['pipeline'] as num?)?.toInt() == 2 ? 2 : 1;
             _assistant = slot;
             _wakePhrase = '';
@@ -1215,6 +1264,7 @@ class VoiceManager extends Manager implements CompanionVoice {
   // ── custom models ──────────────────────────────────────────────────────
 
   void _customChanged() {
+    profileRevision.value++;
     bus.publish(const RemoteStatusChanged('wake-models'));
     unawaited(_sync());
     _refreshSelects();
@@ -1861,6 +1911,7 @@ class VoiceManager extends Manager implements CompanionVoice {
     'listening': _wakeWord.listening,
     'phase': view.value.phase.name,
     'state': _satelliteState,
+    'assistant': activeAssistant,
     'command': view.value.command,
     'answer': view.value.answer,
     'wakeWords': _activeIds(),
@@ -2090,7 +2141,122 @@ class VoiceManager extends Manager implements CompanionVoice {
     } else {
       _realtimeProblems[provider] = (tools: tools, message: message);
     }
-    if (before != _realtimeProblems[provider]) realtimeStatusRevision.value++;
+    if (before != _realtimeProblems[provider]) {
+      realtimeStatusRevision.value++;
+      profileRevision.value++;
+    }
+  }
+
+  /// Read-only assistant profile for plugins (issue #2189): each slot's
+  /// configured provider, upstream family, effective voice and wake word
+  /// without exposing keys, custom endpoints or instructions.
+  Map<String, Object?> voiceProfile() => buildVoiceProfile(
+    _settings,
+    external: _external,
+    custom: _custom.models,
+    pryonAvailable: PryonCatalog.available,
+  );
+
+  static Map<String, Object?> buildVoiceProfile(
+    SettingsManager settings, {
+    List<ExternalWakeWord> external = const [],
+    List<CustomWakeWord> custom = const [],
+    bool? pryonAvailable,
+  }) {
+    var engine = voiceEngines[settings.get(defs.voiceWakeWordEngine)];
+    final hasPryon = pryonAvailable ?? PryonCatalog.available;
+    if (engine == null || (engine == WakeWordEngineType.pryon && !hasPryon)) {
+      engine = WakeWordEngineType.vsWakeWord;
+    }
+    List<String> activeIds = const ['ok_nabu'];
+    try {
+      final raw = jsonDecode(settings.get(defs.voiceWakeWords));
+      if (raw is List) activeIds = [for (final id in raw) '$id'];
+    } catch (_) {}
+    final offered = offeredWakeWords(
+      engine,
+      external: external,
+      custom: custom,
+      pryonLocale: settings.get(defs.voiceAmazonLocale),
+    );
+    final listened = listenedWakeWords(activeIds, offered);
+    final wake1 = settings.get(defs.voiceHaWakeWord);
+    final wake2 = settings.get(defs.voiceHaWakeWord2);
+
+    OfferedWakeWord? slot1Wake;
+    if (wake1 != 'no_wake_word' && listened.isNotEmpty) {
+      slot1Wake =
+          listened.where((w) => w.phrase == wake1).firstOrNull ??
+          (wake2.isNotEmpty &&
+                  wake2 != 'no_wake_word' &&
+                  listened.first.phrase == wake2
+              ? (listened.length > 1 ? listened[1] : null)
+              : listened.first);
+    }
+    OfferedWakeWord? slot2Wake;
+    if (wake2 != 'no_wake_word' && listened.isNotEmpty) {
+      slot2Wake =
+          listened.where((w) => w.phrase == wake2).firstOrNull ??
+          (listened.length > 1
+              ? listened.where((w) => w.id != slot1Wake?.id).firstOrNull
+              : null);
+    }
+    if (slot1Wake != null && slot2Wake?.id == slot1Wake.id) {
+      slot2Wake = null;
+    }
+
+    Map<String, Object?> slotJson(int slot, OfferedWakeWord? wake) {
+      final picked = settings.get(
+        slot == 2 ? defs.voiceEngine2 : defs.voiceEngine1,
+      );
+      final provider = RealtimeProvider.values
+          .where((p) => p.id == picked)
+          .firstOrNull;
+      var ready = false;
+      if (provider != null) {
+        final d = _realtimeDefs(provider);
+        ready =
+            settings.get(d.validated) ==
+            _signature(
+              provider,
+              endpoint: settings.get(d.endpoint),
+              apiKey: settings.get(d.apiKey),
+            );
+      }
+      final active = ready ? provider : null;
+      String? family;
+      String? voice;
+      if (active != null) {
+        final d = _realtimeDefs(active);
+        final cfg = RealtimeConfig(
+          provider: active,
+          model: settings.get(d.model),
+          voice: settings.get(d.voice),
+        );
+        if (active == RealtimeProvider.vercel) {
+          final resolved = GatewayFamily.of(cfg.effectiveModel);
+          family = resolved.name;
+          voice = gatewayUpstream(cfg).effectiveVoice;
+        } else {
+          family = active.id;
+          voice = cfg.effectiveVoice;
+        }
+      }
+      return {
+        'slot': slot,
+        'provider': active?.id ?? 'assist',
+        'family': family,
+        'voice': voice,
+        'wakeWord': wake == null
+            ? null
+            : {'model': wake.id, 'phrase': wake.phrase},
+      };
+    }
+
+    return {
+      'enabled': settings.voiceSatelliteOn,
+      'assistants': [slotJson(1, slot1Wake), slotJson(2, slot2Wake)],
+    };
   }
 
   /// A provider's name, for the Assistant selects' choice.
@@ -2108,6 +2274,12 @@ class VoiceManager extends Manager implements CompanionVoice {
   /// a wake word during either kind is ignored, except over an
   /// announcement, which the Assist turn takes over as it always has.
   void _wakeSlot(int slot, String phrase) {
+    if (_pluginSpeech != null) {
+      unawaited(
+        _cancelActivePluginSpeech().then((_) => _wakeSlot(slot, phrase)),
+      );
+      return;
+    }
     if (_realtime.busy) return;
     final provider = _slotProvider(slot);
     if (provider != null) {
@@ -2389,6 +2561,7 @@ class VoiceManager extends Manager implements CompanionVoice {
       tools: true,
     );
     realtimeStatusRevision.value++;
+    profileRevision.value++;
     unawaited(refreshRealtimeCatalog(provider));
     return {
       'connected': true,
@@ -2418,6 +2591,7 @@ class VoiceManager extends Manager implements CompanionVoice {
     }
     _realtimeProblem(provider, null);
     realtimeStatusRevision.value++;
+    profileRevision.value++;
     log.info(name, 'realtime: ${provider.id} cleared');
   }
 
@@ -2736,6 +2910,7 @@ class VoiceManager extends Manager implements CompanionVoice {
   /// manager configured it: the dashboard runtime's page owns it there).
   Future<void> _sync() async {
     if (!enabled) {
+      if (_pluginSpeech != null) await _cancelActivePluginSpeech();
       await _session.dispose();
       await _realtime.dispose();
       if (_ownsWakeWord) {
@@ -2745,6 +2920,7 @@ class VoiceManager extends Manager implements CompanionVoice {
       return;
     }
     if (_settings.get(defs.voiceMute)) {
+      if (_pluginSpeech != null) await _cancelActivePluginSpeech();
       if (_session.busy) await _session.cancel();
       if (_realtime.busy) await _realtime.cancel();
       _ownsWakeWord = true;
@@ -2787,6 +2963,11 @@ class VoiceManager extends Manager implements CompanionVoice {
       if (_realtime.stopWordHeld) return _stopWordTooSoon();
       // A conversation keeps going: the stop word stops the answer.
       unawaited(_realtime.stopAnswer());
+      return;
+    }
+    if (_pluginSpeech case final speech?) {
+      if (speech.stopWordHeld) return _stopWordTooSoon();
+      unawaited(_cancelActivePluginSpeech());
       return;
     }
     if (_session.busy) {
@@ -2951,6 +3132,10 @@ class VoiceManager extends Manager implements CompanionVoice {
     }
     if (_realtime.busy) {
       unawaited(_realtime.cancel());
+      return;
+    }
+    if (_pluginSpeech != null) {
+      unawaited(_cancelActivePluginSpeech());
       return;
     }
     _session.dismiss();
@@ -3218,6 +3403,7 @@ class VoiceManager extends Manager implements CompanionVoice {
     final provider = _slotProvider(1);
     if (opening.isEmpty || provider == null) return false;
     unawaited(() async {
+      if (_pluginSpeech != null) await _cancelActivePluginSpeech();
       if (_realtime.busy) await _realtime.cancel();
       if (_session.busy) await _session.cancel();
       _activeProvider = provider;
@@ -3240,9 +3426,10 @@ class VoiceManager extends Manager implements CompanionVoice {
     return true;
   }
 
-  /// An announcement ends a realtime conversation first: the two would
-  /// share the speaker and the microphone.
+  /// An announcement ends a realtime conversation or plugin speech first:
+  /// they share the speaker.
   Future<void> _announceOverConversation() async {
+    if (_pluginSpeech != null) await _cancelActivePluginSpeech();
     if (_realtime.busy) await _realtime.cancel();
   }
 
@@ -3252,6 +3439,7 @@ class VoiceManager extends Manager implements CompanionVoice {
     List<Map<Object?, Object?>> external,
   ) async {
     _external = [for (final raw in external) ?ExternalWakeWord.fromMap(raw)];
+    profileRevision.value++;
     final offered = offeredWakeWords(
       _engine,
       external: _external,
@@ -4456,6 +4644,415 @@ class VoiceManager extends Manager implements CompanionVoice {
   void _announceStatus() =>
       bus.publish(const RemoteStatusChanged('voice-status'));
 
+  // ── plugin speech (issue #2189) ─────────────────────────────────────────
+
+  static const maxPluginSpeechLength = 500;
+
+  bool _alarmRinging = false;
+  bool _intercomBusy = false;
+  int _pluginSpeechSeq = 0;
+  _PluginSpeechRun? _pluginSpeech;
+
+  /// Test seams for one-shot plugin speech.
+  @visibleForTesting
+  RealtimeBackend Function(RealtimeConfig config)? pluginSpeechBackendOverride;
+
+  @visibleForTesting
+  RealtimePlayerPort Function()? pluginSpeechPlayerOverride;
+
+  @visibleForTesting
+  Future<String?> Function({
+    required String base,
+    required String token,
+    required String engine,
+    required String message,
+    String language,
+    String voice,
+  })?
+  pluginHaSpeakUrlOverride;
+
+  /// Starts speaking [text] for [owner] in [assistant]'s configured voice
+  /// (1 or 2). Returns `{id, assistant}` once accepted, while completion,
+  /// cancellation and errors follow on [PluginSpeechChanged].
+  Future<CommandResult> speakPlugin({
+    required String owner,
+    required String text,
+    int assistant = 1,
+    bool chime = false,
+    bool overlay = false,
+  }) async {
+    final clean = RealtimeSpeechRunner.sanitizeLine(text);
+    if (clean.isEmpty || clean.length > maxPluginSpeechLength) {
+      return const CommandResult.fail(
+        'text must be 1 to $maxPluginSpeechLength characters',
+      );
+    }
+    final slot = assistant == 2 ? 2 : 1;
+    if (!enabled) {
+      return const CommandResult.fail('Voice Satellite is off');
+    }
+    if (_alarmRinging) {
+      return const CommandResult.fail('an alarm is ringing');
+    }
+    if (_intercomBusy) {
+      return const CommandResult.fail('in a call');
+    }
+    if (!_sessionMade ||
+        _session.busy ||
+        _realtime.busy ||
+        _ringing.isNotEmpty ||
+        _sharedRinging ||
+        _enroller.active ||
+        _pluginSpeech != null) {
+      return const CommandResult.fail('voice is busy');
+    }
+    final provider = _slotProvider(slot);
+    if (provider == null &&
+        (_settings.get(defs.haUrl).trim().isEmpty ||
+            _settings.get(defs.haToken).trim().isEmpty)) {
+      return const CommandResult.fail('Home Assistant is not configured');
+    }
+    final id = 'speech_${++_pluginSpeechSeq}';
+    final run = _PluginSpeechRun(
+      owner: owner,
+      id: id,
+      assistant: slot,
+      text: clean,
+      chime: chime,
+      overlay: overlay && !Headless.active,
+    );
+    _pluginSpeech = run;
+    unawaited(_runPluginSpeech(run, provider));
+    return CommandResult.ok({'id': id, 'assistant': slot});
+  }
+
+  /// Cancels an active plugin speech owned by [owner] (matching [id] when
+  /// provided). Returns true when an active utterance was stopped.
+  bool cancelPluginSpeech(String owner, {String? id}) {
+    final current = _pluginSpeech;
+    if (current == null || current.owner != owner) return false;
+    if (id != null && id.isNotEmpty && current.id != id) return false;
+    if (current.canceled) return false;
+    unawaited(_cancelActivePluginSpeech());
+    return true;
+  }
+
+  Future<void> _cancelActivePluginSpeech() async {
+    final current = _pluginSpeech;
+    if (current == null) return;
+    await current.cancel(_Player(commands));
+    await current.completed.future;
+  }
+
+  void _onPluginSpeechSoundEnded(String id, {String? error}) {
+    final current = _pluginSpeech;
+    if (current == null) return;
+    if (current.chimeId == id) {
+      final done = current.chimeDone;
+      if (done != null && !done.isCompleted) done.complete();
+      return;
+    }
+    if (current.soundId == id) {
+      final done = current.soundDone;
+      if (done != null && !done.isCompleted) done.complete(error);
+    }
+  }
+
+  void _onPluginSpeechSoundLevel(String id, double rawLevel) {
+    final current = _pluginSpeech;
+    if (current == null || !current.overlay || current.soundId != id) return;
+    level.value = current.levels.playback(rawLevel);
+  }
+
+  Future<({String engine, String language, String voice})> _slotAssistTts(
+    int slot,
+  ) async {
+    final key = slot == 2 ? 'pipeline_2' : 'pipeline';
+    var chosen = '';
+    if (homeAssistant.value.entities.isEmpty) {
+      await refreshHomeAssistant();
+    }
+    final entity = homeAssistant.value.entities[key];
+    if (entity != null) {
+      try {
+        final state = await _selectState(entity);
+        chosen = '${state?['state'] ?? ''}'.trim();
+      } catch (_) {}
+    }
+    if (chosen.isEmpty) {
+      chosen = _settings
+          .get(slot == 2 ? defs.voiceHaPipeline2 : defs.voiceHaPipeline)
+          .trim();
+    }
+    try {
+      final list = await _ha.request({'type': 'assist_pipeline/pipeline/list'});
+      final pipelines = list is Map ? list['pipelines'] : null;
+      final preferred = list is Map ? list['preferred_pipeline'] : null;
+      if (pipelines is List) {
+        Map? picked;
+        if (chosen.isNotEmpty &&
+            chosen != 'preferred' &&
+            chosen != 'unavailable' &&
+            chosen != 'unknown') {
+          picked = pipelines
+              .whereType<Map>()
+              .where((p) => '${p['name'] ?? ''}' == chosen)
+              .firstOrNull;
+        }
+        picked ??=
+            pipelines
+                .whereType<Map>()
+                .where((p) => p['id'] == preferred)
+                .firstOrNull ??
+            pipelines.whereType<Map>().firstOrNull;
+        if (picked != null) {
+          return (
+            engine: '${picked['tts_engine'] ?? ''}'.trim(),
+            language: '${picked['tts_language'] ?? ''}'.trim(),
+            voice: '${picked['tts_voice'] ?? ''}'.trim(),
+          );
+        }
+      }
+    } catch (_) {}
+    return (engine: '', language: '', voice: '');
+  }
+
+  Future<void> _runPluginSpeech(
+    _PluginSpeechRun run,
+    RealtimeProvider? provider,
+  ) async {
+    final playerPort = _Player(commands);
+    var outcome = 'error';
+    String? error = 'Playback failed';
+    var stopArmed = false;
+    var remoteUsed = false;
+
+    void emitSpeaking() {
+      if (run.canceled || run.speakingEmitted) return;
+      run.speakingEmitted = true;
+      run.audioStartedAt = DateTime.now();
+      bus.publish(
+        PluginSpeechChanged(
+          owner: run.owner,
+          id: run.id,
+          assistant: run.assistant,
+          state: 'speaking',
+        ),
+      );
+    }
+
+    if (run.overlay) {
+      _assistant = run.assistant;
+      _wakePhrase = '';
+      _onBusy(true, 'announcement');
+      _onView(
+        AssistView(
+          phase: AssistPhase.announcement,
+          answer: run.text,
+          assistant: run.assistant,
+          reactive: provider != null || !_options().remoteSpeech,
+        ),
+      );
+    } else {
+      bus.publish(
+        const VoiceInteractionChanged(
+          active: true,
+          reason: VoiceInteractionChanged.pluginSpeechReason,
+          source: InteractionSource.command,
+        ),
+      );
+    }
+
+    try {
+      if (run.chime && !run.canceled) {
+        final chime = await playerPort.chime('announce');
+        if (chime != null && !run.canceled) {
+          run.chimeId = chime.$1;
+          final wait = Completer<void>();
+          run.chimeDone = wait;
+          final safety = Duration(
+            milliseconds: (chime.$2 * 1000).round() + 3000,
+          );
+          await wait.future.timeout(safety, onTimeout: () {});
+          run.chimeId = null;
+          run.chimeDone = null;
+        }
+      }
+      if (run.canceled) {
+        outcome = 'canceled';
+        error = null;
+        return;
+      }
+      if (_options().stopWord) {
+        stopArmed = true;
+        unawaited(_wakeWord.setStopWordArmed(true, holder: 'plugin_speech'));
+      }
+      if (provider != null) {
+        final config = realtimeAnnouncementConfig(realtimeConfig(provider));
+        final runner = RealtimeSpeechRunner(
+          backendFactory: () =>
+              pluginSpeechBackendOverride?.call(config) ??
+              _backendFor(
+                config,
+                CombinedToolbox(const []),
+                (line) => log.info(name, 'plugin speech: $line'),
+              ),
+          player:
+              pluginSpeechPlayerOverride?.call() ??
+              NativeRealtimePlayer(
+                log: (line) => log.info(name, 'plugin speech player: $line'),
+              ),
+          text: run.text,
+          language: _settings.get(defs.uiLanguage),
+          onSpeaking: emitSpeaking,
+          onLevel: run.overlay ? (v) => level.value = v : null,
+        );
+        run.realtime = runner;
+        if (run.canceled) {
+          await runner.cancel();
+        }
+        final res = await runner.run();
+        run.realtime = null;
+        switch (res.outcome) {
+          case RealtimeSpeechOutcome.done:
+            outcome = 'done';
+            error = null;
+          case RealtimeSpeechOutcome.canceled:
+            outcome = 'canceled';
+            error = null;
+          case RealtimeSpeechOutcome.error:
+            outcome = 'error';
+            error = res.error ?? 'Playback failed';
+        }
+      } else {
+        final base = _settings.get(defs.haUrl).trim();
+        final token = _settings.get(defs.haToken).trim();
+        if (base.isEmpty || token.isEmpty) {
+          outcome = 'error';
+          error = 'Home Assistant is not configured';
+          return;
+        }
+        final tts = await _slotAssistTts(run.assistant);
+        if (run.canceled) {
+          outcome = 'canceled';
+          error = null;
+          return;
+        }
+        final speakUrl = pluginHaSpeakUrlOverride ??
+            ({
+              required base,
+              required token,
+              required engine,
+              required message,
+              language = '',
+              voice = '',
+            }) => haSpeakUrl(
+              base: base,
+              token: token,
+              engine: engine,
+              message: message,
+              language: language,
+              voice: voice,
+            );
+        final url = await speakUrl(
+          base: base,
+          token: token,
+          engine: tts.engine,
+          message: run.text,
+          language: tts.language,
+          voice: tts.voice,
+        );
+        if (run.canceled) {
+          outcome = 'canceled';
+          error = null;
+          return;
+        }
+        if (url == null || url.isEmpty) {
+          outcome = 'error';
+          error = 'Home Assistant did not speak the text';
+          return;
+        }
+        remoteUsed = _speakerTarget.isNotEmpty;
+        final wait = Completer<String?>();
+        run.soundDone = wait;
+        final soundId = await playerPort.play(
+          url,
+          text: run.text,
+          announcement: true,
+        );
+        if (run.canceled) {
+          if (soundId != null) await playerPort.stop(soundId);
+          outcome = 'canceled';
+          error = null;
+          return;
+        }
+        if (soundId == null) {
+          run.soundDone = null;
+          outcome = 'error';
+          error = 'Audio could not be played on the device';
+          return;
+        }
+        run.soundId = soundId;
+        emitSpeaking();
+        final playError = await wait.future.timeout(
+          const Duration(seconds: 120),
+          onTimeout: () => 'timed_out',
+        );
+        run.soundId = null;
+        run.soundDone = null;
+        if (run.canceled) {
+          outcome = 'canceled';
+          error = null;
+        } else if (playError != null) {
+          if (playError == 'timed_out') await playerPort.stop(soundId);
+          outcome = 'error';
+          error = 'Playback failed';
+        } else {
+          outcome = 'done';
+          error = null;
+        }
+      }
+    } catch (_) {
+      if (run.canceled) {
+        outcome = 'canceled';
+        error = null;
+      } else {
+        outcome = 'error';
+        error = 'Playback failed';
+      }
+    } finally {
+      if (remoteUsed) unawaited(playerPort.settle());
+      if (stopArmed) {
+        unawaited(_wakeWord.setStopWordArmed(false, holder: 'plugin_speech'));
+      }
+      if (identical(_pluginSpeech, run)) _pluginSpeech = null;
+      if (run.overlay) {
+        if (!_session.busy && !_realtime.busy) {
+          _onView(AssistView.hidden);
+        }
+        _onBusy(false, 'announcement');
+      } else {
+        bus.publish(
+          const VoiceInteractionChanged(
+            active: false,
+            reason: VoiceInteractionChanged.pluginSpeechReason,
+            source: InteractionSource.command,
+          ),
+        );
+      }
+      bus.publish(
+        PluginSpeechChanged(
+          owner: run.owner,
+          id: run.id,
+          assistant: run.assistant,
+          state: outcome,
+          error: outcome == 'error' ? error : null,
+        ),
+      );
+      if (!run.completed.isCompleted) run.completed.complete();
+    }
+  }
+
   @override
   Future<void> dispose() async {
     _enroller.dispose();
@@ -4478,6 +5075,7 @@ class VoiceManager extends Manager implements CompanionVoice {
     _subs.clear();
     _esphome.onVoice = null;
     _esphome.onVoiceConfiguration = null;
+    if (_pluginSpeech != null) await _cancelActivePluginSpeech();
     await _session.dispose();
     await _realtime.dispose();
     await _ha.close();
@@ -4755,4 +5353,60 @@ class _Turn implements VoiceMatchTurnPort {
 
   @override
   void interaction(String kind) => _turn.interaction(kind);
+}
+
+class _PluginSpeechRun {
+  _PluginSpeechRun({
+    required this.owner,
+    required this.id,
+    required this.assistant,
+    required this.text,
+    required this.chime,
+    required this.overlay,
+  });
+
+  final String owner;
+  final String id;
+  final int assistant;
+  final String text;
+  final bool chime;
+  final bool overlay;
+  final levels = ReactiveLevel();
+  final completed = Completer<void>();
+
+  bool canceled = false;
+  bool speakingEmitted = false;
+  DateTime? audioStartedAt;
+  RealtimeSpeechRunner? realtime;
+  String? chimeId;
+  Completer<void>? chimeDone;
+  String? soundId;
+  Completer<String?>? soundDone;
+
+  bool get stopWordHeld {
+    final started = audioStartedAt;
+    return started != null &&
+        DateTime.now().difference(started) < VoiceSession.stopWordHold;
+  }
+
+  Future<void> cancel(_Player player) async {
+    if (canceled) return;
+    canceled = true;
+    final chime = chimeId;
+    if (chime != null) {
+      chimeId = null;
+      unawaited(player.stop(chime));
+    }
+    final cDone = chimeDone;
+    if (cDone != null && !cDone.isCompleted) cDone.complete();
+    final runner = realtime;
+    if (runner != null) await runner.cancel();
+    final sound = soundId;
+    if (sound != null) {
+      soundId = null;
+      unawaited(player.stop(sound));
+    }
+    final sDone = soundDone;
+    if (sDone != null && !sDone.isCompleted) sDone.complete('canceled');
+  }
 }

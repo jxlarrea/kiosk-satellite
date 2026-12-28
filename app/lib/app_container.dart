@@ -321,6 +321,10 @@ class AppContainer {
         level: voice.level,
         settings: settings,
         companionState: () => voice.companionState,
+        profile: voice.voiceProfile,
+        profileChanges: voice.profileRevision,
+        speak: voice.speakPlugin,
+        cancelSpeech: voice.cancelPluginSpeech,
       )
       ..screensaverModes = PluginScreensaverModes(
         read: () => screensaver.modeState,

@@ -642,6 +642,11 @@ class VoiceInteractionChanged extends AppEvent {
   /// keep playing at full volume (issue #1603).
   static const settingsReason = 'settings';
 
+  /// The reason audio-only plugin speech holds with: it ducks music while
+  /// leaving the screensaver, open camera views and wake word detection as
+  /// they are.
+  static const pluginSpeechReason = 'plugin_speech';
+
   /// What kind of interaction, as reported by the page: 'voice',
   /// 'announcement', 'ask_question', 'start_conversation', 'timer', 'media',
   /// or '' when the page did not say (the legacy pauseScreensaver fallback).
@@ -726,12 +731,37 @@ class VoiceMatchEnrollmentChanged extends AppEvent {
 }
 
 class VoiceSatelliteStateChanged extends AppEvent {
-  const VoiceSatelliteStateChanged(this.state, {this.announcement = false});
+  const VoiceSatelliteStateChanged(
+    this.state, {
+    this.announcement = false,
+    this.assistant,
+  });
   final String state;
 
   /// Responding to an announcement rather than answering a turn. Home
   /// Assistant calls both responding, the VS_ broadcasts tell them apart.
   final bool announcement;
+
+  /// Which Assistant (1 or 2) owns the active or lingering turn, or null
+  /// when idle or playing a passive announcement.
+  final int? assistant;
+}
+
+/// A plugin utterance moved through speaking, done, canceled or error.
+class PluginSpeechChanged extends AppEvent {
+  const PluginSpeechChanged({
+    required this.owner,
+    required this.id,
+    required this.assistant,
+    required this.state,
+    this.error,
+  });
+
+  final String owner;
+  final String id;
+  final int assistant;
+  final String state;
+  final String? error;
 }
 
 /// Native Voice Satellite's timers changed: one started, changed, was

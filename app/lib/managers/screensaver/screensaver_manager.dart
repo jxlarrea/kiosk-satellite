@@ -767,10 +767,13 @@ class ScreensaverManager extends Manager with WidgetsBindingObserver {
       // Local music can play behind any screensaver. Other managers can
       // still observe its playback interaction.
       if (e.source == InteractionSource.sendspin && e.reason == 'media') return;
-      // An announcement from Home Assistant plays over whatever is on
-      // screen, its card included: it neither dismisses the screensaver
-      // nor keeps it from starting (issue #1441).
-      if (e.reason == VoiceInteractionChanged.announcementReason) return;
+      // An announcement from Home Assistant or audio-only plugin speech plays
+      // over whatever is on screen: it neither dismisses the screensaver nor
+      // keeps it from starting (issue #1441).
+      if (e.reason == VoiceInteractionChanged.announcementReason ||
+          e.reason == VoiceInteractionChanged.pluginSpeechReason) {
+        return;
+      }
       _paused = _interactions.update(e);
       // The native satellite's overlay draws over the screensaver, full
       // screen or docked. An enrollment's reading screen is read from
