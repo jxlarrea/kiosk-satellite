@@ -2939,6 +2939,11 @@ function draw({ forceSubpages = false } = {}) {
   lastDrawnStatusJson = JSON.stringify(status);
 
   tab.querySelectorAll(':scope > .users-custom, :scope > .users-custom-host').forEach((n) => n.remove());
+  // With no setting of its own on the page, as on a device without a screen,
+  // the settings renderer left its "Nothing here." card.
+  if (!tab.querySelector(':scope > .card [data-key]')) {
+    tab.querySelectorAll(':scope > .card').forEach((n) => n.remove());
+  }
 
   const topNodes = [];
   const allUsers = [...(status.users || []), status.guest].filter(Boolean);
@@ -3016,14 +3021,27 @@ function draw({ forceSubpages = false } = {}) {
   rolesCard.appendChild(addRoleRow);
   topNodes.push(rolesCard);
 
+  // 4. Profile Switching on This Kiosk Section
+  // A device without a screen has no users.show_in_drawer row and only has
+  // the Voice Match rows while Voice Match is on. With neither, the card is
+  // built here: Voice Match answers the allowed users on those devices too.
+  let thisKioskCard = tab.querySelector(
+    '[data-key="users.show_in_drawer"], [data-key="users.voice_switch"]',
+  )?.closest('.card');
+  if (!thisKioskCard && isHeadless() && status.multiUserConfigured) {
+    thisKioskCard = document.createElement('div');
+    thisKioskCard.className = 'card users-custom';
+    topNodes.push(
+      makeHeading(ut('usersSectionThisKiosk', 'Profile Switching on This Kiosk')),
+      thisKioskCard,
+    );
+  }
+
   putTop(tab, topNodes);
 
-  // 4. Profile Switching on This Kiosk Section
-  const drawerRow = tab.querySelector('[data-key="users.show_in_drawer"]');
-  const thisKioskCard = drawerRow?.closest('.card');
   const thisKioskHeading = thisKioskCard?.previousElementSibling;
   if (thisKioskCard) {
-    if (isHeadless() || !status.multiUserConfigured) {
+    if (!status.multiUserConfigured) {
       thisKioskCard.style.display = 'none';
       if (thisKioskHeading?.classList.contains('card-title')) {
         thisKioskHeading.style.display = 'none';

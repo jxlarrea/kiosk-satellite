@@ -137,6 +137,8 @@ Under **Settings > Users & Roles > Profile Switching on This Kiosk**, each kiosk
 | **Allow manual profile switching** | on | Shows the active user pill in Quick Controls and the view header switcher across views once users have been customized or added. |
 | **Switch back to default user** | 2 minutes | Returns to **Default user on this kiosk** after no touch for the chosen time (1, 2, 5, 10 or 30 minutes or **Never**). |
 
+On a device without a screen, such as an Echo Dot, the remote admin shows **Default user on this kiosk** and **Allowed users on this kiosk**, plus the Voice Match switching options while [Voice Match](voice-match.md) is on. Pick the users there when **Answer** under Voice Match is set to **Allowed users on this kiosk**.
+
 ## Home Assistant, Pages, Plugins and Fleets
 
 - **ESPHome:** Once at least one user is configured, [ESPHome](esphome.md) exposes an **Active user** `select` entity (which both reports and switches the active profile) and an **Active role** `text_sensor` entity.

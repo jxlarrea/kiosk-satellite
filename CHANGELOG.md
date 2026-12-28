@@ -7,6 +7,9 @@ All notable changes to Kiosk Satellite are documented here. Full release notes f
 ### Added
 - **Exclude individual plugin settings from fleet sync (#2193).** A fleet profile previously synced every non-secret setting of its plugins as one block, overwriting local layout or room adjustments on the next sync. **Excluded settings** on a profile under **Settings > Fleet Management** and in the remote admin now also offers the settings of the plugins in that profile, so selected plugin settings stay local while the leader continues syncing the plugin package and its remaining settings. Followers preserve their own values for excluded plugin settings across syncs and plugin updates or use the plugin's default until changed locally. Editing an excluded plugin setting neither triggers a push from the leader nor marks a follower out of sync. See [Fleet Management](https://github.com/jxlarrea/kiosk-satellite/blob/main/docs/fleet.md#plugins).
 
+### Fixed
+- **Allowed users missing on devices without a screen (#2198).** Voice Match on an Echo Dot could be set to answer **Allowed users on this kiosk**, but the remote admin hid the list of those users, so everyone enrolled was answered. **Users & Roles** in the remote admin now shows **Default user on this kiosk** and **Allowed users on this kiosk** on devices without a screen, plus the Voice Match switching options while Voice Match is on. See [Per-Kiosk Settings](https://github.com/jxlarrea/kiosk-satellite/blob/main/docs/users.md#per-kiosk-settings).
+
 ## v2026.12.41 - 2026-12-28
 
 ### Added
