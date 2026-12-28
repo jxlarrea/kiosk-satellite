@@ -154,6 +154,8 @@ The Mini media player card shows and controls the player the kiosk follows, the 
 
 A Home Assistant media player that can be turned on or off, such as a TV or a receiver, gets a power button in the top right corner of the card. A tap turns the player on while it is off or in standby and off the rest of the time. The button is filled in while the player is on. **Power button** under **Appearance** in the card's settings hides it. A player that Home Assistant cannot turn on or off has no power button.
 
+A Home Assistant media player that can only turn its volume up and down, such as an LG TV that plays through a soundbar over HDMI ARC, gets a volume down and a volume up button at the right end of the controls in place of the slider. Hold a button to keep changing the volume. The speaker between them mutes a player that can be muted. The buttons show while the player is on, even when it reports no title or volume level. They are hidden on a card too narrow to keep them clear of the next track button. **Show volume** under **Appearance** hides them, as it does the slider.
+
 **Source button** under **Appearance** adds a button that switches the source of a Home Assistant media player, such as a TV or a receiver between HDMI 1 and HDMI 2. A tap lists the sources Home Assistant reports with a check beside the active one, and a tap on a source switches to it. The button is at the end of the controls, or in the top right corner when the card has no controls. On a narrow card the volume is hidden to make room for it. It is off by default. A player with no sources, or one that Home Assistant cannot switch, has no source button.
 
 **Layout** under **Appearance** sets how the Mini media player card looks:

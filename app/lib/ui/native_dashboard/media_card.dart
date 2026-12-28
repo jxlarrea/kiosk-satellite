@@ -88,7 +88,9 @@ List<String> playerSources(EntityState? s) {
 /// Library button stays hidden, since the library plays on the kiosk's
 /// player. A player Home Assistant can turn on or off gets a power button
 /// in the card's top right corner (`show_power`), lit while it is on. A
-/// player that is on with no track keeps play and its volume. With
+/// player that is on with no track keeps play and its volume. One that
+/// takes its volume only up and down gets a button for each in place of the
+/// slider, which repeat while held. With
 /// `show_source` a player with sources, such as a TV or a receiver, gets a
 /// button that lists them, at the end of the controls or beside the power
 /// button where there are none.
@@ -227,8 +229,9 @@ class _MiniMediaPlayerCardState extends State<MiniMediaPlayerCard> {
     return {...now, 'artworkUrl': art?.uri.toString() ?? ''};
   }
 
-  /// Calls the Home Assistant media player's [action].
-  Future<void> _call(String action, [Map<String, Object?> data = const {}]) =>
+  /// Calls the Home Assistant media player's [action], and tells whether
+  /// Home Assistant took it.
+  Future<bool> _call(String action, [Map<String, Object?> data = const {}]) =>
       widget.scope.run({
         'action': 'perform-action',
         'perform_action': 'media_player.$action',
@@ -439,6 +442,21 @@ class _MiniMediaPlayerCardState extends State<MiniMediaPlayerCard> {
             : ha
             ? has('volume') && now['volume'] is num
             : media?.volumeAvailable ?? false);
+    // A player that takes its volume only up and down, such as a TV that
+    // plays through a receiver. Up and down need no level and no track.
+    final steps =
+        controls &&
+        ha &&
+        config['show_volume'] != false &&
+        features & HaRemotePlayer.featureVolumeStep != 0 &&
+        features & HaRemotePlayer.featureVolumeSet == 0 &&
+        const {
+          'on',
+          'idle',
+          'playing',
+          'paused',
+          'buffering',
+        }.contains(entity?.state);
     final volumeLevel = !ha
         ? media?.volumeLevel
         : now == null
@@ -454,7 +472,8 @@ class _MiniMediaPlayerCardState extends State<MiniMediaPlayerCard> {
               true;
     // A Home Assistant media player mutes only when it says it can.
     final mutes =
-        volume && (!ha || features & HaRemotePlayer.featureVolumeMute != 0);
+        (volume || steps) &&
+        (!ha || features & HaRemotePlayer.featureVolumeMute != 0);
     // A Home Assistant media player's power: on from off or standby, off
     // from anything else, each where the player takes it. The button
     // stays while the player takes neither now, so the title keeps its
@@ -621,6 +640,19 @@ class _MiniMediaPlayerCardState extends State<MiniMediaPlayerCard> {
         value: source,
       ),
     );
+
+    Widget stepButton(IconData glyph, String service, String label) {
+      Future<bool> step() => _call(service);
+      return _HoldToRepeat(
+        onStart: () => scope.feedback(TouchFeedback.tap),
+        step: step,
+        child: button(
+          glyph,
+          scope.manager.serviceName('media_player', service, label),
+          () => unawaited(step()),
+        ),
+      );
+    }
 
     if (layout != null) {
       final length = (now?['durationMs'] as num?)?.toInt() ?? 0;
@@ -840,6 +872,10 @@ class _MiniMediaPlayerCardState extends State<MiniMediaPlayerCard> {
                       (end ? m.inset + z.controls : 0);
                   final spare = box.maxWidth - plain;
                   final mute = mutes && (!end || spare >= m.gap + z.controls);
+                  // The volume's two buttons and the speaker between them,
+                  // at the end and well clear of next, so a finger that
+                  // misses one does not skip the track.
+                  final stepped = steps && spare >= 3.5 * z.controls;
                   final slider =
                       volume &&
                       (!end ||
@@ -871,7 +907,15 @@ class _MiniMediaPlayerCardState extends State<MiniMediaPlayerCard> {
                         l.mediaNextTrack,
                         has('next') ? () => unawaited(control('next')) : null,
                       ),
-                      SizedBox(width: mute ? m.gap : apart),
+                      if (stepped) ...[
+                        const Spacer(),
+                        stepButton(
+                          Icons.remove,
+                          'volume_down',
+                          'Turn down volume',
+                        ),
+                      ] else
+                        SizedBox(width: mute ? m.gap : apart),
                       // The speaker mutes and unmutes, as the one beside the
                       // Now Playing view's volume.
                       if (mute)
@@ -902,22 +946,37 @@ class _MiniMediaPlayerCardState extends State<MiniMediaPlayerCard> {
                               ),
                             ),
                           ),
+                        )
+                      else if (stepped)
+                        SizedBox.square(
+                          dimension: z.controls,
+                          child: Icon(
+                            Icons.volume_up_rounded,
+                            size: z.controls * .6,
+                            color: muted,
+                          ),
                         ),
-                      Expanded(
-                        child: slider
-                            ? _VolumeSlider(
-                                value:
-                                    _volume ??
-                                    (volumeLevel ?? 0).toDouble().clamp(0, 100),
-                                track: track,
-                                fill: fill,
-                                knob: knob,
-                                label: l.mediaVolume,
-                                onChanged: _setVolume,
-                                onEnd: (v) => _setVolume(v, last: true),
-                              )
-                            : const SizedBox(),
-                      ),
+                      if (stepped)
+                        stepButton(Icons.add, 'volume_up', 'Turn up volume')
+                      else
+                        Expanded(
+                          child: slider
+                              ? _VolumeSlider(
+                                  value:
+                                      _volume ??
+                                      (volumeLevel ?? 0).toDouble().clamp(
+                                        0,
+                                        100,
+                                      ),
+                                  track: track,
+                                  fill: fill,
+                                  knob: knob,
+                                  label: l.mediaVolume,
+                                  onChanged: _setVolume,
+                                  onEnd: (v) => _setVolume(v, last: true),
+                                )
+                              : const SizedBox(),
+                        ),
                       if (sources.isNotEmpty) ...[
                         SizedBox(width: apart),
                         sourceButton(),
@@ -1214,6 +1273,76 @@ class _ProgressBar extends CustomPainter {
       old.track != track ||
       old.fill != fill ||
       old.round != round;
+}
+
+/// Runs [step] again and again while [child] is held, each once the one
+/// before is through, and stops when the finger lifts or a step fails. A
+/// tap is the child's own.
+class _HoldToRepeat extends StatefulWidget {
+  const _HoldToRepeat({
+    required this.onStart,
+    required this.step,
+    required this.child,
+  });
+
+  final VoidCallback onStart;
+  final Future<bool> Function() step;
+  final Widget child;
+
+  @override
+  State<_HoldToRepeat> createState() => _HoldToRepeatState();
+}
+
+class _HoldToRepeatState extends State<_HoldToRepeat> {
+  /// The least time from one step to the next, so a volume that rises
+  /// stays easy to stop.
+  static const _pace = Duration(milliseconds: 200);
+
+  Timer? _next;
+  bool _held = false;
+
+  /// Counts the holds, so an answer to the last one starts nothing.
+  int _hold = 0;
+
+  void _start() {
+    _held = true;
+    _hold++;
+    widget.onStart();
+    unawaited(_step(_hold));
+  }
+
+  Future<void> _step(int hold) async {
+    final since = Stopwatch()..start();
+    final ok = await widget.step();
+    if (!ok || !mounted || !_held || hold != _hold) return;
+    final left = _pace - since.elapsed;
+    _next = Timer(left.isNegative ? Duration.zero : left, () => _step(hold));
+  }
+
+  void _stop() {
+    _held = false;
+    _next?.cancel();
+  }
+
+  @override
+  void dispose() {
+    _stop();
+    super.dispose();
+  }
+
+  @override
+  // A finger that moves while it holds is never a Compass swipe.
+  Widget build(BuildContext context) => CompassClaimTouches(
+    child: Listener(
+      onPointerUp: (_) => _stop(),
+      onPointerCancel: (_) => _stop(),
+      child: GestureDetector(
+        excludeFromSemantics: true,
+        onLongPress: _start,
+        child: widget.child,
+      ),
+    ),
+  );
 }
 
 /// The player's volume, 0 to 100: a slim track filled to the level with a
