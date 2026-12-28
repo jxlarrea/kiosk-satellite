@@ -25,7 +25,7 @@ const trustNotice = 'Plugins run code inside Kiosk Satellite and can access app 
 let busy = false;
 const maxZipBytes = 4 * 1024 * 1024;
 
-const LOCKED = 'button:not(.plugin-setup-start),input,select';
+const LOCKED = 'button:not(.plugin-setup-start):not(.plugin-setup-copy),input,select';
 
 // Waits out a save in flight, at most 10 seconds, so a settings button
 // press reaches the plugin after the field the user just left.

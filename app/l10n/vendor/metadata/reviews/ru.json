@@ -39273,5 +39273,17 @@
     "translation": "b91cd864e435928f23bcd22ee9bfa9899fb0504e9a1d310934c2c27f7253f7a4",
     "author": "Xavier Larrea",
     "ownerAuthored": true
+  },
+  "pluginOpenLink": {
+    "source": "1d4564912ce1827dffdd1b11206e883f0bdae313ed7064257a61abacb9004840",
+    "translation": "9fd68417faf2ed869ff6806c8e14bee30ca99f8ddc1e870fc5d399ed3bc2791a",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "pluginCopyLink": {
+    "source": "9c47368a788f6a6672ecebb4884386c42a0451559c94f72db63032100e330bd0",
+    "translation": "db190f8271e8aebdaed1e6ca6a24d1cf7d2500b1f74d87c49ee3d6e6de791787",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
   }
 }

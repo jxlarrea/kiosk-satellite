@@ -204,6 +204,8 @@ export const pluginTextMessageIds = {
   "The plugin did not answer in time.": "pluginThePluginDidNotAnswerInTime",
   "No choices yet. Refresh to look for them.": "pluginNoChoicesYetRefreshToLookForThem",
   "This choice is no longer listed.": "pluginThisChoiceIsNoLongerListed",
+  "Open link": "pluginOpenLink",
+  "Copy link": "pluginCopyLink",
   "Browse plugins": "pluginBrowsePlugins",
   "Find plugins made by the community": "pluginFindPluginsMadeByTheCommunity",
   "Search plugins": "pluginSearchPlugins",

@@ -11,6 +11,8 @@
   "pluginThePluginDidNotAnswerInTime": "Il plugin non ha risposto in tempo.",
   "pluginNoChoicesYetRefreshToLookForThem": "Ancora nessuna scelta. Aggiorna per cercarle.",
   "pluginThisChoiceIsNoLongerListed": "Questa scelta non è più nell'elenco.",
+  "pluginOpenLink": "Apri link",
+  "pluginCopyLink": "Copia link",
   "pluginDashboardLink": "Link della plancia",
   "pluginDashboardLinkHint": "Usa questo link come azione al tocco di un pulsante della plancia."
 }

@@ -11,6 +11,8 @@
   "pluginThePluginDidNotAnswerInTime": "A bővítmény nem válaszolt időben.",
   "pluginNoChoicesYetRefreshToLookForThem": "Még nincsenek lehetőségek. Frissíts a keresésükhöz.",
   "pluginThisChoiceIsNoLongerListed": "Ez a lehetőség már nem szerepel a listában.",
+  "pluginOpenLink": "Hivatkozás megnyitása",
+  "pluginCopyLink": "Hivatkozás másolása",
   "pluginDashboardLink": "Vezérlőpult-hivatkozás",
   "pluginDashboardLinkHint": "Irányítsd egy vezérlőpultgomb koppintási műveletét erre a hivatkozásra."
 }

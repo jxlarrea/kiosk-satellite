@@ -160,6 +160,115 @@ try:
         expect(status).to_have_text('The plugin did not answer in time.')
         expect(status).to_have_class('desc plugin-setup-status error')
 
+        # A run carrying a validated http(s) link renders Open and Copy link
+        # actions, preserves text selection and button state across polls,
+        # copies over both clipboard APIs and HTTP fallback and rejects unsafe URLs.
+        download_url = 'http://192.168.1.43:8765/download?token=abc-123_XYZ+9%3D'
+        setup['runs']['button:pair'] = {
+            'run': 'run-link-1', 'state': 'success', 'message': 'Download page ready for 10 minutes.',
+            'code': '', 'origin': 'remote', 'confirm': None,
+            'link': {'url': download_url, 'label': 'Open download page'},
+        }
+        refresh_setup()
+        expect(status).to_have_text('Download page ready for 10 minutes.')
+        open_link = pair_row.locator('.plugin-setup-open')
+        copy_btn = pair_row.locator('.plugin-setup-copy')
+        expect(open_link).to_be_visible()
+        expect(open_link).to_have_text('Open download page')
+        expect(open_link).to_have_attribute('href', download_url)
+        expect(open_link).to_have_attribute('target', '_blank')
+        expect(open_link).to_have_attribute('rel', 'noopener noreferrer')
+        expect(copy_btn).to_be_visible()
+        expect(copy_btn).to_have_text('Copy link')
+
+        # Selecting the status text survives repeated setup polls when unchanged.
+        selected = page.evaluate("""() => {
+          const el = document.querySelector('[data-setup-target="button:pair"] .plugin-setup-status');
+          const range = document.createRange();
+          range.selectNodeContents(el);
+          const sel = window.getSelection();
+          sel.removeAllRanges();
+          sel.addRange(range);
+          return sel.toString();
+        }""")
+        assert selected == 'Download page ready for 10 minutes.', selected
+        refresh_setup()
+        still_selected = page.evaluate('() => window.getSelection().toString()')
+        assert still_selected == 'Download page ready for 10 minutes.', still_selected
+
+        # Copy link works through navigator.clipboard and survives a setup poll while showing its check state.
+        page.evaluate("""() => {
+          window.__copied = [];
+          Object.defineProperty(navigator, 'clipboard', {
+            configurable: true,
+            value: { writeText: async (v) => { window.__copied.push(['clipboard', v]); } },
+          });
+        }""")
+        copy_btn.click()
+        expect(copy_btn).to_have_class('btn-ghost plugin-setup-copy done')
+        assert page.evaluate('() => window.__copied') == [['clipboard', download_url]]
+        refresh_setup()
+        expect(copy_btn).to_have_class('btn-ghost plugin-setup-copy done')
+
+        # Plain HTTP origins lack navigator.clipboard; the execCommand('copy') fallback still copies the full URL.
+        page.evaluate("""() => {
+          Object.defineProperty(navigator, 'clipboard', { configurable: true, value: undefined });
+          const orig = document.execCommand.bind(document);
+          document.execCommand = (cmd) => {
+            if (cmd === 'copy') {
+              const ta = document.querySelector('textarea');
+              window.__copied.push(['execCommand', ta ? ta.value : '']);
+              return true;
+            }
+            return orig(cmd);
+          };
+        }""")
+        copy_btn.click()
+        assert page.evaluate('() => window.__copied[-1] || window.__copied[window.__copied.length - 1]') == ['execCommand', download_url]
+
+        # A link without a label falls back to Open link, even with an empty status message.
+        setup['runs']['button:pair']['message'] = ''
+        setup['runs']['button:pair']['link'] = {'url': 'https://example.com/pair'}
+        refresh_setup()
+        expect(status).to_be_hidden()
+        expect(open_link).to_be_visible()
+        expect(open_link).to_have_text('Open link')
+        expect(open_link).to_have_attribute('href', 'https://example.com/pair')
+        # A new URL resets the previous copied state immediately.
+        expect(copy_btn).to_have_class('btn-ghost plugin-setup-copy')
+
+        # Unsafe or malformed URLs never render a link or execute HTML.
+        for bad_url in (
+            'javascript:alert(1)',
+            'data:text/html,<img src=x onerror=alert(1)>',
+            'http://user:pass@192.168.1.43:8765/',
+            'http://@192.168.1.43:8765/',
+            'file:///etc/passwd',
+            'ks://plugin/bridge/pair',
+            'http://192.168.1.43/with space',
+        ):
+            setup['runs']['button:pair']['link'] = {'url': bad_url, 'label': 'Unsafe'}
+            refresh_setup()
+            expect(pair_row.locator('.plugin-setup-link')).to_be_hidden()
+
+        # Check responsive layout across primary kiosk and phone viewports with a link visible.
+        setup['runs']['button:pair']['message'] = 'Helper scripts ready.'
+        setup['runs']['button:pair']['link'] = {'url': download_url, 'label': 'Open download page'}
+        refresh_setup()
+        for width, height in ((1200, 800), (800, 1200), (960, 800), (800, 960), (787, 393), (393, 787), (360, 780)):
+            page.set_viewport_size({'width': width, 'height': height})
+            link_box = pair_row.locator('.plugin-setup-link').bounding_box()
+            status_box = status.bounding_box()
+            open_box = open_link.bounding_box()
+            copy_box = copy_btn.bounding_box()
+            assert link_box['y'] >= status_box['y'] + status_box['height'] - 1, (width, height, status_box, link_box)
+            assert open_box['x'] + open_box['width'] <= width + 1, (width, height, open_box)
+            assert copy_box['x'] + copy_box['width'] <= width + 1, (width, height, copy_box)
+        page.set_viewport_size({'width': 1280, 'height': 1000})
+        setup['runs']['button:pair'] = {**run, 'state': 'error', 'message': '', 'code': 'timeout'}
+        refresh_setup()
+        expect(pair_row.locator('.plugin-setup-link')).to_be_hidden()
+
         # The choice reads its label once the plugin lists it. A saved one
         # the list lacks is flagged.
         choice_row = root.locator('[data-setup-target="choices:device"]')

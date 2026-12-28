@@ -15454,6 +15454,32 @@
       ]
     }
   },
+  "pluginOpenLink": "Otwórz link",
+  "@pluginOpenLink": {
+    "context": "Settings > Plugin Manager > a plugin > Settings",
+    "description": "Default button label that opens a URL returned by a plugin setup action in a browser.",
+    "x-locations": {
+      "device": [
+        "Settings > Plugin Manager > a plugin > Settings"
+      ],
+      "remoteAdmin": [
+        "Plugin Manager > a plugin > Settings"
+      ]
+    }
+  },
+  "pluginCopyLink": "Kopiuj link",
+  "@pluginCopyLink": {
+    "context": "Settings > Plugin Manager > a plugin > Settings",
+    "description": "Button label that copies a URL returned by a plugin setup action to the clipboard.",
+    "x-locations": {
+      "device": [
+        "Settings > Plugin Manager > a plugin > Settings"
+      ],
+      "remoteAdmin": [
+        "Plugin Manager > a plugin > Settings"
+      ]
+    }
+  },
   "pluginDashboardLink": "Link dla pulpitu",
   "@pluginDashboardLink": {
     "context": "Settings > Plugin Manager > a plugin > Actions",

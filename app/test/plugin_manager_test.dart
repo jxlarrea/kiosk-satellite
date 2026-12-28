@@ -24,6 +24,7 @@ import 'package:kiosk_satellite/ui/plugin_overlay.dart';
 import 'package:kiosk_satellite/ui/ui_scale.dart';
 import 'package:kiosk_satellite/ui/kit.dart';
 import 'package:kiosk_satellite/ui/plugin_settings.dart';
+import 'package:kiosk_satellite/ui/plugin_setup.dart';
 
 class _WindowMessages extends UiStringsEn {
   @override
@@ -1834,6 +1835,157 @@ void main() {
     await tester.pump();
     expect(tester.widget<PickField>(find.byType(PickField)).enabled, isTrue);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('setup result links validate URLs, copy full links and adapt to narrow screens', (
+    tester,
+  ) async {
+    expect(
+      pluginSetupLink({
+        'state': 'success',
+        'code': '',
+        'link': {
+          'url': 'http://192.168.1.43:8765/download?token=abc&u=a@b',
+          'label': ' Open download page ',
+        },
+      }),
+      isA<({Uri uri, String url, String? label})>()
+          .having((r) => r.url, 'url', 'http://192.168.1.43:8765/download?token=abc&u=a@b')
+          .having((r) => r.label, 'label', 'Open download page'),
+    );
+    for (final bad in [
+      'javascript:alert(1)',
+      'data:text/html,hi',
+      'file:///etc/passwd',
+      'ks://plugin/hello-world/test',
+      'http://user:pass@192.168.1.43/',
+      'http://@192.168.1.43/',
+      'http://192.168.1.43/with space',
+    ]) {
+      expect(
+        pluginSetupLink({
+          'state': 'success',
+          'code': '',
+          'link': {'url': bad, 'label': 'Open'},
+        }),
+        isNull,
+        reason: bad,
+      );
+    }
+    expect(
+      pluginSetupLink({
+        'state': 'error',
+        'code': 'timeout',
+        'link': {'url': 'http://192.168.1.43:8765/'},
+      }),
+      isNull,
+    );
+
+    String? copiedText;
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async {
+        if (call.method == 'Clipboard.setData') {
+          copiedText = (call.arguments as Map)['text'] as String?;
+        }
+        return null;
+      },
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        null,
+      ),
+    );
+
+    installed[0]['settings'] = const [];
+    installed[0]['buttons'] = [
+      {
+        'id': 'download',
+        'title': 'Boot logo helper',
+        'label': 'Generate link',
+        'group': 'Tools',
+      },
+    ];
+    installed[0]['values'] = const {};
+    await plugins.refresh();
+    await native('hostSession', {
+      'id': 'hello-world',
+      'session': 's-link',
+      'capabilities': <String>[],
+    });
+    const url = 'http://192.168.1.43:8765/download?token=abc-123_XYZ';
+    await native('setup', {
+      'id': 'hello-world',
+      'session': 's-link',
+      'setup': {
+        'runs': {
+          'button:download': {
+            'run': 'dl-1',
+            'state': 'success',
+            'message': 'Download page ready for 10 minutes.',
+            'code': '',
+            'origin': 'device',
+            'confirm': null,
+            'link': {'url': url, 'label': 'Open download page'},
+          },
+        },
+        'choices': const {},
+      },
+    });
+
+    for (final size in const [
+      Size(1200, 800),
+      Size(787, 393),
+      Size(360, 780),
+    ]) {
+      await tester.binding.setSurfaceSize(size);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: MediaQuery(
+            data: MediaQueryData(size: size),
+            child: Scaffold(
+              body: SingleChildScrollView(
+                child: PluginDetailPanel(plugins: plugins, id: 'hello-world'),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Open download page'), findsOneWidget);
+      expect(find.text('Copy link'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    }
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    await tester.tap(find.byKey(const ValueKey('plugin-setup-copy-link')));
+    await tester.pump();
+    expect(copiedText, url);
+    await tester.pump(const Duration(seconds: 3));
+
+    // Omitting the label falls back to Open link, even with an empty message.
+    await native('setup', {
+      'id': 'hello-world',
+      'session': 's-link',
+      'setup': {
+        'runs': {
+          'button:download': {
+            'run': 'dl-2',
+            'state': 'success',
+            'message': '',
+            'code': '',
+            'origin': 'device',
+            'confirm': null,
+            'link': {'url': 'https://example.com/pair'},
+          },
+        },
+        'choices': const {},
+      },
+    });
+    await tester.pump();
+    expect(find.text('Open link'), findsOneWidget);
+    expect(find.text('Copy link'), findsOneWidget);
   });
 
   testWidgets('the plugin hears when its settings page opens and closes', (

@@ -21,6 +21,7 @@ class PluginSetup(private val manifest: PluginManifest, private val store: File?
         var message = ""
         var code = ""
         var confirm: Map<String, String>? = null
+        var link: Map<String, String>? = null
         var deadline = 0L
     }
 
@@ -47,17 +48,47 @@ class PluginSetup(private val manifest: PluginManifest, private val store: File?
         return run to previous?.let { Ended(it.id, "replaced") }
     }
 
-    /** Records progress or the outcome. False once [run] is over, so the plugin can stop its work. */
-    @Synchronized fun result(run: String, state: String, message: String, now: Long): Boolean {
+    /** Records progress or the outcome, with an optional validated http or https link. False once [run] is over, so the plugin can stop its work. */
+    @Synchronized fun result(run: String, state: String, message: String, now: Long, url: String? = null, linkLabel: String? = null): Boolean {
         require(state in setOf("running", "success", "error")) { "Setup state must be running, success or error" }
         require(message.length <= MAX_MESSAGE) { "Setup messages must be at most 1000 characters" }
+        val parsedLink = parseLink(url, linkLabel)
         val current = active(run) ?: return false
         current.state = state
         current.message = message
+        current.link = parsedLink
         // A finished run has nothing left to confirm.
         if (state != "running") current.confirm = null
         current.deadline = now + if (current.confirm != null) CONFIRM_MS else ANSWER_MS
         return true
+    }
+
+    private fun parseLink(url: String?, linkLabel: String?): Map<String, String>? {
+        require(linkLabel == null || (linkLabel.length <= MAX_LINK_LABEL && linkLabel.none { it < ' ' })) {
+            "Setup link labels must be single-line and at most 40 characters"
+        }
+        if (url.isNullOrEmpty()) return null
+        require(url.length <= MAX_URL && url.none { it <= ' ' }) {
+            "Setup URLs must be http or https without credentials, up to 2000 characters"
+        }
+        val uri = try { java.net.URI(url) } catch (_: java.net.URISyntaxException) {
+            throw IllegalArgumentException("Setup URLs must be http or https without credentials, up to 2000 characters")
+        }
+        val scheme = uri.scheme?.lowercase()
+        val authority = uri.rawAuthority
+        require(
+            (scheme == "http" || scheme == "https") &&
+                !authority.isNullOrEmpty() &&
+                uri.rawUserInfo == null &&
+                '@' !in authority &&
+                !uri.host.isNullOrEmpty() &&
+                (uri.port == -1 || uri.port in 1..65535)
+        ) { "Setup URLs must be http or https without credentials, up to 2000 characters" }
+        val label = linkLabel?.trim()?.takeIf { it.isNotEmpty() }
+        return buildMap {
+            put("url", url)
+            label?.let { put("label", it) }
+        }
     }
 
     /** Asks the person who started [run] to confirm a step. One question at a time. */
@@ -92,6 +123,7 @@ class PluginSetup(private val manifest: PluginManifest, private val store: File?
         run.message = ""
         run.code = "timeout"
         run.confirm = null
+        run.link = null
         Ended(run.id, "timeout")
     }
 
@@ -158,7 +190,15 @@ class PluginSetup(private val manifest: PluginManifest, private val store: File?
      */
     @Synchronized fun snapshot(sent: MutableMap<String, Long>? = null): Map<String, Any?> = mapOf(
         "runs" to runs.mapValues { (_, run) ->
-            mapOf("run" to run.id, "state" to run.state, "message" to run.message, "code" to run.code, "origin" to run.origin, "confirm" to run.confirm)
+            buildMap {
+                put("run", run.id)
+                put("state", run.state)
+                put("message", run.message)
+                put("code", run.code)
+                put("origin", run.origin)
+                put("confirm", run.confirm)
+                run.link?.let { put("link", it) }
+            }
         },
         "choiceRevisions" to choices.mapValues { it.value.revision },
         "choicesOff" to off.toList(),
@@ -211,6 +251,8 @@ class PluginSetup(private val manifest: PluginManifest, private val store: File?
         /** How long a question waits for the person to answer. */
         const val CONFIRM_MS = 120_000L
         const val MAX_MESSAGE = 1000
+        const val MAX_URL = 2000
+        const val MAX_LINK_LABEL = 40
         const val MAX_CHOICES = 200
         const val MAX_RICH_CHOICES = 2000
         const val MAX_CHOICE_TEXT = 120

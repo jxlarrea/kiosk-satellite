@@ -11,6 +11,8 @@
   "pluginThePluginDidNotAnswerInTime": "Vtičnik se ni pravočasno odzval.",
   "pluginNoChoicesYetRefreshToLookForThem": "Še ni možnosti. Osvežite, da jih poiščete.",
   "pluginThisChoiceIsNoLongerListed": "Te možnosti ni več na seznamu.",
+  "pluginOpenLink": "Odpri povezavo",
+  "pluginCopyLink": "Kopiraj povezavo",
   "pluginDashboardLink": "Povezava za nadzorno ploščo",
   "pluginDashboardLinkHint": "Gumb na nadzorni plošči nastavite tako, da se ob dotiku odpre ta povezava."
 }

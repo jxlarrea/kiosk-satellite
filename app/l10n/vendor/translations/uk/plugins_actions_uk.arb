@@ -11,6 +11,8 @@
   "pluginThePluginDidNotAnswerInTime": "Плагін не відповів вчасно.",
   "pluginNoChoicesYetRefreshToLookForThem": "Варіантів поки немає. Оновіть, щоб знайти їх.",
   "pluginThisChoiceIsNoLongerListed": "Цього варіанта більше немає в списку.",
+  "pluginOpenLink": "Відкрити посилання",
+  "pluginCopyLink": "Копіювати посилання",
   "pluginDashboardLink": "Посилання на панелі",
   "pluginDashboardLinkHint": "Вкажіть це посилання в дії натискання кнопки на панелі."
 }

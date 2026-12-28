@@ -252,6 +252,14 @@ public interface PluginHost {
      */
     default boolean setupResult(String run, String state, String message) { throw new UnsupportedOperationException("Setup controls are unavailable"); }
     /**
+     * SDK 1, setup controls. Report on a run with an optional http or https link, such as a local setup, pairing or
+     * download page. Settings pages offer a link button (labeled linkLabel, up to 40 characters, or "Open link" when
+     * null or blank) and a Copy link button. Pass null or "" for url to clear any link from an earlier step of the
+     * run. URLs must be http or https without credentials, up to 2000 characters. Older Kiosk Satellite releases
+     * throw.
+     */
+    default boolean setupResult(String run, String state, String message, String url, String linkLabel) { throw new UnsupportedOperationException("Setup result links are unavailable"); }
+    /**
      * SDK 1. Ask the person who started a run to confirm a step, such as trusting a certificate fingerprint. The
      * answer arrives as onEvent("settings.confirm", {run, accepted}). One question per run at a time. Returns
      * false once the run is over.

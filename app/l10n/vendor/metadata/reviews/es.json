@@ -32218,5 +32218,15 @@
     "source": "a06e9a94b64af1540ccf163f2fed60ed9bee75a650a709d0826711388212bf44",
     "translation": "e6a4a32901c9833549d4d439e9265c0c72cdb5b6232d276a3fc744934218323f",
     "author": "Xavier Larrea"
+  },
+  "pluginOpenLink": {
+    "source": "1d4564912ce1827dffdd1b11206e883f0bdae313ed7064257a61abacb9004840",
+    "translation": "3225b785c59603c513abf6a25e4de077c8786e36e4cbf91a51a1b01481a75115",
+    "author": "Xavier Larrea"
+  },
+  "pluginCopyLink": {
+    "source": "9c47368a788f6a6672ecebb4884386c42a0451559c94f72db63032100e330bd0",
+    "translation": "db164690a5469f43a4329f606f127756677931c139d3a96c73ce39e01e09fda8",
+    "author": "Xavier Larrea"
   }
 }

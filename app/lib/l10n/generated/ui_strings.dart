@@ -1338,6 +1338,8 @@ class UiStrings {
   String get pluginThePluginDidNotAnswerInTime => _msg('pluginThePluginDidNotAnswerInTime');
   String get pluginNoChoicesYetRefreshToLookForThem => _msg('pluginNoChoicesYetRefreshToLookForThem');
   String get pluginThisChoiceIsNoLongerListed => _msg('pluginThisChoiceIsNoLongerListed');
+  String get pluginOpenLink => _msg('pluginOpenLink');
+  String get pluginCopyLink => _msg('pluginCopyLink');
   String get pluginDashboardLink => _msg('pluginDashboardLink');
   String get pluginDashboardLinkHint => _msg('pluginDashboardLinkHint');
   String get pluginPlugin => _msg('pluginPlugin');

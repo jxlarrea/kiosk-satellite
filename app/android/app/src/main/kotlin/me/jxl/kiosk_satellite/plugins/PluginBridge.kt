@@ -814,6 +814,10 @@ class PluginBridge(private val context: Context, messenger: BinaryMessenger) {
                 check(alive.get()) { "Plugin session has ended" }
                 return setup.result(run, state, message, SystemClock.elapsedRealtime()).also { if (it) notifySetup() }
             }
+            override fun setupResult(run: String, state: String, message: String, url: String?, linkLabel: String?): Boolean {
+                check(alive.get()) { "Plugin session has ended" }
+                return setup.result(run, state, message, SystemClock.elapsedRealtime(), url, linkLabel).also { if (it) notifySetup() }
+            }
             override fun confirmSetup(run: String, title: String, message: String, confirmLabel: String): Boolean {
                 check(alive.get()) { "Plugin session has ended" }
                 return setup.confirm(run, title, message, confirmLabel, SystemClock.elapsedRealtime()).also { if (it) notifySetup() }

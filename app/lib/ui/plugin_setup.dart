@@ -1,6 +1,9 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../l10n/messages.dart';
 import '../managers/plugins/plugin_manager.dart';
@@ -108,21 +111,210 @@ Future<void> startPluginSetup(
   }
 }
 
+/// A run's validated http or https link, or null when the run carries none.
+({Uri uri, String url, String? label})? pluginSetupLink(Map? run) {
+  if (run == null || run['code'] == 'timeout') return null;
+  final raw = run['link'];
+  if (raw is! Map) return null;
+  final url = raw['url'];
+  if (url is! String || url.isEmpty || url.length > 2000) return null;
+  if (url.codeUnits.any((c) => c <= 0x20)) return null;
+  final schemeEnd = url.indexOf('://');
+  if (schemeEnd <= 0) return null;
+  final rest = url.substring(schemeEnd + 3);
+  final authorityEnd = rest.indexOf(RegExp(r'[/?#]'));
+  final authority = authorityEnd < 0 ? rest : rest.substring(0, authorityEnd);
+  if (authority.isEmpty || authority.contains('@')) return null;
+  final uri = Uri.tryParse(url);
+  if (uri == null ||
+      (uri.scheme != 'http' && uri.scheme != 'https') ||
+      !uri.hasAuthority ||
+      uri.userInfo.isNotEmpty ||
+      uri.host.isEmpty ||
+      (uri.hasPort && (uri.port < 1 || uri.port > 65535))) {
+    return null;
+  }
+  final rawLabel = raw['label'];
+  final label = rawLabel is String && !rawLabel.codeUnits.any((c) => c < 0x20)
+      ? rawLabel.trim()
+      : '';
+  final clamped = label.length > 40 ? label.substring(0, 40) : label;
+  return (uri: uri, url: url, label: clamped.isEmpty ? null : clamped);
+}
+
 /// The line under a run's row: its progress or outcome, in error color
-/// when it failed. Null while there is nothing to say.
+/// when it failed, plus any validated link actions. Null while there is
+/// nothing to say.
 Widget? pluginSetupStatus(BuildContext context, Map? run) {
   if (run == null) return null;
   final timeout = run['code'] == 'timeout';
   final text = timeout
       ? pluginText(context, 'The plugin did not answer in time.')
       : '${run['message'] ?? ''}';
-  if (text.isEmpty) return null;
-  return Text(
-    text,
-    style: run['state'] == 'error'
-        ? TextStyle(color: Theme.of(context).colorScheme.error)
-        : null,
+  final link = pluginSetupLink(run);
+  if (text.isEmpty && link == null) return null;
+  final line = text.isEmpty
+      ? null
+      : Text(
+          text,
+          style: run['state'] == 'error'
+              ? TextStyle(color: Theme.of(context).colorScheme.error)
+              : null,
+        );
+  if (link == null) return line;
+  return Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      ?line,
+      Padding(
+        padding: EdgeInsets.only(top: line == null ? 4 : 8),
+        child: _PluginSetupLinkActions(
+          uri: link.uri,
+          url: link.url,
+          label: link.label,
+        ),
+      ),
+    ],
   );
+}
+
+class _PluginSetupLinkActions extends StatefulWidget {
+  const _PluginSetupLinkActions({
+    required this.uri,
+    required this.url,
+    required this.label,
+  });
+
+  final Uri uri;
+  final String url;
+  final String? label;
+
+  @override
+  State<_PluginSetupLinkActions> createState() =>
+      _PluginSetupLinkActionsState();
+}
+
+class _PluginSetupLinkActionsState extends State<_PluginSetupLinkActions> {
+  bool _copied = false;
+  Timer? _reset;
+
+  @override
+  void didUpdateWidget(covariant _PluginSetupLinkActions oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.url != widget.url && _copied) {
+      _reset?.cancel();
+      _copied = false;
+    }
+  }
+
+  @override
+  void dispose() {
+    _reset?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _open() async {
+    var opened = false;
+    try {
+      opened = await launchUrl(
+        widget.uri,
+        mode: LaunchMode.externalApplication,
+      );
+    } catch (_) {}
+    if (!opened && mounted) {
+      showToast(
+        context,
+        title: pluginText(context, 'Plugin'),
+        message: pluginText(context, 'Could not open this link.'),
+        kind: ToastKind.error,
+      );
+    }
+  }
+
+  Future<void> _copy() async {
+    await Clipboard.setData(ClipboardData(text: widget.url));
+    if (!mounted) return;
+    setState(() => _copied = true);
+    _reset?.cancel();
+    _reset = Timer(const Duration(seconds: 2), () {
+      if (mounted) setState(() => _copied = false);
+    });
+    showToast(
+      context,
+      title: l10n(context).logsCopied,
+      kind: ToastKind.success,
+      duration: const Duration(seconds: 2),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final openLabel = widget.label ?? pluginText(context, 'Open link');
+    final copyLabel = pluginText(context, 'Copy link');
+    final baseStyle = OutlinedButton.styleFrom(
+      minimumSize: const Size(0, 36),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      visualDensity: VisualDensity.compact,
+      textStyle: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600),
+    );
+    return LayoutBuilder(
+      builder: (context, box) {
+        final maxLabelWidth = box.maxWidth.isFinite
+            ? math.max(40.0, box.maxWidth - 52.0)
+            : double.infinity;
+        return Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            Tooltip(
+              message: widget.url,
+              child: OutlinedButton.icon(
+                key: const ValueKey('plugin-setup-open-link'),
+                style: baseStyle,
+                onPressed: _open,
+                icon: const Icon(Icons.open_in_new_rounded, size: 16),
+                label: ConstrainedBox(
+                  constraints: BoxConstraints(maxWidth: maxLabelWidth),
+                  child: Text(
+                    openLabel,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ),
+            ),
+            OutlinedButton.icon(
+              key: const ValueKey('plugin-setup-copy-link'),
+              style: _copied
+                  ? baseStyle.copyWith(
+                      foregroundColor: WidgetStatePropertyAll(scheme.primary),
+                      side: WidgetStatePropertyAll(
+                        BorderSide(color: scheme.primary),
+                      ),
+                    )
+                  : baseStyle,
+              onPressed: _copy,
+              icon: Icon(
+                _copied ? Icons.check_rounded : Icons.copy_rounded,
+                size: 16,
+              ),
+              label: ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: maxLabelWidth),
+                child: Text(
+                  copyLabel,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
 }
 
 Widget _spinner() => const SizedBox(

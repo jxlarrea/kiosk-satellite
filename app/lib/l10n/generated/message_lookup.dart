@@ -1106,6 +1106,8 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'pluginNoChoicesYetRefreshToLookForThem': (s) =>
       s.pluginNoChoicesYetRefreshToLookForThem,
   'pluginThisChoiceIsNoLongerListed': (s) => s.pluginThisChoiceIsNoLongerListed,
+  'pluginOpenLink': (s) => s.pluginOpenLink,
+  'pluginCopyLink': (s) => s.pluginCopyLink,
   'pluginDashboardLink': (s) => s.pluginDashboardLink,
   'pluginDashboardLinkHint': (s) => s.pluginDashboardLinkHint,
   'pluginPlugin': (s) => s.pluginPlugin,

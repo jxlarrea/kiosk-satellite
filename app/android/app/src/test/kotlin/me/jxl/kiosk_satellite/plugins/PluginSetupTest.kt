@@ -280,6 +280,54 @@ class PluginSetupTest {
         rejects { setup.result(second.id, "running", "x".repeat(1001), 0) }
     }
 
+    @Test fun runsValidateOptionalHttpAndHttpsLinks() {
+        val setup = PluginSetup(PluginManifest(manifest()))
+        val (first, _) = setup.start("button:test", "remote", 0)
+        assertNull(run(setup, "button:test")["link"])
+        assertTrue(setup.result(first.id, "running", "Sign in to continue", 1_000, "https://example.com/pair?user=a@b#step", " Open sign-in page "))
+        assertEquals(mapOf("url" to "https://example.com/pair?user=a@b#step", "label" to "Open sign-in page"), run(setup, "button:test")["link"])
+        // A later report without a URL clears the earlier link.
+        assertTrue(setup.result(first.id, "running", "Finishing up", 2_000))
+        assertNull(run(setup, "button:test")["link"])
+        // A blank or null label leaves label out so the UI shows its localized Open link default.
+        assertTrue(setup.result(first.id, "success", "", 3_000, "http://192.168.1.43:8765/download?token=abc-123", "   "))
+        assertEquals(mapOf("url" to "http://192.168.1.43:8765/download?token=abc-123"), run(setup, "button:test")["link"])
+
+        val (ipv6, _) = setup.start("button:pair", "remote", 4_000)
+        assertTrue(setup.result(ipv6.id, "running", "Ready", 4_500, "HTTP://[::1]:8080/setup", null))
+        assertEquals(mapOf("url" to "HTTP://[::1]:8080/setup"), run(setup, "button:pair")["link"])
+        // Expiring a quiet run drops its link along with its message.
+        setup.expire(4_500 + PluginSetup.ANSWER_MS)
+        assertNull(run(setup, "button:pair")["link"])
+
+        val (checked, _) = setup.start("button:test", "remote", 5_000)
+        for (bad in listOf(
+            "javascript:alert(1)",
+            "data:text/html,<h1>hi</h1>",
+            "file:///etc/passwd",
+            "ks://plugin/bridge/test",
+            "ftp://192.168.1.43/file",
+            "/relative/path",
+            "http:///missing-host",
+            "http:192.168.1.43",
+            "http://user:pass@192.168.1.43:8765/",
+            "http://@192.168.1.43:8765/",
+            "http://192.168.1.43:0/",
+            "http://192.168.1.43:70000/",
+            "http://192.168.1.43/with space",
+            "http://192.168.1.43/line\nbreak",
+            "http://192.168.1.43/" + "a".repeat(PluginSetup.MAX_URL),
+        )) {
+            rejects { setup.result(checked.id, "success", "Done", 6_000, bad, "Open") }
+        }
+        rejects { setup.result(checked.id, "success", "Done", 6_000, "http://192.168.1.43/", "x".repeat(41)) }
+        rejects { setup.result(checked.id, "success", "Done", 6_000, "http://192.168.1.43/", "Line\nbreak") }
+        // Null or empty URL clears any link even when a helper passes a constant label.
+        assertTrue(setup.result(checked.id, "running", "Working", 6_000, "http://192.168.1.43:8080/", "Open"))
+        assertTrue(setup.result(checked.id, "success", "Done", 7_000, "", "Open"))
+        assertNull(run(setup, "button:test")["link"])
+    }
+
     @Test fun cancelForgetsTheRunAndTimeoutsFailQuietOnes() {
         val setup = PluginSetup(PluginManifest(manifest()))
         val (run, _) = setup.start("choices:device", "remote", 0)

@@ -11,6 +11,8 @@
   "pluginThePluginDidNotAnswerInTime": "Wtyczka nie odpowiedziała na czas.",
   "pluginNoChoicesYetRefreshToLookForThem": "Brak opcji. Odśwież, aby je wyszukać.",
   "pluginThisChoiceIsNoLongerListed": "Tej opcji nie ma już na liście.",
+  "pluginOpenLink": "Otwórz link",
+  "pluginCopyLink": "Kopiuj link",
   "pluginDashboardLink": "Link dla pulpitu",
   "pluginDashboardLinkHint": "Ustaw ten link jako akcję dotknięcia przycisku na pulpicie."
 }

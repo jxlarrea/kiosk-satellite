@@ -1,7 +1,7 @@
-import { deviceText, pluginError, pluginText } from './localization.js';
+import { deviceText, pluginError, pluginText, t } from './localization.js';
 import { cmd } from './core.js';
 import { loadList, pickField, pickItem } from './entity_picker.js';
-import { messageBox, modalShell, showToast } from './widgets.js';
+import { copyText, messageBox, modalShell, showToast } from './widgets.js';
 
 /* Settings page buttons and plugin choices, the browser's side of
    plugin_setup.dart. The host owns each run: Start asks the plugin to work,
@@ -13,9 +13,33 @@ import { messageBox, modalShell, showToast } from './widgets.js';
    revision changed. */
 
 const REFRESH = 'M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6';
+const OPEN_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M21 3 10 14M10 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5"/></svg>';
+const COPY_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>';
+const CHECK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const states = new Map();
 const choiceLists = new Map();
 const asked = new Set();
+
+// Validates a run's optional http or https link before anything touches href or the clipboard.
+export function setupLink(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  const value = raw.url;
+  if (typeof value !== 'string' || !value || value.length > 2000 || /[\u0000-\u0020]/.test(value)) return null;
+  const schemeEnd = value.indexOf('://');
+  if (schemeEnd <= 0) return null;
+  const authority = value.slice(schemeEnd + 3).split(/[/?#]/, 1)[0];
+  if (!authority || authority.includes('@')) return null;
+  let parsed;
+  try { parsed = new URL(value); } catch (_) { return null; }
+  if ((parsed.protocol !== 'http:' && parsed.protocol !== 'https:')
+    || parsed.username || parsed.password || !parsed.hostname) return null;
+  if (parsed.port) {
+    const port = Number(parsed.port);
+    if (!Number.isInteger(port) || port < 1 || port > 65535) return null;
+  }
+  const rawLabel = typeof raw.label === 'string' && !/[\u0000-\u001f]/.test(raw.label) ? raw.label.trim() : '';
+  return { href: parsed.href, url: value, label: rawLabel.slice(0, 40) };
+}
 
 function element(tag, text, className) {
   const node = document.createElement(tag);
@@ -61,6 +85,8 @@ export function setupButtonRow(plugin, button, settled) {
   row.dataset.setupPlugin = plugin.id;
   const text = info(button.title, button.description || '');
   text.append(element('div', undefined, 'desc plugin-setup-status'));
+  const link = element('div', undefined, 'plugin-setup-link'); link.hidden = true;
+  text.append(link);
   const press = element('button', button.label, 'btn-ghost plugin-setup-start'); press.type = 'button';
   press.dataset.label = button.label;
   press.onclick = async () => {
@@ -106,6 +132,7 @@ export function choiceControl(plugin, setting, value, settled, onPick) {
   const control = element('div', undefined, 'plugin-choice');
   control.append(field.el, refresh);
   const status = element('div', undefined, 'desc plugin-setup-status');
+  const link = element('div', undefined, 'plugin-setup-link'); link.hidden = true;
   const missing = element('div', pluginText('This choice is no longer listed.'), 'desc dp-missing'); missing.hidden = true;
   field.el.addEventListener('dp-painted', (event) => { missing.hidden = !event.detail.missing; });
   // The field painted once before the listener, with the list it already had.
@@ -113,7 +140,7 @@ export function choiceControl(plugin, setting, value, settled, onPick) {
   return {
     control,
     // Placed under the row's name and description.
-    lines: [missing, status],
+    lines: [missing, status, link],
     attach(row) {
       row.dataset.setupTarget = target;
       row.dataset.setupPlugin = plugin.id;
@@ -203,9 +230,70 @@ function paint(row, id, running) {
   if (!text && running && target.startsWith('choices:') && !state.choices?.[target.slice('choices:'.length)]?.length) {
     text = emptyText(row.dataset.choicesEmpty);
   }
-  status.textContent = text;
+  if (status.textContent !== text) status.textContent = text;
   status.hidden = !text;
   status.classList.toggle('error', run?.state === 'error');
+  paintLink(row.querySelector('.plugin-setup-link'), run?.code === 'timeout' ? null : setupLink(run?.link));
+}
+
+function paintLink(actions, link) {
+  if (!actions) return;
+  if (!link) {
+    if (!actions.hidden) {
+      actions.hidden = true;
+      delete actions.dataset.rawUrl;
+    }
+    return;
+  }
+  if (!actions.firstElementChild) {
+    const open = element('a', undefined, 'btn-ghost plugin-setup-open');
+    open.target = '_blank';
+    open.rel = 'noopener noreferrer';
+    open.innerHTML = OPEN_SVG;
+    open.append(element('span', undefined, 'plugin-setup-link-label'));
+    const copy = element('button', undefined, 'btn-ghost plugin-setup-copy');
+    copy.type = 'button';
+    const icon = element('span', undefined, 'plugin-setup-copy-icon');
+    icon.innerHTML = COPY_SVG;
+    copy.append(icon, element('span', undefined, 'plugin-setup-link-label'));
+    let reset = 0;
+    copy.resetDone = () => {
+      clearTimeout(reset);
+      reset = 0;
+      icon.innerHTML = COPY_SVG;
+      copy.classList.remove('done');
+    };
+    copy.onclick = async () => {
+      const value = actions.dataset.rawUrl || '';
+      if (!value) return;
+      const ok = await copyText(value);
+      icon.innerHTML = ok ? CHECK_SVG : COPY_SVG;
+      copy.classList.toggle('done', ok);
+      showToast({
+        title: t(ok ? 'logsCopied' : 'logsCopyFailed'),
+        message: ok ? '' : t('remoteCopyHelp'),
+        kind: ok ? 'success' : 'error',
+        duration: 2000,
+      });
+      clearTimeout(reset);
+      reset = setTimeout(() => copy.resetDone(), 2000);
+    };
+    actions.append(open, copy);
+  }
+  const [open, copy] = actions.children;
+  if (actions.dataset.rawUrl !== link.url) {
+    actions.dataset.rawUrl = link.url;
+    open.href = link.href;
+    open.title = link.url;
+    copy.resetDone?.();
+  }
+  const openLabel = link.label || pluginText('Open link');
+  const openText = open.querySelector('.plugin-setup-link-label');
+  if (openText.textContent !== openLabel) openText.textContent = openLabel;
+  const copyLabel = pluginText('Copy link');
+  const copyTextEl = copy.querySelector('.plugin-setup-link-label');
+  if (copyTextEl.textContent !== copyLabel) copyTextEl.textContent = copyLabel;
+  actions.hidden = false;
 }
 
 // Reads one plugin's runs and choices and paints its open page. The lists

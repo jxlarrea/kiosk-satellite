@@ -1641,6 +1641,16 @@
 .plugin-setup-status { white-space: pre-line; }
 .plugin-setup-status[hidden] { display: none; }
 .plugin-setup-status.error { color: var(--error); }
+.plugin-setup-link { display: flex; flex-wrap: wrap; align-items: center;
+  gap: 8px; margin-top: 8px; }
+.plugin-setup-link[hidden] { display: none; }
+.plugin-setup-link > .btn-ghost { height: 36px; min-width: 0; max-width: 100%;
+  padding: 0 14px; gap: 6px; font-size: 13.5px; }
+.plugin-setup-link svg { width: 16px; height: 16px; flex: none; display: block; }
+.plugin-setup-copy-icon { display: inline-flex; flex: none; }
+.plugin-setup-link-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.plugin-setup-copy.done { color: var(--primary); border-color: var(--primary); }
+.plugin-setup-open:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
 .plugin-setup-row .btn-ghost { flex: none; }
 .plugin-setup-running::before { content: ''; display: inline-block; width: 12px; height: 12px;
   margin-right: 8px; vertical-align: -1px; box-sizing: border-box; border: 2px solid currentColor;
@@ -1648,6 +1658,7 @@
 .plugin-setup-spinning > svg { animation: plugin-spin .8s linear infinite; }
 .plugin-choice { display: flex; align-items: center; gap: 4px; flex: none; }
 @media (max-width: 640px) {
+  .row .info .plugin-setup-link { flex-basis: 100%; min-width: 0; order: 2; }
   .row.dp-field-row .plugin-choice { flex: 1 1 100%; }
   .row.dp-field-row .plugin-choice .dp-field { flex: 1 1 auto; width: auto; min-width: 0; }
 }

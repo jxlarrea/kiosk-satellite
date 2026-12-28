@@ -11,6 +11,8 @@
   "pluginThePluginDidNotAnswerInTime": "Plugin không phản hồi kịp thời.",
   "pluginNoChoicesYetRefreshToLookForThem": "Chưa có lựa chọn nào. Hãy làm mới để tìm kiếm.",
   "pluginThisChoiceIsNoLongerListed": "Lựa chọn này không còn trong danh sách.",
+  "pluginOpenLink": "Mở liên kết",
+  "pluginCopyLink": "Sao chép liên kết",
   "pluginDashboardLink": "Liên kết bảng điều khiển",
   "pluginDashboardLinkHint": "Trỏ hành động chạm của nút trên bảng điều khiển tới liên kết này."
 }
