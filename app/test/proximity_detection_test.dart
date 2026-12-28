@@ -289,6 +289,62 @@ void main() {
     },
   );
 
+  test(
+    'an NSPanel Pro Gen2 wakes on approach with ps_stk3acx (#2205)',
+    () async {
+      const gen2 = {
+        'supported': true,
+        'name': 'Proximity sensor',
+        'vendor': 'The Android Open Source Project',
+        'maximumRange': 1.0,
+        'resolution': 1.0,
+        'driver': 'ps_stk3acx',
+        'rawFile': '/sys/class/st_psensor/psensor_value',
+      };
+      nativeAnswer = gen2;
+      await build({'ks.screensaver.dismiss_on_proximity': true});
+      final events = <ProximityDetected>[];
+      bus.on<ProximityDetected>().listen(events.add);
+
+      bus.publish(const ScreensaverStateChanged(active: true));
+      await pump();
+      sink!.success({
+        'diagnostic':
+            'source: raw counts from /sys/class/st_psensor/'
+            'psensor_value (driver ps_stk3acx), polled every 200 ms',
+        'level': 'info',
+      });
+      sink!.success({
+        'near': false,
+        'initial': true,
+        'distance': 3677.0,
+        'resting': 3677.0,
+      });
+      await pump();
+      expect(events, isEmpty);
+
+      sink!.success({'near': true, 'distance': 3979.0, 'resting': 3677.0});
+      await pump();
+      expect(events.length, 1);
+
+      final lines = log.recent
+          .where((e) => e.tag == 'proximity')
+          .map((e) => e.message)
+          .toList();
+      expect(
+        lines,
+        containsAll([
+          'sensor on (Proximity sensor, range 1.0, resolution 1.0, '
+              'driver ps_stk3acx)',
+          'source: raw counts from /sys/class/st_psensor/psensor_value '
+              '(driver ps_stk3acx), polled every 200 ms',
+          'resting far (3677.0, resting 3677.0)',
+          'near (3979.0, resting 3677.0)',
+        ]),
+      );
+    },
+  );
+
   test('no native answer counts as supported, never switching the feature '
       'off on a guess', () async {
     nativeAnswer = null;

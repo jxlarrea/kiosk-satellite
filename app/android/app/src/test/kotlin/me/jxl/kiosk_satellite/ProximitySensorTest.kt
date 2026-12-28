@@ -49,8 +49,20 @@ class ProximitySensorTest {
     }
 
     /** Feeds readings 200 ms apart, the rate the app registers at. */
-    private class Feed(maximumRange: Float, resolution: Float, risingCounts: Boolean = false) {
-        private val c = ProximityClassifier(maximumRange, resolution, risingCounts)
+    private class Feed(
+        maximumRange: Float,
+        resolution: Float,
+        risingCounts: Boolean = false,
+        invertedFlags: Boolean = false,
+        maxRise: Float = ProximityClassifier.COUNTS_MAX_RISE,
+    ) {
+        private val c = ProximityClassifier(
+            maximumRange,
+            resolution,
+            risingCounts = risingCounts,
+            invertedFlags = invertedFlags,
+            maxRise = maxRise,
+        )
         var nanos = 0L
 
         fun read(value: Float): Boolean {
@@ -177,6 +189,75 @@ class ProximitySensorTest {
     }
 
     @Test
+    fun gen2RawCountsIgnoreRoomLightsAndOneMeterPassBys() {
+        // NSPanel Pro Gen2 (#2205): 16-bit ps_stk3acx raw counts measured on
+        // two retail units across dark to 27,000 lx LED lighting and fixed
+        // distances (100, 60, 30 and 10 cm), plus saturated 65,535 close in.
+        val maxRise = SensortekDriver("ps_stk3acx", null).maxRise
+        assertEquals(250f, maxRise)
+
+        // Unit A: dark empty 1958, jumping to 2066 when bright LEDs turn on,
+        // 2196 at 100 cm, 2569 at 60 cm, 5190 at 30 cm and 65,535 at 10 cm.
+        val unitA = Feed(1f, 1f, risingCounts = true, maxRise = maxRise)
+        assertEquals(List(5) { false }, unitA.readAll(listOf(1958f, 1965f, 1950f, 1958f, 2066f)))
+        assertFalse(unitA.read(2196f), "100 cm pass-by stays far")
+        assertTrue(unitA.read(2569f), "60 cm approach wakes")
+        assertTrue(unitA.read(5190f), "30 cm holds near")
+        assertTrue(unitA.read(65535f), "saturated 10 cm holds near")
+        assertFalse(unitA.read(2070f), "stepping back releases near")
+
+        // Unit B: dark empty 3572, bright empty 3677, 3769 at 100 cm,
+        // 3979 at 60 cm, 4991 at 30 cm and 11,447 at 10 cm.
+        val unitB = Feed(1f, 1f, risingCounts = true, maxRise = maxRise)
+        assertEquals(List(4) { false }, unitB.readAll(listOf(3572f, 3580f, 3565f, 3677f)))
+        assertFalse(unitB.read(3769f), "100 cm pass-by stays far")
+        assertTrue(unitB.read(3979f), "60 cm approach wakes")
+        assertTrue(unitB.read(4991f), "30 cm holds near")
+        assertTrue(unitB.read(11447f), "10 cm holds near")
+        assertFalse(unitB.read(3680f), "stepping back releases near")
+
+        // Evening baseline drift (3345 -> 4080) follows without sticking near,
+        // and normal standing distance (+260 to +430) still wakes afterward.
+        val drift = Feed(1f, 1f, risingCounts = true, maxRise = maxRise)
+        var level = 3345f
+        repeat(1500) {
+            level += 0.5f
+            assertFalse(drift.read(level), "drift at $level")
+        }
+        assertTrue(drift.read(level + 260f))
+    }
+
+    @Test
+    fun invertedBinaryEventsReadZeroAsFarAndOneAsNear() {
+        assertTrue(isInvertedProximityEvents("", "ps_stk3acx"))
+        assertTrue(isInvertedProximityEvents("ns_relay_4.10.0", null))
+        assertTrue(isInvertedProximityEvents("NSPanel120P_4.0.12", "ps_stk3a5x"))
+        assertFalse(isInvertedProximityEvents("NSPanel86P_1.5.5", "ps_stk3x3x"))
+        assertFalse(isInvertedProximityEvents("NSPanel86P_1.5.5", "ps_stk3a5x"))
+        assertFalse(isInvertedProximityEvents("", null))
+
+        // Issue #2205 fallback trace: resting 0.0, approach 1.0, leave 0.0.
+        val gen2 = Feed(1f, 1f, invertedFlags = true)
+        assertEquals(
+            listOf(false, true, false, true, false),
+            gen2.readAll(listOf(0f, 1f, 0f, 1f, 0f)),
+        )
+        // Issue #1081 120P fallback trace: range 9, resolution 9, 0/1 flags.
+        val p120 = Feed(9f, 9f, invertedFlags = true)
+        assertEquals(
+            listOf(false, true, false),
+            p120.readAll(listOf(0f, 1f, 0f)),
+        )
+        // If an inverted panel ever sends raw counts in sensor events, it still
+        // switches to count mode past twice the advertised range.
+        val rawEvents = Feed(1f, 1f, invertedFlags = true, maxRise = 250f)
+        assertEquals(
+            listOf(false, false, true, false),
+            rawEvents.readAll(listOf(2066f, 2196f, 2569f, 2070f)),
+        )
+    }
+
+    @Test
     fun theSmartClockSensorIsMatchedByExactNameAndVendor() {
         assertTrue(isRawCountSensor("Ltr578 Ambient Light Sensor", "Liteon"))
         assertFalse(isRawCountSensor("Ltr578 Proximity Sensor", "Liteon"))
@@ -268,6 +349,20 @@ class ProximitySensorTest {
             raw,
         )
         assertEquals(SensortekDriver("ps_stk3a5x", raw), found)
+        assertEquals(50f, found?.maxRise)
+
+        // NSPanel Pro Gen2 (#2205): 2-0048 ls_stk3acx and 2-0048-1 ps_stk3acx.
+        val gen2 = findSensortekDriver(
+            i2cDevices(
+                "rk809" to true,
+                "chsc_cap_touch" to true,
+                "ls_stk3acx" to true,
+                "ps_stk3acx" to true,
+            ),
+            raw,
+        )
+        assertEquals(SensortekDriver("ps_stk3acx", raw), gen2)
+        assertEquals(250f, gen2?.maxRise)
     }
 
     @Test

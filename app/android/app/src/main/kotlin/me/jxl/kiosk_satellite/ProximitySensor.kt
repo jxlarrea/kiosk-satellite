@@ -34,12 +34,13 @@ import java.util.Locale
  * Some panels (the NSPanel Pro) report raw reflected-light counts that
  * rise as something comes closer, far past the advertised range. See
  * [ProximityClassifier] for how those are read.
- * The NSPanel Pro's kernels differ by model (#1081): the 86P reports the
- * raw count, the 120P a 0/1 flag where 1 means near, and both advertise
- * the same range and resolution. Where a Rockchip Sensortek driver is
- * bound (see [findSensortekDriver]) the raw count is read from its sysfs
- * file instead, so every model goes through the same raw-count path, and
- * the sensor stays registered only to keep the driver polling.
+ * The NSPanel Pro's kernels differ by model (#1081, #2205): the 86P reports
+ * the raw count, while the 120P and Gen2 report a 0/1 flag where 1 means
+ * near. Where a Rockchip Sensortek driver is bound (see
+ * [findSensortekDriver]) the raw count is read from its sysfs file instead,
+ * so every model goes through the same raw-count path and the sensor stays
+ * registered only to keep the driver polling. If sysfs is unavailable on a
+ * 120P or Gen2, the sensor-event fallback inverts those 0/1 flags.
  * The Lenovo Smart Clock reports raw counts in its own events (#1315), so
  * it is matched by name instead (see [isRawCountSensor]).
  * Each event carries the raw reading so the log shows a sensor's shape.
@@ -61,8 +62,9 @@ class ProximitySensor(context: Context, messenger: BinaryMessenger) {
     private val main = Handler(Looper.getMainLooper())
     private var session: Session? = null
 
-    /** Probed once: the bound drivers cannot change while the app runs. */
+    /** Probed once: the bound drivers and build version cannot change while the app runs. */
     private val sensortek: SensortekDriver? by lazy { findSensortekDriver() }
+    private val productVersion: String by lazy { readProductVersion() }
 
     /** The default TYPE_PROXIMITY sensor, else the first dynamic one (see [SensorLookup]). */
     private fun findSensor(): Sensor? = lookup.find()
@@ -119,13 +121,30 @@ class ProximitySensor(context: Context, messenger: BinaryMessenger) {
         private val sensorManager = lookup.manager
         private val driver = sensortek
         private val rawCountSensor = isRawCountSensor(sensor.name, sensor.vendor)
-        private val classifier = ProximityClassifier(
-            sensor.maximumRange,
-            sensor.resolution,
-            risingCounts = driver != null || rawCountSensor,
-        )
-        private var last: Boolean? = null
+        private val invertedEvents = isInvertedProximityEvents(productVersion, driver?.name)
         private var polling = driver?.rawFile != null
+        private var classifier = buildClassifier(polling)
+        private var last: Boolean? = null
+
+        private fun buildClassifier(useRawFile: Boolean): ProximityClassifier {
+            val maxRise = driver?.maxRise ?: ProximityClassifier.COUNTS_MAX_RISE
+            return if (useRawFile) {
+                ProximityClassifier(
+                    sensor.maximumRange,
+                    sensor.resolution,
+                    risingCounts = true,
+                    maxRise = maxRise,
+                )
+            } else {
+                ProximityClassifier(
+                    sensor.maximumRange,
+                    sensor.resolution,
+                    risingCounts = (driver != null && !invertedEvents) || rawCountSensor,
+                    invertedFlags = invertedEvents,
+                    maxRise = maxRise,
+                )
+            }
+        }
 
         // Counters for the periodic summary.
         private var windowStart = SystemClock.elapsedRealtime()
@@ -143,11 +162,15 @@ class ProximitySensor(context: Context, messenger: BinaryMessenger) {
                     parseRawCount(file.readText())
                 } catch (e: Exception) {
                     polling = false
+                    classifier = buildClassifier(useRawFile = false)
                     diagnostic(
                         "raw file ${file.path} unreadable (${e.message}), " +
-                            "reading sensor events instead",
+                            "reading ${if (invertedEvents) "inverted " else ""}sensor events instead",
                         warning = true,
                     )
+                    if (last == null) {
+                        lastSensorValue?.let { sample(it, SystemClock.elapsedRealtimeNanos()) }
+                    }
                     return
                 }
                 sample(value, SystemClock.elapsedRealtimeNanos())
@@ -169,11 +192,16 @@ class ProximitySensor(context: Context, messenger: BinaryMessenger) {
         }
 
         private fun describeSource(): String = when {
+            polling && driver != null ->
+                "source: raw counts from ${driver.rawFile?.path} " +
+                    "(driver ${driver.name}), polled every $RAW_POLL_MS ms"
+            invertedEvents && driver != null ->
+                "source: inverted sensor events (driver ${driver.name}, no raw file)"
+            invertedEvents ->
+                "source: inverted sensor events ($productVersion)"
             driver == null && rawCountSensor ->
                 "source: sensor events as rising raw counts (${sensor.name})"
             driver == null -> "source: sensor events"
-            polling -> "source: raw counts from ${driver.rawFile?.path} " +
-                "(driver ${driver.name}), polled every $RAW_POLL_MS ms"
             else -> "source: sensor events as rising raw counts " +
                 "(driver ${driver.name}, no raw file)"
         }
@@ -214,7 +242,7 @@ class ProximitySensor(context: Context, messenger: BinaryMessenger) {
 
         /** What the session read since the last summary, for follow-up reports. */
         private fun summarize() {
-            if (driver == null && !rawCountSensor) return
+            if (driver == null && !rawCountSensor && !invertedEvents) return
             val now = SystemClock.elapsedRealtime()
             if (now < summaryAt) return
             summaryAt = now + SUMMARY_MS
@@ -265,23 +293,34 @@ class ProximitySensor(context: Context, messenger: BinaryMessenger) {
 }
 
 /** A bound Rockchip Sensortek proximity driver and its raw count file, if it has one. */
-internal data class SensortekDriver(val name: String, val rawFile: File?)
+internal data class SensortekDriver(val name: String, val rawFile: File?) {
+    /**
+     * The largest rise over the resting level needed to read as near.
+     * The Gen2's 16-bit `ps_stk3acx` rests around 2,000 to 5,800 counts,
+     * shifts by up to about 110 counts when room lights turn on and rises by
+     * 70 to 155 counts at 1 m and 300 to 570 at 60 cm (#2205), so 50 would
+     * wake on room lights and 1 m pass-bys.
+     */
+    val maxRise: Float
+        get() = if (name == "ps_stk3acx") STK3ACX_MAX_RISE else ProximityClassifier.COUNTS_MAX_RISE
+}
 
-private val SENSORTEK_DRIVERS = setOf("ps_stk3a5x", "ps_stk3x3x")
+private const val STK3ACX_MAX_RISE = 250f
+
+private val SENSORTEK_DRIVERS = setOf("ps_stk3a5x", "ps_stk3x3x", "ps_stk3acx")
 
 /**
  * The Rockchip Sensortek proximity driver bound on this device, or null on
  * every other device.
  *
  * The NSPanel Pro's kernels name their I2C clients after the driver: the
- * 120P has `ps_stk3a5x`, the 86P either that or `ps_stk3x3x` depending on
- * the board. Both drivers report a value that rises as something comes
- * closer, raw counts on the 86P and a 0/1 flag on the 120P. Their 4.x
- * kernels also publish the raw count in [rawFile], world-readable, which
- * the driver creates only once its chip has answered. Requiring a bound
- * driver as well keeps a leftover file from passing for a live one.
- * Anything unreadable (a stricter SELinux policy elsewhere) reads as no
- * driver, so other devices keep the sensor's own events.
+ * 120P has `ps_stk3a5x`, the 86P has either that or `ps_stk3x3x` depending
+ * on the board and the Gen2 (`NSPanel86PW-Relay` / `NSPanel86PB-Relay`) has
+ * `ps_stk3acx` (#2205). Their 4.x kernels publish the raw count in [rawFile],
+ * world-readable, which the driver creates only once its chip has answered.
+ * Requiring a bound driver as well keeps a leftover file from passing for a
+ * live one. Anything unreadable (a stricter SELinux policy elsewhere) reads
+ * as no driver, so other devices keep the sensor's own events.
  */
 internal fun findSensortekDriver(
     devices: File = File("/sys/bus/i2c/devices"),
@@ -295,6 +334,28 @@ internal fun findSensortekDriver(
 } catch (_: Exception) {
     null
 }
+
+/**
+ * Whether this device's Android TYPE_PROXIMITY events report 0 for far and
+ * 1 for near, the opposite of Android's distance convention.
+ *
+ * On the NSPanel Pro 120 (`NSPanel120P_*`, #1081) and the NSPanel Pro Gen2
+ * (`ns_relay_*` with driver `ps_stk3acx`, #2205), Sonoff's firmware emits
+ * 0.0 when clear and 1.0 on approach. Both normally read raw counts from
+ * `/sys/class/st_psensor/psensor_value` instead and use this only when
+ * sysfs is unavailable. The first-generation 86P (`NSPanel86P_*`) emits raw
+ * counts in its sensor events, so it is not listed here.
+ */
+internal fun isInvertedProximityEvents(productVersion: String, driverName: String?): Boolean =
+    driverName == "ps_stk3acx" ||
+        productVersion.startsWith("ns_relay_") ||
+        productVersion.startsWith("NSPanel120P")
+
+private fun readProductVersion(): String = runCatching {
+    Class.forName("android.os.SystemProperties")
+        .getMethod("get", String::class.java, String::class.java)
+        .invoke(null, "ro.product.version", "") as String
+}.getOrDefault("")
 
 /** The name and vendor of each sensor listed for [isRawCountSensor]. */
 private val RAW_COUNT_SENSORS = setOf(
@@ -361,6 +422,8 @@ internal class ProximityClassifier(
     private val maximumRange: Float,
     resolution: Float,
     risingCounts: Boolean = false,
+    private val invertedFlags: Boolean = false,
+    private val maxRise: Float = COUNTS_MAX_RISE,
 ) {
     private val nearBelow = proximityNearThreshold(maximumRange, resolution)
     private var counts = risingCounts
@@ -384,13 +447,13 @@ internal class ProximityClassifier(
             near = false
         }
         previous = value
-        if (!counts) return value < nearBelow
+        if (!counts) return if (invertedFlags) value >= nearBelow else value < nearBelow
         if (near && nanos - nearSince >= STUCK_NEAR_NANOS) {
             baseline = value
             near = false
             return false
         }
-        val margin = (baseline * COUNTS_RISE).coerceIn(COUNTS_MIN_RISE, COUNTS_MAX_RISE)
+        val margin = (baseline * COUNTS_RISE).coerceIn(COUNTS_MIN_RISE, maxRise)
         val wasNear = near
         near = if (near) {
             value >= baseline + margin / 2f
@@ -405,27 +468,27 @@ internal class ProximityClassifier(
         return near
     }
 
-    private companion object {
+    companion object {
         /** The rise over the resting level that reads as near, as a fraction. */
-        const val COUNTS_RISE = 0.25f
+        private const val COUNTS_RISE = 0.25f
 
         /** The smallest rise that reads as near, clear of resting noise. */
-        const val COUNTS_MIN_RISE = 15f
+        private const val COUNTS_MIN_RISE = 15f
 
         /**
-         * The largest rise needed to read as near. The 120P's own driver
-         * calls 50 over its lowest reading near, and some panels rest at
-         * 1000 to 4000 counts, where a quarter would miss a hand.
+         * The default largest rise needed to read as near. The 120P's own
+         * driver calls 50 over its lowest reading near, and some panels rest
+         * at 1000 to 4000 counts, where a quarter would miss a hand.
          */
         const val COUNTS_MAX_RISE = 50f
 
         /** How fast the resting level follows lower far readings. */
-        const val COUNTS_DRIFT_DOWN = 0.1f
+        private const val COUNTS_DRIFT_DOWN = 0.1f
 
         /** How fast the resting level follows higher far readings. */
-        const val COUNTS_DRIFT_UP = 0.01f
+        private const val COUNTS_DRIFT_UP = 0.01f
 
         /** How long a near may last before its reading becomes the resting level. */
-        const val STUCK_NEAR_NANOS = 60_000_000_000L
+        private const val STUCK_NEAR_NANOS = 60_000_000_000L
     }
 }
