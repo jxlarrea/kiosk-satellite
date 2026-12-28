@@ -1067,6 +1067,8 @@ Map<String, Object?>? tapAction(DashboardCard card, String? entity) {
       'action': 'navigate',
       'navigation_path': todoCardLink(card.config),
     },
+    // The Now Playing view of the kiosk's own player.
+    'now-playing' => const {'action': 'player', 'command': 'now_playing'},
     // Its plugin's popup, with the card's settings. The card drawn in
     // that popup has none to open.
     'popup' =>

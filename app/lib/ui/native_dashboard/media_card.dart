@@ -61,6 +61,9 @@ double miniPlayerHeight(DashboardCard card, DashboardMetrics m) =>
 /// player. A player Home Assistant can turn on or off gets a power button
 /// in the card's top right corner (`show_power`), lit while it is on. A
 /// player that is on with no track keeps play and its volume.
+///
+/// A `tap_action` or a `hold_action` of the card's own runs anywhere on it
+/// but its controls, with nothing playing too.
 class MiniMediaPlayerCard extends StatefulWidget {
   const MiniMediaPlayerCard({
     super.key,
@@ -415,12 +418,15 @@ class _MiniMediaPlayerCardState extends State<MiniMediaPlayerCard> {
     // the page's color by day and would cut the card off there.
     final edge = shaded && !apart;
     // The artwork and the track open the full screen player, or a Home
-    // Assistant media player's more info.
-    final open = now == null
-        ? null
-        : ha
-        ? scope.tapped(() => scope.manager.showMoreInfo(widget.card.entity!))
-        : scope.tapped(() => unawaited(media!.showNowPlaying()));
+    // Assistant media player's more info. An action of the card's own runs
+    // anywhere on it but its controls, whether or not something plays.
+    final id = widget.card.entity;
+    final ownTap = config['tap_action'] is Map;
+    final ownHold = config['hold_action'] is Map;
+    final tap = ownTap || now != null
+        ? runCardAction(scope, tapAction(widget.card, id), id)
+        : null;
+    final hold = runCardAction(scope, holdAction(widget.card, id), id);
     final cache = (z.art * MediaQuery.devicePixelRatioOf(context)).round();
 
     // The theme's rim, on a round button.
@@ -493,9 +499,11 @@ class _MiniMediaPlayerCardState extends State<MiniMediaPlayerCard> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(
-                  child: GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onTap: open,
+                  child: _TrackTouch(
+                    // The card under it takes the touches then.
+                    through: ownTap,
+                    onTap: tap,
+                    onHold: hold,
                     child: Row(
                       children: [
                         ClipRRect(
@@ -729,6 +737,20 @@ class _MiniMediaPlayerCardState extends State<MiniMediaPlayerCard> {
               ),
             ),
           ],
+          // The ink under the whole card, as a tile's: the controls sit
+          // above it and take their own taps.
+          if (ownTap || ownHold)
+            Positioned.fill(
+              child: Material(
+                type: MaterialType.transparency,
+                child: InkWell(
+                  // With no card there are no edges to cut the ink.
+                  borderRadius: apart ? BorderRadius.circular(m.radius) : null,
+                  onTap: ownTap ? tap : null,
+                  onLongPress: hold,
+                ),
+              ),
+            ),
           content,
           // The track's progress along the card's bottom edge, as
           // mini-media-player draws it. With no card and no artwork behind
@@ -740,16 +762,18 @@ class _MiniMediaPlayerCardState extends State<MiniMediaPlayerCard> {
             right: apart ? z.pad : 0,
             bottom: t.sketch && !apart ? SketchBoxPainter.inset : 0,
             height: z.bar,
-            child: CustomPaint(
-              painter: _ProgressBar(
-                value: now == null ? 0 : _progress(now),
-                track: now == null
-                    ? const Color(0x00000000)
-                    : edge
-                    ? Color.lerp(t.card, t.text, .1)!
-                    : track,
-                fill: fill,
-                round: apart,
+            child: IgnorePointer(
+              child: CustomPaint(
+                painter: _ProgressBar(
+                  value: now == null ? 0 : _progress(now),
+                  track: now == null
+                      ? const Color(0x00000000)
+                      : edge
+                      ? Color.lerp(t.card, t.text, .1)!
+                      : track,
+                  fill: fill,
+                  round: apart,
+                ),
               ),
             ),
           ),
@@ -757,6 +781,33 @@ class _MiniMediaPlayerCardState extends State<MiniMediaPlayerCard> {
       ),
     );
   }
+}
+
+/// The artwork and the track of a Mini media player, which take the card's
+/// own [onTap] and [onHold], or with [through] leave the touches to the card
+/// under them.
+class _TrackTouch extends StatelessWidget {
+  const _TrackTouch({
+    required this.through,
+    required this.onTap,
+    required this.onHold,
+    required this.child,
+  });
+
+  final bool through;
+  final VoidCallback? onTap;
+  final VoidCallback? onHold;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => through
+      ? IgnorePointer(child: child)
+      : GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: onTap,
+          onLongPress: onHold,
+          child: child,
+        );
 }
 
 /// [art] as a Mini media player's background: decoded about 96 pixels wide and

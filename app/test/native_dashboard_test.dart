@@ -3817,6 +3817,128 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('a Mini media player runs an action of its own anywhere but '
+        'its controls', (tester) async {
+      final media = _FakeMedia();
+      manager.media = media;
+      final opened = <Object?>[];
+      manager.runKioskAction = (a) async {
+        opened.add(a['type']);
+        return const CommandResult.ok();
+      };
+      Future<Rect> show(Map<String, Object> card) async {
+        final doc = officeDoc();
+        final view = (doc['views'] as List).first as Map;
+        ((view['sections'] as List).first as Map)['cards'] = [
+          <String, Object>{
+            'type': 'mini-media-player',
+            'show_library': false,
+            ...card,
+          },
+        ];
+        await tester.runAsync(() => manager.put(doc));
+        manager.open('office');
+        seedStates();
+        await pumpScreen(tester, const Size(1280, 800));
+        return tester.getRect(find.byType(MiniMediaPlayerCard));
+      }
+
+      void plays() => media.nowPlaying.value = {
+        'title': 'Teardrop',
+        'playing': true,
+        'supportedCommands': ['pause'],
+      };
+      const library = {
+        'action': 'navigate',
+        'navigation_path': 'ks://music-library',
+      };
+
+      // By default the track opens Now Playing, a long press too, and the
+      // card's edge does nothing. Nothing playing, neither does the track.
+      var card = await show(const {});
+      await tester.tap(find.text('Nothing playing'));
+      expect(media.nowPlayingShown, 0);
+      plays();
+      await tester.pump();
+      await tester.tap(find.text('Teardrop'));
+      await tester.longPress(find.text('Teardrop'));
+      expect(media.nowPlayingShown, 2);
+      await tester.tapAt(card.topLeft + const Offset(40, 5));
+      expect(media.nowPlayingShown, 2);
+
+      // Its own runs with nothing playing, and on the card's edges too.
+      media.nowPlaying.value = null;
+      card = await show(const {'tap_action': library});
+      await tester.tap(
+        find.text('Nothing playing'),
+        warnIfMissed: false,
+      );
+      await tester.pump();
+      expect(opened, ['music_library']);
+      plays();
+      await tester.pump();
+      await tester.tap(
+        find.text('Teardrop'),
+        warnIfMissed: false,
+      );
+      await tester.tapAt(card.topLeft + const Offset(40, 5));
+      await tester.tapAt(card.bottomLeft + const Offset(40, -1));
+      await tester.pump();
+      expect(opened, List.filled(4, 'music_library'));
+      expect(media.nowPlayingShown, 2);
+      // The controls keep their taps, one with nothing to do included.
+      await tester.tap(find.bySemanticsLabel('Pause'));
+      await tester.tap(find.bySemanticsLabel('Next track'));
+      await tester.tap(find.bySemanticsLabel('Mute'));
+      await tester.tap(find.bySemanticsLabel('Volume'));
+      await tester.pump();
+      expect(media.commands, ['pause']);
+      expect(media.muted, isTrue);
+      expect(media.volumes, hasLength(1));
+      expect(opened, hasLength(4));
+
+      // A hold of its own leaves the tap as it was.
+      card = await show(const {'hold_action': library});
+      await tester.longPress(
+        find.text('Teardrop'),
+        warnIfMissed: false,
+      );
+      await tester.longPressAt(card.topLeft + const Offset(40, 5));
+      await tester.pump();
+      expect(opened, hasLength(6));
+      await tester.tap(
+        find.text('Teardrop'),
+        warnIfMissed: false,
+      );
+      expect(media.nowPlayingShown, 3);
+
+      // Nothing turns the tap off.
+      await show(const {
+        'tap_action': {'action': 'none'},
+      });
+      await tester.tap(
+        find.text('Teardrop'),
+        warnIfMissed: false,
+      );
+      await tester.pump();
+      expect(media.nowPlayingShown, 3);
+      expect(opened, hasLength(6));
+
+      // A Home Assistant media player opens its more info on a hold.
+      await show(const {'entity': 'media_player.den', 'tap_action': library});
+      await tester.tap(find.byType(MiniMediaPlayerCard).first);
+      await tester.longPress(
+        find.text('Nothing playing'),
+        warnIfMissed: false,
+      );
+      await tester.pump();
+      expect(manager.moreInfo.value, 'media_player.den');
+      manager.closeMoreInfo();
+      // Let the volume settle.
+      await tester.pumpAndSettle(const Duration(seconds: 3));
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('a Mini media player shows a Home Assistant media player', (
       tester,
     ) async {

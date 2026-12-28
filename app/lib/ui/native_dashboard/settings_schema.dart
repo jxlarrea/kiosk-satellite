@@ -4082,6 +4082,7 @@ List<SettingGroup> cardSettings(
         'calendar',
         'todo',
         'energy-flow',
+        'mini-media-player',
       }.contains(type);
   final grid = parsed.grid;
   // A card that can size itself to its content keeps doing so until Fit
@@ -5774,6 +5775,7 @@ List<SettingRow> actionRows(
                 'popup' => l.nativeDashboardsPopup,
                 'calendar' => l.gestureOpenCalendar,
                 'todo' => l.gestureOpenTodo,
+                'now-playing' => l.libraryOpenNowPlaying,
                 'fullscreen' => l.nativeDashboardsFullScreen,
                 _ => l.fleetNothing,
               }),

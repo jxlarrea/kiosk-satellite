@@ -806,6 +806,8 @@ Takes any other key too, for its templates to read as `config`.
 | `show_volume` | `true` or `false` |
 | `show_library` | `true` or `false` |
 | `show_power` | `true` or `false` |
+| `tap_action` | an [action](#actions) |
+| `hold_action` | an [action](#actions) |
 
 ### Timers
 

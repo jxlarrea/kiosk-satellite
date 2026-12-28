@@ -154,6 +154,8 @@ The Mini media player card shows and controls the player the kiosk follows, the 
 
 A Home Assistant media player that can be turned on or off, such as a TV or a receiver, gets a power button in the top right corner of the card. A tap turns the player on while it is off or in standby and off the rest of the time. The button is filled in while the player is on. **Power button** under **Appearance** in the card's settings hides it. A player that Home Assistant cannot turn on or off has no power button.
 
+A tap on the artwork or the title opens Now Playing, or more info for a Home Assistant media player. **Tap** and **Hold** under **Actions** in the card's settings run something else instead, such as opening another view or running an automation. To open the [Music Library](music-library.md), set **Tap** to **Navigate**, pick **Link** and enter `ks://music-library`. An action you set runs anywhere on the card except its buttons and its volume, and it also runs when nothing is playing. See [Tap and hold](#tap-and-hold).
+
 The Clock and weather card lists the days of the weather entity's daily forecast. For an integration with no daily forecast, the days come from its twice daily forecast or else from its hourly one, as in the screensaver's [Weather forecast](screensavers.md#weather-forecast) widget.
 
 **Weather scene** in the Clock and weather card's settings puts the time over a drawn sky across the top of the card, with the weather now under it in words. Each weather condition has its own sky at dawn, by day, at dusk and at night. The time of day comes from Home Assistant's `sun.sun` or from the kiosk's clock without it. The skies are dimmer in the dark theme.
@@ -842,7 +844,7 @@ Each card's **Tap** and **Hold** pick what it does:
 
 | Action | What it does |
 | --- | --- |
-| Default | What the card does on its own, shown in brackets. A light toggles on a tap and opens more info on a hold. A vacuum opens more info, so a stray tap does not start it. A text or a number opens a [dialog to edit it](#text-and-number-helpers). A Clock and weather card opens its weather's more info. A Calendar card opens the calendar. A Camera card opens its camera full screen, so you can turn off **Show full screen button** on a small card. An Energy flow card opens more info for the sensor of the part tapped. |
+| Default | What the card does on its own, shown in brackets. A light toggles on a tap and opens more info on a hold. A vacuum opens more info, so a stray tap does not start it. A text or a number opens a [dialog to edit it](#text-and-number-helpers). A Clock and weather card opens its weather's more info. A Calendar card opens the calendar. A Camera card opens its camera full screen, so you can turn off **Show full screen button** on a small card. An Energy flow card opens more info for the sensor of the part tapped. A Mini media player card opens Now Playing, or more info when it shows a Home Assistant media player. |
 | Toggle | Turns the entity on or off. A vacuum starts cleaning, and a vacuum that is cleaning returns to its dock. |
 | More info | Opens the entity's details, with its controls. |
 | History | Opens the entity's details on its [history](#history). |

@@ -1079,6 +1079,7 @@ final Map<String, Map<String, Field>> cardFields = {
     'show_volume': _flag,
     'show_library': _flag,
     'show_power': _flag,
+    ..._tapAndHold,
   },
   'timers': const {
     'title': _textOrNumber,
