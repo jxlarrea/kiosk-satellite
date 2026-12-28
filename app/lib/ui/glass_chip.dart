@@ -18,50 +18,60 @@ final Future<ui.FragmentProgram?> _glassProgram =
 /// a fully transparent chip leaves only its content.
 class GlassPalette {
   GlassPalette(this.opacity, {this.light = 1})
-    : fill = const Color(0xFF1C1C1E).withValues(alpha: opacity),
+    : fill = const Color(0xFF141822).withValues(alpha: opacity),
       edge = Colors.white.withValues(alpha: .16 * opacity),
       circle = Colors.white.withValues(
-        alpha: .14 * (opacity / .7).clamp(0.0, 1.0),
+        alpha: .13 * (opacity / .7).clamp(0.0, 1.0),
       ),
       ring = Colors.white.withValues(
-        alpha: .26 * (opacity / .5).clamp(0.0, 1.0),
+        alpha: .32 * (opacity / .5).clamp(0.0, 1.0),
       );
 
   final double opacity;
   final Color fill, edge, circle;
 
-  /// How bright the light on the tinted chip is, from 0 to 1: full under a
-  /// day sky and low under a night one, where it would glare. The glass
-  /// measures the scene behind it instead.
+  /// How bright the surface sheen on the fallback chip is, from 0 to 1: full
+  /// under a day sky and softer under a night one, while the thin specular
+  /// rim stays crisp. The shader measures the scene behind it instead.
   final double light;
 
   /// The thin light ring around an icon's disc, like the chip's own rim.
   final Color ring;
 
-  /// An icon's disc: a translucent circle inside a light ring.
+  /// An icon's disc: a translucent liquid lens inside a crisp specular ring.
+  /// Uses a vertical 2-stop gradient so PowerVR GPUs draw it cleanly.
   BoxDecoration disc(double scale) => BoxDecoration(
-    color: circle,
+    gradient: LinearGradient(
+      begin: Alignment.topCenter,
+      end: Alignment.bottomCenter,
+      colors: [
+        Colors.white.withValues(alpha: .20 * (opacity / .7).clamp(0.0, 1.0)),
+        circle,
+      ],
+    ),
     shape: BoxShape.circle,
-    border: Border.all(color: ring, width: 1.2 * scale),
+    border: Border.all(color: ring, width: 1.05 * scale),
   );
 
-  /// Light catching the top of the glass: a faint sheen that fades out
-  /// toward the bottom of each chip.
+  /// Light catching the upper curve of the glass: a cool crystal sheen that
+  /// fades into the clear body before the middle of each chip.
   Color get sheen => Color.alphaBlend(
-    Colors.white.withValues(alpha: .12 * (opacity / .5).clamp(0.0, 1.0)),
+    const Color(
+      0xFFEAF3FF,
+    ).withValues(alpha: .14 * light * (opacity / .5).clamp(0.0, 1.0)),
     fill,
   );
 
-  /// The tinted chip, lit like the glass. A StadiumBorder keeps the radius
-  /// at half the chip's own height; an oversized corner radius once froze
-  /// Impeller's raster thread.
+  /// The fallback chip on renderers without backdrop shaders, lit like the
+  /// Liquid Glass shader. A StadiumBorder keeps the radius at half the chip's
+  /// own height, since an oversized corner radius once froze Impeller's
+  /// raster thread.
   ShapeDecoration get decoration => ShapeDecoration(
-    // The sheen comes from the upper left, as the light does.
     gradient: LinearGradient(
-      begin: const Alignment(-.45, -1),
-      end: const Alignment(.45, 1),
+      begin: Alignment.topCenter,
+      end: Alignment.bottomCenter,
       colors: [sheen, fill],
-      stops: const [0, .6],
+      stops: const [0, .44],
     ),
     shape: GlassRim(
       side: BorderSide(color: edge),
@@ -71,12 +81,11 @@ class GlassPalette {
   );
 }
 
-/// The outline of a tinted chip with the light the shader gives the glass,
-/// for renderers that cannot run the shader: light from the upper left as a
-/// bright line on the rim with an echo across from it and warm light
-/// pooled inside the far rim. The chip cannot see the scene behind it, so
-/// nothing bends and [light] says how bright the scene is. It is all
-/// strokes and fills with gradients, which cost next to nothing to draw.
+/// The outline of a fallback chip with the Liquid Glass lighting: overhead-left
+/// dome reflection along the upper shoulder, cool caustic light inside the
+/// opposite curve and a crisp dual-opposing specular rim. It is all strokes
+/// and fills with simple gradients, which cost next to nothing to draw on
+/// legacy renderers.
 class GlassRim extends StadiumBorder {
   const GlassRim({super.side, this.strength = 1, this.light = 1});
 
@@ -84,10 +93,10 @@ class GlassRim extends StadiumBorder {
   /// opacity, as the fill and the edge do.
   final double strength;
 
-  /// How bright the light is, from 0 to 1.
+  /// How bright the broad sheen is, from 0 to 1.
   final double light;
 
-  /// Toward the light.
+  /// Toward the 45-degree upper-left key light, matching the shader.
   static const _light = Offset(-.7071, -.7071);
 
   /// How much the rim faces the light at nine points around a cap, from
@@ -102,48 +111,37 @@ class GlassRim extends StadiumBorder {
     if (strength <= 0 || rect.height <= 0 || rect.width < rect.height) return;
     // The shader's sizes, on a chip 54 logical pixels tall at 100%.
     final unit = rect.height / 54;
-    final light = this.light * strength;
+    final ambient = light * strength;
+    final rimLight = math.max(light, .72) * strength;
     double lit(double facing) => math.max(facing, 0);
     double far(double facing) => math.max(-facing, 0);
-    // Light that crossed the pane pools warm toward the far end.
-    final pool = Offset(rect.right - rect.height * .5, rect.bottom);
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(rect, Radius.circular(rect.height / 2)),
-      Paint()
-        ..shader = ui.Gradient.radial(pool, rect.height * 1.3, [
-          _warm.withValues(alpha: .14 * light),
-          _warm.withValues(alpha: 0),
-        ]),
-    );
-    // Warm light inside the far rim, brightest at the rim itself.
-    for (final (inset, width, share) in const [
-      (.5, 1.0, .55),
-      (1.75, 3.5, .15),
-    ]) {
-      _band(
-        canvas,
-        rect,
-        inset * unit,
-        width * unit,
-        _warm,
-        (facing) => .2 * light * share * far(facing),
-      );
-    }
-    // The line of light on the rim and its echo.
+    // Tight wet lip reflection 2.3 dp inside the rim.
     _band(
       canvas,
       rect,
-      .65 * unit,
-      1.3 * unit,
+      2.3 * unit,
+      1.4 * unit,
+      _caustic,
+      (facing) =>
+          ambient * (.065 * lit(facing) * lit(facing) + .085 * far(facing) * far(facing)),
+    );
+    // Crisp dual-diagonal specular rim that tapers at the off-axis corners.
+    _band(
+      canvas,
+      rect,
+      .52 * unit,
+      1.05 * unit,
       const Color(0xFFFFFFFF),
       (facing) =>
-          .5 *
-          light *
-          (.78 * math.pow(lit(facing), 1.5) + .4 * math.pow(far(facing), 1.5)),
+          .72 *
+          rimLight *
+          (.045 +
+              .955 * math.pow(lit(facing), 1.5) +
+              .64 * far(facing) * far(facing)),
     );
   }
 
-  static const _warm = Color(0xFFFFF2E0);
+  static const _caustic = Color(0xFFE6F0FF);
 
   /// A stroke [width] wide along the stadium [inset] from the outline, in
   /// [color] at the opacity [alpha] gives for how much each part of the rim

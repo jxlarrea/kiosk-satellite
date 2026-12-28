@@ -97,7 +97,7 @@ GlassPalette weatherMoodGlass(AppContainer container, {bool night = false}) =>
         0.0,
         1.0,
       ),
-      light: night ? .35 : 1,
+      light: night ? .42 : 1,
     );
 
 Color _color(String value) {

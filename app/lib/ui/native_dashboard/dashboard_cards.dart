@@ -1157,25 +1157,36 @@ class CardDisc extends StatelessWidget {
         ),
       );
     }
+    final discFill = t.sketch
+        ? (active ? ctl.onFill(color) : null)
+        : active
+        ? t.soft(color)
+        : t.inactive != null
+        ? t.soft(t.inactive!)
+        : t.box;
     return Container(
       width: d,
       height: d,
       alignment: Alignment.center,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        // Notebook discs are an ink circle, highlighted when lit.
-        color: t.sketch
-            ? (active ? ctl.onFill(color) : null)
-            : active
-            ? t.soft(color)
-            : t.inactive != null
-            ? t.soft(t.inactive!)
-            : t.box,
-        // Glass discs wear a white rim, brighter when lit, as the chips do.
+        // Notebook discs are an ink circle, highlighted when lit. Glass discs
+        // wear a subtle vertical top sheen and crisp specular ring.
+        color: t.glass ? null : discFill,
+        gradient: t.glass && discFill != null
+            ? LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  Color.alphaBlend(const Color(0x1EFFFFFF), discFill),
+                  discFill,
+                ],
+              )
+            : null,
         border: t.glass
             ? Border.all(
-                color: Colors.white.withValues(alpha: active ? .40 : .26),
-                width: 1.2,
+                color: Colors.white.withValues(alpha: active ? .44 : .30),
+                width: 1.05,
               )
             : t.sketch
             ? Border.all(color: ctl.rim ?? t.text, width: ctl.rimWidth)

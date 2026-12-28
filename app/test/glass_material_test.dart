@@ -406,6 +406,67 @@ void main() {
     expect(at(100, 30).r > at(100, 30).b, isTrue);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('moving art under glass draws its liquid rim overlay cleanly', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(300, 300);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final shot = GlobalKey();
+    final tick = ValueNotifier<int>(0);
+    addTearDown(tick.dispose);
+    await tester.pumpWidget(
+      MediaQuery(
+        data: const MediaQueryData(size: Size(300, 300)),
+        child: Directionality(
+          textDirection: TextDirection.ltr,
+          child: Center(
+            child: RepaintBoundary(
+              key: shot,
+              child: GlassFrame(
+                radius: BorderRadius.circular(20),
+                child: SizedBox(
+                  width: 200,
+                  height: 120,
+                  child: UnderGlass(
+                    painter: const _Plain(),
+                    moving: _MovingPlain(tick),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await settle(tester);
+    tick.value = 1;
+    await tester.pump();
+    final box =
+        shot.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+    final bytes = (await tester.runAsync(() async {
+      final image = await box.toImage();
+      final data = await image.toByteData();
+      image.dispose();
+      return data;
+    }))!;
+    Color at(int x, int y) {
+      final i = (y * 200 + x) * 4;
+      return Color.fromARGB(
+        bytes.getUint8(i + 3),
+        bytes.getUint8(i),
+        bytes.getUint8(i + 1),
+        bytes.getUint8(i + 2),
+      );
+    }
+
+    expect(at(100, 0).g, greaterThan(_Plain.color.g + .05));
+    expect(at(100, 60), _Plain.color);
+    expect(at(0, 0).a, 0);
+    expect(glassMaterialBusy, isFalse);
+    expect(tester.takeException(), isNull);
+  });
 }
 
 class _Plain extends CustomPainter {
@@ -419,4 +480,15 @@ class _Plain extends CustomPainter {
 
   @override
   bool shouldRepaint(_Plain old) => false;
+}
+
+class _MovingPlain extends CustomPainter {
+  const _MovingPlain(Listenable repaint) : super(repaint: repaint);
+
+  @override
+  void paint(Canvas canvas, Size size) =>
+      canvas.drawRect(Offset.zero & size, Paint()..color = _Plain.color);
+
+  @override
+  bool shouldRepaint(_MovingPlain old) => false;
 }

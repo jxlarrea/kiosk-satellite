@@ -1526,7 +1526,8 @@ class _PreviewSession {
   bool _assetsBusy() =>
       PaintingBinding.instance.imageCache.pendingImageCount > 0 ||
       playerArtworkPending > 0 ||
-      woodBoards.busy;
+      woodBoards.busy ||
+      glassMaterialBusy;
 
   /// Draws [doc]'s view [path], sized to its parts, and gives what loads
   /// later a moment: until nothing changed for a while, longer for a fresh

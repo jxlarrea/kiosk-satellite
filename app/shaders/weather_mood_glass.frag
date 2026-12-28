@@ -1,23 +1,25 @@
 #version 460 core
 #include <flutter/runtime_effect.glsl>
-// A glass chip over the Weather Mood scene: a thick pane that bends the
-// scene toward its middle along the rim, splits the colors a little where
-// it bends, frosts lightly and takes light from the upper left. Highlights
-// follow the brightness behind the chip, so the glass reads against a
-// bright sky without glaring against a night one.
+// A Liquid Glass chip over the Weather Mood scene: a clear, tensioned optical
+// droplet that magnifies and bends the sky smoothly across a wide meniscus,
+// clears its frost toward the curved edge so refracted clouds and prismatic
+// dispersion read sharply, preserves rich sky colors and lights its edge with
+// a tight wet lip and a dual-diagonal specular rim that tapers at the off-axis
+// corners.
 uniform vec2 uSize;
 // The chip in the backdrop's pixels: left, top, width, height.
 uniform vec4 uRect;
-// Darkening from Background opacity, 0 to 1.
+// Optical density from Background opacity, 0 to 1.
 uniform float uTint;
 // Device pixels per logical pixel, so the effect keeps its size.
 uniform float uScale;
 uniform sampler2D uBackdrop;
 out vec4 fragColor;
 
-// Where the light comes from: the upper left.
+// 45-degree upper-left key light, producing opposing top-left and bottom-right
+// specular arcs with clean inflection pinches at top-right and bottom-left.
 const vec2 kLight = vec2(-.7071, -.7071);
-// A turn of the golden angle, which spreads the frost's readings evenly.
+// A turn of the golden angle, which spreads the frost samples evenly.
 const mat2 kTurn = mat2(-.7374, .6755, -.6755, -.7374);
 
 vec3 backdrop(vec2 pixel) {
@@ -39,7 +41,10 @@ void main() {
   float radius = halfSize.y;
   // Distance to the stadium's outline and the outward normal there.
   float spine = max(halfSize.x - radius, 0.);
-  vec2 nearest = vec2(clamp(pixel.x, center.x - spine, center.x + spine), center.y);
+  vec2 nearest = vec2(
+    clamp(pixel.x, center.x - spine, center.x + spine),
+    center.y
+  );
   vec2 away = pixel - nearest;
   float reach = length(away);
   vec2 normal = reach > .001 ? away / reach : vec2(0., -1.);
@@ -48,71 +53,83 @@ void main() {
     fragColor = vec4(backdrop(pixel), 1.);
     return;
   }
-  // The pane is flat in the middle and rounds off over its bevel, like the
-  // edge of a lens. There it shows the scene from further in: squeezed, and
-  // turned over in the last stretch before the rim. The bevel takes no more
-  // than half the way to the middle: a wider one squeezes most of a short
-  // chip and smears soft clouds into streaks.
-  float bevel = min(radius * .5, 18. * uScale);
-  float along = clamp(depth / bevel, 0., 1.);
-  float lens = 1. - sqrt(along * (2. - along));
-  float pull = bevel * .9 * lens;
+
+  // Wide quadratic-cubic liquid meniscus: zero slope where it meets the flat
+  // core, smoothly magnifying and bending the scene all the way to the rim
+  // without an inner pillow halo obscuring the refraction.
+  float bevel = min(radius * .78, 26. * uScale);
+  float u = clamp(depth / max(bevel, .001), 0., 1.);
+  float t = 1. - u;
+  float meniscus = t * t * (.65 + .35 * t);
+  float pull = bevel * .82 * meniscus;
   vec2 view = pixel - normal * pull;
-  // Lightly frosted, a little more where the glass bends: the sky still
-  // shows through, softened. Glass bends blue further than red, so along
-  // the bend the red is gathered from the outer side of each patch and the
-  // blue from the inner, which leaves a faint fringe of color at the rim.
-  float spread = (4.5 + 3. * lens) * uScale;
-  float fringe = min(lens * 1.6, 1.);
+
+  // Silky frost behind the text in the core, clearing sharply across the
+  // outer meniscus so the liquid lens bend and chromatic edge gleam clearly.
+  float spread = mix(6.4, 1.1, meniscus) * uScale;
   vec3 color = backdrop(view);
-  vec2 weight = vec2(1.);
   vec2 dir = vec2(1., 0.);
-  for (int i = 0; i < 12; i++) {
+  for (int i = 0; i < 10; i++) {
     dir = kTurn * dir;
-    float ring = sqrt((float(i) + .5) / 12.);
-    vec3 tap = backdrop(view + dir * spread * ring);
-    vec2 share = 1. + vec2(1., -1.) * fringe * ring * dot(dir, normal);
-    color += tap * vec3(share.x, 1., share.y);
-    weight += share;
+    float ring = sqrt((float(i) + .5) * .1);
+    color += backdrop(view + dir * (spread * ring));
   }
-  color /= vec3(weight.x, 13., weight.y);
-  // Light on glass shows against a bright sky and glares against a dark
-  // one, so every highlight follows the brightness behind the chip.
-  float luma = dot(color, vec3(.2126, .7152, .0722));
-  float light = mix(.35, 1., smoothstep(.03, .45, luma));
-  float day = smoothstep(.15, .55, luma);
-  // Colors run a little richer through the pane.
-  color = max(mix(vec3(luma), color, 1.25), 0.);
-  // Darken for legibility, keeping the scene's own contrast, then a faint
-  // frosted lift.
-  color = color * (1. - uTint * .5) + vec3(.06, .07, .09) * uTint * .12;
-  // White text is hard to read over bright cloud, even darkened, so what
-  // is still brighter than a middle gray is pulled most of the way down to
-  // it. A blue sky and everything darker stay as they were. It follows
-  // Background opacity, so a faint tint keeps the chip clear.
+  color *= 1. / 11.;
+
+  // Crisp Snell chromatic dispersion along the curved outer meniscus only,
+  // keeping the flat core at 11 texture reads.
+  if (meniscus > .04) {
+    vec2 split = normal * (pull * .20);
+    float prism = smoothstep(.04, .20, meniscus) * .88;
+    color.r = mix(color.r, backdrop(view + split).r, prism);
+    color.b = mix(color.b, backdrop(view - split).b, prism);
+  }
+
+  float rawLuma = dot(color, vec3(.2126, .7152, .0722));
+  float ambient = mix(.45, 1., smoothstep(.03, .48, rawLuma));
+  float rimLight = mix(.72, 1., smoothstep(.03, .48, rawLuma));
+
+  // Gentle optical transmittance veil that preserves blue skies and sunset
+  // colors, only taming bright white clouds above middle luminance for text
+  // contrast, then boosting chroma vibrancy so colors never turn slate-gray.
+  color *= 1. - uTint * .26;
   float shown = dot(color, vec3(.2126, .7152, .0722));
-  float over = max(shown - .4, 0.);
-  color *= 1. - over * .7 * min(uTint * 2., 1.) / max(shown, .001);
-  color += vec3(.03) * light;
-  // A soft gloss across the upper left, like light on a curved pane.
-  vec2 local = (pixel - origin) / uRect.zw;
-  float gloss = 1. - smoothstep(.15, .75, local.x * .45 + local.y);
-  color += vec3(.05) * gloss * light;
-  // The side that faces the light and the side across from it.
+  float knee = smoothstep(.38, .88, shown) * min(uTint * 1.5, 1.);
+  float compressed = .38 + max(shown - .38, 0.) * .32;
+  color *= mix(1., compressed / max(shown, .001), knee * .85);
+
+  float postLuma = dot(color, vec3(.2126, .7152, .0722));
+  float vib = 1. + .38 * smoothstep(.02, .16, rawLuma);
+  color = max(mix(vec3(postLuma), color, vib), vec3(0.));
+
+  // Subtle planar glass sheen across the upper face without foggy inner glow.
+  float presence = mix(.35, 1., min(uTint * 2., 1.));
+  vec2 across = (pixel - origin) / max(uRect.zw, vec2(1.));
+  float sheen = 1. - smoothstep(0., .58, across.x * .35 + across.y);
+  color += vec3(.90, .95, 1.) * ((.018 * uTint + .034 * sheen * ambient) * presence);
+
+  // Tight wet meniscus lip 2.3 dp inside the rim plus a surgical 1 dp
+  // dual-diagonal specular rim that pinches cleanly at off-axis corners.
   float facing = dot(normal, kLight);
   float lit = max(facing, 0.);
   float back = max(-facing, 0.);
-  // The bevel is in its own shade just inside the lit rim, and across the
-  // pane the light it gathered pools warm inside the far rim. Together
-  // they give the pane its thickness.
-  float inside = depth / uScale;
-  float shade = exp(-pow((inside - 4.5) / 4., 2.));
-  color *= 1. - .16 * shade * lit * day;
-  color += vec3(1., .95, .88) * .2 * lens * lens * back * light;
-  // The rim catches the light: a thin line all around, bright where it
-  // faces the light and with an echo across from it.
-  float line = exp(-pow(inside / 1.4, 2.));
-  float shine = .22 + .78 * pow(lit, 1.5) + .4 * pow(back, 1.5);
-  color += vec3(.5) * line * shine * light;
+  float bodyLuma = max(dot(color, vec3(.2126, .7152, .0722)), .08);
+  vec3 tintHue = mix(vec3(1.), clamp(color / bodyLuma, 0., 1.6), .48);
+
+  float inside = depth / max(uScale, .001);
+  float lipArg = (inside - 2.3) * .72;
+  float wetLip = exp(-lipArg * lipArg);
+  vec3 lipGlow = (vec3(.065 * lit * lit) + tintHue * (.085 * back * back)) *
+      wetLip * ambient;
+
+  float rimArg = inside * .94;
+  float rimLine = exp(-rimArg * rimArg);
+  float litCurve = lit * sqrt(lit);
+  float backCurve = back * back;
+  vec3 rimColor = mix(vec3(1.), tintHue, .24 * back);
+  float rimShine = .045 + .955 * litCurve + .64 * backCurve;
+
+  color += lipGlow * presence;
+  color += rimColor * (.74 * rimLine * rimShine * rimLight * presence);
   fragColor = vec4(clamp(color, 0., 1.), 1.);
 }

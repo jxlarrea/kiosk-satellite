@@ -641,16 +641,16 @@ class DashboardTheme {
         glass: true,
         // The app's light or dark picks the gradient behind the glass.
         daylight: !dark,
-        background: const Color(0xFF1D222B),
-        // The chips' tint, a little stronger when the app is dark.
-        card: Color.fromRGBO(28, 28, 30, dark ? .42 : .32),
-        cardBorder: white.withValues(alpha: .26),
-        box: white.withValues(alpha: .14),
+        background: const Color(0xFF1A202B),
+        // Clear cool crystal glass veil, slightly deeper when the app is dark.
+        card: Color.fromRGBO(22, 28, 40, dark ? .18 : .13),
+        cardBorder: white.withValues(alpha: .30),
+        box: white.withValues(alpha: .13),
         text: white,
         muted: white.withValues(alpha: .80),
         primary: white,
         fill: white.withValues(alpha: .92),
-        dialog: const Color.fromRGBO(24, 26, 32, .62),
+        dialog: const Color.fromRGBO(18, 22, 32, .52),
         tapSound: 'tock',
       );
     }
@@ -977,10 +977,10 @@ class DashboardTheme {
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                   colors: [
-                    Color.alphaBlend(const Color(0x29FFFFFF), card),
+                    Color.alphaBlend(const Color(0x22EEF5FF), card),
                     card,
                   ],
-                  stops: const [0, .55],
+                  stops: const [0, .44],
                 )
               : null,
           borderRadius: BorderRadius.circular(radius),
@@ -1898,20 +1898,20 @@ class _GlassPainter extends CustomPainter {
     }
 
     if (daylight) {
-      glow(const Alignment(.85, -.8), .55, const Color(0x40C3CCD8));
-      glow(const Alignment(-.9, .9), .6, const Color(0x33A9B4C2));
+      glow(const Alignment(.85, -.8), .58, const Color(0x4AD4DFEC));
+      glow(const Alignment(-.9, .9), .62, const Color(0x3DB4C2D4));
     } else {
-      glow(const Alignment(.85, -.8), .55, const Color(0x3864748B));
-      glow(const Alignment(-.9, .9), .6, const Color(0x33475569));
+      glow(const Alignment(.85, -.8), .58, const Color(0x446E85A8));
+      glow(const Alignment(-.9, .9), .62, const Color(0x3A4F6380));
     }
     if (daylight) {
-      _ribbon(canvas, size, const [.05, .30, .22, .52], .34, 0x66B4BECC, .24);
-      _ribbon(canvas, size, const [.38, .62, .50, .78], .30, 0x5CA2ADBD, .2);
-      _ribbon(canvas, size, const [.74, .92, .80, .98], .26, 0x5290A0B2, .17);
+      _ribbon(canvas, size, const [.05, .30, .22, .52], .34, 0x73BCC8DA, .30);
+      _ribbon(canvas, size, const [.38, .62, .50, .78], .30, 0x66A8B6C8, .25);
+      _ribbon(canvas, size, const [.74, .92, .80, .98], .26, 0x5C96A8BC, .20);
     } else {
-      _ribbon(canvas, size, const [.05, .30, .22, .52], .34, 0x4D7C8AA0, .16);
-      _ribbon(canvas, size, const [.38, .62, .50, .78], .30, 0x475F6E85, .14);
-      _ribbon(canvas, size, const [.74, .92, .80, .98], .26, 0x424B586C, .11);
+      _ribbon(canvas, size, const [.05, .30, .22, .52], .34, 0x578395B0, .22);
+      _ribbon(canvas, size, const [.38, .62, .50, .78], .30, 0x4F667892, .18);
+      _ribbon(canvas, size, const [.74, .92, .80, .98], .26, 0x47516178, .14);
     }
   }
 

@@ -1,9 +1,10 @@
 #version 460 core
 #include <flutter/runtime_effect.glsl>
-// The blurred picture the glass cards frost with: a small copy of what lies
-// behind the cards under a wide Gaussian blur, made in one pass. The
-// engine's own blur takes several passes, which cost a slow GPU on OpenGL
-// ES a frame each, and came out much weaker there than asked for.
+// The softly frosted backdrop picture for Liquid Glass cards: a small copy
+// of what lies behind the cards under a single-pass Gaussian blur. Using
+// bilinear texture taps spaced under two texels apart covers past two
+// standard deviations smoothly at less than half the texture bandwidth of
+// the old 17x17 kernel.
 //
 // The size of the picture drawn, which is the small copy's own size.
 uniform vec2 uSize;
@@ -16,16 +17,15 @@ out vec4 fragColor;
 
 void main() {
   vec2 at = FlutterFragCoord().xy;
-  // Seventeen readings each way, out to past two deviations. Each lies
-  // between four pixels and takes all four in, and they are closer than
-  // two pixels apart, so the blur has no steps in it.
-  float gap = uSigma / 3.6;
+  float sigma = max(uSigma, .001);
+  float inv2Sigma2 = .5 / (sigma * sigma);
+  float gap = sigma / 2.2;
   vec3 sum = vec3(0.);
   float total = 0.;
-  for (int y = -8; y <= 8; y++) {
-    for (int x = -8; x <= 8; x++) {
+  for (int y = -5; y <= 5; y++) {
+    for (int x = -5; x <= 5; x++) {
       vec2 off = vec2(float(x), float(y)) * gap;
-      float weight = exp(-dot(off, off) / (2. * uSigma * uSigma));
+      float weight = exp(-dot(off, off) * inv2Sigma2);
       vec2 uv = clamp((at + off + .5) / uSize, vec2(0.), vec2(1.));
       if (uFlip > .5) uv.y = 1. - uv.y;
       sum += texture(uImage, uv).rgb * weight;
