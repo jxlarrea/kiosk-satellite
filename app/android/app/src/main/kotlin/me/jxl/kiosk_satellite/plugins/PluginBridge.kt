@@ -1935,6 +1935,7 @@ class PluginBridge(private val context: Context, messenger: BinaryMessenger) {
         try {
             val record = records.getJSONObject(id)
             val manifest = manifest(id)
+            val stored = JSONObject(manifest.config(manifest.kept(record.optJSONObject("config") ?: JSONObject())))
             mapOf(
                 "id" to id,
                 "name" to manifest.json.optString("name", id),
@@ -1942,7 +1943,8 @@ class PluginBridge(private val context: Context, messenger: BinaryMessenger) {
                 "sha256" to record.getString("hash"),
                 "source" to jsonValue(record.optJSONObject("source")),
                 "enabled" to record.optBoolean("enabled"),
-                "config" to jsonValue(record.optJSONObject("config") ?: JSONObject()),
+                "config" to jsonValue(stored),
+                "settings" to manifest.fleetSettings(),
                 "actionOptions" to jsonValue(record.optJSONObject("actionOptions") ?: JSONObject()),
                 "secretKeys" to manifest.secretKeys.sorted(),
                 "kept" to (packageFile(id) != null),
@@ -1954,21 +1956,18 @@ class PluginBridge(private val context: Context, messenger: BinaryMessenger) {
 
     /**
      * Takes what the fleet leader holds for one plugin: its settings, where
-     * its actions show and whether it runs. A secret the leader did not
-     * send keeps this kiosk's own value. Whether plugins run at all stays
-     * this kiosk's choice: with Enable Plugins off the plugin is marked
-     * enabled and starts once it is switched on.
+     * its actions show and whether it runs. A setting the leader did not
+     * send, such as an unshared secret or an excluded setting, keeps this
+     * kiosk's own value or falls back to the manifest default. Whether plugins
+     * run at all stays this kiosk's choice: with Enable Plugins off the plugin
+     * is marked enabled and starts once it is switched on.
      */
     private fun fleetConfigure(id: String, args: Map<String, Any?>) {
         val manifest = manifest(id)
         val record = records.getJSONObject(id)
         val saved = record.optJSONObject("config") ?: JSONObject()
         val incoming = JSONObject(args["config"] as? Map<*, *> ?: throw IllegalArgumentException("Missing settings"))
-        for (key in manifest.secretKeys) {
-            if (incoming.has(key)) continue
-            if (saved.has(key)) incoming.put(key, saved.get(key))
-        }
-        val config = manifest.config(incoming)
+        val config = manifest.fleetMerged(saved, incoming)
         val options = JSONObject()
         (args["actionOptions"] as? Map<*, *>)?.forEach { (command, value) ->
             if (command is String && manifest.hasCommand(command) && value is Map<*, *>) {

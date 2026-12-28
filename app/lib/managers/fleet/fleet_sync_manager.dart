@@ -1364,8 +1364,14 @@ class FleetSyncManager extends Manager {
       // A plugin that failed here differs on purpose: the error says so.
       if (errors.containsKey(e.key)) continue;
       final mine = state.where((p) => p['id'] == e.key).firstOrNull;
+      final rawKeys = e.value['keys'];
+      final keys = rawKeys is List ? {for (final k in rawKeys) '$k'} : null;
       if (mine == null ||
-          pluginFingerprint(mine, secrets: e.value['secrets'] == true) !=
+          pluginFingerprint(
+                mine,
+                secrets: e.value['secrets'] == true,
+                keys: keys,
+              ) !=
               e.value['fp']) {
         await _settings.set(defs.fleetAppliedRevision, '');
         _publish();
@@ -1374,16 +1380,21 @@ class FleetSyncManager extends Manager {
     }
   }
 
+  /// The key a profile's `excluded` set uses for one setting of a plugin.
+  static String pluginSettingKey(String pluginId, String settingKey) =>
+      'plugin:$pluginId:$settingKey';
+
   /// What the leader sends for each of a profile's plugins, by id order:
   /// the package by hash and where it came from, whether it runs, its
-  /// settings (the secret ones only when the profile includes plugin
-  /// secrets) and where its actions show.
+  /// settings (excluding any the profile leaves local and the secret ones
+  /// unless the profile includes plugin secrets) and where its actions show.
   List<Map<String, Object?>> profilePlugins(SyncProfile profile) {
     if (profile.plugins.isEmpty) return const [];
     final secrets = profile.credentials.contains(defs.fleetPluginSecrets);
     return [
       for (final p in _pluginState)
-        if (profile.plugins.contains(p['id'])) pluginEntry(p, secrets: secrets),
+        if (profile.plugins.contains(p['id']))
+          pluginEntry(p, secrets: secrets, excluded: profile.excluded),
     ]..sort((a, b) => '${a['id']}'.compareTo('${b['id']}'));
   }
 
@@ -1391,7 +1402,9 @@ class FleetSyncManager extends Manager {
   static Map<String, Object?> pluginEntry(
     Map<String, Object?> p, {
     required bool secrets,
+    Set<String> excluded = const {},
   }) {
+    final id = '${p['id']}';
     final secretKeys = {for (final k in (p['secretKeys'] as List?) ?? []) '$k'};
     final config = (p['config'] as Map?) ?? const {};
     return {
@@ -1404,7 +1417,9 @@ class FleetSyncManager extends Manager {
       'secrets': secrets,
       'config': {
         for (final e in config.entries)
-          if (secrets || !secretKeys.contains('${e.key}')) '${e.key}': e.value,
+          if ((secrets || !secretKeys.contains('${e.key}')) &&
+              !excluded.contains(pluginSettingKey(id, '${e.key}')))
+            '${e.key}': e.value,
       },
       'actionOptions': p['actionOptions'] ?? const {},
     };
@@ -1416,13 +1431,20 @@ class FleetSyncManager extends Manager {
   static String pluginFingerprint(
     Map<String, Object?> p, {
     required bool secrets,
+    Set<String>? keys,
   }) {
     final entry = pluginEntry(p, secrets: secrets);
+    final config = (entry['config'] as Map).cast<String, Object?>();
     return fingerprintOf(
       _canonical({
             'sha256': entry['sha256'],
             'enabled': entry['enabled'],
-            'config': entry['config'],
+            'config': keys == null
+                ? config
+                : {
+                    for (final e in config.entries)
+                      if (keys.contains(e.key)) e.key: e.value,
+                  },
             'actionOptions': entry['actionOptions'],
           })
           as Map<String, Object?>,
@@ -1821,6 +1843,9 @@ class FleetSyncManager extends Manager {
           handler: (_) async {
             _watchedUntil = DateTime.now().add(const Duration(seconds: 90));
             await _readSelf();
+            if (leading && plugins != null && !_pluginsKnown) {
+              await _readPlugins();
+            }
             return CommandResult.ok(status());
           },
         ),
@@ -1937,9 +1962,13 @@ class FleetSyncManager extends Manager {
           name: 'fleetSyncable',
           description:
               'Every setting a profile can exclude: the ones that travel '
-              'with a category, each with its title and page.',
+              'with a category or an installed plugin, each with its title '
+              'and page.',
           quiet: true,
-          handler: (_) async => CommandResult.ok(syncable()),
+          handler: (_) async {
+            if (plugins != null && !_pluginsKnown) await _readPlugins();
+            return CommandResult.ok(syncable());
+          },
         ),
       )
       ..register(
@@ -2516,6 +2545,26 @@ class FleetSyncManager extends Manager {
               'subpage': d.subpage ?? selects[d.key],
             'hidden': d.hidden && !selects.containsKey(d.key),
           },
+      for (final p in _pluginState)
+        if (p['id'] is String && '${p['id']}'.isNotEmpty)
+          for (final s in (p['settings'] as List? ?? const []).whereType<Map>())
+            if (s['key'] is String &&
+                '${s['key']}'.isNotEmpty &&
+                s['type'] != 'secret')
+              {
+                'key': pluginSettingKey('${p['id']}', '${s['key']}'),
+                'plugin': '${p['id']}',
+                'title': '${s['title'] ?? s['key']}',
+                'description': '${s['description'] ?? ''}',
+                'category': 'Plugin Manager',
+                'subpage': [
+                  '${p['name'] ?? p['id']}',
+                  if ('${s['group'] ?? ''}'.isNotEmpty &&
+                      s['group'] != 'Settings')
+                    '${s['group']}',
+                ].join(' \u2192 '),
+                'hidden': false,
+              },
     ];
   }
 
@@ -3243,10 +3292,19 @@ class FleetSyncManager extends Manager {
           continue;
         }
         final secrets = entry['secrets'] == true;
+        final sentConfig = entry['config'];
+        final keys = sentConfig is Map
+            ? ({for (final k in sentConfig.keys) '$k'}.toList()..sort())
+            : null;
         synced[id] = {
           'name': mine['name'],
-          'fp': pluginFingerprint(mine, secrets: secrets),
+          'fp': pluginFingerprint(
+            mine,
+            secrets: secrets,
+            keys: keys?.toSet(),
+          ),
           'secrets': secrets,
+          'keys': ?keys,
           'installed': ours,
         };
       }

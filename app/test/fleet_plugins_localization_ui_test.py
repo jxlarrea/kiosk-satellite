@@ -21,10 +21,13 @@ mapping=json.loads((APP/'l10n/settings.json').read_text())
 for key,value in [('fleet.leader',True),('fleet.auto_update',False)]:
     ids=mapping[key]
     settings.append(dict(key=key,value=value,type='boolean',category='Fleet',title=english[ids['title']],description=english[ids['description']],titleMessageId=ids['title'],descriptionMessageId=ids['description']))
-profiles=[dict(id='default',name='Default',categories=['Kiosk'],credentials=['ha.token'],excluded=[],dashboard=False),
+profiles=[dict(id='default',name='Default',categories=['Kiosk'],credentials=['ha.token'],excluded=[],dashboard=False,plugins=['raw-plugin']),
           dict(id='updates-only',name='Updates only',categories=[],credentials=[],excluded=[],dashboard=False),
           dict(id='own',name='Default',categories=[],credentials=[],excluded=[],dashboard=False)]
-syncable=[]
+syncable=[
+    dict(key='plugin:raw-plugin:scale',plugin='raw-plugin',title='Card scale',description='Per panel scale',category='Plugin Manager',subpage='Camera → Layout',hidden=False),
+    dict(key='plugin:other:size',plugin='other',title='Other size',description='',category='Plugin Manager',subpage='Other Plugin',hidden=False),
+]
 for key in ['kiosk.enabled','kiosk.start_on_boot']:
     ids=mapping[key]
     entry=dict(key=key,title=english[ids['title']],description=english[ids['description']],category='Kiosk Mode',hidden=False)
@@ -125,6 +128,9 @@ try:
             modal.get_by_role('button',name=label('Add a setting'),exact=True).click()
             picker=page.locator('.modal-back').last
             expect(picker.get_by_text(path('kiosk.start_on_boot'),exact=True)).to_be_visible()
+            plugin_path=catalog['settingsMenuPlugins']+' → Camera → Layout → Card scale'
+            expect(picker.get_by_text(plugin_path,exact=True)).to_be_visible()
+            expect(picker.get_by_text('Other size')).to_have_count(0)
             picker.get_by_role('searchbox').fill(catalog[mapping['kiosk.enabled']['title']])
             expect(picker.locator('.fleet-row')).to_have_count(1)
             picker.get_by_text(path('kiosk.enabled'),exact=True).click()

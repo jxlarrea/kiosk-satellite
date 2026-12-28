@@ -123,6 +123,8 @@ A profile's **Plugins** row picks which of the leader's plugins its kiosks get. 
 
 Secret plugin settings, such as a token, travel only when the profile includes **Plugin secrets** under Credentials. Otherwise each follower keeps its own.
 
+To keep an individual setting local on each kiosk, such as a layout scale or room entity, add it under **Excluded settings** on the profile. Followers keep their own value for excluded plugin settings across syncs and plugin updates or use the plugin's default until changed locally.
+
 | Detail | How it Works |
 | --- | --- |
 | Enable Plugins | Stays per kiosk. A follower with it off installs and configures the plugins but runs them only once it is switched on. |

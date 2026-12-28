@@ -6,8 +6,8 @@ import 'dart:typed_data';
 abstract interface class FleetPluginHost {
   /// Every installed plugin as the fleet carries it: `id`, `name`,
   /// `version`, `sha256` (the package), `source`, `enabled`, `config` (the
-  /// secrets in the clear), `actionOptions`, `secretKeys` and `kept`
-  /// (whether the package file is here to pass on).
+  /// secrets in the clear), `settings`, `actionOptions`, `secretKeys` and
+  /// `kept` (whether the package file is here to pass on).
   Future<List<Map<String, Object?>>> fleetState();
 
   /// The package file of an installed plugin. Null when this kiosk does not

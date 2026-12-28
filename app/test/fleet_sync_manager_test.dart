@@ -2822,6 +2822,7 @@ void main() {
       String hash, {
       bool enabled = true,
       Map<String, Object?> config = const {},
+      List<Map<String, Object?>> settings = const [],
     }) => {
       'id': id,
       'name': id == 'hello' ? 'Hello' : 'Local',
@@ -2830,6 +2831,7 @@ void main() {
       'source': {'repository': 'https://github.com/me/$id'},
       'enabled': enabled,
       'config': config,
+      'settings': settings,
       'actionOptions': const {},
       'secretKeys': const ['token'],
       'kept': true,
@@ -3074,6 +3076,136 @@ void main() {
       final st = await commands.execute('fleetFollowerStatus', const {});
       expect((st.data as Map)['dirty'], isTrue);
     });
+
+    test('excluded plugin settings stay local on leader and follower', () async {
+      final dir = await Directory.systemTemp.createTemp('ks_fleet_excl');
+      addTearDown(() => dir.delete(recursive: true));
+      final file = await File('${dir.path}/hello.zip').writeAsBytes(zip);
+      final manifestSettings = [
+        {'key': 'lists', 'title': 'Lists', 'description': 'Shared to-do lists'},
+        {'key': 'scale', 'title': 'Card scale', 'group': 'Layout'},
+        {'key': 'token', 'title': 'Token', 'type': 'secret'},
+      ];
+      final leaderHost = _FakePlugins()
+        ..state = [
+          plugin(
+            'hello',
+            zipHash,
+            config: {'lists': 'todo.home', 'scale': 120, 'token': 's3'},
+            settings: manifestSettings,
+          ),
+          plugin(
+            'local',
+            localHash,
+            config: {'size': 10},
+            settings: [
+              {'key': 'size', 'title': 'Size'},
+            ],
+          ),
+        ]
+        ..package = (_) => file.path;
+      await build(prefs: leaderPrefs(), pluginHost: leaderHost);
+      await settle();
+
+      // syncable lists non-secret plugin settings with their plugin and group.
+      final syncable =
+          (await commands.execute('fleetSyncable', const {})).data as List;
+      final pluginRows = [
+        for (final e in syncable.whereType<Map>())
+          if (e['plugin'] != null) e.cast<String, Object?>(),
+      ];
+      expect(pluginRows, [
+        {
+          'key': 'plugin:hello:lists',
+          'plugin': 'hello',
+          'title': 'Lists',
+          'description': 'Shared to-do lists',
+          'category': 'Plugin Manager',
+          'subpage': 'Hello',
+          'hidden': false,
+        },
+        {
+          'key': 'plugin:hello:scale',
+          'plugin': 'hello',
+          'title': 'Card scale',
+          'description': '',
+          'category': 'Plugin Manager',
+          'subpage': 'Hello \u2192 Layout',
+          'hidden': false,
+        },
+        {
+          'key': 'plugin:local:size',
+          'plugin': 'local',
+          'title': 'Size',
+          'description': '',
+          'category': 'Plugin Manager',
+          'subpage': 'Local',
+          'hidden': false,
+        },
+      ]);
+
+      // Exclude hello's scale in the profile: the leader omits it and editing
+      // it on the leader does not change the follower's revision.
+      final profile = fleet.defaultProfile.copyWith(
+        excluded: {...fleet.defaultProfile.excluded, 'plugin:hello:scale'},
+      );
+      await commands.execute('fleetSetProfile', {'profile': profile.toJson()});
+      sent.clear();
+      followerAnswers(plugins: {'hello': zipHash});
+      await commands.execute('fleetSyncNow', const {});
+      await settle();
+      final pushedPlugin =
+          (lastPush()['plugins'] as List).single as Map<String, Object?>;
+      expect(pushedPlugin['config'], {'lists': 'todo.home'});
+      final revBefore = fleet.fingerprintFor(fleet.followers.single);
+      leaderHost.byId('hello')['config'] = {
+        'lists': 'todo.home',
+        'scale': 150,
+        'token': 's3',
+      };
+      bus.publish(const RemoteStatusChanged('plugin-settings'));
+      await settle();
+      expect(fleet.fingerprintFor(fleet.followers.single), revBefore);
+
+      // On a follower, an excluded plugin setting keeps its local value across
+      // pushes and local edits to it do not mark the follower dirty.
+      final followerHost = _FakePlugins()
+        ..state = [
+          plugin(
+            'hello',
+            zipHash,
+            config: {'lists': 'todo.old', 'scale': 85, 'token': 'mine'},
+            settings: manifestSettings,
+          ),
+        ];
+      await build(prefs: followerPrefs(), pluginHost: followerHost);
+      await push([pushedPlugin]);
+      expect(followerHost.byId('hello')['config'], {
+        'lists': 'todo.home',
+        'scale': 85,
+        'token': 'mine',
+      });
+      expect(settings.get(defs.fleetAppliedRevision), 'r1');
+
+      followerHost.byId('hello')['config'] = {
+        'lists': 'todo.home',
+        'scale': 75,
+        'token': 'mine',
+      };
+      bus.publish(const RemoteStatusChanged('plugin-settings'));
+      await settle();
+      expect(settings.get(defs.fleetAppliedRevision), 'r1');
+
+      // Editing a synced plugin setting still marks the follower dirty.
+      followerHost.byId('hello')['config'] = {
+        'lists': 'todo.other',
+        'scale': 75,
+        'token': 'mine',
+      };
+      bus.publish(const RemoteStatusChanged('plugin-settings'));
+      await settle();
+      expect(settings.get(defs.fleetAppliedRevision), '');
+    });
   });
 }
 
@@ -3140,7 +3272,7 @@ class _FakePlugins implements FleetPluginHost {
     p
       ..['enabled'] = entry['enabled'] == true
       ..['config'] = {
-        if (own.containsKey('token')) 'token': own['token'],
+        ...own.cast<String, Object?>(),
         ...(entry['config'] as Map).cast<String, Object?>(),
       }
       ..['actionOptions'] = entry['actionOptions'];

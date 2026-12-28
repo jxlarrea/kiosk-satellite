@@ -1069,6 +1069,7 @@ class _FleetProfilePageState extends State<FleetProfilePage> {
                           context,
                           container: c,
                           excluded: p.excluded,
+                          plugins: p.plugins,
                         );
                         if (picked == null) return;
                         await _save(p.copyWith(excluded: picked));
@@ -1195,7 +1196,7 @@ void registerProfileGlyphs(Map<String, Object?> status) {
 String settingPath(Map<String, Object?> e, [BuildContext? context]) => [
   context == null ? e['category'] : navigationText(context, '${e['category']}'),
   if (e['subpage'] != null)
-    context == null
+    context == null || e['plugin'] != null
         ? e['subpage']
         : settingsPageText(context, '${e['category']}', '${e['subpage']}'),
   context == null ? e['title'] : _settingTitle(context, e),
@@ -1438,6 +1439,7 @@ Future<Set<String>?> showExcludedDialog(
   BuildContext context, {
   required AppContainer container,
   required Set<String> excluded,
+  Set<String> plugins = const {},
 }) {
   final chosen = {...excluded};
   Map<String, Map<String, Object?>>? syncable;
@@ -1499,9 +1501,13 @@ Future<Set<String>?> showExcludedDialog(
                     ListTile(
                       dense: true,
                       title: Text(where(key)),
-                      subtitle: Text(
-                        _settingDescription(ctx, syncable?[key] ?? {}),
-                      ),
+                      subtitle: switch (_settingDescription(
+                        ctx,
+                        syncable?[key] ?? {},
+                      )) {
+                        '' => null,
+                        final d => Text(d),
+                      },
                       trailing: IconButton(
                         icon: const Icon(Icons.close),
                         tooltip: fleetText(ctx, 'Sync it again'),
@@ -1522,6 +1528,7 @@ Future<Set<String>?> showExcludedDialog(
                   ctx,
                   syncable: syncable ?? const {},
                   already: chosen,
+                  plugins: plugins,
                 );
                 if (key != null) setState(() => chosen.add(key));
               },
@@ -1555,6 +1562,7 @@ Future<String?> showExcludePicker(
   BuildContext context, {
   required Map<String, Map<String, Object?>> syncable,
   required Set<String> already,
+  Set<String> plugins = const {},
 }) {
   var query = '';
   return showDialog<String>(
@@ -1567,6 +1575,8 @@ Future<String?> showExcludePicker(
               for (final e in syncable.values)
                 if (!already.contains('${e['key']}') &&
                     e['hidden'] != true &&
+                    (e['plugin'] == null ||
+                        plugins.contains('${e['plugin']}')) &&
                     (q.isEmpty ||
                         '${settingPath(e, ctx)} ${e['title']} ${e['category']} ${e['subpage'] ?? ''}'
                             .toLowerCase()
@@ -1604,7 +1614,10 @@ Future<String?> showExcludePicker(
                         ListTile(
                           dense: true,
                           title: Text(settingPath(e, ctx)),
-                          subtitle: Text(_settingDescription(ctx, e)),
+                          subtitle: switch (_settingDescription(ctx, e)) {
+                            '' => null,
+                            final d => Text(d),
+                          },
                           onTap: () => Navigator.pop(ctx, '${e['key']}'),
                         ),
                     ],

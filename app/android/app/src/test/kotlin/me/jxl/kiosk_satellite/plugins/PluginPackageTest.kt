@@ -925,6 +925,30 @@ class PluginPackageTest {
         rejects { PluginLightState.validate(state + ("effect" to "Missing"), listOf("Pulse")) }
         rejects { PluginLightState.validate(state + ("other" to 1), listOf("Pulse")) }
     }
+    @Test fun fleetMergedKeepsLocalValuesAndDefaultsForOmittedSettings() {
+        val spec = PluginManifest(manifest().put("settings", org.json.JSONArray("""[
+          {"key":"token","title":"Token","type":"secret","default":""},
+          {"key":"lists","title":"Lists","description":"Shared lists","type":"string","default":"todo.home"},
+          {"key":"scale","title":"Card scale","group":"Layout","type":"number","min":50,"max":200,"default":100},
+          {"key":"align","title":"Align","group":"Settings","type":"select","options":["left","right"],"default":"left"}
+        ]""")))
+        assertEquals(listOf(
+            mapOf("key" to "lists", "title" to "Lists", "description" to "Shared lists"),
+            mapOf("key" to "scale", "title" to "Card scale", "group" to "Layout"),
+            mapOf("key" to "align", "title" to "Align"),
+        ), spec.fleetSettings())
+        // A follower without a local edit yet falls back to the manifest defaults for omitted settings.
+        val fresh = spec.fleetMerged(JSONObject(), JSONObject().put("lists", "todo.kitchen"))
+        assertEquals(mapOf<String, Any>("token" to "", "lists" to "todo.kitchen", "scale" to 100, "align" to "left"), fresh)
+        // A local edit to an excluded setting or unshared secret survives leader syncs and plugin updates.
+        val saved = JSONObject().put("token", "local-secret").put("lists", "todo.old").put("scale", 80).put("align", "removed").put("obsolete", true)
+        val merged = spec.fleetMerged(saved, JSONObject().put("lists", "todo.shared"))
+        assertEquals(mapOf<String, Any>("token" to "local-secret", "lists" to "todo.shared", "scale" to 80, "align" to "left"), merged)
+        // Bringing a setting back into the profile overwrites the local value with the leader's.
+        val resynced = spec.fleetMerged(JSONObject(merged), JSONObject().put("lists", "todo.shared").put("scale", 125))
+        assertEquals(125, resynced["scale"])
+        rejects { spec.fleetMerged(saved, JSONObject().put("unknown", 1)) }
+    }
     @Test fun digestMatchesKnownVector() {
         assertEquals("ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad", PluginPackage.sha256("abc".toByteArray()))
     }

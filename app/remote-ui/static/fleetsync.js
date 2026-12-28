@@ -187,14 +187,20 @@ function openProfilePicker({ who, selected = 'default', confirm = fleetText('Sav
 }
 
 // The full path to a setting: category, page, title.
-const settingPresentation = (e) => localizeSetting({...e, titleMessageId: byKey(e.key)?.titleMessageId, descriptionMessageId: byKey(e.key)?.descriptionMessageId});
-const pathOf = (e) => [...[e.category, e.subpage].filter(Boolean).map(navigationText), settingPresentation(e).title].filter(Boolean).join(' \u2192 ');
+const settingPresentation = (e) => e.plugin
+  ? { title: e.title || '', description: e.description || '' }
+  : localizeSetting({...e, titleMessageId: byKey(e.key)?.titleMessageId, descriptionMessageId: byKey(e.key)?.descriptionMessageId});
+const pathOf = (e) => [
+  e.category && navigationText(e.category),
+  e.subpage && (e.plugin ? e.subpage : navigationText(e.subpage)),
+  settingPresentation(e).title,
+].filter(Boolean).join(' \u2192 ');
 // Category, then page, then title; a key the list does not know last.
 const orderOf = (e, key) => (e ? `${e.category}\u0000${e.subpage || ''}\u0000${e.title}` : `~${key}`).toLowerCase();
 
 let syncableCache = null;
-async function syncable() {
-  if (syncableCache) return syncableCache;
+async function syncable({ fresh = false } = {}) {
+  if (syncableCache && !fresh) return syncableCache;
   try {
     const r = await cmd('fleetSyncable');
     if (r.ok) syncableCache = Object.fromEntries((r.data || []).map((e) => [e.key, e]));
@@ -319,15 +325,18 @@ function openPluginsModal(picked) {
 // The settings a profile leaves out whatever their category says, each
 // with a way back in and a picker to add any other. Resolves to the keys,
 // null when cancelled.
-function openExcludedModal(excluded) {
+function openExcludedModal(excluded, plugins = []) {
   const chosen = new Set(excluded);
+  const syncedPlugins = new Set(plugins);
+  let first = true;
   return new Promise((resolve) => {
     const shell = modalShell({ title: fleetText('Excluded settings'), width: 560, onDismiss: () => { shell.close(); resolve(null); } });
     shell.body.appendChild(hintRow(fleetText('The settings on this list will not be synced to the followers.')));
     const list = document.createElement('div');
     shell.body.appendChild(list);
     const paint = async () => {
-      const known = await syncable();
+      const known = await syncable({ fresh: first });
+      first = false;
       list.textContent = '';
       if (!chosen.size) list.appendChild(infoRow(fleetText('Nothing left out'), ''));
       const ordered = [...chosen].sort((a, b) => orderOf(known[a], a).localeCompare(orderOf(known[b], b)));
@@ -349,7 +358,7 @@ function openExcludedModal(excluded) {
     // Add a setting in the footer, on the left, where it stays in view
     // however long the list above grows.
     const add = button(fleetText('Add a setting'), 'btn-ghost', async () => {
-      const key = await openExcludePicker(chosen);
+      const key = await openExcludePicker(chosen, syncedPlugins);
       if (key) { chosen.add(key); paint(); }
     });
     add.style.marginRight = 'auto';
@@ -364,7 +373,7 @@ function openExcludedModal(excluded) {
 // Pick a setting to exclude: every syncable one not yet out, filtered by
 // what is typed, each with its page. Resolves to the key, null when
 // cancelled. Opened over the excluded modal, so it closes back onto it.
-function openExcludePicker(already) {
+function openExcludePicker(already, syncedPlugins = new Set()) {
   return new Promise(async (resolve) => {
     const known = await syncable();
     const shell = modalShell({ title: fleetText('Exclude a setting'), width: 480,
@@ -382,6 +391,7 @@ function openExcludePicker(already) {
       list.textContent = '';
       const rows = Object.values(known)
         .filter((e) => !already.has(e.key) && !e.hidden
+          && (!e.plugin || syncedPlugins.has(e.plugin))
           && (!q || `${pathOf(e)} ${e.title} ${e.category} ${e.subpage || ''}`.toLowerCase().includes(q)))
         .sort((a, b) => orderOf(a, a.key).localeCompare(orderOf(b, b.key)));
       for (const e of rows.slice(0, 80)) {
@@ -504,7 +514,7 @@ function profilePanel(p) {
     card1.appendChild(openerRow(fleetText('Excluded settings'),
       x === 0 ? fleetText('None') : x === 1 ? fleetText('One setting left out') : t("fleetCountSettingsLeftOut", {count: x}),
       async () => {
-        const picked = await openExcludedModal(p.excluded || []);
+        const picked = await openExcludedModal(p.excluded || [], p.plugins || []);
         if (picked) await saveProfile({ ...p, excluded: picked });
       }));
   }

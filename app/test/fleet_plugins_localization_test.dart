@@ -354,4 +354,79 @@ void main() {
       await container.log.dispose();
     },
   );
+
+  testWidgets(
+    'excluded settings picker offers only plugins in the profile and keeps plugin names raw',
+    (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      final container = AppContainer();
+      await container.settings.init();
+      container.commands.register(
+        Command(
+          name: 'fleetSyncable',
+          description: 'fixture',
+          handler: (_) async => const CommandResult.ok([
+            {
+              'key': 'plugin:todo:scale',
+              'plugin': 'todo',
+              'title': 'Card scale',
+              'description': '',
+              'category': 'Plugin Manager',
+              'subpage': 'Camera \u2192 Layout',
+              'hidden': false,
+            },
+            {
+              'key': 'plugin:other:size',
+              'plugin': 'other',
+              'title': 'Other size',
+              'description': '',
+              'category': 'Plugin Manager',
+              'subpage': 'Other Plugin',
+              'hidden': false,
+            },
+          ]),
+        ),
+      );
+      Set<String>? picked;
+      await tester.pumpWidget(
+        app(
+          Builder(
+            builder: (context) => TextButton(
+              onPressed: () async {
+                picked = await showExcludedDialog(
+                  context,
+                  container: container,
+                  excluded: const {},
+                  plugins: const {'todo'},
+                );
+              },
+              child: const Text('Open'),
+            ),
+          ),
+        ),
+      );
+      language.value = const Locale('en');
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Open'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Add a setting'));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Plugin Manager \u2192 Camera \u2192 Layout \u2192 Card scale'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('Other size'), findsNothing);
+      await tester.tap(
+        find.text('Plugin Manager \u2192 Camera \u2192 Layout \u2192 Card scale'),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+      expect(picked, {'plugin:todo:scale'});
+      await tester.pumpWidget(const SizedBox());
+      await container.settings.dispose();
+      await container.bus.dispose();
+      await container.log.dispose();
+    },
+  );
 }

@@ -210,6 +210,27 @@ class PluginManifest(val json: JSONObject) {
     val secretKeys: Set<String> = (0 until settings.length()).map { settings.getJSONObject(it) }
         .filter { it.getString("type") == "secret" }.map { it.getString("key") }.toSet()
 
+    /** Non-secret top-level settings, as Fleet Management's exclusion picker lists them. */
+    fun fleetSettings(): List<Map<String, String>> = (0 until settings.length())
+        .map { settings.getJSONObject(it) }
+        .filter { it.getString("type") != "secret" }
+        .map { setting ->
+            buildMap {
+                put("key", setting.getString("key"))
+                put("title", setting.getString("title"))
+                setting.optString("description").takeIf { it.isNotEmpty() }?.let { put("description", it) }
+                setting.optString("group").takeIf { it.isNotEmpty() && it != "Settings" }?.let { put("group", it) }
+            }
+        }
+
+    /**
+     * Applies [incoming] settings from a fleet leader over [saved]. Settings the leader omitted,
+     * such as unshared secrets or settings excluded by the profile, keep their local value or
+     * fall back to the manifest default.
+     */
+    fun fleetMerged(saved: JSONObject, incoming: JSONObject): Map<String, Any> =
+        config(merged(kept(saved), incoming))
+
     /** A saved config with each secret replaced by [SECRET_SET] or an empty string. */
     fun masked(config: JSONObject): JSONObject = JSONObject(config.toString()).also { masked ->
         for (key in secretKeys) if (masked.has(key)) masked.put(key, if (masked.optString(key).isEmpty()) "" else SECRET_SET)
