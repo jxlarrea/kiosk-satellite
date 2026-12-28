@@ -63109,6 +63109,32 @@
       ]
     }
   },
+  "settingScreensaverImmichSharedAlbumsTitle": "Album condivisi",
+  "@settingScreensaverImmichSharedAlbumsTitle": {
+    "context": "Settings:Screensaver:Immich Media screensaver:Media",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Screensaver > Immich Media screensaver > Media"
+      ],
+      "remoteAdmin": [
+        "Screensaver > Immich Media screensaver > Media"
+      ]
+    }
+  },
+  "settingScreensaverImmichSharedAlbumsDescription": "Includi anche gli album condivisi con o da questo account.",
+  "@settingScreensaverImmichSharedAlbumsDescription": {
+    "context": "Settings:Screensaver:Immich Media screensaver:Media",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Screensaver > Immich Media screensaver > Media"
+      ],
+      "remoteAdmin": [
+        "Screensaver > Immich Media screensaver > Media"
+      ]
+    }
+  },
   "settingScreensaverImmichPhotosOnlyTitle": "Solo foto",
   "@settingScreensaverImmichPhotosOnlyTitle": {
     "context": "Settings:Screensaver:Immich Media screensaver:Media",
@@ -63202,6 +63228,84 @@
   },
   "screensaverMediaAllDevice": "Tutti i contenuti.",
   "@screensaverMediaAllDevice": {
+    "context": "Settings:Screensaver:Immich Media screensaver:Media",
+    "description": "Label or guidance in this section.",
+    "x-locations": {
+      "device": [
+        "Settings > Screensaver > Immich Media screensaver > Media"
+      ],
+      "remoteAdmin": [
+        "Screensaver > Immich Media screensaver > Media"
+      ]
+    }
+  },
+  "screensaverMediaNoSharedAlbums": "Nessun album condiviso",
+  "@screensaverMediaNoSharedAlbums": {
+    "context": "Settings:Screensaver:Immich Media screensaver:Media",
+    "description": "Label or guidance in this section.",
+    "x-locations": {
+      "device": [
+        "Settings > Screensaver > Immich Media screensaver > Media"
+      ],
+      "remoteAdmin": [
+        "Screensaver > Immich Media screensaver > Media"
+      ]
+    }
+  },
+  "screensaverMediaNoSharedAlbumsDevice": "Nessun album condiviso.",
+  "@screensaverMediaNoSharedAlbumsDevice": {
+    "context": "Settings:Screensaver:Immich Media screensaver:Media",
+    "description": "Label or guidance in this section.",
+    "x-locations": {
+      "device": [
+        "Settings > Screensaver > Immich Media screensaver > Media"
+      ],
+      "remoteAdmin": [
+        "Screensaver > Immich Media screensaver > Media"
+      ]
+    }
+  },
+  "screensaverMediaAllSharedAlbums": "Tutti gli album condivisi",
+  "@screensaverMediaAllSharedAlbums": {
+    "context": "Settings:Screensaver:Immich Media screensaver:Media",
+    "description": "Label or guidance in this section.",
+    "x-locations": {
+      "device": [
+        "Settings > Screensaver > Immich Media screensaver > Media"
+      ],
+      "remoteAdmin": [
+        "Screensaver > Immich Media screensaver > Media"
+      ]
+    }
+  },
+  "screensaverMediaAllSharedAlbumsDevice": "Tutti gli album condivisi.",
+  "@screensaverMediaAllSharedAlbumsDevice": {
+    "context": "Settings:Screensaver:Immich Media screensaver:Media",
+    "description": "Label or guidance in this section.",
+    "x-locations": {
+      "device": [
+        "Settings > Screensaver > Immich Media screensaver > Media"
+      ],
+      "remoteAdmin": [
+        "Screensaver > Immich Media screensaver > Media"
+      ]
+    }
+  },
+  "screensaverMediaAllSharedAlbumsHelp": "Includi ogni album condiviso, compresi quelli condivisi in seguito.",
+  "@screensaverMediaAllSharedAlbumsHelp": {
+    "context": "Settings:Screensaver:Immich Media screensaver:Media",
+    "description": "Label or guidance in this section.",
+    "x-locations": {
+      "device": [
+        "Settings > Screensaver > Immich Media screensaver > Media"
+      ],
+      "remoteAdmin": [
+        "Screensaver > Immich Media screensaver > Media"
+      ]
+    }
+  },
+  "screensaverMediaNoSharedAlbumsYet": "Ancora nessun album condiviso.",
+  "@screensaverMediaNoSharedAlbumsYet": {
     "context": "Settings:Screensaver:Immich Media screensaver:Media",
     "description": "Label or guidance in this section.",
     "x-locations": {

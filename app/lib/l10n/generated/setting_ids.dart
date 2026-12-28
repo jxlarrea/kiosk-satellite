@@ -752,6 +752,10 @@ const settingMessageIds = <String, Map<String, String>>{
     "title": "settingScreensaverImmichAlbumTitle",
     "description": "settingScreensaverImmichAlbumDescription",
   },
+  "screensaver.immich_shared_albums": {
+    "title": "settingScreensaverImmichSharedAlbumsTitle",
+    "description": "settingScreensaverImmichSharedAlbumsDescription",
+  },
   "screensaver.immich_photos_only": {
     "title": "settingScreensaverImmichPhotosOnlyTitle",
     "description": "settingScreensaverImmichPhotosOnlyDescription",

@@ -72,6 +72,11 @@ class ImmichNamed {
   Map<String, String> toJson() => {'id': id, 'name': name};
 }
 
+/// Whether [raw] asks for every shared album on the account alongside
+/// All media (issue #2183).
+bool immichAllSharedAlbums(String raw) =>
+    raw.trim() == defs.immichSharedAlbumsAll;
+
 /// The `[{id, name}]` list a filter setting holds. Anything malformed reads
 /// as empty: a filter that cannot be parsed must not take the slideshow
 /// down with it.
@@ -562,6 +567,7 @@ class ImmichManager extends Manager {
     defs.screensaverImmichValidated.key,
     defs.screensaverImmichAlbum.key,
     defs.screensaverImmichAlbumName.key,
+    defs.screensaverImmichSharedAlbums.key,
     defs.screensaverImmichPhotosOnly.key,
     defs.screensaverImmichShuffle.key,
     defs.screensaverImmichPairPortrait.key,
@@ -643,8 +649,9 @@ class ImmichManager extends Manager {
       Command(
         name: 'immichAlbums',
         description:
-            'The Immich albums, alphabetical: [{id, name, count}]. The '
-            '"All media" choice is the UIs\' own first entry, not an album.',
+            'The Immich albums, alphabetical: [{id, name, count, shared}]. '
+            'The "All media" choice is the UIs\' own first entry, not an '
+            'album.',
         handler: (_) async {
           try {
             final albums = await _albums();
@@ -1005,6 +1012,34 @@ class ImmichManager extends Manager {
     List<Map<String, Object?>> albums,
   ) async {
     final known = {for (final album in albums) '${album['id']}'};
+    final sharedKnown = {
+      for (final album in albums)
+        if (album['shared'] == true) '${album['id']}',
+    };
+    final sharedRaw = _settings.get(defs.screensaverImmichSharedAlbums);
+    if (!immichAllSharedAlbums(sharedRaw)) {
+      final sharedPicks = decodeImmichNamed(sharedRaw);
+      final keptShared = [
+        for (final pick in sharedPicks)
+          if (sharedKnown.contains(pick.id)) pick,
+      ];
+      if (keptShared.length != sharedPicks.length) {
+        final gone = [
+          for (final pick in sharedPicks)
+            if (!sharedKnown.contains(pick.id))
+              pick.name.isEmpty ? pick.id : pick.name,
+        ];
+        log.warn(
+          name,
+          'validate: dropped shared albums the server no longer lists: '
+          '${gone.join(', ')}',
+        );
+        await _settings.set(
+          defs.screensaverImmichSharedAlbums,
+          jsonEncode([for (final pick in keptShared) pick.toJson()]),
+        );
+      }
+    }
     final picks = _albumPicks;
     final kept = [
       for (final pick in picks)
@@ -1048,10 +1083,12 @@ class ImmichManager extends Manager {
   }
 
   Future<List<Map<String, Object?>>> _albums() async {
-    // Two calls, not one: /api/albums returns only the key owner's own
-    // albums, and albums shared WITH the user come from the same endpoint
-    // with ?shared=true (discussion #109). An album can appear in both
-    // (owned and shared out), so the merge dedupes by id.
+    // Two calls, not one: on Immich before 3.0 /api/albums returns only the
+    // key owner's own albums and albums shared WITH the user come from the
+    // same endpoint with ?shared=true (discussion #109). Immich 3.0 ignores
+    // shared=true and answers every album on both calls with a boolean
+    // shared field on each entry. Merging dedupes by id and reads shared
+    // from the entry when present.
     final responses = await Future.wait([
       http
           .get(Uri.parse('$_base/api/albums'), headers: _headers)
@@ -1061,14 +1098,21 @@ class ImmichManager extends Manager {
           .timeout(const Duration(seconds: 10)),
     ]);
     final merged = <String, Map<String, Object?>>{};
-    for (final response in responses) {
+    for (var i = 0; i < responses.length; i++) {
+      final response = responses[i];
       _throwUnlessOk(response, scope: 'album.read');
       final list = jsonDecode(response.body) as List;
       for (final album in list.cast<Map<String, dynamic>>()) {
-        merged['${album['id']}'] = {
+        final id = '${album['id']}';
+        final shared = album['shared'] is bool
+            ? album['shared'] as bool
+            : (i == 1 && !merged.containsKey(id));
+        final wasShared = merged[id]?['shared'] == true;
+        merged[id] = {
           'id': album['id'],
           'name': album['albumName'] ?? '',
           'count': album['assetCount'] ?? 0,
+          if (shared || wasShared) 'shared': true,
         };
       }
     }
@@ -1078,6 +1122,33 @@ class ImmichManager extends Manager {
           '${a['name']}'.toLowerCase().compareTo('${b['name']}'.toLowerCase()),
     );
     return albums;
+  }
+
+  /// The shared albums to list alongside All media (issue #2183), resolved
+  /// against the server's current album list so an unshared or deleted
+  /// pick is skipped rather than failing the listing with a 400.
+  Future<List<ImmichNamed>> _sharedAlbumsForLibrary() async {
+    final raw = _settings.get(defs.screensaverImmichSharedAlbums);
+    final all = immichAllSharedAlbums(raw);
+    final picks = all ? const <ImmichNamed>[] : decodeImmichNamed(raw);
+    if (!all && picks.isEmpty) return const [];
+    final sharedById = {
+      for (final album in await _albums())
+        if (album['shared'] == true)
+          '${album['id']}': ImmichNamed(
+            id: '${album['id']}',
+            name: '${album['name'] ?? ''}',
+          ),
+    };
+    if (all) return sharedById.values.toList();
+    return [
+      for (final pick in picks)
+        if (sharedById[pick.id] case final known?)
+          ImmichNamed(
+            id: known.id,
+            name: known.name.isEmpty ? pick.name : known.name,
+          ),
+    ];
   }
 
   /// Every named person, alphabetical. Immich pages this endpoint on newer
@@ -1235,6 +1306,10 @@ class ImmichManager extends Manager {
   /// timeline after each search and merged in the same way (issue #1827).
   Future<List<ImmichAsset>> listAssets() async {
     final albums = _albumPicks;
+    final sharedAlbums = albums.isEmpty
+        ? await _sharedAlbumsForLibrary()
+        : const <ImmichNamed>[];
+    final sourceAlbums = albums.isEmpty ? sharedAlbums : albums;
     final photosOnly = _settings.get(defs.screensaverImmichPhotosOnly);
     // The EXIF comes along only when something wants it: pairing photos
     // needs every photo's shape up front to arrange the playlist, and it
@@ -1265,7 +1340,7 @@ class ImmichManager extends Manager {
       takenBefore: takenBefore,
     );
     final albumIds = albums.isEmpty
-        ? <String?>[null]
+        ? <String?>[null, for (final a in sharedAlbums) a.id]
         : <String?>[for (final a in albums) a.id];
     final personIds = people.isEmpty
         ? <String?>[null]
@@ -1274,7 +1349,7 @@ class ImmichManager extends Manager {
         ? <String?>[null]
         : <String?>[for (final t in tags) t.id];
 
-    final albumsById = {for (final a in albums) a.id: a};
+    final albumsById = {for (final a in sourceAlbums) a.id: a};
     final peopleById = {for (final p in people) p.id: p};
     final tagsById = {for (final t in tags) t.id: t};
 
@@ -1311,7 +1386,7 @@ class ImmichManager extends Manager {
       return true;
     }
 
-    final ownedOnly = albums.isNotEmpty && await _searchIsOwnedOnly();
+    final ownedOnly = sourceAlbums.isNotEmpty && await _searchIsOwnedOnly();
 
     // More of what [listing] holds: the next page of its search, then, for
     // an album whose search leaves out what other people added, a month of
@@ -1761,6 +1836,7 @@ class ImmichManager extends Manager {
       _settings.get(defs.screensaverImmichMetadataAlbum),
       _settings.get(defs.screensaverImmichAlbum),
       _settings.get(defs.screensaverImmichAlbumName),
+      _settings.get(defs.screensaverImmichSharedAlbums),
     );
     if (scope != _detailsScope) {
       _detailsScope = scope;
@@ -1848,7 +1924,14 @@ class ImmichManager extends Manager {
               .timeout(const Duration(seconds: 10));
           if (albums.statusCode == 200) {
             final list = (jsonDecode(albums.body) as List).cast<Map>();
-            final picked = {for (final p in picks) p.id};
+            final picked = {
+              for (final p in picks) p.id,
+              if (picks.isEmpty)
+                for (final p in decodeImmichNamed(
+                  _settings.get(defs.screensaverImmichSharedAlbums),
+                ))
+                  p.id,
+            };
             final album = list.firstWhere(
               (a) => picked.contains('${a['id']}'),
               orElse: () => list.isEmpty ? const {} : list.first,

@@ -451,3 +451,126 @@ export function openImmichNamesPicker({ title, command, current, none }) {
     })();
   });
 }
+
+export const IMMICH_SHARED_ALBUMS_ALL = 'all';
+
+// Shared albums picker alongside All media (issue #2183): an All shared
+// albums switch at the top and the server's shared:true albums below it.
+// Resolves to 'all', a JSON string of [{id, name}] or null on cancel.
+export function openImmichSharedAlbumsPicker({ title, current }) {
+  return new Promise((resolve) => {
+    let all = String(current || '').trim() === IMMICH_SHARED_ALBUMS_ALL;
+    let parsed = [];
+    if (!all) {
+      try { parsed = JSON.parse(current || '[]') || []; } catch (_) {}
+    }
+    const selected = new Set(
+      Array.isArray(parsed) ? parsed.map((n) => n && n.id).filter(Boolean) : [],
+    );
+
+    const shell = modalShell({
+      title,
+      width: 520,
+      onDismiss: () => close(null),
+    });
+    const close = (val) => { shell.close(); resolve(val); };
+    const list = shell.body;
+    mediaPickerStatus(list, screensaverText('Loading…'));
+
+    const cancel = document.createElement('button');
+    cancel.className = 'btn-text'; cancel.textContent = screensaverText('Cancel');
+    cancel.addEventListener('click', () => close(null));
+    const okBtn = document.createElement('button');
+    okBtn.className = 'btn-primary'; okBtn.textContent = screensaverText('Save'); okBtn.disabled = true;
+    shell.foot.append(cancel, okBtn);
+
+    (async () => {
+      let options = [];
+      try {
+        const r = await cmd('immichAlbums');
+        if (!r.ok) throw new Error(r.error || screensaverText('listing failed'));
+        options = (r.data || []).filter((o) => o && o.shared === true);
+      } catch (e) {
+        list.innerHTML = '';
+        const err = document.createElement('div');
+        err.className = 'desc'; err.style.color = 'var(--error)';
+        err.textContent = t('screensaverMediaListError', {error: immichError(String(e.message || e))});
+        list.appendChild(err);
+        return;
+      }
+      list.innerHTML = '';
+
+      const allRow = document.createElement('div');
+      allRow.className = 'row';
+      const allInfo = document.createElement('div'); allInfo.className = 'info';
+      const allName = document.createElement('div'); allName.className = 'name';
+      allName.textContent = screensaverText('All shared albums');
+      const allDesc = document.createElement('div'); allDesc.className = 'desc';
+      allDesc.textContent = screensaverText('Include every shared album, including ones shared later.');
+      allInfo.append(allName, allDesc);
+      const sw = document.createElement('label'); sw.className = 'switch';
+      const swInput = document.createElement('input');
+      swInput.type = 'checkbox'; swInput.checked = all;
+      const swSlider = document.createElement('span'); swSlider.className = 'slider';
+      sw.append(swInput, swSlider);
+      allRow.append(allInfo, sw);
+      list.appendChild(allRow);
+
+      const albumBoxes = [];
+      if (!options.length) {
+        const empty = document.createElement('div');
+        empty.className = 'desc';
+        empty.style.cssText = 'color:var(--muted); padding:10px 0 4px';
+        empty.textContent = screensaverText('No shared albums yet.');
+        list.appendChild(empty);
+      } else {
+        for (const option of options) {
+          const r = document.createElement('label');
+          r.className = 'row';
+          const info = document.createElement('div'); info.className = 'info';
+          const name = document.createElement('div'); name.className = 'name';
+          name.textContent = option.name;
+          info.appendChild(name);
+          if (option.count != null) {
+            const desc = document.createElement('div'); desc.className = 'desc';
+            desc.textContent = t('screensaverMediaItems', {count: String(option.count)});
+            info.appendChild(desc);
+          }
+          const box = document.createElement('input');
+          box.type = 'checkbox';
+          box.addEventListener('change', () => {
+            if (box.checked) selected.add(option.id);
+            else selected.delete(option.id);
+          });
+          r.append(box, info);
+          list.appendChild(r);
+          albumBoxes.push({ row: r, box, id: option.id });
+        }
+      }
+
+      const syncBoxes = () => {
+        for (const item of albumBoxes) {
+          item.box.checked = all || selected.has(item.id);
+          item.box.disabled = all;
+          item.row.style.cursor = all ? 'default' : 'pointer';
+          item.row.style.opacity = all ? '.55' : '';
+        }
+      };
+      syncBoxes();
+      swInput.addEventListener('change', () => {
+        all = swInput.checked;
+        syncBoxes();
+      });
+
+      okBtn.disabled = false;
+      okBtn.addEventListener('click', () => close(
+        all
+          ? IMMICH_SHARED_ALBUMS_ALL
+          : JSON.stringify(
+              options.filter((o) => selected.has(o.id))
+                .map((o) => ({ id: o.id, name: o.name })),
+            ),
+      ));
+    })();
+  });
+}

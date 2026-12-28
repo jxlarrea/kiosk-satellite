@@ -29,7 +29,7 @@ import '../managers/camera/models.dart'
 import '../managers/launcher/app_launcher_manager.dart'
     show LauncherApp, decodeLauncherApps;
 import '../managers/screensaver/immich_manager.dart'
-    show ImmichNamed, decodeImmichNamed;
+    show ImmichNamed, decodeImmichNamed, immichAllSharedAlbums;
 import '../managers/notifications/notification_sounds.dart';
 import '../managers/screensaver/screensaver_manager.dart'
     show upsertScheduleEntry;
@@ -12553,6 +12553,23 @@ class SettingTile extends StatelessWidget implements ContinuesRow {
             onTap: () => _pickImmichNamed(context, immichNamed),
           );
         }
+        if (def.key == screensaverImmichSharedAlbums.key) {
+          final raw = value as String;
+          final all = immichAllSharedAlbums(raw);
+          final chosen = all ? const <ImmichNamed>[] : decodeImmichNamed(raw);
+          return ListTile(
+            title: settingTitle(context, def),
+            subtitle: Text(
+              all
+                  ? screensaverText(context, 'All shared albums.')
+                  : chosen.isEmpty
+                  ? screensaverText(context, 'No shared albums.')
+                  : chosen.map((n) => n.name).join(', '),
+            ),
+            trailing: const Icon(Icons.edit_outlined),
+            onTap: () => _pickImmichSharedAlbums(context),
+          );
+        }
         // Show lists and folders: what the Music Library shows, ticked off
         // in a dialog of what each source lists rather than typed as JSON.
         if (def.key == libraryHidden.key) {
@@ -12922,6 +12939,123 @@ class SettingTile extends StatelessWidget implements ContinuesRow {
         for (final option in options)
           if (selected.contains(option.id)) option.toJson(),
       ]),
+    );
+    onChanged();
+  }
+
+  Future<void> _pickImmichSharedAlbums(BuildContext context) async {
+    final result = await c.commands.execute('immichAlbums', {});
+    if (!context.mounted) return;
+    if (!result.ok) {
+      showToast(
+        context,
+        title: screensaverText(context, 'Could not list the albums'),
+        message: result.error == null
+            ? null
+            : immichError(context, result.error!),
+        kind: ToastKind.error,
+      );
+      return;
+    }
+    final sharedItems = [
+      for (final item in (result.data as List).cast<Map>())
+        if (item['shared'] == true) item,
+    ];
+    final options = [
+      for (final item in sharedItems)
+        ImmichNamed(id: '${item['id']}', name: '${item['name']}'),
+    ];
+    final details = {
+      for (final item in sharedItems)
+        if (item['count'] != null)
+          '${item['id']}': l10n(
+            context,
+          ).screensaverMediaItems('${item['count']}'),
+    };
+    final muted = Theme.of(context).colorScheme.onSurfaceVariant;
+    final raw = c.settings.get(screensaverImmichSharedAlbums);
+    var all = immichAllSharedAlbums(raw);
+    final selected = {
+      if (!all)
+        for (final n in decodeImmichNamed(raw)) n.id,
+    };
+    final saved = await showDialog<bool>(
+      context: context,
+      builder: (context) => StatefulBuilder(
+        builder: (context, setState) => AlertDialog(
+          title: Text(screensaverImmichSharedAlbums.localizedTitle(context)),
+          content: SizedBox(
+            width: 420,
+            child: EdgeFade(
+              child: ListView(
+                shrinkWrap: true,
+                children: [
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    value: all,
+                    title: Text(screensaverText(context, 'All shared albums')),
+                    subtitle: Text(
+                      screensaverText(
+                        context,
+                        'Include every shared album, including ones shared later.',
+                      ),
+                    ),
+                    onChanged: (on) => setState(() => all = on),
+                  ),
+                  const Divider(),
+                  if (options.isEmpty)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 8),
+                      child: Text(
+                        screensaverText(context, 'No shared albums yet.'),
+                        style: TextStyle(color: muted),
+                      ),
+                    )
+                  else
+                    for (final option in options)
+                      CheckboxListTile(
+                        contentPadding: EdgeInsets.zero,
+                        value: all || selected.contains(option.id),
+                        title: Text(option.name),
+                        subtitle: details[option.id] != null
+                            ? Text(details[option.id]!)
+                            : null,
+                        onChanged: all
+                            ? null
+                            : (on) => setState(() {
+                                if (on == true) {
+                                  selected.add(option.id);
+                                } else {
+                                  selected.remove(option.id);
+                                }
+                              }),
+                      ),
+                ],
+              ),
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: Text(screensaverText(context, 'Cancel')),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: Text(screensaverText(context, 'Save')),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (saved != true) return;
+    await c.settings.setFromJson(
+      screensaverImmichSharedAlbums.key,
+      all
+          ? immichSharedAlbumsAll
+          : jsonEncode([
+              for (final option in options)
+                if (selected.contains(option.id)) option.toJson(),
+            ]),
     );
     onChanged();
   }

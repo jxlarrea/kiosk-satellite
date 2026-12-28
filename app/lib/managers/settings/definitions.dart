@@ -535,6 +535,22 @@ Object normalizeImmichAlbumsSetting(Object value) {
   ]);
 }
 
+const immichSharedAlbumsAll = 'all';
+
+/// The Immich shared-album pick for All media (issue #2183): `all` for
+/// every shared album on the account or the `[{id, name}]` list of the
+/// chosen shared albums.
+Object normalizeImmichSharedAlbumsSetting(Object value) {
+  if (value is! String) return value;
+  final trimmed = value.trim();
+  if (trimmed.isEmpty) return '[]';
+  if (trimmed == immichSharedAlbumsAll ||
+      trimmed == '"$immichSharedAlbumsAll"') {
+    return immichSharedAlbumsAll;
+  }
+  return trimmed;
+}
+
 // ── Browser ────────────────────────────────────────────────────────────
 
 // Hidden: the dashboard picker (Home Assistant → Dashboard) owns this
@@ -5015,6 +5031,24 @@ const screensaverImmichAlbum = SettingDef<String>(
   section: 'Media',
   subpage: 'Immich Media screensaver',
   dependsOn: 'screensaver.immich_validated',
+);
+
+// Shared albums to include alongside All media (issue #2183): '[]' for none,
+// 'all' for every shared album on the account or [{id, name}] for the ones
+// picked from immichAlbums. Hidden when specific albums are picked in
+// immich_album, since shared albums are already in that list.
+const screensaverImmichSharedAlbums = SettingDef<String>(
+  key: 'screensaver.immich_shared_albums',
+  type: SettingType.string,
+  defaultValue: '[]',
+  title: 'Shared albums',
+  description: 'Also include albums shared with or by this account.',
+  normalizer: normalizeImmichSharedAlbumsSetting,
+  category: 'Screensaver',
+  section: 'Media',
+  subpage: 'Immich Media screensaver',
+  dependsOn: 'screensaver.immich_album',
+  dependsOnValue: '[]',
 );
 
 // Motion/Live photos often land in Immich as short video assets, which make
@@ -17783,6 +17817,7 @@ const List<SettingDef<Object>> allSettings = [
   screensaverImmichApiKey,
   screensaverImmichValidated,
   screensaverImmichAlbum,
+  screensaverImmichSharedAlbums,
   screensaverImmichPhotosOnly,
   screensaverImmichAlbumName,
   screensaverImmichCache,

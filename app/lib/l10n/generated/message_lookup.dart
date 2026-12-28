@@ -5400,6 +5400,10 @@ late final _testMessages = <String, String Function(UiStrings)>{
       s.settingScreensaverImmichAlbumTitle,
   'settingScreensaverImmichAlbumDescription': (s) =>
       s.settingScreensaverImmichAlbumDescription,
+  'settingScreensaverImmichSharedAlbumsTitle': (s) =>
+      s.settingScreensaverImmichSharedAlbumsTitle,
+  'settingScreensaverImmichSharedAlbumsDescription': (s) =>
+      s.settingScreensaverImmichSharedAlbumsDescription,
   'settingScreensaverImmichPhotosOnlyTitle': (s) =>
       s.settingScreensaverImmichPhotosOnlyTitle,
   'settingScreensaverImmichPhotosOnlyDescription': (s) =>
@@ -5414,6 +5418,16 @@ late final _testMessages = <String, String Function(UiStrings)>{
       s.settingScreensaverImmichCacheMaxDescription,
   'screensaverMediaAll': (s) => s.screensaverMediaAll,
   'screensaverMediaAllDevice': (s) => s.screensaverMediaAllDevice,
+  'screensaverMediaNoSharedAlbums': (s) => s.screensaverMediaNoSharedAlbums,
+  'screensaverMediaNoSharedAlbumsDevice': (s) =>
+      s.screensaverMediaNoSharedAlbumsDevice,
+  'screensaverMediaAllSharedAlbums': (s) => s.screensaverMediaAllSharedAlbums,
+  'screensaverMediaAllSharedAlbumsDevice': (s) =>
+      s.screensaverMediaAllSharedAlbumsDevice,
+  'screensaverMediaAllSharedAlbumsHelp': (s) =>
+      s.screensaverMediaAllSharedAlbumsHelp,
+  'screensaverMediaNoSharedAlbumsYet': (s) =>
+      s.screensaverMediaNoSharedAlbumsYet,
   'screensaverMediaNoAlbums': (s) => s.screensaverMediaNoAlbums,
   'screensaverMediaAlbumsFailed': (s) => s.screensaverMediaAlbumsFailed,
   'screensaverMediaListingFailed': (s) => s.screensaverMediaListingFailed,

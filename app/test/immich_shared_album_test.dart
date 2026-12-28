@@ -27,8 +27,12 @@ void main() {
   /// The paths with queries the server was asked for, the search aside.
   final requests = <String>[];
 
-  /// The album: every asset is in it. `owner` is `me` for the key's user.
+  /// The album: every asset is in it unless `albums` overrides its membership.
+  /// `owner` is `me` for the key's user.
   late List<Map<String, Object?>> library;
+
+  /// What `/api/albums` answers when asked (issue #2183).
+  late List<Map<String, Object?>> albumsList;
 
   /// What `/api/server/version` answers as its major, or null for a
   /// server that answers 404 there.
@@ -52,7 +56,15 @@ void main() {
   String bare(DateTime taken) =>
       taken.toIso8601String().replaceAll('Z', '').split('.').first;
 
+  bool inAlbum(Map<String, Object?> asset, String? albumId) {
+    if (albumId == null) return true;
+    final memberships = asset['albums'] as List<String>?;
+    if (memberships == null) return true;
+    return memberships.contains(albumId);
+  }
+
   bool visible(Map<String, Object?> asset, Map<String, String> query) =>
+      inAlbum(asset, query['albumId']) &&
       (!honorsVisibility ||
           query['visibility'] != 'timeline' ||
           asset['archived'] != true) &&
@@ -65,6 +77,14 @@ void main() {
     searchOwnedOnly = true;
     timelineStatus = 200;
     honorsVisibility = true;
+    albumsList = [
+      {
+        'id': 'family',
+        'albumName': 'Family',
+        'assetCount': 6,
+        'shared': true,
+      },
+    ];
     library = [
       {'id': 'mine-nov', 'owner': 'me', 'taken': DateTime.utc(2026, 11, 2)},
       {'id': 'mine-oct', 'owner': 'me', 'taken': DateTime.utc(2026, 10, 15)},
@@ -99,17 +119,51 @@ void main() {
       final query = request.uri.queryParameters;
       final response = request.response;
       response.headers.contentType = ContentType.json;
-      if (path == '/api/search/metadata') {
+      if (path == '/api/albums') {
+        requests.add(
+          request.uri.query.isEmpty ? path : '$path?${request.uri.query}',
+        );
+        if (query['assetId'] != null) {
+          final asset = library.firstWhere(
+            (a) => a['id'] == query['assetId'],
+            orElse: () => const {},
+          );
+          final assetAlbums = (asset['albums'] as List<String>?) ?? const [];
+          response.write(
+            jsonEncode([
+              for (final album in albumsList)
+                if (assetAlbums.contains(album['id'])) album,
+            ]),
+          );
+        } else if (major != null && major! < 3 && query['shared'] == 'true') {
+          response.write(
+            jsonEncode([
+              for (final album in albumsList)
+                if (album['shared'] == true) album,
+            ]),
+          );
+        } else {
+          // Immich 3.0+ ignores ?shared=true and returns every album with
+          // its boolean shared flag.
+          response.write(jsonEncode(albumsList));
+        }
+      } else if (path.startsWith('/api/assets/')) {
+        response.write(jsonEncode({'id': path.split('/')[3], 'exifInfo': {}}));
+      } else if (path == '/api/search/metadata') {
         final body =
             jsonDecode(await utf8.decoder.bind(request).join())
                 as Map<String, dynamic>;
+        final wantAlbums = (body['albumIds'] as List?)?.cast<String>();
         final after = body['takenAfter'] == null
             ? null
             : DateTime.parse(body['takenAfter'] as String);
+        final ownScope = searchOwnedOnly || wantAlbums == null;
         final found =
             [
               for (final asset in library)
-                if ((!searchOwnedOnly || asset['owner'] == 'me') &&
+                if ((!ownScope || asset['owner'] == 'me') &&
+                    (wantAlbums == null ||
+                        wantAlbums.every((id) => inAlbum(asset, id))) &&
                     asset['archived'] != true &&
                     (body['isFavorite'] != true || asset['favorite'] == true) &&
                     (after == null ||
@@ -425,6 +479,166 @@ void main() {
         isFalse,
       );
       expect(immichBucketInWindow('whenever', from, to), isTrue);
+    });
+  });
+
+  group('All media plus shared albums (issue #2183)', () {
+    setUp(() async {
+      await settings.set(defs.screensaverImmichAlbum, '[]');
+      albumsList = [
+        {
+          'id': 'personal',
+          'albumName': 'Personal Trips',
+          'assetCount': 1,
+          'shared': false,
+        },
+        {
+          'id': 'family',
+          'albumName': 'Family',
+          'assetCount': 2,
+          'shared': true,
+        },
+        {
+          'id': 'work',
+          'albumName': 'Work Offsite',
+          'assetCount': 1,
+          'shared': true,
+        },
+      ];
+      library = [
+        {
+          'id': 'mine-unalbumed',
+          'owner': 'me',
+          'albums': <String>[],
+          'taken': DateTime.utc(2026, 11, 25),
+        },
+        {
+          'id': 'theirs-family',
+          'owner': 'them',
+          'albums': <String>['family'],
+          'taken': DateTime.utc(2026, 11, 22),
+        },
+        {
+          'id': 'mine-personal',
+          'owner': 'me',
+          'albums': <String>['personal'],
+          'taken': DateTime.utc(2026, 11, 18),
+        },
+        {
+          'id': 'theirs-work',
+          'owner': 'them',
+          'albums': <String>['work'],
+          'taken': DateTime.utc(2026, 11, 12),
+        },
+        {
+          'id': 'mine-in-family',
+          'owner': 'me',
+          'albums': <String>['family'],
+          'taken': DateTime.utc(2026, 11, 5),
+        },
+      ];
+    });
+
+    test('all shared albums merges unalbumed library media and every shared '
+        'album on Immich 3 without querying non-shared albums', () async {
+      major = 3;
+      searchOwnedOnly = false;
+      await settings.set(
+        defs.screensaverImmichSharedAlbums,
+        defs.immichSharedAlbumsAll,
+      );
+      final assets = await immich.listAssets();
+      expect(ids(assets), [
+        'mine-unalbumed',
+        'theirs-family',
+        'mine-personal',
+        'theirs-work',
+        'mine-in-family',
+      ]);
+      expect(timeline(), isEmpty);
+      expect(assets[1].album?.name, 'Family');
+      expect(assets[3].album?.name, 'Work Offsite');
+      // Own asset also in a shared album was already taken by the library
+      // search and is never duplicated.
+      expect(assets[4].album, isNull);
+    });
+
+    test('all shared albums also reads the pre-3.0 timeline for shared '
+        'albums', () async {
+      major = 2;
+      searchOwnedOnly = true;
+      await settings.set(
+        defs.screensaverImmichSharedAlbums,
+        defs.immichSharedAlbumsAll,
+      );
+      expect(ids(await immich.listAssets()), [
+        'mine-unalbumed',
+        'theirs-family',
+        'mine-personal',
+        'theirs-work',
+        'mine-in-family',
+      ]);
+      expect(timeline(), isNotEmpty);
+    });
+
+    test('picked shared albums include only those alongside the full '
+        'library and skip ones later unshared', () async {
+      major = 3;
+      searchOwnedOnly = false;
+      await settings.set(
+        defs.screensaverImmichSharedAlbums,
+        jsonEncode([
+          {'id': 'family', 'name': 'Old Name'},
+          {'id': 'personal', 'name': 'No Longer Shared'},
+          {'id': 'deleted', 'name': 'Gone'},
+        ]),
+      );
+      final assets = await immich.listAssets();
+      expect(ids(assets), [
+        'mine-unalbumed',
+        'theirs-family',
+        'mine-personal',
+        'mine-in-family',
+      ]);
+      // Refreshes the album name from the server's current listing.
+      expect(assets[1].album?.name, 'Family');
+    });
+
+    test('picking an album in Media source ignores Shared albums', () async {
+      major = 3;
+      searchOwnedOnly = false;
+      await settings.set(
+        defs.screensaverImmichSharedAlbums,
+        defs.immichSharedAlbumsAll,
+      );
+      await settings.set(
+        defs.screensaverImmichAlbum,
+        jsonEncode([
+          {'id': 'personal', 'name': 'Personal Trips'},
+        ]),
+      );
+      requests.clear();
+      expect(ids(await immich.listAssets()), ['mine-personal']);
+      expect(
+        requests.where((r) => r.startsWith('/api/albums')),
+        isEmpty,
+      );
+    });
+
+    test('metadata overlay prefers the picked shared album', () async {
+      library[1]['albums'] = <String>['work', 'family'];
+      await settings.set(defs.screensaverImmichMetadata, true);
+      await settings.set(defs.screensaverImmichMetadataAlbum, true);
+      await settings.set(
+        defs.screensaverImmichSharedAlbums,
+        jsonEncode([
+          {'id': 'family', 'name': 'Family'},
+        ]),
+      );
+      final details = await immich.assetDetails(
+        const ImmichAsset(id: 'theirs-family', isVideo: false),
+      );
+      expect(details['album'], 'Family');
     });
   });
 }

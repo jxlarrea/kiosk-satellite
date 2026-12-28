@@ -16,7 +16,11 @@ spanish={'settingScreensaverImmichApiKeyTitle':'TEST API key','haValidate':'TEST
  'screensaverMediaHaPage':'TEST HA media', 'screensaverMediaImmichPage':'TEST Immich',
  'screensaverMediaCameraPage':'TEST cameras','screensaverMediaBrowseError':'TEST browse error {error}',
  'screensaverMediaRoot':'TEST media', 'screensaverMediaTopLeft':'TEST top left',
- 'screensaverMediaListError':'TEST list error {error}'}
+ 'screensaverMediaListError':'TEST list error {error}',
+ 'settingScreensaverImmichSharedAlbumsTitle':'TEST shared albums',
+ 'screensaverMediaNoSharedAlbums':'TEST no shared',
+ 'screensaverMediaAllSharedAlbums':'TEST all shared',
+ 'screensaverMediaAllSharedAlbumsHelp':'TEST all shared help'}
 settings=[];ids=json.loads((APP/'l10n/settings.json').read_text());options=json.loads((APP/'l10n/setting_options.json').read_text())
 def setting(key,value,kind='string',subpage=None,**extra):
  row=dict(key=key,value=value,type=kind,category='Screensaver',title=key,description='',**({'subpage':subpage} if subpage else {}),**extra)
@@ -27,7 +31,8 @@ setting('ui.language','es',hidden=True)
 setting('screensaver.mode','immich','select',options=['immich','media','camera'])
 setting('screensaver.immich_api_key','__set__','password','Immich Media screensaver')
 setting('screensaver.immich_validated',True,'boolean',hidden=True)
-setting('screensaver.immich_album','[]',subpage='Immich Media screensaver')
+setting('screensaver.immich_album','[]',subpage='Immich Media screensaver',dependsOn='screensaver.immich_validated')
+setting('screensaver.immich_shared_albums','[]',subpage='Immich Media screensaver',dependsOn='screensaver.immich_album',dependsOnValue='[]')
 setting('screensaver.immich_people','[]',subpage='Immich Media screensaver')
 setting('screensaver.immich_cache_max_items',50,'number','Immich Media screensaver')
 setting('screensaver.immich_metadata_position','top_left','select','Immich Media screensaver',options=['top_left','bottom_right'],optionLabels={'top_left':'Top left','bottom_right':'Bottom right'})
@@ -55,7 +60,7 @@ def api(route):
   if fail_browse:return route.fulfill(json={'ok':False,'error':'<img src=x onerror=window.injected=true>'})
   folder=args.get('mediaContentId')
   return route.fulfill(json={'ok':True,'data':{'media_content_id':folder,'can_expand':True,'children':[photo] if folder else [{'title':'Media','media_content_id':'media-source://library/original','can_expand':True}]}})
- data={'immichAlbums':[{'id':'album-raw','name':'Connected','count':12}],
+ data={'immichAlbums':[{'id':'album-raw','name':'Connected','count':12},{'id':'shared-raw','name':'Family Shared','count':7,'shared':True}],
  'immichPeople':[{'id':'person-raw','name':'Hidden','hidden':True}],
  'immichCacheStats':{'items':3,'bytes':2048},'cameraGetConfig':{'views':views},
  'listPlugins':[],'listFiles':[],'mediaPlayers':{'players':[]},'getAudioDevices':{'inputs':[],'outputs':[]}}.get(name,{})
@@ -84,11 +89,25 @@ try:
   expect(root.get_by_text('TEST permission asset.view',exact=True)).to_be_visible()
   expect(root.get_by_text('TEST cached 3 2.0 KB',exact=True)).to_be_visible()
   expect(root.locator('[data-key="screensaver.immich_metadata_position"] option:checked')).to_have_text('TEST top left')
+  expect(root.locator('[data-key="screensaver.immich_shared_albums"]')).to_contain_text('TEST no shared')
+  root.locator('[data-key="screensaver.immich_shared_albums"] button').click()
+  expect(page.locator('.modal-back')).to_contain_text('TEST all shared help')
+  expect(page.locator('.modal-back')).to_contain_text('Family Shared')
+  expect(page.locator('.modal-back')).not_to_contain_text('Connected')
+  page.locator('.modal-back label.row input[type="checkbox"]').check()
+  with page.expect_response('**/api/settings'):page.get_by_role('button',name='TEST save',exact=True).click()
+  assert json.loads(requests[-1]['screensaver.immich_shared_albums'])==[{'id':'shared-raw','name':'Family Shared'}]
+  root.locator('[data-key="screensaver.immich_shared_albums"] button').click()
+  page.locator('.modal-back .switch').click()
+  with page.expect_response('**/api/settings'):page.get_by_role('button',name='TEST save',exact=True).click()
+  assert requests[-1]['screensaver.immich_shared_albums']=='all'
+  expect(root.locator('[data-key="screensaver.immich_shared_albums"]')).to_contain_text('TEST all shared')
   root.locator('[data-key="screensaver.immich_album"] button').click()
   expect(page.get_by_text('TEST items 12',exact=True)).to_be_visible()
-  page.locator('.modal-back input[type="checkbox"]').check()
+  page.locator('.modal-back input[type="checkbox"]').first.check()
   with page.expect_response('**/api/settings'):page.get_by_role('button',name='TEST save',exact=True).click()
   assert json.loads(requests[-1]['screensaver.immich_album'])==[{'id':'album-raw','name':'Connected'}]
+  expect(root.locator('[data-key="screensaver.immich_shared_albums"]')).to_have_count(0)
   root.locator('[data-key="screensaver.immich_people"] button').click()
   expect(page.get_by_text('Hidden',exact=True)).to_be_visible();expect(page.get_by_text('TEST hidden',exact=True)).to_be_visible()
   page.get_by_role('button',name='TEST cancel',exact=True).click()

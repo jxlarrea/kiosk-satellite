@@ -5010,6 +5010,8 @@ class UiStrings {
   String get screensaverMediaSlideshow => _msg('screensaverMediaSlideshow');
   String get settingScreensaverImmichAlbumTitle => _msg('settingScreensaverImmichAlbumTitle');
   String get settingScreensaverImmichAlbumDescription => _msg('settingScreensaverImmichAlbumDescription');
+  String get settingScreensaverImmichSharedAlbumsTitle => _msg('settingScreensaverImmichSharedAlbumsTitle');
+  String get settingScreensaverImmichSharedAlbumsDescription => _msg('settingScreensaverImmichSharedAlbumsDescription');
   String get settingScreensaverImmichPhotosOnlyTitle => _msg('settingScreensaverImmichPhotosOnlyTitle');
   String get settingScreensaverImmichPhotosOnlyDescription => _msg('settingScreensaverImmichPhotosOnlyDescription');
   String get settingScreensaverImmichCacheTitle => _msg('settingScreensaverImmichCacheTitle');
@@ -5018,6 +5020,12 @@ class UiStrings {
   String get settingScreensaverImmichCacheMaxDescription => _msg('settingScreensaverImmichCacheMaxDescription');
   String get screensaverMediaAll => _msg('screensaverMediaAll');
   String get screensaverMediaAllDevice => _msg('screensaverMediaAllDevice');
+  String get screensaverMediaNoSharedAlbums => _msg('screensaverMediaNoSharedAlbums');
+  String get screensaverMediaNoSharedAlbumsDevice => _msg('screensaverMediaNoSharedAlbumsDevice');
+  String get screensaverMediaAllSharedAlbums => _msg('screensaverMediaAllSharedAlbums');
+  String get screensaverMediaAllSharedAlbumsDevice => _msg('screensaverMediaAllSharedAlbumsDevice');
+  String get screensaverMediaAllSharedAlbumsHelp => _msg('screensaverMediaAllSharedAlbumsHelp');
+  String get screensaverMediaNoSharedAlbumsYet => _msg('screensaverMediaNoSharedAlbumsYet');
   String get screensaverMediaNoAlbums => _msg('screensaverMediaNoAlbums');
   String get screensaverMediaAlbumsFailed => _msg('screensaverMediaAlbumsFailed');
   String screensaverMediaListError(String error) => _fmt('screensaverMediaListError', <String, String>{'error': error});

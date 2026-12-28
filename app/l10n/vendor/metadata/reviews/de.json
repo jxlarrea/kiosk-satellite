@@ -38627,5 +38627,53 @@
     "translation": "bf70237a644cb704b8098b51b7cf87953818709f5eb1106551dd1234f0437991",
     "author": "Xavier Larrea",
     "ownerAuthored": true
+  },
+  "screensaverMediaAllSharedAlbumsHelp": {
+    "source": "16de62e787efc9606c4867670ad0fd86c88ddff36c48f709131c70f4f13adb67",
+    "translation": "2a28848164f487201bc7c1e5dfbe898280379553a87120e504b4556cc3a20406",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "screensaverMediaNoSharedAlbumsDevice": {
+    "source": "a92a05cde0eb7f91784fc1d6d04324179c246159f1070ac0bdae50fa52e9c30d",
+    "translation": "a9e1f088888c05882042a56251e6b8f926c005b7012b5c46b35a97c5981376a5",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "settingScreensaverImmichSharedAlbumsTitle": {
+    "source": "2e3c308aa1a5d5b605cd604d17f2a10c6138eb5c3bcac9a8b312cc8fa7e0b3fe",
+    "translation": "fdb4e4c4acf9da474e3801cccdb7821c6c5d9a08584e65dd4761e47d69f61260",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "screensaverMediaNoSharedAlbumsYet": {
+    "source": "5cc37ca36391134f1c70fc66e2517ff91db6879e83f0dad8a0a2b73ea02dc2b4",
+    "translation": "a4afee2ee74e79c3d52ffe5fe30c9618a4bf05f598c962519d7b8a5a8854a68c",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "screensaverMediaAllSharedAlbums": {
+    "source": "4d069b9834bcf19a82797011a7520d860b1f5af1749c6e22db4a41570380437a",
+    "translation": "b4295487338e712e1a391fe559d6e3da6afc6810cbb1911eb05d5b2e43f9f9c1",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "screensaverMediaNoSharedAlbums": {
+    "source": "8ada245a2350664f41dc2c0ef7baa8c48a5e6f57dc4f404dbcac22524120bad4",
+    "translation": "c3e57dc138652275a7ac31e69bb3ef4f8fa1a9182666fe524c5df532dcd2ddc8",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "screensaverMediaAllSharedAlbumsDevice": {
+    "source": "994f2460ba4782d2b69ba5c5670ea60eaed24afa3a699ad57311bfb3a2bc416a",
+    "translation": "735a7f9cda7e61bc68d7bd26a7042a5a6e5172585805b228a41c374606680c1b",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "settingScreensaverImmichSharedAlbumsDescription": {
+    "source": "dc67d6e9b8f2332cce696c1ef39383b9da89d2744fbfa1259b01a9120a39ce34",
+    "translation": "aec3c1ee95d3faa16d6c04eb4fe7b630ca103b0bd6a5c8195de8c81ffb2a6dc2",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
   }
 }

@@ -35,6 +35,7 @@ void main() {
   /// The album ids the server knows. A search naming any other id is
   /// refused the way Immich refuses it (issue #514).
   var serverAlbums = <String>[];
+  var sharedServerAlbums = <String>{};
 
   /// The album ids each search asked for, so a test can assert which pick
   /// the probe sent.
@@ -49,6 +50,7 @@ void main() {
     assetIds = ['asset-1'];
     libraryEmpty = false;
     serverAlbums = [];
+    sharedServerAlbums = {};
     probed.clear();
     searchedAlbums.clear();
     server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
@@ -60,7 +62,12 @@ void main() {
         response.write(
           jsonEncode([
             for (final id in serverAlbums)
-              {'id': id, 'albumName': 'Album $id', 'assetCount': 1},
+              {
+                'id': id,
+                'albumName': 'Album $id',
+                'assetCount': 1,
+                'shared': sharedServerAlbums.contains(id),
+              },
           ]),
         );
       } else if (path == '/api/search/metadata') {
@@ -238,6 +245,40 @@ void main() {
     expect(searchedAlbums, [
       ['album-a'],
     ]);
+  });
+
+  test('shared album picks that are gone or unshared are dropped on '
+      'validate while all stays intact', () async {
+    serverAlbums = ['owned-only', 'still-shared'];
+    sharedServerAlbums = {'still-shared'};
+    await settings.set(
+      defs.screensaverImmichSharedAlbums,
+      jsonEncode([
+        {'id': 'deleted-shared', 'name': 'Deleted'},
+        {'id': 'owned-only', 'name': 'Unshared'},
+        {'id': 'still-shared', 'name': 'Still Shared'},
+      ]),
+    );
+    final result = await commands.execute('immichValidate', const {});
+    expect(result.ok, isTrue);
+    expect(
+      settings.get(defs.screensaverImmichSharedAlbums),
+      jsonEncode([
+        {'id': 'still-shared', 'name': 'Still Shared'},
+      ]),
+    );
+
+    await settings.set(
+      defs.screensaverImmichSharedAlbums,
+      defs.immichSharedAlbumsAll,
+    );
+    sharedServerAlbums = {};
+    final allResult = await commands.execute('immichValidate', const {});
+    expect(allResult.ok, isTrue);
+    expect(
+      settings.get(defs.screensaverImmichSharedAlbums),
+      defs.immichSharedAlbumsAll,
+    );
   });
 
   test('a fetch error names the endpoint for the app log', () async {

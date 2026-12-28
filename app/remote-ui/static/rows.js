@@ -33,11 +33,13 @@ import {
   syncScreenOffAdminNotice,
 } from './notices.js';
 import {
+  IMMICH_SHARED_ALBUMS_ALL,
   TOAST_SOURCES,
   WAKE_SOURCES,
   decodeToastsHidden,
   decodeWakeSources,
   openImmichNamesPicker,
+  openImmichSharedAlbumsPicker,
   openLauncherAppsPicker,
   openMediaBrowser,
   openToastsPicker,
@@ -956,6 +958,44 @@ export function settingRow(s) {
       if (picked) {
         await api('/api/settings', { method: 'PATCH', body: JSON.stringify({
           [s.key]: JSON.stringify(picked),
+        }) });
+        await loadSettings();
+      }
+    });
+    const controls = document.createElement('div');
+    controls.style.cssText =
+      'display:flex; gap:10px; align-items:center; min-width:0; max-width:60%; flex:0 1 auto';
+    controls.append(val, btn);
+    row.appendChild(controls);
+    return row;
+  }
+
+  if (s.key === 'screensaver.immich_shared_albums') {
+    const raw = String(s.value || '[]').trim();
+    const all = raw === IMMICH_SHARED_ALBUMS_ALL;
+    let chosen = [];
+    if (!all) {
+      try { chosen = JSON.parse(raw) || []; } catch (_) {}
+    }
+    const val = document.createElement('span');
+    val.className = 'device';
+    val.style.cssText =
+      'flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap';
+    val.textContent = all
+      ? screensaverText('All shared albums')
+      : (Array.isArray(chosen) && chosen.length)
+        ? chosen.map((n) => n.name).join(', ')
+        : screensaverText('No shared albums');
+    const btn = document.createElement('button');
+    btn.className = 'btn-ghost'; btn.textContent = screensaverText('Edit');
+    btn.style.flex = 'none';
+    btn.addEventListener('click', async () => {
+      const picked = await openImmichSharedAlbumsPicker({
+        title: s.title, current: raw,
+      });
+      if (picked !== null) {
+        await api('/api/settings', { method: 'PATCH', body: JSON.stringify({
+          [s.key]: picked,
         }) });
         await loadSettings();
       }
