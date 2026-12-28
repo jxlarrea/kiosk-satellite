@@ -792,5 +792,7 @@
   "nativeDashboardsHistorySetTo": "{state}，目标 {target}",
   "nativeDashboardsHistorySetBetween": "{state}，目标 {low} 至 {high}",
   "nativeDashboardsHistoryPressed": "已按下",
-  "nativeDashboardsHistoryActivated": "已激活"
+  "nativeDashboardsHistoryActivated": "已激活",
+  "settingsMenuGroundControlFeaturesFleet": "Voice Match、Vision Match、设备群",
+  "settingsMenuGroundControlHeadlessFeatures": "Voice Match、设备群"
 }

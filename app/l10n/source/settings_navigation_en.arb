@@ -940,6 +940,29 @@
       ]
     }
   },
+  "settingsMenuGroundControlFeaturesFleet": "Voice Match, Vision Match, fleet",
+  "@settingsMenuGroundControlFeaturesFleet": {
+    "context": "Settings:Menu",
+    "description": "Concise one-line summary under the Ground Control entry: Voice Match, Vision Match and fleet management. Keep it short so it fits on one line in the sidebar. Voice Match and Vision Match are product names: keep both unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > menu"
+      ],
+      "remoteAdmin": [
+        "Sidebar menu"
+      ]
+    }
+  },
+  "settingsMenuGroundControlHeadlessFeatures": "Voice Match, fleet",
+  "@settingsMenuGroundControlHeadlessFeatures": {
+    "context": "Settings:Menu",
+    "description": "Summary under the Ground Control entry on headless devices without a screen or camera. Keep Voice Match unchanged.",
+    "x-locations": {
+      "remoteAdmin": [
+        "Sidebar menu (headless)"
+      ]
+    }
+  },
   "settingsMenuNativeDashboards": "Native Dashboards",
   "@settingsMenuNativeDashboards": {
     "context": "Settings:Native Dashboards",

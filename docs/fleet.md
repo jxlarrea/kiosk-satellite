@@ -161,6 +161,22 @@ A configuration export from the leader carries the fleet: **Lead this fleet**, t
 
 Exports from older versions do not carry the leader's id. If the followers stop syncing after restoring one on a new or reset device, invite them again.
 
+## Fleet Management with Ground Control
+
+If you run [Ground Control](ground-control.md), navigate to **Settings > Ground Control > Fleet Management** to turn on **Enable Fleet Management**. Two independent features are available on that page:
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| Enable Fleet Management | off | Enables Ground Control Fleet Management on this kiosk. Needs Ground Control. |
+| **Settings Sync** | | |
+| Enable Settings Sync | on | Routes fleet syncing, profiles, plugins, custom wake word models and Native Dashboards through Ground Control so followers keep syncing and editing Native Dashboards even when the leader kiosk is offline. |
+| **Automatic Backups** | | |
+| Enable Automatic Backups | on | Allows Ground Control to back up this kiosk's full configuration (including credentials and Native Dashboards) on the schedule configured in Ground Control under **Settings > Fleet Management**. Works for leaders, followers and standalone kiosks. |
+
+With **Enable Settings Sync** on across a fleet, one kiosk still has **Lead this fleet** turned on under **Settings > Fleet Management** and pushes changes to its followers. You can run multiple independent fleets through the same Ground Control server, for example one fleet for wall tablets and another fleet with different settings for headless speakers. Ground Control keeps the latest vault copy for each fleet on your server so followers continue syncing and saving Native Dashboard changes while their leader kiosk is powered off or unreachable. If a leader kiosk is replaced or no longer available, open the Ground Control app and click **Make fleet leader** on another connected kiosk under **Settings > Fleet Management** or on that kiosk's page under **Kiosks**. Ground Control transfers that fleet's saved state to the new leader without re-inviting followers and automatically steps the previous leader down if it reconnects later.
+
+Kiosks that do not use Ground Control continue using standard peer-to-peer Fleet Management without any changes.
+
 ## Never Synced
 
 Certain settings remain unique to each kiosk regardless of the profile configuration. Followers will automatically drop these settings even if a leader attempts to send them.

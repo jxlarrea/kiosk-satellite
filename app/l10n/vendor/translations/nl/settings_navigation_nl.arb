@@ -792,5 +792,7 @@
   "nativeDashboardsHistorySetTo": "{state}, ingesteld op {target}",
   "nativeDashboardsHistorySetBetween": "{state}, ingesteld op {low} tot {high}",
   "nativeDashboardsHistoryPressed": "Ingedrukt",
-  "nativeDashboardsHistoryActivated": "Geactiveerd"
+  "nativeDashboardsHistoryActivated": "Geactiveerd",
+  "settingsMenuGroundControlFeaturesFleet": "Voice Match, Vision Match, vloot",
+  "settingsMenuGroundControlHeadlessFeatures": "Voice Match, vloot"
 }

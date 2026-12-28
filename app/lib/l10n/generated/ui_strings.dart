@@ -2799,6 +2799,7 @@ class UiStrings {
   String get settingGesturesFacePeopleDescription => _msg('settingGesturesFacePeopleDescription');
   String get settingGroundControlEnabledTitle => _msg('settingGroundControlEnabledTitle');
   String get settingGroundControlEnabledDescriptionVisionMatch => _msg('settingGroundControlEnabledDescriptionVisionMatch');
+  String get settingGroundControlEnabledDescriptionFleet => _msg('settingGroundControlEnabledDescriptionFleet');
   String get settingGroundControlAddressTitle => _msg('settingGroundControlAddressTitle');
   String get settingGroundControlAddressDescription => _msg('settingGroundControlAddressDescription');
   String get groundControlLooking => _msg('groundControlLooking');
@@ -2862,6 +2863,15 @@ class UiStrings {
   String get settingVisionMatchLinkGestureWhoDescription => _msg('settingVisionMatchLinkGestureWhoDescription');
   String get settingVisionMatchLinkGlanceWhoDescription => _msg('settingVisionMatchLinkGlanceWhoDescription');
   String get settingVisionMatchLinkCalendarFocusDescription => _msg('settingVisionMatchLinkCalendarFocusDescription');
+  String get groundControlFleetFeaturesHint => _msg('groundControlFleetFeaturesHint');
+  String get groundControlFleetSyncSection => _msg('groundControlFleetSyncSection');
+  String get groundControlFleetBackupsSection => _msg('groundControlFleetBackupsSection');
+  String get settingGroundControlFleetEnabledTitle => _msg('settingGroundControlFleetEnabledTitle');
+  String get settingGroundControlFleetEnabledDescription => _msg('settingGroundControlFleetEnabledDescription');
+  String get settingGroundControlFleetSyncTitle => _msg('settingGroundControlFleetSyncTitle');
+  String get settingGroundControlFleetSyncDescription => _msg('settingGroundControlFleetSyncDescription');
+  String get settingGroundControlFleetBackupsTitle => _msg('settingGroundControlFleetBackupsTitle');
+  String get settingGroundControlFleetBackupsDescription => _msg('settingGroundControlFleetBackupsDescription');
   String get haCustomPages => _msg('haCustomPages');
   String get haCustomPagesHintDashboard => _msg('haCustomPagesHintDashboard');
   String get settingHaCustomPagesSocketTitle => _msg('settingHaCustomPagesSocketTitle');
@@ -3660,6 +3670,8 @@ class UiStrings {
   String get compassBatterySaver => _msg('compassBatterySaver');
   String get settingsMenuGroundControl => _msg('settingsMenuGroundControl');
   String get settingsMenuGroundControlFeatures => _msg('settingsMenuGroundControlFeatures');
+  String get settingsMenuGroundControlFeaturesFleet => _msg('settingsMenuGroundControlFeaturesFleet');
+  String get settingsMenuGroundControlHeadlessFeatures => _msg('settingsMenuGroundControlHeadlessFeatures');
   String get settingsMenuNativeDashboards => _msg('settingsMenuNativeDashboards');
   String get settingNativeDashboardsHapticsDescription => _msg('settingNativeDashboardsHapticsDescription');
   String get settingNativeDashboardsThemeDescription => _msg('settingNativeDashboardsThemeDescription');

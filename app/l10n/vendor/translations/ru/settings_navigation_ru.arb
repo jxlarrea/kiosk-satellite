@@ -792,5 +792,7 @@
   "nativeDashboardsHistorySetTo": "{state}, цель {target}",
   "nativeDashboardsHistorySetBetween": "{state}, цель от {low} до {high}",
   "nativeDashboardsHistoryPressed": "Нажато",
-  "nativeDashboardsHistoryActivated": "Активировано"
+  "nativeDashboardsHistoryActivated": "Активировано",
+  "settingsMenuGroundControlFeaturesFleet": "Voice Match, Vision Match, группа",
+  "settingsMenuGroundControlHeadlessFeatures": "Voice Match, группа"
 }

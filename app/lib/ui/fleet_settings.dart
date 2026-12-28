@@ -234,7 +234,7 @@ class _FleetSettingsPanelState extends State<FleetSettingsPanel> {
         runSpacing: 4,
         crossAxisAlignment: WrapCrossAlignment.center,
         children: [
-          Text('${f['address']}'),
+          if ('${f['address'] ?? ''}'.isNotEmpty) Text('${f['address']}'),
           if ('${f['version']}'.isNotEmpty)
             _Tag('${f['version']}', error: phase == 'version'),
           if (f['profile'] != 'default')
@@ -525,7 +525,8 @@ class _FleetSettingsPanelState extends State<FleetSettingsPanel> {
             runSpacing: 4,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              Text('${leader['address']}'),
+              if ('${leader['address'] ?? ''}'.isNotEmpty)
+                Text('${leader['address']}'),
               if ('${leader['version'] ?? ''}'.isNotEmpty)
                 _Tag('${leader['version']}'),
               _Tag(fleetText(context, 'Leader'), accent: true),
@@ -611,7 +612,8 @@ class _FleetSettingsPanelState extends State<FleetSettingsPanel> {
             runSpacing: 4,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              Text('${leader['address']}'),
+              if ('${leader['address'] ?? ''}'.isNotEmpty)
+                Text('${leader['address']}'),
               if ('${leader['version'] ?? ''}'.isNotEmpty)
                 _Tag('${leader['version']}'),
               _Tag(fleetText(context, 'Leader'), accent: true),
@@ -1945,7 +1947,8 @@ class _FleetInviteOverlayState extends State<FleetInviteOverlay> {
                     runSpacing: 4,
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
-                      Text('${leader['address']}'),
+                      if ('${leader['address'] ?? ''}'.isNotEmpty)
+                        Text('${leader['address']}'),
                       if ('${leader['version'] ?? ''}'.isNotEmpty)
                         _Tag('${leader['version']}'),
                       _Tag(fleetText(context, 'Leader'), accent: true),

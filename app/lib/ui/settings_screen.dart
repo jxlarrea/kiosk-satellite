@@ -290,7 +290,7 @@ const _categories = <(String, String, Object, String)>[
     'Ground Control',
     'Ground Control',
     'assets/svg/kiosk-satellite.svg',
-    'Voice Match and Vision Match',
+    'Voice Match, Vision Match, fleet',
   ),
   (
     'Users & Roles',

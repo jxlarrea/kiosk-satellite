@@ -64,5 +64,15 @@
   "settingVisionMatchPresenceSensorsDescription": "Thêm các cảm biến Presence và Looking at the kiosk vào Home Assistant. Camera luôn bật và kiểm tra khuôn mặt bất cứ khi nào có chuyển động, ngay cả khi tắt màn hình.",
   "settingVisionMatchLinkGestureWhoDescription": "Cử chỉ > Ground Control Vision Match",
   "settingVisionMatchLinkGlanceWhoDescription": "Trình bảo vệ màn hình > Xem nhanh > Ground Control Vision Match",
-  "settingVisionMatchLinkCalendarFocusDescription": "Lịch > Ground Control Vision Match"
+  "settingVisionMatchLinkCalendarFocusDescription": "Lịch > Ground Control Vision Match",
+  "settingGroundControlEnabledDescriptionFleet": "Kết nối tới Kiosk Satellite Ground Control, ứng dụng chạy Voice Match, Vision Match và Quản lý đội thiết bị trên một máy tính đủ cấu hình.",
+  "groundControlFleetFeaturesHint": "Đồng bộ cài đặt và Sao lưu tự động",
+  "groundControlFleetSyncSection": "Đồng bộ cài đặt",
+  "groundControlFleetBackupsSection": "Sao lưu tự động",
+  "settingGroundControlFleetEnabledTitle": "Bật Quản lý đội thiết bị",
+  "settingGroundControlFleetEnabledDescription": "Đồng bộ cài đặt và Sao lưu tự động. Cần có Ground Control.",
+  "settingGroundControlFleetSyncTitle": "Bật Đồng bộ cài đặt",
+  "settingGroundControlFleetSyncDescription": "Đồng bộ cài đặt đội thiết bị, hồ sơ, plugin và Bảng điều khiển gốc thông qua Ground Control để các thiết bị theo dõi luôn được đồng bộ ngay cả khi kiosk dẫn đầu ngoại tuyến.",
+  "settingGroundControlFleetBackupsTitle": "Bật Sao lưu tự động",
+  "settingGroundControlFleetBackupsDescription": "Cho phép Ground Control sao lưu cài đặt, thông tin xác thực và Bảng điều khiển gốc của kiosk này theo lịch sao lưu."
 }

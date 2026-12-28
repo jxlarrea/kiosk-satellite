@@ -127,6 +127,15 @@ class GroundControlManager extends Manager {
   late Future<Map<String, Object?>?> Function(String entity) haStateOf =
       _fetchHaState;
 
+  /// Posts JSON to Ground Control HTTP endpoints. Tests replace it.
+  @visibleForTesting
+  late Future<http.Response> Function(
+    Uri url, {
+    Map<String, String>? headers,
+    Object? body,
+  })
+  httpPost = http.post;
+
   /// The picture of the Home Assistant person a Ground Control person is
   /// linked to, as an address to load with the Home Assistant token. Null
   /// when they have none.
@@ -351,6 +360,11 @@ class GroundControlManager extends Manager {
     defs.screensaverDismissOnFace.key,
     defs.screensaverPostponeOnFace.key,
     defs.gestureMappings.key,
+    defs.groundControlFleetEnabled.key,
+    defs.groundControlFleetSync.key,
+    defs.groundControlFleetBackups.key,
+    defs.fleetLeader.key,
+    defs.fleetLeaderInfo.key,
   };
 
   /// Face Recognition on this kiosk: Vision Match with its faces looked at
@@ -402,7 +416,25 @@ class GroundControlManager extends Manager {
       'finger_gestures': decodeGestureMappings(
         s.get(defs.gestureMappings),
       ).where((m) => m.triggerType == 'fingers').length,
+      'fleet_management': s.get(defs.groundControlFleetEnabled),
+      'settings_sync': s.get(defs.groundControlFleetSync),
+      'automatic_backups': s.get(defs.groundControlFleetBackups),
+      'fleet_leader': s.get(defs.fleetLeader),
+      if (_followedLeaderId case final String fid when fid.isNotEmpty)
+        'fleet_follows': fid,
     };
+  }
+
+  String? get _followedLeaderId {
+    final raw = _settings.get(defs.fleetLeaderInfo);
+    if (raw.isEmpty) return null;
+    try {
+      final m = jsonDecode(raw);
+      final id = m is Map ? '${m['id'] ?? ''}' : '';
+      return id.isEmpty ? null : id;
+    } catch (_) {
+      return null;
+    }
   }
 
   @override
@@ -999,11 +1031,13 @@ class GroundControlManager extends Manager {
         ? (info.data as Map).cast<String, Object?>()
         : const <String, Object?>{};
     final deviceName = _settings.get(defs.deviceName).trim();
+    final fleetId = _settings.get(defs.fleetId).trim();
     final legacy = legacyDeviceIds;
     return {
       'type': 'hello',
       'token': _settings.get(defs.haToken),
       'device_id': deviceId,
+      if (fleetId.isNotEmpty) 'fleet_id': fleetId,
       if (legacy.isNotEmpty) 'legacy_ids': legacy,
       'name': deviceName.isNotEmpty ? deviceName : '${data['name'] ?? ''}',
       'model': '${data['model'] ?? ''}',
@@ -1017,9 +1051,11 @@ class GroundControlManager extends Manager {
   /// kiosk entry on Ground Control.
   void _sendSettings() {
     final deviceName = _settings.get(defs.deviceName).trim();
+    final fleetId = _settings.get(defs.fleetId).trim();
     _send({
       'type': 'settings',
       if (deviceName.isNotEmpty) 'name': deviceName,
+      if (fleetId.isNotEmpty) 'fleet_id': fleetId,
       'enroll': _enrollAllowed,
       'features': features,
     });
@@ -1176,8 +1212,64 @@ class GroundControlManager extends Manager {
             targetS: target is num ? target.toDouble().clamp(10.0, 300.0) : 45,
           ),
         );
+      case 'fleet_backup_request':
+        unawaited(_uploadBackup('${msg['kind'] ?? 'automatic'}'));
+      case 'fleet_nudge':
+      case 'fleet_promote':
+      case 'fleet_step_down':
+      case 'fleet_follower_reported':
+      case 'fleet_invite_answered':
+      case 'fleet_auto_update':
+      case 'fleet_update_now':
+      case 'fleet_install_apk':
+        bus.publish(GroundControlFleetEvent('${msg['type']}', msg));
       default:
         break;
+    }
+  }
+
+  Future<void> _uploadBackup(String kind) async {
+    if (!_enabled ||
+        !_settings.get(defs.groundControlFleetEnabled) ||
+        !_settings.get(defs.groundControlFleetBackups)) {
+      return;
+    }
+    final base = baseUrl;
+    final pass = ticket;
+    if (base == null || pass == null || pass.isEmpty) return;
+    try {
+      final exported = await commands.execute('exportConfig', const {
+        'dashboards': true,
+      });
+      if (!exported.ok || exported.data is! Map) return;
+      final info = await commands.execute('getDeviceInfo', const {});
+      final appVer = info.ok && info.data is Map
+          ? '${(info.data as Map)['appVersion'] ?? ''}'
+          : '';
+      final res = await httpPost(
+        Uri.parse('$base/api/fleet/kiosk/backup'),
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ${_settings.get(defs.haToken)}',
+          'X-Kiosk-Device': deviceId,
+          'X-Kiosk-Ticket': pass,
+        },
+        body: jsonEncode({
+          'kind': kind == 'manual' ? 'manual' : 'automatic',
+          'version': appVer,
+          'config': exported.data,
+        }),
+      ).timeout(const Duration(seconds: 30));
+      if (res.statusCode == 200) {
+        log.info(name, 'sent $kind configuration backup to Ground Control');
+      } else {
+        log.warn(
+          name,
+          'Ground Control refused $kind configuration backup (${res.statusCode})',
+        );
+      }
+    } on Object catch (err) {
+      log.warn(name, 'could not send configuration backup: $err');
     }
   }
 
@@ -1259,7 +1351,13 @@ class GroundControlManager extends Manager {
     if (usable != _published || pass != _publishedTicket) {
       _published = usable;
       _publishedTicket = pass;
-      bus.publish(GroundControlServiceChanged(usable, ticket: pass));
+      bus.publish(
+        GroundControlServiceChanged(
+          usable,
+          ticket: pass,
+          deviceId: usable == null ? null : deviceId,
+        ),
+      );
     }
     // The status row on both settings surfaces.
     bus.publish(const RemoteStatusChanged('ground-control'));

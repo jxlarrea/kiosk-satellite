@@ -64,5 +64,15 @@
   "settingVisionMatchPresenceSensorsDescription": "A Jelenlét és a Kioszkra néz érzékelők hozzáadása a Home Assistanthez. A kamera bekapcsolva marad, és az arcokat minden mozgáskor ellenőrzi, kikapcsolt képernyőnél is.",
   "settingVisionMatchLinkGestureWhoDescription": "Gesztusok > Ground Control Vision Match",
   "settingVisionMatchLinkGlanceWhoDescription": "Képernyővédő > Gyors áttekintés > Ground Control Vision Match",
-  "settingVisionMatchLinkCalendarFocusDescription": "Naptár > Ground Control Vision Match"
+  "settingVisionMatchLinkCalendarFocusDescription": "Naptár > Ground Control Vision Match",
+  "settingGroundControlEnabledDescriptionFleet": "Csatlakozás a Kiosk Satellite Ground Controlhoz, amely egy megfelelő teljesítményű gépen futtatja a Voice Match, a Vision Match és a Flottakezelés funkciót.",
+  "groundControlFleetFeaturesHint": "Beállítások szinkronizálása és automatikus biztonsági mentések",
+  "groundControlFleetSyncSection": "Beállítások szinkronizálása",
+  "groundControlFleetBackupsSection": "Automatikus biztonsági mentések",
+  "settingGroundControlFleetEnabledTitle": "Flottakezelés engedélyezése",
+  "settingGroundControlFleetEnabledDescription": "Beállítások szinkronizálása és automatikus biztonsági mentések. Ground Control szükséges hozzá.",
+  "settingGroundControlFleetSyncTitle": "Beállítások szinkronizálásának engedélyezése",
+  "settingGroundControlFleetSyncDescription": "A flottabeállítások, profilok, bővítmények és Natív vezérlőpultok szinkronizálása a Ground Controlon keresztül, hogy a követők akkor is szinkronban maradjanak, amikor a vezető kioszk offline állapotban van.",
+  "settingGroundControlFleetBackupsTitle": "Automatikus biztonsági mentések engedélyezése",
+  "settingGroundControlFleetBackupsDescription": "Engedélyezi a Ground Controlnak, hogy a mentési ütemezés szerint biztonsági mentést készítsen ennek a kioszknak a beállításairól, hitelesítő adatairól és Natív vezérlőpultjairól."
 }

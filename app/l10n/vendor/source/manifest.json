@@ -1,7 +1,7 @@
 {
   "schema": 2,
   "repository": "https://github.com/jxlarrea/kiosk-satellite",
-  "revision": "4eaaa873b9d86338afde2a267d1778abb60cf74c",
+  "revision": "81dd7b26db4a522a944d13e153ff1f09699aeae3",
   "workingTree": true,
   "files": {
     "about_identity_en.arb": "dd006567f69f846e2e3b73f09ad13784f0022d282ea3101fa9be7fc95175ec2d",
@@ -112,7 +112,7 @@
     "settings_esphome_setup_en.arb": "c4c7a944ea206ffc62f04ecfb5936b9d17eaf0a85abee2222cdd2ae74cf5bb90",
     "settings_footer_en.arb": "2b6279c9f3a304b5ad3fe7aec3e8dcd07ada7704de51489dc2f6866d147950a4",
     "settings_gestures_en.arb": "5a127dd4d6eb7eb91e658be36b518538a97670b6e7b8b5ffa5970103215867db",
-    "settings_ground_control_en.arb": "d43ef67689de6d41e6559c6b9b5ead365502afa6880a3988036265871cd3f3d9",
+    "settings_ground_control_en.arb": "02d3e957499e7b445fdded2dbe345cb6c0cc4eeaef25dbf240f4d22ad505ccf6",
     "settings_home_assistant_custom_pages_en.arb": "7ff2971d55e9fce55f50423c185d357ddd1c2f1af72a3ab09947713a03789bf7",
     "settings_home_assistant_hold_en.arb": "65c0336973aa9ced2a0ceff298a569b2a6d034c2016569727f3a84de2fe819b2",
     "settings_home_assistant_optimizations_en.arb": "6848f403e77ebbe6a51c201b09cbc75c385debfbce96168830772418b7afdcf7",
@@ -145,7 +145,7 @@
     "settings_media_player_sendspin_en.arb": "5b77774e4bdc0af258d34fe3a4ee6379ea7df62bbdc2c3cc6583be9de871f7b8",
     "settings_media_player_sonos_en.arb": "daf0a51ab1dc951f25e3091c6ce8125abb0f98b18787a659530e94a79f86b68c",
     "settings_menu_en.arb": "38edc050fb68458838d35967fcdfc5f7616522b8694e1e04d543b01d9f6f09d6",
-    "settings_navigation_en.arb": "eb0b280ce15af61f2237e0ac3143d4092191e2291c3cb3386edb07d559bc50a7",
+    "settings_navigation_en.arb": "4ad7e2b097d1cae63897704c6207665be1f06b343b05a92f066f95235d9e1fde",
     "settings_screen_audio_adaptive_brightness_en.arb": "b4ff0860c1e18004031b7235da934042d81101bdc0e3e0f9db36af3dd96062ea",
     "settings_screen_audio_adaptive_volume_en.arb": "a6195f2db0a9ef2e20f527b2caed0afd7695c4cee5423aef8a015f43be18a43e",
     "settings_screen_audio_devices_en.arb": "fe204a3ce97097a890e4c1d6f45de836c998aee747daa76f7e543b076c5ae1f6",

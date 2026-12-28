@@ -2631,6 +2631,8 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'settingGroundControlEnabledTitle': (s) => s.settingGroundControlEnabledTitle,
   'settingGroundControlEnabledDescriptionVisionMatch': (s) =>
       s.settingGroundControlEnabledDescriptionVisionMatch,
+  'settingGroundControlEnabledDescriptionFleet': (s) =>
+      s.settingGroundControlEnabledDescriptionFleet,
   'settingGroundControlAddressTitle': (s) => s.settingGroundControlAddressTitle,
   'settingGroundControlAddressDescription': (s) =>
       s.settingGroundControlAddressDescription,
@@ -2719,6 +2721,21 @@ late final _testMessages = <String, String Function(UiStrings)>{
       s.settingVisionMatchLinkGlanceWhoDescription,
   'settingVisionMatchLinkCalendarFocusDescription': (s) =>
       s.settingVisionMatchLinkCalendarFocusDescription,
+  'groundControlFleetFeaturesHint': (s) => s.groundControlFleetFeaturesHint,
+  'groundControlFleetSyncSection': (s) => s.groundControlFleetSyncSection,
+  'groundControlFleetBackupsSection': (s) => s.groundControlFleetBackupsSection,
+  'settingGroundControlFleetEnabledTitle': (s) =>
+      s.settingGroundControlFleetEnabledTitle,
+  'settingGroundControlFleetEnabledDescription': (s) =>
+      s.settingGroundControlFleetEnabledDescription,
+  'settingGroundControlFleetSyncTitle': (s) =>
+      s.settingGroundControlFleetSyncTitle,
+  'settingGroundControlFleetSyncDescription': (s) =>
+      s.settingGroundControlFleetSyncDescription,
+  'settingGroundControlFleetBackupsTitle': (s) =>
+      s.settingGroundControlFleetBackupsTitle,
+  'settingGroundControlFleetBackupsDescription': (s) =>
+      s.settingGroundControlFleetBackupsDescription,
   'haCustomPages': (s) => s.haCustomPages,
   'haCustomPagesHintDashboard': (s) => s.haCustomPagesHintDashboard,
   'settingHaCustomPagesSocketTitle': (s) => s.settingHaCustomPagesSocketTitle,
@@ -3712,6 +3729,10 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'settingsMenuGroundControl': (s) => s.settingsMenuGroundControl,
   'settingsMenuGroundControlFeatures': (s) =>
       s.settingsMenuGroundControlFeatures,
+  'settingsMenuGroundControlFeaturesFleet': (s) =>
+      s.settingsMenuGroundControlFeaturesFleet,
+  'settingsMenuGroundControlHeadlessFeatures': (s) =>
+      s.settingsMenuGroundControlHeadlessFeatures,
   'settingsMenuNativeDashboards': (s) => s.settingsMenuNativeDashboards,
   'settingNativeDashboardsHapticsDescription': (s) =>
       s.settingNativeDashboardsHapticsDescription,

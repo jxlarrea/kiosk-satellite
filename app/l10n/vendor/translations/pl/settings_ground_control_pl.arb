@@ -64,5 +64,15 @@
   "settingVisionMatchLinkGestureWhoDescription": "Gesty > Ground Control Vision Match",
   "settingVisionMatchLinkCalendarFocusDescription": "Kalendarz > Ground Control Vision Match",
   "settingVisionMatchLinkGlanceWhoDescription": "Wygaszacz ekranu > W skrócie > Ground Control Vision Match",
-  "recognitionCardGlanceActionAllowed": "Akcja dotknięcia dozwolona"
+  "recognitionCardGlanceActionAllowed": "Akcja dotknięcia dozwolona",
+  "settingGroundControlEnabledDescriptionFleet": "Połącz z Kiosk Satellite Ground Control, aby uruchamiać Voice Match, Vision Match i Zarządzanie flotą na wydajnym komputerze.",
+  "groundControlFleetFeaturesHint": "Synchronizacja ustawień i automatyczne kopie zapasowe",
+  "groundControlFleetSyncSection": "Synchronizacja ustawień",
+  "groundControlFleetBackupsSection": "Automatyczne kopie zapasowe",
+  "settingGroundControlFleetEnabledTitle": "Włącz Zarządzanie flotą",
+  "settingGroundControlFleetEnabledDescription": "Synchronizacja ustawień i automatyczne kopie zapasowe. Wymaga Ground Control.",
+  "settingGroundControlFleetSyncTitle": "Włącz synchronizację ustawień",
+  "settingGroundControlFleetSyncDescription": "Synchronizuj ustawienia floty, profile, wtyczki i Natywne pulpity przez Ground Control, aby kioski podległe pozostawały zsynchronizowane nawet wtedy, gdy kiosk lidera jest offline.",
+  "settingGroundControlFleetBackupsTitle": "Włącz automatyczne kopie zapasowe",
+  "settingGroundControlFleetBackupsDescription": "Pozwól Ground Control tworzyć kopie zapasowe ustawień, danych uwierzytelniających i Natywnych pulpitów tego kiosku zgodnie z harmonogramem kopii zapasowych."
 }

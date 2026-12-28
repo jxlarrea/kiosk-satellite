@@ -64,5 +64,15 @@
   "settingVisionMatchLinkGestureWhoDescription": "Gestes > Ground Control Vision Match",
   "settingVisionMatchLinkCalendarFocusDescription": "Calendrier > Ground Control Vision Match",
   "settingVisionMatchLinkGlanceWhoDescription": "Économiseur d'écran > En un coup d'œil > Ground Control Vision Match",
-  "recognitionCardGlanceActionAllowed": "Action d'appui autorisée"
+  "recognitionCardGlanceActionAllowed": "Action d'appui autorisée",
+  "settingGroundControlEnabledDescriptionFleet": "Se connecter à Kiosk Satellite Ground Control, qui exécute Voice Match, Vision Match et la gestion de flotte sur une machine puissante.",
+  "groundControlFleetFeaturesHint": "Synchronisation des paramètres et sauvegardes automatiques",
+  "groundControlFleetSyncSection": "Synchronisation des paramètres",
+  "groundControlFleetBackupsSection": "Sauvegardes automatiques",
+  "settingGroundControlFleetEnabledTitle": "Activer la gestion de flotte",
+  "settingGroundControlFleetEnabledDescription": "Synchronisation des paramètres et sauvegardes automatiques. Nécessite Ground Control.",
+  "settingGroundControlFleetSyncTitle": "Activer la synchronisation des paramètres",
+  "settingGroundControlFleetSyncDescription": "Synchroniser les paramètres de flotte, les profils, les extensions et les tableaux de bord natifs via Ground Control afin que les suiveurs restent synchronisés même lorsque le kiosque chef de file est hors ligne.",
+  "settingGroundControlFleetBackupsTitle": "Activer les sauvegardes automatiques",
+  "settingGroundControlFleetBackupsDescription": "Autoriser Ground Control à sauvegarder les paramètres, les identifiants et les tableaux de bord natifs de ce kiosque selon sa planification."
 }

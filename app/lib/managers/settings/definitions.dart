@@ -327,6 +327,7 @@ const Map<String, String> subpageHints = {
   'Voice Match': 'Recognition, Trimming and Isolation',
   'Vision Match':
       'Face recognition, detection, hand gestures and presence detection',
+  'Fleet Management': 'Settings Sync and Automatic Backups',
   // Its entry row sits under the tester, not with the three pages above.
   'Wake word diagnostics':
       'Recent activations and near misses with audio clips',
@@ -8678,8 +8679,8 @@ const groundControlEnabled = SettingDef<bool>(
   defaultValue: false,
   title: 'Enable Ground Control',
   description:
-      'Connect to Kiosk Satellite Ground Control, which runs Voice Match and '
-      'Vision Match on a capable machine.',
+      'Connect to Kiosk Satellite Ground Control, which runs Voice Match, '
+      'Vision Match and Fleet Management on a capable machine.',
   category: 'Ground Control',
 );
 
@@ -8696,8 +8697,48 @@ const groundControlAddress = SettingDef<String>(
   dependsOn: 'ground_control.enabled',
 );
 
-// Ground Control's feature pages, Voice Match and Vision Match, follow
-// Connection on its page.
+// Ground Control's feature pages, Voice Match, Vision Match and Fleet
+// Management, follow Connection on its page.
+
+const groundControlFleetEnabled = SettingDef<bool>(
+  key: 'ground_control.fleet_enabled',
+  type: SettingType.boolean,
+  defaultValue: false,
+  title: 'Enable Fleet Management',
+  description: 'Settings Sync and Automatic Backups. Needs Ground Control.',
+  category: 'Ground Control',
+  subpage: 'Fleet Management',
+  dependsOn: 'ground_control.enabled',
+);
+
+const groundControlFleetSync = SettingDef<bool>(
+  key: 'ground_control.fleet_sync',
+  type: SettingType.boolean,
+  defaultValue: true,
+  title: 'Enable Settings Sync',
+  description:
+      'Sync fleet settings, profiles, plugins and Native Dashboards through '
+      'Ground Control so followers stay in sync even when the leader kiosk '
+      'is offline.',
+  category: 'Ground Control',
+  subpage: 'Fleet Management',
+  section: 'Settings Sync',
+  dependsOn: 'ground_control.fleet_enabled',
+);
+
+const groundControlFleetBackups = SettingDef<bool>(
+  key: 'ground_control.fleet_backups',
+  type: SettingType.boolean,
+  defaultValue: true,
+  title: 'Enable Automatic Backups',
+  description:
+      "Allow Ground Control to back up this kiosk's settings, credentials "
+      'and Native Dashboards on its backup schedule.',
+  category: 'Ground Control',
+  subpage: 'Fleet Management',
+  section: 'Automatic Backups',
+  dependsOn: 'ground_control.fleet_enabled',
+);
 
 // Vision Match, with Ground Control: the camera's face and hand looks run on
 // Ground Control instead of this device, each feature by its own switch. The
@@ -18050,6 +18091,9 @@ const List<SettingDef<Object>> allSettings = [
   visionMatchLinkLockdownRelock,
   visionMatchLinkCalendarFocus,
   visionMatchLinkTodoFocus,
+  groundControlFleetEnabled,
+  groundControlFleetSync,
+  groundControlFleetBackups,
   voiceWakeWordSensitivity,
   voiceWakeWordFineTune,
   voiceNoiseGate,

@@ -57,11 +57,14 @@ void main() {
       'Recognition, Trimming and Isolation',
       'Vision Match',
       'Face recognition, detection, hand gestures and presence detection',
+      'Fleet Management',
+      'Settings Sync and Automatic Backups',
     ]) {
       expect(find.text(text), findsWidgets, reason: text);
     }
     expect(top('Voice Match'), greaterThan(top('Address')));
     expect(top('Vision Match'), greaterThan(top('Voice Match')));
+    expect(top('Fleet Management'), greaterThan(top('Vision Match')));
     expect(find.text('Coming soon'), findsNothing);
     expect(tester.takeException(), isNull);
   });
@@ -90,6 +93,12 @@ void main() {
   testWidgets(
     'Vision Match opens its page under Ground Control',
     (tester) async => opens(tester, 'Vision Match', 'Enable Vision Match'),
+  );
+
+  testWidgets(
+    'Fleet Management opens its page under Ground Control',
+    (tester) async =>
+        opens(tester, 'Fleet Management', 'Enable Fleet Management'),
   );
 
   testWidgets('each Vision Match feature has its own group and switch', (
@@ -135,6 +144,46 @@ void main() {
     );
     expect(container.settings.get(defs.visionMatchFaceDetection), isTrue);
     expect(container.settings.get(defs.visionMatchHandGestures), isTrue);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('each Fleet Management feature has its own group and switch', (
+    tester,
+  ) async {
+    final container = await containerFor(tester);
+    await container.settings.set(defs.groundControlFleetEnabled, true);
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('en'),
+        supportedLocales: appSupportedLocales,
+        localizationsDelegates: appLocalizationsDelegates,
+        theme: buildTheme(Brightness.light),
+        home: SubpageSettingsScreen(
+          container: container,
+          category: 'Ground Control',
+          subpage: 'Fleet Management',
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    double top(String text) => tester.getTopLeft(find.text(text).first).dy;
+    for (final text in [
+      'Enable Fleet Management',
+      'Settings Sync and Automatic Backups. Needs Ground Control.',
+      'Settings Sync',
+      'Enable Settings Sync',
+      'Automatic Backups',
+      'Enable Automatic Backups',
+    ]) {
+      expect(find.text(text), findsWidgets, reason: text);
+    }
+    expect(top('Settings Sync'), greaterThan(top('Enable Fleet Management')));
+    expect(
+      top('Automatic Backups'),
+      greaterThan(top('Enable Settings Sync')),
+    );
+    expect(container.settings.get(defs.groundControlFleetSync), isTrue);
+    expect(container.settings.get(defs.groundControlFleetBackups), isTrue);
     expect(tester.takeException(), isNull);
   });
 }

@@ -38503,5 +38503,77 @@
     "translation": "0560edc0a0f233eaf9dbdcca3a8e1bca5d2aadd937b3fbc90e3cb7331a151ef2",
     "author": "Xavier Larrea",
     "ownerAuthored": true
+  },
+  "groundControlFleetFeaturesHint": {
+    "source": "46dddc748b55d78404b8f4fa28e59629cf1635d91fff90f538a48396c6c3e4b9",
+    "translation": "4fb530d214646b8ccf06431431c79a2de9617d3d8d9ea937430bc8c77d636efe",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "groundControlFleetSyncSection": {
+    "source": "0c66c88850e9e57b4e6b97eeb8dee0374aae134e8f266aa2809f239cca4f8b30",
+    "translation": "3df33480c405193d89067e484ef07d658f566135d2f14bea6312b58442e3c1f9",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "groundControlFleetBackupsSection": {
+    "source": "1c3cdf7029db128c57e3b021073c379a2639c129c059be04379acc16daee69f6",
+    "translation": "f9afd32507ecdc9008b5582cd258b7df0cc450def9b630b5b7d5b0e697bbcde4",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "settingsMenuGroundControlFeaturesFleet": {
+    "source": "1c8b62eb58f5c67de932c85d0a0834728d48320dd13eae35c018bfc22d68f914",
+    "translation": "b8be84c0c6864cb5840893fe9b1897165c8085a75c6bdefff59ff5007d3ee714",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "settingGroundControlFleetEnabledTitle": {
+    "source": "21393bb5ff8c6f910a944954625e6dac9c8ba2ec932db32782a9021610117835",
+    "translation": "fd032baaa12d90b0c3b09793a31a23cabba798bdf34cb8f6caa07d102d812363",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "settingGroundControlFleetSyncTitle": {
+    "source": "7404f194d4181a1ccb2ffe713e5cbbb1760d7d712ebdc60662ab0c63a51246cf",
+    "translation": "fef8c9923823be299015589be3ebdffc5462130c63467c207eb832673c7df98f",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "settingGroundControlFleetEnabledDescription": {
+    "source": "65e829cf5bef47fdea0877f68ad2b26756daa0e25e10f391e6abdc86d873a37e",
+    "translation": "19238c2ce30d245aef412a1a613caa77faa7d5166b7b8e2392a30a06a3abe2fc",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "settingGroundControlFleetBackupsTitle": {
+    "source": "fdff3eeb675e44892a4b028ffe4c02f970521c6b0cde6d217766a1df1d786717",
+    "translation": "43010d78d68796035d273012df3af01bdcc264b2c791b3a62ff2bc602fb207da",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "settingGroundControlFleetBackupsDescription": {
+    "source": "12fb83b042bd4fe231a9794178d6c35b4b180a28a7cb71577db954eba9876824",
+    "translation": "2165ea9ca0df4bfcf864812f98f96248b8988e5a1911ed2fe8fa20bcb86df23c",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "settingGroundControlEnabledDescriptionFleet": {
+    "source": "8ecd6d8787a7be0cbd477e1f7d0acaa0b5abde533696286ce68126ea46f3bd01",
+    "translation": "0599df3eaebb60caa01d8b5d78c810d0eec5b64413de67e65818e74bae975528",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "settingsMenuGroundControlHeadlessFeatures": {
+    "source": "1ea104f4a4b7521d771ff7ea14d7da1c47cb1d3b691f8ed2344ad5a1edf232bc",
+    "translation": "85e91529b518ae9bbc09d11d1f7510c9016fb8af0cc7ba01f77f6a8c36625566",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "settingGroundControlFleetSyncDescription": {
+    "source": "da9f5c815d35a914b47217cf1b8fbc8e82b593f3ed7c0ddf98cc90b1ac4eac94",
+    "translation": "b917f9c7291a7f25adb6ef0c57b662e2c8e245f8c8c25481a361076f7f68b02f",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
   }
 }

@@ -64,5 +64,15 @@
   "settingVisionMatchLinkGestureWhoDescription": "Gebaren > Ground Control Vision Match",
   "settingVisionMatchLinkCalendarFocusDescription": "Agenda > Ground Control Vision Match",
   "settingVisionMatchLinkGlanceWhoDescription": "Schermbeveiliging > In één oogopslag > Ground Control Vision Match",
-  "recognitionCardGlanceActionAllowed": "Tikactie toegestaan"
+  "recognitionCardGlanceActionAllowed": "Tikactie toegestaan",
+  "settingGroundControlEnabledDescriptionFleet": "Verbind met Kiosk Satellite Ground Control, dat Voice Match, Vision Match en Vlootbeheer op een krachtige computer draait.",
+  "groundControlFleetFeaturesHint": "Instellingensynchronisatie en automatische back-ups",
+  "groundControlFleetSyncSection": "Instellingensynchronisatie",
+  "groundControlFleetBackupsSection": "Automatische back-ups",
+  "settingGroundControlFleetEnabledTitle": "Vlootbeheer inschakelen",
+  "settingGroundControlFleetEnabledDescription": "Instellingensynchronisatie en automatische back-ups. Vereist Ground Control.",
+  "settingGroundControlFleetSyncTitle": "Instellingensynchronisatie inschakelen",
+  "settingGroundControlFleetSyncDescription": "Synchroniseer vlootinstellingen, profielen, plug-ins en Native dashboards via Ground Control zodat volgers gesynchroniseerd blijven, zelfs wanneer de leidende kiosk offline is.",
+  "settingGroundControlFleetBackupsTitle": "Automatische back-ups inschakelen",
+  "settingGroundControlFleetBackupsDescription": "Sta Ground Control toe om volgens zijn back-upschema een back-up te maken van de instellingen, inloggegevens en Native dashboards van deze kiosk."
 }

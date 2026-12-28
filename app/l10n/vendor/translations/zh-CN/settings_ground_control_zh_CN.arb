@@ -64,5 +64,15 @@
   "settingVisionMatchLinkGestureWhoDescription": "手势 > Ground Control Vision Match",
   "settingVisionMatchLinkCalendarFocusDescription": "日历 > Ground Control Vision Match",
   "settingVisionMatchLinkGlanceWhoDescription": "屏保 > 速览 > Ground Control Vision Match",
-  "recognitionCardGlanceActionAllowed": "已允许点击操作"
+  "recognitionCardGlanceActionAllowed": "已允许点击操作",
+  "settingGroundControlEnabledDescriptionFleet": "连接到 Kiosk Satellite Ground Control，它在高性能设备上运行 Voice Match、Vision Match 和设备群管理。",
+  "groundControlFleetFeaturesHint": "设置同步和自动备份",
+  "groundControlFleetSyncSection": "设置同步",
+  "groundControlFleetBackupsSection": "自动备份",
+  "settingGroundControlFleetEnabledTitle": "启用设备群管理",
+  "settingGroundControlFleetEnabledDescription": "设置同步和自动备份。需要 Ground Control。",
+  "settingGroundControlFleetSyncTitle": "启用设置同步",
+  "settingGroundControlFleetSyncDescription": "通过 Ground Control 同步设备群设置、配置文件、插件和原生仪表盘，即使主控 Kiosk 设备离线，从设备也能保持同步。",
+  "settingGroundControlFleetBackupsTitle": "启用自动备份",
+  "settingGroundControlFleetBackupsDescription": "允许 Ground Control 按其备份计划备份此 Kiosk 设备的设置、凭据和原生仪表盘。"
 }

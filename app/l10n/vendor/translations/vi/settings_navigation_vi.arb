@@ -792,5 +792,7 @@
   "nativeDashboardsHistorySetTo": "{state}, đặt ở {target}",
   "nativeDashboardsHistorySetBetween": "{state}, đặt từ {low} đến {high}",
   "nativeDashboardsHistoryPressed": "Đã nhấn",
-  "nativeDashboardsHistoryActivated": "Đã kích hoạt"
+  "nativeDashboardsHistoryActivated": "Đã kích hoạt",
+  "settingsMenuGroundControlFeaturesFleet": "Voice Match, Vision Match, đội",
+  "settingsMenuGroundControlHeadlessFeatures": "Voice Match, đội"
 }

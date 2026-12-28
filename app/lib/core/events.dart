@@ -664,12 +664,22 @@ class VoiceInteractionChanged extends AppEvent {
 /// [baseUrl] is its http(s) address (no trailing slash), null when there
 /// is none to use: Voice Match off, not found, or the kiosk's token refused.
 class GroundControlServiceChanged extends AppEvent {
-  const GroundControlServiceChanged(this.baseUrl, {this.ticket});
+  const GroundControlServiceChanged(this.baseUrl, {this.ticket, this.deviceId});
   final String? baseUrl;
 
   /// What the session and enrollment sockets show the service: it took
   /// this kiosk as Kiosk Satellite and it is approved.
   final String? ticket;
+
+  /// The kiosk's Ground Control device id for ticket-authenticated HTTP calls.
+  final String? deviceId;
+}
+
+/// A Fleet Management notification from Ground Control on `/api/kiosk`.
+class GroundControlFleetEvent extends AppEvent {
+  const GroundControlFleetEvent(this.type, [this.data = const {}]);
+  final String type;
+  final Map<String, Object?> data;
 }
 
 /// Who is talking on this kiosk, for the Speaker sensor and the lights.

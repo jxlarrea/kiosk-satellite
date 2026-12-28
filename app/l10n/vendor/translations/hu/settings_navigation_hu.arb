@@ -792,5 +792,7 @@
   "nativeDashboardsHistorySetTo": "{state}, cél: {target}",
   "nativeDashboardsHistorySetBetween": "{state}, cél: {low} és {high} között",
   "nativeDashboardsHistoryPressed": "Megnyomva",
-  "nativeDashboardsHistoryActivated": "Aktiválva"
+  "nativeDashboardsHistoryActivated": "Aktiválva",
+  "settingsMenuGroundControlFeaturesFleet": "Voice Match, Vision Match, flotta",
+  "settingsMenuGroundControlHeadlessFeatures": "Voice Match, flotta"
 }

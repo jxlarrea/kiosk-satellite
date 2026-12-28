@@ -64,5 +64,15 @@
   "settingVisionMatchPresenceSensorsDescription": "Sistemu Home Assistant doda senzorja »Presence« in »Looking at the kiosk«. Kamera ostane vklopljena in ob vsakem gibanju preveri obraze, tudi pri izklopljenem zaslonu.",
   "settingVisionMatchLinkGestureWhoDescription": "Kretnje > Ground Control Vision Match",
   "settingVisionMatchLinkGlanceWhoDescription": "Ohranjevalnik zaslona > Na prvi pogled > Ground Control Vision Match",
-  "settingVisionMatchLinkCalendarFocusDescription": "Koledar > Ground Control Vision Match"
+  "settingVisionMatchLinkCalendarFocusDescription": "Koledar > Ground Control Vision Match",
+  "settingGroundControlEnabledDescriptionFleet": "Poveže kiosk s strežnikom Kiosk Satellite Ground Control, ki na zmogljivem računalniku izvaja Voice Match, Vision Match in Upravljanje flote.",
+  "groundControlFleetFeaturesHint": "Sinhronizacija nastavitev in samodejno varnostno kopiranje",
+  "groundControlFleetSyncSection": "Sinhronizacija nastavitev",
+  "groundControlFleetBackupsSection": "Samodejno varnostno kopiranje",
+  "settingGroundControlFleetEnabledTitle": "Omogoči Upravljanje flote",
+  "settingGroundControlFleetEnabledDescription": "Sinhronizacija nastavitev in samodejno varnostno kopiranje. Zahteva strežnik Ground Control.",
+  "settingGroundControlFleetSyncTitle": "Omogoči sinhronizacijo nastavitev",
+  "settingGroundControlFleetSyncDescription": "Sinhronizira nastavitve flote, profile, vtičnike in Izvorne nadzorne plošče prek strežnika Ground Control, tako da sledilci ostanejo sinhronizirani tudi, ko vodilni kiosk ni dosegljiv.",
+  "settingGroundControlFleetBackupsTitle": "Omogoči samodejno varnostno kopiranje",
+  "settingGroundControlFleetBackupsDescription": "Dovoli strežniku Ground Control, da po svojem urniku varnostnega kopiranja ustvari varnostno kopijo nastavitev, poverilnic in Izvornih nadzornih plošč tega kioska."
 }

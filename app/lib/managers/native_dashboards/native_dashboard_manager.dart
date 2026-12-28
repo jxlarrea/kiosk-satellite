@@ -2124,6 +2124,31 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
     log.info(name, 'The fleet no longer shares dashboards, they stay here');
   }
 
+  @override
+  Future<void> adoptMasterDashboards(List<Map<String, Object?>> docs) =>
+      _oneAtATime(() async {
+        await releaseFleet();
+        final incoming = <String, NativeDashboard>{};
+        for (final raw in docs) {
+          try {
+            final d = NativeDashboard.fromJson(raw);
+            incoming[d.id] = d;
+          } catch (e) {
+            log.warn(name, 'Skipped a dashboard from Ground Control: $e');
+          }
+        }
+        for (final id in dashboards.value.keys.toList()) {
+          if (!incoming.containsKey(id)) await _remove(id);
+        }
+        for (final d in incoming.values) {
+          final held = dashboards.value[d.id];
+          if (held == null || dashboardRev(held) != dashboardRev(d)) {
+            await _store(d);
+          }
+        }
+        await _dropMissing();
+      });
+
   /// Null when this kiosk can change [id] now. While the fleet shares
   /// dashboards that is only while the leader answers.
   Future<DashboardFleetException?> whyReadOnly() async {

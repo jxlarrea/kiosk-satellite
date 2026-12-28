@@ -792,5 +792,7 @@
   "nativeDashboardsHistorySetTo": "{state}, Ziel {target}",
   "nativeDashboardsHistorySetBetween": "{state}, Ziel {low} bis {high}",
   "nativeDashboardsHistoryPressed": "Gedrückt",
-  "nativeDashboardsHistoryActivated": "Aktiviert"
+  "nativeDashboardsHistoryActivated": "Aktiviert",
+  "settingsMenuGroundControlFeaturesFleet": "Voice Match, Vision Match, Flotte",
+  "settingsMenuGroundControlHeadlessFeatures": "Voice Match, Flotte"
 }

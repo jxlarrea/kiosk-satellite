@@ -792,5 +792,7 @@
   "nativeDashboardsHistorySetTo": "{state}, cilj {target}",
   "nativeDashboardsHistorySetBetween": "{state}, cilj od {low} do {high}",
   "nativeDashboardsHistoryPressed": "Pritisnjeno",
-  "nativeDashboardsHistoryActivated": "Aktivirano"
+  "nativeDashboardsHistoryActivated": "Aktivirano",
+  "settingsMenuGroundControlFeaturesFleet": "Voice Match, Vision Match, flota",
+  "settingsMenuGroundControlHeadlessFeatures": "Voice Match, flota"
 }

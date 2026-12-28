@@ -64,5 +64,15 @@
   "settingVisionMatchLinkGestureWhoDescription": "Жесты > Ground Control Vision Match",
   "settingVisionMatchLinkCalendarFocusDescription": "Календарь > Ground Control Vision Match",
   "settingVisionMatchLinkGlanceWhoDescription": "Заставка > Сводка > Ground Control Vision Match",
-  "recognitionCardGlanceActionAllowed": "Действие по нажатию разрешено"
+  "recognitionCardGlanceActionAllowed": "Действие по нажатию разрешено",
+  "settingGroundControlEnabledDescriptionFleet": "Подключиться к Kiosk Satellite Ground Control, который запускает Voice Match, Vision Match и управление группой киосков на мощном компьютере.",
+  "groundControlFleetFeaturesHint": "Синхронизация настроек и автоматическое резервное копирование",
+  "groundControlFleetSyncSection": "Синхронизация настроек",
+  "groundControlFleetBackupsSection": "Автоматическое резервное копирование",
+  "settingGroundControlFleetEnabledTitle": "Включить управление группой киосков",
+  "settingGroundControlFleetEnabledDescription": "Синхронизация настроек и автоматическое резервное копирование. Нужен Ground Control.",
+  "settingGroundControlFleetSyncTitle": "Включить синхронизацию настроек",
+  "settingGroundControlFleetSyncDescription": "Синхронизировать настройки группы, профили, плагины и нативные панели через Ground Control, чтобы ведомые киоски оставались синхронизированными, даже когда ведущий киоск не в сети.",
+  "settingGroundControlFleetBackupsTitle": "Включить автоматическое резервное копирование",
+  "settingGroundControlFleetBackupsDescription": "Разрешить Ground Control создавать резервные копии настроек, учётных данных и нативных панелей этого киоска по расписанию резервного копирования."
 }

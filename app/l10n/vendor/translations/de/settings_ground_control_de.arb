@@ -64,5 +64,15 @@
   "settingVisionMatchLinkGestureWhoDescription": "Gesten > Ground Control Vision Match",
   "settingVisionMatchLinkCalendarFocusDescription": "Kalender > Ground Control Vision Match",
   "settingVisionMatchLinkGlanceWhoDescription": "Bildschirmschoner > Auf einen Blick > Ground Control Vision Match",
-  "recognitionCardGlanceActionAllowed": "Tippaktion erlaubt"
+  "recognitionCardGlanceActionAllowed": "Tippaktion erlaubt",
+  "settingGroundControlEnabledDescriptionFleet": "Mit Kiosk Satellite Ground Control verbinden, das Voice Match, Vision Match und die Flottenverwaltung auf einem leistungsstarken Rechner ausführt.",
+  "groundControlFleetFeaturesHint": "Einstellungssynchronisierung und automatische Backups",
+  "groundControlFleetSyncSection": "Einstellungssynchronisierung",
+  "groundControlFleetBackupsSection": "Automatische Backups",
+  "settingGroundControlFleetEnabledTitle": "Flottenverwaltung aktivieren",
+  "settingGroundControlFleetEnabledDescription": "Einstellungssynchronisierung und automatische Backups. Benötigt Ground Control.",
+  "settingGroundControlFleetSyncTitle": "Einstellungssynchronisierung aktivieren",
+  "settingGroundControlFleetSyncDescription": "Flotteneinstellungen, Profile, Plugins und Native Dashboards über Ground Control synchronisieren, damit Follower auch dann synchron bleiben, wenn der führende Kiosk offline ist.",
+  "settingGroundControlFleetBackupsTitle": "Automatische Backups aktivieren",
+  "settingGroundControlFleetBackupsDescription": "Ground Control erlauben, die Einstellungen, Zugangsdaten und Native Dashboards dieses Kiosks nach seinem Sicherungszeitplan zu sichern."
 }

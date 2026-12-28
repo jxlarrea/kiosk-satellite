@@ -75,9 +75,11 @@ function kioskRow({ name, address, version, tags = [], dim = false }) {
   nameEl.appendChild(nameText);
   const desc = document.createElement('div');
   desc.className = 'desc';
-  const ip = document.createElement('span');
-  ip.textContent = address || '';
-  desc.appendChild(ip);
+  if (address) {
+    const ip = document.createElement('span');
+    ip.textContent = address;
+    desc.appendChild(ip);
+  }
   if (version) desc.appendChild(tag(version, ''));
   for (const t of tags) desc.appendChild(t);
   info.append(nameEl, desc);

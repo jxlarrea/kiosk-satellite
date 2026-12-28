@@ -2,6 +2,11 @@
 
 All notable changes to Kiosk Satellite are documented here. Full release notes for each version are available on the [releases page](https://github.com/jxlarrea/kiosk-satellite/releases).
 
+## Unreleased
+
+### Added
+- **Fleet Management with Ground Control.** **Settings > Ground Control > Fleet Management** adds **Enable Fleet Management** alongside Voice Match and Vision Match, with independent switches for **Settings Sync** and **Automatic Backups**. With **Settings Sync** on, a fleet's settings snapshot, profiles, plugin packages, custom wake word models and Native Dashboards are stored in an isolated vault on Ground Control so followers stay in sync, revert local drift and save Native Dashboard changes even while their leader kiosk is offline. Multiple independent fleets can run side by side on the same Ground Control server, such as one fleet for wall tablets and another for headless speakers. Promoting another connected kiosk in the Ground Control app transfers leadership of that fleet without re-inviting followers. If the previous leader reconnects later, **Lead this fleet** turns off on it automatically. With **Automatic Backups** on, full configuration exports (including credentials and Native Dashboards) are saved on Ground Control on a schedule or on demand for leaders, followers and standalone kiosks. Kiosks that do not use Ground Control keep standard peer-to-peer Fleet Management unchanged. Mirrored in the remote admin. See [Fleet Management with Ground Control](https://github.com/jxlarrea/kiosk-satellite/blob/main/docs/fleet.md#fleet-management-with-ground-control).
+
 ## v2026.12.42 - 2026-12-28
 
 ### Added

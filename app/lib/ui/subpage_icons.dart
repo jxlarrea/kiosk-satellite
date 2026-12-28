@@ -64,6 +64,7 @@ const Map<String, Object> subpageIcons = {
   'Motion Sensor': Icons.directions_walk,
   'Person Sensor': Icons.sensor_occupied_outlined,
   'Vision Match': Icons.visibility_outlined,
+  'Fleet Management': Icons.hub_outlined,
   'Face Detection': Icons.face_outlined,
   'Proximity Detection': Icons.sensors,
   'Person Detection': Icons.sensor_occupied_outlined,

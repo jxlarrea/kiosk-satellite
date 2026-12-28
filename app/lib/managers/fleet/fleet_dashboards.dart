@@ -78,6 +78,10 @@ abstract interface class FleetDashboardHost {
   /// They stay, as its own.
   Future<void> releaseFleet();
 
+  /// Replaces this leader's local master dashboards with [docs] stored in
+  /// Ground Control (after offline follower edits or leader promotion).
+  Future<void> adoptMasterDashboards(List<Map<String, Object?>> docs);
+
   /// The follower's token for the leader, or null when the fleet shares
   /// no dashboards with it.
   String? get fleetToken;
