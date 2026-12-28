@@ -345,6 +345,7 @@
   "nativeDashboardsSize": "Taille",
   "nativeDashboardsWidth": "Largeur",
   "nativeDashboardsRows": "Lignes",
+  "nativeDashboardsScroll": "Défilement",
   "nativeDashboardsTap": "Appui",
   "nativeDashboardsMoreInfo": "Plus d'infos",
   "nativeDashboardsCustomAction": "Action personnalisée",

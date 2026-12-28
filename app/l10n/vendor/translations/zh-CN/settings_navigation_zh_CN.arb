@@ -345,6 +345,7 @@
   "nativeDashboardsSize": "大小",
   "nativeDashboardsWidth": "宽度",
   "nativeDashboardsRows": "行数",
+  "nativeDashboardsScroll": "滚动",
   "nativeDashboardsTap": "点按",
   "nativeDashboardsMoreInfo": "更多信息",
   "nativeDashboardsCustomAction": "自定义动作",

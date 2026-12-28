@@ -731,6 +731,7 @@ Takes any other key too, for its templates to read as `config`.
 | `show_dots` | `true` or `false` |
 | `dots_position` | `below`, `heading` |
 | `loop` | `true` or `false` |
+| `scroll` | `true` or `false` |
 | `icon_scale` | whole number, 50 to 400 |
 
 ### Tabs
@@ -742,6 +743,7 @@ Takes any other key too, for its templates to read as `config`.
 | `cards` | list of cards |
 | `default_tab` | whole number, at least 0 |
 | `alignment` | `start`, `center`, `end` |
+| `scroll` | `true` or `false` |
 | `icon_scale` | whole number, 50 to 400 |
 
 ### Grid
@@ -753,6 +755,7 @@ Takes any other key too, for its templates to read as `config`.
 | `cards` | list of cards |
 | `columns` | whole number, 1 to 6 |
 | `square` | `true` or `false` |
+| `scroll` | `true` or `false` |
 | `icon_scale` | whole number, 50 to 400 |
 
 ### Vertical stack
@@ -763,6 +766,7 @@ Takes any other key too, for its templates to read as `config`.
 | --- | --- |
 | `cards` | list of cards |
 | `frame` | `true` or `false` |
+| `scroll` | `true` or `false` |
 | `icon_scale` | whole number, 50 to 400 |
 
 ### Horizontal stack
@@ -773,6 +777,7 @@ Takes any other key too, for its templates to read as `config`.
 | --- | --- |
 | `cards` | list of cards |
 | `frame` | `true` or `false` |
+| `scroll` | `true` or `false` |
 | `icon_scale` | whole number, 50 to 400 |
 
 ### Navigation

@@ -439,6 +439,110 @@ void main() {
     await tester.pump(const Duration(seconds: 6));
   });
 
+  testWidgets('a dashboard card that scrolls keeps pulls past its top and '
+      'bottom from Compass while it has something to scroll', (tester) async {
+    tester.view.physicalSize = const Size(960, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    final shot = await tester.runAsync(() => _solidImage(200, 120));
+    addTearDown(() => shot?.dispose());
+
+    SharedPreferences.setMockInitialValues({
+      'ks.nav.compass_trigger': 'anywhere',
+      'ks.nav.compass_layout': jsonEncode({
+        'center': {'kind': 'native_dashboard', 'path': 'wall'},
+        'up': [
+          {'kind': 'calendar'},
+        ],
+        'down': [
+          {'kind': 'alarms'},
+        ],
+      }),
+    });
+    final c = AppContainer();
+    await c.settings.init();
+    c.device.appVersion = 'test';
+    c.nativeDashboards.dashboards.value = {'wall': _native('wall')};
+    _stubOverlayCommands(c);
+
+    final compass = CompassController(c)..start();
+    compass.captureOverride = ({required int width}) async => shot!.clone();
+    var disposed = false;
+    addTearDown(() async {
+      if (!disposed) compass.dispose();
+      await c.settings.dispose();
+      await c.bus.dispose();
+      await c.log.dispose();
+    });
+
+    final rows = ValueNotifier(50);
+    addTearDown(rows.dispose);
+    final scrollCtrl = ScrollController();
+    addTearDown(scrollCtrl.dispose);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildTheme(Brightness.dark),
+        localizationsDelegates: appLocalizationsDelegates,
+        supportedLocales: appSupportedLocales,
+        home: Scaffold(
+          body: CompassGestureLayer(
+            controller: compass,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                ValueListenableBuilder(
+                  valueListenable: rows,
+                  builder: (_, count, _) => CompassKeepsScroll(
+                    child: ListView.builder(
+                      controller: scrollCtrl,
+                      itemCount: count,
+                      itemExtent: 60,
+                      itemBuilder: (_, i) => Text('Row $i'),
+                    ),
+                  ),
+                ),
+                CompassStageView(controller: compass),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    Future<void> pull(double from, double by) async {
+      await tester.timedDragFrom(
+        Offset(480, from),
+        Offset(0, by),
+        const Duration(milliseconds: 110),
+        frequency: 60,
+      );
+      for (var i = 0; i < 20; i++) {
+        await tester.pump(const Duration(milliseconds: 25));
+      }
+    }
+
+    await pull(200, 360);
+    expect(compass.current.value, CompassSlot.center);
+    scrollCtrl.jumpTo(scrollCtrl.position.maxScrollExtent);
+    await tester.pump();
+    await pull(600, -360);
+    expect(compass.current.value, CompassSlot.center);
+
+    // Cards that all fit leave the swipe to Compass.
+    rows.value = 2;
+    await tester.pump();
+    await pull(200, 360);
+    expect(compass.current.value, const CompassSlot(CompassArm.up, 0));
+
+    await tester.pumpWidget(const SizedBox());
+    compass.dispose();
+    disposed = true;
+    await tester.pump(const Duration(seconds: 1));
+  });
+
   testWidgets('vertical ListView keeps brisk mid-list flicks while still '
       'handing off top and bottom edge pulls to Compass', (tester) async {
     tester.view.physicalSize = const Size(960, 800);

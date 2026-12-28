@@ -1689,6 +1689,34 @@ void main() {
     );
     expect(row(groups, 'frame').apply!(true)['frame'], true);
     expect(row(groups, 'frame').apply!(false).containsKey('frame'), isFalse);
+    // Scroll is for a card with a height of its own (#2180).
+    bool has(List<SettingGroup> groups, String id) =>
+        groups.expand((g) => g.rows).any((r) => r.id == id);
+    expect(has(groups, 'scroll'), isFalse);
+    for (final type in holderCardTypes) {
+      final fixed = <String, Object?>{
+        'type': type,
+        'cards': <Object?>[],
+        'grid_options': {'columns': 12, 'rows': 4},
+      };
+      final sized = cardSettings(context, fixed, h24: false);
+      expect(has(sized, 'scroll'), type != 'popup', reason: type);
+      if (type == 'popup') continue;
+      final scroll = row(sized, 'scroll');
+      expect(scroll.value, isFalse);
+      expect(scroll.apply!(true)['scroll'], isTrue);
+      expect(scroll.apply!(false).containsKey('scroll'), isFalse);
+    }
+    expect(
+      has(
+        cardSettings(context, {
+          'type': 'tile',
+          'grid_options': {'columns': 12, 'rows': 4},
+        }, h24: false),
+        'scroll',
+      ),
+      isFalse,
+    );
     final cards = row(groups, 'cards');
     expect(cards.options.single.$2, 'Tile · Desk');
     // A card added by its kind alone starts as Add card starts it.

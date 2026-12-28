@@ -14,6 +14,7 @@ import '../resized_image.dart';
 import '../video_surface.dart';
 import 'dashboard_cards.dart';
 import 'card_picture.dart';
+import 'scrolling_cards.dart';
 
 /// The width over the height a Picture entity card keeps, from Home
 /// Assistant's `aspect_ratio` ("16:9", "16x9", "4:3", or a height in
@@ -76,7 +77,8 @@ class _CameraCardState extends State<CameraCard> {
   // Scrolled into the view's viewport. A card out of it stops its video
   // a little after it leaves, so scrolling past does not restart it.
   bool _inView = true;
-  ScrollPosition? _scroll;
+  List<ScrollableState> _scrollers = const [];
+  List<ScrollPosition> _scrolls = const [];
   Timer? _leave;
 
   String? get _entity => widget.card.entity;
@@ -146,25 +148,34 @@ class _CameraCardState extends State<CameraCard> {
     // Offstage under a screensaver, the dashboard's tickers stop: so does
     // the video.
     _shown = TickerMode.valuesOf(context).enabled;
-    final scroll = Scrollable.maybeOf(context)?.position;
-    if (scroll != _scroll) {
-      _scroll?.removeListener(_checkView);
-      _scroll = scroll?..addListener(_checkView);
-    }
+    _unfollowScrolls();
+    _scrollers = scrollersAround(context);
+    _scrolls = [
+      for (final s in _scrollers) s.position..addListener(_checkView),
+    ];
     WidgetsBinding.instance.addPostFrameCallback((_) => _checkView());
     _follow();
   }
 
-  /// Whether the card is in its scroll view's viewport: in, it plays at
-  /// once, and out, it stops after 3 seconds.
+  void _unfollowScrolls() {
+    for (final s in _scrolls) {
+      s.removeListener(_checkView);
+    }
+  }
+
+  /// Whether the card is in the viewport of its view, and of a card that
+  /// scrolls it: in, it plays at once, and out, it stops after 3 seconds.
   void _checkView() {
     if (!mounted) return;
     final box = context.findRenderObject();
-    final port = Scrollable.maybeOf(context)?.context.findRenderObject();
-    if (box is! RenderBox || port is! RenderBox || !box.attached) return;
-    if (!port.attached) return;
-    final top = box.localToGlobal(Offset.zero, ancestor: port).dy;
-    final inView = top < port.size.height && top + box.size.height > 0;
+    if (box is! RenderBox || !box.attached || _scrollers.isEmpty) return;
+    var inView = true;
+    for (final s in _scrollers) {
+      final port = s.mounted ? s.context.findRenderObject() : null;
+      if (port is! RenderBox || !port.attached) return;
+      final top = box.localToGlobal(Offset.zero, ancestor: port).dy;
+      if (top >= port.size.height || top + box.size.height <= 0) inView = false;
+    }
     if (inView) {
       _leave?.cancel();
       _leave = null;
@@ -203,7 +214,7 @@ class _CameraCardState extends State<CameraCard> {
   @override
   void dispose() {
     widget.scope.manager.editor.removeListener(_follow);
-    _scroll?.removeListener(_checkView);
+    _unfollowScrolls();
     _leave?.cancel();
     _refresh?.cancel();
     _retry?.cancel();

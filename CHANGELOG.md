@@ -4,6 +4,9 @@ All notable changes to Kiosk Satellite are documented here. Full release notes f
 
 ## Unreleased
 
+### Added
+- **Scrolling inside Stack, Grid, Swipe and Tabs cards (#2180).** A long card made the whole view scroll and a Stack or Grid card with a set height cut off the cards that did not fit. **Scroll** under **Size** now scrolls them up and down inside the card while the rest of the view stays in place. It shows when **Fit to content** is off and is off by default, so existing dashboards look the same. The row of tabs of a Tabs card stays in place and a Swipe card scrolls each page on its own. To scroll a single card, such as a long Calendar card, put it in a Stack. See [Scrolling inside a card](https://github.com/jxlarrea/kiosk-satellite/blob/main/docs/native-dashboards.md#scrolling-inside-a-card).
+
 ### Changed
 - **Voice cleanup in KS-AEC and Noise suppression on by default.** KS-AEC now includes neural denoising, room dereverberation, 50/60 Hz mains hum removal and a 10 ms echo-immune neural voice activity detector (`ks_aec_v1_q8.ksaec` and `libks_aec.so`). **Noise suppression** under **Settings > Screen & Audio > Microphone settings** now controls that voice cleanup on the voice tap (Assist, Voice Match, realtime conversations, intercom calls, plugins and the RTSP stream), falling back to WebRTC's noise suppressor on the voice tap when AEC3 or raw capture runs instead. Because the wake word tap stays untouched, wake word detection, adaptive volume room-noise metering and acoustic clap detection do not change and an idle kiosk spends no extra CPU on denoising. **Noise suppression** is now on by default, migrates on once on upgrade and is available on the Kiosk Satellite Edition Echo Show and Echo Dot images as well. Turn it off to keep raw room ambience on RTSP streams or external DSP microphones. See [Noise Suppression](https://github.com/jxlarrea/kiosk-satellite/blob/main/docs/microphone.md#noise-suppression).
 

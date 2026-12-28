@@ -345,6 +345,7 @@
   "nativeDashboardsSize": "Méret",
   "nativeDashboardsWidth": "Szélesség",
   "nativeDashboardsRows": "Sorok",
+  "nativeDashboardsScroll": "Görgetés",
   "nativeDashboardsTap": "Koppintás",
   "nativeDashboardsMoreInfo": "További információ",
   "nativeDashboardsCustomAction": "Egyéni művelet",

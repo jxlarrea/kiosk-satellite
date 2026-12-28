@@ -345,6 +345,7 @@
   "nativeDashboardsSize": "Kích thước",
   "nativeDashboardsWidth": "Chiều rộng",
   "nativeDashboardsRows": "Số hàng",
+  "nativeDashboardsScroll": "Cuộn",
   "nativeDashboardsTap": "Chạm",
   "nativeDashboardsMoreInfo": "Thông tin chi tiết",
   "nativeDashboardsCustomAction": "Hành động tùy chỉnh",

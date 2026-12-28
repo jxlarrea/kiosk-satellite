@@ -33,6 +33,7 @@ import 'map_card.dart';
 import 'holder_cards.dart';
 import 'popup_card.dart';
 import 'popup_geometry.dart';
+import 'scrolling_cards.dart';
 import 'separator_card.dart';
 import 'vacuum_card.dart';
 import 'fan_card.dart';
@@ -795,7 +796,8 @@ class _InFrame extends InheritedWidget {
 /// Home Assistant's vertical-stack and horizontal-stack: its cards one
 /// under the other or side by side, where [stackLayout] puts them. With
 /// `frame`, they stand inside one card with no gaps, as the popular
-/// stack-in-card draws them. The editor shows every card of it, a
+/// stack-in-card draws them. With a height of its own and `scroll`, cards
+/// that do not fit scroll inside it. The editor shows every card of it, a
 /// dashboard only those whose visibility conditions are met.
 class StackCard extends StatelessWidget {
   const StackCard({super.key, required this.card, required this.scope});
@@ -812,26 +814,39 @@ class StackCard extends StatelessWidget {
   );
 
   Widget _build(BoxConstraints box, bool Function(Object? visibility)? shows) {
-    final laid = stackLayout(card, box.maxWidth, scope.metrics, shows: shows);
-    final body = Stack(
-      children: [
-        for (final (c, at) in laid.cards)
-          Positioned.fromRect(
-            rect: at,
-            // Inside one card a heading lines up with the cards'
-            // words, not with the frame's edge: its own room at its
-            // sides makes up the rest of the cards' padding.
-            child: card.framed && c.type == 'heading'
-                ? Padding(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: scope.metrics.pad - _headingSide,
-                    ),
-                    child: DashboardCardView(card: c, scope: scope),
-                  )
-                : DashboardCardView(card: c, scope: scope),
-          ),
-      ],
-    );
+    ({double height, Widget child}) cards() {
+      final laid = stackLayout(card, box.maxWidth, scope.metrics, shows: shows);
+      return (
+        height: laid.height,
+        child: Stack(
+          children: [
+            for (final (c, at) in laid.cards)
+              Positioned.fromRect(
+                rect: at,
+                // Inside one card a heading lines up with the cards'
+                // words, not with the frame's edge: its own room at its
+                // sides makes up the rest of the cards' padding.
+                child: card.framed && c.type == 'heading'
+                    ? Padding(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: scope.metrics.pad - _headingSide,
+                        ),
+                        child: DashboardCardView(card: c, scope: scope),
+                      )
+                    : DashboardCardView(card: c, scope: scope),
+              ),
+          ],
+        ),
+      );
+    }
+
+    final body = card.scrolls
+        ? ScrollingCards(
+            place: card.id,
+            sides: card.framed ? 0 : scope.metrics.sectionGap,
+            builder: cards,
+          )
+        : cards().child;
     if (!card.framed) return body;
     return CardShell(
       scope: scope,

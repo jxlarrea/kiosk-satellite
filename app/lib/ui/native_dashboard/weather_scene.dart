@@ -9,6 +9,7 @@ import 'package:flutter/scheduler.dart';
 import '../../managers/native_dashboards/entity_store.dart';
 import '../weather_mood_screensaver.dart';
 import 'glass_material.dart';
+import 'scrolling_cards.dart';
 
 /// The four skies of a [WeatherScene].
 enum SkyTime { dawn, day, dusk, night }
@@ -147,8 +148,8 @@ class _MovingSceneState extends State<_MovingScene> {
   Timer? _wait;
   int? _frame;
   Duration? _last;
-  ScrollableState? _scrollable;
-  ScrollPosition? _scroll;
+  List<ScrollableState> _scrollers = const [];
+  List<ScrollPosition> _scrolls = const [];
   bool _shown = false;
 
   /// What drawing the screen once has taken of late, in milliseconds.
@@ -157,12 +158,9 @@ class _MovingSceneState extends State<_MovingScene> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _scrollable = Scrollable.maybeOf(context);
-    final scroll = _scrollable?.position;
-    if (scroll != _scroll) {
-      _scroll?.removeListener(_resume);
-      _scroll = scroll?..addListener(_resume);
-    }
+    _unfollowScrolls();
+    _scrollers = scrollersAround(context);
+    _scrolls = [for (final s in _scrollers) s.position..addListener(_resume)];
     _show(TickerMode.valuesOf(context).enabled);
   }
 
@@ -180,11 +178,17 @@ class _MovingSceneState extends State<_MovingScene> {
   /// Where it is now is known a frame later, when [_step] looks.
   void _resume() => _show(TickerMode.valuesOf(context).enabled);
 
-  /// Whether any of the scene is inside the view that scrolls it.
-  bool get _inSight {
-    final scrollable = _scrollable;
-    if (scrollable == null || !scrollable.mounted) return true;
-    final view = scrollable.context.findRenderObject();
+  void _unfollowScrolls() {
+    for (final s in _scrolls) {
+      s.removeListener(_resume);
+    }
+  }
+
+  /// Whether any of the scene is inside the view that scrolls it, and
+  /// inside a card that does.
+  bool get _inSight => _scrollers.every((s) {
+    if (!s.mounted) return true;
+    final view = s.context.findRenderObject();
     final box = context.findRenderObject();
     if (view is! RenderBox || box is! RenderBox) return true;
     return (Offset.zero & view.size).overlaps(
@@ -193,7 +197,7 @@ class _MovingSceneState extends State<_MovingScene> {
         Offset.zero & box.size,
       ),
     );
-  }
+  });
 
   @override
   void didUpdateWidget(_MovingScene old) {
@@ -209,7 +213,7 @@ class _MovingSceneState extends State<_MovingScene> {
   @override
   void dispose() {
     if (_shown) _stop();
-    _scroll?.removeListener(_resume);
+    _unfollowScrolls();
     _painter.dispose();
     _seconds.dispose();
     super.dispose();

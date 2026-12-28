@@ -51,6 +51,22 @@ class CompassClaimTouches extends StatelessWidget {
   );
 }
 
+/// Keeps every up and down drag that scrolls inside [child] from Compass, at
+/// its top and its bottom too. Past the end of a page such a drag moves
+/// Compass, but a card that scrolls is only a part of the page, so reaching
+/// its end is not asking for the next one.
+class CompassKeepsScroll extends StatelessWidget {
+  const CompassKeepsScroll({super.key, required this.child});
+
+  final Widget child;
+
+  static bool around(BuildContext? context) =>
+      context?.findAncestorWidgetOfExactType<CompassKeepsScroll>() != null;
+
+  @override
+  Widget build(BuildContext context) => child;
+}
+
 /// Whether a Compass swipe is under a finger or settling. The dashboard
 /// carousel is a gesture recognizer on a native dashboard and Compass reads
 /// the raw touches, so the carousel is told here that a drag is Compass's:

@@ -12,6 +12,7 @@ import '../mdi_icon.dart';
 import 'dashboard_cards.dart';
 import 'dashboard_layout.dart';
 import 'dashboard_theme.dart';
+import 'scrolling_cards.dart';
 
 /// Whether a Swipe card keeps a row for its page dots under its cards.
 bool _dotsBelow(DashboardCard card) =>
@@ -284,7 +285,8 @@ class _Dots extends StatelessWidget {
 /// page that also turns to it, under them or in the heading above. `autoplay` turns the pages on
 /// its own every that many seconds, back to the first after the last.
 /// With `loop` a swipe past the last page goes on to the first, and one
-/// back from the first to the last.
+/// back from the first to the last. With a height of its own and `scroll`,
+/// a page taller than it scrolls up and down.
 class SwipeCard extends StatefulWidget {
   const SwipeCard({super.key, required this.card, required this.scope});
 
@@ -396,6 +398,16 @@ class _SwipeCardState extends State<SwipeCard> {
     });
   }
 
+  /// A page scrolled up or down by hand is being read: the wait for the
+  /// next one starts over.
+  bool _pageScrolled(ScrollNotification n) {
+    if (n.metrics.axis == Axis.vertical &&
+        (n is ScrollStartNotification || n is ScrollEndNotification)) {
+      _arm();
+    }
+    return false;
+  }
+
   @override
   void dispose() {
     _autoplay?.cancel();
@@ -439,36 +451,49 @@ class _SwipeCardState extends State<SwipeCard> {
             Expanded(
               // A swipe on it turns the page, never a Compass swipe.
               child: CompassClaimTouches(
-                child: PageView.builder(
-                  key: ObjectKey(_pages),
-                  controller: _pages,
-                  // A looping card has no last page. One page alone has
-                  // nothing to turn to.
-                  itemCount: loops ? null : pages.length,
-                  physics: loops && pages.length < 2
-                      ? const NeverScrollableScrollPhysics()
-                      : null,
-                  onPageChanged: (i) {
-                    setState(() {
-                      _at = i;
-                      _page = loops ? (i - _first) % _count : i;
-                    });
-                    _shared?.page.value = _page;
-                    _arm();
-                  },
-                  itemBuilder: (context, i) {
-                    final page = pages[loops ? (i - _first) % pages.length : i];
-                    return Align(
-                      alignment: Alignment.topCenter,
-                      child: SizedBox(
-                        height: math.min(
-                          stackedHeight(page, width, m),
-                          box.maxHeight,
+                child: NotificationListener<ScrollNotification>(
+                  onNotification: _pageScrolled,
+                  child: PageView.builder(
+                    key: ObjectKey(_pages),
+                    controller: _pages,
+                    // A looping card has no last page. One page alone has
+                    // nothing to turn to.
+                    itemCount: loops ? null : pages.length,
+                    physics: loops && pages.length < 2
+                        ? const NeverScrollableScrollPhysics()
+                        : null,
+                    onPageChanged: (i) {
+                      setState(() {
+                        _at = i;
+                        _page = loops ? (i - _first) % _count : i;
+                      });
+                      _shared?.page.value = _page;
+                      _arm();
+                    },
+                    itemBuilder: (context, i) {
+                      final page =
+                          pages[loops ? (i - _first) % pages.length : i];
+                      if (widget.card.scrolls) {
+                        return ScrollingCards(
+                          place: 'page-${page.id}',
+                          builder: () => (
+                            height: stackedHeight(page, width, m),
+                            child: DashboardCardView(card: page, scope: scope),
+                          ),
+                        );
+                      }
+                      return Align(
+                        alignment: Alignment.topCenter,
+                        child: SizedBox(
+                          height: math.min(
+                            stackedHeight(page, width, m),
+                            box.maxHeight,
+                          ),
+                          child: DashboardCardView(card: page, scope: scope),
                         ),
-                        child: DashboardCardView(card: page, scope: scope),
-                      ),
-                    );
-                  },
+                      );
+                    },
+                  ),
                 ),
               ),
             ),
@@ -498,7 +523,8 @@ class _SwipeCardState extends State<SwipeCard> {
 /// one card, such as a stack of several, named by its `tab_name` and
 /// `tab_icon`. It opens on `default_tab`, the first unless set. The tabs
 /// stand at the start of their row, or in its middle or at its end as
-/// `alignment` says, and scroll sideways when they do not fit.
+/// `alignment` says, and scroll sideways when they do not fit. With a
+/// height of its own and `scroll`, a taller tab's card scrolls under them.
 class TabsCard extends StatefulWidget {
   const TabsCard({super.key, required this.card, required this.scope});
 
@@ -531,9 +557,11 @@ class _TabsCardState extends State<TabsCard> {
     if (tabs.isEmpty) return const SizedBox.shrink();
     final at = _tab.clamp(0, tabs.length - 1);
     final bar = tabBarHeight(m);
+    final scrolls = widget.card.scrolls;
     return LayoutBuilder(
       builder: (context, box) {
         final card = tabs[at];
+        final room = math.max(0.0, box.maxHeight - bar - m.gap);
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -579,10 +607,9 @@ class _TabsCardState extends State<TabsCard> {
               child: Align(
                 alignment: Alignment.topCenter,
                 child: SizedBox(
-                  height: math.min(
-                    stackedHeight(card, box.maxWidth, m),
-                    math.max(0.0, box.maxHeight - bar - m.gap),
-                  ),
+                  height: scrolls
+                      ? room
+                      : math.min(stackedHeight(card, box.maxWidth, m), room),
                   child: AnimatedSwitcher(
                     duration: const Duration(milliseconds: 180),
                     // As tall as the tab's card is set to be: a card that
@@ -594,7 +621,19 @@ class _TabsCardState extends State<TabsCard> {
                     ),
                     child: KeyedSubtree(
                       key: ValueKey(card.id),
-                      child: DashboardCardView(card: card, scope: scope),
+                      child: scrolls
+                          ? ScrollingCards(
+                              place: 'tab-${card.id}',
+                              sides: m.sectionGap,
+                              builder: () => (
+                                height: stackedHeight(card, box.maxWidth, m),
+                                child: DashboardCardView(
+                                  card: card,
+                                  scope: scope,
+                                ),
+                              ),
+                            )
+                          : DashboardCardView(card: card, scope: scope),
                     ),
                   ),
                 ),

@@ -345,6 +345,7 @@
   "nativeDashboardsSize": "Tamaño",
   "nativeDashboardsWidth": "Ancho",
   "nativeDashboardsRows": "Filas",
+  "nativeDashboardsScroll": "Desplazamiento",
   "nativeDashboardsTap": "Toque",
   "nativeDashboardsMoreInfo": "Más información",
   "nativeDashboardsCustomAction": "Acción personalizada",

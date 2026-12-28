@@ -345,6 +345,7 @@
   "nativeDashboardsSize": "Rozmiar",
   "nativeDashboardsWidth": "Szerokość",
   "nativeDashboardsRows": "Wiersze",
+  "nativeDashboardsScroll": "Przewijanie",
   "nativeDashboardsTap": "Dotknięcie",
   "nativeDashboardsMoreInfo": "Więcej informacji",
   "nativeDashboardsCustomAction": "Własna akcja",

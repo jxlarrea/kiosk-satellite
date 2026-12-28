@@ -799,6 +799,36 @@ A dashboard with Home Assistant's `vertical-stack` and `horizontal-stack` cards 
 
 A **Grid** keeps several cards together in rows, as Home Assistant's grid card does. **Columns** sets how many stand side by side, from 1 to 6, and it starts at 3. The cards fill the rows in order, each column is the same width and each row is as tall as its tallest card. **Square cells** makes every cell as tall as it is wide instead, as Home Assistant's grid is by default. It suits cards that fill their cell, such as a Button, a Gauge or a Picture card, and it is off unless you turn it on. Use it for a grid of cards on a tab of a Tabs card or on a page of a Swipe card. Its **Cards** list works as a stack's does. A grid holds plain cards only, so it cannot hold a stack or another grid, and a stack cannot hold a grid.
 
+### Scrolling inside a card
+
+A Stack, Grid, Swipe or Tabs card is as tall as its cards by default, so a long list makes the whole view scroll. To keep the rest of the view in place, give the card a set height and scroll its cards inside it:
+
+1. Open the card's settings and turn off **Fit to content** under **Size**.
+2. Set **Rows** to the height you want.
+3. Turn on **Scroll**.
+
+To scroll a single card, such as a long Calendar card, put it in a Stack first. A heading above the stack stays in place.
+
+- With **Show as one card**, the frame of the stack stays still and the cards scroll inside it.
+- On a Tabs card the row of tabs stays in place and each tab scrolls on its own.
+- On a Swipe card each page scrolls up and down and a sideways swipe still turns the page. **Auto advance** starts its wait over when you scroll a page.
+- A drag inside the card does not scroll the view or move Compass, even at the top or the bottom of its cards. If all the cards fit, there is nothing to scroll and the drag works as it does on any other card.
+- Without **Scroll**, a Stack or a Grid cuts off the cards that do not fit.
+
+In a dashboard's code the key is `scroll: true`, and it needs a number of `rows` under `grid_options`:
+
+```yaml
+type: vertical-stack
+scroll: true
+grid_options:
+  columns: 12
+  rows: 8
+cards:
+  - type: calendar
+```
+
+A popup scrolls on its own and has no **Scroll** setting.
+
 ### Profile switcher
 
 A **Profile switcher** card under **Controls** shows who is active on the kiosk and switches between the profiles set up under [Users & Roles](users.md). Its **Layout** picks how:
@@ -1146,7 +1176,7 @@ Turn on **Enable dashboard carousel** to move between a dashboard's views with a
 
 - The views are in the order they have in the dashboard. A view hidden by its [visibility](#visibility) conditions is skipped.
 - Docks stay where they are while the views slide. A Navigation card highlights the view on screen after a swipe and its buttons still go straight to a view.
-- A swipe that starts on a slider, a media player's seek or volume bar, a dial, a map, a Swipe card or a row that scrolls inside a card stays with that control.
+- A swipe that starts on a slider, a media player's seek or volume bar, a dial, a map, a Swipe card or a row that scrolls inside a card stays with that control. With **Vertical**, so does one inside a card that [scrolls its cards](#scrolling-inside-a-card).
 - With **Vertical**, a view taller than the screen scrolls first. Swipe up at its bottom for the next view and swipe down at its top for the previous one.
 - Swipes wait in edit mode and while a popup, a more info dialog or a confirmation is open.
 

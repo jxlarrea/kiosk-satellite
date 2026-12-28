@@ -345,6 +345,7 @@
   "nativeDashboardsSize": "Размер",
   "nativeDashboardsWidth": "Ширина",
   "nativeDashboardsRows": "Строки",
+  "nativeDashboardsScroll": "Прокрутка",
   "nativeDashboardsTap": "Касание",
   "nativeDashboardsMoreInfo": "Подробнее",
   "nativeDashboardsCustomAction": "Своё действие",

@@ -2,9 +2,12 @@ import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
+
+import 'scrolling_cards.dart';
 
 /// The glass shader, the one that blurs the picture it frosts with, and
 /// whether offscreen pictures reach them upside down, which Impeller does
@@ -441,6 +444,7 @@ class _GlassBodyState extends State<GlassBody> {
     if (plate == null || shader == null) {
       return DecoratedBox(decoration: widget.fallback, child: content);
     }
+    final scrollers = scrollersAround(context);
     return Stack(
       fit: StackFit.passthrough,
       children: [
@@ -450,8 +454,10 @@ class _GlassBodyState extends State<GlassBody> {
               plate: plate,
               shader: shader,
               flipped: _loaded!.flipped,
-              // The view the card scrolls in: the glass follows it.
-              scroll: Scrollable.maybeOf(context)?.position,
+              // What the card scrolls in, its view or a card that scrolls
+              // its own, and what that scrolls in: the glass follows them.
+              scroll: scrollers.firstOrNull?.position,
+              outer: [for (final s in scrollers.skip(1)) s.position],
               radius: widget.radius,
               tint: widget.tint,
               frost: widget.frost,
@@ -510,6 +516,7 @@ class _GlassPane extends LeafRenderObjectWidget {
     required this.shader,
     required this.flipped,
     required this.scroll,
+    required this.outer,
     required this.radius,
     required this.tint,
     required this.frost,
@@ -522,6 +529,7 @@ class _GlassPane extends LeafRenderObjectWidget {
   final ui.FragmentShader shader;
   final bool flipped;
   final ScrollPosition? scroll;
+  final List<ScrollPosition> outer;
   final BorderRadius radius;
   final double frost, ratio;
   final Color tint;
@@ -534,6 +542,7 @@ class _GlassPane extends LeafRenderObjectWidget {
     shader,
     flipped,
     scroll,
+    outer,
     radius,
     tint,
     frost,
@@ -548,6 +557,7 @@ class _GlassPane extends LeafRenderObjectWidget {
     ..shader = shader
     ..flipped = flipped
     ..scroll = scroll
+    ..outer = outer
     ..radius = radius
     ..tint = tint
     ..frost = frost
@@ -565,6 +575,7 @@ class _RenderGlassPane extends RenderBox {
     this._shader,
     this._flipped,
     this._scroll,
+    this._outer,
     this._radius,
     this._tint,
     this._frost,
@@ -577,6 +588,7 @@ class _RenderGlassPane extends RenderBox {
   ui.FragmentShader _shader;
   bool _flipped;
   ScrollPosition? _scroll;
+  List<ScrollPosition> _outer;
   BorderRadius _radius;
   double _frost, _ratio;
   Color _tint;
@@ -605,12 +617,26 @@ class _RenderGlassPane extends RenderBox {
     markNeedsPaint();
   }
 
+  set outer(List<ScrollPosition> value) {
+    if (listEquals(value, _outer)) return;
+    if (attached) _unfollow();
+    _outer = value;
+    if (attached) _follow();
+    markNeedsPaint();
+  }
+
   void _follow() {
+    for (final o in _outer) {
+      o.addListener(_outerScrolled);
+    }
     _scroll?.addListener(_scrolled);
     _scroll?.isScrollingNotifier.addListener(_scrollEnded);
   }
 
   void _unfollow() {
+    for (final o in _outer) {
+      o.removeListener(_outerScrolled);
+    }
     _scroll?.removeListener(_scrolled);
     _scroll?.isScrollingNotifier.removeListener(_scrollEnded);
   }
@@ -675,6 +701,18 @@ class _RenderGlassPane extends RenderBox {
     final onlyScrolled = _clean || _onlyScrolled;
     markNeedsPaint();
     _onlyScrolled = onlyScrolled;
+  }
+
+  /// What the card's own scroller is in scrolled, such as the view of a
+  /// card that scrolls its cards: the pane's place is found again, unless
+  /// it was out of the pictures and still is.
+  void _outerScrolled() {
+    final source = _plate.source, was = _placed;
+    if (source != null && was != null) {
+      final seen = Offset.zero & source.size, now = _place();
+      if (now != null && !seen.overlaps(was) && !seen.overlaps(now)) return;
+    }
+    markNeedsPaint();
   }
 
   set shader(ui.FragmentShader value) {

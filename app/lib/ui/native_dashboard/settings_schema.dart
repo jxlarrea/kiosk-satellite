@@ -4349,6 +4349,16 @@ List<SettingGroup> cardSettings(
             parent: fits ? 'fit' : null,
             apply: (v) => withGrid(card, grid.columns, v as int),
           ),
+        // What a card that holds others does with the ones it has no room
+        // for: a card as tall as its cards has none of them.
+        if (holds && !auto)
+          toggle(
+            'scroll',
+            l.nativeDashboardsScroll,
+            on: card['scroll'] == true,
+            store: (v) => v ? true : null,
+            parent: 'fit',
+          ),
         // The card's own Text scale, in place of its view's. Default
         // writes nothing, so the card follows its view. A Picture card
         // has no words to size.

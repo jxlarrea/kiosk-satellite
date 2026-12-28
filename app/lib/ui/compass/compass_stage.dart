@@ -220,8 +220,7 @@ class _CompassGestureLayerState extends State<CompassGestureLayer>
         _gaveUp) {
       return;
     }
-    if (!ctrl.currentView.isDashboard &&
-        !ctrl.expectsPageHintSince(_downAt)) {
+    if (!ctrl.currentView.isDashboard && !ctrl.expectsPageHintSince(_downAt)) {
       return;
     }
     final hint = ctrl.pageHintSince(_downAt);
@@ -579,7 +578,7 @@ class _CompassGestureLayerState extends State<CompassGestureLayer>
   /// touchSlop, so horizontal scrollers and non-edge vertical drags claim the
   /// touch there before [_decide] runs on the same event. Vertical scrollers
   /// at their top or bottom edge stay free so pulling past the edge still
-  /// moves Compass.
+  /// moves Compass, except those of a card ([CompassKeepsScroll]).
   bool _onScroll(ScrollNotification n) {
     if (_pointer == null || _twoFinger || _model != null) return false;
     if (n is ScrollStartNotification && n.dragDetails != null) {
@@ -591,8 +590,9 @@ class _CompassGestureLayerState extends State<CompassGestureLayer>
             ? n.metrics.extentAfter
             : n.metrics.extentBefore;
         final after = reversed ? n.metrics.extentBefore : n.metrics.extentAfter;
-        if (before > 0.5) _scrollTakesUp = true;
-        if (after > 0.5) _scrollTakesDown = true;
+        final keeps = CompassKeepsScroll.around(n.context);
+        if (keeps || before > 0.5) _scrollTakesUp = true;
+        if (keeps || after > 0.5) _scrollTakesDown = true;
       }
     } else if (n is ScrollUpdateNotification) {
       final delta = n.scrollDelta ?? 0;

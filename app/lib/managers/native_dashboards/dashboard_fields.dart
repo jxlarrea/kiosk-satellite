@@ -1027,28 +1027,33 @@ final Map<String, Map<String, Field>> cardFields = {
     'show_dots': _flag,
     'dots_position': Field('s', values: ['below', 'heading']),
     'loop': _flag,
+    'scroll': _flag,
     'icon_scale': _ownIconScale,
   },
   'tabs': const {
     'cards': Field('l'),
     'default_tab': Field('i', min: 0),
     'alignment': _ends,
+    'scroll': _flag,
     'icon_scale': _ownIconScale,
   },
   'grid': const {
     'cards': Field('l'),
     'columns': Field('i', min: 1, max: 6),
     'square': _flag,
+    'scroll': _flag,
     'icon_scale': _ownIconScale,
   },
   'vertical-stack': const {
     'cards': Field('l'),
     'frame': _flag,
+    'scroll': _flag,
     'icon_scale': _ownIconScale,
   },
   'horizontal-stack': const {
     'cards': Field('l'),
     'frame': _flag,
+    'scroll': _flag,
     'icon_scale': _ownIconScale,
   },
   'navigation': const {

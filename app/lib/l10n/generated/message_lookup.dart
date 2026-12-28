@@ -3995,6 +3995,7 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'nativeDashboardsSize': (s) => s.nativeDashboardsSize,
   'nativeDashboardsWidth': (s) => s.nativeDashboardsWidth,
   'nativeDashboardsRows': (s) => s.nativeDashboardsRows,
+  'nativeDashboardsScroll': (s) => s.nativeDashboardsScroll,
   'nativeDashboardsTap': (s) => s.nativeDashboardsTap,
   'nativeDashboardsMoreInfo': (s) => s.nativeDashboardsMoreInfo,
   'nativeDashboardsCustomAction': (s) => s.nativeDashboardsCustomAction,

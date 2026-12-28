@@ -829,6 +829,12 @@ class DashboardCard {
   /// between them.
   bool get framed => isStack && config['frame'] == true;
 
+  /// Whether the card's cards scroll inside it where they are taller than
+  /// it, from its `scroll`. Only with a height of its own: a card as tall
+  /// as its cards has nothing to scroll, and a popup scrolls on its own.
+  bool get scrolls =>
+      holds && !isPopup && config['scroll'] == true && !autoHeight;
+
   /// Whether a Grid card's cells are as tall as they are wide, from its
   /// `square`. Only `true` makes them so. Home Assistant's own grid card
   /// is square unless it says otherwise, and a grid here is not, since

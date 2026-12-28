@@ -525,6 +525,7 @@ final _samples = <String, Map<String, Object?>>{
   },
   'swipe': {
     'icon_scale': 150,
+    'scroll': true,
     'cards': [
       {'type': 'tile', 'entity': 'light.a'},
       {'type': 'clock'},
@@ -536,6 +537,7 @@ final _samples = <String, Map<String, Object?>>{
   },
   'tabs': {
     'icon_scale': 150,
+    'scroll': true,
     'cards': [
       {'type': 'tile', 'entity': 'light.a', 'tab_name': 'One'},
       {'type': 'clock', 'tab_icon': 'mdi:clock'},
@@ -545,6 +547,7 @@ final _samples = <String, Map<String, Object?>>{
   },
   'grid': {
     'icon_scale': 150,
+    'scroll': true,
     'cards': [
       {'type': 'tile', 'entity': 'light.a'},
       {'type': 'clock'},
@@ -555,6 +558,7 @@ final _samples = <String, Map<String, Object?>>{
   },
   'vertical-stack': {
     'icon_scale': 150,
+    'scroll': true,
     'cards': [
       {'type': 'tile', 'entity': 'light.a'},
       {'type': 'clock'},
@@ -563,6 +567,7 @@ final _samples = <String, Map<String, Object?>>{
   },
   'horizontal-stack': {
     'icon_scale': 150,
+    'scroll': true,
     'cards': [
       {'type': 'tile', 'entity': 'light.a'},
       {'type': 'clock'},

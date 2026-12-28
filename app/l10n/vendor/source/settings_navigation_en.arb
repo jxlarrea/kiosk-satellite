@@ -4259,6 +4259,19 @@
       "remoteAdmin": []
     }
   },
+  "nativeDashboardsScroll": "Scroll",
+  "@nativeDashboardsScroll": {
+    "context": "Native Dashboards:Editor",
+    "description": "Stack, Grid, Swipe and Tabs card setting, a switch under Rows, shown when the card has a set height: cards that do not fit in that height scroll up and down inside the card instead of being cut off.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
   "nativeDashboardsTap": "Tap",
   "@nativeDashboardsTap": {
     "context": "Native Dashboards:Editor",

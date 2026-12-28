@@ -345,6 +345,7 @@
   "nativeDashboardsSize": "Größe",
   "nativeDashboardsWidth": "Breite",
   "nativeDashboardsRows": "Zeilen",
+  "nativeDashboardsScroll": "Scrollen",
   "nativeDashboardsTap": "Tippen",
   "nativeDashboardsMoreInfo": "Weitere Infos",
   "nativeDashboardsCustomAction": "Eigene Aktion",

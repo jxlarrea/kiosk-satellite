@@ -3917,6 +3917,7 @@ class UiStrings {
   String get nativeDashboardsSize => _msg('nativeDashboardsSize');
   String get nativeDashboardsWidth => _msg('nativeDashboardsWidth');
   String get nativeDashboardsRows => _msg('nativeDashboardsRows');
+  String get nativeDashboardsScroll => _msg('nativeDashboardsScroll');
   String get nativeDashboardsTap => _msg('nativeDashboardsTap');
   String get nativeDashboardsMoreInfo => _msg('nativeDashboardsMoreInfo');
   String get nativeDashboardsCustomAction => _msg('nativeDashboardsCustomAction');

@@ -38500,5 +38500,11 @@
     "translation": "215a6525fd6930c404d87de28a8514ca9617b2f45df3cdf7c1564494d4dc1e9d",
     "author": "Xavier Larrea",
     "ownerAuthored": true
+  },
+  "nativeDashboardsScroll": {
+    "source": "45f4303def88f6851553130d53f6333c33915c9bce6d7d193ac5adc62bdc0886",
+    "translation": "6a20451e1cb1517045243fd5826aaa623e6d4f1fe48c52cb7b255f9196de6c46",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
   }
 }
