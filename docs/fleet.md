@@ -188,7 +188,7 @@ Certain settings remain unique to each kiosk regardless of the profile configura
 | Identity | `device.name`, `device.hostname`, `esphome.node_name`, `esphome.mac_override`, `esphome.real_mac`, `btproxy.key`, `sendspin.client_id`, `sendspin.identity_state`, `sendspin.require_pairing`, `sendspin.local_player_name`, `airplay.name` |
 | Shizuku | `shizuku.install_updates` |
 | Interface language | `ui.language` |
-| Remote admin & fleet | `remote.enabled`, `remote.port`, `remote.tls`, `remote.password`, `remote.fleet_discovery`, `remote.admin_url`, `fleet.*` |
+| Remote admin & fleet | `remote.enabled`, `remote.port`, `remote.tls`, `remote.password`, `remote.fleet_discovery`, `remote.admin_url`, `remote.prefer_vpn`, `fleet.*` |
 | Battery Saver Mode | `battery_saver.enabled`, `battery_saver.disable_when_plugged`, `battery_saver.plugged_min_level`, `battery_saver.multicast_lock`, `battery_saver.wifi_lock`, `battery_saver.cpu_lock`, `battery_saver.audio_lock`, `battery_saver.bluetooth_scan`, `battery_saver.location`, `battery_saver.webview`, `battery_saver.camera`, `battery_saver.esphome` |
 | Intercom encryption, hang up button, call buttons and camera on auto answer | `intercom.tls`, `intercom.hangup_key`, `intercom.hangup_key_ringing`, `intercom.call_buttons`, `intercom.auto_answer_camera` |
 | Alarms | `alarms.list`, `alarms.runtime` |
@@ -211,7 +211,7 @@ Certain settings remain unique to each kiosk regardless of the profile configura
 | Realtime talk over sensitivity | `voice.realtime_talk_over_sensitivity` |
 | Wake words this kiosk listens for | `voice.wake_words`, `voice.pending_selects` |
 | Companion screens | `voice.companion_mode`, `voice.companion_of`, `voice.companion_invite`, `voice.companion_screens` |
-| Local state | `voice.timer_position`, `voice.dock_position`, `voice.realtime_openai_validated`, `voice.realtime_xai_validated`, `voice.realtime_gemini_validated`, `voice.realtime_vercel_validated`, `screensaver.saved_brightness`, `screensaver.immich_validated`, `sendspin.player_active`, `sendspin.player_pos`, `sendspin.sonos_hosts` |
+| Local state | `voice.timer_position`, `voice.dock_position`, `voice.realtime_openai_validated`, `voice.realtime_xai_validated`, `voice.realtime_gemini_validated`, `voice.realtime_vercel_validated`, `screensaver.saved_brightness`, `screensaver.immich_validated`, `sendspin.player_active`, `sendspin.player_pos`, `sendspin.sonos_hosts`, `ground_control.last_backup_at` |
 
 Plugins sync only through a profile's **Plugins** row (see [Plugins](#plugins)). Plugin entity exclusions stay local even when ordinary ESPHome exclusions are synced, and the **Enable Plugins** master switch stays on each kiosk.
 

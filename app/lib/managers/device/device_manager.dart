@@ -790,7 +790,10 @@ class DeviceManager extends Manager {
     InternetAddressType type,
   ) async {
     try {
-      return await listAddresses(type);
+      return await listAddresses(
+        type,
+        preferVpn: _settings.get(defs.remotePreferVpn),
+      );
     } catch (e) {
       log.warn(name, 'addressesByInterface failed: $e');
       return const {};
@@ -810,7 +813,7 @@ class DeviceManager extends Manager {
   /// to visit, or null (e.g. no network). See [lanIpv4].
   Future<String?> ipAddress() async {
     try {
-      return await lanIpv4();
+      return await lanIpv4(preferVpn: _settings.get(defs.remotePreferVpn));
     } catch (e) {
       log.warn(name, 'ipAddress failed: $e');
       return null;

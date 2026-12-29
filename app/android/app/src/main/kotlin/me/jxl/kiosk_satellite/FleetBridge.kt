@@ -51,6 +51,7 @@ class FleetBridge(context: Context, messenger: BinaryMessenger) {
                         tls = call.argument<Boolean>("tls") ?: false,
                         dnsName = call.argument<String>("dnsName") ?: "",
                         adminUrl = call.argument<String>("adminUrl") ?: "",
+                        preferVpn = call.argument<Boolean>("preferVpn") ?: false,
                     )
                     result.success(null)
                 }

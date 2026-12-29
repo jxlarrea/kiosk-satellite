@@ -744,4 +744,53 @@ void main() {
       );
     });
   });
+
+  group('VPN and alternate addresses (issue #2229)', () {
+    test('forwards preferVpn to native discovery when enabled', () async {
+      await build({...serving, 'ks.remote.prefer_vpn': true});
+      final start = calls.lastWhere((c) => c.method == 'start');
+      expect((start.arguments as Map)['preferVpn'], isTrue);
+
+      calls.clear();
+      await settings.set(defs.remotePreferVpn, false);
+      await pump();
+      final updated = calls.lastWhere((c) => c.method == 'start');
+      expect((updated.arguments as Map).containsKey('preferVpn'), isFalse);
+    });
+
+    test('merges saved VPN fallback addresses with fresh mDNS discovery', () async {
+      final followers = [
+        {
+          'id': 'phone',
+          'name': 'Mobile',
+          'version': '2026.12.44',
+          'address': '10.8.0.20',
+          'port': 2324,
+          'token': 'tok-phone',
+        },
+      ];
+      await build({
+        ...serving,
+        'ks.fleet.leader': true,
+        'ks.fleet.followers': jsonEncode(followers),
+      });
+      snapshot = {
+        'self': self,
+        'peers': [
+          {
+            'id': 'phone',
+            'name': 'Mobile',
+            'version': '2026.12.44',
+            'address': '192.168.1.88',
+            'port': 2324,
+          },
+        ],
+      };
+      final r = await commands.execute('fleet', const {});
+      final devices = (r.data as Map)['devices'] as List;
+      final phone = devices.cast<Map>().singleWhere((d) => d['id'] == 'phone');
+      expect(phone['address'], '192.168.1.88');
+      expect(phone['addresses'], ['192.168.1.88', '10.8.0.20']);
+    });
+  });
 }

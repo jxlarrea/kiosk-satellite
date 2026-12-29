@@ -115,5 +115,38 @@ void main() {
       });
       expect(ordered.keys, ['vgate0', 'wlan0']);
     });
+
+    test('Prefer VPN address puts tun0 ahead of wlan0 while vgate0 still trails', () {
+      final ordered = orderInterfaces(
+        const {
+          'vgate0': ['172.30.254.128'],
+          'wlan0': ['192.168.1.50'],
+          'tun0': ['10.8.0.20'],
+        },
+        preferred: const ['tun0', 'wlan0'],
+        last: const ['vgate0'],
+      );
+      expect(ordered.keys, ['tun0', 'wlan0', 'vgate0']);
+      expect(
+        summarizeIpFamily(ordered, preferGlobal: false).primary,
+        '10.8.0.20',
+      );
+      expect(routableIpv4Addresses(ordered), [
+        '10.8.0.20',
+        '192.168.1.50',
+        '172.30.254.128',
+      ]);
+    });
+
+    test('routableIpv4Addresses filters loopback and link-local addresses', () {
+      expect(
+        routableIpv4Addresses(const {
+          'tun0': ['100.64.0.20'],
+          'wlan0': ['169.254.10.2', '192.168.1.50'],
+          'lo': ['127.0.0.1', '0.0.0.0'],
+        }),
+        ['100.64.0.20', '192.168.1.50'],
+      );
+    });
   });
 }

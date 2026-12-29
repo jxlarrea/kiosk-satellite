@@ -1,7 +1,7 @@
 {
   "schema": 2,
   "repository": "https://github.com/jxlarrea/kiosk-satellite",
-  "revision": "3a5d90f93eab18f68abf0d60d19f4f266096b759",
+  "revision": "1976f37f5885c5e62de63e1e7d45a0548431ff0b",
   "workingTree": true,
   "files": {
     "about_identity_en.arb": "105c33eabf80f0c8400aef2be6f882b335a5311a59bd79f8de35e0162b18a32a",
@@ -93,7 +93,7 @@
     "settings_device_en.arb": "a553d5579e4b607672cfb7b32c7641b25d6d6bfef983c2cd39ee9c785e8370d1",
     "settings_device_information_en.arb": "3d093e9af968fbe85339f29aacb1813093add8295af51f8374026d7afed47d42",
     "settings_device_permissions_en.arb": "2d70e51f6923c66fa8572be7074d3cda3e795cf403fb01a9ea8c1055136e39bc",
-    "settings_device_remote_administration_en.arb": "c3881e729e892cf7e352ee2521ae015b335f9e1f3e79b2ce39d08542d359ab81",
+    "settings_device_remote_administration_en.arb": "6e023752274dd1c9c0be8cb55baf109ea5808b2dc09b9d49ca11e9840e8a8fb4",
     "settings_device_service_en.arb": "da7ef8a17474d17b19d3022d8bfd577ff329395cd3364effa8ca36d1e621ae14",
     "settings_device_shizuku_en.arb": "2eab0a356c923add16fc6a3b027cd8432ef35b1b9c499b1f4e6b7a98b01acdfe",
     "settings_device_tls_en.arb": "5724e5c5e6e027e7926f98e82d71b81b56055b2bb4978b40a64514a4e4e59bb1",

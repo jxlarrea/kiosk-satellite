@@ -22,5 +22,7 @@
   "deviceServerStopped": "El servidor no está en ejecución.",
   "devicePortError": "No se pudo escuchar en el puerto {port}: {error}",
   "settingRemoteTlsTitle": "Usar HTTPS",
-  "settingRemoteTlsDescription": "Cifra la administración remota, la API y WebSocket. El navegador puede pedirte que aceptes el certificado del dispositivo."
+  "settingRemoteTlsDescription": "Cifra la administración remota, la API y WebSocket. El navegador puede pedirte que aceptes el certificado del dispositivo.",
+  "settingRemotePreferVpnTitle": "Preferir dirección VPN",
+  "settingRemotePreferVpnDescription": "Anuncia la dirección del túnel VPN activo como la dirección IPv4 principal para Administración remota, Gestión de flotas y Home Assistant."
 }

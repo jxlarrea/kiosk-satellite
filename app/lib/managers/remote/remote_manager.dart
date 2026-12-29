@@ -862,7 +862,10 @@ class RemoteManager extends Manager {
       case ('POST', 'api/fleet/roster'):
         final body = await _body(request);
         if (body == null) return _json(400, {'error': 'invalid JSON'});
-        final r = await commands.execute('fleetRosterReceived', body);
+        final r = await commands.execute('fleetRosterReceived', {
+          ...body,
+          'senderAddress': _clientIp(request),
+        });
         return _json(r.ok ? 200 : 400, r.toJson());
       case ('GET', 'api/files/download'):
         return _fileDownload(request);

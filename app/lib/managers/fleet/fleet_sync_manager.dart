@@ -15,6 +15,7 @@ import '../../core/events.dart';
 import '../../core/kiosk_http_client.dart';
 import '../../core/manager.dart';
 import '../device/device_details.dart';
+import '../device/ip_addresses.dart' show routableIpv4Addresses;
 import '../gestures/gesture_mappings.dart';
 import '../plugins/fleet_plugin_host.dart';
 import '../settings/definitions.dart' as defs;
@@ -217,11 +218,20 @@ class Follower {
     this.tls = false,
     this.dnsName = '',
     this.adminUrl = '',
-  }) : addedAt = addedAt ?? DateTime.now().millisecondsSinceEpoch;
+    List<String> addresses = const [],
+  }) : addedAt = addedAt ?? DateTime.now().millisecondsSinceEpoch,
+       addresses = [
+         for (final a in addresses)
+           if (a.trim().isNotEmpty &&
+               a.trim() != 'Ground Control' &&
+               a.trim() != 'unknown')
+             a.trim(),
+       ];
 
   final String id;
   String name;
   String address;
+  List<String> addresses;
   int port;
 
   /// The fleet token the kiosk minted on accepting, null until then (or
@@ -282,14 +292,55 @@ class Follower {
   /// own count, so the poll never overwrites it.
   double? sending;
 
-  String get url =>
-      Uri(scheme: tls ? 'https' : 'http', host: address, port: port).toString();
+  String get url => urlFor(address);
+
+  String urlFor(String host) =>
+      Uri(scheme: tls ? 'https' : 'http', host: host, port: port).toString();
+
+  List<String> get allAddresses {
+    final out = <String>[];
+    void add(String raw) {
+      final v = raw.trim();
+      if (v.isEmpty || v == 'Ground Control' || v == 'unknown') return;
+      if (!out.contains(v)) out.add(v);
+    }
+
+    add(address);
+    for (final a in addresses) {
+      add(a);
+    }
+    return out;
+  }
+
+  void rememberAddresses(Iterable<String> incoming, {String? primary}) {
+    final nextPrimary = primary?.trim() ?? '';
+    if (nextPrimary.isNotEmpty &&
+        nextPrimary != 'Ground Control' &&
+        nextPrimary != 'unknown') {
+      if (address.isNotEmpty &&
+          address != 'Ground Control' &&
+          address != 'unknown' &&
+          address != nextPrimary &&
+          !addresses.contains(address)) {
+        addresses = [address, ...addresses];
+      }
+      address = nextPrimary;
+    }
+    final merged = <String>[];
+    for (final a in [address, ...incoming, ...addresses]) {
+      final v = a.trim();
+      if (v.isEmpty || v == 'Ground Control' || v == 'unknown') continue;
+      if (!merged.contains(v)) merged.add(v);
+    }
+    addresses = merged;
+  }
 
   static Follower? fromJson(Object? raw) {
     if (raw is! Map) return null;
     final id = '${raw['id'] ?? ''}';
     if (id.isEmpty) return null;
     final port = raw['port'];
+    final rawAddresses = raw['addresses'];
     return Follower(
       id: id,
       name: '${raw['name'] ?? ''}',
@@ -305,25 +356,32 @@ class Follower {
       tls: raw['tls'] == true,
       dnsName: '${raw['dnsName'] ?? ''}',
       adminUrl: '${raw['adminUrl'] ?? ''}',
+      addresses: rawAddresses is List
+          ? [for (final a in rawAddresses) '$a']
+          : const [],
     );
   }
 
-  Map<String, Object?> toJson() => {
-    'id': id,
-    'name': name,
-    'address': address,
-    'port': port,
-    if (tls) 'tls': true,
-    if (dnsName.isNotEmpty) 'dnsName': dnsName,
-    if (adminUrl.isNotEmpty) 'adminUrl': adminUrl,
-    if (token != null) 'token': token,
-    if (invite != null) 'invite': invite,
-    if (profile != null) 'profile': profile,
-    if (declined) 'declined': true,
-    'addedAt': addedAt,
-    'lastSyncAt': lastSyncAt,
-    'version': version,
-  };
+  Map<String, Object?> toJson() {
+    final all = allAddresses;
+    return {
+      'id': id,
+      'name': name,
+      'address': address,
+      if (all.length > 1) 'addresses': all,
+      'port': port,
+      if (tls) 'tls': true,
+      if (dnsName.isNotEmpty) 'dnsName': dnsName,
+      if (adminUrl.isNotEmpty) 'adminUrl': adminUrl,
+      if (token != null) 'token': token,
+      if (invite != null) 'invite': invite,
+      if (profile != null) 'profile': profile,
+      if (declined) 'declined': true,
+      'addedAt': addedAt,
+      'lastSyncAt': lastSyncAt,
+      'version': version,
+    };
+  }
 }
 
 /// What the leader did so far to bring one follower to [target].
@@ -850,6 +908,7 @@ class FleetSyncManager extends Manager {
   /// by, its name and its version. Falls back to settings and device info
   /// when peer discovery is off (such as Ground Control Settings Sync).
   Future<void> _readSelf() async {
+    _self = null;
     final r = await commands.execute('fleet', const {});
     final data = r.data;
     if (data is Map) {
@@ -891,6 +950,35 @@ class FleetSyncManager extends Manager {
       }
       if (_selfVersion.isEmpty) {
         _selfVersion = '${infoMap['appVersion'] ?? ''}';
+      }
+    }
+    // Supplement or construct _self with all ordered local IPv4s (LAN and
+    // VPN) when the remote admin is serving, including when mDNS peer
+    // discovery is off under Ground Control Settings Sync.
+    if (_settings.get(defs.remoteEnabled) &&
+        _settings.get(defs.remotePassword).isNotEmpty &&
+        _selfId.isNotEmpty) {
+      final ipsRes = await commands.execute('getIpAddresses', const {});
+      final localIps = ipsRes.ok && ipsRes.data is Map
+          ? routableIpv4Addresses((ipsRes.data as Map)['ipv4'])
+          : const <String>[];
+      if (_self != null) {
+        if (localIps.isNotEmpty) {
+          _self = _self!.withAddresses(localIps);
+        }
+      } else if (localIps.isNotEmpty) {
+        _self = FleetDevice(
+          id: _selfId,
+          name: _selfName,
+          version: _selfVersion,
+          address: localIps.first,
+          port: _settings.get(defs.remotePort).toInt(),
+          self: true,
+          tls: _settings.get(defs.remoteTls),
+          adminUrl:
+              defs.adminUrlOrigin(_settings.get(defs.remoteAdminUrl)) ?? '',
+          addresses: localIps,
+        );
       }
     }
   }
@@ -1093,16 +1181,22 @@ class FleetSyncManager extends Manager {
         final peer = peers[f.id];
         if (peer != null) {
           final address = '${peer['address'] ?? f.address}';
+          final peerAddresses = <String>[
+            if (peer['addresses'] is List)
+              for (final a in peer['addresses'] as List) '$a',
+          ];
           final port = (peer['port'] as num?)?.toInt() ?? f.port;
           final version = '${peer['version'] ?? f.version}';
           final peerName = '${peer['name'] ?? f.name}';
           final tls = peer['tls'] == true;
           final dnsName = '${peer['dnsName'] ?? ''}';
           final adminUrl = '${peer['adminUrl'] ?? ''}';
+          final beforeAddresses = f.allAddresses;
+          f.rememberAddresses(peerAddresses, primary: address);
           if (tls != f.tls ||
               dnsName != f.dnsName ||
               adminUrl != f.adminUrl ||
-              address != f.address ||
+              !listEquals(beforeAddresses, f.allAddresses) ||
               port != f.port ||
               version != f.version ||
               peerName != f.name) {
@@ -1110,7 +1204,6 @@ class FleetSyncManager extends Manager {
               ..tls = tls
               ..dnsName = dnsName
               ..adminUrl = adminUrl
-              ..address = address
               ..port = port
               ..version = version
               ..name = peerName;
@@ -1118,7 +1211,7 @@ class FleetSyncManager extends Manager {
           }
         }
         if (gcHandledIds.contains(f.id) ||
-            (!p2pEnabled || f.address.isEmpty)) {
+            (!p2pEnabled || f.allAddresses.isEmpty)) {
           continue;
         }
         // Membership survives missing multicast. Try the saved endpoint
@@ -1175,11 +1268,25 @@ class FleetSyncManager extends Manager {
   bool _tickAgain = false;
 
   Future<bool> _pollInvite(Follower f) async {
-    final res = await _get('${f.url}/api/fleet/invite/${f.invite}');
-    final body = _jsonOf(res);
+    http.Response? res;
+    Map<String, Object?>? body;
+    String? answeredHost;
+    for (final host in f.allAddresses) {
+      final r = await _get('${f.urlFor(host)}/api/fleet/invite/${f.invite}');
+      final b = _jsonOf(r);
+      if (r?.statusCode == 200 && b != null) {
+        res = r;
+        body = b;
+        answeredHost = host;
+        break;
+      }
+    }
     if (res?.statusCode != 200 || body == null) {
       f.online = false;
       return false;
+    }
+    if (answeredHost != null) {
+      f.rememberAddresses(const [], primary: answeredHost);
     }
     f.online = true;
     switch (body['status']) {
@@ -1219,30 +1326,81 @@ class FleetSyncManager extends Manager {
   Future<void> _pollStatus(Follower f) async {
     f.online = false;
     f.rosterRevision = null;
-    final res = await _get('${f.url}/api/fleet/status', token: f.token);
-    if (res == null) {
+    final candidates = f.allAddresses;
+    http.Response? res;
+    Map<String, Object?>? body;
+    String? answeredHost;
+    http.Response? firstAuthFailure;
+    http.Response? firstOtherResponse;
+    Map<String, Object?>? firstMismatchBody;
+
+    for (final host in candidates) {
+      final r = await _get('${f.urlFor(host)}/api/fleet/status', token: f.token);
+      if (r == null) continue;
+      if (r.statusCode == 401 || r.statusCode == 403) {
+        firstAuthFailure ??= r;
+        continue;
+      }
+      final b = _jsonOf(r);
+      if (r.statusCode == 200 && b != null) {
+        if (b['id'] == f.id && b['leaderId'] == _selfId) {
+          res = r;
+          body = b;
+          answeredHost = host;
+          break;
+        }
+        firstMismatchBody ??= b;
+        continue;
+      }
+      firstOtherResponse ??= r;
+    }
+
+    if (res == null || body == null) {
+      if (firstMismatchBody != null) {
+        f.error = 'The address belongs to a different kiosk or fleet';
+        return;
+      }
+      if (firstAuthFailure != null) {
+        // When a roaming device left Wi-Fi, DHCP may have handed its old LAN
+        // IP to another kiosk that rejects our token. Only revoke the token
+        // when there is a single known address or the answering kiosk still
+        // identifies as this follower.
+        var confirmedSameKiosk = candidates.length <= 1;
+        if (!confirmedSameKiosk) {
+          for (final host in candidates) {
+            final idProbe = _jsonOf(
+              await _get('${f.urlFor(host)}/api/fleet/identity'),
+            );
+            if (idProbe != null && idProbe['id'] == f.id) {
+              confirmedSameKiosk = true;
+              break;
+            }
+          }
+        }
+        if (confirmedSameKiosk) {
+          f
+            ..token = null
+            ..error = null;
+          log.info(name, '${f.name} no longer follows this kiosk');
+        } else {
+          f.error = 'Unreachable';
+        }
+        return;
+      }
+      if (firstOtherResponse != null) {
+        f.error = 'Bad answer';
+        return;
+      }
       f.error = 'Unreachable';
       return;
     }
-    if (res.statusCode == 401 || res.statusCode == 403) {
-      // The kiosk no longer honors the token: it left or another leader
-      // has it now.
-      f
-        ..token = null
-        ..error = null;
-      log.info(name, '${f.name} no longer follows this kiosk');
-      return;
-    }
-    final body = _jsonOf(res);
-    if (res.statusCode != 200 || body == null) {
-      f.error = 'Bad answer';
-      return;
-    }
-    // A saved address can be reassigned to another kiosk by DHCP.
-    if (body['id'] != f.id || body['leaderId'] != _selfId) {
-      f.error = 'The address belongs to a different kiosk or fleet';
-      return;
-    }
+
+    final reportedAddresses = <String>[
+      if (body['addresses'] is List)
+        for (final a in body['addresses'] as List) '$a',
+      if (body['address'] is String) body['address'] as String,
+    ];
+    f.rememberAddresses(reportedAddresses, primary: answeredHost);
     f
       ..error = null
       ..online = true
@@ -1279,6 +1437,7 @@ class FleetSyncManager extends Manager {
             tls: f.tls,
             dnsName: f.dnsName,
             adminUrl: f.adminUrl,
+            addresses: f.allAddresses,
           ),
     ]..sort((a, b) => a.id.compareTo(b.id));
     final devices = [for (final member in members) member.toDirectory()];
@@ -1326,7 +1485,23 @@ class FleetSyncManager extends Manager {
     final roster = jsonEncode([
       for (final member in sorted) member.toDirectory(),
     ]);
-    final leaderInfo = jsonEncode(updatedLeader.toDirectory());
+    // Keep the roster string canonical so rosterRevision matches the leader,
+    // while preserving the proven-reachable leader address (for example a
+    // WireGuard IP) in fleetLeaderInfo alongside any alternate addresses.
+    final senderAddr = '${p['senderAddress'] ?? ''}'.trim();
+    final prevAddr = '${currentLeader['address'] ?? ''}'.trim();
+    String? leaderPrimary;
+    if (_isConcretePeerAddress(senderAddr)) {
+      leaderPrimary = senderAddr;
+    } else if (_isConcretePeerAddress(prevAddr) &&
+        updatedLeader.allAddresses.contains(prevAddr)) {
+      leaderPrimary = prevAddr;
+    }
+    final storedLeader = updatedLeader.withAddresses([
+      if (_isConcretePeerAddress(prevAddr)) prevAddr,
+      ...updatedLeader.allAddresses,
+    ], primary: leaderPrimary);
+    final leaderInfo = jsonEncode(storedLeader.toDirectory());
     if (_settings.get(defs.fleetLeaderInfo) != leaderInfo) {
       await _settings.set(defs.fleetLeaderInfo, leaderInfo);
     }
@@ -1334,6 +1509,18 @@ class FleetSyncManager extends Manager {
       await _settings.set(defs.fleetRoster, roster);
     }
     return null;
+  }
+
+  static bool _isConcretePeerAddress(String value) {
+    if (value.isEmpty ||
+        value == 'Ground Control' ||
+        value == 'unknown' ||
+        value == '0.0.0.0' ||
+        value.startsWith('127.') ||
+        value.startsWith('169.254.')) {
+      return false;
+    }
+    return true;
   }
 
   /// Push a follower everything its list allows. The full set every time,
@@ -2600,7 +2787,6 @@ class FleetSyncManager extends Manager {
     f
       ..tls = peer['tls'] == true
       ..name = '${peer['name'] ?? f.name}'
-      ..address = host
       ..port = adminPort
       ..version = '${peer['version'] ?? ''}'
       ..profile = profile == null || profile == SyncProfile.defaultId
@@ -2609,6 +2795,10 @@ class FleetSyncManager extends Manager {
       ..declined = false
       ..online = true
       ..error = null;
+    f.rememberAddresses([
+      if (peer['addresses'] is List)
+        for (final a in peer['addresses'] as List) '$a',
+    ], primary: host);
     // An already trusting kiosk answers at once with a token; anyone else
     // is asked on its screen.
     final data = body?['data'];
@@ -3277,7 +3467,7 @@ class FleetSyncManager extends Manager {
   }
 
   Future<Map<String, Object?>> followerStatus() async {
-    if (_selfId.isEmpty) await _readSelf();
+    if (_selfId.isEmpty || _self == null) await _readSelf();
     final update = await commands.execute('getUpdateStatus', const {});
     final u = update.data;
     final applied = _settings.get(defs.fleetAppliedRevision);
@@ -3285,11 +3475,21 @@ class FleetSyncManager extends Manager {
     try {
       installed = await plugins?.fleetState() ?? const [];
     } catch (_) {}
+    final selfDevice = _self;
+    final selfAddresses = selfDevice?.allAddresses ?? const <String>[];
     return {
       'id': _selfId,
       'name': _selfName,
       'version': _selfVersion,
       'leaderId': leader?['id'],
+      if (selfDevice != null && selfDevice.address.isNotEmpty) ...{
+        'address': selfDevice.address,
+        if (selfAddresses.length > 1) 'addresses': selfAddresses,
+        'port': selfDevice.port,
+        if (selfDevice.tls) 'tls': true,
+        if (selfDevice.dnsName.isNotEmpty) 'dnsName': selfDevice.dnsName,
+        if (selfDevice.adminUrl.isNotEmpty) 'adminUrl': selfDevice.adminUrl,
+      },
       'rosterRevision': _rosterRevision(_settings.get(defs.fleetRoster)),
       'appliedRevision': applied.isEmpty ? null : applied,
       'dirty':
@@ -3427,19 +3627,30 @@ class FleetSyncManager extends Manager {
     this,
   );
 
-  /// The leader's address for a follower's calls, or null when this kiosk
-  /// follows nobody.
-  String? get _leaderUrl {
+  /// The leader's candidate base URLs for a follower's calls, primary first.
+  List<String> get _leaderUrls {
     final l = leader;
-    if (l == null) return null;
-    final address = '${l['address'] ?? ''}';
+    if (l == null) return const [];
     final port = l['port'];
-    if (address.isEmpty || port is! num) return null;
-    return Uri(
-      scheme: l['tls'] == true ? 'https' : 'http',
-      host: address,
-      port: port.toInt(),
-    ).toString();
+    if (port is! num) return const [];
+    final scheme = l['tls'] == true ? 'https' : 'http';
+    final hosts = <String>[];
+    void add(Object? raw) {
+      final v = '${raw ?? ''}'.trim();
+      if (!_isConcretePeerAddress(v)) return;
+      if (!hosts.contains(v)) hosts.add(v);
+    }
+
+    add(l['address']);
+    if (l['addresses'] is List) {
+      for (final a in l['addresses'] as List) {
+        add(a);
+      }
+    }
+    return [
+      for (final host in hosts)
+        Uri(scheme: scheme, host: host, port: port.toInt()).toString(),
+    ];
   }
 
   /// A member's call to this leader's dashboard endpoints: [member] is the
@@ -4014,16 +4225,17 @@ class FleetSyncManager extends Manager {
         if (f.token != null &&
             f.invite == null &&
             !f.declined &&
-            f.address.isNotEmpty)
+            f.allAddresses.isNotEmpty)
           FleetDevice(
             id: f.id,
             name: f.name,
             version: f.version,
-            address: f.address,
+            address: f.address.isNotEmpty ? f.address : f.allAddresses.first,
             port: f.port,
             tls: f.tls,
             dnsName: f.dnsName,
             adminUrl: f.adminUrl,
+            addresses: f.allAddresses,
           ),
     ]..sort((a, b) => a.id.compareTo(b.id));
     return [for (final m in members) m.toDirectory()];
@@ -4184,6 +4396,44 @@ class FleetSyncManager extends Manager {
         final reportedAt = (rep['reportedAt'] as num?)?.toDouble() ?? 0.0;
         if (nowSec - reportedAt > 300) continue;
         handledIds.add(f.id);
+        final repAddr = '${rep['address'] ?? ''}'.trim();
+        final repAddrs = <String>[
+          if (rep['addresses'] is List)
+            for (final a in rep['addresses'] as List) '$a',
+          if (_isConcretePeerAddress(repAddr)) repAddr,
+        ];
+        if (repAddrs.isNotEmpty) {
+          final beforeAddrs = f.allAddresses;
+          f.rememberAddresses(
+            repAddrs,
+            primary: !_isConcretePeerAddress(f.address) &&
+                    _isConcretePeerAddress(repAddr)
+                ? repAddr
+                : null,
+          );
+          if (!listEquals(beforeAddrs, f.allAddresses)) {
+            followersChanged = true;
+          }
+        }
+        if (rep['port'] is num && (rep['port'] as num).toInt() > 0) {
+          final repPort = (rep['port'] as num).toInt();
+          if (f.port != repPort) {
+            f.port = repPort;
+            followersChanged = true;
+          }
+        }
+        if (rep['tls'] is bool && f.tls != (rep['tls'] == true)) {
+          f.tls = rep['tls'] == true;
+          followersChanged = true;
+        }
+        if (rep['dnsName'] is String && f.dnsName != rep['dnsName']) {
+          f.dnsName = rep['dnsName'] as String;
+          followersChanged = true;
+        }
+        if (rep['adminUrl'] is String && f.adminUrl != rep['adminUrl']) {
+          f.adminUrl = rep['adminUrl'] as String;
+          followersChanged = true;
+        }
         f
           ..online = true
           ..error = null
@@ -4205,6 +4455,7 @@ class FleetSyncManager extends Manager {
         }
       }
     }
+    if (followersChanged) await _saveFollowers();
     if (force) {
       unawaited(
         _gc.postJson('/api/fleet/kiosk/leader/action', {
@@ -4451,15 +4702,47 @@ class FleetSyncManager extends Manager {
             }
           }
           final rosterList = data['roster'];
+          FleetDevice? rosterLeader;
           if (rosterList is List && rosterList.isNotEmpty) {
             final sorted = [
               for (final item in rosterList) ?FleetDevice.directoryEntry(item),
             ]..sort((a, b) => a.id.compareTo(b.id));
+            final currentLeaderId = '${leader?['id'] ?? ''}';
+            for (final d in sorted) {
+              if (d.id == currentLeaderId) rosterLeader = d;
+            }
             final rosterJson = jsonEncode([
               for (final d in sorted) d.toDirectory(),
             ]);
             if (_settings.get(defs.fleetRoster) != rosterJson) {
               await _settings.set(defs.fleetRoster, rosterJson);
+            }
+          }
+          if (rosterLeader != null && leader != null) {
+            final cur = Map<String, Object?>.from(leader!);
+            final prevAddr = '${cur['address'] ?? ''}'.trim();
+            final primary = _isConcretePeerAddress(prevAddr) &&
+                    rosterLeader.allAddresses.contains(prevAddr)
+                ? prevAddr
+                : rosterLeader.address;
+            final mergedAddresses = <String>[
+              if (_isConcretePeerAddress(primary)) primary,
+              for (final a in rosterLeader.allAddresses)
+                if (a != primary) a,
+              if (_isConcretePeerAddress(prevAddr) &&
+                  prevAddr != primary &&
+                  !rosterLeader.allAddresses.contains(prevAddr))
+                prevAddr,
+            ];
+            cur['address'] = primary;
+            if (mergedAddresses.length > 1) {
+              cur['addresses'] = mergedAddresses;
+            }
+            cur['port'] = rosterLeader.port;
+            if (rosterLeader.tls) cur['tls'] = true;
+            final encoded = jsonEncode(cur);
+            if (_settings.get(defs.fleetLeaderInfo) != encoded) {
+              await _settings.set(defs.fleetLeaderInfo, encoded);
             }
           }
           if (data['held'] == 'version') {
@@ -4755,16 +5038,39 @@ class _LeaderDashboards implements DashboardFleetTransport {
   @override
   String get leaderName => '${_fleet.leader?['name'] ?? ''}';
 
-  String _url() {
-    final url = _fleet._leaderUrl;
-    if (url == null) {
+  List<String> _urls() {
+    final bases = _fleet._leaderUrls;
+    if (bases.isEmpty) {
       throw DashboardFleetException(
         'refused',
         'this kiosk follows no leader',
         leader: leaderName,
       );
     }
-    return '$url/api/fleet/dashboards';
+    return [for (final b in bases) '$b/api/fleet/dashboards'];
+  }
+
+  Future<http.Response?> _postToLeader(
+    String suffix,
+    Map<String, Object?> body, {
+    required String token,
+  }) async {
+    for (final base in _urls()) {
+      final res = await _fleet._post('$base$suffix', body, token: token);
+      if (res != null) return res;
+    }
+    return null;
+  }
+
+  Future<http.Response?> _getFromLeader({
+    required String token,
+    required Duration timeout,
+  }) async {
+    for (final base in _urls()) {
+      final res = await _fleet._get(base, token: token, timeout: timeout);
+      if (res != null) return res;
+    }
+    return null;
   }
 
   /// The leader's answer as data, or the reason it gave none.
@@ -4840,7 +5146,7 @@ class _LeaderDashboards implements DashboardFleetTransport {
       );
     }
     final data = _answer(
-      await _fleet._post(_url(), {'doc': doc, 'base': base}, token: token),
+      await _postToLeader('', {'doc': doc, 'base': base}, token: token),
     );
     final saved = data['doc'];
     if (saved is! Map) {
@@ -4875,7 +5181,7 @@ class _LeaderDashboards implements DashboardFleetTransport {
       return FleetMark.parse(data['at']);
     }
     final data = _answer(
-      await _fleet._post('${_url()}/delete', {
+      await _postToLeader('/delete', {
         'id': id,
         'base': base,
       }, token: token),
@@ -4901,8 +5207,7 @@ class _LeaderDashboards implements DashboardFleetTransport {
     try {
       // Asked before edit mode opens: a leader that is gone is told soon.
       _answer(
-        await _fleet._get(
-          _url(),
+        await _getFromLeader(
           token: token,
           timeout: const Duration(seconds: 3),
         ),

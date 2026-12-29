@@ -22,5 +22,7 @@
   "deviceServerStopped": "Der Server wird nicht ausgeführt.",
   "devicePortError": "Der Port {port} konnte nicht geöffnet werden: {error}",
   "settingRemoteTlsTitle": "HTTPS verwenden",
-  "settingRemoteTlsDescription": "Verschlüsselt die Fernverwaltung, API und WebSocket-Verbindungen. Dein Browser kann dich auffordern, das Gerätezertifikat zu akzeptieren."
+  "settingRemoteTlsDescription": "Verschlüsselt die Fernverwaltung, API und WebSocket-Verbindungen. Dein Browser kann dich auffordern, das Gerätezertifikat zu akzeptieren.",
+  "settingRemotePreferVpnTitle": "VPN-Adresse bevorzugen",
+  "settingRemotePreferVpnDescription": "Verwendet die Adresse des aktiven VPN-Tunnels als primäre IPv4-Adresse für Fernverwaltung, Flottenverwaltung und Home Assistant."
 }

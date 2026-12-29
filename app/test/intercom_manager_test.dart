@@ -4003,4 +4003,70 @@ void main() {
       expect(intercom.status()['talkMode'], 'handsfree');
     });
   });
+
+  group('VPN alternate address fallback (issue #2229)', () {
+    test(
+      'probes fallback VPN address when LAN IP is unreachable and locks onto it',
+      () async {
+        peers = [];
+        await build();
+        answers['GET /api/intercom/identity'] = (req) {
+          if (req.url.host == '192.168.1.31') {
+            throw const SocketException('LAN subnet unreachable over VPN');
+          }
+          return {
+            'id': 'home-panel',
+            'name': 'Kitchen',
+            'version': '2026.12.44',
+            'enabled': true,
+            'key': IntercomManager.fingerprintOf(key),
+            'dnd': false,
+            'endpoint': {'port': 41111, 'tls': false},
+          };
+        };
+        peers = [
+          {
+            'id': 'home-panel',
+            'name': 'Kitchen',
+            'version': '2026.12.44',
+            'address': '192.168.1.31',
+            'addresses': ['192.168.1.31', '10.8.0.31'],
+            'port': 2324,
+            'self': false,
+          },
+        ];
+        bus.publish(
+          FleetChanged(
+            devices: fleetSnapshot()['devices'] as List<Map<String, Object?>>,
+          ),
+        );
+        for (var i = 0; i < 10; i++) {
+          await Future<void>.delayed(const Duration(milliseconds: 10));
+        }
+        final status = intercom.status();
+        final listed = (status['kiosks'] as List).cast<Map>();
+        final kitchen = listed.singleWhere((k) => k['id'] == 'home-panel');
+        expect(kitchen['status'], 'ready');
+        expect(kitchen['address'], '10.8.0.31');
+
+        // A subsequent fleet refresh with the same static LAN primary keeps the
+        // proven VPN address instead of resetting back to the dead LAN IP.
+        sent.clear();
+        bus.publish(
+          FleetChanged(
+            devices: fleetSnapshot()['devices'] as List<Map<String, Object?>>,
+          ),
+        );
+        for (var i = 0; i < 10; i++) {
+          await Future<void>.delayed(const Duration(milliseconds: 10));
+        }
+        final after = (intercom.status()['kiosks'] as List)
+            .cast<Map>()
+            .singleWhere((k) => k['id'] == 'home-panel');
+        expect(after['status'], 'ready');
+        expect(after['address'], '10.8.0.31');
+        expect(sent, isEmpty);
+      },
+    );
+  });
 }

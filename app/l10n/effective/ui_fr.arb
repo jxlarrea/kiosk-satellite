@@ -29023,6 +29023,32 @@
       ]
     }
   },
+  "settingRemotePreferVpnTitle": "Préférer l'adresse VPN",
+  "@settingRemotePreferVpnTitle": {
+    "context": "Settings:Device:Remote Administration",
+    "description": "Switch label. Uses the active VPN tunnel address as the primary IPv4 address.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Remote Administration > Prefer VPN address"
+      ],
+      "remoteAdmin": [
+        "Device > Remote Administration > Prefer VPN address"
+      ]
+    }
+  },
+  "settingRemotePreferVpnDescription": "Annoncer l'adresse du tunnel VPN actif comme adresse IPv4 principale pour l'administration à distance, la gestion de flotte et Home Assistant.",
+  "@settingRemotePreferVpnDescription": {
+    "context": "Settings:Device:Remote Administration",
+    "description": "Help below the Prefer VPN address switch. Keep Home Assistant in English.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Remote Administration > Prefer VPN address"
+      ],
+      "remoteAdmin": [
+        "Device > Remote Administration > Prefer VPN address"
+      ]
+    }
+  },
   "settingServiceCpuAwakeTitle": "Maintenir le CPU actif lorsque l'écran est éteint",
   "@settingServiceCpuAwakeTitle": {
     "context": "Settings:Device:Kiosk Satellite Service",

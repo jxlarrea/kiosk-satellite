@@ -3207,6 +3207,149 @@ void main() {
       expect(settings.get(defs.fleetAppliedRevision), '');
     });
   });
+
+  group('VPN and roaming multi-address fallback (issue #2229)', () {
+    test(
+      'roaming follower invited by VPN IP uses Wi-Fi at home and falls back to VPN away',
+      () async {
+        peers.clear();
+        await build(prefs: {'ks.fleet.leader': true});
+        answers['GET /api/fleet/identity'] = (req) => {
+          'id': req.url.host == '192.168.1.88' ? 'guest' : 'phone',
+          'name': req.url.host == '192.168.1.88' ? 'Guest' : 'Mobile',
+          'version': '2026.9.19',
+          'leader': false,
+        };
+        answers['POST /api/fleet/invite'] = (_) => {
+          'ok': true,
+          'data': {'token': 'tok-phone'},
+        };
+        answers['GET /api/fleet/status'] = (req) {
+          if (req.url.host == '10.8.0.20') {
+            return {
+              'id': 'phone',
+              'name': 'Mobile',
+              'version': '2026.9.19',
+              'leaderId': 'me',
+              'appliedRevision': null,
+              'dirty': false,
+            };
+          }
+          // When away, DHCP handed 192.168.1.88 to another kiosk that rejects our token.
+          return http.Response(jsonEncode({'error': 'not leader'}), 403);
+        };
+        answers['POST /api/fleet/apply'] = (_) => {'ok': true, 'data': true};
+        answers['POST /api/fleet/roster'] = (_) => {'ok': true};
+
+        final inv = await commands.execute('fleetInvite', {
+          'id': 'phone',
+          'address': '10.8.0.20',
+          'port': 2324,
+        });
+        expect(inv.ok, isTrue, reason: inv.error);
+        for (var i = 0; i < 10; i++) {
+          await Future<void>.delayed(const Duration(milliseconds: 10));
+        }
+        expect(fleet.followers.single.address, '10.8.0.20');
+
+        // Phone joins home Wi-Fi: mDNS hears 192.168.1.88, while 10.8.0.20 stays saved.
+        peers = [
+          {
+            'id': 'phone',
+            'name': 'Mobile',
+            'version': '2026.9.19',
+            'address': '192.168.1.88',
+            'port': 2324,
+            'self': false,
+          },
+        ];
+        answers['GET /api/fleet/status'] = (req) => {
+          'id': 'phone',
+          'name': 'Mobile',
+          'version': '2026.9.19',
+          'leaderId': 'me',
+          'appliedRevision': fleet.fingerprintFor(fleet.followers.single),
+          'dirty': false,
+        };
+        await commands.execute('fleetSyncNow', const {});
+        for (var i = 0; i < 10; i++) {
+          await Future<void>.delayed(const Duration(milliseconds: 10));
+        }
+        expect(fleet.followers.single.address, '192.168.1.88');
+        expect(fleet.followers.single.allAddresses, [
+          '192.168.1.88',
+          '10.8.0.20',
+        ]);
+
+        // Phone leaves home Wi-Fi and old LAN IP returns 403 from a different kiosk:
+        // leader falls back to 10.8.0.20 without revoking the follower token.
+        peers = [];
+        answers['GET /api/fleet/status'] = (req) {
+          if (req.url.host == '192.168.1.88') {
+            return http.Response(jsonEncode({'error': 'not leader'}), 403);
+          }
+          return {
+            'id': 'phone',
+            'name': 'Mobile',
+            'version': '2026.9.19',
+            'leaderId': 'me',
+            'appliedRevision': fleet.fingerprintFor(fleet.followers.single),
+            'dirty': false,
+          };
+        };
+        await commands.execute('fleetSyncNow', const {});
+        for (var i = 0; i < 10; i++) {
+          await Future<void>.delayed(const Duration(milliseconds: 10));
+        }
+        expect(fleet.followers.single.token, 'tok-phone');
+        expect(fleet.followers.single.online, isTrue);
+        expect(fleet.followers.single.address, '10.8.0.20');
+      },
+    );
+
+    test(
+      'receiveRoster keeps the proven VPN leader address in fleetLeaderInfo and canonical rosterRevision',
+      () async {
+        const invitedLeader = {
+          'id': 'lead',
+          'name': 'Leader',
+          'version': '2026.12.44',
+          'address': '10.8.0.10',
+          'port': 2324,
+        };
+        const rosterDevices = [
+          {
+            'id': 'lead',
+            'name': 'Leader',
+            'version': '2026.12.44',
+            'address': '192.168.1.10',
+            'addresses': ['192.168.1.10', '10.8.0.10'],
+            'port': 2324,
+          },
+          {
+            'id': 'phone',
+            'name': 'Mobile',
+            'version': '2026.12.44',
+            'address': '10.8.0.20',
+            'port': 2324,
+          },
+        ];
+        await build(prefs: {'ks.fleet.leader_info': jsonEncode(invitedLeader)});
+        final r = await commands.execute('fleetRosterReceived', {
+          'devices': rosterDevices,
+          'senderAddress': '10.8.0.10',
+        });
+        expect(r.ok, isTrue, reason: r.error);
+        final savedLeader =
+            jsonDecode(settings.get(defs.fleetLeaderInfo)) as Map;
+        expect(savedLeader['address'], '10.8.0.10');
+        expect(savedLeader['addresses'], ['10.8.0.10', '192.168.1.10']);
+        // The stored roster stays canonical so rosterRevision matches what the leader computed.
+        final expectedCanonical = jsonEncode(rosterDevices);
+        expect(settings.get(defs.fleetRoster), expectedCanonical);
+      },
+    );
+  });
 }
 
 /// The plugin runtime as Fleet Management sees it, in memory.

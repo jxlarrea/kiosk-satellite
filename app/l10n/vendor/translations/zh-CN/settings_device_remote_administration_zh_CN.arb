@@ -22,5 +22,7 @@
   "deviceServerStopped": "服务器未运行。",
   "devicePortError": "无法监听端口 {port}：{error}",
   "settingRemoteTlsTitle": "使用 HTTPS",
-  "settingRemoteTlsDescription": "加密远程管理、API 和 WebSocket。浏览器可能要求你接受设备证书。"
+  "settingRemoteTlsDescription": "加密远程管理、API 和 WebSocket。浏览器可能要求你接受设备证书。",
+  "settingRemotePreferVpnTitle": "优先使用 VPN 地址",
+  "settingRemotePreferVpnDescription": "将活动 VPN 隧道地址作为远程管理、设备群管理和 Home Assistant 的首选 IPv4 地址进行广播。"
 }

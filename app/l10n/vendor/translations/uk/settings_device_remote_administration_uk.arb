@@ -22,5 +22,7 @@
   "deviceServerStopped": "Сервер не запущено.",
   "devicePortError": "Не вдалося прослуховувати порт {port}: {error}",
   "settingRemoteTlsTitle": "Використовувати HTTPS",
-  "settingRemoteTlsDescription": "Шифрувати віддалене адміністрування, API та WebSocket. Ваш браузер може запропонувати прийняти сертифікат пристрою."
+  "settingRemoteTlsDescription": "Шифрувати віддалене адміністрування, API та WebSocket. Ваш браузер може запропонувати прийняти сертифікат пристрою.",
+  "settingRemotePreferVpnTitle": "Надавати перевагу VPN-адресі",
+  "settingRemotePreferVpnDescription": "Оголошувати адресу активного VPN-тунелю як основну IPv4-адресу для віддаленого адміністрування, керування групою та Home Assistant."
 }

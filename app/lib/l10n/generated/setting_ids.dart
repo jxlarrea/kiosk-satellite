@@ -3272,4 +3272,8 @@ const settingMessageIds = <String, Map<String, String>>{
     "title": "settingGroundControlFleetBackupsTitle",
     "description": "settingGroundControlFleetBackupsDescription",
   },
+  "remote.prefer_vpn": {
+    "title": "settingRemotePreferVpnTitle",
+    "description": "settingRemotePreferVpnDescription",
+  },
 };

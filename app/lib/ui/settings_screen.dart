@@ -8911,13 +8911,27 @@ class _AdminAddressCard extends StatefulWidget {
 
 class _AdminAddressCardState extends State<_AdminAddressCard> {
   String? _ip;
+  StreamSubscription<SettingChanged>? _sub;
 
   @override
   void initState() {
     super.initState();
+    _refreshIp();
+    _sub = widget.container.bus.on<SettingChanged>().listen((e) {
+      if (e.key == remotePreferVpn.key) _refreshIp();
+    });
+  }
+
+  void _refreshIp() {
     widget.container.device.ipAddress().then((ip) {
       if (mounted) setState(() => _ip = ip);
     });
+  }
+
+  @override
+  void dispose() {
+    _sub?.cancel();
+    super.dispose();
   }
 
   @override

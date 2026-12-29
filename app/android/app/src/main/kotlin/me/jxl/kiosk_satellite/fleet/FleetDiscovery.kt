@@ -16,6 +16,7 @@ import java.net.NetworkInterface
 import java.net.MulticastSocket
 import me.jxl.kiosk_satellite.BatterySaverLocks
 import me.jxl.kiosk_satellite.BoundedWorker
+import me.jxl.kiosk_satellite.DeviceDetails
 import me.jxl.kiosk_satellite.ManagedMulticastLock
 import me.jxl.kiosk_satellite.fleet.MdnsPackets.DnsReader
 import me.jxl.kiosk_satellite.fleet.MdnsPackets.buildHostAnswer
@@ -111,17 +112,22 @@ class FleetDiscovery(
         val tls: Boolean = false,
         val dnsName: String = "",
         val adminUrl: String = "",
+        val addresses: List<String> = emptyList(),
     ) {
-        fun toMap(): Map<String, Any?> = mapOf(
-            "id" to id,
-            "name" to name,
-            "version" to version,
-            "address" to address,
-            "port" to port,
-            "tls" to tls,
-            "dnsName" to dnsName,
-            "adminUrl" to adminUrl,
-        )
+        val allAddresses: List<String>
+            get() = (listOf(address) + addresses).filter { it.isNotEmpty() }.distinct()
+
+        fun toMap(): Map<String, Any?> = buildMap {
+            put("id", id)
+            put("name", name)
+            put("version", version)
+            put("address", address)
+            if (allAddresses.size > 1) put("addresses", allAddresses)
+            put("port", port)
+            put("tls", tls)
+            put("dnsName", dnsName)
+            put("adminUrl", adminUrl)
+        }
     }
 
     /**
@@ -205,6 +211,8 @@ class FleetDiscovery(
     @Volatile private var dnsName: String = ""
     /** The Admin URL the switcher opens instead of the address; empty for none. */
     @Volatile private var adminUrl: String = ""
+    /** Whether active VPN tunnel addresses lead LAN addresses (issue #2229). */
+    @Volatile private var preferVpn: Boolean = false
     /** The label this kiosk answers to as `<hostname>.local`; empty for none. */
     @Volatile private var hostname: String = ""
     /** Whether the service records go out and the others are listened for. */
@@ -252,6 +260,7 @@ class FleetDiscovery(
         dnsName: String = "",
         adminUrl: String = "",
         id: String = "",
+        preferVpn: Boolean = false,
     ) {
         // It goes into a DNS label: anything that cannot be one is ignored.
         val newId = id.takeIf { ID_PATTERN.matches(it) } ?: androidId
@@ -265,6 +274,7 @@ class FleetDiscovery(
         this.tls = tls
         this.dnsName = dnsName.lowercase()
         this.adminUrl = adminUrl
+        this.preferVpn = preferVpn
         if (this.hostname != hostname) hostClash = ""
         this.hostname = hostname.lowercase()
         hostNeedle = if (this.hostname.isEmpty()) ByteArray(0)
@@ -439,17 +449,19 @@ class FleetDiscovery(
 
     fun snapshot(): Snapshot {
         val list = synchronized(peers) { peers.values.toList() }
+        val ownAddresses = candidateIpv4Addresses().mapNotNull { it.hostAddress }.distinct()
         val self = if (!running || !fleet) null else Peer(
             id = id,
             name = name,
             version = version,
-            address = localIpv4()?.hostAddress ?: "",
+            address = ownAddresses.firstOrNull() ?: "",
             port = port,
             seenAt = System.currentTimeMillis(),
             host = hostname,
             tls = tls,
             dnsName = dnsName,
             adminUrl = adminUrl,
+            addresses = ownAddresses,
         )
         return Snapshot(self, list, listening && running, hostClash)
     }
@@ -595,9 +607,15 @@ class FleetDiscovery(
                     // The announcement's own address first: through a
                     // reflector the sender is the router.
                     val announced = addresses[record.second]
-                        ?.takeIf { it != "0.0.0.0" && !it.startsWith("127.") && !it.startsWith("169.254.") }
+                        ?.takeIf { isValidPeerAddress(it) }
                     val sender = (packet.address as? Inet4Address)?.hostAddress
+                        ?.takeIf { isValidPeerAddress(it) }
                     val address = announced ?: sender ?: return
+                    val alt = entries["alt"]
+                        ?.split(',')
+                        ?.map { it.trim() }
+                        ?.filter { isValidPeerAddress(it) }
+                        .orEmpty()
                     val peer = Peer(
                         id = peerId,
                         name = entries["name"] ?: inst.removeSuffix(suffix),
@@ -609,6 +627,7 @@ class FleetDiscovery(
                         tls = entries["tls"] == "1",
                         dnsName = entries["dns"]?.lowercase() ?: "",
                         adminUrl = entries["admin"] ?: "",
+                        addresses = alt,
                     )
                     val before = peers[peerId]
                     peers[peerId] = peer
@@ -729,12 +748,79 @@ class FleetDiscovery(
         send(buildAnnouncement(address, 0, 0, fleet = true, userHost = ""))
     }
 
+    private fun isValidPeerAddress(ip: String): Boolean =
+        ip.isNotEmpty() && ip != "0.0.0.0" && !ip.startsWith("127.") && !ip.startsWith("169.254.")
+
     /**
-     * The device's site-local IPv4, preferring wlan interfaces. Ethernet
-     * docks and USB adapters still work through the general fallback.
+     * The device's primary advertised IPv4, ordered by Android's network
+     * ranking and the Prefer VPN address setting (issue #1371, #2229).
      */
     private fun localIpv4(): Inet4Address? =
-        localIpv4Addresses().firstOrNull { it.isSiteLocalAddress }
+        candidateIpv4Addresses().firstOrNull()
+
+    /**
+     * Every usable LAN and VPN IPv4 address for Fleet and Intercom, primary
+     * address first. Unmanaged point-to-point dummy links (`vgate0`) and
+     * cellular carrier interfaces are skipped when a LAN or VPN link exists.
+     */
+    private fun candidateIpv4Addresses(): List<Inet4Address> = runCatching {
+        val ranked = runCatching { DeviceDetails.readInterfaceOrder(context, preferVpn) }.getOrNull()
+        val vpnNames = ranked?.vpn?.toSet().orEmpty()
+        val cellularNames = ranked?.cellular?.toSet().orEmpty()
+        val preferred = ranked?.preferred.orEmpty()
+        val last = ranked?.last.orEmpty()
+        val hasOrder = preferred.isNotEmpty() || last.isNotEmpty()
+
+        val nics = NetworkInterface.getNetworkInterfaces()?.toList().orEmpty()
+            .filter { it.isUp && !it.isLoopback }
+        val sortedNics = if (hasOrder) {
+            nics.sortedWith(
+                compareBy(
+                    { nic ->
+                        when (nic.name) {
+                            in preferred -> 0
+                            in last -> 2
+                            else -> 1
+                        }
+                    },
+                    { nic ->
+                        val idx = preferred.indexOf(nic.name)
+                        if (idx >= 0) idx else Int.MAX_VALUE
+                    },
+                    { nic -> !nic.name.startsWith("wlan") },
+                ),
+            )
+        } else {
+            nics.sortedWith(
+                compareBy(
+                    { nic -> runCatching { nic.isPointToPoint }.getOrDefault(false) },
+                    { nic -> !nic.name.startsWith("wlan") },
+                ),
+            )
+        }
+
+        val primaryCandidates = mutableListOf<Inet4Address>()
+        val fallbackCandidates = mutableListOf<Inet4Address>()
+        for (nic in sortedNics) {
+            val isVpn = nic.name in vpnNames
+            val isCellular = nic.name in cellularNames
+            val isUnmanagedPtP = !isVpn && runCatching { nic.isPointToPoint }.getOrDefault(false)
+            for (addr in nic.inetAddresses.toList().filterIsInstance<Inet4Address>()) {
+                val valid = if (isVpn) {
+                    DeviceDetails.isUsableUnicastIpv4(addr)
+                } else {
+                    DeviceDetails.isPrivateOrCgnatIpv4(addr)
+                }
+                if (!valid) continue
+                if (isCellular || isUnmanagedPtP) {
+                    fallbackCandidates += addr
+                } else {
+                    primaryCandidates += addr
+                }
+            }
+        }
+        (if (primaryCandidates.isNotEmpty()) primaryCandidates else fallbackCandidates).distinct()
+    }.getOrDefault(emptyList())
 
     private fun localIpv4Addresses(): List<Inet4Address> = runCatching {
         NetworkInterface.getNetworkInterfaces().toList()
@@ -759,6 +845,11 @@ class FleetDiscovery(
         val body = ByteArrayOutputStream(512)
         var count = 0
         if (fleet) {
+            val altAddresses = candidateIpv4Addresses()
+                .mapNotNull { it.hostAddress }
+                .filter { it != address.hostAddress }
+                .distinct()
+                .take(6)
             body.name("_services._dns-sd._udp.local"); body.u16(TYPE_PTR); body.u16(1); body.u32(ttl)
             body.lengthPrefixed { it.name(SERVICE) }
             body.name(SERVICE); body.u16(TYPE_PTR); body.u16(1); body.u32(ttl)
@@ -773,7 +864,8 @@ class FleetDiscovery(
                     (if (hostname.isEmpty()) emptyList() else listOf("host=$hostname")) +
                     (if (tls) listOf("tls=1") else emptyList()) +
                     (if (tls && dnsName.isNotEmpty()) listOf("dns=$dnsName") else emptyList()) +
-                    (if (adminUrl.isNotEmpty()) listOf("admin=$adminUrl") else emptyList())
+                    (if (adminUrl.isNotEmpty()) listOf("admin=$adminUrl") else emptyList()) +
+                    (if (altAddresses.isEmpty()) emptyList() else listOf("alt=${altAddresses.joinToString(",")}"))
                 for (entry in entries) {
                     // A TXT entry is at most 255 bytes; a name past that is cut.
                     val bytes = entry.toByteArray(Charsets.UTF_8).take(255).toByteArray()

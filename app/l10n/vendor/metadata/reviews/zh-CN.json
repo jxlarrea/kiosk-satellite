@@ -38899,5 +38899,17 @@
     "translation": "25dcfcd7372ce1b21c05fdeebbcab23ad526d38d364e25a99ec026aef6ffacc0",
     "author": "Xavier Larrea",
     "ownerAuthored": true
+  },
+  "settingRemotePreferVpnTitle": {
+    "source": "ffe95d43abedce485269af0c6af4e4bfe6104141dd81ce07a69cc23f83b9bc6c",
+    "translation": "fb01d443b872cbdae6ce07c6c0c5cc33b62108c63a0eb687e5eb260e2b9255bf",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "settingRemotePreferVpnDescription": {
+    "source": "18e6e90320c99651da36a8497a89d9d30a71f292393871e2eb0ce62ac4e5c3b1",
+    "translation": "24e583f251da706d3dd00fc90025fa736a2e5c99efb9af3fd0464316c88d60b6",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
   }
 }

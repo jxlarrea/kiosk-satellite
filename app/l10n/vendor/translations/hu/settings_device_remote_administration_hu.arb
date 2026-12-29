@@ -22,5 +22,7 @@
   "deviceServerStopped": "A szerver nem fut.",
   "devicePortError": "Nem sikerült figyelni a(z) {port} porton: {error}",
   "settingRemoteTlsTitle": "HTTPS használata",
-  "settingRemoteTlsDescription": "Titkosítja a távoli adminisztrációt, az API-t és a WebSocketet. A böngésződ kérheti az eszköztanúsítvány elfogadását."
+  "settingRemoteTlsDescription": "Titkosítja a távoli adminisztrációt, az API-t és a WebSocketet. A böngésződ kérheti az eszköztanúsítvány elfogadását.",
+  "settingRemotePreferVpnTitle": "VPN-cím előnyben részesítése",
+  "settingRemotePreferVpnDescription": "Az aktív VPN-alagút címét hirdeti elsődleges IPv4-címként a Távoli adminisztráció, a Flottakezelés és a Home Assistant számára."
 }

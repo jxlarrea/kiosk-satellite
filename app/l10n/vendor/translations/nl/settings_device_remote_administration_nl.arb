@@ -22,5 +22,7 @@
   "deviceServerStopped": "De server draait niet.",
   "devicePortError": "Kon niet luisteren op poort {port}: {error}",
   "settingRemoteTlsTitle": "HTTPS gebruiken",
-  "settingRemoteTlsDescription": "Versleutel beheer op afstand, de API en WebSocket. Je browser kan vragen om het apparaatcertificaat te accepteren."
+  "settingRemoteTlsDescription": "Versleutel beheer op afstand, de API en WebSocket. Je browser kan vragen om het apparaatcertificaat te accepteren.",
+  "settingRemotePreferVpnTitle": "VPN-adres verkiezen",
+  "settingRemotePreferVpnDescription": "Gebruik het adres van de actieve VPN-tunnel als primair IPv4-adres voor Beheer op afstand, Vlootbeheer en Home Assistant."
 }

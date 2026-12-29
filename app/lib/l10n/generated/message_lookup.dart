@@ -2174,6 +2174,9 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'deviceServerStopped': (s) => s.deviceServerStopped,
   'settingRemoteTlsTitle': (s) => s.settingRemoteTlsTitle,
   'settingRemoteTlsDescription': (s) => s.settingRemoteTlsDescription,
+  'settingRemotePreferVpnTitle': (s) => s.settingRemotePreferVpnTitle,
+  'settingRemotePreferVpnDescription': (s) =>
+      s.settingRemotePreferVpnDescription,
   'settingServiceCpuAwakeTitle': (s) => s.settingServiceCpuAwakeTitle,
   'settingServiceCpuAwakeDescription': (s) =>
       s.settingServiceCpuAwakeDescription,

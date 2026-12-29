@@ -22,5 +22,7 @@
   "deviceServerStopped": "Serwer nie działa.",
   "devicePortError": "Nie można nasłuchiwać na porcie {port}: {error}",
   "settingRemoteTlsTitle": "Używaj HTTPS",
-  "settingRemoteTlsDescription": "Szyfruj zdalną administrację, API i WebSocket. Przeglądarka może poprosić o zaakceptowanie certyfikatu urządzenia."
+  "settingRemoteTlsDescription": "Szyfruj zdalną administrację, API i WebSocket. Przeglądarka może poprosić o zaakceptowanie certyfikatu urządzenia.",
+  "settingRemotePreferVpnTitle": "Preferuj adres VPN",
+  "settingRemotePreferVpnDescription": "Ogłaszaj adres aktywnego tunelu VPN jako główny adres IPv4 dla Zdalnej administracji, Zarządzania flotą i Home Assistant."
 }

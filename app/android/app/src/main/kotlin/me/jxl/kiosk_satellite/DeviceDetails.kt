@@ -37,6 +37,7 @@ import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodChannel
 import java.io.File
 import java.io.FileInputStream
+import java.net.Inet4Address
 import java.net.NetworkInterface
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
@@ -330,8 +331,11 @@ class DeviceDetails(
                 // a stalled system server must not cost the UI a frame.
                 "link" -> linkWorker.read(result) { link() }
                 // Which interfaces carry the device's address and which never
-                // should (issue #1371). Binder calls, so off the main thread.
-                "interfaceOrder" -> interfaceWorker.read(result) { interfaceOrder() }
+                // should (issue #1371, #2229). Binder calls, so off the main thread.
+                "interfaceOrder" -> {
+                    val preferVpn = call.argument<Boolean>("preferVpn") == true
+                    interfaceWorker.read(result) { interfaceOrder(preferVpn) }
+                }
                 else -> result.notImplemented()
             }
         }
@@ -852,57 +856,138 @@ class DeviceDetails(
     }
 
     /**
-     * The interface order the device's address is picked by (issue #1371).
+     * The interface order the device's address is picked by (issue #1371, #2229).
      *
      * `preferred` lists the interfaces of the networks Android has, the
-     * default network first and then Ethernet, Wi-Fi and the rest. A VPN is
-     * never preferred, even as the default network: the admin URL has to
-     * open from the LAN, not through the tunnel. `last` lists the interfaces
-     * that should lose to any other: VPNs and point-to-point links. A OnePlus
-     * on OxygenOS runs a `vgate0` with a 172.30 address that comes before
-     * `wlan0` in interface order and routes nowhere.
+     * default network first and then Ethernet, Wi-Fi and the rest. By default
+     * a VPN is never preferred, even as the default network, so the admin URL
+     * opens from the LAN rather than through the tunnel. With [preferVpn] on,
+     * active Android VPN tunnels lead `preferred` while unmanaged
+     * point-to-point links like OxygenOS `vgate0` stay in `last`.
      */
-    private fun interfaceOrder(): Map<String, List<String>> {
-        val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
-        val active = cm.activeNetwork
-        val physical = mutableListOf<Triple<Boolean, Int, String>>()
-        val vpn = mutableListOf<String>()
-        // Deprecated at API 31 in favor of callbacks, but still answered, and
-        // a one-shot read needs no registration to tear down.
-        @Suppress("DEPRECATION")
-        for (network in cm.allNetworks) {
-            val name = cm.getLinkProperties(network)?.interfaceName ?: continue
-            val caps = cm.getNetworkCapabilities(network) ?: continue
-            if (caps.hasTransport(NetworkCapabilities.TRANSPORT_VPN)) {
-                vpn += name
-                continue
-            }
-            val rank = when {
-                caps.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) -> 0
-                caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) -> 1
-                else -> 2
-            }
-            physical += Triple(network == active, rank, name)
-        }
-        val preferred = physical
-            .sortedWith(compareBy({ !it.first }, { it.second }))
-            .map { it.third }
-            .distinct()
-        val pointToPoint = try {
-            NetworkInterface.getNetworkInterfaces()?.toList().orEmpty().filter {
-                try {
-                    it.isPointToPoint
-                } catch (e: Exception) {
-                    false
-                }
-            }.map { it.name }
-        } catch (e: Exception) {
-            emptyList()
-        }
+    private fun interfaceOrder(preferVpn: Boolean = false): Map<String, List<String>> {
+        val ranked = readInterfaceOrder(context, preferVpn)
         return mapOf(
-            "preferred" to preferred,
-            "last" to (vpn + pointToPoint).distinct().filter { it !in preferred },
+            "preferred" to ranked.preferred,
+            "last" to ranked.last,
         )
+    }
+
+    internal data class AndroidNetworkLink(
+        val name: String,
+        val active: Boolean,
+        val rank: Int,
+        val vpn: Boolean = false,
+        val cellular: Boolean = false,
+    )
+
+    internal data class RankedInterfaces(
+        val preferred: List<String>,
+        val last: List<String>,
+        val vpn: List<String>,
+        val cellular: List<String>,
+    )
+
+    internal companion object {
+        internal fun rankAndroidInterfaces(
+            links: List<AndroidNetworkLink>,
+            pointToPoint: List<String>,
+            preferVpn: Boolean = false,
+        ): RankedInterfaces {
+            val vpns = links
+                .filter { it.vpn }
+                .sortedBy { !it.active }
+                .map { it.name }
+                .distinct()
+            val physical = links
+                .filter { !it.vpn }
+                .sortedWith(compareBy({ !it.active }, { it.rank }))
+                .map { it.name }
+                .distinct()
+            val cellular = links
+                .filter { it.cellular && !it.vpn }
+                .map { it.name }
+                .distinct()
+            val preferred = if (preferVpn) {
+                (vpns + physical).distinct()
+            } else {
+                physical
+            }
+            val trailing = if (preferVpn) pointToPoint else (vpns + pointToPoint)
+            val last = trailing.distinct().filter { it !in preferred }
+            return RankedInterfaces(
+                preferred = preferred,
+                last = last,
+                vpn = vpns,
+                cellular = cellular,
+            )
+        }
+
+        internal fun readInterfaceOrder(
+            context: Context,
+            preferVpn: Boolean = false,
+        ): RankedInterfaces {
+            val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+            val active = cm.activeNetwork
+            val links = mutableListOf<AndroidNetworkLink>()
+            // Deprecated at API 31 in favor of callbacks, but still answered, and
+            // a one-shot read needs no registration to tear down.
+            @Suppress("DEPRECATION")
+            for (network in cm.allNetworks) {
+                val name = cm.getLinkProperties(network)?.interfaceName ?: continue
+                val caps = cm.getNetworkCapabilities(network) ?: continue
+                if (caps.hasTransport(NetworkCapabilities.TRANSPORT_VPN)) {
+                    links += AndroidNetworkLink(
+                        name = name,
+                        active = network == active,
+                        rank = 0,
+                        vpn = true,
+                    )
+                    continue
+                }
+                val isCellular = caps.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR)
+                val rank = when {
+                    caps.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) -> 0
+                    caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) -> 1
+                    isCellular -> 3
+                    else -> 2
+                }
+                links += AndroidNetworkLink(
+                    name = name,
+                    active = network == active,
+                    rank = rank,
+                    cellular = isCellular,
+                )
+            }
+            val pointToPoint = try {
+                NetworkInterface.getNetworkInterfaces()?.toList().orEmpty().filter {
+                    try {
+                        it.isPointToPoint
+                    } catch (e: Exception) {
+                        false
+                    }
+                }.map { it.name }
+            } catch (e: Exception) {
+                emptyList()
+            }
+            return rankAndroidInterfaces(links, pointToPoint, preferVpn)
+        }
+
+        internal fun isUsableUnicastIpv4(address: Inet4Address): Boolean =
+            !address.isLoopbackAddress &&
+                !address.isLinkLocalAddress &&
+                !address.isMulticastAddress &&
+                !address.isAnyLocalAddress
+
+        internal fun isPrivateOrCgnatIpv4(address: Inet4Address): Boolean {
+            if (!isUsableUnicastIpv4(address)) return false
+            if (address.isSiteLocalAddress) return true
+            val raw = address.address
+            val b0 = raw[0].toInt() and 0xFF
+            val b1 = raw[1].toInt() and 0xFF
+            // RFC 6598 100.64.0.0/10, used by Tailscale and WireGuard overlays.
+            return b0 == 100 && (b1 and 0xC0) == 64
+        }
     }
 
     /**

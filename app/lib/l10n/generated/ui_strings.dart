@@ -2374,6 +2374,8 @@ class UiStrings {
   String devicePortError(String port, String error) => _fmt('devicePortError', <String, String>{'port': port, 'error': error});
   String get settingRemoteTlsTitle => _msg('settingRemoteTlsTitle');
   String get settingRemoteTlsDescription => _msg('settingRemoteTlsDescription');
+  String get settingRemotePreferVpnTitle => _msg('settingRemotePreferVpnTitle');
+  String get settingRemotePreferVpnDescription => _msg('settingRemotePreferVpnDescription');
   String get settingServiceCpuAwakeTitle => _msg('settingServiceCpuAwakeTitle');
   String get settingServiceCpuAwakeDescription => _msg('settingServiceCpuAwakeDescription');
   String get deviceServicePage => _msg('deviceServicePage');

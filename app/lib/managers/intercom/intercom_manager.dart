@@ -42,11 +42,19 @@ class IntercomKiosk {
     required this.port,
     required this.version,
     this.tls = false,
-  });
+    List<String> addresses = const [],
+  }) : addresses = [
+         for (final a in addresses)
+           if (a.trim().isNotEmpty &&
+               a.trim() != 'Ground Control' &&
+               a.trim() != 'unknown')
+             a.trim(),
+       ];
 
   final String id;
   String name;
   String address;
+  List<String> addresses;
   int port;
   String version;
   bool tls;
@@ -59,6 +67,24 @@ class IntercomKiosk {
     host: address,
     port: callPort,
   ).toString();
+
+  List<String> get allAddresses {
+    final out = <String>[];
+    void add(String raw) {
+      final v = raw.trim();
+      if (v.isEmpty || v == 'Ground Control' || v == 'unknown') return;
+      if (!out.contains(v)) out.add(v);
+    }
+
+    add(address);
+    for (final a in addresses) {
+      add(a);
+    }
+    return out;
+  }
+
+  String urlFor(String host) =>
+      Uri(scheme: tls ? 'https' : 'http', host: host, port: port).toString();
 
   /// Whether the kiosk is discovered or remains in the saved fleet.
   bool heard = true;
@@ -853,20 +879,44 @@ class IntercomManager extends Manager {
           continue;
         }
         heard.add(id);
+        final primary = '${d['address'] ?? ''}'.trim();
+        final incomingAddresses = <String>[
+          if (primary.isNotEmpty &&
+              primary != 'Ground Control' &&
+              primary != 'unknown')
+            primary,
+          if (d['addresses'] is List)
+            for (final a in d['addresses'] as List)
+              if ('$a'.trim().isNotEmpty &&
+                  '$a'.trim() != 'Ground Control' &&
+                  '$a'.trim() != 'unknown')
+                '$a'.trim(),
+        ];
         final k = _kiosks[id];
         if (k == null) {
           _kiosks[id] = IntercomKiosk(
             id: id,
             name: '${d['name'] ?? ''}',
-            address: '${d['address'] ?? ''}',
+            address: primary,
             port: (d['port'] as num?)?.toInt() ?? 2324,
             version: '${d['version'] ?? ''}',
             tls: d['tls'] == true,
+            addresses: incomingAddresses,
           );
         } else {
+          final nextPort = (d['port'] as num?)?.toInt() ?? k.port;
+          final keepProven =
+              k.enabled != null &&
+              !k.probeFailed &&
+              incomingAddresses.contains(k.address);
+          final nextAddress = keepProven ? k.address : primary;
+          final gainedCandidate =
+              k.probeFailed &&
+              incomingAddresses.any((a) => !k.allAddresses.contains(a));
           if (k.tls != (d['tls'] == true) ||
-              k.address != '${d['address'] ?? ''}' ||
-              k.port != ((d['port'] as num?)?.toInt() ?? k.port)) {
+              k.address != nextAddress ||
+              k.port != nextPort ||
+              gainedCandidate) {
             k
               ..enabled = null
               ..keyFingerprint = null
@@ -876,8 +926,9 @@ class IntercomManager extends Manager {
           k
             ..tls = d['tls'] == true
             ..name = '${d['name'] ?? ''}'
-            ..address = '${d['address'] ?? ''}'
-            ..port = (d['port'] as num?)?.toInt() ?? k.port
+            ..address = nextAddress
+            ..addresses = incomingAddresses
+            ..port = nextPort
             ..version = '${d['version'] ?? ''}'
             ..heard = true;
         }
@@ -926,22 +977,81 @@ class IntercomManager extends Manager {
   }
 
   Future<void> _probe(IntercomKiosk k) async {
-    final url = k.url;
-    final res = await _get('$url/api/intercom/identity', timeout: probeTimeout);
-    if (k.url != url) return;
-    if (res?.statusCode == 429) return;
+    final candidates = k.allAddresses;
+    if (candidates.isEmpty) {
+      k
+        ..probedAt = DateTime.now()
+        ..probeFailed = true
+        ..enabled = null;
+      return;
+    }
+    final tlsBefore = k.tls;
+    final portBefore = k.port;
+    http.Response? res;
+    Map<String, Object?>? data;
+    String? answeredHost;
+    http.Response? fallbackRes;
+    Map<String, Object?>? fallbackData;
+    String? fallbackHost;
+
+    for (final host in candidates) {
+      final r = await _get(
+        '${k.urlFor(host)}/api/intercom/identity',
+        timeout: probeTimeout,
+      );
+      if (k.tls != tlsBefore || k.port != portBefore) return;
+      if (r == null) continue;
+      if (r.statusCode == 429) {
+        fallbackRes ??= r;
+        fallbackHost ??= host;
+        continue;
+      }
+      if (r.statusCode == 404) {
+        fallbackRes ??= r;
+        fallbackHost ??= host;
+        continue;
+      }
+      final parsed = _jsonOf(r);
+      if (r.statusCode == 200 && parsed != null) {
+        final reportedId = '${parsed['id'] ?? ''}';
+        if (candidates.length <= 1 ||
+            reportedId.isEmpty ||
+            reportedId == k.id) {
+          res = r;
+          data = parsed;
+          answeredHost = host;
+          break;
+        }
+        fallbackRes ??= r;
+        fallbackData ??= parsed;
+        fallbackHost ??= host;
+      } else {
+        fallbackRes ??= r;
+        fallbackHost ??= host;
+      }
+    }
+
+    res ??= fallbackRes;
+    data ??= fallbackData;
+    answeredHost ??= fallbackHost;
+
+    if (res?.statusCode == 429) {
+      if (answeredHost != null) k.address = answeredHost;
+      return;
+    }
     k.probedAt = DateTime.now();
-    final data = _jsonOf(res);
     if (res == null || res.statusCode != 200 || data == null) {
       k.probeFailed = true;
       k.enabled = null;
       // An older build without the route: the intercom is off there.
       if (res != null && res.statusCode == 404) {
+        if (answeredHost != null) k.address = answeredHost;
         k.probeFailed = false;
         k.enabled = false;
       }
       return;
     }
+    if (answeredHost != null) k.address = answeredHost;
     final endpoint = data['endpoint'];
     if (endpoint is Map &&
         endpoint['port'] is int &&
@@ -983,7 +1093,12 @@ class IntercomManager extends Manager {
   IntercomKiosk? _matchKiosk(String t) {
     final lower = t.toLowerCase();
     return _kiosks.values
-        .where((k) => k.name.toLowerCase() == lower || k.address == t)
+        .where(
+          (k) =>
+              k.name.toLowerCase() == lower ||
+              k.address == t ||
+              k.allAddresses.contains(t),
+        )
         .firstOrNull;
   }
 
@@ -1051,6 +1166,7 @@ class IntercomManager extends Manager {
           _kiosks.values,
           name: (k) => k.name,
           address: (k) => k.address,
+          addresses: (k) => k.allAddresses,
           rooms: rooms,
         );
         if (matches.length != 1) {
@@ -3794,6 +3910,7 @@ List<T> matchKiosks<T>(
   Iterable<T> kiosks, {
   required String Function(T) name,
   String Function(T)? address,
+  Iterable<String> Function(T)? addresses,
   Map<String, ({String alias, String area})> rooms = const {},
 }) {
   final asked = normalizeKioskName(target);
@@ -3807,9 +3924,11 @@ List<T> matchKiosks<T>(
     ];
   }
 
+  final trimmed = target.trim();
   final exact = [
     for (final k in kiosks)
-      if (address?.call(k) == target.trim() ||
+      if (address?.call(k) == trimmed ||
+          (addresses?.call(k).contains(trimmed) ?? false) ||
           namesOf(k).any((n) => normalizeKioskName(n) == asked))
         k,
   ];

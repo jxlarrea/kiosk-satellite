@@ -224,12 +224,16 @@ class DeviceDetails {
   /// The interface order the device's address is picked by (issue #1371):
   /// `preferred` names the interfaces of the networks Android has, the
   /// default network first, and `last` names VPNs and point-to-point links.
+  /// With [preferVpn] on (issue #2229), active Android VPN interfaces lead
+  /// `preferred` while non-VPN point-to-point links stay in `last`.
   /// Null off Android or when the platform declines.
-  static Future<({List<String> preferred, List<String> last})?>
-  interfaceOrder() async {
+  static Future<({List<String> preferred, List<String> last})?> interfaceOrder({
+    bool preferVpn = false,
+  }) async {
     try {
       final raw = await _channel.invokeMapMethod<String, Object?>(
         'interfaceOrder',
+        preferVpn ? const {'preferVpn': true} : null,
       );
       if (raw == null) return null;
       List<String> names(Object? v) =>

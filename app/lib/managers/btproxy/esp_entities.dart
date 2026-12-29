@@ -3116,6 +3116,10 @@ class EspEntitySurface {
         e.key == defs.remoteTls.key) {
       _sendAdminUrl();
     }
+    if (e.key == defs.remotePreferVpn.key) {
+      _sendIpAddresses();
+      _sendAdminUrl();
+    }
   }
 
   Future<void> _sendMedia(Map<String, String> summary) async {

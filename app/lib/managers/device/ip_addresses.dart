@@ -46,11 +46,13 @@ class IpFamily {
 
 /// Every non-loopback address of [type], keyed by interface name, with the
 /// default network's interface first and VPNs and point-to-point links last
-/// (see [orderInterfaces]). Link-local addresses are included. Throws when
-/// the platform cannot list interfaces.
+/// unless [preferVpn] puts active VPN tunnels first (see [orderInterfaces]).
+/// Link-local addresses are included. Throws when the platform cannot list
+/// interfaces.
 Future<Map<String, List<String>>> listAddresses(
-  InternetAddressType type,
-) async {
+  InternetAddressType type, {
+  bool preferVpn = false,
+}) async {
   final interfaces = await NetworkInterface.list(
     type: type,
     includeLoopback: false,
@@ -63,7 +65,7 @@ Future<Map<String, List<String>>> listAddresses(
           for (final address in interface.addresses) address.address,
         ],
   };
-  final order = await DeviceDetails.interfaceOrder();
+  final order = await DeviceDetails.interfaceOrder(preferVpn: preferVpn);
   if (order == null) return byInterface;
   return orderInterfaces(
     byInterface,
@@ -72,18 +74,43 @@ Future<Map<String, List<String>>> listAddresses(
   );
 }
 
-/// The IPv4 address the LAN reaches the device on, or null when there is
-/// none. A 169.254 address is skipped: it means DHCP failed and routes
-/// nowhere. Throws when the platform cannot list interfaces.
-Future<String?> lanIpv4() async {
+/// The IPv4 address the network reaches the device on, or null when there is
+/// none. With [preferVpn] false (the default, used by local DLNA and Cast
+/// callbacks), physical LAN interfaces lead. With [preferVpn] true, active
+/// VPN interfaces lead. A 169.254 address is skipped: it means DHCP failed
+/// and routes nowhere. Throws when the platform cannot list interfaces.
+Future<String?> lanIpv4({bool preferVpn = false}) async {
   for (final addresses in (await listAddresses(
     InternetAddressType.IPv4,
+    preferVpn: preferVpn,
   )).values) {
     for (final address in addresses) {
       if (!address.startsWith('169.254.')) return address;
     }
   }
   return null;
+}
+
+/// Every usable non-loopback, non-link-local IPv4 address from a
+/// `getIpAddresses` `ipv4` map, preserving interface priority order.
+List<String> routableIpv4Addresses(Object? raw) {
+  final out = <String>[];
+  if (raw is! Map) return out;
+  for (final entry in raw.entries) {
+    final list = entry.value;
+    if (list is! List) continue;
+    for (final item in list) {
+      final addr = '$item'.trim();
+      if (addr.isEmpty ||
+          addr == '0.0.0.0' ||
+          addr.startsWith('127.') ||
+          addr.startsWith('169.254.')) {
+        continue;
+      }
+      if (!out.contains(addr)) out.add(addr);
+    }
+  }
+  return out;
 }
 
 /// [byInterface] reordered so the interface that carries the device's

@@ -22,5 +22,7 @@
   "deviceServerStopped": "Máy chủ hiện không chạy.",
   "devicePortError": "Không thể lắng nghe trên cổng {port}: {error}",
   "settingRemoteTlsTitle": "Sử dụng HTTPS",
-  "settingRemoteTlsDescription": "Mã hóa trang quản trị từ xa, API và WebSocket. Trình duyệt có thể yêu cầu bạn chấp nhận chứng chỉ của thiết bị."
+  "settingRemoteTlsDescription": "Mã hóa trang quản trị từ xa, API và WebSocket. Trình duyệt có thể yêu cầu bạn chấp nhận chứng chỉ của thiết bị.",
+  "settingRemotePreferVpnTitle": "Ưu tiên địa chỉ VPN",
+  "settingRemotePreferVpnDescription": "Quảng bá địa chỉ đường hầm VPN đang hoạt động làm địa chỉ IPv4 chính cho Quản trị từ xa, Quản lý đội thiết bị và Home Assistant."
 }

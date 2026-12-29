@@ -13525,6 +13525,22 @@ const remoteAdminUrl = SettingDef<String>(
   perDevice: true,
 );
 
+const remotePreferVpn = SettingDef<bool>(
+  key: 'remote.prefer_vpn',
+  type: SettingType.boolean,
+  defaultValue: false,
+  title: 'Prefer VPN address',
+  description:
+      'Advertise the active VPN tunnel address as the primary IPv4 '
+      'address for Remote Administration, Fleet Management and Home '
+      'Assistant.',
+  category: 'Device',
+  section: 'Remote Administration',
+  subpage: 'Remote Administration',
+  dependsOn: 'remote.enabled',
+  perDevice: true,
+);
+
 // ── Battery Saver Mode (issue #1941) ───────────────────────────────────
 // Optional power-saving controls for battery-powered kiosks and remotes. All
 // settings stay perDevice so Fleet sync never applies battery trade-offs to
@@ -18410,6 +18426,7 @@ const List<SettingDef<Object>> allSettings = [
   remotePassword,
   remoteFleetDiscovery,
   remoteAdminUrl,
+  remotePreferVpn,
   batterySaverEnabled,
   batterySaverMenu,
   batterySaverDisableWhenPlugged,

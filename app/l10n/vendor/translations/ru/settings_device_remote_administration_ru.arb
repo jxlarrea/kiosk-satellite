@@ -22,5 +22,7 @@
   "deviceServerStopped": "Сервер не работает.",
   "devicePortError": "Не удалось слушать порт {port}: {error}",
   "settingRemoteTlsTitle": "Использовать HTTPS",
-  "settingRemoteTlsDescription": "Шифрует удалённое администрирование, API и WebSocket. Браузер может попросить принять сертификат устройства."
+  "settingRemoteTlsDescription": "Шифрует удалённое администрирование, API и WebSocket. Браузер может попросить принять сертификат устройства.",
+  "settingRemotePreferVpnTitle": "Предпочитать VPN-адрес",
+  "settingRemotePreferVpnDescription": "Объявлять адрес активного VPN-туннеля в качестве основного IPv4-адреса для удалённого администрирования, управления группой киосков и Home Assistant."
 }

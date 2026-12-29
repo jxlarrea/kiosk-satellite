@@ -22,5 +22,7 @@
   "deviceServerStopped": "Strežnik ne deluje.",
   "devicePortError": "Poslušanje na vratih {port} ni uspelo: {error}",
   "settingRemoteTlsTitle": "Uporabi HTTPS",
-  "settingRemoteTlsDescription": "Šifrira povezave za oddaljeno skrbništvo, API in WebSocket. Brskalnik vas bo morda prosil, da sprejmete potrdilo naprave."
+  "settingRemoteTlsDescription": "Šifrira povezave za oddaljeno skrbništvo, API in WebSocket. Brskalnik vas bo morda prosil, da sprejmete potrdilo naprave.",
+  "settingRemotePreferVpnTitle": "Daj prednost naslovu VPN",
+  "settingRemotePreferVpnDescription": "Oglašuje naslov aktivnega tunela VPN kot primarni naslov IPv4 za Oddaljeno skrbništvo, Upravljanje flote in Home Assistant."
 }
