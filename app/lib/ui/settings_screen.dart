@@ -2509,10 +2509,12 @@ class _CategoryContentState extends State<_CategoryContent> {
         child: Text(
           supportText(
             context,
-            'Kiosk Satellite is free for personal, non-commercial use. It is '
-            'licensed under CC BY-NC-ND 4.0: you may use and share it, but '
-            'commercial use of the app and redistribution of modified app '
-            'builds are not permitted. Independent plugins have additional '
+            'Kiosk Satellite is source available and free for personal, '
+            'non-commercial use. It is licensed under CC BY-NC-ND 4.0: you may '
+            'use and share it, but commercial use of the app and '
+            'redistribution of modified app builds are not permitted. '
+            'Commercial use includes use in hotels, offices, other businesses '
+            'and properties you rent out. Independent plugins have additional '
             'permission under PLUGIN-EXCEPTION.md.',
           ),
           style: Theme.of(context).textTheme.bodySmall?.copyWith(

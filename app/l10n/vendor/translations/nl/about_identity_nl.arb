@@ -9,5 +9,5 @@
   "aboutWebsite": "Website",
   "aboutSourceCode": "Broncode",
   "aboutLicense": "Licentie",
-  "aboutLicenseSummary": "Kiosk Satellite is gratis voor persoonlijk, niet-commercieel gebruik. De app valt onder de licentie CC BY-NC-ND 4.0: je mag de app gebruiken en delen, maar commercieel gebruik en de verspreiding van aangepaste builds zijn niet toegestaan. Voor onafhankelijke plug-ins geldt aanvullende toestemming volgens PLUGIN-EXCEPTION.md."
+  "aboutLicenseTerms": "De broncode van Kiosk Satellite is openbaar in te zien en de app is gratis voor persoonlijk, niet-commercieel gebruik. De app valt onder de licentie CC BY-NC-ND 4.0: je mag de app gebruiken en delen, maar commercieel gebruik en de verspreiding van aangepaste builds zijn niet toegestaan. Onder commercieel gebruik valt ook gebruik in hotels, kantoren, andere bedrijven en panden die je verhuurt. Voor onafhankelijke plug-ins geldt aanvullende toestemming volgens PLUGIN-EXCEPTION.md."
 }

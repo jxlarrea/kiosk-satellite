@@ -117,8 +117,8 @@
       ]
     }
   },
-  "aboutLicenseSummary": "Kiosk Satellite es gratuito para uso personal y no comercial. Se distribuye bajo la licencia CC BY-NC-ND 4.0: puedes usarlo y compartirlo, pero no se permite el uso comercial de la aplicación ni la redistribución de versiones modificadas. Los plugins independientes tienen permisos adicionales según PLUGIN-EXCEPTION.md.",
-  "@aboutLicenseSummary": {
+  "aboutLicenseTerms": "El código fuente de Kiosk Satellite está disponible públicamente y la aplicación es gratuita para uso personal y no comercial. Se distribuye bajo la licencia CC BY-NC-ND 4.0: puedes usarla y compartirla, pero no se permite el uso comercial de la aplicación ni la redistribución de versiones modificadas. El uso comercial incluye el uso en hoteles, oficinas, otros negocios y propiedades que alquilas a otras personas. Los plugins independientes tienen permisos adicionales según PLUGIN-EXCEPTION.md.",
+  "@aboutLicenseTerms": {
     "context": "Settings > About",
     "description": "Plain-language summary below the links. The linked license remains the authoritative legal text.",
     "x-locations": {

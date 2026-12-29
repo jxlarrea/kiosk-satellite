@@ -19,7 +19,7 @@
 
 <p align="center">
   Kiosk Satellite is an Android app designed for dedicated Home Assistant kiosks, with native Voice Satellite support, synchronized music playback and photo screensavers.<br />
-  Kiosk Satellite is fully local and free for personal, non-commercial use.
+  Kiosk Satellite is fully local, source available and free for personal, non-commercial use.
 </p>
 
 <p align="center">
@@ -153,7 +153,7 @@ Thank you to everyone who supports my work through [Buy Me a Coffee](https://buy
 
 ## License and credits
 
-Free for personal, non-commercial use under [CC BY-NC-ND 4.0](LICENSE). Commercial use of the application and redistribution of modified application builds are not permitted. Independent plugins have [additional permission](PLUGIN-EXCEPTION.md). The KS-AEC echo cancellation engine and model are under the [Kiosk Satellite KS-AEC License](KS-AEC-LICENSE.md) and the KS-Wake wake word engine and models are under the [Kiosk Satellite KS-Wake License](KS-WAKE-LICENSE.md). Both may only be used as part of Kiosk Satellite.
+Kiosk Satellite is source available and free for personal, non-commercial use under [CC BY-NC-ND 4.0](LICENSE). Commercial use of the application and redistribution of modified application builds are not permitted. Commercial use includes use in hotels, offices, other businesses and properties you rent out. Independent plugins have [additional permission](PLUGIN-EXCEPTION.md). The KS-AEC echo cancellation engine and model are under the [Kiosk Satellite KS-AEC License](KS-AEC-LICENSE.md) and the KS-Wake wake word engine and models are under the [Kiosk Satellite KS-Wake License](KS-WAKE-LICENSE.md). Both may only be used as part of Kiosk Satellite.
 
 <details>
 <summary>Built with these projects</summary>

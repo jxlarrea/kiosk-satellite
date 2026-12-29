@@ -9,5 +9,5 @@
   "aboutWebsite": "Spletno mesto",
   "aboutSourceCode": "Izvorna koda",
   "aboutLicense": "Licenca",
-  "aboutLicenseSummary": "Aplikacija Kiosk Satellite je brezplačna za osebno, nekomercialno uporabo. Izdana je pod licenco CC BY-NC-ND 4.0. Aplikacijo lahko uporabljate in delite. Komercialna uporaba aplikacije in razširjanje njenih spremenjenih različic nista dovoljena. Za neodvisne vtičnike velja dodatno dovoljenje iz datoteke PLUGIN-EXCEPTION.md."
+  "aboutLicenseTerms": "Izvorna koda aplikacije Kiosk Satellite je javno na vpogled, aplikacija pa je brezplačna za osebno, nekomercialno uporabo. Izdana je pod licenco CC BY-NC-ND 4.0. Aplikacijo lahko uporabljate in delite. Komercialna uporaba aplikacije in razširjanje njenih spremenjenih različic nista dovoljena. Za komercialno uporabo šteje tudi uporaba v hotelih, pisarnah, drugih podjetjih in nepremičninah, ki jih oddajate v najem. Za neodvisne vtičnike velja dodatno dovoljenje iz datoteke PLUGIN-EXCEPTION.md."
 }

@@ -145,7 +145,7 @@ void main() {
           lookupUiStrings(Locale(tag)).aboutLocalizationCreditsHint,
         );
         final notice = find.text(
-          lookupUiStrings(Locale(tag)).aboutLicenseSummary,
+          lookupUiStrings(Locale(tag)).aboutLicenseTerms,
         );
         expect(
           tester.getTopLeft(entry).dy,
@@ -205,6 +205,7 @@ void main() {
     final author = find.text('Xavier Larrea').last;
     final heart = find.byIcon(Icons.favorite);
     await tester.ensureVisible(author);
+    await tester.pumpAndSettle();
     expect(tester.getTopLeft(author).dx, lessThan(tester.getTopLeft(heart).dx));
     expect(find.text('Invítame a un café'), findsOneWidget);
     await tester.tap(author);

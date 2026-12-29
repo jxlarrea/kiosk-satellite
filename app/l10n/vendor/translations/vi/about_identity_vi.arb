@@ -9,5 +9,5 @@
   "aboutWebsite": "Trang web",
   "aboutSourceCode": "Mã nguồn",
   "aboutLicense": "Giấy phép",
-  "aboutLicenseSummary": "Kiosk Satellite miễn phí cho mục đích sử dụng cá nhân, phi thương mại. Ứng dụng được cấp phép theo CC BY-NC-ND 4.0: bạn có thể sử dụng và chia sẻ, nhưng không được phép sử dụng ứng dụng cho mục đích thương mại và phân phối lại các bản dựng đã chỉnh sửa. Các plugin độc lập có quyền bổ sung theo PLUGIN-EXCEPTION.md."
+  "aboutLicenseTerms": "Mã nguồn của Kiosk Satellite được công khai để xem và ứng dụng miễn phí cho mục đích sử dụng cá nhân, phi thương mại. Ứng dụng được cấp phép theo CC BY-NC-ND 4.0: bạn có thể sử dụng và chia sẻ, nhưng không được phép sử dụng ứng dụng cho mục đích thương mại và phân phối lại các bản dựng đã chỉnh sửa. Mục đích thương mại bao gồm việc sử dụng trong khách sạn, văn phòng, các cơ sở kinh doanh khác và bất động sản mà bạn cho thuê. Các plugin độc lập có quyền bổ sung theo PLUGIN-EXCEPTION.md."
 }

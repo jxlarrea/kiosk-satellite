@@ -1085,7 +1085,7 @@ export async function loadAboutInfo() {
 
   const p = document.createElement('p');
   p.style.cssText = 'color:var(--muted); font-size:.85rem; margin:4px 4px 0; line-height:1.5;';
-  setAboutLabel(p, 'aboutLicenseSummary');
+  setAboutLabel(p, 'aboutLicenseTerms');
   const credits = document.createElement('div');
   credits.className = 'card';
   const entry = subpageEntry('about', 'Localization Credits');

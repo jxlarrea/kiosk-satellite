@@ -16,6 +16,11 @@ does not cover the rest of Kiosk Satellite, which has its own license.
 You may use KS-AEC for personal, non-commercial purposes, only as an
 integral part of an unmodified Kiosk Satellite application.
 
+"Commercial purpose" includes any use in a property that is rented or offered
+for rent, whether short or long term, by or for its owner, host or manager, and
+any use in a hotel, office or other business. Use by a tenant in their own home
+is not a commercial purpose.
+
 2. Redistribution
 
 You may not copy, share, publish, host, upload or otherwise distribute

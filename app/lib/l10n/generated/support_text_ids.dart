@@ -34,7 +34,7 @@ const supportTextMessageIds = <String, String>{
   "Website": "aboutWebsite",
   "Source code": "aboutSourceCode",
   "License": "aboutLicense",
-  "Kiosk Satellite is free for personal, non-commercial use. It is licensed under CC BY-NC-ND 4.0: you may use and share it, but commercial use of the app and redistribution of modified app builds are not permitted. Independent plugins have additional permission under PLUGIN-EXCEPTION.md.": "aboutLicenseSummary",
+  "Kiosk Satellite is source available and free for personal, non-commercial use. It is licensed under CC BY-NC-ND 4.0: you may use and share it, but commercial use of the app and redistribution of modified app builds are not permitted. Commercial use includes use in hotels, offices, other businesses and properties you rent out. Independent plugins have additional permission under PLUGIN-EXCEPTION.md.": "aboutLicenseTerms",
   "Check for updates now": "aboutCheckNow",
   "Checking…": "aboutChecking",
   "Update check failed. Can the device reach GitHub?": "aboutCheckFailed",

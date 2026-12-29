@@ -1,10 +1,10 @@
 {
   "schema": 2,
   "repository": "https://github.com/jxlarrea/kiosk-satellite",
-  "revision": "1666cb45fb754af0a67b96fc8716ffa11288be96",
+  "revision": "3a5d90f93eab18f68abf0d60d19f4f266096b759",
   "workingTree": true,
   "files": {
-    "about_identity_en.arb": "dd006567f69f846e2e3b73f09ad13784f0022d282ea3101fa9be7fc95175ec2d",
+    "about_identity_en.arb": "105c33eabf80f0c8400aef2be6f882b335a5311a59bd79f8de35e0162b18a32a",
     "about_localization_en.arb": "392f1bf170bf4813161cd780bf14e68fbd3caa79e16699f6c5a7891529fdbe6a",
     "about_updates_en.arb": "e69f2f78c5529c0df6eeb07dfd0d6fa44ba0f3f87cd078972f23f64a1fd7690f",
     "alarms_en.arb": "1d9f64797d81ba89aa21b05a54495b518c4ed7736d8992d9f3ff765788438b44",

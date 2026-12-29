@@ -33,6 +33,12 @@ noninfringement.
 The full legal text of the license is available at:
 https://creativecommons.org/licenses/by-nc-nd/4.0/legalcode
 
+How the licensor reads NonCommercial: Xavier Larrea considers use of Kiosk
+Satellite in a property rented to guests or tenants, or in a hotel, office or
+other business, to be use for commercial purposes. Use by a tenant in their own
+home is personal use. This note explains the licensor's position and does not
+change the terms of CC BY-NC-ND 4.0.
+
 Independent plugins have the additional permission described in
 PLUGIN-EXCEPTION.md. The plugin SDK interfaces under
 app/android/app/src/main/java/me/jxl/kiosk/plugins/ are separately licensed

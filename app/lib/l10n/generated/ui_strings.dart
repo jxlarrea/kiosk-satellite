@@ -151,7 +151,7 @@ class UiStrings {
   String get aboutWebsite => _msg('aboutWebsite');
   String get aboutSourceCode => _msg('aboutSourceCode');
   String get aboutLicense => _msg('aboutLicense');
-  String get aboutLicenseSummary => _msg('aboutLicenseSummary');
+  String get aboutLicenseTerms => _msg('aboutLicenseTerms');
   String get aboutLocalizationCredits => _msg('aboutLocalizationCredits');
   String get aboutLocalizationCreditsHint => _msg('aboutLocalizationCreditsHint');
   String get aboutCheckNow => _msg('aboutCheckNow');

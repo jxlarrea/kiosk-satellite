@@ -9,5 +9,5 @@
   "aboutWebsite": "官方网站",
   "aboutSourceCode": "源代码",
   "aboutLicense": "许可证",
-  "aboutLicenseSummary": "Kiosk Satellite 可免费用于个人非商业用途，采用 CC BY-NC-ND 4.0 许可证。你可以使用和分享本应用，但不得将其用于商业用途或重新分发修改后的应用版本。独立插件享有 PLUGIN-EXCEPTION.md 所述的额外许可。"
+  "aboutLicenseTerms": "Kiosk Satellite 的源代码可公开查看，应用可免费用于个人非商业用途，采用 CC BY-NC-ND 4.0 许可证。你可以使用和分享本应用，但不得将其用于商业用途或重新分发修改后的应用版本。商业用途包括在酒店、办公室、其他经营场所以及你对外出租的房产中使用。独立插件享有 PLUGIN-EXCEPTION.md 所述的额外许可。"
 }

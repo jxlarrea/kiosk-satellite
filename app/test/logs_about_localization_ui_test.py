@@ -192,7 +192,7 @@ try:
         expect(root).to_contain_text('Attribution')
         assert len(commands) == before
         language('es')
-        expect(root).to_contain_text(translated['aboutLicenseSummary'])
+        expect(root).to_contain_text(translated['aboutLicenseTerms'])
         # A running download owns its status label. Locale refresh must not
         # restore the initial Install action or replace its DOM node.
         install.evaluate("el => {el.textContent='Download status from updater'; el.disabled=true; el.dataset.keep='yes';}")

@@ -117,8 +117,8 @@
       ]
     }
   },
-  "aboutLicenseSummary": "A Kiosk Satellite személyes, nem kereskedelmi célra ingyenes. Licenc: CC BY-NC-ND 4.0: használhatod és megoszthatod, de az alkalmazás kereskedelmi használata és a módosított alkalmazásbuildek terjesztése nem engedélyezett. A független bővítményekre a PLUGIN-EXCEPTION.md további engedélyt ad.",
-  "@aboutLicenseSummary": {
+  "aboutLicenseTerms": "A Kiosk Satellite forráskódja nyilvánosan elérhető, az alkalmazás pedig személyes, nem kereskedelmi célra ingyenes. Licenc: CC BY-NC-ND 4.0: használhatod és megoszthatod, de az alkalmazás kereskedelmi használata és a módosított alkalmazásbuildek terjesztése nem engedélyezett. Kereskedelmi használatnak számít a szállodákban, irodákban, más vállalkozásokban és az általad bérbe adott ingatlanokban való használat is. A független bővítményekre a PLUGIN-EXCEPTION.md további engedélyt ad.",
+  "@aboutLicenseTerms": {
     "context": "Settings > About",
     "description": "Plain-language summary below the links. The linked license remains the authoritative legal text.",
     "x-locations": {
