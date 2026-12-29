@@ -166,13 +166,13 @@ void main() {
       // Restarting with identical KSWW0002 headers reuses cached files on disk
       // without rewriting them.
       final backboneMtime = File(
-        '${tmpDir.path}/ks_wake_backbone_v2_q8.kswake',
+        '${tmpDir.path}/ks_wake_backbone_v3_q8.kswake',
       ).lastModifiedSync();
       final payload2 = await engine.loadModels(cfg);
       expect(payload2, isNotNull);
       expect(
         File(
-          '${tmpDir.path}/ks_wake_backbone_v2_q8.kswake',
+          '${tmpDir.path}/ks_wake_backbone_v3_q8.kswake',
         ).lastModifiedSync(),
         equals(backboneMtime),
       );

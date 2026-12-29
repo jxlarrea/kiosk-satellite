@@ -7,7 +7,7 @@ Copyright (c) 2026 Xavier Larrea. All rights reserved.
 
 This license covers the KS-Wake wake word and stop word engine libraries
 (libks_wake.so across all processor architectures), interface header
-(ks_wake_api.h), shared acoustic backbone (ks_wake_backbone_v2_q8.kswake) and
+(ks_wake_api.h), shared acoustic backbone (ks_wake_backbone_*.kswake) and
 all wake word and stop word models (*.kswake) (together, "KS-Wake"), in any
 format and any part of them, including their code, pronunciation graphs and
 weights. It does not cover the rest of Kiosk Satellite, which has its own

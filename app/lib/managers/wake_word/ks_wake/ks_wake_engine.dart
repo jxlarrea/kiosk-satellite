@@ -27,7 +27,7 @@ class KsWakeEngine extends IsolateWakeEngine {
        _reader = reader ?? readModelBytes;
 
   static const backboneAssetUrl =
-      'asset:///assets/wake_words/ks_wake/ks_wake_backbone_v2_q8.kswake';
+      'asset:///assets/wake_words/ks_wake/ks_wake_backbone_v3_q8.kswake';
   static const _headerCompareBytes = 24;
 
   final Future<Directory> Function() _cacheDirectory;
@@ -89,7 +89,7 @@ class KsWakeEngine extends IsolateWakeEngine {
     try {
       backbonePath = await _materialize(
         dir,
-        'ks_wake_backbone_v2_q8.kswake',
+        'ks_wake_backbone_v3_q8.kswake',
         backboneAssetUrl,
       );
     } catch (e) {

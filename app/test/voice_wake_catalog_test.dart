@@ -48,7 +48,7 @@ void main() {
     }
     expect(
       File(
-        'assets/wake_words/ks_wake/ks_wake_backbone_v2_q8.kswake',
+        'assets/wake_words/ks_wake/ks_wake_backbone_v3_q8.kswake',
       ).existsSync(),
       isTrue,
     );
