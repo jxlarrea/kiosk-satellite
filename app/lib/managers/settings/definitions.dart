@@ -16524,16 +16524,17 @@ const disableImpeller = SettingDef<bool>(
   perDevice: true,
 );
 
-// The second half of the same escape hatch (issue #302). Hybrid composition
-// draws the dashboard into the Android view hierarchy and hands Flutter its
-// own frames back through an ImageReader; on Android 9 and older that reader
-// asks for RGBA_8888 with no say in what the GPU produces, and a driver that
-// answers in BGRA (the Mali T628 in the 2014 Galaxy Note 10.1) takes the
-// process down the instant the dashboard appears. On means the WebView is
-// drawn into a texture instead, which costs a copy per frame, so this stays
-// off everywhere the native path works. Read natively as well
-// (WebViewCompositingGuard.kt), which turns it on by itself where the GPU
-// fails the probe.
+// The second half of the same escape hatch (issues #302 and #2212). Hybrid
+// composition draws WebViews into the Android view hierarchy and hands Flutter
+// its own frames back through an ImageReader. On Android 9 and older that
+// reader asks for RGBA_8888 with no usage flags and locks each plane on the
+// CPU, so a driver that answers in BGRA (the Mali T628 in the 2014 Galaxy Note
+// 10.1) or refuses to lock the GPU buffer for CPU read (the Spreadtrum SC8830
+// in the Galaxy Tab 3 Lite) takes the process down the instant a WebView
+// appears. On means WebViews are drawn into a texture instead, which costs a
+// copy per frame, so this stays off everywhere the native path works. Read
+// natively as well (WebViewCompositingGuard.kt), which turns it on by itself
+// where the GPU fails the probe.
 const legacyWebView = SettingDef<bool>(
   key: 'render.legacy_webview',
   type: SettingType.boolean,

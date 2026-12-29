@@ -2,6 +2,11 @@
 
 All notable changes to Kiosk Satellite are documented here. Full release notes for each version are available on the [releases page](https://github.com/jxlarrea/kiosk-satellite/releases).
 
+## Unreleased
+
+### Fixed
+- **Crash loop after setup on pre-Android 10 GPUs that refuse CPU locks on `ImageReader` buffers (#2212).** Below Android 10, Flutter's hybrid composition draws UI layers over a WebView through `FlutterImageView`, which locks each `RGBA_8888` `ImageReader` buffer on the CPU inside `Image.getPlanes()`. On hardware such as the Spreadtrum SC8830 (Samsung Galaxy Tab 3 Lite on Android 8.1), gralloc accepts `acquireLatestImage()` and then throws `RuntimeException: lock buffer failed for format 0x1` when `getPlanes()` locks the buffer, crashing on every launch once the dashboard appears. The startup WebView compositing probe previously stopped after `acquireLatestImage()`, so it missed drivers that fail at the CPU lock step. The probe now checks `image.planes` as well, re-runs once on existing pre-Android 10 installs and automatically turns on **Legacy WebView renderer** (`render.legacy_webview`) when plane readback fails. The screensaver, Assist embed and plugin screensaver WebViews now also follow **Legacy WebView renderer**.
+
 ## v2026.12.43 - 2026-12-28
 
 ### Added

@@ -4574,6 +4574,9 @@ setInterval(function () {
           ),
       ]),
       initialSettings: InAppWebViewSettings(
+        useHybridComposition: !widget.container.settings.get(
+          defs.legacyWebView,
+        ),
         transparentBackground: false,
         // The page shows only remote media/website content; no reason to let it
         // navigate the app anywhere.

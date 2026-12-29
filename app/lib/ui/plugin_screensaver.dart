@@ -376,6 +376,9 @@ class _DocumentState extends State<_Document> with WidgetsBindingObserver {
                             ),
                           ),
                     initialSettings: InAppWebViewSettings(
+                      useHybridComposition: !widget.container.settings.get(
+                        defs.legacyWebView,
+                      ),
                       // The black ColoredBox shows through until the page
                       // paints, instead of the WebView's default white.
                       transparentBackground: true,

@@ -1322,6 +1322,7 @@ class _AssistOverlayState extends State<AssistOverlay>
                   baseUrl: WebUri(_resolve('/')),
                 ),
                 initialSettings: InAppWebViewSettings(
+                  useHybridComposition: !c.settings.get(defs.legacyWebView),
                   mediaPlaybackRequiresUserGesture: false,
                   transparentBackground: true,
                   supportZoom: false,
