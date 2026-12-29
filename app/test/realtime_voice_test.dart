@@ -886,6 +886,7 @@ void main() {
         await box.list();
         final first = await box.call('intent__HassStartTimer', {'minutes': 5});
         expect(first.error, isFalse);
+        expect(first.text, McpToolbox.repeatedTimerStart);
         expect(calls, hasLength(1));
 
         now = now.add(const Duration(milliseconds: 500));
@@ -942,10 +943,120 @@ void main() {
         await box.call('intent__HassStartTimer', {'seconds': 30});
         expect(calls, hasLength(6));
 
-        // Other tools are not held back.
-        await box.call('HassTurnOn', {'name': 'Kitchen'});
+        // Other tools are not held back and keep their raw payload.
+        final turnOn = await box.call('HassTurnOn', {'name': 'Kitchen'});
+        expect(jsonDecode(turnOn.text), containsPair('response_type', 'action_done'));
         await box.call('HassTurnOn', {'name': 'Kitchen'});
         expect(calls, hasLength(8));
+      });
+
+      test('normalizes bare Home Assistant timer action responses', () async {
+        late Object responsePayload;
+        var isError = false;
+        final client = MockClient((request) async {
+          final json = (jsonDecode(request.body) as Map)
+              .cast<String, Object?>();
+          final method = '${json['method']}';
+          if (method.startsWith('notifications/')) {
+            return http.Response('', 202);
+          }
+          final result = switch (method) {
+            'tools/list' => {
+              'tools': [
+                for (final name in [
+                  'intent__HassStartTimer',
+                  'intent__HassCancelTimer',
+                  'intent__HassPauseTimer',
+                  'intent__HassUnpauseTimer',
+                  'intent__HassIncreaseTimer',
+                  'intent__HassDecreaseTimer',
+                  'intent__HassTimerStatus',
+                ])
+                  {
+                    'name': name,
+                    'description': '',
+                    'inputSchema': {'type': 'object', 'properties': {}},
+                  },
+              ],
+            },
+            'tools/call' => {
+              'isError': isError,
+              'content': [
+                {
+                  'type': 'text',
+                  'text': responsePayload is String
+                      ? responsePayload
+                      : jsonEncode(responsePayload),
+                },
+              ],
+            },
+            _ => <String, Object?>{},
+          };
+          return http.Response(
+            jsonEncode({'jsonrpc': '2.0', 'id': json['id'], 'result': result}),
+            200,
+            headers: {'content-type': 'application/json'},
+          );
+        });
+        final box = McpToolbox(
+          McpClient(url: Uri.parse('http://ha/api/mcp'), client: client),
+        );
+        await box.list();
+
+        // Bare action_done payload returned by Home Assistant 2026.12.
+        responsePayload = {
+          'speech': <String, Object?>{},
+          'response_type': 'action_done',
+          'data': {'success': <Object?>[], 'failed': <Object?>[]},
+        };
+        final started = await box.call('intent__HassStartTimer', {
+          'seconds': 10,
+        });
+        expect(started.error, isFalse);
+        expect(started.text, McpToolbox.repeatedTimerStart);
+
+        for (final (tool, expected) in [
+          ('intent__HassCancelTimer', 'Timer cancelled.'),
+          ('intent__HassPauseTimer', 'Timer paused.'),
+          ('intent__HassUnpauseTimer', 'Timer resumed.'),
+          ('intent__HassIncreaseTimer', 'Timer updated.'),
+          ('intent__HassDecreaseTimer', 'Timer updated.'),
+        ]) {
+          final out = await box.call(tool, const {});
+          expect(out.error, isFalse);
+          expect(jsonDecode(out.text), {'success': true, 'result': expected});
+        }
+
+        // Replies that already carry speech or speech_slots stay untouched.
+        final withSpeech = {
+          'speech': {
+            'plain': {'speech': 'Started a 20 second timer'},
+          },
+          'response_type': 'action_done',
+          'data': {'success': <Object?>[], 'failed': <Object?>[]},
+        };
+        responsePayload = withSpeech;
+        final spoken = await box.call('intent__HassStartTimer', {
+          'seconds': 20,
+        });
+        expect(jsonDecode(spoken.text), withSpeech);
+
+        final withSlots = {
+          'speech': <String, Object?>{},
+          'speech_slots': {'timers': <Object?>[]},
+          'response_type': 'action_done',
+          'data': {'success': <Object?>[], 'failed': <Object?>[]},
+        };
+        responsePayload = withSlots;
+        final status = await box.call('intent__HassTimerStatus', const {});
+        expect(jsonDecode(status.text), withSlots);
+
+        // Errors pass through without being turned into success.
+        isError = true;
+        responsePayload = 'No timer found';
+        final err = await box.call('intent__HassCancelTimer', const {});
+        expect(err.error, isTrue);
+        expect(err.text, 'No timer found');
       });
     });
   });

@@ -308,12 +308,14 @@ class McpToolbox implements RealtimeToolbox {
   /// the model last asked for each.
   final _timerStarts = <String, DateTime>{};
 
-  /// What the model gets for a repeated start. Home Assistant answers a
-  /// start with empty lists, which some models read as nothing done and
-  /// call again, so this says plainly that the timer is set. It reads as
-  /// a plain success because models repeat it to the user: "already
-  /// running" made Gemini Live answer "Timer is already running" to a
-  /// start it had just made twice in one turn (issue #1630).
+  /// What the model gets when Home Assistant answers `HassStartTimer` with
+  /// empty lists or when the model repeats the same start. Home Assistant
+  /// answers timer actions with empty `speech` and `success: []`, which
+  /// makes OpenAI Realtime report that the timer failed and makes Gemini
+  /// Live call `HassStartTimer` again. It reads as a plain success because
+  /// models repeat it to the user: "already running" made Gemini Live
+  /// answer "Timer is already running" to a start it had just made twice
+  /// in one turn (issue #1630).
   static final repeatedTimerStart = jsonEncode({
     'success': true,
     'result':
@@ -321,8 +323,82 @@ class McpToolbox implements RealtimeToolbox {
         'Do not call HassStartTimer again for it.',
   });
 
+  static final _timerCancelled = jsonEncode({
+    'success': true,
+    'result': 'Timer cancelled.',
+  });
+
+  static final _timerPaused = jsonEncode({
+    'success': true,
+    'result': 'Timer paused.',
+  });
+
+  static final _timerResumed = jsonEncode({
+    'success': true,
+    'result': 'Timer resumed.',
+  });
+
+  static final _timerUpdated = jsonEncode({
+    'success': true,
+    'result': 'Timer updated.',
+  });
+
+  static String _intentBaseName(String name) {
+    final i = name.lastIndexOf('__');
+    return i < 0 ? name : name.substring(i + 2);
+  }
+
   static bool _isTimerStart(String name) =>
-      name == 'HassStartTimer' || name.endsWith('__HassStartTimer');
+      _intentBaseName(name) == 'HassStartTimer';
+
+  static String? _timerActionResult(String name) =>
+      switch (_intentBaseName(name)) {
+        'HassStartTimer' => repeatedTimerStart,
+        'HassCancelTimer' => _timerCancelled,
+        'HassPauseTimer' => _timerPaused,
+        'HassUnpauseTimer' => _timerResumed,
+        'HassIncreaseTimer' || 'HassDecreaseTimer' => _timerUpdated,
+        _ => null,
+      };
+
+  /// Home Assistant timer action intents return `response_type: action_done`
+  /// with empty `speech`, `success: []` and `failed: []` because timers are
+  /// not entities. Replace bare `action_done` payloads with an explicit
+  /// success result while keeping any reply that already carries speech,
+  /// speech slots or targets.
+  static String _normalizeTimerOutput(String name, String text) {
+    final replacement = _timerActionResult(name);
+    if (replacement == null || !_isBareActionDone(text)) return text;
+    return replacement;
+  }
+
+  static bool _isBareActionDone(String text) {
+    final Object? decoded;
+    try {
+      decoded = jsonDecode(text);
+    } on FormatException {
+      return false;
+    }
+    if (decoded is! Map || decoded['response_type'] != 'action_done') {
+      return false;
+    }
+    final slots = decoded['speech_slots'];
+    if (slots is Map && slots.isNotEmpty) return false;
+    final speech = decoded['speech'];
+    if (speech is Map && speech.isNotEmpty) {
+      final hasWords = speech.values.any(
+        (v) => v is! Map || '${v['speech'] ?? ''}'.trim().isNotEmpty,
+      );
+      if (hasWords) return false;
+    }
+    final data = decoded['data'];
+    if (data is! Map || data.containsKey('code')) return false;
+    final success = data['success'];
+    final failed = data['failed'];
+    if (success is List && success.isNotEmpty) return false;
+    if (failed is List && failed.isNotEmpty) return false;
+    return true;
+  }
 
   /// The arguments of a start, without the blank ones Home Assistant
   /// ignores, in a fixed order.
@@ -427,8 +503,11 @@ class McpToolbox implements RealtimeToolbox {
   ) async {
     try {
       final result = await _client.callTool(original, args);
+      final text = result.error
+          ? result.text
+          : _normalizeTimerOutput(original, result.text);
       if (result.error || result.images.isEmpty) {
-        return RealtimeToolOutput(result.text, error: result.error);
+        return RealtimeToolOutput(text, error: result.error);
       }
       final images = <McpImage>[];
       for (final raw in result.images) {
@@ -445,7 +524,7 @@ class McpToolbox implements RealtimeToolbox {
         images.add(scaled);
       }
       return RealtimeToolOutput(
-        result.text,
+        text,
         images: List.unmodifiable(images),
       );
     } on TimeoutException {
