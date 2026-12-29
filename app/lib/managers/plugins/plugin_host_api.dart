@@ -77,7 +77,7 @@ class PluginCalendarFeed {
   final bool Function(CalendarSource source)? filter;
 }
 
-/// Home Assistant's to-do lists as Settings > To-do names, colors and
+  /// Home Assistant's to-do lists as Settings > To-do names, colors and
 /// orders them, for getTodoLists and todo.state.
 class PluginTodoFeed {
   const PluginTodoFeed({
@@ -98,6 +98,34 @@ class PluginTodoFeed {
   final void Function(Object holder) follow;
   final void Function(Object holder) unfollow;
   final bool Function(TodoList list)? filter;
+}
+
+/// Read-only app and system image update state for getUpdateState and
+/// update.state.
+class PluginUpdateFeed {
+  const PluginUpdateFeed({
+    required this.appCurrentVersion,
+    required this.appAvailableVersion,
+    required this.appInProgress,
+    required this.systemSupported,
+    required this.systemTitle,
+    required this.systemCurrentVersion,
+    required this.systemAvailableVersion,
+    required this.systemManualVersion,
+    required this.systemInProgress,
+    required this.systemRebootRequired,
+  });
+
+  final String? Function() appCurrentVersion;
+  final String? Function() appAvailableVersion;
+  final bool Function() appInProgress;
+  final bool Function() systemSupported;
+  final String? Function() systemTitle;
+  final String? Function() systemCurrentVersion;
+  final String? Function() systemAvailableVersion;
+  final String? Function() systemManualVersion;
+  final bool Function() systemInProgress;
+  final bool Function() systemRebootRequired;
 }
 
 /// The screensaver mode plugins with the screensaver.mode capability read
@@ -166,6 +194,7 @@ class PluginHostApi {
     this.player,
     this.calendar,
     this.todo,
+    this.updates,
   }) {
     _events = bus.stream.listen(_onEvent);
     ha?.emit = _onHaEvent;
@@ -188,6 +217,7 @@ class PluginHostApi {
     _calendarsSent = jsonEncode(_calendars());
     todo?.lists.addListener(_onTodo);
     _todoSent = jsonEncode(_todoLists(todo?.lists.value));
+    _updateStateSent = jsonEncode(_updateState());
   }
 
   final CommandRegistry commands;
@@ -219,6 +249,10 @@ class PluginHostApi {
 
   /// The to-do lists, for getTodoLists and todo.state.
   final PluginTodoFeed? todo;
+
+  /// The cached app and system update state, for getUpdateState and
+  /// update.state.
+  final PluginUpdateFeed? updates;
   late final StreamSubscription<AppEvent> _events;
   final _sessions = <String, _HostSession>{};
   bool _disposed = false;
@@ -226,6 +260,7 @@ class PluginHostApi {
   String? _alarmSent;
   String? _timersSent;
   String? _userSent;
+  String? _updateStateSent;
   String? _voiceTextSent;
   String? _voiceProfileSent;
   String _overlaySent = 'hidden';
@@ -282,6 +317,7 @@ class PluginHostApi {
     'getCalendars',
     'getTodoLists',
     'getActiveUser',
+    'getUpdateState',
   ];
 
   /// The player Now Playing shows and its queue, read and steered here
@@ -629,6 +665,7 @@ class PluginHostApi {
     'calendars.state',
     'todo.state',
     'user.state',
+    'update.state',
   ];
 
   /// The controls that run an alarm command. They answer with the reason
@@ -1261,6 +1298,14 @@ class PluginHostApi {
               'KS could not complete this command. The feature may be unavailable.',
             ).toJson()
           : CommandResult.ok(profile).toJson();
+    }
+    if (name == 'getUpdateState') {
+      final state = _updateState();
+      return state == null
+          ? const CommandResult.fail(
+              'KS could not complete this command. The feature may be unavailable.',
+            ).toJson()
+          : CommandResult.ok(state).toJson();
     }
     if (voiceSpeakCommandNames.contains(name)) {
       final speak = voice?.speak;
@@ -2421,6 +2466,76 @@ class PluginHostApi {
     };
   }
 
+  static String? _cleanVersionText(String? raw, [int max = 255]) {
+    if (raw == null) return null;
+    final trimmed = raw.trim();
+    if (trimmed.isEmpty) return null;
+    return trimmed.length > max ? trimmed.substring(0, max) : trimmed;
+  }
+
+  /// Cached app and system image update state without filesystem paths,
+  /// custom mirror URLs, installer probes or multi-release notes.
+  Map<String, Object?>? _updateState() {
+    final feed = updates;
+    if (feed == null) return null;
+    final appCurrent = _cleanVersionText(feed.appCurrentVersion());
+    final appAvailable = _cleanVersionText(feed.appAvailableVersion());
+    final appHasUpdate = appAvailable != null;
+    final appBusy = feed.appInProgress();
+    final sysSupported = feed.systemSupported();
+    final sysTitle = sysSupported ? _cleanVersionText(feed.systemTitle()) : null;
+    final sysCurrent = sysSupported
+        ? _cleanVersionText(feed.systemCurrentVersion())
+        : null;
+    final sysAvailable = sysSupported
+        ? _cleanVersionText(feed.systemAvailableVersion())
+        : null;
+    final sysBusy = sysSupported && feed.systemInProgress();
+    final sysReboot = sysSupported && feed.systemRebootRequired();
+    final sysManual = sysSupported && sysAvailable == null && !sysBusy
+        ? _cleanVersionText(feed.systemManualVersion())
+        : null;
+    final sysHasUpdate = sysAvailable != null || sysManual != null;
+    return {
+      'available': appHasUpdate || sysHasUpdate || sysReboot,
+      'app': {
+        'currentVersion': appCurrent,
+        'availableVersion': appAvailable,
+        'available': appHasUpdate,
+        'inProgress': appBusy,
+      },
+      'system': {
+        'supported': sysSupported,
+        'title': sysTitle,
+        'currentVersion': sysCurrent,
+        'availableVersion': sysAvailable,
+        'manualVersion': sysManual,
+        'available': sysHasUpdate,
+        'inProgress': sysBusy,
+        'rebootRequired': sysReboot,
+      },
+    };
+  }
+
+  void _onUpdateState() {
+    final state = _updateState();
+    if (state == null) return;
+    final encoded = jsonEncode(state);
+    if (encoded == _updateStateSent) return;
+    _updateStateSent = encoded;
+    for (final session in _sessions.values) {
+      if (!session.canRead ||
+          !session.subscriptions.contains('update.state')) {
+        continue;
+      }
+      session.pending['update.state'] = {
+        ...state,
+        'time': DateTime.now().toUtc().toIso8601String(),
+      };
+      _schedule(session);
+    }
+  }
+
   /// What getCalendars gives, or null without the calendars.
   Map<String, Object?>? _calendars() {
     final feed = calendar;
@@ -2702,6 +2817,10 @@ class PluginHostApi {
         };
         _schedule(session);
       }
+      return;
+    }
+    if (event is UpdateStateChanged || event is SystemUpdateStateChanged) {
+      _onUpdateState();
       return;
     }
     if (event is ActiveUserChanged || event is UsersDirectoryChanged) {

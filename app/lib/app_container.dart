@@ -317,6 +317,29 @@ class AppContainer {
     shizuku = ShizukuManager(bus, commands, log);
     plugins = PluginManager(bus, commands, log)
       ..appVersion = (() => device.appVersion)
+      ..updateFeed = PluginUpdateFeed(
+        appCurrentVersion: () => update.currentVersion.isNotEmpty
+            ? update.currentVersion
+            : device.appVersion,
+        appAvailableVersion: () => update.available.value?.version,
+        appInProgress: () => update.progress.value != null || update.installing,
+        systemSupported: () => systemUpdate.supported,
+        systemTitle: () => systemUpdate.title,
+        systemCurrentVersion: () {
+          final current = systemUpdate.status.value?.current;
+          return current != null && current.isNotEmpty
+              ? current
+              : device.romInfo?.version;
+        },
+        systemAvailableVersion: () {
+          final s = systemUpdate.status.value;
+          return s != null && s.available ? s.latest : null;
+        },
+        systemManualVersion: () => systemUpdate.manual.value?.version,
+        systemInProgress: () => systemUpdate.status.value?.busy == true,
+        systemRebootRequired: () =>
+            systemUpdate.status.value?.rebootRequired == true,
+      )
       ..voice = PluginVoiceFeed(
         view: voice.view,
         level: voice.level,

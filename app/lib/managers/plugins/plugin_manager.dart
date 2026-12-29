@@ -482,6 +482,10 @@ class PluginManager extends Manager implements FleetPluginHost {
   /// container before [init].
   PluginTodoFeed? todo;
 
+  /// Read-only app and system update state, for getUpdateState and
+  /// update.state. Set by the app container before [init].
+  PluginUpdateFeed? updateFeed;
+
   /// The device camera for the camera and barcode capabilities. Set by the
   /// app container before [init].
   PluginCamera? camera;
@@ -646,6 +650,7 @@ class PluginManager extends Manager implements FleetPluginHost {
       player: player,
       calendar: calendar,
       todo: todo,
+      updates: updateFeed,
     );
     channel.setMethodCallHandler((call) async {
       if (_disposed) return null;

@@ -253,7 +253,8 @@ class UpdateManager extends Manager {
   @visibleForTesting
   Duration stallTimeout = const Duration(seconds: 60);
 
-  late final String _currentVersion;
+  String _currentVersion = '';
+  String get currentVersion => _currentVersion;
   late final String _packageName;
 
   /// The running build's versionCode, what an uploaded APK is measured

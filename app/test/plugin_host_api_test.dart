@@ -3772,6 +3772,202 @@ void main() {
     );
     await filteredApi.dispose();
   });
+
+  group('getUpdateState and update.state', () {
+    test('fails cleanly without update feed and rejects update control commands', () async {
+      final unavailable = await read('getUpdateState');
+      expect(unavailable['ok'], isFalse);
+
+      for (final forbidden in [
+        'getUpdateStatus',
+        'getSystemUpdateStatus',
+        'checkUpdateNow',
+        'checkSystemUpdateNow',
+        'installUpdate',
+        'installSystemUpdate',
+        'completeSystemUpdateReboot',
+      ]) {
+        register(forbidden, (_) async => const CommandResult.ok({'secret': 1}));
+        expect((await read(forbidden))['ok'], isFalse, reason: forbidden);
+      }
+      expect(executed, isEmpty);
+    });
+
+    test('projects cached app and system update state and deduplicates progress churn', () async {
+      var appCurrent = '2026.12.44';
+      String? appAvailable;
+      var appBusy = false;
+      var sysSupported = false;
+      String? sysTitle;
+      String? sysCurrent;
+      String? sysAvailable;
+      String? sysManual;
+      var sysBusy = false;
+      var sysReboot = false;
+
+      final updateEvents = <Map<String, Object?>>[];
+      final updateApi = PluginHostApi(
+        commands,
+        bus,
+        (event) async => updateEvents.add(event),
+        updates: PluginUpdateFeed(
+          appCurrentVersion: () => appCurrent,
+          appAvailableVersion: () => appAvailable,
+          appInProgress: () => appBusy,
+          systemSupported: () => sysSupported,
+          systemTitle: () => sysTitle,
+          systemCurrentVersion: () => sysCurrent,
+          systemAvailableVersion: () => sysAvailable,
+          systemManualVersion: () => sysManual,
+          systemInProgress: () => sysBusy,
+          systemRebootRequired: () => sysReboot,
+        ),
+      );
+      addTearDown(updateApi.dispose);
+
+      Future<Map<String, Object?>> exec(
+        String command, {
+        Map<String, Object?> params = const {},
+      }) => updateApi.execute({
+        'id': 'example',
+        'session': 'one',
+        'command': command,
+        'arguments': params,
+      });
+
+      // host.control alone cannot read or subscribe to update state.
+      updateApi.open({
+        ...session,
+        'capabilities': ['host.control'],
+      });
+      expect((await exec('getUpdateState'))['ok'], isFalse);
+      updateApi.subscription({
+        ...session,
+        'event': 'update.state',
+        'subscribed': true,
+      });
+
+      updateApi.open({
+        ...session,
+        'capabilities': ['host.read'],
+      });
+      expect(
+        (await exec('getUpdateState', params: {'extra': true}))['ok'],
+        isFalse,
+      );
+
+      final initial = await exec('getUpdateState');
+      expect(initial, {
+        'ok': true,
+        'data': {
+          'available': false,
+          'app': {
+            'currentVersion': '2026.12.44',
+            'availableVersion': null,
+            'available': false,
+            'inProgress': false,
+          },
+          'system': {
+            'supported': false,
+            'title': null,
+            'currentVersion': null,
+            'availableVersion': null,
+            'manualVersion': null,
+            'available': false,
+            'inProgress': false,
+            'rebootRequired': false,
+          },
+        },
+      });
+
+      updateApi.subscription({
+        ...session,
+        'event': 'update.state',
+        'subscribed': true,
+      });
+
+      // Publishing UpdateStateChanged with no change in projected state sends nothing.
+      bus.publish(const UpdateStateChanged());
+      await Future<void>.delayed(const Duration(milliseconds: 140));
+      expect(updateEvents, isEmpty);
+
+      // App update found.
+      appAvailable = '2026.12.45';
+      bus.publish(const UpdateStateChanged());
+      await Future<void>.delayed(const Duration(milliseconds: 140));
+      expect(updateEvents, hasLength(1));
+      final firstPayload = Map<String, Object?>.of(
+        updateEvents.single['payload'] as Map<String, Object?>,
+      )..remove('time');
+      expect(firstPayload['available'], isTrue);
+      expect(firstPayload['app'], {
+        'currentVersion': '2026.12.44',
+        'availableVersion': '2026.12.45',
+        'available': true,
+        'inProgress': false,
+      });
+
+      // Download starts: one event when inProgress turns true, none for mid-download ticks.
+      updateEvents.clear();
+      appBusy = true;
+      bus.publish(const UpdateStateChanged());
+      await Future<void>.delayed(const Duration(milliseconds: 140));
+      expect(updateEvents, hasLength(1));
+      expect(
+        ((updateEvents.single['payload'] as Map)['app'] as Map)['inProgress'],
+        isTrue,
+      );
+
+      updateEvents.clear();
+      bus.publish(const UpdateStateChanged());
+      bus.publish(const UpdateStateChanged());
+      await Future<void>.delayed(const Duration(milliseconds: 140));
+      expect(updateEvents, isEmpty);
+
+      // System image support: manual successor image, OTA override and seamless rebootRequired.
+      appAvailable = null;
+      appBusy = false;
+      sysSupported = true;
+      sysTitle = 'LineageOS 18.1 Kiosk Satellite Edition for Echo Show 8 (2nd gen)';
+      sysCurrent = '2026.10.4';
+      sysManual = '2026.10.6';
+      bus.publish(const SystemUpdateStateChanged());
+      await Future<void>.delayed(const Duration(milliseconds: 140));
+      expect(updateEvents, hasLength(1));
+      final manualPayload = updateEvents.single['payload'] as Map;
+      expect(manualPayload['available'], isTrue);
+      expect(manualPayload['system'], {
+        'supported': true,
+        'title':
+            'LineageOS 18.1 Kiosk Satellite Edition for Echo Show 8 (2nd gen)',
+        'currentVersion': '2026.10.4',
+        'availableVersion': null,
+        'manualVersion': '2026.10.6',
+        'available': true,
+        'inProgress': false,
+        'rebootRequired': false,
+      });
+
+      // When an OTA release is also present, availableVersion wins and manualVersion hides.
+      updateEvents.clear();
+      sysAvailable = '2026.12.1';
+      final otaRead = (await exec('getUpdateState'))['data'] as Map;
+      expect((otaRead['system'] as Map)['availableVersion'], '2026.12.1');
+      expect((otaRead['system'] as Map)['manualVersion'], isNull);
+
+      // Seamless A/B update waiting on reboot keeps top-level available true.
+      sysAvailable = null;
+      sysManual = null;
+      sysReboot = true;
+      bus.publish(const SystemUpdateStateChanged());
+      await Future<void>.delayed(const Duration(milliseconds: 140));
+      expect(updateEvents, hasLength(1));
+      final rebootPayload = updateEvents.single['payload'] as Map;
+      expect(rebootPayload['available'], isTrue);
+      expect((rebootPayload['system'] as Map)['available'], isFalse);
+      expect((rebootPayload['system'] as Map)['rebootRequired'], isTrue);
+    });
+  });
 }
 
 String sha256Of(List<String> lines) =>

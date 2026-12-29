@@ -20,6 +20,7 @@ internal object PluginHostPolicy {
         "voice.profile", "voice.speech",
         "sendspin.player", "alarm.state", "timers.state", "vision.match", "vision.arrival", "voice.match",
         "player.state", "player.queue", "dashboard.cards", "cards.settings", "calendars.state", "todo.state", "user.state",
+        "update.state",
     )
 
     /** The key of a Home Assistant subscription event, `ha.subscription.KEY`, or null. */
