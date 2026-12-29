@@ -125,8 +125,10 @@ class EspEntitySurface {
   final List<StreamSubscription<Object?>> _subs = [];
   _RotationWatch? _rotationWatch;
   String? _lastOrientation;
+  String? _lastGroundControl;
   Timer? _poll;
   Timer? _motionOff;
+  Timer? _networkNudge;
 
   /// Coalesces the ACL broadcast flurry one connection makes into a single
   /// read of the link count.
@@ -1491,6 +1493,16 @@ class EspEntitySurface {
         icon: 'mdi:tag-outline',
         type: 'text_sensor',
       ),
+      // Wi-Fi RSSI in dBm, from the same link read /api/health reports
+      // (issue #2217). Reads unknown on Ethernet, while offline or when
+      // Android reports no valid RSSI.
+      diagnostic(
+        'wifi_signal',
+        'Wi-Fi signal',
+        deviceClass: 'signal_strength',
+        unit: 'dBm',
+        stateClass: 1,
+      ),
       diagnostic(
         'ipv4_address',
         'IPv4 address',
@@ -1556,6 +1568,16 @@ class EspEntitySurface {
         icon: 'mdi:remote-desktop',
         type: 'text_sensor',
       ),
+      // The live Ground Control connection status, matching the status row on
+      // Settings > Ground Control (issue #2218). Listed only while Enable
+      // Ground Control is on.
+      if (_settings.get(defs.groundControlEnabled))
+        diagnostic(
+          'ground_control',
+          'Ground Control',
+          icon: 'mdi:server-network',
+          type: 'text_sensor',
+        ),
     ];
     final pluginEntities = await commands.execute(
       'getPluginEntities',
@@ -2345,9 +2367,11 @@ class EspEntitySurface {
     // round. Deferred a moment so DHCP has settled by the time we look.
     _subs.add(
       bus.on<NetworkStateChanged>().listen((_) {
-        Timer(const Duration(seconds: 3), () {
+        _networkNudge?.cancel();
+        _networkNudge = Timer(const Duration(seconds: 3), () {
           _sendIpAddresses();
           _sendAdminUrl();
+          _sendWifiSignal();
         });
       }),
     );
@@ -2550,8 +2574,14 @@ class EspEntitySurface {
     _subs.add(
       bus.on<IntercomStateChanged>().listen((e) => _sendIntercom(e.status)),
     );
+    _subs.add(
+      bus.on<RemoteStatusChanged>().listen((e) {
+        if (e.topic == 'ground-control') unawaited(_sendGroundControl());
+      }),
+    );
     _subs.add(bus.on<SettingChanged>().listen(_onSettingChanged));
     _lastOrientation = null;
+    _lastGroundControl = null;
     _rotationWatch = _RotationWatch(_sendOrientation);
     WidgetsBinding.instance.addObserver(_rotationWatch!);
     _poll = Timer.periodic(_pollInterval, (_) => _refresh());
@@ -2598,6 +2628,9 @@ class EspEntitySurface {
     _cameraOffTimer?.cancel();
     _cameraOffTimer = null;
     _motionOff = null;
+    _lastGroundControl = null;
+    _networkNudge?.cancel();
+    _networkNudge = null;
     _btNudge?.cancel();
     _btNudge = null;
     _viewsNudge?.cancel();
@@ -3589,6 +3622,51 @@ class EspEntitySurface {
     );
   }
 
+  /// The Wi-Fi link's RSSI in dBm, matching link.rssi in /api/health
+  /// (issue #2217). Sends null on Ethernet, while offline or when Android
+  /// cannot report a valid reading (-126 to -1), so Home Assistant clears
+  /// the sensor to unknown instead of showing 0 dBm or a stale value.
+  Future<void> _sendWifiSignal() async {
+    final link = await commands.execute('getNetworkLink', const {});
+    if (!link.ok) return;
+    final data = link.data;
+    final rssi = data is Map && data['type'] == 'wifi' ? data['rssi'] : null;
+    final valid = rssi is num && rssi >= -126 && rssi <= -1
+        ? rssi.toInt()
+        : null;
+    await _send('wifi_signal', valid);
+  }
+
+  /// The status word shown on Settings > Ground Control for a status code
+  /// from GroundControlManager.
+  static String groundControlStatusLabel(String? status) => switch (status) {
+    'connected' => 'Connected',
+    'connecting' => 'Connecting',
+    'unreachable' => 'Not reachable',
+    'waiting_ha' => 'Waiting for Home Assistant',
+    'refused' => 'Sign-in refused',
+    'pending' => 'Waiting for approval',
+    'declined' => 'Declined',
+    'unsigned' => 'Not accepted',
+    _ => 'Searching',
+  };
+
+  /// The kiosk's live Ground Control connection status (issue #2218).
+  Future<void> _sendGroundControl() async {
+    if (!_settings.get(defs.groundControlEnabled) ||
+        _isExcluded('ground_control')) {
+      return;
+    }
+    final gc = await commands.execute('groundControlStatus', const {});
+    if (!gc.ok || gc.data is! Map) return;
+    final data = gc.data as Map;
+    if (data['enabled'] == false || data['status'] == 'off') return;
+    final label = groundControlStatusLabel(data['status'] as String?);
+    if (label == _lastGroundControl) return;
+    _lastGroundControl = label;
+    await _send('ground_control', label);
+  }
+
   /// The address sensors, summarized down to the routable address leading the IPv6 one and the scope
   /// suffix coming off. The per-interface line is what stands in for the
   /// attributes this protocol cannot carry (issue #213).
@@ -3704,6 +3782,7 @@ class EspEntitySurface {
       }
       return false;
     }
+
     final all = <({String id, String name})>[
       for (final u in decodedUsers)
         if (allowed.isEmpty || allowed.contains(u.id) || isAdmin(u.roleId))
@@ -4070,6 +4149,8 @@ class EspEntitySurface {
     lux ??= int.tryParse(_settings.internal('esphome_last_lux'));
     if (lux != null) _lux.offer(lux.round());
     await _sendIpAddresses();
+    await _sendWifiSignal();
+    await _sendGroundControl();
     // A start with no address yet skips the admin URL, and nothing else
     // would send it once one turns up (issue #1251).
     await _sendAdminUrl();

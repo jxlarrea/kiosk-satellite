@@ -51,6 +51,8 @@ Some settings outside Settings > Ground Control only work with Ground Control. O
 | Declined | The kiosk was declined, or its access removed, in the Ground Control app. Approve it on the Kiosks page. |
 | Not accepted | Ground Control only accepts Kiosk Satellite releases. A build made from the source code without the release key can't connect. |
 
+With [ESPHome](esphome.md#diagnostics) enabled, the **Ground Control** diagnostic text sensor reports this same status in Home Assistant while **Enable Ground Control** is on.
+
 While the kiosk is connected, three more rows describe the Ground Control it is connected to:
 
 | Row | What it shows |

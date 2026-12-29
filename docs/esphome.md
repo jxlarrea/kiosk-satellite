@@ -156,12 +156,14 @@ Every item in this list corresponds directly to a kiosk setting. They are fully 
 | **Screen orientation** | text sensor | `portrait` or `landscape`, updated as soon as the device turns. Use it as a state trigger for automations that change the layout with the orientation. The width, height and rotation of the screen are in [`/api/health`](remote-api.md). |
 | **Android version**, **Android build** | text sensor | System software identifiers. |
 | **App version** | text sensor | Reports the specific release of Kiosk Satellite running on the device. This is excellent for sorting a fleet of kiosks by version. |
+| **Wi-Fi signal** | sensor | Reports the Wi-Fi signal strength in dBm, the same reading as `link.rssi` in [`/api/health`](remote-api.md). Updates every minute and after network changes. Reads `unknown` on Ethernet, while offline or when Android does not report a signal level. |
 | **IPv4 address**, **IPv6 address** | text sensor | Displays the address of the Wi-Fi or Ethernet network the device uses, even while a VPN is on. For IPv6, it prioritizes a routable address over a link local `fe80::` address. |
 | **IPv4 addresses by interface**, **IPv6 addresses by interface** | text sensor | Displays addresses broken down by interface (e.g., `wlan0: 192.168.1.5; eth0: 10.0.3.2`), allowing automations to easily distinguish wired from wireless connections. Re checks moments after any network change. |
 | **App uptime**, **Network uptime** | timestamp | Records exactly when the app launched and when the network connection was established. |
 | **Last seen** | timestamp | Updates on every completed poll. |
 | **Connectivity** | binary sensor | Reads "on" while the kiosk is reachable on the network and "unavailable" (not "off") when it drops, because losing the connection takes every single entity with it. |
 | **Remote admin** | text sensor | Displays the full URL to the remote admin page. Reads `disabled` while remote management is turned off. |
+| **Ground Control** | text sensor | Reports the live connection status shown under **Settings > Ground Control**, such as `Connected`, `Searching`, `Connecting`, `Not reachable`, `Waiting for Home Assistant`, `Sign-in refused`, `Waiting for approval`, `Declined` or `Not accepted`. Listed while **Enable Ground Control** is on. See [Ground Control](ground-control.md#status). |
 
 ## Notifications
 
