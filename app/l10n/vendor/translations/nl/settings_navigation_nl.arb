@@ -480,6 +480,7 @@
   "nativeDashboardsEnergyLowCarbonNote": "Gebruikt een sensor voor het percentage fossiele brandstof, zoals die van Electricity Maps. Zet CO₂-arm percentage aan voor een sensor met het CO₂-arme aandeel.",
   "nativeDashboardsEnergyLowCarbonPercentage": "CO₂-arm percentage",
   "nativeDashboardsEnergyHideAtZero": "Verbergen bij 0 W",
+  "nativeDashboardsEnergyHideBelow": "Verbergen onder",
   "nativeDashboardsEnergyDots": "Bewegende stippen",
   "nativeDashboardsEnergyIdleLines": "Lijnen zonder vermogen",
   "nativeDashboardsEnergyIdleShown": "Zichtbaar",

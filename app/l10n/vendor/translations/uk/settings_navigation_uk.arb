@@ -480,6 +480,7 @@
   "nativeDashboardsEnergyLowCarbonNote": "Потрібен датчик частки викопного палива, як-от той, що додає Electricity Maps. Увімкніть «Низьковуглецева частка» для датчика, який показує низьковуглецеву частку.",
   "nativeDashboardsEnergyLowCarbonPercentage": "Низьковуглецева частка",
   "nativeDashboardsEnergyHideAtZero": "Приховувати при 0 W",
+  "nativeDashboardsEnergyHideBelow": "Приховувати нижче",
   "nativeDashboardsEnergyDots": "Рухомі точки",
   "nativeDashboardsEnergyIdleLines": "Лінії без потужності",
   "nativeDashboardsEnergyIdleShown": "Показані",

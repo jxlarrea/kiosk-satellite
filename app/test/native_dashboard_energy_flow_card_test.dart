@@ -506,6 +506,64 @@ void main() {
       expect(many.devices, hasLength(energyMaxDevices));
     });
 
+    test('devices: hide_below hides idle standby power below the threshold', () {
+      final config = <String, Object?>{
+        'grid': {'entity': _grid},
+        'devices': [
+          {'entity': 'sensor.ev_idle', 'hide_below': 5},
+          {'entity': 'sensor.ev_active_kw', 'hide_below': 5},
+          {'entity': 'sensor.ev_exact', 'hide_below': 5},
+          {'entity': 'sensor.ev_missing', 'hide_below': 5},
+          {'entity': 'sensor.ev_disabled', 'hide_below': 0, 'hide_at_zero': true},
+        ],
+        'sort_devices': false,
+      };
+      final read = _states({
+        _grid: 8000,
+        'sensor.ev_idle': ('0.004', 'kW'),
+        'sensor.ev_active_kw': ('7.2', 'kW'),
+        'sensor.ev_exact': 5,
+        'sensor.ev_missing': 'unavailable',
+        'sensor.ev_disabled': 0,
+      });
+      expect(energyFlows(config, read).devices.map((d) => d.entity), [
+        'sensor.ev_active_kw',
+        'sensor.ev_exact',
+        'sensor.ev_disabled',
+      ]);
+
+      // Over a period, energy meters compare watt hours against hide_below.
+      final period = energyFlows(
+        {
+          'grid': {'entity': _grid},
+          'devices': [
+            {'entity': 'sensor.ev_standby_energy', 'hide_below': 100},
+            {'entity': 'sensor.ev_charged_energy', 'hide_below': 100},
+          ],
+          'period': statisticPeriodOf('today'),
+          'sort_devices': false,
+        },
+        _states({}),
+        over: const EnergyPeriod(
+          meters: EnergyMeters(
+            fromGrid: [_grid],
+            devices: ['sensor.ev_standby_energy', 'sensor.ev_charged_energy'],
+          ),
+          rows: {
+            _grid: {0: 12.0},
+            'sensor.ev_standby_energy': {0: 0.08},
+            'sensor.ev_charged_energy': {0: 0.15},
+          },
+          energy: {
+            _grid,
+            'sensor.ev_standby_energy',
+            'sensor.ev_charged_energy',
+          },
+        ),
+      );
+      expect(period.devices.map((d) => d.entity), ['sensor.ev_charged_energy']);
+    });
+
     test('a gas meter keeps its own unit', () {
       final f = energyFlows({
         'grid': {'entity': _grid},
@@ -2449,20 +2507,64 @@ void main() {
         'name',
         'icon',
         'color',
-        'hide_at_zero',
+        'hide_below',
         'detail',
       ]);
       expect(deviceRows[1].value, 'Washer');
-      final hidden = deviceRows[4].apply!(true);
+      expect((deviceRows[4].value, deviceRows[4].shown), (0, 'Off'));
+      final hidden = deviceRows[4].apply!(5);
       expect((hidden['devices'] as List)[1], {
         'entity': _washer,
         'name': 'Washer',
-        'hide_at_zero': true,
+        'hide_below': 5,
       });
       expect((hidden['devices'] as List)[0], {
         'entity': _ac,
         'name': 'Office AC',
       });
+      final shownAgain = rowSettings(
+        context,
+        hidden,
+        1,
+        manager: manager,
+      )!.groups.expand((g) => g.rows).toList()[4];
+      expect((shownAgain.value, shownAgain.shown), (5, '5 W'));
+      expect(
+        ((shownAgain.apply!(0)['devices'] as List)[1] as Map).containsKey(
+          'hide_below',
+        ),
+        isFalse,
+      );
+      // Saved cards with hide_at_zero: true open at 1 W and clear it on Off.
+      final legacyRow = rowSettings(
+        context,
+        {
+          'type': 'energy-flow',
+          'grid': {'entity': _grid},
+          'devices': [
+            {'entity': _washer, 'hide_at_zero': true},
+          ],
+        },
+        0,
+        manager: manager,
+      )!.groups.expand((g) => g.rows).toList()[4];
+      expect((legacyRow.value, legacyRow.shown), (1, '1 W'));
+      expect((legacyRow.apply!(0)['devices'] as List)[0], {'entity': _washer});
+      // Over a period, the device setting formats in Wh.
+      final periodRow = rowSettings(
+        context,
+        {
+          'type': 'energy-flow',
+          'grid': {'entity': _grid},
+          'period': statisticPeriodOf('today'),
+          'devices': [
+            {'entity': _washer, 'hide_below': 80},
+          ],
+        },
+        0,
+        manager: manager,
+      )!.groups.expand((g) => g.rows).toList()[4];
+      expect((periodRow.value, periodRow.shown), (80, '80 Wh'));
       // A row past the list, or of a card whose rows open nothing.
       expect(
         rowSettings(context, {'type': 'energy-flow', ..._full}, 2),

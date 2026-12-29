@@ -4142,6 +4142,7 @@ class UiStrings {
   String get nativeDashboardsEnergyLowCarbonNote => _msg('nativeDashboardsEnergyLowCarbonNote');
   String get nativeDashboardsEnergyLowCarbonPercentage => _msg('nativeDashboardsEnergyLowCarbonPercentage');
   String get nativeDashboardsEnergyHideAtZero => _msg('nativeDashboardsEnergyHideAtZero');
+  String get nativeDashboardsEnergyHideBelow => _msg('nativeDashboardsEnergyHideBelow');
   String get nativeDashboardsEnergyDots => _msg('nativeDashboardsEnergyDots');
   String get nativeDashboardsEnergyIdleLines => _msg('nativeDashboardsEnergyIdleLines');
   String get nativeDashboardsEnergyIdleShown => _msg('nativeDashboardsEnergyIdleShown');

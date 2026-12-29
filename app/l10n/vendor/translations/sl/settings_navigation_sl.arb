@@ -480,6 +480,7 @@
   "nativeDashboardsEnergyLowCarbonNote": "Uporablja senzor deleža fosilnih goriv, kot je tisti, ki ga doda integracija Electricity Maps. Za senzor z nizkoogljičnim deležem vklopite »Nizkoogljični delež«.",
   "nativeDashboardsEnergyLowCarbonPercentage": "Nizkoogljični delež",
   "nativeDashboardsEnergyHideAtZero": "Skrij pri 0 W",
+  "nativeDashboardsEnergyHideBelow": "Skrij pod",
   "nativeDashboardsEnergyDots": "Premikajoče se pike",
   "nativeDashboardsEnergyIdleLines": "Črte pri ničelni moči",
   "nativeDashboardsEnergyIdleShown": "Prikazano",

@@ -480,6 +480,7 @@
   "nativeDashboardsEnergyLowCarbonNote": "Przyjmuje czujnik udziału paliw kopalnych, taki jak dodawany przez Electricity Maps. Włącz Udział niskoemisyjny dla czujnika, który podaje udział niskoemisyjny.",
   "nativeDashboardsEnergyLowCarbonPercentage": "Udział niskoemisyjny",
   "nativeDashboardsEnergyHideAtZero": "Ukryj przy 0 W",
+  "nativeDashboardsEnergyHideBelow": "Ukryj poniżej",
   "nativeDashboardsEnergyDots": "Ruchome punkty",
   "nativeDashboardsEnergyIdleLines": "Linie bez mocy",
   "nativeDashboardsEnergyIdleShown": "Widoczne",

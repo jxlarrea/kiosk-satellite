@@ -958,6 +958,7 @@ Takes any other key too, for its templates to read as `config`.
 | `devices[].name` | text or number |
 | `devices[].icon` | icon |
 | `devices[].color` | color |
+| `devices[].hide_below` | number, 0 to 100000 |
 | `devices[].hide_at_zero` | `true` or `false` |
 | `devices[].detail` | entity ID |
 | `dots` | `true` or `false` |

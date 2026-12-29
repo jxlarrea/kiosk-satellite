@@ -714,6 +714,7 @@ final _samples = <String, Map<String, Object?>>{
         'name': 'Office AC',
         'icon': 'mdi:air-conditioner',
         'color': 'blue',
+        'hide_below': 10,
         'hide_at_zero': true,
         'detail': 'sensor.office_temperature',
       },

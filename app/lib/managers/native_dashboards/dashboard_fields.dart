@@ -1233,6 +1233,7 @@ final Map<String, Map<String, Field>> cardFields = {
           'name': _textOrNumber,
           'icon': _icon,
           'color': _color,
+          'hide_below': Field('n', min: 0, max: energyHideBelowMost),
           'hide_at_zero': _flag,
           'detail': _entity,
         },

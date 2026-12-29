@@ -480,6 +480,7 @@
   "nativeDashboardsEnergyLowCarbonNote": "Нужен датчик доли ископаемого топлива, например тот, что добавляет Electricity Maps. Включите «Низкоуглеродная доля» для датчика, который показывает низкоуглеродную долю.",
   "nativeDashboardsEnergyLowCarbonPercentage": "Низкоуглеродная доля",
   "nativeDashboardsEnergyHideAtZero": "Скрывать при 0 W",
+  "nativeDashboardsEnergyHideBelow": "Скрывать ниже",
   "nativeDashboardsEnergyDots": "Движущиеся точки",
   "nativeDashboardsEnergyIdleLines": "Линии без мощности",
   "nativeDashboardsEnergyIdleShown": "Показаны",

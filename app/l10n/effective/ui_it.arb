@@ -51795,6 +51795,19 @@
       ]
     }
   },
+  "nativeDashboardsEnergyHideBelow": "Nascondi sotto",
+  "@nativeDashboardsEnergyHideBelow": {
+    "context": "Native Dashboards:Editor",
+    "description": "Label of a setting on a device of the Energy flow card: the device is left off the card while its reading is under this value, or Off to always show it.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
   "nativeDashboardsEnergyDots": "Punti in movimento",
   "@nativeDashboardsEnergyDots": {
     "context": "Native Dashboards:Editor",

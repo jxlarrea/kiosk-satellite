@@ -3944,10 +3944,10 @@ class _StepRowState extends State<StepRow> {
                 : null,
             icon: const Icon(Icons.remove),
           ),
-          SizedBox(
-            width: 52,
-            child: _typing
-                ? TextField(
+          _typing
+              ? SizedBox(
+                  width: 64,
+                  child: TextField(
                     controller: _field,
                     focusNode: _focus,
                     textAlign: TextAlign.center,
@@ -3968,22 +3968,30 @@ class _StepRowState extends State<StepRow> {
                     ),
                     onSubmitted: (_) => _done(),
                     onTapOutside: (_) => _done(),
-                  )
-                : InkWell(
-                    borderRadius: BorderRadius.circular(8),
-                    onTap: min < max ? _type : null,
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(minHeight: 40),
+                  ),
+                )
+              : InkWell(
+                  borderRadius: BorderRadius.circular(8),
+                  onTap: min < max ? _type : null,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(
+                      minWidth: 52,
+                      minHeight: 40,
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 4),
                       child: Center(
                         child: Text(
                           widget.shown ?? '$value',
+                          maxLines: 1,
+                          softWrap: false,
                           textAlign: TextAlign.center,
                           style: style,
                         ),
                       ),
                     ),
                   ),
-          ),
+                ),
           IconButton(
             onPressed: widget.wrap || value < max
                 ? () => widget.onChanged(moved(step))

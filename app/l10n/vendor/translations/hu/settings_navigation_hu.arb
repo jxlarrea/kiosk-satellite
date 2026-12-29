@@ -480,6 +480,7 @@
   "nativeDashboardsEnergyLowCarbonNote": "Fosszilis tüzelőanyagok arányát mérő érzékelőt fogad, például az Electricity Maps által hozzáadottat. Kapcsold be az Alacsony szén-dioxid-kibocsátás aránya lehetőséget olyan érzékelőhöz, amely az alacsony szén-dioxid-kibocsátású részarányt méri.",
   "nativeDashboardsEnergyLowCarbonPercentage": "Alacsony szén-dioxid-kibocsátás aránya",
   "nativeDashboardsEnergyHideAtZero": "Elrejtés 0 W-nál",
+  "nativeDashboardsEnergyHideBelow": "Elrejtés ez alatt",
   "nativeDashboardsEnergyDots": "Mozgó pontok",
   "nativeDashboardsEnergyIdleLines": "Teljesítmény nélküli vonalak",
   "nativeDashboardsEnergyIdleShown": "Látható",

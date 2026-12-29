@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/widgets.dart';
 
 import '../../l10n/messages.dart';
@@ -342,6 +344,11 @@ List<SettingGroup> energyDeviceSettings(
   }
   final device = list[index];
   final entity = textOf(device['entity']) ?? '';
+  final state = manager?.entities[entity];
+  final unit =
+      energyOwnUnit(state) ??
+      (energyPeriodOf(card) != null || energyIsEnergy(state) ? 'Wh' : 'W');
+  final below = energyDeviceHideBelow(device);
   Map<String, Object?> put(String key, Object? value) => {
     ...card,
     'devices': [
@@ -393,11 +400,30 @@ List<SettingGroup> energyDeviceSettings(
         apply: (v) => put('color', v),
       ),
       SettingRow(
-        id: 'hide_at_zero',
-        kind: 'switch',
-        title: l.nativeDashboardsEnergyHideAtZero,
-        value: device['hide_at_zero'] == true,
-        apply: (v) => put('hide_at_zero', v == true ? true : null),
+        id: 'hide_below',
+        kind: 'step',
+        title: l.nativeDashboardsEnergyHideBelow,
+        value: below == null ? 0 : math.max(1, below.round()),
+        shown: below == null
+            ? l.screensaverOff
+            : () {
+                final n = below == 0 ? 1 : below;
+                final text = n == n.roundToDouble() ? '${n.round()}' : '$n';
+                return '$text $unit';
+              }(),
+        min: 0,
+        max: energyHideBelowMost,
+        apply: (v) {
+          final n = v is num && v.isFinite ? v.round() : 0;
+          var next = withField(device, 'hide_at_zero', null);
+          next = withField(next, 'hide_below', n > 0 ? n : null);
+          return {
+            ...card,
+            'devices': [
+              for (final (i, d) in list.indexed) i == index ? next : d,
+            ],
+          };
+        },
       ),
       SettingRow(
         id: 'detail',

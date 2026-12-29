@@ -480,6 +480,7 @@
   "nativeDashboardsEnergyLowCarbonNote": "Usa un sensor de porcentaje de combustibles fósiles, como el que añade Electricity Maps. Activa Porcentaje bajo en carbono para un sensor con la parte baja en carbono.",
   "nativeDashboardsEnergyLowCarbonPercentage": "Porcentaje bajo en carbono",
   "nativeDashboardsEnergyHideAtZero": "Ocultar a 0 W",
+  "nativeDashboardsEnergyHideBelow": "Ocultar por debajo de",
   "nativeDashboardsEnergyDots": "Puntos en movimiento",
   "nativeDashboardsEnergyIdleLines": "Líneas sin potencia",
   "nativeDashboardsEnergyIdleShown": "Visibles",

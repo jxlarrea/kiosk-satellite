@@ -480,6 +480,7 @@
   "nativeDashboardsEnergyLowCarbonNote": "Erwartet einen Sensor für den Anteil fossiler Brennstoffe, wie ihn Electricity Maps hinzufügt. Schalte CO₂-armer Anteil ein, wenn der Sensor den CO₂-armen Anteil liefert.",
   "nativeDashboardsEnergyLowCarbonPercentage": "CO₂-armer Anteil",
   "nativeDashboardsEnergyHideAtZero": "Bei 0 W ausblenden",
+  "nativeDashboardsEnergyHideBelow": "Ausblenden unter",
   "nativeDashboardsEnergyDots": "Bewegte Punkte",
   "nativeDashboardsEnergyIdleLines": "Linien ohne Leistung",
   "nativeDashboardsEnergyIdleShown": "Sichtbar",

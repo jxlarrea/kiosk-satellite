@@ -480,6 +480,7 @@
   "nativeDashboardsEnergyLowCarbonNote": "Prend un capteur de pourcentage d'énergies fossiles, comme celui qu'ajoute Electricity Maps. Activez Pourcentage bas carbone pour un capteur qui donne la part bas carbone.",
   "nativeDashboardsEnergyLowCarbonPercentage": "Pourcentage bas carbone",
   "nativeDashboardsEnergyHideAtZero": "Masquer à 0 W",
+  "nativeDashboardsEnergyHideBelow": "Masquer en dessous de",
   "nativeDashboardsEnergyDots": "Points animés",
   "nativeDashboardsEnergyIdleLines": "Lignes sans puissance",
   "nativeDashboardsEnergyIdleShown": "Affichées",

@@ -590,6 +590,20 @@ double? energyWatts(EntityState? s) {
   return (write(whole, 0), 'W');
 }
 
+/// The most watts `hide_below` takes in a device's settings.
+const energyHideBelowMost = 100000;
+
+/// The reading under which [device] is left off the card, in watts, in
+/// watt hours for an energy sensor or in the sensor's own unit, or null
+/// when the device always shows. `0` leaves it off at no power, as
+/// `hide_at_zero: true` does.
+double? energyDeviceHideBelow(Map<String, Object?> device) =>
+    switch (device['hide_below']) {
+      final num n when n.isFinite =>
+        n > 0 ? n.clamp(0, energyHideBelowMost).toDouble() : null,
+      _ => device['hide_at_zero'] == true ? 0 : null,
+    };
+
 /// Less than this many watts, or watt hours, is none: a sensor at rest
 /// often reads a fraction of a watt.
 const energyNone = .5;
@@ -639,6 +653,13 @@ class EnergyDevice {
   /// Whether it uses anything now. A reading in a unit of its own counts
   /// from anything over zero, since half a cubic meter an hour is a lot.
   bool get live => unit == null ? (watts ?? 0) >= energyNone : (watts ?? 0) > 0;
+
+  /// Whether it stays on the card, by its `hide_below` or `hide_at_zero`.
+  bool get shown => switch (energyDeviceHideBelow(config)) {
+    null => true,
+    0 => live,
+    final below => (watts ?? 0) >= below,
+  };
 }
 
 /// What an Energy flow card shows: what each source gives and takes, what
@@ -772,15 +793,16 @@ EnergyDevice? _feedNow(
   );
 }
 
-/// The devices to show of [all]: without those hidden at nothing, the one
-/// using the most first unless the card keeps its own order.
+/// The devices to show of [all]: without those hidden under their
+/// `hide_below` or at nothing, the one using the most first unless the
+/// card keeps its own order.
 List<EnergyDevice> _shownDevices(
   Map<String, Object?> config,
   List<EnergyDevice> all,
 ) {
   final devices = [
     for (final d in all)
-      if (d.config['hide_at_zero'] != true || d.live) d,
+      if (d.shown) d,
   ];
   if (config['sort_devices'] == false) return devices;
   // The one using the most first, and the rest as the card lists them.

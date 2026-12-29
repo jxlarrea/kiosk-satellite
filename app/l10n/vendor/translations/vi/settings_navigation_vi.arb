@@ -480,6 +480,7 @@
   "nativeDashboardsEnergyLowCarbonNote": "Dùng cảm biến tỷ lệ nhiên liệu hóa thạch, như cảm biến mà Electricity Maps thêm vào. Bật Tỷ lệ carbon thấp nếu cảm biến cho biết phần carbon thấp.",
   "nativeDashboardsEnergyLowCarbonPercentage": "Tỷ lệ carbon thấp",
   "nativeDashboardsEnergyHideAtZero": "Ẩn khi 0 W",
+  "nativeDashboardsEnergyHideBelow": "Ẩn khi dưới",
   "nativeDashboardsEnergyDots": "Chấm chuyển động",
   "nativeDashboardsEnergyIdleLines": "Đường dây không có điện",
   "nativeDashboardsEnergyIdleShown": "Hiển thị",

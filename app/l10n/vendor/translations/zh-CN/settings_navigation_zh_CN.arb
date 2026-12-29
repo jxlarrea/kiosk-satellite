@@ -480,6 +480,7 @@
   "nativeDashboardsEnergyLowCarbonNote": "需要化石燃料占比传感器，例如 Electricity Maps 添加的传感器。如果传感器提供的是低碳占比，请开启“低碳占比”。",
   "nativeDashboardsEnergyLowCarbonPercentage": "低碳占比",
   "nativeDashboardsEnergyHideAtZero": "0 W 时隐藏",
+  "nativeDashboardsEnergyHideBelow": "低于此值时隐藏",
   "nativeDashboardsEnergyDots": "流动圆点",
   "nativeDashboardsEnergyIdleLines": "无功率的线条",
   "nativeDashboardsEnergyIdleShown": "显示",

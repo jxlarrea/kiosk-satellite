@@ -4256,6 +4256,7 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'nativeDashboardsEnergyLowCarbonPercentage': (s) =>
       s.nativeDashboardsEnergyLowCarbonPercentage,
   'nativeDashboardsEnergyHideAtZero': (s) => s.nativeDashboardsEnergyHideAtZero,
+  'nativeDashboardsEnergyHideBelow': (s) => s.nativeDashboardsEnergyHideBelow,
   'nativeDashboardsEnergyDots': (s) => s.nativeDashboardsEnergyDots,
   'nativeDashboardsEnergyIdleLines': (s) => s.nativeDashboardsEnergyIdleLines,
   'nativeDashboardsEnergyIdleShown': (s) => s.nativeDashboardsEnergyIdleShown,

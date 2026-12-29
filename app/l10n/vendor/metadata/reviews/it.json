@@ -39049,5 +39049,11 @@
     "translation": "08868889b4af25275c80392437d239783592bf23e45c4388d594d477418b9408",
     "author": "Xavier Larrea",
     "ownerAuthored": true
+  },
+  "nativeDashboardsEnergyHideBelow": {
+    "source": "e54f2b9e891aecebeb5af746f96b3c72d4a986da3ec237d35ed8fdbc5463f646",
+    "translation": "9a9f0611839e124c3431b6ae97bb8ffc72267b1f65c213469ecef06ef2a3ff21",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
   }
 }
