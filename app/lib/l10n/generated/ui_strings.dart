@@ -5759,6 +5759,8 @@ class UiStrings {
   String get voiceRealtimeValidated => _msg('voiceRealtimeValidated');
   String get settingVoiceRealtimeCameraTitle => _msg('settingVoiceRealtimeCameraTitle');
   String get settingVoiceRealtimeCameraDescription => _msg('settingVoiceRealtimeCameraDescription');
+  String get settingVoiceRealtimeOpenAiSemanticVadTitle => _msg('settingVoiceRealtimeOpenAiSemanticVadTitle');
+  String get settingVoiceRealtimeOpenAiSemanticVadDescription => _msg('settingVoiceRealtimeOpenAiSemanticVadDescription');
   String get voiceDisconnected => _msg('voiceDisconnected');
   String get voiceValidate => _msg('voiceValidate');
   String get voiceTester => _msg('voiceTester');

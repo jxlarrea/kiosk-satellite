@@ -8127,6 +8127,24 @@ const voiceRealtimeOpenAiEndpoint = SettingDef<String>(
   dependsOn: 'voice.enabled',
 );
 
+/// OpenAI's semantic turn detection (`semantic_vad`): keeps a turn open
+/// longer when what was said sounds unfinished instead of ending after
+/// 500 ms of silence. Not used while Ground Control Trimming ends the turns.
+const voiceRealtimeOpenAiSemanticVad = SettingDef<bool>(
+  key: 'voice.realtime_openai_semantic_vad',
+  type: SettingType.boolean,
+  defaultValue: false,
+  title: 'Semantic turn detection',
+  description:
+      'Turns stay open longer when a sentence sounds unfinished instead of '
+      'ending after a fixed pause. Not used when Ground Control Trimming is '
+      'on.',
+  category: 'Voice Satellite',
+  subpage: 'Realtime',
+  section: 'Providers',
+  dependsOn: 'voice.enabled',
+);
+
 /// What OpenAI's last successful Save & Validate checked: a hash of
 /// its endpoint and key. The Assistant selects offer it only while that
 /// still matches. Per device: each kiosk reaches the provider on its own.
@@ -8506,6 +8524,7 @@ const realtimeProviderSettings = <String, List<SettingDef<String>>>{
 /// The switches each provider's Configure dialog holds after the settings
 /// above, by provider id. Hidden from the page the same way.
 const realtimeProviderSwitches = <String, List<SettingDef<bool>>>{
+  'openai': [voiceRealtimeOpenAiSemanticVad],
   'xai': [voiceRealtimeXaiSearch, voiceRealtimeXaiXSearch],
   'gemini': [voiceRealtimeGeminiSearch, voiceRealtimeGeminiProactive],
 };
@@ -18057,6 +18076,7 @@ const List<SettingDef<Object>> allSettings = [
   voiceRealtimeOpenAiVoice,
   voiceRealtimeOpenAiEndpoint,
   voiceRealtimeOpenAiReasoning,
+  voiceRealtimeOpenAiSemanticVad,
   voiceRealtimeOpenAiValidated,
   voiceRealtimeXaiApiKey,
   voiceRealtimeXaiModel,

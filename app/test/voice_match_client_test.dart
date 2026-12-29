@@ -336,6 +336,33 @@ void main() {
       expect(got.current.containsKey('wake_verified'), isFalse);
       turn.end();
     }
+
+    // With follow mode on and Trimming off (a realtime conversation that
+    // leaves turn detection to the provider): the wake word anchor still
+    // goes for recognition while Trimming, Isolation and the Wake Word
+    // Aligner are all off.
+    final recognitionOnly = VoiceMatchTurn.open(
+      baseUrl: 'http://127.0.0.1:${server.port}',
+      token: 't',
+      deviceId: 'k1',
+      deviceName: 'Kitchen',
+      policy: 'anyone',
+      isolation: true,
+      wakeWordAligner: true,
+      onEvent: (_) {},
+      follow: true,
+      trimming: false,
+      anchor: Uint8List.fromList([1, 2, 3, 4]),
+    );
+    expect(await got.moveNext(), isTrue);
+    expect(got.current['mode'], 'follow');
+    expect(got.current['trimming'], isFalse);
+    expect(got.current['isolation'], isFalse);
+    expect(got.current['wake_word_aligner'], isFalse);
+    expect(got.current['wake_word_verifier'], isFalse);
+    expect(got.current['anchor'], base64Encode([1, 2, 3, 4]));
+    recognitionOnly.end();
+
     await server.close(force: true);
   });
 }

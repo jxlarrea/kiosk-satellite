@@ -71811,6 +71811,16 @@
     "context": "Settings > Voice Satellite > Realtime",
     "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
   },
+  "settingVoiceRealtimeOpenAiSemanticVadTitle": "Семантичне визначення кінця репліки",
+  "@settingVoiceRealtimeOpenAiSemanticVadTitle": {
+    "context": "Settings > Voice Satellite > Realtime",
+    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
+  },
+  "settingVoiceRealtimeOpenAiSemanticVadDescription": "Репліки залишаються відкритими довше, коли речення звучить незавершеним, замість завершення після фіксованої паузи. Не використовується, коли ввімкнено Trimming у Ground Control.",
+  "@settingVoiceRealtimeOpenAiSemanticVadDescription": {
+    "context": "Settings > Voice Satellite > Realtime",
+    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
+  },
   "voiceDisconnected": "Home Assistant не підключено",
   "@voiceDisconnected": {
     "context": "Settings > Voice Satellite",

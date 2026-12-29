@@ -71811,6 +71811,16 @@
     "context": "Settings > Voice Satellite > Realtime",
     "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
   },
+  "settingVoiceRealtimeOpenAiSemanticVadTitle": "Phát hiện kết thúc lượt nói theo ngữ nghĩa",
+  "@settingVoiceRealtimeOpenAiSemanticVadTitle": {
+    "context": "Settings > Voice Satellite > Realtime",
+    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
+  },
+  "settingVoiceRealtimeOpenAiSemanticVadDescription": "Lượt nói được giữ mở lâu hơn khi câu nghe chưa hoàn chỉnh thay vì kết thúc sau một khoảng dừng cố định. Không dùng khi Trimming của Ground Control đang bật.",
+  "@settingVoiceRealtimeOpenAiSemanticVadDescription": {
+    "context": "Settings > Voice Satellite > Realtime",
+    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
+  },
   "voiceDisconnected": "Chưa kết nối Home Assistant",
   "@voiceDisconnected": {
     "context": "Settings > Voice Satellite",

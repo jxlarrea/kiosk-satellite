@@ -71811,6 +71811,16 @@
     "context": "Settings > Voice Satellite > Realtime",
     "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
   },
+  "settingVoiceRealtimeOpenAiSemanticVadTitle": "Semantische beurtdetectie",
+  "@settingVoiceRealtimeOpenAiSemanticVadTitle": {
+    "context": "Settings > Voice Satellite > Realtime",
+    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
+  },
+  "settingVoiceRealtimeOpenAiSemanticVadDescription": "Spreekbeurten blijven langer open wanneer een zin onafgemaakt klinkt in plaats van na een vaste pauze te eindigen. Wordt niet gebruikt wanneer Ground Control Trimming is ingeschakeld.",
+  "@settingVoiceRealtimeOpenAiSemanticVadDescription": {
+    "context": "Settings > Voice Satellite > Realtime",
+    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
+  },
   "voiceDisconnected": "Home Assistant niet verbonden",
   "@voiceDisconnected": {
     "context": "Settings > Voice Satellite",

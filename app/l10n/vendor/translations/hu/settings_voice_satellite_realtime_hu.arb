@@ -60,5 +60,7 @@
   "voiceRealtimeNotConfigured": "Nincs beállítva",
   "voiceRealtimeValidated": "A kapcsolat ellenőrizve",
   "settingVoiceRealtimeCameraTitle": "Kamerapillanatképek",
-  "settingVoiceRealtimeCameraDescription": "Lehetővé teszi, hogy a modell kérésre pillanatképet készítsen ennek a kioszknak a kamerájával vagy a beállított kameráiddal."
+  "settingVoiceRealtimeCameraDescription": "Lehetővé teszi, hogy a modell kérésre pillanatképet készítsen ennek a kioszknak a kamerájával vagy a beállított kameráiddal.",
+  "settingVoiceRealtimeOpenAiSemanticVadTitle": "Szemantikus beszédvég-felismerés",
+  "settingVoiceRealtimeOpenAiSemanticVadDescription": "A megszólalások tovább maradnak nyitva, ha egy mondat befejezetlennek hangzik, ahelyett hogy egy rögzített szünet után véget érnének. Nem használatos, amikor a Ground Control Trimming be van kapcsolva."
 }

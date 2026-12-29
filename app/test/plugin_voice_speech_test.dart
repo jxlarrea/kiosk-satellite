@@ -190,6 +190,7 @@ void main() {
         reasoning: 'high',
         search: true,
         proactive: true,
+        semanticVad: true,
       );
       final stripped = realtimeAnnouncementConfig(base);
       expect(stripped.voice, 'Aoede');
@@ -197,6 +198,7 @@ void main() {
       expect(stripped.reasoning, '');
       expect(stripped.search, false);
       expect(stripped.proactive, false);
+      expect(stripped.semanticVad, false);
 
       final backend = _FakeRealtimeBackend();
       final player = _FakeRealtimePlayer()..autoAdvance = false;

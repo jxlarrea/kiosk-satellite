@@ -71811,6 +71811,16 @@
     "context": "Settings > Voice Satellite > Realtime",
     "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
   },
+  "settingVoiceRealtimeOpenAiSemanticVadTitle": "Semantische Sprecherwechsel-Erkennung",
+  "@settingVoiceRealtimeOpenAiSemanticVadTitle": {
+    "context": "Settings > Voice Satellite > Realtime",
+    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
+  },
+  "settingVoiceRealtimeOpenAiSemanticVadDescription": "Hält den Redebeitrag länger offen, wenn ein Satz unvollständig klingt, statt nach einer festen Pause zu enden. Wird nicht verwendet, wenn Ground Control Trimming aktiviert ist.",
+  "@settingVoiceRealtimeOpenAiSemanticVadDescription": {
+    "context": "Settings > Voice Satellite > Realtime",
+    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
+  },
   "voiceDisconnected": "Home Assistant ist nicht verbunden",
   "@voiceDisconnected": {
     "context": "Settings > Voice Satellite",

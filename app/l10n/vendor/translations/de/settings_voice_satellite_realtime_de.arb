@@ -60,5 +60,7 @@
   "voiceRealtimeNotConfigured": "Nicht konfiguriert",
   "voiceRealtimeValidated": "Verbindung geprüft",
   "settingVoiceRealtimeCameraTitle": "Kamera-Schnappschüsse",
-  "settingVoiceRealtimeCameraDescription": "Lässt das Modell auf Anfrage einen Schnappschuss mit der Kamera dieses Kiosks oder deinen eingerichteten Kameras aufnehmen."
+  "settingVoiceRealtimeCameraDescription": "Lässt das Modell auf Anfrage einen Schnappschuss mit der Kamera dieses Kiosks oder deinen eingerichteten Kameras aufnehmen.",
+  "settingVoiceRealtimeOpenAiSemanticVadTitle": "Semantische Sprecherwechsel-Erkennung",
+  "settingVoiceRealtimeOpenAiSemanticVadDescription": "Hält den Redebeitrag länger offen, wenn ein Satz unvollständig klingt, statt nach einer festen Pause zu enden. Wird nicht verwendet, wenn Ground Control Trimming aktiviert ist."
 }

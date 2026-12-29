@@ -155,6 +155,7 @@ class _Match implements VoiceMatchPort {
   VoiceMatchTurnPort? begin(
     void Function(Map<String, Object?> event) onEvent, {
     bool follow = false,
+    bool trimming = true,
     bool followup = false,
     bool seamless = false,
     bool asked = false,

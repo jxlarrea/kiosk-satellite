@@ -60,5 +60,7 @@
   "voiceRealtimeNotConfigured": "Sin configurar",
   "voiceRealtimeValidated": "Conexión validada",
   "settingVoiceRealtimeCameraTitle": "Capturas de cámara",
-  "settingVoiceRealtimeCameraDescription": "Permite que el modelo tome una captura con la cámara de este kiosko o tus cámaras configuradas cuando se lo pidas."
+  "settingVoiceRealtimeCameraDescription": "Permite que el modelo tome una captura con la cámara de este kiosko o tus cámaras configuradas cuando se lo pidas.",
+  "settingVoiceRealtimeOpenAiSemanticVadTitle": "Detección semántica de fin de turno",
+  "settingVoiceRealtimeOpenAiSemanticVadDescription": "Los turnos permanecen abiertos más tiempo cuando una frase suena inacabada en lugar de terminar tras una pausa fija. No se usa cuando Trimming de Ground Control está activado."
 }

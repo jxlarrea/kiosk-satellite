@@ -60,5 +60,7 @@
   "voiceRealtimeNotConfigured": "Chưa cấu hình",
   "voiceRealtimeValidated": "Đã xác thực kết nối",
   "settingVoiceRealtimeCameraTitle": "Ảnh chụp nhanh camera",
-  "settingVoiceRealtimeCameraDescription": "Cho phép mô hình chụp ảnh nhanh từ camera của kiosk này hoặc các camera đã cấu hình khi được yêu cầu."
+  "settingVoiceRealtimeCameraDescription": "Cho phép mô hình chụp ảnh nhanh từ camera của kiosk này hoặc các camera đã cấu hình khi được yêu cầu.",
+  "settingVoiceRealtimeOpenAiSemanticVadTitle": "Phát hiện kết thúc lượt nói theo ngữ nghĩa",
+  "settingVoiceRealtimeOpenAiSemanticVadDescription": "Lượt nói được giữ mở lâu hơn khi câu nghe chưa hoàn chỉnh thay vì kết thúc sau một khoảng dừng cố định. Không dùng khi Trimming của Ground Control đang bật."
 }

@@ -234,6 +234,7 @@ class _MatchTurn implements VoiceMatchTurnPort {
 class _Match implements VoiceMatchPort {
   final turns = <_MatchTurn>[];
   bool follow = false;
+  bool trimming = true;
   bool seamless = false;
   bool asked = false;
 
@@ -241,6 +242,7 @@ class _Match implements VoiceMatchPort {
   VoiceMatchTurnPort? begin(
     void Function(Map<String, Object?> event) onEvent, {
     bool follow = false,
+    bool trimming = true,
     bool followup = false,
     bool seamless = false,
     bool asked = false,
@@ -248,6 +250,7 @@ class _Match implements VoiceMatchPort {
     void Function()? onLost,
   }) {
     this.follow = follow;
+    this.trimming = trimming;
     this.seamless = seamless;
     this.asked = asked;
     final t = _MatchTurn(onEvent, onAudio, onLost);
@@ -338,10 +341,12 @@ class _Harness {
     this.options = const RealtimeOptions(),
     this.location,
     this.match,
+    this.fallbackSpeaker,
   }) {
     session = RealtimeSession(
       location: location,
       voiceMatch: match,
+      fallbackSpeaker: fallbackSpeaker,
       onSpeaker: speakers.add,
       // A new backend once a conversation closed its own, as the app
       // makes one per conversation.
@@ -368,6 +373,7 @@ class _Harness {
   RealtimeOptions options;
   final Future<String> Function()? location;
   final _Match? match;
+  final String Function()? fallbackSpeaker;
   final speakers = <Map<String, Object?>?>[];
   late final RealtimeSession session;
   var backend = _Backend();
@@ -1297,6 +1303,91 @@ void main() {
       },
     );
 
+    test(
+      'semanticVad uses semantic_vad for OpenAI without server_vad timing fields and restores it on autoTurns',
+      () async {
+        // Default OpenAI config uses 500 ms server_vad.
+        var backend = make(
+          const RealtimeConfig(provider: RealtimeProvider.openai, apiKey: 'k'),
+        );
+        await backend.start(const RealtimeStart());
+        var input =
+            ((socket.sent.first['session'] as Map)['audio'] as Map)['input']
+                as Map;
+        expect(input['turn_detection'], {
+          'type': 'server_vad',
+          'silence_duration_ms': 500,
+          'prefix_padding_ms': 300,
+          'create_response': false,
+          'interrupt_response': false,
+        });
+        await backend.close();
+
+        // semanticVad on with Trimming off: semantic_vad with client turns and
+        // no server_vad timing keys.
+        backend = make(
+          const RealtimeConfig(
+            provider: RealtimeProvider.openai,
+            apiKey: 'k',
+            semanticVad: true,
+          ),
+        );
+        await backend.start(const RealtimeStart());
+        input =
+            ((socket.sent.first['session'] as Map)['audio'] as Map)['input']
+                as Map;
+        expect(input['turn_detection'], {
+          'type': 'semantic_vad',
+          'create_response': false,
+          'interrupt_response': false,
+        });
+        await backend.close();
+
+        // semanticVad on with Trimming on: manualTurns nulls turn_detection,
+        // then losing Ground Control falls back to semantic_vad.
+        backend = make(
+          const RealtimeConfig(
+            provider: RealtimeProvider.openai,
+            apiKey: 'k',
+            semanticVad: true,
+          ),
+        );
+        await backend.start(const RealtimeStart(manualTurns: true));
+        input =
+            ((socket.sent.first['session'] as Map)['audio'] as Map)['input']
+                as Map;
+        expect(input['turn_detection'], isNull);
+        socket.server({'type': 'session.updated'});
+        await pumpEventQueue();
+        socket.sent.clear();
+        backend.autoTurns();
+        expect(socket.types, ['session.update']);
+        final restored =
+            (((socket.sent.single['session'] as Map)['audio'] as Map)['input']
+                as Map)['turn_detection'];
+        expect(restored, {
+          'type': 'semantic_vad',
+          'create_response': false,
+          'interrupt_response': false,
+        });
+        await backend.close();
+
+        // xAI ignores semanticVad and keeps server_vad.
+        backend = make(
+          const RealtimeConfig(
+            provider: RealtimeProvider.xai,
+            apiKey: 'k',
+            semanticVad: true,
+          ),
+        );
+        await backend.start(const RealtimeStart());
+        final xaiTurns =
+            (socket.sent.first['session'] as Map)['turn_detection'] as Map;
+        expect(xaiTurns['type'], 'server_vad');
+        await backend.close();
+      },
+    );
+
     test('what xAI marks as already spoken never shows', () async {
       final backend = make(
         const RealtimeConfig(provider: RealtimeProvider.xai, apiKey: 'k'),
@@ -1331,10 +1422,16 @@ void main() {
       await pumpEventQueue();
       socket.sent.clear();
       backend.speaker('Ana');
+      backend.speaker('Ana');
       expect(socket.types, ['conversation.item.create']);
       final item = socket.sent.single['item'] as Map;
       expect(item['role'], 'system');
       expect('${(item['content'] as List).single}', contains('Ana'));
+      backend.speaker('Bo');
+      expect(socket.types, [
+        'conversation.item.create',
+        'conversation.item.create',
+      ]);
       await backend.close();
     });
 
@@ -2034,6 +2131,60 @@ void main() {
             },
           },
         ]);
+        await backend.close();
+      },
+    );
+
+    test(
+      'a speaker arriving while an answer is open waits for the turn to end',
+      () async {
+        final backend = await ready();
+        socket.sent.clear();
+        // Model starts speaking before Ground Control's 1 s voice match lands.
+        socket.server({
+          'serverContent': {
+            'outputTranscription': {'text': 'Checking now.'},
+          },
+        });
+        await pumpEventQueue();
+        backend.speaker('Ana');
+        // Sending clientContent mid-answer would cut Gemini off.
+        expect(socket.sent, isEmpty);
+        socket.server({
+          'serverContent': {'turnComplete': true},
+        });
+        await pumpEventQueue();
+        expect(socket.sent, [
+          {
+            'clientContent': {
+              'turns': [
+                {
+                  'role': 'user',
+                  'parts': [
+                    {'text': realtimeSpeakerText('Ana')},
+                  ],
+                },
+              ],
+              'turnComplete': false,
+            },
+          },
+        ]);
+        // Reverting to the already-told speaker during the next answer sends
+        // nothing extra when that answer completes.
+        socket.sent.clear();
+        socket.server({
+          'serverContent': {
+            'outputTranscription': {'text': 'Next answer.'},
+          },
+        });
+        await pumpEventQueue();
+        backend.speaker('Bo');
+        backend.speaker('Ana');
+        socket.server({
+          'serverContent': {'turnComplete': true},
+        });
+        await pumpEventQueue();
+        expect(socket.sent, isEmpty);
         await backend.close();
       },
     );
@@ -3069,20 +3220,490 @@ void main() {
       });
     });
 
-    test('End when someone else talks off: no follow mode', () {
-      fakeAsync((time) {
-        final h = _Harness(
-          time,
-          match: _Match(),
-          options: const RealtimeOptions(follow: false),
-        );
-        h.wakeAndConnect();
-        expect(h.match!.turns, isEmpty);
-        expect(h.backend.started?.manualTurns, isFalse);
-        h.session.cancel();
-        time.flushMicrotasks();
-      });
-    });
+    test(
+      'Trimming off: microphone goes to the provider with server turns while Voice Match still names the speaker',
+      () {
+        fakeAsync((time) {
+          final h = _Harness(
+            time,
+            match: _Match(),
+            options: const RealtimeOptions(follow: false),
+            fallbackSpeaker: () => 'ScreenUser',
+          )..backend.clientTurns = true;
+          final turn = connect(h);
+          expect(h.match!.follow, isTrue);
+          expect(h.match!.trimming, isFalse);
+          expect(turn.onAudio, isNull);
+          expect(h.backend.started?.manualTurns, isFalse);
+          // Active Voice Match suppresses fallbackSpeaker while waiting for
+          // the voice to be matched.
+          expect(h.backend.speakers, isEmpty);
+
+          // Microphone audio streams straight to the provider and a copy goes
+          // to Ground Control for recognition.
+          h.mic.speak();
+          h.mic.speak();
+          time.flushMicrotasks();
+          expect(turn.fed, 2);
+          expect(h.backend.audio, hasLength(2));
+
+          // Ground Control recognizes the speaker mid-utterance.
+          turn.onEvent({
+            'type': 'speaker',
+            'name': 'Ana',
+            'color': '#56814F',
+            'person': 'person.ana',
+            'score': 0.68,
+          });
+          time.flushMicrotasks();
+          expect(h.backend.speakers, ['Ana']);
+          expect(h.speakers.last?['name'], 'Ana');
+          expect(h.view.speaker, 'Ana');
+          expect(h.view.speakerColor, '#56814F');
+          expect(h.view.speakerPerson, 'person.ana');
+
+          // Even if an older Ground Control emits turn_start, turn_end or
+          // other_voice, the provider's own VAD stays in charge of turns.
+          turn.onEvent({'type': 'turn_start', 't': 0.2});
+          turn.onEvent({'type': 'other_voice', 't': 0.6});
+          turn.onEvent({'type': 'turn_end', 't': 1.2});
+          time.flushMicrotasks();
+          expect(h.backend.endTurns, 0);
+          expect(
+            h.traces.where((t) => t.contains('another voice left out')),
+            isEmpty,
+          );
+
+          // Provider VAD drives speech start and stop.
+          h.backend.emit(const RealtimeSpeechStarted(audioMs: 100));
+          time.flushMicrotasks();
+          expect(h.view.phase, AssistPhase.listening);
+          h.backend.emit(const RealtimeSpeechStopped(audioMs: 1100));
+          time.flushMicrotasks();
+          expect(h.backend.turns, [true]);
+          expect(h.view.phase, AssistPhase.thinking);
+
+          // Signals and close reason still go to Ground Control.
+          h.backend.emit(const RealtimeUserText('Set a timer for ten minutes'));
+          h.answer('a1');
+          time.elapse(const Duration(milliseconds: 400));
+          expect(
+            [for (final s in turn.signals) s.$1],
+            ['transcript', 'response_start', 'answer_start'],
+          );
+
+          h.session.cancel();
+          time.flushMicrotasks();
+          expect(turn.ended, isTrue);
+          expect(turn.reason, 'stopped');
+        });
+      },
+    );
+
+    test(
+      'Trimming off: wake word speaker reaches setup and ready before held audio while rejection still ends the session',
+      () {
+        fakeAsync((time) {
+          final h = _Harness(
+            time,
+            match: _Match(),
+            options: const RealtimeOptions(follow: false, rejectChime: true),
+          );
+          unawaited(h.session.wake('Hey Jarvis'));
+          time.flushMicrotasks();
+          final turn = h.match!.turns.single;
+          turn.ready = false;
+
+          // Setup waits for the wake word match even with Trimming off.
+          String? setupSpeaker;
+          unawaited(
+            h.backend.started!.speaker!().then((s) => setupSpeaker = s),
+          );
+          time.elapse(const Duration(milliseconds: 600));
+          expect(setupSpeaker, isNull);
+          // Microphone audio spoken before ready is held for the provider and
+          // also fed to Ground Control.
+          h.mic.speak();
+          expect(turn.fed, 1);
+          expect(h.backend.audio, isEmpty);
+
+          turn.ready = true;
+          turn.onEvent({'type': 'speaker', 'name': 'Ana', 'score': 0.61});
+          time.flushMicrotasks();
+          expect(setupSpeaker, 'Ana');
+
+          h.backend.emit(const RealtimeReady());
+          time.flushMicrotasks();
+          // Speaker item goes out ahead of the held microphone audio.
+          expect(h.backend.sent, ['speaker Ana', 'audio']);
+          expect(h.backend.endTurns, 0);
+
+          // Allowed-users rejection still closes the conversation.
+          turn.onEvent({'type': 'rejected', 'score': 0.15});
+          time.flushMicrotasks();
+          expect(h.session.busy, isFalse);
+          expect(turn.ended, isTrue);
+          expect(turn.reason, 'rejected');
+          expect(h.chimes.chimes.last, 'error');
+        });
+      },
+    );
+
+    test(
+      'Trimming off: losing Ground Control does not toggle autoTurns and falls back to active user if unready',
+      () {
+        fakeAsync((time) {
+          final h = _Harness(
+            time,
+            match: _Match(),
+            options: const RealtimeOptions(follow: false, talkOver: false),
+            fallbackSpeaker: () => 'ScreenUser',
+          );
+          unawaited(h.session.wake('Hey Jarvis'));
+          time.flushMicrotasks();
+          final turn = h.match!.turns.single;
+          turn.ready = false;
+
+          String? setupSpeaker;
+          unawaited(
+            h.backend.started!.speaker!().then((s) => setupSpeaker = s),
+          );
+          time.elapse(RealtimeSession.matchReadyWait);
+          time.flushMicrotasks();
+          // Ground Control timed out: manual turns were never on, so autoTurns
+          // is not called and fallbackSpeaker takes over cleanly.
+          expect(h.backend.autoTurnsCalls, 0);
+          expect(setupSpeaker, 'ScreenUser');
+          expect(turn.ended, isTrue);
+
+          h.backend.emit(const RealtimeReady());
+          time.flushMicrotasks();
+          expect(h.backend.speakers, ['ScreenUser']);
+          h.mic.speak();
+          expect(h.backend.audio, hasLength(1));
+          h.session.cancel();
+          time.flushMicrotasks();
+        });
+      },
+    );
+
+    test(
+      'Trimming off with talk over off stops feeding Ground Control while an answer plays',
+      () {
+        fakeAsync((time) {
+          final h = _Harness(
+            time,
+            match: _Match(),
+            options: const RealtimeOptions(follow: false, talkOver: false),
+          );
+          final turn = connect(h);
+          h.mic.speak();
+          expect(turn.fed, 1);
+          h.answer('a1');
+          time.elapse(const Duration(milliseconds: 400));
+          h.mic.speak(value: 4000);
+          expect(turn.fed, 1);
+          h.session.cancel();
+          time.flushMicrotasks();
+        });
+      },
+    );
+
+    test(
+      'Trimming off end-to-end with OpenAiRealtimeBackend: custom endpoint keeps server VAD across a mid-sentence pause and gets the speaker system item',
+      () {
+        fakeAsync((time) {
+          final socket = _Socket();
+          final match = _Match();
+          final speakers = <Map<String, Object?>?>[];
+          late final RealtimeSession session;
+          session = RealtimeSession(
+            voiceMatch: match,
+            onSpeaker: speakers.add,
+            backend: () => OpenAiRealtimeBackend(
+              config: const RealtimeConfig(
+                provider: RealtimeProvider.openai,
+                endpoint: 'ws://relay.local:8080/v1/realtime',
+              ),
+              toolbox: _Tools(),
+              connector: (_, _) async => socket,
+            ),
+            mic: _Mic(),
+            player: _Player(),
+            chimes: _Chimes(),
+            options: () =>
+                const RealtimeOptions(follow: false, wakeSound: false),
+            onView: (_) {},
+            onLevel: (_) {},
+            onCountdown: (_) {},
+            onBusy: (_, _) {},
+            onStopArmed: (_) {},
+            onError: (_, _) {},
+            now: () => DateTime(2026).add(time.elapsed),
+          );
+
+          unawaited(session.wake('Hey Jarvis'));
+          time.flushMicrotasks();
+          final turn = match.turns.single;
+          expect(match.follow, isTrue);
+          expect(match.trimming, isFalse);
+
+          // session.update enables turn_detection instead of nulling it out.
+          final update = socket.sent.firstWhere(
+            (m) => m['type'] == 'session.update',
+          );
+          final input =
+              (((update['session'] as Map)['audio'] as Map)['input'] as Map);
+          expect(input['turn_detection'], isNotNull);
+
+          socket.server({'type': 'session.updated'});
+          time.flushMicrotasks();
+
+          final mic = session.mic as _Mic;
+          // User says "Set a timer for..." then pauses 900 ms "...ten minutes".
+          mic.speak();
+          socket.server({
+            'type': 'input_audio_buffer.speech_started',
+            'audio_start_ms': 0,
+          });
+          turn.onEvent({'type': 'speaker', 'name': 'Ana', 'score': 0.72});
+          time.elapse(const Duration(milliseconds: 900));
+          mic.speak();
+          time.flushMicrotasks();
+
+          // No manual commit or premature response during the 900 ms pause.
+          expect(socket.types, isNot(contains('input_audio_buffer.commit')));
+          expect(socket.types, isNot(contains('response.create')));
+          expect(socket.types, contains('conversation.item.create'));
+
+          // Custom server decides the sentence is finished.
+          socket.server({
+            'type': 'input_audio_buffer.speech_stopped',
+            'item_id': 'u1',
+            'audio_end_ms': 1900,
+          });
+          time.flushMicrotasks();
+          expect(socket.types.last, 'response.create');
+          expect(
+            socket.types.indexOf('conversation.item.create'),
+            lessThan(socket.types.indexOf('response.create')),
+          );
+
+          unawaited(session.cancel());
+          time.flushMicrotasks();
+        });
+      },
+    );
+
+    test(
+      'Trimming off end-to-end with OpenAiRealtimeBackend semanticVad: keeps client turns for echo deletion and barge-in',
+      () {
+        fakeAsync((time) {
+          final socket = _Socket();
+          final match = _Match();
+          final player = _Player();
+          final mic = _Mic();
+          final session = RealtimeSession(
+            voiceMatch: match,
+            backend: () => OpenAiRealtimeBackend(
+              config: const RealtimeConfig(
+                provider: RealtimeProvider.openai,
+                apiKey: 'sk',
+                semanticVad: true,
+              ),
+              toolbox: _Tools(),
+              connector: (_, _) async => socket,
+            ),
+            mic: mic,
+            player: player,
+            chimes: _Chimes(),
+            options: () =>
+                const RealtimeOptions(follow: false, wakeSound: false),
+            onView: (_) {},
+            onLevel: (_) {},
+            onCountdown: (_) {},
+            onBusy: (_, _) {},
+            onStopArmed: (_) {},
+            onError: (_, _) {},
+            now: () => DateTime(2026).add(time.elapsed),
+          );
+
+          unawaited(session.wake('Hey Jarvis'));
+          time.flushMicrotasks();
+          final turn = match.turns.single;
+          expect(match.follow, isTrue);
+          expect(match.trimming, isFalse);
+
+          final update = socket.sent.firstWhere(
+            (m) => m['type'] == 'session.update',
+          );
+          final input =
+              (((update['session'] as Map)['audio'] as Map)['input'] as Map);
+          expect(input['turn_detection'], {
+            'type': 'semantic_vad',
+            'create_response': false,
+            'interrupt_response': false,
+          });
+
+          socket.server({'type': 'session.updated'});
+          time.flushMicrotasks();
+
+          // Quiet room floor before the user starts talking.
+          for (var i = 0; i < 6; i++) {
+            time.elapse(const Duration(milliseconds: 80));
+            mic.speak(value: 40);
+          }
+
+          // User pauses 1.2 s mid-sentence while semantic_vad waits.
+          socket.server({
+            'type': 'input_audio_buffer.speech_started',
+            'audio_start_ms': 480,
+          });
+          time.flushMicrotasks();
+          mic.speak(value: 1500);
+          turn.onEvent({'type': 'speaker', 'name': 'Xavier', 'score': 0.81});
+          time.elapse(const Duration(milliseconds: 1200));
+          mic.speak(value: 1500);
+          time.flushMicrotasks();
+          expect(socket.types, isNot(contains('response.create')));
+
+          socket.server({
+            'type': 'input_audio_buffer.speech_stopped',
+            'item_id': 'u1',
+            'audio_end_ms': 2200,
+          });
+          time.flushMicrotasks();
+          expect(socket.types.last, 'response.create');
+
+          // Assistant starts speaking an 8 s answer.
+          socket.sent.clear();
+          socket.server({'type': 'response.created'});
+          socket.server({
+            'type': 'response.output_audio.delta',
+            'item_id': 'a1',
+            'delta': base64Encode(_pcm(List.filled(24000 * 8, 2500))),
+          });
+          time.flushMicrotasks();
+          expect(player.open, isTrue);
+          time.elapse(RealtimeSession.echoSettle);
+
+          // Faint speaker echo triggers speech_started/speech_stopped on the
+          // server: client turns keep playback running and delete the item.
+          socket.server({
+            'type': 'input_audio_buffer.speech_started',
+            'item_id': 'echo_1',
+          });
+          time.flushMicrotasks();
+          mic.speak(value: 80);
+          time.elapse(const Duration(milliseconds: 240));
+          socket.server({
+            'type': 'input_audio_buffer.speech_stopped',
+            'item_id': 'echo_1',
+          });
+          time.flushMicrotasks();
+          expect(player.flushes, 0);
+          expect(socket.types, contains('conversation.item.delete'));
+
+          // Real loud user barge-in flushes playback and truncates the answer.
+          socket.sent.clear();
+          socket.server({
+            'type': 'input_audio_buffer.speech_started',
+            'item_id': 'u2',
+          });
+          time.flushMicrotasks();
+          for (var i = 0; i < RealtimeSession.bargeInChunks; i++) {
+            time.elapse(const Duration(milliseconds: 80));
+            mic.speak(value: 3000);
+          }
+          time.flushMicrotasks();
+          expect(player.flushes, 1);
+          expect(socket.types, contains('conversation.item.truncate'));
+
+          unawaited(session.cancel());
+          time.flushMicrotasks();
+        });
+      },
+    );
+
+    test(
+      'Trimming off end-to-end with GeminiLiveBackend: late speaker match queues behind an open answer without cutting it off',
+      () {
+        fakeAsync((time) {
+          final socket = _Socket();
+          final match = _Match();
+          final player = _Player();
+          final session = RealtimeSession(
+            voiceMatch: match,
+            backend: () => GeminiLiveBackend(
+              config: const RealtimeConfig(
+                provider: RealtimeProvider.gemini,
+                apiKey: 'g',
+              ),
+              toolbox: _Tools(),
+              connector: (_, _) async => socket,
+            ),
+            mic: _Mic(),
+            player: player,
+            chimes: _Chimes(),
+            options: () =>
+                const RealtimeOptions(follow: false, wakeSound: false),
+            onView: (_) {},
+            onLevel: (_) {},
+            onCountdown: (_) {},
+            onBusy: (_, _) {},
+            onStopArmed: (_) {},
+            onError: (_, _) {},
+            now: () => DateTime(2026).add(time.elapsed),
+          );
+
+          unawaited(session.wake('Hey Jarvis'));
+          time.flushMicrotasks();
+          socket.server({'setupComplete': <String, Object?>{}});
+          time.flushMicrotasks();
+          socket.sent.clear();
+
+          // Gemini starts answering before the 1 s voice match arrives.
+          socket.server({
+            'serverContent': {
+              'modelTurn': {
+                'parts': [
+                  {
+                    'inlineData': {
+                      'mimeType': 'audio/pcm;rate=24000',
+                      'data': base64Encode(_pcm(List.filled(12000, 2000))),
+                    },
+                  },
+                ],
+              },
+            },
+          });
+          time.flushMicrotasks();
+          match.turns.single.onEvent({
+            'type': 'speaker',
+            'name': 'Ana',
+            'score': 0.65,
+          });
+          time.flushMicrotasks();
+          expect(
+            socket.sent.where((m) => m.containsKey('clientContent')),
+            isEmpty,
+          );
+          expect(player.flushes, 0);
+
+          socket.server({
+            'serverContent': {'turnComplete': true},
+          });
+          time.flushMicrotasks();
+          expect(
+            socket.sent.where((m) => m.containsKey('clientContent')),
+            hasLength(1),
+          );
+
+          unawaited(session.cancel());
+          time.flushMicrotasks();
+        });
+      },
+    );
   });
 
   group('RealtimeSession', () {

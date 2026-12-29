@@ -55,6 +55,8 @@ With a [realtime assistant](voice-satellite.md), Trimming works for the whole co
 - **Talking over an answer** stops it only when it is the user. A TV or another voice never interrupts the assistant. The stop word still stops an answer whoever says it.
 - **The assistant knows who is talking.** OpenAI, xAI and Gemini are told the speaker's name, so "my" means them. The conversation also ends after the idle time when only the TV is talking.
 
+With **Enable Trimming** off, the microphone streams directly to the provider and the provider's own speech detection ends each turn. The speaker is still recognized from the wake word or their speech, OpenAI, xAI and Gemini receive their name, the Speaker sensor updates and the voice overlay shows who is talking. Because audio reaches the provider before an unallowed voice can be turned away, keep **Enable Trimming** on when the kiosk is set to **Allowed users on this kiosk** and strict gating matters.
+
 If Ground Control goes away mid-conversation, the provider's own speech detection takes over and the conversation goes on.
 
 ## Settings

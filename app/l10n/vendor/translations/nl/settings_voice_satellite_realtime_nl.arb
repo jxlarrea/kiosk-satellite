@@ -60,5 +60,7 @@
   "voiceRealtimeNotConfigured": "Niet geconfigureerd",
   "voiceRealtimeValidated": "Verbinding gevalideerd",
   "settingVoiceRealtimeCameraTitle": "Camera-momentopnamen",
-  "settingVoiceRealtimeCameraDescription": "Laat het model op verzoek een momentopname maken met de camera van deze kiosk of je ingestelde camera's."
+  "settingVoiceRealtimeCameraDescription": "Laat het model op verzoek een momentopname maken met de camera van deze kiosk of je ingestelde camera's.",
+  "settingVoiceRealtimeOpenAiSemanticVadTitle": "Semantische beurtdetectie",
+  "settingVoiceRealtimeOpenAiSemanticVadDescription": "Spreekbeurten blijven langer open wanneer een zin onafgemaakt klinkt in plaats van na een vaste pauze te eindigen. Wordt niet gebruikt wanneer Ground Control Trimming is ingeschakeld."
 }

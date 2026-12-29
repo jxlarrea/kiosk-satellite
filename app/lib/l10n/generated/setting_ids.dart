@@ -2348,6 +2348,10 @@ const settingMessageIds = <String, Map<String, String>>{
     "title": "settingVoiceRealtimeVoiceTitle",
     "description": "settingVoiceRealtimeVoiceDescription",
   },
+  "voice.realtime_openai_semantic_vad": {
+    "title": "settingVoiceRealtimeOpenAiSemanticVadTitle",
+    "description": "settingVoiceRealtimeOpenAiSemanticVadDescription",
+  },
   "voice.realtime_xai_api_key": {
     "title": "settingVoiceRealtimeApiKeyTitle",
     "description": "settingVoiceRealtimeApiKeyDescription",

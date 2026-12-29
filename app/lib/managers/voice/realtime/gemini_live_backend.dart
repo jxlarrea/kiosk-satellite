@@ -399,6 +399,7 @@ class GeminiLiveBackend implements RealtimeBackend {
   /// The speaker the model was last told about, so a voice matched again
   /// sends no new note: a note cuts off an answer still being made.
   String _toldSpeaker = '';
+  String _pendingSpeaker = '';
 
   /// A note in the conversation that does not complete the turn: Gemini
   /// has no system items mid-conversation, and a typed turn would get an
@@ -406,7 +407,17 @@ class GeminiLiveBackend implements RealtimeBackend {
   /// went by it for the next question, a change of speaker too.
   @override
   void speaker(String name) {
-    if (!_ready || speakerInSetup || name == _toldSpeaker) return;
+    if (!_ready || speakerInSetup) return;
+    if (_responding) {
+      _pendingSpeaker = name == _toldSpeaker ? '' : name;
+      return;
+    }
+    _pendingSpeaker = '';
+    if (name == _toldSpeaker) return;
+    _sendSpeaker(name);
+  }
+
+  void _sendSpeaker(String name) {
     _toldSpeaker = name;
     _send({
       'clientContent': {
@@ -595,6 +606,11 @@ class GeminiLiveBackend implements RealtimeBackend {
     _responding = false;
     _answerEnded = DateTime.now();
     _answer.clear();
+    final pending = _pendingSpeaker;
+    _pendingSpeaker = '';
+    if (!_closing && pending.isNotEmpty && pending != _toldSpeaker) {
+      _sendSpeaker(pending);
+    }
   }
 
   void _markReady() {

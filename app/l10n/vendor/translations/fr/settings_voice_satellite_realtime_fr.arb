@@ -60,5 +60,7 @@
   "voiceRealtimeNotConfigured": "Non configuré",
   "voiceRealtimeValidated": "Connexion validée",
   "settingVoiceRealtimeCameraTitle": "Instantanés de caméra",
-  "settingVoiceRealtimeCameraDescription": "Permet au modèle de prendre un instantané avec la caméra de ce kiosque ou vos caméras configurées sur demande."
+  "settingVoiceRealtimeCameraDescription": "Permet au modèle de prendre un instantané avec la caméra de ce kiosque ou vos caméras configurées sur demande.",
+  "settingVoiceRealtimeOpenAiSemanticVadTitle": "Détection sémantique de fin de tour",
+  "settingVoiceRealtimeOpenAiSemanticVadDescription": "Les tours de parole restent ouverts plus longtemps lorsqu'une phrase semble inachevée au lieu de se terminer après une pause fixe. Non utilisé lorsque Trimming de Ground Control est activé."
 }

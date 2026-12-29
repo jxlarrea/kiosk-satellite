@@ -36,7 +36,7 @@ The microphone permission is required. **Keep listening in the background** also
 | | Talk right after the wake word | Skips the wake sound and keeps what you say right after the wake word. Only for Assist pipelines, not realtime conversations. The end of the wake word can reach the assistant with the command. Ground Control's [Trimming](voice-match.md#trimming) leaves it out. |
 | | Follow-up delay, Chime before a follow-up | A pause and a chime before listening for the answer to a question. |
 | | Play sounds on, Play as, Announcement volume | Where answers and chimes play and how loud. See [below](#play-sounds-on-a-media-player). |
-| Realtime | Providers | A row per provider with its status. **Configure** opens its API key, model, voice and endpoint, plus **Reasoning effort** for OpenAI, Gemini and Vercel AI Gateway, xAI's **Web Search** and **X Search** switches and Gemini's **Google Search** and **Ignore talk not meant for it** switches, and **Save & Validate** stores them once the provider connects. **Clear** removes them. |
+| Realtime | Providers | A row per provider with its status. **Configure** opens its API key, model, voice and endpoint, plus **Reasoning effort** for OpenAI, Gemini and Vercel AI Gateway, OpenAI's **Semantic turn detection** switch, xAI's **Web Search** and **X Search** switches and Gemini's **Google Search** and **Ignore talk not meant for it** switches. **Save & Validate** stores them once the provider connects. **Clear** removes them. |
 | | Instructions, End after silence, Speech speed, Session duration, Talk over answers, Talk over sensitivity | How the conversation behaves, sounds, ends and carries over, for every provider. |
 | | Tools | What the model can control. See [Realtime conversations](#realtime-conversations). |
 | | Camera snapshots | Lets the model take a single snapshot from this kiosk's camera or your configured cameras when asked. Off by default. See [Camera snapshots](#camera-snapshots). |
@@ -144,6 +144,8 @@ If a script declares a `ks_device_id` or `ks_device_name` field, the kiosk hides
 **Google Search** (Gemini only) lets the model look things up on the web, next to the Home Assistant tools. It needs billing turned on for the key's Google Cloud project: on the free tier, Save & Validate fails with "You exceeded your current quota".
 
 **Web Search** and **X Search** (xAI only) let the model look things up on the web and in posts on X, next to the Home Assistant tools. xAI runs the searches itself and bills them as part of the conversation, with no extra setup on the key.
+
+**Semantic turn detection** (OpenAI only) switches OpenAI's speech detection from fixed 500 ms silence (`server_vad`) to `semantic_vad`, so turns stay open longer when a sentence sounds unfinished instead of cutting off mid-thought. It is not used while Ground Control [Trimming](voice-match.md#trimming) is on, because Ground Control ends each turn itself.
 
 **Ignore talk not meant for it** (Gemini only) turns on Gemini's proactive audio: the model stays quiet when what it hears is not addressed to it, such as a TV or people talking to each other. Google offers it only on its experimental API, which the kiosk connects to while the switch is on, so it may change or go away.
 

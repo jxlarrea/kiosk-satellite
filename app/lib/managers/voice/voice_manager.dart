@@ -816,6 +816,8 @@ class VoiceManager extends Manager implements CompanionVoice {
             'proactive':
                 'Gemini only: true for proactive audio (talk not meant '
                 'for it gets no answer)',
+            'semantic_vad':
+                'OpenAI only: true for semantic turn detection (semantic_vad)',
           },
           secretParams: const {'apiKey'},
           handler: (p) async => CommandResult.ok(
@@ -829,6 +831,8 @@ class VoiceManager extends Manager implements CompanionVoice {
               search: p['search'] == true || p['search'] == 'true',
               xSearch: p['x_search'] == true || p['x_search'] == 'true',
               proactive: p['proactive'] == true || p['proactive'] == 'true',
+              semanticVad:
+                  p['semantic_vad'] == true || p['semantic_vad'] == 'true',
             ),
           ),
         ),
@@ -2008,6 +2012,7 @@ class VoiceManager extends Manager implements CompanionVoice {
     SettingDef<bool>? search,
     SettingDef<bool>? xSearch,
     SettingDef<bool>? proactive,
+    SettingDef<bool>? semanticVad,
     SettingDef<String> validated,
   })
   _realtimeDefs(RealtimeProvider provider) => switch (provider) {
@@ -2020,6 +2025,7 @@ class VoiceManager extends Manager implements CompanionVoice {
       search: null,
       xSearch: null,
       proactive: null,
+      semanticVad: defs.voiceRealtimeOpenAiSemanticVad,
       validated: defs.voiceRealtimeOpenAiValidated,
     ),
     RealtimeProvider.xai => (
@@ -2031,6 +2037,7 @@ class VoiceManager extends Manager implements CompanionVoice {
       search: defs.voiceRealtimeXaiSearch,
       xSearch: defs.voiceRealtimeXaiXSearch,
       proactive: null,
+      semanticVad: null,
       validated: defs.voiceRealtimeXaiValidated,
     ),
     RealtimeProvider.gemini => (
@@ -2042,6 +2049,7 @@ class VoiceManager extends Manager implements CompanionVoice {
       search: defs.voiceRealtimeGeminiSearch,
       xSearch: null,
       proactive: defs.voiceRealtimeGeminiProactive,
+      semanticVad: null,
       validated: defs.voiceRealtimeGeminiValidated,
     ),
     RealtimeProvider.vercel => (
@@ -2053,6 +2061,7 @@ class VoiceManager extends Manager implements CompanionVoice {
       search: null,
       xSearch: null,
       proactive: null,
+      semanticVad: null,
       validated: defs.voiceRealtimeVercelValidated,
     ),
   };
@@ -2399,12 +2408,14 @@ class VoiceManager extends Manager implements CompanionVoice {
     bool? search,
     bool? xSearch,
     bool? proactive,
+    bool? semanticVad,
   }) {
     final d = _realtimeDefs(provider);
     final effort = d.reasoning;
     final searchDef = d.search;
     final xSearchDef = d.xSearch;
     final proactiveDef = d.proactive;
+    final semanticVadDef = d.semanticVad;
     return RealtimeConfig(
       provider: provider,
       endpoint: endpoint ?? _settings.get(d.endpoint),
@@ -2418,6 +2429,9 @@ class VoiceManager extends Manager implements CompanionVoice {
       xSearch: xSearchDef != null && (xSearch ?? _settings.get(xSearchDef)),
       proactive:
           proactiveDef != null && (proactive ?? _settings.get(proactiveDef)),
+      semanticVad:
+          semanticVadDef != null &&
+          (semanticVad ?? _settings.get(semanticVadDef)),
     );
   }
 
@@ -2497,6 +2511,7 @@ class VoiceManager extends Manager implements CompanionVoice {
     bool search = false,
     bool xSearch = false,
     bool proactive = false,
+    bool semanticVad = false,
   }) async {
     final d = _realtimeDefs(provider);
     final String saved = _settings.get(d.apiKey);
@@ -2536,6 +2551,7 @@ class VoiceManager extends Manager implements CompanionVoice {
         search: search,
         xSearch: xSearch,
         proactive: proactive,
+        semanticVad: semanticVad,
       ),
     );
     await listing;
@@ -2555,6 +2571,9 @@ class VoiceManager extends Manager implements CompanionVoice {
     }
     if (d.proactive case final def?) {
       await _settings.set(def, proactive, source: 'voice');
+    }
+    if (d.semanticVad case final def?) {
+      await _settings.set(def, semanticVad, source: 'voice');
     }
 
     await _settings.set(
@@ -2587,7 +2606,12 @@ class VoiceManager extends Manager implements CompanionVoice {
     for (final def in [d.apiKey, d.endpoint, d.model, d.voice, ?d.reasoning]) {
       await _settings.set(def, def.defaultValue, source: 'voice');
     }
-    for (final def in [?d.search, ?d.xSearch, ?d.proactive]) {
+    for (final def in [
+      ?d.search,
+      ?d.xSearch,
+      ?d.proactive,
+      ?d.semanticVad,
+    ]) {
       await _settings.set(def, def.defaultValue, source: 'voice');
     }
     await _settings.set(d.validated, d.validated.defaultValue, source: 'voice');
@@ -5242,6 +5266,7 @@ class _VoiceMatch implements VoiceMatchPort {
   VoiceMatchTurnPort? begin(
     void Function(Map<String, Object?> event) onEvent, {
     bool follow = false,
+    bool trimming = true,
     bool followup = false,
     bool seamless = false,
     bool asked = false,
@@ -5297,6 +5322,7 @@ class _VoiceMatch implements VoiceMatchPort {
       },
       log: (line) => _voice.log.info(_voice.name, line),
       follow: follow,
+      trimming: trimming,
       anchor: _anchor,
       speaker: followup ? _speaker : null,
       continues: followup ? _conversation : null,

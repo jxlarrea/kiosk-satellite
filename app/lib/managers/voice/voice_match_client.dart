@@ -80,6 +80,7 @@ class VoiceMatchTurn {
     required void Function(Map<String, Object?> event) onEvent,
     void Function(String line)? log,
     bool follow = false,
+    bool trimming = true,
     Uint8List? anchor,
     String? speaker,
     String? continues,
@@ -111,6 +112,7 @@ class VoiceMatchTurn {
         'device_id': deviceId,
         'device_name': deviceName,
         'mode': follow ? 'follow' : 'live',
+        if (follow && !trimming) 'trimming': false,
         'policy': policy,
         if (policy == 'people') 'people': people,
         if (follow && anchor != null && anchor.isNotEmpty)
@@ -121,9 +123,9 @@ class VoiceMatchTurn {
         if (follow && continues != null) 'continues': continues,
         // Isolation, this kiosk's own switch: Ground Control runs it when
         // it is on in its own settings too.
-        if (follow) 'isolation': isolation,
+        if (follow) 'isolation': trimming && isolation,
         // The same for the Wake Word Aligner.
-        if (follow) 'wake_word_aligner': wakeWordAligner,
+        if (follow) 'wake_word_aligner': trimming && wakeWordAligner,
         // Ground Control 2026.12.4 to 2026.12.7 had a Wake Word Verifier
         // that checked the wake word of any kiosk that didn't say no. It
         // stopped too many real wake words and was removed, so a kiosk

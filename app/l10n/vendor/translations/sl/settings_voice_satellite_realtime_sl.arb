@@ -60,5 +60,7 @@
   "voiceRealtimeNotConfigured": "Ni konfigurirano",
   "voiceRealtimeValidated": "Povezava preverjena",
   "settingVoiceRealtimeCameraTitle": "Posnetki kamere",
-  "settingVoiceRealtimeCameraDescription": "Modelu omogoča, da na zahtevo zajame posnetek s kamero tega kioska ali nastavljenimi kamerami."
+  "settingVoiceRealtimeCameraDescription": "Modelu omogoča, da na zahtevo zajame posnetek s kamero tega kioska ali nastavljenimi kamerami.",
+  "settingVoiceRealtimeOpenAiSemanticVadTitle": "Semantično zaznavanje konca govora",
+  "settingVoiceRealtimeOpenAiSemanticVadDescription": "Govor ostane odprt dlje, ko stavek zveni nedokončano, namesto da bi se končal po določenem premoru. Se ne uporablja, ko je vklopljen Trimming v Ground Control."
 }

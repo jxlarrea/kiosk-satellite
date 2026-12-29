@@ -89,6 +89,25 @@ void main() {
     expect(settings.get(defs.voiceEngine2), 'openai');
   });
 
+  test('clearing OpenAI resets semantic turn detection to false', () async {
+    const openai = RealtimeProvider.openai;
+    await settings.set(defs.voiceRealtimeOpenAiApiKey, 'sk-test');
+    await settings.set(defs.voiceRealtimeOpenAiSemanticVad, true);
+    await settings.set(
+      defs.voiceRealtimeOpenAiValidated,
+      voice.realtimeSignature(openai),
+    );
+    expect(voice.realtimeConfig(openai).semanticVad, isTrue);
+
+    final result = await commands.execute('voiceRealtimeClear', {
+      'provider': 'openai',
+    });
+
+    expect(result.ok, isTrue);
+    expect(settings.get(defs.voiceRealtimeOpenAiSemanticVad), isFalse);
+    expect(voice.realtimeConfig(openai).semanticVad, isFalse);
+  });
+
   test('an unknown provider is refused', () async {
     final result = await commands.execute('voiceRealtimeClear', {
       'provider': 'nope',

@@ -70,6 +70,7 @@ class RealtimeConfig {
     this.search = false,
     this.xSearch = false,
     this.proactive = false,
+    this.semanticVad = false,
   });
 
   final RealtimeProvider provider;
@@ -100,6 +101,10 @@ class RealtimeConfig {
 
   /// Gemini only: proactive audio, which only Google's v1alpha API has.
   final bool proactive;
+
+  /// OpenAI only: `semantic_vad` instead of 500 ms `server_vad` when
+  /// server turn detection is active.
+  final bool semanticVad;
 
   String get effectiveModel =>
       model.trim().isEmpty ? provider.model : model.trim();
@@ -432,7 +437,9 @@ class OpenAiRealtimeBackend implements RealtimeBackend {
               'model': transcribeModel,
               if (language.length == 2) 'language': language,
             },
-            'turn_detection': turnDetection == null ? null : _openAiTurns,
+            'turn_detection': turnDetection == null
+                ? null
+                : _openAiTurnDetection,
           },
           'output': {
             'format': format,
@@ -506,6 +513,15 @@ class OpenAiRealtimeBackend implements RealtimeBackend {
     'interrupt_response': false,
   };
 
+  static const _openAiSemanticTurns = {
+    'type': 'semantic_vad',
+    'create_response': false,
+    'interrupt_response': false,
+  };
+
+  Map<String, Object?> get _openAiTurnDetection =>
+      config.semanticVad ? _openAiSemanticTurns : _openAiTurns;
+
   bool _manual = false;
 
   @override
@@ -546,7 +562,7 @@ class OpenAiRealtimeBackend implements RealtimeBackend {
         RealtimeProvider.openai => {
           'type': 'realtime',
           'audio': {
-            'input': {'turn_detection': _openAiTurns},
+            'input': {'turn_detection': _openAiTurnDetection},
           },
         },
         _ => {'turn_detection': _serverVad},
@@ -554,11 +570,14 @@ class OpenAiRealtimeBackend implements RealtimeBackend {
     });
   }
 
+  String _toldSpeaker = '';
+
   /// A system item: the model reads it with the conversation, and it says
   /// nothing back for it.
   @override
   void speaker(String name) {
-    if (!_ready) return;
+    if (!_ready || name == _toldSpeaker) return;
+    _toldSpeaker = name;
     _send({
       'type': 'conversation.item.create',
       'item': {

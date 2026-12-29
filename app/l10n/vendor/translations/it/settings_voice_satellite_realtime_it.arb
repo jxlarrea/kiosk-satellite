@@ -60,5 +60,7 @@
   "voiceRealtimeNotConfigured": "Non configurato",
   "voiceRealtimeValidated": "Connessione verificata",
   "settingVoiceRealtimeCameraTitle": "Istantanee della fotocamera",
-  "settingVoiceRealtimeCameraDescription": "Consente al modello di acquisire un'istantanea dalla fotocamera di questo chiosco o dalle telecamere configurate su richiesta."
+  "settingVoiceRealtimeCameraDescription": "Consente al modello di acquisire un'istantanea dalla fotocamera di questo chiosco o dalle telecamere configurate su richiesta.",
+  "settingVoiceRealtimeOpenAiSemanticVadTitle": "Rilevamento semantico di fine turno",
+  "settingVoiceRealtimeOpenAiSemanticVadDescription": "I turni restano aperti più a lungo quando una frase sembra incompleta invece di terminare dopo una pausa fissa. Non usato quando Trimming di Ground Control è attivo."
 }

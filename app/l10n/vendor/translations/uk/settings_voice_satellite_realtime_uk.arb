@@ -60,5 +60,7 @@
   "voiceRealtimeNotConfigured": "Не налаштовано",
   "voiceRealtimeValidated": "З'єднання перевірено",
   "settingVoiceRealtimeCameraTitle": "Знімки з камер",
-  "settingVoiceRealtimeCameraDescription": "Дозволяє моделі на запит робити знімок із камери цього кіоску або налаштованих камер."
+  "settingVoiceRealtimeCameraDescription": "Дозволяє моделі на запит робити знімок із камери цього кіоску або налаштованих камер.",
+  "settingVoiceRealtimeOpenAiSemanticVadTitle": "Семантичне визначення кінця репліки",
+  "settingVoiceRealtimeOpenAiSemanticVadDescription": "Репліки залишаються відкритими довше, коли речення звучить незавершеним, замість завершення після фіксованої паузи. Не використовується, коли ввімкнено Trimming у Ground Control."
 }

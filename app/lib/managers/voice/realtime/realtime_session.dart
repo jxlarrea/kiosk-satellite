@@ -486,6 +486,7 @@ class RealtimeSession {
     if (!playing) _micLevel(_levels.mic(pcm));
     final echo = playing || _inEchoTail;
     if (!opts.talkOver && echo) return;
+    _match?.feed(pcm);
     final stillMuted = !echo && _justAfterAnswer && _room.muted(level);
     if (!echo && !stillMuted) _room.hear(pcm, level);
     if (playing) _watchSettling(level);
@@ -1019,7 +1020,7 @@ class RealtimeSession {
     // before it is ready. The name goes out now, ahead of the held speech.
     final initialSpeaker = _speakerName.isNotEmpty
         ? _speakerName
-        : (!_following ? (fallbackSpeaker?.call().trim() ?? '') : '');
+        : (_match == null ? (fallbackSpeaker?.call().trim() ?? '') : '');
     if (initialSpeaker.isNotEmpty) _backend?.speaker(initialSpeaker);
     if (_opening.isNotEmpty) {
       // Nobody has spoken yet: what the microphone held is only the room.
@@ -1354,14 +1355,16 @@ class RealtimeSession {
   void _beginMatch(int gen) {
     final port = voiceMatch;
     onSpeaker?.call(null);
-    if (port == null || !options().follow) return;
+    if (port == null) return;
+    final follow = options().follow;
     final match = port.begin(
       (e) => unawaited(_onMatch(gen, e)),
       follow: true,
+      trimming: follow,
       // Home Assistant opened the conversation: the user's first words are
       // a reply to its line.
       asked: _opening.isNotEmpty,
-      onAudio: (pcm) => _onMatchAudio(gen, pcm),
+      onAudio: follow ? (pcm) => _onMatchAudio(gen, pcm) : null,
       onLost: () => _onMatchLost(gen),
     );
     if (match == null) return;
@@ -1369,9 +1372,11 @@ class RealtimeSession {
     // start_conversation.
     if (_opening.isNotEmpty) match.interaction('start_conversation');
     _match = match;
-    _following = true;
+    _following = follow;
     _matchReady = Timer(matchReadyWait, () {
-      if (gen == _gen && _following && !match.ready) _onMatchLost(gen);
+      if (gen == _gen && identical(_match, match) && !match.ready) {
+        _onMatchLost(gen);
+      }
     });
   }
 
@@ -1388,12 +1393,12 @@ class RealtimeSession {
   /// [speakerGrace] after Ground Control is ready or until it is gone.
   /// Empty when not known by then.
   Future<String> _speakerAtStart(int gen) async {
-    if (gen == _gen && _speakerName.isEmpty && _following) {
+    if (gen == _gen && _speakerName.isEmpty && _match != null) {
       final wait = _speakerWait = Completer<void>();
       DateTime? readySince;
       final poll = Timer.periodic(const Duration(milliseconds: 50), (_) {
         final match = _match;
-        if (gen != _gen || !_following || match == null) {
+        if (gen != _gen || match == null) {
           _endSpeakerWait();
         } else if (match.ready) {
           final since = readySince ??= _now();
@@ -1404,7 +1409,7 @@ class RealtimeSession {
       poll.cancel();
     }
     if (gen != _gen) return '';
-    if (_speakerName.isEmpty && !_following) {
+    if (_speakerName.isEmpty && _match == null) {
       final fallback = fallbackSpeaker?.call().trim() ?? '';
       if (fallback.isNotEmpty) {
         onTrace?.call('active user: $fallback in the setup');
@@ -1500,7 +1505,7 @@ class RealtimeSession {
         _awaitingSince = _now();
         _touch();
         _show(_docked(phase: AssistPhase.thinking, reactive: false));
-      case 'other_voice':
+      case 'other_voice' when _following:
         onTrace?.call('voice match: another voice left out');
       case 'rejected':
         onTrace?.call('voice match: not an enrolled voice');
@@ -1515,13 +1520,21 @@ class RealtimeSession {
   /// Ground Control went away: the microphone and the provider's own
   /// speech detection carry the conversation from here, as without it.
   void _onMatchLost(int gen) {
-    if (gen != _gen || !_following) return;
+    if (gen != _gen || _match == null) return;
+    final wasFollowing = _following;
+    final old = _match;
+    _match = null;
     _following = false;
     _endSpeakerWait();
     _matchReady?.cancel();
     _matchReady = null;
-    onTrace?.call('voice match lost, back to the microphone');
-    _backend?.autoTurns();
+    old?.end();
+    if (wasFollowing) {
+      onTrace?.call('voice match lost, back to the microphone');
+      _backend?.autoTurns();
+    } else {
+      onTrace?.call('voice match lost');
+    }
   }
 
   // ── ending ──────────────────────────────────────────────────────────────

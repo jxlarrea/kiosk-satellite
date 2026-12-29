@@ -60,5 +60,7 @@
   "voiceRealtimeNotConfigured": "Nieskonfigurowane",
   "voiceRealtimeValidated": "Zweryfikowano połączenie",
   "settingVoiceRealtimeCameraTitle": "Zdjęcia z kamery",
-  "settingVoiceRealtimeCameraDescription": "Pozwala modelowi na prośbę zrobić zdjęcie kamerą tego kiosku lub skonfigurowanymi kamerami."
+  "settingVoiceRealtimeCameraDescription": "Pozwala modelowi na prośbę zrobić zdjęcie kamerą tego kiosku lub skonfigurowanymi kamerami.",
+  "settingVoiceRealtimeOpenAiSemanticVadTitle": "Semantyczne wykrywanie końca wypowiedzi",
+  "settingVoiceRealtimeOpenAiSemanticVadDescription": "Wypowiedzi pozostają otwarte dłużej, gdy zdanie brzmi na niedokończone, zamiast kończyć się po stałej pauzie. Nieużywane, gdy włączony jest Trimming w Ground Control."
 }
