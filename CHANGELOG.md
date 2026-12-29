@@ -2,7 +2,7 @@
 
 All notable changes to Kiosk Satellite are documented here. Full release notes for each version are available on the [releases page](https://github.com/jxlarrea/kiosk-satellite/releases).
 
-## Unreleased
+## v2026.12.44 - 2026-12-28
 
 ### Fixed
 - **Setup wizard in Remote Admin losing focus every 5 seconds when live screenshot was left on (#2213).** The Overview visibility check in Remote Admin previously tested only whether the Overview tab held the `active` class in the DOM, without checking whether the main app view was visible. If the browser still had `ks_shot_live` enabled in local storage from an earlier install at the same address, the 5-second live screenshot timer ran behind the setup wizard and login screen, received `401` from `/api/screenshot` before a password existed and bounced the page through the login view back to the wizard, clearing focus from the active input field. Switching back to the browser tab during setup triggered Overview status reads for the same reason. Overview timers, visibility refreshes and hash route changes now run only while the main app view is open.
