@@ -33,5 +33,7 @@
   "deviceBatterySaverPausedHelp": "In pausa mentre il dispositivo è collegato all'alimentazione sopra il livello minimo di batteria.",
   "deviceBatterySaverGuide": "Guida al risparmio energetico",
   "deviceBatterySaverGuideHelp": "Scopri come si comportano i singoli blocchi e le opzioni in background sui diversi produttori Android.",
-  "deviceLockReleasedByBatterySaver": "Disattivato: rilasciato dalla modalità risparmio energetico."
+  "deviceLockReleasedByBatterySaver": "Disattivato: rilasciato dalla modalità risparmio energetico.",
+  "settingBatterySaverBluetoothBeaconTitle": "Beacon Bluetooth",
+  "settingBatterySaverBluetoothBeaconDescription": "Mette in pausa la trasmissione iBeacon a schermo spento. I proxy e i telefoni vicini smettono di rilevare questo beacon fino alla riaccensione dello schermo."
 }

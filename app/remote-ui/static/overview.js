@@ -719,7 +719,8 @@ function paintHealth({ filter = true } = {}) {
     const text = (t) => (typeof t === 'function' ? t(all) : t);
     for (const spec of permissionSpecs(settingOn, settingVal)) {
       if (spec.feature && all[spec.feature] === false) continue;
-      if (!spec.needed || all[spec.key] !== false) continue;
+      const granted = spec.granted ? spec.granted(all) : all[spec.key];
+      if (!spec.needed || granted !== false) continue;
       // No screen at all: the adb line is the answer, in place of a
       // button that would open a dialog nobody can see.
       if (isHeadless()) {

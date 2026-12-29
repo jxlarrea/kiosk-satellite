@@ -51,6 +51,7 @@ settings_payload = [
     setting_entry("battery_saver.cpu_lock", True, type="boolean", category="Device", section="Settings", subpage="Battery Saver Mode"),
     setting_entry("battery_saver.audio_lock", True, type="boolean", category="Device", section="Settings", subpage="Battery Saver Mode"),
     setting_entry("battery_saver.bluetooth_scan", True, type="boolean", category="Device", section="Settings", subpage="Battery Saver Mode"),
+    setting_entry("battery_saver.bluetooth_beacon", True, type="boolean", category="Device", section="Settings", subpage="Battery Saver Mode"),
     setting_entry("battery_saver.location", True, type="boolean", category="Device", section="Settings", subpage="Battery Saver Mode"),
     setting_entry("battery_saver.webview", True, type="boolean", category="Device", section="Settings", subpage="Battery Saver Mode"),
     setting_entry("battery_saver.camera", False, type="boolean", category="Device", section="Settings", subpage="Battery Saver Mode"),
@@ -175,6 +176,7 @@ try:
         expect(panel).to_contain_text("Paused while plugged in at or above the minimum battery level.")
         expect(panel).to_contain_text("Settings")
         expect(panel).to_contain_text("Multicast lock")
+        expect(panel).to_contain_text("Bluetooth beacon")
         expect(panel).to_contain_text("ESPHome connection")
         expect(panel).to_contain_text("Battery Saver Mode guide")
 
@@ -243,6 +245,7 @@ try:
             copy.deepcopy(settings_payload[0]),
         )
         expect(panel).to_contain_text(es["settingBatterySaverEnabledTitle"])
+        expect(panel).to_contain_text(es["settingBatterySaverBluetoothBeaconTitle"])
         expect(panel).to_contain_text(es["deviceBatterySaverPausedHelp"])
         expect(panel).to_contain_text(es["deviceBatterySaverGuide"])
         assert not errors, errors

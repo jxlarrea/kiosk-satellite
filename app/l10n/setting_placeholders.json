@@ -9,6 +9,7 @@
   "intercom.key": "settingIntercomKeyPlaceholder",
   "esphome.node_name": "settingEsphomeNodeNamePlaceholder",
   "btproxy.key": "settingBtproxyKeyPlaceholder",
+  "ibeacon.uuid": "settingBtproxyKeyPlaceholder",
   "announcements.tts_engine": "esphomeTtsFirst",
   "announcements.tts_language": "esphomeTtsDefault",
   "announcements.tts_voice": "esphomeTtsDefault",

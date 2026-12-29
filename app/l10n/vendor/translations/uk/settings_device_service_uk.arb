@@ -49,5 +49,7 @@
   "deviceReasonPersonHelp": "Продовжує зчитувати датчик присутності пристрою, поки інший застосунок на передньому плані.",
   "deviceReasonCameraHelp": "Підтримує камеру доступною після вимкнення екрана для виявлення руху та обличчя.",
   "deviceServiceStopped": "Зупинено: {error}",
-  "deviceServiceRunning": "Працює протягом {uptime}."
+  "deviceServiceRunning": "Працює протягом {uptime}.",
+  "deviceReasonIBeacon": "iBeacon",
+  "deviceReasonIBeaconHelp": "Підтримує трансляцію Bluetooth LE iBeacon, поки застосунок не на екрані."
 }

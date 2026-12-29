@@ -186,10 +186,11 @@ Certain settings remain unique to each kiosk regardless of the profile configura
 | Group | Keys |
 | --- | --- |
 | Identity | `device.name`, `device.hostname`, `esphome.node_name`, `esphome.mac_override`, `esphome.real_mac`, `btproxy.key`, `sendspin.client_id`, `sendspin.identity_state`, `sendspin.require_pairing`, `sendspin.local_player_name`, `airplay.name` |
+| iBeacon | `ibeacon.uuid`, `ibeacon.major`, `ibeacon.minor`, `ibeacon.measured_power` |
 | Shizuku | `shizuku.install_updates` |
 | Interface language | `ui.language` |
 | Remote admin & fleet | `remote.enabled`, `remote.port`, `remote.tls`, `remote.password`, `remote.fleet_discovery`, `remote.admin_url`, `remote.prefer_vpn`, `fleet.*` |
-| Battery Saver Mode | `battery_saver.enabled`, `battery_saver.disable_when_plugged`, `battery_saver.plugged_min_level`, `battery_saver.multicast_lock`, `battery_saver.wifi_lock`, `battery_saver.cpu_lock`, `battery_saver.audio_lock`, `battery_saver.bluetooth_scan`, `battery_saver.location`, `battery_saver.webview`, `battery_saver.camera`, `battery_saver.esphome` |
+| Battery Saver Mode | `battery_saver.enabled`, `battery_saver.disable_when_plugged`, `battery_saver.plugged_min_level`, `battery_saver.multicast_lock`, `battery_saver.wifi_lock`, `battery_saver.cpu_lock`, `battery_saver.audio_lock`, `battery_saver.bluetooth_scan`, `battery_saver.bluetooth_beacon`, `battery_saver.location`, `battery_saver.webview`, `battery_saver.camera`, `battery_saver.esphome` |
 | Intercom encryption, hang up button, call buttons and camera on auto answer | `intercom.tls`, `intercom.hangup_key`, `intercom.hangup_key_ringing`, `intercom.call_buttons`, `intercom.auto_answer_camera` |
 | Alarms | `alarms.list`, `alarms.runtime` |
 | Shared timers | `voice.timers_share_with` |

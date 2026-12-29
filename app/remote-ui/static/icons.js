@@ -153,6 +153,8 @@ export const SUBPAGE_ICONS = {
   'Announcements': svg('<path d="M3 10v4a1 1 0 0 0 1 1h3l8 4V5L7 9H4a1 1 0 0 0-1 1z"/>'
     + '<path d="M18 9.5a3.5 3.5 0 0 1 0 5"/><path d="M7 15v4a1 1 0 0 0 1 1h1"/>'),
   'Bluetooth Proxy': svg('<path d="m6.5 7 11 10-5.5 5V2l5.5 5-11 10"/>'),
+  'iBeacon': svg('<path d="m4.5 7 11 10-5.5 5V2l5.5 5-11 10"/>'
+    + '<path d="M18 9.5a3.5 3.5 0 0 1 0 5"/><path d="M20.5 7a7 7 0 0 1 0 10"/>'),
   'GPS Sensor': svg('<path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z"/>'
     + '<circle cx="12" cy="10" r="2.5"/>'),
   'Advanced settings': svg('<path d="M4 7h10m4 0h2M4 12h2m4 0h10M4 17h8m4 0h4"/>'

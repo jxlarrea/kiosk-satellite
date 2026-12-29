@@ -2346,7 +2346,7 @@ export function settingRow(s) {
       if (s.placeholder) inp.placeholder = s.placeholder;
     }
     inp.addEventListener('change', () =>
-      save(s.type === 'number' ? Number(inp.value) : inp.value));
+      save(s.type === 'number' ? (inp.value.trim() === '' ? null : Number(inp.value)) : inp.value));
     row.appendChild(inp);
     bindUpdate(inp, () => {
       inp.value = s.type === 'password' ? '' : s.value ?? '';

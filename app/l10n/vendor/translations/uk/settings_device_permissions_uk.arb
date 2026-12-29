@@ -65,5 +65,8 @@
   "deviceUsageAccessAdb": "Цей пристрій не має відповідного екрана налаштувань. Надайте його через adb: adb shell appops set me.jxl.kiosk_satellite GET_USAGE_STATS allow",
   "deviceNotificationAccessAdb": "Цей пристрій не має відповідного екрана налаштувань. Надайте його через adb: adb shell cmd notification allow_listener me.jxl.kiosk_satellite/.MediaSessionListener",
   "deviceAdminAdb": "Цей пристрій не має відповідного екрана налаштувань. Надайте його через adb: adb shell dpm set-active-admin me.jxl.kiosk_satellite/.KioskAdminReceiver",
-  "deviceUiGuardAdb": "Цей пристрій не має відповідного екрана налаштувань. Надайте його через adb: adb shell settings put secure enabled_accessibility_services me.jxl.kiosk_satellite/me.jxl.kiosk_satellite.KioskAccessibilityService"
+  "deviceUiGuardAdb": "Цей пристрій не має відповідного екрана налаштувань. Надайте його через adb: adb shell settings put secure enabled_accessibility_services me.jxl.kiosk_satellite/me.jxl.kiosk_satellite.KioskAccessibilityService",
+  "deviceIBeaconHeld": "Дозволяє трансляцію маяків Bluetooth LE iBeacon.",
+  "deviceIBeaconMissing": "iBeacon увімкнено, але він не може транслювати.",
+  "deviceIBeaconIdle": "Потрібно для трансляції iBeacon."
 }

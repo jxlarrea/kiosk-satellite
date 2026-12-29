@@ -49,5 +49,7 @@
   "deviceReasonPersonHelp": "Tiếp tục đọc cảm biến người của thiết bị khi có ứng dụng khác ở phía trước.",
   "deviceReasonCameraHelp": "Giữ cho camera khả dụng sau khi tắt nguồn màn hình, phục vụ phát hiện chuyển động và khuôn mặt.",
   "deviceServiceStopped": "Đã dừng: {error}",
-  "deviceServiceRunning": "Đã chạy trong {uptime}."
+  "deviceServiceRunning": "Đã chạy trong {uptime}.",
+  "deviceReasonIBeacon": "iBeacon",
+  "deviceReasonIBeaconHelp": "Duy trì phát tín hiệu Bluetooth LE iBeacon khi ứng dụng không hiển thị trên màn hình."
 }

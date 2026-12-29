@@ -537,6 +537,13 @@ const List<SettingsSearchEntry> handBuiltSearchEntries = [
     subpage: 'Bluetooth Proxy',
   ),
   SettingsSearchEntry(
+    category: 'ESPHome',
+    title: 'Required system permissions',
+    description: 'The Nearby devices grant iBeacon needs to broadcast.',
+    anchorId: 'x:ibeacon_permissions',
+    subpage: 'iBeacon',
+  ),
+  SettingsSearchEntry(
     category: 'Device',
     title: 'Service status',
     description:

@@ -376,6 +376,8 @@ const Map<String, String> subpageHints = {
   'Notifications': 'Transparency, blur, notification sound, test notification',
   'Announcements': 'Spoken announcements from Home Assistant',
   'Bluetooth Proxy': 'Relay nearby Bluetooth devices to Home Assistant',
+  'iBeacon':
+      'Broadcast a Bluetooth LE iBeacon for room presence and proxy calibration',
   'GPS Sensor': 'Expose GPS sensor data to Home Assistant',
   'Advanced settings': 'Real or spoofed Wi-Fi MAC address',
   // Timers. Full screen view and Pills show with their Show timers as
@@ -13416,6 +13418,181 @@ const btproxyMinConnectRssi = SettingDef<String>(
   dependsOn: 'btproxy.connections',
 );
 
+// ── iBeacon ────────────────────────────────────────────────────────────
+// Broadcasts an Apple iBeacon frame from the device's Bluetooth LE radio
+// for room presence and Bluetooth proxy distance calibration (issue #2230).
+// Listed under ESPHome beside Bluetooth Proxy, without gating on
+// esphome.enabled so a kiosk can act as a fixed beacon even with the
+// ESPHome server turned off.
+
+const ibeaconEnabled = SettingDef<bool>(
+  key: 'ibeacon.enabled',
+  type: SettingType.boolean,
+  defaultValue: false,
+  title: 'Enable iBeacon',
+  description:
+      'Broadcast a Bluetooth LE iBeacon for room presence and Bluetooth '
+      'proxy distance calibration.',
+  category: 'ESPHome',
+  section: 'iBeacon',
+  subpage: 'iBeacon',
+);
+
+const ibeaconUuid = SettingDef<String>(
+  key: 'ibeacon.uuid',
+  type: SettingType.string,
+  defaultValue: '',
+  title: 'UUID',
+  description:
+      'Proximity UUID broadcast in the beacon frame. Generated automatically '
+      'on first start, or enter your own. Clear the field to generate a new '
+      'one.',
+  category: 'ESPHome',
+  section: 'iBeacon',
+  subpage: 'iBeacon',
+  placeholder: 'Generated on first start',
+  dependsOn: 'ibeacon.enabled',
+  validator: validateIBeaconUuid,
+  normalizer: normalizeIBeaconUuidSetting,
+  perDevice: true,
+);
+
+const ibeaconMajor = SettingDef<num>(
+  key: 'ibeacon.major',
+  type: SettingType.number,
+  defaultValue: 1,
+  title: 'Major',
+  description:
+      'Group identifier from 0 to 65535, often used for a floor or zone.',
+  category: 'ESPHome',
+  section: 'iBeacon',
+  subpage: 'iBeacon',
+  dependsOn: 'ibeacon.enabled',
+  validator: validateIBeaconId,
+  perDevice: true,
+);
+
+const ibeaconMinor = SettingDef<num>(
+  key: 'ibeacon.minor',
+  type: SettingType.number,
+  defaultValue: 1,
+  title: 'Minor',
+  description:
+      'Beacon identifier from 0 to 65535, often used for a room or '
+      'individual kiosk.',
+  category: 'ESPHome',
+  section: 'iBeacon',
+  subpage: 'iBeacon',
+  dependsOn: 'ibeacon.enabled',
+  validator: validateIBeaconId,
+  perDevice: true,
+);
+
+const ibeaconInterval = SettingDef<String>(
+  key: 'ibeacon.interval',
+  type: SettingType.select,
+  defaultValue: '250ms',
+  title: 'Advertising interval',
+  description:
+      'How often beacon frames are sent. Faster intervals update room '
+      'presence sooner.',
+  category: 'ESPHome',
+  section: 'iBeacon',
+  subpage: 'iBeacon',
+  options: ['100ms', '250ms', '1000ms'],
+  optionLabels: {
+    '100ms': '100 ms (fast)',
+    '250ms': '250 ms (balanced)',
+    '1000ms': '1000 ms (low power)',
+  },
+  dependsOn: 'ibeacon.enabled',
+);
+
+const ibeaconTxPower = SettingDef<String>(
+  key: 'ibeacon.tx_power',
+  type: SettingType.select,
+  defaultValue: 'medium',
+  title: 'Transmit power',
+  description:
+      'Radio output power. Lower levels keep the signal from reaching '
+      'neighboring rooms.',
+  category: 'ESPHome',
+  section: 'iBeacon',
+  subpage: 'iBeacon',
+  options: ['high', 'medium', 'low', 'ultra_low'],
+  optionLabels: {
+    'high': 'High',
+    'medium': 'Medium',
+    'low': 'Low',
+    'ultra_low': 'Ultra low',
+  },
+  dependsOn: 'ibeacon.enabled',
+);
+
+const ibeaconMeasuredPower = SettingDef<num>(
+  key: 'ibeacon.measured_power',
+  type: SettingType.number,
+  defaultValue: -59,
+  min: -100,
+  max: 0,
+  step: 1,
+  unit: 'dBm',
+  title: 'Measured power at 1 m',
+  description:
+      'Expected signal strength one meter away, sent in the beacon frame so '
+      'positioning integrations can estimate distance.',
+  category: 'ESPHome',
+  section: 'iBeacon',
+  subpage: 'iBeacon',
+  dependsOn: 'ibeacon.enabled',
+  perDevice: true,
+);
+
+/// Canonical lowercase hyphenated form of an iBeacon UUID typed either as
+/// 8-4-4-4-12 or as 32 bare hex digits, or null when malformed.
+String? normalizeIBeaconUuid(String raw) {
+  final trimmed = raw.trim().toLowerCase();
+  if (RegExp(
+    r'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$',
+  ).hasMatch(trimmed)) {
+    return trimmed;
+  }
+  if (RegExp(r'^[0-9a-f]{32}$').hasMatch(trimmed)) {
+    return '${trimmed.substring(0, 8)}-${trimmed.substring(8, 12)}-'
+        '${trimmed.substring(12, 16)}-${trimmed.substring(16, 20)}-'
+        '${trimmed.substring(20, 32)}';
+  }
+  return null;
+}
+
+/// Empty clears the UUID so a fresh one is generated on the next active run.
+String? validateIBeaconUuid(Object? value) {
+  if (value is! String || value.trim().isEmpty) return null;
+  if (normalizeIBeaconUuid(value) == null) {
+    return 'Enter a valid 32-character hexadecimal UUID.';
+  }
+  return null;
+}
+
+Object normalizeIBeaconUuidSetting(Object value) =>
+    value is String ? (normalizeIBeaconUuid(value) ?? value.trim()) : value;
+
+String? validateIBeaconId(Object? value) {
+  final num? parsed = value is num
+      ? value
+      : value is String
+      ? num.tryParse(value.trim())
+      : null;
+  if (parsed == null ||
+      !parsed.isFinite ||
+      parsed != parsed.roundToDouble() ||
+      parsed < 0 ||
+      parsed > 65535) {
+    return 'Enter a whole number between 0 and 65535.';
+  }
+  return null;
+}
+
 // ── Kiosk Satellite Service ────────────────────────────────────────────
 
 // The one input the keep-alive service takes from the user. The service
@@ -13677,6 +13854,20 @@ const batterySaverBluetoothScan = SettingDef<bool>(
       'Pause Bluetooth proxy scanning while the screen is off. Nearby '
       'Bluetooth devices stop updating through this kiosk until the screen '
       'turns on.',
+  category: 'Device',
+  section: 'Settings',
+  subpage: 'Battery Saver Mode',
+  perDevice: true,
+);
+
+const batterySaverBluetoothBeacon = SettingDef<bool>(
+  key: 'battery_saver.bluetooth_beacon',
+  type: SettingType.boolean,
+  defaultValue: true,
+  title: 'Bluetooth beacon',
+  description:
+      'Pause iBeacon broadcasting while the screen is off. Nearby proxies '
+      'and phones stop hearing this beacon until the screen turns on.',
   category: 'Device',
   section: 'Settings',
   subpage: 'Battery Saver Mode',
@@ -18401,7 +18592,14 @@ const List<SettingDef<Object>> allSettings = [
   btproxyMinConnectRssi,
   btproxyMacLookup,
   btproxyNearbySort,
-  // The GPS Sensor page sits under the Bluetooth Proxy one.
+  ibeaconEnabled,
+  ibeaconUuid,
+  ibeaconMajor,
+  ibeaconMinor,
+  ibeaconInterval,
+  ibeaconTxPower,
+  ibeaconMeasuredPower,
+  // The GPS Sensor page sits under the Bluetooth Proxy and iBeacon ones.
   locationEnabled,
   locationInterval,
   // The Advanced settings page closes the ESPHome page.
@@ -18436,6 +18634,7 @@ const List<SettingDef<Object>> allSettings = [
   batterySaverCpuLock,
   batterySaverAudioLock,
   batterySaverBluetoothScan,
+  batterySaverBluetoothBeacon,
   batterySaverLocation,
   batterySaverWebview,
   batterySaverCamera,

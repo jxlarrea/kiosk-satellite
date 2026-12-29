@@ -14,6 +14,7 @@ class BatterySaverState {
     this.cpuLock = false,
     this.audioLock = false,
     this.bluetoothScan = false,
+    this.bluetoothBeacon = false,
     this.location = false,
     this.webview = false,
     this.camera = false,
@@ -35,6 +36,7 @@ class BatterySaverState {
   final bool cpuLock;
   final bool audioLock;
   final bool bluetoothScan;
+  final bool bluetoothBeacon;
   final bool location;
   final bool webview;
   final bool camera;
@@ -58,6 +60,9 @@ class BatterySaverState {
 
   /// Pause Bluetooth LE proxy scanning while the screen is off.
   bool get pauseBluetoothScan => active && bluetoothScan && !screenOn;
+
+  /// Pause Bluetooth LE iBeacon broadcasting while the screen is off.
+  bool get pauseBluetoothBeacon => active && bluetoothBeacon && !screenOn;
 
   /// Pause GPS receiver updates while the screen is off.
   bool get pauseLocation => active && location && !screenOn;
@@ -87,6 +92,7 @@ class BatterySaverState {
       'cpuLock': releaseCpuLock,
       'backgroundAudio': pauseBackgroundAudio,
       'bluetoothScan': pauseBluetoothScan,
+      'bluetoothBeacon': pauseBluetoothBeacon,
       'location': pauseLocation,
       'webview': pauseWebView,
       'camera': pauseCamera,
@@ -110,6 +116,7 @@ class BatterySaverState {
       other.cpuLock == cpuLock &&
       other.audioLock == audioLock &&
       other.bluetoothScan == bluetoothScan &&
+      other.bluetoothBeacon == bluetoothBeacon &&
       other.location == location &&
       other.webview == webview &&
       other.camera == camera &&
@@ -130,6 +137,7 @@ class BatterySaverState {
     cpuLock,
     audioLock,
     bluetoothScan,
+    bluetoothBeacon,
     location,
     webview,
     camera,

@@ -49,5 +49,7 @@
   "deviceReasonPersonHelp": "Odczytuje czujnik obecności osób w urządzeniu, gdy na wierzchu jest inna aplikacja.",
   "deviceReasonCameraHelp": "Utrzymuje dostęp do kamery po wyłączeniu ekranu, na potrzeby wykrywania ruchu i wykrywania twarzy.",
   "deviceServiceStopped": "Zatrzymana: {error}",
-  "deviceServiceRunning": "Czas działania: {uptime}."
+  "deviceServiceRunning": "Czas działania: {uptime}.",
+  "deviceReasonIBeacon": "iBeacon",
+  "deviceReasonIBeaconHelp": "Utrzymuje nadawanie Bluetooth LE iBeacon, gdy aplikacja nie jest widoczna na ekranie."
 }

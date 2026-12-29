@@ -86,6 +86,7 @@ class KioskSatelliteService : Service() {
         const val REASON_REMOTE = "remote"
         const val REASON_ESPHOME = "esphome"
         const val REASON_BLUETOOTH = "bluetooth"
+        const val REASON_IBEACON = "ibeacon"
         const val REASON_LISTENING = "listening"
 
         /// Keep listening in the background is on with no wake word to
@@ -416,12 +417,15 @@ class KioskSatelliteService : Service() {
         ) {
             types = types or ServiceInfo.FOREGROUND_SERVICE_TYPE_CAMERA
         }
-        // connectedDevice keeps BLE scan callbacks flowing in the background
-        // on Android 14+.
-        if (REASON_BLUETOOTH in reasons && Build.VERSION.SDK_INT >= 29 &&
+        // connectedDevice keeps BLE scan callbacks and iBeacon broadcasts
+        // active in the background on Android 14+.
+        val bluetoothScanReady = REASON_BLUETOOTH in reasons &&
             (Build.VERSION.SDK_INT < 31 ||
                 granted(android.Manifest.permission.BLUETOOTH_SCAN))
-        ) {
+        val ibeaconReady = REASON_IBEACON in reasons &&
+            (Build.VERSION.SDK_INT < 31 ||
+                granted(android.Manifest.permission.BLUETOOTH_ADVERTISE))
+        if ((bluetoothScanReady || ibeaconReady) && Build.VERSION.SDK_INT >= 29) {
             types = types or ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE
         }
         // Location keeps GPS fixes arriving off screen: from Android 10 a
@@ -610,6 +614,7 @@ class KioskSatelliteService : Service() {
         if (REASON_RTSP_AUDIO in reasons) labels.add(localized.getString(R.string.ks_service_rtsp_audio))
         if (REASON_ESPHOME in reasons) labels.add(localized.getString(R.string.ks_service_esphome))
         if (REASON_BLUETOOTH in reasons) labels.add(localized.getString(R.string.ks_service_bluetooth))
+        if (REASON_IBEACON in reasons) labels.add(localized.getString(R.string.ks_service_ibeacon))
         if (REASON_CAMERA in reasons) labels.add(localized.getString(R.string.ks_service_camera))
         if (REASON_LOCATION in reasons) labels.add(localized.getString(R.string.ks_service_location))
         if (REASON_REMOTE in reasons) labels.add(localized.getString(R.string.ks_service_remote))

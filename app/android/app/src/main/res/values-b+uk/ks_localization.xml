@@ -8,6 +8,7 @@
     <string name="ks_service_rtsp_audio" formatted="false">"RTSP-аудіо мікрофона ввімкнено"</string>
     <string name="ks_service_esphome" formatted="false">"робота сервера ESPHome"</string>
     <string name="ks_service_bluetooth" formatted="false">"ретрансляція Bluetooth-пристроїв"</string>
+    <string name="ks_service_ibeacon" formatted="false">"трансляція маяка iBeacon"</string>
     <string name="ks_service_camera" formatted="false">"спостереження через камеру"</string>
     <string name="ks_service_location" formatted="false">"передача місцезнаходження"</string>
     <string name="ks_service_remote" formatted="false">"робота віддаленого адміністрування"</string>

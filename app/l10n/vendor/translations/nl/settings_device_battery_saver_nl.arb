@@ -33,5 +33,7 @@
   "deviceBatterySaverPausedHelp": "Gepauzeerd zolang het apparaat aan de lader ligt op of boven het minimale batterijniveau.",
   "deviceBatterySaverGuide": "Handleiding batterijbesparing",
   "deviceBatterySaverGuideHelp": "Lees hoe elke lock en achtergrondoptie werkt bij verschillende Android-fabrikanten.",
-  "deviceLockReleasedByBatterySaver": "Uit: vrijgegeven door batterijbesparing."
+  "deviceLockReleasedByBatterySaver": "Uit: vrijgegeven door batterijbesparing.",
+  "settingBatterySaverBluetoothBeaconTitle": "Bluetooth-beacon",
+  "settingBatterySaverBluetoothBeaconDescription": "Pauzeer het uitzenden van het iBeacon terwijl het scherm uit staat. Proxy's en telefoons in de buurt horen dit beacon niet totdat het scherm aangaat."
 }

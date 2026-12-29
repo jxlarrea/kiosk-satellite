@@ -65,5 +65,8 @@
   "deviceUsageAccessAdb": "Ezen az eszközön nincs hozzá beállítási képernyő. Add meg adb-n keresztül: adb shell appops set me.jxl.kiosk_satellite GET_USAGE_STATS allow",
   "deviceNotificationAccessAdb": "Ezen az eszközön nincs hozzá beállítási képernyő. Add meg adb-n keresztül: adb shell cmd notification allow_listener me.jxl.kiosk_satellite/.MediaSessionListener",
   "deviceAdminAdb": "Ezen az eszközön nincs hozzá beállítási képernyő. Add meg adb-n keresztül: adb shell dpm set-active-admin me.jxl.kiosk_satellite/.KioskAdminReceiver",
-  "deviceUiGuardAdb": "Ezen az eszközön nincs hozzá beállítási képernyő. Add meg adb-n keresztül: adb shell settings put secure enabled_accessibility_services me.jxl.kiosk_satellite/me.jxl.kiosk_satellite.KioskAccessibilityService"
+  "deviceUiGuardAdb": "Ezen az eszközön nincs hozzá beállítási képernyő. Add meg adb-n keresztül: adb shell settings put secure enabled_accessibility_services me.jxl.kiosk_satellite/me.jxl.kiosk_satellite.KioskAccessibilityService",
+  "deviceIBeaconHeld": "Engedélyezi a Bluetooth LE iBeacon sugárzást.",
+  "deviceIBeaconMissing": "Az iBeacon be van kapcsolva, de nem tud sugározni.",
+  "deviceIBeaconIdle": "Az iBeacon sugárzásához szükséges."
 }

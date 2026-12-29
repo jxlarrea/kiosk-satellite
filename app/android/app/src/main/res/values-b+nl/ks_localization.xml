@@ -8,6 +8,7 @@
     <string name="ks_service_rtsp_audio" formatted="false">"RTSP-microfoonaudio ingeschakeld"</string>
     <string name="ks_service_esphome" formatted="false">"ESPHome beschikbaar stellen"</string>
     <string name="ks_service_bluetooth" formatted="false">"Bluetooth-apparaten doorgeven"</string>
+    <string name="ks_service_ibeacon" formatted="false">"iBeacon uitzenden"</string>
     <string name="ks_service_camera" formatted="false">"camera bewaken"</string>
     <string name="ks_service_location" formatted="false">"locatie doorgeven"</string>
     <string name="ks_service_remote" formatted="false">"beheer op afstand beschikbaar stellen"</string>

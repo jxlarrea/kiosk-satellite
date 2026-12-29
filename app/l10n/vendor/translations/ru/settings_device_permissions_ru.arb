@@ -65,5 +65,8 @@
   "deviceUsageAccessAdb": "У этого устройства нет экрана настроек для этого. Выдайте через adb: adb shell appops set me.jxl.kiosk_satellite GET_USAGE_STATS allow",
   "deviceNotificationAccessAdb": "У этого устройства нет экрана настроек для этого. Выдайте через adb: adb shell cmd notification allow_listener me.jxl.kiosk_satellite/.MediaSessionListener",
   "deviceAdminAdb": "У этого устройства нет экрана настроек для этого. Выдайте через adb: adb shell dpm set-active-admin me.jxl.kiosk_satellite/.KioskAdminReceiver",
-  "deviceUiGuardAdb": "У этого устройства нет экрана настроек для этого. Выдайте через adb: adb shell settings put secure enabled_accessibility_services me.jxl.kiosk_satellite/me.jxl.kiosk_satellite.KioskAccessibilityService"
+  "deviceUiGuardAdb": "У этого устройства нет экрана настроек для этого. Выдайте через adb: adb shell settings put secure enabled_accessibility_services me.jxl.kiosk_satellite/me.jxl.kiosk_satellite.KioskAccessibilityService",
+  "deviceIBeaconHeld": "Разрешает вещание маяков Bluetooth LE iBeacon.",
+  "deviceIBeaconMissing": "iBeacon включен, но не может вещать.",
+  "deviceIBeaconIdle": "Требуется iBeacon для вещания."
 }

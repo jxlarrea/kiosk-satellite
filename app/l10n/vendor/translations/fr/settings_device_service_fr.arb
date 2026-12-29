@@ -49,5 +49,7 @@
   "deviceReasonPersonHelp": "Continue de lire le capteur de présence de l'appareil pendant qu'une autre application est au premier plan.",
   "deviceReasonCameraHelp": "Maintient la caméra utilisable après l'extinction de l'écran, pour la détection de mouvement et de visage.",
   "deviceServiceStopped": "Arrêté : {error}",
-  "deviceServiceRunning": "En cours d'exécution depuis {uptime}."
+  "deviceServiceRunning": "En cours d'exécution depuis {uptime}.",
+  "deviceReasonIBeacon": "iBeacon",
+  "deviceReasonIBeaconHelp": "Maintient la diffusion iBeacon en Bluetooth LE pendant que l'application n'est pas à l'écran."
 }

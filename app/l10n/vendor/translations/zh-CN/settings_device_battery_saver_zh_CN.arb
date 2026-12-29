@@ -33,5 +33,7 @@
   "deviceBatterySaverPausedHelp": "已接通外部电源且电量达到最低百分比，省电模式已暂停。",
   "deviceBatterySaverGuide": "省电模式指南",
   "deviceBatterySaverGuideHelp": "了解各项系统锁与后台选项在不同 Android 厂商设备上的具体表现。",
-  "deviceLockReleasedByBatterySaver": "关闭：已由省电模式释放。"
+  "deviceLockReleasedByBatterySaver": "关闭：已由省电模式释放。",
+  "settingBatterySaverBluetoothBeaconTitle": "蓝牙信标",
+  "settingBatterySaverBluetoothBeaconDescription": "屏幕关闭时暂停 iBeacon 广播。在屏幕重新亮起前，附近的代理和手机将无法接收此信标。"
 }

@@ -65,5 +65,8 @@
   "deviceUsageAccessAdb": "To urządzenie nie ma ekranu ustawień dla tego uprawnienia. Przyznaj je przez adb: adb shell appops set me.jxl.kiosk_satellite GET_USAGE_STATS allow",
   "deviceNotificationAccessAdb": "To urządzenie nie ma ekranu ustawień dla tego uprawnienia. Przyznaj je przez adb: adb shell cmd notification allow_listener me.jxl.kiosk_satellite/.MediaSessionListener",
   "deviceAdminAdb": "To urządzenie nie ma ekranu ustawień dla tego uprawnienia. Przyznaj je przez adb: adb shell dpm set-active-admin me.jxl.kiosk_satellite/.KioskAdminReceiver",
-  "deviceUiGuardAdb": "To urządzenie nie ma ekranu ustawień dla tego uprawnienia. Przyznaj je przez adb: adb shell settings put secure enabled_accessibility_services me.jxl.kiosk_satellite/me.jxl.kiosk_satellite.KioskAccessibilityService"
+  "deviceUiGuardAdb": "To urządzenie nie ma ekranu ustawień dla tego uprawnienia. Przyznaj je przez adb: adb shell settings put secure enabled_accessibility_services me.jxl.kiosk_satellite/me.jxl.kiosk_satellite.KioskAccessibilityService",
+  "deviceIBeaconHeld": "Zezwala na nadawanie sygnału Bluetooth LE iBeacon.",
+  "deviceIBeaconMissing": "iBeacon jest włączony i nie może nadawać.",
+  "deviceIBeaconIdle": "Wymagane przez iBeacon do nadawania."
 }

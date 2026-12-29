@@ -65,5 +65,8 @@
   "deviceUsageAccessAdb": "Thiết bị này không có màn hình cài đặt cho quyền này. Hãy cấp qua adb: adb shell appops set me.jxl.kiosk_satellite GET_USAGE_STATS allow",
   "deviceNotificationAccessAdb": "Thiết bị này không có màn hình cài đặt cho quyền này. Hãy cấp qua adb: adb shell cmd notification allow_listener me.jxl.kiosk_satellite/.MediaSessionListener",
   "deviceAdminAdb": "Thiết bị này không có màn hình cài đặt cho quyền này. Hãy cấp qua adb: adb shell dpm set-active-admin me.jxl.kiosk_satellite/.KioskAdminReceiver",
-  "deviceUiGuardAdb": "Thiết bị này không có màn hình cài đặt cho quyền này. Hãy cấp qua adb: adb shell settings put secure enabled_accessibility_services me.jxl.kiosk_satellite/me.jxl.kiosk_satellite.KioskAccessibilityService"
+  "deviceUiGuardAdb": "Thiết bị này không có màn hình cài đặt cho quyền này. Hãy cấp qua adb: adb shell settings put secure enabled_accessibility_services me.jxl.kiosk_satellite/me.jxl.kiosk_satellite.KioskAccessibilityService",
+  "deviceIBeaconHeld": "Cho phép phát tín hiệu Bluetooth LE iBeacon.",
+  "deviceIBeaconMissing": "iBeacon đang bật nhưng không thể phát tín hiệu.",
+  "deviceIBeaconIdle": "Cần thiết để iBeacon phát tín hiệu."
 }

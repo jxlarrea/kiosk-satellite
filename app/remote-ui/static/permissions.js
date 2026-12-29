@@ -54,6 +54,9 @@ function allPermissionSpecs(on, value, headless) {
   const companion = !headless && on('voice.enabled') && on('voice.companion_mode');
   const listening = on('wake_word.enabled') && on('voice.enabled') && !companion;
   const background = listening && on('wake_word.background');
+  const proxyOn = on('btproxy.enabled') && (on('esphome.enabled') || value('esphome.enabled') === undefined);
+  const beaconOn = on('ibeacon.enabled');
+  const beaconOnly = beaconOn && !proxyOn;
   return [
     { key: 'microphone', name: 'Microphone', ask: 'microphone',
       needed: listening,
@@ -74,18 +77,32 @@ function allPermissionSpecs(on, value, headless) {
       missing: 'The camera is switched on and cannot be opened.',
       idle: 'Needed by motion detection, camera snapshots and pages that ask for the camera.' },
     { key: 'bluetooth', name: 'Nearby devices', feature: 'hasBluetooth',
-      ask: ['bluetoothScan', 'bluetoothConnect'],
-      needed: on('btproxy.enabled'),
-      held: 'The Bluetooth proxy can scan for nearby devices.',
+      ask: beaconOnly
+        ? ['bluetoothAdvertise']
+        : ['bluetoothScan', 'bluetoothConnect', 'bluetoothAdvertise'],
+      needed: proxyOn || beaconOn,
+      granted: (all) => beaconOnly
+        ? all.bluetoothAdvertise
+        : (proxyOn && beaconOn && all.bluetoothAdvertise !== undefined)
+          ? (all.bluetooth === true && all.bluetoothAdvertise === true
+            ? true
+            : (all.bluetooth === false || all.bluetoothAdvertise === false ? false : undefined))
+          : all.bluetooth,
+      held: beaconOnly
+        ? 'Allows Bluetooth LE iBeacon broadcasts.'
+        : 'The Bluetooth proxy can scan for nearby devices.',
       // A function of the full payload: name the actual blocker, the
-      // pair, the location grant, or the system-wide location switch
-      // (issues #240, #246; location gates Bluetooth scanning on every
-      // Android version). Same wording as the ESPHome tab's card.
-      missing: (all) => all.bluetoothPair === false
-        ? 'The Bluetooth proxy is switched on and cannot scan.'
-        : all.location === false
-          ? 'Bluetooth scanning needs the Location permission.'
-          : 'Location is off in the device settings, so Bluetooth scanning finds nothing.',
+      // pair, the advertise grant, the location grant, or the system-wide
+      // location switch (issues #240, #246).
+      missing: (all) => beaconOnly
+        ? 'iBeacon is switched on and cannot broadcast.'
+        : all.bluetoothPair === false
+          ? 'The Bluetooth proxy is switched on and cannot scan.'
+          : (beaconOn && all.bluetoothAdvertise === false)
+            ? 'iBeacon is switched on and cannot broadcast.'
+            : all.location === false
+              ? 'Bluetooth scanning needs the Location permission.'
+              : 'Location is off in the device settings, so Bluetooth scanning finds nothing.',
       idle: 'Needed by the Bluetooth proxy to scan for devices.' },
     { key: 'notification', name: 'Notifications', ask: 'notifications',
       // The service's notification is part of every install's deal.

@@ -8,6 +8,7 @@
     <string name="ks_service_rtsp_audio" formatted="false">"已启用 RTSP 麦克风音频"</string>
     <string name="ks_service_esphome" formatted="false">"ESPHome 服务运行中"</string>
     <string name="ks_service_bluetooth" formatted="false">"正在转发蓝牙设备数据"</string>
+    <string name="ks_service_ibeacon" formatted="false">"正在广播 iBeacon"</string>
     <string name="ks_service_camera" formatted="false">"正在监测摄像头"</string>
     <string name="ks_service_location" formatted="false">"正在报告位置"</string>
     <string name="ks_service_remote" formatted="false">"远程管理服务运行中"</string>

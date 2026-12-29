@@ -3276,4 +3276,36 @@ const settingMessageIds = <String, Map<String, String>>{
     "title": "settingRemotePreferVpnTitle",
     "description": "settingRemotePreferVpnDescription",
   },
+  "ibeacon.enabled": {
+    "title": "settingIbeaconEnabledTitle",
+    "description": "settingIbeaconEnabledDescription",
+  },
+  "ibeacon.uuid": {
+    "title": "settingIbeaconUuidTitle",
+    "description": "settingIbeaconUuidDescription",
+  },
+  "ibeacon.major": {
+    "title": "settingIbeaconMajorTitle",
+    "description": "settingIbeaconMajorDescription",
+  },
+  "ibeacon.minor": {
+    "title": "settingIbeaconMinorTitle",
+    "description": "settingIbeaconMinorDescription",
+  },
+  "ibeacon.interval": {
+    "title": "settingIbeaconIntervalTitle",
+    "description": "settingIbeaconIntervalDescription",
+  },
+  "ibeacon.tx_power": {
+    "title": "settingIbeaconTxPowerTitle",
+    "description": "settingIbeaconTxPowerDescription",
+  },
+  "ibeacon.measured_power": {
+    "title": "settingIbeaconMeasuredPowerTitle",
+    "description": "settingIbeaconMeasuredPowerDescription",
+  },
+  "battery_saver.bluetooth_beacon": {
+    "title": "settingBatterySaverBluetoothBeaconTitle",
+    "description": "settingBatterySaverBluetoothBeaconDescription",
+  },
 };

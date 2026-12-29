@@ -9,5 +9,6 @@
   "androidServiceLocation": "übermittelt den Standort",
   "androidServiceRemote": "wartet auf Fernverwaltung",
   "androidServiceKiosk": "schützt den Kioskmodus",
-  "androidServiceSessions": "hält die Verbindung zu Home Assistant aufrecht"
+  "androidServiceSessions": "hält die Verbindung zu Home Assistant aufrecht",
+  "androidServiceIBeacon": "sendet ein iBeacon"
 }

@@ -1267,6 +1267,18 @@
     },
     "x-notes": "Lowercase phrase without final punctuation. Active phrases are joined with commas. The app capitalizes the first letter and adds a final period. Keep product names unchanged."
   },
+  "androidServiceIBeacon": "трансляція маяка iBeacon",
+  "@androidServiceIBeacon": {
+    "context": "Android > notification shade > Kiosk Satellite Service",
+    "description": "iBeacon transmitter status.",
+    "x-locations": {
+      "device": [
+        "Android > notification shade > Kiosk Satellite Service"
+      ],
+      "remoteAdmin": []
+    },
+    "x-notes": "Lowercase phrase without final punctuation. Active phrases are joined with commas. The app capitalizes the first letter and adds a final period. Keep product names unchanged."
+  },
   "androidServiceCamera": "спостереження через камеру",
   "@androidServiceCamera": {
     "context": "Android > notification shade > Kiosk Satellite Service",
@@ -26503,6 +26515,32 @@
       ]
     }
   },
+  "settingBatterySaverBluetoothBeaconTitle": "Маяк Bluetooth",
+  "@settingBatterySaverBluetoothBeaconTitle": {
+    "context": "Settings:Device:Battery Saver Mode",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Battery Saver Mode"
+      ],
+      "remoteAdmin": [
+        "Device > Battery Saver Mode"
+      ]
+    }
+  },
+  "settingBatterySaverBluetoothBeaconDescription": "Призупиняє трансляцію iBeacon при вимкненому екрані. Проксі та телефони поблизу перестають бачити цей маяк, доки екран не увімкнеться.",
+  "@settingBatterySaverBluetoothBeaconDescription": {
+    "context": "Settings:Device:Battery Saver Mode",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Battery Saver Mode"
+      ],
+      "remoteAdmin": [
+        "Device > Battery Saver Mode"
+      ]
+    }
+  },
   "deviceExportConfig": "Експорт конфігурації",
   "@deviceExportConfig": {
     "context": "Settings:Device:Configuration",
@@ -28714,6 +28752,47 @@
     },
     "x-notes": "Keep the ADB command exactly as written."
   },
+  "deviceIBeaconHeld": "Дозволяє трансляцію маяків Bluetooth LE iBeacon.",
+  "@deviceIBeaconHeld": {
+    "context": "Settings:Device:Permissions Manager",
+    "description": "Explanation when Nearby devices permission is granted for iBeacon.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Permissions Manager",
+        "Settings > ESPHome > iBeacon > Required system permissions"
+      ],
+      "remoteAdmin": [
+        "Device > Permissions Manager",
+        "ESPHome > iBeacon > Required system permissions"
+      ]
+    }
+  },
+  "deviceIBeaconMissing": "iBeacon увімкнено, але він не може транслювати.",
+  "@deviceIBeaconMissing": {
+    "context": "Settings:Device:Permissions Manager",
+    "description": "Explanation when iBeacon is enabled without Nearby devices permission.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Permissions Manager"
+      ],
+      "remoteAdmin": [
+        "Device > Permissions Manager"
+      ]
+    }
+  },
+  "deviceIBeaconIdle": "Потрібно для трансляції iBeacon.",
+  "@deviceIBeaconIdle": {
+    "context": "Settings:Device:Kiosk Satellite Service",
+    "description": "Explanation when Nearby devices permission is not held and iBeacon is idle.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Kiosk Satellite Service"
+      ],
+      "remoteAdmin": [
+        "Device > Kiosk Satellite Service"
+      ]
+    }
+  },
   "settingRemoteEnabledTitle": "Віддалене керування",
   "@settingRemoteEnabledTitle": {
     "context": "Settings:Device:Remote Administration",
@@ -29709,6 +29788,32 @@
         "type": "String",
         "example": "2h 15m"
       }
+    }
+  },
+  "deviceReasonIBeacon": "iBeacon",
+  "@deviceReasonIBeacon": {
+    "context": "Settings:Device:Kiosk Satellite Service",
+    "description": "Service keep-alive reason title for the iBeacon transmitter.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Kiosk Satellite Service"
+      ],
+      "remoteAdmin": [
+        "Device > Kiosk Satellite Service"
+      ]
+    }
+  },
+  "deviceReasonIBeaconHelp": "Підтримує трансляцію Bluetooth LE iBeacon, поки застосунок не на екрані.",
+  "@deviceReasonIBeaconHelp": {
+    "context": "Settings:Device:Kiosk Satellite Service",
+    "description": "Service keep-alive reason explanation for the iBeacon transmitter.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Kiosk Satellite Service"
+      ],
+      "remoteAdmin": [
+        "Device > Kiosk Satellite Service"
+      ]
     }
   },
   "settingShizukuInstallUpdatesTitle": "Встановлювати оновлення через Shizuku",
@@ -33920,6 +34025,396 @@
       ],
       "remoteAdmin": [
         "ESPHome > GPS Sensor"
+      ]
+    }
+  },
+  "settingIbeaconEnabledTitle": "Увімкнути iBeacon",
+  "@settingIbeaconEnabledTitle": {
+    "context": "Settings > ESPHome > iBeacon",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > ESPHome > iBeacon"
+      ],
+      "remoteAdmin": [
+        "ESPHome > iBeacon"
+      ]
+    }
+  },
+  "settingIbeaconEnabledDescription": "Транслювати маяк Bluetooth LE iBeacon для визначення присутності в кімнаті та калібрування відстані між Bluetooth-проксі.",
+  "@settingIbeaconEnabledDescription": {
+    "context": "Settings > ESPHome > iBeacon",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > ESPHome > iBeacon"
+      ],
+      "remoteAdmin": [
+        "ESPHome > iBeacon"
+      ]
+    }
+  },
+  "settingIbeaconUuidTitle": "UUID",
+  "@settingIbeaconUuidTitle": {
+    "context": "Settings > ESPHome > iBeacon",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > ESPHome > iBeacon"
+      ],
+      "remoteAdmin": [
+        "ESPHome > iBeacon"
+      ]
+    }
+  },
+  "settingIbeaconUuidDescription": "Ідентифікатор Proximity UUID у кадрі маяка. Генерується автоматично під час першого запуску або вводиться вручну. Очистьте поле, щоб згенерувати новий.",
+  "@settingIbeaconUuidDescription": {
+    "context": "Settings > ESPHome > iBeacon",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > ESPHome > iBeacon"
+      ],
+      "remoteAdmin": [
+        "ESPHome > iBeacon"
+      ]
+    }
+  },
+  "settingIbeaconMajorTitle": "Major",
+  "@settingIbeaconMajorTitle": {
+    "context": "Settings > ESPHome > iBeacon",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > ESPHome > iBeacon"
+      ],
+      "remoteAdmin": [
+        "ESPHome > iBeacon"
+      ]
+    }
+  },
+  "settingIbeaconMajorDescription": "Ідентифікатор групи від 0 до 65535, часто використовується для поверху або зони.",
+  "@settingIbeaconMajorDescription": {
+    "context": "Settings > ESPHome > iBeacon",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > ESPHome > iBeacon"
+      ],
+      "remoteAdmin": [
+        "ESPHome > iBeacon"
+      ]
+    }
+  },
+  "settingIbeaconMinorTitle": "Minor",
+  "@settingIbeaconMinorTitle": {
+    "context": "Settings > ESPHome > iBeacon",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > ESPHome > iBeacon"
+      ],
+      "remoteAdmin": [
+        "ESPHome > iBeacon"
+      ]
+    }
+  },
+  "settingIbeaconMinorDescription": "Ідентифікатор маяка від 0 до 65535, часто використовується для кімнати або окремого кіоску.",
+  "@settingIbeaconMinorDescription": {
+    "context": "Settings > ESPHome > iBeacon",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > ESPHome > iBeacon"
+      ],
+      "remoteAdmin": [
+        "ESPHome > iBeacon"
+      ]
+    }
+  },
+  "settingIbeaconIntervalTitle": "Інтервал трансляції",
+  "@settingIbeaconIntervalTitle": {
+    "context": "Settings > ESPHome > iBeacon",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > ESPHome > iBeacon"
+      ],
+      "remoteAdmin": [
+        "ESPHome > iBeacon"
+      ]
+    }
+  },
+  "settingIbeaconIntervalDescription": "Як часто надсилаються кадри маяка. Коротші інтервали швидше оновлюють присутність у кімнаті.",
+  "@settingIbeaconIntervalDescription": {
+    "context": "Settings > ESPHome > iBeacon",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > ESPHome > iBeacon"
+      ],
+      "remoteAdmin": [
+        "ESPHome > iBeacon"
+      ]
+    }
+  },
+  "settingIbeaconTxPowerTitle": "Потужність передавача",
+  "@settingIbeaconTxPowerTitle": {
+    "context": "Settings > ESPHome > iBeacon",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > ESPHome > iBeacon"
+      ],
+      "remoteAdmin": [
+        "ESPHome > iBeacon"
+      ]
+    }
+  },
+  "settingIbeaconTxPowerDescription": "Вихідна потужність радіомодуля. Нижчі рівні не дають сигналу досягати сусідніх кімнат.",
+  "@settingIbeaconTxPowerDescription": {
+    "context": "Settings > ESPHome > iBeacon",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > ESPHome > iBeacon"
+      ],
+      "remoteAdmin": [
+        "ESPHome > iBeacon"
+      ]
+    }
+  },
+  "settingIbeaconMeasuredPowerTitle": "Виміряна потужність на 1 м",
+  "@settingIbeaconMeasuredPowerTitle": {
+    "context": "Settings > ESPHome > iBeacon",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > ESPHome > iBeacon"
+      ],
+      "remoteAdmin": [
+        "ESPHome > iBeacon"
+      ]
+    }
+  },
+  "settingIbeaconMeasuredPowerDescription": "Очікуваний рівень сигналу на відстані одного метра, що передається в кадрі маяка для оцінки відстані інтеграціями позиціонування.",
+  "@settingIbeaconMeasuredPowerDescription": {
+    "context": "Settings > ESPHome > iBeacon",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > ESPHome > iBeacon"
+      ],
+      "remoteAdmin": [
+        "ESPHome > iBeacon"
+      ]
+    }
+  },
+  "esphomeOption100msFast": "100 мс (швидко)",
+  "@esphomeOption100msFast": {
+    "context": "Settings > ESPHome > iBeacon",
+    "description": "Choice label for 100 ms advertising interval.",
+    "x-locations": {
+      "device": [
+        "Settings > ESPHome > iBeacon"
+      ],
+      "remoteAdmin": [
+        "ESPHome > iBeacon"
+      ]
+    }
+  },
+  "esphomeOption250msBalanced": "250 мс (збалансовано)",
+  "@esphomeOption250msBalanced": {
+    "context": "Settings > ESPHome > iBeacon",
+    "description": "Choice label for 250 ms advertising interval.",
+    "x-locations": {
+      "device": [
+        "Settings > ESPHome > iBeacon"
+      ],
+      "remoteAdmin": [
+        "ESPHome > iBeacon"
+      ]
+    }
+  },
+  "esphomeOption1000msLowPower": "1000 мс (енергоощадно)",
+  "@esphomeOption1000msLowPower": {
+    "context": "Settings > ESPHome > iBeacon",
+    "description": "Choice label for 1000 ms advertising interval.",
+    "x-locations": {
+      "device": [
+        "Settings > ESPHome > iBeacon"
+      ],
+      "remoteAdmin": [
+        "ESPHome > iBeacon"
+      ]
+    }
+  },
+  "esphomeOptionTxHigh": "Висока",
+  "@esphomeOptionTxHigh": {
+    "context": "Settings > ESPHome > iBeacon",
+    "description": "Choice label for high radio transmit power.",
+    "x-locations": {
+      "device": [
+        "Settings > ESPHome > iBeacon"
+      ],
+      "remoteAdmin": [
+        "ESPHome > iBeacon"
+      ]
+    }
+  },
+  "esphomeOptionTxMedium": "Середня",
+  "@esphomeOptionTxMedium": {
+    "context": "Settings > ESPHome > iBeacon",
+    "description": "Choice label for medium radio transmit power.",
+    "x-locations": {
+      "device": [
+        "Settings > ESPHome > iBeacon"
+      ],
+      "remoteAdmin": [
+        "ESPHome > iBeacon"
+      ]
+    }
+  },
+  "esphomeOptionTxLow": "Низька",
+  "@esphomeOptionTxLow": {
+    "context": "Settings > ESPHome > iBeacon",
+    "description": "Choice label for low radio transmit power.",
+    "x-locations": {
+      "device": [
+        "Settings > ESPHome > iBeacon"
+      ],
+      "remoteAdmin": [
+        "ESPHome > iBeacon"
+      ]
+    }
+  },
+  "esphomeOptionTxUltraLow": "Наднизька",
+  "@esphomeOptionTxUltraLow": {
+    "context": "Settings > ESPHome > iBeacon",
+    "description": "Choice label for ultra low radio transmit power.",
+    "x-locations": {
+      "device": [
+        "Settings > ESPHome > iBeacon"
+      ],
+      "remoteAdmin": [
+        "ESPHome > iBeacon"
+      ]
+    }
+  },
+  "esphomeIBeacon": "iBeacon",
+  "@esphomeIBeacon": {
+    "context": "Settings > ESPHome > iBeacon",
+    "description": "Subpage title.",
+    "x-locations": {
+      "device": [
+        "Settings > ESPHome > iBeacon"
+      ],
+      "remoteAdmin": [
+        "ESPHome > iBeacon"
+      ]
+    }
+  },
+  "esphomeIBeaconHelp": "Трансляція Bluetooth LE iBeacon для присутності в кімнаті та калібрування проксі",
+  "@esphomeIBeaconHelp": {
+    "context": "Settings > ESPHome > iBeacon",
+    "description": "Subtitle on the ESPHome page entry row.",
+    "x-locations": {
+      "device": [
+        "Settings > ESPHome"
+      ],
+      "remoteAdmin": [
+        "ESPHome"
+      ]
+    }
+  },
+  "esphomeIBeaconBluetoothOff": "Bluetooth вимкнено. Увімкніть його для трансляції iBeacon.",
+  "@esphomeIBeaconBluetoothOff": {
+    "context": "Settings > ESPHome > iBeacon",
+    "description": "Banner shown on the iBeacon page when Bluetooth is off.",
+    "x-locations": {
+      "device": [
+        "Settings > ESPHome > iBeacon"
+      ],
+      "remoteAdmin": [
+        "ESPHome > iBeacon"
+      ]
+    }
+  },
+  "esphomeIBeaconHardwareUnsupported": "Недоступно на цьому пристрої: апаратне забезпечення Bluetooth не може транслювати маяки.",
+  "@esphomeIBeaconHardwareUnsupported": {
+    "context": "Settings > ESPHome > iBeacon",
+    "description": "Reason shown under the disabled switch when the chipset cannot advertise BLE frames.",
+    "x-locations": {
+      "device": [
+        "Settings > ESPHome > iBeacon"
+      ],
+      "remoteAdmin": [
+        "ESPHome > iBeacon"
+      ]
+    }
+  },
+  "esphomeIBeaconNoSlots": "На цьому пристрої немає вільних слотів трансляції Bluetooth.",
+  "@esphomeIBeaconNoSlots": {
+    "context": "Settings > ESPHome > iBeacon",
+    "description": "Error shown when Android rejects advertising because all slots are occupied.",
+    "x-locations": {
+      "device": [
+        "Settings > ESPHome > iBeacon"
+      ],
+      "remoteAdmin": [
+        "ESPHome > iBeacon"
+      ]
+    }
+  },
+  "esphomeIBeaconUuidInvalid": "Введіть дійсний 32-символьний шістнадцятковий UUID.",
+  "@esphomeIBeaconUuidInvalid": {
+    "context": "Settings > ESPHome > iBeacon",
+    "description": "Validation error for an invalid UUID.",
+    "x-locations": {
+      "device": [
+        "Settings > ESPHome > iBeacon"
+      ],
+      "remoteAdmin": [
+        "ESPHome > iBeacon"
+      ]
+    }
+  },
+  "esphomeIBeaconIdInvalid": "Введіть ціле число від 0 до 65535.",
+  "@esphomeIBeaconIdInvalid": {
+    "context": "Settings > ESPHome > iBeacon",
+    "description": "Validation error for Major or Minor outside 0..65535.",
+    "x-locations": {
+      "device": [
+        "Settings > ESPHome > iBeacon"
+      ],
+      "remoteAdmin": [
+        "ESPHome > iBeacon"
+      ]
+    }
+  },
+  "esphomeIBeaconSearch": "Дозвіл «Пристрої поблизу», потрібний iBeacon для трансляції.",
+  "@esphomeIBeaconSearch": {
+    "context": "Settings > ESPHome > iBeacon > Required system permissions",
+    "description": "Search summary for the Required system permissions card on the iBeacon page.",
+    "x-locations": {
+      "device": [
+        "Settings > ESPHome > iBeacon > Required system permissions"
+      ],
+      "remoteAdmin": [
+        "ESPHome > iBeacon > Required system permissions"
+      ]
+    }
+  },
+  "esphomeIBeaconMissing": "Без цього дозволу iBeacon не може транслювати.",
+  "@esphomeIBeaconMissing": {
+    "context": "Settings > ESPHome > iBeacon > Required system permissions",
+    "description": "Explanation when Nearby devices permission is missing on the iBeacon page.",
+    "x-locations": {
+      "device": [
+        "Settings > ESPHome > iBeacon > Required system permissions"
+      ],
+      "remoteAdmin": [
+        "ESPHome > iBeacon > Required system permissions"
       ]
     }
   },

@@ -66,7 +66,7 @@ Each action runs only when tapped and targets Kiosk Satellite's own package. Ope
 | Microphone | Allow microphone usage for wake word detection, speech to text and intercom calls. |
 | Unrestricted battery | Let the process run in the background without being paused or killed. |
 | Camera | Let motion detection and snapshots use the camera. |
-| Nearby devices | Allow Bluetooth scanning and connections. |
+| Nearby devices | Allow Bluetooth scanning, connections and beacon advertising. |
 | Notifications | Allow the Kiosk Satellite Service's ongoing notification. |
 | Display over other apps | Let KS bring itself back to the foreground. |
 | Modify system settings | Let brightness changes adjust the real display brightness. |

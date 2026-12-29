@@ -65,5 +65,8 @@
   "deviceUsageAccessAdb": "Questo dispositivo non ha una schermata delle impostazioni per questa autorizzazione. Concedila tramite adb: adb shell appops set me.jxl.kiosk_satellite GET_USAGE_STATS allow",
   "deviceNotificationAccessAdb": "Questo dispositivo non ha una schermata delle impostazioni per questa autorizzazione. Concedila tramite adb: adb shell cmd notification allow_listener me.jxl.kiosk_satellite/.MediaSessionListener",
   "deviceAdminAdb": "Questo dispositivo non ha una schermata delle impostazioni per questa autorizzazione. Concedila tramite adb: adb shell dpm set-active-admin me.jxl.kiosk_satellite/.KioskAdminReceiver",
-  "deviceUiGuardAdb": "Questo dispositivo non ha una schermata delle impostazioni per questa autorizzazione. Concedila tramite adb: adb shell settings put secure enabled_accessibility_services me.jxl.kiosk_satellite/me.jxl.kiosk_satellite.KioskAccessibilityService"
+  "deviceUiGuardAdb": "Questo dispositivo non ha una schermata delle impostazioni per questa autorizzazione. Concedila tramite adb: adb shell settings put secure enabled_accessibility_services me.jxl.kiosk_satellite/me.jxl.kiosk_satellite.KioskAccessibilityService",
+  "deviceIBeaconHeld": "Consente la trasmissione di beacon Bluetooth LE iBeacon.",
+  "deviceIBeaconMissing": "iBeacon è attivo ma non può trasmettere.",
+  "deviceIBeaconIdle": "Necessario a iBeacon per trasmettere."
 }

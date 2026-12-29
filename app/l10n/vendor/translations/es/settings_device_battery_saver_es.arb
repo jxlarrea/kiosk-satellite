@@ -33,5 +33,7 @@
   "deviceBatterySaverPausedHelp": "En pausa mientras está enchufado con un nivel igual o superior al mínimo configurado.",
   "deviceBatterySaverGuide": "Guía del modo de ahorro de batería",
   "deviceBatterySaverGuideHelp": "Consulta cómo se comporta cada bloqueo y opción en segundo plano según el fabricante de Android.",
-  "deviceLockReleasedByBatterySaver": "Desactivado: liberado por el modo de ahorro de batería."
+  "deviceLockReleasedByBatterySaver": "Desactivado: liberado por el modo de ahorro de batería.",
+  "settingBatterySaverBluetoothBeaconTitle": "Baliza Bluetooth",
+  "settingBatterySaverBluetoothBeaconDescription": "Pausa la emisión de iBeacon con la pantalla apagada. Los proxies y teléfonos cercanos dejan de detectar esta baliza hasta que se encienda la pantalla."
 }

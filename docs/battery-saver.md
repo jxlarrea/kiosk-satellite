@@ -41,6 +41,7 @@ Under the **Settings** heading, you choose which system locks to release and whi
 | CPU wake lock | On | While screen is off | Allows the SoC to enter deep sleep. Keepalive timers pause, which can drop Remote Administration access, Home Assistant and ESPHome sessions until wake. |
 | Audio lock | On | While screen is off or another app is in front | Closes the microphone and releases the `AudioIn` wake lock. No background listening for Voice Satellite, clap gestures or adaptive volume. |
 | Bluetooth scanning | On | While screen is off | Pauses Bluetooth proxy LE scanning until the screen turns on. |
+| Bluetooth beacon | On | While screen is off | Pauses iBeacon BLE advertising until the screen turns on. |
 | GPS location | On | While screen is off | Pauses GPS hardware updates until the screen wakes. |
 | Dashboard WebView | On | While screen is off | Pauses dashboard rendering and JavaScript timers. Browser sessions pause until wake. |
 | Camera detection | Off | While screen is off | Pauses camera capture for motion, face and hand detection. Camera sensors stop updating and cannot wake the screen. |
@@ -100,6 +101,12 @@ With **Bluetooth scanning** enabled in Battery Saver Mode:
 
 * BLE scanning and its watchdog and session rotation timers pause when the screen turns off and resume when the screen wakes.
 * Nearby Bluetooth sensors and locks are not relayed through this kiosk while the screen is dark. If you have stationary ESP32 proxies or wall-mounted kiosks nearby, Home Assistant will use those proxies instead.
+
+### Bluetooth Beacon
+
+When [iBeacon](esphome.md#ibeacon) is enabled under **Settings > ESPHome > iBeacon**, BLE advertising transmits periodic beacon frames while active.
+
+With **Bluetooth beacon** enabled in Battery Saver Mode, BLE iBeacon transmissions stop when the screen turns off and resume automatically when the screen wakes. Turn this option off if a portable kiosk still needs to broadcast its beacon while its display is dark.
 
 ### GPS Location
 

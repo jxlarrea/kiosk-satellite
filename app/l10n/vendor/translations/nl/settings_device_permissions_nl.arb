@@ -65,5 +65,8 @@
   "deviceUsageAccessAdb": "Dit apparaat heeft hiervoor geen instellingenscherm. Verleen de toestemming via adb: adb shell appops set me.jxl.kiosk_satellite GET_USAGE_STATS allow",
   "deviceNotificationAccessAdb": "Dit apparaat heeft hiervoor geen instellingenscherm. Verleen de toestemming via adb: adb shell cmd notification allow_listener me.jxl.kiosk_satellite/.MediaSessionListener",
   "deviceAdminAdb": "Dit apparaat heeft hiervoor geen instellingenscherm. Verleen de toestemming via adb: adb shell dpm set-active-admin me.jxl.kiosk_satellite/.KioskAdminReceiver",
-  "deviceUiGuardAdb": "Dit apparaat heeft hiervoor geen instellingenscherm. Verleen de toestemming via adb: adb shell settings put secure enabled_accessibility_services me.jxl.kiosk_satellite/me.jxl.kiosk_satellite.KioskAccessibilityService"
+  "deviceUiGuardAdb": "Dit apparaat heeft hiervoor geen instellingenscherm. Verleen de toestemming via adb: adb shell settings put secure enabled_accessibility_services me.jxl.kiosk_satellite/me.jxl.kiosk_satellite.KioskAccessibilityService",
+  "deviceIBeaconHeld": "Staat Bluetooth LE iBeacon-uitzendingen toe.",
+  "deviceIBeaconMissing": "iBeacon staat aan en kan niet uitzenden.",
+  "deviceIBeaconIdle": "Nodig voor iBeacon om uit te zenden."
 }

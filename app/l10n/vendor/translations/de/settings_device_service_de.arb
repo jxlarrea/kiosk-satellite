@@ -49,5 +49,7 @@
   "deviceReasonPersonHelp": "Liest den Personensensor des Geräts weiter aus, während eine andere App im Vordergrund läuft.",
   "deviceReasonCameraHelp": "Hält die Kamera nach dem Ausschalten des Bildschirms verfügbar, um Bewegungen und Gesichter zu erkennen.",
   "deviceServiceStopped": "Gestoppt: {error}",
-  "deviceServiceRunning": "Wird seit {uptime} ausgeführt."
+  "deviceServiceRunning": "Wird seit {uptime} ausgeführt.",
+  "deviceReasonIBeacon": "iBeacon",
+  "deviceReasonIBeaconHelp": "Hält Bluetooth-LE-iBeacon-Aussendungen aktiv, während die App nicht auf dem Bildschirm zu sehen ist."
 }

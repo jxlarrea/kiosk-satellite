@@ -35,6 +35,25 @@ Connection budget (Home Assistant is informed of this limit so it can route addi
 
 Each connection attempt temporarily pauses scanning to perform its handshake (since they share the same radio hardware). It will retry the standard Android failure routine once before placing a persistently failing device on a cooldown timer.
 
+## iBeacon
+
+**Settings > ESPHome > iBeacon** (and **ESPHome > iBeacon** in Remote Admin) broadcasts a standard Apple `0x004C` Bluetooth Low Energy iBeacon advertisement from the kiosk so Home Assistant positioning integrations such as Bermuda, BPS and Sextant can measure proxy-to-proxy signal strength and calibrate room distances. **Enable ESPHome** does not need to be on to use **iBeacon**, and advertising can run at the same time as the Bluetooth proxy on hardware that supports BLE peripheral mode.
+
+| Setting | Effect |
+|---|---|
+| **Enable iBeacon** | Starts non-connectable BLE iBeacon advertising and attaches the `connectedDevice` foreground service type so transmissions continue while the screen is off. Disabled with an explanation on devices whose Bluetooth chipset or ROM does not support BLE peripheral advertising. |
+| **UUID** | The 128-bit proximity UUID (`xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx`). Generated automatically on first start and whenever the field is cleared. Stays local to each kiosk in Fleet Management unless you paste a shared household UUID on each device. |
+| **Major**, **Minor** | 16-bit unsigned integers (`0` to `65535`, defaulting to `1`) that distinguish floors, rooms or individual kiosks sharing a UUID. Per-device and never synced by Fleet Management. |
+| **Advertising interval** | How often beacon packets transmit: **100 ms (10 Hz)** for fast positioning updates, **250 ms (4 Hz)** by default or **1000 ms (1 Hz)** for lower radio duty cycle. Syncs across a fleet with the ESPHome category. |
+| **Transmit power** | Radio output level (**High**, **Medium** by default, **Low** or **Ultra low**). Syncs across a fleet with the ESPHome category. |
+| **Measured power at 1 m** | Signed calibrated RSSI at one meter (`-100` to `0` dBm, defaulting to `-59` dBm) encoded into the iBeacon payload so receivers can estimate distance. Per-device and never synced by Fleet Management. |
+
+When `BLUETOOTH_CONNECT` is granted and the device's system Bluetooth name fits within 29 UTF-8 bytes, the Bluetooth name is sent in a secondary BLE Scan Response packet so Home Assistant's built-in **iBeacon Tracker** integration can auto-discover the beacon without manually allow-listing its UUID. If the system Bluetooth name is longer than 29 UTF-8 bytes or rejected by the Bluetooth stack, advertising falls back automatically to nameless mode.
+
+Android rotates the randomized private MAC address used for BLE advertising roughly every 15 minutes and whenever advertising restarts. Home Assistant's **iBeacon Tracker** integration creates separate entries until it observes the same `(UUID, Major, Minor)` from 10 distinct MAC addresses, after which it merges them into a single tracked device.
+
+On battery-powered devices, **Bluetooth beacon** under [Battery Saver Mode](battery-saver.md) (on by default when Battery Saver Mode is enabled) pauses iBeacon advertising while the screen is off and resumes it when the screen wakes.
+
 ## Kiosk Entities
 
 **Expose kiosk entities** adds all the entities listed below to the device in Home Assistant. It is on by default. Turn it off if you only enable ESPHome for the Bluetooth proxy, and no extra entities are created. A kiosk set up before this default keeps the choice it had. Rows marked with a requirement only appear if that hardware is present; for example, a kiosk with no camera simply will not have camera entities, rather than displaying dead ones. Because the ESPHome protocol does not use attributes, any hardware details that would normally ride on a sensor as an attribute are split into their own distinct entities.
@@ -675,8 +694,8 @@ The **Look up device manufacturers online** setting is off by default. When enab
 
 | Android Version | What Scanning Requires |
 | --- | --- |
-| 12+ | Requires the **Nearby devices** runtime pair (scan and connect), the **Location** permission, and system location services to be switched on. |
-| 6 to 11 | Bluetooth permissions are granted at the time of installation. It still requires the **Location** permission and for system location services to be on. |
+| 12+ | Requires the **Nearby devices** runtime group (`BLUETOOTH_SCAN` and `BLUETOOTH_CONNECT`), the **Location** permission and system location services to be switched on. **iBeacon** advertising requires `BLUETOOTH_ADVERTISE` from the same **Nearby devices** group (plus `BLUETOOTH_CONNECT` for the Scan Response device name) and does not require **Location**. |
+| 6 to 11 | Bluetooth permissions are granted at the time of installation. Scanning still requires the **Location** permission and for system location services to be on, while **iBeacon** advertising needs no runtime grant. |
 
 Location is an absolute requirement across every Android version because the operating system correctly treats Bluetooth beacons as location inferable data. If an app attempts to scan while location permissions are detached on Android 12 and newer, it will never receive iBeacon or Eddystone frames. This is the exact data that a Bermuda or iBeacon presence setup requires to function. 
 

@@ -49,5 +49,7 @@
   "deviceReasonPersonHelp": "切换到其他应用后，仍持续读取设备的人体传感器。",
   "deviceReasonCameraHelp": "屏幕关闭后，仍能使用摄像头进行运动检测和人脸检测。",
   "deviceServiceStopped": "已停止：{error}",
-  "deviceServiceRunning": "已运行 {uptime}。"
+  "deviceServiceRunning": "已运行 {uptime}。",
+  "deviceReasonIBeacon": "iBeacon",
+  "deviceReasonIBeaconHelp": "在应用未显示在屏幕上时保持低功耗蓝牙 iBeacon 广播运行。"
 }

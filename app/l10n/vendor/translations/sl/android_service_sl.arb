@@ -9,5 +9,6 @@
   "androidServiceLocation": "sporoča lokacijo",
   "androidServiceRemote": "omogoča oddaljeno skrbništvo",
   "androidServiceKiosk": "varuje kioskni način",
-  "androidServiceSessions": "ohranja povezavo s sistemom Home Assistant"
+  "androidServiceSessions": "ohranja povezavo s sistemom Home Assistant",
+  "androidServiceIBeacon": "oddaja signal iBeacon"
 }

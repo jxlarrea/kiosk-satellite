@@ -65,5 +65,8 @@
   "deviceUsageAccessAdb": "Ta naprava nima zaslona z nastavitvami za to dovoljenje. Dovoljenje odobrite prek adb: adb shell appops set me.jxl.kiosk_satellite GET_USAGE_STATS allow",
   "deviceNotificationAccessAdb": "Ta naprava nima zaslona z nastavitvami za to dovoljenje. Dovoljenje odobrite prek adb: adb shell cmd notification allow_listener me.jxl.kiosk_satellite/.MediaSessionListener",
   "deviceAdminAdb": "Ta naprava nima zaslona z nastavitvami za to dovoljenje. Dovoljenje odobrite prek adb: adb shell dpm set-active-admin me.jxl.kiosk_satellite/.KioskAdminReceiver",
-  "deviceUiGuardAdb": "Ta naprava nima zaslona z nastavitvami za to dovoljenje. Dovoljenje odobrite prek adb: adb shell settings put secure enabled_accessibility_services me.jxl.kiosk_satellite/me.jxl.kiosk_satellite.KioskAccessibilityService"
+  "deviceUiGuardAdb": "Ta naprava nima zaslona z nastavitvami za to dovoljenje. Dovoljenje odobrite prek adb: adb shell settings put secure enabled_accessibility_services me.jxl.kiosk_satellite/me.jxl.kiosk_satellite.KioskAccessibilityService",
+  "deviceIBeaconHeld": "Dovoljuje oddajanje signala Bluetooth LE iBeacon.",
+  "deviceIBeaconMissing": "iBeacon je vklopljen, vendar ne more oddajati.",
+  "deviceIBeaconIdle": "Potrebno za oddajanje signala iBeacon."
 }

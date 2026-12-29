@@ -33,5 +33,7 @@
   "deviceBatterySaverPausedHelp": "Wstrzymany podczas zasilania zewnętrznego na minimalnym poziomie baterii lub powyżej niego.",
   "deviceBatterySaverGuide": "Przewodnik po oszczędzaniu baterii",
   "deviceBatterySaverGuideHelp": "Sprawdź, jak poszczególne blokady i opcje w tle działają u różnych producentów urządzeń z Androidem.",
-  "deviceLockReleasedByBatterySaver": "Wył.: zwolniona przez tryb oszczędzania baterii."
+  "deviceLockReleasedByBatterySaver": "Wył.: zwolniona przez tryb oszczędzania baterii.",
+  "settingBatterySaverBluetoothBeaconTitle": "Nadajnik Bluetooth",
+  "settingBatterySaverBluetoothBeaconDescription": "Wstrzymuje nadawanie iBeacon przy wyłączonym ekranie. Pobliskie proxy i telefony przestają odbierać ten nadajnik do ponownego włączenia ekranu."
 }

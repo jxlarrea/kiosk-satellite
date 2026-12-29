@@ -17,7 +17,7 @@ class RemoteObservations {
 
   static const _sources = {
     'rtsp': ['getRtspStatus'],
-    'bluetooth': ['bluetoothAdapterOn', 'esphomeStatus'],
+    'bluetooth': ['bluetoothAdapterOn', 'esphomeStatus', 'ibeaconStatus'],
     'bluetooth-nearby': ['btProxyNearby'],
     'service': ['getServiceStatus', 'getSystemPermissions', 'hasUiGuard'],
     'home-role': ['homeLauncherStatus'],

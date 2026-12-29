@@ -84,6 +84,7 @@ const Map<String, Object> subpageIcons = {
   'Notifications': Icons.notifications_outlined,
   'Announcements': Icons.campaign_outlined,
   'Bluetooth Proxy': Icons.bluetooth,
+  'iBeacon': Icons.bluetooth_searching,
   'GPS Sensor': Icons.location_on_outlined,
   'Advanced settings': Icons.tune_outlined,
   // Timers.

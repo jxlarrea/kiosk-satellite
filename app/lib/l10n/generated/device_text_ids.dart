@@ -455,5 +455,10 @@ const deviceTextMessageIds = <String, String>{
   "The screensaver cannot start during a voice request, a call, a camera view or media playback.": "deviceScreensaverHeld",
   "Another app is in front of Kiosk Satellite.": "deviceScreensaverOtherApp",
   "Hold mode is on. Turn it off to start the screensaver.": "deviceScreensaverHoldMode",
-  "Lockdown Mode is on and its Allow screensaver setting is off.": "deviceScreensaverLockdown"
+  "Lockdown Mode is on and its Allow screensaver setting is off.": "deviceScreensaverLockdown",
+  "iBeacon": "deviceReasonIBeacon",
+  "Keeps Bluetooth LE iBeacon broadcasts running while the app is not on screen.": "deviceReasonIBeaconHelp",
+  "Allows Bluetooth LE iBeacon broadcasts.": "deviceIBeaconHeld",
+  "iBeacon is switched on and cannot broadcast.": "deviceIBeaconMissing",
+  "Needed by iBeacon to broadcast.": "deviceIBeaconIdle"
 };

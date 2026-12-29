@@ -700,8 +700,9 @@ class KioskManager extends Manager with WidgetsBindingObserver {
           'which':
               'explicit list of permissions to request (microphone, camera, '
               'notifications, batteryOptimizations, overlay, location, '
-              'bluetoothScan, bluetoothConnect, writeSettings, allFiles, '
-              'usageAccess, notificationAccess, deviceAdmin); overrides full',
+              'bluetoothScan, bluetoothConnect, bluetoothAdvertise, '
+              'writeSettings, allFiles, usageAccess, notificationAccess, '
+              'deviceAdmin); overrides full',
         },
         handler: (p) async {
           const known = <String, Permission>{
@@ -720,6 +721,7 @@ class KioskManager extends Manager with WidgetsBindingObserver {
             // below that the real gate is location (issue #240).
             'bluetoothScan': Permission.bluetoothScan,
             'bluetoothConnect': Permission.bluetoothConnect,
+            'bluetoothAdvertise': Permission.bluetoothAdvertise,
           };
           final which = p['which'];
           final allAsked = which is List
@@ -729,7 +731,8 @@ class KioskManager extends Manager with WidgetsBindingObserver {
                   for (final k in known.keys)
                     if (k != 'location' &&
                         k != 'bluetoothScan' &&
-                        k != 'bluetoothConnect')
+                        k != 'bluetoothConnect' &&
+                        k != 'bluetoothAdvertise')
                       k,
                   'deviceAdmin',
                 ]
@@ -752,7 +755,8 @@ class KioskManager extends Manager with WidgetsBindingObserver {
                   for (final k in known.keys)
                     if (k != 'location' &&
                         k != 'bluetoothScan' &&
-                        k != 'bluetoothConnect')
+                        k != 'bluetoothConnect' &&
+                        k != 'bluetoothAdvertise')
                       k,
                 ]
               : const ['microphone'];
@@ -762,6 +766,8 @@ class KioskManager extends Manager with WidgetsBindingObserver {
               results[name] =
                   name == 'bluetoothScan' || name == 'bluetoothConnect'
                   ? await SystemPermissions.requestBluetooth()
+                  : name == 'bluetoothAdvertise'
+                  ? await SystemPermissions.requestBluetoothAdvertise()
                   // The grant, then the location settings screen when
                   // the system switch is what is off: the sensors need
                   // both, like scanning does.
@@ -876,6 +882,9 @@ class KioskManager extends Manager with WidgetsBindingObserver {
                 }
               }
             }
+          }
+          if (results.values.any((v) => v)) {
+            bus.publish(const RemoteStatusChanged('service'));
           }
           return CommandResult.ok(results);
         },

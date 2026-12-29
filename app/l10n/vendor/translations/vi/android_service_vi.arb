@@ -9,5 +9,6 @@
   "androidServiceLocation": "đang báo cáo vị trí",
   "androidServiceRemote": "đang chạy quản trị từ xa",
   "androidServiceKiosk": "đang bảo vệ chế độ kiosk",
-  "androidServiceSessions": "đang duy trì kết nối Home Assistant"
+  "androidServiceSessions": "đang duy trì kết nối Home Assistant",
+  "androidServiceIBeacon": "đang phát iBeacon"
 }

@@ -49,5 +49,7 @@
   "deviceReasonPersonHelp": "Blijft de persoonssensor van het apparaat lezen terwijl een andere app vooraan staat.",
   "deviceReasonCameraHelp": "Houdt de camera bruikbaar nadat het paneel is uitgeschakeld, voor beweging en gezichtsdetectie.",
   "deviceServiceStopped": "Gestopt: {error}",
-  "deviceServiceRunning": "Al {uptime} actief."
+  "deviceServiceRunning": "Al {uptime} actief.",
+  "deviceReasonIBeacon": "iBeacon",
+  "deviceReasonIBeaconHelp": "Houdt Bluetooth LE iBeacon-uitzendingen actief terwijl de app niet op het scherm staat."
 }

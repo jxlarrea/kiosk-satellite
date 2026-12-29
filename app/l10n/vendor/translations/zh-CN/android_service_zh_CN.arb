@@ -9,5 +9,6 @@
   "androidServiceLocation": "正在报告位置",
   "androidServiceRemote": "远程管理服务运行中",
   "androidServiceKiosk": "正在保护 Kiosk 模式",
-  "androidServiceSessions": "保持 Home Assistant 连接"
+  "androidServiceSessions": "保持 Home Assistant 连接",
+  "androidServiceIBeacon": "正在广播 iBeacon"
 }

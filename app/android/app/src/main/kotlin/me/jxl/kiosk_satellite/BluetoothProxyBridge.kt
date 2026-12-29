@@ -8,6 +8,7 @@ import android.os.Looper
 import android.util.Base64
 import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodChannel
+import me.jxl.kiosk_satellite.btproxy.BleBeaconEngine
 import me.jxl.kiosk_satellite.btproxy.BluetoothProxyRuntime
 import me.jxl.kiosk_satellite.btproxy.EspEntity
 import me.jxl.kiosk_satellite.btproxy.EspService
@@ -205,6 +206,20 @@ class BluetoothProxyBridge(private val context: Context, messenger: BinaryMessen
                     (context.getSystemService(Context.BLUETOOTH_SERVICE)
                         as? BluetoothManager)?.adapter?.isEnabled == true)
                 "bleSupport" -> result.success(bleSupport())
+                "ibeaconSupport" -> result.success(BleBeaconEngine.support(context))
+                "ibeaconConfigure" -> result.success(
+                    BleBeaconEngine.configure(
+                        context = context,
+                        enabled = call.argument<Boolean>("enabled") ?: false,
+                        uuidString = call.argument<String>("uuid") ?: "",
+                        major = call.argument<Int>("major") ?: 1,
+                        minor = call.argument<Int>("minor") ?: 1,
+                        measuredPower = call.argument<Int>("measuredPower") ?: -59,
+                        intervalKey = call.argument<String>("interval"),
+                        txPowerKey = call.argument<String>("txPower"),
+                        paused = call.argument<Boolean>("batterySaverPaused") ?: false,
+                    ))
+                "ibeaconStatus" -> result.success(BleBeaconEngine.status(context))
                 else -> result.notImplemented()
             }
         }
@@ -237,5 +252,6 @@ class BluetoothProxyBridge(private val context: Context, messenger: BinaryMessen
     fun dispose() {
         channel.setMethodCallHandler(null)
         BluetoothProxyRuntime.stop()
+        BleBeaconEngine.stop()
     }
 }

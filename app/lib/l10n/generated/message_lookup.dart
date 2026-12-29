@@ -99,6 +99,7 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'androidServiceRtspAudio': (s) => s.androidServiceRtspAudio,
   'androidServiceEsphome': (s) => s.androidServiceEsphome,
   'androidServiceBluetooth': (s) => s.androidServiceBluetooth,
+  'androidServiceIBeacon': (s) => s.androidServiceIBeacon,
   'androidServiceCamera': (s) => s.androidServiceCamera,
   'androidServiceLocation': (s) => s.androidServiceLocation,
   'androidServiceRemote': (s) => s.androidServiceRemote,
@@ -1974,6 +1975,10 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'deviceBatterySaverGuide': (s) => s.deviceBatterySaverGuide,
   'deviceBatterySaverGuideHelp': (s) => s.deviceBatterySaverGuideHelp,
   'deviceLockReleasedByBatterySaver': (s) => s.deviceLockReleasedByBatterySaver,
+  'settingBatterySaverBluetoothBeaconTitle': (s) =>
+      s.settingBatterySaverBluetoothBeaconTitle,
+  'settingBatterySaverBluetoothBeaconDescription': (s) =>
+      s.settingBatterySaverBluetoothBeaconDescription,
   'deviceExportConfig': (s) => s.deviceExportConfig,
   'deviceExportConfigDashboardsHelp': (s) => s.deviceExportConfigDashboardsHelp,
   'deviceExportConfigDashboardsRemoteHelp': (s) =>
@@ -2151,6 +2156,9 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'deviceNotificationAccessAdb': (s) => s.deviceNotificationAccessAdb,
   'deviceAdminAdb': (s) => s.deviceAdminAdb,
   'deviceUiGuardAdb': (s) => s.deviceUiGuardAdb,
+  'deviceIBeaconHeld': (s) => s.deviceIBeaconHeld,
+  'deviceIBeaconMissing': (s) => s.deviceIBeaconMissing,
+  'deviceIBeaconIdle': (s) => s.deviceIBeaconIdle,
   'settingRemoteEnabledTitle': (s) => s.settingRemoteEnabledTitle,
   'settingRemoteEnabledDescription': (s) => s.settingRemoteEnabledDescription,
   'settingRemotePortTitle': (s) => s.settingRemotePortTitle,
@@ -2226,6 +2234,8 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'deviceReasonPerson': (s) => s.deviceReasonPerson,
   'deviceReasonPersonHelp': (s) => s.deviceReasonPersonHelp,
   'deviceReasonCameraHelp': (s) => s.deviceReasonCameraHelp,
+  'deviceReasonIBeacon': (s) => s.deviceReasonIBeacon,
+  'deviceReasonIBeaconHelp': (s) => s.deviceReasonIBeaconHelp,
   'settingShizukuInstallUpdatesTitle': (s) =>
       s.settingShizukuInstallUpdatesTitle,
   'settingShizukuInstallUpdatesDescription': (s) =>
@@ -2556,6 +2566,39 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'esphomeLocationDenied': (s) => s.esphomeLocationDenied,
   'esphomeLocationAbsent': (s) => s.esphomeLocationAbsent,
   'esphomeLocationUnsupported': (s) => s.esphomeLocationUnsupported,
+  'settingIbeaconEnabledTitle': (s) => s.settingIbeaconEnabledTitle,
+  'settingIbeaconEnabledDescription': (s) => s.settingIbeaconEnabledDescription,
+  'settingIbeaconUuidTitle': (s) => s.settingIbeaconUuidTitle,
+  'settingIbeaconUuidDescription': (s) => s.settingIbeaconUuidDescription,
+  'settingIbeaconMajorTitle': (s) => s.settingIbeaconMajorTitle,
+  'settingIbeaconMajorDescription': (s) => s.settingIbeaconMajorDescription,
+  'settingIbeaconMinorTitle': (s) => s.settingIbeaconMinorTitle,
+  'settingIbeaconMinorDescription': (s) => s.settingIbeaconMinorDescription,
+  'settingIbeaconIntervalTitle': (s) => s.settingIbeaconIntervalTitle,
+  'settingIbeaconIntervalDescription': (s) =>
+      s.settingIbeaconIntervalDescription,
+  'settingIbeaconTxPowerTitle': (s) => s.settingIbeaconTxPowerTitle,
+  'settingIbeaconTxPowerDescription': (s) => s.settingIbeaconTxPowerDescription,
+  'settingIbeaconMeasuredPowerTitle': (s) => s.settingIbeaconMeasuredPowerTitle,
+  'settingIbeaconMeasuredPowerDescription': (s) =>
+      s.settingIbeaconMeasuredPowerDescription,
+  'esphomeOption100msFast': (s) => s.esphomeOption100msFast,
+  'esphomeOption250msBalanced': (s) => s.esphomeOption250msBalanced,
+  'esphomeOption1000msLowPower': (s) => s.esphomeOption1000msLowPower,
+  'esphomeOptionTxHigh': (s) => s.esphomeOptionTxHigh,
+  'esphomeOptionTxMedium': (s) => s.esphomeOptionTxMedium,
+  'esphomeOptionTxLow': (s) => s.esphomeOptionTxLow,
+  'esphomeOptionTxUltraLow': (s) => s.esphomeOptionTxUltraLow,
+  'esphomeIBeacon': (s) => s.esphomeIBeacon,
+  'esphomeIBeaconHelp': (s) => s.esphomeIBeaconHelp,
+  'esphomeIBeaconBluetoothOff': (s) => s.esphomeIBeaconBluetoothOff,
+  'esphomeIBeaconHardwareUnsupported': (s) =>
+      s.esphomeIBeaconHardwareUnsupported,
+  'esphomeIBeaconNoSlots': (s) => s.esphomeIBeaconNoSlots,
+  'esphomeIBeaconUuidInvalid': (s) => s.esphomeIBeaconUuidInvalid,
+  'esphomeIBeaconIdInvalid': (s) => s.esphomeIBeaconIdInvalid,
+  'esphomeIBeaconSearch': (s) => s.esphomeIBeaconSearch,
+  'esphomeIBeaconMissing': (s) => s.esphomeIBeaconMissing,
   'settingNotificationsTransparencyTitle': (s) =>
       s.settingNotificationsTransparencyTitle,
   'settingNotificationsTransparencyDescription': (s) =>

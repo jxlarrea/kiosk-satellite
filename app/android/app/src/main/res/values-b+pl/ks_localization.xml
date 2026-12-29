@@ -8,6 +8,7 @@
     <string name="ks_service_rtsp_audio" formatted="false">"włączony dźwięk mikrofonu przez RTSP"</string>
     <string name="ks_service_esphome" formatted="false">"udostępnianie ESPHome"</string>
     <string name="ks_service_bluetooth" formatted="false">"przekazywanie urządzeń Bluetooth"</string>
+    <string name="ks_service_ibeacon" formatted="false">"nadawanie sygnału iBeacon"</string>
     <string name="ks_service_camera" formatted="false">"monitorowanie kamery"</string>
     <string name="ks_service_location" formatted="false">"zgłaszanie lokalizacji"</string>
     <string name="ks_service_remote" formatted="false">"udostępnianie zdalnej administracji"</string>

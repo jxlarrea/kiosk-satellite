@@ -6,6 +6,7 @@
   "ks_service_rtsp_audio": "androidServiceRtspAudio",
   "ks_service_esphome": "androidServiceEsphome",
   "ks_service_bluetooth": "androidServiceBluetooth",
+  "ks_service_ibeacon": "androidServiceIBeacon",
   "ks_service_camera": "androidServiceCamera",
   "ks_service_location": "androidServiceLocation",
   "ks_service_remote": "androidServiceRemote",

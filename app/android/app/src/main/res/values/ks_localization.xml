@@ -23,6 +23,7 @@
     <string name="ks_service_rtsp_audio" formatted="false">"RTSP microphone audio enabled"</string>
     <string name="ks_service_esphome" formatted="false">"serving ESPHome"</string>
     <string name="ks_service_bluetooth" formatted="false">"relaying Bluetooth devices"</string>
+    <string name="ks_service_ibeacon" formatted="false">"broadcasting an iBeacon"</string>
     <string name="ks_service_camera" formatted="false">"watching the camera"</string>
     <string name="ks_service_location" formatted="false">"reporting the location"</string>
     <string name="ks_service_remote" formatted="false">"serving the remote admin"</string>

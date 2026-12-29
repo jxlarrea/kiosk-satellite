@@ -32283,5 +32283,195 @@
     "source": "ffe95d43abedce485269af0c6af4e4bfe6104141dd81ce07a69cc23f83b9bc6c",
     "translation": "80235b012013456c4f2d376581b1e5588f8daec27ba0933b62b6847fc8110c6e",
     "author": "Xavier Larrea"
+  },
+  "deviceReasonIBeacon": {
+    "source": "0d8160ae8ce0d33b96d746dc7bc9cb5c402d2f26d958ec23710a4fe544ee944e",
+    "translation": "03291292c192ef957744751a0b9254f1d32734c87b0da8252bf7be46b8a2bb83",
+    "author": "Xavier Larrea"
+  },
+  "androidServiceIBeacon": {
+    "source": "794a5369bbd84043421bfbcaedc0b3bb4de729ecaee7609f2085f72b8f629d0d",
+    "translation": "027a51a1087c4ebb299dd3785527a6279a8c40eeab2193fce9d2f1ba404dee4a",
+    "author": "Xavier Larrea"
+  },
+  "settingBatterySaverBluetoothBeaconTitle": {
+    "source": "d2245f6e7d9a049345268f7daba66080956faa3dbb43935c74b75afc75633fea",
+    "translation": "47d5bbe573ace8a581e7bdf2fcf411ecbf72291e276890c7b757f498ecf70fa5",
+    "author": "Xavier Larrea"
+  },
+  "settingIbeaconMeasuredPowerTitle": {
+    "source": "5ea1193012eaff69fb77b834f29292934a5e39fb6e6bbe1e2734021f9eacc29e",
+    "translation": "254e9df630a1baa3ab9632f66a26bc645366430e5b28899523030407ee6c668e",
+    "author": "Xavier Larrea"
+  },
+  "esphomeIBeaconNoSlots": {
+    "source": "ed9a44d14da7241155d9ba30c2cbc32ff7a7e45a98e9cb2133e11495b93e05d7",
+    "translation": "c5de1f6d678c7bb3861661c2fe94af1f4bb9afd8561fb98bfc718062b47387f0",
+    "author": "Xavier Larrea"
+  },
+  "deviceIBeaconIdle": {
+    "source": "c453c3f8ea73bc52e3105b7354e2deca469cb010239c12520b08e5a46f204d65",
+    "translation": "7a102b7d36660901e2864ca2f10578616336a974c4719f61865cdd647c7fe03f",
+    "author": "Xavier Larrea"
+  },
+  "esphomeOptionTxUltraLow": {
+    "source": "dd6f792faf2592ab998cba990567d5f244e2fdf14d59f683fd2c7e6496f7c329",
+    "translation": "c18c78ca29e0127889faf40c554eea82675b11eeb88eb8402e6a803ea5d78c99",
+    "author": "Xavier Larrea"
+  },
+  "esphomeOption100msFast": {
+    "source": "62703e25683a8d53cadd6450aa80f32ae16a053522b452e5b75fc96859dd345c",
+    "translation": "aa79736e670a8eaa5bbdf393c94eca07b73b7a2b0555c181d96504cac41be84d",
+    "author": "Xavier Larrea"
+  },
+  "esphomeOptionTxHigh": {
+    "source": "201a861e6d4eaf1c5448cf178b977ea9e158710712e02343ceb6080f83089aea",
+    "translation": "42719229fd62e2d6ce85312e93e9f861a54d4ab2a992b62b068f6827b5ed97dc",
+    "author": "Xavier Larrea"
+  },
+  "deviceIBeaconHeld": {
+    "source": "c69cf6ff7ade6fff3c6fc1fb413c8b6c1acf0c01681c33ee7accfd5d71d102d7",
+    "translation": "bded0a6501ebcc8d6326cc9578207bf03b7125a01b3d61f161b0e9540faf7460",
+    "author": "Xavier Larrea"
+  },
+  "esphomeOptionTxLow": {
+    "source": "d18e0154d5e2d20d6d37a030ad935b47751e4e4edb5e9f8e3199c9966912702d",
+    "translation": "0b6af7d377dad0193152edf1ef44d852155a29143ea77a5b40f831120a780454",
+    "author": "Xavier Larrea"
+  },
+  "settingBatterySaverBluetoothBeaconDescription": {
+    "source": "bfb1ce1252e37831c89b12899cdc7c5a4e0a229c978e01ed7d74e15deee8b4fc",
+    "translation": "a06c0ccb13e04f5140b752885415e195141e149fb58a2b3d760aec2e7bd3c594",
+    "author": "Xavier Larrea"
+  },
+  "settingIbeaconEnabledDescription": {
+    "source": "1cb58312d78ca35e2384c1a146871d1f9578796a2a87cefd583d66c3e15b3805",
+    "translation": "96e471c8ce3f521d29b9a384a136dd5b65ae6d3f992ecbc893c202da0289566f",
+    "author": "Xavier Larrea"
+  },
+  "settingIbeaconTxPowerDescription": {
+    "source": "4e5653bcd9e14d0b2977d216754e31f23cc8b18ada28e3a2544efc9b2537da8e",
+    "translation": "e8294d4c1f70b250b664413c00dbae7409367ccc3aa1179f83e3b1db14d1b744",
+    "author": "Xavier Larrea"
+  },
+  "settingIbeaconMajorTitle": {
+    "source": "b5fee69746433089c7e1e0d9738e56d11de18f16ea90d4b5a1cf71a72926b2c4",
+    "translation": "2bc58fcc412bdf84ecfa0aca03b6926960d926045c915718239d40e9c345c435",
+    "author": "Xavier Larrea"
+  },
+  "settingIbeaconEnabledTitle": {
+    "source": "295cd096aedf97f467354d2143fa9fb082c39efe9960fc09851efdebfa4deabf",
+    "translation": "dcaa78f1df8f751b8e6cb0a2dac0a3364cebcec369f9dba7e146d009e8210673",
+    "author": "Xavier Larrea"
+  },
+  "settingIbeaconMinorTitle": {
+    "source": "4c80aa74fcf90361e00f6f23732a8d86e7c99e68e374f4d5c60ff7c9db076414",
+    "translation": "5717c39b819da72bbb9ea9599faa58d0d8683dd5de902579f0c9660ffcd42855",
+    "author": "Xavier Larrea"
+  },
+  "deviceReasonIBeaconHelp": {
+    "source": "92eed1d74ba47e7da42da58fd94fa877696f4b53faa74cd46101fe7e0dad4f97",
+    "translation": "34c8f74bdc7f47d931243fa4f4c8d92670daa8faf9905f965cdacce6c89556d9",
+    "author": "Xavier Larrea"
+  },
+  "settingIbeaconUuidDescription": {
+    "source": "07170542230eb6894c71fff29492dd70164f979cd6f73c94efddc45cbbadadcf",
+    "translation": "208da14a721df0e2bf26caa5385f7a254395f3f8090c37343c7393ca48b212a9",
+    "author": "Xavier Larrea"
+  },
+  "esphomeOption250msBalanced": {
+    "source": "9ce68c0afd4d5bbce6d8731f4b44daa16c7f16e9bb54e28a74ac839e2596422b",
+    "translation": "0835a12f878fe44ed5ddbc8a7724cb39b4d9471087afea00cc1c7ea93f94aec4",
+    "author": "Xavier Larrea"
+  },
+  "esphomeIBeaconHardwareUnsupported": {
+    "source": "9890532fc50498475ad77cd7c34ecfe8ab7ca4f08231564b02b583cff978114b",
+    "translation": "36485f4688f54c281a7e3c0c8a18373efa02db820a2bdfbe690e919ca2ec16ed",
+    "author": "Xavier Larrea"
+  },
+  "esphomeIBeaconMissing": {
+    "source": "99fb9321d777f741c2297e173d24e39895b7ac2d412dc1f9f7f0ab74ffee5bf5",
+    "translation": "f69f0d38ffb45ac52993758d9a62f8266809ff3ee83ecb4828161be303b4fcac",
+    "author": "Xavier Larrea"
+  },
+  "settingIbeaconMinorDescription": {
+    "source": "2c66c06aea79d68e566fb7fcc9f787eba20d18e21d8eab322889c1f404fa3920",
+    "translation": "d4d70eb21353123fded4710edcf2881cc9c302636ee5bb598bd6a6bb31fb75dc",
+    "author": "Xavier Larrea"
+  },
+  "esphomeIBeaconBluetoothOff": {
+    "source": "6e45fffd724b565f13148f29c037bd2fe8fdd81db1ae31b31e6501358f6bf217",
+    "translation": "87b1ad055838eb9189cd05cbd6ffb4a240ea68a1b5b4156f3afbf56ec3adf8df",
+    "author": "Xavier Larrea"
+  },
+  "esphomeIBeaconHelp": {
+    "source": "83f6c7cf9ff579134b52be5d75610716a08e4033b0506f896313f1154cbe5a1a",
+    "translation": "95cbb35bbb4a6c22bbfbe3aea854728f5b735cc5d50c571e3b585eea0dfcb87c",
+    "author": "Xavier Larrea"
+  },
+  "settingIbeaconMajorDescription": {
+    "source": "3f5311cc2f77285b1a1c777a1dc4c3d3d1d95bf14e3d9dd43b0b67a2d2df8101",
+    "translation": "bb9aa82cb170b15fde47f190eb2f49fa8a2c6d383a13644c6820bea85430f75d",
+    "author": "Xavier Larrea"
+  },
+  "esphomeIBeaconSearch": {
+    "source": "058e60cf76832b76e877bdfecc5dc2950a46b2d82ea042e9a1139fa1a66fcaad",
+    "translation": "5e3f9d0fd6afefe689586d85b98017ed51dd25d32222a7a6c2ce81684d30f3ce",
+    "author": "Xavier Larrea"
+  },
+  "esphomeIBeacon": {
+    "source": "a6ee89986d7ba7ff113fa365bbffaffa07dc9ab2b365ba1b332536d8e95ab63f",
+    "translation": "03291292c192ef957744751a0b9254f1d32734c87b0da8252bf7be46b8a2bb83",
+    "author": "Xavier Larrea"
+  },
+  "deviceIBeaconMissing": {
+    "source": "85e955ff6b1b91026a7f7f2700b67aa209865f0224934ca088c9f13fc279dae3",
+    "translation": "350d4406d84070f49ef24f158caf9f62ba72ea51e04d61e5c69cf952b69f364e",
+    "author": "Xavier Larrea"
+  },
+  "esphomeIBeaconUuidInvalid": {
+    "source": "ba68cc02359b9df6eebafefd30b03c1a8e45301725beee791975e5d6bdeab46b",
+    "translation": "d6767056dedc800d7a54b1a0625cb9c50f7715bc952d3bd425a94a9a0d00065d",
+    "author": "Xavier Larrea"
+  },
+  "settingIbeaconUuidTitle": {
+    "source": "b9ad71f02330956c2e0657d9e86f9f9be3695140d72a624ca627df11e8411327",
+    "translation": "2a898bc98aaf6c96f2054bb1eadc9848eb77633039e9e9ffd833184ce553fe9b",
+    "author": "Xavier Larrea"
+  },
+  "esphomeIBeaconIdInvalid": {
+    "source": "1fc52515cea78089940ab25cd802a38bb593f5c65cf9a964d8ef97745011611a",
+    "translation": "674d17b4e5b3e6b7307b29d937c403ea13d8a7f9c078b31f27ad239c438f1a2d",
+    "author": "Xavier Larrea"
+  },
+  "settingIbeaconIntervalDescription": {
+    "source": "99af789e792349f86b03967d41ed7e5c78d3bd17301de4c63719c18884f55b9a",
+    "translation": "368a60083e281d37b49a9ec14476ee364f01821a207c36f87b80c13113bc33df",
+    "author": "Xavier Larrea"
+  },
+  "settingIbeaconIntervalTitle": {
+    "source": "31941e45bb0ae07a6ec3c6364fad95107f044e3f54d97ff7cb988faf2fe6e000",
+    "translation": "c61c37bff0d7dec1013635278b65bd771739d74e539988c4c673e5fe3c4b7362",
+    "author": "Xavier Larrea"
+  },
+  "esphomeOptionTxMedium": {
+    "source": "3c2ff11150163284374c90b463c378dcc4123e846442daf0807fef93fe7e8d7d",
+    "translation": "d357175cfe8978d39b0f86552dcd9404973493e2816101d9ff6c05ee248ef6bd",
+    "author": "Xavier Larrea"
+  },
+  "settingIbeaconMeasuredPowerDescription": {
+    "source": "d79f624413ccce0ff4682f933994260dcd6ac3fbe1701225cabbede47c7a67f2",
+    "translation": "e56f407d6aab33437266cafd17f53abbb4064d50c850e1d767251a40eca1123f",
+    "author": "Xavier Larrea"
+  },
+  "esphomeOption1000msLowPower": {
+    "source": "7653470e6c813c231cd9c0da1b51fe6858bc81e3bfc831bd14d8d1828d5ffdbb",
+    "translation": "2ae79e51cc13de7c356eb9d768d93ad0d498a93cf1763a862d0e9d21334bb66a",
+    "author": "Xavier Larrea"
+  },
+  "settingIbeaconTxPowerTitle": {
+    "source": "87b6f6a4298629fb960bd37d79785e9faaf8e8b7ab5d140b06ba2c65a802f624",
+    "translation": "e529c12f2b24206c64a46c999bd42e9217a56f31724f0eb2db4e88bf72c24291",
+    "author": "Xavier Larrea"
   }
 }

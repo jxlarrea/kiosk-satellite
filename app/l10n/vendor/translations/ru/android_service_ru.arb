@@ -9,5 +9,6 @@
   "androidServiceLocation": "сообщает местоположение",
   "androidServiceRemote": "обслуживает удалённое администрирование",
   "androidServiceKiosk": "защищает режим киоска",
-  "androidServiceSessions": "поддерживает соединение с Home Assistant"
+  "androidServiceSessions": "поддерживает соединение с Home Assistant",
+  "androidServiceIBeacon": "вещает маяк iBeacon"
 }

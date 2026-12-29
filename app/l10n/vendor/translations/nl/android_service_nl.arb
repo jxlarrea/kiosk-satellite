@@ -9,5 +9,6 @@
   "androidServiceLocation": "locatie doorgeven",
   "androidServiceRemote": "beheer op afstand beschikbaar stellen",
   "androidServiceKiosk": "kioskmodus bewaken",
-  "androidServiceSessions": "Home Assistant verbonden houden"
+  "androidServiceSessions": "Home Assistant verbonden houden",
+  "androidServiceIBeacon": "iBeacon uitzenden"
 }

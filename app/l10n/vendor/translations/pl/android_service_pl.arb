@@ -9,5 +9,6 @@
   "androidServiceLocation": "zgłaszanie lokalizacji",
   "androidServiceRemote": "udostępnianie zdalnej administracji",
   "androidServiceKiosk": "ochrona trybu kiosku",
-  "androidServiceSessions": "utrzymywanie połączenia z Home Assistant"
+  "androidServiceSessions": "utrzymywanie połączenia z Home Assistant",
+  "androidServiceIBeacon": "nadawanie sygnału iBeacon"
 }

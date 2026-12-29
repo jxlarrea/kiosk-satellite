@@ -8,6 +8,7 @@
     <string name="ks_service_rtsp_audio" formatted="false">"audio del micrófono RTSP activado"</string>
     <string name="ks_service_esphome" formatted="false">"atendiendo conexiones de ESPHome"</string>
     <string name="ks_service_bluetooth" formatted="false">"transmitiendo datos de dispositivos Bluetooth"</string>
+    <string name="ks_service_ibeacon" formatted="false">"emitiendo un iBeacon"</string>
     <string name="ks_service_camera" formatted="false">"supervisando la cámara"</string>
     <string name="ks_service_location" formatted="false">"informando la ubicación"</string>
     <string name="ks_service_remote" formatted="false">"atendiendo la administración remota"</string>

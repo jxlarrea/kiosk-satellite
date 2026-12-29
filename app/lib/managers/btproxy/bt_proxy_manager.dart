@@ -5,6 +5,8 @@ import 'dart:math' show Random;
 
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart'
+    show AppLifecycleState, WidgetsBinding, WidgetsBindingObserver;
 import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
 
@@ -14,6 +16,7 @@ import '../../core/manager.dart';
 import '../device/wifi_mac.dart';
 import '../settings/definitions.dart' as defs;
 import '../settings/settings_manager.dart';
+import '../wake_word/system_permissions.dart';
 import 'ble_identity.dart';
 import 'esp_entities.dart';
 import 'node_name.dart';
@@ -82,7 +85,7 @@ class BleSupport {
   return (data: data, typed: typed);
 }
 
-class BtProxyManager extends Manager {
+class BtProxyManager extends Manager with WidgetsBindingObserver {
   BtProxyManager(super.bus, super.commands, super.log, this._settings);
 
   final SettingsManager _settings;
@@ -95,11 +98,22 @@ class BtProxyManager extends Manager {
   final Set<String> _activeVoiceReasons = {};
   bool _esphomePaused = false;
   bool _scanPaused = false;
+  bool _beaconPaused = false;
+  Future<void> _ibeaconTransition = Future.value();
+  Timer? _ibeaconRetry;
+  String _liveIBeaconUuid = '';
+  bool _ibeaconActive = false;
+  String? _ibeaconError;
+  BleSupport? _ibeaconSupport;
+
+  bool get ibeaconKnownUnsupported => _ibeaconSupport?.supported == false;
+  String? get ibeaconHint => _ibeaconSupport?.hint;
   StreamSubscription<ShizukuStateChanged>? _shizukuSub;
   StreamSubscription<DeviceOwnerChanged>? _ownerSub;
   StreamSubscription<DeviceSensorAppeared>? _sensorSub;
   StreamSubscription<CamerasChanged>? _camerasSub;
   StreamSubscription<HaEventRequested>? _eventSub;
+  StreamSubscription<RemoteStatusChanged>? _remoteStatusSub;
   Timer? _restartDebounce;
   Future<void> _transition = Future.value();
   String _appVersion = '0';
@@ -263,6 +277,9 @@ class BtProxyManager extends Manager {
 
   @override
   Future<void> init() async {
+    try {
+      WidgetsBinding.instance.addObserver(this);
+    } catch (_) {}
     _ouiMigration = Timer(
       const Duration(minutes: 1),
       () => unawaited(_ouiCache()),
@@ -460,6 +477,22 @@ class BtProxyManager extends Manager {
         unawaited(_guardBleSupport());
         return;
       }
+      if (e.key.startsWith('ibeacon.')) {
+        if (e.key == defs.ibeaconEnabled.key &&
+            ibeaconKnownUnsupported &&
+            _settings.get(defs.ibeaconEnabled)) {
+          unawaited(_guardIBeaconSupport());
+          return;
+        }
+        if (e.key == defs.ibeaconUuid.key &&
+            _ibeaconActive &&
+            defs.normalizeIBeaconUuid(_settings.get(defs.ibeaconUuid)) ==
+                _liveIBeaconUuid) {
+          return;
+        }
+        syncIBeacon();
+        return;
+      }
       if (!e.key.startsWith('btproxy.') &&
           !e.key.startsWith('esphome.') &&
           !catalogKeys.contains(e.key) &&
@@ -585,6 +618,42 @@ class BtProxyManager extends Manager {
         handler: (_) async => CommandResult.ok((await bleSupport()).toJson()),
       ),
     );
+    commands.register(
+      Command(
+        name: 'getIBeaconSupport',
+        description:
+            'Whether this device can broadcast Bluetooth LE iBeacon frames, '
+            'and why not when it cannot',
+        quiet: true,
+        handler: (_) async =>
+            CommandResult.ok((await ibeaconSupport()).toJson()),
+      ),
+    );
+    commands.register(
+      Command(
+        name: 'ibeaconStatus',
+        description:
+            'Current iBeacon transmitter state: enabled, advertising, '
+            'paused for Battery Saver Mode and any active error',
+        quiet: true,
+        handler: (_) async {
+          try {
+            final raw = await _channel.invokeMethod<Map>('ibeaconStatus');
+            if (raw != null) {
+              return CommandResult.ok(Map<String, Object?>.from(raw));
+            }
+          } catch (_) {}
+          return CommandResult.ok({
+            'enabled': _settings.get(defs.ibeaconEnabled),
+            'advertising': _ibeaconActive && _ibeaconError == null,
+            'paused': _settings.get(defs.ibeaconEnabled) && _beaconPaused,
+            'unsupported': ibeaconKnownUnsupported,
+            if (ibeaconHint != null) 'hint': ibeaconHint,
+            if (_ibeaconError != null) 'error': _ibeaconError,
+          });
+        },
+      ),
+    );
     _voiceInteractionSub = bus.on<VoiceInteractionChanged>().listen((e) {
       if (e.active) {
         _activeVoiceReasons.add(e.reason);
@@ -596,6 +665,17 @@ class BtProxyManager extends Manager {
     _batterySaverSub = bus.on<BatterySaverChanged>().listen((_) {
       unawaited(_syncBatterySaver());
     });
+    _remoteStatusSub = bus.on<RemoteStatusChanged>().listen((e) {
+      if (e.topic == 'service' &&
+          _settings.get(defs.ibeaconEnabled) &&
+          _ibeaconError != null) {
+        syncIBeacon();
+      }
+    });
+    _beaconPaused = _settings.batterySaverState.pauseBluetoothBeacon;
+    if (_settings.get(defs.ibeaconEnabled)) {
+      syncIBeacon();
+    }
     if (_settings.get(defs.esphomeEnabled)) {
       if (_settings.batterySaverState.pauseEsphome) {
         _esphomePaused = true;
@@ -610,6 +690,11 @@ class BtProxyManager extends Manager {
 
   Future<void> _syncBatterySaver() async {
     final bs = _settings.batterySaverState;
+    final wantBeaconPaused = bs.pauseBluetoothBeacon;
+    if (wantBeaconPaused != _beaconPaused) {
+      _beaconPaused = wantBeaconPaused;
+      if (_settings.get(defs.ibeaconEnabled)) syncIBeacon();
+    }
     final wantScanPaused = bs.pauseBluetoothScan;
     if (wantScanPaused != _scanPaused) {
       _scanPaused = wantScanPaused;
@@ -740,8 +825,21 @@ class BtProxyManager extends Manager {
   }
 
   @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed &&
+        _settings.get(defs.ibeaconEnabled)) {
+      syncIBeacon();
+    }
+  }
+
+  @override
   Future<void> dispose() async {
+    try {
+      WidgetsBinding.instance.removeObserver(this);
+    } catch (_) {}
     _restartDebounce?.cancel();
+    _ibeaconRetry?.cancel();
+    _ibeaconRetry = null;
     _ouiTimer?.cancel();
     _ouiTimer = null;
     _ouiMigration?.cancel();
@@ -762,6 +860,9 @@ class BtProxyManager extends Manager {
     _camerasSub = null;
     await _eventSub?.cancel();
     _eventSub = null;
+    await _remoteStatusSub?.cancel();
+    _remoteStatusSub = null;
+    await _stopIBeacon();
     await _stop();
   }
 
@@ -989,6 +1090,152 @@ class BtProxyManager extends Manager {
     try {
       await _channel.invokeMethod('stop');
     } catch (_) {}
+  }
+
+  /// Hardware support for BLE peripheral advertising (iBeacon). Only cached
+  /// once the native probe returns `known: true` (adapter on or permanently
+  /// absent), so booting with Bluetooth switched off never mislabels the
+  /// device as incapable of broadcasting.
+  Future<BleSupport> ibeaconSupport() async {
+    if (_ibeaconSupport case final known?) return known;
+    try {
+      final raw = await _channel.invokeMethod<Map<Object?, Object?>>(
+        'ibeaconSupport',
+      );
+      if (raw == null) return BleSupport.unknown;
+      final result = BleSupport(
+        supported: raw['supported'] != false,
+        hint: raw['hint'] as String?,
+      );
+      if (raw['known'] != false) _ibeaconSupport = result;
+      return result;
+    } catch (_) {
+      return BleSupport.unknown;
+    }
+  }
+
+  Future<bool> _guardIBeaconSupport() async {
+    final support = await ibeaconSupport();
+    if (support.supported) return true;
+    if (_settings.get(defs.ibeaconEnabled)) {
+      await _settings.set(defs.ibeaconEnabled, false);
+      final why = support.hint ?? 'Not available on this device.';
+      log.warn(
+        name,
+        'iBeacon kept off: ${why[0].toLowerCase()}${why.substring(1)}',
+      );
+    }
+    return false;
+  }
+
+  /// Re-evaluates and pushes the iBeacon configuration to the native
+  /// advertiser. Called on settings changes, Battery Saver transitions,
+  /// app resume and permission grants.
+  void syncIBeacon() {
+    _ibeaconTransition = _ibeaconTransition.then((_) => _applyIBeacon());
+  }
+
+  Future<void> _applyIBeacon() async {
+    if (!_settings.get(defs.ibeaconEnabled)) {
+      _ibeaconRetry?.cancel();
+      _ibeaconRetry = null;
+      await _stopIBeacon();
+      return;
+    }
+    if (!await _guardIBeaconSupport()) {
+      _ibeaconRetry?.cancel();
+      _ibeaconRetry = null;
+      await _stopIBeacon();
+      return;
+    }
+    var uuid =
+        defs.normalizeIBeaconUuid(_settings.get(defs.ibeaconUuid)) ?? '';
+    if (uuid.isEmpty) {
+      uuid = _generateIBeaconUuid();
+      _liveIBeaconUuid = uuid;
+      _ibeaconActive = true;
+      await _settings.set(defs.ibeaconUuid, uuid);
+    } else {
+      _liveIBeaconUuid = uuid;
+    }
+    final major = _settings.get(defs.ibeaconMajor).round().clamp(0, 65535);
+    final minor = _settings.get(defs.ibeaconMinor).round().clamp(0, 65535);
+    final measured = _settings
+        .get(defs.ibeaconMeasuredPower)
+        .round()
+        .clamp(-100, 0);
+    final interval = _settings.get(defs.ibeaconInterval);
+    final txPower = _settings.get(defs.ibeaconTxPower);
+    final paused = _settings.batterySaverState.pauseBluetoothBeacon;
+    if (!paused) {
+      await SystemPermissions.syncAdvertiseGroupIfHeld();
+    }
+    try {
+      final raw = await _channel.invokeMethod<Map<Object?, Object?>>(
+        'ibeaconConfigure',
+        {
+          'enabled': true,
+          'uuid': uuid,
+          'major': major,
+          'minor': minor,
+          'measuredPower': measured,
+          'interval': interval,
+          'txPower': txPower,
+          'batterySaverPaused': paused,
+        },
+      );
+      if (raw != null && raw['unsupported'] == true) {
+        _ibeaconSupport = BleSupport(
+          supported: false,
+          hint: raw['hint'] as String?,
+        );
+        _ibeaconActive = false;
+        _ibeaconError = null;
+        _ibeaconRetry?.cancel();
+        _ibeaconRetry = null;
+        await _guardIBeaconSupport();
+        return;
+      }
+      _ibeaconActive = !paused;
+      _ibeaconError = raw?['error'] as String?;
+    } catch (e) {
+      _ibeaconActive = false;
+      _ibeaconError = e is PlatformException ? (e.message ?? '$e') : '$e';
+      log.warn(name, 'iBeacon configure failed: $e');
+    }
+    if (_ibeaconError != null && !paused) {
+      _ibeaconRetry ??= Timer.periodic(
+        const Duration(seconds: 15),
+        (_) => syncIBeacon(),
+      );
+    } else {
+      _ibeaconRetry?.cancel();
+      _ibeaconRetry = null;
+    }
+    bus.publish(const RemoteStatusChanged('bluetooth'));
+  }
+
+  Future<void> _stopIBeacon() async {
+    final hadState = _ibeaconActive || _ibeaconError != null;
+    _ibeaconActive = false;
+    _ibeaconError = null;
+    if (!hadState) return;
+    try {
+      await _channel.invokeMethod('ibeaconConfigure', {'enabled': false});
+    } catch (_) {}
+    bus.publish(const RemoteStatusChanged('bluetooth'));
+  }
+
+  String _generateIBeaconUuid() {
+    final rng = Random.secure();
+    final bytes = List<int>.generate(16, (_) => rng.nextInt(256));
+    bytes[6] = (bytes[6] & 0x0f) | 0x40;
+    bytes[8] = (bytes[8] & 0x3f) | 0x80;
+    String hex(int b) => b.toRadixString(16).padLeft(2, '0');
+    final h = [for (final b in bytes) hex(b)].join();
+    return '${h.substring(0, 8)}-${h.substring(8, 12)}-'
+        '${h.substring(12, 16)}-${h.substring(16, 20)}-'
+        '${h.substring(20, 32)}';
   }
 
   /// 32 random bytes, base64: exactly the shape ESPHome's own key generator

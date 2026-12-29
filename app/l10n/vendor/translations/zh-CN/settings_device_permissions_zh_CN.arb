@@ -65,5 +65,8 @@
   "deviceUsageAccessAdb": "此设备没有对应的设置页面。请通过 adb 授权：adb shell appops set me.jxl.kiosk_satellite GET_USAGE_STATS allow",
   "deviceNotificationAccessAdb": "此设备没有对应的设置页面。请通过 adb 授权：adb shell cmd notification allow_listener me.jxl.kiosk_satellite/.MediaSessionListener",
   "deviceAdminAdb": "此设备没有对应的设置页面。请通过 adb 授权：adb shell dpm set-active-admin me.jxl.kiosk_satellite/.KioskAdminReceiver",
-  "deviceUiGuardAdb": "此设备没有对应的设置页面。请通过 adb 授权：adb shell settings put secure enabled_accessibility_services me.jxl.kiosk_satellite/me.jxl.kiosk_satellite.KioskAccessibilityService"
+  "deviceUiGuardAdb": "此设备没有对应的设置页面。请通过 adb 授权：adb shell settings put secure enabled_accessibility_services me.jxl.kiosk_satellite/me.jxl.kiosk_satellite.KioskAccessibilityService",
+  "deviceIBeaconHeld": "允许发送低功耗蓝牙 iBeacon 广播。",
+  "deviceIBeaconMissing": "iBeacon 已开启，但无法广播。",
+  "deviceIBeaconIdle": "iBeacon 广播需要此权限。"
 }

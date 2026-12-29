@@ -8,6 +8,7 @@
     <string name="ks_service_rtsp_audio" formatted="false">"zvok mikrofona RTSP je omogočen"</string>
     <string name="ks_service_esphome" formatted="false">"deluje kot strežnik ESPHome"</string>
     <string name="ks_service_bluetooth" formatted="false">"posreduje podatke naprav Bluetooth"</string>
+    <string name="ks_service_ibeacon" formatted="false">"oddaja signal iBeacon"</string>
     <string name="ks_service_camera" formatted="false">"spremlja kamero"</string>
     <string name="ks_service_location" formatted="false">"sporoča lokacijo"</string>
     <string name="ks_service_remote" formatted="false">"omogoča oddaljeno skrbništvo"</string>

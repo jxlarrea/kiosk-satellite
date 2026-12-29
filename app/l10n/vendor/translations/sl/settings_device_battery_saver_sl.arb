@@ -33,5 +33,7 @@
   "deviceBatterySaverPausedHelp": "Začasno ustavljeno, dokler je naprava priključena na napajanje in raven baterije dosega vsaj najnižjo nastavljeno raven.",
   "deviceBatterySaverGuide": "Vodnik za način varčevanja z baterijo",
   "deviceBatterySaverGuideHelp": "Preberite, kako zaklepi in možnosti delovanja v ozadju delujejo v napravah z Androidom različnih proizvajalcev.",
-  "deviceLockReleasedByBatterySaver": "Izklopljeno: sprostil ga je način varčevanja z baterijo."
+  "deviceLockReleasedByBatterySaver": "Izklopljeno: sprostil ga je način varčevanja z baterijo.",
+  "settingBatterySaverBluetoothBeaconTitle": "Oddajnik Bluetooth",
+  "settingBatterySaverBluetoothBeaconDescription": "Ko je zaslon izklopljen, začasno ustavi oddajanje signala iBeacon. Bližnji posredniki in telefoni tega oddajnika ne zaznajo, dokler se zaslon ne vklopi."
 }

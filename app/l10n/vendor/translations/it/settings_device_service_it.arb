@@ -49,5 +49,7 @@
   "deviceReasonPersonHelp": "Continua a leggere il sensore di persone del dispositivo quando è in primo piano un'altra app.",
   "deviceReasonCameraHelp": "Mantiene utilizzabile la fotocamera dopo lo spegnimento dello schermo, per il rilevamento del movimento e dei volti.",
   "deviceServiceStopped": "Arrestato: {error}",
-  "deviceServiceRunning": "In esecuzione da {uptime}."
+  "deviceServiceRunning": "In esecuzione da {uptime}.",
+  "deviceReasonIBeacon": "iBeacon",
+  "deviceReasonIBeaconHelp": "Mantiene attiva la trasmissione Bluetooth LE iBeacon mentre l'app non è sullo schermo."
 }

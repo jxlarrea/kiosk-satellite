@@ -8,6 +8,7 @@
     <string name="ks_service_rtsp_audio" formatted="false">"RTSP mikrofonhang engedélyezve"</string>
     <string name="ks_service_esphome" formatted="false">"ESPHome kiszolgálása"</string>
     <string name="ks_service_bluetooth" formatted="false">"Bluetooth-eszközök továbbítása"</string>
+    <string name="ks_service_ibeacon" formatted="false">"iBeacon sugárzása"</string>
     <string name="ks_service_camera" formatted="false">"kamera figyelése"</string>
     <string name="ks_service_location" formatted="false">"helyzet jelentése"</string>
     <string name="ks_service_remote" formatted="false">"távoli adminisztráció kiszolgálása"</string>

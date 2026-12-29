@@ -33,5 +33,7 @@
   "deviceBatterySaverPausedHelp": "Приостановлен при подключении к питанию с уровнем заряда не ниже минимального.",
   "deviceBatterySaverGuide": "Руководство по энергосбережению",
   "deviceBatterySaverGuideHelp": "Узнайте, как каждая блокировка и фоновая опция работает у разных производителей Android.",
-  "deviceLockReleasedByBatterySaver": "Выкл.: освобождено режимом энергосбережения."
+  "deviceLockReleasedByBatterySaver": "Выкл.: освобождено режимом энергосбережения.",
+  "settingBatterySaverBluetoothBeaconTitle": "Маяк Bluetooth",
+  "settingBatterySaverBluetoothBeaconDescription": "Приостанавливает вещание iBeacon при выключенном экране. Ближайшие прокси и телефоны перестают видеть этот маяк до включения экрана."
 }

@@ -1,8 +1,11 @@
+import 'dart:async' show unawaited;
+
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:flutter/services.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 import '../../core/headless.dart';
+import '../../core/lifecycle.dart';
 import '../../core/permissions.dart';
 import '../../core/rom_profile.dart';
 import 'background_listening.dart';
@@ -28,6 +31,7 @@ class SystemPermissions {
     required this.location,
     required this.bluetooth,
     required this.bluetoothPair,
+    this.bluetoothAdvertise = false,
     required this.bluetoothNeedsLocation,
     required this.locationServicesOn,
     required this.deviceAdmin,
@@ -90,6 +94,10 @@ class SystemPermissions {
   /// The 12+ runtime pair alone, for the row that shows it separately
   /// from the location half. Reads true below 12 (install-time grants).
   final bool bluetoothPair;
+
+  /// The 12+ BLUETOOTH_ADVERTISE grant for iBeacon broadcasting. Reads true
+  /// below 12 (install-time grants) and needs no location grant.
+  final bool bluetoothAdvertise;
 
   /// Kept true on every version now that location gates all scanning;
   /// remote admin pages built from this payload choose the row wording
@@ -195,6 +203,41 @@ class SystemPermissions {
         await Permission.bluetoothConnect.isGranted;
   }
 
+  static Future<bool> _bluetoothAdvertiseSatisfied() async {
+    if (await legacyBluetooth()) return true; // install-time grants
+    return await Permission.bluetoothAdvertise.isGranted;
+  }
+
+  static bool _syncedAdvertiseGroup = false;
+
+  /// When an existing install updates to a build that newly declares
+  /// BLUETOOTH_ADVERTISE, Android 12+ keeps BLUETOOTH_ADVERTISE denied even
+  /// when the Nearby devices group (BLUETOOTH_SCAN and BLUETOOTH_CONNECT) was
+  /// already granted until the app requests it once. Requesting it while the
+  /// group is already approved auto-grants silently with no dialog.
+  static Future<void> syncAdvertiseGroupIfHeld() async {
+    if (_syncedAdvertiseGroup) return;
+    try {
+      if (await legacyBluetooth()) {
+        _syncedAdvertiseGroup = true;
+        return;
+      }
+      if (await Permission.bluetoothAdvertise.isGranted) {
+        _syncedAdvertiseGroup = true;
+        return;
+      }
+      if (!await _bluetoothPairSatisfied()) return;
+      if (await RomChannel.hasPermissionService()) {
+        _syncedAdvertiseGroup = true;
+        await RomChannel.grantPermissions(const ['bluetoothAdvertise']);
+        return;
+      }
+      if (Headless.active || !Lifecycle.onScreen) return;
+      _syncedAdvertiseGroup = true;
+      await Permission.bluetoothAdvertise.request();
+    } catch (_) {}
+  }
+
   static Future<bool> _locationGateSatisfied() async =>
       await Permission.locationWhenInUse.isGranted &&
       (await Permission.location.serviceStatus).isEnabled;
@@ -211,6 +254,7 @@ class SystemPermissions {
       await RomChannel.grantPermissions(const [
         'bluetoothScan',
         'bluetoothConnect',
+        'bluetoothAdvertise',
         'location',
       ]);
       if (await _bluetoothPairSatisfied() && await _locationGateSatisfied()) {
@@ -220,9 +264,38 @@ class SystemPermissions {
     if (!await legacyBluetooth()) {
       final scan = await ensureOsPermission(Permission.bluetoothScan);
       final connect = await ensureOsPermission(Permission.bluetoothConnect);
+      unawaited(Permission.bluetoothAdvertise.request());
       if (!scan || !connect) return false;
     }
     return requestLocation();
+  }
+
+  /// Ask only for the Nearby devices runtime grant iBeacon broadcasting needs,
+  /// without asking for Location. Below Android 12 advertising is covered by
+  /// install-time permissions.
+  static Future<bool> requestBluetoothAdvertise() async {
+    if (await RomChannel.hasPermissionService()) {
+      await RomChannel.grantPermissions(const [
+        'bluetoothScan',
+        'bluetoothConnect',
+        'bluetoothAdvertise',
+      ]);
+      if (await _bluetoothAdvertiseSatisfied()) return true;
+    }
+    if (await legacyBluetooth()) return true;
+    final asked = DateTime.now();
+    final outcome = await requestOsPermission(Permission.bluetoothAdvertise);
+    if (await Permission.bluetoothAdvertise.isGranted) {
+      await Permission.bluetoothConnect.request();
+      unawaited(Permission.bluetoothScan.request());
+      return true;
+    }
+    final instant =
+        DateTime.now().difference(asked) < const Duration(milliseconds: 800);
+    if ((outcome == PermissionOutcome.blocked || instant) && !Headless.active) {
+      await openOsAppSettings();
+    }
+    return false;
   }
 
   /// The location half on its own: the grant, then the OS location
@@ -292,6 +365,7 @@ class SystemPermissions {
   }
 
   static Future<SystemPermissions> read() async {
+    await syncAdvertiseGroupIfHeld();
     final location = await Permission.locationWhenInUse.isGranted;
     final caps = await _capabilities();
     final romGrant = await RomChannel.hasPermissionService();
@@ -313,6 +387,7 @@ class SystemPermissions {
       bluetooth:
           await _bluetoothPairSatisfied() && await _locationGateSatisfied(),
       bluetoothPair: await _bluetoothPairSatisfied(),
+      bluetoothAdvertise: await _bluetoothAdvertiseSatisfied(),
       bluetoothNeedsLocation: true,
       locationServicesOn: (await Permission.location.serviceStatus).isEnabled,
       deviceAdmin: await BackgroundListening.isScreenOffAvailable(),
@@ -366,6 +441,7 @@ class SystemPermissions {
     'locationApproximate': locationApproximate,
     'bluetooth': bluetooth,
     'bluetoothPair': bluetoothPair,
+    'bluetoothAdvertise': bluetoothAdvertise,
     'bluetoothNeedsLocation': bluetoothNeedsLocation,
     'locationServicesOn': locationServicesOn,
     'deviceAdmin': deviceAdmin,

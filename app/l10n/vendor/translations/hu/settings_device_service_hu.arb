@@ -49,5 +49,7 @@
   "deviceReasonPersonHelp": "Másik alkalmazás előtérben létekor is olvassa az eszköz személyérzékelőjét.",
   "deviceReasonCameraHelp": "A panel kikapcsolása után is használhatóvá tartja a kamerát a mozgás- és arcfelismeréshez.",
   "deviceServiceStopped": "Leállítva: {error}",
-  "deviceServiceRunning": "Futási idő: {uptime}."
+  "deviceServiceRunning": "Futási idő: {uptime}.",
+  "deviceReasonIBeacon": "iBeacon",
+  "deviceReasonIBeaconHelp": "Folyamatosan futtatja a Bluetooth LE iBeacon sugárzást, amíg az alkalmazás nincs a képernyőn."
 }

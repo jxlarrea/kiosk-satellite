@@ -169,7 +169,12 @@ export function renderServicePage(panel) {
       deviceText('The Bluetooth proxy can scan for nearby devices.'),
       deviceText('The Bluetooth proxy is switched on and cannot scan.'),
       deviceText('Needed by the Bluetooth proxy to scan for devices.'),
-      ['bluetoothScan', 'bluetoothConnect']),
+      ['bluetoothScan', 'bluetoothConnect', 'bluetoothAdvertise']),
+    bluetoothAdvertise: permRow(deviceText('Nearby devices'),
+      deviceText('Allows Bluetooth LE iBeacon broadcasts.'),
+      deviceText('iBeacon is switched on and cannot broadcast.'),
+      deviceText('Needed by iBeacon to broadcast.'),
+      ['bluetoothAdvertise']),
   };
   // Always: the three the service needs whatever runs. The feature rows
   // only appear while their feature is one of the reasons.
@@ -190,6 +195,9 @@ export function renderServicePage(panel) {
     for (const [k, reason] of Object.entries(FEATURE)) {
       if (reasonIds.has(reason)) permCard.appendChild(ROWS[k]);
     }
+    if (reasonIds.has('ibeacon') && !reasonIds.has('bluetooth')) {
+      permCard.appendChild(ROWS.bluetoothAdvertise);
+    }
   };
 
   // Returns whether every row now reads granted, for the button polls.
@@ -202,8 +210,11 @@ export function renderServicePage(panel) {
     let all = true;
     for (const [k, row] of Object.entries(ROWS)) {
       if (!row.isConnected) continue;
-      const granted = p[k] === true;
-      row._render(granted, grants[k] === true, !granted && ADB[k] && p[ADB[k][0]] === false ? ADB[k][1] : null);
+      const granted = k === 'bluetooth' && reasonIds.has('ibeacon') && p.bluetoothAdvertise !== undefined
+        ? (p.bluetooth === true && p.bluetoothAdvertise === true)
+        : p[k] === true;
+      row._render(granted, grants[k] === true || (k === 'bluetooth' && grants.bluetoothAdvertise === true),
+        !granted && ADB[k] && p[ADB[k][0]] === false ? ADB[k][1] : null);
       if (!granted) all = false;
     }
     return all;

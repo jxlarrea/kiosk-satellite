@@ -49,5 +49,7 @@
   "deviceReasonPersonHelp": "Nadaljuje branje senzorja osebe v napravi, ko je v ospredju druga aplikacija.",
   "deviceReasonCameraHelp": "Omogoča uporabo kamere za zaznavanje gibanja in obraza tudi po izklopu zaslona.",
   "deviceServiceStopped": "Ustavljeno: {error}",
-  "deviceServiceRunning": "Deluje že {uptime}."
+  "deviceServiceRunning": "Deluje že {uptime}.",
+  "deviceReasonIBeacon": "iBeacon",
+  "deviceReasonIBeaconHelp": "Ohranja oddajanje signala Bluetooth LE iBeacon, ko aplikacija ni prikazana na zaslonu."
 }

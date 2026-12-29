@@ -65,5 +65,8 @@
   "deviceUsageAccessAdb": "Cet appareil n'a pas d'écran de paramètres pour cela. Accordez-la via adb : adb shell appops set me.jxl.kiosk_satellite GET_USAGE_STATS allow",
   "deviceNotificationAccessAdb": "Cet appareil n'a pas d'écran de paramètres pour cela. Accordez-la via adb : adb shell cmd notification allow_listener me.jxl.kiosk_satellite/.MediaSessionListener",
   "deviceAdminAdb": "Cet appareil n'a pas d'écran de paramètres pour cela. Accordez-la via adb : adb shell dpm set-active-admin me.jxl.kiosk_satellite/.KioskAdminReceiver",
-  "deviceUiGuardAdb": "Cet appareil n'a pas d'écran de paramètres pour cela. Accordez-la via adb : adb shell settings put secure enabled_accessibility_services me.jxl.kiosk_satellite/me.jxl.kiosk_satellite.KioskAccessibilityService"
+  "deviceUiGuardAdb": "Cet appareil n'a pas d'écran de paramètres pour cela. Accordez-la via adb : adb shell settings put secure enabled_accessibility_services me.jxl.kiosk_satellite/me.jxl.kiosk_satellite.KioskAccessibilityService",
+  "deviceIBeaconHeld": "Autorise la diffusion de balises iBeacon en Bluetooth LE.",
+  "deviceIBeaconMissing": "iBeacon est activé et ne peut pas émettre.",
+  "deviceIBeaconIdle": "Nécessaire à iBeacon pour émettre."
 }

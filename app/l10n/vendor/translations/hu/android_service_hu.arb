@@ -9,5 +9,6 @@
   "androidServiceLocation": "helyzet jelentése",
   "androidServiceRemote": "távoli adminisztráció kiszolgálása",
   "androidServiceKiosk": "kioszk mód őrzése",
-  "androidServiceSessions": "Home Assistant kapcsolat fenntartása"
+  "androidServiceSessions": "Home Assistant kapcsolat fenntartása",
+  "androidServiceIBeacon": "iBeacon sugárzása"
 }

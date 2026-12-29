@@ -26,7 +26,7 @@ def field(block,name):
     m=re.search(r'\b'+name+r':\s*((?:'+STR+r'\s*)+),',block)
     return ''.join(ast.literal_eval(v) for v in re.findall(STR,m[1])) if m else None
 settings=[dict(key='ui.language',value='es',type='string',category='Device',hidden=True)]
-values={'btproxy.key':'Original+Key==','btproxy.scan_duty':'balanced','btproxy.nearby_sort':'last_seen','btproxy.min_connect_rssi':'-80','notifications.chime_file':'Connected.mp3','announcements.chime_file':'Connected.mp3','announcements.tts_engine':'','esphome.node_name':'test-tablet','esphome.excluded_entities':'[]','location.interval':60}
+values={'btproxy.key':'Original+Key==','btproxy.scan_duty':'balanced','btproxy.nearby_sort':'last_seen','btproxy.min_connect_rssi':'-80','ibeacon.uuid':'e2c56db5-dffb-48d2-b060-d0f5a71096e0','ibeacon.major':1,'ibeacon.minor':2,'ibeacon.interval':'250ms','ibeacon.tx_power':'medium','ibeacon.measured_power':-59,'notifications.chime_file':'Connected.mp3','announcements.chime_file':'Connected.mp3','announcements.tts_engine':'','esphome.node_name':'test-tablet','esphome.excluded_entities':'[]','location.interval':60}
 for block in re.findall(r'const \w+ = SettingDef<[^>]+>\((.*?)\n\);',(APP/'lib/managers/settings/definitions.dart').read_text(),re.S):
     if field(block,'category')!='ESPHome':continue
     key=field(block,'key');kind=re.search(r'type: SettingType\.(\w+)',block)[1]
@@ -37,11 +37,11 @@ for block in re.findall(r'const \w+ = SettingDef<[^>]+>\((.*?)\n\);',(APP/'lib/m
     if key in placeholders:s.update(placeholderMessageId=placeholders[key])
     if key in options:s.update(options=list(options[key]),optionLabels={v:english[k] for v,k in options[key].items()},optionMessageIds=options[key])
     for prop in ['min','max','step']:
-        m=re.search(r'\b'+prop+r': ([\d.]+)',block)
+        m=re.search(r'\b'+prop+r': (-?[\d.]+)',block)
         if m:s[prop]=float(m[1])
     settings.append(s)
-perms=dict(bluetooth=True,bluetoothPair=True,location=True,locationServicesOn=True)
-ble=dict(supported=True);gps=dict(supported=True);adapter=dict(on=True)
+perms=dict(bluetooth=True,bluetoothPair=True,bluetoothAdvertise=True,location=True,locationServicesOn=True)
+ble=dict(supported=True);ibeacon_sup=dict(supported=True);gps=dict(supported=True);adapter=dict(on=True)
 fix=dict(enabled=True,fix=dict(latitude=45.5019,longitude=-73.5674,accuracy=8,time=int(time.time()*1000)-10000))
 devices=[dict(mac='AA:BB:CC:DD:EE:01',identity='Unknown device',name='Unknown device',rssi=-50,connected=True,last_seen=time.strftime('%Y-%m-%dT%H:%M:%SZ',time.gmtime())),dict(mac='AA:BB:CC:DD:EE:02',identity='Unknown device',rotating=True,rssi=-85,last_seen=time.strftime('%Y-%m-%dT%H:%M:%SZ',time.gmtime())),dict(mac='AA:BB:CC:DD:EE:03',identity='Acme <b> device',vendor='Acme <b>',rssi=-70,last_seen=time.strftime('%Y-%m-%dT%H:%M:%SZ',time.gmtime()))]
 engines=[dict(entity_id='tts.original',name='First available'),dict(entity_id='tts.raw',name='<b>Original engine</b>')]
@@ -53,14 +53,14 @@ def api(route):
     if path=='settings':
         if route.request.method=='GET':
             settings_reads+=1
-            return route.fulfill(json=dict(settings=settings,subpageHints={'Notifications':'Transparency, blur, notification sound, test notification','Announcements':'Spoken announcements from Home Assistant','GPS Sensor':'Expose GPS sensor data to Home Assistant','Bluetooth Proxy':'Relay nearby Bluetooth devices to Home Assistant'}))
+            return route.fulfill(json=dict(settings=settings,subpageHints={'Notifications':'Transparency, blur, notification sound, test notification','Announcements':'Spoken announcements from Home Assistant','GPS Sensor':'Expose GPS sensor data to Home Assistant','Bluetooth Proxy':'Relay nearby Bluetooth devices to Home Assistant','iBeacon':'Broadcast a Bluetooth LE iBeacon for room presence and proxy calibration'}))
         data=route.request.post_data_json;writes.append(copy.deepcopy(data))
         for key,value in data.items():next(s for s in settings if s['key']==key)['value']=value
         return route.fulfill(json=dict(ok=True))
     name=path.removeprefix('commands/');params=route.request.post_data_json or {};commands.append((name,params))
     if name in('announcementTtsEngines','haListEntities') and tts_fail:return route.fulfill(json=dict(ok=False,error='RAW unavailable'))
-    if name=='requestOsPermissions':perms.update(bluetooth=True,bluetoothPair=True,location=True,locationServicesOn=True)
-    data={'getBleSupport':ble,'getLocationSupport':gps,'getLocation':fix,'bluetoothAdapterOn':adapter,'getSystemPermissions':perms,'btProxyNearby':dict(devices=devices),'esphomeStatus':dict(connectionSlots=3),'listNotificationSounds':dict(sounds=['Connected.mp3','Other.wav']),'announcementTtsEngines':engines,'haListEntities':[dict(e,domain='tts') for e in engines],'getAudioDevices':dict(inputs=[],outputs=[]),'hasDeviceCamera':False}.get(name,{})
+    if name=='requestOsPermissions':perms.update(bluetooth=True,bluetoothPair=True,bluetoothAdvertise=True,location=True,locationServicesOn=True)
+    data={'getBleSupport':ble,'getIBeaconSupport':ibeacon_sup,'ibeaconStatus':dict(enabled=True,advertising=True),'getLocationSupport':gps,'getLocation':fix,'bluetoothAdapterOn':adapter,'getSystemPermissions':perms,'btProxyNearby':dict(devices=devices),'esphomeStatus':dict(connectionSlots=3),'listNotificationSounds':dict(sounds=['Connected.mp3','Other.wav']),'announcementTtsEngines':engines,'haListEntities':[dict(e,domain='tts') for e in engines],'getAudioDevices':dict(inputs=[],outputs=[]),'hasDeviceCamera':False}.get(name,{})
     route.fulfill(json=dict(ok=True,data=data))
 
 class Handler(SimpleHTTPRequestHandler):
@@ -142,7 +142,7 @@ try:
         expect(root.locator('.location-note')).to_have_text(label(gps['hint']))
         expect(root.locator('[data-key="location.enabled"] input')).to_be_disabled()
         page.set_viewport_size(dict(width=390,height=900))
-        for path in ['bluetooth-proxy','notifications','announcements','gps-sensor']:
+        for path in ['bluetooth-proxy','ibeacon','notifications','announcements','gps-sensor']:
             show(path);assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),path
         assert settings_reads==1,settings_reads
         assert not errors,errors

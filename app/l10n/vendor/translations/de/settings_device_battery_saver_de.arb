@@ -33,5 +33,7 @@
   "deviceBatterySaverPausedHelp": "Pausiert, solange das Gerät am Netzteil hängt und mindestens den minimalen Akkustand hat.",
   "deviceBatterySaverGuide": "Anleitung zum Energiesparmodus",
   "deviceBatterySaverGuideHelp": "Nachlesen, wie sich die einzelnen Sperren und Hintergrundoptionen bei verschiedenen Android-Herstellern verhalten.",
-  "deviceLockReleasedByBatterySaver": "Aus: durch den Energiesparmodus freigegeben."
+  "deviceLockReleasedByBatterySaver": "Aus: durch den Energiesparmodus freigegeben.",
+  "settingBatterySaverBluetoothBeaconTitle": "Bluetooth-Beacon",
+  "settingBatterySaverBluetoothBeaconDescription": "Pausiert die iBeacon-Aussendung bei ausgeschaltetem Bildschirm. Proxys und Telefone in der Nähe empfangen diesen Beacon erst wieder, wenn der Bildschirm angeht."
 }

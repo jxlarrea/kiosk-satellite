@@ -94,6 +94,7 @@ class ServiceManager extends Manager {
     'esphome.enabled',
     'esphome.entities',
     'btproxy.enabled',
+    'ibeacon.enabled',
     'location.enabled',
     'person.sensor',
     'screensaver.dismiss_on_person',
@@ -191,6 +192,13 @@ class ServiceManager extends Manager {
           'Bluetooth proxy',
           'Keeps Bluetooth scanning running while the app is not on screen.',
         ),
+      if (s.get(defs.ibeaconEnabled) && !bs.pauseBluetoothBeacon)
+        const ServiceReason(
+          'ibeacon',
+          'iBeacon',
+          'Keeps Bluetooth LE iBeacon broadcasts running while the app is '
+              'not on screen.',
+        ),
       if (s.get(defs.esphomeEnabled) &&
           s.get(defs.esphomeEntities) &&
           s.get(defs.locationEnabled) &&
@@ -270,6 +278,7 @@ class ServiceManager extends Manager {
           _keepsMicrophone,
       'camera': ids.contains('camera'),
       'bluetooth': ids.contains('bluetooth'),
+      'bluetoothAdvertise': ids.contains('ibeacon'),
     };
   }
 

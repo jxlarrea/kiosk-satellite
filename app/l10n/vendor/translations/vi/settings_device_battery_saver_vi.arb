@@ -33,5 +33,7 @@
   "deviceBatterySaverPausedHelp": "Tạm dừng khi đang cắm nguồn đạt từ mức pin tối thiểu trở lên.",
   "deviceBatterySaverGuide": "Hướng dẫn chế độ tiết kiệm pin",
   "deviceBatterySaverGuideHelp": "Xem cách từng khóa và tùy chọn nền hoạt động trên các hãng Android khác nhau.",
-  "deviceLockReleasedByBatterySaver": "Tắt: đã giải phóng bởi chế độ tiết kiệm pin."
+  "deviceLockReleasedByBatterySaver": "Tắt: đã giải phóng bởi chế độ tiết kiệm pin.",
+  "settingBatterySaverBluetoothBeaconTitle": "Beacon Bluetooth",
+  "settingBatterySaverBluetoothBeaconDescription": "Tạm dừng phát iBeacon khi tắt màn hình. Các proxy và điện thoại ở gần sẽ ngừng nhận tín hiệu beacon này cho đến khi màn hình bật lại."
 }

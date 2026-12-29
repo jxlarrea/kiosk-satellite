@@ -33,5 +33,7 @@
   "deviceBatterySaverPausedHelp": "Szünetel csatlakoztatott tápellátás mellett, a minimális akkumulátorszint elérésekor vagy afelett.",
   "deviceBatterySaverGuide": "Útmutató az akkumulátorkímélő módhoz",
   "deviceBatterySaverGuideHelp": "Olvasd el, hogyan viselkedik az egyes zárak és háttérbeállítások az Android-gyártóknál.",
-  "deviceLockReleasedByBatterySaver": "Ki: az akkumulátorkímélő mód feloldotta."
+  "deviceLockReleasedByBatterySaver": "Ki: az akkumulátorkímélő mód feloldotta.",
+  "settingBatterySaverBluetoothBeaconTitle": "Bluetooth-jeladó",
+  "settingBatterySaverBluetoothBeaconDescription": "Az iBeacon sugárzásának szüneteltetése, amíg a képernyő ki van kapcsolva. A közeli proxyk és telefonok nem érzékelik ezt a jeladót, amíg a képernyő be nem kapcsol."
 }
