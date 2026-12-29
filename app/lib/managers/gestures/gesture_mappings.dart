@@ -200,9 +200,14 @@ String describeGestureTrigger(Map<String, Object?> trigger) {
       return '${trigger['claps']} claps';
     case 'fingers':
       final n = (trigger['fingers'] as num? ?? 5).toInt();
-      return n == 5
-          ? 'Show an open hand'
-          : 'Show $n finger${n == 1 ? '' : 's'}';
+      final looking = trigger['looking'] == true;
+      if (n == 5) {
+        return looking
+            ? 'Show an open hand while looking'
+            : 'Show an open hand';
+      }
+      final base = 'Show $n finger${n == 1 ? '' : 's'}';
+      return looking ? '$base while looking' : base;
     case 'plugin':
       return describePluginTrigger(trigger);
     case 'button':
@@ -268,6 +273,14 @@ Set<int> clapTargets(List<GestureMapping> mappings) => {
 /// camera's hand detectors to work (no camera use without one).
 bool hasFingersTrigger(List<GestureMapping> mappings) =>
     mappings.any((m) => m.triggerType == 'fingers');
+
+/// Whether a Show fingers trigger requires someone looking at the kiosk.
+bool gestureRequiresLooking(Map<String, Object?> trigger) =>
+    trigger['type'] == 'fingers' && trigger['looking'] == true;
+
+/// Whether any Show fingers mapping requires someone looking at the kiosk.
+bool hasLookingFingersTrigger(List<GestureMapping> mappings) =>
+    mappings.any((m) => gestureRequiresLooking(m.trigger));
 
 /// The installed plugin's name and the command's title for a plugin action,
 /// or null when the plugin or the command is gone. A plugin action saves

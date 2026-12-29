@@ -335,6 +335,7 @@ class MotionManager extends Manager {
   bool _streamFaces = false;
   bool _streamPreview = false;
   bool _streamPalms = false;
+  bool _streamHandGaze = false;
 
   bool get _wantMotion =>
       _sensorEnabled ||
@@ -393,10 +394,15 @@ class MotionManager extends Manager {
   bool get _handTestWanted =>
       _handTesting && _support.hands && _settings.get(defs.cameraEnabled);
   bool get _wantPalms => (palmEnabled || _handTestWanted) && _screenOn;
+  bool get _palmGazeConfigured => hasLookingFingersTrigger(
+    decodeGestureMappings(_settings.get(defs.gestureMappings)),
+  );
+  bool get _wantHandGaze =>
+      _wantPalms && _support.faces && _palmGazeConfigured;
 
   /// A session that looks for faces or hands looks through Ground Control
   /// when Vision Match is on.
-  bool get _wantRemoteFaces => _remoteFaces && _wantFaces;
+  bool get _wantRemoteFaces => _remoteFaces && (_wantFaces || _wantHandGaze);
   bool get _wantRemoteHands => _remoteHands && _wantPalms;
 
   /// The plugin holding the camera (the SDK's openCamera): the analysis
@@ -656,6 +662,7 @@ class MotionManager extends Manager {
   bool _visionDownSaid = false;
   bool _warnedFaces = false;
   bool _warnedHands = false;
+  bool _warnedHandGaze = false;
 
   /// One log line per leg, the first time a setting asks for a leg the
   /// device cannot run: the switch is disabled on both settings
@@ -686,6 +693,17 @@ class MotionManager extends Manager {
         name,
         'hand detection cannot run here ($hint) so Show fingers '
         'gestures stay idle',
+      );
+    }
+    if (!_support.faces &&
+        !_warnedHandGaze &&
+        cameraOn &&
+        _palmGazeConfigured) {
+      _warnedHandGaze = true;
+      log.warn(
+        name,
+        'face detection cannot run here ($hint) so Show fingers gestures '
+        'that require looking stay idle',
       );
     }
   }
@@ -1142,6 +1160,7 @@ class MotionManager extends Manager {
         (_streamMotion != _wantMotion ||
             _streamFaces != _wantFaces ||
             _streamPalms != _wantPalms ||
+            _streamHandGaze != _wantHandGaze ||
             _streamRemoteFaces != _wantRemoteFaces ||
             _streamRemoteHands != _wantRemoteHands ||
             _streamPreview != _wantPreview ||
@@ -1195,7 +1214,8 @@ class MotionManager extends Manager {
       final motion = _wantMotion;
       final faces = _wantFaces;
       final palms = _wantPalms;
-      final remoteFaces = faces && _remoteFaces;
+      final handGaze = _wantHandGaze;
+      final remoteFaces = (faces || handGaze) && _remoteFaces;
       final remoteHands = palms && _remoteHands;
       final preview = _wantPreview;
       final faceMinWidth = faceMinWidthFor(
@@ -1204,6 +1224,7 @@ class MotionManager extends Manager {
       _streamMotion = motion;
       _streamFaces = faces;
       _streamPalms = palms;
+      _streamHandGaze = handGaze;
       _streamHandsHeld = _handsHeld;
       _streamRemoteFaces = remoteFaces;
       _streamRemoteHands = remoteHands;
@@ -1220,9 +1241,10 @@ class MotionManager extends Manager {
         '${startDelay > 0 ? ' delay=${startDelay}s' : ''}'
         '${faces ? ' faces>=${(faceMinWidth * 100).round()}%' : ''}'
         '${palms ? (_streamHandsHeld ? ' hands held' : ' hands') : ''}'
+        '${handGaze && !faces ? ' hand gaze' : ''}'
         '${remoteFaces ? ' faces on Ground Control' : ''}'
         '${remoteHands ? ' hands on Ground Control' : ''}'
-        '${remoteFaces && _darkLooks ? ' looks in the dark' : ''}'
+        '${faces && remoteFaces && _darkLooks ? ' looks in the dark' : ''}'
         '${preview ? ' preview' : ''}'
         '${_streamEnroll ? ' face capture' : ''}'
         '${plugin == null ? '' : ' plugin ${plugin.width}x${plugin.height}'}'
@@ -1245,10 +1267,11 @@ class MotionManager extends Manager {
             faces: faces,
             faceMinWidth: faceMinWidth,
             fingers: palms,
+            handGaze: handGaze,
             remoteFaces: remoteFaces,
             enroll: _streamEnroll,
             remoteHands: remoteHands,
-            darkLooks: remoteFaces && _darkLooks,
+            darkLooks: faces && remoteFaces && _darkLooks,
             paused: _voiceTurn,
             handsHeld: _streamHandsHeld,
             preview: preview,
@@ -1321,6 +1344,7 @@ class MotionManager extends Manager {
                           hands: tick.palms!,
                           fingers: tick.fingers,
                           fingersUp: tick.fingersUp,
+                          looking: tick.looking,
                         )
                       : null;
                   return;
@@ -1330,6 +1354,7 @@ class MotionManager extends Manager {
                     hands: tick.palms!,
                     fingers: tick.fingers,
                     fingersUp: tick.fingersUp,
+                    looking: tick.looking,
                   ),
                 );
                 return;
@@ -1441,9 +1466,9 @@ class MotionManager extends Manager {
       ),
       deviceName: deviceName,
       want: [if (_streamRemoteFaces) 'face', if (_streamRemoteHands) 'hands'],
-      recognize: _streamRemoteFaces && _recognize,
+      recognize: _streamFaces && _streamRemoteFaces && _recognize,
       onPerson: _inView,
-      light: _streamRemoteFaces && _faceLightOn,
+      light: _streamFaces && _streamRemoteFaces && _faceLightOn,
       onLight: () => unawaited(_lightFace(socket)),
       onReady: (face, hands) {
         _visionRetrySeconds = 5;
@@ -1924,8 +1949,14 @@ typedef PluginCameraClaim = ({int width, int height, String? facing});
 /// largest, the count and which digits are up (thumb, index, middle,
 /// ring, pinky; the thumb only when it counts, on an open hand).
 class HandTestReading {
-  const HandTestReading({required this.hands, this.fingers, this.fingersUp});
+  const HandTestReading({
+    required this.hands,
+    this.fingers,
+    this.fingersUp,
+    this.looking = false,
+  });
   final int hands;
   final int? fingers;
   final List<bool>? fingersUp;
+  final bool looking;
 }

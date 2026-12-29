@@ -163,6 +163,20 @@ try:
         dialog.get_by_role('button',name=translated[json.loads((APP/'l10n/gesture_text.json').read_text())['Delete']],exact=True).click()
         expect(gestures.get_by_text(translated['gestureEmpty'],exact=True)).to_be_visible()
         assert json.loads(settings[1]['value'])==[]
+        # Show fingers gestures offer Only while looking at the kiosk and localize saved rows.
+        page.evaluate("async()=>{window.fingerEditor=(await import('/static/gestures.js')).editGesture({id:'f-4',trigger:{type:'fingers',fingers:4},action:{type:'alarm_stop'}});}")
+        dialog=page.locator('.modal-back').last
+        expect(dialog.get_by_text(translated['gestureRequireLooking'],exact=True)).to_be_visible()
+        expect(dialog.get_by_text(translated['gestureRequireLookingHelp'],exact=True)).to_be_visible()
+        looking_box=dialog.locator('input[type="checkbox"]')
+        expect(looking_box).not_to_be_checked()
+        dialog.locator('label.switch').click()
+        expect(looking_box).to_be_checked()
+        dialog.get_by_role('button',name=translated['commonSave'],exact=True).click()
+        page.wait_for_function('window.fingerEditor.then(v=>v===true)')
+        assert json.loads(writes[-1]['gestures.mappings'])[0]=={'id':'f-4','trigger':{'type':'fingers','fingers':4,'looking':True},'action':{'type':'alarm_stop'}}
+        page.evaluate("async()=>await (await import('/static/gestures.js')).loadGestures()")
+        expect(gestures.get_by_text(translated['gestureDescribeFingersLooking'].replace('{count}','4'),exact=True)).to_be_visible()
         categories=page.evaluate("async()=> (await import('/static/gestures.js')).CATEGORY_TABS")
         assert ['tab-kiosk',['Kiosk']] in categories
         assert ['tab-screenaudio',['Screen & Audio']] in categories

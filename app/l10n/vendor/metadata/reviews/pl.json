@@ -38790,5 +38790,41 @@
     "translation": "03586b9f754dcda5d27ed13aef377a93ddb679f9f44d7c745381ef12736ffe16",
     "author": "Xavier Larrea",
     "ownerAuthored": true
+  },
+  "gestureRequireLookingHelp": {
+    "source": "70191e48732fb287fa4a613b4df879ef80b107f76a2d2aee626520e82549e505",
+    "translation": "9a9dcb0cf711d5345bfc9688129e6cf441bc3be264d99386a5fa641ed07fd589",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "gestureRequireLooking": {
+    "source": "3e0f92dff27e0cfa6175f4c6a02f6b6fb99e685da056e230cba81b634a1c3a62",
+    "translation": "511075dd4c270ef6e894af3775ed3281e9949e5314d216708c446f2b1af49f9f",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "gestureTesterLookAtKiosk": {
+    "source": "50934da164916dec46673b8e9ed626eca4f8ad7d1451dc2724729c88b7ffec75",
+    "translation": "83c196d4acec2c9d01d3c523af3b2fff110be7e77ce3f352dadbc7b162fe7369",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "gestureDescribeOneFingerLooking": {
+    "source": "2b2ab02ea14e994a8063f1e1bd81dfd0a5e4ef097ebe5d9691c7d5d188e1e021",
+    "translation": "8596105aaa5967cb54eb19a4c9e71cc30e17fe2e3f17a38228b660143f7adbbe",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "gestureDescribeFingersLooking": {
+    "source": "e32678f3d66e6d0e5f24fbe5b3e263b15e41fa475315f8178f375bbd3dfb2a84",
+    "translation": "8596105aaa5967cb54eb19a4c9e71cc30e17fe2e3f17a38228b660143f7adbbe",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "gestureDescribeOpenHandLooking": {
+    "source": "4a08e0ad9f8ce0db51fb55cb45a1518783e7aec5b64722ae80cb4700ccb182d1",
+    "translation": "ee4eb2721102f65e20e09bf0247a2dc9ea78cacfd64eb56b40d0a3ab73384d18",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
   }
 }

@@ -16,5 +16,6 @@
   "gestureTesterSearch": "Xem trực tiếp số ngón tay mà camera nhận diện.",
   "gestureHoldConfirmed": "Đã xác nhận nhấn giữ",
   "gestureHoldProgress": "Tiến trình nhấn giữ: {progress}",
-  "gestureTesterHoldDuration": "Thời lượng nhấn giữ: {duration}"
+  "gestureTesterHoldDuration": "Thời lượng nhấn giữ: {duration}",
+  "gestureTesterLookAtKiosk": "Hãy nhìn vào kiosk để kích hoạt cử chỉ này."
 }

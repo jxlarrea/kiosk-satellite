@@ -226,6 +226,7 @@ class _GestureSettingsPanelState extends State<GestureSettingsPanel> {
     var holdMs = (existing?.trigger['holdMs'] as num?)?.toInt() ?? 1500;
     var claps = (existing?.trigger['claps'] as num?)?.toInt() ?? 2;
     var fingerCount = (existing?.trigger['fingers'] as num?)?.toInt() ?? 5;
+    var looking = existing?.trigger['looking'] == true;
     final sequence = [
       for (final s in (existing?.trigger['sequence'] as List?) ?? const [])
         '$s',
@@ -440,6 +441,38 @@ class _GestureSettingsPanelState extends State<GestureSettingsPanel> {
                           ),
                         ),
                       if (type == 'fingers')
+                        SwitchListTile(
+                          contentPadding: EdgeInsets.zero,
+                          title: Text(
+                            gestureText(
+                              context,
+                              'Only while looking at the kiosk',
+                            ),
+                          ),
+                          subtitle: Text(
+                            c.deviceCamera.facesKnownUnsupported
+                                ? gestureText(
+                                    context,
+                                    cameraText(
+                                      context,
+                                      c.deviceCamera.visionHint ??
+                                          'Not available on this device.',
+                                    ),
+                                  )
+                                : gestureText(
+                                    context,
+                                    'Count the hold time only while someone '
+                                    'is looking at the screen.',
+                                  ),
+                          ),
+                          value: looking,
+                          onChanged:
+                              c.deviceCamera.facesKnownUnsupported && !looking
+                              ? null
+                              : (value) =>
+                                    setDialogState(() => looking = value),
+                        ),
+                      if (type == 'fingers')
                         Text(
                           c.deviceCamera.handsKnownUnsupported
                               ? gestureText(
@@ -619,7 +652,10 @@ class _GestureSettingsPanelState extends State<GestureSettingsPanel> {
       if (type == 'corner_hold' || type == 'finger_hold') 'holdMs': holdMs,
       if (type == 'corner_sequence') 'sequence': sequence,
       if (type == 'claps') 'claps': claps,
-      if (type == 'fingers') 'fingers': fingerCount,
+      if (type == 'fingers') ...{
+        'fingers': fingerCount,
+        if (looking) 'looking': true,
+      },
     };
     final mapping = GestureMapping(
       id: existing?.id ?? 'g${DateTime.now().millisecondsSinceEpoch}',

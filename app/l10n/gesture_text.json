@@ -221,5 +221,9 @@
   "Enable a plugin with views in Plugin Manager first.": "gesturePluginViewHelp",
   "Could not load plugin views.": "gesturePluginViewFailed",
   "Close the plugin view": "gesturePluginViewClose",
-  "Toggle the plugin view": "gesturePluginViewToggle"
+  "Toggle the plugin view": "gesturePluginViewToggle",
+  "Show an open hand while looking": "gestureDescribeOpenHandLooking",
+  "Only while looking at the kiosk": "gestureRequireLooking",
+  "Count the hold time only while someone is looking at the screen.": "gestureRequireLookingHelp",
+  "Look at the kiosk to trigger this gesture.": "gestureTesterLookAtKiosk"
 }

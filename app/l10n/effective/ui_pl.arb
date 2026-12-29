@@ -9310,6 +9310,57 @@
     },
     "x-notes": "Keep placeholders unchanged. Supplied names, IDs and values are inserted by the app."
   },
+  "gestureDescribeOpenHandLooking": "Pokaż otwartą dłoń podczas patrzenia",
+  "@gestureDescribeOpenHandLooking": {
+    "context": "Settings > Gestures > Configured gestures",
+    "description": "Trigger label for a Show fingers gesture with an open hand that only runs while someone is looking at the kiosk.",
+    "x-locations": {
+      "device": [
+        "Settings > Gestures > Configured gestures"
+      ],
+      "remoteAdmin": [
+        "Gestures > Configured gestures"
+      ]
+    }
+  },
+  "gestureDescribeOneFingerLooking": "Pokaż palce: {count} podczas patrzenia",
+  "@gestureDescribeOneFingerLooking": {
+    "context": "Settings > Gestures > Configured gestures",
+    "description": "Trigger label for a single-finger Show fingers gesture that only runs while someone is looking at the kiosk.",
+    "x-locations": {
+      "device": [
+        "Settings > Gestures > Configured gestures"
+      ],
+      "remoteAdmin": [
+        "Gestures > Configured gestures"
+      ]
+    },
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    },
+    "x-notes": "Keep placeholders unchanged. Supplied names, IDs and values are inserted by the app."
+  },
+  "gestureDescribeFingersLooking": "Pokaż palce: {count} podczas patrzenia",
+  "@gestureDescribeFingersLooking": {
+    "context": "Settings > Gestures > Configured gestures",
+    "description": "Trigger label for a multi-finger Show fingers gesture that only runs while someone is looking at the kiosk.",
+    "x-locations": {
+      "device": [
+        "Settings > Gestures > Configured gestures"
+      ],
+      "remoteAdmin": [
+        "Gestures > Configured gestures"
+      ]
+    },
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    },
+    "x-notes": "Keep placeholders unchanged. Supplied names, IDs and values are inserted by the app."
+  },
   "gestureTopLeft": "lewy górny",
   "@gestureTopLeft": {
     "context": "Settings > Gestures > Configured gestures",
@@ -9954,6 +10005,16 @@
     },
     "x-notes": "Keep placeholders unchanged. Supplied names, IDs and values are inserted by the app."
   },
+  "gestureTesterLookAtKiosk": "Spójrz na kiosk, aby wywołać ten gest.",
+  "@gestureTesterLookAtKiosk": {
+    "context": "Settings > Gestures > Hand Gesture Tester",
+    "description": "Guidance shown when the matched Show fingers gesture requires someone looking at the kiosk and nobody is currently looking.",
+    "x-locations": {
+      "device": [
+        "Settings > Gestures > Hand Gesture Tester"
+      ]
+    }
+  },
   "gestureNoCount": "Żaden gest nie używa tej liczby palców.",
   "@gestureNoCount": {
     "context": "Settings > Gestures > Hand Gesture Tester",
@@ -10551,6 +10612,32 @@
   "@gestureOpenHand5": {
     "context": "Settings > Gestures > Add gesture",
     "description": "Label or guidance in this section.",
+    "x-locations": {
+      "device": [
+        "Settings > Gestures > Add gesture"
+      ],
+      "remoteAdmin": [
+        "Gestures > Add gesture"
+      ]
+    }
+  },
+  "gestureRequireLooking": "Tylko podczas patrzenia na kiosk",
+  "@gestureRequireLooking": {
+    "context": "Settings > Gestures > Add gesture",
+    "description": "Toggle label on a Show fingers gesture so it only counts its hold time while someone is looking at the kiosk.",
+    "x-locations": {
+      "device": [
+        "Settings > Gestures > Add gesture"
+      ],
+      "remoteAdmin": [
+        "Gestures > Add gesture"
+      ]
+    }
+  },
+  "gestureRequireLookingHelp": "Liczy czas przytrzymania tylko wtedy, gdy ktoś patrzy na ekran.",
+  "@gestureRequireLookingHelp": {
+    "context": "Settings > Gestures > Add gesture",
+    "description": "Help text under Only while looking at the kiosk.",
     "x-locations": {
       "device": [
         "Settings > Gestures > Add gesture"

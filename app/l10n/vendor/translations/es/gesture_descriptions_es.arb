@@ -25,5 +25,8 @@
   "gestureFireEvent": "Emitir evento {value}",
   "gestureDescribeButtonPress": "Pulsar el botón {button}",
   "gestureDescribeButtonDouble": "Pulsar dos veces el botón {button}",
-  "gestureDescribeButtonHold": "Mantener pulsado el botón {button}"
+  "gestureDescribeButtonHold": "Mantener pulsado el botón {button}",
+  "gestureDescribeOpenHandLooking": "Mostrar la mano abierta mirando al kiosko",
+  "gestureDescribeOneFingerLooking": "Mostrar {count} dedo mirando al kiosko",
+  "gestureDescribeFingersLooking": "Mostrar {count} dedos mirando al kiosko"
 }

@@ -9310,6 +9310,57 @@
     },
     "x-notes": "Keep placeholders unchanged. Supplied names, IDs and values are inserted by the app."
   },
+  "gestureDescribeOpenHandLooking": "注视屏幕时张开手掌",
+  "@gestureDescribeOpenHandLooking": {
+    "context": "Settings > Gestures > Configured gestures",
+    "description": "Trigger label for a Show fingers gesture with an open hand that only runs while someone is looking at the kiosk.",
+    "x-locations": {
+      "device": [
+        "Settings > Gestures > Configured gestures"
+      ],
+      "remoteAdmin": [
+        "Gestures > Configured gestures"
+      ]
+    }
+  },
+  "gestureDescribeOneFingerLooking": "注视屏幕时伸出 {count} 根手指",
+  "@gestureDescribeOneFingerLooking": {
+    "context": "Settings > Gestures > Configured gestures",
+    "description": "Trigger label for a single-finger Show fingers gesture that only runs while someone is looking at the kiosk.",
+    "x-locations": {
+      "device": [
+        "Settings > Gestures > Configured gestures"
+      ],
+      "remoteAdmin": [
+        "Gestures > Configured gestures"
+      ]
+    },
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    },
+    "x-notes": "Keep placeholders unchanged. Supplied names, IDs and values are inserted by the app."
+  },
+  "gestureDescribeFingersLooking": "注视屏幕时伸出 {count} 根手指",
+  "@gestureDescribeFingersLooking": {
+    "context": "Settings > Gestures > Configured gestures",
+    "description": "Trigger label for a multi-finger Show fingers gesture that only runs while someone is looking at the kiosk.",
+    "x-locations": {
+      "device": [
+        "Settings > Gestures > Configured gestures"
+      ],
+      "remoteAdmin": [
+        "Gestures > Configured gestures"
+      ]
+    },
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    },
+    "x-notes": "Keep placeholders unchanged. Supplied names, IDs and values are inserted by the app."
+  },
   "gestureTopLeft": "左上",
   "@gestureTopLeft": {
     "context": "Settings > Gestures > Configured gestures",
@@ -9954,6 +10005,16 @@
     },
     "x-notes": "Keep placeholders unchanged. Supplied names, IDs and values are inserted by the app."
   },
+  "gestureTesterLookAtKiosk": "请看向 Kiosk 以触发此手势。",
+  "@gestureTesterLookAtKiosk": {
+    "context": "Settings > Gestures > Hand Gesture Tester",
+    "description": "Guidance shown when the matched Show fingers gesture requires someone looking at the kiosk and nobody is currently looking.",
+    "x-locations": {
+      "device": [
+        "Settings > Gestures > Hand Gesture Tester"
+      ]
+    }
+  },
   "gestureNoCount": "没有手势使用此手指数量。",
   "@gestureNoCount": {
     "context": "Settings > Gestures > Hand Gesture Tester",
@@ -10551,6 +10612,32 @@
   "@gestureOpenHand5": {
     "context": "Settings > Gestures > Add gesture",
     "description": "Label or guidance in this section.",
+    "x-locations": {
+      "device": [
+        "Settings > Gestures > Add gesture"
+      ],
+      "remoteAdmin": [
+        "Gestures > Add gesture"
+      ]
+    }
+  },
+  "gestureRequireLooking": "仅在有人看向 Kiosk 时",
+  "@gestureRequireLooking": {
+    "context": "Settings > Gestures > Add gesture",
+    "description": "Toggle label on a Show fingers gesture so it only counts its hold time while someone is looking at the kiosk.",
+    "x-locations": {
+      "device": [
+        "Settings > Gestures > Add gesture"
+      ],
+      "remoteAdmin": [
+        "Gestures > Add gesture"
+      ]
+    }
+  },
+  "gestureRequireLookingHelp": "仅当有人看向屏幕时才计算保持时长。",
+  "@gestureRequireLookingHelp": {
+    "context": "Settings > Gestures > Add gesture",
+    "description": "Help text under Only while looking at the kiosk.",
     "x-locations": {
       "device": [
         "Settings > Gestures > Add gesture"

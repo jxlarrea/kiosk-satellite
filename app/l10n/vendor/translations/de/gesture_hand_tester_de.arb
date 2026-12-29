@@ -16,5 +16,6 @@
   "gestureTesterSearch": "Zeigt in Echtzeit die Finger an, die von der Kamera erkannt werden.",
   "gestureHoldConfirmed": "Haltedauer erreicht",
   "gestureHoldProgress": "Haltefortschritt: {progress}",
-  "gestureTesterHoldDuration": "Haltedauer: {duration}"
+  "gestureTesterHoldDuration": "Haltedauer: {duration}",
+  "gestureTesterLookAtKiosk": "Schau auf den Kiosk, um diese Geste auszulösen."
 }

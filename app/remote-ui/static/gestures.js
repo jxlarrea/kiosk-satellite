@@ -8,6 +8,7 @@ import {
   cameraIcon,
   cameraListRow,
   cameraSelectField,
+  cameraToggle,
 } from './cameras.js';
 import { api, cmd, state } from './core.js';
 import { applyManagedBanners } from './fleetsync.js';
@@ -131,6 +132,11 @@ export function describeGestureTrigger(trigger) {
     case 'claps': return t('gestureDescribeClaps', {count: trigger.claps});
     case 'fingers': {
       const count = Number(trigger.fingers) || 5;
+      if (trigger.looking === true) {
+        return count === 5
+          ? gestureText('Show an open hand while looking')
+          : t(count === 1 ? 'gestureDescribeOneFingerLooking' : 'gestureDescribeFingersLooking', {count});
+      }
       return count === 5 ? gestureText('Show an open hand') : t(count === 1 ? 'gestureDescribeOneFinger' : 'gestureDescribeFingers', {count});
     }
     case 'plugin': return describePluginTrigger(trigger);
@@ -660,6 +666,7 @@ export async function editGesture(existing) {
   // Show fingers needs a hand runtime this Android version cannot load
   // (issue #331): not offered, though an existing mapping still opens.
   const handsOk = !(state.visionSupport && state.visionSupport.hands === false);
+  const facesOk = !(state.visionSupport && state.visionSupport.faces === false);
   // The buttons are a headless device's, and touch and hands need a screen
   // and a camera.
   const headless = isHeadless();
@@ -703,6 +710,16 @@ export async function editGesture(existing) {
       { value: '3', label: gestureText('3 fingers') }, { value: '4', label: gestureText('4 fingers') },
       { value: '5', label: gestureText('Open hand (5)') }],
     String(Math.min(Math.max(Number(triggerValue.fingers) || 5, 1), 5)));
+  const lookingToggle = cameraToggle(
+    gestureText('Only while looking at the kiosk'),
+    triggerValue.looking === true,
+    facesOk
+      ? gestureText('Count the hold time only while someone is looking at the screen.')
+      : gestureText(cameraText(state.visionSupport.hint || 'Not available on this device.')),
+  );
+  if (!facesOk && triggerValue.looking !== true) {
+    lookingToggle.input.disabled = true;
+  }
   const palmNote = document.createElement('span');
   palmNote.className = 'desc';
   palmNote.textContent = handsOk
@@ -794,7 +811,7 @@ export async function editGesture(existing) {
   }));
 
   body.append(typeSel.wrap, buttonSel.wrap, pressSel.wrap, cornerSel.wrap, tapsSel.wrap, fingersSel.wrap,
-    fingerTapsSel.wrap, clapsSel.wrap, clapsNote, fingerCountSel.wrap,
+    fingerTapsSel.wrap, clapsSel.wrap, clapsNote, fingerCountSel.wrap, lookingToggle.wrap,
     holdWrap, palmNote, pluginSel.wrap, pluginNote, seqWrap, actionRow);
   const update = () => {
     const type = typeSel.select.value;
@@ -809,6 +826,7 @@ export async function editGesture(existing) {
     clapsSel.wrap.style.display = type === 'claps' ? '' : 'none';
     clapsNote.style.display = type === 'claps' ? '' : 'none';
     fingerCountSel.wrap.style.display = type === 'fingers' ? '' : 'none';
+    lookingToggle.wrap.style.display = type === 'fingers' ? '' : 'none';
     palmNote.style.display = type === 'fingers' ? '' : 'none';
     holdWrap.style.display =
       type === 'corner_hold' || type === 'finger_hold' ? '' : 'none';
@@ -845,7 +863,10 @@ export async function editGesture(existing) {
       }
       if (type === 'corner_sequence') trigger.sequence = [...sequence];
       if (type === 'claps') trigger.claps = Number(clapsSel.select.value);
-      if (type === 'fingers') trigger.fingers = Number(fingerCountSel.select.value);
+      if (type === 'fingers') {
+        trigger.fingers = Number(fingerCountSel.select.value);
+        if (lookingToggle.input.checked) trigger.looking = true;
+      }
       if (type === 'button') {
         trigger.button = buttonSel.select.value;
         trigger.press = pressSel.select.value;

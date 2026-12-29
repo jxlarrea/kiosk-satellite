@@ -310,4 +310,71 @@ void main() {
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox.shrink());
   });
+  testWidgets(
+    'Show fingers looking toggle fits Echo Show 5 and localizes saved triggers',
+    (tester) async {
+      await UiStrings.ensureInitialized();
+      tester.view.physicalSize = const Size(787, 393);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await c.settings.setFromJson(
+        defs.gestureMappings.key,
+        jsonEncode([
+          {
+            'id': 'f4',
+            'trigger': {'type': 'fingers', 'fingers': 4},
+            'action': {'type': 'alarm_stop'},
+          },
+        ]),
+      );
+      final locale = ValueNotifier(const Locale('en'));
+      addTearDown(locale.dispose);
+      await tester.pumpWidget(
+        ValueListenableBuilder<Locale>(
+          valueListenable: locale,
+          builder: (context, current, _) => MaterialApp(
+            locale: current,
+            supportedLocales: const [Locale('en'), Locale('es')],
+            localizationsDelegates: appLocalizationsDelegates,
+            home: Scaffold(
+              body: SingleChildScrollView(
+                child: GestureSettingsPanel(container: c),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Show 4 fingers'), findsOneWidget);
+
+      await tester.tap(find.text('Show 4 fingers'));
+      await tester.pumpAndSettle();
+      final toggle = find.widgetWithText(
+        SwitchListTile,
+        'Only while looking at the kiosk',
+      );
+      await tester.ensureVisible(toggle);
+      expect(tester.widget<SwitchListTile>(toggle).value, isFalse);
+      await tester.tap(toggle);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+
+      expect(decodeGestureMappings(c.settings.get(defs.gestureMappings)).single.trigger, {
+        'type': 'fingers',
+        'fingers': 4,
+        'looking': true,
+      });
+      expect(find.text('Show 4 fingers while looking'), findsOneWidget);
+
+      locale.value = const Locale('es');
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Mostrar 4 dedos mirando al kiosko'),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox.shrink());
+    },
+  );
 }

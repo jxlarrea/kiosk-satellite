@@ -25,5 +25,8 @@
   "gestureFireEvent": "触发事件 {value}",
   "gestureDescribeButtonPress": "按下 {button} 按钮",
   "gestureDescribeButtonDouble": "双击 {button} 按钮",
-  "gestureDescribeButtonHold": "长按 {button} 按钮"
+  "gestureDescribeButtonHold": "长按 {button} 按钮",
+  "gestureDescribeOpenHandLooking": "注视屏幕时张开手掌",
+  "gestureDescribeOneFingerLooking": "注视屏幕时伸出 {count} 根手指",
+  "gestureDescribeFingersLooking": "注视屏幕时伸出 {count} 根手指"
 }

@@ -16,5 +16,6 @@
   "gestureTesterSearch": "Mostra in tempo reale le dita rilevate dalla fotocamera.",
   "gestureHoldConfirmed": "Mantenimento confermato",
   "gestureHoldProgress": "Avanzamento del mantenimento: {progress}",
-  "gestureTesterHoldDuration": "Durata del mantenimento: {duration}"
+  "gestureTesterHoldDuration": "Durata del mantenimento: {duration}",
+  "gestureTesterLookAtKiosk": "Guarda il kiosk per attivare questo gesto."
 }

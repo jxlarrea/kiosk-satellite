@@ -25,5 +25,8 @@
   "gestureFireEvent": "Déclencher l'événement {value}",
   "gestureDescribeButtonPress": "Appuyer sur le bouton {button}",
   "gestureDescribeButtonDouble": "Appuyer deux fois sur le bouton {button}",
-  "gestureDescribeButtonHold": "Maintenir le bouton {button}"
+  "gestureDescribeButtonHold": "Maintenir le bouton {button}",
+  "gestureDescribeOpenHandLooking": "Montrer une main ouverte en regardant",
+  "gestureDescribeOneFingerLooking": "Montrer {count} doigt en regardant",
+  "gestureDescribeFingersLooking": "Montrer {count} doigts en regardant"
 }

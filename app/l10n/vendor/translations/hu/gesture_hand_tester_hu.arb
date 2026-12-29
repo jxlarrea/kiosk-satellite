@@ -16,5 +16,6 @@
   "gestureTesterSearch": "Élő nézet arról, mely ujjakat érzékeli a kamera.",
   "gestureHoldConfirmed": "Nyomva tartás megerősítve",
   "gestureHoldProgress": "Nyomva tartás állása: {progress}",
-  "gestureTesterHoldDuration": "Nyomva tartás ideje: {duration}"
+  "gestureTesterHoldDuration": "Nyomva tartás ideje: {duration}",
+  "gestureTesterLookAtKiosk": "Nézz a kioszkra a gesztus indításához."
 }

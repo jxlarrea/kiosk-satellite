@@ -25,5 +25,8 @@
   "gestureFireEvent": "Gebeurtenis {value} activeren",
   "gestureDescribeButtonPress": "Op de knop {button} drukken",
   "gestureDescribeButtonDouble": "Twee keer op de knop {button} drukken",
-  "gestureDescribeButtonHold": "De knop {button} ingedrukt houden"
+  "gestureDescribeButtonHold": "De knop {button} ingedrukt houden",
+  "gestureDescribeOpenHandLooking": "Toon een open hand terwijl je kijkt",
+  "gestureDescribeOneFingerLooking": "{count} vinger tonen terwijl je kijkt",
+  "gestureDescribeFingersLooking": "{count} vingers tonen terwijl je kijkt"
 }

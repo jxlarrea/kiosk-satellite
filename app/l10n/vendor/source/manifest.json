@@ -1,7 +1,7 @@
 {
   "schema": 2,
   "repository": "https://github.com/jxlarrea/kiosk-satellite",
-  "revision": "87b2ad240141120d667dbc39a3caa54d1b07426d",
+  "revision": "d520d7ecebfbbdd78655efb60028ba4af067d657",
   "workingTree": true,
   "files": {
     "about_identity_en.arb": "dd006567f69f846e2e3b73f09ad13784f0022d282ea3101fa9be7fc95175ec2d",
@@ -32,11 +32,11 @@
     "fleet_sync_selection_en.arb": "942a8e3a20eaa300dd73438e9ba571424f0b1ec0c8d9b99ebc771ea952f0239b",
     "fleet_updates_en.arb": "3b5463bf3e7e96ff4554b313bcfdf836e38df61b1a0a848dc8d386a55615c954",
     "gesture_actions_en.arb": "16ff1179735044d889327edbda5145e3ff13202038da9fe1a3eae1762097111c",
-    "gesture_descriptions_en.arb": "0da7338e10d59d50296ae35af8efd9e71aa7da3dc8b349c355f60cd398e9610d",
+    "gesture_descriptions_en.arb": "15ba1155c048bdc481c20f9e7b5f249134d60a98165a9725544e8262c2dee75d",
     "gesture_ha_actions_en.arb": "818613d55f55ab71c1743c7029cdf5e670effc0ecff6a6b274411e45fb400730",
-    "gesture_hand_tester_en.arb": "fe0cd4b66d32658f05ca0f2eb0e1fe3ccadecdd9b277407ee317c4aa4e2aab27",
+    "gesture_hand_tester_en.arb": "b4c4a5bd47ab9391d411ebce23371a0bbf7ec22f6aeff0cfa174c19c6c5c2daa",
     "gesture_outcomes_en.arb": "b07e5b548782c4a0cdc825427972d996f0a12aac4e43b612fa25de222e6898c5",
-    "gesture_trigger_editor_en.arb": "2f61e832e10cf1240e7b97b0626c3f0d914cc3fc3ddd787ef8083bdb93f51286",
+    "gesture_trigger_editor_en.arb": "48bd5610993186c8e6d71a85dbf5760f96b7666789296f0445b89d1ea3a18565",
     "intercom_calls_en.arb": "d58c92f9ed21f8947fa529f3e049854c821d4a20f18bc03e88b347a74ad0a04c",
     "intercom_errors_en.arb": "f4f62075f5beb8bda139356df2baa08b2702b7a8990d0c9d24d253169efd936c",
     "kiosk_notices_en.arb": "7f6115280093a50c3291cd6ed67de7a985cfc32ba3221791a4bbcf808a600415",

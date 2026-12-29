@@ -147,15 +147,47 @@ void main() {
         describeGestureTrigger({'type': 'fingers', 'fingers': 5}),
         'Show an open hand',
       );
+      expect(
+        describeGestureTrigger({
+          'type': 'fingers',
+          'fingers': 1,
+          'looking': true,
+        }),
+        'Show 1 finger while looking',
+      );
+      expect(
+        describeGestureTrigger({
+          'type': 'fingers',
+          'fingers': 4,
+          'looking': true,
+        }),
+        'Show 4 fingers while looking',
+      );
+      expect(
+        describeGestureTrigger({
+          'type': 'fingers',
+          'fingers': 5,
+          'looking': true,
+        }),
+        'Show an open hand while looking',
+      );
     });
 
-    test('hasFingersTrigger', () {
+    test('hasFingersTrigger and hasLookingFingersTrigger', () {
       final fingers = decodeGestureMappings(
         '[{"id":"f","trigger":{"type":"fingers","fingers":2},'
         '"action":{"type":"screensaver"}}]',
       );
       expect(hasFingersTrigger(fingers), isTrue);
+      expect(hasLookingFingersTrigger(fingers), isFalse);
       expect(nativeGestureTriggers(fingers), isEmpty, reason: 'not a touch');
+
+      final looking = decodeGestureMappings(
+        '[{"id":"f","trigger":{"type":"fingers","fingers":4,"looking":true},'
+        '"action":{"type":"screensaver"}}]',
+      );
+      expect(hasFingersTrigger(looking), isTrue);
+      expect(hasLookingFingersTrigger(looking), isTrue);
     });
 
     test('action labels', () {
@@ -1134,6 +1166,74 @@ void main() {
       );
       await gestures.dispose();
     });
+
+    test(
+      'a finger gesture with looking only counts its hold while someone is '
+      'looking at the kiosk, while other finger gestures run normally',
+      () async {
+        var now = Duration.zero;
+        await build(
+          '[{"id":"app","trigger":{"type":"fingers","fingers":4,"looking":true},'
+          '"action":{"type":"app_launcher"}},'
+          '{"id":"alarm","trigger":{"type":"fingers","fingers":5},'
+          '"action":{"type":"alarm_stop"}}]',
+          handClock: () => now,
+        );
+        await settings.set(defs.handGestureHoldSeconds, 1);
+        Future<void> show(
+          int ms, {
+          int hands = 1,
+          int? fingers = 4,
+          bool looking = false,
+        }) async {
+          now = Duration(milliseconds: ms);
+          bus.publish(
+            PalmDetected(hands: hands, fingers: fingers, looking: looking),
+          );
+          await Future<void>.delayed(Duration.zero);
+        }
+
+        // Four fingers across the room for over a second while turned away:
+        // holds zero progress and never fires.
+        for (final ms in [0, 250, 500, 750, 1000, 1250]) {
+          await show(ms, fingers: 4, looking: false);
+        }
+        expect(executed, isEmpty);
+
+        // Glancing toward the kiosk after banking time turned away does not
+        // fire immediately: a full 1 s hold while looking is required.
+        await show(1500, fingers: 4, looking: true);
+        await show(2000, fingers: 4, looking: true);
+        expect(executed, isEmpty);
+        await show(2500, fingers: 4, looking: true);
+        expect(executed.map((e) => e.$1), ['showAppLauncher']);
+
+        // Keeping the hand up while looking away and back does not re-fire
+        // until the hand goes or changes count.
+        await show(3000, fingers: 4, looking: false);
+        await show(3500, fingers: 4, looking: true);
+        await show(4500, fingers: 4, looking: true);
+        expect(executed, hasLength(1));
+
+        // Turning away mid-hold cancels the looking hold.
+        await show(4600, hands: 0, fingers: null);
+        await show(5000, fingers: 4, looking: true);
+        await show(5500, fingers: 4, looking: true);
+        await show(5750, fingers: 4, looking: false);
+        await show(6250, fingers: 4, looking: true);
+        await show(6750, fingers: 4, looking: true);
+        expect(executed, hasLength(1));
+        await show(7250, fingers: 4, looking: true);
+        expect(executed, hasLength(2));
+
+        // Open hand without looking still stops the alarm after its 1 s hold.
+        await show(8000, fingers: 5, looking: false);
+        await show(8500, fingers: 5, looking: false);
+        await show(9000, fingers: 5, looking: false);
+        expect(executed.map((e) => e.$1).last, 'alarmStop');
+        await gestures.dispose();
+      },
+    );
 
     test('a hand shown during a voice interaction fires nothing; the hand '
         'gone still re-arms', () async {

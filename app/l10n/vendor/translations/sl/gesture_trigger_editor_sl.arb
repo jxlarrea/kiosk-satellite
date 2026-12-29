@@ -48,5 +48,7 @@
   "gesturePress": "Pritisk",
   "gestureDoublePress": "Dvojni pritisk",
   "gestureHoldPress": "Pridržanje",
-  "gestureButtonDefaults": "Če pritisku na gumb ni dodeljena nobena kretnja, gumb deluje kot običajno. Ko kaj zvoni, z gumbom za dejanje sprejmete klic, ustavite zvonjenje ali opustite opozorilo. Sicer s tem gumbom začnete glasovni ukaz. Gumb za mikrofon utiša integracijo Voice Satellite, gumba za glasnost pa spreminjata glasnost."
+  "gestureButtonDefaults": "Če pritisku na gumb ni dodeljena nobena kretnja, gumb deluje kot običajno. Ko kaj zvoni, z gumbom za dejanje sprejmete klic, ustavite zvonjenje ali opustite opozorilo. Sicer s tem gumbom začnete glasovni ukaz. Gumb za mikrofon utiša integracijo Voice Satellite, gumba za glasnost pa spreminjata glasnost.",
+  "gestureRequireLooking": "Samo med gledanjem v kiosk",
+  "gestureRequireLookingHelp": "Trajanje pridržanja se šteje samo, dokler nekdo gleda v zaslon."
 }

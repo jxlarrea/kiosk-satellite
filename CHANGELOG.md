@@ -2,6 +2,11 @@
 
 All notable changes to Kiosk Satellite are documented here. Full release notes for each version are available on the [releases page](https://github.com/jxlarrea/kiosk-satellite/releases).
 
+## Unreleased
+
+### Added
+- **Option to run Show fingers gestures only while looking at the kiosk (#2216).** In a shared room where people talk with their hands, a raised hand across the room could trigger a **Show fingers** action while nobody was looking at the screen. **Show fingers** gestures under **Settings > Gestures** and in Remote Admin now have an **Only while looking at the kiosk** switch. With it on, the gesture counts its hold time only while a face is looking at the screen or looked at it within the last two seconds. Gestures that leave it off, such as stopping an alarm, still run without facing the camera. It is off by default, so existing gestures do not change. It works both on-device and with **Vision Match** on Ground Control. The **Hand Gesture Tester** also waits for gaze and prompts you to look at the kiosk when testing a gesture that uses it. See [Show Fingers](https://github.com/jxlarrea/kiosk-satellite/blob/main/docs/gestures.md#show-fingers).
+
 ## v2026.12.44 - 2026-12-28
 
 ### Fixed

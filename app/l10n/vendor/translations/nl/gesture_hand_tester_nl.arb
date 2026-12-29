@@ -16,5 +16,6 @@
   "gestureTesterSearch": "Liveweergave van de vingers die de camera herkent.",
   "gestureHoldConfirmed": "Vasthouden bevestigd",
   "gestureHoldProgress": "Voortgang vasthouden: {progress}",
-  "gestureTesterHoldDuration": "Duur van vasthouden: {duration}"
+  "gestureTesterHoldDuration": "Duur van vasthouden: {duration}",
+  "gestureTesterLookAtKiosk": "Kijk naar de kiosk om dit gebaar te activeren."
 }

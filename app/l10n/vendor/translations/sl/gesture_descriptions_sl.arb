@@ -25,5 +25,8 @@
   "gestureFireEvent": "Sproži dogodek {value}",
   "gestureDescribeButtonPress": "Pritisni gumb {button}",
   "gestureDescribeButtonDouble": "Dvakrat pritisni gumb {button}",
-  "gestureDescribeButtonHold": "Pridrži gumb {button}"
+  "gestureDescribeButtonHold": "Pridrži gumb {button}",
+  "gestureDescribeOpenHandLooking": "Pokaži odprto dlan med gledanjem v kiosk",
+  "gestureDescribeOneFingerLooking": "Pokaži {count} prst med gledanjem v kiosk",
+  "gestureDescribeFingersLooking": "Pokaži prste ({count}) med gledanjem v kiosk"
 }

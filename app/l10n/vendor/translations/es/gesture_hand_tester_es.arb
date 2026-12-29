@@ -16,5 +16,6 @@
   "gestureTesterSearch": "Muestra en tiempo real los dedos que detecta la cámara.",
   "gestureHoldConfirmed": "Gesto confirmado",
   "gestureHoldProgress": "Progreso del gesto: {progress}",
-  "gestureTesterHoldDuration": "Tiempo de espera: {duration}"
+  "gestureTesterHoldDuration": "Tiempo de espera: {duration}",
+  "gestureTesterLookAtKiosk": "Mira al kiosko para activar este gesto."
 }

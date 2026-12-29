@@ -25,5 +25,8 @@
   "gestureFireEvent": "Genera l'evento {value}",
   "gestureDescribeButtonPress": "Premi il tasto {button}",
   "gestureDescribeButtonDouble": "Premi due volte il tasto {button}",
-  "gestureDescribeButtonHold": "Tieni premuto il tasto {button}"
+  "gestureDescribeButtonHold": "Tieni premuto il tasto {button}",
+  "gestureDescribeOpenHandLooking": "Mostra una mano aperta guardando",
+  "gestureDescribeOneFingerLooking": "Mostra {count} dito guardando",
+  "gestureDescribeFingersLooking": "Mostra {count} dita guardando"
 }

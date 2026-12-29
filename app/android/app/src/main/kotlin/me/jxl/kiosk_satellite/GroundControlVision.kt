@@ -56,6 +56,10 @@ class GroundControlVision {
             return people.none { (it as? Map<*, *>)?.get("id") != null }
         }
 
+        /** Whether any face in Ground Control's answer is looking at the kiosk. */
+        fun hasFrontal(faces: List<*>): Boolean =
+            faces.any { (it as? Map<*, *>)?.get("frontal") == true }
+
         /**
          * The width of the largest face looking at the kiosk, as a fraction
          * of the frame's longer side (the face sensitivity's measure), from

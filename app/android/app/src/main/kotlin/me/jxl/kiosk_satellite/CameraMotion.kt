@@ -63,6 +63,14 @@ internal const val DARK_LOOK_INTERVAL_NS = 1_000_000_000L
 internal fun darkLookDue(enabled: Boolean, frameMean: Int, sinceLastLookNs: Long): Boolean =
     enabled && frameMean in 0 until DARK_FRAME_MEAN && sinceLastLookNs >= DARK_LOOK_INTERVAL_NS
 
+/** How long a frontal face counts as looking at the kiosk for Show fingers
+ *  gestures: covers the 250 ms hand-only slots between 500 ms face looks and
+ *  brief occlusion when a raised hand passes in front of the face. */
+internal const val LOOKING_GRACE_NS = 2_000_000_000L
+
+internal fun isLookingAtKiosk(lastFrontalNs: Long, nowNs: Long): Boolean =
+    lastFrontalNs != 0L && nowNs - lastFrontalNs <= LOOKING_GRACE_NS
+
 /**
  * Camera motion detection that stays cheap enough to leave running.
  *
@@ -582,6 +590,9 @@ class CameraMotion(
      *  their finger count (the Show N fingers gesture). Implies palms. */
     @Volatile private var fingersWanted = false
 
+    /** Whether a Show fingers gesture requires someone looking at the kiosk. */
+    @Volatile private var handGazeWanted = false
+
     /** Bumped per presence, so a hold timer from an ended presence
      *  reports nothing. Analyzer state, read on the main thread. */
     @Volatile private var presenceId = 0
@@ -623,6 +634,7 @@ class CameraMotion(
     private var lastVisionRunNs = 0L
     private var lastSightingNs = 0L
     private var firstAnalyzedNs = 0L
+    private var lastFrontalFaceNs = 0L
 
     /** The raised-hand presence being timed: how many hands, since when
      *  that count holds, since when any hand has been up, and when hands
@@ -1055,6 +1067,7 @@ class CameraMotion(
         pendingSinceNs = 0L
         lastActivityNs = 0L
         lastSightingNs = 0L
+        lastFrontalFaceNs = 0L
         lastBigChangeNs = 0L
         entryStartNs = 0L
     }
@@ -1097,6 +1110,7 @@ class CameraMotion(
             motionWanted = allowAnalysis && args?.get("motion") != false
             facesWanted = allowAnalysis && args?.get("faces") == true
             fingersWanted = allowAnalysis && args?.get("fingers") == true
+            handGazeWanted = fingersWanted && args?.get("handGaze") == true
             palmsWanted = fingersWanted
             remoteFaces = args?.get("remoteFaces") == true
             remoteHands = args?.get("remoteHands") == true
@@ -1922,6 +1936,7 @@ class CameraMotion(
                         "faces=$facesWanted" +
                         (if (facesWanted) " minWidth=${"%.2f".format(faceMinWidth)}" else "") +
                         ", palms=$palmsWanted, fingers=$fingersWanted" +
+                        (if (handGazeWanted) ", handGaze" else "") +
                         (if (previewWanted) ", preview" else "") +
                         (if (usePreviewAnalysis) ", surfaceTexture" else "") + ")",
                 )
@@ -2195,7 +2210,8 @@ class CameraMotion(
             if ((facesWanted || (palmsWanted && !handsHeld)) && !paused) {
                 // The hand looks, unless held (see [handsHeld]).
                 val hands = fingersWanted && !handsHeld
-                val face = if (facesWanted && !remoteFaces) {
+                val handGaze = hands && handGazeWanted && !facesWanted
+                val face = if ((facesWanted || handGaze) && !remoteFaces) {
                     faceDetector ?: FaceDetector(context).also { faceDetector = it }
                 } else null
                 if (firstAnalyzedNs == 0L) firstAnalyzedNs = now
@@ -2287,18 +2303,22 @@ class CameraMotion(
                 // the face light is on: the looks go on with nothing moving
                 // (see [nudgeVision]).
                 val nudged = now < nudgeUntilNs
-                if (face != null && (due || burst) && (worthIt || nudged)) {
+                if (face != null && (due || burst) && (worthIt || (facesWanted && nudged))) {
                     burstCredit = !burst
                     lastVisionRunNs = now
-                    if (detectFace(face, image, now, sink)) lastSightingNs = now
+                    if (detectFace(face, image, now, sink, facesWanted) && facesWanted) {
+                        lastSightingNs = now
+                    }
                 }
                 // Look for faces in the dark: a paced look with the gate
                 // shut (see [darkLookDue]).
                 val dark = remoteFaces && facesWanted &&
                     darkLookDue(darkLooks, frameMean, now - lastVisionRunNs)
-                if (remoteFaces && facesWanted && (((due || burst) && (worthIt || nudged)) || dark) &&
-                    !groundControl.busy(now)
-                ) {
+                val wantRemoteFace = remoteFaces && (
+                    (facesWanted && (((due || burst) && (worthIt || nudged)) || dark)) ||
+                        (handGaze && (due || burst) && worthIt && (!remoteHands || remoteHand))
+                )
+                if (wantRemoteFace && !groundControl.busy(now)) {
                     burstCredit = !burst
                     lastVisionRunNs = now
                     remoteFace = true
@@ -2431,16 +2451,21 @@ class CameraMotion(
         image: ImageProxy,
         now: Long,
         sink: EventChannel.EventSink,
+        emitEvents: Boolean = true,
     ): Boolean {
         val sighting = detector.detect(image, CameraRotation.of(image))
-        val nearest = sighting?.nearest
-        reportFacePosition(
-            nearest?.let {
-                facePosition(it.x, it.y, it.boxWidth, it.boxHeight, it.frontal, it.score)
-            },
-            sink,
-        )
+        if (emitEvents) {
+            val nearest = sighting?.nearest
+            reportFacePosition(
+                nearest?.let {
+                    facePosition(it.x, it.y, it.boxWidth, it.boxHeight, it.frontal, it.score)
+                },
+                sink,
+            )
+        }
         val face = sighting?.frontal ?: return false
+        lastFrontalFaceNs = now
+        if (!emitEvents) return true
         Log.d(
             TAG,
             "face: width=${"%.2f".format(face.width)} score=${"%.2f".format(face.score)} " +
@@ -2521,17 +2546,20 @@ class CameraMotion(
         val sink = activeSink ?: return
         if (look.face) {
             val faces = args["faces"] as? List<*> ?: emptyList<Any>()
-            if (faces.isNotEmpty()) lastSightingNs = now
-            reportFacePosition(GroundControlVision.nearest(faces)?.let {
-                facePosition(it.x, it.y, it.width, it.height, it.frontal, it.score)
-            }, sink)
-            groundControl.faceLook(faces.isNotEmpty(), GroundControlVision.nobodyNamed(args), now)
-            val width = GroundControlVision.frontalWidth(faces, look.uprightWidth, look.uprightHeight)
-            if (width != null) {
-                Log.d(TAG, "face (Ground Control): width=${"%.2f".format(width)}")
-                if (width >= faceMinWidth && now - lastFaceEmitNs >= EMIT_INTERVAL_NS) {
-                    lastFaceEmitNs = now
-                    mainHandler.post { sink.success(mapOf("face" to width.toDouble())) }
+            if (GroundControlVision.hasFrontal(faces)) lastFrontalFaceNs = now
+            if (facesWanted) {
+                if (faces.isNotEmpty()) lastSightingNs = now
+                reportFacePosition(GroundControlVision.nearest(faces)?.let {
+                    facePosition(it.x, it.y, it.width, it.height, it.frontal, it.score)
+                }, sink)
+                groundControl.faceLook(faces.isNotEmpty(), GroundControlVision.nobodyNamed(args), now)
+                val width = GroundControlVision.frontalWidth(faces, look.uprightWidth, look.uprightHeight)
+                if (width != null) {
+                    Log.d(TAG, "face (Ground Control): width=${"%.2f".format(width)}")
+                    if (width >= faceMinWidth && now - lastFaceEmitNs >= EMIT_INTERVAL_NS) {
+                        lastFaceEmitNs = now
+                        mainHandler.post { sink.success(mapOf("face" to width.toDouble())) }
+                    }
                 }
             }
         }
@@ -2636,15 +2664,16 @@ class CameraMotion(
             val count = palmCount
             val fingerCount = fingers
             val up = read?.up
+            val looking = isLookingAtKiosk(lastFrontalFaceNs, now)
             mainHandler.post {
-                sink.success(mapOf("palms" to count, "fingers" to fingerCount, "up" to up))
+                sink.success(mapOf("palms" to count, "fingers" to fingerCount, "up" to up, "looking" to looking))
             }
         } else if (palmCount > 0 && now - lastPalmSeenNs > PALM_GRACE_NS) {
             palmCount = 0
             pendingCount = 0
             presenceId++
             mainHandler.post {
-                sink.success(mapOf("palms" to 0, "fingers" to -1))
+                sink.success(mapOf("palms" to 0, "fingers" to -1, "looking" to false))
             }
         }
     }
@@ -2745,6 +2774,7 @@ class CameraMotion(
         lastVisionRunNs = 0L
         lastSightingNs = 0L
         firstAnalyzedNs = 0L
+        lastFrontalFaceNs = 0L
         palmCount = 0
         presenceId++
         palmSinceNs = 0L

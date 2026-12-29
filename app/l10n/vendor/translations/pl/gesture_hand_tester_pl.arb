@@ -16,5 +16,6 @@
   "gestureTesterSearch": "Podgląd na żywo palców odczytywanych przez kamerę.",
   "gestureHoldConfirmed": "Przytrzymanie potwierdzone",
   "gestureHoldProgress": "Postęp przytrzymania: {progress}",
-  "gestureTesterHoldDuration": "Czas przytrzymania: {duration}"
+  "gestureTesterHoldDuration": "Czas przytrzymania: {duration}",
+  "gestureTesterLookAtKiosk": "Spójrz na kiosk, aby wywołać ten gest."
 }

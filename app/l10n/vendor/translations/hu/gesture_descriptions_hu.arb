@@ -25,5 +25,8 @@
   "gestureFireEvent": "Esemény kiváltása: {value}",
   "gestureDescribeButtonPress": "{button} gomb megnyomása",
   "gestureDescribeButtonDouble": "{button} gomb dupla megnyomása",
-  "gestureDescribeButtonHold": "{button} gomb nyomva tartása"
+  "gestureDescribeButtonHold": "{button} gomb nyomva tartása",
+  "gestureDescribeOpenHandLooking": "Mutass nyitott kezet a kioszkra nézve",
+  "gestureDescribeOneFingerLooking": "Mutass {count} ujjat a kioszkra nézve",
+  "gestureDescribeFingersLooking": "Mutass {count} ujjat a kioszkra nézve"
 }

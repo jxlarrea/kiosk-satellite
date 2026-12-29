@@ -25,5 +25,8 @@
   "gestureFireEvent": "Ereignis {value} auslösen",
   "gestureDescribeButtonPress": "Taste {button} drücken",
   "gestureDescribeButtonDouble": "Taste {button} zweimal drücken",
-  "gestureDescribeButtonHold": "Taste {button} gedrückt halten"
+  "gestureDescribeButtonHold": "Taste {button} gedrückt halten",
+  "gestureDescribeOpenHandLooking": "Offene Hand beim Blick auf den Kiosk zeigen",
+  "gestureDescribeOneFingerLooking": "{count} Finger beim Blick auf den Kiosk zeigen",
+  "gestureDescribeFingersLooking": "{count} Finger beim Blick auf den Kiosk zeigen"
 }

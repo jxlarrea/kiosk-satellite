@@ -25,5 +25,8 @@
   "gestureFireEvent": "Phát sự kiện {value}",
   "gestureDescribeButtonPress": "Nhấn nút {button}",
   "gestureDescribeButtonDouble": "Nhấn đúp nút {button}",
-  "gestureDescribeButtonHold": "Nhấn giữ nút {button}"
+  "gestureDescribeButtonHold": "Nhấn giữ nút {button}",
+  "gestureDescribeOpenHandLooking": "Giơ bàn tay mở khi nhìn vào kiosk",
+  "gestureDescribeOneFingerLooking": "Giơ {count} ngón tay khi nhìn vào kiosk",
+  "gestureDescribeFingersLooking": "Giơ {count} ngón tay khi nhìn vào kiosk"
 }

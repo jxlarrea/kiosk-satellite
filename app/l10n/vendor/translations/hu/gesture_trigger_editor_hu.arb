@@ -48,5 +48,7 @@
   "gesturePress": "Nyomás",
   "gestureDoublePress": "Dupla nyomás",
   "gestureHoldPress": "Nyomva tartás",
-  "gestureButtonDefaults": "Az a gombnyomás, amelyet egyetlen gesztus sem igényel, megőrzi a saját feladatát: a Művelet gomb válaszol, leállítja vagy elveti a csörgő dolgot, egyébként hangparancsot indít, a Mikrofon gomb némítja a Voice Satellite szolgáltatást, a hangerőgombok pedig a hangerőt változtatják."
+  "gestureButtonDefaults": "Az a gombnyomás, amelyet egyetlen gesztus sem igényel, megőrzi a saját feladatát: a Művelet gomb válaszol, leállítja vagy elveti a csörgő dolgot, egyébként hangparancsot indít, a Mikrofon gomb némítja a Voice Satellite szolgáltatást, a hangerőgombok pedig a hangerőt változtatják.",
+  "gestureRequireLooking": "Csak a kioszkra nézve",
+  "gestureRequireLookingHelp": "Csak addig számolja a tartási időt, amíg valaki a képernyőre néz."
 }

@@ -131,8 +131,14 @@ class _HandGestureTesterDialogState extends State<HandGestureTesterDialog> {
 
   void _updateHold() {
     final reading = widget.reading.value;
+    final match = _matchingFingerMapping(widget.mappings, reading?.fingers);
+    final waitingForGaze =
+        reading != null &&
+        match != null &&
+        gestureRequiresLooking(match.trigger) &&
+        !reading.looking;
     _hold.update(
-      hands: reading?.hands ?? 0,
+      hands: waitingForGaze ? 0 : (reading?.hands ?? 0),
       fingers: reading?.fingers,
       now: widget.handClock?.call() ?? _clock.elapsed,
       hold: widget.hold,
@@ -284,22 +290,20 @@ class _Reading extends StatelessWidget {
       color: scheme.onSurfaceVariant,
     );
 
-    GestureMapping? match;
-    if (fingers != null && fingers > 0) {
-      for (final m in mappings) {
-        if (m.triggerType != 'fingers') continue;
-        if (((m.trigger['fingers'] as num?)?.toInt() ?? 5) == fingers) {
-          match = m;
-          break;
-        }
-      }
-    }
+    final match = _matchingFingerMapping(mappings, fingers);
 
     // Always the same four lines, blanks included, so the modal keeps
     // one height as hands come and go.
     final String detail;
     if (r == null) {
       detail = gestureText(context, 'Show a hand to the camera.');
+    } else if (match != null &&
+        gestureRequiresLooking(match.trigger) &&
+        !r.looking) {
+      detail = gestureText(
+        context,
+        'Look at the kiosk to trigger this gesture.',
+      );
     } else if (match != null) {
       detail = l10n(
         context,
@@ -410,4 +414,19 @@ class _HandFigure extends StatelessWidget {
       ],
     );
   }
+}
+
+GestureMapping? _matchingFingerMapping(
+  List<GestureMapping> mappings,
+  int? fingers,
+) {
+  if (fingers == null || fingers <= 0) return null;
+  GestureMapping? fallback;
+  for (final m in mappings) {
+    if (m.triggerType != 'fingers') continue;
+    if (((m.trigger['fingers'] as num?)?.toInt() ?? 5) != fingers) continue;
+    if (!gestureRequiresLooking(m.trigger)) return m;
+    fallback ??= m;
+  }
+  return fallback;
 }

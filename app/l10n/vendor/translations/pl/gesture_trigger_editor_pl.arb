@@ -48,5 +48,7 @@
   "gesturePress": "Naciśnięcie",
   "gestureDoublePress": "Podwójne naciśnięcie",
   "gestureHoldPress": "Przytrzymanie",
-  "gestureButtonDefaults": "Naciśnięcie przycisku, którego nie obsługuje żaden gest, działa jak zwykle: przycisk akcji odbiera, zatrzymuje lub odrzuca to, co dzwoni, a poza tym uruchamia polecenie głosowe, przycisk mikrofonu wycisza Voice Satellite, a przyciski głośności zmieniają głośność."
+  "gestureButtonDefaults": "Naciśnięcie przycisku, którego nie obsługuje żaden gest, działa jak zwykle: przycisk akcji odbiera, zatrzymuje lub odrzuca to, co dzwoni, a poza tym uruchamia polecenie głosowe, przycisk mikrofonu wycisza Voice Satellite, a przyciski głośności zmieniają głośność.",
+  "gestureRequireLooking": "Tylko podczas patrzenia na kiosk",
+  "gestureRequireLookingHelp": "Liczy czas przytrzymania tylko wtedy, gdy ktoś patrzy na ekran."
 }

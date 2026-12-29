@@ -16,5 +16,6 @@
   "gestureTesterSearch": "实时查看摄像头识别出的手指。",
   "gestureHoldConfirmed": "长按已确认",
   "gestureHoldProgress": "长按进度：{progress}",
-  "gestureTesterHoldDuration": "长按时长：{duration}"
+  "gestureTesterHoldDuration": "长按时长：{duration}",
+  "gestureTesterLookAtKiosk": "请看向 Kiosk 以触发此手势。"
 }

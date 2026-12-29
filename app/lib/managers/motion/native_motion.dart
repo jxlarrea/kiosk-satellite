@@ -89,6 +89,7 @@ class NativeMotion {
     bool faces = false,
     double faceMinWidth = 0.1,
     bool fingers = false,
+    bool handGaze = false,
     bool remoteFaces = false,
     bool remoteHands = false,
     bool darkLooks = false,
@@ -128,6 +129,10 @@ class NativeMotion {
           // Hands (the Show fingers gesture): found, confirmed and counted
           // natively, reported as a hand count and a finger count.
           'fingers': fingers,
+          // Whether any Show fingers mapping requires someone looking at the
+          // kiosk: runs face checks alongside hand looks without emitting
+          // screensaver face sightings.
+          if (handGaze) 'handGaze': true,
           // Vision Match: the face looks, the hand looks or both go to
           // Ground Control. The native side hands each due frame over as a
           // vision tick instead of running its own models for them.
@@ -172,6 +177,7 @@ class NativeMotionTick {
     this.palms,
     this.fingers, {
     this.fingersUp,
+    this.looking = false,
     this.preview,
     this.vision,
     this.facePosition,
@@ -187,6 +193,9 @@ class NativeMotionTick {
   /// when judged (null otherwise). The thumb is up only when it counts,
   /// on an open hand.
   final List<bool>? fingersUp;
+
+  /// Whether a face is looking at the kiosk, or was within the grace window.
+  final bool looking;
 
   final double? faceWidth;
   final int? palms;
@@ -255,6 +264,7 @@ class NativeMotionTick {
           fingersUp: up is List && up.length == 5 && up.every((b) => b is bool)
               ? up.cast<bool>()
               : null,
+          looking: raw['looking'] == true,
         );
       }
       final vision = raw['vision'];

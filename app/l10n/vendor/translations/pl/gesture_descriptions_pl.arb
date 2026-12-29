@@ -25,5 +25,8 @@
   "gestureFireEvent": "Wyślij zdarzenie {value}",
   "gestureDescribeButtonPress": "Naciśnij przycisk „{button}”",
   "gestureDescribeButtonDouble": "Naciśnij dwukrotnie przycisk „{button}”",
-  "gestureDescribeButtonHold": "Przytrzymaj przycisk „{button}”"
+  "gestureDescribeButtonHold": "Przytrzymaj przycisk „{button}”",
+  "gestureDescribeOpenHandLooking": "Pokaż otwartą dłoń podczas patrzenia",
+  "gestureDescribeOneFingerLooking": "Pokaż palce: {count} podczas patrzenia",
+  "gestureDescribeFingersLooking": "Pokaż palce: {count} podczas patrzenia"
 }

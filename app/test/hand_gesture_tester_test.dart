@@ -155,4 +155,56 @@ void main() {
       await tester.pumpWidget(const SizedBox.shrink());
     },
   );
+
+  testWidgets(
+    'a gesture that requires looking waits for gaze before counting hold progress',
+    (tester) async {
+      var now = Duration.zero;
+      reading.value = null;
+      final lookingMappings = decodeGestureMappings(
+        '[{"id":"four","trigger":{"type":"fingers","fingers":4,"looking":true},'
+        '"action":{"type":"app_launcher"}}]',
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: HandGestureTesterDialog(
+              reading: reading,
+              mappings: lookingMappings,
+              hold: const Duration(seconds: 1),
+              handClock: () => now,
+            ),
+          ),
+        ),
+      );
+      Future<void> show(int ms, {required bool looking}) async {
+        now = Duration(milliseconds: ms);
+        reading.value = HandTestReading(
+          hands: 1,
+          fingers: 4,
+          looking: looking,
+        );
+        await tester.pump();
+      }
+
+      await show(0, looking: false);
+      await show(500, looking: false);
+      expect(
+        find.text('Look at the kiosk to trigger this gesture.'),
+        findsOneWidget,
+      );
+      expect(find.text('Hold progress: 0%'), findsOneWidget);
+
+      await show(1000, looking: true);
+      expect(find.text('Triggers: Open the app launcher'), findsOneWidget);
+      expect(find.text('Hold progress: 0%'), findsOneWidget);
+
+      await show(1500, looking: true);
+      expect(find.text('Hold progress: 50%'), findsOneWidget);
+
+      await show(2000, looking: true);
+      expect(find.text('Hold confirmed'), findsOneWidget);
+      await tester.pumpWidget(const SizedBox.shrink());
+    },
+  );
 }

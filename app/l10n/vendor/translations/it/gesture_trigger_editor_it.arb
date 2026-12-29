@@ -48,5 +48,7 @@
   "gesturePress": "Pressione",
   "gestureDoublePress": "Doppia pressione",
   "gestureHoldPress": "Pressione prolungata",
-  "gestureButtonDefaults": "Una pressione di un tasto non assegnata a nessun gesto mantiene la sua funzione: Azione risponde, ferma o ignora ciò che sta squillando, altrimenti avvia un comando vocale; Microfono disattiva il microfono di Voice Satellite e i tasti del volume regolano il volume."
+  "gestureButtonDefaults": "Una pressione di un tasto non assegnata a nessun gesto mantiene la sua funzione: Azione risponde, ferma o ignora ciò che sta squillando, altrimenti avvia un comando vocale; Microfono disattiva il microfono di Voice Satellite e i tasti del volume regolano il volume.",
+  "gestureRequireLooking": "Solo mentre si guarda il kiosk",
+  "gestureRequireLookingHelp": "Conta la durata del mantenimento solo mentre qualcuno guarda lo schermo."
 }

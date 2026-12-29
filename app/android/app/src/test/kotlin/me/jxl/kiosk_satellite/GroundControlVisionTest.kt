@@ -29,6 +29,19 @@ class GroundControlVisionTest {
     }
 
     @Test
+    fun `any frontal face counts as looking at the kiosk`() {
+        assertFalse(GroundControlVision.hasFrontal(emptyList<Any>()))
+        assertFalse(GroundControlVision.hasFrontal(listOf(face(0.2f, false))))
+        assertTrue(GroundControlVision.hasFrontal(listOf(face(0.25f, false), face(0.06f, true))))
+
+        val start = 5_000_000_000L
+        assertFalse(isLookingAtKiosk(0L, start))
+        assertTrue(isLookingAtKiosk(start, start))
+        assertTrue(isLookingAtKiosk(start, start + LOOKING_GRACE_NS))
+        assertFalse(isLookingAtKiosk(start, start + LOOKING_GRACE_NS + 1L))
+    }
+
+    @Test
     fun `in a portrait frame the width is measured against the height`() {
         // 0.3 of a 480-wide upright frame is 144 px, against its 640 px height.
         assertEquals(0.225f, GroundControlVision.frontalWidth(listOf(face(0.3f, true)), 480, 640)!!, 1e-6f)

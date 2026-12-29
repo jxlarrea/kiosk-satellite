@@ -25,5 +25,8 @@
   "gestureFireEvent": "Вызвать событие {value}",
   "gestureDescribeButtonPress": "Нажать кнопку {button}",
   "gestureDescribeButtonDouble": "Дважды нажать кнопку {button}",
-  "gestureDescribeButtonHold": "Удерживать кнопку {button}"
+  "gestureDescribeButtonHold": "Удерживать кнопку {button}",
+  "gestureDescribeOpenHandLooking": "Показать открытую ладонь, глядя на киоск",
+  "gestureDescribeOneFingerLooking": "Показать {count} палец, глядя на киоск",
+  "gestureDescribeFingersLooking": "Показать {count} пальца, глядя на киоск"
 }

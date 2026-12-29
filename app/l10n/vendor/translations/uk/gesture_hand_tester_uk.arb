@@ -16,5 +16,6 @@
   "gestureTesterSearch": "Перегляд пальців, які зчитує камера, у реальному часі.",
   "gestureHoldConfirmed": "Утримання підтверджено",
   "gestureHoldProgress": "Прогрес утримання: {progress}",
-  "gestureTesterHoldDuration": "Тривалість утримання: {duration}"
+  "gestureTesterHoldDuration": "Тривалість утримання: {duration}",
+  "gestureTesterLookAtKiosk": "Подивіться на кіоск, щоб спрацював цей жест."
 }

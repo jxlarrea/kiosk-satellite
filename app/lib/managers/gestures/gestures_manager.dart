@@ -94,6 +94,7 @@ class GesturesManager extends Manager {
 
   final _handStopwatch = Stopwatch()..start();
   final _handHold = HandGestureHold();
+  final _lookingHandHold = HandGestureHold();
 
   StreamSubscription<GestureDetected>? _sub;
   StreamSubscription<PalmDetected>? _palmSub;
@@ -254,6 +255,7 @@ class GesturesManager extends Manager {
 
   void _resetHand() {
     _handHold.reset();
+    _lookingHandHold.reset();
     _palmFired.clear();
   }
 
@@ -263,22 +265,32 @@ class GesturesManager extends Manager {
       _resetHand();
       return;
     }
+    final now = handClock?.call() ?? _handStopwatch.elapsed;
+    final hold = Duration(
+      milliseconds: (_settings.get(defs.handGestureHoldSeconds) * 1000).round(),
+    );
     final previousCount = _handHold.count;
     final ready = _handHold.update(
       hands: e.hands,
       fingers: e.fingers,
-      now: handClock?.call() ?? _handStopwatch.elapsed,
-      hold: Duration(
-        milliseconds: (_settings.get(defs.handGestureHoldSeconds) * 1000)
-            .round(),
-      ),
+      now: now,
+      hold: hold,
+    );
+    final lookingReady = _lookingHandHold.update(
+      hands: e.looking ? e.hands : 0,
+      fingers: e.fingers,
+      now: now,
+      hold: hold,
     );
     if (_handHold.count != previousCount) _palmFired.clear();
     final mappings = decodeGestureMappings(_settings.get(defs.gestureMappings));
     for (final m in mappings) {
       if (m.triggerType != 'fingers') continue;
       final wanted = (m.trigger['fingers'] as num?)?.toInt() ?? 5;
-      if (ready && _handHold.count == wanted) {
+      final needsLooking = gestureRequiresLooking(m.trigger);
+      final holdReady = needsLooking ? lookingReady : ready;
+      final count = needsLooking ? _lookingHandHold.count : _handHold.count;
+      if (holdReady && count == wanted) {
         if (_palmFired.add(m.id)) {
           if (!_fingersAllowed) {
             log.info(
@@ -288,7 +300,11 @@ class GesturesManager extends Manager {
             );
             continue;
           }
-          log.info(name, 'detected a hand showing $wanted finger(s)');
+          log.info(
+            name,
+            'detected a hand showing $wanted finger(s)'
+            '${needsLooking ? ' while looking at the kiosk' : ''}',
+          );
           bus.publish(GestureDetected(id: m.id));
         }
       }

@@ -61,6 +61,13 @@ String localizedGestureTrigger(
       return s.gestureDescribeClaps('${trigger['claps']}');
     case 'fingers':
       final count = (trigger['fingers'] as num? ?? 5).toInt();
+      if (trigger['looking'] == true) {
+        return count == 5
+            ? gestureText(context, 'Show an open hand while looking')
+            : count == 1
+            ? s.gestureDescribeOneFingerLooking('$count')
+            : s.gestureDescribeFingersLooking('$count');
+      }
       return count == 5
           ? gestureText(context, 'Show an open hand')
           : count == 1

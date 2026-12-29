@@ -48,5 +48,7 @@
   "gesturePress": "按下",
   "gestureDoublePress": "双击",
   "gestureHoldPress": "长按",
-  "gestureButtonDefaults": "没有手势使用的按键会保留原本的作用：操作键接听、停止或关闭正在响铃的内容，否则开始语音指令；麦克风键将 Voice Satellite 静音；音量键调整音量。"
+  "gestureButtonDefaults": "没有手势使用的按键会保留原本的作用：操作键接听、停止或关闭正在响铃的内容，否则开始语音指令；麦克风键将 Voice Satellite 静音；音量键调整音量。",
+  "gestureRequireLooking": "仅在有人看向 Kiosk 时",
+  "gestureRequireLookingHelp": "仅当有人看向屏幕时才计算保持时长。"
 }

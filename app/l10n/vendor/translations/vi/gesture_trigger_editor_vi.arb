@@ -48,5 +48,7 @@
   "gesturePress": "Nhấn",
   "gestureDoublePress": "Nhấn đúp",
   "gestureHoldPress": "Nhấn giữ",
-  "gestureButtonDefaults": "Thao tác nhấn nút không được gán cho cử chỉ nào sẽ giữ nguyên chức năng mặc định: nút Hành động dùng để trả lời, dừng hoặc tắt báo động đang reo và nếu không sẽ bắt đầu lệnh thoại; nút Micrô tắt tiếng Voice Satellite; và các nút âm lượng dùng để thay đổi âm lượng."
+  "gestureButtonDefaults": "Thao tác nhấn nút không được gán cho cử chỉ nào sẽ giữ nguyên chức năng mặc định: nút Hành động dùng để trả lời, dừng hoặc tắt báo động đang reo và nếu không sẽ bắt đầu lệnh thoại; nút Micrô tắt tiếng Voice Satellite; và các nút âm lượng dùng để thay đổi âm lượng.",
+  "gestureRequireLooking": "Chỉ khi đang nhìn vào kiosk",
+  "gestureRequireLookingHelp": "Chỉ tính thời gian giữ khi có người đang nhìn vào màn hình."
 }

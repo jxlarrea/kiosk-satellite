@@ -445,5 +445,50 @@ void main() {
     );
     expect(NativeMotionTick.fromNative({'face': 0.3}).isPalms, isFalse);
     expect(NativeMotionTick.fromNative(null).isPalms, isFalse);
+    expect(
+      NativeMotionTick.fromNative({
+        'palms': 1,
+        'fingers': 4,
+        'looking': true,
+      }).looking,
+      isTrue,
+    );
+    expect(NativeMotionTick.fromNative({'palms': 1, 'fingers': 4}).looking, isFalse);
   });
+
+  test(
+    'a finger mapping with looking asks for handGaze without turning on '
+    'screensaver face sightings, and relays looking on PalmDetected',
+    () async {
+      const lookingMapping =
+          '[{"id":"p1","trigger":{"type":"fingers","fingers":4,"looking":true},'
+          '"action":{"type":"screensaver"}}]';
+      await build(handOnly);
+      await pump();
+      expect(listens, 1);
+      expect(lastArgs?.containsKey('handGaze'), isFalse);
+
+      // Toggling looking on an existing mapping restarts with handGaze.
+      await settings.setFromJson(defs.gestureMappings.key, lookingMapping);
+      await pump();
+      expect(listens, 2);
+      expect(lastArgs?['fingers'], isTrue);
+      expect(lastArgs?['handGaze'], isTrue);
+      expect(lastArgs?['faces'], isFalse);
+
+      final palms = <PalmDetected>[];
+      bus.on<PalmDetected>().listen(palms.add);
+      sink!.success({'palms': 1, 'fingers': 4, 'looking': true});
+      await pump();
+      expect(palms.single.looking, isTrue);
+
+      motion.startHandTest();
+      await pump();
+      sink!.success({'palms': 1, 'fingers': 4, 'looking': false});
+      await pump();
+      expect(motion.handTest.value?.looking, isFalse);
+      motion.stopHandTest();
+      await pump();
+    },
+  );
 }

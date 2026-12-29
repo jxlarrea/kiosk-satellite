@@ -16,5 +16,6 @@
   "gestureTesterSearch": "Пальцы, которые распознаёт камера, в реальном времени.",
   "gestureHoldConfirmed": "Удержание подтверждено",
   "gestureHoldProgress": "Прогресс удержания: {progress}",
-  "gestureTesterHoldDuration": "Длительность удержания: {duration}"
+  "gestureTesterHoldDuration": "Длительность удержания: {duration}",
+  "gestureTesterLookAtKiosk": "Посмотрите на киоск, чтобы сработал этот жест."
 }

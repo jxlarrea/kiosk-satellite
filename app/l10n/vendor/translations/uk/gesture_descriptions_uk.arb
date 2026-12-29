@@ -25,5 +25,8 @@
   "gestureFireEvent": "Надіслати подію {value}",
   "gestureDescribeButtonPress": "Натиснути кнопку {button}",
   "gestureDescribeButtonDouble": "Двічі натиснути кнопку {button}",
-  "gestureDescribeButtonHold": "Утримувати кнопку {button}"
+  "gestureDescribeButtonHold": "Утримувати кнопку {button}",
+  "gestureDescribeOpenHandLooking": "Показати відкриту долоню, дивлячись на кіоск",
+  "gestureDescribeOneFingerLooking": "Показати {count} палець, дивлячись на кіоск",
+  "gestureDescribeFingersLooking": "Показати {count} пальців, дивлячись на кіоск"
 }

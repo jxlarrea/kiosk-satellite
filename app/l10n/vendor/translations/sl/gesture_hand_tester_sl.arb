@@ -16,5 +16,6 @@
   "gestureTesterSearch": "Sprotni prikaz prstov, ki jih prepozna kamera.",
   "gestureHoldConfirmed": "Pridržanje potrjeno",
   "gestureHoldProgress": "Napredek pridržanja: {progress}",
-  "gestureTesterHoldDuration": "Trajanje pridržanja: {duration}"
+  "gestureTesterHoldDuration": "Trajanje pridržanja: {duration}",
+  "gestureTesterLookAtKiosk": "Poglejte v kiosk, da sprožite to kretnjo."
 }

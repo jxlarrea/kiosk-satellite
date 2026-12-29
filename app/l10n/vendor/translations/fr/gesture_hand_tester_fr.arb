@@ -16,5 +16,6 @@
   "gestureTesterSearch": "Un aperçu en direct des doigts que la caméra détecte.",
   "gestureHoldConfirmed": "Maintien confirmé",
   "gestureHoldProgress": "Progression du maintien : {progress}",
-  "gestureTesterHoldDuration": "Durée de maintien : {duration}"
+  "gestureTesterHoldDuration": "Durée de maintien : {duration}",
+  "gestureTesterLookAtKiosk": "Regardez le kiosque pour déclencher ce geste."
 }

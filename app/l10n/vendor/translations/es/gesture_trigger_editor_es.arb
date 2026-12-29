@@ -48,5 +48,7 @@
   "gesturePress": "Pulsar",
   "gestureDoublePress": "Doble pulsación",
   "gestureHoldPress": "Mantener pulsado",
-  "gestureButtonDefaults": "Una pulsación que ningún gesto usa conserva su función: Acción contesta, detiene o descarta lo que suena y, si no, inicia un comando de voz, Micrófono silencia Voice Satellite y los botones de volumen cambian el volumen."
+  "gestureButtonDefaults": "Una pulsación que ningún gesto usa conserva su función: Acción contesta, detiene o descarta lo que suena y, si no, inicia un comando de voz, Micrófono silencia Voice Satellite y los botones de volumen cambian el volumen.",
+  "gestureRequireLooking": "Solo mientras se mira al kiosko",
+  "gestureRequireLookingHelp": "Cuenta el tiempo de espera solo mientras alguien mira la pantalla."
 }

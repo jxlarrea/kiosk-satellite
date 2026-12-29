@@ -845,6 +845,9 @@ class UiStrings {
   String get gestureDescribeOpenHand => _msg('gestureDescribeOpenHand');
   String gestureDescribeOneFinger(String count) => _fmt('gestureDescribeOneFinger', <String, String>{'count': count});
   String gestureDescribeFingers(String count) => _fmt('gestureDescribeFingers', <String, String>{'count': count});
+  String get gestureDescribeOpenHandLooking => _msg('gestureDescribeOpenHandLooking');
+  String gestureDescribeOneFingerLooking(String count) => _fmt('gestureDescribeOneFingerLooking', <String, String>{'count': count});
+  String gestureDescribeFingersLooking(String count) => _fmt('gestureDescribeFingersLooking', <String, String>{'count': count});
   String get gestureTopLeft => _msg('gestureTopLeft');
   String get gestureTopRight => _msg('gestureTopRight');
   String get gestureBottomLeft => _msg('gestureBottomLeft');
@@ -889,6 +892,7 @@ class UiStrings {
   String get gestureTesterPaused => _msg('gestureTesterPaused');
   String get gestureShowHand => _msg('gestureShowHand');
   String gestureTesterTrigger(String action) => _fmt('gestureTesterTrigger', <String, String>{'action': action});
+  String get gestureTesterLookAtKiosk => _msg('gestureTesterLookAtKiosk');
   String get gestureNoCount => _msg('gestureNoCount');
   String get gestureNoHand => _msg('gestureNoHand');
   String get gestureReadingHand => _msg('gestureReadingHand');
@@ -936,6 +940,8 @@ class UiStrings {
   String get gestureFinger3 => _msg('gestureFinger3');
   String get gestureFinger4 => _msg('gestureFinger4');
   String get gestureOpenHand5 => _msg('gestureOpenHand5');
+  String get gestureRequireLooking => _msg('gestureRequireLooking');
+  String get gestureRequireLookingHelp => _msg('gestureRequireLookingHelp');
   String get gestureSingleTap => _msg('gestureSingleTap');
   String get gestureDoubleTap => _msg('gestureDoubleTap');
   String gestureHoldDuration(String seconds) => _fmt('gestureHoldDuration', <String, String>{'seconds': seconds});

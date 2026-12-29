@@ -48,5 +48,7 @@
   "gesturePress": "Appui",
   "gestureDoublePress": "Double appui",
   "gestureHoldPress": "Maintien",
-  "gestureButtonDefaults": "Un appui qu'aucun geste n'utilise garde sa fonction : Action répond, arrête ou ignore ce qui sonne et sinon lance une commande vocale, Micro coupe Voice Satellite et les boutons de volume changent le volume."
+  "gestureButtonDefaults": "Un appui qu'aucun geste n'utilise garde sa fonction : Action répond, arrête ou ignore ce qui sonne et sinon lance une commande vocale, Micro coupe Voice Satellite et les boutons de volume changent le volume.",
+  "gestureRequireLooking": "Seulement en regardant le kiosque",
+  "gestureRequireLookingHelp": "Compte la durée de maintien uniquement pendant que quelqu'un regarde l'écran."
 }

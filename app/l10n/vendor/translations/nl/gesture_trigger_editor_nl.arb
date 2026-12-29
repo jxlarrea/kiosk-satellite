@@ -48,5 +48,7 @@
   "gesturePress": "Drukken",
   "gestureDoublePress": "Dubbel drukken",
   "gestureHoldPress": "Ingedrukt houden",
-  "gestureButtonDefaults": "Een druk die geen gebaar gebruikt, houdt zijn eigen taak: Actie neemt op, stopt of negeert wat er overgaat en start anders een spraakopdracht, Microfoon dempt Voice Satellite en de volumeknoppen wijzigen het volume."
+  "gestureButtonDefaults": "Een druk die geen gebaar gebruikt, houdt zijn eigen taak: Actie neemt op, stopt of negeert wat er overgaat en start anders een spraakopdracht, Microfoon dempt Voice Satellite en de volumeknoppen wijzigen het volume.",
+  "gestureRequireLooking": "Alleen tijdens het kijken naar de kiosk",
+  "gestureRequireLookingHelp": "Tel de duur van vasthouden alleen zolang iemand naar het scherm kijkt."
 }
