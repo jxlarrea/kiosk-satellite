@@ -717,6 +717,26 @@ class VoiceSpeakerChanged extends AppEvent {
   final String? person;
 }
 
+/// Who Voice Match placed on the kiosk this companion screen shows.
+/// Empty [name] when a turn starts there or the voice is not enrolled.
+class CompanionSpeakerChanged extends AppEvent {
+  const CompanionSpeakerChanged(
+    this.name, {
+    this.color,
+    this.id,
+    this.by,
+    this.score,
+    this.person,
+  });
+
+  final String name;
+  final double? score;
+  final String? id;
+  final String? by;
+  final String? color;
+  final String? person;
+}
+
 /// Voice Match asks this kiosk to record a person's voice (the Voice Match
 /// app started an enrollment here).
 class VoiceMatchEnrollRequested extends AppEvent {

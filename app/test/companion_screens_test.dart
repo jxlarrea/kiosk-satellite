@@ -12,6 +12,8 @@ import 'package:kiosk_satellite/core/logging.dart';
 import 'package:kiosk_satellite/managers/companion/companion_manager.dart';
 import 'package:kiosk_satellite/managers/settings/definitions.dart' as defs;
 import 'package:kiosk_satellite/managers/settings/settings_manager.dart';
+import 'package:kiosk_satellite/managers/users/user_manager.dart';
+import 'package:kiosk_satellite/managers/users/user_model.dart';
 import 'package:kiosk_satellite/managers/voice/assist_view.dart';
 import 'package:kiosk_satellite/managers/voice/companion_voice.dart';
 import 'package:stream_channel/stream_channel.dart';
@@ -471,6 +473,170 @@ void main() {
       containsPair('connected', false),
     ]);
   });
+
+  test(
+    'Voice Match on the active kiosk switches profiles on the companion '
+    'screen using the companion\'s own rules (issue #2220)',
+    () async {
+      final panelUsers = UserManager(
+        panel.bus,
+        panel.commands,
+        panel.log,
+        panel.settings,
+        fetchHaStates: () async => const [],
+      );
+      await panelUsers.init();
+      addTearDown(panelUsers.dispose);
+
+      await panel.settings.set(defs.groundControlEnabled, true);
+      await panel.settings.set(defs.voiceMatchEnabled, true);
+      await panel.commands.execute('usersSaveUser', {
+        'name': 'Xavier',
+        'roleId': 'admin',
+        'groundControlId': 'gc_xavier',
+        'pin': '1234',
+        'requirePinToSwitch': true,
+      });
+      await panel.commands.execute('usersSaveUser', {
+        'name': 'Maya',
+        'roleId': 'household',
+        'groundControlId': 'gc_maya',
+      });
+      await panel.commands.execute('usersSaveUser', {
+        'name': 'Leo',
+        'roleId': 'household',
+        'groundControlId': 'gc_leo',
+      });
+      await panel.commands.execute('usersSaveUser', {
+        'name': 'Sam',
+        'roleId': 'household',
+        'personEntity': 'person.sam',
+      });
+
+      final xavier = panelUsers.users.value.firstWhere(
+        (u) => u.name == 'Xavier',
+      );
+      final maya = panelUsers.users.value.firstWhere((u) => u.name == 'Maya');
+      final sam = panelUsers.users.value.firstWhere((u) => u.name == 'Sam');
+
+      // Restrict non-admin profiles on the panel to Maya and Sam (Leo excluded)
+      // and rest on Guest.
+      await panel.commands.execute('usersSetKioskProfiles', {
+        'defaultProfile': guestUserId,
+        'allowedProfiles': [maya.id, sam.id],
+      });
+      panelUsers.switchActiveUser(guestUserId);
+      expect(panelUsers.activeUser.value.id, guestUserId);
+
+      // The panel's own VoiceSpeakerChanged bus stays quiet so its Speaker
+      // sensor, status lights and HA speaker events do not duplicate the Dot's.
+      final localSpeakers = <VoiceSpeakerChanged>[];
+      final companionSpeakers = <CompanionSpeakerChanged>[];
+      final sub1 = panel.bus
+          .on<VoiceSpeakerChanged>()
+          .listen(localSpeakers.add);
+      final sub2 = panel.bus
+          .on<CompanionSpeakerChanged>()
+          .listen(companionSpeakers.add);
+      addTearDown(() async {
+        await sub1.cancel();
+        await sub2.cancel();
+      });
+
+      await pair();
+      // The Dot leaves its own profile switch off and has no users configured.
+      expect(dot.settings.get(defs.usersVoiceSwitch), 'off');
+
+      // With Switch profile with Voice Match disabled on the panel, mirroring a
+      // recognized turn keeps Guest active.
+      dot.voice.view.value = const AssistView(phase: AssistPhase.listening);
+      dot.bus.publish(
+        const VoiceSpeakerChanged('Maya', id: 'gc_maya', by: 'voice'),
+      );
+      await settle();
+      expect(panelUsers.activeUser.value.id, guestUserId);
+      expect(localSpeakers, isEmpty);
+      expect(companionSpeakers.last.name, 'Maya');
+
+      // Enable automatic Voice Match profile switching on the panel.
+      await panel.settings.set(defs.usersVoiceSwitch, 'auto');
+      dot.bus.publish(
+        const VoiceSpeakerChanged('Maya', id: 'gc_maya', by: 'voice'),
+      );
+      await settle();
+      expect(panelUsers.activeUser.value.id, maya.id);
+
+      // Excluded user Leo does not switch the panel.
+      dot.bus.publish(
+        const VoiceSpeakerChanged('Leo', id: 'gc_leo', by: 'voice'),
+      );
+      await settle();
+      expect(panelUsers.activeUser.value.id, maya.id);
+
+      // PIN-protected Xavier stays blocked until Unlock PIN profiles by voice
+      // is turned on on the panel.
+      dot.bus.publish(
+        const VoiceSpeakerChanged('Xavier', id: 'gc_xavier', by: 'voice'),
+      );
+      await settle();
+      expect(panelUsers.activeUser.value.id, maya.id);
+
+      await panel.settings.set(defs.usersVoiceSwitchPin, true);
+      dot.bus.publish(
+        const VoiceSpeakerChanged('Xavier', id: 'gc_xavier', by: 'voice'),
+      );
+      await settle();
+      expect(panelUsers.activeUser.value.id, xavier.id);
+
+      // Person entity carried from the Dot also matches an unlinked panel user.
+      dot.bus.publish(
+        const VoiceSpeakerChanged(
+          'Samuel',
+          id: 'gc_unlinked',
+          by: 'voice',
+          person: 'person.sam',
+        ),
+      );
+      await settle();
+      expect(panelUsers.activeUser.value.id, sam.id);
+      expect(localSpeakers, isEmpty);
+    },
+  );
+
+  test(
+    'a companion screen attaching mid-turn gets the active speaker, but not '
+    'a finished turn\'s speaker',
+    () async {
+      final companionSpeakers = <CompanionSpeakerChanged>[];
+      final sub = panel.bus
+          .on<CompanionSpeakerChanged>()
+          .listen(companionSpeakers.add);
+      addTearDown(sub.cancel);
+
+      // Turn is active on the Dot before the panel connects.
+      dot.voice.view.value = const AssistView(phase: AssistPhase.listening);
+      dot.bus.publish(
+        const VoiceSpeakerChanged('Maya', id: 'gc_maya', by: 'voice'),
+      );
+      await pair();
+      expect(companionSpeakers.map((e) => e.name), ['Maya']);
+
+      // Disconnect, finish the turn on the Dot, then reconnect: no stale
+      // speaker is replayed for an idle or lingering turn.
+      await panel.companionMode(false);
+      await settle();
+      expect(companionSpeakers.last.name, '');
+      companionSpeakers.clear();
+
+      dot.voice.view.value = const AssistView(
+        phase: AssistPhase.speaking,
+        lingering: true,
+      );
+      await panel.companionMode(true);
+      await settle();
+      expect(companionSpeakers, isEmpty);
+    },
+  );
 }
 
 /// A channel whose [ready] waits on the other end's verdict.

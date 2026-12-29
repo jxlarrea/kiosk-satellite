@@ -1610,6 +1610,52 @@ void main() {
         expect(activeSnap.containsKey('pin'), isFalse);
         expect(activeSnap.containsKey('haToken'), isFalse);
 
+        // In companion screen mode, CompanionSpeakerChanged switches profiles
+        // with the same rules and arms idle revert without overriding the
+        // local HA voice token, while local VoiceSpeakerChanged is ignored.
+        users.switchActiveUser(guestUserId);
+        await settings.set(defs.usersVoiceSwitchPin, false);
+        // Outside companion mode, CompanionSpeakerChanged is ignored.
+        bus.publish(
+          const CompanionSpeakerChanged('Maya', id: 'gc_maya', by: 'voice'),
+        );
+        await Future<void>.delayed(Duration.zero);
+        expect(users.activeUser.value.isGuest, isTrue);
+
+        await settings.set(defs.voiceCompanionMode, true);
+        await Future<void>.delayed(Duration.zero);
+        expect(users.effectiveHaVoiceToken(), 'main_ha_token');
+
+        // Local VoiceSpeakerChanged is ignored while in companion screen mode.
+        bus.publish(
+          const VoiceSpeakerChanged('Maya', id: 'gc_maya', by: 'voice'),
+        );
+        await Future<void>.delayed(Duration.zero);
+        expect(users.activeUser.value.isGuest, isTrue);
+
+        // CompanionSpeakerChanged switches to Maya, blocks PIN-locked Xavier
+        // until usersVoiceSwitchPin is enabled, and reverts after idle timeout.
+        bus.publish(
+          const CompanionSpeakerChanged('Maya', id: 'gc_maya', by: 'voice'),
+        );
+        await Future<void>.delayed(Duration.zero);
+        expect(users.activeUser.value.id, maya.id);
+        expect(users.effectiveHaVoiceToken(), 'maya_ha_token');
+
+        bus.publish(
+          const CompanionSpeakerChanged('Xavier', id: 'gc_xavier', by: 'voice'),
+        );
+        await Future<void>.delayed(Duration.zero);
+        expect(users.activeUser.value.id, maya.id);
+        expect(users.effectiveHaVoiceToken(), 'maya_ha_token');
+
+        await settings.set(defs.usersVoiceSwitchPin, true);
+        bus.publish(
+          const CompanionSpeakerChanged('Xavier', id: 'gc_xavier', by: 'voice'),
+        );
+        await Future<void>.delayed(Duration.zero);
+        expect(users.activeUser.value.id, xavier.id);
+
         await users.dispose();
       },
     );

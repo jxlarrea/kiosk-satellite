@@ -86,6 +86,8 @@ A companion screen runs no voice assistant of its own. Its wake word stays off a
 
 During a session it shows, a companion screen lowers the music on the player it follows, the same as the kiosk you talk to. If both follow the same Music Assistant player, Home Assistant player or Sonos room, only the kiosk you talk to lowers it. See [Voice Assistant Interplay](sendspin.md#voice-assistant-interplay).
 
+With [Voice Match](voice-match.md) on, **Switch profile with Voice Match** under **Settings > Users & Roles > Profile Switching on This Kiosk** also works on a companion screen. When Voice Match on the kiosk you talk to recognizes a linked user, the companion screen switches to that user's profile using its own allowed users, PIN rules and idle timeout. See [Automatic Switching With Ground Control](users.md#automatic-switching-with-ground-control).
+
 To set it up:
 
 1. On the screen that should show the sessions, open **Voice Satellite > Companion screens** and turn on **Enable companion screen mode**.

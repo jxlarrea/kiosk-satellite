@@ -123,6 +123,7 @@ class UserManager extends Manager {
   StreamSubscription<FaceLeft>? _faceLeftSub;
   StreamSubscription<FaceInViewChanged>? _faceInViewSub;
   StreamSubscription<VoiceSpeakerChanged>? _voiceSpeakerSub;
+  StreamSubscription<CompanionSpeakerChanged>? _companionSpeakerSub;
   StreamSubscription<ScreensaverStateChanged>? _saverSub;
   Timer? _idleTimer;
   DateTime? _lastTouchAt;
@@ -955,6 +956,11 @@ class UserManager extends Manager {
         final candidate =
             _leadGcId ?? (_presentGcIds.isEmpty ? null : _presentGcIds.first);
         if (candidate != null) _evaluateVisionFace(candidate);
+      } else if (e.key == defs.voiceEnabled.key ||
+          e.key == defs.voiceCompanionMode.key) {
+        if (_settings.companionScreen || !_settings.get(defs.voiceEnabled)) {
+          _currentVoiceSpeakerUser = null;
+        }
       } else if (e.key == defs.haUrl.key || e.key == defs.haToken.key) {
         unawaited(refreshPersonDetails());
       } else if (e.key == defs.sendspinMaUrl.key ||
@@ -977,6 +983,9 @@ class UserManager extends Manager {
     _faceArrivedSub = bus.on<FaceArrived>().listen(_onFaceArrived);
     _faceLeftSub = bus.on<FaceLeft>().listen(_onFaceLeft);
     _voiceSpeakerSub = bus.on<VoiceSpeakerChanged>().listen(_onVoiceSpeaker);
+    _companionSpeakerSub = bus
+        .on<CompanionSpeakerChanged>()
+        .listen(_onCompanionSpeaker);
     _saverSub = bus.on<ScreensaverStateChanged>().listen((e) {
       if (e.active) {
         _manualDismissedGcIds.clear();
@@ -1001,6 +1010,7 @@ class UserManager extends Manager {
     await _faceArrivedSub?.cancel();
     await _faceLeftSub?.cancel();
     await _voiceSpeakerSub?.cancel();
+    await _companionSpeakerSub?.cancel();
     await _saverSub?.cancel();
     await _haSocket?.close();
   }
@@ -1232,21 +1242,58 @@ class UserManager extends Manager {
     _revertVisionSession('departure');
   }
 
+  KioskUser? _matchVoiceSpeaker({
+    required String name,
+    String? id,
+    String? by,
+    String? person,
+  }) {
+    final gcThings = thingsOf(id, _groundControlPeople());
+    return userForSpeaker(
+      Speaking(
+        id: id,
+        name: name,
+        by: by,
+        things: {
+          ...gcThings,
+          if ((gcThings['person'] ?? '').isEmpty &&
+              person != null &&
+              person.trim().isNotEmpty)
+            'person': person.trim(),
+        },
+      ),
+    );
+  }
+
   void _onVoiceSpeaker(VoiceSpeakerChanged e) {
+    if (_settings.companionScreen) return;
     if (e.name.trim().isEmpty) {
       _currentVoiceSpeakerUser = null;
       return;
     }
-    final gcPeople = _groundControlPeople();
-    final matched = userForSpeaker(
-      Speaking(
-        id: e.id,
-        name: e.name,
-        by: e.by,
-        things: thingsOf(e.id, gcPeople),
-      ),
+    final matched = _matchVoiceSpeaker(
+      name: e.name,
+      id: e.id,
+      by: e.by,
+      person: e.person,
     );
     _currentVoiceSpeakerUser = matched;
+    _switchProfileForVoiceSpeaker(matched);
+  }
+
+  void _onCompanionSpeaker(CompanionSpeakerChanged e) {
+    if (!_settings.companionScreen) return;
+    if (e.name.trim().isEmpty) return;
+    final matched = _matchVoiceSpeaker(
+      name: e.name,
+      id: e.id,
+      by: e.by,
+      person: e.person,
+    );
+    _switchProfileForVoiceSpeaker(matched);
+  }
+
+  void _switchProfileForVoiceSpeaker(KioskUser? matched) {
     if (matched == null || !multiUserConfigured) return;
     if (!_settings.visible(defs.usersVoiceSwitch)) return;
     if (_settings.get(defs.usersVoiceSwitch) != 'auto') return;

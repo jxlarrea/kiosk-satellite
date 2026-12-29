@@ -136,6 +136,10 @@ class CompanionManager extends Manager {
   /// What the companion screens were last told of them.
   String? _sentDucks;
 
+  /// Who Voice Match placed in the turn on screen, for a companion screen
+  /// that connects mid-turn.
+  VoiceSpeakerChanged? _speaker;
+
   /// The streams open to companion screens, by companion id.
   final _streams = <String, WebSocketChannel>{};
   Timer? _tick;
@@ -158,6 +162,7 @@ class CompanionManager extends Manager {
   /// turns. This screen holds those turns too and leaves them alone.
   Set<String> get activeDucks => _activeDucks;
   Set<String> _activeDucks = const {};
+  bool _hasCompanionSpeaker = false;
 
   /// `idle`, `connecting`, `connected`, `offline` or `refused`.
   String _linkState = 'idle';
@@ -236,6 +241,7 @@ class CompanionManager extends Manager {
     _subs.add(
       bus.on<FleetChanged>().listen((e) => unawaited(_applyDevices(e.devices))),
     );
+    _subs.add(bus.on<VoiceSpeakerChanged>().listen(_onSpeaker));
     // A day old and never answered: whoever sent it has moved on.
     final inv = invite;
     final at = (inv?['at'] as num?)?.toInt() ?? 0;
@@ -274,6 +280,7 @@ class CompanionManager extends Manager {
   void _sync() {
     if (_disposed) return;
     if (!_active) {
+      _speaker = null;
       for (final id in _streams.keys.toList()) {
         _closeStream(id);
       }
@@ -771,7 +778,13 @@ class CompanionManager extends Manager {
     );
     _send(channel, {'t': 'hello', 'name': _selfName});
     _sendDucks(always: true);
-    _send(channel, {'t': 'view', 'view': _voice.view.value.toJson()});
+    final view = _voice.view.value;
+    _send(channel, {'t': 'view', 'view': view.toJson()});
+    if (view.visible && !view.lingering) {
+      if (_speaker case final speaker?) {
+        _send(channel, _speakerJson(speaker));
+      }
+    }
     _sentLevel = -1;
     _sentCountdown = -1;
     _syncTick();
@@ -823,14 +836,32 @@ class CompanionManager extends Manager {
 
   void _onView() {
     if (_companion) return;
+    final view = _voice.view.value;
+    if (!view.visible || view.lingering) _speaker = null;
     if (_streams.isNotEmpty) {
-      final view = _voice.view.value;
       // Ahead of the session a companion screen holds like its own.
       if (view.visible && !view.lingering) _sendDucks();
       _broadcast({'t': 'view', 'view': view.toJson()});
     }
     _syncTick();
   }
+
+  void _onSpeaker(VoiceSpeakerChanged e) {
+    if (_companion) return;
+    _speaker = e.name.isEmpty ? null : e;
+    if (!_active || _streams.isEmpty) return;
+    _broadcast(_speakerJson(e));
+  }
+
+  static Map<String, Object?> _speakerJson(VoiceSpeakerChanged e) => {
+    't': 'speaker',
+    'name': e.name,
+    'id': ?e.id,
+    'by': ?e.by,
+    'person': ?e.person,
+    'color': ?e.color,
+    'score': ?e.score,
+  };
 
   /// Tells the companion screens which speakers a voice turn here lowers.
   /// A companion screen lowers the speaker it follows for the session it
@@ -1097,6 +1128,10 @@ class CompanionManager extends Manager {
     _linkSub = null;
     _showing = false;
     _activeDucks = const {};
+    if (_hasCompanionSpeaker) {
+      _hasCompanionSpeaker = false;
+      bus.publish(const CompanionSpeakerChanged(''));
+    }
     _voice.showCompanion(AssistView.hidden);
     if (_disposed || !_companion || companionOf == null) {
       _linkState = 'idle';
@@ -1123,6 +1158,10 @@ class CompanionManager extends Manager {
     _linkSub = null;
     if (link != null) unawaited(link.sink.close());
     _activeDucks = const {};
+    if (_hasCompanionSpeaker) {
+      _hasCompanionSpeaker = false;
+      bus.publish(const CompanionSpeakerChanged(''));
+    }
     _voice.showCompanion(AssistView.hidden);
     _linkState = 'idle';
     _linkError = '';
@@ -1177,6 +1216,25 @@ class CompanionManager extends Manager {
             for (final target in targets)
               if (target is String) target,
         };
+      case 'speaker':
+        if (!_companion) return;
+        final speakerName = '${decoded['name'] ?? ''}';
+        _hasCompanionSpeaker = speakerName.isNotEmpty;
+        bus.publish(
+          CompanionSpeakerChanged(
+            speakerName,
+            color: decoded['color'] is String
+                ? decoded['color'] as String
+                : null,
+            id: decoded['id'] is String ? decoded['id'] as String : null,
+            by: decoded['by'] is String ? decoded['by'] as String : null,
+            score: (decoded['score'] as num?)?.toDouble(),
+            person: switch (decoded['person']) {
+              final String p when p.isNotEmpty => p,
+              _ => null,
+            },
+          ),
+        );
       case 'hello':
         final name = decoded['name'];
         final of = companionOf;
