@@ -354,6 +354,8 @@ class _MusicPickerViewState extends State<MusicPickerView> {
       return;
     }
     if (src is HaLibrarySource) await src.follow(_speaker);
+    if (!mounted || gen != _gen) return;
+    if (!src.hasSearch && _query.text.isNotEmpty) _query.clear();
     List<LibraryCategory> cats;
     try {
       // Every list: what the library hides stays pickable.
@@ -499,16 +501,24 @@ class _MusicPickerViewState extends State<MusicPickerView> {
   Future<void> _pickSpeaker(LibrarySpeaker s) async {
     if (s.pick == _speaker) return;
     await _stopPreview();
+    final gen = ++_gen;
     setState(() {
       _speaker = s.pick;
       _speakerName = s.name;
+      if (_source == 'ha') _loading = true;
     });
     // A Home Assistant tree belongs to its speaker.
     final src = _src;
     if (src is HaLibrarySource) {
       await src.follow(_speaker);
+      if (!mounted || gen != _gen) return;
       _item = null;
-      await _open(_view);
+      if (_view == 'search' && !src.hasSearch) {
+        _query.clear();
+        await _open(_viewKeys.firstOrNull ?? 'browse');
+      } else {
+        await _open(_view);
+      }
     }
   }
 
@@ -1592,6 +1602,7 @@ class _MusicPickerViewState extends State<MusicPickerView> {
     await _stopPreview();
     _item = null;
     _random = null;
+    _query.clear();
     await _loadSource(key);
   }
 

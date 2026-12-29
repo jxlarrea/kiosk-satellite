@@ -11,7 +11,7 @@ The source picker sits at the top of the sidebar on a tablet, at the top of the 
 | Source | What it lists | Needs |
 | --- | --- | --- |
 | Music Assistant | Discover, Search, the library's artists, albums, tracks, genres, playlists, radio stations, podcasts and audiobooks plus Browse, which walks each music provider such as Spotify or a music folder. | The server address and an **Admin** token under **Media Player > Music Assistant** (see [Music Assistant](sendspin.md#music-assistant) for what non-admin tokens limit). |
-| Home Assistant | The media the picked speaker's integration offers, such as a Sonos speaker's favorites, a Spotify account, Radio Browser and My media. Search shows when the speaker's integration supports it. | A Home Assistant speaker picked as the speaker. The list changes with the speaker. |
+| Home Assistant | The media the picked speaker's integration offers, such as a Sonos speaker's favorites, a Spotify account, Radio Browser and My media. Search shows when the speaker's integration or one of its media sources, such as Radio Browser or My media on Home Assistant 2026.8 and newer, supports it. | A Home Assistant speaker picked as the speaker. The list changes with the speaker. |
 | Sonos | My Sonos favorites, Sonos playlists and the music library the speakers index from a shared folder. Lists with nothing in them stay hidden. | A Sonos speaker found or added under **Media Player > Sonos**. |
 | A plugin's player | What the plugin offers: Discover, Search and Browse, each when the plugin has it. It plays only on that plugin's own player, so Speakers lists that one player. See [Plugin players](sendspin.md#plugin-players). | A running plugin that offers a library. |
 
@@ -143,7 +143,7 @@ Then ask the kiosk:
 The kiosk searches the source of the speaker it plays on, so where the music comes from follows the speaker:
 
 - **Music Assistant** searches every music provider it has, so any title, artist, album, playlist or station works.
-- A **Home Assistant** speaker can be searched only when its integration supports search.
+- A **Home Assistant** speaker can be searched when its integration or one of its shown media sources, such as Radio Browser or My media on Home Assistant 2026.8 and newer, supports search.
 - A **Sonos** speaker has no search, so the request has to name one of its favorites.
 
 Music in your library or among your favorites comes before the same name found on a music service, so "play Sola" plays the Sola in your library rather than an artist of that name on Spotify. When a title is both an album and a song, the album, playlist or artist plays and the agent can mention the other. Say "the song" or "the album" to pick one. Music that takes a while to start, such as a whole artist from a service, gets its answer after a few seconds while it keeps starting.

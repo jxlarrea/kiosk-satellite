@@ -12,6 +12,7 @@ import 'package:kiosk_satellite/managers/music_library/music_requests.dart';
 import 'package:kiosk_satellite/managers/music_library/sonos_library_source.dart';
 import 'package:kiosk_satellite/managers/sendspin/music_assistant_api.dart';
 import 'package:kiosk_satellite/managers/settings/definitions.dart' as defs;
+import 'package:kiosk_satellite/managers/voice/ha_socket.dart';
 import 'package:kiosk_satellite/ui/music_library_overlay.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -889,6 +890,285 @@ void main() {
       expect((call['service_data'] as Map)['enqueue'], 'next');
       expect(await source.play(item, PlayMode.next, pick: ''), 'no_speaker');
     });
+
+    test(
+      'searches Radio Browser and Local Media on a DLNA speaker without SEARCH_MEDIA',
+      () async {
+        final sent = <Map<String, Object?>>[];
+        final source = HaLibrarySource(
+          baseUrl: () => 'https://ha.local',
+          request: (command) async {
+            sent.add(command);
+            switch (command['type']) {
+              case 'get_states':
+                return [
+                  {
+                    'entity_id': 'media_player.living_room_dlna',
+                    // BROWSE_MEDIA | PLAY_MEDIA only, no SEARCH_MEDIA (4194304).
+                    'attributes': {'supported_features': 131072 | 16384},
+                  },
+                ];
+              case 'media_player/browse_media':
+                return {
+                  'title': 'Root',
+                  'children': [
+                    {
+                      'title': 'Radio Browser',
+                      'media_class': 'app',
+                      'media_content_id': 'media-source://radio_browser',
+                      'media_content_type': 'app',
+                      'can_expand': true,
+                    },
+                    {
+                      'title': 'Local Media',
+                      'media_class': 'app',
+                      'media_content_id': 'media-source://media_source',
+                      'media_content_type': 'app',
+                      'can_expand': true,
+                    },
+                    {
+                      'title': 'DLNA Server',
+                      'media_class': 'app',
+                      'media_content_id': 'media-source://dlna_dms',
+                      'media_content_type': 'app',
+                      'can_expand': true,
+                    },
+                  ],
+                };
+              case 'media_source/search_media':
+                final id = command['media_content_id'];
+                if (id == 'media-source://radio_browser') {
+                  return {
+                    'result': [
+                      {
+                        'title': 'Radio 91.2',
+                        'media_class': 'music',
+                        'media_content_id':
+                            'media-source://radio_browser/963ccae5',
+                        'media_content_type': 'audio/mpeg',
+                        'can_play': true,
+                        'can_expand': false,
+                      },
+                    ],
+                  };
+                }
+                if (id == 'media-source://media_source') {
+                  return {
+                    'result': [
+                      {
+                        'title': 'Radiohead Live.mp3',
+                        'media_class': 'music',
+                        'media_content_id':
+                            'media-source://media_source/local/radiohead.mp3',
+                        'media_content_type': 'audio/mpeg',
+                        'can_play': true,
+                        'can_expand': false,
+                      },
+                      {
+                        'title': 'Radio Snapshot.jpg',
+                        'media_class': 'image',
+                        'media_content_id':
+                            'media-source://media_source/local/snap.jpg',
+                        'media_content_type': 'image/jpeg',
+                        'can_play': true,
+                        'can_expand': false,
+                      },
+                    ],
+                  };
+                }
+                throw HaError(
+                  'Search is not supported for media with content ID $id',
+                  code: 'search_media_failed',
+                );
+            }
+            return null;
+          },
+        );
+
+        await source.follow('ha:media_player.living_room_dlna');
+        expect(source.hasSearch, isTrue);
+
+        // The prefetched root serves the first browse without a second call.
+        final browseCallsBefore = sent
+            .where((c) => c['type'] == 'media_player/browse_media')
+            .length;
+        expect(browseCallsBefore, 1);
+        final root = await source.browse(null);
+        expect(root.items.map((i) => i.title), [
+          'Radio Browser',
+          'Local Media',
+          'DLNA Server',
+        ]);
+        expect(
+          sent.where((c) => c['type'] == 'media_player/browse_media').length,
+          1,
+        );
+
+        final shelves = await source.search('Radio 91.2');
+        expect(shelves.map((s) => s.key), ['tracks', 'radio']);
+        final radioShelf = shelves.singleWhere((s) => s.key == 'radio');
+        expect(radioShelf.items.single.title, 'Radio 91.2');
+        expect(radioShelf.items.single.kind, LibraryKind.radio);
+        final trackShelf = shelves.singleWhere((s) => s.key == 'tracks');
+        expect(trackShelf.items.map((i) => i.title), ['Radiohead Live.mp3']);
+
+        // Never called media_player.search_media on the DLNA entity.
+        expect(sent.any((c) => c['service'] == 'search_media'), isFalse);
+
+        // A second search skips dlna_dms now that it reported unsupported.
+        sent.clear();
+        await source.search('Radio');
+        expect(
+          sent
+              .where((c) => c['type'] == 'media_source/search_media')
+              .map((c) => c['media_content_id']),
+          ['media-source://radio_browser', 'media-source://media_source'],
+        );
+      },
+    );
+
+    test(
+      'detects an unfolded single media source at root and checks HA version',
+      () async {
+        expect(HaSocket.supportsMediaSourceSearchVersion('2026.7.3'), isFalse);
+        expect(HaSocket.supportsMediaSourceSearchVersion('2026.8.0'), isTrue);
+        expect(HaSocket.supportsMediaSourceSearchVersion('2026.12.2'), isTrue);
+        expect(HaSocket.supportsMediaSourceSearchVersion('2027.1.0'), isTrue);
+
+        var supported = true;
+        final source = HaLibrarySource(
+          baseUrl: () => '',
+          supportsMediaSourceSearch: () => supported,
+          request: (command) async {
+            if (command['type'] == 'get_states') return const [];
+            if (command['type'] == 'media_player/browse_media') {
+              // Cast and Sonos unfold a single media source at root.
+              return {
+                'title': 'Radio Browser',
+                'media_content_id': 'media-source://radio_browser',
+                'children': [
+                  {
+                    'title': 'Popular',
+                    'media_class': 'directory',
+                    'media_content_id': 'media-source://radio_browser/popular',
+                    'can_expand': true,
+                  },
+                ],
+              };
+            }
+            if (command['type'] == 'media_source/search_media') {
+              expect(
+                command['media_content_id'],
+                'media-source://radio_browser',
+              );
+              return {
+                'result': [
+                  {
+                    'title': 'Radio 91.2',
+                    'media_class': 'music',
+                    'media_content_id': 'media-source://radio_browser/abc',
+                    'media_content_type': 'audio/mpeg',
+                    'can_play': true,
+                    'can_expand': false,
+                  },
+                ],
+              };
+            }
+            return null;
+          },
+        );
+
+        await source.follow('ha:media_player.cast_speaker');
+        expect(source.hasSearch, isTrue);
+        final shelves = await source.search('91.2');
+        expect(shelves.single.items.single.title, 'Radio 91.2');
+
+        supported = false;
+        expect(source.hasSearch, isFalse);
+      },
+    );
+
+    test(
+      'libraryPickerSource awaits Home Assistant speaker search readiness and keeps hidden media sources searchable in the picker',
+      () async {
+        SharedPreferences.setMockInitialValues({
+          'ks.ha.url': 'https://ha.local',
+          'ks.ha.token': 'token',
+          'ks.sendspin.ma_url': '',
+          'ks.sendspin.ma_token': '',
+          'ks.library.hidden': '{"ha": ["media-source://radio_browser"]}',
+        });
+        final c = AppContainer();
+        await c.settings.init();
+        c.musicLibrary.sourceFactory = (_) => HaLibrarySource(
+          baseUrl: () => 'https://ha.local',
+          request: (command) async {
+            await Future<void>.delayed(const Duration(milliseconds: 20));
+            if (command['type'] == 'get_states') {
+              return [
+                {
+                  'entity_id': 'media_player.dlna',
+                  'attributes': {'supported_features': 131072},
+                },
+              ];
+            }
+            if (command['type'] == 'media_player/browse_media') {
+              return {
+                'children': [
+                  {
+                    'title': 'Radio Browser',
+                    'media_class': 'app',
+                    'media_content_id': 'media-source://radio_browser',
+                    'can_expand': true,
+                  },
+                ],
+              };
+            }
+            if (command['type'] == 'media_source/search_media') {
+              return {
+                'result': [
+                  {
+                    'title': 'Radio 91.2',
+                    'media_class': 'music',
+                    'media_content_id': 'media-source://radio_browser/912',
+                    'media_content_type': 'audio/mpeg',
+                    'can_play': true,
+                    'can_expand': false,
+                  },
+                ],
+              };
+            }
+            return null;
+          },
+        );
+        await c.musicLibrary.init();
+
+        // The kiosk library hides Radio Browser, so search is off there.
+        final libSrc = c.musicLibrary.sourceFor('ha') as HaLibrarySource;
+        await libSrc.follow('ha:media_player.dlna');
+        expect(libSrc.hasSearch, isFalse);
+
+        // The picker keeps hidden entries pickable and searchable, and
+        // libraryPickerSource waits for follow() before reporting search.
+        final picker = await c.commands.execute('libraryPickerSource', {
+          'source': 'ha',
+          'speaker': 'ha:media_player.dlna',
+        });
+        expect(picker.ok, isTrue);
+        expect((picker.data as Map)['search'], isTrue);
+
+        final searched = await c.commands.execute('libraryPickerSearch', {
+          'source': 'ha',
+          'speaker': 'ha:media_player.dlna',
+          'query': 'Radio 91.2',
+        });
+        expect(searched.ok, isTrue);
+        final items = (searched.data as Map)['items'] as List;
+        expect(items, hasLength(1));
+        expect((items.single as Map)['title'], 'Radio 91.2');
+        expect((items.single as Map)['kind'], 'radio');
+      },
+    );
   });
 
   group('Show lists and folders', () {

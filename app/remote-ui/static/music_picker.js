@@ -323,8 +323,11 @@ export function pickMusic({
       // A Home Assistant tree belongs to the speaker, which the first read
       // could not know.
       if (!playlistsOnly && st.source === 'ha' && st.speaker !== (keep ?? '')) {
-        await call('libraryPickerSource', { source: key, speaker: st.speaker });
+        const followed = await call('libraryPickerSource', { source: st.source, speaker: st.speaker });
+        if (gen !== st.gen) return;
+        if (followed.ok) st.search = followed.data.search === true;
       }
+      if (!st.search) st.query = '';
       const views = viewKeys();
       const wanted = st.random && st.randoms.includes(st.random) ? 'random'
         : views.includes('playlists') ? 'playlists'
@@ -839,7 +842,7 @@ export function pickMusic({
             st.menu = null;
             if (k === st.source) { render(); return; }
             await stopPreview();
-            st.item = null; st.random = null;
+            st.item = null; st.random = null; st.query = '';
             loadSource(k);
           },
         })));
@@ -858,9 +861,19 @@ export function pickMusic({
             st.speaker = s.pick;
             st.speakerName = s.name;
             if (st.source === 'ha') {
+              const gen = ++st.gen;
               st.item = null;
-              await call('libraryPickerSource', { source: 'ha', speaker: s.pick });
-              open(st.view);
+              st.loading = true;
+              render();
+              const followed = await call('libraryPickerSource', { source: 'ha', speaker: s.pick });
+              if (gen !== st.gen) return;
+              if (followed.ok) st.search = followed.data.search === true;
+              if (st.view === 'search' && !st.search) {
+                st.query = '';
+                open(viewKeys()[0] || 'browse');
+              } else {
+                open(st.view);
+              }
             } else {
               render();
             }

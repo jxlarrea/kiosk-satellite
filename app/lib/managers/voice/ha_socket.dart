@@ -28,6 +28,22 @@ class HaSocket {
 
   bool get connected => _channel != null && _connecting == null;
 
+  /// Home Assistant's version from `auth_ok`, empty before the first connect.
+  String haVersion = '';
+
+  /// Home Assistant 2026.8 added `media_source/search_media`.
+  bool get supportsMediaSourceSearch =>
+      haVersion.isEmpty || supportsMediaSourceSearchVersion(haVersion);
+
+  static bool supportsMediaSourceSearchVersion(String version) {
+    final m = RegExp(r'^(\d+)\.(\d+)\b').firstMatch(version.trim());
+    if (m == null) return true;
+    final year = int.tryParse(m.group(1)!);
+    final month = int.tryParse(m.group(2)!);
+    if (year == null || month == null) return true;
+    return year > 2026 || (year == 2026 && month >= 8);
+  }
+
   /// Counts the connections made. A subscription lives only as long as its
   /// connection, so a holder compares this to tell it has to subscribe
   /// again.
@@ -65,6 +81,7 @@ class HaSocket {
                 jsonEncode({'type': 'auth', 'access_token': token()}),
               );
             case 'auth_ok':
+              haVersion = '${msg['ha_version'] ?? ''}';
               if (!authed.isCompleted) authed.complete();
             case 'auth_invalid':
               if (!authed.isCompleted) {
