@@ -90,6 +90,8 @@ class NativeAudioOutput {
         get() = channels * (bitDepth / 8)
 
     private val framesWritten = AtomicLong(0)
+    @Volatile private var lastWriteNs = 0L
+    private val trackDrain = TrackBufferDrain()
     private var lastReportedFrames = 0L
     private var lastFeedbackNs = 0L
 
@@ -315,6 +317,7 @@ class NativeAudioOutput {
             }
             zeroWrites = 0
             framesWritten.addAndGet((n / frameBytes).toLong())
+            lastWriteNs = System.nanoTime()
             // The caller's buffer moves with what the track took.
             if (pending != null) buffer.position(buffer.position() + n)
             tap?.let { tap ->
@@ -406,6 +409,23 @@ class NativeAudioOutput {
         }
     }
 
+    /** Unmixed audio in the AudioTrack buffer in ms, excluding downstream HAL sink latency. */
+    fun trackQueueMs(nowNs: Long = System.nanoTime()): Long {
+        withLock {
+            if (!started || sampleRate <= 0) return 0L
+            val t = track ?: return 0L
+            if (t.state != AudioTrack.STATE_INITIALIZED) return 0L
+            return trackDrain.remainingMs(
+                written = framesWritten.get(),
+                rawHead32 = t.playbackHeadPosition.toLong(),
+                sampleRate = sampleRate,
+                halBufferUs = halBufferUs,
+                lastWriteNs = lastWriteNs,
+                nowNs = nowNs,
+            )
+        }
+    }
+
     /** Total frames handed to the AudioTrack this stream, for diagnostics. */
     fun totalFramesWritten(): Long = framesWritten.get()
 
@@ -458,8 +478,6 @@ class NativeAudioOutput {
     /** Stop and release the track so the next stream starts with clean 0-based AudioTimestamps. */
     fun pause() {
         withLock {
-            started = false
-            publishedAdvancing = false
             releaseLocked()
             resetProgressLocked()
         }
@@ -467,8 +485,6 @@ class NativeAudioOutput {
 
     fun release() {
         withLock {
-            started = false
-            publishedAdvancing = false
             releaseLocked()
         }
     }
@@ -481,10 +497,10 @@ class NativeAudioOutput {
      * [release] is waiting inside AudioFlinger Binder calls.
      */
     private fun presentedFrames(): Long {
-        if (!started) return 0L
+        if (!started && !lock.isHeldByCurrentThread) return 0L
         if (lock.tryLock()) {
             try {
-                return presentedFramesLocked()
+                return echoPresentedFramesLocked()
             } finally {
                 lock.unlock()
             }
@@ -497,6 +513,33 @@ class NativeAudioOutput {
         val elapsedNs = (System.nanoTime() - baseNs).coerceIn(0L, 500_000_000L)
         return (baseFrames + elapsedNs * rate / 1_000_000_000L)
             .coerceIn(0L, framesWritten.get())
+    }
+
+    private fun warmingUpEchoFramesLocked(t: AudioTrack, written: Long): Long {
+        if (written <= 0L ||
+            presentationClock.source != "warming_up" ||
+            presentationClock.bluetooth ||
+            sampleRate <= 0
+        ) {
+            return 0L
+        }
+        val knownSinkUs = me.jxl.kiosk_satellite.TrackClock.measuredByRate[sampleRate]
+            ?: me.jxl.kiosk_satellite.TrackClock.measuredByRate.values.firstOrNull()
+            ?: return 0L
+        val raw = t.playbackHeadPosition.toLong() and 0xFFFF_FFFFL
+        val diff = ((written and 0xFFFF_FFFFL) - raw) and 0xFFFF_FFFFL
+        val unmixed = if (diff > 0x8000_0000L) 0L else diff.coerceAtMost(written)
+        val mixed = written - unmixed
+        val sinkFrames = knownSinkUs * sampleRate / 1_000_000L
+        return (mixed - sinkFrames).coerceIn(0L, written)
+    }
+
+    private fun echoPresentedFramesLocked(nowNs: Long = System.nanoTime()): Long {
+        val presented = presentedFramesLocked(nowNs)
+        if (presented > 0L) return presented
+        val t = track ?: return 0L
+        if (t.state != AudioTrack.STATE_INITIALIZED) return 0L
+        return warmingUpEchoFramesLocked(t, framesWritten.get())
     }
 
     private var lastTimestampPollNs = 0L
@@ -628,15 +671,21 @@ class NativeAudioOutput {
                     "outliers=${presentationClock.outliers} underruns=$currentUnderruns",
             )
         }
-        publishedFrames = presented
+        val echoWarming = if (presented == 0L) warmingUpEchoFramesLocked(t, written) else 0L
+        publishedFrames = if (presented > 0L) presented else echoWarming
         publishedAtNs = nowNs
-        publishedAdvancing = started &&
-            (presentationClock.source == "timestamp" || presentationClock.source == "playback_head")
+        publishedAdvancing = started && (
+            presentationClock.source == "timestamp" ||
+                presentationClock.source == "playback_head" ||
+                echoWarming > 0L
+            )
         return presented
     }
 
     private fun resetProgressLocked() {
         framesWritten.set(0)
+        lastWriteNs = 0L
+        trackDrain.reset()
         headClock.reset()
         presentationClock.reset(System.nanoTime(), sinkLatencyUs)
         lastReportedFrames = 0
@@ -729,25 +778,67 @@ class NativeAudioOutput {
     private fun markDead(t: AudioTrack) {
         withLock {
             if (track === t) {
-                started = false
-                publishedAdvancing = false
                 releaseLocked()
             }
         }
     }
 
     private fun releaseLocked() {
+        // Close the echo tap before clearing track or started so keepPlaying()
+        // captures the exact in-flight HAL sink tail between speaker and mixer.
+        val activeTap = tap
+        tap = null
+        activeTap?.close()
+        started = false
         publishedFrames = 0
         publishedAtNs = 0
         publishedAdvancing = false
         val t = track ?: return
         track = null
         runCatching { t.removeOnRoutingChangedListener(routingListener) }
-        tap?.close()
-        tap = null
         runCatching { t.pause() }
         runCatching { t.flush() }
         runCatching { t.stop() }
         runCatching { t.release() }
+    }
+}
+
+/**
+ * Tracks unmixed frames still sitting in an AudioTrack ring buffer ahead of
+ * AudioFlinger's mixer, independent of downstream HAL sink latency.
+ */
+internal class TrackBufferDrain {
+    private var observedHead32 = -1L
+    private var headMovedNs = 0L
+
+    fun reset() {
+        observedHead32 = -1L
+        headMovedNs = 0L
+    }
+
+    fun remainingMs(
+        written: Long,
+        rawHead32: Long,
+        sampleRate: Int,
+        halBufferUs: Long,
+        lastWriteNs: Long,
+        nowNs: Long,
+    ): Long {
+        if (written <= 0L || sampleRate <= 0) return 0L
+        val head32 = rawHead32 and 0xFFFF_FFFFL
+        val diff = ((written and 0xFFFF_FFFFL) - head32) and 0xFFFF_FFFFL
+        val unmixedFrames = if (diff > 0x8000_0000L) 0L else diff.coerceAtMost(written)
+        val remainingMs = unmixedFrames * 1000L / sampleRate
+        if (remainingMs <= 0L) return 0L
+        if (head32 != observedHead32) {
+            observedHead32 = head32
+            headMovedNs = nowNs
+        }
+        val activeSinceNs = maxOf(headMovedNs, lastWriteNs)
+        val stallLimitNs = maxOf(halBufferUs * 1_000L + 40_000_000L, 120_000_000L)
+        if (activeSinceNs != 0L && nowNs - activeSinceNs >= stallLimitNs) {
+            return 0L
+        }
+        return remainingMs
     }
 }

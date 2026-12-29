@@ -295,6 +295,7 @@ class NativeSendspinSession(
      * position only runs from the music on.
      */
     private val audible = AtomicBoolean(false)
+    private val audioStartPending = AtomicBoolean(false)
 
     /** When a seek was sent, while its stream restart is still to come; 0 otherwise. */
     @Volatile private var seekSentAt = 0L
@@ -546,10 +547,10 @@ class NativeSendspinSession(
         ): Int {
             if (!output.matchesFormat(sampleRate, channels, bitDepth)) {
                 if (output.isStarted) {
-                    // Mid-stream format switch: let the previous format's queued
-                    // tail finish draining while SendspinNativeFeedback reports
-                    // its played frames back to the sync task.
-                    if (output.outputQueueMs() > 12L) {
+                    // Mid-stream format switch: let the previous format's
+                    // AudioTrack buffer drain into AudioFlinger while
+                    // SendspinNativeFeedback reports played frames back.
+                    if (output.trackQueueMs() > 12L) {
                         try {
                             Thread.sleep(minOf(timeoutMs.toLong().coerceAtLeast(1L), 15L))
                         } catch (_: InterruptedException) {
@@ -557,29 +558,44 @@ class NativeSendspinSession(
                         return 0
                     }
                     val tailFrames = output.takeUnreportedFrames()
+                    if (!output.start(sampleRate, channels, bitDepth)) return 0
                     val h = handle
                     if (tailFrames > 0L && h != 0L) {
+                        val readyAtUs = NativeSendspin.nativeMonotonicTimeUs() +
+                            output.sinkLatencyMs() * 1000L -
+                            syncOffsetMs * 1000L
                         NativeSendspin.nativeNotifyAudioPlayed(
                             h,
                             tailFrames.toInt(),
-                            NativeSendspin.nativeMonotonicTimeUs() - syncOffsetMs * 1000,
+                            readyAtUs,
                         )
                     }
+                } else if (!output.start(sampleRate, channels, bitDepth)) {
+                    return 0
                 }
-                if (!output.start(sampleRate, channels, bitDepth)) return 0
                 wakeFeedback()
             }
+            val markStart = audioStartPending.get()
+            if (markStart) {
+                output.markAudioStart()
+            }
             pcmStaging.position(0).limit(length)
-            return output.write(pcmStaging, length, timeoutMs)
+            val written = output.write(pcmStaging, length, timeoutMs)
+            if (markStart && written > 0) {
+                audioStartPending.set(false)
+            }
+            return written
         }
 
-        override fun onAudioStart() = output.markAudioStart()
+        override fun onAudioStart() {
+            audioStartPending.set(true)
+        }
 
         override fun onStreamStart(sampleRate: Int, channels: Int, bitDepth: Int) {
             val outDepth = if (bitDepth == 24) 32 else bitDepth
             Log.i(TAG, "Stream start sr=$sampleRate ch=$channels bd=$bitDepth (out=$outDepth)")
             acquireWifiLock()
-            // Only warm up AudioTrack when idle; a mid-stream format change
+            // Only warm up AudioTrack when idle. A mid-stream format change
             // reconfigures inside onAudioWrite after the prior format drains.
             if (!output.isStarted && output.start(sampleRate, channels, outDepth)) {
                 wakeFeedback()
@@ -601,6 +617,7 @@ class NativeSendspinSession(
         override fun onStreamEnd() {
             Log.i(TAG, "Stream end")
             streamActive = false
+            audioStartPending.set(false)
             audible.set(false)
             controlHandler.post { stopPositionPush() }
             anchor.setRunning(false, SystemClock.elapsedRealtime())
@@ -670,6 +687,7 @@ class NativeSendspinSession(
                 controlHandler.removeCallbacks(reconnectRunnable)
             } else {
                 streamActive = false
+                audioStartPending.set(false)
                 audible.set(false)
                 controlHandler.post { stopPositionPush() }
                 anchor.setRunning(false, SystemClock.elapsedRealtime())

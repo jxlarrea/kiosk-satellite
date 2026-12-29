@@ -312,15 +312,21 @@ public:
     std::atomic<int> progress_ms{0};
     std::atomic<int> duration_ms{0};
 
-    // The stream's first music, as opposed to the library's silence. Each
-    // stream opens with priming zeros and gap fill until its first chunk's
-    // server timestamp, all written from one static silence buffer, while
-    // the music comes from the decode buffer. So the first write after a
-    // stream start is silence, and the first write from any other buffer
-    // is where the music begins. Touched only on the sync task's thread,
-    // after on_stream_start re-arms it.
+    // The stream's first music, as opposed to the library's silence. Cold
+    // streams open with priming zeros and gap fill from one static silence
+    // buffer while decoded audio comes from the decode buffer. Keeping that
+    // static silence pointer latched across mid-stream restarts avoids mistaking
+    // a silent decoded intro chunk for engine gap fill.
     std::atomic<bool> audio_start_pending{false};
-    const uint8_t* silence_buffer = nullptr;
+    std::atomic<const uint8_t*> silence_buffer{nullptr};
+    std::atomic<uint64_t> expected_format_key{0};
+    std::atomic<uint64_t> last_write_format_key{0};
+
+    static uint64_t pack_format_key(int sr, int ch, int out_bits) {
+        return (static_cast<uint64_t>(static_cast<uint32_t>(sr)) << 16) |
+               (static_cast<uint64_t>(static_cast<uint8_t>(ch)) << 8) |
+               static_cast<uint64_t>(static_cast<uint8_t>(out_bits));
+    }
 
     // The server's latest progress report, with Music Assistant's resume skew
     // taken out. Music Assistant 2.10 falls back to a stop on pause and, on
@@ -553,20 +559,36 @@ public:
         JNIEnv* env = get_env();
         if (env == nullptr) return 0;
 
-        if (this->audio_start_pending.load(std::memory_order_acquire)) {
-            if (this->silence_buffer == nullptr && all_zero(pcm.data(), pcm.size())) {
-                this->silence_buffer = pcm.data();
-            } else if (pcm.data() != this->silence_buffer) {
-                this->audio_start_pending.store(false, std::memory_order_release);
+        // Unpack 24-bit packed LE into 32-bit signed LE (Q31 / ENCODING_PCM_32BIT)
+        // so AudioTrack, Equalizer and TrackTap run one 32-bit path without
+        // allocating a per-call DirectByteBuffer.
+        const int out_bits = format.bits_per_sample == 24 ? 32 : format.bits_per_sample;
+        const uint64_t write_key = pack_format_key(
+            static_cast<int>(format.sample_rate), static_cast<int>(format.channels), out_bits);
+        const uint64_t prev_write_key =
+            this->last_write_format_key.exchange(write_key, std::memory_order_acq_rel);
+        if (prev_write_key != 0 && prev_write_key != write_key) {
+            // SyncTask can decode a mid-stream codec header before loop_thread
+            // wakes from its 50 ms idle sleep to deliver on_stream_start.
+            this->expected_format_key.store(write_key, std::memory_order_release);
+            this->audio_start_pending.store(true, std::memory_order_release);
+            this->queue_cv.notify_one();
+        }
+
+        const uint64_t expected_key = this->expected_format_key.load(std::memory_order_acquire);
+        const bool format_matches_stream = (expected_key == 0 || expected_key == write_key);
+        bool notify_music_start = false;
+        if (format_matches_stream && this->audio_start_pending.load(std::memory_order_acquire)) {
+            const uint8_t* silence = this->silence_buffer.load(std::memory_order_acquire);
+            if (silence == nullptr && pcm.size() <= 1024 && all_zero(pcm.data(), pcm.size())) {
+                this->silence_buffer.store(pcm.data(), std::memory_order_release);
+            } else if (pcm.data() != silence) {
+                notify_music_start = true;
                 env->CallVoidMethod(this->callbacks, this->mid_audio_start);
                 clear_exception(env);
             }
         }
 
-        // Unpack 24-bit packed LE into 32-bit signed LE (Q31 / ENCODING_PCM_32BIT)
-        // so AudioTrack, Equalizer and TrackTap run one 32-bit path without
-        // allocating a per-call DirectByteBuffer.
-        const int out_bits = format.bits_per_sample == 24 ? 32 : format.bits_per_sample;
         const size_t out_bytes_per_sample = static_cast<size_t>(out_bits / 8);
         const size_t in_frame_bytes = static_cast<size_t>(format.channels) * in_bytes_per_sample;
         const size_t out_frame_bytes = static_cast<size_t>(format.channels) * out_bytes_per_sample;
@@ -608,6 +630,9 @@ public:
             static_cast<jint>(format.sample_rate), static_cast<jint>(format.channels),
             static_cast<jint>(out_bits), static_cast<jint>(timeout_ms));
         if (clear_exception(env) || written <= 0) return 0;
+        if (notify_music_start) {
+            this->audio_start_pending.store(false, std::memory_order_release);
+        }
         const size_t written_frames =
             std::min(static_cast<size_t>(written) / out_frame_bytes, frames);
         return written_frames * in_frame_bytes;
@@ -615,15 +640,17 @@ public:
 
     void on_stream_start() override {
         const auto info = this->player->stream_info();
-        this->silence_buffer = nullptr;
+        const int sr = info && info->sample_rate > 0 ? static_cast<int>(info->sample_rate) : 48000;
+        const int ch = info && info->channels > 0 ? static_cast<int>(info->channels) : 2;
+        const int bd = info && info->bit_depth > 0 ? static_cast<int>(info->bit_depth) : 16;
+        const int out_bits = bd == 24 ? 32 : bd;
+        this->expected_format_key.store(pack_format_key(sr, ch, out_bits),
+                                        std::memory_order_release);
         this->stream_active.store(true, std::memory_order_release);
         this->audio_start_pending.store(true, std::memory_order_release);
         this->queue_cv.notify_one();
         JNIEnv* env = get_env();
         if (env == nullptr) return;
-        const int sr = info && info->sample_rate > 0 ? static_cast<int>(info->sample_rate) : 48000;
-        const int ch = info && info->channels > 0 ? static_cast<int>(info->channels) : 2;
-        const int bd = info && info->bit_depth > 0 ? static_cast<int>(info->bit_depth) : 16;
         env->CallVoidMethod(this->callbacks, this->mid_stream_start, static_cast<jint>(sr),
                             static_cast<jint>(ch), static_cast<jint>(bd));
         clear_exception(env);
@@ -634,6 +661,9 @@ public:
             this->progress_ms.store(this->corrected_progress_ms(), std::memory_order_relaxed);
         }
         this->stream_active.store(false, std::memory_order_release);
+        this->expected_format_key.store(0, std::memory_order_release);
+        this->last_write_format_key.store(0, std::memory_order_release);
+        this->audio_start_pending.store(false, std::memory_order_release);
         JNIEnv* env = get_env();
         if (env == nullptr) return;
         env->CallVoidMethod(this->callbacks, this->mid_stream_end);

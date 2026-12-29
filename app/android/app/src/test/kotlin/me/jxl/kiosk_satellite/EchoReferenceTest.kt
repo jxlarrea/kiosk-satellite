@@ -754,4 +754,79 @@ class EchoReferenceTest {
         assertTrue("must clear pre-settle flushedFrames and settle cleanly on 78 ms DAC timestamps", clock.settled)
         assertEquals(hwHead - 1872L, pres)
     }
+
+    /**
+     * Verifies KS-AEC EchoReference continuity across a mid-stream 44.1 kHz -> 48 kHz
+     * Sendspin format switch:
+     * 1. Closing the drained 44.1 kHz tap before tearing down its track captures the
+     *    78 ms in-flight HAL sink tail (between speaker presented and mixer head) and
+     *    paces it out smoothly over 78 ms.
+     * 2. Starting the 48 kHz tap with calibrated hardware sink latency feeds KS-AEC
+     *    without a 220 ms warming_up blackout even when music begins immediately.
+     */
+    @Test
+    fun midStream44kTo48kFormatSwitchPreservesInFlightSinkTailAndWarmingNewTrackReference() {
+        SoftwareEcho.setEnabledForTest(true)
+        try {
+            val sr44 = 44_100
+            val sr48 = 48_000
+            val sinkUs = 78_000L
+            val sink44Frames = sinkUs * sr44 / 1_000_000L // 3,439 frames
+            val sink48Frames = sinkUs * sr48 / 1_000_000L // 3,744 frames
+
+            val oldTap = FakeQueue(sr44)
+            // Write 500 ms (22,050 frames) of non-zero 44.1 kHz audio.
+            val pcm44 = ShortArray(22_050) { 4_000 }
+            oldTap.pushMono16(pcm44)
+
+            // AudioFlinger finishes draining the 44.1 kHz AudioTrack ring buffer (mixed == 22,050),
+            // while the speaker is 78 ms behind (presented == 22,050 - 3,439 == 18,611).
+            var nowNs = 4_000_000_000L
+            val presentedBeforeSwitch = 22_050L - sink44Frames
+            oldTap.speakerFrames = presentedBeforeSwitch - 882L // 20 ms uncollected before switch
+            val preSwitch = oldTap.take(nowNs - 20_000_000L)!!
+            assertTrue(preSwitch.isNotEmpty())
+
+            // Format switch closes oldTap BEFORE clearing track: presented == 18,611, mixed == 22,050.
+            oldTap.speakerFrames = presentedBeforeSwitch
+            oldTap.holdTail(presented = presentedBeforeSwitch, mixed = 22_050L, nowNs = nowNs)
+
+            // At the exact switch instant, the 20 ms already played since the last mic poll is ready,
+            // and the 78 ms in-flight HAL sink tail paces out over the next four 20 ms mic hops.
+            val immediate = oldTap.take(nowNs)!!
+            assertEquals(320, immediate.size) // 20 ms at 16 kHz
+            assertFalse(oldTap.drained)
+
+            var tailTotal = 0
+            for (hop in 1..4) {
+                nowNs += 20_000_000L
+                val chunk = oldTap.take(nowNs)
+                if (chunk != null) tailTotal += chunk.size
+            }
+            // 78 ms at 16 kHz = 1,248 samples (+/- 2 samples integer division).
+            assertTrue("expected ~1248 tail samples for KS-AEC, got $tailTotal", tailTotal in 1_246..1_250)
+            assertTrue(oldTap.drained)
+
+            // Meanwhile the new 48 kHz AudioTrack starts in warming_up with calibrated 78 ms sink latency
+            // and writes audible music right from frame 0.
+            val newTap = FakeQueue(sr48)
+            val pcm48 = ShortArray(12_000) { 6_000 } // 250 ms at 48 kHz
+            newTap.pushMono16(pcm48)
+
+            // During the first 78 ms while AudioFlinger fills the HAL sink pipe (mixed == 3,744),
+            // speaker frames stay 0 (nothing has exited the speaker yet).
+            newTap.speakerFrames = (sink48Frames - sink48Frames).coerceAtLeast(0L)
+            assertNull(newTap.take(nowNs))
+
+            // 40 ms later (118 ms into the new track, still inside PresentationClock's 220..300 ms
+            // warming_up window), mixer has pulled 78 + 40 = 118 ms -> speaker is at 40 ms (1,920 frames).
+            nowNs += 40_000_000L
+            val mixedAt118Ms = sink48Frames + 1_920L
+            newTap.speakerFrames = (mixedAt118Ms - sink48Frames).coerceIn(0L, 12_000L)
+            val warmingRef = newTap.take(nowNs)
+            assertTrue("KS-AEC must receive 48 kHz reference during warming_up", warmingRef != null && warmingRef.size == 640)
+        } finally {
+            SoftwareEcho.setEnabledForTest(false)
+        }
+    }
 }
