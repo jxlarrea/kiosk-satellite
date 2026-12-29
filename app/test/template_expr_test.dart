@@ -92,7 +92,81 @@ void main() {
     expect(v("=slice([1, 2, 3], 0, 9)"), [1, 2, 3]);
     expect(v("=slice([1, 2, 3], 2, 1)"), isEmpty);
     expect(v("=slice('kitchen', 0, 3)"), 'kit');
+    expect(v("=trim('  pt-PT  ')"), 'pt-PT');
+    // Plain text replacement and splitting (literal substrings, no regex).
+    expect(v("=replace(fixed(13.6, 1), '.', ',')"), '13,6');
+    expect(v("=replace(13.6, '.', ',')"), '13,6');
+    expect(v("=replace('living_room_ac', '_', ' ')"), 'living room ac');
+    expect(v(r"=replace('a+b$c', '+', '-')"), r'a-b$c');
+    expect(v("=replace('abc', '', 'x')"), 'abc');
+    expect(v("=replace(null, '.', ',')"), '');
+    expect(v("=split('13,6', ',')"), ['13', '6']);
+    expect(v("=split('sensor.living_room_temp', '.')[1]"), 'living_room_temp');
+    expect(v("=split('ab', '')"), ['a', 'b']);
+    expect(v("=split('one two three')"), ['one', 'two', 'three']);
+    expect(v("=split('', ',')"), isEmpty);
+    expect(v("=split(null, ',')"), isEmpty);
+    expect(v("=reverse([1, 2, 3])"), [3, 2, 1]);
+    expect(v('=reverse(null)'), isEmpty);
     expect(v('=unknown(1)'), isNull);
+  });
+
+  test('sort orders numbers, natural text, maps and missing keys stably', () {
+    final original = [30, 5, 100, -2, 12.5];
+    final rooms = _Scope({
+      'nums': original,
+      'str_nums': ['21.5', '9.8', '100', '-1.2'],
+      'names': ['room_10', 'Room_2', 'room_1', 'Bedroom', 'attic'],
+      'rooms': [
+        {'id': 'r10', 'name': 'Office', 'temp': '22.4'},
+        {'id': 'r2', 'name': 'Bedroom', 'temp': '19.1'},
+        {'id': 'r1', 'name': 'Attic', 'temp': 'unavailable'},
+        {'id': 'r3', 'name': 'Kitchen', 'temp': '19.1'},
+        {'id': 'r4', 'name': 'Garage', 'temp': null},
+      ],
+    });
+    Object? r(String source) => TemplateValue(source).of(rooms);
+
+    // Numeric sorting does not mutate the input list.
+    expect(r('=sort(nums)'), [-2, 5, 12.5, 30, 100]);
+    expect(original, [30, 5, 100, -2, 12.5]);
+    expect(r("=sort(nums, 'desc')"), [100, 30, 12.5, 5, -2]);
+    expect(r('=sort(str_nums)'), ['-1.2', '9.8', '21.5', '100']);
+
+    // Natural case-insensitive alphanumeric sorting for strings.
+    expect(r('=sort(names)'), [
+      'attic',
+      'Bedroom',
+      'room_1',
+      'Room_2',
+      'room_10',
+    ]);
+
+    // Map sorting by key: natural IDs and numeric states with ties preserved
+    // in original order and non-numeric or null readings placed after numbers.
+    expect(r('=map(sort(rooms, x => x.id), x => x.id)'), [
+      'r1',
+      'r2',
+      'r3',
+      'r4',
+      'r10',
+    ]);
+    expect(r('=map(sort(rooms, x => x.temp), x => x.name)'), [
+      'Bedroom',
+      'Kitchen',
+      'Office',
+      'Attic',
+      'Garage',
+    ]);
+    // Descending keeps null keys at the end and preserves original order on ties.
+    expect(r("=map(sort(rooms, x => num(x.temp), 'desc'), x => x.name)"), [
+      'Office',
+      'Bedroom',
+      'Kitchen',
+      'Attic',
+      'Garage',
+    ]);
+    expect(r('=sort(missing, x => x.id)'), isEmpty);
   });
 
   test('list functions take a function of one item', () {

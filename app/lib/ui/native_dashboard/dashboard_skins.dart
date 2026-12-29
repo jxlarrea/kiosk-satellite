@@ -486,8 +486,13 @@ Gradient? _gradient(Object? v) {
   ];
   if (colors.length < 2) return null;
   final stops =
-      v['stops'] is List && (v['stops'] as List).length == colors.length
-      ? [for (final s in v['stops'] as List) (s as num).toDouble()]
+      v['stops'] is List &&
+          (v['stops'] as List).length == colors.length &&
+          (v['stops'] as List).every((s) => s is num && s.isFinite)
+      ? [
+          for (final s in v['stops'] as List)
+            (s as num).toDouble().clamp(0.0, 1.0),
+        ]
       : null;
   switch (v['type'] ?? 'linear') {
     case 'radial':

@@ -586,6 +586,19 @@ Object? basicTemplateFunction(String fn, List<Object?> a) {
       return a.isEmpty ? '' : toText(a[0]).toLowerCase();
     case 'upper':
       return a.isEmpty ? '' : toText(a[0]).toUpperCase();
+    case 'trim':
+      return a.isEmpty ? '' : toText(a[0]).trim();
+    case 'replace':
+      final s = a.isEmpty ? '' : toText(a[0]);
+      final find = a.length > 1 ? toText(a[1]) : '';
+      final to = a.length > 2 ? toText(a[2]) : '';
+      return find.isEmpty ? s : s.replaceAll(find, to);
+    case 'split':
+      if (a.isEmpty || a[0] == null) return const <String>[];
+      final s = toText(a[0]);
+      if (s.isEmpty) return const <String>[];
+      final sep = a.length > 1 && a[1] != null ? toText(a[1]) : ' ';
+      return s.split(sep);
     case 'len':
       final v = a.isEmpty ? null : a[0];
       return v is List
@@ -618,8 +631,32 @@ Object? basicTemplateFunction(String fn, List<Object?> a) {
       final v = a.isEmpty ? null : a[0];
       final sep = a.length > 1 ? toText(a[1]) : ', ';
       return v is List ? v.map(toText).join(sep) : toText(v);
+    case 'reverse':
+      return a.isNotEmpty && a[0] is List
+          ? (a[0] as List).reversed.toList()
+          : const [];
+    case 'sort':
+      final list = a.isNotEmpty && a[0] is List ? a[0] as List : const [];
+      if (list.length < 2) return [...list];
+      final f = a.length > 1 && a[1] is TemplateFn ? a[1] as TemplateFn : null;
+      final desc =
+          (a.length > 1 && a[1] == 'desc') ||
+          (a.length > 2 && (a[2] == 'desc' || a[2] == true));
+      final rows = [
+        for (final (i, item) in list.indexed)
+          (index: i, item: item, key: _SortKey.of(f == null ? item : f(item))),
+      ];
+      rows.sort((x, y) {
+        if (x.key.isMissing != y.key.isMissing) {
+          return x.key.isMissing ? 1 : -1;
+        }
+        final c = x.key.compareTo(y.key);
+        if (c != 0) return desc ? -c : c;
+        return x.index.compareTo(y.index);
+      });
+      return [for (final r in rows) r.item];
     // The list functions: each takes a list and a function of one item,
-    // `d => …`. Without the function they go by the items themselves.
+    // `d => ...`. Without the function they go by the items themselves.
     case 'filter' || 'map' || 'count' || 'any' || 'all' || 'find' || 'sum':
       final list = a.isNotEmpty && a[0] is List ? a[0] as List : const [];
       final f = a.length > 1 && a[1] is TemplateFn ? a[1] as TemplateFn : null;
@@ -652,4 +689,98 @@ Object? basicTemplateFunction(String fn, List<Object?> a) {
       return Uri.encodeComponent(toText(a.isEmpty ? null : a[0]));
   }
   return null;
+}
+
+class _SortPart {
+  const _SortPart.digits(this.digits) : text = null;
+  const _SortPart.text(this.text) : digits = null;
+
+  /// Digits with leading zeros stripped so numbers of any length compare by
+  /// value without integer overflow.
+  final String? digits;
+
+  /// Lowercased run of non-digit characters.
+  final String? text;
+
+  int compareTo(_SortPart other) {
+    final da = digits, db = other.digits;
+    if (da != null && db != null) {
+      final len = da.length.compareTo(db.length);
+      return len != 0 ? len : da.compareTo(db);
+    }
+    if (da != null) return -1;
+    if (db != null) return 1;
+    return text!.compareTo(other.text!);
+  }
+}
+
+/// Natural sort key for [basicTemplateFunction]'s `sort`: numbers and numeric
+/// strings compare numerically, non-numeric values compare naturally by
+/// case-insensitive text and digit runs and null or NaN values sort last.
+class _SortKey {
+  const _SortKey._(this.kind, this.number, this.raw, this.parts);
+
+  factory _SortKey.of(Object? v) {
+    if (v == null) return _missing;
+    final n = toNum(v);
+    if (n != null) {
+      final d = n.toDouble();
+      if (d.isNaN) return _missing;
+      return _SortKey._(0, d == 0 ? 0.0 : d, '', const []);
+    }
+    final raw = toText(v);
+    final parts = <_SortPart>[];
+    var i = 0;
+    while (i < raw.length) {
+      final code = raw.codeUnitAt(i);
+      if (code >= 0x30 && code <= 0x39) {
+        var j = i + 1;
+        while (j < raw.length) {
+          final c = raw.codeUnitAt(j);
+          if (c < 0x30 || c > 0x39) break;
+          j++;
+        }
+        var nz = i;
+        while (nz < j && raw.codeUnitAt(nz) == 0x30) {
+          nz++;
+        }
+        parts.add(_SortPart.digits(raw.substring(nz, j)));
+        i = j;
+      } else {
+        var j = i + 1;
+        while (j < raw.length) {
+          final c = raw.codeUnitAt(j);
+          if (c >= 0x30 && c <= 0x39) break;
+          j++;
+        }
+        parts.add(_SortPart.text(raw.substring(i, j).toLowerCase()));
+        i = j;
+      }
+    }
+    return _SortKey._(1, 0, raw, parts);
+  }
+
+  static const _missing = _SortKey._(2, 0, '', []);
+
+  final int kind;
+  final double number;
+  final String raw;
+  final List<_SortPart> parts;
+
+  bool get isMissing => kind == 2;
+
+  int compareTo(_SortKey other) {
+    final k = kind.compareTo(other.kind);
+    if (k != 0) return k;
+    if (kind == 0) return number.compareTo(other.number);
+    if (kind == 2) return 0;
+    final len = math.min(parts.length, other.parts.length);
+    for (var i = 0; i < len; i++) {
+      final c = parts[i].compareTo(other.parts[i]);
+      if (c != 0) return c;
+    }
+    final pLen = parts.length.compareTo(other.parts.length);
+    if (pLen != 0) return pLen;
+    return raw.compareTo(other.raw);
+  }
 }

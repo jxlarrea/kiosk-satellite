@@ -1444,11 +1444,7 @@ class _VectorPainter extends CustomPainter {
     final TemplateScope frame;
     if (hasScroll) {
       scrolls.seedNames(ops, initialFrame);
-      frame = _Locals(scope, {
-        'anim': anim,
-        'input': inputs(),
-        'box': boxMap,
-      });
+      frame = _Locals(scope, {'anim': anim, 'input': inputs(), 'box': boxMap});
     } else {
       frame = initialFrame;
     }
@@ -1812,31 +1808,91 @@ class _VectorPainter extends CustomPainter {
     if (v is Map && v['gradient'] is Map) {
       final g = v['gradient'] as Map;
       Object? at(String k) => TemplateValue.cached(g[k]).of(s);
-      final colors = [
-        for (final c in (at('colors') as List? ?? const []))
-          if (_color(c is String ? TemplateValue.cached(c).of(s) : c)
-              case final parsed?)
-            fade(parsed),
-      ];
+      final rawColors = at('colors');
+      if (rawColors is! List) return null;
+      final rawStops = at('stops');
+      var stopsValid = rawStops is List && rawStops.length == rawColors.length;
+      final colors = <Color>[];
+      final stops = <double>[];
+      for (var i = 0; i < rawColors.length; i++) {
+        final item = rawColors[i];
+        final parsed = _color(
+          item is String ? TemplateValue.cached(item).of(s) : item,
+        );
+        if (parsed == null) continue;
+        colors.add(fade(parsed));
+        if (stopsValid) {
+          final rawStop = (rawStops as List)[i];
+          final sv = toNum(
+            rawStop is String ? TemplateValue.cached(rawStop).of(s) : rawStop,
+          )?.toDouble();
+          if (sv != null && sv.isFinite) {
+            stops.add(sv.clamp(0.0, 1.0));
+          } else {
+            stopsValid = false;
+          }
+        }
+      }
       if (colors.length < 2) return null;
-      final stops = (at('stops') as List?)
-          ?.map((e) => toNum(e)?.toDouble() ?? 0)
-          .toList();
-      double n(String k, double fallback) =>
-          toNum(at(k))?.toDouble() ?? fallback;
-      final shader = g['type'] == 'radial'
+      // dart:ui's Gradient.linear and Gradient.radial require explicit
+      // colorStops whenever colors has more than 2 entries.
+      final effectiveStops = stopsValid && stops.length == colors.length
+          ? stops
+          : colors.length > 2
+          ? [for (var i = 0; i < colors.length; i++) i / (colors.length - 1)]
+          : null;
+      double n(String k, double fallback) {
+        final x = toNum(at(k))?.toDouble();
+        return x != null && x.isFinite ? x : fallback;
+      }
+
+      Alignment? alignOf(Object? x) {
+        if (x is List && x.length == 2) {
+          final dx = toNum(
+            x[0] is String ? TemplateValue.cached(x[0]).of(s) : x[0],
+          )?.toDouble();
+          final dy = toNum(
+            x[1] is String ? TemplateValue.cached(x[1]).of(s) : x[1],
+          )?.toDouble();
+          if (dx != null && dy != null && dx.isFinite && dy.isFinite) {
+            return Alignment(dx, dy);
+          }
+        }
+        return switch (x) {
+          'top-left' => Alignment.topLeft,
+          'top' => Alignment.topCenter,
+          'top-right' => Alignment.topRight,
+          'left' => Alignment.centerLeft,
+          'center' => Alignment.center,
+          'right' => Alignment.centerRight,
+          'bottom-left' => Alignment.bottomLeft,
+          'bottom' => Alignment.bottomCenter,
+          'bottom-right' => Alignment.bottomRight,
+          _ => null,
+        };
+      }
+
+      final hasCoords =
+          g.containsKey('x1') ||
+          g.containsKey('y1') ||
+          g.containsKey('x2') ||
+          g.containsKey('y2');
+      final useAlign =
+          !hasCoords && (g.containsKey('begin') || g.containsKey('end'));
+      final from = useAlign
+          ? (alignOf(at('begin')) ?? Alignment.topCenter).withinRect(bounds)
+          : Offset(n('x1', bounds.left), n('y1', bounds.top));
+      final to = useAlign
+          ? (alignOf(at('end')) ?? Alignment.bottomCenter).withinRect(bounds)
+          : Offset(n('x2', bounds.left), n('y2', bounds.bottom));
+      final shader = at('type') == 'radial'
           ? ui.Gradient.radial(
               Offset(n('cx', bounds.center.dx), n('cy', bounds.center.dy)),
-              n('r', bounds.shortestSide / 2),
+              math.max(0.0, n('r', bounds.shortestSide / 2)),
               colors,
-              stops?.length == colors.length ? stops : null,
+              effectiveStops,
             )
-          : ui.Gradient.linear(
-              Offset(n('x1', bounds.left), n('y1', bounds.top)),
-              Offset(n('x2', bounds.left), n('y2', bounds.bottom)),
-              colors,
-              stops?.length == colors.length ? stops : null,
-            );
+          : ui.Gradient.linear(from, to, colors, effectiveStops);
       return Paint()..shader = shader;
     }
     final c = _color(v);

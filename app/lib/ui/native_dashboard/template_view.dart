@@ -191,9 +191,7 @@ class _TemplateCardViewState extends State<TemplateCardView> {
       );
       return true;
     }
-    final resolved = block._carded(
-      block._resolve(raw).cast<String, Object?>(),
-    );
+    final resolved = block._carded(block._resolve(raw).cast<String, Object?>());
     scope.card.feedback(TouchFeedback.tap);
     unawaited(block._dispatch(resolved, entity: scope.entityId));
     return true;
@@ -928,15 +926,23 @@ class _Scope implements TemplateScope, TemplateFailures {
         final t = _time(a.isEmpty ? null : a[0]);
         if (t != null) _root.agos.add(t);
         return t == null ? '' : changedAgo(context, t);
-      case 'minutes_until' || 'hours_until' || 'days_until':
+      case 'minutes_until' ||
+          'hours_until' ||
+          'days_until' ||
+          'minutes_since' ||
+          'hours_since' ||
+          'days_since':
         final t = _time(a.isEmpty ? null : a[0]);
         if (t == null) return null;
         _root.minutes = true;
-        final d = t.difference(DateTime.now());
+        final now = DateTime.now();
         return switch (fn) {
-          'minutes_until' => d.inMinutes,
-          'hours_until' => d.inHours,
-          _ => calendarDaysBetween(DateTime.now(), t),
+          'minutes_until' => t.difference(now).inMinutes,
+          'hours_until' => t.difference(now).inHours,
+          'days_until' => calendarDaysBetween(now, t),
+          'minutes_since' => now.difference(t).inMinutes,
+          'hours_since' => now.difference(t).inHours,
+          _ => calendarDaysBetween(t, now),
         };
     }
     return basicTemplateFunction(fn, a);
@@ -999,7 +1005,7 @@ class _Scope implements TemplateScope, TemplateFailures {
   DateTime? _time(Object? v) {
     if (v is DateTime) return v;
     if (v is Map && v['iso'] is String) {
-      return DateTime.tryParse(v['iso'] as String);
+      return DateTime.tryParse(v['iso'] as String)?.toLocal();
     }
     if (v is num) {
       return DateTime.fromMillisecondsSinceEpoch(
@@ -1232,25 +1238,39 @@ class _Block {
     return x == null ? null : toText(x);
   }
 
-  Color? c(Map block, String key) {
-    final x = v(block, key);
+  Color? colorOf(Object? x) {
     if (x is Color) return x;
     if (x is String && x.startsWith('skin.')) return s._skin(x.substring(5));
     return s.card.theme.namedColor(x) ?? parseSkinColor(x);
   }
 
-  Alignment? align(Object? x) => switch (x) {
-    'top-left' => Alignment.topLeft,
-    'top' => Alignment.topCenter,
-    'top-right' => Alignment.topRight,
-    'left' => Alignment.centerLeft,
-    'center' => Alignment.center,
-    'right' => Alignment.centerRight,
-    'bottom-left' => Alignment.bottomLeft,
-    'bottom' => Alignment.bottomCenter,
-    'bottom-right' => Alignment.bottomRight,
-    _ => null,
-  };
+  Color? c(Map block, String key) => colorOf(v(block, key));
+
+  Alignment? align(Object? x) {
+    if (x is List && x.length == 2) {
+      final dx = toNum(
+        x[0] is String ? TemplateValue.cached(x[0]).of(s) : x[0],
+      )?.toDouble();
+      final dy = toNum(
+        x[1] is String ? TemplateValue.cached(x[1]).of(s) : x[1],
+      )?.toDouble();
+      if (dx != null && dy != null && dx.isFinite && dy.isFinite) {
+        return Alignment(dx, dy);
+      }
+    }
+    return switch (x) {
+      'top-left' => Alignment.topLeft,
+      'top' => Alignment.topCenter,
+      'top-right' => Alignment.topRight,
+      'left' => Alignment.centerLeft,
+      'center' => Alignment.center,
+      'right' => Alignment.centerRight,
+      'bottom-left' => Alignment.bottomLeft,
+      'bottom' => Alignment.bottomCenter,
+      'bottom-right' => Alignment.bottomRight,
+      _ => null,
+    };
+  }
 
   EdgeInsets? insets(Object? x) {
     if (x is num) return EdgeInsets.all(x.toDouble());
@@ -1376,11 +1396,7 @@ class _Block {
           unawaited(_dispatch(resolved, entity: entity));
         };
       }
-      return runCardAction(
-        s.card,
-        resolved,
-        entity,
-      );
+      return runCardAction(s.card, resolved, entity);
     }
 
     final tap = gesture('tap'), hold = gesture('hold');
@@ -1413,10 +1429,7 @@ class _Block {
     }());
   }
 
-  Future<bool> _dispatch(
-    Map<String, Object?> action, {
-    String? entity,
-  }) async {
+  Future<bool> _dispatch(Map<String, Object?> action, {String? entity}) async {
     final override = s._root.onAction;
     if (override != null && await override(action, entity: entity)) {
       return true;
@@ -1502,23 +1515,63 @@ class _Block {
   }
 
   Gradient? _gradient(Map g) {
-    final colors = [
-      for (final x in (g['colors'] as List? ?? const []))
-        ?(x is Color ? x : _color(TemplateValue.cached(x).of(s))),
-    ];
+    Object? at(String k) => TemplateValue.cached(g[k]).of(s);
+    final rawColors = at('colors');
+    if (rawColors is! List) return null;
+    final rawStops = at('stops');
+    var stopsValid = rawStops is List && rawStops.length == rawColors.length;
+    final colors = <Color>[];
+    final stops = <double>[];
+    for (var i = 0; i < rawColors.length; i++) {
+      final item = rawColors[i];
+      final parsed = colorOf(
+        item is String ? TemplateValue.cached(item).of(s) : item,
+      );
+      if (parsed == null) continue;
+      colors.add(parsed);
+      if (stopsValid) {
+        final rawStop = (rawStops as List)[i];
+        final sv = toNum(
+          rawStop is String ? TemplateValue.cached(rawStop).of(s) : rawStop,
+        )?.toDouble();
+        if (sv != null && sv.isFinite) {
+          stops.add(sv.clamp(0.0, 1.0));
+        } else {
+          stopsValid = false;
+        }
+      }
+    }
     if (colors.length < 2) return null;
-    Alignment at(Object? x, Alignment d) => align(x) ?? d;
-    return g['type'] == 'radial'
-        ? RadialGradient(
-            center: at(g['center'], Alignment.center),
-            radius: toNum(g['radius'])?.toDouble() ?? .5,
-            colors: colors,
-          )
-        : LinearGradient(
-            begin: at(g['begin'], Alignment.topCenter),
-            end: at(g['end'], Alignment.bottomCenter),
-            colors: colors,
-          );
+    final effectiveStops = stopsValid && stops.length == colors.length
+        ? stops
+        : null;
+    Alignment where(String k, Alignment d) => align(at(k)) ?? d;
+    double? numAt(String k) {
+      final x = toNum(at(k))?.toDouble();
+      return x != null && x.isFinite ? x : null;
+    }
+
+    return switch (at('type')) {
+      'radial' => RadialGradient(
+        center: where('center', Alignment.center),
+        radius: math.max(0.0, numAt('radius') ?? .5),
+        colors: colors,
+        stops: effectiveStops,
+      ),
+      'sweep' => SweepGradient(
+        center: where('center', Alignment.center),
+        startAngle: (numAt('startAngle') ?? 0) * math.pi / 180,
+        endAngle: (numAt('endAngle') ?? 360) * math.pi / 180,
+        colors: colors,
+        stops: effectiveStops,
+      ),
+      _ => LinearGradient(
+        begin: where('begin', Alignment.topCenter),
+        end: where('end', Alignment.bottomCenter),
+        colors: colors,
+        stops: effectiveStops,
+      ),
+    };
   }
 
   Widget _flex(Map b) {
@@ -1706,10 +1759,7 @@ class _Block {
           }
         }
         rows.add(
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: rowCells,
-          ),
+          Row(crossAxisAlignment: CrossAxisAlignment.start, children: rowCells),
         );
       }
       Widget out = Column(
@@ -2073,9 +2123,7 @@ class _Block {
       fontFamily: s.card.theme.fontFamily,
       run: (action) {
         s.card.feedback(TouchFeedback.tap);
-        unawaited(
-          _dispatch(_carded(action), entity: s.entityId),
-        );
+        unawaited(_dispatch(_carded(action), entity: s.entityId));
       },
       ask: _ask,
     ),
