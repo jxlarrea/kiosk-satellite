@@ -20,6 +20,7 @@ import 'playback_watch.dart';
 import 'system_permissions.dart';
 import 'wake_arbitration.dart';
 import 'wake_diagnostics.dart';
+import 'ks_wake/ks_wake_engine.dart';
 import 'mww/mww_engine.dart';
 import 'mww/mww_probe.dart';
 import 'oww/oww_engine.dart';
@@ -106,6 +107,10 @@ class WakeWordManager extends Manager
     WakeWordEngineType.pryon => _engines.putIfAbsent(
       type,
       () => PryonEngine(log),
+    ),
+    WakeWordEngineType.ksWake => _engines.putIfAbsent(
+      type,
+      () => KsWakeEngine(log),
     ),
   };
 
@@ -825,7 +830,9 @@ class WakeWordManager extends Manager
   /// is not vsWakeWord or nothing has downloaded yet.
   String? get modelPrecision {
     final config = _config;
-    if (config == null || config.engine != WakeWordEngineType.vsWakeWord) {
+    if (config == null ||
+        (config.engine != WakeWordEngineType.vsWakeWord &&
+            config.engine != WakeWordEngineType.ksWake)) {
       return null;
     }
     final ids = [

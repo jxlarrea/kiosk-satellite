@@ -50,14 +50,28 @@ typedef EngineFailureCallback =
     void Function(EngineFailure kind, String detail);
 
 /// [pryon] is Amazon's own engine, which only the Echo images ship
-/// (PryonCatalog).
-enum WakeWordEngineType { microWakeWord, openWakeWord, vsWakeWord, pryon }
+/// (PryonCatalog). [ksWake] is Kiosk Satellite's two-stage INT8 engine.
+enum WakeWordEngineType {
+  microWakeWord,
+  openWakeWord,
+  vsWakeWord,
+  pryon,
+  ksWake,
+}
 
 WakeWordEngineType? engineTypeFromWire(String? value) => switch (value) {
   'microWakeWord' || 'mww' => WakeWordEngineType.microWakeWord,
   'openWakeWord' || 'oww' => WakeWordEngineType.openWakeWord,
   'vsWakeWord' || 'vww' => WakeWordEngineType.vsWakeWord,
   'pryon' => WakeWordEngineType.pryon,
+  'KS-Wake' ||
+  'ks_wake' ||
+  'ks-wake' ||
+  'kswake' ||
+  'ksWake' ||
+  'ksWakeWord' ||
+  'kswakeword' ||
+  'ksww' => WakeWordEngineType.ksWake,
   _ => null,
 };
 
@@ -68,6 +82,7 @@ extension WakeWordEngineTypeLabel on WakeWordEngineType {
     WakeWordEngineType.openWakeWord => 'openWakeWord',
     WakeWordEngineType.vsWakeWord => 'vsWakeWord',
     WakeWordEngineType.pryon => 'Amazon',
+    WakeWordEngineType.ksWake => 'KS-Wake',
   };
 }
 
@@ -255,6 +270,7 @@ class WakeWordConfig {
         // An older card sends no scale; leave the manifest gates alone.
         confidenceScale: scale != null && scale > 0 ? scale : 1.0,
         cutoff: (raw['cutoff'] as num?)?.toDouble(),
+        thresholdOffset: (raw['thresholdOffset'] as num?)?.toDouble() ?? 0.0,
       );
     }
     return null;

@@ -13,6 +13,7 @@ import '../wake_word/pryon/pryon_catalog.dart';
 
 /// The engines, by the stored setting value.
 const voiceEngines = <String, WakeWordEngineType>{
+  'ks_wake': WakeWordEngineType.ksWake,
   'vswakeword': WakeWordEngineType.vsWakeWord,
   'microwakeword': WakeWordEngineType.microWakeWord,
   'openwakeword': WakeWordEngineType.openWakeWord,
@@ -22,6 +23,7 @@ const voiceEngines = <String, WakeWordEngineType>{
 /// Bundled model ids per engine, in the order the wake word selects offer
 /// them. The stop classifiers are not wake words and are listed apart.
 const bundledWakeWords = <WakeWordEngineType, List<String>>{
+  WakeWordEngineType.ksWake: ['ok_nabu', 'alexa'],
   WakeWordEngineType.vsWakeWord: [
     'ok_nabu',
     'hey_jarvis',
@@ -59,6 +61,7 @@ const bundledWakeWords = <WakeWordEngineType, List<String>>{
 };
 
 const _stopIds = <WakeWordEngineType, String>{
+  WakeWordEngineType.ksWake: 'ok_stop',
   WakeWordEngineType.vsWakeWord: 'ok_stop',
   WakeWordEngineType.microWakeWord: 'stop',
   WakeWordEngineType.openWakeWord: 'stop',
@@ -86,6 +89,7 @@ String wakeWordPhraseFor(String id) =>
         .join(' ');
 
 String engineFolder(WakeWordEngineType engine) => switch (engine) {
+  WakeWordEngineType.ksWake => 'ks_wake',
   WakeWordEngineType.vsWakeWord => 'vswakeword',
   WakeWordEngineType.microWakeWord => 'microwakeword',
   WakeWordEngineType.openWakeWord => 'openwakeword',
@@ -93,10 +97,14 @@ String engineFolder(WakeWordEngineType engine) => switch (engine) {
 };
 
 /// Where a bundled model is: a `.json` manifest for vsWakeWord and
-/// microWakeWord (the stores derive the weights from it), the classifier
-/// itself for openWakeWord, which ships no manifest.
+/// microWakeWord (the stores derive the weights from it), `.kswake` for
+/// KS-Wake and `.onnx` for openWakeWord.
 String bundledModelManifest(WakeWordEngineType engine, String id) {
-  final ext = engine == WakeWordEngineType.openWakeWord ? 'onnx' : 'json';
+  final ext = switch (engine) {
+    WakeWordEngineType.openWakeWord => 'onnx',
+    WakeWordEngineType.ksWake => 'kswake',
+    _ => 'json',
+  };
   return bundledModelUrl('assets/wake_words/${engineFolder(engine)}/$id.$ext');
 }
 
@@ -247,6 +255,25 @@ double pryonThresholdOffsetFor(
     ((stop ? _pryonStopOffsets : _pryonOffsets)[sensitivity] ?? 0.0) -
     0.06 * tune;
 
+const _ksWakeSensitivityStep = {
+  'slightly': -1.0,
+  'moderately': 0.0,
+  'very': 1.0,
+};
+
+/// What KS-Wake adds to its calibrated Stage 2 threshold and scales onto
+/// its Stage 1 candidate gate.
+double ksWakeThresholdOffsetFor(
+  String sensitivity, {
+  bool stop = false,
+  double tune = 0,
+}) {
+  final level = (_ksWakeSensitivityStep[sensitivity] ?? 0.0) + tune;
+  if (level == 0.0) return 0.0;
+  final scale = level > 0 ? (stop ? 0.08 : 0.14) : (stop ? 0.010 : 0.008);
+  return -scale * level;
+}
+
 /// The factor every confidence gate of a model is multiplied by.
 /// [tune] is the Sensitivity fine-tune slider, see [wakeTuneFor].
 double confidenceScaleFor(
@@ -330,6 +357,7 @@ WakeWordConfig buildWakeConfig({
     pryonLocale: pryonLocale,
   );
   final models = listenedWakeWords(activeIds, offered);
+  final ksWake = engine == WakeWordEngineType.ksWake;
   final vsww = engine == WakeWordEngineType.vsWakeWord;
   final oww = engine == WakeWordEngineType.openWakeWord;
   final pryon = engine == WakeWordEngineType.pryon;
@@ -339,7 +367,7 @@ WakeWordConfig buildWakeConfig({
     final t = stop ? stopTune : tune;
     final scale = confidenceScaleFor(sensitivity, stop: stop, tune: t);
     final cutoff = oww ? owwCutoffFor(sensitivity, stop: stop, tune: t) : null;
-    final boost = !stop && !pryon;
+    final boost = !stop && !pryon && !ksWake;
     final step = vsww ? playbackVswwConfidenceStep : playbackConfidenceStep;
     return WakeWordModelRef(
       id: w.id,
@@ -349,6 +377,8 @@ WakeWordConfig buildWakeConfig({
       cutoff: cutoff,
       thresholdOffset: pryon
           ? pryonThresholdOffsetFor(sensitivity, stop: stop, tune: t)
+          : ksWake
+          ? ksWakeThresholdOffsetFor(sensitivity, stop: stop, tune: t)
           : 0.0,
       playbackConfidenceScale: boost && !oww
           ? (scale - step).clamp(0.5, 2.0).toDouble()

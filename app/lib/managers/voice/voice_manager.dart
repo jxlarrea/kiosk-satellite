@@ -1092,7 +1092,8 @@ class VoiceManager extends Manager implements CompanionVoice {
               'The wake words an engine offers on this kiosk, id and phrase: '
               'its bundled models and the custom ones added here',
           params: const {
-            'engine': 'vswakeword, microwakeword, openwakeword or pryon',
+            'engine':
+                'ks_wake, vswakeword, microwakeword, openwakeword or pryon',
           },
           quiet: true,
           handler: (p) async {

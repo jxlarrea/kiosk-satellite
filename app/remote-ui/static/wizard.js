@@ -412,7 +412,7 @@ function wizToggleSelectAllPersons() {
 /* ---- Step 5: Voice Satellite ---- */
 
 const WIZ_ENGINES = [
-  ['vswakeword', 'vsWakeWord'], ['microwakeword', 'microWakeWord'], ['openwakeword', 'openWakeWord'],
+  ['ks_wake', 'KS-Wake'], ['vswakeword', 'vsWakeWord'], ['microwakeword', 'microWakeWord'], ['openwakeword', 'openWakeWord'],
 ];
 
 async function wizardLoadVoice() {

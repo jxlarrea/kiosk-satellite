@@ -159,6 +159,7 @@ flutter:
     # The wake word models native Voice Satellite listens with (see
     # assets/wake_words/README.md). About 19 MB, bundled so a kiosk needs
     # no integration in Home Assistant to serve them.
+    - assets/wake_words/ks_wake/
     - assets/wake_words/microwakeword/
     - assets/wake_words/openwakeword/
     - assets/wake_words/vswakeword/

@@ -45,3 +45,11 @@ app/android/app/src/main/assets/ks_aec/ are not covered by this license.
 They are under the Kiosk Satellite KS-AEC License in KS-AEC-LICENSE.md:
 they may only be used as part of an unmodified Kiosk Satellite application
 and may not be redistributed or used apart from it.
+
+The KS-Wake wake word and stop word engine libraries under
+app/android/app/src/main/jniLibs/ (libks_wake.so), header
+app/android/app/src/main/cpp/include/ks_wake_api.h and models under
+app/assets/wake_words/ks_wake/ are not covered by this license. They are
+under the Kiosk Satellite KS-Wake License in KS-WAKE-LICENSE.md:
+they may only be used as part of an unmodified Kiosk Satellite application
+and may not be redistributed or used apart from it.

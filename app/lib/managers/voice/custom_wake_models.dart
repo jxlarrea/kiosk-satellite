@@ -79,10 +79,11 @@ class CustomWakeModels {
   static const _extensions = {'.json', '.tflite', '.onnx'};
 
   /// The engines that take custom models: Amazon's listens only with the
-  /// models the Echo image has.
+  /// models the Echo image has and KS-Wake uses bundled encrypted models.
   static final _engines = [
     for (final e in WakeWordEngineType.values)
-      if (e != WakeWordEngineType.pryon) e,
+      if (e != WakeWordEngineType.pryon && e != WakeWordEngineType.ksWake)
+        e,
   ];
 
   /// The models on the kiosk, complete ones only.
@@ -131,7 +132,7 @@ class CustomWakeModels {
                 : names.containsKey('$stem.tflite')
                 ? '$stem.tflite'
                 : null,
-          WakeWordEngineType.pryon => null,
+          WakeWordEngineType.pryon || WakeWordEngineType.ksWake => null,
         };
         // Half a model: a fleet transfer still arriving, or a pair missing
         // its other file. Not offered until it is whole.

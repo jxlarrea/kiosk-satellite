@@ -10,13 +10,17 @@ void main() {
   test('every bundled wake word and stop model has its files', () {
     for (final entry in bundledWakeWords.entries) {
       final engine = entry.key;
-      for (final id in [
-        ...entry.value,
-        engine == WakeWordEngineType.vsWakeWord ? 'ok_stop' : 'stop',
-      ]) {
+      final usesOkStop =
+          engine == WakeWordEngineType.vsWakeWord ||
+          engine == WakeWordEngineType.ksWake;
+      for (final id in [...entry.value, usesOkStop ? 'ok_stop' : 'stop']) {
         final url = bundledModelManifest(engine, id);
         final path = Uri.parse(url).path.replaceFirst('/', '');
         expect(File(path).existsSync(), isTrue, reason: '$engine $id: $path');
+        if (engine == WakeWordEngineType.ksWake) {
+          final hdr = File(path).readAsBytesSync().sublist(0, 8);
+          expect(String.fromCharCodes(hdr), 'KSWW0002');
+        }
         if (engine == WakeWordEngineType.microWakeWord) {
           expect(
             File(path.replaceAll('.json', '.tflite')).existsSync(),
@@ -42,6 +46,12 @@ void main() {
         isTrue,
       );
     }
+    expect(
+      File(
+        'assets/wake_words/ks_wake/ks_wake_backbone_v2_q8.kswake',
+      ).existsSync(),
+      isTrue,
+    );
   });
 
   test('phrases match Voice Satellite, which Home Assistant dedupes on', () {
@@ -72,6 +82,14 @@ void main() {
     expect(owwCutoffFor('very', tune: 1), closeTo(0.3, 1e-9));
     expect(owwCutoffFor('slightly', tune: -1), closeTo(0.7, 1e-9));
     expect(pryonThresholdOffsetFor('very', tune: 1), closeTo(-0.12, 1e-9));
+    expect(ksWakeThresholdOffsetFor('moderately'), 0.0);
+    expect(ksWakeThresholdOffsetFor('slightly'), closeTo(0.008, 1e-9));
+    expect(ksWakeThresholdOffsetFor('very'), closeTo(-0.14, 1e-9));
+    expect(ksWakeThresholdOffsetFor('very', tune: 1), closeTo(-0.28, 1e-9));
+    expect(
+      ksWakeThresholdOffsetFor('slightly', tune: -1),
+      closeTo(0.016, 1e-9),
+    );
 
     WakeWordConfig config(WakeWordEngineType engine, num fineTune) =>
         buildWakeConfig(

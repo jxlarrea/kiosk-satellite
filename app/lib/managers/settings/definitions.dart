@@ -7893,8 +7893,15 @@ const voiceWakeWordEngine = SettingDef<String>(
   subpage: 'Wake Word',
   // pryon is Amazon's engine, only on the Echo images (PryonCatalog
   // hides it everywhere else).
-  options: ['vswakeword', 'microwakeword', 'openwakeword', 'pryon'],
+  options: [
+    'ks_wake',
+    'vswakeword',
+    'microwakeword',
+    'openwakeword',
+    'pryon',
+  ],
   optionLabels: {
+    'ks_wake': 'KS-Wake',
     'vswakeword': 'vsWakeWord',
     'microwakeword': 'microWakeWord',
     'openwakeword': 'openWakeWord',
