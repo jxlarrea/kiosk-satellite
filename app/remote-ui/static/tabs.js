@@ -118,6 +118,7 @@ let routedHash = '';
 
 // Back, Forward and an address typed by hand.
 export function followRoute() {
+  if (document.getElementById('app')?.classList.contains('hidden')) return;
   if (location.hash === routedHash) return;
   showTab(readRoute(), { push: false });
 }

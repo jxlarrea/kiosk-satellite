@@ -278,6 +278,7 @@ export function showView(which) {
   for (const id of ['splash', 'login', 'wizard', 'app']) {
     $(`#${id}`).classList.toggle('hidden', id !== which);
   }
+  document.dispatchEvent(new CustomEvent('ks-view', { detail: which }));
 }
 
 /* ---- Auth ---- */

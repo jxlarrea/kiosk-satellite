@@ -29,6 +29,7 @@ const TICK_MS = 5000;
 
 function onOverview() {
   return !document.hidden
+    && !document.getElementById('app')?.classList.contains('hidden')
     && document.getElementById('tab-dashboard').classList.contains('active');
 }
 const settingVal = (k) => (state.settings || []).find((s) => s.key === k)?.value;

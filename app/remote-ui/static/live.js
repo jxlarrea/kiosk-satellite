@@ -86,6 +86,7 @@ export function receiveUpdate(topic, results) {
 }
 document.addEventListener('visibilitychange', () => syncSubscriptions());
 document.addEventListener('ks-route', () => syncSubscriptions());
+document.addEventListener('ks-view', () => syncSubscriptions());
 let queued = false;
 new MutationObserver(() => {
   if (queued) return;
