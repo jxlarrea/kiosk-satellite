@@ -55,4 +55,43 @@ class SoftwareEchoDualTapTest {
         assertEquals(80.0, SoftwareEcho.resolvedDelayMs(Double.NaN, rememberedLag = -1, rememberedShift = 1280), 1e-6)
         assertTrue(SoftwareEcho.resolvedDelayMs(Double.NaN, rememberedLag = -1, rememberedShift = -1).isNaN())
     }
+
+    @Test
+    fun computeDspFlagsOmitsDereverbOnVoiceTurnsAndBypassEnrollment() {
+        val offFlags = SoftwareEcho.computeDspFlags(
+            fullBudget = true,
+            noiseSuppression = false,
+            voiceInteraction = true,
+            realtime = false,
+            voiceEnrollment = false,
+        )
+        assertEquals((1 shl 6) or (1 shl 5), offFlags)
+
+        val speechFlags = SoftwareEcho.computeDspFlags(
+            fullBudget = true,
+            noiseSuppression = true,
+            voiceInteraction = true,
+            realtime = false,
+            voiceEnrollment = false,
+        )
+        assertEquals((1 shl 6) or (1 shl 5) or (1 shl 1) or (1 shl 0), speechFlags)
+
+        val intercomFlags = SoftwareEcho.computeDspFlags(
+            fullBudget = true,
+            noiseSuppression = true,
+            voiceInteraction = false,
+            realtime = false,
+            voiceEnrollment = false,
+        )
+        assertEquals((1 shl 6) or (1 shl 5) or (1 shl 1) or (1 shl 2) or (1 shl 0), intercomFlags)
+
+        val enrollFlags = SoftwareEcho.computeDspFlags(
+            fullBudget = true,
+            noiseSuppression = true,
+            voiceInteraction = true,
+            realtime = false,
+            voiceEnrollment = true,
+        )
+        assertEquals(offFlags, enrollFlags)
+    }
 }

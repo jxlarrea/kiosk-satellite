@@ -91,7 +91,7 @@
       ]
     }
   },
-  "settingMicNoiseSuppressionDescription": "Removes steady microphone hiss, room echo tails and mains hum from voice commands, calls and streams without changing what the wake word hears.",
+  "settingMicNoiseSuppressionDescription": "Reduces steady microphone hiss and mains hum in calls, streams and voice commands without changing wake word detection. Leave it off for best speech recognition accuracy unless microphone hiss is noticeable in intercom calls or camera streams.",
   "@settingMicNoiseSuppressionDescription": {
     "context": "Settings:Screen & Audio:Microphone settings",
     "description": "Help below the setting.",

@@ -57775,7 +57775,7 @@
       ]
     }
   },
-  "settingMicNoiseSuppressionDescription": "Rimuove il fruscio continuo del microfono, code di riverbero della stanza e ronzio di rete dai comandi vocali, dalle chiamate e dai flussi senza modificare ciò che sente il rilevamento della parola di attivazione.",
+  "settingMicNoiseSuppressionDescription": "Riduce il fruscio continuo del microfono e il ronzio di rete nelle chiamate, nei flussi e nei comandi vocali senza modificare il rilevamento della parola di attivazione. Lasciala disattivata per ottenere la massima precisione nel riconoscimento vocale, a meno che il fruscio del microfono non sia evidente nelle chiamate citofoniche o nei flussi della fotocamera.",
   "@settingMicNoiseSuppressionDescription": {
     "context": "Settings:Screen & Audio:Microphone settings",
     "description": "Help below the setting.",

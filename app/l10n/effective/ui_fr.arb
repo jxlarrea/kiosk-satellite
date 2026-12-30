@@ -57775,7 +57775,7 @@
       ]
     }
   },
-  "settingMicNoiseSuppressionDescription": "Supprime le souffle continu du microphone, la réverbération de la pièce et le bourdonnement secteur des commandes vocales, des appels et des flux sans modifier ce que le mot de réveil entend.",
+  "settingMicNoiseSuppressionDescription": "Réduit le souffle continu du microphone et le bourdonnement secteur dans les appels, les flux et les commandes vocales sans modifier la détection du mot de réveil. Laissez-la désactivée pour une meilleure précision de reconnaissance vocale, sauf si le souffle du microphone est perceptible lors des appels interphone ou dans les flux de caméra.",
   "@settingMicNoiseSuppressionDescription": {
     "context": "Settings:Screen & Audio:Microphone settings",
     "description": "Help below the setting.",

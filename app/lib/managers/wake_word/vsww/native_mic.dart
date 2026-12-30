@@ -51,7 +51,7 @@ class NativeMic {
   static bool fastEchoSettle = false;
 
   /// Voice-tap noise suppression (KS-AEC neural cleanup or WebRTC NS).
-  static bool noiseSuppression = true;
+  static bool noiseSuppression = false;
 
   /// 1-based channel of a multichannel microphone to capture; 0 lets the
   /// platform downmix (which averages every channel together).

@@ -57775,7 +57775,7 @@
       ]
     }
   },
-  "settingMicNoiseSuppressionDescription": "Iz glasovnih ukazov, klicev in pretokov odstrani enakomeren šum mikrofona, prostorski odmev ter omrežno brnenje, ne da bi spremenilo vhodni zvok za zaznavanje aktivacijske besede.",
+  "settingMicNoiseSuppressionDescription": "Zmanjša enakomeren šum mikrofona in omrežno brnenje v klicih, pretokih ter glasovnih ukazih, ne da bi spremenilo zaznavanje aktivacijske besede. Za najboljšo natančnost prepoznavanja govora možnost pustite izklopljeno, razen če je šum mikrofona opazen pri domofonskih klicih ali pretokih kamere.",
   "@settingMicNoiseSuppressionDescription": {
     "context": "Settings:Screen & Audio:Microphone settings",
     "description": "Help below the setting.",

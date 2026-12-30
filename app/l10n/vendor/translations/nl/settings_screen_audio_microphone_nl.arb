@@ -3,7 +3,7 @@
   "settingMicSoftwareEchoCancellationTitle": "Echo-onderdrukking",
   "settingMicSoftwareEchoCancellationDescription": "Filtert de eigen geluiden van de kiosk uit het microfoonsignaal, zodat de wekwoorddetectie en assistent ze niet horen. Laat dit ingeschakeld, tenzij een microfoon met eigen echo-onderdrukking hierdoor slechter klinkt.",
   "settingMicNoiseSuppressionTitle": "Geluidsonderdrukking",
-  "settingMicNoiseSuppressionDescription": "Verwijdert constante microfoonruis, nagalm in de ruimte en netbrom uit spraakopdrachten, gesprekken en streams zonder te veranderen wat de wekwoorddetectie hoort.",
+  "settingMicNoiseSuppressionDescription": "Vermindert constante microfoonruis en netbrom in gesprekken, streams en spraakopdrachten zonder de wekwoorddetectie te veranderen. Laat dit uitgeschakeld voor de beste spraakherkenning, tenzij microfoonruis hoorbaar stoort in intercomgesprekken of camerastreams.",
   "settingMicChannelTitle": "Microfoonkanaal",
   "settingMicChannelDescription": "Microfoons met meerdere kanalen reserveren vaak één kanaal voor spraakherkenning. Het selecteren daarvan kan de detectie verbeteren.",
   "settingMicGainDbTitle": "Microfoonversterking",

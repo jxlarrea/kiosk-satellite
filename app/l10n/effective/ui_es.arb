@@ -57775,7 +57775,7 @@
       ]
     }
   },
-  "settingMicNoiseSuppressionDescription": "Elimina el siseo continuo del micrófono, la reverberación de la sala y el zumbido eléctrico de los comandos de voz, las llamadas y las transmisiones sin cambiar lo que oye la palabra de activación.",
+  "settingMicNoiseSuppressionDescription": "Reduce el siseo continuo del micrófono y el zumbido eléctrico en llamadas, transmisiones y comandos de voz sin cambiar la detección de la palabra de activación. Déjala desactivada para obtener la mejor precisión en el reconocimiento de voz, salvo que el siseo del micrófono se note en llamadas de intercomunicador o transmisiones de cámara.",
   "@settingMicNoiseSuppressionDescription": {
     "context": "Settings:Screen & Audio:Microphone settings",
     "description": "Help below the setting.",

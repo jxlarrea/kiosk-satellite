@@ -19,7 +19,7 @@
   "settingMicSoftwareEchoCancellationTitle": "Cancelación de eco",
   "settingMicSoftwareEchoCancellationDescription": "Elimina del micrófono los sonidos del propio kiosko para que ni la palabra de activación ni el asistente los oigan. Déjala activada salvo que un micrófono que cancela su propio eco suene peor con ella.",
   "settingMicNoiseSuppressionTitle": "Supresión de ruido",
-  "settingMicNoiseSuppressionDescription": "Elimina el siseo continuo del micrófono, la reverberación de la sala y el zumbido eléctrico de los comandos de voz, las llamadas y las transmisiones sin cambiar lo que oye la palabra de activación.",
+  "settingMicNoiseSuppressionDescription": "Reduce el siseo continuo del micrófono y el zumbido eléctrico en llamadas, transmisiones y comandos de voz sin cambiar la detección de la palabra de activación. Déjala desactivada para obtener la mejor precisión en el reconocimiento de voz, salvo que el siseo del micrófono se note en llamadas de intercomunicador o transmisiones de cámara.",
   "settingMicCaptureModeTitle": "Modo de captura",
   "settingMicCaptureModeDescription": "Elige Comunicación de voz si el micrófono se queda en silencio aquí o deja de funcionar después de que el kiosco reproduce un sonido. Algunos dispositivos solo graban bien por su ruta de audio de llamadas.",
   "screenAudioCaptureRawMicrophone": "Micrófono sin procesar (predeterminado)",

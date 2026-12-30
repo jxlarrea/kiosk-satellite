@@ -7,7 +7,7 @@
   "settingMicEchoCancellationMethodTitle": "Phương pháp khử tiếng vọng",
   "settingMicEchoCancellationMethodDescription": "Tự động sẽ kiểm tra KS-AEC khi kiosk phát âm thanh và chuyển sang AEC3 nếu vẫn còn quá nhiều tiếng vọng. Chọn Tự động để kiểm tra lại.",
   "settingMicNoiseSuppressionTitle": "Giảm tiếng ồn",
-  "settingMicNoiseSuppressionDescription": "Loại bỏ tiếng xì nền liên tục của micrô, âm vang phòng và tiếng ù nguồn điện khỏi lệnh thoại, cuộc gọi và luồng phát mà không làm thay đổi âm thanh mà bộ nhận diện từ đánh thức nghe được.",
+  "settingMicNoiseSuppressionDescription": "Giảm tiếng xì nền liên tục của micrô và tiếng ù nguồn điện trong cuộc gọi, luồng phát và lệnh thoại mà không làm thay đổi việc nhận diện từ đánh thức. Hãy để tắt nhằm đạt độ chính xác nhận dạng giọng nói tốt nhất, trừ khi tiếng xì của micrô nghe rõ trong cuộc gọi liên lạc nội bộ hoặc luồng camera.",
   "settingMicChannelTitle": "Kênh micrô",
   "settingMicChannelDescription": "Micrô đa kênh thường dành riêng một kênh cho nhận diện giọng nói; chọn đúng kênh này có thể cải thiện khả năng nhận diện.",
   "settingMicGainDbTitle": "Độ khuếch đại micrô",

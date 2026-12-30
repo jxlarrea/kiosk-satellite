@@ -259,6 +259,24 @@ void vqeFrame(Vqe* v, int16_t* block, int16_t* asrBlock, bool work) {
         v->resumed = true;
         v->working = true;
         v->hops = 0;
+        // Pre-warm STFT overlap-add, causal temporal convs and VAD/GRUs from the preceding
+        // 30 ms of continuous raw capture already sitting in v->raw so waking out of idle
+        // listening mid-command never splices a cold-start dropout into the first word.
+        const int64_t hopAt0 = at - kCausalLead;
+        int16_t zeroRef[kFrame]{};
+        for (int pre = 3; pre >= 1; --pre) {
+            const int64_t preAt = hopAt0 - static_cast<int64_t>(pre) * kFrame;
+            if (preAt < 0) continue;
+            for (int i = 0; i < kFrame; ++i) {
+                v->micFrame[i] = v->raw[(preAt + i) & (kRing - 1)];
+            }
+            ks_aec_process_s16(
+                v->ctx,
+                v->micFrame,
+                zeroRef,
+                v->outHuman,
+                asrBlock != nullptr ? v->outAsr : nullptr);
+        }
     } else if (!work) {
         v->working = false;
     }

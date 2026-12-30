@@ -7,7 +7,7 @@
   "settingMicEchoCancellationMethodTitle": "Metoda odpravljanja odmeva",
   "settingMicEchoCancellationMethodDescription": "»Samodejno« preizkusi KS-AEC, medtem ko kiosk predvaja zvoke, in preklopi na AEC3, če ostane preveč odmeva. Za ponoven preizkus izberite »Samodejno«.",
   "settingMicNoiseSuppressionTitle": "Dušenje šuma",
-  "settingMicNoiseSuppressionDescription": "Iz glasovnih ukazov, klicev in pretokov odstrani enakomeren šum mikrofona, prostorski odmev ter omrežno brnenje, ne da bi spremenilo vhodni zvok za zaznavanje aktivacijske besede.",
+  "settingMicNoiseSuppressionDescription": "Zmanjša enakomeren šum mikrofona in omrežno brnenje v klicih, pretokih ter glasovnih ukazih, ne da bi spremenilo zaznavanje aktivacijske besede. Za najboljšo natančnost prepoznavanja govora možnost pustite izklopljeno, razen če je šum mikrofona opazen pri domofonskih klicih ali pretokih kamere.",
   "settingMicChannelTitle": "Kanal mikrofona",
   "settingMicChannelDescription": "Večkanalni mikrofoni pogosto en kanal namenijo prepoznavanju govora; če ga izberete, lahko izboljšate zaznavanje.",
   "settingMicGainDbTitle": "Ojačanje mikrofona",

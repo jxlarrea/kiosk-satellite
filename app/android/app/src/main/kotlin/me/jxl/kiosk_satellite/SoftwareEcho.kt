@@ -461,21 +461,39 @@ object SoftwareEcho {
             me.jxl.kiosk_satellite.plugins.PluginMicrophoneFrames.sink != null
 
     private fun wantIdleDsp(): Boolean =
-        vqe != 0L && dspFullBudget() && noiseSuppression && liveHumanStreamOpen()
+        vqe != 0L && dspFullBudget() && noiseSuppression && !voiceEnrollmentActive && liveHumanStreamOpen()
 
-    private fun desiredDspFlags(): Int {
+    internal fun computeDspFlags(
+        fullBudget: Boolean,
+        noiseSuppression: Boolean,
+        voiceInteraction: Boolean,
+        realtime: Boolean,
+        voiceEnrollment: Boolean,
+    ): Int {
         var flags = KS_DSP_ECHO_POSTFILTER
-        if (dspFullBudget()) {
+        if (fullBudget) {
             flags = flags or KS_DSP_FUSE_WAKE_ECHO
         }
-        if (noiseSuppression) {
-            flags = flags or KS_DSP_HUM_NOTCH or KS_DSP_DEREVERB_HUMAN
-            if (dspFullBudget()) {
+        if (noiseSuppression && !voiceEnrollment) {
+            flags = flags or KS_DSP_HUM_NOTCH
+            if (!voiceInteraction && !realtime) {
+                flags = flags or KS_DSP_DEREVERB_HUMAN
+            }
+            if (fullBudget) {
                 flags = flags or KS_DSP_DENOISE_HUMAN
             }
         }
         return flags
     }
+
+    private fun desiredDspFlags(): Int =
+        computeDspFlags(
+            fullBudget = dspFullBudget(),
+            noiseSuppression = noiseSuppression,
+            voiceInteraction = voiceInteractionActive,
+            realtime = residualGate.realtime,
+            voiceEnrollment = voiceEnrollmentActive,
+        )
 
     private fun syncDspFlags() {
         if (vqe == 0L) return

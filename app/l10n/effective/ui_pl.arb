@@ -57775,7 +57775,7 @@
       ]
     }
   },
-  "settingMicNoiseSuppressionDescription": "Usuwa stały szum mikrofonu, pogłos pomieszczenia i przydźwięk sieciowy z poleceń głosowych, połączeń oraz strumieni bez zmieniania tego, co słyszy wykrywanie słowa wybudzającego.",
+  "settingMicNoiseSuppressionDescription": "Zmniejsza stały szum mikrofonu i przydźwięk sieciowy w połączeniach, strumieniach oraz poleceniach głosowych bez wpływu na wykrywanie słowa wybudzającego. Pozostaw wyłączone, aby uzyskać najwyższą dokładność rozpoznawania mowy, chyba że szum mikrofonu przeszkadza w połączeniach interkomowych lub strumieniach z kamery.",
   "@settingMicNoiseSuppressionDescription": {
     "context": "Settings:Screen & Audio:Microphone settings",
     "description": "Help below the setting.",

@@ -260,28 +260,31 @@ void main() {
   });
 
   test(
-    'the microphone defaults: the raw capture, cancelled and denoised, at unity',
+    'the microphone defaults: the raw capture, cancelled and undenoised, at unity',
     () async {
       await build({});
       expect(settings.get(defs.micCaptureMode), 'mic');
       expect(settings.get(defs.micSoftwareEchoCancellation), isTrue);
-      expect(settings.get(defs.micNoiseSuppression), isTrue);
+      expect(settings.get(defs.micNoiseSuppression), isFalse);
       expect(settings.get(defs.micGainDb), 0);
       expect(settings.get(defs.micCaptureFormat), 'auto');
     },
   );
 
   for (final stored in [null, true, false]) {
-    test('noise suppression migrates on once (stored: $stored)', () async {
-      await build({'ks.audio.mic_noise_suppression': ?stored});
-      expect(settings.get(defs.micNoiseSuppression), isTrue);
+    test('noise suppression migrates off once (stored: $stored)', () async {
+      await build({
+        'ks.internal.audio.mic_noise_suppression_on.migrated': '1',
+        'ks.audio.mic_noise_suppression': ?stored,
+      });
+      expect(settings.get(defs.micNoiseSuppression), isFalse);
 
-      // A user can turn it off again after upgrading or on a fresh install.
-      await settings.set(defs.micNoiseSuppression, false);
+      // A user can turn it on again after upgrading or on a fresh install.
+      await settings.set(defs.micNoiseSuppression, true);
       final bus = EventBus();
       final reopened = SettingsManager(bus, CommandRegistry(log), log);
       await reopened.init();
-      expect(reopened.get(defs.micNoiseSuppression), isFalse);
+      expect(reopened.get(defs.micNoiseSuppression), isTrue);
       await reopened.dispose();
       await bus.dispose();
     });

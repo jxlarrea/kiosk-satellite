@@ -7,7 +7,7 @@
   "settingMicEchoCancellationMethodTitle": "Metodo di cancellazione dell'eco",
   "settingMicEchoCancellationMethodDescription": "Automatico prova KS-AEC mentre il kiosk riproduce suoni e passa ad AEC3 se rimane troppo eco. Scegli Automatico per ripetere la prova.",
   "settingMicNoiseSuppressionTitle": "Riduzione del rumore",
-  "settingMicNoiseSuppressionDescription": "Rimuove il fruscio continuo del microfono, code di riverbero della stanza e ronzio di rete dai comandi vocali, dalle chiamate e dai flussi senza modificare ciò che sente il rilevamento della parola di attivazione.",
+  "settingMicNoiseSuppressionDescription": "Riduce il fruscio continuo del microfono e il ronzio di rete nelle chiamate, nei flussi e nei comandi vocali senza modificare il rilevamento della parola di attivazione. Lasciala disattivata per ottenere la massima precisione nel riconoscimento vocale, a meno che il fruscio del microfono non sia evidente nelle chiamate citofoniche o nei flussi della fotocamera.",
   "settingMicChannelTitle": "Canale del microfono",
   "settingMicChannelDescription": "I microfoni multicanale spesso riservano un canale al riconoscimento vocale; sceglierlo può migliorare il rilevamento.",
   "settingMicGainDbTitle": "Guadagno del microfono",

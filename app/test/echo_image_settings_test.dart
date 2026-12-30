@@ -65,20 +65,20 @@ void main() {
         expect(settings.get(defs.micCaptureMode), 'mic');
         expect(settings.get(defs.micCaptureFormat), 'auto');
         expect(settings.get(defs.micSoftwareEchoCancellation), isTrue);
-        expect(settings.get(defs.micNoiseSuppression), isTrue);
+        expect(settings.get(defs.micNoiseSuppression), isFalse);
       });
 
-      test('stored values go back to the image\'s while noise suppression stays user-controlled', () async {
+      test('stored values go back to the image\'s while noise suppression migrates off once and stays user-controlled', () async {
         await boot({
           'ks.audio.mic_capture_mode': 'voice_communication',
           'ks.audio.mic_capture_format': 'hardware',
           'ks.audio.software_echo_cancellation': false,
-          'ks.audio.mic_noise_suppression': false,
+          'ks.audio.mic_noise_suppression': true,
         }, updater);
         expect(settings.get(defs.micCaptureMode), 'mic');
         expect(settings.get(defs.micCaptureFormat), 'auto');
         expect(settings.get(defs.micSoftwareEchoCancellation), isTrue);
-        expect(settings.get(defs.micNoiseSuppression), isTrue);
+        expect(settings.get(defs.micNoiseSuppression), isFalse);
       });
 
       test('a later change is put back except for noise suppression', () async {
@@ -86,12 +86,12 @@ void main() {
         await settings.set(defs.micCaptureMode, 'voice_communication');
         await settings.set(defs.micCaptureFormat, 'hardware');
         await settings.set(defs.micSoftwareEchoCancellation, false);
-        await settings.set(defs.micNoiseSuppression, false);
+        await settings.set(defs.micNoiseSuppression, true);
         await settle();
         expect(settings.get(defs.micCaptureMode), 'mic');
         expect(settings.get(defs.micCaptureFormat), 'auto');
         expect(settings.get(defs.micSoftwareEchoCancellation), isTrue);
-        expect(settings.get(defs.micNoiseSuppression), isFalse);
+        expect(settings.get(defs.micNoiseSuppression), isTrue);
       });
     });
   }

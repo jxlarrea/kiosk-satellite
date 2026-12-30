@@ -7457,17 +7457,19 @@ bool isEchoMethodVerdict(Object? previous, Object? value) =>
 
 /// Voice-tap noise cleanup (SoftwareEcho.kt): KS-AEC neural denoising,
 /// dereverberation and 50/60 Hz hum removal when KS-AEC is active, falling
-/// back to WebRTC's noise suppressor on the voice tap otherwise. On by
-/// default because the wake-word tap bypasses denoising and stays untouched.
+/// back to WebRTC's noise suppressor on the voice tap otherwise. Off by
+/// default because neural speech recognition and voiceprint matching perform
+/// best on un-denoised microphone audio.
 const micNoiseSuppression = SettingDef<bool>(
   key: 'audio.mic_noise_suppression',
   type: SettingType.boolean,
-  defaultValue: true,
+  defaultValue: false,
   title: 'Noise suppression',
   description:
-      'Removes steady microphone hiss, room echo tails and mains hum from '
-      'voice commands, calls and streams without changing what the wake '
-      'word hears.',
+      'Reduces steady microphone hiss and mains hum in calls, streams and '
+      'voice commands without changing wake word detection. Leave it off for '
+      'best speech recognition accuracy unless microphone hiss is noticeable '
+      'in intercom calls or camera streams.',
   category: 'Screen & Audio',
   section: 'Microphone settings',
   subpage: 'Microphone settings',

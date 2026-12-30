@@ -19,7 +19,7 @@
   "settingMicSoftwareEchoCancellationTitle": "Echounterdrückung",
   "settingMicSoftwareEchoCancellationDescription": "Entfernt die eigenen Töne des Kiosks aus dem Mikrofon, damit weder das Aktivierungswort noch der Assistent sie hören. Lass sie eingeschaltet, es sei denn, ein Mikrofon mit eigener Echounterdrückung klingt damit schlechter.",
   "settingMicNoiseSuppressionTitle": "Rauschunterdrückung",
-  "settingMicNoiseSuppressionDescription": "Entfernt gleichmäßiges Mikrofonrauschen, Raumhall und Netzbrummen aus Sprachbefehlen, Anrufen und Streams, ohne zu verändern, was das Aktivierungswort hört.",
+  "settingMicNoiseSuppressionDescription": "Verringert gleichmäßiges Mikrofonrauschen und Netzbrummen in Anrufen, Streams und Sprachbefehlen, ohne die Aktivierungsworterkennung zu verändern. Lass sie für die beste Spracherkennungsgenauigkeit ausgeschaltet, sofern das Mikrofonrauschen bei Gegensprechanrufen oder Kamerastreams nicht stört.",
   "settingMicCaptureModeTitle": "Aufnahmemodus",
   "settingMicCaptureModeDescription": "Wähle Sprachkommunikation, wenn das Mikrofon hier stumm bleibt oder verstummt, nachdem der Kiosk einen Ton abgespielt hat. Manche Geräte nehmen nur über ihren Anruf-Audiopfad richtig auf.",
   "screenAudioCaptureRawMicrophone": "Rohes Mikrofon (Standard)",

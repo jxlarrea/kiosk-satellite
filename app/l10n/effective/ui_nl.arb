@@ -57775,7 +57775,7 @@
       ]
     }
   },
-  "settingMicNoiseSuppressionDescription": "Verwijdert constante microfoonruis, nagalm in de ruimte en netbrom uit spraakopdrachten, gesprekken en streams zonder te veranderen wat de wekwoorddetectie hoort.",
+  "settingMicNoiseSuppressionDescription": "Vermindert constante microfoonruis en netbrom in gesprekken, streams en spraakopdrachten zonder de wekwoorddetectie te veranderen. Laat dit uitgeschakeld voor de beste spraakherkenning, tenzij microfoonruis hoorbaar stoort in intercomgesprekken of camerastreams.",
   "@settingMicNoiseSuppressionDescription": {
     "context": "Settings:Screen & Audio:Microphone settings",
     "description": "Help below the setting.",

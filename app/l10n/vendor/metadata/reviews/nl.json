@@ -26067,14 +26067,14 @@
     "translation": "a89eb11150e2a578b173677ac488818f3fad607f139e1c9fc051909733c38e64"
   },
   "settingMicNoiseSuppressionDescription": {
-    "source": "025f54b93163f6409ec285d214ae72debe83dd10e70867b00012eb9e362ab1a1",
-    "translation": "cd3fd3eb2a93c289fd691aea3dd511145bd761ea21b3e96cfcbd95ce7494f0b9",
+    "source": "e4225f66b49ab60ea5707dd61cafb3e3a4f40e8231108a931b1ebc5226b9810b",
+    "translation": "b97fa49e489675b5c60510c1925c2923178e41cb633fb4912050d699da3ccc4a",
     "author": "rononline",
     "provenance": "9f29eb41ab44271378887f59d601cde6f598f4ef77a9083675874009bf98fa16",
     "maintainerCorrection": {
       "reviewer": "Xavier Larrea",
       "originalTranslation": "352ee10708850482c790e81978e84bc77fa62ff7025645f48446ac92632fa07d",
-      "reason": "Update Noise suppression description for voice-tap cleanup"
+      "reason": "Update Noise suppression description to recommend leaving it off for STT accuracy"
     }
   },
   "settingMicNoiseSuppressionTitle": {

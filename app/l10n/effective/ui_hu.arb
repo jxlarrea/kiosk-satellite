@@ -57775,7 +57775,7 @@
       ]
     }
   },
-  "settingMicNoiseSuppressionDescription": "Eltávolítja az állandó mikrofonsistergést, a szobai utózengést és a hálózati búgást a hangparancsokból, a hívásokból és az adatfolyamokból anélkül, hogy megváltoztatná, amit az ébresztőszó hall.",
+  "settingMicNoiseSuppressionDescription": "Csökkenti az állandó mikrofonsistergést és a hálózati búgást a hívásokban, az adatfolyamokban és a hangparancsokban anélkül, hogy megváltoztatná az ébresztőszó felismerését. A legjobb beszédfelismerési pontosság érdekében hagyd kikapcsolva, kivéve, ha a mikrofonsistergés zavaró a kaputelefonos hívásokban vagy a kameraközvetítésekben.",
   "@settingMicNoiseSuppressionDescription": {
     "context": "Settings:Screen & Audio:Microphone settings",
     "description": "Help below the setting.",

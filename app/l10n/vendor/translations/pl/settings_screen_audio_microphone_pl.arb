@@ -7,7 +7,7 @@
   "settingMicEchoCancellationMethodTitle": "Metoda usuwania echa",
   "settingMicEchoCancellationMethodDescription": "Opcja „Automatycznie” testuje KS-AEC podczas odtwarzania dźwięków przez kiosk i przełącza się na AEC3, jeśli KS-AEC pozostawia zbyt silne echo. Wybierz „Automatycznie”, aby przeprowadzić test ponownie.",
   "settingMicNoiseSuppressionTitle": "Tłumienie szumów",
-  "settingMicNoiseSuppressionDescription": "Usuwa stały szum mikrofonu, pogłos pomieszczenia i przydźwięk sieciowy z poleceń głosowych, połączeń oraz strumieni bez zmieniania tego, co słyszy wykrywanie słowa wybudzającego.",
+  "settingMicNoiseSuppressionDescription": "Zmniejsza stały szum mikrofonu i przydźwięk sieciowy w połączeniach, strumieniach oraz poleceniach głosowych bez wpływu na wykrywanie słowa wybudzającego. Pozostaw wyłączone, aby uzyskać najwyższą dokładność rozpoznawania mowy, chyba że szum mikrofonu przeszkadza w połączeniach interkomowych lub strumieniach z kamery.",
   "settingMicChannelTitle": "Kanał mikrofonu",
   "settingMicChannelDescription": "Mikrofony wielokanałowe często rezerwują jeden kanał na rozpoznawanie mowy; wybranie go może poprawić wykrywanie.",
   "settingMicGainDbTitle": "Wzmocnienie mikrofonu",
