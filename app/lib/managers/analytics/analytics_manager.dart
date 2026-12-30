@@ -512,7 +512,7 @@ class AnalyticsManager extends Manager {
     if (nativeOn) {
       wakeEngine =
           (voiceEngines[s.get(defs.voiceWakeWordEngine)] ??
-                  WakeWordEngineType.vsWakeWord)
+                  WakeWordEngineType.ksWake)
               .label;
       try {
         final r = await commands.execute('getWakeWordState', const {});

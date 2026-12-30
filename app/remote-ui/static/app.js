@@ -100,7 +100,7 @@ export const wizard = {
   // The Voice Satellite step: undefined until read, false while reading.
   voiceLoaded: undefined,
   pipelines: [], preferredPipeline: null, pipeline: 'preferred',
-  engine: 'vswakeword', wakeWords: [], wakeWord: 'ok_nabu',
+  engine: 'ks_wake', wakeWords: [], wakeWord: 'ok_nabu',
   customizeOpen: false,
   rec: Object.fromEntries(WIZ_OPTIONAL.map(([k]) => [k, true])),
   dashboards: [], dashboard: null, dashboardView: '', dashboardViews: null,

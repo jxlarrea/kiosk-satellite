@@ -7889,7 +7889,7 @@ const voiceTtsOutputVolume = SettingDef<num>(
 const voiceWakeWordEngine = SettingDef<String>(
   key: 'voice.wake_word_engine',
   type: SettingType.select,
-  defaultValue: 'vswakeword',
+  defaultValue: 'ks_wake',
   title: 'Wake word engine',
   description: 'Which engine listens. All models ship with the app.',
   category: 'Voice Satellite',

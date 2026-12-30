@@ -252,7 +252,7 @@ void main() {
       expect(usage['plugin_ids'], isEmpty);
       expect(usage['plugins_from_zip'], 2);
       expect(usage['fleet_role'], 'none');
-      expect(usage['wake_word_engine'], 'vsWakeWord');
+      expect(usage['wake_word_engine'], 'KS-Wake');
       expect(usage['wake_word'], 'Ok Nova');
       expect(usage['wake_word_2'], '');
       expect(usage['vs_skin'], 'kiosk-satellite');

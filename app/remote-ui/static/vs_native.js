@@ -604,7 +604,7 @@ export async function renderNativeVs(root, byKey) {
    kiosk checks them together) and the documentation. A fleet follower
    whose leader syncs Voice Satellite shows the list only. */
 const CUSTOM_DOCS = 'https://github.com/jxlarrea/kiosk-satellite/blob/main/docs/custom-wake-words.md';
-const ENGINE_LABELS = { microwakeword: 'microWakeWord', openwakeword: 'openWakeWord', vswakeword: 'vsWakeWord' };
+const ENGINE_LABELS = { ks_wake: 'KS-Wake', microwakeword: 'microWakeWord', openwakeword: 'openWakeWord', vswakeword: 'vsWakeWord' };
 
 function customModelsGroup() {
   const h = document.createElement('h2');

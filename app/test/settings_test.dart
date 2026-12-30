@@ -1,10 +1,16 @@
+import 'dart:io';
+
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kiosk_satellite/core/command_registry.dart';
 import 'package:kiosk_satellite/core/event_bus.dart';
 import 'package:kiosk_satellite/core/logging.dart';
+import 'package:kiosk_satellite/managers/btproxy/bt_proxy_manager.dart';
 import 'package:kiosk_satellite/managers/settings/settings_manager.dart';
 import 'package:kiosk_satellite/managers/settings/definitions.dart' as defs;
+import 'package:kiosk_satellite/managers/voice/voice_manager.dart';
 import 'package:kiosk_satellite/managers/wake_word/pryon/pryon_catalog.dart';
+import 'package:kiosk_satellite/managers/wake_word/wake_word_manager.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -13,11 +19,21 @@ void main() {
   late SettingsManager settings;
   late Logger log;
 
-  Future<void> build(Map<String, Object> initial) async {
+  Future<void> build(
+    Map<String, Object> initial, {
+    Directory? customWakeWordsDir,
+  }) async {
     SharedPreferences.setMockInitialValues(initial);
     final bus = EventBus();
     log = Logger();
-    settings = SettingsManager(bus, CommandRegistry(log), log);
+    settings = SettingsManager(
+      bus,
+      CommandRegistry(log),
+      log,
+      customWakeWordsDir: customWakeWordsDir == null
+          ? null
+          : () async => customWakeWordsDir,
+    );
     await settings.init();
   }
 
@@ -372,6 +388,186 @@ void main() {
     });
     expect(settings.get(defs.voiceWakeWordEngine), 'microwakeword');
     expect(settings.get(defs.voiceWakeWords), '["hey_jarvis"]');
+  });
+
+  group('KS-Wake migration from vsWakeWord', () {
+    Future<Directory> makeScratchDir(String prefix) async {
+      final base = Directory('/mnt/dev/scratchpad-gemini/kiosk-satellite');
+      if (!await base.exists()) {
+        return Directory.systemTemp.createTemp(prefix);
+      }
+      return base.createTemp(prefix);
+    }
+
+    test('fresh install defaults to KS-Wake and keeps a later manual switch to '
+        'vsWakeWord', () async {
+      await build({});
+      expect(settings.get(defs.voiceWakeWordEngine), 'ks_wake');
+      expect(settings.get(defs.voiceWakeWords), '["ok_nabu"]');
+
+      await settings.set(defs.voiceWakeWordEngine, 'vswakeword');
+      final bus = EventBus();
+      final reopened = SettingsManager(bus, CommandRegistry(log), log);
+      await reopened.init();
+      expect(reopened.get(defs.voiceWakeWordEngine), 'vswakeword');
+      await reopened.dispose();
+      await bus.dispose();
+    });
+
+    for (final storedEngine in [null, 'vswakeword']) {
+      for (final word in ['ok_nabu', 'hey_jarvis', 'alexa', 'ok_nova']) {
+        test(
+          'migrates vsWakeWord ($storedEngine) with $word to KS-Wake once',
+          () async {
+            await build({
+              'ks.voice.enabled': true,
+              'ks.voice.wake_word_engine': ?storedEngine,
+              'ks.voice.wake_words': '["$word"]',
+            });
+            expect(settings.get(defs.voiceWakeWordEngine), 'ks_wake');
+            expect(settings.get(defs.voiceWakeWords), '["$word"]');
+
+            // Switching back to vsWakeWord later stays on vsWakeWord.
+            await settings.set(defs.voiceWakeWordEngine, 'vswakeword');
+            final bus = EventBus();
+            final reopened = SettingsManager(bus, CommandRegistry(log), log);
+            await reopened.init();
+            expect(reopened.get(defs.voiceWakeWordEngine), 'vswakeword');
+            expect(reopened.get(defs.voiceWakeWords), '["$word"]');
+            await reopened.dispose();
+            await bus.dispose();
+          },
+        );
+      }
+    }
+
+    test('migrates dual wake words when both exist in KS-Wake', () async {
+      await build({
+        'ks.voice.wake_word_engine': 'vswakeword',
+        'ks.voice.wake_words': '["hey_jarvis","ok_nova"]',
+        'ks.voice.ha_wake_word': 'Hey Jarvis',
+        'ks.voice.ha_wake_word_2': 'Ok Nova',
+      });
+      expect(settings.get(defs.voiceWakeWordEngine), 'ks_wake');
+      expect(settings.get(defs.voiceWakeWords), '["hey_jarvis","ok_nova"]');
+    });
+
+    for (final storedEngine in [null, 'vswakeword']) {
+      for (final words in [
+        '["hey_luna"]',
+        '["hey_mycroft"]',
+        '["ok_nabu","hey_luna"]',
+        '[]',
+      ]) {
+        test(
+          'keeps vsWakeWord ($storedEngine) when active wake words are $words',
+          () async {
+            await build({
+              'ks.voice.enabled': true,
+              'ks.voice.wake_word_engine': ?storedEngine,
+              'ks.voice.wake_words': words,
+            });
+            expect(settings.get(defs.voiceWakeWordEngine), 'vswakeword');
+            expect(settings.get(defs.voiceWakeWords), words);
+          },
+        );
+      }
+    }
+
+    test('keeps vsWakeWord when fleet-synced or pending Home Assistant select '
+        'names a non-KS-Wake wake word or No wake word', () async {
+      await build({
+        'ks.voice.wake_word_engine': 'vswakeword',
+        'ks.voice.wake_words': '["ok_nabu"]',
+        'ks.fleet.synced_keys': '["voice.wake_word_engine","voice.ha_wake_word"]',
+        'ks.voice.ha_wake_word': 'Hey Luna',
+      });
+      expect(settings.get(defs.voiceWakeWordEngine), 'vswakeword');
+
+      await build({
+        'ks.voice.enabled': true,
+        'ks.voice.ha_wake_word': 'no_wake_word',
+        'ks.voice.ha_wake_word_2': 'no_wake_word',
+      });
+      expect(settings.get(defs.voiceWakeWordEngine), 'vswakeword');
+
+      await build({
+        'ks.voice.wake_word_engine': 'vswakeword',
+        'ks.voice.wake_words': '["ok_nabu"]',
+        'ks.voice.pending_selects': '{"wake_word":"Hey Luna"}',
+      });
+      expect(settings.get(defs.voiceWakeWordEngine), 'vswakeword');
+    });
+
+    test('keeps vsWakeWord when a custom vsWakeWord model overrides the active '
+        'id on disk', () async {
+      final dir = await makeScratchDir('ks_wake_custom_test_');
+      addTearDown(() async {
+        if (await dir.exists()) await dir.delete(recursive: true);
+      });
+      final vswwDir = Directory('${dir.path}/vswakeword');
+      await vswwDir.create(recursive: true);
+      await File('${vswwDir.path}/alexa.json').writeAsString('{}');
+      await File('${vswwDir.path}/alexa.onnx').writeAsBytes([1, 2, 3]);
+
+      await build(
+        {
+          'ks.voice.wake_word_engine': 'vswakeword',
+          'ks.voice.wake_words': '["alexa"]',
+        },
+        customWakeWordsDir: dir,
+      );
+      expect(settings.get(defs.voiceWakeWordEngine), 'vswakeword');
+      expect(settings.get(defs.voiceWakeWords), '["alexa"]');
+    });
+
+    test('VoiceManager answers ESPHome wake word configuration with migrated '
+        'KS-Wake models even before VoiceManager.init runs', () async {
+      final support = await makeScratchDir('ks_wake_startup_test_');
+      addTearDown(() async {
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+            .setMockMethodCallHandler(
+              const MethodChannel('plugins.flutter.io/path_provider'),
+              null,
+            );
+        if (await support.exists()) await support.delete(recursive: true);
+      });
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(
+            const MethodChannel('plugins.flutter.io/path_provider'),
+            (call) async => support.path,
+          );
+
+      SharedPreferences.setMockInitialValues({
+        'ks.voice.enabled': true,
+        'ks.voice.wake_word_engine': 'vswakeword',
+        'ks.voice.wake_words': '["hey_jarvis"]',
+        'ks.voice.ha_wake_word': 'Hey Jarvis',
+      });
+      final bus = EventBus();
+      addTearDown(bus.dispose);
+      final localLog = Logger();
+      final commands = CommandRegistry(localLog);
+      final s = SettingsManager(bus, commands, localLog);
+      await s.init();
+      addTearDown(s.dispose);
+      expect(s.get(defs.voiceWakeWordEngine), 'ks_wake');
+
+      final esphome = BtProxyManager(bus, commands, localLog, s);
+      final wakeWord = WakeWordManager(bus, commands, localLog, s);
+      VoiceManager(bus, commands, localLog, s, esphome, wakeWord);
+      expect(esphome.onVoiceConfiguration, isNotNull);
+
+      final config = await esphome.onVoiceConfiguration!(const []);
+      expect(config['active'], ['hey_jarvis']);
+      expect(config['maxActive'], 2);
+      expect(config['available'], [
+        {'id': 'ok_nabu', 'wakeWord': 'Okay Nabu'},
+        {'id': 'hey_jarvis', 'wakeWord': 'Hey Jarvis'},
+        {'id': 'alexa', 'wakeWord': 'Alexa'},
+        {'id': 'ok_nova', 'wakeWord': 'Ok Nova'},
+      ]);
+    });
   });
 
   test('the audio faders default to full, matching old behavior', () async {

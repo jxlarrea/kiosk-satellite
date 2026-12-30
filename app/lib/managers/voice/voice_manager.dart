@@ -91,7 +91,11 @@ class VoiceManager extends Manager implements CompanionVoice {
     this._esphome,
     this._wakeWord, {
     HaSocket? haSocket,
-  }) : _haOverride = haSocket;
+  }) : _haOverride = haSocket {
+    // Wire before BtProxyManager opens the ESPHome server so an immediate
+    // Home Assistant reconnect at startup never reads an empty wake word list.
+    _esphome.onVoiceConfiguration = _configuration;
+  }
 
   final SettingsManager _settings;
   final BtProxyManager _esphome;
@@ -320,6 +324,8 @@ class VoiceManager extends Manager implements CompanionVoice {
     onChanged: _customChanged,
     log: (line) => log.info(name, line),
   );
+  Future<void>? _customInit;
+  Future<void> _ensureCustomInit() => _customInit ??= _custom.init();
 
   /// The wake words last offered to Home Assistant, to tell when its
   /// selects need the list again.
@@ -1269,7 +1275,7 @@ class VoiceManager extends Manager implements CompanionVoice {
       );
 
     _registerCustomModelCommands();
-    await _custom.init();
+    await _ensureCustomInit();
     await _sync();
   }
 
@@ -1967,7 +1973,7 @@ class VoiceManager extends Manager implements CompanionVoice {
     // such as a fleet follower: listen with the default instead of nothing.
     if (engine == null ||
         (engine == WakeWordEngineType.pryon && !PryonCatalog.available)) {
-      return WakeWordEngineType.vsWakeWord;
+      return WakeWordEngineType.ksWake;
     }
     return engine;
   }
@@ -2183,7 +2189,7 @@ class VoiceManager extends Manager implements CompanionVoice {
     var engine = voiceEngines[settings.get(defs.voiceWakeWordEngine)];
     final hasPryon = pryonAvailable ?? PryonCatalog.available;
     if (engine == null || (engine == WakeWordEngineType.pryon && !hasPryon)) {
-      engine = WakeWordEngineType.vsWakeWord;
+      engine = WakeWordEngineType.ksWake;
     }
     List<String> activeIds = const ['ok_nabu'];
     try {
@@ -3470,6 +3476,7 @@ class VoiceManager extends Manager implements CompanionVoice {
   Future<Map<String, Object?>> _configuration(
     List<Map<Object?, Object?>> external,
   ) async {
+    await _ensureCustomInit();
     _external = [for (final raw in external) ?ExternalWakeWord.fromMap(raw)];
     profileRevision.value++;
     final offered = offeredWakeWords(
