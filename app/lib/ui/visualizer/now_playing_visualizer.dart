@@ -60,6 +60,8 @@ class _NowPlayingVisualizerState extends State<NowPlayingVisualizer>
   final _shown = ValueNotifier<bool>(false);
   bool _screenOn = true;
   bool _attached = false;
+  bool _measureQueued = false;
+  BoxConstraints? _lastConstraints;
   final _subs = <StreamSubscription<Object?>>[];
   List<Color> _colors = defaultVisualizerColors;
   Uint8List? _colorsOf;
@@ -68,6 +70,7 @@ class _NowPlayingVisualizerState extends State<NowPlayingVisualizer>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    widget.marks.addListener(_scheduleMeasure);
     c.screensaver.renderPaused.addListener(_onShown);
     _subs
       ..add(
@@ -89,18 +92,24 @@ class _NowPlayingVisualizerState extends State<NowPlayingVisualizer>
       );
     _onShown();
     unawaited(_readColors());
-    _measureNextFrame();
+    _scheduleMeasure();
   }
 
   @override
   void didUpdateWidget(NowPlayingVisualizer old) {
     super.didUpdateWidget(old);
+    if (!identical(old.marks, widget.marks)) {
+      old.marks.removeListener(_scheduleMeasure);
+      widget.marks.addListener(_scheduleMeasure);
+    }
     if (!identical(old.art, widget.art)) unawaited(_readColors());
+    _scheduleMeasure();
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    widget.marks.removeListener(_scheduleMeasure);
     c.screensaver.renderPaused.removeListener(_onShown);
     for (final sub in _subs) {
       unawaited(sub.cancel());
@@ -158,14 +167,16 @@ class _NowPlayingVisualizerState extends State<NowPlayingVisualizer>
     if (mounted) _measure();
   }
 
-  /// The layout can move on any frame: a longer title, the lyrics opening,
-  /// one song's words fading into the next. Looking costs two transforms,
-  /// and asks for no frame of its own.
-  void _measureNextFrame() => WidgetsBinding.instance.addPostFrameCallback((_) {
-    if (!mounted) return;
-    _measure();
-    _measureNextFrame();
-  });
+  /// Measures after layout whenever a mark, the view's size or Now Playing's
+  /// state changes, avoiding a post-frame matrix walk on every audio frame.
+  void _scheduleMeasure() {
+    if (_measureQueued) return;
+    _measureQueued = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _measureQueued = false;
+      if (mounted) _measure();
+    });
+  }
 
   void _measure() {
     final box = context.findRenderObject();
@@ -205,34 +216,42 @@ class _NowPlayingVisualizerState extends State<NowPlayingVisualizer>
   @override
   Widget build(BuildContext context) => IgnorePointer(
     child: ExcludeSemantics(
-      child: ValueListenableBuilder(
-        valueListenable: c.visualizer.revision,
-        builder: (context, _, _) {
-          final style = c.visualizer.style;
-          final plugin = c.visualizer.pluginStyle;
-          return plugin == null
-              ? _BuiltIn(
-                  key: ValueKey(style),
-                  container: c,
-                  model: () => visualizerModel(style),
-                  scene: _scene,
-                  shown: _shown,
-                  pulse: widget.marks.pulse,
-                )
-              : PluginVisualizer(
-                  key: ValueKey((
-                    style,
-                    plugin['session'],
-                    plugin['generation'],
-                  )),
-                  container: c,
-                  plugin: plugin,
-                  scene: _scene,
-                  shown: _shown,
-                  art: widget.art,
-                  layout: widget.layout,
-                  panel: widget.panel,
-                );
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          if (constraints != _lastConstraints) {
+            _lastConstraints = constraints;
+            _scheduleMeasure();
+          }
+          return ValueListenableBuilder(
+            valueListenable: c.visualizer.revision,
+            builder: (context, _, _) {
+              final style = c.visualizer.style;
+              final plugin = c.visualizer.pluginStyle;
+              return plugin == null
+                  ? _BuiltIn(
+                      key: ValueKey(style),
+                      container: c,
+                      model: () => visualizerModel(style),
+                      scene: _scene,
+                      shown: _shown,
+                      pulse: widget.marks.pulse,
+                    )
+                  : PluginVisualizer(
+                      key: ValueKey((
+                        style,
+                        plugin['session'],
+                        plugin['generation'],
+                      )),
+                      container: c,
+                      plugin: plugin,
+                      scene: _scene,
+                      shown: _shown,
+                      art: widget.art,
+                      layout: widget.layout,
+                      panel: widget.panel,
+                    );
+            },
+          );
         },
       ),
     ),
@@ -264,11 +283,19 @@ class _BuiltIn extends StatefulWidget {
 class _BuiltInState extends State<_BuiltIn> {
   late final VisualizerModel _model = widget.model();
   final _drawn = _Repaint();
+  late final Listenable _repaint = Listenable.merge([_drawn, widget.scene]);
+  late final _ModelPainter _painter = _ModelPainter(
+    _model,
+    widget.scene,
+    _repaint,
+  );
   VisualizerSound? _sound;
   final _clock = Stopwatch()..start();
   Duration _last = Duration.zero;
   Duration _heard = Duration.zero;
+  Timer? _watch;
   Timer? _settling;
+  bool _active = false;
   final _pace = FramePace();
 
   @override
@@ -284,6 +311,7 @@ class _BuiltInState extends State<_BuiltIn> {
     widget.shown.removeListener(_onShown);
     SchedulerBinding.instance.removeTimingsCallback(_onTimings);
     _sound?.close();
+    _watch?.cancel();
     _settling?.cancel();
     _drawn.dispose();
     // The cover goes back to its size once this build is over.
@@ -307,15 +335,39 @@ class _BuiltInState extends State<_BuiltIn> {
     } else {
       _sound?.close();
       _sound = null;
-      _settling?.cancel();
-      _settling = null;
+      _stopTimers();
     }
+  }
+
+  void _stopTimers() {
+    _active = false;
+    _watch?.cancel();
+    _watch = null;
+    _settling?.cancel();
+    _settling = null;
   }
 
   void _onSound(SoundFrame frame) {
     if (!mounted) return;
     _heard = _clock.elapsed;
+    _active = true;
+    if (_settling != null) {
+      _settling!.cancel();
+      _settling = null;
+    }
     _advance(frame);
+    _watch ??= Timer.periodic(const Duration(milliseconds: 200), _checkSilence);
+  }
+
+  void _checkSilence(Timer timer) {
+    if (!mounted || !_active) {
+      timer.cancel();
+      _watch = null;
+      return;
+    }
+    if (_clock.elapsed - _heard < const Duration(milliseconds: 200)) return;
+    timer.cancel();
+    _watch = null;
     _settling ??= Timer.periodic(const Duration(milliseconds: 33), _settle);
   }
 
@@ -324,7 +376,12 @@ class _BuiltInState extends State<_BuiltIn> {
     final dt = ((now - _last).inMicroseconds / 1e6).clamp(0.0, .1);
     _last = now;
     _model.advance(dt, frame);
-    widget.pulse.value = _model.pulse;
+    final nextPulse = _model.pulse;
+    final curPulse = widget.pulse.value;
+    if ((nextPulse - curPulse).abs() >= .0015 ||
+        (nextPulse == 1 && curPulse != 1)) {
+      widget.pulse.value = nextPulse;
+    }
     _drawn.now();
   }
 
@@ -332,15 +389,15 @@ class _BuiltInState extends State<_BuiltIn> {
   void _settle(Timer timer) {
     if (_clock.elapsed - _heard < const Duration(milliseconds: 200)) return;
     if (_model.atRest) {
-      timer.cancel();
-      _settling = null;
+      _stopTimers();
+      if (widget.pulse.value != 1) widget.pulse.value = 1;
       return;
     }
     _advance(SoundFrame.silent());
   }
 
   void _onTimings(List<FrameTiming> timings) {
-    if (_sound == null || _settling == null) return;
+    if (_sound == null || !_active) return;
     for (final t in timings) {
       if (_pace.add(t.buildDuration, t.rasterDuration)) {
         _sound?.setRate(_pace.fps);
@@ -350,14 +407,7 @@ class _BuiltInState extends State<_BuiltIn> {
 
   @override
   Widget build(BuildContext context) => RepaintBoundary(
-    child: CustomPaint(
-      size: Size.infinite,
-      painter: _ModelPainter(
-        _model,
-        widget.scene,
-        Listenable.merge([_drawn, widget.scene]),
-      ),
-    ),
+    child: CustomPaint(size: Size.infinite, painter: _painter),
   );
 }
 

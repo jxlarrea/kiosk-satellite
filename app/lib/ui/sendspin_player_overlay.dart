@@ -1402,6 +1402,9 @@ class _SendspinFullscreenViewState extends State<SendspinFullscreenView> {
         // Cross-fade the backdrop between songs rather than cutting.
         // Scaled to cover the full screen at its own aspect ratio; the
         // overflow is cropped, which under this much blur is invisible.
+        // The dark scrim is baked directly into the 160 px blurred image
+        // so the GPU draws one opaque bilinear quad per frame instead of
+        // blending a separate full-screen scrim layer over it at 60 fps.
         Positioned.fill(
           child: RepaintBoundary(
             child: LayoutBuilder(
@@ -1413,18 +1416,14 @@ class _SendspinFullscreenViewState extends State<SendspinFullscreenView> {
                         key: ValueKey(_loadedArtUrl),
                         bytes: art,
                         size: box.biggest,
+                        scrim: visualizing
+                            ? const Color(0xB3000000)
+                            : const Color(0x99000000),
                       ),
               ),
             ),
           ),
         ),
-        // Blur + scrim so the backdrop reads as atmosphere, not content.
-        if (art != null)
-          ColoredBox(
-            color: visualizing
-                ? const Color(0xB3000000)
-                : const Color(0x99000000),
-          ),
         if (visualizing)
           Positioned.fill(
             child: NowPlayingVisualizer(
@@ -1925,12 +1924,20 @@ class _TrackRow extends StatelessWidget {
 /// (the seek bar, a lyric scrolling, a docked voice turn on top). Black
 /// until the image is ready.
 class _BlurredArt extends StatefulWidget {
-  const _BlurredArt({super.key, required this.bytes, required this.size});
+  const _BlurredArt({
+    super.key,
+    required this.bytes,
+    required this.size,
+    required this.scrim,
+  });
 
   final Uint8List bytes;
 
   /// The box the backdrop covers, which sets how far the blur reaches.
   final Size size;
+
+  /// Dark overlay composited once into the small blurred image.
+  final Color scrim;
 
   /// The blur, in logical pixels of the view.
   static const sigma = 40.0;
@@ -1956,7 +1963,9 @@ class _BlurredArtState extends State<_BlurredArt> {
   @override
   void didUpdateWidget(_BlurredArt old) {
     super.didUpdateWidget(old);
-    if (old.bytes != widget.bytes || old.size != widget.size) {
+    if (old.bytes != widget.bytes ||
+        old.size != widget.size ||
+        old.scrim != widget.scrim) {
       unawaited(_render());
     }
   }
@@ -1971,6 +1980,7 @@ class _BlurredArtState extends State<_BlurredArt> {
   Future<void> _render() async {
     final generation = ++_generation;
     final size = widget.size;
+    final scrim = widget.scrim;
     if (size.isEmpty || !size.isFinite) return;
     final ui.Image source;
     try {
@@ -1992,17 +2002,26 @@ class _BlurredArtState extends State<_BlurredArt> {
     // the cover is drawn at.
     final scale = max(size.width / source.width, size.height / source.height);
     final sigma = _BlurredArt.sigma / scale;
-    final recorder = ui.PictureRecorder();
-    Canvas(recorder).drawImage(
-      source,
-      Offset.zero,
-      Paint()
-        ..imageFilter = ui.ImageFilter.blur(
-          sigmaX: sigma,
-          sigmaY: sigma,
-          tileMode: TileMode.clamp,
-        ),
+    final rect = Rect.fromLTWH(
+      0,
+      0,
+      source.width.toDouble(),
+      source.height.toDouble(),
     );
+    final recorder = ui.PictureRecorder();
+    Canvas(recorder)
+      ..drawRect(rect, Paint()..color = const Color(0xFF000000))
+      ..drawImage(
+        source,
+        Offset.zero,
+        Paint()
+          ..imageFilter = ui.ImageFilter.blur(
+            sigmaX: sigma,
+            sigmaY: sigma,
+            tileMode: TileMode.clamp,
+          ),
+      )
+      ..drawRect(rect, Paint()..color = scrim);
     final picture = recorder.endRecording();
     final blurred = picture.toImageSync(source.width, source.height);
     picture.dispose();
@@ -2022,7 +2041,7 @@ class _BlurredArtState extends State<_BlurredArt> {
     child: RawImage(
       image: _image,
       fit: BoxFit.cover,
-      filterQuality: FilterQuality.medium,
+      filterQuality: FilterQuality.low,
     ),
   );
 }

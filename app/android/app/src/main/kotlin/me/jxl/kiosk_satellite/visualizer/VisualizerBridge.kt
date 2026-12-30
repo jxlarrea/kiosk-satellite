@@ -30,9 +30,18 @@ internal class VisualizerBridge(messenger: BinaryMessenger, private val views: P
     private val listeners = HashMap<Int, Listening>()
     private val decoder = Executors.newSingleThreadExecutor { Thread(it, "visualizer-cover").apply { isDaemon = true } }
 
-    private class Listening(val listener: PlaybackAudio.Listener) {
+    private class Listening(id: Int, bands: Int, val page: Boolean) {
+        lateinit var listener: PlaybackAudio.Listener
         /** A frame is with Dart. */
         @Volatile var waiting = false
+        val packed = if (page) FloatArray(0) else FloatArray(HEAD + bands * 2)
+        val jsonBuf = if (page) StringBuilder(1024) else null
+        val payload = ArrayList<Any?>(2).apply { add(id); add(null) }
+        val done = object : MethodChannel.Result {
+            override fun success(result: Any?) { waiting = false }
+            override fun error(code: String, message: String?, details: Any?) { waiting = false }
+            override fun notImplemented() { waiting = false }
+        }
     }
 
     init {
@@ -66,25 +75,27 @@ internal class VisualizerBridge(messenger: BinaryMessenger, private val views: P
         unlisten(id)
         val page = args["page"] == true
         val sound = args["sound"] == true
-        lateinit var listening: Listening
+        val bands = ((args["bands"] as? Number)?.toInt() ?: 64).coerceIn(16, 256)
+        val listening = Listening(id, bands, page)
         val listener = PlaybackAudio.Listener(
-            ((args["bands"] as? Number)?.toInt() ?: 64).coerceIn(16, 256),
+            bands,
             ((args["fps"] as? Number)?.toInt() ?: 60).coerceIn(10, 60),
             args["waveform"] == true, args["fft"] == true, microphone = true, microphoneSound = sound,
             post = { task -> !listening.waiting && main.post(task) },
             onFrame = { frame ->
                 listening.waiting = true
-                channel.invokeMethod(
-                    if (page) "page" else "frame", listOf(id, if (page) json(frame) else packed(frame)),
-                    object : MethodChannel.Result {
-                        override fun success(result: Any?) { listening.waiting = false }
-                        override fun error(code: String, message: String?, details: Any?) { listening.waiting = false }
-                        override fun notImplemented() { listening.waiting = false }
-                    },
-                )
+                listening.payload[1] = if (page) {
+                    val sb = listening.jsonBuf!!
+                    sb.setLength(0)
+                    appendJson(sb, frame)
+                    sb.toString()
+                } else {
+                    packInto(frame, listening.packed)
+                }
+                channel.invokeMethod(if (page) "page" else "frame", listening.payload, listening.done)
             },
         )
-        listening = Listening(listener)
+        listening.listener = listener
         listeners[id] = listening
         PlaybackAudio.add(listener)
     }
@@ -93,9 +104,10 @@ internal class VisualizerBridge(messenger: BinaryMessenger, private val views: P
 
     internal companion object {
         /** Loudness, bass, mid, treble, onset, beat, then the left and right bands. */
-        fun packed(f: AudioFrame): FloatArray {
+        fun packed(f: AudioFrame): FloatArray = packInto(f, FloatArray(HEAD + f.spectrumLeft().size * 2))
+
+        fun packInto(f: AudioFrame, out: FloatArray): FloatArray {
             val bands = f.spectrumLeft().size
-            val out = FloatArray(HEAD + bands * 2)
             out[0] = f.loudness(); out[1] = f.bass(); out[2] = f.mid(); out[3] = f.treble()
             out[4] = f.onset(); out[5] = if (f.beat()) 1f else 0f
             System.arraycopy(f.spectrumLeft(), 0, out, HEAD, bands)
@@ -106,7 +118,9 @@ internal class VisualizerBridge(messenger: BinaryMessenger, private val views: P
         const val HEAD = 6
 
         /** The frame by its SDK names, without the timestamp of a clock a page cannot read. Built by hand: JSONObject is too slow for 60 a second. */
-        fun json(f: AudioFrame): String = buildString(4096) {
+        fun json(f: AudioFrame): String = StringBuilder(1024).also { appendJson(it, f) }.toString()
+
+        fun appendJson(sb: StringBuilder, f: AudioFrame): Unit = with(sb) {
             append("{\"source\":\"").append(f.source()).append('"')
             append(",\"sampleRate\":").append(f.sampleRate())
             number("gain", f.gain()); number("rmsLeft", f.rmsLeft()); number("rmsRight", f.rmsRight())

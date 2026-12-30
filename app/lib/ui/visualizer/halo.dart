@@ -11,8 +11,8 @@ import 'scene.dart';
 /// channel up the left side and the right one up the right, the low end at
 /// the bottom. A beat sends a ring outward.
 ///
-/// The rings and the rays are one mesh of colored triangles with soft edges.
-/// A stroke for each ray is too slow for an Echo Show 5.
+/// The glow, the rays and the active rings are drawn as one mesh of colored
+/// triangles with soft edges.
 class HaloModel extends VisualizerModel {
   static const _ringSeconds = 1.5;
 
@@ -27,10 +27,22 @@ class HaloModel extends VisualizerModel {
 
   /// How old each ring is, in seconds.
   final _rings = <double>[];
-  final _light = GlowPainter();
   Rect? _outlined;
   int _rays = 0;
-  final _points = <(Offset, Offset)>[];
+  double _step = 0;
+
+  /// Cached per-ray geometry: [startX, startY, normalX, normalY] followed by
+  /// 10 cap points of [dxInner, dyInner, dxOuter, dyOuter] (44 floats/ray).
+  static const _geomStride = 4 + _rayPoints * 4;
+  final _rayGeom = Float32List(_maxRays * 2 * _geomStride);
+
+  /// Cached 24-bit base RGB tones along one side, refreshed when colors change.
+  final _toneRgb = Int32List(_maxRays);
+  final _atTable = Float32List(_maxRays);
+  int _toneRays = 0;
+  int _c0 = -1;
+  int _c1 = -1;
+  int _c2 = -1;
 
   @override
   void advance(double dt, SoundFrame frame) {
@@ -67,9 +79,14 @@ class HaloModel extends VisualizerModel {
         2;
     final gap = (side * .035).clamp(4.0, 14.0);
     final length = max(8.0, min(space, side * .5) - gap - 4);
+    final rays = side > 170 ? 64 : 44;
 
-    _light.paint(
-      canvas,
+    final pos = _positions;
+    final col = _colors;
+    var at = GlowPainter.writeVertices(
+      pos,
+      col,
+      0,
       scene,
       cover.center,
       (cover.longestSide * .5 + length * (.9 + _glow * 1.1)) * 1.25,
@@ -77,49 +94,84 @@ class HaloModel extends VisualizerModel {
       (colors[2], .06 + .2 * _glow),
     );
 
-    _at = 0;
-    for (var i = 0; i < _maxRings; i++) {
-      if (i >= _rings.length) {
-        _skip(_ringPoints * 4);
-        continue;
+    _outline(cover, cover.inflate(gap), corner + gap, rays);
+    _updateTones(rays, colors);
+
+    final frame = _frame;
+    final intensity = scene.intensity;
+    final geom = _rayGeom;
+    final tones = _toneRgb;
+    final ats = _atTable;
+    final totalRays = rays * 2;
+    for (var i = 0; i < totalRays; i++) {
+      final right = i >= rays;
+      final bandIdx = right ? i - rays : i;
+      final raw = bandAt(frame, right, ats[bandIdx]) * intensity;
+      final level = _pow12Unit(raw);
+      final whiteMix = (level * 64 + .5).toInt();
+      final rgb = lerpRgb256(tones[bandIdx], 0xFFFFFF, whiteMix);
+      final color = packArgb(rgb, .62 + .38 * level);
+      final clear = color & 0xFFFFFF;
+      final rayLen = 1.5 + level * length;
+
+      var g = i * _geomStride;
+      final sx = geom[g];
+      final sy = geom[g + 1];
+      final tx = sx + geom[g + 2] * rayLen;
+      final ty = sy + geom[g + 3] * rayLen;
+      g += 4;
+      for (var p = 0; p < _cap; p++) {
+        pos[at * 2] = tx + geom[g];
+        pos[at * 2 + 1] = ty + geom[g + 1];
+        col[at++] = color;
+        pos[at * 2] = tx + geom[g + 2];
+        pos[at * 2 + 1] = ty + geom[g + 3];
+        col[at++] = clear;
+        g += 4;
       }
-      final age = _rings[i] / _ringSeconds;
-      final out = gap + length * (.25 + 1.15 * sqrt(age));
-      _ring(
-        cover.inflate(out),
-        corner + out,
-        2.2 - 1.6 * age,
-        argb(colors[1], .42 * pow(1 - age, 1.6)),
-      );
+      for (var p = 0; p < _cap; p++) {
+        pos[at * 2] = sx + geom[g];
+        pos[at * 2 + 1] = sy + geom[g + 1];
+        col[at++] = color;
+        pos[at * 2] = sx + geom[g + 2];
+        pos[at * 2 + 1] = sy + geom[g + 3];
+        col[at++] = clear;
+        g += 4;
+      }
     }
 
-    _outline(cover, cover.inflate(gap), corner + gap, side > 170 ? 64 : 44);
-    final half = (_step * .25).clamp(1.0, 3.5);
-    for (var i = 0; i < _points.length; i++) {
-      final right = i >= _rays;
-      final at = (right ? i - _rays : i) / (_rays - 1);
-      final level = pow(
-        (bandAt(_frame, right, at) * scene.intensity).clamp(0.0, 1.0),
-        1.2,
-      ).toDouble();
-      final tone = at < .5
-          ? Color.lerp(colors[0], colors[1], at * 2)!
-          : Color.lerp(colors[1], colors[2], at * 2 - 1)!;
-      final color = argb(
-        Color.lerp(tone, const Color(0xFFFFFFFF), level * .25)!,
-        .62 + .38 * level,
-      );
-      final (start, normal) = _points[i];
-      _ray(start, normal, 1.5 + level * length, half, color);
+    final ringCount = _rings.length;
+    if (ringCount > 0) {
+      final ringRgb = rgbOf(colors[1]);
+      for (var i = 0; i < ringCount; i++) {
+        final age = _rings[i] / _ringSeconds;
+        final out = gap + length * (.25 + 1.15 * sqrt(age));
+        final rem = 1 - age;
+        final alpha = .42 * rem * sqrt(rem);
+        at = _writeRing(
+          pos,
+          col,
+          at,
+          cover.inflate(out),
+          corner + out,
+          2.2 - 1.6 * age,
+          packArgb(ringRgb, alpha),
+        );
+      }
     }
-    _skip(_positions.length ~/ 2 - _at);
+
+    final indexTable = rays == 44 ? _indices44 : _indices64;
+    final activeIndices =
+        GlowPainter.indexCount +
+        totalRays * _rayIndexCount +
+        ringCount * _ringIndexCount;
     final mesh = ui.Vertices.raw(
       ui.VertexMode.triangles,
-      _positions,
-      colors: _colors,
-      indices: _indices,
+      Float32List.sublistView(pos, 0, at * 2),
+      colors: Int32List.sublistView(col, 0, at),
+      indices: Uint16List.sublistView(indexTable, 0, activeIndices),
     );
-    canvas.drawVertices(mesh, BlendMode.dst, Paint());
+    canvas.drawVertices(mesh, BlendMode.dst, visualizerMeshPaint);
     mesh.dispose();
   }
 
@@ -128,17 +180,20 @@ class HaloModel extends VisualizerModel {
 
   /// Points around a ring, and around a ray with its round ends. A ring has
   /// four at each of them across its line, a ray two.
-  static const _corner = 17;
+  static const _corner = 10;
   static const _ringPoints = _corner * 4;
+  static const _ringIndexCount = _ringPoints * 3 * 6;
   static const _cap = 5;
   static const _rayPoints = _cap * 2;
+  static const _rayIndexCount = (_rayPoints - 2) * 3 + _rayPoints * 6;
   static const _vertices =
-      _maxRings * _ringPoints * 4 + _maxRays * 2 * _rayPoints * 2;
+      GlowPainter.vertexCount +
+      _maxRays * 2 * _rayPoints * 2 +
+      _maxRings * _ringPoints * 4;
   final _positions = Float32List(_vertices * 2);
   final _colors = Int32List(_vertices);
-  int _at = 0;
 
-  static final _indices = () {
+  static Uint16List _buildIndices(int rays) {
     final out = <int>[];
     void loop(int first, int points, int rails) {
       for (var i = 0; i < points; i++) {
@@ -152,95 +207,131 @@ class HaloModel extends VisualizerModel {
       }
     }
 
-    var at = 0;
-    for (var i = 0; i < _maxRings; i++) {
-      loop(at, _ringPoints, 4);
-      at += _ringPoints * 4;
-    }
-    for (var i = 0; i < _maxRays * 2; i++) {
+    GlowPainter.appendIndices(out, 0);
+    var at = GlowPainter.vertexCount;
+    for (var i = 0; i < rays * 2; i++) {
       for (var p = 1; p < _rayPoints - 1; p++) {
         out.addAll([at, at + p * 2, at + p * 2 + 2]);
       }
       loop(at, _rayPoints, 2);
       at += _rayPoints * 2;
     }
+    for (var i = 0; i < _maxRings; i++) {
+      loop(at, _ringPoints, 4);
+      at += _ringPoints * 4;
+    }
     return Uint16List.fromList(out);
-  }();
-
-  /// The way a corner's and a round end's points look, a quarter and a half
-  /// turn.
-  static final _quarter = [
-    for (var i = 0; i < _corner; i++)
-      Offset.fromDirection(i / (_corner - 1) * pi / 2),
-  ];
-  static final _round = [
-    for (var i = 0; i < _cap; i++) Offset.fromDirection(i / (_cap - 1) * pi),
-  ];
-
-  void _vertex(double x, double y, int color) {
-    _positions[_at * 2] = x;
-    _positions[_at * 2 + 1] = y;
-    _colors[_at++] = color;
   }
 
-  /// Leaves the next [count] out of the picture.
-  void _skip(int count) {
-    _positions.fillRange(_at * 2, (_at + count) * 2, 0);
-    _at += count;
+  static final Uint16List _indices44 = _buildIndices(44);
+  static final Uint16List _indices64 = _buildIndices(64);
+
+  static const _powSlots = 256;
+  static final Float32List _pow12Table = Float32List.fromList([
+    for (var i = 0; i <= _powSlots; i++) pow(i / _powSlots, 1.2).toDouble(),
+  ]);
+
+  static double _pow12Unit(double u) {
+    if (u <= 0) return 0;
+    if (u >= 1) return 1;
+    final scaled = u * _powSlots;
+    final idx = scaled.toInt();
+    final a = _pow12Table[idx];
+    return a + (_pow12Table[idx + 1] - a) * (scaled - idx);
   }
 
-  void _ring(Rect edge, double corner, double width, int color) {
+  /// Quarter-turn and half-turn unit vectors for corners and ray caps.
+  static final Float32List _quarterCos = Float32List.fromList([
+    for (var i = 0; i < _corner; i++) cos(i / (_corner - 1) * pi / 2),
+  ]);
+  static final Float32List _quarterSin = Float32List.fromList([
+    for (var i = 0; i < _corner; i++) sin(i / (_corner - 1) * pi / 2),
+  ]);
+  static final Float32List _roundCos = Float32List.fromList([
+    for (var i = 0; i < _cap; i++) cos(i / (_cap - 1) * pi),
+  ]);
+  static final Float32List _roundSin = Float32List.fromList([
+    for (var i = 0; i < _cap; i++) sin(i / (_cap - 1) * pi),
+  ]);
+
+  void _updateTones(int rays, List<Color> colors) {
+    final c0 = rgbOf(colors[0]);
+    final c1 = rgbOf(colors[1]);
+    final c2 = rgbOf(colors[2]);
+    if (_toneRays == rays && _c0 == c0 && _c1 == c1 && _c2 == c2) return;
+    _toneRays = rays;
+    _c0 = c0;
+    _c1 = c1;
+    _c2 = c2;
+    for (var i = 0; i < rays; i++) {
+      final at = i / (rays - 1);
+      _atTable[i] = at;
+      _toneRgb[i] = at < .5
+          ? lerpRgb256(c0, c1, (at * 512 + .5).toInt())
+          : lerpRgb256(c1, c2, ((at * 2 - 1) * 256 + .5).toInt());
+    }
+  }
+
+  int _writeRing(
+    Float32List pos,
+    Int32List col,
+    int at,
+    Rect edge,
+    double corner,
+    double width,
+    int color,
+  ) {
     final clear = color & 0xFFFFFF;
     final half = max(0.0, width / 2 - .5);
+    final r0 = corner - half - 1;
+    final r1 = corner - half;
+    final r2 = corner + half;
+    final r3 = corner + half + 1;
+    final qCos = _quarterCos;
+    final qSin = _quarterSin;
     for (var side = 0; side < 4; side++) {
       final x = side == 0 || side == 3
           ? edge.right - corner
           : edge.left + corner;
       final y = side < 2 ? edge.bottom - corner : edge.top + corner;
-      for (final turn in _quarter) {
-        final (dx, dy) = switch (side) {
-          0 => (turn.dx, turn.dy),
-          1 => (-turn.dy, turn.dx),
-          2 => (-turn.dx, -turn.dy),
-          _ => (turn.dy, -turn.dx),
-        };
-        for (final (out, tone) in [
-          (corner - half - 1, clear),
-          (corner - half, color),
-          (corner + half, color),
-          (corner + half + 1, clear),
-        ]) {
-          _vertex(x + dx * out, y + dy * out, tone);
+      for (var q = 0; q < _corner; q++) {
+        final tx = qCos[q];
+        final ty = qSin[q];
+        final double dx;
+        final double dy;
+        switch (side) {
+          case 0:
+            dx = tx;
+            dy = ty;
+          case 1:
+            dx = -ty;
+            dy = tx;
+          case 2:
+            dx = -tx;
+            dy = -ty;
+          default:
+            dx = ty;
+            dy = -tx;
         }
+        pos[at * 2] = x + dx * r0;
+        pos[at * 2 + 1] = y + dy * r0;
+        col[at++] = clear;
+
+        pos[at * 2] = x + dx * r1;
+        pos[at * 2 + 1] = y + dy * r1;
+        col[at++] = color;
+
+        pos[at * 2] = x + dx * r2;
+        pos[at * 2 + 1] = y + dy * r2;
+        col[at++] = color;
+
+        pos[at * 2] = x + dx * r3;
+        pos[at * 2 + 1] = y + dy * r3;
+        col[at++] = clear;
       }
     }
+    return at;
   }
-
-  void _ray(
-    Offset start,
-    Offset normal,
-    double length,
-    double half,
-    int color,
-  ) {
-    final clear = color & 0xFFFFFF;
-    final inner = half - .5;
-    final outer = half + .5;
-    for (var end = 0; end < 2; end++) {
-      // The far end turns one way and the near end back.
-      final way = end == 0 ? 1.0 : -1.0;
-      final x = start.dx + (end == 0 ? normal.dx * length : 0);
-      final y = start.dy + (end == 0 ? normal.dy * length : 0);
-      for (final turn in _round) {
-        final dx = (-normal.dy * turn.dx + normal.dx * turn.dy) * way;
-        final dy = (normal.dx * turn.dx + normal.dy * turn.dy) * way;
-        _vertex(x + dx * inner, y + dy * inner, color);
-        _vertex(x + dx * outer, y + dy * outer, clear);
-      }
-    }
-  }
-
-  double _step = 0;
 
   /// Where each ray starts and points, both sides from the bottom center up.
   void _outline(Rect cover, Rect edge, double corner, int rays) {
@@ -250,8 +341,12 @@ class HaloModel extends VisualizerModel {
     final across = edge.width / 2 - corner;
     final up = edge.height - 2 * corner;
     final quarter = pi * corner / 2;
-    final half = 2 * across + up + 2 * quarter;
-    _step = half / rays;
+    final perimeterHalf = 2 * across + up + 2 * quarter;
+    _step = perimeterHalf / rays;
+    final half = (_step * .25).clamp(1.0, 3.5);
+    final inner = half - .5;
+    final outer = half + .5;
+
     // The right half, as an offset from the outline's center line.
     (Offset, Offset) at(double d) {
       if (d < across) {
@@ -281,13 +376,38 @@ class HaloModel extends VisualizerModel {
       return (Offset(edge.right - corner - d, edge.top), const Offset(0, -1));
     }
 
-    final side = [for (var i = 0; i < rays; i++) at((i + .5) * _step)];
-    _points
-      ..clear()
-      ..addAll([
-        for (final (p, n) in side)
-          (Offset(2 * edge.center.dx - p.dx, p.dy), Offset(-n.dx, n.dy)),
-      ])
-      ..addAll(side);
+    final geom = _rayGeom;
+    final rCos = _roundCos;
+    final rSin = _roundSin;
+    final centerX2 = 2 * edge.center.dx;
+
+    void storeRay(int index, double sx, double sy, double nx, double ny) {
+      var g = index * _geomStride;
+      geom[g] = sx;
+      geom[g + 1] = sy;
+      geom[g + 2] = nx;
+      geom[g + 3] = ny;
+      g += 4;
+      for (var end = 0; end < 2; end++) {
+        final way = end == 0 ? 1.0 : -1.0;
+        for (var p = 0; p < _cap; p++) {
+          final rx = rCos[p];
+          final ry = rSin[p];
+          final dx = (-ny * rx + nx * ry) * way;
+          final dy = (nx * rx + ny * ry) * way;
+          geom[g] = dx * inner;
+          geom[g + 1] = dy * inner;
+          geom[g + 2] = dx * outer;
+          geom[g + 3] = dy * outer;
+          g += 4;
+        }
+      }
+    }
+
+    for (var i = 0; i < rays; i++) {
+      final (p, n) = at((i + .5) * _step);
+      storeRay(i, centerX2 - p.dx, p.dy, -n.dx, n.dy);
+      storeRay(rays + i, p.dx, p.dy, n.dx, n.dy);
+    }
   }
 }
