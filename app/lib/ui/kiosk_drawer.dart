@@ -8,7 +8,9 @@ import 'package:flutter_svg/flutter_svg.dart';
 import '../app_container.dart';
 import '../l10n/messages.dart';
 import '../core/events.dart';
+import '../managers/browser/dashboard_page.dart';
 import '../managers/kiosk/drawer_items.dart';
+import '../managers/navigation/compass_layout.dart';
 import '../managers/sendspin/music_assistant_api.dart';
 import '../managers/settings/definitions.dart' as defs;
 import '../managers/update/update_manager.dart';
@@ -34,6 +36,7 @@ class KioskDrawer extends StatelessWidget {
     this.restricted = false,
     this.tiles = true,
     this.onUnlock,
+    this.onDashboardAction,
     this.focus,
   });
 
@@ -47,6 +50,10 @@ class KioskDrawer extends StatelessWidget {
   /// The locked Menu view's Settings tile: the way in that the exit
   /// gesture is on the drawer.
   final VoidCallback? onUnlock;
+
+  /// Returns from Quick Controls to the active Home Assistant dashboard view
+  /// before an action such as Reload page or Clear web cache runs on it.
+  final Future<void> Function()? onDashboardAction;
 
   final AppContainer container;
 
@@ -66,19 +73,68 @@ class KioskDrawer extends StatelessWidget {
 
   AppContainer get c => container;
 
+  static bool _hasCompassHaDashboard(
+    AppContainer c, {
+    required bool restricted,
+  }) {
+    final effectiveStart = c.effectiveStartUrl;
+    final native = nativeDashboardPath(effectiveStart);
+    final hasPersonal = c.users.activeUser.value.dashboard.trim().isNotEmpty;
+    var layout = CompassLayout.decode(
+      c.settings.get(defs.navCompassLayout),
+    ).withPersonalDashboard(
+      nativePath: native,
+      hasPersonalObjectOverride: hasPersonal,
+    );
+    if ((layout.center.kind == 'timers' &&
+            !c.settings.get(defs.timersEnabled)) ||
+        (layout.center.kind == 'plugin_view' &&
+            c.pluginViews.isDefinitelyUnavailable(layout.center.id))) {
+      layout = layout
+          .copyWith(center: CompassView.home)
+          .withPersonalDashboard(
+            nativePath: native,
+            hasPersonalObjectOverride: hasPersonal,
+          );
+    }
+    final dashboards = layout.dashboards;
+    if (dashboards.isEmpty) return false;
+    if (!restricted ||
+        !c.users.rolePermissionsEnforced ||
+        c.users.canAdminister) {
+      return true;
+    }
+    final perms = c.users.activeRole.permissions;
+    if (!perms.allowsCompassKind('dashboard')) return false;
+    if (c.users.canAccessOtherDashboards || layout.center.isDashboard) {
+      return true;
+    }
+    final homeViewPath = c.homeAssistant.viewPathOfUrl(effectiveStart);
+    return dashboards.any(
+      (v) => c.users.allowsHaViewPath(
+        v.path,
+        effectiveStartUrl: effectiveStart,
+        effectiveHomeViewPath: homeViewPath,
+      ),
+    );
+  }
+
   /// The items Quick Controls shows, in order: Quick Controls items' pick and
   /// arrangement, less the items with nothing to do here and, when restricted,
   /// the ones the active user's role keeps out.
   static List<String> visibleItems(AppContainer c, {required bool restricted}) {
     final rolePerms = c.users.activeRole.permissions;
     final adminAllowed = !restricted;
+    final hasHaDashboard = _hasCompassHaDashboard(c, restricted: restricted);
     bool allowed(String itemId) {
       if (!restricted || rolePerms.admin) return true;
       return rolePerms.allowsDrawerItem(itemId);
     }
 
     bool can(String id) => switch (id) {
-      'settings' || 'clear_cache' => adminAllowed,
+      'settings' => adminAllowed,
+      'reload' => hasHaDashboard && allowed(id),
+      'clear_cache' => hasHaDashboard && adminAllowed,
       'ha_kiosk' => allowed(id),
       // Only once the default view actually holds cameras: an empty one is
       // the placeholder every install starts with, and a menu entry that
@@ -274,11 +330,21 @@ class KioskDrawer extends StatelessWidget {
           onClose();
           c.launcher.open(unlocked: !restricted);
         });
+      case 'reload':
+        return item(Icons.refresh, strings.drawerReload, () async {
+          onClose();
+          await onDashboardAction?.call();
+          await c.commands.execute('reload', const {});
+        });
       case 'clear_cache':
         return item(
           Icons.cleaning_services_outlined,
           strings.drawerClearCache,
-          () => run('clearWebCache'),
+          () async {
+            onClose();
+            await onDashboardAction?.call();
+            await c.commands.execute('clearWebCache', const {});
+          },
         );
       case 'restart':
         return item(

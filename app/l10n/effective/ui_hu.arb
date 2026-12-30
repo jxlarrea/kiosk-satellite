@@ -4305,6 +4305,16 @@
       ]
     }
   },
+  "drawerReload": "Oldal újratöltése",
+  "@drawerReload": {
+    "context": "Device:Drawer",
+    "description": "Reloads the Home Assistant dashboard page without clearing its cache.",
+    "x-locations": {
+      "device": [
+        "Quick Controls"
+      ]
+    }
+  },
   "drawerClearCache": "Webes gyorsítótár ürítése",
   "@drawerClearCache": {
     "context": "Device:Drawer",

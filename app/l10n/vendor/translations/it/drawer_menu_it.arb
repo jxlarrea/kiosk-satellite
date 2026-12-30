@@ -18,6 +18,7 @@
   "drawerBatterySaverOff": "Disattiva risparmio energetico",
   "drawerBatterySaverOn": "Attiva risparmio energetico",
   "drawerApps": "App",
+  "drawerReload": "Ricarica la pagina",
   "drawerClearCache": "Svuota cache web",
   "drawerRestartDevice": "Riavvia dispositivo",
   "drawerRestartConfirm": "Riavviare questo dispositivo? Kiosk Satellite si riapre all'avvio.",

@@ -18,6 +18,7 @@
   "drawerBatterySaverOff": "Вимкнути режим енергозбереження",
   "drawerBatterySaverOn": "Увімкнути режим енергозбереження",
   "drawerApps": "Застосунки",
+  "drawerReload": "Оновити сторінку",
   "drawerClearCache": "Очистити кеш",
   "drawerRestartDevice": "Перезавантажити пристрій",
   "drawerRestartConfirm": "Перезавантажити цей пристрій? Kiosk Satellite повернеться після завантаження системи.",

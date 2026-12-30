@@ -307,7 +307,7 @@ class RolePermissions {
     }
     return switch (id) {
       'settings' || 'clear_cache' || 'restart' || 'exit' => admin,
-      'dashboard' => dashboards || admin,
+      'dashboard' || 'reload' => dashboards || admin,
       'ha_kiosk' =>
         admin || (dashboards && haKioskMode == RoleHaKioskMode.inherit),
       'music_assistant' => admin || (media && musicAssistantWeb),

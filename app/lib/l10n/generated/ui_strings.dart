@@ -480,6 +480,7 @@ class UiStrings {
   String get drawerBatterySaverOff => _msg('drawerBatterySaverOff');
   String get drawerBatterySaverOn => _msg('drawerBatterySaverOn');
   String get drawerApps => _msg('drawerApps');
+  String get drawerReload => _msg('drawerReload');
   String get drawerClearCache => _msg('drawerClearCache');
   String get drawerRestartDevice => _msg('drawerRestartDevice');
   String get drawerRestartConfirm => _msg('drawerRestartConfirm');

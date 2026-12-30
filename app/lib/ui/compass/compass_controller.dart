@@ -965,6 +965,46 @@ class CompassController {
     return run != null ? run(CompassSlot.center) : show(CompassSlot.center);
   }
 
+  /// Returns from Quick Controls to the Home Assistant dashboard view the
+  /// page is currently on (or the first Home Assistant dashboard view in
+  /// the layout), dropping its cached swipe snapshot so the reload shows
+  /// right away.
+  Future<void> returnToDashboard() async {
+    _readPageLoads();
+    CompassSlot? target;
+    if (_pageSign != null) {
+      for (final slot in _layout.slots) {
+        final view = _layout.viewAt(slot);
+        if (view != null &&
+            view.isDashboard &&
+            _pageSign == _pageSignOf(view.path)) {
+          target = slot;
+          break;
+        }
+      }
+    }
+    if (target == null) {
+      if (_layout.center.isDashboard) {
+        target = CompassSlot.center;
+      } else {
+        for (final slot in _layout.slots) {
+          final view = _layout.viewAt(slot);
+          if (view != null && view.isDashboard) {
+            target = slot;
+            break;
+          }
+        }
+      }
+    }
+    if (target == null) return;
+    final view = _layout.viewAt(target)!;
+    _shots.remove(view.key)?.dispose();
+    _shotOrder.remove(view.key);
+    shotsCleared.value++;
+    final run = animateSlot;
+    await (run != null ? run(target) : show(target));
+  }
+
   /// Shows [view] wherever the layout holds it, read again first, as a
   /// layout just written may not have reached [start]'s listener yet.
   /// False when the layout does not hold it.

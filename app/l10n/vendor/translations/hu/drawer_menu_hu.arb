@@ -18,6 +18,7 @@
   "drawerBatterySaverOff": "Akkumulátorkímélő mód kikapcsolása",
   "drawerBatterySaverOn": "Akkumulátorkímélő mód bekapcsolása",
   "drawerApps": "Alkalmazások",
+  "drawerReload": "Oldal újratöltése",
   "drawerClearCache": "Webes gyorsítótár ürítése",
   "drawerRestartDevice": "Eszköz újraindítása",
   "drawerRestartConfirm": "Újraindítod ezt az eszközt? A Kiosk Satellite a rendszerindítás után visszatér.",

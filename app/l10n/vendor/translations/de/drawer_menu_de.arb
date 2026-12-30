@@ -18,6 +18,7 @@
   "drawerBatterySaverOff": "Energiesparmodus deaktivieren",
   "drawerBatterySaverOn": "Energiesparmodus aktivieren",
   "drawerApps": "Apps",
+  "drawerReload": "Seite neu laden",
   "drawerClearCache": "Web-Cache löschen",
   "drawerRestartDevice": "Gerät neu starten",
   "drawerRestartConfirm": "Dieses Gerät neu starten? Kiosk Satellite wird nach dem Start automatisch wieder geöffnet.",

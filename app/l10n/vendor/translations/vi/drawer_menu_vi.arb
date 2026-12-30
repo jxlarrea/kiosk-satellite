@@ -18,6 +18,7 @@
   "drawerBatterySaverOff": "Tắt chế độ tiết kiệm pin",
   "drawerBatterySaverOn": "Bật chế độ tiết kiệm pin",
   "drawerApps": "Ứng dụng",
+  "drawerReload": "Tải lại trang",
   "drawerClearCache": "Xóa bộ nhớ đệm web",
   "drawerRestartDevice": "Khởi động lại thiết bị",
   "drawerRestartConfirm": "Khởi động lại thiết bị này? Kiosk Satellite sẽ tự mở lại sau khi khởi động.",

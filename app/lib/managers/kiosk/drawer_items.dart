@@ -35,6 +35,7 @@ const drawerItemOrder = [
   'hold',
   'battery_saver',
   'apps',
+  'reload',
   'clear_cache',
   'restart',
   'exit',
@@ -211,7 +212,11 @@ class DrawerItems {
         return;
       }
       final powerAt = rows.indexWhere(
-        (r) => drawerPowerItems.contains(r) || r == 'clear_cache' || r == 'theme',
+        (r) =>
+            drawerPowerItems.contains(r) ||
+            r == 'reload' ||
+            r == 'clear_cache' ||
+            r == 'theme',
       );
       rows.insert(powerAt >= 0 ? powerAt : rows.length, id);
       return;

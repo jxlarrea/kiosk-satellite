@@ -9,7 +9,7 @@ import { pickItems } from './entity_picker.js';
 export const DRAWER_ITEM_ORDER = [
   'settings', 'ha_kiosk', 'camera', 'intercom', 'alarms',
   'timers', 'calendar', 'todo', 'music_library', 'music_assistant', 'player', 'now_playing',
-  'screensaver', 'lockdown', 'hold', 'battery_saver', 'apps', 'clear_cache', 'restart',
+  'screensaver', 'lockdown', 'hold', 'battery_saver', 'apps', 'reload', 'clear_cache', 'restart',
   'exit', 'theme',
 ];
 
@@ -35,6 +35,7 @@ const NAMES = {
   hold: 'settingKioskAllowHoldTitle',
   battery_saver: 'settingKioskAllowBatterySaverTitle',
   apps: 'drawerApps',
+  reload: 'drawerReload',
   clear_cache: 'drawerClearCache',
   restart: 'drawerRestartDevice',
   exit: 'drawerExitApplication',
@@ -61,6 +62,7 @@ const ICONS = {
   hold: 'M13,16V8H15V16H13M9,16V8H11V16H9M12,2A10,10 0 0,1 22,12A10,10 0 0,1 12,22A10,10 0 0,1 2,12A10,10 0 0,1 12,2M12,4A8,8 0 0,0 4,12A8,8 0 0,0 12,20A8,8 0 0,0 20,12A8,8 0 0,0 12,4Z',
   battery_saver: 'M16.67,4C17.4,4 18,4.6 18,5.33V20.67A1.33,1.33 0 0,1 16.67,22H7.33C6.6,22 6,21.4 6,20.67V5.33A1.33,1.33 0 0,1 7.33,4H9V2H15V4H16.67M16,14V12H13V9H11V12H8V14H11V17H13V14H16Z',
   apps: 'M16,20H20V16H16M16,14H20V10H16M10,8H14V4H10M16,8H20V4H16M10,14H14V10H10M4,14H8V10H4M4,20H8V16H4M10,20H14V16H10M4,8H8V4H4V8Z',
+  reload: 'M17.65,6.35C16.2,4.9 14.21,4 12,4A8,8 0 0,0 4,12A8,8 0 0,0 12,20C15.73,20 18.84,17.45 19.73,14H17.65C16.83,16.33 14.61,18 12,18A6,6 0 0,1 6,12A6,6 0 0,1 12,6C13.66,6 15.14,6.69 16.22,7.78L13,11H20V4L17.65,6.35Z',
   clear_cache: 'M19.36,2.72L20.78,4.14L15.06,9.85C16.13,11.39 16.28,13.24 15.38,14.44L9.06,8.12C10.26,7.22 12.11,7.37 13.65,8.44L19.36,2.72M5.93,17.57C3.92,15.56 2.69,13.16 2.35,10.92L7.23,8.83L14.67,16.27L12.58,21.15C10.34,20.81 7.94,19.58 5.93,17.57Z',
   restart: 'M12,4C14.1,4 16.1,4.8 17.6,6.3C20.7,9.4 20.7,14.5 17.6,17.6C15.8,19.5 13.3,20.2 10.9,19.9L11.4,17.9C13.1,18.1 14.9,17.5 16.2,16.2C18.5,13.9 18.5,10.1 16.2,7.7C15.1,6.6 13.5,6 12,6V10.6L7,5.6L12,0.6V4M6.3,17.6C3.7,15 3.3,11 5.1,7.9L6.6,9.4C5.5,11.6 5.9,14.4 7.8,16.2C8.3,16.7 8.9,17.1 9.6,17.4L9,19.4C8,19 7.1,18.4 6.3,17.6Z',
   exit: 'M16.56,5.44L15.11,6.89C16.84,7.94 18,9.83 18,12A6,6 0 0,1 12,18A6,6 0 0,1 6,12C6,9.83 7.16,7.94 8.88,6.88L7.44,5.44C5.36,6.88 4,9.28 4,12A8,8 0 0,0 12,20A8,8 0 0,0 20,12C20,9.28 18.64,6.88 16.56,5.44M13,3H11V13H13',
@@ -104,7 +106,7 @@ function insertAtDefault(rows, id) {
     if (last >= 0) { rows.splice(last + 1, 0, id); return; }
     const appsAt = rows.indexOf('apps');
     if (appsAt >= 0) { rows.splice(appsAt + 1, 0, id); return; }
-    const footAt = rows.findIndex((r) => r === 'clear_cache' || r === 'restart' || r === 'exit' || r === 'theme');
+    const footAt = rows.findIndex((r) => r === 'reload' || r === 'clear_cache' || r === 'restart' || r === 'exit' || r === 'theme');
     rows.splice(footAt >= 0 ? footAt : rows.length, 0, id);
     return;
   }

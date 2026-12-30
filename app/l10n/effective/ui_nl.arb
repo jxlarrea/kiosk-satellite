@@ -4305,6 +4305,16 @@
       ]
     }
   },
+  "drawerReload": "Pagina herladen",
+  "@drawerReload": {
+    "context": "Device:Drawer",
+    "description": "Reloads the Home Assistant dashboard page without clearing its cache.",
+    "x-locations": {
+      "device": [
+        "Quick Controls"
+      ]
+    }
+  },
   "drawerClearCache": "Webcache wissen",
   "@drawerClearCache": {
     "context": "Device:Drawer",

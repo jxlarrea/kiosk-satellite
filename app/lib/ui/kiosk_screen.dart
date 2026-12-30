@@ -971,6 +971,7 @@ class _KioskScreenState extends State<KioskScreen>
     // Quick Controls items and the Music Assistant address decide which
     // items Quick Controls offers.
     if (e.key == defs.uiDrawerItems.key ||
+        e.key == defs.navCompassLayout.key ||
         e.key == defs.sendspinMaUrl.key ||
         e.key == defs.intercomEnabled.key ||
         e.key == defs.remoteEnabled.key ||
@@ -4364,6 +4365,8 @@ class _CompassMenu extends StatelessWidget {
   static bool _affectsMenu(SettingChanged e) {
     final k = e.key;
     return k == defs.uiDrawerItems.key ||
+        k == defs.navCompassLayout.key ||
+        k == defs.startUrl.key ||
         k == defs.uiTheme.key ||
         k == defs.haKioskMode.key ||
         k == defs.haHoldMode.key ||
@@ -4406,6 +4409,7 @@ class _CompassMenu extends StatelessWidget {
                   (c.kiosk.locked || !c.users.canAdminister) &&
                   !compass.menuUnlocked.value,
               onClose: () {},
+              onDashboardAction: compass.returnToDashboard,
               onSettings: onSettings,
               onUnlock: onUnlock,
             ),

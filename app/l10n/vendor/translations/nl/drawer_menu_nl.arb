@@ -18,6 +18,7 @@
   "drawerBatterySaverOff": "Batterijbesparing uitschakelen",
   "drawerBatterySaverOn": "Batterijbesparing inschakelen",
   "drawerApps": "Apps",
+  "drawerReload": "Pagina herladen",
   "drawerClearCache": "Webcache wissen",
   "drawerRestartDevice": "Apparaat herstarten",
   "drawerRestartConfirm": "Herstart dit apparaat? Kiosk Satellite komt terug als het opstart.",

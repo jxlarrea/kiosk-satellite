@@ -18,6 +18,7 @@
   "drawerBatterySaverOff": "Izklopi način varčevanja z baterijo",
   "drawerBatterySaverOn": "Vklopi način varčevanja z baterijo",
   "drawerApps": "Aplikacije",
+  "drawerReload": "Znova naloži stran",
   "drawerClearCache": "Počisti spletni predpomnilnik",
   "drawerRestartDevice": "Znova zaženi napravo",
   "drawerRestartConfirm": "Ali želite znova zagnati to napravo? Aplikacija Kiosk Satellite se po zagonu znova odpre.",

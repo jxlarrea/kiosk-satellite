@@ -403,6 +403,7 @@ PickSpec drawerItemSpec(BuildContext context, AppContainer container) {
       'mdi:battery-plus-variant',
     ),
     'apps': (strings.drawerApps, 'mdi:apps'),
+    'reload': (strings.drawerReload, 'mdi:refresh'),
     'clear_cache': (strings.drawerClearCache, 'mdi:broom'),
     'restart': (strings.drawerRestartDevice, 'mdi:restart'),
     'exit': (strings.drawerExitApplication, 'mdi:power'),

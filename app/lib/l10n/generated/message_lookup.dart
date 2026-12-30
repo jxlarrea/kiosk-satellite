@@ -308,6 +308,7 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'drawerBatterySaverOff': (s) => s.drawerBatterySaverOff,
   'drawerBatterySaverOn': (s) => s.drawerBatterySaverOn,
   'drawerApps': (s) => s.drawerApps,
+  'drawerReload': (s) => s.drawerReload,
   'drawerClearCache': (s) => s.drawerClearCache,
   'drawerRestartDevice': (s) => s.drawerRestartDevice,
   'drawerRestartConfirm': (s) => s.drawerRestartConfirm,

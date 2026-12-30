@@ -18,6 +18,7 @@
   "drawerBatterySaverOff": "关闭省电模式",
   "drawerBatterySaverOn": "开启省电模式",
   "drawerApps": "应用",
+  "drawerReload": "重新加载页面",
   "drawerClearCache": "清除网页缓存",
   "drawerRestartDevice": "重启设备",
   "drawerRestartConfirm": "要重启此设备吗？启动后 Kiosk Satellite 会重新运行。",

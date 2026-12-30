@@ -836,7 +836,11 @@ class BrowserManager extends Manager with WidgetsBindingObserver {
             // A custom page reloads its edited files too, not the copies
             // Home Assistant's service worker kept.
             if (isCustomPage(_currentUrl)) await _dropCustomPageCopies();
-            await _controller?.reload();
+            if (_currentUrl.isEmpty && pageStartUrl.isNotEmpty) {
+              await loadUrl(pageStartUrl);
+            } else {
+              await _controller?.reload();
+            }
             return const CommandResult.ok();
           },
         ),
@@ -919,7 +923,17 @@ class BrowserManager extends Manager with WidgetsBindingObserver {
             // localStorage, and pages keep real config there (the Voice
             // Satellite card stores its per-browser satellite settings).
             await InAppWebViewController.clearAllCache();
-            await runJs(clearWebCacheScript); // SW + Cache Storage, then reload
+            if (!pageNeeded.value) {
+              log.info(name, 'web cache cleared (no dashboard page in use)');
+              return const CommandResult.ok();
+            }
+            if (_currentUrl.isEmpty && pageStartUrl.isNotEmpty) {
+              await loadUrl(pageStartUrl);
+            } else if (loadFailed.value) {
+              await _controller?.reload();
+            } else {
+              await runJs(clearWebCacheScript); // SW + Cache Storage, then reload
+            }
             log.info(name, 'web cache cleared (localStorage preserved)');
             return const CommandResult.ok();
           },

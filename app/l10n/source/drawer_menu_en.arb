@@ -190,6 +190,16 @@
       ]
     }
   },
+  "drawerReload": "Reload page",
+  "@drawerReload": {
+    "context": "Device:Drawer",
+    "description": "Reloads the Home Assistant dashboard page without clearing its cache.",
+    "x-locations": {
+      "device": [
+        "Quick Controls"
+      ]
+    }
+  },
   "drawerClearCache": "Clear web cache",
   "@drawerClearCache": {
     "context": "Device:Drawer",
