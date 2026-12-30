@@ -28,6 +28,9 @@
 # Shizuku loads the self-update service in a process that survives replacement.
 -keep class me.jxl.kiosk_satellite.ShizukuUpdateService { *; }
 
+# Shizuku loads the BLE Just Works pairing helper in its privileged process.
+-keep class me.jxl.kiosk_satellite.btproxy.ShizukuBtPairingService { *; }
+
 # The source is public, so renaming classes buys nothing, and every crash
 # report that reaches analytics arrived as `s8.h.a(r8-map-id-...:182)`: a
 # frame nobody can read without the mapping file of that exact build,

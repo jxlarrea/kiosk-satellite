@@ -161,6 +161,9 @@ internal class ApiServer(
     private val gattLock = Any()
     private val gattOwner = HashMap<Long, Session>()
     private val gattConnected = HashSet<Long>()
+    private val pairRequester = HashMap<Long, Session>()
+    private val unpairRequester = HashMap<Long, Session>()
+    private val clearCacheRequester = HashMap<Long, Session>()
 
     val receivedCount = AtomicLong(0)
     val forwardedCount = AtomicLong(0)
@@ -212,6 +215,9 @@ internal class ApiServer(
         synchronized(gattLock) {
             gattOwner.clear()
             gattConnected.clear()
+            pairRequester.clear()
+            unpairRequester.clear()
+            clearCacheRequester.clear()
         }
         synchronized(advLock) {
             pending.clear()
@@ -386,15 +392,27 @@ internal class ApiServer(
             is GattEvent.OperationError ->
                 owner?.enqueue(Msg.GATT_ERROR_RESPONSE,
                     GattCodec.gattError(event.address, event.handle, event.error))
-            is GattEvent.PairResult ->
-                owner?.enqueue(Msg.BT_DEVICE_PAIRING_RESPONSE,
+            is GattEvent.PairResult -> {
+                val target = synchronized(gattLock) {
+                    pairRequester.remove(event.address) ?: owner
+                }
+                target?.enqueue(Msg.BT_DEVICE_PAIRING_RESPONSE,
                     GattCodec.pairingResponse(event.address, event.paired, event.error))
-            is GattEvent.UnpairResult ->
-                owner?.enqueue(Msg.BT_DEVICE_UNPAIRING_RESPONSE,
+            }
+            is GattEvent.UnpairResult -> {
+                val target = synchronized(gattLock) {
+                    unpairRequester.remove(event.address) ?: owner
+                }
+                target?.enqueue(Msg.BT_DEVICE_UNPAIRING_RESPONSE,
                     GattCodec.unpairingResponse(event.address, event.success, event.error))
-            is GattEvent.ClearCacheResult ->
-                owner?.enqueue(Msg.BT_DEVICE_CLEAR_CACHE_RESPONSE,
+            }
+            is GattEvent.ClearCacheResult -> {
+                val target = synchronized(gattLock) {
+                    clearCacheRequester.remove(event.address) ?: owner
+                }
+                target?.enqueue(Msg.BT_DEVICE_CLEAR_CACHE_RESPONSE,
                     GattCodec.clearCacheResponse(event.address, event.success, event.error))
+            }
         }
     }
 
@@ -675,6 +693,9 @@ internal class ApiServer(
             // and the only behavior that cannot leak slots to a peer that
             // will never send the disconnect.
             val orphaned = synchronized(gattLock) {
+                pairRequester.entries.removeAll { it.value === this }
+                unpairRequester.entries.removeAll { it.value === this }
+                clearCacheRequester.entries.removeAll { it.value === this }
                 gattOwner.filterValues { it === this }.keys.toList()
             }
             for (address in orphaned) gatt?.disconnect(address)
@@ -796,9 +817,18 @@ internal class ApiServer(
                     )
                 }
                 BtDeviceRequestType.DISCONNECT -> gattBackend.disconnect(request.address)
-                BtDeviceRequestType.PAIR -> gattBackend.pair(request.address)
-                BtDeviceRequestType.UNPAIR -> gattBackend.unpair(request.address)
-                BtDeviceRequestType.CLEAR_CACHE -> gattBackend.clearCache(request.address)
+                BtDeviceRequestType.PAIR -> {
+                    synchronized(gattLock) { pairRequester[request.address] = this }
+                    gattBackend.pair(request.address)
+                }
+                BtDeviceRequestType.UNPAIR -> {
+                    synchronized(gattLock) { unpairRequester[request.address] = this }
+                    gattBackend.unpair(request.address)
+                }
+                BtDeviceRequestType.CLEAR_CACHE -> {
+                    synchronized(gattLock) { clearCacheRequester[request.address] = this }
+                    gattBackend.clearCache(request.address)
+                }
             }
         }
 

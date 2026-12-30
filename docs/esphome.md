@@ -35,6 +35,8 @@ Connection budget (Home Assistant is informed of this limit so it can route addi
 
 Each connection attempt temporarily pauses scanning to perform its handshake (since they share the same radio hardware). It will retry the standard Android failure routine once before placing a persistently failing device on a cooldown timer.
 
+Peripherals that require BLE SMP bonding (such as certain Philips Sonicare toothbrushes and smart locks) trigger an Android pairing consent request the first time Home Assistant reads or writes a protected GATT attribute. On privileged custom ROM builds with `BLUETOOTH_PRIVILEGED` or when [Shizuku](shizuku.md) is running and granted to Kiosk Satellite, Just Works pairing consent is confirmed automatically. On unprivileged stock Android devices, Android posts a system Bluetooth pairing prompt that must be confirmed once on the device (or you can pair the peripheral beforehand in Android's Bluetooth settings). After a bond is stored, later connections encrypt automatically using the saved key without prompting again.
+
 ## iBeacon
 
 **Settings > ESPHome > iBeacon** (and **ESPHome > iBeacon** in Remote Admin) broadcasts a standard Apple `0x004C` Bluetooth Low Energy iBeacon advertisement from the kiosk so Home Assistant positioning integrations such as Bermuda, BPS and Sextant can measure proxy-to-proxy signal strength and calibrate room distances. **Enable ESPHome** does not need to be on to use **iBeacon**, and advertising can run at the same time as the Bluetooth proxy on hardware that supports BLE peripheral mode.

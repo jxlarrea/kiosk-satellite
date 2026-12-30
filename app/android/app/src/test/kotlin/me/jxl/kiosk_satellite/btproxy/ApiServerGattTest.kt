@@ -283,4 +283,49 @@ class ApiServerGattTest {
         }
         assertTrue(sawAllocated)
     }
+
+    @Test
+    fun pairUnpairAndClearCacheRouteResponsesWithoutActiveConnectionSlot() {
+        val gatt = ScriptedGatt()
+        val c = connectClient(start(gatt))
+
+        c.send(Msg.BT_DEVICE_REQUEST, deviceRequest(0x4455L, BtDeviceRequestType.PAIR))
+        val pairFrame = c.readUntil(Msg.BT_DEVICE_PAIRING_RESPONSE)
+        var pairedAddr = 0L
+        var paired = false
+        ProtoReader(pairFrame.payload).let { r ->
+            while (r.next()) when (r.field) {
+                1 -> pairedAddr = r.asLong()
+                2 -> paired = r.asBool()
+            }
+        }
+        assertEquals(0x4455L, pairedAddr)
+        assertTrue(paired)
+
+        c.send(Msg.BT_DEVICE_REQUEST, deviceRequest(0x4455L, BtDeviceRequestType.UNPAIR))
+        val unpairFrame = c.readUntil(Msg.BT_DEVICE_UNPAIRING_RESPONSE)
+        var unpairedAddr = 0L
+        var unpaired = false
+        ProtoReader(unpairFrame.payload).let { r ->
+            while (r.next()) when (r.field) {
+                1 -> unpairedAddr = r.asLong()
+                2 -> unpaired = r.asBool()
+            }
+        }
+        assertEquals(0x4455L, unpairedAddr)
+        assertTrue(unpaired)
+
+        c.send(Msg.BT_DEVICE_REQUEST, deviceRequest(0x4455L, BtDeviceRequestType.CLEAR_CACHE))
+        val clearFrame = c.readUntil(Msg.BT_DEVICE_CLEAR_CACHE_RESPONSE)
+        var clearedAddr = 0L
+        var cleared = false
+        ProtoReader(clearFrame.payload).let { r ->
+            while (r.next()) when (r.field) {
+                1 -> clearedAddr = r.asLong()
+                2 -> cleared = r.asBool()
+            }
+        }
+        assertEquals(0x4455L, clearedAddr)
+        assertTrue(cleared)
+    }
 }
