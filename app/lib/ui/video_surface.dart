@@ -26,6 +26,10 @@
 /// Google Pixels start there too (issue #1024). Flutter's texture draws the
 /// decoder's whole buffer and skips its crop, so a 1080p video decoded into
 /// 1088 rows showed a green line along the bottom.
+///
+/// x86 and x86_64 builds start there as well (issue #2242). Mesa and VA-API
+/// decoders can hand out tiled NV12 frames that show horizontal bands when
+/// imported through Flutter's ImageReader texture.
 library;
 
 import 'package:video_player/video_player.dart';

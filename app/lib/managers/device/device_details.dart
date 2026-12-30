@@ -51,8 +51,8 @@ class DeviceDetails {
   }
 
   /// Whether videos should start on a platform view instead of Flutter's
-  /// texture: Samsung Exynos devices, whose compressed decoder frames leak
-  /// graphics memory through the texture (issue #894). False where the
+  /// texture: Samsung Exynos devices (issue #894), Google Pixels
+  /// (issue #1024) and x86 targets (issue #2242). False where the
   /// platform cannot say.
   static Future<bool> platformVideoFirst() async {
     try {

@@ -1397,7 +1397,7 @@ class DeviceDetails(
     /**
      * Whether videos should start on a platform view rather than Flutter's
      * texture (issue #894). Samsung's Exynos decoders hand out SBWC
-     * compressed frames, and importing those into Flutter's GPU context
+     * compressed frames and importing those into Flutter's GPU context
      * runs them through a gralloc decompression that leaks its output
      * buffers: gigabytes of EGL memory on a Galaxy Tab S9 FE within the
      * hour, never returned. A SurfaceView passes the frames straight to
@@ -1410,6 +1410,11 @@ class DeviceDetails(
      * 1080p stream into a 1088 row buffer and crop it, but Flutter draws the
      * whole buffer into the texture, so the 8 padding rows show as a green
      * line under the video. A SurfaceView applies the crop.
+     *
+     * x86 and x86_64 builds start there as well (issue #2242). Mesa and
+     * VA-API decoders can hand out tiled NV12 buffers (such as Intel Y-tiled
+     * frames) that render as horizontal bands through Flutter's ImageReader
+     * texture while SurfaceFlinger reads their gralloc layout directly.
      */
     private fun platformVideoFirst(): Boolean {
         val forced = runCatching {
@@ -1417,21 +1422,49 @@ class DeviceDetails(
                 .getMethod("get", String::class.java, String::class.java)
                 .invoke(null, "debug.ks.video_platform_view", "") as String
         }.getOrDefault("") == "1"
-        val romForced = RomProfile.current.hardware.platformVideoFirst == true
-        val exynos = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
-            Build.SOC_MANUFACTURER.equals("Samsung", ignoreCase = true)
-        val pixel = Build.MANUFACTURER.equals("Google", ignoreCase = true) &&
-            Build.MODEL.startsWith("Pixel", ignoreCase = true)
-        val first = forced || romForced || exynos || pixel
-        if (first) {
-            val reason = when {
-                forced -> "forced"
-                romForced -> "ROM profile"
-                exynos -> "Exynos ${Build.SOC_MODEL}"
-                else -> Build.MODEL
-            }
+        val reason = pickPlatformVideoFirstReason(
+            forced = forced,
+            romForced = RomProfile.current.hardware.platformVideoFirst == true,
+            sdkInt = Build.VERSION.SDK_INT,
+            socManufacturer = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) Build.SOC_MANUFACTURER else null,
+            socModel = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) Build.SOC_MODEL else null,
+            manufacturer = Build.MANUFACTURER,
+            model = Build.MODEL,
+            supportedAbis = Build.SUPPORTED_ABIS ?: emptyArray(),
+        )
+        if (reason != null) {
             Log.i("DeviceDetails", "videos play on a platform view ($reason)")
         }
-        return first
+        return reason != null
     }
+}
+
+internal fun pickPlatformVideoFirstReason(
+    forced: Boolean = false,
+    romForced: Boolean = false,
+    sdkInt: Int = Build.VERSION_CODES.TIRAMISU,
+    socManufacturer: String? = null,
+    socModel: String? = null,
+    manufacturer: String? = null,
+    model: String? = null,
+    supportedAbis: Array<String> = emptyArray(),
+): String? {
+    if (forced) return "forced"
+    if (romForced) return "ROM profile"
+    if (sdkInt >= Build.VERSION_CODES.S &&
+        socManufacturer != null &&
+        socManufacturer.equals("Samsung", ignoreCase = true)
+    ) {
+        return if (socModel.isNullOrBlank()) "Exynos" else "Exynos $socModel"
+    }
+    if (manufacturer != null &&
+        manufacturer.equals("Google", ignoreCase = true) &&
+        model != null &&
+        model.startsWith("Pixel", ignoreCase = true)
+    ) {
+        return model
+    }
+    val x86Abi = supportedAbis.firstOrNull { it.startsWith("x86", ignoreCase = true) }
+    if (x86Abi != null) return x86Abi
+    return null
 }
