@@ -277,24 +277,20 @@ void main() {
         color: null,
         background: 'green',
         icon: null,
+        iconFlash: null,
+        backgroundFlash: null,
       ));
       expect(ruledColors(window, 'binary_sensor.door', i), (
         color: null,
         background: 'amber',
         icon: null,
+        iconFlash: null,
+        backgroundFlash: null,
       ));
       // An entity Home Assistant has not given meets none of them.
-      expect(ruledColors(window, 'binary_sensor.gone', i), (
-        color: null,
-        background: null,
-        icon: null,
-      ));
+      expect(ruledColors(window, 'binary_sensor.gone', i), unruled);
       // Nor does a card with no entity of its own.
-      expect(ruledColors(window, null, i), (
-        color: null,
-        background: null,
-        icon: null,
-      ));
+      expect(ruledColors(window, null, i), unruled);
       // Visibility conditions name theirs, and one that does not is met as
       // before.
       expect(
@@ -341,23 +337,25 @@ void main() {
         color: 'amber',
         background: 'purple',
         icon: null,
+        iconFlash: null,
+        backgroundFlash: null,
       ));
       // A state that is no number meets neither, and the alarm gives both.
       expect(ruledColors(rules, 'binary_sensor.window', i), (
         color: 'purple',
         background: 'purple',
         icon: null,
+        iconFlash: null,
+        backgroundFlash: null,
       ));
       expect(ruledColors(rules.sublist(3), 'sensor.room', i), (
         color: 'blue',
         background: 'blue',
         icon: null,
+        iconFlash: null,
+        backgroundFlash: null,
       ));
-      expect(ruledColors(const [], 'sensor.room', i), (
-        color: null,
-        background: null,
-        icon: null,
-      ));
+      expect(ruledColors(const [], 'sensor.room', i), unruled);
     });
 
     test('the icon comes from the first rule that is met and gives one', () {
@@ -391,11 +389,15 @@ void main() {
         color: 'amber',
         background: 'blue',
         icon: 'mdi:window-open',
+        iconFlash: null,
+        backgroundFlash: null,
       ));
       expect(ruledColors(rules, 'binary_sensor.window', i), (
         color: null,
         background: 'blue',
         icon: 'mdi:window-closed',
+        iconFlash: null,
+        backgroundFlash: null,
       ));
       // What is left when no rule before it gave an icon.
       expect(ruledColors(rules, 'binary_sensor.gone', i).icon, 'mdi:help');
@@ -403,6 +405,8 @@ void main() {
         color: 'amber',
         background: null,
         icon: null,
+        iconFlash: null,
+        backgroundFlash: null,
       ));
 
       // A card wears the icon in place of its own, and one of rows keeps
@@ -497,9 +501,12 @@ void main() {
         color: 'red',
         background: '#7f1d1d',
         icon: null,
+        iconFlash: null,
+        backgroundFlash: null,
       ));
       expect(gone.config['color'], 'red');
       expect(gone.holdsColor, isTrue);
+      expect(gone.baseBackground, 'white');
       // A card of rows keeps its own colors: its rules are for its rows.
       final badges = DashboardCard.fromJson({
         'type': 'badges',
@@ -512,6 +519,8 @@ void main() {
         color: 'red',
         background: 'red',
         icon: null,
+        iconFlash: null,
+        backgroundFlash: null,
       ));
       expect(worn.config['background_color'], 'white');
       expect(worn.config.containsKey('color'), isFalse);
@@ -554,6 +563,106 @@ void main() {
           },
           {'condition': 'state', 'entity': 'binary_sensor.gone'},
         ],
+      );
+    });
+
+    test('flash attaches per visual slot and clamps custom periods', () {
+      // Presets and custom millisecond clamping.
+      expect(flashPeriodMsOf(null), 1000);
+      expect(flashPeriodMsOf('normal'), 1000);
+      expect(flashPeriodMsOf('slow'), 2000);
+      expect(flashPeriodMsOf('fast'), 500);
+      expect(flashPeriodMsOf(750), 750);
+      expect(flashPeriodMsOf(120), 400);
+      expect(flashPeriodMsOf(25000), 10000);
+
+      // Background rule flashes background only, even when it also sets an
+      // alert icon.
+      final bgRule = colorRulesOf([
+        {
+          'conditions': [
+            {'condition': 'state', 'state': 'on'},
+          ],
+          'icon': 'mdi:alert',
+          'background_color': 'red',
+          'flash': 'pulse',
+          'flash_speed': 'slow',
+        },
+      ]);
+      expect(ruledColors(bgRule, 'binary_sensor.door', i), (
+        color: null,
+        background: 'red',
+        icon: 'mdi:alert',
+        iconFlash: null,
+        backgroundFlash: (style: FlashStyle.pulse, periodMs: 2000),
+      ));
+
+      // Two-rule composition: blinking white icon over a steady red card, and
+      // a steady rule earlier never picks up a later rule's flash.
+      final composed = colorRulesOf([
+        {
+          'conditions': [
+            {'condition': 'state', 'state': 'on'},
+          ],
+          'color': 'white',
+          'flash': 'blink',
+          'flash_speed': 'fast',
+        },
+        {
+          'conditions': [
+            {'condition': 'state', 'state': 'on'},
+          ],
+          'color': 'amber',
+          'background_color': 'red',
+        },
+        {
+          'conditions': [
+            {'condition': 'state', 'state': 'on'},
+          ],
+          'background_color': 'orange',
+          'flash': 'pulse',
+        },
+      ]);
+      expect(ruledColors(composed, 'binary_sensor.door', i), (
+        color: 'white',
+        background: 'red',
+        icon: null,
+        iconFlash: (style: FlashStyle.blink, periodMs: 500),
+        backgroundFlash: null,
+      ));
+
+      // Bare flash rule (no override color or icon) flashes the icon when the
+      // card draws one and the background otherwise.
+      final bare = colorRulesOf([
+        {
+          'conditions': [
+            {'condition': 'state', 'state': 'on'},
+          ],
+          'flash': 'blink',
+          'flash_speed': 750,
+        },
+      ]);
+      expect(
+        ruledColors(bare, 'binary_sensor.door', i, hasIcon: true).iconFlash,
+        (style: FlashStyle.blink, periodMs: 750),
+      );
+      expect(
+        ruledColors(
+          bare,
+          'binary_sensor.door',
+          i,
+          hasIcon: true,
+        ).backgroundFlash,
+        isNull,
+      );
+      expect(
+        ruledColors(
+          bare,
+          'binary_sensor.door',
+          i,
+          hasIcon: false,
+        ).backgroundFlash,
+        (style: FlashStyle.blink, periodMs: 750),
       );
     });
   });

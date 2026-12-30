@@ -3849,6 +3849,13 @@ class UiStrings {
   String get nativeDashboardsColorIconRules => _msg('nativeDashboardsColorIconRules');
   String get nativeDashboardsColorIconRulesHint => _msg('nativeDashboardsColorIconRulesHint');
   String get nativeDashboardsAddColorOrIcon => _msg('nativeDashboardsAddColorOrIcon');
+  String get nativeDashboardsFlash => _msg('nativeDashboardsFlash');
+  String get nativeDashboardsFlashPulse => _msg('nativeDashboardsFlashPulse');
+  String get nativeDashboardsFlashBlink => _msg('nativeDashboardsFlashBlink');
+  String get nativeDashboardsFlashSpeed => _msg('nativeDashboardsFlashSpeed');
+  String get nativeDashboardsFlashSlow => _msg('nativeDashboardsFlashSlow');
+  String get nativeDashboardsFlashNormal => _msg('nativeDashboardsFlashNormal');
+  String get nativeDashboardsFlashFast => _msg('nativeDashboardsFlashFast');
   String get nativeDashboardsCardEntity => _msg('nativeDashboardsCardEntity');
   String get nativeDashboardsEachEntity => _msg('nativeDashboardsEachEntity');
   String get nativeDashboardsPointsPerHour => _msg('nativeDashboardsPointsPerHour');

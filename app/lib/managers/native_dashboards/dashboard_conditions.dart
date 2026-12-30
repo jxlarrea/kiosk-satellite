@@ -236,52 +236,155 @@ Set<String> conditionEntities(Object? conditions, {String? subject}) => {
       ],
 };
 
-/// What a card's color rules give it: its icon's color, its background's
-/// and its icon, as `color`, `background_color` and `icon` name them. Null
-/// for one no rule gives.
-typedef RuledColors = ({String? color, String? background, String? icon});
+/// How a ruled color or icon flashes while its rule's conditions are met.
+enum FlashStyle { pulse, blink }
+
+/// A flash effect from a color rule: [style] and one full cycle's
+/// [periodMs], clamped to at least [minFlashPeriodMs] so a card never
+/// strobes faster than photosensitive safety allows.
+typedef FlashSpec = ({FlashStyle style, int periodMs});
+
+const int minFlashPeriodMs = 400;
+const int maxFlashPeriodMs = 10000;
+const int slowFlashPeriodMs = 2000;
+const int normalFlashPeriodMs = 1000;
+const int fastFlashPeriodMs = 500;
+
+/// One full cycle's milliseconds from a rule's `flash_speed`: a named
+/// preset (`slow`, `normal` or `fast`) or a custom millisecond number.
+int flashPeriodMsOf(Object? raw) => switch (raw) {
+  'slow' => slowFlashPeriodMs,
+  'fast' => fastFlashPeriodMs,
+  'normal' || null => normalFlashPeriodMs,
+  final num n when n.isFinite => n.round().clamp(
+    minFlashPeriodMs,
+    maxFlashPeriodMs,
+  ),
+  final String s =>
+    int.tryParse(s.trim())?.clamp(minFlashPeriodMs, maxFlashPeriodMs) ??
+        normalFlashPeriodMs,
+  _ => normalFlashPeriodMs,
+};
+
+/// The flash effect [rule] configures, or null when Flash is off.
+FlashSpec? flashSpecOf(Map<Object?, Object?> rule) => switch (rule['flash']) {
+  'pulse' => (
+    style: FlashStyle.pulse,
+    periodMs: flashPeriodMsOf(rule['flash_speed']),
+  ),
+  'blink' => (
+    style: FlashStyle.blink,
+    periodMs: flashPeriodMsOf(rule['flash_speed']),
+  ),
+  _ => null,
+};
+
+/// What a card's color rules give it: its icon's color, its background's,
+/// its icon and any flash on the icon or background. Null for one no rule
+/// gives.
+typedef RuledColors = ({
+  String? color,
+  String? background,
+  String? icon,
+  FlashSpec? iconFlash,
+  FlashSpec? backgroundFlash,
+});
 
 /// What a card with no color rules is given, and one whose rules are not
 /// met.
-const RuledColors unruled = (color: null, background: null, icon: null);
+const RuledColors unruled = (
+  color: null,
+  background: null,
+  icon: null,
+  iconFlash: null,
+  backgroundFlash: null,
+);
 
 /// A card's `color_rules`: each a `conditions` list, as `visibility`
-/// takes, with the `color`, the `background_color` and the `icon` the card
-/// wears while they are met.
+/// takes, with the `color`, the `background_color`, the `icon` and the
+/// `flash` applied while they are met.
 List<Map<String, Object?>> colorRulesOf(Object? rules) => [
   if (rules is List)
     for (final r in rules)
       if (r is Map) r.cast<String, Object?>(),
 ];
 
-/// The colors and the icon [rules] give a card or a row about [entity]:
-/// each from the first rule that names it and whose conditions are met. A
-/// rule with no conditions is always met, so it gives them when no rule
-/// before it does.
+/// The colors, icon and flash [rules] give a card or a row about [entity]:
+/// each slot from the first rule that sets it and whose conditions are met.
+/// A rule with no conditions is always met, so it applies when no rule
+/// before it does. A rule with `flash` alone flashes the icon when
+/// [hasIcon] is true and the background otherwise.
 RuledColors ruledColors(
   List<Map<String, Object?>> rules,
   String? entity,
-  VisibilityInputs inputs,
-) {
-  String? color, background, icon;
+  VisibilityInputs inputs, {
+  bool hasIcon = true,
+}) {
   if (rules.isEmpty) return unruled;
+  String? color, background, icon;
+  FlashSpec? iconFlash, backgroundFlash;
+  var iconFlashSet = false, bgFlashSet = false;
   final about = inputs.about(entity);
   for (final rule in rules) {
     final c = _colorName(rule['color']);
     final b = _colorName(rule['background_color']);
     final g = _iconName(rule['icon']);
-    if ((color != null || c == null) &&
-        (background != null || b == null) &&
-        (icon != null || g == null)) {
+    final f = flashSpecOf(rule);
+    final bareFlash = c == null && b == null && g == null && f != null;
+    final wantsColor = color == null && c != null;
+    final wantsBg = background == null && b != null;
+    final wantsIcon = icon == null && g != null;
+    final wantsIconFlashFromIcon =
+        b == null && g != null && f != null && !iconFlashSet && color == null;
+    final wantsBareIcon =
+        bareFlash && hasIcon && !iconFlashSet && color == null;
+    final wantsBareBg =
+        bareFlash && !hasIcon && !bgFlashSet && background == null;
+    if (!wantsColor &&
+        !wantsBg &&
+        !wantsIcon &&
+        !wantsIconFlashFromIcon &&
+        !wantsBareIcon &&
+        !wantsBareBg) {
       continue;
     }
     if (!visibilityMet(rule['conditions'], about)) continue;
-    color ??= c;
-    background ??= b;
-    icon ??= g;
-    if (color != null && background != null && icon != null) break;
+    if (wantsIcon) icon = g;
+    if (wantsColor) {
+      color = c;
+      if (!iconFlashSet) {
+        iconFlash = f;
+        iconFlashSet = true;
+      }
+    } else if (wantsIconFlashFromIcon || wantsBareIcon) {
+      iconFlash = f;
+      iconFlashSet = true;
+    }
+    if (wantsBg) {
+      background = b;
+      if (!bgFlashSet) {
+        backgroundFlash = f;
+        bgFlashSet = true;
+      }
+    } else if (wantsBareBg) {
+      backgroundFlash = f;
+      bgFlashSet = true;
+    }
+    if (color != null &&
+        background != null &&
+        icon != null &&
+        iconFlashSet &&
+        bgFlashSet) {
+      break;
+    }
   }
-  return (color: color, background: background, icon: icon);
+  return (
+    color: color,
+    background: background,
+    icon: icon,
+    iconFlash: iconFlash,
+    backgroundFlash: backgroundFlash,
+  );
 }
 
 /// [conditions] with each `state` condition that has no state yet under

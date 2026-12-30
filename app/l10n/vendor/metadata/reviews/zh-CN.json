@@ -39271,5 +39271,47 @@
     "translation": "4eafa9e925b30bcdc99faefeb4a833b47194b0d4f6d7753cecfebea31a61d01a",
     "author": "Xavier Larrea",
     "ownerAuthored": true
+  },
+  "nativeDashboardsFlash": {
+    "source": "0b19751354a52c17c54e6097241ff7781ae0d4dbd66c7153285a3c3c8ab3f7c1",
+    "translation": "7dec93f7b9b219026c256be4823e5314678696b6bb7bbbd962b52896ba997640",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "nativeDashboardsFlashPulse": {
+    "source": "ccd82c74f1ba3c38a9a022c1bfb903dd6c4ba4ea40d86dee47417e91cffea7f5",
+    "translation": "cc786eed00b9e91040793bd07e3061e1184911fb49f20535f06b11fd206a6cbd",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "nativeDashboardsFlashBlink": {
+    "source": "6b7e87fdb54b481cf3a1f62c285d7c212b243ed6702723ce39427b0c4fa548bc",
+    "translation": "d92003913fab93940ce6216676ed2e18202a663ed930d1d7a51d6e4073c7e7d6",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "nativeDashboardsFlashSpeed": {
+    "source": "2b0866d4aa9c58c6c5afc44102d6efcb58c82c11887392ed1b1ba1fd4e06cc50",
+    "translation": "66070b4637078319f631cba962f71ac0a62ac418f5040d0f51ac323199342e1b",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "nativeDashboardsFlashSlow": {
+    "source": "a009d428101f7cb09ec99654e43acbff409b625a688cf0c8c52790805f6eafc5",
+    "translation": "42269e2627f4916c9bbe3c79fb3990ee7fb3f4af262364af36af2d186cadca92",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "nativeDashboardsFlashNormal": {
+    "source": "6b6f39bb5d5f35a1ce9a44d4b6e706a32cd3e5d8fcc12cd224524585706aa6cb",
+    "translation": "296de0e31f8c22d9343c1f07f7fcd2e88a425d769cb0c88d8b24cc865f2c0685",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "nativeDashboardsFlashFast": {
+    "source": "aacb9406da9ac260a0ebd29e99bd568980feee963a0feec7a4958f6539cab52c",
+    "translation": "2846d630557545178ae24585e720e03643d5c86d4c84d27c68f6fd875fed4f96",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
   }
 }

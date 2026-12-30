@@ -535,6 +535,7 @@ class _TemplateCardViewState extends State<TemplateCardView> {
       plugin: widget.plugin,
       locals: widget.locals,
       onAction: widget.onAction,
+      iconFlash: card?.ruled?.iconFlash,
     );
     _lastScope = s;
     final root = widget.template;
@@ -640,6 +641,7 @@ class _Scope implements TemplateScope, TemplateFailures {
     this.plugin,
     Map<String, Object?>? locals,
     this.onAction,
+    this.iconFlash,
   }) : locals = locals ?? const {};
 
   final BuildContext context;
@@ -656,6 +658,7 @@ class _Scope implements TemplateScope, TemplateFailures {
   final Map<String, Object?> locals;
   final Future<bool> Function(Map<String, Object?> action, {String? entity})?
   onAction;
+  final FlashSpec? iconFlash;
 
   final entities = <String>{};
   bool seconds = false;
@@ -1893,12 +1896,19 @@ class _Block {
     return text(t(b, 'text') ?? '');
   }
 
-  Widget _icon(Map b) => MdiIcon(
-    name: t(b, 'icon') ?? 'mdi:help-circle-outline',
-    size: n(b, 'size') ?? s.card.metrics.disc * .6,
-    color: c(b, 'color') ?? s.card.theme.text,
-    fallback: Icons.circle_outlined,
-  );
+  Widget _icon(Map b) {
+    final glyph = MdiIcon(
+      name: t(b, 'icon') ?? 'mdi:help-circle-outline',
+      size: n(b, 'size') ?? s.card.metrics.disc * .6,
+      color: c(b, 'color') ?? s.card.theme.text,
+      fallback: Icons.circle_outlined,
+    );
+    final flash = s.iconFlash;
+    if (flash == null || !'${b['icon'] ?? ''}'.contains('card.icon')) {
+      return glyph;
+    }
+    return FlashSlot(spec: flash, preview: s.card.preview, child: glyph);
+  }
 
   Widget _image(Map b) {
     final src = t(b, 'src') ?? '';

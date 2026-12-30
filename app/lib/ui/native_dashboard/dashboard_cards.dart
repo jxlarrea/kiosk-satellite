@@ -25,6 +25,7 @@ import 'camera_card.dart';
 import 'card_picture.dart';
 import 'clock_card.dart';
 import 'cover_card.dart';
+import 'dashboard_flash.dart';
 import 'dashboard_layout.dart';
 import 'dashboard_theme.dart';
 import 'entity_readings.dart';
@@ -55,6 +56,16 @@ import 'tile_features.dart';
 import 'timers_card.dart';
 import 'wood_material.dart';
 
+export 'dashboard_flash.dart';
+
+/// Resolved background flash parameters carried by [CardScope] to [CardShell].
+typedef CardBackgroundFlash = ({
+  FlashSpec spec,
+  Color color,
+  DashboardTheme alertTheme,
+  bool samePolarity,
+});
+
 /// What a card needs from around it.
 class CardScope {
   const CardScope(
@@ -66,10 +77,15 @@ class CardScope {
     this.viewPath,
     this.verticalDock,
     this.transition,
+    this.backgroundFlash,
   });
   final NativeDashboardManager manager;
   final DashboardTheme theme;
   final DashboardMetrics metrics;
+
+  /// Active background flash layer for this card's own [CardShell], or null
+  /// when the card's background is steady.
+  final CardBackgroundFlash? backgroundFlash;
 
   /// Whether the dock this card stands in runs down a side (`true`) or
   /// along the top or bottom (`false`). Null outside a dock.
@@ -88,7 +104,11 @@ class CardScope {
 
   /// This scope with [theme] in place of its own, as for a card of its own
   /// background color.
-  CardScope withTheme(DashboardTheme theme) => CardScope(
+  CardScope withTheme(
+    DashboardTheme theme, {
+    CardBackgroundFlash? backgroundFlash,
+    bool keepFlash = true,
+  }) => CardScope(
     manager,
     theme,
     metrics,
@@ -97,7 +117,24 @@ class CardScope {
     viewPath: viewPath,
     verticalDock: verticalDock,
     transition: transition,
+    backgroundFlash:
+        backgroundFlash ?? (keepFlash ? this.backgroundFlash : null),
   );
+
+  /// This scope without an inherited [backgroundFlash], so child cards inside
+  /// a stack, swipe or tabs holder never inherit their parent's flash.
+  CardScope withoutBackgroundFlash() => backgroundFlash == null
+      ? this
+      : CardScope(
+          manager,
+          theme,
+          metrics,
+          preview: preview,
+          dashboard: dashboard,
+          viewPath: viewPath,
+          verticalDock: verticalDock,
+          transition: transition,
+        );
 
   /// The dashboard the cards are on, and its view on screen, for the
   /// Navigation card.
@@ -386,6 +423,7 @@ bool _sameCardScope(CardScope a, CardScope b) =>
         a.preview == b.preview &&
         a.verticalDock == b.verticalDock &&
         a.transition == b.transition &&
+        a.backgroundFlash == b.backgroundFlash &&
         identical(a.viewPath, b.viewPath) &&
         a.theme == b.theme &&
         a.metrics == b.metrics &&
@@ -395,6 +433,7 @@ bool _sameCard(DashboardCard a, DashboardCard b) =>
     identical(a, b) ||
     (a.id == b.id &&
         a.ruled == b.ruled &&
+        a.baseBackground == b.baseBackground &&
         a.dotsInHeading == b.dotsInHeading &&
         _sameDotsOf(a.dotsOf, b.dotsOf) &&
         _jsonEquals(a.config, b.config));
@@ -464,7 +503,7 @@ class _DashboardCardViewState extends State<DashboardCardView> {
     _precisions = m.precisions.value;
     DashboardCardView.debugSubtreeBuilds++;
     // A card of its own Text scale draws its words at it.
-    final scope = widget.scope.forCard(card);
+    final scope = widget.scope.forCard(card).withoutBackgroundFlash();
     // Its color rules pick its colors first, as what they read changes.
     if (card.ruled == null && card.colorRules.isNotEmpty) {
       return _built = _ColorRuled(card: card, scope: scope);
@@ -472,22 +511,63 @@ class _DashboardCardViewState extends State<DashboardCardView> {
     // Inside a stack drawn as one card, the stack's card is behind it.
     final framed = context.getInheritedWidgetOfExactType<_InFrame>() != null;
     final bare = card.bare && !framed;
-    // A card of its own background color draws on a theme made for it, and
-    // one with no background on the page's.
-    final color = bare
-        ? null
-        : scope.theme.namedColor(card.config['background_color']);
-    final theme = bare
-        ? scope.theme.bare
-        : color != null
-        ? scope.theme.onCard(color)
-        : framed
-        ? scope.theme
-        : scope.theme.forCards;
-    Widget view = _byType(
-      card,
-      identical(theme, scope.theme) ? scope : scope.withTheme(theme),
-    );
+    final bgSpec = scope.preview || bare ? null : card.ruled?.backgroundFlash;
+    Widget view;
+    if (bgSpec != null) {
+      final baseColor = scope.theme.namedColor(card.baseBackground);
+      final baseTheme = baseColor != null
+          ? scope.theme.onCard(baseColor)
+          : framed
+          ? scope.theme
+          : scope.theme.forCards;
+      final alertColor =
+          scope.theme.namedColor(card.ruled?.background) ??
+          baseColor ??
+          scope.theme.primary;
+      final alertTheme = scope.theme.onCard(alertColor);
+      final samePolarity =
+          baseTheme.dark == alertTheme.dark || scope.theme.glass;
+      if (bgSpec.style == FlashStyle.blink && !samePolarity) {
+        view = FlashBlinkStepBuilder(
+          periodMs: bgSpec.periodMs,
+          preview: scope.preview,
+          builder: (context, on) => _byType(
+            card,
+            scope.withTheme(on ? alertTheme : baseTheme, keepFlash: false),
+          ),
+        );
+      } else {
+        view = _byType(
+          card,
+          scope.withTheme(
+            baseTheme.overFlashingCard(),
+            backgroundFlash: (
+              spec: bgSpec,
+              color: alertColor,
+              alertTheme: alertTheme,
+              samePolarity: samePolarity,
+            ),
+          ),
+        );
+      }
+    } else {
+      // A card of its own background color draws on a theme made for it, and
+      // one with no background on the page's.
+      final color = bare
+          ? null
+          : scope.theme.namedColor(card.config['background_color']);
+      final theme = bare
+          ? scope.theme.bare
+          : color != null
+          ? scope.theme.onCard(color)
+          : framed
+          ? scope.theme
+          : scope.theme.forCards;
+      view = _byType(
+        card,
+        identical(theme, scope.theme) ? scope : scope.withTheme(theme),
+      );
+    }
     if (bare) view = _InFrame(corners: true, child: view);
     // The page dots of the Swipe card under it, whatever draws the heading.
     if (card.dotsOf case final swipe?) {
@@ -670,7 +750,12 @@ class _ColorRuledState extends State<_ColorRuled> {
       });
       return;
     }
-    final next = ruledColors(card.colorRules, card.entity, inputs);
+    final next = ruledColors(
+      card.colorRules,
+      card.entity,
+      inputs,
+      hasIcon: cardDrawsRuledIcon(card.config),
+    );
     if (_worn?.ruled == next) return;
     setState(() => _worn = card.withRuled(next));
   }
@@ -685,7 +770,12 @@ class _ColorRuledState extends State<_ColorRuled> {
       final worn = _worn ??= card.withRuled(unruled);
       return DashboardCardView(card: worn, scope: scope);
     }
-    final colors = ruledColors(card.colorRules, card.entity, inputs);
+    final colors = ruledColors(
+      card.colorRules,
+      card.entity,
+      inputs,
+      hasIcon: cardDrawsRuledIcon(card.config),
+    );
     final worn = _worn?.ruled == colors
         ? _worn!
         : _worn = card.withRuled(colors);
@@ -720,6 +810,14 @@ class CardShell extends StatelessWidget {
   /// child repaint boundaries do not push a composited clip layer each frame.
   final bool clip;
 
+  static Widget _withFlashLayer(Widget child, Widget flashLayer) => Stack(
+    fit: StackFit.passthrough,
+    children: [
+      Positioned.fill(child: IgnorePointer(child: flashLayer)),
+      child,
+    ],
+  );
+
   @override
   Widget build(BuildContext context) {
     // Inside a stack drawn as one card, the stack's card is behind it. A
@@ -734,6 +832,8 @@ class CardShell extends StatelessWidget {
             )
           : child;
     }
+    final bgFlash = scope.backgroundFlash;
+    final radius = scope.metrics.radius;
     // A plugin skin draws the card in its own material.
     final material = scope.theme.skin?.material;
     if (material != null) {
@@ -741,25 +841,60 @@ class CardShell extends StatelessWidget {
       return SkinCardShell(
         skin: scope.theme.id,
         material: material,
-        radius: scope.metrics.radius,
+        radius: radius,
         on: on,
         unavailable: unavailable,
         blur: !scope.manager.smallDevice,
         smooth: !scope.manager.smallDevice,
         fill: scope.theme.ownFill,
-        child: child,
+        child: bgFlash == null
+            ? child
+            : _withFlashLayer(
+                child,
+                FlashSlot(
+                  spec: bgFlash.spec,
+                  preview: scope.preview,
+                  pulseFloor: 0,
+                  blinkOff: 0,
+                  child: ColoredBox(
+                    color: bgFlash.color.withValues(
+                      alpha:
+                          bgFlash.color.a * (bgFlash.samePolarity ? .55 : .36),
+                    ),
+                  ),
+                ),
+              ),
       );
     }
     // Glass cards bend and frost what lies behind them. Where they cannot,
     // they are the tinted card below.
     if (scope.theme.glass) {
+      final borderRadius = BorderRadius.circular(radius);
       return GlassBody(
-        radius: BorderRadius.circular(scope.metrics.radius),
+        radius: borderRadius,
         tint: scope.theme.card,
-        fallback: scope.theme.cardDecoration(scope.metrics.radius),
+        fallback: scope.theme.cardDecoration(radius),
         child: GlassFrame(
-          radius: BorderRadius.circular(scope.metrics.radius),
-          child: child,
+          radius: borderRadius,
+          child: bgFlash == null
+              ? child
+              : _withFlashLayer(
+                  child,
+                  ClipRRect(
+                    borderRadius: borderRadius,
+                    child: FlashSlot(
+                      spec: bgFlash.spec,
+                      preview: scope.preview,
+                      pulseFloor: 0,
+                      blinkOff: 0,
+                      child: ColoredBox(
+                        color: bgFlash.color.withValues(
+                          alpha: bgFlash.color.a * .46,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
         ),
       );
     }
@@ -768,9 +903,26 @@ class CardShell extends StatelessWidget {
     if (scope.theme.wood) {
       return WoodBody(
         dark: !scope.theme.daylight,
-        radius: BorderRadius.circular(scope.metrics.radius),
+        radius: BorderRadius.circular(radius),
         stain: scope.theme.ownFill,
-        child: child,
+        child: bgFlash == null
+            ? child
+            : _withFlashLayer(
+                child,
+                FlashSlot(
+                  spec: bgFlash.spec,
+                  preview: scope.preview,
+                  pulseFloor: 0,
+                  blinkOff: 0,
+                  child: ColoredBox(
+                    color: bgFlash.color.withValues(
+                      alpha:
+                          bgFlash.color.a *
+                          (bgFlash.samePolarity ? WoodBody.stainStrength : .38),
+                    ),
+                  ),
+                ),
+              ),
       );
     }
     final inner = clip ? CardClip(scope: scope, child: child) : child;
@@ -778,20 +930,64 @@ class CardShell extends StatelessWidget {
     // own color is marker inside the ink.
     final t = scope.theme;
     if (t.sketch) {
+      final paperIsLight = t.background.computeLuminance() > .4;
       return CustomPaint(
         painter: t.card.a == 0
             ? null
-            : SketchFillPainter(
-                color: t.card,
-                paperIsLight: t.background.computeLuminance() > .4,
-              ),
+            : SketchFillPainter(color: t.card, paperIsLight: paperIsLight),
         foregroundPainter: SketchBoxPainter(color: t.cardBorder),
-        child: inner,
+        child: bgFlash == null
+            ? inner
+            : _withFlashLayer(
+                inner,
+                FlashSlot(
+                  spec: bgFlash.spec,
+                  preview: scope.preview,
+                  pulseFloor: 0,
+                  blinkOff: 0,
+                  child: CustomPaint(
+                    painter: SketchFillPainter(
+                      color: bgFlash.samePolarity
+                          ? bgFlash.color
+                          : bgFlash.color.withValues(
+                              alpha: bgFlash.color.a * .58,
+                            ),
+                      paperIsLight: paperIsLight,
+                    ),
+                  ),
+                ),
+              ),
       );
     }
     return DecoratedBox(
-      decoration: t.cardDecoration(scope.metrics.radius),
-      child: inner,
+      decoration: t.cardDecoration(radius),
+      child: bgFlash == null
+          ? inner
+          : _withFlashLayer(
+              inner,
+              FlashSlot(
+                spec: bgFlash.spec,
+                preview: scope.preview,
+                pulseFloor: 0,
+                blinkOff: 0,
+                child: DecoratedBox(
+                  decoration: bgFlash.samePolarity
+                      ? bgFlash.alertTheme.cardDecoration(radius)
+                      : BoxDecoration(
+                          color: bgFlash.color.withValues(
+                            alpha: bgFlash.color.a * .36,
+                          ),
+                          borderRadius: BorderRadius.circular(radius),
+                          border: Border.all(
+                            color: bgFlash.color.withValues(
+                              alpha: bgFlash.color.a * .85,
+                            ),
+                            width: 1.5,
+                          ),
+                        ),
+                ),
+              ),
+            ),
     );
   }
 }
@@ -1170,6 +1366,7 @@ class CardDisc extends StatelessWidget {
     required this.color,
     required this.active,
     this.size,
+    this.flash,
   });
   final CardScope scope;
   final String icon;
@@ -1179,14 +1376,18 @@ class CardDisc extends StatelessWidget {
   /// Its width and height, the usual disc's by default.
   final double? size;
 
+  /// Optional flash effect applied to this disc.
+  final FlashSpec? flash;
+
   @override
   Widget build(BuildContext context) {
     final d = size ?? scope.metrics.disc;
     final t = scope.theme, ctl = t.controls;
+    Widget built;
     // Linen's is a rounded square, raised on a card in the skin's color and
     // flat on one of its own color, with a light tint of the color when lit.
     if (t.linen) {
-      return Container(
+      built = Container(
         width: d,
         height: d,
         alignment: Alignment.center,
@@ -1202,53 +1403,55 @@ class CardDisc extends StatelessWidget {
           fallback: Icons.circle_outlined,
         ),
       );
+    } else {
+      final discFill = t.sketch
+          ? (active ? ctl.onFill(color) : null)
+          : active
+          ? t.soft(color)
+          : t.inactive != null
+          ? t.soft(t.inactive!)
+          : t.box;
+      built = Container(
+        width: d,
+        height: d,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          // Notebook discs are an ink circle, highlighted when lit. Glass discs
+          // wear a subtle vertical top sheen and crisp specular ring.
+          color: t.glass ? null : discFill,
+          gradient: t.glass && discFill != null
+              ? LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    Color.alphaBlend(const Color(0x1EFFFFFF), discFill),
+                    discFill,
+                  ],
+                )
+              : null,
+          border: t.glass
+              ? Border.all(
+                  color: Colors.white.withValues(alpha: active ? .44 : .30),
+                  width: 1.05,
+                )
+              : t.sketch
+              ? Border.all(color: ctl.rim ?? t.text, width: ctl.rimWidth)
+              : null,
+        ),
+        child: MdiIcon(
+          name: icon,
+          size: d * .6,
+          color: t.glass || t.sketch
+              ? t.text
+              : active
+              ? color
+              : t.inactive ?? t.muted,
+          fallback: Icons.circle_outlined,
+        ),
+      );
     }
-    final discFill = t.sketch
-        ? (active ? ctl.onFill(color) : null)
-        : active
-        ? t.soft(color)
-        : t.inactive != null
-        ? t.soft(t.inactive!)
-        : t.box;
-    return Container(
-      width: d,
-      height: d,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        // Notebook discs are an ink circle, highlighted when lit. Glass discs
-        // wear a subtle vertical top sheen and crisp specular ring.
-        color: t.glass ? null : discFill,
-        gradient: t.glass && discFill != null
-            ? LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  Color.alphaBlend(const Color(0x1EFFFFFF), discFill),
-                  discFill,
-                ],
-              )
-            : null,
-        border: t.glass
-            ? Border.all(
-                color: Colors.white.withValues(alpha: active ? .44 : .30),
-                width: 1.05,
-              )
-            : t.sketch
-            ? Border.all(color: ctl.rim ?? t.text, width: ctl.rimWidth)
-            : null,
-      ),
-      child: MdiIcon(
-        name: icon,
-        size: d * .6,
-        color: t.glass || t.sketch
-            ? t.text
-            : active
-            ? color
-            : t.inactive ?? t.muted,
-        fallback: Icons.circle_outlined,
-      ),
-    );
+    return FlashSlot(spec: flash, preview: scope.preview, child: built);
   }
 }
 
@@ -1620,7 +1823,7 @@ class _TileCard extends StatelessWidget {
         active: active || card.holdsColor,
         size: size,
       );
-      return picture == null
+      final shown = picture == null
           ? icon
           : EntityPicture(
               scope: scope,
@@ -1628,6 +1831,11 @@ class _TileCard extends StatelessWidget {
               size: size,
               fallback: icon,
             );
+      return FlashSlot(
+        spec: card.ruled?.iconFlash,
+        preview: scope.preview,
+        child: shown,
+      );
     }
 
     // The card's own Icon scale: the disc at it, and never past the room
@@ -2435,20 +2643,24 @@ class _ButtonCard extends StatelessWidget {
         card.icon ??
         s?.icon ??
         domainIcon(s, fallbackDomain: card.entity?.split('.').first);
-    Widget iconAt(double size) => chip
-        ? CardDisc(
-            scope: scope,
-            icon: iconName,
-            color: color,
-            active: true,
-            size: size,
-          )
-        : MdiIcon(
-            name: iconName,
-            size: size,
-            color: color,
-            fallback: Icons.touch_app_outlined,
-          );
+    Widget iconAt(double size) => FlashSlot(
+      spec: card.ruled?.iconFlash,
+      preview: scope.preview,
+      child: chip
+          ? CardDisc(
+              scope: scope,
+              icon: iconName,
+              color: color,
+              active: true,
+              size: size,
+            )
+          : MdiIcon(
+              name: iconName,
+              size: size,
+              color: color,
+              fallback: Icons.touch_app_outlined,
+            ),
+    );
     final iconSize = chip ? m.disc * m.iconScale : buttonIconSize(m);
     final nameWidget = card.config['show_name'] == false
         ? null
@@ -2813,12 +3025,39 @@ class _EntitiesCard extends StatelessWidget {
                                     ruled.icon == null &&
                                     entityPictureOf(s) != null)
                                   fit(
-                                    EntityPicture(
-                                      scope: scope,
-                                      picture: entityPictureOf(s)!,
-                                      size: _entityPicture * m.iconScale,
-                                      fallback: MdiIcon(
-                                        name: s?.icon ?? domainIcon(s),
+                                    FlashSlot(
+                                      spec: ruled.iconFlash,
+                                      preview: scope.preview,
+                                      child: EntityPicture(
+                                        scope: scope,
+                                        picture: entityPictureOf(s)!,
+                                        size: _entityPicture * m.iconScale,
+                                        fallback: MdiIcon(
+                                          name: s?.icon ?? domainIcon(s),
+                                          size: _entityIcon * m.iconScale,
+                                          color: rowIconColor(
+                                            t,
+                                            card.config,
+                                            row,
+                                            s,
+                                            ruled: ruled.color,
+                                          ),
+                                          fallback: Icons.circle_outlined,
+                                        ),
+                                      ),
+                                    ),
+                                  )
+                                else
+                                  fit(
+                                    FlashSlot(
+                                      spec: ruled.iconFlash,
+                                      preview: scope.preview,
+                                      child: MdiIcon(
+                                        name:
+                                            ruled.icon ??
+                                            textOf(row['icon']) ??
+                                            s?.icon ??
+                                            domainIcon(s),
                                         size: _entityIcon * m.iconScale,
                                         color: rowIconColor(
                                           t,
@@ -2829,25 +3068,6 @@ class _EntitiesCard extends StatelessWidget {
                                         ),
                                         fallback: Icons.circle_outlined,
                                       ),
-                                    ),
-                                  )
-                                else
-                                  fit(
-                                    MdiIcon(
-                                      name:
-                                          ruled.icon ??
-                                          textOf(row['icon']) ??
-                                          s?.icon ??
-                                          domainIcon(s),
-                                      size: _entityIcon * m.iconScale,
-                                      color: rowIconColor(
-                                        t,
-                                        card.config,
-                                        row,
-                                        s,
-                                        ruled: ruled.color,
-                                      ),
-                                      fallback: Icons.circle_outlined,
                                     ),
                                   ),
                                 SizedBox(width: m.inset),

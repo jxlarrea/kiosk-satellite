@@ -3033,9 +3033,22 @@ void main() {
         'color': '',
         'background_color': '#00ff00',
         'icon': 'mdi:window-closed',
+        'flash': 'pulse',
+        'flash_speed': 'normal',
         'junk': 1,
       },
-      {'conditions': <Object?>[], 'color': 'red', 'icon': ''},
+      {
+        'conditions': <Object?>[],
+        'color': 'red',
+        'icon': '',
+        'flash': 'blink',
+        'flash_speed': 'fast',
+      },
+      {
+        'color': 'amber',
+        'flash': '',
+        'flash_speed': 'slow',
+      },
       'junk',
     ]);
     expect(stored['color_rules'], [
@@ -3045,14 +3058,16 @@ void main() {
         ],
         'icon': 'mdi:window-closed',
         'background_color': '#00ff00',
+        'flash': 'pulse',
       },
-      {'color': 'red'},
+      {'color': 'red', 'flash': 'blink', 'flash_speed': 'fast'},
+      {'color': 'amber'},
     ]);
     expect(r.apply!(const <Object?>[]).containsKey('color_rules'), isFalse);
     // The browser gets the RGB of a color a rule names.
     final json = rules(stored).toJson();
     expect(json['shown'], 'binary_sensor.window');
-    expect(json['rgbs'], {'red': '244,67,54'});
+    expect(json['rgbs'], {'red': '244,67,54', 'amber': '255,193,7'});
   });
 
   testWidgets('Navigation and vertical Tile and Template offer Fit to content '

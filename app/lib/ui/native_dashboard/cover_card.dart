@@ -161,6 +161,7 @@ class _CoverCardState extends State<CoverCard> {
       color: color,
       // A color rule's color shows whatever the state.
       active: active || card.holdsColor,
+      flash: card.ruled?.iconFlash,
     );
     final name = Text(
       card.name ?? scope.nameOf(s) ?? id ?? '',

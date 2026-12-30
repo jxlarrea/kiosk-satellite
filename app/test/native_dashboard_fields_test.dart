@@ -106,6 +106,8 @@ List<Object?> _probes(SettingRow row) {
           'color': 'red',
           'background_color': 'blue',
           'icon': 'mdi:window-open',
+          'flash': 'pulse',
+          'flash_speed': 'fast',
           'conditions': [state],
         },
       ],

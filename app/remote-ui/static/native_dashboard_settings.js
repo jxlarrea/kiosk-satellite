@@ -1202,6 +1202,61 @@ function colorRules(row, data, send) {
         trailing: colorField({ value, title, rgb: row.rgbs?.[value] }, (c) => set(withKey(rule, key, c))),
       }));
     });
+    const flash = rule.flash === 'pulse' || rule.flash === 'blink' ? rule.flash : '';
+    const flashSelect = el('select', 'field');
+    [
+      ['', t('screensaverOff')],
+      ['pulse', t('nativeDashboardsFlashPulse')],
+      ['blink', t('nativeDashboardsFlashBlink')],
+    ].forEach(([v, label]) => {
+      const o = el('option', null, label);
+      o.value = v;
+      flashSelect.appendChild(o);
+    });
+    flashSelect.value = flash;
+    flashSelect.addEventListener('change', () => {
+      const next = flashSelect.value;
+      set(next ? withKey(rule, 'flash', next) : withKey(withKey(rule, 'flash', null), 'flash_speed', null));
+    });
+    box.appendChild(rowShell(t('nativeDashboardsFlash'), { child: flashSelect }));
+    if (flash) {
+      const rawSpeed = rule.flash_speed;
+      const parsedMs = typeof rawSpeed === 'number' && Number.isFinite(rawSpeed)
+        ? Math.min(10000, Math.max(400, Math.round(rawSpeed)))
+        : typeof rawSpeed === 'string' && /^\d+$/.test(rawSpeed.trim())
+          ? Math.min(10000, Math.max(400, Number(rawSpeed.trim())))
+          : null;
+      const speedValue = rawSpeed === 'slow' || rawSpeed === 'fast'
+        ? rawSpeed
+        : parsedMs !== null && parsedMs !== 1000
+          ? String(parsedMs)
+          : 'normal';
+      const speedSelect = el('select', 'field');
+      const speedOpts = [
+        ['slow', t('nativeDashboardsFlashSlow')],
+        ['normal', t('nativeDashboardsFlashNormal')],
+        ['fast', t('nativeDashboardsFlashFast')],
+      ];
+      if (speedValue !== 'slow' && speedValue !== 'normal' && speedValue !== 'fast') {
+        speedOpts.push([speedValue, `${speedValue} ms`]);
+      }
+      speedOpts.forEach(([v, label]) => {
+        const o = el('option', null, label);
+        o.value = v;
+        speedSelect.appendChild(o);
+      });
+      speedSelect.value = speedValue;
+      speedSelect.addEventListener('change', () => {
+        const picked = speedSelect.value;
+        const stored = picked === 'normal'
+          ? null
+          : /^\d+$/.test(picked)
+            ? Number(picked)
+            : picked;
+        set(withKey(rule, 'flash_speed', stored));
+      });
+      box.appendChild(rowShell(t('nativeDashboardsFlashSpeed'), { child: speedSelect }));
+    }
     box.appendChild(conditionsEditor(rule.conditions || [], extras, (list) => set(withKey(rule, 'conditions', list))));
     wrap.appendChild(box);
   });

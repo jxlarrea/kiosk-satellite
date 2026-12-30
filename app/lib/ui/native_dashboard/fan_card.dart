@@ -290,6 +290,7 @@ class FanCard extends StatelessWidget {
         color: color,
         // A color rule's color shows whatever the state.
         active: active || card.holdsColor,
+        flash: card.ruled?.iconFlash,
       ),
     );
     Widget line(String text, TextStyle style) => Text(
@@ -539,11 +540,15 @@ class FanCard extends StatelessWidget {
       onTap: onTap,
       onHold: onHold,
       child: turning(
-        MdiIcon(
-          name: icon,
-          size: size * .36,
-          color: ringColor,
-          fallback: Icons.circle_outlined,
+        FlashSlot(
+          spec: card.ruled?.iconFlash,
+          preview: scope.preview,
+          child: MdiIcon(
+            name: icon,
+            size: size * .36,
+            color: ringColor,
+            fallback: Icons.circle_outlined,
+          ),
         ),
       ),
     );

@@ -2181,6 +2181,97 @@
       "remoteAdmin": []
     }
   },
+  "nativeDashboardsFlash": "Flash",
+  "@nativeDashboardsFlash": {
+    "context": "Native Dashboards:Editor",
+    "description": "Label of the Flash dropdown in a rule under Colors by state or Colors and icons by state in a native dashboard card's settings, choosing whether the rule's color or icon flashes while its conditions are met.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsFlashPulse": "Pulse",
+  "@nativeDashboardsFlashPulse": {
+    "context": "Native Dashboards:Editor",
+    "description": "Option of the Flash dropdown in a native dashboard card's color rule: smoothly fades the color or icon in and out.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsFlashBlink": "Blink",
+  "@nativeDashboardsFlashBlink": {
+    "context": "Native Dashboards:Editor",
+    "description": "Option of the Flash dropdown in a native dashboard card's color rule: switches the color or icon cleanly on and off.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsFlashSpeed": "Flash speed",
+  "@nativeDashboardsFlashSpeed": {
+    "context": "Native Dashboards:Editor",
+    "description": "Label of the Flash speed dropdown shown under Flash in a native dashboard card's color rule while Flash is set to Pulse or Blink.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsFlashSlow": "Slow",
+  "@nativeDashboardsFlashSlow": {
+    "context": "Native Dashboards:Editor",
+    "description": "Option of the Flash speed dropdown in a native dashboard card's color rule (2 second cycle).",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsFlashNormal": "Normal",
+  "@nativeDashboardsFlashNormal": {
+    "context": "Native Dashboards:Editor",
+    "description": "Option of the Flash speed dropdown in a native dashboard card's color rule (1 second cycle).",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsFlashFast": "Fast",
+  "@nativeDashboardsFlashFast": {
+    "context": "Native Dashboards:Editor",
+    "description": "Option of the Flash speed dropdown in a native dashboard card's color rule (0.5 second cycle).",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
   "nativeDashboardsCardEntity": "The card's entity",
   "@nativeDashboardsCardEntity": {
     "context": "Native Dashboards:Editor",

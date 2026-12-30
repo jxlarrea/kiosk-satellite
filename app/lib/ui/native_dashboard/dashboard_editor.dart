@@ -4688,37 +4688,133 @@ class _ColorRules extends StatelessWidget {
                 ),
                 Padding(
                   padding: const EdgeInsets.only(right: 8),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      for (final (key, title) in row.options)
-                        if (key == 'icon')
-                          IconField(
-                            value: textOf(rule[key]),
-                            placeholder: l.fleetDefault,
-                            onChanged: (v) => write(i, withField(rule, key, v)),
-                          )
-                        else
-                          IconColorField(
-                            value: rule[key] as String?,
-                            title: title,
-                            onChanged: (c) => write(i, withField(rule, key, c)),
-                          ),
-                      VisibilityRows(
-                        conditions: rule['conditions'],
-                        manager: manager,
-                        hint: false,
-                        // The entity they are about where they name none.
-                        subject: row.shown,
-                        ownEntity: row.placeholder,
-                        onChanged: (list, {merge}) => write(
-                          i,
-                          withField(rule, 'conditions', list),
-                          merge: merge != null,
-                        ),
+                  child: () {
+                    final flash = switch (rule['flash']) {
+                      'pulse' || 'blink' => rule['flash'] as String,
+                      _ => '',
+                    };
+                    final customMs = switch (rule['flash_speed']) {
+                      final num n when n.isFinite => n.round().clamp(
+                        minFlashPeriodMs,
+                        maxFlashPeriodMs,
                       ),
-                    ],
-                  ),
+                      final String s => int.tryParse(
+                        s.trim(),
+                      )?.clamp(minFlashPeriodMs, maxFlashPeriodMs),
+                      _ => null,
+                    };
+                    final speedValue = switch (rule['flash_speed']) {
+                      'slow' || 'fast' => rule['flash_speed'] as String,
+                      _
+                          when customMs != null &&
+                              customMs != normalFlashPeriodMs =>
+                        '$customMs',
+                      _ => 'normal',
+                    };
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        for (final (key, title) in row.options)
+                          if (key == 'icon')
+                            IconField(
+                              value: textOf(rule[key]),
+                              placeholder: l.fleetDefault,
+                              onChanged: (v) =>
+                                  write(i, withField(rule, key, v)),
+                            )
+                          else
+                            IconColorField(
+                              value: rule[key] as String?,
+                              title: title,
+                              onChanged: (c) =>
+                                  write(i, withField(rule, key, c)),
+                            ),
+                        _Row(
+                          title: l.nativeDashboardsFlash,
+                          child: KsDropdown<String>(
+                            expand: true,
+                            value: flash,
+                            items: [
+                              DropdownMenuItem(
+                                value: '',
+                                child: Text(l.screensaverOff),
+                              ),
+                              DropdownMenuItem(
+                                value: 'pulse',
+                                child: Text(l.nativeDashboardsFlashPulse),
+                              ),
+                              DropdownMenuItem(
+                                value: 'blink',
+                                child: Text(l.nativeDashboardsFlashBlink),
+                              ),
+                            ],
+                            onChanged: (v) => write(
+                              i,
+                              v == null || v.isEmpty
+                                  ? withField(
+                                      withField(rule, 'flash', null),
+                                      'flash_speed',
+                                      null,
+                                    )
+                                  : withField(rule, 'flash', v),
+                            ),
+                          ),
+                        ),
+                        if (flash.isNotEmpty)
+                          _Row(
+                            title: l.nativeDashboardsFlashSpeed,
+                            child: KsDropdown<String>(
+                              expand: true,
+                              value: speedValue,
+                              items: [
+                                DropdownMenuItem(
+                                  value: 'slow',
+                                  child: Text(l.nativeDashboardsFlashSlow),
+                                ),
+                                DropdownMenuItem(
+                                  value: 'normal',
+                                  child: Text(l.nativeDashboardsFlashNormal),
+                                ),
+                                DropdownMenuItem(
+                                  value: 'fast',
+                                  child: Text(l.nativeDashboardsFlashFast),
+                                ),
+                                if (!const {
+                                  'slow',
+                                  'normal',
+                                  'fast',
+                                }.contains(speedValue))
+                                  DropdownMenuItem(
+                                    value: speedValue,
+                                    child: Text('$speedValue ms'),
+                                  ),
+                              ],
+                              onChanged: (v) => write(
+                                i,
+                                withField(
+                                  rule,
+                                  'flash_speed',
+                                  normalizeFlashSpeed(v),
+                                ),
+                              ),
+                            ),
+                          ),
+                        VisibilityRows(
+                          conditions: rule['conditions'],
+                          manager: manager,
+                          hint: false,
+                          // The entity they are about where they name none.
+                          subject: row.shown,
+                          ownEntity: row.placeholder,
+                          onChanged: (list, {merge}) => write(
+                            i,
+                            withField(rule, 'conditions', list),
+                            merge: merge != null,
+                          ),
+                        ),
+                      ],
+                    );
+                  }(),
                 ),
               ],
             ),

@@ -1008,11 +1008,15 @@ class _MiniGraphCardState extends State<MiniGraphCard> {
           color: t.muted,
           height: z.compact ? MiniGraphSizes.nameLine : null,
         );
-        final mark = MdiIcon(
-          name: icon,
-          size: z.iconSize,
-          color: t.haColors ? t.domainColor(first) : t.muted,
-          fallback: Icons.show_chart,
+        final mark = FlashSlot(
+          spec: widget.card.ruled?.iconFlash,
+          preview: scope.preview,
+          child: MdiIcon(
+            name: icon,
+            size: z.iconSize,
+            color: t.haColors ? t.domainColor(first) : t.muted,
+            fallback: Icons.show_chart,
+          ),
         );
         // Home Assistant keeps the unit of a sensor that is unavailable.
         String unitOf(int i) => states[i]?.unavailable ?? true

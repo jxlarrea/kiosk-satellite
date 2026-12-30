@@ -409,14 +409,21 @@ class _LightCardState extends State<LightCard> {
                                   // The plain icon stands where words
                                   // do, a little further in.
                                   SizedBox(width: m.pad - m.inset),
-                                  MdiIcon(
-                                    name:
-                                        card.icon ??
-                                        s?.icon ??
-                                        domainIcon(s, fallbackDomain: 'light'),
-                                    size: header * .5,
-                                    color: t.text,
-                                    fallback: Icons.lightbulb_outline,
+                                  FlashSlot(
+                                    spec: card.ruled?.iconFlash,
+                                    preview: scope.preview,
+                                    child: MdiIcon(
+                                      name:
+                                          card.icon ??
+                                          s?.icon ??
+                                          domainIcon(
+                                            s,
+                                            fallbackDomain: 'light',
+                                          ),
+                                      size: header * .5,
+                                      color: t.text,
+                                      fallback: Icons.lightbulb_outline,
+                                    ),
                                   ),
                                   SizedBox(width: m.inset),
                                   Expanded(

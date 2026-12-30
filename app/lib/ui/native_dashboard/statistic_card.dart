@@ -198,20 +198,24 @@ class _StatisticCardState extends State<StatisticCard> {
                       ),
                     ),
                     const SizedBox(width: 8),
-                    MdiIcon(
-                      name:
-                          _card.icon ??
-                          s?.icon ??
-                          domainIcon(
-                            s,
-                            fallbackDomain: id?.split('.').first ?? 'sensor',
-                          ),
-                      size: 22,
-                      color:
-                          t.namedColor(_card.config['color']) ??
-                          t.inactive ??
-                          t.muted,
-                      fallback: Icons.bar_chart,
+                    FlashSlot(
+                      spec: _card.ruled?.iconFlash,
+                      preview: scope.preview,
+                      child: MdiIcon(
+                        name:
+                            _card.icon ??
+                            s?.icon ??
+                            domainIcon(
+                              s,
+                              fallbackDomain: id?.split('.').first ?? 'sensor',
+                            ),
+                        size: 22,
+                        color:
+                            t.namedColor(_card.config['color']) ??
+                            t.inactive ??
+                            t.muted,
+                        fallback: Icons.bar_chart,
+                      ),
                     ),
                   ],
                 ),

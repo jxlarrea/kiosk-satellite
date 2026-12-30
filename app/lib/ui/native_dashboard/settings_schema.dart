@@ -5988,34 +5988,25 @@ List<SettingRow> actionRows(
   ];
 }
 
-/// The cards whose color rules can give an icon: the ones that draw their
-/// entity's icon, and the ones that draw one for each entity of a list.
-const ruledIconCardTypes = {
-  'tile',
-  'button',
-  'cover',
-  'fan',
-  'vacuum',
-  'pill',
-  'light',
-  'statistic',
-  'thermostat',
-  'mini-graph',
-  ...rowRuledCardTypes,
-};
-
-/// Whether [card] draws an icon its color rules can give. A Thermostat
-/// card draws one in its compact layout alone: its dial has none.
-bool cardDrawsRuledIcon(Map<String, Object?> card) =>
-    switch (card['type'] ?? 'tile') {
-      'thermostat' => card['layout'] == 'compact',
-      final type => ruledIconCardTypes.contains(type),
-    };
-
 /// Whether the rules of a `color_rules` row can give an icon too, by its
 /// [options]. The row is then Colors and icons by state.
 bool rulesGiveIcon(List<(String, String)> options) =>
     options.any((o) => o.$1 == 'icon');
+
+/// Normalizes a rule's `flash_speed` for storage: `slow`, `fast` or a
+/// custom millisecond integer, and null for the default `normal` speed.
+Object? normalizeFlashSpeed(Object? raw) {
+  if (raw == 'slow' || raw == 'fast') return raw;
+  if (raw == 'normal' || raw == null) return null;
+  final ms = switch (raw) {
+    final num n when n.isFinite => n.round(),
+    final String s => int.tryParse(s.trim()),
+    _ => null,
+  };
+  if (ms == null) return null;
+  final clamped = ms.clamp(minFlashPeriodMs, maxFlashPeriodMs);
+  return clamped == normalFlashPeriodMs ? null : clamped;
+}
 
 /// The Colors by state row of a card or a badge: [rules], its
 /// `color_rules`, each an icon, a color or two with the conditions it
@@ -6045,20 +6036,31 @@ SettingRow colorRulesRow(
     if (v is List)
       for (final rule in v)
         if (rule is Map)
-          {
-            // A state condition added without a state starts at the one
-            // its entity has now.
-            if (rule['conditions'] case final List list when list.isNotEmpty)
-              'conditions': manager == null
-                  ? list
-                  : withStartStates(
-                      list,
-                      subject,
-                      (id) => manager.entities[id],
-                    ),
-            for (final key in const ['icon', 'color', 'background_color'])
-              if (rule[key] case final String c when c.isNotEmpty) key: c,
-          },
+          () {
+            final flash = switch (rule['flash']) {
+              'pulse' || 'blink' => rule['flash'] as String,
+              _ => null,
+            };
+            final speed = flash == null
+                ? null
+                : normalizeFlashSpeed(rule['flash_speed']);
+            return <String, Object?>{
+              // A state condition added without a state starts at the one
+              // its entity has now.
+              if (rule['conditions'] case final List list when list.isNotEmpty)
+                'conditions': manager == null
+                    ? list
+                    : withStartStates(
+                        list,
+                        subject,
+                        (id) => manager.entities[id],
+                      ),
+              for (final key in const ['icon', 'color', 'background_color'])
+                if (rule[key] case final String c when c.isNotEmpty) key: c,
+              'flash': ?flash,
+              'flash_speed': ?speed,
+            };
+          }(),
   ]),
 );
 

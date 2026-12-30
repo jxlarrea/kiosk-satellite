@@ -388,6 +388,7 @@ class _PillBodyState extends State<_PillBody> {
           dashboard: scope.dashboard,
           viewPath: scope.viewPath,
           transition: scope.transition,
+          backgroundFlash: scope.backgroundFlash,
         );
         final baseFilled = switch (type) {
           'switch' => active ? 1.0 : 0.0,
@@ -398,17 +399,21 @@ class _PillBodyState extends State<_PillBody> {
         final row = Row(
           children: [
             if (showIcon) ...[
-              _Disc(
-                scope: scope,
-                icon: icon,
-                size: disc,
-                color: color,
-                // A color rule's color shows whatever the state.
-                active:
-                    active ||
-                    type == 'name' ||
-                    card.holdsColor ||
-                    wearsStateColor(s),
+              FlashSlot(
+                spec: card.ruled?.iconFlash,
+                preview: scope.preview,
+                child: _Disc(
+                  scope: scope,
+                  icon: icon,
+                  size: disc,
+                  color: color,
+                  // A color rule's color shows whatever the state.
+                  active:
+                      active ||
+                      type == 'name' ||
+                      card.holdsColor ||
+                      wearsStateColor(s),
+                ),
               ),
               SizedBox(width: pad * 1.5),
             ] else

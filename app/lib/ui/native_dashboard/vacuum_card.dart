@@ -341,6 +341,7 @@ class VacuumCard extends StatelessWidget {
         // A color rule's color shows whatever the state.
         active: active || card.holdsColor,
         size: size,
+        flash: card.ruled?.iconFlash,
       ),
     );
     final name = Text(

@@ -732,6 +732,7 @@ class _ThermostatCardState extends State<ThermostatCard> {
                     icon: card.icon ?? s?.icon ?? 'mdi:thermostat',
                     color: color,
                     active: s?.state != null && s?.state != 'off',
+                    flash: card.ruled?.iconFlash,
                   ),
                   SizedBox(width: m.inset),
                   Expanded(

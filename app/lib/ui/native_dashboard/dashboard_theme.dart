@@ -1092,6 +1092,16 @@ class DashboardTheme {
   /// what the card would draw in the skin's.
   DashboardTheme withAccent(Color color) => _copy(primary: color, fill: color);
 
+  /// This theme over a card whose background flashes underneath: makes an
+  /// opaque control box translucent so discs and feature chips let the
+  /// animated card fill show through without rebuilding children.
+  DashboardTheme overFlashingCard() => box.a < 1
+      ? this
+      : _copy(
+          box: text.withValues(alpha: dark ? .14 : .08),
+          lifted: false,
+        );
+
   DashboardTheme _copy({
     bool? dark,
     Color? background,

@@ -716,6 +716,7 @@ class DashboardCard {
     this.config,
     this.id, {
     this.ruled,
+    this.baseBackground,
     this.dotsOf,
     this.dotsInHeading = false,
   });
@@ -735,6 +736,10 @@ class DashboardCard {
   /// were checked: [withRuled] made this card. Null on a card as it is
   /// stored.
   final RuledColors? ruled;
+
+  /// The card's own `background_color` before [withRuled] applied a ruled
+  /// one, so a flashing background knows what surface lies beneath it.
+  final Object? baseBackground;
 
   /// On a heading, the Swipe card whose page dots stand at its right end.
   /// Set by [linkPageDots], null on a card as it is stored.
@@ -762,7 +767,7 @@ class DashboardCard {
   /// another card they are about its own entity and color the card.
   bool get rulesColorRows => rowRuledCardTypes.contains(type);
 
-  /// This card with its color rules checked: wearing [colors] as its
+  /// This card with its color rules checked: applying [colors] as its
   /// `color`, `background_color` and `icon` where they give one. A card
   /// whose rules color its rows keeps its own.
   DashboardCard withRuled(RuledColors colors) => DashboardCard._(
@@ -776,6 +781,7 @@ class DashboardCard {
           }),
     id,
     ruled: colors,
+    baseBackground: ruled != null ? baseBackground : config['background_color'],
     dotsOf: dotsOf,
     dotsInHeading: dotsInHeading,
   );
@@ -1378,6 +1384,30 @@ List<DashboardCard> linkPageDots(List<DashboardCard> cards) {
 
 /// The card types whose color rules color each entity of their list.
 const rowRuledCardTypes = {'entities', 'glance', 'badges'};
+
+/// The cards whose color rules can give an icon: the ones that draw their
+/// entity's icon, and the ones that draw one for each entity of a list.
+const ruledIconCardTypes = {
+  'tile',
+  'button',
+  'cover',
+  'fan',
+  'vacuum',
+  'pill',
+  'light',
+  'statistic',
+  'thermostat',
+  'mini-graph',
+  ...rowRuledCardTypes,
+};
+
+/// Whether [card] draws an icon its color rules can give. A Thermostat
+/// card draws one in its compact layout alone: its dial has none.
+bool cardDrawsRuledIcon(Map<String, Object?> card) =>
+    switch (card['type'] ?? 'tile') {
+      'thermostat' => card['layout'] == 'compact',
+      final type => ruledIconCardTypes.contains(type),
+    };
 
 /// The card types that hold cards of their own under `cards`.
 const holderCardTypes = {

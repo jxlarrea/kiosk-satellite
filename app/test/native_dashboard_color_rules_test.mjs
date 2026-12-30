@@ -203,3 +203,50 @@ test('visibility conditions keep their hint and name their entity', async () => 
   assert.equal(fields[0].placeholder, undefined);
   assert.equal(asked.length, 0);
 });
+
+test('flash and flash speed edit, preserve custom ms and clear cleanly', async () => {
+  const { colorRules } = load();
+  const sent = [];
+  // Initially off: Flash dropdown shows, Flash speed is hidden.
+  let wrap = colorRules(colorsRow([closed]), {}, (v) => sent.push(plain(v)));
+  await settle();
+  let box = all(wrap).filter((n) => n.className.includes('nds-color-rule'))[0];
+  let titles = all(box).filter((n) => n.className === 'nds-row-title').map((n) => n.textContent);
+  assert.ok(titles.includes('nativeDashboardsFlash'));
+  assert.ok(!titles.includes('nativeDashboardsFlashSpeed'));
+
+  let selects = all(box).filter((n) => n.tag === 'select');
+  assert.equal(selects[0].value, '');
+  selects[0].value = 'pulse';
+  await selects[0].fire('change');
+  const pulsed = sent.pop();
+  assert.deepEqual(pulsed, [{ ...closed, flash: 'pulse' }]);
+
+  // Once Flash is active, Flash speed shows defaulting to normal.
+  wrap = colorRules(colorsRow(pulsed), {}, (v) => sent.push(plain(v)));
+  await settle();
+  box = all(wrap).filter((n) => n.className.includes('nds-color-rule'))[0];
+  titles = all(box).filter((n) => n.className === 'nds-row-title').map((n) => n.textContent);
+  assert.ok(titles.includes('nativeDashboardsFlashSpeed'));
+  selects = all(box).filter((n) => n.tag === 'select');
+  assert.equal(selects[0].value, 'pulse');
+  assert.equal(selects[1].value, 'normal');
+
+  selects[1].value = 'fast';
+  await selects[1].fire('change');
+  const fast = sent.pop();
+  assert.deepEqual(fast, [{ ...closed, flash: 'pulse', flash_speed: 'fast' }]);
+
+  // Handwritten millisecond speed stays in the dropdown and round-trips as a number.
+  wrap = colorRules(colorsRow([{ ...closed, flash: 'blink', flash_speed: 750 }]), {}, (v) => sent.push(plain(v)));
+  await settle();
+  box = all(wrap).filter((n) => n.className.includes('nds-color-rule'))[0];
+  selects = all(box).filter((n) => n.tag === 'select');
+  assert.equal(selects[0].value, 'blink');
+  assert.equal(selects[1].value, '750');
+
+  // Turning Flash off drops both flash and flash_speed.
+  selects[0].value = '';
+  await selects[0].fire('change');
+  assert.deepEqual(sent.pop(), [closed]);
+});
