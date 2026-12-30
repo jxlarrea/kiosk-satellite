@@ -15,6 +15,7 @@ import '../../l10n/generated/setting_option_ids.dart';
 import '../../l10n/generated/ui_strings.dart';
 import '../camera/models.dart' show encodeCameraViewIds;
 import '../device/screen_capture.dart';
+import '../kiosk/kiosk_link.dart';
 import '../settings/definitions.dart' as defs;
 import '../settings/settings_manager.dart';
 import 'photo_metadata.dart';
@@ -3161,6 +3162,17 @@ class ScreensaverManager extends Manager with WidgetsBindingObserver {
     _dashboardShown = null;
     if (page) {
       await commands.execute('leaveScreensaver', {'nowPlaying': nowPlaying});
+    }
+    if (nowPlaying &&
+        _settings.get(defs.sendspinFullscreenReturn) == 'custom') {
+      final chosen = _settings.get(defs.sendspinFullscreenReturnView).trim();
+      final link = chosen.isEmpty ? null : kioskLinkAction(chosen);
+      if (link?['type'] == 'native_dashboard') {
+        await commands.execute('openNativeDashboard', {
+          'path': link!['path'],
+          if (link['view'] is String) 'view': link['view'],
+        });
+      }
     }
     dashboardShowing.value = false;
     _setView(null);

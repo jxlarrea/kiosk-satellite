@@ -622,6 +622,7 @@
   "nativeDashboardsDashboardSettings": "Ustawienia pulpitu",
   "nativeDashboardsReturnToView": "Powrót do widoku",
   "nativeDashboardsReturnWhenIdle": "Powrót po bezczynności",
+  "nativeDashboardsDefaultView": "Widok domyślny",
   "nativeDashboardsReturnWhenIdleHint": "Po okresie bezczynności wraca do wybranego widoku.",
   "nativeDashboardsReturnAfter": "Powrót po",
   "nativeDashboardsCloseButton": "Przycisk zamykania",

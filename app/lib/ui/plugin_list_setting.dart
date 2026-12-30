@@ -1266,6 +1266,7 @@ class _PluginRowEditorState extends State<_PluginRowEditor> {
                             container: container,
                             title: title,
                             selected: text,
+                            native: true,
                           );
                           if (picked != null) set(picked);
                         },

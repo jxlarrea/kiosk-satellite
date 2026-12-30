@@ -732,7 +732,7 @@ function settingRow(plugin, setting, value, save) {
     if (setting.type === 'icon') {
       field = iconField({ value: current, title: setting.title, onPick: (picked) => save(setting.key, picked, field.el) });
     } else if (setting.type === 'dashboard') {
-      field = dashboardField({ value: current, title: setting.title, onPick: (path) => save(setting.key, path, field.el) });
+      field = dashboardField({ value: current, title: setting.title, native: true, onPick: (path) => save(setting.key, path, field.el) });
     } else {
       const spec = cameraViewSpec();
       let picked = current;

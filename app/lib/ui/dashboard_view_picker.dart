@@ -152,11 +152,55 @@ abstract final class DashboardCatalog {
   static Future<List<HaDashboard>?> load(AppContainer c) =>
       _pending ??= _load(c).whenComplete(() => _pending = null);
 
+  /// The kiosk's stored native dashboards as [HaDashboard] entries, sorted by
+  /// title, so native views resolve synchronously even before
+  /// `haListDashboards` answers or while Home Assistant is not configured.
+  static List<HaDashboard> localNatives(AppContainer c) {
+    final stored = c.nativeDashboards.dashboards.value.values.toList()
+      ..sort((a, b) => a.title.toLowerCase().compareTo(b.title.toLowerCase()));
+    return [
+      for (final d in stored)
+        HaDashboard(
+          path: 'ks://dashboard/${d.path}',
+          title: d.title,
+          icon: d.icon,
+          native: true,
+          views: [
+            for (final v in d.views)
+              HaView(title: v.title, route: v.path, icon: v.icon),
+          ],
+        ),
+    ];
+  }
+
+  /// [list] with live [localNatives] merged in when [c] holds stored native
+  /// dashboards in memory. Leaves stubbed lists untouched when [c] has none.
+  static List<HaDashboard>? withLocalNatives(
+    AppContainer c,
+    List<HaDashboard>? list,
+  ) {
+    if (c.nativeDashboards.dashboards.value.isEmpty) return list;
+    final locals = localNatives(c);
+    if (list == null) return locals;
+    return [
+      ...locals,
+      for (final d in list)
+        if (!d.native) d,
+    ];
+  }
+
   static Future<List<HaDashboard>?> _load(AppContainer c) async {
     // Through the commands the remote admin also uses, so both surfaces
     // read the same lists.
     final listed = await c.commands.execute('haListDashboards', const {});
-    if (!listed.ok || listed.data is! List) return null;
+    if (!listed.ok || listed.data is! List) {
+      if (c.nativeDashboards.dashboards.value.isNotEmpty) {
+        final locals = localNatives(c);
+        current.value = locals;
+        return locals;
+      }
+      return null;
+    }
     final dashboards = [
       for (final d in listed.data as List)
         if (d is Map) Map<String, Object?>.from(d),
@@ -345,7 +389,12 @@ class DashboardPicker extends StatefulWidget {
 }
 
 class _DashboardPickerState extends State<DashboardPicker> {
-  late List<HaDashboard>? _list = _shown(DashboardCatalog.current.value);
+  late List<HaDashboard>? _list = _shown(
+    DashboardCatalog.withLocalNatives(
+      widget.container,
+      DashboardCatalog.current.value,
+    ),
+  );
 
   /// [list] without native dashboards, unless this picker takes them, or
   /// with them alone when it takes nothing else.
@@ -409,8 +458,9 @@ class _DashboardPickerState extends State<DashboardPicker> {
         _failed = _list == null;
         return;
       }
-      _list = _shown(list);
-      _openOn(list);
+      final merged = DashboardCatalog.withLocalNatives(widget.container, list)!;
+      _list = _shown(merged);
+      _openOn(_list!);
     });
   }
 
@@ -1697,11 +1747,19 @@ class DashboardField extends StatefulWidget {
   final String? placeholder;
 
   /// Whether [value] names nothing in the loaded dashboards.
-  static bool isMissing(String value) {
+  static bool isMissing(String value, {AppContainer? container}) {
+    if (value.isEmpty) return false;
+    if (container != null &&
+        value.startsWith('ks://dashboard/') &&
+        container.nativeDashboards.dashboards.value.isNotEmpty) {
+      return DashboardCatalog.match(
+            DashboardCatalog.localNatives(container),
+            value,
+          ) ==
+          null;
+    }
     final list = DashboardCatalog.current.value;
-    return value.isNotEmpty &&
-        list != null &&
-        DashboardCatalog.match(list, value) == null;
+    return list != null && DashboardCatalog.match(list, value) == null;
   }
 
   @override
@@ -1719,15 +1777,25 @@ class _DashboardFieldState extends State<DashboardField> {
 
   @override
   Widget build(BuildContext context) {
-    return ValueListenableBuilder<List<HaDashboard>?>(
-      valueListenable: DashboardCatalog.current,
-      builder: (context, list, _) {
+    return ListenableBuilder(
+      listenable: Listenable.merge([
+        DashboardCatalog.current,
+        widget.container.nativeDashboards.dashboards,
+      ]),
+      builder: (context, _) {
+        final list = DashboardCatalog.current.value;
         final scheme = Theme.of(context).colorScheme;
         final value = widget.value;
-        final match = list == null || value.isEmpty
+        final effectiveList = value.startsWith('ks://dashboard/')
+            ? DashboardCatalog.withLocalNatives(widget.container, list)
+            : list;
+        final match = effectiveList == null || value.isEmpty
             ? null
-            : DashboardCatalog.match(list, value);
-        final missing = value.isNotEmpty && list != null && match == null;
+            : DashboardCatalog.match(effectiveList, value);
+        final missing = DashboardField.isMissing(
+          value,
+          container: widget.container,
+        );
         Widget content;
         if (value.isEmpty) {
           content = Row(
@@ -1882,11 +1950,14 @@ class DashboardViewRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ValueListenableBuilder<List<HaDashboard>?>(
-      valueListenable: DashboardCatalog.current,
-      builder: (context, _, _) {
+    return ListenableBuilder(
+      listenable: Listenable.merge([
+        DashboardCatalog.current,
+        container.nativeDashboards.dashboards,
+      ]),
+      builder: (context, _) {
         final error = Theme.of(context).colorScheme.error;
-        final missing = DashboardField.isMissing(value);
+        final missing = DashboardField.isMissing(value, container: container);
         final field = DashboardField(
           container: container,
           value: value,

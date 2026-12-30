@@ -612,8 +612,13 @@ export function settingRow(s) {
       value: current(),
       title: s.title,
       onPick: (path) => save(path),
-      // The Native Dashboard screensaver takes a native dashboard alone.
-      ...(s.key === 'screensaver.native_dashboard' ? { native: 'only' } : {}),
+      // The Native Dashboard screensaver takes a native dashboard alone; Now
+      // Playing's chosen view takes either Home Assistant or native views.
+      ...(s.key === 'screensaver.native_dashboard'
+        ? { native: 'only' }
+        : s.key === 'sendspin.fullscreen_return_view'
+          ? { native: true }
+          : {}),
     });
     field.el.addEventListener('dp-painted', (e) => { missing.hidden = !e.detail.missing; });
     // Once more now that someone listens: the first paint went unheard.

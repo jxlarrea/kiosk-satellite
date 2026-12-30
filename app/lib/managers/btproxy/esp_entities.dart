@@ -4026,8 +4026,15 @@ class EspEntitySurface {
       final center = layout.center;
       if (center.isNative || (center.isDashboard && center.path.isNotEmpty)) {
         final link = kioskLinkAction(path);
-        final nextCenter = link?['type'] == 'native_dashboard'
-            ? CompassView('native_dashboard', path: '${link!['path']}')
+        final nativeTarget = link?['type'] == 'native_dashboard'
+            ? [
+                '${link!['path']}',
+                if (link['view'] is String && '${link['view']}'.isNotEmpty)
+                  '${link['view']}',
+              ].join('/')
+            : null;
+        final nextCenter = nativeTarget != null
+            ? CompassView('native_dashboard', path: nativeTarget)
             : CompassView('dashboard', path: path);
         final next = CompassLayout(
           center: nextCenter,

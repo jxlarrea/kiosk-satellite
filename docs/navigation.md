@@ -21,7 +21,7 @@ While a swipe is in motion, the view shrinks to show the views around it and the
 | View | Also needs |
 | --- | --- |
 | Home Assistant dashboard | Any view, a [Custom Page](custom-pages.md) or an app page, picked in the dashboard picker. Add as many as the layout has room for. |
-| Native dashboard | A [native dashboard](native-dashboards.md), picked in the dashboard picker. |
+| Native dashboard | Any view of a [native dashboard](native-dashboards.md), picked in the dashboard picker. Add as many distinct views as the layout has room for. |
 | Quick Controls | Nothing. |
 | Music Library | A [Music Library](music-library.md) source set up. |
 | Calendar | Nothing. |

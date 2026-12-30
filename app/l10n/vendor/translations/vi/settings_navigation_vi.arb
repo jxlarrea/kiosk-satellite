@@ -622,6 +622,7 @@
   "nativeDashboardsDashboardSettings": "Cài đặt bảng điều khiển",
   "nativeDashboardsReturnToView": "Quay về chế độ xem",
   "nativeDashboardsReturnWhenIdle": "Quay về khi không hoạt động",
+  "nativeDashboardsDefaultView": "Chế độ xem mặc định",
   "nativeDashboardsReturnWhenIdleHint": "Quay về chế độ xem đã chọn sau một khoảng thời gian không hoạt động.",
   "nativeDashboardsReturnAfter": "Quay về sau",
   "nativeDashboardsCloseButton": "Nút đóng",

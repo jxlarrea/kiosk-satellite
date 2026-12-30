@@ -916,13 +916,17 @@ void main() {
         await build();
         await settings.set(defs.haToken, 'tkn');
         await settings.set(defs.kioskPin, '1234');
-        final base = const SyncProfile(categories: {'Kiosk', 'Home Assistant'});
+        final base = const SyncProfile(
+          categories: {'Kiosk', 'Home Assistant', 'Navigation'},
+        );
         final pushed = fleet.profileSettings(base);
         expect(pushed.keys, contains('kiosk.pin'));
         expect(pushed.keys, contains('kiosk.enabled'));
         expect(pushed.keys, contains('ha.url'));
+        expect(pushed.keys, contains('nav.compass_trigger'));
         expect(pushed.keys, isNot(contains('ha.token')));
         expect(pushed.keys, isNot(contains('browser.start_url')));
+        expect(pushed.keys, isNot(contains('nav.compass_layout')));
         expect(pushed.keys, isNot(contains('screensaver.mode')));
         expect(pushed.keys, isNot(contains('device.name')));
         final withCreds = fleet.profileSettings(
@@ -933,6 +937,7 @@ void main() {
           ),
         );
         expect(withCreds['ha.token'], 'tkn');
+        expect(withCreds.keys, contains('nav.compass_layout'));
         // Picked one by one: the other two stay with the kiosk.
         expect(withCreds.keys, isNot(contains('sendspin.ma_token')));
         expect(withCreds.keys, isNot(contains('screensaver.immich_api_key')));

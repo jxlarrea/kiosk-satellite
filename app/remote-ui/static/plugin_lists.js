@@ -817,7 +817,7 @@ function fieldControl(field, values, fields, { refresh, rerender, openEntry, plu
     }
     case 'dashboard': {
       control = el('div', 'plugin-dashboard-field');
-      const picker = dashboardField({ value, title: field.title, onPick: (path) => { set(path); paintClear(); } });
+      const picker = dashboardField({ value, title: field.title, native: true, onPick: (path) => { set(path); paintClear(); } });
       // The dashboard picker has no Clear of its own.
       const clear = iconButton(t('commonClear'), 'M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z');
       const paintClear = () => { clear.hidden = field.required === true || !values[field.key]; };

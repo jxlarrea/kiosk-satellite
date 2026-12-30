@@ -15,6 +15,7 @@ import '../../core/events.dart';
 import '../../core/json_worker.dart';
 import '../../core/manager.dart';
 import '../browser/rotation_fade_script.dart';
+import '../kiosk/kiosk_link.dart';
 import '../settings/definitions.dart' as defs;
 import '../settings/settings_manager.dart';
 import '../voice/ha_socket.dart';
@@ -466,7 +467,20 @@ class HomeAssistantManager extends Manager {
                 'button, when the kiosk has no dashboard page to move',
           },
           handler: (p) async {
-            final path = normalizeViewPath('${p['path'] ?? ''}');
+            final rawPath = '${p['path'] ?? ''}'.trim();
+            final link = rawPath.isEmpty ? null : kioskLinkAction(rawPath);
+            if (link?['type'] == 'native_dashboard') {
+              await commands.execute('stopScreensaver', const {});
+              await commands.execute('hideCameraView', const {});
+              final opened = await commands.execute('openNativeDashboard', {
+                'path': link!['path'],
+                if (link['view'] is String) 'view': link['view'],
+              });
+              return opened.ok
+                  ? const CommandResult.ok('navigated')
+                  : CommandResult.fail(opened.error ?? 'no such dashboard');
+            }
+            final path = normalizeViewPath(rawPath);
             if (path.isEmpty) return const CommandResult.fail('no path');
             if (!configured) {
               return const CommandResult.fail('Home Assistant not configured');
@@ -1235,10 +1249,9 @@ class HomeAssistantManager extends Manager {
       case 'last':
         return _saverStartPath;
       case 'custom':
-        final view = _settings
-            .get(defs.sendspinFullscreenReturnView)
-            .trim()
-            .replaceAll(RegExp(r'^/+|/+$'), '');
+        final raw = _settings.get(defs.sendspinFullscreenReturnView).trim();
+        if (kioskLinkAction(raw)?['type'] == 'native_dashboard') return null;
+        final view = raw.replaceAll(RegExp(r'^/+|/+$'), '');
         return view.isEmpty ? null : view;
       default:
         return null;

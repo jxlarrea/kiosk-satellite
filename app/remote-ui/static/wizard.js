@@ -1046,10 +1046,10 @@ export function wizardSteps() {
         chosen['voice.enabled'] = true;
       }
       if (!isHeadless() && wizard.dashboardPath?.startsWith('ks://dashboard/')) {
-        const nativeSlug = wizard.dashboardPath.slice('ks://dashboard/'.length).split('/')[0]?.trim();
-        if (nativeSlug) {
+        const nativeTarget = wizard.dashboardPath.slice('ks://dashboard/'.length).replace(/^\/+|\/+$/g, '').trim();
+        if (nativeTarget) {
           chosen['nav.compass_layout'] = JSON.stringify({
-            center: { kind: 'native_dashboard', path: nativeSlug },
+            center: { kind: 'native_dashboard', path: nativeTarget },
             left: [{ kind: 'menu' }],
           });
         }

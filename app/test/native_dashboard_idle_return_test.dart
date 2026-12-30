@@ -313,6 +313,32 @@ void main() {
     await _idle();
     expect(manager.viewPath.value, 'lights');
   });
+
+  test('default view idle_return returns each kiosk to the view it opened on', () async {
+    final manager = await start();
+    final shared = {
+      ..._doc('wall', back: null),
+      'idle_return': {'seconds': 5},
+    };
+    await manager.put(shared);
+
+    // Compass slot configured on the energy view returns to energy after
+    // navigating elsewhere on the same shared dashboard.
+    manager.compassPath.value = 'wall';
+    manager.compassViewPath.value = 'energy';
+    manager.open('wall', view: 'energy');
+    expect(manager.viewPath.value, 'energy');
+    manager.open('wall', view: 'lights');
+    expect(manager.viewPath.value, 'lights');
+    await _idle();
+    expect(manager.viewPath.value, 'energy');
+
+    // Another kiosk with Compass configured on lights returns to lights.
+    manager.compassViewPath.value = 'lights';
+    manager.open('wall', view: 'home');
+    await _idle();
+    expect(manager.viewPath.value, 'lights');
+  });
 }
 
 class _FakeSocket extends DashboardHaSocket {

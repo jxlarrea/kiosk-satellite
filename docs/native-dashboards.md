@@ -944,13 +944,14 @@ A view takes the same conditions in **View settings**. While they are not met, N
 
 **View order** lists the views of a dashboard with more than one. Drag a view to change the order of the views.
 
-**Return to view** takes the dashboard back to one of its views after no one has used it for a while, such as from **Energy** back to **Home** on a wall panel. Turn on **Return when idle**, pick the **View** and set **Return after**, from 10 seconds. It starts with the first view and 120 seconds.
+**Return to view** takes the dashboard back to a view after no one has used it for a while, such as from **Energy** back to **Kitchen** on a kitchen wall panel. Turn on **Return when idle**, pick the **View** and set **Return after**, from 10 seconds. It starts with **Default view** and 120 seconds.
 
+- **Default view** returns each kiosk to the view that kiosk opened the dashboard on (such as the view picked for its Compass slot or personal dashboard, or the dashboard's first visible view when none was specified). In a fleet that shares one dashboard across several rooms, each kiosk returns to its own room's view.
 - Each dashboard has its own setting. A dashboard opened over another one follows its own and stays open.
 - The time starts again with every touch and every change of view. It waits during a voice turn, while a camera view is open, in **Hold mode** and while the dashboard is edited.
 - More info and popups left open close when the dashboard goes back.
 - The countdown keeps running while the screensaver is up and returns the dashboard to its chosen view behind the screensaver once the time runs out, so that view is shown on wake. Dismissing the screensaver before then leaves the dashboard where it was. With Now Playing's **After dismissing** set to **Last view**, a session that ends on Now Playing keeps the view that was up when the screensaver started.
-- The view is kept by its path, so it stays the same view when the views change places. Removing that view turns **Return when idle** off, and so does replacing the dashboard from a file that does not have it. Turned on again, it starts with the first view.
+- An explicit view is kept by its path, so it stays the same view when the views change places. Removing that view turns **Return when idle** off, and so does replacing the dashboard from a file that does not have it. **Default view** stays on when views are added, reordered or removed.
 - A view whose [visibility](#visibility) conditions are not met still opens, as it does from a link that names it.
 
 **Close button** has **Show close button**, which is on to begin with. Turn it off to leave out the X in the top right corner of the dashboard when it is opened over another page. Use it when the dashboard has a button of its own that goes back, such as one that sets the kiosk's **Dashboard view** select in Home Assistant.
@@ -1002,7 +1003,7 @@ A view takes the same conditions in **View settings**. While they are not met, N
 - **Refresh image** applies only to the image under User Interface.
 - If the image cannot be loaded, the skin's own background shows.
 
-In a dashboard's file the return setting is `idle_return`, with the view's path as `view` and the time as `seconds`. The background is `background` on the dashboard or on a view, with `type` (`skin`, `color`, `gradient` or `image`) and its `color`, `gradient` or `image`. The dashboard's own skin is `skin`: `default`, `glass`, `notebook`, `wood`, `linen` or a plugin's skin as `plugin:` followed by the plugin's id, `/` and the skin's key.
+In a dashboard's file the return setting is `idle_return`, with the time as `seconds` and an optional view path as `view` (omitted for **Default view**). The background is `background` on the dashboard or on a view, with `type` (`skin`, `color`, `gradient` or `image`) and its `color`, `gradient` or `image`. The dashboard's own skin is `skin`: `default`, `glass`, `notebook`, `wood`, `linen` or a plugin's skin as `plugin:` followed by the plugin's id, `/` and the skin's key.
 
 ### Docks
 

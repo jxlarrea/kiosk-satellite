@@ -1199,12 +1199,12 @@ void main() {
       },
     );
 
-    test('loadStartUrl opens a native Compass home dashboard', () async {
+    test('loadStartUrl opens a native Compass home dashboard view', () async {
       SharedPreferences.setMockInitialValues({
         'ks.ha.url': 'http://ha.test:8123',
         'ks.browser.start_url': 'http://ha.test:8123/lovelace/home',
         'ks.nav.compass_layout': jsonEncode({
-          'center': {'kind': 'native_dashboard', 'path': 'wall'},
+          'center': {'kind': 'native_dashboard', 'path': 'wall/lights'},
         }),
       });
       final c = AppContainer();
@@ -1212,12 +1212,14 @@ void main() {
       await c.users.init();
       await c.browser.init();
       String? openedPath;
+      String? openedView;
       c.commands.register(
         Command(
           name: 'openNativeDashboard',
           description: 'open native dashboard',
           handler: (p) async {
             openedPath = '${p['path']}';
+            openedView = p['view'] as String?;
             return const CommandResult.ok();
           },
         ),
@@ -1225,9 +1227,88 @@ void main() {
       final r = await c.commands.execute('loadStartUrl', const {});
       expect(r.ok, isTrue);
       expect(openedPath, 'wall');
+      expect(openedView, 'lights');
       await c.browser.dispose();
       await c.users.dispose();
       await c.settings.dispose();
     });
+
+    test(
+      'Compass opens a chosen native dashboard view, switches between views '
+      'of the same native dashboard and handles haNavigate ks://dashboard links',
+      () {
+        withCompass(
+          {
+            'center': {'kind': 'native_dashboard', 'path': 'wall/lights'},
+            'right': [
+              {'kind': 'native_dashboard', 'path': 'wall/home'},
+            ],
+            'up': [
+              {'kind': 'calendar'},
+            ],
+          },
+          (async, c, compass) {
+            async.elapse(const Duration(milliseconds: 200));
+
+            // Starts on the chosen lights view rather than wall's first view.
+            expect(c.effectiveStartUrl, 'ks://dashboard/wall/lights');
+            expect(compass.current.value, CompassSlot.center);
+            expect(c.nativeDashboards.current.value?.path, 'wall');
+            expect(c.nativeDashboards.viewPath.value, 'lights');
+            expect(c.nativeDashboards.compassPath.value, 'wall');
+            expect(c.nativeDashboards.compassViewPath.value, 'lights');
+
+            // Swiping to the right slot switches the same native dashboard to home.
+            unawaited(compass.show(right));
+            async.elapse(const Duration(milliseconds: 200));
+            expect(compass.current.value, right);
+            expect(c.nativeDashboards.current.value?.path, 'wall');
+            expect(c.nativeDashboards.viewPath.value, 'home');
+            expect(c.nativeDashboards.compassViewPath.value, 'home');
+
+            // Swiping back to center returns to lights.
+            unawaited(compass.show(CompassSlot.center));
+            async.elapse(const Duration(milliseconds: 200));
+            expect(compass.current.value, CompassSlot.center);
+            expect(c.nativeDashboards.viewPath.value, 'lights');
+
+            // From Calendar, haNavigate with a ks://dashboard/<path>/<view>
+            // link closes Calendar and lands on the matching Compass slot.
+            unawaited(compass.show(up));
+            async.elapse(const Duration(milliseconds: 200));
+            expect(compass.current.value, up);
+            expect(c.calendar.visible.value, isTrue);
+
+            CommandResult? navResult;
+            () async {
+              await c.homeAssistant.init();
+              c.commands.register(
+                Command(
+                  name: 'openNativeDashboard',
+                  description: 'openNativeDashboard',
+                  handler: (p) async => c.nativeDashboards.open(
+                        '${p['path']}',
+                        view: p['view'] as String?,
+                      )
+                      ? const CommandResult.ok()
+                      : const CommandResult.fail('no such dashboard'),
+                ),
+              );
+              navResult = await c.commands.execute('haNavigate', {
+                'path': 'ks://dashboard/wall/home',
+              });
+            }();
+            async.elapse(const Duration(milliseconds: 500));
+            expect(navResult?.ok, isTrue);
+            expect(navResult?.data, 'navigated');
+            expect(c.calendar.visible.value, isFalse);
+            expect(compass.current.value, right);
+            expect(c.nativeDashboards.current.value?.path, 'wall');
+            expect(c.nativeDashboards.viewPath.value, 'home');
+            unawaited(c.homeAssistant.dispose());
+          },
+        );
+      },
+    );
   });
 }

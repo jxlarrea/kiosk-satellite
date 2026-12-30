@@ -15,7 +15,7 @@ The app sets `schema`, `id` and `path`. They are not shown in the editor.
 | `theme` | text or object |
 | `views` | list of [views](#view) |
 | `docks` | list of [docks](#dock) |
-| `idle_return` | object. Needs `view`. |
+| `idle_return` | object |
 | `idle_return.view` | text |
 | `idle_return.seconds` | number, 10 to 86400 |
 | `close_button` | `true` or `false` |

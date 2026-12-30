@@ -242,12 +242,69 @@ void main() {
       );
       await tester.tap(find.text('open'));
       await tester.pumpAndSettle();
-      // The list starts on the dashboard the kiosk has. That is the one
-      // Replace saves.
-      expect(find.text('Stock Pot'), findsOneWidget);
+      // The field starts on the first view of the dashboard the kiosk has.
+      // That is the one Replace saves.
+      expect(find.textContaining('Stock Pot'), findsOneWidget);
       await tester.tap(find.widgetWithText(FilledButton, 'Replace'));
       await tester.pumpAndSettle();
-      expect(picked, const CompassView('native_dashboard', path: 'stock-pot'));
+      expect(
+        picked,
+        const CompassView('native_dashboard', path: 'stock-pot/home'),
+      );
+    });
+
+    testWidgets('picks a specific view within a native dashboard', (
+      tester,
+    ) async {
+      final container = await boot(tester, const Size(1200, 1200));
+      container.nativeDashboards.dashboards.value = {
+        'house': NativeDashboard.fromJson(const {
+          'schema': 1,
+          'id': 'house',
+          'path': 'house',
+          'title': 'House',
+          'views': [
+            {'path': 'living', 'title': 'Living Room', 'sections': []},
+            {'path': 'kitchen', 'title': 'Kitchen', 'sections': []},
+          ],
+        }),
+      };
+      CompassView? picked;
+      await tester.pumpWidget(
+        app(
+          Builder(
+            builder: (context) => TextButton(
+              onPressed: () async {
+                picked = await showCompassViewDialog(
+                  context,
+                  container: container,
+                  layout: const CompassLayout(
+                    center: CompassView(
+                      'native_dashboard',
+                      path: 'house/living',
+                    ),
+                  ),
+                  title: 'Add a view on the right',
+                  confirm: 'Add',
+                );
+              },
+              child: const Text('open'),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Native dashboard'));
+      await tester.pumpAndSettle();
+      // Living Room is already in the center, so it starts on Kitchen.
+      expect(find.textContaining('Kitchen'), findsOneWidget);
+      await tester.tap(find.widgetWithText(FilledButton, 'Add'));
+      await tester.pumpAndSettle();
+      expect(
+        picked,
+        const CompassView('native_dashboard', path: 'house/kitchen'),
+      );
     });
 
     testWidgets('another dashboard view goes in next to the first', (

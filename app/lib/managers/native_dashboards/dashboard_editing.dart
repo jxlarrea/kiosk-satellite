@@ -531,11 +531,14 @@ Map<String, Object?>? removeView(Map<String, Object?> doc, int view) {
 
 /// [doc] without an `idle_return` that names a view the dashboard does not
 /// have, as after that view was removed or the views were replaced from a
-/// file. Return when idle is then off and starts from the first view when
-/// turned on again. [doc] itself when there is nothing to drop.
+/// file. An `idle_return` set to the kiosk's default view (no `view` key)
+/// stays. [doc] itself when there is nothing to drop.
 Map<String, Object?> withoutLostIdleReturn(Map<String, Object?> doc) {
   final back = doc['idle_return'];
   if (back == null) return doc;
+  if (back is Map && (!back.containsKey('view') || back['view'] == null)) {
+    return doc;
+  }
   final views = doc['views'];
   final there =
       back is Map &&
@@ -547,8 +550,9 @@ Map<String, Object?> withoutLostIdleReturn(Map<String, Object?> doc) {
   return there ? doc : ({...doc}..remove('idle_return'));
 }
 
-/// [doc] going back to the view at [path] after [seconds] with no one
-/// using it (`idle_return`), or staying where it is when [path] is null.
+/// [doc] going back to the view at [path] (or the kiosk's default view when
+/// [path] is empty) after [seconds] with no one using it (`idle_return`), or
+/// staying where it is when [path] is null.
 Map<String, Object?> withIdleReturn(
   Map<String, Object?> doc,
   String? path, {
@@ -559,7 +563,7 @@ Map<String, Object?> withIdleReturn(
     next.remove('idle_return');
   } else {
     next['idle_return'] = {
-      'view': path,
+      if (path.isNotEmpty) 'view': path,
       'seconds': seconds.clamp(idleReturnLeast, idleReturnMost),
     };
   }

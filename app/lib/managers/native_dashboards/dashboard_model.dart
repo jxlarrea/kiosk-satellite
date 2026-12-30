@@ -253,15 +253,19 @@ class NativeDashboard {
   DashboardView view(String? path) =>
       views.firstWhere((v) => v.path == path, orElse: () => views.first);
 
-  /// The view the dashboard goes back to when no one uses it and after how
-  /// many seconds, from its `idle_return` (`view` and `seconds`). Null
-  /// when it has none or the view it names is not one of its views, and
-  /// the dashboard then stays on the view it is on.
-  ({String view, int seconds})? get idleReturn {
+  /// The view the dashboard goes back to when no one uses it (`null` for the
+  /// view this kiosk opened the dashboard on) and after how many seconds, from
+  /// its `idle_return` (`view` and `seconds`). Null when `idle_return` is off
+  /// or explicitly names a view that is not one of its views, in which case
+  /// the dashboard stays on the view it is on.
+  ({String? view, int seconds})? get idleReturn {
     final raw = this.raw['idle_return'];
     if (raw is! Map) return null;
+    final hasView = raw.containsKey('view') && raw['view'] != null;
     final view = _string(raw['view']);
-    if (view == null || !views.any((v) => v.path == view)) return null;
+    if (hasView && (view == null || !views.any((v) => v.path == view))) {
+      return null;
+    }
     final seconds = raw['seconds'];
     return (
       view: view,

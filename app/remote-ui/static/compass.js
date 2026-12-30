@@ -161,11 +161,38 @@ function nativeDashboards() {
   return nativeList || [];
 }
 
-// Whether the native dashboard at `path` is placed, in another place than
-// the view being replaced.
+function nativeCatalogEntries() {
+  const cached = typeof cachedDashboards === 'function' ? (cachedDashboards() || []).filter((d) => d.native) : [];
+  if (cached.length) {
+    return cached.map((d) => ({
+      path: String(d.path || '').replace(/^ks:\/\/dashboard\//, ''),
+      title: d.title,
+      views: Array.isArray(d.views) ? d.views : [],
+    }));
+  }
+  return nativeDashboards().map((d) => ({
+    path: d.path,
+    title: d.title,
+    views: Array.isArray(d.viewPaths) ? d.viewPaths.map((route) => ({ route, title: route })) : [],
+  }));
+}
+
+function canonicalNativePath(path) {
+  if (!path) return '';
+  if (path.includes('/')) return path;
+  const d = nativeCatalogEntries().find((x) => x.path === path);
+  const first = d?.views?.[0]?.route;
+  return first ? `${path}/${first}` : path;
+}
+
+// Whether the native dashboard view at `path` is placed, in another place
+// than the view being replaced.
 function nativeTaken(l, path, replacing) {
-  return allViews(l).some((v) => v.kind === 'native_dashboard' && v.path === path
-    && !(replacing && replacing.kind === 'native_dashboard' && replacing.path === v.path));
+  const want = canonicalNativePath(path);
+  if (!want) return false;
+  return allViews(l).some((v) => v.kind === 'native_dashboard'
+    && !(replacing && replacing.kind === 'native_dashboard' && replacing.path === v.path)
+    && canonicalNativePath(v.path) === want);
 }
 
 let pluginViewList = null;
@@ -214,8 +241,18 @@ function viewLabel(v) {
     case 'camera': return cameraViews().find((c) => c.id === v.id)?.name || t('drawerCameraView', {}, 'Camera View');
     case 'app_launcher': return t('compassAppLauncher', {}, 'App Launcher');
     case 'intercom': return t('drawerIntercom', {}, 'Intercom');
-    case 'native_dashboard': return nativeDashboards().find((d) => d.path === v.path)?.title
-      || t('compassKindNativeDashboard', {}, 'Native dashboard');
+    case 'native_dashboard': {
+      const m = typeof matchDashboard === 'function'
+        ? matchDashboard(typeof cachedDashboards === 'function' ? cachedDashboards() : null, `ks://dashboard/${v.path}`)
+        : null;
+      if (m) {
+        if (!v.path.includes('/') || !m.view || (m.dashboard.views || []).length < 2) return m.dashboard.title;
+        return m.view.title;
+      }
+      const slug = String(v.path || '').split('/')[0];
+      return nativeDashboards().find((d) => d.path === slug)?.title
+        || t('compassKindNativeDashboard', {}, 'Native dashboard');
+    }
     case 'plugin_view': {
       const found = pluginViews().find((p) => p.id === v.id);
       return found?.label || found?.title || t('compassKindPluginView', {}, 'Plugin view');
@@ -423,6 +460,9 @@ function pickView({ title, confirm, layout, replacing = null }) {
   return new Promise((resolve) => {
     if (!cameraList) loadCameraViews().then(() => paint());
     if (!nativeList) loadNativeDashboards().then(() => { native = startNative(); paint(); });
+    if (typeof cachedDashboards === 'function' && !cachedDashboards() && typeof loadDashboards === 'function') {
+      loadDashboards().then(() => { native = startNative(); paint(); }).catch(() => {});
+    }
     if (typeof loadPluginViews === 'function') {
       loadPluginViews().then(() => { pluginView = startPluginView(); paint(); });
     }
@@ -436,15 +476,41 @@ function pickView({ title, confirm, layout, replacing = null }) {
       return first ? (v?.route ? `${first.url_path}/${v.route}` : first.url_path || '') : '';
     };
     let path = defaultHaPath();
-    // The native dashboard: the one replaced while the kiosk still has it.
-    // Otherwise the first not placed yet. One that is gone is not in the
-    // list, so the list would show another one and the gone one would be
+    // The native dashboard view: the one replaced while the kiosk still has
+    // it. Otherwise the first view not placed yet. One that is gone is not in
+    // the list, so the list would show another one and the gone one would be
     // saved again (issue #1785).
+    const nativeEntries = () => (typeof nativeCatalogEntries === 'function'
+      ? nativeCatalogEntries()
+      : nativeDashboards().map((d) => ({ path: d.path, title: d.title, views: [] })));
+    const nativeOptions = () => {
+      const out = [];
+      for (const d of nativeEntries()) {
+        if (d.views && d.views.length) {
+          for (const v of d.views) out.push(`${d.path}/${v.route}`);
+        } else {
+          out.push(d.path);
+        }
+      }
+      return out;
+    };
+    const nativeExists = (target) => {
+      if (!target) return false;
+      const entries = nativeEntries();
+      const loaded = !!nativeList || (typeof cachedDashboards === 'function' && !!cachedDashboards());
+      if (!loaded) return true;
+      const [slug, view] = String(target).split('/');
+      const d = entries.find((x) => x.path === slug);
+      if (!d) return false;
+      if (!view || !(d.views && d.views.length)) return true;
+      return d.views.some((v) => v.route === view);
+    };
     const startNative = () => {
-      const list = nativeDashboards();
-      if (replacing?.kind === 'native_dashboard'
-        && (!nativeList || list.some((d) => d.path === replacing.path))) return replacing.path;
-      return (list.find((d) => !nativeTaken(layout, d.path, replacing)) || list[0])?.path || '';
+      if (replacing?.kind === 'native_dashboard' && nativeExists(replacing.path)) {
+        return replacing.path;
+      }
+      const opts = nativeOptions();
+      return opts.find((p) => !nativeTaken(layout, p, replacing)) || opts[0] || '';
     };
     let native = startNative();
     const startPluginView = () => {
@@ -525,15 +591,13 @@ function pickView({ title, confirm, layout, replacing = null }) {
         if (k === 'native_dashboard' && kind === 'native_dashboard') {
           const holder = document.createElement('div');
           holder.className = 'compass-kind-extra';
-          const select = document.createElement('select');
-          select.className = 'field';
-          for (const d of nativeDashboards()) {
-            const o = document.createElement('option');
-            o.value = d.path; o.textContent = d.title || d.path; o.selected = d.path === native;
-            select.appendChild(o);
-          }
-          select.addEventListener('change', () => { native = select.value; paint(); });
-          holder.appendChild(select);
+          const field = dashboardField({
+            value: native ? `ks://dashboard/${native}` : '',
+            title: kindLabel('native_dashboard'),
+            native: 'only',
+            onPick: (p) => { native = String(p || '').replace(/^ks:\/\/dashboard\//, ''); paint(); },
+          });
+          holder.appendChild(field.el);
           list.appendChild(holder);
         }
         if (k === 'camera' && kind === 'camera' && views.length > 1) {

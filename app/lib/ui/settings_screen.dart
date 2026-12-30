@@ -12733,6 +12733,7 @@ class SettingTile extends StatelessWidget implements ContinuesRow {
             title: def.localizedTitle(context),
             description: def.localizedDescription(context),
             value: c.settings.get(def as SettingDef<String>),
+            native: def.key == sendspinFullscreenReturnView.key,
             onPick: (path) async {
               await c.settings.setFromJson(def.key, path);
               onChanged();

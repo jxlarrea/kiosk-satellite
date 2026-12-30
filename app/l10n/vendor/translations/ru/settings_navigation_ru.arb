@@ -622,6 +622,7 @@
   "nativeDashboardsDashboardSettings": "Настройки панели",
   "nativeDashboardsReturnToView": "Возврат к виду",
   "nativeDashboardsReturnWhenIdle": "Возвращаться при бездействии",
+  "nativeDashboardsDefaultView": "Вид по умолчанию",
   "nativeDashboardsReturnWhenIdleHint": "Возвращаться к выбранному виду после периода бездействия.",
   "nativeDashboardsReturnAfter": "Возврат через",
   "nativeDashboardsCloseButton": "Кнопка закрытия",

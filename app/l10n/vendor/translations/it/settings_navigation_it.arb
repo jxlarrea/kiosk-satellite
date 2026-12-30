@@ -622,6 +622,7 @@
   "nativeDashboardsDashboardSettings": "Impostazioni della plancia",
   "nativeDashboardsReturnToView": "Torna a una vista",
   "nativeDashboardsReturnWhenIdle": "Torna dopo l'inattività",
+  "nativeDashboardsDefaultView": "Vista predefinita",
   "nativeDashboardsReturnWhenIdleHint": "Torna alla vista scelta dopo un periodo di inattività.",
   "nativeDashboardsReturnAfter": "Torna dopo",
   "nativeDashboardsCloseButton": "Pulsante di chiusura",

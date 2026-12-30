@@ -309,6 +309,10 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
   /// from the remote admin or a link, keeps its close button.
   final compassPath = ValueNotifier<String?>(null);
 
+  /// The explicit view path Compass configured for the native dashboard slot
+  /// in hand, or null when the slot opens on the dashboard's start view.
+  final compassViewPath = ValueNotifier<String?>(null);
+
   /// Paths of the native dashboards the active Compass layout holds, with
   /// the center dashboard first when the center is one. Empty in Classic.
   final compassKeptPaths = ValueNotifier<List<String>>(const []);
@@ -1381,6 +1385,11 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
     }
   }
 
+  /// The explicit view path `open()` was asked for when [current] took this
+  /// dashboard, so `idle_return` set to the default view knows where an
+  /// overlay dashboard opened.
+  String? _openedView;
+
   /// Shows [path] over the kiosk, on [view] or the view it starts on
   /// ([startView]). The start
   /// dashboard is already on screen under everything: it moves to [view]
@@ -1393,10 +1402,14 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
     if (home.value?.id == d.id) {
       if (current.value != null) {
         current.value = null;
+        _openedView = null;
         openedAt = null;
       }
       if (view != null) _show(d, view, homeViewPath);
       return true;
+    }
+    if (current.value?.id != d.id) {
+      _openedView = view;
     }
     if (!_keptViews.containsKey(d.id)) {
       openedAt = Stopwatch()..start();
@@ -1422,6 +1435,7 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
       );
     }
     current.value = null;
+    _openedView = null;
     closeMoreInfo();
     _closeViewPopup();
     answerConfirmation(false);
@@ -1485,6 +1499,8 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
       viewPath,
       home,
       homeViewPath,
+      compassPath,
+      compassViewPath,
       editor,
     ]) {
       n.addListener(onShownChanged);
@@ -1587,8 +1603,38 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
     });
   }
 
-  /// Takes the dashboard on screen to the view its `idle_return` names and
-  /// closes what was left open over it.
+  /// The view this kiosk opened [d] on, for an `idle_return` set to the
+  /// default view: the active Compass slot's view when [d] is that slot, else
+  /// the start link's view for the start dashboard, else the view an overlay
+  /// dashboard opened on, falling back to [startView].
+  String _defaultIdleView(NativeDashboard d, {required bool isHome}) {
+    if (!isHome && compassPath.value == d.path) {
+      final slotView = compassViewPath.value;
+      if (slotView != null && d.views.any((v) => v.path == slotView)) {
+        return slotView;
+      }
+      return startView(d).path;
+    }
+    if (isHome) {
+      final link = kioskLinkAction(_homeLink);
+      final homeView =
+          link?['type'] == 'native_dashboard' && '${link!['path']}' == d.path
+          ? link['view'] as String?
+          : null;
+      if (homeView != null && d.views.any((v) => v.path == homeView)) {
+        return homeView;
+      }
+      return startView(d).path;
+    }
+    final opened = _openedView;
+    if (opened != null && d.views.any((v) => v.path == opened)) {
+      return opened;
+    }
+    return startView(d).path;
+  }
+
+  /// Takes the dashboard on screen to the view its `idle_return` names (or
+  /// the view this kiosk opened it on) and closes what was left open over it.
   void _returnWhenIdle() {
     final shown = _onScreen;
     final back = shown?.dashboard.idleReturn;
@@ -1600,15 +1646,21 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
     } else {
       _idleReturnCloseOverlaysOnWake = true;
     }
-    if (shown.path.value == back.view) return;
+    final target =
+        back.view ??
+        _defaultIdleView(
+          shown.dashboard,
+          isHome: identical(shown.path, homeViewPath),
+        );
+    if (shown.path.value == target) return;
     if (_idleReturnScreensaver) _idleReturnMovedUnderSaver = true;
     log.info(
       name,
-      'idle: ${shown.dashboard.path} goes back to its view ${back.view}',
+      'idle: ${shown.dashboard.path} goes back to its view $target',
     );
     _idleReturnApplying = true;
     try {
-      _show(shown.dashboard, back.view, shown.path);
+      _show(shown.dashboard, target, shown.path);
     } finally {
       _idleReturnApplying = false;
     }
@@ -4361,6 +4413,7 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
     current.dispose();
     viewPath.dispose();
     compassPath.dispose();
+    compassViewPath.dispose();
     compassKeptPaths.dispose();
     home.dispose();
     homeViewPath.dispose();

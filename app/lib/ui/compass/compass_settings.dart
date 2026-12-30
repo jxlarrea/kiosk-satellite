@@ -589,44 +589,75 @@ class _CompassViewDialogState extends State<_CompassViewDialog> {
             compassCameraViews(c).firstOrNull?.id ??
             '');
 
-  /// The native dashboards, by name, for the native dashboard row.
-  List<({String path, String title})> get _natives => [
-    for (final d in c.nativeDashboards.dashboards.value.values)
-      (path: d.path, title: d.title),
-  ]..sort((a, b) => a.title.toLowerCase().compareTo(b.title.toLowerCase()));
+  /// Every native dashboard view path (`<dashboard>/<view>`), sorted by
+  /// dashboard title then view order.
+  List<String> get _nativeViews {
+    final dashboards = c.nativeDashboards.dashboards.value.values.toList()
+      ..sort((a, b) => a.title.toLowerCase().compareTo(b.title.toLowerCase()));
+    return [
+      for (final d in dashboards)
+        if (d.views.isEmpty)
+          d.path
+        else
+          for (final v in d.views) '${d.path}/${v.path}',
+    ];
+  }
 
-  /// The native dashboard picked: the one being replaced while the kiosk
-  /// still has it. Otherwise the first the layout does not hold yet. One
+  /// Canonical `<dashboard>/<view>` for [raw] (expanding a legacy bare
+  /// `<dashboard>` entry to its first view), so placing `office` and
+  /// `office/home` counts as the same view.
+  String _canonicalNative(String raw) {
+    if (raw.isEmpty) return '';
+    final view = CompassView('native_dashboard', path: raw);
+    if (view.nativeView != null) return raw;
+    final d = c.nativeDashboards.byPath(view.nativeDashboard);
+    final first = d?.views.firstOrNull?.path;
+    return first == null ? raw : '${d!.path}/$first';
+  }
+
+  bool _nativeExists(CompassView view) {
+    if (!view.isNative) return false;
+    final d = c.nativeDashboards.byPath(view.nativeDashboard);
+    if (d == null) return false;
+    final sub = view.nativeView;
+    return sub == null || d.views.any((v) => v.path == sub);
+  }
+
+  bool _layoutHoldsNative(String candidate, {CompassView? except}) {
+    final want = _canonicalNative(candidate);
+    if (want.isEmpty) return false;
+    for (final slot in widget.layout.slots) {
+      final placed = widget.layout.viewAt(slot);
+      if (placed == null || !placed.isNative || placed == except) continue;
+      if (_canonicalNative(placed.path) == want) return true;
+    }
+    return false;
+  }
+
+  /// The native dashboard view picked: the one being replaced while the kiosk
+  /// still has it. Otherwise the first view the layout does not hold yet. One
   /// that is gone is not in the list to pick, so it would be saved again
   /// unseen (issue #1785).
   late String _native = _startNative();
 
   String _startNative() {
-    final natives = _natives;
     final replacing = widget.replacing;
-    if (replacing != null &&
-        replacing.isNative &&
-        natives.any((d) => d.path == replacing.path)) {
+    if (replacing != null && replacing.isNative && _nativeExists(replacing)) {
       return replacing.path;
     }
-    return natives
-            .where(
-              (d) => !widget.layout.holds(
-                CompassView('native_dashboard', path: d.path),
-              ),
-            )
-            .firstOrNull
-            ?.path ??
-        natives.firstOrNull?.path ??
+    final views = _nativeViews;
+    return views
+            .where((p) => !_layoutHoldsNative(p, except: replacing))
+            .firstOrNull ??
+        views.firstOrNull ??
         '';
   }
 
-  /// Whether the native dashboard picked is in the layout already, in
+  /// Whether the native dashboard view picked is in the layout already, in
   /// another place than the one being replaced.
-  bool get _nativeTaken {
-    final picked = CompassView('native_dashboard', path: _native);
-    return picked != widget.replacing && widget.layout.holds(picked);
-  }
+  bool get _nativeTaken =>
+      _native.isNotEmpty &&
+      _layoutHoldsNative(_native, except: widget.replacing);
 
   List<({String id, String label})> get _pluginViews => [
     for (final v in c.pluginViews.enabledViews)
@@ -737,6 +768,22 @@ class _CompassViewDialogState extends State<_CompassViewDialog> {
     setState(() => _path = picked);
   }
 
+  Future<void> _pickNativeDashboard() async {
+    final picked = await showDashboardPicker(
+      context,
+      container: c,
+      title: l10n(context).compassKindNativeDashboard,
+      selected: _native.isEmpty ? null : 'ks://dashboard/$_native',
+      nativeOnly: true,
+    );
+    if (picked == null || !mounted) return;
+    final stripped = picked.startsWith('ks://dashboard/')
+        ? picked.substring('ks://dashboard/'.length)
+        : picked;
+    if (stripped.isEmpty) return;
+    setState(() => _native = stripped);
+  }
+
   @override
   Widget build(BuildContext context) {
     final strings = l10n(context);
@@ -797,20 +844,15 @@ class _CompassViewDialogState extends State<_CompassViewDialog> {
           ),
         );
       }
-      // Which native dashboard, of the kiosk's.
+      // Which native dashboard view, of the kiosk's.
       if (kind == 'native_dashboard' && _kind == 'native_dashboard') {
-        final natives = _natives;
         rows.add(
           Padding(
             padding: const EdgeInsets.fromLTRB(24, 0, 24, 12),
-            child: KsDropdown<String>(
-              expand: true,
-              value: natives.any((d) => d.path == _native) ? _native : null,
-              items: [
-                for (final d in natives)
-                  DropdownMenuItem(value: d.path, child: Text(d.title)),
-              ],
-              onChanged: (v) => setState(() => _native = v ?? _native),
+            child: DashboardField(
+              container: c,
+              value: _native.isEmpty ? '' : 'ks://dashboard/$_native',
+              onTap: _pickNativeDashboard,
             ),
           ),
         );

@@ -339,7 +339,11 @@ class UserManager extends Manager {
     if (!activeRole.permissions.dashboards) return false;
     if (activeRole.permissions.otherDashboards) return true;
     final homeSlug = _nativeDashboardSlug(effectiveStartUrl);
-    return homeSlug != null && homeSlug == path.trim().toLowerCase();
+    final trimmed = path.trim().toLowerCase();
+    final slash = trimmed.indexOf('/');
+    final targetSlug = (slash >= 0 ? trimmed.substring(0, slash) : trimmed)
+        .trim();
+    return homeSlug != null && homeSlug == targetSlug;
   }
 
   /// Whether the active user may navigate to Home Assistant view path

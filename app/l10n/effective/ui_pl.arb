@@ -53975,6 +53975,19 @@
       ]
     }
   },
+  "nativeDashboardsDefaultView": "Widok domyślny",
+  "@nativeDashboardsDefaultView": {
+    "context": "Native Dashboards:Editor",
+    "description": "Dashboard settings choice under Return when idle > View: return to the view this kiosk opened the dashboard on.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
   "nativeDashboardsReturnWhenIdleHint": "Po okresie bezczynności wraca do wybranego widoku.",
   "@nativeDashboardsReturnWhenIdleHint": {
     "context": "Native Dashboards:Editor",

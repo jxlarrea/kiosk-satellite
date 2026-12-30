@@ -622,6 +622,7 @@
   "nativeDashboardsDashboardSettings": "仪表板设置",
   "nativeDashboardsReturnToView": "返回视图",
   "nativeDashboardsReturnWhenIdle": "无操作时返回",
+  "nativeDashboardsDefaultView": "默认视图",
   "nativeDashboardsReturnWhenIdleHint": "一段时间无操作后，返回所选视图。",
   "nativeDashboardsReturnAfter": "返回等待时间",
   "nativeDashboardsCloseButton": "关闭按钮",

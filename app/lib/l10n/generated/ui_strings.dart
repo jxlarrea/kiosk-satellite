@@ -4306,6 +4306,7 @@ class UiStrings {
   String get nativeDashboardsDashboardSettings => _msg('nativeDashboardsDashboardSettings');
   String get nativeDashboardsReturnToView => _msg('nativeDashboardsReturnToView');
   String get nativeDashboardsReturnWhenIdle => _msg('nativeDashboardsReturnWhenIdle');
+  String get nativeDashboardsDefaultView => _msg('nativeDashboardsDefaultView');
   String get nativeDashboardsReturnWhenIdleHint => _msg('nativeDashboardsReturnWhenIdleHint');
   String get nativeDashboardsReturnAfter => _msg('nativeDashboardsReturnAfter');
   String get nativeDashboardsCloseButton => _msg('nativeDashboardsCloseButton');

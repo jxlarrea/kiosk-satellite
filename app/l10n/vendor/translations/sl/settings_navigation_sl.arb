@@ -622,6 +622,7 @@
   "nativeDashboardsDashboardSettings": "Nastavitve nadzorne plošče",
   "nativeDashboardsReturnToView": "Vrnitev na pogled",
   "nativeDashboardsReturnWhenIdle": "Vrni se ob nedejavnosti",
+  "nativeDashboardsDefaultView": "Privzeti pogled",
   "nativeDashboardsReturnWhenIdleHint": "Po obdobju nedejavnosti se vrne na izbrani pogled.",
   "nativeDashboardsReturnAfter": "Vrnitev po",
   "nativeDashboardsCloseButton": "Gumb za zapiranje",

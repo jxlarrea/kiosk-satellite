@@ -622,6 +622,7 @@
   "nativeDashboardsDashboardSettings": "Vezérlőpult beállításai",
   "nativeDashboardsReturnToView": "Visszatérés nézethez",
   "nativeDashboardsReturnWhenIdle": "Visszatérés tétlenségkor",
+  "nativeDashboardsDefaultView": "Alapértelmezett nézet",
   "nativeDashboardsReturnWhenIdleHint": "Térjen vissza egy kiválasztott nézethez egy inaktív időszak után.",
   "nativeDashboardsReturnAfter": "Visszatérés ennyi idő után",
   "nativeDashboardsCloseButton": "Bezárás gomb",

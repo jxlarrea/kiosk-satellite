@@ -1510,21 +1510,29 @@ void main() {
       'skin',
       'background',
     ]);
-    // On starts with the first view and two minutes.
+    // On starts with the kiosk's default view and two minutes.
     final on = row(off, 'idle_return').applyDoc!(doc(), true);
-    expect(on['idle_return'], {'view': 'home', 'seconds': 120});
+    expect(on['idle_return'], {'seconds': 120});
 
     final groups = of(on);
     expect(row(groups, 'idle_return').value, isTrue);
     final view = row(groups, 'idle_return_view');
     expect(view.kind, 'select');
     expect(view.parent, 'idle_return');
-    expect(view.value, 'home');
+    expect(view.value, '');
     expect(view.options, [
+      ('', 'Default view'),
       ('home', 'HOME'),
       ('lights', 'LIGHTS'),
       ('energy', 'ENERGY'),
     ]);
+    // Another time on Default view omits the view key too.
+    expect(
+      row(groups, 'idle_return_seconds').applyDoc!(on, 180)['idle_return'],
+      {'seconds': 180},
+    );
+    // Removing a view while set to Default view keeps idle_return.
+    expect(removeView(on, 0)!['idle_return'], {'seconds': 120});
     // Another view keeps the time, and another time keeps the view.
     final lights = view.applyDoc!(on, 'lights');
     expect(lights['idle_return'], {'view': 'lights', 'seconds': 120});

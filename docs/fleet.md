@@ -55,7 +55,7 @@ A profile consists of:
 | Vercel AI Gateway API key | Off | Kiosk keeps its own. | Key syncs across fleet, and each follower validates it on its own. |
 | MCP server token | Off | Kiosk keeps its own. | Token syncs across fleet. |
 | Plugin secrets | Off | Kiosk keeps its own secret plugin settings. | Secret plugin settings sync with their plugins. |
-| Include the dashboard | Off | Kiosk keeps its local start page and dashboard. | Start page and dashboard sync. |
+| Include the dashboard | Off | Kiosk keeps its local start page and Compass layout. | Start page and Compass layout sync. |
 | Include native dashboards | On | Kiosk keeps its own native dashboards. | Every native dashboard is shared, kept by the leader. |
 
 The realtime keys are off by default because each provider bills per use. A profile saved before they became credentials keeps them on where it syncs Voice Satellite, as they were before. When a follower receives a realtime key or endpoint, it runs the same connection test as **Save & Validate**. The provider becomes a choice for its wake words once that passes, and the provider's row shows the error if it fails.

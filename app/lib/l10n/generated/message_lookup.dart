@@ -4453,6 +4453,7 @@ late final _testMessages = <String, String Function(UiStrings)>{
       s.nativeDashboardsDashboardSettings,
   'nativeDashboardsReturnToView': (s) => s.nativeDashboardsReturnToView,
   'nativeDashboardsReturnWhenIdle': (s) => s.nativeDashboardsReturnWhenIdle,
+  'nativeDashboardsDefaultView': (s) => s.nativeDashboardsDefaultView,
   'nativeDashboardsReturnWhenIdleHint': (s) =>
       s.nativeDashboardsReturnWhenIdleHint,
   'nativeDashboardsReturnAfter': (s) => s.nativeDashboardsReturnAfter,

@@ -27,11 +27,14 @@ final dashboardPageKeys = {
 bool isNativeDashboardLink(String url) =>
     kioskLinkAction(url)?['type'] == 'native_dashboard';
 
-/// The native dashboard's path in a `ks://dashboard` link, null for any
-/// other URL.
+/// The native dashboard target (`<path>` or `<path>/<view>`) in a
+/// `ks://dashboard` link, null for any other URL.
 String? nativeDashboardPath(String url) {
   final action = kioskLinkAction(url);
-  return action?['type'] == 'native_dashboard' ? '${action!['path']}' : null;
+  if (action?['type'] != 'native_dashboard') return null;
+  final dash = '${action!['path']}';
+  final view = action['view'];
+  return view is String && view.isNotEmpty ? '$dash/$view' : dash;
 }
 
 /// Whether view rotation has anything to show: it is on and lists at least

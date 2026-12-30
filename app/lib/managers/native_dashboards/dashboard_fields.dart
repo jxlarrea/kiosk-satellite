@@ -364,7 +364,6 @@ const dashboardFields = <String, Field>{
   'docks': Field('l'),
   'idle_return': Field(
     'm',
-    needs: ['view'],
     shape: {
       'view': _text,
       'seconds': Field('n', min: idleReturnLeast, max: idleReturnMost),

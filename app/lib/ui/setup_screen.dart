@@ -633,16 +633,15 @@ class _SetupScreenState extends State<SetupScreen> {
         });
         final path = _dashboardPath!;
         if (path.startsWith('ks://dashboard/')) {
-          final nativeSlug = path
+          final nativeTarget = path
               .substring('ks://dashboard/'.length)
-              .split('/')
-              .first
+              .replaceAll(RegExp(r'^/+|/+$'), '')
               .trim();
-          if (nativeSlug.isNotEmpty) {
+          if (nativeTarget.isNotEmpty) {
             await c.settings.set(
               defs.navCompassLayout,
               jsonEncode({
-                'center': {'kind': 'native_dashboard', 'path': nativeSlug},
+                'center': {'kind': 'native_dashboard', 'path': nativeTarget},
                 'left': [
                   {'kind': 'menu'},
                 ],

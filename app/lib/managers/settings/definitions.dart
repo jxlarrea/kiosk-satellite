@@ -15717,7 +15717,7 @@ const fleetFormerCategoryCredentials = {
 };
 
 /// The dashboard: synced only when the leader was told to include it.
-const fleetDashboardKeys = {'browser.start_url'};
+const fleetDashboardKeys = {'browser.start_url', 'nav.compass_layout'};
 
 /// The credentials a new follower gets unless the leader says otherwise:
 /// the Music Assistant and Immich ones, which a household shares, not the

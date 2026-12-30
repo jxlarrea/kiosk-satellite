@@ -1481,6 +1481,7 @@ class _PluginSettingsState extends State<_PluginSettings> {
           title: '${raw['title']}',
           description: raw['description']?.toString(),
           value: '$value',
+          native: true,
           onPick: (path) {
             if (mounted && !_busy) _saveValue(key, path);
           },

@@ -622,6 +622,7 @@
   "nativeDashboardsDashboardSettings": "Dashboard-Einstellungen",
   "nativeDashboardsReturnToView": "Zu einer Ansicht zurückkehren",
   "nativeDashboardsReturnWhenIdle": "Bei Inaktivität zurückkehren",
+  "nativeDashboardsDefaultView": "Standardansicht",
   "nativeDashboardsReturnWhenIdleHint": "Kehrt nach einer bestimmten Zeit ohne Aktivität zur gewählten Ansicht zurück.",
   "nativeDashboardsReturnAfter": "Zurückkehren nach",
   "nativeDashboardsCloseButton": "Schließen-Schaltfläche",

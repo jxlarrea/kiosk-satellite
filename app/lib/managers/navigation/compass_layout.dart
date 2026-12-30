@@ -67,6 +67,24 @@ class CompassView {
   /// that a layout holds as many as it has room for.
   bool get isNative => kind == 'native_dashboard';
 
+  /// The native dashboard's own path (`office` for both `office` and
+  /// `office/kitchen`), empty for any other kind.
+  String get nativeDashboard {
+    if (!isNative) return '';
+    final slash = path.indexOf('/');
+    return slash < 0 ? path : path.substring(0, slash);
+  }
+
+  /// The view segment of a native dashboard (`kitchen` for `office/kitchen`),
+  /// or null when the dashboard opens on its start view.
+  String? get nativeView {
+    if (!isNative) return null;
+    final slash = path.indexOf('/');
+    if (slash < 0) return null;
+    final view = path.substring(slash + 1);
+    return view.isEmpty ? null : view;
+  }
+
   /// A full-screen plugin view (`<pluginId>/<viewKey>`). Like native
   /// dashboards, a layout can hold several distinct plugin views.
   bool get isPluginView => kind == 'plugin_view';
@@ -365,7 +383,8 @@ class CompassLayout {
   /// starts on and one on a side goes. Unchanged, the same object, when
   /// every native dashboard placed is there.
   CompassLayout withNativesAmong(Set<String> paths) {
-    bool gone(CompassView view) => view.isNative && !paths.contains(view.path);
+    bool gone(CompassView view) =>
+        view.isNative && !paths.contains(view.nativeDashboard);
     if (!slots.any((slot) => gone(viewAt(slot)!))) return this;
     final middle = gone(center) ? CompassView.home : center;
     // The start dashboard placed on a side too goes, as a layout holds

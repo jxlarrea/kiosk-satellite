@@ -622,6 +622,7 @@
   "nativeDashboardsDashboardSettings": "Réglages du tableau de bord",
   "nativeDashboardsReturnToView": "Retour à une vue",
   "nativeDashboardsReturnWhenIdle": "Revenir après une inactivité",
+  "nativeDashboardsDefaultView": "Vue par défaut",
   "nativeDashboardsReturnWhenIdleHint": "Revenir à la vue choisie après une période d'inactivité.",
   "nativeDashboardsReturnAfter": "Revenir après",
   "nativeDashboardsCloseButton": "Bouton de fermeture",

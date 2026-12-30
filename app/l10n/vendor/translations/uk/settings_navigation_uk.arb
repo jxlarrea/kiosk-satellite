@@ -622,6 +622,7 @@
   "nativeDashboardsDashboardSettings": "Налаштування панелі",
   "nativeDashboardsReturnToView": "Повернення до подання",
   "nativeDashboardsReturnWhenIdle": "Повертатися за бездіяльності",
+  "nativeDashboardsDefaultView": "Подання за замовчуванням",
   "nativeDashboardsReturnWhenIdleHint": "Повертатися до вибраного подання після періоду бездіяльності.",
   "nativeDashboardsReturnAfter": "Повернення через",
   "nativeDashboardsCloseButton": "Кнопка закриття",

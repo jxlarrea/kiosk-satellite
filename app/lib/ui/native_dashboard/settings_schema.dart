@@ -5342,15 +5342,14 @@ List<SettingGroup> dashboardSettings(
         ),
       ]),
     // The view is kept by its path, so it stays the same view when the
-    // views change places. Turning it on starts with the first view.
+    // views change places. Turning it on starts with the kiosk's default view.
     SettingGroup('idle_return', l.nativeDashboardsReturnToView, [
       SettingRow(
         id: 'idle_return',
         kind: 'switch',
         title: l.nativeDashboardsReturnWhenIdle,
         value: back != null,
-        applyDoc: (doc, v) =>
-            withIdleReturn(doc, v == true ? views.first.path : null),
+        applyDoc: (doc, v) => withIdleReturn(doc, v == true ? '' : null),
       ),
       if (back != null) ...[
         SettingRow(
@@ -5358,8 +5357,11 @@ List<SettingGroup> dashboardSettings(
           parent: 'idle_return',
           kind: 'select',
           title: l.libraryView,
-          value: back.view,
-          options: [for (final v in views) (v.path, v.title)],
+          value: back.view ?? '',
+          options: [
+            ('', l.nativeDashboardsDefaultView),
+            for (final v in views) (v.path, v.title),
+          ],
           applyDoc: (doc, v) =>
               withIdleReturn(doc, '$v', seconds: back.seconds),
         ),
@@ -5375,7 +5377,7 @@ List<SettingGroup> dashboardSettings(
           step: 10,
           applyDoc: (doc, v) => withIdleReturn(
             doc,
-            back.view,
+            back.view ?? '',
             seconds: v is num ? v.round() : back.seconds,
           ),
         ),

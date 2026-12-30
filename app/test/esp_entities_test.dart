@@ -3596,6 +3596,27 @@ void main() {
         pushed,
         contains(('default_dashboard', 'ks://dashboard/wall/cameras')),
       );
+
+      // With an explicit native Compass center, picking another native view
+      // updates nav.compass_layout with the chosen view too.
+      await settings.setFromJson(
+        defs.navCompassLayout.key,
+        '{"center":{"kind":"native_dashboard","path":"wall/home"},"left":[{"kind":"menu"}]}',
+      );
+      pushed.clear();
+      await surface.handleCommand(
+        'default_dashboard',
+        'ks://dashboard/wall/cameras',
+      );
+      await Future<void>.delayed(Duration.zero);
+      expect(
+        settings.get(defs.navCompassLayout),
+        contains('"path":"wall/cameras"'),
+      );
+      expect(
+        pushed,
+        contains(('default_dashboard', 'ks://dashboard/wall/cameras')),
+      );
     });
 
     test('picking one opens it over the kiosk', () async {

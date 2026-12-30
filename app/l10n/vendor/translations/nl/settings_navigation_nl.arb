@@ -622,6 +622,7 @@
   "nativeDashboardsDashboardSettings": "Dashboardinstellingen",
   "nativeDashboardsReturnToView": "Terugkeren naar een weergave",
   "nativeDashboardsReturnWhenIdle": "Terugkeren bij inactiviteit",
+  "nativeDashboardsDefaultView": "Standaardweergave",
   "nativeDashboardsReturnWhenIdleHint": "Keer na een periode van inactiviteit terug naar de gekozen weergave.",
   "nativeDashboardsReturnAfter": "Terugkeren na",
   "nativeDashboardsCloseButton": "Sluitknop",
