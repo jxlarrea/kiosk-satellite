@@ -883,6 +883,11 @@ A light's more info works as Home Assistant's does:
 - The round swatches are the light's favorite colors, the ones saved for it in Home Assistant. A light with none saved shows Home Assistant's defaults. A tap sets the color. To add, change or remove a favorite, edit it in Home Assistant's own more info. The dialog reads them each time it opens.
 - A light group lists its lights under its own controls. Each row has the light's name, its state and its brightness slider, or a switch when the light does not dim. A tap on a row's icon turns that light on or off. A tap on the row opens that light's own more info, with its color controls, and the arrow at the top goes back to the group. Lights hidden in Home Assistant are left out, as in Home Assistant's dialog.
 
+A cover's more info shows how far open it is, with buttons to open, stop and close it:
+
+- A cover with slats that tilt has two more buttons under the big control. The up and down arrow sets the position and the angle sets the tilt. With the tilt picked, the big control shows the slats with a slider to turn them, and the open, stop and close buttons turn the slats too. A cover that only moves or only tilts does not have these two buttons.
+- A cover group lists its covers under its own controls. Each row has the cover's name, its state and a slider that sets its position, or its tilt while the tilt is picked. A cover that cannot be set to a tilt has no slider then. A tap on a row opens that cover's own more info, and the arrow at the top goes back to the group. Covers hidden in Home Assistant are left out.
+
 A climate entity's more info has its target temperature, chips for its HVAC modes and dropdowns for its preset, fan, swing and horizontal swing modes when the entity supports them.
 
 A fan's more info has a bar for its speed, which stops at the fan's own speeds, and a power button. Buttons for its oscillation and its direction stand beside the power button and a dropdown under them has its preset modes, when the fan supports them.

@@ -1781,7 +1781,8 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
   num? moreInfoTransition;
 
   /// How the cover in the more info dialog opens, from the card that opened
-  /// it, or null for the dialog's own default.
+  /// it, or null for the dialog's own default. A group's members keep it in
+  /// their own dialogs, and the group has it on the way back.
   String? moreInfoOpens;
 
   /// The groups whose more info led to the one on screen, the last one
@@ -1798,7 +1799,6 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
     final group = moreInfo.value;
     if (group == null || group == entityId) return;
     _moreInfoGroups.add(group);
-    moreInfoOpens = null;
     moreInfoHistory.value = false;
     moreInfo.value = entityId;
   }
@@ -1807,7 +1807,6 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
   /// dialog on screen was not opened from a group.
   bool moreInfoBack() {
     if (_moreInfoGroups.isEmpty || moreInfo.value == null) return false;
-    moreInfoOpens = null;
     moreInfoHistory.value = false;
     moreInfo.value = _moreInfoGroups.removeLast();
     return true;

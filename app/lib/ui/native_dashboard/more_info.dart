@@ -12,10 +12,12 @@ import '../build_failure.dart';
 import '../mdi_icon.dart';
 import '../theme.dart';
 import 'cover_card.dart';
+import 'cover_more_info.dart';
 import 'dashboard_cards.dart';
 import 'dashboard_theme.dart';
 import 'dial_cards.dart';
 import 'glass_material.dart';
+import 'group_members.dart';
 import 'wood_material.dart';
 import 'light_more_info.dart';
 import 'map_card.dart';
@@ -24,6 +26,7 @@ import 'fan_card.dart';
 import 'vacuum_card.dart';
 import 'vacuum_rooms.dart';
 
+export 'cover_more_info.dart' show coverHasPosition;
 export 'light_more_info.dart' show kelvinColor;
 
 /// The more info dialog of the entity in
@@ -85,12 +88,16 @@ class _MoreInfoDialogState extends State<MoreInfoDialog> {
   /// What a light's big control sets: `brightness`, `color` or `temp`.
   String _lightControl = 'brightness';
 
-  /// The light's entity registry entry, which holds its favorite colors
-  /// and a group's members, and whether Home Assistant has answered.
+  /// Whether a cover's controls set its tilt rather than its position.
+  bool _tiltPicked = false;
+
+  /// The registry entry of a light or a cover, which holds a light's
+  /// favorite colors and a group's members, and whether Home Assistant has
+  /// answered.
   Map<String, Object?>? _entry;
   bool _entryRead = false;
 
-  /// The lights of the group in the dialog, and which of them Home
+  /// The members of the group in the dialog, and which of them Home
   /// Assistant hides, null until it has said.
   List<String> _members = const [];
   Set<String>? _hiddenMembers;
@@ -116,7 +123,7 @@ class _MoreInfoDialogState extends State<MoreInfoDialog> {
   @override
   void initState() {
     super.initState();
-    if (widget.entityId.startsWith('light.')) {
+    if (const {'light', 'cover'}.contains(widget.entityId.split('.').first)) {
       // Asked with the area, which reads the same entry.
       unawaited(
         m.registryEntry(widget.entityId).catchError((Object _) => null).then((
@@ -154,11 +161,16 @@ class _MoreInfoDialogState extends State<MoreInfoDialog> {
     _ => 'brightness',
   };
 
-  /// The lights to list under a group's controls: its members that Home
+  /// Whether a cover's controls set its tilt: picked, while the cover still
+  /// tilts, or the only thing the cover does.
+  bool _tiltShown(EntityState? s) =>
+      coverTilts(s) && (_tiltPicked || !coverMoves(s));
+
+  /// The entities to list under a group's controls: its members that Home
   /// Assistant does not hide, as its own more info lists them. Their
   /// states are kept live while the dialog is up.
   List<String> _membersOf(EntityState? s) {
-    final ids = _entryRead ? lightGroupMembers(s, _entry) : const <String>[];
+    final ids = _entryRead ? groupMembers(s, _entry) : const <String>[];
     if (!listEquals(ids, _members)) {
       _members = ids;
       _hiddenMembers = null;
@@ -405,7 +417,7 @@ class _MoreInfoDialogState extends State<MoreInfoDialog> {
     final header = Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Back to the group this light was opened from.
+        // Back to the group this entity was opened from.
         if (m.moreInfoFromGroup)
           Padding(
             padding: const EdgeInsets.only(right: 4),
@@ -669,49 +681,41 @@ class _MoreInfoDialogState extends State<MoreInfoDialog> {
         );
       case 'cover':
         // The cover itself, as Home Assistant draws it: open as far as it
-        // is, its edge dragged to where it should go.
-        final positioned = coverHasPosition(s);
-        final p = s?.attributes['current_position'];
+        // is, its edge dragged to where it should go. Or its slats, turned
+        // as far as they are, while the controls set the tilt.
+        final tilt = _tiltShown(s);
+        final slats = coverTilt(s);
+        final stateWord = s == null
+            ? ''
+            : m.stateWord('cover', s.state, deviceClass: s.deviceClass);
         return _CoverWindow(
+          key: ValueKey(tilt ? 'tilt' : 'position'),
           feel: scope.feedback,
           theme: t,
           color: color,
           height: height,
           across: across,
+          tilt: tilt,
           opens: coverOpens(m.moreInfoOpens),
-          positioned: positioned,
-          value: positioned && p is num
-              ? (p / 100).clamp(0, 1).toDouble()
-              : s?.state == 'closed'
-              ? 0
-              : 1,
-          word: s == null
-              ? ''
-              : m.stateWord(
-                  'cover',
-                  s.state,
-                  deviceClass: s.deviceClass,
-                ),
-          label: m.attributeName('cover', 'current_position', 'Position'),
+          positioned: tilt ? coverHasTiltPosition(s) : coverHasPosition(s),
+          value: tilt ? slats ?? .5 : coverPosition(s),
+          known: !tilt || slats != null,
+          word: tilt && slats != null
+              ? '${(slats * 100).round()}%'
+              : stateWord,
+          label: tilt ? _tiltLabel : _positionLabel,
           enabled: !off,
-          onDone: (v) => unawaited(
-            scope.run(
-              positioned
-                  ? {
-                      'action': 'perform-action',
-                      'perform_action': 'cover.set_cover_position',
-                      'target': {'entity_id': id},
-                      'data': {'position': (v * 100).round()},
-                    }
-                  : {
-                      'action': 'perform-action',
-                      'perform_action': v >= .5
-                          ? 'cover.open_cover'
-                          : 'cover.close_cover',
-                      'target': {'entity_id': id},
-                    },
-            ),
-          ),
+          onDone: (v) {
+            final (service, data) = coverSetService(s, v, tilt: tilt);
+            unawaited(
+              scope.run({
+                'action': 'perform-action',
+                'perform_action': service,
+                'target': {'entity_id': id},
+                'data': ?data,
+              }),
+            );
+          },
         );
       // A fan that takes a speed: a bar across its speeds, off at the
       // start. One that takes none keeps the big toggle.
@@ -1002,22 +1006,55 @@ class _MoreInfoDialogState extends State<MoreInfoDialog> {
                   ? null
                   : () => unawaited(scope.run(call('cover.$service'))),
             );
-        // The icons the Cover card gives them, by the cover's kind.
+        final tilt = _tiltShown(s);
+        // What the controls set, as Home Assistant's two buttons pick it.
+        Widget pick(bool which, String icon, String label) => _CtrlButton(
+          feel: scope.feedback,
+          theme: t,
+          icon: icon,
+          label: label,
+          selected: tilt == which,
+          onTap: () => setState(() => _tiltPicked = which),
+        );
+        final tiltButtons = coverTiltButtons(s);
+        final members = _membersOf(s);
         return [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              button(coverOpenIcon(s, m.moreInfoOpens), 'open_cover', 'Open'),
-              const SizedBox(width: 12),
-              button('mdi:stop', 'stop_cover', 'Stop'),
-              const SizedBox(width: 12),
-              button(
-                coverCloseIcon(s, m.moreInfoOpens),
-                'close_cover',
-                'Close',
-              ),
-            ],
-          ),
+          if (coverMoves(s) && coverTilts(s))
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              spacing: 12,
+              children: [
+                pick(false, 'mdi:arrow-up-down', _positionLabel),
+                pick(true, 'mdi:angle-acute', _tiltLabel),
+              ],
+            ),
+          if (tilt && tiltButtons.isNotEmpty)
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              spacing: 12,
+              children: [
+                for (final b in tiltButtons)
+                  button(b.icon, b.service, b.fallback),
+              ],
+            ),
+          // The icons the Cover card gives them, by the cover's kind.
+          if (!tilt)
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                button(coverOpenIcon(s, m.moreInfoOpens), 'open_cover', 'Open'),
+                const SizedBox(width: 12),
+                button('mdi:stop', 'stop_cover', 'Stop'),
+                const SizedBox(width: 12),
+                button(
+                  coverCloseIcon(s, m.moreInfoOpens),
+                  'close_cover',
+                  'Close',
+                ),
+              ],
+            ),
+          if (members.isNotEmpty)
+            CoverGroupMembers(scope: scope, members: members, tilt: tilt),
         ];
       // A vacuum's commands, as a Vacuum card's buttons, and its fan speed
       // under them.
@@ -1224,6 +1261,12 @@ class _MoreInfoDialogState extends State<MoreInfoDialog> {
 
   String get _brightnessLabel =>
       m.serviceName('light', 'turn_on', 'Brightness', field: 'brightness_pct');
+
+  String get _positionLabel =>
+      m.attributeName('cover', 'current_position', 'Position');
+
+  String get _tiltLabel =>
+      m.attributeName('cover', 'current_tilt_position', 'Tilt position');
 }
 
 /// Whether the screen is too short for the dialog's tall sliders and
@@ -1247,12 +1290,6 @@ const toggleDomains = {
   'humidifier',
   'lock',
 };
-
-/// Whether a cover takes a position: Home Assistant's SET_POSITION bit.
-bool coverHasPosition(EntityState? s) {
-  final f = s?.attributes['supported_features'];
-  return f is num && (f.toInt() & 4) != 0;
-}
 
 /// The time [changedAgo] goes by. Tests set their own.
 @visibleForTesting
@@ -1762,8 +1799,14 @@ class _BigSliderState extends State<_BigSlider> {
 /// from both sides. Without a position the drag still runs, and the cover
 /// snaps fully open or closed when let go. The percentage, or the state
 /// without a position, sits above it.
+///
+/// With [tilt] it draws the cover's slats instead, turned as far as they
+/// are, and a drag up opens them.
 class _CoverWindow extends StatefulWidget {
   const _CoverWindow({
+    super.key,
+    this.tilt = false,
+    this.known = true,
     required this.feel,
     required this.theme,
     required this.color,
@@ -1784,8 +1827,15 @@ class _CoverWindow extends StatefulWidget {
   final double height;
   final bool across;
 
+  /// Shows and sets the tilt of the slats rather than the position.
+  final bool tilt;
+
   /// How it opens: `left`, `right`, `both`, `up` or `down`.
   final String opens;
+
+  /// Whether [value] is what the cover reports. Without that, [word] shows
+  /// in place of a percentage until a touch picks one.
+  final bool known;
 
   /// Whether the cover takes a position: without one it snaps to the ends.
   final bool positioned;
@@ -1833,7 +1883,8 @@ class _CoverWindowState extends State<_CoverWindow> {
     // A cover with a position says how far open it is, one without its
     // state. The line keeps its height either way, so nothing under it
     // moves while the cover is dragged.
-    final showPercent = widget.positioned;
+    final showPercent =
+        widget.positioned && (widget.known || _drag != null || _sent != null);
     return RepaintBoundary(
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -1878,7 +1929,7 @@ class _CoverWindowState extends State<_CoverWindow> {
                 ((p0.dx - 10) / (w - 20)).clamp(0, 1).toDouble());
             final y = ((p0) =>
                 ((p0.dy - 10) / (h - 20)).clamp(0, 1).toDouble());
-            double at(Offset p) => switch (widget.opens) {
+            double at(Offset p) => switch (widget.tilt ? 'up' : widget.opens) {
               'both' =>
                 ((p.dx - w / 2).abs() / (w / 2 - 10)).clamp(0, 1).toDouble(),
               'right' => x(p),
@@ -1902,11 +1953,13 @@ class _CoverWindowState extends State<_CoverWindow> {
 
             final on = widget.enabled;
             // Dragged across or up and down, as the cover moves.
-            final curtain = const {
-              'left',
-              'right',
-              'both',
-            }.contains(widget.opens);
+            final curtain =
+                !widget.tilt &&
+                const {'left', 'right', 'both'}.contains(widget.opens);
+            final glass = Color.alphaBlend(
+              t.text.withValues(alpha: .05),
+              t.controls.track,
+            );
             return Semantics(
               slider: true,
               label: widget.label,
@@ -1951,20 +2004,26 @@ class _CoverWindowState extends State<_CoverWindow> {
                     : null,
                 child: CustomPaint(
                   size: Size(w, h),
-                  painter: _CoverPainter(
-                    open: value,
-                    opens: widget.opens,
-                    frame: t.controls.track,
-                    glass: Color.alphaBlend(
-                      t.text.withValues(alpha: .05),
-                      t.controls.track,
-                    ),
-                    mullion: t.muted.withValues(alpha: .35),
-                    cover: t.controls.sliderFill(widget.color),
-                    line: t.controls.knob(widget.color),
-                    rim: t.controls.rim,
-                    corners: t.controls.corners(Size(w, h)),
-                  ),
+                  painter: widget.tilt
+                      ? _TiltPainter(
+                          open: value,
+                          frame: t.controls.track,
+                          glass: glass,
+                          slat: t.controls.sliderFill(widget.color),
+                          rim: t.controls.rim,
+                          corners: t.controls.corners(Size(w, h)),
+                        )
+                      : _CoverPainter(
+                          open: value,
+                          opens: widget.opens,
+                          frame: t.controls.track,
+                          glass: glass,
+                          mullion: t.muted.withValues(alpha: .35),
+                          cover: t.controls.sliderFill(widget.color),
+                          line: t.controls.knob(widget.color),
+                          rim: t.controls.rim,
+                          corners: t.controls.corners(Size(w, h)),
+                        ),
                 ),
               ),
             );
@@ -2122,6 +2181,91 @@ class _CoverPainter extends CustomPainter {
       old.cover != cover ||
       old.frame != frame ||
       old.line != line;
+}
+
+/// The window with a cover's slats over it, [open] 0 shut to 1 edge on,
+/// and at its right the track of the handle that turns them, as Home
+/// Assistant draws a tilt.
+class _TiltPainter extends CustomPainter {
+  const _TiltPainter({
+    required this.open,
+    required this.frame,
+    required this.glass,
+    required this.slat,
+    required this.rim,
+    required this.corners,
+  });
+
+  final double open;
+  final Color frame;
+  final Color glass;
+  final Color slat;
+  final Color? rim;
+  final BorderRadius corners;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final outer = corners.toRRect(Offset.zero & size);
+    canvas.drawRRect(outer, Paint()..color = frame);
+    final pane = (Offset.zero & size).deflate(10);
+    final glassBox = RRect.fromRectAndRadius(pane, const Radius.circular(6));
+    canvas.drawRRect(glassBox, Paint()..color = glass);
+    canvas.save();
+    canvas.clipRRect(glassBox);
+    // Whole slats from top to bottom, which thin as they turn.
+    final count = (pane.height / 16).round();
+    final pitch = pane.height / count;
+    final thick = pitch + (3 - pitch) * open;
+    final fill = Paint()..color = slat;
+    final fold = Paint()
+      ..color = Color.alphaBlend(const Color(0x33000000), slat)
+      ..strokeWidth = 1.5;
+    for (var i = 0; i < count; i++) {
+      final top = pane.top + pitch * i + (pitch - thick) / 2;
+      canvas.drawRect(
+        Rect.fromLTWH(pane.left, top, pane.width, thick),
+        fill,
+      );
+      final foot = top + thick - .75;
+      canvas.drawLine(Offset(pane.left, foot), Offset(pane.right, foot), fold);
+    }
+    canvas.restore();
+    // The handle is where a touch sets it, by the pane's height.
+    final x = pane.right - 17;
+    canvas.drawRRect(
+      RRect.fromLTRBR(
+        x - 9,
+        pane.top + 6,
+        x + 9,
+        pane.bottom - 6,
+        const Radius.circular(9),
+      ),
+      Paint()..color = const Color(0x59000000),
+    );
+    final y = (pane.bottom - pane.height * open).clamp(
+      pane.top + 15,
+      pane.bottom - 15,
+    );
+    canvas.drawCircle(Offset(x, y), 7, Paint()..color = Colors.white);
+    if (rim != null) {
+      canvas.drawRRect(
+        outer.deflate(.75),
+        Paint()
+          ..color = rim!
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.5,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_TiltPainter old) =>
+      old.open != open ||
+      old.slat != slat ||
+      old.frame != frame ||
+      old.glass != glass ||
+      old.rim != rim ||
+      old.corners != corners;
 }
 
 /// Home Assistant's toggle: a tall switch whose lit half shows the state

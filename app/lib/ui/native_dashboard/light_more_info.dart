@@ -7,6 +7,7 @@ import '../../managers/native_dashboards/entity_store.dart';
 import '../../managers/native_dashboards/native_dashboard_manager.dart';
 import 'dashboard_cards.dart';
 import 'dashboard_theme.dart';
+import 'group_members.dart';
 
 /// What a light's more info shows besides its brightness, as Home
 /// Assistant's does: the light's favorite colors, a wheel to pick any
@@ -223,22 +224,6 @@ bool lightFavoriteIsCurrent(Map<String, Object?> favorite, EntityState? s) {
   return true;
 }
 
-/// The lights in a group, as Home Assistant's more info lists them: from
-/// the group's entity registry [entry] when it names them, else from its
-/// `entity_id` attribute. None for a light that is not a group.
-List<String> lightGroupMembers(EntityState? s, Map<String, Object?>? entry) {
-  final ids = switch (entry?['capabilities']) {
-    {'group_entities': final List list} => list,
-    _ => s?.attributes['group_entities'] ?? s?.attributes['entity_id'],
-  };
-  if (ids is! List) return const [];
-  final seen = <String>{?s?.entityId};
-  return [
-    for (final id in ids)
-      if (id is String && seen.add(id)) id,
-  ];
-}
-
 /// Home Assistant's color wheel: the hue around it and the saturation from
 /// its white middle to its rim. The marker follows the finger and
 /// [onDone] runs once when the finger lifts.
@@ -441,11 +426,9 @@ class _WheelPainter extends CustomPainter {
   bool shouldRepaint(_WheelPainter old) => old.rim != rim;
 }
 
-/// The lights of a group, one under the other, as Home Assistant's more
-/// info lists them under the group's own controls: each with its icon, its
-/// name and state and its brightness, or a switch when it does not dim. A
-/// tap on the icon turns the light on or off and a tap on the row opens
-/// its own more info.
+/// The lights of a group, each with its icon, its name and state and its
+/// brightness, or a switch when it does not dim. A tap on the icon turns
+/// the light on or off and a tap on the row opens its own more info.
 class LightGroupMembers extends StatelessWidget {
   const LightGroupMembers({
     super.key,
@@ -456,152 +439,67 @@ class LightGroupMembers extends StatelessWidget {
   final CardScope scope;
   final List<String> members;
 
-  @override
-  Widget build(BuildContext context) => Column(
-    mainAxisSize: MainAxisSize.min,
-    children: [
-      for (final (i, id) in members.indexed)
-        Padding(
-          padding: EdgeInsets.only(top: i == 0 ? 0 : 6),
-          child: _MemberRow(key: ValueKey(id), scope: scope, id: id),
-        ),
-    ],
+  void _turn(String id, bool on, [Map<String, Object?>? data]) => unawaited(
+    scope.run({
+      'action': 'perform-action',
+      'perform_action': on ? 'light.turn_on' : 'light.turn_off',
+      'target': {'entity_id': id},
+      'data': ?data,
+    }),
   );
-}
-
-class _MemberRow extends StatelessWidget {
-  const _MemberRow({super.key, required this.scope, required this.id});
-
-  final CardScope scope;
-  final String id;
 
   @override
-  Widget build(BuildContext context) {
-    final m = scope.manager, t = scope.theme;
-    return ValueListenableBuilder<EntityState?>(
-      valueListenable: m.entities.watch(id),
-      builder: (context, s, _) {
-        final color = t.domainColor(s);
+  Widget build(BuildContext context) => GroupMemberList(
+    members: members,
+    row: (id) => GroupMemberRow(
+      scope: scope,
+      id: id,
+      iconTap: (s) {
+        final on = entityIsActive(s);
+        return (
+          label: scope.manager.serviceName(
+            'light',
+            on ? 'turn_off' : 'turn_on',
+            on ? 'Turn off' : 'Turn on',
+          ),
+          onTap: s == null || s.unavailable ? null : () => _turn(id, !on),
+        );
+      },
+      control: (s, color, width) {
         final off = s == null || s.unavailable;
         final on = entityIsActive(s);
         final b = s?.attributes['brightness'];
-        void turn(bool on, [Map<String, Object?>? data]) => unawaited(
-          scope.run({
-            'action': 'perform-action',
-            'perform_action': on ? 'light.turn_on' : 'light.turn_off',
-            'target': {'entity_id': id},
-            'data': ?data,
-          }),
-        );
-        // An outline, not a fill: the slider's own track shows on the
-        // dialog's color.
-        return Material(
-          type: MaterialType.transparency,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
-            side: BorderSide(color: t.text.withValues(alpha: .12)),
-          ),
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            onTap: scope.tapped(() => m.showMoreInfoMember(id)),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-              child: LayoutBuilder(
-                builder: (context, box) => Row(
-                  children: [
-                    Semantics(
-                      button: true,
-                      label: m.serviceName(
-                        'light',
-                        on ? 'turn_off' : 'turn_on',
-                        on ? 'Turn off' : 'Turn on',
-                      ),
-                      child: GestureDetector(
-                        behavior: HitTestBehavior.opaque,
-                        onTap: off ? null : scope.tapped(() => turn(!on)),
-                        child: CardDisc(
-                          scope: scope,
-                          icon:
-                              s?.icon ?? domainIcon(s, fallbackDomain: 'light'),
-                          color: color,
-                          active: on,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            scope.nameOf(s) ?? id,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 14.5,
-                              fontWeight: FontWeight.w600,
-                              color: t.text,
-                            ),
-                          ),
-                          if (s != null)
-                            Text(
-                              stateText(scope, s),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(fontSize: 13, color: t.muted),
-                            ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    if (lightHasBrightness(s))
-                      IgnorePointer(
-                        ignoring: off,
-                        child: Opacity(
-                          opacity: off ? .4 : 1,
-                          child: SizedBox(
-                            width: (box.maxWidth * .4)
-                                .clamp(96, 160)
-                                .toDouble(),
-                            height: 40,
-                            child: FeatureSlider(
-                              scope: scope,
-                              value: !on
-                                  ? 0
-                                  : b is num
-                                  ? (b / 255).clamp(0, 1).toDouble()
-                                  : 1,
-                              color: color,
-                              onSet: (v) {
-                                final pct = (v * 100).round().clamp(0, 100);
-                                turn(pct > 0, {
-                                  if (pct > 0) 'brightness_pct': pct,
-                                });
-                              },
-                            ),
-                          ),
-                        ),
-                      )
-                    else
-                      DashboardSwitch(
-                        scope: scope,
-                        value: on,
-                        accent: color,
-                        onChanged: off
-                            ? null
-                            : (v) {
-                                scope.feedback(TouchFeedback.tap);
-                                turn(v);
-                              },
-                      ),
-                  ],
-                ),
-              ),
-            ),
+        if (!lightHasBrightness(s)) {
+          return DashboardSwitch(
+            scope: scope,
+            value: on,
+            accent: color,
+            onChanged: off
+                ? null
+                : (v) {
+                    scope.feedback(TouchFeedback.tap);
+                    _turn(id, v);
+                  },
+          );
+        }
+        return GroupMemberSlider(
+          width: width,
+          enabled: !off,
+          child: FeatureSlider(
+            scope: scope,
+            value: !on
+                ? 0
+                : b is num
+                ? (b / 255).clamp(0, 1).toDouble()
+                : 1,
+            color: color,
+            onSet: (v) {
+              final pct = (v * 100).round().clamp(0, 100);
+              _turn(id, pct > 0, {if (pct > 0) 'brightness_pct': pct});
+            },
           ),
         );
       },
-    );
-  }
+    ),
+  );
 }

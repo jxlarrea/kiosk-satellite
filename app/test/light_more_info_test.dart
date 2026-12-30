@@ -11,6 +11,7 @@ import 'package:kiosk_satellite/managers/native_dashboards/dashboard_socket.dart
 import 'package:kiosk_satellite/managers/native_dashboards/entity_store.dart';
 import 'package:kiosk_satellite/managers/native_dashboards/native_dashboard_manager.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/dashboard_cards.dart';
+import 'package:kiosk_satellite/ui/native_dashboard/group_members.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/light_more_info.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/more_info.dart';
 import 'package:kiosk_satellite/ui/theme.dart';
@@ -300,16 +301,16 @@ void main() {
         'entity_id': ['light.a', 'light.b', 'light.lamp', 'light.a', 7],
       });
       // Each once, without the group itself.
-      expect(lightGroupMembers(group, null), ['light.a', 'light.b']);
+      expect(groupMembers(group, null), ['light.a', 'light.b']);
       expect(
-        lightGroupMembers(group, {
+        groupMembers(group, {
           'capabilities': {
             'group_entities': ['light.c'],
           },
         }),
         ['light.c'],
       );
-      expect(lightGroupMembers(_light(const {}), null), isEmpty);
+      expect(groupMembers(_light(const {}), null), isEmpty);
     });
   });
 
