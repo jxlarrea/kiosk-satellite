@@ -3776,6 +3776,8 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'navigationTriggerEdges': (s) => s.navigationTriggerEdges,
   'navigationTriggerAnywhere': (s) => s.navigationTriggerAnywhere,
   'navigationTriggerTwoFinger': (s) => s.navigationTriggerTwoFinger,
+  'settingNavCompassLoopTitle': (s) => s.settingNavCompassLoopTitle,
+  'settingNavCompassLoopDescription': (s) => s.settingNavCompassLoopDescription,
   'settingNavCompassAnimationTitle': (s) => s.settingNavCompassAnimationTitle,
   'settingNavCompassAnimationDescription': (s) =>
       s.settingNavCompassAnimationDescription,

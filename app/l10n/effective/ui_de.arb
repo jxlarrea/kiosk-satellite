@@ -46446,6 +46446,32 @@
       ]
     }
   },
+  "settingNavCompassLoopTitle": "Ansichten in Schleife",
+  "@settingNavCompassLoopTitle": {
+    "context": "Settings:Navigation",
+    "description": "Setting label. A swipe past the last Compass view on one side goes to the last view on the opposite side.",
+    "x-locations": {
+      "device": [
+        "Settings > Navigation"
+      ],
+      "remoteAdmin": [
+        "Navigation"
+      ]
+    }
+  },
+  "settingNavCompassLoopDescription": "Wischen Sie über die letzte Ansicht einer Seite hinaus, um zur letzten Ansicht der gegenüberliegenden Seite zu wechseln. Dafür müssen beide Seiten Ansichten haben.",
+  "@settingNavCompassLoopDescription": {
+    "context": "Settings:Navigation",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Navigation"
+      ],
+      "remoteAdmin": [
+        "Navigation"
+      ]
+    }
+  },
   "settingNavCompassAnimationTitle": "Wischanimation",
   "@settingNavCompassAnimationTitle": {
     "context": "Settings:Navigation",

@@ -10,6 +10,7 @@ The center view is the one the kiosk rests on. Each side holds up to two views s
 
 - Swipe left to show the view on the right and swipe right to come back.
 - Swipe down to show the view above and swipe up to come back.
+- With views on both sides, swipe past the last view on one side to go to the last view on the opposite side. The same goes for up and down. Turn off **Loop views** to stop at the end instead. A row or column with views on one side only always stops at its ends.
 - Swiping in a direction with no view from your current place pulls the view slightly and springs it back. From a view on a side, swipe back toward the center first before moving onto another side.
 
 The **[Quick Controls](drawer-menu.md)** view holds switches and one-tap actions as quick controls, then **Settings** and the pages they open as square cards. When multiple users are configured under [Users & Roles](users.md) and **Allow manual profile switching** is on, the active user's pill sits in the top right of Quick Controls while the theme switcher sits at the bottom left. A new layout places Quick Controls on the left of the center. The first time the home dashboard opens on a device, a short tutorial overlay shows how swiping from the left edge reveals Quick Controls and Settings. Quick Controls is optional and can go on any side. With remote admin off, a layout without Quick Controls gets it on the left anyway so Settings can always be reached.
@@ -120,6 +121,7 @@ When [Users & Roles](users.md) is configured or [Kiosk Mode](kiosk.md) is locked
 - **Swipe trigger** chooses **Screen edges** (the default), **Anywhere on screen** or **Two-finger swipe only**.
 - **Edge swipe width** sets how far from each screen edge a one-finger swipe can start while **Swipe trigger** is set to **Screen edges**.
 - **Enable two-finger swipe** allows two-finger parallel swipes anywhere on screen while **Swipe trigger** is set to **Screen edges** or **Anywhere on screen**.
+- **Loop views** goes from the last view on one side to the last view on the opposite side. On by default.
 - **Swipe animation** chooses **Zoom** or **Slide** when moving between views.
 - **Show position while swiping** shows a small map of the layout in the corner with your place marked.
 - **Return to center** goes back to the center view after no touch for this long. Set it to 0 to stay on the view. It waits while Hold Mode is on and while the Timers view shows a timer that has finished or reached the **Show Timers view when near completion** mark.

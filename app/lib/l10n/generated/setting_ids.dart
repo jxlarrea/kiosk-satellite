@@ -2936,6 +2936,10 @@ const settingMessageIds = <String, Map<String, String>>{
     "title": "settingNavCompassTwoFingerTitle",
     "description": "settingNavCompassTwoFingerDescription",
   },
+  "nav.compass_loop": {
+    "title": "settingNavCompassLoopTitle",
+    "description": "settingNavCompassLoopDescription",
+  },
   "nav.compass_animation": {
     "title": "settingNavCompassAnimationTitle",
     "description": "settingNavCompassAnimationDescription",

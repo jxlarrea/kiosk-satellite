@@ -19,6 +19,8 @@
   "navigationTriggerEdges": "Края экрана",
   "navigationTriggerAnywhere": "В любом месте экрана",
   "navigationTriggerTwoFinger": "Только свайп двумя пальцами",
+  "settingNavCompassLoopTitle": "Листать виды по кругу",
+  "settingNavCompassLoopDescription": "Проведите дальше последнего вида с одной стороны, чтобы перейти к последнему виду с противоположной стороны. Нужны виды с обеих сторон.",
   "settingNavCompassAnimationTitle": "Анимация свайпа",
   "settingNavCompassAnimationDescription": "Отдалить, чтобы показать соседние виды, или просто пролистнуть.",
   "settingNavCompassPositionTitle": "Показывать положение при свайпе",

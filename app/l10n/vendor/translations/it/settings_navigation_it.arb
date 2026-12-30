@@ -19,6 +19,8 @@
   "navigationTriggerEdges": "Bordi dello schermo",
   "navigationTriggerAnywhere": "Ovunque sullo schermo",
   "navigationTriggerTwoFinger": "Solo scorrimento con due dita",
+  "settingNavCompassLoopTitle": "Viste a ciclo continuo",
+  "settingNavCompassLoopDescription": "Scorri oltre l'ultima vista di un lato per passare all'ultima vista del lato opposto. Servono viste su entrambi i lati.",
   "settingNavCompassAnimationTitle": "Animazione di scorrimento",
   "settingNavCompassAnimationDescription": "Riduce lo zoom per mostrare le viste circostanti, oppure scorre direttamente.",
   "settingNavCompassPositionTitle": "Mostra la posizione durante lo scorrimento",

@@ -19,6 +19,8 @@
   "navigationTriggerEdges": "Cạnh màn hình",
   "navigationTriggerAnywhere": "Bất kỳ đâu trên màn hình",
   "navigationTriggerTwoFinger": "Chỉ vuốt bằng hai ngón tay",
+  "settingNavCompassLoopTitle": "Lặp vòng các chế độ xem",
+  "settingNavCompassLoopDescription": "Vuốt qua chế độ xem cuối cùng ở một phía để chuyển đến chế độ xem cuối cùng ở phía đối diện. Cần có chế độ xem ở cả hai phía.",
   "settingNavCompassAnimationTitle": "Hiệu ứng chuyển động vuốt",
   "settingNavCompassAnimationDescription": "Thu nhỏ để hiển thị các chế độ xem xung quanh, hoặc trượt thẳng sang.",
   "settingNavCompassPositionTitle": "Hiển thị vị trí khi vuốt",

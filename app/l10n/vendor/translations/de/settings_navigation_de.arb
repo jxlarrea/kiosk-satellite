@@ -19,6 +19,8 @@
   "navigationTriggerEdges": "Bildschirmränder",
   "navigationTriggerAnywhere": "Überall auf dem Bildschirm",
   "navigationTriggerTwoFinger": "Nur mit zwei Fingern wischen",
+  "settingNavCompassLoopTitle": "Ansichten in Schleife",
+  "settingNavCompassLoopDescription": "Wischen Sie über die letzte Ansicht einer Seite hinaus, um zur letzten Ansicht der gegenüberliegenden Seite zu wechseln. Dafür müssen beide Seiten Ansichten haben.",
   "settingNavCompassAnimationTitle": "Wischanimation",
   "settingNavCompassAnimationDescription": "Herauszoomen, um die umliegenden Ansichten zu zeigen, oder direkt hinüberschieben.",
   "settingNavCompassPositionTitle": "Position beim Wischen anzeigen",

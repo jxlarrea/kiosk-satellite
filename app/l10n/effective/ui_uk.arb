@@ -46446,6 +46446,32 @@
       ]
     }
   },
+  "settingNavCompassLoopTitle": "Гортати подання по колу",
+  "@settingNavCompassLoopTitle": {
+    "context": "Settings:Navigation",
+    "description": "Setting label. A swipe past the last Compass view on one side goes to the last view on the opposite side.",
+    "x-locations": {
+      "device": [
+        "Settings > Navigation"
+      ],
+      "remoteAdmin": [
+        "Navigation"
+      ]
+    }
+  },
+  "settingNavCompassLoopDescription": "Проведіть далі останнього подання з одного боку, щоб перейти до останнього подання з протилежного боку. Потрібні подання з обох боків.",
+  "@settingNavCompassLoopDescription": {
+    "context": "Settings:Navigation",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Navigation"
+      ],
+      "remoteAdmin": [
+        "Navigation"
+      ]
+    }
+  },
   "settingNavCompassAnimationTitle": "Анімація свайпу",
   "@settingNavCompassAnimationTitle": {
     "context": "Settings:Navigation",

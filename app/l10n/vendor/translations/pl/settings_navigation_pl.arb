@@ -19,6 +19,8 @@
   "navigationTriggerEdges": "Krawędzie ekranu",
   "navigationTriggerAnywhere": "Dowolne miejsce na ekranie",
   "navigationTriggerTwoFinger": "Tylko przesunięcie dwoma palcami",
+  "settingNavCompassLoopTitle": "Zapętlaj widoki",
+  "settingNavCompassLoopDescription": "Przesuń poza ostatni widok po jednej stronie, aby przejść do ostatniego widoku po przeciwnej stronie. Wymaga widoków po obu stronach.",
   "settingNavCompassAnimationTitle": "Animacja przesuwania",
   "settingNavCompassAnimationDescription": "Oddalenie pokazujące sąsiednie widoki lub proste przesunięcie w bok.",
   "settingNavCompassPositionTitle": "Pokazuj położenie podczas przesuwania",

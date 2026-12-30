@@ -19,6 +19,8 @@
   "navigationTriggerEdges": "Bords de l'écran",
   "navigationTriggerAnywhere": "Partout sur l'écran",
   "navigationTriggerTwoFinger": "Balayage à deux doigts uniquement",
+  "settingNavCompassLoopTitle": "Vues en boucle",
+  "settingNavCompassLoopDescription": "Balayez au-delà de la dernière vue d'un côté pour passer à la dernière vue du côté opposé. Il faut des vues des deux côtés.",
   "settingNavCompassAnimationTitle": "Animation de balayage",
   "settingNavCompassAnimationDescription": "Dézoomer pour montrer les vues autour, ou glisser directement.",
   "settingNavCompassPositionTitle": "Afficher la position pendant le balayage",

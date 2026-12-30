@@ -19,6 +19,8 @@
   "navigationTriggerEdges": "Robovi zaslona",
   "navigationTriggerAnywhere": "Kjer koli na zaslonu",
   "navigationTriggerTwoFinger": "Samo poteg z dvema prstoma",
+  "settingNavCompassLoopTitle": "Kroženje med pogledi",
+  "settingNavCompassLoopDescription": "Povlecite mimo zadnjega pogleda na eni strani, da odprete zadnji pogled na nasprotni strani. Pogledi morajo biti na obeh straneh.",
   "settingNavCompassAnimationTitle": "Animacija vlečenja",
   "settingNavCompassAnimationDescription": "Pomanjšanje, ki pokaže okoliške poglede, ali neposreden zdrs na sosednji pogled.",
   "settingNavCompassPositionTitle": "Pokaži položaj med vlečenjem",

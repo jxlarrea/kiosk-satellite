@@ -46446,6 +46446,32 @@
       ]
     }
   },
+  "settingNavCompassLoopTitle": "Recorrer las vistas en bucle",
+  "@settingNavCompassLoopTitle": {
+    "context": "Settings:Navigation",
+    "description": "Setting label. A swipe past the last Compass view on one side goes to the last view on the opposite side.",
+    "x-locations": {
+      "device": [
+        "Settings > Navigation"
+      ],
+      "remoteAdmin": [
+        "Navigation"
+      ]
+    }
+  },
+  "settingNavCompassLoopDescription": "Desliza más allá de la última vista de un lado para ir a la última vista del lado opuesto. Requiere vistas en ambos lados.",
+  "@settingNavCompassLoopDescription": {
+    "context": "Settings:Navigation",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Navigation"
+      ],
+      "remoteAdmin": [
+        "Navigation"
+      ]
+    }
+  },
   "settingNavCompassAnimationTitle": "Animación al deslizar",
   "@settingNavCompassAnimationTitle": {
     "context": "Settings:Navigation",

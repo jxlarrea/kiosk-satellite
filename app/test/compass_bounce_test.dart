@@ -92,6 +92,9 @@ void main() {
 
     SharedPreferences.setMockInitialValues({
       'ks.nav.style': 'compass',
+      // Quick Controls joins on the left with the remote admin off, so this
+      // row would loop.
+      'ks.nav.compass_loop': false,
       'ks.nav.compass_layout': jsonEncode({
         'center': {'kind': 'native_dashboard', 'path': 'wall'},
         'right': [
@@ -228,6 +231,9 @@ void main() {
 
     SharedPreferences.setMockInitialValues({
       'ks.nav.style': 'compass',
+      // Quick Controls joins on the left with the remote admin off, so this
+      // row would loop.
+      'ks.nav.compass_loop': false,
       'ks.media.sendspin.player_active': true,
       'ks.nav.compass_layout': jsonEncode({
         'center': {'kind': 'native_dashboard', 'path': 'wall'},

@@ -17070,6 +17070,19 @@ const navCompassTwoFinger = SettingDef<bool>(
   dependsOnValue: ['edges', 'anywhere'],
 );
 
+/// When this is off, a swipe past the last view of a side springs back.
+const navCompassLoop = SettingDef<bool>(
+  key: 'nav.compass_loop',
+  type: SettingType.boolean,
+  defaultValue: true,
+  title: 'Loop views',
+  description:
+      'Swipe past the last view on one side to go to the last view on the '
+      'opposite side. Needs views on both sides.',
+  category: 'Navigation',
+  section: 'Compass options',
+);
+
 const navCompassAnimation = SettingDef<String>(
   key: 'nav.compass_animation',
   type: SettingType.select,
@@ -17975,6 +17988,7 @@ const List<SettingDef<Object>> allSettings = [
   navCompassTrigger,
   navCompassEdgeWidth,
   navCompassTwoFinger,
+  navCompassLoop,
   navCompassAnimation,
   navCompassPosition,
   navCompassReturnMinutes,

@@ -19,6 +19,8 @@
   "navigationTriggerEdges": "Schermranden",
   "navigationTriggerAnywhere": "Overal op het scherm",
   "navigationTriggerTwoFinger": "Alleen vegen met twee vingers",
+  "settingNavCompassLoopTitle": "Weergaven doorlopen",
+  "settingNavCompassLoopDescription": "Veeg voorbij de laatste weergave aan de ene kant om naar de laatste weergave aan de andere kant te gaan. Hiervoor zijn aan beide kanten weergaven nodig.",
   "settingNavCompassAnimationTitle": "Veeganimatie",
   "settingNavCompassAnimationDescription": "Uitzoomen om de omliggende weergaven te tonen, of recht doorschuiven.",
   "settingNavCompassPositionTitle": "Positie tonen tijdens het vegen",

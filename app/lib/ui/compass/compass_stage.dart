@@ -833,7 +833,12 @@ class _CompassGestureLayerState extends State<CompassGestureLayer>
 
   void _claimTargetOrBounce(CompassMove move, bool sideways, Offset at) {
     final from = ctrl.current.value;
-    final target = ctrl.layout.step(from, move, available: ctrl.available);
+    final target = ctrl.layout.step(
+      from,
+      move,
+      loop: ctrl.loops,
+      available: ctrl.available,
+    );
     if (target == null) {
       _claimBounce(from, move, sideways, at);
       return;
@@ -878,6 +883,7 @@ class _CompassGestureLayerState extends State<CompassGestureLayer>
     required CompassMove move,
     required CompassSlot target,
     required String? part,
+    bool looped = false,
   }) {
     final layout = ctrl.layout;
     final zoom = ctrl.zoom;
@@ -900,7 +906,10 @@ class _CompassGestureLayerState extends State<CompassGestureLayer>
       (slot.grid.x - from.grid.x).toDouble(),
       (slot.grid.y - from.grid.y).toDouble(),
     );
-    final travel = place(target);
+    // A swipe that loops leads one step on, though its target sits at the
+    // far end of the grid. The views around the target move there with it.
+    final travel = looped ? _moveVector(move) : place(target);
+    final shift = travel - place(target);
     double minAxisDist(double c, double t) => t >= 0
         ? (c < 0 ? -c : (c > t ? c - t : 0))
         : (c > 0 ? c : (c < t ? t - c : 0));
@@ -910,14 +919,18 @@ class _CompassGestureLayerState extends State<CompassGestureLayer>
       if (view == null) continue;
       final isTarget = slot == target;
       if (!isTarget && (!zoom || !ctrl.available(view))) continue;
-      final at = place(slot);
-      // Skip views too far along an arm to ever overlap the viewport.
-      if (!isTarget &&
-          (minAxisDist(at.dx, travel.dx) > 1.05 ||
-              minAxisDist(at.dy, travel.dy) > 1.05)) {
-        continue;
+      for (final at in [
+        if (!looped || !isTarget) place(slot),
+        if (looped) place(slot) + shift,
+      ]) {
+        // Skip views too far along an arm to ever overlap the viewport.
+        if (!isTarget &&
+            (minAxisDist(at.dx, travel.dx) > 1.05 ||
+                minAxisDist(at.dy, travel.dy) > 1.05)) {
+          continue;
+        }
+        tiles.add(tile(view, at));
       }
-      tiles.add(tile(view, at));
     }
     final (posSlots, minX, maxX, minY, maxY) = _positionBounds();
     return CompassStageModel(
@@ -971,6 +984,8 @@ class _CompassGestureLayerState extends State<CompassGestureLayer>
       move: move,
       target: target,
       part: landing == null ? null : ctrl.carouselEntry(landing, move),
+      // From one side to another without the center between.
+      looped: !from.isCenter && !target.isCenter && from.arm != target.arm,
     );
     _metrics?.detach();
     final metrics = _SwipeMetrics();

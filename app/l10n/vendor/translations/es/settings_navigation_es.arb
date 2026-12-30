@@ -19,6 +19,8 @@
   "navigationTriggerEdges": "Bordes de la pantalla",
   "navigationTriggerAnywhere": "Cualquier parte de la pantalla",
   "navigationTriggerTwoFinger": "Solo deslizamiento con dos dedos",
+  "settingNavCompassLoopTitle": "Recorrer las vistas en bucle",
+  "settingNavCompassLoopDescription": "Desliza más allá de la última vista de un lado para ir a la última vista del lado opuesto. Requiere vistas en ambos lados.",
   "settingNavCompassAnimationTitle": "Animación al deslizar",
   "settingNavCompassAnimationDescription": "Alejar para mostrar las vistas de alrededor, o deslizar directamente.",
   "settingNavCompassPositionTitle": "Mostrar la posición al deslizar",

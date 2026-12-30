@@ -46446,6 +46446,32 @@
       ]
     }
   },
+  "settingNavCompassLoopTitle": "Weergaven doorlopen",
+  "@settingNavCompassLoopTitle": {
+    "context": "Settings:Navigation",
+    "description": "Setting label. A swipe past the last Compass view on one side goes to the last view on the opposite side.",
+    "x-locations": {
+      "device": [
+        "Settings > Navigation"
+      ],
+      "remoteAdmin": [
+        "Navigation"
+      ]
+    }
+  },
+  "settingNavCompassLoopDescription": "Veeg voorbij de laatste weergave aan de ene kant om naar de laatste weergave aan de andere kant te gaan. Hiervoor zijn aan beide kanten weergaven nodig.",
+  "@settingNavCompassLoopDescription": {
+    "context": "Settings:Navigation",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Navigation"
+      ],
+      "remoteAdmin": [
+        "Navigation"
+      ]
+    }
+  },
   "settingNavCompassAnimationTitle": "Veeganimatie",
   "@settingNavCompassAnimationTitle": {
     "context": "Settings:Navigation",

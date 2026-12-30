@@ -433,9 +433,15 @@ class CompassLayout {
   /// along a side the next view out, back toward the center the next view
   /// in, and from the center the first view of that side. A move across a
   /// side (up while on the right) leads nowhere.
+  ///
+  /// With [loop] a move past the last view of a side goes on to the
+  /// outermost view of the opposite side. It takes views on both sides:
+  /// the end of a row with nothing opposite stays the end, so the center
+  /// never leads around.
   CompassSlot? step(
     CompassSlot from,
     CompassMove move, {
+    bool loop = false,
     bool Function(CompassView view)? available,
   }) {
     bool ok(CompassSlot slot) {
@@ -461,6 +467,12 @@ class CompassLayout {
       for (var i = start; i < views.length; i++) {
         final slot = CompassSlot(outArm, i);
         if (ok(slot)) return slot;
+      }
+      if (loop && !from.isCenter) {
+        for (var i = side(backArm).length - 1; i >= 0; i--) {
+          final slot = CompassSlot(backArm, i);
+          if (ok(slot)) return slot;
+        }
       }
       return null;
     }

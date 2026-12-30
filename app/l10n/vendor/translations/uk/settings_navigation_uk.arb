@@ -19,6 +19,8 @@
   "navigationTriggerEdges": "Краї екрана",
   "navigationTriggerAnywhere": "Будь-де на екрані",
   "navigationTriggerTwoFinger": "Лише свайп двома пальцями",
+  "settingNavCompassLoopTitle": "Гортати подання по колу",
+  "settingNavCompassLoopDescription": "Проведіть далі останнього подання з одного боку, щоб перейти до останнього подання з протилежного боку. Потрібні подання з обох боків.",
   "settingNavCompassAnimationTitle": "Анімація свайпу",
   "settingNavCompassAnimationDescription": "Віддалити, щоб показати сусідні подання, або просто прогорнути.",
   "settingNavCompassPositionTitle": "Показувати позицію під час свайпу",

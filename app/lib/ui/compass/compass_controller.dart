@@ -130,6 +130,7 @@ class CompassController {
 
   bool get enabled => true;
   bool get zoom => c.settings.get(defs.navCompassAnimation) != 'slide';
+  bool get loops => c.settings.get(defs.navCompassLoop);
   bool get showPosition => c.settings.get(defs.navCompassPosition);
   String get triggerMode => c.settings.get(defs.navCompassTrigger);
   bool get oneFingerEnabled => triggerMode != 'two_finger';

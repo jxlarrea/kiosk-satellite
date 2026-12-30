@@ -3705,6 +3705,8 @@ class UiStrings {
   String get navigationTriggerEdges => _msg('navigationTriggerEdges');
   String get navigationTriggerAnywhere => _msg('navigationTriggerAnywhere');
   String get navigationTriggerTwoFinger => _msg('navigationTriggerTwoFinger');
+  String get settingNavCompassLoopTitle => _msg('settingNavCompassLoopTitle');
+  String get settingNavCompassLoopDescription => _msg('settingNavCompassLoopDescription');
   String get settingNavCompassAnimationTitle => _msg('settingNavCompassAnimationTitle');
   String get settingNavCompassAnimationDescription => _msg('settingNavCompassAnimationDescription');
   String get settingNavCompassPositionTitle => _msg('settingNavCompassPositionTitle');

@@ -19,6 +19,8 @@
   "navigationTriggerEdges": "Képernyő szélei",
   "navigationTriggerAnywhere": "Bárhol a képernyőn",
   "navigationTriggerTwoFinger": "Csak kétujjas lapozás",
+  "settingNavCompassLoopTitle": "Nézetek körbelapozása",
+  "settingNavCompassLoopDescription": "Lapozz túl az egyik oldal utolsó nézetén, hogy a szemközti oldal utolsó nézetére juss. Ehhez mindkét oldalon kell lennie nézetnek.",
   "settingNavCompassAnimationTitle": "Lapozási animáció",
   "settingNavCompassAnimationDescription": "Kicsinyíts a környező nézetek megjelenítéséhez, vagy csússz egyenesen át.",
   "settingNavCompassPositionTitle": "Pozíció megjelenítése lapozás közben",
