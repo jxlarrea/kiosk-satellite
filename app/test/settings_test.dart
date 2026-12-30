@@ -415,7 +415,13 @@ void main() {
     });
 
     for (final storedEngine in [null, 'vswakeword']) {
-      for (final word in ['ok_nabu', 'hey_jarvis', 'alexa', 'ok_nova']) {
+      for (final word in [
+        'ok_nabu',
+        'hey_jarvis',
+        'alexa',
+        'hey_luna',
+        'ok_nova',
+      ]) {
         test(
           'migrates vsWakeWord ($storedEngine) with $word to KS-Wake once',
           () async {
@@ -454,9 +460,9 @@ void main() {
 
     for (final storedEngine in [null, 'vswakeword']) {
       for (final words in [
-        '["hey_luna"]',
+        '["ok_vesta"]',
         '["hey_mycroft"]',
-        '["ok_nabu","hey_luna"]',
+        '["ok_nabu","hey_mycroft"]',
         '[]',
       ]) {
         test(
@@ -479,8 +485,9 @@ void main() {
       await build({
         'ks.voice.wake_word_engine': 'vswakeword',
         'ks.voice.wake_words': '["ok_nabu"]',
-        'ks.fleet.synced_keys': '["voice.wake_word_engine","voice.ha_wake_word"]',
-        'ks.voice.ha_wake_word': 'Hey Luna',
+        'ks.fleet.synced_keys':
+            '["voice.wake_word_engine","voice.ha_wake_word"]',
+        'ks.voice.ha_wake_word': 'Hey Mycroft',
       });
       expect(settings.get(defs.voiceWakeWordEngine), 'vswakeword');
 
@@ -494,7 +501,7 @@ void main() {
       await build({
         'ks.voice.wake_word_engine': 'vswakeword',
         'ks.voice.wake_words': '["ok_nabu"]',
-        'ks.voice.pending_selects': '{"wake_word":"Hey Luna"}',
+        'ks.voice.pending_selects': '{"wake_word":"Hey Mycroft"}',
       });
       expect(settings.get(defs.voiceWakeWordEngine), 'vswakeword');
     });
@@ -510,13 +517,10 @@ void main() {
       await File('${vswwDir.path}/alexa.json').writeAsString('{}');
       await File('${vswwDir.path}/alexa.onnx').writeAsBytes([1, 2, 3]);
 
-      await build(
-        {
-          'ks.voice.wake_word_engine': 'vswakeword',
-          'ks.voice.wake_words': '["alexa"]',
-        },
-        customWakeWordsDir: dir,
-      );
+      await build({
+        'ks.voice.wake_word_engine': 'vswakeword',
+        'ks.voice.wake_words': '["alexa"]',
+      }, customWakeWordsDir: dir);
       expect(settings.get(defs.voiceWakeWordEngine), 'vswakeword');
       expect(settings.get(defs.voiceWakeWords), '["alexa"]');
     });
@@ -565,6 +569,7 @@ void main() {
         {'id': 'ok_nabu', 'wakeWord': 'Okay Nabu'},
         {'id': 'hey_jarvis', 'wakeWord': 'Hey Jarvis'},
         {'id': 'alexa', 'wakeWord': 'Alexa'},
+        {'id': 'hey_luna', 'wakeWord': 'Hey Luna'},
         {'id': 'ok_nova', 'wakeWord': 'Ok Nova'},
       ]);
     });

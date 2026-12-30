@@ -58,6 +58,7 @@ void main() {
     expect(wakeWordPhraseFor('ok_nabu'), 'Okay Nabu');
     expect(wakeWordPhraseFor('hey_jarvis'), 'Hey Jarvis');
     expect(wakeWordPhraseFor('okay_computer'), 'Okay Computer');
+    expect(wakeWordPhraseFor('hey_luna'), 'Hey Luna');
     expect(wakeWordPhraseFor('ok_nova'), 'Ok Nova');
   });
 

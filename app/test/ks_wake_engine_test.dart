@@ -25,7 +25,7 @@ void main() {
   test('buildWakeConfig resolves KS-Wake curated models and stop word', () {
     final cfg = buildWakeConfig(
       engine: WakeWordEngineType.ksWake,
-      activeIds: const ['hey_jarvis', 'hey_mycroft', 'ok_nova', 'alexa'],
+      activeIds: const ['hey_luna', 'hey_mycroft', 'ok_nova', 'alexa'],
       sensitivity: 'very',
       fineTune: 5,
       stopFineTune: -5,
@@ -33,10 +33,10 @@ void main() {
       stopWord: true,
     );
     expect(cfg.engine, WakeWordEngineType.ksWake);
-    expect(cfg.models.map((m) => m.id).toList(), ['hey_jarvis', 'ok_nova']);
+    expect(cfg.models.map((m) => m.id).toList(), ['hey_luna', 'ok_nova']);
     expect(
       cfg.models.first.manifestUrl,
-      'asset:///assets/wake_words/ks_wake/hey_jarvis.kswake',
+      'asset:///assets/wake_words/ks_wake/hey_luna.kswake',
     );
     expect(cfg.models.first.thresholdOffset, closeTo(-0.21, 1e-9));
     expect(cfg.models.first.playbackConfidenceScale, isNull);
@@ -48,7 +48,9 @@ void main() {
   test(
     'KsWakeEngine materializes models, caches matching headers and trims wake end',
     () async {
-      final scratchRoot = Directory('/mnt/dev/scratchpad-gemini/kiosk-satellite');
+      final scratchRoot = Directory(
+        '/mnt/dev/scratchpad-gemini/kiosk-satellite',
+      );
       if (!await scratchRoot.exists()) {
         await scratchRoot.create(recursive: true);
       }
@@ -99,7 +101,7 @@ void main() {
 
       final cfg = buildWakeConfig(
         engine: WakeWordEngineType.ksWake,
-        activeIds: const ['hey_jarvis', 'ok_nova'],
+        activeIds: const ['hey_luna', 'ok_nova'],
         sensitivity: 'moderately',
         noiseGate: false,
         stopWord: true,
@@ -116,7 +118,7 @@ void main() {
       expect(engine.running, isTrue);
       expect(engine.supportsStopWord, isTrue);
       expect(engine.wakeEndIsAligned, isTrue);
-      expect(engine.modelPrecision('hey_jarvis'), 'int8');
+      expect(engine.modelPrecision('hey_luna'), 'int8');
       expect(engine.modelPrecision('ok_nova'), 'int8');
       expect(engine.modelPrecision('ok_stop'), 'int8');
 
@@ -135,14 +137,14 @@ void main() {
 
       toEngine!.send({
         'type': WakeMsg.detection,
-        'id': 'hey_jarvis',
-        'wakeWord': 'Hey Jarvis',
+        'id': 'hey_luna',
+        'wakeWord': 'Hey Luna',
         'wakeEndSample': 1600,
         'score': 0.994,
-        'threshold': 0.888,
+        'threshold': 0.910,
       });
       await Future<void>.delayed(const Duration(milliseconds: 20));
-      expect(detected, ['hey_jarvis']);
+      expect(detected, ['hey_luna']);
 
       var streamedSamples = 0;
       await engine.startAudioStream((pcm, preRoll) {
@@ -171,9 +173,7 @@ void main() {
       final payload2 = await engine.loadModels(cfg);
       expect(payload2, isNotNull);
       expect(
-        File(
-          '${tmpDir.path}/ks_wake_backbone_v3_q8.kswake',
-        ).lastModifiedSync(),
+        File('${tmpDir.path}/ks_wake_backbone_v3_q8.kswake').lastModifiedSync(),
         equals(backboneMtime),
       );
     },

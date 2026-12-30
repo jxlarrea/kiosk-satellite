@@ -56,7 +56,7 @@ Pick the engine with **Wake word engine** under **Voice Satellite > Wake Word**,
 
 | Engine | What it is |
 |---|---|
-| KS-Wake | The default. Kiosk Satellite's two-stage wake word engine. Its **Okay Nabu**, **Hey Jarvis**, **Alexa**, **Ok Nova** and stop word models ship with the app. |
+| KS-Wake | The default. Kiosk Satellite's two-stage wake word engine. Its **Okay Nabu**, **Hey Jarvis**, **Alexa**, **Hey Luna**, **Ok Nova** and stop word models ship with the app. |
 | vsWakeWord | Its models ship with the app. |
 | microWakeWord | The engine of Home Assistant's voice hardware. Its models ship with the app, and it also offers the custom models Home Assistant has. |
 | openWakeWord | Its models ship with the app. |
