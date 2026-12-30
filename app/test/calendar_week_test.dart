@@ -333,13 +333,8 @@ void main() {
   testWidgets('a tap on an empty hour starts an event there', (tester) async {
     final c = await container(edit: true);
     await show(tester, c, _wall, date: addDays(_monday, 7), events: const []);
-    // Nothing on it: the week says so and still takes a new event.
-    expect(find.text('Nothing planned this week'), findsOneWidget);
-    final note = find.ancestor(
-      of: find.text('Nothing planned this week'),
-      matching: find.byType(Container),
-    );
-    expect(tester.getSize(note.first).width, lessThan(400));
+    // The empty hours say it themselves.
+    expect(find.text('Nothing planned this week'), findsNothing);
     final label = tester.getRect(find.text('10:00'));
     await tester.tapAt(Offset(1000, label.center.dy + 20));
     await tester.pump();

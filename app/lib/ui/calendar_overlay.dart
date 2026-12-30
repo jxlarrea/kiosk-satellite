@@ -2633,7 +2633,6 @@ class _WeekHours extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = l10n(context);
-    final scheme = Theme.of(context).colorScheme;
     final paint = args.paint;
     final start = weekStart(args.anchor, args.firstWeekday);
     final days = [for (var i = 0; i < 7; i++) addDays(start, i)];
@@ -2662,8 +2661,6 @@ class _WeekHours extends StatelessWidget {
       allDay.add(all);
       timed.add(hours);
     }
-    final empty =
-        allDay.every((l) => l.isEmpty) && timed.every((l) => l.isEmpty);
     DateTime? focus;
     for (final day in days) {
       focus ??= args.focusOn(day);
@@ -2729,74 +2726,44 @@ class _WeekHours extends StatelessWidget {
                   minHeight: 32,
                   maxHeight: 112,
                 ),
-                child: Stack(
-                  children: [
-                    SingleChildScrollView(
-                      child: row(
-                        (i) => Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: _inset,
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              for (final e in allDay[i])
-                                Padding(
-                                  padding: const EdgeInsets.only(bottom: 4),
-                                  child: _Tile(
-                                    colors: paint.strongs(e.calendars),
-                                    radius: 9,
-                                    height: 28,
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 10,
-                                    ),
-                                    lit: args.lit(e),
-                                    onTap: () => args.onEvent(e),
-                                    child: Align(
-                                      alignment: Alignment.centerLeft,
-                                      child: Text(
-                                        e.summary,
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: _titleStyle(context, 13),
-                                      ),
-                                    ),
+                child: SingleChildScrollView(
+                  child: row(
+                    (i) => Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: _inset),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          for (final e in allDay[i])
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 4),
+                              child: _Tile(
+                                colors: paint.strongs(e.calendars),
+                                radius: 9,
+                                height: 28,
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                ),
+                                lit: args.lit(e),
+                                onTap: () => args.onEvent(e),
+                                child: Align(
+                                  alignment: Alignment.centerLeft,
+                                  child: Text(
+                                    e.summary,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: _titleStyle(context, 13),
                                   ),
                                 ),
-                            ],
-                          ),
-                        ),
-                        lead: Padding(
-                          padding: const EdgeInsets.only(top: 6),
-                          child: label,
-                        ),
-                      ),
-                    ),
-                    // A week with nothing on it says so once, clear of the
-                    // hours, which still take a new event.
-                    if (empty)
-                      Positioned.fill(
-                        left: label.width,
-                        child: Center(
-                          child: Container(
-                            height: 28,
-                            padding: const EdgeInsets.symmetric(horizontal: 14),
-                            decoration: BoxDecoration(
-                              color: scheme.surfaceContainerHigh,
-                              borderRadius: BorderRadius.circular(14),
-                            ),
-                            child: Center(
-                              widthFactor: 1,
-                              child: Text(
-                                s.calendarNothingThisWeek,
-                                maxLines: 1,
-                                style: _mutedStyle(context, 13),
                               ),
                             ),
-                          ),
-                        ),
+                        ],
                       ),
-                  ],
+                    ),
+                    lead: Padding(
+                      padding: const EdgeInsets.only(top: 6),
+                      child: label,
+                    ),
+                  ),
                 ),
               ),
               const SizedBox(height: 4),
